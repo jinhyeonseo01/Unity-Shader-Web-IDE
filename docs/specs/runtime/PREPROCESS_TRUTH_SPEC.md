@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-12
-spec_version: 8
+spec_version: 10
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -70,6 +70,10 @@ This spec does not cover:
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
 - Visual presentation:
   - `src/styles/shader-viewer-v2.css`
@@ -179,7 +183,12 @@ flowchart TD
 ### 5.1 Main-Thread Consumer Ownership
 
 - `highlight-preprocess-controller.ts` and `highlight-preprocess-ui.ts` own the user-facing settings surface, busy popup state, and macro-selection interactions, but they do not compute preprocess truth themselves.
-- `preprocess-analysis-controller.ts` owns include preload requests, precise warm-up scheduling, precise-readiness tracking, inactive-range refresh, and `ensureNavigationReady(...)`.
+- `preprocess-analysis-controller.ts` is the composition facade for preprocess orchestration.
+- The preprocess facade is split into dedicated ownership modules:
+  - `interactive-accuracy-router.ts` owns `beginProgressiveInteractiveAccuracy(...)`, `ensureRootPreciseReady(...)`, `ensureStrictInteractiveAccuracyReady(...)`, and `ensureInteractiveAccuracyReady(...)`
+  - `preprocess-overlay-state.ts` owns analysis-key derivation, active-include target extraction, overlay macro/coverage state, and overlay payload building
+  - `preprocess-task-queue.ts` owns task priority ordering, popup policy, dependency chaining, and per-target overlay queueing
+  - `precise-snapshot-sync.ts` owns root warm-up execution, strict overlay target materialization, current-file snapshot apply side effects, and inactive-range refresh hooks
 - `editor-document-controller.ts` is the integration boundary that opens files, captures live Monaco snapshots, and fans those snapshots out to worker document sync before preprocess consumers react to the update.
 - `bootstrap.ts` remains a composition root only; preprocess runtime behavior should be documented against the controller surfaces above instead of treating the root bootstrap file as the consumer contract.
 
@@ -216,18 +225,23 @@ Activation:
 - proactive warm-up must remain open-first:
   - file-open/indexing paths may use fast/local preprocess to make the file visible immediately through the active Monaco model
   - precise composite evaluation is then restored by a follow-up warm-up pass behind the already-mounted model so reading/scrolling is not blocked by precise analysis startup
+  - when the visible active file is still waiting on that follow-up precise pass, the preprocess loading popup may remain attached on a delayed background basis until the current file snapshot is applied; unopened or non-current file warm-up must not claim that popup
+  - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
 - architecture contract:
   - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
   - a separate background worker computes precise composite preprocess snapshots
   - the interactive worker applies those snapshots after validating `fileId`, `version`, and `sourceHash`
-- readiness contract:
-  - active files move between `fast-ready`, `precise-pending`, `precise-ready`, and `stale`
-  - `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` should route hover/completion/signature toward immediate fast-or-precise results plus optional background precise upgrade
+  - readiness contract:
+    - active files move between `fast-ready`, `precise-pending`, `precise-ready`, and `stale`
+    - `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` should route hover/completion/signature toward immediate fast-or-precise results plus optional background precise upgrade
   - root-file precise readiness and overlay readiness are separate:
     - hover/completion/signature may use the precise route as soon as the root file is `precise-ready`
-    - definition/references continue to require both root precise readiness and overlay readiness
-  - `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` should continue to route definition/references through the blocking precise-only contract when enhanced accuracy mode is on
-  - `preprocess-analysis-controller.ensureNavigationReady(...)` remains a thin definition/reference wrapper over that routing contract
+    - definition/references now stage through `root precise -> precise no-overlay definition seed -> query-shaped overlay subset`
+  - `preprocess-analysis-controller.ensureRootPreciseReady(...)` is the strict-navigation stage that returns a precise decision with `analysisOverlay: null`
+    - `preprocess-analysis-controller.ensureStrictInteractiveAccuracyReady(...)` is the strict-navigation stage that blocks only on the requested overlay subset
+    - `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` remains the one-shot gate for non-strict reads and the compatibility full-subset fallback for any generic strict caller
+    - `preprocess-analysis-controller.ensureNavigationReady(...)` is now a thin root-precise wrapper and no longer implies full strict overlay readiness by itself
+    - internally, those controller-level entrypoints are delegated to the extracted accuracy/overlay/queue/sync modules above; new work should extend those modules rather than reinflating the controller
 
 ### 7.1 Input Model
 
@@ -310,14 +324,22 @@ Contract:
 - The main thread first computes a precise snapshot for the active file, then extracts:
   - active define names into `extraMacros`
   - active include targets from `snapshot.includeDirectives` where `active === true` and `targetFileId` is present
-- The active include target list is cached by `fileId + analysisKey` and becomes the canonical overlay target set for the current precise snapshot.
-- If active unopened include files are present, the main thread synchronizes those files into both workers through the normal document-upsert path (`analysisMode: "fast"` for the sync step), computes precise snapshots for them with the same `extraMacros`, and applies the resulting snapshots back into the interactive worker.
-- Overlay readiness is separate from root-file precise readiness:
-  - root file may be `precise-ready` while overlay priming is still incomplete
-  - this separate overlay-ready gate exists only when the cached active include target list is non-empty
-  - `extraMacros` alone do not create a second readiness state; when there are no extra reachable files, the runtime marks overlay-ready immediately for the current `analysisKey`
-  - definition/references must treat both root precise readiness and overlay readiness as part of the blocking precise contract when enhanced accuracy mode is on
-  - hover/completion/signature help may switch to the precise route as soon as the root file is `precise-ready`; they should keep `analysisOverlay: null` until overlay readiness is actually reached
+- The active include target list is cached by `fileId + analysisKey` and remains the canonical active overlay superset for that precise snapshot.
+- Overlay coverage is incremental:
+  - the runtime tracks covered target files per `fileId + analysisKey`
+  - root precise readiness does not imply that any active include target is already materialized
+  - `extraMacros` alone do not create a second readiness state; when there are no active include targets, overlay coverage is vacuously satisfied for that `analysisKey`
+- Strict definition/references no longer materialize the full active include superset by default:
+  - Monaco first waits for root precise readiness
+  - then issues an internal precise no-overlay `getDefinitions` seed request
+  - then intersects the resulting candidate file ids with the active include target list
+  - only that requested subset is primed and later sent back as the final strict `analysisOverlay`
+- Overlay priming units are per target file, not one monolithic root task:
+  - each unit syncs the target file into both workers if needed
+  - computes a precise snapshot for that target under the current root overlay macros
+  - applies the snapshot back into the interactive worker
+  - records the target as covered for the root file’s current `analysisKey`
+- Hover/completion/signature help may switch to the precise route as soon as the root file is `precise-ready`; they should keep `analysisOverlay: null` until the requested overlay subset is actually ready.
 - The overlay is request-local runtime context only:
   - it must not widen generated `viewer-v2/**` schema
   - it must not be serialized into persisted project symbol data
@@ -362,7 +384,8 @@ Contract:
   - once the root file becomes `precise-ready`, hover/completion/signature help may upgrade to the precise route even if overlay priming is still pending
   - if the background precise route becomes usable, Monaco may retrigger the corresponding interaction and replace the visible hover/completion/signature payload with the prepared precise result
   - if that precise attempt cannot be used, Monaco keeps the fast payload and marks the attached status overlay as `빠른 모드`
-  - definition/references promote the same precise path to a blocking contract and must return no result instead of a fast fallback when the request is cancelled or precise readiness cannot be reached
+  - definition/references promote the same precise path to a blocking contract, but now only block on the query-shaped active-include subset inferred from the strict definition seed
+  - definition/references must still return no result instead of a fast fallback when the request is cancelled or the required strict subset cannot be made ready
 - Progressive session contract for hover/completion/signature help:
   - Monaco keeps a short-lived per-kind session keyed by file id, model URI, tracked version, project epoch, and interaction position
   - late precise results are ignored if that session is stale because of model switch, content change, cursor drift, blur, or superseding interaction
@@ -390,9 +413,11 @@ sequenceDiagram
       Highlight->>LS: apply precise root snapshot
       Highlight-->>Monaco: preciseUpgradePromise resolves with precise or fast-settled decision
       opt strict action or later overlay preparation
-        Highlight->>Precise: compute precise overlay snapshots with extraMacros
-        Precise-->>Highlight: overlay snapshots
-        Highlight->>LS: apply precise overlay snapshots
+        Monaco->>LS: precise no-overlay definition seed
+        LS-->>Monaco: candidate file ids
+        Highlight->>Precise: compute precise overlay snapshots for requested targets with extraMacros
+        Precise-->>Highlight: per-target overlay snapshots
+        Highlight->>LS: apply per-target precise overlay snapshots
       end
     end
   end

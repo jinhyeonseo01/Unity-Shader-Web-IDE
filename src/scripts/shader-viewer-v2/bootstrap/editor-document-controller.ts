@@ -324,6 +324,10 @@ export function createEditorDocumentController(
       }
     }
     try {
+      state.semanticTokensDidChange.fire();
+      traceRuntime("document", "semantic-tokens-provider-invalidate", {
+        fileId: currentFileId,
+      });
       state.editor.trigger("shader-viewer-v2", "editor.action.forceRetokenize", null);
       traceRuntime("document", "semantic-tokens-force-retokenize", {
         fileId: currentFileId,

@@ -1,5 +1,32 @@
 # DECISIONS
 
+## 2026-03-12 - Interactive runtime flow keeps stable facades while moving hot-path ownership into focused modules
+
+- Status: Accepted
+- Context: repeated latency/correctness work on hover, definition, completion, references, signature help, semantic tokens, and precise highlighting had made `preprocess-analysis-controller.ts`, `monaco-registration-controller.ts`, and `worker/semantic/query-engine.ts` into algorithm-heavy hotspots. That was raising review cost and making later latency fixes risky because every tranche had to reopen the same large files.
+- Decision:
+  - keep the public/runtime-facing facades stable:
+    - `bootstrap/preprocess-analysis-controller.ts`
+    - `bootstrap/monaco-registration-controller.ts`
+    - `worker/semantic/query-engine.ts`
+  - move preprocess hot-path ownership into:
+    - `interactive-accuracy-router.ts`
+    - `preprocess-overlay-state.ts`
+    - `preprocess-task-queue.ts`
+    - `precise-snapshot-sync.ts`
+  - move Monaco interactive hot-path ownership into:
+    - `interactive-request-executor.ts`
+    - `strict-navigation-controller.ts`
+    - `progressive-interaction-controller.ts`
+    - `monaco-provider-registry.ts`
+    - `monaco-editor-actions.ts`
+  - move worker query-session assembly into `worker/semantic/interactive-query-session.ts`
+  - require source checks to guard those boundaries so later work extends the extracted modules instead of reinflating the facades
+- Consequences:
+  - behavior, LS envelope shape, generated schema, and Monaco-facing contracts stay stable while the main hotspots become easier to reason about and patch
+  - the next latency tranche should target root precise warm-up and hidden overlay churn inside the extracted modules, not by adding more inline logic back to the facade files
+  - further query/runtime correctness sharing can build on the new stable session boundary without reopening resolver/provider composition again
+
 ## 2026-03-12 - Interactive overload ranking uses document-aware call recovery and strong-mismatch-first same-arity scoring
 
 - Status: Accepted

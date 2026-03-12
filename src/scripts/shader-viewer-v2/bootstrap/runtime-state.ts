@@ -31,6 +31,17 @@ import type { QuickStartGroup } from "./quick-start";
 
 export type MonacoLike = any;
 
+type MonacoEventListener<T> = (event: T) => void;
+
+export type MonacoEventEmitter<T> = {
+  event: (
+    listener: MonacoEventListener<T>,
+    thisArgs?: unknown,
+    disposables?: Array<{ dispose: () => void }>,
+  ) => { dispose: () => void };
+  fire: (event: T) => void;
+};
+
 export type RuntimeModelState = {
   byFileId: Map<string, any>;
   fileIdByUri: Map<string, string>;
@@ -64,6 +75,11 @@ export type PreciseActiveIncludeTargetsState = {
   fileIds: string[];
 };
 
+export type PreciseOverlayCoverageState = {
+  analysisKey: string;
+  readyFileIds: string[];
+};
+
 export type ProgressiveInteractiveKind = "hover" | "completion" | "signature";
 
 export type ProgressiveInteractivePhase = "pending-precise" | "fast-settled" | "precise-active";
@@ -94,6 +110,7 @@ export type PreprocessBackgroundTask = {
   kind: PreprocessBackgroundTaskKind;
   fileId: string;
   analysisKey: string | null;
+  targetFileId: string | null;
   priority: number;
   popupPolicy: PreprocessBackgroundTaskPopupPolicy;
   dependsOn: string[];
@@ -158,6 +175,7 @@ export type RuntimeState = {
   projectConfigEpoch: number;
   projectConfigInFlight: boolean;
   semanticTokenCacheByFileId: Map<string, Uint32Array>;
+  semanticTokensDidChange: MonacoEventEmitter<void>;
   preciseBranchTrackingEnabled: boolean;
   backgroundPrecisePreparationEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
@@ -170,6 +188,8 @@ export type RuntimeState = {
   highlightContextSourceFileIds: string[];
   highlightAnalysisBusy: boolean;
   highlightAnalysisPopupTimerId: number | null;
+  highlightAnalysisQueuedPopupTimerId: number | null;
+  highlightAnalysisQueuedPopupTaskKey: string | null;
   highlightAnalysisPopupShownAt: number;
   highlightAnalysisPopupVisible: boolean;
   highlightAnalysisProgressToken: string | null;
@@ -184,7 +204,7 @@ export type RuntimeState = {
   preciseAnalysisStateByFileId: Map<string, FilePreciseAnalysisState>;
   preciseOverlayMacroStateByFileId: Map<string, PreciseOverlayMacroState>;
   preciseActiveIncludeTargetsByFileId: Map<string, PreciseActiveIncludeTargetsState>;
-  interactiveOverlayAnalysisKeyByFileId: Map<string, string>;
+  interactiveOverlayCoverageByFileId: Map<string, PreciseOverlayCoverageState>;
   progressiveInteractiveSessionByKind: Map<ProgressiveInteractiveKind, ProgressiveInteractiveSessionState>;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
@@ -276,6 +296,32 @@ function buildIncludeLiteralTargetIndex(
   return map;
 }
 
+function createMonacoEventEmitter<T>(): MonacoEventEmitter<T> {
+  const listeners = new Set<MonacoEventListener<T>>();
+  return {
+    event: (listener, thisArgs, disposables) => {
+      const wrapped: MonacoEventListener<T> = thisArgs
+        ? (event) => listener.call(thisArgs, event)
+        : listener;
+      listeners.add(wrapped);
+      const disposable = {
+        dispose: () => {
+          listeners.delete(wrapped);
+        },
+      };
+      if (Array.isArray(disposables)) {
+        disposables.push(disposable);
+      }
+      return disposable;
+    },
+    fire: (event) => {
+      for (const listener of [...listeners]) {
+        listener(event);
+      }
+    },
+  };
+}
+
 export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
   const documentState = createDocumentState(args.manifest);
   const workbenchState = createInitialWorkbenchState();
@@ -336,6 +382,7 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     projectConfigEpoch: 0,
     projectConfigInFlight: false,
     semanticTokenCacheByFileId: new Map(),
+    semanticTokensDidChange: createMonacoEventEmitter<void>(),
     preciseBranchTrackingEnabled: args.preciseBranchTrackingEnabled,
     backgroundPrecisePreparationEnabled: args.backgroundPrecisePreparationEnabled,
     inactiveSemanticDimmingEnabled: args.inactiveSemanticDimmingEnabled,
@@ -348,6 +395,8 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     highlightContextSourceFileIds: [],
     highlightAnalysisBusy: false,
     highlightAnalysisPopupTimerId: null,
+    highlightAnalysisQueuedPopupTimerId: null,
+    highlightAnalysisQueuedPopupTaskKey: null,
     highlightAnalysisPopupShownAt: 0,
     highlightAnalysisPopupVisible: false,
     highlightAnalysisProgressToken: null,
@@ -362,7 +411,7 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     preciseAnalysisStateByFileId: new Map(),
     preciseOverlayMacroStateByFileId: new Map(),
     preciseActiveIncludeTargetsByFileId: new Map(),
-    interactiveOverlayAnalysisKeyByFileId: new Map(),
+    interactiveOverlayCoverageByFileId: new Map(),
     progressiveInteractiveSessionByKind: new Map(),
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),

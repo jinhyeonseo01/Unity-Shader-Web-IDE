@@ -216,14 +216,24 @@ status: ready
   - `AnalysisContextOverlay` now carries `extraReachableFileIds` / `extraMacros` through the interactive request path
   - the main thread can prime precise snapshots for reachable include files under the current live define set
   - worker request-context/query-engine resolution now prefers overlay symbols ahead of project-index symbols when that overlay is present
-- Precise overlay latency tranche 1 is now partially landed on the main thread:
+- Precise overlay latency tranche 1 is landed on the main thread:
   - hover/completion/signature and other non-strict interactive reads can now use the precise route as soon as the root file is `precise-ready`, without waiting for overlay readiness
   - root precise snapshot application now records active include targets from `snapshot.includeDirectives`, caches them by `fileId + analysisKey`, and marks overlay-ready immediately when that active subset is empty
-  - strict definition/references still require both root precise readiness and overlay readiness, and hidden include overlay materialization still happens only when that stricter path requests it
+  - strict definition/references still require precise blocking, but no longer materialize the whole active include subset by default
+- Precise overlay latency tranche 2 is now landed for strict navigation:
+  - strict `F12` / `references` now stage through `root precise -> precise no-overlay seed -> query-shaped overlay subset`
+  - strict overlay coverage is tracked per `fileId + analysisKey + targetFileId` instead of one file-wide ready bit, so later strict requests can reuse already materialized targets
+  - strict overlay priming is now enqueued per target file, which lets user-blocking requests cut ahead between remaining overlay units without changing worker/protocol shape
+  - final strict `analysisOverlay` payloads are request-scoped subsets rather than the entire cached active include set
+- Interactive runtime flow refactor is now landed as a behavior-preserving ownership split:
+  - `bootstrap/preprocess-analysis-controller.ts` is now a thin facade over `interactive-accuracy-router.ts`, `preprocess-overlay-state.ts`, `preprocess-task-queue.ts`, and `precise-snapshot-sync.ts`
+  - `bootstrap/monaco-registration-controller.ts` is now a thin facade over `interactive-request-executor.ts`, `strict-navigation-controller.ts`, `progressive-interaction-controller.ts`, `monaco-provider-registry.ts`, and `monaco-editor-actions.ts`
+  - `worker/semantic/query-engine.ts` is now the stable facade over `worker/semantic/interactive-query-session.ts`
+  - `tools/check-intellisense-v2.mjs` now source-checks those module boundaries so future latency work stays inside the extracted modules
 - Runtime tracing on include-heavy files now shows the dominant hover/F12 latency is still precise warm-up and overlay orchestration cost, not base query-engine resolution:
   - `LitForwardPass.hlsl` -> `GetWorldSpaceNormalizeViewDir(...)` returns fast hover data quickly, but precise readiness still widens to raw transitive include closure work
-  - current root precise warm-up still starts from raw transitive include sets in the precise worker even though overlay gating now narrows to the active include subset
-  - hidden overlay targets still cause interactive-worker reparses and diagnostics churn when snapshots are applied back
+  - current root precise warm-up still starts from raw transitive include sets in the precise worker even though strict overlay gating now narrows to a query-shaped active subset
+  - hidden overlay targets still cause interactive-worker reparses and diagnostics churn when snapshots are applied back, so hidden-overlay materialization remains the next hotspot after strict subset narrowing
 - Validation completed:
   - `pnpm build`
   - `pnpm check:seo-indexability`
@@ -237,19 +247,17 @@ status: ready
 
 ## Next Execution Point
 
-1. Finish the latency tranche by narrowing strict `F12` / references overlay materialization instead of whole-closure gating:
-   - shortlist overlay targets from fast/live/index symbol candidates, already-open documents, and active include files
-   - let user-blocking navigation cut ahead of same-file background overlay work instead of waiting for a long-running whole-closure task
-2. Reduce root precise warm-up and hidden overlay churn while keeping the current routing contract:
+1. Reduce root precise warm-up and hidden overlay churn while keeping the current routing contract:
    - reassess whether raw transitive precise-worker preload can be narrowed safely without weakening include-derived branch truth
    - avoid eager non-visible overlay reparses plus diagnostics publication where the request does not actually need that file materialized in the interactive worker
    - preserve the existing LS envelope and main-thread-owned progressive replay + attached status overlay contract
-3. After the latency tranche stabilizes, resume correctness-sharing follow-ups in order:
+   - make those changes through the extracted preprocess/Monaco modules instead of reinflating the top-level facade files
+2. After the latency tranche stabilizes, resume correctness-sharing follow-ups in order:
    - share the finalized overload-selection algorithm with parser/runtime and generator call resolution
    - then make references collection prefer live refs for open docs and persisted refs only for unopened project files
-4. Keep the new interactive accuracy routing contract stable while the latency and resolver-sharing follow-ups land:
+3. Keep the new interactive accuracy routing contract stable while the latency and resolver-sharing follow-ups land:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-5. Resume lower-priority UI/data cleanup only after the latency and resolver-sharing follow-up settles:
+4. Resume lower-priority UI/data cleanup only after the latency and resolver-sharing follow-up settles:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`

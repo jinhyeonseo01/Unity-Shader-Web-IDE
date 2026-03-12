@@ -81,6 +81,11 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapHighlightControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-controller.ts");
   const bootstrapHighlightUiPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "highlight-preprocess-ui.ts");
   const bootstrapPreprocessControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-analysis-controller.ts");
+  const bootstrapPreprocessTypesPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-analysis-types.ts");
+  const bootstrapPreprocessOverlayStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-overlay-state.ts");
+  const bootstrapPreprocessTaskQueuePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "preprocess-task-queue.ts");
+  const bootstrapPreciseSnapshotSyncPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "precise-snapshot-sync.ts");
+  const bootstrapInteractiveAccuracyRouterPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-accuracy-router.ts");
   const bootstrapWorkbenchControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-controller.ts");
   const bootstrapWorkbenchPagesControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-pages-controller.ts");
   const bootstrapWorkbenchPagesSessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workbench-pages-session.ts");
@@ -93,6 +98,11 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapWorkspaceRuntimeMutationsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "workspace-runtime-mutations.ts");
   const bootstrapEditorDocumentControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "editor-document-controller.ts");
   const bootstrapMonacoRegistrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "monaco-registration-controller.ts");
+  const bootstrapInteractiveRequestExecutorPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "interactive-request-executor.ts");
+  const bootstrapStrictNavigationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "strict-navigation-controller.ts");
+  const bootstrapProgressiveInteractionControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "progressive-interaction-controller.ts");
+  const bootstrapMonacoProviderRegistryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "monaco-provider-registry.ts");
+  const bootstrapMonacoEditorActionsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "monaco-editor-actions.ts");
   const bootstrapDocumentSourceControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "document-source-controller.ts");
   const bootstrapModelLifecycleControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-lifecycle-controller.ts");
   const bootstrapModelRegistryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "model-registry.ts");
@@ -138,6 +148,7 @@ async function verifyRuntimeSource(repoRoot) {
   const preciseWorkerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "precise-analysis-worker.ts");
   const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
+  const interactiveQuerySessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "interactive-query-session.ts");
   const semanticSource = await fs.readFile(semanticPath, "utf8");
   const semanticScannerSource = await fs.readFile(semanticScannerPath, "utf8");
   const bootstrapSource = await fs.readFile(bootstrapPath, "utf8");
@@ -145,6 +156,11 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapHighlightControllerSource = await fs.readFile(bootstrapHighlightControllerPath, "utf8");
   const bootstrapHighlightUiSource = await fs.readFile(bootstrapHighlightUiPath, "utf8");
   const bootstrapPreprocessControllerSource = await fs.readFile(bootstrapPreprocessControllerPath, "utf8");
+  const bootstrapPreprocessTypesSource = await fs.readFile(bootstrapPreprocessTypesPath, "utf8");
+  const bootstrapPreprocessOverlayStateSource = await fs.readFile(bootstrapPreprocessOverlayStatePath, "utf8");
+  const bootstrapPreprocessTaskQueueSource = await fs.readFile(bootstrapPreprocessTaskQueuePath, "utf8");
+  const bootstrapPreciseSnapshotSyncSource = await fs.readFile(bootstrapPreciseSnapshotSyncPath, "utf8");
+  const bootstrapInteractiveAccuracyRouterSource = await fs.readFile(bootstrapInteractiveAccuracyRouterPath, "utf8");
   const bootstrapWorkbenchControllerSource = await fs.readFile(bootstrapWorkbenchControllerPath, "utf8");
   const bootstrapWorkbenchPagesControllerSource = await fs.readFile(bootstrapWorkbenchPagesControllerPath, "utf8");
   const bootstrapWorkbenchPagesSessionSource = await fs.readFile(bootstrapWorkbenchPagesSessionPath, "utf8");
@@ -157,6 +173,11 @@ async function verifyRuntimeSource(repoRoot) {
   const bootstrapWorkspaceRuntimeMutationsSource = await fs.readFile(bootstrapWorkspaceRuntimeMutationsPath, "utf8");
   const bootstrapEditorDocumentControllerSource = await fs.readFile(bootstrapEditorDocumentControllerPath, "utf8");
   const bootstrapMonacoRegistrationControllerSource = await fs.readFile(bootstrapMonacoRegistrationControllerPath, "utf8");
+  const bootstrapInteractiveRequestExecutorSource = await fs.readFile(bootstrapInteractiveRequestExecutorPath, "utf8");
+  const bootstrapStrictNavigationControllerSource = await fs.readFile(bootstrapStrictNavigationControllerPath, "utf8");
+  const bootstrapProgressiveInteractionControllerSource = await fs.readFile(bootstrapProgressiveInteractionControllerPath, "utf8");
+  const bootstrapMonacoProviderRegistrySource = await fs.readFile(bootstrapMonacoProviderRegistryPath, "utf8");
+  const bootstrapMonacoEditorActionsSource = await fs.readFile(bootstrapMonacoEditorActionsPath, "utf8");
   const bootstrapDocumentSourceControllerSource = await fs.readFile(bootstrapDocumentSourceControllerPath, "utf8");
   const bootstrapModelLifecycleControllerSource = await fs.readFile(bootstrapModelLifecycleControllerPath, "utf8");
   const bootstrapModelRegistrySource = await fs.readFile(bootstrapModelRegistryPath, "utf8");
@@ -202,6 +223,7 @@ async function verifyRuntimeSource(repoRoot) {
   const preciseWorkerSource = await fs.readFile(preciseWorkerPath, "utf8");
   const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
+  const interactiveQuerySessionSource = await fs.readFile(interactiveQuerySessionPath, "utf8");
   const interactiveWorkerSource = [
     workerSource,
     workerRouterSource,
@@ -209,6 +231,22 @@ async function verifyRuntimeSource(repoRoot) {
     workerDiagnosticsControllerSource,
     workerHighlightProgressSource,
     workerDocumentSharedSource,
+  ].join("\n");
+  const preprocessAnalysisRuntimeSource = [
+    bootstrapPreprocessControllerSource,
+    bootstrapPreprocessTypesSource,
+    bootstrapPreprocessOverlayStateSource,
+    bootstrapPreprocessTaskQueueSource,
+    bootstrapPreciseSnapshotSyncSource,
+    bootstrapInteractiveAccuracyRouterSource,
+  ].join("\n");
+  const monacoInteractiveRuntimeSource = [
+    bootstrapMonacoRegistrationControllerSource,
+    bootstrapInteractiveRequestExecutorSource,
+    bootstrapStrictNavigationControllerSource,
+    bootstrapProgressiveInteractionControllerSource,
+    bootstrapMonacoProviderRegistrySource,
+    bootstrapMonacoEditorActionsSource,
   ].join("\n");
   assert(semanticSource.includes("\"inactive\""), "semantic token resolver must expose 'inactive' modifier");
   assert(
@@ -230,8 +268,19 @@ async function verifyRuntimeSource(repoRoot) {
     "semantic token resolver must keep struct-priority type overlays",
   );
   assert(
-    queryEngineSource.includes("isSymbolVisibleInIncludeTargets"),
-    "query engine must use include visibility helper for symbol filtering",
+    queryEngineSource.includes("createInteractiveQuerySession")
+      && queryEngineSource.includes("createInteractiveQuerySessionSync")
+      && !queryEngineSource.includes("isSymbolVisibleInIncludeTargets")
+      && interactiveQuerySessionSource.includes("isSymbolVisibleInIncludeTargets")
+      && interactiveQuerySessionSource.includes("getRequestScopeChain")
+      && interactiveQuerySessionSource.includes("routeQueryContext")
+      && interactiveQuerySessionSource.includes("inferCallArgumentsAtPosition")
+      && interactiveQuerySessionSource.includes("resolveCallAtIdentifier")
+      && interactiveQuerySessionSource.includes("resolveIdentifierCandidates")
+      && interactiveQuerySessionSource.includes("resolveMemberCandidates")
+      && interactiveQuerySessionSource.includes("rankOverloads")
+      && interactiveQuerySessionSource.includes("toLocations"),
+    "query-engine.ts must stay a thin facade while interactive-query-session.ts owns include-aware query assembly and callsite resolution",
   );
   assert(protocolSource.includes("setExternalMacros"), "LS protocol must expose setExternalMacros");
   assert(protocolSource.includes("setHighlightAnalysisMode"), "LS protocol must expose setHighlightAnalysisMode");
@@ -505,9 +554,9 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapSource.includes("traceRuntime(\"bootstrap\", \"mount-start\")")
       && bootstrapWorkerClientsSource.includes("traceRuntime(\"bootstrap\", \"worker-init-start\"")
       && lsClientSource.includes("traceRuntime(\"worker-client\", \"request-dispatch\"")
-      && bootstrapPreprocessControllerSource.includes("traceRuntime(\"highlight\", \"ensure-interactive-accuracy-ready\"")
+      && preprocessAnalysisRuntimeSource.includes("traceRuntime(\"highlight\", \"ensure-interactive-accuracy-ready\"")
       && bootstrapEditorDocumentControllerSource.includes("traceRuntime(\"document\", \"open-file-start\"")
-      && bootstrapMonacoRegistrationControllerSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\"")
+      && bootstrapInteractiveRequestExecutorSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\"")
       && bootstrapMonacoRegistrationControllerSource.includes("traceInteractiveAccuracy"),
     "runtime tracing must be centrally wrapped and wired through bootstrap, worker init, LS request flow, highlight orchestration, and document/Monaco entrypoints",
   );
@@ -530,10 +579,10 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapEditorDocumentControllerSource.includes("handleLiveModelContentChanged")
       && bootstrapEditorDocumentControllerSource.includes("captureStaticDocumentSnapshot")
       && bootstrapEditorDocumentControllerSource.includes("captureLiveModelSnapshot")
-      && bootstrapPreprocessControllerSource.includes("getLiveModelForFile")
-      && bootstrapPreprocessControllerSource.includes("captureLiveModelSnapshot")
-      && bootstrapMonacoRegistrationControllerSource.includes("resolveModelFileIdFromUri")
-      && bootstrapMonacoRegistrationControllerSource.includes("captureLiveModelSnapshot")
+      && preprocessAnalysisRuntimeSource.includes("getLiveModelForFile")
+      && preprocessAnalysisRuntimeSource.includes("captureLiveModelSnapshot")
+      && bootstrapInteractiveRequestExecutorSource.includes("resolveModelFileIdFromUri")
+      && bootstrapInteractiveRequestExecutorSource.includes("captureLiveModelSnapshot")
       && bootstrapWorkspaceRuntimeSyncSource.includes("disposeModelForFile")
       && bootstrapWorkbenchPagesActionsSource.includes("tryGetModelFileId")
       && !bootstrapEditorDocumentControllerSource.includes("function getLiveModelForFile(")
@@ -592,52 +641,19 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightControllerSource.includes("registerWorkerListeners")
       && bootstrapHighlightControllerSource.includes("handleActiveFileChanged")
       && bootstrapHighlightControllerSource.includes("beginProgressiveInteractiveAccuracy")
+      && bootstrapHighlightControllerSource.includes("ensureRootPreciseReady")
+      && bootstrapHighlightControllerSource.includes("ensureStrictInteractiveAccuracyReady")
       && bootstrapHighlightControllerSource.includes("ensureInteractiveAccuracyReady")
       && bootstrapHighlightControllerSource.includes("ensureNavigationReady")
       && bootstrapHighlightUiSource.includes("highlightSettingsCloseEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsBackgroundPrepToggleEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsRangeToggleEl.addEventListener")
       && bootstrapHighlightUiSource.includes("layout.highlightSettings.state.on")
-      && bootstrapPreprocessControllerSource.includes("highlight-macro-catalog")
       && bootstrapWorkerClientsSource.includes("setExternalMacros")
       && bootstrapWorkerClientsSource.includes("setHighlightAnalysisMode")
-      && bootstrapPreprocessControllerSource.includes("getInactiveBranchRanges")
       && bootstrapSettingsSource.includes("resolvePreciseBranchTrackingEnabled")
       && bootstrapSettingsSource.includes("resolveInactiveBranchRangeDimmingEnabled")
       && bootstrapWorkerClientsSource.includes("setPreprocessSnapshotCacheDebugMode")
-      && bootstrapConstantsSource.includes("PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY")
-      && bootstrapPreprocessControllerSource.includes("highlightAnalysisProgressToken")
-      && bootstrapPreprocessControllerSource.includes("runWithBusyUi")
-      && bootstrapPreprocessControllerSource.includes("backgroundPrecisePreparationEnabled")
-      && bootstrapWorkerClientsSource.includes("createPreciseAnalysisWorker")
-      && bootstrapPreprocessControllerSource.includes("requestPreciseAnalysisWarmupForFile")
-      && bootstrapPreprocessControllerSource.includes("requestPreciseInteractiveOverlayForFile")
-      && bootstrapPreprocessControllerSource.includes("interactive-overlay-start")
-      && bootstrapPreprocessControllerSource.includes("beginProgressiveInteractiveAccuracy")
-      && bootstrapPreprocessControllerSource.includes("buildPreciseInteractiveDecision")
-      && bootstrapPreprocessControllerSource.includes("extractActiveIncludeTargetsFromSnapshot")
-      && bootstrapPreprocessControllerSource.includes("includeDirectives")
-      && bootstrapPreprocessControllerSource.includes("precise-root-ready")
-      && bootstrapPreprocessControllerSource.includes("analysisOverlay: overlayReady ? buildInteractiveAnalysisOverlay(state, fileId, analysisKey) : null")
-      && bootstrapPreprocessControllerSource.includes("ensureNavigationReady")
-      && bootstrapPreprocessControllerSource.includes("computePrecisePreprocessSnapshot")
-      && bootstrapPreprocessControllerSource.includes("applyPrecisePreprocessSnapshot")
-      && bootstrapPreprocessControllerSource.includes("precise-snapshot-applied")
-      && bootstrapPreprocessControllerSource.includes("precise-snapshot-apply-skipped")
-      && bootstrapPreprocessControllerSource.includes("documentSnapshot")
-      && bootstrapPreprocessControllerSource.includes("applyInactiveBranchRangeDimmingSetting")
-      && bootstrapPreprocessControllerSource.includes("refreshInactiveRangesForActiveFile")
-      && bootstrapPreprocessControllerSource.includes("loading.popup.preprocessAnalysisTitle")
-      && bootstrapPreprocessControllerSource.includes("loading.popup.preciseNavigationTitle")
-      && bootstrapPreprocessControllerSource.includes("loading.popup.highlightAnalysisProgress")
-      && bootstrapMonacoRegistrationControllerSource.includes("definition-resolved")
-      && bootstrapMonacoRegistrationControllerSource.includes("definition-navigate")
-      && bootstrapMonacoRegistrationControllerSource.includes("beginProgressiveInteractiveAccuracy")
-      && bootstrapMonacoRegistrationControllerSource.includes("handleHoverPreciseUpgrade")
-      && bootstrapMonacoRegistrationControllerSource.includes("handleCompletionPreciseUpgrade")
-      && bootstrapMonacoRegistrationControllerSource.includes("handleSignaturePreciseUpgrade")
-      && bootstrapMonacoRegistrationControllerSource.includes("editor.action.triggerParameterHints")
-      && bootstrapMonacoRegistrationControllerSource.includes("editor.action.showHover")
       && bootstrapInteractiveProgressiveSessionSource.includes("createInteractiveProgressiveSessionController")
       && bootstrapInteractiveStatusOverlaySource.includes("createInteractiveStatusOverlayController")
       && bootstrapInteractiveStatusOverlaySource.includes("interactive.progressive.status.precise")
@@ -653,9 +669,15 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapSource.includes("createRuntimeState")
       && bootstrapSource.includes("initializeWorkerClients")
       && bootstrapRuntimeStateSource.includes("createRuntimeState")
+      && bootstrapRuntimeStateSource.includes("createMonacoEventEmitter")
+      && bootstrapRuntimeStateSource.includes("semanticTokensDidChange")
+      && bootstrapRuntimeStateSource.includes("highlightAnalysisQueuedPopupTimerId")
+      && bootstrapRuntimeStateSource.includes("highlightAnalysisQueuedPopupTaskKey")
       && bootstrapRuntimeStateSource.includes("progressiveInteractiveSessionByKind")
       && bootstrapRuntimeStateSource.includes("preciseActiveIncludeTargetsByFileId")
-      && !bootstrapPreprocessControllerSource.includes("const overlayReady = !requiresInteractiveOverlayPriming")
+      && bootstrapRuntimeStateSource.includes("interactiveOverlayCoverageByFileId")
+      && bootstrapEditorDocumentControllerSource.includes("semantic-tokens-provider-invalidate")
+      && !bootstrapRuntimeStateSource.includes("interactiveOverlayAnalysisKeyByFileId")
       && !bootstrapSource.includes("prepareInteractiveFileRequest")
       && !bootstrapSource.includes("runWithHighlightAnalysisBusyUi")
       && !bootstrapSource.includes("ensurePreciseAnalysisReadyForNavigation")
@@ -663,6 +685,83 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapSource.includes("highlightSettingsCloseEl.addEventListener")
       && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1"),
     "bootstrap must split highlight precision mode, carry snapshots into interactive reads, drive the background precise worker, and expose preprocess-analysis busy handling",
+  );
+  assert(
+    bootstrapPreprocessControllerSource.includes("createInteractiveAccuracyRouter")
+      && bootstrapPreprocessControllerSource.includes("createPreciseSnapshotSyncController")
+      && bootstrapPreprocessControllerSource.includes("createPreprocessTaskQueueController")
+      && bootstrapPreprocessControllerSource.includes("runWithBusyUi")
+      && !bootstrapPreprocessControllerSource.includes("buildPreciseInteractiveDecision")
+      && !bootstrapPreprocessControllerSource.includes("buildRootPreciseDecision")
+      && !bootstrapPreprocessControllerSource.includes("extractActiveIncludeTargetsFromSnapshot")
+      && !bootstrapPreprocessControllerSource.includes("computePrecisePreprocessSnapshot")
+      && !bootstrapPreprocessControllerSource.includes("applyPrecisePreprocessSnapshot"),
+    "preprocess-analysis-controller.ts must be a thin composition facade over extracted accuracy, overlay, queue, and precise-sync modules",
+  );
+  assert(
+    bootstrapPreprocessOverlayStateSource.includes("buildPreciseInteractiveDecision")
+      && bootstrapPreprocessOverlayStateSource.includes("buildRootPreciseDecision")
+      && bootstrapPreprocessOverlayStateSource.includes("extractActiveIncludeTargetsFromSnapshot")
+      && bootstrapPreprocessOverlayStateSource.includes("includeDirectives")
+      && bootstrapPreprocessOverlayStateSource.includes("analysisOverlay: overlayReady")
+      && bootstrapPreprocessOverlayStateSource.includes("interactiveOverlayCoverageByFileId")
+      && bootstrapPreprocessTaskQueueSource.includes("syncQueuedPreprocessTaskPopup")
+      && bootstrapPreprocessTaskQueueSource.includes("popupPolicy: \"auto\"")
+      && bootstrapPreprocessTaskQueueSource.includes("strict-overlay-targets-requested")
+      && bootstrapPreprocessTaskQueueSource.includes("targetFileId")
+      && bootstrapInteractiveAccuracyRouterSource.includes("strict-root-precise-ready")
+      && bootstrapInteractiveAccuracyRouterSource.includes("strict-overlay-coverage-hit")
+      && bootstrapInteractiveAccuracyRouterSource.includes("strict-overlay-coverage-miss")
+      && bootstrapPreciseSnapshotSyncSource.includes("computePrecisePreprocessSnapshot")
+      && bootstrapPreciseSnapshotSyncSource.includes("applyPrecisePreprocessSnapshot")
+      && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-applied")
+      && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-apply-skipped")
+      && bootstrapPreciseSnapshotSyncSource.includes("documentSnapshot")
+      && preprocessAnalysisRuntimeSource.includes("highlight-macro-catalog")
+      && preprocessAnalysisRuntimeSource.includes("getInactiveBranchRanges")
+      && preprocessAnalysisRuntimeSource.includes("highlightAnalysisProgressToken")
+      && preprocessAnalysisRuntimeSource.includes("backgroundPrecisePreparationEnabled")
+      && preprocessAnalysisRuntimeSource.includes("requestPreciseAnalysisWarmupForFile")
+      && preprocessAnalysisRuntimeSource.includes("requestPreciseInteractiveOverlayForFile")
+      && preprocessAnalysisRuntimeSource.includes("ensureNavigationReady")
+      && preprocessAnalysisRuntimeSource.includes("applyInactiveBranchRangeDimmingSetting")
+      && preprocessAnalysisRuntimeSource.includes("refreshInactiveRangesForActiveFile")
+      && preprocessAnalysisRuntimeSource.includes("loading.popup.preprocessAnalysisTitle")
+      && preprocessAnalysisRuntimeSource.includes("loading.popup.preciseNavigationTitle")
+      && preprocessAnalysisRuntimeSource.includes("loading.popup.highlightAnalysisProgress"),
+    "preprocess analysis runtime must split overlay state, task queue, accuracy routing, and precise snapshot sync across dedicated modules",
+  );
+  assert(
+    bootstrapMonacoRegistrationControllerSource.includes("createInteractiveRequestExecutor")
+      && bootstrapMonacoRegistrationControllerSource.includes("createStrictNavigationController")
+      && bootstrapMonacoRegistrationControllerSource.includes("createProgressiveInteractionController")
+      && bootstrapMonacoRegistrationControllerSource.includes("createMonacoProviderRegistry")
+      && bootstrapMonacoRegistrationControllerSource.includes("createMonacoEditorActions")
+      && !bootstrapMonacoRegistrationControllerSource.includes("handleHoverPreciseUpgrade")
+      && !bootstrapMonacoRegistrationControllerSource.includes("handleCompletionPreciseUpgrade")
+      && !bootstrapMonacoRegistrationControllerSource.includes("handleSignaturePreciseUpgrade")
+      && !bootstrapMonacoRegistrationControllerSource.includes("collectStrictDefinitionSeedFileIds")
+      && !bootstrapMonacoRegistrationControllerSource.includes("resolveStrictNavigationAccuracy"),
+    "monaco-registration-controller.ts must be a thin composition facade over request, navigation, progressive, provider, and editor-action modules",
+  );
+  assert(
+    bootstrapInteractiveRequestExecutorSource.includes("resolveModelFileIdFromUri")
+      && bootstrapInteractiveRequestExecutorSource.includes("captureLiveModelSnapshot")
+      && bootstrapInteractiveRequestExecutorSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\"")
+      && bootstrapStrictNavigationControllerSource.includes("definition-resolved")
+      && bootstrapStrictNavigationControllerSource.includes("definition-navigate")
+      && bootstrapStrictNavigationControllerSource.includes("collectStrictDefinitionSeedFileIds")
+      && bootstrapStrictNavigationControllerSource.includes("resolveStrictNavigationAccuracy")
+      && bootstrapStrictNavigationControllerSource.includes("strict-seed-collected")
+      && bootstrapMonacoProviderRegistrySource.includes("onDidChange: state.semanticTokensDidChange.event")
+      && bootstrapMonacoProviderRegistrySource.includes("semantic-tokens-provider-request")
+      && bootstrapMonacoProviderRegistrySource.includes("beginProgressiveInteractiveAccuracy")
+      && bootstrapProgressiveInteractionControllerSource.includes("handleHoverPreciseUpgrade")
+      && bootstrapProgressiveInteractionControllerSource.includes("handleCompletionPreciseUpgrade")
+      && bootstrapProgressiveInteractionControllerSource.includes("handleSignaturePreciseUpgrade")
+      && bootstrapProgressiveInteractionControllerSource.includes("editor.action.triggerParameterHints")
+      && bootstrapProgressiveInteractionControllerSource.includes("editor.action.showHover"),
+    "Monaco interactive runtime must split request execution, strict navigation, progressive replay, and provider registration across dedicated modules",
   );
   assert(
     bootstrapWorkbenchControllerSource.includes("createWorkbenchController")

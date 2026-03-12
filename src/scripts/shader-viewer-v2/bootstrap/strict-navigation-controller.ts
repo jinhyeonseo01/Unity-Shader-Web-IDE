@@ -1,0 +1,268 @@
+import type { LSRequestMap } from "../ls/protocol";
+import { traceRuntime } from "../runtime-trace";
+import type { ViewerV2Location } from "../types";
+import { getModelFileId } from "./model-registry";
+import type {
+  DefinitionNavigationSource,
+  RuntimeState,
+} from "./runtime-state";
+import type {
+  InteractiveAccuracyDecision,
+  InteractiveAccuracyKind,
+  MonacoCancellationTokenLike,
+} from "./preprocess-analysis-types";
+
+export function createStrictNavigationController(
+  state: RuntimeState,
+  deps: {
+    highlight: {
+      ensureRootPreciseReady: (
+        fileId: string,
+        cancelToken: MonacoCancellationTokenLike | null | undefined,
+      ) => Promise<InteractiveAccuracyDecision>;
+      ensureStrictInteractiveAccuracyReady: (
+        fileId: string,
+        interactionKind: Extract<InteractiveAccuracyKind, "definition" | "references">,
+        requestedOverlayTargets: readonly string[] | null | undefined,
+        cancelToken: MonacoCancellationTokenLike | null | undefined,
+      ) => Promise<InteractiveAccuracyDecision>;
+      setPopoverOpen: (open: boolean) => void;
+    };
+    requestExecutor: {
+      toWorkerPosition: (position: { lineNumber: number; column: number }) => { line: number; col: number };
+      isCancellationRequested: (token: MonacoCancellationTokenLike | null | undefined) => boolean;
+      traceInteractiveAccuracy: (
+        method: "getDefinitions" | "getReferences",
+        stage: "decision" | "response" | "blocked",
+        fileId: string,
+        meta: InteractiveAccuracyDecision["meta"],
+        detail?: Record<string, unknown>,
+      ) => void;
+      requestInteractiveLs: <M extends "getDefinitions" | "getReferences">(
+        model: any,
+        requestKey: string,
+        method: M,
+        payload: LSRequestMap[M]["payload"],
+        token: MonacoCancellationTokenLike | null | undefined,
+      ) => Promise<LSRequestMap[M]["result"] | null>;
+    };
+    editorDocument: {
+      navigateToEntry: (
+        entry: { fileId: string; line: number; col: number },
+        options?: { trackHistory?: boolean; clearForward?: boolean },
+      ) => Promise<void>;
+    };
+    isLsRequestCancelledError: (error: unknown) => boolean;
+  },
+) {
+  function buildPreciseNoOverlayAccuracy(): InteractiveAccuracyDecision {
+    return {
+      proceed: true,
+      meta: {
+        analysisRoute: "precise",
+        isFallback: false,
+      },
+      analysisOverlay: null,
+    };
+  }
+
+  async function collectStrictDefinitionSeedFileIds(
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    token: MonacoCancellationTokenLike | null | undefined,
+    requestKey: string,
+  ): Promise<string[]> {
+    const response = await deps.requestExecutor.requestInteractiveLs(model, requestKey, "getDefinitions", {
+      fileId,
+      position: deps.requestExecutor.toWorkerPosition(position),
+      interactiveAccuracy: {
+        ...buildPreciseNoOverlayAccuracy().meta,
+        analysisOverlay: null,
+      },
+    }, token);
+    if (!response) {
+      return [];
+    }
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (const location of response.locations) {
+      const nextFileId = String(location.fileId || "").trim();
+      if (!nextFileId || seen.has(nextFileId)) {
+        continue;
+      }
+      seen.add(nextFileId);
+      out.push(nextFileId);
+      if (out.length >= 8) {
+        break;
+      }
+    }
+    traceRuntime("monaco", "strict-seed-collected", {
+      fileId,
+      requestKey,
+      line: position.lineNumber,
+      col: position.column,
+      locationCount: response.locations.length,
+      requestedTargetCount: out.length,
+    });
+    return out;
+  }
+
+  async function resolveStrictNavigationAccuracy(
+    kind: Extract<InteractiveAccuracyKind, "definition" | "references">,
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    token: MonacoCancellationTokenLike | null | undefined,
+    requestKey: string,
+  ): Promise<InteractiveAccuracyDecision> {
+    const rootDecision = await deps.highlight.ensureRootPreciseReady(fileId, token);
+    if (!rootDecision.proceed || rootDecision.meta.analysisRoute !== "precise") {
+      return rootDecision;
+    }
+    if (deps.requestExecutor.isCancellationRequested(token)) {
+      return {
+        proceed: false,
+        meta: {
+          analysisRoute: "fast",
+          isFallback: true,
+          fallbackReason: "cancelled",
+        },
+        analysisOverlay: null,
+      };
+    }
+    const seedTargets = await collectStrictDefinitionSeedFileIds(
+      model,
+      fileId,
+      position,
+      token,
+      `${requestKey}:strict-seed`,
+    );
+    if (deps.requestExecutor.isCancellationRequested(token)) {
+      return {
+        proceed: false,
+        meta: {
+          analysisRoute: "fast",
+          isFallback: true,
+          fallbackReason: "cancelled",
+        },
+        analysisOverlay: null,
+      };
+    }
+    return deps.highlight.ensureStrictInteractiveAccuracyReady(fileId, kind, seedTargets, token);
+  }
+
+  async function resolveDefinitionLocationsAtPosition(
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    options?: {
+      source?: DefinitionNavigationSource;
+      cancelToken?: MonacoCancellationTokenLike | null;
+      requestKey?: string;
+    },
+  ): Promise<ViewerV2Location[]> {
+    const source = options?.source || "provider-definition";
+    const cancelToken = options?.cancelToken || null;
+    const requestKey = options?.requestKey || `definition:${fileId}`;
+    const accuracy = await resolveStrictNavigationAccuracy(
+      "definition",
+      model,
+      fileId,
+      position,
+      cancelToken,
+      requestKey,
+    );
+    if (!accuracy.proceed) {
+      deps.requestExecutor.traceInteractiveAccuracy("getDefinitions", "blocked", fileId, accuracy.meta, {
+        source,
+        requestKey,
+      });
+      return [];
+    }
+    deps.requestExecutor.traceInteractiveAccuracy("getDefinitions", "decision", fileId, accuracy.meta, {
+      source,
+      requestKey,
+    });
+    const response = await deps.requestExecutor.requestInteractiveLs(model, requestKey, "getDefinitions", {
+      fileId,
+      position: deps.requestExecutor.toWorkerPosition(position),
+      interactiveAccuracy: {
+        ...accuracy.meta,
+        analysisOverlay: accuracy.analysisOverlay || null,
+      },
+    }, cancelToken);
+    if (!response) {
+      return [];
+    }
+    deps.requestExecutor.traceInteractiveAccuracy("getDefinitions", "response", fileId, response.meta, {
+      source,
+      requestKey,
+      count: response.locations.length,
+    });
+    traceRuntime("monaco", "definition-resolved", {
+      source,
+      fileId,
+      line: position.lineNumber,
+      col: position.column,
+      count: response.locations.length,
+      fallbackReason: response.meta.fallbackReason || null,
+    });
+    return response.locations;
+  }
+
+  async function maybeNavigateToLocation(
+    locations: ViewerV2Location[],
+    options?: { trackHistory?: boolean },
+  ): Promise<void> {
+    if (locations.length === 0) {
+      traceRuntime("monaco", "definition-no-target");
+      return;
+    }
+    const first = [...locations].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+    traceRuntime("monaco", "definition-navigate", {
+      targetFileId: first.fileId,
+      line: first.range.start.line,
+      col: first.range.start.col,
+      score: first.score || 0,
+      trackHistory: options?.trackHistory === true,
+    });
+    await deps.editorDocument.navigateToEntry(
+      {
+        fileId: first.fileId,
+        line: Math.max(1, Math.floor(Number(first.range.start.line || 1))),
+        col: Math.max(1, Math.floor(Number(first.range.start.col || 1))),
+      },
+      { trackHistory: options?.trackHistory === true, clearForward: true },
+    );
+  }
+
+  async function runGoToDefinitionFromEditor(source: DefinitionNavigationSource): Promise<void> {
+    traceRuntime("monaco", "go-to-definition-start", { source });
+    const model = state.editor.getModel();
+    const position = state.editor.getPosition();
+    if (!model || !position) {
+      return;
+    }
+    let fileId = "";
+    try {
+      fileId = getModelFileId(state, model);
+    } catch {
+      return;
+    }
+    try {
+      const locations = await resolveDefinitionLocationsAtPosition(model, fileId, position, { source });
+      await maybeNavigateToLocation(locations, { trackHistory: true });
+    } catch (error) {
+      console.warn("[shader-viewer-v2] go-to-definition failed", { source, fileId, error });
+    }
+  }
+
+  return {
+    collectStrictDefinitionSeedFileIds,
+    resolveStrictNavigationAccuracy,
+    resolveDefinitionLocationsAtPosition,
+    maybeNavigateToLocation,
+    runGoToDefinitionFromEditor,
+  };
+}

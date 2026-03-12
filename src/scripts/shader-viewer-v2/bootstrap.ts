@@ -1033,6 +1033,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     highlight: {
       beginProgressiveInteractiveAccuracy: (fileId, interactionKind, cancelToken) =>
         highlightController.beginProgressiveInteractiveAccuracy(fileId, interactionKind, cancelToken),
+      ensureRootPreciseReady: (fileId, cancelToken) =>
+        highlightController.ensureRootPreciseReady(fileId, cancelToken),
+      ensureStrictInteractiveAccuracyReady: (fileId, interactionKind, requestedOverlayTargets, cancelToken) =>
+        highlightController.ensureStrictInteractiveAccuracyReady(fileId, interactionKind, requestedOverlayTargets, cancelToken),
       ensureInteractiveAccuracyReady: (fileId, interactionKind, cancelToken) =>
         highlightController.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
       ensureNavigationReady: (fileId, cancelToken) => highlightController.ensureNavigationReady(fileId, cancelToken),

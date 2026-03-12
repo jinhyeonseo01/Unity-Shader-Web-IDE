@@ -10,8 +10,12 @@
   - prevent hover-triggered precise overlay priming from monopolizing the preprocess task runner and the interactive LS worker
   - make strict `F12` able to cut ahead of background precise overlay work instead of waiting for the full transitive include overlay to finish
 - Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/interactive-request-executor.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts`
   - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
   - `src/scripts/shader-viewer-v2/runtime-trace.ts`
@@ -23,9 +27,18 @@
     - progressive and other non-strict interactive reads can now switch to the precise route as soon as the root file is `precise-ready`, without waiting for overlay readiness
     - active include targets are now derived from the root precise snapshot `includeDirectives` and cached by `fileId + analysisKey` for overlay gating
     - overlay-ready is marked immediately when that active include subset is empty
+  - tranche 2 is landed:
+    - strict `F12` / `references` now stage through `root precise -> precise no-overlay definition seed -> query-shaped overlay subset`
+    - strict overlay coverage is incremental per target file instead of one file-wide ready bit
+    - overlay priming is queued per target file, so strict requests can reuse already materialized files and cut ahead between remaining overlay units
+  - interactive runtime flow refactor is landed:
+    - `preprocess-analysis-controller.ts` and `monaco-registration-controller.ts` are now composition facades
+    - hot-path logic is now split across `interactive-accuracy-router.ts`, `preprocess-overlay-state.ts`, `preprocess-task-queue.ts`, `precise-snapshot-sync.ts`, `interactive-request-executor.ts`, and `strict-navigation-controller.ts`
+    - `worker/semantic/query-engine.ts` is now a stable facade over `worker/semantic/interactive-query-session.ts`
+    - `tools/check-intellisense-v2.mjs` now guards those boundaries so further latency work should happen inside the extracted modules rather than by growing the facade files again
   - `runPrecisePreprocessTask(...)` still preloads the full raw transitive include closure into the precise worker before root precise readiness is reached, so the expensive input set still starts before active-subset overlay gating helps
-  - strict overlay materialization is narrower than before because it now uses the cached active include subset instead of the full raw closure, but it is not yet query-shaped by the current symbol candidates
-  - the preprocess task runner is single-threaded and non-preemptive, so once a background/user-visible overlay task is already running, a later user-blocking definition request can only wait; bumping task priority does not interrupt the running task
+  - strict overlay materialization is now query-shaped, but root precise warm-up is still coarse and can dominate the same `F12` path before the overlay subset even matters
+  - the preprocess task runner is still single-threaded and non-preemptive at the running-task level, so long root warm-up units remain uninterruptible even though per-target overlay units now honor priority between files
   - hidden overlay targets currently cause interactive-worker reparses plus immediate diagnostics publication, so cost scales with worker churn and queue contention rather than simple file count
   - with precise tracking enabled, `F12` on `GetWorldSpaceNormalizeViewDir` did not navigate within `15s` while strict navigation waited behind overlay work; with precise tracking disabled, the same `F12` completed to `ShaderVariablesFunctions.hlsl:126:7` in about `1.02s`
 - Chosen direction:
@@ -35,16 +48,13 @@
     - strict query-shaped overlay readiness only for the symbol files actually competing in the current request
   - keep speed by removing hidden include churn from the interactive worker unless a request truly needs that file materialized there
 - Ordered work units:
-  1. Narrow strict `F12` / references overlay to a query-shaped subset.
-     - Start from fast/live/index candidates for the current symbol.
-     - Prime only the candidate symbol files, already-open docs, and active include files needed for that request.
-  2. Reassess root precise warm-up input narrowing under the current worker constraints.
+  1. Reassess root precise warm-up input narrowing under the current worker constraints.
      - The active include subset is now available only after the root precise snapshot exists.
      - Confirm whether root precise warm-up can safely stop preloading the raw transitive include closure without losing include-derived branch truth, or whether that requires a deeper worker/source-availability tranche.
-  3. Reduce hidden overlay materialization cost on the interactive worker.
+  2. Reduce hidden overlay materialization cost on the interactive worker.
      - Avoid eager `applyPrecisePreprocessSnapshot -> diagnostics publish` churn for unopened non-visible overlay files where possible.
      - Let user-blocking navigation cut ahead of background overlay work for the same file/analysis key.
-  4. Re-run browser trace plus worker/source regressions after each narrowing step.
+  3. Re-run browser trace plus worker/source regressions after each narrowing step.
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
      - Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop.
 - Sequencing note:
@@ -476,6 +486,35 @@
 ## Completed
 
 Completed entries were intentionally cleared from `TODOS.md` by user request on 2026-03-12. Historical completion detail remains in `CHANGELOG_AGENT.md`.
+
+### 2026-03-12 - Completed interactive runtime flow refactor
+
+- Landed the behavior-preserving runtime ownership split for preprocess orchestration, Monaco interaction flow, and worker query-session assembly.
+- Completed work:
+  - split preprocess orchestration behind:
+    - `src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
+    - thin `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - split Monaco interaction flow behind:
+    - `src/scripts/shader-viewer-v2/bootstrap/interactive-request-executor.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/progressive-interaction-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/monaco-provider-registry.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/monaco-editor-actions.ts`
+    - thin `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - split worker query-session ownership so `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts` stays a stable facade over `src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts`
+  - updated `tools/check-intellisense-v2.mjs` to guard the new boundaries instead of expecting the old monolithic controller/query-engine bodies
+  - refreshed canonical runtime specs and continuity files so later latency work can continue from the extracted modules rather than re-growing the facades
+- Validation:
+  - `node tools/check-intellisense-v2.mjs`
+  - `node tools/check-ls-worker.mjs`
+  - `node tools/check-hlsl-parser.mjs`
+  - `pnpm -s build`
+- Outcome notes:
+  - Monaco-facing behavior, LS envelope shape, generated schema, progressive fast/precise UI contract, and strict navigation contract remained unchanged
+  - the next latency tranche should target root precise warm-up and hidden overlay churn inside the extracted preprocess/Monaco modules
 
 ### 2026-03-12 - Completed interactive accuracy routing + fallback metadata refresh
 

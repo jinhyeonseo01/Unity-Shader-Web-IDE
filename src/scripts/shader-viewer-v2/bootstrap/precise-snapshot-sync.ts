@@ -1,0 +1,601 @@
+import type { LSHighlightAnalysisProgressPayload, LSInactiveBranchRangesResponse, LSDocumentSnapshot } from "../ls/protocol";
+import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
+import {
+  getEnabledHighlightMacroList,
+  isEffectiveInactiveBranchRangeDimmingEnabled,
+  rememberSavedCustomHighlightMacros,
+} from "./highlight-preprocess-ui";
+import { traceRuntime } from "../runtime-trace";
+import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
+import type { RuntimeState } from "./runtime-state";
+import type { HighlightPreprocessAnalysisDeps } from "./preprocess-analysis-types";
+import {
+  collectTransitiveIncludeTargets,
+  buildHighlightAnalysisWarmupKey,
+  clearAllInteractiveOverlayState,
+  extractActiveIncludeTargetsFromSnapshot,
+  extractOverlayMacroNamesFromSnapshot,
+  markAllOpenPreciseAnalysisStates,
+  markInteractiveOverlayTargetCovered,
+  normalizeRequestedOverlayTargets,
+  resolvePreciseOverlayMacroNames,
+  storeInteractiveOverlayCoverage,
+  storePreciseActiveIncludeTargets,
+} from "./preprocess-overlay-state";
+import { PREPROCESS_TASK_PRIORITY_USER_VISIBLE } from "./constants";
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+export function createPreciseSnapshotSyncController(
+  state: RuntimeState,
+  deps: HighlightPreprocessAnalysisDeps,
+  callbacks: {
+    bumpHighlightAnalysisProgressCount: (delta?: number) => void;
+    scheduleActiveFilePrecisePreparation: (priority?: number) => void;
+  },
+) {
+  async function refreshHighlightMacroContextCatalog(): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId || !state.documentState.filesById.has(currentFileId)) {
+      state.highlightContextMacros = [];
+      state.highlightContextSourceFileIds = [];
+      deps.syncUi();
+      return;
+    }
+    try {
+      await deps.flushPendingDocumentUpdate(state, currentFileId);
+      const catalog = await state.lsClient.request("getMacroControlCatalog", { fileId: currentFileId }, {
+        requestKey: "highlight-macro-catalog",
+        dropStale: true,
+      });
+      state.highlightContextMacros = normalizeMacroTokenList(
+        catalog.contextMacros.filter((name) => !isBuiltInHighlightMacro(name)),
+      );
+      state.highlightContextSourceFileIds = [...catalog.sourceFileIds];
+      rememberSavedCustomHighlightMacros(
+        state,
+        state.highlightContextMacros.filter((name) => state.highlightEnabledMacros.has(name)),
+      );
+      deps.syncUi();
+    } catch (error) {
+      if (deps.isLsRequestCancelledError(error)) return;
+      console.warn("[shader-viewer-v2] getMacroControlCatalog failed", { fileId: currentFileId, error });
+    }
+  }
+
+  function normalizeMacroTokenList(values: Iterable<unknown>): string[] {
+    return [...new Set(
+      [...values]
+        .map((value) => String(value || "").trim())
+        .filter(Boolean),
+    )].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
+  }
+
+  async function requestInactiveBranchRangesForFile(fileId: string): Promise<LSInactiveBranchRangesResponse | null> {
+    if (!fileId || !getLiveModelForFile(state, fileId)) {
+      return null;
+    }
+    const requestVersion = getTrackedModelVersion(state, fileId);
+    const requestEpoch = state.projectConfigEpoch;
+    const result = await state.lsClient.request("getInactiveBranchRanges", { fileId }, {
+      requestKey: `inactive-branch-ranges:${fileId}`,
+      dropStale: true,
+    });
+    const currentVersion = getTrackedModelVersion(state, fileId);
+    if (
+      result.fileId !== fileId
+      || currentVersion !== requestVersion
+      || requestEpoch !== state.projectConfigEpoch
+      || result.docVersion !== currentVersion
+    ) {
+      return null;
+    }
+    return result;
+  }
+
+  function clearInactiveBranchRangeDecorationsForFile(fileId: string): void {
+    const model = getLiveModelForFile(state, fileId);
+    const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
+    if (model && typeof model.deltaDecorations === "function" && previous.length > 0) {
+      model.deltaDecorations(previous, []);
+    }
+    state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+  }
+
+  function clearAllInactiveBranchRangeDecorations(): void {
+    const fileIds = new Set<string>([
+      ...state.inactiveBranchRangeDecorationIdsByFileId.keys(),
+      ...getTrackedModelFileIds(state),
+    ]);
+    for (const fileId of fileIds) {
+      clearInactiveBranchRangeDecorationsForFile(fileId);
+    }
+  }
+
+  function applyInactiveBranchRangeDecorationsForFile(
+    fileId: string,
+    payload: LSInactiveBranchRangesResponse | null | undefined,
+  ): void {
+    const model = getLiveModelForFile(state, fileId);
+    if (!model || typeof model.deltaDecorations !== "function") {
+      state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+      return;
+    }
+    const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
+    if (!isEffectiveInactiveBranchRangeDimmingEnabled(state) || !payload || payload.ranges.length === 0) {
+      const nextIds = model.deltaDecorations(previous, []);
+      if (nextIds.length > 0) {
+        state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
+      } else {
+        state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+      }
+      return;
+    }
+
+    const lineCount = Math.max(1, Number(model.getLineCount?.() || 1));
+    const stickiness = state.monaco.editor?.TrackedRangeStickiness?.NeverGrowsWhenTypingAtEdges;
+    const decorations = payload.ranges.map((range) => {
+      const startLine = clamp(Math.floor(Number(range.startLine || 0)), 1, lineCount);
+      const endLine = clamp(Math.floor(Number(range.endLine || 0)), startLine, lineCount);
+      const endColumn = Math.max(1, Number(model.getLineMaxColumn?.(endLine) || 1));
+      return {
+        range: new state.monaco.Range(startLine, 1, endLine, endColumn),
+        options: {
+          inlineClassName: "shader-viewer-v2-inactive-branch-range",
+          stickiness,
+        },
+      };
+    });
+    const nextIds = model.deltaDecorations(previous, decorations);
+    if (nextIds.length > 0) {
+      state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
+    } else {
+      state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+    }
+  }
+
+  async function refreshInactiveBranchRangeDecorationsForFile(
+    fileId: string,
+    options?: { forceRequest?: boolean },
+  ): Promise<void> {
+    if (!fileId) {
+      return;
+    }
+    if (!isEffectiveInactiveBranchRangeDimmingEnabled(state)) {
+      clearInactiveBranchRangeDecorationsForFile(fileId);
+      return;
+    }
+    const cached = state.inactiveBranchRangesByFileId.get(fileId);
+    const currentVersion = getTrackedModelVersion(state, fileId);
+    if (!options?.forceRequest && cached && cached.docVersion === currentVersion) {
+      applyInactiveBranchRangeDecorationsForFile(fileId, cached);
+      return;
+    }
+    try {
+      const payload = await requestInactiveBranchRangesForFile(fileId);
+      if (!payload) {
+        return;
+      }
+      state.inactiveBranchRangesByFileId.set(fileId, payload);
+      if (state.documentState.currentFileId === fileId) {
+        applyInactiveBranchRangeDecorationsForFile(fileId, payload);
+      }
+    } catch (error) {
+      if (!deps.isLsRequestCancelledError(error)) {
+        console.warn("[shader-viewer-v2] getInactiveBranchRanges failed", { fileId, error });
+      }
+    }
+  }
+
+  async function refreshInactiveRangesForActiveFile(options?: { forceRequest?: boolean }): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId) {
+      clearAllInactiveBranchRangeDecorations();
+      return;
+    }
+    await refreshInactiveBranchRangeDecorationsForFile(currentFileId, options);
+  }
+
+  async function syncCurrentInteractiveDocumentState(
+    options?: { syncPreciseWorker?: boolean },
+  ): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId || !getLiveModelForFile(state, currentFileId)) {
+      return;
+    }
+    const snapshot = await deps.captureLiveModelSnapshot(state, currentFileId);
+    await deps.syncDocumentToWorkerTarget(
+      state,
+      {
+        client: state.lsClient,
+        indexedFileIds: state.indexedWorkerDocsByFileId,
+      },
+      currentFileId,
+      {
+        snapshot,
+        analysisMode: "fast",
+        force: true,
+      },
+    );
+    if (options?.syncPreciseWorker !== false) {
+      await deps.syncDocumentToWorkerTarget(
+        state,
+        {
+          client: state.preciseAnalysisClient,
+          indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+          syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+        },
+        currentFileId,
+        {
+          snapshot,
+          analysisMode: "fast",
+          force: true,
+        },
+      );
+    }
+  }
+
+  async function runInteractiveIncludePreloadTask(fileId: string): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled) {
+      return;
+    }
+    const targets = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
+      .filter((target) => target !== fileId);
+    for (const nextFileId of targets) {
+      if (!state.documentState.filesById.has(nextFileId)) {
+        continue;
+      }
+      try {
+        // Keep include preload cooperative so higher-priority tasks can cut in between files.
+        // eslint-disable-next-line no-await-in-loop
+        await deps.syncDocumentToWorkerTarget(
+          state,
+          {
+            client: state.preciseAnalysisClient,
+            indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+            syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+          },
+          nextFileId,
+          {
+            analysisMode: "fast",
+          },
+        );
+      } catch (error) {
+        console.warn("[shader-viewer-v2] include preload failed", { fileId: nextFileId, error });
+      } finally {
+        callbacks.bumpHighlightAnalysisProgressCount();
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.resolve();
+    }
+  }
+
+  async function runPrecisePreprocessTask(
+    fileId: string,
+    analysisKey: string,
+    progressToken: string | null,
+  ): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
+      return;
+    }
+    const capturedSnapshot = await deps.captureLiveModelSnapshot(state, fileId);
+    const baseSnapshot: LSDocumentSnapshot = {
+      source: capturedSnapshot.source,
+      version: capturedSnapshot.version,
+    };
+    traceRuntime("highlight", "precise-warmup-snapshot-ready", {
+      fileId,
+      analysisKey,
+      version: baseSnapshot.version,
+      sourceLength: baseSnapshot.source.length,
+    });
+    if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
+      return;
+    }
+    await deps.syncDocumentToWorkerTarget(
+      state,
+      {
+        client: state.lsClient,
+        indexedFileIds: state.indexedWorkerDocsByFileId,
+      },
+      fileId,
+      {
+        snapshot: {
+          source: baseSnapshot.source,
+          version: baseSnapshot.version,
+        },
+        analysisMode: "fast",
+        force: true,
+      },
+    );
+    await deps.syncDocumentToWorkerTarget(
+      state,
+      {
+        client: state.preciseAnalysisClient,
+        indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+        syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+      },
+      fileId,
+      {
+        snapshot: {
+          source: baseSnapshot.source,
+          version: baseSnapshot.version,
+        },
+        analysisMode: "fast",
+        force: true,
+      },
+    );
+    const includeTargets = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
+      .filter((target) => target !== fileId);
+    for (const nextFileId of includeTargets) {
+      if (!state.documentState.filesById.has(nextFileId)) {
+        continue;
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await deps.syncDocumentToWorkerTarget(
+        state,
+        {
+          client: state.preciseAnalysisClient,
+          indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+          syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+        },
+        nextFileId,
+        {
+          analysisMode: "fast",
+        },
+      );
+      callbacks.bumpHighlightAnalysisProgressCount();
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.resolve();
+    }
+    const preciseRequestSnapshot: LSDocumentSnapshot = {
+      source: baseSnapshot.source,
+      version: baseSnapshot.version,
+    };
+    traceRuntime("highlight", "precise-warmup-request-dispatch", {
+      fileId,
+      analysisKey,
+      version: preciseRequestSnapshot.version,
+      sourceLength: preciseRequestSnapshot.source.length,
+    });
+    const result = await state.preciseAnalysisClient.request("computePrecisePreprocessSnapshot", {
+      fileId,
+      analysisKey,
+      documentSnapshot: preciseRequestSnapshot,
+      progressToken,
+    }, {
+      requestKey: `precise-preprocess:${fileId}`,
+      dropStale: true,
+    });
+    if (result.analysisKey !== buildHighlightAnalysisWarmupKey(state, fileId)) {
+      traceRuntime("highlight", "precise-warmup-drop-stale", {
+        fileId,
+        expectedAnalysisKey: buildHighlightAnalysisWarmupKey(state, fileId),
+        resultAnalysisKey: result.analysisKey,
+      });
+      return;
+    }
+    const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", result);
+    if (!applyResult.applied) {
+      traceRuntime("highlight", "precise-snapshot-apply-skipped", {
+        fileId,
+        analysisKey,
+        version: result.version,
+      });
+      return;
+    }
+    traceRuntime("highlight", "precise-snapshot-applied", {
+      fileId,
+      analysisKey,
+      version: result.version,
+    });
+    const activeIncludeTargets = extractActiveIncludeTargetsFromSnapshot(result.snapshot, fileId)
+      .filter((target) => state.documentState.filesById.has(target));
+    state.preciseOverlayMacroStateByFileId.set(fileId, {
+      analysisKey,
+      macroNames: extractOverlayMacroNamesFromSnapshot(result.snapshot),
+    });
+    storePreciseActiveIncludeTargets(state, fileId, {
+      analysisKey,
+      fileIds: activeIncludeTargets,
+    });
+    storeInteractiveOverlayCoverage(state, fileId, {
+      analysisKey,
+      readyFileIds: [],
+    });
+    traceRuntime("highlight", "precise-root-ready", {
+      fileId,
+      analysisKey,
+      activeIncludeTargetCount: activeIncludeTargets.length,
+      overlayReady: activeIncludeTargets.length === 0,
+    });
+    markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey, result.version);
+    if (state.documentState.currentFileId === fileId) {
+      state.semanticTokenCacheByFileId.clear();
+      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+      deps.refreshSemanticTokensForActiveModel(state);
+    }
+  }
+
+  async function runPreciseOverlayPrimingTask(
+    fileId: string,
+    analysisKey: string,
+    targetFileId: string,
+  ): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
+      return;
+    }
+    const requestedTargets = normalizeRequestedOverlayTargets(state, fileId, analysisKey, [targetFileId]);
+    const nextFileId = requestedTargets[0] || "";
+    if (!nextFileId) {
+      return;
+    }
+    const overlayMacros = resolvePreciseOverlayMacroNames(state, fileId, analysisKey);
+    const macroOnlyOverlay = overlayMacros.length > 0
+      ? {
+          extraReachableFileIds: [],
+          extraMacros: overlayMacros,
+        }
+      : null;
+    await deps.syncDocumentToWorkerTarget(
+      state,
+      {
+        client: state.lsClient,
+        indexedFileIds: state.indexedWorkerDocsByFileId,
+      },
+      nextFileId,
+      {
+        analysisMode: "fast",
+      },
+    );
+    await deps.syncDocumentToWorkerTarget(
+      state,
+      {
+        client: state.preciseAnalysisClient,
+        indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
+        syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
+      },
+      nextFileId,
+      {
+        analysisMode: "fast",
+      },
+    );
+    const snapshot = await state.preciseAnalysisClient.request("computePrecisePreprocessSnapshot", {
+      fileId: nextFileId,
+      analysisKey: `${analysisKey}\u0001overlay:${nextFileId}`,
+      analysisOverlay: macroOnlyOverlay,
+    }, {
+      requestKey: `interactive-overlay:${fileId}:${nextFileId}`,
+      dropStale: true,
+    });
+    if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
+      return;
+    }
+    const applyResult = await state.lsClient.request("applyPrecisePreprocessSnapshot", snapshot);
+    if (!applyResult.applied) {
+      throw new Error(`interactive overlay precise snapshot apply skipped: ${nextFileId}`);
+    }
+    markInteractiveOverlayTargetCovered(state, fileId, analysisKey, nextFileId);
+    traceRuntime("highlight", "strict-overlay-target-materialized", {
+      fileId,
+      analysisKey,
+      targetFileId: nextFileId,
+      overlayMacroCount: overlayMacros.length,
+    });
+  }
+
+  async function syncHighlightAnalysisModeToWorker(
+    options?: { progressToken?: string | null },
+  ): Promise<void> {
+    traceRuntime("highlight", "sync-analysis-mode", {
+      preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+      progressToken: options?.progressToken || null,
+    });
+    await syncCurrentInteractiveDocumentState({ syncPreciseWorker: false });
+    state.inactiveBranchRangesByFileId.clear();
+    clearAllInactiveBranchRangeDecorations();
+    clearAllInteractiveOverlayState(state);
+    state.projectConfigInFlight = true;
+    state.projectConfigEpoch += 1;
+    try {
+      await Promise.all([
+        state.lsClient.request("setHighlightAnalysisMode", {
+          preciseBranchTracking: state.preciseBranchTrackingEnabled,
+          progressToken: options?.progressToken || null,
+        }),
+        state.preciseAnalysisClient.request("setHighlightAnalysisMode", {
+          preciseBranchTracking: state.preciseBranchTrackingEnabled,
+          progressToken: null,
+        }),
+      ]);
+    } finally {
+      state.projectConfigInFlight = false;
+      state.projectConfigEpoch += 1;
+    }
+
+    markAllOpenPreciseAnalysisStates(
+      state,
+      state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
+    );
+    const currentFileId = state.documentState.currentFileId;
+    if (currentFileId && getLiveModelForFile(state, currentFileId)) {
+      const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
+      state.diagnosticsByFileId.set(currentFileId, diagnostics);
+      deps.applyDiagnosticsForFile(state, currentFileId);
+      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+    }
+
+    state.semanticTokenCacheByFileId.clear();
+    deps.refreshSemanticTokensForActiveModel(state);
+    callbacks.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
+  }
+
+  async function syncExternalHighlightMacrosToWorker(
+    options?: { progressToken?: string | null },
+  ): Promise<void> {
+    traceRuntime("highlight", "sync-external-macros", {
+      enabledMacroCount: getEnabledHighlightMacroList(state).length,
+      progressToken: options?.progressToken || null,
+    });
+    await syncCurrentInteractiveDocumentState();
+    state.inactiveBranchRangesByFileId.clear();
+    clearAllInactiveBranchRangeDecorations();
+    clearAllInteractiveOverlayState(state);
+    state.projectConfigInFlight = true;
+    state.projectConfigEpoch += 1;
+    try {
+      await Promise.all([
+        state.lsClient.request("setExternalMacros", {
+          enabledMacros: getEnabledHighlightMacroList(state),
+          progressToken: options?.progressToken || null,
+        }),
+        state.preciseAnalysisClient.request("setExternalMacros", {
+          enabledMacros: getEnabledHighlightMacroList(state),
+          progressToken: null,
+        }),
+      ]);
+    } finally {
+      state.projectConfigInFlight = false;
+      state.projectConfigEpoch += 1;
+    }
+
+    markAllOpenPreciseAnalysisStates(
+      state,
+      state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
+    );
+    const currentFileId = state.documentState.currentFileId;
+    if (currentFileId && getLiveModelForFile(state, currentFileId)) {
+      const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
+      state.diagnosticsByFileId.set(currentFileId, diagnostics);
+      deps.applyDiagnosticsForFile(state, currentFileId);
+      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+    }
+
+    state.semanticTokenCacheByFileId.clear();
+    deps.refreshSemanticTokensForActiveModel(state);
+    callbacks.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
+  }
+
+  function handleHighlightAnalysisProgress(payload: LSHighlightAnalysisProgressPayload): void {
+    if (!payload.progressToken || payload.progressToken !== state.highlightAnalysisProgressToken) {
+      return;
+    }
+    state.highlightAnalysisRecursiveVisitCount = Math.max(0, Math.floor(Number(payload.recursiveVisitCount || 0)));
+  }
+
+  return {
+    refreshHighlightMacroContextCatalog,
+    refreshInactiveBranchRangeDecorationsForFile,
+    refreshInactiveRangesForActiveFile,
+    clearAllInactiveBranchRangeDecorations,
+    syncCurrentInteractiveDocumentState,
+    runInteractiveIncludePreloadTask,
+    runPrecisePreprocessTask,
+    runPreciseOverlayPrimingTask,
+    syncHighlightAnalysisModeToWorker,
+    syncExternalHighlightMacrosToWorker,
+    handleHighlightAnalysisProgress,
+  };
+}

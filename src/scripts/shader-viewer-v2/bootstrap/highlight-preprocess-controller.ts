@@ -40,6 +40,16 @@ export type HighlightPreprocessController = {
     interactionKind: ProgressiveInteractiveAccuracyKind,
     cancelToken: MonacoCancellationTokenLike | null | undefined,
   ) => Promise<ProgressiveInteractiveAccuracyResult>;
+  ensureRootPreciseReady: (
+    fileId: string,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ) => Promise<InteractiveAccuracyDecision>;
+  ensureStrictInteractiveAccuracyReady: (
+    fileId: string,
+    interactionKind: Extract<InteractiveAccuracyKind, "definition" | "references">,
+    requestedOverlayTargets: readonly string[] | null | undefined,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ) => Promise<InteractiveAccuracyDecision>;
   ensureInteractiveAccuracyReady: (
     fileId: string,
     interactionKind: InteractiveAccuracyKind,
@@ -167,6 +177,9 @@ export function createHighlightPreprocessController(
     handleDocumentUpdated: (fileId) => analysis.handleDocumentUpdated(fileId),
     beginProgressiveInteractiveAccuracy: (fileId, interactionKind, cancelToken) =>
       analysis.beginProgressiveInteractiveAccuracy(fileId, interactionKind, cancelToken),
+    ensureRootPreciseReady: (fileId, cancelToken) => analysis.ensureRootPreciseReady(fileId, cancelToken),
+    ensureStrictInteractiveAccuracyReady: (fileId, interactionKind, requestedOverlayTargets, cancelToken) =>
+      analysis.ensureStrictInteractiveAccuracyReady(fileId, interactionKind, requestedOverlayTargets, cancelToken),
     ensureInteractiveAccuracyReady: (fileId, interactionKind, cancelToken) =>
       analysis.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
     ensureNavigationReady: (fileId, cancelToken) => analysis.ensureNavigationReady(fileId, cancelToken),

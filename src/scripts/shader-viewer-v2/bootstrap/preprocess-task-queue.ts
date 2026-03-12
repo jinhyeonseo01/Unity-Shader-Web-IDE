@@ -1,0 +1,392 @@
+import {
+  LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
+  PREPROCESS_TASK_PRIORITY_BACKGROUND,
+  PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
+} from "./constants";
+import { hasLoadingPopup, removeLoadingPopup as removeLoadingPopupUi, upsertLoadingPopup } from "../viewer/loading-status";
+import { getLiveModelForFile, getTrackedModelVersion } from "./model-registry";
+import { markPreciseAnalysisState } from "./runtime-state";
+import type {
+  PreprocessBackgroundTask,
+  PreprocessBackgroundTaskKind,
+  PreprocessBackgroundTaskPopupPolicy,
+  RuntimeState,
+} from "./runtime-state";
+import type {
+  HighlightPreprocessAnalysisDeps,
+  StrictOverlayTargetList,
+} from "./preprocess-analysis-types";
+import { traceRuntime } from "../runtime-trace";
+import {
+  buildHighlightAnalysisWarmupKey,
+  isPreciseAnalysisReadyForFile,
+  isRequestedOverlayCovered,
+  normalizeRequestedOverlayTargets,
+} from "./preprocess-overlay-state";
+
+function buildPreprocessTaskKey(
+  kind: PreprocessBackgroundTaskKind,
+  fileId: string,
+  analysisKey: string | null,
+  targetFileId: string | null = null,
+): string {
+  return `${kind}\u0000${fileId}\u0000${analysisKey || ""}\u0000${targetFileId || ""}`;
+}
+
+function comparePreprocessTaskPriority(left: PreprocessBackgroundTask, right: PreprocessBackgroundTask): number {
+  if (left.priority !== right.priority) {
+    return right.priority - left.priority;
+  }
+  return left.createdAt - right.createdAt;
+}
+
+function clearQueuedHighlightAnalysisPopupTimer(state: RuntimeState): void {
+  if (state.highlightAnalysisQueuedPopupTimerId !== null) {
+    window.clearTimeout(state.highlightAnalysisQueuedPopupTimerId);
+    state.highlightAnalysisQueuedPopupTimerId = null;
+  }
+  state.highlightAnalysisQueuedPopupTaskKey = null;
+}
+
+function buildQueuedPreprocessPopupContent(
+  state: RuntimeState,
+  deps: HighlightPreprocessAnalysisDeps,
+  task: PreprocessBackgroundTask,
+): {
+  title: string;
+  detail: string;
+  meta: string | null;
+} {
+  if (task.kind === "interactive-precise-overlay") {
+    return {
+      title: deps.text(state, "loading.popup.preciseNavigationTitle"),
+      detail: deps.text(state, "loading.popup.preciseNavigationDetail"),
+      meta: task.targetFileId || null,
+    };
+  }
+  return {
+    title: deps.text(state, "loading.popup.preprocessAnalysisTitle"),
+    detail: deps.text(state, "loading.popup.preprocessAnalysisDetail"),
+    meta: task.fileId || null,
+  };
+}
+
+function resolveQueuedPreprocessPopupTask(state: RuntimeState): PreprocessBackgroundTask | null {
+  const currentFileId = state.documentState.currentFileId;
+  if (!currentFileId) {
+    return null;
+  }
+  const candidates = [...state.preprocessTaskByKey.values()]
+    .filter((task) => task.popupPolicy !== "none" && task.fileId === currentFileId);
+  if (candidates.length === 0) {
+    return null;
+  }
+  candidates.sort((left, right) => {
+    if (left.status !== right.status) {
+      return left.status === "running" ? -1 : 1;
+    }
+    if (left.priority !== right.priority) {
+      return right.priority - left.priority;
+    }
+    if (left.popupPolicy !== right.popupPolicy) {
+      return left.popupPolicy === "immediate" ? -1 : 1;
+    }
+    return left.createdAt - right.createdAt;
+  });
+  return candidates[0] || null;
+}
+
+export function createPreprocessTaskQueueController(
+  state: RuntimeState,
+  deps: HighlightPreprocessAnalysisDeps,
+  callbacks: {
+    runInteractiveIncludePreloadTask: (fileId: string) => Promise<void>;
+    runPrecisePreprocessTask: (fileId: string, analysisKey: string, progressToken: string | null) => Promise<void>;
+    runPreciseOverlayPrimingTask: (fileId: string, analysisKey: string, targetFileId: string) => Promise<void>;
+  },
+) {
+  function syncQueuedPreprocessTaskPopup(): void {
+    if (state.highlightAnalysisBusy) {
+      clearQueuedHighlightAnalysisPopupTimer(state);
+      return;
+    }
+    const task = resolveQueuedPreprocessPopupTask(state);
+    if (!task) {
+      clearQueuedHighlightAnalysisPopupTimer(state);
+      removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS);
+      return;
+    }
+    const content = buildQueuedPreprocessPopupContent(state, deps, task);
+    const showNow = task.popupPolicy === "immediate" || hasLoadingPopup(state.layout, LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS);
+    if (showNow) {
+      clearQueuedHighlightAnalysisPopupTimer(state);
+      upsertLoadingPopup(state.layout, LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS, content);
+      return;
+    }
+    if (state.highlightAnalysisQueuedPopupTaskKey === task.taskKey && state.highlightAnalysisQueuedPopupTimerId !== null) {
+      return;
+    }
+    clearQueuedHighlightAnalysisPopupTimer(state);
+    state.highlightAnalysisQueuedPopupTaskKey = task.taskKey;
+    state.highlightAnalysisQueuedPopupTimerId = window.setTimeout(() => {
+      state.highlightAnalysisQueuedPopupTimerId = null;
+      const currentTask = resolveQueuedPreprocessPopupTask(state);
+      if (!currentTask || currentTask.taskKey !== task.taskKey || state.highlightAnalysisBusy) {
+        if (!currentTask) {
+          state.highlightAnalysisQueuedPopupTaskKey = null;
+        }
+        return;
+      }
+      upsertLoadingPopup(
+        state.layout,
+        LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
+        buildQueuedPreprocessPopupContent(state, deps, currentTask),
+      );
+    }, 120);
+  }
+
+  function schedulePreprocessTaskRunner(): void {
+    if (state.preprocessTaskRunner) {
+      return;
+    }
+    state.preprocessTaskRunner = (async () => {
+      try {
+        while (state.preprocessTaskQueue.length > 0) {
+          state.preprocessTaskQueue.sort(comparePreprocessTaskPriority);
+          const task = state.preprocessTaskQueue.shift() || null;
+          if (!task) {
+            break;
+          }
+          if (!state.preprocessTaskByKey.has(task.taskKey)) {
+            continue;
+          }
+          task.status = "running";
+          syncQueuedPreprocessTaskPopup();
+          try {
+            for (const dependencyKey of task.dependsOn) {
+              const dependency = state.preprocessTaskByKey.get(dependencyKey);
+              if (dependency) {
+                // eslint-disable-next-line no-await-in-loop
+                await dependency.promise;
+              }
+            }
+            await task.run();
+            task.resolve();
+          } catch (error) {
+            task.reject(error);
+          } finally {
+            state.preprocessTaskByKey.delete(task.taskKey);
+            syncQueuedPreprocessTaskPopup();
+          }
+        }
+      } finally {
+        state.preprocessTaskRunner = null;
+        syncQueuedPreprocessTaskPopup();
+        if (state.preprocessTaskQueue.length > 0) {
+          schedulePreprocessTaskRunner();
+        }
+      }
+    })();
+  }
+
+  function enqueuePreprocessTask(
+    input: {
+      kind: PreprocessBackgroundTaskKind;
+      fileId: string;
+      analysisKey: string | null;
+      targetFileId?: string | null;
+      priority: number;
+      popupPolicy?: PreprocessBackgroundTaskPopupPolicy;
+      progressToken?: string | null;
+      dependsOn?: string[];
+      run: () => Promise<void>;
+    },
+  ): Promise<void> {
+    const taskKey = buildPreprocessTaskKey(input.kind, input.fileId, input.analysisKey, input.targetFileId || null);
+    const existing = state.preprocessTaskByKey.get(taskKey);
+    if (existing) {
+      existing.priority = Math.max(existing.priority, input.priority);
+      if (!existing.progressToken && input.progressToken) {
+        existing.progressToken = input.progressToken;
+      }
+      return existing.promise;
+    }
+    let resolveTask = () => {};
+    let rejectTask = (_error: unknown) => {};
+    const promise = new Promise<void>((resolve, reject) => {
+      resolveTask = resolve;
+      rejectTask = reject;
+    });
+    const task: PreprocessBackgroundTask = {
+      taskId: `preprocess-task-${++state.preprocessTaskSequence}`,
+      taskKey,
+      kind: input.kind,
+      fileId: input.fileId,
+      analysisKey: input.analysisKey,
+      targetFileId: input.targetFileId || null,
+      priority: input.priority,
+      popupPolicy: input.popupPolicy || "none",
+      dependsOn: [...(input.dependsOn || [])],
+      progressToken: input.progressToken || null,
+      createdAt: Date.now(),
+      status: "pending",
+      run: input.run,
+      promise,
+      resolve: resolveTask,
+      reject: rejectTask,
+    };
+    state.preprocessTaskByKey.set(taskKey, task);
+    state.preprocessTaskQueue.push(task);
+    syncQueuedPreprocessTaskPopup();
+    schedulePreprocessTaskRunner();
+    return promise;
+  }
+
+  function requestInteractiveIncludePreloadTask(fileId: string): Promise<void> {
+    if (!fileId || !state.documentState.filesById.has(fileId)) {
+      return Promise.resolve();
+    }
+    const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+    traceRuntime("highlight", "request-include-preload", {
+      fileId,
+      analysisKey,
+    });
+    return enqueuePreprocessTask({
+      kind: "interactive-include-preload",
+      fileId,
+      analysisKey,
+      priority: PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      popupPolicy: "none",
+      run: () => callbacks.runInteractiveIncludePreloadTask(fileId),
+    });
+  }
+
+  function requestPreciseAnalysisWarmupForFile(
+    fileId: string,
+    options?: {
+      priority?: number;
+      progressToken?: string | null;
+      popupPolicy?: PreprocessBackgroundTaskPopupPolicy;
+      force?: boolean;
+    },
+  ): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled) {
+      return Promise.resolve();
+    }
+    if (!options?.force && !state.backgroundPrecisePreparationEnabled) {
+      return Promise.resolve();
+    }
+    if (!fileId || !state.documentState.filesById.has(fileId)) {
+      return Promise.resolve();
+    }
+    const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+    traceRuntime("highlight", "request-precise-warmup", {
+      fileId,
+      analysisKey,
+      priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      force: options?.force === true,
+      popupPolicy: options?.popupPolicy || "none",
+    });
+    if (isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
+      return Promise.resolve();
+    }
+    getLiveModelForFile(state, fileId);
+    const version = getTrackedModelVersion(state, fileId);
+    const promise = enqueuePreprocessTask({
+      kind: "precise-preprocess",
+      fileId,
+      analysisKey,
+      priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      popupPolicy: options?.popupPolicy || "none",
+      progressToken: options?.progressToken || null,
+      run: () => callbacks.runPrecisePreprocessTask(fileId, analysisKey, options?.progressToken || null),
+    });
+    const task = state.preprocessTaskByKey.get(buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey));
+    markPreciseAnalysisState(state, fileId, "precise-pending", analysisKey, version, task?.taskId || null);
+    return promise;
+  }
+
+  function requestPreciseInteractiveOverlayForFile(
+    fileId: string,
+    options?: {
+      priority?: number;
+      requestedTargetFileIds?: StrictOverlayTargetList;
+    },
+  ): Promise<void> {
+    if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
+      return Promise.resolve();
+    }
+    const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+    const requestedTargets = normalizeRequestedOverlayTargets(
+      state,
+      fileId,
+      analysisKey,
+      options?.requestedTargetFileIds,
+    );
+    if (requestedTargets.length === 0 || isRequestedOverlayCovered(state, fileId, analysisKey, requestedTargets)) {
+      return Promise.resolve();
+    }
+    traceRuntime("highlight", "strict-overlay-targets-requested", {
+      fileId,
+      analysisKey,
+      requestedTargetCount: requestedTargets.length,
+    });
+    const preciseTaskKey = buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey);
+    return Promise.all(
+      requestedTargets.map((targetFileId) => enqueuePreprocessTask({
+        kind: "interactive-precise-overlay",
+        fileId,
+        analysisKey,
+        targetFileId,
+        priority: options?.priority || PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
+        popupPolicy: "none",
+        dependsOn: [preciseTaskKey],
+        run: () => callbacks.runPreciseOverlayPrimingTask(fileId, analysisKey, targetFileId),
+      })),
+    ).then(() => undefined);
+  }
+
+  function cancelQueuedPreprocessTasks(
+    predicate: (task: PreprocessBackgroundTask) => boolean,
+  ): void {
+    const canceledTaskKeys = new Set<string>();
+    for (const task of state.preprocessTaskQueue) {
+      if (!predicate(task)) {
+        continue;
+      }
+      canceledTaskKeys.add(task.taskKey);
+      task.resolve();
+      state.preprocessTaskByKey.delete(task.taskKey);
+    }
+    if (canceledTaskKeys.size === 0) {
+      return;
+    }
+    state.preprocessTaskQueue = state.preprocessTaskQueue.filter((task) => !canceledTaskKeys.has(task.taskKey));
+    syncQueuedPreprocessTaskPopup();
+  }
+
+  function scheduleActiveFilePrecisePreparation(priority = PREPROCESS_TASK_PRIORITY_BACKGROUND): void {
+    const currentFileId = state.documentState.currentFileId;
+    if (!currentFileId) {
+      return;
+    }
+    if (!state.preciseBranchTrackingEnabled || !state.backgroundPrecisePreparationEnabled) {
+      return;
+    }
+    void requestPreciseAnalysisWarmupForFile(currentFileId, {
+      priority,
+      popupPolicy: "auto",
+    }).catch((error) => {
+      console.warn("[shader-viewer-v2] background precise preparation failed", { fileId: currentFileId, error });
+    });
+  }
+
+  return {
+    syncQueuedPreprocessTaskPopup,
+    requestInteractiveIncludePreloadTask,
+    requestPreciseAnalysisWarmupForFile,
+    requestPreciseInteractiveOverlayForFile,
+    cancelQueuedPreprocessTasks,
+    scheduleActiveFilePrecisePreparation,
+  };
+}

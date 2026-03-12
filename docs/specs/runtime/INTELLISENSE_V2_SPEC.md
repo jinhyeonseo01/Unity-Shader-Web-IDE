@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-12
-spec_version: 36
+spec_version: 38
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -72,7 +72,11 @@ Monaco Main Thread
 - Keep `bootstrap.ts` as the composition root while moving feature orchestration into focused `bootstrap/*` helpers:
   - post-controller startup sequencing now flows through `bootstrap/startup-flow.ts`, which owns worker init, deep-link/share/session restore, include-graph rebuild, worker-listener attach, runtime registration, initial open/quick-start fallback, and background symbol hydration handoff
   - highlight/preprocess UI orchestration now lives in `bootstrap/highlight-preprocess-controller.ts` and `bootstrap/highlight-preprocess-ui.ts`
-  - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now live in `bootstrap/preprocess-analysis-controller.ts`
+  - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now flow through `bootstrap/preprocess-analysis-controller.ts`, which is now a facade over:
+    - `bootstrap/interactive-accuracy-router.ts`
+    - `bootstrap/preprocess-overlay-state.ts`
+    - `bootstrap/preprocess-task-queue.ts`
+    - `bootstrap/precise-snapshot-sync.ts`
   - workbench/page routing now flows through `bootstrap/workbench-controller.ts`, while the workbench page surface is split behind `bootstrap/workbench-pages-controller.ts` into:
     - `bootstrap/workbench-pages-session.ts`
     - `bootstrap/workbench-pages-surface.ts`
@@ -86,7 +90,12 @@ Monaco Main Thread
   - live Monaco model lifecycle now flows through `bootstrap/model-lifecycle-controller.ts`
   - `bootstrap/model-lifecycle-controller.ts` owns model creation, live snapshot capture, editor model/cursor/content listeners, and live-version bookkeeping
   - `bootstrap/editor-document-controller.ts` now owns open/navigation, worker document-sync fan-out, diagnostics/token refresh, and outline/status orchestration only
-  - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`
+  - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`, which is now a facade over:
+    - `bootstrap/interactive-request-executor.ts`
+    - `bootstrap/strict-navigation-controller.ts`
+    - `bootstrap/progressive-interaction-controller.ts`
+    - `bootstrap/monaco-provider-registry.ts`
+    - `bootstrap/monaco-editor-actions.ts`
   - Monaco model identity, URI-to-file reconciliation, tracked-model repair, and model disposal now flow through `bootstrap/model-registry.ts`
   - `RuntimeState.modelState = { byFileId, fileIdByUri, versionByFileId }` is the internal model-identity slice
   - only `runtime-state.ts`, `model-registry.ts`, and `model-lifecycle-controller.ts` may touch `state.modelState.*` directly; other controllers must go through helper/controller APIs
@@ -164,33 +173,39 @@ flowchart LR
 2. `sendDocumentUpdate(...)` captures the live Monaco snapshot, persists the current source, mirrors virtual-workspace edits back into workspace state when applicable, rebuilds virtual include edges, and resyncs the include graph before worker fan-out.
 3. The same snapshot is sent to the interactive `lsClient` and the background `preciseAnalysisClient`; the precise worker keeps its own per-file synced-version table, but both flows derive from the same live Monaco source.
 4. After worker sync completes, `highlight.handleDocumentUpdated(...)` invalidates precise readiness/overlay readiness and may queue a new background precise warm-up for the active file.
-5. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
+5. Semantic-token invalidation is explicit: background precise apply and highlight-mode/macro sync paths must clear the relevant semantic-token cache entries and fire the Monaco semantic-token provider `onDidChange` event instead of relying on lexical retokenize alone.
+6. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
 
 #### 3.2.4 Interactive Accuracy Readiness Sequence
 
 1. `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` is the progressive routing gate for hover, completion, and signature help.
-2. `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` remains the blocking/one-shot routing gate for definition and references, and is still the fallback one-shot path for completion outside editable context.
-3. If enhanced accuracy mode is off, hover/completion/signature help return immediate fast-path results with `analysisRoute: "fast"` and `isFallback: false`, and no background precise upgrade is scheduled.
-4. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending; `analysisOverlay` stays `null` until overlay readiness is reached.
-5. Otherwise hover/completion/signature help return immediate fast-path results with fallback metadata while root precise warm-up continues in background.
-6. Definition and references keep the existing blocking precise contract when enhanced accuracy mode is on: they surface the accuracy popup, wait for a fresh snapshot to be applied back into the interactive worker, require overlay readiness when active include overlay targets exist, and return no result instead of a fast fallback if precise readiness cannot be reached.
+2. `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` remains the blocking/one-shot routing gate for generic definition/reference callers, and is still the fallback one-shot path for completion outside editable context.
+3. Strict Monaco definition/reference providers now stage through:
+   - `ensureRootPreciseReady(...)`
+   - internal precise no-overlay definition seed
+   - `ensureStrictInteractiveAccuracyReady(...)` with the query-shaped active-include subset inferred from that seed
+4. If enhanced accuracy mode is off, hover/completion/signature help return immediate fast-path results with `analysisRoute: "fast"` and `isFallback: false`, and no background precise upgrade is scheduled.
+5. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending; `analysisOverlay` stays `null` until overlay readiness is reached.
+6. Otherwise hover/completion/signature help return immediate fast-path results with fallback metadata while root precise warm-up continues in background.
+7. Definition and references keep the blocking precise contract when enhanced accuracy mode is on, but only block on the requested query-shaped active-include subset rather than the entire cached active include superset.
 
 #### 3.2.5 Interactive Request/Response Flow
 
 1. Hover/completion/signature help first ask `beginProgressiveInteractiveAccuracy(...)` for:
    - `immediateDecision`
    - optional `preciseUpgradePromise`
-2. Definition/references still ask `ensureInteractiveAccuracyReady(...)` and remain one-shot.
+2. Definition/references remain one-shot to Monaco, but their internal main-thread staging is now `root precise -> strict definition seed -> strict subset overlay`.
 3. If a progressive immediate decision is `precise`, Monaco requests the precise LS result immediately and shows the attached status overlay as `정밀 모드`.
 4. If a progressive immediate decision is `fast`, Monaco requests the fast LS result immediately, shows the attached status overlay as `더 정확한 ... 추적중`, and stores a short-lived session record keyed by kind/file/version/position.
 5. `requestInteractiveLs(...)` always attaches the live `documentSnapshot` plus the request-side `interactiveAccuracy` hint to the LS request.
 6. `worker/ls-worker-router.ts` materializes `documentSnapshot` first, then forwards `analysisOverlay` into the provider/resolver path and stamps the final response envelope with the supplied route metadata.
-7. When the background precise upgrade completes for hover/completion/signature help:
+7. Strict definition/reference seed collection uses the existing `getDefinitions` worker method with `analysisRoute: "precise"` and `analysisOverlay: null`; no extra LS method or schema field is introduced.
+8. When the background precise upgrade completes for hover/completion/signature help:
    - if the session is stale, Monaco ignores the late result
    - if the precise payload is identical to the already shown fast payload, Monaco keeps the existing popup/list/help and only flips the attached status overlay to `정밀 모드`
    - if the precise payload differs, Monaco stores that precise payload as the prepared replay result and retriggers the corresponding Monaco interaction so the visible UI is replaced with the precise result
    - if the precise route cannot be used, Monaco keeps the current fast payload and flips the attached status overlay to `빠른 모드`
-8. Worker payloads remain formatting-neutral; the route/status UI now lives in the repo-owned attached overlay instead of inline fallback note/badge/doc injection.
+9. Worker payloads remain formatting-neutral; the route/status UI now lives in the repo-owned attached overlay instead of inline fallback note/badge/doc injection.
 
 ```mermaid
 sequenceDiagram
@@ -241,6 +256,9 @@ sequenceDiagram
   - returns snapshot payloads that the interactive worker applies through `applyPrecisePreprocessSnapshot`
   - stays a single worker entrypoint, but now consumes the same narrow control-plane helpers as the interactive worker instead of keeping duplicate local progress/document gating helpers
 - Shared runtime helpers under `worker/preprocess/precise-preprocess-runtime.ts` keep the precise evaluator, cache policy, and persisted snapshot logic consistent across both workers.
+- Interactive semantic request assembly is split behind a stable facade:
+  - `worker/semantic/query-engine.ts` remains the public construction surface used by resolvers/providers
+  - `worker/semantic/interactive-query-session.ts` owns request-context construction plus the shared include/member/call/identifier pipeline for hover, definition, references, signature help, completion callable ordering, and function-token classification
 
 ## 4. Parsing Model
 
@@ -346,25 +364,27 @@ Function binding resolution must allow forward references (callee declared later
 
 ### 6.1 Query Engine Internal Flow
 
-`worker/semantic/query-engine.ts` is the shared semantic selection layer behind hover, definition, references, signature help, completion callable ordering, and function-token classification. The normative flow is request-context first, routed domain second, overload/member/include specialization last.
+`worker/semantic/query-engine.ts` is the stable query facade, while `worker/semantic/interactive-query-session.ts` owns the shared semantic selection layer behind hover, definition, references, signature help, completion callable ordering, and function-token classification. The normative flow remains request-context first, routed domain second, overload/member/include specialization last.
 
 ```mermaid
 flowchart LR
-  A["createQueryEngine / createQueryEngineSync"] --> B["createIntelliSenseRequestContext"]
-  B --> C["routeQueryContext"]
-  C -->|"include literal"| D["resolveIncludeTarget"]
-  C -->|"member access"| E["resolveMemberChain + collectStructFieldSymbols"]
-  C -->|"identifier / call"| F["resolveIdentifierCandidates / resolveCall"]
-  F --> G["inferCallArgumentsAtPosition"]
-  G --> H["collect local + overlay + project callables"]
-  H --> I["sortOverloads"]
-  I --> J["definition / hover / refs / signature help seed"]
+  A["createQueryEngine / createQueryEngineSync"] --> B["createInteractiveQuerySession / Sync"]
+  B --> C["createIntelliSenseRequestContext"]
+  C --> D["routeQueryContext"]
+  D -->|"include literal"| E["resolveIncludeTarget"]
+  D -->|"member access"| F["resolveMemberChain + collectStructFieldSymbols"]
+  D -->|"identifier / call"| G["resolveIdentifierCandidates / resolveCall"]
+  G --> H["inferCallArgumentsAtPosition"]
+  H --> I["collect local + overlay + project callables"]
+  I --> J["sortOverloads"]
+  J --> K["definition / hover / refs / signature help seed"]
 ```
 
 - Construction contract:
   - `createQueryEngineSync(...)` and `createQueryEngine(...)` are the only query-engine construction entrypoints.
-  - Both must first build one `IntelliSenseRequestContext` through `createIntelliSenseRequestContext(...)`.
-  - The async path must remain cancel-aware and may yield once at `query-engine:prepared` before `buildQueryEngine(...)`.
+  - Both must delegate to one `createInteractiveQuerySession*` path instead of rebuilding separate per-feature query engines inline.
+  - `interactive-query-session.ts` must build exactly one `IntelliSenseRequestContext` through `createIntelliSenseRequestContext(...)` per request/session.
+  - The async path must remain cancel-aware and may yield once at `query-engine:prepared` before the session object is assembled.
 - `IntelliSenseRequestContext` is the request-local cache and reachability bundle shared by all semantic reads in that request. It must include:
   - active `doc`
   - transitive `includeTargets`, extended by `analysisOverlay.extraReachableFileIds`
@@ -692,9 +712,9 @@ Additional internal notification payload contracts:
   - the shared loading popup should switch to an accurate-navigation copy while waiting
   - before the precise snapshot is applied, the main thread should synchronize the latest active-document snapshot into the interactive worker so version/source-hash checks cannot silently reject the precise apply step
   - the interactive worker must validate precise snapshot apply against the live document source hash, not parser-specific AST/router hashes, so ShaderLab host files and plain HLSL files follow the same readiness rule
-  - navigation continues only after the interactive worker has applied the precise snapshot, the interactive overlay has been primed, or the request is canceled
+  - navigation continues only after the interactive worker has applied the root precise snapshot, any required query-shaped overlay targets have been primed, or the request is canceled
   - hover, completion, and signature help should use the same precise attempt silently first, then fall back to fast results with `analysisRoute`, `isFallback`, and `fallbackReason` metadata when readiness fails
-  - current precision guarantees stop at the active live document plus any reachable files rematerialized through the interactive overlay; project index symbols outside that live overlay still rely on persisted index `branchState`
+  - current precision guarantees stop at the active live document plus any reachable files rematerialized through the requested interactive overlay subset; project index symbols outside that live overlay still rely on persisted index `branchState`
 - Newly opened files should not wait for precise include-aware branch analysis before becoming visible:
   - initial `openDocument` indexing for file-open and include-preload paths may use a fast/local preprocess path even when precise tracking is enabled
   - the active file then restores precise include-aware truth through a follow-up background precise snapshot compute/apply cycle running behind the already-mounted model

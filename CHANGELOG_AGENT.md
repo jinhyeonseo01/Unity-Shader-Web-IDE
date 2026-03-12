@@ -5,6 +5,31 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Landed the interactive runtime flow refactor as a behavior-preserving ownership split:
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts` is now a composition facade over:
+    - `interactive-accuracy-router.ts`
+    - `preprocess-overlay-state.ts`
+    - `preprocess-task-queue.ts`
+    - `precise-snapshot-sync.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts` is now a composition facade over:
+    - `interactive-request-executor.ts`
+    - `strict-navigation-controller.ts`
+    - `progressive-interaction-controller.ts`
+    - `monaco-provider-registry.ts`
+    - `monaco-editor-actions.ts`
+  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts` now stays a stable facade over `interactive-query-session.ts`
+  - `tools/check-intellisense-v2.mjs` now guards the extracted boundaries instead of assuming the old monolithic controller/query-engine bodies
+  - revalidated with `node tools/check-intellisense-v2.mjs`, `node tools/check-ls-worker.mjs`, `node tools/check-hlsl-parser.mjs`, and `pnpm -s build`
+- Fixed current-file semantic highlighting failing to refresh after background precise apply:
+  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts` now owns a small Monaco-compatible semantic-token change emitter shared across bootstrap controllers
+  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts` now wires `registerDocumentSemanticTokensProvider(...).onDidChange` and traces semantic-token provider re-requests explicitly
+  - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts` now fires that provider invalidation before the existing lexical `editor.action.forceRetokenize`, so already-open files recolor when precise preprocess snapshots land without requiring a page/file switch
+  - canonical specs and `tools/check-intellisense-v2.mjs` now document/guard the explicit semantic-token invalidation contract
+- Reattached the preprocess loading popup to the real background active-file warm-up lifecycle:
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts` now keeps the `preprocess-analysis` popup owner in sync with popup-worthy queued tasks for the current active file instead of tying popup visibility only to `runWithBusyUi(...)`
+  - active-file background precise warm-up scheduled through `scheduleActiveFilePrecisePreparation(...)` now requests delayed (`auto`) popup ownership, while ordinary edit-triggered background refreshes still stay popup-free
+  - user-blocking busy UI still overrides the same popup owner, but queue-driven popup sync now restores it afterward if the current active-file warm-up is still running
+  - `tools/check-intellisense-v2.mjs` and `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` now guard/document the queue-backed popup contract
 - Completed the interactive overload-ranking accuracy hardening tranche without changing LS protocol or generated schema:
   - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts` now resolves interactive calls from document-aware enclosing-call spans via `inferCallArgumentsAtPosition(...)`, so completed call identifiers and multiline calls rank from the full argument list whenever a matching `)` is recoverable
   - `src/scripts/shader-viewer-v2/worker/semantic/overload-resolver.ts` now defines the settled same-arity ranking tuple as `argCountPenalty -> strongMismatchCount -> unknownEvidenceCount -> numericConversionCost -> scopeDistance -> locality -> lineDistance -> symbolId`
@@ -477,3 +502,8 @@ Record future cycle results here from this point onward.
   - strict overlay priming now consumes that cached active include subset instead of the raw transitive closure, while strict definition/reference routing itself stays blocking-precise
   - removed the old eager include-preload hop from the progressive/non-strict path and updated canonical specs plus source checks to document the new staged root-vs-overlay readiness contract
   - validated with `node tools/check-ls-worker.mjs` and `node tools/check-intellisense-v2.mjs`, and spot-checked localhost hover on `LitForwardPass.hlsl` -> `GetWorldSpaceNormalizeViewDir(...)`
+- Landed precise overlay latency tranche 2 for strict navigation:
+  - strict `F12` / `references` now stage through `root precise -> precise no-overlay definition seed -> query-shaped overlay subset` without changing LS protocol shape or generated schema
+  - overlay coverage is now tracked per `fileId + analysisKey + targetFileId`, and overlay priming is queued per target file so strict requests can reuse already materialized targets and cut ahead between remaining overlay units
+  - final strict `analysisOverlay` payloads are request-scoped subsets rather than the whole active include set, while root precise warm-up remains intentionally unchanged because the precise worker still resolves include source from its own document store
+  - validated with `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and `pnpm -s build`
