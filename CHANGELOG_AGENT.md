@@ -3,6 +3,14 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+## 2026-03-13
+
+- Fixed a best-effort precise bridge-context regression in interactive reads:
+  - `preprocess-overlay-state.ts` now builds best-effort precise `analysisOverlay` through `buildBestEffortPreciseAnalysisOverlay(...)` instead of dropping to `null` whenever strict include-subset overlay coverage is still pending
+  - already-derived host/pass bridge overlay now stays attached for hover/completion/signature help on the precise lane, while strict include-subset overlay extras remain gated on overlay readiness
+  - this aligns implementation with the existing host/pass bridge contract so fast reads, best-effort precise reads, and strict navigation keep one context source of truth instead of letting hover lose bridge-derived reachable files
+  - `tools/check-intellisense-v2.mjs`, `INTELLISENSE_V2_SPEC.md`, and `PREPROCESS_TRUTH_SPEC.md` were updated to lock that contract
+
 ## 2026-03-12
 
 - Landed the first host/pass bridge tranche for standalone `.hlsl` analysis without changing LS envelope or generated schema:

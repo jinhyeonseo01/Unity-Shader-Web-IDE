@@ -1,8 +1,8 @@
 ---
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
-updated: 2026-03-12
-spec_version: 16
+updated: 2026-03-13
+spec_version: 17
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -373,7 +373,7 @@ Contract:
   - computes a precise snapshot for that target under the current root overlay macros
   - applies the snapshot back into the interactive worker
   - records the target as covered for the root file’s current `analysisKey`
-- Hover/completion/signature help may switch to the precise route as soon as the root file is `precise-ready`; they should keep strict include-subset overlay extras out until the requested overlay subset is actually ready, but any already-derived host/pass bridge overlay may still be present.
+- Hover/completion/signature help may switch to the precise route as soon as the root file is `precise-ready`; they should keep strict include-subset overlay extras out until the requested overlay subset is actually ready, but any already-derived host/pass bridge overlay must still be present.
 - The overlay is request-local runtime context only:
   - it must not widen generated `viewer-v2/**` schema
   - it must not be serialized into persisted project symbol data
