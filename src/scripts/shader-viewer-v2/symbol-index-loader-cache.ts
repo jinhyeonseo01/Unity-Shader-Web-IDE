@@ -26,6 +26,15 @@ export async function openSymbolTableCache(): Promise<Cache | null> {
   }
 }
 
+export async function clearSymbolTableCache(): Promise<void> {
+  if (!canUseCacheApi()) return;
+  try {
+    await caches.delete(SYMBOL_TABLE_CACHE_NAME);
+  } catch {
+    // Ignore cache deletion failures; network hydration can still recover later.
+  }
+}
+
 export async function deleteCacheEntry(cache: Cache, key: string): Promise<void> {
   try {
     await cache.delete(key);

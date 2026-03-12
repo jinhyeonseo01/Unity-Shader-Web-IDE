@@ -6,7 +6,7 @@ import {
   resolveAnalysisBridgeOverlaySignature,
   resolveAnalysisBridgeSettings,
 } from "./analysis-context-bridge";
-import type { AnalysisBridgeSettings, HighlightSettingsTabId } from "./runtime-state";
+import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId, HighlightSettingsTabId } from "./runtime-state";
 import {
   LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
@@ -155,6 +155,7 @@ export function createPreprocessAnalysisController(
     nextSettings: AnalysisBridgeSettings,
   ) => Promise<void>;
   setHighlightSettingsActiveTab: (tabId: HighlightSettingsTabId) => void;
+  setHighlightSettingsMacroActiveTab: (tabId: HighlightSettingsMacroTabId) => void;
 } {
   function bumpHighlightAnalysisProgressCount(delta = 1): void {
     if (!state.highlightAnalysisBusy) {
@@ -498,6 +499,11 @@ export function createPreprocessAnalysisController(
     deps.syncUi();
   }
 
+  function setHighlightSettingsMacroActiveTab(tabId: HighlightSettingsMacroTabId): void {
+    state.highlightSettingsMacroActiveTab = tabId;
+    deps.syncUi();
+  }
+
   async function refreshAnalysisBridgeStateForFile(fileId: string): Promise<void> {
     const normalizedFileId = String(fileId || "").trim();
     if (!normalizedFileId) {
@@ -669,6 +675,7 @@ export function createPreprocessAnalysisController(
     refreshAnalysisBridgeStateForFile,
     applyAnalysisBridgeSettingsForFile,
     setHighlightSettingsActiveTab,
+    setHighlightSettingsMacroActiveTab,
   };
 }
 

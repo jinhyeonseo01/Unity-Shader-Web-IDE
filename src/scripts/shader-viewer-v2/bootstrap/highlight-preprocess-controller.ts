@@ -1,4 +1,5 @@
 import {
+  DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
   HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
   resolveHighlightPresetMacros,
   type HighlightMacroPresetId,
@@ -10,6 +11,12 @@ import {
   resolveAnalysisBridgeSettings,
 } from "./analysis-context-bridge";
 import type { HighlightSettingsTabId } from "./runtime-state";
+import {
+  DEFAULT_BACKGROUND_PRECISE_PREPARATION,
+  DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
+  DEFAULT_INACTIVE_SEMANTIC_DIMMING,
+  DEFAULT_PRECISE_BRANCH_TRACKING,
+} from "./constants";
 import {
   createPreprocessAnalysisController,
   type HighlightPreprocessAnalysisDeps,
@@ -28,6 +35,8 @@ import type { RuntimeState } from "./runtime-state";
 
 export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysisDeps, "syncUi"> & {
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
+  clearProjectSymbolCaches: () => Promise<void>;
+  requestProjectSymbolHydration: () => Promise<void>;
 };
 
 export type HighlightPreprocessController = {
@@ -74,6 +83,32 @@ function getHighlightPresetLabel(
   presetId: HighlightMacroPresetId,
 ): string {
   return text(state, `layout.highlightSettings.presets.${presetId}.label` as Parameters<HighlightTextFn>[1]);
+}
+
+function inferBridgeHostHighlightPresetId(hostShaderFileId: string | null): Exclude<
+  HighlightMacroPresetId,
+  "custom"
+> | null {
+  const normalized = String(hostShaderFileId || "").trim().toLowerCase();
+  if (!normalized) return null;
+  if (normalized.endsWith("/terrainlit.shader") || normalized.endsWith("\\terrainlit.shader")) {
+    return "terrain-lit-default";
+  }
+  if (normalized.endsWith("/complexlit.shader") || normalized.endsWith("\\complexlit.shader")) {
+    return "complexlit-default";
+  }
+  if (normalized.endsWith("/lit.shader") || normalized.endsWith("\\lit.shader")) {
+    return "lit-default";
+  }
+  return null;
+}
+
+function shouldAutoSyncBridgeHostPreset(currentPresetId: HighlightMacroPresetId): boolean {
+  return currentPresetId === "default-engine"
+    || currentPresetId === "baseline-none"
+    || currentPresetId === "lit-default"
+    || currentPresetId === "complexlit-default"
+    || currentPresetId === "terrain-lit-default";
 }
 
 export function createHighlightPreprocessController(
@@ -177,6 +212,70 @@ export function createHighlightPreprocessController(
     await analysis.applyAnalysisBridgeSettingsForFile(currentFileId, nextSettings);
   }
 
+  async function applyBridgeHostSelection(hostShaderFileId: string | null): Promise<void> {
+    await applyBridgeSettingsForCurrentFile((current) => ({
+      ...current,
+      hostShaderFileId,
+      hostProgramBlockId: null,
+      includeAllHostPrograms: false,
+    }));
+    const inferredPresetId = inferBridgeHostHighlightPresetId(hostShaderFileId);
+    if (!inferredPresetId || !shouldAutoSyncBridgeHostPreset(state.highlightMacroPresetId)) {
+      return;
+    }
+    await applyHighlightMacroPreset(inferredPresetId);
+  }
+
+  async function clearProjectSymbolCachesFromUi(): Promise<void> {
+    try {
+      await deps.clearProjectSymbolCaches();
+      deps.setStatus(state, deps.text(state, "status.symbol.cache.cleared"));
+      await deps.requestProjectSymbolHydration();
+    } catch (error) {
+      console.warn("[shader-viewer-v2] symbol cache clear failed", { error });
+      deps.setStatus(state, deps.text(state, "status.symbol.cache.clearFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  async function resetDetailedSettingsToDefaults(): Promise<void> {
+    try {
+      await analysis.applyPreciseBranchTrackingSetting(DEFAULT_PRECISE_BRANCH_TRACKING, {
+        persist: true,
+        announce: false,
+      });
+      await analysis.applyBackgroundPrecisePreparationSetting(DEFAULT_BACKGROUND_PRECISE_PREPARATION, {
+        persist: true,
+        announce: false,
+      });
+      await analysis.applyInactiveSemanticDimmingSetting(DEFAULT_INACTIVE_SEMANTIC_DIMMING, {
+        persist: true,
+        announce: false,
+      });
+      await analysis.applyInactiveBranchRangeDimmingSetting(DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING, {
+        persist: true,
+        announce: false,
+      });
+      await analysis.commitHighlightMacroSelection(resolveHighlightPresetMacros(DEFAULT_HIGHLIGHT_MACRO_PRESET_ID), {
+        nextSavedCustomMacros: [],
+        statusText: null,
+      });
+      const currentFileId = state.documentState.currentFileId;
+      if (currentFileId) {
+        await analysis.applyAnalysisBridgeSettingsForFile(currentFileId, createDefaultAnalysisBridgeSettings());
+      }
+      analysis.setHighlightSettingsActiveTab("general");
+      analysis.setHighlightSettingsMacroActiveTab("presets");
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.completed"));
+    } catch (error) {
+      console.warn("[shader-viewer-v2] detailed settings reset failed", { error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.failed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
   const ui = createHighlightPreprocessUi(state, deps.text, {
     onRefreshContextCatalog: () => {
       void analysis.refreshHighlightMacroContextCatalog();
@@ -185,21 +284,19 @@ export function createHighlightPreprocessController(
       void refreshBridgeStateForCurrentFile();
     },
     onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => analysis.setHighlightSettingsActiveTab(tabId),
+    onSwitchHighlightSettingsMacroTab: (tabId) => analysis.setHighlightSettingsMacroActiveTab(tabId),
     onTogglePreciseBranchTracking: () => analysis.applyPreciseBranchTrackingSetting(!state.preciseBranchTrackingEnabled),
     onToggleBackgroundPrecisePreparation: () => analysis.applyBackgroundPrecisePreparationSetting(!state.backgroundPrecisePreparationEnabled),
     onToggleInactiveSemanticDimming: () => analysis.applyInactiveSemanticDimmingSetting(!state.inactiveSemanticDimmingEnabled),
     onToggleInactiveBranchRangeDimming: () => analysis.applyInactiveBranchRangeDimmingSetting(!state.inactiveBranchRangeDimmingEnabled),
+    onClearProjectSymbolCaches: () => clearProjectSymbolCachesFromUi(),
     onClearHighlightAnalysisCaches: () => analysis.clearHighlightAnalysisCachesFromUi(),
+    onResetDetailedSettings: () => resetDetailedSettingsToDefaults(),
     onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),
     onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),
     onExportHighlightMacroSettings: () => exportHighlightMacroSettings(),
     onImportHighlightMacroSettings: (file) => importHighlightMacroSettings(file),
-    onSelectBridgeHost: (hostShaderFileId) => applyBridgeSettingsForCurrentFile((current) => ({
-      ...current,
-      hostShaderFileId,
-      hostProgramBlockId: null,
-      includeAllHostPrograms: false,
-    })),
+    onSelectBridgeHost: (hostShaderFileId) => applyBridgeHostSelection(hostShaderFileId),
     onSelectBridgeProgram: ({ hostProgramBlockId, includeAllHostPrograms }) => applyBridgeSettingsForCurrentFile((current) => ({
       ...current,
       hostProgramBlockId,

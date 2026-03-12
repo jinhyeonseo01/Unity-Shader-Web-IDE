@@ -5,6 +5,19 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Refined the detailed-settings `일반` tab maintenance actions without changing runtime semantics:
+  - reshaped `심볼 캐시`, `하이라이트 캐시`, and `설정` into three bottom maintenance setting rows (`설명 + 우측 액션 버튼`) instead of one button strip
+  - `심볼 캐시 삭제` now clears the browser symbol chunk cache plus hydration checkpoint and immediately re-requests project symbol hydration
+  - `설정 초기화` now restores the general preprocess toggles, current-file analyzer bridge settings, and macro preset selection to defaults
+  - `INTELLISENSE_V2_SPEC.md` and `tools/check-intellisense-v2.mjs` now lock the new general-tab maintenance-action contract
+- Retuned the detailed-settings toolbar entry and popover layout without changing runtime contracts:
+  - moved the former highlight-settings button out of the left navigation/file-name toolbar group and into the right toolbar cluster so it sits past the file-focused layout controls
+  - renamed the visible button/popup surface from `하이라이트` to `상세 설정`, while keeping the existing `일반` / `분석기` tab structure and analyzer controls under the analyzer tab
+  - constrained the settings popover to the viewport height and made the tab panel body scroll internally instead of letting the dialog exceed the browser height
+  - moved macro preset/import/export/manual macro controls out of `일반` and into the `분석기` tab so bridge host selection, supplement HLSL files, and macro context live in one analyzer-facing flow
+  - pushed the `상세 설정` button to the far right edge of the toolbar-right cluster, after status/symbol-load UI, so it is visually separate from the file-name/navigation region
+  - analyzer tab ordering is now `Host .shader -> Pass / Program -> bridge summary -> manual supplement HLSL -> macro preset/import/export -> macro controls -> reset`
+  - selecting a known URP host shader now auto-syncs the macro preset to the matching host-family default (`Lit`, `ComplexLit`, `Terrain Lit`) when the current preset is still on a baseline/host-family default, without overwriting custom or specialized presets
 - Strengthened analyzer host/pass auto inference for deep include descendants where best-ranked blocks share only common shortest ancestry rather than identical full chain sets:
   - `analysis-context-bridge.ts` now keeps `shortestChainSignatureKeys` per block candidate and uses common shortest include-chain signatures, not exact full-chain-set equality, when deciding whether auto inference can collapse multiple best-ranked blocks into one shared bridge context
   - collapsed shared-auto `bridgeIncludeChains` are now limited to those common shortest chains instead of widening to the union of every candidate chain

@@ -598,8 +598,33 @@ async function verifyRuntimeSource(repoRoot) {
   assert(layoutSource.includes("data-svv2-highlight-settings-group-toggle"), "layout must render precision-toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-background-toggle"), "layout must render background precise preparation toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-range-toggle"), "layout must render inactive-branch-range toggle host");
+  assert(layoutSource.includes("data-svv2-highlight-settings-clear-symbol-cache"), "layout must render symbol-cache clear action");
+  assert(layoutSource.includes("data-svv2-highlight-settings-reset-settings"), "layout must render detailed-settings reset action");
+  assert(layoutSource.includes("shader-viewer-v2-highlight-settings-maintenance"), "layout must render bottom maintenance settings section");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-sections"), "layout must render macro-sections host");
   assert(layoutSource.includes("data-svv2-loading-stack"), "layout must render loading-stack host");
+  assertSourceOrder(
+    layoutSource,
+    [
+      "data-svv2-highlight-settings-group-toggle",
+      "data-svv2-highlight-settings-background-toggle",
+      "data-svv2-highlight-settings-range-toggle",
+      "data-svv2-highlight-settings-clear-symbol-cache",
+      "data-svv2-highlight-settings-clear-cache",
+      "data-svv2-highlight-settings-reset-settings",
+    ],
+    "general tab must keep maintenance rows grouped after the core highlight toggles",
+  );
+  assertSourceOrder(
+    layoutSource,
+    [
+      "data-svv2-highlight-settings-bridge-host-select",
+      "data-svv2-highlight-settings-bridge-manual-select",
+      "data-svv2-highlight-settings-preset-select",
+      "data-svv2-highlight-settings-macro-sections",
+    ],
+    "analyzer tab must keep host -> manual supplement -> preset -> macro control order",
+  );
   assert(
     symbolIndexLoaderSource.includes("export async function loadProjectSymbolsWithCache")
       && symbolIndexLoaderSource.includes("const progressMessage =")
@@ -765,8 +790,15 @@ async function verifyRuntimeSource(repoRoot) {
   assert(
     bootstrapHighlightControllerSource.includes("createHighlightPreprocessController")
       && bootstrapHighlightControllerSource.includes("registerWorkerListeners")
+      && bootstrapHighlightControllerSource.includes("inferBridgeHostHighlightPresetId")
+      && bootstrapHighlightControllerSource.includes("shouldAutoSyncBridgeHostPreset")
+      && bootstrapHighlightControllerSource.includes("applyBridgeHostSelection")
+      && bootstrapHighlightControllerSource.includes("clearProjectSymbolCachesFromUi")
+      && bootstrapHighlightControllerSource.includes("resetDetailedSettingsToDefaults")
       && bootstrapHighlightControllerSource.includes("onRefreshAnalyzer")
       && bootstrapHighlightControllerSource.includes("onSwitchHighlightSettingsTab")
+      && bootstrapHighlightControllerSource.includes("onClearProjectSymbolCaches")
+      && bootstrapHighlightControllerSource.includes("onResetDetailedSettings")
       && bootstrapHighlightControllerSource.includes("onSelectBridgeHost")
       && bootstrapHighlightControllerSource.includes("onSelectBridgeProgram")
       && bootstrapHighlightControllerSource.includes("onAddBridgeManualFile")
@@ -784,6 +816,8 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightUiSource.includes("highlightSettingsCloseEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsBackgroundPrepToggleEl.addEventListener")
       && bootstrapHighlightUiSource.includes("highlightSettingsRangeToggleEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("highlightSettingsClearSymbolCacheEl.addEventListener")
+      && bootstrapHighlightUiSource.includes("highlightSettingsResetSettingsEl.addEventListener")
       && bootstrapHighlightUiSource.includes("renderAnalysisBridgeControls")
       && bootstrapHighlightUiSource.includes("ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE")
       && bootstrapHighlightUiSource.includes("highlightSettingsTabAnalyzerEl")
@@ -811,6 +845,10 @@ async function verifyRuntimeSource(repoRoot) {
       && i18nSource.includes("\"interactive.progressive.status.fast\"")
       && i18nSource.includes("\"interactive.progressive.status.precise\"")
       && i18nSource.includes("\"layout.highlightSettings.tabs.analyzer\"")
+      && i18nSource.includes("\"layout.highlightSettings.symbolCacheClear.title\"")
+      && i18nSource.includes("\"layout.highlightSettings.symbolCacheClear.button\"")
+      && i18nSource.includes("\"layout.highlightSettings.reset.title\"")
+      && i18nSource.includes("\"layout.highlightSettings.reset.button\"")
       && i18nSource.includes("\"layout.highlightSettings.analyzer.host.title\"")
       && i18nSource.includes("\"layout.highlightSettings.analyzer.program.all\"")
       && i18nSource.includes("\"layout.highlightSettings.analyzer.summary.boundAll\"")

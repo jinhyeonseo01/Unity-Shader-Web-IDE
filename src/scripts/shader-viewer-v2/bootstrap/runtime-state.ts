@@ -102,6 +102,7 @@ export type PreciseDemandCompletenessState = {
 };
 
 export type HighlightSettingsTabId = "general" | "analyzer";
+export type HighlightSettingsMacroTabId = "presets" | "individual";
 
 export type AnalysisBridgeSettings = {
   hostShaderFileId: string | null;
@@ -250,6 +251,7 @@ export type RuntimeState = {
   inactiveBranchRangeDimmingEnabled: boolean;
   highlightSettingsPopoverOpen: boolean;
   highlightSettingsActiveTab: HighlightSettingsTabId;
+  highlightSettingsMacroActiveTab: HighlightSettingsMacroTabId;
   highlightMacroPresetId: HighlightMacroPresetId;
   highlightEnabledMacros: Set<string>;
   highlightSavedCustomMacros: Set<string>;
@@ -467,6 +469,7 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     inactiveBranchRangeDimmingEnabled: args.inactiveBranchRangeDimmingEnabled,
     highlightSettingsPopoverOpen: false,
     highlightSettingsActiveTab: "general",
+    highlightSettingsMacroActiveTab: "presets",
     highlightMacroPresetId: args.storedHighlightMacroSettings.presetId,
     highlightEnabledMacros: new Set(args.storedHighlightMacroSettings.enabledMacros),
     highlightSavedCustomMacros: new Set(args.storedHighlightMacroSettings.savedCustomMacros),

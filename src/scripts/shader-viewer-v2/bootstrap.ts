@@ -77,6 +77,8 @@ import {
   resolveBootstrapSettings,
   storeEditorZoomPercent,
 } from "./bootstrap/settings";
+import { clearHydrationCheckpoint } from "./symbol-index-loader-checkpoint";
+import { clearSymbolTableCache } from "./symbol-index-loader-cache";
 import {
   createHighlightPreprocessController,
   type HighlightPreprocessController,
@@ -815,6 +817,13 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
     registerShaderV2Languages,
     triggerFileDownload,
+    clearProjectSymbolCaches: async () => {
+      await clearSymbolTableCache();
+      clearHydrationCheckpoint(state.manifest.versionDir);
+    },
+    requestProjectSymbolHydration: () => projectSymbolHydrationController
+      ? projectSymbolHydrationController.requestProjectSymbolHydration()
+      : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
     isLsRequestCancelledError,
   });
   highlightControllerByState.set(state, highlightController);

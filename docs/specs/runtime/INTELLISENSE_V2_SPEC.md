@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 51
+spec_version: 54
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -107,8 +107,17 @@ Monaco Main Thread
   - inactive-branch range dimming preference
   - external macro presets/custom toggles
 - The highlight-settings popover is now tabbed:
-  - `일반` keeps preprocess and macro controls
-  - `분석기` owns per-file host/pass bridge controls for standalone `.hlsl` interpretation
+  - `일반` keeps preprocess precision, dimming, and cache controls
+  - `일반` ends with one bottom maintenance section made of three standard setting rows (`설명 + 우측 액션 버튼`):
+    - `심볼 캐시`
+    - `하이라이트 캐시`
+    - `설정`
+  - `심볼 캐시 삭제` must clear the browser symbol chunk cache plus hydration checkpoint, then immediately request project-symbol hydration again
+  - `하이라이트 캐시 삭제` keeps clearing persisted precise preprocess snapshots plus in-memory highlight-analysis caches
+  - `설정 초기화` restores the general highlight toggles, current-file analyzer bridge settings, and macro preset selection to defaults
+  - `분석기` owns per-file host/pass bridge controls plus analyzer-scoped macro preset/manual controls for standalone `.hlsl` interpretation
+  - analyzer control order is `Host .shader -> Pass / Program -> bridge summary -> manual supplement HLSL -> macro preset/import/export -> macro controls -> reset`
+  - selecting a known URP host shader (`Lit.shader`, `ComplexLit.shader`, `TerrainLit.shader`) may auto-sync the macro preset to the matching analyzer preset when the current preset is still on a baseline or another host-family default; custom and specialized presets must not be overwritten implicitly
 - Host/pass bridge settings are persisted per file under `versionDir + fileId` and remain a thin UI/input layer over `AnalysisContextOverlay`:
   - `hostShaderFileId`
   - `hostProgramBlockId`
@@ -755,6 +764,10 @@ Additional internal notification payload contracts:
   - semantic dimming toggle (`비활성 전처리 및 동작 흐리게 표시`) controls semantic `inactive` token coloration only
   - branch-range dimming toggle (`비활성 브랜치 구간 흐리게 표시`) controls Monaco range decorations for inactive lines/regions
 - IDE highlight settings also expose session-scoped external macro controls:
+  - the toolbar entry is now a right-docked `상세 설정` button instead of a left-group highlight-only control, so general options and analyzer bridge controls share one settings surface without competing with the file/tab navigation area
+  - the popover keeps the `일반` / `분석기` tab split, and analyzer-specific bridge controls plus macro preset/manual controls must remain confined to the `분석기` tab
+  - inside `분석기`, `Host .shader` stays first and analyzer-scoped macro controls live beneath the manual supplement file panel so host bridge selection and macro context remain one continuous flow
+  - the popover itself must stay inside the browser viewport height; the panel body scrolls internally instead of letting the overall dialog exceed the visible editor area
   - preprocess-related controls are grouped under a dedicated `전처리 추적 정확도 향상 모드` panel, with a master `전처리 추적 정확도 향상 모드` toggle in the panel header
   - the same group also exposes `백그라운드 정밀 준비`, enabled by default and persisted through `localStorage`; it controls whether active-file precise warm-up should start automatically after file open/edit
   - the two dimming toggles remain indented child options beneath the preprocess group

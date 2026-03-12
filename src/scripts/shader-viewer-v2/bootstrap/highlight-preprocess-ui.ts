@@ -11,7 +11,7 @@ import {
   type HighlightMacroPresetId,
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
-import type { AnalysisBridgeResolvedState, HighlightSettingsTabId, RuntimeState } from "./runtime-state";
+import type { AnalysisBridgeResolvedState, HighlightSettingsMacroTabId, HighlightSettingsTabId, RuntimeState } from "./runtime-state";
 
 export type HighlightTextFn = (
   state: RuntimeState,
@@ -23,11 +23,14 @@ export type HighlightPreprocessUiCallbacks = {
   onRefreshContextCatalog: () => void;
   onRefreshAnalyzer: () => void;
   onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => void;
+  onSwitchHighlightSettingsMacroTab: (tabId: HighlightSettingsMacroTabId) => void;
   onTogglePreciseBranchTracking: () => void | Promise<void>;
   onToggleBackgroundPrecisePreparation: () => void | Promise<void>;
   onToggleInactiveSemanticDimming: () => void | Promise<void>;
   onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
+  onClearProjectSymbolCaches: () => void | Promise<void>;
   onClearHighlightAnalysisCaches: () => void | Promise<void>;
+  onResetDetailedSettings: () => void | Promise<void>;
   onApplyHighlightMacroPreset: (presetId: Exclude<HighlightMacroPresetId, "custom">) => void | Promise<void>;
   onToggleHighlightMacro: (macroName: string) => void | Promise<void>;
   onExportHighlightMacroSettings: () => void | Promise<void>;
@@ -240,6 +243,16 @@ function syncHighlightSettingsTabs(state: RuntimeState): void {
   state.layout.highlightSettingsTabAnalyzerEl.setAttribute("aria-selected", isAnalyzer ? "true" : "false");
   state.layout.highlightSettingsPanelGeneralEl.hidden = isAnalyzer;
   state.layout.highlightSettingsPanelAnalyzerEl.hidden = !isAnalyzer;
+}
+
+function syncHighlightSettingsMacroTabs(state: RuntimeState): void {
+  const isPresets = state.highlightSettingsMacroActiveTab === "presets";
+  state.layout.highlightSettingsMacroTabPresetsEl.classList.toggle("is-active", isPresets);
+  state.layout.highlightSettingsMacroTabPresetsEl.setAttribute("aria-selected", isPresets ? "true" : "false");
+  state.layout.highlightSettingsMacroTabIndividualEl.classList.toggle("is-active", !isPresets);
+  state.layout.highlightSettingsMacroTabIndividualEl.setAttribute("aria-selected", !isPresets ? "true" : "false");
+  state.layout.highlightSettingsMacroPanelPresetsEl.hidden = !isPresets;
+  state.layout.highlightSettingsMacroPanelIndividualEl.hidden = isPresets;
 }
 
 function replaceSelectOptions(
@@ -601,7 +614,9 @@ export function createHighlightPreprocessUi(
     const toggleState = state.layout.highlightSettingsToggleStateEl;
     const rangeToggle = state.layout.highlightSettingsRangeToggleEl;
     const rangeToggleState = state.layout.highlightSettingsRangeToggleStateEl;
+    const clearSymbolCacheButton = state.layout.highlightSettingsClearSymbolCacheEl;
     const clearCacheButton = state.layout.highlightSettingsClearCacheEl;
+    const resetSettingsButton = state.layout.highlightSettingsResetSettingsEl;
     const popover = state.layout.highlightSettingsPopoverEl;
 
     button.setAttribute("aria-expanded", isOpen ? "true" : "false");
@@ -637,7 +652,9 @@ export function createHighlightPreprocessUi(
       state,
       storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
     );
+    clearSymbolCacheButton.disabled = state.highlightAnalysisBusy || state.projectSymbolHydrationInFlight;
     clearCacheButton.disabled = state.highlightAnalysisBusy;
+    resetSettingsButton.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsPresetSelectEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsExportEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsImportEl.disabled = state.highlightAnalysisBusy;
@@ -649,6 +666,7 @@ export function createHighlightPreprocessUi(
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
     syncHighlightSettingsTabs(state);
+    syncHighlightSettingsMacroTabs(state);
     renderHighlightMacroControls(state, text, callbacks);
     renderAnalysisBridgeControls(state, text, callbacks);
     popover.hidden = !isOpen;
@@ -710,6 +728,16 @@ export function createHighlightPreprocessUi(
       callbacks.onRefreshAnalyzer();
     });
 
+    state.layout.highlightSettingsMacroTabPresetsEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      callbacks.onSwitchHighlightSettingsMacroTab("presets");
+    });
+
+    state.layout.highlightSettingsMacroTabIndividualEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      callbacks.onSwitchHighlightSettingsMacroTab("individual");
+    });
+
     state.layout.highlightSettingsGroupToggleEl.addEventListener("click", (event) => {
       event.stopPropagation();
       void callbacks.onTogglePreciseBranchTracking();
@@ -730,9 +758,19 @@ export function createHighlightPreprocessUi(
       void callbacks.onToggleInactiveBranchRangeDimming();
     });
 
+    state.layout.highlightSettingsClearSymbolCacheEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onClearProjectSymbolCaches();
+    });
+
     state.layout.highlightSettingsClearCacheEl.addEventListener("click", (event) => {
       event.stopPropagation();
       void callbacks.onClearHighlightAnalysisCaches();
+    });
+
+    state.layout.highlightSettingsResetSettingsEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onResetDetailedSettings();
     });
 
     state.layout.highlightSettingsPresetSelectEl.addEventListener("change", (event) => {

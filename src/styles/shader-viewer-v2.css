@@ -324,7 +324,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-left: auto;
     gap: 0.38rem;
     flex: 0 0 auto;
     min-width: auto;
@@ -379,8 +378,10 @@
     z-index: 22;
     width: min(29rem, calc(100% - 1.25rem));
     display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
     gap: 0.72rem;
     padding: 0.76rem;
+    max-height: calc(100dvh - var(--svv2-topnav-height) - 1rem);
     border: 1px solid #454545;
     border-radius: 0.34rem;
     background: #252526;
@@ -388,6 +389,8 @@
       0 16px 34px rgba(0, 0, 0, 0.5),
       0 0 0 1px rgba(0, 0, 0, 0.18);
     font-family: var(--svv2-ui-font);
+    overflow-x: hidden;
+    overflow-y: hidden;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-popover::before {
@@ -491,6 +494,16 @@
     display: grid;
     gap: 0.72rem;
     min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding-right: 0.18rem;
+    overscroll-behavior: contain;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-panel--general {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-row {
@@ -545,6 +558,51 @@
     flex: 0 0 auto;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-subtabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.18rem;
+    border: 1px solid #353539;
+    border-radius: 999px;
+    background: #232326;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-subtab {
+    border: 0;
+    min-height: 1.62rem;
+    padding: 0.2rem 0.72rem;
+    border-radius: 999px;
+    background: transparent;
+    color: #9d9d9d;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.68rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-subtab:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-subtab:focus-visible {
+    outline: none;
+    color: #e4e4e4;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-subtab.is-active {
+    background: #343a44;
+    color: #f1f1f1;
+    box-shadow: inset 0 0 0 1px rgba(123, 160, 209, 0.26);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-subpanel {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-children {
     display: grid;
     gap: 0.46rem;
@@ -563,9 +621,15 @@
     align-items: start;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-cache-button {
-    min-width: 8.25rem;
-    margin-top: 0.04rem;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-maintenance {
+    display: grid;
+    gap: 0.46rem;
+    margin-top: auto;
+    padding-top: 0.1rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-maintenance .shader-viewer-v2-btn {
+    min-width: 7.4rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-copy,

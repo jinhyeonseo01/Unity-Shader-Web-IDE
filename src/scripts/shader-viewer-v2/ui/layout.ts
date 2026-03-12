@@ -121,7 +121,9 @@ export type ViewerV2Layout = {
   highlightSettingsBackgroundPrepToggleStateEl: HTMLElement;
   highlightSettingsRangeToggleEl: HTMLButtonElement;
   highlightSettingsRangeToggleStateEl: HTMLElement;
+  highlightSettingsClearSymbolCacheEl: HTMLButtonElement;
   highlightSettingsClearCacheEl: HTMLButtonElement;
+  highlightSettingsResetSettingsEl: HTMLButtonElement;
   highlightSettingsPresetSelectEl: HTMLSelectElement;
   highlightSettingsExportEl: HTMLButtonElement;
   highlightSettingsImportEl: HTMLButtonElement;
@@ -133,6 +135,10 @@ export type ViewerV2Layout = {
   highlightSettingsBridgeManualSelectEl: HTMLSelectElement;
   highlightSettingsBridgeManualAddEl: HTMLButtonElement;
   highlightSettingsBridgeManualListEl: HTMLElement;
+  highlightSettingsMacroTabPresetsEl: HTMLButtonElement;
+  highlightSettingsMacroTabIndividualEl: HTMLButtonElement;
+  highlightSettingsMacroPanelPresetsEl: HTMLElement;
+  highlightSettingsMacroPanelIndividualEl: HTMLElement;
   highlightSettingsBridgeResetEl: HTMLButtonElement;
   editorEl: HTMLElement;
   quickStartEl: HTMLElement;
@@ -265,19 +271,6 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
             </select>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-export>${text("layout.toolbar.export")}</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-share>${text("layout.toolbar.share")}</button>
-            <button
-              type="button"
-              class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle shader-viewer-v2-highlight-settings-button"
-              data-svv2-highlight-settings-button
-              title="${text("layout.highlightSettings.button.title")}"
-              aria-label="${text("layout.highlightSettings.button.aria")}"
-              aria-haspopup="dialog"
-              aria-controls="${highlightSettingsPopoverId}"
-              aria-expanded="false"
-            >
-              <span class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--inline" data-svv2-icon-highlight-settings></span>
-              <span>${text("layout.highlightSettings.button.label")}</span>
-            </button>
           </div>
           <div class="shader-viewer-v2-toolbar-right">
             <span class="shader-viewer-v2-symbol-load-indicator" data-svv2-symbol-load hidden>
@@ -293,6 +286,19 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
               ${text("status.symbol.retry.button.label")}
             </button>
             <p class="shader-viewer-v2-status" data-svv2-status>${text("layout.status.ready")}</p>
+            <button
+              type="button"
+              class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle shader-viewer-v2-highlight-settings-button"
+              data-svv2-highlight-settings-button
+              title="${text("layout.highlightSettings.button.title")}"
+              aria-label="${text("layout.highlightSettings.button.aria")}"
+              aria-haspopup="dialog"
+              aria-controls="${highlightSettingsPopoverId}"
+              aria-expanded="false"
+            >
+              <span class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--inline" data-svv2-icon-highlight-settings></span>
+              <span>${text("layout.highlightSettings.button.label")}</span>
+            </button>
           </div>
         </header>
         <div class="shader-viewer-v2-tabs" data-svv2-tab-strip></div>
@@ -421,7 +427,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           ${text("layout.highlightSettings.tabs.analyzer")}
         </button>
       </div>
-      <div class="shader-viewer-v2-highlight-settings-panel" data-svv2-highlight-settings-panel-general>
+      <div class="shader-viewer-v2-highlight-settings-panel shader-viewer-v2-highlight-settings-panel--general" data-svv2-highlight-settings-panel-general>
       <section class="shader-viewer-v2-highlight-settings-group">
         <div class="shader-viewer-v2-highlight-settings-group-head">
           <div class="shader-viewer-v2-highlight-settings-group-head-copy">
@@ -496,66 +502,57 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
               <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
             </button>
           </div>
-          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested shader-viewer-v2-highlight-settings-row--action">
-            <div class="shader-viewer-v2-highlight-settings-copy">
-              <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.cacheClear.title")}</p>
-              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.cacheClear.description")}</p>
-            </div>
-            <button
-              type="button"
-              class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle shader-viewer-v2-highlight-settings-cache-button"
-              data-svv2-highlight-settings-clear-cache
-            >
-              ${text("layout.highlightSettings.cacheClear.button")}
-            </button>
-          </div>
         </div>
       </section>
-      <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
-      <div class="shader-viewer-v2-highlight-settings-controls">
-        <div class="shader-viewer-v2-highlight-settings-copy">
-          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.presets.title")}</p>
-          <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.presets.description")}</p>
-        </div>
-        <div class="shader-viewer-v2-highlight-settings-preset-toolbar">
-          <span class="shader-viewer-v2-highlight-settings-preset-label">${text("layout.highlightSettings.presets.currentLabel")}</span>
-          <select
-            class="shader-viewer-v2-mode-select shader-viewer-v2-highlight-settings-preset-select"
-            data-svv2-highlight-settings-preset-select
-            aria-label="${text("layout.highlightSettings.presets.currentLabel")}"
+      <div class="shader-viewer-v2-highlight-settings-maintenance">
+        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
+          <div class="shader-viewer-v2-highlight-settings-copy">
+            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.symbolCacheClear.title")}</p>
+            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.symbolCacheClear.description")}</p>
+          </div>
+          <button
+            type="button"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
+            data-svv2-highlight-settings-clear-symbol-cache
+            title="${text("layout.highlightSettings.symbolCacheClear.description")}"
           >
-            <option value="default-engine">${text("layout.highlightSettings.presets.currentValue.loading")}</option>
-          </select>
-        </div>
-        <div class="shader-viewer-v2-highlight-settings-action-row">
-          <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-export>
-            ${text("layout.highlightSettings.actions.export")}
+            ${text("layout.highlightSettings.symbolCacheClear.button")}
           </button>
-          <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-import>
-            ${text("layout.highlightSettings.actions.import")}
-          </button>
-          <input
-            type="file"
-            accept="application/json,.json"
-            hidden
-            data-svv2-highlight-settings-import-input
-          />
         </div>
-      </div>
-      <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
-      <div class="shader-viewer-v2-highlight-settings-reserved">
-        <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.macros.title")}</p>
-        <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.macros.description")}</p>
-        <div class="shader-viewer-v2-highlight-settings-macro-sections" data-svv2-highlight-settings-macro-sections></div>
+        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
+          <div class="shader-viewer-v2-highlight-settings-copy">
+            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.cacheClear.title")}</p>
+            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.cacheClear.description")}</p>
+          </div>
+          <button
+            type="button"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
+            data-svv2-highlight-settings-clear-cache
+            title="${text("layout.highlightSettings.cacheClear.description")}"
+          >
+            ${text("layout.highlightSettings.cacheClear.button")}
+          </button>
+        </div>
+        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
+          <div class="shader-viewer-v2-highlight-settings-copy">
+            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.reset.title")}</p>
+            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.reset.description")}</p>
+          </div>
+          <button
+            type="button"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
+            data-svv2-highlight-settings-reset-settings
+            title="${text("layout.highlightSettings.reset.description")}"
+          >
+            ${text("layout.highlightSettings.reset.button")}
+          </button>
+        </div>
       </div>
       </div>
       <div class="shader-viewer-v2-highlight-settings-panel" data-svv2-highlight-settings-panel-analyzer hidden>
         <div class="shader-viewer-v2-highlight-settings-reserved">
           <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.title")}</p>
           <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.analyzer.description")}</p>
-          <p class="shader-viewer-v2-highlight-settings-bridge-summary" data-svv2-highlight-settings-bridge-summary>
-            ${text("layout.highlightSettings.analyzer.summary.loading")}
-          </p>
         </div>
         <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
         <div class="shader-viewer-v2-highlight-settings-controls">
@@ -582,6 +579,10 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           ></select>
         </div>
         <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
+        <p class="shader-viewer-v2-highlight-settings-bridge-summary" data-svv2-highlight-settings-bridge-summary>
+          ${text("layout.highlightSettings.analyzer.summary.loading")}
+        </p>
+        <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
         <div class="shader-viewer-v2-highlight-settings-controls">
           <div class="shader-viewer-v2-highlight-settings-copy">
             <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.manual.title")}</p>
@@ -599,6 +600,74 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           </div>
         </div>
         <div class="shader-viewer-v2-highlight-settings-bridge-list" data-svv2-highlight-settings-bridge-manual-list></div>
+        <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
+        <section class="shader-viewer-v2-highlight-settings-group shader-viewer-v2-highlight-settings-group--macro">
+          <div class="shader-viewer-v2-highlight-settings-group-head">
+            <div class="shader-viewer-v2-highlight-settings-group-head-copy">
+              <p class="shader-viewer-v2-highlight-settings-group-title">${text("layout.highlightSettings.macros.title")}</p>
+              <p class="shader-viewer-v2-highlight-settings-group-description">${text("layout.highlightSettings.macros.description")}</p>
+            </div>
+          </div>
+          <div class="shader-viewer-v2-highlight-settings-subtabs" role="tablist" aria-label="${text("layout.highlightSettings.macros.tabs.aria")}">
+            <button
+              type="button"
+              class="shader-viewer-v2-highlight-settings-subtab is-active"
+              data-svv2-highlight-settings-macro-tab-presets
+              role="tab"
+              aria-selected="true"
+            >
+              ${text("layout.highlightSettings.macros.tabs.presets")}
+            </button>
+            <button
+              type="button"
+              class="shader-viewer-v2-highlight-settings-subtab"
+              data-svv2-highlight-settings-macro-tab-individual
+              role="tab"
+              aria-selected="false"
+            >
+              ${text("layout.highlightSettings.macros.tabs.individual")}
+            </button>
+          </div>
+          <div class="shader-viewer-v2-highlight-settings-subpanel" data-svv2-highlight-settings-macro-panel-presets>
+            <div class="shader-viewer-v2-highlight-settings-controls">
+              <div class="shader-viewer-v2-highlight-settings-copy">
+                <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.presets.title")}</p>
+                <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.presets.description")}</p>
+              </div>
+              <div class="shader-viewer-v2-highlight-settings-preset-toolbar">
+                <span class="shader-viewer-v2-highlight-settings-preset-label">${text("layout.highlightSettings.presets.currentLabel")}</span>
+                <select
+                  class="shader-viewer-v2-mode-select shader-viewer-v2-highlight-settings-preset-select"
+                  data-svv2-highlight-settings-preset-select
+                  aria-label="${text("layout.highlightSettings.presets.currentLabel")}"
+                >
+                  <option value="default-engine">${text("layout.highlightSettings.presets.currentValue.loading")}</option>
+                </select>
+              </div>
+              <div class="shader-viewer-v2-highlight-settings-action-row">
+                <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-export>
+                  ${text("layout.highlightSettings.actions.export")}
+                </button>
+                <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-import>
+                  ${text("layout.highlightSettings.actions.import")}
+                </button>
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                  data-svv2-highlight-settings-import-input
+                />
+              </div>
+            </div>
+          </div>
+          <div class="shader-viewer-v2-highlight-settings-subpanel" data-svv2-highlight-settings-macro-panel-individual hidden>
+            <div class="shader-viewer-v2-highlight-settings-reserved">
+          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.macros.title")}</p>
+              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.macros.individual.description")}</p>
+              <div class="shader-viewer-v2-highlight-settings-macro-sections" data-svv2-highlight-settings-macro-sections></div>
+            </div>
+          </div>
+        </section>
         <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
         <div class="shader-viewer-v2-highlight-settings-action-row">
           <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-bridge-reset>
@@ -684,7 +753,9 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     highlightSettingsBackgroundPrepToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-background-toggle-state]")!,
     highlightSettingsRangeToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-range-toggle]")!,
     highlightSettingsRangeToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-range-toggle-state]")!,
+    highlightSettingsClearSymbolCacheEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-clear-symbol-cache]")!,
     highlightSettingsClearCacheEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-clear-cache]")!,
+    highlightSettingsResetSettingsEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-reset-settings]")!,
     highlightSettingsPresetSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-highlight-settings-preset-select]")!,
     highlightSettingsExportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-export]")!,
     highlightSettingsImportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-import]")!,
@@ -696,6 +767,10 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     highlightSettingsBridgeManualSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-highlight-settings-bridge-manual-select]")!,
     highlightSettingsBridgeManualAddEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-bridge-manual-add]")!,
     highlightSettingsBridgeManualListEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-bridge-manual-list]")!,
+    highlightSettingsMacroTabPresetsEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-macro-tab-presets]")!,
+    highlightSettingsMacroTabIndividualEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-macro-tab-individual]")!,
+    highlightSettingsMacroPanelPresetsEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-macro-panel-presets]")!,
+    highlightSettingsMacroPanelIndividualEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-macro-panel-individual]")!,
     highlightSettingsBridgeResetEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-bridge-reset]")!,
     editorEl: root.querySelector<HTMLElement>("[data-svv2-editor]")!,
     quickStartEl: root.querySelector<HTMLElement>("[data-svv2-quick-start]")!,
