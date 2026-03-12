@@ -1,14 +1,146 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T22:05:47.097Z",
+  "generatedAt": "2026-03-12T01:48:57.509Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-12T07:05",
+  "buildVersion": "2026-03-12T10:48",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "macro",
   "chunkKey": "macro-0003",
-  "symbolCount": 302,
-  "referenceCount": 1246,
+  "symbolCount": 290,
+  "referenceCount": 1255,
   "symbols": [
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:434:9:WaveIsHelperLane",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:WaveIsHelperLane",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "macro",
+      "name": "WaveIsHelperLane",
+      "range": {
+        "start": {
+          "line": 434,
+          "col": 9
+        },
+        "end": {
+          "line": 434,
+          "col": 25
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define WaveIsHelperLane ERROR_ON_UNSUPPORTED_FUNCTION(WaveIsHelperLane)",
+      "hover": "#define WaveIsHelperLane ERROR_ON_UNSUPPORTED_FUNCTION(WaveIsHelperLane)",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h606e88b9",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:440:9:LANE_SWIZZLE_OFFSET",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:LANE_SWIZZLE_OFFSET",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "macro",
+      "name": "LANE_SWIZZLE_OFFSET",
+      "range": {
+        "start": {
+          "line": 440,
+          "col": 9
+        },
+        "end": {
+          "line": 440,
+          "col": 28
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define LANE_SWIZZLE_OFFSET(andMask, orMask, xorMask)  (andMask | (orMask << 5) | (xorMask << 10))",
+      "hover": "#define LANE_SWIZZLE_OFFSET(andMask, orMask, xorMask)  (andMask | (orMask << 5) | (xorMask << 10))",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h5b12481a",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:CUBEMAPFACE_POSITIVE_X",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "macro",
+      "name": "CUBEMAPFACE_POSITIVE_X",
+      "range": {
+        "start": {
+          "line": 579,
+          "col": 9
+        },
+        "end": {
+          "line": 579,
+          "col": 31
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define CUBEMAPFACE_POSITIVE_X 0",
+      "hover": "#define CUBEMAPFACE_POSITIVE_X 0",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h6b16702",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:CUBEMAPFACE_NEGATIVE_X",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "kind": "macro",
+      "name": "CUBEMAPFACE_NEGATIVE_X",
+      "range": {
+        "start": {
+          "line": 580,
+          "col": 9
+        },
+        "end": {
+          "line": 580,
+          "col": 31
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define CUBEMAPFACE_NEGATIVE_X 1",
+      "hover": "#define CUBEMAPFACE_NEGATIVE_X 1",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "he4a41c49",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
     {
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:581:9:CUBEMAPFACE_POSITIVE_Y",
       "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:CUBEMAPFACE_POSITIVE_Y",
@@ -9446,537 +9578,147 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:31:9:LOG2_E",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:LOG2_E",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "LOG2_E",
-      "range": {
-        "start": {
-          "line": 31,
-          "col": 9
-        },
-        "end": {
-          "line": 31,
-          "col": 15
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define LOG2_E      1.44269504088896340736",
-      "hover": "#define LOG2_E      1.44269504088896340736",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hc543821a",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:32:9:INV_SQRT2",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:INV_SQRT2",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "INV_SQRT2",
-      "range": {
-        "start": {
-          "line": 32,
-          "col": 9
-        },
-        "end": {
-          "line": 32,
-          "col": 18
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define INV_SQRT2   0.70710678118654752440",
-      "hover": "#define INV_SQRT2   0.70710678118654752440",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h79caa50c",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:33:9:PI_DIV_FOUR",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:PI_DIV_FOUR",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "PI_DIV_FOUR",
-      "range": {
-        "start": {
-          "line": 33,
-          "col": 9
-        },
-        "end": {
-          "line": 33,
-          "col": 20
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define PI_DIV_FOUR 0.78539816339744830961",
-      "hover": "#define PI_DIV_FOUR 0.78539816339744830961",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h464c2791",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:35:9:MILLIMETERS_PER_METER",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:MILLIMETERS_PER_METER",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "MILLIMETERS_PER_METER",
-      "range": {
-        "start": {
-          "line": 35,
-          "col": 9
-        },
-        "end": {
-          "line": 35,
-          "col": 30
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define MILLIMETERS_PER_METER 1000",
-      "hover": "#define MILLIMETERS_PER_METER 1000",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h4de4d69",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:36:9:METERS_PER_MILLIMETER",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:METERS_PER_MILLIMETER",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "METERS_PER_MILLIMETER",
-      "range": {
-        "start": {
-          "line": 36,
-          "col": 9
-        },
-        "end": {
-          "line": 36,
-          "col": 30
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define METERS_PER_MILLIMETER rcp(MILLIMETERS_PER_METER)",
-      "hover": "#define METERS_PER_MILLIMETER rcp(MILLIMETERS_PER_METER)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h5e27bf5b",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:37:9:CENTIMETERS_PER_METER",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:CENTIMETERS_PER_METER",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "CENTIMETERS_PER_METER",
-      "range": {
-        "start": {
-          "line": 37,
-          "col": 9
-        },
-        "end": {
-          "line": 37,
-          "col": 30
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define CENTIMETERS_PER_METER 100",
-      "hover": "#define CENTIMETERS_PER_METER 100",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h2db7791f",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:38:9:METERS_PER_CENTIMETER",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:METERS_PER_CENTIMETER",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "METERS_PER_CENTIMETER",
-      "range": {
-        "start": {
-          "line": 38,
-          "col": 9
-        },
-        "end": {
-          "line": 38,
-          "col": 30
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define METERS_PER_CENTIMETER rcp(CENTIMETERS_PER_METER)",
-      "hover": "#define METERS_PER_CENTIMETER rcp(CENTIMETERS_PER_METER)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hb3edceb3",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:40:9:FLT_INF",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_INF",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "FLT_INF",
-      "range": {
-        "start": {
-          "line": 40,
-          "col": 9
-        },
-        "end": {
-          "line": 40,
-          "col": 16
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define FLT_INF  asfloat(0x7F800000)",
-      "hover": "#define FLT_INF  asfloat(0x7F800000)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h17025efb",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:41:9:FLT_NAN",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_NAN",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "FLT_NAN",
-      "range": {
-        "start": {
-          "line": 41,
-          "col": 9
-        },
-        "end": {
-          "line": 41,
-          "col": 16
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define FLT_NAN  asfloat(0xffc00000)",
-      "hover": "#define FLT_NAN  asfloat(0xffc00000)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hb79db923",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:42:9:FLT_EPS",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_EPS",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "FLT_EPS",
-      "range": {
-        "start": {
-          "line": 42,
-          "col": 9
-        },
-        "end": {
-          "line": 42,
-          "col": 16
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define FLT_EPS  5.960464478e-8",
-      "hover": "#define FLT_EPS  5.960464478e-8",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h3277e2bf",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:43:9:FLT_MIN",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_MIN",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "FLT_MIN",
-      "range": {
-        "start": {
-          "line": 43,
-          "col": 9
-        },
-        "end": {
-          "line": 43,
-          "col": 16
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define FLT_MIN  1.175494351e-38",
-      "hover": "#define FLT_MIN  1.175494351e-38",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h65815843",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:45:9:FLT_MAX",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_MAX",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "FLT_MAX",
-      "range": {
-        "start": {
-          "line": 45,
-          "col": 9
-        },
-        "end": {
-          "line": 45,
-          "col": 16
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define FLT_MAX  3.402823466e+38",
-      "hover": "#define FLT_MAX  3.402823466e+38",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hc3c0e0f1",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:47:9:HALF_EPS",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:HALF_EPS",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "HALF_EPS",
-      "range": {
-        "start": {
-          "line": 47,
-          "col": 9
-        },
-        "end": {
-          "line": 47,
-          "col": 17
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define HALF_EPS 4.8828125e-4",
-      "hover": "#define HALF_EPS 4.8828125e-4",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hb5563a25",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:48:9:HALF_MIN",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:HALF_MIN",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "HALF_MIN",
-      "range": {
-        "start": {
-          "line": 48,
-          "col": 9
-        },
-        "end": {
-          "line": 48,
-          "col": 17
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define HALF_MIN 6.103515625e-5",
-      "hover": "#define HALF_MIN 6.103515625e-5",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hb0b30208",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:49:9:HALF_MIN_SQRT",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:HALF_MIN_SQRT",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "HALF_MIN_SQRT",
-      "range": {
-        "start": {
-          "line": 49,
-          "col": 9
-        },
-        "end": {
-          "line": 49,
-          "col": 22
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define HALF_MIN_SQRT 0.0078125",
-      "hover": "#define HALF_MIN_SQRT 0.0078125",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h3d32587d",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:50:9:HALF_MAX",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:HALF_MAX",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "kind": "macro",
-      "name": "HALF_MAX",
-      "range": {
-        "start": {
-          "line": 50,
-          "col": 9
-        },
-        "end": {
-          "line": 50,
-          "col": 17
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define HALF_MAX 65504.0",
-      "hover": "#define HALF_MAX 65504.0",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h611e1ac1",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
     }
   ],
   "references": [
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:434:9:WaveIsHelperLane",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:434:9:WaveIsHelperLane",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "WaveIsHelperLane",
+      "range": {
+        "start": {
+          "line": 434,
+          "col": 9
+        },
+        "end": {
+          "line": 434,
+          "col": 25
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:434:9:WaveIsHelperLane",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:440:9:LANE_SWIZZLE_OFFSET",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:440:9:LANE_SWIZZLE_OFFSET",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "LANE_SWIZZLE_OFFSET",
+      "range": {
+        "start": {
+          "line": 440,
+          "col": 9
+        },
+        "end": {
+          "line": 440,
+          "col": 28
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:440:9:LANE_SWIZZLE_OFFSET",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "CUBEMAPFACE_POSITIVE_X",
+      "range": {
+        "start": {
+          "line": 579,
+          "col": 9
+        },
+        "end": {
+          "line": 579,
+          "col": 31
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X:601:59:read",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "CUBEMAPFACE_POSITIVE_X",
+      "range": {
+        "start": {
+          "line": 601,
+          "col": 59
+        },
+        "end": {
+          "line": 601,
+          "col": 81
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:587:CubeMapFaceID",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "CUBEMAPFACE_NEGATIVE_X",
+      "range": {
+        "start": {
+          "line": 580,
+          "col": 9
+        },
+        "end": {
+          "line": 580,
+          "col": 31
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X:601:34:read",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "CUBEMAPFACE_NEGATIVE_X",
+      "range": {
+        "start": {
+          "line": 601,
+          "col": 34
+        },
+        "end": {
+          "line": 601,
+          "col": 56
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:587:CubeMapFaceID",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
     {
       "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:581:9:CUBEMAPFACE_POSITIVE_Y",
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:581:9:CUBEMAPFACE_POSITIVE_Y",
@@ -12229,6 +11971,190 @@
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
       "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25:83:97:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "PACK_BITS25",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 97
+        },
+        "end": {
+          "line": 83,
+          "col": 108
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:83:PACK_BITS25",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Debug.hlsl:83:97:PACK_BITS25",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "resolvedOverloadKey": "hfd569fe4",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25:84:97:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "PACK_BITS25",
+      "range": {
+        "start": {
+          "line": 84,
+          "col": 97
+        },
+        "end": {
+          "line": 84,
+          "col": 108
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:84:PACK_BITS25",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Debug.hlsl:84:97:PACK_BITS25",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "resolvedOverloadKey": "hfd569fe4",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25:85:97:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "PACK_BITS25",
+      "range": {
+        "start": {
+          "line": 85,
+          "col": 97
+        },
+        "end": {
+          "line": 85,
+          "col": 108
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:85:PACK_BITS25",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Debug.hlsl:85:97:PACK_BITS25",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "resolvedOverloadKey": "hfd569fe4",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25:86:97:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "PACK_BITS25",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 97
+        },
+        "end": {
+          "line": 86,
+          "col": 108
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:86:PACK_BITS25",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Debug.hlsl:86:97:PACK_BITS25",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "resolvedOverloadKey": "hfd569fe4",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25:87:97:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "PACK_BITS25",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 97
+        },
+        "end": {
+          "line": 87,
+          "col": 108
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:87:PACK_BITS25",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Debug.hlsl:87:97:PACK_BITS25",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "resolvedOverloadKey": "hfd569fe4",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25:88:97:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "PACK_BITS25",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 97
+        },
+        "end": {
+          "line": 88,
+          "col": 108
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:88:PACK_BITS25",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Debug.hlsl:88:97:PACK_BITS25",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "resolvedOverloadKey": "hfd569fe4",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25:89:97:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "PACK_BITS25",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 97
+        },
+        "end": {
+          "line": 89,
+          "col": 108
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:89:PACK_BITS25",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Debug.hlsl:89:97:PACK_BITS25",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "resolvedOverloadKey": "hfd569fe4",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25:90:97:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "fileId": "<CORE>/ShaderLibrary/Debug.hlsl",
+      "name": "PACK_BITS25",
+      "range": {
+        "start": {
+          "line": 90,
+          "col": 97
+        },
+        "end": {
+          "line": 90,
+          "col": 108
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Debug.hlsl:90:PACK_BITS25",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Debug.hlsl:90:97:PACK_BITS25",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Debug.hlsl:79:9:PACK_BITS25",
+      "resolvedOverloadKey": "hfd569fe4",
       "branchState": "unknown"
     },
     {
@@ -25549,6 +25475,259 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:245:30:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 245,
+          "col": 30
+        },
+        "end": {
+          "line": 245,
+          "col": 54
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:245:SampleLightmapBicubic",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:245:30:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:266:28:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 266,
+          "col": 28
+        },
+        "end": {
+          "line": 266,
+          "col": 52
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:266:SampleSingleLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:266:28:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:284:28:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 284,
+          "col": 28
+        },
+        "end": {
+          "line": 284,
+          "col": 52
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:284:SampleSingleLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:284:28:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:289:32:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 289,
+          "col": 32
+        },
+        "end": {
+          "line": 289,
+          "col": 56
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:289:SampleDirectionalLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:289:32:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:289:88:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 289,
+          "col": 88
+        },
+        "end": {
+          "line": 289,
+          "col": 112
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:289:SampleDirectionalLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:289:88:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:318:32:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 318,
+          "col": 32
+        },
+        "end": {
+          "line": 318,
+          "col": 56
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:318:SampleDirectionalLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:318:32:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:318:88:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 318,
+          "col": 88
+        },
+        "end": {
+          "line": 318,
+          "col": 112
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:318:SampleDirectionalLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:318:88:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:326:33:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 326,
+          "col": 33
+        },
+        "end": {
+          "line": 326,
+          "col": 57
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:326:SampleDirectionalLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:326:33:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:326:89:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 326,
+          "col": 89
+        },
+        "end": {
+          "line": 326,
+          "col": 113
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:326:SampleDirectionalLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:326:89:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:338:33:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 338,
+          "col": 33
+        },
+        "end": {
+          "line": 338,
+          "col": 57
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:338:SampleDirectionalLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:338:33:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM:338:89:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
+      "name": "TEXTURE2D_LIGHTMAP_PARAM",
+      "range": {
+        "start": {
+          "line": 338,
+          "col": 89
+        },
+        "end": {
+          "line": 338,
+          "col": 113
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/EntityLighting.hlsl:338:SampleDirectionalLightmap",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/EntityLighting.hlsl:338:89:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:235:9:TEXTURE2D_LIGHTMAP_PARAM",
+      "resolvedOverloadKey": "h1aed1969",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:237:9:TEXTURE2D_LIGHTMAP_PARAM",
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/EntityLighting.hlsl:237:9:TEXTURE2D_LIGHTMAP_PARAM",
       "fileId": "<CORE>/ShaderLibrary/EntityLighting.hlsl",
@@ -38264,374 +38443,6 @@
       "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:30:9:INV_HALF_PI",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:31:9:LOG2_E",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:31:9:LOG2_E",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "LOG2_E",
-      "range": {
-        "start": {
-          "line": 31,
-          "col": 9
-        },
-        "end": {
-          "line": 31,
-          "col": 15
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:31:9:LOG2_E",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:32:9:INV_SQRT2",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:32:9:INV_SQRT2",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "INV_SQRT2",
-      "range": {
-        "start": {
-          "line": 32,
-          "col": 9
-        },
-        "end": {
-          "line": 32,
-          "col": 18
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:32:9:INV_SQRT2",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:33:9:PI_DIV_FOUR",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:33:9:PI_DIV_FOUR",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "PI_DIV_FOUR",
-      "range": {
-        "start": {
-          "line": 33,
-          "col": 9
-        },
-        "end": {
-          "line": 33,
-          "col": 20
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:33:9:PI_DIV_FOUR",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:35:9:MILLIMETERS_PER_METER",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:35:9:MILLIMETERS_PER_METER",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "MILLIMETERS_PER_METER",
-      "range": {
-        "start": {
-          "line": 35,
-          "col": 9
-        },
-        "end": {
-          "line": 35,
-          "col": 30
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:35:9:MILLIMETERS_PER_METER",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:36:9:METERS_PER_MILLIMETER",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:36:9:METERS_PER_MILLIMETER",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "METERS_PER_MILLIMETER",
-      "range": {
-        "start": {
-          "line": 36,
-          "col": 9
-        },
-        "end": {
-          "line": 36,
-          "col": 30
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:36:9:METERS_PER_MILLIMETER",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:37:9:CENTIMETERS_PER_METER",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:37:9:CENTIMETERS_PER_METER",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "CENTIMETERS_PER_METER",
-      "range": {
-        "start": {
-          "line": 37,
-          "col": 9
-        },
-        "end": {
-          "line": 37,
-          "col": 30
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:37:9:CENTIMETERS_PER_METER",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:38:9:METERS_PER_CENTIMETER",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:38:9:METERS_PER_CENTIMETER",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "METERS_PER_CENTIMETER",
-      "range": {
-        "start": {
-          "line": 38,
-          "col": 9
-        },
-        "end": {
-          "line": 38,
-          "col": 30
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:38:9:METERS_PER_CENTIMETER",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:40:9:FLT_INF",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:40:9:FLT_INF",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "FLT_INF",
-      "range": {
-        "start": {
-          "line": 40,
-          "col": 9
-        },
-        "end": {
-          "line": 40,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:40:9:FLT_INF",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:41:9:FLT_NAN",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:41:9:FLT_NAN",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "FLT_NAN",
-      "range": {
-        "start": {
-          "line": 41,
-          "col": 9
-        },
-        "end": {
-          "line": 41,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:41:9:FLT_NAN",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:42:9:FLT_EPS",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:42:9:FLT_EPS",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "FLT_EPS",
-      "range": {
-        "start": {
-          "line": 42,
-          "col": 9
-        },
-        "end": {
-          "line": 42,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:42:9:FLT_EPS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:43:9:FLT_MIN",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:43:9:FLT_MIN",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "FLT_MIN",
-      "range": {
-        "start": {
-          "line": 43,
-          "col": 9
-        },
-        "end": {
-          "line": 43,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:43:9:FLT_MIN",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:45:9:FLT_MAX",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:45:9:FLT_MAX",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "FLT_MAX",
-      "range": {
-        "start": {
-          "line": 45,
-          "col": 9
-        },
-        "end": {
-          "line": 45,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:45:9:FLT_MAX",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:47:9:HALF_EPS",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:47:9:HALF_EPS",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "HALF_EPS",
-      "range": {
-        "start": {
-          "line": 47,
-          "col": 9
-        },
-        "end": {
-          "line": 47,
-          "col": 17
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:47:9:HALF_EPS",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:48:9:HALF_MIN",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:48:9:HALF_MIN",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "HALF_MIN",
-      "range": {
-        "start": {
-          "line": 48,
-          "col": 9
-        },
-        "end": {
-          "line": 48,
-          "col": 17
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:48:9:HALF_MIN",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:49:9:HALF_MIN_SQRT",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:49:9:HALF_MIN_SQRT",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "HALF_MIN_SQRT",
-      "range": {
-        "start": {
-          "line": 49,
-          "col": 9
-        },
-        "end": {
-          "line": 49,
-          "col": 22
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:49:9:HALF_MIN_SQRT",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:50:9:HALF_MAX",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:50:9:HALF_MAX",
-      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
-      "name": "HALF_MAX",
-      "range": {
-        "start": {
-          "line": 50,
-          "col": 9
-        },
-        "end": {
-          "line": 50,
-          "col": 17
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:50:9:HALF_MAX",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

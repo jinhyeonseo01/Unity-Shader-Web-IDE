@@ -3,6 +3,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectUnityLanguageCatalog } from "./collect-unity-language-catalog.mjs";
 import { HLSL_INTRINSIC_NAMES } from "./_lib/hlsl-intrinsics.mjs";
+import {
+  extractSameLineCallEvidence,
+  isCallableSymbolKind,
+  normalizeCallableTypeName,
+  selectBestCallableCandidate,
+} from "../src/scripts/shader-viewer-v2/shared/callable-ranking-core.js";
 
 const SCHEMA_VERSION = "4.0";
 const DEFAULT_CHUNK_TARGET_BYTES = 1024 * 1024;
@@ -835,10 +841,6 @@ function collectScopeChain(localScopes, scopeId) {
   return out;
 }
 
-function isCallableSymbolKind(kind) {
-  return kind === "function" || kind === "intrinsic" || kind === "macro";
-}
-
 function isBuiltinSymbol(symbol) {
   return symbol?.builtin === true || symbol?.sourceKind === "builtin" || symbol?.fileId === "__builtin__";
 }
@@ -904,25 +906,51 @@ function appendProjectCallableIndex(byName, symbols) {
   }
 }
 
-function resolveProjectCallableSymbol(projectCallableByName, name, fileId, line) {
-  const candidates = [...(projectCallableByName.get(String(name || "")) || [])];
-  if (candidates.length === 0) return null;
-  candidates.sort((a, b) => {
-    const aBuiltinPenalty = isBuiltinSymbol(a) ? 1 : 0;
-    const bBuiltinPenalty = isBuiltinSymbol(b) ? 1 : 0;
-    if (aBuiltinPenalty !== bBuiltinPenalty) return aBuiltinPenalty - bBuiltinPenalty;
-    const aFilePenalty = a.fileId === fileId ? 0 : 1;
-    const bFilePenalty = b.fileId === fileId ? 0 : 1;
-    if (aFilePenalty !== bFilePenalty) return aFilePenalty - bFilePenalty;
-    const aConcretePenalty = /\.\.\./.test(String(a.signature || "")) ? 1 : 0;
-    const bConcretePenalty = /\.\.\./.test(String(b.signature || "")) ? 1 : 0;
-    if (aConcretePenalty !== bConcretePenalty) return aConcretePenalty - bConcretePenalty;
-    const aLineDelta = Math.abs(line - (a.range?.start?.line || 1));
-    const bLineDelta = Math.abs(line - (b.range?.start?.line || 1));
-    if (aLineDelta !== bLineDelta) return aLineDelta - bLineDelta;
-    return String(a.symbolId || "").localeCompare(String(b.symbolId || ""), "en", { sensitivity: "base" });
+function resolveIdentifierTypeFromSymbols(symbols, name, line, scopeChain) {
+  const resolved = resolveUsageSymbol(symbols, name, line, scopeChain, "read");
+  return normalizeCallableTypeName(resolved?.detail || null);
+}
+
+function isKnownTypeName(symbols, name) {
+  const normalized = normalizeCallableTypeName(name);
+  if (!normalized) return false;
+  return symbols.some((symbol) => (
+    (symbol.kind === "struct" || symbol.kind === "type-alias")
+    && normalizeCallableTypeName(symbol.name) === normalized
+  ));
+}
+
+function resolveCallUsageSymbol({
+  symbols,
+  projectCallableByName,
+  name,
+  fileId,
+  line,
+  lineText,
+  endCol,
+  scopeChain,
+}) {
+  const candidates = [
+    ...symbols.filter((symbol) => symbol.name === name && isCallableSymbolKind(symbol.kind)),
+    ...(projectCallableByName.get(String(name || "")) || []),
+  ];
+  const dedupedCandidates = dedupeBy(candidates, (symbol) => symbol.symbolId);
+  if (dedupedCandidates.length === 0) return null;
+
+  const evidence = extractSameLineCallEvidence({
+    lineText,
+    identifierEndCol: endCol,
+    resolveIdentifierType: (identifier) => resolveIdentifierTypeFromSymbols(symbols, identifier, line, scopeChain),
+    isKnownTypeName: (typeName) => isKnownTypeName(symbols, typeName),
   });
-  return candidates[0] || null;
+
+  return selectBestCallableCandidate(dedupedCandidates, {
+    currentFileId: fileId,
+    currentLine: line,
+    scopeChain,
+    argCount: evidence.recoverable ? evidence.argCount : null,
+    argTypes: evidence.recoverable ? evidence.argTypes : null,
+  });
 }
 
 function inferAccessMode(lineText, startCol, endCol) {
@@ -1058,15 +1086,22 @@ function extractFallbackSemanticFromSource({
         const scope = findInnermostScope(localScopes, lineNo);
         const scopeChain = collectScopeChain(localScopes, scope?.scopeId || null);
         const accessMode = inferAccessMode(lineRaw, identifier.startCol, identifier.endCol);
-        let resolved = resolveUsageSymbol(symbols, identifier.name, lineNo, scopeChain, accessMode);
-        if (!resolved && accessMode === "call") {
-          resolved = resolveProjectCallableSymbol(projectCallableByName, identifier.name, fileId, lineNo);
-        }
+        let resolved = accessMode === "call"
+          ? resolveCallUsageSymbol({
+            symbols,
+            projectCallableByName,
+            name: identifier.name,
+            fileId,
+            line: lineNo,
+            lineText: lineRaw,
+            endCol: identifier.endCol,
+            scopeChain,
+          })
+          : resolveUsageSymbol(symbols, identifier.name, lineNo, scopeChain, accessMode);
         if (!resolved && accessMode === "call") {
           resolved = ensureBuiltinIntrinsic(identifier.name);
         }
         if (!resolved) continue;
-        if (accessMode === "call" && !isCallableSymbolKind(resolved.kind)) continue;
         const refKind = accessMode === "call" ? "call" : accessMode === "write" ? "write" : "read";
         const refId = `refv2gen:use:${resolved.symbolId}:${lineNo}:${identifier.startCol}:${refKind}`;
         if (usageRefSeen.has(refId)) continue;

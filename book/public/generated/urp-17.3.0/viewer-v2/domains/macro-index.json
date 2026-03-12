@@ -1,12 +1,12 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T22:05:47.097Z",
+  "generatedAt": "2026-03-12T01:48:57.509Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-12T07:05",
+  "buildVersion": "2026-03-12T10:48",
   "kind": "shader-viewer-domain-index-v4",
   "domain": "macro",
   "symbolCount": 3138,
-  "referenceCount": 8949,
+  "referenceCount": 9171,
   "chunkTargetBytes": 1048576,
   "chunks": [
     {
@@ -24,44 +24,44 @@
     {
       "chunkKey": "macro-0002",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0002.json",
-      "entryCount": 1608,
-      "byteSize": 1376512
+      "entryCount": 1610,
+      "byteSize": 1377360
     },
     {
       "chunkKey": "macro-0003",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0003.json",
-      "entryCount": 1548,
-      "byteSize": 1375159
+      "entryCount": 1545,
+      "byteSize": 1373944
     },
     {
       "chunkKey": "macro-0004",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0004.json",
-      "entryCount": 1355,
-      "byteSize": 1328363
+      "entryCount": 1383,
+      "byteSize": 1349636
     },
     {
       "chunkKey": "macro-0005",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0005.json",
-      "entryCount": 1369,
-      "byteSize": 1344867
+      "entryCount": 1360,
+      "byteSize": 1340062
     },
     {
       "chunkKey": "macro-0006",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0006.json",
-      "entryCount": 1469,
-      "byteSize": 1370548
+      "entryCount": 1465,
+      "byteSize": 1371603
     },
     {
       "chunkKey": "macro-0007",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0007.json",
-      "entryCount": 1241,
-      "byteSize": 1243173
+      "entryCount": 1249,
+      "byteSize": 1242997
     },
     {
       "chunkKey": "macro-0008",
       "path": "/generated/urp-17.3.0/viewer-v2/domains/macro-0008.json",
-      "entryCount": 745,
-      "byteSize": 712156
+      "entryCount": 945,
+      "byteSize": 905868
     }
   ]
 }

@@ -1,14 +1,47 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T22:05:47.097Z",
+  "generatedAt": "2026-03-12T01:48:57.509Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-12T07:05",
+  "buildVersion": "2026-03-12T10:48",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "macro",
   "chunkKey": "macro-0008",
-  "symbolCount": 194,
-  "referenceCount": 551,
+  "symbolCount": 195,
+  "referenceCount": 750,
   "symbols": [
+    {
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "symbolKey": "macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "kind": "macro",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 592,
+          "col": 9
+        },
+        "end": {
+          "line": 592,
+          "col": 15
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define float3 vec3",
+      "hover": "#define float3 vec3",
+      "scopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h3e967113",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
     {
       "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:593:9:float4",
       "symbolKey": "macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:float4",
@@ -6413,6 +6446,4583 @@
     }
   ],
   "references": [
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:27:23:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 27,
+          "col": 23
+        },
+        "end": {
+          "line": 27,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:ReconvolveAmbientProbeWithPower",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AmbientProbe.hlsl:27:23:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:28:23:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 28,
+          "col": 23
+        },
+        "end": {
+          "line": 28,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:9:ReconvolveAmbientProbeWithPower",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AmbientProbe.hlsl:28:23:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:391:18:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/AreaLighting.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 391,
+          "col": 18
+        },
+        "end": {
+          "line": 391,
+          "col": 24
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AreaLighting.hlsl:378:ComputeLineWidthFactor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AreaLighting.hlsl:391:18:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:91:27:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 91,
+          "col": 27
+        },
+        "end": {
+          "line": 91,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BC6H.hlsl:91:27:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:97:27:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 97,
+          "col": 27
+        },
+        "end": {
+          "line": 97,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BC6H.hlsl:97:27:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:562:20:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 562,
+          "col": 20
+        },
+        "end": {
+          "line": 562,
+          "col": 26
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:479:EvalIridescence",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:562:20:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:316:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 316,
+          "col": 12
+        },
+        "end": {
+          "line": 316,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:307:xyYtoXYZ",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Color.hlsl:316:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:549:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 549,
+          "col": 16
+        },
+        "end": {
+          "line": 549,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:547:QuadReadFloat3AcrossX",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Common.hlsl:549:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:559:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 559,
+          "col": 16
+        },
+        "end": {
+          "line": 559,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:557:QuadReadFloat3AcrossY",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Common.hlsl:559:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:569:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 569,
+          "col": 16
+        },
+        "end": {
+          "line": 569,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:567:QuadReadFloat3AcrossDiagonal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Common.hlsl:569:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:1165:24:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 1165,
+          "col": 24
+        },
+        "end": {
+          "line": 1165,
+          "col": 30
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:1155:LatlongToDirectionCoordinate",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Common.hlsl:1165:24:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:411:22:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 411,
+          "col": 22
+        },
+        "end": {
+          "line": 411,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Coverage.hlsl:408:LineCoverageMask",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Coverage.hlsl:411:22:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:411:46:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Coverage.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 411,
+          "col": 46
+        },
+        "end": {
+          "line": 411,
+          "col": 52
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Coverage.hlsl:408:LineCoverageMask",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Coverage.hlsl:411:46:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:147:21:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 147,
+          "col": 21
+        },
+        "end": {
+          "line": 147,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:144:GetDebugMipRatioColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:147:21:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:149:50:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 149,
+          "col": 50
+        },
+        "end": {
+          "line": 149,
+          "col": 56
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:144:GetDebugMipRatioColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:149:50:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:184:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 184,
+          "col": 9
+        },
+        "end": {
+          "line": 184,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:184:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:185:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 185,
+          "col": 9
+        },
+        "end": {
+          "line": 185,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:185:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:186:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 186,
+          "col": 9
+        },
+        "end": {
+          "line": 186,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:186:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:187:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 187,
+          "col": 9
+        },
+        "end": {
+          "line": 187,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:187:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:188:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 188,
+          "col": 9
+        },
+        "end": {
+          "line": 188,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:188:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:189:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 189,
+          "col": 9
+        },
+        "end": {
+          "line": 189,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:189:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:190:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 190,
+          "col": 9
+        },
+        "end": {
+          "line": 190,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:190:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:191:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 191,
+          "col": 9
+        },
+        "end": {
+          "line": 191,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:191:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:192:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 192,
+          "col": 9
+        },
+        "end": {
+          "line": 192,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:192:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:193:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 193,
+          "col": 9
+        },
+        "end": {
+          "line": 193,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:193:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:194:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 194,
+          "col": 9
+        },
+        "end": {
+          "line": 194,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:194:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:195:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 195,
+          "col": 9
+        },
+        "end": {
+          "line": 195,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:195:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:196:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 196,
+          "col": 9
+        },
+        "end": {
+          "line": 196,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:196:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:197:9:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 197,
+          "col": 9
+        },
+        "end": {
+          "line": 197,
+          "col": 15
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:173:GetDebugMipCountColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:197:9:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:206:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 206,
+          "col": 16
+        },
+        "end": {
+          "line": 206,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:203:GetDebugMipCountHatchingColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:206:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:208:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 208,
+          "col": 16
+        },
+        "end": {
+          "line": 208,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:203:GetDebugMipCountHatchingColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:208:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:225:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 225,
+          "col": 16
+        },
+        "end": {
+          "line": 225,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:217:GetDebugStreamingMipColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:225:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:231:33:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 231,
+          "col": 33
+        },
+        "end": {
+          "line": 231,
+          "col": 39
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:217:GetDebugStreamingMipColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:231:33:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:289:20:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 289,
+          "col": 20
+        },
+        "end": {
+          "line": 289,
+          "col": 26
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:265:GetDebugStreamingStatusColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:289:20:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:336:49:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 336,
+          "col": 49
+        },
+        "end": {
+          "line": 336,
+          "col": 55
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:334:GetDebugMipPriorityColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:336:49:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:337:50:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 337,
+          "col": 50
+        },
+        "end": {
+          "line": 337,
+          "col": 56
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:334:GetDebugMipPriorityColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:337:50:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:340:51:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 340,
+          "col": 51
+        },
+        "end": {
+          "line": 340,
+          "col": 57
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:334:GetDebugMipPriorityColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:340:51:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:342:21:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 342,
+          "col": 21
+        },
+        "end": {
+          "line": 342,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:334:GetDebugMipPriorityColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:342:21:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:357:42:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 357,
+          "col": 42
+        },
+        "end": {
+          "line": 357,
+          "col": 48
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:355:GetDebugMipRecentlyUpdatedColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:357:42:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:358:40:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 358,
+          "col": 40
+        },
+        "end": {
+          "line": 358,
+          "col": 46
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:355:GetDebugMipRecentlyUpdatedColor",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:358:40:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:428:32:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 428,
+          "col": 32
+        },
+        "end": {
+          "line": 428,
+          "col": 38
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:426:DrawLegendEntry",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:428:32:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:429:35:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 429,
+          "col": 35
+        },
+        "end": {
+          "line": 429,
+          "col": 41
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:426:DrawLegendEntry",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:429:35:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:430:34:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 430,
+          "col": 34
+        },
+        "end": {
+          "line": 430,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:426:DrawLegendEntry",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:430:34:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:588:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 588,
+          "col": 30
+        },
+        "end": {
+          "line": 588,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:586:DrawTwoValueLabelBar",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:588:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:626:81:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 626,
+          "col": 81
+        },
+        "end": {
+          "line": 626,
+          "col": 87
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:618:DrawMipCountLegend",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:626:81:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:627:78:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 627,
+          "col": 78
+        },
+        "end": {
+          "line": 627,
+          "col": 84
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:618:DrawMipCountLegend",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/DebugMipmapStreaming.hlsl:627:78:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:86:23:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/GeometricTools.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 23
+        },
+        "end": {
+          "line": 86,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GeometricTools.hlsl:78:IntersectRayAABBSimple",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/GeometricTools.hlsl:86:23:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:214:66:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/GeometricTools.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 214,
+          "col": 66
+        },
+        "end": {
+          "line": 214,
+          "col": 72
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/GeometricTools.hlsl:212:DistancePointBox",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/GeometricTools.hlsl:214:66:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:694:51:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/HDROutput.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 694,
+          "col": 51
+        },
+        "end": {
+          "line": 694,
+          "col": 57
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/HDROutput.hlsl:688:FryHuePreserving",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/HDROutput.hlsl:694:51:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:200:32:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 200,
+          "col": 32
+        },
+        "end": {
+          "line": 200,
+          "col": 38
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:187:SampleAnisoGGXVisibleNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:200:32:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:201:68:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 201,
+          "col": 68
+        },
+        "end": {
+          "line": 201,
+          "col": 74
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:187:SampleAnisoGGXVisibleNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:201:68:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:201:104:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 201,
+          "col": 104
+        },
+        "end": {
+          "line": 201,
+          "col": 110
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:187:SampleAnisoGGXVisibleNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:201:104:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:216:24:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 216,
+          "col": 24
+        },
+        "end": {
+          "line": 216,
+          "col": 30
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:187:SampleAnisoGGXVisibleNormal",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:216:24:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:437:23:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 437,
+          "col": 23
+        },
+        "end": {
+          "line": 437,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:419:IntegrateLD",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:437:23:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:74:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 74,
+          "col": 16
+        },
+        "end": {
+          "line": 74,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:71:UnpackNormalOctQuadEncode",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Packing.hlsl:74:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:285:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 285,
+          "col": 12
+        },
+        "end": {
+          "line": 285,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:280:UnpackFromR11G11B10f",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Packing.hlsl:285:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:603:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 603,
+          "col": 12
+        },
+        "end": {
+          "line": 603,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:600:UnpackFromR5G6B5",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Packing.hlsl:603:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:618:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Packing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 618,
+          "col": 12
+        },
+        "end": {
+          "line": 618,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Packing.hlsl:616:UnpackFromR7G7B6",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Packing.hlsl:618:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:95:26:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Random.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 95,
+          "col": 26
+        },
+        "end": {
+          "line": 95,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Random.hlsl:93:InterleavedGradientNoise",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Random.hlsl:95:26:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:144:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Sampling/Sampling.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 144,
+          "col": 12
+        },
+        "end": {
+          "line": 144,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:139:SampleConeUniform",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Sampling/Sampling.hlsl:144:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:40:114:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 114
+        },
+        "end": {
+          "line": 40,
+          "col": 120
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:20",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Texture.hlsl:40:114:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:105:128:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 105,
+          "col": 128
+        },
+        "end": {
+          "line": 105,
+          "col": 134
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:89",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/Texture.hlsl:105:128:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:672:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 672,
+          "col": 12
+        },
+        "end": {
+          "line": 672,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:670:LoadDOTSInstancedData_MeshLocalBoundCenter",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:672:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:677:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 677,
+          "col": 12
+        },
+        "end": {
+          "line": 677,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:675:LoadDOTSInstancedData_MeshLocalBoundExtent",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/UnityDOTSInstancing.hlsl:677:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:181:37:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/BRDF.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 181,
+          "col": 37
+        },
+        "end": {
+          "line": 181,
+          "col": 43
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/BRDF.hlsl:179:DirectBRDFSpecular",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/BRDF.hlsl:181:37:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:182:61:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/BRDF.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 182,
+          "col": 61
+        },
+        "end": {
+          "line": 182,
+          "col": 67
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/BRDF.hlsl:179:DirectBRDFSpecular",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/BRDF.hlsl:182:61:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:184:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/BRDF.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 184,
+          "col": 30
+        },
+        "end": {
+          "line": 184,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/BRDF.hlsl:179:DirectBRDFSpecular",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/BRDF.hlsl:184:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:150:68:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Debug/Debugging3D.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 150,
+          "col": 68
+        },
+        "end": {
+          "line": 150,
+          "col": 74
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/Debugging3D.hlsl:134:GetRenderingLayerMasksDebugColor",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Debug/Debugging3D.hlsl:150:68:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:40:36:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 36
+        },
+        "end": {
+          "line": 40,
+          "col": 42
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:38:LightingSpecular",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Lighting.hlsl:40:36:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:40:55:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Lighting.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 55
+        },
+        "end": {
+          "line": 40,
+          "col": 61
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Lighting.hlsl:38:LightingSpecular",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Lighting.hlsl:40:55:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:32:26:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Particles.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 26
+        },
+        "end": {
+          "line": 32,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Particles.hlsl:23:InitParticleParams",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Particles.hlsl:32:26:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:39:49:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 49
+        },
+        "end": {
+          "line": 39,
+          "col": 55
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:31:GetVertexNormalInputs",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:39:49:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:238:99:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 238,
+          "col": 99
+        },
+        "end": {
+          "line": 238,
+          "col": 105
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:234:SampleShadowmapFilteredLowQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:238:99:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:239:99:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 239,
+          "col": 99
+        },
+        "end": {
+          "line": 239,
+          "col": 105
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:234:SampleShadowmapFilteredLowQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:239:99:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:240:99:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 240,
+          "col": 99
+        },
+        "end": {
+          "line": 240,
+          "col": 105
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:234:SampleShadowmapFilteredLowQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:240:99:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:241:99:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 241,
+          "col": 99
+        },
+        "end": {
+          "line": 241,
+          "col": 105
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:234:SampleShadowmapFilteredLowQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:241:99:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:251:86:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 251,
+          "col": 86
+        },
+        "end": {
+          "line": 251,
+          "col": 92
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:251:86:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:252:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 252,
+          "col": 93
+        },
+        "end": {
+          "line": 252,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:252:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:253:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 253,
+          "col": 93
+        },
+        "end": {
+          "line": 253,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:253:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:254:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 254,
+          "col": 93
+        },
+        "end": {
+          "line": 254,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:254:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:255:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 255,
+          "col": 93
+        },
+        "end": {
+          "line": 255,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:255:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:256:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 256,
+          "col": 93
+        },
+        "end": {
+          "line": 256,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:256:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:257:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 257,
+          "col": 93
+        },
+        "end": {
+          "line": 257,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:257:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:258:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 258,
+          "col": 93
+        },
+        "end": {
+          "line": 258,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:258:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:259:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 259,
+          "col": 93
+        },
+        "end": {
+          "line": 259,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:245:SampleShadowmapFilteredMediumQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:259:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:268:86:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 268,
+          "col": 86
+        },
+        "end": {
+          "line": 268,
+          "col": 92
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:268:86:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:269:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 269,
+          "col": 93
+        },
+        "end": {
+          "line": 269,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:269:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:270:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 270,
+          "col": 93
+        },
+        "end": {
+          "line": 270,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:270:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:271:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 271,
+          "col": 93
+        },
+        "end": {
+          "line": 271,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:271:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:272:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 272,
+          "col": 93
+        },
+        "end": {
+          "line": 272,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:272:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:273:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 273,
+          "col": 93
+        },
+        "end": {
+          "line": 273,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:273:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:274:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 274,
+          "col": 93
+        },
+        "end": {
+          "line": 274,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:274:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:275:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 275,
+          "col": 93
+        },
+        "end": {
+          "line": 275,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:275:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:276:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 276,
+          "col": 93
+        },
+        "end": {
+          "line": 276,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:276:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:277:93:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 277,
+          "col": 93
+        },
+        "end": {
+          "line": 277,
+          "col": 99
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:277:93:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:278:94:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 278,
+          "col": 94
+        },
+        "end": {
+          "line": 278,
+          "col": 100
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:278:94:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:279:94:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 279,
+          "col": 94
+        },
+        "end": {
+          "line": 279,
+          "col": 100
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:279:94:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:280:94:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 280,
+          "col": 94
+        },
+        "end": {
+          "line": 280,
+          "col": 100
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:280:94:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:281:94:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 281,
+          "col": 94
+        },
+        "end": {
+          "line": 281,
+          "col": 100
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:281:94:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:282:94:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 282,
+          "col": 94
+        },
+        "end": {
+          "line": 282,
+          "col": 100
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:282:94:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:283:94:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/Shadows.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 283,
+          "col": 94
+        },
+        "end": {
+          "line": 283,
+          "col": 100
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Shadows.hlsl:262:SampleShadowmapFilteredHighQuality",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Shadows.hlsl:283:94:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:289:21:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 289,
+          "col": 21
+        },
+        "end": {
+          "line": 289,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:289:21:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:290:21:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 290,
+          "col": 21
+        },
+        "end": {
+          "line": 290,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:290:21:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:291:21:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 291,
+          "col": 21
+        },
+        "end": {
+          "line": 291,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:291:21:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:292:21:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 292,
+          "col": 21
+        },
+        "end": {
+          "line": 292,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:292:21:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:301:25:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 301,
+          "col": 25
+        },
+        "end": {
+          "line": 301,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:301:25:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:302:25:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 302,
+          "col": 25
+        },
+        "end": {
+          "line": 302,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:302:25:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:303:25:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 303,
+          "col": 25
+        },
+        "end": {
+          "line": 303,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:303:25:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:304:25:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/ShaderLibrary/SSAO.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 304,
+          "col": 25
+        },
+        "end": {
+          "line": 304,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:276:ReconstructNormal",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:304:25:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:67:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/2D/Include/Core2D.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 67,
+          "col": 12
+        },
+        "end": {
+          "line": 67,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/Core2D.hlsl:65:UnityFlipSprite",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/Core2D.hlsl:67:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:40:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 12
+        },
+        "end": {
+          "line": 40,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:38:DirFromAngle",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:40:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:63:24:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 24
+        },
+        "end": {
+          "line": 63,
+          "col": 30
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:61:ProjectShadowVertexToWS",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:63:24:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:64:24:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 64,
+          "col": 24
+        },
+        "end": {
+          "line": 64,
+          "col": 30
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:61:ProjectShadowVertexToWS",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:64:24:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:65:25:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 65,
+          "col": 25
+        },
+        "end": {
+          "line": 65,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:61:ProjectShadowVertexToWS",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:65:25:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:90:46:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 90,
+          "col": 46
+        },
+        "end": {
+          "line": 90,
+          "col": 52
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:61:ProjectShadowVertexToWS",
+      "callsiteId": "callsite:<URP>/Shaders/2D/Include/ShadowProjectVertex.hlsl:90:46:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:62:58:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 62,
+          "col": 58
+        },
+        "end": {
+          "line": 62,
+          "col": 64
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:55:ColorVertex",
+      "callsiteId": "callsite:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:62:58:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:120:58:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/2D/RenderAs2D-Flattening.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 120,
+          "col": 58
+        },
+        "end": {
+          "line": 120,
+          "col": 64
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:114:NormalsRenderingVertex",
+      "callsiteId": "callsite:<URP>/Shaders/2D/RenderAs2D-Flattening.shader:120:58:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:51:28:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/BakedLitForwardPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 51,
+          "col": 28
+        },
+        "end": {
+          "line": 51,
+          "col": 34
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/BakedLitForwardPass.hlsl:42:InitializeInputData",
+      "callsiteId": "callsite:<URP>/Shaders/BakedLitForwardPass.hlsl:51:28:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:39:36:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 39,
+          "col": 36
+        },
+        "end": {
+          "line": 39,
+          "col": 42
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:37:uvToGamut",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:39:36:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:65:24:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 65,
+          "col": 24
+        },
+        "end": {
+          "line": 65,
+          "col": 30
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:57:ValuesAbovePaperWhite",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:65:24:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:70:29:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 70,
+          "col": 29
+        },
+        "end": {
+          "line": 70,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:57:ValuesAbovePaperWhite",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:70:29:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:70:66:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 70,
+          "col": 66
+        },
+        "end": {
+          "line": 70,
+          "col": 72
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:57:ValuesAbovePaperWhite",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:70:66:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:107:31:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 31
+        },
+        "end": {
+          "line": 107,
+          "col": 37
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:107:31:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:108:36:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 108,
+          "col": 36
+        },
+        "end": {
+          "line": 108,
+          "col": 42
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:108:36:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:109:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 109,
+          "col": 30
+        },
+        "end": {
+          "line": 109,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:109:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:110:35:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 110,
+          "col": 35
+        },
+        "end": {
+          "line": 110,
+          "col": 41
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:110:35:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:111:26:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 111,
+          "col": 26
+        },
+        "end": {
+          "line": 111,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:111:26:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:112:31:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 112,
+          "col": 31
+        },
+        "end": {
+          "line": 112,
+          "col": 37
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:112:31:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:137:77:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 77
+        },
+        "end": {
+          "line": 137,
+          "col": 83
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:137:77:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:137:141:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 141
+        },
+        "end": {
+          "line": 137,
+          "col": 147
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:137:141:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:138:62:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 138,
+          "col": 62
+        },
+        "end": {
+          "line": 138,
+          "col": 68
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:138:62:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:139:64:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 139,
+          "col": 64
+        },
+        "end": {
+          "line": 139,
+          "col": 70
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:139:64:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:139:130:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 139,
+          "col": 130
+        },
+        "end": {
+          "line": 139,
+          "col": 136
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:139:130:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:140:64:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 140,
+          "col": 64
+        },
+        "end": {
+          "line": 140,
+          "col": 70
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:140:64:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:141:60:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 141,
+          "col": 60
+        },
+        "end": {
+          "line": 141,
+          "col": 66
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:141:60:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:141:122:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 141,
+          "col": 122
+        },
+        "end": {
+          "line": 141,
+          "col": 128
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:141:122:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:142:60:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Debug/HDRDebugView.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 142,
+          "col": 60
+        },
+        "end": {
+          "line": 142,
+          "col": 66
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Debug/HDRDebugView.shader:79:RenderDebugHDR",
+      "callsiteId": "callsite:<URP>/Shaders/Debug/HDRDebugView.shader:142:60:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:10:42:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 42
+        },
+        "end": {
+          "line": 10,
+          "col": 48
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:10:42:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:14:41:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 41
+        },
+        "end": {
+          "line": 14,
+          "col": 47
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:14:41:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:15:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 30
+        },
+        "end": {
+          "line": 15,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7BillboardPasses.hlsl:15:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:18:33:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 33
+        },
+        "end": {
+          "line": 18,
+          "col": 39
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:18:33:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:19:35:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 19,
+          "col": 35
+        },
+        "end": {
+          "line": 19,
+          "col": 41
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:19:35:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:61:38:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 61,
+          "col": 38
+        },
+        "end": {
+          "line": 61,
+          "col": 44
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:61:38:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:71:149:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 71,
+          "col": 149
+        },
+        "end": {
+          "line": 71,
+          "col": 155
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:71:149:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:81:26:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree7Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 81,
+          "col": 26
+        },
+        "end": {
+          "line": 81,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:7:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree7Passes.hlsl:81:26:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:118:25:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 118,
+          "col": 25
+        },
+        "end": {
+          "line": 118,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:118:25:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:137:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 30
+        },
+        "end": {
+          "line": 137,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:137:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:146:37:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 146,
+          "col": 37
+        },
+        "end": {
+          "line": 146,
+          "col": 43
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:146:37:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:157:118:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 157,
+          "col": 118
+        },
+        "end": {
+          "line": 157,
+          "col": 124
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:157:118:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:194:26:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 194,
+          "col": 26
+        },
+        "end": {
+          "line": 194,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:194:26:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:207:32:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 207,
+          "col": 32
+        },
+        "end": {
+          "line": 207,
+          "col": 38
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:98:InitializeData",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:207:32:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:243:26:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Nature/SpeedTree8Passes.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 243,
+          "col": 26
+        },
+        "end": {
+          "line": 243,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:227:SpeedTree8Vert",
+      "callsiteId": "callsite:<URP>/Shaders/Nature/SpeedTree8Passes.hlsl:243:26:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:60:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 60,
+          "col": 30
+        },
+        "end": {
+          "line": 60,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:48:DepthNormalsFragment",
+      "callsiteId": "callsite:<URP>/Shaders/Particles/ParticlesDepthNormalsPass.hlsl:60:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:47:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 47,
+          "col": 30
+        },
+        "end": {
+          "line": 47,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:33:DepthOnlyFragment",
+      "callsiteId": "callsite:<URP>/Shaders/Particles/ParticlesDepthOnlyPass.hlsl:47:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:45:22:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Particles/ParticlesEditorPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 22
+        },
+        "end": {
+          "line": 45,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:39:fragParticleSceneClip",
+      "callsiteId": "callsite:<URP>/Shaders/Particles/ParticlesEditorPass.hlsl:45:22:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:117:22:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 22
+        },
+        "end": {
+          "line": 117,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:112:ParticlesGBufferFragment",
+      "callsiteId": "callsite:<URP>/Shaders/Particles/ParticlesLitGbufferPass.hlsl:117:22:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:73:44:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 73,
+          "col": 44
+        },
+        "end": {
+          "line": 73,
+          "col": 50
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:47:FragPrefilter",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:73:44:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:117:27:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 117,
+          "col": 27
+        },
+        "end": {
+          "line": 117,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:71:ColorGrade",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:117:27:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:174:21:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 174,
+          "col": 21
+        },
+        "end": {
+          "line": 174,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:71:ColorGrade",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:174:21:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:181:31:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 181,
+          "col": 31
+        },
+        "end": {
+          "line": 181,
+          "col": 37
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:71:ColorGrade",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:181:31:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:76:27:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 76,
+          "col": 27
+        },
+        "end": {
+          "line": 76,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:41:FragLutBuilderLdr",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:76:27:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:130:21:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 130,
+          "col": 21
+        },
+        "end": {
+          "line": 130,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:41:FragLutBuilderLdr",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:130:21:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:137:31:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderLdr.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 31
+        },
+        "end": {
+          "line": 137,
+          "col": 37
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:41:FragLutBuilderLdr",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/LutBuilderLdr.shader:137:31:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 592,
+          "col": 9
+        },
+        "end": {
+          "line": 592,
+          "col": 15
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:612:1:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 612,
+          "col": 1
+        },
+        "end": {
+          "line": 612,
+          "col": 7
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:612:SMAAGatherNeighbours",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:621:12:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 621,
+          "col": 12
+        },
+        "end": {
+          "line": 621,
+          "col": 18
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:612:SMAAGatherNeighbours",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:621:12:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:631:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 631,
+          "col": 5
+        },
+        "end": {
+          "line": 631,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:628:SMAACalculatePredicatedThreshold",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:717:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 717,
+          "col": 5
+        },
+        "end": {
+          "line": 717,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:702:SMAALumaEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:717:22:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 717,
+          "col": 22
+        },
+        "end": {
+          "line": 717,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:702:SMAALumaEdgeDetectionPS",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:717:22:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:781:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 781,
+          "col": 5
+        },
+        "end": {
+          "line": 781,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:765:SMAAColorEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:783:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 783,
+          "col": 5
+        },
+        "end": {
+          "line": 783,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:765:SMAAColorEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:784:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 784,
+          "col": 5
+        },
+        "end": {
+          "line": 784,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:765:SMAAColorEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:787:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 787,
+          "col": 5
+        },
+        "end": {
+          "line": 787,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:765:SMAAColorEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:799:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 799,
+          "col": 5
+        },
+        "end": {
+          "line": 799,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:765:SMAAColorEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:803:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 803,
+          "col": 5
+        },
+        "end": {
+          "line": 803,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:765:SMAAColorEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:811:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 811,
+          "col": 5
+        },
+        "end": {
+          "line": 811,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:765:SMAAColorEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:815:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 815,
+          "col": 5
+        },
+        "end": {
+          "line": 815,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:765:SMAAColorEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:839:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 839,
+          "col": 5
+        },
+        "end": {
+          "line": 839,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:836:SMAADepthEdgeDetectionPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:885:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 885,
+          "col": 5
+        },
+        "end": {
+          "line": 885,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:883:SMAASearchDiag1",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:885:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 885,
+          "col": 16
+        },
+        "end": {
+          "line": 885,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:883:SMAASearchDiag1",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:885:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:888:28:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 888,
+          "col": 28
+        },
+        "end": {
+          "line": 888,
+          "col": 34
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:883:SMAASearchDiag1",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:888:28:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:898:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 898,
+          "col": 5
+        },
+        "end": {
+          "line": 898,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:895:SMAASearchDiag2",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:898:16:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 898,
+          "col": 16
+        },
+        "end": {
+          "line": 898,
+          "col": 22
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:895:SMAASearchDiag2",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:898:16:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:901:28:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 901,
+          "col": 28
+        },
+        "end": {
+          "line": 901,
+          "col": 34
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:895:SMAASearchDiag2",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:901:28:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:1196:21:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 1196,
+          "col": 21
+        },
+        "end": {
+          "line": 1196,
+          "col": 27
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:1169:SMAABlendingWeightCalculationPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:1241:13:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 1241,
+          "col": 13
+        },
+        "end": {
+          "line": 1241,
+          "col": 19
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:1169:SMAABlendingWeightCalculationPS",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:1284:5:read",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 1284,
+          "col": 5
+        },
+        "end": {
+          "line": 1284,
+          "col": 11
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:1278:SMAAReproject",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:1284:27:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 1284,
+          "col": 27
+        },
+        "end": {
+          "line": 1284,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:1278:SMAAReproject",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:1284:27:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:95:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 95,
+          "col": 30
+        },
+        "end": {
+          "line": 95,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/SpatialMappingWireframe.shader:70:geom",
+      "callsiteId": "callsite:<URP>/Shaders/SpatialMappingWireframe.shader:95:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:101:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 101,
+          "col": 30
+        },
+        "end": {
+          "line": 101,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/SpatialMappingWireframe.shader:70:geom",
+      "callsiteId": "callsite:<URP>/Shaders/SpatialMappingWireframe.shader:101:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:107:30:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/SpatialMappingWireframe.shader",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 30
+        },
+        "end": {
+          "line": 107,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/SpatialMappingWireframe.shader:70:geom",
+      "callsiteId": "callsite:<URP>/Shaders/SpatialMappingWireframe.shader:107:30:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:56:45:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 56,
+          "col": 45
+        },
+        "end": {
+          "line": 56,
+          "col": 51
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:35:DepthNormalOnlyVertex",
+      "callsiteId": "callsite:<URP>/Shaders/Terrain/TerrainLitDepthNormalsPass.hlsl:56:45:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:156:14:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitInput.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 156,
+          "col": 14
+        },
+        "end": {
+          "line": 156,
+          "col": 20
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:143:TerrainInstancing",
+      "callsiteId": "callsite:<URP>/Shaders/Terrain/TerrainLitInput.hlsl:156:14:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:327:45:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Terrain/TerrainLitPasses.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 327,
+          "col": 45
+        },
+        "end": {
+          "line": 327,
+          "col": 51
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:301:SplatmapVert",
+      "callsiteId": "callsite:<URP>/Shaders/Terrain/TerrainLitPasses.hlsl:327:45:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:50:28:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 50,
+          "col": 28
+        },
+        "end": {
+          "line": 50,
+          "col": 34
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/UnlitForwardPass.hlsl:40:InitializeInputData",
+      "callsiteId": "callsite:<URP>/Shaders/UnlitForwardPass.hlsl:50:28:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:35:28:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 35,
+          "col": 28
+        },
+        "end": {
+          "line": 35,
+          "col": 34
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/UnlitGBufferPass.hlsl:29:InitializeInputData",
+      "callsiteId": "callsite:<URP>/Shaders/UnlitGBufferPass.hlsl:35:28:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:100:60:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/UnlitGBufferPass.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 60
+        },
+        "end": {
+          "line": 100,
+          "col": 66
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/UnlitGBufferPass.hlsl:64:UnlitPassFragment",
+      "callsiteId": "callsite:<URP>/Shaders/UnlitGBufferPass.hlsl:100:60:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:52:44:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 52,
+          "col": 44
+        },
+        "end": {
+          "line": 52,
+          "col": 50
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": "callsite:<URP>/Shaders/Utils/StencilDeferred.hlsl:52:44:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3:52:101:call",
+      "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "fileId": "<URP>/Shaders/Utils/StencilDeferred.hlsl",
+      "name": "float3",
+      "range": {
+        "start": {
+          "line": 52,
+          "col": 101
+        },
+        "end": {
+          "line": 52,
+          "col": 107
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/Utils/StencilDeferred.hlsl:31:Vertex",
+      "callsiteId": "callsite:<URP>/Shaders/Utils/StencilDeferred.hlsl:52:101:float3",
+      "resolvedSymbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:592:9:float3",
+      "resolvedOverloadKey": "h3e967113",
+      "branchState": "unknown"
+    },
     {
       "refId": "refv2gen:use:symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:593:9:float4:554:16:call",
       "symbolId": "symv2gen:macro:<URP>/Shaders/PostProcessing/SubpixelMorphologicalAntialiasing.hlsl:593:9:float4",

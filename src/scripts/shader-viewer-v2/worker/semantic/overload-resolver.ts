@@ -1,15 +1,11 @@
 import type { ViewerV2Symbol } from "../../types";
+import { sortCallableCandidates } from "../../shared/callable-ranking-core.js";
 import type { IndexStore } from "../index-store";
 import type { DocumentIndex } from "../types";
 import { inferExpressionTypeAtLine } from "./expression-type";
 import { inferBaseIdentifierType, normalizeTypeName } from "./type-inference";
 import { stripOuterParens } from "./type-system";
-import { analyzeTypeCompatibility } from "./implicit-cast-heuristics";
-import {
-  parseParamCountFromSignature,
-  parseParamTypesFromSignature,
-  splitTopLevelCommaSegments,
-} from "./signature-utils";
+import { splitTopLevelCommaSegments } from "./signature-utils";
 
 type ArgTypeResolveContext = {
   store: IndexStore;
@@ -37,8 +33,6 @@ export type OverloadSortContext = {
   scopeChain?: string[] | null;
   includeTargets?: ReadonlySet<string> | null;
 };
-
-type OverloadRankTuple = [number, number, number, number, number, number, number, string];
 
 function findCallOpenIndex(lineText: string, cursorCol: number): number {
   const left = lineText.slice(0, Math.max(0, cursorCol - 1));
@@ -343,80 +337,6 @@ export function inferCallArgumentsAtPosition(params: {
   };
 }
 
-function overloadMismatch(
-  symbol: ViewerV2Symbol,
-  argCount: number | null,
-  argTypes?: Array<string | null> | null,
-): [number, number, number, number] {
-  if (argCount === null || symbol.kind !== "function") return [0, 0, 0, 0];
-  const params = parseParamCountFromSignature(symbol.signature);
-  if (params === null) return [50, 0, 1, 0];
-  // Keep argument-count match as the primary selector for stable IntelliSense UX.
-  if (params !== argCount) return [100 + (Math.abs(params - argCount) * 10), 0, 0, 0];
-  if (!argTypes || argTypes.length === 0) return [0, 0, 0, 0];
-  const paramTypes = parseParamTypesFromSignature(symbol.signature);
-  if (paramTypes.length !== argTypes.length) return [0, 0, 1, 0];
-  let strongMismatchCount = 0;
-  let unknownEvidenceCount = 0;
-  let numericConversionCost = 0;
-  for (let i = 0; i < argTypes.length; i += 1) {
-    const compatibility = analyzeTypeCompatibility(paramTypes[i], argTypes[i]);
-    strongMismatchCount += compatibility.strongMismatch;
-    unknownEvidenceCount += compatibility.unknownEvidence;
-    numericConversionCost += compatibility.numericConversionCost;
-  }
-  return [0, strongMismatchCount, unknownEvidenceCount, numericConversionCost];
-}
-
-function scopeDistance(scopeChain: string[] | null | undefined, scopeId: string | null | undefined): number {
-  if (!scopeChain || scopeChain.length === 0) return 0;
-  const normalizedScopeId = String(scopeId || "").trim();
-  if (!normalizedScopeId) return Number.MAX_SAFE_INTEGER;
-  const index = scopeChain.indexOf(normalizedScopeId);
-  return index >= 0 ? index : Number.MAX_SAFE_INTEGER;
-}
-
-function locality(
-  symbol: ViewerV2Symbol,
-  currentFileId: string,
-  includeTargets?: ReadonlySet<string> | null,
-): number {
-  if (symbol.fileId === "__builtin__") return 3;
-  if (symbol.fileId === currentFileId) return 0;
-  if (includeTargets?.has(symbol.fileId)) return 1;
-  return 2;
-}
-
-function overloadRankTuple(
-  symbol: ViewerV2Symbol,
-  context: OverloadSortContext,
-  argCount: number | null,
-  argTypes?: Array<string | null> | null,
-): OverloadRankTuple {
-  const mismatch = overloadMismatch(symbol, argCount, argTypes);
-  return [
-    mismatch[0],
-    mismatch[1],
-    mismatch[2],
-    mismatch[3],
-    scopeDistance(context.scopeChain, symbol.scopeId),
-    locality(symbol, context.currentFileId, context.includeTargets),
-    Math.abs(symbol.range.start.line - context.currentLine),
-    symbol.symbolId,
-  ];
-}
-
-function compareTuple(a: OverloadRankTuple, b: OverloadRankTuple): number {
-  if (a[0] !== b[0]) return a[0] - b[0];
-  if (a[1] !== b[1]) return a[1] - b[1];
-  if (a[2] !== b[2]) return a[2] - b[2];
-  if (a[3] !== b[3]) return a[3] - b[3];
-  if (a[4] !== b[4]) return a[4] - b[4];
-  if (a[5] !== b[5]) return a[5] - b[5];
-  if (a[6] !== b[6]) return a[6] - b[6];
-  return a[7].localeCompare(b[7]);
-}
-
 // Stable overload ordering: same-arity evidence first, then scope/locality, then deterministic fallback.
 export function sortOverloads(
   candidates: ViewerV2Symbol[],
@@ -424,8 +344,12 @@ export function sortOverloads(
   argCount: number | null,
   argTypes?: Array<string | null> | null,
 ): ViewerV2Symbol[] {
-  return [...candidates].sort((a, b) => compareTuple(
-    overloadRankTuple(a, context, argCount, argTypes),
-    overloadRankTuple(b, context, argCount, argTypes),
-  ));
+  return sortCallableCandidates(candidates, {
+    currentFileId: context.currentFileId,
+    currentLine: context.currentLine,
+    scopeChain: context.scopeChain || null,
+    includeTargets: context.includeTargets || null,
+    argCount,
+    argTypes: argTypes || null,
+  });
 }

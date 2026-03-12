@@ -1,4 +1,10 @@
 import type { ViewerV2LocalScope, ViewerV2Symbol } from "../types";
+import {
+  extractSameLineCallEvidence,
+  isCallableSymbolKind,
+  normalizeCallableTypeName,
+  selectBestCallableCandidate,
+} from "../shared/callable-ranking-core.js";
 import { stripLineComment } from "./hlsl-parser-shared";
 
 export function extractIdentifiers(line: string): Array<{ name: string; startCol: number; endCol: number }> {
@@ -61,8 +67,33 @@ export function collectScopeChain(localScopes: ViewerV2LocalScope[], scopeId: st
   return out;
 }
 
-export function isCallableSymbolKind(kind: ViewerV2Symbol["kind"] | string | null | undefined): boolean {
-  return kind === "function" || kind === "macro" || kind === "intrinsic";
+function buildScopeIndex(scopeChain: string[]): Map<string, number> {
+  return new Map(scopeChain.map((scopeId, index) => [scopeId, index]));
+}
+
+function resolveIdentifierTypeFromSymbols(
+  symbols: ViewerV2Symbol[],
+  name: string,
+  line: number,
+  scopeChain: string[],
+): string | null {
+  const resolved = resolveUsageSymbol({
+    symbols,
+    name,
+    line,
+    scopeChain,
+    accessMode: "read",
+  });
+  return normalizeCallableTypeName(resolved?.detail || null);
+}
+
+function isKnownTypeName(symbols: ViewerV2Symbol[], name: string): boolean {
+  const normalized = normalizeCallableTypeName(name);
+  if (!normalized) return false;
+  return symbols.some((symbol) => (
+    (symbol.kind === "struct" || symbol.kind === "type-alias")
+    && normalizeCallableTypeName(symbol.name) === normalized
+  ));
 }
 
 export function resolveUsageSymbol(params: {
@@ -81,7 +112,7 @@ export function resolveUsageSymbol(params: {
   ));
   if (candidates.length === 0) return null;
 
-  const scopeIndex = new Map(params.scopeChain.map((scopeId, index) => [scopeId, index]));
+  const scopeIndex = buildScopeIndex(params.scopeChain);
   candidates.sort((a, b) => {
     if (callContext) {
       const aCallable = isCallableSymbolKind(a.kind) ? 0 : 1;
@@ -97,6 +128,42 @@ export function resolveUsageSymbol(params: {
     return a.symbolId.localeCompare(b.symbolId);
   });
   return candidates[0] || null;
+}
+
+export function resolveCallUsageSymbol(params: {
+  symbols: ViewerV2Symbol[];
+  name: string;
+  line: number;
+  lineText: string;
+  endCol: number;
+  scopeChain: string[];
+  currentFileId: string;
+}): ViewerV2Symbol | null {
+  const candidates = params.symbols.filter((symbol) => (
+    symbol.name === params.name
+    && isCallableSymbolKind(symbol.kind)
+  ));
+  if (candidates.length === 0) return null;
+
+  const evidence = extractSameLineCallEvidence({
+    lineText: params.lineText,
+    identifierEndCol: params.endCol,
+    resolveIdentifierType: (name) => resolveIdentifierTypeFromSymbols(
+      params.symbols,
+      name,
+      params.line,
+      params.scopeChain,
+    ),
+    isKnownTypeName: (name) => isKnownTypeName(params.symbols, name),
+  });
+
+  return selectBestCallableCandidate(candidates, {
+    currentFileId: params.currentFileId,
+    currentLine: params.line,
+    scopeChain: params.scopeChain,
+    argCount: evidence.recoverable ? evidence.argCount : null,
+    argTypes: evidence.recoverable ? evidence.argTypes : null,
+  });
 }
 
 export function inferAccessMode(lineText: string, startCol: number, endCol: number): "read" | "write" | "call" {

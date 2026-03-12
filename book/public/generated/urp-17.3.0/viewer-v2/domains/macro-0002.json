@@ -1,13 +1,13 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T22:05:47.097Z",
+  "generatedAt": "2026-03-12T01:48:57.509Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-12T07:05",
+  "buildVersion": "2026-03-12T10:48",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "macro",
   "chunkKey": "macro-0002",
-  "symbolCount": 123,
-  "referenceCount": 1485,
+  "symbolCount": 119,
+  "referenceCount": 1491,
   "symbols": [
     {
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
@@ -3935,138 +3935,6 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:434:9:WaveIsHelperLane",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:WaveIsHelperLane",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "kind": "macro",
-      "name": "WaveIsHelperLane",
-      "range": {
-        "start": {
-          "line": 434,
-          "col": 9
-        },
-        "end": {
-          "line": 434,
-          "col": 25
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define WaveIsHelperLane ERROR_ON_UNSUPPORTED_FUNCTION(WaveIsHelperLane)",
-      "hover": "#define WaveIsHelperLane ERROR_ON_UNSUPPORTED_FUNCTION(WaveIsHelperLane)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h606e88b9",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:440:9:LANE_SWIZZLE_OFFSET",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:LANE_SWIZZLE_OFFSET",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "kind": "macro",
-      "name": "LANE_SWIZZLE_OFFSET",
-      "range": {
-        "start": {
-          "line": 440,
-          "col": 9
-        },
-        "end": {
-          "line": 440,
-          "col": 28
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define LANE_SWIZZLE_OFFSET(andMask, orMask, xorMask)  (andMask | (orMask << 5) | (xorMask << 10))",
-      "hover": "#define LANE_SWIZZLE_OFFSET(andMask, orMask, xorMask)  (andMask | (orMask << 5) | (xorMask << 10))",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h5b12481a",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:CUBEMAPFACE_POSITIVE_X",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "kind": "macro",
-      "name": "CUBEMAPFACE_POSITIVE_X",
-      "range": {
-        "start": {
-          "line": 579,
-          "col": 9
-        },
-        "end": {
-          "line": 579,
-          "col": 31
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define CUBEMAPFACE_POSITIVE_X 0",
-      "hover": "#define CUBEMAPFACE_POSITIVE_X 0",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h6b16702",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/Common.hlsl:CUBEMAPFACE_NEGATIVE_X",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "kind": "macro",
-      "name": "CUBEMAPFACE_NEGATIVE_X",
-      "range": {
-        "start": {
-          "line": 580,
-          "col": 9
-        },
-        "end": {
-          "line": 580,
-          "col": 31
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define CUBEMAPFACE_NEGATIVE_X 1",
-      "hover": "#define CUBEMAPFACE_NEGATIVE_X 1",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "he4a41c49",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
     }
   ],
   "references": [
@@ -4089,6 +3957,282 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:381:sigmoid_shaper",
       "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:386:20:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:500:27:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 500,
+          "col": 27
+        },
+        "end": {
+          "line": 500,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:473:segmented_spline_c5_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:500:27:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:502:31:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 502,
+          "col": 31
+        },
+        "end": {
+          "line": 502,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:473:segmented_spline_c5_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:502:31:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:510:27:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 510,
+          "col": 27
+        },
+        "end": {
+          "line": 510,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:473:segmented_spline_c5_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:510:27:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:512:31:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 512,
+          "col": 31
+        },
+        "end": {
+          "line": 512,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:473:segmented_spline_c5_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:512:31:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:552:23:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 552,
+          "col": 23
+        },
+        "end": {
+          "line": 552,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:537:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:552:23:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:552:75:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 552,
+          "col": 75
+        },
+        "end": {
+          "line": 552,
+          "col": 79
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:537:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:552:75:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:556:27:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 556,
+          "col": 27
+        },
+        "end": {
+          "line": 556,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:537:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:556:27:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:558:31:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 558,
+          "col": 31
+        },
+        "end": {
+          "line": 558,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:537:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:558:31:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:566:27:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 566,
+          "col": 27
+        },
+        "end": {
+          "line": 566,
+          "col": 31
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:537:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:566:27:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:568:31:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 568,
+          "col": 31
+        },
+        "end": {
+          "line": 568,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:537:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:568:31:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:576:23:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 576,
+          "col": 23
+        },
+        "end": {
+          "line": 576,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:537:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:576:23:half",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "resolvedOverloadKey": "h651f7145",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half:576:76:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "half",
+      "range": {
+        "start": {
+          "line": 576,
+          "col": 76
+        },
+        "end": {
+          "line": 576,
+          "col": 80
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:537:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:576:76:half",
       "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:142:9:half",
       "resolvedOverloadKey": "h651f7145",
       "branchState": "unknown"
@@ -38085,144 +38229,6 @@
       "callsiteId": "callsite:<CORE>/ShaderLibrary/ThreadingSM6Impl.hlsl:100:39:WaveGetLaneCount",
       "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:433:9:WaveGetLaneCount",
       "resolvedOverloadKey": "haf9e4e7",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:434:9:WaveIsHelperLane",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:434:9:WaveIsHelperLane",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "WaveIsHelperLane",
-      "range": {
-        "start": {
-          "line": 434,
-          "col": 9
-        },
-        "end": {
-          "line": 434,
-          "col": 25
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:434:9:WaveIsHelperLane",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:440:9:LANE_SWIZZLE_OFFSET",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:440:9:LANE_SWIZZLE_OFFSET",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "LANE_SWIZZLE_OFFSET",
-      "range": {
-        "start": {
-          "line": 440,
-          "col": 9
-        },
-        "end": {
-          "line": 440,
-          "col": 28
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:440:9:LANE_SWIZZLE_OFFSET",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "CUBEMAPFACE_POSITIVE_X",
-      "range": {
-        "start": {
-          "line": 579,
-          "col": 9
-        },
-        "end": {
-          "line": 579,
-          "col": 31
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X:601:59:read",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "CUBEMAPFACE_POSITIVE_X",
-      "range": {
-        "start": {
-          "line": 601,
-          "col": 59
-        },
-        "end": {
-          "line": 601,
-          "col": 81
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:587:CubeMapFaceID",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:579:9:CUBEMAPFACE_POSITIVE_X",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "CUBEMAPFACE_NEGATIVE_X",
-      "range": {
-        "start": {
-          "line": 580,
-          "col": 9
-        },
-        "end": {
-          "line": 580,
-          "col": 31
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Common.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X:601:34:read",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
-      "fileId": "<CORE>/ShaderLibrary/Common.hlsl",
-      "name": "CUBEMAPFACE_NEGATIVE_X",
-      "range": {
-        "start": {
-          "line": 601,
-          "col": 34
-        },
-        "end": {
-          "line": 601,
-          "col": 56
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Common.hlsl:587:CubeMapFaceID",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Common.hlsl:580:9:CUBEMAPFACE_NEGATIVE_X",
-      "resolvedOverloadKey": null,
       "branchState": "unknown"
     }
   ]

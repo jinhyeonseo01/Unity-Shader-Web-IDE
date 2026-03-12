@@ -1,3 +1,7 @@
+import {
+  analyzeTypeCompatibility as analyzeSharedTypeCompatibility,
+  typeDistance as sharedTypeDistance,
+} from "../../shared/callable-ranking-core.js";
 import { normalizeTypeName, parseNumericType } from "./type-system";
 
 type NumericFamily = "bool" | "signed-int" | "unsigned-int" | "float";
@@ -105,116 +109,14 @@ function pickPromotedBase(left: NumericTypeInfo, right: NumericTypeInfo): string
 }
 
 export function typeDistance(expectedType: string | null, actualType: string | null): number {
-  const expected = normalizeTypeName(expectedType);
-  const actual = normalizeTypeName(actualType);
-  if (!expected || !actual) return 4;
-  if (expected === actual) return 0;
-
-  const expectedInfo = toNumericTypeInfo(expected);
-  const actualInfo = toNumericTypeInfo(actual);
-  if (!expectedInfo || !actualInfo) return 8;
-  if (!shapesMatch(expectedInfo, actualInfo)) {
-    if (!canBroadcastScalarShape(expectedInfo, actualInfo)) return 10;
-    const mergedShape = mergeShapes(expectedInfo, actualInfo);
-    if (!mergedShape) return 10;
-    const expectedBroadcast = formatNumericType(expectedInfo.base, mergedShape.rows, mergedShape.cols);
-    const actualBroadcast = formatNumericType(actualInfo.base, mergedShape.rows, mergedShape.cols);
-    return 2 + typeDistance(expectedBroadcast, actualBroadcast);
-  }
-  if (expectedInfo.family === "bool" || actualInfo.family === "bool") {
-    return expectedInfo.family === actualInfo.family ? 0 : 12;
-  }
-
-  if (expectedInfo.family === actualInfo.family) {
-    if (expectedInfo.base === actualInfo.base) return 0;
-    if (actualInfo.rank <= expectedInfo.rank) {
-      return 1 + (expectedInfo.rank - actualInfo.rank);
-    }
-    return 3 + (actualInfo.rank - expectedInfo.rank) * 2;
-  }
-
-  if (expectedInfo.family === "float" && (actualInfo.family === "signed-int" || actualInfo.family === "unsigned-int")) {
-    return 4 + Math.max(0, expectedInfo.rank - actualInfo.rank);
-  }
-  if ((expectedInfo.family === "signed-int" || expectedInfo.family === "unsigned-int") && actualInfo.family === "float") {
-    return 8 + Math.max(0, actualInfo.rank - expectedInfo.rank);
-  }
-  if (
-    (expectedInfo.family === "signed-int" && actualInfo.family === "unsigned-int")
-    || (expectedInfo.family === "unsigned-int" && actualInfo.family === "signed-int")
-  ) {
-    return 5 + Math.abs(expectedInfo.rank - actualInfo.rank);
-  }
-
-  return 8;
+  return sharedTypeDistance(expectedType, actualType);
 }
 
 export function analyzeTypeCompatibility(
   expectedType: string | null,
   actualType: string | null,
 ): TypeCompatibilityScore {
-  const expected = normalizeTypeName(expectedType);
-  const actual = normalizeTypeName(actualType);
-  if (!expected || !actual) {
-    return {
-      strongMismatch: 0,
-      unknownEvidence: 1,
-      numericConversionCost: 0,
-    };
-  }
-  if (expected === actual) {
-    return {
-      strongMismatch: 0,
-      unknownEvidence: 0,
-      numericConversionCost: 0,
-    };
-  }
-
-  const expectedInfo = toNumericTypeInfo(expected);
-  const actualInfo = toNumericTypeInfo(actual);
-  if (!expectedInfo || !actualInfo) {
-    if (!expectedInfo && !actualInfo) {
-      return {
-        strongMismatch: 1,
-        unknownEvidence: 0,
-        numericConversionCost: 0,
-      };
-    }
-    return {
-      strongMismatch: 1,
-      unknownEvidence: 0,
-      numericConversionCost: typeDistance(expected, actual),
-    };
-  }
-
-  if (!shapesMatch(expectedInfo, actualInfo)) {
-    if (canBroadcastScalarShape(expectedInfo, actualInfo)) {
-      return {
-        strongMismatch: 0,
-        unknownEvidence: 0,
-        numericConversionCost: typeDistance(expected, actual),
-      };
-    }
-    return {
-      strongMismatch: 1,
-      unknownEvidence: 0,
-      numericConversionCost: typeDistance(expected, actual),
-    };
-  }
-
-  if (expectedInfo.family === "bool" || actualInfo.family === "bool") {
-    return {
-      strongMismatch: expectedInfo.family === actualInfo.family ? 0 : 1,
-      unknownEvidence: 0,
-      numericConversionCost: expectedInfo.family === actualInfo.family ? typeDistance(expected, actual) : 0,
-    };
-  }
-
-  return {
-    strongMismatch: 0,
-    unknownEvidence: 0,
-    numericConversionCost: typeDistance(expected, actual),
-  };
+  return analyzeSharedTypeCompatibility(expectedType, actualType);
 }
 
 export function inferBinaryExpressionResultType(

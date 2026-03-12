@@ -60,6 +60,17 @@ async function main() {
       throw new Error(`typescript emit did not produce fixture output\n${emittedFiles.join("\n")}`);
     }
 
+    const runtimeHelperRelPaths = [
+      "src/scripts/shader-viewer-v2/shared/callable-ranking-core.js",
+    ];
+    for (const helperRelPath of runtimeHelperRelPaths) {
+      const helperSourcePath = path.join(repoRoot, helperRelPath);
+      const helperOutPath = path.join(outDir, helperRelPath);
+      if (!fsSync.existsSync(helperSourcePath)) continue;
+      fsSync.mkdirSync(path.dirname(helperOutPath), { recursive: true });
+      fsSync.copyFileSync(helperSourcePath, helperOutPath);
+    }
+
     await import(pathToFileURL(emittedFixturePath).href);
   } finally {
     await fs.rm(tempRoot, { recursive: true, force: true });

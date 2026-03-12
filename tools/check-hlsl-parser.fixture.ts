@@ -208,6 +208,98 @@ function testConstructorLikeCallsDoNotResolveToVariables(): void {
   assert(!badCall, "constructor-like call syntax must not emit a call reference to a variable symbol");
 }
 
+function testCallOverloadWinnerPrefersUserTypeEvidence(): void {
+  const source = createSource([
+    "struct BRDFData { float3 diffuse; };",
+    "struct Light { float3 color; };",
+    "float3 LightingPhysicallyBased(BRDFData brdf, BRDFData brdf2, Light light) {",
+    "    return 1;",
+    "}",
+    "float3 LightingPhysicallyBased(BRDFData brdf, float3 normalWS, float3 lightDir) {",
+    "    return 0;",
+    "}",
+    "float3 Example(BRDFData brdf, Light light) {",
+    "    return LightingPhysicallyBased(brdf, brdf, light);",
+    "}",
+  ]);
+  const result = parseHlslWithFallback({
+    fileId: "Tests/OverloadUserTypeEvidence.hlsl",
+    source,
+  });
+
+  const correct = findSymbol({ result, kind: "function", name: "LightingPhysicallyBased", line: 3 });
+  const wrongNearby = findSymbol({ result, kind: "function", name: "LightingPhysicallyBased", line: 6 });
+  const call = findReference({
+    result,
+    name: "LightingPhysicallyBased",
+    refKind: "call",
+    line: findLineContaining(source, "return LightingPhysicallyBased"),
+  });
+  assert(correct && wrongNearby, "both overloads should be present");
+  assert(call?.resolvedSymbolId === correct.symbolId, "call ref should prefer the BRDFData/Light overload over the nearby float3 overload");
+  assert(call?.resolvedOverloadKey === correct.signatureHash, "call ref overload key should mirror the chosen BRDFData overload hash");
+}
+
+function testCallOverloadWinnerPrefersNumericPromotion(): void {
+  const source = createSource([
+    "float SelectValue(float value) {",
+    "    return value;",
+    "}",
+    "float SelectValue(int value) {",
+    "    return value;",
+    "}",
+    "float Example(half probe) {",
+    "    return SelectValue(probe);",
+    "}",
+  ]);
+  const result = parseHlslWithFallback({
+    fileId: "Tests/OverloadNumericPromotion.hlsl",
+    source,
+  });
+
+  const floatOverload = findSymbol({ result, kind: "function", name: "SelectValue", line: 1 });
+  const intNearbyOverload = findSymbol({ result, kind: "function", name: "SelectValue", line: 4 });
+  const call = findReference({
+    result,
+    name: "SelectValue",
+    refKind: "call",
+    line: findLineContaining(source, "return SelectValue"),
+  });
+  assert(floatOverload && intNearbyOverload, "both numeric overloads should be present");
+  assert(call?.resolvedSymbolId === floatOverload.symbolId, "half actual args should prefer float overload over nearby int overload");
+  assert(call?.resolvedOverloadKey === floatOverload.signatureHash, "numeric-promotion call ref should mirror the chosen float overload hash");
+}
+
+function testCallOverloadWinnerPrefersScalarToVectorBroadcast(): void {
+  const source = createSource([
+    "float3 SelectBroadcast(float3 value) {",
+    "    return value;",
+    "}",
+    "float3 SelectBroadcast(int3 value) {",
+    "    return value;",
+    "}",
+    "float3 Example(half probe) {",
+    "    return SelectBroadcast(probe);",
+    "}",
+  ]);
+  const result = parseHlslWithFallback({
+    fileId: "Tests/OverloadScalarBroadcast.hlsl",
+    source,
+  });
+
+  const floatBroadcastOverload = findSymbol({ result, kind: "function", name: "SelectBroadcast", line: 1 });
+  const intNearbyOverload = findSymbol({ result, kind: "function", name: "SelectBroadcast", line: 4 });
+  const call = findReference({
+    result,
+    name: "SelectBroadcast",
+    refKind: "call",
+    line: findLineContaining(source, "return SelectBroadcast"),
+  });
+  assert(floatBroadcastOverload && intNearbyOverload, "both broadcast overloads should be present");
+  assert(call?.resolvedSymbolId === floatBroadcastOverload.symbolId, "scalar half actual args should prefer float3 broadcast over nearby int3 overload");
+  assert(call?.resolvedOverloadKey === floatBroadcastOverload.signatureHash, "broadcast call ref should mirror the chosen float3 overload hash");
+}
+
 function testBraceImbalanceDiagnostic(): void {
   const result = parseHlslWithFallback({
     fileId: "Tests/BraceImbalance.hlsl",
@@ -226,8 +318,11 @@ function main(): void {
   testStructTypedefCbufferAndMacroFieldExpansion();
   testMacroCallsMirrorMacroSignatureHash();
   testConstructorLikeCallsDoNotResolveToVariables();
+  testCallOverloadWinnerPrefersUserTypeEvidence();
+  testCallOverloadWinnerPrefersNumericPromotion();
+  testCallOverloadWinnerPrefersScalarToVectorBroadcast();
   testBraceImbalanceDiagnostic();
-  process.stdout.write("[check-hlsl-parser] ok scenarios=6\n");
+  process.stdout.write("[check-hlsl-parser] ok scenarios=9\n");
 }
 
 main();

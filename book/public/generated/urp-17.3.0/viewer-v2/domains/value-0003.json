@@ -1,14 +1,113 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T22:05:47.097Z",
+  "generatedAt": "2026-03-12T01:48:57.509Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-12T07:05",
+  "buildVersion": "2026-03-12T10:48",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0003",
-  "symbolCount": 453,
-  "referenceCount": 1210,
+  "symbolCount": 434,
+  "referenceCount": 1231,
   "symbols": [
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/BC6H.hlsl:i:79:10",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "kind": "variable",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 79,
+          "col": 10
+        },
+        "end": {
+          "line": 79,
+          "col": 11
+        }
+      },
+      "detail": "uint",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:6:EncodeMode11",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:uint",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/BC6H.hlsl:refinedBlockMin:87:12",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "kind": "variable",
+      "name": "refinedBlockMin",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 12
+        },
+        "end": {
+          "line": 87,
+          "col": 27
+        }
+      },
+      "detail": "float3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:6:EncodeMode11",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "symbolKey": "variable:<CORE>/ShaderLibrary/BC6H.hlsl:refinedBlockMax:88:12",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "kind": "variable",
+      "name": "refinedBlockMax",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 12
+        },
+        "end": {
+          "line": 88,
+          "col": 27
+        }
+      },
+      "detail": "float3",
+      "signature": "",
+      "hover": "",
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:6:EncodeMode11",
+      "overloadGroupId": null,
+      "signatureHash": null,
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:float3",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
     {
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:107:12:logBlockMax",
       "symbolKey": "variable:<CORE>/ShaderLibrary/BC6H.hlsl:logBlockMax:107:12",
@@ -14231,735 +14330,1458 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Color.hlsl:Luminance:real Luminance(real4 linearRgba)",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "function",
-      "name": "Luminance",
-      "range": {
-        "start": {
-          "line": 178,
-          "col": 6
-        },
-        "end": {
-          "line": 178,
-          "col": 15
-        }
-      },
-      "detail": "real",
-      "signature": "real Luminance(real4 linearRgba)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:178:Luminance",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Color.hlsl:Luminance",
-      "signatureHash": "h429847e5",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:178:22:linearRgba",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Color.hlsl:Luminance:linearRgba:178",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "parameter",
-      "name": "linearRgba",
-      "range": {
-        "start": {
-          "line": 178,
-          "col": 22
-        },
-        "end": {
-          "line": 178,
-          "col": 32
-        }
-      },
-      "detail": "real4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:178:Luminance",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:183:6:AcesLuminance",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Color.hlsl:AcesLuminance:real AcesLuminance(real3 linearRgb)",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "function",
-      "name": "AcesLuminance",
-      "range": {
-        "start": {
-          "line": 183,
-          "col": 6
-        },
-        "end": {
-          "line": 183,
-          "col": 19
-        }
-      },
-      "detail": "real",
-      "signature": "real AcesLuminance(real3 linearRgb)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:183:AcesLuminance",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Color.hlsl:AcesLuminance",
-      "signatureHash": "h50737215",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:183:26:linearRgb",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Color.hlsl:AcesLuminance:linearRgb:183",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "parameter",
-      "name": "linearRgb",
-      "range": {
-        "start": {
-          "line": 183,
-          "col": 26
-        },
-        "end": {
-          "line": 183,
-          "col": 35
-        }
-      },
-      "detail": "real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:183:AcesLuminance",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:183:6:AcesLuminance",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:188:6:AcesLuminance",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Color.hlsl:AcesLuminance:real AcesLuminance(real4 linearRgba)",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "function",
-      "name": "AcesLuminance",
-      "range": {
-        "start": {
-          "line": 188,
-          "col": 6
-        },
-        "end": {
-          "line": 188,
-          "col": 19
-        }
-      },
-      "detail": "real",
-      "signature": "real AcesLuminance(real4 linearRgba)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:188:AcesLuminance",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Color.hlsl:AcesLuminance",
-      "signatureHash": "h93a7fb51",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:188:26:linearRgba",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Color.hlsl:AcesLuminance:linearRgba:188",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "parameter",
-      "name": "linearRgba",
-      "range": {
-        "start": {
-          "line": 188,
-          "col": 26
-        },
-        "end": {
-          "line": 188,
-          "col": 36
-        }
-      },
-      "detail": "real4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:188:AcesLuminance",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:188:6:AcesLuminance",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:197:6:ScotopicLuminance",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Color.hlsl:ScotopicLuminance:real ScotopicLuminance(real3 xyzRgb)",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "function",
-      "name": "ScotopicLuminance",
-      "range": {
-        "start": {
-          "line": 197,
-          "col": 6
-        },
-        "end": {
-          "line": 197,
-          "col": 23
-        }
-      },
-      "detail": "real",
-      "signature": "real ScotopicLuminance(real3 xyzRgb)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Color.hlsl:ScotopicLuminance",
-      "signatureHash": "hc30b1731",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Color.hlsl:ScotopicLuminance:xyzRgb:197",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "parameter",
-      "name": "xyzRgb",
-      "range": {
-        "start": {
-          "line": 197,
-          "col": 30
-        },
-        "end": {
-          "line": 197,
-          "col": 36
-        }
-      },
-      "detail": "real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:197:6:ScotopicLuminance",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:199:10:X",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Color.hlsl:X:199:10",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "variable",
-      "name": "X",
-      "range": {
-        "start": {
-          "line": 199,
-          "col": 10
-        },
-        "end": {
-          "line": 199,
-          "col": 11
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:197:6:ScotopicLuminance",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Color.hlsl:Y:200:10",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "variable",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 200,
-          "col": 10
-        },
-        "end": {
-          "line": 200,
-          "col": 11
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:197:6:ScotopicLuminance",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:201:10:Z",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Color.hlsl:Z:201:10",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "variable",
-      "name": "Z",
-      "range": {
-        "start": {
-          "line": 201,
-          "col": 10
-        },
-        "end": {
-          "line": 201,
-          "col": 11
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:197:6:ScotopicLuminance",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:205:6:ScotopicLuminance",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Color.hlsl:ScotopicLuminance:real ScotopicLuminance(real4 xyzRgba)",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "function",
-      "name": "ScotopicLuminance",
-      "range": {
-        "start": {
-          "line": 205,
-          "col": 6
-        },
-        "end": {
-          "line": 205,
-          "col": 23
-        }
-      },
-      "detail": "real",
-      "signature": "real ScotopicLuminance(real4 xyzRgba)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:205:ScotopicLuminance",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Color.hlsl:ScotopicLuminance",
-      "signatureHash": "h8ee286a7",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:205:30:xyzRgba",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Color.hlsl:ScotopicLuminance:xyzRgba:205",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "parameter",
-      "name": "xyzRgba",
-      "range": {
-        "start": {
-          "line": 205,
-          "col": 30
-        },
-        "end": {
-          "line": 205,
-          "col": 37
-        }
-      },
-      "detail": "real4",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:205:ScotopicLuminance",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:205:6:ScotopicLuminance",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real4",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Color.hlsl:RGBToYCoCg:real3 RGBToYCoCg(real3 rgb)",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "function",
-      "name": "RGBToYCoCg",
-      "range": {
-        "start": {
-          "line": 214,
-          "col": 7
-        },
-        "end": {
-          "line": 214,
-          "col": 17
-        }
-      },
-      "detail": "real3",
-      "signature": "real3 RGBToYCoCg(real3 rgb)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Color.hlsl:RGBToYCoCg",
-      "signatureHash": "h87f76f38",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Color.hlsl:RGBToYCoCg:rgb:214",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "parameter",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 214,
-          "col": 24
-        },
-        "end": {
-          "line": 214,
-          "col": 27
-        }
-      },
-      "detail": "real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Color.hlsl:YCoCg:216:11",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "variable",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 216,
-          "col": 11
-        },
-        "end": {
-          "line": 216,
-          "col": 16
-        }
-      },
-      "detail": "real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "symbolKey": "function:<CORE>/ShaderLibrary/Color.hlsl:YCoCgToRGB:real3 YCoCgToRGB(real3 YCoCg)",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "function",
-      "name": "YCoCgToRGB",
-      "range": {
-        "start": {
-          "line": 224,
-          "col": 7
-        },
-        "end": {
-          "line": 224,
-          "col": 17
-        }
-      },
-      "detail": "real3",
-      "signature": "real3 YCoCgToRGB(real3 YCoCg)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/Color.hlsl:YCoCgToRGB",
-      "signatureHash": "h4cea8e54",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/Color.hlsl:YCoCgToRGB:YCoCg:224",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "parameter",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 224,
-          "col": 24
-        },
-        "end": {
-          "line": 224,
-          "col": 29
-        }
-      },
-      "detail": "real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Color.hlsl:Y:226:10",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "variable",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 226,
-          "col": 10
-        },
-        "end": {
-          "line": 226,
-          "col": 11
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Color.hlsl:Co:227:10",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "variable",
-      "name": "Co",
-      "range": {
-        "start": {
-          "line": 227,
-          "col": 10
-        },
-        "end": {
-          "line": 227,
-          "col": 12
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Color.hlsl:Cg:228:10",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "variable",
-      "name": "Cg",
-      "range": {
-        "start": {
-          "line": 228,
-          "col": 10
-        },
-        "end": {
-          "line": 228,
-          "col": 12
-        }
-      },
-      "detail": "real",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/Color.hlsl:rgb:230:11",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "kind": "variable",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 230,
-          "col": 11
-        },
-        "end": {
-          "line": 230,
-          "col": 14
-        }
-      },
-      "detail": "real3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:real3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
     }
   ],
   "references": [
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 79,
+          "col": 10
+        },
+        "end": {
+          "line": 79,
+          "col": 11
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:80:10:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 80,
+          "col": 10
+        },
+        "end": {
+          "line": 80,
+          "col": 11
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:80:17:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 80,
+          "col": 17
+        },
+        "end": {
+          "line": 80,
+          "col": 18
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:80:27:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 80,
+          "col": 27
+        },
+        "end": {
+          "line": 80,
+          "col": 28
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:82:43",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 82,
+          "col": 43
+        },
+        "end": {
+          "line": 82,
+          "col": 44
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:82:43:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 82,
+          "col": 43
+        },
+        "end": {
+          "line": 82,
+          "col": 44
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:83:43",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 43
+        },
+        "end": {
+          "line": 83,
+          "col": 44
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:83:43:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 43
+        },
+        "end": {
+          "line": 83,
+          "col": 44
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:89:10:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 10
+        },
+        "end": {
+          "line": 89,
+          "col": 11
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:89:17:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 17
+        },
+        "end": {
+          "line": 89,
+          "col": 18
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:89:27:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 27
+        },
+        "end": {
+          "line": 89,
+          "col": 28
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:92:21",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 21
+        },
+        "end": {
+          "line": 92,
+          "col": 22
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:92:21:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 21
+        },
+        "end": {
+          "line": 92,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:92:70",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 70
+        },
+        "end": {
+          "line": 92,
+          "col": 71
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:92:70:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 70
+        },
+        "end": {
+          "line": 92,
+          "col": 71
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:93:21",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 21
+        },
+        "end": {
+          "line": 93,
+          "col": 22
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:93:21:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 21
+        },
+        "end": {
+          "line": 93,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:93:70",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 70
+        },
+        "end": {
+          "line": 93,
+          "col": 71
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:93:70:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 70
+        },
+        "end": {
+          "line": 93,
+          "col": 71
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:94:21",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 94,
+          "col": 21
+        },
+        "end": {
+          "line": 94,
+          "col": 22
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:94:21:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 94,
+          "col": 21
+        },
+        "end": {
+          "line": 94,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:94:70",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 94,
+          "col": 70
+        },
+        "end": {
+          "line": 94,
+          "col": 71
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:94:70:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 94,
+          "col": 70
+        },
+        "end": {
+          "line": 94,
+          "col": 71
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:98:21",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 21
+        },
+        "end": {
+          "line": 98,
+          "col": 22
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:98:21:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 21
+        },
+        "end": {
+          "line": 98,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:98:70",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 70
+        },
+        "end": {
+          "line": 98,
+          "col": 71
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:98:70:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 70
+        },
+        "end": {
+          "line": 98,
+          "col": 71
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:99:21",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 21
+        },
+        "end": {
+          "line": 99,
+          "col": 22
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:99:21:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 21
+        },
+        "end": {
+          "line": 99,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:99:70",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 70
+        },
+        "end": {
+          "line": 99,
+          "col": 71
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:99:70:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 70
+        },
+        "end": {
+          "line": 99,
+          "col": 71
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:100:21",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 21
+        },
+        "end": {
+          "line": 100,
+          "col": 22
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:100:21:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 21
+        },
+        "end": {
+          "line": 100,
+          "col": 22
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:100:70",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 70
+        },
+        "end": {
+          "line": 100,
+          "col": 71
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:100:70:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 70
+        },
+        "end": {
+          "line": 100,
+          "col": 71
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:137:10:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 10
+        },
+        "end": {
+          "line": 137,
+          "col": 11
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:137:17:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 17
+        },
+        "end": {
+          "line": 137,
+          "col": 18
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:137:27:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 137,
+          "col": 27
+        },
+        "end": {
+          "line": 137,
+          "col": 28
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:139:49",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 139,
+          "col": 49
+        },
+        "end": {
+          "line": 139,
+          "col": 50
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:139:49:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 139,
+          "col": 49
+        },
+        "end": {
+          "line": 139,
+          "col": 50
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:140:18",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 140,
+          "col": 18
+        },
+        "end": {
+          "line": 140,
+          "col": 19
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:140:18:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 140,
+          "col": 18
+        },
+        "end": {
+          "line": 140,
+          "col": 19
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:147:10:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 147,
+          "col": 10
+        },
+        "end": {
+          "line": 147,
+          "col": 11
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:147:17:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 147,
+          "col": 17
+        },
+        "end": {
+          "line": 147,
+          "col": 18
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:147:27:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 147,
+          "col": 27
+        },
+        "end": {
+          "line": 147,
+          "col": 28
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:149:42",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 149,
+          "col": 42
+        },
+        "end": {
+          "line": 149,
+          "col": 43
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:149:42:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 149,
+          "col": 42
+        },
+        "end": {
+          "line": 149,
+          "col": 43
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:attr:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:152:35",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 152,
+          "col": 35
+        },
+        "end": {
+          "line": 152,
+          "col": 36
+        }
+      },
+      "refKind": "attribute",
+      "accessMode": "attribute",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i:152:35:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "i",
+      "range": {
+        "start": {
+          "line": 152,
+          "col": 35
+        },
+        "end": {
+          "line": 152,
+          "col": 36
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:79:10:i",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMin",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 12
+        },
+        "end": {
+          "line": 87,
+          "col": 27
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin:92:43:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMin",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 43
+        },
+        "end": {
+          "line": 92,
+          "col": 58
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin:93:43:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMin",
+      "range": {
+        "start": {
+          "line": 93,
+          "col": 43
+        },
+        "end": {
+          "line": 93,
+          "col": 58
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin:94:43:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMin",
+      "range": {
+        "start": {
+          "line": 94,
+          "col": 43
+        },
+        "end": {
+          "line": 94,
+          "col": 58
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin:103:9:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMin",
+      "range": {
+        "start": {
+          "line": 103,
+          "col": 9
+        },
+        "end": {
+          "line": 103,
+          "col": 24
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin:103:31:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMin",
+      "range": {
+        "start": {
+          "line": 103,
+          "col": 31
+        },
+        "end": {
+          "line": 103,
+          "col": 46
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin:110:41:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMin",
+      "range": {
+        "start": {
+          "line": 110,
+          "col": 41
+        },
+        "end": {
+          "line": 110,
+          "col": 56
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:87:12:refinedBlockMin",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMax",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 12
+        },
+        "end": {
+          "line": 88,
+          "col": 27
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax:98:43:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMax",
+      "range": {
+        "start": {
+          "line": 98,
+          "col": 43
+        },
+        "end": {
+          "line": 98,
+          "col": 58
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax:99:43:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMax",
+      "range": {
+        "start": {
+          "line": 99,
+          "col": 43
+        },
+        "end": {
+          "line": 99,
+          "col": 58
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax:100:43:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMax",
+      "range": {
+        "start": {
+          "line": 100,
+          "col": 43
+        },
+        "end": {
+          "line": 100,
+          "col": 58
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax:104:9:write",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMax",
+      "range": {
+        "start": {
+          "line": 104,
+          "col": 9
+        },
+        "end": {
+          "line": 104,
+          "col": 24
+        }
+      },
+      "refKind": "write",
+      "accessMode": "write",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax:104:31:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMax",
+      "range": {
+        "start": {
+          "line": 104,
+          "col": 31
+        },
+        "end": {
+          "line": 104,
+          "col": 46
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax:109:41:read",
+      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "fileId": "<CORE>/ShaderLibrary/BC6H.hlsl",
+      "name": "refinedBlockMax",
+      "range": {
+        "start": {
+          "line": 109,
+          "col": 41
+        },
+        "end": {
+          "line": 109,
+          "col": 56
+        }
+      },
+      "refKind": "read",
+      "accessMode": "read",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BC6H.hlsl:74:EncodeMode11",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:88:12:refinedBlockMax",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
     {
       "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:107:12:logBlockMax",
       "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/BC6H.hlsl:107:12:logBlockMax",
@@ -16962,6 +17784,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:32:6:F_Schlick:42:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:32:6:F_Schlick",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "F_Schlick",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 12
+        },
+        "end": {
+          "line": 42,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:40:F_Schlick",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:42:12:F_Schlick",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:32:6:F_Schlick",
+      "resolvedOverloadKey": "hb2c4ef30",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/BSDF.hlsl:32:21:f0",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/BSDF.hlsl:32:21:f0",
       "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
@@ -17376,6 +18221,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:40:6:F_Schlick:518:20:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:40:6:F_Schlick",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "F_Schlick",
+      "range": {
+        "start": {
+          "line": 518,
+          "col": 20
+        },
+        "end": {
+          "line": 518,
+          "col": 29
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:479:EvalIridescence",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:518:20:F_Schlick",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:40:6:F_Schlick",
+      "resolvedOverloadKey": "h1d493399",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/BSDF.hlsl:40:21:f0",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/BSDF.hlsl:40:21:f0",
       "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
@@ -17486,6 +18354,75 @@
       "accessMode": "definition",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:F_Schlick",
       "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick",
+      "resolvedOverloadKey": "hd8487924",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick:55:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "F_Schlick",
+      "range": {
+        "start": {
+          "line": 55,
+          "col": 12
+        },
+        "end": {
+          "line": 55,
+          "col": 21
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:53:F_Schlick",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:55:12:F_Schlick",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick",
+      "resolvedOverloadKey": "hd8487924",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick:416:25:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "F_Schlick",
+      "range": {
+        "start": {
+          "line": 416,
+          "col": 25
+        },
+        "end": {
+          "line": 416,
+          "col": 34
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:410:DisneyDiffuseNoPI",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:416:25:F_Schlick",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick",
+      "resolvedOverloadKey": "hd8487924",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick:417:24:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "F_Schlick",
+      "range": {
+        "start": {
+          "line": 417,
+          "col": 24
+        },
+        "end": {
+          "line": 417,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:410:DisneyDiffuseNoPI",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:417:24:F_Schlick",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:45:7:F_Schlick",
       "resolvedOverloadKey": "hd8487924",
       "branchState": "unknown"
@@ -18112,6 +19049,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:59:6:F_Transm_Schlick:70:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:59:6:F_Transm_Schlick",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "F_Transm_Schlick",
+      "range": {
+        "start": {
+          "line": 70,
+          "col": 12
+        },
+        "end": {
+          "line": 70,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:68:F_Transm_Schlick",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:70:12:F_Transm_Schlick",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:59:6:F_Transm_Schlick",
+      "resolvedOverloadKey": "h6cba9672",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/BSDF.hlsl:59:28:f0",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/BSDF.hlsl:59:28:f0",
       "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
@@ -18636,6 +19596,29 @@
       "accessMode": "definition",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:74:F_Transm_Schlick",
       "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:74:7:F_Transm_Schlick",
+      "resolvedOverloadKey": "ha575bae8",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:74:7:F_Transm_Schlick:85:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:74:7:F_Transm_Schlick",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "F_Transm_Schlick",
+      "range": {
+        "start": {
+          "line": 85,
+          "col": 12
+        },
+        "end": {
+          "line": 85,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:83:F_Transm_Schlick",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:85:12:F_Transm_Schlick",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:74:7:F_Transm_Schlick",
       "resolvedOverloadKey": "ha575bae8",
       "branchState": "unknown"
@@ -22873,6 +23856,52 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:232:6:V_SmithJointGGX:252:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:232:6:V_SmithJointGGX",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "V_SmithJointGGX",
+      "range": {
+        "start": {
+          "line": 252,
+          "col": 12
+        },
+        "end": {
+          "line": 252,
+          "col": 27
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:249:V_SmithJointGGX",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:252:12:V_SmithJointGGX",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:232:6:V_SmithJointGGX",
+      "resolvedOverloadKey": "hbe2aba2a",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:232:6:V_SmithJointGGX:521:18:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:232:6:V_SmithJointGGX",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "V_SmithJointGGX",
+      "range": {
+        "start": {
+          "line": 521,
+          "col": 18
+        },
+        "end": {
+          "line": 521,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:419:IntegrateLD",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:521:18:V_SmithJointGGX",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:232:6:V_SmithJointGGX",
+      "resolvedOverloadKey": "hbe2aba2a",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/BSDF.hlsl:232:27:NdotL",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/BSDF.hlsl:232:27:NdotL",
       "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
@@ -23627,6 +24656,29 @@
       "accessMode": "definition",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:256:DV_SmithJointGGX",
       "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:256:6:DV_SmithJointGGX",
+      "resolvedOverloadKey": "hcb90177d",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:256:6:DV_SmithJointGGX:276:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:256:6:DV_SmithJointGGX",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "DV_SmithJointGGX",
+      "range": {
+        "start": {
+          "line": 276,
+          "col": 12
+        },
+        "end": {
+          "line": 276,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:273:DV_SmithJointGGX",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:276:12:DV_SmithJointGGX",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:256:6:DV_SmithJointGGX",
       "resolvedOverloadKey": "hcb90177d",
       "branchState": "unknown"
@@ -24938,6 +25990,29 @@
       "accessMode": "definition",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:290:V_SmithJointGGXApprox",
       "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:290:6:V_SmithJointGGXApprox",
+      "resolvedOverloadKey": "h7635745a",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:290:6:V_SmithJointGGXApprox:303:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:290:6:V_SmithJointGGXApprox",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "V_SmithJointGGXApprox",
+      "range": {
+        "start": {
+          "line": 303,
+          "col": 12
+        },
+        "end": {
+          "line": 303,
+          "col": 33
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:300:V_SmithJointGGXApprox",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:303:12:V_SmithJointGGXApprox",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:290:6:V_SmithJointGGXApprox",
       "resolvedOverloadKey": "h7635745a",
       "branchState": "unknown"
@@ -26737,6 +27812,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:331:6:V_SmithJointGGXAniso:342:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:331:6:V_SmithJointGGXAniso",
+      "fileId": "<CORE>/ShaderLibrary/BSDF.hlsl",
+      "name": "V_SmithJointGGXAniso",
+      "range": {
+        "start": {
+          "line": 342,
+          "col": 12
+        },
+        "end": {
+          "line": 342,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:339:V_SmithJointGGXAniso",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:342:12:V_SmithJointGGXAniso",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:331:6:V_SmithJointGGXAniso",
+      "resolvedOverloadKey": "hefca234",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:331:6:V_SmithJointGGXAniso:330:16:call",
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:331:6:V_SmithJointGGXAniso",
       "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
@@ -27284,6 +28382,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/BSDF.hlsl:339:V_SmithJointGGXAniso",
       "callsiteId": "callsite:<CORE>/ShaderLibrary/BSDF.hlsl:342:12:V_SmithJointGGXAniso",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:339:6:V_SmithJointGGXAniso",
+      "resolvedOverloadKey": "h9eb6cb48",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:339:6:V_SmithJointGGXAniso:330:16:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:339:6:V_SmithJointGGXAniso",
+      "fileId": "<CORE>/ShaderLibrary/ImageBasedLighting.hlsl",
+      "name": "V_SmithJointGGXAniso",
+      "range": {
+        "start": {
+          "line": 330,
+          "col": 16
+        },
+        "end": {
+          "line": 330,
+          "col": 36
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:292:ImportanceSampleAnisoGGX",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ImageBasedLighting.hlsl:330:16:V_SmithJointGGXAniso",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/BSDF.hlsl:339:6:V_SmithJointGGXAniso",
       "resolvedOverloadKey": "h9eb6cb48",
       "branchState": "unknown"
@@ -38812,6 +39933,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:93:7:SRGBToLinear:56:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:93:7:SRGBToLinear",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "SRGBToLinear",
+      "range": {
+        "start": {
+          "line": 56,
+          "col": 12
+        },
+        "end": {
+          "line": 56,
+          "col": 24
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:51:GetSRGBToLinear",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:56:12:SRGBToLinear",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:93:7:SRGBToLinear",
+      "resolvedOverloadKey": "hf1ba5f15",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:93:26:c",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:93:26:c",
       "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
@@ -38991,6 +40135,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:98:SRGBToLinear",
       "callsiteId": "callsite:<CORE>/ShaderLibrary/Color.hlsl:100:56:SRGBToLinear",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:98:7:SRGBToLinear",
+      "resolvedOverloadKey": "h5a87ddd3",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:98:7:SRGBToLinear:65:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:98:7:SRGBToLinear",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "SRGBToLinear",
+      "range": {
+        "start": {
+          "line": 65,
+          "col": 12
+        },
+        "end": {
+          "line": 65,
+          "col": 24
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:60:GetSRGBToLinear",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:65:12:SRGBToLinear",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:98:7:SRGBToLinear",
       "resolvedOverloadKey": "h5a87ddd3",
       "branchState": "unknown"
@@ -39617,6 +40784,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB:64:11:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB",
+      "fileId": "<CORE>/ShaderLibrary/AmbientProbe.hlsl",
+      "name": "LinearToSRGB",
+      "range": {
+        "start": {
+          "line": 64,
+          "col": 11
+        },
+        "end": {
+          "line": 64,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/AmbientProbe.hlsl:60:EvaluateAmbientProbeSRGB",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/AmbientProbe.hlsl:64:11:LinearToSRGB",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB",
+      "resolvedOverloadKey": "ha81c4fb9",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB",
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB",
       "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
@@ -39704,6 +40894,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:113:LinearToSRGB",
       "callsiteId": "callsite:<CORE>/ShaderLibrary/Color.hlsl:115:56:LinearToSRGB",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB",
+      "resolvedOverloadKey": "ha81c4fb9",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB:74:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "LinearToSRGB",
+      "range": {
+        "start": {
+          "line": 74,
+          "col": 12
+        },
+        "end": {
+          "line": 74,
+          "col": 24
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:69:GetLinearToSRGB",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:74:12:LinearToSRGB",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:113:7:LinearToSRGB",
       "resolvedOverloadKey": "ha81c4fb9",
       "branchState": "unknown"
@@ -40003,6 +41216,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<URP>/ShaderLibrary/SSAO.hlsl:159:EncodeAO",
       "callsiteId": "callsite:<URP>/ShaderLibrary/SSAO.hlsl:162:31:LinearToSRGB",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:118:7:LinearToSRGB",
+      "resolvedOverloadKey": "h9bd3b6ef",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:118:7:LinearToSRGB:83:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:118:7:LinearToSRGB",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "LinearToSRGB",
+      "range": {
+        "start": {
+          "line": 83,
+          "col": 12
+        },
+        "end": {
+          "line": 83,
+          "col": 24
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:78:GetLinearToSRGB",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:83:12:LinearToSRGB",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:118:7:LinearToSRGB",
       "resolvedOverloadKey": "h9bd3b6ef",
       "branchState": "unknown"
@@ -40468,6 +41704,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:135:7:FastSRGBToLinear:54:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:135:7:FastSRGBToLinear",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "FastSRGBToLinear",
+      "range": {
+        "start": {
+          "line": 54,
+          "col": 12
+        },
+        "end": {
+          "line": 54,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:51:GetSRGBToLinear",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:54:12:FastSRGBToLinear",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:135:7:FastSRGBToLinear",
+      "resolvedOverloadKey": "h6bee47a7",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:135:30:c",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:135:30:c",
       "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
@@ -40601,6 +41860,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:140:FastSRGBToLinear",
       "callsiteId": "callsite:<CORE>/ShaderLibrary/Color.hlsl:142:18:FastSRGBToLinear",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:140:7:FastSRGBToLinear",
+      "resolvedOverloadKey": "h6bd32e3d",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:140:7:FastSRGBToLinear:63:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:140:7:FastSRGBToLinear",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "FastSRGBToLinear",
+      "range": {
+        "start": {
+          "line": 63,
+          "col": 12
+        },
+        "end": {
+          "line": 63,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:60:GetSRGBToLinear",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:63:12:FastSRGBToLinear",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:140:7:FastSRGBToLinear",
       "resolvedOverloadKey": "h6bd32e3d",
       "branchState": "unknown"
@@ -40882,6 +42164,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:155:7:FastLinearToSRGB:72:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:155:7:FastLinearToSRGB",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "FastLinearToSRGB",
+      "range": {
+        "start": {
+          "line": 72,
+          "col": 12
+        },
+        "end": {
+          "line": 72,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:69:GetLinearToSRGB",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:72:12:FastLinearToSRGB",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:155:7:FastLinearToSRGB",
+      "resolvedOverloadKey": "hb9a1fafb",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:155:30:c",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:155:30:c",
       "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
@@ -40969,6 +42274,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:160:FastLinearToSRGB",
       "callsiteId": "callsite:<CORE>/ShaderLibrary/Color.hlsl:162:18:FastLinearToSRGB",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:160:7:FastLinearToSRGB",
+      "resolvedOverloadKey": "ha2bc16f9",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:160:7:FastLinearToSRGB:81:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:160:7:FastLinearToSRGB",
+      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
+      "name": "FastLinearToSRGB",
+      "range": {
+        "start": {
+          "line": 81,
+          "col": 12
+        },
+        "end": {
+          "line": 81,
+          "col": 28
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:78:GetLinearToSRGB",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:81:12:FastLinearToSRGB",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:160:7:FastLinearToSRGB",
       "resolvedOverloadKey": "ha2bc16f9",
       "branchState": "unknown"
@@ -41315,1478 +42643,6 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:172:Luminance",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:172:22:linearRgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Luminance",
-      "range": {
-        "start": {
-          "line": 178,
-          "col": 6
-        },
-        "end": {
-          "line": 178,
-          "col": 15
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:178:Luminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "resolvedOverloadKey": "h429847e5",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance:180:12:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Luminance",
-      "range": {
-        "start": {
-          "line": 180,
-          "col": 12
-        },
-        "end": {
-          "line": 180,
-          "col": 21
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:178:Luminance",
-      "callsiteId": "callsite:<CORE>/ShaderLibrary/Color.hlsl:180:12:Luminance",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "resolvedOverloadKey": "h429847e5",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance:196:36:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
-      "name": "Luminance",
-      "range": {
-        "start": {
-          "line": 196,
-          "col": 36
-        },
-        "end": {
-          "line": 196,
-          "col": 45
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:141:CalculateDebugColorValidationSettings",
-      "callsiteId": "callsite:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:196:36:Luminance",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "resolvedOverloadKey": "h429847e5",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance:178:17:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "name": "Luminance",
-      "range": {
-        "start": {
-          "line": 178,
-          "col": 17
-        },
-        "end": {
-          "line": 178,
-          "col": 26
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:169:ApplyGrain",
-      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:178:17:Luminance",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:178:6:Luminance",
-      "resolvedOverloadKey": "h429847e5",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:178:22:linearRgba",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:178:22:linearRgba",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "linearRgba",
-      "range": {
-        "start": {
-          "line": 178,
-          "col": 22
-        },
-        "end": {
-          "line": 178,
-          "col": 32
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:178:Luminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:178:22:linearRgba",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:178:22:linearRgba:180:22:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:178:22:linearRgba",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "linearRgba",
-      "range": {
-        "start": {
-          "line": 180,
-          "col": 22
-        },
-        "end": {
-          "line": 180,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:178:Luminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:178:22:linearRgba",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:183:6:AcesLuminance",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:183:6:AcesLuminance",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "AcesLuminance",
-      "range": {
-        "start": {
-          "line": 183,
-          "col": 6
-        },
-        "end": {
-          "line": 183,
-          "col": 19
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:183:AcesLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:183:6:AcesLuminance",
-      "resolvedOverloadKey": "h50737215",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:183:6:AcesLuminance:45:12:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:183:6:AcesLuminance",
-      "fileId": "<URP>/Shaders/PostProcessing/Common.hlsl",
-      "name": "AcesLuminance",
-      "range": {
-        "start": {
-          "line": 45,
-          "col": 12
-        },
-        "end": {
-          "line": 45,
-          "col": 25
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/Common.hlsl:42:GetLuminance",
-      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/Common.hlsl:45:12:AcesLuminance",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:183:6:AcesLuminance",
-      "resolvedOverloadKey": "h50737215",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:183:26:linearRgb",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:183:26:linearRgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "linearRgb",
-      "range": {
-        "start": {
-          "line": 183,
-          "col": 26
-        },
-        "end": {
-          "line": 183,
-          "col": 35
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:183:AcesLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:183:26:linearRgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:183:26:linearRgb:185:16:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:183:26:linearRgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "linearRgb",
-      "range": {
-        "start": {
-          "line": 185,
-          "col": 16
-        },
-        "end": {
-          "line": 185,
-          "col": 25
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:183:AcesLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:183:26:linearRgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:188:6:AcesLuminance",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:188:6:AcesLuminance",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "AcesLuminance",
-      "range": {
-        "start": {
-          "line": 188,
-          "col": 6
-        },
-        "end": {
-          "line": 188,
-          "col": 19
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:188:AcesLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:188:6:AcesLuminance",
-      "resolvedOverloadKey": "h93a7fb51",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:188:6:AcesLuminance:190:12:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:188:6:AcesLuminance",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "AcesLuminance",
-      "range": {
-        "start": {
-          "line": 190,
-          "col": 12
-        },
-        "end": {
-          "line": 190,
-          "col": 25
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:188:AcesLuminance",
-      "callsiteId": "callsite:<CORE>/ShaderLibrary/Color.hlsl:190:12:AcesLuminance",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:188:6:AcesLuminance",
-      "resolvedOverloadKey": "h93a7fb51",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:188:26:linearRgba",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:188:26:linearRgba",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "linearRgba",
-      "range": {
-        "start": {
-          "line": 188,
-          "col": 26
-        },
-        "end": {
-          "line": 188,
-          "col": 36
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:188:AcesLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:188:26:linearRgba",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:188:26:linearRgba:190:26:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:188:26:linearRgba",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "linearRgba",
-      "range": {
-        "start": {
-          "line": 190,
-          "col": 26
-        },
-        "end": {
-          "line": 190,
-          "col": 36
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:188:AcesLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:188:26:linearRgba",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:197:6:ScotopicLuminance",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:197:6:ScotopicLuminance",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "ScotopicLuminance",
-      "range": {
-        "start": {
-          "line": 197,
-          "col": 6
-        },
-        "end": {
-          "line": 197,
-          "col": 23
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:197:6:ScotopicLuminance",
-      "resolvedOverloadKey": "hc30b1731",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "xyzRgb",
-      "range": {
-        "start": {
-          "line": 197,
-          "col": 30
-        },
-        "end": {
-          "line": 197,
-          "col": 36
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb:199:14:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "xyzRgb",
-      "range": {
-        "start": {
-          "line": 199,
-          "col": 14
-        },
-        "end": {
-          "line": 199,
-          "col": 20
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb:200:14:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "xyzRgb",
-      "range": {
-        "start": {
-          "line": 200,
-          "col": 14
-        },
-        "end": {
-          "line": 200,
-          "col": 20
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb:201:14:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "xyzRgb",
-      "range": {
-        "start": {
-          "line": 201,
-          "col": 14
-        },
-        "end": {
-          "line": 201,
-          "col": 20
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:197:30:xyzRgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:199:10:X",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:199:10:X",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "X",
-      "range": {
-        "start": {
-          "line": 199,
-          "col": 10
-        },
-        "end": {
-          "line": 199,
-          "col": 11
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:199:10:X",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:199:10:X:202:41:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:199:10:X",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "X",
-      "range": {
-        "start": {
-          "line": 202,
-          "col": 41
-        },
-        "end": {
-          "line": 202,
-          "col": 42
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:199:10:X",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 200,
-          "col": 10
-        },
-        "end": {
-          "line": 200,
-          "col": 11
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y:202:12:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 202,
-          "col": 12
-        },
-        "end": {
-          "line": 202,
-          "col": 13
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y:202:32:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 202,
-          "col": 32
-        },
-        "end": {
-          "line": 202,
-          "col": 33
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:200:10:Y",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:201:10:Z",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:201:10:Z",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Z",
-      "range": {
-        "start": {
-          "line": 201,
-          "col": 10
-        },
-        "end": {
-          "line": 201,
-          "col": 11
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:201:10:Z",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:201:10:Z:202:36:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:201:10:Z",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Z",
-      "range": {
-        "start": {
-          "line": 202,
-          "col": 36
-        },
-        "end": {
-          "line": 202,
-          "col": 37
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:197:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:201:10:Z",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:205:6:ScotopicLuminance",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:205:6:ScotopicLuminance",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "ScotopicLuminance",
-      "range": {
-        "start": {
-          "line": 205,
-          "col": 6
-        },
-        "end": {
-          "line": 205,
-          "col": 23
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:205:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:205:6:ScotopicLuminance",
-      "resolvedOverloadKey": "h8ee286a7",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:205:6:ScotopicLuminance:207:12:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:205:6:ScotopicLuminance",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "ScotopicLuminance",
-      "range": {
-        "start": {
-          "line": 207,
-          "col": 12
-        },
-        "end": {
-          "line": 207,
-          "col": 29
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:205:ScotopicLuminance",
-      "callsiteId": "callsite:<CORE>/ShaderLibrary/Color.hlsl:207:12:ScotopicLuminance",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:205:6:ScotopicLuminance",
-      "resolvedOverloadKey": "h8ee286a7",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:205:30:xyzRgba",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:205:30:xyzRgba",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "xyzRgba",
-      "range": {
-        "start": {
-          "line": 205,
-          "col": 30
-        },
-        "end": {
-          "line": 205,
-          "col": 37
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:205:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:205:30:xyzRgba",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:205:30:xyzRgba:207:30:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:205:30:xyzRgba",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "xyzRgba",
-      "range": {
-        "start": {
-          "line": 207,
-          "col": 30
-        },
-        "end": {
-          "line": 207,
-          "col": 37
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:205:ScotopicLuminance",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:205:30:xyzRgba",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "RGBToYCoCg",
-      "range": {
-        "start": {
-          "line": 214,
-          "col": 7
-        },
-        "end": {
-          "line": 214,
-          "col": 17
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "resolvedOverloadKey": "h87f76f38",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg:127:27:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "fileId": "<URP>/Shaders/PostProcessing/TemporalAA.hlsl",
-      "name": "RGBToYCoCg",
-      "range": {
-        "start": {
-          "line": 127,
-          "col": 27
-        },
-        "end": {
-          "line": 127,
-          "col": 37
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/TemporalAA.hlsl:123:SceneToWorkingSpace",
-      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/TemporalAA.hlsl:127:27:RGBToYCoCg",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "resolvedOverloadKey": "h87f76f38",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg:265:26:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "fileId": "<URP>/Shaders/PostProcessing/TemporalAA.hlsl",
-      "name": "RGBToYCoCg",
-      "range": {
-        "start": {
-          "line": 265,
-          "col": 26
-        },
-        "end": {
-          "line": 265,
-          "col": 36
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/TemporalAA.hlsl:251:FilterColor",
-      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/TemporalAA.hlsl:265:26:RGBToYCoCg",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:214:7:RGBToYCoCg",
-      "resolvedOverloadKey": "h87f76f38",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 214,
-          "col": 24
-        },
-        "end": {
-          "line": 214,
-          "col": 27
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb:217:19:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 217,
-          "col": 19
-        },
-        "end": {
-          "line": 217,
-          "col": 22
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb:218:19:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 218,
-          "col": 19
-        },
-        "end": {
-          "line": 218,
-          "col": 22
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb:219:19:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 219,
-          "col": 19
-        },
-        "end": {
-          "line": 219,
-          "col": 22
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:214:24:rgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 216,
-          "col": 11
-        },
-        "end": {
-          "line": 216,
-          "col": 16
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg:217:5:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 217,
-          "col": 5
-        },
-        "end": {
-          "line": 217,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg:218:5:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 218,
-          "col": 5
-        },
-        "end": {
-          "line": 218,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg:219:5:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 219,
-          "col": 5
-        },
-        "end": {
-          "line": 219,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg:221:12:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 221,
-          "col": 12
-        },
-        "end": {
-          "line": 221,
-          "col": 17
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:214:RGBToYCoCg",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:216:11:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCgToRGB",
-      "range": {
-        "start": {
-          "line": 224,
-          "col": 7
-        },
-        "end": {
-          "line": 224,
-          "col": 17
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "resolvedOverloadKey": "h4cea8e54",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB:137:32:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "fileId": "<URP>/Shaders/PostProcessing/TemporalAA.hlsl",
-      "name": "YCoCgToRGB",
-      "range": {
-        "start": {
-          "line": 137,
-          "col": 32
-        },
-        "end": {
-          "line": 137,
-          "col": 42
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/TemporalAA.hlsl:134:WorkingSpaceToScene",
-      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/TemporalAA.hlsl:137:32:YCoCgToRGB",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/Color.hlsl:224:7:YCoCgToRGB",
-      "resolvedOverloadKey": "h4cea8e54",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 224,
-          "col": 24
-        },
-        "end": {
-          "line": 224,
-          "col": 29
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg:226:14:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 226,
-          "col": 14
-        },
-        "end": {
-          "line": 226,
-          "col": 19
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg:227:15:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 227,
-          "col": 15
-        },
-        "end": {
-          "line": 227,
-          "col": 20
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg:228:15:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "YCoCg",
-      "range": {
-        "start": {
-          "line": 228,
-          "col": 15
-        },
-        "end": {
-          "line": 228,
-          "col": 20
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/Color.hlsl:224:24:YCoCg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 226,
-          "col": 10
-        },
-        "end": {
-          "line": 226,
-          "col": 11
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y:231:13:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 231,
-          "col": 13
-        },
-        "end": {
-          "line": 231,
-          "col": 14
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y:232:13:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 232,
-          "col": 13
-        },
-        "end": {
-          "line": 232,
-          "col": 14
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y:233:13:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Y",
-      "range": {
-        "start": {
-          "line": 233,
-          "col": 13
-        },
-        "end": {
-          "line": 233,
-          "col": 14
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:226:10:Y",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Co",
-      "range": {
-        "start": {
-          "line": 227,
-          "col": 10
-        },
-        "end": {
-          "line": 227,
-          "col": 12
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co:231:17:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Co",
-      "range": {
-        "start": {
-          "line": 231,
-          "col": 17
-        },
-        "end": {
-          "line": 231,
-          "col": 19
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co:233:17:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Co",
-      "range": {
-        "start": {
-          "line": 233,
-          "col": 17
-        },
-        "end": {
-          "line": 233,
-          "col": 19
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:227:10:Co",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Cg",
-      "range": {
-        "start": {
-          "line": 228,
-          "col": 10
-        },
-        "end": {
-          "line": 228,
-          "col": 12
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg:231:22:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Cg",
-      "range": {
-        "start": {
-          "line": 231,
-          "col": 22
-        },
-        "end": {
-          "line": 231,
-          "col": 24
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg:232:17:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Cg",
-      "range": {
-        "start": {
-          "line": 232,
-          "col": 17
-        },
-        "end": {
-          "line": 232,
-          "col": 19
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg:233:22:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "Cg",
-      "range": {
-        "start": {
-          "line": 233,
-          "col": 22
-        },
-        "end": {
-          "line": 233,
-          "col": 24
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:228:10:Cg",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 230,
-          "col": 11
-        },
-        "end": {
-          "line": 230,
-          "col": 14
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb:231:5:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 231,
-          "col": 5
-        },
-        "end": {
-          "line": 231,
-          "col": 8
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb:232:5:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 232,
-          "col": 5
-        },
-        "end": {
-          "line": 232,
-          "col": 8
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb:233:5:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 233,
-          "col": 5
-        },
-        "end": {
-          "line": 233,
-          "col": 8
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb:235:12:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
-      "fileId": "<CORE>/ShaderLibrary/Color.hlsl",
-      "name": "rgb",
-      "range": {
-        "start": {
-          "line": 235,
-          "col": 12
-        },
-        "end": {
-          "line": 235,
-          "col": 15
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/Color.hlsl:224:YCoCgToRGB",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/Color.hlsl:230:11:rgb",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

@@ -1,13 +1,13 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T22:05:47.097Z",
+  "generatedAt": "2026-03-12T01:48:57.509Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-12T07:05",
+  "buildVersion": "2026-03-12T10:48",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "value",
   "chunkKey": "value-0001",
-  "symbolCount": 243,
-  "referenceCount": 1545,
+  "symbolCount": 233,
+  "referenceCount": 1547,
   "symbols": [
     {
       "symbolId": "builtin:intrinsic:pow",
@@ -7686,336 +7686,6 @@
       "hover": "",
       "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
       "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:770:6:roll_white_fwd",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/ACES.hlsl:t:784:16",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "variable",
-      "name": "t",
-      "range": {
-        "start": {
-          "line": 784,
-          "col": 16
-        },
-        "end": {
-          "line": 784,
-          "col": 17
-        }
-      },
-      "detail": "const half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:770:6:roll_white_fwd",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/ACES.hlsl:o:785:10",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "variable",
-      "name": "o",
-      "range": {
-        "start": {
-          "line": 785,
-          "col": 10
-        },
-        "end": {
-          "line": 785,
-          "col": 11
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:770:6:roll_white_fwd",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "symbolKey": "function:<CORE>/ShaderLibrary/ACES.hlsl:linear_to_bt1886:half3 linear_to_bt1886(half3 x, half gamma, half Lw, half Lb)",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "function",
-      "name": "linear_to_bt1886",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 7
-        },
-        "end": {
-          "line": 795,
-          "col": 23
-        }
-      },
-      "detail": "half3",
-      "signature": "half3 linear_to_bt1886(half3 x, half gamma, half Lw, half Lb)",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "containerSymbolId": null,
-      "overloadGroupId": "ovl:<CORE>/ShaderLibrary/ACES.hlsl:linear_to_bt1886",
-      "signatureHash": "h2f60adee",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/ACES.hlsl:linear_to_bt1886:x:795",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "parameter",
-      "name": "x",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 30
-        },
-        "end": {
-          "line": 795,
-          "col": 31
-        }
-      },
-      "detail": "half3",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half3",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/ACES.hlsl:linear_to_bt1886:gamma:795",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "parameter",
-      "name": "gamma",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 38
-        },
-        "end": {
-          "line": 795,
-          "col": 43
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:50:Lw",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/ACES.hlsl:linear_to_bt1886:Lw:795",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "parameter",
-      "name": "Lw",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 50
-        },
-        "end": {
-          "line": 795,
-          "col": 52
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:59:Lb",
-      "symbolKey": "parameter:<CORE>/ShaderLibrary/ACES.hlsl:linear_to_bt1886:Lb:795",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "parameter",
-      "name": "Lb",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 59
-        },
-        "end": {
-          "line": 795,
-          "col": 61
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/ACES.hlsl:invgamma:803:10",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "variable",
-      "name": "invgamma",
-      "range": {
-        "start": {
-          "line": 803,
-          "col": 10
-        },
-        "end": {
-          "line": 803,
-          "col": 18
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/ACES.hlsl:p_Lw:804:10",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "variable",
-      "name": "p_Lw",
-      "range": {
-        "start": {
-          "line": 804,
-          "col": 10
-        },
-        "end": {
-          "line": 804,
-          "col": 14
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "overloadGroupId": null,
-      "signatureHash": null,
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:half",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "symbolKey": "variable:<CORE>/ShaderLibrary/ACES.hlsl:p_Lb:805:10",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "kind": "variable",
-      "name": "p_Lb",
-      "range": {
-        "start": {
-          "line": 805,
-          "col": 10
-        },
-        "end": {
-          "line": 805,
-          "col": 14
-        }
-      },
-      "detail": "half",
-      "signature": "",
-      "hover": "",
-      "scopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "containerSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
       "overloadGroupId": null,
       "signatureHash": null,
       "stageMask": [
@@ -25235,6 +24905,75 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc:253:9:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "ACES_to_ACEScc",
+      "range": {
+        "start": {
+          "line": 253,
+          "col": 9
+        },
+        "end": {
+          "line": 253,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:240:ACES_to_ACEScc",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:253:9:ACES_to_ACEScc",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc",
+      "resolvedOverloadKey": "h11a53533",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc:254:9:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "ACES_to_ACEScc",
+      "range": {
+        "start": {
+          "line": 254,
+          "col": 9
+        },
+        "end": {
+          "line": 254,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:240:ACES_to_ACEScc",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:254:9:ACES_to_ACEScc",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc",
+      "resolvedOverloadKey": "h11a53533",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc:255:9:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "ACES_to_ACEScc",
+      "range": {
+        "start": {
+          "line": 255,
+          "col": 9
+        },
+        "end": {
+          "line": 255,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:240:ACES_to_ACEScc",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:255:9:ACES_to_ACEScc",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc",
+      "resolvedOverloadKey": "h11a53533",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc:83:31:call",
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:224:6:ACES_to_ACEScc",
       "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
@@ -25879,6 +25618,75 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES:282:9:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "ACEScc_to_ACES",
+      "range": {
+        "start": {
+          "line": 282,
+          "col": 9
+        },
+        "end": {
+          "line": 282,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:279:ACEScc_to_ACES",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:282:9:ACEScc_to_ACES",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES",
+      "resolvedOverloadKey": "h4fbeadef",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES:283:9:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "ACEScc_to_ACES",
+      "range": {
+        "start": {
+          "line": 283,
+          "col": 9
+        },
+        "end": {
+          "line": 283,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:279:ACEScc_to_ACES",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:283:9:ACEScc_to_ACES",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES",
+      "resolvedOverloadKey": "h4fbeadef",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES:284:9:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "ACEScc_to_ACES",
+      "range": {
+        "start": {
+          "line": 284,
+          "col": 9
+        },
+        "end": {
+          "line": 284,
+          "col": 23
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:279:ACEScc_to_ACES",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:284:9:ACEScc_to_ACES",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES",
+      "resolvedOverloadKey": "h4fbeadef",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES:91:42:call",
       "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:268:6:ACEScc_to_ACES",
       "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
@@ -26104,6 +25912,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:279:ACEScc_to_ACES",
       "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:284:9:ACEScc_to_ACES",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:279:7:ACEScc_to_ACES",
+      "resolvedOverloadKey": "heec6c541",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:279:7:ACEScc_to_ACES:91:42:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:279:7:ACEScc_to_ACES",
+      "fileId": "<URP>/Shaders/PostProcessing/LutBuilderHdr.shader",
+      "name": "ACEScc_to_ACES",
+      "range": {
+        "start": {
+          "line": 91,
+          "col": 42
+        },
+        "end": {
+          "line": 91,
+          "col": 56
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:71:ColorGrade",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/LutBuilderHdr.shader:91:42:ACEScc_to_ACES",
       "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:279:7:ACEScc_to_ACES",
       "resolvedOverloadKey": "heec6c541",
       "branchState": "unknown"
@@ -34596,6 +34427,719 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:655:12:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 655,
+          "col": 12
+        },
+        "end": {
+          "line": 655,
+          "col": 35
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:653:segmented_spline_c9_fwd",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:655:12:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:869:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 869,
+          "col": 17
+        },
+        "end": {
+          "line": 869,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:860:ODT_RGBmonitor_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:869:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:870:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 870,
+          "col": 17
+        },
+        "end": {
+          "line": 870,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:860:ODT_RGBmonitor_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:870:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:871:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 871,
+          "col": 17
+        },
+        "end": {
+          "line": 871,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:860:ODT_RGBmonitor_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:871:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:969:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 969,
+          "col": 17
+        },
+        "end": {
+          "line": 969,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:960:ODT_RGBmonitor_D60sim_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:969:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:970:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 970,
+          "col": 17
+        },
+        "end": {
+          "line": 970,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:960:ODT_RGBmonitor_D60sim_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:970:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:971:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 971,
+          "col": 17
+        },
+        "end": {
+          "line": 971,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:960:ODT_RGBmonitor_D60sim_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:971:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1081:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1081,
+          "col": 17
+        },
+        "end": {
+          "line": 1081,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1072:ODT_Rec709_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1081:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1082:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1082,
+          "col": 17
+        },
+        "end": {
+          "line": 1082,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1072:ODT_Rec709_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1082:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1083:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1083,
+          "col": 17
+        },
+        "end": {
+          "line": 1083,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1072:ODT_Rec709_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1083:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1175:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1175,
+          "col": 17
+        },
+        "end": {
+          "line": 1175,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1166:ODT_Rec709_D60sim_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1175:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1176:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1176,
+          "col": 17
+        },
+        "end": {
+          "line": 1176,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1166:ODT_Rec709_D60sim_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1176:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1177:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1177,
+          "col": 17
+        },
+        "end": {
+          "line": 1177,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1166:ODT_Rec709_D60sim_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1177:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1287:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1287,
+          "col": 17
+        },
+        "end": {
+          "line": 1287,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1278:ODT_Rec2020_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1287:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1288:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1288,
+          "col": 17
+        },
+        "end": {
+          "line": 1288,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1278:ODT_Rec2020_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1288:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1289:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1289,
+          "col": 17
+        },
+        "end": {
+          "line": 1289,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1278:ODT_Rec2020_100nits_dim",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1289:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1371:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1371,
+          "col": 17
+        },
+        "end": {
+          "line": 1371,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1362:ODT_P3DCI_48nits",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1371:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1372:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1372,
+          "col": 17
+        },
+        "end": {
+          "line": 1372,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1362:ODT_P3DCI_48nits",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1372:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1373:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1373,
+          "col": 17
+        },
+        "end": {
+          "line": 1373,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1362:ODT_P3DCI_48nits",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1373:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1443:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1443,
+          "col": 17
+        },
+        "end": {
+          "line": 1443,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1434:ODT_Rec2020_1000nits_ToLinear",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1443:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1444:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1444,
+          "col": 17
+        },
+        "end": {
+          "line": 1444,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1434:ODT_Rec2020_1000nits_ToLinear",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1444:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1445:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1445,
+          "col": 17
+        },
+        "end": {
+          "line": 1445,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1434:ODT_Rec2020_1000nits_ToLinear",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1445:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1479:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1479,
+          "col": 17
+        },
+        "end": {
+          "line": 1479,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1470:ODT_1000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1479:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1480:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1480,
+          "col": 17
+        },
+        "end": {
+          "line": 1480,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1470:ODT_1000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1480:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1481:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1481,
+          "col": 17
+        },
+        "end": {
+          "line": 1481,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1470:ODT_1000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1481:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1495:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1495,
+          "col": 17
+        },
+        "end": {
+          "line": 1495,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1486:ODT_2000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1495:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1496:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1496,
+          "col": 17
+        },
+        "end": {
+          "line": 1496,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1486:ODT_2000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1496:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1497:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1497,
+          "col": 17
+        },
+        "end": {
+          "line": 1497,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1486:ODT_2000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1497:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1511:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1511,
+          "col": 17
+        },
+        "end": {
+          "line": 1511,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1502:ODT_4000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1511:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1512:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1512,
+          "col": 17
+        },
+        "end": {
+          "line": 1512,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1502:ODT_4000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1512:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd:1513:17:call",
+      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
+      "name": "segmented_spline_c9_fwd",
+      "range": {
+        "start": {
+          "line": 1513,
+          "col": 17
+        },
+        "end": {
+          "line": 1513,
+          "col": 40
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1502:ODT_4000nits_ToAP1",
+      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1513:17:segmented_spline_c9_fwd",
+      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:537:6:segmented_spline_c9_fwd",
+      "resolvedOverloadKey": "haadd7165",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:537:35:x",
       "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:537:35:x",
       "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
@@ -42734,834 +43278,6 @@
       "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:783:16:c",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "t",
-      "range": {
-        "start": {
-          "line": 784,
-          "col": 16
-        },
-        "end": {
-          "line": 784,
-          "col": 17
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t:786:9:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "t",
-      "range": {
-        "start": {
-          "line": 786,
-          "col": 9
-        },
-        "end": {
-          "line": 786,
-          "col": 10
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t:787:15:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "t",
-      "range": {
-        "start": {
-          "line": 787,
-          "col": 15
-        },
-        "end": {
-          "line": 787,
-          "col": 16
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t:788:14:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "t",
-      "range": {
-        "start": {
-          "line": 788,
-          "col": 14
-        },
-        "end": {
-          "line": 788,
-          "col": 15
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t:791:16:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "t",
-      "range": {
-        "start": {
-          "line": 791,
-          "col": 16
-        },
-        "end": {
-          "line": 791,
-          "col": 17
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t:791:29:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "t",
-      "range": {
-        "start": {
-          "line": 791,
-          "col": 29
-        },
-        "end": {
-          "line": 791,
-          "col": 30
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:784:16:t",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "o",
-      "range": {
-        "start": {
-          "line": 785,
-          "col": 10
-        },
-        "end": {
-          "line": 785,
-          "col": 11
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o:787:9:write",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "o",
-      "range": {
-        "start": {
-          "line": 787,
-          "col": 9
-        },
-        "end": {
-          "line": 787,
-          "col": 10
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o:789:9:write",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "o",
-      "range": {
-        "start": {
-          "line": 789,
-          "col": 9
-        },
-        "end": {
-          "line": 789,
-          "col": 10
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o:791:9:write",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "o",
-      "range": {
-        "start": {
-          "line": 791,
-          "col": 9
-        },
-        "end": {
-          "line": 791,
-          "col": 10
-        }
-      },
-      "refKind": "write",
-      "accessMode": "write",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o:792:12:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "o",
-      "range": {
-        "start": {
-          "line": 792,
-          "col": 12
-        },
-        "end": {
-          "line": 792,
-          "col": 13
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:770:roll_white_fwd",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:785:10:o",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "linear_to_bt1886",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 7
-        },
-        "end": {
-          "line": 795,
-          "col": 23
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "resolvedOverloadKey": "h2f60adee",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886:1113:22:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "linear_to_bt1886",
-      "range": {
-        "start": {
-          "line": 1113,
-          "col": 22
-        },
-        "end": {
-          "line": 1113,
-          "col": 38
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1072:ODT_Rec709_100nits_dim",
-      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1113:22:linear_to_bt1886",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "resolvedOverloadKey": "h2f60adee",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886:1223:22:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "linear_to_bt1886",
-      "range": {
-        "start": {
-          "line": 1223,
-          "col": 22
-        },
-        "end": {
-          "line": 1223,
-          "col": 38
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1166:ODT_Rec709_D60sim_100nits_dim",
-      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1223:22:linear_to_bt1886",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "resolvedOverloadKey": "h2f60adee",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886:1319:22:call",
-      "symbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "linear_to_bt1886",
-      "range": {
-        "start": {
-          "line": 1319,
-          "col": 22
-        },
-        "end": {
-          "line": 1319,
-          "col": 38
-        }
-      },
-      "refKind": "call",
-      "accessMode": "call",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:1278:ODT_Rec2020_100nits_dim",
-      "callsiteId": "callsite:<CORE>/ShaderLibrary/ACES.hlsl:1319:22:linear_to_bt1886",
-      "resolvedSymbolId": "symv2gen:function:<CORE>/ShaderLibrary/ACES.hlsl:795:7:linear_to_bt1886",
-      "resolvedOverloadKey": "h2f60adee",
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "x",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 30
-        },
-        "end": {
-          "line": 795,
-          "col": 31
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x:799:20:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "x",
-      "range": {
-        "start": {
-          "line": 799,
-          "col": 20
-        },
-        "end": {
-          "line": 799,
-          "col": 21
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x:808:23:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "x",
-      "range": {
-        "start": {
-          "line": 808,
-          "col": 23
-        },
-        "end": {
-          "line": 808,
-          "col": 24
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:30:x",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "gamma",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 38
-        },
-        "end": {
-          "line": 795,
-          "col": 43
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma:803:27:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "gamma",
-      "range": {
-        "start": {
-          "line": 803,
-          "col": 27
-        },
-        "end": {
-          "line": 803,
-          "col": 32
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma:806:32:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "gamma",
-      "range": {
-        "start": {
-          "line": 806,
-          "col": 32
-        },
-        "end": {
-          "line": 806,
-          "col": 37
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:38:gamma",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:50:Lw",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:50:Lw",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "Lw",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 50
-        },
-        "end": {
-          "line": 795,
-          "col": 52
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:50:Lw",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:50:Lw:804:21:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:50:Lw",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "Lw",
-      "range": {
-        "start": {
-          "line": 804,
-          "col": 21
-        },
-        "end": {
-          "line": 804,
-          "col": 23
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:50:Lw",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:59:Lb",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:59:Lb",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "Lb",
-      "range": {
-        "start": {
-          "line": 795,
-          "col": 59
-        },
-        "end": {
-          "line": 795,
-          "col": 61
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:59:Lb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:59:Lb:805:21:read",
-      "symbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:59:Lb",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "Lb",
-      "range": {
-        "start": {
-          "line": 805,
-          "col": 21
-        },
-        "end": {
-          "line": 805,
-          "col": 23
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:parameter:<CORE>/ShaderLibrary/ACES.hlsl:795:59:Lb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "invgamma",
-      "range": {
-        "start": {
-          "line": 803,
-          "col": 10
-        },
-        "end": {
-          "line": 803,
-          "col": 18
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma:804:25:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "invgamma",
-      "range": {
-        "start": {
-          "line": 804,
-          "col": 25
-        },
-        "end": {
-          "line": 804,
-          "col": 33
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma:805:25:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "invgamma",
-      "range": {
-        "start": {
-          "line": 805,
-          "col": 25
-        },
-        "end": {
-          "line": 805,
-          "col": 33
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma:808:36:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "invgamma",
-      "range": {
-        "start": {
-          "line": 808,
-          "col": 36
-        },
-        "end": {
-          "line": 808,
-          "col": 44
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:803:10:invgamma",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "p_Lw",
-      "range": {
-        "start": {
-          "line": 804,
-          "col": 10
-        },
-        "end": {
-          "line": 804,
-          "col": 14
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw:806:19:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "p_Lw",
-      "range": {
-        "start": {
-          "line": 806,
-          "col": 19
-        },
-        "end": {
-          "line": 806,
-          "col": 23
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw:807:23:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "p_Lw",
-      "range": {
-        "start": {
-          "line": 807,
-          "col": 23
-        },
-        "end": {
-          "line": 807,
-          "col": 27
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:804:10:p_Lw",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "p_Lb",
-      "range": {
-        "start": {
-          "line": 805,
-          "col": 10
-        },
-        "end": {
-          "line": 805,
-          "col": 14
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb:806:26:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "p_Lb",
-      "range": {
-        "start": {
-          "line": 806,
-          "col": 26
-        },
-        "end": {
-          "line": 806,
-          "col": 30
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb:807:16:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "p_Lb",
-      "range": {
-        "start": {
-          "line": 807,
-          "col": 16
-        },
-        "end": {
-          "line": 807,
-          "col": 20
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:use:symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb:807:30:read",
-      "symbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
-      "fileId": "<CORE>/ShaderLibrary/ACES.hlsl",
-      "name": "p_Lb",
-      "range": {
-        "start": {
-          "line": 807,
-          "col": 30
-        },
-        "end": {
-          "line": 807,
-          "col": 34
-        }
-      },
-      "refKind": "read",
-      "accessMode": "read",
-      "contextScopeId": "scope:function:<CORE>/ShaderLibrary/ACES.hlsl:795:linear_to_bt1886",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:variable:<CORE>/ShaderLibrary/ACES.hlsl:805:10:p_Lb",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

@@ -1,14 +1,542 @@
 {
   "schemaVersion": "4.0",
-  "generatedAt": "2026-03-11T22:05:47.097Z",
+  "generatedAt": "2026-03-12T01:48:57.509Z",
   "versionDir": "urp-17.3.0",
-  "buildVersion": "2026-03-12T07:05",
+  "buildVersion": "2026-03-12T10:48",
   "kind": "shader-viewer-domain-chunk-v4",
   "domain": "macro",
   "chunkKey": "macro-0004",
-  "symbolCount": 429,
-  "referenceCount": 926,
+  "symbolCount": 435,
+  "referenceCount": 948,
   "symbols": [
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:31:9:LOG2_E",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:LOG2_E",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "LOG2_E",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 15
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define LOG2_E      1.44269504088896340736",
+      "hover": "#define LOG2_E      1.44269504088896340736",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "hc543821a",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:32:9:INV_SQRT2",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:INV_SQRT2",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "INV_SQRT2",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 18
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define INV_SQRT2   0.70710678118654752440",
+      "hover": "#define INV_SQRT2   0.70710678118654752440",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h79caa50c",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:33:9:PI_DIV_FOUR",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:PI_DIV_FOUR",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "PI_DIV_FOUR",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 9
+        },
+        "end": {
+          "line": 33,
+          "col": 20
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define PI_DIV_FOUR 0.78539816339744830961",
+      "hover": "#define PI_DIV_FOUR 0.78539816339744830961",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h464c2791",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:35:9:MILLIMETERS_PER_METER",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:MILLIMETERS_PER_METER",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "MILLIMETERS_PER_METER",
+      "range": {
+        "start": {
+          "line": 35,
+          "col": 9
+        },
+        "end": {
+          "line": 35,
+          "col": 30
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define MILLIMETERS_PER_METER 1000",
+      "hover": "#define MILLIMETERS_PER_METER 1000",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h4de4d69",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:36:9:METERS_PER_MILLIMETER",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:METERS_PER_MILLIMETER",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "METERS_PER_MILLIMETER",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 9
+        },
+        "end": {
+          "line": 36,
+          "col": 30
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define METERS_PER_MILLIMETER rcp(MILLIMETERS_PER_METER)",
+      "hover": "#define METERS_PER_MILLIMETER rcp(MILLIMETERS_PER_METER)",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h5e27bf5b",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:37:9:CENTIMETERS_PER_METER",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:CENTIMETERS_PER_METER",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "CENTIMETERS_PER_METER",
+      "range": {
+        "start": {
+          "line": 37,
+          "col": 9
+        },
+        "end": {
+          "line": 37,
+          "col": 30
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define CENTIMETERS_PER_METER 100",
+      "hover": "#define CENTIMETERS_PER_METER 100",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h2db7791f",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:38:9:METERS_PER_CENTIMETER",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:METERS_PER_CENTIMETER",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "METERS_PER_CENTIMETER",
+      "range": {
+        "start": {
+          "line": 38,
+          "col": 9
+        },
+        "end": {
+          "line": 38,
+          "col": 30
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define METERS_PER_CENTIMETER rcp(CENTIMETERS_PER_METER)",
+      "hover": "#define METERS_PER_CENTIMETER rcp(CENTIMETERS_PER_METER)",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "hb3edceb3",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:40:9:FLT_INF",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_INF",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "FLT_INF",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 9
+        },
+        "end": {
+          "line": 40,
+          "col": 16
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define FLT_INF  asfloat(0x7F800000)",
+      "hover": "#define FLT_INF  asfloat(0x7F800000)",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h17025efb",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:41:9:FLT_NAN",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_NAN",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "FLT_NAN",
+      "range": {
+        "start": {
+          "line": 41,
+          "col": 9
+        },
+        "end": {
+          "line": 41,
+          "col": 16
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define FLT_NAN  asfloat(0xffc00000)",
+      "hover": "#define FLT_NAN  asfloat(0xffc00000)",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "hb79db923",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:42:9:FLT_EPS",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_EPS",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "FLT_EPS",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 9
+        },
+        "end": {
+          "line": 42,
+          "col": 16
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define FLT_EPS  5.960464478e-8",
+      "hover": "#define FLT_EPS  5.960464478e-8",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h3277e2bf",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:43:9:FLT_MIN",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_MIN",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "FLT_MIN",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 9
+        },
+        "end": {
+          "line": 43,
+          "col": 16
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define FLT_MIN  1.175494351e-38",
+      "hover": "#define FLT_MIN  1.175494351e-38",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h65815843",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:45:9:FLT_MAX",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:FLT_MAX",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "FLT_MAX",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 9
+        },
+        "end": {
+          "line": 45,
+          "col": 16
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define FLT_MAX  3.402823466e+38",
+      "hover": "#define FLT_MAX  3.402823466e+38",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "hc3c0e0f1",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:47:9:HALF_EPS",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:HALF_EPS",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "HALF_EPS",
+      "range": {
+        "start": {
+          "line": 47,
+          "col": 9
+        },
+        "end": {
+          "line": 47,
+          "col": 17
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define HALF_EPS 4.8828125e-4",
+      "hover": "#define HALF_EPS 4.8828125e-4",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "hb5563a25",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:48:9:HALF_MIN",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:HALF_MIN",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "HALF_MIN",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 9
+        },
+        "end": {
+          "line": 48,
+          "col": 17
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define HALF_MIN 6.103515625e-5",
+      "hover": "#define HALF_MIN 6.103515625e-5",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "hb0b30208",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:49:9:HALF_MIN_SQRT",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:HALF_MIN_SQRT",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "HALF_MIN_SQRT",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 9
+        },
+        "end": {
+          "line": 49,
+          "col": 22
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define HALF_MIN_SQRT 0.0078125",
+      "hover": "#define HALF_MIN_SQRT 0.0078125",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h3d32587d",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
+    {
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:50:9:HALF_MAX",
+      "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:HALF_MAX",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "kind": "macro",
+      "name": "HALF_MAX",
+      "range": {
+        "start": {
+          "line": 50,
+          "col": 9
+        },
+        "end": {
+          "line": 50,
+          "col": 17
+        }
+      },
+      "detail": "#define macro",
+      "signature": "#define HALF_MAX 65504.0",
+      "hover": "#define HALF_MAX 65504.0",
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "containerSymbolId": null,
+      "overloadGroupId": null,
+      "signatureHash": "h611e1ac1",
+      "stageMask": [
+        "any"
+      ],
+      "sourceKind": "generated",
+      "typeRefId": "type:macro",
+      "builtin": false,
+      "guardExpr": null,
+      "branchState": "unknown",
+      "declContext": null
+    },
     {
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:51:9:UINT_MAX",
       "symbolKey": "macro:<CORE>/ShaderLibrary/Macros.hlsl:UINT_MAX",
@@ -13835,339 +14363,377 @@
       "guardExpr": null,
       "branchState": "unknown",
       "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:153:13:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 153,
-          "col": 13
-        },
-        "end": {
-          "line": 153,
-          "col": 47
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_VERTEX_OUTPUT_STEREO float stereoTargetEyeIndexAsBlendIdx0 : BLENDWEIGHT0;",
-      "hover": "#define DEFAULT_UNITY_VERTEX_OUTPUT_STEREO float stereoTargetEyeIndexAsBlendIdx0 : BLENDWEIGHT0;",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hab8c9626",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:154:13:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 154,
-          "col": 13
-        },
-        "end": {
-          "line": 154,
-          "col": 58
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output) output.stereoTargetEyeIndexAsBlendIdx0 = unity_StereoEyeIndex;",
-      "hover": "#define DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output) output.stereoTargetEyeIndexAsBlendIdx0 = unity_StereoEyeIndex;",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h414d8ddd",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:155:13:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 155,
-          "col": 13
-        },
-        "end": {
-          "line": 155,
-          "col": 56
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO(input, output) output.stereoTargetEyeIndexAsBlendIdx0 = input.stereoTargetEyeIndexAsBlendIdx0;",
-      "hover": "#define DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO(input, output) output.stereoTargetEyeIndexAsBlendIdx0 = input.stereoTargetEyeIndexAsBlendIdx0;",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h500c11e9",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:157:17:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "range": {
-        "start": {
-          "line": 157,
-          "col": 17
-        },
-        "end": {
-          "line": 157,
-          "col": 65
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input)",
-      "hover": "#define DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hc0a3d419",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:159:17:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "range": {
-        "start": {
-          "line": 159,
-          "col": 17
-        },
-        "end": {
-          "line": 159,
-          "col": 65
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input) unity_StereoEyeIndex = (uint) input.stereoTargetEyeIndexAsBlendIdx0;",
-      "hover": "#define DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input) unity_StereoEyeIndex = (uint) input.stereoTargetEyeIndexAsBlendIdx0;",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h52ce7523",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:162:13:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 162,
-          "col": 13
-        },
-        "end": {
-          "line": 162,
-          "col": 47
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "hover": "#define DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hde779da0",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:163:13:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 163,
-          "col": 13
-        },
-        "end": {
-          "line": 163,
-          "col": 58
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output)",
-      "hover": "#define DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h54c85f1",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:164:13:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 164,
-          "col": 13
-        },
-        "end": {
-          "line": 164,
-          "col": 56
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO(input, output)",
-      "hover": "#define DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO(input, output)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h6e5fae82",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:165:13:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "range": {
-        "start": {
-          "line": 165,
-          "col": 13
-        },
-        "end": {
-          "line": 165,
-          "col": 61
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#define DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input)",
-      "hover": "#define DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input)",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "hc0a3d419",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
-    },
-    {
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:170:12:UNITY_VERTEX_OUTPUT_STEREO",
-      "symbolKey": "macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:UNITY_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "kind": "macro",
-      "name": "UNITY_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 170,
-          "col": 12
-        },
-        "end": {
-          "line": 170,
-          "col": 38
-        }
-      },
-      "detail": "#define macro",
-      "signature": "#   define UNITY_VERTEX_OUTPUT_STEREO                           DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "hover": "#   define UNITY_VERTEX_OUTPUT_STEREO                           DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "scopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "containerSymbolId": null,
-      "overloadGroupId": null,
-      "signatureHash": "h83fcecdd",
-      "stageMask": [
-        "any"
-      ],
-      "sourceKind": "generated",
-      "typeRefId": "type:macro",
-      "builtin": false,
-      "guardExpr": null,
-      "branchState": "unknown",
-      "declContext": null
     }
   ],
   "references": [
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:31:9:LOG2_E",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:31:9:LOG2_E",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "LOG2_E",
+      "range": {
+        "start": {
+          "line": 31,
+          "col": 9
+        },
+        "end": {
+          "line": 31,
+          "col": 15
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:31:9:LOG2_E",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:32:9:INV_SQRT2",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:32:9:INV_SQRT2",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "INV_SQRT2",
+      "range": {
+        "start": {
+          "line": 32,
+          "col": 9
+        },
+        "end": {
+          "line": 32,
+          "col": 18
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:32:9:INV_SQRT2",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:33:9:PI_DIV_FOUR",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:33:9:PI_DIV_FOUR",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "PI_DIV_FOUR",
+      "range": {
+        "start": {
+          "line": 33,
+          "col": 9
+        },
+        "end": {
+          "line": 33,
+          "col": 20
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:33:9:PI_DIV_FOUR",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:35:9:MILLIMETERS_PER_METER",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:35:9:MILLIMETERS_PER_METER",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "MILLIMETERS_PER_METER",
+      "range": {
+        "start": {
+          "line": 35,
+          "col": 9
+        },
+        "end": {
+          "line": 35,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:35:9:MILLIMETERS_PER_METER",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:36:9:METERS_PER_MILLIMETER",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:36:9:METERS_PER_MILLIMETER",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "METERS_PER_MILLIMETER",
+      "range": {
+        "start": {
+          "line": 36,
+          "col": 9
+        },
+        "end": {
+          "line": 36,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:36:9:METERS_PER_MILLIMETER",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:37:9:CENTIMETERS_PER_METER",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:37:9:CENTIMETERS_PER_METER",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "CENTIMETERS_PER_METER",
+      "range": {
+        "start": {
+          "line": 37,
+          "col": 9
+        },
+        "end": {
+          "line": 37,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:37:9:CENTIMETERS_PER_METER",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:38:9:METERS_PER_CENTIMETER",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:38:9:METERS_PER_CENTIMETER",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "METERS_PER_CENTIMETER",
+      "range": {
+        "start": {
+          "line": 38,
+          "col": 9
+        },
+        "end": {
+          "line": 38,
+          "col": 30
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:38:9:METERS_PER_CENTIMETER",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:40:9:FLT_INF",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:40:9:FLT_INF",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "FLT_INF",
+      "range": {
+        "start": {
+          "line": 40,
+          "col": 9
+        },
+        "end": {
+          "line": 40,
+          "col": 16
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:40:9:FLT_INF",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:41:9:FLT_NAN",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:41:9:FLT_NAN",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "FLT_NAN",
+      "range": {
+        "start": {
+          "line": 41,
+          "col": 9
+        },
+        "end": {
+          "line": 41,
+          "col": 16
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:41:9:FLT_NAN",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:42:9:FLT_EPS",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:42:9:FLT_EPS",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "FLT_EPS",
+      "range": {
+        "start": {
+          "line": 42,
+          "col": 9
+        },
+        "end": {
+          "line": 42,
+          "col": 16
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:42:9:FLT_EPS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:43:9:FLT_MIN",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:43:9:FLT_MIN",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "FLT_MIN",
+      "range": {
+        "start": {
+          "line": 43,
+          "col": 9
+        },
+        "end": {
+          "line": 43,
+          "col": 16
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:43:9:FLT_MIN",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:45:9:FLT_MAX",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:45:9:FLT_MAX",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "FLT_MAX",
+      "range": {
+        "start": {
+          "line": 45,
+          "col": 9
+        },
+        "end": {
+          "line": 45,
+          "col": 16
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:45:9:FLT_MAX",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:47:9:HALF_EPS",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:47:9:HALF_EPS",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "HALF_EPS",
+      "range": {
+        "start": {
+          "line": 47,
+          "col": 9
+        },
+        "end": {
+          "line": 47,
+          "col": 17
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:47:9:HALF_EPS",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:48:9:HALF_MIN",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:48:9:HALF_MIN",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "HALF_MIN",
+      "range": {
+        "start": {
+          "line": 48,
+          "col": 9
+        },
+        "end": {
+          "line": 48,
+          "col": 17
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:48:9:HALF_MIN",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:49:9:HALF_MIN_SQRT",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:49:9:HALF_MIN_SQRT",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "HALF_MIN_SQRT",
+      "range": {
+        "start": {
+          "line": 49,
+          "col": 9
+        },
+        "end": {
+          "line": 49,
+          "col": 22
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:49:9:HALF_MIN_SQRT",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:50:9:HALF_MAX",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:50:9:HALF_MAX",
+      "fileId": "<CORE>/ShaderLibrary/Macros.hlsl",
+      "name": "HALF_MAX",
+      "range": {
+        "start": {
+          "line": 50,
+          "col": 9
+        },
+        "end": {
+          "line": 50,
+          "col": 17
+        }
+      },
+      "refKind": "definition",
+      "accessMode": "definition",
+      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/Macros.hlsl",
+      "callsiteId": null,
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:50:9:HALF_MAX",
+      "resolvedOverloadKey": null,
+      "branchState": "unknown"
+    },
     {
       "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:51:9:UINT_MAX",
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/Macros.hlsl:51:9:UINT_MAX",
@@ -24979,6 +25545,144 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X:86:16:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "name": "LOAD_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 16
+        },
+        "end": {
+          "line": 86,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:63:LoadGBuffers",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/GBufferInput.hlsl:86:16:LOAD_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "resolvedOverloadKey": "h4254e1df",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X:87:16:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "name": "LOAD_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 16
+        },
+        "end": {
+          "line": 87,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:63:LoadGBuffers",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/GBufferInput.hlsl:87:16:LOAD_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "resolvedOverloadKey": "h4254e1df",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X:88:16:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "name": "LOAD_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 16
+        },
+        "end": {
+          "line": 88,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:63:LoadGBuffers",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/GBufferInput.hlsl:88:16:LOAD_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "resolvedOverloadKey": "h4254e1df",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X:89:16:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "name": "LOAD_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 16
+        },
+        "end": {
+          "line": 89,
+          "col": 32
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:63:LoadGBuffers",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/GBufferInput.hlsl:89:16:LOAD_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "resolvedOverloadKey": "h4254e1df",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X:92:18:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "name": "LOAD_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 92,
+          "col": 18
+        },
+        "end": {
+          "line": 92,
+          "col": 34
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:63:LoadGBuffers",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/GBufferInput.hlsl:92:18:LOAD_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "resolvedOverloadKey": "h4254e1df",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X:96:23:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "fileId": "<URP>/ShaderLibrary/GBufferInput.hlsl",
+      "name": "LOAD_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 96,
+          "col": 23
+        },
+        "end": {
+          "line": 96,
+          "col": 39
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/GBufferInput.hlsl:63:LoadGBuffers",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/GBufferInput.hlsl:96:23:LOAD_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
+      "resolvedOverloadKey": "h4254e1df",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X:23:12:call",
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:68:13:LOAD_TEXTURE2D_X",
       "fileId": "<URP>/ShaderLibrary/GlobalIllumination.hlsl",
@@ -25163,6 +25867,29 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:97:35:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 97,
+          "col": 35
+        },
+        "end": {
+          "line": 97,
+          "col": 53
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:35:CalculateDebugColorRenderingSettings",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Debug/DebuggingFullscreen.hlsl:97:35:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:15:12:call",
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
       "fileId": "<URP>/ShaderLibrary/DeclareDepthTexture.hlsl",
@@ -25227,6 +25954,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:10:SampleSceneColor",
       "callsiteId": "callsite:<URP>/ShaderLibrary/DeclareOpaqueTexture.hlsl:13:12:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:95:26:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/ShaderLibrary/Particles.hlsl",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 95,
+          "col": 26
+        },
+        "end": {
+          "line": 95,
+          "col": 44
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/ShaderLibrary/Particles.hlsl:87:SoftParticles",
+      "callsiteId": "callsite:<URP>/ShaderLibrary/Particles.hlsl:95:26:SAMPLE_TEXTURE2D_X",
       "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
       "resolvedOverloadKey": "h603bebaf",
       "branchState": "unknown"
@@ -25370,6 +26120,98 @@
       "branchState": "unknown"
     },
     {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:86:25:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 86,
+          "col": 25
+        },
+        "end": {
+          "line": 86,
+          "col": 43
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:47:FragPrefilter",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:86:25:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:87:25:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 25
+        },
+        "end": {
+          "line": 87,
+          "col": 43
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:47:FragPrefilter",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:87:25:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:88:25:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 88,
+          "col": 25
+        },
+        "end": {
+          "line": 88,
+          "col": 43
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:47:FragPrefilter",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:88:25:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:89:25:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/Shaders/PostProcessing/BokehDepthOfField.shader",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 89,
+          "col": 25
+        },
+        "end": {
+          "line": 89,
+          "col": 43
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:47:FragPrefilter",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/BokehDepthOfField.shader:89:25:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
       "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:64:30:call",
       "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
       "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
@@ -25388,6 +26230,29 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:61:GetVelocity",
       "callsiteId": "callsite:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:64:30:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:97:20:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/Shaders/PostProcessing/CameraMotionBlur.shader",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 97,
+          "col": 20
+        },
+        "end": {
+          "line": 97,
+          "col": 38
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:93:GatherSample",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/CameraMotionBlur.shader:97:20:SAMPLE_TEXTURE2D_X",
       "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
       "resolvedOverloadKey": "h603bebaf",
       "branchState": "unknown"
@@ -25434,6 +26299,75 @@
       "accessMode": "call",
       "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/FinalPost.shader:61:FragFinalPost",
       "callsiteId": "callsite:<URP>/Shaders/PostProcessing/FinalPost.shader:84:27:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:87:31:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/Shaders/PostProcessing/FinalPost.shader",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 87,
+          "col": 31
+        },
+        "end": {
+          "line": 87,
+          "col": 49
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/FinalPost.shader:61:FragFinalPost",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/FinalPost.shader:87:31:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:106:34:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 106,
+          "col": 34
+        },
+        "end": {
+          "line": 106,
+          "col": 52
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:FragPrefilter",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:106:34:SAMPLE_TEXTURE2D_X",
+      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "resolvedOverloadKey": "h603bebaf",
+      "branchState": "unknown"
+    },
+    {
+      "refId": "refv2gen:use:symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X:107:28:call",
+      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
+      "fileId": "<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader",
+      "name": "SAMPLE_TEXTURE2D_X",
+      "range": {
+        "start": {
+          "line": 107,
+          "col": 28
+        },
+        "end": {
+          "line": 107,
+          "col": 46
+        }
+      },
+      "refKind": "call",
+      "accessMode": "call",
+      "contextScopeId": "scope:function:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:81:FragPrefilter",
+      "callsiteId": "callsite:<URP>/Shaders/PostProcessing/GaussianDepthOfField.shader:107:28:SAMPLE_TEXTURE2D_X",
       "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/TextureXR.hlsl:71:13:SAMPLE_TEXTURE2D_X",
       "resolvedOverloadKey": "h603bebaf",
       "branchState": "unknown"
@@ -35233,236 +36167,6 @@
       "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
       "callsiteId": null,
       "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:149:13:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:153:13:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:153:13:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 153,
-          "col": 13
-        },
-        "end": {
-          "line": 153,
-          "col": 47
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:153:13:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:154:13:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:154:13:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 154,
-          "col": 13
-        },
-        "end": {
-          "line": 154,
-          "col": 58
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:154:13:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:155:13:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:155:13:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 155,
-          "col": 13
-        },
-        "end": {
-          "line": 155,
-          "col": 56
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:155:13:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:157:17:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:157:17:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "range": {
-        "start": {
-          "line": 157,
-          "col": 17
-        },
-        "end": {
-          "line": 157,
-          "col": 65
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:157:17:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:159:17:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:159:17:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "range": {
-        "start": {
-          "line": 159,
-          "col": 17
-        },
-        "end": {
-          "line": 159,
-          "col": 65
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:159:17:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:162:13:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:162:13:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 162,
-          "col": 13
-        },
-        "end": {
-          "line": 162,
-          "col": 47
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:162:13:DEFAULT_UNITY_VERTEX_OUTPUT_STEREO",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:163:13:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:163:13:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 163,
-          "col": 13
-        },
-        "end": {
-          "line": 163,
-          "col": 58
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:163:13:DEFAULT_UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:164:13:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:164:13:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 164,
-          "col": 13
-        },
-        "end": {
-          "line": 164,
-          "col": 56
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:164:13:DEFAULT_UNITY_TRANSFER_VERTEX_OUTPUT_STEREO",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:165:13:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:165:13:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "range": {
-        "start": {
-          "line": 165,
-          "col": 13
-        },
-        "end": {
-          "line": 165,
-          "col": 61
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:165:13:DEFAULT_UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX",
-      "resolvedOverloadKey": null,
-      "branchState": "unknown"
-    },
-    {
-      "refId": "refv2gen:def:symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:170:12:UNITY_VERTEX_OUTPUT_STEREO",
-      "symbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:170:12:UNITY_VERTEX_OUTPUT_STEREO",
-      "fileId": "<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "name": "UNITY_VERTEX_OUTPUT_STEREO",
-      "range": {
-        "start": {
-          "line": 170,
-          "col": 12
-        },
-        "end": {
-          "line": 170,
-          "col": 38
-        }
-      },
-      "refKind": "definition",
-      "accessMode": "definition",
-      "contextScopeId": "scope:file:<CORE>/ShaderLibrary/UnityInstancing.hlsl",
-      "callsiteId": null,
-      "resolvedSymbolId": "symv2gen:macro:<CORE>/ShaderLibrary/UnityInstancing.hlsl:170:12:UNITY_VERTEX_OUTPUT_STEREO",
       "resolvedOverloadKey": null,
       "branchState": "unknown"
     }

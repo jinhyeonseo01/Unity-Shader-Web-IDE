@@ -147,8 +147,10 @@ async function verifyRuntimeSource(repoRoot) {
   const workerDocumentSharedPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "worker-document-shared.ts");
   const preciseWorkerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "precise-analysis-worker.ts");
   const macroControlsPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts");
+  const callableRankingCorePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "shared", "callable-ranking-core.js");
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
   const interactiveQuerySessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "interactive-query-session.ts");
+  const overloadResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "overload-resolver.ts");
   const referenceResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "reference-resolver.ts");
   const semanticSource = await fs.readFile(semanticPath, "utf8");
   const semanticScannerSource = await fs.readFile(semanticScannerPath, "utf8");
@@ -223,8 +225,10 @@ async function verifyRuntimeSource(repoRoot) {
   const workerDocumentSharedSource = await fs.readFile(workerDocumentSharedPath, "utf8");
   const preciseWorkerSource = await fs.readFile(preciseWorkerPath, "utf8");
   const macroControlsSource = await fs.readFile(macroControlsPath, "utf8");
+  const callableRankingCoreSource = await fs.readFile(callableRankingCorePath, "utf8");
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
   const interactiveQuerySessionSource = await fs.readFile(interactiveQuerySessionPath, "utf8");
+  const overloadResolverSource = await fs.readFile(overloadResolverPath, "utf8");
   const referenceResolverSource = await fs.readFile(referenceResolverPath, "utf8");
   const interactiveWorkerSource = [
     workerSource,
@@ -284,6 +288,15 @@ async function verifyRuntimeSource(repoRoot) {
       && interactiveQuerySessionSource.includes("toLocations"),
     "query-engine.ts must stay a thin facade while interactive-query-session.ts owns include-aware query assembly and callsite resolution",
   );
+  assert(
+    callableRankingCoreSource.includes("function buildCallableRankResult(")
+      && callableRankingCoreSource.includes("function selectBestCallableCandidate(")
+      && callableRankingCoreSource.includes("function extractSameLineCallEvidence(")
+      && callableRankingCoreSource.includes("function analyzeTypeCompatibility(")
+      && overloadResolverSource.includes("sortCallableCandidates")
+      && overloadResolverSource.includes("from \"../../shared/callable-ranking-core.js\""),
+    "callable-ranking-core.js must own shared overload ranking and overload-resolver.ts must consume it",
+  );
   assert(protocolSource.includes("setExternalMacros"), "LS protocol must expose setExternalMacros");
   assert(protocolSource.includes("setHighlightAnalysisMode"), "LS protocol must expose setHighlightAnalysisMode");
   assert(protocolSource.includes("setPreprocessSnapshotCacheDebugMode"), "LS protocol must expose preprocess snapshot cache debug configuration");
@@ -329,16 +342,19 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(
     parserUsageSource.includes("function resolveUsageSymbol(")
+      && parserUsageSource.includes("function resolveCallUsageSymbol(")
       && parserUsageSource.includes("function inferAccessMode(")
       && parserUsageSource.includes("const IDENTIFIER_SKIP_SET")
-      && parserUsageSource.includes("function isCallableSymbolKind("),
-    "hlsl-parser-usage.ts must own identifier scan, scope lookup, and usage resolution helpers",
+      && parserUsageSource.includes("selectBestCallableCandidate")
+      && parserUsageSource.includes("extractSameLineCallEvidence"),
+    "hlsl-parser-usage.ts must own identifier scan plus the shared-core-backed parser call-resolution helpers",
   );
   assert(
     parserSource.includes("signatureHash: hashString(line.trim())")
-      && parserSource.includes("accessMode === \"call\" && !isCallableSymbolKind(resolved.kind)")
-      && parserUsageSource.includes("kind === \"macro\""),
-    "runtime parser must hash macro symbols at creation time and skip non-callable call references",
+      && parserSource.includes("resolveCallUsageSymbol({")
+      && callableRankingCoreSource.includes("kind === \"macro\"")
+      && parserUsageSource.includes("from \"../shared/callable-ranking-core.js\""),
+    "runtime parser must hash macro symbols at creation time and route call refs through the shared callable-ranking core",
   );
   assert(
     parseDocumentSource.includes("resolvedOverloadKey: reference.resolvedOverloadKey || target?.signatureHash || null"),
@@ -346,9 +362,10 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(
     generatorSource.includes("signatureHash: hashString(trimmed)")
-      && generatorSource.includes("return kind === \"function\" || kind === \"intrinsic\" || kind === \"macro\";")
-      && generatorSource.includes("accessMode === \"call\" && !isCallableSymbolKind(resolved.kind)"),
-    "generator fallback scan must hash macro symbols and skip non-callable call references",
+      && generatorSource.includes("resolveCallUsageSymbol({")
+      && generatorSource.includes("from \"../src/scripts/shader-viewer-v2/shared/callable-ranking-core.js\"")
+      && !generatorSource.includes("function resolveProjectCallableSymbol("),
+    "generator fallback scan must hash macro symbols and use the shared callable-ranking core instead of bespoke callable sorting",
   );
   assert(
     preprocessSource.includes("externalDefines")

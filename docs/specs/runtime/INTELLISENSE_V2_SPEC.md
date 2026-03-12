@@ -372,6 +372,10 @@ Same-arity overload comparison must use a tiered tuple before scope/locality tie
   - `lineDistance`
   - `symbolId`
 Type-distance scoring is intentionally heuristic rather than compiler-complete: it should understand common numeric-family promotions (`min16*`, `half`, `float`, `double`, `int`, `uint`) and expression-result shaping well enough to stabilize overload choice without introducing new schema/protocol fields, but known user-defined/object mismatches, bool mismatches, and unsupported numeric-shape mismatches must outrank locality. Safe numeric scalar-to-vector broadcast should stay in the numeric-cost bucket instead of being treated as an automatic strong mismatch.
+The settled callable winner contract is shared beyond the interactive worker:
+  - `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` is the single source of truth for signature param parsing, numeric compatibility, same-arity rank tuples, and same-line text-only call evidence helpers
+  - interactive resolution still layers document-aware enclosing-call recovery and semantic expression typing on top of that shared ranking core
+  - runtime parser and generator fallback scan use the same shared ranking core for recoverable same-line callsites so `resolvedOverloadKey` stays aligned with the interactive winner contract
 Function binding resolution must allow forward references (callee declared later in file) while keeping value-like bindings line-gated by declaration order.
 
 ### 6.1 Query Engine Internal Flow

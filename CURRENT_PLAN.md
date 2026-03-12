@@ -178,6 +178,10 @@ status: ready
   - interactive call extraction now recovers the enclosing call from document source spans instead of line-local cursor slices, so completed call identifiers and multiline calls can rank from the full argument list when a matching `)` exists
   - same-arity overload ranking now compares `argCountPenalty -> strongMismatchCount -> unknownEvidenceCount -> numericConversionCost -> scopeDistance -> locality -> lineDistance -> symbolId`, so known user-defined/object mismatches beat locality and line-distance tie-breaks
   - `tools/check-ls-worker.fixture.ts` now covers the reduced `LightingPhysicallyBased(...)` single-line and multiline regressions across hover, definition, references, and signature help ordering
+- Callable winner selection is now shared across interactive worker, runtime parser, and generator fallback scan:
+  - `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` is the single source of truth for signature param parsing, numeric compatibility scoring, same-arity rank tuples, and same-line text-only call evidence helpers
+  - `worker/semantic/overload-resolver.ts` still owns document-aware enclosing-call recovery and richer expression typing, but now delegates final callable ordering to the shared callable-ranking core
+  - `worker/hlsl-parser-usage.ts` and `tools/generate-shader-viewer-index-v2.mjs` now resolve recoverable same-line call refs through the same shared winner contract, so runtime/parser and persisted `resolvedOverloadKey` stay aligned with `signatureHash`
 - Browser runtime validation for the post-split `/ide*` surfaces is closed on `http://localhost:4321`:
   - verified `/ide/?svv2Trace=1` boot, open-first `Lit.shader`, precise `F12` into `LitForwardPass.hlsl`, Workspaces localize/copy-link/export, `/ide/index/`, `/ide/graph/`, `/ide/docs/`, and `/en/ide/`
   - the remaining local preview noise is the known `404 /api/site-counter` on static `pnpm preview`, which is not treated as an `/ide*` runtime blocker
@@ -264,12 +268,9 @@ status: ready
 2. Reassess whether hidden overlay parse/store cost itself should be reduced further now that root warm-up no longer always primes the raw closure first:
    - keep strict definition/reference correctness unchanged
    - only optimize parse/materialization cost if runtime trace still shows it dominating after the new source-cache/direct-first/silent-apply tranches
-3. After the latency tranche stabilizes, resume correctness-sharing follow-ups in order:
-   - share the finalized overload-selection algorithm with parser/runtime and generator call resolution
-   - then make references collection prefer live refs for open docs and persisted refs only for unopened project files
-4. Keep the new interactive accuracy routing contract stable while the latency and resolver-sharing follow-ups land:
+3. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-5. Resume lower-priority UI/data cleanup only after the latency and resolver-sharing follow-up settles:
+4. Resume lower-priority UI/data cleanup only after the latency follow-up settles:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`

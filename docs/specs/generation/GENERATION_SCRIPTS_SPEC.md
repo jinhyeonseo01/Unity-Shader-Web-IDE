@@ -105,8 +105,12 @@ Chunking target: about 1MB per chunk with stable ordering.
 5. Supported runtime contracts must not imply navigable public generated-code/doc pages.
 6. Generated schema-4.0 symbols must emit canonical `symbolId` plus derived `symbolKey`; `symbolKey` is a stable lookup key, not a replacement for canonical relational identity.
 7. Generated callable symbols keep `signatureHash` as the schema-4.0 overload identity, and generated callable references should mirror that identity through `resolvedOverloadKey` alongside `resolvedSymbolId`.
-8. Generated binding tables keep `bindingId` as the canonical binding identifier and should continue to serialize the current `bind:${symbolId}` pattern unless a later schema version changes that contract explicitly.
-9. Runtime-only synthetic namespaces such as `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}` must not be serialized into persisted `viewer-v2/**` outputs.
+8. Generator call resolution for fallback semantic scan must share the same callable winner contract as the interactive worker and runtime parser for recoverable same-line callsites:
+   - `tools/generate-shader-viewer-index-v2.mjs` imports `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js`
+   - fallback callable refs use the shared same-arity tuple `argCountPenalty -> strongMismatchCount -> unknownEvidenceCount -> numericConversionCost -> scopeDistance -> locality -> lineDistance -> symbolId`
+   - `resolvedOverloadKey` must continue to mirror the chosen callable symbol's `signatureHash`
+9. Generated binding tables keep `bindingId` as the canonical binding identifier and should continue to serialize the current `bind:${symbolId}` pattern unless a later schema version changes that contract explicitly.
+10. Runtime-only synthetic namespaces such as `sym:include-target:*`, `include-target:*`, `field:${symbolId}`, and `use:${refId}` must not be serialized into persisted `viewer-v2/**` outputs.
 
 ## 8. Maintenance Notes
 

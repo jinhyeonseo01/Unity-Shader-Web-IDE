@@ -63,44 +63,9 @@
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
      - Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop.
 - Sequencing note:
-  - parser/runtime overload sharing and hybrid references remain valid follow-up work, but they are no longer the next execution point while hover/F12 latency is visibly regressed.
+  - broader host-context overlay work and any deeper hidden-overlay cost reduction remain valid follow-up work, but the next execution point stays on measurable hover/F12 latency rather than another correctness-sharing refactor.
 
 ## Deferred Backlog
-
-### 2026-03-12 - Share the stabilized overload-selection algorithm with parser/runtime and generator call resolution
-
-- Priority: `P1_SOON`
-- What remains:
-  - Reuse the stabilized worker-local overload contract in:
-    - `src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts`
-    - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
-    - `tools/generate-shader-viewer-index-v2.mjs`
-  - Keep persisted `resolvedOverloadKey` generation aligned with the same callable winner used by interactive resolution.
-  - Avoid dragging Monaco/live-request-only concerns into parser/generator code while extracting the shared ranking helper.
-- Why deferred:
-  - The overload contract itself is stable, but user-visible hover/F12 latency from precise overlay gating is the more urgent blocking issue.
-  - Resolver sharing should land after the current overlay narrowing tranche so performance regressions are not mixed with a separate correctness-sharing refactor.
-- Objective:
-  - Keep interactive and persisted callable winner selection aligned once the user-facing precise-latency tranche is stable.
-- Relevant context:
-  - `CURRENT_PLAN.md`
-  - `CHANGELOG_AGENT.md`
-  - `DECISIONS.md`
-  - `src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts`
-  - `src/scripts/shader-viewer-v2/worker/semantic/overload-resolver.ts`
-  - `src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts`
-  - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
-  - `tools/generate-shader-viewer-index-v2.mjs`
-  - `tools/check-ls-worker.fixture.ts`
-  - `tools/check-hlsl-parser.fixture.ts`
-- Current status:
-  - Interactive `LightingPhysicallyBased(...)` overload ranking is now guarded across hover, definition, references, and signature help ordering.
-  - Parser/runtime and generator resolution still use older local logic and can drift from the stabilized interactive contract.
-- Open questions:
-  - Which ranking helper boundary can be shared without dragging interactive-only request-context behavior into parser/generator code?
-  - Should parser/runtime sharing land before generator sharing, or should both be extracted together behind one narrow helper surface?
-- Most natural next step:
-  - After the overlay latency tranche stabilizes, extract the shared overload winner helper and revalidate interactive plus persisted `resolvedOverloadKey` behavior together.
 
 ### 2026-03-12 - Extend analysis overlay beyond reachable include + live define priming
 
@@ -458,6 +423,29 @@
 ## Completed
 
 Completed entries were intentionally cleared from `TODOS.md` by user request on 2026-03-12. Historical completion detail remains in `CHANGELOG_AGENT.md`.
+
+### 2026-03-12 - Completed overload winner sharing across interactive, parser/runtime, and generator call resolution
+
+- Landed the shared callable-ranking tranche without changing LS protocol, generated schema shape, or the `signatureHash` / `resolvedOverloadKey` contract.
+- Completed work:
+  - added `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` as the shared source of truth for signature param parsing, numeric compatibility scoring, same-arity rank tuples, and same-line text-only call evidence helpers
+  - updated `src/scripts/shader-viewer-v2/worker/semantic/overload-resolver.ts` to keep document-aware enclosing-call extraction and richer expression typing while delegating final overload ordering to the shared callable-ranking core
+  - updated `src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts` and `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` so runtime parser call refs use the same shared winner contract for recoverable same-line callsites
+  - updated `tools/generate-shader-viewer-index-v2.mjs` so persisted fallback call refs use the same shared winner contract instead of the old bespoke project-callable sort
+  - expanded `tools/check-hlsl-parser.fixture.ts` with user-type mismatch, numeric-promotion, and scalar-to-vector broadcast regressions that also assert `resolvedOverloadKey === chosenSymbol.signatureHash`
+  - updated `tools/check-intellisense-v2.mjs` and the temp TypeScript fixture harnesses so shared JS helpers are source-checked and copied into fixture output during local synthetic validation
+  - regenerated checked-in `book/public/generated/urp-17.3.0/viewer-v2/**`
+- Validation:
+  - `node tools/check-hlsl-parser.mjs`
+  - `node tools/check-ls-worker.mjs`
+  - `node tools/check-intellisense-v2.mjs`
+  - `pnpm gen:shader-viewer-index-v2`
+  - `pnpm check:shader-viewer-index-v2`
+  - `pnpm -s build`
+- Outcome notes:
+  - same-line parser/runtime and generator call refs now choose the same overload winner contract as the interactive worker
+  - constructor/cast-like non-callable syntax still does not emit call refs
+  - callable refs keep `resolvedOverloadKey === signatureHash` across runtime and persisted outputs
 
 ### 2026-03-12 - Completed interactive runtime flow refactor
 

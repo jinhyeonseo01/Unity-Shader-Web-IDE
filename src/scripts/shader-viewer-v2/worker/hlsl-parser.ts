@@ -29,7 +29,7 @@ import {
   findInnermostScope,
   IDENTIFIER_SKIP_SET,
   inferAccessMode,
-  isCallableSymbolKind,
+  resolveCallUsageSymbol,
   resolveUsageSymbol,
 } from "./hlsl-parser-usage";
 import { maskCommentsPreserveLayout } from "./semantic/text-mask";
@@ -559,15 +559,24 @@ function appendUsageReferences(session: ParserSession): void {
     const scope = findInnermostScope(session.output.localScopes, token.line);
     const scopeChain = collectScopeChain(session.output.localScopes, scope?.scopeId || null);
     const accessMode = inferAccessMode(lineText, token.startCol, token.endCol);
-    const resolved = resolveUsageSymbol({
-      symbols: session.output.symbols,
-      name: token.name,
-      line: token.line,
-      scopeChain,
-      accessMode,
-    });
+    const resolved = accessMode === "call"
+      ? resolveCallUsageSymbol({
+        symbols: session.output.symbols,
+        name: token.name,
+        line: token.line,
+        lineText,
+        endCol: token.endCol,
+        scopeChain,
+        currentFileId: session.fileId,
+      })
+      : resolveUsageSymbol({
+        symbols: session.output.symbols,
+        name: token.name,
+        line: token.line,
+        scopeChain,
+        accessMode,
+      });
     if (!resolved) continue;
-    if (accessMode === "call" && !isCallableSymbolKind(resolved.kind)) continue;
     const refKind = accessMode === "call"
       ? "call"
       : accessMode === "write"

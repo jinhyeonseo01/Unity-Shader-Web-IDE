@@ -129,6 +129,17 @@ Record future cycle results here from this point onward.
   - added `tools/check-precise-worker.mjs` plus `tools/check-precise-worker.fixture.ts`, and expanded `package.json` / `tools/check-intellisense-v2.mjs` so the precise worker control plane and helper ownership are synthetically exercised and source-checked
   - aligned `CURRENT_PLAN.md`, `TODOS.md`, `DECISIONS.md`, `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`, and `docs/specs/PROJECT_STRUCTURE.md` so the shared-helper decision and next execution point match the landed tranche
 
+## 2026-03-12
+
+- Completed overload winner sharing across interactive, parser/runtime, and generator call resolution without changing LS protocol or generated schema:
+  - added `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` plus `.d.ts` as the shared source of truth for signature param parsing, numeric compatibility scoring, same-arity callable ranking, and same-line text-only call evidence
+  - updated `src/scripts/shader-viewer-v2/worker/semantic/overload-resolver.ts` to keep document-aware enclosing-call recovery and richer expression inference while delegating final winner ordering to the shared callable-ranking core
+  - updated `src/scripts/shader-viewer-v2/worker/hlsl-parser-usage.ts` / `hlsl-parser.ts` and `tools/generate-shader-viewer-index-v2.mjs` so runtime parser call refs and persisted fallback call refs now choose the same overload winner contract as the interactive worker
+  - expanded `tools/check-hlsl-parser.fixture.ts` with user-type mismatch, numeric promotion, and scalar-to-vector broadcast regressions that assert `resolvedOverloadKey === chosenSymbol.signatureHash`
+  - updated `tools/check-intellisense-v2.mjs` plus the local TypeScript fixture harnesses so the shared JS helper is source-checked and copied into emitted synthetic test output
+  - regenerated `book/public/generated/urp-17.3.0/viewer-v2/**`
+  - validated with `node tools/check-hlsl-parser.mjs`, `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, `pnpm gen:shader-viewer-index-v2`, `pnpm check:shader-viewer-index-v2`, and `pnpm -s build`
+
 ## 2026-03-11
 
 - Tightened the internal parser/preprocess orchestration flow without changing contracts:
