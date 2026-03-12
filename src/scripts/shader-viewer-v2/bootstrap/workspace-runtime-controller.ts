@@ -5,14 +5,21 @@ import {
 } from "../workspace/context-menu";
 import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
 import {
+  clearPersistedVirtualWorkspaceState,
   getVirtualFileById,
   getVirtualFileByPath,
   listVirtualWorkspaceFolders,
   persistVirtualWorkspaceState,
+  resetVirtualWorkspaceState,
   type VirtualWorkspaceFile,
   type VirtualWorkspaceFileRemap,
 } from "../state/virtual-workspace-state";
-import type { ViewerV2TabCursor } from "../state/session-storage";
+import {
+  safeSessionStorageRemove,
+  toWorkbenchSessionStorageKey,
+  type ViewerV2TabCursor,
+} from "../state/session-storage";
+import { persistAnalysisBridgeSettings } from "./settings";
 import type { VirtualWorkspaceContextTarget } from "../ui/virtual-workspace-panel";
 import { traceRuntime } from "../runtime-trace";
 import { createWorkspaceRuntimeSelectionContextController } from "./workspace-runtime-selection-context";
@@ -75,6 +82,7 @@ export type WorkspaceRuntimeController = {
     payload: WorkspaceSharePayloadV1,
   ) => { restored: boolean; preferredFileId: string | null; fileCount: number };
   syncVirtualWorkspaceRuntime: (options?: WorkspaceRuntimeSyncOptions) => Promise<void>;
+  resetWorkspaceData: () => Promise<void>;
   createWorkspaceFolderAt: (parentPath: string) => Promise<void>;
   createWorkspaceFileAt: (parentPath: string) => Promise<void>;
   importWorkspaceZip: (file: File) => Promise<void>;
@@ -267,6 +275,58 @@ export function createWorkspaceRuntimeController(
     }, true);
   }
 
+  async function resetWorkspaceData(): Promise<void> {
+    const virtualFiles = listVirtualWorkspaceFiles(state.virtualWorkspace);
+    const hasWorkspaceState = virtualFiles.length > 0
+      || state.workspaceClipboard !== null
+      || state.workspaceSelectedEntryKeys.size > 1
+      || state.workbenchState.openTabFileIds.some((fileId) => isVirtualFileId(fileId))
+      || (state.documentState.currentFileId ? isVirtualFileId(state.documentState.currentFileId) : false)
+      || state.navBack.some((entry) => isVirtualFileId(entry.fileId))
+      || state.navForward.some((entry) => isVirtualFileId(entry.fileId))
+      || !!(state.currentNav && isVirtualFileId(state.currentNav.fileId))
+      || [...state.analysisBridgeSettingsByFileId.keys()].some((fileId) => isVirtualFileId(fileId));
+    if (!hasWorkspaceState) {
+      deps.setStatus(state, deps.text(state, "status.workspace.reset.skipped"));
+      return;
+    }
+    const confirmed = window.confirm(deps.text(state, "prompt.workspace.reset.confirm"));
+    if (!confirmed) {
+      deps.setStatus(state, deps.text(state, "status.workspace.reset.canceled"));
+      return;
+    }
+
+    const removedVirtualFileIds = virtualFiles.map((file) => file.fileId);
+    const remainingBridgeSettings = new Map(
+      [...state.analysisBridgeSettingsByFileId.entries()].filter(([fileId]) => !isVirtualFileId(fileId)),
+    );
+    const remainingResolvedBridgeState = new Map(
+      [...state.analysisBridgeResolvedStateByFileId.entries()].filter(([fileId]) => !isVirtualFileId(fileId)),
+    );
+
+    clearPersistedVirtualWorkspaceState(state.virtualWorkspace.storageKey);
+    resetVirtualWorkspaceState(state.virtualWorkspace);
+    state.workspaceClipboard = null;
+    state.workspaceSelectedEntryKeys.clear();
+    state.workspaceSelectionAnchorKey = null;
+    state.analysisBridgeSettingsByFileId = remainingBridgeSettings;
+    state.analysisBridgeResolvedStateByFileId = remainingResolvedBridgeState;
+    persistAnalysisBridgeSettings(state.manifest.versionDir, state.analysisBridgeSettingsByFileId);
+
+    safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, "code"));
+    safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, "edit"));
+
+    await deps.syncIncludeGraphToWorker(state);
+    await sync.syncVirtualWorkspaceRuntime({
+      removedFileIds: removedVirtualFileIds,
+    });
+    selection.updateWorkspaceSelectionBadge();
+    deps.setStatus(state, deps.text(state, "status.workspace.reset.completed"));
+    traceRuntime("workspace", "reset-data-complete", {
+      removedVirtualFileCount: removedVirtualFileIds.length,
+    });
+  }
+
   return {
     registerUiBindings,
     hideContextMenu: () => selection.hideContextMenu(),
@@ -279,6 +339,7 @@ export function createWorkspaceRuntimeController(
     buildWorkspaceShareSnapshot: () => transfer.buildWorkspaceShareSnapshot(),
     applyWorkspaceSharePayload: (payload) => transfer.applyWorkspaceSharePayload(payload),
     syncVirtualWorkspaceRuntime: (options) => sync.syncVirtualWorkspaceRuntime(options),
+    resetWorkspaceData,
     createWorkspaceFolderAt: (parentPath) => mutations.createWorkspaceFolderAt(parentPath),
     createWorkspaceFileAt: (parentPath) => mutations.createWorkspaceFileAt(parentPath),
     importWorkspaceZip: (file) => transfer.importWorkspaceZip(file),

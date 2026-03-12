@@ -30,6 +30,13 @@
     --svv2-topnav-height: 2.5rem;
     --svv2-topnav-font-size: 0.78rem;
     --svv2-ui-font: "Noto Sans", "Noto Sans KR", sans-serif;
+    --svv2-scrollbar-size: 0.46rem;
+    --svv2-scrollbar-track: rgba(255, 255, 255, 0.035);
+    --svv2-scrollbar-track-strong: rgba(255, 255, 255, 0.055);
+    --svv2-scrollbar-thumb: rgba(125, 133, 149, 0.54);
+    --svv2-scrollbar-thumb-hover: rgba(162, 174, 195, 0.72);
+    --svv2-scrollbar-thumb-active: rgba(208, 222, 247, 0.82);
+    --svv2-scrollbar-thumb-border: rgba(11, 13, 17, 0.48);
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     background: var(--svv2-bg);
@@ -38,6 +45,70 @@
 
   .shader-code-viewer-root--v2[data-svv2-locale="ko"] {
     --svv2-ui-font: "Noto Sans KR", "Noto Sans", sans-serif;
+  }
+
+  .shader-code-viewer-root--v2,
+  .shader-code-viewer-root--v2 * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--svv2-scrollbar-thumb) var(--svv2-scrollbar-track);
+  }
+
+  .shader-code-viewer-root--v2 *::-webkit-scrollbar {
+    width: var(--svv2-scrollbar-size);
+    height: var(--svv2-scrollbar-size);
+  }
+
+  .shader-code-viewer-root--v2 *::-webkit-scrollbar-track {
+    background: var(--svv2-scrollbar-track);
+    border-radius: 999px;
+  }
+
+  .shader-code-viewer-root--v2 *::-webkit-scrollbar-thumb {
+    min-width: 1.55rem;
+    min-height: 1.55rem;
+    border: 1px solid var(--svv2-scrollbar-thumb-border);
+    border-radius: 999px;
+    background:
+      linear-gradient(180deg, rgba(226, 236, 255, 0.08), rgba(226, 236, 255, 0)),
+      var(--svv2-scrollbar-thumb);
+    background-clip: padding-box;
+  }
+
+  .shader-code-viewer-root--v2 *::-webkit-scrollbar-thumb:hover {
+    background:
+      linear-gradient(180deg, rgba(241, 247, 255, 0.14), rgba(241, 247, 255, 0.02)),
+      var(--svv2-scrollbar-thumb-hover);
+  }
+
+  .shader-code-viewer-root--v2 *::-webkit-scrollbar-thumb:active {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04)),
+      var(--svv2-scrollbar-thumb-active);
+  }
+
+  .shader-code-viewer-root--v2 *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .shader-code-viewer-root--v2 .monaco-editor .monaco-scrollable-element > .scrollbar {
+    background: rgba(8, 10, 14, 0.12) !important;
+  }
+
+  .shader-code-viewer-root--v2 .monaco-editor .monaco-scrollable-element > .scrollbar > .slider {
+    border: 1px solid rgba(8, 10, 14, 0.46) !important;
+    border-radius: 999px !important;
+    background:
+      linear-gradient(180deg, rgba(244, 248, 255, 0.12), rgba(244, 248, 255, 0)),
+      var(--svv2-scrollbar-thumb) !important;
+    box-sizing: border-box;
+  }
+
+  .shader-code-viewer-root--v2 .monaco-editor .monaco-scrollable-element > .scrollbar:hover > .slider,
+  .shader-code-viewer-root--v2 .monaco-editor .monaco-scrollable-element > .scrollbar.active > .slider,
+  .shader-code-viewer-root--v2 .monaco-editor .monaco-scrollable-element > .scrollbar.visible > .slider {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02)),
+      var(--svv2-scrollbar-thumb-hover) !important;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-topbar {
@@ -681,14 +752,28 @@
     gap: 0.4rem;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-action-row--macro-input {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-action-row .shader-viewer-v2-btn {
     min-width: 6.5rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-text-input {
+    width: 100%;
+    min-width: 0;
+    height: 1.78rem;
+    padding: 0 0.62rem;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-sections {
     display: grid;
     gap: 0.58rem;
-    max-height: 24rem;
+    max-height: 30rem;
     overflow: auto;
     padding-right: 0.08rem;
   }
@@ -738,6 +823,14 @@
     border: 1px solid #2f2f33;
     border-radius: 0.28rem;
     background: #252528;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-row-title {
@@ -1659,24 +1752,24 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status {
     display: inline-flex;
     align-items: center;
-    gap: 0.42rem;
-    padding: 0.26rem 0.52rem;
-    border-radius: 999px;
+    gap: 0.34rem;
+    padding: 0.18rem 0.46rem;
+    border-radius: 0.42rem;
     border: 1px solid rgba(110, 152, 214, 0.42);
     background: rgba(18, 24, 33, 0.94);
     color: #d8e9ff;
     box-shadow: 0 8px 24px rgba(4, 8, 12, 0.34);
     font-family: var(--svv2-ui-font);
-    font-size: 0.68rem;
+    font-size: 0.64rem;
     letter-spacing: 0.02em;
     pointer-events: none;
-    transform: translate(0.82rem, 0.46rem);
+    transform: translate(0.56rem, 0.14rem);
     white-space: nowrap;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-kind="completion"],
   .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-kind="signature"] {
-    transform: translate(0.78rem, -0.34rem);
+    transform: translate(0.54rem, -0.22rem);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-phase="fast-settled"] {
@@ -2670,6 +2763,82 @@
     border-radius: 0.56rem;
     background: var(--svv2-docs-panel);
     box-shadow: 0 8px 16px -14px rgba(0, 0, 0, 0.8);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-image-link {
+    display: inline-flex;
+    max-width: 100%;
+    cursor: zoom-in;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-image-link:hover img,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-image-link:focus-visible img {
+    border-color: rgba(79, 166, 255, 0.72);
+    box-shadow:
+      0 10px 20px -14px rgba(0, 0, 0, 0.84),
+      0 0 0 1px rgba(79, 166, 255, 0.18);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-lightbox {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 1.4rem;
+    background: rgba(8, 10, 14, 0.84);
+    backdrop-filter: blur(10px);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-lightbox-figure {
+    margin: 0;
+    display: grid;
+    gap: 0.72rem;
+    justify-items: center;
+    max-width: min(92vw, 84rem);
+    max-height: calc(100dvh - 3rem);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-lightbox-image {
+    width: auto;
+    max-width: min(92vw, 84rem);
+    max-height: calc(100dvh - 7rem);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.72rem;
+    background: #131417;
+    box-shadow: 0 22px 42px rgba(0, 0, 0, 0.48);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-lightbox-caption {
+    margin: 0;
+    text-align: center;
+    color: #d7dbe3;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-lightbox-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(27, 29, 33, 0.92);
+    color: #f3f6fc;
+    font-family: var(--svv2-ui-font);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-lightbox-close:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-lightbox-close:focus-visible {
+    outline: none;
+    border-color: rgba(79, 166, 255, 0.62);
+    background: rgba(37, 47, 63, 0.96);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content details {

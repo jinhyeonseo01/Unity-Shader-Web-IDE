@@ -32,8 +32,11 @@ export type HighlightPreprocessUiCallbacks = {
   onClearProjectSymbolCaches: () => void | Promise<void>;
   onClearHighlightAnalysisCaches: () => void | Promise<void>;
   onResetDetailedSettings: () => void | Promise<void>;
+  onResetWorkspaceData: () => void | Promise<void>;
   onApplyHighlightMacroPreset: (presetId: Exclude<HighlightMacroPresetId, "custom">) => void | Promise<void>;
   onToggleHighlightMacro: (macroName: string) => void | Promise<void>;
+  onAddCustomHighlightMacro: (macroName: string) => void | Promise<void>;
+  onRemoveCustomHighlightMacro: (macroName: string) => void | Promise<void>;
   onExportHighlightMacroSettings: () => void | Promise<void>;
   onImportHighlightMacroSettings: (file: File | null | undefined) => void | Promise<void>;
   onSelectBridgeHost: (hostShaderFileId: string | null) => void | Promise<void>;
@@ -481,9 +484,9 @@ function renderHighlightMacroControls(
 
   const presetSelectEl = state.layout.highlightSettingsPresetSelectEl;
   const nextPresetOptions = [
-    { presetId: "lit-default" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "lit-default") },
     { presetId: "baseline-none" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "baseline-none") },
     { presetId: "custom" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "custom") },
+    { presetId: "lit-default" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "lit-default") },
     ...HIGHLIGHT_MACRO_PRESETS
       .filter((preset) => preset.presetId !== "default-engine" && preset.presetId !== "baseline-none" && preset.presetId !== "lit-default")
       .map((preset) => ({ presetId: preset.presetId as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, preset.presetId) })),
@@ -505,6 +508,7 @@ function renderHighlightMacroControls(
   presetSelectEl.disabled = state.highlightAnalysisBusy;
 
   const sectionsEl = state.layout.highlightSettingsMacroSectionsEl;
+  const savedCustomDraft = sectionsEl.dataset.savedCustomDraft || "";
   sectionsEl.replaceChildren();
   const contextMacroSet = new Set(state.highlightContextMacros);
   const savedCustomMacros = normalizeMacroTokenList(
@@ -535,6 +539,54 @@ function renderHighlightMacroControls(
     headEl.appendChild(titleEl);
     headEl.appendChild(descriptionEl);
     sectionEl.appendChild(headEl);
+
+    if (sectionId === "saved-custom") {
+      const controlsEl = document.createElement("div");
+      controlsEl.className = "shader-viewer-v2-highlight-settings-controls";
+      const inputRowEl = document.createElement("div");
+      inputRowEl.className = "shader-viewer-v2-highlight-settings-action-row shader-viewer-v2-highlight-settings-action-row--macro-input";
+
+      const inputEl = document.createElement("input");
+      inputEl.type = "text";
+      inputEl.className = "shader-viewer-v2-search-input shader-viewer-v2-highlight-settings-text-input";
+      inputEl.placeholder = text(state, "layout.highlightSettings.sections.savedCustom.addPlaceholder");
+      inputEl.setAttribute("aria-label", text(state, "layout.highlightSettings.sections.savedCustom.addInputAria"));
+      inputEl.autocomplete = "off";
+      inputEl.spellcheck = false;
+      inputEl.value = savedCustomDraft;
+      inputEl.disabled = state.highlightAnalysisBusy;
+      inputEl.addEventListener("input", () => {
+        sectionsEl.dataset.savedCustomDraft = inputEl.value;
+      });
+      const submitDraft = () => {
+        const nextDraft = inputEl.value.trim();
+        if (!nextDraft || state.highlightAnalysisBusy) return;
+        sectionsEl.dataset.savedCustomDraft = "";
+        inputEl.value = "";
+        void callbacks.onAddCustomHighlightMacro(nextDraft);
+      };
+      inputEl.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        event.stopPropagation();
+        submitDraft();
+      });
+
+      const addEl = document.createElement("button");
+      addEl.type = "button";
+      addEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
+      addEl.textContent = text(state, "layout.highlightSettings.sections.savedCustom.addButton");
+      addEl.disabled = state.highlightAnalysisBusy;
+      addEl.addEventListener("click", (event) => {
+        event.stopPropagation();
+        submitDraft();
+      });
+
+      inputRowEl.appendChild(inputEl);
+      inputRowEl.appendChild(addEl);
+      controlsEl.appendChild(inputRowEl);
+      sectionEl.appendChild(controlsEl);
+    }
 
     if (sectionId === "current-context" && state.highlightContextSourceFileIds.length > 0) {
       const sourceSummaryEl = document.createElement("p");
@@ -586,7 +638,24 @@ function renderHighlightMacroControls(
       );
 
       rowEl.appendChild(copyEl);
-      rowEl.appendChild(toggleEl);
+      if (sectionId === "saved-custom") {
+        const actionsEl = document.createElement("div");
+        actionsEl.className = "shader-viewer-v2-highlight-settings-macro-row-actions";
+        const removeEl = document.createElement("button");
+        removeEl.type = "button";
+        removeEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
+        removeEl.textContent = text(state, "layout.highlightSettings.sections.savedCustom.remove");
+        removeEl.disabled = state.highlightAnalysisBusy;
+        removeEl.addEventListener("click", (event) => {
+          event.stopPropagation();
+          void callbacks.onRemoveCustomHighlightMacro(macroName);
+        });
+        actionsEl.appendChild(toggleEl);
+        actionsEl.appendChild(removeEl);
+        rowEl.appendChild(actionsEl);
+      } else {
+        rowEl.appendChild(toggleEl);
+      }
       listEl.appendChild(rowEl);
     }
     sectionEl.appendChild(listEl);
@@ -623,6 +692,7 @@ export function createHighlightPreprocessUi(
     const clearSymbolCacheButton = state.layout.highlightSettingsClearSymbolCacheEl;
     const clearCacheButton = state.layout.highlightSettingsClearCacheEl;
     const resetSettingsButton = state.layout.highlightSettingsResetSettingsEl;
+    const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
     const popover = state.layout.highlightSettingsPopoverEl;
 
     button.setAttribute("aria-expanded", isOpen ? "true" : "false");
@@ -661,6 +731,7 @@ export function createHighlightPreprocessUi(
     clearSymbolCacheButton.disabled = state.highlightAnalysisBusy || state.projectSymbolHydrationInFlight;
     clearCacheButton.disabled = state.highlightAnalysisBusy;
     resetSettingsButton.disabled = state.highlightAnalysisBusy;
+    resetWorkspaceButton.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsPresetSelectEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsExportEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsImportEl.disabled = state.highlightAnalysisBusy;
@@ -777,6 +848,11 @@ export function createHighlightPreprocessUi(
     state.layout.highlightSettingsResetSettingsEl.addEventListener("click", (event) => {
       event.stopPropagation();
       void callbacks.onResetDetailedSettings();
+    });
+
+    state.layout.highlightSettingsResetWorkspaceEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onResetWorkspaceData();
     });
 
     state.layout.highlightSettingsPresetSelectEl.addEventListener("change", (event) => {

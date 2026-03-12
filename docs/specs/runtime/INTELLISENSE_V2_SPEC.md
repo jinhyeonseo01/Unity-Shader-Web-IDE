@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 55
+spec_version: 57
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -119,14 +119,36 @@ Monaco Main Thread
   - the analyzer macro area is a nested `매크로` section with two subtabs:
     - `프리셋`: preset select plus JSON export/import
     - `개별 매크로`: per-macro toggle groups
+  - grouped macro sections remain in the existing order and responsibility split:
+    - `current-context`
+    - `urp-lighting`
+    - `gi-probe`
+    - `material-surface`
+    - `engine-platform`
+    - `saved-custom`
   - analyzer defaults are now biased toward URP Lit:
     - default host bridge target is `<URP>/Shaders/Lit.shader`
     - default macro preset is `lit-default`
     - the retired `default-engine` preset remains compatibility-only and is no longer surfaced in the preset picker UI
     - external-macro presets and built-in groups should prefer real externally injected root tokens (`INSTANCING_ON`, `PROCEDURAL_INSTANCING_ON`, `DOTS_INSTANCING_ON`, `STEREO_INSTANCING_ON`, `STEREO_MULTIVIEW_ON`, `UNITY_SINGLE_PASS_STEREO`) over internally derived `UNITY_*_ENABLED` aliases
     - legacy imported/saved derived aliases remain accepted, but they must normalize to the root token set before runtime use or export
+    - the visible preset picker order is `None -> Custom -> Lit -> ...`, while the default selected preset remains `lit-default`
+  - the `saved-custom` section stays at the bottom of the grouped macro list and now owns direct custom-macro entry/removal:
+    - users can type a raw external macro token and add it immediately
+    - built-in macro names must be rejected with status guidance instead of being duplicated as custom entries
+    - directly added custom tokens remain persisted/exported through the same saved-custom contract as imported custom macros
   - analyzer control order is `Host .shader -> Pass / Program -> bridge summary -> 직접 HLSL 연결 -> 직접 매크로 연결(프리셋/개별 매크로) -> reset`
   - selecting a known URP host shader (`Lit.shader`, `ComplexLit.shader`, `TerrainLit.shader`) may auto-sync the macro preset to the matching analyzer preset when the current preset is still on a baseline or another host-family default; custom and specialized presets must not be overwritten implicitly
+  - general-tab maintenance rows now include `심볼 캐시`, `하이라이트 캐시`, `설정`, and `워크스페이스 데이터`
+    - `데이터 초기화` deletes only workspace-specific state: virtual files/folders, workspace selection/clipboard, virtual-file bridge settings, workspace tabs/navigation/session snapshots
+    - it must not delete project symbol cache, general highlight settings, macro settings, or generated project data
+- IDE scroll surfaces now use one root-scoped thin custom scrollbar theme under `.shader-code-viewer-root--v2`:
+  - files / outline lists
+  - settings-popover internal panels
+  - quick-start, info, index, docs, and docs TOC surfaces
+  - graph embedded search/settings scroll areas
+  - Monaco editor scrollbars
+- graph-specific scroll containers must consume the shared `--svv2-scrollbar-*` variables instead of keeping a separate width/color contract.
 - Host/pass bridge settings are persisted per file under `versionDir + fileId` and remain a thin UI/input layer over `AnalysisContextOverlay`:
   - `hostShaderFileId`
   - `hostProgramBlockId`
@@ -660,6 +682,11 @@ Additional internal notification payload contracts:
 
 - Viewer (`/ide`) is read-only.
 - Workspaces (`/ide/workspaces`) is editable virtual project mode.
+- Virtual workspace files are first-class IntelliSense inputs:
+  - virtual `.shader` files must participate in host-bridge candidate collection
+  - virtual HLSL-family files must participate in manual HLSL bridge candidate collection
+  - virtual include edges must merge into the runtime include graph used by both workers
+  - virtual file edits must rebuild include-graph state and resync both workers before interactive reads depend on that context
 - Editor mode selection uses a toolbar list UI (`View` / `Edit`) instead of a toggle button.
 - Workspaces route initializes in edit mode and re-applies editability after model switches (no initial view-mode flash).
 - On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
@@ -778,10 +805,10 @@ Additional internal notification payload contracts:
   - branch-range dimming toggle (`비활성 브랜치 구간 흐리게 표시`) controls Monaco range decorations for inactive lines/regions
 - IDE highlight settings also expose session-scoped external macro controls:
   - the toolbar entry is now a right-docked `상세 설정` button instead of a left-group highlight-only control, so general options and analyzer bridge controls share one settings surface without competing with the file/tab navigation area
-  - the popover keeps the `일반` / `분석기` tab split, and analyzer-specific bridge controls plus macro preset/manual controls must remain confined to the `분석기` tab
+  - the popover keeps the `분석기` / `일반` tab split, with `일반` rendered on the right, and analyzer-specific bridge controls plus macro preset/manual controls must remain confined to the `분석기` tab
   - inside `분석기`, `Host .shader` stays first and analyzer-scoped macro controls live beneath the manual supplement file panel so host bridge selection and macro context remain one continuous flow
   - the popover itself must stay inside the browser viewport height; the panel body scrolls internally instead of letting the overall dialog exceed the visible editor area
-  - preprocess-related controls are grouped under a dedicated `전처리 추적 정확도 향상 모드` panel, with a master `전처리 추적 정확도 향상 모드` toggle in the panel header
+  - preprocess-related controls are grouped under a dedicated `정확도 향상 모드` panel, with a master `정확도 향상 모드` toggle in the panel header
   - the same group also exposes `백그라운드 정밀 준비`, enabled by default and persisted through `localStorage`; it controls whether active-file precise warm-up should start automatically after file open/edit
   - the two dimming toggles remain indented child options beneath the preprocess group
   - the same panel exposes a cache-clear action for highlight analysis; it must clear persisted precise preprocess snapshots plus in-memory highlight-analysis caches, and the next precise analysis may take several seconds

@@ -1,5 +1,18 @@
 # DECISIONS
 
+## 2026-03-13 - IDE detailed-settings screenshots are shared English UI assets across all help locales
+
+- Status: Accepted
+- Context: the detailed-settings help guide now exists across `ko/en/zh/ja`, but maintaining per-locale screenshots would create duplicated asset work, uneven freshness, and layout drift between otherwise identical guidance pages.
+- Decision:
+  - keep one shared screenshot set for the detailed-settings help docs under `book/public/images/ide-help/intellisense/*.webp`
+  - standardize that shared set on English UI captures
+  - keep the explanatory markdown localized per locale while explicitly noting that the screenshots use the English UI for consistency
+- Consequences:
+  - every locale page can stay visually aligned without needing separate recapture work for each language
+  - image maintenance cost stays low while textual guidance remains fully localized
+  - future screenshot refreshes for this guide should update the shared English UI asset set once, not fork by locale
+
 ## 2026-03-12 - Root precise warm-up now narrows inputs first and widens only on completeness fallback
 
 - Status: Accepted

@@ -71,6 +71,10 @@ const EN_TEXT = {
   "layout.highlightSettings.symbolCacheClear.description":
     "Delete the browser symbol chunk cache and refresh project symbols from the current generated dataset.",
   "layout.highlightSettings.symbolCacheClear.button": "Delete Symbol Cache",
+  "layout.highlightSettings.workspaceReset.title": "Workspace data",
+  "layout.highlightSettings.workspaceReset.description":
+    "Delete virtual workspace files, bridge links, workspace tabs, and related editing session state.",
+  "layout.highlightSettings.workspaceReset.button": "Reset Data",
   "layout.highlightSettings.reset.title": "Settings",
   "layout.highlightSettings.reset.description":
     "Reset the general highlight options, analyzer bridge for the current file, and macro preset selection back to defaults.",
@@ -113,8 +117,12 @@ const EN_TEXT = {
     "Unity engine, graphics-platform, and render-pipeline control macros that often gate branch flow.",
   "layout.highlightSettings.sections.savedCustom.title": "Saved Custom",
   "layout.highlightSettings.sections.savedCustom.description":
-    "Imported or previously toggled custom macros that are not part of the built-in catalog.",
+    "Directly added or imported custom macros that are not part of the built-in catalog.",
   "layout.highlightSettings.sections.savedCustom.empty": "No saved custom macros yet.",
+  "layout.highlightSettings.sections.savedCustom.addPlaceholder": "Enter a custom macro token",
+  "layout.highlightSettings.sections.savedCustom.addInputAria": "Enter a custom external macro token",
+  "layout.highlightSettings.sections.savedCustom.addButton": "Add Macro",
+  "layout.highlightSettings.sections.savedCustom.remove": "Remove",
   "layout.highlightSettings.macroDescription.currentContext":
     "Context-derived external macro from the active shader host setup.",
   "layout.highlightSettings.macroDescription.urpLighting": "Built-in URP lighting/shadow keyword.",
@@ -122,7 +130,7 @@ const EN_TEXT = {
   "layout.highlightSettings.macroDescription.materialSurface": "Built-in material or surface feature keyword.",
   "layout.highlightSettings.macroDescription.enginePlatform": "Built-in Unity engine, platform, or pipeline-control keyword.",
   "layout.highlightSettings.macroDescription.savedCustom":
-    "Custom external macro restored from imported or persisted state.",
+    "Directly added or imported custom external macro.",
   "layout.highlightSettings.presets.default-engine.label": "Default",
   "layout.highlightSettings.presets.default-engine.description":
     "Engine baseline for this viewer: D3D11 platform state plus the default UV and reversed-Z platform macros.",
@@ -376,6 +384,10 @@ const EN_TEXT = {
   "status.highlightSettings.macros.exported": "Highlight macro settings exported · {count} enabled",
   "status.highlightSettings.macros.importFailed": "Macro import failed · {reason}",
   "status.highlightSettings.macros.updateFailed": "Macro update failed · {reason}",
+  "status.highlightSettings.macros.added": "Custom macro added · {macro}",
+  "status.highlightSettings.macros.removed": "Custom macro removed · {macro}",
+  "status.highlightSettings.macros.invalidName": "Invalid macro token · {macro}",
+  "status.highlightSettings.macros.builtinConflict": "Use the built-in toggle above · {macro}",
   "status.highlightSettings.cache.cleared": "Highlight cache cleared. The next precise analysis may take several seconds.",
   "status.highlightSettings.cache.clearFailed": "Failed to clear highlight cache · {reason}",
   "status.highlightSettings.reset.completed": "Detailed settings reset to defaults.",
@@ -428,6 +440,12 @@ const EN_TEXT = {
   "status.workspace.import.failedNoCreated": "ZIP import failed · no files were created.",
   "status.workspace.import.done": "ZIP imported · {count} files ({name})",
   "status.workspace.sharedRestored": "Shared workspace restored · {count} files",
+  "status.workspace.reset.skipped": "Workspace reset skipped · nothing to clear.",
+  "status.workspace.reset.canceled": "Workspace reset canceled.",
+  "status.workspace.reset.completed": "Workspace data reset completed.",
+  "status.workspace.reset.failed": "Workspace reset failed · {reason}",
+  "prompt.workspace.reset.confirm":
+    "Reset workspace data? Virtual files, bridge links, workspace tabs, navigation, and related editing session state will be deleted.",
   "status.session.saved": "Saved session snapshot · {fileId}",
 
   "status.share.copy.failed": "Share copy failed · {url}",
@@ -501,10 +519,10 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.close.aria": "상세 설정 닫기",
   "layout.highlightSettings.description":
       "현재 파일의 일반 전처리 표시 옵션과 분석기 브리지 문맥을 함께 조정합니다.",
-  "layout.highlightSettings.preciseTracking.title": "전처리 추적 정확도 향상 모드",
+  "layout.highlightSettings.preciseTracking.title": "정확도 향상 모드",
   "layout.highlightSettings.preciseTracking.description":
     "현재 탭에서 include-aware 전처리 분석과, 그 결과에 의존하는 비활성 브랜치 시각 옵션을 함께 제어합니다.",
-  "layout.highlightSettings.preciseTracking.aria": "전처리 추적 정확도 향상 모드 토글",
+  "layout.highlightSettings.preciseTracking.aria": "정확도 향상 모드 토글",
   "layout.highlightSettings.backgroundPreparation.title": "백그라운드 정밀 준비",
   "layout.highlightSettings.backgroundPreparation.description":
     "활성 파일을 열거나 편집한 뒤 정밀 전처리 스냅샷을 백그라운드에서 미리 계산해 정의 이동 대기를 줄입니다.",
@@ -525,6 +543,10 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.symbolCacheClear.description":
     "브라우저에 저장된 심볼 청크 캐시를 지우고 현재 generated 데이터셋 기준으로 프로젝트 심볼을 다시 불러옵니다.",
   "layout.highlightSettings.symbolCacheClear.button": "심볼 캐시 삭제",
+  "layout.highlightSettings.workspaceReset.title": "워크스페이스 데이터",
+  "layout.highlightSettings.workspaceReset.description":
+    "가상 워크스페이스 파일, 브릿지 연결, 워크스페이스 탭, 관련 편집 세션 상태를 삭제합니다.",
+  "layout.highlightSettings.workspaceReset.button": "데이터 초기화",
   "layout.highlightSettings.reset.title": "설정",
   "layout.highlightSettings.reset.description":
     "일반 하이라이트 옵션, 현재 파일의 분석기 브리지, 매크로 프리셋 선택을 기본값으로 되돌립니다.",
@@ -567,8 +589,12 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "branch 흐름을 자주 바꾸는 Unity 엔진, 플랫폼, 렌더 파이프라인 제어 매크로입니다.",
   "layout.highlightSettings.sections.savedCustom.title": "저장된 사용자 정의",
   "layout.highlightSettings.sections.savedCustom.description":
-    "내장 catalog에는 없지만 import 또는 직접 토글한 사용자 정의 매크로입니다.",
+    "직접 추가했거나 import한 사용자 정의 매크로로, 내장 catalog에는 없는 항목입니다.",
   "layout.highlightSettings.sections.savedCustom.empty": "저장된 사용자 정의 매크로가 아직 없습니다.",
+  "layout.highlightSettings.sections.savedCustom.addPlaceholder": "사용자 정의 매크로 토큰 입력",
+  "layout.highlightSettings.sections.savedCustom.addInputAria": "직접 외부 매크로 토큰 입력",
+  "layout.highlightSettings.sections.savedCustom.addButton": "매크로 추가",
+  "layout.highlightSettings.sections.savedCustom.remove": "제거",
   "layout.highlightSettings.macroDescription.currentContext":
     "현재 shader host 설정에서 파생된 컨텍스트 매크로입니다.",
   "layout.highlightSettings.macroDescription.urpLighting": "내장 URP lighting/shadow 키워드입니다.",
@@ -576,7 +602,7 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macroDescription.materialSurface": "내장 material/surface feature 키워드입니다.",
   "layout.highlightSettings.macroDescription.enginePlatform": "내장 Unity 엔진/플랫폼/파이프라인 제어 키워드입니다.",
   "layout.highlightSettings.macroDescription.savedCustom":
-    "가져오거나 저장된 상태에서 복원된 사용자 정의 외부 매크로입니다.",
+    "직접 추가했거나 가져온 사용자 정의 외부 매크로입니다.",
   "layout.highlightSettings.presets.default-engine.label": "Default",
   "layout.highlightSettings.presets.default-engine.description":
     "이 뷰어의 엔진 baseline입니다. D3D11 플랫폼 상태와 기본 UV/reversed-Z 플랫폼 매크로를 켭니다.",
@@ -817,8 +843,8 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveDim.disabled": "비활성 전처리 및 동작 흐리기 표시를 껐습니다.",
   "status.highlightSettings.inactiveRange.enabled": "비활성 브랜치 구간 흐리기 표시를 켰습니다.",
   "status.highlightSettings.inactiveRange.disabled": "비활성 브랜치 구간 흐리기 표시를 껐습니다.",
-  "status.highlightSettings.preciseTracking.enabled": "전처리 추적 정확도 향상 모드를 켰습니다.",
-  "status.highlightSettings.preciseTracking.disabled": "전처리 추적 정확도 향상 모드를 껐습니다.",
+  "status.highlightSettings.preciseTracking.enabled": "정확도 향상 모드를 켰습니다.",
+  "status.highlightSettings.preciseTracking.disabled": "정확도 향상 모드를 껐습니다.",
   "status.highlightSettings.backgroundPreparation.enabled": "백그라운드 정밀 준비를 켰습니다.",
   "status.highlightSettings.backgroundPreparation.disabled": "백그라운드 정밀 준비를 껐습니다.",
   "status.highlightSettings.analysisSyncing": "하이라이트 분석을 갱신하는 중...",
@@ -827,6 +853,10 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.macros.exported": "하이라이트 매크로 설정 내보내기 완료 · {count}개 활성",
   "status.highlightSettings.macros.importFailed": "매크로 가져오기 실패 · {reason}",
   "status.highlightSettings.macros.updateFailed": "매크로 갱신 실패 · {reason}",
+  "status.highlightSettings.macros.added": "사용자 정의 매크로 추가됨 · {macro}",
+  "status.highlightSettings.macros.removed": "사용자 정의 매크로 제거됨 · {macro}",
+  "status.highlightSettings.macros.invalidName": "잘못된 매크로 토큰 · {macro}",
+  "status.highlightSettings.macros.builtinConflict": "위의 내장 토글을 사용하세요 · {macro}",
   "status.highlightSettings.cache.cleared": "하이라이트 캐시를 지웠습니다. 다음 정밀 분석은 수 초 걸릴 수 있습니다.",
   "status.highlightSettings.cache.clearFailed": "하이라이트 캐시 초기화 실패 · {reason}",
   "status.highlightSettings.reset.completed": "상세 설정을 기본값으로 되돌렸습니다.",
@@ -879,6 +909,12 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.workspace.import.failedNoCreated": "ZIP 가져오기 실패 · 생성된 파일이 없습니다.",
   "status.workspace.import.done": "ZIP 가져오기 완료 · 파일 {count}개 ({name})",
   "status.workspace.sharedRestored": "공유 워크스페이스 복원됨 · 파일 {count}개",
+  "status.workspace.reset.skipped": "워크스페이스 초기화 건너뜀 · 지울 데이터가 없습니다.",
+  "status.workspace.reset.canceled": "워크스페이스 초기화 취소됨.",
+  "status.workspace.reset.completed": "워크스페이스 데이터 초기화 완료.",
+  "status.workspace.reset.failed": "워크스페이스 초기화 실패 · {reason}",
+  "prompt.workspace.reset.confirm":
+    "워크스페이스 데이터를 초기화할까요? 가상 파일, 브릿지 연결, 워크스페이스 탭, 네비게이션, 관련 편집 세션 상태가 삭제됩니다.",
   "status.session.saved": "세션 스냅샷 저장됨 · {fileId}",
 
   "status.share.copy.failed": "공유 링크 복사 실패 · {url}",
@@ -936,7 +972,7 @@ const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.description": "统一调整当前文件的常规预处理显示选项与分析器桥接上下文。",
   "layout.highlightSettings.close.title": "关闭详细设置",
   "layout.highlightSettings.close.aria": "关闭详细设置",
-  "layout.highlightSettings.preciseTracking.title": "预处理追踪精度增强模式",
+  "layout.highlightSettings.preciseTracking.title": "精度增强模式",
   "layout.highlightSettings.preciseTracking.description":
     "统一控制当前标签页里的 include-aware 预处理分析，以及依赖它的非活动分支可视化选项。",
   "layout.highlightSettings.preciseTracking.aria": "切换预处理追踪精度增强模式",
@@ -958,6 +994,10 @@ const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.symbolCacheClear.description":
     "删除浏览器中的符号分块缓存，并基于当前 generated 数据集重新拉取项目符号。",
   "layout.highlightSettings.symbolCacheClear.button": "删除符号缓存",
+  "layout.highlightSettings.workspaceReset.title": "工作区数据",
+  "layout.highlightSettings.workspaceReset.description":
+    "删除虚拟工作区文件、桥接连接、工作区标签页以及相关编辑会话状态。",
+  "layout.highlightSettings.workspaceReset.button": "重置数据",
   "layout.highlightSettings.reset.title": "设置",
   "layout.highlightSettings.reset.description":
     "将常规高亮选项、当前文件的分析器桥接，以及宏预设选择恢复为默认值。",
@@ -996,6 +1036,12 @@ const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "status.symbol.refreshFailed.servedTreeMismatch.withReason": "符号刷新失败 · 正在使用上一版符号 · 生成符号数据部分不可用 · {message}",
   "status.symbol.refreshing": "正在刷新项目符号...",
   "status.symbol.retry.button.label": "重试",
+  "status.workspace.reset.skipped": "跳过工作区重置 · 没有可清除的数据。",
+  "status.workspace.reset.canceled": "工作区重置已取消。",
+  "status.workspace.reset.completed": "工作区数据重置完成。",
+  "status.workspace.reset.failed": "工作区重置失败 · {reason}",
+  "prompt.workspace.reset.confirm":
+    "要重置工作区数据吗？虚拟文件、桥接连接、工作区标签、导航以及相关编辑会话状态将被删除。",
   "loading.popup.preprocessAnalysisTitle": "正在准备精确预处理分析",
   "loading.popup.preprocessAnalysisDetail": "正在后台刷新 include-aware 预处理状态...",
   "loading.popup.preciseNavigationTitle": "正在计算精确定义位置",
@@ -1015,8 +1061,8 @@ const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveDim.disabled": "已关闭非活动分支弱化显示。",
   "status.highlightSettings.inactiveRange.enabled": "已启用非活动分支区间弱化显示。",
   "status.highlightSettings.inactiveRange.disabled": "已关闭非活动分支区间弱化显示。",
-  "status.highlightSettings.preciseTracking.enabled": "已启用预处理追踪精度增强模式。",
-  "status.highlightSettings.preciseTracking.disabled": "已关闭预处理追踪精度增强模式。",
+  "status.highlightSettings.preciseTracking.enabled": "已启用精度增强模式。",
+  "status.highlightSettings.preciseTracking.disabled": "已关闭精度增强模式。",
   "status.highlightSettings.backgroundPreparation.enabled": "已启用后台精确预热。",
   "status.highlightSettings.backgroundPreparation.disabled": "已关闭后台精确预热。",
   "status.highlightSettings.analysisSyncing": "正在更新高亮分析...",
@@ -1071,7 +1117,7 @@ const JA_TEXT: Record<ViewerV2TextKey, string> = {
       "現在のファイルに対する一般的なプリプロセス表示オプションと、アナライザーのブリッジ文脈をまとめて調整します。",
   "layout.highlightSettings.close.title": "詳細設定を閉じる",
   "layout.highlightSettings.close.aria": "詳細設定を閉じる",
-  "layout.highlightSettings.preciseTracking.title": "プリプロセストレース精度向上モード",
+  "layout.highlightSettings.preciseTracking.title": "精度向上モード",
   "layout.highlightSettings.preciseTracking.description":
     "このタブで使う include-aware プリプロセス解析と、それに依存する非アクティブ分岐の表示オプションをまとめて管理します。",
   "layout.highlightSettings.preciseTracking.aria": "プリプロセストレース精度向上モードを切り替える",
@@ -1095,6 +1141,10 @@ const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.symbolCacheClear.description":
     "ブラウザ内のシンボルチャンクキャッシュを削除し、現在の generated データセットからプロジェクトシンボルを再読み込みします。",
   "layout.highlightSettings.symbolCacheClear.button": "シンボルキャッシュを削除",
+  "layout.highlightSettings.workspaceReset.title": "ワークスペースデータ",
+  "layout.highlightSettings.workspaceReset.description":
+    "仮想ワークスペースファイル、ブリッジ接続、ワークスペースタブ、および関連する編集セッション状態を削除します。",
+  "layout.highlightSettings.workspaceReset.button": "データを初期化",
   "layout.highlightSettings.reset.title": "設定",
   "layout.highlightSettings.reset.description":
     "一般ハイライト設定、現在のファイルのアナライザーブリッジ、マクロプリセット選択を既定値に戻します。",
@@ -1135,6 +1185,12 @@ const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "status.symbol.refreshFailed.servedTreeMismatch.withReason": "シンボル更新失敗 · 以前のシンボルを使用中 · 生成シンボルデータの一部が利用できません · {message}",
   "status.symbol.refreshing": "プロジェクトシンボルを更新中...",
   "status.symbol.retry.button.label": "再試行",
+  "status.workspace.reset.skipped": "ワークスペース初期化をスキップ · 消去するデータがありません。",
+  "status.workspace.reset.canceled": "ワークスペース初期化をキャンセルしました。",
+  "status.workspace.reset.completed": "ワークスペースデータを初期化しました。",
+  "status.workspace.reset.failed": "ワークスペース初期化失敗 · {reason}",
+  "prompt.workspace.reset.confirm":
+    "ワークスペースデータを初期化しますか？仮想ファイル、ブリッジ接続、ワークスペースタブ、ナビゲーション、および関連する編集セッション状態が削除されます。",
   "loading.popup.preprocessAnalysisTitle": "高精度プリプロセス解析を準備中",
   "loading.popup.preprocessAnalysisDetail": "include-aware なプリプロセス状態をバックグラウンドで更新しています...",
   "loading.popup.preciseNavigationTitle": "正確な定義位置を計算中",
@@ -1154,8 +1210,8 @@ const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveDim.disabled": "非アクティブなプリプロセスと動作の暗表示を無効にしました。",
   "status.highlightSettings.inactiveRange.enabled": "非アクティブ分岐区間の暗表示を有効にしました。",
   "status.highlightSettings.inactiveRange.disabled": "非アクティブ分岐区間の暗表示を無効にしました。",
-  "status.highlightSettings.preciseTracking.enabled": "プリプロセストレース精度向上モードを有効にしました。",
-  "status.highlightSettings.preciseTracking.disabled": "プリプロセストレース精度向上モードを無効にしました。",
+  "status.highlightSettings.preciseTracking.enabled": "精度向上モードを有効にしました。",
+  "status.highlightSettings.preciseTracking.disabled": "精度向上モードを無効にしました。",
   "status.highlightSettings.backgroundPreparation.enabled": "バックグラウンド精密準備を有効にしました。",
   "status.highlightSettings.backgroundPreparation.disabled": "バックグラウンド精密準備を無効にしました。",
   "status.highlightSettings.analysisSyncing": "ハイライト解析を更新しています...",

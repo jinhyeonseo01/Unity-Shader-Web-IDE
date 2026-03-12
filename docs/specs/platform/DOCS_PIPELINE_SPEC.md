@@ -1,8 +1,8 @@
 ---
 title: Docs Pipeline Spec
 description: Canonical content/render/search contract for public docs and `/ide/docs`.
-updated: 2026-03-11
-spec_version: 3
+updated: 2026-03-13
+spec_version: 4
 ---
 
 # Docs Pipeline Spec
@@ -133,6 +133,22 @@ This tranche adds only index generation, not search UI.
   - the client consumes that already-sanitized HTML via `innerHTML`
 - Sanitizer implementation:
   - `src/lib/rendered-html-sanitizer.ts`
+
+## 5.1 IDE Help Image Interaction
+
+- `/ide/docs` may embed screenshots from `book/public/**` through normal markdown links and images.
+- When IDE help HTML contains an image wrapped by an image-link (`<a href="...image.ext"><img ... /></a>`), the client upgrades it into a docs lightbox interaction inside the IDE shell.
+- The lightbox contract is intentionally shell-local:
+  - click image link inside docs content -> open overlay with enlarged image
+  - close via overlay background, close button, or `Escape`
+  - non-image links keep their default behavior
+- This interaction is owned by:
+  - `src/scripts/shader-viewer-v2/ui/layout.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts`
+  - `src/styles/shader-viewer-v2.css`
+- The markdown/source contract stays simple:
+  - author screenshot links as normal linked images
+  - do not require custom MDX components or bespoke shortcode syntax
 
 ## 6. Local Astro Toolchain Contract
 

@@ -57,6 +57,7 @@ export type WorkbenchController = {
     payload: WorkspaceSharePayloadV1,
   ) => { restored: boolean; preferredFileId: string | null; fileCount: number };
   syncVirtualWorkspaceRuntime: (options?: WorkspaceRuntimeSyncOptions) => Promise<void>;
+  resetWorkspaceData: () => Promise<void>;
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   handleFileOpened: (fileId: string | null) => void;
   closeFileTab: (fileId: string) => Promise<void>;
@@ -122,6 +123,7 @@ export function createWorkbenchController(
     restoreSessionSnapshot: (snapshot) => pages.restoreSessionSnapshot(snapshot),
     applyWorkspaceSharePayload: (payload) => workspace.applyWorkspaceSharePayload(payload),
     syncVirtualWorkspaceRuntime: (options) => workspace.syncVirtualWorkspaceRuntime(options),
+    resetWorkspaceData: () => workspace.resetWorkspaceData(),
     activateQuickStartTab: (options) => pages.activateQuickStartTab(options),
     handleFileOpened: (fileId) => pages.handleFileOpened(fileId),
     closeFileTab: (fileId) => pages.closeFileTab(fileId),

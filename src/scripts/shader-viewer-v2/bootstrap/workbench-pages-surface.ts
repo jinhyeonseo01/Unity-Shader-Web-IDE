@@ -244,11 +244,79 @@ export function createWorkbenchPagesSurfaceController(
     return state.helpDocsById.get(key) || null;
   }
 
+  function isDocsImageHref(href: string | null): boolean {
+    const normalized = String(href || "").trim().toLowerCase();
+    return /\.(?:png|jpe?g|webp|gif|svg)(?:[?#].*)?$/.test(normalized);
+  }
+
+  function closeDocsImageLightbox(): void {
+    state.layout.docsLightboxEl.hidden = true;
+    state.layout.docsLightboxEl.setAttribute("aria-hidden", "true");
+    state.layout.docsLightboxImageEl.removeAttribute("src");
+    state.layout.docsLightboxImageEl.alt = "";
+    state.layout.docsLightboxCaptionEl.hidden = true;
+    state.layout.docsLightboxCaptionEl.textContent = "";
+  }
+
+  function openDocsImageLightbox(src: string, altText: string): void {
+    state.layout.docsLightboxImageEl.src = src;
+    state.layout.docsLightboxImageEl.alt = altText;
+    if (altText) {
+      state.layout.docsLightboxCaptionEl.hidden = false;
+      state.layout.docsLightboxCaptionEl.textContent = altText;
+    } else {
+      state.layout.docsLightboxCaptionEl.hidden = true;
+      state.layout.docsLightboxCaptionEl.textContent = "";
+    }
+    state.layout.docsLightboxEl.hidden = false;
+    state.layout.docsLightboxEl.setAttribute("aria-hidden", "false");
+  }
+
+  function decorateDocsMedia(): void {
+    const anchors = state.layout.docsContentEl.querySelectorAll<HTMLAnchorElement>("a[href]");
+    for (const anchor of anchors) {
+      if (!isDocsImageHref(anchor.getAttribute("href"))) continue;
+      if (!anchor.querySelector("img")) continue;
+      anchor.classList.add("shader-viewer-v2-docs-image-link");
+    }
+  }
+
+  function bindDocsImageLightbox(): void {
+    state.layout.docsContentEl.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const anchor = target.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor || !state.layout.docsContentEl.contains(anchor)) return;
+      if (!isDocsImageHref(anchor.getAttribute("href"))) return;
+      const image = anchor.querySelector<HTMLImageElement>("img");
+      if (!image) return;
+      event.preventDefault();
+      openDocsImageLightbox(anchor.href, image.alt || anchor.title || "");
+    });
+
+    state.layout.docsLightboxCloseEl.addEventListener("click", () => {
+      closeDocsImageLightbox();
+    });
+
+    state.layout.docsLightboxEl.addEventListener("click", (event) => {
+      if (event.target === state.layout.docsLightboxEl) {
+        closeDocsImageLightbox();
+      }
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !state.layout.docsLightboxEl.hidden) {
+        closeDocsImageLightbox();
+      }
+    });
+  }
+
   function renderActiveHelpDoc(): void {
     const active = resolveHelpDocById(state.activeHelpDocId)
       || state.helpCatalog.sections.flatMap((section) => section.docs)[0]
       || null;
     if (!active) {
+      closeDocsImageLightbox();
       state.layout.docsContentEl.innerHTML = `<p>${deps.text(state, "docs.empty.notFound")}</p>`;
       resetDocsTocState(state);
       hideDocsToc(state);
@@ -264,6 +332,8 @@ export function createWorkbenchPagesSurfaceController(
       fallback.textContent = active.markdown;
       state.layout.docsContentEl.append(fallback);
     }
+    closeDocsImageLightbox();
+    decorateDocsMedia();
     renderDocsToc(state);
     if (deps.session.isDocsPageActive()) {
       const url = new URL(window.location.href);
@@ -651,6 +721,7 @@ export function createWorkbenchPagesSurfaceController(
     state.layout.docsPageEl.classList.toggle("is-active", isDocsPage);
     state.layout.docsPageEl.hidden = !isDocsPage;
     if (!isDocsPage) {
+      closeDocsImageLightbox();
       hideDocsToc(state);
     }
     state.layout.tabStripEl.hidden = !isCodePage;
@@ -692,6 +763,8 @@ export function createWorkbenchPagesSurfaceController(
       renderIndexPage();
     }
   }
+
+  bindDocsImageLightbox();
 
   return {
     renderTabStrip,

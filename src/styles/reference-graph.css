@@ -427,19 +427,27 @@
     border-color: #3c3c3c;
     background: var(--srg-overlay-surface-strong);
     scrollbar-width: thin;
+    scrollbar-color:
+      var(--svv2-scrollbar-thumb, rgba(125, 133, 149, 0.54))
+      var(--svv2-scrollbar-track, rgba(255, 255, 255, 0.035));
   }
 
   .shader-refgraph-search-results::-webkit-scrollbar {
-    width: 8px;
+    width: var(--svv2-scrollbar-size, 0.46rem);
+    height: var(--svv2-scrollbar-size, 0.46rem);
   }
 
   .shader-refgraph-search-results::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--svv2-scrollbar-track, rgba(255, 255, 255, 0.035));
+    border-radius: 999px;
   }
 
   .shader-refgraph-search-results::-webkit-scrollbar-thumb {
-    background: rgba(92, 95, 100, 0.86);
+    border: 1px solid var(--svv2-scrollbar-thumb-border, rgba(11, 13, 17, 0.48));
     border-radius: 999px;
+    background:
+      linear-gradient(180deg, rgba(226, 236, 255, 0.08), rgba(226, 236, 255, 0)),
+      var(--svv2-scrollbar-thumb, rgba(125, 133, 149, 0.54));
   }
 
   .shader-refgraph-result-item {

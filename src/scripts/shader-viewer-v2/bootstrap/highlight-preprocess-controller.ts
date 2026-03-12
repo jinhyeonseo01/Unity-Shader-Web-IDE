@@ -1,6 +1,9 @@
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
   HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
+  isBuiltInHighlightMacro,
+  isHighlightMacroToken,
+  normalizeHighlightMacroTokenAlias,
   resolveHighlightPresetMacros,
   type HighlightMacroPresetId,
   type PersistedHighlightMacroSettings,
@@ -37,6 +40,7 @@ export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysis
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   clearProjectSymbolCaches: () => Promise<void>;
   requestProjectSymbolHydration: () => Promise<void>;
+  resetWorkspaceData: () => Promise<void>;
 };
 
 export type HighlightPreprocessController = {
@@ -146,6 +150,60 @@ export function createHighlightPreprocessController(
       await analysis.commitHighlightMacroSelection(next);
     } catch (error) {
       console.warn("[shader-viewer-v2] highlight macro toggle failed", { macroName, error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  async function addCustomHighlightMacro(rawMacroName: string): Promise<void> {
+    const normalizedMacroName = normalizeHighlightMacroTokenAlias(String(rawMacroName || "").trim());
+    if (!isHighlightMacroToken(normalizedMacroName)) {
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.invalidName", {
+        macro: String(rawMacroName || "").trim() || "?",
+      }));
+      return;
+    }
+    if (isBuiltInHighlightMacro(normalizedMacroName)) {
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.builtinConflict", {
+        macro: normalizedMacroName,
+      }));
+      return;
+    }
+    const nextEnabled = new Set(state.highlightEnabledMacros);
+    nextEnabled.add(normalizedMacroName);
+    const nextSavedCustom = new Set(state.highlightSavedCustomMacros);
+    nextSavedCustom.add(normalizedMacroName);
+    try {
+      await analysis.commitHighlightMacroSelection(nextEnabled, {
+        nextSavedCustomMacros: nextSavedCustom,
+        statusText: deps.text(state, "status.highlightSettings.macros.added", {
+          macro: normalizedMacroName,
+        }),
+      });
+    } catch (error) {
+      console.warn("[shader-viewer-v2] custom highlight macro add failed", { macroName: normalizedMacroName, error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  async function removeCustomHighlightMacro(macroName: string): Promise<void> {
+    const normalizedMacroName = normalizeHighlightMacroTokenAlias(String(macroName || "").trim());
+    const nextEnabled = new Set(state.highlightEnabledMacros);
+    nextEnabled.delete(normalizedMacroName);
+    const nextSavedCustom = new Set(state.highlightSavedCustomMacros);
+    nextSavedCustom.delete(normalizedMacroName);
+    try {
+      await analysis.commitHighlightMacroSelection(nextEnabled, {
+        nextSavedCustomMacros: nextSavedCustom,
+        statusText: deps.text(state, "status.highlightSettings.macros.removed", {
+          macro: normalizedMacroName,
+        }),
+      });
+    } catch (error) {
+      console.warn("[shader-viewer-v2] custom highlight macro remove failed", { macroName: normalizedMacroName, error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -276,6 +334,17 @@ export function createHighlightPreprocessController(
     }
   }
 
+  async function resetWorkspaceDataFromUi(): Promise<void> {
+    try {
+      await deps.resetWorkspaceData();
+    } catch (error) {
+      console.warn("[shader-viewer-v2] workspace reset failed", { error });
+      deps.setStatus(state, deps.text(state, "status.workspace.reset.failed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
   const ui = createHighlightPreprocessUi(state, deps.text, {
     onRefreshContextCatalog: () => {
       void analysis.refreshHighlightMacroContextCatalog();
@@ -292,8 +361,11 @@ export function createHighlightPreprocessController(
     onClearProjectSymbolCaches: () => clearProjectSymbolCachesFromUi(),
     onClearHighlightAnalysisCaches: () => analysis.clearHighlightAnalysisCachesFromUi(),
     onResetDetailedSettings: () => resetDetailedSettingsToDefaults(),
+    onResetWorkspaceData: () => resetWorkspaceDataFromUi(),
     onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),
     onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),
+    onAddCustomHighlightMacro: (macroName) => addCustomHighlightMacro(macroName),
+    onRemoveCustomHighlightMacro: (macroName) => removeCustomHighlightMacro(macroName),
     onExportHighlightMacroSettings: () => exportHighlightMacroSettings(),
     onImportHighlightMacroSettings: (file) => importHighlightMacroSettings(file),
     onSelectBridgeHost: (hostShaderFileId) => applyBridgeHostSelection(hostShaderFileId),

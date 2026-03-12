@@ -39,4 +39,9 @@ tmp-delete-test.txt
 *.out
 *.err
 
+# Browser automation artifacts
+.playwright-cli/
+output/playwright/
+output/chrome-profile/
+
 PackageLoader/

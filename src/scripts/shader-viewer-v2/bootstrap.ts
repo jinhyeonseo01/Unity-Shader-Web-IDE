@@ -791,6 +791,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   let editorDocumentController: EditorDocumentController | null = null;
   let modelLifecycleController: ModelLifecycleController | null = null;
   let projectSymbolHydrationController: ReturnType<typeof createProjectSymbolHydrationController> | null = null;
+  let workbenchController: WorkbenchController | null = null;
   const requireMountedEditorDocumentController = (): EditorDocumentController => {
     if (!editorDocumentController) {
       throw new Error("Editor document controller has not been initialized.");
@@ -802,6 +803,12 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       throw new Error("Model lifecycle controller has not been initialized.");
     }
     return modelLifecycleController;
+  };
+  const requireMountedWorkbenchController = (): WorkbenchController => {
+    if (!workbenchController) {
+      throw new Error("Workbench controller has not been initialized.");
+    }
+    return workbenchController;
   };
   const documentSourceController = createDocumentSourceController(state);
   const highlightController = createHighlightPreprocessController(state, {
@@ -824,6 +831,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     requestProjectSymbolHydration: () => projectSymbolHydrationController
       ? projectSymbolHydrationController.requestProjectSymbolHydration()
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
+    resetWorkspaceData: () => requireMountedWorkbenchController().resetWorkspaceData(),
     isLsRequestCancelledError,
   });
   highlightControllerByState.set(state, highlightController);
@@ -855,7 +863,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "controller-created", {
     controller: "project-symbol-hydration",
   });
-  const workbenchController = createWorkbenchController(state, {
+  workbenchController = createWorkbenchController(state, {
     text,
     setStatus,
     openFile: (_state, fileId, focusLine, focusCol) =>

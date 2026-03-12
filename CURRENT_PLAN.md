@@ -20,6 +20,8 @@ status: ready
   - `DocsLayout.astro` marks authored docs-route content
   - `/ide*` and current `noindex` support surfaces emit `data-pagefind-ignore="all"`
 - `/ide/docs` compiled help HTML is sanitized at the string-HTML boundary before it is serialized into `ViewerHelpCatalog`.
+- `/ide/docs` detailed-settings help is now aligned across `ko/en/zh/ja`, and the shared screenshot set under `book/public/images/ide-help/intellisense/*.webp` is standardized on high-resolution English UI captures with both full-tab and per-setting cropped views for consistent cross-locale docs presentation.
+- Browser automation byproducts used during docs capture are now explicitly ignored through `.gitignore` (`.playwright-cli/`, `output/playwright/`, `output/chrome-profile/`).
 - `src/lib/markdown.ts` is a headings/TOC adapter only; `gray-matter` remains only for manual tooling under `tools/manual/**`.
 - Search-facing docs/home SEO is now controlled by the shared route policy in `src/lib/seo-route-policy.mjs`:
   - indexable primary surfaces: `/`, `/en/`, Korean docs, English localized docs, and IDE code routes
@@ -72,6 +74,9 @@ status: ready
   - strict navigation now additionally treats ambiguous bridge program resolution as not strict-ready
   - bridge host context now preserves `bridgeIncludeChains` (`ancestorFileId -> childFileId -> includeLine`) instead of flattening host/pass context to reachable-file membership only
   - worker request-context now derives bridge-aware ancestor prefix visibility and ranking from those chains, so deep include files can resolve pre-include declarations/macros from ancestor files consistently across hover, definition, references, and completion
+- Workspace IntelliSense alignment is now explicitly treated as stable:
+  - virtual `.shader` / HLSL files already flow through bridge candidate collection, merged include graph, worker project config, and live document sync
+  - `상세 설정 > 일반 > 워크스페이스 데이터 > 초기화` now clears workspace-only runtime/persisted state (virtual files, workspace tabs/nav/session, virtual-file bridge settings, selection/clipboard) without touching symbol cache, macro/highlight settings, or generated project data
 - Schema 4.0 symbol identity is now explicitly documented as one protocol family across runtime and generation specs:
   - canonical identity domains stay split by role: `symbolId`, `refId`, `bindingId`, `typeRefId`, and `scopeId`
   - `signatureHash` remains the schema-4.0 callable overload identity, `resolvedOverloadKey` stays its reference-side mirror, and `overloadGroupId` remains grouping-only metadata

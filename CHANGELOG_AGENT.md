@@ -5,11 +5,44 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Retuned the detailed-settings tab/header wording without changing runtime behavior:
+  - the top tab order is now `분석기 | 일반`, with `일반` rendered on the right
+  - the Korean preprocess master label is now `정확도 향상 모드`
+  - the general-tab workspace reset button label is now `데이터 초기화`
+
+- Standardized the IntelliSense detailed-settings help docs and screenshots across every IDE locale:
+  - replaced the shared detailed-settings screenshot set with new high-resolution English UI captures for `General`, `Analyzer`, `Direct Macro Link / Presets`, and `Direct Macro Link / Individual Macros`
+  - kept the shared asset contract at `book/public/images/ide-help/intellisense/*.webp` so every locale page reuses the same image set
+  - added localized `intellisense-detailed-settings.md` help pages for `en`, `zh`, and `ja`, and updated the Korean page to explicitly note that the screenshots use the English UI for consistency
+  - expanded the same locale pages with per-setting cropped screenshots for General preprocess controls, General cache actions, Analyzer host/pass controls, Analyzer direct-link controls, and an extended Individual Macros view so the explanation flow no longer depends only on tab-level images
+  - added `.gitignore` coverage for browser-automation byproducts used during capture: `.playwright-cli/`, `output/playwright/`, and `output/chrome-profile/`
+
+- Hardened workspace IntelliSense continuity and added a workspace-only reset path:
+  - confirmed the current workspace IntelliSense structure is already aligned with bridge/include-graph/live-worker sync flows, so no broad workspace module rewrite was needed
+  - added `상세 설정 > 일반 > 워크스페이스 데이터 > 초기화`, wired through the highlight settings controller into one runtime reset flow
+  - workspace reset now clears only workspace-specific state: virtual files/folders, workspace selection/clipboard, virtual-file bridge settings, workspace tabs/navigation/session snapshots
+  - workspace reset explicitly keeps global symbol cache, highlight/macro settings, and generated project data intact
+  - `INTELLISENSE_V2_SPEC.md` now records virtual workspace files as first-class IntelliSense inputs plus the workspace-data reset boundary
+- Added a detailed Korean IntelliSense help guide with captured IDE screenshots and `/ide/docs` image enlargement support:
+  - new `src/scripts/shader-viewer-v2/docs/content/ko/intellisense-detailed-settings.md` now documents `일반`/`분석기` usage, preprocess enhanced-accuracy mode, host `.shader` bridge semantics, direct HLSL link, direct macro link, and cache/reset behavior in one step-by-step guide
+  - captured current `상세 설정` screenshots (general tab, analyzer tab, macro presets, individual macros) are now published under `book/public/images/ide-help/intellisense/*.webp`
+  - `/ide/docs` now upgrades linked screenshot images into a shell-local lightbox via `layout.ts`, `workbench-pages-surface.ts`, and `shader-viewer-v2.css`, so docs images can be clicked to enlarge without leaving the IDE shell
+  - `DOCS_PIPELINE_SPEC.md` now records the linked-image/lightbox contract for IDE help docs
+- Unified IDE scrollbar design under one thin root-scoped contract:
+  - `src/styles/shader-viewer-v2.css` now defines shared `--svv2-scrollbar-*` variables and applies one dark, thin scrollbar treatment across file lists, settings panels, docs/index/info surfaces, and other native overflow areas inside `.shader-code-viewer-root--v2`
+  - Monaco editor scrollbars are now visually aligned to the same thumb/track palette instead of keeping the default slider look
+  - `src/styles/reference-graph.css` search-results scrollbar now consumes the shared IDE scrollbar variables rather than using its own isolated width/color styling
+  - `INTELLISENSE_V2_SPEC.md` now records the IDE-wide shared scrollbar contract
 - Refreshed the analyzer-side external macro catalog against current Unity 6 / URP 17.3 source plus official Unity shader-keyword documentation:
   - built-in macro groups now prefer real externally injected root tokens such as `INSTANCING_ON`, `PROCEDURAL_INSTANCING_ON`, `DOTS_INSTANCING_ON`, `STEREO_INSTANCING_ON`, `STEREO_MULTIVIEW_ON`, and `UNITY_SINGLE_PASS_STEREO` instead of surfacing only derived `UNITY_*_ENABLED` forms
   - added current Unity 6 / URP keywords that were missing from the learning catalog, including `_REFLECTION_PROBE_ATLAS`, `_CASTING_PUNCTUAL_LIGHT_SHADOW`, `_SPECGLOSSMAP`, `SHADER_API_MOBILE`, and `SHADER_API_GLES30`
   - `lit-default` now models GPU instancing through `INSTANCING_ON`, and `lit-reflection-probes` now includes `_REFLECTION_PROBE_ATLAS`
   - legacy saved/imported derived aliases are normalized to the root token set for backward compatibility instead of forcing a storage-schema reset
+- Kept analyzer macro grouping on the established section contract while making custom macro editing more direct:
+  - the grouped macro sections remain `current-context -> urp-lighting -> gi-probe -> material-surface -> engine-platform -> saved-custom`
+  - the visible preset picker order is now `None -> Custom -> Lit -> ...`, while the actual default selected preset remains `lit-default`
+  - the bottom `saved-custom` section now lets users type raw external macro tokens, add them immediately, and remove saved custom tokens inline
+  - built-in macro names are rejected from the direct-add path so the built-in grouped toggles stay the only source of truth for catalog macros
 - Fixed a stale preprocess-loading bug during file switches:
   - pending best-effort warm-up work for non-current files is now canceled when the active file changes
   - already running best-effort warm-up for an old file may now stop cooperatively at safe checkpoints instead of keeping the single preprocess runner occupied

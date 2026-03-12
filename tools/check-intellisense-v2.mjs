@@ -600,6 +600,7 @@ async function verifyRuntimeSource(repoRoot) {
   assert(layoutSource.includes("data-svv2-highlight-settings-range-toggle"), "layout must render inactive-branch-range toggle host");
   assert(layoutSource.includes("data-svv2-highlight-settings-clear-symbol-cache"), "layout must render symbol-cache clear action");
   assert(layoutSource.includes("data-svv2-highlight-settings-reset-settings"), "layout must render detailed-settings reset action");
+  assert(layoutSource.includes("data-svv2-highlight-settings-reset-workspace"), "layout must render workspace-data reset action");
   assert(layoutSource.includes("shader-viewer-v2-highlight-settings-maintenance"), "layout must render bottom maintenance settings section");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-tab-presets"), "layout must render macro presets subtab");
   assert(layoutSource.includes("data-svv2-highlight-settings-macro-tab-individual"), "layout must render macro individual subtab");
@@ -617,6 +618,7 @@ async function verifyRuntimeSource(repoRoot) {
       "data-svv2-highlight-settings-clear-symbol-cache",
       "data-svv2-highlight-settings-clear-cache",
       "data-svv2-highlight-settings-reset-settings",
+      "data-svv2-highlight-settings-reset-workspace",
     ],
     "general tab must keep maintenance rows grouped after the core highlight toggles",
   );
@@ -631,6 +633,37 @@ async function verifyRuntimeSource(repoRoot) {
       "data-svv2-highlight-settings-macro-sections",
     ],
     "analyzer tab must keep host -> manual HLSL group -> macro tabs -> preset -> macro control order",
+  );
+  assert(
+    bootstrapAnalysisContextBridgeSource.includes("listVirtualWorkspaceFiles(state.virtualWorkspace)")
+      && bootstrapAnalysisContextBridgeSource.includes("file.language !== \"shaderlab\"")
+      && bootstrapAnalysisContextBridgeSource.includes("isHlslFamilyFile(file.fileId, file.path)"),
+    "analysis bridge must include virtual shader hosts and virtual HLSL-family files in bridge candidate collection",
+  );
+  assert(
+    bootstrapSource.includes("composeIncludeGraph(state)")
+      && bootstrapSource.includes("state.virtualIncludeEdgesBySource")
+      && bootstrapEditorDocumentControllerSource.includes("updateVirtualFileSource(")
+      && bootstrapEditorDocumentControllerSource.includes("persistVirtualWorkspaceState(state.virtualWorkspace)")
+      && bootstrapEditorDocumentControllerSource.includes("deps.rebuildVirtualIncludeEdgesForFile(state, fileId)")
+      && bootstrapEditorDocumentControllerSource.includes("await deps.syncIncludeGraphToWorker(state)")
+      && bootstrapEditorDocumentControllerSource.includes("client: state.lsClient")
+      && bootstrapEditorDocumentControllerSource.includes("client: state.preciseAnalysisClient"),
+    "virtual file edits must rebuild merged include graph and sync both workers together",
+  );
+  assert(
+    bootstrapHighlightUiSource.includes("onResetWorkspaceData")
+      && bootstrapHighlightControllerSource.includes("resetWorkspaceDataFromUi")
+      && bootstrapHighlightControllerSource.includes("deps.resetWorkspaceData()")
+      && bootstrapWorkbenchControllerSource.includes("resetWorkspaceData: () => workspace.resetWorkspaceData()")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("async function resetWorkspaceData()")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("clearPersistedVirtualWorkspaceState(state.virtualWorkspace.storageKey)")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("resetVirtualWorkspaceState(state.virtualWorkspace)")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("persistAnalysisBridgeSettings(state.manifest.versionDir, state.analysisBridgeSettingsByFileId)")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("removedVirtualFileIds")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, \"code\"))")
+      && bootstrapWorkspaceRuntimeControllerSource.includes("safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, \"edit\"))"),
+    "workspace reset must clear persisted virtual workspace state, virtual-file bridge settings, and workspace editor sessions through a single runtime flow",
   );
   assert(
     symbolIndexLoaderSource.includes("export async function loadProjectSymbolsWithCache")
@@ -807,6 +840,10 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightControllerSource.includes("onSwitchHighlightSettingsMacroTab")
       && bootstrapHighlightControllerSource.includes("onClearProjectSymbolCaches")
       && bootstrapHighlightControllerSource.includes("onResetDetailedSettings")
+      && bootstrapHighlightControllerSource.includes("addCustomHighlightMacro")
+      && bootstrapHighlightControllerSource.includes("removeCustomHighlightMacro")
+      && bootstrapHighlightControllerSource.includes("status.highlightSettings.macros.invalidName")
+      && bootstrapHighlightControllerSource.includes("status.highlightSettings.macros.builtinConflict")
       && bootstrapHighlightControllerSource.includes("onSelectBridgeHost")
       && bootstrapHighlightControllerSource.includes("onSelectBridgeProgram")
       && bootstrapHighlightControllerSource.includes("onAddBridgeManualFile")
@@ -837,7 +874,11 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapHighlightUiSource.includes("onSelectBridgeHost")
       && bootstrapHighlightUiSource.includes("onSelectBridgeProgram")
       && bootstrapHighlightUiSource.includes("onAddBridgeManualFile")
+      && bootstrapHighlightUiSource.includes("onAddCustomHighlightMacro")
+      && bootstrapHighlightUiSource.includes("onRemoveCustomHighlightMacro")
       && bootstrapHighlightUiSource.includes("onResetBridge")
+      && bootstrapHighlightUiSource.includes("layout.highlightSettings.sections.savedCustom.addPlaceholder")
+      && bootstrapHighlightUiSource.includes("layout.highlightSettings.sections.savedCustom.remove")
       && bootstrapHighlightUiSource.includes("layout.highlightSettings.state.on")
       && layoutSource.includes("data-svv2-highlight-settings-tab-analyzer")
       && layoutSource.includes("data-svv2-highlight-settings-panel-analyzer")
@@ -904,6 +945,15 @@ async function verifyRuntimeSource(repoRoot) {
       && !bootstrapSource.includes("highlightSettingsCloseEl.addEventListener")
       && macroControlsSource.includes("shader-viewer-v2.highlight.externalMacros.v1"),
     "bootstrap must split highlight precision mode, carry snapshots into interactive reads, drive the background precise worker, and expose preprocess-analysis busy handling",
+  );
+  assertSourceOrder(
+    bootstrapHighlightUiSource,
+    [
+      '{ presetId: "baseline-none" as HighlightMacroPresetId',
+      '{ presetId: "custom" as HighlightMacroPresetId',
+      '{ presetId: "lit-default" as HighlightMacroPresetId',
+    ],
+    "macro preset picker must render visible presets in none -> custom -> lit order while keeping lit as the default selected preset",
   );
   assert(
     bootstrapPreprocessControllerSource.includes("createInteractiveAccuracyRouter")

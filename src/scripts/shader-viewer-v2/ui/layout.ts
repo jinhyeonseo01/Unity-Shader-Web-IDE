@@ -79,6 +79,10 @@ export type ViewerV2Layout = {
   docsContentEl: HTMLElement;
   docsTocEl: HTMLElement;
   docsTocListEl: HTMLElement;
+  docsLightboxEl: HTMLElement;
+  docsLightboxImageEl: HTMLImageElement;
+  docsLightboxCaptionEl: HTMLElement;
+  docsLightboxCloseEl: HTMLButtonElement;
   symbolsPageEl: HTMLElement;
   shortcutsPageEl: HTMLElement;
   symbolsSummaryEl: HTMLElement;
@@ -124,6 +128,7 @@ export type ViewerV2Layout = {
   highlightSettingsClearSymbolCacheEl: HTMLButtonElement;
   highlightSettingsClearCacheEl: HTMLButtonElement;
   highlightSettingsResetSettingsEl: HTMLButtonElement;
+  highlightSettingsResetWorkspaceEl: HTMLButtonElement;
   highlightSettingsPresetSelectEl: HTMLSelectElement;
   highlightSettingsExportEl: HTMLButtonElement;
   highlightSettingsImportEl: HTMLButtonElement;
@@ -349,6 +354,20 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
                 </aside>
               </div>
             </section>
+            <div class="shader-viewer-v2-docs-lightbox" data-svv2-docs-lightbox hidden aria-hidden="true">
+              <button
+                type="button"
+                class="shader-viewer-v2-docs-lightbox-close"
+                data-svv2-docs-lightbox-close
+                aria-label="${text("layout.highlightSettings.popover.close")}"
+              >
+                ×
+              </button>
+              <figure class="shader-viewer-v2-docs-lightbox-figure">
+                <img class="shader-viewer-v2-docs-lightbox-image" data-svv2-docs-lightbox-image alt="" />
+                <figcaption class="shader-viewer-v2-docs-lightbox-caption" data-svv2-docs-lightbox-caption hidden></figcaption>
+              </figure>
+            </div>
             <section class="shader-viewer-v2-page shader-viewer-v2-info-page" data-svv2-page-symbols>
               <h2 class="shader-viewer-v2-info-title">${text("layout.symbols.title")}</h2>
               <p class="shader-viewer-v2-info-text" data-svv2-symbols-summary>${text("layout.symbols.summary.loading")}</p>
@@ -410,21 +429,21 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
       <div class="shader-viewer-v2-highlight-settings-tabs" role="tablist" aria-label="${text("layout.highlightSettings.tabs.aria")}">
         <button
           type="button"
-          class="shader-viewer-v2-highlight-settings-tab is-active"
-          data-svv2-highlight-settings-tab-general
-          role="tab"
-          aria-selected="true"
-        >
-          ${text("layout.highlightSettings.tabs.general")}
-        </button>
-        <button
-          type="button"
           class="shader-viewer-v2-highlight-settings-tab"
           data-svv2-highlight-settings-tab-analyzer
           role="tab"
           aria-selected="false"
         >
           ${text("layout.highlightSettings.tabs.analyzer")}
+        </button>
+        <button
+          type="button"
+          class="shader-viewer-v2-highlight-settings-tab is-active"
+          data-svv2-highlight-settings-tab-general
+          role="tab"
+          aria-selected="true"
+        >
+          ${text("layout.highlightSettings.tabs.general")}
         </button>
       </div>
       <div class="shader-viewer-v2-highlight-settings-panel shader-viewer-v2-highlight-settings-panel--general" data-svv2-highlight-settings-panel-general>
@@ -545,6 +564,20 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
             title="${text("layout.highlightSettings.reset.description")}"
           >
             ${text("layout.highlightSettings.reset.button")}
+          </button>
+        </div>
+        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
+          <div class="shader-viewer-v2-highlight-settings-copy">
+            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.workspaceReset.title")}</p>
+            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.workspaceReset.description")}</p>
+          </div>
+          <button
+            type="button"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
+            data-svv2-highlight-settings-reset-workspace
+            title="${text("layout.highlightSettings.workspaceReset.description")}"
+          >
+            ${text("layout.highlightSettings.workspaceReset.button")}
           </button>
         </div>
       </div>
@@ -715,6 +748,10 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     docsContentEl: root.querySelector<HTMLElement>("[data-svv2-docs-content]")!,
     docsTocEl: root.querySelector<HTMLElement>("[data-svv2-docs-toc]")!,
     docsTocListEl: root.querySelector<HTMLElement>("[data-svv2-docs-toc-list]")!,
+    docsLightboxEl: root.querySelector<HTMLElement>("[data-svv2-docs-lightbox]")!,
+    docsLightboxImageEl: root.querySelector<HTMLImageElement>("[data-svv2-docs-lightbox-image]")!,
+    docsLightboxCaptionEl: root.querySelector<HTMLElement>("[data-svv2-docs-lightbox-caption]")!,
+    docsLightboxCloseEl: root.querySelector<HTMLButtonElement>("[data-svv2-docs-lightbox-close]")!,
     symbolsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-symbols]")!,
     shortcutsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-shortcuts]")!,
     symbolsSummaryEl: root.querySelector<HTMLElement>("[data-svv2-symbols-summary]")!,
@@ -760,6 +797,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     highlightSettingsClearSymbolCacheEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-clear-symbol-cache]")!,
     highlightSettingsClearCacheEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-clear-cache]")!,
     highlightSettingsResetSettingsEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-reset-settings]")!,
+    highlightSettingsResetWorkspaceEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-reset-workspace]")!,
     highlightSettingsPresetSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-highlight-settings-preset-select]")!,
     highlightSettingsExportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-export]")!,
     highlightSettingsImportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-import]")!,

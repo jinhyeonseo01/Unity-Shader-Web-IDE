@@ -61,6 +61,14 @@ function safeLocalStorageSet(key: string, value: string): void {
   }
 }
 
+function safeLocalStorageRemove(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore restricted browser storage failures.
+  }
+}
+
 function normalizeSegment(value: string): string {
   const text = String(value || "").trim().replace(/[\\/]+/g, "_");
   if (!text) return "";
@@ -382,6 +390,20 @@ export function createInitialVirtualWorkspaceState(versionDir: string): VirtualW
   } catch {
     return state;
   }
+}
+
+export function resetVirtualWorkspaceState(state: VirtualWorkspaceState): void {
+  const next = buildEmptyState(state.storageKey);
+  state.rootPath = next.rootPath;
+  state.selectedFolderPath = next.selectedFolderPath;
+  state.folders = next.folders;
+  state.collapsedFolderPaths = next.collapsedFolderPaths;
+  state.filesById = next.filesById;
+  state.fileIdByPath = next.fileIdByPath;
+}
+
+export function clearPersistedVirtualWorkspaceState(storageKey: string): void {
+  safeLocalStorageRemove(String(storageKey || ""));
 }
 
 export function persistVirtualWorkspaceState(state: VirtualWorkspaceState): void {
