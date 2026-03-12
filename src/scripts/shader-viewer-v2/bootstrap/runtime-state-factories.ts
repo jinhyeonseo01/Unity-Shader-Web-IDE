@@ -97,6 +97,7 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
       args.locale,
       "loading.popup.preprocessAnalysisDetail",
     ),
+    initialStrictBackgroundWarmupScheduled: false,
   };
 }
 

@@ -235,6 +235,14 @@ export async function runRuntimeContractChecks(repoRoot) {
   );
 
   assert(
+    preprocessControllerSource.includes("initialStrictBackgroundWarmupScheduled")
+      && preprocessControllerSource.includes("initial-active-file-strict-warmup-scheduled")
+      && preprocessControllerSource.includes('demandCompleteness: "strict-complete"')
+      && preprocessControllerSource.includes('popupPolicy: "none"'),
+    "the first real active-file open must be allowed to schedule one background strict-complete warmup without changing the normal popup contract",
+  );
+
+  assert(
     analysisContextBridgeSource.includes("refreshAnalysisBridgeState")
       && analysisContextBridgeSource.includes("resolveAnalysisBridgeOverlay")
       && analysisBridgeSettingsSource.includes("DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID")

@@ -277,6 +277,7 @@ export type RuntimeState = {
   highlightAnalysisRecursiveVisitCount: number;
   highlightAnalysisPopupTitle: string;
   highlightAnalysisPopupDetail: string;
+  initialStrictBackgroundWarmupScheduled: boolean;
   preprocessTaskQueue: PreprocessBackgroundTask[];
   preprocessTaskByKey: Map<string, PreprocessBackgroundTask>;
   preprocessTaskRunner: Promise<void> | null;

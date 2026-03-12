@@ -633,7 +633,27 @@ export function createPreprocessAnalysisController(
     } else {
       await preciseSync.refreshInactiveBranchRangeDecorationsForFile(fileId);
     }
-    taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
+    const shouldScheduleInitialStrictBackgroundWarmup =
+      options?.awaitDecorations !== false
+      && state.preciseBranchTrackingEnabled
+      && state.backgroundPrecisePreparationEnabled
+      && !state.initialStrictBackgroundWarmupScheduled;
+    if (shouldScheduleInitialStrictBackgroundWarmup) {
+      state.initialStrictBackgroundWarmupScheduled = true;
+      traceRuntime("highlight", "initial-active-file-strict-warmup-scheduled", {
+        fileId,
+        priority: PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      });
+      void taskQueue.requestPreciseAnalysisWarmupForFile(fileId, {
+        priority: PREPROCESS_TASK_PRIORITY_BACKGROUND,
+        popupPolicy: "none",
+        demandCompleteness: "strict-complete",
+      }).catch((error) => {
+        console.warn("[shader-viewer-v2] initial strict background warmup failed", { fileId, error });
+      });
+    } else {
+      taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
+    }
     taskQueue.syncQueuedPreprocessTaskPopup();
   }
 

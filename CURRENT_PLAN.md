@@ -128,6 +128,7 @@ status: ready
   - interactive reads carry `documentSnapshot { source, version }` directly into the interactive worker instead of synchronously waiting on `prepareInteractiveFileRequest()`-style include preload + flush work
   - precise include-aware preprocess now runs in a dedicated `precise-analysis-worker` and is applied back into the Monaco-facing worker through `applyPrecisePreprocessSnapshot`
   - precise-mode `F12` / `Shift+F12` now gate on per-file readiness (`fast-ready`, `precise-pending`, `precise-ready`, `stale`) and show an accuracy popup only when navigation must wait for the precise snapshot
+  - the first real active-file open in a session now schedules one popup-free background `strict-complete` warm-up for that initial file, while later ordinary file-open warm-ups stay on background `best-effort`
   - highlight settings now include a persisted `백그라운드 정밀 준비` toggle (default on) for automatic active-file warm-up after open/edit
 - `src/scripts/shader-viewer-v2/bootstrap.ts` staged extraction wave is now complete:
   - the composition root is down to roughly 1.1k lines and no longer owns the editor/document lifecycle, Monaco registration, workbench/workspace controllers, highlight/preprocess controller bodies, or the post-controller startup choreography directly

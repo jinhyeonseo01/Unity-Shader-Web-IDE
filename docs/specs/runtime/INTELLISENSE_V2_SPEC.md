@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 59
+spec_version: 60
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -252,6 +252,11 @@ flowchart LR
 2. `model-lifecycle-controller.ensureModel(...)` must create or recover the canonical live Monaco model before the active file id changes, and the editor should switch to that model immediately.
 3. Cursor/view restoration, outline fetch, tab/workbench activation, file-status text, and diagnostics apply run against the already-visible model.
 4. `preprocess-analysis-controller.handleActiveFileChanged(...)` then refreshes inactive-branch decorations, requests include preload, cancels stale pending best-effort warm-up work for other files, and schedules background precise preparation for the new file.
+   - on the first real active-file open in a session (the open-first path that waits for initial decoration restore, not the earlier model-lifecycle prepass), the background warm-up may be promoted once to `strict-complete`
+   - that one-shot promotion must stay background/non-blocking for open-first UX:
+     - file render, cursor restore, and normal reading/scrolling remain immediate
+     - the initial strict warm-up must stay popup-free by default
+   - after that first promoted open, ordinary active-file changes go back to normal background `best-effort` preparation unless a later strict interaction explicitly escalates demand
 5. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
 6. Root precise warm-up is staged:
    - root file sync/open happens first

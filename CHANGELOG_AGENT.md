@@ -766,3 +766,7 @@ Record future cycle results here from this point onward.
   - main-thread strict navigation no longer re-sorts worker-returned definition locations by generic `score`/proximity before choosing the navigation target
   - callable callsites now preserve the worker-provided location order, matching hover's overload winner instead of biasing to a nearby same-name overload
   - hardened `tools/check-intellisense-v2.mjs` and updated the runtime spec so this winner-preserving contract stays explicit
+- Improved first-open strict readiness warm-up for cold sessions:
+  - the first real active-file open now schedules one popup-free background `strict-complete` warm-up instead of only the usual background `best-effort` pass
+  - open-first UX stays immediate because file render/cursor restore do not wait on that stricter warm-up, and later ordinary file opens still use the normal background `best-effort` path
+  - added source/spec guards so this stays a one-shot initial-open behavior rather than silently turning every file open into strict warm-up
