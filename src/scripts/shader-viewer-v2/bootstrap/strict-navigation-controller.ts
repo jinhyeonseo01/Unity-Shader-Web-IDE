@@ -248,7 +248,7 @@ export function createStrictNavigationController(
       traceRuntime("monaco", "definition-no-target");
       return;
     }
-    const first = [...locations].sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+    const first = locations[0];
     traceRuntime("monaco", "definition-navigate", {
       targetFileId: first.fileId,
       line: first.range.start.line,

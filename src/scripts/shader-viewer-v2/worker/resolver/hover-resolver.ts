@@ -4,19 +4,9 @@ import { makeRange } from "../providers/shared";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
-import type { QueryContextKind } from "../router/context-router";
-import { isBuiltinSymbol } from "../semantic/symbol-visibility";
 
 function isCallableSymbol(symbol: ViewerV2Symbol): boolean {
   return symbol.kind === "function" || symbol.kind === "intrinsic";
-}
-
-function isTypeLikeSymbol(symbol: ViewerV2Symbol): boolean {
-  return symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer";
-}
-
-function isBuiltinIntrinsicSymbol(symbol: ViewerV2Symbol): boolean {
-  return symbol.kind === "intrinsic" && isBuiltinSymbol(symbol);
 }
 
 function resolveSymbolFileLanguage(store: IndexStore, symbol: ViewerV2Symbol): string {
@@ -26,71 +16,6 @@ function resolveSymbolFileLanguage(store: IndexStore, symbol: ViewerV2Symbol): s
   if (/\.shader$/i.test(symbol.fileId)) return "shaderlab";
   if (/\.(hlsl|hlsli|cg|cginc|compute)$/i.test(symbol.fileId)) return "hlsl";
   return "unknown";
-}
-
-function filterHoverCandidates(
-  symbols: ViewerV2Symbol[],
-  contextKind: QueryContextKind,
-): ViewerV2Symbol[] {
-  if (symbols.length === 0) return symbols;
-  if (contextKind === "TypePos") {
-    const typeSymbols = symbols.filter(isTypeLikeSymbol);
-    return typeSymbols.length > 0 ? typeSymbols : symbols;
-  }
-  if (contextKind === "MemberAccess") {
-    const fieldSymbols = symbols.filter((symbol) => symbol.kind === "field");
-    return fieldSymbols.length > 0 ? fieldSymbols : symbols;
-  }
-  if (contextKind === "Directive") {
-    const directiveSymbols = symbols.filter(
-      (symbol) => symbol.kind === "macro" || symbol.kind === "pragma" || symbol.kind === "include",
-    );
-    return directiveSymbols.length > 0 ? directiveSymbols : symbols;
-  }
-  if (contextKind === "ValuePos") {
-    const valueFirst = symbols.filter((symbol) => !isTypeLikeSymbol(symbol));
-    return valueFirst.length > 0 ? valueFirst : symbols;
-  }
-  return symbols;
-}
-
-function sortHoverFallbackCandidates(
-  symbols: ViewerV2Symbol[],
-  currentFileId: string,
-  includeTargets: ReadonlySet<string>,
-  currentLine: number,
-): ViewerV2Symbol[] {
-  const rank = (symbol: ViewerV2Symbol): [number, number, number, number, number, string] => {
-    const callablePenalty = isCallableSymbol(symbol) ? 0 : 1;
-    const intrinsicPenalty = isBuiltinIntrinsicSymbol(symbol) ? 2 : (symbol.kind === "intrinsic" ? 1 : 0);
-    const signaturePenalty = /\.\.\./.test(String(symbol.signature || "")) ? 1 : 0;
-    const localityPenalty = symbol.fileId === "__builtin__"
-      ? 3
-      : symbol.fileId === currentFileId
-        ? 0
-        : includeTargets.has(symbol.fileId)
-          ? 1
-          : 2;
-    const lineDistance = Math.abs((symbol.range?.start?.line || 1) - currentLine);
-    return [
-      callablePenalty,
-      intrinsicPenalty,
-      signaturePenalty,
-      localityPenalty,
-      lineDistance,
-      symbol.symbolId,
-    ];
-  };
-  return [...symbols].sort((a, b) => {
-    const ar = rank(a);
-    const br = rank(b);
-    if (ar[0] !== br[0]) return ar[0] - br[0];
-    if (ar[1] !== br[1]) return ar[1] - br[1];
-    if (ar[2] !== br[2]) return ar[2] - br[2];
-    if (ar[3] !== br[3]) return ar[3] - br[3];
-    if (ar[4] !== br[4]) return ar[4] - br[4];
-    return ar[5].localeCompare(br[5]);
-  });
 }
 
 function symbolMarkdown(store: IndexStore, symbol: ViewerV2Symbol): string[] {
@@ -115,6 +40,13 @@ function symbolMarkdown(store: IndexStore, symbol: ViewerV2Symbol): string[] {
     lines.push(`branch: \`${symbol.branchState}\``);
   }
   return lines;
+}
+
+function includeTargetMarkdown(targetFileId: string): string[] {
+  return [
+    `\`#include "${targetFileId}"\``,
+    `kind: \`include\` · file: \`${targetFileId}\` · language: \`hlsl\``,
+  ];
 }
 
 export async function resolveHover(
@@ -155,62 +87,49 @@ export async function resolveHover(
     });
     return null;
   }
-
   const wordInfo = engine.getWord(position);
-  if (!wordInfo) {
+  const primaryResolveStart = performance.now();
+  const primary = engine.resolvePrimaryTargetAtPosition(position, wordInfo?.word);
+  const primaryResolveElapsedMs = Math.round((performance.now() - primaryResolveStart) * 100) / 100;
+  if (primary.kind === "none") {
     traceRuntime("ls-worker", "hover-resolver", {
       fileId,
       position,
       engineElapsedMs,
       contextKind: context.kind,
+      primaryResolveElapsedMs,
       totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
-      result: "no-word",
+      result: wordInfo ? "no-symbol" : "no-word",
     });
     return null;
   }
   await control?.yieldCheckpoint("hover:context-ready");
-  const callResolveStart = performance.now();
-  const call = engine.resolveCallAtIdentifier(position, wordInfo.word);
-  const callResolveElapsedMs = Math.round((performance.now() - callResolveStart) * 100) / 100;
-  const callCandidates = call && call.call.name === wordInfo.word
-    ? call.ranked.filter(isCallableSymbol)
-    : [];
   await control?.yieldCheckpoint("hover:candidates-ready");
-  let identifierResolveElapsedMs: number | null = null;
-  const resolvedCandidates = callCandidates.length > 0
-    ? callCandidates
-    : (() => {
-      const identifierResolveStart = performance.now();
-      const candidates = sortHoverFallbackCandidates(
-        filterHoverCandidates(engine.resolveIdentifierCandidates(position, wordInfo.word), context.kind),
-        fileId,
-        engine.includeTargets,
-        position.line,
-      );
-      identifierResolveElapsedMs = Math.round((performance.now() - identifierResolveStart) * 100) / 100;
-      return candidates;
-    })();
   control?.throwIfCanceled("hover:finalize");
-  const symbol = resolvedCandidates[0];
+  const symbol = primary.kind === "symbol" ? primary.symbol : null;
+  const markdown = primary.kind === "include-target"
+    ? includeTargetMarkdown(primary.includeTargetFileId)
+    : (symbol ? symbolMarkdown(store, symbol) : null);
+  const range = wordInfo
+    ? makeRange(position.line, wordInfo.startCol, position.line, wordInfo.endCol)
+    : makeRange(position.line, position.col, position.line, position.col + 1);
   traceRuntime("ls-worker", "hover-resolver", {
     fileId,
     position,
-    word: wordInfo.word,
+    word: wordInfo?.word || null,
     contextKind: context.kind,
     engineElapsedMs,
-    callResolveElapsedMs,
-    identifierResolveElapsedMs,
-    usedCallResolution: callCandidates.length > 0,
-    callCandidateCount: callCandidates.length,
-    resolvedCandidateCount: resolvedCandidates.length,
+    primaryResolveElapsedMs,
+    usedCallResolution: primary.usedCallResolution,
+    resolvedCandidateCount: primary.candidates.length,
     selectedSymbolId: symbol?.symbolId ?? null,
-    selectedKind: symbol?.kind ?? null,
+    selectedKind: primary.kind === "include-target" ? "include-target" : (symbol?.kind ?? null),
     totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
-    result: symbol ? "ok" : "no-symbol",
+    result: markdown ? "ok" : "no-symbol",
   });
-  if (!symbol) return null;
+  if (!markdown) return null;
   return {
-    range: makeRange(position.line, wordInfo.startCol, position.line, wordInfo.endCol),
-    markdown: symbolMarkdown(store, symbol),
+    range,
+    markdown,
   };
 }

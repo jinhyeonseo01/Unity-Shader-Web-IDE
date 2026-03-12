@@ -5,6 +5,20 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Validated the actual-demand warm-up mainline on the canonical localhost repro `http://localhost:4321/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24`:
+  - 3 reload-based runs all started with `plannerMode = direct-plus-augment`, `directTargetCount = 2`, `stickyAugmentTargetCount = 0`, and `rawClosureTargetCount = 65`
+  - same-cycle fallback narrowed to `additionalTargetCount = 6` instead of widening back to raw closure remainder
+  - all 3 runs still ended with `requiredSourceComplete = false` and `missingRequiredTargetCount = 14`
+  - derived `rootPreciseReadyElapsedMs` was about `211ms`, `260ms`, and `381ms`
+  - precise hover on the precise-ready path stayed about `1.9ms` to `2.3ms`
+  - strict `F12` staging stayed about `2.2ms` to `5.9ms`, with final `definition-resolved` about `3.6ms` to `8.4ms`
+  - strict references staging stayed about `55.0ms` to `81.7ms`, with final `references-resolved` about `176.3ms` to `201.4ms` for `46` refs
+  - current-page highlighting stayed correct on the repro: `InputData` and `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR` remained highlighted without a page switch
+  - conclusion: branch B; next tranche is bounded iterative exact-missing rounds, not hidden overlay/queue work yet
+- Unified hover / definition / references primary target selection in the worker query session:
+  - `interactive-query-session.ts` now exposes `resolvePrimaryTargetAtPosition(...)`, which picks one final target across include literals, member access, callable overload winners, and generic identifier contexts
+  - `hover-resolver.ts`, `definition-resolver.ts`, and `reference-resolver.ts` now consume that shared primary-target result instead of mixing hover-local call winner logic with indirect identifier seeding
+  - `tools/check-ls-worker.fixture.ts` now covers shared primary-target behavior across overloaded callsites, include literals, type positions, and directive positions, and `tools/check-intellisense-v2.mjs` source-checks the new worker boundary
 - Re-centered root precise warm-up on actual-demand completeness without changing Monaco-facing behavior, generated schema, or semantic/query-engine logic:
   - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` now exposes `preprocessHlslSourceCompositeWithMetadata(...)` and records actual-demand include usage as `requiredSourceFileIds` plus `missingRequiredSourceFileIds`
   - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`, `worker/precise-analysis-worker.ts`, and `ls/protocol.ts` now carry worker-private `requiredSource*` metadata alongside the existing raw-closure reachable-source metadata
@@ -562,3 +576,7 @@ Record future cycle results here from this point onward.
   - overlay coverage is now tracked per `fileId + analysisKey + targetFileId`, and overlay priming is queued per target file so strict requests can reuse already materialized targets and cut ahead between remaining overlay units
   - final strict `analysisOverlay` payloads are request-scoped subsets rather than the whole active include set, while root precise warm-up remains intentionally unchanged because the precise worker still resolves include source from its own document store
   - validated with `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and `pnpm -s build`
+- Fixed a callable definition-navigation regression where `F12` could discard the worker-selected overload winner:
+  - main-thread strict navigation no longer re-sorts worker-returned definition locations by generic `score`/proximity before choosing the navigation target
+  - callable callsites now preserve the worker-provided location order, matching hover's overload winner instead of biasing to a nearby same-name overload
+  - hardened `tools/check-intellisense-v2.mjs` and updated the runtime spec so this winner-preserving contract stays explicit

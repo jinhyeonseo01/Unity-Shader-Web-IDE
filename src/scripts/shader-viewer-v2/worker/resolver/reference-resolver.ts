@@ -66,9 +66,9 @@ export async function resolveReferences(
   const context = engine.getContext(position);
   if (context.kind === "Comment") return [];
 
-  const wordInfo = engine.getWord(position);
-  const symbol = engine.resolveIdentifierCandidates(position, wordInfo?.word)[0];
-  if (!symbol) return [];
+  const primary = engine.resolvePrimaryTargetAtPosition(position, engine.getWord(position)?.word);
+  if (primary.kind !== "symbol") return [];
+  const symbol = primary.symbol;
   await control?.yieldCheckpoint("references:context-ready");
 
   const refMatches = (reference: ViewerV2Reference) => {

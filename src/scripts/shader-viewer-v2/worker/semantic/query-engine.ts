@@ -7,6 +7,7 @@ import {
   type InteractiveQuerySession,
   type QueryEngineCallContext,
   type QueryEngineCallResolution,
+  type QueryEnginePrimaryTarget,
 } from "./interactive-query-session";
 
 export type QueryEngine = InteractiveQuerySession;
@@ -33,4 +34,5 @@ export async function createQueryEngine(
 export type {
   QueryEngineCallContext,
   QueryEngineCallResolution,
+  QueryEnginePrimaryTarget,
 };

@@ -152,6 +152,8 @@ async function verifyRuntimeSource(repoRoot) {
   const queryEnginePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "query-engine.ts");
   const interactiveQuerySessionPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "interactive-query-session.ts");
   const overloadResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "semantic", "overload-resolver.ts");
+  const hoverResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "hover-resolver.ts");
+  const definitionResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "definition-resolver.ts");
   const referenceResolverPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "worker", "resolver", "reference-resolver.ts");
   const semanticSource = await fs.readFile(semanticPath, "utf8");
   const semanticScannerSource = await fs.readFile(semanticScannerPath, "utf8");
@@ -231,6 +233,8 @@ async function verifyRuntimeSource(repoRoot) {
   const queryEngineSource = await fs.readFile(queryEnginePath, "utf8");
   const interactiveQuerySessionSource = await fs.readFile(interactiveQuerySessionPath, "utf8");
   const overloadResolverSource = await fs.readFile(overloadResolverPath, "utf8");
+  const hoverResolverSource = await fs.readFile(hoverResolverPath, "utf8");
+  const definitionResolverSource = await fs.readFile(definitionResolverPath, "utf8");
   const referenceResolverSource = await fs.readFile(referenceResolverPath, "utf8");
   const interactiveWorkerSource = [
     workerSource,
@@ -283,6 +287,7 @@ async function verifyRuntimeSource(repoRoot) {
       && interactiveQuerySessionSource.includes("getRequestScopeChain")
       && interactiveQuerySessionSource.includes("routeQueryContext")
       && interactiveQuerySessionSource.includes("inferCallArgumentsAtPosition")
+      && interactiveQuerySessionSource.includes("resolvePrimaryTargetAtPosition")
       && interactiveQuerySessionSource.includes("resolveCallAtIdentifier")
       && interactiveQuerySessionSource.includes("resolveIdentifierCandidates")
       && interactiveQuerySessionSource.includes("resolveMemberCandidates")
@@ -861,6 +866,8 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapInteractiveRequestExecutorSource.includes("traceRuntime(\"monaco\", \"interactive-request-start\"")
       && bootstrapStrictNavigationControllerSource.includes("definition-resolved")
       && bootstrapStrictNavigationControllerSource.includes("definition-navigate")
+      && bootstrapStrictNavigationControllerSource.includes("const first = locations[0];")
+      && !bootstrapStrictNavigationControllerSource.includes("sort((a, b) => (b.score || 0) - (a.score || 0))")
       && bootstrapStrictNavigationControllerSource.includes("collectStrictDefinitionSeedFileIds")
       && bootstrapStrictNavigationControllerSource.includes("resolveStrictNavigationAccuracy")
       && bootstrapStrictNavigationControllerSource.includes("strict-seed-collected")
@@ -892,6 +899,16 @@ async function verifyRuntimeSource(repoRoot) {
       && generatorSource.includes("const liveBuildsRoot = path.join(liveRoot, \"builds\");")
       && generatorSource.includes("return date.toISOString();"),
     "generator must publish viewer-v2 through a stable live root, build-specific subtrees, manifest-last swap, and a run-unique buildVersion",
+  );
+  assert(
+    hoverResolverSource.includes("engine.resolvePrimaryTargetAtPosition(position, wordInfo?.word)")
+      && !hoverResolverSource.includes("resolveCallAtIdentifier(position, wordInfo.word)")
+      && !hoverResolverSource.includes("sortHoverFallbackCandidates")
+      && !hoverResolverSource.includes("filterHoverCandidates")
+      && definitionResolverSource.includes("engine.resolvePrimaryTargetAtPosition(position)")
+      && referenceResolverSource.includes("engine.resolvePrimaryTargetAtPosition(position, engine.getWord(position)?.word)")
+      && !referenceResolverSource.includes("resolveIdentifierCandidates(position, wordInfo?.word)[0]"),
+    "hover, definition, and references must consume one worker-level primary-target selection path instead of per-feature callsite winner logic",
   );
   assert(
     referenceResolverSource.includes("const openDocuments = store.getOpenDocuments()")

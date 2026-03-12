@@ -97,6 +97,30 @@ function createFunctionSymbol(params: {
   };
 }
 
+function createSymbol(params: {
+  fileId: string;
+  line: number;
+  name: string;
+  kind: ViewerV2Symbol["kind"];
+  detail?: string;
+  containerSymbolId?: string | null;
+}): ViewerV2Symbol {
+  return {
+    symbolId: `sym:${params.fileId}:${params.line}:${params.name}:${params.kind}`,
+    symbolKey: `${params.kind}:${params.fileId}:${params.name}:${params.line}`,
+    fileId: params.fileId,
+    kind: params.kind,
+    name: params.name,
+    range: {
+      start: { line: params.line, col: 1 },
+      end: { line: params.line, col: Math.max(2, params.name.length + 1) },
+    },
+    detail: params.detail || "",
+    containerSymbolId: params.containerSymbolId || null,
+    sourceKind: "generated",
+  };
+}
+
 type TestHarness = {
   store: IndexStore;
   notifications: LSNotification[];
@@ -1066,6 +1090,92 @@ async function testLightingPhysicallyBasedOverloadRegression(): Promise<void> {
   });
 }
 
+async function testPrimaryTargetSelectionConsistency(): Promise<void> {
+  const fileId = "Tests/PrimaryTargetSelection.hlsl";
+  const includeFileId = "Tests/PrimaryIncluded.hlsl";
+  const source = [
+    "#include \"PrimaryIncluded.hlsl\"",
+    "#define PRIMARY_MACRO 1",
+    "struct PrimaryType { float value; };",
+    "void TestPrimaryTargetSelection() {",
+    "  PrimaryType typedValue;",
+    "#if defined(PRIMARY_MACRO)",
+    "  typedValue = typedValue;",
+    "#endif",
+    "}",
+  ].join("\n");
+  const harness = createHarness();
+  const config = createConfig({
+    files: [
+      { fileId, language: "hlsl", lineCount: source.split("\n").length },
+      { fileId: includeFileId, language: "hlsl", lineCount: 1 },
+    ],
+    includeGraph: [createIncludeEdge(fileId, includeFileId)],
+  });
+  const macroSymbol = createSymbol({
+    fileId,
+    line: 2,
+    name: "PRIMARY_MACRO",
+    kind: "macro",
+  });
+  const typeSymbol = createSymbol({
+    fileId,
+    line: 3,
+    name: "PrimaryType",
+    kind: "struct",
+    detail: "struct",
+  });
+  config.domains.macro.symbols = [macroSymbol];
+  config.domains.type.symbols = [typeSymbol];
+
+  await send(harness.router, 1, "configureProject", config);
+  await send(harness.router, 2, "openDocument", {
+    fileId,
+    language: "hlsl",
+    source,
+    version: 1,
+  });
+
+  const includeLine = 1;
+  const includeCol = (source.split("\n")[includeLine - 1] || "").indexOf("PrimaryIncluded") + 2;
+  const includeDefinitions = await provideDefinitions(harness.store, fileId, { line: includeLine, col: includeCol });
+  assert(
+    includeDefinitions[0]?.fileId === includeFileId,
+    "definition should resolve include literals through the shared primary target path",
+  );
+  const includeReferences = await provideReferences(harness.store, fileId, { line: includeLine, col: includeCol });
+  assert(
+    includeReferences.length === 0,
+    "references should ignore include-target primary selections",
+  );
+
+  const typeLine = 5;
+  const typeCol = (source.split("\n")[typeLine - 1] || "").indexOf("PrimaryType") + 2;
+  const typeHover = await provideHover(harness.store, fileId, { line: typeLine, col: typeCol });
+  assert(
+    (typeHover?.markdown.join("\n") || "").includes("struct PrimaryType"),
+    "hover should prefer the struct symbol in type position through the shared primary target path",
+  );
+  const typeDefinitions = await provideDefinitions(harness.store, fileId, { line: typeLine, col: typeCol });
+  assert(
+    typeDefinitions[0]?.fileId === fileId && typeDefinitions[0]?.range.start.line === 3,
+    "definition should resolve the same struct symbol selected by hover in type position",
+  );
+
+  const directiveLine = 6;
+  const directiveCol = (source.split("\n")[directiveLine - 1] || "").indexOf("PRIMARY_MACRO") + 2;
+  const directiveHover = await provideHover(harness.store, fileId, { line: directiveLine, col: directiveCol });
+  assert(
+    (directiveHover?.markdown.join("\n") || "").includes("#define PRIMARY_MACRO"),
+    "hover should prefer the macro symbol in directive position through the shared primary target path",
+  );
+  const directiveDefinitions = await provideDefinitions(harness.store, fileId, { line: directiveLine, col: directiveCol });
+  assert(
+    directiveDefinitions[0]?.fileId === fileId && directiveDefinitions[0]?.range.start.line === 2,
+    "definition should resolve the same macro symbol selected by hover in directive position",
+  );
+}
+
 async function testCloseDocumentClearsQueuedResidue(): Promise<void> {
   const childFileId = "Tests/QueuedShared.hlsl";
   const parentFileId = "Tests/QueuedParent.hlsl";
@@ -1131,8 +1241,9 @@ async function main(): Promise<void> {
   await testHoverResolvesCallOverloadInsteadOfZeroArgFallback();
   await testDefinitionPrefersTypedOverloadWithImplicitPromotion();
   await testLightingPhysicallyBasedOverloadRegression();
+  await testPrimaryTargetSelectionConsistency();
   await testCloseDocumentClearsQueuedResidue();
-  process.stdout.write("[check-ls-worker] ok scenarios=11\n");
+  process.stdout.write("[check-ls-worker] ok scenarios=12\n");
 }
 
 void main().catch((error) => {

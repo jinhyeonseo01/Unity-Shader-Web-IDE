@@ -2,9 +2,9 @@
 
 ## Current TODOs
 
-### 2026-03-12 - Validate the actual-demand root warm-up mainline on the LitForwardPass repro
+### 2026-03-12 - Add bounded iterative exact-missing rounds on the LitForwardPass repro
 
-- Browser repro on `http://127.0.0.1:4327/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24` against `GetWorldSpaceNormalizeViewDir(...)` shows the main regression is no longer query-engine compute time.
+- Browser repro is now fixed to `http://localhost:4321/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24` against `GetWorldSpaceNormalizeViewDir(...)`.
 - Current objective:
   - keep fast hover/definition reads fast while reducing root precise-ready time on include-heavy files
   - keep the new actual-demand completeness contract as the mainline instead of letting fallback retake the hot path
@@ -16,10 +16,11 @@
   - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/interactive-request-executor.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts`
   - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
   - `src/scripts/shader-viewer-v2/runtime-trace.ts`
-  - `tools/reports/playwright-console-all.txt`
+  - `tools/reports/runtime-trace-current.txt`
 - Current status:
   - project symbol hydration failure hardening is now landed:
     - hydration orchestration moved behind `src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts`
@@ -36,6 +37,9 @@
     - strict `F12` / `references` now stage through `root precise -> precise no-overlay definition seed -> query-shaped overlay subset`
     - strict overlay coverage is incremental per target file instead of one file-wide ready bit
     - overlay priming is queued per target file, so strict requests can reuse already materialized files and cut ahead between remaining overlay units
+  - correctness hardening follow-up is landed:
+    - hover, definition, and references now consume one worker-level primary target selection path instead of mixing hover-local winner logic with indirect identifier seeding
+    - callable overload winner, include-target selection, and type/directive primary symbol choice are now unified before feature-specific formatting or reference collection
   - interactive runtime flow refactor is landed:
     - `preprocess-analysis-controller.ts` and `monaco-registration-controller.ts` are now composition facades
     - hot-path logic is now split across `interactive-accuracy-router.ts`, `preprocess-overlay-state.ts`, `preprocess-task-queue.ts`, `precise-snapshot-sync.ts`, `interactive-request-executor.ts`, and `strict-navigation-controller.ts`
@@ -49,30 +53,35 @@
     - later same-key warm-ups now remember `augmentTargetFileIds` instead of falling back to a sticky file-wide `full-closure` mode
     - hidden overlay target apply now distinguishes `silent` vs `full` side effects, so non-current/non-visible targets no longer force immediate diagnostics churn
     - `Find References` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
-  - benchmarked on the canonical repro:
-    - `LitForwardPass.hlsl` / `GetWorldSpaceNormalizeViewDir(...)` measured `directTargetCount = 2` versus `rawClosureTargetCount = 65`
-    - the previous benchmark that justified this tranche still showed every observed root warm-up widening to same-cycle `full-closure`
-    - `reachableSourceComplete` stayed `false` after fallback with `reachableSourceMissingCount = 9`
-    - observed `rootPreciseReadyElapsedMs` stayed around `517ms` to `640ms`
-    - once root precise was already ready, precise hover stayed around `1.2ms` to `1.4ms`, strict `F12` stayed around `2.4ms` to `3.1ms`, and strict references stayed around `2.1ms` to `6.5ms`
-    - strict `F12` / references requested `0` overlay targets after seeding on this repro, so strict overlay materialization is not the dominant remaining cost here
+  - benchmarked on the canonical repro after the actual-demand tranche:
+    - 3 reload-based runs all started with `plannerMode = direct-plus-augment`, `plannerModeReason = default`, `directTargetCount = 2`, `stickyAugmentTargetCount = 0`, and `rawClosureTargetCount = 65`
+    - same-cycle fallback narrowed correctly to `additionalTargetCount = 6`, matching the first exact-missing set instead of widening back to raw closure remainder
+    - even after the second compute, all 3 runs still ended with `requiredSourceComplete = false` and `missingRequiredTargetCount = 14`
+    - derived `rootPreciseReadyElapsedMs` improved to about `211ms`, `260ms`, and `381ms`
+    - precise hover on the precise-ready path stayed about `1.9ms` to `2.3ms`
+    - strict `F12` staging stayed about `2.2ms` to `5.9ms`, with final `definition-resolved` around `3.6ms` to `8.4ms`
+    - strict references staging stayed about `55.0ms` to `81.7ms`, with final `references-resolved` around `176.3ms` to `201.4ms` for `46` refs
+    - strict `F12` / references requested `1` overlay target on this repro after seeding, but root warm-up still dominates the end-to-end latency
+    - current-page highlighting remained correct: `InputData` recolored and `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR` stayed highlighted on the same page
   - remaining bottleneck:
-    - the next main target is validating whether actual-demand completeness plus augment memory is enough to keep fallback out of the mainline on the canonical repro
-    - the preprocess task runner is still single-threaded at the running-task level, so repeated exact-missing fallback or unexpectedly large required-target sets can still dominate if the new mainline does not converge quickly
-  - with precise tracking enabled, `F12` on `GetWorldSpaceNormalizeViewDir` did not navigate within `15s` while strict navigation waited behind overlay work; with precise tracking disabled, the same `F12` completed to `ShaderVariablesFunctions.hlsl:126:7` in about `1.02s`
+    - the next main target is bounded iterative exact-missing rounds, because actual-demand narrowing is working but a second compute still leaves unresolved required targets on every measured run
+    - the preprocess task runner is still single-threaded at the running-task level, but hidden overlay/queue fairness is no longer the first branch to take until iterative exact-missing convergence is remeasured
+    - reload-based validation cannot prove sticky augment reuse because planner memory is page-local and resets on full reload
 - Chosen direction:
-  - keep correctness by treating the next latency tranche as an actual-demand warm-up validation problem, not a query-engine or strict-overlay problem
-  - keep speed by preserving the current `silent` hidden-overlay behavior and only revisiting hidden materialization if it still dominates after the next root warm-up narrowing step
-  - hydration first-load failure is now resolved on localhost, so this returns to the actual next execution point
+  - keep correctness by treating the next latency tranche as a bounded iterative exact-missing warm-up problem, not a query-engine or strict-overlay problem
+  - keep speed by preserving the current `silent` hidden-overlay behavior and only revisiting hidden materialization if it still dominates after iterative convergence is remeasured
+  - keep the canonical repro on `localhost:4321` and keep the branch-B conclusion explicit: exact-missing fallback is narrowed correctly, but actual-demand completeness still does not converge in one fallback round
 - Ordered work units:
-  1. Validate `direct + augment + exact-missing fallback` on include-heavy files while keeping the current same-cycle completeness fallback contract.
+  1. Add bounded iterative exact-missing rounds on include-heavy files while keeping the current actual-demand planner contract.
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
-     - Confirm the new actual-demand metadata is enough to make stage A succeed or keep stage B narrowly bounded before touching query-engine or strict-overlay logic again.
-  2. Reassess hidden overlay parse/store cost and the remaining single-runner queue pressure only after that next root-warm-up narrowing step.
+     - Keep stage A as `direct + augment`.
+     - Keep fallback exact-missing only, but allow up to `2` to `3` same-key recompute rounds before giving up.
+  2. Re-run canonical localhost trace plus worker/source regressions after iterative exact-missing rounds land.
+     - Confirm whether `requiredSourceComplete` can converge on the canonical repro.
+     - Confirm whether same-session warm-ups finally show `stickyAugmentTargetCount > 0`.
+  3. Reassess hidden overlay parse/store cost and the remaining single-runner queue pressure only after that iterative root-warm-up step.
      - Keep include-derived branch truth and strict navigation correctness unchanged.
-  3. Re-run browser trace plus worker/source regressions after each narrowing step.
-     - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
-     - Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop.
+  4. Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop after each warm-up change.
 - Sequencing note:
   - broader host-context overlay work and any deeper hidden-overlay cost reduction remain valid follow-up work, but the next execution point stays on measurable hover/F12 latency rather than another correctness-sharing refactor.
 

@@ -62,6 +62,7 @@ status: ready
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
+  - hover, definition, and references now share one worker-level primary-target selection path, so include targets, type/directive positions, and callable overload winners are chosen through the same query-session entrypoint before feature-specific formatting/collection
 - Schema 4.0 symbol identity is now explicitly documented as one protocol family across runtime and generation specs:
   - canonical identity domains stay split by role: `symbolId`, `refId`, `bindingId`, `typeRefId`, and `scopeId`
   - `signatureHash` remains the schema-4.0 callable overload identity, `resolvedOverloadKey` stays its reference-side mirror, and `overloadGroupId` remains grouping-only metadata
@@ -263,6 +264,14 @@ status: ready
   - once root precise was already ready, precise hover completed in about `1.2ms` to `1.4ms`, strict `F12` completed in about `2.4ms` to `3.1ms`, and strict references completed in about `2.1ms` to `6.5ms`
   - strict `F12` / references on this repro requested `0` overlay targets after seeding, so query-shaped strict overlay materialization is not the dominant cost here
   - current-file visible side effects stayed scoped to one diagnostics publish plus semantic-token invalidate/request on precise apply; hidden-overlay churn is no longer the first-order bottleneck on this repro
+- Actual-demand mainline validation is now the canonical follow-up benchmark:
+  - canonical repro is `http://localhost:4321/ide/?svv2Trace=1&file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=84&col=24` on `GetWorldSpaceNormalizeViewDir(...)`
+  - across 3 reload-based runs, stage A stayed `direct-plus-augment` with `directTargetCount = 2`, `stickyAugmentTargetCount = 0`, and `rawClosureTargetCount = 65`
+  - same-cycle fallback narrowed correctly to exact-missing targets with `additionalTargetCount = 6`, but final actual-demand completeness still remained unresolved with `requiredSourceComplete = false` and `missingRequiredTargetCount = 14`
+  - derived `rootPreciseReadyElapsedMs` improved to roughly `211ms`, `260ms`, and `381ms`, so actual-demand narrowing is helping but still not enough to eliminate fallback on this file
+  - once root precise was ready, precise hover stayed about `1.9ms` to `2.3ms`, strict `F12` staging stayed about `2.2ms` to `5.9ms` (`definition-resolved` about `3.6ms` to `8.4ms`), and strict references staging stayed about `55.0ms` to `81.7ms` (`references-resolved` about `176.3ms` to `201.4ms`)
+  - current-page highlighting remained correct on the repro: `InputData` recolored and `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR` remained highlighted on the current page
+  - the reload-based harness did not prove sticky augment reuse because planner memory is page-local and resets on full reload; this needs a follow-up same-session validation after the next implementation step
 - Validation completed:
   - `pnpm build`
   - `pnpm check:seo-indexability`
@@ -276,18 +285,22 @@ status: ready
 
 ## Next Execution Point
 
-1. Validate the actual-demand root warm-up mainline on the canonical `LitForwardPass.hlsl` repro without changing the semantic/query-engine contract:
-   - confirm `direct + augment` is now the real mainline and that same-cycle fallback widens only to exact missing required targets
-   - if the second compute still commonly leaves unresolved actual-demand gaps, decide whether the next step is bounded iterative exact-missing rounds or persisted precise-snapshot contract redesign
-2. Reassess hidden overlay parse/store cost and queue pressure only after the actual-demand root-warm-up validation step:
+1. Add bounded iterative exact-missing rounds to root precise warm-up on the canonical `LitForwardPass.hlsl` repro without changing the semantic/query-engine contract:
+   - keep `direct + augment` as stage A and keep same-cycle fallback exact-missing only
+   - allow at most `2` to `3` exact-missing recompute rounds per `fileId + analysisKey`
+   - preserve current stale-check rules, strict-navigation contract, generated schema, and persisted precise-snapshot eligibility
+2. Re-run the canonical localhost trace after iterative exact-missing rounds land:
+   - confirm whether `requiredSourceComplete` can now converge on the repro without widening to blanket raw-closure work
+   - verify whether same-session warm-ups start with non-zero `stickyAugmentTargetCount` once planner memory is allowed to persist
+3. Reassess hidden overlay parse/store cost and queue pressure only after the iterative exact-missing step:
    - keep strict definition/reference correctness unchanged
-   - only optimize hidden materialization or runner fairness first if fresh runtime trace still shows them dominating after the actual-demand planner tranche
-3. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:
+   - only optimize hidden materialization or runner fairness first if fresh runtime trace shows root warm-up is no longer the dominant cost
+4. Keep the new interactive accuracy routing contract stable while the remaining latency follow-ups land:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-4. Keep the hardened project-symbol hydration path stable while latency work resumes:
+5. Keep the hardened project-symbol hydration path stable while latency work resumes:
    - keep first-load failure and retry UI behavior intact
    - preserve the last successful project-symbol snapshot on refresh failure and keep `servedTreeMismatch` failure-kind diagnosis intact
-5. Resume lower-priority UI/data cleanup only after the latency follow-up settles:
+6. Resume lower-priority UI/data cleanup only after the latency follow-up settles:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`

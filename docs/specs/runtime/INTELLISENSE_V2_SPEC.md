@@ -218,6 +218,7 @@ flowchart LR
    - if the precise payload differs, Monaco stores that precise payload as the prepared replay result and retriggers the corresponding Monaco interaction so the visible UI is replaced with the precise result
    - if the precise route cannot be used, Monaco keeps the current fast payload and flips the attached status overlay to `빠른 모드`
 9. Worker payloads remain formatting-neutral; the route/status UI now lives in the repo-owned attached overlay instead of inline fallback note/badge/doc injection.
+10. Final definition navigation must preserve the worker-provided location order for callable callsites; the main thread must not re-rank returned definition locations by generic score/proximity after overload winner selection has already happened in the worker.
 
 ```mermaid
 sequenceDiagram
@@ -437,6 +438,11 @@ flowchart LR
   4. If binding resolution identifies a concrete `symbolId`, that symbol is moved to the front before generic dedupe so bound values/types beat locality-only order.
   5. If the same identifier is also a callable callsite, only callable candidates are reranked with the shared overload policy.
   6. Non-callable identifier results then return in stable deduped order.
+- Primary-target flow:
+  - `resolvePrimaryTargetAtPosition(...)` is the shared worker-level entrypoint for hover, definition, and references.
+  - It must decide one final target kind in this order: comment none, include target, member-access target, callable overload winner, then generic identifier best symbol.
+  - Context-aware filtering (`TypePos`, `MemberAccess`, `Directive`, `ValuePos`) belongs to this shared primary-target flow rather than to hover-only fallback logic.
+  - Hover, definition, and references must consume that shared primary target instead of each feature owning a separate last-step winner-selection path.
 - Include-target resolution flow:
   - prefer include-graph lookup matches when the target file is known
   - otherwise score normalized literal matches, relative-parent candidates, basename matches, same-root matches, and `ShaderLibrary` suffix heuristics against known files

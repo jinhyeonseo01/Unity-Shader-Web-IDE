@@ -2,12 +2,13 @@ import type { ViewerV2AnalysisContextOverlay, ViewerV2Location, ViewerV2Symbol }
 import { traceRuntime } from "../../runtime-trace";
 import { getWordAtPosition, locationFromSymbol } from "../providers/shared";
 import { routeQueryContext } from "../router/context-router";
+import type { QueryContextKind } from "../router/context-router";
 import { inferCallArgumentsAtPosition, sortOverloads } from "./overload-resolver";
 import { IndexStore } from "../index-store";
 import { collectStructFieldSymbols, resolveIdentifierBinding, resolveMemberChain } from "../resolver/type-resolver";
 import type { DocumentIndex } from "../types";
 import { normalizeIncludeLiteral, resolveIncludeTargetFromLookup } from "../include-graph-utils";
-import { isSymbolActive, isSymbolVisibleInIncludeTargets } from "./symbol-visibility";
+import { isBuiltinSymbol, isSymbolActive, isSymbolVisibleInIncludeTargets } from "./symbol-visibility";
 import type { RequestControl } from "../request-control";
 import {
   createIntelliSenseRequestContext,
@@ -30,6 +31,29 @@ export type QueryEngineCallResolution = {
   best: ViewerV2Symbol | null;
 };
 
+export type QueryEnginePrimaryTarget =
+  | {
+    kind: "none";
+    symbol: null;
+    candidates: ViewerV2Symbol[];
+    includeTargetFileId: null;
+    usedCallResolution: boolean;
+  }
+  | {
+    kind: "include-target";
+    symbol: null;
+    candidates: ViewerV2Symbol[];
+    includeTargetFileId: string;
+    usedCallResolution: boolean;
+  }
+  | {
+    kind: "symbol";
+    symbol: ViewerV2Symbol;
+    candidates: ViewerV2Symbol[];
+    includeTargetFileId: null;
+    usedCallResolution: boolean;
+  };
+
 export type InteractiveQuerySession = {
   readonly store: IndexStore;
   readonly fileId: string;
@@ -39,6 +63,10 @@ export type InteractiveQuerySession = {
   getWord(position: { line: number; col: number }): { word: string; startCol: number; endCol: number } | null;
   getContext(position: { line: number; col: number }): ReturnType<typeof routeQueryContext>;
   resolveIncludeTarget(position: { line: number; col: number }, literal?: string): string | null;
+  resolvePrimaryTargetAtPosition(
+    position: { line: number; col: number },
+    explicitName?: string,
+  ): QueryEnginePrimaryTarget;
   resolveCallAtIdentifier(
     position: { line: number; col: number },
     explicitName?: string,
@@ -55,6 +83,83 @@ export type InteractiveQuerySession = {
   toLocations(symbols: ViewerV2Symbol[], position: { line: number; col: number }): ViewerV2Location[];
   lineBranchState(line: number): "active" | "inactive" | "unknown";
 };
+
+function isCallableSymbol(symbol: ViewerV2Symbol): boolean {
+  return symbol.kind === "function" || symbol.kind === "intrinsic";
+}
+
+function isTypeLikeSymbol(symbol: ViewerV2Symbol): boolean {
+  return symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer";
+}
+
+function isBuiltinIntrinsicSymbol(symbol: ViewerV2Symbol): boolean {
+  return symbol.kind === "intrinsic" && isBuiltinSymbol(symbol);
+}
+
+function filterPrimaryTargetCandidates(
+  symbols: ViewerV2Symbol[],
+  contextKind: QueryContextKind,
+): ViewerV2Symbol[] {
+  if (symbols.length === 0) return symbols;
+  if (contextKind === "TypePos") {
+    const typeSymbols = symbols.filter(isTypeLikeSymbol);
+    return typeSymbols.length > 0 ? typeSymbols : symbols;
+  }
+  if (contextKind === "MemberAccess") {
+    const fieldSymbols = symbols.filter((symbol) => symbol.kind === "field");
+    return fieldSymbols.length > 0 ? fieldSymbols : symbols;
+  }
+  if (contextKind === "Directive") {
+    const directiveSymbols = symbols.filter(
+      (symbol) => symbol.kind === "macro" || symbol.kind === "pragma" || symbol.kind === "include",
+    );
+    return directiveSymbols.length > 0 ? directiveSymbols : symbols;
+  }
+  if (contextKind === "ValuePos") {
+    const valueFirst = symbols.filter((symbol) => !isTypeLikeSymbol(symbol));
+    return valueFirst.length > 0 ? valueFirst : symbols;
+  }
+  return symbols;
+}
+
+function sortPrimaryTargetCandidates(
+  symbols: ViewerV2Symbol[],
+  currentFileId: string,
+  includeTargets: ReadonlySet<string>,
+  currentLine: number,
+): ViewerV2Symbol[] {
+  const rank = (symbol: ViewerV2Symbol): [number, number, number, number, number, string] => {
+    const callablePenalty = isCallableSymbol(symbol) ? 0 : 1;
+    const intrinsicPenalty = isBuiltinIntrinsicSymbol(symbol) ? 2 : (symbol.kind === "intrinsic" ? 1 : 0);
+    const signaturePenalty = /\.\.\./.test(String(symbol.signature || "")) ? 1 : 0;
+    const localityPenalty = symbol.fileId === "__builtin__"
+      ? 3
+      : symbol.fileId === currentFileId
+        ? 0
+        : includeTargets.has(symbol.fileId)
+          ? 1
+          : 2;
+    const lineDistance = Math.abs((symbol.range?.start?.line || 1) - currentLine);
+    return [
+      callablePenalty,
+      intrinsicPenalty,
+      signaturePenalty,
+      localityPenalty,
+      lineDistance,
+      symbol.symbolId,
+    ];
+  };
+  return [...symbols].sort((a, b) => {
+    const ar = rank(a);
+    const br = rank(b);
+    if (ar[0] !== br[0]) return ar[0] - br[0];
+    if (ar[1] !== br[1]) return ar[1] - br[1];
+    if (ar[2] !== br[2]) return ar[2] - br[2];
+    if (ar[3] !== br[3]) return ar[3] - br[3];
+    if (ar[4] !== br[4]) return ar[4] - br[4];
+    return ar[5].localeCompare(br[5]);
+  });
+}
 
 function includeLocationAtCursor(
   line: string,
@@ -389,6 +494,106 @@ function buildInteractiveQuerySession(
     return null;
   };
 
+  const resolvePrimaryTargetAtPosition: InteractiveQuerySession["resolvePrimaryTargetAtPosition"] = (position, explicitName) => {
+    const context = routeQueryContext(doc, position);
+    if (context.kind === "Comment") {
+      return {
+        kind: "none",
+        symbol: null,
+        candidates: [],
+        includeTargetFileId: null,
+        usedCallResolution: false,
+      };
+    }
+    const includeLiteral = includeLocationAtCursor(context.lineText, position.col);
+    const includeTarget = resolveIncludeTarget(position, includeLiteral?.literal || context.includeLiteral);
+    if (includeTarget) {
+      return {
+        kind: "include-target",
+        symbol: null,
+        candidates: [],
+        includeTargetFileId: includeTarget,
+        usedCallResolution: false,
+      };
+    }
+
+    const wordInfo = resolveWordInfoAtPosition(doc, position, explicitName);
+    if (!wordInfo) {
+      return {
+        kind: "none",
+        symbol: null,
+        candidates: [],
+        includeTargetFileId: null,
+        usedCallResolution: false,
+      };
+    }
+
+    if (context.kind === "MemberAccess" && context.memberExpression) {
+      const ordered = sortPrimaryTargetCandidates(
+        filterPrimaryTargetCandidates(
+          resolveMemberCandidates(position, context.memberExpression, wordInfo.word),
+          context.kind,
+        ),
+        fileId,
+        includeTargets,
+        position.line,
+      );
+      const symbol = ordered[0] || null;
+      return symbol
+        ? {
+          kind: "symbol",
+          symbol,
+          candidates: ordered,
+          includeTargetFileId: null,
+          usedCallResolution: false,
+        }
+        : {
+          kind: "none",
+          symbol: null,
+          candidates: [],
+          includeTargetFileId: null,
+          usedCallResolution: false,
+        };
+    }
+
+    const callResolution = resolveCallAtIdentifier(position, wordInfo.word);
+    const callCandidates = callResolution && callResolution.call.name === wordInfo.word
+      ? callResolution.ranked.filter(isCallableSymbol)
+      : [];
+    if (callCandidates.length > 0) {
+      return {
+        kind: "symbol",
+        symbol: callCandidates[0],
+        candidates: callCandidates,
+        includeTargetFileId: null,
+        usedCallResolution: true,
+      };
+    }
+
+    const ordered = sortPrimaryTargetCandidates(
+      filterPrimaryTargetCandidates(resolveIdentifierCandidates(position, wordInfo.word), context.kind),
+      fileId,
+      includeTargets,
+      position.line,
+    );
+    const symbol = ordered[0] || null;
+    return symbol
+      ? {
+        kind: "symbol",
+        symbol,
+        candidates: ordered,
+        includeTargetFileId: null,
+        usedCallResolution: false,
+      }
+      : {
+        kind: "none",
+        symbol: null,
+        candidates: [],
+        includeTargetFileId: null,
+        usedCallResolution: false,
+      };
+  };
+
   const resolveIdentifierCandidates: InteractiveQuerySession["resolveIdentifierCandidates"] = (position, explicitName) => {
     const context = routeQueryContext(doc, position);
     if (context.kind === "Comment") return [];
@@ -490,6 +695,7 @@ function buildInteractiveQuerySession(
       return routeQueryContext(doc, position);
     },
     resolveIncludeTarget,
+    resolvePrimaryTargetAtPosition,
     resolveCallAtIdentifier,
     resolveIdentifierCandidates,
     resolveCall,

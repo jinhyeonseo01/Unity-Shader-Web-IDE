@@ -42,57 +42,58 @@ export async function resolveDefinitions(
     });
     return [];
   }
-  if (context.kind === "IncludeLiteral") {
-    const target = engine.resolveIncludeTarget(position, context.includeLiteral);
-    if (target) {
-      traceRuntime("ls-worker", "definition-resolver", {
-        fileId,
-        position,
-        contextKind: context.kind,
-        engineElapsedMs,
-        totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
-        result: "include-target",
-        locationCount: 1,
-        includeTarget: target,
-      });
-      return [{
-        fileId: target,
-        range: {
-          start: { line: 1, col: 1 },
-          // Keep range non-empty for Monaco context-menu navigation path.
-          end: { line: 1, col: 2 },
-        },
-        score: 2500,
-        reason: "include-literal-target",
-      }];
-    }
-  }
 
   await control?.yieldCheckpoint("definition:context-ready");
-  const candidateResolveStart = performance.now();
-  const candidates = engine.resolveIdentifierCandidates(position);
-  const candidateResolveElapsedMs = Math.round((performance.now() - candidateResolveStart) * 100) / 100;
-  if (candidates.length === 0) {
+  const primaryResolveStart = performance.now();
+  const primary = engine.resolvePrimaryTargetAtPosition(position);
+  const primaryResolveElapsedMs = Math.round((performance.now() - primaryResolveStart) * 100) / 100;
+  if (primary.kind === "none") {
     traceRuntime("ls-worker", "definition-resolver", {
       fileId,
       position,
       contextKind: context.kind,
       engineElapsedMs,
-      candidateResolveElapsedMs,
+      primaryResolveElapsedMs,
       candidateCount: 0,
       totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
       result: "no-candidates",
     });
     return [];
   }
+  if (primary.kind === "include-target") {
+    traceRuntime("ls-worker", "definition-resolver", {
+      fileId,
+      position,
+      contextKind: context.kind,
+      engineElapsedMs,
+      primaryResolveElapsedMs,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      result: "include-target",
+      locationCount: 1,
+      includeTarget: primary.includeTargetFileId,
+    });
+    return [{
+      fileId: primary.includeTargetFileId,
+      range: {
+        start: { line: 1, col: 1 },
+        end: { line: 1, col: 2 },
+      },
+      score: 2500,
+      reason: "include-literal-target",
+    }];
+  }
   await control?.yieldCheckpoint("definition:candidates-ready");
+  const candidates = primary.candidates[0]?.symbolId === primary.symbol.symbolId
+    ? primary.candidates
+    : [primary.symbol, ...primary.candidates.filter((symbol) => symbol.symbolId !== primary.symbol.symbolId)];
   const locations = engine.toLocations(candidates.slice(0, 20), position);
   traceRuntime("ls-worker", "definition-resolver", {
     fileId,
     position,
     contextKind: context.kind,
     engineElapsedMs,
-    candidateResolveElapsedMs,
+    primaryResolveElapsedMs,
+    usedCallResolution: primary.usedCallResolution,
     candidateCount: candidates.length,
     locationCount: locations.length,
     topCandidateId: candidates[0]?.symbolId ?? null,
