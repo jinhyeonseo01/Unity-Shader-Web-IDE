@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-12
-spec_version: 47
+updated: 2026-03-13
+spec_version: 48
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -209,7 +209,9 @@ flowchart LR
    - internal precise no-overlay definition seed
    - `ensureStrictInteractiveAccuracyReady(...)` with the query-shaped active-include subset inferred from that seed
 4. If enhanced accuracy mode is off, hover/completion/signature help return immediate fast-path results with `analysisRoute: "fast"` and `isFallback: false`, and no background precise upgrade is scheduled.
-5. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending; `analysisOverlay` stays `null` until overlay readiness is reached.
+5. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending.
+   - strict include-subset overlay extras may stay absent until overlay readiness is reached
+   - already-derived host/pass bridge overlay must still remain attached, so best-effort precise hover/completion/signature help do not lose the same bridge context that fast reads and strict navigation use
 6. Otherwise hover/completion/signature help return immediate fast-path results with fallback metadata while root precise warm-up continues in background.
    - when a standalone `.hlsl` file has a selected host/pass bridge context, those fast/precise interactive reads should still carry the same bridge-derived `analysisOverlay` so hover/F12/references/completion/signature help share one context source of truth
 7. Definition and references keep the blocking precise contract when enhanced accuracy mode is on, but only block on the requested query-shaped active-include subset rather than the entire cached active include superset.
