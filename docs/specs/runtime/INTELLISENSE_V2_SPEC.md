@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 54
+spec_version: 55
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -123,6 +123,8 @@ Monaco Main Thread
     - default host bridge target is `<URP>/Shaders/Lit.shader`
     - default macro preset is `lit-default`
     - the retired `default-engine` preset remains compatibility-only and is no longer surfaced in the preset picker UI
+    - external-macro presets and built-in groups should prefer real externally injected root tokens (`INSTANCING_ON`, `PROCEDURAL_INSTANCING_ON`, `DOTS_INSTANCING_ON`, `STEREO_INSTANCING_ON`, `STEREO_MULTIVIEW_ON`, `UNITY_SINGLE_PASS_STEREO`) over internally derived `UNITY_*_ENABLED` aliases
+    - legacy imported/saved derived aliases remain accepted, but they must normalize to the root token set before runtime use or export
   - analyzer control order is `Host .shader -> Pass / Program -> bridge summary -> 직접 HLSL 연결 -> 직접 매크로 연결(프리셋/개별 매크로) -> reset`
   - selecting a known URP host shader (`Lit.shader`, `ComplexLit.shader`, `TerrainLit.shader`) may auto-sync the macro preset to the matching analyzer preset when the current preset is still on a baseline or another host-family default; custom and specialized presets must not be overwritten implicitly
 - Host/pass bridge settings are persisted per file under `versionDir + fileId` and remain a thin UI/input layer over `AnalysisContextOverlay`:
@@ -198,7 +200,7 @@ flowchart LR
 1. `editor-document-controller.openFile(...)` first captures current cursor state, closes transient popovers, and refreshes inactive-range decorations for the old active file before switching models.
 2. `model-lifecycle-controller.ensureModel(...)` must create or recover the canonical live Monaco model before the active file id changes, and the editor should switch to that model immediately.
 3. Cursor/view restoration, outline fetch, tab/workbench activation, file-status text, and diagnostics apply run against the already-visible model.
-4. `preprocess-analysis-controller.handleActiveFileChanged(...)` then refreshes inactive-branch decorations, requests include preload, and schedules background precise preparation for the new file.
+4. `preprocess-analysis-controller.handleActiveFileChanged(...)` then refreshes inactive-branch decorations, requests include preload, cancels stale pending best-effort warm-up work for other files, and schedules background precise preparation for the new file.
 5. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
 6. Root precise warm-up is staged:
    - root file sync/open happens first
@@ -206,6 +208,10 @@ flowchart LR
    - unopened reachable include files are still primed into the precise worker as raw source-cache entries rather than parse-opened documents
    - precise snapshot compute now returns worker-private actual-demand metadata (`requiredSourceComplete`, `requiredSourceMissingCount`, `requiredSourceFileIds`, `missingRequiredSourceFileIds`) alongside compatibility/debug reachable-source metadata
    - best-effort root warm-up may still mark the file `precise-ready` after bounded exact-missing continuation even when `requiredSourceComplete !== true`; `precise-ready` now means “snapshot applied”, not “strict root-complete”
+   - best-effort warm-up is active-file-oriented latency work:
+     - once a file stops being current, pending best-effort warm-up units for that file may be dropped from the queue
+     - already running best-effort warm-up for a non-current file may stop cooperatively at the next safe checkpoint instead of continuing to block strict navigation for the new file
+     - strict-complete navigation work is exempt from that cooperative abort rule
    - exact-missing fallback is now two-tier:
      - best-effort warm-up may perform up to `3` exact-missing recompute rounds for one `fileId + analysisKey`
      - strict root-complete continuation may extend that exact-missing loop up to `12` rounds
@@ -784,12 +790,13 @@ Additional internal notification payload contracts:
   - when precise tracking is off, those two dimming toggles become visually suspended: the stored setting remains visible, but effective runtime behavior is forced off until precise tracking is re-enabled
   - default preset is `lit-default`
   - `baseline-none` remains available as an explicit opt-out preset that injects no external macros
-  - `lit-default` is a richer opaque URP Lit learning preset built on the engine baseline plus `UNITY_INSTANCING_ENABLED`, `_MAIN_LIGHT_SHADOWS_CASCADE`, `_SHADOWS_SOFT`, `_ADDITIONAL_LIGHTS`, `_ADDITIONAL_LIGHT_SHADOWS`, `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
+  - `lit-default` is a richer opaque URP Lit learning preset built on the engine baseline plus `INSTANCING_ON`, `_MAIN_LIGHT_SHADOWS_CASCADE`, `_SHADOWS_SOFT`, `_ADDITIONAL_LIGHTS`, `_ADDITIONAL_LIGHT_SHADOWS`, `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
   - built-in presets are exact flat macro sets with no implicit dependency resolution
   - built-in macro groups should cover the main Unity/URP external keyword families used in learning workflows, including:
     - forward/cluster lighting and decal/DBuffer variants
     - GI, lightmap, probe-volume, and reflection-probe variants
-    - DOTS instancing, render-pass, motion-vector, and debug/editor variant flags
+    - root instancing/XR tokens, render-pass, motion-vector, and debug/editor variant flags
+    - current Unity 6 / URP learning workflows such as `_REFLECTION_PROBE_ATLAS`, `_CASTING_PUNCTUAL_LIGHT_SHADOW`, `_SPECGLOSSMAP`, `SHADER_API_MOBILE`, and `SHADER_API_GLES30`
   - JSON export/import persists the enabled set plus saved custom macros through `localStorage`
 - Worker preprocessor state must treat enabled external macros as initial define state for open documents, before file-local `#define/#undef` mutations and include-driven mutations are applied.
 - Worker highlight-analysis mode must switch preprocess truth source explicitly:

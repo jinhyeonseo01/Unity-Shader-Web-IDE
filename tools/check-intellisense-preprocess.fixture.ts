@@ -1,5 +1,8 @@
 import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../src/scripts/shader-viewer-v2/language/catalog";
-import { resolveHighlightPresetMacros } from "../src/scripts/shader-viewer-v2/highlight-macro-controls";
+import {
+  normalizeMacroTokenList,
+  resolveHighlightPresetMacros,
+} from "../src/scripts/shader-viewer-v2/highlight-macro-controls";
 import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
 import { parseDocument } from "../src/scripts/shader-viewer-v2/worker/parse-document";
 import { provideDiagnostics } from "../src/scripts/shader-viewer-v2/worker/providers/diagnostics";
@@ -464,6 +467,7 @@ function testConditionalVariantSelection(): void {
 
 function testLitPresetContract(): void {
   const litPreset = new Set(resolveHighlightPresetMacros("lit-default"));
+  assert(litPreset.has("INSTANCING_ON"), "lit-default must enable INSTANCING_ON");
   assert(litPreset.has("_MAIN_LIGHT_SHADOWS_CASCADE"), "lit-default must enable _MAIN_LIGHT_SHADOWS_CASCADE");
   assert(litPreset.has("_NORMALMAP"), "lit-default must enable _NORMALMAP");
   assert(litPreset.has("_EMISSION"), "lit-default must enable _EMISSION");
@@ -471,10 +475,30 @@ function testLitPresetContract(): void {
   assert(litPreset.has("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A"), "lit-default must enable smoothness texture flag");
   assert(litPreset.has("_OCCLUSIONMAP"), "lit-default must enable _OCCLUSIONMAP");
   assert(litPreset.has("_DETAIL_MULX2"), "lit-default must enable _DETAIL_MULX2");
+  assert(!litPreset.has("UNITY_INSTANCING_ENABLED"), "lit-default must not expose the derived UNITY_INSTANCING_ENABLED alias");
   assert(!litPreset.has("_RECEIVE_SHADOWS_OFF"), "lit-default must not enable _RECEIVE_SHADOWS_OFF");
   assert(!litPreset.has("_SURFACE_TYPE_TRANSPARENT"), "lit-default must not enable transparent surface");
   assert(!litPreset.has("_ALPHATEST_ON"), "lit-default must not enable alpha test by default");
   assert(!litPreset.has("_SPECULAR_SETUP"), "lit-default must not switch to the specular workflow by default");
+
+  const reflectionPreset = new Set(resolveHighlightPresetMacros("lit-reflection-probes"));
+  assert(reflectionPreset.has("_REFLECTION_PROBE_ATLAS"), "lit-reflection-probes must enable _REFLECTION_PROBE_ATLAS");
+}
+
+function testLegacyExternalMacroAliasNormalization(): void {
+  const normalized = new Set(normalizeMacroTokenList([
+    "UNITY_INSTANCING_ENABLED",
+    "UNITY_PROCEDURAL_INSTANCING_ENABLED",
+    "UNITY_DOTS_INSTANCING_ENABLED",
+    "UNITY_STEREO_INSTANCING_ENABLED",
+    "UNITY_STEREO_MULTIVIEW_ENABLED",
+  ]));
+  assert(normalized.has("INSTANCING_ON"), "legacy UNITY_INSTANCING_ENABLED must normalize to INSTANCING_ON");
+  assert(normalized.has("PROCEDURAL_INSTANCING_ON"), "legacy UNITY_PROCEDURAL_INSTANCING_ENABLED must normalize to PROCEDURAL_INSTANCING_ON");
+  assert(normalized.has("DOTS_INSTANCING_ON"), "legacy UNITY_DOTS_INSTANCING_ENABLED must normalize to DOTS_INSTANCING_ON");
+  assert(normalized.has("STEREO_INSTANCING_ON"), "legacy UNITY_STEREO_INSTANCING_ENABLED must normalize to STEREO_INSTANCING_ON");
+  assert(normalized.has("STEREO_MULTIVIEW_ON"), "legacy UNITY_STEREO_MULTIVIEW_ENABLED must normalize to STEREO_MULTIVIEW_ON");
+  assert(!normalized.has("UNITY_INSTANCING_ENABLED"), "legacy instancing alias should not remain after normalization");
 }
 
 function testFastLocalPrecisionModeDoesNotPropagateIncludeDerivedDefines(): void {
@@ -810,6 +834,7 @@ async function testDownstreamIntegration(): Promise<void> {
 
 async function main(): Promise<void> {
   testLitPresetContract();
+  testLegacyExternalMacroAliasNormalization();
   testConditionalDirectiveLineTruth();
   testUnsupportedIfOperatorsFallbackActive();
   testNestedDerivedDefinePropagation();
@@ -822,7 +847,7 @@ async function main(): Promise<void> {
   testPersistedPreciseSnapshotRoundtripAndInvalidationContract();
   testPersistedPreciseSnapshotCorruptionDetection();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=12\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=13\n");
 }
 
 void main().catch((error) => {

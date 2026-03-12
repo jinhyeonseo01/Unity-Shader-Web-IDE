@@ -49,6 +49,14 @@ export type PersistedHighlightMacroSettings = {
   savedCustomMacros?: string[];
 };
 
+const LEGACY_HIGHLIGHT_MACRO_ALIASES = new Map<string, string>([
+  ["UNITY_INSTANCING_ENABLED", "INSTANCING_ON"],
+  ["UNITY_PROCEDURAL_INSTANCING_ENABLED", "PROCEDURAL_INSTANCING_ON"],
+  ["UNITY_DOTS_INSTANCING_ENABLED", "DOTS_INSTANCING_ON"],
+  ["UNITY_STEREO_INSTANCING_ENABLED", "STEREO_INSTANCING_ON"],
+  ["UNITY_STEREO_MULTIVIEW_ENABLED", "STEREO_MULTIVIEW_ON"],
+]);
+
 export const HIGHLIGHT_MACRO_SECTION_ORDER = [
   "current-context",
   "urp-lighting",
@@ -76,6 +84,7 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_LIGHT_COOKIES",
       "_FORWARD_PLUS",
       "_CLUSTER_LIGHT_LOOP",
+      "_CASTING_PUNCTUAL_LIGHT_SHADOW",
       "_DBUFFER_MRT1",
       "_DBUFFER_MRT2",
       "_DBUFFER_MRT3",
@@ -103,6 +112,7 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_SCREEN_SPACE_IRRADIANCE",
       "_REFLECTION_PROBE_BLENDING",
       "_REFLECTION_PROBE_BOX_PROJECTION",
+      "_REFLECTION_PROBE_ATLAS",
       "REFLECTION_PROBE_ROTATION",
       "USE_LEGACY_LIGHTMAPS",
     ],
@@ -126,6 +136,7 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_RECEIVE_SHADOWS_OFF",
       "_DETAIL_MULX2",
       "_DETAIL_SCALED",
+      "_SPECGLOSSMAP",
       "_CLEARCOAT",
       "_CLEARCOATMAP",
       "_GBUFFER_NORMALS_OCT",
@@ -139,18 +150,20 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
   {
     groupId: "engine-platform",
     macroNames: [
-      "UNITY_INSTANCING_ENABLED",
-      "UNITY_PROCEDURAL_INSTANCING_ENABLED",
-      "UNITY_DOTS_INSTANCING_ENABLED",
-      "UNITY_STEREO_INSTANCING_ENABLED",
-      "UNITY_STEREO_MULTIVIEW_ENABLED",
+      "INSTANCING_ON",
+      "PROCEDURAL_INSTANCING_ON",
+      "DOTS_INSTANCING_ON",
+      "STEREO_INSTANCING_ON",
+      "STEREO_MULTIVIEW_ON",
+      "UNITY_SINGLE_PASS_STEREO",
       "UNITY_COLORSPACE_GAMMA",
       "UNITY_UV_STARTS_AT_TOP",
       "UNITY_REVERSED_Z",
-      "DOTS_INSTANCING_ON",
       "SHADER_API_D3D11",
+      "SHADER_API_GLES30",
       "SHADER_API_GLES3",
       "SHADER_API_GLCORE",
+      "SHADER_API_MOBILE",
       "SHADER_API_VULKAN",
       "SHADER_API_METAL",
       "SHADER_API_WEBGPU",
@@ -225,7 +238,7 @@ const ENGINE_DEFAULT_MACROS = [
 
 const LIT_DEFAULT_MACROS = [
   ...ENGINE_DEFAULT_MACROS,
-  "UNITY_INSTANCING_ENABLED",
+  "INSTANCING_ON",
   "_MAIN_LIGHT_SHADOWS_CASCADE",
   "_SHADOWS_SOFT",
   "_ADDITIONAL_LIGHTS",
@@ -317,6 +330,7 @@ export const HIGHLIGHT_MACRO_PRESETS = [
       ...LIT_DEFAULT_MACROS,
       "_REFLECTION_PROBE_BLENDING",
       "_REFLECTION_PROBE_BOX_PROJECTION",
+      "_REFLECTION_PROBE_ATLAS",
       "REFLECTION_PROBE_ROTATION",
     ],
   },
@@ -374,11 +388,16 @@ export function normalizeMacroTokenList(values: Iterable<unknown> | null | undef
   const out = new Set<string>();
   if (!values) return [];
   for (const value of values) {
-    const normalized = String(value || "").trim();
+    const normalized = normalizeHighlightMacroTokenAlias(String(value || "").trim());
     if (!normalized || !isHighlightMacroToken(normalized)) continue;
     out.add(normalized);
   }
   return [...out].sort(compareHighlightMacroNames);
+}
+
+export function normalizeHighlightMacroTokenAlias(value: string): string {
+  const normalized = String(value || "").trim();
+  return LEGACY_HIGHLIGHT_MACRO_ALIASES.get(normalized) || normalized;
 }
 
 export function compareHighlightMacroNames(a: string, b: string): number {

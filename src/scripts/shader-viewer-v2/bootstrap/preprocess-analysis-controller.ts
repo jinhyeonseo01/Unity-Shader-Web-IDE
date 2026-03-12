@@ -10,6 +10,7 @@ import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId, HighlightSett
 import {
   LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
+  PREPROCESS_TASK_PRIORITY_USER_BLOCKING,
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
 } from "./constants";
 import {
@@ -600,6 +601,21 @@ export function createPreprocessAnalysisController(
       preciseSync.clearAllInactiveBranchRangeDecorations();
       return;
     }
+    taskQueue.cancelQueuedPreprocessTasks((task) => {
+      if (task.fileId === fileId || task.status !== "pending") {
+        return false;
+      }
+      if (task.kind === "interactive-include-preload") {
+        return true;
+      }
+      if (task.kind === "precise-include-source-prime") {
+        return task.priority < PREPROCESS_TASK_PRIORITY_USER_BLOCKING;
+      }
+      if (task.kind === "precise-preprocess") {
+        return task.demandCompleteness !== "strict-complete";
+      }
+      return false;
+    });
     await refreshAnalysisBridgeStateForFile(fileId);
     if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
       void preciseSync.refreshHighlightMacroContextCatalog();

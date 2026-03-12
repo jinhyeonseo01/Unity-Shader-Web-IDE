@@ -104,7 +104,12 @@ export function createPreprocessTaskQueueController(
   deps: HighlightPreprocessAnalysisDeps,
   callbacks: {
     runInteractiveIncludePreloadTask: (fileId: string) => Promise<void>;
-    runPreciseIncludeSourcePrimeTask: (fileId: string, analysisKey: string, targetFileId: string) => Promise<void>;
+    runPreciseIncludeSourcePrimeTask: (
+      fileId: string,
+      analysisKey: string,
+      targetFileId: string,
+      priority: number,
+    ) => Promise<void>;
     runPrecisePreprocessTask: (
       fileId: string,
       analysisKey: string,
@@ -129,7 +134,7 @@ export function createPreprocessTaskQueueController(
       targetFileId,
       priority,
       popupPolicy: "none",
-      run: () => callbacks.runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId),
+      run: () => callbacks.runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId, priority),
     });
     return taskKey;
   }

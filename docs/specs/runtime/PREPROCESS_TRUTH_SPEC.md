@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-13
-spec_version: 20
+spec_version: 21
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -239,6 +239,10 @@ Activation:
     - strict-complete continuation may extend the same exact-missing loop up to `12` rounds and is the only path allowed to satisfy strict definition/reference readiness
   - both best-effort and strict-complete continuation must remain exact-missing only and must not widen back to blanket raw-closure fallback
   - if strict-complete continuation stops because no newly primeable `missingRequiredSourceFileIds` remain or the strict round cap is hit, the best-effort snapshot may remain installed but the file must not be treated as strict-ready
+  - best-effort proactive warm-up is scoped to the currently active file:
+    - when the active file changes, pending best-effort warm-up units for non-current files may be canceled before they start
+    - already running best-effort warm-up for a file that is no longer current may stop cooperatively at the next safe checkpoint
+    - strict-complete navigation work must not be canceled by that active-file shortcut
   - once a given `fileId + analysisKey` discovers those exact-missing required targets, later same-key warm-ups should stage through `direct targets + sticky augment targets`; file-wide sticky `full-closure` mode is no longer the mainline contract
   - when the visible active file is still waiting on that follow-up precise pass, the preprocess loading popup may remain attached on a delayed background basis until the current file snapshot is applied; unopened or non-current file warm-up must not claim that popup
   - the owner-scoped preprocess/project-symbol loading popup stack should be right-docked inside the IDE shell rather than top-centered, so background cards stay clear of hover UI and the editor scrollbar gutter
@@ -266,6 +270,8 @@ Composite evaluation runs from:
 
 - current file source
 - enabled external macros
+  - IDE macro controls should model externally injected root tokens rather than internally derived aliases
+  - compatibility note: legacy saved/imported aliases such as `UNITY_INSTANCING_ENABLED` and `UNITY_STEREO_INSTANCING_ENABLED` may still be accepted at the UI/storage boundary, but they must normalize to root injected tokens (`INSTANCING_ON`, `STEREO_INSTANCING_ON`, etc.) before preprocess evaluation
 - worker-available reachable include sources, including raw-source cache entries primed into the precise worker for unopened include files
 - optional interactive overlay inputs:
   - `extraMacros`

@@ -973,7 +973,8 @@ const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.tabs.individual": "单独宏",
   "layout.highlightSettings.actions.export": "导出 JSON",
   "layout.highlightSettings.actions.import": "导入 JSON",
-  "layout.highlightSettings.macros.title": "宏控制",
+  "layout.highlightSettings.macros.title": "直接宏连接",
+  "layout.highlightSettings.analyzer.manual.title": "直接 HLSL 连接",
   "layout.highlightSettings.macros.description": "管理当前分析器桥接上下文使用的宏配置。先选择预设，再按需调整单独宏。",
   "layout.highlightSettings.macros.individual.description": "切换当前 IDE 会话中应视为激活的单独外部宏，以驱动预处理分支求值。",
   "layout.highlightSettings.presets.lit-default.description":
@@ -1109,7 +1110,8 @@ const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.tabs.individual": "個別マクロ",
   "layout.highlightSettings.actions.export": "JSON を書き出し",
   "layout.highlightSettings.actions.import": "JSON を読み込み",
-  "layout.highlightSettings.macros.title": "マクロ制御",
+  "layout.highlightSettings.macros.title": "直接マクロ接続",
+  "layout.highlightSettings.analyzer.manual.title": "直接 HLSL 接続",
   "layout.highlightSettings.macros.description":
     "現在のアナライザーブリッジ文脈で使うマクロ構成を管理します。まずプリセットを選び、必要なら個別マクロを調整します。",
   "layout.highlightSettings.macros.individual.description":

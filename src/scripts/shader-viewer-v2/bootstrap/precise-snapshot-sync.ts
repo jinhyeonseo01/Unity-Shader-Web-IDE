@@ -27,7 +27,7 @@ import {
   storePreciseActiveIncludeTargets,
   storePreciseDemandCompletenessState,
 } from "./preprocess-overlay-state";
-import { PREPROCESS_TASK_PRIORITY_USER_VISIBLE } from "./constants";
+import { PREPROCESS_TASK_PRIORITY_USER_BLOCKING, PREPROCESS_TASK_PRIORITY_USER_VISIBLE } from "./constants";
 import type { PreciseDemandCompletenessMode } from "./runtime-state";
 
 function clamp(value: number, min: number, max: number): number {
@@ -280,8 +280,19 @@ export function createPreciseSnapshotSyncController(
     fileId: string,
     analysisKey: string,
     targetFileId: string,
+    priority: number,
   ): Promise<void> {
     if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
+      return;
+    }
+    if (priority < PREPROCESS_TASK_PRIORITY_USER_BLOCKING && state.documentState.currentFileId !== fileId) {
+      traceRuntime("highlight", "precise-source-cache-prime-skip-noncurrent", {
+        fileId,
+        analysisKey,
+        targetFileId,
+        priority,
+        currentFileId: state.documentState.currentFileId || null,
+      });
       return;
     }
     if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
@@ -319,6 +330,25 @@ export function createPreciseSnapshotSyncController(
     if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
       return;
     }
+    const shouldAbortBestEffortWarmup = (): boolean => (
+      resolveDemandCompleteness() !== "strict-complete"
+      && state.documentState.currentFileId !== fileId
+    );
+    const abortBestEffortWarmup = (stage: string): void => {
+      traceRuntime("highlight", "precise-warmup-abort-noncurrent", {
+        fileId,
+        analysisKey,
+        stage,
+        demandCompleteness: resolveDemandCompleteness(),
+        currentFileId: state.documentState.currentFileId || null,
+        elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+      });
+      markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
+    };
+    if (shouldAbortBestEffortWarmup()) {
+      abortBestEffortWarmup("start");
+      return;
+    }
     const warmupPlan = planRootWarmupTargets(state, fileId, analysisKey, 240);
     const primedWarmupTargets = new Set<string>(warmupPlan.targetFileIds);
     const directTargets = new Set(warmupPlan.directTargetFileIds);
@@ -336,6 +366,10 @@ export function createPreciseSnapshotSyncController(
       version: baseSnapshot.version,
       sourceLength: baseSnapshot.source.length,
     });
+    if (shouldAbortBestEffortWarmup()) {
+      abortBestEffortWarmup("snapshot-ready");
+      return;
+    }
     if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
       return;
     }
@@ -383,6 +417,10 @@ export function createPreciseSnapshotSyncController(
       primedTargetCount: warmupPlan.targetFileIds.length,
       stageAElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
     });
+    if (shouldAbortBestEffortWarmup()) {
+      abortBestEffortWarmup("stage-a-complete");
+      return;
+    }
 
     async function computeRootSnapshot() {
       const preciseRequestSnapshot: LSDocumentSnapshot = {
@@ -544,6 +582,10 @@ export function createPreciseSnapshotSyncController(
     )];
 
     let result = await computeRootSnapshot();
+    if (shouldAbortBestEffortWarmup()) {
+      abortBestEffortWarmup("first-compute");
+      return;
+    }
     if (!ensureCurrentAnalysisKey(result)) {
       return;
     }
@@ -577,11 +619,17 @@ export function createPreciseSnapshotSyncController(
       storeRootWarmupPlannerAugmentTargets(state, fileId, analysisKey, discoveredAugmentTargets);
       for (const targetFileId of exactMissingTargets) {
         primedWarmupTargets.add(targetFileId);
+        if (shouldAbortBestEffortWarmup()) {
+          return;
+        }
         if (!isCurrentAnalysisKey()) {
           return;
         }
         // eslint-disable-next-line no-await-in-loop
-        await runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId);
+        await runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId, priority);
+      }
+      if (shouldAbortBestEffortWarmup()) {
+        return;
       }
       if (!isCurrentAnalysisKey()) {
         return;
@@ -600,6 +648,10 @@ export function createPreciseSnapshotSyncController(
     ) {
       // eslint-disable-next-line no-await-in-loop
       await runExactMissingRound();
+      if (shouldAbortBestEffortWarmup()) {
+        abortBestEffortWarmup("best-effort-round");
+        return;
+      }
     }
     while (
       result.requiredSourceComplete === false
@@ -609,6 +661,10 @@ export function createPreciseSnapshotSyncController(
     ) {
       // eslint-disable-next-line no-await-in-loop
       await runExactMissingRound();
+      if (shouldAbortBestEffortWarmup()) {
+        abortBestEffortWarmup("strict-loop-noncurrent");
+        return;
+      }
     }
     if (result.requiredSourceComplete === false) {
       if (exactMissingTargets.length === 0) {

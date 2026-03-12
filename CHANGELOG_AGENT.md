@@ -5,6 +5,15 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Refreshed the analyzer-side external macro catalog against current Unity 6 / URP 17.3 source plus official Unity shader-keyword documentation:
+  - built-in macro groups now prefer real externally injected root tokens such as `INSTANCING_ON`, `PROCEDURAL_INSTANCING_ON`, `DOTS_INSTANCING_ON`, `STEREO_INSTANCING_ON`, `STEREO_MULTIVIEW_ON`, and `UNITY_SINGLE_PASS_STEREO` instead of surfacing only derived `UNITY_*_ENABLED` forms
+  - added current Unity 6 / URP keywords that were missing from the learning catalog, including `_REFLECTION_PROBE_ATLAS`, `_CASTING_PUNCTUAL_LIGHT_SHADOW`, `_SPECGLOSSMAP`, `SHADER_API_MOBILE`, and `SHADER_API_GLES30`
+  - `lit-default` now models GPU instancing through `INSTANCING_ON`, and `lit-reflection-probes` now includes `_REFLECTION_PROBE_ATLAS`
+  - legacy saved/imported derived aliases are normalized to the root token set for backward compatibility instead of forcing a storage-schema reset
+- Fixed a stale preprocess-loading bug during file switches:
+  - pending best-effort warm-up work for non-current files is now canceled when the active file changes
+  - already running best-effort warm-up for an old file may now stop cooperatively at safe checkpoints instead of keeping the single preprocess runner occupied
+  - strict `F12` / references warm-up remains exempt from that shortcut, so the change reduces stale queue pressure without weakening strict root-complete correctness
 - Renamed analyzer-side manual and macro section labels for clearer direct-link semantics without changing behavior:
   - `수동 HLSL` / `Manual HLSL` is now `직접 HLSL 연결` / `Direct HLSL Link`
   - analyzer macro section title is now `직접 매크로 연결` / `Direct Macro Link`
