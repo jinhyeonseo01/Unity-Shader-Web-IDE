@@ -38,6 +38,11 @@ export type PrecisePreprocessProgressReporter = {
   trackCompositeVisit(recursiveVisitCount: number): void;
 };
 
+export type ResolvedPrecisePreprocessState = {
+  state: PreprocessState;
+  reachableSource: ReachableSourceFingerprintResult;
+};
+
 function hashString(input: string): string {
   let hash = 2166136261;
   for (let i = 0; i < input.length; i += 1) {
@@ -88,7 +93,7 @@ function resolveFreshPrecisePreprocessState(params: {
   });
 }
 
-export async function resolvePrecisePreprocessState(params: {
+export async function resolvePrecisePreprocessStateWithMetadata(params: {
   store: PrecisePreprocessStoreContext;
   fileId: string;
   source: string;
@@ -104,7 +109,7 @@ export async function resolvePrecisePreprocessState(params: {
   verifyPersistedPreciseSnapshotsEnabled?: boolean;
   reachableSourceFingerprintCache: Map<string, string>;
   extraMacros?: Iterable<string> | null;
-}): Promise<PreprocessState> {
+}): Promise<ResolvedPrecisePreprocessState> {
   const reachableSource = computeReachableSourceFingerprint(
     params.store,
     params.fileId,
@@ -149,9 +154,15 @@ export async function resolvePrecisePreprocessState(params: {
               snapshot: serializePrecisePreprocessSnapshot(freshState),
             });
           }
-          return freshState;
+          return {
+            state: freshState,
+            reachableSource,
+          };
         }
-        return cachedState;
+        return {
+          state: cachedState,
+          reachableSource,
+        };
       } catch (error) {
         console.warn("[shader-viewer-v2] persisted preprocess snapshot was invalid; recomputing", {
           fileId: params.fileId,
@@ -173,7 +184,30 @@ export async function resolvePrecisePreprocessState(params: {
       snapshot: serializePrecisePreprocessSnapshot(freshState),
     });
   }
-  return freshState;
+  return {
+    state: freshState,
+    reachableSource,
+  };
+}
+
+export async function resolvePrecisePreprocessState(params: {
+  store: PrecisePreprocessStoreContext;
+  fileId: string;
+  source: string;
+  includeGraph: Array<{
+    sourceFileId?: string;
+    fileId?: string;
+    literal?: string;
+    target: string;
+    kind: "include" | "include_with_pragmas";
+    range: { start: { line: number; col: number }; end: { line: number; col: number } };
+  }>;
+  progressReporter?: PrecisePreprocessProgressReporter | null;
+  verifyPersistedPreciseSnapshotsEnabled?: boolean;
+  reachableSourceFingerprintCache: Map<string, string>;
+  extraMacros?: Iterable<string> | null;
+}): Promise<PreprocessState> {
+  return (await resolvePrecisePreprocessStateWithMetadata(params)).state;
 }
 
 export function hashPrecisePreprocessSource(source: string): string {

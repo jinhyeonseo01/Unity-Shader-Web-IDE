@@ -18,7 +18,7 @@ import { parseDocument } from "./parse-document";
 import { clearPreprocessEvaluationCaches } from "./preprocess/hlsl-preprocessor";
 import {
   hashPrecisePreprocessSource,
-  resolvePrecisePreprocessState,
+  resolvePrecisePreprocessStateWithMetadata,
 } from "./preprocess/precise-preprocess-runtime";
 import { serializePrecisePreprocessSnapshot } from "./preprocess/persisted-cache-serialization";
 import { clearPersistedPrecisePreprocessSnapshots } from "./preprocess/persisted-cache-store";
@@ -223,7 +223,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           throw new Error(`computePrecisePreprocessSnapshot: missing open document ${payload.fileId}`);
         }
         const progressReporter = createHighlightAnalysisProgressReporter(payload.progressToken);
-        const preprocess = await resolvePrecisePreprocessState({
+        const resolved = await resolvePrecisePreprocessStateWithMetadata({
           store: createPrecisePreprocessStoreContext(),
           fileId: current.fileId,
           source: current.source,
@@ -239,7 +239,9 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           version: current.version,
           analysisKey: payload.analysisKey,
           sourceHash: hashPrecisePreprocessSource(current.source),
-          snapshot: serializePrecisePreprocessSnapshot(preprocess),
+          snapshot: serializePrecisePreprocessSnapshot(resolved.state),
+          reachableSourceComplete: resolved.reachableSource.complete,
+          reachableSourceMissingCount: resolved.reachableSource.missingCount,
         });
         return;
       }

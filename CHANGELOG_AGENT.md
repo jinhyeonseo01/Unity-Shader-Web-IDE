@@ -5,6 +5,13 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-12
 
+- Narrowed root precise warm-up inputs without changing Monaco-facing behavior, generated schema, or semantic/query-engine logic:
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts` now owns `planRootWarmupTargets(...)` plus per-`fileId + analysisKey` planner memory so root warm-up defaults to `direct-first` and upgrades to `full-closure` only after a completeness-triggered fallback
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts` now stages root precise warm-up through that planner instead of defaulting immediately to `collectTransitiveIncludeTargets(...)`
+  - `src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts`, `precise-preprocess-runtime.ts`, `precise-analysis-worker.ts`, and `ls/protocol.ts` now carry internal reachable-source completeness + missing-count metadata from precise compute back to the main thread
+  - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts` now runs root precise warm-up as `direct-first stage A -> compute -> same-cycle full-closure fallback when incomplete -> final apply`, while keeping stage A queue-visible and handling stage B inline to avoid deadlocking the existing single-runner task queue
+  - updated `tools/check-intellisense-v2.mjs`, `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`, `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, `TODOS.md`, and `DECISIONS.md` so the new planner/fallback contract is documented and guarded
+  - revalidated with `node tools/check-intellisense-v2.mjs`, `node tools/check-ls-worker.mjs`, and `node tools/check-hlsl-parser.mjs`
 - Reduced precise warm-up and hidden overlay churn without changing Monaco-facing behavior or generated schema:
   - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts` now keeps a raw include-source cache separate from parsed open documents and accepts internal `primeDocumentSourceCache` requests so unopened reachable includes can participate in precise preprocess without parse/index preload
   - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts` and `reachable-source-fingerprint.ts` now consult cached include sources in addition to open documents, and cache invalidation now includes the raw-source cache revision

@@ -9,6 +9,7 @@ import type {
   PreciseActiveIncludeTargetsState,
   PreciseAnalysisStatus,
   PreciseOverlayCoverageState,
+  RootWarmupPlannerMode,
   RuntimeState,
 } from "./runtime-state";
 import type {
@@ -37,6 +38,29 @@ export function collectTransitiveIncludeTargets(
   return [...out];
 }
 
+function collectDirectIncludeTargets(
+  includeTargetsBySource: Map<string, Set<string>>,
+  rootFileId: string,
+): string[] {
+  const ordered = new Set<string>();
+  for (const targetFileId of includeTargetsBySource.get(rootFileId) || []) {
+    const normalized = String(targetFileId || "").trim();
+    if (!normalized || normalized === rootFileId) {
+      continue;
+    }
+    ordered.add(normalized);
+  }
+  return [...ordered];
+}
+
+export type RootWarmupTargetPlan = {
+  plannerMode: RootWarmupPlannerMode;
+  targetFileIds: string[];
+  directTargetCount: number;
+  rawClosureTargetCount: number;
+  fallbackTargetFileIds: string[];
+};
+
 export function resolvePreciseAnalysisState(
   state: RuntimeState,
   fileId: string,
@@ -58,6 +82,61 @@ export function isPreciseAnalysisReadyForFile(
 ): boolean {
   const current = resolvePreciseAnalysisState(state, fileId);
   return !!current && current.status === "precise-ready" && current.analysisKey === analysisKey;
+}
+
+export function resolveRootWarmupPlannerMode(
+  state: RuntimeState,
+  fileId: string,
+  analysisKey: string,
+): RootWarmupPlannerMode {
+  const current = state.rootWarmupPlannerStateByFileId.get(fileId) || null;
+  if (!current || current.analysisKey !== analysisKey) {
+    return "direct-first";
+  }
+  return current.mode;
+}
+
+export function markRootWarmupPlannerFallbackRequired(
+  state: RuntimeState,
+  fileId: string,
+  analysisKey: string,
+): void {
+  state.rootWarmupPlannerStateByFileId.set(fileId, {
+    analysisKey,
+    mode: "full-closure",
+  });
+}
+
+export function planRootWarmupTargets(
+  state: RuntimeState,
+  fileId: string,
+  analysisKey: string,
+  maxTargets = 240,
+): RootWarmupTargetPlan {
+  const filterKnownTargets = (targets: Iterable<string>): string[] => {
+    const ordered = new Set<string>();
+    for (const targetFileId of targets) {
+      const normalized = String(targetFileId || "").trim();
+      if (!normalized || normalized === fileId || !state.documentState.filesById.has(normalized)) {
+        continue;
+      }
+      ordered.add(normalized);
+    }
+    return [...ordered];
+  };
+
+  const directTargets = filterKnownTargets(collectDirectIncludeTargets(state.includeTargetsBySource, fileId));
+  const rawClosureTargets = filterKnownTargets(collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, maxTargets));
+  const plannerMode = resolveRootWarmupPlannerMode(state, fileId, analysisKey);
+  const stageATargets = plannerMode === "full-closure" ? rawClosureTargets : directTargets;
+  const staged = new Set(stageATargets);
+  return {
+    plannerMode,
+    targetFileIds: stageATargets,
+    directTargetCount: directTargets.length,
+    rawClosureTargetCount: rawClosureTargets.length,
+    fallbackTargetFileIds: rawClosureTargets.filter((targetFileId) => !staged.has(targetFileId)),
+  };
 }
 
 export function markAllOpenPreciseAnalysisStates(
@@ -223,12 +302,14 @@ export function clearInteractiveOverlayStateForFile(state: RuntimeState, fileId:
   state.interactiveOverlayCoverageByFileId.delete(fileId);
   state.preciseOverlayMacroStateByFileId.delete(fileId);
   state.preciseActiveIncludeTargetsByFileId.delete(fileId);
+  state.rootWarmupPlannerStateByFileId.delete(fileId);
 }
 
 export function clearAllInteractiveOverlayState(state: RuntimeState): void {
   state.interactiveOverlayCoverageByFileId.clear();
   state.preciseOverlayMacroStateByFileId.clear();
   state.preciseActiveIncludeTargetsByFileId.clear();
+  state.rootWarmupPlannerStateByFileId.clear();
 }
 
 export function buildInteractiveAnalysisOverlay(

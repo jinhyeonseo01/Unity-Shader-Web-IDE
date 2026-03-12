@@ -39,10 +39,12 @@
   - newly landed:
     - unopened reachable includes are now primed into the precise worker as raw source-cache entries instead of being parse-opened there during root warm-up
     - root precise warm-up now stages through per-target source-cache prime units before root snapshot compute, so later strict work can raise those target units independently
+    - root precise warm-up planning now starts `direct-first` and only widens to the remaining raw transitive closure when the first precise compute reports incomplete reachable source coverage
+    - once a given `fileId + analysisKey` needs that fallback, later same-key warm-ups now stay on `full-closure` until the usual precise/overlay invalidation paths clear that planner memory
     - hidden overlay target apply now distinguishes `silent` vs `full` side effects, so non-current/non-visible targets no longer force immediate diagnostics churn
     - `Find References` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
   - remaining bottleneck:
-    - root precise warm-up still starts from the raw transitive include closure, even though those includes are now raw-source primed instead of parse-opened
+    - include-heavy files may still fall back to `full-closure`, so the next question is whether the new direct-first planner materially reduced root precise ready time on the real runtime repro
     - the preprocess task runner is still single-threaded at the running-task level, so extremely large root warm-up sets can still dominate before further input narrowing lands
   - with precise tracking enabled, `F12` on `GetWorldSpaceNormalizeViewDir` did not navigate within `15s` while strict navigation waited behind overlay work; with precise tracking disabled, the same `F12` completed to `ShaderVariablesFunctions.hlsl:126:7` in about `1.02s`
 - Chosen direction:
@@ -52,11 +54,11 @@
     - strict query-shaped overlay readiness only for the symbol files actually competing in the current request
   - keep speed by removing hidden include churn from the interactive worker unless a request truly needs that file materialized there
 - Ordered work units:
-  1. Benchmark whether the raw-source cache path removed most of the root warm-up regression before changing closure membership.
+  1. Benchmark whether the landed direct-first planner removes most of the root warm-up regression on top of the raw-source cache path.
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
-     - Compare root precise ready timing before/after the source-cache tranche.
-  2. If warm-up is still dominant, narrow root precise warm-up input selection on top of the new source-cache path.
-     - Reduce from raw transitive closure toward the smallest correctness-safe subset without weakening include-derived branch truth.
+     - Record whether the first precise pass completes without fallback and how much smaller `directTargetCount` is than `rawClosureTargetCount`.
+  2. If warm-up is still dominant after the new planner, reassess hidden overlay parse/store cost and the remaining single-runner queue pressure before attempting more aggressive closure-membership narrowing.
+     - Keep include-derived branch truth and strict navigation correctness unchanged.
   3. Re-run browser trace plus worker/source regressions after each narrowing step.
      - Keep `GetWorldSpaceNormalizeViewDir(...)` as the runtime repro.
      - Keep `node tools/check-ls-worker.mjs`, `node tools/check-intellisense-v2.mjs`, and targeted localhost trace validation in the loop.

@@ -19,10 +19,10 @@ import type {
 import { traceRuntime } from "../runtime-trace";
 import {
   buildHighlightAnalysisWarmupKey,
-  collectTransitiveIncludeTargets,
   isPreciseAnalysisReadyForFile,
   isRequestedOverlayCovered,
   normalizeRequestedOverlayTargets,
+  planRootWarmupTargets,
 } from "./preprocess-overlay-state";
 
 function buildPreprocessTaskKey(
@@ -103,10 +103,34 @@ export function createPreprocessTaskQueueController(
   callbacks: {
     runInteractiveIncludePreloadTask: (fileId: string) => Promise<void>;
     runPreciseIncludeSourcePrimeTask: (fileId: string, analysisKey: string, targetFileId: string) => Promise<void>;
-    runPrecisePreprocessTask: (fileId: string, analysisKey: string, progressToken: string | null) => Promise<void>;
+    runPrecisePreprocessTask: (
+      fileId: string,
+      analysisKey: string,
+      progressToken: string | null,
+      priority: number,
+    ) => Promise<void>;
     runPreciseOverlayPrimingTask: (fileId: string, analysisKey: string, targetFileId: string) => Promise<void>;
   },
 ) {
+  function enqueuePreciseIncludeSourcePrimeTask(
+    fileId: string,
+    analysisKey: string,
+    targetFileId: string,
+    priority: number,
+  ): string {
+    const taskKey = buildPreprocessTaskKey("precise-include-source-prime", fileId, analysisKey, targetFileId);
+    void enqueuePreprocessTask({
+      kind: "precise-include-source-prime",
+      fileId,
+      analysisKey,
+      targetFileId,
+      priority,
+      popupPolicy: "none",
+      run: () => callbacks.runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId),
+    });
+    return taskKey;
+  }
+
   function syncQueuedPreprocessTaskPopup(): void {
     if (state.highlightAnalysisBusy) {
       clearQueuedHighlightAnalysisPopupTimer(state);
@@ -294,30 +318,26 @@ export function createPreprocessTaskQueueController(
     }
     getLiveModelForFile(state, fileId);
     const version = getTrackedModelVersion(state, fileId);
-    const includePrimeTaskKeys = collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)
-      .filter((targetFileId) => targetFileId !== fileId && state.documentState.filesById.has(targetFileId))
-      .map((targetFileId) => {
-        const taskKey = buildPreprocessTaskKey("precise-include-source-prime", fileId, analysisKey, targetFileId);
-        void enqueuePreprocessTask({
-          kind: "precise-include-source-prime",
-          fileId,
-          analysisKey,
-          targetFileId,
-          priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
-          popupPolicy: "none",
-          run: () => callbacks.runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId),
-        });
-        return taskKey;
-      });
+    const priority = options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND;
+    const warmupPlan = planRootWarmupTargets(state, fileId, analysisKey, 240);
+    traceRuntime("highlight", "precise-warmup-plan", {
+      fileId,
+      analysisKey,
+      plannerMode: warmupPlan.plannerMode,
+      directTargetCount: warmupPlan.directTargetCount,
+      rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
+    });
+    const includePrimeTaskKeys = warmupPlan.targetFileIds
+      .map((targetFileId) => enqueuePreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId, priority));
     const promise = enqueuePreprocessTask({
       kind: "precise-preprocess",
       fileId,
       analysisKey,
-      priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      priority,
       popupPolicy: options?.popupPolicy || "none",
       progressToken: options?.progressToken || null,
       dependsOn: includePrimeTaskKeys,
-      run: () => callbacks.runPrecisePreprocessTask(fileId, analysisKey, options?.progressToken || null),
+      run: () => callbacks.runPrecisePreprocessTask(fileId, analysisKey, options?.progressToken || null, priority),
     });
     const task = state.preprocessTaskByKey.get(buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey));
     markPreciseAnalysisState(state, fileId, "precise-pending", analysisKey, version, task?.taskId || null);
@@ -325,7 +345,8 @@ export function createPreprocessTaskQueueController(
       fileId,
       analysisKey,
       includePrimeTargetCount: includePrimeTaskKeys.length,
-      priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
+      priority,
+      plannerMode: warmupPlan.plannerMode,
     });
     return promise;
   }

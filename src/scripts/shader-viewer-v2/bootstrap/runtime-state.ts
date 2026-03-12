@@ -80,6 +80,13 @@ export type PreciseOverlayCoverageState = {
   readyFileIds: string[];
 };
 
+export type RootWarmupPlannerMode = "direct-first" | "full-closure";
+
+export type RootWarmupPlannerState = {
+  analysisKey: string;
+  mode: RootWarmupPlannerMode;
+};
+
 export type ProgressiveInteractiveKind = "hover" | "completion" | "signature";
 
 export type ProgressiveInteractivePhase = "pending-precise" | "fast-settled" | "precise-active";
@@ -206,6 +213,7 @@ export type RuntimeState = {
   preciseOverlayMacroStateByFileId: Map<string, PreciseOverlayMacroState>;
   preciseActiveIncludeTargetsByFileId: Map<string, PreciseActiveIncludeTargetsState>;
   interactiveOverlayCoverageByFileId: Map<string, PreciseOverlayCoverageState>;
+  rootWarmupPlannerStateByFileId: Map<string, RootWarmupPlannerState>;
   progressiveInteractiveSessionByKind: Map<ProgressiveInteractiveKind, ProgressiveInteractiveSessionState>;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
@@ -413,6 +421,7 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     preciseOverlayMacroStateByFileId: new Map(),
     preciseActiveIncludeTargetsByFileId: new Map(),
     interactiveOverlayCoverageByFileId: new Map(),
+    rootWarmupPlannerStateByFileId: new Map(),
     progressiveInteractiveSessionByKind: new Map(),
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),

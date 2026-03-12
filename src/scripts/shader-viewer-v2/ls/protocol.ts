@@ -70,6 +70,9 @@ export type LSPrecisePreprocessSnapshotPayload = {
   analysisKey: string;
   sourceHash: string;
   snapshot: PersistedPrecisePreprocessSnapshot;
+  // Internal-only precise worker metadata used by main-thread warm-up orchestration.
+  reachableSourceComplete?: boolean;
+  reachableSourceMissingCount?: number;
 };
 
 export type LSApplyPrecisePreprocessMode = "full" | "silent";

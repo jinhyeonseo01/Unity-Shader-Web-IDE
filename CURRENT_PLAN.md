@@ -239,6 +239,11 @@ status: ready
   - root precise warm-up is now staged as `root sync/open -> per-target source-cache prime -> root precise compute/apply`, so higher-priority requests can raise include-source units independently
   - hidden overlay target applies now distinguish `silent` vs `full` side effects; non-current, non-visible targets update semantic state/coverage without immediate diagnostics churn
   - `Find References` now collects current/open/overlay live refs before falling back to persisted refs for unopened project files
+- Root precise warm-up input narrowing is now landed on top of the source-cache path:
+  - warm-up planning now defaults to `direct-first` instead of immediately priming the raw transitive include closure
+  - precise worker snapshot compute now returns internal reachable-source completeness metadata so the main thread can decide whether the first narrowed pass was sufficient
+  - if the first narrowed pass is incomplete, the same warm-up cycle primes the remaining raw transitive include targets, recomputes, and records `full-closure` mode for that `fileId + analysisKey` until normal invalidation clears it
+  - strict/navigation correctness, Monaco-facing behavior, and generated schema remain unchanged; this tranche only changes root warm-up input planning
 - Validation completed:
   - `pnpm build`
   - `pnpm check:seo-indexability`
@@ -252,20 +257,19 @@ status: ready
 
 ## Next Execution Point
 
-1. Benchmark and then narrow root precise warm-up input selection on top of the new source-cache path:
-   - measure whether raw-source priming already removes most of the hover/F12 regression before changing closure membership
-   - if not, reduce root warm-up from raw transitive closure toward the smallest correctness-safe subset under the existing include-derived branch-truth contract
+1. Benchmark the new `direct-first -> same-cycle full-closure fallback` planner on `LitForwardPass.hlsl` / `GetWorldSpaceNormalizeViewDir(...)`:
+   - confirm whether root precise ready time is materially lower when the first pass completes without fallback
+   - measure how often include-heavy files still fall back to `full-closure`
    - keep the current LS envelope and main-thread-owned progressive replay + attached status overlay contract unchanged
-   - continue the work inside the extracted preprocess/runtime modules instead of reinflating facade files
-2. Reassess whether hidden overlay parse/store cost itself should be reduced further now that diagnostics/token churn is silent for non-visible targets:
+2. Reassess whether hidden overlay parse/store cost itself should be reduced further now that root warm-up no longer always primes the raw closure first:
    - keep strict definition/reference correctness unchanged
-   - only optimize parse/materialization cost if runtime trace still shows it dominating after the new source-cache/silent-apply tranche
-2. After the latency tranche stabilizes, resume correctness-sharing follow-ups in order:
+   - only optimize parse/materialization cost if runtime trace still shows it dominating after the new source-cache/direct-first/silent-apply tranches
+3. After the latency tranche stabilizes, resume correctness-sharing follow-ups in order:
    - share the finalized overload-selection algorithm with parser/runtime and generator call resolution
    - then make references collection prefer live refs for open docs and persisted refs only for unopened project files
-3. Keep the new interactive accuracy routing contract stable while the latency and resolver-sharing follow-ups land:
+4. Keep the new interactive accuracy routing contract stable while the latency and resolver-sharing follow-ups land:
    - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-4. Resume lower-priority UI/data cleanup only after the latency and resolver-sharing follow-up settles:
+5. Resume lower-priority UI/data cleanup only after the latency and resolver-sharing follow-up settles:
    - `src/scripts/shader-viewer-v2/ui/layout.ts`
    - `src/scripts/shader-viewer-v2/i18n.ts`

@@ -295,6 +295,8 @@ async function verifyRuntimeSource(repoRoot) {
   assert(protocolSource.includes("applyMode"), "LS protocol must expose internal precise snapshot apply modes");
   assert(protocolSource.includes("computePrecisePreprocessSnapshot"), "LS protocol must expose precise snapshot compute requests");
   assert(protocolSource.includes("primeDocumentSourceCache"), "LS protocol must expose precise worker raw-source cache priming");
+  assert(protocolSource.includes("reachableSourceComplete?: boolean"), "LS protocol must expose internal precise snapshot completeness metadata");
+  assert(protocolSource.includes("reachableSourceMissingCount?: number"), "LS protocol must expose internal precise snapshot missing-source counts");
   assert(protocolSource.includes("highlightAnalysisProgress"), "LS protocol must expose highlightAnalysisProgress notifications");
   assert(parserBackendsSource.includes("parseHlslWithFallback"), "parser-backends must keep the parser entrypoint contract");
   assert(
@@ -377,9 +379,11 @@ async function verifyRuntimeSource(repoRoot) {
   );
   assert(
     precisePreprocessRuntimeSource.includes("export async function resolvePrecisePreprocessState")
+      && precisePreprocessRuntimeSource.includes("resolvePrecisePreprocessStateWithMetadata")
       && precisePreprocessRuntimeSource.includes("computeReachableSourceFingerprint")
       && precisePreprocessRuntimeSource.includes("extraMacros")
       && precisePreprocessRuntimeSource.includes("getCachedDocumentSource?.(")
+      && precisePreprocessRuntimeSource.includes("reachableSource")
       && !precisePreprocessRuntimeSource.includes("function buildReachableSourceFingerprintResult(")
       && !precisePreprocessRuntimeSource.includes("function trimBoundedCache("),
     "precise-preprocess-runtime.ts must stay the persisted snapshot orchestration facade over extracted reachable fingerprint helpers",
@@ -389,6 +393,7 @@ async function verifyRuntimeSource(repoRoot) {
       && preprocessReachableFingerprintSource.includes("MAX_REACHABLE_SOURCE_FINGERPRINT_CACHE_ENTRIES")
       && preprocessReachableFingerprintSource.includes("getCachedDocumentSource?")
       && preprocessReachableFingerprintSource.includes("getCachedDocumentSourceRevision?")
+      && preprocessReachableFingerprintSource.includes("missingCount")
       && preprocessReachableFingerprintSource.includes("function computeReachableSourceFingerprint("),
     "reachable-source-fingerprint.ts must own reachable-source hash building and bounded cache logic",
   );
@@ -489,6 +494,8 @@ async function verifyRuntimeSource(repoRoot) {
   assert(preciseWorkerSource.includes("primeDocumentSourceCache"), "precise-analysis worker must accept raw include source cache priming");
   assert(preciseWorkerSource.includes("sourceCacheByFileId"), "precise-analysis worker must maintain a raw include source cache");
   assert(preciseWorkerSource.includes("createPrecisePreprocessStoreContext"), "precise-analysis worker must wrap store access for cached include source lookup");
+  assert(preciseWorkerSource.includes("reachableSourceComplete: resolved.reachableSource.complete"), "precise-analysis worker must return precise snapshot completeness metadata");
+  assert(preciseWorkerSource.includes("reachableSourceMissingCount: resolved.reachableSource.missingCount"), "precise-analysis worker must return precise snapshot missing-source counts");
   assert(
     !preciseWorkerSource.includes("function createHighlightAnalysisProgressReporter(")
       && !preciseWorkerSource.includes("function publishHighlightAnalysisProgress(")
@@ -687,6 +694,7 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapRuntimeStateSource.includes("progressiveInteractiveSessionByKind")
       && bootstrapRuntimeStateSource.includes("preciseActiveIncludeTargetsByFileId")
       && bootstrapRuntimeStateSource.includes("interactiveOverlayCoverageByFileId")
+      && bootstrapRuntimeStateSource.includes("rootWarmupPlannerStateByFileId")
       && bootstrapEditorDocumentControllerSource.includes("semantic-tokens-provider-invalidate")
       && !bootstrapRuntimeStateSource.includes("interactiveOverlayAnalysisKeyByFileId")
       && !bootstrapSource.includes("prepareInteractiveFileRequest")
@@ -713,13 +721,17 @@ async function verifyRuntimeSource(repoRoot) {
     bootstrapPreprocessOverlayStateSource.includes("buildPreciseInteractiveDecision")
       && bootstrapPreprocessOverlayStateSource.includes("buildRootPreciseDecision")
       && bootstrapPreprocessOverlayStateSource.includes("extractActiveIncludeTargetsFromSnapshot")
+      && bootstrapPreprocessOverlayStateSource.includes("planRootWarmupTargets")
       && bootstrapPreprocessOverlayStateSource.includes("includeDirectives")
       && bootstrapPreprocessOverlayStateSource.includes("analysisOverlay: overlayReady")
       && bootstrapPreprocessOverlayStateSource.includes("interactiveOverlayCoverageByFileId")
+      && bootstrapPreprocessOverlayStateSource.includes("rootWarmupPlannerStateByFileId")
       && bootstrapPreprocessTaskQueueSource.includes("syncQueuedPreprocessTaskPopup")
       && bootstrapPreprocessTaskQueueSource.includes("popupPolicy: \"auto\"")
       && bootstrapPreprocessTaskQueueSource.includes("precise-include-source-prime")
-      && bootstrapPreprocessTaskQueueSource.includes("includePrimeTaskKeys")
+      && bootstrapPreprocessTaskQueueSource.includes("planRootWarmupTargets(state, fileId, analysisKey, 240)")
+      && bootstrapPreprocessTaskQueueSource.includes("precise-warmup-plan")
+      && !bootstrapPreprocessTaskQueueSource.includes("collectTransitiveIncludeTargets(state.includeTargetsBySource, fileId, 240)")
       && bootstrapPreprocessTaskQueueSource.includes("strict-overlay-targets-requested")
       && bootstrapPreprocessTaskQueueSource.includes("targetFileId")
       && bootstrapInteractiveAccuracyRouterSource.includes("strict-root-precise-ready")
@@ -729,6 +741,13 @@ async function verifyRuntimeSource(repoRoot) {
       && bootstrapPreciseSnapshotSyncSource.includes("applyPrecisePreprocessSnapshot")
       && bootstrapPreciseSnapshotSyncSource.includes("primeDocumentSourceCache")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-source-cache-primed")
+      && bootstrapPreciseSnapshotSyncSource.includes("precise-warmup-stage-a-complete")
+      && bootstrapPreciseSnapshotSyncSource.includes("precise-warmup-fallback-start")
+      && bootstrapPreciseSnapshotSyncSource.includes("precise-warmup-finalized")
+      && bootstrapPreciseSnapshotSyncSource.includes("markPreciseAnalysisState")
+      && bootstrapPreciseSnapshotSyncSource.includes("markRootWarmupPlannerFallbackRequired")
+      && bootstrapPreciseSnapshotSyncSource.includes("reachableSourceComplete")
+      && bootstrapPreciseSnapshotSyncSource.includes("reachableSourceMissingCount")
       && bootstrapPreciseSnapshotSyncSource.includes("applyMode =")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-applied")
       && bootstrapPreciseSnapshotSyncSource.includes("precise-snapshot-apply-skipped")

@@ -1,5 +1,20 @@
 # DECISIONS
 
+## 2026-03-12 - Root precise warm-up now narrows inputs first and widens only on completeness fallback
+
+- Status: Accepted
+- Context: raw include-source cache priming removed parse/index preload from root precise warm-up, but include-heavy files were still slow because the warm-up always started from the full raw transitive include closure. The next change needed to reduce that input set without weakening include-derived branch truth or widening Monaco/LS/generated contracts again.
+- Decision:
+  - keep the current semantic/query-engine behavior unchanged and limit the tranche to main-thread/precise-worker warm-up orchestration
+  - default root precise warm-up planning to `direct-first`, meaning only 1-hop include targets are source-cache primed before the first root precise compute
+  - let the precise worker return internal reachable-source completeness metadata with each computed precise snapshot
+  - if the first `direct-first` compute is incomplete, prime the remaining raw transitive closure targets in the same warm-up cycle, recompute, and remember `full-closure` mode for that `fileId + analysisKey` until normal precise/overlay invalidation clears it
+  - keep raw transitive closure as the correctness-safe fallback set instead of deleting it from the runtime
+- Consequences:
+  - files whose direct frontier is sufficient can reach `precise-ready` sooner without reopening query-engine or Monaco provider logic
+  - include-heavy files still preserve correctness because the runtime widens back to `full-closure` before final root precise apply when the worker reports incomplete reachable source coverage
+  - the next latency decision can now be evidence-based: benchmark whether the new planner removed most of the root warm-up regression before revisiting hidden overlay parse/store cost or more aggressive closure narrowing
+
 ## 2026-03-12 - Interactive runtime flow keeps stable facades while moving hot-path ownership into focused modules
 
 - Status: Accepted
