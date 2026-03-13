@@ -37,6 +37,7 @@ import { traceRuntime } from "../runtime-trace";
 import { getTrackedModelVersion } from "./model-registry";
 import { createInteractiveAccuracyRouter } from "./interactive-accuracy-router";
 import {
+  buildHighlightAnalysisWarmupKey,
   clearAllInteractiveOverlayState,
   clearInteractiveOverlayStateForFile,
   markAllOpenPreciseAnalysisStates,
@@ -585,9 +586,19 @@ export function createPreprocessAnalysisController(
   function registerWorkerListeners(): void {
     traceRuntime("highlight", "register-worker-listeners");
     state.lsClient.onDiagnostics((fileId, diagnostics) => {
-      state.inactiveBranchRangesByFileId.delete(fileId);
       state.diagnosticsByFileId.set(fileId, diagnostics);
       deps.applyDiagnosticsForFile(state, fileId);
+      const shouldDeferCurrentFileInactiveRefresh =
+        fileId === state.documentState.currentFileId
+        && state.deferredVisiblePreciseCommitAnalysisKeyByFileId.get(fileId) === buildHighlightAnalysisWarmupKey(state, fileId);
+      if (shouldDeferCurrentFileInactiveRefresh) {
+        traceRuntime("highlight", "inactive-ranges-refresh-deferred-for-current-followup", {
+          fileId,
+          analysisKey: state.deferredVisiblePreciseCommitAnalysisKeyByFileId.get(fileId) || null,
+        });
+        return;
+      }
+      state.inactiveBranchRangesByFileId.delete(fileId);
       if (fileId === state.documentState.currentFileId) {
         void preciseSync.refreshInactiveBranchRangeDecorationsForFile(fileId, { forceRequest: true });
       }
@@ -609,6 +620,7 @@ export function createPreprocessAnalysisController(
       preciseSync.clearAllInactiveBranchRangeDecorations();
       return;
     }
+    state.deferredVisiblePreciseCommitAnalysisKeyByFileId.delete(fileId);
     taskQueue.cancelQueuedPreprocessTasks((task) => {
       if (task.fileId === fileId || task.status !== "pending") {
         return false;
@@ -678,6 +690,7 @@ export function createPreprocessAnalysisController(
       backgroundPrecisePreparationEnabled: state.backgroundPrecisePreparationEnabled,
       isCurrentFile: state.documentState.currentFileId === fileId,
     });
+    state.deferredVisiblePreciseCommitAnalysisKeyByFileId.delete(fileId);
     state.inactiveBranchRangesByFileId.delete(fileId);
     clearInteractiveOverlayStateForFile(state, fileId);
     markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));

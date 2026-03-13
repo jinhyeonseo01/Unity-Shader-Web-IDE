@@ -261,6 +261,7 @@ Activation:
     - strict-complete continuation may extend the same exact-missing loop up to `12` rounds and is the only path allowed to satisfy strict definition/reference readiness
     - if the visible current file still finishes its proactive warm-up with `requiredSourceComplete === false`, the main thread should automatically queue one no-popup background `strict-complete` follow-up for that same `fileId + analysisKey`
     - when that follow-up is already guaranteed for the visible current file, the runtime may defer the current-file semantic-token/inactive-range repaint for the incomplete snapshot and keep the previous visible presentation until the follow-up strict snapshot is ready
+    - while that defer is active, diagnostics-driven current-file inactive-range refresh must also stay deferred so a publish from the incomplete snapshot cannot temporarily clear the previous inactive presentation before the follow-up commit lands
   - both best-effort and strict-complete continuation must remain exact-missing only and must not widen back to blanket raw-closure fallback
   - if strict-complete continuation stops because no newly primeable `missingRequiredSourceFileIds` remain or the strict round cap is hit, the best-effort snapshot may remain installed but the file must not be treated as strict-ready
   - best-effort proactive warm-up is scoped to the currently active file:

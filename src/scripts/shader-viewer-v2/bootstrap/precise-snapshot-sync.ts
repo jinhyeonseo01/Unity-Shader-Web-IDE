@@ -555,6 +555,11 @@ export function createPreciseSnapshotSyncController(
       const shouldDeferVisibleCurrentFileCommit =
         result.requiredSourceComplete === false
         && shouldScheduleAutomaticStrictFollowupWarmup(fileId, analysisKey);
+      if (shouldDeferVisibleCurrentFileCommit) {
+        state.deferredVisiblePreciseCommitAnalysisKeyByFileId.set(fileId, analysisKey);
+      } else {
+        state.deferredVisiblePreciseCommitAnalysisKeyByFileId.delete(fileId);
+      }
       const activeIncludeTargets = extractActiveIncludeTargetsFromSnapshot(result.snapshot, fileId)
         .filter((target) => state.documentState.filesById.has(target));
       storePreciseDemandCompletenessState(state, fileId, {

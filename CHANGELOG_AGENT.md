@@ -7,6 +7,7 @@ Record future cycle results here from this point onward.
 
 - Reduced staged current-file highlight flicker during precise -> strict follow-up convergence:
   - `bootstrap/precise-snapshot-sync.ts` now defers current-file semantic-token and inactive-range repaint when an incomplete visible-file snapshot is guaranteed to receive an automatic no-popup strict follow-up
+  - `bootstrap/preprocess-analysis-controller.ts` now also defers diagnostics-driven current-file inactive-range refresh during that same follow-up window, so an incomplete precise publish cannot temporarily clear the previous inactive presentation before the strict follow-up commit lands
   - the previous visible presentation now stays mounted until the follow-up strict snapshot is ready, while non-current files still invalidate their semantic-token cache immediately on precise apply
   - updated `PREPROCESS_TRUTH_SPEC.md`, `INTELLISENSE_V2_SPEC.md`, `CURRENT_PLAN.md`, and the runtime source checker so this same-file commit-on-ready rule is canonical
 

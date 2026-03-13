@@ -115,6 +115,7 @@ export function createPreprocessRuntimeState() {
     rootWarmupPlannerStateByFileId: new Map(),
     preciseDemandCompletenessByFileId: new Map(),
     progressiveInteractiveSessionByKind: new Map(),
+    deferredVisiblePreciseCommitAnalysisKeyByFileId: new Map(),
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),
   };

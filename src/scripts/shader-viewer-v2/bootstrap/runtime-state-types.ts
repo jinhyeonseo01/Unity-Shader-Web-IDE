@@ -298,6 +298,7 @@ export type RuntimeState = {
     ProgressiveInteractiveKind,
     ProgressiveInteractiveSessionState
   >;
+  deferredVisiblePreciseCommitAnalysisKeyByFileId: Map<string, string>;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;
