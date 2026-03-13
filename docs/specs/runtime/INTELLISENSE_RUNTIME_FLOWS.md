@@ -58,7 +58,7 @@ flowchart LR
 
 ### 5.1 Open-First File Activation
 
-1. `editor-document-controller.openFile(...)` captures current cursor state, closes transient popovers, and refreshes inactive-range decorations for the old active file before switching models.
+1. `editor-document-controller.openFile(...)` captures current cursor state, closes transient popovers, and detaches the previous file's visible preprocess/semantic owner before switching models.
 2. `model-lifecycle-controller.ensureModel(...)` creates or recovers the canonical live Monaco model before the active file id changes.
 3. The editor switches to the model immediately; cursor/view restoration, outline fetch, tab/workbench activation, status text, and diagnostics then run against the already-visible model.
 4. `model-lifecycle-controller` listeners are bookkeeping-only:
@@ -66,8 +66,11 @@ flowchart LR
    - update `currentFileId`
    - refresh status/nav metadata
    - they do not own visible highlight/preprocess activation
-5. `preprocess-analysis-controller.handleActiveFileChanged(...)` refreshes bridge state, cancels stale pending best-effort work for other files, and activates the visible-file presentation path.
-6. Open-first is normative: file visibility and reading/scrolling must not wait for precise preprocess warm-up.
+5. `preprocess-analysis-controller.handleActiveFileChanged(...)` refreshes bridge state and activates the new visible-file presentation path.
+6. If the old file still had reusable semantic/preprocess work in flight, that work may continue as background continuation:
+   - the new file must not wait for it
+   - the old file's later completion must not repaint the new current surface
+7. Open-first is normative: file visibility and reading/scrolling must not wait for precise preprocess warm-up.
 
 ### 5.2 Live Document Update
 
@@ -110,10 +113,15 @@ flowchart LR
    - if a strict follow-up is guaranteed, incomplete precise repaint may stay deferred
    - semantic tokens and inactive ranges are staged together and committed as one visible transition
    - stale staged packages are dropped instead of partially repainting the wrong epoch
+   - `fast-visible` semantic work may later upgrade to `commit-visible`, but if the semantic environment did not change that upgrade must reuse the same in-flight request instead of starting a second semantic lane
 5. Diagnostics are not a visible preprocess presentation owner:
    - diagnostics listeners publish markers only
    - current-file inactive-range repaint still flows through the presentation controller
    - hidden/non-current file precise applies remain silent until a later visible activation epoch
+6. Popup ownership follows the same split:
+   - current-file work renders as the visible task card
+   - when a file switch detaches that owner, the prior task may be demoted to a background card in the same stack
+   - popup cards now mount below the tab strip inside the workbench content plane rather than overlapping the top shell band
 
 ## 7. Precise Convergence and Highlighting Flow
 

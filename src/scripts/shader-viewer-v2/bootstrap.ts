@@ -781,6 +781,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     applyEditorModeState,
     highlight: {
       setPopoverOpen: (open) => highlightController.setPopoverOpen(open),
+      detachVisiblePresentationOwner: () => highlightController.detachVisiblePresentationOwner(),
       refreshInactiveRangesForActiveFile: (options) => highlightController.refreshInactiveRangesForActiveFile(options),
       handleActiveFileChanged: (fileId, options) => highlightController.handleActiveFileChanged(fileId, options),
       handleDocumentUpdated: (fileId) => highlightController.handleDocumentUpdated(fileId),

@@ -1682,6 +1682,7 @@
     min-width: 0;
     min-height: 0;
     height: 100%;
+    position: relative;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-feature-btn {
@@ -3162,12 +3163,12 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading {
     position: absolute;
     right: max(1.1rem, env(safe-area-inset-right));
-    top: calc(var(--svv2-topnav-height) + 0.62rem);
+    top: 0.68rem;
     z-index: 36;
     pointer-events: none;
     display: flex;
     justify-content: flex-end;
-    width: min(30rem, calc(100vw - 3rem));
+    width: min(30rem, calc(100% - 2.2rem));
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-stack {
@@ -3222,6 +3223,15 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card[data-svv2-loading-preset="precise-navigation"]::before {
     background: var(--svv2-loading-info);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card[data-svv2-loading-background="true"] {
+    opacity: 0.82;
+    box-shadow: 0 12px 22px rgba(0, 0, 0, 0.32);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card[data-svv2-loading-background="true"]::before {
+    opacity: 0.58;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card > * {

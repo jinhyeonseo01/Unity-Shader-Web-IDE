@@ -28,6 +28,17 @@ export function clearVisibleSemanticTokenRequestStateIf(
   }
 }
 
+export function clearBackgroundSemanticTokenRequestStateIf(
+  state: RuntimeState,
+  predicate: (requestState: VisibleSemanticTokenRequestState) => boolean,
+): void {
+  for (const [fileId, requestState] of state.backgroundSemanticTokenRequestStateByFileId) {
+    if (predicate(requestState)) {
+      state.backgroundSemanticTokenRequestStateByFileId.delete(fileId);
+    }
+  }
+}
+
 export function clearVisiblePresentationStateForFile(state: RuntimeState, fileId: string): void {
   if (!fileId) {
     return;
@@ -36,7 +47,37 @@ export function clearVisiblePresentationStateForFile(state: RuntimeState, fileId
     state.visiblePreprocessPresentationState = null;
   }
   clearVisibleSemanticTokenRequestStateIf(state, (requestState) => requestState.fileId === fileId);
+  clearBackgroundSemanticTokenRequestStateIf(state, (requestState) => requestState.fileId === fileId);
   clearPreparedVisiblePresentationIf(state, (prepared) => prepared.fileId === fileId);
+}
+
+export function moveVisibleSemanticRequestToBackground(
+  state: RuntimeState,
+): VisibleSemanticTokenRequestState | null {
+  const requestState = state.visibleSemanticTokenRequestState;
+  if (!requestState) {
+    return null;
+  }
+  requestState.requestRole = "background";
+  requestState.backgroundContinuation = true;
+  state.backgroundSemanticTokenRequestStateByFileId.set(requestState.fileId, requestState);
+  state.visibleSemanticTokenRequestState = null;
+  return requestState;
+}
+
+export function consumeReusableBackgroundSemanticRequest(
+  state: RuntimeState,
+  fileId: string,
+): VisibleSemanticTokenRequestState | null {
+  const requestState = state.backgroundSemanticTokenRequestStateByFileId.get(fileId) || null;
+  if (!requestState) {
+    return null;
+  }
+  state.backgroundSemanticTokenRequestStateByFileId.delete(fileId);
+  requestState.requestRole = "visible";
+  requestState.backgroundContinuation = false;
+  state.visibleSemanticTokenRequestState = requestState;
+  return requestState;
 }
 
 export function beginVisiblePresentationEpochState(

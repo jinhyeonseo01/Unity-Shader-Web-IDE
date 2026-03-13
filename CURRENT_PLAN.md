@@ -73,6 +73,8 @@ status: ready
   - project symbol hydration now contributes one `project-symbols` task card
   - explicit highlight busy syncs contribute one dedicated `preprocess-analysis` busy card
   - visible current-file precise warm-up and strict follow-up now contribute delayed `preprocess-analysis` task cards, so background highlight convergence is visible instead of staying silently queued
+  - the popup stack now mounts below the tab strip inside the workbench content plane instead of overlapping the top shell band
+  - current visible semantic work now keeps one popup task when `fast-visible` upgrades to `commit-visible` under the same semantic environment, and detached file work may continue as lower-emphasis background cards in the same stack
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
@@ -147,6 +149,10 @@ status: ready
     - installed project snapshot ids now prefer the concrete loaded symbol-build identity (`versionDir + buildVersion`) instead of count-only payload fingerprints
     - reachable intellisense name caches now key off installed project snapshots plus include-graph revisions, with external-macro invalidation narrowed to macro-name caches only, instead of broadly using `projectRevision`
   - `projectConfigEpoch` remains available as a broad bootstrap/config revision counter, but semantic consumers are being migrated away from using it as the main invalidation contract
+  - current visible semantic ownership is now split from background continuation:
+    - file switch detaches the previous visible semantic owner immediately instead of waiting for previous-file semantic/inactive completion
+    - reusable semantic/preprocess work for the old file may continue as background continuation without repainting or blocking the new current file
+    - `fast-visible -> commit-visible` now upgrades the same in-flight current-file semantic request when `fileId + epoch + docVersion + analysisKey + semanticEnvironmentSignature` are unchanged, instead of restarting a second semantic lane for request-kind alone
 - Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
   - highlight settings popover is now split into `일반` and `분석기` tabs
   - the session-initial detailed-settings default now opens on `분석기`, while later reopen still preserves the user's current in-memory tab selection and `설정 초기화` returns to `분석기`
@@ -506,7 +512,7 @@ status: ready
    - post-hardening symbol-identity reassessment
    - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
    - continue the shared semantic-pipeline redesign into:
-     - fresh ACES baseline measurement on the installed-project-snapshot / diagnostics-snapshot-id model
+     - fresh ACES baseline measurement on the installed-project-snapshot + visible-owner/background-continuation model
      - remaining diagnostics and interactive invalidation paths only if that fresh baseline still shows materially wasted churn
 3. Keep the stable public contracts unchanged while that next tranche is selected:
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata

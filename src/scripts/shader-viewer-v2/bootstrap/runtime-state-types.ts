@@ -142,6 +142,7 @@ export type PreparedVisiblePreprocessPresentation = {
 };
 
 export type VisibleSemanticTokenRequestKind = "fast-visible" | "commit-visible";
+export type VisibleSemanticTokenRequestRole = "visible" | "background";
 
 export type VisibleSemanticTokenRequestState = {
   epoch: number;
@@ -153,6 +154,9 @@ export type VisibleSemanticTokenRequestState = {
   promise: Promise<ViewerV2SemanticTokens | null>;
   startedAt: number;
   requestKind: VisibleSemanticTokenRequestKind;
+  requestRole: VisibleSemanticTokenRequestRole;
+  upgradedToCommitVisible: boolean;
+  backgroundContinuation: boolean;
 };
 
 export type HighlightAnalysisProgressState = {
@@ -366,6 +370,7 @@ export type RuntimeState = {
   visiblePreprocessPresentationEpochSequence: number;
   visiblePreprocessPresentationState: VisiblePreprocessPresentationState | null;
   visibleSemanticTokenRequestState: VisibleSemanticTokenRequestState | null;
+  backgroundSemanticTokenRequestStateByFileId: Map<string, VisibleSemanticTokenRequestState>;
   preparedVisiblePreprocessPresentation: PreparedVisiblePreprocessPresentation | null;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;

@@ -246,6 +246,9 @@ Monaco Main Thread
   - the `project-symbols` preset is the user-facing indicator for project symbol-cache / index hydration itself; its popup copy should stay distinct from current-file highlight-analysis wording so symbol hydration and preprocess convergence read as separate stacked tasks
   - the `preprocess-analysis` preset is the user-facing indicator for visible current-file include-aware highlight convergence, including background strict warm-up/follow-up after open-first file activation
   - the shared popup stack should be right-docked inside the IDE shell instead of top-centered so cards stay clear of the editor hover band and the right scrollbar gutter
+  - the popup stack mount point must sit below the tab strip inside the main workbench content plane, so cards no longer overlap the top shell band while still staying right-docked
+  - current-file semantic work should reuse the same task card when `fast-visible` upgrades to `commit-visible` under the same semantic environment; the stage label/detail may change, but the task id must stay stable
+  - when a file switch detaches visible ownership, the old file's semantic/preprocess popup task may be demoted to a background card instead of being destroyed and recreated
 - Highlight-settings popover stays interactive while the pointer is over it:
   - wheel/click inside the popover must not dismiss it
   - dismissal is explicit via the toolbar button, the popover close button, `Escape`, or page/tab/navigation actions that change the active workbench context
@@ -882,11 +885,20 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
     - `preprocess-presentation-controller.ts` owns the current visible-file semantic request lifecycle for both open-first fast coloring and later precise/strict visible commits
     - `monaco-provider-registry.ts` must consume prepared visible packages first, then await the shared visible semantic request state, and only fall back to direct provider-owned requests for non-current files
   - current visible-file semantic-token requests must use the canonical `semantic-tokens:${fileId}` request key; a separate `visible-semantic-tokens:${fileId}` lane is invalid because it defeats stale-drop / supersede dedupe and creates duplicated provider-vs-presentation work
+  - `fast-visible -> commit-visible` under the same visible identity is an in-place upgrade, not a restart:
+    - if `fileId`, `epoch`, `docVersion`, `analysisKey`, and `semanticEnvironmentSignature` are unchanged, the existing in-flight semantic request must be reused
+    - request-kind upgrade alone is not a valid stale reason
+    - a new semantic request is allowed only when the visible identity or semantic environment materially changed
   - current visible-file semantic requests are keyed by a semantic environment signature, not raw project configure epochs:
     - the signature is built from the current document identity, highlight-analysis/preprocess inputs, bridge-aware overlay inputs, and the installed project-symbol snapshot id
     - project hydration start alone must not invalidate current visible semantic work
     - current visible fast semantic requests should stay suppressed while semantic worker config is in flight and before the first installed project snapshot exists, so the runtime does not start an obviously doomed final-grade semantic lane
     - broad `projectConfigEpoch` revisions may still exist for bootstrap/config tracing, but semantic consumers must not use them as the primary visible-file invalidation contract
+  - file switches must split visible ownership from reusable background continuation:
+    - switching files detaches the previous file's visible semantic owner immediately
+    - the previous file's reusable semantic/preprocess work may continue as background continuation if its semantic environment remains valid
+    - background continuation must never block the new file from opening or repaint the new current surface
+    - later completion of a background continuation may update only non-visible reusable state for its own file
   - worker project configuration must carry the installed project snapshot id into the worker:
     - internal `configureProject` payloads include `projectSnapshotId`
     - worker-owned semantic/diagnostic consumers may use that installed snapshot id for freshness and stale-drop decisions

@@ -22,6 +22,7 @@ export type ViewerV2LoadingPopupContent = {
   title: string;
   detail: string;
   meta?: string | null;
+  background?: boolean;
 };
 
 export type ViewerV2LoadingPopupOptions = {
@@ -33,6 +34,7 @@ type LoadingLayout = Pick<ViewerV2Layout, "loadingEl" | "loadingStackEl">;
 const LOADING_CARD_TASK_ID_ATTR = "data-svv2-loading-task-id";
 const LOADING_CARD_PRESET_ATTR = "data-svv2-loading-preset";
 const LOADING_CARD_UPDATED_AT_ATTR = "data-svv2-loading-updated-at";
+const LOADING_CARD_BACKGROUND_ATTR = "data-svv2-loading-background";
 
 function escapeAttributeSelectorValue(value: string): string {
   return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
@@ -144,6 +146,11 @@ export function upsertLoadingPopupTask(
   const meta = String(content.meta || "").trim();
   metaEl.textContent = meta;
   metaEl.hidden = !meta;
+  if (content.background) {
+    card.setAttribute(LOADING_CARD_BACKGROUND_ATTR, "true");
+  } else {
+    card.removeAttribute(LOADING_CARD_BACKGROUND_ATTR);
+  }
   card.setAttribute(LOADING_CARD_UPDATED_AT_ATTR, String(Date.now()));
 
   if (!card.parentElement) {

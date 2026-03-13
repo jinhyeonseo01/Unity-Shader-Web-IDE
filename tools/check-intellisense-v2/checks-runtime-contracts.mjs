@@ -540,6 +540,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     editorDocumentControllerSource.includes("createEditorDocumentController")
       && editorDocumentControllerSource.includes("syncDocumentToWorkerTarget")
       && editorDocumentControllerSource.includes("await deps.highlight.handleActiveFileChanged(fileId, {")
+      && editorDocumentControllerSource.includes("deps.highlight.detachVisiblePresentationOwner();")
+      && !editorDocumentControllerSource.includes("await deps.highlight.refreshInactiveRangesForActiveFile();")
       && documentSourceControllerSource.includes("createDocumentSourceController")
       && documentSourceControllerSource.includes("resolveVirtualFilePayloadSource")
       && documentSourceControllerSource.includes("getLiveModelForFile(state, file.fileId)")
@@ -571,9 +573,18 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessPresentationControllerSource.includes("resolveVisibleSemanticRequestEnvironment")
       && preprocessPresentationControllerSource.includes("visible-semantic-request-start")
       && preprocessPresentationControllerSource.includes("visible-semantic-request-reuse")
+      && preprocessPresentationControllerSource.includes("visible-semantic-request-upgrade")
       && preprocessPresentationControllerSource.includes("visible-semantic-request-drop-stale")
+      && preprocessPresentationControllerSource.includes("detachVisiblePresentationOwner")
+      && preprocessPresentationControllerSource.includes("visible-owner-detached")
+      && preprocessPresentationControllerSource.includes("background-semantic-continuation-start")
+      && preprocessPresentationControllerSource.includes("background-semantic-continuation-complete")
+      && preprocessPresentationControllerSource.includes("background-semantic-continuation-drop-stale")
+      && preprocessPresentationControllerSource.includes("popup-task-demote-background")
       && preprocessPresentationStateSource.includes("export function beginVisiblePresentationEpochState")
       && preprocessPresentationStateSource.includes("export function clearVisibleSemanticTokenRequestStateIf")
+      && preprocessPresentationStateSource.includes("export function moveVisibleSemanticRequestToBackground")
+      && preprocessPresentationStateSource.includes("export function consumeReusableBackgroundSemanticRequest")
       && preprocessPresentationStateSource.includes("export function consumePreparedVisibleSemanticTokens")
       && preprocessPresentationStateSource.includes("prepared.semanticEnvironmentSignature !== getCurrentSemanticEnvironment(state, fileId).key")
       && preprocessPresentationControllerSource.includes('requestKey = `semantic-tokens:${params.fileId}`')
@@ -584,7 +595,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && !monacoProviderRegistrySource.includes("visible-semantic-tokens:")
       && !preprocessPresentationControllerSource.includes("visible-semantic-tokens:")
       && !preprocessPresentationControllerSource.includes("projectConfigEpoch: state.projectConfigEpoch"),
-    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with provider consumption and staged commit keyed by semantic-environment signatures instead of a separate visible-semantic request key or coarse project-config epochs",
+    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with provider consumption and staged commit keyed by semantic-environment signatures instead of a separate visible-semantic request key or coarse project-config epochs; file switches must detach visible ownership and let prior semantic work continue as background continuation only",
   );
 
   assert(

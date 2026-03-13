@@ -1,6 +1,10 @@
 import type { LSInactiveBranchRangesResponse } from "../ls/protocol";
 import type { ViewerV2SemanticTokens } from "../types";
 import { traceRuntime } from "../runtime-trace";
+import {
+  removeLoadingPopupTask,
+  upsertLoadingPopupTask,
+} from "../viewer/loading-status";
 import { isEffectiveInactiveBranchRangeDimmingEnabled } from "./highlight-macro-state";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
 import {
@@ -9,7 +13,9 @@ import {
 import {
   beginVisiblePresentationEpochState,
   clearVisiblePresentationStateForFile,
+  consumeReusableBackgroundSemanticRequest,
   consumePreparedVisibleSemanticTokens,
+  moveVisibleSemanticRequestToBackground,
   markVisiblePresentationDeferredState,
 } from "./preprocess-presentation-state";
 import type { HighlightPreprocessAnalysisDeps } from "./preprocess-analysis-types";
@@ -19,6 +25,7 @@ import type {
   SemanticEnvironmentSignature,
   VisibleSemanticTokenRequestKind,
   VisiblePreprocessPresentationStage,
+  type VisibleSemanticTokenRequestState,
 } from "./runtime-state";
 import { isCancellationRequested } from "./preprocess-analysis-types";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
@@ -31,10 +38,46 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+const VISIBLE_SEMANTIC_LOADING_TASK_PREFIX = "visible-semantic:";
+
+function buildVisibleSemanticLoadingTaskId(fileId: string): string {
+  return `${VISIBLE_SEMANTIC_LOADING_TASK_PREFIX}${fileId}`;
+}
+
 export function createPreprocessPresentationController(
   state: RuntimeState,
   deps: HighlightPreprocessAnalysisDeps,
 ) {
+  function removeVisibleSemanticLoadingTask(fileId: string): void {
+    removeLoadingPopupTask(state.layout, buildVisibleSemanticLoadingTaskId(fileId));
+  }
+
+  function syncVisibleSemanticLoadingTask(requestState: VisibleSemanticTokenRequestState): void {
+    const backgroundMeta = requestState.requestRole === "background"
+      ? deps.text(state, "loading.popup.meta.background")
+      : null;
+    const fileMeta = requestState.fileId || null;
+    const meta = fileMeta && backgroundMeta
+      ? `${fileMeta} · ${backgroundMeta}`
+      : fileMeta || backgroundMeta;
+    upsertLoadingPopupTask(
+      state.layout,
+      buildVisibleSemanticLoadingTaskId(requestState.fileId),
+      "preprocess-analysis",
+      {
+        title: deps.text(state, "loading.popup.semanticTitle"),
+        detail: deps.text(
+          state,
+          requestState.requestKind === "commit-visible"
+            ? "loading.popup.semanticDetail.commit"
+            : "loading.popup.semanticDetail.fast",
+        ),
+        meta,
+        background: requestState.requestRole === "background",
+      },
+    );
+  }
+
   function resolveVisibleSemanticRequestMismatchReason(
     requestState: {
       epoch: number;
@@ -61,9 +104,6 @@ export function createPreprocessPresentationController(
     if (requestState.docVersion !== params.docVersion) return "doc-version-changed";
     if (requestState.semanticEnvironmentSignature !== params.semanticEnvironmentSignature) {
       return "semantic-environment-changed";
-    }
-    if (options?.commitOnly && requestState.requestKind !== "commit-visible") {
-      return "request-kind-upgrade";
     }
     return null;
   }
@@ -266,8 +306,22 @@ export function createPreprocessPresentationController(
     options?: { commitOnly?: boolean },
   ) {
     const requestState = state.visibleSemanticTokenRequestState;
-    if (resolveVisibleSemanticRequestMismatchReason(requestState, params, options)) {
+    const mismatchReason = resolveVisibleSemanticRequestMismatchReason(requestState, params, options);
+    if (mismatchReason) {
       return null;
+    }
+    if (options?.commitOnly && requestState && requestState.requestKind !== "commit-visible") {
+      requestState.requestKind = "commit-visible";
+      requestState.upgradedToCommitVisible = true;
+      traceRuntime("highlight", "visible-semantic-request-upgrade", {
+        epoch: requestState.epoch,
+        fileId: requestState.fileId,
+        analysisKey: requestState.analysisKey,
+        docVersion: requestState.docVersion,
+        semanticEnvironmentSignature: requestState.semanticEnvironmentSignature,
+        requestFlavor: requestState.requestFlavor,
+      });
+      syncVisibleSemanticLoadingTask(requestState);
     }
     return requestState;
   }
@@ -282,93 +336,141 @@ export function createPreprocessPresentationController(
     requestKind: VisibleSemanticTokenRequestKind;
   }) {
     const startedAt = performance.now();
-    traceRuntime("highlight", "visible-semantic-request-start", {
-      epoch: params.epoch,
-      fileId: params.fileId,
-      analysisKey: params.analysisKey,
-      docVersion: params.docVersion,
-      semanticEnvironmentSignature: params.semanticEnvironmentSignature,
-      requestFlavor: params.requestFlavor,
-      requestKind: params.requestKind,
-    });
     const requestKey = `semantic-tokens:${params.fileId}`;
-    const promise = (async () => {
+    const requestState: VisibleSemanticTokenRequestState = {
+      ...params,
+      startedAt,
+      requestRole: "visible",
+      upgradedToCommitVisible: false,
+      backgroundContinuation: false,
+      promise: Promise.resolve(null),
+    };
+    traceRuntime("highlight", "visible-semantic-request-start", {
+      epoch: requestState.epoch,
+      fileId: requestState.fileId,
+      analysisKey: requestState.analysisKey,
+      docVersion: requestState.docVersion,
+      semanticEnvironmentSignature: requestState.semanticEnvironmentSignature,
+      requestFlavor: requestState.requestFlavor,
+      requestKind: requestState.requestKind,
+      requestRole: requestState.requestRole,
+    });
+    requestState.promise = (async () => {
       try {
-        const documentSnapshot = await deps.captureLiveModelSnapshot(state, params.fileId);
+        const documentSnapshot = await deps.captureLiveModelSnapshot(state, requestState.fileId);
         const semantic = await state.lsClient.request(
           "getSemanticTokens",
-          { fileId: params.fileId, documentSnapshot },
+          { fileId: requestState.fileId, documentSnapshot },
           {
             requestKey,
             dropStale: true,
           },
         );
         const currentVisibleState = state.visiblePreprocessPresentationState;
-        const currentVersion = getTrackedModelVersion(state, params.fileId);
-        const currentAnalysisKey = buildHighlightAnalysisWarmupKey(state, params.fileId);
+        const currentVersion = getTrackedModelVersion(state, requestState.fileId);
+        const currentAnalysisKey = buildHighlightAnalysisWarmupKey(state, requestState.fileId);
         let mismatchReason: string | null = null;
-        if (!currentVisibleState) mismatchReason = "missing-visible-state";
-        else if (currentVisibleState.fileId !== params.fileId) mismatchReason = "visible-file-changed";
-        else if (currentVisibleState.epoch !== params.epoch) mismatchReason = "visible-epoch-changed";
-        else if (state.documentState.currentFileId !== params.fileId) mismatchReason = "current-file-changed";
-        else if (currentVersion !== params.docVersion) mismatchReason = "doc-version-changed";
-        else if (currentAnalysisKey !== params.analysisKey) mismatchReason = "analysis-key-changed";
+        if (requestState.requestRole === "background") {
+          if (currentVersion !== requestState.docVersion) mismatchReason = "doc-version-changed";
+          else if (currentAnalysisKey !== requestState.analysisKey) mismatchReason = "analysis-key-changed";
+          else {
+            const currentEnvironment = resolveVisibleSemanticRequestEnvironment(
+              requestState.fileId,
+              requestState.requestKind,
+            );
+            if (!currentEnvironment) mismatchReason = "semantic-environment-missing";
+            else if (currentEnvironment.key !== requestState.semanticEnvironmentSignature) {
+              mismatchReason = "semantic-environment-changed";
+            }
+          }
+        } else if (!currentVisibleState) mismatchReason = "missing-visible-state";
+        else if (currentVisibleState.fileId !== requestState.fileId) mismatchReason = "visible-file-changed";
+        else if (currentVisibleState.epoch !== requestState.epoch) mismatchReason = "visible-epoch-changed";
+        else if (state.documentState.currentFileId !== requestState.fileId) mismatchReason = "current-file-changed";
+        else if (currentVersion !== requestState.docVersion) mismatchReason = "doc-version-changed";
+        else if (currentAnalysisKey !== requestState.analysisKey) mismatchReason = "analysis-key-changed";
         else {
           const currentEnvironment = resolveVisibleSemanticRequestEnvironment(
-            params.fileId,
-            params.requestKind,
+            requestState.fileId,
+            requestState.requestKind,
           );
           if (!currentEnvironment) mismatchReason = "semantic-environment-missing";
-          else if (currentEnvironment.key !== params.semanticEnvironmentSignature) {
+          else if (currentEnvironment.key !== requestState.semanticEnvironmentSignature) {
             mismatchReason = "semantic-environment-changed";
           }
         }
         if (mismatchReason) {
-          traceRuntime("highlight", "visible-semantic-request-drop-stale", {
-            epoch: params.epoch,
-            fileId: params.fileId,
-            analysisKey: params.analysisKey,
-            docVersion: params.docVersion,
-            semanticEnvironmentSignature: params.semanticEnvironmentSignature,
-            requestFlavor: params.requestFlavor,
-            requestKind: params.requestKind,
+          const traceEvent = requestState.requestRole === "background"
+            ? "background-semantic-continuation-drop-stale"
+            : "visible-semantic-request-drop-stale";
+          traceRuntime("highlight", traceEvent, {
+            epoch: requestState.epoch,
+            fileId: requestState.fileId,
+            analysisKey: requestState.analysisKey,
+            docVersion: requestState.docVersion,
+            semanticEnvironmentSignature: requestState.semanticEnvironmentSignature,
+            requestFlavor: requestState.requestFlavor,
+            requestKind: requestState.requestKind,
+            requestRole: requestState.requestRole,
             reason: mismatchReason,
             currentAnalysisKey,
             currentVersion,
-            currentSemanticEnvironmentSignature:
-              resolveVisibleSemanticRequestEnvironment(params.fileId, params.requestKind)?.key || null,
+            currentSemanticEnvironmentSignature: resolveVisibleSemanticRequestEnvironment(
+              requestState.fileId,
+              requestState.requestKind,
+            )?.key || null,
           });
+          removeVisibleSemanticLoadingTask(requestState.fileId);
           return null;
+        }
+        if (requestState.requestRole === "background") {
+          state.semanticTokenCacheByFileId.set(requestState.fileId, encodeSemanticTokens(semantic));
+          traceRuntime("highlight", "background-semantic-continuation-complete", {
+            epoch: requestState.epoch,
+            fileId: requestState.fileId,
+            analysisKey: requestState.analysisKey,
+            docVersion: requestState.docVersion,
+            semanticEnvironmentSignature: requestState.semanticEnvironmentSignature,
+            requestKind: requestState.requestKind,
+            tokenCount: semantic.tokens.length,
+          });
+          removeVisibleSemanticLoadingTask(requestState.fileId);
         }
         return semantic;
       } catch (error) {
         if (deps.isLsRequestCancelledError(error)) {
-          traceRuntime("highlight", "visible-semantic-request-drop-stale", {
-            epoch: params.epoch,
-            fileId: params.fileId,
-            analysisKey: params.analysisKey,
-            docVersion: params.docVersion,
-            semanticEnvironmentSignature: params.semanticEnvironmentSignature,
-            requestFlavor: params.requestFlavor,
-            requestKind: params.requestKind,
+          const traceEvent = requestState.requestRole === "background"
+            ? "background-semantic-continuation-drop-stale"
+            : "visible-semantic-request-drop-stale";
+          traceRuntime("highlight", traceEvent, {
+            epoch: requestState.epoch,
+            fileId: requestState.fileId,
+            analysisKey: requestState.analysisKey,
+            docVersion: requestState.docVersion,
+            semanticEnvironmentSignature: requestState.semanticEnvironmentSignature,
+            requestFlavor: requestState.requestFlavor,
+            requestKind: requestState.requestKind,
+            requestRole: requestState.requestRole,
             reason: "cancelled",
           });
+          removeVisibleSemanticLoadingTask(requestState.fileId);
           return null;
         }
         console.warn("[shader-viewer-v2] visible semantic token request failed", {
-          fileId: params.fileId,
-          requestKind: params.requestKind,
+          fileId: requestState.fileId,
+          requestKind: requestState.requestKind,
           error,
         });
+        removeVisibleSemanticLoadingTask(requestState.fileId);
         return null;
+      } finally {
+        if (requestState.requestRole === "background") {
+          state.backgroundSemanticTokenRequestStateByFileId.delete(requestState.fileId);
+        }
       }
     })();
-    const requestState = {
-      ...params,
-      startedAt,
-      promise,
-    };
     state.visibleSemanticTokenRequestState = requestState;
+    syncVisibleSemanticLoadingTask(requestState);
     return requestState;
   }
 
@@ -453,6 +555,38 @@ export function createPreprocessPresentationController(
     return null;
   }
 
+  function detachVisiblePresentationOwner(): void {
+    const visibleState = state.visiblePreprocessPresentationState;
+    const detachedRequest = moveVisibleSemanticRequestToBackground(state);
+    if (detachedRequest) {
+      traceRuntime("highlight", "visible-owner-detached", {
+        epoch: detachedRequest.epoch,
+        fileId: detachedRequest.fileId,
+        analysisKey: detachedRequest.analysisKey,
+        docVersion: detachedRequest.docVersion,
+        semanticEnvironmentSignature: detachedRequest.semanticEnvironmentSignature,
+        requestKind: detachedRequest.requestKind,
+      });
+      traceRuntime("highlight", "background-semantic-continuation-start", {
+        epoch: detachedRequest.epoch,
+        fileId: detachedRequest.fileId,
+        analysisKey: detachedRequest.analysisKey,
+        docVersion: detachedRequest.docVersion,
+        semanticEnvironmentSignature: detachedRequest.semanticEnvironmentSignature,
+        requestKind: detachedRequest.requestKind,
+      });
+      traceRuntime("highlight", "popup-task-demote-background", {
+        taskId: buildVisibleSemanticLoadingTaskId(detachedRequest.fileId),
+        fileId: detachedRequest.fileId,
+      });
+      syncVisibleSemanticLoadingTask(detachedRequest);
+    }
+    if (visibleState) {
+      state.visiblePreprocessPresentationState = null;
+      state.preparedVisiblePreprocessPresentation = null;
+    }
+  }
+
   async function activateVisibleFile(
     fileId: string,
     options?: { awaitDecorations?: boolean; refreshSemanticTokens?: boolean },
@@ -465,7 +599,39 @@ export function createPreprocessPresentationController(
       return;
     }
     beginVisiblePresentationEpoch(fileId);
-    state.semanticTokenCacheByFileId.delete(fileId);
+    const reusableBackgroundRequest = consumeReusableBackgroundSemanticRequest(state, fileId);
+    if (reusableBackgroundRequest) {
+      const signature = resolveCurrentVisibleSemanticRequestSignature(fileId, reusableBackgroundRequest.requestKind);
+      const nextParams = signature
+        ? {
+            epoch: state.visiblePreprocessPresentationState?.epoch || 0,
+            fileId,
+            analysisKey: signature.analysisKey,
+            docVersion: signature.docVersion,
+            semanticEnvironmentSignature: signature.semanticEnvironmentSignature,
+          }
+        : null;
+      const mismatchReason = nextParams
+        ? resolveVisibleSemanticRequestMismatchReason(reusableBackgroundRequest, nextParams)
+        : "semantic-environment-missing";
+      if (
+        nextParams
+        && !mismatchReason
+      ) {
+        reusableBackgroundRequest.epoch = nextParams.epoch;
+        reusableBackgroundRequest.analysisKey = nextParams.analysisKey;
+        reusableBackgroundRequest.docVersion = nextParams.docVersion;
+        reusableBackgroundRequest.semanticEnvironmentSignature = nextParams.semanticEnvironmentSignature;
+        syncVisibleSemanticLoadingTask(reusableBackgroundRequest);
+      } else {
+        state.visibleSemanticTokenRequestState = null;
+        state.semanticTokenCacheByFileId.delete(fileId);
+        removeVisibleSemanticLoadingTask(fileId);
+      }
+    } else {
+      state.semanticTokenCacheByFileId.delete(fileId);
+      removeVisibleSemanticLoadingTask(fileId);
+    }
     if (options?.refreshSemanticTokens !== false && state.documentState.currentFileId === fileId) {
       const signature = resolveCurrentVisibleSemanticRequestSignature(fileId, "fast-visible");
       if (signature) {
@@ -628,6 +794,7 @@ export function createPreprocessPresentationController(
         currentAnalysisKey,
         currentVersion,
       });
+      removeVisibleSemanticLoadingTask(params.fileId);
       return;
     }
     const encodedSemanticTokens = encodeSemanticTokens(semanticPayload);
@@ -678,6 +845,7 @@ export function createPreprocessPresentationController(
       inactiveRangesElapsedMs,
       commitElapsedMs: Math.round((performance.now() - commitStartedAt) * 10) / 10,
     });
+    removeVisibleSemanticLoadingTask(params.fileId);
     deps.refreshSemanticTokensForActiveModel(state);
   }
 
@@ -693,6 +861,7 @@ export function createPreprocessPresentationController(
     clearVisiblePresentationForFile,
     commitVisibleCurrentFilePresentation,
     consumePreparedSemanticTokens,
+    detachVisiblePresentationOwner,
     markVisibleCurrentFileCommitDeferred,
     refreshInactiveBranchRangeDecorationsForFile,
     refreshInactiveRangesForActiveFile,

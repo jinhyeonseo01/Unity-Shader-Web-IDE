@@ -209,8 +209,13 @@ flowchart TD
   - `preprocess-presentation-state.ts` owns the shared acceptance/consume rules for staged visible packages
   - the same presentation controller also owns the current visible-file semantic-token request lane:
     - fast open-first semantic coloring and final precise/strict visible commits must reuse one shared in-flight semantic request state for the current file
+    - `fast-visible -> commit-visible` for the same `fileId + epoch + docVersion + analysisKey + semanticEnvironmentSignature` must upgrade that in-flight request in place rather than restarting a second lane
     - `monaco-provider-registry.ts` is a consumer of that current-file lane, not a second owner
     - non-current files may still use the direct provider request path
+- Visible ownership and background continuation are separate states:
+  - file switch must detach visible ownership immediately instead of waiting for the old file's semantic or inactive-range completion
+  - if the old file still has reusable semantic/preprocess work in flight, that work may continue as background continuation
+  - background continuation may refresh reusable non-visible state for that file, but it must never repaint the new current file
 - Visible staged commits are valid only on the current presentation identity:
   - `fileId`
   - `analysisKey`
@@ -669,6 +674,10 @@ Expected structure:
   - composite compute
   - persisted writeback
 - visible busy/queued preprocess popup cards should consume that stage id and update their detail text in place a few times per second so the user can see that precise analysis is still advancing
+- the shared popup stack should remain in the workbench content plane below the tab strip:
+  - current-file and background tasks may coexist in the same right-docked stack
+  - demoted background tasks may lower emphasis, but must keep their own task identity instead of colliding with the new current-file task
+  - semantic request upgrade from `fast-visible` to `commit-visible` should update one card in place rather than creating duplicate cards for the same semantic environment
 - when runtime trace is enabled, semantic-token preparation should also emit internal phase checkpoints for:
   - `semantic-scan-ready`
   - `semantic-cheap-classification-ready`

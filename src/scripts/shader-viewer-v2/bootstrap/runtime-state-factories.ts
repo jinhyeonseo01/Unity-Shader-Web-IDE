@@ -123,6 +123,7 @@ export function createPreprocessRuntimeState() {
     visiblePreprocessPresentationEpochSequence: 0,
     visiblePreprocessPresentationState: null,
     visibleSemanticTokenRequestState: null,
+    backgroundSemanticTokenRequestStateByFileId: new Map(),
     preparedVisiblePreprocessPresentation: null,
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),

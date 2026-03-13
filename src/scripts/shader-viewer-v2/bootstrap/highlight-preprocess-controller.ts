@@ -84,6 +84,7 @@ export type HighlightPreprocessController = {
     fileId: string,
     cancelToken: MonacoCancellationTokenLike | null | undefined,
   ) => Promise<boolean>;
+  detachVisiblePresentationOwner: () => void;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
   awaitVisibleSemanticTokensForCurrentFile: (
     fileId: string,
@@ -485,6 +486,7 @@ export function createHighlightPreprocessController(
     ensureInteractiveAccuracyReady: (fileId, interactionKind, cancelToken) =>
       analysis.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
     ensureNavigationReady: (fileId, cancelToken) => analysis.ensureNavigationReady(fileId, cancelToken),
+    detachVisiblePresentationOwner: () => analysis.detachVisiblePresentationOwner(),
     refreshInactiveRangesForActiveFile: (options) => analysis.refreshInactiveRangesForActiveFile(options),
     awaitVisibleSemanticTokensForCurrentFile: (fileId, cancelToken) =>
       analysis.awaitVisibleSemanticTokensForCurrentFile(fileId, cancelToken),

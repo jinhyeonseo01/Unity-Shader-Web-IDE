@@ -1069,6 +1069,18 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Landed the ACES hot-path + file-switch defer + popup reposition tranche without changing semantic meaning or bridge/preprocess correctness:
+  - `preprocess-presentation-controller.ts` now upgrades `fast-visible` semantic work to `commit-visible` in place when the visible identity and semantic-environment signature are unchanged, instead of restarting a second semantic lane for request-kind alone
+  - current visible semantic ownership is now explicitly detachable from reusable background continuation:
+    - `editor-document-controller.openFile(...)` now detaches the previous file's visible owner immediately
+    - old-file semantic work may continue in the background when still reusable
+    - background continuation completion may refresh only non-visible reusable state and must not repaint or block the new current file
+  - the loading popup stack now mounts below the tab strip inside the workbench content plane and can keep current-file and demoted background cards together without creating a duplicate card for `fast-visible` vs `commit-visible`
+  - source/spec guards now lock:
+    - no `visible-semantic-tokens:${fileId}` reintroduction
+    - file switches detach visible ownership instead of awaiting old-file inactive refresh
+    - background semantic continuation trace events/popup demotion remain part of the runtime contract
+
 - Landed the third ACES semantic-highlighting performance tranche without changing semantic correctness, bridge meaning, or preprocess truth:
   - `worker/semantic/interactive-query-session.ts` now exposes narrower shared-core helpers for ordinary non-member identifier reuse:
     - `resolveVisibleIdentifierCandidatesAtLine(...)`

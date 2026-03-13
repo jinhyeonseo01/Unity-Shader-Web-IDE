@@ -766,23 +766,6 @@ export function createPreprocessAnalysisController(
       return;
     }
     presentation.clearVisiblePresentationForFile(fileId);
-    taskQueue.cancelQueuedPreprocessTasks((task) => {
-      if (task.fileId === fileId || task.status !== "pending") {
-        return false;
-      }
-      if (task.kind === "interactive-include-preload") {
-        return true;
-      }
-      if (task.kind === "precise-include-source-prime") {
-        return task.priority < PREPROCESS_TASK_PRIORITY_USER_BLOCKING;
-      }
-      if (task.kind === "precise-preprocess") {
-        return task.demandCompleteness !== "strict-complete";
-      }
-      return false;
-    }, {
-      reason: "active-file-changed-noncurrent-best-effort",
-    });
     await refreshAnalysisBridgeStateForFile(fileId);
     if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
       void preciseSync.refreshHighlightMacroContextCatalog();
@@ -874,6 +857,7 @@ export function createPreprocessAnalysisController(
     ensureStrictInteractiveAccuracyReady: accuracyRouter.ensureStrictInteractiveAccuracyReady,
     ensureInteractiveAccuracyReady: accuracyRouter.ensureInteractiveAccuracyReady,
     ensureNavigationReady: accuracyRouter.ensureNavigationReady,
+    detachVisiblePresentationOwner: presentation.detachVisiblePresentationOwner,
     refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
     awaitVisibleSemanticTokensForCurrentFile: presentation.awaitVisibleSemanticTokensForCurrentFile,
     syncHighlightAnalysisModeToWorker: preciseSync.syncHighlightAnalysisModeToWorker,

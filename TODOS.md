@@ -83,6 +83,7 @@
   - Current visible-file semantic-token ownership is now unified behind `preprocess-presentation-controller.ts`, and the old `visible-semantic-tokens:${fileId}` request lane is removed.
   - Installed project snapshot ids and semantic-environment signatures are now available to current visible semantic requests, prepared visible semantic packages, and interactive session staleness checks.
   - Worker diagnostics cache freshness now follows installed project snapshots through `configureProject(projectSnapshotId)` and no longer uses a separate `diagnosticsProjectRevision`.
+  - Current visible semantic requests now upgrade `fast-visible -> commit-visible` in place when the semantic environment is unchanged, and old-file visible work may continue as background continuation after a file switch instead of forcing the new file to wait.
   - `projectConfigEpoch` is still present as a broad bootstrap/config revision counter, but it is no longer the primary current-visible semantic invalidation contract.
 - Open questions:
   - After installed-project-snapshot gating, how much ACES time still remains in root-ready versus stable semantic preparation?

@@ -126,7 +126,9 @@ function buildQueuedPreprocessPopupContent(
   title: string;
   detail: string;
   meta: string | null;
+  background?: boolean;
 } {
+  const isCurrentFile = task.fileId === state.documentState.currentFileId;
   const progressState = task.progressToken
     ? state.highlightAnalysisProgressByToken.get(task.progressToken) || null
     : null;
@@ -138,21 +140,27 @@ function buildQueuedPreprocessPopupContent(
       count: Math.max(0, Math.floor(Number(progressState.recursiveVisitCount || 0))),
     })
     : null;
+  const backgroundMeta = isCurrentFile ? null : deps.text(state, "loading.popup.meta.background");
   const fileMeta = task.fileId || null;
   const mergedMeta = fileMeta && progressMeta
     ? `${fileMeta} · ${progressMeta}`
     : fileMeta || progressMeta;
+  const decoratedMeta = mergedMeta && backgroundMeta
+    ? `${mergedMeta} · ${backgroundMeta}`
+    : mergedMeta || backgroundMeta;
   if (task.kind === "interactive-precise-overlay") {
     return {
       title: deps.text(state, "loading.popup.preciseNavigationTitle"),
       detail: stageDetail || deps.text(state, "loading.popup.preciseNavigationDetail"),
-      meta: task.targetFileId || mergedMeta,
+      meta: task.targetFileId || decoratedMeta,
+      background: !isCurrentFile,
     };
   }
   return {
     title: deps.text(state, "loading.popup.preprocessAnalysisTitle"),
     detail: stageDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
-    meta: mergedMeta,
+    meta: decoratedMeta,
+    background: !isCurrentFile,
   };
 }
 
@@ -164,15 +172,17 @@ function buildPreprocessLoadingPopupTaskId(task: Pick<PreprocessBackgroundTask, 
 
 function resolveQueuedPreprocessPopupTasks(state: RuntimeState): PreprocessBackgroundTask[] {
   const currentFileId = state.documentState.currentFileId;
-  if (!currentFileId) {
-    return [];
-  }
   const candidates = [...state.preprocessTaskByKey.values()]
-    .filter((task) => task.popupPolicy !== "none" && task.fileId === currentFileId);
+    .filter((task) => task.popupPolicy !== "none");
   if (candidates.length === 0) {
     return [];
   }
   candidates.sort((left, right) => {
+    const leftIsCurrent = left.fileId === currentFileId;
+    const rightIsCurrent = right.fileId === currentFileId;
+    if (leftIsCurrent !== rightIsCurrent) {
+      return leftIsCurrent ? -1 : 1;
+    }
     if (left.status !== right.status) {
       return left.status === "running" ? -1 : 1;
     }

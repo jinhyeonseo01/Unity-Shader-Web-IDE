@@ -153,6 +153,9 @@ export function renderViewerV2LayoutMarkup(
         </header>
         <div class="shader-viewer-v2-tabs" data-svv2-tab-strip></div>
         <div class="shader-viewer-v2-workbench">
+          <div class="shader-viewer-v2-loading" data-svv2-loading hidden>
+            <div class="shader-viewer-v2-loading-stack" data-svv2-loading-stack></div>
+          </div>
           <div class="shader-viewer-v2-pages">
             <section class="shader-viewer-v2-page is-active" data-svv2-page-code>
               <div class="shader-viewer-v2-editor" data-svv2-editor></div>
@@ -629,9 +632,6 @@ export function renderViewerV2LayoutMarkup(
         </div>
       </div>
     </section>
-    <div class="shader-viewer-v2-loading" data-svv2-loading hidden>
-      <div class="shader-viewer-v2-loading-stack" data-svv2-loading-stack></div>
-    </div>
     <div
       class="shader-viewer-v2-workspace-dialog"
       data-svv2-workspace-dialog
