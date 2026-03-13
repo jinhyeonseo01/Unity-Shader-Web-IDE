@@ -68,14 +68,18 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/worker/preprocess/directive-evaluator.ts",
   "src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts",
   "src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts",
+  "src/scripts/shader-viewer-v2/worker/semantic/request-context.ts",
+  "src/scripts/shader-viewer-v2/worker/semantic/intellisense-context.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/symbol-visibility.ts",
+  "src/scripts/shader-viewer-v2/worker/providers/diagnostics.ts",
   "src/scripts/shader-viewer-v2/worker/providers/diagnostics/shared.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/definition-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver.ts",
+  "src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification.ts",
 ];
 
 export async function runRuntimeContractChecks(repoRoot) {
@@ -205,12 +209,18 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts"];
   const reachableFingerprintSource =
     sources["src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts"];
+  const requestContextSource =
+    sources["src/scripts/shader-viewer-v2/worker/semantic/request-context.ts"];
+  const intellisenseContextSource =
+    sources["src/scripts/shader-viewer-v2/worker/semantic/intellisense-context.ts"];
   const queryEngineSource =
     sources["src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts"];
   const interactiveQuerySessionSource =
     sources["src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts"];
   const symbolVisibilitySource =
     sources["src/scripts/shader-viewer-v2/worker/semantic/symbol-visibility.ts"];
+  const diagnosticsProviderSource =
+    sources["src/scripts/shader-viewer-v2/worker/providers/diagnostics.ts"];
   const diagnosticsSharedSource =
     sources["src/scripts/shader-viewer-v2/worker/providers/diagnostics/shared.ts"];
   const hoverResolverSource =
@@ -221,6 +231,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts"];
   const semanticTokenResolverSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver.ts"];
+  const semanticTokenClassificationSource =
+    sources["src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification.ts"];
 
   assert(
     highlightControllerSource.includes("createHighlightPreprocessController")
@@ -435,8 +447,11 @@ export async function runRuntimeContractChecks(repoRoot) {
     monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation")
       && monacoProviderRegistrySource.includes("state.visiblePreprocessPresentationState")
       && monacoProviderRegistrySource.includes("semantic-tokens-provider-prepared")
-      && monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;"),
-    "the Monaco semantic-token provider must be able to consume prepared visible current-file semantic tokens from the staged presentation commit before falling back to a worker request",
+      && monacoProviderRegistrySource.includes("preparedVisible.projectConfigEpoch === state.projectConfigEpoch")
+      && monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;")
+      && preprocessPresentationControllerSource.includes("projectConfigEpoch: state.projectConfigEpoch")
+      && preprocessPresentationControllerSource.includes("prepared.projectConfigEpoch !== state.projectConfigEpoch"),
+    "the Monaco semantic-token provider must be able to consume prepared visible current-file semantic tokens from the staged presentation commit before falling back to a worker request, but staged prepared tokens must be rejected once projectConfigEpoch changes",
   );
 
   assert(
@@ -537,6 +552,18 @@ export async function runRuntimeContractChecks(repoRoot) {
   );
 
   assert(
+    requestContextSource.includes("get mergedSemanticContext()")
+      && requestContextSource.includes("overlayReachableFileIds")
+      && requestContextSource.includes("store.getExternalMacros()")
+      && requestContextSource.includes("analysisOverlay?.extraMacros")
+      && intellisenseContextSource.includes("collectReachableTypeNameBuckets")
+      && intellisenseContextSource.includes("collectReachableMacroNameSet")
+      && diagnosticsProviderSource.includes("mergedSemanticContext")
+      && semanticTokenResolverSource.includes("mergedSemanticContext"),
+    "semantic tokens and diagnostics must consume one merged type/macro truth that layers reachable context with overlay/direct-macro state instead of drifting apart",
+  );
+
+  assert(
     interactiveQuerySessionSource.includes("resolvePrimaryTargetAtPosition")
       && interactiveQuerySessionSource.includes('"default" | "safe-under-bridge-ambiguity"')
       && interactiveQuerySessionSource.includes("querySafetyMode")
@@ -545,11 +572,19 @@ export async function runRuntimeContractChecks(repoRoot) {
       && hoverResolverSource.includes("resolvePrimaryTargetAtPosition")
       && definitionResolverSource.includes("resolvePrimaryTargetAtPosition")
       && referenceResolverSource.includes("resolvePrimaryTargetAtPosition")
+      && semanticTokenResolverSource.includes("applyResolvedTypeTokens")
+      && semanticTokenResolverSource.includes("engine.resolvePrimaryTargetAtPosition(position, token.name)")
+      && semanticTokenClassificationSource.includes("shouldAttemptResolvedTypeClassification")
+      && semanticTokenClassificationSource.includes("classifyResolvedTypeTarget")
+      && semanticTokenClassificationSource.includes("classifyDirectiveMacroToken")
+      && semanticTokenClassificationSource.includes("classifyBindingFallbackToken")
       && definitionResolverSource.includes('querySafetyMode: options?.bridgeSafetyMode === "safe-under-bridge-ambiguity"')
       && referenceResolverSource.includes('querySafetyMode: options?.bridgeSafetyMode === "safe-under-bridge-ambiguity"')
       && !hoverResolverSource.includes("sortHoverFallbackCandidates")
-      && !referenceResolverSource.includes("resolveIdentifierCandidates(position, wordInfo?.word)[0]"),
-    "hover, definition, and references must keep using one shared primary-target selection path, and bridge ambiguity safety must stay worker-owned through the shared visibility pipeline",
+      && !referenceResolverSource.includes("resolveIdentifierCandidates(position, wordInfo?.word)[0]")
+      && !semanticTokenResolverSource.includes("safe-under-bridge-ambiguity")
+      && !semanticTokenResolverSource.includes("strict-navigation-readiness"),
+    "hover, definition, references, and type-position semantic tokens must keep using one shared primary-target selection path while semantic tokens stay off the strict bridge-navigation orchestration path",
   );
 
   assert(

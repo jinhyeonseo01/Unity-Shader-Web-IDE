@@ -311,6 +311,7 @@ export function createPreprocessPresentationController(
       fileId: params.fileId,
       analysisKey: params.analysisKey,
       docVersion: params.docVersion,
+      projectConfigEpoch: state.projectConfigEpoch,
       encodedSemanticTokens,
       inactiveRangesPayload,
       stage: params.stage,
@@ -359,6 +360,7 @@ export function createPreprocessPresentationController(
       || visibleState.fileId !== fileId
       || prepared.epoch !== visibleState.epoch
       || prepared.docVersion !== visibleState.docVersion
+      || prepared.projectConfigEpoch !== state.projectConfigEpoch
       || getTrackedModelVersion(state, fileId) !== prepared.docVersion
     ) {
       clearPreparedVisiblePresentationIf(() => true);

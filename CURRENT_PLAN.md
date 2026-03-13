@@ -71,6 +71,15 @@ status: ready
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
   - hover, definition, and references now share one worker-level primary-target selection path, so include targets, type/directive positions, and callable overload winners are chosen through the same query-session entrypoint before feature-specific formatting/collection
+  - semantic token classification is now closer to that same shared semantic truth:
+    - `semantic-token-resolver.ts` now reuses worker primary-target resolution for type-position identifiers before falling back to name-only type heuristics, so hover/F12-visible struct/type winners can promote the same token to `struct` / `type` coloring
+    - semantic use-site token resolution now accepts `symbolId` targets from local/open-include/overlay/project-symbol space instead of assuming every `use.targetId` is owned by the current document only
+    - `semantic-tokens/scanner.ts` now has a non-preprocessor identifier fallback scan for ordinary code identifiers that parser token emission can miss, so global-scope type positions such as `VertexPositionInputs value;` still reach later semantic classification stages
+    - request-context now exposes one merged semantic type/macro truth for semantic tokens and diagnostics, layering reachable docs, project domains, analysis-overlay reachable files/symbols, direct external macros, and bridge `extraMacros`
+    - semantic-token type/macro classification is now explicitly hybrid-aggressive: type positions and conditional macro identifiers may use stronger shared-core fallback, while function/value categories stay semantic-backed or binding-backed only
+  - visible staged semantic-token packages are now hardened against project reconfigure drift:
+    - `PreparedVisiblePreprocessPresentation` now carries `projectConfigEpoch`
+    - Monaco prepared-token consumption must reject staged visible packages once `projectConfigEpoch` changes before they are consumed, so weaker pre-hydration semantic tokens cannot survive a later project-symbol/config refresh
 - Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
   - highlight settings popover is now split into `일반` and `분석기` tabs
   - the session-initial detailed-settings default now opens on `분석기`, while later reopen still preserves the user's current in-memory tab selection and `설정 초기화` returns to `분석기`

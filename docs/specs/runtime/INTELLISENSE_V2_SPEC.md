@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 66
+spec_version: 67
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -959,21 +959,38 @@ Additional internal notification payload contracts:
   - use the owner-scoped shared popup stack so preprocess-analysis cards can coexist with project-symbol hydration cards instead of racing for a singleton popup
   - restore the normal toolbar status once the sync completes
 - Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
+- Semantic token and diagnostics type/macro truth must use one merged semantic context layered from:
+  - current/open reachable documents
+  - project-domain symbols
+  - applied analysis-overlay reachable files and overlay documents/symbols
+  - current preprocess active defines
+  - external macro settings
+  - bridge overlay `extraMacros`
+- Semantic tokens should share the worker semantic core with hover/F12 (request context, primary-target resolution, symbol visibility, preprocess truth, applied overlay) but must stay on a separate execution policy:
+  - no strict readiness gate
+  - no bridge safe-query fallback
+  - no retry/replay escalation
+  - no extra worker round-trip beyond the current committed state
 - No semantic token override in comments.
 - Comment context suppresses hover/completion/definition/reference/signature.
 - Semantic token resolver must use the same include-reachable symbol visibility model as definition/completion (type/macro/function sets filtered by include graph reachability).
 - Semantic token overlays must skip comment/string positions via lexical-context guard (no identifier semantic coloring in masked comment/string spans).
 - Identifier usage token classes (`function`/`parameter`/`variable`/`property`/`type`/`macro`) should prefer binding-resolution results so highlight categories track symbol resolution behavior.
+- Type-position semantic tokens should reuse the worker's shared primary-target resolution path when possible, so hover/F12-visible struct/type winners can also promote the same identifier to `struct` / `type` coloring instead of falling back to name-only heuristics.
 - Call-like identifiers must follow promotion-only classification: unresolved call-sites should not be downgraded to non-function semantic classes (keep lexical baseline).
 - If call-overload resolution fails but definition-resolution still yields callable symbols at that token position, semantic highlighting should still promote the token as `function`.
 - Type-name fallback overlays should be low-priority and preserve struct-class tokens (`struct` preferred over generic `type` when both apply).
-- Semantic token resolver flow should be stage-based and deterministic: `scan -> declaration/use -> degraded(optional) -> macro/type/binding overlays -> weighted merge`.
+- Semantic token hybrid-aggressive policy is intentional:
+  - `type` / `struct` positions may use stronger fallback from merged semantic type truth
+  - conditional directive identifiers may use merged macro truth and then `UPPER_SNAKE_CASE` heuristic fallback
+  - `function` / `variable` / `property` remain semantic-backed or binding-backed only
+- Semantic token resolver flow should be stage-based and deterministic: `scan -> declaration/use -> degraded(optional) -> macro -> resolved type-position -> type fallback -> binding overlays -> weighted merge`.
 - Semantic token conflict merge must key by token start position (`line + startCol`) and resolve conflicts by precedence first, then longer token length as tie-break.
 - Semantic token `definition` use entries must not be re-emitted as usage overlays (declaration-stage token is the single source for declaration highlight).
 - Conditional preprocessor directives must keep fallback identifier scanning (`#if/#elif/#ifdef/#ifndef`) so semantic macro highlighting survives parser token omissions.
 - Semantic token hot path should preprocess valid identifier tokens once per document request (single scan) and reuse that prefiltered token list for degraded/macro/type/binding classification passes.
 - Binding-resolution in semantic token classification should use the same request-context-backed resolver state as completion/definition/diagnostics so include reachability and per-name binding caches stay structurally aligned.
-- Main-thread semantic token provider should reject stale responses with `projectConfigEpoch + modelVersion` guards and reuse the latest non-stale encoded token buffer for that file.
+- Main-thread semantic token provider should reject stale responses with `projectConfigEpoch + modelVersion` guards, and any staged prepared visible-current-file token package must also be rejected once `projectConfigEpoch` changes before it is consumed.
 - Main-thread interactive providers should thread Monaco cancellation tokens into the LS client, stop after preload/flush when the token is already canceled, and treat canceled/stale responses as empty/null fallbacks rather than warning paths.
 - Worker interactive providers/resolvers should support cooperative partial preemption through request checkpoints (`createQueryEngine`, context routing, candidate ranking, final payload mapping).
 - Document open/update paths remain synchronous and non-cancelable so the active file can parse, recompute diagnostics, and publish its latest snapshot immediately.

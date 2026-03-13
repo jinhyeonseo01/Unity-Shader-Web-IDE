@@ -26,14 +26,14 @@ export function provideDiagnostics(store: IndexStore, fileId: string): ViewerV2D
 
   const doc = engine.doc;
   const { maskedLines, semanticLines } = getDiagnosticsInputs(doc);
-  const { reachableTypeBuckets, reachableMacroNames } = engine.requestContext;
+  const { mergedSemanticContext } = engine.requestContext;
   const keywordSet = store.getKeywordSet();
   const intrinsicSet = store.getIntrinsicSet();
   const typeSet = new Set<string>([
     ...store.getTypeKeywordSet(),
-    ...reachableTypeBuckets.allNames,
+    ...mergedSemanticContext.typeBuckets.allNames,
   ]);
-  const macroSet = reachableMacroNames;
+  const macroSet = mergedSemanticContext.macroNames;
   const identifierCandidateCache = new Map<string, ReturnType<typeof engine.resolveIdentifierCandidates>>();
 
   const merged: ViewerV2Diagnostic[] = [];

@@ -23,6 +23,10 @@ function preprocessorTokenIdentity(line: number, startCol: number, length: numbe
   return `${line}:${startCol}:${length}:${name}`;
 }
 
+function scannedTokenIdentity(line: number, startCol: number, length: number, name: string): string {
+  return `${line}:${startCol}:${length}:${name}`;
+}
+
 export function scanDocumentTokens(input: ScannerInput): ScannerResult {
   const { doc, lexicalSet, isMaskedByLexicalContext } = input;
   const scannedTokens: ScannedToken[] = [];
@@ -58,6 +62,50 @@ export function scanDocumentTokens(input: ScannerInput): ScannerResult {
         endCol,
       ),
     });
+  }
+
+  const existingScannedTokens = new Set<string>(
+    scannedTokens.map((token) => scannedTokenIdentity(token.line, token.startCol, token.length, token.name)),
+  );
+  // The parsed token list can miss some ordinary code identifiers (for example
+  // certain global-scope type-position uses). Keep one lexical fallback scan so
+  // later semantic stages still get a chance to classify them through
+  // primary-target/binding/type resolution instead of dropping the token
+  // entirely.
+  for (let lineNo = 1; lineNo <= doc.lines.length; lineNo += 1) {
+    const lineText = doc.lines[lineNo - 1] || "";
+    if (isPreprocessorLine(lineText)) continue;
+    IDENTIFIER_PATTERN.lastIndex = 0;
+    let match: RegExpExecArray | null = null;
+    while ((match = IDENTIFIER_PATTERN.exec(lineText)) !== null) {
+      const name = match[0];
+      const lowered = name.toLowerCase();
+      if (lexicalSet.has(lowered)) continue;
+      const startCol = match.index + 1;
+      if (isMaskedByLexicalContext(lineNo, startCol)) continue;
+      const length = name.length;
+      const tokenId = scannedTokenIdentity(lineNo, startCol, length, name);
+      if (existingScannedTokens.has(tokenId)) continue;
+      existingScannedTokens.add(tokenId);
+      const endCol = startCol + length;
+      scannedTokens.push({
+        name,
+        lowered,
+        line: lineNo,
+        startCol,
+        endCol,
+        length,
+        hint: "value",
+        lineText,
+        callLike: isLikelyFunctionCallToken(
+          doc.lines,
+          lineNo,
+          startCol,
+          length,
+          endCol,
+        ),
+      });
+    }
   }
 
   const existingPreprocessorTokens = new Set<string>(

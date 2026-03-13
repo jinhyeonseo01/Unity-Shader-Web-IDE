@@ -480,6 +480,7 @@ export function createMonacoProviderRegistry(
             && visibleState.fileId === fileId
             && preparedVisible.epoch === visibleState.epoch
             && preparedVisible.docVersion === visibleState.docVersion
+            && preparedVisible.projectConfigEpoch === state.projectConfigEpoch
           ) {
             traceRuntime("monaco", "semantic-tokens-provider-prepared", {
               fileId,

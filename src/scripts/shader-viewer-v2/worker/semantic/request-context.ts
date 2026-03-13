@@ -39,6 +39,11 @@ export type BridgeAncestorEdgeInfo = {
   distance: number;
 };
 
+export type MergedSemanticContext = {
+  typeBuckets: ReachableTypeNameBuckets;
+  macroNames: Set<string>;
+};
+
 export type IntelliSenseRequestContext = {
   store: IndexStore;
   fileId: string;
@@ -64,9 +69,44 @@ export type IntelliSenseRequestContext = {
   identifierResolverContext: IdentifierResolverContext;
   reachableTypeBuckets: ReachableTypeNameBuckets;
   reachableMacroNames: Set<string>;
+  mergedSemanticContext: MergedSemanticContext;
   knownTypeSet: Set<string>;
   memo: IntelliSenseRequestMemo;
 };
+
+function createEmptyReachableTypeNameBuckets(): ReachableTypeNameBuckets {
+  return {
+    allNames: new Set<string>(),
+    structNames: new Set<string>(),
+    aliasOrCbufferNames: new Set<string>(),
+  };
+}
+
+function pushTypeName(
+  buckets: ReachableTypeNameBuckets,
+  kind: ViewerV2Symbol["kind"],
+  value: string | null | undefined,
+): void {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (!normalized) return;
+  buckets.allNames.add(normalized);
+  if (kind === "struct") buckets.structNames.add(normalized);
+  if (kind === "type-alias" || kind === "cbuffer") buckets.aliasOrCbufferNames.add(normalized);
+}
+
+function mergeTypeBuckets(
+  target: ReachableTypeNameBuckets,
+  source: ReachableTypeNameBuckets,
+): void {
+  for (const name of source.allNames) target.allNames.add(name);
+  for (const name of source.structNames) target.structNames.add(name);
+  for (const name of source.aliasOrCbufferNames) target.aliasOrCbufferNames.add(name);
+}
+
+function pushMacroName(target: Set<string>, value: string | null | undefined): void {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (normalized) target.add(normalized);
+}
 
 export function createIntelliSenseRequestContext(
   store: IndexStore,
@@ -144,6 +184,7 @@ export function createIntelliSenseRequestContext(
   }
   let reachableTypeBucketsCache: ReachableTypeNameBuckets | null = null;
   let reachableMacroNamesCache: Set<string> | null = null;
+  let mergedSemanticContextCache: MergedSemanticContext | null = null;
   let knownTypeSetCache: Set<string> | null = null;
 
   return {
@@ -187,6 +228,61 @@ export function createIntelliSenseRequestContext(
         reachableMacroNamesCache = collectReachableMacroNameSet(store, doc);
       }
       return reachableMacroNamesCache;
+    },
+    get mergedSemanticContext() {
+      if (!mergedSemanticContextCache) {
+        const typeBuckets = createEmptyReachableTypeNameBuckets();
+        mergeTypeBuckets(typeBuckets, this.reachableTypeBuckets);
+        const macroNames = new Set<string>(this.reachableMacroNames);
+
+        for (const overlayFileId of overlayReachableFileIds) {
+          for (const symbol of store.getDomainSymbolsByFileId("type", overlayFileId)) {
+            if (symbol.kind !== "struct" && symbol.kind !== "type-alias" && symbol.kind !== "cbuffer") continue;
+            pushTypeName(typeBuckets, symbol.kind, symbol.name);
+          }
+          for (const symbol of store.getDomainSymbolsByFileId("macro", overlayFileId)) {
+            if (symbol.kind !== "macro") continue;
+            pushMacroName(macroNames, symbol.name);
+          }
+        }
+
+        for (const overlayDoc of overlayDocuments) {
+          for (const symbol of overlayDoc.symbols) {
+            if (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer") {
+              pushTypeName(typeBuckets, symbol.kind, symbol.name);
+              continue;
+            }
+            if (symbol.kind === "macro") {
+              pushMacroName(macroNames, symbol.name);
+            }
+          }
+          for (const defineName of overlayDoc.preprocess.defines) {
+            pushMacroName(macroNames, defineName);
+          }
+          for (const externalDefineName of overlayDoc.preprocess.externalDefines) {
+            pushMacroName(macroNames, externalDefineName);
+          }
+        }
+
+        for (const defineName of doc.preprocess.defines) {
+          pushMacroName(macroNames, defineName);
+        }
+        for (const externalDefineName of doc.preprocess.externalDefines) {
+          pushMacroName(macroNames, externalDefineName);
+        }
+        for (const externalMacroName of store.getExternalMacros()) {
+          pushMacroName(macroNames, externalMacroName);
+        }
+        for (const extraMacroName of analysisOverlay?.extraMacros || []) {
+          pushMacroName(macroNames, extraMacroName);
+        }
+
+        mergedSemanticContextCache = {
+          typeBuckets,
+          macroNames,
+        };
+      }
+      return mergedSemanticContextCache;
     },
     get knownTypeSet() {
       if (!knownTypeSetCache) {

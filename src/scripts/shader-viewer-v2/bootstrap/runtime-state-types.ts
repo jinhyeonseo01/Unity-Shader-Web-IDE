@@ -118,6 +118,7 @@ export type PreparedVisiblePreprocessPresentation = {
   fileId: string;
   analysisKey: string;
   docVersion: number;
+  projectConfigEpoch: number;
   encodedSemanticTokens: Uint32Array;
   inactiveRangesPayload: LSInactiveBranchRangesResponse | null;
   stage: Exclude<VisiblePreprocessPresentationStage, "fast">;

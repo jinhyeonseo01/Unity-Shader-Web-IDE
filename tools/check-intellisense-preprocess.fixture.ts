@@ -25,6 +25,7 @@ import {
   serializePrecisePreprocessSnapshot,
 } from "../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization";
 import { resolveSemanticTokens } from "../src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver";
+import type { ViewerV2Symbol } from "../src/scripts/shader-viewer-v2/types";
 import type { ProjectIndexConfig, PreprocessActiveDefine, PreprocessState } from "../src/scripts/shader-viewer-v2/worker/types";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -142,6 +143,50 @@ function createIncludeEdge(
       start: { line, col: 1 },
       end: { line, col: Math.max(1, literal.length + 12) },
     },
+  };
+}
+
+function createTypeSymbol(params: {
+  fileId: string;
+  line: number;
+  name: string;
+  kind: "struct" | "type-alias" | "cbuffer";
+  detail?: string;
+}): ViewerV2Symbol {
+  return {
+    symbolId: `sym:${params.fileId}:${params.line}:${params.name}:${params.kind}`,
+    symbolKey: `${params.kind}:${params.fileId}:${params.name}:${params.line}`,
+    fileId: params.fileId,
+    kind: params.kind,
+    name: params.name,
+    range: {
+      start: { line: params.line, col: 1 },
+      end: { line: params.line, col: Math.max(2, params.name.length + 1) },
+    },
+    detail: params.detail || params.kind,
+    sourceKind: "generated",
+  };
+}
+
+function createMacroSymbol(params: {
+  fileId: string;
+  line: number;
+  name: string;
+}): ViewerV2Symbol {
+  return {
+    symbolId: `sym:${params.fileId}:${params.line}:${params.name}:macro`,
+    symbolKey: `macro:${params.fileId}:${params.name}:${params.line}`,
+    fileId: params.fileId,
+    kind: "macro",
+    name: params.name,
+    range: {
+      start: { line: params.line, col: 1 },
+      end: { line: params.line, col: Math.max(2, params.name.length + 1) },
+    },
+    detail: "#define macro",
+    signature: `#define ${params.name}`,
+    signatureHash: `sig:${params.fileId}:${params.name}:${params.line}`,
+    sourceKind: "generated",
   };
 }
 
@@ -389,6 +434,64 @@ const UNKNOWN_BRANCH_DEFINE_SOURCE = createSource([
   "float followupLeak = 1;",
   "#else",
   "float followupLeak = 0;",
+  "#endif",
+]);
+
+const TYPE_POSITION_CHILD_SOURCE = createSource([
+  "struct RemoteType { float value; };",
+]);
+
+const TYPE_POSITION_PARENT_SOURCE = createSource([
+  "#include \"RemoteType.hlsl\"",
+  "RemoteType remoteValue;",
+  "RemoteType BuildRemoteType()",
+  "{",
+  "  RemoteType localValue;",
+  "  return localValue;",
+  "}",
+]);
+
+const HYBRID_SEMANTIC_HIGHLIGHT_SOURCE = createSource([
+  "struct Attributes {",
+  "  float3 positionOS;",
+  "};",
+  "",
+  "struct Varyings {",
+  "  float4 positionCS;",
+  "};",
+  "",
+  "struct InputData {",
+  "  float3 normalWS;",
+  "};",
+  "",
+  "struct VertexPositionInputs {",
+  "  float4 positionCS;",
+  "};",
+  "",
+  "void InitializeInputData(",
+  "  Varyings input,",
+  "  half3 normalTS,",
+  "  out InputData inputData",
+  ")",
+  "{",
+  "  VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionCS.xyz);",
+  "}",
+  "",
+  "#if defined(REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR) || defined(REQUIRES_TANGENT_SPACE_VIEW_DIR_INTERPOLATOR)",
+  "float activeMacroBranch = 1;",
+  "#endif",
+  "#if defined(DirectMacroOnly)",
+  "float directMacroBranch = 1;",
+  "#endif",
+]);
+
+const MERGED_SEMANTIC_CONTEXT_SOURCE = createSource([
+  "BridgeOnlyType bridgeValue;",
+  "#if defined(BridgeOnlyMacro)",
+  "float overlayMacro = 1;",
+  "#endif",
+  "#if defined(DirectMacroOnly)",
+  "float directMacro = 1;",
   "#endif",
 ]);
 
@@ -683,6 +786,213 @@ async function testPreciseIncludeSensitiveConditionalResolvesDeterministically()
   expectLineState(parentDoc.preprocess, bodyLine, "inactive", "precise-include-sensitive-body");
   expectLineState(parentDoc.preprocess, elseLine, "active", "precise-include-sensitive-else");
   expectLineState(parentDoc.preprocess, elseBodyLine, "active", "precise-include-sensitive-else-body");
+}
+
+async function testSemanticTokensPreserveTypePositionStructClassification(): Promise<void> {
+  const childFileId = "Tests/RemoteType.hlsl";
+  const parentFileId = "Tests/TypeConsumer.hlsl";
+  const includeGraph = [createIncludeEdge(parentFileId, childFileId, 1, "RemoteType.hlsl")];
+  const store = new IndexStore();
+  const config = createConfig({
+    files: [
+      { fileId: parentFileId, language: "hlsl", lineCount: TYPE_POSITION_PARENT_SOURCE.split("\n").length },
+      { fileId: childFileId, language: "hlsl", lineCount: TYPE_POSITION_CHILD_SOURCE.split("\n").length },
+    ],
+    includeGraph,
+  });
+  config.domains.type.symbols = [
+    createTypeSymbol({
+      fileId: childFileId,
+      line: 1,
+      name: "RemoteType",
+      kind: "struct",
+      detail: "struct",
+    }),
+  ];
+  store.configure(config);
+  openCompositeDocument({ store, fileId: childFileId, source: TYPE_POSITION_CHILD_SOURCE });
+  openCompositeDocument({ store, fileId: parentFileId, source: TYPE_POSITION_PARENT_SOURCE });
+
+  const tokens = await resolveSemanticTokens(store, parentFileId);
+  const declarationUseLine = findLineContaining(TYPE_POSITION_PARENT_SOURCE, "RemoteType remoteValue;");
+  const returnTypeLine = findLineContaining(TYPE_POSITION_PARENT_SOURCE, "RemoteType BuildRemoteType()");
+  const localTypeLine = findLineContaining(TYPE_POSITION_PARENT_SOURCE, "RemoteType localValue;");
+  const declarationUseToken = findSemanticToken({
+    source: TYPE_POSITION_PARENT_SOURCE,
+    tokens: tokens.tokens,
+    line: declarationUseLine,
+    name: "RemoteType",
+  });
+  const returnTypeToken = findSemanticToken({
+    source: TYPE_POSITION_PARENT_SOURCE,
+    tokens: tokens.tokens,
+    line: returnTypeLine,
+    name: "RemoteType",
+  });
+  const localTypeToken = findSemanticToken({
+    source: TYPE_POSITION_PARENT_SOURCE,
+    tokens: tokens.tokens,
+    line: localTypeLine,
+    name: "RemoteType",
+  });
+
+  assert(declarationUseToken?.tokenType === "struct", "type-position struct uses must keep struct-class semantic highlighting");
+  assert(returnTypeToken?.tokenType === "struct", "function return type positions must keep struct-class semantic highlighting");
+  assert(localTypeToken?.tokenType === "struct", "local declaration type positions must keep struct-class semantic highlighting");
+}
+
+async function testSemanticTokensHybridAggressiveStructAndMacroHighlighting(): Promise<void> {
+  const doc = createOpenDocument({
+    fileId: "Tests/HybridSemanticHighlighting.hlsl",
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    externalMacros: [
+      "REQUIRES_TANGENT_SPACE_VIEW_DIR_INTERPOLATOR",
+      "DirectMacroOnly",
+    ],
+  });
+  const tokens = await resolveSemanticTokens(doc.store, doc.doc.fileId);
+
+  const attributesDeclLine = findLineContaining(HYBRID_SEMANTIC_HIGHLIGHT_SOURCE, "struct Attributes {");
+  const varyingsDeclLine = findLineContaining(HYBRID_SEMANTIC_HIGHLIGHT_SOURCE, "struct Varyings {");
+  const varyingsParamLine = findLineContaining(HYBRID_SEMANTIC_HIGHLIGHT_SOURCE, "  Varyings input,");
+  const inputDataParamLine = findLineContaining(HYBRID_SEMANTIC_HIGHLIGHT_SOURCE, "  out InputData inputData");
+  const localTypeLine = findLineContaining(HYBRID_SEMANTIC_HIGHLIGHT_SOURCE, "  VertexPositionInputs vertexInput");
+  const requiresLine = findLineContaining(
+    HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    "#if defined(REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR)",
+  );
+  const directMacroLine = findLineContaining(HYBRID_SEMANTIC_HIGHLIGHT_SOURCE, "#if defined(DirectMacroOnly)");
+
+  const attributesDeclToken = findSemanticToken({
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    tokens: tokens.tokens,
+    line: attributesDeclLine,
+    name: "Attributes",
+  });
+  const varyingsDeclToken = findSemanticToken({
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    tokens: tokens.tokens,
+    line: varyingsDeclLine,
+    name: "Varyings",
+  });
+  const varyingsParamToken = findSemanticToken({
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    tokens: tokens.tokens,
+    line: varyingsParamLine,
+    name: "Varyings",
+  });
+  const inputDataParamToken = findSemanticToken({
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    tokens: tokens.tokens,
+    line: inputDataParamLine,
+    name: "InputData",
+  });
+  const localTypeToken = findSemanticToken({
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    tokens: tokens.tokens,
+    line: localTypeLine,
+    name: "VertexPositionInputs",
+  });
+  const requiresWorldSpaceToken = findSemanticToken({
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    tokens: tokens.tokens,
+    line: requiresLine,
+    name: "REQUIRES_WORLD_SPACE_TANGENT_INTERPOLATOR",
+  });
+  const requiresViewDirToken = findSemanticToken({
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    tokens: tokens.tokens,
+    line: requiresLine,
+    name: "REQUIRES_TANGENT_SPACE_VIEW_DIR_INTERPOLATOR",
+  });
+  const directMacroToken = findSemanticToken({
+    source: HYBRID_SEMANTIC_HIGHLIGHT_SOURCE,
+    tokens: tokens.tokens,
+    line: directMacroLine,
+    name: "DirectMacroOnly",
+  });
+
+  assert(attributesDeclToken?.tokenType === "struct", "struct declaration names must semantic-highlight as struct");
+  assert(varyingsDeclToken?.tokenType === "struct", "struct declaration names must stay struct-colored");
+  assert(varyingsParamToken?.tokenType === "struct", "parameter type positions must semantic-highlight with struct classification");
+  assert(inputDataParamToken?.tokenType === "struct", "out-parameter type positions must keep struct semantic highlighting");
+  assert(localTypeToken?.tokenType === "struct", "local declaration type positions must keep struct semantic highlighting");
+  assert(requiresWorldSpaceToken?.tokenType === "macro", "conditional REQUIRES_* identifiers must semantic-highlight as macros");
+  assert(requiresViewDirToken?.tokenType === "macro", "conditional REQUIRES_* identifiers must semantic-highlight as macros");
+  assert(directMacroToken?.tokenType === "macro", "direct external macro identifiers must semantic-highlight even when not UPPER_SNAKE_CASE");
+}
+
+async function testMergedSemanticContextSupportsOverlayAndDiagnostics(): Promise<void> {
+  const fileId = "Tests/MergedSemanticContext.hlsl";
+  const bridgeFileId = "Tests/BridgeOverlay.hlsl";
+  const store = new IndexStore();
+  const config = createConfig({
+    files: [
+      { fileId, language: "hlsl", lineCount: MERGED_SEMANTIC_CONTEXT_SOURCE.split("\n").length },
+      { fileId: bridgeFileId, language: "hlsl", lineCount: 1 },
+    ],
+  });
+  config.domains.type.symbols = [
+    createTypeSymbol({
+      fileId: bridgeFileId,
+      line: 1,
+      name: "BridgeOnlyType",
+      kind: "struct",
+      detail: "struct",
+    }),
+  ];
+  config.domains.macro.symbols = [
+    createMacroSymbol({
+      fileId: bridgeFileId,
+      line: 1,
+      name: "BridgeOnlyMacro",
+    }),
+  ];
+  store.configure(config);
+  store.setExternalMacros(["DirectMacroOnly"]);
+  openCompositeDocument({
+    store,
+    fileId,
+    source: MERGED_SEMANTIC_CONTEXT_SOURCE,
+  });
+  store.setAppliedAnalysisOverlay(fileId, {
+    extraReachableFileIds: [bridgeFileId],
+  });
+
+  const tokens = await resolveSemanticTokens(store, fileId);
+  const bridgeTypeLine = findLineContaining(MERGED_SEMANTIC_CONTEXT_SOURCE, "BridgeOnlyType bridgeValue;");
+  const bridgeMacroLine = findLineContaining(MERGED_SEMANTIC_CONTEXT_SOURCE, "#if defined(BridgeOnlyMacro)");
+  const directMacroLine = findLineContaining(MERGED_SEMANTIC_CONTEXT_SOURCE, "#if defined(DirectMacroOnly)");
+  const bridgeTypeToken = findSemanticToken({
+    source: MERGED_SEMANTIC_CONTEXT_SOURCE,
+    tokens: tokens.tokens,
+    line: bridgeTypeLine,
+    name: "BridgeOnlyType",
+  });
+  const bridgeMacroToken = findSemanticToken({
+    source: MERGED_SEMANTIC_CONTEXT_SOURCE,
+    tokens: tokens.tokens,
+    line: bridgeMacroLine,
+    name: "BridgeOnlyMacro",
+  });
+  const directMacroToken = findSemanticToken({
+    source: MERGED_SEMANTIC_CONTEXT_SOURCE,
+    tokens: tokens.tokens,
+    line: directMacroLine,
+    name: "DirectMacroOnly",
+  });
+
+  assert(bridgeTypeToken?.tokenType === "struct", "bridge-only reachable type names must semantic-highlight through merged overlay truth");
+  assert(bridgeMacroToken?.tokenType === "macro", "bridge-only reachable macro names must semantic-highlight through merged overlay truth");
+  assert(directMacroToken?.tokenType === "macro", "direct macro settings must semantic-highlight through merged macro truth");
+
+  const diagnostics = provideDiagnostics(store, fileId);
+  const undefinedBridgeType = diagnostics.find((item) => item.message.includes("BridgeOnlyType"));
+  const undefinedBridgeMacro = diagnostics.find((item) => item.message.includes("BridgeOnlyMacro"));
+  const undefinedDirectMacro = diagnostics.find((item) => item.message.includes("DirectMacroOnly"));
+  assert(!undefinedBridgeType, "diagnostics must share merged type truth with semantic highlighting");
+  assert(!undefinedBridgeMacro, "diagnostics must share merged overlay macro truth with semantic highlighting");
+  assert(!undefinedDirectMacro, "diagnostics must share merged direct-macro truth with semantic highlighting");
 }
 
 function testIncludeAwareConditionalVariantSelection(): void {
@@ -983,13 +1293,16 @@ async function main(): Promise<void> {
   testUnknownBranchDoesNotLeakDefines();
   await testIncludeAwareDerivedDefineTruth();
   await testPreciseIncludeSensitiveConditionalResolvesDeterministically();
+  await testSemanticTokensPreserveTypePositionStructClassification();
+  await testSemanticTokensHybridAggressiveStructAndMacroHighlighting();
+  await testMergedSemanticContextSupportsOverlayAndDiagnostics();
   testIncludeAwareConditionalVariantSelection();
   testCompositeCycleSafety();
   testCompositeActualDemandMetadataTracksOnlyRequiredIncludes();
   testPersistedPreciseSnapshotRoundtripAndInvalidationContract();
   testPersistedPreciseSnapshotCorruptionDetection();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=17\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=20\n");
 }
 
 void main().catch((error) => {

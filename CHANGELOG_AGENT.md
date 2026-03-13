@@ -5,6 +5,25 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Hardened semantic highlighting parity around one shared worker semantic core without moving semantic tokens onto the strict interactive path:
+  - `worker/semantic/request-context.ts` now exposes one merged semantic type/macro context that layers reachable current/open documents, project-domain symbols, analysis-overlay reachable files/documents, current active defines, direct external macros, and bridge `extraMacros`
+  - `worker/resolver/semantic-token-resolver.ts` now reads that merged context for type/macro classification, while `worker/resolver/semantic-tokens/classification.ts` centralizes declaration/use/type-position/directive-macro/binding fallback rules instead of leaving them scattered across ad-hoc local stages
+  - `worker/providers/diagnostics.ts` now consumes the same merged type/macro truth as semantic highlighting, so diagnostics cannot drift behind direct-macro or bridge-only type/macro visibility
+  - `tools/check-intellisense-preprocess.fixture.ts` now covers struct declaration names (`Attributes`, `Varyings`), function-parameter types (`Varyings`, `InputData`), local declaration type positions (`VertexPositionInputs`), conditional macro names (`REQUIRES_*`), direct-macro-only mixed-case identifiers, and bridge-only type/macro visibility plus diagnostics parity
+  - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, and the runtime source checker so the canonical rule is now `shared semantic core + separate semantic-token execution policy`
+
+- Restored stronger semantic coloring parity with hover/F12 for type positions after the visible-presentation refactor:
+  - `worker/resolver/semantic-token-resolver.ts` now resolves likely type-position identifiers through the shared worker primary-target path before falling back to known-name heuristics, so struct/type winners already visible to hover/F12 can also promote the same token to `struct` / `type` semantic coloring
+  - semantic use-site token classification now resolves `use.targetId` across local document symbols, open include documents, overlay symbols, and project-symbol-store fallback by `symbolId`, instead of assuming every semantic use target lives in the current document only
+  - `worker/resolver/semantic-tokens/scanner.ts` now adds one neutral identifier fallback pass for ordinary non-preprocessor code lines, so parser token omissions do not silently drop semantic classification opportunities for declarations like `VertexPositionInputs inputData;`
+  - `tools/check-intellisense-preprocess.fixture.ts` now covers type-position struct coloring across global declaration, return-type, and local declaration positions
+
+- Hardened staged visible semantic-token commits against project hydration/reconfigure drift:
+  - `PreparedVisiblePreprocessPresentation` now carries `projectConfigEpoch`
+  - `bootstrap/preprocess-presentation-controller.ts` now stamps staged visible semantic-token packages with the current project epoch and drops them if the epoch changes before commit
+  - `bootstrap/monaco-provider-registry.ts` now rejects prepared semantic-token packages once `projectConfigEpoch` changes before provider consumption, so weaker pre-hydration/pre-reconfigure staged tokens cannot survive a later project-symbol refresh
+  - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, and the source checker so this staged semantic-token stale-drop rule is canonical
+
 - Centralized visible current-file preprocess presentation commit ownership to remove split repaint lanes:
   - added `bootstrap/preprocess-presentation-controller.ts` as the single owner of visible-file presentation epochs, staged semantic-token/inactive-range commits, follow-up defer markers, and stale-epoch drops
   - `bootstrap/precise-snapshot-sync.ts` now reports `snapshot applied / defer / commit` intent into that controller instead of directly repainting the current file

@@ -5,17 +5,22 @@ import { createQueryEngine, type QueryEngine } from "../semantic/query-engine";
 import { getLexicalContextAtPosition } from "../semantic/text-mask";
 import { resolveIdentifierBinding } from "./type-resolver";
 import { WeightedTokenAccumulator } from "./semantic-tokens/accumulator";
+import {
+  classifyBindingFallbackToken,
+  classifyDeclarationSymbol,
+  classifyDirectiveMacroToken,
+  classifyFallbackTypeToken,
+  classifyResolvedTypeTarget,
+  classifySemanticUseTarget,
+  shouldAttemptResolvedTypeClassification,
+} from "./semantic-tokens/classification";
 import { TOKEN_MODIFIERS, TOKEN_TYPES, PRECEDENCE, type ScannedToken, type WeightedToken } from "./semantic-tokens/model";
 import { scanDocumentTokens } from "./semantic-tokens/scanner";
 import {
   clampTokenRange,
   fallbackTokenTypeFromHint,
-  isConditionalPreprocessorLine,
-  isLikelyPreprocessorMacroIdentifier,
   isPreprocessorLine,
-  symbolTokenType,
   tokenFromSymbol,
-  tokenTypeFromBindingDeclKind,
 } from "./semantic-tokens/utilities";
 
 type BranchModifierFn = (line: number, input?: string[]) => string[];
@@ -31,7 +36,7 @@ type DeclarationStageParams = {
 };
 
 type SemanticUseStageParams = DeclarationStageParams & {
-  symbolById: Map<string, ViewerV2Symbol>;
+  resolveSymbolById: (symbolId: string | null) => ViewerV2Symbol | null;
 };
 
 type DegradedStageParams = {
@@ -58,6 +63,14 @@ type TypeFallbackStageParams = {
   attachBranchModifier: BranchModifierFn;
 };
 
+type ResolvedTypeStageParams = {
+  engine: QueryEngine;
+  scannedTokens: ScannedToken[];
+  knownTypeNames: ReadonlySet<string>;
+  addToken: TokenSink;
+  attachBranchModifier: BranchModifierFn;
+};
+
 type BindingStageParams = {
   engine: QueryEngine;
   scannedTokens: ScannedToken[];
@@ -79,6 +92,7 @@ function applyDeclarationTokens(params: DeclarationStageParams): void {
     if (lexicalSet.has(lowered)) continue;
     if (isPreprocessorLine(doc.lines[symbol.range.start.line - 1] || "")) continue;
     if (isMaskedByLexicalContext(symbol.range.start.line, symbol.range.start.col)) continue;
+    if (!classifyDeclarationSymbol(symbol)) continue;
     const token = tokenFromSymbol(symbol, PRECEDENCE.declaration, doc.lines[symbol.range.start.line - 1] || "");
     if (!token) continue;
     addToken(withBranchModifier(token, attachBranchModifier));
@@ -86,16 +100,16 @@ function applyDeclarationTokens(params: DeclarationStageParams): void {
 }
 
 function applySemanticUseTokens(params: SemanticUseStageParams): void {
-  const { doc, lexicalSet, symbolById, addToken, attachBranchModifier, isMaskedByLexicalContext } = params;
+  const { doc, lexicalSet, resolveSymbolById, addToken, attachBranchModifier, isMaskedByLexicalContext } = params;
   for (const use of doc.semanticIr.uses) {
     if (use.useKind === "definition") continue;
-    const target = use.targetId ? symbolById.get(use.targetId) : null;
+    const target = resolveSymbolById(use.targetId || null);
     if (!target) continue;
     const lowered = target.name.toLowerCase();
     if (lexicalSet.has(lowered)) continue;
     if (isPreprocessorLine(doc.lines[use.range.start.line - 1] || "")) continue;
     if (isMaskedByLexicalContext(use.range.start.line, use.range.start.col)) continue;
-    const tokenType = symbolTokenType(target);
+    const tokenType = classifySemanticUseTarget(target);
     if (!tokenType) continue;
     const clamped = clampTokenRange(
       doc.lines[use.range.start.line - 1] || "",
@@ -147,17 +161,46 @@ function applyMacroHighlightTokens(params: MacroStageParams): void {
     });
   }
   for (const token of preprocessorTokens) {
-    if (!isConditionalPreprocessorLine(token.lineText)) continue;
-    const lowered = token.lowered;
-    if (lowered === "if" || lowered === "elif" || lowered === "ifdef" || lowered === "ifndef" || lowered === "defined") {
-      continue;
-    }
-    if (!knownMacroNames.has(lowered) && !isLikelyPreprocessorMacroIdentifier(token.name)) continue;
+    if (!classifyDirectiveMacroToken(token, knownMacroNames)) continue;
     addToken({
       line: token.line,
       startCol: token.startCol,
       length: token.length,
       tokenType: "macro",
+      tokenModifiers: attachBranchModifier(token.line, []),
+      precedence: PRECEDENCE.read,
+    });
+  }
+}
+
+function applyResolvedTypeTokens(params: ResolvedTypeStageParams): void {
+  const { engine, scannedTokens, knownTypeNames, addToken, attachBranchModifier } = params;
+  const primaryTargetCache = new Map<string, ViewerV2Symbol | null>();
+
+  for (const token of scannedTokens) {
+    if (token.callLike) continue;
+    const position = { line: token.line, col: token.startCol + 1 };
+    const context = engine.getContext(position);
+    if (!shouldAttemptResolvedTypeClassification({
+      contextKind: context.kind,
+      hint: token.hint,
+      lowered: token.lowered,
+      knownTypeNames,
+    })) continue;
+    const cacheKey = `${token.line}:${token.startCol}:${token.name}`;
+    let primaryTarget = primaryTargetCache.get(cacheKey) || null;
+    if (!primaryTargetCache.has(cacheKey)) {
+      const resolved = engine.resolvePrimaryTargetAtPosition(position, token.name);
+      primaryTarget = resolved.kind === "symbol" ? resolved.symbol : null;
+      primaryTargetCache.set(cacheKey, primaryTarget);
+    }
+    const tokenType = classifyResolvedTypeTarget(primaryTarget);
+    if (!tokenType) continue;
+    addToken({
+      line: token.line,
+      startCol: token.startCol,
+      length: token.length,
+      tokenType,
       tokenModifiers: attachBranchModifier(token.line, []),
       precedence: PRECEDENCE.read,
     });
@@ -178,9 +221,11 @@ function applyTypeFallbackTokens(params: TypeFallbackStageParams): void {
     // Promotion-only rule: unresolved call-like identifiers should keep lexical function-style color.
     if (token.callLike) continue;
     if (!knownTypeNames.has(token.lowered)) continue;
-    const tokenType = knownStructTypeNames.has(token.lowered)
-      ? "struct"
-      : (knownAliasLikeTypeNames.has(token.lowered) ? "type" : "type");
+    const tokenType = classifyFallbackTypeToken(
+      token.lowered,
+      knownStructTypeNames,
+      knownAliasLikeTypeNames,
+    ) || "type";
     addToken({
       line: token.line,
       startCol: token.startCol,
@@ -255,7 +300,7 @@ function applyBindingClassificationTokens(params: BindingStageParams): void {
       declKind = resolveIdentifierBinding(engine.requestContext, token.name, token.line, identifierResolverContext).binding?.declKind || null;
       bindingDeclKindCache.set(bindingKey, declKind);
     }
-    const tokenType = tokenTypeFromBindingDeclKind(declKind);
+    const tokenType = classifyBindingFallbackToken(declKind);
     if (!tokenType) continue;
     addToken({
       line: token.line,
@@ -284,15 +329,16 @@ export async function resolveSemanticTokens(
   }
   await control?.yieldCheckpoint("semantic-tokens:engine-ready");
   const doc = engine.doc;
-  const { reachableTypeBuckets, reachableMacroNames } = engine.requestContext;
+  const { mergedSemanticContext } = engine.requestContext;
   const lexicalSet = store.getLexicalSet();
-  const knownTypeNames = reachableTypeBuckets.allNames;
-  const knownStructTypeNames = reachableTypeBuckets.structNames;
-  const knownAliasLikeTypeNames = reachableTypeBuckets.aliasOrCbufferNames;
-  const knownMacroNames = reachableMacroNames;
-  const symbolById = new Map(doc.symbols.map((symbol) => [symbol.symbolId, symbol]));
+  const knownTypeNames = mergedSemanticContext.typeBuckets.allNames;
+  const knownStructTypeNames = mergedSemanticContext.typeBuckets.structNames;
+  const knownAliasLikeTypeNames = mergedSemanticContext.typeBuckets.aliasOrCbufferNames;
+  const knownMacroNames = mergedSemanticContext.macroNames;
   const lexicalContextCache = new Map<string, ReturnType<typeof getLexicalContextAtPosition>>();
   const accumulator = new WeightedTokenAccumulator();
+  const localOrReachableSymbolById = new Map<string, ViewerV2Symbol>();
+  const projectSymbolByIdCache = new Map<string, ViewerV2Symbol | null>();
 
   const attachBranchModifier: BranchModifierFn = (line, input = []) => {
     const out = [...input];
@@ -307,6 +353,28 @@ export async function resolveSemanticTokens(
     return context.inLineComment || context.inBlockComment || context.inString;
   };
   const addToken: TokenSink = (token) => accumulator.add(token);
+  for (const symbol of doc.symbols) {
+    localOrReachableSymbolById.set(symbol.symbolId, symbol);
+  }
+  for (const openDoc of engine.requestContext.openIncludeDocuments) {
+    for (const symbol of openDoc.symbols) {
+      localOrReachableSymbolById.set(symbol.symbolId, symbol);
+    }
+  }
+  for (const [symbolId, symbol] of engine.requestContext.analysisOverlay.overlaySymbolsById) {
+    localOrReachableSymbolById.set(symbolId, symbol);
+  }
+  const resolveSymbolById = (symbolId: string | null): ViewerV2Symbol | null => {
+    if (!symbolId) return null;
+    const local = localOrReachableSymbolById.get(symbolId);
+    if (local) return local;
+    if (projectSymbolByIdCache.has(symbolId)) {
+      return projectSymbolByIdCache.get(symbolId) || null;
+    }
+    const resolved = store.getProjectSymbolById(symbolId) || null;
+    projectSymbolByIdCache.set(symbolId, resolved);
+    return resolved;
+  };
   const { scannedTokens, preprocessorTokens } = scanDocumentTokens({
     doc,
     lexicalSet,
@@ -325,7 +393,7 @@ export async function resolveSemanticTokens(
     applySemanticUseTokens({
       doc,
       lexicalSet,
-      symbolById,
+      resolveSymbolById,
       addToken,
       attachBranchModifier,
       isMaskedByLexicalContext,
@@ -344,6 +412,13 @@ export async function resolveSemanticTokens(
     scannedTokens,
     preprocessorTokens,
     knownMacroNames,
+    addToken,
+    attachBranchModifier,
+  });
+  applyResolvedTypeTokens({
+    engine,
+    scannedTokens,
+    knownTypeNames,
     addToken,
     attachBranchModifier,
   });

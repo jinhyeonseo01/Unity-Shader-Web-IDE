@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-13
-spec_version: 22
+spec_version: 23
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -267,11 +267,11 @@ Activation:
     - when that follow-up is already guaranteed for the visible current file, the runtime may defer the current-file semantic-token/inactive-range repaint for the incomplete snapshot and keep the previous visible presentation until the follow-up strict snapshot is ready
     - while that defer is active, diagnostics-driven current-file inactive-range refresh must also stay deferred so a publish from the incomplete snapshot cannot temporarily clear the previous inactive presentation before the follow-up commit lands
     - visible current-file commits are staged and atomic at the presentation layer:
-      - prepare semantic tokens and inactive ranges against the current `fileId + analysisKey + docVersion + presentationEpoch`
+      - prepare semantic tokens and inactive ranges against the current `fileId + analysisKey + docVersion + presentationEpoch + projectConfigEpoch`
       - write the staged semantic tokens into the cache
       - apply inactive ranges
       - fire one semantic-token invalidate for the visible model
-      - drop stale staged packages instead of partially repainting the wrong visible epoch
+      - drop stale staged packages instead of partially repainting the wrong visible epoch or reusing a pre-hydration semantic-token package after project symbol/config changes
   - both best-effort and strict-complete continuation must remain exact-missing only and must not widen back to blanket raw-closure fallback
   - if strict-complete continuation stops because no newly primeable `missingRequiredSourceFileIds` remain or the strict round cap is hit, the best-effort snapshot may remain installed but the file must not be treated as strict-ready
   - best-effort proactive warm-up is scoped to the currently active file:
@@ -439,6 +439,13 @@ Contract:
 - Worker reparses the file immediately.
 - Selected preprocess mode is applied during parse.
 - Active-file diagnostics and semantic tokens use that same truth.
+- Semantic tokens and diagnostics must also share one merged type/macro context on top of that preprocess truth:
+  - reachable current/open documents
+  - project-domain symbols
+  - applied analysis-overlay reachable files/documents
+  - current active defines plus persisted external macro settings
+  - bridge overlay `extraMacros`
+- That merged context is semantic-core state only; semantic tokens must not trigger strict navigation gates, bridge safe-query fallbacks, or replay/retry orchestration.
 
 ### 8.2 Precision Toggle
 
@@ -458,6 +465,7 @@ Contract:
 - Worker injects those macros as initial active defines.
 - Open documents are reparsed under the new macro environment.
 - Diagnostics, semantic inactive tokens, and inactive-branch ranges must all observe the same updated truth source.
+- Conditional macro highlighting should observe that same merged macro truth, including direct external macro state and analysis-overlay `extraMacros`, before falling back to purely lexical `UPPER_SNAKE_CASE` heuristics.
 - If the busy popup becomes visible during this recompute, it should show the cumulative analysis-step counter immediately from `0` before later worker progress notifications update it.
 
 ### 8.4 Interactive Accuracy Routing by Trigger
