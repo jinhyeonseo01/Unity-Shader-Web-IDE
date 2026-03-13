@@ -517,12 +517,14 @@ export async function runRuntimeContractChecks(repoRoot) {
     projectSymbolHydrationControllerSource.includes("projectSymbolRefreshFailed")
       && projectSymbolHydrationControllerSource.includes("projectSymbolLastFailureKind")
       && projectSymbolHydrationControllerSource.includes("servedTreeMismatch")
+      && bootstrapSource.includes('getViewerV2Text(nextState.locale, "loading.popup.projectDetail")')
+      && i18nEnSource.includes('"loading.popup.projectDetail"')
       && symbolIndexLoaderSource.includes("loadProjectSymbolsWithCache")
       && symbolIndexLoaderSharedSource.includes("servedTreeMismatch")
       && symbolIndexLoaderCheckpointSource.includes("checkpoint")
       && symbolIndexLoaderCacheSource.includes("caches.open")
       && symbolIndexLoaderTransportSource.includes("fetch"),
-    "project symbol hydration must stay split across controller plus loader shared/checkpoint/cache/transport helpers",
+    "project symbol hydration must stay split across controller plus loader shared/checkpoint/cache/transport helpers, and the popup contract must describe the semantic-highlighting accuracy upgrade path explicitly",
   );
 
   assertSourceOrder(

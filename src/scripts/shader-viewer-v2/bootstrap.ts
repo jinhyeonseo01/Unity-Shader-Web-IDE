@@ -740,7 +740,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
         LOADING_POPUP_OWNER_PROJECT_SYMBOLS,
         {
           title: getViewerV2Text(nextState.locale, "loading.popup.projectTitle"),
-          detail: getViewerV2Text(nextState.locale, "layout.loading.detail"),
+          detail: getViewerV2Text(nextState.locale, "loading.popup.projectDetail"),
         },
       );
     },

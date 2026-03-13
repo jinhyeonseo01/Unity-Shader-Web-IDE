@@ -5,6 +5,11 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Clarified the loading-popup/status UX for background semantic-highlighting accuracy upgrades without adding a duplicate popup owner:
+  - kept `project-symbols` as the existing owner for background project symbol hydration
+  - updated popup/status copy so that hydration is explicitly presented as the work that improves semantic highlighting, hover, and go-to-definition accuracy in the background
+  - kept the runtime structure unchanged: no separate semantic-token popup lane was added because project-symbol hydration is already the underlying async upgrade path
+
 - Performed a runtime-spec structure pass so the docs are easier to learn from as a system rather than as accumulated implementation notes:
   - added `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` as the reader-oriented lifecycle companion for startup, file-open, live-update, visible-presentation, and interactive request flow
   - narrowed `INTELLISENSE_V2_SPEC.md` back toward stable contracts/ownership/invariants by moving the detailed runtime walkthrough out of the main contract doc

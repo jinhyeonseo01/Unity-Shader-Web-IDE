@@ -237,6 +237,7 @@ Monaco Main Thread
   - highlight-settings controls stay disabled while that sync is in flight
   - the shared popup should expose animated loading feedback plus a throttled cumulative analysis-step counter while precise highlight analysis is recomputing
   - the shared popup surface is owner-scoped and stack-based: project-symbol hydration and highlight-analysis each own at most one card, cards may coexist, and one owner cannot dismiss another owner's card
+  - the `project-symbols` owner is also the user-facing indicator for background semantic-highlighting accuracy upgrades driven by project symbol hydration; the popup copy should make that connection explicit instead of presenting project symbols as an unrelated background task
   - the shared popup stack should be right-docked inside the IDE shell instead of top-centered so cards stay clear of the editor hover band and the right scrollbar gutter
 - Highlight-settings popover stays interactive while the pointer is over it:
   - wheel/click inside the popover must not dismiss it

@@ -67,6 +67,7 @@ status: ready
     - domain index chunk paths now point at the same build subtree instead of the retired flat `viewer-v2/domains/*.json` root
     - localhost `http://127.0.0.1:4327/ide/` no longer shows the `심볼 로드 실패 · 인텔리센스 제한됨` first-load banner after regeneration/reload
     - the remaining local console noise on that repro is the known `404 /api/site-counter`, not project-symbol hydration failure
+  - the `project-symbols` loading-popup owner now explicitly represents the background semantic-highlighting accuracy upgrade path as well, not just generic symbol hydration wording
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently

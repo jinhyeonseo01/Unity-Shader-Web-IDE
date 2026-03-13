@@ -46,6 +46,9 @@ flowchart LR
    - if a file is selected, it calls `editorDocumentController.openFile(...)`
    - otherwise the `code` page falls back to Quick Start and non-code pages stay page-only
 5. Background project-symbol hydration is scheduled last so boot finishes before the longer symbol-loading flow begins.
+6. That hydration path is also the background semantic-highlighting accuracy upgrade for the active file:
+   - it should surface through the owner-scoped loading popup stack as the `project-symbols` card
+   - the popup copy should explicitly connect the task to semantic highlighting, hover, and go-to-definition accuracy
 
 ## 5. Active File Lifecycle
 

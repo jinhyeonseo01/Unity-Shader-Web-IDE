@@ -167,6 +167,6 @@ export function buildLoadingPopupContent(
     progress.totalBytes > 0 ? ` · ${formatCompactBytes(progress.loadedBytes)} / ${formatCompactBytes(progress.totalBytes)}` : "";
   const chunksLabel =
     progress.totalChunks > 0 ? ` · chunks ${progress.loadedChunks}/${progress.totalChunks}` : "";
-  const detail = `${progress.message || getViewerV2Text(locale, "loading.popup.defaultMessage")}${chunksLabel}${bytesLabel}`;
+  const detail = `${progress.message || getViewerV2Text(locale, "loading.popup.projectDetail")}${chunksLabel}${bytesLabel}`;
   return { title, detail };
 }
