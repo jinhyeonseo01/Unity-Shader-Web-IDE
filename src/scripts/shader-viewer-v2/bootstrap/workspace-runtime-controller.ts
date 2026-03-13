@@ -61,7 +61,7 @@ export type WorkspaceRuntimeControllerDeps = {
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: OpenFileFn;
   loadFilePayload: LoadFilePayloadFn;
-  syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
+  refreshWorkspaceIncludeGraph: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   renderTabStrip: () => void;
   renderFilesList: (activeFileId: string | null) => void;
@@ -139,6 +139,7 @@ export function createWorkspaceRuntimeController(
   });
   const sync = createWorkspaceRuntimeSyncController(state, {
     openFile: deps.openFile,
+    refreshWorkspaceIncludeGraph: () => deps.refreshWorkspaceIncludeGraph(state),
     renderTabStrip: deps.renderTabStrip,
     renderFilesList: deps.renderFilesList,
     syncActiveFileQueryParam: deps.syncActiveFileQueryParam,
@@ -153,7 +154,7 @@ export function createWorkspaceRuntimeController(
     setStatus: deps.setStatus,
     openFile: deps.openFile,
     loadFilePayload: deps.loadFilePayload,
-    syncIncludeGraphToWorker: deps.syncIncludeGraphToWorker,
+    refreshWorkspaceIncludeGraph: deps.refreshWorkspaceIncludeGraph,
     triggerFileDownload: deps.triggerFileDownload,
     activateWorkspacePageForEditing: deps.activateWorkspacePageForEditing,
     finalizeWorkspaceMutation: (options) => sync.finalizeWorkspaceMutation(options),
@@ -330,7 +331,7 @@ export function createWorkspaceRuntimeController(
     safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, "code"));
     safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, "edit"));
 
-    await deps.syncIncludeGraphToWorker(state);
+    await deps.refreshWorkspaceIncludeGraph(state);
     await sync.syncVirtualWorkspaceRuntime({
       removedFileIds: removedVirtualFileIds,
       ignoreOpenFileFailure: true,

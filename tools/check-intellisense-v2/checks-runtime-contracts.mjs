@@ -28,6 +28,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts",
+  "src/scripts/shader-viewer-v2/state/virtual-workspace-state.ts",
   "src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/monaco-provider-registry.ts",
@@ -53,6 +54,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/i18n-text-en.ts",
   "src/scripts/shader-viewer-v2/ui/layout.ts",
   "src/scripts/shader-viewer-v2/ui/layout-markup.ts",
+  "src/scripts/shader-viewer-v2/workspace/file-templates.ts",
   "src/scripts/shader-viewer-v2/workspace/file-prompts.ts",
   "src/scripts/shader-viewer-v2/highlight-macro-controls.ts",
   "src/scripts/shader-viewer-v2/ls/protocol.ts",
@@ -152,6 +154,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts"];
   const workspaceRuntimeMutationsSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts"];
+  const virtualWorkspaceStateSource =
+    sources["src/scripts/shader-viewer-v2/state/virtual-workspace-state.ts"];
   const editorDocumentControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts"];
   const monacoRegistrationControllerSource =
@@ -190,6 +194,8 @@ export async function runRuntimeContractChecks(repoRoot) {
   const loadingStatusSource = sources["src/scripts/shader-viewer-v2/viewer/loading-status.ts"];
   const i18nEnSource = sources["src/scripts/shader-viewer-v2/i18n-text-en.ts"];
   const layoutMarkupSource = sources["src/scripts/shader-viewer-v2/ui/layout-markup.ts"];
+  const workspaceFileTemplatesSource =
+    sources["src/scripts/shader-viewer-v2/workspace/file-templates.ts"];
   const workspaceFilePromptsSource =
     sources["src/scripts/shader-viewer-v2/workspace/file-prompts.ts"];
   const macroControlsSource =
@@ -518,12 +524,21 @@ export async function runRuntimeContractChecks(repoRoot) {
       && workspaceRuntimeControllerSource.includes("confirmWorkspaceDanger({")
       && workspaceRuntimeSelectionContextSource.includes("renderWorkspaceFilesPanel")
       && workspaceRuntimeSyncSource.includes("syncVirtualWorkspaceRuntime")
+      && workspaceRuntimeSyncSource.includes("await deps.refreshWorkspaceIncludeGraph();")
       && workspaceRuntimeTransferSource.includes("importWorkspaceZip")
       && workspaceRuntimeTransferSource.includes("promptWorkspaceImportExtensionsCore(")
       && workspaceRuntimeTransferSource.includes("deps.dialogApi")
+      && workspaceRuntimeTransferSource.includes("await deps.refreshWorkspaceIncludeGraph(state);")
       && workspaceRuntimeMutationsSource.includes("runWorkspaceContextAction")
+      && workspaceRuntimeMutationsSource.includes("buildWorkspaceFileTemplate(input)")
       && workspaceRuntimeMutationsSource.includes("promptWorkspaceTextInput({")
       && workspaceRuntimeMutationsSource.includes("confirmWorkspaceDanger({")
+      && virtualWorkspaceStateSource.includes('resolveUniqueFilePath(state, parent, baseName, "create")')
+      && workspaceFileTemplatesSource.includes('"LightMode" = "UniversalForwardOnly"')
+      && workspaceFileTemplatesSource.includes('"LightMode" = "DepthNormalsOnly"')
+      && workspaceFileTemplatesSource.includes("#pragma multi_compile _ _CLUSTER_LIGHT_LOOP")
+      && workspaceFileTemplatesSource.includes("GetMainLight(TransformWorldToShadowCoord(surface.positionWS))")
+      && workspaceFileTemplatesSource.includes("#pragma fragment StarterMetaFragment")
       && !workspaceRuntimeControllerSource.includes("window.confirm(")
       && !workspaceRuntimeTransferSource.includes("window.prompt(")
       && !workspaceRuntimeTransferSource.includes("window.confirm(")
@@ -533,7 +548,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && !workspaceRuntimeMutationsSource.includes("window.alert(")
       && !bootstrapSource.includes("function renderIndexPage(")
       && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime("),
-    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, and workspace actions must stay on the reusable dialog-backed flow rather than native browser prompt/confirm/alert APIs",
+    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, workspace mutations that change the virtual file set/path must refresh the include graph before open/diagnostics/highlighting continue, duplicate create collisions must auto-suffix via the virtual workspace state helper, and workspace starter templates must stay on the Unity 6 / URP 17.3 forward-only baseline instead of native browser prompt/confirm/alert APIs or deprecated shader keywords",
   );
 
   assert(

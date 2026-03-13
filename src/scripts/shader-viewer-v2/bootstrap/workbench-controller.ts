@@ -35,7 +35,7 @@ export type WorkbenchControllerDeps = {
   navigateToEntry: NavigateToEntryFn;
   applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
   applyAllKnownDiagnostics: (state: RuntimeState) => void;
-  syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
+  refreshWorkspaceIncludeGraph: (state: RuntimeState) => Promise<void>;
   requestProjectSymbolHydration: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   registerHighlightUiBindings: () => void;
@@ -84,7 +84,7 @@ export function createWorkbenchController(
     setStatus: deps.setStatus,
     openFile: deps.openFile,
     loadFilePayload: deps.loadFilePayload,
-    syncIncludeGraphToWorker: deps.syncIncludeGraphToWorker,
+    refreshWorkspaceIncludeGraph: deps.refreshWorkspaceIncludeGraph,
     triggerFileDownload: deps.triggerFileDownload,
     renderTabStrip: () => pages.renderTabStrip(),
     renderFilesList: (activeFileId) => pages.renderFilesList(activeFileId),

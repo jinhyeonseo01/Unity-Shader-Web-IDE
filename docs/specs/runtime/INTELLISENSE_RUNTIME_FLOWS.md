@@ -2,7 +2,7 @@
 title: Shader Viewer V2 Runtime Flows
 description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
 updated: 2026-03-14
-spec_version: 3
+spec_version: 4
 ---
 
 # Shader Viewer V2 Runtime Flows
@@ -91,11 +91,17 @@ flowchart LR
    - `Escape` cancels
    - initial focus goes to the first interactive control
    - close restores focus to the originating trigger when possible
-4. When bridge candidate resolution, static snapshot reads, or unopened-file worker sync needs a virtual file payload, source precedence is:
+4. Same-folder create-file collisions for the same file stem plus extension must auto-resolve to `_1`, `_2`, ... instead of failing the mutation.
+5. Any workspace mutation that changes virtual file content, path, or file-set membership must rebuild all virtual include edges and sync the worker include graph before auto-open, diagnostics, semantic highlighting, or other worker-dependent reads continue.
+6. When bridge candidate resolution, static snapshot reads, or unopened-file worker sync needs a virtual file payload, source precedence is:
    - live Monaco model
    - session snapshot
    - persisted workspace state
-5. That precedence is required so workspace `.shader` host bridge resolution, preprocess truth, and diagnostics do not drift behind the current editor state.
+7. Starter workspace templates are intentionally versioned against the vendored Unity 6 / URP 17.3 package source:
+   - `.shader`: forward-only baseline with `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, and `Meta`
+   - `.shader`: uses `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
+   - `.hlsl`: starts from `Core.hlsl` + `Lighting.hlsl` and a main-light helper using `GetMainLight(TransformWorldToShadowCoord(...))`
+8. That precedence is required so workspace `.shader` host bridge resolution, preprocess truth, and diagnostics do not drift behind the current editor state.
 
 ## 6. Visible Current-File Presentation Flow
 

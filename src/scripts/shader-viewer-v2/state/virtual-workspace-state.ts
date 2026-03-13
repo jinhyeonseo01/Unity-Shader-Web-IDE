@@ -222,7 +222,7 @@ function resolveUniqueFilePath(
   state: VirtualWorkspaceState,
   parentPath: string,
   filename: string,
-  mode: "copy" | "move" | "rename",
+  mode: "copy" | "create" | "move" | "rename",
   excludeFileId?: string,
 ): string {
   const parent = normalizeFolderPath(parentPath);
@@ -591,8 +591,7 @@ export function createVirtualFile(
   if (!baseName) return { ok: false, reason: "File name is empty." };
   const parent = normalizeFolderPath(parentPath || state.selectedFolderPath || state.rootPath);
   if (!state.folders.has(parent)) return { ok: false, reason: "Parent folder does not exist." };
-  const fullPath = normalizeFilePath(`${parent}/${baseName}`);
-  if (state.fileIdByPath.has(fullPath)) return { ok: false, reason: "File already exists." };
+  const fullPath = resolveUniqueFilePath(state, parent, baseName, "create");
   const file = createFileRecord(state, fullPath, initialSource);
   return { ok: true, file };
 }

@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-14
-spec_version: 71
+spec_version: 72
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -652,7 +652,7 @@ Additional internal notification payload contracts:
   - virtual `.shader` files must participate in host-bridge candidate collection
   - virtual HLSL-family files must participate in manual HLSL bridge candidate collection
   - virtual include edges must merge into the runtime include graph used by both workers
-  - virtual file edits must rebuild include-graph state and resync both workers before interactive reads depend on that context
+  - virtual file edits and any workspace mutation that changes virtual file content, path, or file-set membership must rebuild include-graph state and resync both workers before auto-open, diagnostics, semantic highlighting, or other interactive reads depend on that context
   - unopened/static virtual payload reads must prefer source in this order:
     - live Monaco model
     - session snapshot
@@ -663,6 +663,7 @@ Additional internal notification payload contracts:
 - On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
 - Workspace create/rename/delete/reset/import-extension actions must flow through the reusable modal-backed dialog system behind `workspace/file-prompts.ts`; browser-native `prompt`, `confirm`, and `alert` are not part of the supported workspace mutation path.
+- Same-folder workspace create-file collisions for identical filename + extension must auto-resolve to `name_1.ext`, `name_2.ext`, ... instead of failing the mutation.
 - `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.
 - Code-route export downloads the current file bytes, while Workspaces export downloads a ZIP assembled from the current virtual workspace file set.
 - Workbench page navigation, Copy Link restore, and route/share transitions must derive URLs from `window.location.origin` / the current host; local runtime validation on `localhost` must not jump to the canonical production origin.
@@ -735,7 +736,11 @@ Additional internal notification payload contracts:
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
-- Workspace new-file `.shader` templates should include Unity 6 URP baseline LightMode passes: `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`.
+- Workspace new-file `.shader` templates should target the vendored Unity 6 / URP 17.3 forward-only baseline:
+  - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
+  - `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
+  - built-in helper includes for `ShadowCasterPass.hlsl`, `DepthOnlyPass.hlsl`, `DepthNormalsPass.hlsl`, and `UniversalMetaPass.hlsl`
+- Workspace new-file `.hlsl` templates should start from current URP helper includes (`Core.hlsl`, `Lighting.hlsl`) and demonstrate main-light evaluation through `GetMainLight(TransformWorldToShadowCoord(...))`.
 - Workspace new-file include-oriented templates (`.hlsl`, `.hlsli`, `.cginc`) should emit include guards (`#ifndef/#define/#endif`) to reduce duplicate declaration conflicts on repeated include chains.
 - Workspace include resolution supports relative paths between virtual files.
 - Workspace include literal definition should also resolve to viewer/project files via include-literal fallback matching.

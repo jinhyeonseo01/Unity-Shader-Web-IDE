@@ -31,6 +31,7 @@ export type WorkspaceRuntimeSyncController = {
 
 type WorkspaceRuntimeSyncDeps = {
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
+  refreshWorkspaceIncludeGraph: () => Promise<void>;
   renderTabStrip: () => void;
   renderFilesList: (activeFileId: string | null) => void;
   syncActiveFileQueryParam: (fileId: string | null) => void;
@@ -267,6 +268,7 @@ export function createWorkspaceRuntimeSyncController(
   ): Promise<void> {
     persistVirtualWorkspaceState(state.virtualWorkspace);
     if (options.syncOptions) {
+      await deps.refreshWorkspaceIncludeGraph();
       await syncVirtualWorkspaceRuntime(options.syncOptions);
     } else if (options.refreshFilesListOnly) {
       deps.renderFilesList(state.documentState.currentFileId);

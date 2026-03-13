@@ -5,6 +5,17 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Hardened workspace file creation + startup templates around the current URP baseline and the real worker-sync contract:
+  - same-folder workspace create-file collisions for identical filename + extension now auto-resolve to `_1`, `_2`, ... through the shared virtual-workspace unique-path helper instead of failing
+  - workspace mutations that change virtual file content/path/file-set now rebuild all virtual include edges and resync the include graph before auto-open, diagnostics, or semantic highlighting continue
+  - workspace ZIP import and reset now follow that same include-graph refresh contract instead of syncing workers against stale virtual include edges
+  - refreshed workspace starter templates against the vendored `Packages/com.unity.render-pipelines.universal/package.json` baseline (`version: 17.3.0`, `unity: 6000.3`)
+  - `.shader` starter now uses `UniversalForwardOnly`, `DepthNormalsOnly`, `_CLUSTER_LIGHT_LOOP`, vertex-light/shadow-coordinate helpers, built-in Shadow/Depth/DepthNormals/Meta helper passes, and a non-conflicting custom meta fragment entrypoint
+  - `.hlsl` starter now uses `Core.hlsl` + `Lighting.hlsl` with a main-light helper based on `GetMainLight(TransformWorldToShadowCoord(...))`
+  - added `tools/check-fixtures/check-workspace-file-templates.fixture.ts`
+  - added `tools/checks/check-workspace-file-templates.mjs`
+  - wired the new workspace/template regression check into `pnpm check:intellisense-v2`
+
 - Refactored and documented the visible semantic request flow while fixing the stuck semantic-highlighting popup that could survive file switches / `F12` navigation even after semantic tokens had already finished:
   - `VisibleSemanticTokenRequestState` now uses explicit request identity/descriptor state plus `lifecycle: "pending" | "settled"` instead of relying on ad-hoc controller-side mutation
   - `preprocess-presentation-state.ts` now owns request creation, identity mismatch checks, fast-visible -> commit-visible upgrade, settle, detach/background demotion, background reuse, and visible-owner identity rebind

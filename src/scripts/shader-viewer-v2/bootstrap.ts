@@ -742,7 +742,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     navigateToEntry: (_state, entry, options) => requireMountedEditorDocumentController().navigateToEntry(entry, options),
     applyEditorModeState,
     applyAllKnownDiagnostics: () => requireMountedEditorDocumentController().applyAllKnownDiagnostics(),
-    syncIncludeGraphToWorker,
+    refreshWorkspaceIncludeGraph: async (nextState) => {
+      rebuildAllVirtualIncludeEdges(nextState);
+      await syncIncludeGraphToWorker(nextState);
+    },
     requestProjectSymbolHydration: () => projectSymbolHydrationController
       ? projectSymbolHydrationController.requestProjectSymbolHydration()
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),

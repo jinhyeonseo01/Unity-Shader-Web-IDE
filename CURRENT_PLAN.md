@@ -167,6 +167,9 @@ status: ready
   - worker request-context now derives bridge-aware ancestor prefix visibility and ranking from those chains, so deep include files can resolve pre-include declarations/macros from ancestor files consistently across hover, definition, references, and completion
 - Workspace IntelliSense alignment is now explicitly treated as stable:
   - virtual `.shader` / HLSL files already flow through bridge candidate collection, merged include graph, worker project config, and live document sync
+  - same-folder workspace create-file collisions now auto-resolve to `_N` suffixes instead of failing exact-path duplicates
+  - workspace mutations that change virtual file content/path/file-set now rebuild all virtual include edges and resync workers before auto-open, diagnostics, or semantic highlighting continue
+  - workspace starter `.shader` / `.hlsl` templates now align with the vendored Unity 6 / URP 17.3 forward-only helper baseline
   - `상세 설정 > 일반 > 워크스페이스 데이터 > 초기화` now clears workspace-only runtime/persisted state (virtual files, workspace tabs/nav/session, virtual-file bridge settings, selection/clipboard) without touching symbol cache, macro/highlight settings, or generated project data
   - workspace reset now treats post-reset fallback viewer-file reopen as best-effort, so a later outline/highlight/open-file failure does not surface as a false reset failure after workspace state has already been cleared
 - Schema 4.0 symbol identity is now explicitly documented as one protocol family across runtime and generation specs:

@@ -1,5 +1,20 @@
 # DECISIONS
 
+## 2026-03-14 - Workspace file creation collisions must auto-suffix, and workspace file-set mutations are include-graph refresh boundaries
+
+- Status: Accepted
+- Context: workspace create-file still failed on exact same-folder filename + extension collisions even though copy/move/rename already resolved those cases by suffixing. The red-squiggle-on-new-template regression also showed that some workspace mutation paths were persisting/opening files before the virtual include graph had been fully rebuilt and resynced to the workers, so a refresh could appear to "fix" the file even though the runtime had already finished the visible open path. At the same time, the starter `.shader` / `.hlsl` templates still needed to be reviewed against the vendored URP `17.3.0` package under Unity `6000.3`.
+- Decision:
+  - create-file collisions in the same folder for the same filename + extension now resolve by appending `_N` through the shared virtual-workspace unique-path helper instead of returning a duplicate-path failure
+  - any workspace mutation that changes virtual file content, path, or file-set membership must rebuild all virtual include edges and sync the include graph to both workers before auto-open, diagnostics, or semantic highlighting continue
+  - keep starter templates aligned with the vendored Unity 6 / URP 17.3 package source:
+    - `.shader`: forward-only baseline using `UniversalForwardOnly`, `DepthOnly`, `DepthNormalsOnly`, `_CLUSTER_LIGHT_LOOP`, and built-in helper passes
+    - `.hlsl`: `Core.hlsl` + `Lighting.hlsl` baseline with a main-light helper based on `GetMainLight(TransformWorldToShadowCoord(...))`
+- Consequences:
+  - creating `Assets/Foo.hlsl` repeatedly now yields `Foo.hlsl`, `Foo_1.hlsl`, `Foo_2.hlsl`, ... without user intervention
+  - new/localized/imported/renamed/moved/copied/reset workspace files no longer rely on a browser refresh to make the worker include graph catch up with the currently visible virtual file set
+  - the default workspace starter stays intentionally smaller than full URP Lit parity, but it now matches current pass names/keywords and avoids deprecated forward-plus assumptions
+
 ## 2026-03-13 - Workspace dialogs are reusable modal flows and workspace bridge payloads must prefer live editor source
 
 - Status: Accepted

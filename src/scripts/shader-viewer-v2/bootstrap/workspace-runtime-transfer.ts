@@ -56,7 +56,7 @@ type WorkspaceRuntimeTransferDeps = {
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
   loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
-  syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
+  refreshWorkspaceIncludeGraph: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   activateWorkspacePageForEditing: (fileId?: string) => boolean;
   finalizeWorkspaceMutation: (
@@ -321,7 +321,7 @@ export function createWorkspaceRuntimeTransferController(
     }
 
     persistVirtualWorkspaceState(state.virtualWorkspace);
-    await deps.syncIncludeGraphToWorker(state);
+    await deps.refreshWorkspaceIncludeGraph(state);
     deps.renderFilesList(importedIds[0] || state.documentState.currentFileId);
     await deps.openFile(state, importedIds[0]);
     deps.setStatus(state, deps.text(state, "status.workspace.import.done", {
