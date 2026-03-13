@@ -325,7 +325,7 @@ export function createHighlightPreprocessController(
       if (currentFileId) {
         await analysis.applyAnalysisBridgeSettingsForFile(currentFileId, createDefaultAnalysisBridgeSettings());
       }
-      analysis.setHighlightSettingsActiveTab("general");
+      analysis.setHighlightSettingsActiveTab("analyzer");
       analysis.setHighlightSettingsMacroActiveTab("presets");
       deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.completed"));
     } catch (error) {

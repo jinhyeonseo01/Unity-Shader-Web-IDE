@@ -5,6 +5,12 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Changed the detailed-settings top-level tab default to analyzer-first without changing reopen semantics:
+  - `runtime-state-factories.ts` now initializes `highlightSettingsActiveTab` as `analyzer`
+  - reopening the popover still preserves the current in-memory tab choice instead of forcing analyzer every time
+  - `resetDetailedSettingsToDefaults()` now returns the active tab to `분석기`, matching the new default
+  - updated `INTELLISENSE_V2_SPEC.md`, `CURRENT_PLAN.md`, and the source checker so the analyzer-first default plus reset contract stay explicit
+
 - Replaced fragmented bridge-ambiguity definition fallbacks with one worker-owned safe bridge query shared by strict `F12` and `Shift+F12`:
   - `strict-navigation-readiness.ts` now centralizes bridge ambiguity safe-query eligibility and splits trace-only veto detail into `bridge-warming` vs `bridge-ambiguous`
   - `strict-navigation-controller.ts` no longer re-implements worker visibility semantics through root-context include-closure filters plus same-file-only filters; it now issues at most one precise `bridgeSafetyMode: "safe-under-bridge-ambiguity"` query under the current overlay when root precise is already strict-complete but bridge readiness alone is blocking

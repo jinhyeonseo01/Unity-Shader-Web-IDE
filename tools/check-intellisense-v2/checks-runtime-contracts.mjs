@@ -215,13 +215,14 @@ export async function runRuntimeContractChecks(repoRoot) {
       && highlightControllerSource.includes("registerWorkerListeners")
       && highlightControllerSource.includes("clearProjectSymbolCachesFromUi")
       && highlightControllerSource.includes("resetDetailedSettingsToDefaults")
+      && highlightControllerSource.includes('analysis.setHighlightSettingsActiveTab("analyzer");')
       && highlightUiSource.includes("createHighlightPreprocessUi")
       && highlightUiSource.includes("renderAnalysisBridgeControls")
       && highlightUiSource.includes("renderHighlightMacroControls")
       && highlightUiAnalyzerSource.includes("renderAnalysisBridgeControls")
       && highlightUiMacrosSource.includes("renderHighlightMacroControls")
       && highlightMacroStateSource.includes("persistHighlightMacroSettings"),
-    "highlight settings runtime must stay split across controller, composition root, analyzer UI, macros UI, and shared macro-state helpers",
+    "highlight settings runtime must stay split across controller, composition root, analyzer UI, macros UI, and shared macro-state helpers, and reset must restore the analyzer-first tab default",
   );
 
   assertSourceOrder(

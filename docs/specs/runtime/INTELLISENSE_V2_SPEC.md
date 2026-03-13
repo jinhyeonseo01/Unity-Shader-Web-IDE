@@ -118,6 +118,8 @@ Monaco Main Thread
   - inactive-branch range dimming preference
   - external macro presets/custom toggles
 - The highlight-settings popover is now tabbed:
+  - the session-initial default active tab is `분석기`
+  - reopening the popover must preserve the current in-memory tab choice from the same session instead of force-resetting to the default on every open
   - `일반` keeps preprocess precision, dimming, and cache controls
   - `일반` ends with one bottom maintenance section made of three standard setting rows (`설명 + 우측 액션 버튼`):
     - `심볼 캐시`
@@ -125,7 +127,7 @@ Monaco Main Thread
     - `설정`
   - `심볼 캐시 삭제` must clear the browser symbol chunk cache plus hydration checkpoint, then immediately request project-symbol hydration again
   - `하이라이트 캐시 삭제` keeps clearing persisted precise preprocess snapshots plus in-memory highlight-analysis caches
-  - `설정 초기화` restores the general highlight toggles, current-file analyzer bridge settings, and macro preset selection to defaults
+  - `설정 초기화` restores the general highlight toggles, current-file analyzer bridge settings, and macro preset selection to defaults, and returns the active top-level tab to the default `분석기`
   - `분석기` owns per-file host/pass bridge controls plus analyzer-scoped macro controls for standalone `.hlsl` interpretation
   - the analyzer macro area is a nested `매크로` section with two subtabs:
     - `프리셋`: preset select plus JSON export/import

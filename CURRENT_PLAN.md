@@ -73,6 +73,7 @@ status: ready
   - hover, definition, and references now share one worker-level primary-target selection path, so include targets, type/directive positions, and callable overload winners are chosen through the same query-session entrypoint before feature-specific formatting/collection
 - Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
   - highlight settings popover is now split into `일반` and `분석기` tabs
+  - the session-initial detailed-settings default now opens on `분석기`, while later reopen still preserves the user's current in-memory tab selection and `설정 초기화` returns to `분석기`
   - `분석기` now persists per-file bridge settings (`hostShaderFileId`, `hostProgramBlockId`, `manualExtraFileIds`) and lets users choose a host `.shader`, accept auto-inferred program scope, or add/remove manual supplement `.hlsl` files
   - `bootstrap/analysis-context-bridge.ts` now derives one bridge-aware `AnalysisContextOverlay` with structured `hostContext`, extra reachable files, and extra macros
   - bridge settings/runtime ownership is now split so `analysis-bridge-settings.ts` owns default/normalize/resolve, `analysis-context-bridge-candidates.ts` owns host/manual candidate discovery plus include-chain collection, and `analysis-context-bridge-derive.ts` owns ranking/common-chain/macro/overlay helpers while `analysis-context-bridge.ts` stays the public facade

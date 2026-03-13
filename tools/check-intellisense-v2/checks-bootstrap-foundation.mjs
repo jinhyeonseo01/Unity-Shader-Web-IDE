@@ -101,10 +101,15 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       "export function createRuntimeModelState",
       "export function createProjectSymbolState",
       "export function createHighlightSettingsState",
+      'highlightSettingsActiveTab: "analyzer" as const',
       "export function createPreprocessRuntimeState",
       "export function createWorkspaceUiState",
     ],
     "runtime-state-factories.ts must own runtime-state slice construction helpers",
+  );
+  assert(
+    !runtimeStateFactoriesSource.includes('highlightSettingsActiveTab: "general" as const'),
+    "highlight settings must initialize on the analyzer tab by default",
   );
 
   assertIncludesAll(
