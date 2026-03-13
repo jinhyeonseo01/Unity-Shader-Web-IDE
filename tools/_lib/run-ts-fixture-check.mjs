@@ -1,13 +1,9 @@
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import ts from "typescript";
-
-export function resolveRepoRootFromTool(importMetaUrl) {
-  const scriptDir = path.dirname(fileURLToPath(importMetaUrl));
-  return path.resolve(scriptDir, "..");
-}
+export { resolveRepoRootFromTool } from "./tool-paths.mjs";
 
 function formatTypescriptDiagnostics(repoRoot, diagnostics) {
   const host = {

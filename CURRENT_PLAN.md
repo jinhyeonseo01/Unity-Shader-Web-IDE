@@ -61,7 +61,7 @@ status: ready
   - refresh failure after one successful install now keeps the previously installed project-symbol snapshot active instead of clearing the index/UI state immediately
   - generated `viewer-v2` publish now uses a stable live root with build-specific subtrees and manifest-last commit, so hydration should see either the previous complete tree or the next complete manifest-advertised tree
   - generator `buildVersion` is now run-unique (`generatedAt` full ISO timestamp with milliseconds) instead of minute precision
-  - `pnpm check:intellisense-v2` now includes `tools/check-symbol-index-loader.mjs`, which synthetically exercises invalid-cache eviction, resumable checkpoint reuse, stale same-build chunk fallback, mixed-build abort, and progress ordering
+  - `pnpm check:intellisense-v2` now includes `tools/checks/check-symbol-index-loader.mjs`, which synthetically exercises invalid-cache eviction, resumable checkpoint reuse, stale same-build chunk fallback, mixed-build abort, and progress ordering
   - served-tree mismatch hardening is now verified on localhost:
     - `viewer-v2/manifest.json` now advertises build-specific subtree paths under `viewer-v2/builds/<encoded-buildVersion>/**`
     - domain index chunk paths now point at the same build subtree instead of the retired flat `viewer-v2/domains/*.json` root
@@ -82,7 +82,12 @@ status: ready
     - `PreparedVisiblePreprocessPresentation` now carries `projectConfigEpoch`
     - Monaco prepared-token consumption must reject staged visible packages once `projectConfigEpoch` changes before they are consumed, so weaker pre-hydration semantic tokens cannot survive a later project-symbol/config refresh
 - Canonical runtime specs are now reorganized around the recent runtime ownership boundaries instead of pure changelog accumulation:
-  - `INTELLISENSE_V2_SPEC.md` now gives visible current-file presentation its own runtime-flow subsection and groups highlighting rules by `settings/truth selection`, `shared semantic core`, `semantic-token policy`, and `diagnostics/range consumers`
+  - `SPEC_INDEX.md` now acts as a real reader entrypoint with question-based spec routing and recommended reading order
+  - Shader Viewer runtime docs are now intentionally split between:
+    - `INTELLISENSE_RUNTIME_FLOWS.md` for lifecycle/interaction flow
+    - `INTELLISENSE_V2_SPEC.md` for stable contracts and invariants
+    - `PREPROCESS_TRUTH_SPEC.md` for preprocess-specific truth/caches/consumers
+  - `INTELLISENSE_RUNTIME_FLOWS.md` now owns the detailed startup/open/update/interactive walkthrough, while `INTELLISENSE_V2_SPEC.md` stays focused on stable contracts and grouped highlighting policy
   - `PREPROCESS_TRUTH_SPEC.md` now separates visible presentation ownership from raw preprocess execution and names the shared semantic core explicitly
   - `PROJECT_STRUCTURE.md` now groups `bootstrap/**` and worker modules by ownership area instead of one long flat list
 - Safe cleanup tranche for the viewer shell is now landed without changing public imports, DOM contracts, or localized text behavior:
@@ -92,7 +97,7 @@ status: ready
 - Tooling check harness clutter is now reduced without changing public `pnpm check:*` entrypoints:
   - TypeScript-backed runtime fixtures now live under `tools/check-fixtures/**` instead of the `tools/` root
   - repeated temp-tsconfig compile/emit/import logic now lives in `tools/_lib/run-ts-fixture-check.mjs`
-  - root `tools/check-*.mjs` runners stay as stable entrypoints, but now act as thinner orchestrators over the shared fixture harness
+  - runner entrypoints now live under `tools/checks/check-*.mjs`, while acting as thinner orchestrators over the shared fixture harness
 - Reference graph runtime ownership is now split without changing `/ide/graph` route behavior or URL contracts:
   - `src/scripts/reference-graph/reference-graph.ts` now stays a thin bootstrap facade over:
     - `reference-graph-runtime-types.ts`
@@ -136,7 +141,7 @@ status: ready
 - Schema 4.0 identity hardening is now landed without changing public field names, public optionality, or schema version:
   - runtime parser and fallback generator now assign macro `signatureHash` at symbol creation time, so macro call refs persist the same `resolvedOverloadKey === signatureHash` contract as other callable symbols
   - runtime parser and fallback generator now drop `call` refs when the resolved target is non-callable instead of serializing misleading variable-call links for constructor/cast-like syntax
-  - `tools/check-intellisense-v2.mjs` now validates `symbolKey` coverage across all persisted symbol domains and enforces callable-call invariants against the aggregated `symbolId` space
+  - `tools/checks/check-intellisense-v2.mjs` now validates `symbolKey` coverage across all persisted symbol domains and enforces callable-call invariants against the aggregated `symbolId` space
   - `tools/verify-shader-viewer-index-v2.mjs` now validates binding/file cross-links plus denylisted runtime-only synthetic namespaces in persisted `viewer-v2/**`
   - regenerated checked-in `book/public/generated/**/viewer-v2/**` outputs now populate macro-call overload mirrors and remove non-callable call anomalies without changing wire shape
 - IDE highlight settings now expose real external macro controls in the toolbar popover:
@@ -210,7 +215,7 @@ status: ready
     - `routing.ts` now stays the public facade over:
       - `routing-locale.ts`
       - `routing-help-docs.ts`
-    - `tools/check-intellisense-v2.mjs` is now a thin orchestration entrypoint over:
+    - `tools/checks/check-intellisense-v2.mjs` is now a thin orchestration entrypoint over:
       - `tools/check-intellisense-v2/assertions.mjs`
       - `tools/check-intellisense-v2/load-sources.mjs`
       - `tools/check-intellisense-v2/checks-bootstrap-foundation.mjs`
@@ -260,18 +265,18 @@ status: ready
   - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts` owns request dispatch, cancellation, and snapshot-first interactive wrappers
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts` owns document parse/materialization, shared open/update upsert, refresh, and precise snapshot apply
   - `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts` owns diagnostics cache/queue/publish behavior and inactive-range queries
-  - `pnpm check:intellisense-v2` now includes `tools/check-ls-worker.mjs`, which synthetically exercises the extracted router/controller behavior
+  - `pnpm check:intellisense-v2` now includes `tools/checks/check-ls-worker.mjs`, which synthetically exercises the extracted router/controller behavior
 - Interactive and precise workers now share narrow control-plane helpers without changing their contracts:
   - `src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts` is the single source of truth for highlight-analysis progress reporter creation/publication/tracking/flush and the precise-progress adapter
   - `src/scripts/shader-viewer-v2/worker/worker-document-shared.ts` is the single source of truth for CRLF normalization, include-graph lookup, language fallback, and stale-version ignore rules
   - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts` and `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts` now consume those helpers instead of carrying duplicated local control-plane rules
-  - `pnpm check:intellisense-v2` now includes `tools/check-precise-worker.mjs`, which exercises the precise worker control plane plus the extracted shared helper semantics
+  - `pnpm check:intellisense-v2` now includes `tools/checks/check-precise-worker.mjs`, which exercises the precise worker control plane plus the extracted shared helper semantics
 - Parser/preprocess helper extraction is now landed without changing worker/runtime contracts:
   - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts` is now the stable parser facade over `hlsl-parser-shared.ts`, `hlsl-parser-signatures.ts`, `hlsl-parser-declarations.ts`, and `hlsl-parser-usage.ts`
   - `src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor.ts` is now the stable preprocess facade over `directive-program-cache.ts`, `define-table.ts`, and `directive-evaluator.ts`
   - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts` now delegates reachable-source hash building/cache ownership to `reachable-source-fingerprint.ts` while keeping persisted-snapshot orchestration unchanged
   - the parser facade now reads as explicit phases (`top-level scan -> brace diagnostic -> usage refs -> definition refs`) instead of one long mixed pass, and the composite preprocess facade now uses an explicit evaluation session object instead of a closure-local recursive flow
-  - `pnpm check:intellisense-v2` now includes `tools/check-hlsl-parser.mjs`, which synthetically exercises multiline signature parsing, qualifier-heavy declarations, struct/cbuffer field extraction, usage resolution, and brace-imbalance diagnostics
+  - `pnpm check:intellisense-v2` now includes `tools/checks/check-hlsl-parser.mjs`, which synthetically exercises multiline signature parsing, qualifier-heavy declarations, struct/cbuffer field extraction, usage resolution, and brace-imbalance diagnostics
 - Precise-mode definition navigation now re-syncs the active document snapshot into the interactive worker before applying a computed precise preprocess snapshot:
   - this prevents `applyPrecisePreprocessSnapshot` from being skipped on version/source-hash mismatch during `F12` / context-menu definition navigation after the user-visible precise wait path
   - interactive precise snapshot apply now validates against the live document source hash rather than ShaderLab router AST hashes, so `.shader` host navigation can complete under precise mode
@@ -284,7 +289,7 @@ status: ready
   - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts` stays the low-level repair layer for canonical live-model lookup, URI-to-file reconciliation, tracked-model repair, and disposal
   - `RuntimeState.modelState = { byFileId, fileIdByUri, versionByFileId }` is now the dedicated internal model slice, and other controllers consume helper/controller APIs instead of raw map access
   - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts` is now limited to open/navigation, worker-sync fan-out, diagnostics/token refresh, and outline/status orchestration
-  - `pnpm check:intellisense-v2` now includes `tools/check-model-lifecycle.mjs`, which exercises canonical-model recovery, URI-map repair, disposed-model cleanup, and repaired live-snapshot capture with a synthetic runtime fixture
+  - `pnpm check:intellisense-v2` now includes `tools/checks/check-model-lifecycle.mjs`, which exercises canonical-model recovery, URI-map repair, disposed-model cleanup, and repaired live-snapshot capture with a synthetic runtime fixture
 - Workbench/share navigation is now same-host safe during local runtime validation:
   - `workbench-pages-session.ts` and `workbench-pages-actions.ts` now build route/share URLs from the current window origin, so localize/copy-link/page navigation stay on `localhost` instead of jumping to the canonical site origin
 - Workspace ZIP export is restored:
@@ -322,7 +327,7 @@ status: ready
     - `비활성 전처리 및 동작 흐리게 표시`: semantic inactive token dimming
     - `비활성 브랜치 구간 흐리게 표시`: Monaco range decoration dimming for whole inactive regions, including lexical-only text
   - project-symbol loading and highlight-analysis loading now share the same spinner-based loading surface
-- `pnpm check:intellisense-v2` now includes a runtime preprocess regression harness (`tools/check-intellisense-preprocess.mjs`) covering:
+- `pnpm check:intellisense-v2` now includes a runtime preprocess regression harness (`tools/checks/check-intellisense-preprocess.mjs`) covering:
   - taken `#elif defined(...)` line truth
   - nested derived `#define` propagation
   - selected conditional macro variants such as `SAMPLE_SHADOWMASK`
@@ -357,7 +362,7 @@ status: ready
   - `bootstrap/preprocess-analysis-controller.ts` is now a thin facade over `interactive-accuracy-router.ts`, `preprocess-overlay-state.ts`, `preprocess-task-queue.ts`, and `precise-snapshot-sync.ts`
   - `bootstrap/monaco-registration-controller.ts` is now a thin facade over `interactive-request-executor.ts`, `strict-navigation-controller.ts`, `progressive-interaction-controller.ts`, `monaco-provider-registry.ts`, and `monaco-editor-actions.ts`
   - `worker/semantic/query-engine.ts` is now the stable facade over `worker/semantic/interactive-query-session.ts`
-  - `tools/check-intellisense-v2.mjs` now source-checks those module boundaries so future latency work stays inside the extracted modules
+  - `tools/checks/check-intellisense-v2.mjs` now source-checks those module boundaries so future latency work stays inside the extracted modules
 - Runtime tracing on include-heavy files now shows the dominant hover/F12 latency is still root precise warm-up cost, not base query-engine resolution:
   - `LitForwardPass.hlsl` -> `GetWorldSpaceNormalizeViewDir(...)` returns fast hover data quickly, but precise readiness still widens to raw transitive include closure work
 - Precise warm-up and hidden overlay churn reduction is now landed without changing Monaco-facing behavior or generated schema:

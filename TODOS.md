@@ -76,7 +76,7 @@
   - `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`
   - `tools/generate-shader-viewer-index-v2.mjs`
   - `tools/verify-shader-viewer-index-v2.mjs`
-  - `tools/check-intellisense-v2.mjs`
+- `tools/checks/check-intellisense-v2.mjs`
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
   - `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md`
 - Current status:
@@ -161,7 +161,7 @@
 - Repeated temp-tsconfig compile/emit/import logic is now shared through `tools/_lib/run-ts-fixture-check.mjs`.
 - Validation:
   - `pnpm check:intellisense-v2`
-  - `node tools/check-project-symbol-hydration.mjs`
+  - `node tools/checks/check-project-symbol-hydration.mjs`
   - `pnpm build`
 
 ### 2026-03-13 - Closed the hidden overlay / queue-pressure reassessment on the canonical repro
@@ -188,11 +188,11 @@
 - `runtime-state.ts` is now a stable facade over `runtime-state-types.ts`, `runtime-state-factories.ts`, and `runtime-state-include-literals.ts`.
 - `settings.ts` is now a stable facade over `settings-editor.ts`, `settings-highlight.ts`, and `settings-analysis-bridge.ts`.
 - `routing.ts` is now a stable facade over `routing-locale.ts` and `routing-help-docs.ts`.
-- `tools/check-intellisense-v2.mjs` is now a thin entrypoint over the new `tools/check-intellisense-v2/**` helper modules, and the foundation checks for `runtime-state/settings/routing` are now contract-oriented instead of layout-sensitive.
+- `tools/checks/check-intellisense-v2.mjs` is now a thin entrypoint over the new `tools/check-intellisense-v2/**` helper modules, and the foundation checks for `runtime-state/settings/routing` are now contract-oriented instead of layout-sensitive.
 - Validation:
-  - `node tools/check-intellisense-v2.mjs`
-  - `node tools/check-ls-worker.mjs`
-  - `node tools/check-hlsl-parser.mjs`
+  - `node tools/checks/check-intellisense-v2.mjs`
+  - `node tools/checks/check-ls-worker.mjs`
+  - `node tools/checks/check-hlsl-parser.mjs`
   - `pnpm build`
 
 Completed history was intentionally trimmed from `TODOS.md`. Refer to `CHANGELOG_AGENT.md` for earlier landed work details.

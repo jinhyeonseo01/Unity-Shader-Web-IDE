@@ -133,7 +133,7 @@ function printHelp() {
   console.log("Cloudflare Pages limits checker");
   console.log("");
   console.log("Usage:");
-  console.log("  node tools/check-cloudflare-pages-limits.mjs [options]");
+  console.log("  node tools/checks/check-cloudflare-pages-limits.mjs [options]");
   console.log("");
   console.log("Options:");
   console.log("  --dir <path>                 Build output directory (default: dist)");

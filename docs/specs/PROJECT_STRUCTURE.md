@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-13
-spec_version: 22
+spec_version: 23
 ---
 
 # Project Structure Spec
@@ -198,6 +198,7 @@ This document keeps only the information needed to understand project architectu
 - `/ide/docs` help content is sourced from the `ideHelpDocs` Astro content collection and preloaded as a server-built `ViewerHelpCatalog` JSON payload with compiled HTML.
 - `/ide/docs` compiled help HTML is sanitized before it is serialized into `ViewerHelpCatalog` and before the client mounts it through `innerHTML`.
 - Canonical spec: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Dedicated runtime-flow companion spec: `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md`
 - Dedicated preprocess-flow companion spec: `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
 - Dedicated docs/content/render/search companion spec: `docs/specs/platform/DOCS_PIPELINE_SPEC.md`
 
@@ -228,11 +229,11 @@ This document keeps only the information needed to understand project architectu
 - v2 viewer JSON: `tools/generate-shader-viewer-index-v2.mjs`
 - v2 verify: `tools/verify-shader-viewer-index-v2.mjs`
 - runtime/source verification:
-  - `tools/check-intellisense-v2.mjs`
+  - `tools/checks/check-intellisense-v2.mjs`
   - `tools/check-intellisense-v2/**`
   - `tools/check-fixtures/**`
-  - `tools/check-ls-worker.mjs`
-  - `tools/check-hlsl-parser.mjs`
+  - `tools/checks/check-ls-worker.mjs`
+  - `tools/checks/check-hlsl-parser.mjs`
 - Unity language catalog: `tools/collect-unity-language-catalog.mjs`
 - Package fallback policy: `docs/specs/generation/PACKAGE_FALLBACK_POLICY.md`
 
@@ -253,6 +254,11 @@ This document keeps only the information needed to understand project architectu
   - runtime: `docs/specs/runtime/**`
   - generation: `docs/specs/generation/**`
   - platform/infrastructure: `docs/specs/platform/**`
+- Runtime reader path:
+  - `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md`: startup/open/update/interactive flow
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`: stable runtime ownership/protocol/highlighting/schema contract
+  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`: branch truth / precise preprocess / cache behavior
+  - `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`: `/ide/graph` runtime only
 - Operational runbooks:
   - `docs/runbooks/**`
 - Compatibility pointers:

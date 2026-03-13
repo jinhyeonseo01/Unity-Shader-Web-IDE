@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-13
-spec_version: 24
+spec_version: 25
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -18,6 +18,7 @@ spec_version: 24
   - inactive-branch range dimming
   - diagnostics and branch-sensitive filtering
 - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` remains the top-level runtime contract.
+- `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` is the reader-oriented lifecycle companion for startup/open/update/interactive sequencing.
 - This spec is the detailed companion document for preprocess flow, invariants, data shape, and feature integration.
 
 ## 2. Scope
@@ -82,9 +83,9 @@ This spec does not cover:
 - Visual presentation:
   - `src/styles/shader-viewer-v2.css`
 - Regression harness:
-  - `tools/check-intellisense-preprocess.mjs`
+  - `tools/checks/check-intellisense-preprocess.mjs`
   - `tools/check-fixtures/check-intellisense-preprocess.fixture.ts`
-  - `tools/check-hlsl-parser.mjs`
+  - `tools/checks/check-hlsl-parser.mjs`
   - `tools/check-fixtures/check-hlsl-parser.fixture.ts`
 
 ## 4. Core Concepts
@@ -166,7 +167,7 @@ This prevents stale cases where a taken `#elif` body is active but the `#elif de
 ## 5. Execution Flow
 
 This section records preprocess-specific flow only.  
-The broader startup/open/update ordering for the modularized `bootstrap/**` runtime lives in `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`.
+The broader startup/open/update ordering for the modularized `bootstrap/**` runtime lives in `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md`, while `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` remains the contract-level runtime spec.
 
 ```mermaid
 flowchart TD
@@ -660,7 +661,7 @@ The canonical regression path is:
 
 This must cover preprocess-specific runtime checks through:
 
-- `tools/check-intellisense-preprocess.mjs`
+- `tools/checks/check-intellisense-preprocess.mjs`
 
 Minimum scenario coverage:
 
@@ -674,6 +675,7 @@ Minimum scenario coverage:
 
 ## 14. Relationship to the Main Runtime Spec
 
+- Use `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` first when the task is to understand runtime sequencing or feature flow.
 - Use `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` for the overall Shader Viewer v2 runtime contract.
 - Use this document when the task specifically touches:
   - branch truth flow

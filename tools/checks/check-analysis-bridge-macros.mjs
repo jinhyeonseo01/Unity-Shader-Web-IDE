@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { compileAndRunTsFixture } from "./_lib/run-ts-fixture-check.mjs";
+import { compileAndRunTsFixture } from "../_lib/run-ts-fixture-check.mjs";
+import { resolveRepoRootFromTool } from "../_lib/tool-paths.mjs";
 
 export async function runAnalysisBridgeMacroChecks(repoRoot) {
   await compileAndRunTsFixture({
@@ -11,8 +12,7 @@ export async function runAnalysisBridgeMacroChecks(repoRoot) {
 }
 
 async function main() {
-  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-  const repoRoot = path.resolve(scriptDir, "..");
+  const repoRoot = resolveRepoRootFromTool(import.meta.url);
   await runAnalysisBridgeMacroChecks(repoRoot);
 }
 

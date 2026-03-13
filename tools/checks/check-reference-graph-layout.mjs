@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolveRepoRootFromTool } from "../_lib/tool-paths.mjs";
 import {
   getVersionDirRegex,
   listVersionDirs,
   loadGeneratedPipelineConfig,
   sortVersionDirNames,
   toPosixPath,
-} from "./_lib/generated-pipeline-config.mjs";
+} from "../_lib/generated-pipeline-config.mjs";
 
 // V2 hint: deterministic offline layout/force comparison for v1 vs v2 quality regression checks.
 const MAX_GRAPH_NODES = 1000;
@@ -1040,8 +1040,7 @@ function printMetricBlock(label, metrics) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-  const repoRoot = path.resolve(scriptDir, "..");
+  const repoRoot = resolveRepoRootFromTool(import.meta.url);
   const config = await loadGeneratedPipelineConfig(repoRoot);
   const publicGeneratedRoot = path.join(repoRoot, config.publicGeneratedRoot);
 

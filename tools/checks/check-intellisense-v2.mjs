@@ -1,17 +1,16 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { runAnalysisBridgeMacroChecks } from "./check-analysis-bridge-macros.mjs";
+import { resolveRepoRootFromTool } from "../_lib/tool-paths.mjs";
 import {
   formatResultLine,
   listGeneratedVersions,
   verifyGeneratedVersion,
-} from "./check-intellisense-v2/checks-generated-manifest.mjs";
-import { runBootstrapFoundationChecks } from "./check-intellisense-v2/checks-bootstrap-foundation.mjs";
-import { runRuntimeContractChecks } from "./check-intellisense-v2/checks-runtime-contracts.mjs";
+} from "../check-intellisense-v2/checks-generated-manifest.mjs";
+import { runBootstrapFoundationChecks } from "../check-intellisense-v2/checks-bootstrap-foundation.mjs";
+import { runRuntimeContractChecks } from "../check-intellisense-v2/checks-runtime-contracts.mjs";
 
 async function main() {
-  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-  const repoRoot = path.resolve(scriptDir, "..");
+  const repoRoot = resolveRepoRootFromTool(import.meta.url);
   const generatedRoot = path.join(repoRoot, "book", "public", "generated");
   const versionDirs = await listGeneratedVersions(generatedRoot);
   if (versionDirs.length === 0) {

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolveRepoRootFromTool } from "../_lib/tool-paths.mjs";
 
 const SCAN_ROOTS = [
   "src/pages",
@@ -69,8 +69,7 @@ async function walkFiles(dirPath, basePath, out) {
 }
 
 async function main() {
-  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-  const repoRoot = path.resolve(scriptDir, "..");
+  const repoRoot = resolveRepoRootFromTool(import.meta.url);
   const files = [];
 
   for (const scanRoot of SCAN_ROOTS) {

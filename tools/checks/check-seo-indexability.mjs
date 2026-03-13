@@ -10,7 +10,7 @@ import {
   getSeoRoutePolicy,
   normalizeExactRoutePath,
   normalizeRoutePath,
-} from "./_lib/seo-route-policy.mjs";
+} from "../_lib/seo-route-policy.mjs";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");

@@ -1,5 +1,19 @@
 # DECISIONS
 
+## 2026-03-13 - Runtime specs are split into reader-oriented flows and contract-oriented companions
+
+- Status: Accepted
+- Context: the recent Shader Viewer/runtime work left `INTELLISENSE_V2_SPEC.md` accurate but increasingly hard to use as the first learning document because lifecycle walkthroughs, ownership maps, and low-level contracts were all accumulating in one place. That made the specs comprehensive but less effective as a way to quickly understand the project's actual runtime behavior.
+- Decision:
+  - keep `INTELLISENSE_V2_SPEC.md` as the main contract document for ownership boundaries, route surface, schema/RPC, highlighting policy, and invariants
+  - add `INTELLISENSE_RUNTIME_FLOWS.md` as the reader-oriented lifecycle companion for startup, file-open, live update, visible presentation, and interactive request flow
+  - keep `PREPROCESS_TRUTH_SPEC.md` as the preprocess-specific companion instead of merging it back into the main runtime spec
+  - make `SPEC_INDEX.md` explicitly guide readers through `structure -> flow -> contract -> preprocess/reference-graph companion` instead of acting only as a flat file list
+- Consequences:
+  - new readers can understand runtime behavior faster without losing access to the full contract details
+  - contract specs can stay stable and compact while lifecycle docs absorb flow-oriented explanation
+  - future spec maintenance should prefer sharpening document boundaries over appending more mixed-purpose sections to the main runtime spec
+
 ## 2026-03-13 - Close the IDE help duplicate-id item only on fresh repro, not speculative fixes
 
 - Status: Accepted

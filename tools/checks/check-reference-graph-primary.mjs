@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolveRepoRootFromTool } from "../_lib/tool-paths.mjs";
 import {
   getVersionDirRegex,
   listVersionDirs,
   loadGeneratedPipelineConfig,
   sortVersionDirNames,
   toPosixPath,
-} from "./_lib/generated-pipeline-config.mjs";
+} from "../_lib/generated-pipeline-config.mjs";
 
 const MAX_GRAPH_NODES = 1000;
 const SHARED_SECTOR_ID = "__shared__";
@@ -747,8 +747,7 @@ function formatNumber(value, digits = 3) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-  const repoRoot = path.resolve(scriptDir, "..");
+  const repoRoot = resolveRepoRootFromTool(import.meta.url);
   const config = await loadGeneratedPipelineConfig(repoRoot);
   const publicGeneratedRoot = path.join(repoRoot, config.publicGeneratedRoot);
   assert(await exists(publicGeneratedRoot), `missing: ${toPosixPath(publicGeneratedRoot)}`);

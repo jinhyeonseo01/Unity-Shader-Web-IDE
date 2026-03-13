@@ -1,0 +1,173 @@
+---
+title: Shader Viewer V2 Runtime Flows
+description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
+updated: 2026-03-13
+spec_version: 1
+---
+
+# Shader Viewer V2 Runtime Flows
+
+Scope: reader-oriented runtime sequencing for `src/scripts/shader-viewer-v2/**`.  
+Non-scope: schema field definitions, low-level preprocess evaluator internals, and generation pipeline details.
+
+## 1. Purpose
+
+- This document is the first-stop runtime walkthrough for Shader Viewer v2.
+- It exists because `INTELLISENSE_V2_SPEC.md` is the stable contract document, while this file explains how the main runtime moves through startup, file open, live update, precise convergence, and interactive requests.
+- Use this document to understand runtime behavior before diving into protocol or data-contract details.
+
+## 2. Companion Map
+
+- Use `docs/specs/PROJECT_STRUCTURE.md` for the repository/runtime map.
+- Use this document for lifecycle and feature flow.
+- Use `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` for stable ownership, schema, RPC, highlighting, and invariants.
+- Use `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` for branch truth, precision modes, active define semantics, persisted preprocess cache behavior, and downstream preprocess consumers.
+
+## 3. Runtime Flow Map
+
+```mermaid
+flowchart LR
+  A["bootstrap.ts\nrouting/settings/runtime-state composition"] --> B["startup-flow.ts\nworker init + route/share/session restore"]
+  B --> C["workbench-controller\npage/session/workspace registration"]
+  B --> D["editor-document-controller\ninitial file open or Quick Start fallback"]
+  D --> E["model-lifecycle-controller\nensure live Monaco model"]
+  E --> F["editor-document-controller\noutline/status/worker sync"]
+  F --> G["preprocess-analysis-controller\nbridge state + precise warm-up + presentation handoff"]
+  G --> H["preprocess-presentation-controller\nvisible-file commit owner"]
+  F --> I["monaco-registration-controller\nproviders + commands"]
+```
+
+## 4. Bootstrap Startup Sequence
+
+1. `bootstrap.ts` resolves routing, persisted settings, preloaded help payload, and runtime state, then instantiates the controller graph.
+2. `startup-flow.ts` initializes workers, refreshes the topbar counter, restores deep-link/workspace/session state, and syncs the active workbench page before any initial file open.
+3. After route/session resolution, startup rebuilds the include graph, registers worker listeners, configures empty-project state, and registers Monaco/provider/runtime surfaces.
+4. The startup helper resolves the initial target from deep link or restored tabs:
+   - if a file is selected, it calls `editorDocumentController.openFile(...)`
+   - otherwise the `code` page falls back to Quick Start and non-code pages stay page-only
+5. Background project-symbol hydration is scheduled last so boot finishes before the longer symbol-loading flow begins.
+
+## 5. Active File Lifecycle
+
+### 5.1 Open-First File Activation
+
+1. `editor-document-controller.openFile(...)` captures current cursor state, closes transient popovers, and refreshes inactive-range decorations for the old active file before switching models.
+2. `model-lifecycle-controller.ensureModel(...)` creates or recovers the canonical live Monaco model before the active file id changes.
+3. The editor switches to the model immediately; cursor/view restoration, outline fetch, tab/workbench activation, status text, and diagnostics then run against the already-visible model.
+4. `model-lifecycle-controller` listeners are bookkeeping-only:
+   - track the canonical model
+   - update `currentFileId`
+   - refresh status/nav metadata
+   - they do not own visible highlight/preprocess activation
+5. `preprocess-analysis-controller.handleActiveFileChanged(...)` refreshes bridge state, cancels stale pending best-effort work for other files, and activates the visible-file presentation path.
+6. Open-first is normative: file visibility and reading/scrolling must not wait for precise preprocess warm-up.
+
+### 5.2 Live Document Update
+
+1. Live Monaco edits call `handleLiveModelContentChanged(...)`.
+2. The runtime marks the file stale, clears semantic/inactive caches, and debounces the actual worker update.
+3. `sendDocumentUpdate(...)` captures the live Monaco snapshot, persists current source, mirrors workspace edits when applicable, and resyncs the include graph before worker fan-out.
+4. The same snapshot is sent to the interactive LS worker and the precise-analysis worker.
+5. After sync completes, highlight/preprocess orchestration invalidates readiness and may queue a new background precise warm-up for the active file.
+6. Semantic-token invalidation is explicit for both current and hidden files; a later tab/file switch must not silently reuse stale fast tokens after a background precise apply.
+
+## 6. Visible Current-File Presentation Flow
+
+1. `preprocess-presentation-controller.ts` is the sole owner of visible current-file preprocess presentation commits.
+2. Visible activation must flow through:
+   - `editor-document-controller.openFile(...)`
+   - `preprocess-analysis-controller.handleActiveFileChanged(...)`
+   - `preprocess-presentation-controller.activateVisibleFile(...)`
+3. Visible staged commits are accepted only on the current presentation identity:
+   - `fileId`
+   - `analysisKey`
+   - `docVersion`
+   - `presentationEpoch`
+   - `projectConfigEpoch` for semantic-token packages
+4. Commit-on-ready is the visible-file rule:
+   - if a strict follow-up is guaranteed, incomplete precise repaint may stay deferred
+   - semantic tokens and inactive ranges are staged together and committed as one visible transition
+   - stale staged packages are dropped instead of partially repainting the wrong epoch
+5. Diagnostics are not a visible preprocess presentation owner:
+   - diagnostics listeners publish markers only
+   - current-file inactive-range repaint still flows through the presentation controller
+   - hidden/non-current file precise applies remain silent until a later visible activation epoch
+
+## 7. Precise Convergence and Highlighting Flow
+
+1. A newly opened file starts with immediate fast/local truth.
+2. Background precise warm-up then computes include-aware truth for the same `fileId + analysisKey`.
+3. Cold-open include-sensitive conditionals may therefore begin in neutral `unknown` and later converge to final `active/inactive`.
+4. If the proactive warm-up still ends with `requiredSourceComplete === false`, the runtime schedules one no-popup `strict-complete` follow-up for the same `fileId + analysisKey`.
+5. When that follow-up is already guaranteed for the visible current file, the runtime may keep the previous visible presentation mounted until the stricter snapshot is ready.
+6. Semantic tokens, diagnostics, and inactive-range visuals all consume the same worker-owned preprocess truth and the same merged semantic type/macro context; semantic tokens do not trigger new strict waits on their own.
+
+## 8. Interactive Accuracy and Navigation Flow
+
+1. `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` is the progressive routing gate for hover, completion, and signature help.
+2. `ensureInteractiveAccuracyReady(...)` remains the one-shot readiness path for generic definition/reference callers.
+3. Strict definition/references stage through:
+   - root precise readiness
+   - no-overlay definition seed
+   - strict include-subset overlay preparation
+   - one worker-owned safe bridge query only when root precise is already strict-complete and bridge readiness alone is blocking
+4. If enhanced accuracy is off, hover/completion/signature stay fast-path and do not schedule a precise upgrade.
+5. If enhanced accuracy is on and the file is already precise-ready for the current analysis key, those same features return immediate precise-path results.
+6. Otherwise they return immediate fast results with fallback metadata while root precise warm-up continues in background.
+7. Definition and references keep the blocking precise contract when enhanced accuracy is on:
+   - strict root readiness requires `requiredSourceComplete === true`
+   - bridge ambiguity is handled by one worker-owned safe query policy
+   - unresolved overlay-only results stay blocked under bridge ambiguity
+8. Hidden overlay target materialization stays silent by default; visible repaint remains reserved for the current file.
+
+## 9. Interactive Request/Response Flow
+
+1. Hover/completion/signature ask `beginProgressiveInteractiveAccuracy(...)` for:
+   - `immediateDecision`
+   - optional `preciseUpgradePromise`
+2. Definition/references remain one-shot to Monaco, but their internal main-thread staging is `root precise -> strict definition seed -> strict subset overlay`.
+3. `requestInteractiveLs(...)` always attaches the live `documentSnapshot` plus the request-side `interactiveAccuracy` hint.
+4. `worker/ls-worker-router.ts` materializes `documentSnapshot` first, then forwards `analysisOverlay` into the provider/resolver path and stamps the final response envelope with route metadata.
+5. If a progressive immediate decision is `fast`, Monaco may later replay the interaction with the upgraded precise payload once the background precise path finishes.
+
+```mermaid
+sequenceDiagram
+  participant Monaco as Monaco Provider
+  participant Highlight as preprocess-analysis-controller
+  participant LS as ls-client
+  participant Router as ls-worker-router
+  participant Resolver as provider/resolver
+
+  Monaco->>Highlight: beginProgressiveInteractiveAccuracy(fileId, kind, cancelToken)
+  Highlight-->>Monaco: { immediateDecision, preciseUpgradePromise? }
+  Monaco->>LS: request(fast|precise lane, { documentSnapshot, interactiveAccuracy })
+  LS->>Router: dispatch interactive request
+  Router->>Router: materialize documentSnapshot
+  Router->>Resolver: run with analysisOverlay
+  Resolver-->>Router: raw data
+  Router-->>LS: { data, meta }
+  LS-->>Monaco: envelope result
+  alt immediate route = fast and precise upgrade pending
+    Monaco-->>Monaco: show attached status overlay (pending)
+    Highlight-->>Monaco: preciseUpgradePromise resolves
+    Monaco->>LS: request(precise lane, { documentSnapshot, interactiveAccuracy })
+    LS-->>Monaco: precise envelope result
+    alt precise payload changed
+      Monaco-->>Monaco: retrigger hover/suggest/signature help and replace visible UI
+    else precise payload unchanged
+      Monaco-->>Monaco: keep current UI and flip status to precise
+    end
+  else immediate route = precise
+    Monaco-->>Monaco: show attached status overlay (precise)
+  end
+```
+
+## 10. Validation Entry Points
+
+- `pnpm build`
+- `pnpm check:intellisense-v2`
+- `tools/checks/check-intellisense-preprocess.mjs`
+- `tools/checks/check-ls-worker.mjs`
+- `tools/checks/check-hlsl-parser.mjs`
+
+Use `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md` for the local operational flow and validation sequencing.

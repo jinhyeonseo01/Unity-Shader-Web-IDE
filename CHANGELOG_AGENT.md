@@ -5,11 +5,18 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Performed a runtime-spec structure pass so the docs are easier to learn from as a system rather than as accumulated implementation notes:
+  - added `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` as the reader-oriented lifecycle companion for startup, file-open, live-update, visible-presentation, and interactive request flow
+  - narrowed `INTELLISENSE_V2_SPEC.md` back toward stable contracts/ownership/invariants by moving the detailed runtime walkthrough out of the main contract doc
+  - updated `SPEC_INDEX.md`, `PROJECT_STRUCTURE.md`, `PREPROCESS_TRUTH_SPEC.md`, and `AGENTS.md` so the runtime reader path is now explicitly `structure -> flow -> contract -> preprocess/reference-graph companion`
+
 - Reduced `tools/` check-harness clutter without changing public `pnpm check:*` entrypoints:
   - moved TypeScript-backed runtime fixtures under `tools/check-fixtures/**` so the `tools/` root no longer mixes entry runners and large synthetic fixtures in one flat list
+  - moved the remaining `check-*.mjs` runners under `tools/checks/**` so the `tools/` root now stays focused on helpers, generators, and shared harness code instead of a long flat check-runner list
   - added `tools/_lib/run-ts-fixture-check.mjs` as the shared temp-tsconfig compile/emit/import harness for fixture-backed checks
-  - updated `check-analysis-bridge-macros.mjs`, `check-hlsl-parser.mjs`, `check-intellisense-preprocess.mjs`, `check-ls-worker.mjs`, `check-model-lifecycle.mjs`, `check-precise-worker.mjs`, `check-project-symbol-hydration.mjs`, and `check-symbol-index-loader.mjs` to reuse that helper while keeping their existing command names stable
-  - updated canonical spec/state references so fixture paths now point at `tools/check-fixtures/**` instead of the old flat `tools/*.fixture.ts` layout
+  - added `tools/_lib/tool-paths.mjs` so nested runners resolve the repo root consistently instead of relying on `path.resolve(scriptDir, "..")`
+  - kept public `pnpm check:*` command names stable while updating package/spec/state references to the new `tools/checks/**` runner layout
+  - validation: `node tools/checks/check-intellisense-v2.mjs`, `node tools/checks/check-project-symbol-hydration.mjs`, `pnpm build`
 
 - Landed the second-cut `reference-graph-render` split to keep render ownership narrower without changing `/ide/graph` behavior or the existing `rg-*` URL contract:
   - `src/scripts/reference-graph/reference-graph-controls.ts` now owns control/search/status/settings/history UI sync, overlay open-close/reset, root-selection/history actions, and search-result rendering
