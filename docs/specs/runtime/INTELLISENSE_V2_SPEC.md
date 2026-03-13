@@ -897,6 +897,7 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - file switches must split visible ownership from reusable background continuation:
     - switching files detaches the previous file's visible semantic owner immediately
     - the previous file's reusable semantic/preprocess work may continue as background continuation if its semantic environment remains valid
+    - only still-pending semantic requests may demote into that background continuation path; a settled request must be cleared instead of being reclassified as background work
     - background continuation must never block the new file from opening or repaint the new current surface
     - later completion of a background continuation may update only non-visible reusable state for its own file
   - worker project configuration must carry the installed project snapshot id into the worker:

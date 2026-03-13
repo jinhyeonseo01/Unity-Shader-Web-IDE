@@ -10,7 +10,6 @@ import {
 import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId, HighlightSettingsTabId } from "./runtime-state";
 import {
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
-  PREPROCESS_TASK_PRIORITY_USER_BLOCKING,
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
 } from "./constants";
 import {
@@ -178,6 +177,7 @@ export function createPreprocessAnalysisController(
     fileId: string,
     cancelToken: MonacoCancellationTokenLike | null | undefined,
   ) => Promise<boolean>;
+  detachVisiblePresentationOwner: () => void;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
   awaitVisibleSemanticTokensForCurrentFile: (
     fileId: string,

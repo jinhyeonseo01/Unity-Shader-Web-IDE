@@ -496,6 +496,10 @@ status: ready
   - the canonical current-file request key is now `semantic-tokens:${fileId}` for both fast-visible and commit-visible phases, so stale-drop / supersede behavior collapses them onto one owner lane
   - `monaco-provider-registry.ts` now consumes prepared visible packages first and otherwise awaits that shared visible semantic promise for the current file; only non-current files still open direct provider-owned semantic-token requests
   - this removes the old duplicated `visible-semantic-tokens:${fileId}` lane and prevents provider-vs-presentation semantic work from racing or wasting time through separate request keys
+  - settled visible semantic requests are now terminal state, not background-continuation candidates:
+    - file switch / F12 detachment demotes only still-pending semantic work
+    - already settled requests are cleared instead of being revived as background popup cards
+    - this closes the stuck `시멘틱 하이라이팅 갱신 중` popup case where navigation could resurrect a completed semantic request with no remaining async work left to dismiss it
 - Fresh ACES trace after semantic-token ownership unification showed the remaining dominant visible semantic waste was hydration/config churn rather than duplicated provider lanes.
 - That observation is now being addressed by the new semantic-environment slice:
   - current visible semantic work is keyed by installed project snapshots and semantic-environment signatures instead of raw project configure epochs

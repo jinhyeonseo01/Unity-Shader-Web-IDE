@@ -70,6 +70,7 @@ flowchart LR
 6. If the old file still had reusable semantic/preprocess work in flight, that work may continue as background continuation:
    - the new file must not wait for it
    - the old file's later completion must not repaint the new current surface
+   - only still-pending semantic requests may be demoted to background continuation; already settled requests must be cleared instead of being revived as popup-only background work
 7. Open-first is normative: file visibility and reading/scrolling must not wait for precise preprocess warm-up.
 
 ### 5.2 Live Document Update

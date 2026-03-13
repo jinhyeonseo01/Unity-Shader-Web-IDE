@@ -157,6 +157,7 @@ export type VisibleSemanticTokenRequestState = {
   requestRole: VisibleSemanticTokenRequestRole;
   upgradedToCommitVisible: boolean;
   backgroundContinuation: boolean;
+  settled: boolean;
 };
 
 export type HighlightAnalysisProgressState = {

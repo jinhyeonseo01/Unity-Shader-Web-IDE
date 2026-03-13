@@ -215,6 +215,7 @@ flowchart TD
 - Visible ownership and background continuation are separate states:
   - file switch must detach visible ownership immediately instead of waiting for the old file's semantic or inactive-range completion
   - if the old file still has reusable semantic/preprocess work in flight, that work may continue as background continuation
+  - already settled semantic requests must be cleared on detach instead of being revived as background continuation or popup state
   - background continuation may refresh reusable non-visible state for that file, but it must never repaint the new current file
 - Visible staged commits are valid only on the current presentation identity:
   - `fileId`

@@ -577,6 +577,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessPresentationControllerSource.includes("visible-semantic-request-drop-stale")
       && preprocessPresentationControllerSource.includes("detachVisiblePresentationOwner")
       && preprocessPresentationControllerSource.includes("visible-owner-detached")
+      && preprocessPresentationControllerSource.includes("visible-owner-detached-settled-request")
       && preprocessPresentationControllerSource.includes("background-semantic-continuation-start")
       && preprocessPresentationControllerSource.includes("background-semantic-continuation-complete")
       && preprocessPresentationControllerSource.includes("background-semantic-continuation-drop-stale")
@@ -586,6 +587,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessPresentationStateSource.includes("export function moveVisibleSemanticRequestToBackground")
       && preprocessPresentationStateSource.includes("export function consumeReusableBackgroundSemanticRequest")
       && preprocessPresentationStateSource.includes("export function consumePreparedVisibleSemanticTokens")
+      && preprocessPresentationStateSource.includes("if (requestState.settled)")
       && preprocessPresentationStateSource.includes("prepared.semanticEnvironmentSignature !== getCurrentSemanticEnvironment(state, fileId).key")
       && preprocessPresentationControllerSource.includes('requestKey = `semantic-tokens:${params.fileId}`')
       && preprocessPresentationStateSource.includes("state.preparedVisiblePreprocessPresentation = null;")
@@ -595,7 +597,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && !monacoProviderRegistrySource.includes("visible-semantic-tokens:")
       && !preprocessPresentationControllerSource.includes("visible-semantic-tokens:")
       && !preprocessPresentationControllerSource.includes("projectConfigEpoch: state.projectConfigEpoch"),
-    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with provider consumption and staged commit keyed by semantic-environment signatures instead of a separate visible-semantic request key or coarse project-config epochs; file switches must detach visible ownership and let prior semantic work continue as background continuation only",
+    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with provider consumption and staged commit keyed by semantic-environment signatures instead of a separate visible-semantic request key or coarse project-config epochs; file switches must detach visible ownership, demote only still-pending semantic work, and keep settled requests out of background continuation",
   );
 
   assert(

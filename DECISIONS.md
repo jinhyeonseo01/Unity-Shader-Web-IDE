@@ -17,6 +17,20 @@
   - workspace `.shader` host bridge resolution no longer drifts behind the currently edited virtual host source
   - diagnostics, semantic highlighting, and interactive queries on workspace virtual files now stay aligned because they all depend on the same live virtual payload precedence and shared worker semantics
 
+## 2026-03-14 - Settled visible semantic requests are terminal state, not background continuation candidates
+
+- Status: Accepted
+- Context: current visible semantic-token requests are presentation-owned and may be demoted to background continuation on file switch so reusable in-flight work can finish without blocking the new file. However, a settled request was still eligible for that demotion path, which let file switch / `F12` navigation revive a completed semantic popup card even though no async work remained to dismiss it.
+- Decision:
+  - track whether a visible semantic request has already settled
+  - allow only still-pending requests to move into `backgroundSemanticTokenRequestStateByFileId`
+  - clear settled requests on detach instead of reclassifying them as background continuation
+  - refuse to reuse a settled background request when a file becomes visible again
+- Consequences:
+  - popup/task state now reflects real in-flight semantic work only
+  - file switch and definition navigation no longer resurrect completed semantic popup cards
+  - current visible semantic request reuse remains intact for the active file while the request is still live or while its settled result is still intentionally retained on the same visible owner
+
 ## 2026-03-13 - Loading popup state is a preset-backed task pool, not a singleton owner card
 
 - Status: Accepted

@@ -25,7 +25,7 @@ import type {
   SemanticEnvironmentSignature,
   VisibleSemanticTokenRequestKind,
   VisiblePreprocessPresentationStage,
-  type VisibleSemanticTokenRequestState,
+  VisibleSemanticTokenRequestState,
 } from "./runtime-state";
 import { isCancellationRequested } from "./preprocess-analysis-types";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
@@ -95,7 +95,6 @@ export function createPreprocessPresentationController(
       docVersion: number;
       semanticEnvironmentSignature: string;
     },
-    options?: { commitOnly?: boolean },
   ): string | null {
     if (!requestState) return "missing-request";
     if (requestState.fileId !== params.fileId) return "file-changed";
@@ -306,7 +305,7 @@ export function createPreprocessPresentationController(
     options?: { commitOnly?: boolean },
   ) {
     const requestState = state.visibleSemanticTokenRequestState;
-    const mismatchReason = resolveVisibleSemanticRequestMismatchReason(requestState, params, options);
+    const mismatchReason = resolveVisibleSemanticRequestMismatchReason(requestState, params);
     if (mismatchReason) {
       return null;
     }
@@ -343,6 +342,7 @@ export function createPreprocessPresentationController(
       requestRole: "visible",
       upgradedToCommitVisible: false,
       backgroundContinuation: false,
+      settled: false,
       promise: Promise.resolve(null),
     };
     traceRuntime("highlight", "visible-semantic-request-start", {
@@ -464,6 +464,7 @@ export function createPreprocessPresentationController(
         removeVisibleSemanticLoadingTask(requestState.fileId);
         return null;
       } finally {
+        requestState.settled = true;
         if (requestState.requestRole === "background") {
           state.backgroundSemanticTokenRequestStateByFileId.delete(requestState.fileId);
         }
@@ -501,7 +502,7 @@ export function createPreprocessPresentationController(
       return reusable;
     }
     const previousRequestState = state.visibleSemanticTokenRequestState;
-    const restartReason = resolveVisibleSemanticRequestMismatchReason(previousRequestState, params, options);
+    const restartReason = resolveVisibleSemanticRequestMismatchReason(previousRequestState, params);
     if (previousRequestState && restartReason) {
       traceRuntime("highlight", "visible-semantic-request-restart", {
         previousEpoch: previousRequestState.epoch,
@@ -557,6 +558,7 @@ export function createPreprocessPresentationController(
 
   function detachVisiblePresentationOwner(): void {
     const visibleState = state.visiblePreprocessPresentationState;
+    const previousRequestState = state.visibleSemanticTokenRequestState;
     const detachedRequest = moveVisibleSemanticRequestToBackground(state);
     if (detachedRequest) {
       traceRuntime("highlight", "visible-owner-detached", {
@@ -580,6 +582,16 @@ export function createPreprocessPresentationController(
         fileId: detachedRequest.fileId,
       });
       syncVisibleSemanticLoadingTask(detachedRequest);
+    } else if (previousRequestState?.settled) {
+      traceRuntime("highlight", "visible-owner-detached-settled-request", {
+        epoch: previousRequestState.epoch,
+        fileId: previousRequestState.fileId,
+        analysisKey: previousRequestState.analysisKey,
+        docVersion: previousRequestState.docVersion,
+        semanticEnvironmentSignature: previousRequestState.semanticEnvironmentSignature,
+        requestKind: previousRequestState.requestKind,
+      });
+      removeVisibleSemanticLoadingTask(previousRequestState.fileId);
     }
     if (visibleState) {
       state.visiblePreprocessPresentationState = null;

@@ -5,6 +5,17 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Fixed the stuck semantic-highlighting popup that could survive file switches / `F12` navigation even after semantic tokens had already finished:
+  - `VisibleSemanticTokenRequestState` now tracks `settled`
+  - file detachment/background continuation now demotes only still-pending semantic requests
+  - already settled requests are cleared instead of being revived as background popup cards
+  - added `tools/check-fixtures/check-visible-semantic-request-state.fixture.ts`
+  - wired `tools/checks/check-visible-semantic-request-state.mjs` into `pnpm check:intellisense-v2`
+  - validation:
+    - `node tools/checks/check-visible-semantic-request-state.mjs`
+    - `pnpm check:intellisense-v2`
+    - `pnpm exec astro check`
+
 - Finished the post-refactor hint cleanup pass and removed the last dead helper still keeping `astro check` noisy:
   - deleted the unreferenced `output/static-preview-server.js` CommonJS preview helper after confirming nothing in the repo still calls it and the PowerShell preview helper remains as the live path
   - validation:

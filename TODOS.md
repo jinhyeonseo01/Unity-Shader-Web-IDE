@@ -176,6 +176,20 @@
 
 ## Completed
 
+### 2026-03-14 - Fixed the stuck semantic-highlighting popup after file switches / go-to-definition
+
+- Root cause:
+  - a current-file semantic request could stay stored after it had already settled
+  - file switch / `F12` detachment then demoted that already-finished request into background continuation
+  - the popup card reappeared, but there was no real in-flight work left to dismiss it
+- Landed fix:
+  - visible semantic request state now tracks whether it has settled
+  - only still-pending requests may move into background continuation
+  - settled requests are cleared on detach instead of being revived as popup-only background work
+- Regression coverage:
+  - added `tools/check-fixtures/check-visible-semantic-request-state.fixture.ts`
+  - wired `tools/checks/check-visible-semantic-request-state.mjs` into `pnpm check:intellisense-v2`
+
 ### 2026-03-14 - Hardened member-access completion ordering and added a member marker
 
 - Locked member-access completion as a member-only contract instead of a best-effort heuristic.

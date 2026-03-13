@@ -1,0 +1,104 @@
+import {
+  consumeReusableBackgroundSemanticRequest,
+  moveVisibleSemanticRequestToBackground,
+} from "../../src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state";
+import type {
+  RuntimeState,
+  VisibleSemanticTokenRequestState,
+} from "../../src/scripts/shader-viewer-v2/bootstrap/runtime-state";
+
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
+function createRequest(
+  fileId: string,
+  options?: {
+    settled?: boolean;
+    requestRole?: "visible" | "background";
+  },
+): VisibleSemanticTokenRequestState {
+  return {
+    epoch: 1,
+    fileId,
+    analysisKey: `analysis:${fileId}`,
+    docVersion: 7,
+    semanticEnvironmentSignature: `env:${fileId}`,
+    requestFlavor: "stable",
+    promise: Promise.resolve(null),
+    startedAt: 0,
+    requestKind: "fast-visible",
+    requestRole: options?.requestRole || "visible",
+    upgradedToCommitVisible: false,
+    backgroundContinuation: options?.requestRole === "background",
+    settled: options?.settled === true,
+  };
+}
+
+function createState(
+  visibleRequest: VisibleSemanticTokenRequestState | null,
+): RuntimeState {
+  return {
+    visibleSemanticTokenRequestState: visibleRequest,
+    backgroundSemanticTokenRequestStateByFileId: new Map(),
+  } as unknown as RuntimeState;
+}
+
+async function main() {
+  const pendingVisible = createRequest("<A>/Pending.hlsl");
+  const pendingState = createState(pendingVisible);
+  const movedPending = moveVisibleSemanticRequestToBackground(pendingState);
+  assert(movedPending === pendingVisible, "pending visible request should move to background");
+  assert(pendingState.visibleSemanticTokenRequestState === null, "pending visible request should clear the visible slot");
+  assert(
+    pendingState.backgroundSemanticTokenRequestStateByFileId.get(pendingVisible.fileId) === pendingVisible,
+    "pending visible request should be stored as background continuation",
+  );
+  assert(pendingVisible.requestRole === "background", "pending visible request should flip to background role");
+  assert(pendingVisible.backgroundContinuation === true, "pending visible request should mark background continuation");
+
+  const settledVisible = createRequest("<A>/Settled.hlsl", { settled: true });
+  const settledState = createState(settledVisible);
+  const movedSettled = moveVisibleSemanticRequestToBackground(settledState);
+  assert(movedSettled === null, "settled visible request should not move to background");
+  assert(settledState.visibleSemanticTokenRequestState === null, "settled visible request should be cleared on detach");
+  assert(
+    settledState.backgroundSemanticTokenRequestStateByFileId.size === 0,
+    "settled visible request should not create background continuation state",
+  );
+
+  const pendingBackground = createRequest("<B>/Pending.hlsl", { requestRole: "background" });
+  const reusePendingState = createState(null);
+  reusePendingState.backgroundSemanticTokenRequestStateByFileId.set(pendingBackground.fileId, pendingBackground);
+  const reusedPending = consumeReusableBackgroundSemanticRequest(reusePendingState, pendingBackground.fileId);
+  assert(reusedPending === pendingBackground, "pending background continuation should be reusable");
+  assert(
+    reusePendingState.visibleSemanticTokenRequestState === pendingBackground,
+    "reused pending background continuation should become the visible owner again",
+  );
+  assert(
+    !reusePendingState.backgroundSemanticTokenRequestStateByFileId.has(pendingBackground.fileId),
+    "reused pending background continuation should be removed from the background map",
+  );
+
+  const settledBackground = createRequest("<B>/Settled.hlsl", {
+    settled: true,
+    requestRole: "background",
+  });
+  const reuseSettledState = createState(null);
+  reuseSettledState.backgroundSemanticTokenRequestStateByFileId.set(settledBackground.fileId, settledBackground);
+  const reusedSettled = consumeReusableBackgroundSemanticRequest(reuseSettledState, settledBackground.fileId);
+  assert(reusedSettled === null, "settled background continuation should not be reused");
+  assert(
+    reuseSettledState.visibleSemanticTokenRequestState === null,
+    "settled background continuation should not become the visible owner again",
+  );
+  assert(
+    !reuseSettledState.backgroundSemanticTokenRequestStateByFileId.has(settledBackground.fileId),
+    "settled background continuation should be pruned from the background map",
+  );
+}
+
+void main();

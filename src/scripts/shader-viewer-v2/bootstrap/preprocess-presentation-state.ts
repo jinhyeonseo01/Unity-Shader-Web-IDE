@@ -58,6 +58,10 @@ export function moveVisibleSemanticRequestToBackground(
   if (!requestState) {
     return null;
   }
+  if (requestState.settled) {
+    state.visibleSemanticTokenRequestState = null;
+    return null;
+  }
   requestState.requestRole = "background";
   requestState.backgroundContinuation = true;
   state.backgroundSemanticTokenRequestStateByFileId.set(requestState.fileId, requestState);
@@ -74,6 +78,9 @@ export function consumeReusableBackgroundSemanticRequest(
     return null;
   }
   state.backgroundSemanticTokenRequestStateByFileId.delete(fileId);
+  if (requestState.settled) {
+    return null;
+  }
   requestState.requestRole = "visible";
   requestState.backgroundContinuation = false;
   state.visibleSemanticTokenRequestState = requestState;
