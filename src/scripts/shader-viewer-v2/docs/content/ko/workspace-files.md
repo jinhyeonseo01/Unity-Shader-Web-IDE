@@ -37,15 +37,25 @@ Workspaces는 아래 확장자만 저장/ZIP 가져오기 대상으로 취급합
 새 파일을 만들면 확장자에 따라 “바로 컴파일/탐색이 가능한” 최소 템플릿이 들어갑니다.
 
 - `.shader`
-  - Unity 6 URP 기본 LightMode Pass 세트 포함:
-    - `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`
-  - URP에서 흔히 깨지는 Depth/Normals/Bake 경로를 처음부터 놓치지 않게 하기 위한 기본 골격입니다.
-- `.hlsl` / `.hlsli` / `.cginc`
-  - 중복 include로 인한 재정의 문제를 줄이기 위해 include guard(`#ifndef/#define/#endif`)가 기본으로 들어갑니다.
+  - Unity 6 / URP 17.3 forward-only 기본 Pass 세트가 들어갑니다:
+    - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
+  - `_CLUSTER_LIGHT_LOOP`와 내장 helper pass를 함께 써서 URP pass 계약 누락을 초반부터 줄입니다.
+- `.urtshader`
+  - Unity 6 / URP 17.3 Unified RT wrapper 형태로 시작합니다:
+    - `#pragma only_renderers`
+    - `UNIFIED_RT_GROUP_SIZE_*`
+    - `UNIFIED_RT_RAYGEN_FUNC`
+    - 같은 폴더의 `.hlsl` include
+- `.hlsl`
+  - `Core.hlsl` + `Lighting.hlsl`와 최신 URP 메인 라이트 helper로 시작합니다.
+- `.hlsli`
+  - 재사용 가능한 surface struct와 작은 조명 helper를 위한 include-guard 기반 공유 템플릿입니다.
+- `.cginc`
+  - `fixed` / `fixed3` 중심의 레거시 친화 helper 골격이 include guard와 함께 들어갑니다.
 - `.compute`
-  - `#pragma kernel CSMain`과 간단한 RWTexture 샘플이 포함됩니다.
+  - `#pragma kernel CSMain` 기반의 작지만 바로 써볼 수 있는 RWTexture 샘플이 들어갑니다.
 - `.txt`
-  - 메모용 기본 텍스트가 들어갑니다.
+  - 비어 있는 상태로 시작합니다.
 
 ## 파일 트리 조작(마우스/키보드)
 

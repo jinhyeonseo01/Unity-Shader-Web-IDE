@@ -37,15 +37,25 @@ Workspaces 只会保存/导入以下扩展名：
 新建文件时会按扩展名插入一个可直接使用的最小模板。
 
 - `.shader`
-  - Unity 6 URP 基础 LightMode pass 集：
-    - `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`
-  - 用于避免常见的“缺失 pass 合同”问题。
-- `.hlsl` / `.hlsli` / `.cginc`
-  - 默认带 include guard（`#ifndef/#define/#endif`），减少重复 include 造成的重定义冲突。
+  - 提供 Unity 6 / URP 17.3 的 forward-only 基础 pass 集：
+    - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
+  - 同时使用 `_CLUSTER_LIGHT_LOOP` 和内置 helper pass，尽量避免常见的 URP pass 合同缺失问题。
+- `.urtshader`
+  - 以 Unity 6 / URP 17.3 的 Unified RT wrapper 形态开始：
+    - `#pragma only_renderers`
+    - `UNIFIED_RT_GROUP_SIZE_*`
+    - `UNIFIED_RT_RAYGEN_FUNC`
+    - 同目录 `.hlsl` include
+- `.hlsl`
+  - 从 `Core.hlsl` + `Lighting.hlsl` 与当前 URP 主光 helper 开始。
+- `.hlsli`
+  - 适合复用 surface struct 和小型光照 helper 的 include-guard 共享模板。
+- `.cginc`
+  - 提供带 include guard 的 legacy 友好型 `fixed` / `fixed3` helper 骨架。
 - `.compute`
-  - 最小 `CSMain` kernel 示例。
+  - 一个小而实用的 `CSMain` RWTexture kernel 示例。
 - `.txt`
-  - 备忘模板。
+  - 默认为空。
 
 ## Files 树操作（鼠标/键盘）
 

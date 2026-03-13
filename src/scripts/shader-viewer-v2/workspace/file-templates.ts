@@ -23,6 +23,14 @@ function sanitizeSymbolName(raw: string): string {
   return collapsed;
 }
 
+function sanitizeWorkspaceStem(raw: string): string {
+  const collapsed = String(raw || "")
+    .trim()
+    .replace(/[\\/]+/g, "_")
+    .replace(/[^A-Za-z0-9._-]+/g, "_");
+  return collapsed || "NewFile";
+}
+
 function toIncludeGuard(fileName: string, suffix = "HLSLI"): string {
   const stem = sanitizeSymbolName(trimExtension(fileName));
   return `SVV2_${stem.toUpperCase()}_${suffix}`;
@@ -287,106 +295,20 @@ ${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
 `;
 }
 
-// Keep `.urtshader` aligned with ShaderLab-style URP pass structure as well.
+// Keep `.urtshader` aligned with the vendored Unity 6 / URP 17.3 Unified RT wrapper shape.
 function buildUrtShaderTemplate(fileName: string): string {
-  const shaderName = toShaderPathName(fileName, "Custom/URT");
-  return `Shader "${shaderName}"
-{
-${INDENT}Properties
-${INDENT}{
-${INDENT}${INDENT}_Tint("Tint", Color) = (1, 1, 1, 1)
-${INDENT}}
+  const includeStem = sanitizeWorkspaceStem(trimExtension(fileName));
+  const rayGenName = `${sanitizeSymbolName(trimExtension(fileName))}RayGen`;
+  return `#pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal glcore ps5
 
-${INDENT}SubShader
-${INDENT}{
-${INDENT}${INDENT}Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
-${INDENT}${INDENT}Pass
-${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}Name "UniversalForward"
-${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "UniversalForward" }
-${INDENT}${INDENT}${INDENT}HLSLPROGRAM
-${INDENT}${INDENT}${INDENT}#pragma target 3.0
-${INDENT}${INDENT}${INDENT}#pragma vertex Vert
-${INDENT}${INDENT}${INDENT}#pragma fragment Frag
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
-${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+// Unity 6 / URP 17.3 Unified RT wrapper.
+// Pair this file with "${includeStem}.hlsl" and implement ${rayGenName} there.
+#define UNIFIED_RT_GROUP_SIZE_X 64
+#define UNIFIED_RT_GROUP_SIZE_Y 1
+#define UNIFIED_RT_GROUP_SIZE_Z 1
+#define UNIFIED_RT_RAYGEN_FUNC ${rayGenName}
 
-${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
-${INDENT}${INDENT}${INDENT}${INDENT}half4 _Tint;
-${INDENT}${INDENT}${INDENT}CBUFFER_END
-
-${INDENT}${INDENT}${INDENT}struct Attributes
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
-${INDENT}${INDENT}${INDENT}};
-
-${INDENT}${INDENT}${INDENT}struct Varyings
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
-${INDENT}${INDENT}${INDENT}};
-
-${INDENT}${INDENT}${INDENT}Varyings Vert(Attributes input)
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_TRANSFER_INSTANCE_ID(input, output);
-${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
-${INDENT}${INDENT}${INDENT}${INDENT}return output;
-${INDENT}${INDENT}${INDENT}}
-
-${INDENT}${INDENT}${INDENT}half4 Frag(Varyings input) : SV_Target
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
-${INDENT}${INDENT}${INDENT}${INDENT}return _Tint;
-${INDENT}${INDENT}${INDENT}}
-${INDENT}${INDENT}${INDENT}ENDHLSL
-${INDENT}${INDENT}}
-
-${INDENT}${INDENT}Pass
-${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}Name "ShadowCaster"
-${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "ShadowCaster" }
-${INDENT}${INDENT}${INDENT}ZWrite On
-${INDENT}${INDENT}${INDENT}ColorMask 0
-
-${INDENT}${INDENT}${INDENT}HLSLPROGRAM
-${INDENT}${INDENT}${INDENT}#pragma target 3.0
-${INDENT}${INDENT}${INDENT}#pragma vertex ShadowVert
-${INDENT}${INDENT}${INDENT}#pragma fragment ShadowFrag
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
-${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-${INDENT}${INDENT}${INDENT}struct Attributes
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
-${INDENT}${INDENT}${INDENT}};
-
-${INDENT}${INDENT}${INDENT}struct Varyings
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
-${INDENT}${INDENT}${INDENT}};
-
-${INDENT}${INDENT}${INDENT}Varyings ShadowVert(Attributes input)
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}Varyings output;
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
-${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
-${INDENT}${INDENT}${INDENT}${INDENT}return output;
-${INDENT}${INDENT}${INDENT}}
-
-${INDENT}${INDENT}${INDENT}half4 ShadowFrag(Varyings input) : SV_Target
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}return 0;
-${INDENT}${INDENT}${INDENT}}
-${INDENT}${INDENT}${INDENT}ENDHLSL
-${INDENT}${INDENT}}
-${INDENT}}
-
-${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
-}
+#include "${includeStem}.hlsl"
 `;
 }
 
@@ -428,16 +350,22 @@ function buildHlsliTemplate(fileName: string): string {
   return `#ifndef ${guard}
 #define ${guard}
 
-struct ${stem}Surface
+struct ${stem}SurfaceData
 {
+${INDENT}float3 positionWS;
 ${INDENT}half3 albedo;
 ${INDENT}half3 normalWS;
 ${INDENT}half alpha;
 };
 
-half3 ${stem}ApplyFog(half3 color, float fogFactor)
+inline half3 ${stem}SafeNormal(half3 normalWS)
 {
-${INDENT}return lerp(color, half3(0.5h, 0.5h, 0.5h), saturate(fogFactor));
+${INDENT}return normalize(normalWS + half3(0.0h, 0.0h, 1e-5h));
+}
+
+inline half ${stem}HalfLambert(half3 normalWS, half3 lightDirWS)
+{
+${INDENT}return saturate(dot(${stem}SafeNormal(normalWS), normalize(lightDirWS)) * 0.5h + 0.5h);
 }
 
 #endif // ${guard}
@@ -446,39 +374,58 @@ ${INDENT}return lerp(color, half3(0.5h, 0.5h, 0.5h), saturate(fogFactor));
 
 function buildCgincTemplate(fileName: string): string {
   const guard = toIncludeGuard(fileName, "CGINC");
+  const stem = sanitizeSymbolName(trimExtension(fileName));
   return `#ifndef ${guard}
 #define ${guard}
 
-inline half3 SampleStylizedRamp(half ndl)
+struct ${stem}CgSurface
 {
-${INDENT}ndl = saturate(ndl);
-${INDENT}return lerp(half3(0.12h, 0.14h, 0.18h), half3(1.0h, 0.95h, 0.85h), ndl);
+${INDENT}fixed3 albedo;
+${INDENT}fixed3 normalWS;
+${INDENT}fixed alpha;
+};
+
+inline fixed ${stem}Lambert(fixed3 normalWS, fixed3 lightDirWS)
+{
+${INDENT}return saturate(dot(normalize(normalWS), normalize(lightDirWS)));
+}
+
+inline fixed3 ${stem}ApplyRamp(${stem}CgSurface surface, fixed3 lightDirWS, fixed3 shadowTint)
+{
+${INDENT}fixed ramp = step(0.5h, ${stem}Lambert(surface.normalWS, lightDirWS));
+${INDENT}return surface.albedo * lerp(shadowTint, fixed3(1.0h, 1.0h, 1.0h), ramp);
 }
 
 #endif // ${guard}
 `;
 }
 
-function buildComputeTemplate(): string {
+function buildComputeTemplate(fileName: string): string {
+  const stem = sanitizeSymbolName(trimExtension(fileName));
   return `#pragma kernel CSMain
 
 RWTexture2D<float4> _Result;
-int2 _ResultSize;
+uint2 _ResultSize;
+float _TimeValue;
+
+float4 ${stem}EvaluateColor(float2 uv, float timeValue)
+{
+${INDENT}float wave = 0.5 + 0.5 * sin(timeValue + (uv.x + uv.y) * 6.2831853);
+${INDENT}return float4(uv, wave, 1.0);
+}
 
 [numthreads(8, 8, 1)]
 void CSMain(uint3 dispatchThreadID : SV_DispatchThreadID)
 {
-${INDENT}if (dispatchThreadID.x >= (uint)_ResultSize.x || dispatchThreadID.y >= (uint)_ResultSize.y) return;
+${INDENT}if (any(dispatchThreadID.xy >= _ResultSize)) return;
 ${INDENT}float2 uv = (dispatchThreadID.xy + 0.5) / max(float2(_ResultSize), 1.0);
-${INDENT}_Result[dispatchThreadID.xy] = float4(uv, 0.0, 1.0);
+${INDENT}_Result[dispatchThreadID.xy] = ${stem}EvaluateColor(uv, _TimeValue);
 }
 `;
 }
 
-function buildTextTemplate(fileName: string): string {
-  return `// ${fileName}
-// Workspace note: replace this file with any custom text or shader notes.
-`;
+function buildTextTemplate(): string {
+  return "";
 }
 
 // Create extension-aware starter source so new virtual files open with
@@ -497,9 +444,9 @@ export function buildWorkspaceFileTemplate(fileName: string): string {
     case "cginc":
       return buildCgincTemplate(fileName);
     case "compute":
-      return buildComputeTemplate();
+      return buildComputeTemplate(fileName);
     case "txt":
-      return buildTextTemplate(fileName);
+      return buildTextTemplate();
     default:
       return "";
   }

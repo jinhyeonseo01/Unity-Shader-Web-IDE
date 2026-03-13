@@ -1,6 +1,7 @@
 import {
   createInitialVirtualWorkspaceState,
   createVirtualFile,
+  listVirtualWorkspaceSupportedExtensions,
 } from "../../src/scripts/shader-viewer-v2/state/virtual-workspace-state";
 import { buildWorkspaceFileTemplate } from "../../src/scripts/shader-viewer-v2/workspace/file-templates";
 
@@ -24,6 +25,20 @@ function assertIncludesAll(source: string, needles: string[], label: string): vo
 
 async function main() {
   const workspace = createInitialVirtualWorkspaceState("workspace-file-template-fixture");
+  const supportedExtensions = listVirtualWorkspaceSupportedExtensions();
+
+  assert(
+    JSON.stringify(supportedExtensions) === JSON.stringify([
+      "cginc",
+      "compute",
+      "hlsl",
+      "hlsli",
+      "shader",
+      "txt",
+      "urtshader",
+    ]),
+    "workspace should keep the reviewed supported extension set without silently dropping active formats",
+  );
 
   const first = expectOk(
     createVirtualFile(workspace, workspace.rootPath, "Starter.hlsl", ""),
@@ -41,11 +56,16 @@ async function main() {
     createVirtualFile(workspace, workspace.rootPath, "Starter.shader", ""),
     "same stem with different extension should still be allowed",
   );
+  const urtWrapper = expectOk(
+    createVirtualFile(workspace, workspace.rootPath, "Starter.urtshader", ""),
+    "urtshader workspace file create should succeed",
+  );
 
   assert(first.file.path === "Assets/Starter.hlsl", "first duplicate candidate should keep the original path");
   assert(second.file.path === "Assets/Starter_1.hlsl", "second duplicate candidate should use _1 suffix");
   assert(third.file.path === "Assets/Starter_2.hlsl", "third duplicate candidate should use _2 suffix");
   assert(shaderPeer.file.path === "Assets/Starter.shader", "same stem with a different extension should stay distinct");
+  assert(urtWrapper.file.language === "hlsl", "urtshader wrappers should use the HLSL workspace language");
 
   const shaderTemplate = buildWorkspaceFileTemplate("Starter.shader");
   assertIncludesAll(
@@ -83,7 +103,59 @@ async function main() {
     "Unity 6 / URP 17.3 HLSL template should use current URP lighting helpers",
   );
 
-  process.stdout.write("[check-workspace-file-templates] ok scenarios=3\n");
+  const hlsliTemplate = buildWorkspaceFileTemplate("Starter.hlsli");
+  assertIncludesAll(
+    hlsliTemplate,
+    [
+      "#ifndef SVV2_STARTER_HLSLI",
+      "struct StarterSurfaceData",
+      "inline half3 StarterSafeNormal",
+      "inline half StarterHalfLambert",
+    ],
+    "HLSLI template should be a reusable include-guarded shared helper skeleton",
+  );
+
+  const cgincTemplate = buildWorkspaceFileTemplate("Starter.cginc");
+  assertIncludesAll(
+    cgincTemplate,
+    [
+      "#ifndef SVV2_STARTER_CGINC",
+      "struct StarterCgSurface",
+      "inline fixed StarterLambert",
+      "inline fixed3 StarterApplyRamp",
+    ],
+    "CGINC template should stay legacy-friendly while keeping include guards",
+  );
+
+  const computeTemplate = buildWorkspaceFileTemplate("Starter.compute");
+  assertIncludesAll(
+    computeTemplate,
+    [
+      "#pragma kernel CSMain",
+      "uint2 _ResultSize;",
+      "float _TimeValue;",
+      "float4 StarterEvaluateColor",
+      "_Result[dispatchThreadID.xy] = StarterEvaluateColor(uv, _TimeValue);",
+    ],
+    "compute template should expose a practical minimal RWTexture kernel sample",
+  );
+
+  const urtTemplate = buildWorkspaceFileTemplate("Starter.urtshader");
+  assertIncludesAll(
+    urtTemplate,
+    [
+      "#pragma only_renderers",
+      "#define UNIFIED_RT_GROUP_SIZE_X 64",
+      "#define UNIFIED_RT_RAYGEN_FUNC StarterRayGen",
+      '#include "Starter.hlsl"',
+    ],
+    "urtshader template should match the vendored Unified RT wrapper shape",
+  );
+
+  const textTemplate = buildWorkspaceFileTemplate("Notes.txt");
+  assert(textTemplate === "", "txt template should start empty");
+
+  process.stdout.write("[check-workspace-file-templates] ok scenarios=8\n");
 }
 
 void main();

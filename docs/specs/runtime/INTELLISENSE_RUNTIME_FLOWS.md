@@ -2,7 +2,7 @@
 title: Shader Viewer V2 Runtime Flows
 description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
 updated: 2026-03-14
-spec_version: 4
+spec_version: 5
 ---
 
 # Shader Viewer V2 Runtime Flows
@@ -101,6 +101,11 @@ flowchart LR
    - `.shader`: forward-only baseline with `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, and `Meta`
    - `.shader`: uses `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
    - `.hlsl`: starts from `Core.hlsl` + `Lighting.hlsl` and a main-light helper using `GetMainLight(TransformWorldToShadowCoord(...))`
+   - `.urtshader`: uses the Unified RT wrapper shape (`#pragma only_renderers`, `UNIFIED_RT_GROUP_SIZE_*`, `UNIFIED_RT_RAYGEN_FUNC`, sibling `.hlsl` include)
+   - `.urtshader`: follows the HLSL language path in Workspaces rather than the ShaderLab path
+   - `.hlsli` / `.cginc`: stay include-guarded shared-helper skeletons
+   - `.compute`: starts from a practical minimal `CSMain` RWTexture sample
+   - `.txt`: starts empty on purpose
 8. That precedence is required so workspace `.shader` host bridge resolution, preprocess truth, and diagnostics do not drift behind the current editor state.
 
 ## 6. Visible Current-File Presentation Flow

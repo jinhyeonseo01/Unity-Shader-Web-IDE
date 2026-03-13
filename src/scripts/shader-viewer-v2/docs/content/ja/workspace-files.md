@@ -37,15 +37,25 @@ Workspaces は次の拡張子のみを保存/ZIP 取り込み対象として扱�
 新規作成時、拡張子に応じて最小のスターターテンプレートが挿入されます。
 
 - `.shader`
-  - Unity 6 URP の基本 LightMode Pass セットを含みます:
-    - `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`
-  - 「必要な Pass 契約が足りない」系のトラブルを最初から避けるための骨組みです。
-- `.hlsl` / `.hlsli` / `.cginc`
-  - 重複 include による再定義を減らすため、include guard（`#ifndef/#define/#endif`）が入ります。
+  - Unity 6 / URP 17.3 の forward-only 基本 Pass セットを含みます:
+    - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
+  - `_CLUSTER_LIGHT_LOOP` と組み込み helper pass を使い、URP の Pass 契約抜けを最初から減らします。
+- `.urtshader`
+  - Unity 6 / URP 17.3 の Unified RT wrapper 形状で始まります:
+    - `#pragma only_renderers`
+    - `UNIFIED_RT_GROUP_SIZE_*`
+    - `UNIFIED_RT_RAYGEN_FUNC`
+    - 同じフォルダの `.hlsl` include
+- `.hlsl`
+  - `Core.hlsl` + `Lighting.hlsl` と最新の URP メインライト helper から始まります。
+- `.hlsli`
+  - 再利用しやすい surface struct と小さな lighting helper 向けの include-guard 付き共有テンプレートです。
+- `.cginc`
+  - `fixed` / `fixed3` ベースのレガシー寄り helper 骨組みを include guard 付きで入れます。
 - `.compute`
-  - 最小の `CSMain` カーネルサンプル。
+  - 小さいながらすぐ試せる `CSMain` RWTexture カーネルサンプルです。
 - `.txt`
-  - メモ用の stub。
+  - 空の状態で始まります。
 
 ## Files ツリー操作（マウス/キーボード）
 

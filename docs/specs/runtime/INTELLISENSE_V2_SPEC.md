@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-14
-spec_version: 72
+spec_version: 73
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -744,8 +744,17 @@ Additional internal notification payload contracts:
   - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
   - `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
   - built-in helper includes for `ShadowCasterPass.hlsl`, `DepthOnlyPass.hlsl`, `DepthNormalsPass.hlsl`, and `UniversalMetaPass.hlsl`
+- Workspace new-file `.urtshader` templates should follow the vendored Unified RT wrapper shape:
+  - `#pragma only_renderers ...`
+  - `UNIFIED_RT_GROUP_SIZE_*`
+  - `UNIFIED_RT_RAYGEN_FUNC`
+  - sibling `.hlsl` include
+  - workspace `.urtshader` files should use the HLSL language path, not the ShaderLab path
 - Workspace new-file `.hlsl` templates should start from current URP helper includes (`Core.hlsl`, `Lighting.hlsl`) and demonstrate main-light evaluation through `GetMainLight(TransformWorldToShadowCoord(...))`.
 - Workspace new-file include-oriented templates (`.hlsl`, `.hlsli`, `.cginc`) should emit include guards (`#ifndef/#define/#endif`) to reduce duplicate declaration conflicts on repeated include chains.
+- Workspace new-file `.hlsli` and `.cginc` templates should stay as small reusable helper skeletons instead of pretending to be full pass files.
+- Workspace new-file `.compute` templates should start from a practical minimal `CSMain` RWTexture sample instead of an empty file.
+- Workspace new-file `.txt` templates should be intentionally empty.
 - Workspace include resolution supports relative paths between virtual files.
 - Workspace include literal definition should also resolve to viewer/project files via include-literal fallback matching.
 - Include literal definition resolution should prefer valid known-file targets; when include-graph mapped target is unavailable, fallback matching (relative-path, suffix, base-name) should still return the best reachable file.

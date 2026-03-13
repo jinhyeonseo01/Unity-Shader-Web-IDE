@@ -1,5 +1,31 @@
 # DECISIONS
 
+## 2026-03-14 - Workspace starter templates keep the current extension set, and `.urtshader` is an HLSL-style Unified RT wrapper
+
+- Status: Accepted
+- Context: after the Unity 6 / URP 17.3 workspace starter refresh, only `.shader` and `.hlsl` had been reviewed in depth. The remaining supported extensions still needed an explicit keep/remove decision and better starter intent. The audit showed that `.hlsli`, `.cginc`, `.compute`, and `.urtshader` all still map to real repo or Unity workflows, while `.urtshader` in particular was incorrectly treated like a ShaderLab mini-shader even though the vendored URP files use it as a tiny HLSL-oriented Unified RT wrapper.
+- Decision:
+  - keep the current supported workspace extension set:
+    - `.hlsl`
+    - `.hlsli`
+    - `.cginc`
+    - `.compute`
+    - `.shader`
+    - `.urtshader`
+    - `.txt`
+  - do not remove any of those formats without fresh evidence that the runtime and vendored package surface no longer use them
+  - treat workspace `.urtshader` files as HLSL-language documents rather than ShaderLab documents
+  - make `.urtshader` starters follow the real Unified RT wrapper shape:
+    - `#pragma only_renderers`
+    - `UNIFIED_RT_GROUP_SIZE_*`
+    - `UNIFIED_RT_RAYGEN_FUNC`
+    - sibling `.hlsl` include
+  - keep `.hlsli` / `.cginc` starters as include-guarded helper skeletons, `.compute` as a practical minimal kernel sample, and `.txt` intentionally empty
+- Consequences:
+  - users keep the currently useful workspace formats instead of losing niche-but-real ones such as `.urtshader` or `.cginc`
+  - new `.urtshader` workspace files now look like the vendored Unity 6 / URP 17.3 wrapper files and go through the HLSL language path
+  - new `.txt` files no longer insert a memo stub, so plain notes start blank
+
 ## 2026-03-14 - Callable default parameters are trailing arity ranges, not exact-count mismatches
 
 - Status: Accepted

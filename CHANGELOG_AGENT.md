@@ -5,6 +5,18 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Reviewed the remaining workspace starter formats instead of only `.shader` / `.hlsl`, and kept the current supported extension set with more intentional templates:
+  - `.urtshader` starter now matches the vendored Unity 6 / URP 17.3 Unified RT wrapper shape (`#pragma only_renderers`, `UNIFIED_RT_GROUP_SIZE_*`, `UNIFIED_RT_RAYGEN_FUNC`, sibling `.hlsl` include) instead of pretending to be a ShaderLab mini-shader
+  - workspace `.urtshader` files now use the HLSL language path in virtual workspace state instead of the ShaderLab path
+  - `.hlsli` starter now provides an include-guarded shared surface/helper skeleton
+  - `.cginc` starter now provides an include-guarded legacy-friendly `fixed` / `fixed3` helper skeleton
+  - `.compute` starter now provides a practical minimal RWTexture kernel sample instead of the older bare gradient stub
+  - `.txt` starter is now intentionally empty
+  - expanded `tools/check-fixtures/check-workspace-file-templates.fixture.ts` to cover:
+    - supported extension set
+    - `.urtshader` HLSL language classification
+    - `.hlsli` / `.cginc` / `.compute` / `.urtshader` / `.txt` starter contracts
+
 - Made callable arity/ranking default-parameter-aware across shared ranking, diagnostics, parser fallback, and interactive worker resolution:
   - `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` now exposes richer signature info with trailing-default arity ranges plus a shared signature-match helper used for ranking
   - trailing defaulted parameters now lower `minRequiredArgCount` without changing displayed signature text, so engine signatures like `TransformObjectToWorldNormal(float3 normalOS, bool doNormalize = true)` accept one-argument calls

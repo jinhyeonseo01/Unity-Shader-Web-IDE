@@ -129,7 +129,7 @@ function normalizeFilePath(path: string): string {
 function resolveVirtualLanguage(path: string): "hlsl" | "shaderlab" {
   const normalized = normalizeFilePath(path);
   const lower = normalized.toLowerCase();
-  return lower.endsWith(".shader") || lower.endsWith(".urtshader") ? "shaderlab" : "hlsl";
+  return lower.endsWith(".shader") ? "shaderlab" : "hlsl";
 }
 
 function folderParentPath(path: string): string | null {

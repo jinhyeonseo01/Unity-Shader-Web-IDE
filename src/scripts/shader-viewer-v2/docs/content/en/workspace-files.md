@@ -37,15 +37,25 @@ Workspaces only stores/imports the following extensions:
 When you create a file, a small starter template is inserted based on extension.
 
 - `.shader`
-  - Unity 6 URP baseline LightMode pass set:
-    - `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals`, `Meta`
-  - This prevents common “missing pass contract” issues from the start.
-- `.hlsl` / `.hlsli` / `.cginc`
-  - Default include guards (`#ifndef/#define/#endif`) to reduce duplicate-declaration conflicts.
+  - Unity 6 / URP 17.3 forward-only pass baseline:
+    - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
+  - Uses `_CLUSTER_LIGHT_LOOP` and the built-in helper passes so common URP pass-contract issues are avoided from the start.
+- `.urtshader`
+  - Starts as a Unity 6 / URP 17.3 Unified RT wrapper:
+    - `#pragma only_renderers`
+    - `UNIFIED_RT_GROUP_SIZE_*`
+    - `UNIFIED_RT_RAYGEN_FUNC`
+    - sibling `.hlsl` include
+- `.hlsl`
+  - Starts from `Core.hlsl` + `Lighting.hlsl` with a current URP main-light helper.
+- `.hlsli`
+  - Include-guarded shared helper skeleton for reusable surface structs and small lighting helpers.
+- `.cginc`
+  - Include-guarded legacy-friendly helper skeleton using `fixed`/`fixed3` style utilities.
 - `.compute`
-  - Minimal `CSMain` kernel sample.
+  - Minimal but practical `CSMain` RWTexture kernel sample.
 - `.txt`
-  - A memo stub.
+  - Starts empty.
 
 ## Working with the Files tree (mouse/keyboard)
 
