@@ -5,6 +5,13 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Reworked the IDE loading popup into a preset-backed task pool so real background highlighting work can surface in the stack instead of being flattened behind one owner card:
+  - `viewer/loading-status.ts` now supports popup task ids plus preset ids, while the legacy owner helpers remain as compatibility wrappers
+  - project symbol hydration now uses a concrete `project-symbol-hydration` popup task
+  - explicit highlight busy syncs now use a dedicated `highlight-analysis:busy` popup task
+  - current-file strict warm-up and strict follow-up no longer stay permanently silent; they now schedule delayed `preprocess-analysis` popup tasks with `popupPolicy: "auto"`
+  - validation: `node tools/checks/check-intellisense-v2.mjs`, `pnpm build`
+
 - Clarified the loading-popup/status UX for background semantic-highlighting accuracy upgrades without adding a duplicate popup owner:
   - kept `project-symbols` as the existing owner for background project symbol hydration
   - updated popup/status copy so that hydration is explicitly presented as the work that improves semantic highlighting, hover, and go-to-definition accuracy in the background
@@ -105,7 +112,7 @@ Record future cycle results here from this point onward.
   - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `PROJECT_STRUCTURE.md`, `CURRENT_PLAN.md`, `DECISIONS.md`, and the source checker so the single-owner current-file presentation contract is canonical
 
 - Reduced staged current-file highlight flicker during precise -> strict follow-up convergence:
-  - `bootstrap/precise-snapshot-sync.ts` now defers current-file semantic-token and inactive-range repaint when an incomplete visible-file snapshot is guaranteed to receive an automatic no-popup strict follow-up
+  - `bootstrap/precise-snapshot-sync.ts` now defers current-file semantic-token and inactive-range repaint when an incomplete visible-file snapshot is guaranteed to receive an automatic delayed-popup strict follow-up
   - `bootstrap/preprocess-analysis-controller.ts` now also defers diagnostics-driven current-file inactive-range refresh during that same follow-up window, so an incomplete precise publish cannot temporarily clear the previous inactive presentation before the strict follow-up commit lands
   - the previous visible presentation now stays mounted until the follow-up strict snapshot is ready, while non-current files still invalidate their semantic-token cache immediately on precise apply
   - updated `PREPROCESS_TRUTH_SPEC.md`, `INTELLISENSE_V2_SPEC.md`, `CURRENT_PLAN.md`, and the runtime source checker so this same-file commit-on-ready rule is canonical
@@ -117,7 +124,7 @@ Record future cycle results here from this point onward.
   - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, and the runtime source checker so file-switch convergence is defined as `open-first + user-visible recompute`, not snapshot replay
 
 - Restored automatic current-file convergence after cold-open `unknown` preprocess truth:
-  - `bootstrap/precise-snapshot-sync.ts` now schedules one no-popup background `strict-complete` follow-up when the visible current file still finishes its proactive warm-up with `requiredSourceComplete === false`, so include-derived `unknown` regions do not wait for an explicit `F12` to settle
+  - `bootstrap/precise-snapshot-sync.ts` now schedules one delayed-popup background `strict-complete` follow-up when the visible current file still finishes its proactive warm-up with `requiredSourceComplete === false`, so include-derived `unknown` regions do not wait for an explicit `F12` to settle
   - `bootstrap/preprocess-analysis-controller.ts` now passes the shared warm-up request surface into precise snapshot sync so that current-file follow-up escalation stays inside the existing task-queue contract instead of adding a second background pipeline
   - updated `PREPROCESS_TRUTH_SPEC.md`, `INTELLISENSE_V2_SPEC.md`, `CURRENT_PLAN.md`, and the source checker so the canonical convergence contract is now `fast unknown -> best-effort precise snapshot -> automatic strict background follow-up when the active file still needs exact-missing completion`
 
@@ -810,10 +817,10 @@ Record future cycle results here from this point onward.
   - the popup now displays a cumulative analysis-step count instead of only the latest per-file recursive visit number
   - main-thread include preload work and worker-side recursive composite visits both contribute to the same visible counter
   - the initial warm-up path now bumps the count during include preload, document flush, and diagnostics refresh so it no longer sits at `0` for the whole first analysis
-- Refactored the shared IDE loading popup into an owner-scoped stack:
-  - replaced the singleton loading card DOM with a stack container that can host separate `project-symbols` and `highlight-analysis` cards at the same time
+- Refactored the shared IDE loading popup into a stacked multi-task surface:
+  - replaced the singleton loading card DOM with a stack container that can host separate loading tasks at the same time
   - rewired highlight-analysis popup sync so it can open its own card from a hidden state instead of only updating an already-visible singleton popup
-  - moved project-symbol hydration and highlight-analysis onto per-owner upsert/remove popup control so neither flow can dismiss the other's visible card
+  - moved project-symbol hydration and highlight-analysis onto isolated popup-task control so neither flow can dismiss the other's visible card
   - validated with `pnpm check:intellisense-v2` and `pnpm build`
 - Added proactive precise-highlight warm-up on active-file open:
   - when precise branch tracking is already enabled from persisted settings, the first opened file and later active-file switches now queue a precise include-aware warm-up instead of waiting for hover/completion to trigger the first expensive preprocess path

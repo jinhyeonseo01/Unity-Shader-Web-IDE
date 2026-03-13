@@ -7,7 +7,16 @@ export type ViewerSymbolSnapshot = {
   projectSymbolsFailed: boolean;
 };
 
-export type ViewerV2LoadingPopupOwner = "project-symbols" | "preprocess-analysis" | "legacy-default";
+export type ViewerV2LoadingPopupPresetId =
+  | "project-symbols"
+  | "preprocess-analysis"
+  | "precise-navigation"
+  | "legacy-default";
+
+export type ViewerV2LoadingPopupOwner = Extract<
+  ViewerV2LoadingPopupPresetId,
+  "project-symbols" | "preprocess-analysis" | "legacy-default"
+>;
 
 export type ViewerV2LoadingPopupContent = {
   title: string;
@@ -21,13 +30,23 @@ export type ViewerV2LoadingPopupOptions = {
 
 type LoadingLayout = Pick<ViewerV2Layout, "loadingEl" | "loadingStackEl">;
 
-const LOADING_CARD_OWNER_ATTR = "data-svv2-loading-owner";
+const LOADING_CARD_TASK_ID_ATTR = "data-svv2-loading-task-id";
+const LOADING_CARD_PRESET_ATTR = "data-svv2-loading-preset";
 const LOADING_CARD_UPDATED_AT_ATTR = "data-svv2-loading-updated-at";
 
-function createLoadingCard(owner: ViewerV2LoadingPopupOwner): HTMLElement {
+function escapeAttributeSelectorValue(value: string): string {
+  return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+function buildOwnerLoadingTaskId(owner: ViewerV2LoadingPopupOwner): string {
+  return `owner:${owner}`;
+}
+
+function createLoadingCard(taskId: string, presetId: ViewerV2LoadingPopupPresetId): HTMLElement {
   const card = document.createElement("div");
   card.className = "shader-viewer-v2-loading-card";
-  card.setAttribute(LOADING_CARD_OWNER_ATTR, owner);
+  card.setAttribute(LOADING_CARD_TASK_ID_ATTR, taskId);
+  card.setAttribute(LOADING_CARD_PRESET_ATTR, presetId);
 
   const indicator = document.createElement("div");
   indicator.className = "shader-viewer-v2-loading-indicator";
@@ -53,8 +72,10 @@ function createLoadingCard(owner: ViewerV2LoadingPopupOwner): HTMLElement {
   return card;
 }
 
-function getLoadingCard(layout: LoadingLayout, owner: ViewerV2LoadingPopupOwner): HTMLElement | null {
-  return layout.loadingStackEl.querySelector<HTMLElement>(`[${LOADING_CARD_OWNER_ATTR}="${owner}"]`);
+function getLoadingCard(layout: LoadingLayout, taskId: string): HTMLElement | null {
+  return layout.loadingStackEl.querySelector<HTMLElement>(
+    `[${LOADING_CARD_TASK_ID_ATTR}="${escapeAttributeSelectorValue(taskId)}"]`,
+  );
 }
 
 function syncLoadingContainerVisibility(layout: LoadingLayout): void {
@@ -62,7 +83,7 @@ function syncLoadingContainerVisibility(layout: LoadingLayout): void {
 }
 
 function resortLoadingCards(layout: LoadingLayout): void {
-  const cards = [...layout.loadingStackEl.querySelectorAll<HTMLElement>(`[${LOADING_CARD_OWNER_ATTR}]`)];
+  const cards = [...layout.loadingStackEl.querySelectorAll<HTMLElement>(`[${LOADING_CARD_TASK_ID_ATTR}]`)];
   cards.sort((left, right) => {
     const leftUpdatedAt = Number(left.getAttribute(LOADING_CARD_UPDATED_AT_ATTR) || 0);
     const rightUpdatedAt = Number(right.getAttribute(LOADING_CARD_UPDATED_AT_ATTR) || 0);
@@ -71,21 +92,51 @@ function resortLoadingCards(layout: LoadingLayout): void {
   layout.loadingStackEl.replaceChildren(...cards);
 }
 
-export function hasLoadingPopup(layout: LoadingLayout, owner: ViewerV2LoadingPopupOwner): boolean {
-  return !!getLoadingCard(layout, owner);
+export function listLoadingPopupTaskIds(
+  layout: LoadingLayout,
+  options?: {
+    presetId?: ViewerV2LoadingPopupPresetId;
+    taskIdPrefix?: string;
+  },
+): string[] {
+  const cards = [...layout.loadingStackEl.querySelectorAll<HTMLElement>(`[${LOADING_CARD_TASK_ID_ATTR}]`)];
+  return cards
+    .filter((card) => {
+      const presetId = card.getAttribute(LOADING_CARD_PRESET_ATTR) || "";
+      const taskId = card.getAttribute(LOADING_CARD_TASK_ID_ATTR) || "";
+      if (options?.presetId && presetId !== options.presetId) {
+        return false;
+      }
+      if (options?.taskIdPrefix && !taskId.startsWith(options.taskIdPrefix)) {
+        return false;
+      }
+      return true;
+    })
+    .map((card) => card.getAttribute(LOADING_CARD_TASK_ID_ATTR) || "")
+    .filter(Boolean);
 }
 
-export function upsertLoadingPopup(
+export function hasLoadingPopupTask(layout: LoadingLayout, taskId: string): boolean {
+  return !!getLoadingCard(layout, taskId);
+}
+
+export function hasLoadingPopup(layout: LoadingLayout, owner: ViewerV2LoadingPopupOwner): boolean {
+  return hasLoadingPopupTask(layout, buildOwnerLoadingTaskId(owner));
+}
+
+export function upsertLoadingPopupTask(
   layout: LoadingLayout,
-  owner: ViewerV2LoadingPopupOwner,
+  taskId: string,
+  presetId: ViewerV2LoadingPopupPresetId,
   content: ViewerV2LoadingPopupContent,
 ): void {
-  const card = getLoadingCard(layout, owner) || createLoadingCard(owner);
+  const card = getLoadingCard(layout, taskId) || createLoadingCard(taskId, presetId);
+  card.setAttribute(LOADING_CARD_PRESET_ATTR, presetId);
   const titleEl = card.querySelector<HTMLElement>("[data-svv2-loading-card-title]");
   const detailEl = card.querySelector<HTMLElement>("[data-svv2-loading-card-detail]");
   const metaEl = card.querySelector<HTMLElement>("[data-svv2-loading-card-meta]");
   if (!titleEl || !detailEl || !metaEl) {
-    throw new Error(`Loading card markup is incomplete for owner: ${owner}`);
+    throw new Error(`Loading card markup is incomplete for task: ${taskId}`);
   }
 
   titleEl.textContent = content.title;
@@ -102,12 +153,24 @@ export function upsertLoadingPopup(
   syncLoadingContainerVisibility(layout);
 }
 
-export function removeLoadingPopup(layout: LoadingLayout, owner: ViewerV2LoadingPopupOwner): void {
-  const card = getLoadingCard(layout, owner);
+export function upsertLoadingPopup(
+  layout: LoadingLayout,
+  owner: ViewerV2LoadingPopupOwner,
+  content: ViewerV2LoadingPopupContent,
+): void {
+  upsertLoadingPopupTask(layout, buildOwnerLoadingTaskId(owner), owner, content);
+}
+
+export function removeLoadingPopupTask(layout: LoadingLayout, taskId: string): void {
+  const card = getLoadingCard(layout, taskId);
   if (card) {
     card.remove();
   }
   syncLoadingContainerVisibility(layout);
+}
+
+export function removeLoadingPopup(layout: LoadingLayout, owner: ViewerV2LoadingPopupOwner): void {
+  removeLoadingPopupTask(layout, buildOwnerLoadingTaskId(owner));
 }
 
 export function clearLoadingPopups(layout: LoadingLayout): void {

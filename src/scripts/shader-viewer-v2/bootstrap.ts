@@ -17,8 +17,8 @@ import {
 import {
   buildFileStatusMessage,
   buildLoadingPopupContent,
-  removeLoadingPopup as removeLoadingPopupUi,
-  upsertLoadingPopup,
+  removeLoadingPopupTask,
+  upsertLoadingPopupTask,
 } from "./viewer/loading-status";
 import { getViewerV2Text } from "./i18n";
 import {
@@ -46,7 +46,6 @@ import {
 import {
   CODE_VIEWER_TAB_SIZE,
   INDEX_PAGE_MAX_VISIBLE_RESULTS,
-  LOADING_POPUP_OWNER_PROJECT_SYMBOLS,
   MAX_EDITOR_ZOOM_PERCENT,
   MIN_EDITOR_ZOOM_PERCENT,
   WORKSPACE_EDITOR_TAB_SIZE,
@@ -107,6 +106,7 @@ import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
 const highlightControllerByState = new WeakMap<RuntimeState, HighlightPreprocessController>();
 const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
 const editorDocumentControllerByState = new WeakMap<RuntimeState, EditorDocumentController>();
+const PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID = "project-symbol-hydration";
 
 function requireHighlightController(state: RuntimeState): HighlightPreprocessController {
   const controller = highlightControllerByState.get(state);
@@ -500,7 +500,7 @@ function scheduleActiveFileStatusRefresh(state: RuntimeState, delayMs: number): 
 
 function updateLoadingPopupFromProgress(state: RuntimeState, progress: ViewerV2SymbolLoadProgress): void {
   const content = buildLoadingPopupContent(progress, state.locale);
-  upsertLoadingPopup(state.layout, LOADING_POPUP_OWNER_PROJECT_SYMBOLS, {
+  upsertLoadingPopupTask(state.layout, PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID, "project-symbols", {
     title: content.title,
     detail: content.detail,
   });
@@ -735,9 +735,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
     scheduleActiveFileStatusRefresh,
     showProjectSymbolsLoadingPopup: (nextState) => {
-      upsertLoadingPopup(
+      upsertLoadingPopupTask(
         nextState.layout,
-        LOADING_POPUP_OWNER_PROJECT_SYMBOLS,
+        PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID,
+        "project-symbols",
         {
           title: getViewerV2Text(nextState.locale, "loading.popup.projectTitle"),
           detail: getViewerV2Text(nextState.locale, "loading.popup.projectDetail"),
@@ -746,7 +747,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     },
     updateProjectSymbolsLoadingProgress: updateLoadingPopupFromProgress,
     removeProjectSymbolsLoadingPopup: (nextState) => {
-      removeLoadingPopupUi(nextState.layout, LOADING_POPUP_OWNER_PROJECT_SYMBOLS);
+      removeLoadingPopupTask(nextState.layout, PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID);
     },
   });
   traceRuntime("bootstrap", "controller-created", {

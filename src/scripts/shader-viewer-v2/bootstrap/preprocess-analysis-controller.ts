@@ -10,7 +10,6 @@ import {
 } from "./analysis-bridge-settings";
 import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId, HighlightSettingsTabId } from "./runtime-state";
 import {
-  LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
   PREPROCESS_TASK_PRIORITY_USER_BLOCKING,
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
@@ -22,7 +21,7 @@ import {
   rememberSavedCustomHighlightMacros,
   syncHighlightMacroPresetId,
 } from "./highlight-macro-state";
-import { removeLoadingPopup as removeLoadingPopupUi, upsertLoadingPopup } from "../viewer/loading-status";
+import { removeLoadingPopupTask, upsertLoadingPopupTask } from "../viewer/loading-status";
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
@@ -57,6 +56,7 @@ import type {
 } from "./preprocess-analysis-types";
 
 let highlightAnalysisProgressSequence = 0;
+const HIGHLIGHT_ANALYSIS_BUSY_POPUP_TASK_ID = "highlight-analysis:busy";
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -84,9 +84,10 @@ function getHighlightAnalysisProgressCount(state: RuntimeState): number {
 }
 
 function syncHighlightAnalysisLoadingPopup(state: RuntimeState, deps: HighlightPreprocessAnalysisDeps): void {
-  upsertLoadingPopup(
+  upsertLoadingPopupTask(
     state.layout,
-    LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
+    HIGHLIGHT_ANALYSIS_BUSY_POPUP_TASK_ID,
+    "preprocess-analysis",
     {
       title: state.highlightAnalysisPopupTitle || deps.text(state, "loading.popup.preprocessAnalysisTitle"),
       detail: state.highlightAnalysisPopupDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
@@ -233,7 +234,7 @@ export function createPreprocessAnalysisController(
         if (visibleForMs < minVisibleMs) {
           await delay(minVisibleMs - visibleForMs);
         }
-        removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS);
+        removeLoadingPopupTask(state.layout, HIGHLIGHT_ANALYSIS_BUSY_POPUP_TASK_ID);
         state.highlightAnalysisPopupVisible = false;
         state.highlightAnalysisPopupShownAt = 0;
       }
@@ -725,7 +726,7 @@ export function createPreprocessAnalysisController(
       });
       void taskQueue.requestPreciseAnalysisWarmupForFile(fileId, {
         priority: PREPROCESS_TASK_PRIORITY_BACKGROUND,
-        popupPolicy: "none",
+        popupPolicy: "auto",
         demandCompleteness: "strict-complete",
       }).catch((error) => {
         console.warn("[shader-viewer-v2] initial strict background warmup failed", { fileId, error });

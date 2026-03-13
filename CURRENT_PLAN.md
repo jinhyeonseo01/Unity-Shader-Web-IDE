@@ -68,6 +68,11 @@ status: ready
     - localhost `http://127.0.0.1:4327/ide/` no longer shows the `심볼 로드 실패 · 인텔리센스 제한됨` first-load banner after regeneration/reload
     - the remaining local console noise on that repro is the known `404 /api/site-counter`, not project-symbol hydration failure
   - the `project-symbols` loading-popup owner now explicitly represents the background semantic-highlighting accuracy upgrade path as well, not just generic symbol hydration wording
+- Loading popup runtime is now preset-backed and task-pooled instead of one-card-per-owner:
+  - `viewer/loading-status.ts` now accepts popup task ids plus preset ids and keeps a stacked task pool
+  - project symbol hydration now contributes one `project-symbols` task card
+  - explicit highlight busy syncs contribute one dedicated `preprocess-analysis` busy card
+  - visible current-file precise warm-up and strict follow-up now contribute delayed `preprocess-analysis` task cards, so background highlight convergence is visible instead of staying silently queued
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
@@ -161,7 +166,7 @@ status: ready
 - Worker preprocess truth is now post-evaluation, include-aware, and descriptor-backed:
   - conditional directive lines (`#if/#elif/#else`) now share the same active/inactive truth as their selected branch body
   - fast local preprocess may now emit neutral `unknown` for include-sensitive unresolved conditionals after an earlier active include site, so cold-open branch visuals converge as `unknown -> active/inactive` instead of contradictory resolved-state flips
-  - if the current file still ends its proactive background warm-up with `requiredSourceComplete === false`, the runtime now automatically queues one no-popup `strict-complete` follow-up for the same `fileId + analysisKey`, so cold-open `unknown` truth can settle without waiting for `F12`
+  - if the current file still ends its proactive background warm-up with `requiredSourceComplete === false`, the runtime now automatically queues one delayed-popup `strict-complete` follow-up for the same `fileId + analysisKey`, so cold-open `unknown` truth can settle without waiting for `F12`
   - when that follow-up is already guaranteed for the visible current file, the runtime now defers the incomplete snapshot's current-file semantic-token/inactive-range repaint and keeps the previous visible presentation until the follow-up strict snapshot is ready, reducing contradictory staged flicker
   - diagnostics-driven current-file inactive-range refresh is now also deferred during that same visible-file follow-up window, so an incomplete precise publish cannot temporarily clear the previous inactive presentation before the strict follow-up commit lands
   - explicit active-file switches through tabs/files/F12 destination open now invalidate the switched file's semantic-token cache entry and queue a fresh `USER_VISIBLE` precise recompute instead of replaying main-thread cached precise snapshots
@@ -181,8 +186,8 @@ status: ready
 - Highlight-analysis sync now has an explicit busy path:
   - toggling precision mode, changing presets, toggling macros, or importing macro JSON now reuses the standard loading popup immediately so toolbar actions provide visible feedback
   - precise-mode recompute continues to attach the recursive-visit progress counter, and popover controls stay disabled while sync is in flight
-  - project-symbol hydration and highlight-analysis now render through an owner-scoped loading popup stack, so the two flows can coexist without racing to overwrite or hide a singleton popup
-  - the owner-scoped loading popup stack is now right-docked inside the IDE shell instead of top-centered, so project-symbol/preprocess cards stay clear of the editor hover band and scrollbar gutter
+  - project-symbol hydration, explicit highlight busy sync, and current-file preprocess warm-up/follow-up now render through a preset-backed loading popup task pool, so the flows can coexist without racing to overwrite or hide one singleton card
+  - the shared popup stack remains right-docked inside the IDE shell, so project-symbol/preprocess cards stay clear of the editor hover band and scrollbar gutter
 - Interactive navigation and precise preprocess preparation are now split more aggressively:
   - interactive reads carry `documentSnapshot { source, version }` directly into the interactive worker instead of synchronously waiting on `prepareInteractiveFileRequest()`-style include preload + flush work
   - precise include-aware preprocess now runs in a dedicated `precise-analysis-worker` and is applied back into the Monaco-facing worker through `applyPrecisePreprocessSnapshot`

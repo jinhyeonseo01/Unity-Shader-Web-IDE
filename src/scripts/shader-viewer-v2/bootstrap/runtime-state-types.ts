@@ -299,8 +299,7 @@ export type RuntimeState = {
   analysisBridgeResolvedStateByFileId: Map<string, AnalysisBridgeResolvedState>;
   highlightAnalysisBusy: boolean;
   highlightAnalysisPopupTimerId: number | null;
-  highlightAnalysisQueuedPopupTimerId: number | null;
-  highlightAnalysisQueuedPopupTaskKey: string | null;
+  highlightAnalysisQueuedPopupTimerByTaskId: Map<string, number>;
   highlightAnalysisPopupShownAt: number;
   highlightAnalysisPopupVisible: boolean;
   highlightAnalysisProgressToken: string | null;

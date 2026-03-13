@@ -236,8 +236,12 @@ Monaco Main Thread
   - precision-mode enable/disable, preset changes, per-macro toggles, and macro import should surface the shared popup immediately so toolbar actions provide visible feedback
   - highlight-settings controls stay disabled while that sync is in flight
   - the shared popup should expose animated loading feedback plus a throttled cumulative analysis-step counter while precise highlight analysis is recomputing
-  - the shared popup surface is owner-scoped and stack-based: project-symbol hydration and highlight-analysis each own at most one card, cards may coexist, and one owner cannot dismiss another owner's card
-  - the `project-symbols` owner is also the user-facing indicator for background semantic-highlighting accuracy upgrades driven by project symbol hydration; the popup copy should make that connection explicit instead of presenting project symbols as an unrelated background task
+  - the shared popup surface is preset-backed and task-pooled:
+    - async work contributes cards by task id plus preset id
+    - project-symbol hydration, explicit highlight busy syncs, and visible current-file preprocess warm-up/follow-up may stack together
+    - one task must not dismiss another task's card
+  - the `project-symbols` preset is the user-facing indicator for background semantic-highlighting accuracy upgrades driven by project symbol hydration; the popup copy should make that connection explicit instead of presenting project symbols as an unrelated background task
+  - the `preprocess-analysis` preset is the user-facing indicator for visible current-file include-aware highlight convergence, including background strict warm-up/follow-up after open-first file activation
   - the shared popup stack should be right-docked inside the IDE shell instead of top-centered so cards stay clear of the editor hover band and the right scrollbar gutter
 - Highlight-settings popover stays interactive while the pointer is over it:
   - wheel/click inside the popover must not dismiss it
@@ -765,7 +769,7 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - analyzer host/pass bridge controls remain above analyzer macro controls so host selection and macro context stay one flow
   - the panel body scrolls internally; the popover must not exceed the viewport height
   - the preprocess group exposes `정확도 향상 모드`, `백그라운드 정밀 준비`, the two dimming toggles, and the highlight-cache clear action
-  - user-triggered precision/macro syncs keep the popover mounted but disable controls while reusing the shared owner-scoped loading popup stack
+  - user-triggered precision/macro syncs keep the popover mounted but disable controls while reusing the shared preset-backed loading popup task stack
   - if the popup becomes visible, the cumulative analysis-step counter should render immediately from `0`
 - Analyzer macro controls remain exact flat external macro sets:
   - default preset is `lit-default`

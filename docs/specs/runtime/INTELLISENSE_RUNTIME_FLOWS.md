@@ -47,7 +47,7 @@ flowchart LR
    - otherwise the `code` page falls back to Quick Start and non-code pages stay page-only
 5. Background project-symbol hydration is scheduled last so boot finishes before the longer symbol-loading flow begins.
 6. That hydration path is also the background semantic-highlighting accuracy upgrade for the active file:
-   - it should surface through the owner-scoped loading popup stack as the `project-symbols` card
+   - it should surface through the preset-backed loading popup task stack as a `project-symbols` card
    - the popup copy should explicitly connect the task to semantic highlighting, hover, and go-to-definition accuracy
 
 ## 5. Active File Lifecycle
@@ -101,9 +101,10 @@ flowchart LR
 1. A newly opened file starts with immediate fast/local truth.
 2. Background precise warm-up then computes include-aware truth for the same `fileId + analysisKey`.
 3. Cold-open include-sensitive conditionals may therefore begin in neutral `unknown` and later converge to final `active/inactive`.
-4. If the proactive warm-up still ends with `requiredSourceComplete === false`, the runtime schedules one no-popup `strict-complete` follow-up for the same `fileId + analysisKey`.
-5. When that follow-up is already guaranteed for the visible current file, the runtime may keep the previous visible presentation mounted until the stricter snapshot is ready.
-6. Semantic tokens, diagnostics, and inactive-range visuals all consume the same worker-owned preprocess truth and the same merged semantic type/macro context; semantic tokens do not trigger new strict waits on their own.
+4. If the proactive warm-up still ends with `requiredSourceComplete === false`, the runtime schedules one delayed-popup `strict-complete` follow-up for the same `fileId + analysisKey`.
+5. Visible current-file strict warm-up and current-file strict follow-up should both register delayed `preprocess-analysis` popup tasks, so background highlight convergence is visible without blocking the editor.
+6. When that follow-up is already guaranteed for the visible current file, the runtime may keep the previous visible presentation mounted until the stricter snapshot is ready.
+7. Semantic tokens, diagnostics, and inactive-range visuals all consume the same worker-owned preprocess truth and the same merged semantic type/macro context; semantic tokens do not trigger new strict waits on their own.
 
 ## 8. Interactive Accuracy and Navigation Flow
 

@@ -43,6 +43,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive.ts",
   "src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts",
   "src/scripts/shader-viewer-v2/runtime-trace.ts",
+  "src/scripts/shader-viewer-v2/viewer/loading-status.ts",
   "src/scripts/shader-viewer-v2/i18n.ts",
   "src/scripts/shader-viewer-v2/i18n-text-en.ts",
   "src/scripts/shader-viewer-v2/ui/layout.ts",
@@ -167,6 +168,7 @@ export async function runRuntimeContractChecks(repoRoot) {
   const workerClientsSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts"];
   const runtimeTraceSource = sources["src/scripts/shader-viewer-v2/runtime-trace.ts"];
+  const loadingStatusSource = sources["src/scripts/shader-viewer-v2/viewer/loading-status.ts"];
   const i18nSource = sources["src/scripts/shader-viewer-v2/i18n.ts"];
   const i18nEnSource = sources["src/scripts/shader-viewer-v2/i18n-text-en.ts"];
   const layoutSource = sources["src/scripts/shader-viewer-v2/ui/layout.ts"];
@@ -369,8 +371,9 @@ export async function runRuntimeContractChecks(repoRoot) {
     preprocessControllerSource.includes("initialStrictBackgroundWarmupScheduled")
       && preprocessControllerSource.includes("initial-active-file-strict-warmup-scheduled")
       && preprocessControllerSource.includes('demandCompleteness: "strict-complete"')
-      && preprocessControllerSource.includes('popupPolicy: "none"'),
-    "the first real active-file open must be allowed to schedule one background strict-complete warmup without changing the normal popup contract",
+      && preprocessControllerSource.includes('popupPolicy: "auto"')
+      && preciseSnapshotSyncSource.includes('popupPolicy: "auto"'),
+    "visible current-file strict warmup and strict follow-up must surface through auto popup tasks instead of staying permanently silent",
   );
 
   assert(
@@ -554,6 +557,19 @@ export async function runRuntimeContractChecks(repoRoot) {
       && runtimeTraceSource.includes("__SVV2_RUNTIME_TRACE_EVENTS__")
       && runtimeTraceSource.includes("traceRuntime("),
     "runtime tracing must stay behind the shared runtime-trace wrapper",
+  );
+
+  assert(
+    loadingStatusSource.includes("export type ViewerV2LoadingPopupPresetId =")
+      && loadingStatusSource.includes("export function upsertLoadingPopupTask(")
+      && loadingStatusSource.includes("export function removeLoadingPopupTask(")
+      && loadingStatusSource.includes("export function listLoadingPopupTaskIds(")
+      && preprocessTaskQueueSource.includes("upsertLoadingPopupTask(")
+      && preprocessTaskQueueSource.includes("listLoadingPopupTaskIds(")
+      && preprocessControllerSource.includes("upsertLoadingPopupTask(")
+      && bootstrapSource.includes("PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID")
+      && bootstrapSource.includes("upsertLoadingPopupTask("),
+    "loading popup runtime must stay preset-backed and task-pooled so async background work can stack without a single owner card serializing all popup state",
   );
 
   assert(

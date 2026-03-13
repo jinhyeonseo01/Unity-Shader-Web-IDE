@@ -143,6 +143,7 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/ui/layout-query.ts`
   - `src/scripts/shader-viewer-v2/ui/topbar-counter.ts`
   - `src/scripts/shader-viewer-v2/viewer/loading-status.ts`
+    - preset-backed loading popup task pool plus file-status message helpers
   - `src/scripts/shader-viewer-v2/i18n-types.ts`
   - `src/scripts/shader-viewer-v2/i18n-text-en.ts`
   - `src/scripts/shader-viewer-v2/i18n-text-ko.ts`

@@ -286,7 +286,7 @@ Activation:
   - exact-missing continuation is now two-tier:
     - best-effort warm-up may perform up to `3` exact-missing recompute rounds and may still leave the file in `precise-ready` best-effort state if a snapshot was applied
     - strict-complete continuation may extend the same exact-missing loop up to `12` rounds and is the only path allowed to satisfy strict definition/reference readiness
-    - if the visible current file still finishes its proactive warm-up with `requiredSourceComplete === false`, the main thread should automatically queue one no-popup background `strict-complete` follow-up for that same `fileId + analysisKey`
+    - if the visible current file still finishes its proactive warm-up with `requiredSourceComplete === false`, the main thread should automatically queue one delayed-popup background `strict-complete` follow-up for that same `fileId + analysisKey`
     - when that follow-up is already guaranteed for the visible current file, the runtime may defer the current-file semantic-token/inactive-range repaint for the incomplete snapshot and keep the previous visible presentation until the follow-up strict snapshot is ready
     - while that defer is active, diagnostics-driven current-file inactive-range refresh must also stay deferred so a publish from the incomplete snapshot cannot temporarily clear the previous inactive presentation before the follow-up commit lands
     - visible current-file commits are staged and atomic at the presentation layer:
@@ -302,8 +302,12 @@ Activation:
     - already running best-effort warm-up for a file that is no longer current may stop cooperatively at the next safe checkpoint
     - strict-complete navigation work must not be canceled by that active-file shortcut
   - once a given `fileId + analysisKey` discovers those exact-missing required targets, later same-key warm-ups should stage through `direct targets + sticky augment targets`; file-wide sticky `full-closure` mode is no longer the mainline contract
+  - visible current-file strict warm-up and current-file strict follow-up should use delayed `auto` popup policy instead of staying permanently silent
   - when the visible active file is still waiting on that follow-up precise pass, the preprocess loading popup may remain attached on a delayed background basis until the current file snapshot is applied; unopened or non-current file warm-up must not claim that popup
-  - the owner-scoped preprocess/project-symbol loading popup stack should be right-docked inside the IDE shell rather than top-centered, so background cards stay clear of hover UI and the editor scrollbar gutter
+  - the right-docked loading surface is task-pooled, not single-owner:
+    - current-file preprocess warm-up/follow-up contributes `preprocess-analysis` preset cards by task id
+    - project symbol hydration contributes `project-symbols` preset cards by task id
+    - cards may stack, and one task must not dismiss another task's card
   - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
   - when a precise snapshot is applied for a non-current file, the runtime must still invalidate that file's semantic-token cache entry so a later tab/file switch cannot reuse stale fast tokens before its user-visible recompute finishes
   - diagnostics publication must not directly own current-file inactive-range repaint; marker publication and visible preprocess presentation are separate lanes

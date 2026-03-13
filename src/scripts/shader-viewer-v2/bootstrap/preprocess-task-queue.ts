@@ -1,9 +1,13 @@
 import {
-  LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
 } from "./constants";
-import { hasLoadingPopup, removeLoadingPopup as removeLoadingPopupUi, upsertLoadingPopup } from "../viewer/loading-status";
+import {
+  hasLoadingPopupTask,
+  listLoadingPopupTaskIds,
+  removeLoadingPopupTask,
+  upsertLoadingPopupTask,
+} from "../viewer/loading-status";
 import { getLiveModelForFile, getTrackedModelVersion } from "./model-registry";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type {
@@ -81,11 +85,18 @@ function tracePreprocessTaskEvent(
 }
 
 function clearQueuedHighlightAnalysisPopupTimer(state: RuntimeState): void {
-  if (state.highlightAnalysisQueuedPopupTimerId !== null) {
-    window.clearTimeout(state.highlightAnalysisQueuedPopupTimerId);
-    state.highlightAnalysisQueuedPopupTimerId = null;
+  for (const timerId of state.highlightAnalysisQueuedPopupTimerByTaskId.values()) {
+    window.clearTimeout(timerId);
   }
-  state.highlightAnalysisQueuedPopupTaskKey = null;
+  state.highlightAnalysisQueuedPopupTimerByTaskId.clear();
+}
+
+function clearQueuedHighlightAnalysisPopupTimerForTask(state: RuntimeState, popupTaskId: string): void {
+  const timerId = state.highlightAnalysisQueuedPopupTimerByTaskId.get(popupTaskId);
+  if (timerId !== undefined) {
+    window.clearTimeout(timerId);
+    state.highlightAnalysisQueuedPopupTimerByTaskId.delete(popupTaskId);
+  }
 }
 
 function buildQueuedPreprocessPopupContent(
@@ -111,15 +122,21 @@ function buildQueuedPreprocessPopupContent(
   };
 }
 
-function resolveQueuedPreprocessPopupTask(state: RuntimeState): PreprocessBackgroundTask | null {
+const PREPROCESS_LOADING_TASK_ID_PREFIX = "preprocess-task:";
+
+function buildPreprocessLoadingPopupTaskId(task: Pick<PreprocessBackgroundTask, "taskId">): string {
+  return `${PREPROCESS_LOADING_TASK_ID_PREFIX}${task.taskId}`;
+}
+
+function resolveQueuedPreprocessPopupTasks(state: RuntimeState): PreprocessBackgroundTask[] {
   const currentFileId = state.documentState.currentFileId;
   if (!currentFileId) {
-    return null;
+    return [];
   }
   const candidates = [...state.preprocessTaskByKey.values()]
     .filter((task) => task.popupPolicy !== "none" && task.fileId === currentFileId);
   if (candidates.length === 0) {
-    return null;
+    return [];
   }
   candidates.sort((left, right) => {
     if (left.status !== right.status) {
@@ -133,7 +150,7 @@ function resolveQueuedPreprocessPopupTask(state: RuntimeState): PreprocessBackgr
     }
     return left.createdAt - right.createdAt;
   });
-  return candidates[0] || null;
+  return candidates;
 }
 
 export function createPreprocessTaskQueueController(
@@ -183,45 +200,68 @@ export function createPreprocessTaskQueueController(
     return captureTaskDependency(taskKey, promise);
   }
 
-  function syncQueuedPreprocessTaskPopup(): void {
-    if (state.highlightAnalysisBusy) {
-      clearQueuedHighlightAnalysisPopupTimer(state);
-      return;
-    }
-    const task = resolveQueuedPreprocessPopupTask(state);
-    if (!task) {
-      clearQueuedHighlightAnalysisPopupTimer(state);
-      removeLoadingPopupUi(state.layout, LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS);
-      return;
-    }
-    const content = buildQueuedPreprocessPopupContent(state, deps, task);
-    const showNow = task.popupPolicy === "immediate" || hasLoadingPopup(state.layout, LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS);
-    if (showNow) {
-      clearQueuedHighlightAnalysisPopupTimer(state);
-      upsertLoadingPopup(state.layout, LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS, content);
-      return;
-    }
-    if (state.highlightAnalysisQueuedPopupTaskKey === task.taskKey && state.highlightAnalysisQueuedPopupTimerId !== null) {
-      return;
-    }
+function syncQueuedPreprocessTaskPopup(): void {
+  if (state.highlightAnalysisBusy) {
     clearQueuedHighlightAnalysisPopupTimer(state);
-    state.highlightAnalysisQueuedPopupTaskKey = task.taskKey;
-    state.highlightAnalysisQueuedPopupTimerId = window.setTimeout(() => {
-      state.highlightAnalysisQueuedPopupTimerId = null;
-      const currentTask = resolveQueuedPreprocessPopupTask(state);
-      if (!currentTask || currentTask.taskKey !== task.taskKey || state.highlightAnalysisBusy) {
-        if (!currentTask) {
-          state.highlightAnalysisQueuedPopupTaskKey = null;
-        }
+    for (const taskId of listLoadingPopupTaskIds(state.layout, { taskIdPrefix: PREPROCESS_LOADING_TASK_ID_PREFIX })) {
+      removeLoadingPopupTask(state.layout, taskId);
+    }
+    return;
+  }
+  const tasks = resolveQueuedPreprocessPopupTasks(state);
+  const visiblePopupTaskIds = new Set(tasks.map((task) => buildPreprocessLoadingPopupTaskId(task)));
+
+  for (const popupTaskId of listLoadingPopupTaskIds(state.layout, { taskIdPrefix: PREPROCESS_LOADING_TASK_ID_PREFIX })) {
+    if (!visiblePopupTaskIds.has(popupTaskId)) {
+      removeLoadingPopupTask(state.layout, popupTaskId);
+    }
+  }
+  for (const popupTaskId of [...state.highlightAnalysisQueuedPopupTimerByTaskId.keys()]) {
+    if (!visiblePopupTaskIds.has(popupTaskId)) {
+      clearQueuedHighlightAnalysisPopupTimerForTask(state, popupTaskId);
+    }
+  }
+
+  if (tasks.length === 0) {
+    clearQueuedHighlightAnalysisPopupTimer(state);
+    return;
+  }
+  let hasVisiblePreprocessTaskCard =
+    listLoadingPopupTaskIds(state.layout, { taskIdPrefix: PREPROCESS_LOADING_TASK_ID_PREFIX }).length > 0;
+  for (const task of tasks) {
+    const popupTaskId = buildPreprocessLoadingPopupTaskId(task);
+    const content = buildQueuedPreprocessPopupContent(state, deps, task);
+    const presetId = task.kind === "interactive-precise-overlay" ? "precise-navigation" : "preprocess-analysis";
+    const showNow =
+      task.popupPolicy === "immediate"
+      || hasLoadingPopupTask(state.layout, popupTaskId)
+      || hasVisiblePreprocessTaskCard;
+    if (showNow) {
+      clearQueuedHighlightAnalysisPopupTimerForTask(state, popupTaskId);
+      upsertLoadingPopupTask(state.layout, popupTaskId, presetId, content);
+      hasVisiblePreprocessTaskCard = true;
+      continue;
+    }
+    if (state.highlightAnalysisQueuedPopupTimerByTaskId.has(popupTaskId)) {
+      continue;
+    }
+    const timerId = window.setTimeout(() => {
+      state.highlightAnalysisQueuedPopupTimerByTaskId.delete(popupTaskId);
+      const currentTask = resolveQueuedPreprocessPopupTasks(state)
+        .find((candidate) => buildPreprocessLoadingPopupTaskId(candidate) === popupTaskId);
+      if (!currentTask || state.highlightAnalysisBusy) {
         return;
       }
-      upsertLoadingPopup(
+      upsertLoadingPopupTask(
         state.layout,
-        LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS,
+        popupTaskId,
+        currentTask.kind === "interactive-precise-overlay" ? "precise-navigation" : "preprocess-analysis",
         buildQueuedPreprocessPopupContent(state, deps, currentTask),
       );
     }, 120);
+    state.highlightAnalysisQueuedPopupTimerByTaskId.set(popupTaskId, timerId);
   }
+}
 
   function schedulePreprocessTaskRunner(): void {
     if (state.preprocessTaskRunner) {

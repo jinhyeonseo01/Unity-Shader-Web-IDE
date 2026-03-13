@@ -1,5 +1,22 @@
 # DECISIONS
 
+## 2026-03-13 - Loading popup state is a preset-backed task pool, not a singleton owner card
+
+- Status: Accepted
+- Context: runtime loading feedback had drifted into a too-narrow owner model where `project-symbols` and `preprocess-analysis` each effectively owned one card. That was enough for explicit busy syncs, but it underrepresented real async work once background current-file precise warm-up and strict follow-up also mattered for semantic highlighting quality. The result was that background highlight convergence could still be running while no popup card was visible.
+- Decision:
+  - keep the existing visual popup stack surface and localized copy model
+  - change `viewer/loading-status.ts` to accept popup task ids plus preset ids, while retaining legacy owner helpers as compatibility wrappers
+  - let async subsystems contribute their own stack entries by task id:
+    - project symbol hydration
+    - explicit highlight busy syncs
+    - visible current-file precise warm-up/follow-up
+  - treat popup presets (`project-symbols`, `preprocess-analysis`, `precise-navigation`) as presentation defaults, not ownership boundaries
+- Consequences:
+  - popup state now matches actual async runtime work more closely instead of serializing everything through one owner card
+  - background current-file highlight convergence can become visible without adding another hard-coded popup lane
+  - future async work can join the stack by task id + preset instead of adding another singleton owner contract
+
 ## 2026-03-13 - Runtime specs are split into reader-oriented flows and contract-oriented companions
 
 - Status: Accepted
@@ -676,6 +693,7 @@
   - Highlight-analysis can always surface a loading card even when no other popup is visible.
   - Project-symbol hydration and highlight-analysis no longer race to hide or overwrite a singleton popup.
   - Future loading flows should join the same stack model explicitly rather than reintroducing global popup ownership.
+  - This owner-scoped model was later generalized by the accepted 2026-03-13 decision that moved the stack to a preset-backed task pool while keeping the same shared visual surface.
 
 ## 2026-03-10 - Persist only exact-fingerprint precise preprocess snapshots, and keep them separate from HTTP symbol caching
 
