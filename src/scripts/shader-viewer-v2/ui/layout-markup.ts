@@ -402,6 +402,20 @@ export function renderViewerV2LayoutMarkup(
         </div>
         <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
           <div class="shader-viewer-v2-highlight-settings-copy">
+            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.recentHistory.title")}</p>
+            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.recentHistory.description")}</p>
+          </div>
+          <button
+            type="button"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
+            data-svv2-highlight-settings-clear-recent-history
+            title="${text("layout.highlightSettings.recentHistory.description")}"
+          >
+            ${text("layout.highlightSettings.recentHistory.button")}
+          </button>
+        </div>
+        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
+          <div class="shader-viewer-v2-highlight-settings-copy">
             <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.reset.title")}</p>
             <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.reset.description")}</p>
           </div>

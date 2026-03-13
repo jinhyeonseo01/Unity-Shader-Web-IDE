@@ -46,34 +46,41 @@ function parseTabCursor(value: unknown): ViewerV2TabCursor | null {
   return normalizeTabCursor(line, col);
 }
 
+export function parseWorkbenchSessionSnapshotValue<TPageId extends string>(
+  value: unknown,
+  pageId: TPageId,
+): WorkbenchSessionSnapshotV1<TPageId> | null {
+  const parsed = value as Partial<WorkbenchSessionSnapshotV1<TPageId>> | null;
+  if (!parsed || parsed.schemaVersion !== "1" || parsed.pageId !== pageId) return null;
+  const openTabFileIds = Array.isArray(parsed.openTabFileIds)
+    ? parsed.openTabFileIds.filter((fileId) => typeof fileId === "string")
+    : [];
+  const activeTabFileId = typeof parsed.activeTabFileId === "string" ? parsed.activeTabFileId : null;
+  const tabCursorByFileId: Record<string, ViewerV2TabCursor> = {};
+  if (parsed.tabCursorByFileId && typeof parsed.tabCursorByFileId === "object") {
+    for (const [fileId, cursorValue] of Object.entries(parsed.tabCursorByFileId)) {
+      if (typeof fileId !== "string") continue;
+      const cursor = parseTabCursor(cursorValue);
+      if (!cursor) continue;
+      tabCursorByFileId[fileId] = cursor;
+    }
+  }
+  return {
+    schemaVersion: "1",
+    pageId,
+    openTabFileIds,
+    activeTabFileId,
+    tabCursorByFileId,
+    updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
+  };
+}
+
 export function parseWorkbenchSessionSnapshot<TPageId extends string>(
   raw: string,
   pageId: TPageId,
 ): WorkbenchSessionSnapshotV1<TPageId> | null {
   try {
-    const parsed = JSON.parse(raw) as Partial<WorkbenchSessionSnapshotV1<TPageId>> | null;
-    if (!parsed || parsed.schemaVersion !== "1" || parsed.pageId !== pageId) return null;
-    const openTabFileIds = Array.isArray(parsed.openTabFileIds)
-      ? parsed.openTabFileIds.filter((fileId) => typeof fileId === "string")
-      : [];
-    const activeTabFileId = typeof parsed.activeTabFileId === "string" ? parsed.activeTabFileId : null;
-    const tabCursorByFileId: Record<string, ViewerV2TabCursor> = {};
-    if (parsed.tabCursorByFileId && typeof parsed.tabCursorByFileId === "object") {
-      for (const [fileId, value] of Object.entries(parsed.tabCursorByFileId)) {
-        if (typeof fileId !== "string") continue;
-        const cursor = parseTabCursor(value);
-        if (!cursor) continue;
-        tabCursorByFileId[fileId] = cursor;
-      }
-    }
-    return {
-      schemaVersion: "1",
-      pageId,
-      openTabFileIds,
-      activeTabFileId,
-      tabCursorByFileId,
-      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : "",
-    };
+    return parseWorkbenchSessionSnapshotValue(JSON.parse(raw), pageId);
   } catch {
     return null;
   }

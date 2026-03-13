@@ -208,6 +208,7 @@ export function createWorkbenchPagesSurfaceController(
   function applyFilesPanelModeState(): void {
     const isEditPage = deps.session.isEditWorkspacePageActive();
     const isDocsPage = deps.session.isDocsPageActive();
+    const isGraphPage = deps.session.isGraphPageActive();
     state.layout.filesTitleEl.textContent = isEditPage
       ? getViewerV2Text(state.locale, "files.mode.explorer.title")
       : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.sitemap.title") : getViewerV2Text(state.locale, "layout.files.title"));
@@ -230,7 +231,13 @@ export function createWorkbenchPagesSurfaceController(
       : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.export") : getViewerV2Text(state.locale, "layout.toolbar.export"));
     state.layout.exportButtonEl.title = isEditPage
       ? getViewerV2Text(state.locale, "files.mode.workspace.exportTitle")
-      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.exportTitle") : getViewerV2Text(state.locale, "files.mode.file.exportTitle"));
+      : (isDocsPage
+        ? getViewerV2Text(state.locale, "files.mode.docs.exportTitle")
+        : (isGraphPage
+          ? getViewerV2Text(state.locale, "files.mode.graph.exportDisabledTitle")
+          : getViewerV2Text(state.locale, "files.mode.file.exportTitle")));
+    state.layout.exportButtonEl.disabled = isGraphPage;
+    state.layout.exportButtonEl.setAttribute("aria-disabled", isGraphPage ? "true" : "false");
     state.layout.shareButtonEl.textContent = getViewerV2Text(state.locale, "layout.toolbar.share");
     state.layout.shareButtonEl.title = isEditPage
       ? getViewerV2Text(state.locale, "files.mode.workspace.shareTitle")
@@ -350,14 +357,14 @@ export function createWorkbenchPagesSurfaceController(
     const changed = reorderTabFiles(state.workbenchState.openTabFileIds, draggedFileId, targetFileId, placement);
     if (!changed) return;
     renderTabStrip();
-    deps.session.persistSessionSnapshot();
+    deps.session.persistSessionSnapshot(undefined, { resume: true });
   }
 
   function reorderOpenTabsToEnd(draggedFileId: string): void {
     const changed = moveTabFileToEnd(state.workbenchState.openTabFileIds, draggedFileId);
     if (!changed) return;
     renderTabStrip();
-    deps.session.persistSessionSnapshot();
+    deps.session.persistSessionSnapshot(undefined, { resume: true });
   }
 
   function renderTabStrip(): void {
@@ -399,11 +406,15 @@ export function createWorkbenchPagesSurfaceController(
     renderEditorQuickStart();
   }
 
+  function resolveGraphRootDatasetFileId(): string | null {
+    const candidate = String(state.layout.graphRootEl.dataset.fileId || "").trim();
+    return candidate && state.documentState.filesById.has(candidate) ? candidate : null;
+  }
+
   function ensureGraphRootDataset(): void {
     state.layout.graphRootEl.dataset.viewerVersion = state.manifest.versionDir;
     const fileId = state.graphSelectedFileId
-      || state.documentState.currentFileId
-      || state.root.dataset.fileId
+      || resolveGraphRootDatasetFileId()
       || state.manifest.initialFileId
       || state.manifest.files[0]?.fileId
       || "";
@@ -419,6 +430,7 @@ export function createWorkbenchPagesSurfaceController(
     state.graphSelectedFileId = fileId;
     ensureGraphRootDataset();
     renderFilesList(fileId);
+    deps.session.persistSessionSnapshot(undefined, { resume: true });
     dispatchShaderRefGraphSetRoot(state.layout.graphRootEl, {
       fileId,
       resetViewport: true,
@@ -585,7 +597,7 @@ export function createWorkbenchPagesSurfaceController(
 
   function renderFilesList(activeFileId: string | null): void {
     const resolvedActiveFileId = deps.session.isGraphPageActive()
-      ? (state.graphSelectedFileId || activeFileId)
+      ? (resolveGraphRootDatasetFileId() || state.graphSelectedFileId || activeFileId)
       : activeFileId;
     if (deps.session.isDocsPageActive()) {
       state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
@@ -599,6 +611,7 @@ export function createWorkbenchPagesSurfaceController(
         emptyEl: state.layout.filesEmptyEl,
         onSelect: (docId) => {
           state.activeHelpDocId = docId;
+          deps.session.persistSessionSnapshot(undefined, { resume: true });
           renderFilesList(state.documentState.currentFileId);
           renderActiveHelpDoc();
         },
@@ -706,9 +719,9 @@ export function createWorkbenchPagesSurfaceController(
     const isCodePage = resolvedMode.isCodeSurface;
     state.layout.mainEl.dataset.svv2PageMode = resolvedMode.surfaceMode;
     state.layout.shellEl.dataset.svv2PageMode = resolvedMode.surfaceMode;
-    if (isGraphPage && !state.graphSelectedFileId) {
+    if (isGraphPage) {
       ensureGraphRootDataset();
-      state.graphSelectedFileId = String(state.layout.graphRootEl.dataset.fileId || "").trim() || null;
+      state.graphSelectedFileId = resolveGraphRootDatasetFileId();
     }
     state.layout.shellEl.classList.remove("is-graph-focus");
     state.layout.shellEl.classList.toggle("is-graph-layout", isGraphPage);

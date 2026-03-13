@@ -35,7 +35,7 @@ type WorkspaceRuntimeSyncDeps = {
   renderTabStrip: () => void;
   renderFilesList: (activeFileId: string | null) => void;
   syncActiveFileQueryParam: (fileId: string | null) => void;
-  persistSessionSnapshot: () => void;
+  persistSessionSnapshot: (pageId?: RuntimeState["workbenchState"]["activePageId"], options?: { resume?: boolean }) => void;
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   hideContextMenu: () => void;
   setStatus: (text: string) => void;
@@ -219,7 +219,7 @@ export function createWorkspaceRuntimeSyncController(
         return;
       }
       deps.syncActiveFileQueryParam(current);
-      deps.persistSessionSnapshot();
+      deps.persistSessionSnapshot(undefined, { resume: true });
       return;
     }
 
@@ -241,11 +241,11 @@ export function createWorkspaceRuntimeSyncController(
         }
         console.warn("[shader-viewer-v2] workspace runtime fallback open failed", { fileId: fallback, error });
         deps.syncActiveFileQueryParam(state.documentState.currentFileId);
-        deps.persistSessionSnapshot();
+        deps.persistSessionSnapshot(undefined, { resume: true });
       }
       return;
     }
-    deps.persistSessionSnapshot();
+    deps.persistSessionSnapshot(undefined, { resume: true });
     traceRuntime("workspace", "sync-runtime-complete", {
       currentFileId: state.documentState.currentFileId,
       openTabCount: state.workbenchState.openTabFileIds.length,

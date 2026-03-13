@@ -54,9 +54,15 @@ export type WorkbenchPagesController = {
   syncActivePageRoutePath: () => void;
   syncActiveFileQueryParam: (fileId: string | null) => void;
   captureActiveEditorCursor: () => void;
-  persistSessionSnapshot: (pageId?: ViewerV2WorkbenchPageId) => void;
+  primeRecentHistoryState: () => boolean;
+  persistSessionSnapshot: (
+    pageId?: ViewerV2WorkbenchPageId,
+    options?: { resume?: boolean },
+  ) => void;
   readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
   restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
+  restoreRecentHistoryForCurrentPage: () => boolean;
+  clearRecentHistory: () => void;
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   handleFileOpened: (fileId: string | null) => void;
   closeFileTab: (fileId: string) => Promise<void>;
@@ -118,9 +124,12 @@ export function createWorkbenchPagesController(
     syncActivePageRoutePath: () => session.syncActivePageRoutePath(),
     syncActiveFileQueryParam: (fileId) => session.syncActiveFileQueryParam(fileId),
     captureActiveEditorCursor: () => session.captureActiveEditorCursor(),
-    persistSessionSnapshot: (pageId) => session.persistSessionSnapshot(pageId),
+    primeRecentHistoryState: () => session.primeRecentHistoryState(),
+    persistSessionSnapshot: (pageId, options) => session.persistSessionSnapshot(pageId, options),
     readSessionSnapshot: (pageId) => session.readSessionSnapshot(pageId),
     restoreSessionSnapshot: (snapshot) => session.restoreSessionSnapshot(snapshot),
+    restoreRecentHistoryForCurrentPage: () => session.restoreRecentHistoryForCurrentPage(),
+    clearRecentHistory: () => session.clearRecentHistory(),
     activateQuickStartTab: (options) => actions.activateQuickStartTab(options),
     handleFileOpened: (fileId) => actions.handleFileOpened(fileId),
     closeFileTab: (fileId) => actions.closeFileTab(fileId),

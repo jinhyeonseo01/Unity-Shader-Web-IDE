@@ -75,6 +75,7 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     highlightSettingsRangeToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-range-toggle-state]")!,
     highlightSettingsClearSymbolCacheEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-clear-symbol-cache]")!,
     highlightSettingsClearCacheEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-clear-cache]")!,
+    highlightSettingsClearRecentHistoryEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-clear-recent-history]")!,
     highlightSettingsResetSettingsEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-reset-settings]")!,
     highlightSettingsResetWorkspaceEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-reset-workspace]")!,
     highlightSettingsRuntimeTraceToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-runtime-trace-toggle]")!,

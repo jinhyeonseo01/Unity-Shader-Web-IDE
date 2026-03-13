@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-14
-spec_version: 73
+spec_version: 74
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -143,12 +143,14 @@ Monaco Main Thread
       - `Disable Symbol Cache`
       - `Disable Highlight Cache`
     - those debug toggles persist independently from `설정 초기화`
-  - `일반` ends with one bottom maintenance section made of three standard setting rows (`설명 + 우측 액션 버튼`):
+  - `일반` ends with one bottom maintenance section made of standard setting rows (`설명 + 우측 액션 버튼`):
     - `심볼 캐시`
     - `하이라이트 캐시`
+    - `최근 기록 보존`
     - `설정`
   - `심볼 캐시 삭제` must clear the browser symbol chunk cache plus hydration checkpoint, then immediately request project-symbol hydration again
   - `하이라이트 캐시 삭제` keeps clearing persisted precise preprocess snapshots plus in-memory highlight-analysis caches
+  - `기록 삭제` must clear version-scoped workbench recent-history state plus editor page session snapshots, and suspend passive repersistence until the next explicit meaningful state change opts back in
   - `설정 초기화` restores the general highlight toggles, current-file analyzer bridge settings, and macro preset selection to defaults, and returns the active top-level tab to the default `분석기`
   - `분석기` owns per-file host/pass bridge controls plus analyzer-scoped macro controls for standalone `.hlsl` interpretation
   - the analyzer macro area is a nested `매크로` section with two subtabs:
@@ -178,7 +180,13 @@ Monaco Main Thread
     - directly added custom tokens remain persisted/exported through the same saved-custom contract as imported custom macros
   - analyzer control order is `Host .shader -> Pass / Program -> bridge summary -> 직접 HLSL 연결 -> 직접 매크로 연결(프리셋/개별 매크로) -> reset`
   - selecting a known URP host shader (`Lit.shader`, `ComplexLit.shader`, `TerrainLit.shader`) may auto-sync the macro preset to the matching analyzer preset when the current preset is still on a baseline or another host-family default; custom and specialized presets must not be overwritten implicitly
-  - general-tab maintenance rows now include `심볼 캐시`, `하이라이트 캐시`, `설정`, and `워크스페이스 데이터`
+  - general-tab maintenance rows now include `심볼 캐시`, `하이라이트 캐시`, `최근 기록 보존`, `설정`, and `워크스페이스 데이터`
+    - `기록 삭제` clears preserved workbench history only:
+      - `code` / `edit` nested editor tab state and cursor history
+      - `graph` last selected root file plus persisted overlay settings snapshot
+      - `docs` last active help document
+      - `index` last query and kind filter
+    - manual recent-history clear must not be immediately undone by passive `pagehide` / `beforeunload` writes; persistence resumes only after the next explicit state-changing write path
     - `데이터 초기화` deletes only workspace-specific state: virtual files/folders, workspace selection/clipboard, virtual-file bridge settings, workspace tabs/navigation/session snapshots
     - it must not delete project symbol cache, general highlight settings, macro settings, or generated project data
     - if the post-reset fallback reopen of a normal viewer file fails, that reopen is best-effort only and must not flip the already-completed workspace reset into a false failure
@@ -279,6 +287,7 @@ Monaco Main Thread
 - Workbench session snapshot/storage helpers are isolated in:
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
+  - `src/scripts/shader-viewer-v2/state/recent-history-storage.ts`
 - Shared runtime fetch/retry helpers are centralized in `src/scripts/shared/http/fetch-json.ts`.
 - Documents/help view consumes a server-preloaded `ViewerHelpCatalog` payload from `IdeLayout.astro` and does not run a browser-side markdown renderer fallback path.
 - File-open sequencing must stay open-first:
@@ -679,7 +688,7 @@ Additional internal notification payload contracts:
 - Workspace create/rename/delete/reset/import-extension actions must flow through the reusable modal-backed dialog system behind `workspace/file-prompts.ts`; browser-native `prompt`, `confirm`, and `alert` are not part of the supported workspace mutation path.
 - Same-folder workspace create-file collisions for identical filename + extension must auto-resolve to `name_1.ext`, `name_2.ext`, ... instead of failing the mutation.
 - `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.
-- Code-route export downloads the current file bytes, while Workspaces export downloads a ZIP assembled from the current virtual workspace file set.
+- Code-route export downloads the current file bytes, Workspaces export downloads a ZIP assembled from the current virtual workspace file set, and the Graph page keeps export disabled instead of reusing the last editor model's file bytes implicitly.
 - Workbench page navigation, Copy Link restore, and route/share transitions must derive URLs from `window.location.origin` / the current host; local runtime validation on `localhost` must not jump to the canonical production origin.
 - Main thread should reapply the latest known diagnostics markers on hydration/mode transitions and rely on worker `publishDiagnostics` updates instead of sequentially refetching every open file.
 - Workspace bridge settings must affect diagnostics through that same worker-owned path; if a workspace `.hlsl` file is interpreted under a workspace `.shader` host bridge, diagnostics must follow the same overlay/preprocess truth seen by semantic highlighting and interactive queries.
@@ -701,6 +710,23 @@ Additional internal notification payload contracts:
 - Quick-start surface layout uses vertical category sections with horizontally arranged file-action buttons.
 - Files panel on Shader Viewer page includes a single Quick Start entry button that opens the Quick Start tab.
 - Code/Edit workbench routes keep a temporary session snapshot (`sessionStorage`) of open tabs, active tab, and per-file cursor position, and restore it when returning via feature navigation (unless explicit deep-link/workspace-share location is provided).
+- The workbench also keeps a version-scoped recent-history snapshot (`localStorage`) for the current page surfaces:
+  - `code` / `edit`: nested editor tab state + active tab + cursor history
+  - `graph`: last selected root file + persisted overlay settings snapshot
+  - `docs`: last active help document
+  - `index`: last query + kind filter
+- Those page memories are independent:
+  - opening a file on `code` / `edit` must not overwrite the remembered `graph` root
+  - `graph` should restore its own last root selection and overlay settings or fall back to route/manifest defaults, not the current editor file
+- Startup restore precedence is:
+  - explicit deep link / workspace share / explicit help-doc query
+  - otherwise recent history for the active workbench page
+  - otherwise editor page session snapshot for `code` / `edit`
+- Graph recent history is primed independently of the current page restore:
+  - startup should always seed graph root + overlay settings into the graph host dataset when preserved history is valid
+  - explicit deep links still win for the current page, but they must not erase the remembered graph page state
+- Any schema failure, missing-file mismatch, or missing-doc mismatch in preserved workbench history must evaporate the affected persisted history automatically instead of leaving stale restore state behind.
+- Manual `최근 기록 보존 > 기록 삭제` also evaporates that preserved history immediately and leaves passive persistence suspended until the next explicit state-changing save path resumes it.
 - Editor zoom storage fallback must treat missing/empty persisted values as unset and initialize to `100%` (no implicit clamp to minimum).
 - Project symbol hydration uses bounded network retries and supports stale same-build chunk cache fallback on chunk-fetch failure.
 - Project symbol hydration stays externally anchored at `src/scripts/shader-viewer-v2/symbol-index-loader.ts`, but internal ownership is split into:

@@ -77,10 +77,15 @@ export async function runBootstrapStartupFlow(
   });
 
   workbenchController.registerVirtualWorkspaceFiles();
+  workbenchController.primeRecentHistoryState();
   const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId
     || !!routing.deepLink.line
     || !!routing.deepLink.col
-    || !!routing.deepLink.workspacePayload;
+    || !!routing.deepLink.workspacePayload
+    || !!routing.deepLinkHelpDocId;
+  if (!hasExplicitDeepLinkLocation) {
+    workbenchController.restoreRecentHistoryForCurrentPage();
+  }
   if (!hasExplicitDeepLinkLocation && isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
     const savedSession = workbenchController.readSessionSnapshot(state.workbenchState.activePageId);
     if (savedSession) {

@@ -17,6 +17,7 @@ import {
   SETTINGS_PANEL_VIEWPORT_PADDING_PX,
   SIMULATION_LOW_MOTION_ENERGY,
 } from "./reference-graph-runtime-types";
+import { syncReferenceGraphPersistedDatasetState } from "./reference-graph-persisted-state";
 
 function graphText(
   state: Pick<GraphRuntimeState, "locale">,
@@ -229,6 +230,7 @@ export function setSettingsOverlayOpen(state: GraphRuntimeState, nextOpen: boole
   if (state.settingsPanelOpen === nextOpen) return;
   state.settingsPanelOpen = nextOpen;
   syncSettingsUiState(state);
+  syncReferenceGraphPersistedDatasetState(state);
 }
 
 export function closeSettingsOverlay(state: GraphRuntimeState): void {
@@ -421,6 +423,7 @@ export function resetGraphControls(state: GraphRuntimeState): void {
   syncTabState(state);
   syncRootHistoryUi(state);
   renderSearchResults(state);
+  syncReferenceGraphPersistedDatasetState(state);
   callbacks.markInteracting(state);
   callbacks.renderGraph(state, { resetViewport: true });
 }
@@ -436,6 +439,7 @@ export function selectRootFile(
     pushRootHistory(state, fileId);
   }
   if (state.selectedRootId === fileId) {
+    syncReferenceGraphPersistedDatasetState(state);
     if (options.syncUrl) {
       syncRootToUrl(fileId);
     }
@@ -444,6 +448,7 @@ export function selectRootFile(
     return;
   }
   state.selectedRootId = fileId;
+  syncReferenceGraphPersistedDatasetState(state);
   state.previousPrimaryByChild.clear();
   state.lastDraggedNode = null;
   if (options.interactionBoost) {

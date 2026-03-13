@@ -54,6 +54,10 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.cacheClear.description":
     "永続化された精密プリプロセスのスナップショットとメモリ内のハイライト解析キャッシュを削除します。次回の精密解析には数秒かかることがあります。",
   "layout.highlightSettings.cacheClear.button": "キャッシュをクリア",
+  "layout.highlightSettings.recentHistory.title": "最近の履歴保持",
+  "layout.highlightSettings.recentHistory.description":
+    "最後に開いていたタブと Workspaces、Graph、Documents、Index の状態を保持します。現在のランタイムデータと合わなくなった履歴は自動で削除されます。",
+  "layout.highlightSettings.recentHistory.button": "履歴を削除",
   "layout.highlightSettings.symbolCacheClear.title": "シンボルキャッシュ",
   "layout.highlightSettings.symbolCacheClear.description":
     "ブラウザ内のシンボルチャンクキャッシュを削除し、現在の generated データセットからプロジェクトシンボルを再読み込みします。",
@@ -156,11 +160,14 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.analysisSyncing": "ハイライト解析を更新しています...",
   "status.highlightSettings.cache.cleared": "ハイライトキャッシュを削除しました。次回の精密解析には数秒かかることがあります。",
   "status.highlightSettings.cache.clearFailed": "ハイライトキャッシュの削除に失敗しました · {reason}",
+  "status.highlightSettings.recentHistory.cleared":
+    "最近の履歴を削除しました。新しい履歴が保存されるまでは、最後に開いていたタブや画面状態は復元されません。",
   "status.highlightSettings.reset.completed": "詳細設定を既定値に戻しました。",
   "status.highlightSettings.reset.failed": "詳細設定の初期化に失敗しました · {reason}",
   "status.symbol.cache.cleared": "プロジェクトシンボルキャッシュを削除しました。シンボルを再読み込みしています...",
   "status.symbol.cache.clearFailed": "プロジェクトシンボルキャッシュの削除に失敗しました · {reason}",
   "layout.files.subtitle.generated": "生成ソース",
+  "files.mode.graph.exportDisabledTitle": "グラフページではエクスポートを利用できません",
   "quickstart.heading": "はじめに",
   "quickstart.description": "代表ファイルから開始するか、左側 Files パネルで任意のファイルを開いてください。",
   "quickstart.tab.label": "はじめに",

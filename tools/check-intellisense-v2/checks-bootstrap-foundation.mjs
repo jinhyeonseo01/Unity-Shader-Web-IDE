@@ -268,8 +268,11 @@ export async function runBootstrapFoundationChecks(repoRoot) {
     [
       "import type { BootstrapRouting } from \"./routing\";",
       "routing: BootstrapRouting;",
+      "const hasExplicitDeepLinkLocation =",
+      "routing.deepLinkHelpDocId",
+      "workbenchController.restoreRecentHistoryForCurrentPage();",
     ],
-    "startup-flow.ts must keep consuming the stable routing facade type",
+    "startup-flow.ts must keep consuming the stable routing facade type and restore recent history only when startup is not already pinned by an explicit deep link or workspace share location",
   );
 
   assertIncludesAll(
@@ -295,6 +298,7 @@ export async function runBootstrapFoundationChecks(repoRoot) {
     [
       "export type ViewerV2Layout = {",
       "highlightSettingsMacroSearchInputEl: HTMLInputElement;",
+      "highlightSettingsClearRecentHistoryEl: HTMLButtonElement;",
       "highlightSettingsRuntimeTraceToggleEl: HTMLButtonElement;",
       "highlightSettingsDisableSymbolCacheToggleEl: HTMLButtonElement;",
       "highlightSettingsDisablePreprocessCacheToggleEl: HTMLButtonElement;",
@@ -324,6 +328,7 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       "data-svv2-highlight-settings-tab-general",
       "data-svv2-highlight-settings-tab-analyzer",
       "data-svv2-highlight-settings-macro-search",
+      "data-svv2-highlight-settings-clear-recent-history",
       "data-svv2-highlight-settings-runtime-trace-toggle",
       "data-svv2-highlight-settings-disable-symbol-cache-toggle",
       "data-svv2-highlight-settings-disable-preprocess-cache-toggle",
@@ -340,6 +345,7 @@ export async function runBootstrapFoundationChecks(repoRoot) {
     [
       "export function queryViewerV2Layout",
       "highlightSettingsMacroSearchInputEl:",
+      "highlightSettingsClearRecentHistoryEl:",
       "highlightSettingsRuntimeTraceToggleEl:",
       "highlightSettingsDisableSymbolCacheToggleEl:",
       "highlightSettingsDisablePreprocessCacheToggleEl:",
@@ -397,6 +403,8 @@ export async function runBootstrapFoundationChecks(repoRoot) {
     [
       "export const EN_TEXT = {",
       "\"workbench.docs.label\": \"Documents\"",
+      "\"layout.highlightSettings.recentHistory.title\": \"Recent history\"",
+      "\"status.highlightSettings.recentHistory.cleared\":",
       "\"layout.highlightSettings.debug.runtimeTrace.title\": \"Runtime Trace\"",
       "} as const;",
     ],

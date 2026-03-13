@@ -51,6 +51,10 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.cacheClear.description":
     "删除持久化的精确预处理快照以及内存中的高亮分析缓存。下一次精确分析可能需要几秒钟。",
   "layout.highlightSettings.cacheClear.button": "清除缓存",
+  "layout.highlightSettings.recentHistory.title": "最近记录保留",
+  "layout.highlightSettings.recentHistory.description":
+    "保留最后打开的标签页以及 Workspaces、Graph、Documents、Index 状态。与当前运行时数据不再匹配的历史会自动清除。",
+  "layout.highlightSettings.recentHistory.button": "清除记录",
   "layout.highlightSettings.symbolCacheClear.title": "符号缓存",
   "layout.highlightSettings.symbolCacheClear.description":
     "删除浏览器中的符号分块缓存，并基于当前 generated 数据集重新拉取项目符号。",
@@ -151,11 +155,14 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.analysisSyncing": "正在更新高亮分析...",
   "status.highlightSettings.cache.cleared": "已清除高亮缓存。下一次精确分析可能需要几秒钟。",
   "status.highlightSettings.cache.clearFailed": "清除高亮缓存失败 · {reason}",
+  "status.highlightSettings.recentHistory.cleared":
+    "最近记录已清除。在重新保存新的历史之前，最后打开的标签页和页面状态不会被恢复。",
   "status.highlightSettings.reset.completed": "已将详细设置恢复为默认值。",
   "status.highlightSettings.reset.failed": "重置详细设置失败 · {reason}",
   "status.symbol.cache.cleared": "已清除项目符号缓存，正在重新加载符号...",
   "status.symbol.cache.clearFailed": "清除项目符号缓存失败 · {reason}",
   "layout.files.subtitle.generated": "生成源码",
+  "files.mode.graph.exportDisabledTitle": "图谱页面不支持导出",
   "quickstart.heading": "开始使用",
   "quickstart.description": "从下方代表性文件开始，或在左侧 Files 面板中打开任意文件。",
   "quickstart.tab.label": "开始使用",

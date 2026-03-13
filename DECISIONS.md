@@ -1,5 +1,28 @@
 # DECISIONS
 
+## 2026-03-14 - Workbench recent history is preserved across pages, but any mismatch must evaporate the cache
+
+- Status: Accepted
+- Context: the IDE already had per-page editor `sessionStorage` snapshots for `code` / `edit`, but that was too narrow for the actual workbench workflow and too easy to leave stale when files or docs no longer matched persisted references. The new requirement was to preserve the last meaningful workbench state across tabs, graph/docs/index surfaces, expose a manual clear action in detailed settings, and avoid the bad UX where a just-cleared cache silently reappears on passive unload.
+- Decision:
+  - keep per-page editor session snapshots for `code` / `edit`
+  - add a version-scoped `localStorage` recent-history snapshot for the active workbench surfaces:
+    - `code` / `edit`: tabs, active tab, cursor history
+    - `graph`: selected root file plus settings-overlay snapshot
+    - `docs`: active help doc
+    - `index`: query + kind filter
+  - on startup, explicit deep-link/workspace-share/help-doc location still wins for the current page
+  - graph page memory is independent enough that startup should always prime preserved graph root/settings into the graph host dataset before current-page restore decisions
+  - any schema failure or missing-file/doc mismatch in recent history must clear the persisted recent-history snapshot immediately
+  - mismatched editor session snapshots must also clear themselves automatically
+  - manual `최근 기록 보존 > 기록 삭제` must clear recent history and editor session snapshots, then suspend passive repersistence until the next explicit state-changing write resumes it
+  - page memories stay independent: ordinary editor file opens must not overwrite the graph root history
+- Consequences:
+  - workbench continuity now survives reload/navigation across more than just the editor pages
+  - graph root/settings can survive reloads without being re-bound to the currently open editor file
+  - stale persisted history no longer lingers after file/doc/workspace mismatch; it self-evaporates instead of repeatedly restoring broken state
+  - manual clear behaves like a real cache eviction rather than a momentary wipe that passive unload immediately recreates
+
 ## 2026-03-14 - IDE help docs must load through explicit locale globs, and duplicate localized doc ids are fatal
 
 - Status: Accepted

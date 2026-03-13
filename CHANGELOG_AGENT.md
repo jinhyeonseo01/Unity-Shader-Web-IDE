@@ -5,6 +5,30 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Disabled workbench export on the graph page so it no longer implicitly exports the last editor model while `/ide/graph` is active:
+  - `workbench-pages-surface.ts` now marks the shared export button disabled on the graph page and shows a graph-specific tooltip
+  - `workbench-pages-actions.ts` now hard-guards the export click path so graph-page clicks cannot fall through to current-file export
+
+- Extended independent graph-page history so graph root and settings-overlay state both survive reloads:
+  - graph runtime now keeps `data-file-id` and `data-rg-overlay-settings` synced on the graph host root as the shared persisted-state bridge
+  - recent-history snapshots now store graph overlay settings alongside the graph root, reject invalid overlay payloads as cache mismatch, and preserve that graph state while other pages save their own history
+  - startup now primes remembered graph state even when the current page has an explicit deep link, so `/ide/?file=...` no longer wipes the graph page's last root/settings memory
+
+- Tightened recent-history behavior so top-level workbench pages keep independent last-opened state:
+  - ordinary `code` / `edit` file-open flow no longer overwrites the remembered `graph` root
+  - graph page root resolution now restores only graph-owned state (or route/manifest fallback), not the current editor file
+
+- Added version-scoped workbench recent-history preservation plus a manual clear action in detailed settings:
+  - `상세 설정 > 일반 > 최근 기록 보존 > 기록 삭제` now clears preserved workbench history without touching symbol cache, highlight cache, or workspace data reset
+  - preserved history now covers:
+    - `code` / `edit` editor tabs, active tab, and cursor state
+    - `graph` selected root file
+    - `docs` active help document
+    - `index` query and kind filter
+  - startup restore now prefers explicit deep links/workspace share/help-doc queries, otherwise restores page-scoped recent history before falling back to editor session snapshots
+  - mismatched or invalid preserved history now clears itself automatically instead of repeatedly restoring stale file/doc references
+  - manual clear also suspends passive repersistence until the next explicit state-changing save path resumes persistence
+
 - Restyled the reference-graph search/settings overlays so they read like IDE detailed settings instead of a separate graph-only popup language:
   - `reference-graph-layout.ts` now gives both overlays an explicit head + grouped-section structure
   - `reference-graph.css` now uses detailed-settings-style shell grammar with accent top rule, compact heading copy, grouped section cards, pill tabs, and denser result rows

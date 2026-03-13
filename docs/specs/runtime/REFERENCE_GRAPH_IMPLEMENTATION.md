@@ -1,8 +1,8 @@
 ---
 title: Reference Graph Implementation Spec
 description: Canonical runtime contract for Shader Reference Graph modules.
-updated: 2026-03-13
-spec_version: 5
+updated: 2026-03-14
+spec_version: 6
 ---
 
 # Reference Graph Implementation
@@ -34,6 +34,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - `reference-graph-scene.ts`: SVG node/edge scene assembly plus node-level event wiring for hover, root selection, link actions, and transient-node actions.
 - `reference-graph-render.ts`: traversal/layout-driven render orchestration, geometry refresh, viewport helpers, simulation motion, and drag/pan/touch runtime behavior.
 - `reference-graph-interactions.ts`: UI event registration and interaction-to-runtime wiring only; delegates control actions to `reference-graph-controls.ts` and motion handling to `reference-graph-render.ts`.
+- `reference-graph-persisted-state.ts`: host-facing persisted graph root/settings dataset contract plus normalization/parse helpers.
 - `reference-graph.ts`: thin bootstrap facade only:
   - manifest load
   - initial root resolution
@@ -57,7 +58,12 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 
 - Pan/zoom/drag on graph canvas.
 - Root switching from node/search/history.
+- Graph root selection and settings overlay values persist through the host graph root dataset:
+  - `data-file-id` stores the last selected root file
+  - `data-rg-overlay-settings` stores normalized settings-overlay state
+  - runtime mutations must keep that dataset synced so host recent-history persistence and later graph bootstrap read the same state
 - Node file-link action always navigates to the canonical IDE code route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `?file=<fileId>`.
+- Host workbench export remains intentionally disabled while the graph page is active; graph exploration state is shareable through page URL/history, but it does not participate in file/ZIP export flows.
 - Manifest file metadata uses `displayPath` for search/filter/display text only; it is not a public-route contract.
 - Graph control/search button labels and aria texts are locale-aware (`ko/en/zh/ja`) and resolve from host locale (`data-svv2-locale` first, then `document.documentElement.lang`).
 - Graph overlay controls (search/settings/history panels and buttons) use Noto Sans UI typography and compact density tuned for readability in both desktop and mobile viewports.
@@ -89,8 +95,9 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 1. Must not mutate source manifest.
 2. Rendering should degrade gracefully for dense graphs (no hard failure).
 3. Root/history transitions must preserve consistent graph state.
-4. IDE host embedding depends on fixed workbench row ownership; graph runtime must assume the main row is `toolbar/tabs/workbench/footer` with non-code tab-row collapse handled by host page mode.
-5. No non-IDE-host navigation contract remains.
+4. Persisted graph root/settings restore must not depend on the current editor file; graph page memory is independent from ordinary IDE file-open flow.
+5. IDE host embedding depends on fixed workbench row ownership; graph runtime must assume the main row is `toolbar/tabs/workbench/footer` with non-code tab-row collapse handled by host page mode.
+6. No non-IDE-host navigation contract remains.
 
 ## 8. Validation Commands
 

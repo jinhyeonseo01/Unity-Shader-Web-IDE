@@ -31,6 +31,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts",
+  "src/scripts/shader-viewer-v2/state/recent-history-storage.ts",
   "src/scripts/shader-viewer-v2/state/virtual-workspace-state.ts",
   "src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts",
@@ -103,6 +104,10 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification-session.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/scanner.ts",
+  "src/scripts/reference-graph/reference-graph.ts",
+  "src/scripts/reference-graph/reference-graph-controls.ts",
+  "src/scripts/reference-graph/reference-graph-interactions.ts",
+  "src/scripts/reference-graph/reference-graph-persisted-state.ts",
 ];
 
 export async function runRuntimeContractChecks(repoRoot) {
@@ -163,6 +168,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts"];
   const workspaceRuntimeMutationsSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts"];
+  const recentHistoryStorageSource =
+    sources["src/scripts/shader-viewer-v2/state/recent-history-storage.ts"];
   const virtualWorkspaceStateSource =
     sources["src/scripts/shader-viewer-v2/state/virtual-workspace-state.ts"];
   const editorDocumentControllerSource =
@@ -291,6 +298,11 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification-session.ts"];
   const semanticTokenScannerSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/scanner.ts"];
+  const referenceGraphSource = sources["src/scripts/reference-graph/reference-graph.ts"];
+  const referenceGraphControlsSource = sources["src/scripts/reference-graph/reference-graph-controls.ts"];
+  const referenceGraphInteractionsSource = sources["src/scripts/reference-graph/reference-graph-interactions.ts"];
+  const referenceGraphPersistedStateSource =
+    sources["src/scripts/reference-graph/reference-graph-persisted-state.ts"];
 
   assert(
     contentConfigSource.includes('pattern: [')
@@ -536,7 +548,65 @@ export async function runRuntimeContractChecks(repoRoot) {
   assert(
     workbenchControllerSource.includes("createWorkbenchController")
       && workbenchPagesControllerSource.includes("createWorkbenchPagesController")
+      && workbenchControllerSource.includes("primeRecentHistoryState: () => pages.primeRecentHistoryState()")
+      && workbenchPagesControllerSource.includes("primeRecentHistoryState: () => session.primeRecentHistoryState()")
       && workbenchPagesSessionSource.includes("persistSessionSnapshot")
+      && workbenchPagesSessionSource.includes("function primeRecentHistoryState(): boolean {")
+      && workbenchPagesSessionSource.includes("applyGraphRecentHistorySnapshot(snapshot)")
+      && workbenchPagesSessionSource.includes("writeReferenceGraphOverlaySettingsDataset(")
+      && workbenchPagesSessionSource.includes("readReferenceGraphOverlaySettingsDataset(state.layout.graphRootEl)")
+      && workbenchControllerSource.includes("persistSessionSnapshot: (pageId, options) => pages.persistSessionSnapshot(pageId, options)")
+      && workbenchPagesControllerSource.includes("persistSessionSnapshot: (pageId, options) => session.persistSessionSnapshot(pageId, options)")
+      && workbenchPagesControllerSource.includes("restoreRecentHistoryForCurrentPage")
+      && workbenchPagesControllerSource.includes("clearRecentHistory")
+      && workbenchPagesSessionSource.includes("let persistenceSuspended = false;")
+      && workbenchPagesSessionSource.includes("function clearPersistedWorkbenchHistory(): void {")
+      && workbenchPagesSessionSource.includes("clearWorkbenchRecentHistorySnapshot(state.manifest.versionDir);")
+      && workbenchPagesSessionSource.includes("function readValidatedRecentHistorySnapshot(): WorkbenchRecentHistorySnapshotV1 | null {")
+      && workbenchPagesSessionSource.includes("if (options?.resume) {")
+      && workbenchPagesSessionSource.includes("if (persistenceSuspended) {")
+      && workbenchPagesSessionSource.includes("persistRecentHistorySnapshotForCurrentState();")
+      && workbenchPagesSessionSource.includes("safeSessionStorageRemove(key);")
+      && workbenchPagesSessionSource.includes("state.activeHelpDocId = snapshot.activeHelpDocId;")
+      && workbenchPagesSessionSource.includes("state.indexQuery = snapshot.indexQuery;")
+      && workbenchPagesSessionSource.includes("state.indexKindFilter = snapshot.indexKindFilter || \"all\";")
+      && workbenchPagesSessionSource.includes("persistenceSuspended = true;")
+      && workbenchPagesActionsSource.includes("deps.session.persistSessionSnapshot(undefined, { resume: true });")
+      && !workbenchPagesActionsSource.includes("state.graphSelectedFileId = fileId;")
+      && workbenchPagesActionsSource.includes("if (deps.session.isGraphPageActive()) {")
+      && workbenchPagesSurfaceSource.includes("deps.session.persistSessionSnapshot(undefined, { resume: true });")
+      && workbenchPagesSurfaceSource.includes("const isGraphPage = deps.session.isGraphPageActive();")
+      && workbenchPagesSurfaceSource.includes("state.layout.exportButtonEl.disabled = isGraphPage;")
+      && workbenchPagesSurfaceSource.includes('"files.mode.graph.exportDisabledTitle"')
+      && !workbenchPagesSurfaceSource.includes("|| state.documentState.currentFileId")
+      && workbenchPagesSurfaceSource.includes("|| resolveGraphRootDatasetFileId()")
+      && !workbenchPagesSurfaceSource.includes("|| state.root.dataset.fileId")
+      && workspaceRuntimeSyncSource.includes("deps.persistSessionSnapshot(undefined, { resume: true });")
+      && startupFlowSource.includes("workbenchController.primeRecentHistoryState();")
+      && startupFlowSource.includes("workbenchController.restoreRecentHistoryForCurrentPage();")
+      && startupFlowSource.includes("const hasExplicitDeepLinkLocation =")
+      && startupFlowSource.includes("|| !!routing.deepLinkHelpDocId;")
+      && highlightControllerSource.includes("clearRecentHistoryFromUi")
+      && highlightControllerSource.includes("deps.clearRecentHistory();")
+      && highlightControllerSource.includes('"status.highlightSettings.recentHistory.cleared"')
+      && layoutMarkupSource.includes("data-svv2-highlight-settings-clear-recent-history")
+      && i18nEnSource.includes('"layout.highlightSettings.recentHistory.title"')
+      && i18nEnSource.includes('"status.highlightSettings.recentHistory.cleared"')
+      && i18nEnSource.includes('"files.mode.graph.exportDisabledTitle"')
+      && recentHistoryStorageSource.includes('const WORKBENCH_RECENT_HISTORY_STORAGE_KEY_PREFIX = "shader-viewer-v2.workbench-recent-history.v1"')
+      && recentHistoryStorageSource.includes("export function buildWorkbenchRecentHistorySnapshot(")
+      && recentHistoryStorageSource.includes("export function parseWorkbenchRecentHistorySnapshot(")
+      && recentHistoryStorageSource.includes("graphOverlaySettings: ReferenceGraphOverlaySettingsSnapshot | null;")
+      && recentHistoryStorageSource.includes("parseReferenceGraphOverlaySettingsValue(parsed.graphOverlaySettings)")
+      && recentHistoryStorageSource.includes("parseWorkbenchSessionSnapshotValue(rawEditorSnapshots.code, \"code\")")
+      && recentHistoryStorageSource.includes("parseWorkbenchSessionSnapshotValue(rawEditorSnapshots.edit, \"edit\")")
+      && referenceGraphSource.includes("readReferenceGraphOverlaySettingsDataset(root)")
+      && referenceGraphSource.includes("syncReferenceGraphPersistedDatasetState(state);")
+      && referenceGraphControlsSource.includes("syncReferenceGraphPersistedDatasetState(state);")
+      && referenceGraphInteractionsSource.includes("syncReferenceGraphPersistedDatasetState(state);")
+      && referenceGraphPersistedStateSource.includes("OVERLAY_SETTINGS_DATASET_KEY = \"rgOverlaySettings\"")
+      && referenceGraphPersistedStateSource.includes("root.dataset.fileId = state.selectedRootId;")
+      && referenceGraphPersistedStateSource.includes("writeReferenceGraphOverlaySettingsDataset(")
       && workbenchPagesSurfaceSource.includes("renderIndexPage")
       && workbenchPagesActionsSource.includes("buildShareUrl")
       && workspaceDialogControllerSource.includes("createWorkspaceDialogController")
@@ -575,7 +645,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && !workspaceRuntimeMutationsSource.includes("window.alert(")
       && !bootstrapSource.includes("function renderIndexPage(")
       && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime("),
-    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, workspace mutations that change the virtual file set/path must refresh the include graph before open/diagnostics/highlighting continue, duplicate create collisions must auto-suffix via the virtual workspace state helper, and workspace starter templates must stay on the Unity 6 / URP 17.3 forward-only baseline instead of native browser prompt/confirm/alert APIs or deprecated shader keywords",
+    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, recent-history preservation must flow through the shared workbench session controller with explicit resume-after-clear semantics and mismatch-triggered cache evaporation, graph state must stay independent from ordinary editor file opens, graph root plus overlay settings must round-trip through the graph-root dataset and recent-history snapshot, startup must prime that independent graph state even when the current page has an explicit deep link, graph page export must stay explicitly disabled in both toolbar state and click handling, workspace mutations that change the virtual file set/path must refresh the include graph before open/diagnostics/highlighting continue, duplicate create collisions must auto-suffix via the virtual workspace state helper, and workspace starter templates must stay on the Unity 6 / URP 17.3 forward-only baseline instead of native browser prompt/confirm/alert APIs or deprecated shader keywords",
   );
 
   assert(

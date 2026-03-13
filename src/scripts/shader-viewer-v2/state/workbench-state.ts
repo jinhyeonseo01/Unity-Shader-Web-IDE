@@ -55,7 +55,9 @@ export function parseViewerV2WorkbenchPageId(value: unknown): ViewerV2WorkbenchP
     : null;
 }
 
-export function isEditorWorkbenchPageId(pageId: ViewerV2WorkbenchPageId): boolean {
+export function isEditorWorkbenchPageId(
+  pageId: ViewerV2WorkbenchPageId,
+): pageId is Extract<ViewerV2WorkbenchPageId, "code" | "edit"> {
   return pageId === "code" || pageId === "edit";
 }
 

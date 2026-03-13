@@ -3,9 +3,11 @@ import { clamp } from "./reference-graph-core";
 import {
   DEFAULT_MAX_DEPTH,
   DEFAULT_SIMULATION_ACTIVE_FPS,
+  MAX_FORCE_LINK_DISTANCE,
   MAX_MAX_DEPTH,
   MAX_SIMULATION_ACTIVE_FPS,
   MAX_VIEW_SCALE,
+  MIN_FORCE_LINK_DISTANCE,
   MIN_MAX_DEPTH,
   MIN_SIMULATION_ACTIVE_FPS,
   MIN_VIEW_SCALE,
@@ -33,6 +35,7 @@ import {
   syncForceControlText,
   syncTabState,
 } from "./reference-graph-controls";
+import { syncReferenceGraphPersistedDatasetState } from "./reference-graph-persisted-state";
 import {
   applyViewportTransform,
   applyTouchPinch,
@@ -316,6 +319,7 @@ function bindPercentForceControl(
 ): void {
   input.addEventListener("input", () => {
     applyValue(readRangePercent(input));
+    syncReferenceGraphPersistedDatasetState(state);
     syncForceControlText(state);
     bumpSimulationFromControlInput(state);
   });
@@ -428,6 +432,7 @@ export function registerUiHandlers(state: GraphRuntimeState): void {
       boostInteractiveFrameRate(state);
       state.direction = next;
       state.previousPrimaryByChild.clear();
+      syncReferenceGraphPersistedDatasetState(state);
       syncTabState(state);
       renderGraph(state, { resetViewport: true });
     });
@@ -435,6 +440,7 @@ export function registerUiHandlers(state: GraphRuntimeState): void {
 
   state.layout.cycleReferenceToggleButton.addEventListener("click", () => {
     state.showCycleReferences = !state.showCycleReferences;
+    syncReferenceGraphPersistedDatasetState(state);
     syncTabState(state);
     applyCycleReferenceVisibility(state);
   });
@@ -448,6 +454,7 @@ export function registerUiHandlers(state: GraphRuntimeState): void {
       if (next !== "all" && next !== "shader" && next !== "hlsl" && next !== "compute") return;
       if (next === state.fileTypeFilter) return;
       state.fileTypeFilter = next;
+      syncReferenceGraphPersistedDatasetState(state);
       syncTabState(state);
       renderSearchResults(state);
     });
@@ -462,6 +469,7 @@ export function registerUiHandlers(state: GraphRuntimeState): void {
     );
     if (nextDepth === state.maxDepth) return;
     state.maxDepth = nextDepth;
+    syncReferenceGraphPersistedDatasetState(state);
     syncForceControlText(state);
     boostInteractiveFrameRate(state);
     renderGraph(state, { resetViewport: true });
@@ -476,6 +484,7 @@ export function registerUiHandlers(state: GraphRuntimeState): void {
     );
     if (nextFps === state.simulationActiveFps) return;
     state.simulationActiveFps = nextFps;
+    syncReferenceGraphPersistedDatasetState(state);
     syncForceControlText(state);
     bumpSimulationFromControlInput(state, 0.34);
   });
@@ -494,7 +503,12 @@ export function registerUiHandlers(state: GraphRuntimeState): void {
   });
   state.layout.linkDistanceRangeEl.addEventListener("input", () => {
     const raw = Number.parseFloat(state.layout.linkDistanceRangeEl.value);
-    state.forceTuning.linkDistance = clamp((Number.isFinite(raw) ? raw : 100) / 100, 0.6, 1.8);
+    state.forceTuning.linkDistance = clamp(
+      (Number.isFinite(raw) ? raw : 100) / 100,
+      MIN_FORCE_LINK_DISTANCE,
+      MAX_FORCE_LINK_DISTANCE,
+    );
+    syncReferenceGraphPersistedDatasetState(state);
     syncForceControlText(state);
     bumpSimulationFromControlInput(state);
   });

@@ -72,6 +72,7 @@ export type ViewerV2Layout = {
   highlightSettingsRangeToggleStateEl: HTMLElement;
   highlightSettingsClearSymbolCacheEl: HTMLButtonElement;
   highlightSettingsClearCacheEl: HTMLButtonElement;
+  highlightSettingsClearRecentHistoryEl: HTMLButtonElement;
   highlightSettingsResetSettingsEl: HTMLButtonElement;
   highlightSettingsResetWorkspaceEl: HTMLButtonElement;
   highlightSettingsRuntimeTraceToggleEl: HTMLButtonElement;

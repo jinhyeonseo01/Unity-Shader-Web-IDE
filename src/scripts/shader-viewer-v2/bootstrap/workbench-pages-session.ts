@@ -1,6 +1,20 @@
 import {
+  buildWorkbenchRecentHistorySnapshot,
+  clearWorkbenchRecentHistorySnapshot,
+  parseWorkbenchRecentHistorySnapshot,
+  persistWorkbenchRecentHistorySnapshot,
+  readWorkbenchRecentHistorySnapshotRaw,
+  type WorkbenchRecentHistorySnapshotV1,
+} from "../state/recent-history-storage";
+import {
+  readReferenceGraphOverlaySettingsDataset,
+  writeReferenceGraphOverlaySettingsDataset,
+  type ReferenceGraphOverlaySettingsSnapshot,
+} from "../../reference-graph/reference-graph-persisted-state";
+import {
   normalizeTabCursor,
   safeSessionStorageGet,
+  safeSessionStorageRemove,
   safeSessionStorageSet,
   toWorkbenchSessionStorageKey,
   type WorkbenchSessionSnapshotV1,
@@ -24,6 +38,15 @@ import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
 import { QUICK_START_TAB_ID } from "./quick-start";
 
 export type WorkbenchPagesSessionController = {
+  primeRecentHistoryState: () => boolean;
+  persistSessionSnapshot: (
+    pageId?: ViewerV2WorkbenchPageId,
+    options?: { resume?: boolean },
+  ) => void;
+  readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
+  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
+  restoreRecentHistoryForCurrentPage: () => boolean;
+  clearRecentHistory: () => void;
   isEditWorkspacePageActive: () => boolean;
   isIndexPageActive: () => boolean;
   isGraphPageActive: () => boolean;
@@ -36,10 +59,9 @@ export type WorkbenchPagesSessionController = {
   syncActiveFileQueryParam: (fileId: string | null) => void;
   ensureFileTabOpen: (fileId: string) => void;
   captureActiveEditorCursor: () => void;
-  persistSessionSnapshot: (pageId?: ViewerV2WorkbenchPageId) => void;
-  readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
-  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
 };
+
+type EditorWorkbenchPageId = Extract<ViewerV2WorkbenchPageId, "code" | "edit">;
 
 function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2NavigationEntry {
   return {
@@ -63,6 +85,8 @@ function isWorkbenchTabFileRestorable(
 export function createWorkbenchPagesSessionController(
   state: RuntimeState,
 ): WorkbenchPagesSessionController {
+  let persistenceSuspended = false;
+
   function getActiveWorkbenchRoutePath(): string {
     return state.workbenchPageRoutes[state.workbenchState.activePageId];
   }
@@ -161,8 +185,8 @@ export function createWorkbenchPagesSessionController(
   }
 
   function buildWorkbenchSessionSnapshot(
-    pageId: ViewerV2WorkbenchPageId,
-  ): WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> {
+    pageId: EditorWorkbenchPageId,
+  ): WorkbenchSessionSnapshotV1<EditorWorkbenchPageId> {
     captureActiveEditorCursor();
     return buildWorkbenchSessionSnapshotCore(
       pageId,
@@ -173,13 +197,137 @@ export function createWorkbenchPagesSessionController(
     );
   }
 
+  function isWorkbenchSessionSnapshotMismatched(
+    pageId: ViewerV2WorkbenchPageId,
+    snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>,
+  ): boolean {
+    for (const fileId of snapshot.openTabFileIds) {
+      if (!isWorkbenchTabFileRestorable(state, pageId, fileId)) {
+        return true;
+      }
+    }
+    if (snapshot.activeTabFileId && !isWorkbenchTabFileRestorable(state, pageId, snapshot.activeTabFileId)) {
+      return true;
+    }
+    for (const fileId of Object.keys(snapshot.tabCursorByFileId || {})) {
+      if (!isWorkbenchTabFileRestorable(state, pageId, fileId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function removeSessionSnapshot(pageId: ViewerV2WorkbenchPageId): void {
+    if (!isEditorWorkbenchPageId(pageId)) return;
+    safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId));
+  }
+
+  function clearPersistedWorkbenchHistory(): void {
+    clearWorkbenchRecentHistorySnapshot(state.manifest.versionDir);
+    removeSessionSnapshot("code");
+    removeSessionSnapshot("edit");
+  }
+
+  function resolveGraphRootDatasetFileId(): string | null {
+    const candidate = String(state.layout.graphRootEl.dataset.fileId || "").trim();
+    return candidate && state.documentState.filesById.has(candidate) ? candidate : null;
+  }
+
+  function resolvePersistableGraphSelectedFileId(
+    existingSnapshot?: WorkbenchRecentHistorySnapshotV1 | null,
+  ): string | null {
+    const candidate = resolveGraphRootDatasetFileId()
+      || state.graphSelectedFileId
+      || existingSnapshot?.graphSelectedFileId
+      || "";
+    return candidate && state.documentState.filesById.has(candidate) ? candidate : null;
+  }
+
+  function resolvePersistableGraphOverlaySettings(
+    existingSnapshot?: WorkbenchRecentHistorySnapshotV1 | null,
+  ): ReferenceGraphOverlaySettingsSnapshot | null {
+    return readReferenceGraphOverlaySettingsDataset(state.layout.graphRootEl)
+      || existingSnapshot?.graphOverlaySettings
+      || null;
+  }
+
+  function applyGraphRecentHistorySnapshot(
+    snapshot: WorkbenchRecentHistorySnapshotV1,
+  ): boolean {
+    const graphSelectedFileId = snapshot.graphSelectedFileId && state.documentState.filesById.has(snapshot.graphSelectedFileId)
+      ? snapshot.graphSelectedFileId
+      : null;
+    state.graphSelectedFileId = graphSelectedFileId;
+    if (graphSelectedFileId) {
+      state.layout.graphRootEl.dataset.fileId = graphSelectedFileId;
+    } else {
+      delete state.layout.graphRootEl.dataset.fileId;
+    }
+    writeReferenceGraphOverlaySettingsDataset(
+      state.layout.graphRootEl,
+      snapshot.graphOverlaySettings || null,
+    );
+    return !!graphSelectedFileId || !!snapshot.graphOverlaySettings;
+  }
+
+  function readValidatedRecentHistorySnapshot(): WorkbenchRecentHistorySnapshotV1 | null {
+    const raw = readWorkbenchRecentHistorySnapshotRaw(state.manifest.versionDir);
+    if (!raw) return null;
+    const parsed = parseWorkbenchRecentHistorySnapshot(raw);
+    if (!parsed) {
+      clearPersistedWorkbenchHistory();
+      return null;
+    }
+    if (
+      (parsed.editorPageSnapshots.code && isWorkbenchSessionSnapshotMismatched("code", parsed.editorPageSnapshots.code))
+      || (parsed.editorPageSnapshots.edit && isWorkbenchSessionSnapshotMismatched("edit", parsed.editorPageSnapshots.edit))
+      || (parsed.graphSelectedFileId && !state.documentState.filesById.has(parsed.graphSelectedFileId))
+      || (parsed.activeHelpDocId && !state.helpDocsById.has(parsed.activeHelpDocId))
+    ) {
+      clearPersistedWorkbenchHistory();
+      return null;
+    }
+    return parsed;
+  }
+
+  function persistRecentHistorySnapshotForCurrentState(): void {
+    const existing = readValidatedRecentHistorySnapshot();
+    const editorPageSnapshots: WorkbenchRecentHistorySnapshotV1["editorPageSnapshots"] = {
+      ...(existing?.editorPageSnapshots || {}),
+    };
+    const activePageId = state.workbenchState.activePageId;
+    if (isEditorWorkbenchPageId(activePageId)) {
+      editorPageSnapshots[activePageId] = buildWorkbenchSessionSnapshot(activePageId);
+    }
+    const snapshot = buildWorkbenchRecentHistorySnapshot({
+      editorPageSnapshots,
+      graphSelectedFileId: resolvePersistableGraphSelectedFileId(existing),
+      graphOverlaySettings: resolvePersistableGraphOverlaySettings(existing),
+      activeHelpDocId: state.activeHelpDocId && state.helpDocsById.has(state.activeHelpDocId)
+        ? state.activeHelpDocId
+        : null,
+      indexQuery: state.indexQuery,
+      indexKindFilter: state.indexKindFilter || "all",
+    });
+    persistWorkbenchRecentHistorySnapshot(state.manifest.versionDir, snapshot);
+  }
+
   function persistSessionSnapshot(
     pageId: ViewerV2WorkbenchPageId = state.workbenchState.activePageId,
+    options?: { resume?: boolean },
   ): void {
-    if (!isEditorWorkbenchPageId(pageId)) return;
-    const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
-    const snapshot = buildWorkbenchSessionSnapshot(pageId);
-    safeSessionStorageSet(key, JSON.stringify(snapshot));
+    if (options?.resume) {
+      persistenceSuspended = false;
+    }
+    if (persistenceSuspended) {
+      return;
+    }
+    if (isEditorWorkbenchPageId(pageId)) {
+      const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
+      const snapshot = buildWorkbenchSessionSnapshot(pageId);
+      safeSessionStorageSet(key, JSON.stringify(snapshot));
+    }
+    persistRecentHistorySnapshotForCurrentState();
   }
 
   function readSessionSnapshot(
@@ -189,7 +337,12 @@ export function createWorkbenchPagesSessionController(
     const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
     const raw = safeSessionStorageGet(key);
     if (!raw) return null;
-    return parseWorkbenchSessionSnapshotCore(raw, pageId);
+    const parsed = parseWorkbenchSessionSnapshotCore(raw, pageId);
+    if (!parsed || isWorkbenchSessionSnapshotMismatched(pageId, parsed)) {
+      safeSessionStorageRemove(key);
+      return null;
+    }
+    return parsed;
   }
 
   function restoreSessionSnapshot(snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>): boolean {
@@ -216,7 +369,59 @@ export function createWorkbenchPagesSessionController(
     return openTabFileIds.length > 0 || !!activeTabFileId;
   }
 
+  function restoreRecentHistoryForCurrentPage(): boolean {
+    const snapshot = readValidatedRecentHistorySnapshot();
+    if (!snapshot) return false;
+    try {
+      const restoredGraphState = applyGraphRecentHistorySnapshot(snapshot);
+      if (state.workbenchState.activePageId === "graph") {
+        return restoredGraphState;
+      }
+      if (state.workbenchState.activePageId === "docs") {
+        if (!snapshot.activeHelpDocId) return false;
+        state.activeHelpDocId = snapshot.activeHelpDocId;
+        return true;
+      }
+      if (state.workbenchState.activePageId === "index") {
+        state.indexQuery = snapshot.indexQuery;
+        state.indexKindFilter = snapshot.indexKindFilter || "all";
+        return !!snapshot.indexQuery || snapshot.indexKindFilter !== "all";
+      }
+      if (!isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
+        return false;
+      }
+      const editorSnapshot = snapshot.editorPageSnapshots[state.workbenchState.activePageId];
+      if (!editorSnapshot) return false;
+      return restoreSessionSnapshot(editorSnapshot);
+    } catch {
+      clearPersistedWorkbenchHistory();
+      return false;
+    }
+  }
+
+  function primeRecentHistoryState(): boolean {
+    const snapshot = readValidatedRecentHistorySnapshot();
+    if (!snapshot) return false;
+    try {
+      return applyGraphRecentHistorySnapshot(snapshot);
+    } catch {
+      clearPersistedWorkbenchHistory();
+      return false;
+    }
+  }
+
+  function clearRecentHistory(): void {
+    persistenceSuspended = true;
+    clearPersistedWorkbenchHistory();
+  }
+
   return {
+    primeRecentHistoryState,
+    persistSessionSnapshot,
+    readSessionSnapshot,
+    restoreSessionSnapshot,
+    restoreRecentHistoryForCurrentPage,
+    clearRecentHistory,
     isEditWorkspacePageActive,
     isIndexPageActive,
     isGraphPageActive,
@@ -226,8 +431,5 @@ export function createWorkbenchPagesSessionController(
     syncActiveFileQueryParam,
     ensureFileTabOpen,
     captureActiveEditorCursor,
-    persistSessionSnapshot,
-    readSessionSnapshot,
-    restoreSessionSnapshot,
   };
 }

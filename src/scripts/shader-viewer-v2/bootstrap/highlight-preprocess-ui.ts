@@ -30,6 +30,7 @@ export type HighlightPreprocessUiCallbacks = {
   onToggleDisablePersistedPreprocessCache: () => void | Promise<void>;
   onClearProjectSymbolCaches: () => void | Promise<void>;
   onClearHighlightAnalysisCaches: () => void | Promise<void>;
+  onClearRecentHistory: () => void | Promise<void>;
   onResetDetailedSettings: () => void | Promise<void>;
   onResetWorkspaceData: () => void | Promise<void>;
   onApplyHighlightMacroPreset: (presetId: Exclude<import("../highlight-macro-controls").HighlightMacroPresetId, "custom">) => void | Promise<void>;
@@ -128,6 +129,7 @@ export function createHighlightPreprocessUi(
     const rangeToggleState = state.layout.highlightSettingsRangeToggleStateEl;
     const clearSymbolCacheButton = state.layout.highlightSettingsClearSymbolCacheEl;
     const clearCacheButton = state.layout.highlightSettingsClearCacheEl;
+    const clearRecentHistoryButton = state.layout.highlightSettingsClearRecentHistoryEl;
     const resetSettingsButton = state.layout.highlightSettingsResetSettingsEl;
     const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
     const runtimeTraceToggle = state.layout.highlightSettingsRuntimeTraceToggleEl;
@@ -174,6 +176,7 @@ export function createHighlightPreprocessUi(
     );
     clearSymbolCacheButton.disabled = state.highlightAnalysisBusy || state.projectSymbolHydrationInFlight;
     clearCacheButton.disabled = state.highlightAnalysisBusy;
+    clearRecentHistoryButton.disabled = state.highlightAnalysisBusy;
     resetSettingsButton.disabled = state.highlightAnalysisBusy;
     resetWorkspaceButton.disabled = state.highlightAnalysisBusy;
     runtimeTraceToggle.setAttribute("aria-pressed", state.runtimeTraceEnabled ? "true" : "false");
@@ -338,6 +341,11 @@ export function createHighlightPreprocessUi(
     state.layout.highlightSettingsClearCacheEl.addEventListener("click", (event) => {
       event.stopPropagation();
       void callbacks.onClearHighlightAnalysisCaches();
+    });
+
+    state.layout.highlightSettingsClearRecentHistoryEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onClearRecentHistory();
     });
 
     state.layout.highlightSettingsResetSettingsEl.addEventListener("click", (event) => {

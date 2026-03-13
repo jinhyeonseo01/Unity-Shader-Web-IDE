@@ -25,6 +25,12 @@ import {
   startNodeDrag,
 } from "./reference-graph-render";
 import type { GraphRuntimeState } from "./reference-graph-runtime-types";
+import {
+  createDefaultReferenceGraphOverlaySettingsSnapshot,
+  readReferenceGraphOverlaySettingsDataset,
+  syncReferenceGraphPersistedDatasetState,
+  type ReferenceGraphOverlaySettingsSnapshot,
+} from "./reference-graph-persisted-state";
 
 async function loadReferenceGraphManifest(versionDir: string): Promise<ReferenceGraphManifest> {
   return fetchJsonNoStore<ReferenceGraphManifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
@@ -63,6 +69,7 @@ function createRuntimeState(
   layoutVersion: RadialLayoutVersion,
   traversalMode: TraverseGraphMode,
   representativeMode: "v2" | "legacy",
+  overlaySettings: ReferenceGraphOverlaySettingsSnapshot,
 ): GraphRuntimeState {
   return {
     root,
@@ -74,19 +81,13 @@ function createRuntimeState(
     traversalMode,
     representativeMode,
     selectedRootId: "",
-    direction: "downstream",
-    showCycleReferences: true,
-    settingsPanelOpen: false,
-    simulationActiveFps: 30,
-    fileTypeFilter: "all",
-    maxDepth: 7,
-    forceTuning: {
-      center: 0.24,
-      repulsion: 0.76,
-      link: 0.28,
-      radial: 0.32,
-      linkDistance: 1.34,
-    },
+    direction: overlaySettings.direction,
+    showCycleReferences: overlaySettings.showCycleReferences,
+    settingsPanelOpen: overlaySettings.settingsPanelOpen,
+    simulationActiveFps: overlaySettings.simulationActiveFps,
+    fileTypeFilter: overlaySettings.fileTypeFilter,
+    maxDepth: overlaySettings.maxDepth,
+    forceTuning: { ...overlaySettings.forceTuning },
     searchQuery: "",
     searchPanelOpen: false,
     lastSearchResults: [],
@@ -136,6 +137,8 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
   }
 
   const layout = mountLayout(root, locale);
+  const overlaySettings = readReferenceGraphOverlaySettingsDataset(root)
+    || createDefaultReferenceGraphOverlaySettingsSnapshot();
   const state = createRuntimeState(
     root,
     locale,
@@ -145,6 +148,7 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
     resolveLayoutVersionFromUrl(),
     resolveTraversalModeFromUrl(),
     resolveRepresentativeModeFromUrl(),
+    overlaySettings,
   );
   state.renderCallbacks = {
     renderGraph,
@@ -167,6 +171,7 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
     throw new Error(formatReferenceGraphText(locale, "error.initialRoot"));
   }
   state.selectedRootId = initialRoot;
+  syncReferenceGraphPersistedDatasetState(state);
 
   syncTabState(state);
   registerUiHandlers(state);

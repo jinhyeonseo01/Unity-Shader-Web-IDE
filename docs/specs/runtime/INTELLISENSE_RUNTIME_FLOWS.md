@@ -40,7 +40,7 @@ flowchart LR
 ## 4. Bootstrap Startup Sequence
 
 1. `bootstrap.ts` resolves routing, persisted settings, preloaded help payload, and runtime state, then instantiates the controller graph.
-2. `startup-flow.ts` initializes workers, refreshes the topbar counter, restores deep-link/workspace/session state, and syncs the active workbench page before any initial file open.
+2. `startup-flow.ts` initializes workers, refreshes the topbar counter, primes independent graph recent-history state, restores deep-link/workspace/session state, and syncs the active workbench page before any initial file open.
 3. After route/session resolution, startup rebuilds the include graph, registers worker listeners, configures empty-project state, and registers Monaco/provider/runtime surfaces.
 4. The startup helper resolves the initial target from deep link or restored tabs:
    - if a file is selected, it calls `editorDocumentController.openFile(...)`
@@ -53,6 +53,29 @@ flowchart LR
    - the main thread records a new installed `projectSemanticSnapshotId`
    - internal `configureProject` calls carry that installed snapshot id into the worker
    - worker-owned diagnostics/semantic freshness now keys off the installed snapshot instead of treating hydration start as an immediate semantic invalidation event
+
+Startup restore rules:
+
+- Explicit location always wins:
+  - `file`
+  - `line`
+  - `col`
+  - workspace share payload
+  - explicit help-doc query
+- Graph recent history is seeded independently of that current-page decision:
+  - graph root
+  - graph overlay settings snapshot
+  - this seed primes the graph host dataset even when the current page has an explicit deep link
+- Without an explicit location, startup first restores recent history for the active workbench page:
+  - editor nested tabs/cursor state
+  - graph root + overlay settings
+  - docs active help document
+  - index query/filter
+- Those saved page states are independent:
+  - opening a file in the editor updates editor history only
+  - graph root changes only from graph-owned selection/restore paths, not from ordinary viewer file-open flow
+- For `code` / `edit`, the older per-page `sessionStorage` snapshot still applies after that as the stronger same-session fallback.
+- If recent history or session snapshots fail schema validation or point at missing files/docs, startup clears the stale persisted history instead of retrying it forever.
 
 ## 5. Active File Lifecycle
 

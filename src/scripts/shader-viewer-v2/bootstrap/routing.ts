@@ -29,6 +29,7 @@ export type BootstrapRouting = {
   routePageId: ViewerV2WorkbenchPageId;
   workbenchPageRoutes: Record<ViewerV2WorkbenchPageId, string>;
   deepLink: ParsedDeepLinkState;
+  deepLinkHelpDocId: string | null;
   helpCatalog: ViewerHelpCatalog;
   helpDocsById: Map<string, ViewerHelpDoc>;
   activeHelpDocId: string | null;
@@ -65,6 +66,7 @@ export async function resolveBootstrapRouting(root: HTMLElement): Promise<Bootst
     routePageId,
     workbenchPageRoutes: localeRoutes[locale],
     deepLink,
+    deepLinkHelpDocId,
     helpCatalog,
     helpDocsById,
     activeHelpDocId: resolveInitialActiveHelpDocId(helpCatalog, deepLinkHelpDocId),

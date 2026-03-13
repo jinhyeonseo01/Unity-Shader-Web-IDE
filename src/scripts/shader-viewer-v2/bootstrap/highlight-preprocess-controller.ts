@@ -46,6 +46,7 @@ export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysis
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   clearProjectSymbolCaches: () => Promise<void>;
   requestProjectSymbolHydration: () => Promise<void>;
+  clearRecentHistory: () => void;
   resetWorkspaceData: () => Promise<void>;
 };
 
@@ -410,6 +411,11 @@ export function createHighlightPreprocessController(
     }
   }
 
+  function clearRecentHistoryFromUi(): void {
+    deps.clearRecentHistory();
+    deps.setStatus(state, deps.text(state, "status.highlightSettings.recentHistory.cleared"));
+  }
+
   async function resetWorkspaceDataFromUi(): Promise<void> {
     try {
       await deps.resetWorkspaceData();
@@ -440,6 +446,7 @@ export function createHighlightPreprocessController(
       analysis.applyPersistedPreprocessCacheDisableSetting(!state.disablePersistedPreprocessCacheEnabled),
     onClearProjectSymbolCaches: () => clearProjectSymbolCachesFromUi(),
     onClearHighlightAnalysisCaches: () => analysis.clearHighlightAnalysisCachesFromUi(),
+    onClearRecentHistory: () => clearRecentHistoryFromUi(),
     onResetDetailedSettings: () => resetDetailedSettingsToDefaults(),
     onResetWorkspaceData: () => resetWorkspaceDataFromUi(),
     onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),

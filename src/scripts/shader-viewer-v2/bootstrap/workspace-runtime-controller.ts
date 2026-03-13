@@ -38,7 +38,10 @@ type TextFn = (
 
 type OpenFileFn = (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
 type LoadFilePayloadFn = (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
-type PersistSessionFn = (pageId?: RuntimeState["workbenchState"]["activePageId"]) => void;
+type PersistSessionFn = (
+  pageId?: RuntimeState["workbenchState"]["activePageId"],
+  options?: { resume?: boolean },
+) => void;
 
 export type WorkspaceShareSnapshot = {
   encodedPayload: string;
@@ -143,7 +146,7 @@ export function createWorkspaceRuntimeController(
     renderTabStrip: deps.renderTabStrip,
     renderFilesList: deps.renderFilesList,
     syncActiveFileQueryParam: deps.syncActiveFileQueryParam,
-    persistSessionSnapshot: () => deps.persistSessionSnapshot(),
+    persistSessionSnapshot: (pageId, options) => deps.persistSessionSnapshot(pageId, options),
     activateQuickStartTab: deps.activateQuickStartTab,
     hideContextMenu: () => selection.hideContextMenu(),
     setStatus: (text) => deps.setStatus(state, text),

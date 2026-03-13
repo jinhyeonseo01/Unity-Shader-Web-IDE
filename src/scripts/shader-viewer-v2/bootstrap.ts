@@ -698,6 +698,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     requestProjectSymbolHydration: () => projectSymbolHydrationController
       ? projectSymbolHydrationController.requestProjectSymbolHydration()
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
+    clearRecentHistory: () => requireMountedWorkbenchController().clearRecentHistory(),
     resetWorkspaceData: () => requireMountedWorkbenchController().resetWorkspaceData(),
     resolvePreprocessSnapshotVerifyDebugEnabled,
     isLsRequestCancelledError,

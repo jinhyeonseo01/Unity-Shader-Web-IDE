@@ -92,7 +92,7 @@ export function createWorkbenchPagesActionsController(
     if (options?.focusEditor) {
       state.editor.focus();
     }
-    deps.session.persistSessionSnapshot();
+    deps.session.persistSessionSnapshot(undefined, { resume: true });
   }
 
   function buildShareUrl(): {
@@ -195,16 +195,13 @@ export function createWorkbenchPagesActionsController(
       fileId,
       activePageId: state.workbenchState.activePageId,
     });
-    if (fileId && !deps.session.isGraphPageActive()) {
-      state.graphSelectedFileId = fileId;
-    }
     if (fileId) {
       deps.session.ensureFileTabOpen(fileId);
     }
     deps.surface.renderTabStrip();
     deps.surface.renderFilesList(fileId);
     deps.session.syncActiveFileQueryParam(fileId);
-    deps.session.persistSessionSnapshot();
+    deps.session.persistSessionSnapshot(undefined, { resume: true });
   }
 
   async function closeFileTab(fileId: string): Promise<void> {
@@ -223,7 +220,7 @@ export function createWorkbenchPagesActionsController(
     tabs.splice(index, 1);
     if (tabs.length === 0) {
       activateQuickStartTab({ ensureTab: true });
-      deps.session.persistSessionSnapshot();
+      deps.session.persistSessionSnapshot(undefined, { resume: true });
       return;
     }
 
@@ -241,11 +238,11 @@ export function createWorkbenchPagesActionsController(
     }
     if (isQuickStartTabId(nextFileId)) {
       activateQuickStartTab({ ensureTab: false, focusEditor: true });
-      deps.session.persistSessionSnapshot();
+      deps.session.persistSessionSnapshot(undefined, { resume: true });
       return;
     }
     await deps.openFile(state, nextFileId);
-    deps.session.persistSessionSnapshot();
+    deps.session.persistSessionSnapshot(undefined, { resume: true });
   }
 
   function focusFilesSearch(): void {
@@ -300,6 +297,7 @@ export function createWorkbenchPagesActionsController(
     state.layout.indexSearchInputEl.addEventListener("input", () => {
       deps.setHighlightPopoverOpen(false);
       state.indexQuery = state.layout.indexSearchInputEl.value || "";
+      deps.session.persistSessionSnapshot(undefined, { resume: true });
       if (!deps.session.isIndexPageActive()) return;
       deps.surface.renderIndexPage();
     });
@@ -307,6 +305,7 @@ export function createWorkbenchPagesActionsController(
     state.layout.indexKindSelectEl.addEventListener("change", () => {
       deps.setHighlightPopoverOpen(false);
       state.indexKindFilter = state.layout.indexKindSelectEl.value || "all";
+      deps.session.persistSessionSnapshot(undefined, { resume: true });
       if (!deps.session.isIndexPageActive()) return;
       deps.surface.renderIndexPage();
     });
@@ -350,6 +349,9 @@ export function createWorkbenchPagesActionsController(
     state.layout.exportButtonEl.addEventListener("click", () => {
       deps.workspace.hideContextMenu();
       deps.setHighlightPopoverOpen(false);
+      if (deps.session.isGraphPageActive()) {
+        return;
+      }
       if (deps.session.isEditWorkspacePageActive()) {
         deps.workspace.exportWorkspaceZip();
         return;

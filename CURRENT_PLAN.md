@@ -184,6 +184,12 @@ status: ready
   - `.hlsli` / `.cginc` / `.compute` starters are now purpose-specific helper/kernel skeletons, and `.txt` intentionally starts empty
   - `상세 설정 > 일반 > 워크스페이스 데이터 > 초기화` now clears workspace-only runtime/persisted state (virtual files, workspace tabs/nav/session, virtual-file bridge settings, selection/clipboard) without touching symbol cache, macro/highlight settings, or generated project data
   - workspace reset now treats post-reset fallback viewer-file reopen as best-effort, so a later outline/highlight/open-file failure does not surface as a false reset failure after workspace state has already been cleared
+- Workbench recent-history preservation is now version-scoped and mismatch-aware:
+  - `상세 설정 > 일반 > 최근 기록 보존 > 기록 삭제` clears preserved workbench history without touching symbol/highlight/workspace caches
+  - preserved history spans editor tab/cursor state, graph root plus graph overlay settings, docs active doc, and index query/filter
+  - startup now primes graph root/settings independently of current-page restore, so explicit code/docs deep links do not erase remembered graph state
+  - explicit deep links still win on startup, and invalid/mismatched preserved history now evaporates automatically instead of looping stale restore state
+  - manual clear suspends passive repersistence until the next explicit state-changing save path resumes it
 - Schema 4.0 symbol identity is now explicitly documented as one protocol family across runtime and generation specs:
   - canonical identity domains stay split by role: `symbolId`, `refId`, `bindingId`, `typeRefId`, and `scopeId`
   - `signatureHash` remains the schema-4.0 callable overload identity, `resolvedOverloadKey` stays its reference-side mirror, and `overloadGroupId` remains grouping-only metadata

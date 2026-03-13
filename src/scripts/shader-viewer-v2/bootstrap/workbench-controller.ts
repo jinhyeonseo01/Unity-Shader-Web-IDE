@@ -52,9 +52,15 @@ export type WorkbenchController = {
   syncActivePageRoutePath: () => void;
   syncActiveFileQueryParam: (fileId: string | null) => void;
   captureActiveEditorCursor: () => void;
-  persistSessionSnapshot: (pageId?: ViewerV2WorkbenchPageId) => void;
+  primeRecentHistoryState: () => boolean;
+  persistSessionSnapshot: (
+    pageId?: ViewerV2WorkbenchPageId,
+    options?: { resume?: boolean },
+  ) => void;
   readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
   restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
+  restoreRecentHistoryForCurrentPage: () => boolean;
+  clearRecentHistory: () => void;
   applyWorkspaceSharePayload: (
     payload: WorkspaceSharePayloadV1,
   ) => { restored: boolean; preferredFileId: string | null; fileCount: number };
@@ -89,7 +95,7 @@ export function createWorkbenchController(
     renderTabStrip: () => pages.renderTabStrip(),
     renderFilesList: (activeFileId) => pages.renderFilesList(activeFileId),
     syncActiveFileQueryParam: (fileId) => pages.syncActiveFileQueryParam(fileId),
-    persistSessionSnapshot: (pageId) => pages.persistSessionSnapshot(pageId),
+    persistSessionSnapshot: (pageId, options) => pages.persistSessionSnapshot(pageId, options),
     activateQuickStartTab: (options) => pages.activateQuickStartTab(options),
     activateWorkspacePageForEditing: (fileId) => pages.activateWorkspacePageForEditing(fileId),
     isEditWorkspacePageActive: () => pages.isEditWorkspacePageActive(),
@@ -121,9 +127,12 @@ export function createWorkbenchController(
     syncActivePageRoutePath: () => pages.syncActivePageRoutePath(),
     syncActiveFileQueryParam: (fileId) => pages.syncActiveFileQueryParam(fileId),
     captureActiveEditorCursor: () => pages.captureActiveEditorCursor(),
-    persistSessionSnapshot: (pageId) => pages.persistSessionSnapshot(pageId),
+    primeRecentHistoryState: () => pages.primeRecentHistoryState(),
+    persistSessionSnapshot: (pageId, options) => pages.persistSessionSnapshot(pageId, options),
     readSessionSnapshot: (pageId) => pages.readSessionSnapshot(pageId),
     restoreSessionSnapshot: (snapshot) => pages.restoreSessionSnapshot(snapshot),
+    restoreRecentHistoryForCurrentPage: () => pages.restoreRecentHistoryForCurrentPage(),
+    clearRecentHistory: () => pages.clearRecentHistory(),
     applyWorkspaceSharePayload: (payload) => workspace.applyWorkspaceSharePayload(payload),
     syncVirtualWorkspaceRuntime: (options) => workspace.syncVirtualWorkspaceRuntime(options),
     resetWorkspaceData: () => workspace.resetWorkspaceData(),

@@ -65,6 +65,10 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.cacheClear.description":
     "persisted 정밀 전처리 스냅샷과 메모리 내 하이라이트 분석 캐시를 지웁니다. 다음 정밀 분석은 수 초 걸릴 수 있습니다.",
   "layout.highlightSettings.cacheClear.button": "캐시 초기화",
+  "layout.highlightSettings.recentHistory.title": "최근 기록 보존",
+  "layout.highlightSettings.recentHistory.description":
+    "마지막으로 열어 둔 탭과 Workspaces, Graph, Documents, Index 상태를 저장합니다. 현재 런타임 데이터와 맞지 않으면 저장된 기록은 자동으로 제거됩니다.",
+  "layout.highlightSettings.recentHistory.button": "기록 삭제",
   "layout.highlightSettings.symbolCacheClear.title": "심볼 캐시",
   "layout.highlightSettings.symbolCacheClear.description":
     "브라우저에 저장된 심볼 청크 캐시를 지우고 현재 generated 데이터셋 기준으로 프로젝트 심볼을 다시 불러옵니다.",
@@ -291,6 +295,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "files.mode.workspace.exportTitle": "워크스페이스를 ZIP으로 내보내기",
   "files.mode.docs.exportTitle": "현재 문서를 마크다운으로 내보내기",
   "files.mode.file.exportTitle": "현재 파일 내보내기",
+  "files.mode.graph.exportDisabledTitle": "그래프 페이지에서는 내보내기를 지원하지 않음",
   "files.mode.workspace.shareTitle": "압축된 워크스페이스 스냅샷 링크 복사",
   "files.mode.docs.shareTitle": "현재 문서 링크 복사",
   "files.mode.code.shareTitle": "현재 코드 위치 링크 복사",
@@ -434,6 +439,8 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.macros.builtinConflict": "위의 내장 토글을 사용하세요 · {macro}",
   "status.highlightSettings.cache.cleared": "하이라이트 캐시를 지웠습니다. 다음 정밀 분석은 수 초 걸릴 수 있습니다.",
   "status.highlightSettings.cache.clearFailed": "하이라이트 캐시 초기화 실패 · {reason}",
+  "status.highlightSettings.recentHistory.cleared":
+    "최근 기록을 지웠습니다. 새 기록이 다시 저장되기 전까지 마지막으로 열었던 탭과 화면 상태는 복원되지 않습니다.",
   "status.highlightSettings.debug.runtimeTrace.enabled": "런타임 추적을 켰습니다.",
   "status.highlightSettings.debug.runtimeTrace.disabled": "런타임 추적을 껐습니다.",
   "status.highlightSettings.debug.runtimeTrace.failed": "런타임 추적 설정 변경 실패 · {reason}",

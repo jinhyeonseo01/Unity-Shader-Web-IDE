@@ -63,6 +63,10 @@ export const EN_TEXT = {
   "layout.highlightSettings.cacheClear.description":
     "Delete persisted precise preprocess snapshots and in-memory highlight-analysis caches. The next precise analysis may take several seconds.",
   "layout.highlightSettings.cacheClear.button": "Clear Cache",
+  "layout.highlightSettings.recentHistory.title": "Recent history",
+  "layout.highlightSettings.recentHistory.description":
+    "Preserve the last opened tabs plus Workspaces, Graph, Documents, and Index state. Stored history is evicted automatically if it no longer matches the current runtime data.",
+  "layout.highlightSettings.recentHistory.button": "Clear History",
   "layout.highlightSettings.symbolCacheClear.title": "Symbol cache",
   "layout.highlightSettings.symbolCacheClear.description":
     "Delete the browser symbol chunk cache and refresh project symbols from the current generated dataset.",
@@ -293,6 +297,7 @@ export const EN_TEXT = {
   "files.mode.workspace.exportTitle": "Export workspace as ZIP",
   "files.mode.docs.exportTitle": "Export current document markdown",
   "files.mode.file.exportTitle": "Export current file",
+  "files.mode.graph.exportDisabledTitle": "Export is unavailable on the graph page",
   "files.mode.workspace.shareTitle": "Copy link with compressed workspace snapshot",
   "files.mode.docs.shareTitle": "Copy link to current document",
   "files.mode.code.shareTitle": "Copy link to current code position",
@@ -439,6 +444,8 @@ export const EN_TEXT = {
   "status.highlightSettings.macros.builtinConflict": "Use the built-in toggle above · {macro}",
   "status.highlightSettings.cache.cleared": "Highlight cache cleared. The next precise analysis may take several seconds.",
   "status.highlightSettings.cache.clearFailed": "Failed to clear highlight cache · {reason}",
+  "status.highlightSettings.recentHistory.cleared":
+    "Recent history cleared. Last-opened tabs and surface state will not be restored until a new history snapshot is saved.",
   "status.highlightSettings.debug.runtimeTrace.enabled": "Runtime trace enabled.",
   "status.highlightSettings.debug.runtimeTrace.disabled": "Runtime trace disabled.",
   "status.highlightSettings.debug.runtimeTrace.failed": "Failed to update runtime trace setting · {reason}",
