@@ -5,6 +5,11 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Performed one structural cleanup pass across the recent semantic-highlighting and visible-presentation work so the new behavior stays on shared helper ownership instead of drifting back into controller/provider inline logic:
+  - added `bootstrap/preprocess-presentation-state.ts` to own visible-presentation state transitions and prepared semantic-token consumption guards, and updated `preprocess-presentation-controller.ts` plus `monaco-provider-registry.ts` to reuse that single epoch/project-config validation path
+  - added `worker/semantic/merged-semantic-context.ts` to own merged type/macro truth assembly, and updated `worker/semantic/request-context.ts` to delegate overlay/direct-macro merge policy there instead of keeping a large inlined getter body
+  - updated `INTELLISENSE_V2_SPEC.md`, `PROJECT_STRUCTURE.md`, `CURRENT_PLAN.md`, and the runtime source checker so these helper ownership boundaries are now canonical
+
 - Hardened semantic highlighting parity around one shared worker semantic core without moving semantic tokens onto the strict interactive path:
   - `worker/semantic/request-context.ts` now exposes one merged semantic type/macro context that layers reachable current/open documents, project-domain symbols, analysis-overlay reachable files/documents, current active defines, direct external macros, and bridge `extraMacros`
   - `worker/resolver/semantic-token-resolver.ts` now reads that merged context for type/macro classification, while `worker/resolver/semantic-tokens/classification.ts` centralizes declaration/use/type-position/directive-macro/binding fallback rules instead of leaving them scattered across ad-hoc local stages

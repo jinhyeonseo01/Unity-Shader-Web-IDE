@@ -76,6 +76,7 @@ status: ready
     - semantic use-site token resolution now accepts `symbolId` targets from local/open-include/overlay/project-symbol space instead of assuming every `use.targetId` is owned by the current document only
     - `semantic-tokens/scanner.ts` now has a non-preprocessor identifier fallback scan for ordinary code identifiers that parser token emission can miss, so global-scope type positions such as `VertexPositionInputs value;` still reach later semantic classification stages
     - request-context now exposes one merged semantic type/macro truth for semantic tokens and diagnostics, layering reachable docs, project domains, analysis-overlay reachable files/symbols, direct external macros, and bridge `extraMacros`
+    - `worker/semantic/merged-semantic-context.ts` now owns that merged type/macro truth assembly so request-context, diagnostics, and semantic-token policy stay on one reuse path instead of re-inlining overlay/direct-macro merge rules
     - semantic-token type/macro classification is now explicitly hybrid-aggressive: type positions and conditional macro identifiers may use stronger shared-core fallback, while function/value categories stay semantic-backed or binding-backed only
   - visible staged semantic-token packages are now hardened against project reconfigure drift:
     - `PreparedVisiblePreprocessPresentation` now carries `projectConfigEpoch`
@@ -130,6 +131,7 @@ status: ready
   - visible current-file preprocess presentation ownership is now centralized:
     - `model-lifecycle-controller` model-change listeners are bookkeeping-only and no longer own highlight/preprocess activation
     - `preprocess-presentation-controller.ts` is now the single owner of current-file presentation epochs, staged semantic-token/inactive-range commits, and stale-epoch drops
+    - `preprocess-presentation-state.ts` now owns visible-presentation state transitions and prepared semantic-token consumption guards, so the presentation controller and Monaco provider share one epoch/project-config acceptance rule
     - diagnostics publish no longer owns inactive-range repaint, so current-file presentation commits now converge through one staged owner instead of competing semantic-token/range refresh lanes
   - preprocess state now keeps an active define descriptor table (`originFileId` included) alongside the compatibility `defines` set
   - include-derived defines can now flow from preloaded reachable include files back into downstream consumer-file branch checks

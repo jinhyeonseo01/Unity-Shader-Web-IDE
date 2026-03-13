@@ -1,0 +1,91 @@
+import { getTrackedModelVersion } from "./model-registry";
+import { buildHighlightAnalysisWarmupKey } from "./preprocess-overlay-state";
+import type {
+  PreparedVisiblePreprocessPresentation,
+  RuntimeState,
+  VisiblePreprocessPresentationState,
+} from "./runtime-state";
+
+export function clearPreparedVisiblePresentationIf(
+  state: RuntimeState,
+  predicate: (prepared: PreparedVisiblePreprocessPresentation) => boolean,
+): void {
+  const prepared = state.preparedVisiblePreprocessPresentation;
+  if (prepared && predicate(prepared)) {
+    state.preparedVisiblePreprocessPresentation = null;
+  }
+}
+
+export function clearVisiblePresentationStateForFile(state: RuntimeState, fileId: string): void {
+  if (!fileId) {
+    return;
+  }
+  if (state.visiblePreprocessPresentationState?.fileId === fileId) {
+    state.visiblePreprocessPresentationState = null;
+  }
+  clearPreparedVisiblePresentationIf(state, (prepared) => prepared.fileId === fileId);
+}
+
+export function beginVisiblePresentationEpochState(
+  state: RuntimeState,
+  fileId: string,
+): VisiblePreprocessPresentationState {
+  const epoch = state.visiblePreprocessPresentationEpochSequence + 1;
+  const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
+  const docVersion = getTrackedModelVersion(state, fileId);
+  const nextState: VisiblePreprocessPresentationState = {
+    epoch,
+    fileId,
+    analysisKey,
+    docVersion,
+    committedStage: "fast",
+    deferredFollowup: false,
+  };
+  state.visiblePreprocessPresentationEpochSequence = epoch;
+  state.visiblePreprocessPresentationState = nextState;
+  clearPreparedVisiblePresentationIf(state, () => true);
+  return nextState;
+}
+
+export function markVisiblePresentationDeferredState(
+  state: RuntimeState,
+  fileId: string,
+  analysisKey: string,
+  docVersion: number,
+): VisiblePreprocessPresentationState | null {
+  const visibleState = state.visiblePreprocessPresentationState;
+  if (!visibleState || visibleState.fileId !== fileId || state.documentState.currentFileId !== fileId) {
+    return null;
+  }
+  const nextState: VisiblePreprocessPresentationState = {
+    ...visibleState,
+    analysisKey,
+    docVersion,
+    deferredFollowup: true,
+  };
+  state.visiblePreprocessPresentationState = nextState;
+  return nextState;
+}
+
+export function consumePreparedVisibleSemanticTokens(
+  state: RuntimeState,
+  fileId: string,
+): Uint32Array | null {
+  const prepared = state.preparedVisiblePreprocessPresentation;
+  const visibleState = state.visiblePreprocessPresentationState;
+  if (
+    !prepared
+    || !visibleState
+    || prepared.fileId !== fileId
+    || visibleState.fileId !== fileId
+    || prepared.epoch !== visibleState.epoch
+    || prepared.docVersion !== visibleState.docVersion
+    || prepared.projectConfigEpoch !== state.projectConfigEpoch
+    || getTrackedModelVersion(state, fileId) !== prepared.docVersion
+  ) {
+    clearPreparedVisiblePresentationIf(state, () => true);
+    return null;
+  }
+  state.preparedVisiblePreprocessPresentation = null;
+  return prepared.encodedSemanticTokens;
+}

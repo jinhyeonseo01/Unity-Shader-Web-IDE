@@ -6,9 +6,14 @@ import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } f
 import {
   buildHighlightAnalysisWarmupKey,
 } from "./preprocess-overlay-state";
+import {
+  beginVisiblePresentationEpochState,
+  clearVisiblePresentationStateForFile,
+  consumePreparedVisibleSemanticTokens,
+  markVisiblePresentationDeferredState,
+} from "./preprocess-presentation-state";
 import type { HighlightPreprocessAnalysisDeps } from "./preprocess-analysis-types";
 import type {
-  PreparedVisiblePreprocessPresentation,
   RuntimeState,
   VisiblePreprocessPresentationStage,
 } from "./runtime-state";
@@ -147,44 +152,19 @@ export function createPreprocessPresentationController(
     await refreshInactiveBranchRangeDecorationsForFile(currentFileId, options);
   }
 
-  function clearPreparedVisiblePresentationIf(predicate: (prepared: PreparedVisiblePreprocessPresentation) => boolean): void {
-    const prepared = state.preparedVisiblePreprocessPresentation;
-    if (prepared && predicate(prepared)) {
-      state.preparedVisiblePreprocessPresentation = null;
-    }
-  }
-
   function clearVisiblePresentationForFile(fileId: string): void {
-    if (!fileId) {
-      return;
-    }
-    if (state.visiblePreprocessPresentationState?.fileId === fileId) {
-      state.visiblePreprocessPresentationState = null;
-    }
-    clearPreparedVisiblePresentationIf((prepared) => prepared.fileId === fileId);
+    clearVisiblePresentationStateForFile(state, fileId);
   }
 
   function beginVisiblePresentationEpoch(fileId: string): number {
-    const epoch = state.visiblePreprocessPresentationEpochSequence + 1;
-    const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
-    const docVersion = getTrackedModelVersion(state, fileId);
-    state.visiblePreprocessPresentationEpochSequence = epoch;
-    state.visiblePreprocessPresentationState = {
-      epoch,
-      fileId,
-      analysisKey,
-      docVersion,
-      committedStage: "fast",
-      deferredFollowup: false,
-    };
-    clearPreparedVisiblePresentationIf(() => true);
+    const nextState = beginVisiblePresentationEpochState(state, fileId);
     traceRuntime("highlight", "visible-presentation-epoch-start", {
-      epoch,
+      epoch: nextState.epoch,
       fileId,
-      analysisKey,
-      docVersion,
+      analysisKey: nextState.analysisKey,
+      docVersion: nextState.docVersion,
     });
-    return epoch;
+    return nextState.epoch;
   }
 
   async function activateVisibleFile(
@@ -222,22 +202,16 @@ export function createPreprocessPresentationController(
     analysisKey: string,
     docVersion: number,
   ): void {
-    const visibleState = state.visiblePreprocessPresentationState;
-    if (!visibleState || visibleState.fileId !== fileId || state.documentState.currentFileId !== fileId) {
+    const nextState = markVisiblePresentationDeferredState(state, fileId, analysisKey, docVersion);
+    if (!nextState) {
       return;
     }
-    state.visiblePreprocessPresentationState = {
-      ...visibleState,
-      analysisKey,
-      docVersion,
-      deferredFollowup: true,
-    };
     traceRuntime("highlight", "visible-presentation-defer-followup", {
-      epoch: visibleState.epoch,
+      epoch: nextState.epoch,
       fileId,
       analysisKey,
       docVersion,
-      committedStage: visibleState.committedStage,
+      committedStage: nextState.committedStage,
     });
   }
 
@@ -351,23 +325,7 @@ export function createPreprocessPresentationController(
   }
 
   function consumePreparedSemanticTokens(fileId: string): Uint32Array | null {
-    const prepared = state.preparedVisiblePreprocessPresentation;
-    const visibleState = state.visiblePreprocessPresentationState;
-    if (
-      !prepared
-      || !visibleState
-      || prepared.fileId !== fileId
-      || visibleState.fileId !== fileId
-      || prepared.epoch !== visibleState.epoch
-      || prepared.docVersion !== visibleState.docVersion
-      || prepared.projectConfigEpoch !== state.projectConfigEpoch
-      || getTrackedModelVersion(state, fileId) !== prepared.docVersion
-    ) {
-      clearPreparedVisiblePresentationIf(() => true);
-      return null;
-    }
-    state.preparedVisiblePreprocessPresentation = null;
-    return prepared.encodedSemanticTokens;
+    return consumePreparedVisibleSemanticTokens(state, fileId);
   }
 
   return {

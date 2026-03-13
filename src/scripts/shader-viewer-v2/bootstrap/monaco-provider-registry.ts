@@ -9,6 +9,7 @@ import type {
 } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_TOKEN_LEGEND } from "./constants";
+import { consumePreparedVisibleSemanticTokens } from "./preprocess-presentation-state";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
 
 function toMonacoRange(
@@ -473,23 +474,14 @@ export function createMonacoProviderRegistry(
             return { data: new Uint32Array() };
           }
           const preparedVisible = state.preparedVisiblePreprocessPresentation;
-          const visibleState = state.visiblePreprocessPresentationState;
-          if (
-            preparedVisible
-            && visibleState
-            && preparedVisible.fileId === fileId
-            && visibleState.fileId === fileId
-            && preparedVisible.epoch === visibleState.epoch
-            && preparedVisible.docVersion === visibleState.docVersion
-            && preparedVisible.projectConfigEpoch === state.projectConfigEpoch
-          ) {
+          const preparedData = consumePreparedVisibleSemanticTokens(state, fileId);
+          if (preparedVisible && preparedData) {
             traceRuntime("monaco", "semantic-tokens-provider-prepared", {
               fileId,
               epoch: preparedVisible.epoch,
               stage: preparedVisible.stage,
             });
-            state.preparedVisiblePreprocessPresentation = null;
-            return { data: preparedVisible.encodedSemanticTokens };
+            return { data: preparedData };
           }
           traceRuntime("monaco", "semantic-tokens-provider-request", { fileId });
           try {

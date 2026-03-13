@@ -80,6 +80,7 @@ Monaco Main Thread
     - `bootstrap/interactive-accuracy-router.ts`
     - `bootstrap/preprocess-overlay-state.ts`
     - `bootstrap/preprocess-presentation-controller.ts`
+    - `bootstrap/preprocess-presentation-state.ts`
     - `bootstrap/preprocess-task-queue.ts`
     - `bootstrap/precise-snapshot-sync.ts`
   - strict definition/reference readiness policy now flows through `bootstrap/strict-navigation-readiness.ts`:
@@ -107,6 +108,7 @@ Monaco Main Thread
     - stages semantic tokens and inactive-range payloads for the visible file
     - commits current-file semantic recolor and inactive-range repaint together
     - drops stale prepared commits by `fileId + analysisKey + docVersion + epoch`
+  - `bootstrap/preprocess-presentation-state.ts` owns visible-presentation state transitions and prepared semantic-token consumption guards so the presentation controller and Monaco provider reuse one epoch/project-config validation rule
   - `bootstrap/semantic-token-encoding.ts` owns shared semantic-token encoding used by both staged visible-file commits and Monaco provider fallback
   - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`, which is now a facade over:
     - `bootstrap/interactive-request-executor.ts`
@@ -966,6 +968,7 @@ Additional internal notification payload contracts:
   - current preprocess active defines
   - external macro settings
   - bridge overlay `extraMacros`
+- `worker/semantic/merged-semantic-context.ts` owns that merged type/macro truth assembly so request-context, diagnostics, and semantic-token policy reuse one merge path instead of re-inlining overlay/direct-macro combination rules.
 - Semantic tokens should share the worker semantic core with hover/F12 (request context, primary-target resolution, symbol visibility, preprocess truth, applied overlay) but must stay on a separate execution policy:
   - no strict readiness gate
   - no bridge safe-query fallback

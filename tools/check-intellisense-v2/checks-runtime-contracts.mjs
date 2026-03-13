@@ -11,6 +11,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts",
   "src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts",
   "src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts",
@@ -69,6 +70,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts",
   "src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/request-context.ts",
+  "src/scripts/shader-viewer-v2/worker/semantic/merged-semantic-context.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/intellisense-context.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts",
@@ -101,6 +103,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts"];
   const preprocessPresentationControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts"];
+  const preprocessPresentationStateSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state.ts"];
   const preprocessTaskQueueSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts"];
   const preciseSnapshotSyncSource =
@@ -211,6 +215,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts"];
   const requestContextSource =
     sources["src/scripts/shader-viewer-v2/worker/semantic/request-context.ts"];
+  const mergedSemanticContextSource =
+    sources["src/scripts/shader-viewer-v2/worker/semantic/merged-semantic-context.ts"];
   const intellisenseContextSource =
     sources["src/scripts/shader-viewer-v2/worker/semantic/intellisense-context.ts"];
   const queryEngineSource =
@@ -444,14 +450,17 @@ export async function runRuntimeContractChecks(repoRoot) {
   );
 
   assert(
-    monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation")
-      && monacoProviderRegistrySource.includes("state.visiblePreprocessPresentationState")
+    monacoProviderRegistrySource.includes("consumePreparedVisibleSemanticTokens")
       && monacoProviderRegistrySource.includes("semantic-tokens-provider-prepared")
-      && monacoProviderRegistrySource.includes("preparedVisible.projectConfigEpoch === state.projectConfigEpoch")
-      && monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;")
+      && preprocessPresentationControllerSource.includes("beginVisiblePresentationEpochState")
+      && preprocessPresentationControllerSource.includes("markVisiblePresentationDeferredState")
+      && preprocessPresentationStateSource.includes("export function beginVisiblePresentationEpochState")
+      && preprocessPresentationStateSource.includes("export function consumePreparedVisibleSemanticTokens")
+      && preprocessPresentationStateSource.includes("prepared.projectConfigEpoch !== state.projectConfigEpoch")
+      && preprocessPresentationStateSource.includes("state.preparedVisiblePreprocessPresentation = null;")
       && preprocessPresentationControllerSource.includes("projectConfigEpoch: state.projectConfigEpoch")
-      && preprocessPresentationControllerSource.includes("prepared.projectConfigEpoch !== state.projectConfigEpoch"),
-    "the Monaco semantic-token provider must be able to consume prepared visible current-file semantic tokens from the staged presentation commit before falling back to a worker request, but staged prepared tokens must be rejected once projectConfigEpoch changes",
+      && !monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;"),
+    "prepared visible current-file semantic-token staging must stay behind shared preprocess-presentation-state helpers so the provider and presentation controller consume the same epoch/project-config guard rules",
   );
 
   assert(
@@ -553,14 +562,15 @@ export async function runRuntimeContractChecks(repoRoot) {
 
   assert(
     requestContextSource.includes("get mergedSemanticContext()")
-      && requestContextSource.includes("overlayReachableFileIds")
-      && requestContextSource.includes("store.getExternalMacros()")
-      && requestContextSource.includes("analysisOverlay?.extraMacros")
+      && requestContextSource.includes("buildMergedSemanticContext({")
+      && mergedSemanticContextSource.includes("export function buildMergedSemanticContext")
+      && mergedSemanticContextSource.includes("store.getExternalMacros()")
+      && mergedSemanticContextSource.includes("analysisOverlay?.extraMacros")
       && intellisenseContextSource.includes("collectReachableTypeNameBuckets")
       && intellisenseContextSource.includes("collectReachableMacroNameSet")
       && diagnosticsProviderSource.includes("mergedSemanticContext")
       && semanticTokenResolverSource.includes("mergedSemanticContext"),
-    "semantic tokens and diagnostics must consume one merged type/macro truth that layers reachable context with overlay/direct-macro state instead of drifting apart",
+    "semantic tokens and diagnostics must consume one merged type/macro truth assembled through a shared semantic-context helper instead of drifting apart or re-inlining overlay/direct-macro merging rules",
   );
 
   assert(

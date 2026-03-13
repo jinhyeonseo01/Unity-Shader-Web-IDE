@@ -101,6 +101,7 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-candidates.ts`
@@ -157,6 +158,10 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts`
   - `src/scripts/shader-viewer-v2/worker/worker-document-shared.ts`
   - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
+  - semantic/request-context support:
+    - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
+    - `src/scripts/shader-viewer-v2/worker/semantic/merged-semantic-context.ts`
+    - `src/scripts/shader-viewer-v2/worker/semantic/intellisense-context.ts`
   - parser support:
     - `src/scripts/shader-viewer-v2/worker/hlsl-parser.ts`
     - `src/scripts/shader-viewer-v2/worker/hlsl-parser-shared.ts`
