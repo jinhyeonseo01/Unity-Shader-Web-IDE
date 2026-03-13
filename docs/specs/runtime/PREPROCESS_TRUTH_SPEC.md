@@ -635,6 +635,14 @@ Expected structure:
     - open-document-content revision
 - recursive include progress should count uncached composite evaluation visits, not every cache hit
 - progress notifications should be throttled before being posted to the main thread
+- progress notifications may also carry a stage id describing the current precise-preprocess phase:
+  - reachable-source scan
+  - persisted-cache read
+  - persisted-cache verify
+  - persisted-cache reuse
+  - composite compute
+  - persisted writeback
+- visible busy/queued preprocess popup cards should consume that stage id and update their detail text in place a few times per second so the user can see that precise analysis is still advancing
 - guard-expression merging should avoid per-line full-stack recomputation when the conditional stack has not changed
 
 Practical goal:

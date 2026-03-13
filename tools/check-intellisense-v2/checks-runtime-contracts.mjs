@@ -610,6 +610,22 @@ export async function runRuntimeContractChecks(repoRoot) {
   );
 
   assert(
+    highlightProgressSource.includes("setHighlightAnalysisProgressStage(")
+      && highlightProgressSource.includes("stageId: reporter.stageId")
+      && precisePreprocessRuntimeSource.includes('setStage(stageId: LSHighlightAnalysisProgressStageId): void;')
+      && precisePreprocessRuntimeSource.includes('params.progressReporter?.setStage("scan-reachable-source");')
+      && precisePreprocessRuntimeSource.includes('params.progressReporter?.setStage("compute-composite");')
+      && precisePreprocessRuntimeSource.includes('params.progressReporter?.setStage("write-persisted-cache");')
+      && preprocessControllerSource.includes("highlightAnalysisProgressByToken")
+      && preprocessControllerSource.includes("resolveHighlightAnalysisStageDetail(")
+      && preprocessControllerSource.includes("taskQueue.syncQueuedPreprocessTaskPopup();")
+      && preprocessTaskQueueSource.includes("createPreprocessTaskProgressToken(")
+      && preprocessTaskQueueSource.includes("state.highlightAnalysisProgressByToken.get(task.progressToken)")
+      && i18nEnSource.includes('"loading.popup.highlightAnalysisStage.computeComposite"'),
+    "highlight-analysis progress must carry throttled stage-aware updates from worker preprocess runtime into both explicit busy popups and queued current-file preprocess popup cards",
+  );
+
+  assert(
     workerSource.includes("createDocumentStoreController")
       && workerSource.includes("createDiagnosticsController")
       && workerRouterSource.includes("createLsWorkerRouter")

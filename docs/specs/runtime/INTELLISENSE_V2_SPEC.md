@@ -237,12 +237,13 @@ Monaco Main Thread
   - precision-mode enable/disable, preset changes, per-macro toggles, and macro import should surface the shared popup immediately so toolbar actions provide visible feedback
   - highlight-settings controls stay disabled while that sync is in flight
   - the shared popup should expose animated loading feedback plus a throttled cumulative analysis-step counter while precise highlight analysis is recomputing
+  - when a highlight-analysis task has a worker progress token, its card detail should also update in place with stage-aware copy such as reachable-source scan, persisted-cache read/verify/reuse, composite compute, and persisted writeback; the count and stage updates should be throttled to a few times per second instead of repainting on every internal visit
   - the shared popup surface is preset-backed and task-pooled:
     - async work contributes cards by task id plus preset id
     - project-symbol hydration, explicit highlight busy syncs, and visible current-file preprocess warm-up/follow-up may stack together
     - one task must not dismiss another task's card
     - the stack should render as VS-dark panel cards using the same neutral panel/header token family as workspace dialogs instead of translucent/glow-heavy cards
-  - the `project-symbols` preset is the user-facing indicator for background semantic-highlighting accuracy upgrades driven by project symbol hydration; the popup copy should make that connection explicit instead of presenting project symbols as an unrelated background task
+  - the `project-symbols` preset is the user-facing indicator for project symbol-cache / index hydration itself; its popup copy should stay distinct from current-file highlight-analysis wording so symbol hydration and preprocess convergence read as separate stacked tasks
   - the `preprocess-analysis` preset is the user-facing indicator for visible current-file include-aware highlight convergence, including background strict warm-up/follow-up after open-first file activation
   - the shared popup stack should be right-docked inside the IDE shell instead of top-centered so cards stay clear of the editor hover band and the right scrollbar gutter
 - Highlight-settings popover stays interactive while the pointer is over it:

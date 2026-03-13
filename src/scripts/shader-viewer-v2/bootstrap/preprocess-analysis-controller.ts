@@ -25,7 +25,10 @@ import { removeLoadingPopupTask, upsertLoadingPopupTask } from "../viewer/loadin
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
-import type { LSHighlightAnalysisProgressPayload } from "../ls/protocol";
+import type {
+  LSHighlightAnalysisProgressPayload,
+  LSHighlightAnalysisProgressStageId,
+} from "../ls/protocol";
 import {
   persistBackgroundPrecisePreparationEnabled,
   persistAnalysisBridgeSettings,
@@ -58,6 +61,17 @@ import type {
 
 let highlightAnalysisProgressSequence = 0;
 const HIGHLIGHT_ANALYSIS_BUSY_POPUP_TASK_ID = "highlight-analysis:busy";
+const HIGHLIGHT_ANALYSIS_STAGE_TEXT_KEYS: Record<
+  LSHighlightAnalysisProgressStageId,
+  Parameters<HighlightPreprocessAnalysisDeps["text"]>[1]
+> = {
+  "scan-reachable-source": "loading.popup.highlightAnalysisStage.scanReachableSource",
+  "read-persisted-cache": "loading.popup.highlightAnalysisStage.readPersistedCache",
+  "verify-persisted-cache": "loading.popup.highlightAnalysisStage.verifyPersistedCache",
+  "reuse-persisted-cache": "loading.popup.highlightAnalysisStage.reusePersistedCache",
+  "compute-composite": "loading.popup.highlightAnalysisStage.computeComposite",
+  "write-persisted-cache": "loading.popup.highlightAnalysisStage.writePersistedCache",
+};
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -80,19 +94,50 @@ function formatHighlightAnalysisProgressMeta(
   });
 }
 
-function getHighlightAnalysisProgressCount(state: RuntimeState): number {
-  return Math.max(0, state.highlightAnalysisPreloadStepCount + state.highlightAnalysisRecursiveVisitCount);
+function resolveHighlightAnalysisStageDetail(
+  state: RuntimeState,
+  deps: HighlightPreprocessAnalysisDeps,
+  stageId: LSHighlightAnalysisProgressStageId | null | undefined,
+): string | null {
+  if (!stageId) {
+    return null;
+  }
+  const textKey = HIGHLIGHT_ANALYSIS_STAGE_TEXT_KEYS[stageId];
+  return textKey ? deps.text(state, textKey) : null;
+}
+
+function getHighlightAnalysisProgressCount(
+  state: RuntimeState,
+  progressToken?: string | null,
+): number {
+  const progressState = progressToken
+    ? state.highlightAnalysisProgressByToken.get(progressToken) || null
+    : null;
+  const recursiveVisitCount = progressState
+    ? progressState.recursiveVisitCount
+    : state.highlightAnalysisRecursiveVisitCount;
+  return Math.max(0, state.highlightAnalysisPreloadStepCount + recursiveVisitCount);
 }
 
 function syncHighlightAnalysisLoadingPopup(state: RuntimeState, deps: HighlightPreprocessAnalysisDeps): void {
+  const progressState = state.highlightAnalysisProgressToken
+    ? state.highlightAnalysisProgressByToken.get(state.highlightAnalysisProgressToken) || null
+    : null;
   upsertLoadingPopupTask(
     state.layout,
     HIGHLIGHT_ANALYSIS_BUSY_POPUP_TASK_ID,
     "preprocess-analysis",
     {
       title: state.highlightAnalysisPopupTitle || deps.text(state, "loading.popup.preprocessAnalysisTitle"),
-      detail: state.highlightAnalysisPopupDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
-      meta: formatHighlightAnalysisProgressMeta(state, deps, getHighlightAnalysisProgressCount(state)),
+      detail:
+        resolveHighlightAnalysisStageDetail(state, deps, progressState?.stageId)
+        || state.highlightAnalysisPopupDetail
+        || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
+      meta: formatHighlightAnalysisProgressMeta(
+        state,
+        deps,
+        getHighlightAnalysisProgressCount(state, state.highlightAnalysisProgressToken),
+      ),
     },
   );
 }
@@ -204,6 +249,13 @@ export function createPreprocessAnalysisController(
     state.highlightAnalysisProgressToken = progressToken;
     state.highlightAnalysisPreloadStepCount = 0;
     state.highlightAnalysisRecursiveVisitCount = 0;
+    if (progressToken) {
+      state.highlightAnalysisProgressByToken.set(progressToken, {
+        recursiveVisitCount: 0,
+        stageId: null,
+        updatedAt: Date.now(),
+      });
+    }
     state.highlightAnalysisPopupTitle = options?.popupTitle || deps.text(state, "loading.popup.preprocessAnalysisTitle");
     state.highlightAnalysisPopupDetail = options?.popupDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail");
     state.highlightAnalysisPopupVisible = false;
@@ -241,6 +293,9 @@ export function createPreprocessAnalysisController(
       }
       if (state.layout.toolbarStatusEl.textContent === syncingStatus) {
         deps.setStatus(state, previousStatus);
+      }
+      if (progressToken) {
+        state.highlightAnalysisProgressByToken.delete(progressToken);
       }
       state.highlightAnalysisProgressToken = null;
       state.highlightAnalysisPreloadStepCount = 0;
@@ -659,10 +714,28 @@ export function createPreprocessAnalysisController(
   }
 
   function handleHighlightAnalysisProgress(payload: LSHighlightAnalysisProgressPayload): void {
+    const progressToken = String(payload.progressToken || "").trim();
+    const isCurrentBusyToken = !!progressToken && progressToken === state.highlightAnalysisProgressToken;
+    const isQueuedTaskToken = !!progressToken && [...state.preprocessTaskByKey.values()]
+      .some((task) => task.progressToken === progressToken);
+    if (progressToken && !isCurrentBusyToken && !isQueuedTaskToken) {
+      return;
+    }
+    if (progressToken) {
+      state.highlightAnalysisProgressByToken.set(progressToken, {
+        recursiveVisitCount: Math.max(0, Math.floor(Number(payload.recursiveVisitCount || 0))),
+        stageId: payload.stageId || null,
+        updatedAt: Date.now(),
+      });
+    }
+    if (isCurrentBusyToken) {
+      state.highlightAnalysisRecursiveVisitCount = Math.max(0, Math.floor(Number(payload.recursiveVisitCount || 0)));
+    }
     preciseSync.handleHighlightAnalysisProgress(payload);
     if (state.highlightAnalysisPopupVisible) {
       syncHighlightAnalysisLoadingPopup(state, deps);
     }
+    taskQueue.syncQueuedPreprocessTaskPopup();
   }
 
   function registerWorkerListeners(): void {

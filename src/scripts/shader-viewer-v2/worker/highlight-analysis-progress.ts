@@ -1,4 +1,7 @@
-import type { LSNotification } from "../ls/protocol";
+import type {
+  LSHighlightAnalysisProgressStageId,
+  LSNotification,
+} from "../ls/protocol";
 import type { PrecisePreprocessProgressReporter } from "./preprocess/precise-preprocess-runtime";
 
 export type HighlightAnalysisProgressReporter = {
@@ -6,6 +9,7 @@ export type HighlightAnalysisProgressReporter = {
   recursiveVisitCount: number;
   lastCompositeVisitCount: number;
   lastSentAt: number;
+  stageId: LSHighlightAnalysisProgressStageId | null;
 };
 
 type HighlightAnalysisProgressNotification = Extract<LSNotification, { type: "highlightAnalysisProgress" }>;
@@ -22,6 +26,7 @@ export function createHighlightAnalysisProgressReporter(
     recursiveVisitCount: 0,
     lastCompositeVisitCount: 0,
     lastSentAt: 0,
+    stageId: null,
   };
 }
 
@@ -34,8 +39,25 @@ export function publishHighlightAnalysisProgress(
     payload: {
       progressToken: reporter.progressToken,
       recursiveVisitCount: reporter.recursiveVisitCount,
+      stageId: reporter.stageId,
     },
   });
+}
+
+export function setHighlightAnalysisProgressStage(
+  postMessage: (notification: HighlightAnalysisProgressNotification) => void,
+  reporter: HighlightAnalysisProgressReporter | null,
+  stageId: LSHighlightAnalysisProgressStageId | null,
+): void {
+  if (!reporter) {
+    return;
+  }
+  if (reporter.stageId === stageId) {
+    return;
+  }
+  reporter.stageId = stageId;
+  reporter.lastSentAt = Date.now();
+  publishHighlightAnalysisProgress(postMessage, reporter);
 }
 
 export function trackHighlightAnalysisVisit(
@@ -83,6 +105,9 @@ export function toPreciseProgressReporter(
   return {
     resetCompositeVisitTracking() {
       reporter.lastCompositeVisitCount = 0;
+    },
+    setStage(stageId) {
+      setHighlightAnalysisProgressStage(postMessage, reporter, stageId);
     },
     trackCompositeVisit(recursiveVisitCount: number) {
       trackHighlightAnalysisVisit(postMessage, reporter, recursiveVisitCount);

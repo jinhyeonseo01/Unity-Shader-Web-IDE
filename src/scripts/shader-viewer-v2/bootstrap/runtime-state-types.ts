@@ -8,7 +8,10 @@ import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
 import { ShaderViewerV2LsClient } from "../ls/client";
-import type { LSInactiveBranchRangesResponse } from "../ls/protocol";
+import type {
+  LSHighlightAnalysisProgressStageId,
+  LSInactiveBranchRangesResponse,
+} from "../ls/protocol";
 import { createDocumentState } from "../state/document-state";
 import { createInitialUiState } from "../state/ui-state";
 import {
@@ -122,6 +125,12 @@ export type PreparedVisiblePreprocessPresentation = {
   encodedSemanticTokens: Uint32Array;
   inactiveRangesPayload: LSInactiveBranchRangesResponse | null;
   stage: Exclude<VisiblePreprocessPresentationStage, "fast">;
+};
+
+export type HighlightAnalysisProgressState = {
+  recursiveVisitCount: number;
+  stageId: LSHighlightAnalysisProgressStageId | null;
+  updatedAt: number;
 };
 
 export type HighlightSettingsTabId = "general" | "analyzer";
@@ -306,6 +315,7 @@ export type RuntimeState = {
   highlightAnalysisProgressToken: string | null;
   highlightAnalysisPreloadStepCount: number;
   highlightAnalysisRecursiveVisitCount: number;
+  highlightAnalysisProgressByToken: Map<string, HighlightAnalysisProgressState>;
   highlightAnalysisPopupTitle: string;
   highlightAnalysisPopupDetail: string;
   initialStrictBackgroundWarmupScheduled: boolean;

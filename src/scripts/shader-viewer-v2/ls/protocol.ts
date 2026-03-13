@@ -53,7 +53,16 @@ export type LSMacroControlCatalogResponse = {
 export type LSHighlightAnalysisProgressPayload = {
   progressToken: string;
   recursiveVisitCount: number;
+  stageId?: LSHighlightAnalysisProgressStageId | null;
 };
+
+export type LSHighlightAnalysisProgressStageId =
+  | "scan-reachable-source"
+  | "read-persisted-cache"
+  | "verify-persisted-cache"
+  | "reuse-persisted-cache"
+  | "compute-composite"
+  | "write-persisted-cache";
 
 export type LSDocumentSnapshot = {
   source: string;

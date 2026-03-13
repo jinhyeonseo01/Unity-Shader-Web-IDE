@@ -31,6 +31,20 @@ import {
   planRootWarmupTargets,
 } from "./preprocess-overlay-state";
 import { isStrictRootPreciseReadyForFile } from "./strict-navigation-readiness";
+import type { LSHighlightAnalysisProgressStageId } from "../ls/protocol";
+
+let preprocessTaskProgressSequence = 0;
+const HIGHLIGHT_ANALYSIS_STAGE_TEXT_KEYS: Record<
+  LSHighlightAnalysisProgressStageId,
+  Parameters<HighlightPreprocessAnalysisDeps["text"]>[1]
+> = {
+  "scan-reachable-source": "loading.popup.highlightAnalysisStage.scanReachableSource",
+  "read-persisted-cache": "loading.popup.highlightAnalysisStage.readPersistedCache",
+  "verify-persisted-cache": "loading.popup.highlightAnalysisStage.verifyPersistedCache",
+  "reuse-persisted-cache": "loading.popup.highlightAnalysisStage.reusePersistedCache",
+  "compute-composite": "loading.popup.highlightAnalysisStage.computeComposite",
+  "write-persisted-cache": "loading.popup.highlightAnalysisStage.writePersistedCache",
+};
 
 function buildPreprocessTaskKey(
   kind: PreprocessBackgroundTaskKind,
@@ -39,6 +53,11 @@ function buildPreprocessTaskKey(
   targetFileId: string | null = null,
 ): string {
   return `${kind}\u0000${fileId}\u0000${analysisKey || ""}\u0000${targetFileId || ""}`;
+}
+
+function createPreprocessTaskProgressToken(taskKind: PreprocessBackgroundTaskKind, fileId: string): string {
+  preprocessTaskProgressSequence += 1;
+  return `preprocess-progress:${taskKind}:${Date.now()}:${preprocessTaskProgressSequence}:${fileId}`;
 }
 
 function comparePreprocessTaskPriority(left: PreprocessBackgroundTask, right: PreprocessBackgroundTask): number {
@@ -108,17 +127,32 @@ function buildQueuedPreprocessPopupContent(
   detail: string;
   meta: string | null;
 } {
+  const progressState = task.progressToken
+    ? state.highlightAnalysisProgressByToken.get(task.progressToken) || null
+    : null;
+  const stageDetail = progressState?.stageId
+    ? deps.text(state, HIGHLIGHT_ANALYSIS_STAGE_TEXT_KEYS[progressState.stageId])
+    : null;
+  const progressMeta = progressState
+    ? deps.text(state, "loading.popup.highlightAnalysisProgress", {
+      count: Math.max(0, Math.floor(Number(progressState.recursiveVisitCount || 0))),
+    })
+    : null;
+  const fileMeta = task.fileId || null;
+  const mergedMeta = fileMeta && progressMeta
+    ? `${fileMeta} · ${progressMeta}`
+    : fileMeta || progressMeta;
   if (task.kind === "interactive-precise-overlay") {
     return {
       title: deps.text(state, "loading.popup.preciseNavigationTitle"),
-      detail: deps.text(state, "loading.popup.preciseNavigationDetail"),
-      meta: task.targetFileId || null,
+      detail: stageDetail || deps.text(state, "loading.popup.preciseNavigationDetail"),
+      meta: task.targetFileId || mergedMeta,
     };
   }
   return {
     title: deps.text(state, "loading.popup.preprocessAnalysisTitle"),
-    detail: deps.text(state, "loading.popup.preprocessAnalysisDetail"),
-    meta: task.fileId || null,
+    detail: stageDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
+    meta: mergedMeta,
   };
 }
 
@@ -323,6 +357,9 @@ function syncQueuedPreprocessTaskPopup(): void {
               error,
             });
           } finally {
+            if (task.progressToken) {
+              state.highlightAnalysisProgressByToken.delete(task.progressToken);
+            }
             state.preprocessTaskByKey.delete(task.taskKey);
             syncQueuedPreprocessTaskPopup();
           }
@@ -473,6 +510,11 @@ function syncQueuedPreprocessTaskPopup(): void {
     getLiveModelForFile(state, fileId);
     const version = getTrackedModelVersion(state, fileId);
     const priority = options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND;
+    const popupPolicy = options?.popupPolicy || "none";
+    const requestedProgressToken = String(options?.progressToken || "").trim() || null;
+    const progressToken = requestedProgressToken
+      || (popupPolicy !== "none" ? createPreprocessTaskProgressToken("precise-preprocess", fileId) : null);
+    const taskKey = buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey);
     const warmupPlan = planRootWarmupTargets(state, fileId, analysisKey, 240);
     traceRuntime("highlight", "precise-warmup-plan", {
       fileId,
@@ -490,19 +532,19 @@ function syncQueuedPreprocessTaskPopup(): void {
       fileId,
       analysisKey,
       priority,
-      popupPolicy: options?.popupPolicy || "none",
-      progressToken: options?.progressToken || null,
+      popupPolicy,
+      progressToken,
       demandCompleteness,
       dependsOn: includePrimeDependencies,
       run: () => callbacks.runPrecisePreprocessTask(
         fileId,
         analysisKey,
-        options?.progressToken || null,
+        state.preprocessTaskByKey.get(taskKey)?.progressToken || progressToken,
         priority,
         () => state.preprocessTaskByKey.get(buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey))?.demandCompleteness || demandCompleteness,
       ),
     });
-    const task = state.preprocessTaskByKey.get(buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey));
+    const task = state.preprocessTaskByKey.get(taskKey);
     if (!isPreciseAnalysisReadyForFile(state, fileId, analysisKey)) {
       markPreciseAnalysisState(state, fileId, "precise-pending", analysisKey, version, task?.taskId || null);
     }
@@ -576,6 +618,9 @@ function syncQueuedPreprocessTaskPopup(): void {
       }
       canceledTaskKeys.add(task.taskKey);
       canceledTasks.push(task);
+      if (task.progressToken) {
+        state.highlightAnalysisProgressByToken.delete(task.progressToken);
+      }
       task.resolve();
       state.preprocessTaskByKey.delete(task.taskKey);
     }

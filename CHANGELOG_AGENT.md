@@ -5,6 +5,7 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Separated `project-symbols` popup copy from `preprocess-analysis` popup copy so symbol-cache hydration no longer reads like the current-file highlight-analysis task. The stacked popup model stays unchanged; only the wording/spec contract was narrowed so the two async lanes remain visibly distinct.
 - Landed the workspace modalization + popup refresh + workspace bridge parity tranche:
   - replaced workspace browser-native prompt/confirm/alert usage with one reusable modal-backed dialog system behind `src/scripts/shader-viewer-v2/workspace/file-prompts.ts` and `bootstrap/workspace-dialog-controller.ts`
   - covered create file/folder, rename, delete confirm, workspace reset confirm, and import extension selection through that same promise-based dialog flow

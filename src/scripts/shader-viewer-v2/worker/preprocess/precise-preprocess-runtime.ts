@@ -26,6 +26,7 @@ import {
   type ReachableSourceFingerprintResult,
   type ReachableSourceFingerprintStoreContext,
 } from "./reachable-source-fingerprint";
+import type { LSHighlightAnalysisProgressStageId } from "../../ls/protocol";
 import type { PreprocessState } from "../types";
 import { normalizeMacroTokenList } from "../../highlight-macro-controls";
 
@@ -38,6 +39,7 @@ export type PrecisePreprocessStoreContext = ReachableSourceFingerprintStoreConte
 
 export type PrecisePreprocessProgressReporter = {
   resetCompositeVisitTracking(): void;
+  setStage(stageId: LSHighlightAnalysisProgressStageId): void;
   trackCompositeVisit(recursiveVisitCount: number): void;
 };
 
@@ -76,6 +78,7 @@ function resolveFreshPrecisePreprocessState(params: {
   demand: CompositePreprocessDemandMetadata;
 } {
   params.progressReporter?.resetCompositeVisitTracking();
+  params.progressReporter?.setStage("compute-composite");
   const externalDefines = normalizeMacroTokenList([
     ...params.store.getExternalMacros(),
     ...(params.extraMacros || []),
@@ -118,6 +121,7 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
   reachableSourceFingerprintCache: Map<string, string>;
   extraMacros?: Iterable<string> | null;
 }): Promise<ResolvedPrecisePreprocessState> {
+  params.progressReporter?.setStage("scan-reachable-source");
   const reachableSource = computeReachableSourceFingerprint(
     params.store,
     params.fileId,
@@ -142,17 +146,20 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
     && isPersistedPrecisePreprocessEligible(params.fileId)
     && !params.disablePersistedPreciseSnapshotsEnabled;
   if (eligible) {
+    params.progressReporter?.setStage("read-persisted-cache");
     const cachedEntry = await readPersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
     if (cachedEntry) {
       try {
+        params.progressReporter?.setStage("reuse-persisted-cache");
         const cachedState = deserializePrecisePreprocessSnapshot(cachedEntry.snapshot);
         void touchPersistedPrecisePreprocessSnapshot(cachedEntry);
         if (shouldDebugVerifyPersistedPreciseSnapshot(!!params.verifyPersistedPreciseSnapshotsEnabled, cacheMetadata.cacheKey)) {
-        const freshResult = resolveFreshPrecisePreprocessState({
-          ...params,
-          reachableSourceFingerprint: reachableSource.fingerprint,
-          extraMacros: externalMacros,
-        });
+          params.progressReporter?.setStage("verify-persisted-cache");
+          const freshResult = resolveFreshPrecisePreprocessState({
+            ...params,
+            reachableSourceFingerprint: reachableSource.fingerprint,
+            extraMacros: externalMacros,
+          });
           const cachedHash = hashPersistedPrecisePreprocessSnapshot(cachedEntry.snapshot);
           const freshHash = hashPersistedPrecisePreprocessSnapshot(freshResult.state);
           if (cachedHash !== freshHash) {
@@ -197,6 +204,7 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
     extraMacros: externalMacros,
   });
   if (eligible) {
+    params.progressReporter?.setStage("write-persisted-cache");
     void writePersistedPrecisePreprocessSnapshot({
       ...cacheMetadata,
       snapshot: serializePrecisePreprocessSnapshot(freshResult.state),

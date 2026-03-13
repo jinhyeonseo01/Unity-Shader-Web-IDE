@@ -92,6 +92,7 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     highlightAnalysisProgressToken: null,
     highlightAnalysisPreloadStepCount: 0,
     highlightAnalysisRecursiveVisitCount: 0,
+    highlightAnalysisProgressByToken: new Map(),
     highlightAnalysisPopupTitle: getViewerV2Text(
       args.locale,
       "loading.popup.preprocessAnalysisTitle",

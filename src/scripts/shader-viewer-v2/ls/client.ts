@@ -265,6 +265,7 @@ export class ShaderViewerV2LsClient {
         workerLabel: this.workerLabel,
         progressToken: notification.payload.progressToken,
         recursiveVisitCount: notification.payload.recursiveVisitCount,
+        stageId: notification.payload.stageId || null,
       });
       this.highlightAnalysisProgressListener(notification.payload);
     }
