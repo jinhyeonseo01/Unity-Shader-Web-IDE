@@ -83,9 +83,9 @@ This spec does not cover:
   - `src/styles/shader-viewer-v2.css`
 - Regression harness:
   - `tools/check-intellisense-preprocess.mjs`
-  - `tools/check-intellisense-preprocess.fixture.ts`
+  - `tools/check-fixtures/check-intellisense-preprocess.fixture.ts`
   - `tools/check-hlsl-parser.mjs`
-  - `tools/check-hlsl-parser.fixture.ts`
+  - `tools/check-fixtures/check-hlsl-parser.fixture.ts`
 
 ## 4. Core Concepts
 

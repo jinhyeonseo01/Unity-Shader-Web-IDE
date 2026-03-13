@@ -198,6 +198,10 @@ export type ReferenceGraphTextFormatter = (
 ) => string;
 
 export type GraphRenderCallbacks = {
+  renderGraph: (
+    state: GraphRuntimeState,
+    options: { resetViewport: boolean },
+  ) => void;
   startNodeDrag: (
     state: GraphRuntimeState,
     event: PointerEvent,
@@ -210,6 +214,11 @@ export type GraphRenderCallbacks = {
     options?: SelectRootFromInteractionOptions,
   ) => void;
   removeTransientNode: (state: GraphRuntimeState, fileId: string) => void;
+  setHoveredNode: (state: GraphRuntimeState, fileId: string | null) => void;
+  clearPinnedHover: (state: GraphRuntimeState) => void;
+  markInteracting: (state: GraphRuntimeState) => void;
+  freezeSimulationMotion: (state: GraphRuntimeState) => void;
+  syncStatusText: (state: GraphRuntimeState) => void;
 };
 
 export const MIN_VIEW_SCALE = 0.3;

@@ -4,8 +4,26 @@ import { resolveLayoutVersionFromUrl, resolveRepresentativeModeFromUrl, resolveT
 import { fetchJsonNoStore } from "../shared/http/fetch-json";
 import type { ReferenceGraphManifest } from "./types";
 import { mountLayout, renderError } from "./reference-graph-layout";
-import { renderGraph, renderSearchResults, syncForceControlInputs, syncRootHistoryUi, syncSearchUiState, syncSettingsUiState, syncTabState } from "./reference-graph-render";
+import {
+  renderSearchResults,
+  removeTransientNode,
+  selectRootFromInteraction,
+  syncForceControlInputs,
+  syncRootHistoryUi,
+  syncSearchUiState,
+  syncSettingsUiState,
+  syncStatusText,
+  syncTabState,
+} from "./reference-graph-controls";
 import { registerPanZoomHandlers, registerUiHandlers } from "./reference-graph-interactions";
+import {
+  clearPinnedHover,
+  freezeSimulationMotion,
+  markInteracting,
+  renderGraph,
+  setHoveredNode,
+  startNodeDrag,
+} from "./reference-graph-render";
 import type { GraphRuntimeState } from "./reference-graph-runtime-types";
 
 async function loadReferenceGraphManifest(versionDir: string): Promise<ReferenceGraphManifest> {
@@ -128,6 +146,17 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
     resolveTraversalModeFromUrl(),
     resolveRepresentativeModeFromUrl(),
   );
+  state.renderCallbacks = {
+    renderGraph,
+    startNodeDrag,
+    selectRootFromInteraction,
+    removeTransientNode,
+    setHoveredNode,
+    clearPinnedHover,
+    markInteracting,
+    freezeSimulationMotion,
+    syncStatusText,
+  };
   syncForceControlInputs(state);
   syncSearchUiState(state);
   syncSettingsUiState(state);

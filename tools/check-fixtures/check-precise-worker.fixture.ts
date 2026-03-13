@@ -1,4 +1,4 @@
-import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../src/scripts/shader-viewer-v2/language/catalog";
+import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../../src/scripts/shader-viewer-v2/language/catalog";
 import type {
   LSAnyRequest,
   LSCancelRequest,
@@ -6,22 +6,22 @@ import type {
   LSNotification,
   LSRequestMap,
   LSResponse,
-} from "../src/scripts/shader-viewer-v2/ls/protocol";
+} from "../../src/scripts/shader-viewer-v2/ls/protocol";
 import {
   createHighlightAnalysisProgressReporter,
   flushHighlightAnalysisProgress,
   toPreciseProgressReporter,
   trackHighlightAnalysisVisit,
-} from "../src/scripts/shader-viewer-v2/worker/highlight-analysis-progress";
-import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
-import { hashPrecisePreprocessSource } from "../src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime";
-import type { ProjectIndexConfig } from "../src/scripts/shader-viewer-v2/worker/types";
+} from "../../src/scripts/shader-viewer-v2/worker/highlight-analysis-progress";
+import { IndexStore } from "../../src/scripts/shader-viewer-v2/worker/index-store";
+import { hashPrecisePreprocessSource } from "../../src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime";
+import type { ProjectIndexConfig } from "../../src/scripts/shader-viewer-v2/worker/types";
 import {
   normalizeWorkerDocumentSource,
   resolveWorkerDocumentLanguage,
   resolveWorkerIncludeGraph,
   shouldIgnoreIncomingDocument,
-} from "../src/scripts/shader-viewer-v2/worker/worker-document-shared";
+} from "../../src/scripts/shader-viewer-v2/worker/worker-document-shared";
 
 type WorkerOutgoing = LSResponse | LSErrorResponse | LSNotification;
 type WorkerIncoming = LSAnyRequest | LSCancelRequest;
@@ -94,7 +94,7 @@ async function createPreciseWorkerHarness(): Promise<WorkerHarness> {
     },
   } as unknown as DedicatedWorkerGlobalScope;
 
-  await import("../src/scripts/shader-viewer-v2/worker/precise-analysis-worker");
+  await import("../../src/scripts/shader-viewer-v2/worker/precise-analysis-worker");
   assert(onMessage, "precise-analysis-worker must register a message listener");
 
   async function waitForResponse(id: number, startIndex: number): Promise<LSResponse["result"]> {

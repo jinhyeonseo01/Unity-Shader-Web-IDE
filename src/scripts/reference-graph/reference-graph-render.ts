@@ -1,25 +1,16 @@
 import {
   INTERACTION_IDLE_MS,
-  MAX_GRAPH_NODES,
   NODE_HEIGHT,
   NODE_WIDTH,
-  SEARCH_RESULT_LIMIT,
   buildDragInfluenceMap,
   buildRadialLayout,
   buildUndirectedAdjacency,
   clamp,
   computeRootRelevanceScores,
   edgePath,
-  getSearchMatches,
   traverseGraph,
-  truncateMiddle,
-  withLocalePrefix,
-  type GraphDirection,
-  type GraphFileMeta,
   type GraphFileType,
-  type GraphFileTypeFilter,
   type BuildRadialLayoutOptions,
-  type GraphLayout,
   type GraphModel,
   type GraphTraversalResult,
   type PositionedNode,
@@ -34,41 +25,27 @@ import {
   stepForceSimulation,
   type ForceSimulation,
   type ForceStepContext,
-  type ForceTuning,
 } from "./reference-graph-force";
-import { ArrowUpRight, CircleDot, LocateFixed, Trash2 } from "lucide";
 import type {
   ReferenceGraphIncludeEdge,
   ReferenceGraphManifest,
   ReferenceGraphShaderPassRange,
 } from "./types";
-import {
-  formatReferenceGraphText,
-  type RefGraphTextParams,
-  type ReferenceGraphLocale,
-  type ReferenceGraphTextKey,
-} from "./i18n";
+import type { ReferenceGraphLocale } from "./i18n";
 import type {
   GraphRuntimeState,
   GraphSectorContext,
   MountedRefGraphLayout,
   NodeOffset,
-  RootHistoryMode,
-  SelectRootFromInteractionOptions,
-  SelectRootOptions,
   TouchPinchState,
   TouchPointerState,
 } from "./reference-graph-runtime-types";
-import { createLucideIcon, createSvgElement } from "./reference-graph-layout";
-function graphText(
-  state: Pick<GraphRuntimeState, "locale">,
-  key: ReferenceGraphTextKey,
-  params?: RefGraphTextParams,
-): string {
-  return formatReferenceGraphText(state.locale, key, params);
-}
-
-type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
+import {
+  applyCycleReferenceVisibility,
+  closeSearchOverlay,
+  syncStatusText,
+} from "./reference-graph-controls";
+import { renderTraversalScene } from "./reference-graph-scene";
 
 const MIN_VIEW_SCALE = 0.3;
 const MAX_VIEW_SCALE = 2.5;
@@ -79,11 +56,6 @@ const TOUCH_LONG_PRESS_MS = 480;
 const TOUCH_LONG_PRESS_MOVE_THRESHOLD_PX = 10;
 const TOUCH_PINCH_MIN_DISTANCE_PX = 14;
 const TOUCH_CONTEXT_CLICK_SUPPRESS_MS = 560;
-const SETTINGS_PANEL_VIEWPORT_PADDING_PX = 8;
-const DEFAULT_MAX_DEPTH = 7;
-const MIN_MAX_DEPTH = 1;
-const MAX_MAX_DEPTH = 10;
-const DEFAULT_SIMULATION_ACTIVE_FPS = 30;
 const MIN_SIMULATION_ACTIVE_FPS = 5;
 const MAX_SIMULATION_ACTIVE_FPS = 45;
 const SIMULATION_IDLE_FPS_RATIO = 0.45;
@@ -99,24 +71,7 @@ const SHARED_SECTOR_ID = "__shared__";
 const WORLD_GRID_EXTENT = 120000;
 const WORLD_GRID_MINOR_STEP = 55;
 const WORLD_GRID_MAJOR_STEP = WORLD_GRID_MINOR_STEP * 10;
-const NODE_ACTION_SLOT_STEP = 24;
-const NODE_ACTION_RIGHT_SLOT_X = NODE_WIDTH - 28;
-const NODE_ACTION_SLOT_Y = 7;
-const NODE_ACTION_ICON_OFFSET = 4;
-
-const DEFAULT_FORCE_TUNING: ForceTuning = {
-  center: 0.24,
-  repulsion: 0.76,
-  link: 0.28,
-  radial: 0.32,
-  linkDistance: 1.34,
-};
-
 const ZERO_OFFSET: NodeOffset = { x: 0, y: 0 };
-
-function resolveNodeActionSlotX(slotFromRight: number): number {
-  return NODE_ACTION_RIGHT_SLOT_X - NODE_ACTION_SLOT_STEP * slotFromRight;
-}
 
 function copyNodeOffsets(source: Map<string, NodeOffset>): Map<string, NodeOffset> {
   const copied = new Map<string, NodeOffset>();
@@ -568,217 +523,6 @@ function resolveRadialLayoutOptions(state: GraphRuntimeState): BuildRadialLayout
   };
 }
 
-function formatPercent(value: number): string {
-  return `${Math.round(clamp(value, 0, 1) * 100)}%`;
-}
-
-export function readRangePercent(input: HTMLInputElement): number {
-  const raw = Number.parseFloat(input.value);
-  if (!Number.isFinite(raw)) return 0;
-  return clamp(raw / 100, 0, 1);
-}
-
-function writeRangePercent(input: HTMLInputElement, value: number): void {
-  input.value = String(Math.round(clamp(value, 0, 1) * 100));
-}
-
-export function syncForceControlText(state: GraphRuntimeState): void {
-  state.layout.depthValueEl.textContent = String(state.maxDepth);
-  state.layout.frameRateValueEl.textContent = `${Math.round(state.simulationActiveFps)} fps`;
-  state.layout.centerValueEl.textContent = formatPercent(state.forceTuning.center);
-  state.layout.repulsionValueEl.textContent = formatPercent(state.forceTuning.repulsion);
-  state.layout.linkValueEl.textContent = formatPercent(state.forceTuning.link);
-  state.layout.radialValueEl.textContent = formatPercent(state.forceTuning.radial);
-  state.layout.linkDistanceValueEl.textContent = `${state.forceTuning.linkDistance.toFixed(2)}x`;
-}
-
-export function syncForceControlInputs(state: GraphRuntimeState): void {
-  state.layout.depthRangeEl.value = String(state.maxDepth);
-  state.layout.frameRateRangeEl.value = String(Math.round(state.simulationActiveFps));
-  writeRangePercent(state.layout.centerRangeEl, state.forceTuning.center);
-  writeRangePercent(state.layout.repulsionRangeEl, state.forceTuning.repulsion);
-  writeRangePercent(state.layout.linkRangeEl, state.forceTuning.link);
-  writeRangePercent(state.layout.radialRangeEl, state.forceTuning.radial);
-  state.layout.linkDistanceRangeEl.value = String(Math.round(state.forceTuning.linkDistance * 100));
-  syncForceControlText(state);
-}
-
-export function syncSearchUiState(state: GraphRuntimeState): void {
-  const isOpen = state.searchPanelOpen;
-  // Scope search-open styling to the controls overlay itself to reduce cross-layout side effects.
-  state.layout.searchControlsEl.dataset.searchState = isOpen ? "open" : "closed";
-  state.layout.searchToggleButton.classList.toggle("is-active", isOpen);
-  state.layout.searchToggleButton.setAttribute("aria-expanded", String(isOpen));
-  const searchToggleLabel = isOpen
-    ? graphText(state, "search.toggle.close")
-    : graphText(state, "search.toggle.open");
-  state.layout.searchToggleButton.setAttribute("aria-label", searchToggleLabel);
-  state.layout.searchToggleButton.title = searchToggleLabel;
-}
-
-export function clampSettingsPanelToViewport(state: GraphRuntimeState): void {
-  const panelEl = state.layout.settingsPanelEl;
-  // Reset any prior offset before measuring the natural open position.
-  panelEl.style.removeProperty("--rg-settings-panel-shift-x");
-  panelEl.style.removeProperty("--rg-settings-panel-shift-y");
-  panelEl.style.removeProperty("--rg-settings-panel-max-height");
-  if (!state.settingsPanelOpen) return;
-
-  const rootRect = state.root.getBoundingClientRect();
-  if (rootRect.width <= 0 || rootRect.height <= 0) return;
-
-  const viewportLeft = SETTINGS_PANEL_VIEWPORT_PADDING_PX;
-  const viewportTop = SETTINGS_PANEL_VIEWPORT_PADDING_PX;
-  const viewportRight = window.innerWidth - SETTINGS_PANEL_VIEWPORT_PADDING_PX;
-  const viewportBottom = window.innerHeight - SETTINGS_PANEL_VIEWPORT_PADDING_PX;
-  const containerPad = 4;
-  const allowedLeft = Math.max(viewportLeft, rootRect.left + containerPad);
-  const allowedTop = Math.max(viewportTop, rootRect.top + containerPad);
-  const allowedRight = Math.min(viewportRight, rootRect.right - containerPad);
-  const allowedBottom = Math.min(viewportBottom, rootRect.bottom - containerPad);
-  const maxHeight = Math.max(160, Math.floor(allowedBottom - allowedTop));
-  panelEl.style.setProperty("--rg-settings-panel-max-height", `${maxHeight}px`);
-
-  const panelRect = panelEl.getBoundingClientRect();
-  let shiftX = 0;
-  let shiftY = 0;
-
-  if (panelRect.right > allowedRight) {
-    shiftX -= panelRect.right - allowedRight;
-  }
-  if (panelRect.left + shiftX < allowedLeft) {
-    shiftX += allowedLeft - (panelRect.left + shiftX);
-  }
-
-  if (panelRect.bottom > allowedBottom) {
-    shiftY -= panelRect.bottom - allowedBottom;
-  }
-  if (panelRect.top + shiftY < allowedTop) {
-    shiftY += allowedTop - (panelRect.top + shiftY);
-  }
-
-  panelEl.style.setProperty("--rg-settings-panel-shift-x", `${Math.round(shiftX)}px`);
-  panelEl.style.setProperty("--rg-settings-panel-shift-y", `${Math.round(shiftY)}px`);
-}
-
-export function syncSettingsUiState(state: GraphRuntimeState): void {
-  const isOpen = state.settingsPanelOpen;
-  // Keep settings-panel open/close style state local to corner controls.
-  state.layout.cornerControlsEl.dataset.settingsState = isOpen ? "open" : "closed";
-  state.layout.settingsToggleButton.classList.toggle("is-active", isOpen);
-  state.layout.settingsToggleButton.setAttribute("aria-expanded", String(isOpen));
-  state.layout.settingsToggleLabelEl.textContent = isOpen
-    ? graphText(state, "controls.settings.on")
-    : graphText(state, "controls.settings.off");
-  if (!isOpen) {
-    state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-x");
-    state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-y");
-    state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-max-height");
-    return;
-  }
-  window.requestAnimationFrame(() => {
-    clampSettingsPanelToViewport(state);
-  });
-}
-
-// Keep root-history buttons in sync with current back/forward stack availability.
-function isRootHistoryCandidateValid(state: GraphRuntimeState, fileId: string): boolean {
-  if (!fileId) return false;
-  if (!state.model.filesById.has(fileId)) return false;
-  if (state.transientRemovedNodeIds.has(fileId)) return false;
-  return true;
-}
-
-function pruneRemovedRootsFromHistory(state: GraphRuntimeState): void {
-  state.rootHistoryBackStack = state.rootHistoryBackStack.filter((fileId) =>
-    isRootHistoryCandidateValid(state, fileId),
-  );
-  state.rootHistoryForwardStack = state.rootHistoryForwardStack.filter((fileId) =>
-    isRootHistoryCandidateValid(state, fileId),
-  );
-}
-
-export function syncRootHistoryUi(state: GraphRuntimeState): void {
-  pruneRemovedRootsFromHistory(state);
-  const canGoBack = state.rootHistoryBackStack.length > 0;
-  const canGoForward = state.rootHistoryForwardStack.length > 0;
-
-  state.layout.historyBackButton.disabled = !canGoBack;
-  state.layout.historyBackButton.setAttribute("aria-disabled", String(!canGoBack));
-  state.layout.historyForwardButton.disabled = !canGoForward;
-  state.layout.historyForwardButton.setAttribute("aria-disabled", String(!canGoForward));
-}
-
-function pushRootHistory(state: GraphRuntimeState, nextRootFileId: string): void {
-  const currentRootFileId = state.selectedRootId;
-  if (!currentRootFileId || currentRootFileId === nextRootFileId) return;
-  if (!isRootHistoryCandidateValid(state, currentRootFileId)) return;
-  state.rootHistoryBackStack.push(currentRootFileId);
-  state.rootHistoryForwardStack.length = 0;
-}
-
-function popValidRootHistoryCandidate(state: GraphRuntimeState, stack: string[]): string | null {
-  // Removed nodes can remain in history after graph mutations; skip them lazily at pop time.
-  while (stack.length > 0) {
-    const fileId = stack.pop();
-    if (fileId && isRootHistoryCandidateValid(state, fileId)) {
-      return fileId;
-    }
-  }
-  return null;
-}
-
-function popBackRootHistory(state: GraphRuntimeState): string | null {
-  const previous = popValidRootHistoryCandidate(state, state.rootHistoryBackStack);
-  if (!previous) return null;
-  if (state.selectedRootId && isRootHistoryCandidateValid(state, state.selectedRootId)) {
-    state.rootHistoryForwardStack.push(state.selectedRootId);
-  }
-  return previous;
-}
-
-function popForwardRootHistory(state: GraphRuntimeState): string | null {
-  const next = popValidRootHistoryCandidate(state, state.rootHistoryForwardStack);
-  if (!next) return null;
-  if (state.selectedRootId && isRootHistoryCandidateValid(state, state.selectedRootId)) {
-    state.rootHistoryBackStack.push(state.selectedRootId);
-  }
-  return next;
-}
-
-function removeTransientNode(state: GraphRuntimeState, fileId: string): void {
-  if (!fileId || fileId === state.selectedRootId) return;
-  if (!state.model.filesById.has(fileId)) return;
-  if (state.transientRemovedNodeIds.has(fileId)) return;
-
-  state.transientRemovedNodeIds.add(fileId);
-  state.nodeOffsets.delete(fileId);
-  state.previousPrimaryByChild.clear();
-  state.lastDraggedNode = null;
-
-  if (state.hoveredFileId === fileId) {
-    setHoveredNode(state, null);
-  }
-  if (state.pinnedHoverFileId === fileId) {
-    clearPinnedHover(state);
-  }
-
-  if (state.nodeDragState?.fileId === fileId) {
-    state.nodeDragState = null;
-    setInteractionModeClass(state);
-  }
-  if (state.panState !== null) {
-    state.panState = null;
-    setInteractionModeClass(state);
-  }
-
-  pruneRemovedRootsFromHistory(state);
-  markInteracting(state);
-  renderGraph(state, { resetViewport: false });
-  syncRootHistoryUi(state);
-  renderSearchResults(state);
-}
-
 function enqueueReachableFile(
   state: GraphRuntimeState,
   reachable: Set<string>,
@@ -821,65 +565,6 @@ function buildRootReachableFileSet(state: GraphRuntimeState): Set<string> {
   }
 
   return reachable;
-}
-
-// Blur currently focused control only when it belongs to the given overlay/container.
-function blurActiveElementInside(container: HTMLElement): void {
-  const active = document.activeElement;
-  if (active instanceof HTMLElement && container.contains(active)) {
-    active.blur();
-  }
-}
-
-// Single entry point for search-overlay open/close so aria/class/data-state stay in sync.
-export function setSearchOverlayOpen(state: GraphRuntimeState, nextOpen: boolean): void {
-  if (state.searchPanelOpen === nextOpen) return;
-  state.searchPanelOpen = nextOpen;
-  syncSearchUiState(state);
-}
-
-export function closeSearchOverlay(state: GraphRuntimeState): void {
-  blurActiveElementInside(state.layout.searchControlsEl);
-  setSearchOverlayOpen(state, false);
-}
-
-// Single entry point for settings-overlay open/close to preserve clamp lifecycle.
-export function setSettingsOverlayOpen(state: GraphRuntimeState, nextOpen: boolean): void {
-  if (state.settingsPanelOpen === nextOpen) return;
-  state.settingsPanelOpen = nextOpen;
-  syncSettingsUiState(state);
-}
-
-// Collapse right controls overlay while safely releasing focus from inner controls.
-export function closeSettingsOverlay(state: GraphRuntimeState): void {
-  if (!state.settingsPanelOpen) return;
-  blurActiveElementInside(state.layout.settingsPanelEl);
-  setSettingsOverlayOpen(state, false);
-}
-
-// Restore graph-view knobs to default traversal/render tuning and rerender from scratch.
-export function resetGraphControls(state: GraphRuntimeState): void {
-  state.direction = "downstream";
-  state.showCycleReferences = true;
-  state.fileTypeFilter = "all";
-  state.maxDepth = DEFAULT_MAX_DEPTH;
-  state.simulationActiveFps = DEFAULT_SIMULATION_ACTIVE_FPS;
-  state.forceTuning = { ...DEFAULT_FORCE_TUNING };
-  state.nodeOffsets.clear();
-  state.previousPrimaryByChild.clear();
-  state.transientRemovedNodeIds.clear();
-  pruneRemovedRootsFromHistory(state);
-  state.lastInteractionAt = performance.now();
-  state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
-  clearPinnedHover(state);
-  setHoveredNode(state, null);
-
-  syncForceControlInputs(state);
-  syncTabState(state);
-  syncRootHistoryUi(state);
-  renderSearchResults(state);
-  markInteracting(state);
-  renderGraph(state, { resetViewport: true });
 }
 
 function isNodeActionTarget(target: Element | null): boolean {
@@ -1171,135 +856,6 @@ export function fitViewportToBounds(state: GraphRuntimeState): void {
   state.viewport.x = Math.round((rect.width - contentWidth) / 2 - bounds.minX * scale);
   state.viewport.y = Math.round((rect.height - contentHeight) / 2 - bounds.minY * scale);
   applyViewportTransform(state);
-}
-
-function syncStatusText(state: GraphRuntimeState): void {
-  const traversal = state.currentTraversal;
-  if (!traversal) {
-    state.layout.statusEl.textContent = graphText(state, "status.empty");
-    return;
-  }
-
-  const directionLabel = state.direction === "downstream"
-    ? graphText(state, "status.direction.downstream")
-    : graphText(state, "status.direction.upstream");
-  const traversalLabel = state.traversalMode.toUpperCase();
-  const representativeLabel = state.representativeMode === "legacy" ? "legacy" : "v2";
-  const truncatedSuffix = traversal.truncated
-    ? graphText(state, "status.truncatedSuffix", { maxNodes: MAX_GRAPH_NODES })
-    : "";
-  const heat = state.simulation ? Math.round(state.simulation.alpha * 100) : 0;
-  state.layout.statusEl.textContent = graphText(state, "status.summary", {
-    direction: directionLabel,
-    traversal: traversalLabel,
-    representative: representativeLabel,
-    depth: state.maxDepth,
-    nodes: traversal.nodes.length,
-    maxNodes: MAX_GRAPH_NODES,
-    edges: traversal.edges.length,
-    heat,
-    truncatedSuffix,
-  });
-}
-
-export function syncTabState(state: GraphRuntimeState): void {
-  for (const button of state.layout.directionButtons) {
-    const active = button.dataset.rgDirection === state.direction;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-selected", String(active));
-  }
-  const showCycleReferences = state.showCycleReferences;
-  state.layout.cycleReferenceToggleButton.classList.toggle("is-active", showCycleReferences);
-  state.layout.cycleReferenceToggleButton.setAttribute("aria-pressed", String(showCycleReferences));
-  state.layout.cycleReferenceToggleButton.textContent = showCycleReferences
-    ? graphText(state, "controls.reference.on")
-    : graphText(state, "controls.reference.off");
-  for (const button of state.layout.typeButtons) {
-    const active = button.dataset.rgFileType === state.fileTypeFilter;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-selected", String(active));
-  }
-}
-
-export function applyCycleReferenceVisibility(state: GraphRuntimeState): void {
-  for (const binding of state.renderedEdges) {
-    const hidden = binding.edge.isCycle && !state.showCycleReferences;
-    binding.pathEl.classList.toggle("is-hidden", hidden);
-    binding.arrowEl.classList.toggle("is-hidden", hidden);
-    if (binding.labelEl) {
-      binding.labelEl.classList.toggle("is-hidden", hidden);
-    }
-  }
-}
-
-export function renderSearchResults(state: GraphRuntimeState): void {
-  const query = state.searchQuery.trim();
-  if (!query) {
-    state.lastSearchResults = [];
-    state.layout.searchMetaEl.textContent = graphText(state, "search.meta.prompt", {
-      root: state.selectedRootId,
-    });
-    state.layout.resultsEl.innerHTML = "";
-    return;
-  }
-
-  const matches = getSearchMatches(state.model, query, state.fileTypeFilter).filter(
-    (file) => !state.transientRemovedNodeIds.has(file.fileId),
-  );
-  state.lastSearchResults = matches.slice(0, SEARCH_RESULT_LIMIT);
-
-  const total = matches.length;
-  const shown = state.lastSearchResults.length;
-  state.layout.searchMetaEl.textContent = total > shown
-    ? graphText(state, "search.meta.resultsPartial", {
-      shown,
-      total,
-      root: state.selectedRootId,
-      depth: state.maxDepth,
-    })
-    : graphText(state, "search.meta.results", {
-      total,
-      root: state.selectedRootId,
-      depth: state.maxDepth,
-    });
-
-  state.layout.resultsEl.innerHTML = "";
-  if (state.lastSearchResults.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "shader-refgraph-empty";
-    empty.textContent = graphText(state, "search.empty");
-    state.layout.resultsEl.appendChild(empty);
-    return;
-  }
-
-  for (const file of state.lastSearchResults) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "shader-refgraph-result-item";
-    if (file.fileId === state.selectedRootId) {
-      button.classList.add("is-active");
-    }
-
-    const pathEl = document.createElement("span");
-    pathEl.className = "shader-refgraph-result-path";
-    pathEl.textContent = file.fileId;
-
-    const badgeEl = document.createElement("span");
-    badgeEl.className = "shader-refgraph-result-type";
-    badgeEl.textContent = file.type.toUpperCase();
-
-    button.append(pathEl, badgeEl);
-    button.addEventListener("click", () => {
-      selectRootFromInteraction(state, file.fileId, { resetViewport: true });
-    });
-    state.layout.resultsEl.appendChild(button);
-  }
-}
-
-function syncRootToUrl(rootFileId: string): void {
-  const url = new URL(window.location.href);
-  url.searchParams.set("file", rootFileId);
-  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
 function pruneNodeOffsets(state: GraphRuntimeState): void {
@@ -1802,176 +1358,6 @@ export function applyTouchPinch(
   return true;
 }
 
-function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGElement {
-  const rootButtonEl = createSvgElement("g");
-  const isCurrentRoot = fileId === state.selectedRootId;
-  rootButtonEl.setAttribute(
-    "class",
-    `shader-refgraph-node-root-button${isCurrentRoot ? " is-current-root" : ""}`,
-  );
-  rootButtonEl.setAttribute(
-    "transform",
-    `translate(${resolveNodeActionSlotX(1)} ${NODE_ACTION_SLOT_Y})`,
-  );
-  rootButtonEl.setAttribute("role", "button");
-  rootButtonEl.setAttribute("tabindex", "0");
-  rootButtonEl.setAttribute("focusable", "true");
-  rootButtonEl.setAttribute(
-    "aria-label",
-    isCurrentRoot
-      ? graphText(state, "node.root.current", { fileId })
-      : graphText(state, "node.root.set", { fileId }),
-  );
-  if (isCurrentRoot) {
-    rootButtonEl.setAttribute("aria-disabled", "true");
-  }
-
-  const rootButtonHitEl = createSvgElement("rect");
-  rootButtonHitEl.setAttribute("x", "0");
-  rootButtonHitEl.setAttribute("y", "0");
-  rootButtonHitEl.setAttribute("rx", "5");
-  rootButtonHitEl.setAttribute("ry", "5");
-  rootButtonHitEl.setAttribute("width", "20");
-  rootButtonHitEl.setAttribute("height", "20");
-  rootButtonHitEl.setAttribute("class", "shader-refgraph-node-root-button-hit");
-  rootButtonEl.appendChild(rootButtonHitEl);
-
-  const rootButtonIconEl = createLucideIcon(
-    (isCurrentRoot ? CircleDot : LocateFixed) as IconNode,
-    "shader-refgraph-node-root-button-icon",
-  );
-  rootButtonIconEl.setAttribute("x", String(NODE_ACTION_ICON_OFFSET));
-  rootButtonIconEl.setAttribute("y", String(NODE_ACTION_ICON_OFFSET));
-  rootButtonIconEl.setAttribute("width", "12");
-  rootButtonIconEl.setAttribute("height", "12");
-  rootButtonEl.appendChild(rootButtonIconEl);
-
-  const setNodeAsRoot = () => {
-    if (isCurrentRoot) return;
-    clearPinnedHover(state);
-    setHoveredNode(state, null);
-    selectRootFromInteraction(state, fileId, { resetViewport: true });
-  };
-
-  rootButtonEl.addEventListener("pointerdown", (event: PointerEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-  });
-  rootButtonEl.addEventListener("click", (event: MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    setNodeAsRoot();
-  });
-  rootButtonEl.addEventListener("keydown", (event: KeyboardEvent) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    event.stopPropagation();
-    setNodeAsRoot();
-  });
-
-  return rootButtonEl;
-}
-
-function buildGraphNodeLinkHref(file: GraphFileMeta): string {
-  const url = new URL(withLocalePrefix("/ide/"), window.location.origin);
-  url.searchParams.set("file", file.fileId);
-  return `${url.pathname}${url.search}`;
-}
-
-function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: GraphFileMeta): void {
-  const linkEl = createSvgElement("a");
-  linkEl.setAttribute("class", "shader-refgraph-node-link");
-  linkEl.setAttribute("href", buildGraphNodeLinkHref(file));
-  linkEl.setAttribute("aria-label", graphText(state, "node.openViewer", { fileId: file.fileId }));
-
-  const hitEl = createSvgElement("rect");
-  hitEl.setAttribute("x", String(resolveNodeActionSlotX(0)));
-  hitEl.setAttribute("y", String(NODE_ACTION_SLOT_Y));
-  hitEl.setAttribute("rx", "5");
-  hitEl.setAttribute("ry", "5");
-  hitEl.setAttribute("width", "20");
-  hitEl.setAttribute("height", "20");
-  hitEl.setAttribute("class", "shader-refgraph-node-link-hit");
-  linkEl.appendChild(hitEl);
-
-  const iconEl = createLucideIcon(ArrowUpRight as IconNode, "shader-refgraph-node-link-icon");
-  iconEl.setAttribute("x", String(resolveNodeActionSlotX(0) + NODE_ACTION_ICON_OFFSET));
-  iconEl.setAttribute("y", String(NODE_ACTION_SLOT_Y + NODE_ACTION_ICON_OFFSET));
-  iconEl.setAttribute("width", "12");
-  iconEl.setAttribute("height", "12");
-
-  linkEl.appendChild(iconEl);
-  linkEl.addEventListener("pointerdown", (event: PointerEvent) => {
-    event.stopPropagation();
-  });
-  linkEl.addEventListener("click", (event: MouseEvent) => {
-    event.stopPropagation();
-  });
-  nodeEl.appendChild(linkEl);
-}
-
-function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGElement {
-  const removeButtonEl = createSvgElement("g");
-  const isCurrentRoot = fileId === state.selectedRootId;
-  removeButtonEl.setAttribute(
-    "class",
-    `shader-refgraph-node-remove-button${isCurrentRoot ? " is-disabled" : ""}`,
-  );
-  removeButtonEl.setAttribute("transform", `translate(${resolveNodeActionSlotX(2)} ${NODE_ACTION_SLOT_Y})`);
-  removeButtonEl.setAttribute("role", "button");
-  removeButtonEl.setAttribute("tabindex", "0");
-  removeButtonEl.setAttribute("focusable", "true");
-  removeButtonEl.setAttribute(
-    "aria-label",
-    isCurrentRoot
-      ? graphText(state, "node.remove.current", { fileId })
-      : graphText(state, "node.remove.action", { fileId }),
-  );
-  if (isCurrentRoot) {
-    removeButtonEl.setAttribute("aria-disabled", "true");
-  }
-
-  const removeHitEl = createSvgElement("rect");
-  removeHitEl.setAttribute("x", "0");
-  removeHitEl.setAttribute("y", "0");
-  removeHitEl.setAttribute("rx", "5");
-  removeHitEl.setAttribute("ry", "5");
-  removeHitEl.setAttribute("width", "20");
-  removeHitEl.setAttribute("height", "20");
-  removeHitEl.setAttribute("class", "shader-refgraph-node-remove-button-hit");
-  removeButtonEl.appendChild(removeHitEl);
-
-  const removeIconEl = createLucideIcon(Trash2 as IconNode, "shader-refgraph-node-remove-button-icon");
-  removeIconEl.setAttribute("x", String(NODE_ACTION_ICON_OFFSET));
-  removeIconEl.setAttribute("y", String(NODE_ACTION_ICON_OFFSET));
-  removeIconEl.setAttribute("width", "12");
-  removeIconEl.setAttribute("height", "12");
-  removeButtonEl.appendChild(removeIconEl);
-
-  const removeNode = () => {
-    if (isCurrentRoot) return;
-    removeTransientNode(state, fileId);
-  };
-
-  removeButtonEl.addEventListener("pointerdown", (event: PointerEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-  });
-  removeButtonEl.addEventListener("click", (event: MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    removeNode();
-  });
-  removeButtonEl.addEventListener("keydown", (event: KeyboardEvent) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    event.stopPropagation();
-    removeNode();
-  });
-
-  return removeButtonEl;
-}
-
 // Full graph render pipeline for root/direction/depth changes.
 export function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean }): void {
   stopSimulationLoop(state);
@@ -2050,178 +1436,8 @@ export function renderGraph(state: GraphRuntimeState, options: { resetViewport: 
     }
   }
   state.hoveredFileId = null;
-
-  state.renderedEdges = [];
-  state.nodeElements.clear();
-  state.layout.edgesLayerEl.replaceChildren();
-  state.layout.nodesLayerEl.replaceChildren();
-  state.layout.arrowsLayerEl.replaceChildren();
-
-  for (const edge of state.currentTraversal.edges) {
-    const pathEl = createSvgElement("path");
-    const edgeClassName = edge.isAuxiliaryPrimary
-      ? "shader-refgraph-edge is-aux-primary"
-      : edge.isCycle
-        ? "shader-refgraph-edge is-cycle"
-        : "shader-refgraph-edge";
-    const arrowClassName = edge.isAuxiliaryPrimary
-      ? "shader-refgraph-edge-arrow is-aux-primary"
-      : edge.isCycle
-        ? "shader-refgraph-edge-arrow is-cycle"
-        : "shader-refgraph-edge-arrow";
-    pathEl.setAttribute("class", edgeClassName);
-    state.layout.edgesLayerEl.appendChild(pathEl);
-
-    const arrowEl = createSvgElement("path");
-    // V2 hint: keep line stroke below nodes, but render marker arrows on top during focus.
-    arrowEl.setAttribute("class", arrowClassName);
-    arrowEl.setAttribute("marker-end", `url(#${state.layout.markerId})`);
-    state.layout.arrowsLayerEl.appendChild(arrowEl);
-
-    let labelEl: SVGTextElement | null = null;
-    if (edge.count > 1) {
-      labelEl = createSvgElement("text");
-      labelEl.setAttribute("class", "shader-refgraph-edge-label");
-      labelEl.setAttribute("text-anchor", "middle");
-      labelEl.textContent = `x${edge.count}`;
-      state.layout.edgesLayerEl.appendChild(labelEl);
-    }
-
-    state.renderedEdges.push({
-      edge,
-      pathEl,
-      arrowEl,
-      labelEl,
-    });
-  }
+  renderTraversalScene(state);
   applyCycleReferenceVisibility(state);
-
-  for (const traversedNode of state.currentTraversal.nodes) {
-    const meta = state.model.filesById.get(traversedNode.fileId);
-    if (!meta) continue;
-    const relevanceScore = state.rootScores.get(meta.fileId)?.combined ?? 0;
-
-    const nodeEl = createSvgElement("g");
-    const classNames = ["shader-refgraph-node", `is-${meta.type}`];
-    if (meta.fileId === state.selectedRootId) {
-      classNames.push("is-root");
-    }
-    nodeEl.setAttribute("class", classNames.join(" "));
-    nodeEl.setAttribute("data-rg-node", "true");
-    nodeEl.setAttribute("data-file-id", meta.fileId);
-    nodeEl.setAttribute("tabindex", "0");
-    nodeEl.setAttribute("role", "button");
-    nodeEl.style.setProperty("--rg-score", relevanceScore.toFixed(3));
-    nodeEl.setAttribute("aria-label", `${meta.fileId} (focus node, relevance ${Math.round(relevanceScore * 100)})`);
-
-    const titleEl = createSvgElement("title");
-    titleEl.textContent = meta.fileId;
-    nodeEl.appendChild(titleEl);
-
-    const cardEl = createSvgElement("rect");
-    cardEl.setAttribute("x", "0");
-    cardEl.setAttribute("y", "0");
-    cardEl.setAttribute("rx", "12");
-    cardEl.setAttribute("ry", "12");
-    cardEl.setAttribute("width", String(NODE_WIDTH));
-    cardEl.setAttribute("height", String(NODE_HEIGHT));
-    nodeEl.appendChild(cardEl);
-
-    const typeEl = createSvgElement("text");
-    typeEl.setAttribute("x", "12");
-    typeEl.setAttribute("y", "18");
-    typeEl.setAttribute("class", "shader-refgraph-node-kind");
-    typeEl.textContent = meta.type.toUpperCase();
-    nodeEl.appendChild(typeEl);
-
-    const nameEl = createSvgElement("text");
-    nameEl.setAttribute("x", "12");
-    nameEl.setAttribute("y", "38");
-    nameEl.setAttribute("class", "shader-refgraph-node-name");
-    nameEl.textContent = truncateMiddle(meta.basename, 35);
-    nodeEl.appendChild(nameEl);
-
-    const dirEl = createSvgElement("text");
-    dirEl.setAttribute("x", "12");
-    dirEl.setAttribute("y", "57");
-    dirEl.setAttribute("class", "shader-refgraph-node-dir");
-    dirEl.textContent = truncateMiddle(meta.directory || "(root)", 40);
-    nodeEl.appendChild(dirEl);
-
-    const scoreEl = createSvgElement("text");
-    scoreEl.setAttribute("x", String(NODE_WIDTH - 10));
-    scoreEl.setAttribute("y", "57");
-    scoreEl.setAttribute("text-anchor", "end");
-    scoreEl.setAttribute("class", "shader-refgraph-node-score");
-    scoreEl.textContent = String(Math.round(relevanceScore * 100));
-    nodeEl.appendChild(scoreEl);
-
-    nodeEl.appendChild(createRootActionButton(state, meta.fileId));
-    appendRouteLink(state, nodeEl, meta);
-    nodeEl.appendChild(createNodeRemoveButton(state, meta.fileId));
-
-    nodeEl.addEventListener("pointerdown", (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      if (isNodeActionTarget(target)) {
-        return;
-      }
-      startNodeDrag(state, event, nodeEl, meta.fileId);
-    });
-
-    nodeEl.addEventListener("pointerenter", () => {
-      setHoveredNode(state, meta.fileId);
-    });
-    nodeEl.addEventListener("pointerleave", () => {
-      setHoveredNode(state, null);
-    });
-    nodeEl.addEventListener("focus", () => {
-      setHoveredNode(state, meta.fileId);
-    });
-    nodeEl.addEventListener("blur", () => {
-      setHoveredNode(state, null);
-    });
-
-    nodeEl.addEventListener("click", (event: MouseEvent) => {
-      const target = event.target as Element | null;
-      if (isNodeActionTarget(target)) {
-        return;
-      }
-
-      if (performance.now() - state.lastTouchSecondaryActionAt < TOUCH_CONTEXT_CLICK_SUPPRESS_MS) {
-        event.preventDefault();
-        return;
-      }
-
-      const lastDraggedNode = state.lastDraggedNode;
-      if (
-        lastDraggedNode &&
-        lastDraggedNode.fileId === meta.fileId &&
-        performance.now() - lastDraggedNode.timestamp < NODE_DRAG_CLICK_SUPPRESS_MS
-      ) {
-        return;
-      }
-
-      freezeSimulationMotion(state);
-      pinHoverToNode(state, meta.fileId);
-      markInteracting(state);
-    });
-
-    nodeEl.addEventListener("keydown", (event: KeyboardEvent) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      freezeSimulationMotion(state);
-      pinHoverToNode(state, meta.fileId);
-      markInteracting(state);
-    });
-
-    state.nodeElements.set(meta.fileId, nodeEl);
-    state.layout.nodesLayerEl.appendChild(nodeEl);
-  }
-
-  // Keep selected root node visually on top of other nodes.
-  promoteNodeToFront(state, state.selectedRootId);
-  // Click-pinned node should remain the front-most layer.
-  promoteNodeToFront(state, state.pinnedHoverFileId);
 
   const simCtx = buildForceStepContext(state);
   const previousSimulation = options.resetViewport ? null : state.simulation;
@@ -2240,84 +1456,5 @@ export function renderGraph(state: GraphRuntimeState, options: { resetViewport: 
   syncStatusText(state);
   ensureSimulationLoop(state);
 }
-
-export function selectRootFile(
-  state: GraphRuntimeState,
-  fileId: string,
-  options: SelectRootOptions,
-): void {
-  if (!state.model.filesById.has(fileId)) return;
-  if (state.transientRemovedNodeIds.has(fileId)) return;
-  if ((options.historyMode ?? "none") === "push") {
-    pushRootHistory(state, fileId);
-  }
-  if (state.selectedRootId === fileId) {
-    if (options.syncUrl) {
-      syncRootToUrl(fileId);
-    }
-    syncRootHistoryUi(state);
-    renderSearchResults(state);
-    return;
-  }
-  state.selectedRootId = fileId;
-  state.previousPrimaryByChild.clear();
-  state.lastDraggedNode = null;
-  if (options.interactionBoost) {
-    state.lastInteractionAt = performance.now();
-    state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;
-  }
-  if (options.syncUrl) {
-    syncRootToUrl(fileId);
-  }
-  renderGraph(state, { resetViewport: options.resetViewport });
-  syncRootHistoryUi(state);
-  renderSearchResults(state);
-}
-
-// Interaction-facing root selection entry point (search results, node actions, etc.).
-export function selectRootFromInteraction(
-  state: GraphRuntimeState,
-  fileId: string,
-  options: SelectRootFromInteractionOptions = {},
-): void {
-  if (options.freezeMotion) {
-    freezeSimulationMotion(state);
-  }
-  selectRootFile(state, fileId, {
-    resetViewport: options.resetViewport ?? false,
-    syncUrl: options.syncUrl ?? true,
-    interactionBoost: true,
-    historyMode: "push",
-  });
-}
-
-// Shared history navigation handler for back/forward root transitions.
-export function selectRootFromHistory(
-  state: GraphRuntimeState,
-  popHistoryTarget: (state: GraphRuntimeState) => string | null,
-): void {
-  const historyRootFileId = popHistoryTarget(state);
-  if (!historyRootFileId) {
-    syncRootHistoryUi(state);
-    return;
-  }
-  clearPinnedHover(state);
-  setHoveredNode(state, null);
-  selectRootFile(state, historyRootFileId, {
-    resetViewport: true,
-    syncUrl: true,
-    interactionBoost: true,
-    historyMode: "none",
-  });
-}
-
-export function selectPreviousRootFromHistory(state: GraphRuntimeState): void {
-  selectRootFromHistory(state, popBackRootHistory);
-}
-
-export function selectNextRootFromHistory(state: GraphRuntimeState): void {
-  selectRootFromHistory(state, popForwardRootHistory);
-}
-
 // Register pan/zoom and pointer arbitration for canvas interactions.
 

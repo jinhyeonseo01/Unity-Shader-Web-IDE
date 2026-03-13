@@ -1,82 +1,32 @@
 import fs from "node:fs/promises";
-import fsSync from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import ts from "typescript";
+import { fileURLToPath } from "node:url";
+import { compileAndRunTsFixture } from "./_lib/run-ts-fixture-check.mjs";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
 async function compileAndRunFixture(repoRoot) {
-  const tempRoot = await fs.mkdtemp(path.join(repoRoot, ".tmp-check-project-symbol-hydration-"));
-  const outDir = path.join(tempRoot, "out");
-  const fixturePath = path.join(repoRoot, "tools", "check-project-symbol-hydration.fixture.ts");
-  const tempTsconfigPath = path.join(tempRoot, "tsconfig.json");
-
-  try {
-    const tempTsconfig = {
-      compilerOptions: {
-        target: "ES2022",
-        module: "CommonJS",
-        moduleResolution: "Node",
-        lib: ["ES2022", "DOM"],
-        noEmit: false,
-        rootDir: repoRoot,
-        outDir,
-        baseUrl: repoRoot,
-        skipLibCheck: true,
-        esModuleInterop: true,
-        allowSyntheticDefaultImports: true,
-        resolveJsonModule: true,
-        types: ["node"],
-      },
-      include: [fixturePath],
-    };
-    await fs.writeFile(tempTsconfigPath, JSON.stringify(tempTsconfig, null, 2), "utf8");
-
-    const parsed = ts.parseJsonConfigFileContent(tempTsconfig, ts.sys, repoRoot, undefined, tempTsconfigPath);
-    const program = ts.createProgram({
-      rootNames: parsed.fileNames,
-      options: parsed.options,
-    });
-    const emittedFiles = [];
-    const emitResult = program.emit(undefined, (fileName, data) => {
-      emittedFiles.push(fileName);
-      fsSync.mkdirSync(path.dirname(fileName), { recursive: true });
-      fsSync.writeFileSync(fileName, data, "utf8");
-    });
-    const diagnostics = ts.getPreEmitDiagnostics(program).concat(emitResult.diagnostics);
-    if (emitResult.emitSkipped) {
-      const host = {
-        getCanonicalFileName: (fileName) => fileName,
-        getCurrentDirectory: () => repoRoot,
-        getNewLine: () => "\n",
-      };
-      throw new Error(`typescript emit failed\n${ts.formatDiagnosticsWithColorAndContext(diagnostics, host)}`);
-    }
-
-    const emittedFixturePath = emittedFiles.find((fileName) => fileName.endsWith("check-project-symbol-hydration.fixture.js"));
-    if (!emittedFixturePath) {
-      throw new Error(`typescript emit did not produce fixture output\n${emittedFiles.join("\n")}`);
-    }
-
-    await import(pathToFileURL(emittedFixturePath).href);
-  } finally {
-    await fs.rm(tempRoot, { recursive: true, force: true });
-  }
+  await compileAndRunTsFixture({
+    repoRoot,
+    fixtureRelPath: "tools/check-fixtures/check-project-symbol-hydration.fixture.ts",
+    tempPrefix: ".tmp-check-project-symbol-hydration-",
+  });
 }
 
 async function verifySourceContracts(repoRoot) {
   const bootstrapPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap.ts");
   const hydrationControllerPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "project-symbol-hydration-controller.ts");
-  const runtimeStatePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
+  const runtimeStateFacadePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state.ts");
+  const runtimeStateTypesPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "bootstrap", "runtime-state-types.ts");
   const generatorPath = path.join(repoRoot, "tools", "generate-shader-viewer-index-v2.mjs");
 
-  const [bootstrapSource, hydrationControllerSource, runtimeStateSource, generatorSource] = await Promise.all([
+  const [bootstrapSource, hydrationControllerSource, runtimeStateFacadeSource, runtimeStateTypesSource, generatorSource] = await Promise.all([
     fs.readFile(bootstrapPath, "utf8"),
     fs.readFile(hydrationControllerPath, "utf8"),
-    fs.readFile(runtimeStatePath, "utf8"),
+    fs.readFile(runtimeStateFacadePath, "utf8"),
+    fs.readFile(runtimeStateTypesPath, "utf8"),
     fs.readFile(generatorPath, "utf8"),
   ]);
 
@@ -101,11 +51,12 @@ async function verifySourceContracts(repoRoot) {
     "project-symbol-hydration-controller.ts must split load/configure/install phases, preserve refresh warnings, and retain structured load failure kinds",
   );
   assert(
-    runtimeStateSource.includes("projectSymbolRefreshFailed")
-      && runtimeStateSource.includes("projectSymbolLastFailurePhase")
-      && runtimeStateSource.includes("projectSymbolLastFailureKind")
-      && runtimeStateSource.includes("projectSymbolLastFailureMessage"),
-    "runtime-state.ts must track refresh failure plus last failure phase/kind/message for symbol hydration",
+    runtimeStateFacadeSource.includes('from "./runtime-state-types"')
+      && runtimeStateTypesSource.includes("projectSymbolRefreshFailed")
+      && runtimeStateTypesSource.includes("projectSymbolLastFailurePhase")
+      && runtimeStateTypesSource.includes("projectSymbolLastFailureKind")
+      && runtimeStateTypesSource.includes("projectSymbolLastFailureMessage"),
+    "runtime-state facade must re-export the split runtime-state-types contract for symbol-hydration failure tracking",
   );
   assert(
     generatorSource.includes("buildStableViewerV2PublishPaths")

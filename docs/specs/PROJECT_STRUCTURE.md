@@ -208,6 +208,8 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/reference-graph/reference-graph.ts`
   - `src/scripts/reference-graph/reference-graph-runtime-types.ts`
   - `src/scripts/reference-graph/reference-graph-layout.ts`
+  - `src/scripts/reference-graph/reference-graph-controls.ts`
+  - `src/scripts/reference-graph/reference-graph-scene.ts`
   - `src/scripts/reference-graph/reference-graph-render.ts`
   - `src/scripts/reference-graph/reference-graph-interactions.ts`
   - `src/scripts/reference-graph/reference-graph-core.ts`
@@ -228,6 +230,7 @@ This document keeps only the information needed to understand project architectu
 - runtime/source verification:
   - `tools/check-intellisense-v2.mjs`
   - `tools/check-intellisense-v2/**`
+  - `tools/check-fixtures/**`
   - `tools/check-ls-worker.mjs`
   - `tools/check-hlsl-parser.mjs`
 - Unity language catalog: `tools/collect-unity-language-catalog.mjs`

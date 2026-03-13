@@ -1,4 +1,4 @@
-import { parseHlslWithFallback } from "../src/scripts/shader-viewer-v2/worker/hlsl-parser";
+import { parseHlslWithFallback } from "../../src/scripts/shader-viewer-v2/worker/hlsl-parser";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {

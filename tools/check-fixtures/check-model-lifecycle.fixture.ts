@@ -1,4 +1,4 @@
-import { createModelLifecycleController } from "../src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller";
+import { createModelLifecycleController } from "../../src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller";
 import {
   disposeModelForFile,
   getLiveModelForFile,
@@ -6,8 +6,8 @@ import {
   resolveModelFileIdFromUri,
   toModelUri,
   tryGetModelFileId,
-} from "../src/scripts/shader-viewer-v2/bootstrap/model-registry";
-import type { RuntimeState } from "../src/scripts/shader-viewer-v2/bootstrap/runtime-state";
+} from "../../src/scripts/shader-viewer-v2/bootstrap/model-registry";
+import type { RuntimeState } from "../../src/scripts/shader-viewer-v2/bootstrap/runtime-state";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {

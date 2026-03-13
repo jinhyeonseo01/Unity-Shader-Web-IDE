@@ -30,8 +30,10 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - `url-state.ts`: URL option parsing for layout/traversal/representative modes.
 - `reference-graph-runtime-types.ts`: runtime-only graph UI state, viewport/pointer types, render callback contracts, and graph runtime constants.
 - `reference-graph-layout.ts`: root markup mount/query, control icon mount, and error rendering.
-- `reference-graph-render.ts`: graph/search/status/settings/history UI sync, traversal/layout-driven render helpers, geometry refresh, and root-selection render updates.
-- `reference-graph-interactions.ts`: UI event wiring, URL/root/history handling, search/settings overlay open-close/reset, and pan/zoom/node-drag/touch interaction handlers.
+- `reference-graph-controls.ts`: control/search/status/settings/history UI sync, root-selection/history actions, overlay open-close/reset, and search-result rendering.
+- `reference-graph-scene.ts`: SVG node/edge scene assembly plus node-level event wiring for hover, root selection, link actions, and transient-node actions.
+- `reference-graph-render.ts`: traversal/layout-driven render orchestration, geometry refresh, viewport helpers, simulation motion, and drag/pan/touch runtime behavior.
+- `reference-graph-interactions.ts`: UI event registration and interaction-to-runtime wiring only; delegates control actions to `reference-graph-controls.ts` and motion handling to `reference-graph-render.ts`.
 - `reference-graph.ts`: thin bootstrap facade only:
   - manifest load
   - initial root resolution
@@ -61,6 +63,11 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - Graph overlay controls (search/settings/history panels and buttons) use Noto Sans UI typography and compact density tuned for readability in both desktop and mobile viewports.
 - Temporary node exclusion in session state only.
 - URL sync for root/depth/direction/view options.
+- Visible graph-scene commits should keep render ownership split by concern:
+  - controls/history/search/status live in `reference-graph-controls.ts`
+  - SVG scene assembly lives in `reference-graph-scene.ts`
+  - geometry/motion/view transforms live in `reference-graph-render.ts`
+  - event registration lives in `reference-graph-interactions.ts`
 
 ## 6. Layout/Scoring Policy (Minimal)
 

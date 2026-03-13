@@ -89,13 +89,24 @@ status: ready
   - `src/scripts/shader-viewer-v2/ui/layout.ts` now stays a thin facade over `layout-types.ts`, `layout-icons.ts`, `layout-markup.ts`, and `layout-query.ts`
   - `src/scripts/shader-viewer-v2/i18n.ts` now stays a thin facade over `i18n-types.ts` plus `i18n-text-{en,ko,zh,ja}.ts`
   - `tools/check-intellisense-v2/checks-bootstrap-foundation.mjs` now guards those layout/i18n facade ownership boundaries with contract-oriented checks
+- Tooling check harness clutter is now reduced without changing public `pnpm check:*` entrypoints:
+  - TypeScript-backed runtime fixtures now live under `tools/check-fixtures/**` instead of the `tools/` root
+  - repeated temp-tsconfig compile/emit/import logic now lives in `tools/_lib/run-ts-fixture-check.mjs`
+  - root `tools/check-*.mjs` runners stay as stable entrypoints, but now act as thinner orchestrators over the shared fixture harness
 - Reference graph runtime ownership is now split without changing `/ide/graph` route behavior or URL contracts:
   - `src/scripts/reference-graph/reference-graph.ts` now stays a thin bootstrap facade over:
     - `reference-graph-runtime-types.ts`
     - `reference-graph-layout.ts`
+    - `reference-graph-controls.ts`
+    - `reference-graph-scene.ts`
     - `reference-graph-render.ts`
     - `reference-graph-interactions.ts`
-  - graph manifest loading, initial root resolution, runtime-state creation, and helper composition now stay in the facade, while rendering/layout/event wiring live in adjacent internal modules
+  - graph manifest loading, initial root resolution, runtime-state creation, and helper composition now stay in the facade, while:
+    - controls/history/search/status/root-selection ownership lives in `reference-graph-controls.ts`
+    - SVG node/edge assembly plus node event wiring lives in `reference-graph-scene.ts`
+    - geometry/motion/view transforms and drag/pan/touch runtime stay in `reference-graph-render.ts`
+    - UI event registration stays in `reference-graph-interactions.ts`
+  - the second-cut split reduced `reference-graph-render.ts` from the earlier 2323-line first-cut carryover to 1305 lines without changing `/ide/graph` behavior
 - Internal runtime debug controls are now exposed through `상세설정 > 일반 > Debug` without changing public runtime contracts:
   - `Runtime Trace` now live-toggles the existing runtime-trace source of truth and immediately syncs the main thread, interactive LS worker, and precise-analysis worker without reload
   - `Disable Symbol Cache` now bypasses Cache API reads/writes plus hydration-checkpoint reads/writes without deleting existing cache contents, and project-symbol hydration can be retriggered under the new policy
@@ -281,7 +292,7 @@ status: ready
 - Interactive call-site symbol resolution is now shared across hover, definition, and references:
   - the callee-adjacent call probe now lives in `query-engine.ts`, so completed call tokens such as `GetMainLight(inputData, shadowMask, aoFactor)` resolve overload-aware identifier candidates through one shared helper instead of hover-only special casing
   - `hover-resolver.ts` now consumes the same query-engine helper instead of keeping a private probe path
-  - `tools/check-ls-worker.fixture.ts` now covers hover, definition, and references against the same synthetic included `GetMainLight` overload set
+  - `tools/check-fixtures/check-ls-worker.fixture.ts` now covers hover, definition, and references against the same synthetic included `GetMainLight` overload set
 - Interactive overload ranking is now type-aware as well as arg-count-aware:
   - `implicit-cast-heuristics.ts` is the shared worker-local numeric conversion heuristic for overload scoring and expression-result promotion
   - `inferExpressionTypeAtLine(...)` now resolves lightweight constructor calls, binary arithmetic/comparison, ternary expressions, and include-reachable function returns well enough to drive overload choice in hover/definition/reference/diagnostics
@@ -289,7 +300,7 @@ status: ready
   - current precise-navigation accuracy still stops at the active live document plus already-open reachable documents; unopened generated project symbols remain index-backed under the live define set and are tracked as deferred follow-up work
   - interactive call extraction now recovers the enclosing call from document source spans instead of line-local cursor slices, so completed call identifiers and multiline calls can rank from the full argument list when a matching `)` exists
   - same-arity overload ranking now compares `argCountPenalty -> strongMismatchCount -> unknownEvidenceCount -> numericConversionCost -> scopeDistance -> locality -> lineDistance -> symbolId`, so known user-defined/object mismatches beat locality and line-distance tie-breaks
-  - `tools/check-ls-worker.fixture.ts` now covers the reduced `LightingPhysicallyBased(...)` single-line and multiline regressions across hover, definition, references, and signature help ordering
+  - `tools/check-fixtures/check-ls-worker.fixture.ts` now covers the reduced `LightingPhysicallyBased(...)` single-line and multiline regressions across hover, definition, references, and signature help ordering
 - Callable winner selection is now shared across interactive worker, runtime parser, and generator fallback scan:
   - `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` is the single source of truth for signature param parsing, numeric compatibility scoring, same-arity rank tuples, and same-line text-only call evidence helpers
   - `worker/semantic/overload-resolver.ts` still owns document-aware enclosing-call recovery and richer expression typing, but now delegates final callable ordering to the shared callable-ranking core

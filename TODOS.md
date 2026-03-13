@@ -27,7 +27,7 @@
   - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-*.ts`
   - `src/scripts/shader-viewer-v2/highlight-macro-controls.ts`
   - `src/scripts/shader-viewer-v2/shared/analysis-bridge-host-context.ts`
-  - `tools/check-*.fixture.ts`
+  - `tools/check-fixtures/*.fixture.ts`
   - `tools/check-intellisense-v2/**`
 - Current status:
   - `pnpm build` passes.
@@ -128,8 +128,14 @@
 - Runtime/UI ownership is now split across:
   - `reference-graph-runtime-types.ts`
   - `reference-graph-layout.ts`
+  - `reference-graph-controls.ts`
+  - `reference-graph-scene.ts`
   - `reference-graph-render.ts`
   - `reference-graph-interactions.ts`
+- Second-cut ownership now keeps:
+  - controls/history/search/status/root-selection in `reference-graph-controls.ts`
+  - SVG node/edge scene assembly plus node-level wiring in `reference-graph-scene.ts`
+  - geometry/motion/view transforms and drag runtime in `reference-graph-render.ts`
 - Public `/ide/graph` route behavior and existing `rg-*` URL params stayed unchanged.
 - Validation:
   - `pnpm check:ide-layout`
@@ -147,6 +153,16 @@
   - no duplicate-id warning was observed
   - no speculative content-loader/content-id fix was added
   - reopen only if a fresh repro appears on a later baseline
+
+### 2026-03-13 - Grouped TypeScript-backed check fixtures under `tools/check-fixtures`
+
+- Public `pnpm check:*` runner entrypoints stayed unchanged.
+- Large synthetic runtime fixtures now live under `tools/check-fixtures/**` instead of the `tools/` root.
+- Repeated temp-tsconfig compile/emit/import logic is now shared through `tools/_lib/run-ts-fixture-check.mjs`.
+- Validation:
+  - `pnpm check:intellisense-v2`
+  - `node tools/check-project-symbol-hydration.mjs`
+  - `pnpm build`
 
 ### 2026-03-13 - Closed the hidden overlay / queue-pressure reassessment on the canonical repro
 

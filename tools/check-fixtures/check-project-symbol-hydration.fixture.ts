@@ -1,8 +1,8 @@
-import { createSymbolIndexQueryCache } from "../src/scripts/shader-viewer-v2/index/symbol-index-query";
-import { createProjectSymbolHydrationController } from "../src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller";
-import type { RuntimeState } from "../src/scripts/shader-viewer-v2/bootstrap/runtime-state";
-import type { ViewerV2LoadedProjectSymbols, ViewerV2SymbolLoadProgress } from "../src/scripts/shader-viewer-v2/symbol-index-loader";
-import { ViewerV2SymbolLoadError } from "../src/scripts/shader-viewer-v2/symbol-index-loader-shared";
+import { createSymbolIndexQueryCache } from "../../src/scripts/shader-viewer-v2/index/symbol-index-query";
+import { createProjectSymbolHydrationController } from "../../src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller";
+import type { RuntimeState } from "../../src/scripts/shader-viewer-v2/bootstrap/runtime-state";
+import type { ViewerV2LoadedProjectSymbols, ViewerV2SymbolLoadProgress } from "../../src/scripts/shader-viewer-v2/symbol-index-loader";
+import { ViewerV2SymbolLoadError } from "../../src/scripts/shader-viewer-v2/symbol-index-loader-shared";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {

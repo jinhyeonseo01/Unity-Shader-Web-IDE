@@ -1,4 +1,4 @@
-import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../src/scripts/shader-viewer-v2/language/catalog";
+import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../../src/scripts/shader-viewer-v2/language/catalog";
 import type {
   LSAnyRequest,
   LSErrorResponse,
@@ -6,27 +6,27 @@ import type {
   LSPrecisePreprocessSnapshotPayload,
   LSRequestMap,
   LSResponse,
-} from "../src/scripts/shader-viewer-v2/ls/protocol";
-import type { ViewerV2Symbol } from "../src/scripts/shader-viewer-v2/types";
+} from "../../src/scripts/shader-viewer-v2/ls/protocol";
+import type { ViewerV2Symbol } from "../../src/scripts/shader-viewer-v2/types";
 import {
   inferBinaryExpressionResultType,
   inferConditionalExpressionResultType,
   typeDistance,
-} from "../src/scripts/shader-viewer-v2/worker/semantic/implicit-cast-heuristics";
-import { createDiagnosticsController } from "../src/scripts/shader-viewer-v2/worker/diagnostics-controller";
-import { createDocumentStoreController } from "../src/scripts/shader-viewer-v2/worker/document-store-controller";
-import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
-import { createLsWorkerRouter } from "../src/scripts/shader-viewer-v2/worker/ls-worker-router";
+} from "../../src/scripts/shader-viewer-v2/worker/semantic/implicit-cast-heuristics";
+import { createDiagnosticsController } from "../../src/scripts/shader-viewer-v2/worker/diagnostics-controller";
+import { createDocumentStoreController } from "../../src/scripts/shader-viewer-v2/worker/document-store-controller";
+import { IndexStore } from "../../src/scripts/shader-viewer-v2/worker/index-store";
+import { createLsWorkerRouter } from "../../src/scripts/shader-viewer-v2/worker/ls-worker-router";
 import {
   hashPrecisePreprocessSource,
   resolvePrecisePreprocessState,
-} from "../src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime";
-import { provideDefinitions } from "../src/scripts/shader-viewer-v2/worker/providers/definition";
-import { provideHover } from "../src/scripts/shader-viewer-v2/worker/providers/hover";
-import { provideReferences } from "../src/scripts/shader-viewer-v2/worker/providers/references";
-import { provideSignatureHelp } from "../src/scripts/shader-viewer-v2/worker/providers/signature";
-import { serializePrecisePreprocessSnapshot } from "../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization";
-import type { ProjectIndexConfig } from "../src/scripts/shader-viewer-v2/worker/types";
+} from "../../src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime";
+import { provideDefinitions } from "../../src/scripts/shader-viewer-v2/worker/providers/definition";
+import { provideHover } from "../../src/scripts/shader-viewer-v2/worker/providers/hover";
+import { provideReferences } from "../../src/scripts/shader-viewer-v2/worker/providers/references";
+import { provideSignatureHelp } from "../../src/scripts/shader-viewer-v2/worker/providers/signature";
+import { serializePrecisePreprocessSnapshot } from "../../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization";
+import type { ProjectIndexConfig } from "../../src/scripts/shader-viewer-v2/worker/types";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {

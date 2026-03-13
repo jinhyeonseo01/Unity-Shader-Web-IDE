@@ -1,14 +1,14 @@
-import { loadProjectSymbolsWithCache, type ViewerV2SymbolLoadProgress } from "../src/scripts/shader-viewer-v2/symbol-index-loader";
+import { loadProjectSymbolsWithCache, type ViewerV2SymbolLoadProgress } from "../../src/scripts/shader-viewer-v2/symbol-index-loader";
 import {
   readHydrationCheckpoint,
   writeHydrationCheckpoint,
-} from "../src/scripts/shader-viewer-v2/symbol-index-loader-checkpoint";
-import { SYMBOL_TABLE_CACHE_NAME } from "../src/scripts/shader-viewer-v2/symbol-index-loader-shared";
+} from "../../src/scripts/shader-viewer-v2/symbol-index-loader-checkpoint";
+import { SYMBOL_TABLE_CACHE_NAME } from "../../src/scripts/shader-viewer-v2/symbol-index-loader-shared";
 import {
   buildChunkCacheKey,
   buildIndexCacheKey,
   isViewerV2SymbolLoadError,
-} from "../src/scripts/shader-viewer-v2/symbol-index-loader-shared";
+} from "../../src/scripts/shader-viewer-v2/symbol-index-loader-shared";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {

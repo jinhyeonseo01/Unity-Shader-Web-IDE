@@ -1,16 +1,16 @@
-import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../src/scripts/shader-viewer-v2/language/catalog";
+import { DEFAULT_UNITY_LANGUAGE_CATALOG } from "../../src/scripts/shader-viewer-v2/language/catalog";
 import {
   normalizeMacroTokenList,
   resolveHighlightPresetMacros,
-} from "../src/scripts/shader-viewer-v2/highlight-macro-controls";
-import { IndexStore } from "../src/scripts/shader-viewer-v2/worker/index-store";
-import { parseDocument } from "../src/scripts/shader-viewer-v2/worker/parse-document";
-import { provideDiagnostics } from "../src/scripts/shader-viewer-v2/worker/providers/diagnostics";
+} from "../../src/scripts/shader-viewer-v2/highlight-macro-controls";
+import { IndexStore } from "../../src/scripts/shader-viewer-v2/worker/index-store";
+import { parseDocument } from "../../src/scripts/shader-viewer-v2/worker/parse-document";
+import { provideDiagnostics } from "../../src/scripts/shader-viewer-v2/worker/providers/diagnostics";
 import {
   preprocessHlslSource,
   preprocessHlslSourceComposite,
   preprocessHlslSourceCompositeWithMetadata,
-} from "../src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor";
+} from "../../src/scripts/shader-viewer-v2/worker/preprocess/hlsl-preprocessor";
 import {
   buildExternalMacroFingerprint,
   buildPrecisePreprocessCacheKey,
@@ -18,15 +18,15 @@ import {
   isPersistedPrecisePreprocessEligible,
   PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
   shouldDebugVerifyPersistedPreciseSnapshot,
-} from "../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-policy";
+} from "../../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-policy";
 import {
   deserializePrecisePreprocessSnapshot,
   hashPersistedPrecisePreprocessSnapshot,
   serializePrecisePreprocessSnapshot,
-} from "../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization";
-import { resolveSemanticTokens } from "../src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver";
-import type { ViewerV2Symbol } from "../src/scripts/shader-viewer-v2/types";
-import type { ProjectIndexConfig, PreprocessActiveDefine, PreprocessState } from "../src/scripts/shader-viewer-v2/worker/types";
+} from "../../src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-serialization";
+import { resolveSemanticTokens } from "../../src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver";
+import type { ViewerV2Symbol } from "../../src/scripts/shader-viewer-v2/types";
+import type { ProjectIndexConfig, PreprocessActiveDefine, PreprocessState } from "../../src/scripts/shader-viewer-v2/worker/types";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {

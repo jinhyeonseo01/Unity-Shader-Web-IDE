@@ -1,9 +1,9 @@
-import type { ViewerV2AnalysisContextOverlay, ViewerV2BlockMapEntry } from "../src/scripts/shader-viewer-v2/types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2BlockMapEntry } from "../../src/scripts/shader-viewer-v2/types";
 import {
   buildAnalysisBridgeOverlaySignature,
   extractBlockMacroBuckets,
   extractBlockMacros,
-} from "../src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive";
+} from "../../src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
