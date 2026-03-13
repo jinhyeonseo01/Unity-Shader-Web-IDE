@@ -12,6 +12,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts",
   "src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts",
   "src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts",
@@ -91,6 +92,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts"];
   const accuracyRouterSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts"];
+  const strictNavigationControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts"];
   const workbenchControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts"];
   const workbenchPagesControllerSource =
@@ -240,6 +243,27 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessControllerSource.includes('demandCompleteness: "strict-complete"')
       && preprocessControllerSource.includes('popupPolicy: "none"'),
     "the first real active-file open must be allowed to schedule one background strict-complete warmup without changing the normal popup contract",
+  );
+
+  assert(
+    accuracyRouterSource.includes("strict-root-precise-retry")
+      && accuracyRouterSource.includes('const attemptPopupModes: Array<"immediate" | "auto"> = ["immediate", "auto"];')
+      && accuracyRouterSource.includes('demandCompleteness: "strict-complete"'),
+    "strict definition/reference root readiness must allow one immediate same-action retry after the first strict-complete warmup still reports not-ready",
+  );
+
+  assert(
+    strictNavigationControllerSource.includes("strict-navigation-not-ready-replay")
+      && strictNavigationControllerSource.includes("STRICT_NAVIGATION_NOT_READY_REPLAY_DELAY_MS = 240")
+      && strictNavigationControllerSource.includes('decision.meta.fallbackReason === "not-ready"'),
+    "strict definition/reference requests must allow one short delayed same-action replay when root readiness still returns not-ready after the immediate strict retry path",
+  );
+
+  assert(
+    preprocessTaskQueueSource.includes("captureTaskDependency")
+      && preprocessTaskQueueSource.includes("await dependency.promise;")
+      && !preprocessTaskQueueSource.includes("state.preprocessTaskByKey.get(dependencyKey)"),
+    "preprocess task dependencies must capture the enqueued promise directly so later same-key re-enqueue cannot deadlock a running task behind mutable task-key lookup",
   );
 
   assert(

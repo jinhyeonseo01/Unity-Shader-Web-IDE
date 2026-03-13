@@ -24,6 +24,7 @@
   - `svv2Trace=1` now preserves full internal detail in the in-page runtime trace buffer, so queue/apply metrics can be queried directly without console-key truncation
   - the canonical report is updated and records the branch conclusion as `neither-material`
   - no fairness patch landed because the current evidence does not justify it
+  - cold-entry strict navigation UX is now handled separately: the first real active-file open schedules one background `strict-complete` warm-up, and same-action strict navigation now has a bounded delayed replay path if root readiness is still `not-ready`
 - Sequencing note:
   - broader host-context follow-up work remains deferred.
   - bridge include-ancestry and ancestor-prefix visibility are now landed; do not reopen host bridge correctness work unless a fresh repro shows a remaining deep-include visibility gap.

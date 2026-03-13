@@ -12,6 +12,8 @@ import type {
   MonacoCancellationTokenLike,
 } from "./preprocess-analysis-types";
 
+const STRICT_NAVIGATION_NOT_READY_REPLAY_DELAY_MS = 240;
+
 export function createStrictNavigationController(
   state: RuntimeState,
   deps: {
@@ -55,6 +57,12 @@ export function createStrictNavigationController(
     isLsRequestCancelledError: (error: unknown) => boolean;
   },
 ) {
+  function delay(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      window.setTimeout(resolve, Math.max(0, Math.floor(ms)));
+    });
+  }
+
   function buildPreciseSeedAccuracy(
     analysisOverlay: InteractiveAccuracyDecision["analysisOverlay"],
   ): InteractiveAccuracyDecision {
@@ -111,6 +119,44 @@ export function createStrictNavigationController(
     return out;
   }
 
+  async function resolveStrictRootDecisionWithReplay(
+    kind: Extract<InteractiveAccuracyKind, "definition" | "references">,
+    fileId: string,
+    token: MonacoCancellationTokenLike | null | undefined,
+    requestKey: string,
+  ): Promise<{
+    decision: InteractiveAccuracyDecision;
+    rootReadyElapsedMs: number;
+    rootAttemptCount: number;
+  }> {
+    const startedAt = performance.now();
+    let attemptCount = 0;
+    let decision = await deps.highlight.ensureRootPreciseReady(fileId, token);
+    attemptCount += 1;
+    while (
+      !decision.proceed
+      && decision.meta.fallbackReason === "not-ready"
+      && !deps.requestExecutor.isCancellationRequested(token)
+      && attemptCount < 2
+    ) {
+      traceRuntime("monaco", "strict-navigation-not-ready-replay", {
+        kind,
+        fileId,
+        requestKey,
+        nextAttempt: attemptCount + 1,
+        delayMs: STRICT_NAVIGATION_NOT_READY_REPLAY_DELAY_MS,
+      });
+      await delay(STRICT_NAVIGATION_NOT_READY_REPLAY_DELAY_MS);
+      decision = await deps.highlight.ensureRootPreciseReady(fileId, token);
+      attemptCount += 1;
+    }
+    return {
+      decision,
+      rootReadyElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+      rootAttemptCount: attemptCount,
+    };
+  }
+
   async function resolveStrictNavigationAccuracy(
     kind: Extract<InteractiveAccuracyKind, "definition" | "references">,
     model: any,
@@ -120,14 +166,15 @@ export function createStrictNavigationController(
     requestKey: string,
   ): Promise<InteractiveAccuracyDecision> {
     const startedAt = performance.now();
-    const rootDecision = await deps.highlight.ensureRootPreciseReady(fileId, token);
-    const rootReadyElapsedMs = Math.round((performance.now() - startedAt) * 10) / 10;
+    const { decision: rootDecision, rootReadyElapsedMs, rootAttemptCount } =
+      await resolveStrictRootDecisionWithReplay(kind, fileId, token, requestKey);
     if (!rootDecision.proceed || rootDecision.meta.analysisRoute !== "precise") {
       traceRuntime("monaco", "strict-navigation-stages", {
         kind,
         fileId,
         requestKey,
         blockedAt: "root-precise",
+        rootAttemptCount,
         rootReadyElapsedMs,
         totalElapsedMs: rootReadyElapsedMs,
       });
@@ -171,6 +218,7 @@ export function createStrictNavigationController(
       kind,
       fileId,
       requestKey,
+      rootAttemptCount,
       rootReadyElapsedMs,
       seedElapsedMs,
       requestedOverlayTargetCount: seedTargets.length,

@@ -100,45 +100,63 @@ export function createInteractiveAccuracyRouter(
       traceEnsureRootPrecise("strict-root-precise-ready", analysisKey);
       return existingRootDecision;
     }
-    try {
-      await helpers.runWithBusyUi(async () => {
-        await helpers.requestPreciseAnalysisWarmupForFile(fileId, {
-          priority: PREPROCESS_TASK_PRIORITY_USER_BLOCKING,
-          progressToken: state.highlightAnalysisProgressToken,
-          popupPolicy: "immediate",
-          force: true,
-          demandCompleteness: "strict-complete",
+    const attemptPopupModes: Array<"immediate" | "auto"> = ["immediate", "auto"];
+    for (let attemptIndex = 0; attemptIndex < attemptPopupModes.length; attemptIndex += 1) {
+      const popupMode = attemptPopupModes[attemptIndex] || "immediate";
+      try {
+        await helpers.runWithBusyUi(async () => {
+          await helpers.requestPreciseAnalysisWarmupForFile(fileId, {
+            priority: PREPROCESS_TASK_PRIORITY_USER_BLOCKING,
+            progressToken: state.highlightAnalysisProgressToken,
+            popupPolicy: "immediate",
+            force: true,
+            demandCompleteness: "strict-complete",
+          });
+        }, {
+          trackProgress: true,
+          popupMode,
+          popupTitle: deps.text(state, "loading.popup.preciseNavigationTitle"),
+          popupDetail: deps.text(state, "loading.popup.preciseNavigationDetail"),
         });
-      }, {
-        trackProgress: true,
-        popupMode: "immediate",
-        popupTitle: deps.text(state, "loading.popup.preciseNavigationTitle"),
-        popupDetail: deps.text(state, "loading.popup.preciseNavigationDetail"),
-      });
-    } catch (error) {
-      if (deps.isLsRequestCancelledError(error) || isCancellationRequested(cancelToken)) {
+      } catch (error) {
+        if (deps.isLsRequestCancelledError(error) || isCancellationRequested(cancelToken)) {
+          return {
+            proceed: false,
+            meta: buildFastInteractiveMeta(true, "cancelled"),
+            analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
+          };
+        }
+        traceRuntime("highlight", "ensure-root-precise-error", {
+          fileId,
+          analysisKey,
+          attempt: attemptIndex + 1,
+          reason: error instanceof Error ? error.message : String(error),
+        });
         return {
           proceed: false,
-          meta: buildFastInteractiveMeta(true, "cancelled"),
+          meta: buildFastInteractiveMeta(true, "error"),
           analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
         };
       }
-      traceRuntime("highlight", "ensure-root-precise-error", {
-        fileId,
-        reason: error instanceof Error ? error.message : String(error),
-      });
-      return {
-        proceed: false,
-        meta: buildFastInteractiveMeta(true, "error"),
-        analysisOverlay: resolveAnalysisBridgeOverlay(state, fileId),
-      };
-    }
-    const rootDecision = !isCancellationRequested(cancelToken)
-      ? buildStrictRootPreciseDecision(state, fileId, analysisKey)
-      : null;
-    if (rootDecision) {
-      traceEnsureRootPrecise("strict-root-precise-ready", analysisKey);
-      return rootDecision;
+      const rootDecision = !isCancellationRequested(cancelToken)
+        ? buildStrictRootPreciseDecision(state, fileId, analysisKey)
+        : null;
+      if (rootDecision) {
+        traceEnsureRootPrecise("strict-root-precise-ready", analysisKey);
+        return rootDecision;
+      }
+      if (attemptIndex < attemptPopupModes.length - 1) {
+        const completeness = resolvePreciseDemandCompletenessState(state, fileId, analysisKey);
+        traceRuntime("highlight", "strict-root-precise-retry", {
+          fileId,
+          analysisKey,
+          nextAttempt: attemptIndex + 2,
+          exactMissingRoundCount: completeness?.exactMissingRoundCount || 0,
+          requiredSourceMissingCount: completeness?.requiredSourceMissingCount || 0,
+          missingRequiredTargetCount: completeness?.missingRequiredSourceFileIds.length || 0,
+          demandCompleteness: completeness?.demandCompleteness || null,
+        });
+      }
     }
     traceEnsureRootPrecise("strict-root-precise-incomplete", analysisKey);
     return {

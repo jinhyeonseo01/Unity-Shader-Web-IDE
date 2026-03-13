@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Fixed a post-navigation preprocess deadlock that could leave the destination file under an endless `정밀 전처리 분석 준비 중` popup until refresh:
+  - `preprocess-task-queue.ts` no longer waits on dependencies by re-looking up mutable `taskKey` ownership at run time; staged tasks now capture the exact dependency promise at enqueue time
+  - this closes the single-runner deadlock where a later same-key include-source-prime task could be re-enqueued for the destination file after definition navigation, causing the already-running `precise-preprocess` task to await that newer pending task forever
+  - interactive overlay staging now also snapshots the current root precise task promise when it needs a dependency instead of depending on later map lookups
+  - `runtime-state-types.ts` / `runtime-state.ts` now expose `PreprocessTaskDependency` as the internal dependency handle shape
+  - `tools/check-intellisense-v2/checks-runtime-contracts.mjs` now locks the queue contract so dependency waits must use captured promises and must not regress to `state.preprocessTaskByKey.get(dependencyKey)` lookups
+  - updated `INTELLISENSE_V2_SPEC.md` and `CURRENT_PLAN.md` so the single-runner dependency rule is canonical
+
 - Tightened host bridge macro semantics for standalone `.hlsl` analysis without widening schema, UI sections, or analyzer settings:
   - `analysis-context-bridge-derive.ts` now separates block-local `#define` macros, pass variant pragma keywords, and `#include_with_pragmas` helper-derived macros instead of treating them as one active bridge set
   - host/pass bridge `overlay.extraMacros` now keeps only real local defines plus helper-derived macros; pass-level `multi_compile*` / `shader_feature*` keywords no longer behave as active bridge defines when a `.shader` host is selected
@@ -770,3 +778,6 @@ Record future cycle results here from this point onward.
   - the first real active-file open now schedules one popup-free background `strict-complete` warm-up instead of only the usual background `best-effort` pass
   - open-first UX stays immediate because file render/cursor restore do not wait on that stricter warm-up, and later ordinary file opens still use the normal background `best-effort` path
   - added source/spec guards so this stays a one-shot initial-open behavior rather than silently turning every file open into strict warm-up
+  - runtime trace validation confirmed that this one-shot strict warm-up is attached to the first real site-entry open path (`awaitDecorations !== false`), not the earlier model-lifecycle prepass
+  - strict definition/reference root readiness now also retries one more same-action `strict-complete` warm-up after an initial `not-ready` result, and strict navigation may keep the same Monaco action alive for one short delayed replay if root readiness is still `not-ready`
+  - this closes the remaining cold-entry UX gap where an immediate first `F12` / `Shift+F12` could show loading and then return no navigation even though the initial background strict warm-up was already catching up

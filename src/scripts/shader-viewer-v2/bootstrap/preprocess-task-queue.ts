@@ -10,6 +10,7 @@ import type {
   PreprocessBackgroundTask,
   PreprocessBackgroundTaskKind,
   PreprocessBackgroundTaskPopupPolicy,
+  PreprocessTaskDependency,
   PreciseDemandCompletenessMode,
   RuntimeState,
 } from "./runtime-state";
@@ -156,14 +157,21 @@ export function createPreprocessTaskQueueController(
     runPreciseOverlayPrimingTask: (fileId: string, analysisKey: string, targetFileId: string) => Promise<void>;
   },
 ) {
+  function captureTaskDependency(taskKey: string, promise: Promise<void>): PreprocessTaskDependency {
+    return {
+      taskKey,
+      promise,
+    };
+  }
+
   function enqueuePreciseIncludeSourcePrimeTask(
     fileId: string,
     analysisKey: string,
     targetFileId: string,
     priority: number,
-  ): string {
+  ): PreprocessTaskDependency {
     const taskKey = buildPreprocessTaskKey("precise-include-source-prime", fileId, analysisKey, targetFileId);
-    void enqueuePreprocessTask({
+    const promise = enqueuePreprocessTask({
       kind: "precise-include-source-prime",
       fileId,
       analysisKey,
@@ -172,7 +180,7 @@ export function createPreprocessTaskQueueController(
       popupPolicy: "none",
       run: () => callbacks.runPreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId, priority),
     });
-    return taskKey;
+    return captureTaskDependency(taskKey, promise);
   }
 
   function syncQueuedPreprocessTaskPopup(): void {
@@ -243,12 +251,9 @@ export function createPreprocessTaskQueueController(
           let runMs = 0;
           try {
             const dependencyWaitStartedAt = performance.now();
-            for (const dependencyKey of task.dependsOn) {
-              const dependency = state.preprocessTaskByKey.get(dependencyKey);
-              if (dependency) {
-                // eslint-disable-next-line no-await-in-loop
-                await dependency.promise;
-              }
+            for (const dependency of task.dependsOn) {
+              // eslint-disable-next-line no-await-in-loop
+              await dependency.promise;
             }
             dependencyWaitMs = Math.round((performance.now() - dependencyWaitStartedAt) * 10) / 10;
             tracePreprocessTaskEvent("preprocess-task-dependencies-ready", task, {
@@ -302,7 +307,7 @@ export function createPreprocessTaskQueueController(
       popupPolicy?: PreprocessBackgroundTaskPopupPolicy;
       progressToken?: string | null;
       demandCompleteness?: PreciseDemandCompletenessMode;
-      dependsOn?: string[];
+      dependsOn?: PreprocessTaskDependency[];
       run: () => Promise<void>;
     },
   ): Promise<void> {
@@ -433,7 +438,7 @@ export function createPreprocessTaskQueueController(
       stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,
       rawClosureTargetCount: warmupPlan.rawClosureTargetCount,
     });
-    const includePrimeTaskKeys = warmupPlan.targetFileIds
+    const includePrimeDependencies = warmupPlan.targetFileIds
       .map((targetFileId) => enqueuePreciseIncludeSourcePrimeTask(fileId, analysisKey, targetFileId, priority));
     const promise = enqueuePreprocessTask({
       kind: "precise-preprocess",
@@ -443,7 +448,7 @@ export function createPreprocessTaskQueueController(
       popupPolicy: options?.popupPolicy || "none",
       progressToken: options?.progressToken || null,
       demandCompleteness,
-      dependsOn: includePrimeTaskKeys,
+      dependsOn: includePrimeDependencies,
       run: () => callbacks.runPrecisePreprocessTask(
         fileId,
         analysisKey,
@@ -459,7 +464,7 @@ export function createPreprocessTaskQueueController(
     traceRuntime("highlight", "request-precise-warmup-staged", {
       fileId,
       analysisKey,
-      includePrimeTargetCount: includePrimeTaskKeys.length,
+      includePrimeTargetCount: includePrimeDependencies.length,
       priority,
       demandCompleteness: task?.demandCompleteness || demandCompleteness,
       plannerMode: warmupPlan.plannerMode,
@@ -495,6 +500,10 @@ export function createPreprocessTaskQueueController(
       requestedTargetCount: requestedTargets.length,
     });
     const preciseTaskKey = buildPreprocessTaskKey("precise-preprocess", fileId, analysisKey);
+    const preciseTask = state.preprocessTaskByKey.get(preciseTaskKey);
+    const preciseTaskDependency = preciseTask
+      ? captureTaskDependency(preciseTask.taskKey, preciseTask.promise)
+      : null;
     return Promise.all(
       requestedTargets.map((targetFileId) => enqueuePreprocessTask({
         kind: "interactive-precise-overlay",
@@ -503,7 +512,7 @@ export function createPreprocessTaskQueueController(
         targetFileId,
         priority: options?.priority || PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
         popupPolicy: "none",
-        dependsOn: [preciseTaskKey],
+        dependsOn: preciseTaskDependency ? [preciseTaskDependency] : [],
         run: () => callbacks.runPreciseOverlayPrimingTask(fileId, analysisKey, targetFileId),
       })),
     ).then(() => undefined);

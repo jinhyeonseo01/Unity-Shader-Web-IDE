@@ -172,6 +172,11 @@ export type PreprocessBackgroundTaskKind =
 
 export type PreprocessBackgroundTaskPopupPolicy = "none" | "auto" | "immediate";
 
+export type PreprocessTaskDependency = {
+  taskKey: string;
+  promise: Promise<void>;
+};
+
 export type PreprocessBackgroundTask = {
   taskId: string;
   taskKey: string;
@@ -181,7 +186,7 @@ export type PreprocessBackgroundTask = {
   targetFileId: string | null;
   priority: number;
   popupPolicy: PreprocessBackgroundTaskPopupPolicy;
-  dependsOn: string[];
+  dependsOn: PreprocessTaskDependency[];
   progressToken: string | null;
   demandCompleteness: PreciseDemandCompletenessMode;
   createdAt: number;

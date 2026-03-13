@@ -41,6 +41,7 @@ export type {
   PreprocessBackgroundTask,
   PreprocessBackgroundTaskKind,
   PreprocessBackgroundTaskPopupPolicy,
+  PreprocessTaskDependency,
   ProgressiveInteractiveKind,
   ProgressiveInteractivePhase,
   ProgressiveInteractiveSessionState,

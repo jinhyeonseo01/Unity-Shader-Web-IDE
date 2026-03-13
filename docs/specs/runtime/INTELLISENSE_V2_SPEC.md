@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 60
+spec_version: 63
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -257,6 +257,7 @@ flowchart LR
      - file render, cursor restore, and normal reading/scrolling remain immediate
      - the initial strict warm-up must stay popup-free by default
    - after that first promoted open, ordinary active-file changes go back to normal background `best-effort` preparation unless a later strict interaction explicitly escalates demand
+   - queue dependencies for staged precise warm-up must capture the specific enqueued promise handle at schedule time; they must not rebind through mutable task-key lookups, because same-key destination-file re-enqueue after definition navigation can otherwise deadlock the single runner
 5. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
 6. Root precise warm-up is staged:
    - root file sync/open happens first
@@ -300,6 +301,8 @@ flowchart LR
    - when a standalone `.hlsl` file has a selected host/pass bridge context, those fast/precise interactive reads should still carry the same bridge-derived `analysisOverlay` so hover/F12/references/completion/signature help share one context source of truth
 7. Definition and references keep the blocking precise contract when enhanced accuracy mode is on, but only block on the requested query-shaped active-include subset rather than the entire cached active include superset.
    - strict definition/references now require `requiredSourceComplete === true` on the root precise snapshot before they may proceed into overlay/subset preparation
+   - if the first strict-complete root warm-up finishes `not-ready`, the same strict interaction may immediately retry root warm-up once more against the newly discovered sticky augment targets before the runtime gives up and returns no navigation
+   - if root readiness still returns `not-ready` after that immediate retry, strict navigation may keep the same Monaco action alive for one short bounded delayed replay before returning no navigation, so an immediate first `F12` / `Shift+F12` can still complete once the initial site-entry background strict warm-up catches up
    - strict root readiness must also honor bridge ambiguity:
      - a bridge-marked `hostProgramResolution: "ambiguous"` is not allowed to silently count as strict-ready
      - auto-inferred shared multi-block context may still feed best-effort interactive reads, but it must not count as strict-ready unless the user later resolves the block scope explicitly (`manual` or explicit `all`)
