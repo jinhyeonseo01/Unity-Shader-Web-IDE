@@ -847,6 +847,10 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
     - binding / call / callable-definition resolution by reusable facts keys
   - this cache layer exists only to remove duplicate work; it must not introduce new winner-selection rules that differ from hover/F12/diagnostics
   - the classification session may consume one shared internal `resolveIdentifierQueryFacts(...)` helper from the worker semantic core so semantic tokens do not independently recompute routed context, resolved word, include-target state, member-chain state, identifier candidates, call resolution, and primary target as separate hot-path queries
+  - ordinary non-member identifiers may also reuse narrower shared-core helpers keyed by `line + name`:
+    - visible identifier candidates
+    - binding resolution
+    when that reuse preserves the same winners as the heavier identifier-query-facts path
 - Resolver/classification rules:
   - use include-reachable symbol visibility, not document-local-only lookup
   - prefer binding-backed use-site classes where available
@@ -870,9 +874,14 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
     - resolved type-position winner selection
     - binding/call fallback overlays
     while preserving the same final winner rules
+  - if later measurements show only non-material gains from a narrower consumer-local cache tranche, that tranche should be treated as a profiling checkpoint rather than evidence that semantic-token semantics need to be weakened
 - Main-thread semantic-token consumption rules:
   - provider responses must be rejected on stale `projectConfigEpoch + modelVersion`
   - prepared visible-current-file semantic-token packages must also be rejected if `projectConfigEpoch` changed before consumption
+  - current visible-file semantic-token requests have one owner:
+    - `preprocess-presentation-controller.ts` owns the current visible-file semantic request lifecycle for both open-first fast coloring and later precise/strict visible commits
+    - `monaco-provider-registry.ts` must consume prepared visible packages first, then await the shared visible semantic request state, and only fall back to direct provider-owned requests for non-current files
+  - current visible-file semantic-token requests must use the canonical `semantic-tokens:${fileId}` request key; a separate `visible-semantic-tokens:${fileId}` lane is invalid because it defeats stale-drop / supersede dedupe and creates duplicated provider-vs-presentation work
 
 ### 10.4 Diagnostics and Inactive-Range Consumers
 

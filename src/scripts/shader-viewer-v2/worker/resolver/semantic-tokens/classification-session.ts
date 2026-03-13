@@ -5,7 +5,7 @@ import type { ScannedToken } from "./model";
 
 type TokenIdentity = Pick<ScannedToken, "line" | "startCol" | "length" | "name">;
 type TokenPosition = Pick<ScannedToken, "line" | "startCol">;
-type TokenWithFacts = Pick<ScannedToken, "line" | "startCol" | "length" | "name" | "endCol">;
+type TokenWithFacts = Pick<ScannedToken, "line" | "startCol" | "length" | "name" | "endCol" | "memberAccessCandidate">;
 
 function tokenIdentity(token: TokenIdentity): string {
   return `${token.line}:${token.startCol}:${token.length}:${token.name}`;
@@ -48,9 +48,8 @@ function factsPrimaryTargetKey(
 
 function factsBindingKey(
   token: Pick<ScannedToken, "line" | "name">,
-  facts: ReturnType<QueryEngine["resolveIdentifierQueryFacts"]>,
 ): string {
-  return `${token.line}:${factsResolvedName(token, facts)}`;
+  return `${token.line}:${token.name}`;
 }
 
 function factsCallKey(
@@ -87,6 +86,11 @@ export function createSemanticTokenClassificationSession(engine: QueryEngine) {
   }
 
   return {
+    primeFacts(tokens: Array<TokenPosition & Pick<ScannedToken, "name">>): void {
+      for (const token of tokens) {
+        getFacts(token);
+      }
+    },
     getFacts,
     isTokenFinalized(token: TokenIdentity): boolean {
       return finalizedTokenKeys.has(tokenIdentity(token));
@@ -126,31 +130,31 @@ export function createSemanticTokenClassificationSession(engine: QueryEngine) {
       return callResolutionByFactsKey.get(cacheKey) || null;
     },
     hasCallableDefinition(token: TokenWithFacts): boolean {
-      const facts = getFacts(token);
-      const cacheKey = factsIdentifierKey(token, facts);
+      const cacheKey = `${token.line}:${token.name}:${token.memberAccessCandidate ? "member" : "plain"}`;
       if (!callableDefinitionByFactsKey.has(cacheKey)) {
-        const resolvedName = factsResolvedName(token, facts);
-        const callableDefinitions = this.getIdentifierCandidates(token);
+        const callableDefinitions = token.memberAccessCandidate
+          ? this.getIdentifierCandidates(token)
+          : engine.resolveVisibleIdentifierCandidatesAtLine(token.line, token.name);
         callableDefinitionByFactsKey.set(
           cacheKey,
           callableDefinitions.some((candidate) => (
             (candidate.kind === "function" || candidate.kind === "intrinsic")
-            && candidate.name === resolvedName
+            && candidate.name === token.name
           )),
         );
       }
       return callableDefinitionByFactsKey.get(cacheKey) === true;
     },
     getBindingDeclKind(token: TokenPosition & Pick<ScannedToken, "name">): string | null {
-      const facts = getFacts(token);
-      const cacheKey = factsBindingKey(token, facts);
+      const cacheKey = factsBindingKey(token);
       if (!bindingDeclKindByFactsKey.has(cacheKey)) {
-        const binding = resolveIdentifierBinding(
-          engine.requestContext,
-          factsResolvedName(token, facts),
-          token.line,
-          identifierResolverContext,
-        ).binding;
+        const binding = engine.resolveBindingAtLine(token.line, token.name)
+          || resolveIdentifierBinding(
+            engine.requestContext,
+            token.name,
+            token.line,
+            identifierResolverContext,
+          ).binding;
         bindingDeclKindByFactsKey.set(cacheKey, binding?.declKind || null);
       }
       return bindingDeclKindByFactsKey.get(cacheKey) || null;

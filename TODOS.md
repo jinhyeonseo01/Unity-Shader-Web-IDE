@@ -47,17 +47,19 @@
   - Feed it from the current precise-root / strict-root / inactive-range / semantic-token / commit checkpoints.
   - Keep updates throttled and collapse very fast stages so the popup stays readable on normal files while still exposing long-running ACES-class convergence in detail.
 
-### 2026-03-14 - Consider semantic-token hot-path tranche 3 for ACES-class files if traces still justify it
+### 2026-03-14 - Reassess ACES-class hot paths after visible semantic-token ownership unification
 
 - Priority: `P2_LATER`
 - What remains:
-  - Reassess whether ACES-class files still spend too much time in semantic-token expensive classification after the request-local classification-session tranche and the shared identifier-query-facts tranche.
-  - If justified, narrow the remaining hot path inside the semantic-token consumer without changing shared semantic truth or strict interactive semantics.
+  - Reassess whether ACES-class files still spend too much time in semantic-token preparation or in root-ready stages after the current visible-file semantic-token lane is unified behind the presentation controller.
+  - If justified, narrow the remaining hot path only where a deeper shared-core, request-lifecycle, or root-ready hotspot is still clearly dominant.
 - Why deferred:
   - The first optimization tranche already improved the measured ACES `semantic-ready` window from about `51.7s` to about `30.9s`, and the second tranche further improved it to about `29.6s`.
-  - The remaining work needs fresh phase-level evidence before changing deeper query-engine consumer hot paths.
+  - The third tranche landed safely but produced only a non-material ACES result: the latest cold-open measurement is about `30.4s`, which is effectively flat relative to the prior `29.6s` baseline.
+  - The fourth tranche removed the duplicated current-visible semantic-token request lane by making the presentation controller the single owner of both fast-visible and commit-visible semantic requests.
+  - The remaining work now needs fresh traces on top of that ownership change before changing deeper query-engine or root-ready hot paths.
 - Objective:
-  - Keep semantic highlighting accurate and semantically aligned with hover/F12/diagnostics while deciding whether a second hot-path tranche is worth the extra complexity.
+  - Keep semantic highlighting accurate and semantically aligned with hover/F12/diagnostics while deciding whether any later semantic-token hot-path tranche is still worth the extra complexity.
 - Relevant context:
   - `src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver.ts`
   - `src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification-session.ts`
@@ -71,13 +73,15 @@
   - Cheap-first / unresolved-only expensive classification is landed.
   - Semantic-token phase trace checkpoints are landed behind `svv2Trace=1`.
   - Shared identifier-query facts reuse is landed across the semantic-token expensive phase.
-  - Fresh ACES measurement still shows only modest additional improvement after tranche 2, so the next cut should be narrower and evidence-led.
+  - Ordinary non-member `line + name` helper reuse is landed for visible identifier candidates and binding resolution.
+  - Current visible-file semantic-token ownership is now unified behind `preprocess-presentation-controller.ts`, and the old `visible-semantic-tokens:${fileId}` request lane is removed.
+  - Any next cut should be chosen from fresh traces taken after that ownership unification, not from the old duplicated-lane baseline.
 - Open questions:
-  - Is the remaining ACES latency dominated by expensive semantic-token classification or by deeper shared query-engine consumer paths?
+  - After visible-owner unification, is the remaining ACES latency still dominated by semantic-token preparation or by root-ready / preprocess stages around it?
   - Can any later optimization keep hover/F12/diagnostics winner parity fully intact?
 - Most natural next step:
-  - Re-run phase-level ACES traces after adjacent runtime changes.
-  - Promote a third tranche only if expensive semantic-token classification remains a clearly dominant hot path.
+  - Re-run phase-level ACES traces after the current visible-file ownership change.
+  - Promote a later tranche only if a clearly isolated deeper shared-core or root-ready path remains dominant.
 
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
@@ -223,6 +227,26 @@
 - Outcome:
   - ACES cold-open `visible-presentation-semantic-ready` improved from about `30.9s` to about `29.6s`
   - correctness and parity stayed intact, but the gain is smaller than the first tranche, so any third tranche should be justified by fresh phase-level evidence instead of being treated as automatic follow-up
+
+### 2026-03-14 - Landed ACES semantic-token ordinary line/name helper tranche
+
+- Added narrower shared-core helper reuse for ordinary non-member identifiers:
+  - `interactive-query-session.ts` now exposes internal `resolveVisibleIdentifierCandidatesAtLine(...)` and `resolveBindingAtLine(...)` helpers keyed by `line + name`
+  - `classification-session.ts` now uses those helpers for ordinary callable/binding classification before falling back to heavier identifier-query-facts work
+  - `semantic-token-resolver.ts` now primes full identifier-query facts only for the subset that still needs member-access or call/type-grade expensive facts
+- Kept all semantic correctness contracts intact:
+  - no new winner rules
+  - no strict-orchestration reuse
+  - no lexical downgrade or stale replay
+- Validation:
+  - `node tools/checks/check-intellisense-v2.mjs`
+  - `node tools/checks/check-hlsl-parser.mjs`
+  - `node tools/checks/check-ls-worker.mjs`
+  - `pnpm build`
+  - `pnpm exec astro check`
+- Outcome:
+  - fresh ACES cold-open `visible-presentation-semantic-ready` measured about `30.4s`
+  - correctness/parity remained intact, but the gain was non-material relative to the previous `29.6s` baseline, so any later tranche should target a deeper evidenced hot path instead of repeating consumer-local cache cuts
 
 ### 2026-03-13 - Restored the `pnpm exec astro check` baseline in runtime + fixture slices
 

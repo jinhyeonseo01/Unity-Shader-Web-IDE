@@ -120,6 +120,7 @@ export function createPreprocessRuntimeState() {
     progressiveInteractiveSessionByKind: new Map(),
     visiblePreprocessPresentationEpochSequence: 0,
     visiblePreprocessPresentationState: null,
+    visibleSemanticTokenRequestState: null,
     preparedVisiblePreprocessPresentation: null,
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),

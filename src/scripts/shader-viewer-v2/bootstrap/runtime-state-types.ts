@@ -3,6 +3,7 @@ import type {
   ViewerV2Diagnostic,
   ViewerV2FilePayload,
   ViewerV2Manifest,
+  ViewerV2SemanticTokens,
 } from "../types";
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
@@ -125,6 +126,19 @@ export type PreparedVisiblePreprocessPresentation = {
   encodedSemanticTokens: Uint32Array;
   inactiveRangesPayload: LSInactiveBranchRangesResponse | null;
   stage: Exclude<VisiblePreprocessPresentationStage, "fast">;
+};
+
+export type VisibleSemanticTokenRequestKind = "fast-visible" | "commit-visible";
+
+export type VisibleSemanticTokenRequestState = {
+  epoch: number;
+  fileId: string;
+  analysisKey: string;
+  docVersion: number;
+  projectConfigEpoch: number;
+  promise: Promise<ViewerV2SemanticTokens | null>;
+  startedAt: number;
+  requestKind: VisibleSemanticTokenRequestKind;
 };
 
 export type HighlightAnalysisProgressState = {
@@ -335,6 +349,7 @@ export type RuntimeState = {
   >;
   visiblePreprocessPresentationEpochSequence: number;
   visiblePreprocessPresentationState: VisiblePreprocessPresentationState | null;
+  visibleSemanticTokenRequestState: VisibleSemanticTokenRequestState | null;
   preparedVisiblePreprocessPresentation: PreparedVisiblePreprocessPresentation | null;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;

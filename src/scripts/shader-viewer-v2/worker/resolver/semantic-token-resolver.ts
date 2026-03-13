@@ -296,6 +296,10 @@ function collectExpensiveClassificationCandidates(params: {
 
   for (const token of scannedTokens) {
     if (session.isTokenFinalized(token)) continue;
+    if (token.memberAccessCandidate) {
+      bindingCandidates.push(token);
+      continue;
+    }
     if (token.callLike) {
       bindingCandidates.push(token);
       continue;
@@ -325,6 +329,25 @@ function collectExpensiveClassificationCandidates(params: {
   }
 
   return { resolvedTypeCandidates, bindingCandidates };
+}
+
+function collectFactsPrimeCandidates(params: ExpensiveClassificationCandidateGroups): ScannedToken[] {
+  const seen = new Set<string>();
+  const out: ScannedToken[] = [];
+  const push = (token: ScannedToken) => {
+    const key = `${token.line}:${token.startCol}:${token.name}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(token);
+  };
+  for (const token of params.resolvedTypeCandidates) {
+    push(token);
+  }
+  for (const token of params.bindingCandidates) {
+    if (!token.callLike && !token.memberAccessCandidate) continue;
+    push(token);
+  }
+  return out;
 }
 
 export async function resolveSemanticTokens(
@@ -460,12 +483,15 @@ export async function resolveSemanticTokens(
     knownTypeNames,
     session,
   });
+  const factsPrimeCandidates = collectFactsPrimeCandidates(expensiveCandidates);
+  session.primeFacts(factsPrimeCandidates);
   traceRuntime("ls-worker", "semantic-token-phase", {
     fileId,
     degradedMode: doc.degradedMode,
     phase: "expensive-facts-ready",
     resolvedTypeCandidateCount: expensiveCandidates.resolvedTypeCandidates.length,
     bindingCandidateCount: expensiveCandidates.bindingCandidates.length,
+    primedFactsCount: factsPrimeCandidates.length,
     elapsedMs: Number((performance.now() - requestStartedAt).toFixed(2)),
   });
   await control?.yieldCheckpoint("semantic-tokens:semantic-expensive-facts-ready");

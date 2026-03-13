@@ -1,4 +1,4 @@
-import type { ViewerV2InteractiveMeta } from "../types";
+import type { ViewerV2InteractiveMeta, ViewerV2SemanticTokens } from "../types";
 import type {
   DefinitionNavigationSource,
   MonacoLike,
@@ -59,6 +59,10 @@ export type MonacoRegistrationControllerDeps = {
       fileId: string,
       cancelToken: MonacoCancellationTokenLike | null | undefined,
     ) => Promise<boolean>;
+    awaitVisibleSemanticTokensForCurrentFile: (
+      fileId: string,
+      cancelToken: MonacoCancellationTokenLike | null | undefined,
+    ) => Promise<ViewerV2SemanticTokens | null>;
     setPopoverOpen: (open: boolean) => void;
   };
   workbench: {

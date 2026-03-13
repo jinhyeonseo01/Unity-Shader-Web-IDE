@@ -40,6 +40,7 @@ import {
 import { getEnabledHighlightMacroList } from "./highlight-macro-state";
 import type { RuntimeState } from "./runtime-state";
 import { persistDisableSymbolCacheEnabled } from "./settings";
+import type { ViewerV2SemanticTokens } from "../types";
 
 export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysisDeps, "syncUi"> & {
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
@@ -84,6 +85,10 @@ export type HighlightPreprocessController = {
     cancelToken: MonacoCancellationTokenLike | null | undefined,
   ) => Promise<boolean>;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
+  awaitVisibleSemanticTokensForCurrentFile: (
+    fileId: string,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ) => Promise<ViewerV2SemanticTokens | null>;
 };
 
 function getHighlightPresetLabel(
@@ -481,6 +486,8 @@ export function createHighlightPreprocessController(
       analysis.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
     ensureNavigationReady: (fileId, cancelToken) => analysis.ensureNavigationReady(fileId, cancelToken),
     refreshInactiveRangesForActiveFile: (options) => analysis.refreshInactiveRangesForActiveFile(options),
+    awaitVisibleSemanticTokensForCurrentFile: (fileId, cancelToken) =>
+      analysis.awaitVisibleSemanticTokensForCurrentFile(fileId, cancelToken),
   };
 }
 

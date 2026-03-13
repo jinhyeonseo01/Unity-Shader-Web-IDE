@@ -851,6 +851,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       ensureInteractiveAccuracyReady: (fileId, interactionKind, cancelToken) =>
         highlightController.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
       ensureNavigationReady: (fileId, cancelToken) => highlightController.ensureNavigationReady(fileId, cancelToken),
+      awaitVisibleSemanticTokensForCurrentFile: (fileId, cancelToken) =>
+        highlightController.awaitVisibleSemanticTokensForCurrentFile(fileId, cancelToken),
       setPopoverOpen: (open) => highlightController.setPopoverOpen(open),
     },
     workbench: {

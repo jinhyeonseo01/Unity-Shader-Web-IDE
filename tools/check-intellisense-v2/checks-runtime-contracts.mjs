@@ -555,15 +555,26 @@ export async function runRuntimeContractChecks(repoRoot) {
   assert(
     monacoProviderRegistrySource.includes("consumePreparedVisibleSemanticTokens")
       && monacoProviderRegistrySource.includes("semantic-tokens-provider-prepared")
+      && monacoProviderRegistrySource.includes("semantic-provider-await-visible")
+      && monacoProviderRegistrySource.includes("semantic-provider-direct-request")
+      && monacoProviderRegistrySource.includes("awaitVisibleSemanticTokensForCurrentFile")
+      && monacoProviderRegistrySource.includes("state.documentState.currentFileId === fileId")
       && preprocessPresentationControllerSource.includes("beginVisiblePresentationEpochState")
       && preprocessPresentationControllerSource.includes("markVisiblePresentationDeferredState")
+      && preprocessPresentationControllerSource.includes("visible-semantic-request-start")
+      && preprocessPresentationControllerSource.includes("visible-semantic-request-reuse")
+      && preprocessPresentationControllerSource.includes("visible-semantic-request-drop-stale")
       && preprocessPresentationStateSource.includes("export function beginVisiblePresentationEpochState")
+      && preprocessPresentationStateSource.includes("export function clearVisibleSemanticTokenRequestStateIf")
       && preprocessPresentationStateSource.includes("export function consumePreparedVisibleSemanticTokens")
       && preprocessPresentationStateSource.includes("prepared.projectConfigEpoch !== state.projectConfigEpoch")
+      && preprocessPresentationControllerSource.includes('requestKey = `semantic-tokens:${params.fileId}`')
       && preprocessPresentationStateSource.includes("state.preparedVisiblePreprocessPresentation = null;")
       && preprocessPresentationControllerSource.includes("projectConfigEpoch: state.projectConfigEpoch")
-      && !monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;"),
-    "prepared visible current-file semantic-token staging must stay behind shared preprocess-presentation-state helpers so the provider and presentation controller consume the same epoch/project-config guard rules",
+      && !monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;")
+      && !monacoProviderRegistrySource.includes("visible-semantic-tokens:")
+      && !preprocessPresentationControllerSource.includes("visible-semantic-tokens:"),
+    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with the provider consuming prepared/shared visible results instead of opening a separate visible-semantic request key",
   );
 
   assert(
@@ -747,10 +758,15 @@ export async function runRuntimeContractChecks(repoRoot) {
       && semanticTokenResolverSource.includes("applyResolvedTypeTokens")
       && semanticTokenResolverSource.includes("createSemanticTokenClassificationSession(engine)")
       && semanticTokenClassificationSessionSource.includes("engine.resolveIdentifierQueryFacts(")
+      && interactiveQuerySessionSource.includes("resolveBindingAtLine")
+      && interactiveQuerySessionSource.includes("resolveVisibleIdentifierCandidatesAtLine")
       && semanticTokenClassificationSessionSource.includes("facts.getPrimaryTarget()")
       && semanticTokenClassificationSessionSource.includes("facts.getIdentifierCandidates()")
       && semanticTokenClassificationSessionSource.includes("facts.getCallResolution()")
+      && semanticTokenClassificationSessionSource.includes("engine.resolveBindingAtLine(")
+      && semanticTokenClassificationSessionSource.includes("engine.resolveVisibleIdentifierCandidatesAtLine(")
       && semanticTokenClassificationSessionSource.includes("resolveIdentifierBinding(")
+      && semanticTokenClassificationSessionSource.includes("primeFacts(tokens")
       && semanticTokenScannerSource.includes("typePositionCandidate:")
       && semanticTokenScannerSource.includes("memberAccessCandidate:")
       && contextHeuristicsSource.includes("export function isLikelyTypePositionContext(")
@@ -778,7 +794,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && !referenceResolverSource.includes("resolveIdentifierCandidates(position, wordInfo?.word)[0]")
       && !semanticTokenResolverSource.includes("safe-under-bridge-ambiguity")
       && !semanticTokenResolverSource.includes("strict-navigation-readiness"),
-    "hover, definition, references, and type-position semantic tokens must keep using one shared primary-target selection path while semantic tokens stay off the strict bridge-navigation orchestration path and use request-local classification-session caching, shared identifier-query facts reuse, and explicit phase checkpoints",
+    "hover, definition, references, and type-position semantic tokens must keep using one shared primary-target selection path while semantic tokens stay off the strict bridge-navigation orchestration path and use request-local classification-session caching, shared identifier-query facts reuse, ordinary line+name binding/candidate helpers, and explicit phase checkpoints",
   );
 
   assert(

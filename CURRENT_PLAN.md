@@ -465,6 +465,17 @@ status: ready
   - runtime trace now exposes the finer internal phases `semantic-expensive-facts-ready`, `semantic-expensive-type-ready`, and `semantic-expensive-binding-ready` behind `svv2Trace=1`
   - fresh ACES cold-open measurement improved `visible-presentation-semantic-ready` from the previous ~`30.9s` baseline to about `29.6s`
   - correctness/bridge/preprocess parity stayed intact, but the improvement is modest enough that a narrower third tranche should only proceed if later traces still show `semantic-expensive-classification` as the dominant hot path
+- ACES semantic-token preparation now also reuses narrower shared-core helpers for ordinary identifier candidates and binding resolution so the expensive phase does less repeated line/name work:
+  - `interactive-query-session.ts` now exposes internal `resolveVisibleIdentifierCandidatesAtLine(...)` and `resolveBindingAtLine(...)` helpers keyed by `line + name`
+  - `classification-session.ts` now uses those helpers for ordinary non-member callable/binding classification and primes full identifier-query facts only for the subset that still needs member/call/type-grade facts
+  - `semantic-token-resolver.ts` now explicitly primes facts only for resolved-type candidates plus binding candidates that are call-like or member-access-based
+  - fresh ACES cold-open measurement kept correctness intact but only moved `visible-presentation-semantic-ready` from the previous ~`29.6s` baseline to about `30.4s`, so the result is effectively non-material on this workload
+  - the remaining ACES semantic-token latency should now be treated as a deeper hot path than this consumer-local cache cut, not as justification to weaken semantic truth
+- Current visible-file semantic-token ownership is now unified behind the preprocess presentation controller instead of splitting work between Monaco provider and visible-commit lanes:
+  - `preprocess-presentation-controller.ts` now owns the current visible-file semantic request lifecycle for both open-first fast coloring and later precise/strict commit-visible work
+  - the canonical current-file request key is now `semantic-tokens:${fileId}` for both fast-visible and commit-visible phases, so stale-drop / supersede behavior collapses them onto one owner lane
+  - `monaco-provider-registry.ts` now consumes prepared visible packages first and otherwise awaits that shared visible semantic promise for the current file; only non-current files still open direct provider-owned semantic-token requests
+  - this removes the old duplicated `visible-semantic-tokens:${fileId}` lane and prevents provider-vs-presentation semantic work from racing or wasting time through separate request keys
 
 ## Next Execution Point
 
@@ -474,7 +485,7 @@ status: ready
 2. Choose the next real structural/runtime-quality tranche from the remaining deferred backlog:
    - post-hardening symbol-identity reassessment
    - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
-   - a third semantic-token performance tranche only if ACES-class traces still justify attacking the remaining expensive-classification/query-engine consumer hot path
+   - a deeper ACES-class hot-path reassessment only if fresh traces still show material latency after current-file semantic-token ownership unification
 3. Keep the stable public contracts unchanged while that next tranche is selected:
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact

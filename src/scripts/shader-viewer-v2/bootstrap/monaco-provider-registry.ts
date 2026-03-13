@@ -1,4 +1,4 @@
-import type { ViewerV2Location, ViewerV2OutlineItem } from "../types";
+import type { ViewerV2Location, ViewerV2OutlineItem, ViewerV2SemanticTokens } from "../types";
 import type { MonacoLike, RuntimeState } from "./runtime-state";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import { getModelFileId } from "./model-registry";
@@ -34,6 +34,10 @@ export function createMonacoProviderRegistry(
         interactionKind: "completion",
         cancelToken: MonacoCancellationTokenLike | null | undefined,
       ) => Promise<any>;
+      awaitVisibleSemanticTokensForCurrentFile: (
+        fileId: string,
+        cancelToken: MonacoCancellationTokenLike | null | undefined,
+      ) => Promise<ViewerV2SemanticTokens | null>;
     };
     workbench: {
       isEditorEditableContext: () => boolean;
@@ -483,9 +487,22 @@ export function createMonacoProviderRegistry(
             });
             return { data: preparedData };
           }
-          traceRuntime("monaco", "semantic-tokens-provider-request", { fileId });
           try {
-            const semantic = await deps.requestExecutor.requestInteractiveLs(model, `semantic-tokens:${fileId}`, "getSemanticTokens", { fileId }, token);
+            const isCurrentVisibleFile = state.documentState.currentFileId === fileId;
+            if (isCurrentVisibleFile) {
+              traceRuntime("monaco", "semantic-provider-await-visible", { fileId });
+            } else {
+              traceRuntime("monaco", "semantic-provider-direct-request", { fileId });
+            }
+            const semantic = isCurrentVisibleFile
+              ? await deps.highlight.awaitVisibleSemanticTokensForCurrentFile(fileId, token)
+              : await deps.requestExecutor.requestInteractiveLs(
+                  model,
+                  `semantic-tokens:${fileId}`,
+                  "getSemanticTokens",
+                  { fileId },
+                  token,
+                );
             if (!semantic) {
               return { data: state.semanticTokenCacheByFileId.get(fileId) || new Uint32Array() };
             }

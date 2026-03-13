@@ -5,6 +5,12 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Landed semantic-token hot-path tranche 4 as a current visible-file ownership cleanup instead of another query-engine micro-optimization cut:
+  - `bootstrap/preprocess-presentation-controller.ts` now owns the current visible-file semantic-token request lifecycle for both open-first fast coloring and later commit-visible staging
+  - the duplicated `visible-semantic-tokens:${fileId}` lane is removed; fast-visible and commit-visible work now reuse the canonical `semantic-tokens:${fileId}` request key so stale-drop / supersede semantics collapse onto one owner lane
+  - `bootstrap/monaco-provider-registry.ts` now consumes prepared visible semantic-token packages first and otherwise awaits the shared current-file semantic request, while non-current files still use the direct provider-owned request path
+  - updated runtime contracts/specs/checks so current visible-file semantic-token ownership is explicitly presentation-owned and the provider is a consumer rather than a second request owner
+
 - Landed the second ACES semantic-highlighting performance tranche without changing semantic correctness, bridge meaning, or preprocess truth:
   - `worker/semantic/interactive-query-session.ts` now exposes internal `resolveIdentifierQueryFacts(...)`, bundling routed context, resolved word, include-target state, member-chain state, identifier candidates, call resolution, and primary target behind one shared semantic-core helper
   - `worker/resolver/semantic-tokens/classification-session.ts` now caches expensive semantic-token lookups by reusable facts-oriented keys instead of only raw token identity, so repeated `line/name/context` queries reuse the same semantic-core facts and downstream query results
@@ -1024,6 +1030,20 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Landed the third ACES semantic-highlighting performance tranche without changing semantic correctness, bridge meaning, or preprocess truth:
+  - `worker/semantic/interactive-query-session.ts` now exposes narrower shared-core helpers for ordinary non-member identifier reuse:
+    - `resolveVisibleIdentifierCandidatesAtLine(...)`
+    - `resolveBindingAtLine(...)`
+  - `worker/resolver/semantic-tokens/classification-session.ts` now uses those `line + name` helpers for ordinary callable/binding classification before falling back to heavier identifier-query-facts work
+  - `worker/resolver/semantic-token-resolver.ts` now primes full identifier-query facts only for the subset that still needs member-access or call/type-grade expensive facts, instead of doing that work for every ordinary expensive candidate
+  - validation:
+    - `node tools/checks/check-intellisense-v2.mjs`
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `node tools/checks/check-ls-worker.mjs`
+    - `pnpm build`
+    - `pnpm exec astro check`
+  - runtime measurement on cold-open `<CORE>/ShaderLibrary/ACES.hlsl` kept correctness intact but moved `visible-presentation-semantic-ready` only to about `30.4s`, which is effectively non-material relative to the previous ~`29.6s` baseline
+  - treat this tranche as a safe profiling checkpoint rather than proof that semantic-token semantics should be weakened; any later tranche should target a deeper evidenced hot path than consumer-local candidate/binding cache reuse
 - Landed the first ACES semantic-highlighting performance tranche without changing semantic correctness, bridge meaning, or preprocess truth:
   - added `worker/resolver/semantic-tokens/classification-session.ts` as a request-local semantic-token classification-session cache over routed context, lexical word info, primary targets, visible identifier candidates, binding lookups, and call-resolution lookups
   - moved duplicated routing heuristics into `worker/router/context-heuristics.ts` and taught scanner output to carry minimal context hints (`preprocessor`, `typePositionCandidate`, `memberAccessCandidate`) so later passes can skip obviously ineligible expensive work

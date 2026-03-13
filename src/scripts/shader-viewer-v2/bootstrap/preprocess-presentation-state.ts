@@ -3,6 +3,7 @@ import { buildHighlightAnalysisWarmupKey } from "./preprocess-overlay-state";
 import type {
   PreparedVisiblePreprocessPresentation,
   RuntimeState,
+  VisibleSemanticTokenRequestState,
   VisiblePreprocessPresentationState,
 } from "./runtime-state";
 
@@ -16,6 +17,16 @@ export function clearPreparedVisiblePresentationIf(
   }
 }
 
+export function clearVisibleSemanticTokenRequestStateIf(
+  state: RuntimeState,
+  predicate: (requestState: VisibleSemanticTokenRequestState) => boolean,
+): void {
+  const requestState = state.visibleSemanticTokenRequestState;
+  if (requestState && predicate(requestState)) {
+    state.visibleSemanticTokenRequestState = null;
+  }
+}
+
 export function clearVisiblePresentationStateForFile(state: RuntimeState, fileId: string): void {
   if (!fileId) {
     return;
@@ -23,6 +34,7 @@ export function clearVisiblePresentationStateForFile(state: RuntimeState, fileId
   if (state.visiblePreprocessPresentationState?.fileId === fileId) {
     state.visiblePreprocessPresentationState = null;
   }
+  clearVisibleSemanticTokenRequestStateIf(state, (requestState) => requestState.fileId === fileId);
   clearPreparedVisiblePresentationIf(state, (prepared) => prepared.fileId === fileId);
 }
 
@@ -43,6 +55,7 @@ export function beginVisiblePresentationEpochState(
   };
   state.visiblePreprocessPresentationEpochSequence = epoch;
   state.visiblePreprocessPresentationState = nextState;
+  state.visibleSemanticTokenRequestState = null;
   clearPreparedVisiblePresentationIf(state, () => true);
   return nextState;
 }

@@ -15,8 +15,10 @@ import {
 import type { HighlightPreprocessAnalysisDeps } from "./preprocess-analysis-types";
 import type {
   RuntimeState,
+  VisibleSemanticTokenRequestKind,
   VisiblePreprocessPresentationStage,
 } from "./runtime-state";
+import { isCancellationRequested } from "./preprocess-analysis-types";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
 
 function clamp(value: number, min: number, max: number): number {
@@ -167,18 +169,219 @@ export function createPreprocessPresentationController(
     return nextState.epoch;
   }
 
+  function resolveCurrentVisibleSemanticRequestSignature(fileId: string): {
+    epoch: number;
+    fileId: string;
+    analysisKey: string;
+    docVersion: number;
+    projectConfigEpoch: number;
+  } | null {
+    const visibleState = state.visiblePreprocessPresentationState;
+    if (!fileId || !visibleState || visibleState.fileId !== fileId || state.documentState.currentFileId !== fileId) {
+      return null;
+    }
+    return {
+      epoch: visibleState.epoch,
+      fileId,
+      analysisKey: buildHighlightAnalysisWarmupKey(state, fileId),
+      docVersion: getTrackedModelVersion(state, fileId),
+      projectConfigEpoch: state.projectConfigEpoch,
+    };
+  }
+
+  function resolveReusableVisibleSemanticRequest(
+    params: {
+      epoch: number;
+      fileId: string;
+      analysisKey: string;
+      docVersion: number;
+      projectConfigEpoch: number;
+      requestKind: VisibleSemanticTokenRequestKind;
+    },
+    options?: { commitOnly?: boolean },
+  ) {
+    const requestState = state.visibleSemanticTokenRequestState;
+    if (
+      !requestState
+      || requestState.epoch !== params.epoch
+      || requestState.fileId !== params.fileId
+      || requestState.analysisKey !== params.analysisKey
+      || requestState.docVersion !== params.docVersion
+      || requestState.projectConfigEpoch !== params.projectConfigEpoch
+    ) {
+      return null;
+    }
+    if (options?.commitOnly && requestState.requestKind !== "commit-visible") {
+      return null;
+    }
+    return requestState;
+  }
+
+  function startVisibleSemanticTokenRequest(params: {
+    epoch: number;
+    fileId: string;
+    analysisKey: string;
+    docVersion: number;
+    projectConfigEpoch: number;
+    requestKind: VisibleSemanticTokenRequestKind;
+  }) {
+    const startedAt = performance.now();
+    traceRuntime("highlight", "visible-semantic-request-start", {
+      epoch: params.epoch,
+      fileId: params.fileId,
+      analysisKey: params.analysisKey,
+      docVersion: params.docVersion,
+      projectConfigEpoch: params.projectConfigEpoch,
+      requestKind: params.requestKind,
+    });
+    const requestKey = `semantic-tokens:${params.fileId}`;
+    const promise = (async () => {
+      try {
+        const documentSnapshot = await deps.captureLiveModelSnapshot(state, params.fileId);
+        const semantic = await state.lsClient.request(
+          "getSemanticTokens",
+          { fileId: params.fileId, documentSnapshot },
+          {
+            requestKey,
+            dropStale: true,
+          },
+        );
+        const currentVisibleState = state.visiblePreprocessPresentationState;
+        const currentVersion = getTrackedModelVersion(state, params.fileId);
+        const currentAnalysisKey = buildHighlightAnalysisWarmupKey(state, params.fileId);
+        if (
+          !currentVisibleState
+          || currentVisibleState.fileId !== params.fileId
+          || currentVisibleState.epoch !== params.epoch
+          || state.documentState.currentFileId !== params.fileId
+          || state.projectConfigEpoch !== params.projectConfigEpoch
+          || currentVersion !== params.docVersion
+          || currentAnalysisKey !== params.analysisKey
+        ) {
+          traceRuntime("highlight", "visible-semantic-request-drop-stale", {
+            epoch: params.epoch,
+            fileId: params.fileId,
+            analysisKey: params.analysisKey,
+            docVersion: params.docVersion,
+            projectConfigEpoch: params.projectConfigEpoch,
+            requestKind: params.requestKind,
+            reason: "epoch-analysis-mismatch",
+            currentAnalysisKey,
+            currentVersion,
+          });
+          return null;
+        }
+        return semantic;
+      } catch (error) {
+        if (deps.isLsRequestCancelledError(error)) {
+          traceRuntime("highlight", "visible-semantic-request-drop-stale", {
+            epoch: params.epoch,
+            fileId: params.fileId,
+            analysisKey: params.analysisKey,
+            docVersion: params.docVersion,
+            projectConfigEpoch: params.projectConfigEpoch,
+            requestKind: params.requestKind,
+            reason: "cancelled",
+          });
+          return null;
+        }
+        console.warn("[shader-viewer-v2] visible semantic token request failed", {
+          fileId: params.fileId,
+          requestKind: params.requestKind,
+          error,
+        });
+        return null;
+      }
+    })();
+    const requestState = {
+      ...params,
+      startedAt,
+      promise,
+    };
+    state.visibleSemanticTokenRequestState = requestState;
+    return requestState;
+  }
+
+  function ensureVisibleSemanticTokenRequest(
+    params: {
+      epoch: number;
+      fileId: string;
+      analysisKey: string;
+      docVersion: number;
+      projectConfigEpoch: number;
+      requestKind: VisibleSemanticTokenRequestKind;
+    },
+    options?: { commitOnly?: boolean },
+  ) {
+    const reusable = resolveReusableVisibleSemanticRequest(params, options);
+    if (reusable) {
+      traceRuntime("highlight", "visible-semantic-request-reuse", {
+        epoch: reusable.epoch,
+        fileId: reusable.fileId,
+        analysisKey: reusable.analysisKey,
+        docVersion: reusable.docVersion,
+        projectConfigEpoch: reusable.projectConfigEpoch,
+        requestKind: reusable.requestKind,
+        requestedKind: params.requestKind,
+      });
+      return reusable;
+    }
+    return startVisibleSemanticTokenRequest(params);
+  }
+
+  async function awaitVisibleSemanticTokensForCurrentFile(
+    fileId: string,
+    token?: { isCancellationRequested?: boolean } | null,
+  ): Promise<ViewerV2SemanticTokens | null> {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if (isCancellationRequested(token)) {
+        return null;
+      }
+      const signature = resolveCurrentVisibleSemanticRequestSignature(fileId);
+      if (!signature) {
+        return null;
+      }
+      const requestState = ensureVisibleSemanticTokenRequest({
+        ...signature,
+        requestKind: "fast-visible",
+      });
+      const semantic = await requestState.promise;
+      if (isCancellationRequested(token)) {
+        return null;
+      }
+      if (semantic) {
+        return semantic;
+      }
+      const currentRequestState = state.visibleSemanticTokenRequestState;
+      if (!currentRequestState || currentRequestState.promise === requestState.promise) {
+        return null;
+      }
+    }
+    return null;
+  }
+
   async function activateVisibleFile(
     fileId: string,
     options?: { awaitDecorations?: boolean; refreshSemanticTokens?: boolean },
   ): Promise<void> {
     if (!fileId) {
       state.visiblePreprocessPresentationState = null;
+      state.visibleSemanticTokenRequestState = null;
       state.preparedVisiblePreprocessPresentation = null;
       clearAllInactiveBranchRangeDecorations();
       return;
     }
     beginVisiblePresentationEpoch(fileId);
     state.semanticTokenCacheByFileId.delete(fileId);
+    if (options?.refreshSemanticTokens !== false && state.documentState.currentFileId === fileId) {
+      const signature = resolveCurrentVisibleSemanticRequestSignature(fileId);
+      if (signature) {
+        void ensureVisibleSemanticTokenRequest({
+          ...signature,
+          requestKind: "fast-visible",
+        }).promise;
+      }
+    }
     if (options?.refreshSemanticTokens !== false && state.documentState.currentFileId === fileId) {
       deps.refreshSemanticTokensForActiveModel(state);
     }
@@ -215,24 +418,6 @@ export function createPreprocessPresentationController(
     });
   }
 
-  async function requestSemanticTokensForFile(fileId: string): Promise<ViewerV2SemanticTokens | null> {
-    const requestVersion = getTrackedModelVersion(state, fileId);
-    const requestEpoch = state.projectConfigEpoch;
-    const semantic = await state.lsClient.request("getSemanticTokens", { fileId }, {
-      requestKey: `visible-semantic-tokens:${fileId}`,
-      dropStale: true,
-    });
-    const currentVersion = getTrackedModelVersion(state, fileId);
-    if (
-      state.documentState.currentFileId !== fileId
-      || requestEpoch !== state.projectConfigEpoch
-      || currentVersion !== requestVersion
-    ) {
-      return null;
-    }
-    return semantic;
-  }
-
   async function commitVisibleCurrentFilePresentation(params: {
     fileId: string;
     analysisKey: string;
@@ -264,7 +449,16 @@ export function createPreprocessPresentationController(
     const [semanticPayload, inactiveRangesPayload] = await Promise.all([
       (async () => {
         const semanticStartedAt = performance.now();
-        const payload = await requestSemanticTokensForFile(params.fileId);
+        const payload = await ensureVisibleSemanticTokenRequest({
+          epoch,
+          fileId: params.fileId,
+          analysisKey: params.analysisKey,
+          docVersion: params.docVersion,
+          projectConfigEpoch: state.projectConfigEpoch,
+          requestKind: "commit-visible",
+        }, {
+          commitOnly: true,
+        }).promise;
         semanticElapsedMs = Math.round((performance.now() - semanticStartedAt) * 10) / 10;
         traceRuntime("highlight", "visible-presentation-semantic-ready", {
           epoch,
@@ -386,6 +580,7 @@ export function createPreprocessPresentationController(
   }
 
   return {
+    awaitVisibleSemanticTokensForCurrentFile,
     activateVisibleFile,
     clearAllInactiveBranchRangeDecorations,
     clearInactiveBranchRangeDecorationsForFile,

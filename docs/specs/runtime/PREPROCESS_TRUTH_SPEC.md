@@ -207,6 +207,10 @@ flowchart TD
 - Visible current-file preprocess presentation has one owner:
   - `preprocess-presentation-controller.ts` starts visible-file epochs, stages semantic-token/inactive-range payloads, and commits them together
   - `preprocess-presentation-state.ts` owns the shared acceptance/consume rules for staged visible packages
+  - the same presentation controller also owns the current visible-file semantic-token request lane:
+    - fast open-first semantic coloring and final precise/strict visible commits must reuse one shared in-flight semantic request state for the current file
+    - `monaco-provider-registry.ts` is a consumer of that current-file lane, not a second owner
+    - non-current files may still use the direct provider request path
 - Visible staged commits are valid only on the current presentation identity:
   - `fileId`
   - `analysisKey`
@@ -295,6 +299,7 @@ Activation:
     - while that defer is active, diagnostics-driven current-file inactive-range refresh must also stay deferred so a publish from the incomplete snapshot cannot temporarily clear the previous inactive presentation before the follow-up commit lands
     - visible current-file commits are staged and atomic at the presentation layer:
       - prepare semantic tokens and inactive ranges against the current `fileId + analysisKey + docVersion + presentationEpoch + projectConfigEpoch`
+      - current visible-file semantic-token requests should reuse the canonical `semantic-tokens:${fileId}` request key so the fast visible request and the final commit-visible request stay on one superseding lane instead of duplicating Monaco-provider work through a second visible-only key
       - write the staged semantic tokens into the cache
       - apply inactive ranges
       - fire one semantic-token invalidate for the visible model
@@ -644,6 +649,7 @@ Expected structure:
   - request-local caches may memoize repeated context-routing, candidate lookup, binding lookup, and primary-target queries within one semantic-token request only
   - semantic-token consumers may also reuse one internal identifier-query facts object per token position so routed context, resolved word, include-target state, member-chain state, identifier candidates, call resolution, and primary target are collected once and then reused by later expensive passes
   - reusable semantic-token facts caches should prefer shared facts keys such as `line + resolvedName + context-family` or `line + resolvedName + call identity` instead of raw token identity when that reuse preserves winner parity
+  - ordinary non-member identifiers may additionally reuse narrower shared-core helpers keyed by `line + name` for visible identifier candidates and binding resolution when that still preserves hover/F12/diagnostics parity
 - recursive include progress should count uncached composite evaluation visits, not every cache hit
 - progress notifications should be throttled before being posted to the main thread
 - progress notifications may also carry a stage id describing the current precise-preprocess phase:
@@ -664,6 +670,7 @@ Expected structure:
   - `semantic-expensive-type-ready`
   - `semantic-expensive-binding-ready`
   so large-file profiling can separate semantic-token hot paths from preprocess/root-ready latency
+- if a later semantic-token hot-path tranche lands but ACES-class measurement remains near-flat, treat that tranche as proof that the remaining bottleneck is deeper than the last consumer-local cache cut rather than weakening preprocess or bridge truth
 - guard-expression merging should avoid per-line full-stack recomputation when the conditional stack has not changed
 
 Practical goal:

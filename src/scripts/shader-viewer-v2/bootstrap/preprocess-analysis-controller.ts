@@ -25,6 +25,7 @@ import { removeLoadingPopupTask, upsertLoadingPopupTask } from "../viewer/loadin
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
+import type { ViewerV2SemanticTokens } from "../types";
 import type {
   LSHighlightAnalysisProgressPayload,
   LSHighlightAnalysisProgressStageId,
@@ -179,6 +180,10 @@ export function createPreprocessAnalysisController(
     cancelToken: MonacoCancellationTokenLike | null | undefined,
   ) => Promise<boolean>;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
+  awaitVisibleSemanticTokensForCurrentFile: (
+    fileId: string,
+    cancelToken: MonacoCancellationTokenLike | null | undefined,
+  ) => Promise<ViewerV2SemanticTokens | null>;
   syncHighlightAnalysisModeToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
   syncExternalHighlightMacrosToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
   applyInactiveSemanticDimmingSetting: (
@@ -871,6 +876,7 @@ export function createPreprocessAnalysisController(
     ensureInteractiveAccuracyReady: accuracyRouter.ensureInteractiveAccuracyReady,
     ensureNavigationReady: accuracyRouter.ensureNavigationReady,
     refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
+    awaitVisibleSemanticTokensForCurrentFile: presentation.awaitVisibleSemanticTokensForCurrentFile,
     syncHighlightAnalysisModeToWorker: preciseSync.syncHighlightAnalysisModeToWorker,
     syncExternalHighlightMacrosToWorker: preciseSync.syncExternalHighlightMacrosToWorker,
     applyInactiveSemanticDimmingSetting,

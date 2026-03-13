@@ -50,6 +50,8 @@ export type {
   RuntimeState,
   StoredHighlightMacroSettings,
   PreparedVisiblePreprocessPresentation,
+  VisibleSemanticTokenRequestKind,
+  VisibleSemanticTokenRequestState,
   VisiblePreprocessPresentationStage,
   VisiblePreprocessPresentationState,
   ViewerV2LocaleRouteMap,

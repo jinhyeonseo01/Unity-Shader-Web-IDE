@@ -95,6 +95,8 @@ export type InteractiveQuerySession = {
     explicitName?: string,
   ): QueryEngineCallResolution | null;
   resolveIdentifierCandidates(position: { line: number; col: number }, explicitName?: string): ViewerV2Symbol[];
+  resolveBindingAtLine(line: number, name: string): ReturnType<typeof resolveIdentifierBinding>["binding"];
+  resolveVisibleIdentifierCandidatesAtLine(line: number, name: string): ViewerV2Symbol[];
   resolveIdentifierQueryFacts(
     position: { line: number; col: number },
     explicitName?: string,
@@ -442,6 +444,10 @@ function buildInteractiveQuerySession(
   } = requestContext;
   const overlaySymbolsById = analysisOverlay.overlaySymbolsById;
   const overlaySymbolsByName = analysisOverlay.overlaySymbolsByName;
+  const bindingByLineAndName = new Map<string, ReturnType<typeof resolveIdentifierBinding>["binding"]>();
+  const visibleIdentifierCandidatesByLineAndName = new Map<string, ViewerV2Symbol[]>();
+
+  const identifierLookupKey = (line: number, name: string) => `${line}:${name}`;
 
   const resolveIncludeTarget = (
     position: { line: number; col: number },
@@ -536,6 +542,57 @@ function buildInteractiveQuerySession(
     };
   };
 
+  const resolveBindingAtLine: InteractiveQuerySession["resolveBindingAtLine"] = (line, name) => {
+    const cacheKey = identifierLookupKey(line, name);
+    if (!bindingByLineAndName.has(cacheKey)) {
+      bindingByLineAndName.set(
+        cacheKey,
+        resolveIdentifierBinding(requestContext, name, line, identifierResolverContext).binding,
+      );
+    }
+    return bindingByLineAndName.get(cacheKey) || null;
+  };
+
+  const resolveVisibleIdentifierCandidatesAtLine: InteractiveQuerySession["resolveVisibleIdentifierCandidatesAtLine"] = (line, name) => {
+    const cacheKey = identifierLookupKey(line, name);
+    if (!visibleIdentifierCandidatesByLineAndName.has(cacheKey)) {
+      const binding = resolveBindingAtLine(line, name);
+      const merged = [
+        ...doc.symbols.filter((symbol) => symbol.name === name && isSymbolActive(symbol)),
+        ...(overlaySymbolsByName.get(name) || [])
+          .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
+        ...store.getProjectSymbolsByName(name)
+          .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
+      ];
+      const filteredMerged = filterSymbolsForSafetyMode(merged, requestContext, querySafetyMode);
+      const out: ViewerV2Symbol[] = [];
+      const seen = new Set<string>();
+      if (binding?.symbolId) {
+        const preferred = doc.symbols.find((item) => item.symbolId === binding.symbolId)
+          || overlaySymbolsById.get(binding.symbolId)
+          || store.getProjectSymbolById(binding.symbolId)
+          || null;
+        if (
+          preferred
+          && (
+            querySafetyMode !== "safe-under-bridge-ambiguity"
+            || isSymbolSafeUnderBridgeAmbiguity(preferred, requestContext)
+          )
+        ) {
+          seen.add(preferred.symbolId);
+          out.push(preferred);
+        }
+      }
+      for (const symbol of filteredMerged) {
+        if (seen.has(symbol.symbolId)) continue;
+        seen.add(symbol.symbolId);
+        out.push(symbol);
+      }
+      visibleIdentifierCandidatesByLineAndName.set(cacheKey, out);
+    }
+    return visibleIdentifierCandidatesByLineAndName.get(cacheKey) || [];
+  };
+
   const resolveIdentifierQueryFacts: InteractiveQuerySession["resolveIdentifierQueryFacts"] = (position, explicitName) => {
     const context = routeQueryContext(doc, position);
     const isComment = context.kind === "Comment";
@@ -615,31 +672,8 @@ function buildInteractiveQuerySession(
         identifierCandidates = getMemberCandidates();
         return identifierCandidates;
       }
-
-      const binding = resolveIdentifierBinding(requestContext, resolvedName, position.line, identifierResolverContext).binding;
-      const merged = [
-        ...doc.symbols.filter((symbol) => symbol.name === resolvedName && isSymbolActive(symbol)),
-        ...(overlaySymbolsByName.get(resolvedName) || [])
-          .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
-        ...store.getProjectSymbolsByName(resolvedName)
-          .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
-      ];
-      const filteredMerged = filterSymbolsForSafetyMode(merged, requestContext, querySafetyMode);
-      if (binding?.symbolId) {
-        const preferred = doc.symbols.find((item) => item.symbolId === binding.symbolId)
-          || overlaySymbolsById.get(binding.symbolId)
-          || store.getProjectSymbolById(binding.symbolId)
-          || null;
-        if (
-          preferred
-          && (
-            querySafetyMode !== "safe-under-bridge-ambiguity"
-            || isSymbolSafeUnderBridgeAmbiguity(preferred, requestContext)
-          )
-        ) {
-          filteredMerged.unshift(preferred);
-        }
-      }
+      const ordinaryCandidates = resolveVisibleIdentifierCandidatesAtLine(position.line, resolvedName);
+      const filteredMerged = ordinaryCandidates;
       const callable = filteredMerged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
       if (callable.length > 0) {
         const resolvedCall = getCallResolution();
@@ -648,13 +682,7 @@ function buildInteractiveQuerySession(
           return identifierCandidates;
         }
       }
-      const seen = new Set<string>();
-      identifierCandidates = [];
-      for (const symbol of filteredMerged) {
-        if (seen.has(symbol.symbolId)) continue;
-        seen.add(symbol.symbolId);
-        identifierCandidates.push(symbol);
-      }
+      identifierCandidates = filteredMerged;
       return identifierCandidates;
     };
 
@@ -826,6 +854,8 @@ function buildInteractiveQuerySession(
     resolvePrimaryTargetAtPosition,
     resolveCallAtIdentifier,
     resolveIdentifierCandidates,
+    resolveBindingAtLine,
+    resolveVisibleIdentifierCandidatesAtLine,
     resolveIdentifierQueryFacts,
     resolveCall,
     resolveMemberCandidates,
