@@ -995,3 +995,23 @@ Record future cycle results here from this point onward.
   - `strict-navigation-controller.ts` now performs one precise current-file definition probe when `isStrictRootPreciseReadyForFile(...) === true` but `isStrictAnalysisBridgeReady(...) === false`, and accepts the result only if all returned locations remain in the current file
   - this keeps the global strict bridge ambiguity policy intact for cross-file navigation while preventing obviously local definitions from getting stuck behind unresolved host program scope
   - `checks-runtime-contracts.mjs`, `INTELLISENSE_V2_SPEC.md`, and `CURRENT_PLAN.md` were updated to lock the new same-file bridge-bypass contract
+
+## 2026-03-14
+
+- Landed the first ACES semantic-highlighting performance tranche without changing semantic correctness, bridge meaning, or preprocess truth:
+  - added `worker/resolver/semantic-tokens/classification-session.ts` as a request-local semantic-token classification-session cache over routed context, lexical word info, primary targets, visible identifier candidates, binding lookups, and call-resolution lookups
+  - moved duplicated routing heuristics into `worker/router/context-heuristics.ts` and taught scanner output to carry minimal context hints (`preprocessor`, `typePositionCandidate`, `memberAccessCandidate`) so later passes can skip obviously ineligible expensive work
+  - reordered semantic-token resolution to a cheap-first pipeline where declarations, semantic uses, directive macros, and cheap type fallback finalize early, and only unresolved ordinary identifiers continue into expensive primary-target / binding / call classification
+  - added internal semantic-token phase tracing behind `svv2Trace=1` for:
+    - `semantic-scan-ready`
+    - `semantic-cheap-classification-ready`
+    - `semantic-expensive-classification-ready`
+    - `semantic-finalize-ready`
+  - validation:
+    - `node tools/checks/check-intellisense-v2.mjs`
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `node tools/checks/check-ls-worker.mjs`
+    - `pnpm build`
+    - `pnpm exec astro check`
+  - runtime measurement on cold-open `<CORE>/ShaderLibrary/ACES.hlsl` improved `visible-presentation-semantic-ready` from the previous ~`51.7s` baseline to about `30.9s`
+  - the tranche is a meaningful reduction, but not the full target; if later evidence still shows ACES-class files dominated by semantic-token expensive classification, treat that as a second deferred hot-path tranche rather than reopening correctness shortcuts

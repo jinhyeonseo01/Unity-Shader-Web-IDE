@@ -1,9 +1,9 @@
 import type { ViewerV2SemanticTokens, ViewerV2Symbol } from "../../types";
+import { traceRuntime } from "../../runtime-trace";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { createQueryEngine, type QueryEngine } from "../semantic/query-engine";
 import { getLexicalContextAtPosition } from "../semantic/text-mask";
-import { resolveIdentifierBinding } from "./type-resolver";
 import { WeightedTokenAccumulator } from "./semantic-tokens/accumulator";
 import {
   classifyBindingFallbackToken,
@@ -14,6 +14,10 @@ import {
   classifySemanticUseTarget,
   shouldAttemptResolvedTypeClassification,
 } from "./semantic-tokens/classification";
+import {
+  createSemanticTokenClassificationSession,
+  type SemanticTokenClassificationSession,
+} from "./semantic-tokens/classification-session";
 import { TOKEN_MODIFIERS, TOKEN_TYPES, PRECEDENCE, type ScannedToken, type WeightedToken } from "./semantic-tokens/model";
 import { scanDocumentTokens } from "./semantic-tokens/scanner";
 import {
@@ -59,12 +63,13 @@ type TypeFallbackStageParams = {
   knownTypeNames: ReadonlySet<string>;
   knownStructTypeNames: ReadonlySet<string>;
   knownAliasLikeTypeNames: ReadonlySet<string>;
+  session: SemanticTokenClassificationSession;
   addToken: TokenSink;
   attachBranchModifier: BranchModifierFn;
 };
 
 type ResolvedTypeStageParams = {
-  engine: QueryEngine;
+  session: SemanticTokenClassificationSession;
   scannedTokens: ScannedToken[];
   knownTypeNames: ReadonlySet<string>;
   addToken: TokenSink;
@@ -72,7 +77,7 @@ type ResolvedTypeStageParams = {
 };
 
 type BindingStageParams = {
-  engine: QueryEngine;
+  session: SemanticTokenClassificationSession;
   scannedTokens: ScannedToken[];
   addToken: TokenSink;
   attachBranchModifier: BranchModifierFn;
@@ -174,27 +179,19 @@ function applyMacroHighlightTokens(params: MacroStageParams): void {
 }
 
 function applyResolvedTypeTokens(params: ResolvedTypeStageParams): void {
-  const { engine, scannedTokens, knownTypeNames, addToken, attachBranchModifier } = params;
-  const primaryTargetCache = new Map<string, ViewerV2Symbol | null>();
+  const { session, scannedTokens, knownTypeNames, addToken, attachBranchModifier } = params;
 
   for (const token of scannedTokens) {
-    if (token.callLike) continue;
-    const position = { line: token.line, col: token.startCol + 1 };
-    const context = engine.getContext(position);
+    if (token.callLike || token.memberAccessCandidate || session.isTokenFinalized(token)) continue;
+    const contextKind = token.typePositionCandidate ? null : session.getContext(token).kind;
     if (!shouldAttemptResolvedTypeClassification({
-      contextKind: context.kind,
+      typePositionCandidate: token.typePositionCandidate,
+      contextKind,
       hint: token.hint,
       lowered: token.lowered,
       knownTypeNames,
     })) continue;
-    const cacheKey = `${token.line}:${token.startCol}:${token.name}`;
-    let primaryTarget = primaryTargetCache.get(cacheKey) || null;
-    if (!primaryTargetCache.has(cacheKey)) {
-      const resolved = engine.resolvePrimaryTargetAtPosition(position, token.name);
-      primaryTarget = resolved.kind === "symbol" ? resolved.symbol : null;
-      primaryTargetCache.set(cacheKey, primaryTarget);
-    }
-    const tokenType = classifyResolvedTypeTarget(primaryTarget);
+    const tokenType = classifyResolvedTypeTarget(session.getPrimaryTarget(token));
     if (!tokenType) continue;
     addToken({
       line: token.line,
@@ -204,6 +201,7 @@ function applyResolvedTypeTokens(params: ResolvedTypeStageParams): void {
       tokenModifiers: attachBranchModifier(token.line, []),
       precedence: PRECEDENCE.read,
     });
+    session.markTokenFinalized(token);
   }
 }
 
@@ -213,6 +211,7 @@ function applyTypeFallbackTokens(params: TypeFallbackStageParams): void {
     knownTypeNames,
     knownStructTypeNames,
     knownAliasLikeTypeNames,
+    session,
     addToken,
     attachBranchModifier,
   } = params;
@@ -234,24 +233,19 @@ function applyTypeFallbackTokens(params: TypeFallbackStageParams): void {
       tokenModifiers: attachBranchModifier(token.line, []),
       precedence: PRECEDENCE.member,
     });
+    if (token.typePositionCandidate || token.hint === "type") {
+      session.markTokenFinalized(token);
+    }
   }
 }
 
 function applyBindingClassificationTokens(params: BindingStageParams): void {
-  const { engine, scannedTokens, addToken, attachBranchModifier } = params;
-  const bindingDeclKindCache = new Map<string, string | null>();
-  const callResolutionCache = new Map<string, ReturnType<QueryEngine["resolveCall"]>>();
-  const callDefinitionCache = new Map<string, boolean>();
-  const { identifierResolverContext } = engine.requestContext;
+  const { session, scannedTokens, addToken, attachBranchModifier } = params;
 
   for (const token of scannedTokens) {
+    if (session.isTokenFinalized(token)) continue;
     if (token.callLike) {
-      const callKey = `${token.line}:${token.endCol}`;
-      let callResolution = callResolutionCache.get(callKey);
-      if (callResolution === undefined) {
-        callResolution = engine.resolveCall({ line: token.line, col: token.endCol + 1 });
-        callResolutionCache.set(callKey, callResolution);
-      }
+      const callResolution = session.resolveCall(token);
       if (callResolution?.best && callResolution.call.name === token.name) {
         addToken({
           line: token.line,
@@ -261,23 +255,11 @@ function applyBindingClassificationTokens(params: BindingStageParams): void {
           tokenModifiers: attachBranchModifier(token.line, []),
           precedence: PRECEDENCE.call,
         });
+        session.markTokenFinalized(token);
         continue;
       }
 
-      const callDefKey = `${token.line}:${token.startCol}:${token.name}`;
-      let hasCallableDefinition = callDefinitionCache.get(callDefKey);
-      if (hasCallableDefinition === undefined) {
-        const callableDefinitions = engine.resolveIdentifierCandidates(
-          { line: token.line, col: token.startCol + 1 },
-          token.name,
-        );
-        hasCallableDefinition = callableDefinitions.some((candidate) => (
-          (candidate.kind === "function" || candidate.kind === "intrinsic")
-          && candidate.name === token.name
-        ));
-        callDefinitionCache.set(callDefKey, hasCallableDefinition);
-      }
-      if (hasCallableDefinition) {
+      if (session.hasCallableDefinition(token)) {
         addToken({
           line: token.line,
           startCol: token.startCol,
@@ -286,21 +268,14 @@ function applyBindingClassificationTokens(params: BindingStageParams): void {
           tokenModifiers: attachBranchModifier(token.line, []),
           precedence: PRECEDENCE.call,
         });
+        session.markTokenFinalized(token);
       }
       // Promotion-only rule for call-like identifiers:
       // if call resolution fails, do not downgrade to variable/type via binding fallback.
       continue;
     }
 
-    const bindingKey = `${token.line}:${token.name}`;
-    let declKind: string | null = null;
-    if (bindingDeclKindCache.has(bindingKey)) {
-      declKind = bindingDeclKindCache.get(bindingKey) || null;
-    } else {
-      declKind = resolveIdentifierBinding(engine.requestContext, token.name, token.line, identifierResolverContext).binding?.declKind || null;
-      bindingDeclKindCache.set(bindingKey, declKind);
-    }
-    const tokenType = classifyBindingFallbackToken(declKind);
+    const tokenType = classifyBindingFallbackToken(session.getBindingDeclKind(token));
     if (!tokenType) continue;
     addToken({
       line: token.line,
@@ -310,6 +285,7 @@ function applyBindingClassificationTokens(params: BindingStageParams): void {
       tokenModifiers: attachBranchModifier(token.line, []),
       precedence: tokenType === "function" ? PRECEDENCE.call : PRECEDENCE.read,
     });
+    session.markTokenFinalized(token);
   }
 }
 
@@ -318,6 +294,7 @@ export async function resolveSemanticTokens(
   fileId: string,
   control?: RequestControl,
 ): Promise<ViewerV2SemanticTokens> {
+  const requestStartedAt = performance.now();
   control?.throwIfCanceled("semantic-tokens:start");
   const engine = await createQueryEngine(store, fileId, control);
   if (!engine) {
@@ -328,6 +305,7 @@ export async function resolveSemanticTokens(
     };
   }
   await control?.yieldCheckpoint("semantic-tokens:engine-ready");
+  const session = createSemanticTokenClassificationSession(engine);
   const doc = engine.doc;
   const { mergedSemanticContext } = engine.requestContext;
   const lexicalSet = store.getLexicalSet();
@@ -380,7 +358,15 @@ export async function resolveSemanticTokens(
     lexicalSet,
     isMaskedByLexicalContext,
   });
-  await control?.yieldCheckpoint("semantic-tokens:scan-ready");
+  traceRuntime("ls-worker", "semantic-token-phase", {
+    fileId,
+    degradedMode: doc.degradedMode,
+    phase: "scan-ready",
+    scannedTokenCount: scannedTokens.length,
+    preprocessorTokenCount: preprocessorTokens.length,
+    elapsedMs: Number((performance.now() - requestStartedAt).toFixed(2)),
+  });
+  await control?.yieldCheckpoint("semantic-tokens:semantic-scan-ready");
 
   applyDeclarationTokens({
     doc,
@@ -407,18 +393,10 @@ export async function resolveSemanticTokens(
       attachBranchModifier,
     });
   }
-  await control?.yieldCheckpoint("semantic-tokens:semantic-pass");
   applyMacroHighlightTokens({
     scannedTokens,
     preprocessorTokens,
     knownMacroNames,
-    addToken,
-    attachBranchModifier,
-  });
-  applyResolvedTypeTokens({
-    engine,
-    scannedTokens,
-    knownTypeNames,
     addToken,
     attachBranchModifier,
   });
@@ -427,22 +405,53 @@ export async function resolveSemanticTokens(
     knownTypeNames,
     knownStructTypeNames,
     knownAliasLikeTypeNames,
+    session,
     addToken,
     attachBranchModifier,
   });
-  await control?.yieldCheckpoint("semantic-tokens:macro-type-pass");
+  traceRuntime("ls-worker", "semantic-token-phase", {
+    fileId,
+    degradedMode: doc.degradedMode,
+    phase: "cheap-classification-ready",
+    tokenCount: accumulator.size(),
+    elapsedMs: Number((performance.now() - requestStartedAt).toFixed(2)),
+  });
+  await control?.yieldCheckpoint("semantic-tokens:cheap-classification-ready");
+  applyResolvedTypeTokens({
+    session,
+    scannedTokens,
+    knownTypeNames,
+    addToken,
+    attachBranchModifier,
+  });
   applyBindingClassificationTokens({
-    engine,
+    session,
     scannedTokens,
     addToken,
     attachBranchModifier,
   });
-  await control?.yieldCheckpoint("semantic-tokens:binding-pass");
+  traceRuntime("ls-worker", "semantic-token-phase", {
+    fileId,
+    degradedMode: doc.degradedMode,
+    phase: "expensive-classification-ready",
+    tokenCount: accumulator.size(),
+    elapsedMs: Number((performance.now() - requestStartedAt).toFixed(2)),
+  });
+  await control?.yieldCheckpoint("semantic-tokens:semantic-expensive-classification-ready");
   control?.throwIfCanceled("semantic-tokens:finalize");
+  const tokens = accumulator.toSortedTokens();
+  traceRuntime("ls-worker", "semantic-token-phase", {
+    fileId,
+    degradedMode: doc.degradedMode,
+    phase: "finalize-ready",
+    tokenCount: tokens.length,
+    elapsedMs: Number((performance.now() - requestStartedAt).toFixed(2)),
+  });
+  await control?.yieldCheckpoint("semantic-tokens:finalize-ready");
 
   return {
     tokenTypes: [...TOKEN_TYPES],
     tokenModifiers: [...TOKEN_MODIFIERS],
-    tokens: accumulator.toSortedTokens(),
+    tokens,
   };
 }

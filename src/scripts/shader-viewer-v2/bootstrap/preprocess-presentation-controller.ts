@@ -239,6 +239,7 @@ export function createPreprocessPresentationController(
     docVersion: number;
     stage: Exclude<VisiblePreprocessPresentationStage, "fast">;
   }): Promise<void> {
+    const commitStartedAt = performance.now();
     const visibleState = state.visiblePreprocessPresentationState;
     if (!visibleState || visibleState.fileId !== params.fileId || state.documentState.currentFileId !== params.fileId) {
       traceRuntime("highlight", "visible-presentation-drop-stale", {
@@ -251,10 +252,60 @@ export function createPreprocessPresentationController(
       return;
     }
     const epoch = visibleState.epoch;
+    traceRuntime("highlight", "visible-presentation-commit-start", {
+      epoch,
+      fileId: params.fileId,
+      analysisKey: params.analysisKey,
+      docVersion: params.docVersion,
+      stage: params.stage,
+    });
+    let semanticElapsedMs = 0;
+    let inactiveRangesElapsedMs = 0;
     const [semanticPayload, inactiveRangesPayload] = await Promise.all([
-      requestSemanticTokensForFile(params.fileId),
-      requestInactiveBranchRangesForFile(params.fileId),
+      (async () => {
+        const semanticStartedAt = performance.now();
+        const payload = await requestSemanticTokensForFile(params.fileId);
+        semanticElapsedMs = Math.round((performance.now() - semanticStartedAt) * 10) / 10;
+        traceRuntime("highlight", "visible-presentation-semantic-ready", {
+          epoch,
+          fileId: params.fileId,
+          analysisKey: params.analysisKey,
+          docVersion: params.docVersion,
+          stage: params.stage,
+          semanticElapsedMs,
+          hasPayload: !!payload,
+        });
+        return payload;
+      })(),
+      (async () => {
+        const inactiveRangesStartedAt = performance.now();
+        const payload = await requestInactiveBranchRangesForFile(params.fileId);
+        inactiveRangesElapsedMs = Math.round((performance.now() - inactiveRangesStartedAt) * 10) / 10;
+        traceRuntime("highlight", "visible-presentation-inactive-ranges-ready", {
+          epoch,
+          fileId: params.fileId,
+          analysisKey: params.analysisKey,
+          docVersion: params.docVersion,
+          stage: params.stage,
+          inactiveRangesElapsedMs,
+          hasPayload: !!payload,
+          inactiveRangeCount: payload?.ranges.length || 0,
+        });
+        return payload;
+      })(),
     ]);
+    traceRuntime("highlight", "visible-presentation-payloads-ready", {
+      epoch,
+      fileId: params.fileId,
+      analysisKey: params.analysisKey,
+      docVersion: params.docVersion,
+      stage: params.stage,
+      semanticElapsedMs,
+      inactiveRangesElapsedMs,
+      payloadElapsedMs: Math.round((performance.now() - commitStartedAt) * 10) / 10,
+      hasSemanticPayload: !!semanticPayload,
+      hasInactiveRangesPayload: !!inactiveRangesPayload,
+    });
     const currentVisibleState = state.visiblePreprocessPresentationState;
     const currentVersion = getTrackedModelVersion(state, params.fileId);
     const currentAnalysisKey = buildHighlightAnalysisWarmupKey(state, params.fileId);
@@ -296,6 +347,9 @@ export function createPreprocessPresentationController(
       analysisKey: params.analysisKey,
       docVersion: params.docVersion,
       stage: params.stage,
+      semanticElapsedMs,
+      inactiveRangesElapsedMs,
+      commitElapsedMs: Math.round((performance.now() - commitStartedAt) * 10) / 10,
       tokenCount: semanticPayload.tokens.length,
       inactiveRangeCount: inactiveRangesPayload?.ranges.length || 0,
     });
@@ -320,6 +374,9 @@ export function createPreprocessPresentationController(
       analysisKey: params.analysisKey,
       docVersion: params.docVersion,
       stage: params.stage,
+      semanticElapsedMs,
+      inactiveRangesElapsedMs,
+      commitElapsedMs: Math.round((performance.now() - commitStartedAt) * 10) / 10,
     });
     deps.refreshSemanticTokensForActiveModel(state);
   }

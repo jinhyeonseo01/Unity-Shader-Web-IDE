@@ -23,12 +23,14 @@ export function classifyResolvedTypeTarget(symbol: ViewerV2Symbol | null): "stru
 }
 
 export function shouldAttemptResolvedTypeClassification(params: {
-  contextKind: string;
+  typePositionCandidate: boolean;
+  contextKind?: string | null;
   hint: SemanticTokenHint;
   lowered: string;
   knownTypeNames: ReadonlySet<string>;
 }): boolean {
-  return params.contextKind === "TypePos"
+  return params.typePositionCandidate
+    || params.contextKind === "TypePos"
     || params.hint === "type"
     || params.knownTypeNames.has(params.lowered);
 }

@@ -24,6 +24,10 @@ export class WeightedTokenAccumulator {
     }
   }
 
+  size(): number {
+    return this.tokensByStart.size;
+  }
+
   toSortedTokens(): ViewerV2SemanticToken[] {
     return [...this.tokensByStart.values()]
       .sort((a, b) => {

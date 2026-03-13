@@ -1,5 +1,6 @@
 import type { DocumentIndex } from "../types";
 import { getLexicalContextAtPosition } from "../semantic/text-mask";
+import { inferMemberExpressionFromLeftText, isLikelyTypePositionContext } from "./context-heuristics";
 
 export type QueryContextKind =
   | "Comment"
@@ -44,17 +45,6 @@ function includeLiteralAtCursor(
   return { literal: literal.trim() };
 }
 
-function isLikelyTypePosition(left: string, right: string): boolean {
-  const trimmed = left.trimEnd();
-  if (!trimmed) return true;
-  if (/:\s*[A-Za-z_0-9]*$/.test(trimmed)) return true;
-  // Avoid misrouting call-sites/member chains as type completion context.
-  if (/^\s*[\(\.\[]/.test(right.trimStart())) return false;
-  if (/\b(?:const|static|uniform|in|out|inout|precise|volatile)\s+[A-Za-z_0-9]*$/i.test(trimmed)) return true;
-  if (/[,(]\s*(?:const|in|out|inout|uniform|precise|volatile)?\s*[A-Za-z_0-9]*$/i.test(trimmed)) return true;
-  return false;
-}
-
 export function routeQueryContext(
   doc: DocumentIndex,
   position: { line: number; col: number },
@@ -92,19 +82,19 @@ export function routeQueryContext(
     return { kind: "SemanticSlot", lineText, leftText, activePrefix };
   }
 
-  const memberMatch = /([A-Za-z_][A-Za-z0-9_.\[\]()]*)\.\s*[A-Za-z0-9_]*$/.exec(leftText);
-  if (memberMatch) {
+  const memberExpression = inferMemberExpressionFromLeftText(leftText);
+  if (memberExpression) {
     return {
       kind: "MemberAccess",
       lineText,
       leftText,
       activePrefix,
-      memberExpression: memberMatch[1],
+      memberExpression,
     };
   }
 
   return {
-    kind: isLikelyTypePosition(leftText, lineText.slice(safeCol - 1)) ? "TypePos" : "ValuePos",
+    kind: isLikelyTypePositionContext(leftText, lineText.slice(safeCol - 1)) ? "TypePos" : "ValuePos",
     lineText,
     leftText,
     activePrefix,

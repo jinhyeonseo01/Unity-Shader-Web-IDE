@@ -325,6 +325,7 @@ export function createPreciseSnapshotSyncController(
     const discoveredAugmentTargets = new Set(
       warmupPlan.targetFileIds.filter((targetFileId) => !directTargets.has(targetFileId)),
     );
+    const stageAStartedAt = performance.now();
     const capturedSnapshot = await deps.captureLiveModelSnapshot(state, fileId);
     const baseSnapshot: LSDocumentSnapshot = {
       source: capturedSnapshot.source,
@@ -336,6 +337,14 @@ export function createPreciseSnapshotSyncController(
       version: baseSnapshot.version,
       sourceLength: baseSnapshot.source.length,
     });
+    traceRuntime("highlight", "precise-warmup-stage-a-snapshot-captured", {
+      fileId,
+      analysisKey,
+      version: baseSnapshot.version,
+      sourceLength: baseSnapshot.source.length,
+      stageAElapsedMs: Math.round((performance.now() - stageAStartedAt) * 10) / 10,
+      totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+    });
     if (shouldAbortBestEffortWarmup()) {
       abortBestEffortWarmup("snapshot-ready");
       return;
@@ -343,6 +352,7 @@ export function createPreciseSnapshotSyncController(
     if (buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey) {
       return;
     }
+    const syncLsStartedAt = performance.now();
     await deps.syncDocumentToWorkerTarget(
       state,
       {
@@ -359,6 +369,15 @@ export function createPreciseSnapshotSyncController(
         force: true,
       },
     );
+    traceRuntime("highlight", "precise-warmup-stage-a-sync-ls-complete", {
+      fileId,
+      analysisKey,
+      version: baseSnapshot.version,
+      stageAElapsedMs: Math.round((performance.now() - stageAStartedAt) * 10) / 10,
+      syncElapsedMs: Math.round((performance.now() - syncLsStartedAt) * 10) / 10,
+      totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+    });
+    const syncPreciseWorkerStartedAt = performance.now();
     await deps.syncDocumentToWorkerTarget(
       state,
       {
@@ -376,6 +395,14 @@ export function createPreciseSnapshotSyncController(
         force: true,
       },
     );
+    traceRuntime("highlight", "precise-warmup-stage-a-sync-precise-worker-complete", {
+      fileId,
+      analysisKey,
+      version: baseSnapshot.version,
+      stageAElapsedMs: Math.round((performance.now() - stageAStartedAt) * 10) / 10,
+      syncElapsedMs: Math.round((performance.now() - syncPreciseWorkerStartedAt) * 10) / 10,
+      totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+    });
     traceRuntime("highlight", "precise-warmup-stage-a-complete", {
       fileId,
       analysisKey,

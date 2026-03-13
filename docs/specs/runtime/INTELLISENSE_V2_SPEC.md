@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-13
-spec_version: 70
+updated: 2026-03-14
+spec_version: 71
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -830,6 +830,16 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - `type` / `struct` positions may use stronger fallback from merged semantic type truth
   - conditional directive identifiers may use merged macro truth and then `UPPER_SNAKE_CASE` fallback
   - `function` / `variable` / `property` remain semantic-backed or binding-backed only
+- Semantic-token resolution now runs through a request-local classification session instead of repeatedly re-querying the shared semantic core for every later pass:
+  - cache ownership is request-scoped only and must not persist across semantic-token requests
+  - the session may memoize:
+    - routed query context by token position
+    - lexical word info by token position
+    - visible symbol candidates by identifier name / token identity
+    - visible binding resolution by identifier name / token identity
+    - primary-target lookup by token position
+    - binding / call / callable-definition resolution by token identity
+  - this cache layer exists only to remove duplicate work; it must not introduce new winner-selection rules that differ from hover/F12/diagnostics
 - Resolver/classification rules:
   - use include-reachable symbol visibility, not document-local-only lookup
   - prefer binding-backed use-site classes where available
@@ -839,11 +849,15 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - `struct` remains preferred over generic `type` when both fallback classes apply
   - declaration-stage tokens remain the single source for declaration highlighting and must not be re-emitted as usage overlays
 - Resolver implementation constraints:
-  - flow remains deterministic: `scan -> declaration/use -> degraded(optional) -> macro -> resolved type-position -> type fallback -> binding overlays -> weighted merge`
+  - flow remains deterministic and cheap-first: `scan -> declaration/use -> degraded(optional) -> macro -> cheap type fallback -> expensive resolved type-position -> expensive binding/call overlays -> weighted merge`
   - conflict merge keys by `line + startCol`, then resolves by precedence and longer-token tie-break
   - conditional directive fallback identifier scanning stays enabled so parser token omissions do not drop semantic macro highlighting
+  - scanner output may carry minimal context hints (`preprocessor`, `typePositionCandidate`, `memberAccessCandidate`, parser hints) so later passes can skip expensive routing on obviously non-eligible tokens
   - hot path should preprocess identifier tokens once per request and reuse that list for later classification passes
   - binding-backed classification must keep using request-context-backed resolver state so semantic tokens, diagnostics, completion, and definition do not drift
+  - expensive semantic-token passes must be unresolved-only:
+    - declaration/macro/type-position tokens that are already finalized in an earlier cheap pass must not run through later interactive-grade binding/call resolution
+    - unresolved ordinary identifiers are the only tokens allowed onto the most expensive query-engine-backed passes
 - Main-thread semantic-token consumption rules:
   - provider responses must be rejected on stale `projectConfigEpoch + modelVersion`
   - prepared visible-current-file semantic-token packages must also be rejected if `projectConfigEpoch` changed before consumption
@@ -873,6 +887,11 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
 - Include-reachable symbol-set builders (type/macro/function) should iterate by reachable file ids using file-index maps, not full-domain scans.
 - Caches for reachable name sets must be keyed by document identity (`doc.version`, `doc.ast.sourceHash`), current project/include revision, and open include document identities so speedups never bypass accuracy after edits or project reconfiguration.
 - Per-request IntelliSense context should own lazy memo tables for scope-chain lookup, type-ref lookup, function lookup, and struct field/member lookup so shared helpers do not rebuild the same include-aware state independently.
+- Semantic-token requests should additionally own one request-local classification session that:
+  - caches token-position routing and lexical context
+  - caches repeated name-based candidate/binding lookups
+  - caches repeated primary-target / call-resolution lookups for token identities
+  - is discarded after the single semantic-token request completes
 - Diagnostics hot-path helpers should reuse doc-version-scoped inputs (`maskedLines`, semantic-line sets) and per-run identifier-resolution results for repeated undefined-symbol checks.
 - Include graph resolution in query/preprocess hot paths should use prebuilt lookup maps (`byLiteral`, `byLine`, `range`) scoped by source file, not repeated full includeGraph scans.
 - Transitive include-target closure should use memoized BFS per source file and invalidate on include graph updates.
@@ -888,6 +907,12 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - precise-mode progress accounting based on uncached composite include-visit/evaluation entries, throttled before notifying the main thread
 - Index tab symbol search should use kind-bucketed candidate sets plus prefix-narrowing query cache to avoid full-entry rescans on every keystroke.
 - Index tab kind-select options should be cached and re-rendered only when the option set (or locale) changes, not on every search input event.
+- When `svv2Trace=1` is enabled, semantic-token preparation should expose phase-level internal timing at minimum for:
+  - scan
+  - cheap classification
+  - expensive classification
+  - finalize
+  These phases are internal diagnostics only and must not change public worker/protocol contracts.
 
 ### 10.6 Editor Context Menu Positioning
 

@@ -1,5 +1,5 @@
 ---
-updated: 2026-03-13
+updated: 2026-03-14
 status: ready
 ---
 
@@ -444,6 +444,15 @@ status: ready
   - runtime/product TypeScript drift across `reference-graph`, `bootstrap`, highlight macro controls, bridge host-context helpers, typed layout text, and workspace runtime transfer/controller paths was recovered without changing public behavior
   - synthetic fixture/check harness drift across LS worker, precise worker, project-symbol hydration, symbol-index loader, and model-lifecycle fixtures was recovered so the runtime contracts under test match the current product types again
   - the current `pnpm exec astro check` result is `0 errors`, `0 warnings`, and hints only, so future runtime tranches can treat Astro typecheck as a trustworthy baseline gate again
+- ACES semantic-token preparation now has a dedicated request-local optimization layer instead of repeatedly consuming the shared semantic core through duplicate expensive passes:
+  - semantic-token resolver now creates one request-local classification session that memoizes routed context, lexical word info, primary targets, identifier candidates, binding lookups, and call-resolution lookups only for the lifetime of one semantic-token request
+  - semantic-token classification order is now explicitly cheap-first and unresolved-only on expensive paths:
+    - declarations / semantic uses / directive macros / cheap type fallback first
+    - only unresolved ordinary identifiers continue into expensive primary-target and binding/call classification
+  - scanner output now carries minimal routing hints (`preprocessor`, `typePositionCandidate`, `memberAccessCandidate`) so later passes can skip obviously ineligible tokens without weakening semantic truth
+  - runtime trace now exposes semantic-token internal phases (`scan`, `cheap classification`, `expensive classification`, `finalize`) behind `svv2Trace=1`
+  - current ACES cold-open measurement improved `visible-presentation-semantic-ready` from the previous ~`51.7s` baseline to about `30.9s`
+  - that is a meaningful improvement, but not yet the full target reduction; semantic-token expensive classification is still a major hot path on ACES-class files
 
 ## Next Execution Point
 
@@ -453,6 +462,7 @@ status: ready
 2. Choose the next real structural/runtime-quality tranche from the remaining deferred backlog:
    - post-hardening symbol-identity reassessment
    - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
+   - a second semantic-token performance tranche only if ACES-class traces still justify attacking the remaining expensive-classification/query-engine consumer hot path
 3. Keep the stable public contracts unchanged while that next tranche is selected:
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact

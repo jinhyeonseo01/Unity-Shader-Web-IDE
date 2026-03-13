@@ -1,8 +1,8 @@
 ---
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
-updated: 2026-03-13
-spec_version: 25
+updated: 2026-03-14
+spec_version: 26
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -222,6 +222,10 @@ flowchart TD
 - That merged semantic context is semantic-core state only:
   - it may enrich semantic tokens and diagnostics
   - it must not trigger strict navigation gates, bridge safe-query fallback, or replay/retry orchestration
+- Semantic-token performance optimizations must stay consumer-local:
+  - request-local classification-session caches are allowed
+  - cross-request stale replay is not
+  - semantic-token optimization must not bypass preprocess truth, merged semantic context, or bridge/direct-macro parity
 
 ## 6. Fast Local Mode
 
@@ -583,6 +587,7 @@ sequenceDiagram
   - applied analysis overlay documents/symbols
   - bridge overlay `extraMacros`
 - This keeps macro/type highlighting and diagnostics aligned with actual preprocess truth and the currently applied overlay.
+- Semantic-token classification may use a request-local classification session to consume that shared truth more efficiently, but it must not invent a second semantic truth separate from diagnostics or interactive queries.
 
 ## 10. Invariants
 
@@ -633,6 +638,10 @@ Expected structure:
     - current file source hash
     - include-graph revision
     - open-document-content revision
+- semantic-token preparation should remain cheap-first and unresolved-only on expensive paths:
+  - scanner output may carry minimal context hints that reduce later routing cost
+  - declaration/macro/cheap type classification should finalize eligible tokens before any expensive binding/call/primary-target pass
+  - request-local caches may memoize repeated context-routing, candidate lookup, binding lookup, and primary-target queries within one semantic-token request only
 - recursive include progress should count uncached composite evaluation visits, not every cache hit
 - progress notifications should be throttled before being posted to the main thread
 - progress notifications may also carry a stage id describing the current precise-preprocess phase:
@@ -643,6 +652,12 @@ Expected structure:
   - composite compute
   - persisted writeback
 - visible busy/queued preprocess popup cards should consume that stage id and update their detail text in place a few times per second so the user can see that precise analysis is still advancing
+- when runtime trace is enabled, semantic-token preparation should also emit internal phase checkpoints for:
+  - `semantic-scan-ready`
+  - `semantic-cheap-classification-ready`
+  - `semantic-expensive-classification-ready`
+  - `semantic-finalize-ready`
+  so large-file profiling can separate semantic-token hot paths from preprocess/root-ready latency
 - guard-expression merging should avoid per-line full-stack recomputation when the conditional stack has not changed
 
 Practical goal:

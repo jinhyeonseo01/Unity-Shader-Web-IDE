@@ -1,4 +1,5 @@
 import type { DocumentIndex } from "../../types";
+import { inferMemberExpressionFromLeftText, isLikelyTypePositionContext } from "../../router/context-heuristics";
 import type { ScannedToken } from "./model";
 import {
   IDENTIFIER_PATTERN,
@@ -27,6 +28,42 @@ function scannedTokenIdentity(line: number, startCol: number, length: number, na
   return `${line}:${startCol}:${length}:${name}`;
 }
 
+function createScannedToken(params: {
+  name: string;
+  lowered: string;
+  line: number;
+  startCol: number;
+  endCol: number;
+  length: number;
+  hint: ScannedToken["hint"];
+  lineText: string;
+  preprocessor: boolean;
+  lines: string[];
+}): ScannedToken {
+  const leftText = params.lineText.slice(0, params.startCol - 1);
+  const rightText = params.lineText.slice(params.startCol - 1);
+  return {
+    name: params.name,
+    lowered: params.lowered,
+    line: params.line,
+    startCol: params.startCol,
+    endCol: params.endCol,
+    length: params.length,
+    hint: params.hint,
+    lineText: params.lineText,
+    preprocessor: params.preprocessor,
+    typePositionCandidate: !params.preprocessor && isLikelyTypePositionContext(leftText, rightText),
+    memberAccessCandidate: !params.preprocessor && !!inferMemberExpressionFromLeftText(leftText),
+    callLike: !params.preprocessor && isLikelyFunctionCallToken(
+      params.lines,
+      params.line,
+      params.startCol,
+      params.length,
+      params.endCol,
+    ),
+  };
+}
+
 export function scanDocumentTokens(input: ScannerInput): ScannerResult {
   const { doc, lexicalSet, isMaskedByLexicalContext } = input;
   const scannedTokens: ScannedToken[] = [];
@@ -44,8 +81,9 @@ export function scanDocumentTokens(input: ScannerInput): ScannerResult {
     );
     if (!clamped) continue;
     const endCol = clamped.startCol + clamped.length;
-    const created = (isPreprocessorLine(lineText) ? preprocessorTokens : scannedTokens);
-    created.push({
+    const preprocessor = isPreprocessorLine(lineText);
+    const created = (preprocessor ? preprocessorTokens : scannedTokens);
+    created.push(createScannedToken({
       name: token.name,
       lowered,
       line: token.line,
@@ -54,14 +92,9 @@ export function scanDocumentTokens(input: ScannerInput): ScannerResult {
       length: clamped.length,
       hint: token.hint,
       lineText,
-      callLike: isLikelyFunctionCallToken(
-        doc.lines,
-        token.line,
-        clamped.startCol,
-        clamped.length,
-        endCol,
-      ),
-    });
+      preprocessor,
+      lines: doc.lines,
+    }));
   }
 
   const existingScannedTokens = new Set<string>(
@@ -88,7 +121,7 @@ export function scanDocumentTokens(input: ScannerInput): ScannerResult {
       if (existingScannedTokens.has(tokenId)) continue;
       existingScannedTokens.add(tokenId);
       const endCol = startCol + length;
-      scannedTokens.push({
+      scannedTokens.push(createScannedToken({
         name,
         lowered,
         line: lineNo,
@@ -97,14 +130,9 @@ export function scanDocumentTokens(input: ScannerInput): ScannerResult {
         length,
         hint: "value",
         lineText,
-        callLike: isLikelyFunctionCallToken(
-          doc.lines,
-          lineNo,
-          startCol,
-          length,
-          endCol,
-        ),
-      });
+        preprocessor: false,
+        lines: doc.lines,
+      }));
     }
   }
 
@@ -128,7 +156,7 @@ export function scanDocumentTokens(input: ScannerInput): ScannerResult {
       const tokenId = preprocessorTokenIdentity(lineNo, startCol, length, name);
       if (existingPreprocessorTokens.has(tokenId)) continue;
       existingPreprocessorTokens.add(tokenId);
-      preprocessorTokens.push({
+      preprocessorTokens.push(createScannedToken({
         name,
         lowered,
         line: lineNo,
@@ -137,8 +165,9 @@ export function scanDocumentTokens(input: ScannerInput): ScannerResult {
         length,
         hint: "macro",
         lineText,
-        callLike: false,
-      });
+        preprocessor: true,
+        lines: doc.lines,
+      }));
     }
   }
 

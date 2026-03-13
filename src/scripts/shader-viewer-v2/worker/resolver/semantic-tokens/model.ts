@@ -40,5 +40,8 @@ export type ScannedToken = {
   length: number;
   hint: SemanticTokenHint;
   lineText: string;
+  preprocessor: boolean;
+  typePositionCandidate: boolean;
+  memberAccessCandidate: boolean;
   callLike: boolean;
 };
