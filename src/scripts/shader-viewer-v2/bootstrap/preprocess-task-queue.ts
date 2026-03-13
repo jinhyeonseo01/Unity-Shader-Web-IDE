@@ -396,6 +396,7 @@ export function createPreprocessTaskQueueController(
       progressToken?: string | null;
       popupPolicy?: PreprocessBackgroundTaskPopupPolicy;
       force?: boolean;
+      forceRecompute?: boolean;
       demandCompleteness?: PreciseDemandCompletenessMode;
     },
   ): Promise<void> {
@@ -414,14 +415,18 @@ export function createPreprocessTaskQueueController(
       analysisKey,
       priority: options?.priority || PREPROCESS_TASK_PRIORITY_BACKGROUND,
       force: options?.force === true,
+      forceRecompute: options?.forceRecompute === true,
       popupPolicy: options?.popupPolicy || "none",
       demandCompleteness: options?.demandCompleteness || "best-effort",
     });
     const demandCompleteness = options?.demandCompleteness || "best-effort";
     if (
+      options?.forceRecompute !== true
+      && (
       demandCompleteness === "strict-complete"
         ? isStrictRootPreciseReadyForFile(state, fileId, analysisKey)
         : isPreciseAnalysisReadyForFile(state, fileId, analysisKey)
+      )
     ) {
       return Promise.resolve();
     }
@@ -467,6 +472,7 @@ export function createPreprocessTaskQueueController(
       includePrimeTargetCount: includePrimeDependencies.length,
       priority,
       demandCompleteness: task?.demandCompleteness || demandCompleteness,
+      forceRecompute: options?.forceRecompute === true,
       plannerMode: warmupPlan.plannerMode,
       plannerModeReason: warmupPlan.plannerModeReason,
       stickyAugmentTargetCount: warmupPlan.stickyAugmentTargetCount,

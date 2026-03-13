@@ -128,6 +128,7 @@ export function createHighlightPreprocessUi(
     const resetSettingsButton = state.layout.highlightSettingsResetSettingsEl;
     const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
     const popover = state.layout.highlightSettingsPopoverEl;
+    const macroSearchInput = state.layout.highlightSettingsMacroSearchInputEl;
 
     button.setAttribute("aria-expanded", isOpen ? "true" : "false");
     button.classList.toggle("is-active", isOpen);
@@ -170,6 +171,10 @@ export function createHighlightPreprocessUi(
     state.layout.highlightSettingsExportEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsImportEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsImportInputEl.disabled = state.highlightAnalysisBusy;
+    if (macroSearchInput.value !== state.highlightMacroSearchQuery) {
+      macroSearchInput.value = state.highlightMacroSearchQuery;
+    }
+    macroSearchInput.disabled = state.highlightAnalysisBusy;
     popover.classList.toggle("is-busy", state.highlightAnalysisBusy);
     popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
     state.root.dataset.preciseBranchTracking = preciseEnabled ? "true" : "false";
@@ -192,6 +197,9 @@ export function createHighlightPreprocessUi(
   const setPopoverOpen = (open: boolean) => {
     const nextOpen = !!open;
     const wasOpen = state.highlightSettingsPopoverOpen;
+    if (!nextOpen && wasOpen) {
+      state.highlightMacroSearchQuery = "";
+    }
     state.highlightSettingsPopoverOpen = nextOpen;
     syncUi();
     if (nextOpen) {
@@ -247,6 +255,12 @@ export function createHighlightPreprocessUi(
     state.layout.highlightSettingsMacroTabIndividualEl.addEventListener("click", (event) => {
       event.stopPropagation();
       callbacks.onSwitchHighlightSettingsMacroTab("individual");
+    });
+
+    state.layout.highlightSettingsMacroSearchInputEl.addEventListener("input", (event) => {
+      event.stopPropagation();
+      state.highlightMacroSearchQuery = state.layout.highlightSettingsMacroSearchInputEl.value;
+      syncUi();
     });
 
     state.layout.highlightSettingsGroupToggleEl.addEventListener("click", (event) => {

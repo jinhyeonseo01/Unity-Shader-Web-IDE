@@ -50,12 +50,22 @@ function findLineContaining(source: string, snippet: string): number {
 function expectLineState(
   preprocess: PreprocessState,
   lineNo: number,
-  expected: "active" | "inactive",
+  expected: "active" | "inactive" | "unknown",
   label: string,
 ): void {
   const state = preprocess.lineStates.get(lineNo);
   assert(state, `${label}: missing line state for ${lineNo}`);
   assert(state.branchState === expected, `${label}: expected line ${lineNo} to be ${expected}, got ${state.branchState}`);
+}
+
+function expectUnknownLineIsNeutral(
+  preprocess: PreprocessState,
+  lineNo: number,
+  label: string,
+): void {
+  expectLineState(preprocess, lineNo, "unknown", label);
+  assert(!preprocess.activeLines.has(lineNo), `${label}: unknown line ${lineNo} must not be active`);
+  assert(!preprocess.inactiveLines.has(lineNo), `${label}: unknown line ${lineNo} must not be inactive`);
 }
 
 function expectDefine(preprocess: PreprocessState, name: string): PreprocessActiveDefine {
@@ -354,6 +364,34 @@ const ACTUAL_DEMAND_CHILD_SOURCE = createSource([
   "#endif",
 ]);
 
+const INCLUDE_SENSITIVE_UNKNOWN_CHILD_SOURCE = createSource([
+  "#define X 1",
+]);
+
+const INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE = createSource([
+  "#include \"Helper.hlsl\"",
+  "#if !defined(X)",
+  "float includeSensitive = 1;",
+  "#else",
+  "float includeSensitive = 0;",
+  "#endif",
+]);
+
+const UNKNOWN_BRANCH_DEFINE_SOURCE = createSource([
+  "#include \"Helper.hlsl\"",
+  "#if !defined(X)",
+  "#define LEAKED_FAST_ONLY 1",
+  "float leakedFastOnly = 1;",
+  "#else",
+  "float leakedFastOnly = 0;",
+  "#endif",
+  "#if defined(LEAKED_FAST_ONLY)",
+  "float followupLeak = 1;",
+  "#else",
+  "float followupLeak = 0;",
+  "#endif",
+]);
+
 function testConditionalDirectiveLineTruth(): void {
   const preprocess = preprocessHlslSource({
     fileId: "Tests/ConditionalTruth.hlsl",
@@ -512,14 +550,59 @@ function testFastLocalPrecisionModeDoesNotPropagateIncludeDerivedDefines(): void
     externalDefines: ["_MAIN_LIGHT_SHADOWS_CASCADE"],
   });
   const activeElifLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)");
+  const activeBodyLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "float4 shadowCoord = 1;");
   const elseLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "#else");
+  const elseBodyLine = findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "float4 shadowCoord = 2;");
 
   assert(
     !preprocess.activeDefineTable.has("MAIN_LIGHT_CALCULATE_SHADOWS"),
     "fast local preprocess must not materialize include-derived MAIN_LIGHT_CALCULATE_SHADOWS",
   );
-  expectLineState(preprocess, activeElifLine, "inactive", "fast-local-include-derived-elif");
-  expectLineState(preprocess, elseLine, "active", "fast-local-include-derived-else");
+  expectLineState(preprocess, findLineContaining(INCLUDE_DERIVED_DEFINE_PARENT_SOURCE, "#if 0"), "inactive", "fast-local-include-derived-if");
+  expectUnknownLineIsNeutral(preprocess, activeElifLine, "fast-local-include-derived-elif");
+  expectUnknownLineIsNeutral(preprocess, activeBodyLine, "fast-local-include-derived-body");
+  expectUnknownLineIsNeutral(preprocess, elseLine, "fast-local-include-derived-else");
+  expectUnknownLineIsNeutral(preprocess, elseBodyLine, "fast-local-include-derived-else-body");
+}
+
+function testFastIncludeSensitiveConditionalsStayUnknown(): void {
+  const childFileId = "Tests/Helper.hlsl";
+  const parentFileId = "Tests/IncludeSensitive.hlsl";
+  const includeGraph = [createIncludeEdge(parentFileId, childFileId, 1, "Helper.hlsl")];
+  const preprocess = preprocessHlslSource({
+    fileId: parentFileId,
+    source: INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE,
+    includeGraph,
+  });
+  const ifLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "#if !defined(X)");
+  const bodyLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "float includeSensitive = 1;");
+  const elseLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "#else");
+  const elseBodyLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "float includeSensitive = 0;");
+
+  expectUnknownLineIsNeutral(preprocess, ifLine, "fast-include-sensitive-if");
+  expectUnknownLineIsNeutral(preprocess, bodyLine, "fast-include-sensitive-body");
+  expectUnknownLineIsNeutral(preprocess, elseLine, "fast-include-sensitive-else");
+  expectUnknownLineIsNeutral(preprocess, elseBodyLine, "fast-include-sensitive-else-body");
+}
+
+function testUnknownBranchDoesNotLeakDefines(): void {
+  const childFileId = "Tests/Helper.hlsl";
+  const parentFileId = "Tests/UnknownDefineLeak.hlsl";
+  const includeGraph = [createIncludeEdge(parentFileId, childFileId, 1, "Helper.hlsl")];
+  const preprocess = preprocessHlslSource({
+    fileId: parentFileId,
+    source: UNKNOWN_BRANCH_DEFINE_SOURCE,
+    includeGraph,
+  });
+  const unknownDefineLine = findLineContaining(UNKNOWN_BRANCH_DEFINE_SOURCE, "#define LEAKED_FAST_ONLY 1");
+  const followupIfLine = findLineContaining(UNKNOWN_BRANCH_DEFINE_SOURCE, "#if defined(LEAKED_FAST_ONLY)");
+
+  expectUnknownLineIsNeutral(preprocess, unknownDefineLine, "unknown-branch-define");
+  expectUnknownLineIsNeutral(preprocess, followupIfLine, "unknown-branch-followup-if");
+  assert(
+    !preprocess.activeDefineTable.has("LEAKED_FAST_ONLY"),
+    "defines inside an unknown branch must not mutate the fast-mode define table",
+  );
 }
 
 async function testIncludeAwareDerivedDefineTruth(): Promise<void> {
@@ -575,6 +658,31 @@ async function testIncludeAwareDerivedDefineTruth(): Promise<void> {
   });
   expectLineState(disabledParentDoc.preprocess, activeElifLine, "inactive", "include-derived-disabled-elif");
   expectLineState(disabledParentDoc.preprocess, elseLine, "active", "include-derived-disabled-else");
+}
+
+async function testPreciseIncludeSensitiveConditionalResolvesDeterministically(): Promise<void> {
+  const childFileId = "Tests/Helper.hlsl";
+  const parentFileId = "Tests/IncludeSensitive.hlsl";
+  const includeGraph = [createIncludeEdge(parentFileId, childFileId, 1, "Helper.hlsl")];
+  const store = new IndexStore();
+  store.configure(createConfig({
+    files: [
+      { fileId: parentFileId, language: "hlsl", lineCount: INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE.split("\n").length },
+      { fileId: childFileId, language: "hlsl", lineCount: INCLUDE_SENSITIVE_UNKNOWN_CHILD_SOURCE.split("\n").length },
+    ],
+    includeGraph,
+  }));
+  openCompositeDocument({ store, fileId: childFileId, source: INCLUDE_SENSITIVE_UNKNOWN_CHILD_SOURCE });
+  const parentDoc = openCompositeDocument({ store, fileId: parentFileId, source: INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE });
+  const ifLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "#if !defined(X)");
+  const bodyLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "float includeSensitive = 1;");
+  const elseLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "#else");
+  const elseBodyLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "float includeSensitive = 0;");
+
+  expectLineState(parentDoc.preprocess, ifLine, "inactive", "precise-include-sensitive-if");
+  expectLineState(parentDoc.preprocess, bodyLine, "inactive", "precise-include-sensitive-body");
+  expectLineState(parentDoc.preprocess, elseLine, "active", "precise-include-sensitive-else");
+  expectLineState(parentDoc.preprocess, elseBodyLine, "active", "precise-include-sensitive-else-body");
 }
 
 function testIncludeAwareConditionalVariantSelection(): void {
@@ -830,6 +938,37 @@ async function testDownstreamIntegration(): Promise<void> {
     item.code === "SEMANTIC_UNDEFINED_FUNCTION" && item.message.includes("SAMPLE_SHADOWMASK")
   ));
   assert(!sampleShadowmaskCallError, "derived SAMPLE_SHADOWMASK macro call must not report undefined function");
+
+  const childFileId = "Tests/Helper.hlsl";
+  const parentFileId = "Tests/IncludeSensitive.hlsl";
+  const includeGraph = [createIncludeEdge(parentFileId, childFileId, 1, "Helper.hlsl")];
+  const store = new IndexStore();
+  store.configure(createConfig({
+    files: [
+      { fileId: parentFileId, language: "hlsl", lineCount: INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE.split("\n").length },
+      { fileId: childFileId, language: "hlsl", lineCount: INCLUDE_SENSITIVE_UNKNOWN_CHILD_SOURCE.split("\n").length },
+    ],
+    includeGraph,
+  }));
+  const doc = parseDocument({
+    fileId: parentFileId,
+    language: "hlsl",
+    source: INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE,
+    version: 1,
+    includeGraph,
+    externalDefines: store.getExternalMacros(),
+  });
+  store.setDocument(doc);
+  const unknownTokens = await resolveSemanticTokens(store, parentFileId);
+  const unknownIfLine = findLineContaining(INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE, "#if !defined(X)");
+  const unknownMacroToken = findSemanticToken({
+    source: INCLUDE_SENSITIVE_UNKNOWN_PARENT_SOURCE,
+    tokens: unknownTokens.tokens,
+    line: unknownIfLine,
+    name: "X",
+  });
+  assert(unknownMacroToken?.tokenType === "macro", "unknown include-sensitive directive macro should still semantic-highlight as macro");
+  assert(!unknownMacroToken?.tokenModifiers?.includes("inactive"), "unknown include-sensitive directive macro must stay neutral instead of inactive-dimmed");
 }
 
 async function main(): Promise<void> {
@@ -840,14 +979,17 @@ async function main(): Promise<void> {
   testNestedDerivedDefinePropagation();
   testConditionalVariantSelection();
   testFastLocalPrecisionModeDoesNotPropagateIncludeDerivedDefines();
+  testFastIncludeSensitiveConditionalsStayUnknown();
+  testUnknownBranchDoesNotLeakDefines();
   await testIncludeAwareDerivedDefineTruth();
+  await testPreciseIncludeSensitiveConditionalResolvesDeterministically();
   testIncludeAwareConditionalVariantSelection();
   testCompositeCycleSafety();
   testCompositeActualDemandMetadataTracksOnlyRequiredIncludes();
   testPersistedPreciseSnapshotRoundtripAndInvalidationContract();
   testPersistedPreciseSnapshotCorruptionDetection();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=13\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=17\n");
 }
 
 void main().catch((error) => {

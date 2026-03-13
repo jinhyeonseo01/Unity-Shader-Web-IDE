@@ -5,6 +5,34 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Replaced the aborted main-thread precise snapshot replay idea with explicit active-file recompute:
+  - dropped the in-progress `cached precise presentation restore` path so tab/files/F12 destination switches do not rely on replaying previously stored precise snapshots from runtime state
+  - `handleActiveFileChanged(...)` now invalidates the switched file's semantic-token cache entry, forces a current-model semantic token refresh on explicit opens, and queues a fresh `USER_VISIBLE` precise warm-up for those user-visible file switches
+  - background precise apply now invalidates the per-file semantic-token cache entry even for non-current files, so a later tab switch cannot silently reuse stale fast tokens before the recompute settles
+  - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `CURRENT_PLAN.md`, and the runtime source checker so file-switch convergence is defined as `open-first + user-visible recompute`, not snapshot replay
+
+- Restored automatic current-file convergence after cold-open `unknown` preprocess truth:
+  - `bootstrap/precise-snapshot-sync.ts` now schedules one no-popup background `strict-complete` follow-up when the visible current file still finishes its proactive warm-up with `requiredSourceComplete === false`, so include-derived `unknown` regions do not wait for an explicit `F12` to settle
+  - `bootstrap/preprocess-analysis-controller.ts` now passes the shared warm-up request surface into precise snapshot sync so that current-file follow-up escalation stays inside the existing task-queue contract instead of adding a second background pipeline
+  - updated `PREPROCESS_TRUTH_SPEC.md`, `INTELLISENSE_V2_SPEC.md`, `CURRENT_PLAN.md`, and the source checker so the canonical convergence contract is now `fast unknown -> best-effort precise snapshot -> automatic strict background follow-up when the active file still needs exact-missing completion`
+
+- Stabilized cold-open preprocess truth for include-derived defines without changing bridge semantics or first-render latency:
+  - `worker/preprocess/directive-evaluator.ts` now treats fast local conditional evaluation as tri-state and may emit `unknown` when a guard references not-yet-defined macros after an earlier active include site in the same file
+  - those include-sensitive unresolved regions now write only to `lineStates`, stay out of `activeLines` / `inactiveLines`, and no longer allow `#define/#undef` inside the `unknown` branch to mutate the fast local define table
+  - downstream consumers continue to treat only `inactive` as dimmed/hidden; semantic tokens, diagnostics suppression, and symbol visibility all leave `unknown` neutral
+  - `tools/check-intellisense-preprocess.fixture.ts` now covers fast unknown include-sensitive conditionals, no-leak unknown-branch defines, deterministic precise resolution, and neutral semantic coloring on the unknown cold-open path
+  - updated `PREPROCESS_TRUTH_SPEC.md`, `INTELLISENSE_V2_SPEC.md`, and `CURRENT_PLAN.md` so cold-open `unknown -> resolved` convergence is canonical
+
+- Retinted the `일반` tab's `설정 초기화` and `데이터 초기화` action buttons to a slightly red warning tone without changing their behavior or the rest of the subtle-button palette.
+
+- Added top-of-panel search for analyzer-side individual macro controls without changing macro persistence or worker contracts:
+  - `ui/layout.ts` now mounts a dedicated search input at the top of the `개별 매크로` panel
+  - `runtime-state-factories.ts` / `runtime-state-types.ts` now keep a transient `highlightMacroSearchQuery` in session runtime state only
+  - `highlight-preprocess-ui.ts` now syncs that query into the input, filters on input, and clears the query again when the detailed-settings popover closes
+  - `highlight-preprocess-controller.ts` also clears the query during `설정 초기화`, so the analyzer returns to a blank all-macros view
+  - `highlight-preprocess-ui-macros.ts` now filters grouped macro rows by case-insensitive token-name match and renders one empty-state line when no section contains a match
+  - updated `INTELLISENSE_V2_SPEC.md` and the source checker so the macro-search contract stays explicit
+
 - Changed the detailed-settings top-level tab default to analyzer-first without changing reopen semantics:
   - `runtime-state-factories.ts` now initializes `highlightSettingsActiveTab` as `analyzer`
   - reopening the popover still preserves the current in-memory tab choice instead of forcing analyzer every time

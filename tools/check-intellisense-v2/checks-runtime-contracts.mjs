@@ -69,9 +69,11 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/symbol-visibility.ts",
+  "src/scripts/shader-viewer-v2/worker/providers/diagnostics/shared.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/definition-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts",
+  "src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver.ts",
 ];
 
 export async function runRuntimeContractChecks(repoRoot) {
@@ -203,12 +205,16 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts"];
   const symbolVisibilitySource =
     sources["src/scripts/shader-viewer-v2/worker/semantic/symbol-visibility.ts"];
+  const diagnosticsSharedSource =
+    sources["src/scripts/shader-viewer-v2/worker/providers/diagnostics/shared.ts"];
   const hoverResolverSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts"];
   const definitionResolverSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/definition-resolver.ts"];
   const referenceResolverSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts"];
+  const semanticTokenResolverSource =
+    sources["src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver.ts"];
 
   assert(
     highlightControllerSource.includes("createHighlightPreprocessController")
@@ -216,6 +222,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && highlightControllerSource.includes("clearProjectSymbolCachesFromUi")
       && highlightControllerSource.includes("resetDetailedSettingsToDefaults")
       && highlightControllerSource.includes('analysis.setHighlightSettingsActiveTab("analyzer");')
+      && highlightControllerSource.includes('state.highlightMacroSearchQuery = "";')
       && highlightUiSource.includes("createHighlightPreprocessUi")
       && highlightUiSource.includes("renderAnalysisBridgeControls")
       && highlightUiSource.includes("renderHighlightMacroControls")
@@ -223,6 +230,17 @@ export async function runRuntimeContractChecks(repoRoot) {
       && highlightUiMacrosSource.includes("renderHighlightMacroControls")
       && highlightMacroStateSource.includes("persistHighlightMacroSettings"),
     "highlight settings runtime must stay split across controller, composition root, analyzer UI, macros UI, and shared macro-state helpers, and reset must restore the analyzer-first tab default",
+  );
+
+  assert(
+    highlightUiSource.includes("highlightSettingsMacroSearchInputEl")
+      && highlightUiSource.includes('state.highlightMacroSearchQuery = "";')
+      && highlightUiMacrosSource.includes("const normalizedFilter = state.highlightMacroSearchQuery.trim().toLowerCase();")
+      && highlightUiMacrosSource.includes('text(state, "layout.highlightSettings.macros.search.emptyFiltered")')
+      && layoutSource.includes("data-svv2-highlight-settings-macro-search")
+      && i18nSource.includes('"layout.highlightSettings.macros.search.placeholder"')
+      && i18nSource.includes('"layout.highlightSettings.macros.search.emptyFiltered"'),
+    "individual macro controls must expose a top search input, keep its query in runtime state only, clear it on close/reset, and filter macro rows by name",
   );
 
   assertSourceOrder(
@@ -239,13 +257,22 @@ export async function runRuntimeContractChecks(repoRoot) {
     preprocessControllerSource.includes("createInteractiveAccuracyRouter")
       && preprocessControllerSource.includes("createPreciseSnapshotSyncController")
       && preprocessControllerSource.includes("createPreprocessTaskQueueController")
+      && preprocessControllerSource.includes("requestPreciseAnalysisWarmupForFile: (fileId, options) => taskQueue.requestPreciseAnalysisWarmupForFile(fileId, options)")
+      && preprocessControllerSource.includes("state.semanticTokenCacheByFileId.delete(fileId);")
+      && preprocessControllerSource.includes("deps.refreshSemanticTokensForActiveModel(state);")
+      && preprocessControllerSource.includes('forceRecompute: true')
       && !preprocessControllerSource.includes("computePrecisePreprocessSnapshot")
       && preprocessTaskQueueSource.includes("queueLengthAtEnqueue")
       && preprocessTaskQueueSource.includes("demandCompleteness")
+      && preprocessTaskQueueSource.includes("forceRecompute")
       && preciseSnapshotSyncSource.includes("exactMissingRoundCount")
+      && preciseSnapshotSyncSource.includes("scheduleCurrentFileStrictFollowupWarmup")
+      && preciseSnapshotSyncSource.includes("precise-warmup-incomplete-current-followup-scheduled")
+      && preciseSnapshotSyncSource.includes("state.semanticTokenCacheByFileId.delete(fileId);")
+      && preciseSnapshotSyncSource.includes('demandCompleteness: "strict-complete"')
       && accuracyRouterSource.includes("buildStrictRootPreciseDecision")
       && strictNavigationReadinessSource.includes("resolveStrictRootPreciseGate"),
-    "preprocess runtime must stay split across controller, queue, precise snapshot sync, strict accuracy routing, and strict navigation readiness helpers",
+    "preprocess runtime must stay split across controller, queue, precise snapshot sync, strict accuracy routing, and strict navigation readiness helpers, and explicit active-file switches must be able to invalidate current-file semantic tokens and trigger a user-visible precise recompute while incomplete current-file warmup can still escalate to a background strict-complete follow-up",
   );
 
   assert(
@@ -451,6 +478,21 @@ export async function runRuntimeContractChecks(repoRoot) {
       && precisePreprocessRuntimeSource.includes("reachable-source-fingerprint")
       && reachableFingerprintSource.includes("buildReachableSourceFingerprintResult"),
     "preprocess runtime must stay split across directive cache, define-table, evaluator, and reachable fingerprint helpers",
+  );
+
+  assert(
+    directiveEvaluatorSource.includes("collectReferencedMacroNames")
+      && directiveEvaluatorSource.includes("isIncludeSensitiveUnknownConditional")
+      && directiveEvaluatorSource.includes("resolveConditionalBranchState")
+      && directiveEvaluatorSource.includes("activeEarlierIncludeCount")
+      && directiveEvaluatorSource.includes('if (branchState === "unknown")')
+      && documentStoreControllerSource.includes("applyPrecisePreprocessSnapshot")
+      && hoverResolverSource.includes("symbol.branchState !== \"active\"")
+      && diagnosticsControllerSource.includes("inactiveLines")
+      && diagnosticsSharedSource.includes('engine.lineBranchState(lineNo) === "inactive"')
+      && semanticTokenResolverSource.includes('engine.lineBranchState(line) === "inactive"')
+      && symbolVisibilitySource.includes('return symbol.branchState !== "inactive";'),
+    "fast preprocess must be allowed to emit include-sensitive unknown branch truth while downstream consumers continue to special-case only inactive and leave bridge semantics out of ordinary include-derived truth",
   );
 
   assert(

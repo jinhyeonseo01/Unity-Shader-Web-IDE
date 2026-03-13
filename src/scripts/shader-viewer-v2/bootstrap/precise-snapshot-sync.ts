@@ -1,4 +1,8 @@
-import type { LSHighlightAnalysisProgressPayload, LSInactiveBranchRangesResponse, LSDocumentSnapshot } from "../ls/protocol";
+import type {
+  LSHighlightAnalysisProgressPayload,
+  LSInactiveBranchRangesResponse,
+  LSDocumentSnapshot,
+} from "../ls/protocol";
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import {
   getEnabledHighlightMacroList,
@@ -43,8 +47,81 @@ export function createPreciseSnapshotSyncController(
   callbacks: {
     bumpHighlightAnalysisProgressCount: (delta?: number) => void;
     scheduleActiveFilePrecisePreparation: (priority?: number) => void;
+    requestPreciseAnalysisWarmupForFile: (
+      fileId: string,
+      options?: {
+        priority?: number;
+        progressToken?: string | null;
+        popupPolicy?: "none" | "auto" | "immediate";
+        force?: boolean;
+        demandCompleteness?: PreciseDemandCompletenessMode;
+      },
+    ) => Promise<void>;
   },
 ) {
+  const automaticStrictFollowupCountByWarmupKey = new Map<string, number>();
+
+  function buildWarmupKey(fileId: string, analysisKey: string): string {
+    return `${fileId}\u0000${analysisKey}`;
+  }
+
+  function scheduleCurrentFileStrictFollowupWarmup(
+    fileId: string,
+    analysisKey: string,
+    priority: number,
+    detail: {
+      requiredSourceMissingCount: number;
+      exactMissingRoundCount: number;
+      stoppedByNoProgress: boolean;
+      stoppedByRoundCap: boolean;
+    },
+  ): void {
+    const warmupKey = buildWarmupKey(fileId, analysisKey);
+    const currentFollowupCount = automaticStrictFollowupCountByWarmupKey.get(warmupKey) || 0;
+    if (
+      currentFollowupCount >= 1
+      || !state.preciseBranchTrackingEnabled
+      || !state.backgroundPrecisePreparationEnabled
+      || state.documentState.currentFileId !== fileId
+      || buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey
+    ) {
+      return;
+    }
+    automaticStrictFollowupCountByWarmupKey.set(warmupKey, currentFollowupCount + 1);
+    traceRuntime("highlight", "precise-warmup-incomplete-current-followup-scheduled", {
+      fileId,
+      analysisKey,
+      priority,
+      followupCount: currentFollowupCount + 1,
+      ...detail,
+    });
+    window.setTimeout(() => {
+      if (
+        !state.preciseBranchTrackingEnabled
+        || !state.backgroundPrecisePreparationEnabled
+        || state.documentState.currentFileId !== fileId
+        || buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey
+      ) {
+        return;
+      }
+      void callbacks.requestPreciseAnalysisWarmupForFile(fileId, {
+        priority: Math.max(PREPROCESS_TASK_PRIORITY_USER_VISIBLE, priority),
+        popupPolicy: "none",
+        demandCompleteness: "strict-complete",
+      }).catch((error) => {
+        console.warn("[shader-viewer-v2] strict follow-up warmup failed", {
+          fileId,
+          analysisKey,
+          error,
+        });
+      });
+    }, 0);
+  }
+
+  function clearAutomaticStrictFollowupState(): void {
+    automaticStrictFollowupCountByWarmupKey.clear();
+  }
+
   async function refreshHighlightMacroContextCatalog(): Promise<void> {
     const currentFileId = state.documentState.currentFileId;
     if (!currentFileId || !state.documentState.filesById.has(currentFileId)) {
@@ -327,6 +404,7 @@ export function createPreciseSnapshotSyncController(
     let exactMissingRoundCount = 0;
     let stoppedByNoProgress = false;
     let stoppedByRoundCap = false;
+    const warmupKey = buildWarmupKey(fileId, analysisKey);
     if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
       return;
     }
@@ -464,6 +542,7 @@ export function createPreciseSnapshotSyncController(
         analysisKey,
         version: result.version,
       });
+      state.semanticTokenCacheByFileId.delete(fileId);
       const resolvedDemandCompleteness = resolveDemandCompleteness();
       const activeIncludeTargets = extractActiveIncludeTargetsFromSnapshot(result.snapshot, fileId)
         .filter((target) => state.documentState.filesById.has(target));
@@ -544,7 +623,6 @@ export function createPreciseSnapshotSyncController(
       });
       markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey, result.version);
       if (state.documentState.currentFileId === fileId) {
-        state.semanticTokenCacheByFileId.clear();
         await refreshInactiveRangesForActiveFile({ forceRequest: true });
         deps.refreshSemanticTokensForActiveModel(state);
       }
@@ -678,8 +756,21 @@ export function createPreciseSnapshotSyncController(
       ) {
         stoppedByRoundCap = true;
       }
+    } else {
+      automaticStrictFollowupCountByWarmupKey.delete(warmupKey);
     }
     await finalizeRootSnapshot(result);
+    if (
+      result.requiredSourceComplete === false
+      && state.documentState.currentFileId === fileId
+    ) {
+      scheduleCurrentFileStrictFollowupWarmup(fileId, analysisKey, priority, {
+        requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
+        exactMissingRoundCount,
+        stoppedByNoProgress,
+        stoppedByRoundCap,
+      });
+    }
   }
 
   async function runPreciseOverlayPrimingTask(
@@ -898,5 +989,6 @@ export function createPreciseSnapshotSyncController(
     syncHighlightAnalysisModeToWorker,
     syncExternalHighlightMacrosToWorker,
     handleHighlightAnalysisProgress,
+    clearAutomaticStrictFollowupState,
   };
 }

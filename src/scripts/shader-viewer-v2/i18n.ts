@@ -96,6 +96,9 @@ const EN_TEXT = {
     "Manage the macro context for the current analyzer bridge. Use presets first, then tune individual macros if needed.",
   "layout.highlightSettings.macros.individual.description":
     "Toggle individual external macros that should be treated as active for preprocessor branch evaluation in the current IDE session.",
+  "layout.highlightSettings.macros.search.placeholder": "Search macros by name",
+  "layout.highlightSettings.macros.search.aria": "Search individual macros by name",
+  "layout.highlightSettings.macros.search.emptyFiltered": "No macros matched the current search.",
   "layout.highlightSettings.macros.toggle.aria": "Toggle macro {macro}",
   "layout.highlightSettings.sections.currentContext.title": "Current Shader Context",
   "layout.highlightSettings.sections.currentContext.description":
@@ -568,6 +571,9 @@ const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "현재 분석기 브리지 문맥에서 사용할 매크로 구성을 관리합니다. 먼저 프리셋을 고르고, 필요하면 개별 매크로를 세부 조정합니다.",
   "layout.highlightSettings.macros.individual.description":
     "현재 IDE 세션에서 전처리 branch 평가에 활성으로 간주할 개별 외부 매크로를 토글합니다.",
+  "layout.highlightSettings.macros.search.placeholder": "매크로 이름 검색",
+  "layout.highlightSettings.macros.search.aria": "이름으로 개별 매크로 검색",
+  "layout.highlightSettings.macros.search.emptyFiltered": "현재 검색과 일치하는 매크로가 없습니다.",
   "layout.highlightSettings.macros.toggle.aria": "매크로 {macro} 토글",
   "layout.highlightSettings.sections.currentContext.title": "현재 셰이더 컨텍스트",
   "layout.highlightSettings.sections.currentContext.description":
@@ -1017,6 +1023,9 @@ const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.analyzer.manual.title": "直接 HLSL 连接",
   "layout.highlightSettings.macros.description": "管理当前分析器桥接上下文使用的宏配置。先选择预设，再按需调整单独宏。",
   "layout.highlightSettings.macros.individual.description": "切换当前 IDE 会话中应视为激活的单独外部宏，以驱动预处理分支求值。",
+  "layout.highlightSettings.macros.search.placeholder": "按名称搜索宏",
+  "layout.highlightSettings.macros.search.aria": "按名称搜索单独宏",
+  "layout.highlightSettings.macros.search.emptyFiltered": "没有宏匹配当前搜索。",
   "layout.highlightSettings.presets.lit-default.description":
     "更接近标准不透明 URP Lit 的预设：级联主光阴影、附加光以及常见材质特性默认开启。",
   "layout.highlightSettings.presets.complexlit-default.description":
@@ -1166,6 +1175,9 @@ const JA_TEXT: Record<ViewerV2TextKey, string> = {
     "現在のアナライザーブリッジ文脈で使うマクロ構成を管理します。まずプリセットを選び、必要なら個別マクロを調整します。",
   "layout.highlightSettings.macros.individual.description":
     "現在の IDE セッションで有効として扱う個別外部マクロを切り替え、プリプロセッサ分岐評価に反映します。",
+  "layout.highlightSettings.macros.search.placeholder": "マクロ名で検索",
+  "layout.highlightSettings.macros.search.aria": "名前で個別マクロを検索",
+  "layout.highlightSettings.macros.search.emptyFiltered": "現在の検索に一致するマクロはありません。",
   "layout.highlightSettings.presets.lit-default.description":
     "標準的な不透明 URP Lit に近いプリセットで、カスケード主ライト影・追加ライト・代表的なマテリアル機能を有効にします。",
   "layout.highlightSettings.presets.complexlit-default.description":

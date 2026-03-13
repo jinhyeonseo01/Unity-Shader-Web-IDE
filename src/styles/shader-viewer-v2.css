@@ -770,6 +770,17 @@
     padding: 0 0.62rem;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-search {
+    padding: 0;
+    margin: 0 0 0.58rem;
+    border-bottom: 0;
+    background: transparent;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-search .shader-viewer-v2-search-icon {
+    left: 0.46rem;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-sections {
     display: grid;
     gap: 0.58rem;
@@ -1264,6 +1275,20 @@
     border-color: #4b4b4b;
     background: #37373d;
     color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn--danger-subtle {
+    border-color: #5c3b3f;
+    background: #39272a;
+    color: #f0c9cf;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn--danger-subtle:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn--danger-subtle:focus-visible {
+    border-color: #7b4b53;
+    background: #4a2f34;
+    color: #fff2f4;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-mode-select {

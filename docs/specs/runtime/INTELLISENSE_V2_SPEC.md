@@ -132,6 +132,10 @@ Monaco Main Thread
   - the analyzer macro area is a nested `매크로` section with two subtabs:
     - `프리셋`: preset select plus JSON export/import
     - `개별 매크로`: per-macro toggle groups
+      - a top search field filters macro rows by macro token name across all sections
+      - an empty query must show the full grouped list
+      - a non-empty query must hide non-matching rows/sections and show one empty-state message when nothing matches
+      - the search query is transient UI state only and resets when the detailed-settings popover closes or `설정 초기화` runs
   - grouped macro sections remain in the existing order and responsibility split:
     - `current-context`
     - `urp-lighting`
@@ -258,6 +262,10 @@ flowchart LR
 2. `model-lifecycle-controller.ensureModel(...)` must create or recover the canonical live Monaco model before the active file id changes, and the editor should switch to that model immediately.
 3. Cursor/view restoration, outline fetch, tab/workbench activation, file-status text, and diagnostics apply run against the already-visible model.
 4. `preprocess-analysis-controller.handleActiveFileChanged(...)` then refreshes inactive-branch decorations, requests include preload, cancels stale pending best-effort warm-up work for other files, and schedules background precise preparation for the new file.
+   - explicit user-visible file switches (tabs/files/F12 destination open) should invalidate the switched file's semantic-token cache entry and schedule a fresh precise warm-up at `USER_VISIBLE` priority instead of relying on a main-thread replay cache for old precise snapshots
+   - that recompute stays open-first:
+     - the file becomes visible immediately
+     - precise semantic tokens / inactive-branch truth converge again when the recompute finishes
    - on the first real active-file open in a session (the open-first path that waits for initial decoration restore, not the earlier model-lifecycle prepass), the background warm-up may be promoted once to `strict-complete`
    - that one-shot promotion must stay background/non-blocking for open-first UX:
      - file render, cursor restore, and normal reading/scrolling remain immediate
@@ -267,6 +275,10 @@ flowchart LR
 5. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
 6. Root precise warm-up is staged:
    - root file sync/open happens first
+   - cold-open branch truth may therefore start in a neutral fast-mode state for include-sensitive conditionals:
+     - ordinary include-derived define cases such as `_FOG_FRAGMENT`-style truth are not analyzer-bridge macros
+     - before the precise snapshot arrives, fast local preprocess may mark those branch regions as `unknown` instead of falsely resolving them as inactive/active
+     - after precise apply, the same region must converge from `unknown` to the final include-aware `active/inactive` truth
    - the warm-up planner now stages `direct include targets + sticky actual-demand augment targets` instead of the raw transitive closure by default
    - unopened reachable include files are still primed into the precise worker as raw source-cache entries rather than parse-opened documents
    - precise snapshot compute now returns worker-private actual-demand metadata (`requiredSourceComplete`, `requiredSourceMissingCount`, `requiredSourceFileIds`, `missingRequiredSourceFileIds`) alongside compatibility/debug reachable-source metadata
@@ -279,6 +291,7 @@ flowchart LR
      - best-effort warm-up may perform up to `3` exact-missing recompute rounds for one `fileId + analysisKey`
      - strict root-complete continuation may extend that exact-missing loop up to `12` rounds
      - both paths must stay exact-missing only and must not widen back to blanket raw-closure fallback
+     - if the current active file still ends its proactive warm-up with `requiredSourceComplete === false`, the runtime should automatically schedule one no-popup background `strict-complete` follow-up for the same `fileId + analysisKey`, so cold-open `unknown` truth can converge without waiting for an explicit `F12` / `Shift+F12`
    - once an `analysisKey` discovers those exact-missing required targets, later same-key warm-ups stage through `direct + augment` rather than falling back to a file-wide sticky `full-closure` mode
    - only the current file receives immediate full UI refresh on apply
 
@@ -289,6 +302,7 @@ flowchart LR
 3. The same snapshot is sent to the interactive `lsClient` and the background `preciseAnalysisClient`; the precise worker keeps its own per-file synced-version table, but both flows derive from the same live Monaco source.
 4. After worker sync completes, `highlight.handleDocumentUpdated(...)` invalidates precise readiness/overlay readiness and may queue a new background precise warm-up for the active file.
 5. Semantic-token invalidation is explicit: background precise apply and highlight-mode/macro sync paths must clear the relevant semantic-token cache entries and fire the Monaco semantic-token provider `onDidChange` event instead of relying on lexical retokenize alone.
+   - the same rule applies to non-current files: if a background precise apply lands for a hidden file, its per-file semantic-token cache entry must still be invalidated so a later tab/file switch cannot fall back to stale fast tokens before its recompute finishes
 6. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
 
 #### 3.2.4 Interactive Accuracy Readiness Sequence

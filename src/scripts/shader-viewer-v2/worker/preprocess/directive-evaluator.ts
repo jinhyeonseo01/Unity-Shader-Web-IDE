@@ -1,3 +1,4 @@
+import type { ViewerV2BranchState } from "../../types";
 import { resolveIncludeTargetFromLookup, type IncludeGraphEdge } from "../include-graph-utils";
 import type { PreprocessState } from "../types";
 import {
@@ -9,9 +10,10 @@ import {
 import { getLocalDirectiveProgram, stripLineComment } from "./directive-program-cache";
 
 type ConditionalFrame = {
-  parentActive: boolean;
+  parentState: ViewerV2BranchState;
   branchTaken: boolean;
-  currentActive: boolean;
+  selectionUnresolved: boolean;
+  currentState: ViewerV2BranchState;
   activeGuardExpr: string | null;
   takenExprs: string[];
 };
@@ -48,9 +50,13 @@ function toBranchState(active: boolean): "active" | "inactive" {
   return active ? "active" : "inactive";
 }
 
+function isActiveBranchState(branchState: ViewerV2BranchState): boolean {
+  return branchState === "active";
+}
+
 function recordLineState(params: {
   lineNo: number;
-  active: boolean;
+  branchState: ViewerV2BranchState;
   guardExpr: string | null;
   activeLines: Set<number>;
   inactiveLines: Set<number>;
@@ -58,7 +64,7 @@ function recordLineState(params: {
 }): void {
   const {
     lineNo,
-    active,
+    branchState,
     guardExpr,
     activeLines,
     inactiveLines,
@@ -66,11 +72,11 @@ function recordLineState(params: {
   } = params;
   lineStates.set(lineNo, {
     line: lineNo,
-    branchState: toBranchState(active),
+    branchState,
     guardExpr,
   });
-  if (active) activeLines.add(lineNo);
-  else inactiveLines.add(lineNo);
+  if (branchState === "active") activeLines.add(lineNo);
+  else if (branchState === "inactive") inactiveLines.add(lineNo);
 }
 
 function parseDefineDirective(body: string): ParsedDefineDirective | null {
@@ -211,6 +217,56 @@ export function evaluateIfExpression(rawExpr: string, defines: Set<string>): boo
   return evaluateNormalizedClause(normalized);
 }
 
+function collectReferencedMacroNames(rawExpr: string): string[] {
+  const out = new Set<string>();
+  const source = String(rawExpr || "");
+  source.replace(/defined\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)/g, (_match, name) => {
+    out.add(String(name || "").trim());
+    return " ";
+  });
+  const scrubbed = source.replace(/defined\s*\(\s*[A-Za-z_][A-Za-z0-9_]*\s*\)/g, " ");
+  for (const match of scrubbed.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g)) {
+    const name = String(match[1] || "").trim();
+    if (!name || name === "defined") continue;
+    out.add(name);
+  }
+  return [...out];
+}
+
+function isIncludeSensitiveUnknownConditional(params: {
+  parentState: ViewerV2BranchState;
+  referencedMacroNames: string[];
+  defines: Set<string>;
+  expandIncludes: boolean;
+  activeEarlierIncludeCount: number;
+}): boolean {
+  if (params.parentState !== "active") return false;
+  if (params.expandIncludes) return false;
+  if (params.activeEarlierIncludeCount <= 0) return false;
+  return params.referencedMacroNames.some((name) => !params.defines.has(name));
+}
+
+function resolveConditionalBranchState(params: {
+  parentState: ViewerV2BranchState;
+  rawExpr: string;
+  referencedMacroNames: string[];
+  defines: Set<string>;
+  expandIncludes: boolean;
+  activeEarlierIncludeCount: number;
+}): ViewerV2BranchState {
+  if (params.parentState === "inactive") return "inactive";
+  if (params.parentState === "unknown") return "unknown";
+  if (isIncludeSensitiveUnknownConditional(params)) return "unknown";
+  return toBranchState(evaluateIfExpression(params.rawExpr, params.defines));
+}
+
+function resolveElseBranchState(frame: ConditionalFrame): ViewerV2BranchState {
+  if (frame.parentState === "inactive") return "inactive";
+  if (frame.parentState === "unknown") return "unknown";
+  if (frame.selectionUnresolved) return "unknown";
+  return frame.branchTaken ? "inactive" : "active";
+}
+
 function finalizeBranchFrames(
   lineStates: PreprocessState["lineStates"],
   lineCount: number,
@@ -264,19 +320,24 @@ export function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams)
   let activeDefineTable = cloneActiveDefineTable(params.initialActiveDefineTable);
   let defines = new Set<string>(activeDefineTable.keys());
   const stack: ConditionalFrame[] = [];
-  let currentActive = true;
+  let currentBranchState: ViewerV2BranchState = "active";
   let hasUnbalancedConditionals = false;
   let currentGuardExpr: string | null = null;
+  let activeEarlierIncludeCount = 0;
 
   const refreshCurrentGuardExpr = (): string | null => {
     currentGuardExpr = mergeGuardExpr(stack);
     return currentGuardExpr;
   };
 
-  const recordCurrentLineState = (lineNo: number, active = currentActive, guardExpr = currentGuardExpr): void => {
+  const recordCurrentLineState = (
+    lineNo: number,
+    branchState = currentBranchState,
+    guardExpr = currentGuardExpr,
+  ): void => {
     recordLineState({
       lineNo,
-      active,
+      branchState,
       guardExpr,
       activeLines,
       inactiveLines,
@@ -299,8 +360,8 @@ export function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams)
 
     if (lowered === "define") {
       const guardExpr = currentGuardExpr;
-      recordCurrentLineState(lineNo, currentActive, guardExpr);
-      if (!currentActive) continue;
+      recordCurrentLineState(lineNo, currentBranchState, guardExpr);
+      if (!isActiveBranchState(currentBranchState)) continue;
       const parsed = parseDefineDirective(body);
       if (!parsed) continue;
       applyActiveDefine(activeDefineTable, defines, {
@@ -318,8 +379,8 @@ export function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams)
 
     if (lowered === "undef") {
       const guardExpr = currentGuardExpr;
-      recordCurrentLineState(lineNo, currentActive, guardExpr);
-      if (!currentActive) continue;
+      recordCurrentLineState(lineNo, currentBranchState, guardExpr);
+      if (!isActiveBranchState(currentBranchState)) continue;
       const match = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(body);
       if (match) removeActiveDefine(activeDefineTable, defines, match[1]);
       continue;
@@ -327,21 +388,25 @@ export function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams)
 
     if (lowered === "include" || lowered === "include_with_pragmas") {
       const guardExpr = currentGuardExpr;
+      const includeActive = isActiveBranchState(currentBranchState);
       const includeMatch = /(?:"([^"]+)"|<([^>]+)>)/.exec(body);
       const literal = (includeMatch?.[1] || includeMatch?.[2] || "").trim();
-      const targetFileId = currentActive
+      const targetFileId = includeActive
         ? resolveIncludeTargetFromLookup(program.includeLookup, { line: lineNo, col: 1 }, literal)
         : null;
       includeDirectives.push({
         line: lineNo,
         literal,
         kind: lowered === "include_with_pragmas" ? "include_with_pragmas" : "include",
-        active: currentActive,
+        active: includeActive,
         targetFileId,
       });
-      recordCurrentLineState(lineNo, currentActive, guardExpr);
+      recordCurrentLineState(lineNo, currentBranchState, guardExpr);
+      if (includeActive) {
+        activeEarlierIncludeCount += 1;
+      }
       if (
-        currentActive
+        includeActive
         && params.expandIncludes
         && targetFileId
         && typeof params.evaluateInclude === "function"
@@ -358,47 +423,71 @@ export function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams)
     if (lowered === "ifdef") {
       const name = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(body)?.[1] || "";
       const guardExpr = normalizeGuardExpr(`defined(${name})`);
-      const branchActive = currentActive && defines.has(name);
+      const branchState = resolveConditionalBranchState({
+        parentState: currentBranchState,
+        rawExpr: `defined(${name})`,
+        referencedMacroNames: name ? [name] : [],
+        defines,
+        expandIncludes: params.expandIncludes,
+        activeEarlierIncludeCount,
+      });
       stack.push({
-        parentActive: currentActive,
-        branchTaken: branchActive,
-        currentActive: branchActive,
+        parentState: currentBranchState,
+        branchTaken: branchState === "active",
+        selectionUnresolved: branchState === "unknown",
+        currentState: branchState,
         activeGuardExpr: guardExpr,
         takenExprs: guardExpr ? [guardExpr] : [],
       });
-      currentActive = branchActive;
-      recordCurrentLineState(lineNo, branchActive, refreshCurrentGuardExpr());
+      currentBranchState = branchState;
+      recordCurrentLineState(lineNo, branchState, refreshCurrentGuardExpr());
       continue;
     }
 
     if (lowered === "ifndef") {
       const name = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(body)?.[1] || "";
       const guardExpr = normalizeGuardExpr(`!defined(${name})`);
-      const branchActive = currentActive && !defines.has(name);
+      const branchState = resolveConditionalBranchState({
+        parentState: currentBranchState,
+        rawExpr: `!defined(${name})`,
+        referencedMacroNames: name ? [name] : [],
+        defines,
+        expandIncludes: params.expandIncludes,
+        activeEarlierIncludeCount,
+      });
       stack.push({
-        parentActive: currentActive,
-        branchTaken: branchActive,
-        currentActive: branchActive,
+        parentState: currentBranchState,
+        branchTaken: branchState === "active",
+        selectionUnresolved: branchState === "unknown",
+        currentState: branchState,
         activeGuardExpr: guardExpr,
         takenExprs: guardExpr ? [guardExpr] : [],
       });
-      currentActive = branchActive;
-      recordCurrentLineState(lineNo, branchActive, refreshCurrentGuardExpr());
+      currentBranchState = branchState;
+      recordCurrentLineState(lineNo, branchState, refreshCurrentGuardExpr());
       continue;
     }
 
     if (lowered === "if") {
       const guardExpr = normalizeGuardExpr(body) || "0";
-      const branchActive = currentActive && evaluateIfExpression(body, defines);
+      const branchState = resolveConditionalBranchState({
+        parentState: currentBranchState,
+        rawExpr: body,
+        referencedMacroNames: collectReferencedMacroNames(body),
+        defines,
+        expandIncludes: params.expandIncludes,
+        activeEarlierIncludeCount,
+      });
       stack.push({
-        parentActive: currentActive,
-        branchTaken: branchActive,
-        currentActive: branchActive,
+        parentState: currentBranchState,
+        branchTaken: branchState === "active",
+        selectionUnresolved: branchState === "unknown",
+        currentState: branchState,
         activeGuardExpr: guardExpr,
         takenExprs: [guardExpr],
       });
-      currentActive = branchActive;
-      recordCurrentLineState(lineNo, branchActive, refreshCurrentGuardExpr());
+      currentBranchState = branchState;
+      recordCurrentLineState(lineNo, branchState, refreshCurrentGuardExpr());
       continue;
     }
 
@@ -414,13 +503,27 @@ export function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams)
       if (!frame.takenExprs.includes(guardExpr)) {
         frame.takenExprs.push(guardExpr);
       }
-      const branchActive = frame.parentActive && !frame.branchTaken && evaluateIfExpression(body, defines);
-      frame.currentActive = branchActive;
-      if (branchActive) {
+      const branchState = frame.selectionUnresolved
+        ? "unknown"
+        : frame.branchTaken
+          ? "inactive"
+          : resolveConditionalBranchState({
+              parentState: frame.parentState,
+              rawExpr: body,
+              referencedMacroNames: collectReferencedMacroNames(body),
+              defines,
+              expandIncludes: params.expandIncludes,
+              activeEarlierIncludeCount,
+            });
+      frame.currentState = branchState;
+      if (branchState === "active") {
         frame.branchTaken = true;
       }
-      currentActive = frame.currentActive;
-      recordCurrentLineState(lineNo, frame.currentActive, refreshCurrentGuardExpr());
+      if (branchState === "unknown") {
+        frame.selectionUnresolved = true;
+      }
+      currentBranchState = frame.currentState;
+      recordCurrentLineState(lineNo, frame.currentState, refreshCurrentGuardExpr());
       continue;
     }
 
@@ -435,10 +538,12 @@ export function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams)
         ? `!(${frame.takenExprs.join(" || ")})`
         : null;
       frame.activeGuardExpr = normalizeGuardExpr(fallbackGuard);
-      frame.currentActive = frame.parentActive && !frame.branchTaken;
-      frame.branchTaken = true;
-      currentActive = frame.currentActive;
-      recordCurrentLineState(lineNo, frame.currentActive, refreshCurrentGuardExpr());
+      frame.currentState = resolveElseBranchState(frame);
+      if (frame.currentState === "active") {
+        frame.branchTaken = true;
+      }
+      currentBranchState = frame.currentState;
+      recordCurrentLineState(lineNo, frame.currentState, refreshCurrentGuardExpr());
       continue;
     }
 
@@ -449,7 +554,7 @@ export function evaluateDirectiveProgram(params: EvaluateDirectiveProgramParams)
         hasUnbalancedConditionals = true;
         continue;
       }
-      currentActive = frame.parentActive;
+      currentBranchState = frame.parentState;
       refreshCurrentGuardExpr();
       continue;
     }

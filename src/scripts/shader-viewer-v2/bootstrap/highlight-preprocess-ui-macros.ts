@@ -151,11 +151,14 @@ export function renderHighlightMacroControls(
 
   const sectionsEl = state.layout.highlightSettingsMacroSectionsEl;
   const savedCustomDraft = sectionsEl.dataset.savedCustomDraft || "";
+  const normalizedFilter = state.highlightMacroSearchQuery.trim().toLowerCase();
+  const hasActiveFilter = normalizedFilter.length > 0;
   sectionsEl.replaceChildren();
   const contextMacroSet = new Set(state.highlightContextMacros);
   const savedCustomMacros = normalizeMacroTokenList(
     [...state.highlightSavedCustomMacros].filter((name) => !contextMacroSet.has(name)),
   );
+  let renderedSectionCount = 0;
 
   for (const sectionId of HIGHLIGHT_MACRO_SECTION_ORDER) {
     let macroNames: string[] = [];
@@ -166,6 +169,9 @@ export function renderHighlightMacroControls(
     } else {
       macroNames = [...(HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => group.groupId === sectionId)?.macroNames || [])];
     }
+    const filteredMacroNames = hasActiveFilter
+      ? macroNames.filter((macroName) => macroName.toLowerCase().includes(normalizedFilter))
+      : macroNames;
 
     const sectionEl = document.createElement("section");
     sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
@@ -240,7 +246,10 @@ export function renderHighlightMacroControls(
       sectionEl.appendChild(sourceSummaryEl);
     }
 
-    if (macroNames.length === 0) {
+    if (filteredMacroNames.length === 0) {
+      if (hasActiveFilter) {
+        continue;
+      }
       if (sectionId === "current-context" || sectionId === "saved-custom") {
         const emptyEl = document.createElement("p");
         emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
@@ -248,13 +257,14 @@ export function renderHighlightMacroControls(
         sectionEl.appendChild(emptyEl);
       }
       sectionsEl.appendChild(sectionEl);
+      renderedSectionCount += 1;
       continue;
     }
 
     const listEl = document.createElement("div");
     listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
     const rowDescription = text(state, HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID[sectionId]);
-    for (const macroName of macroNames) {
+    for (const macroName of filteredMacroNames) {
       const rowEl = document.createElement("div");
       rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
 
@@ -302,5 +312,13 @@ export function renderHighlightMacroControls(
     }
     sectionEl.appendChild(listEl);
     sectionsEl.appendChild(sectionEl);
+    renderedSectionCount += 1;
+  }
+
+  if (hasActiveFilter && renderedSectionCount === 0) {
+    const emptyEl = document.createElement("p");
+    emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
+    emptyEl.textContent = text(state, "layout.highlightSettings.macros.search.emptyFiltered");
+    sectionsEl.appendChild(emptyEl);
   }
 }

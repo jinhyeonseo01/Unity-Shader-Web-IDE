@@ -104,6 +104,7 @@ status: ready
   - inactive-branch semantic dimming and inactive branch-range dimming now default to on and persist through `localStorage`
   - when precise tracking is off, those two dimming toggles keep their stored state but become visually suspended and runtime-inactive until precise tracking is re-enabled
   - built-in preset bundles and per-macro toggles now persist through `localStorage` and sync into worker preprocessor state
+  - the analyzer `개별 매크로` subtab now includes a transient top search field that filters macro rows by token name while the popover stays open; blank query shows all rows, and close/reset clears the query back to empty
   - shared highlight-macro state ownership is now split so `highlight-macro-state.ts` owns normalize/effective-toggle/persist helpers while `highlight-preprocess-ui.ts` stays the composition root over `highlight-preprocess-ui-analyzer.ts` and `highlight-preprocess-ui-macros.ts`
   - the default highlight preset is now an engine baseline (`SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`), while `None` remains as an explicit opt-out
   - `lit-default` now represents a richer opaque URP Lit baseline with cascaded main-light shadows plus common material features such as `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
@@ -112,6 +113,9 @@ status: ready
   - known URP host audit (`Lit`, `ComplexLit`, `TerrainLit`) showed no missing pass keyword names relative to the existing built-in direct macro catalog, so this bridge-semantics cleanup did not require static direct-macro list expansion
 - Worker preprocess truth is now post-evaluation, include-aware, and descriptor-backed:
   - conditional directive lines (`#if/#elif/#else`) now share the same active/inactive truth as their selected branch body
+  - fast local preprocess may now emit neutral `unknown` for include-sensitive unresolved conditionals after an earlier active include site, so cold-open branch visuals converge as `unknown -> active/inactive` instead of contradictory resolved-state flips
+  - if the current file still ends its proactive background warm-up with `requiredSourceComplete === false`, the runtime now automatically queues one no-popup `strict-complete` follow-up for the same `fileId + analysisKey`, so cold-open `unknown` truth can settle without waiting for `F12`
+  - explicit active-file switches through tabs/files/F12 destination open now invalidate the switched file's semantic-token cache entry and queue a fresh `USER_VISIBLE` precise recompute instead of replaying main-thread cached precise snapshots
   - preprocess state now keeps an active define descriptor table (`originFileId` included) alongside the compatibility `defines` set
   - include-derived defines can now flow from preloaded reachable include files back into downstream consumer-file branch checks
   - nested derived defines and selected conditional macro variants now ride the same truth model that semantic highlighting and diagnostics consume

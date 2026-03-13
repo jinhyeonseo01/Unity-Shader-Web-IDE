@@ -252,6 +252,7 @@ export function createPreprocessAnalysisController(
   const preciseSync = createPreciseSnapshotSyncController(state, deps, {
     bumpHighlightAnalysisProgressCount,
     scheduleActiveFilePrecisePreparation: (priority) => taskQueue.scheduleActiveFilePrecisePreparation(priority),
+    requestPreciseAnalysisWarmupForFile: (fileId, options) => taskQueue.requestPreciseAnalysisWarmupForFile(fileId, options),
   });
 
   taskQueue = createPreprocessTaskQueueController(state, deps, {
@@ -482,6 +483,7 @@ export function createPreprocessAnalysisController(
         state.preciseAnalysisClient.request("clearHighlightAnalysisCaches", {}),
       ]);
       taskQueue.cancelQueuedPreprocessTasks(() => true, { reason: "clear-highlight-analysis-caches" });
+      preciseSync.clearAutomaticStrictFollowupState();
       state.semanticTokenCacheByFileId.clear();
       state.inactiveBranchRangesByFileId.clear();
       clearAllInteractiveOverlayState(state);
@@ -628,6 +630,10 @@ export function createPreprocessAnalysisController(
     if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
       void preciseSync.refreshHighlightMacroContextCatalog();
     }
+    state.semanticTokenCacheByFileId.delete(fileId);
+    if (options?.awaitDecorations !== false && state.documentState.currentFileId === fileId) {
+      deps.refreshSemanticTokensForActiveModel(state);
+    }
     if (options?.awaitDecorations === false) {
       void preciseSync.refreshInactiveBranchRangeDecorationsForFile(fileId);
     } else {
@@ -650,6 +656,14 @@ export function createPreprocessAnalysisController(
         demandCompleteness: "strict-complete",
       }).catch((error) => {
         console.warn("[shader-viewer-v2] initial strict background warmup failed", { fileId, error });
+      });
+    } else if (options?.awaitDecorations !== false) {
+      void taskQueue.requestPreciseAnalysisWarmupForFile(fileId, {
+        priority: PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
+        popupPolicy: "auto",
+        forceRecompute: true,
+      }).catch((error) => {
+        console.warn("[shader-viewer-v2] active-file precise recompute failed", { fileId, error });
       });
     } else {
       taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);

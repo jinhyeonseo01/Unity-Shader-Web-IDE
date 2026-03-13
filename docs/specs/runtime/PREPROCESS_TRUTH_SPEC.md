@@ -156,6 +156,7 @@ Examples:
 - untaken `#elif` line: inactive
 - taken `#else` line: active
 - line inside inactive branch body: inactive
+- include-sensitive cold-open branch line/body in fast mode: unknown
 
 This prevents stale cases where a taken `#elif` body is active but the `#elif defined(...)` line remains marked inactive.
 
@@ -210,20 +211,41 @@ Behavior:
 - respects file-local `#define/#undef`
 - does not walk include sources
 - does not expose recursive progress notifications
+- fast mode may emit `unknown` when a conditional is include-sensitive unresolved:
+  - the parent branch is otherwise active
+  - at least one earlier include site in the same file is already active
+  - the guard references one or more macro names that are not currently defined in the fast local define table
+- when a conditional chain becomes include-sensitive unresolved in fast mode:
+  - the directive line and affected branch-selection region must be written to `lineStates` as `unknown`
+  - those lines must not be inserted into `activeLines` or `inactiveLines`
+  - `#define/#undef` inside that `unknown` region must not mutate the fast-mode define table
 
 Compatibility tradeoff:
 
 - include-derived defines are intentionally not visible in this mode
 - downstream branch-sensitive highlighting/diagnostics remain internally consistent, but their truth is limited to the current document
+- cold-open convergence should therefore be `unknown -> active/inactive` after precise truth arrives, not a contradictory resolved-state flip caused by revisiting the same file later
 
 ## 7. Precise Composite Mode
 
 Precise composite mode exists to make include-derived branch truth visible to the consumer file.
 
+Consumer interpretation contract:
+
+- `inactive` is the only branch state that may:
+  - add the semantic-token `inactive` modifier
+  - contribute to inactive-branch range dimming
+  - participate in inactive-branch diagnostic suppression
+- `unknown` is neutral:
+  - it stays visible with normal semantic color
+  - it does not contribute inactive-range decorations
+  - it must not be treated as hidden/inactive by downstream ranking or visibility consumers
+
 Activation:
 
 - if precise tracking is already enabled when the viewer mounts, the first active file should be proactively warmed through precise composite evaluation after `editor-document-controller.openFile(...)` makes the file visible instead of waiting for the first interactive hover/completion request
 - later active-file switches should follow the same proactive warm-up rule
+  - explicit user-visible switches should invalidate the switched file's semantic-token cache entry and queue a fresh precise recompute at user-visible priority instead of replaying old precise snapshots from the main thread
 - proactive precise warm-up is controlled by a `background precise preparation` toggle in the highlight settings panel; it defaults to `on` and persists through `localStorage`
   - proactive warm-up must remain open-first:
   - file-open/indexing paths may use fast/local preprocess to make the file visible immediately through the active Monaco model
@@ -237,6 +259,7 @@ Activation:
   - exact-missing continuation is now two-tier:
     - best-effort warm-up may perform up to `3` exact-missing recompute rounds and may still leave the file in `precise-ready` best-effort state if a snapshot was applied
     - strict-complete continuation may extend the same exact-missing loop up to `12` rounds and is the only path allowed to satisfy strict definition/reference readiness
+    - if the visible current file still finishes its proactive warm-up with `requiredSourceComplete === false`, the main thread should automatically queue one no-popup background `strict-complete` follow-up for that same `fileId + analysisKey`
   - both best-effort and strict-complete continuation must remain exact-missing only and must not widen back to blanket raw-closure fallback
   - if strict-complete continuation stops because no newly primeable `missingRequiredSourceFileIds` remain or the strict round cap is hit, the best-effort snapshot may remain installed but the file must not be treated as strict-ready
   - best-effort proactive warm-up is scoped to the currently active file:
@@ -247,6 +270,7 @@ Activation:
   - when the visible active file is still waiting on that follow-up precise pass, the preprocess loading popup may remain attached on a delayed background basis until the current file snapshot is applied; unopened or non-current file warm-up must not claim that popup
   - the owner-scoped preprocess/project-symbol loading popup stack should be right-docked inside the IDE shell rather than top-centered, so background cards stay clear of hover UI and the editor scrollbar gutter
   - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
+  - when a precise snapshot is applied for a non-current file, the runtime must still invalidate that file's semantic-token cache entry so a later tab/file switch cannot reuse stale fast tokens before its user-visible recompute finishes
   - architecture contract:
     - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
     - a separate background worker computes precise composite preprocess snapshots

@@ -264,6 +264,7 @@ export type RuntimeState = {
   highlightSettingsPopoverOpen: boolean;
   highlightSettingsActiveTab: HighlightSettingsTabId;
   highlightSettingsMacroActiveTab: HighlightSettingsMacroTabId;
+  highlightMacroSearchQuery: string;
   highlightMacroPresetId: HighlightMacroPresetId;
   highlightEnabledMacros: Set<string>;
   highlightSavedCustomMacros: Set<string>;

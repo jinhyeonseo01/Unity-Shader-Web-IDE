@@ -134,6 +134,7 @@ export type ViewerV2Layout = {
   highlightSettingsImportEl: HTMLButtonElement;
   highlightSettingsImportInputEl: HTMLInputElement;
   highlightSettingsMacroSectionsEl: HTMLElement;
+  highlightSettingsMacroSearchInputEl: HTMLInputElement;
   highlightSettingsBridgeSummaryEl: HTMLElement;
   highlightSettingsBridgeHostSelectEl: HTMLSelectElement;
   highlightSettingsBridgeProgramSelectEl: HTMLSelectElement;
@@ -559,7 +560,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           </div>
           <button
             type="button"
-            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle shader-viewer-v2-btn--danger-subtle"
             data-svv2-highlight-settings-reset-settings
             title="${text("layout.highlightSettings.reset.description")}"
           >
@@ -573,7 +574,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           </div>
           <button
             type="button"
-            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle shader-viewer-v2-btn--danger-subtle"
             data-svv2-highlight-settings-reset-workspace
             title="${text("layout.highlightSettings.workspaceReset.description")}"
           >
@@ -699,8 +700,20 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
           </div>
           <div class="shader-viewer-v2-highlight-settings-subpanel" data-svv2-highlight-settings-macro-panel-individual hidden>
             <div class="shader-viewer-v2-highlight-settings-reserved">
-          <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.macros.title")}</p>
+              <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.macros.title")}</p>
               <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.macros.individual.description")}</p>
+              <div class="shader-viewer-v2-files-search shader-viewer-v2-highlight-settings-macro-search">
+                <span class="shader-viewer-v2-search-icon" aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  class="shader-viewer-v2-search-input"
+                  data-svv2-highlight-settings-macro-search
+                  placeholder="${text("layout.highlightSettings.macros.search.placeholder")}"
+                  aria-label="${text("layout.highlightSettings.macros.search.aria")}"
+                  spellcheck="false"
+                  autocomplete="off"
+                />
+              </div>
               <div class="shader-viewer-v2-highlight-settings-macro-sections" data-svv2-highlight-settings-macro-sections></div>
             </div>
           </div>
@@ -803,6 +816,7 @@ export function mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale): 
     highlightSettingsImportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-import]")!,
     highlightSettingsImportInputEl: root.querySelector<HTMLInputElement>("[data-svv2-highlight-settings-import-input]")!,
     highlightSettingsMacroSectionsEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-macro-sections]")!,
+    highlightSettingsMacroSearchInputEl: root.querySelector<HTMLInputElement>("[data-svv2-highlight-settings-macro-search]")!,
     highlightSettingsBridgeSummaryEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-bridge-summary]")!,
     highlightSettingsBridgeHostSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-highlight-settings-bridge-host-select]")!,
     highlightSettingsBridgeProgramSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-highlight-settings-bridge-program-select]")!,

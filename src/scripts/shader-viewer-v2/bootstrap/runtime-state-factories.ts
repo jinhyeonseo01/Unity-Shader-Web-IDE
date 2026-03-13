@@ -73,6 +73,7 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     highlightSettingsPopoverOpen: false,
     highlightSettingsActiveTab: "analyzer" as const,
     highlightSettingsMacroActiveTab: "presets" as const,
+    highlightMacroSearchQuery: "",
     highlightMacroPresetId: args.storedHighlightMacroSettings.presetId,
     highlightEnabledMacros: new Set(args.storedHighlightMacroSettings.enabledMacros),
     highlightSavedCustomMacros: new Set(args.storedHighlightMacroSettings.savedCustomMacros),
