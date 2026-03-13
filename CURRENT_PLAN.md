@@ -77,6 +77,11 @@ status: ready
   - completion, definition, diagnostics, and semantic-token binding classification share the same include lookup, known-file lookup, reachable-open-doc view, and identifier resolver state
   - type/member/binding helpers now reuse request-local memo tables instead of rebuilding include-aware lookup state independently
   - hover, definition, and references now share one worker-level primary-target selection path, so include targets, type/directive positions, and callable overload winners are chosen through the same query-session entrypoint before feature-specific formatting/collection
+  - member-access completion is now an explicit member-only contract:
+    - `value.` returns resolved members even when the active prefix is still empty right after `.`
+    - `value.a` keeps only matching members
+    - unresolved member chains stay empty instead of falling back to generic completion pools
+    - member suggestions surface a lightweight `member` marker through completion label details while staying `Field` suggestions
   - semantic token classification is now closer to that same shared semantic truth:
     - `semantic-token-resolver.ts` now reuses worker primary-target resolution for type-position identifiers before falling back to name-only type heuristics, so hover/F12-visible struct/type winners can promote the same token to `struct` / `type` coloring
     - semantic use-site token resolution now accepts `symbolId` targets from local/open-include/overlay/project-symbol space instead of assuming every `use.targetId` is owned by the current document only
@@ -453,6 +458,13 @@ status: ready
   - runtime trace now exposes semantic-token internal phases (`scan`, `cheap classification`, `expensive classification`, `finalize`) behind `svv2Trace=1`
   - current ACES cold-open measurement improved `visible-presentation-semantic-ready` from the previous ~`51.7s` baseline to about `30.9s`
   - that is a meaningful improvement, but not yet the full target reduction; semantic-token expensive classification is still a major hot path on ACES-class files
+- ACES semantic-token preparation now also reuses shared identifier-query facts inside the expensive stage instead of repeatedly walking the query engine for the same token/name/context combinations:
+  - `interactive-query-session.ts` now exposes internal `resolveIdentifierQueryFacts(...)` so semantic-token consumers can reuse routed context, resolved word, include-target state, member-chain state, identifier candidates, call resolution, and primary target as one shared semantic-core fact bundle
+  - `classification-session.ts` now caches reusable facts and downstream expensive lookups by facts-oriented keys (`line + resolvedName + context-family`, member-expression identity, call probe identity) instead of only raw token identity
+  - `semantic-token-resolver.ts` now partitions the expensive stage into reusable-facts collection, resolved-type classification, and binding/call fallback subsets so already-resolved tokens do not enter later hot paths
+  - runtime trace now exposes the finer internal phases `semantic-expensive-facts-ready`, `semantic-expensive-type-ready`, and `semantic-expensive-binding-ready` behind `svv2Trace=1`
+  - fresh ACES cold-open measurement improved `visible-presentation-semantic-ready` from the previous ~`30.9s` baseline to about `29.6s`
+  - correctness/bridge/preprocess parity stayed intact, but the improvement is modest enough that a narrower third tranche should only proceed if later traces still show `semantic-expensive-classification` as the dominant hot path
 
 ## Next Execution Point
 
@@ -462,7 +474,7 @@ status: ready
 2. Choose the next real structural/runtime-quality tranche from the remaining deferred backlog:
    - post-hardening symbol-identity reassessment
    - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
-   - a second semantic-token performance tranche only if ACES-class traces still justify attacking the remaining expensive-classification/query-engine consumer hot path
+   - a third semantic-token performance tranche only if ACES-class traces still justify attacking the remaining expensive-classification/query-engine consumer hot path
 3. Keep the stable public contracts unchanged while that next tranche is selected:
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact

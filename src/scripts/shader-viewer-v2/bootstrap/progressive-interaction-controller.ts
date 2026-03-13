@@ -105,7 +105,13 @@ export function createProgressiveInteractionController(
 
   function toCompletionSuggestions(monaco: MonacoLike, items: ViewerV2CompletionItem[]) {
     return items.map((item) => ({
-      label: item.label,
+      label: item.labelDetails
+        ? {
+          label: item.label,
+          detail: item.labelDetails.detail,
+          description: item.labelDetails.description,
+        }
+        : item.label,
       kind: mapCompletionKind(monaco, item.kind),
       insertText: item.insertText || item.label,
       detail: item.detail,

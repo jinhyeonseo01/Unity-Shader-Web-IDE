@@ -7,53 +7,6 @@
 
 ## Deferred Backlog
 
-### 2026-03-14 - Harden member-access completion ordering and member badges
-
-- Priority: `P2_LATER`
-- What remains:
-  - Make member-access completion behavior explicit and test-backed for struct-like values.
-  - For cases such as:
-    - `struct Data { float a; float b; float c; }`
-    - `Data value;`
-    - `value.`
-    member completions (`a`, `b`, `c`) should stay at the very top even when the active prefix is still empty right after typing `.`.
-  - Add a visible member indicator/badge so struct members are distinguishable from ordinary variables/functions/types in the completion list.
-- Why deferred:
-  - The current completion path already has a dedicated `MemberAccess` branch and member-specific candidate resolution, so this is not a missing engine foundation.
-  - What is still missing is a canonical UI/ordering contract that locks the behavior and presentation explicitly, especially around empty-prefix `.` completion and visual member identity.
-- Objective:
-  - Keep completion behavior consistent with the query engine’s member-resolution truth while making member completions feel obviously prioritized and identifiable in the UI.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/worker/resolver/completion-resolver.ts`
-  - `src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts`
-  - `src/scripts/shader-viewer-v2/worker/router/context-router.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/progressive-interaction-controller.ts`
-  - `src/scripts/shader-viewer-v2/types.ts`
-  - `tools/check-fixtures/check-ls-worker.fixture.ts`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-- Current status:
-  - `completion-resolver.ts` already detects `MemberAccess` context and routes to `collectMemberCandidates(...)` instead of the generic value/type pools.
-  - Member candidates already use completion kind `field`, priority `6`, and `documentation: "domain=member"`.
-  - Monaco currently receives only the existing kind/detail/sortText surface; there is no dedicated member badge/label contract yet.
-- Open questions:
-  - Should member identity be surfaced through:
-    - a stronger `detail` prefix such as `member · Data`
-    - Monaco `labelDetails`
-    - an additional documentation/meta badge
-    - or a combination of these?
-  - Should empty-prefix `value.` completion return only resolved members, or resolved members first plus a bounded fallback set when member chain resolution is incomplete?
-  - Do we want distinct treatment for:
-    - struct fields
-    - cbuffer fields
-    - swizzle-like pseudo members
-    - bridge-visible members on overlay-resolved types?
-- Most natural next step:
-  - Lock a canonical member-completion contract in spec/fixtures:
-    - empty-prefix `.` member completion
-    - member-first sorting
-    - visible member badge/marker
-  - Then implement the UI surface in Monaco mapping without changing the underlying query-engine winner rules.
-
 ### 2026-03-14 - Expose detailed visible-convergence stages through the popup task stack
 
 - Priority: `P2_LATER`
@@ -94,14 +47,14 @@
   - Feed it from the current precise-root / strict-root / inactive-range / semantic-token / commit checkpoints.
   - Keep updates throttled and collapse very fast stages so the popup stays readable on normal files while still exposing long-running ACES-class convergence in detail.
 
-### 2026-03-14 - Consider semantic-token hot-path tranche 2 for ACES-class files if traces still justify it
+### 2026-03-14 - Consider semantic-token hot-path tranche 3 for ACES-class files if traces still justify it
 
 - Priority: `P2_LATER`
 - What remains:
-  - Reassess whether ACES-class files still spend too much time in semantic-token expensive classification after the request-local classification-session tranche.
+  - Reassess whether ACES-class files still spend too much time in semantic-token expensive classification after the request-local classification-session tranche and the shared identifier-query-facts tranche.
   - If justified, narrow the remaining hot path inside the semantic-token consumer without changing shared semantic truth or strict interactive semantics.
 - Why deferred:
-  - The first optimization tranche already improved the measured ACES `semantic-ready` window from about `51.7s` to about `30.9s`, so the immediate pathological duplicate-work path is no longer untouched.
+  - The first optimization tranche already improved the measured ACES `semantic-ready` window from about `51.7s` to about `30.9s`, and the second tranche further improved it to about `29.6s`.
   - The remaining work needs fresh phase-level evidence before changing deeper query-engine consumer hot paths.
 - Objective:
   - Keep semantic highlighting accurate and semantically aligned with hover/F12/diagnostics while deciding whether a second hot-path tranche is worth the extra complexity.
@@ -117,12 +70,14 @@
   - Request-local classification-session caching is landed.
   - Cheap-first / unresolved-only expensive classification is landed.
   - Semantic-token phase trace checkpoints are landed behind `svv2Trace=1`.
+  - Shared identifier-query facts reuse is landed across the semantic-token expensive phase.
+  - Fresh ACES measurement still shows only modest additional improvement after tranche 2, so the next cut should be narrower and evidence-led.
 - Open questions:
   - Is the remaining ACES latency dominated by expensive semantic-token classification or by deeper shared query-engine consumer paths?
   - Can any later optimization keep hover/F12/diagnostics winner parity fully intact?
 - Most natural next step:
   - Re-run phase-level ACES traces after adjacent runtime changes.
-  - Promote a second tranche only if expensive semantic-token classification remains a clearly dominant hot path.
+  - Promote a third tranche only if expensive semantic-token classification remains a clearly dominant hot path.
 
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
@@ -207,6 +162,19 @@
 
 ## Completed
 
+### 2026-03-14 - Hardened member-access completion ordering and added a member marker
+
+- Locked member-access completion as a member-only contract instead of a best-effort heuristic.
+- Fixed the empty-prefix `value.` case by allowing `resolveMemberCandidates(...)` to return all resolved members when the typed member name is blank.
+- Kept typed-prefix member filtering (`value.a`) on the same query-engine winner path instead of merging back into generic completion pools.
+- Added lightweight member marker metadata through `ViewerV2CompletionItem.labelDetails.description = "member"` and surfaced it in Monaco suggestions while keeping `Field` kind.
+- Added LS worker fixtures for:
+  - `value.` -> `a,b,c`
+  - `value.a` -> `a`
+  - nested member access
+  - unresolved member chain -> empty result
+- Updated the runtime spec and source checks so member-access completion stays member-only, empty-prefix-safe, and visibly marked.
+
 ### 2026-03-14 - Landed ACES semantic-token request-local optimization tranche
 
 - Added request-local semantic-token classification-session caching for:
@@ -226,6 +194,35 @@
 - Outcome:
   - ACES cold-open `visible-presentation-semantic-ready` improved from about `51.7s` to about `30.9s`
   - semantic-token hot path is improved but not fully solved; a second tranche stays deferred until fresh evidence justifies it
+
+### 2026-03-14 - Landed ACES semantic-token shared-facts optimization tranche
+
+- Added shared identifier-query facts reuse inside the semantic-token expensive path:
+  - `interactive-query-session.ts` now exposes internal `resolveIdentifierQueryFacts(...)`
+  - those facts bundle routed context, resolved word, include-target state, member-chain state, identifier candidates, call resolution, and primary target behind one shared semantic-core helper
+- `classification-session.ts` now caches expensive semantic-token lookups by reusable facts-oriented keys instead of only raw token identity:
+  - primary target
+  - identifier candidates
+  - call resolution
+  - binding lookup
+  - callable-definition checks
+- `semantic-token-resolver.ts` now explicitly splits the expensive stage into:
+  - reusable facts collection
+  - expensive type-position classification
+  - expensive binding/call fallback
+- Added trace-only internal checkpoints for:
+  - `semantic-expensive-facts-ready`
+  - `semantic-expensive-type-ready`
+  - `semantic-expensive-binding-ready`
+- Validation:
+  - `node tools/checks/check-intellisense-v2.mjs`
+  - `node tools/checks/check-hlsl-parser.mjs`
+  - `node tools/checks/check-ls-worker.mjs`
+  - `pnpm build`
+  - `pnpm exec astro check`
+- Outcome:
+  - ACES cold-open `visible-presentation-semantic-ready` improved from about `30.9s` to about `29.6s`
+  - correctness and parity stayed intact, but the gain is smaller than the first tranche, so any third tranche should be justified by fresh phase-level evidence instead of being treated as automatic follow-up
 
 ### 2026-03-13 - Restored the `pnpm exec astro check` baseline in runtime + fixture slices
 

@@ -248,14 +248,18 @@ function collectMemberCandidates(
   line: number,
   col: number,
 ): ViewerV2CompletionItem[] {
-  const memberName = String(prefix || "").trim();
-  const fields = engine.resolveMemberCandidates({ line, col }, expression, memberName);
+  const normalizedMemberName = String(prefix || "").trim();
+  const fields = engine.resolveMemberCandidates({ line, col }, expression, normalizedMemberName)
+    .filter((field) => field.kind === "field");
   if (fields.length === 0) return [];
   const out: ViewerV2CompletionItem[] = [];
   for (const field of fields) {
     if (!matchesPrefix(field.name, prefix)) continue;
     out.push({
       ...toCompletion(field.name, "field", field.detail || "struct field", 6),
+      labelDetails: {
+        description: "member",
+      },
       documentation: `domain=member`,
     });
   }

@@ -232,6 +232,13 @@ function getOkResponse<M extends keyof LSRequestMap>(
   return (response as LSResponse<M>).result;
 }
 
+function getColumnAfterFragment(source: string, line: number, fragment: string): number {
+  const lineText = source.split("\n")[line - 1] || "";
+  const offset = lineText.indexOf(fragment);
+  assert(offset >= 0, `missing fragment on line ${line}: ${fragment}`);
+  return offset + fragment.length + 1;
+}
+
 async function testOpenUpdateImmediateAndDependentQueued(): Promise<void> {
   const childFileId = "Tests/Shared.hlsl";
   const parentFileId = "Tests/Parent.hlsl";
@@ -1390,6 +1397,139 @@ async function testBridgeAncestorPrefixVisibility(): Promise<void> {
   );
 }
 
+async function testMemberAccessCompletionsStayMemberOnly(): Promise<void> {
+  const fileId = "Tests/MemberCompletion.hlsl";
+  const baseSource = [
+    "struct Data {",
+    "  float a;",
+    "  float b;",
+    "  float c;",
+    "};",
+    "float alphaGlobal;",
+    "Data value;",
+    "float4 TestMember() : SV_Target {",
+    "  return value;",
+    "}",
+  ].join("\n");
+  const memberSnapshot = baseSource.replace("  return value;", "  return value.;");
+  const filteredSnapshot = baseSource.replace("  return value;", "  return value.a;");
+  const harness = createHarness();
+
+  await send(harness.router, 1, "configureProject", createConfig({
+    files: [{ fileId, language: "hlsl", lineCount: baseSource.split("\n").length }],
+  }));
+  await send(harness.router, 2, "openDocument", {
+    fileId,
+    language: "hlsl",
+    source: baseSource,
+    version: 1,
+  });
+
+  const memberLine = 9;
+  await send(harness.router, 3, "getCompletions", {
+    fileId,
+    position: { line: memberLine, col: getColumnAfterFragment(memberSnapshot, memberLine, "value.") },
+    documentSnapshot: {
+      source: memberSnapshot,
+      version: 2,
+    },
+  });
+  const memberResponse = getOkResponse<"getCompletions">(harness, 3);
+  assert(
+    memberResponse.items.map((item) => item.label).join(",") === "a,b,c",
+    "member-access completion with empty prefix should return only struct members in source order",
+  );
+  assert(
+    memberResponse.items.every((item) => item.kind === "field"),
+    "member-access completion should classify member results as fields",
+  );
+  assert(
+    memberResponse.items.every((item) => item.labelDetails?.description === "member"),
+    "member-access completion should carry an explicit member marker",
+  );
+  assert(
+    !memberResponse.items.some((item) => item.label === "alphaGlobal"),
+    "member-access completion should not fall back to global value candidates",
+  );
+
+  await send(harness.router, 4, "getCompletions", {
+    fileId,
+    position: { line: memberLine, col: getColumnAfterFragment(filteredSnapshot, memberLine, "value.a") },
+    documentSnapshot: {
+      source: filteredSnapshot,
+      version: 3,
+    },
+  });
+  const filteredResponse = getOkResponse<"getCompletions">(harness, 4);
+  assert(
+    filteredResponse.items.length === 1 && filteredResponse.items[0]?.label === "a",
+    "member-access completion with a typed prefix should keep only matching members",
+  );
+}
+
+async function testNestedAndUnresolvedMemberAccessCompletions(): Promise<void> {
+  const fileId = "Tests/NestedMemberCompletion.hlsl";
+  const baseSource = [
+    "struct Inner {",
+    "  float nested;",
+    "};",
+    "struct Outer {",
+    "  Inner inner;",
+    "};",
+    "Outer outerValue;",
+    "UnknownData missingValue;",
+    "float4 TestNested() : SV_Target {",
+    "  return outerValue.inner;",
+    "}",
+    "float4 TestMissing() : SV_Target {",
+    "  return missingValue;",
+    "}",
+  ].join("\n");
+  const nestedSnapshot = baseSource.replace("  return outerValue.inner;", "  return outerValue.inner.;");
+  const unresolvedSnapshot = baseSource.replace("  return missingValue;", "  return missingValue.;");
+  const harness = createHarness();
+
+  await send(harness.router, 1, "configureProject", createConfig({
+    files: [{ fileId, language: "hlsl", lineCount: baseSource.split("\n").length }],
+  }));
+  await send(harness.router, 2, "openDocument", {
+    fileId,
+    language: "hlsl",
+    source: baseSource,
+    version: 1,
+  });
+
+  const nestedLine = 10;
+  await send(harness.router, 3, "getCompletions", {
+    fileId,
+    position: { line: nestedLine, col: getColumnAfterFragment(nestedSnapshot, nestedLine, "outerValue.inner.") },
+    documentSnapshot: {
+      source: nestedSnapshot,
+      version: 2,
+    },
+  });
+  const nestedResponse = getOkResponse<"getCompletions">(harness, 3);
+  assert(
+    nestedResponse.items.length === 1 && nestedResponse.items[0]?.label === "nested",
+    "nested member-access completion should chain-resolve and return the inner struct field only",
+  );
+
+  const unresolvedLine = 13;
+  await send(harness.router, 4, "getCompletions", {
+    fileId,
+    position: { line: unresolvedLine, col: getColumnAfterFragment(unresolvedSnapshot, unresolvedLine, "missingValue.") },
+    documentSnapshot: {
+      source: unresolvedSnapshot,
+      version: 3,
+    },
+  });
+  const unresolvedResponse = getOkResponse<"getCompletions">(harness, 4);
+  assert(
+    unresolvedResponse.items.length === 0,
+    "unresolved member-access completion should stay safely empty instead of falling back to generic completions",
+  );
+}
+
 async function testCloseDocumentClearsQueuedResidue(): Promise<void> {
   const childFileId = "Tests/QueuedShared.hlsl";
   const parentFileId = "Tests/QueuedParent.hlsl";
@@ -1457,8 +1597,10 @@ async function main(): Promise<void> {
   await testLightingPhysicallyBasedOverloadRegression();
   await testPrimaryTargetSelectionConsistency();
   await testBridgeAncestorPrefixVisibility();
+  await testMemberAccessCompletionsStayMemberOnly();
+  await testNestedAndUnresolvedMemberAccessCompletions();
   await testCloseDocumentClearsQueuedResidue();
-  process.stdout.write("[check-ls-worker] ok scenarios=13\n");
+  process.stdout.write("[check-ls-worker] ok scenarios=15\n");
 }
 
 void main().catch((error) => {

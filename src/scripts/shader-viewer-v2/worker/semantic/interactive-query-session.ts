@@ -64,6 +64,18 @@ export type QueryEnginePrimaryTarget =
 
 export type InteractiveQuerySafetyMode = "default" | "safe-under-bridge-ambiguity";
 
+export type InteractiveIdentifierQueryFacts = {
+  context: ReturnType<typeof routeQueryContext>;
+  wordInfo: { word: string; startCol: number; endCol: number } | null;
+  resolvedName: string | null;
+  includeTargetFileId: string | null;
+  memberExpression: string | null;
+  getMemberCandidates(): ViewerV2Symbol[];
+  getIdentifierCandidates(): ViewerV2Symbol[];
+  getCallResolution(): QueryEngineCallResolution | null;
+  getPrimaryTarget(): QueryEnginePrimaryTarget;
+};
+
 export type InteractiveQuerySession = {
   readonly store: IndexStore;
   readonly fileId: string;
@@ -83,6 +95,10 @@ export type InteractiveQuerySession = {
     explicitName?: string,
   ): QueryEngineCallResolution | null;
   resolveIdentifierCandidates(position: { line: number; col: number }, explicitName?: string): ViewerV2Symbol[];
+  resolveIdentifierQueryFacts(
+    position: { line: number; col: number },
+    explicitName?: string,
+  ): InteractiveIdentifierQueryFacts;
   resolveCall(position: { line: number; col: number }): QueryEngineCallResolution | null;
   resolveMemberCandidates(position: { line: number; col: number }, memberExpression: string, memberName: string): ViewerV2Symbol[];
   rankOverloads(
@@ -263,6 +279,22 @@ function dedupeBySignature(symbols: ViewerV2Symbol[]): ViewerV2Symbol[] {
     out.push(symbol);
   }
   return out;
+}
+
+function createIncludeTargetSymbol(includeTarget: string): ViewerV2Symbol {
+  return {
+    symbolId: `sym:include-target:${includeTarget}`,
+    symbolKey: `include-target:${includeTarget}`,
+    fileId: includeTarget,
+    kind: "include",
+    name: includeTarget,
+    range: {
+      start: { line: 1, col: 1 },
+      end: { line: 1, col: 2 },
+    },
+    detail: "include target",
+    sourceKind: "generated",
+  };
 }
 
 function filterSymbolsForSafetyMode(
@@ -504,65 +536,207 @@ function buildInteractiveQuerySession(
     };
   };
 
-  const resolveCallAtIdentifier: InteractiveQuerySession["resolveCallAtIdentifier"] = (position, explicitName) => {
+  const resolveIdentifierQueryFacts: InteractiveQuerySession["resolveIdentifierQueryFacts"] = (position, explicitName) => {
     const context = routeQueryContext(doc, position);
-    if (context.kind === "Comment") return null;
-    const wordInfo = resolveWordInfoAtPosition(doc, position, explicitName);
-    if (!wordInfo) return null;
-    const probeCols = collectIdentifierCallProbeCols(context.lineText, position.col, wordInfo.endCol);
-    for (const probeCol of probeCols) {
-      const candidate = resolveCall({ line: position.line, col: probeCol });
-      if (!candidate || candidate.call.name !== wordInfo.word) continue;
-      return candidate;
-    }
-    return null;
-  };
+    const isComment = context.kind === "Comment";
+    const includeLiteral = isComment ? null : includeLocationAtCursor(context.lineText, position.col);
+    const includeTargetFileId = isComment
+      ? null
+      : resolveIncludeTarget(position, includeLiteral?.literal || context.includeLiteral);
+    const wordInfo = isComment ? null : resolveWordInfoAtPosition(doc, position, explicitName);
+    const resolvedName = wordInfo?.word || null;
+    const memberExpression = context.kind === "MemberAccess" ? (context.memberExpression || null) : null;
 
-  const resolvePrimaryTargetAtPosition: InteractiveQuerySession["resolvePrimaryTargetAtPosition"] = (position, explicitName) => {
-    const context = routeQueryContext(doc, position);
-    if (context.kind === "Comment") {
-      return {
-        kind: "none",
-        symbol: null,
-        candidates: [],
-        includeTargetFileId: null,
-        usedCallResolution: false,
-      };
-    }
-    const includeLiteral = includeLocationAtCursor(context.lineText, position.col);
-    const includeTarget = resolveIncludeTarget(position, includeLiteral?.literal || context.includeLiteral);
-    if (includeTarget) {
-      return {
-        kind: "include-target",
-        symbol: null,
-        candidates: [],
-        includeTargetFileId: includeTarget,
-        usedCallResolution: false,
-      };
-    }
+    let memberCandidates: ViewerV2Symbol[] | null = null;
+    let identifierCandidates: ViewerV2Symbol[] | null = null;
+    let callResolution: QueryEngineCallResolution | null | undefined;
+    let primaryTarget: QueryEnginePrimaryTarget | undefined;
 
-    const wordInfo = resolveWordInfoAtPosition(doc, position, explicitName);
-    if (!wordInfo) {
-      return {
-        kind: "none",
-        symbol: null,
-        candidates: [],
-        includeTargetFileId: null,
-        usedCallResolution: false,
-      };
-    }
+    const getMemberCandidates = (): ViewerV2Symbol[] => {
+      if (memberCandidates) return memberCandidates;
+      if (!memberExpression) {
+        memberCandidates = [];
+        return memberCandidates;
+      }
+      const resolved = resolveMemberChain(requestContext, memberExpression, position.line);
+      if (!resolved.ok) {
+        memberCandidates = [];
+        return memberCandidates;
+      }
+      const normalizedMemberName = String(resolvedName || "").trim();
+      memberCandidates = filterSymbolsForSafetyMode(
+        collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
+          .filter((symbol) => (
+            symbol.branchState !== "inactive"
+            && (!normalizedMemberName || symbol.name === normalizedMemberName)
+          )),
+        requestContext,
+        querySafetyMode,
+      );
+      return memberCandidates;
+    };
 
-    if (context.kind === "MemberAccess" && context.memberExpression) {
+    const getCallResolution = (): QueryEngineCallResolution | null => {
+      if (callResolution !== undefined) return callResolution;
+      if (isComment || !resolvedName) {
+        callResolution = null;
+        return callResolution;
+      }
+      const probeCols = collectIdentifierCallProbeCols(
+        context.lineText,
+        position.col,
+        wordInfo?.endCol || position.col,
+      );
+      callResolution = null;
+      for (const probeCol of probeCols) {
+        const candidate = resolveCall({ line: position.line, col: probeCol });
+        if (!candidate || candidate.call.name !== resolvedName) continue;
+        callResolution = candidate;
+        break;
+      }
+      return callResolution;
+    };
+
+    const getIdentifierCandidates = (): ViewerV2Symbol[] => {
+      if (identifierCandidates) return identifierCandidates;
+      if (isComment) {
+        identifierCandidates = [];
+        return identifierCandidates;
+      }
+      if (includeTargetFileId) {
+        identifierCandidates = [createIncludeTargetSymbol(includeTargetFileId)];
+        return identifierCandidates;
+      }
+      if (!resolvedName) {
+        identifierCandidates = [];
+        return identifierCandidates;
+      }
+      if (memberExpression) {
+        identifierCandidates = getMemberCandidates();
+        return identifierCandidates;
+      }
+
+      const binding = resolveIdentifierBinding(requestContext, resolvedName, position.line, identifierResolverContext).binding;
+      const merged = [
+        ...doc.symbols.filter((symbol) => symbol.name === resolvedName && isSymbolActive(symbol)),
+        ...(overlaySymbolsByName.get(resolvedName) || [])
+          .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
+        ...store.getProjectSymbolsByName(resolvedName)
+          .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
+      ];
+      const filteredMerged = filterSymbolsForSafetyMode(merged, requestContext, querySafetyMode);
+      if (binding?.symbolId) {
+        const preferred = doc.symbols.find((item) => item.symbolId === binding.symbolId)
+          || overlaySymbolsById.get(binding.symbolId)
+          || store.getProjectSymbolById(binding.symbolId)
+          || null;
+        if (
+          preferred
+          && (
+            querySafetyMode !== "safe-under-bridge-ambiguity"
+            || isSymbolSafeUnderBridgeAmbiguity(preferred, requestContext)
+          )
+        ) {
+          filteredMerged.unshift(preferred);
+        }
+      }
+      const callable = filteredMerged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
+      if (callable.length > 0) {
+        const resolvedCall = getCallResolution();
+        if (resolvedCall && resolvedCall.call.name === resolvedName) {
+          identifierCandidates = rankOverloads(callable, position, resolvedCall.call.argCount, resolvedCall.argTypes);
+          return identifierCandidates;
+        }
+      }
+      const seen = new Set<string>();
+      identifierCandidates = [];
+      for (const symbol of filteredMerged) {
+        if (seen.has(symbol.symbolId)) continue;
+        seen.add(symbol.symbolId);
+        identifierCandidates.push(symbol);
+      }
+      return identifierCandidates;
+    };
+
+    const getPrimaryTarget = (): QueryEnginePrimaryTarget => {
+      if (primaryTarget) return primaryTarget;
+      if (isComment) {
+        primaryTarget = {
+          kind: "none",
+          symbol: null,
+          candidates: [],
+          includeTargetFileId: null,
+          usedCallResolution: false,
+        };
+        return primaryTarget;
+      }
+      if (includeTargetFileId) {
+        primaryTarget = {
+          kind: "include-target",
+          symbol: null,
+          candidates: [],
+          includeTargetFileId,
+          usedCallResolution: false,
+        };
+        return primaryTarget;
+      }
+      if (!resolvedName) {
+        primaryTarget = {
+          kind: "none",
+          symbol: null,
+          candidates: [],
+          includeTargetFileId: null,
+          usedCallResolution: false,
+        };
+        return primaryTarget;
+      }
+      if (memberExpression) {
+        const ordered = sortPrimaryTargetCandidates(
+          filterPrimaryTargetCandidates(getMemberCandidates(), context.kind),
+          requestContext,
+          position.line,
+        );
+        const symbol = ordered[0] || null;
+        primaryTarget = symbol
+          ? {
+            kind: "symbol",
+            symbol,
+            candidates: ordered,
+            includeTargetFileId: null,
+            usedCallResolution: false,
+          }
+          : {
+            kind: "none",
+            symbol: null,
+            candidates: [],
+            includeTargetFileId: null,
+            usedCallResolution: false,
+          };
+        return primaryTarget;
+      }
+
+      const resolvedCall = getCallResolution();
+      const callCandidates = resolvedCall && resolvedCall.call.name === resolvedName
+        ? resolvedCall.ranked.filter(isCallableSymbol)
+        : [];
+      if (callCandidates.length > 0) {
+        primaryTarget = {
+          kind: "symbol",
+          symbol: callCandidates[0],
+          candidates: callCandidates,
+          includeTargetFileId: null,
+          usedCallResolution: true,
+        };
+        return primaryTarget;
+      }
+
       const ordered = sortPrimaryTargetCandidates(
-        filterPrimaryTargetCandidates(
-          resolveMemberCandidates(position, context.memberExpression, wordInfo.word),
-          context.kind,
-        ),
+        filterPrimaryTargetCandidates(getIdentifierCandidates(), context.kind),
         requestContext,
         position.line,
       );
       const symbol = ordered[0] || null;
-      return symbol
+      primaryTarget = symbol
         ? {
           kind: "symbol",
           symbol,
@@ -577,130 +751,44 @@ function buildInteractiveQuerySession(
           includeTargetFileId: null,
           usedCallResolution: false,
         };
-    }
+      return primaryTarget;
+    };
 
-    const callResolution = resolveCallAtIdentifier(position, wordInfo.word);
-    const callCandidates = callResolution && callResolution.call.name === wordInfo.word
-      ? callResolution.ranked.filter(isCallableSymbol)
-      : [];
-    if (callCandidates.length > 0) {
-      return {
-        kind: "symbol",
-        symbol: callCandidates[0],
-        candidates: callCandidates,
-        includeTargetFileId: null,
-        usedCallResolution: true,
-      };
-    }
+    return {
+      context,
+      wordInfo,
+      resolvedName,
+      includeTargetFileId,
+      memberExpression,
+      getMemberCandidates,
+      getIdentifierCandidates,
+      getCallResolution,
+      getPrimaryTarget,
+    };
+  };
 
-    const ordered = sortPrimaryTargetCandidates(
-      filterPrimaryTargetCandidates(resolveIdentifierCandidates(position, wordInfo.word), context.kind),
-      requestContext,
-      position.line,
-    );
-    const symbol = ordered[0] || null;
-    return symbol
-      ? {
-        kind: "symbol",
-        symbol,
-        candidates: ordered,
-        includeTargetFileId: null,
-        usedCallResolution: false,
-      }
-      : {
-        kind: "none",
-        symbol: null,
-        candidates: [],
-        includeTargetFileId: null,
-        usedCallResolution: false,
-      };
+  const resolveCallAtIdentifier: InteractiveQuerySession["resolveCallAtIdentifier"] = (position, explicitName) => {
+    return resolveIdentifierQueryFacts(position, explicitName).getCallResolution();
+  };
+
+  const resolvePrimaryTargetAtPosition: InteractiveQuerySession["resolvePrimaryTargetAtPosition"] = (position, explicitName) => {
+    return resolveIdentifierQueryFacts(position, explicitName).getPrimaryTarget();
   };
 
   const resolveIdentifierCandidates: InteractiveQuerySession["resolveIdentifierCandidates"] = (position, explicitName) => {
-    const context = routeQueryContext(doc, position);
-    if (context.kind === "Comment") return [];
-    const includeLiteral = includeLocationAtCursor(context.lineText, position.col);
-    const includeTarget = resolveIncludeTarget(position, includeLiteral?.literal || context.includeLiteral);
-    if (includeTarget) {
-      return [{
-        symbolId: `sym:include-target:${includeTarget}`,
-        symbolKey: `include-target:${includeTarget}`,
-        fileId: includeTarget,
-        kind: "include",
-        name: includeTarget,
-        range: {
-          start: { line: 1, col: 1 },
-          end: { line: 1, col: 2 },
-        },
-        detail: "include target",
-        sourceKind: "generated",
-      }];
-    }
-
-    const wordInfo = resolveWordInfoAtPosition(doc, position, explicitName);
-    if (!wordInfo) return [];
-    const word = wordInfo.word;
-
-    if (context.kind === "MemberAccess" && context.memberExpression) {
-      return (() => {
-        const resolved = resolveMemberChain(requestContext, context.memberExpression, position.line);
-        if (!resolved.ok) return [];
-        return filterSymbolsForSafetyMode(
-          collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
-            .filter((symbol) => symbol.name === word),
-          requestContext,
-          querySafetyMode,
-        );
-      })();
-    }
-
-    const binding = resolveIdentifierBinding(requestContext, word, position.line, identifierResolverContext).binding;
-    const merged = [
-      ...doc.symbols.filter((symbol) => symbol.name === word && isSymbolActive(symbol)),
-      ...(overlaySymbolsByName.get(word) || [])
-        .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
-      ...store.getProjectSymbolsByName(word)
-        .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
-    ];
-    const filteredMerged = filterSymbolsForSafetyMode(merged, requestContext, querySafetyMode);
-    if (binding?.symbolId) {
-      const preferred = doc.symbols.find((item) => item.symbolId === binding.symbolId)
-        || overlaySymbolsById.get(binding.symbolId)
-        || store.getProjectSymbolById(binding.symbolId)
-        || null;
-      if (
-        preferred
-        && (
-          querySafetyMode !== "safe-under-bridge-ambiguity"
-          || isSymbolSafeUnderBridgeAmbiguity(preferred, requestContext)
-        )
-      ) {
-        filteredMerged.unshift(preferred);
-      }
-    }
-    const callable = filteredMerged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
-    if (callable.length > 0) {
-      const callResolution = resolveCallAtIdentifier(position, word);
-      if (callResolution && callResolution.call.name === word) {
-        return rankOverloads(callable, position, callResolution.call.argCount, callResolution.argTypes);
-      }
-    }
-    const seen = new Set<string>();
-    const out: ViewerV2Symbol[] = [];
-    for (const symbol of filteredMerged) {
-      if (seen.has(symbol.symbolId)) continue;
-      seen.add(symbol.symbolId);
-      out.push(symbol);
-    }
-    return out;
+    return resolveIdentifierQueryFacts(position, explicitName).getIdentifierCandidates();
   };
 
   const resolveMemberCandidates: InteractiveQuerySession["resolveMemberCandidates"] = (position, memberExpression, memberName) => {
     const resolved = resolveMemberChain(requestContext, memberExpression, position.line);
     if (!resolved.ok) return [];
+    const normalizedMemberName = String(memberName || "").trim();
     return filterSymbolsForSafetyMode(
       collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
-        .filter((symbol) => symbol.name === memberName && symbol.branchState !== "inactive"),
+        .filter((symbol) => (
+          symbol.branchState !== "inactive"
+          && (!normalizedMemberName || symbol.name === normalizedMemberName)
+        )),
       requestContext,
       querySafetyMode,
     );
@@ -738,6 +826,7 @@ function buildInteractiveQuerySession(
     resolvePrimaryTargetAtPosition,
     resolveCallAtIdentifier,
     resolveIdentifierCandidates,
+    resolveIdentifierQueryFacts,
     resolveCall,
     resolveMemberCandidates,
     rankOverloads,

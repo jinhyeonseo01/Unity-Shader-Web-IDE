@@ -3,6 +3,32 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+## 2026-03-14
+
+- Landed the second ACES semantic-highlighting performance tranche without changing semantic correctness, bridge meaning, or preprocess truth:
+  - `worker/semantic/interactive-query-session.ts` now exposes internal `resolveIdentifierQueryFacts(...)`, bundling routed context, resolved word, include-target state, member-chain state, identifier candidates, call resolution, and primary target behind one shared semantic-core helper
+  - `worker/resolver/semantic-tokens/classification-session.ts` now caches expensive semantic-token lookups by reusable facts-oriented keys instead of only raw token identity, so repeated `line/name/context` queries reuse the same semantic-core facts and downstream query results
+  - `worker/resolver/semantic-token-resolver.ts` now partitions the expensive stage into reusable-facts collection, expensive type-position classification, and expensive binding/call fallback subsets, keeping already-finalized tokens out of later hot paths
+  - added internal semantic-token phase tracing behind `svv2Trace=1` for:
+    - `semantic-expensive-facts-ready`
+    - `semantic-expensive-type-ready`
+    - `semantic-expensive-binding-ready`
+  - validation:
+    - `node tools/checks/check-intellisense-v2.mjs`
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `node tools/checks/check-ls-worker.mjs`
+    - `pnpm build`
+    - `pnpm exec astro check`
+  - runtime measurement on cold-open `<CORE>/ShaderLibrary/ACES.hlsl` improved `visible-presentation-semantic-ready` from the previous ~`30.9s` baseline to about `29.6s`
+  - the tranche keeps parity intact but does not yet hit the target reduction, so any next cut should be a narrower third tranche chosen from fresh phase-level evidence rather than assumed as automatic continuation
+
+- Hardened member-access completion behavior and surfaced a lightweight member marker:
+  - fixed the empty-prefix `value.` path so the member-access branch returns all resolved struct members instead of filtering against an empty member name
+  - kept `value.a` and other typed member prefixes on the same member-only branch without falling back to generic completion pools
+  - added `ViewerV2CompletionItem.labelDetails` and now surface `description: "member"` through Monaco suggestion labels while keeping `Field` kind
+  - added LS worker fixtures for empty-prefix member completion, typed-prefix member completion, nested member chains, and unresolved member chains
+  - updated the runtime spec and source checker so the dedicated member-access contract stays explicit and regression-locked
+
 ## 2026-03-13
 
 - Separated `project-symbols` popup copy from `preprocess-analysis` popup copy so symbol-cache hydration no longer reads like the current-file highlight-analysis task. The stacked popup model stays unchanged; only the wording/spec contract was narrowed so the two async lanes remain visibly distinct.

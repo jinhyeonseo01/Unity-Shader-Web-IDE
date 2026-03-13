@@ -1,115 +1,137 @@
 import type { ViewerV2Symbol } from "../../../types";
-import { getWordAtPosition } from "../../providers/shared";
-import { routeQueryContext, type QueryContext } from "../../router/context-router";
 import type { QueryEngine, QueryEngineCallResolution } from "../../semantic/query-engine";
 import { resolveIdentifierBinding } from "../type-resolver";
 import type { ScannedToken } from "./model";
 
-function tokenIdentity(token: Pick<ScannedToken, "line" | "startCol" | "length" | "name">): string {
+type TokenIdentity = Pick<ScannedToken, "line" | "startCol" | "length" | "name">;
+type TokenPosition = Pick<ScannedToken, "line" | "startCol">;
+type TokenWithFacts = Pick<ScannedToken, "line" | "startCol" | "length" | "name" | "endCol">;
+
+function tokenIdentity(token: TokenIdentity): string {
   return `${token.line}:${token.startCol}:${token.length}:${token.name}`;
 }
 
-function tokenPositionKey(token: Pick<ScannedToken, "line" | "startCol">): string {
+function tokenPositionKey(token: TokenPosition): string {
   return `${token.line}:${token.startCol}`;
 }
 
-function tokenLineNameKey(token: Pick<ScannedToken, "line" | "name">): string {
-  return `${token.line}:${token.name}`;
+function factsContextFamilyKey(
+  facts: ReturnType<QueryEngine["resolveIdentifierQueryFacts"]>,
+): string {
+  return [
+    facts.context.kind,
+    facts.memberExpression || "",
+    facts.includeTargetFileId || "",
+  ].join("::");
 }
 
-function tokenCallKey(token: Pick<ScannedToken, "line" | "endCol">): string {
-  return `${token.line}:${token.endCol}`;
+function factsResolvedName(
+  token: Pick<ScannedToken, "name">,
+  facts: ReturnType<QueryEngine["resolveIdentifierQueryFacts"]>,
+): string {
+  return facts.resolvedName || token.name;
+}
+
+function factsIdentifierKey(
+  token: Pick<ScannedToken, "line" | "name">,
+  facts: ReturnType<QueryEngine["resolveIdentifierQueryFacts"]>,
+): string {
+  return `${token.line}:${factsResolvedName(token, facts)}:${factsContextFamilyKey(facts)}`;
+}
+
+function factsPrimaryTargetKey(
+  token: Pick<ScannedToken, "line" | "name">,
+  facts: ReturnType<QueryEngine["resolveIdentifierQueryFacts"]>,
+): string {
+  return factsIdentifierKey(token, facts);
+}
+
+function factsBindingKey(
+  token: Pick<ScannedToken, "line" | "name">,
+  facts: ReturnType<QueryEngine["resolveIdentifierQueryFacts"]>,
+): string {
+  return `${token.line}:${factsResolvedName(token, facts)}`;
+}
+
+function factsCallKey(
+  token: Pick<ScannedToken, "line" | "endCol" | "name">,
+  facts: ReturnType<QueryEngine["resolveIdentifierQueryFacts"]>,
+): string {
+  return `${token.line}:${factsResolvedName(token, facts)}:${token.endCol}:${factsContextFamilyKey(facts)}`;
 }
 
 export type SemanticTokenClassificationSession = ReturnType<typeof createSemanticTokenClassificationSession>;
 
 export function createSemanticTokenClassificationSession(engine: QueryEngine) {
-  const contextByTokenKey = new Map<string, QueryContext>();
-  const wordInfoByTokenKey = new Map<string, ReturnType<typeof getWordAtPosition>>();
-  const primaryTargetByTokenKey = new Map<string, ViewerV2Symbol | null>();
-  const identifierCandidatesByTokenKey = new Map<string, ViewerV2Symbol[]>();
-  const bindingDeclKindByLineNameKey = new Map<string, string | null>();
-  const callResolutionByTokenKey = new Map<string, QueryEngineCallResolution | null>();
-  const callableDefinitionByTokenKey = new Map<string, boolean>();
+  const factsByTokenPositionKey = new Map<string, ReturnType<QueryEngine["resolveIdentifierQueryFacts"]>>();
+  const primaryTargetByFactsKey = new Map<string, ViewerV2Symbol | null>();
+  const identifierCandidatesByFactsKey = new Map<string, ViewerV2Symbol[]>();
+  const bindingDeclKindByFactsKey = new Map<string, string | null>();
+  const callResolutionByFactsKey = new Map<string, QueryEngineCallResolution | null>();
+  const callableDefinitionByFactsKey = new Map<string, boolean>();
   const finalizedTokenKeys = new Set<string>();
   const { identifierResolverContext } = engine.requestContext;
 
-  function getWordInfo(token: Pick<ScannedToken, "line" | "startCol" | "name">) {
+  function getFacts(token: TokenPosition & Pick<ScannedToken, "name">) {
     const cacheKey = tokenPositionKey(token);
-    if (!wordInfoByTokenKey.has(cacheKey)) {
-      wordInfoByTokenKey.set(
+    if (!factsByTokenPositionKey.has(cacheKey)) {
+      factsByTokenPositionKey.set(
         cacheKey,
-        getWordAtPosition(engine.doc, token.line, token.startCol + 1),
+        engine.resolveIdentifierQueryFacts(
+          { line: token.line, col: token.startCol + 1 },
+          token.name,
+        ),
       );
     }
-    return wordInfoByTokenKey.get(cacheKey) || null;
-  }
-
-  function resolveTokenName(token: Pick<ScannedToken, "line" | "startCol" | "name">): string {
-    return getWordInfo(token)?.word || token.name;
+    return factsByTokenPositionKey.get(cacheKey)!;
   }
 
   return {
-    isTokenFinalized(token: Pick<ScannedToken, "line" | "startCol" | "length" | "name">): boolean {
+    getFacts,
+    isTokenFinalized(token: TokenIdentity): boolean {
       return finalizedTokenKeys.has(tokenIdentity(token));
     },
-    markTokenFinalized(token: Pick<ScannedToken, "line" | "startCol" | "length" | "name">): void {
+    markTokenFinalized(token: TokenIdentity): void {
       finalizedTokenKeys.add(tokenIdentity(token));
     },
-    getContext(token: Pick<ScannedToken, "line" | "startCol">): QueryContext {
-      const cacheKey = tokenPositionKey(token);
-      const cached = contextByTokenKey.get(cacheKey);
-      if (cached) {
-        return cached;
-      }
-      const context = routeQueryContext(engine.doc, {
-        line: token.line,
-        col: token.startCol + 1,
-      });
-      contextByTokenKey.set(cacheKey, context);
-      return context;
+    getContext(token: TokenPosition & Pick<ScannedToken, "name">) {
+      return getFacts(token).context;
     },
-    getWordInfo,
-    getPrimaryTarget(token: Pick<ScannedToken, "line" | "startCol" | "length" | "name">): ViewerV2Symbol | null {
-      const cacheKey = tokenIdentity(token);
-      if (!primaryTargetByTokenKey.has(cacheKey)) {
-        const resolved = engine.resolvePrimaryTargetAtPosition(
-          { line: token.line, col: token.startCol + 1 },
-          resolveTokenName(token),
-        );
-        primaryTargetByTokenKey.set(cacheKey, resolved.kind === "symbol" ? resolved.symbol : null);
-      }
-      return primaryTargetByTokenKey.get(cacheKey) || null;
+    getWordInfo(token: TokenPosition & Pick<ScannedToken, "name">) {
+      return getFacts(token).wordInfo;
     },
-    getIdentifierCandidates(token: Pick<ScannedToken, "line" | "startCol" | "length" | "name">): ViewerV2Symbol[] {
-      const cacheKey = tokenIdentity(token);
-      if (!identifierCandidatesByTokenKey.has(cacheKey)) {
-        identifierCandidatesByTokenKey.set(
-          cacheKey,
-          engine.resolveIdentifierCandidates(
-            { line: token.line, col: token.startCol + 1 },
-            resolveTokenName(token),
-          ),
-        );
+    getPrimaryTarget(token: TokenWithFacts): ViewerV2Symbol | null {
+      const facts = getFacts(token);
+      const cacheKey = factsPrimaryTargetKey(token, facts);
+      if (!primaryTargetByFactsKey.has(cacheKey)) {
+        const resolved = facts.getPrimaryTarget();
+        primaryTargetByFactsKey.set(cacheKey, resolved.kind === "symbol" ? resolved.symbol : null);
       }
-      return identifierCandidatesByTokenKey.get(cacheKey) || [];
+      return primaryTargetByFactsKey.get(cacheKey) || null;
     },
-    resolveCall(token: Pick<ScannedToken, "line" | "endCol">): QueryEngineCallResolution | null {
-      const cacheKey = tokenCallKey(token);
-      if (!callResolutionByTokenKey.has(cacheKey)) {
-        callResolutionByTokenKey.set(
-          cacheKey,
-          engine.resolveCall({ line: token.line, col: token.endCol + 1 }),
-        );
+    getIdentifierCandidates(token: TokenWithFacts): ViewerV2Symbol[] {
+      const facts = getFacts(token);
+      const cacheKey = factsIdentifierKey(token, facts);
+      if (!identifierCandidatesByFactsKey.has(cacheKey)) {
+        identifierCandidatesByFactsKey.set(cacheKey, facts.getIdentifierCandidates());
       }
-      return callResolutionByTokenKey.get(cacheKey) || null;
+      return identifierCandidatesByFactsKey.get(cacheKey) || [];
     },
-    hasCallableDefinition(token: Pick<ScannedToken, "line" | "startCol" | "length" | "name">): boolean {
-      const cacheKey = tokenIdentity(token);
-      if (!callableDefinitionByTokenKey.has(cacheKey)) {
-        const resolvedName = resolveTokenName(token);
+    resolveCall(token: TokenWithFacts): QueryEngineCallResolution | null {
+      const facts = getFacts(token);
+      const cacheKey = factsCallKey(token, facts);
+      if (!callResolutionByFactsKey.has(cacheKey)) {
+        callResolutionByFactsKey.set(cacheKey, facts.getCallResolution());
+      }
+      return callResolutionByFactsKey.get(cacheKey) || null;
+    },
+    hasCallableDefinition(token: TokenWithFacts): boolean {
+      const facts = getFacts(token);
+      const cacheKey = factsIdentifierKey(token, facts);
+      if (!callableDefinitionByFactsKey.has(cacheKey)) {
+        const resolvedName = factsResolvedName(token, facts);
         const callableDefinitions = this.getIdentifierCandidates(token);
-        callableDefinitionByTokenKey.set(
+        callableDefinitionByFactsKey.set(
           cacheKey,
           callableDefinitions.some((candidate) => (
             (candidate.kind === "function" || candidate.kind === "intrinsic")
@@ -117,20 +139,21 @@ export function createSemanticTokenClassificationSession(engine: QueryEngine) {
           )),
         );
       }
-      return callableDefinitionByTokenKey.get(cacheKey) === true;
+      return callableDefinitionByFactsKey.get(cacheKey) === true;
     },
-    getBindingDeclKind(token: Pick<ScannedToken, "line" | "name">): string | null {
-      const cacheKey = tokenLineNameKey(token);
-      if (!bindingDeclKindByLineNameKey.has(cacheKey)) {
+    getBindingDeclKind(token: TokenPosition & Pick<ScannedToken, "name">): string | null {
+      const facts = getFacts(token);
+      const cacheKey = factsBindingKey(token, facts);
+      if (!bindingDeclKindByFactsKey.has(cacheKey)) {
         const binding = resolveIdentifierBinding(
           engine.requestContext,
-          token.name,
+          factsResolvedName(token, facts),
           token.line,
           identifierResolverContext,
         ).binding;
-        bindingDeclKindByLineNameKey.set(cacheKey, binding?.declKind || null);
+        bindingDeclKindByFactsKey.set(cacheKey, binding?.declKind || null);
       }
-      return bindingDeclKindByLineNameKey.get(cacheKey) || null;
+      return bindingDeclKindByFactsKey.get(cacheKey) || null;
     },
   };
 }

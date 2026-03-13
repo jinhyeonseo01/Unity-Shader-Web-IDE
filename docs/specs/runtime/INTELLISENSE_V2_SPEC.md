@@ -382,6 +382,11 @@ Resolvers must delegate symbol/call/member/include decisions to the shared query
 - `resolveDiagnostics(docId)`
 
 Member completion (`a.b.c`) must be chain-resolved by type transitions through `StructRegistry`.
+Member-access completion stays on a dedicated member-only branch:
+  - `value.` must return resolved members even when the active prefix is still empty right after typing `.`
+  - `value.a` must keep only member matches for that prefix
+  - unresolved member chains must stay safely empty instead of falling back to generic global/type/function pools
+  - member items should surface a lightweight member marker in the completion list while keeping `kind === "field"`
 Function completion must preserve overload entries (same name, different signatures) and dedupe only exact signature duplicates.
 Function completion labels should expose parameter signatures while keeping insertion text as the plain function name.
 SignatureHelp overload ranking must prioritize exact argument-count matches before same-arity evidence scoring.
@@ -835,11 +840,13 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - the session may memoize:
     - routed query context by token position
     - lexical word info by token position
-    - visible symbol candidates by identifier name / token identity
-    - visible binding resolution by identifier name / token identity
-    - primary-target lookup by token position
-    - binding / call / callable-definition resolution by token identity
+    - reusable identifier query facts by token position
+    - visible symbol candidates by reusable `line + resolvedName + context-family` facts keys
+    - visible binding resolution by reusable `line + resolvedName` facts keys
+    - primary-target lookup by reusable identifier-query facts keys
+    - binding / call / callable-definition resolution by reusable facts keys
   - this cache layer exists only to remove duplicate work; it must not introduce new winner-selection rules that differ from hover/F12/diagnostics
+  - the classification session may consume one shared internal `resolveIdentifierQueryFacts(...)` helper from the worker semantic core so semantic tokens do not independently recompute routed context, resolved word, include-target state, member-chain state, identifier candidates, call resolution, and primary target as separate hot-path queries
 - Resolver/classification rules:
   - use include-reachable symbol visibility, not document-local-only lookup
   - prefer binding-backed use-site classes where available
@@ -858,6 +865,11 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - expensive semantic-token passes must be unresolved-only:
     - declaration/macro/type-position tokens that are already finalized in an earlier cheap pass must not run through later interactive-grade binding/call resolution
     - unresolved ordinary identifiers are the only tokens allowed onto the most expensive query-engine-backed passes
+  - expensive semantic-token work may be split internally into:
+    - reusable identifier-query facts collection
+    - resolved type-position winner selection
+    - binding/call fallback overlays
+    while preserving the same final winner rules
 - Main-thread semantic-token consumption rules:
   - provider responses must be rejected on stale `projectConfigEpoch + modelVersion`
   - prepared visible-current-file semantic-token packages must also be rejected if `projectConfigEpoch` changed before consumption
@@ -912,6 +924,10 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - cheap classification
   - expensive classification
   - finalize
+- Internal profiling may additionally subdivide expensive classification into:
+  - identifier-query facts ready
+  - expensive type ready
+  - expensive binding ready
   These phases are internal diagnostics only and must not change public worker/protocol contracts.
 
 ### 10.6 Editor Context Menu Positioning

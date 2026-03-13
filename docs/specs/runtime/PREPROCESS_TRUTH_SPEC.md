@@ -642,6 +642,8 @@ Expected structure:
   - scanner output may carry minimal context hints that reduce later routing cost
   - declaration/macro/cheap type classification should finalize eligible tokens before any expensive binding/call/primary-target pass
   - request-local caches may memoize repeated context-routing, candidate lookup, binding lookup, and primary-target queries within one semantic-token request only
+  - semantic-token consumers may also reuse one internal identifier-query facts object per token position so routed context, resolved word, include-target state, member-chain state, identifier candidates, call resolution, and primary target are collected once and then reused by later expensive passes
+  - reusable semantic-token facts caches should prefer shared facts keys such as `line + resolvedName + context-family` or `line + resolvedName + call identity` instead of raw token identity when that reuse preserves winner parity
 - recursive include progress should count uncached composite evaluation visits, not every cache hit
 - progress notifications should be throttled before being posted to the main thread
 - progress notifications may also carry a stage id describing the current precise-preprocess phase:
@@ -657,6 +659,10 @@ Expected structure:
   - `semantic-cheap-classification-ready`
   - `semantic-expensive-classification-ready`
   - `semantic-finalize-ready`
+- internal profiling may additionally expose:
+  - `semantic-expensive-facts-ready`
+  - `semantic-expensive-type-ready`
+  - `semantic-expensive-binding-ready`
   so large-file profiling can separate semantic-token hot paths from preprocess/root-ready latency
 - guard-expression merging should avoid per-line full-stack recomputation when the conditional stack has not changed
 

@@ -38,12 +38,14 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts",
   "src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/progressive-interaction-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts",
   "src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts",
   "src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-candidates.ts",
   "src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive.ts",
   "src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts",
   "src/scripts/shader-viewer-v2/runtime-trace.ts",
+  "src/scripts/shader-viewer-v2/types.ts",
   "src/scripts/shader-viewer-v2/viewer/loading-status.ts",
   "src/scripts/shader-viewer-v2/i18n.ts",
   "src/scripts/shader-viewer-v2/i18n-text-en.ts",
@@ -85,6 +87,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/worker/providers/diagnostics/shared.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/definition-resolver.ts",
+  "src/scripts/shader-viewer-v2/worker/resolver/completion-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification.ts",
@@ -164,6 +167,8 @@ export async function runRuntimeContractChecks(repoRoot) {
   const projectSymbolHydrationControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts"];
   const startupFlowSource = sources["src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts"];
+  const progressiveInteractionControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/progressive-interaction-controller.ts"];
   const analysisContextBridgeSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts"];
   const analysisBridgeSettingsSource =
@@ -175,6 +180,7 @@ export async function runRuntimeContractChecks(repoRoot) {
   const workerClientsSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts"];
   const runtimeTraceSource = sources["src/scripts/shader-viewer-v2/runtime-trace.ts"];
+  const viewerTypesSource = sources["src/scripts/shader-viewer-v2/types.ts"];
   const loadingStatusSource = sources["src/scripts/shader-viewer-v2/viewer/loading-status.ts"];
   const i18nSource = sources["src/scripts/shader-viewer-v2/i18n.ts"];
   const i18nEnSource = sources["src/scripts/shader-viewer-v2/i18n-text-en.ts"];
@@ -250,6 +256,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts"];
   const definitionResolverSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/definition-resolver.ts"];
+  const completionResolverSource =
+    sources["src/scripts/shader-viewer-v2/worker/resolver/completion-resolver.ts"];
   const referenceResolverSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts"];
   const semanticTokenResolverSource =
@@ -704,6 +712,30 @@ export async function runRuntimeContractChecks(repoRoot) {
   );
 
   assert(
+    viewerTypesSource.includes("export type ViewerV2CompletionItemLabelDetails = {")
+      && viewerTypesSource.includes("labelDetails?: ViewerV2CompletionItemLabelDetails;")
+      && completionResolverSource.includes('labelDetails: {')
+      && completionResolverSource.includes('description: "member"')
+      && interactiveQuerySessionSource.includes("const normalizedMemberName = String(memberName || \"\").trim();")
+      && interactiveQuerySessionSource.includes("&& (!normalizedMemberName || symbol.name === normalizedMemberName)")
+      && progressiveInteractionControllerSource.includes("label: item.labelDetails")
+      && progressiveInteractionControllerSource.includes("description: item.labelDetails.description")
+      && completionResolverSource.includes('documentation: `domain=member`'),
+    "member-access completions must stay on a dedicated member-only branch, allow empty-prefix `value.` member lists, and surface an explicit member marker through the completion item contract",
+  );
+
+  assertSourceOrder(
+    completionResolverSource,
+    [
+      'if (context.kind === "MemberAccess" && context.memberExpression) {',
+      'await control?.yieldCheckpoint("completion:member-access");',
+      "return collectMemberCandidates(engine, context.memberExpression, context.activePrefix, position.line, position.col);",
+      'if (context.kind === "TypePos") {',
+    ],
+    "member-access completion must early-return before generic type/value completion pools are considered",
+  );
+
+  assert(
     interactiveQuerySessionSource.includes("resolvePrimaryTargetAtPosition")
       && interactiveQuerySessionSource.includes('"default" | "safe-under-bridge-ambiguity"')
       && interactiveQuerySessionSource.includes("querySafetyMode")
@@ -714,9 +746,10 @@ export async function runRuntimeContractChecks(repoRoot) {
       && referenceResolverSource.includes("resolvePrimaryTargetAtPosition")
       && semanticTokenResolverSource.includes("applyResolvedTypeTokens")
       && semanticTokenResolverSource.includes("createSemanticTokenClassificationSession(engine)")
-      && semanticTokenClassificationSessionSource.includes("routeQueryContext(engine.doc, {")
-      && semanticTokenClassificationSessionSource.includes("engine.resolvePrimaryTargetAtPosition(")
-      && semanticTokenClassificationSessionSource.includes("engine.resolveIdentifierCandidates(")
+      && semanticTokenClassificationSessionSource.includes("engine.resolveIdentifierQueryFacts(")
+      && semanticTokenClassificationSessionSource.includes("facts.getPrimaryTarget()")
+      && semanticTokenClassificationSessionSource.includes("facts.getIdentifierCandidates()")
+      && semanticTokenClassificationSessionSource.includes("facts.getCallResolution()")
       && semanticTokenClassificationSessionSource.includes("resolveIdentifierBinding(")
       && semanticTokenScannerSource.includes("typePositionCandidate:")
       && semanticTokenScannerSource.includes("memberAccessCandidate:")
@@ -729,17 +762,23 @@ export async function runRuntimeContractChecks(repoRoot) {
       && referenceResolverSource.includes('querySafetyMode: options?.bridgeSafetyMode === "safe-under-bridge-ambiguity"')
       && semanticTokenResolverSource.includes('phase: "scan-ready"')
       && semanticTokenResolverSource.includes('phase: "cheap-classification-ready"')
+      && semanticTokenResolverSource.includes('phase: "expensive-facts-ready"')
+      && semanticTokenResolverSource.includes('phase: "expensive-type-ready"')
+      && semanticTokenResolverSource.includes('phase: "expensive-binding-ready"')
       && semanticTokenResolverSource.includes('phase: "expensive-classification-ready"')
       && semanticTokenResolverSource.includes('phase: "finalize-ready"')
       && semanticTokenResolverSource.includes('yieldCheckpoint("semantic-tokens:semantic-scan-ready")')
       && semanticTokenResolverSource.includes('yieldCheckpoint("semantic-tokens:cheap-classification-ready")')
+      && semanticTokenResolverSource.includes('yieldCheckpoint("semantic-tokens:semantic-expensive-facts-ready")')
+      && semanticTokenResolverSource.includes('yieldCheckpoint("semantic-tokens:semantic-expensive-type-ready")')
+      && semanticTokenResolverSource.includes('yieldCheckpoint("semantic-tokens:semantic-expensive-binding-ready")')
       && semanticTokenResolverSource.includes('yieldCheckpoint("semantic-tokens:semantic-expensive-classification-ready")')
       && semanticTokenResolverSource.includes('yieldCheckpoint("semantic-tokens:finalize-ready")')
       && !hoverResolverSource.includes("sortHoverFallbackCandidates")
       && !referenceResolverSource.includes("resolveIdentifierCandidates(position, wordInfo?.word)[0]")
       && !semanticTokenResolverSource.includes("safe-under-bridge-ambiguity")
       && !semanticTokenResolverSource.includes("strict-navigation-readiness"),
-    "hover, definition, references, and type-position semantic tokens must keep using one shared primary-target selection path while semantic tokens stay off the strict bridge-navigation orchestration path and use request-local classification-session caching plus explicit phase checkpoints",
+    "hover, definition, references, and type-position semantic tokens must keep using one shared primary-target selection path while semantic tokens stay off the strict bridge-navigation orchestration path and use request-local classification-session caching, shared identifier-query facts reuse, and explicit phase checkpoints",
   );
 
   assert(

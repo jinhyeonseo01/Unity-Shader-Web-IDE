@@ -372,11 +372,17 @@ export type ViewerV2CompletionKind =
   | "property"
   | "snippet";
 
+export type ViewerV2CompletionItemLabelDetails = {
+  detail?: string;
+  description?: string;
+};
+
 export type ViewerV2CompletionItem = {
   label: string;
   kind: ViewerV2CompletionKind;
   insertText?: string;
   detail?: string;
+  labelDetails?: ViewerV2CompletionItemLabelDetails;
   documentation?: string;
   sortText?: string;
 };
