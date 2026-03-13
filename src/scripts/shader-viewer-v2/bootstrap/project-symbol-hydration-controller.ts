@@ -4,6 +4,7 @@ import { buildProjectIndexEntries as buildProjectIndexEntriesFromDomains, collec
 import { resetSymbolIndexQueryCache } from "../index/symbol-index-query";
 import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 import { PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS, PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS } from "./constants";
+import type { ProjectConfigEpochReason } from "./project-config-epoch";
 import type { RuntimeState } from "./runtime-state";
 import { traceRuntime, traceRuntimeError } from "../runtime-trace";
 
@@ -21,6 +22,7 @@ export type ProjectSymbolHydrationControllerDeps = {
   configureProjectState: (
     state: RuntimeState,
     payload: Pick<ViewerV2LoadedProjectSymbols, "domains" | "types" | "bindings">,
+    reason: ProjectConfigEpochReason,
   ) => Promise<void>;
   syncProjectSymbolUiState: (state: RuntimeState) => void;
   refreshSemanticTokensForActiveModel: () => void;
@@ -122,7 +124,7 @@ async function tryRestoreInstalledProjectSymbols(
       domains: installedSnapshot.loaded.domains,
       types: installedSnapshot.loaded.types,
       bindings: installedSnapshot.loaded.bindings,
-    });
+    }, "project-symbol-restore");
     traceRuntime("bootstrap", "project-symbol-configure-restore-success", {
       symbolCount: installedSnapshot.loaded.symbolCount,
       referenceCount: installedSnapshot.loaded.referenceCount,
@@ -184,6 +186,13 @@ export function createProjectSymbolHydrationController(
         },
         progressMessages,
       );
+      traceRuntime("bootstrap", "project-symbol-load-success", {
+        refreshMode: hadInstalledSymbols ? "refresh" : "initial",
+        symbolCount: loaded.symbolCount,
+        referenceCount: loaded.referenceCount,
+        chunkCount: loaded.chunkCount,
+        source: loaded.source,
+      });
     } catch (error) {
       traceRuntimeError("bootstrap", "project-symbol-load-failed", error, {
         refreshMode: hadInstalledSymbols ? "refresh" : "initial",
@@ -202,10 +211,24 @@ export function createProjectSymbolHydrationController(
     }
 
     try {
+      traceRuntime("bootstrap", "project-symbol-configure-start", {
+        refreshMode: hadInstalledSymbols ? "refresh" : "initial",
+        symbolCount: loaded.symbolCount,
+        referenceCount: loaded.referenceCount,
+        chunkCount: loaded.chunkCount,
+        currentProjectConfigEpoch: state.projectConfigEpoch,
+      });
       await deps.configureProjectState(state, {
         domains: loaded.domains,
         types: loaded.types,
         bindings: loaded.bindings,
+      }, "project-symbol-hydration");
+      traceRuntime("bootstrap", "project-symbol-configure-success", {
+        refreshMode: hadInstalledSymbols ? "refresh" : "initial",
+        symbolCount: loaded.symbolCount,
+        referenceCount: loaded.referenceCount,
+        chunkCount: loaded.chunkCount,
+        currentProjectConfigEpoch: state.projectConfigEpoch,
       });
     } catch (error) {
       traceRuntimeError("bootstrap", "project-symbol-configure-failed", error, {

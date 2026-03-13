@@ -104,6 +104,7 @@ import {
 import {
   createProjectSymbolHydrationController,
 } from "./bootstrap/project-symbol-hydration-controller";
+import { bumpProjectConfigEpochWithTrace, type ProjectConfigEpochReason } from "./bootstrap/project-config-epoch";
 import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
 import { getLiveModelForFile, getTrackedModelVersionEntries } from "./bootstrap/model-registry";
 import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
@@ -579,11 +580,16 @@ async function configureProjectState(
     types: ViewerV2TypeRef[];
     bindings: ViewerV2Binding[];
   },
+  reason: ProjectConfigEpochReason,
 ): Promise<void> {
   // Snapshot-replace project index in worker.
   // Keep a monotonic epoch so stale semantic-token responses are discarded after hydration/reconfigure.
   state.projectConfigInFlight = true;
-  state.projectConfigEpoch += 1;
+  bumpProjectConfigEpochWithTrace(state, "begin", reason, {
+    domainCount: Object.keys(payload.domains).length,
+    typeCount: payload.types.length,
+    bindingCount: payload.bindings.length,
+  });
   try {
     const request = {
       schemaVersion: "4.0" as const,
@@ -600,7 +606,11 @@ async function configureProjectState(
     ]);
   } finally {
     state.projectConfigInFlight = false;
-    state.projectConfigEpoch += 1;
+    bumpProjectConfigEpochWithTrace(state, "end", reason, {
+      domainCount: Object.keys(payload.domains).length,
+      typeCount: payload.types.length,
+      bindingCount: payload.bindings.length,
+    });
   }
 }
 
@@ -749,7 +759,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   projectSymbolHydrationController = createProjectSymbolHydrationController(state, {
     text,
     setStatus,
-    configureProjectState: (nextState, payload) => configureProjectState(nextState, catalog, payload),
+    configureProjectState: (nextState, payload, reason) => configureProjectState(nextState, catalog, payload, reason),
     syncProjectSymbolUiState,
     refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
     scheduleActiveFileStatusRefresh,
@@ -900,7 +910,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       },
       types: [],
       bindings: [],
-    }),
+    }, "empty-project-state"),
     registerRuntime: async () => {
       await monacoRegistrationController.registerProviders();
       monacoRegistrationController.registerEditorCommands();

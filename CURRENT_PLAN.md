@@ -476,6 +476,12 @@ status: ready
   - the canonical current-file request key is now `semantic-tokens:${fileId}` for both fast-visible and commit-visible phases, so stale-drop / supersede behavior collapses them onto one owner lane
   - `monaco-provider-registry.ts` now consumes prepared visible packages first and otherwise awaits that shared visible semantic promise for the current file; only non-current files still open direct provider-owned semantic-token requests
   - this removes the old duplicated `visible-semantic-tokens:${fileId}` lane and prevents provider-vs-presentation semantic work from racing or wasting time through separate request keys
+- Fresh ACES trace after that ownership unification shows the remaining dominant visible semantic waste is now `project symbol hydration / projectConfigEpoch` churn rather than duplicated provider lanes:
+  - the first fast-visible semantic request starts on `projectConfigEpoch: 2` at about `7.2s`
+  - initial project-symbol hydration begins at about `7.24s`, loads by about `7.83s`, and configures project state until `projectConfigEpoch` reaches `4` at about `13.65s`
+  - the current visible semantic request is therefore already stale before strict-ready convergence finishes, and it later restarts at about `62.42s` specifically because of `project-config-epoch-changed`
+  - the final strict visible semantic commit still spends about `30.2s` in semantic preparation after that restart, but the wasted earlier fast-visible lane means the remaining ACES cost is not yet a hard lower bound of the current accuracy-preserving architecture
+  - the next evidence-ready optimization target is therefore `projectConfigEpoch` stabilization / invalidation scope for current visible semantic requests, not another consumer-local semantic-token micro-cache cut
 
 ## Next Execution Point
 
@@ -485,7 +491,7 @@ status: ready
 2. Choose the next real structural/runtime-quality tranche from the remaining deferred backlog:
    - post-hardening symbol-identity reassessment
    - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
-   - a deeper ACES-class hot-path reassessment only if fresh traces still show material latency after current-file semantic-token ownership unification
+   - a project-symbol-hydration / `projectConfigEpoch` stabilization tranche for current visible semantic requests if ACES-class latency remains worth reducing without weakening semantic truth
 3. Keep the stable public contracts unchanged while that next tranche is selected:
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact

@@ -29,6 +29,36 @@ export function createPreprocessPresentationController(
   state: RuntimeState,
   deps: HighlightPreprocessAnalysisDeps,
 ) {
+  function resolveVisibleSemanticRequestMismatchReason(
+    requestState: {
+      epoch: number;
+      fileId: string;
+      analysisKey: string;
+      docVersion: number;
+      projectConfigEpoch: number;
+      requestKind: VisibleSemanticTokenRequestKind;
+    } | null | undefined,
+    params: {
+      epoch: number;
+      fileId: string;
+      analysisKey: string;
+      docVersion: number;
+      projectConfigEpoch: number;
+    },
+    options?: { commitOnly?: boolean },
+  ): string | null {
+    if (!requestState) return "missing-request";
+    if (requestState.fileId !== params.fileId) return "file-changed";
+    if (requestState.epoch !== params.epoch) return "visible-epoch-changed";
+    if (requestState.analysisKey !== params.analysisKey) return "analysis-key-changed";
+    if (requestState.docVersion !== params.docVersion) return "doc-version-changed";
+    if (requestState.projectConfigEpoch !== params.projectConfigEpoch) return "project-config-epoch-changed";
+    if (options?.commitOnly && requestState.requestKind !== "commit-visible") {
+      return "request-kind-upgrade";
+    }
+    return null;
+  }
+
   async function requestInactiveBranchRangesForFile(fileId: string): Promise<LSInactiveBranchRangesResponse | null> {
     if (!fileId || !getLiveModelForFile(state, fileId)) {
       return null;
@@ -201,17 +231,7 @@ export function createPreprocessPresentationController(
     options?: { commitOnly?: boolean },
   ) {
     const requestState = state.visibleSemanticTokenRequestState;
-    if (
-      !requestState
-      || requestState.epoch !== params.epoch
-      || requestState.fileId !== params.fileId
-      || requestState.analysisKey !== params.analysisKey
-      || requestState.docVersion !== params.docVersion
-      || requestState.projectConfigEpoch !== params.projectConfigEpoch
-    ) {
-      return null;
-    }
-    if (options?.commitOnly && requestState.requestKind !== "commit-visible") {
+    if (resolveVisibleSemanticRequestMismatchReason(requestState, params, options)) {
       return null;
     }
     return requestState;
@@ -249,15 +269,15 @@ export function createPreprocessPresentationController(
         const currentVisibleState = state.visiblePreprocessPresentationState;
         const currentVersion = getTrackedModelVersion(state, params.fileId);
         const currentAnalysisKey = buildHighlightAnalysisWarmupKey(state, params.fileId);
-        if (
-          !currentVisibleState
-          || currentVisibleState.fileId !== params.fileId
-          || currentVisibleState.epoch !== params.epoch
-          || state.documentState.currentFileId !== params.fileId
-          || state.projectConfigEpoch !== params.projectConfigEpoch
-          || currentVersion !== params.docVersion
-          || currentAnalysisKey !== params.analysisKey
-        ) {
+        let mismatchReason: string | null = null;
+        if (!currentVisibleState) mismatchReason = "missing-visible-state";
+        else if (currentVisibleState.fileId !== params.fileId) mismatchReason = "visible-file-changed";
+        else if (currentVisibleState.epoch !== params.epoch) mismatchReason = "visible-epoch-changed";
+        else if (state.documentState.currentFileId !== params.fileId) mismatchReason = "current-file-changed";
+        else if (state.projectConfigEpoch !== params.projectConfigEpoch) mismatchReason = "project-config-epoch-changed";
+        else if (currentVersion !== params.docVersion) mismatchReason = "doc-version-changed";
+        else if (currentAnalysisKey !== params.analysisKey) mismatchReason = "analysis-key-changed";
+        if (mismatchReason) {
           traceRuntime("highlight", "visible-semantic-request-drop-stale", {
             epoch: params.epoch,
             fileId: params.fileId,
@@ -265,9 +285,10 @@ export function createPreprocessPresentationController(
             docVersion: params.docVersion,
             projectConfigEpoch: params.projectConfigEpoch,
             requestKind: params.requestKind,
-            reason: "epoch-analysis-mismatch",
+            reason: mismatchReason,
             currentAnalysisKey,
             currentVersion,
+            currentProjectConfigEpoch: state.projectConfigEpoch,
           });
           return null;
         }
@@ -325,6 +346,25 @@ export function createPreprocessPresentationController(
         requestedKind: params.requestKind,
       });
       return reusable;
+    }
+    const previousRequestState = state.visibleSemanticTokenRequestState;
+    const restartReason = resolveVisibleSemanticRequestMismatchReason(previousRequestState, params, options);
+    if (previousRequestState && restartReason) {
+      traceRuntime("highlight", "visible-semantic-request-restart", {
+        previousEpoch: previousRequestState.epoch,
+        previousFileId: previousRequestState.fileId,
+        previousAnalysisKey: previousRequestState.analysisKey,
+        previousDocVersion: previousRequestState.docVersion,
+        previousProjectConfigEpoch: previousRequestState.projectConfigEpoch,
+        previousRequestKind: previousRequestState.requestKind,
+        nextEpoch: params.epoch,
+        nextFileId: params.fileId,
+        nextAnalysisKey: params.analysisKey,
+        nextDocVersion: params.docVersion,
+        nextProjectConfigEpoch: params.projectConfigEpoch,
+        nextRequestKind: params.requestKind,
+        reason: restartReason,
+      });
     }
     return startVisibleSemanticTokenRequest(params);
   }

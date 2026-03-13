@@ -51,13 +51,18 @@
 
 - Priority: `P2_LATER`
 - What remains:
-  - Reassess whether ACES-class files still spend too much time in semantic-token preparation or in root-ready stages after the current visible-file semantic-token lane is unified behind the presentation controller.
-  - If justified, narrow the remaining hot path only where a deeper shared-core, request-lifecycle, or root-ready hotspot is still clearly dominant.
+  - Decide whether the next ACES-class optimization should stabilize `project symbol hydration / projectConfigEpoch` before current visible semantic requests start, or whether invalidation scope can be narrowed without weakening semantic truth.
+  - Reassess the remaining semantic-token and root-ready stages only after that hydration/config churn question is answered.
 - Why deferred:
   - The first optimization tranche already improved the measured ACES `semantic-ready` window from about `51.7s` to about `30.9s`, and the second tranche further improved it to about `29.6s`.
   - The third tranche landed safely but produced only a non-material ACES result: the latest cold-open measurement is about `30.4s`, which is effectively flat relative to the prior `29.6s` baseline.
   - The fourth tranche removed the duplicated current-visible semantic-token request lane by making the presentation controller the single owner of both fast-visible and commit-visible semantic requests.
-  - The remaining work now needs fresh traces on top of that ownership change before changing deeper query-engine or root-ready hot paths.
+  - Fresh traces on top of that ownership change now show the remaining big waste is not duplicated provider lanes anymore:
+    - fast-visible semantic request starts on epoch `2` at about `7.2s`
+    - project-symbol hydration begins at about `7.24s`, finishes configuring project state at about `13.65s`, and bumps `projectConfigEpoch` to `4`
+    - the current visible semantic request later restarts at about `62.42s` specifically because of `project-config-epoch-changed`
+    - final visible semantic preparation still takes about `30.2s`, but the earlier lane was already invalidated by config churn
+  - The next evidence-ready cut is therefore hydration/config stabilization, not another consumer-local semantic-token cache pass.
 - Objective:
   - Keep semantic highlighting accurate and semantically aligned with hover/F12/diagnostics while deciding whether any later semantic-token hot-path tranche is still worth the extra complexity.
 - Relevant context:
@@ -75,13 +80,22 @@
   - Shared identifier-query facts reuse is landed across the semantic-token expensive phase.
   - Ordinary non-member `line + name` helper reuse is landed for visible identifier candidates and binding resolution.
   - Current visible-file semantic-token ownership is now unified behind `preprocess-presentation-controller.ts`, and the old `visible-semantic-tokens:${fileId}` request lane is removed.
-  - Any next cut should be chosen from fresh traces taken after that ownership unification, not from the old duplicated-lane baseline.
+  - Fresh post-unification ACES trace now identifies the remaining invalidation path:
+    - `visible-semantic-request-start` (`fast-visible`, epoch `2`) at about `7.21s`
+    - `project-symbol-hydration-start` at about `7.24s`
+    - `project-symbol-configure-start` / `project-config-epoch-bump begin` at about `7.83s`
+    - `project-config-epoch-bump end` / configure success at about `13.65s`, leaving the visible semantic request still tagged with epoch `2`
+    - first `precise-root-ready` (not strict-ready) at about `19.68s`
+    - second `precise-root-ready` (strict-ready) at about `62.42s`
+    - `visible-semantic-request-restart` immediately after, with reason `project-config-epoch-changed`
+    - final `visible-presentation-semantic-ready` at about `92.59s` with `semanticElapsedMs: 30166.4`
 - Open questions:
-  - After visible-owner unification, is the remaining ACES latency still dominated by semantic-token preparation or by root-ready / preprocess stages around it?
-  - Can any later optimization keep hover/F12/diagnostics winner parity fully intact?
+  - Should the current visible-file fast semantic request wait until initial project-symbol hydration/configure is stable instead of starting on an epoch that is almost guaranteed to be invalidated?
+  - Can `projectConfigEpoch` invalidation for semantic tokens be narrowed so that only semantic-relevant changes restart the current visible request?
+  - After hydration/config stabilization is addressed, how much of ACES remains in root-ready versus semantic preparation?
 - Most natural next step:
-  - Re-run phase-level ACES traces after the current visible-file ownership change.
-  - Promote a later tranche only if a clearly isolated deeper shared-core or root-ready path remains dominant.
+  - Promote a tranche that measures and, if safe, stabilizes `project symbol hydration / projectConfigEpoch` interactions with the current visible-file semantic request.
+  - Only return to deeper semantic-token consumer optimizations after that churn is either removed or proven irreducible.
 
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 

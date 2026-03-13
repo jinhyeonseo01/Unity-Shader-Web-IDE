@@ -5,6 +5,18 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Instrumented `project symbol hydration / projectConfigEpoch` against the current visible semantic-token request and measured the remaining ACES hot path objectively:
+  - added trace ownership around project configure epoch bumps and visible semantic-request restart/drop reasons
+  - confirmed the current visible-file duplicated semantic lane is gone, but ACES still restarts the fast-visible semantic request because hydration/configure moves `projectConfigEpoch` from `2` to `4` while that request is in flight
+  - fresh ACES trace showed:
+    - fast-visible semantic request start at about `7.2s`
+    - project-symbol hydration start at about `7.24s`
+    - project-symbol configure success / epoch `4` at about `13.65s`
+    - strict-ready root convergence at about `62.42s`
+    - immediate visible semantic-request restart with reason `project-config-epoch-changed`
+    - final visible semantic-ready at about `92.59s` with about `30.2s` spent in the final semantic phase
+  - objective result: the duplicated provider lane is no longer the dominant waste; the next evidence-ready optimization target is hydration/config stabilization for current visible semantic requests, not another small semantic-token consumer cache cut
+
 - Landed semantic-token hot-path tranche 4 as a current visible-file ownership cleanup instead of another query-engine micro-optimization cut:
   - `bootstrap/preprocess-presentation-controller.ts` now owns the current visible-file semantic-token request lifecycle for both open-first fast coloring and later commit-visible staging
   - the duplicated `visible-semantic-tokens:${fileId}` lane is removed; fast-visible and commit-visible work now reuse the canonical `semantic-tokens:${fileId}` request key so stale-drop / supersede semantics collapse onto one owner lane

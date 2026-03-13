@@ -882,6 +882,9 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
     - `preprocess-presentation-controller.ts` owns the current visible-file semantic request lifecycle for both open-first fast coloring and later precise/strict visible commits
     - `monaco-provider-registry.ts` must consume prepared visible packages first, then await the shared visible semantic request state, and only fall back to direct provider-owned requests for non-current files
   - current visible-file semantic-token requests must use the canonical `semantic-tokens:${fileId}` request key; a separate `visible-semantic-tokens:${fileId}` lane is invalid because it defeats stale-drop / supersede dedupe and creates duplicated provider-vs-presentation work
+  - `projectConfigEpoch` is part of the current visible-file semantic-request signature:
+    - project symbol hydration / project configure transitions may invalidate an in-flight visible semantic request and require a restart on the newer epoch
+    - future optimization should reduce unnecessary epoch churn or delay the request until configuration is stable rather than accept stale semantic tokens across epochs
 
 ### 10.4 Diagnostics and Inactive-Range Consumers
 

@@ -30,6 +30,7 @@ import {
   storePreciseDemandCompletenessState,
 } from "./preprocess-overlay-state";
 import { PREPROCESS_TASK_PRIORITY_USER_BLOCKING, PREPROCESS_TASK_PRIORITY_USER_VISIBLE } from "./constants";
+import { bumpProjectConfigEpochWithTrace } from "./project-config-epoch";
 import type { PreciseDemandCompletenessMode } from "./runtime-state";
 
 const MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS = 3;
@@ -829,7 +830,10 @@ export function createPreciseSnapshotSyncController(
     callbacks.clearAllInactiveBranchRangeDecorations();
     clearAllInteractiveOverlayState(state);
     state.projectConfigInFlight = true;
-    state.projectConfigEpoch += 1;
+    bumpProjectConfigEpochWithTrace(state, "begin", "highlight-analysis-mode-sync", {
+      preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+      progressToken: options?.progressToken || null,
+    });
     try {
       await Promise.all([
         state.lsClient.request("setHighlightAnalysisMode", {
@@ -843,7 +847,10 @@ export function createPreciseSnapshotSyncController(
       ]);
     } finally {
       state.projectConfigInFlight = false;
-      state.projectConfigEpoch += 1;
+      bumpProjectConfigEpochWithTrace(state, "end", "highlight-analysis-mode-sync", {
+        preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
+        progressToken: options?.progressToken || null,
+      });
     }
 
     markAllOpenPreciseAnalysisStates(
@@ -876,7 +883,10 @@ export function createPreciseSnapshotSyncController(
     callbacks.clearAllInactiveBranchRangeDecorations();
     clearAllInteractiveOverlayState(state);
     state.projectConfigInFlight = true;
-    state.projectConfigEpoch += 1;
+    bumpProjectConfigEpochWithTrace(state, "begin", "external-macro-sync", {
+      enabledMacroCount: getEnabledHighlightMacroList(state).length,
+      progressToken: options?.progressToken || null,
+    });
     try {
       await Promise.all([
         state.lsClient.request("setExternalMacros", {
@@ -890,7 +900,10 @@ export function createPreciseSnapshotSyncController(
       ]);
     } finally {
       state.projectConfigInFlight = false;
-      state.projectConfigEpoch += 1;
+      bumpProjectConfigEpochWithTrace(state, "end", "external-macro-sync", {
+        enabledMacroCount: getEnabledHighlightMacroList(state).length,
+        progressToken: options?.progressToken || null,
+      });
     }
 
     markAllOpenPreciseAnalysisStates(

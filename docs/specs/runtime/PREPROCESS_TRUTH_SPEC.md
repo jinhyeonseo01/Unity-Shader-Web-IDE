@@ -300,6 +300,7 @@ Activation:
     - visible current-file commits are staged and atomic at the presentation layer:
       - prepare semantic tokens and inactive ranges against the current `fileId + analysisKey + docVersion + presentationEpoch + projectConfigEpoch`
       - current visible-file semantic-token requests should reuse the canonical `semantic-tokens:${fileId}` request key so the fast visible request and the final commit-visible request stay on one superseding lane instead of duplicating Monaco-provider work through a second visible-only key
+      - current visible-file semantic-token requests must still restart if `projectConfigEpoch` changes before they complete; project symbol hydration/configure is allowed to invalidate those requests because semantic tokens cannot reuse a pre-configure project-symbol view as if it were current truth
       - write the staged semantic tokens into the cache
       - apply inactive ranges
       - fire one semantic-token invalidate for the visible model
