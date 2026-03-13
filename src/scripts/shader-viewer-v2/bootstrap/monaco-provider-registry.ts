@@ -8,6 +8,7 @@ import type {
   ProgressiveInteractiveAccuracyResult,
 } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
+import { SEMANTIC_TOKEN_LEGEND } from "./constants";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
 
 function toMonacoRange(
