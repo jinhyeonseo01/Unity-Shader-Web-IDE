@@ -5,6 +5,11 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Reduced staged current-file highlight flicker during precise -> strict follow-up convergence:
+  - `bootstrap/precise-snapshot-sync.ts` now defers current-file semantic-token and inactive-range repaint when an incomplete visible-file snapshot is guaranteed to receive an automatic no-popup strict follow-up
+  - the previous visible presentation now stays mounted until the follow-up strict snapshot is ready, while non-current files still invalidate their semantic-token cache immediately on precise apply
+  - updated `PREPROCESS_TRUTH_SPEC.md`, `INTELLISENSE_V2_SPEC.md`, `CURRENT_PLAN.md`, and the runtime source checker so this same-file commit-on-ready rule is canonical
+
 - Replaced the aborted main-thread precise snapshot replay idea with explicit active-file recompute:
   - dropped the in-progress `cached precise presentation restore` path so tab/files/F12 destination switches do not rely on replaying previously stored precise snapshots from runtime state
   - `handleActiveFileChanged(...)` now invalidates the switched file's semantic-token cache entry, forces a current-model semantic token refresh on explicit opens, and queues a fresh `USER_VISIBLE` precise warm-up for those user-visible file switches

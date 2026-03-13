@@ -115,6 +115,7 @@ status: ready
   - conditional directive lines (`#if/#elif/#else`) now share the same active/inactive truth as their selected branch body
   - fast local preprocess may now emit neutral `unknown` for include-sensitive unresolved conditionals after an earlier active include site, so cold-open branch visuals converge as `unknown -> active/inactive` instead of contradictory resolved-state flips
   - if the current file still ends its proactive background warm-up with `requiredSourceComplete === false`, the runtime now automatically queues one no-popup `strict-complete` follow-up for the same `fileId + analysisKey`, so cold-open `unknown` truth can settle without waiting for `F12`
+  - when that follow-up is already guaranteed for the visible current file, the runtime now defers the incomplete snapshot's current-file semantic-token/inactive-range repaint and keeps the previous visible presentation until the follow-up strict snapshot is ready, reducing contradictory staged flicker
   - explicit active-file switches through tabs/files/F12 destination open now invalidate the switched file's semantic-token cache entry and queue a fresh `USER_VISIBLE` precise recompute instead of replaying main-thread cached precise snapshots
   - preprocess state now keeps an active define descriptor table (`originFileId` included) alongside the compatibility `defines` set
   - include-derived defines can now flow from preloaded reachable include files back into downstream consumer-file branch checks

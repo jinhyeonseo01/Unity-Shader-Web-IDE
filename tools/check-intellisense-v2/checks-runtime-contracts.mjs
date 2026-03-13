@@ -267,12 +267,14 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessTaskQueueSource.includes("forceRecompute")
       && preciseSnapshotSyncSource.includes("exactMissingRoundCount")
       && preciseSnapshotSyncSource.includes("scheduleCurrentFileStrictFollowupWarmup")
+      && preciseSnapshotSyncSource.includes("shouldScheduleAutomaticStrictFollowupWarmup")
       && preciseSnapshotSyncSource.includes("precise-warmup-incomplete-current-followup-scheduled")
+      && preciseSnapshotSyncSource.includes("precise-visible-commit-deferred-for-strict-followup")
       && preciseSnapshotSyncSource.includes("state.semanticTokenCacheByFileId.delete(fileId);")
       && preciseSnapshotSyncSource.includes('demandCompleteness: "strict-complete"')
       && accuracyRouterSource.includes("buildStrictRootPreciseDecision")
       && strictNavigationReadinessSource.includes("resolveStrictRootPreciseGate"),
-    "preprocess runtime must stay split across controller, queue, precise snapshot sync, strict accuracy routing, and strict navigation readiness helpers, and explicit active-file switches must be able to invalidate current-file semantic tokens and trigger a user-visible precise recompute while incomplete current-file warmup can still escalate to a background strict-complete follow-up",
+    "preprocess runtime must stay split across controller, queue, precise snapshot sync, strict accuracy routing, and strict navigation readiness helpers, and explicit active-file switches must be able to invalidate current-file semantic tokens and trigger a user-visible precise recompute while incomplete current-file warmup can still escalate to a background strict-complete follow-up with deferred visible repaint until the follow-up commit is ready",
   );
 
   assert(

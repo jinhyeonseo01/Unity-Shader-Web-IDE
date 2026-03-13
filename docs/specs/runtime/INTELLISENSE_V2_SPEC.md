@@ -292,6 +292,7 @@ flowchart LR
      - strict root-complete continuation may extend that exact-missing loop up to `12` rounds
      - both paths must stay exact-missing only and must not widen back to blanket raw-closure fallback
      - if the current active file still ends its proactive warm-up with `requiredSourceComplete === false`, the runtime should automatically schedule one no-popup background `strict-complete` follow-up for the same `fileId + analysisKey`, so cold-open `unknown` truth can converge without waiting for an explicit `F12` / `Shift+F12`
+     - if that follow-up is already queued for the visible current file, the runtime may defer the incomplete snapshot's current-file semantic-token/inactive-range repaint and keep the previous visible presentation until the follow-up strict snapshot is ready
    - once an `analysisKey` discovers those exact-missing required targets, later same-key warm-ups stage through `direct + augment` rather than falling back to a file-wide sticky `full-closure` mode
    - only the current file receives immediate full UI refresh on apply
 

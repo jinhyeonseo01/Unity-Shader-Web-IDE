@@ -65,6 +65,21 @@ export function createPreciseSnapshotSyncController(
     return `${fileId}\u0000${analysisKey}`;
   }
 
+  function shouldScheduleAutomaticStrictFollowupWarmup(
+    fileId: string,
+    analysisKey: string,
+  ): boolean {
+    const warmupKey = buildWarmupKey(fileId, analysisKey);
+    const currentFollowupCount = automaticStrictFollowupCountByWarmupKey.get(warmupKey) || 0;
+    return !(
+      currentFollowupCount >= 1
+      || !state.preciseBranchTrackingEnabled
+      || !state.backgroundPrecisePreparationEnabled
+      || state.documentState.currentFileId !== fileId
+      || buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey
+    );
+  }
+
   function scheduleCurrentFileStrictFollowupWarmup(
     fileId: string,
     analysisKey: string,
@@ -76,17 +91,11 @@ export function createPreciseSnapshotSyncController(
       stoppedByRoundCap: boolean;
     },
   ): void {
-    const warmupKey = buildWarmupKey(fileId, analysisKey);
-    const currentFollowupCount = automaticStrictFollowupCountByWarmupKey.get(warmupKey) || 0;
-    if (
-      currentFollowupCount >= 1
-      || !state.preciseBranchTrackingEnabled
-      || !state.backgroundPrecisePreparationEnabled
-      || state.documentState.currentFileId !== fileId
-      || buildHighlightAnalysisWarmupKey(state, fileId) !== analysisKey
-    ) {
+    if (!shouldScheduleAutomaticStrictFollowupWarmup(fileId, analysisKey)) {
       return;
     }
+    const warmupKey = buildWarmupKey(fileId, analysisKey);
+    const currentFollowupCount = automaticStrictFollowupCountByWarmupKey.get(warmupKey) || 0;
     automaticStrictFollowupCountByWarmupKey.set(warmupKey, currentFollowupCount + 1);
     traceRuntime("highlight", "precise-warmup-incomplete-current-followup-scheduled", {
       fileId,
@@ -542,8 +551,10 @@ export function createPreciseSnapshotSyncController(
         analysisKey,
         version: result.version,
       });
-      state.semanticTokenCacheByFileId.delete(fileId);
       const resolvedDemandCompleteness = resolveDemandCompleteness();
+      const shouldDeferVisibleCurrentFileCommit =
+        result.requiredSourceComplete === false
+        && shouldScheduleAutomaticStrictFollowupWarmup(fileId, analysisKey);
       const activeIncludeTargets = extractActiveIncludeTargetsFromSnapshot(result.snapshot, fileId)
         .filter((target) => state.documentState.filesById.has(target));
       storePreciseDemandCompletenessState(state, fileId, {
@@ -622,6 +633,20 @@ export function createPreciseSnapshotSyncController(
         elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
       markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey, result.version);
+      if (state.documentState.currentFileId !== fileId || !shouldDeferVisibleCurrentFileCommit) {
+        state.semanticTokenCacheByFileId.delete(fileId);
+      }
+      if (shouldDeferVisibleCurrentFileCommit) {
+        traceRuntime("highlight", "precise-visible-commit-deferred-for-strict-followup", {
+          fileId,
+          analysisKey,
+          version: result.version,
+          demandCompleteness: resolvedDemandCompleteness,
+          requiredSourceMissingCount: Math.max(0, Number(result.requiredSourceMissingCount || 0)),
+          exactMissingRoundCount,
+        });
+        return;
+      }
       if (state.documentState.currentFileId === fileId) {
         await refreshInactiveRangesForActiveFile({ forceRequest: true });
         deps.refreshSemanticTokensForActiveModel(state);
