@@ -25,6 +25,7 @@ import { removeLoadingPopupTask, upsertLoadingPopupTask } from "../viewer/loadin
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
+import type { LSHighlightAnalysisProgressPayload } from "../ls/protocol";
 import {
   persistBackgroundPrecisePreparationEnabled,
   persistAnalysisBridgeSettings,
@@ -657,7 +658,7 @@ export function createPreprocessAnalysisController(
     await invalidateAnalysisBridgeOwnerFile(normalizedFileId, PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
   }
 
-  function handleHighlightAnalysisProgress(payload: { progressToken?: string | null; recursiveVisitCount?: number }): void {
+  function handleHighlightAnalysisProgress(payload: LSHighlightAnalysisProgressPayload): void {
     preciseSync.handleHighlightAnalysisProgress(payload);
     if (state.highlightAnalysisPopupVisible) {
       syncHighlightAnalysisLoadingPopup(state, deps);

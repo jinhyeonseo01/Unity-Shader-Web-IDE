@@ -21,6 +21,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/ui/layout-icons.ts",
   "src/scripts/shader-viewer-v2/ui/layout-markup.ts",
   "src/scripts/shader-viewer-v2/ui/layout-query.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workspace-dialog-controller.ts",
   "src/scripts/shader-viewer-v2/i18n.ts",
   "src/scripts/shader-viewer-v2/i18n-types.ts",
   "src/scripts/shader-viewer-v2/i18n-text-en.ts",
@@ -59,6 +60,8 @@ export async function runBootstrapFoundationChecks(repoRoot) {
   const layoutIconsSource = sources["src/scripts/shader-viewer-v2/ui/layout-icons.ts"];
   const layoutMarkupSource = sources["src/scripts/shader-viewer-v2/ui/layout-markup.ts"];
   const layoutQuerySource = sources["src/scripts/shader-viewer-v2/ui/layout-query.ts"];
+  const workspaceDialogControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workspace-dialog-controller.ts"];
   const i18nSource = sources["src/scripts/shader-viewer-v2/i18n.ts"];
   const i18nTypesSource = sources["src/scripts/shader-viewer-v2/i18n-types.ts"];
   const i18nEnSource = sources["src/scripts/shader-viewer-v2/i18n-text-en.ts"];
@@ -295,6 +298,9 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       "highlightSettingsRuntimeTraceToggleEl: HTMLButtonElement;",
       "highlightSettingsDisableSymbolCacheToggleEl: HTMLButtonElement;",
       "highlightSettingsDisablePreprocessCacheToggleEl: HTMLButtonElement;",
+      "workspaceDialogEl: HTMLElement;",
+      "workspaceDialogInputEl: HTMLInputElement;",
+      "workspaceDialogSelectEl: HTMLSelectElement;",
       "workspaceContextMenuEl: HTMLElement;",
     ],
     "ui/layout-types.ts must own the ViewerV2Layout type surface",
@@ -321,6 +327,9 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       "data-svv2-highlight-settings-runtime-trace-toggle",
       "data-svv2-highlight-settings-disable-symbol-cache-toggle",
       "data-svv2-highlight-settings-disable-preprocess-cache-toggle",
+      "data-svv2-workspace-dialog",
+      "data-svv2-workspace-dialog-input",
+      "data-svv2-workspace-dialog-select",
       "data-svv2-workspace-context",
     ],
     "ui/layout-markup.ts must own the IDE shell markup contract",
@@ -334,9 +343,25 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       "highlightSettingsRuntimeTraceToggleEl:",
       "highlightSettingsDisableSymbolCacheToggleEl:",
       "highlightSettingsDisablePreprocessCacheToggleEl:",
+      "workspaceDialogEl:",
+      "workspaceDialogInputEl:",
+      "workspaceDialogSelectEl:",
       "workspaceContextMenuEl:",
     ],
     "ui/layout-query.ts must own DOM query collection for ViewerV2Layout",
+  );
+
+  assertIncludesAll(
+    workspaceDialogControllerSource,
+    [
+      "createWorkspaceDialogController",
+      "openInput(request: WorkspaceDialogInputRequest)",
+      "openSelect(request: WorkspaceDialogSelectRequest)",
+      "openConfirm(request: WorkspaceDialogConfirmRequest)",
+      "openAlert(request: WorkspaceDialogAlertRequest)",
+      "layout.workspaceDialogEl.addEventListener(\"keydown\"",
+    ],
+    "workspace-dialog-controller.ts must own the reusable workspace modal dialog runtime",
   );
 
   assertIncludesAll(

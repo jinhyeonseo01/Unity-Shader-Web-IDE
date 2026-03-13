@@ -156,11 +156,6 @@ async function main() {
     syncDocumentToWorkerTarget: async () => {},
     syncIncludeGraphToWorker: async () => {},
     rebuildVirtualIncludeEdgesForFile: () => {},
-    highlight: {
-      refreshInactiveRangesForActiveFile: async () => {},
-      handleActiveFileChanged: async () => {},
-      handleDocumentUpdated: () => {},
-    },
     onLiveModelContentChanged: () => {},
   });
   const liveSnapshot = await lifecycle.captureLiveModelSnapshot(canonicalFileId);

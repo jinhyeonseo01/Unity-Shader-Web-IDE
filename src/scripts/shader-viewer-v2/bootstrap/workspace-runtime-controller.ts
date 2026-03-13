@@ -8,7 +8,9 @@ import {
   clearPersistedVirtualWorkspaceState,
   getVirtualFileById,
   getVirtualFileByPath,
+  isVirtualFileId,
   listVirtualWorkspaceFolders,
+  listVirtualWorkspaceFiles,
   persistVirtualWorkspaceState,
   resetVirtualWorkspaceState,
   type VirtualWorkspaceFile,
@@ -17,11 +19,11 @@ import {
 import {
   safeSessionStorageRemove,
   toWorkbenchSessionStorageKey,
-  type ViewerV2TabCursor,
 } from "../state/session-storage";
 import { persistAnalysisBridgeSettings } from "./settings";
 import type { VirtualWorkspaceContextTarget } from "../ui/virtual-workspace-panel";
 import { traceRuntime } from "../runtime-trace";
+import { confirmWorkspaceDanger, type WorkspaceDialogApi } from "../workspace/file-prompts";
 import { createWorkspaceRuntimeSelectionContextController } from "./workspace-runtime-selection-context";
 import { createWorkspaceRuntimeSyncController } from "./workspace-runtime-sync";
 import { createWorkspaceRuntimeTransferController } from "./workspace-runtime-transfer";
@@ -55,6 +57,7 @@ export type WorkspaceRuntimeSyncOptions = {
 
 export type WorkspaceRuntimeControllerDeps = {
   text: TextFn;
+  dialogApi: WorkspaceDialogApi;
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: OpenFileFn;
   loadFilePayload: LoadFilePayloadFn;
@@ -146,6 +149,7 @@ export function createWorkspaceRuntimeController(
   });
   transfer = createWorkspaceRuntimeTransferController(state, {
     text: deps.text,
+    dialogApi: deps.dialogApi,
     setStatus: deps.setStatus,
     openFile: deps.openFile,
     loadFilePayload: deps.loadFilePayload,
@@ -157,6 +161,7 @@ export function createWorkspaceRuntimeController(
   });
   mutations = createWorkspaceRuntimeMutationsController(state, {
     text: deps.text,
+    dialogApi: deps.dialogApi,
     setStatus: deps.setStatus,
     hideContextMenu: () => selection.hideContextMenu(),
     getTargetFolderPath,
@@ -291,7 +296,15 @@ export function createWorkspaceRuntimeController(
       deps.setStatus(state, deps.text(state, "status.workspace.reset.skipped"));
       return;
     }
-    const confirmed = window.confirm(deps.text(state, "prompt.workspace.reset.confirm"));
+    const confirmed = await confirmWorkspaceDanger({
+      title: deps.text(state, "layout.highlightSettings.workspaceReset.title"),
+      description: deps.text(state, "prompt.workspace.reset.confirm"),
+      submitLabel: deps.text(state, "layout.highlightSettings.workspaceReset.button"),
+      dialog: deps.dialogApi,
+      texts: {
+        actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel"),
+      },
+    });
     if (!confirmed) {
       deps.setStatus(state, deps.text(state, "status.workspace.reset.canceled"));
       return;

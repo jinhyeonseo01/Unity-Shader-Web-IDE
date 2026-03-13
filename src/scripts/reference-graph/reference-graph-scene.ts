@@ -137,7 +137,7 @@ function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: Gr
   linkEl.setAttribute("href", href);
   linkEl.setAttribute("class", "shader-refgraph-node-open-link");
   linkEl.setAttribute("transform", `translate(${resolveNodeActionSlotX(0)} ${NODE_ACTION_SLOT_Y})`);
-  linkEl.setAttribute("aria-label", graphText(state, "node.openLink", { fileId: file.fileId }));
+  linkEl.setAttribute("aria-label", graphText(state, "node.openViewer", { fileId: file.fileId }));
 
   const hitEl = createSvgElement("rect");
   hitEl.setAttribute("x", "0");
@@ -175,7 +175,7 @@ function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGE
   removeButtonEl.setAttribute("role", "button");
   removeButtonEl.setAttribute("tabindex", "0");
   removeButtonEl.setAttribute("focusable", "true");
-  removeButtonEl.setAttribute("aria-label", graphText(state, "node.remove", { fileId }));
+  removeButtonEl.setAttribute("aria-label", graphText(state, "node.remove.action", { fileId }));
 
   const hitEl = createSvgElement("rect");
   hitEl.setAttribute("x", "0");

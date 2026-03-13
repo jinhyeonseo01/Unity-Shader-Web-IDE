@@ -84,6 +84,11 @@ status: ready
     - request-context now exposes one merged semantic type/macro truth for semantic tokens and diagnostics, layering reachable docs, project domains, analysis-overlay reachable files/symbols, direct external macros, and bridge `extraMacros`
     - `worker/semantic/merged-semantic-context.ts` now owns that merged type/macro truth assembly so request-context, diagnostics, and semantic-token policy stay on one reuse path instead of re-inlining overlay/direct-macro merge rules
     - semantic-token type/macro classification is now explicitly hybrid-aggressive: type positions and conditional macro identifiers may use stronger shared-core fallback, while function/value categories stay semantic-backed or binding-backed only
+- Workspace modalization and parity hardening are now landed:
+  - workspace create/rename/delete/reset/import-extension flows now use one reusable modal-backed dialog system behind `workspace/file-prompts.ts` instead of browser-native prompt/confirm/alert APIs
+  - workspace dialogs and the loading popup stack now share the same restrained VS-dark panel styling direction
+  - virtual workspace payload reads used by bridge/static snapshot flows now prefer live Monaco source, then session snapshot, then persisted workspace state
+  - workspace `.shader` host bridge context, semantic highlighting, preprocess truth, and diagnostics now stay aligned on the same worker-owned request-context / merged-semantic-context / `publishDiagnostics` path
   - visible staged semantic-token packages are now hardened against project reconfigure drift:
     - `PreparedVisiblePreprocessPresentation` now carries `projectConfigEpoch`
     - Monaco prepared-token consumption must reject staged visible packages once `projectConfigEpoch` changes before they are consumed, so weaker pre-hydration semantic tokens cannot survive a later project-symbol/config refresh
@@ -433,8 +438,12 @@ status: ready
 
 - The previously noisy `/ide/docs` duplicate-id warning for detailed-settings hub pages is currently closed as non-repro on the current validation baseline:
   - no duplicate-id warning appeared in the current `pnpm build` run
-  - no duplicate-id warning appeared in the current `pnpm exec astro check` sync/typecheck run before unrelated repo-wide TS errors stopped the command
+  - no duplicate-id warning appeared in the current `pnpm exec astro check` run
   - if that warning reappears later, reopen it only with a fresh repro instead of speculative loader/content changes
+- `pnpm exec astro check` is now restored as a real validation gate on the current baseline:
+  - runtime/product TypeScript drift across `reference-graph`, `bootstrap`, highlight macro controls, bridge host-context helpers, typed layout text, and workspace runtime transfer/controller paths was recovered without changing public behavior
+  - synthetic fixture/check harness drift across LS worker, precise worker, project-symbol hydration, symbol-index loader, and model-lifecycle fixtures was recovered so the runtime contracts under test match the current product types again
+  - the current `pnpm exec astro check` result is `0 errors`, `0 warnings`, and hints only, so future runtime tranches can treat Astro typecheck as a trustworthy baseline gate again
 
 ## Next Execution Point
 
@@ -442,7 +451,6 @@ status: ready
    - hidden overlay / queue fairness stays closed on the canonical repro unless a new trace shows post-root-ready materiality
    - duplicate-id warning cleanup stays closed unless a new `pnpm build` or `pnpm exec astro check` repro shows it again
 2. Choose the next real structural/runtime-quality tranche from the remaining deferred backlog:
-   - repo-wide `pnpm exec astro check` baseline cleanup
    - post-hardening symbol-identity reassessment
    - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
 3. Keep the stable public contracts unchanged while that next tranche is selected:

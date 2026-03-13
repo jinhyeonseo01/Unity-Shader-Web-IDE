@@ -22,12 +22,13 @@ import {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
+type LucideIconOptions = string | Record<string, string | number | undefined>;
 
 export function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
   return document.createElementNS(SVG_NS, tagName);
 }
 
-export function createLucideIcon(iconNode: IconNode, className: string): SVGSVGElement {
+export function createLucideIcon(iconNode: IconNode, options: LucideIconOptions): SVGSVGElement {
   const iconEl = createSvgElement("svg");
   iconEl.setAttribute("viewBox", "0 0 24 24");
   iconEl.setAttribute("fill", "none");
@@ -36,7 +37,11 @@ export function createLucideIcon(iconNode: IconNode, className: string): SVGSVGE
   iconEl.setAttribute("stroke-linecap", "round");
   iconEl.setAttribute("stroke-linejoin", "round");
   iconEl.setAttribute("aria-hidden", "true");
-  iconEl.setAttribute("class", className);
+  const attrs = typeof options === "string" ? { class: options } : options;
+  for (const [name, value] of Object.entries(attrs)) {
+    if (value === undefined) continue;
+    iconEl.setAttribute(name, String(value));
+  }
 
   for (const [tagName, attrs] of iconNode) {
     const child = document.createElementNS(SVG_NS, tagName);

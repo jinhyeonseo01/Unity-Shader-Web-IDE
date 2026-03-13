@@ -108,6 +108,16 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     zoomValueEl: root.querySelector<HTMLElement>("[data-svv2-zoom-value]")!,
     loadingEl: root.querySelector<HTMLElement>("[data-svv2-loading]")!,
     loadingStackEl: root.querySelector<HTMLElement>("[data-svv2-loading-stack]")!,
+    workspaceDialogEl: root.querySelector<HTMLElement>("[data-svv2-workspace-dialog]")!,
+    workspaceDialogSurfaceEl: root.querySelector<HTMLElement>("[data-svv2-workspace-dialog-surface]")!,
+    workspaceDialogTitleEl: root.querySelector<HTMLElement>("[data-svv2-workspace-dialog-title]")!,
+    workspaceDialogDescriptionEl: root.querySelector<HTMLElement>("[data-svv2-workspace-dialog-description]")!,
+    workspaceDialogErrorEl: root.querySelector<HTMLElement>("[data-svv2-workspace-dialog-error]")!,
+    workspaceDialogInputEl: root.querySelector<HTMLInputElement>("[data-svv2-workspace-dialog-input]")!,
+    workspaceDialogSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-workspace-dialog-select]")!,
+    workspaceDialogCancelEl: root.querySelector<HTMLButtonElement>("[data-svv2-workspace-dialog-cancel]")!,
+    workspaceDialogSubmitEl: root.querySelector<HTMLButtonElement>("[data-svv2-workspace-dialog-submit]")!,
+    workspaceDialogCloseEl: root.querySelector<HTMLButtonElement>("[data-svv2-workspace-dialog-close]")!,
     workspaceContextMenuEl: root.querySelector<HTMLElement>("[data-svv2-workspace-context]")!,
   };
 }

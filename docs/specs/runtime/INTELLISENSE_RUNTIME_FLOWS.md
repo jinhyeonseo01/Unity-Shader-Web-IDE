@@ -2,7 +2,7 @@
 title: Shader Viewer V2 Runtime Flows
 description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
 updated: 2026-03-13
-spec_version: 1
+spec_version: 2
 ---
 
 # Shader Viewer V2 Runtime Flows
@@ -74,6 +74,21 @@ flowchart LR
 5. After sync completes, highlight/preprocess orchestration invalidates readiness and may queue a new background precise warm-up for the active file.
 6. Semantic-token invalidation is explicit for both current and hidden files; a later tab/file switch must not silently reuse stale fast tokens after a background precise apply.
 
+### 5.3 Workspace Mutation and Virtual Payload Flow
+
+1. Workspace create-file, create-folder, rename, delete, reset, and import-extension choice all flow through the reusable modal-backed dialog system behind `workspace/file-prompts.ts`.
+2. The dialog runtime is promise-based and reusable across `input`, `select`, `confirm-danger`, and `alert` presets.
+3. Supported UX rules are:
+   - `Enter` submits the primary action
+   - `Escape` cancels
+   - initial focus goes to the first interactive control
+   - close restores focus to the originating trigger when possible
+4. When bridge candidate resolution, static snapshot reads, or unopened-file worker sync needs a virtual file payload, source precedence is:
+   - live Monaco model
+   - session snapshot
+   - persisted workspace state
+5. That precedence is required so workspace `.shader` host bridge resolution, preprocess truth, and diagnostics do not drift behind the current editor state.
+
 ## 6. Visible Current-File Presentation Flow
 
 1. `preprocess-presentation-controller.ts` is the sole owner of visible current-file preprocess presentation commits.
@@ -105,6 +120,9 @@ flowchart LR
 5. Visible current-file strict warm-up and current-file strict follow-up should both register delayed `preprocess-analysis` popup tasks, so background highlight convergence is visible without blocking the editor.
 6. When that follow-up is already guaranteed for the visible current file, the runtime may keep the previous visible presentation mounted until the stricter snapshot is ready.
 7. Semantic tokens, diagnostics, and inactive-range visuals all consume the same worker-owned preprocess truth and the same merged semantic type/macro context; semantic tokens do not trigger new strict waits on their own.
+8. Workspace virtual files follow that same rule:
+   - bridge-aware diagnostics and semantic highlighting must converge through the same worker-owned overlay/preprocess truth
+   - workspace UI must not create a legacy diagnostics or highlighting lane outside the shared semantic core
 
 ## 8. Interactive Accuracy and Navigation Flow
 

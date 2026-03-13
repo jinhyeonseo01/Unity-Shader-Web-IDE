@@ -12,6 +12,7 @@ import type { ViewerV2WorkbenchPageId } from "../state/workbench-state";
 import type { WorkbenchSessionSnapshotV1 } from "../state/session-storage";
 import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
 import type { ViewerV2FilePayload } from "../types";
+import type { WorkspaceDialogApi } from "../workspace/file-prompts";
 
 type TextFn = (
   state: RuntimeState,
@@ -27,6 +28,7 @@ type NavigateToEntryFn = (
 
 export type WorkbenchControllerDeps = {
   text: TextFn;
+  dialogApi: WorkspaceDialogApi;
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
   loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
@@ -78,6 +80,7 @@ export function createWorkbenchController(
   let pages!: WorkbenchPagesController;
   const workspace: WorkspaceRuntimeController = createWorkspaceRuntimeController(state, {
     text: deps.text,
+    dialogApi: deps.dialogApi,
     setStatus: deps.setStatus,
     openFile: deps.openFile,
     loadFilePayload: deps.loadFilePayload,

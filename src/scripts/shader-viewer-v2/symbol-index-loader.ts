@@ -35,6 +35,24 @@ import {
   ViewerV2SymbolLoadError,
 } from "./symbol-index-loader-shared";
 
+function isDomainLoadedChunkResult(
+  result: LoadedChunkResult,
+): result is Extract<LoadedChunkResult, { task: { group: "domain" } }> {
+  return result.task.group === "domain";
+}
+
+function isTypeLoadedChunkResult(
+  result: LoadedChunkResult,
+): result is Extract<LoadedChunkResult, { task: { group: "type" } }> {
+  return result.task.group === "type";
+}
+
+function isBindingLoadedChunkResult(
+  result: LoadedChunkResult,
+): result is Extract<LoadedChunkResult, { task: { group: "binding" } }> {
+  return result.task.group === "binding";
+}
+
 export type {
   ViewerV2LoadedProjectSymbols,
   ViewerV2SymbolLoadFailureKind,
@@ -127,17 +145,20 @@ function aggregateChunkResults(chunkResults: LoadedChunkResult[]): {
   const bindings: ViewerV2Binding[] = [];
 
   for (const result of chunkResults) {
-    switch (result.task.group) {
-      case "domain":
-        domains[result.task.domain].symbols.push(...(Array.isArray(result.chunk.symbols) ? result.chunk.symbols : []));
-        domains[result.task.domain].references.push(...(Array.isArray(result.chunk.references) ? result.chunk.references : []));
-        break;
-      case "type":
-        types.push(...(Array.isArray(result.chunk.types) ? result.chunk.types : []));
-        break;
-      default:
-        bindings.push(...(Array.isArray(result.chunk.bindings) ? result.chunk.bindings : []));
-        break;
+    if (isDomainLoadedChunkResult(result)) {
+      const chunk = result.chunk;
+      domains[result.task.domain].symbols.push(...(Array.isArray(chunk.symbols) ? chunk.symbols : []));
+      domains[result.task.domain].references.push(...(Array.isArray(chunk.references) ? chunk.references : []));
+      continue;
+    }
+    if (isTypeLoadedChunkResult(result)) {
+      const chunk = result.chunk;
+      types.push(...(Array.isArray(chunk.types) ? chunk.types : []));
+      continue;
+    }
+    if (isBindingLoadedChunkResult(result)) {
+      const chunk = result.chunk;
+      bindings.push(...(Array.isArray(chunk.bindings) ? chunk.bindings : []));
     }
   }
 

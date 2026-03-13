@@ -48,7 +48,7 @@ export async function deleteCacheEntry(cache: Cache, key: string): Promise<void>
 export async function readCachedJson<T>(
   cache: Cache,
   key: string,
-  validate?: (value: T) => boolean,
+  validate?: (value: unknown) => value is T,
 ): Promise<CachedJsonEntry<T> | null> {
   const response = await cache.match(key);
   if (!response) return null;
@@ -59,12 +59,12 @@ export async function readCachedJson<T>(
     return null;
   }
   try {
-    const data = (await response.json()) as T;
+    const data = await response.json();
     if (validate && !validate(data)) {
       await deleteCacheEntry(cache, key);
       return null;
     }
-    return { data, cachedAt };
+    return { data: data as T, cachedAt };
   } catch {
     await deleteCacheEntry(cache, key);
     return null;

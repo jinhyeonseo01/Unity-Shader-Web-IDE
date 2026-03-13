@@ -102,7 +102,9 @@ export function buildPreciseInteractiveMeta(): ViewerV2InteractiveMeta {
   };
 }
 
-export function isStrictInteractiveAccuracyKind(kind: InteractiveAccuracyKind): boolean {
+export function isStrictInteractiveAccuracyKind(
+  kind: InteractiveAccuracyKind,
+): kind is Extract<InteractiveAccuracyKind, "definition" | "references"> {
   return kind === "definition" || kind === "references";
 }
 

@@ -7,7 +7,7 @@ import type {
   LSRequestMap,
   LSResponse,
 } from "../../src/scripts/shader-viewer-v2/ls/protocol";
-import type { ViewerV2Symbol } from "../../src/scripts/shader-viewer-v2/types";
+import type { ViewerV2AnalysisContextOverlay, ViewerV2Symbol } from "../../src/scripts/shader-viewer-v2/types";
 import {
   inferBinaryExpressionResultType,
   inferConditionalExpressionResultType,
@@ -187,6 +187,28 @@ function createHarness(params?: {
   };
 }
 
+function isPublishDiagnosticsNotification(
+  notification: LSNotification,
+): notification is Extract<LSNotification, { type: "publishDiagnostics" }> {
+  return notification.type === "publishDiagnostics";
+}
+
+function getPublishDiagnosticsNotifications(
+  notifications: LSNotification[],
+): Array<Extract<LSNotification, { type: "publishDiagnostics" }>> {
+  const out: Array<Extract<LSNotification, { type: "publishDiagnostics" }>> = [];
+  for (const notification of notifications) {
+    if (isPublishDiagnosticsNotification(notification)) {
+      out.push(notification);
+    }
+  }
+  return out;
+}
+
+function toMutableOverlay(overlay: ViewerV2AnalysisContextOverlay): ViewerV2AnalysisContextOverlay {
+  return JSON.parse(JSON.stringify(overlay)) as ViewerV2AnalysisContextOverlay;
+}
+
 async function send<M extends keyof LSRequestMap>(
   router: ReturnType<typeof createLsWorkerRouter>,
   id: number,
@@ -324,7 +346,7 @@ async function testProjectInvalidationRequestsQueueReparse(): Promise<void> {
       `${request.method} should defer project-wide diagnostics publishing to the queue`,
     );
     harness.flushScheduled();
-    const publishNotifications = harness.notifications.filter((item) => item.type === "publishDiagnostics");
+    const publishNotifications = getPublishDiagnosticsNotifications(harness.notifications);
     assert(publishNotifications.some((item) => item.payload.fileId === fileId), `${request.method} should republish diagnostics after drain`);
   }
 }
@@ -558,7 +580,7 @@ async function testApplyPreciseSnapshotGateAndRepublish(): Promise<void> {
   harness.clearNotifications();
   await send(harness.router, 5, "applyPrecisePreprocessSnapshot", validPayload);
   assert(
-    harness.notifications.some((item) => item.type === "publishDiagnostics" && item.payload.fileId === fileId),
+    getPublishDiagnosticsNotifications(harness.notifications).some((item) => item.payload.fileId === fileId),
     "matching precise snapshots must republish diagnostics for the live document",
   );
 }
@@ -1278,7 +1300,7 @@ async function testBridgeAncestorPrefixVisibility(): Promise<void> {
 
   const symbolLine = 2;
   const symbolCol = (ownerSource.split("\n")[symbolLine - 1] || "").indexOf("UNITY_PREV_MATRIX_M") + 2;
-  const analysisOverlay = {
+  const analysisOverlay = toMutableOverlay({
     hostContext: {
       mode: "host-bridge",
       ownerFileId,
@@ -1300,7 +1322,7 @@ async function testBridgeAncestorPrefixVisibility(): Promise<void> {
     },
     extraReachableFileIds: [litInputFileId, coreFileId, inputFileId, instancingFileId],
     extraMacros: [],
-  } as const;
+  } as const as ViewerV2AnalysisContextOverlay);
 
   const hover = await provideHover(harness.store, ownerFileId, { line: symbolLine, col: symbolCol }, undefined, { analysisOverlay });
   assert(
@@ -1327,17 +1349,22 @@ async function testBridgeAncestorPrefixVisibility(): Promise<void> {
     !references.some((item) => item.fileId === "Tests/BridgeMacroRefs.hlsl" && item.range.start.line === 36),
     "references should exclude same-name plain reachable macros when a nearer bridge ancestor macro exists",
   );
+  const analysisHostContext = analysisOverlay.hostContext;
+  assert(analysisHostContext && analysisHostContext.mode === "host-bridge", "analysis overlay should carry host bridge context");
+  const existingBridgeIncludeChains = Array.isArray(analysisHostContext.bridgeIncludeChains)
+    ? [...analysisHostContext.bridgeIncludeChains]
+    : [];
 
-  const includeAllOverlay = {
+  const includeAllOverlay = toMutableOverlay({
     ...analysisOverlay,
     hostContext: {
-      ...analysisOverlay.hostContext,
+      ...analysisHostContext,
       hostProgramBlockId: null,
       hostProgramBlockIds: ["block:forward", "block:shadow"],
       hostProgramResolution: "all",
       includeAllHostPrograms: true,
       bridgeIncludeChains: [
-        ...analysisOverlay.hostContext.bridgeIncludeChains,
+        ...existingBridgeIncludeChains,
         {
           blockId: "block:shadow",
           edges: [
@@ -1349,7 +1376,7 @@ async function testBridgeAncestorPrefixVisibility(): Promise<void> {
         },
       ],
     },
-  } as const;
+  } as ViewerV2AnalysisContextOverlay);
   const includeAllDefinitions = await provideDefinitions(
     harness.store,
     ownerFileId,

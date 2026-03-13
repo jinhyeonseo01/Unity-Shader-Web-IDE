@@ -306,12 +306,12 @@ export function createHighlightPreprocessController(
     const nextEnabled = !!enabled;
     const previousEnabled = state.runtimeTraceEnabled;
     if (previousEnabled === nextEnabled) {
-      deps.syncUi();
+      syncUi();
       return;
     }
     state.runtimeTraceEnabled = nextEnabled;
     setRuntimeTraceEnabled(nextEnabled);
-    deps.syncUi();
+    syncUi();
     try {
       await syncRuntimeTraceEnabledToWorkers(state);
       deps.setStatus(
@@ -326,7 +326,7 @@ export function createHighlightPreprocessController(
     } catch (error) {
       state.runtimeTraceEnabled = previousEnabled;
       setRuntimeTraceEnabled(previousEnabled);
-      deps.syncUi();
+      syncUi();
       console.warn("[shader-viewer-v2] runtime trace toggle failed", { error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.debug.runtimeTrace.failed", {
         reason: error instanceof Error ? error.message : String(error),
@@ -338,12 +338,12 @@ export function createHighlightPreprocessController(
     const nextEnabled = !!enabled;
     const previousEnabled = state.disableSymbolCacheEnabled;
     if (previousEnabled === nextEnabled) {
-      deps.syncUi();
+      syncUi();
       return;
     }
     state.disableSymbolCacheEnabled = nextEnabled;
     persistDisableSymbolCacheEnabled(nextEnabled);
-    deps.syncUi();
+    syncUi();
     try {
       await deps.requestProjectSymbolHydration();
       deps.setStatus(
@@ -358,7 +358,7 @@ export function createHighlightPreprocessController(
     } catch (error) {
       state.disableSymbolCacheEnabled = previousEnabled;
       persistDisableSymbolCacheEnabled(previousEnabled);
-      deps.syncUi();
+      syncUi();
       console.warn("[shader-viewer-v2] symbol cache debug toggle failed", { error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.debug.symbolCache.failed", {
         reason: error instanceof Error ? error.message : String(error),

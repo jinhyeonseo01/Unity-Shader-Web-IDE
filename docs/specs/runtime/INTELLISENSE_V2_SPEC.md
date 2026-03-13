@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 69
+spec_version: 70
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -102,6 +102,7 @@ Monaco Main Thread
     - `bootstrap/workbench-pages-surface.ts`
     - `bootstrap/workbench-pages-actions.ts`
   - virtual workspace runtime now flows through `bootstrap/workspace-runtime-controller.ts`, while internal ownership is split into:
+    - `bootstrap/workspace-dialog-controller.ts`
     - `bootstrap/workspace-runtime-selection-context.ts`
     - `bootstrap/workspace-runtime-sync.ts`
     - `bootstrap/workspace-runtime-transfer.ts`
@@ -240,6 +241,7 @@ Monaco Main Thread
     - async work contributes cards by task id plus preset id
     - project-symbol hydration, explicit highlight busy syncs, and visible current-file preprocess warm-up/follow-up may stack together
     - one task must not dismiss another task's card
+    - the stack should render as VS-dark panel cards using the same neutral panel/header token family as workspace dialogs instead of translucent/glow-heavy cards
   - the `project-symbols` preset is the user-facing indicator for background semantic-highlighting accuracy upgrades driven by project symbol hydration; the popup copy should make that connection explicit instead of presenting project symbols as an unrelated background task
   - the `preprocess-analysis` preset is the user-facing indicator for visible current-file include-aware highlight convergence, including background strict warm-up/follow-up after open-first file activation
   - the shared popup stack should be right-docked inside the IDE shell instead of top-centered so cards stay clear of the editor hover band and the right scrollbar gutter
@@ -642,14 +644,21 @@ Additional internal notification payload contracts:
   - virtual HLSL-family files must participate in manual HLSL bridge candidate collection
   - virtual include edges must merge into the runtime include graph used by both workers
   - virtual file edits must rebuild include-graph state and resync both workers before interactive reads depend on that context
+  - unopened/static virtual payload reads must prefer source in this order:
+    - live Monaco model
+    - session snapshot
+    - persisted workspace state
+  - workspace bridge resolution, preprocess truth, semantic highlighting, hover/F12/references, and diagnostics must stay on the same worker-owned request-context / merged-semantic-context / `publishDiagnostics` path as generated project files
 - Editor mode selection uses a toolbar list UI (`View` / `Edit`) instead of a toggle button.
 - Workspaces route initializes in edit mode and re-applies editability after model switches (no initial view-mode flash).
 - On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
+- Workspace create/rename/delete/reset/import-extension actions must flow through the reusable modal-backed dialog system behind `workspace/file-prompts.ts`; browser-native `prompt`, `confirm`, and `alert` are not part of the supported workspace mutation path.
 - `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.
 - Code-route export downloads the current file bytes, while Workspaces export downloads a ZIP assembled from the current virtual workspace file set.
 - Workbench page navigation, Copy Link restore, and route/share transitions must derive URLs from `window.location.origin` / the current host; local runtime validation on `localhost` must not jump to the canonical production origin.
 - Main thread should reapply the latest known diagnostics markers on hydration/mode transitions and rely on worker `publishDiagnostics` updates instead of sequentially refetching every open file.
+- Workspace bridge settings must affect diagnostics through that same worker-owned path; if a workspace `.hlsl` file is interpreted under a workspace `.shader` host bridge, diagnostics must follow the same overlay/preprocess truth seen by semantic highlighting and interactive queries.
 - Index (`/ide/index`, `/en/ide/index`, `/zh/ide/index`, `/ja/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
 - Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.
 - Graph (`/ide/graph`, `/en/ide/graph`, `/zh/ide/graph`, `/ja/ide/graph`) renders the reference graph runtime in IDE workbench and uses schema 4.0 manifest include graph data.

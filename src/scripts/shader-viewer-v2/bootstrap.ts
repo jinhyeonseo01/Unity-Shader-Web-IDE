@@ -21,6 +21,7 @@ import {
   upsertLoadingPopupTask,
 } from "./viewer/loading-status";
 import { getViewerV2Text } from "./i18n";
+import type { ViewerV2TextParams } from "./i18n-types";
 import {
   isEditorWorkbenchPageId,
   resolveViewerV2WorkbenchPageMode,
@@ -54,6 +55,7 @@ import {
 } from "./bootstrap/constants";
 import {
   createRuntimeState,
+  type MonacoLike,
   type RuntimeState,
   markPreciseAnalysisState,
 } from "./bootstrap/runtime-state";
@@ -62,6 +64,7 @@ import {
 } from "./bootstrap/routing";
 import {
   editorFontSizeFromZoomPercent,
+  normalizeEditorZoomPercent,
   resolvePreprocessSnapshotVerifyDebugEnabled,
   resolveBootstrapSettings,
   storeEditorZoomPercent,
@@ -82,6 +85,7 @@ import {
   createWorkbenchController,
   type WorkbenchController,
 } from "./bootstrap/workbench-controller";
+import { createWorkspaceDialogController } from "./bootstrap/workspace-dialog-controller";
 import {
   createEditorDocumentController,
   type EditorDocumentController,
@@ -183,10 +187,24 @@ function setStatus(state: RuntimeState, text: string): void {
 
 function text(
   state: RuntimeState,
-  key: Parameters<typeof getViewerV2Text>[1],
-  params?: Record<string, string | number>,
+  key: string,
+  params?: Record<string, unknown>,
 ): string {
-  return getViewerV2Text(state.locale, key, params);
+  const normalizedParams: ViewerV2TextParams | undefined = params
+    ? Object.fromEntries(
+        Object.entries(params)
+          .filter(([, value]) => value !== undefined && value !== null)
+          .map(([token, value]) => [
+            token,
+            typeof value === "number" || typeof value === "string" ? value : String(value),
+          ]),
+      ) as ViewerV2TextParams
+    : undefined;
+  return getViewerV2Text(
+    state.locale,
+    key as Parameters<typeof getViewerV2Text>[1],
+    normalizedParams,
+  );
 }
 
 function renderLoadingLabelContent(target: HTMLElement, label: string): void {
@@ -631,6 +649,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     dimInactiveSemanticTokens: settings.inactiveSemanticDimmingEnabled,
   });
   const layout = mountViewerV2Layout(root, routing.locale);
+  const { dialogApi } = createWorkspaceDialogController(layout);
   const editor = monaco.editor.create(layout.editorEl, {
     language: "hlsl",
     theme: "shader-v2-dark",
@@ -755,6 +774,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
   workbenchController = createWorkbenchController(state, {
     text,
+    dialogApi,
     setStatus,
     openFile: (_state, fileId, focusLine, focusCol) =>
       requireMountedEditorDocumentController().openFile(fileId, focusLine, focusCol),

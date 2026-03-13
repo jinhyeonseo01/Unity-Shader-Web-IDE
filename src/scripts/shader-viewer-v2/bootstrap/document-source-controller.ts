@@ -5,10 +5,11 @@ import {
   isVirtualFileId,
   type VirtualWorkspaceFile,
 } from "../state/virtual-workspace-state";
+import { safeSessionStorageGet } from "../state/session-storage";
 import { fetchJsonNoStore } from "../../shared/http/fetch-json";
 import { traceRuntime } from "../runtime-trace";
 import type { RuntimeState } from "./runtime-state";
-import { hasTrackedModelEntry } from "./model-registry";
+import { getLiveModelForFile, hasTrackedModelEntry } from "./model-registry";
 import { parseShaderLabScopeRouter } from "../worker/shaderlab-router";
 
 export type DocumentSourceController = {
@@ -16,12 +17,41 @@ export type DocumentSourceController = {
   captureStaticDocumentSnapshot: (fileId: string) => Promise<LSDocumentSnapshot>;
 };
 
+function resolveVirtualFilePayloadSource(
+  state: RuntimeState,
+  file: VirtualWorkspaceFile,
+): { source: string; reason: "live-model" | "session" | "workspace-state" } {
+  const liveModel = getLiveModelForFile(state, file.fileId);
+  if (liveModel) {
+    return {
+      source: String(liveModel.getValue?.() || ""),
+      reason: "live-model",
+    };
+  }
+  const sessionValue = safeSessionStorageGet(state.documentState.sessionStoragePrefix + file.fileId);
+  if (typeof sessionValue === "string") {
+    return {
+      source: sessionValue,
+      reason: "session",
+    };
+  }
+  return {
+    source: String(file.source || ""),
+    reason: "workspace-state",
+  };
+}
+
 function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFile): ViewerV2FilePayload {
-  const source = String(file.source || "");
+  const { source, reason } = resolveVirtualFilePayloadSource(state, file);
   const lineCount = Math.max(1, source.split(/\r?\n/).length);
   const shaderlabRouter = file.language === "shaderlab"
     ? parseShaderLabScopeRouter(file.fileId, source)
     : null;
+  traceRuntime("document", "virtual-payload-source", {
+    fileId: file.fileId,
+    reason,
+    lineCount,
+  });
   return {
     schemaVersion: state.manifest.schemaVersion,
     generatedAt: new Date().toISOString(),

@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-13
-spec_version: 23
+spec_version: 24
 ---
 
 # Project Structure Spec
@@ -126,11 +126,13 @@ This document keeps only the information needed to understand project architectu
     - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-actions.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workspace-dialog-controller.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-selection-context.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts`
+    - `src/scripts/shader-viewer-v2/workspace/file-prompts.ts`
 - `src/scripts/shader-viewer-v2/state/session-storage.ts`
 - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
 - Index page modules:
@@ -144,6 +146,7 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/ui/topbar-counter.ts`
   - `src/scripts/shader-viewer-v2/viewer/loading-status.ts`
     - preset-backed loading popup task pool plus file-status message helpers
+    - VS-dark panel-style popup cards for stacked async runtime tasks
   - `src/scripts/shader-viewer-v2/i18n-types.ts`
   - `src/scripts/shader-viewer-v2/i18n-text-en.ts`
   - `src/scripts/shader-viewer-v2/i18n-text-ko.ts`

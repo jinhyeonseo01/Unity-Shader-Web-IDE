@@ -204,7 +204,7 @@ export function renderViewerV2LayoutMarkup(
                 type="button"
                 class="shader-viewer-v2-docs-lightbox-close"
                 data-svv2-docs-lightbox-close
-                aria-label="${text("layout.highlightSettings.popover.close")}"
+                aria-label="${text("layout.highlightSettings.close.aria")}"
               >
                 ×
               </button>
@@ -631,6 +631,65 @@ export function renderViewerV2LayoutMarkup(
     </section>
     <div class="shader-viewer-v2-loading" data-svv2-loading hidden>
       <div class="shader-viewer-v2-loading-stack" data-svv2-loading-stack></div>
+    </div>
+    <div
+      class="shader-viewer-v2-workspace-dialog"
+      data-svv2-workspace-dialog
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-label="${text("layout.workspaceDialog.aria")}"
+      hidden
+    >
+      <div class="shader-viewer-v2-workspace-dialog-surface" data-svv2-workspace-dialog-surface>
+        <div class="shader-viewer-v2-workspace-dialog-head">
+          <div class="shader-viewer-v2-workspace-dialog-head-copy">
+            <p class="shader-viewer-v2-workspace-dialog-title" data-svv2-workspace-dialog-title>${text("layout.workspaceDialog.title")}</p>
+            <p class="shader-viewer-v2-workspace-dialog-description" data-svv2-workspace-dialog-description hidden></p>
+          </div>
+          <button
+            type="button"
+            class="shader-viewer-v2-icon-btn shader-viewer-v2-workspace-dialog-close"
+            data-svv2-workspace-dialog-close
+            title="${text("layout.workspaceDialog.close.title")}"
+            aria-label="${text("layout.workspaceDialog.close.aria")}"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div class="shader-viewer-v2-workspace-dialog-body">
+          <p class="shader-viewer-v2-workspace-dialog-error" data-svv2-workspace-dialog-error hidden></p>
+          <input
+            type="text"
+            class="shader-viewer-v2-search-input shader-viewer-v2-workspace-dialog-input"
+            data-svv2-workspace-dialog-input
+            hidden
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <select
+            class="shader-viewer-v2-mode-select shader-viewer-v2-workspace-dialog-select"
+            data-svv2-workspace-dialog-select
+            hidden
+          ></select>
+        </div>
+        <div class="shader-viewer-v2-workspace-dialog-actions">
+          <button
+            type="button"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
+            data-svv2-workspace-dialog-cancel
+          >
+            ${text("layout.workspaceDialog.action.cancel")}
+          </button>
+          <button
+            type="button"
+            class="shader-viewer-v2-btn"
+            data-svv2-workspace-dialog-submit
+          >
+            ${text("layout.workspaceDialog.action.ok")}
+          </button>
+        </div>
+      </div>
     </div>
     <div class="shader-viewer-v2-context-menu" data-svv2-workspace-context hidden aria-label="${text("layout.context.workspace.aria")}"></div>
   `;

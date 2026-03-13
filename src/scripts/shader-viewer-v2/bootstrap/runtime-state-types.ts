@@ -175,6 +175,7 @@ export type ProgressiveInteractivePhase =
 
 export type ProgressiveInteractiveSessionState = {
   sessionId: string;
+  kind: ProgressiveInteractiveKind;
   fileId: string;
   requestUri: string;
   requestVersion: number;

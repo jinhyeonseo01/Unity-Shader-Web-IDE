@@ -7,38 +7,6 @@
 
 ## Deferred Backlog
 
-### 2026-03-13 - Restore the `pnpm exec astro check` baseline after accumulated TS drift
-
-- Priority: `P1_SOON`
-- What remains:
-  - Bring `pnpm exec astro check` back to a useful green or near-green baseline so structural/runtime tranches can rely on Astro typecheck as a real validation step again.
-  - Separate current failures into:
-    - real runtime source errors
-    - fixture/test harness typing drift
-    - low-value warnings/hints that can be ignored or suppressed intentionally
-  - Fix the failures in coherent slices instead of treating the current 100+ diagnostics as one monolithic cleanup.
-- Why deferred:
-  - This reference-graph + backlog hygiene tranche verified the new graph split, but `astro check` still reports broad pre-existing TS debt outside the graph files.
-  - The command is no longer useful as a pass/fail gate until that broader debt is cleaned up intentionally.
-- Objective:
-  - Re-establish `pnpm exec astro check` as a trustworthy validation contract for future runtime/spec work.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-*.ts`
-  - `src/scripts/shader-viewer-v2/highlight-macro-controls.ts`
-  - `src/scripts/shader-viewer-v2/shared/analysis-bridge-host-context.ts`
-  - `tools/check-fixtures/*.fixture.ts`
-  - `tools/check-intellisense-v2/**`
-- Current status:
-  - `pnpm build` passes.
-  - `pnpm exec astro check` now confirms the detailed-settings duplicate-id warning is non-repro, but still fails with many unrelated TS diagnostics across runtime modules and test fixtures.
-  - The new `reference-graph` split no longer contributes Astro typecheck errors; the remaining output is repo-wide debt, not this tranche's regression.
-- Open questions:
-  - Which failures should be fixed in product/runtime code first, and which belong to test-fixture typing cleanup?
-  - Is it worth introducing a smaller `pnpm check:ts-runtime` style contract before tackling the full Astro/type baseline?
-- Most natural next step:
-  - Capture the current `astro check` output into grouped buckets, then pick the smallest high-signal slice as the next dedicated cleanup tranche.
-
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
 - Priority: `P2_LATER`
@@ -121,6 +89,30 @@
   - Capture a few real traces on worst-case files in precise mode and decide whether this remains a theoretical gap or a user-visible one.
 
 ## Completed
+
+### 2026-03-13 - Restored the `pnpm exec astro check` baseline in runtime + fixture slices
+
+- Recovered runtime/product TypeScript drift across:
+  - `src/scripts/reference-graph/**`
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/highlight-macro-controls.ts`
+  - `src/scripts/shader-viewer-v2/shared/analysis-bridge-host-context.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout-markup.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-*.ts`
+- Recovered synthetic fixture/check harness drift across:
+  - `tools/check-fixtures/check-ls-worker.fixture.ts`
+  - `tools/check-fixtures/check-model-lifecycle.fixture.ts`
+  - `tools/check-fixtures/check-precise-worker.fixture.ts`
+  - `tools/check-fixtures/check-project-symbol-hydration.fixture.ts`
+  - `tools/check-fixtures/check-symbol-index-loader.fixture.ts`
+- Outcome:
+  - `pnpm exec astro check` now returns `0 errors`, `0 warnings`, and hints only
+  - `pnpm build` remains green
+  - `node tools/checks/check-intellisense-v2.mjs`
+  - `node tools/checks/check-project-symbol-hydration.mjs`
+  - `node tools/checks/check-ls-worker.mjs`
+  - `node tools/checks/check-hlsl-parser.mjs`
+    all passed on the recovered baseline
 
 ### 2026-03-13 - Split the reference-graph runtime into facade + helper ownership modules
 

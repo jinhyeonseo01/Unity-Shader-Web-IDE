@@ -175,7 +175,7 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "LOD_FADE_CROSSFADE",
     ],
   },
-] as const satisfies readonly Array<{
+] as const satisfies ReadonlyArray<{
   groupId: HighlightMacroBuiltinGroupId;
   macroNames: readonly string[];
 }>;
@@ -365,15 +365,15 @@ export const HIGHLIGHT_MACRO_PRESETS = [
   },
 ] as const satisfies readonly HighlightMacroPresetDescriptor[];
 
-const builtinMacroNameSet = new Set(HIGHLIGHT_BUILTIN_MACRO_NAMES);
-const builtinMacroOrder = new Map(HIGHLIGHT_BUILTIN_MACRO_NAMES.map((name, index) => [name, index]));
-const builtinMacroGroupByName = new Map(
+const builtinMacroNameSet: Set<string> = new Set(HIGHLIGHT_BUILTIN_MACRO_NAMES);
+const builtinMacroOrder: Map<string, number> = new Map(HIGHLIGHT_BUILTIN_MACRO_NAMES.map((name, index) => [name, index]));
+const builtinMacroGroupByName: Map<string, HighlightMacroBuiltinGroupId> = new Map(
   HIGHLIGHT_BUILTIN_MACRO_GROUPS.flatMap((group) => group.macroNames.map((name) => [name, group.groupId] as const)),
 );
-const presetDescriptorById = new Map(
+const presetDescriptorById: Map<string, HighlightMacroPresetDescriptor> = new Map(
   HIGHLIGHT_MACRO_PRESETS.map((preset) => [preset.presetId, preset] as const),
 );
-const presetKeyById = new Map(
+const presetKeyById: Map<string, string> = new Map(
   HIGHLIGHT_MACRO_PRESETS.map((preset) => [
     preset.presetId,
     normalizeMacroTokenList(preset.macroNames).join("\u0000"),

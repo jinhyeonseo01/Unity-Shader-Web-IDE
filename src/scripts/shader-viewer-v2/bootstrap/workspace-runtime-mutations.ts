@@ -17,7 +17,11 @@ import {
 } from "../state/virtual-workspace-state";
 import { toWorkspaceRelativePath } from "../workspace/share-link";
 import {
+  confirmWorkspaceDanger,
   promptWorkspaceFileNameWithExtension as promptWorkspaceFileNameWithExtensionCore,
+  promptWorkspaceTextInput,
+  type PartialWorkspacePromptTexts,
+  type WorkspaceDialogApi,
 } from "../workspace/file-prompts";
 import { buildWorkspaceFileTemplate } from "../workspace/file-templates";
 import {
@@ -39,6 +43,7 @@ type TextFn = (
 
 type WorkspaceRuntimeMutationsDeps = {
   text: TextFn;
+  dialogApi: WorkspaceDialogApi;
   setStatus: (state: RuntimeState, text: string) => void;
   hideContextMenu: () => void;
   getTargetFolderPath: (target: VirtualWorkspaceContextTarget) => string;
@@ -77,26 +82,53 @@ export function createWorkspaceRuntimeMutationsController(
   state: RuntimeState,
   deps: WorkspaceRuntimeMutationsDeps,
 ): WorkspaceRuntimeMutationsController {
-  function promptWorkspaceFileNameWithExtension(defaultFilename = "new-file.hlsl"): string | null {
+  function buildWorkspacePromptTexts(): PartialWorkspacePromptTexts {
+    return {
+      fileNamePrompt: deps.text(state, "prompt.workspace.fileName"),
+      extensionSelectTitle: deps.text(state, "layout.workspaceDialog.extension.title"),
+      extensionSelectDescription: deps.text(state, "layout.workspaceDialog.extension.description"),
+      importExtensionTitle: deps.text(state, "layout.workspaceDialog.importExtensions.title"),
+      importExtensionPrompt: (summary: string, total: number) =>
+        deps.text(state, "prompt.workspace.importExtensions", { summary, entries: total }),
+      invalidExtensionSelection: (max: number) =>
+        deps.text(state, "prompt.workspace.extension.invalid", { max }),
+      actionCreate: deps.text(state, "layout.workspaceDialog.action.create"),
+      actionChoose: deps.text(state, "layout.workspaceDialog.action.choose"),
+      actionImport: deps.text(state, "layout.workspaceDialog.action.import"),
+      actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel"),
+      actionOk: deps.text(state, "layout.workspaceDialog.action.ok"),
+      validationRequired: deps.text(state, "layout.workspaceDialog.validation.required"),
+      importSelectionRequired: deps.text(state, "layout.workspaceDialog.validation.importSelectionRequired"),
+    };
+  }
+
+  function buildFolderNamePromptTexts(): PartialWorkspacePromptTexts {
+    return {
+      ...buildWorkspacePromptTexts(),
+      validationRequired: deps.text(state, "layout.workspaceDialog.validation.required"),
+    };
+  }
+
+  async function promptWorkspaceFileNameWithExtension(defaultFilename = "new-file.hlsl"): Promise<string | null> {
     return promptWorkspaceFileNameWithExtensionCore({
       defaultFilename,
       supportedExtensions: WORKSPACE_FILE_EXTENSIONS,
       importExtensions: WORKSPACE_IMPORT_EXTENSIONS,
-      texts: {
-        fileNamePrompt: deps.text(state, "prompt.workspace.fileName"),
-        extensionSelectPrompt: (optionLines: string) =>
-          deps.text(state, "prompt.workspace.extension.select", { options: optionLines }),
-        invalidExtensionSelection: (max: number) =>
-          deps.text(state, "prompt.workspace.extension.invalid", { max }),
-        importExtensionPrompt: (summary: string, total: number) =>
-          deps.text(state, "prompt.workspace.importExtensions", { summary, entries: total }),
-      },
+      dialog: deps.dialogApi,
+      texts: buildWorkspacePromptTexts(),
     });
   }
 
   async function createWorkspaceFolderAt(parentPath: string): Promise<void> {
     const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
-    const input = window.prompt(deps.text(state, "prompt.workspace.folderName"), "new-folder");
+    const input = await promptWorkspaceTextInput({
+      title: deps.text(state, "prompt.workspace.folderName"),
+      defaultValue: "new-folder",
+      submitLabel: deps.text(state, "layout.workspaceDialog.action.create"),
+      dialog: deps.dialogApi,
+      texts: buildFolderNamePromptTexts(),
+      validate: (value) => String(value || "").trim() ? null : deps.text(state, "layout.workspaceDialog.validation.required"),
+    });
     if (input === null) return;
     const created = createVirtualFolder(state.virtualWorkspace, parent, input);
     if (!created.ok) {
@@ -111,7 +143,7 @@ export function createWorkspaceRuntimeMutationsController(
 
   async function createWorkspaceFileAt(parentPath: string): Promise<void> {
     const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
-    const input = promptWorkspaceFileNameWithExtension("new-file.hlsl");
+    const input = await promptWorkspaceFileNameWithExtension("new-file.hlsl");
     if (input === null) return;
     const initialSource = buildWorkspaceFileTemplate(input);
     const created = createVirtualFile(state.virtualWorkspace, parent, input, initialSource);
@@ -164,22 +196,14 @@ export function createWorkspaceRuntimeMutationsController(
     target: VirtualWorkspaceContextTarget,
   ): Promise<void> {
     const targetFolderPath = deps.getTargetFolderPath(target);
-    if (actionId === "create-folder") {
+    if (actionId === "new-folder") {
       deps.hideContextMenu();
       await createWorkspaceFolderAt(targetFolderPath);
       return;
     }
-    if (actionId === "create-file") {
+    if (actionId === "new-file") {
       deps.hideContextMenu();
       await createWorkspaceFileAt(targetFolderPath);
-      return;
-    }
-    if (actionId === "toggle-folder") {
-      if (target.kind !== "folder") return;
-      state.virtualWorkspace.collapsedFolderPaths.has(target.folderPath)
-        ? state.virtualWorkspace.collapsedFolderPaths.delete(target.folderPath)
-        : state.virtualWorkspace.collapsedFolderPaths.add(target.folderPath);
-      deps.renderFilesList(state.documentState.currentFileId);
       return;
     }
     if (actionId === "copy-relative-path") {
@@ -224,7 +248,14 @@ export function createWorkspaceRuntimeMutationsController(
     if (actionId === "rename") {
       if (target.kind === "file") {
         const filename = target.filePath.split("/").pop() || "file.hlsl";
-        const input = window.prompt(deps.text(state, "prompt.workspace.renameFile"), filename);
+        const input = await promptWorkspaceTextInput({
+          title: deps.text(state, "prompt.workspace.renameFile"),
+          defaultValue: filename,
+          submitLabel: deps.text(state, "layout.workspaceDialog.action.ok"),
+          dialog: deps.dialogApi,
+          texts: buildWorkspacePromptTexts(),
+          validate: (value) => String(value || "").trim() ? null : deps.text(state, "layout.workspaceDialog.validation.required"),
+        });
         if (input === null) return;
         const renamed = renameVirtualFile(state.virtualWorkspace, target.fileId, input);
         if (!renamed.ok) {
@@ -242,7 +273,14 @@ export function createWorkspaceRuntimeMutationsController(
       }
       if (target.kind !== "folder") return;
       const name = target.folderPath.split("/").pop() || "folder";
-      const input = window.prompt(deps.text(state, "prompt.workspace.renameFolder"), name);
+      const input = await promptWorkspaceTextInput({
+        title: deps.text(state, "prompt.workspace.renameFolder"),
+        defaultValue: name,
+        submitLabel: deps.text(state, "layout.workspaceDialog.action.ok"),
+        dialog: deps.dialogApi,
+        texts: buildWorkspacePromptTexts(),
+        validate: (value) => String(value || "").trim() ? null : deps.text(state, "layout.workspaceDialog.validation.required"),
+      });
       if (input === null) return;
       const renamed = renameVirtualFolder(state.virtualWorkspace, target.folderPath, input);
       if (!renamed.ok) {
@@ -259,7 +297,13 @@ export function createWorkspaceRuntimeMutationsController(
       const label = target.kind === "file"
         ? (toWorkspaceRelativePath(target.filePath) || target.filePath)
         : (toWorkspaceRelativePath(target.folderPath) || target.folderPath);
-      const yes = window.confirm(deps.text(state, "prompt.workspace.deleteConfirm", { label }));
+      const yes = await confirmWorkspaceDanger({
+        title: deps.text(state, "context.workspace.delete"),
+        description: deps.text(state, "prompt.workspace.deleteConfirm", { label }),
+        submitLabel: deps.text(state, "context.workspace.delete"),
+        dialog: deps.dialogApi,
+        texts: buildWorkspacePromptTexts(),
+      });
       if (!yes) return;
       if (target.kind === "file") {
         const removed = deleteVirtualFile(state.virtualWorkspace, target.fileId);

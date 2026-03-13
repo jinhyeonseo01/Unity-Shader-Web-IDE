@@ -14,9 +14,14 @@ import {
   toWorkspaceImportPath as toWorkspaceImportPathCore,
   toWorkspaceExportPath as toWorkspaceExportPathCore,
 } from "../workspace/zip-paths";
-import { promptWorkspaceImportExtensions as promptWorkspaceImportExtensionsCore } from "../workspace/file-prompts";
+import {
+  promptWorkspaceImportExtensions as promptWorkspaceImportExtensionsCore,
+  type PartialWorkspacePromptTexts,
+  type WorkspaceDialogApi,
+} from "../workspace/file-prompts";
 import {
   buildWorkspaceZipBytes,
+  collectWorkspaceZipCandidates,
   tryReadWorkspaceZipArchive,
 } from "../workspace/zip-transfer";
 import {
@@ -28,10 +33,11 @@ import {
   isVirtualFileId,
   listVirtualWorkspaceFiles,
   persistVirtualWorkspaceState,
+  type VirtualWorkspaceFileRemap,
   updateVirtualFileSource,
 } from "../state/virtual-workspace-state";
 import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-state";
-import { WORKSPACE_FILE_EXTENSIONS, WORKSPACE_IMPORT_EXTENSIONS } from "./constants";
+import { WORKSPACE_IMPORT_EXTENSIONS } from "./constants";
 import type { RuntimeState } from "./runtime-state";
 import { traceRuntime } from "../runtime-trace";
 import { getLiveModelForFile } from "./model-registry";
@@ -46,6 +52,7 @@ type TextFn = (
 
 type WorkspaceRuntimeTransferDeps = {
   text: TextFn;
+  dialogApi: WorkspaceDialogApi;
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
   loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
@@ -57,11 +64,7 @@ type WorkspaceRuntimeTransferDeps = {
       statusText?: string;
       syncOptions?: {
         preferredOpenFileId?: string | null;
-        fileRemaps?: Array<{
-          previousFileId: string;
-          previousPath: string;
-          file: { fileId: string; path: string };
-        }>;
+        fileRemaps?: VirtualWorkspaceFileRemap[];
         removedFileIds?: string[];
       };
       refreshFilesListOnly?: boolean;
@@ -85,6 +88,26 @@ export function createWorkspaceRuntimeTransferController(
   state: RuntimeState,
   deps: WorkspaceRuntimeTransferDeps,
 ): WorkspaceRuntimeTransferController {
+  function buildWorkspacePromptTexts(): PartialWorkspacePromptTexts {
+    return {
+      fileNamePrompt: deps.text(state, "prompt.workspace.fileName"),
+      extensionSelectTitle: deps.text(state, "layout.workspaceDialog.extension.title"),
+      extensionSelectDescription: deps.text(state, "layout.workspaceDialog.extension.description"),
+      importExtensionTitle: deps.text(state, "layout.workspaceDialog.importExtensions.title"),
+      importExtensionPrompt: (summary: string, total: number) =>
+        deps.text(state, "prompt.workspace.importExtensions", { summary, entries: total }),
+      invalidExtensionSelection: (max: number) =>
+        deps.text(state, "prompt.workspace.extension.invalid", { max }),
+      actionCreate: deps.text(state, "layout.workspaceDialog.action.create"),
+      actionChoose: deps.text(state, "layout.workspaceDialog.action.choose"),
+      actionImport: deps.text(state, "layout.workspaceDialog.action.import"),
+      actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel"),
+      actionOk: deps.text(state, "layout.workspaceDialog.action.ok"),
+      validationRequired: deps.text(state, "layout.workspaceDialog.validation.required"),
+      importSelectionRequired: deps.text(state, "layout.workspaceDialog.validation.importSelectionRequired"),
+    };
+  }
+
   function toLocalizedWorkspacePath(fileId: string): string {
     const normalized = String(fileId || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
     const withoutMarker = normalized
@@ -124,22 +147,6 @@ export function createWorkspaceRuntimeTransferController(
       cursor = next;
     }
     return true;
-  }
-
-  function promptWorkspaceImportExtensions(): Set<string> | null {
-    return promptWorkspaceImportExtensionsCore({
-      supportedExtensions: WORKSPACE_FILE_EXTENSIONS,
-      importExtensions: WORKSPACE_IMPORT_EXTENSIONS,
-      texts: {
-        fileNamePrompt: deps.text(state, "prompt.workspace.fileName"),
-        extensionSelectPrompt: (optionLines: string) =>
-          deps.text(state, "prompt.workspace.extension.select", { options: optionLines }),
-        invalidExtensionSelection: (max: number) =>
-          deps.text(state, "prompt.workspace.extension.invalid", { max }),
-        importExtensionPrompt: (summary: string, total: number) =>
-          deps.text(state, "prompt.workspace.importExtensions", { summary, entries: total }),
-      },
-    });
   }
 
   async function localizeViewerFileToWorkspace(fileId: string): Promise<void> {
@@ -235,7 +242,9 @@ export function createWorkspaceRuntimeTransferController(
       return;
     }
     const bytes = buildWorkspaceZipBytes(files, (workspacePath) => toWorkspaceExportPath(workspacePath));
-    const blob = new Blob([bytes], { type: "application/zip" });
+    const blobBytes = new Uint8Array(bytes.length);
+    blobBytes.set(bytes);
+    const blob = new Blob([blobBytes], { type: "application/zip" });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const filename = `${state.manifest.versionDir}-workspace-${stamp}.zip`;
     const url = URL.createObjectURL(blob);
@@ -250,7 +259,8 @@ export function createWorkspaceRuntimeTransferController(
   }
 
   async function importWorkspaceZip(file: File): Promise<void> {
-    const readArchive = await tryReadWorkspaceZipArchive(file);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const readArchive = tryReadWorkspaceZipArchive(bytes);
     if (!readArchive.ok) {
       deps.setStatus(state, deps.text(state, "status.workspace.import.failed", {
         message: readArchive.error || deps.text(state, "status.workspace.import.invalidArchive"),
@@ -258,25 +268,29 @@ export function createWorkspaceRuntimeTransferController(
       return;
     }
 
-    const importExtensions = promptWorkspaceImportExtensions();
-    if (!importExtensions || importExtensions.size === 0) {
+    const readableCandidates = collectWorkspaceZipCandidates({
+      archive: readArchive.archive || {},
+      importExtensions: WORKSPACE_IMPORT_EXTENSIONS,
+      normalizeZipEntryPath,
+      getPathExtension,
+      toWorkspaceImportPath,
+    });
+    if (readableCandidates.length === 0) {
       deps.setStatus(state, deps.text(state, "status.workspace.import.skippedNoReadable"));
       return;
     }
 
-    const candidates = readArchive.entries
-      .map((entry) => {
-        const normalizedPath = normalizeZipEntryPath(entry.path);
-        const workspacePath = toWorkspaceImportPath(normalizedPath);
-        if (!workspacePath) return null;
-        const ext = getPathExtension(workspacePath);
-        if (!importExtensions.has(ext)) return null;
-        return {
-          workspacePath,
-          source: entry.text,
-        };
-      })
-      .filter((entry): entry is { workspacePath: string; source: string } => !!entry);
+    const importExtensions = await promptWorkspaceImportExtensionsCore(
+      readableCandidates,
+      deps.dialogApi,
+      buildWorkspacePromptTexts(),
+    );
+    if (!importExtensions || importExtensions.size === 0) {
+      deps.setStatus(state, deps.text(state, "status.workspace.import.canceled"));
+      return;
+    }
+
+    const candidates = readableCandidates.filter((candidate) => importExtensions.has(candidate.extension));
 
     if (candidates.length === 0) {
       deps.setStatus(state, deps.text(state, "status.workspace.import.skippedNoMatched"));

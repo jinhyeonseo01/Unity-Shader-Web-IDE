@@ -203,14 +203,16 @@ export function isChunkEntryValid(entry: ViewerV2ChunkEntry | null | undefined):
 }
 
 export function isIndexPayloadValid<TIndex extends { chunks: ViewerV2ChunkEntry[]; versionDir?: string }>(
-  value: TIndex | null | undefined,
+  value: unknown,
 ): value is TIndex {
-  return !!value
-    && typeof value === "object"
-    && typeof value.versionDir === "string"
-    && Array.isArray(value.chunks)
-    && value.chunks.length > 0
-    && value.chunks.every((chunk) => isChunkEntryValid(chunk));
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const candidate = value as { versionDir?: unknown; chunks?: unknown };
+  return typeof candidate.versionDir === "string"
+    && Array.isArray(candidate.chunks)
+    && candidate.chunks.length > 0
+    && candidate.chunks.every((chunk) => isChunkEntryValid(chunk as ViewerV2ChunkEntry | null | undefined));
 }
 
 export function validateChunkBuildIdentity(
@@ -229,37 +231,46 @@ export function validateChunkBuildIdentity(
 
 export function isDomainChunkValid(
   task: DomainChunkTask,
-  payload: ViewerV2DomainChunk | null | undefined,
+  payload: unknown,
 ): payload is ViewerV2DomainChunk {
-  return !!payload
-    && payload.schemaVersion === "4.0"
-    && payload.kind === "shader-viewer-domain-chunk-v4"
-    && payload.domain === task.domain
-    && Array.isArray(payload.symbols)
-    && Array.isArray(payload.references)
-    && validateChunkBuildIdentity(task, payload);
+  if (!payload || typeof payload !== "object") {
+    return false;
+  }
+  const candidate = payload as Partial<ViewerV2DomainChunk>;
+  return candidate.schemaVersion === "4.0"
+    && candidate.kind === "shader-viewer-domain-chunk-v4"
+    && candidate.domain === task.domain
+    && Array.isArray(candidate.symbols)
+    && Array.isArray(candidate.references)
+    && validateChunkBuildIdentity(task, candidate);
 }
 
 export function isTypeChunkValid(
   task: TypeChunkTask,
-  payload: ViewerV2TypeTableChunk | null | undefined,
+  payload: unknown,
 ): payload is ViewerV2TypeTableChunk {
-  return !!payload
-    && payload.schemaVersion === "4.0"
-    && payload.kind === "shader-viewer-type-table-chunk-v4"
-    && Array.isArray(payload.types)
-    && validateChunkBuildIdentity(task, payload);
+  if (!payload || typeof payload !== "object") {
+    return false;
+  }
+  const candidate = payload as Partial<ViewerV2TypeTableChunk>;
+  return candidate.schemaVersion === "4.0"
+    && candidate.kind === "shader-viewer-type-table-chunk-v4"
+    && Array.isArray(candidate.types)
+    && validateChunkBuildIdentity(task, candidate);
 }
 
 export function isBindingChunkValid(
   task: BindingChunkTask,
-  payload: ViewerV2BindingTableChunk | null | undefined,
+  payload: unknown,
 ): payload is ViewerV2BindingTableChunk {
-  return !!payload
-    && payload.schemaVersion === "4.0"
-    && payload.kind === "shader-viewer-binding-table-chunk-v4"
-    && Array.isArray(payload.bindings)
-    && validateChunkBuildIdentity(task, payload);
+  if (!payload || typeof payload !== "object") {
+    return false;
+  }
+  const candidate = payload as Partial<ViewerV2BindingTableChunk>;
+  return candidate.schemaVersion === "4.0"
+    && candidate.kind === "shader-viewer-binding-table-chunk-v4"
+    && Array.isArray(candidate.bindings)
+    && validateChunkBuildIdentity(task, candidate);
 }
 
 export function createEmptyDomainBuckets(): Record<ViewerV2DomainKind, { symbols: ViewerV2Symbol[]; references: ViewerV2Reference[] }> {

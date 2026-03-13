@@ -243,7 +243,7 @@ export async function loadCachedChunkResultForTask(task: AnyChunkTask): Promise<
 
 async function loadChunkForTask<TChunk, TIndex extends ChunkedIndex>(
   task: ChunkTask<TIndex>,
-  validateChunk: (chunk: TChunk) => boolean,
+  validateChunk: (chunk: unknown) => chunk is TChunk,
 ): Promise<TChunk> {
   const cache = task.context.cache;
   const chunkPath = task.chunk.path;

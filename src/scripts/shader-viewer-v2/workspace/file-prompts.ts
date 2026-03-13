@@ -2,83 +2,257 @@ export type WorkspaceImportExtensionCandidate = {
   extension: string;
 };
 
+export type WorkspaceDialogTone = "default" | "danger";
+
+export type WorkspaceDialogSelectOption = {
+  value: string;
+  label: string;
+  description?: string;
+};
+
+export type WorkspaceDialogInputRequest = {
+  title: string;
+  description?: string;
+  defaultValue?: string;
+  placeholder?: string;
+  submitLabel: string;
+  cancelLabel: string;
+  tone?: WorkspaceDialogTone;
+  allowBackdropCancel?: boolean;
+  validate?: (value: string) => string | null;
+};
+
+export type WorkspaceDialogSelectRequest = {
+  title: string;
+  description?: string;
+  options: readonly WorkspaceDialogSelectOption[];
+  defaultValue?: string | readonly string[];
+  multiple?: boolean;
+  submitLabel: string;
+  cancelLabel: string;
+  tone?: WorkspaceDialogTone;
+  allowBackdropCancel?: boolean;
+  validate?: (value: string | string[]) => string | null;
+};
+
+export type WorkspaceDialogConfirmRequest = {
+  title: string;
+  description?: string;
+  submitLabel: string;
+  cancelLabel: string;
+  tone?: WorkspaceDialogTone;
+  allowBackdropCancel?: boolean;
+};
+
+export type WorkspaceDialogAlertRequest = {
+  title: string;
+  description?: string;
+  submitLabel: string;
+  tone?: WorkspaceDialogTone;
+  allowBackdropCancel?: boolean;
+};
+
+export type WorkspaceDialogApi = {
+  openInput: (request: WorkspaceDialogInputRequest) => Promise<string | null>;
+  openSelect: (request: WorkspaceDialogSelectRequest) => Promise<string | string[] | null>;
+  openConfirm: (request: WorkspaceDialogConfirmRequest) => Promise<boolean>;
+  openAlert: (request: WorkspaceDialogAlertRequest) => Promise<void>;
+};
+
 export type WorkspacePromptTexts = {
   fileNamePrompt: string;
-  extensionSelectPrompt: (optionLines: string) => string;
+  extensionSelectTitle: string;
+  extensionSelectDescription: string;
   invalidExtensionSelection: (max: number) => string;
+  importExtensionTitle: string;
   importExtensionPrompt: (summary: string, total: number) => string;
+  actionCreate: string;
+  actionChoose: string;
+  actionImport: string;
+  actionCancel: string;
+  actionOk: string;
+  validationRequired: string;
+  importSelectionRequired: string;
 };
 
-type DialogApi = {
-  prompt: (message?: string, defaultValue?: string) => string | null;
-  alert: (message?: string) => void;
-};
-
-function defaultDialogApi(): DialogApi {
-  return {
-    prompt: window.prompt.bind(window),
-    alert: window.alert.bind(window),
-  };
-}
+export type PartialWorkspacePromptTexts = Partial<WorkspacePromptTexts>;
 
 function defaultPromptTexts(): WorkspacePromptTexts {
   return {
     fileNamePrompt: "File name (without extension)",
-    extensionSelectPrompt: (optionLines: string) => `Select extension by number:\n${optionLines}`,
+    extensionSelectTitle: "Choose file extension",
+    extensionSelectDescription: "Select the extension to append to the new workspace file.",
     invalidExtensionSelection: (max: number) =>
-      `Invalid extension selection. Enter a number between 1 and ${max}.`,
+      `Invalid extension selection. Choose one of the ${max} available extensions.`,
+    importExtensionTitle: "Choose extensions to import",
     importExtensionPrompt: (summary: string, total: number) =>
-      `Readable entries: ${total}\nExtensions: ${summary}\nEnter extensions to import (comma).\nExamples: hlsl,hlsli or all`,
+      `Readable entries: ${total}\nExtensions: ${summary}`,
+    actionCreate: "Create",
+    actionChoose: "Choose",
+    actionImport: "Import",
+    actionCancel: "Cancel",
+    actionOk: "OK",
+    validationRequired: "Enter a value to continue.",
+    importSelectionRequired: "Select at least one extension to import.",
   };
 }
 
-export function promptWorkspaceFileNameWithExtension(options: {
+function resolvePromptTexts(texts?: PartialWorkspacePromptTexts): WorkspacePromptTexts {
+  return {
+    ...defaultPromptTexts(),
+    ...(texts || {}),
+  };
+}
+
+function requireDialogApi(dialog?: WorkspaceDialogApi): WorkspaceDialogApi {
+  if (dialog) return dialog;
+  throw new Error("Workspace dialog API is not configured.");
+}
+
+function normalizeTrimmedValue(value: string): string {
+  return String(value || "").trim();
+}
+
+export async function showWorkspaceAlert(
+  options: {
+    title: string;
+    description?: string;
+    submitLabel?: string;
+    tone?: WorkspaceDialogTone;
+    allowBackdropCancel?: boolean;
+    dialog?: WorkspaceDialogApi;
+    texts?: PartialWorkspacePromptTexts;
+  },
+): Promise<void> {
+  const texts = resolvePromptTexts(options.texts);
+  await requireDialogApi(options.dialog).openAlert({
+    title: options.title,
+    description: options.description,
+    submitLabel: options.submitLabel || texts.actionOk,
+    tone: options.tone || "default",
+    allowBackdropCancel: options.allowBackdropCancel,
+  });
+}
+
+export async function confirmWorkspaceDanger(
+  options: {
+    title: string;
+    description?: string;
+    submitLabel: string;
+    cancelLabel?: string;
+    dialog?: WorkspaceDialogApi;
+    allowBackdropCancel?: boolean;
+    texts?: PartialWorkspacePromptTexts;
+  },
+): Promise<boolean> {
+  const texts = resolvePromptTexts(options.texts);
+  return requireDialogApi(options.dialog).openConfirm({
+    title: options.title,
+    description: options.description,
+    submitLabel: options.submitLabel,
+    cancelLabel: options.cancelLabel || texts.actionCancel,
+    tone: "danger",
+    allowBackdropCancel: options.allowBackdropCancel ?? true,
+  });
+}
+
+export async function promptWorkspaceTextInput(
+  options: {
+    title: string;
+    description?: string;
+    defaultValue?: string;
+    placeholder?: string;
+    submitLabel: string;
+    cancelLabel?: string;
+    allowBackdropCancel?: boolean;
+    dialog?: WorkspaceDialogApi;
+    texts?: PartialWorkspacePromptTexts;
+    validate?: (value: string) => string | null;
+  },
+): Promise<string | null> {
+  const texts = resolvePromptTexts(options.texts);
+  const value = await requireDialogApi(options.dialog).openInput({
+    title: options.title,
+    description: options.description,
+    defaultValue: options.defaultValue,
+    placeholder: options.placeholder,
+    submitLabel: options.submitLabel,
+    cancelLabel: options.cancelLabel || texts.actionCancel,
+    allowBackdropCancel: options.allowBackdropCancel ?? false,
+    validate: options.validate,
+  });
+  if (value === null) return null;
+  const normalized = normalizeTrimmedValue(value);
+  return normalized ? normalized : null;
+}
+
+export async function promptWorkspaceFileNameWithExtension(options: {
   defaultFilename?: string;
   supportedExtensions: readonly string[];
   importExtensions: ReadonlySet<string>;
-  dialog?: DialogApi;
-  texts?: WorkspacePromptTexts;
-}): string | null {
+  dialog?: WorkspaceDialogApi;
+  texts?: PartialWorkspacePromptTexts;
+}): Promise<string | null> {
   const {
     defaultFilename = "new-file.hlsl",
     supportedExtensions,
-    dialog = defaultDialogApi(),
-    texts = defaultPromptTexts(),
+    dialog,
+    texts: partialTexts,
   } = options;
+  const texts = resolvePromptTexts(partialTexts);
+  const dialogApi = requireDialogApi(dialog);
 
   const defaultBaseName = String(defaultFilename || "new-file")
     .trim()
     .replace(/\.[A-Za-z0-9_-]+$/, "");
-  const stemPrompt = dialog.prompt(texts.fileNamePrompt, defaultBaseName || "new-file");
-  if (stemPrompt === null) return null;
-  const raw = String(stemPrompt || "").trim();
-  if (!raw) return null;
-
-  // Filename input is extension-free; extension is selected only in the next step.
-  const stem = raw.replace(/\.[A-Za-z0-9_-]+$/, "").trim();
-  if (!stem) return null;
+  const stem = await promptWorkspaceTextInput({
+    title: texts.fileNamePrompt,
+    defaultValue: defaultBaseName || "new-file",
+    submitLabel: texts.actionCreate,
+    cancelLabel: texts.actionCancel,
+    dialog: dialogApi,
+    texts,
+    validate: (value) => {
+      const raw = normalizeTrimmedValue(value);
+      const normalized = raw.replace(/\.[A-Za-z0-9_-]+$/, "").trim();
+      return normalized ? null : texts.validationRequired;
+    },
+  });
+  if (stem === null) return null;
 
   const extDefault = "hlsl";
   const defaultIndex = Math.max(0, supportedExtensions.indexOf(extDefault));
-  const optionLines = supportedExtensions.map((ext, index) => `${index + 1}. .${ext}`).join("\n");
-  const extPrompt = dialog.prompt(texts.extensionSelectPrompt(optionLines), String(defaultIndex + 1));
-  if (extPrompt === null) return null;
-
-  const pickedIndex = Number.parseInt(String(extPrompt || "").trim(), 10) - 1;
-  if (!Number.isFinite(pickedIndex) || pickedIndex < 0 || pickedIndex >= supportedExtensions.length) {
-    dialog.alert(texts.invalidExtensionSelection(supportedExtensions.length));
-    return null;
-  }
-  return `${stem}.${supportedExtensions[pickedIndex]}`;
+  const selectedExtension = await dialogApi.openSelect({
+    title: texts.extensionSelectTitle,
+    description: texts.extensionSelectDescription,
+    options: supportedExtensions.map((ext) => ({
+      value: ext,
+      label: `.${ext}`,
+    })),
+    defaultValue: supportedExtensions[defaultIndex] || supportedExtensions[0] || "",
+    submitLabel: texts.actionChoose,
+    cancelLabel: texts.actionCancel,
+    allowBackdropCancel: false,
+    validate: (value) => {
+      const selected = typeof value === "string" ? value : "";
+      return supportedExtensions.includes(selected)
+        ? null
+        : texts.invalidExtensionSelection(supportedExtensions.length);
+    },
+  });
+  if (selectedExtension === null || typeof selectedExtension !== "string") return null;
+  return `${stem.replace(/\.[A-Za-z0-9_-]+$/, "").trim()}.${selectedExtension}`;
 }
 
 // Prompt is intentionally centralized so future UX replacement (modal/select UI)
 // only changes this module and not workspace import flow.
-export function promptWorkspaceImportExtensions(
+export async function promptWorkspaceImportExtensions(
   candidates: ReadonlyArray<WorkspaceImportExtensionCandidate>,
-  dialog: DialogApi = defaultDialogApi(),
-  texts: WorkspacePromptTexts = defaultPromptTexts(),
-): Set<string> | null {
+  dialog?: WorkspaceDialogApi,
+  partialTexts: PartialWorkspacePromptTexts = defaultPromptTexts(),
+): Promise<Set<string> | null> {
+  const texts = resolvePromptTexts(partialTexts);
+  const dialogApi = requireDialogApi(dialog);
   const counts = new Map<string, number>();
   for (const candidate of candidates) {
     const ext = String(candidate.extension || "").toLowerCase().trim();
@@ -89,19 +263,24 @@ export function promptWorkspaceImportExtensions(
   if (available.length === 0) return null;
 
   const summary = available.map((ext) => `.${ext}(${counts.get(ext) || 0})`).join(", ");
-  const input = dialog.prompt(texts.importExtensionPrompt(summary, candidates.length), "all");
-  if (input === null) return null;
-  const normalized = String(input || "").trim().toLowerCase();
-  if (!normalized || normalized === "all" || normalized === "*") {
-    return new Set<string>(available);
-  }
-  const requested = normalized
-    .split(",")
-    .map((item) => item.trim().replace(/^\./, ""))
-    .filter((item) => item.length > 0);
-  const selected = new Set<string>();
-  for (const ext of requested) {
-    if (counts.has(ext)) selected.add(ext);
-  }
-  return selected.size > 0 ? selected : null;
+  const selected = await dialogApi.openSelect({
+    title: texts.importExtensionTitle,
+    description: texts.importExtensionPrompt(summary, candidates.length),
+    options: available.map((ext) => ({
+      value: ext,
+      label: `.${ext}`,
+      description: `${counts.get(ext) || 0}`,
+    })),
+    defaultValue: [...available],
+    multiple: true,
+    submitLabel: texts.actionImport,
+    cancelLabel: texts.actionCancel,
+    allowBackdropCancel: true,
+    validate: (value) => {
+      const selections = Array.isArray(value) ? value : [];
+      return selections.length > 0 ? null : texts.importSelectionRequired;
+    },
+  });
+  if (!Array.isArray(selected) || selected.length === 0) return null;
+  return new Set<string>(selected);
 }

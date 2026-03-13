@@ -1,5 +1,22 @@
 # DECISIONS
 
+## 2026-03-13 - Workspace dialogs are reusable modal flows and workspace bridge payloads must prefer live editor source
+
+- Status: Accepted
+- Context: workspace mutations still depended on browser-native prompt/confirm/alert UX, while the workspace bridge parity audit showed that unopened/static virtual payload reads could drift behind the live editor if bridge candidate resolution only looked at persisted workspace state.
+- Decision:
+  - move workspace create/rename/delete/reset/import-extension flows onto one reusable modal-backed dialog system behind `workspace/file-prompts.ts`
+  - keep dialog invocation behind stable facades instead of letting runtime mutations call browser-native prompts directly
+  - require virtual workspace payload reads used by bridge/static snapshot flows to prefer:
+    - live Monaco model
+    - session snapshot
+    - persisted workspace state
+  - keep workspace diagnostics/highlighting/hover/F12 on the same worker-owned shared semantic core as non-workspace files; no workspace-only diagnostics or bridge exception lane
+- Consequences:
+  - workspace mutation UX stays visually consistent with the VS-dark IDE shell instead of switching to browser-native dialogs
+  - workspace `.shader` host bridge resolution no longer drifts behind the currently edited virtual host source
+  - diagnostics, semantic highlighting, and interactive queries on workspace virtual files now stay aligned because they all depend on the same live virtual payload precedence and shared worker semantics
+
 ## 2026-03-13 - Loading popup state is a preset-backed task pool, not a singleton owner card
 
 - Status: Accepted

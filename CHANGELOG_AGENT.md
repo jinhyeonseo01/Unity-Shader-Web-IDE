@@ -5,6 +5,31 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Landed the workspace modalization + popup refresh + workspace bridge parity tranche:
+  - replaced workspace browser-native prompt/confirm/alert usage with one reusable modal-backed dialog system behind `src/scripts/shader-viewer-v2/workspace/file-prompts.ts` and `bootstrap/workspace-dialog-controller.ts`
+  - covered create file/folder, rename, delete confirm, workspace reset confirm, and import extension selection through that same promise-based dialog flow
+  - refreshed workspace dialog and loading popup visuals toward a VS-dark panel style while keeping the existing task-pool popup structure intact
+  - fixed workspace bridge parity drift by making virtual file payload reads used by unopened/static bridge flows prefer live Monaco model source first, then session snapshot, then persisted workspace state
+  - browser validation on `/ide/workspaces` confirmed:
+    - custom dialog flows replaced native browser prompts/confirms
+    - workspace `.hlsl` + workspace `.shader` host bridge resolution reached the current live host block
+    - diagnostics on the bridged workspace `.hlsl` matched analyzer bridge state and no longer reflected stale persisted host content
+  - validation:
+    - `node tools/checks/check-intellisense-v2.mjs`
+    - `pnpm build`
+    - `pnpm exec astro check`
+
+- Restored the `pnpm exec astro check` baseline in two coherent slices so Astro typecheck is a trustworthy gate again:
+  - recovered runtime/product TypeScript drift across `reference-graph`, `bootstrap.ts`, highlight macro controls, bridge host-context helpers, typed layout markup, symbol-index loader typing, and workspace runtime transfer/controller paths without changing public behavior
+  - recovered synthetic fixture/check harness drift across LS worker, precise worker, project-symbol hydration, symbol-index loader, and model-lifecycle fixtures so the test contracts match the current runtime shapes again
+  - validation:
+    - `cmd /c pnpm exec astro check` -> `0 errors`, `0 warnings`, hints only
+    - `node tools/checks/check-intellisense-v2.mjs`
+    - `node tools/checks/check-project-symbol-hydration.mjs`
+    - `node tools/checks/check-ls-worker.mjs`
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `pnpm build`
+
 - Reworked the IDE loading popup into a preset-backed task pool so real background highlighting work can surface in the stack instead of being flattened behind one owner card:
   - `viewer/loading-status.ts` now supports popup task ids plus preset ids, while the legacy owner helpers remain as compatibility wrappers
   - project symbol hydration now uses a concrete `project-symbol-hydration` popup task

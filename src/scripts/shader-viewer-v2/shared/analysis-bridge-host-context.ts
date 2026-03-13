@@ -48,8 +48,9 @@ export function normalizeAnalysisBridgeIncludeChains(value: unknown): AnalysisBr
   const out: AnalysisBridgeIncludeChain[] = [];
   for (const chain of chains) {
     const blockId = normalizeString((chain as { blockId?: unknown } | null)?.blockId) || null;
-    const rawEdges = Array.isArray((chain as { edges?: unknown[] } | null)?.edges)
-      ? (chain as { edges?: unknown[] }).edges
+    const candidateEdges = (chain as { edges?: unknown[] } | null)?.edges;
+    const rawEdges: unknown[] = Array.isArray(candidateEdges)
+      ? candidateEdges
       : [];
     const edges: AnalysisBridgeIncludeChainEdge[] = [];
     for (const rawEdge of rawEdges) {

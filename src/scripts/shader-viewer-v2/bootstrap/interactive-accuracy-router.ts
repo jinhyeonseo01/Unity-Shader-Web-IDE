@@ -289,9 +289,10 @@ export function createInteractiveAccuracyRouter(
     }
     const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
     if (isStrictInteractiveAccuracyKind(interactionKind)) {
+      const strictInteractionKind: Extract<InteractiveAccuracyKind, "definition" | "references"> = interactionKind;
       return ensureStrictInteractiveAccuracyReady(
         fileId,
-        interactionKind,
+        strictInteractionKind,
         resolvePreciseActiveIncludeTargets(state, fileId, analysisKey),
         cancelToken,
       );

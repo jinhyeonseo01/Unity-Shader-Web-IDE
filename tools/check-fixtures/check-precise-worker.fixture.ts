@@ -32,6 +32,13 @@ function assert(condition: unknown, message: string): asserts condition {
   }
 }
 
+function isWorkerResponse(
+  message: WorkerOutgoing,
+  id: number,
+): message is LSResponse | LSErrorResponse {
+  return "id" in message && message.id === id;
+}
+
 function createConfig(params: {
   files: Array<{ fileId: string; language: "hlsl" | "shaderlab"; lineCount: number }>;
   includeGraph?: ProjectIndexConfig["includeGraph"];
@@ -82,8 +89,7 @@ type WorkerHarness = {
 async function createPreciseWorkerHarness(): Promise<WorkerHarness> {
   const messages: WorkerOutgoing[] = [];
   let onMessage: ((event: MessageEvent<WorkerIncoming>) => void) | null = null;
-  const globalWithSelf = globalThis as typeof globalThis & { self?: DedicatedWorkerGlobalScope };
-  globalWithSelf.self = {
+  const workerScope = {
     postMessage(message: WorkerOutgoing) {
       messages.push(message);
     },
@@ -92,14 +98,15 @@ async function createPreciseWorkerHarness(): Promise<WorkerHarness> {
         onMessage = listener as (event: MessageEvent<WorkerIncoming>) => void;
       }
     },
-  } as unknown as DedicatedWorkerGlobalScope;
+  } as DedicatedWorkerGlobalScope;
+  Reflect.set(globalThis as object, "self", workerScope);
 
   await import("../../src/scripts/shader-viewer-v2/worker/precise-analysis-worker");
   assert(onMessage, "precise-analysis-worker must register a message listener");
 
   async function waitForResponse(id: number, startIndex: number): Promise<LSResponse["result"]> {
     for (let attempt = 0; attempt < 80; attempt += 1) {
-      const response = messages.slice(startIndex).find((message) => "id" in message && message.id === id);
+      const response = messages.slice(startIndex).find((message) => isWorkerResponse(message, id)) || null;
       if (response) {
         if (!response.ok) {
           throw new Error(response.error);

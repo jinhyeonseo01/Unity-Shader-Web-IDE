@@ -12,9 +12,6 @@ function assert(condition: unknown, message: string): asserts condition {
 
 function createLoadedProjectSymbols(name: string, fileId = "Packages/test/File.hlsl"): ViewerV2LoadedProjectSymbols {
   return {
-    schemaVersion: "4.0",
-    versionDir: "test-version",
-    buildVersion: "build-1",
     domains: {
       macro: { symbols: [], references: [] },
       include: { symbols: [], references: [] },
@@ -46,6 +43,8 @@ function createLoadedProjectSymbols(name: string, fileId = "Packages/test/File.h
     bindings: [],
     symbolCount: 1,
     referenceCount: 0,
+    typeCount: 0,
+    bindingCount: 0,
     chunkCount: 3,
     source: "schema-4.0",
   };
@@ -215,14 +214,14 @@ async function testRefreshConfigureFailureKeepsInstalledState(): Promise<void> {
 
 async function main(): Promise<void> {
   const previousWindow = (globalThis as typeof globalThis & { window?: unknown }).window;
-  (globalThis as typeof globalThis & { window?: unknown }).window = {
+  const windowValue = {
     requestAnimationFrame: (callback: FrameRequestCallback) => {
       callback(0);
       return 0;
     },
-    requestIdleCallback: undefined,
     setTimeout,
-  };
+  } as unknown as Window & typeof globalThis;
+  (globalThis as typeof globalThis & { window?: unknown }).window = windowValue;
   try {
     await testFirstHydrationLoadFailure();
     await testFirstHydrationServedTreeMismatchFailure();

@@ -24,9 +24,14 @@
     --svv2-docs-code-bg: #2d2d30;
     --svv2-docs-code: #dcdcaa;
     --svv2-docs-pre-bg: #1f1f1f;
-    --svv2-loading-bg: rgba(37, 37, 38, 0.97);
+    --svv2-loading-bg: #252526;
+    --svv2-loading-header: #2d2d30;
     --svv2-loading-border: #3c3c3c;
-    --svv2-loading-glow: rgba(0, 122, 204, 0.18);
+    --svv2-loading-accent: #3794ff;
+    --svv2-loading-info: #d7ba7d;
+    --svv2-loading-danger: #d16969;
+    --svv2-loading-shadow: rgba(0, 0, 0, 0.42);
+    --svv2-dialog-backdrop: rgba(14, 14, 16, 0.72);
     --svv2-topnav-height: 2.5rem;
     --svv2-topnav-font-size: 0.78rem;
     --svv2-ui-font: "Noto Sans", "Noto Sans KR", sans-serif;
@@ -3177,18 +3182,51 @@
     min-width: 20rem;
     max-width: min(28rem, calc(100vw - 3rem));
     border: 1px solid var(--svv2-loading-border);
-    border-radius: 0.24rem;
+    border-radius: 0.22rem;
     background: var(--svv2-loading-bg);
     color: #cccccc;
-    padding: 0.68rem 0.82rem 0.64rem;
-    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--svv2-loading-glow);
+    padding: 0.76rem 0.86rem 0.72rem;
+    box-shadow: 0 18px 32px var(--svv2-loading-shadow);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     column-gap: 0.62rem;
-    row-gap: 0.22rem;
+    row-gap: 0.24rem;
     font-family: var(--svv2-ui-font);
-    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.16rem;
+    background: var(--svv2-loading-accent);
+    opacity: 0.88;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 42%),
+      linear-gradient(180deg, var(--svv2-loading-header) 0, var(--svv2-loading-header) 2.1rem, transparent 2.1rem);
+    pointer-events: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card[data-svv2-loading-preset="preprocess-analysis"]::before {
+    background: #4fc1ff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card[data-svv2-loading-preset="precise-navigation"]::before {
+    background: var(--svv2-loading-info);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card > * {
+    position: relative;
+    z-index: 1;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-indicator {
@@ -3210,29 +3248,155 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-title {
     margin: 0;
     grid-column: 2;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #3794ff;
+    color: #f0f0f0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-detail {
     margin: 0;
     grid-column: 2;
-    font-size: 0.79rem;
+    font-size: 0.75rem;
     color: #d4d4d4;
     white-space: normal;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.45;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-meta {
     margin: 0;
     grid-column: 2;
-    font-size: 0.71rem;
-    color: #9cdcfe;
+    font-size: 0.69rem;
+    color: #9da5b4;
     letter-spacing: 0.01em;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog {
+    position: absolute;
+    inset: 0;
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: var(--svv2-dialog-backdrop);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-surface {
+    width: min(28rem, calc(100vw - 2rem));
+    display: grid;
+    grid-template-rows: auto auto auto;
+    gap: 0.78rem;
+    border: 1px solid var(--svv2-border);
+    border-radius: 0.22rem;
+    background: var(--svv2-panel);
+    box-shadow: 0 20px 36px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.7rem;
+    align-items: start;
+    padding: 0.8rem 0.92rem 0.72rem;
+    border-bottom: 1px solid var(--svv2-border);
+    background: var(--svv2-panel-header);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-head-copy {
+    display: grid;
+    gap: 0.26rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-title {
+    margin: 0;
+    color: #f3f3f3;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-description {
+    margin: 0;
+    color: #a7a7a7;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-close {
+    width: 1.7rem;
+    height: 1.7rem;
+    align-self: start;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-body {
+    display: grid;
+    gap: 0.62rem;
+    padding: 0 0.92rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-error {
+    margin: 0;
+    padding: 0.54rem 0.62rem;
+    border: 1px solid rgba(209, 105, 105, 0.45);
+    border-radius: 0.22rem;
+    background: rgba(102, 39, 39, 0.22);
+    color: #f2b6b6;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.71rem;
+    line-height: 1.45;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-input,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-input {
+    height: 2.05rem;
+    font-size: 0.75rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-select {
+    min-height: 2.05rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-select[multiple] {
+    min-height: 10rem;
+    padding: 0.34rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.46rem;
+    padding: 0 0.92rem 0.9rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog[data-tone="danger"] .shader-viewer-v2-workspace-dialog-submit,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog[data-tone="danger"] [data-svv2-workspace-dialog-submit] {
+    border-color: #7e3a3a;
+    background: #5a1d1d;
+    color: #ffd9d9;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog[data-tone="danger"] .shader-viewer-v2-workspace-dialog-submit:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog[data-tone="danger"] .shader-viewer-v2-workspace-dialog-submit:focus-visible,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog[data-tone="danger"] [data-svv2-workspace-dialog-submit]:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-workspace-dialog[data-tone="danger"] [data-svv2-workspace-dialog-submit]:focus-visible {
+    border-color: #9d4747;
+    background: #702424;
+    color: #fff1f1;
   }
 
   @keyframes shader-viewer-v2-spinner-rotate {

@@ -105,5 +105,15 @@ export type ViewerV2Layout = {
   zoomValueEl: HTMLElement;
   loadingEl: HTMLElement;
   loadingStackEl: HTMLElement;
+  workspaceDialogEl: HTMLElement;
+  workspaceDialogSurfaceEl: HTMLElement;
+  workspaceDialogTitleEl: HTMLElement;
+  workspaceDialogDescriptionEl: HTMLElement;
+  workspaceDialogErrorEl: HTMLElement;
+  workspaceDialogInputEl: HTMLInputElement;
+  workspaceDialogSelectEl: HTMLSelectElement;
+  workspaceDialogCancelEl: HTMLButtonElement;
+  workspaceDialogSubmitEl: HTMLButtonElement;
+  workspaceDialogCloseEl: HTMLButtonElement;
   workspaceContextMenuEl: HTMLElement;
 };

@@ -66,6 +66,28 @@ class MemoryCacheStorage {
     }
     return cache;
   }
+
+  async delete(name: string): Promise<boolean> {
+    return this.cachesByName.delete(name);
+  }
+
+  async has(name: string): Promise<boolean> {
+    return this.cachesByName.has(name);
+  }
+
+  async keys(): Promise<string[]> {
+    return [...this.cachesByName.keys()];
+  }
+
+  async match(request: string | Request): Promise<Response | undefined> {
+    for (const cache of this.cachesByName.values()) {
+      const response = await cache.match(request);
+      if (response) {
+        return response;
+      }
+    }
+    return undefined;
+  }
 }
 
 type FetchPlan =
@@ -127,10 +149,10 @@ function installEnvironment(): InstalledEnvironment {
   const windowValue = {
     sessionStorage: storage,
     caches: cacheStorage,
-  };
+  } as unknown as Window & typeof globalThis;
 
   (globalThis as typeof globalThis & { window?: unknown }).window = windowValue;
-  (globalThis as typeof globalThis & { caches?: unknown }).caches = cacheStorage;
+  (globalThis as typeof globalThis & { caches?: unknown }).caches = cacheStorage as unknown as CacheStorage;
   globalThis.fetch = fetchHarness.fetch as typeof fetch;
 
   return {

@@ -22,6 +22,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-actions.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/workspace-dialog-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-selection-context.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts",
@@ -48,6 +49,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/i18n-text-en.ts",
   "src/scripts/shader-viewer-v2/ui/layout.ts",
   "src/scripts/shader-viewer-v2/ui/layout-markup.ts",
+  "src/scripts/shader-viewer-v2/workspace/file-prompts.ts",
   "src/scripts/shader-viewer-v2/highlight-macro-controls.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts",
@@ -128,6 +130,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts"];
   const workbenchPagesActionsSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/workbench-pages-actions.ts"];
+  const workspaceDialogControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/workspace-dialog-controller.ts"];
   const workspaceRuntimeControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts"];
   const workspaceRuntimeSelectionContextSource =
@@ -173,6 +177,8 @@ export async function runRuntimeContractChecks(repoRoot) {
   const i18nEnSource = sources["src/scripts/shader-viewer-v2/i18n-text-en.ts"];
   const layoutSource = sources["src/scripts/shader-viewer-v2/ui/layout.ts"];
   const layoutMarkupSource = sources["src/scripts/shader-viewer-v2/ui/layout-markup.ts"];
+  const workspaceFilePromptsSource =
+    sources["src/scripts/shader-viewer-v2/workspace/file-prompts.ts"];
   const macroControlsSource =
     sources["src/scripts/shader-viewer-v2/highlight-macro-controls.ts"];
   const symbolIndexLoaderSource =
@@ -476,14 +482,34 @@ export async function runRuntimeContractChecks(repoRoot) {
       && workbenchPagesSessionSource.includes("persistSessionSnapshot")
       && workbenchPagesSurfaceSource.includes("renderIndexPage")
       && workbenchPagesActionsSource.includes("buildShareUrl")
+      && workspaceDialogControllerSource.includes("createWorkspaceDialogController")
+      && workspaceDialogControllerSource.includes("openInput(")
+      && workspaceDialogControllerSource.includes("openSelect(")
+      && workspaceDialogControllerSource.includes("openConfirm(")
+      && workspaceDialogControllerSource.includes("openAlert(")
+      && workspaceFilePromptsSource.includes("promptWorkspaceTextInput")
+      && workspaceFilePromptsSource.includes("confirmWorkspaceDanger")
+      && workspaceFilePromptsSource.includes("promptWorkspaceImportExtensions")
       && workspaceRuntimeControllerSource.includes("createWorkspaceRuntimeController")
+      && workspaceRuntimeControllerSource.includes("confirmWorkspaceDanger({")
       && workspaceRuntimeSelectionContextSource.includes("renderWorkspaceFilesPanel")
       && workspaceRuntimeSyncSource.includes("syncVirtualWorkspaceRuntime")
       && workspaceRuntimeTransferSource.includes("importWorkspaceZip")
+      && workspaceRuntimeTransferSource.includes("promptWorkspaceImportExtensionsCore(")
+      && workspaceRuntimeTransferSource.includes("deps.dialogApi")
       && workspaceRuntimeMutationsSource.includes("runWorkspaceContextAction")
+      && workspaceRuntimeMutationsSource.includes("promptWorkspaceTextInput({")
+      && workspaceRuntimeMutationsSource.includes("confirmWorkspaceDanger({")
+      && !workspaceRuntimeControllerSource.includes("window.confirm(")
+      && !workspaceRuntimeTransferSource.includes("window.prompt(")
+      && !workspaceRuntimeTransferSource.includes("window.confirm(")
+      && !workspaceRuntimeTransferSource.includes("window.alert(")
+      && !workspaceRuntimeMutationsSource.includes("window.prompt(")
+      && !workspaceRuntimeMutationsSource.includes("window.confirm(")
+      && !workspaceRuntimeMutationsSource.includes("window.alert(")
       && !bootstrapSource.includes("function renderIndexPage(")
       && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime("),
-    "bootstrap must keep workbench and workspace orchestration behind extracted controllers",
+    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, and workspace actions must stay on the reusable dialog-backed flow rather than native browser prompt/confirm/alert APIs",
   );
 
   assert(
@@ -491,6 +517,13 @@ export async function runRuntimeContractChecks(repoRoot) {
       && editorDocumentControllerSource.includes("syncDocumentToWorkerTarget")
       && editorDocumentControllerSource.includes("await deps.highlight.handleActiveFileChanged(fileId, {")
       && documentSourceControllerSource.includes("createDocumentSourceController")
+      && documentSourceControllerSource.includes("resolveVirtualFilePayloadSource")
+      && documentSourceControllerSource.includes("getLiveModelForFile(state, file.fileId)")
+      && documentSourceControllerSource.includes("safeSessionStorageGet(state.documentState.sessionStoragePrefix + file.fileId)")
+      && documentSourceControllerSource.includes('reason: "live-model"')
+      && documentSourceControllerSource.includes('reason: "session"')
+      && documentSourceControllerSource.includes('reason: "workspace-state"')
+      && documentSourceControllerSource.includes('traceRuntime("document", "virtual-payload-source"')
       && modelLifecycleControllerSource.includes("createModelLifecycleController")
       && !modelLifecycleControllerSource.includes("handleActiveFileChanged(")
       && !modelLifecycleControllerSource.includes("refreshInactiveRangesForActiveFile(")
@@ -499,7 +532,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && modelRegistrySource.includes("trackModelForFile")
       && !bootstrapSource.includes("function openFile(")
       && !bootstrapSource.includes("function registerProviders("),
-    "bootstrap must keep document-source, model lifecycle, editor flow, and Monaco registration behind extracted controllers, and only the openFile path may activate visible current-file highlight presentation",
+    "bootstrap must keep document-source, model lifecycle, editor flow, and Monaco registration behind extracted controllers; virtual workspace payload reads must prefer live Monaco source over session or persisted workspace state, and only the openFile path may activate visible current-file highlight presentation",
   );
 
   assert(
@@ -564,12 +597,16 @@ export async function runRuntimeContractChecks(repoRoot) {
       && loadingStatusSource.includes("export function upsertLoadingPopupTask(")
       && loadingStatusSource.includes("export function removeLoadingPopupTask(")
       && loadingStatusSource.includes("export function listLoadingPopupTaskIds(")
+      && loadingStatusSource.includes("shader-viewer-v2-loading-card")
+      && loadingStatusSource.includes("shader-viewer-v2-loading-title")
+      && loadingStatusSource.includes("shader-viewer-v2-loading-detail")
+      && loadingStatusSource.includes("shader-viewer-v2-loading-meta")
       && preprocessTaskQueueSource.includes("upsertLoadingPopupTask(")
       && preprocessTaskQueueSource.includes("listLoadingPopupTaskIds(")
       && preprocessControllerSource.includes("upsertLoadingPopupTask(")
       && bootstrapSource.includes("PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID")
       && bootstrapSource.includes("upsertLoadingPopupTask("),
-    "loading popup runtime must stay preset-backed and task-pooled so async background work can stack without a single owner card serializing all popup state",
+    "loading popup runtime must stay preset-backed and task-pooled so async background work can stack without a single owner card serializing all popup state, while keeping the structured VS-dark card hierarchy intact",
   );
 
   assert(
