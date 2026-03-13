@@ -72,6 +72,8 @@ export class ProjectStore {
 
   private includeGraphRevision = 0;
 
+  private projectSnapshotId: string | null = null;
+
   private readonly documents = new Map<string, DocumentIndex>();
 
   private domainRuntime: Record<ViewerV2DomainKind, DomainRuntime> = createDomainRuntimeMap();
@@ -118,6 +120,9 @@ export class ProjectStore {
 
   configure(config: ProjectIndexConfig): void {
     this.config = config;
+    this.projectSnapshotId = typeof config.projectSnapshotId === "string" && config.projectSnapshotId.trim()
+      ? config.projectSnapshotId
+      : null;
     this.projectRevision += 1;
     this.includeGraphRevision += 1;
     this.domainRuntime = createDomainRuntimeMap();
@@ -240,6 +245,10 @@ export class ProjectStore {
 
   getIncludeGraphRevision(): number {
     return this.includeGraphRevision;
+  }
+
+  getProjectSnapshotId(): string | null {
+    return this.projectSnapshotId;
   }
 
   getExternalMacros(): string[] {

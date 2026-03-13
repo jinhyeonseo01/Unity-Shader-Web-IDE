@@ -107,6 +107,7 @@ This document keeps only the information needed to understand project architectu
     - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/semantic-environment.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts`
@@ -164,6 +165,8 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shared/http/fetch-json.ts`
   - `src/scripts/shared/monaco/monaco-cdn.ts`
   - `src/scripts/shader-viewer-v2/runtime-trace.ts`
+  - visible semantic invalidation is now keyed by installed project snapshots plus semantic-environment signatures rather than by broad project configure epochs alone
+  - worker configured project state and diagnostics cache freshness now also receive/use the installed project snapshot id instead of a separate coarse worker-local diagnostics revision
 - Shared IDE shell styles:
   - `src/styles/shader-viewer-shared.css`
 - Documents/help source and catalog:

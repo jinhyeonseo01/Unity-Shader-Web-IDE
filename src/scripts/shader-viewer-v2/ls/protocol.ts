@@ -113,6 +113,7 @@ export type LSRequestMap = {
   configureProject: {
     payload: {
       schemaVersion: "4.0";
+      projectSnapshotId?: string | null;
       catalog: UnityLanguageCatalog;
       files: Array<{ fileId: string; language: "hlsl" | "shaderlab"; lineCount: number }>;
       domains: Record<ViewerV2DomainKind, {

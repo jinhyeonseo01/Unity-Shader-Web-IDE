@@ -49,6 +49,10 @@ flowchart LR
 6. That hydration path is still the background project-symbol upgrade for the active file:
    - it should surface through the preset-backed loading popup task stack as a `project-symbols` card
    - the card copy should describe symbol-cache / index hydration itself, while current-file highlight convergence stays on separate `preprocess-analysis` cards
+7. When hydration/configure installs a new semantic project snapshot:
+   - the main thread records a new installed `projectSemanticSnapshotId`
+   - internal `configureProject` calls carry that installed snapshot id into the worker
+   - worker-owned diagnostics/semantic freshness now keys off the installed snapshot instead of treating hydration start as an immediate semantic invalidation event
 
 ## 5. Active File Lifecycle
 
@@ -101,7 +105,7 @@ flowchart LR
    - `analysisKey`
    - `docVersion`
    - `presentationEpoch`
-   - `projectConfigEpoch` for semantic-token packages
+   - `semanticEnvironmentSignature` for semantic-token packages
 4. Commit-on-ready is the visible-file rule:
    - if a strict follow-up is guaranteed, incomplete precise repaint may stay deferred
    - semantic tokens and inactive ranges are staged together and committed as one visible transition
@@ -120,7 +124,11 @@ flowchart LR
 5. Visible current-file strict warm-up and current-file strict follow-up should both register delayed `preprocess-analysis` popup tasks, so background highlight convergence is visible without blocking the editor.
 6. When that follow-up is already guaranteed for the visible current file, the runtime may keep the previous visible presentation mounted until the stricter snapshot is ready.
 7. Semantic tokens, diagnostics, and inactive-range visuals all consume the same worker-owned preprocess truth and the same merged semantic type/macro context; semantic tokens do not trigger new strict waits on their own.
-8. Workspace virtual files follow that same rule:
+8. Visible semantic work and worker diagnostics now also share installed project-snapshot awareness:
+   - hydration start/configure-in-flight alone must not invalidate current visible semantic work
+   - only installation of a materially different project snapshot may change the semantic environment
+   - worker diagnostics freshness follows that same installed snapshot boundary instead of a separate local diagnostics revision
+9. Workspace virtual files follow that same rule:
    - bridge-aware diagnostics and semantic highlighting must converge through the same worker-owned overlay/preprocess truth
    - workspace UI must not create a legacy diagnostics or highlighting lane outside the shared semantic core
 

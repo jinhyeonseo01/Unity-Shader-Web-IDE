@@ -876,22 +876,29 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
     while preserving the same final winner rules
   - if later measurements show only non-material gains from a narrower consumer-local cache tranche, that tranche should be treated as a profiling checkpoint rather than evidence that semantic-token semantics need to be weakened
 - Main-thread semantic-token consumption rules:
-  - provider responses must be rejected on stale `projectConfigEpoch + modelVersion`
-  - prepared visible-current-file semantic-token packages must also be rejected if `projectConfigEpoch` changed before consumption
+  - current visible-file provider responses must be rejected on stale `semanticEnvironmentSignature + modelVersion`
+  - prepared visible-current-file semantic-token packages must also be rejected if the current semantic environment changed before consumption
   - current visible-file semantic-token requests have one owner:
     - `preprocess-presentation-controller.ts` owns the current visible-file semantic request lifecycle for both open-first fast coloring and later precise/strict visible commits
     - `monaco-provider-registry.ts` must consume prepared visible packages first, then await the shared visible semantic request state, and only fall back to direct provider-owned requests for non-current files
   - current visible-file semantic-token requests must use the canonical `semantic-tokens:${fileId}` request key; a separate `visible-semantic-tokens:${fileId}` lane is invalid because it defeats stale-drop / supersede dedupe and creates duplicated provider-vs-presentation work
-  - `projectConfigEpoch` is part of the current visible-file semantic-request signature:
-    - project symbol hydration / project configure transitions may invalidate an in-flight visible semantic request and require a restart on the newer epoch
-    - future optimization should reduce unnecessary epoch churn or delay the request until configuration is stable rather than accept stale semantic tokens across epochs
+  - current visible-file semantic requests are keyed by a semantic environment signature, not raw project configure epochs:
+    - the signature is built from the current document identity, highlight-analysis/preprocess inputs, bridge-aware overlay inputs, and the installed project-symbol snapshot id
+    - project hydration start alone must not invalidate current visible semantic work
+    - current visible fast semantic requests should stay suppressed while semantic worker config is in flight and before the first installed project snapshot exists, so the runtime does not start an obviously doomed final-grade semantic lane
+    - broad `projectConfigEpoch` revisions may still exist for bootstrap/config tracing, but semantic consumers must not use them as the primary visible-file invalidation contract
+  - worker project configuration must carry the installed project snapshot id into the worker:
+    - internal `configureProject` payloads include `projectSnapshotId`
+    - worker-owned semantic/diagnostic consumers may use that installed snapshot id for freshness and stale-drop decisions
+    - hydration/configure start by itself is not a semantic-invalidating event; only installation of a materially different project snapshot may change the semantic environment
 
 ### 10.4 Diagnostics and Inactive-Range Consumers
 
 - Document open/update paths remain synchronous and non-cancelable so the active file can parse, recompute diagnostics, and publish immediately.
 - Diagnostics refresh stays worker-owned and cache-backed:
   - `openDocument` / `updateDocument` recompute the active file immediately and enqueue open dependents for background refresh
-  - `configureProject` / `setIncludeGraph` bump the diagnostics project revision, mark open files dirty, and return without synchronous full-open-doc fan-out
+  - `configureProject` / `setIncludeGraph` mark open files dirty and return without synchronous full-open-doc fan-out
+  - diagnostics cache freshness for configured project state must key off the installed project snapshot id, not a separate worker-local diagnostics revision counter
   - background diagnostics refresh drains one queued file per macrotask turn
   - `getDiagnostics` reads the latest cached snapshot and only falls back to synchronous recompute when absent or invalidated
 - Active-file inactive-branch ranges remain a separate main-thread decoration layer:

@@ -35,8 +35,10 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/model-registry.ts",
   "src/scripts/shader-viewer-v2/bootstrap/interactive-progressive-session.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/interactive-request-executor.ts",
   "src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts",
   "src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/semantic-environment.ts",
   "src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts",
   "src/scripts/shader-viewer-v2/bootstrap/progressive-interaction-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts",
@@ -53,6 +55,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/ui/layout-markup.ts",
   "src/scripts/shader-viewer-v2/workspace/file-prompts.ts",
   "src/scripts/shader-viewer-v2/highlight-macro-controls.ts",
+  "src/scripts/shader-viewer-v2/ls/protocol.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader-checkpoint.ts",
@@ -63,6 +66,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/worker/document-store-controller.ts",
   "src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts",
   "src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts",
+  "src/scripts/shader-viewer-v2/worker/types.ts",
   "src/scripts/shader-viewer-v2/worker/worker-document-shared.ts",
   "src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts",
   "src/scripts/shader-viewer-v2/worker/hlsl-parser.ts",
@@ -162,10 +166,14 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/model-registry.ts"];
   const interactiveProgressiveSessionSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/interactive-progressive-session.ts"];
+  const interactiveRequestExecutorSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/interactive-request-executor.ts"];
   const interactiveStatusOverlaySource =
     sources["src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts"];
   const projectSymbolHydrationControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts"];
+  const semanticEnvironmentSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/semantic-environment.ts"];
   const startupFlowSource = sources["src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts"];
   const progressiveInteractionControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/progressive-interaction-controller.ts"];
@@ -190,6 +198,7 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/workspace/file-prompts.ts"];
   const macroControlsSource =
     sources["src/scripts/shader-viewer-v2/highlight-macro-controls.ts"];
+  const lsProtocolSource = sources["src/scripts/shader-viewer-v2/ls/protocol.ts"];
   const symbolIndexLoaderSource =
     sources["src/scripts/shader-viewer-v2/symbol-index-loader.ts"];
   const symbolIndexLoaderSharedSource =
@@ -209,6 +218,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts"];
   const highlightProgressSource =
     sources["src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts"];
+  const workerTypesSource =
+    sources["src/scripts/shader-viewer-v2/worker/types.ts"];
   const workerDocumentSharedSource =
     sources["src/scripts/shader-viewer-v2/worker/worker-document-shared.ts"];
   const preciseWorkerSource =
@@ -561,20 +572,39 @@ export async function runRuntimeContractChecks(repoRoot) {
       && monacoProviderRegistrySource.includes("state.documentState.currentFileId === fileId")
       && preprocessPresentationControllerSource.includes("beginVisiblePresentationEpochState")
       && preprocessPresentationControllerSource.includes("markVisiblePresentationDeferredState")
+      && preprocessPresentationControllerSource.includes("resolveVisibleSemanticRequestEnvironment")
       && preprocessPresentationControllerSource.includes("visible-semantic-request-start")
       && preprocessPresentationControllerSource.includes("visible-semantic-request-reuse")
       && preprocessPresentationControllerSource.includes("visible-semantic-request-drop-stale")
       && preprocessPresentationStateSource.includes("export function beginVisiblePresentationEpochState")
       && preprocessPresentationStateSource.includes("export function clearVisibleSemanticTokenRequestStateIf")
       && preprocessPresentationStateSource.includes("export function consumePreparedVisibleSemanticTokens")
-      && preprocessPresentationStateSource.includes("prepared.projectConfigEpoch !== state.projectConfigEpoch")
+      && preprocessPresentationStateSource.includes("prepared.semanticEnvironmentSignature !== getCurrentSemanticEnvironment(state, fileId).key")
       && preprocessPresentationControllerSource.includes('requestKey = `semantic-tokens:${params.fileId}`')
       && preprocessPresentationStateSource.includes("state.preparedVisiblePreprocessPresentation = null;")
-      && preprocessPresentationControllerSource.includes("projectConfigEpoch: state.projectConfigEpoch")
+      && preprocessPresentationControllerSource.includes("semanticEnvironmentSignature: semanticEnvironment.key")
+      && preprocessPresentationControllerSource.includes("getStableSemanticEnvironment(state, params.fileId)")
       && !monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;")
       && !monacoProviderRegistrySource.includes("visible-semantic-tokens:")
-      && !preprocessPresentationControllerSource.includes("visible-semantic-tokens:"),
-    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with the provider consuming prepared/shared visible results instead of opening a separate visible-semantic request key",
+      && !preprocessPresentationControllerSource.includes("visible-semantic-tokens:")
+      && !preprocessPresentationControllerSource.includes("projectConfigEpoch: state.projectConfigEpoch"),
+    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with provider consumption and staged commit keyed by semantic-environment signatures instead of a separate visible-semantic request key or coarse project-config epochs",
+  );
+
+  assert(
+    semanticEnvironmentSource.includes("buildProjectSymbolSnapshotId")
+      && projectSymbolHydrationControllerSource.includes("snapshotId = buildProjectSymbolSnapshotId(loaded)")
+      && bootstrapSource.includes("state.semanticWorkerConfigInFlight = true;")
+      && bootstrapSource.includes("projectSnapshotId,")
+      && lsProtocolSource.includes("projectSnapshotId?: string | null;")
+      && workerTypesSource.includes("projectSnapshotId?: string | null;")
+      && diagnosticsControllerSource.includes("projectSnapshotId: string | null;")
+      && diagnosticsControllerSource.includes("entry.projectSnapshotId === store.getProjectSnapshotId()")
+      && diagnosticsControllerSource.includes("projectSnapshotId: store.getProjectSnapshotId()")
+      && !diagnosticsControllerSource.includes("diagnosticsProjectRevision")
+      && !interactiveRequestExecutorSource?.includes?.("projectConfigEpoch")
+      && !interactiveProgressiveSessionSource.includes("projectConfigEpoch"),
+    "installed project snapshots must flow through semantic-environment, worker configureProject payloads, and diagnostics freshness, while semantic/interactive invalidation stays off coarse project-config epochs",
   );
 
   assert(

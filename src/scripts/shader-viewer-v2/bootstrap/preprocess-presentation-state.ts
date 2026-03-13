@@ -1,5 +1,6 @@
 import { getTrackedModelVersion } from "./model-registry";
 import { buildHighlightAnalysisWarmupKey } from "./preprocess-overlay-state";
+import { getCurrentSemanticEnvironment } from "./semantic-environment";
 import type {
   PreparedVisiblePreprocessPresentation,
   RuntimeState,
@@ -93,7 +94,7 @@ export function consumePreparedVisibleSemanticTokens(
     || visibleState.fileId !== fileId
     || prepared.epoch !== visibleState.epoch
     || prepared.docVersion !== visibleState.docVersion
-    || prepared.projectConfigEpoch !== state.projectConfigEpoch
+    || prepared.semanticEnvironmentSignature !== getCurrentSemanticEnvironment(state, fileId).key
     || getTrackedModelVersion(state, fileId) !== prepared.docVersion
   ) {
     clearPreparedVisiblePresentationIf(state, () => true);

@@ -5,6 +5,7 @@ import type {
   RuntimeState,
 } from "./runtime-state";
 import { getTrackedModelVersion, resolveModelFileIdFromUri } from "./model-registry";
+import { getCurrentSemanticEnvironment } from "./semantic-environment";
 
 type SessionPosition = {
   lineNumber: number;
@@ -83,8 +84,10 @@ export function createInteractiveProgressiveSessionController(
     if (!model) return false;
     const currentFileIdByUri = resolveModelFileIdFromUri(state, String(model?.uri || "")) || "";
     const currentVersion = getTrackedModelVersion(state, session.fileId);
-    if (state.projectConfigInFlight) return false;
-    if (session.requestEpoch !== state.projectConfigEpoch) return false;
+    if (state.semanticWorkerConfigInFlight) return false;
+    if (session.semanticEnvironmentSignature !== getCurrentSemanticEnvironment(state, session.fileId).key) {
+      return false;
+    }
     if (session.requestUri !== String(model?.uri || "")) return false;
     if (currentFileIdByUri !== session.fileId) return false;
     if (session.requestVersion !== currentVersion) return false;
@@ -111,7 +114,7 @@ export function createInteractiveProgressiveSessionController(
       fileId: args.fileId,
       requestUri: String(args.model?.uri || ""),
       requestVersion: getTrackedModelVersion(state, args.fileId),
-      requestEpoch: state.projectConfigEpoch,
+      semanticEnvironmentSignature: getCurrentSemanticEnvironment(state, args.fileId).key,
       line: position.lineNumber,
       col: position.column,
       enforceCursorPosition: args.enforceCursorPosition,

@@ -61,6 +61,8 @@ export function createProjectSymbolState() {
     indexKindFilter: "all",
     projectConfigEpoch: 0,
     projectConfigInFlight: false,
+    projectSemanticSnapshotId: null,
+    semanticWorkerConfigInFlight: false,
   };
 }
 

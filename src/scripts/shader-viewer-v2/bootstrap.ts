@@ -581,18 +581,22 @@ async function configureProjectState(
     bindings: ViewerV2Binding[];
   },
   reason: ProjectConfigEpochReason,
+  projectSnapshotId: string | null = null,
 ): Promise<void> {
   // Snapshot-replace project index in worker.
   // Keep a monotonic epoch so stale semantic-token responses are discarded after hydration/reconfigure.
   state.projectConfigInFlight = true;
+  state.semanticWorkerConfigInFlight = true;
   bumpProjectConfigEpochWithTrace(state, "begin", reason, {
     domainCount: Object.keys(payload.domains).length,
     typeCount: payload.types.length,
     bindingCount: payload.bindings.length,
+    projectSnapshotId,
   });
   try {
     const request = {
       schemaVersion: "4.0" as const,
+      projectSnapshotId,
       catalog,
       files: toProjectFileDescriptors(state),
       domains: payload.domains,
@@ -606,10 +610,12 @@ async function configureProjectState(
     ]);
   } finally {
     state.projectConfigInFlight = false;
+    state.semanticWorkerConfigInFlight = false;
     bumpProjectConfigEpochWithTrace(state, "end", reason, {
       domainCount: Object.keys(payload.domains).length,
       typeCount: payload.types.length,
       bindingCount: payload.bindings.length,
+      projectSnapshotId,
     });
   }
 }
@@ -759,7 +765,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   projectSymbolHydrationController = createProjectSymbolHydrationController(state, {
     text,
     setStatus,
-    configureProjectState: (nextState, payload, reason) => configureProjectState(nextState, catalog, payload, reason),
+    configureProjectState: (nextState, payload, reason, projectSnapshotId) =>
+      configureProjectState(nextState, catalog, payload, reason, projectSnapshotId),
     syncProjectSymbolUiState,
     refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
     scheduleActiveFileStatusRefresh,
@@ -910,7 +917,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       },
       types: [],
       bindings: [],
-    }, "empty-project-state"),
+    }, "empty-project-state", null),
     registerRuntime: async () => {
       await monacoRegistrationController.registerProviders();
       monacoRegistrationController.registerEditorCommands();

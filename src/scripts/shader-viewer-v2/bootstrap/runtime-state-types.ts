@@ -107,6 +107,20 @@ export type PreciseDemandCompletenessState = {
 };
 
 export type VisiblePreprocessPresentationStage = "fast" | "precise" | "strict";
+export type ProjectSnapshotId = string;
+export type SemanticEnvironmentFlavor = "provisional" | "stable";
+
+export type DocumentSignature = {
+  fileId: string;
+  docVersion: number;
+};
+
+export type SemanticEnvironmentSignature = DocumentSignature & {
+  analysisKey: string;
+  projectSnapshotId: ProjectSnapshotId | null;
+  flavor: SemanticEnvironmentFlavor;
+  key: string;
+};
 
 export type VisiblePreprocessPresentationState = {
   epoch: number;
@@ -122,7 +136,7 @@ export type PreparedVisiblePreprocessPresentation = {
   fileId: string;
   analysisKey: string;
   docVersion: number;
-  projectConfigEpoch: number;
+  semanticEnvironmentSignature: string;
   encodedSemanticTokens: Uint32Array;
   inactiveRangesPayload: LSInactiveBranchRangesResponse | null;
   stage: Exclude<VisiblePreprocessPresentationStage, "fast">;
@@ -135,7 +149,8 @@ export type VisibleSemanticTokenRequestState = {
   fileId: string;
   analysisKey: string;
   docVersion: number;
-  projectConfigEpoch: number;
+  semanticEnvironmentSignature: string;
+  requestFlavor: SemanticEnvironmentFlavor;
   promise: Promise<ViewerV2SemanticTokens | null>;
   startedAt: number;
   requestKind: VisibleSemanticTokenRequestKind;
@@ -202,7 +217,7 @@ export type ProgressiveInteractiveSessionState = {
   fileId: string;
   requestUri: string;
   requestVersion: number;
-  requestEpoch: number;
+  semanticEnvironmentSignature: string;
   line: number;
   col: number;
   enforceCursorPosition: boolean;
@@ -301,6 +316,8 @@ export type RuntimeState = {
   indexKindFilter: string;
   projectConfigEpoch: number;
   projectConfigInFlight: boolean;
+  projectSemanticSnapshotId: ProjectSnapshotId | null;
+  semanticWorkerConfigInFlight: boolean;
   semanticTokenCacheByFileId: Map<string, Uint32Array>;
   semanticTokensDidChange: MonacoEventEmitter<void>;
   runtimeTraceEnabled: boolean;

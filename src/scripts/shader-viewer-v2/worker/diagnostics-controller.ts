@@ -6,7 +6,7 @@ import { clearDiagnosticsComputationCache, provideDiagnostics } from "./provider
 type DiagnosticsCacheEntry = {
   diagnostics: ViewerV2Diagnostic[];
   docVersion: number;
-  projectRevision: number;
+  projectSnapshotId: string | null;
 };
 
 export type DiagnosticsControllerDeps = {
@@ -34,7 +34,6 @@ export function createDiagnosticsController(
   const scheduleDrainTask = deps.scheduleDrain || ((task: () => void) => {
     setTimeout(task, 0);
   });
-  let diagnosticsProjectRevision = 0;
   let diagnosticsDrainScheduled = false;
 
   function publishDiagnostics(fileId: string): void {
@@ -50,10 +49,6 @@ export function createDiagnosticsController(
     });
   }
 
-  function bumpDiagnosticsProjectRevision(): void {
-    diagnosticsProjectRevision += 1;
-  }
-
   function readDiagnosticsCacheEntry(fileId: string): DiagnosticsCacheEntry | null {
     return diagnosticsCache.get(fileId) || null;
   }
@@ -65,7 +60,7 @@ export function createDiagnosticsController(
       return false;
     }
     return entry.docVersion === doc.version
-      && entry.projectRevision === diagnosticsProjectRevision
+      && entry.projectSnapshotId === store.getProjectSnapshotId()
       && !dirtyDiagnosticsFileIds.has(fileId);
   }
 
@@ -79,7 +74,7 @@ export function createDiagnosticsController(
     diagnosticsCache.set(fileId, {
       diagnostics,
       docVersion: doc.version,
-      projectRevision: diagnosticsProjectRevision,
+      projectSnapshotId: store.getProjectSnapshotId(),
     });
     dirtyDiagnosticsFileIds.delete(fileId);
     return diagnostics;
@@ -163,7 +158,6 @@ export function createDiagnosticsController(
     for (const fileId of normalized) {
       clearDiagnosticsState(fileId);
     }
-    bumpDiagnosticsProjectRevision();
     enqueueDiagnosticsRefresh(normalized);
   }
 

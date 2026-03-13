@@ -15,11 +15,17 @@ import {
 import type { HighlightPreprocessAnalysisDeps } from "./preprocess-analysis-types";
 import type {
   RuntimeState,
+  SemanticEnvironmentFlavor,
+  SemanticEnvironmentSignature,
   VisibleSemanticTokenRequestKind,
   VisiblePreprocessPresentationStage,
 } from "./runtime-state";
 import { isCancellationRequested } from "./preprocess-analysis-types";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
+import {
+  getCurrentSemanticEnvironment,
+  getStableSemanticEnvironment,
+} from "./semantic-environment";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -35,7 +41,8 @@ export function createPreprocessPresentationController(
       fileId: string;
       analysisKey: string;
       docVersion: number;
-      projectConfigEpoch: number;
+      semanticEnvironmentSignature: string;
+      requestFlavor: SemanticEnvironmentFlavor;
       requestKind: VisibleSemanticTokenRequestKind;
     } | null | undefined,
     params: {
@@ -43,7 +50,7 @@ export function createPreprocessPresentationController(
       fileId: string;
       analysisKey: string;
       docVersion: number;
-      projectConfigEpoch: number;
+      semanticEnvironmentSignature: string;
     },
     options?: { commitOnly?: boolean },
   ): string | null {
@@ -52,7 +59,9 @@ export function createPreprocessPresentationController(
     if (requestState.epoch !== params.epoch) return "visible-epoch-changed";
     if (requestState.analysisKey !== params.analysisKey) return "analysis-key-changed";
     if (requestState.docVersion !== params.docVersion) return "doc-version-changed";
-    if (requestState.projectConfigEpoch !== params.projectConfigEpoch) return "project-config-epoch-changed";
+    if (requestState.semanticEnvironmentSignature !== params.semanticEnvironmentSignature) {
+      return "semantic-environment-changed";
+    }
     if (options?.commitOnly && requestState.requestKind !== "commit-visible") {
       return "request-kind-upgrade";
     }
@@ -64,7 +73,7 @@ export function createPreprocessPresentationController(
       return null;
     }
     const requestVersion = getTrackedModelVersion(state, fileId);
-    const requestEpoch = state.projectConfigEpoch;
+    const requestAnalysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
     const result = await state.lsClient.request("getInactiveBranchRanges", { fileId }, {
       requestKey: `inactive-branch-ranges:${fileId}`,
       dropStale: true,
@@ -73,7 +82,7 @@ export function createPreprocessPresentationController(
     if (
       result.fileId !== fileId
       || currentVersion !== requestVersion
-      || requestEpoch !== state.projectConfigEpoch
+      || requestAnalysisKey !== buildHighlightAnalysisWarmupKey(state, fileId)
       || result.docVersion !== currentVersion
     ) {
       return null;
@@ -199,23 +208,48 @@ export function createPreprocessPresentationController(
     return nextState.epoch;
   }
 
-  function resolveCurrentVisibleSemanticRequestSignature(fileId: string): {
+  function resolveVisibleSemanticRequestEnvironment(
+    fileId: string,
+    requestKind: VisibleSemanticTokenRequestKind,
+  ): SemanticEnvironmentSignature | null {
+    if (!fileId || state.semanticWorkerConfigInFlight) {
+      return null;
+    }
+    if (requestKind === "commit-visible") {
+      return getStableSemanticEnvironment(state, fileId);
+    }
+    if (!state.projectSemanticSnapshotId && !state.projectSymbolsFailed) {
+      return null;
+    }
+    return getCurrentSemanticEnvironment(state, fileId);
+  }
+
+  function resolveCurrentVisibleSemanticRequestSignature(
+    fileId: string,
+    requestKind: VisibleSemanticTokenRequestKind,
+  ): {
     epoch: number;
     fileId: string;
     analysisKey: string;
     docVersion: number;
-    projectConfigEpoch: number;
+    semanticEnvironmentSignature: string;
+    requestFlavor: SemanticEnvironmentSignature["flavor"];
   } | null {
     const visibleState = state.visiblePreprocessPresentationState;
     if (!fileId || !visibleState || visibleState.fileId !== fileId || state.documentState.currentFileId !== fileId) {
       return null;
     }
+    const semanticEnvironment = resolveVisibleSemanticRequestEnvironment(fileId, requestKind);
+    if (!semanticEnvironment) {
+      return null;
+    }
     return {
       epoch: visibleState.epoch,
       fileId,
-      analysisKey: buildHighlightAnalysisWarmupKey(state, fileId),
-      docVersion: getTrackedModelVersion(state, fileId),
-      projectConfigEpoch: state.projectConfigEpoch,
+      analysisKey: semanticEnvironment.analysisKey,
+      docVersion: semanticEnvironment.docVersion,
+      semanticEnvironmentSignature: semanticEnvironment.key,
+      requestFlavor: semanticEnvironment.flavor,
     };
   }
 
@@ -225,7 +259,8 @@ export function createPreprocessPresentationController(
       fileId: string;
       analysisKey: string;
       docVersion: number;
-      projectConfigEpoch: number;
+      semanticEnvironmentSignature: string;
+      requestFlavor: SemanticEnvironmentSignature["flavor"];
       requestKind: VisibleSemanticTokenRequestKind;
     },
     options?: { commitOnly?: boolean },
@@ -242,7 +277,8 @@ export function createPreprocessPresentationController(
     fileId: string;
     analysisKey: string;
     docVersion: number;
-    projectConfigEpoch: number;
+    semanticEnvironmentSignature: string;
+    requestFlavor: SemanticEnvironmentSignature["flavor"];
     requestKind: VisibleSemanticTokenRequestKind;
   }) {
     const startedAt = performance.now();
@@ -251,7 +287,8 @@ export function createPreprocessPresentationController(
       fileId: params.fileId,
       analysisKey: params.analysisKey,
       docVersion: params.docVersion,
-      projectConfigEpoch: params.projectConfigEpoch,
+      semanticEnvironmentSignature: params.semanticEnvironmentSignature,
+      requestFlavor: params.requestFlavor,
       requestKind: params.requestKind,
     });
     const requestKey = `semantic-tokens:${params.fileId}`;
@@ -274,21 +311,32 @@ export function createPreprocessPresentationController(
         else if (currentVisibleState.fileId !== params.fileId) mismatchReason = "visible-file-changed";
         else if (currentVisibleState.epoch !== params.epoch) mismatchReason = "visible-epoch-changed";
         else if (state.documentState.currentFileId !== params.fileId) mismatchReason = "current-file-changed";
-        else if (state.projectConfigEpoch !== params.projectConfigEpoch) mismatchReason = "project-config-epoch-changed";
         else if (currentVersion !== params.docVersion) mismatchReason = "doc-version-changed";
         else if (currentAnalysisKey !== params.analysisKey) mismatchReason = "analysis-key-changed";
+        else {
+          const currentEnvironment = resolveVisibleSemanticRequestEnvironment(
+            params.fileId,
+            params.requestKind,
+          );
+          if (!currentEnvironment) mismatchReason = "semantic-environment-missing";
+          else if (currentEnvironment.key !== params.semanticEnvironmentSignature) {
+            mismatchReason = "semantic-environment-changed";
+          }
+        }
         if (mismatchReason) {
           traceRuntime("highlight", "visible-semantic-request-drop-stale", {
             epoch: params.epoch,
             fileId: params.fileId,
             analysisKey: params.analysisKey,
             docVersion: params.docVersion,
-            projectConfigEpoch: params.projectConfigEpoch,
+            semanticEnvironmentSignature: params.semanticEnvironmentSignature,
+            requestFlavor: params.requestFlavor,
             requestKind: params.requestKind,
             reason: mismatchReason,
             currentAnalysisKey,
             currentVersion,
-            currentProjectConfigEpoch: state.projectConfigEpoch,
+            currentSemanticEnvironmentSignature:
+              resolveVisibleSemanticRequestEnvironment(params.fileId, params.requestKind)?.key || null,
           });
           return null;
         }
@@ -300,7 +348,8 @@ export function createPreprocessPresentationController(
             fileId: params.fileId,
             analysisKey: params.analysisKey,
             docVersion: params.docVersion,
-            projectConfigEpoch: params.projectConfigEpoch,
+            semanticEnvironmentSignature: params.semanticEnvironmentSignature,
+            requestFlavor: params.requestFlavor,
             requestKind: params.requestKind,
             reason: "cancelled",
           });
@@ -329,7 +378,8 @@ export function createPreprocessPresentationController(
       fileId: string;
       analysisKey: string;
       docVersion: number;
-      projectConfigEpoch: number;
+      semanticEnvironmentSignature: string;
+      requestFlavor: SemanticEnvironmentSignature["flavor"];
       requestKind: VisibleSemanticTokenRequestKind;
     },
     options?: { commitOnly?: boolean },
@@ -341,7 +391,8 @@ export function createPreprocessPresentationController(
         fileId: reusable.fileId,
         analysisKey: reusable.analysisKey,
         docVersion: reusable.docVersion,
-        projectConfigEpoch: reusable.projectConfigEpoch,
+        semanticEnvironmentSignature: reusable.semanticEnvironmentSignature,
+        requestFlavor: reusable.requestFlavor,
         requestKind: reusable.requestKind,
         requestedKind: params.requestKind,
       });
@@ -355,13 +406,15 @@ export function createPreprocessPresentationController(
         previousFileId: previousRequestState.fileId,
         previousAnalysisKey: previousRequestState.analysisKey,
         previousDocVersion: previousRequestState.docVersion,
-        previousProjectConfigEpoch: previousRequestState.projectConfigEpoch,
+        previousSemanticEnvironmentSignature: previousRequestState.semanticEnvironmentSignature,
+        previousRequestFlavor: previousRequestState.requestFlavor,
         previousRequestKind: previousRequestState.requestKind,
         nextEpoch: params.epoch,
         nextFileId: params.fileId,
         nextAnalysisKey: params.analysisKey,
         nextDocVersion: params.docVersion,
-        nextProjectConfigEpoch: params.projectConfigEpoch,
+        nextSemanticEnvironmentSignature: params.semanticEnvironmentSignature,
+        nextRequestFlavor: params.requestFlavor,
         nextRequestKind: params.requestKind,
         reason: restartReason,
       });
@@ -377,7 +430,7 @@ export function createPreprocessPresentationController(
       if (isCancellationRequested(token)) {
         return null;
       }
-      const signature = resolveCurrentVisibleSemanticRequestSignature(fileId);
+      const signature = resolveCurrentVisibleSemanticRequestSignature(fileId, "fast-visible");
       if (!signature) {
         return null;
       }
@@ -414,7 +467,7 @@ export function createPreprocessPresentationController(
     beginVisiblePresentationEpoch(fileId);
     state.semanticTokenCacheByFileId.delete(fileId);
     if (options?.refreshSemanticTokens !== false && state.documentState.currentFileId === fileId) {
-      const signature = resolveCurrentVisibleSemanticRequestSignature(fileId);
+      const signature = resolveCurrentVisibleSemanticRequestSignature(fileId, "fast-visible");
       if (signature) {
         void ensureVisibleSemanticTokenRequest({
           ...signature,
@@ -484,6 +537,18 @@ export function createPreprocessPresentationController(
       docVersion: params.docVersion,
       stage: params.stage,
     });
+    const stableEnvironment = getStableSemanticEnvironment(state, params.fileId);
+    if (!stableEnvironment) {
+      traceRuntime("highlight", "visible-presentation-drop-stale", {
+        epoch,
+        fileId: params.fileId,
+        analysisKey: params.analysisKey,
+        docVersion: params.docVersion,
+        stage: params.stage,
+        reason: "stable-semantic-environment-missing",
+      });
+      return;
+    }
     let semanticElapsedMs = 0;
     let inactiveRangesElapsedMs = 0;
     const [semanticPayload, inactiveRangesPayload] = await Promise.all([
@@ -494,7 +559,8 @@ export function createPreprocessPresentationController(
           fileId: params.fileId,
           analysisKey: params.analysisKey,
           docVersion: params.docVersion,
-          projectConfigEpoch: state.projectConfigEpoch,
+          semanticEnvironmentSignature: stableEnvironment.key,
+          requestFlavor: stableEnvironment.flavor,
           requestKind: "commit-visible",
         }, {
           commitOnly: true,
@@ -570,7 +636,7 @@ export function createPreprocessPresentationController(
       fileId: params.fileId,
       analysisKey: params.analysisKey,
       docVersion: params.docVersion,
-      projectConfigEpoch: state.projectConfigEpoch,
+      semanticEnvironmentSignature: stableEnvironment.key,
       encodedSemanticTokens,
       inactiveRangesPayload,
       stage: params.stage,

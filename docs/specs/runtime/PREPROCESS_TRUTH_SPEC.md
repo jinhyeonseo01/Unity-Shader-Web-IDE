@@ -216,7 +216,7 @@ flowchart TD
   - `analysisKey`
   - `docVersion`
   - `presentationEpoch`
-  - `projectConfigEpoch` for staged semantic tokens
+  - `semanticEnvironmentSignature` for staged semantic tokens
 - Diagnostics are not a current-file presentation owner:
   - diagnostics listeners publish markers only
   - current-file inactive-range repaint must still flow through the presentation controller
@@ -298,13 +298,19 @@ Activation:
     - when that follow-up is already guaranteed for the visible current file, the runtime may defer the current-file semantic-token/inactive-range repaint for the incomplete snapshot and keep the previous visible presentation until the follow-up strict snapshot is ready
     - while that defer is active, diagnostics-driven current-file inactive-range refresh must also stay deferred so a publish from the incomplete snapshot cannot temporarily clear the previous inactive presentation before the follow-up commit lands
     - visible current-file commits are staged and atomic at the presentation layer:
-      - prepare semantic tokens and inactive ranges against the current `fileId + analysisKey + docVersion + presentationEpoch + projectConfigEpoch`
+      - prepare semantic tokens and inactive ranges against the current `fileId + analysisKey + docVersion + presentationEpoch + semanticEnvironmentSignature`
       - current visible-file semantic-token requests should reuse the canonical `semantic-tokens:${fileId}` request key so the fast visible request and the final commit-visible request stay on one superseding lane instead of duplicating Monaco-provider work through a second visible-only key
-      - current visible-file semantic-token requests must still restart if `projectConfigEpoch` changes before they complete; project symbol hydration/configure is allowed to invalidate those requests because semantic tokens cannot reuse a pre-configure project-symbol view as if it were current truth
+      - current visible-file semantic-token requests must restart only when the current semantic environment changes before they complete:
+        - document identity changes
+        - effective preprocess/bridge inputs change
+        - the installed project-symbol snapshot id changes
+      - worker-side configured project state must receive that same installed project snapshot id through internal `configureProject` payloads so worker-owned semantic and diagnostics freshness decisions use the same installed semantic snapshot as the main thread
+      - project hydration start by itself must not invalidate current visible semantic work; only installation of a materially different project snapshot may change the semantic environment
+      - current visible fast semantic requests should stay suppressed while semantic worker config is in flight and before the first installed project snapshot exists, so the runtime does not pay for a visible semantic lane that is structurally about to be invalidated
       - write the staged semantic tokens into the cache
       - apply inactive ranges
       - fire one semantic-token invalidate for the visible model
-      - drop stale staged packages instead of partially repainting the wrong visible epoch or reusing a pre-hydration semantic-token package after project symbol/config changes
+      - drop stale staged packages instead of partially repainting the wrong visible epoch or reusing a semantic-token package from an older semantic environment
   - both best-effort and strict-complete continuation must remain exact-missing only and must not widen back to blanket raw-closure fallback
   - if strict-complete continuation stops because no newly primeable `missingRequiredSourceFileIds` remain or the strict round cap is hit, the best-effort snapshot may remain installed but the file must not be treated as strict-ready
   - best-effort proactive warm-up is scoped to the currently active file:
@@ -321,6 +327,7 @@ Activation:
   - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
   - when a precise snapshot is applied for a non-current file, the runtime must still invalidate that file's semantic-token cache entry so a later tab/file switch cannot reuse stale fast tokens before its user-visible recompute finishes
   - diagnostics publication must not directly own current-file inactive-range repaint; marker publication and visible preprocess presentation are separate lanes
+  - diagnostics cache freshness for configured project state must follow the installed project snapshot id, not a separate worker-local diagnostics revision counter; hydration/configure churn alone must not invalidate diagnostics before a materially different semantic snapshot is installed
   - architecture contract:
     - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
     - a separate background worker computes precise composite preprocess snapshots

@@ -94,9 +94,11 @@ status: ready
   - workspace dialogs and the loading popup stack now share the same restrained VS-dark panel styling direction
   - virtual workspace payload reads used by bridge/static snapshot flows now prefer live Monaco source, then session snapshot, then persisted workspace state
   - workspace `.shader` host bridge context, semantic highlighting, preprocess truth, and diagnostics now stay aligned on the same worker-owned request-context / merged-semantic-context / `publishDiagnostics` path
-  - visible staged semantic-token packages are now hardened against project reconfigure drift:
-    - `PreparedVisiblePreprocessPresentation` now carries `projectConfigEpoch`
-    - Monaco prepared-token consumption must reject staged visible packages once `projectConfigEpoch` changes before they are consumed, so weaker pre-hydration semantic tokens cannot survive a later project-symbol/config refresh
+  - visible semantic invalidation is now moving off coarse project configure epochs and onto installed semantic inputs:
+    - project hydration now installs a `projectSemanticSnapshotId`, and visible semantic work keys off that installed snapshot instead of treating every configure transition as an immediate semantic restart
+    - `PreparedVisiblePreprocessPresentation` and current visible semantic requests now carry `semanticEnvironmentSignature` rather than `projectConfigEpoch`
+    - current visible fast semantic requests no longer start while semantic worker config is in flight, and they also wait until the first project snapshot is installed or hydration has definitively failed before opening a final-grade visible semantic lane
+    - interactive staleness for hover/completion/signature sessions now uses semantic-environment signatures instead of raw `projectConfigEpoch`
 - Canonical runtime specs are now reorganized around the recent runtime ownership boundaries instead of pure changelog accumulation:
   - `SPEC_INDEX.md` now acts as a real reader entrypoint with question-based spec routing and recommended reading order
   - Shader Viewer runtime docs are now intentionally split between:
@@ -133,6 +135,15 @@ status: ready
   - `Disable Symbol Cache` now bypasses Cache API reads/writes plus hydration-checkpoint reads/writes without deleting existing cache contents, and project-symbol hydration can be retriggered under the new policy
   - `Disable Highlight Cache` now bypasses persisted precise-preprocess snapshot reads/writes in both workers without deleting existing IndexedDB contents, clears transient highlight-analysis state, and resyncs the active file under the new policy
   - debug-setting ownership now lives under `bootstrap/settings-debug.ts`, while the general-tab debug controls stay part of the stable layout/settings/bootstrap facades
+- Shared semantic pipeline redesign is now in progress on the invalidation/orchestration layer:
+  - `bootstrap/semantic-environment.ts` now defines `ProjectSnapshotId`, provisional/stable semantic environments, and semantic-environment signature comparison helpers
+  - `project-symbol-hydration-controller.ts` now installs/restores explicit semantic project snapshots instead of exposing hydration progress only through coarse project configure revisions
+  - `preprocess-presentation-controller.ts` now gates current visible semantic requests through semantic environments and keeps fast-visible vs commit-visible work on one presentation-owned lane
+  - `configureProject` now carries the installed `projectSnapshotId` through the internal LS protocol into worker project state instead of relying on worker-local coarse project revisions alone
+  - `worker/index-store.ts` now stores the installed project snapshot id as part of configured project state, so worker-owned consumers can reason about the same installed semantic project snapshot as the main thread
+  - `worker/diagnostics-controller.ts` now keys diagnostics cache freshness to the installed project snapshot id instead of a worker-local `diagnosticsProjectRevision`, so hydration start/configure churn alone no longer forces broad diagnostics invalidation
+  - `semanticWorkerConfigInFlight` now covers `configureProject` itself as well as visible semantic request staging, so current visible semantic work does not restart while the worker is still moving toward the next installed semantic snapshot
+  - `projectConfigEpoch` remains available as a broad bootstrap/config revision counter, but semantic consumers are being migrated away from using it as the main invalidation contract
 - Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
   - highlight settings popover is now split into `일반` and `분석기` tabs
   - the session-initial detailed-settings default now opens on `분석기`, while later reopen still preserves the user's current in-memory tab selection and `설정 초기화` returns to `분석기`
@@ -476,12 +487,12 @@ status: ready
   - the canonical current-file request key is now `semantic-tokens:${fileId}` for both fast-visible and commit-visible phases, so stale-drop / supersede behavior collapses them onto one owner lane
   - `monaco-provider-registry.ts` now consumes prepared visible packages first and otherwise awaits that shared visible semantic promise for the current file; only non-current files still open direct provider-owned semantic-token requests
   - this removes the old duplicated `visible-semantic-tokens:${fileId}` lane and prevents provider-vs-presentation semantic work from racing or wasting time through separate request keys
-- Fresh ACES trace after that ownership unification shows the remaining dominant visible semantic waste is now `project symbol hydration / projectConfigEpoch` churn rather than duplicated provider lanes:
-  - the first fast-visible semantic request starts on `projectConfigEpoch: 2` at about `7.2s`
-  - initial project-symbol hydration begins at about `7.24s`, loads by about `7.83s`, and configures project state until `projectConfigEpoch` reaches `4` at about `13.65s`
-  - the current visible semantic request is therefore already stale before strict-ready convergence finishes, and it later restarts at about `62.42s` specifically because of `project-config-epoch-changed`
-  - the final strict visible semantic commit still spends about `30.2s` in semantic preparation after that restart, but the wasted earlier fast-visible lane means the remaining ACES cost is not yet a hard lower bound of the current accuracy-preserving architecture
-  - the next evidence-ready optimization target is therefore `projectConfigEpoch` stabilization / invalidation scope for current visible semantic requests, not another consumer-local semantic-token micro-cache cut
+- Fresh ACES trace after semantic-token ownership unification showed the remaining dominant visible semantic waste was hydration/config churn rather than duplicated provider lanes.
+- That observation is now being addressed by the new semantic-environment slice:
+  - current visible semantic work is keyed by installed project snapshots and semantic-environment signatures instead of raw project configure epochs
+  - current visible fast semantic requests stay suppressed until the first semantic project snapshot is installed (or hydration definitively fails), so the runtime avoids starting a final-grade visible semantic lane that is structurally about to be invalidated
+  - worker `configureProject` now receives the installed `projectSnapshotId`, and worker diagnostics cache freshness is keyed to that installed snapshot instead of a coarse worker-local diagnostics revision
+  - the next evidence-ready measurement target is therefore the post-redesign ACES baseline, not another consumer-local semantic-token micro-cache cut
 
 ## Next Execution Point
 
@@ -491,7 +502,9 @@ status: ready
 2. Choose the next real structural/runtime-quality tranche from the remaining deferred backlog:
    - post-hardening symbol-identity reassessment
    - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
-   - a project-symbol-hydration / `projectConfigEpoch` stabilization tranche for current visible semantic requests if ACES-class latency remains worth reducing without weakening semantic truth
+   - continue the shared semantic-pipeline redesign into:
+     - fresh ACES baseline measurement on the installed-project-snapshot / diagnostics-snapshot-id model
+     - remaining diagnostics and interactive invalidation paths only if that fresh baseline still shows materially wasted churn
 3. Keep the stable public contracts unchanged while that next tranche is selected:
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact

@@ -5,17 +5,30 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
-- Instrumented `project symbol hydration / projectConfigEpoch` against the current visible semantic-token request and measured the remaining ACES hot path objectively:
-  - added trace ownership around project configure epoch bumps and visible semantic-request restart/drop reasons
-  - confirmed the current visible-file duplicated semantic lane is gone, but ACES still restarts the fast-visible semantic request because hydration/configure moves `projectConfigEpoch` from `2` to `4` while that request is in flight
-  - fresh ACES trace showed:
-    - fast-visible semantic request start at about `7.2s`
-    - project-symbol hydration start at about `7.24s`
-    - project-symbol configure success / epoch `4` at about `13.65s`
-    - strict-ready root convergence at about `62.42s`
-    - immediate visible semantic-request restart with reason `project-config-epoch-changed`
-    - final visible semantic-ready at about `92.59s` with about `30.2s` spent in the final semantic phase
-  - objective result: the duplicated provider lane is no longer the dominant waste; the next evidence-ready optimization target is hydration/config stabilization for current visible semantic requests, not another small semantic-token consumer cache cut
+- Landed the next shared semantic-pipeline invalidation slice into worker project/diagnostics ownership:
+  - internal `configureProject` protocol payloads now carry `projectSnapshotId`, so the worker sees the same installed semantic project snapshot identity as the main thread instead of inferring broad churn from configure timing alone
+  - `worker/index-store.ts` now stores that installed project snapshot id as part of configured project state
+  - `worker/diagnostics-controller.ts` now keys diagnostics cache freshness to the installed project snapshot id and removes the separate worker-local `diagnosticsProjectRevision` invalidation path
+  - `bootstrap.ts` now treats `configureProject(...)` as part of `semanticWorkerConfigInFlight`, so current visible semantic work does not restart while the worker is still moving toward the next installed semantic snapshot
+  - this keeps the shared semantic-pipeline redesign moving in the same direction as the earlier visible semantic-environment slice: hydration/config churn should only matter after a materially different installed semantic snapshot exists
+  - validation:
+    - `node tools/checks/check-intellisense-v2.mjs`
+    - `node tools/checks/check-ls-worker.mjs`
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `pnpm build`
+    - `pnpm exec astro check` (`0 errors`, `0 warnings`, hints only)
+
+- Landed the first bounded slice of the shared semantic-pipeline redesign:
+  - added `bootstrap/semantic-environment.ts` and introduced `ProjectSnapshotId`, provisional/stable semantic environments, and `SemanticEnvironmentSignature`
+  - current visible semantic requests, prepared visible semantic packages, and interactive progressive-session staleness now key off semantic-environment signatures instead of raw `projectConfigEpoch`
+  - `project-symbol-hydration-controller.ts` now installs/restores an explicit `projectSemanticSnapshotId`, so semantic consumers depend on installed project snapshots rather than hydration-in-flight churn
+  - `preprocess-presentation-controller.ts` now suppresses current visible fast semantic requests while semantic worker config is in flight and before the first installed project snapshot exists, preventing obviously doomed pre-hydration final-grade semantic work
+  - `projectConfigEpoch` remains as a broad bootstrap/config revision counter and trace aid, but it is no longer the primary current-visible semantic invalidation contract
+  - validation:
+    - `node tools/checks/check-intellisense-v2.mjs`
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `pnpm build`
+    - `pnpm exec astro check` (`0 errors`, `0 warnings`, hints only)
 
 - Landed semantic-token hot-path tranche 4 as a current visible-file ownership cleanup instead of another query-engine micro-optimization cut:
   - `bootstrap/preprocess-presentation-controller.ts` now owns the current visible-file semantic-token request lifecycle for both open-first fast coloring and later commit-visible staging
@@ -168,10 +181,9 @@ Record future cycle results here from this point onward.
   - `tools/check-fixtures/check-intellisense-preprocess.fixture.ts` now covers type-position struct coloring across global declaration, return-type, and local declaration positions
 
 - Hardened staged visible semantic-token commits against project hydration/reconfigure drift:
-  - `PreparedVisiblePreprocessPresentation` now carries `projectConfigEpoch`
-  - `bootstrap/preprocess-presentation-controller.ts` now stamps staged visible semantic-token packages with the current project epoch and drops them if the epoch changes before commit
-  - `bootstrap/monaco-provider-registry.ts` now rejects prepared semantic-token packages once `projectConfigEpoch` changes before provider consumption, so weaker pre-hydration/pre-reconfigure staged tokens cannot survive a later project-symbol refresh
-  - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, and the source checker so this staged semantic-token stale-drop rule is canonical
+  - initial hardening keyed staged visible semantic-token packages to `projectConfigEpoch`
+  - that coarse rule is now superseded by the semantic-environment redesign above, which keys prepared visible semantic packages and current visible semantic requests to installed project snapshots plus `semanticEnvironmentSignature`
+  - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, and the source checker so the semantic-environment-based stale-drop rule is canonical
 
 - Centralized visible current-file preprocess presentation commit ownership to remove split repaint lanes:
   - added `bootstrap/preprocess-presentation-controller.ts` as the single owner of visible-file presentation epochs, staged semantic-token/inactive-range commits, follow-up defer markers, and stale-epoch drops

@@ -28,7 +28,8 @@ export function bumpProjectConfigEpochWithTrace(
     currentFileId: state.documentState.currentFileId,
     visibleSemanticRequestFileId: requestState?.fileId || null,
     visibleSemanticRequestEpoch: requestState?.epoch ?? null,
-    visibleSemanticRequestProjectConfigEpoch: requestState?.projectConfigEpoch ?? null,
+    visibleSemanticRequestSemanticEnvironmentSignature: requestState?.semanticEnvironmentSignature ?? null,
+    visibleSemanticRequestFlavor: requestState?.requestFlavor ?? null,
     visibleSemanticRequestKind: requestState?.requestKind || null,
     ...details,
   });

@@ -5,12 +5,13 @@ import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { getTrackedModelVersion, resolveModelFileIdFromUri } from "./model-registry";
 import type { ViewerV2InteractiveMeta } from "../types";
+import { getCurrentSemanticEnvironment } from "./semantic-environment";
 
 type InteractiveRequestSnapshot = {
   fileId: string;
   requestKey: string;
   requestGeneration: number;
-  requestEpoch: number;
+  semanticEnvironmentSignature: string;
   requestVersion: number;
   requestUri: string;
 };
@@ -34,7 +35,7 @@ function captureInteractiveRequestSnapshot(
     fileId,
     requestKey,
     requestGeneration,
-    requestEpoch: state.projectConfigEpoch,
+    semanticEnvironmentSignature: getCurrentSemanticEnvironment(state, fileId).key,
     requestVersion: getTrackedModelVersion(state, fileId),
     requestUri: String(model?.uri || ""),
   };
@@ -46,8 +47,8 @@ function isInteractiveRequestStale(
 ): boolean {
   const currentVersion = getTrackedModelVersion(state, snapshot.fileId);
   const currentFileIdByUri = resolveModelFileIdFromUri(state, snapshot.requestUri) || snapshot.fileId;
-  return state.projectConfigInFlight
-    || snapshot.requestEpoch !== state.projectConfigEpoch
+  return state.semanticWorkerConfigInFlight
+    || snapshot.semanticEnvironmentSignature !== getCurrentSemanticEnvironment(state, snapshot.fileId).key
     || snapshot.requestVersion !== currentVersion
     || currentFileIdByUri !== snapshot.fileId
     || state.lsClient.getLatestGeneration(snapshot.requestKey) !== snapshot.requestGeneration;

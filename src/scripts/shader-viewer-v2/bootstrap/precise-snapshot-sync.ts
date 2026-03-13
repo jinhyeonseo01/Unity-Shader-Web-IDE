@@ -830,6 +830,7 @@ export function createPreciseSnapshotSyncController(
     callbacks.clearAllInactiveBranchRangeDecorations();
     clearAllInteractiveOverlayState(state);
     state.projectConfigInFlight = true;
+    state.semanticWorkerConfigInFlight = true;
     bumpProjectConfigEpochWithTrace(state, "begin", "highlight-analysis-mode-sync", {
       preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
       progressToken: options?.progressToken || null,
@@ -847,6 +848,7 @@ export function createPreciseSnapshotSyncController(
       ]);
     } finally {
       state.projectConfigInFlight = false;
+      state.semanticWorkerConfigInFlight = false;
       bumpProjectConfigEpochWithTrace(state, "end", "highlight-analysis-mode-sync", {
         preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
         progressToken: options?.progressToken || null,
@@ -883,6 +885,7 @@ export function createPreciseSnapshotSyncController(
     callbacks.clearAllInactiveBranchRangeDecorations();
     clearAllInteractiveOverlayState(state);
     state.projectConfigInFlight = true;
+    state.semanticWorkerConfigInFlight = true;
     bumpProjectConfigEpochWithTrace(state, "begin", "external-macro-sync", {
       enabledMacroCount: getEnabledHighlightMacroList(state).length,
       progressToken: options?.progressToken || null,
@@ -900,6 +903,7 @@ export function createPreciseSnapshotSyncController(
       ]);
     } finally {
       state.projectConfigInFlight = false;
+      state.semanticWorkerConfigInFlight = false;
       bumpProjectConfigEpochWithTrace(state, "end", "external-macro-sync", {
         enabledMacroCount: getEnabledHighlightMacroList(state).length,
         progressToken: options?.progressToken || null,

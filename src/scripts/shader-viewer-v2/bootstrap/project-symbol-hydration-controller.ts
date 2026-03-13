@@ -7,6 +7,7 @@ import { PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS, PROJECT_SYMBOL_HYDRATION_ID
 import type { ProjectConfigEpochReason } from "./project-config-epoch";
 import type { RuntimeState } from "./runtime-state";
 import { traceRuntime, traceRuntimeError } from "../runtime-trace";
+import { buildProjectSymbolSnapshotId } from "./semantic-environment";
 
 type TextFn = (
   state: RuntimeState,
@@ -23,6 +24,7 @@ export type ProjectSymbolHydrationControllerDeps = {
     state: RuntimeState,
     payload: Pick<ViewerV2LoadedProjectSymbols, "domains" | "types" | "bindings">,
     reason: ProjectConfigEpochReason,
+    projectSnapshotId: string | null,
   ) => Promise<void>;
   syncProjectSymbolUiState: (state: RuntimeState) => void;
   refreshSemanticTokensForActiveModel: () => void;
@@ -43,6 +45,7 @@ export type ProjectSymbolHydrationController = {
 };
 
 type InstalledProjectSymbolSnapshot = {
+  snapshotId: string;
   loaded: ViewerV2LoadedProjectSymbols;
 };
 
@@ -85,6 +88,7 @@ function applyProjectIndexEntries(
 function installHydratedProjectSymbols(
   state: RuntimeState,
   loaded: ViewerV2LoadedProjectSymbols,
+  snapshotId: string,
 ): void {
   state.projectSymbolsReady = true;
   state.projectSymbolsFailed = false;
@@ -95,6 +99,7 @@ function installHydratedProjectSymbols(
   state.projectSymbolCount = loaded.symbolCount;
   state.projectReferenceCount = loaded.referenceCount;
   state.projectChunkCount = loaded.chunkCount;
+  state.projectSemanticSnapshotId = snapshotId;
   applyProjectIndexEntries(
     state,
     buildProjectIndexEntriesFromDomains(loaded.domains, {
@@ -110,6 +115,7 @@ function clearInstalledProjectSymbols(state: RuntimeState): void {
   state.projectSymbolCount = 0;
   state.projectReferenceCount = 0;
   state.projectChunkCount = 0;
+  state.projectSemanticSnapshotId = null;
   applyProjectIndexEntries(state, []);
 }
 
@@ -124,8 +130,10 @@ async function tryRestoreInstalledProjectSymbols(
       domains: installedSnapshot.loaded.domains,
       types: installedSnapshot.loaded.types,
       bindings: installedSnapshot.loaded.bindings,
-    }, "project-symbol-restore");
+    }, "project-symbol-restore", installedSnapshot.snapshotId);
+    state.projectSemanticSnapshotId = installedSnapshot.snapshotId;
     traceRuntime("bootstrap", "project-symbol-configure-restore-success", {
+      snapshotId: installedSnapshot.snapshotId,
       symbolCount: installedSnapshot.loaded.symbolCount,
       referenceCount: installedSnapshot.loaded.referenceCount,
     });
@@ -211,8 +219,10 @@ export function createProjectSymbolHydrationController(
     }
 
     try {
+      const snapshotId = buildProjectSymbolSnapshotId(loaded);
       traceRuntime("bootstrap", "project-symbol-configure-start", {
         refreshMode: hadInstalledSymbols ? "refresh" : "initial",
+        snapshotId,
         symbolCount: loaded.symbolCount,
         referenceCount: loaded.referenceCount,
         chunkCount: loaded.chunkCount,
@@ -222,14 +232,38 @@ export function createProjectSymbolHydrationController(
         domains: loaded.domains,
         types: loaded.types,
         bindings: loaded.bindings,
-      }, "project-symbol-hydration");
+      }, "project-symbol-hydration", snapshotId);
       traceRuntime("bootstrap", "project-symbol-configure-success", {
         refreshMode: hadInstalledSymbols ? "refresh" : "initial",
+        snapshotId,
         symbolCount: loaded.symbolCount,
         referenceCount: loaded.referenceCount,
         chunkCount: loaded.chunkCount,
         currentProjectConfigEpoch: state.projectConfigEpoch,
       });
+      installHydratedProjectSymbols(state, loaded, snapshotId);
+      installedSnapshot = { snapshotId, loaded };
+      deps.removeProjectSymbolsLoadingPopup(state);
+      deps.syncProjectSymbolUiState(state);
+      traceRuntime("bootstrap", "project-symbol-install-success", {
+        snapshotId,
+        symbolCount: loaded.symbolCount,
+        referenceCount: loaded.referenceCount,
+        chunkCount: loaded.chunkCount,
+      });
+
+      const sourceLabel = loaded.source === "schema-4.0"
+        ? deps.text(state, "status.symbol.source.chunks", { count: loaded.chunkCount })
+        : loaded.source;
+      deps.setStatus(state, deps.text(state, "status.symbol.ready", {
+        symbolCount: loaded.symbolCount,
+        referenceCount: loaded.referenceCount,
+        sourceLabel,
+      }));
+      window.requestAnimationFrame(() => {
+        deps.refreshSemanticTokensForActiveModel();
+      });
+      deps.scheduleActiveFileStatusRefresh(state, 1400);
     } catch (error) {
       traceRuntimeError("bootstrap", "project-symbol-configure-failed", error, {
         refreshMode: hadInstalledSymbols ? "refresh" : "initial",
@@ -248,29 +282,6 @@ export function createProjectSymbolHydrationController(
       });
       return;
     }
-
-    installHydratedProjectSymbols(state, loaded);
-    installedSnapshot = { loaded };
-    deps.removeProjectSymbolsLoadingPopup(state);
-    deps.syncProjectSymbolUiState(state);
-    traceRuntime("bootstrap", "project-symbol-install-success", {
-      symbolCount: loaded.symbolCount,
-      referenceCount: loaded.referenceCount,
-      chunkCount: loaded.chunkCount,
-    });
-
-    const sourceLabel = loaded.source === "schema-4.0"
-      ? deps.text(state, "status.symbol.source.chunks", { count: loaded.chunkCount })
-      : loaded.source;
-    deps.setStatus(state, deps.text(state, "status.symbol.ready", {
-      symbolCount: loaded.symbolCount,
-      referenceCount: loaded.referenceCount,
-      sourceLabel,
-    }));
-    window.requestAnimationFrame(() => {
-      deps.refreshSemanticTokensForActiveModel();
-    });
-    deps.scheduleActiveFileStatusRefresh(state, 1400);
   }
 
   async function requestProjectSymbolHydration(): Promise<void> {
