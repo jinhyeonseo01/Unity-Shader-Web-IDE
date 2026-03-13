@@ -5,6 +5,22 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Replaced fragmented bridge-ambiguity definition fallbacks with one worker-owned safe bridge query shared by strict `F12` and `Shift+F12`:
+  - `strict-navigation-readiness.ts` now centralizes bridge ambiguity safe-query eligibility and splits trace-only veto detail into `bridge-warming` vs `bridge-ambiguous`
+  - `strict-navigation-controller.ts` no longer re-implements worker visibility semantics through root-context include-closure filters plus same-file-only filters; it now issues at most one precise `bridgeSafetyMode: "safe-under-bridge-ambiguity"` query under the current overlay when root precise is already strict-complete but bridge readiness alone is blocking
+  - `monaco-provider-registry.ts` now routes strict references through the same controller path, so definition and references share one bridge-ambiguity fallback policy instead of diverging
+  - this restores bridge ancestor prefix-visible cases like `UNITY_PREV_MATRIX_M` in `<CORE>/ShaderLibrary/SpaceTransforms.hlsl` without regressing the newer `GetWorldToViewMatrix()` and same-file local `F12` fixes
+
+- Moved bridge-ambiguity safety ownership into the worker semantic visibility pipeline so controller logic stops second-guessing symbol provenance:
+  - `worker/semantic/request-context.ts` now keeps `baseIncludeTargets` and overlay-only reachable-file membership separate instead of flattening them into one visibility bucket
+  - `worker/semantic/symbol-visibility.ts` now classifies symbols as `current-file`, `base-include-visible`, `bridge-ancestor-prefix-visible`, `overlay-only`, or `builtin`, and exposes the safe-under-bridge-ambiguity predicate from that shared provenance model
+  - `worker/semantic/interactive-query-session.ts`, `worker/resolver/definition-resolver.ts`, and `worker/resolver/reference-resolver.ts` now accept an internal query safety mode so bridge ambiguity filtering happens before primary-target selection and overload ranking, not as a later main-thread file filter
+  - `worker/ls-worker-router.ts` now forwards the internal bridge safety hint and traces it, while runtime traces now show whether a safe bridge query returned accepted results or an `unsafe-result`
+
+- Updated the canonical checks/specs to lock the worker-owned bridge visibility contract:
+  - `tools/check-intellisense-v2/checks-runtime-contracts.mjs` now expects the single safe-query path plus worker-owned provenance filtering instead of the older root-context/local bypass pair
+  - `INTELLISENSE_V2_SPEC.md`, `CURRENT_PLAN.md`, and `DECISIONS.md` now document that bridge ambiguity safety is determined by worker visibility provenance, not main-thread raw `fileId` filtering
+
 - Refactored strict navigation readiness ownership so the recent `F12` edge-case fixes do not stay fragmented across unrelated bootstrap files:
   - added `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts` as the single owner of strict root gate evaluation, veto tracing, and same-file local-definition bridge-bypass eligibility
   - `interactive-accuracy-router.ts` now reads strict root gate decisions through that helper, while `strict-navigation-controller.ts` now asks the same helper whether a local same-file bridge-ambiguity bypass is even eligible before probing definitions

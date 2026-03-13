@@ -25,7 +25,10 @@ export async function resolveSignatureHelp(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
-  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
+  options?: {
+    analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+    bridgeSafetyMode?: "safe-under-bridge-ambiguity" | null;
+  },
 ): Promise<ViewerV2SignatureHelp | null> {
   control?.throwIfCanceled("signature:start");
   const engine = await createQueryEngine(store, fileId, {

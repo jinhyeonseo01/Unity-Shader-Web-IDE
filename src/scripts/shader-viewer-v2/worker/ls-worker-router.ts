@@ -1,5 +1,6 @@
 import type {
   LSAnyRequest,
+  LSInteractiveAccuracyHint,
   LSCancelRequest,
   LSErrorResponse,
   LSMapResponse,
@@ -36,6 +37,7 @@ import { createRequestControl, isRequestCancelledError, type RequestControl } fr
 
 type InteractiveProviderOptions = {
   analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+  bridgeSafetyMode?: "safe-under-bridge-ambiguity" | null;
 };
 
 type InteractiveProviderDeps = {
@@ -156,10 +158,13 @@ export function createLsWorkerRouter(
   }
 
   function resolveInteractiveProviderOptions(
-    payload: { interactiveAccuracy?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null } | null },
+    payload: { interactiveAccuracy?: LSInteractiveAccuracyHint | null },
   ): InteractiveProviderOptions {
     return {
       analysisOverlay: payload.interactiveAccuracy?.analysisOverlay || null,
+      bridgeSafetyMode: payload.interactiveAccuracy?.bridgeSafetyMode === "safe-under-bridge-ambiguity"
+        ? "safe-under-bridge-ambiguity"
+        : null,
     };
   }
 
@@ -196,7 +201,10 @@ export function createLsWorkerRouter(
       fileId?: unknown;
       position?: unknown;
       documentSnapshot?: { version?: unknown; source?: unknown } | null;
-      interactiveAccuracy?: { analysisOverlay?: { extraReachableFileIds?: unknown[]; extraMacros?: unknown[] } | null } | null;
+      interactiveAccuracy?: {
+        analysisOverlay?: { extraReachableFileIds?: unknown[]; extraMacros?: unknown[] } | null;
+        bridgeSafetyMode?: unknown;
+      } | null;
     };
     const startTime = performance.now();
     activeRequests.set(message.id, { canceled: false });
@@ -216,6 +224,9 @@ export function createLsWorkerRouter(
           overlayMacroCount: Array.isArray(payload.interactiveAccuracy?.analysisOverlay?.extraMacros)
             ? payload.interactiveAccuracy?.analysisOverlay?.extraMacros?.length || 0
             : 0,
+          bridgeSafetyMode: payload.interactiveAccuracy?.bridgeSafetyMode === "safe-under-bridge-ambiguity"
+            ? "safe-under-bridge-ambiguity"
+            : null,
         });
       }
       if ("documentSnapshot" in message.payload) {

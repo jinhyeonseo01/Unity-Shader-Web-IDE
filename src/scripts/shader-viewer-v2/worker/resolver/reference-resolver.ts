@@ -1,7 +1,9 @@
 import type { ViewerV2AnalysisContextOverlay, ViewerV2Location, ViewerV2Reference } from "../../types";
+import { traceRuntime } from "../../runtime-trace";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
+import { getSymbolVisibilityProvenance } from "../semantic/symbol-visibility";
 
 function referencesToLocations(references: ViewerV2Reference[]): ViewerV2Location[] {
   return references.map((ref) => {
@@ -54,20 +56,54 @@ export async function resolveReferences(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
-  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
+  options?: {
+    analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+    bridgeSafetyMode?: "safe-under-bridge-ambiguity" | null;
+  },
 ): Promise<ViewerV2Location[]> {
+  const startTime = performance.now();
   control?.throwIfCanceled("references:start");
   const engine = await createQueryEngine(store, fileId, {
     control,
     analysisOverlay: options?.analysisOverlay || null,
+    querySafetyMode: options?.bridgeSafetyMode === "safe-under-bridge-ambiguity"
+      ? "safe-under-bridge-ambiguity"
+      : "default",
   });
-  if (!engine) return [];
+  if (!engine) {
+    traceRuntime("ls-worker", "references-resolver", {
+      fileId,
+      position,
+      querySafetyMode: options?.bridgeSafetyMode || null,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      result: "missing-engine",
+    });
+    return [];
+  }
   await control?.yieldCheckpoint("references:engine-ready");
   const context = engine.getContext(position);
-  if (context.kind === "Comment") return [];
+  if (context.kind === "Comment") {
+    traceRuntime("ls-worker", "references-resolver", {
+      fileId,
+      position,
+      querySafetyMode: engine.querySafetyMode,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      result: "comment-context",
+    });
+    return [];
+  }
 
   const primary = engine.resolvePrimaryTargetAtPosition(position, engine.getWord(position)?.word);
-  if (primary.kind !== "symbol") return [];
+  if (primary.kind !== "symbol") {
+    traceRuntime("ls-worker", "references-resolver", {
+      fileId,
+      position,
+      querySafetyMode: engine.querySafetyMode,
+      totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+      result: primary.kind === "include-target" ? "include-target" : "no-candidates",
+    });
+    return [];
+  }
   const symbol = primary.symbol;
   await control?.yieldCheckpoint("references:context-ready");
 
@@ -100,7 +136,7 @@ export async function resolveReferences(
     .filter(refMatches)
     .filter((ref) => !openFileIds.has(ref.fileId));
   await control?.yieldCheckpoint("references:collected");
-  return dedupeLocations(
+  const locations = dedupeLocations(
     referencesToLocations(
       dedupeReferences([
         ...currentDocRefs,
@@ -110,4 +146,16 @@ export async function resolveReferences(
       ]),
     ),
   ).slice(0, 400);
+  traceRuntime("ls-worker", "references-resolver", {
+    fileId,
+    position,
+    querySafetyMode: engine.querySafetyMode,
+    primaryProvenance: getSymbolVisibilityProvenance(symbol, engine.requestContext),
+    provenanceSummary: engine.summarizeVisibilityProvenance(primary.candidates),
+    candidateCount: primary.candidates.length,
+    locationCount: locations.length,
+    totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+    result: "ok",
+  });
+  return locations;
 }

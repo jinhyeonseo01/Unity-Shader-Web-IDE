@@ -12,8 +12,7 @@ import type {
   MonacoCancellationTokenLike,
 } from "./preprocess-analysis-types";
 import {
-  resolveRootContextDefinitionBridgeBypassPlan,
-  resolveSameFileDefinitionBridgeBypassPlan,
+  resolveBridgeAmbiguitySafeQueryPlan,
 } from "./strict-navigation-readiness";
 
 const STRICT_NAVIGATION_NOT_READY_REPLAY_DELAY_MS = 240;
@@ -235,6 +234,60 @@ export function createStrictNavigationController(
     return decision;
   }
 
+  async function tryResolveLocationsUnderBridgeAmbiguity(
+    kind: Extract<InteractiveAccuracyKind, "definition" | "references">,
+    method: "getDefinitions" | "getReferences",
+    model: any,
+    fileId: string,
+    position: { lineNumber: number; column: number },
+    token: MonacoCancellationTokenLike | null | undefined,
+    requestKey: string,
+  ): Promise<ViewerV2Location[] | null> {
+    const safeQueryPlan = resolveBridgeAmbiguitySafeQueryPlan(state, fileId, {
+      cancelled: deps.requestExecutor.isCancellationRequested(token),
+    });
+    if (!safeQueryPlan.allowed) {
+      return null;
+    }
+    const safeAccuracy = buildPreciseSeedAccuracy(safeQueryPlan.analysisOverlay);
+    const safeRequestKey = `${requestKey}:bridge-safe`;
+    deps.requestExecutor.traceInteractiveAccuracy(method, "decision", fileId, safeAccuracy.meta, {
+      requestKey: safeRequestKey,
+      safeBridgeQuery: true,
+      bridgeReason: safeQueryPlan.bridgeVetoDetail,
+    });
+    const response = await deps.requestExecutor.requestInteractiveLs(model, safeRequestKey, method, {
+      fileId,
+      position: deps.requestExecutor.toWorkerPosition(position),
+      interactiveAccuracy: {
+        ...safeAccuracy.meta,
+        analysisOverlay: safeQueryPlan.analysisOverlay || null,
+        bridgeSafetyMode: "safe-under-bridge-ambiguity",
+      },
+    }, token);
+    if (!response) {
+      return null;
+    }
+    deps.requestExecutor.traceInteractiveAccuracy(method, "response", fileId, response.meta, {
+      requestKey: safeRequestKey,
+      count: response.locations.length,
+      safeBridgeQuery: true,
+      bridgeReason: safeQueryPlan.bridgeVetoDetail,
+    });
+    traceRuntime("monaco", "strict-navigation-safe-bridge-query", {
+      kind,
+      fileId,
+      requestKey: safeRequestKey,
+      line: position.lineNumber,
+      col: position.column,
+      count: response.locations.length,
+      result: response.locations.length > 0 ? "ok" : "unsafe-result",
+      bridgeReason: safeQueryPlan.bridgeVetoDetail,
+      overlaySignature: safeQueryPlan.overlaySignature,
+    });
+    return response.locations;
+  }
+
   async function resolveDefinitionLocationsAtPosition(
     model: any,
     fileId: string,
@@ -258,7 +311,9 @@ export function createStrictNavigationController(
       requestKey,
     );
     if (!accuracy.proceed) {
-      const bridgeBypassLocations = await tryResolveDefinitionUnderBridgeAmbiguity(
+      const bridgeBypassLocations = await tryResolveLocationsUnderBridgeAmbiguity(
+        "definition",
+        "getDefinitions",
         model,
         fileId,
         position,
@@ -266,6 +321,16 @@ export function createStrictNavigationController(
         requestKey,
       );
       if (bridgeBypassLocations) {
+        traceRuntime("monaco", "definition-resolved", {
+          source,
+          fileId,
+          line: position.lineNumber,
+          col: position.column,
+          count: bridgeBypassLocations.length,
+          fallbackReason: accuracy.meta.fallbackReason || null,
+          safeBridgeQuery: true,
+          totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+        });
         return bridgeBypassLocations;
       }
       deps.requestExecutor.traceInteractiveAccuracy("getDefinitions", "blocked", fileId, accuracy.meta, {
@@ -301,76 +366,89 @@ export function createStrictNavigationController(
       col: position.column,
       count: response.locations.length,
       fallbackReason: response.meta.fallbackReason || null,
+      safeBridgeQuery: false,
       totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
     });
     return response.locations;
   }
 
-  async function tryResolveDefinitionUnderBridgeAmbiguity(
+  async function resolveReferenceLocationsAtPosition(
     model: any,
     fileId: string,
     position: { lineNumber: number; column: number },
-    token: MonacoCancellationTokenLike | null | undefined,
-    requestKey: string,
-  ): Promise<ViewerV2Location[] | null> {
-    const rootContextBypassPlan = resolveRootContextDefinitionBridgeBypassPlan(state, fileId, {
-      cancelled: deps.requestExecutor.isCancellationRequested(token),
-    });
-    if (rootContextBypassPlan.allowed) {
-      const response = await deps.requestExecutor.requestInteractiveLs(model, `${requestKey}:bridge-root-context`, "getDefinitions", {
+    options?: {
+      cancelToken?: MonacoCancellationTokenLike | null;
+      requestKey?: string;
+    },
+  ): Promise<ViewerV2Location[]> {
+    const startedAt = performance.now();
+    const cancelToken = options?.cancelToken || null;
+    const requestKey = options?.requestKey || `references:${fileId}`;
+    const accuracy = await resolveStrictNavigationAccuracy(
+      "references",
+      model,
+      fileId,
+      position,
+      cancelToken,
+      requestKey,
+    );
+    if (!accuracy.proceed) {
+      const bridgeBypassLocations = await tryResolveLocationsUnderBridgeAmbiguity(
+        "references",
+        "getReferences",
+        model,
         fileId,
-        position: deps.requestExecutor.toWorkerPosition(position),
-        interactiveAccuracy: {
-          ...buildPreciseSeedAccuracy(null).meta,
-          analysisOverlay: null,
-        },
-      }, token);
-      if (response && response.locations.length > 0) {
-        const allowedFileIds = new Set(rootContextBypassPlan.allowedFileIds);
-        const rootContextLocations = response.locations.filter((location) => allowedFileIds.has(String(location.fileId || "").trim()));
-        if (rootContextLocations.length > 0 && rootContextLocations.length === response.locations.length) {
-          traceRuntime("monaco", "strict-navigation-root-bridge-bypass", {
-            fileId,
-            requestKey,
-            line: position.lineNumber,
-            col: position.column,
-            count: rootContextLocations.length,
-            allowedFileCount: rootContextBypassPlan.allowedFileIds.length,
-          });
-          return rootContextLocations;
-        }
+        position,
+        cancelToken,
+        requestKey,
+      );
+      if (bridgeBypassLocations) {
+        traceRuntime("monaco", "references-resolved", {
+          fileId,
+          line: position.lineNumber,
+          col: position.column,
+          requestKey,
+          count: bridgeBypassLocations.length,
+          fallbackReason: accuracy.meta.fallbackReason || null,
+          safeBridgeQuery: true,
+          totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
+        });
+        return bridgeBypassLocations;
       }
+      deps.requestExecutor.traceInteractiveAccuracy("getReferences", "blocked", fileId, accuracy.meta, {
+        requestKey,
+      });
+      return [];
     }
-    const bypassPlan = resolveSameFileDefinitionBridgeBypassPlan(state, fileId, {
-      cancelled: deps.requestExecutor.isCancellationRequested(token),
+    deps.requestExecutor.traceInteractiveAccuracy("getReferences", "decision", fileId, accuracy.meta, {
+      requestKey,
     });
-    if (!bypassPlan.allowed) {
-      return null;
-    }
-    const response = await deps.requestExecutor.requestInteractiveLs(model, `${requestKey}:bridge-local`, "getDefinitions", {
+    const response = await deps.requestExecutor.requestInteractiveLs(model, requestKey, "getReferences", {
       fileId,
       position: deps.requestExecutor.toWorkerPosition(position),
       interactiveAccuracy: {
-        ...buildPreciseSeedAccuracy(bypassPlan.analysisOverlay).meta,
-        analysisOverlay: bypassPlan.analysisOverlay || null,
+        ...accuracy.meta,
+        analysisOverlay: accuracy.analysisOverlay || null,
       },
-    }, token);
-    if (!response || response.locations.length === 0) {
-      return null;
+    }, cancelToken);
+    if (!response) {
+      return [];
     }
-    const sameFileLocations = response.locations.filter((location) => String(location.fileId || "").trim() === fileId);
-    if (sameFileLocations.length === 0 || sameFileLocations.length !== response.locations.length) {
-      return null;
-    }
-    traceRuntime("monaco", "strict-navigation-local-bridge-bypass", {
-      fileId,
+    deps.requestExecutor.traceInteractiveAccuracy("getReferences", "response", fileId, response.meta, {
       requestKey,
+      count: response.locations.length,
+    });
+    traceRuntime("monaco", "references-resolved", {
+      fileId,
       line: position.lineNumber,
       col: position.column,
-      count: sameFileLocations.length,
-      overlaySignature: bypassPlan.overlaySignature,
+      requestKey,
+      count: response.locations.length,
+      fallbackReason: response.meta.fallbackReason || null,
+      safeBridgeQuery: false,
+      totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
     });
-    return sameFileLocations;
+    return response.locations;
   }
 
   async function maybeNavigateToLocation(
@@ -424,6 +502,7 @@ export function createStrictNavigationController(
     collectStrictDefinitionSeedFileIds,
     resolveStrictNavigationAccuracy,
     resolveDefinitionLocationsAtPosition,
+    resolveReferenceLocationsAtPosition,
     maybeNavigateToLocation,
     runGoToDefinitionFromEditor,
   };

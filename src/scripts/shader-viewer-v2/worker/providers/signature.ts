@@ -8,7 +8,10 @@ export async function provideSignatureHelp(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
-  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
+  options?: {
+    analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+    bridgeSafetyMode?: "safe-under-bridge-ambiguity" | null;
+  },
 ): Promise<ViewerV2SignatureHelp | null> {
   return resolveSignatureHelp(store, fileId, position, control, options);
 }

@@ -68,6 +68,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts",
   "src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts",
+  "src/scripts/shader-viewer-v2/worker/semantic/symbol-visibility.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/definition-resolver.ts",
   "src/scripts/shader-viewer-v2/worker/resolver/reference-resolver.ts",
@@ -200,6 +201,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/semantic/query-engine.ts"];
   const interactiveQuerySessionSource =
     sources["src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts"];
+  const symbolVisibilitySource =
+    sources["src/scripts/shader-viewer-v2/worker/semantic/symbol-visibility.ts"];
   const hoverResolverSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/hover-resolver.ts"];
   const definitionResolverSource =
@@ -279,26 +282,25 @@ export async function runRuntimeContractChecks(repoRoot) {
   assert(
     strictNavigationReadinessSource.includes("export function buildStrictRootPreciseDecision(")
       && strictNavigationReadinessSource.includes("resolveStrictRootPreciseGate")
-      && strictNavigationReadinessSource.includes("resolveSameFileDefinitionBridgeBypassPlan")
-      && strictNavigationReadinessSource.includes("resolveRootContextDefinitionBridgeBypassPlan")
-      && strictNavigationReadinessSource.includes("collectTransitiveIncludeTargets")
-      && strictNavigationReadinessSource.includes('reason: "bridge-not-ready"')
+      && strictNavigationReadinessSource.includes("resolveBridgeAmbiguitySafeQueryPlan")
+      && strictNavigationReadinessSource.includes('reason: gate.bridgeVetoDetail || "bridge-warming"')
+      && strictNavigationReadinessSource.includes('"bridge-warming" | "bridge-ambiguous"')
       && strictNavigationReadinessSource.includes('reason: "root-not-ready"')
       && strictNavigationReadinessSource.includes('reason: "bridge-ready"'),
-    "strict root gate and bridge-ambiguity bypass policy must stay centralized behind strict-navigation-readiness helpers",
+    "strict root gate and bridge ambiguity safe-query policy must stay centralized behind strict-navigation-readiness helpers",
   );
 
   assert(
     strictNavigationControllerSource.includes("strict-navigation-not-ready-replay")
       && strictNavigationControllerSource.includes("STRICT_NAVIGATION_NOT_READY_REPLAY_DELAY_MS = 240")
       && strictNavigationControllerSource.includes('decision.meta.fallbackReason === "not-ready"')
-      && strictNavigationControllerSource.includes("strict-navigation-root-bridge-bypass")
-      && strictNavigationControllerSource.includes("resolveRootContextDefinitionBridgeBypassPlan(state, fileId")
-      && strictNavigationControllerSource.includes("strict-navigation-local-bridge-bypass")
-      && strictNavigationControllerSource.includes("resolveSameFileDefinitionBridgeBypassPlan(state, fileId")
+      && strictNavigationControllerSource.includes("strict-navigation-safe-bridge-query")
+      && strictNavigationControllerSource.includes('bridgeSafetyMode: "safe-under-bridge-ambiguity"')
+      && strictNavigationControllerSource.includes("resolveBridgeAmbiguitySafeQueryPlan(state, fileId")
+      && strictNavigationControllerSource.includes("resolveReferenceLocationsAtPosition")
       && !strictNavigationControllerSource.includes("isStrictRootPreciseReadyForFile(state, fileId, analysisKey)")
       && !strictNavigationControllerSource.includes("isStrictAnalysisBridgeReady(state, fileId)"),
-    "strict definition/reference requests must allow one short delayed same-action replay while delegating root-context and same-file bridge-bypass policy to the shared readiness helper",
+    "strict definition/reference requests must allow one short delayed same-action replay while delegating bridge ambiguity fallback to one shared safe-query path",
   );
 
   assert(
@@ -452,12 +454,18 @@ export async function runRuntimeContractChecks(repoRoot) {
 
   assert(
     interactiveQuerySessionSource.includes("resolvePrimaryTargetAtPosition")
+      && interactiveQuerySessionSource.includes('"default" | "safe-under-bridge-ambiguity"')
+      && interactiveQuerySessionSource.includes("querySafetyMode")
+      && symbolVisibilitySource.includes("getSymbolVisibilityProvenance")
+      && symbolVisibilitySource.includes("isSymbolSafeUnderBridgeAmbiguity")
       && hoverResolverSource.includes("resolvePrimaryTargetAtPosition")
       && definitionResolverSource.includes("resolvePrimaryTargetAtPosition")
       && referenceResolverSource.includes("resolvePrimaryTargetAtPosition")
+      && definitionResolverSource.includes('querySafetyMode: options?.bridgeSafetyMode === "safe-under-bridge-ambiguity"')
+      && referenceResolverSource.includes('querySafetyMode: options?.bridgeSafetyMode === "safe-under-bridge-ambiguity"')
       && !hoverResolverSource.includes("sortHoverFallbackCandidates")
       && !referenceResolverSource.includes("resolveIdentifierCandidates(position, wordInfo?.word)[0]"),
-    "hover, definition, and references must keep using one shared primary-target selection path",
+    "hover, definition, and references must keep using one shared primary-target selection path, and bridge ambiguity safety must stay worker-owned through the shared visibility pipeline",
   );
 
   assert(

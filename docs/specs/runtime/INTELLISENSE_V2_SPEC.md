@@ -297,7 +297,7 @@ flowchart LR
    - `ensureRootPreciseReady(...)`
    - internal precise no-overlay definition seed
    - `ensureStrictInteractiveAccuracyReady(...)` with the query-shaped active-include subset inferred from that seed
-   - `strict-navigation-readiness.ts` is the single owner of strict root gate evaluation and same-file local-definition bridge-bypass eligibility; selector helpers in `preprocess-overlay-state.ts` must not re-inline that policy
+   - `strict-navigation-readiness.ts` is the single owner of strict root gate evaluation plus bridge-ambiguity safe-query eligibility; selector helpers in `preprocess-overlay-state.ts` must not re-inline that policy
 4. If enhanced accuracy mode is off, hover/completion/signature help return immediate fast-path results with `analysisRoute: "fast"` and `isFallback: false`, and no background precise upgrade is scheduled.
 5. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending.
    - strict include-subset overlay extras may stay absent until overlay readiness is reached
@@ -312,8 +312,13 @@ flowchart LR
    - strict root readiness must also honor bridge ambiguity:
      - a bridge-marked `hostProgramResolution: "ambiguous"` is not allowed to silently count as strict-ready
      - auto-inferred shared multi-block context may still feed best-effort interactive reads, but it must not count as strict-ready unless the user later resolves the block scope explicitly (`manual` or explicit `all`)
-   - definition navigation is exempt from that bridge ambiguity block when the root precise snapshot is already strict-complete and a precise no-bridge definition probe resolves entirely within the current file's base include closure (`current file + transitive include targets`); the runtime must not block `F12` targets that are already resolvable from the strict-complete root context just because the selected host bridge program scope is unresolved
-   - same-file local definition navigation remains the narrow fallback after that root-context bypass: when the no-bridge probe is insufficient, one precise definition probe under the current bridge overlay may still bypass the ambiguity block if it returns current-file locations only
+   - once root precise is already strict-complete but bridge readiness is still blocked, strict definition/references may run one worker-owned safe bridge query under the current precise overlay instead of falling back to main-thread file filtering
+   - that safe bridge query may return only worker-visible safe provenance classes:
+     - current file
+     - base include-visible (`current file + transitive include targets`)
+     - bridge ancestor prefix-visible declarations derived from `hostContext.bridgeIncludeChains`
+   - overlay-only or unresolved host-program-specific results must stay blocked under bridge ambiguity
+   - `UNITY_PREV_MATRIX_M`-style bridge ancestor prefix-visible macros and earlier same-file/base-include closure cases must all be explained by that one worker-owned visibility policy rather than separate controller-side bypass branches
    - if strict root continuation reaches no-progress or the strict round cap while `requiredSourceComplete !== true`, the runtime must block navigation instead of continuing with inaccurate strict results
 8. Hidden overlay target materialization is silent by default:
    - non-current, non-visible overlay files still update interactive-worker semantic state and overlay coverage
@@ -324,7 +329,7 @@ flowchart LR
 1. Hover/completion/signature help first ask `beginProgressiveInteractiveAccuracy(...)` for:
    - `immediateDecision`
    - optional `preciseUpgradePromise`
-2. Definition/references remain one-shot to Monaco, but their internal main-thread staging is now `root precise -> strict definition seed -> strict subset overlay`.
+2. Definition/references remain one-shot to Monaco, but their internal main-thread staging is now `root precise -> strict definition seed -> strict subset overlay`, with one extra worker-owned safe bridge query only when root precise is strict-complete and bridge readiness alone is blocking.
 3. If a progressive immediate decision is `precise`, Monaco requests the precise LS result immediately and shows the attached status overlay as `정밀 모드`.
 4. If a progressive immediate decision is `fast`, Monaco requests the fast LS result immediately, shows the attached status overlay as `더 정확한 ... 추적중`, and stores a short-lived session record keyed by kind/file/version/position.
 5. `requestInteractiveLs(...)` always attaches the live `documentSnapshot` plus the request-side `interactiveAccuracy` hint to the LS request.

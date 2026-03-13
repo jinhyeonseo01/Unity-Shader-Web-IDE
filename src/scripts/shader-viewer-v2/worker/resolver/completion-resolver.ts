@@ -267,7 +267,10 @@ export async function resolveCompletions(
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
-  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
+  options?: {
+    analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+    bridgeSafetyMode?: "safe-under-bridge-ambiguity" | null;
+  },
 ): Promise<ViewerV2CompletionItem[]> {
   control?.throwIfCanceled("completion:start");
   const engine = await createQueryEngine(store, fileId, {

@@ -1,5 +1,29 @@
 # DECISIONS
 
+## 2026-03-13 - Bridge ambiguity safety is owned by worker visibility provenance, not main-thread file filters
+
+- Status: Accepted
+- Context: recent strict-navigation fixes had accumulated as controller-side special cases (`base include closure` and `same-file local`) while the worker already owned the richer bridge visibility rules that distinguish current-file, base include, and bridge ancestor prefix-visible symbols. That drift caused regressions like `UNITY_PREV_MATRIX_M` in `SpaceTransforms.hlsl`, where the worker could resolve the right ancestor macro but the main thread blocked it because the symbol was neither same-file nor inside the no-overlay include closure.
+- Decision:
+  - keep strict root-complete and overlay-readiness contracts unchanged
+  - stop using controller-side raw `fileId` filtering to decide which bridge-ambiguous definition/reference results are safe
+  - let strict bridge ambiguity fallback issue at most one worker-owned precise query with an internal `safe-under-bridge-ambiguity` hint
+  - have the worker semantic visibility pipeline classify symbols by provenance:
+    - `current-file`
+    - `base-include-visible`
+    - `bridge-ancestor-prefix-visible`
+    - `overlay-only`
+    - `builtin`
+  - allow strict bridge fallback to surface only `current-file`, `base-include-visible`, `bridge-ancestor-prefix-visible`, and `builtin` results; keep `overlay-only` results blocked until bridge readiness is explicit
+  - share that same safe-query policy across strict definition and strict references
+- Consequences:
+  - bridge ancestor prefix-visible cases like `UNITY_PREV_MATRIX_M` work again without reopening the older same-file/base-closure regressions
+  - controller logic becomes orchestration-only while worker visibility stays the single source of truth for symbol safety under bridge ambiguity
+  - future correctness work should extend worker provenance rules and traces, not add more controller-side post-filters
+- Verification:
+  - static worker fixture for bridge ancestor prefix visibility remains authoritative
+  - runtime/controller validation must continue covering `UNITY_PREV_MATRIX_M`, `GetWorldToViewMatrix()`, and same-file local `F12` as one shared policy family
+
 ## 2026-03-13 - IDE detailed-settings screenshots are shared English UI assets across all help locales
 
 - Status: Accepted

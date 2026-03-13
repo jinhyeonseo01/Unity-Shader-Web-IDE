@@ -1,6 +1,7 @@
 import { traceRuntime } from "../runtime-trace";
 import type { ViewerV2AnalysisContextOverlay } from "../types";
 import {
+  getResolvedAnalysisBridgeState,
   isStrictAnalysisBridgeReady,
   resolveAnalysisBridgeOverlay,
   resolveAnalysisBridgeOverlaySignature,
@@ -12,7 +13,6 @@ import {
 } from "./preprocess-analysis-types";
 import {
   buildHighlightAnalysisWarmupKey,
-  collectTransitiveIncludeTargets,
   isPreciseAnalysisReadyForFile,
   resolvePreciseActiveIncludeTargets,
   resolvePreciseAnalysisState,
@@ -21,6 +21,7 @@ import {
 import type { RuntimeState } from "./runtime-state";
 
 export type StrictRootPreciseVetoReason = "root-not-ready" | "bridge-not-ready";
+export type StrictBridgeVetoDetail = "bridge-warming" | "bridge-ambiguous";
 
 export type StrictRootPreciseGate = {
   analysisKey: string;
@@ -30,15 +31,17 @@ export type StrictRootPreciseGate = {
   strictRootReady: boolean;
   bridgeReady: boolean;
   vetoReason: StrictRootPreciseVetoReason | null;
+  bridgeVetoDetail: StrictBridgeVetoDetail | null;
   decision: InteractiveAccuracyDecision | null;
 };
 
-export type SameFileDefinitionBridgeBypassPlan =
+export type BridgeAmbiguitySafeQueryPlan =
   | {
       allowed: true;
       analysisKey: string;
       analysisOverlay: ViewerV2AnalysisContextOverlay | null;
       overlaySignature: string;
+      bridgeVetoDetail: StrictBridgeVetoDetail;
     }
   | {
       allowed: false;
@@ -46,17 +49,22 @@ export type SameFileDefinitionBridgeBypassPlan =
       reason: "cancelled" | "root-not-ready" | "bridge-ready";
     };
 
-export type RootContextDefinitionBridgeBypassPlan =
-  | {
-      allowed: true;
-      analysisKey: string;
-      allowedFileIds: string[];
-    }
-  | {
-      allowed: false;
-      analysisKey: string;
-      reason: "cancelled" | "root-not-ready" | "bridge-ready";
-    };
+function resolveStrictBridgeVetoDetail(
+  state: RuntimeState,
+  fileId: string,
+): StrictBridgeVetoDetail {
+  const resolved = getResolvedAnalysisBridgeState(state, fileId);
+  if (
+    resolved?.hostProgramResolution === "ambiguous"
+    || (
+      resolved?.hostProgramResolution === "auto"
+      && (resolved.hostProgramBlockIds?.length || 0) > 1
+    )
+  ) {
+    return "bridge-ambiguous";
+  }
+  return "bridge-warming";
+}
 
 function evaluateStrictRootPreciseGate(
   state: RuntimeState,
@@ -71,6 +79,9 @@ function evaluateStrictRootPreciseGate(
   const bridgeReady = strictRootReady && isStrictAnalysisBridgeReady(state, fileId);
   const vetoReason: StrictRootPreciseVetoReason | null =
     !strictRootReady ? "root-not-ready" : bridgeReady ? null : "bridge-not-ready";
+  const bridgeVetoDetail = vetoReason === "bridge-not-ready"
+    ? resolveStrictBridgeVetoDetail(state, fileId)
+    : null;
   return {
     analysisKey,
     analysisOverlay,
@@ -79,6 +90,7 @@ function evaluateStrictRootPreciseGate(
     strictRootReady,
     bridgeReady,
     vetoReason,
+    bridgeVetoDetail,
     decision: vetoReason
       ? null
       : {
@@ -115,7 +127,7 @@ function traceStrictRootPreciseVeto(
     traceRuntime("highlight", "strict-root-precise-veto", {
       fileId,
       analysisKey: gate.analysisKey,
-      reason: "bridge-not-ready",
+      reason: gate.bridgeVetoDetail || "bridge-warming",
       requiredSourceComplete: completeness?.requiredSourceComplete === true,
       requiredSourceMissingCount: completeness?.requiredSourceMissingCount || 0,
       missingRequiredTargetCount: completeness?.missingRequiredSourceFileIds.length || 0,
@@ -153,11 +165,11 @@ export function isStrictRootPreciseReadyForFile(
   return evaluateStrictRootPreciseGate(state, fileId, analysisKey).strictRootReady;
 }
 
-export function resolveSameFileDefinitionBridgeBypassPlan(
+export function resolveBridgeAmbiguitySafeQueryPlan(
   state: RuntimeState,
   fileId: string,
   options?: { cancelled?: boolean },
-): SameFileDefinitionBridgeBypassPlan {
+): BridgeAmbiguitySafeQueryPlan {
   const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
   if (options?.cancelled === true) {
     return {
@@ -186,48 +198,6 @@ export function resolveSameFileDefinitionBridgeBypassPlan(
     analysisKey,
     analysisOverlay: gate.analysisOverlay,
     overlaySignature: gate.overlaySignature,
-  };
-}
-
-export function resolveRootContextDefinitionBridgeBypassPlan(
-  state: RuntimeState,
-  fileId: string,
-  options?: { cancelled?: boolean; maxTargets?: number },
-): RootContextDefinitionBridgeBypassPlan {
-  const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
-  if (options?.cancelled === true) {
-    return {
-      allowed: false,
-      analysisKey,
-      reason: "cancelled",
-    };
-  }
-  const gate = evaluateStrictRootPreciseGate(state, fileId, analysisKey);
-  if (!gate.strictRootReady) {
-    return {
-      allowed: false,
-      analysisKey,
-      reason: "root-not-ready",
-    };
-  }
-  if (gate.bridgeReady) {
-    return {
-      allowed: false,
-      analysisKey,
-      reason: "bridge-ready",
-    };
-  }
-  const allowedFileIds = [...new Set([
-    fileId,
-    ...collectTransitiveIncludeTargets(
-      state.includeTargetsBySource,
-      fileId,
-      options?.maxTargets || 240,
-    ),
-  ])];
-  return {
-    allowed: true,
-    analysisKey,
-    allowedFileIds,
+    bridgeVetoDetail: gate.bridgeVetoDetail || "bridge-warming",
   };
 }

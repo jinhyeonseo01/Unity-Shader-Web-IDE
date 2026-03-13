@@ -43,7 +43,9 @@ export type IntelliSenseRequestContext = {
   store: IndexStore;
   fileId: string;
   doc: DocumentIndex;
+  baseIncludeTargets: Set<string>;
   includeTargets: Set<string>;
+  overlayReachableFileIds: Set<string>;
   openIncludeDocuments: DocumentIndex[];
   analysisOverlay: {
     input: ViewerV2AnalysisContextOverlay | null;
@@ -74,11 +76,14 @@ export function createIntelliSenseRequestContext(
   const doc = store.getDocument(fileId);
   if (!doc) return null;
 
-  const includeTargets = collectReachableFileIds(store, fileId);
+  const baseIncludeTargets = collectReachableFileIds(store, fileId);
+  const includeTargets = new Set<string>(baseIncludeTargets);
+  const overlayReachableFileIds = new Set<string>();
   for (const extraFileId of analysisOverlay?.extraReachableFileIds || []) {
     const normalized = String(extraFileId || "").trim();
     if (!normalized || normalized === fileId) continue;
     includeTargets.add(normalized);
+    overlayReachableFileIds.add(normalized);
   }
   const openIncludeDocuments = store.getOpenDocuments()
     .filter((openDoc) => openDoc.fileId !== doc.fileId && includeTargets.has(openDoc.fileId));
@@ -145,7 +150,9 @@ export function createIntelliSenseRequestContext(
     store,
     fileId,
     doc,
+    baseIncludeTargets,
     includeTargets,
+    overlayReachableFileIds,
     openIncludeDocuments,
     analysisOverlay: {
       input: analysisOverlay || null,

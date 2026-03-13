@@ -1,6 +1,14 @@
 import type { ViewerV2Symbol } from "../../types";
 import type { IntelliSenseRequestContext } from "./request-context";
 
+export type InteractiveQueryVisibilityProvenance =
+  | "builtin"
+  | "current-file"
+  | "base-include-visible"
+  | "bridge-ancestor-prefix-visible"
+  | "overlay-only"
+  | "hidden";
+
 export function isBuiltinSymbol(symbol: ViewerV2Symbol): boolean {
   return symbol.builtin === true || symbol.sourceKind === "builtin" || symbol.fileId === "__builtin__";
 }
@@ -56,6 +64,59 @@ export function isSymbolVisibleInRequestContext(
 ): boolean {
   return isBuiltinSymbol(symbol)
     || isDeclarationLineVisibleInRequestContext(symbol.fileId, symbol.range.start.line, context);
+}
+
+export function getSymbolVisibilityProvenance(
+  symbol: ViewerV2Symbol,
+  context: IntelliSenseRequestContext,
+): InteractiveQueryVisibilityProvenance {
+  if (isBuiltinSymbol(symbol)) {
+    return "builtin";
+  }
+  if (symbol.fileId === context.fileId) {
+    return "current-file";
+  }
+  if (getBridgeVisiblePrefixLinesForFile(context, symbol.fileId).some(
+    (includeLine) => (symbol.range?.start?.line || 0) < includeLine,
+  )) {
+    return "bridge-ancestor-prefix-visible";
+  }
+  if (context.baseIncludeTargets.has(symbol.fileId)) {
+    return "base-include-visible";
+  }
+  if (context.overlayReachableFileIds.has(symbol.fileId)) {
+    return "overlay-only";
+  }
+  return "hidden";
+}
+
+export function isSymbolSafeUnderBridgeAmbiguity(
+  symbol: ViewerV2Symbol,
+  context: IntelliSenseRequestContext,
+): boolean {
+  const provenance = getSymbolVisibilityProvenance(symbol, context);
+  return provenance === "builtin"
+    || provenance === "current-file"
+    || provenance === "base-include-visible"
+    || provenance === "bridge-ancestor-prefix-visible";
+}
+
+export function summarizeSymbolVisibilityProvenance(
+  symbols: ViewerV2Symbol[],
+  context: IntelliSenseRequestContext,
+): Record<InteractiveQueryVisibilityProvenance, number> {
+  const summary: Record<InteractiveQueryVisibilityProvenance, number> = {
+    builtin: 0,
+    "current-file": 0,
+    "base-include-visible": 0,
+    "bridge-ancestor-prefix-visible": 0,
+    "overlay-only": 0,
+    hidden: 0,
+  };
+  for (const symbol of symbols) {
+    summary[getSymbolVisibilityProvenance(symbol, context)] += 1;
+  }
+  return summary;
 }
 
 export function getSymbolVisibilityBucket(

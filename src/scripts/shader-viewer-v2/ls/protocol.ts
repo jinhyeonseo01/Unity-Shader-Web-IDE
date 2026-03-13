@@ -62,6 +62,7 @@ export type LSDocumentSnapshot = {
 
 export type LSInteractiveAccuracyHint = ViewerV2InteractiveMeta & {
   analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+  bridgeSafetyMode?: "safe-under-bridge-ambiguity" | null;
 };
 
 export type LSPrecisePreprocessSnapshotPayload = {

@@ -54,20 +54,21 @@ export function createMonacoProviderRegistry(
       ) => Promise<any>;
     };
     strictNavigation: {
-      resolveStrictNavigationAccuracy: (
-        kind: "definition" | "references",
-        model: any,
-        fileId: string,
-        position: { lineNumber: number; column: number },
-        token: MonacoCancellationTokenLike | null | undefined,
-        requestKey: string,
-      ) => Promise<any>;
       resolveDefinitionLocationsAtPosition: (
         model: any,
         fileId: string,
         position: { lineNumber: number; column: number },
         options?: {
           source?: any;
+          cancelToken?: MonacoCancellationTokenLike | null;
+          requestKey?: string;
+        },
+      ) => Promise<ViewerV2Location[]>;
+      resolveReferenceLocationsAtPosition: (
+        model: any,
+        fileId: string,
+        position: { lineNumber: number; column: number },
+        options?: {
           cancelToken?: MonacoCancellationTokenLike | null;
           requestKey?: string;
         },
@@ -156,50 +157,18 @@ export function createMonacoProviderRegistry(
 
       state.monaco.languages.registerReferenceProvider(languageId, {
         provideReferences: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
-          const startedAt = performance.now();
           const fileId = tryGetModelFileId(model, "references");
           if (!fileId) return [];
-          const requestKey = `references:${fileId}`;
-          const accuracy = await deps.strictNavigation.resolveStrictNavigationAccuracy(
-            "references",
+          const locations = await deps.strictNavigation.resolveReferenceLocationsAtPosition(
             model,
             fileId,
             position,
-            token,
-            requestKey,
-          );
-          if (!accuracy.proceed) {
-            deps.requestExecutor.traceInteractiveAccuracy("getReferences", "blocked", fileId, accuracy.meta, {
-              requestKey,
-            });
-            return [];
-          }
-          deps.requestExecutor.traceInteractiveAccuracy("getReferences", "decision", fileId, accuracy.meta, {
-            requestKey,
-          });
-          const response = await deps.requestExecutor.requestInteractiveLs(model, requestKey, "getReferences", {
-            fileId,
-            position: deps.requestExecutor.toWorkerPosition(position),
-            interactiveAccuracy: {
-              ...accuracy.meta,
-              analysisOverlay: accuracy.analysisOverlay || null,
+            {
+              cancelToken: token,
+              requestKey: `references:${fileId}`,
             },
-          }, token);
-          if (!response) return [];
-          deps.requestExecutor.traceInteractiveAccuracy("getReferences", "response", fileId, response.meta, {
-            requestKey,
-            count: response.locations.length,
-          });
-          traceRuntime("monaco", "references-resolved", {
-            fileId,
-            line: position.lineNumber,
-            col: position.column,
-            requestKey,
-            count: response.locations.length,
-            fallbackReason: response.meta.fallbackReason || null,
-            totalElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
-          });
-          return resolveMonacoLocations(response.locations);
+          );
+          return resolveMonacoLocations(locations);
         },
       });
 

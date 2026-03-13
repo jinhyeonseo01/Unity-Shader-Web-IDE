@@ -3,13 +3,17 @@ import { traceRuntime } from "../../runtime-trace";
 import { IndexStore } from "../index-store";
 import type { RequestControl } from "../request-control";
 import { createQueryEngine } from "../semantic/query-engine";
+import { getSymbolVisibilityProvenance } from "../semantic/symbol-visibility";
 
 export async function resolveDefinitions(
   store: IndexStore,
   fileId: string,
   position: { line: number; col: number },
   control?: RequestControl,
-  options?: { analysisOverlay?: ViewerV2AnalysisContextOverlay | null },
+  options?: {
+    analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+    bridgeSafetyMode?: "safe-under-bridge-ambiguity" | null;
+  },
 ): Promise<ViewerV2Location[]> {
   const startTime = performance.now();
   control?.throwIfCanceled("definition:start");
@@ -17,6 +21,9 @@ export async function resolveDefinitions(
   const engine = await createQueryEngine(store, fileId, {
     control,
     analysisOverlay: options?.analysisOverlay || null,
+    querySafetyMode: options?.bridgeSafetyMode === "safe-under-bridge-ambiguity"
+      ? "safe-under-bridge-ambiguity"
+      : "default",
   });
   const engineElapsedMs = Math.round((performance.now() - engineStart) * 100) / 100;
   if (!engine) {
@@ -87,6 +94,7 @@ export async function resolveDefinitions(
     ? primary.candidates
     : [primary.symbol, ...primary.candidates.filter((symbol) => symbol.symbolId !== primary.symbol.symbolId)];
   const locations = engine.toLocations(candidates.slice(0, 20), position);
+  const provenanceSummary = engine.summarizeVisibilityProvenance(candidates.slice(0, 20));
   traceRuntime("ls-worker", "definition-resolver", {
     fileId,
     position,
@@ -96,6 +104,9 @@ export async function resolveDefinitions(
     usedCallResolution: primary.usedCallResolution,
     candidateCount: candidates.length,
     locationCount: locations.length,
+    querySafetyMode: engine.querySafetyMode,
+    provenanceSummary,
+    primaryProvenance: getSymbolVisibilityProvenance(primary.symbol, engine.requestContext),
     topCandidateId: candidates[0]?.symbolId ?? null,
     topCandidateKind: candidates[0]?.kind ?? null,
     totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,

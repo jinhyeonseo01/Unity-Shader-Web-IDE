@@ -12,8 +12,10 @@ import {
   getBridgeFileDistance,
   getSymbolVisibilityBucket,
   isBuiltinSymbol,
+  isSymbolSafeUnderBridgeAmbiguity,
   isSymbolActive,
   isSymbolVisibleInRequestContext,
+  summarizeSymbolVisibilityProvenance,
 } from "./symbol-visibility";
 import type { RequestControl } from "../request-control";
 import {
@@ -60,12 +62,15 @@ export type QueryEnginePrimaryTarget =
     usedCallResolution: boolean;
   };
 
+export type InteractiveQuerySafetyMode = "default" | "safe-under-bridge-ambiguity";
+
 export type InteractiveQuerySession = {
   readonly store: IndexStore;
   readonly fileId: string;
   readonly doc: DocumentIndex;
   readonly includeTargets: Set<string>;
   readonly requestContext: IntelliSenseRequestContext;
+  readonly querySafetyMode: InteractiveQuerySafetyMode;
   getWord(position: { line: number; col: number }): { word: string; startCol: number; endCol: number } | null;
   getContext(position: { line: number; col: number }): ReturnType<typeof routeQueryContext>;
   resolveIncludeTarget(position: { line: number; col: number }, literal?: string): string | null;
@@ -88,6 +93,7 @@ export type InteractiveQuerySession = {
   ): ViewerV2Symbol[];
   toLocations(symbols: ViewerV2Symbol[], position: { line: number; col: number }): ViewerV2Location[];
   lineBranchState(line: number): "active" | "inactive" | "unknown";
+  summarizeVisibilityProvenance(symbols: ViewerV2Symbol[]): ReturnType<typeof summarizeSymbolVisibilityProvenance>;
 };
 
 function isCallableSymbol(symbol: ViewerV2Symbol): boolean {
@@ -259,6 +265,17 @@ function dedupeBySignature(symbols: ViewerV2Symbol[]): ViewerV2Symbol[] {
   return out;
 }
 
+function filterSymbolsForSafetyMode(
+  symbols: ViewerV2Symbol[],
+  requestContext: IntelliSenseRequestContext,
+  querySafetyMode: InteractiveQuerySafetyMode,
+): ViewerV2Symbol[] {
+  if (querySafetyMode !== "safe-under-bridge-ambiguity") {
+    return symbols;
+  }
+  return symbols.filter((symbol) => isSymbolSafeUnderBridgeAmbiguity(symbol, requestContext));
+}
+
 function findCallOpenParenCol(lineText: string, fromCol: number): number | null {
   let index = Math.max(0, fromCol - 1);
   while (index < lineText.length) {
@@ -380,6 +397,7 @@ function buildInteractiveQuerySession(
   store: IndexStore,
   fileId: string,
   requestContext: IntelliSenseRequestContext,
+  querySafetyMode: InteractiveQuerySafetyMode,
 ): InteractiveQuerySession {
   const {
     doc,
@@ -468,7 +486,11 @@ function buildInteractiveQuerySession(
         && isSymbolVisibleInRequestContext(symbol, requestContext)
         && isSymbolActive(symbol)
       ));
-    const candidates = dedupeBySignature([...local.filter(isSymbolActive), ...overlay, ...project]);
+    const candidates = dedupeBySignature(filterSymbolsForSafetyMode(
+      [...local.filter(isSymbolActive), ...overlay, ...project],
+      requestContext,
+      querySafetyMode,
+    ));
     const ranked = rankOverloads(candidates, position, resolvedCall.argCount, resolvedCall.argTypes);
     return {
       call: {
@@ -623,8 +645,12 @@ function buildInteractiveQuerySession(
       return (() => {
         const resolved = resolveMemberChain(requestContext, context.memberExpression, position.line);
         if (!resolved.ok) return [];
-        return collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
-          .filter((symbol) => symbol.name === word);
+        return filterSymbolsForSafetyMode(
+          collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
+            .filter((symbol) => symbol.name === word),
+          requestContext,
+          querySafetyMode,
+        );
       })();
     }
 
@@ -636,16 +662,23 @@ function buildInteractiveQuerySession(
       ...store.getProjectSymbolsByName(word)
         .filter((symbol) => isSymbolVisibleInRequestContext(symbol, requestContext) && isSymbolActive(symbol)),
     ];
+    const filteredMerged = filterSymbolsForSafetyMode(merged, requestContext, querySafetyMode);
     if (binding?.symbolId) {
       const preferred = doc.symbols.find((item) => item.symbolId === binding.symbolId)
         || overlaySymbolsById.get(binding.symbolId)
         || store.getProjectSymbolById(binding.symbolId)
         || null;
-      if (preferred) {
-        merged.unshift(preferred);
+      if (
+        preferred
+        && (
+          querySafetyMode !== "safe-under-bridge-ambiguity"
+          || isSymbolSafeUnderBridgeAmbiguity(preferred, requestContext)
+        )
+      ) {
+        filteredMerged.unshift(preferred);
       }
     }
-    const callable = merged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
+    const callable = filteredMerged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
     if (callable.length > 0) {
       const callResolution = resolveCallAtIdentifier(position, word);
       if (callResolution && callResolution.call.name === word) {
@@ -654,7 +687,7 @@ function buildInteractiveQuerySession(
     }
     const seen = new Set<string>();
     const out: ViewerV2Symbol[] = [];
-    for (const symbol of merged) {
+    for (const symbol of filteredMerged) {
       if (seen.has(symbol.symbolId)) continue;
       seen.add(symbol.symbolId);
       out.push(symbol);
@@ -665,8 +698,12 @@ function buildInteractiveQuerySession(
   const resolveMemberCandidates: InteractiveQuerySession["resolveMemberCandidates"] = (position, memberExpression, memberName) => {
     const resolved = resolveMemberChain(requestContext, memberExpression, position.line);
     if (!resolved.ok) return [];
-    return collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
-      .filter((symbol) => symbol.name === memberName && symbol.branchState !== "inactive");
+    return filterSymbolsForSafetyMode(
+      collectStructFieldSymbols(requestContext, resolved.structTypeRefId || resolved.typeRefId || null)
+        .filter((symbol) => symbol.name === memberName && symbol.branchState !== "inactive"),
+      requestContext,
+      querySafetyMode,
+    );
   };
 
   const toLocations: InteractiveQuerySession["toLocations"] = (symbols, position) => {
@@ -690,6 +727,7 @@ function buildInteractiveQuerySession(
     doc,
     includeTargets,
     requestContext,
+    querySafetyMode,
     getWord(position) {
       return getWordAtPosition(doc, position.line, position.col);
     },
@@ -711,6 +749,9 @@ function buildInteractiveQuerySession(
       if (doc.preprocess.inactiveLines.has(line)) return "inactive";
       return "unknown";
     },
+    summarizeVisibilityProvenance(symbols) {
+      return summarizeSymbolVisibilityProvenance(symbols, requestContext);
+    },
   };
 }
 
@@ -718,10 +759,11 @@ export function createInteractiveQuerySessionSync(
   store: IndexStore,
   fileId: string,
   analysisOverlay?: ViewerV2AnalysisContextOverlay | null,
+  querySafetyMode: InteractiveQuerySafetyMode = "default",
 ): InteractiveQuerySession | null {
   const requestContext = createIntelliSenseRequestContext(store, fileId, analysisOverlay);
   if (!requestContext) return null;
-  return buildInteractiveQuerySession(store, fileId, requestContext);
+  return buildInteractiveQuerySession(store, fileId, requestContext, querySafetyMode);
 }
 
 export async function createInteractiveQuerySession(
@@ -730,10 +772,14 @@ export async function createInteractiveQuerySession(
   options?: RequestControl | {
     control?: RequestControl;
     analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
+    querySafetyMode?: InteractiveQuerySafetyMode;
   },
 ): Promise<InteractiveQuerySession | null> {
   const control = options && "throwIfCanceled" in options ? options : options?.control;
   const analysisOverlay = options && "throwIfCanceled" in options ? null : (options?.analysisOverlay || null);
+  const querySafetyMode = options && "throwIfCanceled" in options
+    ? "default"
+    : (options?.querySafetyMode || "default");
   const startTime = performance.now();
   control?.throwIfCanceled("query-engine:start");
   const requestContextStart = performance.now();
@@ -750,11 +796,12 @@ export async function createInteractiveQuerySession(
   }
   await control?.yieldCheckpoint("query-engine:prepared");
   control?.throwIfCanceled("query-engine:build");
-  const session = buildInteractiveQuerySession(store, fileId, requestContext);
+  const session = buildInteractiveQuerySession(store, fileId, requestContext, querySafetyMode);
   traceRuntime("ls-worker", "query-engine-create", {
     fileId,
     requestContextElapsedMs,
     totalElapsedMs: Math.round((performance.now() - startTime) * 100) / 100,
+    querySafetyMode,
     overlayReachableCount: analysisOverlay?.extraReachableFileIds?.length || 0,
     overlayMacroCount: analysisOverlay?.extraMacros?.length || 0,
     symbolCount: session.doc.symbols.length,
