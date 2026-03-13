@@ -80,10 +80,16 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       "export type CreateRuntimeStateArgs = {",
       "export type AnalysisBridgeSettings = {",
       "export type PreciseDemandCompletenessState = {",
+      'export type VisiblePreprocessPresentationStage = "fast" | "precise" | "strict";',
+      "export type VisiblePreprocessPresentationState = {",
+      "export type PreparedVisiblePreprocessPresentation = {",
       "highlightMacroSearchQuery: string;",
+      "visiblePreprocessPresentationEpochSequence: number;",
+      "visiblePreprocessPresentationState: VisiblePreprocessPresentationState | null;",
+      "preparedVisiblePreprocessPresentation: PreparedVisiblePreprocessPresentation | null;",
       "export type ViewerV2LocaleRouteMap = Record<",
     ],
-    "runtime-state-types.ts must own the runtime-state type surface",
+    "runtime-state-types.ts must own the runtime-state type surface, including visible preprocess presentation staging state",
   );
 
   assertIncludesAll(
@@ -105,9 +111,12 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       'highlightSettingsActiveTab: "analyzer" as const',
       'highlightMacroSearchQuery: ""',
       "export function createPreprocessRuntimeState",
+      "visiblePreprocessPresentationEpochSequence: 0,",
+      "visiblePreprocessPresentationState: null,",
+      "preparedVisiblePreprocessPresentation: null,",
       "export function createWorkspaceUiState",
     ],
-    "runtime-state-factories.ts must own runtime-state slice construction helpers",
+    "runtime-state-factories.ts must own runtime-state slice construction helpers, including visible preprocess presentation defaults",
   );
   assert(
     !runtimeStateFactoriesSource.includes('highlightSettingsActiveTab: "general" as const'),

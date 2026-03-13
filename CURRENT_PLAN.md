@@ -118,6 +118,10 @@ status: ready
   - when that follow-up is already guaranteed for the visible current file, the runtime now defers the incomplete snapshot's current-file semantic-token/inactive-range repaint and keeps the previous visible presentation until the follow-up strict snapshot is ready, reducing contradictory staged flicker
   - diagnostics-driven current-file inactive-range refresh is now also deferred during that same visible-file follow-up window, so an incomplete precise publish cannot temporarily clear the previous inactive presentation before the strict follow-up commit lands
   - explicit active-file switches through tabs/files/F12 destination open now invalidate the switched file's semantic-token cache entry and queue a fresh `USER_VISIBLE` precise recompute instead of replaying main-thread cached precise snapshots
+  - visible current-file preprocess presentation ownership is now centralized:
+    - `model-lifecycle-controller` model-change listeners are bookkeeping-only and no longer own highlight/preprocess activation
+    - `preprocess-presentation-controller.ts` is now the single owner of current-file presentation epochs, staged semantic-token/inactive-range commits, and stale-epoch drops
+    - diagnostics publish no longer owns inactive-range repaint, so current-file presentation commits now converge through one staged owner instead of competing semantic-token/range refresh lanes
   - preprocess state now keeps an active define descriptor table (`originFileId` included) alongside the compatibility `defines` set
   - include-derived defines can now flow from preloaded reachable include files back into downstream consumer-file branch checks
   - nested derived defines and selected conditional macro variants now ride the same truth model that semantic highlighting and diagnostics consume

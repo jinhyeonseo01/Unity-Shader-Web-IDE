@@ -1,5 +1,4 @@
-import { SEMANTIC_TOKEN_LEGEND } from "./constants";
-import type { ViewerV2Location, ViewerV2OutlineItem, ViewerV2SemanticTokens } from "../types";
+import type { ViewerV2Location, ViewerV2OutlineItem } from "../types";
 import type { MonacoLike, RuntimeState } from "./runtime-state";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import { getModelFileId } from "./model-registry";
@@ -9,6 +8,7 @@ import type {
   ProgressiveInteractiveAccuracyResult,
 } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
+import { encodeSemanticTokens } from "./semantic-token-encoding";
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -93,41 +93,6 @@ export function createMonacoProviderRegistry(
       }
     }
     return resolved;
-  }
-
-  function encodeSemanticTokens(payload: ViewerV2SemanticTokens): Uint32Array {
-    const tokenTypeIndex = new Map<string, number>(
-      SEMANTIC_TOKEN_LEGEND.tokenTypes.map((item, index) => [item, index]),
-    );
-    const tokenModifierIndex = new Map<string, number>(
-      SEMANTIC_TOKEN_LEGEND.tokenModifiers.map((item, index) => [item, index]),
-    );
-    const sorted = [...payload.tokens].sort((a, b) => {
-      if (a.line !== b.line) return a.line - b.line;
-      if (a.startCol !== b.startCol) return a.startCol - b.startCol;
-      return a.length - b.length;
-    });
-    const data: number[] = [];
-    let lastLine = 1;
-    let lastStart = 1;
-    for (const token of sorted) {
-      const line = Math.max(1, Math.floor(token.line));
-      const startCol = Math.max(1, Math.floor(token.startCol));
-      const length = Math.max(1, Math.floor(token.length));
-      const type = tokenTypeIndex.get(token.tokenType) ?? tokenTypeIndex.get("variable") ?? 0;
-      let modifierMask = 0;
-      for (const modifier of token.tokenModifiers || []) {
-        const bit = tokenModifierIndex.get(modifier);
-        if (bit === undefined) continue;
-        modifierMask |= (1 << bit);
-      }
-      const deltaLine = line - lastLine;
-      const deltaStart = deltaLine === 0 ? startCol - lastStart : startCol - 1;
-      data.push(deltaLine, Math.max(0, deltaStart), length, type, modifierMask);
-      lastLine = line;
-      lastStart = startCol;
-    }
-    return Uint32Array.from(data);
   }
 
   function tryGetModelFileId(model: any, providerId: string): string | null {
@@ -505,6 +470,24 @@ export function createMonacoProviderRegistry(
           const fileId = tryGetModelFileId(model, "semantic-tokens");
           if (!fileId) {
             return { data: new Uint32Array() };
+          }
+          const preparedVisible = state.preparedVisiblePreprocessPresentation;
+          const visibleState = state.visiblePreprocessPresentationState;
+          if (
+            preparedVisible
+            && visibleState
+            && preparedVisible.fileId === fileId
+            && visibleState.fileId === fileId
+            && preparedVisible.epoch === visibleState.epoch
+            && preparedVisible.docVersion === visibleState.docVersion
+          ) {
+            traceRuntime("monaco", "semantic-tokens-provider-prepared", {
+              fileId,
+              epoch: preparedVisible.epoch,
+              stage: preparedVisible.stage,
+            });
+            state.preparedVisiblePreprocessPresentation = null;
+            return { data: preparedVisible.encodedSemanticTokens };
           }
           traceRuntime("monaco", "semantic-tokens-provider-request", { fileId });
           try {

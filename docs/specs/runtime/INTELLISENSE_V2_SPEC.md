@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 65
+spec_version: 66
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -79,6 +79,7 @@ Monaco Main Thread
   - precise readiness, background preprocess task scheduling, inactive-range decoration sync, and precise-navigation gating now flow through `bootstrap/preprocess-analysis-controller.ts`, which is now a facade over:
     - `bootstrap/interactive-accuracy-router.ts`
     - `bootstrap/preprocess-overlay-state.ts`
+    - `bootstrap/preprocess-presentation-controller.ts`
     - `bootstrap/preprocess-task-queue.ts`
     - `bootstrap/precise-snapshot-sync.ts`
   - strict definition/reference readiness policy now flows through `bootstrap/strict-navigation-readiness.ts`:
@@ -99,8 +100,14 @@ Monaco Main Thread
     - `bootstrap/workspace-runtime-mutations.ts`
   - static file payload loading and unopened-file snapshot fallback now flow through `bootstrap/document-source-controller.ts`
   - live Monaco model lifecycle now flows through `bootstrap/model-lifecycle-controller.ts`
-  - `bootstrap/model-lifecycle-controller.ts` owns model creation, live snapshot capture, editor model/cursor/content listeners, and live-version bookkeeping
+  - `bootstrap/model-lifecycle-controller.ts` owns model creation, live snapshot capture, editor model/cursor/content listeners, and live-version bookkeeping only
   - `bootstrap/editor-document-controller.ts` now owns open/navigation, worker document-sync fan-out, diagnostics/token refresh, and outline/status orchestration only
+  - `bootstrap/preprocess-presentation-controller.ts` is the sole visible current-file preprocess presentation owner:
+    - starts visible-file presentation epochs
+    - stages semantic tokens and inactive-range payloads for the visible file
+    - commits current-file semantic recolor and inactive-range repaint together
+    - drops stale prepared commits by `fileId + analysisKey + docVersion + epoch`
+  - `bootstrap/semantic-token-encoding.ts` owns shared semantic-token encoding used by both staged visible-file commits and Monaco provider fallback
   - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`, which is now a facade over:
     - `bootstrap/interactive-request-executor.ts`
     - `bootstrap/strict-navigation-controller.ts`
@@ -261,7 +268,12 @@ flowchart LR
 1. `editor-document-controller.openFile(...)` first captures current cursor state, closes transient popovers, and refreshes inactive-range decorations for the old active file before switching models.
 2. `model-lifecycle-controller.ensureModel(...)` must create or recover the canonical live Monaco model before the active file id changes, and the editor should switch to that model immediately.
 3. Cursor/view restoration, outline fetch, tab/workbench activation, file-status text, and diagnostics apply run against the already-visible model.
-4. `preprocess-analysis-controller.handleActiveFileChanged(...)` then refreshes inactive-branch decorations, requests include preload, cancels stale pending best-effort warm-up work for other files, and schedules background precise preparation for the new file.
+4. `model-lifecycle-controller` editor model-change listeners are bookkeeping only:
+   - track the canonical model
+   - update `currentFileId`
+   - refresh status/nav metadata
+   - they must not activate visible current-file highlight/preprocess presentation directly
+5. `preprocess-analysis-controller.handleActiveFileChanged(...)` then cancels stale pending best-effort warm-up work for other files, refreshes bridge state, and delegates visible-file activation to `preprocess-presentation-controller.activateVisibleFile(...)`.
    - explicit user-visible file switches (tabs/files/F12 destination open) should invalidate the switched file's semantic-token cache entry and schedule a fresh precise warm-up at `USER_VISIBLE` priority instead of relying on a main-thread replay cache for old precise snapshots
    - that recompute stays open-first:
      - the file becomes visible immediately
@@ -272,8 +284,8 @@ flowchart LR
      - the initial strict warm-up must stay popup-free by default
    - after that first promoted open, ordinary active-file changes go back to normal background `best-effort` preparation unless a later strict interaction explicitly escalates demand
    - queue dependencies for staged precise warm-up must capture the specific enqueued promise handle at schedule time; they must not rebind through mutable task-key lookups, because same-key destination-file re-enqueue after definition navigation can otherwise deadlock the single runner
-5. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
-6. Root precise warm-up is staged:
+6. Open-first is normative: reading and scrolling on the new file cannot wait on precise composite preprocessing.
+7. Root precise warm-up is staged:
    - root file sync/open happens first
    - cold-open branch truth may therefore start in a neutral fast-mode state for include-sensitive conditionals:
      - ordinary include-derived define cases such as `_FOG_FRAGMENT`-style truth are not analyzer-bridge macros
@@ -292,10 +304,15 @@ flowchart LR
      - strict root-complete continuation may extend that exact-missing loop up to `12` rounds
      - both paths must stay exact-missing only and must not widen back to blanket raw-closure fallback
      - if the current active file still ends its proactive warm-up with `requiredSourceComplete === false`, the runtime should automatically schedule one no-popup background `strict-complete` follow-up for the same `fileId + analysisKey`, so cold-open `unknown` truth can converge without waiting for an explicit `F12` / `Shift+F12`
-     - if that follow-up is already queued for the visible current file, the runtime may defer the incomplete snapshot's current-file semantic-token/inactive-range repaint and keep the previous visible presentation until the follow-up strict snapshot is ready
+     - if that follow-up is already queued for the visible current file, `preprocess-presentation-controller` may defer the incomplete snapshot's current-file semantic-token/inactive-range repaint and keep the previous visible presentation until the follow-up strict snapshot is ready
+     - visible current-file repaint is commit-on-ready:
+       - stage semantic tokens and inactive ranges against the current `fileId + analysisKey + docVersion + presentationEpoch`
+       - apply inactive ranges
+       - fire one semantic-token invalidate
+       - drop stale stage packages instead of partially repainting the wrong epoch
      - while that defer is active, diagnostics publish for the same current file must not force an intermediate inactive-range refresh that clears the previous visible presentation before the follow-up commit arrives
    - once an `analysisKey` discovers those exact-missing required targets, later same-key warm-ups stage through `direct + augment` rather than falling back to a file-wide sticky `full-closure` mode
-   - only the current file receives immediate full UI refresh on apply
+   - only the current visible file receives a staged presentation commit on apply; hidden files update semantic state silently and wait for a later visible activation epoch
 
 #### 3.2.3 Live Document Update Sequence
 
@@ -305,7 +322,11 @@ flowchart LR
 4. After worker sync completes, `highlight.handleDocumentUpdated(...)` invalidates precise readiness/overlay readiness and may queue a new background precise warm-up for the active file.
 5. Semantic-token invalidation is explicit: background precise apply and highlight-mode/macro sync paths must clear the relevant semantic-token cache entries and fire the Monaco semantic-token provider `onDidChange` event instead of relying on lexical retokenize alone.
    - the same rule applies to non-current files: if a background precise apply lands for a hidden file, its per-file semantic-token cache entry must still be invalidated so a later tab/file switch cannot fall back to stale fast tokens before its recompute finishes
-6. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
+6. Diagnostics publication is not a current-file preprocess presentation owner:
+   - diagnostics listeners publish markers only
+   - current-file inactive-range repaint must flow only through `preprocess-presentation-controller`
+   - diagnostics must not trigger an intermediate inactive-range refresh during a deferred visible follow-up window
+7. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
 
 #### 3.2.4 Interactive Accuracy Readiness Sequence
 

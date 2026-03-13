@@ -793,11 +793,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       requireMountedEditorDocumentController().syncDocumentToWorkerTarget(target, fileId, options),
     syncIncludeGraphToWorker,
     rebuildVirtualIncludeEdgesForFile,
-    highlight: {
-      refreshInactiveRangesForActiveFile: (options) => highlightController.refreshInactiveRangesForActiveFile(options),
-      handleActiveFileChanged: (fileId, options) => highlightController.handleActiveFileChanged(fileId, options),
-      handleDocumentUpdated: (fileId) => highlightController.handleDocumentUpdated(fileId),
-    },
     onLiveModelContentChanged: (fileId, version) =>
       requireMountedEditorDocumentController().handleLiveModelContentChanged(fileId, version),
   });

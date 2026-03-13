@@ -50,14 +50,6 @@ export type ModelLifecycleControllerDeps = {
   syncDocumentToWorkerTarget: SyncDocumentToWorkerTargetFn;
   syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
   rebuildVirtualIncludeEdgesForFile: (state: RuntimeState, fileId: string) => void;
-  highlight: {
-    refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
-    handleActiveFileChanged: (
-      fileId: string,
-      options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
-    ) => Promise<void>;
-    handleDocumentUpdated: (fileId: string) => void;
-  };
   onLiveModelContentChanged: (fileId: string, version: number) => void;
 };
 
@@ -163,7 +155,6 @@ export function createModelLifecycleController(
         traceRuntime("document", "editor-model-changed", {
           fileId: null,
         });
-        void deps.highlight.refreshInactiveRangesForActiveFile();
         return;
       }
       const fileId = getModelFileId(state, model);
@@ -175,10 +166,6 @@ export function createModelLifecycleController(
       });
       state.documentState.currentFileId = fileId;
       setFileStatus(state, deps, fileId, model.getLineCount());
-      void deps.highlight.handleActiveFileChanged(fileId, {
-        awaitDecorations: false,
-        refreshContextIfOpen: false,
-      });
     });
 
     state.editor.onDidChangeCursorPosition((event: any) => {

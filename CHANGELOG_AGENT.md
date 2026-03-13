@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Centralized visible current-file preprocess presentation commit ownership to remove split repaint lanes:
+  - added `bootstrap/preprocess-presentation-controller.ts` as the single owner of visible-file presentation epochs, staged semantic-token/inactive-range commits, follow-up defer markers, and stale-epoch drops
+  - `bootstrap/precise-snapshot-sync.ts` now reports `snapshot applied / defer / commit` intent into that controller instead of directly repainting the current file
+  - `bootstrap/preprocess-analysis-controller.ts` now delegates visible activation to the presentation controller and no longer lets diagnostics callbacks own current-file inactive-range refresh
+  - `bootstrap/model-lifecycle-controller.ts` model-change listeners are now bookkeeping-only and no longer trigger highlight presentation work
+  - `bootstrap/monaco-provider-registry.ts` can now consume prepared visible semantic tokens from the staged current-file commit path before falling back to a worker request
+  - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `PROJECT_STRUCTURE.md`, `CURRENT_PLAN.md`, `DECISIONS.md`, and the source checker so the single-owner current-file presentation contract is canonical
+
 - Reduced staged current-file highlight flicker during precise -> strict follow-up convergence:
   - `bootstrap/precise-snapshot-sync.ts` now defers current-file semantic-token and inactive-range repaint when an incomplete visible-file snapshot is guaranteed to receive an automatic no-popup strict follow-up
   - `bootstrap/preprocess-analysis-controller.ts` now also defers diagnostics-driven current-file inactive-range refresh during that same follow-up window, so an incomplete precise publish cannot temporarily clear the previous inactive presentation before the strict follow-up commit lands

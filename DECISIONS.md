@@ -1,5 +1,24 @@
 # DECISIONS
 
+## 2026-03-13 - Visible current-file preprocess presentation is owned by one staged commit controller
+
+- Status: Accepted
+- Context: current-file preprocess visuals were being changed by multiple async lanes at once: model-change listeners, explicit open-file highlight activation, diagnostics-driven inactive-range refresh, precise apply, strict follow-up apply, and semantic-token provider invalidation. That split ownership produced visible races such as `inactive -> active -> inactive` flicker on cold-open include-derived truth.
+- Decision:
+  - keep worker preprocess truth, strict root-complete gating, and open-first UX unchanged
+  - centralize visible current-file preprocess presentation ownership in `bootstrap/preprocess-presentation-controller.ts`
+  - let `model-lifecycle-controller.ts` editor model-change listeners stay bookkeeping-only
+  - let diagnostics listeners publish markers only; diagnostics must not directly refresh current-file inactive ranges
+  - stage visible current-file semantic tokens and inactive ranges against `fileId + analysisKey + docVersion + presentationEpoch`, then commit them together or drop them as stale
+  - let `precise-snapshot-sync.ts` decide whether a visible file should defer, prepare, or commit, but not directly repaint the current file
+- Consequences:
+  - current-file preprocess presentation now has one owner and one stale-drop rule instead of several competing repaint lanes
+  - incomplete precise snapshots can keep the previous visible presentation mounted until the guaranteed strict follow-up is ready
+  - hidden-file precise apply remains silent, while later visible activation starts a fresh presentation epoch and recompute path
+- Verification:
+  - source checks must guard the presentation controller, staged semantic-token handoff, diagnostics/presentation separation, and the removal of highlight activation from `model-lifecycle-controller.ts`
+  - runtime validation should keep `_FOG_FRAGMENT`-style cold-open convergence focused on `unknown -> inactive` or `existing presentation -> inactive`, not contradictory staged flips
+
 ## 2026-03-13 - Bridge ambiguity safety is owned by worker visibility provenance, not main-thread file filters
 
 - Status: Accepted

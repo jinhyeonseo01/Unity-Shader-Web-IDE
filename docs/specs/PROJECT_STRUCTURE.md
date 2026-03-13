@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-13
-spec_version: 21
+spec_version: 22
 ---
 
 # Project Structure Spec
@@ -100,6 +100,7 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-candidates.ts`
@@ -119,6 +120,7 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/semantic-token-encoding.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
   - `src/scripts/shader-viewer-v2/state/session-storage.ts`
   - `src/scripts/shader-viewer-v2/state/workbench-session.ts`

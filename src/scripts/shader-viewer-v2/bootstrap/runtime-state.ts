@@ -49,6 +49,9 @@ export type {
   RuntimeModelState,
   RuntimeState,
   StoredHighlightMacroSettings,
+  PreparedVisiblePreprocessPresentation,
+  VisiblePreprocessPresentationStage,
+  VisiblePreprocessPresentationState,
   ViewerV2LocaleRouteMap,
   ViewerV2NavigationEntry,
 } from "./runtime-state-types";

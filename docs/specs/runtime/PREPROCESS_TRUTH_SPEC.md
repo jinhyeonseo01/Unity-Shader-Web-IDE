@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-13
-spec_version: 21
+spec_version: 22
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -71,10 +71,12 @@ This spec does not cover:
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/semantic-token-encoding.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
 - Visual presentation:
   - `src/styles/shader-viewer-v2.css`
@@ -191,9 +193,11 @@ flowchart TD
 - The preprocess facade is split into dedicated ownership modules:
   - `interactive-accuracy-router.ts` owns `beginProgressiveInteractiveAccuracy(...)`, `ensureRootPreciseReady(...)`, `ensureStrictInteractiveAccuracyReady(...)`, and `ensureInteractiveAccuracyReady(...)`
   - `preprocess-overlay-state.ts` owns analysis-key derivation, active-include target extraction, overlay macro/coverage state, and overlay payload building
+  - `preprocess-presentation-controller.ts` owns visible current-file preprocess presentation epochs, staged semantic-token/inactive-range commits, and stale-epoch drop rules
   - `preprocess-task-queue.ts` owns task priority ordering, popup policy, dependency chaining, and per-target overlay queueing
-  - `precise-snapshot-sync.ts` owns root warm-up execution, strict overlay target materialization, current-file snapshot apply side effects, and inactive-range refresh hooks
+  - `precise-snapshot-sync.ts` owns root warm-up execution, strict overlay target materialization, and snapshot-apply side effects, but it delegates visible current-file repaint to `preprocess-presentation-controller.ts`
 - `editor-document-controller.ts` is the integration boundary that opens files, captures live Monaco snapshots, and fans those snapshots out to worker document sync before preprocess consumers react to the update.
+- `model-lifecycle-controller.ts` editor model-change listeners are bookkeeping-only and must not own visible current-file preprocess activation.
 - `bootstrap.ts` remains a composition root only; preprocess runtime behavior should be documented against the controller surfaces above instead of treating the root bootstrap file as the consumer contract.
 
 ## 6. Fast Local Mode
@@ -262,6 +266,12 @@ Activation:
     - if the visible current file still finishes its proactive warm-up with `requiredSourceComplete === false`, the main thread should automatically queue one no-popup background `strict-complete` follow-up for that same `fileId + analysisKey`
     - when that follow-up is already guaranteed for the visible current file, the runtime may defer the current-file semantic-token/inactive-range repaint for the incomplete snapshot and keep the previous visible presentation until the follow-up strict snapshot is ready
     - while that defer is active, diagnostics-driven current-file inactive-range refresh must also stay deferred so a publish from the incomplete snapshot cannot temporarily clear the previous inactive presentation before the follow-up commit lands
+    - visible current-file commits are staged and atomic at the presentation layer:
+      - prepare semantic tokens and inactive ranges against the current `fileId + analysisKey + docVersion + presentationEpoch`
+      - write the staged semantic tokens into the cache
+      - apply inactive ranges
+      - fire one semantic-token invalidate for the visible model
+      - drop stale staged packages instead of partially repainting the wrong visible epoch
   - both best-effort and strict-complete continuation must remain exact-missing only and must not widen back to blanket raw-closure fallback
   - if strict-complete continuation stops because no newly primeable `missingRequiredSourceFileIds` remain or the strict round cap is hit, the best-effort snapshot may remain installed but the file must not be treated as strict-ready
   - best-effort proactive warm-up is scoped to the currently active file:
@@ -273,6 +283,7 @@ Activation:
   - the owner-scoped preprocess/project-symbol loading popup stack should be right-docked inside the IDE shell rather than top-centered, so background cards stay clear of hover UI and the editor scrollbar gutter
   - when that follow-up precise snapshot is applied to the current file, the main thread must invalidate semantic tokens through the Monaco semantic-token provider change event; lexical retokenize alone is not sufficient to guarantee semantic recoloring on the already-open model
   - when a precise snapshot is applied for a non-current file, the runtime must still invalidate that file's semantic-token cache entry so a later tab/file switch cannot reuse stale fast tokens before its user-visible recompute finishes
+  - diagnostics publication must not directly own current-file inactive-range repaint; marker publication and visible preprocess presentation are separate lanes
   - architecture contract:
     - the Monaco-facing interactive worker stays authoritative for visible open-document state and diagnostics publishing
     - a separate background worker computes precise composite preprocess snapshots

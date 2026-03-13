@@ -1,16 +1,14 @@
 import type {
   LSHighlightAnalysisProgressPayload,
-  LSInactiveBranchRangesResponse,
   LSDocumentSnapshot,
 } from "../ls/protocol";
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import {
   getEnabledHighlightMacroList,
-  isEffectiveInactiveBranchRangeDimmingEnabled,
   rememberSavedCustomHighlightMacros,
 } from "./highlight-macro-state";
 import { traceRuntime } from "../runtime-trace";
-import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
+import { getLiveModelForFile, getTrackedModelVersion } from "./model-registry";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
 import type { HighlightPreprocessAnalysisDeps } from "./preprocess-analysis-types";
@@ -34,10 +32,6 @@ import {
 import { PREPROCESS_TASK_PRIORITY_USER_BLOCKING, PREPROCESS_TASK_PRIORITY_USER_VISIBLE } from "./constants";
 import type { PreciseDemandCompletenessMode } from "./runtime-state";
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
-
 const MAX_PRECISE_WARMUP_EXACT_MISSING_ROUNDS = 3;
 const MAX_STRICT_COMPLETE_EXACT_MISSING_ROUNDS = 12;
 
@@ -57,6 +51,20 @@ export function createPreciseSnapshotSyncController(
         demandCompleteness?: PreciseDemandCompletenessMode;
       },
     ) => Promise<void>;
+    clearAllInactiveBranchRangeDecorations: () => void;
+    commitVisibleCurrentFilePresentation: (params: {
+      fileId: string;
+      analysisKey: string;
+      docVersion: number;
+      stage: "precise" | "strict";
+    }) => Promise<void>;
+    markVisibleCurrentFileCommitDeferred: (
+      fileId: string,
+      analysisKey: string,
+      docVersion: number,
+    ) => void;
+    refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
+    resetVisibleCurrentFileState: (fileId: string) => void;
   },
 ) {
   const automaticStrictFollowupCountByWarmupKey = new Map<string, number>();
@@ -166,131 +174,6 @@ export function createPreciseSnapshotSyncController(
         .map((value) => String(value || "").trim())
         .filter(Boolean),
     )].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
-  }
-
-  async function requestInactiveBranchRangesForFile(fileId: string): Promise<LSInactiveBranchRangesResponse | null> {
-    if (!fileId || !getLiveModelForFile(state, fileId)) {
-      return null;
-    }
-    const requestVersion = getTrackedModelVersion(state, fileId);
-    const requestEpoch = state.projectConfigEpoch;
-    const result = await state.lsClient.request("getInactiveBranchRanges", { fileId }, {
-      requestKey: `inactive-branch-ranges:${fileId}`,
-      dropStale: true,
-    });
-    const currentVersion = getTrackedModelVersion(state, fileId);
-    if (
-      result.fileId !== fileId
-      || currentVersion !== requestVersion
-      || requestEpoch !== state.projectConfigEpoch
-      || result.docVersion !== currentVersion
-    ) {
-      return null;
-    }
-    return result;
-  }
-
-  function clearInactiveBranchRangeDecorationsForFile(fileId: string): void {
-    const model = getLiveModelForFile(state, fileId);
-    const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
-    if (model && typeof model.deltaDecorations === "function" && previous.length > 0) {
-      model.deltaDecorations(previous, []);
-    }
-    state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
-  }
-
-  function clearAllInactiveBranchRangeDecorations(): void {
-    const fileIds = new Set<string>([
-      ...state.inactiveBranchRangeDecorationIdsByFileId.keys(),
-      ...getTrackedModelFileIds(state),
-    ]);
-    for (const fileId of fileIds) {
-      clearInactiveBranchRangeDecorationsForFile(fileId);
-    }
-  }
-
-  function applyInactiveBranchRangeDecorationsForFile(
-    fileId: string,
-    payload: LSInactiveBranchRangesResponse | null | undefined,
-  ): void {
-    const model = getLiveModelForFile(state, fileId);
-    if (!model || typeof model.deltaDecorations !== "function") {
-      state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
-      return;
-    }
-    const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
-    if (!isEffectiveInactiveBranchRangeDimmingEnabled(state) || !payload || payload.ranges.length === 0) {
-      const nextIds = model.deltaDecorations(previous, []);
-      if (nextIds.length > 0) {
-        state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
-      } else {
-        state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
-      }
-      return;
-    }
-
-    const lineCount = Math.max(1, Number(model.getLineCount?.() || 1));
-    const stickiness = state.monaco.editor?.TrackedRangeStickiness?.NeverGrowsWhenTypingAtEdges;
-    const decorations = payload.ranges.map((range) => {
-      const startLine = clamp(Math.floor(Number(range.startLine || 0)), 1, lineCount);
-      const endLine = clamp(Math.floor(Number(range.endLine || 0)), startLine, lineCount);
-      const endColumn = Math.max(1, Number(model.getLineMaxColumn?.(endLine) || 1));
-      return {
-        range: new state.monaco.Range(startLine, 1, endLine, endColumn),
-        options: {
-          inlineClassName: "shader-viewer-v2-inactive-branch-range",
-          stickiness,
-        },
-      };
-    });
-    const nextIds = model.deltaDecorations(previous, decorations);
-    if (nextIds.length > 0) {
-      state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
-    } else {
-      state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
-    }
-  }
-
-  async function refreshInactiveBranchRangeDecorationsForFile(
-    fileId: string,
-    options?: { forceRequest?: boolean },
-  ): Promise<void> {
-    if (!fileId) {
-      return;
-    }
-    if (!isEffectiveInactiveBranchRangeDimmingEnabled(state)) {
-      clearInactiveBranchRangeDecorationsForFile(fileId);
-      return;
-    }
-    const cached = state.inactiveBranchRangesByFileId.get(fileId);
-    const currentVersion = getTrackedModelVersion(state, fileId);
-    if (!options?.forceRequest && cached && cached.docVersion === currentVersion) {
-      applyInactiveBranchRangeDecorationsForFile(fileId, cached);
-      return;
-    }
-    try {
-      const payload = await requestInactiveBranchRangesForFile(fileId);
-      if (!payload) {
-        return;
-      }
-      state.inactiveBranchRangesByFileId.set(fileId, payload);
-      if (state.documentState.currentFileId === fileId) {
-        applyInactiveBranchRangeDecorationsForFile(fileId, payload);
-      }
-    } catch (error) {
-      if (!deps.isLsRequestCancelledError(error)) {
-        console.warn("[shader-viewer-v2] getInactiveBranchRanges failed", { fileId, error });
-      }
-    }
-  }
-
-  async function refreshInactiveRangesForActiveFile(options?: { forceRequest?: boolean }): Promise<void> {
-    const currentFileId = state.documentState.currentFileId;
-    if (!currentFileId) {
-      clearAllInactiveBranchRangeDecorations();
-      return;
-    }
-    await refreshInactiveBranchRangeDecorationsForFile(currentFileId, options);
   }
 
   async function syncCurrentInteractiveDocumentState(
@@ -555,11 +438,6 @@ export function createPreciseSnapshotSyncController(
       const shouldDeferVisibleCurrentFileCommit =
         result.requiredSourceComplete === false
         && shouldScheduleAutomaticStrictFollowupWarmup(fileId, analysisKey);
-      if (shouldDeferVisibleCurrentFileCommit) {
-        state.deferredVisiblePreciseCommitAnalysisKeyByFileId.set(fileId, analysisKey);
-      } else {
-        state.deferredVisiblePreciseCommitAnalysisKeyByFileId.delete(fileId);
-      }
       const activeIncludeTargets = extractActiveIncludeTargetsFromSnapshot(result.snapshot, fileId)
         .filter((target) => state.documentState.filesById.has(target));
       storePreciseDemandCompletenessState(state, fileId, {
@@ -638,10 +516,11 @@ export function createPreciseSnapshotSyncController(
         elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
       markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey, result.version);
-      if (state.documentState.currentFileId !== fileId || !shouldDeferVisibleCurrentFileCommit) {
+      if (state.documentState.currentFileId !== fileId) {
         state.semanticTokenCacheByFileId.delete(fileId);
       }
       if (shouldDeferVisibleCurrentFileCommit) {
+        callbacks.markVisibleCurrentFileCommitDeferred(fileId, analysisKey, result.version);
         traceRuntime("highlight", "precise-visible-commit-deferred-for-strict-followup", {
           fileId,
           analysisKey,
@@ -653,8 +532,12 @@ export function createPreciseSnapshotSyncController(
         return;
       }
       if (state.documentState.currentFileId === fileId) {
-        await refreshInactiveRangesForActiveFile({ forceRequest: true });
-        deps.refreshSemanticTokensForActiveModel(state);
+        await callbacks.commitVisibleCurrentFilePresentation({
+          fileId,
+          analysisKey,
+          docVersion: result.version,
+          stage: result.requiredSourceComplete === true ? "strict" : "precise",
+        });
       }
     }
 
@@ -916,7 +799,7 @@ export function createPreciseSnapshotSyncController(
     });
     await syncCurrentInteractiveDocumentState({ syncPreciseWorker: false });
     state.inactiveBranchRangesByFileId.clear();
-    clearAllInactiveBranchRangeDecorations();
+    callbacks.clearAllInactiveBranchRangeDecorations();
     clearAllInteractiveOverlayState(state);
     state.projectConfigInFlight = true;
     state.projectConfigEpoch += 1;
@@ -942,10 +825,11 @@ export function createPreciseSnapshotSyncController(
     );
     const currentFileId = state.documentState.currentFileId;
     if (currentFileId && getLiveModelForFile(state, currentFileId)) {
+      callbacks.resetVisibleCurrentFileState(currentFileId);
       const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
       state.diagnosticsByFileId.set(currentFileId, diagnostics);
       deps.applyDiagnosticsForFile(state, currentFileId);
-      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+      await callbacks.refreshInactiveRangesForActiveFile({ forceRequest: true });
     }
 
     state.semanticTokenCacheByFileId.clear();
@@ -962,7 +846,7 @@ export function createPreciseSnapshotSyncController(
     });
     await syncCurrentInteractiveDocumentState();
     state.inactiveBranchRangesByFileId.clear();
-    clearAllInactiveBranchRangeDecorations();
+    callbacks.clearAllInactiveBranchRangeDecorations();
     clearAllInteractiveOverlayState(state);
     state.projectConfigInFlight = true;
     state.projectConfigEpoch += 1;
@@ -988,10 +872,11 @@ export function createPreciseSnapshotSyncController(
     );
     const currentFileId = state.documentState.currentFileId;
     if (currentFileId && getLiveModelForFile(state, currentFileId)) {
+      callbacks.resetVisibleCurrentFileState(currentFileId);
       const diagnostics = await state.lsClient.request("getDiagnostics", { fileId: currentFileId });
       state.diagnosticsByFileId.set(currentFileId, diagnostics);
       deps.applyDiagnosticsForFile(state, currentFileId);
-      await refreshInactiveRangesForActiveFile({ forceRequest: true });
+      await callbacks.refreshInactiveRangesForActiveFile({ forceRequest: true });
     }
 
     state.semanticTokenCacheByFileId.clear();
@@ -1008,9 +893,6 @@ export function createPreciseSnapshotSyncController(
 
   return {
     refreshHighlightMacroContextCatalog,
-    refreshInactiveBranchRangeDecorationsForFile,
-    refreshInactiveRangesForActiveFile,
-    clearAllInactiveBranchRangeDecorations,
     syncCurrentInteractiveDocumentState,
     runInteractiveIncludePreloadTask,
     runPreciseIncludeSourcePrimeTask,

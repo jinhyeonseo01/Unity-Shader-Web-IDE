@@ -102,6 +102,27 @@ export type PreciseDemandCompletenessState = {
   demandCompleteness: PreciseDemandCompletenessMode;
 };
 
+export type VisiblePreprocessPresentationStage = "fast" | "precise" | "strict";
+
+export type VisiblePreprocessPresentationState = {
+  epoch: number;
+  fileId: string | null;
+  analysisKey: string | null;
+  docVersion: number;
+  committedStage: VisiblePreprocessPresentationStage;
+  deferredFollowup: boolean;
+};
+
+export type PreparedVisiblePreprocessPresentation = {
+  epoch: number;
+  fileId: string;
+  analysisKey: string;
+  docVersion: number;
+  encodedSemanticTokens: Uint32Array;
+  inactiveRangesPayload: LSInactiveBranchRangesResponse | null;
+  stage: Exclude<VisiblePreprocessPresentationStage, "fast">;
+};
+
 export type HighlightSettingsTabId = "general" | "analyzer";
 export type HighlightSettingsMacroTabId = "presets" | "individual";
 
@@ -298,7 +319,9 @@ export type RuntimeState = {
     ProgressiveInteractiveKind,
     ProgressiveInteractiveSessionState
   >;
-  deferredVisiblePreciseCommitAnalysisKeyByFileId: Map<string, string>;
+  visiblePreprocessPresentationEpochSequence: number;
+  visiblePreprocessPresentationState: VisiblePreprocessPresentationState | null;
+  preparedVisiblePreprocessPresentation: PreparedVisiblePreprocessPresentation | null;
   inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;

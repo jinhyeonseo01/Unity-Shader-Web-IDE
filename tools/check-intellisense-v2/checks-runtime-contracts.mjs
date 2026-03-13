@@ -10,6 +10,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts",
   "src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts",
   "src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts",
@@ -27,6 +28,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts",
   "src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/monaco-provider-registry.ts",
   "src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/model-registry.ts",
@@ -93,6 +95,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts"];
   const preprocessControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts"];
+  const preprocessPresentationControllerSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts"];
   const preprocessTaskQueueSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts"];
   const preciseSnapshotSyncSource =
@@ -127,6 +131,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts"];
   const monacoRegistrationControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts"];
+  const monacoProviderRegistrySource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/monaco-provider-registry.ts"];
   const documentSourceControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts"];
   const modelLifecycleControllerSource =
@@ -256,29 +262,39 @@ export async function runRuntimeContractChecks(repoRoot) {
   assert(
     preprocessControllerSource.includes("createInteractiveAccuracyRouter")
       && preprocessControllerSource.includes("createPreciseSnapshotSyncController")
+      && preprocessControllerSource.includes("createPreprocessPresentationController")
       && preprocessControllerSource.includes("createPreprocessTaskQueueController")
       && preprocessControllerSource.includes("requestPreciseAnalysisWarmupForFile: (fileId, options) => taskQueue.requestPreciseAnalysisWarmupForFile(fileId, options)")
-      && preprocessControllerSource.includes("state.semanticTokenCacheByFileId.delete(fileId);")
-      && preprocessControllerSource.includes("deferredVisiblePreciseCommitAnalysisKeyByFileId")
-      && preprocessControllerSource.includes("inactive-ranges-refresh-deferred-for-current-followup")
-      && preprocessControllerSource.includes("deps.refreshSemanticTokensForActiveModel(state);")
+      && preprocessControllerSource.includes("presentation.activateVisibleFile")
+      && preprocessControllerSource.includes("presentation.resetVisibleCurrentFileState")
+      && !preprocessControllerSource.includes("deferredVisiblePreciseCommitAnalysisKeyByFileId")
       && preprocessControllerSource.includes('forceRecompute: true')
       && !preprocessControllerSource.includes("computePrecisePreprocessSnapshot")
+      && preprocessPresentationControllerSource.includes("createPreprocessPresentationController")
+      && preprocessPresentationControllerSource.includes("visible-presentation-epoch-start")
+      && preprocessPresentationControllerSource.includes("visible-presentation-stage-prepared")
+      && preprocessPresentationControllerSource.includes("visible-presentation-commit")
+      && preprocessPresentationControllerSource.includes("visible-presentation-drop-stale")
+      && preprocessPresentationControllerSource.includes("visible-presentation-defer-followup")
+      && preprocessPresentationControllerSource.includes("state.semanticTokenCacheByFileId.set(params.fileId, encodedSemanticTokens);")
+      && preprocessPresentationControllerSource.includes("applyInactiveBranchRangeDecorationsForFile(params.fileId, inactiveRangesPayload);")
+      && preprocessPresentationControllerSource.includes("deps.refreshSemanticTokensForActiveModel(state);")
       && preprocessTaskQueueSource.includes("queueLengthAtEnqueue")
       && preprocessTaskQueueSource.includes("demandCompleteness")
       && preprocessTaskQueueSource.includes("forceRecompute")
       && preciseSnapshotSyncSource.includes("exactMissingRoundCount")
       && preciseSnapshotSyncSource.includes("scheduleCurrentFileStrictFollowupWarmup")
       && preciseSnapshotSyncSource.includes("shouldScheduleAutomaticStrictFollowupWarmup")
-      && preciseSnapshotSyncSource.includes("state.deferredVisiblePreciseCommitAnalysisKeyByFileId.set(fileId, analysisKey);")
-      && preciseSnapshotSyncSource.includes("state.deferredVisiblePreciseCommitAnalysisKeyByFileId.delete(fileId);")
       && preciseSnapshotSyncSource.includes("precise-warmup-incomplete-current-followup-scheduled")
       && preciseSnapshotSyncSource.includes("precise-visible-commit-deferred-for-strict-followup")
+      && preciseSnapshotSyncSource.includes("callbacks.markVisibleCurrentFileCommitDeferred(fileId, analysisKey, result.version);")
+      && preciseSnapshotSyncSource.includes("await callbacks.commitVisibleCurrentFilePresentation({")
       && preciseSnapshotSyncSource.includes("state.semanticTokenCacheByFileId.delete(fileId);")
       && preciseSnapshotSyncSource.includes('demandCompleteness: "strict-complete"')
+      && !preciseSnapshotSyncSource.includes("applyInactiveBranchRangeDecorationsForFile(")
       && accuracyRouterSource.includes("buildStrictRootPreciseDecision")
       && strictNavigationReadinessSource.includes("resolveStrictRootPreciseGate"),
-    "preprocess runtime must stay split across controller, queue, precise snapshot sync, strict accuracy routing, and strict navigation readiness helpers, and explicit active-file switches must be able to invalidate current-file semantic tokens and trigger a user-visible precise recompute while incomplete current-file warmup can still escalate to a background strict-complete follow-up with deferred visible repaint until the follow-up commit is ready",
+    "preprocess runtime must stay split across controller, presentation controller, queue, precise snapshot sync, strict accuracy routing, and strict navigation readiness helpers, and visible current-file semantic-token/inactive-range commits must be staged through one presentation owner while incomplete current-file warmup can still escalate to a background strict-complete follow-up with deferred visible repaint until the follow-up commit is ready",
   );
 
   assert(
@@ -287,6 +303,14 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessControllerSource.includes('demandCompleteness: "strict-complete"')
       && preprocessControllerSource.includes('popupPolicy: "none"'),
     "the first real active-file open must be allowed to schedule one background strict-complete warmup without changing the normal popup contract",
+  );
+
+  assert(
+    preprocessControllerSource.includes("state.lsClient.onDiagnostics((fileId, diagnostics) => {")
+      && preprocessControllerSource.includes("deps.applyDiagnosticsForFile(state, fileId);")
+      && !preprocessControllerSource.includes("inactive-ranges-refresh-deferred-for-current-followup")
+      && !preprocessControllerSource.includes('traceRuntime("highlight", "inactive-ranges-refresh-deferred'),
+    "diagnostics listeners must publish markers only; current-file inactive-range presentation refresh is owned by the presentation controller rather than diagnostics callbacks",
   );
 
   assert(
@@ -394,14 +418,25 @@ export async function runRuntimeContractChecks(repoRoot) {
   assert(
     editorDocumentControllerSource.includes("createEditorDocumentController")
       && editorDocumentControllerSource.includes("syncDocumentToWorkerTarget")
+      && editorDocumentControllerSource.includes("await deps.highlight.handleActiveFileChanged(fileId, {")
       && documentSourceControllerSource.includes("createDocumentSourceController")
       && modelLifecycleControllerSource.includes("createModelLifecycleController")
+      && !modelLifecycleControllerSource.includes("handleActiveFileChanged(")
+      && !modelLifecycleControllerSource.includes("refreshInactiveRangesForActiveFile(")
       && monacoRegistrationControllerSource.includes("createMonacoRegistrationController")
       && modelRegistrySource.includes("getLiveModelForFile")
       && modelRegistrySource.includes("trackModelForFile")
       && !bootstrapSource.includes("function openFile(")
       && !bootstrapSource.includes("function registerProviders("),
-    "bootstrap must keep document-source, model lifecycle, editor flow, and Monaco registration behind extracted controllers",
+    "bootstrap must keep document-source, model lifecycle, editor flow, and Monaco registration behind extracted controllers, and only the openFile path may activate visible current-file highlight presentation",
+  );
+
+  assert(
+    monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation")
+      && monacoProviderRegistrySource.includes("state.visiblePreprocessPresentationState")
+      && monacoProviderRegistrySource.includes("semantic-tokens-provider-prepared")
+      && monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;"),
+    "the Monaco semantic-token provider must be able to consume prepared visible current-file semantic tokens from the staged presentation commit before falling back to a worker request",
   );
 
   assert(

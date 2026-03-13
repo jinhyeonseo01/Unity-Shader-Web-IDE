@@ -37,11 +37,11 @@ import { traceRuntime } from "../runtime-trace";
 import { getTrackedModelVersion } from "./model-registry";
 import { createInteractiveAccuracyRouter } from "./interactive-accuracy-router";
 import {
-  buildHighlightAnalysisWarmupKey,
   clearAllInteractiveOverlayState,
   clearInteractiveOverlayStateForFile,
   markAllOpenPreciseAnalysisStates,
 } from "./preprocess-overlay-state";
+import { createPreprocessPresentationController } from "./preprocess-presentation-controller";
 import { createPreciseSnapshotSyncController } from "./precise-snapshot-sync";
 import { createPreprocessTaskQueueController } from "./preprocess-task-queue";
 import type {
@@ -249,11 +249,17 @@ export function createPreprocessAnalysisController(
   }
 
   let taskQueue: ReturnType<typeof createPreprocessTaskQueueController>;
+  const presentation = createPreprocessPresentationController(state, deps);
 
   const preciseSync = createPreciseSnapshotSyncController(state, deps, {
     bumpHighlightAnalysisProgressCount,
     scheduleActiveFilePrecisePreparation: (priority) => taskQueue.scheduleActiveFilePrecisePreparation(priority),
     requestPreciseAnalysisWarmupForFile: (fileId, options) => taskQueue.requestPreciseAnalysisWarmupForFile(fileId, options),
+    clearAllInactiveBranchRangeDecorations: presentation.clearAllInactiveBranchRangeDecorations,
+    commitVisibleCurrentFilePresentation: presentation.commitVisibleCurrentFilePresentation,
+    markVisibleCurrentFileCommitDeferred: presentation.markVisibleCurrentFileCommitDeferred,
+    refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
+    resetVisibleCurrentFileState: presentation.resetVisibleCurrentFileState,
   });
 
   taskQueue = createPreprocessTaskQueueController(state, deps, {
@@ -342,9 +348,9 @@ export function createPreprocessAnalysisController(
       persistInactiveBranchRangeDimmingEnabled(nextEnabled);
     }
     if (!nextEnabled) {
-      preciseSync.clearAllInactiveBranchRangeDecorations();
+      presentation.clearAllInactiveBranchRangeDecorations();
     } else {
-      await preciseSync.refreshInactiveRangesForActiveFile({ forceRequest: true });
+      await presentation.refreshInactiveRangesForActiveFile({ forceRequest: true });
     }
     deps.syncUi();
     if (changed && options?.announce !== false) {
@@ -415,7 +421,7 @@ export function createPreprocessAnalysisController(
       deps.registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
     }
     deps.syncUi();
-    await preciseSync.refreshInactiveRangesForActiveFile({ forceRequest: true });
+    await presentation.refreshInactiveRangesForActiveFile({ forceRequest: true });
     if (options?.announce !== false) {
       deps.setStatus(
         state,
@@ -487,12 +493,13 @@ export function createPreprocessAnalysisController(
       preciseSync.clearAutomaticStrictFollowupState();
       state.semanticTokenCacheByFileId.clear();
       state.inactiveBranchRangesByFileId.clear();
+      presentation.resetVisibleCurrentFileState(state.documentState.currentFileId || "");
       clearAllInteractiveOverlayState(state);
       markAllOpenPreciseAnalysisStates(
         state,
         state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
       );
-      preciseSync.clearAllInactiveBranchRangeDecorations();
+      presentation.clearAllInactiveBranchRangeDecorations();
       deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.cleared"));
       deps.syncUi();
       taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
@@ -588,20 +595,6 @@ export function createPreprocessAnalysisController(
     state.lsClient.onDiagnostics((fileId, diagnostics) => {
       state.diagnosticsByFileId.set(fileId, diagnostics);
       deps.applyDiagnosticsForFile(state, fileId);
-      const shouldDeferCurrentFileInactiveRefresh =
-        fileId === state.documentState.currentFileId
-        && state.deferredVisiblePreciseCommitAnalysisKeyByFileId.get(fileId) === buildHighlightAnalysisWarmupKey(state, fileId);
-      if (shouldDeferCurrentFileInactiveRefresh) {
-        traceRuntime("highlight", "inactive-ranges-refresh-deferred-for-current-followup", {
-          fileId,
-          analysisKey: state.deferredVisiblePreciseCommitAnalysisKeyByFileId.get(fileId) || null,
-        });
-        return;
-      }
-      state.inactiveBranchRangesByFileId.delete(fileId);
-      if (fileId === state.documentState.currentFileId) {
-        void preciseSync.refreshInactiveBranchRangeDecorationsForFile(fileId, { forceRequest: true });
-      }
     });
     state.lsClient.onHighlightAnalysisProgress(handleHighlightAnalysisProgress);
     state.preciseAnalysisClient.onHighlightAnalysisProgress(handleHighlightAnalysisProgress);
@@ -617,10 +610,10 @@ export function createPreprocessAnalysisController(
       refreshContextIfOpen: options?.refreshContextIfOpen !== false,
     });
     if (!fileId) {
-      preciseSync.clearAllInactiveBranchRangeDecorations();
+      presentation.clearAllInactiveBranchRangeDecorations();
       return;
     }
-    state.deferredVisiblePreciseCommitAnalysisKeyByFileId.delete(fileId);
+    presentation.clearVisiblePresentationForFile(fileId);
     taskQueue.cancelQueuedPreprocessTasks((task) => {
       if (task.fileId === fileId || task.status !== "pending") {
         return false;
@@ -642,15 +635,10 @@ export function createPreprocessAnalysisController(
     if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
       void preciseSync.refreshHighlightMacroContextCatalog();
     }
-    state.semanticTokenCacheByFileId.delete(fileId);
-    if (options?.awaitDecorations !== false && state.documentState.currentFileId === fileId) {
-      deps.refreshSemanticTokensForActiveModel(state);
-    }
-    if (options?.awaitDecorations === false) {
-      void preciseSync.refreshInactiveBranchRangeDecorationsForFile(fileId);
-    } else {
-      await preciseSync.refreshInactiveBranchRangeDecorationsForFile(fileId);
-    }
+    await presentation.activateVisibleFile(fileId, {
+      awaitDecorations: options?.awaitDecorations,
+      refreshSemanticTokens: options?.awaitDecorations !== false,
+    });
     const shouldScheduleInitialStrictBackgroundWarmup =
       options?.awaitDecorations !== false
       && state.preciseBranchTrackingEnabled
@@ -690,7 +678,7 @@ export function createPreprocessAnalysisController(
       backgroundPrecisePreparationEnabled: state.backgroundPrecisePreparationEnabled,
       isCurrentFile: state.documentState.currentFileId === fileId,
     });
-    state.deferredVisiblePreciseCommitAnalysisKeyByFileId.delete(fileId);
+    presentation.resetVisibleCurrentFileState(fileId);
     state.inactiveBranchRangesByFileId.delete(fileId);
     clearInteractiveOverlayStateForFile(state, fileId);
     markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
@@ -734,7 +722,7 @@ export function createPreprocessAnalysisController(
     ensureStrictInteractiveAccuracyReady: accuracyRouter.ensureStrictInteractiveAccuracyReady,
     ensureInteractiveAccuracyReady: accuracyRouter.ensureInteractiveAccuracyReady,
     ensureNavigationReady: accuracyRouter.ensureNavigationReady,
-    refreshInactiveRangesForActiveFile: preciseSync.refreshInactiveRangesForActiveFile,
+    refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
     syncHighlightAnalysisModeToWorker: preciseSync.syncHighlightAnalysisModeToWorker,
     syncExternalHighlightMacrosToWorker: preciseSync.syncExternalHighlightMacrosToWorker,
     applyInactiveSemanticDimmingSetting,
