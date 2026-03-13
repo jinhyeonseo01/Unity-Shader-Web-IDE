@@ -5,6 +5,25 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Refactored strict navigation readiness ownership so the recent `F12` edge-case fixes do not stay fragmented across unrelated bootstrap files:
+  - added `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts` as the single owner of strict root gate evaluation, veto tracing, and same-file local-definition bridge-bypass eligibility
+  - `interactive-accuracy-router.ts` now reads strict root gate decisions through that helper, while `strict-navigation-controller.ts` now asks the same helper whether a local same-file bridge-ambiguity bypass is even eligible before probing definitions
+  - `preprocess-overlay-state.ts` now stays focused on current-key precise state/overlay selectors plus ready-marker reconciliation instead of mixing in strict navigation policy
+  - `tools/check-intellisense-v2/checks-runtime-contracts.mjs` now locks that ownership boundary so future refactors cannot quietly re-inline strict gate logic back into selector/controller files
+  - updated `INTELLISENSE_V2_SPEC.md`, `PROJECT_STRUCTURE.md`, and `CURRENT_PLAN.md` so the policy/source-of-truth boundary is canonical
+
+- Narrowed the bridge-ambiguity definition block so standalone include-closure definitions do not get suppressed by an unresolved host bridge:
+  - `strict-navigation-readiness.ts` now exposes `resolveRootContextDefinitionBridgeBypassPlan(...)`, which identifies the current file's strict-complete base context (`current file + transitive include targets`) when root precise readiness is satisfied but bridge readiness is still ambiguous
+  - `strict-navigation-controller.ts` now runs a precise no-bridge definition probe first under that condition and accepts the result when every returned location stays inside the root include closure
+  - this fixes cases like `<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:91` where `GetWorldToViewMatrix()` is resolvable from the file's own include chain, but `F12` was still blocked because a persisted `Lit.shader` host bridge remained ambiguity-blocked
+  - the older same-file-only bridge bypass remains as the narrower fallback for obviously local definitions
+
+- Fixed a strict-navigation readiness inconsistency that could make `F12` fail after navigating into another file even though the root precise snapshot had already been finalized:
+  - `preprocess-overlay-state.ts` now reconciles lagging per-file `precise-ready` markers when the current `analysisKey` already has finalized companion precise artifacts (`requiredSourceComplete`, active include targets, overlay coverage)
+  - this closes the path where `ensureRootPreciseReady(...)` kept returning `not-ready` for a navigated-to file like `<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl` even though the current-key strict root data had already been materialized
+  - `tools/check-intellisense-v2/checks-runtime-contracts.mjs` now locks that reconciliation rule so strict root readiness cannot regress back to companion-state/key skew
+  - updated `INTELLISENSE_V2_SPEC.md` and `CURRENT_PLAN.md` so the strict root-ready contract explicitly covers current-key reconciliation
+
 - Fixed a post-navigation preprocess deadlock that could leave the destination file under an endless `정밀 전처리 분석 준비 중` popup until refresh:
   - `preprocess-task-queue.ts` no longer waits on dependencies by re-looking up mutable `taskKey` ownership at run time; staged tasks now capture the exact dependency promise at enqueue time
   - this closes the single-runner deadlock where a later same-key include-source-prime task could be re-enqueued for the destination file after definition navigation, causing the already-running `precise-preprocess` task to await that newer pending task forever
@@ -781,3 +800,10 @@ Record future cycle results here from this point onward.
   - runtime trace validation confirmed that this one-shot strict warm-up is attached to the first real site-entry open path (`awaitDecorations !== false`), not the earlier model-lifecycle prepass
   - strict definition/reference root readiness now also retries one more same-action `strict-complete` warm-up after an initial `not-ready` result, and strict navigation may keep the same Monaco action alive for one short delayed replay if root readiness is still `not-ready`
   - this closes the remaining cold-entry UX gap where an immediate first `F12` / `Shift+F12` could show loading and then return no navigation even though the initial background strict warm-up was already catching up
+# 2026-03-13
+
+- strict definition navigation now preserves same-file local `F12` targets even when the selected host bridge is still ambiguity-blocked:
+  - runtime trace of `ShaderVariablesFunctions.hlsl` `GetScaledScreenParams()` showed root precise warm-up finishing `requiredSourceComplete === true` while strict root readiness still vetoed on `bridge-not-ready` because the default `Lit.shader` host bridge stayed unresolved
+  - `strict-navigation-controller.ts` now performs one precise current-file definition probe when `isStrictRootPreciseReadyForFile(...) === true` but `isStrictAnalysisBridgeReady(...) === false`, and accepts the result only if all returned locations remain in the current file
+  - this keeps the global strict bridge ambiguity policy intact for cross-file navigation while preventing obviously local definitions from getting stuck behind unresolved host program scope
+  - `checks-runtime-contracts.mjs`, `INTELLISENSE_V2_SPEC.md`, and `CURRENT_PLAN.md` were updated to lock the new same-file bridge-bypass contract

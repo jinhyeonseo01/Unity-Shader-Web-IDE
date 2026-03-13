@@ -2,7 +2,7 @@
 title: Project Structure Spec
 description: Canonical structural map and documentation layout for Learning-Modern-Unity-Shaders.
 updated: 2026-03-13
-spec_version: 20
+spec_version: 21
 ---
 
 # Project Structure Spec
@@ -100,6 +100,7 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-candidates.ts`
   - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive.ts`

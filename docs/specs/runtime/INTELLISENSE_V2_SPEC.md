@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 63
+spec_version: 65
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -81,6 +81,9 @@ Monaco Main Thread
     - `bootstrap/preprocess-overlay-state.ts`
     - `bootstrap/preprocess-task-queue.ts`
     - `bootstrap/precise-snapshot-sync.ts`
+  - strict definition/reference readiness policy now flows through `bootstrap/strict-navigation-readiness.ts`:
+    - `bootstrap/preprocess-overlay-state.ts` stays focused on current-key precise state/overlay selectors plus reconciliation helpers
+    - `bootstrap/strict-navigation-readiness.ts` owns strict root gate evaluation, veto tracing, and same-file local-definition bypass eligibility so `interactive-accuracy-router.ts` and `strict-navigation-controller.ts` share one policy source
   - host/pass bridge settings and derivation now split behind `bootstrap/analysis-context-bridge.ts`:
     - settings normalization/default resolution in `bootstrap/analysis-bridge-settings.ts`
     - host/manual candidate discovery plus include-chain collection in `bootstrap/analysis-context-bridge-candidates.ts`
@@ -101,6 +104,7 @@ Monaco Main Thread
   - Monaco provider registration, definition-navigation command bridging, editor commands, and editor metrics/zoom listener registration now flow through `bootstrap/monaco-registration-controller.ts`, which is now a facade over:
     - `bootstrap/interactive-request-executor.ts`
     - `bootstrap/strict-navigation-controller.ts`
+    - `bootstrap/strict-navigation-readiness.ts`
     - `bootstrap/progressive-interaction-controller.ts`
     - `bootstrap/monaco-provider-registry.ts`
     - `bootstrap/monaco-editor-actions.ts`
@@ -293,6 +297,7 @@ flowchart LR
    - `ensureRootPreciseReady(...)`
    - internal precise no-overlay definition seed
    - `ensureStrictInteractiveAccuracyReady(...)` with the query-shaped active-include subset inferred from that seed
+   - `strict-navigation-readiness.ts` is the single owner of strict root gate evaluation and same-file local-definition bridge-bypass eligibility; selector helpers in `preprocess-overlay-state.ts` must not re-inline that policy
 4. If enhanced accuracy mode is off, hover/completion/signature help return immediate fast-path results with `analysisRoute: "fast"` and `isFallback: false`, and no background precise upgrade is scheduled.
 5. If enhanced accuracy mode is on and the file is already `precise-ready` for the current analysis key, hover/completion/signature help return immediate precise-path results even when overlay priming is still pending.
    - strict include-subset overlay extras may stay absent until overlay readiness is reached
@@ -301,11 +306,14 @@ flowchart LR
    - when a standalone `.hlsl` file has a selected host/pass bridge context, those fast/precise interactive reads should still carry the same bridge-derived `analysisOverlay` so hover/F12/references/completion/signature help share one context source of truth
 7. Definition and references keep the blocking precise contract when enhanced accuracy mode is on, but only block on the requested query-shaped active-include subset rather than the entire cached active include superset.
    - strict definition/references now require `requiredSourceComplete === true` on the root precise snapshot before they may proceed into overlay/subset preparation
+   - strict root readiness must reconcile lagging per-file `precise-ready` markers when the current `analysisKey` already has finalized companion state (`requiredSourceComplete`, active include targets, overlay coverage); the runtime must not keep returning `not-ready` just because the ready marker key drifted behind those current-key artifacts
    - if the first strict-complete root warm-up finishes `not-ready`, the same strict interaction may immediately retry root warm-up once more against the newly discovered sticky augment targets before the runtime gives up and returns no navigation
    - if root readiness still returns `not-ready` after that immediate retry, strict navigation may keep the same Monaco action alive for one short bounded delayed replay before returning no navigation, so an immediate first `F12` / `Shift+F12` can still complete once the initial site-entry background strict warm-up catches up
    - strict root readiness must also honor bridge ambiguity:
      - a bridge-marked `hostProgramResolution: "ambiguous"` is not allowed to silently count as strict-ready
      - auto-inferred shared multi-block context may still feed best-effort interactive reads, but it must not count as strict-ready unless the user later resolves the block scope explicitly (`manual` or explicit `all`)
+   - definition navigation is exempt from that bridge ambiguity block when the root precise snapshot is already strict-complete and a precise no-bridge definition probe resolves entirely within the current file's base include closure (`current file + transitive include targets`); the runtime must not block `F12` targets that are already resolvable from the strict-complete root context just because the selected host bridge program scope is unresolved
+   - same-file local definition navigation remains the narrow fallback after that root-context bypass: when the no-bridge probe is insufficient, one precise definition probe under the current bridge overlay may still bypass the ambiguity block if it returns current-file locations only
    - if strict root continuation reaches no-progress or the strict round cap while `requiredSourceComplete !== true`, the runtime must block navigation instead of continuing with inaccurate strict results
 8. Hidden overlay target materialization is silent by default:
    - non-current, non-visible overlay files still update interactive-worker semantic state and overlay coverage

@@ -22,11 +22,11 @@ import { traceRuntime } from "../runtime-trace";
 import {
   buildHighlightAnalysisWarmupKey,
   isPreciseAnalysisReadyForFile,
-  isStrictRootPreciseReadyForFile,
   isRequestedOverlayCovered,
   normalizeRequestedOverlayTargets,
   planRootWarmupTargets,
 } from "./preprocess-overlay-state";
+import { isStrictRootPreciseReadyForFile } from "./strict-navigation-readiness";
 
 function buildPreprocessTaskKey(
   kind: PreprocessBackgroundTaskKind,

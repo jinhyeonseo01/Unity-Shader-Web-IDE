@@ -18,7 +18,6 @@ import type { RuntimeState } from "./runtime-state";
 import {
   buildHighlightAnalysisWarmupKey,
   buildPreciseInteractiveDecision,
-  buildStrictRootPreciseDecision,
   normalizeRequestedOverlayTargets,
   resolveInteractiveOverlayCoverage,
   resolvePreciseActiveIncludeTargets,
@@ -26,6 +25,7 @@ import {
   resolvePreciseDemandCompletenessState,
 } from "./preprocess-overlay-state";
 import { resolveAnalysisBridgeOverlay } from "./analysis-context-bridge";
+import { buildStrictRootPreciseDecision } from "./strict-navigation-readiness";
 
 export function createInteractiveAccuracyRouter(
   state: RuntimeState,

@@ -8,10 +8,12 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-analyzer.ts",
   "src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts",
   "src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts",
   "src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts",
   "src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts",
   "src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts",
@@ -84,6 +86,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts"];
   const highlightMacroStateSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts"];
+  const preprocessOverlayStateSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-overlay-state.ts"];
   const preprocessControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts"];
   const preprocessTaskQueueSource =
@@ -92,6 +96,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts"];
   const accuracyRouterSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts"];
+  const strictNavigationReadinessSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts"];
   const strictNavigationControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts"];
   const workbenchControllerSource =
@@ -233,8 +239,9 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessTaskQueueSource.includes("queueLengthAtEnqueue")
       && preprocessTaskQueueSource.includes("demandCompleteness")
       && preciseSnapshotSyncSource.includes("exactMissingRoundCount")
-      && accuracyRouterSource.includes("buildStrictRootPreciseDecision"),
-    "preprocess runtime must stay split across controller, queue, precise snapshot sync, and strict accuracy routing",
+      && accuracyRouterSource.includes("buildStrictRootPreciseDecision")
+      && strictNavigationReadinessSource.includes("resolveStrictRootPreciseGate"),
+    "preprocess runtime must stay split across controller, queue, precise snapshot sync, strict accuracy routing, and strict navigation readiness helpers",
   );
 
   assert(
@@ -253,10 +260,45 @@ export async function runRuntimeContractChecks(repoRoot) {
   );
 
   assert(
+    preprocessOverlayStateSource.includes("precise-ready-analysis-key-reconciled")
+      && preprocessOverlayStateSource.includes('markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey')
+      && preprocessOverlayStateSource.includes("resolvePreciseDemandCompletenessState(state, fileId, analysisKey)")
+      && preprocessOverlayStateSource.includes("activeIncludeTargetsState?.analysisKey === analysisKey"),
+    "strict root readiness must reconcile a lagging precise-ready marker when the current analysis key already has finalized companion precise artifacts",
+  );
+
+  assertExcludesAll(
+    preprocessOverlayStateSource,
+    [
+      "export function buildStrictRootPreciseDecision(",
+      "export function isStrictRootPreciseReadyForFile(",
+    ],
+    "preprocess overlay state must stay focused on current-key precise state/overlay selectors instead of re-owning strict navigation policy",
+  );
+
+  assert(
+    strictNavigationReadinessSource.includes("export function buildStrictRootPreciseDecision(")
+      && strictNavigationReadinessSource.includes("resolveStrictRootPreciseGate")
+      && strictNavigationReadinessSource.includes("resolveSameFileDefinitionBridgeBypassPlan")
+      && strictNavigationReadinessSource.includes("resolveRootContextDefinitionBridgeBypassPlan")
+      && strictNavigationReadinessSource.includes("collectTransitiveIncludeTargets")
+      && strictNavigationReadinessSource.includes('reason: "bridge-not-ready"')
+      && strictNavigationReadinessSource.includes('reason: "root-not-ready"')
+      && strictNavigationReadinessSource.includes('reason: "bridge-ready"'),
+    "strict root gate and bridge-ambiguity bypass policy must stay centralized behind strict-navigation-readiness helpers",
+  );
+
+  assert(
     strictNavigationControllerSource.includes("strict-navigation-not-ready-replay")
       && strictNavigationControllerSource.includes("STRICT_NAVIGATION_NOT_READY_REPLAY_DELAY_MS = 240")
-      && strictNavigationControllerSource.includes('decision.meta.fallbackReason === "not-ready"'),
-    "strict definition/reference requests must allow one short delayed same-action replay when root readiness still returns not-ready after the immediate strict retry path",
+      && strictNavigationControllerSource.includes('decision.meta.fallbackReason === "not-ready"')
+      && strictNavigationControllerSource.includes("strict-navigation-root-bridge-bypass")
+      && strictNavigationControllerSource.includes("resolveRootContextDefinitionBridgeBypassPlan(state, fileId")
+      && strictNavigationControllerSource.includes("strict-navigation-local-bridge-bypass")
+      && strictNavigationControllerSource.includes("resolveSameFileDefinitionBridgeBypassPlan(state, fileId")
+      && !strictNavigationControllerSource.includes("isStrictRootPreciseReadyForFile(state, fileId, analysisKey)")
+      && !strictNavigationControllerSource.includes("isStrictAnalysisBridgeReady(state, fileId)"),
+    "strict definition/reference requests must allow one short delayed same-action replay while delegating root-context and same-file bridge-bypass policy to the shared readiness helper",
   );
 
   assert(
