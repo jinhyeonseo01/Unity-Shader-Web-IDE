@@ -785,6 +785,130 @@ async function testHoverResolvesCallOverloadInsteadOfZeroArgFallback(): Promise<
   );
 }
 
+async function testDefaultParameterCallResolvesAcrossInteractiveFeatures(): Promise<void> {
+  const callFileId = "Tests/TransformObjectToWorldNormalCall.hlsl";
+  const overloadFileId = "Tests/TransformObjectToWorldNormalLib.hlsl";
+  const signature = "float3 TransformObjectToWorldNormal(float3 normalOS, bool doNormalize = true)";
+  const wrongSignature = "float3 TransformObjectToWorldNormal(int3 normalOS)";
+  const source = [
+    "#include \"TransformObjectToWorldNormalLib.hlsl\"",
+    "float3 Example(float3 normalOS) {",
+    "  return TransformObjectToWorldNormal(normalOS);",
+    "}",
+  ].join("\n");
+  const harness = createHarness();
+  const config = createConfig({
+    files: [
+      { fileId: callFileId, language: "hlsl", lineCount: source.split("\n").length },
+      { fileId: overloadFileId, language: "hlsl", lineCount: 90 },
+    ],
+    includeGraph: [createIncludeEdge(callFileId, overloadFileId)],
+  });
+  const wrongOverload = createFunctionSymbol({
+    fileId: overloadFileId,
+    line: 16,
+    name: "TransformObjectToWorldNormal",
+    signature: wrongSignature,
+    signatureHash: "sig:TransformObjectToWorldNormal:wrong-int3",
+    detail: "float3",
+  });
+  const correctOverload = createFunctionSymbol({
+    fileId: overloadFileId,
+    line: 48,
+    name: "TransformObjectToWorldNormal",
+    signature,
+    signatureHash: "sig:TransformObjectToWorldNormal:defaulted-float3",
+    detail: "float3",
+  });
+  config.domains.value.symbols = [
+    wrongOverload,
+    correctOverload,
+  ];
+  config.domains.value.references = [
+    {
+      refId: "ref:TransformObjectToWorldNormal:wrong",
+      symbolId: wrongOverload.symbolId,
+      fileId: "Tests/TransformObjectToWorldNormalRefs.hlsl",
+      name: "TransformObjectToWorldNormal",
+      range: {
+        start: { line: 8, col: 3 },
+        end: { line: 8, col: 31 },
+      },
+      refKind: "call",
+      accessMode: "call",
+      resolvedSymbolId: wrongOverload.symbolId,
+      resolvedOverloadKey: wrongOverload.signatureHash,
+    },
+    {
+      refId: "ref:TransformObjectToWorldNormal:correct",
+      symbolId: correctOverload.symbolId,
+      fileId: "Tests/TransformObjectToWorldNormalRefs.hlsl",
+      name: "TransformObjectToWorldNormal",
+      range: {
+        start: { line: 18, col: 3 },
+        end: { line: 18, col: 31 },
+      },
+      refKind: "call",
+      accessMode: "call",
+      resolvedSymbolId: correctOverload.symbolId,
+      resolvedOverloadKey: correctOverload.signatureHash,
+    },
+  ];
+
+  await send(harness.router, 1, "configureProject", config);
+  await send(harness.router, 2, "openDocument", {
+    fileId: callFileId,
+    language: "hlsl",
+    source,
+    version: 1,
+  });
+
+  const callLine = 3;
+  const callNameCol = (source.split("\n")[callLine - 1] || "").indexOf("TransformObjectToWorldNormal") + 2;
+  const hover = await provideHover(harness.store, callFileId, { line: callLine, col: callNameCol });
+  const markdown = hover?.markdown.join("\n") || "";
+  assert(
+    markdown.includes(signature),
+    "hover should prefer the defaulted float3 overload on a one-argument call",
+  );
+
+  const definitions = await provideDefinitions(harness.store, callFileId, { line: callLine, col: callNameCol });
+  assert(definitions.length > 0, "definition provider should resolve the defaulted overload location");
+  assert(
+    definitions[0]?.fileId === overloadFileId && definitions[0]?.range.start.line === 48,
+    "definition should resolve to the defaulted float3 overload instead of the exact but mismatched int3 overload",
+  );
+
+  const references = await provideReferences(harness.store, callFileId, { line: callLine, col: callNameCol });
+  assert(references.length > 0, "references provider should resolve overload-specific references for the defaulted overload");
+  assert(
+    references.some((item) => item.fileId === "Tests/TransformObjectToWorldNormalRefs.hlsl" && item.range.start.line === 18),
+    "references should include the matched defaulted overload reference",
+  );
+  assert(
+    !references.some((item) => item.fileId === "Tests/TransformObjectToWorldNormalRefs.hlsl" && item.range.start.line === 8),
+    "references should exclude the wrong exact-arity overload reference",
+  );
+
+  const signatureHelpCol = (source.split("\n")[callLine - 1] || "").indexOf("normalOS") + "normalOS".length + 1;
+  const signatureHelp = await provideSignatureHelp(harness.store, callFileId, {
+    line: callLine,
+    col: signatureHelpCol,
+  });
+  assert(signatureHelp, "signature help should resolve inside the default-parameter call");
+  assert(signatureHelp.activeSignature === 0, "signature help should rank the defaulted overload first");
+  assert(signatureHelp.activeParameter === 0, "signature help should keep the first argument active for the one-argument call");
+  assert(signatureHelp.signatures[0]?.label === signature, "signature help should preserve the default initializer text in the winning signature label");
+
+  const diagnostics = getPublishDiagnosticsNotifications(harness.notifications)
+    .filter((item) => item.payload.fileId === callFileId)
+    .flatMap((item) => item.payload.diagnostics);
+  assert(
+    !diagnostics.some((item) => item.code === "SEMANTIC_ARG_COUNT_MISMATCH"),
+    "defaulted one-argument call should not emit an argument-count mismatch diagnostic",
+  );
+}
+
 function testImplicitCastHeuristicsModule(): void {
   assert(
     typeDistance("float3", "half3") < typeDistance("half3", "float3"),
@@ -1593,6 +1717,7 @@ async function main(): Promise<void> {
   await testApplyPreciseSnapshotGateAndRepublish();
   await testInteractiveOverlayDefinitionResolution();
   await testHoverResolvesCallOverloadInsteadOfZeroArgFallback();
+  await testDefaultParameterCallResolvesAcrossInteractiveFeatures();
   await testDefinitionPrefersTypedOverloadWithImplicitPromotion();
   await testLightingPhysicallyBasedOverloadRegression();
   await testPrimaryTargetSelectionConsistency();
@@ -1600,7 +1725,7 @@ async function main(): Promise<void> {
   await testMemberAccessCompletionsStayMemberOnly();
   await testNestedAndUnresolvedMemberAccessCompletions();
   await testCloseDocumentClearsQueuedResidue();
-  process.stdout.write("[check-ls-worker] ok scenarios=15\n");
+  process.stdout.write("[check-ls-worker] ok scenarios=16\n");
 }
 
 void main().catch((error) => {

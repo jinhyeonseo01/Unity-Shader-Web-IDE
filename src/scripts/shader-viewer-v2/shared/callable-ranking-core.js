@@ -185,8 +185,83 @@ function parseSignatureSegments(signature) {
     .filter(Boolean);
 }
 
+function findTopLevelAssignmentEqualsIndex(input) {
+  const text = String(input || "");
+  let paren = 0;
+  let bracket = 0;
+  let brace = 0;
+  let inString = false;
+  let escaped = false;
+  let quote = "";
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (ch === quote) {
+        inString = false;
+        quote = "";
+      }
+      continue;
+    }
+    if (ch === "\"" || ch === "'") {
+      inString = true;
+      quote = ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === "(") {
+      paren += 1;
+      continue;
+    }
+    if (ch === ")") {
+      paren = Math.max(0, paren - 1);
+      continue;
+    }
+    if (ch === "[") {
+      bracket += 1;
+      continue;
+    }
+    if (ch === "]") {
+      bracket = Math.max(0, bracket - 1);
+      continue;
+    }
+    if (ch === "{") {
+      brace += 1;
+      continue;
+    }
+    if (ch === "}") {
+      brace = Math.max(0, brace - 1);
+      continue;
+    }
+    if (ch !== "=" || paren > 0 || bracket > 0 || brace > 0) continue;
+    const prev = text[i - 1] || "";
+    const next = text[i + 1] || "";
+    if (prev === "=" || prev === "!" || prev === "<" || prev === ">" || next === "=") continue;
+    return i;
+  }
+  return -1;
+}
+
+function stripTopLevelDefaultValue(segment) {
+  const text = String(segment || "");
+  const equalsIndex = findTopLevelAssignmentEqualsIndex(text);
+  return equalsIndex >= 0 ? text.slice(0, equalsIndex).trim() : text.trim();
+}
+
+function segmentHasDefaultValue(segment) {
+  return findTopLevelAssignmentEqualsIndex(segment) >= 0;
+}
+
 function parseParamTypeFromSegment(raw) {
-  const noDefault = String(raw || "").replace(/\s*=\s*.+$/, "").trim();
+  const noDefault = stripTopLevelDefaultValue(raw);
   const noSemantic = noDefault.replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/, "").trim();
   const noAttrs = noSemantic.replace(/\[[^\]]+\]\s*/g, "").trim();
   const words = noAttrs.split(/\s+/).filter(Boolean);
@@ -211,10 +286,20 @@ function getSignatureParamInfo(signature) {
       totalCount: null,
       fixedParamTypes: [],
       paramTypes: [],
+      fixedParamHasDefault: [],
+      defaultedTrailingCount: 0,
+      minRequiredArgCount: null,
+      maxAcceptedArgCount: null,
     };
   }
   const variadic = segments.some((segment) => /\.\.\./.test(segment));
   const fixedSegments = segments.filter((segment) => !/\.\.\./.test(segment));
+  const fixedParamHasDefault = fixedSegments.map(segmentHasDefaultValue);
+  let defaultedTrailingCount = 0;
+  for (let index = fixedParamHasDefault.length - 1; index >= 0; index -= 1) {
+    if (!fixedParamHasDefault[index]) break;
+    defaultedTrailingCount += 1;
+  }
   return {
     rawSegments: segments,
     variadic,
@@ -222,7 +307,15 @@ function getSignatureParamInfo(signature) {
     totalCount: segments.length,
     fixedParamTypes: fixedSegments.map(parseParamTypeFromSegment),
     paramTypes: segments.map(parseParamTypeFromSegment),
+    fixedParamHasDefault,
+    defaultedTrailingCount,
+    minRequiredArgCount: fixedSegments.length - defaultedTrailingCount,
+    maxAcceptedArgCount: variadic ? null : fixedSegments.length,
   };
+}
+
+export function parseCallableSignatureInfo(signature) {
+  return getSignatureParamInfo(signature);
 }
 
 export function parseParamCountFromSignature(signature) {
@@ -231,6 +324,96 @@ export function parseParamCountFromSignature(signature) {
 
 export function parseParamTypesFromSignature(signature) {
   return getSignatureParamInfo(signature).paramTypes;
+}
+
+function buildArgCountPenalty(signatureInfo, argCount) {
+  if (argCount === null || argCount === undefined) return 0;
+  if (signatureInfo.totalCount === null || signatureInfo.minRequiredArgCount === null) return 50;
+  if (argCount < signatureInfo.minRequiredArgCount) {
+    return 100 + ((signatureInfo.minRequiredArgCount - argCount) * 10);
+  }
+  if (!signatureInfo.variadic && signatureInfo.maxAcceptedArgCount !== null && argCount > signatureInfo.maxAcceptedArgCount) {
+    return 100 + ((argCount - signatureInfo.maxAcceptedArgCount) * 10);
+  }
+  return 0;
+}
+
+function computeDefaultConsumptionPenalty(signatureInfo, argCount) {
+  if (argCount === null || argCount === undefined) return 0;
+  if (signatureInfo.fixedCount === null) return 0;
+  const argCountPenalty = buildArgCountPenalty(signatureInfo, argCount);
+  if (argCountPenalty > 0) return 0;
+  if (argCount >= signatureInfo.fixedCount) return 0;
+  return signatureInfo.fixedCount - argCount;
+}
+
+export function analyzeCallableSignatureMatch(signature, argCount, argTypes = null) {
+  const signatureInfo = getSignatureParamInfo(signature);
+  if (argCount === null || argCount === undefined) {
+    return {
+      signatureInfo,
+      argCountPenalty: 0,
+      strongMismatchCount: 0,
+      unknownEvidenceCount: 0,
+      numericConversionCost: 0,
+      defaultConsumptionPenalty: 0,
+    };
+  }
+
+  if (signatureInfo.totalCount === null || signatureInfo.minRequiredArgCount === null) {
+    return {
+      signatureInfo,
+      argCountPenalty: 50,
+      strongMismatchCount: 0,
+      unknownEvidenceCount: 1,
+      numericConversionCost: 0,
+      defaultConsumptionPenalty: 0,
+    };
+  }
+
+  const argCountPenalty = buildArgCountPenalty(signatureInfo, argCount);
+  if (argCountPenalty > 0) {
+    return {
+      signatureInfo,
+      argCountPenalty,
+      strongMismatchCount: 0,
+      unknownEvidenceCount: 0,
+      numericConversionCost: 0,
+      defaultConsumptionPenalty: 0,
+    };
+  }
+
+  const defaultConsumptionPenalty = computeDefaultConsumptionPenalty(signatureInfo, argCount);
+  if (!argTypes || argTypes.length === 0) {
+    return {
+      signatureInfo,
+      argCountPenalty: 0,
+      strongMismatchCount: 0,
+      unknownEvidenceCount: 0,
+      numericConversionCost: 0,
+      defaultConsumptionPenalty,
+    };
+  }
+
+  const paramTypes = signatureInfo.variadic ? signatureInfo.fixedParamTypes : signatureInfo.paramTypes;
+  let strongMismatchCount = 0;
+  let unknownEvidenceCount = 0;
+  let numericConversionCost = 0;
+  const compareLength = Math.min(paramTypes.length, argTypes.length);
+  for (let i = 0; i < compareLength; i += 1) {
+    const compatibility = analyzeTypeCompatibility(paramTypes[i], argTypes[i]);
+    strongMismatchCount += compatibility.strongMismatch;
+    unknownEvidenceCount += compatibility.unknownEvidence;
+    numericConversionCost += compatibility.numericConversionCost;
+  }
+  return {
+    signatureInfo,
+    argCountPenalty: 0,
+    strongMismatchCount,
+    unknownEvidenceCount,
+    numericConversionCost,
+    defaultConsumptionPenalty,
+  };
 }
 
 function toNumericTypeInfo(typeName) {
@@ -419,50 +602,21 @@ function locality(symbol, currentFileId, includeTargets) {
   return 2;
 }
 
-function buildMismatchTuple(symbol, argCount, argTypes) {
-  if (argCount === null || argCount === undefined) return [0, 0, 0, 0];
-  const signatureInfo = getSignatureParamInfo(symbol?.signature);
-  if (signatureInfo.totalCount === null) return [50, 0, 1, 0];
-
-  if (signatureInfo.variadic) {
-    if (argCount < signatureInfo.fixedCount) {
-      return [100 + ((signatureInfo.fixedCount - argCount) * 10), 0, 0, 0];
-    }
-  } else if (signatureInfo.totalCount !== argCount) {
-    return [100 + (Math.abs(signatureInfo.totalCount - argCount) * 10), 0, 0, 0];
-  }
-
-  if (!argTypes || argTypes.length === 0) return [0, 0, 0, 0];
-  const paramTypes = signatureInfo.variadic ? signatureInfo.fixedParamTypes : signatureInfo.paramTypes;
-  if (!signatureInfo.variadic && paramTypes.length !== argTypes.length) return [0, 0, 1, 0];
-
-  let strongMismatchCount = 0;
-  let unknownEvidenceCount = 0;
-  let numericConversionCost = 0;
-  const compareLength = Math.min(paramTypes.length, argTypes.length);
-  for (let i = 0; i < compareLength; i += 1) {
-    const compatibility = analyzeTypeCompatibility(paramTypes[i], argTypes[i]);
-    strongMismatchCount += compatibility.strongMismatch;
-    unknownEvidenceCount += compatibility.unknownEvidence;
-    numericConversionCost += compatibility.numericConversionCost;
-  }
-  return [0, strongMismatchCount, unknownEvidenceCount, numericConversionCost];
-}
-
 export function buildCallableRankResult(symbol, context = {}) {
   const currentLine = Number.isFinite(context.currentLine) ? Number(context.currentLine) : 1;
   const includeTargets = context.includeTargets instanceof Set
     ? context.includeTargets
     : new Set(Array.from(context.includeTargets || []).map((value) => String(value || "").trim()).filter(Boolean));
-  const mismatch = buildMismatchTuple(symbol, context.argCount ?? null, context.argTypes ?? null);
+  const signatureMatch = analyzeCallableSignatureMatch(symbol?.signature, context.argCount ?? null, context.argTypes ?? null);
   return {
     builtinPenalty: isBuiltinSymbol(symbol) ? 1 : 0,
-    variadicPenalty: /\.\.\./.test(String(symbol?.signature || "")) ? 1 : 0,
+    variadicPenalty: signatureMatch.signatureInfo.variadic ? 1 : 0,
     tuple: [
-      mismatch[0],
-      mismatch[1],
-      mismatch[2],
-      mismatch[3],
+      signatureMatch.argCountPenalty,
+      signatureMatch.strongMismatchCount,
+      signatureMatch.unknownEvidenceCount,
+      signatureMatch.numericConversionCost,
+      signatureMatch.defaultConsumptionPenalty,
       scopeDistance(context.scopeChain || null, symbol?.scopeId),
       locality(symbol, context.currentFileId || "", includeTargets),
       Math.abs((symbol?.range?.start?.line || currentLine) - currentLine),

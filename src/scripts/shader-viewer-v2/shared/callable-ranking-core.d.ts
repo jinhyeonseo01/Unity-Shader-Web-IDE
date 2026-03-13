@@ -19,7 +19,29 @@ export type TypeCompatibilityScore = {
   numericConversionCost: number;
 };
 
-export type CallableRankTuple = [number, number, number, number, number, number, number, string];
+export type CallableSignatureInfo = {
+  rawSegments: string[] | null;
+  variadic: boolean;
+  fixedCount: number | null;
+  totalCount: number | null;
+  fixedParamTypes: Array<string | null>;
+  paramTypes: Array<string | null>;
+  fixedParamHasDefault: boolean[];
+  defaultedTrailingCount: number;
+  minRequiredArgCount: number | null;
+  maxAcceptedArgCount: number | null;
+};
+
+export type CallableSignatureMatch = {
+  signatureInfo: CallableSignatureInfo;
+  argCountPenalty: number;
+  strongMismatchCount: number;
+  unknownEvidenceCount: number;
+  numericConversionCost: number;
+  defaultConsumptionPenalty: number;
+};
+
+export type CallableRankTuple = [number, number, number, number, number, number, number, number, string];
 
 export type CallableRankResult = {
   builtinPenalty: number;
@@ -50,8 +72,14 @@ export type SameLineCallEvidence = {
 
 export function normalizeCallableTypeName(typeName: string | null | undefined): string | null;
 export function splitTopLevelCommaSegments(input: string): TopLevelCommaSegment[];
+export function parseCallableSignatureInfo(signature: string | null | undefined): CallableSignatureInfo;
 export function parseParamCountFromSignature(signature: string | null | undefined): number | null;
 export function parseParamTypesFromSignature(signature: string | null | undefined): Array<string | null>;
+export function analyzeCallableSignatureMatch(
+  signature: string | null | undefined,
+  argCount: number | null | undefined,
+  argTypes?: Array<string | null> | null,
+): CallableSignatureMatch;
 export function typeDistance(expectedType: string | null | undefined, actualType: string | null | undefined): number;
 export function analyzeTypeCompatibility(
   expectedType: string | null | undefined,

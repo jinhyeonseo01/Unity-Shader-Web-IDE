@@ -5,6 +5,18 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Made callable arity/ranking default-parameter-aware across shared ranking, diagnostics, parser fallback, and interactive worker resolution:
+  - `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` now exposes richer signature info with trailing-default arity ranges plus a shared signature-match helper used for ranking
+  - trailing defaulted parameters now lower `minRequiredArgCount` without changing displayed signature text, so engine signatures like `TransformObjectToWorldNormal(float3 normalOS, bool doNormalize = true)` accept one-argument calls
+  - overload ranking now keeps type evidence (`strongMismatch`, `unknownEvidence`, `numericConversionCost`) ahead of exact/default preference and uses `defaultConsumptionPenalty` only as a late tie-break
+  - `worker/semantic/expression-type.ts` now uses the same shared callable-signature match logic for function-call return inference
+  - `worker/providers/diagnostics/call-pass.ts` now formats expected argument counts as exact `[2]`, range `[1..2]`, or lower-bound `[1+]`, and no longer emits false `SEMANTIC_ARG_COUNT_MISMATCH` diagnostics for valid defaulted calls
+  - added direct shared-core regression coverage plus parser fallback coverage in `tools/check-fixtures/check-hlsl-parser.fixture.ts`
+  - added interactive hover/definition/references/signature-help/diagnostics coverage for `TransformObjectToWorldNormal(normalOS)` in `tools/check-fixtures/check-ls-worker.fixture.ts`
+  - validation:
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `node tools/checks/check-ls-worker.mjs`
+
 - Hardened workspace file creation + startup templates around the current URP baseline and the real worker-sync contract:
   - same-folder workspace create-file collisions for identical filename + extension now auto-resolve to `_1`, `_2`, ... through the shared virtual-workspace unique-path helper instead of failing
   - workspace mutations that change virtual file content/path/file-set now rebuild all virtual include edges and resync the include graph before auto-open, diagnostics, or semantic highlighting continue

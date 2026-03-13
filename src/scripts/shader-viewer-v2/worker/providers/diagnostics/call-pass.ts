@@ -1,7 +1,7 @@
 import type { ViewerV2Diagnostic, ViewerV2Symbol } from "../../../types";
 import type { QueryEngine } from "../../semantic/query-engine";
 import {
-  parseParamCountFromSignature,
+  parseCallableSignatureInfo,
   parseParamTypesFromSignature,
   splitTopLevelCommaSegments,
 } from "../../semantic/signature-utils";
@@ -16,6 +16,25 @@ import {
 } from "./shared";
 
 type DiagnosticsQueryEngine = QueryEngine;
+
+function isArgCountAccepted(argCount: number, signatureInfo: ReturnType<typeof parseCallableSignatureInfo>): boolean {
+  if (signatureInfo.minRequiredArgCount === null) return false;
+  if (argCount < signatureInfo.minRequiredArgCount) return false;
+  if (!signatureInfo.variadic && signatureInfo.maxAcceptedArgCount !== null && argCount > signatureInfo.maxAcceptedArgCount) {
+    return false;
+  }
+  return true;
+}
+
+function formatArgCountExpectation(signatureInfo: ReturnType<typeof parseCallableSignatureInfo>): string | null {
+  if (signatureInfo.minRequiredArgCount === null) return null;
+  if (signatureInfo.variadic) return `[${signatureInfo.minRequiredArgCount}+]`;
+  if (signatureInfo.maxAcceptedArgCount === null) return `[${signatureInfo.minRequiredArgCount}+]`;
+  if (signatureInfo.minRequiredArgCount === signatureInfo.maxAcceptedArgCount) {
+    return `[${signatureInfo.maxAcceptedArgCount}]`;
+  }
+  return `[${signatureInfo.minRequiredArgCount}..${signatureInfo.maxAcceptedArgCount}]`;
+}
 
 function collectFunctionCandidates(
   engine: DiagnosticsQueryEngine,
@@ -88,16 +107,21 @@ export function resolveCallDiagnostics(
       const best = ranked[0] || null;
       if (!best) continue;
 
-      const expectedCounts = [...new Set(candidates
-        .map((symbol) => parseParamCountFromSignature(symbol.signature))
-        .filter((count): count is number => count !== null))]
-        .sort((a, b) => a - b);
-      const bestParamCount = parseParamCountFromSignature(best.signature);
-      if (bestParamCount !== null && bestParamCount !== argCount) {
-        const expected = expectedCounts.length > 0 ? expectedCounts.join(", ") : "?";
+      const bestSignatureInfo = parseCallableSignatureInfo(best.signature);
+      if (!isArgCountAccepted(argCount, bestSignatureInfo)) {
+        const expectedRanges = [...new Map(candidates
+          .map((symbol) => parseCallableSignatureInfo(symbol.signature))
+          .map((signatureInfo) => {
+            const formatted = formatArgCountExpectation(signatureInfo);
+            if (!formatted || signatureInfo.minRequiredArgCount === null) return null;
+            return [`${signatureInfo.minRequiredArgCount}:${signatureInfo.maxAcceptedArgCount ?? "variadic"}`, formatted];
+          })
+          .filter((entry): entry is [string, string] => entry !== null))]
+          .values();
+        const expected = Array.from(expectedRanges).join(", ") || "?";
         pushDiagnostic(output, seen, {
           code: "SEMANTIC_ARG_COUNT_MISMATCH",
-          message: `'${callee}' expects argument count [${expected}] but got ${argCount}.`,
+          message: `'${callee}' expects argument count ${expected} but got ${argCount}.`,
           severity: "error",
           range: makeRange(lineNo, calleeStartCol, calleeEndCol),
         });
@@ -106,8 +130,8 @@ export function resolveCallDiagnostics(
 
       if (!argTypes || argTypes.length === 0) continue;
       const paramTypes = parseParamTypesFromSignature(best.signature);
-      if (paramTypes.length !== argTypes.length) continue;
-      for (let i = 0; i < argTypes.length; i += 1) {
+      const compareLength = Math.min(paramTypes.length, argTypes.length);
+      for (let i = 0; i < compareLength; i += 1) {
         const expectedType = paramTypes[i];
         const actualType = argTypes[i];
         if (!expectedType || !actualType) continue;

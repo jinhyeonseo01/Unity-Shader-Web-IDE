@@ -5,13 +5,11 @@ import { inferBaseIdentifierType, normalizeTypeName } from "./type-inference";
 import { stripOuterParens } from "./type-system";
 import { collectScopeChain, findInnermostScope } from "./scope-graph";
 import {
-  analyzeTypeCompatibility,
   inferBinaryExpressionResultType,
   inferConditionalExpressionResultType,
 } from "./implicit-cast-heuristics";
 import {
-  parseParamCountFromSignature,
-  parseParamTypesFromSignature,
+  analyzeCallableSignatureMatch,
   splitTopLevelCommaSegments,
 } from "./signature-utils";
 import { isSymbolActive } from "./symbol-visibility";
@@ -292,34 +290,28 @@ function findTopLevelTernarySplit(
   return null;
 }
 
-type FunctionCallScoreTuple = [number, number, number, number];
+type FunctionCallScoreTuple = [number, number, number, number, number];
 
 function compareFunctionCallScoreTuple(a: FunctionCallScoreTuple, b: FunctionCallScoreTuple): number {
   if (a[0] !== b[0]) return a[0] - b[0];
   if (a[1] !== b[1]) return a[1] - b[1];
   if (a[2] !== b[2]) return a[2] - b[2];
-  return a[3] - b[3];
+  if (a[3] !== b[3]) return a[3] - b[3];
+  return a[4] - b[4];
 }
 
 function scoreFunctionCallCandidate(
   symbol: ViewerV2Symbol,
   argTypes: Array<string | null>,
 ): FunctionCallScoreTuple {
-  const paramCount = parseParamCountFromSignature(symbol.signature);
-  if (paramCount === null) return [50, 0, 1, 0];
-  if (paramCount !== argTypes.length) return [100 + Math.abs(paramCount - argTypes.length) * 10, 0, 0, 0];
-  const paramTypes = parseParamTypesFromSignature(symbol.signature);
-  if (paramTypes.length !== argTypes.length) return [0, 0, 1, 0];
-  let strongMismatchCount = 0;
-  let unknownEvidenceCount = 0;
-  let numericConversionCost = 0;
-  for (let index = 0; index < argTypes.length; index += 1) {
-    const compatibility = analyzeTypeCompatibility(paramTypes[index], argTypes[index]);
-    strongMismatchCount += compatibility.strongMismatch;
-    unknownEvidenceCount += compatibility.unknownEvidence;
-    numericConversionCost += compatibility.numericConversionCost;
-  }
-  return [0, strongMismatchCount, unknownEvidenceCount, numericConversionCost];
+  const match = analyzeCallableSignatureMatch(symbol.signature, argTypes.length, argTypes);
+  return [
+    match.argCountPenalty,
+    match.strongMismatchCount,
+    match.unknownEvidenceCount,
+    match.numericConversionCost,
+    match.defaultConsumptionPenalty,
+  ];
 }
 
 function resolveFunctionCallReturnType(params: {

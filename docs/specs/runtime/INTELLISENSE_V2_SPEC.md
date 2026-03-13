@@ -392,7 +392,10 @@ Member-access completion stays on a dedicated member-only branch:
   - member items should surface a lightweight member marker in the completion list while keeping `kind === "field"`
 Function completion must preserve overload entries (same name, different signatures) and dedupe only exact signature duplicates.
 Function completion labels should expose parameter signatures while keeping insertion text as the plain function name.
-SignatureHelp overload ranking must prioritize exact argument-count matches before same-arity evidence scoring.
+Callable signature arity must treat trailing defaulted parameters as an accepted argument-count range rather than one exact count:
+  - only a contiguous trailing defaulted suffix may be omitted
+  - middle-parameter skipping is not supported
+  - variadic callables still use lower-bound acceptance only
 Call argument type inference used by overload ranking must use semantic expression typing (`inferExpressionTypeAtLine`) with project/include-aware symbols, not local-regex-only fallback.
 Interactive overload ranking must recover the enclosing call from the document source, not only the current line prefix:
   - completed call identifiers should rank from the full argument list when the matching `)` can be recovered
@@ -409,18 +412,19 @@ Completion/Definition/Diagnostics and semantic-token binding classification must
 Builtin/intrinsic symbols (`__builtin__`) must be treated as globally visible regardless of include reachability filters.
 Definition/Signature/Diagnostics call resolution must use the same overload candidate policy to avoid cross-feature mismatch.
 Call-context detection must tolerate whitespace/comment/newline gaps between callee identifier and `(` so multiline call formatting does not drop function-class resolution.
-Same-arity overload comparison must use a tiered tuple before scope/locality tie-breaks:
+Arity-invalid overloads must lose before supplied-argument semantic evidence is compared, but among arity-valid overloads the defaulted-parameter omission penalty is only a late tie-break:
   - `argCountPenalty`
   - `strongMismatchCount`
   - `unknownEvidenceCount`
   - `numericConversionCost`
+  - `defaultConsumptionPenalty`
   - `scopeDistance`
   - `locality`
   - `lineDistance`
   - `symbolId`
 Type-distance scoring is intentionally heuristic rather than compiler-complete: it should understand common numeric-family promotions (`min16*`, `half`, `float`, `double`, `int`, `uint`) and expression-result shaping well enough to stabilize overload choice without introducing new schema/protocol fields, but known user-defined/object mismatches, bool mismatches, and unsupported numeric-shape mismatches must outrank locality. Safe numeric scalar-to-vector broadcast should stay in the numeric-cost bucket instead of being treated as an automatic strong mismatch.
 The settled callable winner contract is shared beyond the interactive worker:
-  - `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` is the single source of truth for signature param parsing, numeric compatibility, same-arity rank tuples, and same-line text-only call evidence helpers
+  - `src/scripts/shader-viewer-v2/shared/callable-ranking-core.js` is the single source of truth for signature param parsing, default-parameter-aware arity ranges, numeric compatibility, late default-consumption tie-breaks, and same-line text-only call evidence helpers
   - interactive resolution still layers document-aware enclosing-call recovery and semantic expression typing on top of that shared ranking core
   - runtime parser and generator fallback scan use the same shared ranking core for recoverable same-line callsites so `resolvedOverloadKey` stays aligned with the interactive winner contract
 Function binding resolution must allow forward references (callee declared later in file) while keeping value-like bindings line-gated by declaration order.

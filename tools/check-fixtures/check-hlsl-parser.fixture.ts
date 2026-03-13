@@ -1,3 +1,7 @@
+import {
+  parseCallableSignatureInfo,
+  selectBestCallableCandidate,
+} from "../../src/scripts/shader-viewer-v2/shared/callable-ranking-core.js";
 import { parseHlslWithFallback } from "../../src/scripts/shader-viewer-v2/worker/hlsl-parser";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -300,6 +304,98 @@ function testCallOverloadWinnerPrefersScalarToVectorBroadcast(): void {
   assert(call?.resolvedOverloadKey === floatBroadcastOverload.signatureHash, "broadcast call ref should mirror the chosen float3 overload hash");
 }
 
+function testSharedCallableSignatureInfoSupportsDefaultArityRange(): void {
+  const info = parseCallableSignatureInfo("float3 F(float3 n, bool doNormalize = true)");
+  assert(info.minRequiredArgCount === 1, "defaulted trailing parameters should lower the minimum required argument count");
+  assert(info.maxAcceptedArgCount === 2, "non-variadic defaulted signatures should keep the declared maximum argument count");
+  assert(info.defaultedTrailingCount === 1, "defaulted trailing parameters should be counted explicitly");
+  assert(info.minRequiredArgCount !== null && info.maxAcceptedArgCount !== null && 1 >= info.minRequiredArgCount && 1 <= info.maxAcceptedArgCount, "one argument should be accepted for the defaulted signature");
+  assert(info.minRequiredArgCount !== null && info.maxAcceptedArgCount !== null && 2 >= info.minRequiredArgCount && 2 <= info.maxAcceptedArgCount, "two arguments should be accepted for the defaulted signature");
+  assert(info.minRequiredArgCount !== null && 0 < info.minRequiredArgCount, "zero arguments should stay invalid when the first parameter is still required");
+  assert(info.maxAcceptedArgCount !== null && 3 > info.maxAcceptedArgCount, "extra arguments beyond the declared maximum should stay invalid");
+}
+
+function testSharedCallableRankingTreatsDefaultConsumptionAsLateTieBreak(): void {
+  const fileId = "Tests/CallableDefaultRanking.hlsl";
+  const exact = {
+    symbolId: "sym:SelectExact",
+    fileId,
+    kind: "function",
+    name: "SelectValue",
+    signature: "float3 SelectValue(float3 value)",
+    range: { start: { line: 1, col: 1 }, end: { line: 1, col: 2 } },
+    sourceKind: "generated",
+  };
+  const defaulted = {
+    symbolId: "sym:SelectDefaulted",
+    fileId,
+    kind: "function",
+    name: "SelectValue",
+    signature: "float3 SelectValue(float3 value, bool doNormalize = true)",
+    range: { start: { line: 10, col: 1 }, end: { line: 10, col: 2 } },
+    sourceKind: "generated",
+  };
+  const exactWinner = selectBestCallableCandidate([defaulted, exact], {
+    currentFileId: fileId,
+    currentLine: 20,
+    argCount: 1,
+    argTypes: ["float3"],
+  });
+  assert(exactWinner?.symbolId === exact.symbolId, "exact-arity overload should win when supplied-argument evidence is otherwise tied");
+
+  const wrongExact = {
+    symbolId: "sym:PromoteExactWrong",
+    fileId,
+    kind: "function",
+    name: "PromoteValue",
+    signature: "float3 PromoteValue(int3 value)",
+    range: { start: { line: 30, col: 1 }, end: { line: 30, col: 2 } },
+    sourceKind: "generated",
+  };
+  const betterDefault = {
+    symbolId: "sym:PromoteDefaultBetter",
+    fileId,
+    kind: "function",
+    name: "PromoteValue",
+    signature: "float3 PromoteValue(float3 value, bool doNormalize = true)",
+    range: { start: { line: 40, col: 1 }, end: { line: 40, col: 2 } },
+    sourceKind: "generated",
+  };
+  const defaultWinner = selectBestCallableCandidate([wrongExact, betterDefault], {
+    currentFileId: fileId,
+    currentLine: 50,
+    argCount: 1,
+    argTypes: ["half3"],
+  });
+  assert(defaultWinner?.symbolId === betterDefault.symbolId, "better type evidence should beat exact arity when a defaulted overload is the stronger semantic match");
+}
+
+function testCallOverloadWinnerSupportsDefaultParameterArityRange(): void {
+  const source = createSource([
+    "float3 TransformObjectToWorldNormal(float3 normalOS, bool doNormalize = true) {",
+    "    return normalOS;",
+    "}",
+    "float3 Example(float3 normalOS) {",
+    "    return TransformObjectToWorldNormal(normalOS);",
+    "}",
+  ]);
+  const result = parseHlslWithFallback({
+    fileId: "Tests/DefaultParameterCallsite.hlsl",
+    source,
+  });
+
+  const overload = findSymbol({ result, kind: "function", name: "TransformObjectToWorldNormal", line: 1 });
+  const call = findReference({
+    result,
+    name: "TransformObjectToWorldNormal",
+    refKind: "call",
+    line: findLineContaining(source, "return TransformObjectToWorldNormal"),
+  });
+  assert(overload?.signature?.includes("bool doNormalize = true"), "function signature should preserve the default initializer text");
+  assert(call?.resolvedSymbolId === overload?.symbolId, "one-argument call should still resolve to the defaulted overload");
+  assert(call?.resolvedOverloadKey === overload?.signatureHash, "default-parameter call should keep the resolved overload key");
+}
+
 function testBraceImbalanceDiagnostic(): void {
   const result = parseHlslWithFallback({
     fileId: "Tests/BraceImbalance.hlsl",
@@ -313,6 +409,8 @@ function testBraceImbalanceDiagnostic(): void {
 }
 
 function main(): void {
+  testSharedCallableSignatureInfoSupportsDefaultArityRange();
+  testSharedCallableRankingTreatsDefaultConsumptionAsLateTieBreak();
   testMultilineFunctionSignatureAndParameters();
   testQualifierHeavyDeclarationsAndUsages();
   testStructTypedefCbufferAndMacroFieldExpansion();
@@ -321,8 +419,9 @@ function main(): void {
   testCallOverloadWinnerPrefersUserTypeEvidence();
   testCallOverloadWinnerPrefersNumericPromotion();
   testCallOverloadWinnerPrefersScalarToVectorBroadcast();
+  testCallOverloadWinnerSupportsDefaultParameterArityRange();
   testBraceImbalanceDiagnostic();
-  process.stdout.write("[check-hlsl-parser] ok scenarios=9\n");
+  process.stdout.write("[check-hlsl-parser] ok scenarios=12\n");
 }
 
 main();

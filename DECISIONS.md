@@ -1,5 +1,25 @@
 # DECISIONS
 
+## 2026-03-14 - Callable default parameters are trailing arity ranges, not exact-count mismatches
+
+- Status: Accepted
+- Context: vendored Unity/URP signatures such as `float3 TransformObjectToWorldNormal(float3 normalOS, bool doNormalize = true)` are routinely called with one argument, but the current runtime still interpreted callable signatures as exact parameter counts for overload ranking, diagnostics, parser fallback, and expression-typing call scoring. That made valid default-parameter callsites look broken and also risked cross-feature disagreement when overload choice, hover/F12, signature help, and diagnostics did not share the same default-aware callable rule.
+- Decision:
+  - interpret trailing defaulted parameters as an accepted argument-count range instead of one exact arity
+  - only a contiguous trailing defaulted suffix may be omitted; middle-parameter skipping remains unsupported
+  - keep variadic semantics unchanged except that lower-bound acceptance now uses the same `minRequiredArgCount` model
+  - keep the shared callable-ranking core as the single source of truth for:
+    - signature parsing
+    - accepted arity range derivation
+    - type-compatibility scoring
+    - late default-consumption tie-breaks
+    - same-line fallback call evidence
+  - among arity-valid overloads, keep `strongMismatch -> unknownEvidence -> numericConversionCost` ahead of exact/default preference, and treat default consumption only as a late tie-break before scope/locality
+- Consequences:
+  - valid one-argument calls against signatures with trailing defaults no longer emit false argument-count diagnostics
+  - hover, definition, references, signature help, parser fallback `resolvedOverloadKey`, and expression-type call scoring now follow one default-aware callable rule instead of partially drifting
+  - signature labels remain unchanged and still display the declared default initializer text such as `= true`
+
 ## 2026-03-14 - Workspace file creation collisions must auto-suffix, and workspace file-set mutations are include-graph refresh boundaries
 
 - Status: Accepted
