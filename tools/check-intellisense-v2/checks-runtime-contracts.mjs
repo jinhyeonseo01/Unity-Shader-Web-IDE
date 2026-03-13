@@ -2,6 +2,7 @@ import { assert, assertExcludesAll, assertSourceOrder } from "./assertions.mjs";
 import { loadSources } from "./load-sources.mjs";
 
 const SOURCE_PATHS = [
+  "src/content.config.ts",
   "src/scripts/shader-viewer-v2/bootstrap.ts",
   "src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts",
@@ -14,9 +15,11 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state.ts",
   "src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts",
   "src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/runtime-state-types.ts",
   "src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts",
   "src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts",
   "src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/visible-convergence-stage.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts",
   "src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts",
@@ -58,6 +61,7 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/workspace/file-prompts.ts",
   "src/scripts/shader-viewer-v2/highlight-macro-controls.ts",
   "src/scripts/shader-viewer-v2/ls/protocol.ts",
+  "src/scripts/shader-viewer-v2/docs/help-docs.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader-checkpoint.ts",
@@ -103,6 +107,7 @@ const SOURCE_PATHS = [
 
 export async function runRuntimeContractChecks(repoRoot) {
   const sources = await loadSources(repoRoot, SOURCE_PATHS);
+  const contentConfigSource = sources["src/content.config.ts"];
   const bootstrapSource = sources["src/scripts/shader-viewer-v2/bootstrap.ts"];
   const highlightControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts"];
@@ -126,12 +131,16 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts"];
   const preciseSnapshotSyncSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts"];
+  const runtimeStateTypesSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/runtime-state-types.ts"];
   const accuracyRouterSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/interactive-accuracy-router.ts"];
   const strictNavigationReadinessSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts"];
   const strictNavigationControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/strict-navigation-controller.ts"];
+  const visibleConvergenceStageSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/visible-convergence-stage.ts"];
   const workbenchControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts"];
   const workbenchPagesControllerSource =
@@ -201,6 +210,7 @@ export async function runRuntimeContractChecks(repoRoot) {
   const macroControlsSource =
     sources["src/scripts/shader-viewer-v2/highlight-macro-controls.ts"];
   const lsProtocolSource = sources["src/scripts/shader-viewer-v2/ls/protocol.ts"];
+  const helpDocsSource = sources["src/scripts/shader-viewer-v2/docs/help-docs.ts"];
   const symbolIndexLoaderSource =
     sources["src/scripts/shader-viewer-v2/symbol-index-loader.ts"];
   const symbolIndexLoaderSharedSource =
@@ -281,6 +291,23 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification-session.ts"];
   const semanticTokenScannerSource =
     sources["src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/scanner.ts"];
+
+  assert(
+    contentConfigSource.includes('pattern: [')
+      && contentConfigSource.includes('"ko/*.md"')
+      && contentConfigSource.includes('"en/*.md"')
+      && contentConfigSource.includes('"zh/*.md"')
+      && contentConfigSource.includes('"ja/*.md"')
+      && helpDocsSource.includes('import.meta.glob<HelpMarkdownModule>([')
+      && helpDocsSource.includes('"./content/ko/*.md"')
+      && helpDocsSource.includes('"./content/en/*.md"')
+      && helpDocsSource.includes('"./content/zh/*.md"')
+      && helpDocsSource.includes('"./content/ja/*.md"')
+      && helpDocsSource.includes("assertUniqueLocalizedHelpDocIds(")
+      && helpDocsSource.includes("Duplicate localized help doc id:")
+      && helpDocsSource.includes("const localizedId = `${entry.locale}/${entry.docId}`;"),
+    "IDE help docs must load through explicit locale-scoped globs and fail fast when the same locale/docId pair appears twice, instead of relying on broad recursive markdown collection paths that can duplicate localized content ids silently",
+  );
 
   assert(
     highlightControllerSource.includes("createHighlightPreprocessController")
@@ -603,6 +630,12 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessPresentationControllerSource.includes("settleVisibleSemanticTokenRequest(state, requestState)")
       && preprocessPresentationControllerSource.includes("rebindVisibleSemanticTokenRequestIdentity(")
       && preprocessPresentationControllerSource.includes("isVisibleSemanticTokenRequestSettled(")
+      && preprocessPresentationControllerSource.includes("setVisibleConvergenceStage(")
+      && preprocessPresentationControllerSource.includes("resolveVisibleConvergenceStageDetail(")
+      && preprocessPresentationControllerSource.includes('"visible-presentation-commit"')
+      && preprocessPresentationControllerSource.includes('"semantic-tokens"')
+      && preprocessPresentationControllerSource.includes('"inactive-ranges"')
+      && preprocessPresentationControllerSource.includes('"semantic-ready"')
       && preprocessPresentationStateSource.includes("export function beginVisiblePresentationEpochState")
       && preprocessPresentationStateSource.includes("export function createVisibleSemanticTokenRequestState")
       && preprocessPresentationStateSource.includes("export function clearVisibleSemanticTokenRequestStateIf")
@@ -620,12 +653,24 @@ export async function runRuntimeContractChecks(repoRoot) {
       && preprocessPresentationStateSource.includes("state.preparedVisiblePreprocessPresentation = null;")
       && preprocessPresentationControllerSource.includes("semanticEnvironmentSignature: semanticEnvironment.key")
       && preprocessPresentationControllerSource.includes("getStableSemanticEnvironment(state, params.fileId)")
+      && visibleConvergenceStageSource.includes("export function setVisibleConvergenceStage(")
+      && visibleConvergenceStageSource.includes("export function clearVisibleConvergenceStage(")
+      && visibleConvergenceStageSource.includes("export function clearVisibleConvergenceStageForFile(")
+      && visibleConvergenceStageSource.includes("export function resolveVisibleConvergenceStageDetail(")
+      && visibleConvergenceStageSource.includes('"precise-root-ready"')
+      && visibleConvergenceStageSource.includes('"strict-root-ready"')
+      && runtimeStateTypesSource.includes("export type VisibleConvergenceStageId =")
+      && runtimeStateTypesSource.includes("visibleConvergenceStageState: VisibleConvergenceStageState | null;")
+      && preciseSnapshotSyncSource.includes("callbacks.setVisibleConvergenceStage(")
+      && preprocessTaskQueueSource.includes("resolveVisibleConvergenceStageDetail(")
+      && preprocessTaskQueueSource.includes("stageDetail || visibleConvergenceDetail ||")
+      && i18nEnSource.includes('"loading.popup.visibleConvergenceStage.semanticReady"')
       && !monacoProviderRegistrySource.includes("state.preparedVisiblePreprocessPresentation = null;")
       && !monacoProviderRegistrySource.includes("visible-semantic-tokens:")
       && !preprocessPresentationControllerSource.includes("visible-semantic-tokens:")
       && !preprocessPresentationControllerSource.includes("function resolveVisibleSemanticRequestMismatchReason(")
       && !preprocessPresentationControllerSource.includes("projectConfigEpoch: state.projectConfigEpoch"),
-    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with provider consumption and staged commit keyed by semantic-environment signatures instead of a separate visible-semantic request key or coarse project-config epochs; file switches must detach visible ownership, demote only still-pending semantic work, and keep settled requests out of background continuation",
+    "current visible-file semantic tokens must stay behind shared preprocess-presentation-state helpers and a single presentation-owned semantic request lane, with provider consumption and staged commit keyed by semantic-environment signatures instead of a separate visible-semantic request key or coarse project-config epochs; visible convergence stage detail must stay on the same presentation-owned state, feed the existing popup cards, and clear on file-switch detachment instead of creating a second popup ownership model",
   );
 
   assert(

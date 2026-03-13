@@ -122,6 +122,7 @@ export function createPreprocessRuntimeState() {
     progressiveInteractiveSessionByKind: new Map(),
     visiblePreprocessPresentationEpochSequence: 0,
     visiblePreprocessPresentationState: null,
+    visibleConvergenceStageState: null,
     visibleSemanticTokenRequestState: null,
     backgroundSemanticTokenRequestStateByFileId: new Map(),
     preparedVisiblePreprocessPresentation: null,

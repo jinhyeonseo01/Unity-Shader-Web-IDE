@@ -173,6 +173,20 @@ stateDiagram-v2
    - settled request -> must clear instead of becoming synthetic background work
 4. Background continuation is reusable only while still pending and still identity-compatible with the new visible epoch.
 
+### 6.2 Visible Convergence Stage Detail
+
+1. Visible current-file convergence detail is a main-thread state layered onto the existing popup task cards.
+2. Stable stage ids are:
+   - `precise-root-ready`
+   - `strict-root-ready`
+   - `visible-presentation-commit`
+   - `semantic-tokens`
+   - `inactive-ranges`
+   - `semantic-ready`
+3. The queued `preprocess-analysis` card may show those stage details only when the task belongs to the current visible file and no worker coarse stage detail is currently available.
+4. The visible semantic card may reuse the same stage detail during `commit-visible`.
+5. File switch / visible-epoch replacement must clear the prior file's stage state immediately so background continuation cannot leak stale detail into the next current-file card.
+
 ## 7. Precise Convergence and Highlighting Flow
 
 1. A newly opened file starts with immediate fast/local truth.
@@ -181,12 +195,19 @@ stateDiagram-v2
 4. If the proactive warm-up still ends with `requiredSourceComplete === false`, the runtime schedules one delayed-popup `strict-complete` follow-up for the same `fileId + analysisKey`.
 5. Visible current-file strict warm-up and current-file strict follow-up should both register delayed `preprocess-analysis` popup tasks, so background highlight convergence is visible without blocking the editor.
 6. When that follow-up is already guaranteed for the visible current file, the runtime may keep the previous visible presentation mounted until the stricter snapshot is ready.
-7. Semantic tokens, diagnostics, and inactive-range visuals all consume the same worker-owned preprocess truth and the same merged semantic type/macro context; semantic tokens do not trigger new strict waits on their own.
-8. Visible semantic work and worker diagnostics now also share installed project-snapshot awareness:
+7. Current visible popup detail should evolve through the coarse/fine boundaries in order:
+   - worker coarse preprocess stage when available
+   - `precise-root-ready` or `strict-root-ready`
+   - `visible-presentation-commit`
+   - `semantic-tokens`
+   - `inactive-ranges`
+   - `semantic-ready`
+8. Semantic tokens, diagnostics, and inactive-range visuals all consume the same worker-owned preprocess truth and the same merged semantic type/macro context; semantic tokens do not trigger new strict waits on their own.
+9. Visible semantic work and worker diagnostics now also share installed project-snapshot awareness:
    - hydration start/configure-in-flight alone must not invalidate current visible semantic work
    - only installation of a materially different project snapshot may change the semantic environment
    - worker diagnostics freshness follows that same installed snapshot boundary instead of a separate local diagnostics revision
-9. Workspace virtual files follow that same rule:
+10. Workspace virtual files follow that same rule:
    - bridge-aware diagnostics and semantic highlighting must converge through the same worker-owned overlay/preprocess truth
    - workspace UI must not create a legacy diagnostics or highlighting lane outside the shared semantic core
 

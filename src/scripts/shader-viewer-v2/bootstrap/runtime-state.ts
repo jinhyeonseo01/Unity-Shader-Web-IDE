@@ -54,6 +54,8 @@ export type {
   ProjectSnapshotId,
   SemanticEnvironmentFlavor,
   SemanticEnvironmentSignature,
+  VisibleConvergenceStageId,
+  VisibleConvergenceStageState,
   VisibleSemanticTokenRequestDescriptor,
   VisibleSemanticTokenRequestIdentity,
   VisibleSemanticTokenRequestKind,

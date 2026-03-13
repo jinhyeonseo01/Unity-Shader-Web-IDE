@@ -248,6 +248,16 @@ Monaco Main Thread
   - the shared popup stack should be right-docked inside the IDE shell instead of top-centered so cards stay clear of the editor hover band and the right scrollbar gutter
   - the popup stack mount point must sit below the tab strip inside the main workbench content plane, so cards no longer overlap the top shell band while still staying right-docked
   - current-file semantic work should reuse the same task card when `fast-visible` upgrades to `commit-visible` under the same semantic environment; the stage label/detail may change, but the task id must stay stable
+  - visible current-file convergence detail now layers onto the existing popup cards instead of creating a second popup shape:
+    - the queued `preprocess-analysis` card may reuse visible current-file convergence detail when worker coarse stage text is not available
+    - the visible semantic card may reuse the same detail during `commit-visible`
+    - stable visible stage ids are:
+      - `precise-root-ready`
+      - `strict-root-ready`
+      - `visible-presentation-commit`
+      - `semantic-tokens`
+      - `inactive-ranges`
+      - `semantic-ready`
   - when a file switch detaches visible ownership, the old file's semantic/preprocess popup task may be demoted to a background card instead of being destroyed and recreated
 - Highlight-settings popover stays interactive while the pointer is over it:
   - wheel/click inside the popover must not dismiss it
@@ -763,7 +773,9 @@ Additional internal notification payload contracts:
   - `src/scripts/shader-viewer-v2/docs/content/{ko,en,zh,ja}/*.md`
   - Each help markdown file must declare frontmatter: `title`, `summary`, `section`, `order`.
   - Locale sets should stay mirrored by doc id (`overview`, `shortcuts`, `workspace-files`, `intellisense-basics`, `troubleshooting`).
+  - Collection/module loading must stay locale-scoped (`ko/*.md`, `en/*.md`, `zh/*.md`, `ja/*.md`) instead of a broad recursive `**/*.md` path.
   - Server-side catalog builder `src/scripts/shader-viewer-v2/docs/help-docs.ts` maps content entries to the `ViewerHelpCatalog` wire shape (`docId`, `title`, `summary`, `markdown`, `html`).
+  - The help-doc catalog builder must treat duplicate `locale/docId` as a hard error instead of silently overwriting one localized document.
   - Compiled help HTML must be sanitized before it is serialized into `ViewerHelpCatalog`, so the client only mounts already-sanitized string HTML.
   - `IdeLayout.astro` preloads the localized help catalog into the HTML shell, and `bootstrap.ts` treats that preloaded payload as the source of truth.
   - Browser-side markdown rendering fallback is retired; if precompiled help HTML is unavailable, runtime may only fall back to plain-text `<pre>` display of stored markdown.
@@ -919,6 +931,10 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
     - only still-pending semantic requests may demote into that background continuation path; a settled request must be cleared instead of being reclassified as background work
     - background continuation must never block the new file from opening or repaint the new current surface
     - later completion of a background continuation may update only non-visible reusable state for its own file
+  - visible convergence stage detail is main-thread lifecycle state, not a worker protocol field:
+    - worker `highlightAnalysisProgress.stageId` remains the coarse preprocess-analysis stage channel
+    - `preprocess-presentation-controller.ts` / `precise-snapshot-sync.ts` own the visible convergence stage transitions on the main thread
+    - file switch or visible-epoch change must clear stale visible convergence stage state before the next file's popup detail is shown
   - worker project configuration must carry the installed project snapshot id into the worker:
     - internal `configureProject` payloads include `projectSnapshotId`
     - worker-owned semantic/diagnostic consumers may use that installed snapshot id for freshness and stale-drop decisions

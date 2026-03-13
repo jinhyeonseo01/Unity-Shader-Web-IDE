@@ -7,46 +7,6 @@
 
 ## Deferred Backlog
 
-### 2026-03-14 - Expose detailed visible-convergence stages through the popup task stack
-
-- Priority: `P2_LATER`
-- What remains:
-  - Expose the current visible-file convergence stages as explicit popup-stage detail instead of only showing a coarse preprocess-analysis busy card.
-  - Cover at least the currently user-meaningful stages:
-    - `precise-root-ready`
-    - `strict-root-ready`
-    - `visible-presentation-commit`
-    - `semantic tokens`
-    - `inactive ranges`
-    - `semantic-ready`
-  - Keep the popup updated often enough that long-running precise analysis feels alive, but without repainting on every internal micro-step.
-- Why deferred:
-  - The task-pool popup model is already landed and now correctly shows stacked background work, so this is an observability/polish tranche rather than a correctness blocker.
-  - The semantic-token hot path is still under active measurement, so the detailed stage UX should be added on top of stable stage boundaries instead of during the same optimization cut.
-- Objective:
-  - Let the user see which precise/highlighting stage is currently running on the visible file, especially on ACES-class files where convergence can take a long time.
-  - Keep popup ownership aligned with the existing preset-backed task-pool design instead of reintroducing one-off owner popups.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/viewer/loading-status.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts`
-  - `src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver.ts`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
-- Current status:
-  - The popup surface is already preset-backed and task-pooled.
-  - Highlight-analysis popup detail can already reflect worker-side coarse stage ids such as source scan, persisted cache read/verify/reuse, composite compute, and persisted writeback.
-  - Semantic-token internals now emit trace-only phase checkpoints (`scan`, `cheap classification`, `expensive classification`, `finalize`), but those phases are not yet surfaced in the user-visible popup detail.
-- Open questions:
-  - Should all listed stages appear as one evolving detail line on the current visible-file card, or should some of them split into subcards only when they become long-running?
-  - Which stages deserve their own stable user-facing labels versus being grouped under broader labels such as `정밀 전처리 분석`, `의미론 하이라이팅`, and `화면 반영`?
-  - What throttle cadence is high enough to feel alive without causing popup flicker or excessive DOM churn?
-- Most natural next step:
-  - Add a visible-file convergence stage mapper on top of the existing task-pool popup presets.
-  - Feed it from the current precise-root / strict-root / inactive-range / semantic-token / commit checkpoints.
-  - Keep updates throttled and collapse very fast stages so the popup stays readable on normal files while still exposing long-running ACES-class convergence in detail.
-
 ### 2026-03-14 - Reassess ACES-class hot paths after installed-project-snapshot diagnostics alignment
 
 - Priority: `P2_LATER`
@@ -175,6 +135,40 @@
   - Capture a few real traces on worst-case files in precise mode and decide whether this remains a theoretical gap or a user-visible one.
 
 ## Completed
+
+### 2026-03-14 - Fixed the reopened `workspace-files` duplicate-id warning by making IDE help-doc loading locale-scoped
+
+- Root cause:
+  - IDE help-doc collection/module loading still relied on broad recursive markdown globs, so the localized `workspace-files.md` docs could re-enter Astro content sync as duplicate localized ids on the fresh 2026-03-14 repro.
+- Landed fix:
+  - `src/content.config.ts` now loads `ideHelpDocs` through explicit locale patterns:
+    - `ko/*.md`
+    - `en/*.md`
+    - `zh/*.md`
+    - `ja/*.md`
+  - `src/scripts/shader-viewer-v2/docs/help-docs.ts` now uses the same locale-scoped markdown module globs instead of `./content/**/*.md`
+  - the help catalog builder now fails fast when the same `locale/docId` is seen twice instead of silently overwriting one document
+- Regression coverage:
+  - `tools/check-intellisense-v2/checks-runtime-contracts.mjs` now locks the explicit locale globs and duplicate localized id guard
+  - `pnpm exec astro check` now returns `0 errors / 0 warnings / 0 hints` without the duplicated `workspace-files` warnings
+
+### 2026-03-14 - Exposed visible current-file convergence stages through the existing popup task stack
+
+- Landed fix:
+  - added explicit main-thread visible convergence stage state:
+    - `precise-root-ready`
+    - `strict-root-ready`
+    - `visible-presentation-commit`
+    - `semantic-tokens`
+    - `inactive-ranges`
+    - `semantic-ready`
+  - queued `preprocess-analysis` popup cards now reuse that detail when the task belongs to the current visible file and worker coarse stage detail is unavailable
+  - visible semantic popup cards now reuse the same evolving detail during `commit-visible`
+  - file switch / visible-epoch replacement now clears stale stage state immediately so background continuation cannot leak the previous file's current-file wording
+- Regression coverage:
+  - added `tools/check-fixtures/check-visible-convergence-stage.fixture.ts`
+  - added `tools/checks/check-visible-convergence-stage.mjs`
+  - wired the new check into `pnpm check:intellisense-v2`
 
 ### 2026-03-14 - Explicitly documented and refactored the visible semantic request flow while fixing the stuck popup
 

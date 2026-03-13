@@ -31,6 +31,7 @@ import {
   planRootWarmupTargets,
 } from "./preprocess-overlay-state";
 import { isStrictRootPreciseReadyForFile } from "./strict-navigation-readiness";
+import { resolveVisibleConvergenceStageDetail } from "./visible-convergence-stage";
 import type { LSHighlightAnalysisProgressStageId } from "../ls/protocol";
 
 let preprocessTaskProgressSequence = 0;
@@ -135,6 +136,9 @@ function buildQueuedPreprocessPopupContent(
   const stageDetail = progressState?.stageId
     ? deps.text(state, HIGHLIGHT_ANALYSIS_STAGE_TEXT_KEYS[progressState.stageId])
     : null;
+  const visibleConvergenceDetail = isCurrentFile
+    ? resolveVisibleConvergenceStageDetail(state, deps.text, task.fileId)
+    : null;
   const progressMeta = progressState
     ? deps.text(state, "loading.popup.highlightAnalysisProgress", {
       count: Math.max(0, Math.floor(Number(progressState.recursiveVisitCount || 0))),
@@ -158,7 +162,7 @@ function buildQueuedPreprocessPopupContent(
   }
   return {
     title: deps.text(state, "loading.popup.preprocessAnalysisTitle"),
-    detail: stageDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
+    detail: stageDetail || visibleConvergenceDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
     meta: decoratedMeta,
     background: !isCurrentFile,
   };

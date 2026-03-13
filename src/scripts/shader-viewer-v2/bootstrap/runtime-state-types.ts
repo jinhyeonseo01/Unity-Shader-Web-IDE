@@ -106,6 +106,13 @@ export type PreciseDemandCompletenessState = {
 };
 
 export type VisiblePreprocessPresentationStage = "fast" | "precise" | "strict";
+export type VisibleConvergenceStageId =
+  | "precise-root-ready"
+  | "strict-root-ready"
+  | "visible-presentation-commit"
+  | "semantic-tokens"
+  | "inactive-ranges"
+  | "semantic-ready";
 export type ProjectSnapshotId = string;
 export type SemanticEnvironmentFlavor = "provisional" | "stable";
 
@@ -128,6 +135,13 @@ export type VisiblePreprocessPresentationState = {
   docVersion: number;
   committedStage: VisiblePreprocessPresentationStage;
   deferredFollowup: boolean;
+};
+
+export type VisibleConvergenceStageState = {
+  fileId: string;
+  epoch: number;
+  stageId: VisibleConvergenceStageId;
+  updatedAt: number;
 };
 
 export type PreparedVisiblePreprocessPresentation = {
@@ -377,6 +391,7 @@ export type RuntimeState = {
   >;
   visiblePreprocessPresentationEpochSequence: number;
   visiblePreprocessPresentationState: VisiblePreprocessPresentationState | null;
+  visibleConvergenceStageState: VisibleConvergenceStageState | null;
   visibleSemanticTokenRequestState: VisibleSemanticTokenRequestState | null;
   backgroundSemanticTokenRequestStateByFileId: Map<string, VisibleSemanticTokenRequestState>;
   preparedVisiblePreprocessPresentation: PreparedVisiblePreprocessPresentation | null;

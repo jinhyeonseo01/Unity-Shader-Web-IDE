@@ -316,7 +316,9 @@ export function createPreprocessAnalysisController(
   }
 
   let taskQueue: ReturnType<typeof createPreprocessTaskQueueController>;
-  const presentation = createPreprocessPresentationController(state, deps);
+  const presentation = createPreprocessPresentationController(state, deps, {
+    syncQueuedPreprocessTaskPopup: () => taskQueue?.syncQueuedPreprocessTaskPopup(),
+  });
 
   const preciseSync = createPreciseSnapshotSyncController(state, deps, {
     bumpHighlightAnalysisProgressCount,
@@ -327,6 +329,7 @@ export function createPreprocessAnalysisController(
     markVisibleCurrentFileCommitDeferred: presentation.markVisibleCurrentFileCommitDeferred,
     refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
     resetVisibleCurrentFileState: presentation.resetVisibleCurrentFileState,
+    setVisibleConvergenceStage: presentation.setVisibleConvergenceStage,
   });
 
   taskQueue = createPreprocessTaskQueueController(state, deps, {

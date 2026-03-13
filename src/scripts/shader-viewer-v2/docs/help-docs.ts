@@ -51,13 +51,21 @@ const VIEWER_HELP_SECTION_LABELS: Record<
   },
 };
 
-const helpMarkdownModules = import.meta.glob<HelpMarkdownModule>("./content/**/*.md");
+const helpMarkdownModules = import.meta.glob<HelpMarkdownModule>([
+  "./content/ko/*.md",
+  "./content/en/*.md",
+  "./content/zh/*.md",
+  "./content/ja/*.md",
+]);
 
 export async function getViewerHelpCatalog(locale: ViewerHelpLocale): Promise<ViewerHelpCatalog> {
-  const entries = await getCollection("ideHelpDocs");
+  const entries = assertUniqueLocalizedHelpDocIds(
+    (await getCollection("ideHelpDocs"))
+      .map((entry) => toLocalizedHelpDoc(entry))
+      .filter((entry): entry is LocalizedHelpDocRecord => !!entry),
+  );
   const localeEntries = entries
-    .map((entry) => toLocalizedHelpDoc(entry))
-    .filter((entry): entry is LocalizedHelpDocRecord => !!entry && entry.locale === locale)
+    .filter((entry) => entry.locale === locale)
     .sort((a, b) => {
       const sectionDelta =
         VIEWER_HELP_SECTION_ORDER.indexOf(a.entry.data.section)
@@ -108,6 +116,20 @@ type LocalizedHelpDocRecord = {
   docId: string;
   entry: IdeHelpDocEntry;
 };
+
+function assertUniqueLocalizedHelpDocIds(
+  entries: LocalizedHelpDocRecord[],
+): LocalizedHelpDocRecord[] {
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    const localizedId = `${entry.locale}/${entry.docId}`;
+    if (seen.has(localizedId)) {
+      throw new Error(`Duplicate localized help doc id: ${localizedId}`);
+    }
+    seen.add(localizedId);
+  }
+  return entries;
+}
 
 function toLocalizedHelpDoc(entry: IdeHelpDocEntry): LocalizedHelpDocRecord | null {
   const normalizedId = normalizeContentEntryId(entry.id);

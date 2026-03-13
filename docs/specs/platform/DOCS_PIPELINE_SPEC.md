@@ -42,12 +42,21 @@ Out of scope:
   - `ideHelpDocs`
 - Physical source root:
   - `src/scripts/shader-viewer-v2/docs/content/**`
+- Collection loader patterns:
+  - `ko/*.md`
+  - `en/*.md`
+  - `zh/*.md`
+  - `ja/*.md`
+  - Broad recursive `**/*.md` collection loading is not allowed for this surface.
 - Accepted source extension in this tranche:
   - `.md` only
 - Output contract remains:
   - `ViewerHelpCatalog`
   - `ViewerHelpDoc.markdown`
   - `ViewerHelpDoc.html`
+- Localized help-doc identity contract:
+  - canonical localized doc id is `locale/docId`
+  - `src/scripts/shader-viewer-v2/docs/help-docs.ts` must fail fast if the same `locale/docId` appears twice instead of silently overwriting one entry
 
 ## 3. Render Pipeline
 

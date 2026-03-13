@@ -40,6 +40,12 @@ import {
   getCurrentSemanticEnvironment,
   getStableSemanticEnvironment,
 } from "./semantic-environment";
+import {
+  clearVisibleConvergenceStage,
+  clearVisibleConvergenceStageForFile,
+  resolveVisibleConvergenceStageDetail,
+  setVisibleConvergenceStage,
+} from "./visible-convergence-stage";
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -54,7 +60,39 @@ function buildVisibleSemanticLoadingTaskId(fileId: string): string {
 export function createPreprocessPresentationController(
   state: RuntimeState,
   deps: HighlightPreprocessAnalysisDeps,
+  callbacks?: {
+    syncQueuedPreprocessTaskPopup?: () => void;
+  },
 ) {
+  function syncVisibleConvergencePopupState(fileId: string): void {
+    callbacks?.syncQueuedPreprocessTaskPopup?.();
+    const requestState = state.visibleSemanticTokenRequestState;
+    if (requestState && requestState.fileId === fileId && requestState.requestRole === "visible") {
+      syncVisibleSemanticLoadingTask(requestState);
+    }
+  }
+
+  function updateVisibleConvergenceStage(
+    fileId: string,
+    epoch: number,
+    stageId: "precise-root-ready" | "strict-root-ready" | "visible-presentation-commit" | "semantic-tokens" | "inactive-ranges" | "semantic-ready",
+  ): void {
+    if (!setVisibleConvergenceStage(state, fileId, epoch, stageId)) {
+      return;
+    }
+    syncVisibleConvergencePopupState(fileId);
+  }
+
+  function clearVisibleConvergencePopupState(fileId?: string | null): void {
+    if (fileId) {
+      clearVisibleConvergenceStageForFile(state, fileId);
+      syncVisibleConvergencePopupState(fileId);
+      return;
+    }
+    clearVisibleConvergenceStage(state);
+    callbacks?.syncQueuedPreprocessTaskPopup?.();
+  }
+
   function removeVisibleSemanticLoadingTask(fileId: string): void {
     removeLoadingPopupTask(state.layout, buildVisibleSemanticLoadingTaskId(fileId));
   }
@@ -67,13 +105,17 @@ export function createPreprocessPresentationController(
     const meta = fileMeta && backgroundMeta
       ? `${fileMeta} · ${backgroundMeta}`
       : fileMeta || backgroundMeta;
+    const visibleConvergenceDetail = requestState.requestRole === "visible"
+      && requestState.requestKind === "commit-visible"
+      ? resolveVisibleConvergenceStageDetail(state, deps.text, requestState.fileId)
+      : null;
     upsertLoadingPopupTask(
       state.layout,
       buildVisibleSemanticLoadingTaskId(requestState.fileId),
       "preprocess-analysis",
       {
         title: deps.text(state, "loading.popup.semanticTitle"),
-        detail: deps.text(
+        detail: visibleConvergenceDetail || deps.text(
           state,
           requestState.requestKind === "commit-visible"
             ? "loading.popup.semanticDetail.commit"
@@ -212,9 +254,11 @@ export function createPreprocessPresentationController(
 
   function clearVisiblePresentationForFile(fileId: string): void {
     clearVisiblePresentationStateForFile(state, fileId);
+    clearVisibleConvergencePopupState(fileId);
   }
 
   function beginVisiblePresentationEpoch(fileId: string): number {
+    clearVisibleConvergencePopupState();
     const nextState = beginVisiblePresentationEpochState(state, fileId);
     traceRuntime("highlight", "visible-presentation-epoch-start", {
       epoch: nextState.epoch,
@@ -532,6 +576,7 @@ export function createPreprocessPresentationController(
       state.visiblePreprocessPresentationState = null;
       state.preparedVisiblePreprocessPresentation = null;
     }
+    clearVisibleConvergencePopupState(visibleState?.fileId || previousRequestState?.fileId || null);
   }
 
   async function activateVisibleFile(
@@ -540,6 +585,7 @@ export function createPreprocessPresentationController(
   ): Promise<void> {
     if (!fileId) {
       state.visiblePreprocessPresentationState = null;
+      clearVisibleConvergencePopupState();
       state.visibleSemanticTokenRequestState = null;
       state.preparedVisiblePreprocessPresentation = null;
       clearAllInactiveBranchRangeDecorations();
@@ -640,6 +686,7 @@ export function createPreprocessPresentationController(
       return;
     }
     const epoch = visibleState.epoch;
+    updateVisibleConvergenceStage(params.fileId, epoch, "visible-presentation-commit");
     traceRuntime("highlight", "visible-presentation-commit-start", {
       epoch,
       fileId: params.fileId,
@@ -659,6 +706,7 @@ export function createPreprocessPresentationController(
       });
       return;
     }
+    updateVisibleConvergenceStage(params.fileId, epoch, "semantic-tokens");
     let semanticElapsedMs = 0;
     let inactiveRangesElapsedMs = 0;
     const [semanticPayload, inactiveRangesPayload] = await Promise.all([
@@ -685,6 +733,9 @@ export function createPreprocessPresentationController(
           semanticElapsedMs,
           hasPayload: !!payload,
         });
+        if (payload) {
+          updateVisibleConvergenceStage(params.fileId, epoch, "inactive-ranges");
+        }
         return payload;
       })(),
       (async () => {
@@ -779,6 +830,7 @@ export function createPreprocessPresentationController(
       committedStage: params.stage,
       deferredFollowup: false,
     };
+    updateVisibleConvergenceStage(params.fileId, epoch, "semantic-ready");
     traceRuntime("highlight", "visible-presentation-commit", {
       epoch,
       fileId: params.fileId,
@@ -811,5 +863,6 @@ export function createPreprocessPresentationController(
     refreshInactiveRangesForActiveFile,
     resetVisibleCurrentFileState,
     requestInactiveBranchRangesForFile,
+    setVisibleConvergenceStage: updateVisibleConvergenceStage,
   };
 }

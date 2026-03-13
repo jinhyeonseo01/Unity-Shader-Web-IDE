@@ -20,6 +20,7 @@ status: ready
   - `DocsLayout.astro` marks authored docs-route content
   - `/ide*` and current `noindex` support surfaces emit `data-pagefind-ignore="all"`
 - `/ide/docs` compiled help HTML is sanitized at the string-HTML boundary before it is serialized into `ViewerHelpCatalog`.
+- `ideHelpDocs` collection loading is now locale-scoped (`ko/*.md`, `en/*.md`, `zh/*.md`, `ja/*.md`) instead of one broad recursive markdown glob, and the help catalog builder now treats duplicate `locale/docId` as a hard error instead of silently overwriting one localized help page.
 - `/ide/docs` detailed-settings help is now aligned across `ko/en/zh/ja`, and the shared screenshot set under `book/public/images/ide-help/intellisense/*.webp` is standardized on high-resolution English UI captures with both full-tab and per-setting cropped views for consistent cross-locale docs presentation.
 - The former long `intellisense-detailed-settings.md` help page is now split per locale into a short index page plus four topic pages:
   - `intellisense-general-tab.md`
@@ -73,6 +74,15 @@ status: ready
   - project symbol hydration now contributes one `project-symbols` task card
   - explicit highlight busy syncs contribute one dedicated `preprocess-analysis` busy card
   - visible current-file precise warm-up and strict follow-up now contribute delayed `preprocess-analysis` task cards, so background highlight convergence is visible instead of staying silently queued
+  - visible current-file convergence now also exposes main-thread stage detail on those existing cards:
+    - `precise-root-ready`
+    - `strict-root-ready`
+    - `visible-presentation-commit`
+    - `semantic-tokens`
+    - `inactive-ranges`
+    - `semantic-ready`
+  - queued `preprocess-analysis` cards prefer that visible stage detail when worker coarse stage detail is absent, and the visible semantic card reuses the same evolving detail during `commit-visible`
+  - file switch / visible-epoch replacement clears the previous file's stage detail immediately so background continuation cannot leak stale current-file wording into the next popup card
   - the popup stack now mounts below the tab strip inside the workbench content plane instead of overlapping the top shell band
   - current visible semantic work now keeps one popup task when `fast-visible` upgrades to `commit-visible` under the same semantic environment, and detached file work may continue as lower-emphasis background cards in the same stack
 - Query-engine creation is now centered on a shared `IntelliSenseRequestContext`:

@@ -5,6 +5,29 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Removed the reopened `/ide/docs` duplicate-id warning without changing localized help-doc ids or routes:
+  - `src/content.config.ts` now loads `ideHelpDocs` through explicit locale patterns (`ko/*.md`, `en/*.md`, `zh/*.md`, `ja/*.md`) instead of one broad recursive `**/*.md`
+  - `src/scripts/shader-viewer-v2/docs/help-docs.ts` now uses the same locale-scoped markdown module globs and throws on duplicate `locale/docId` instead of silently overwriting one localized document
+  - validation:
+    - `pnpm exec astro check` -> `0 errors / 0 warnings / 0 hints`
+
+- Exposed visible current-file convergence stages through the existing popup task stack instead of creating a second popup model:
+  - added `visibleConvergenceStageState` plus `visible-convergence-stage.ts` as the main-thread owner for:
+    - `precise-root-ready`
+    - `strict-root-ready`
+    - `visible-presentation-commit`
+    - `semantic-tokens`
+    - `inactive-ranges`
+    - `semantic-ready`
+  - `precise-snapshot-sync.ts` now publishes root-ready stage boundaries into that state
+  - `preprocess-presentation-controller.ts` now advances commit-visible detail through semantic/inactive/ready stages and clears stale stage state on file switch / visible-epoch replacement
+  - `preprocess-task-queue.ts` and visible semantic loading tasks now reuse that same evolving detail on the current-file card
+  - added `tools/check-fixtures/check-visible-convergence-stage.fixture.ts`
+  - added `tools/checks/check-visible-convergence-stage.mjs`
+  - wired the new check into `pnpm check:intellisense-v2`
+  - validation:
+    - `pnpm check:intellisense-v2`
+
 - Reviewed the remaining workspace starter formats instead of only `.shader` / `.hlsl`, and kept the current supported extension set with more intentional templates:
   - `.urtshader` starter now matches the vendored Unity 6 / URP 17.3 Unified RT wrapper shape (`#pragma only_renderers`, `UNIFIED_RT_GROUP_SIZE_*`, `UNIFIED_RT_RAYGEN_FUNC`, sibling `.hlsl` include) instead of pretending to be a ShaderLab mini-shader
   - workspace `.urtshader` files now use the HLSL language path in virtual workspace state instead of the ShaderLab path

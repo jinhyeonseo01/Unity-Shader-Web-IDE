@@ -64,6 +64,11 @@ export function createPreciseSnapshotSyncController(
       analysisKey: string,
       docVersion: number,
     ) => void;
+    setVisibleConvergenceStage: (
+      fileId: string,
+      epoch: number,
+      stageId: "precise-root-ready" | "strict-root-ready",
+    ) => void;
     refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
     resetVisibleCurrentFileState: (fileId: string) => void;
   },
@@ -543,6 +548,16 @@ export function createPreciseSnapshotSyncController(
         rootPreciseReadyElapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
         elapsedMs: Math.round((performance.now() - startedAt) * 10) / 10,
       });
+      const visibleEpoch = state.visiblePreprocessPresentationState?.fileId === fileId
+        ? state.visiblePreprocessPresentationState.epoch
+        : null;
+      if (visibleEpoch && state.documentState.currentFileId === fileId) {
+        callbacks.setVisibleConvergenceStage(
+          fileId,
+          visibleEpoch,
+          result.requiredSourceComplete === true ? "strict-root-ready" : "precise-root-ready",
+        );
+      }
       markPreciseAnalysisState(state, fileId, "precise-ready", analysisKey, result.version);
       if (state.documentState.currentFileId !== fileId) {
         state.semanticTokenCacheByFileId.delete(fileId);

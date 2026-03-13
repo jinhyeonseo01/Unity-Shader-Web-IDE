@@ -1,5 +1,43 @@
 # DECISIONS
 
+## 2026-03-14 - IDE help docs must load through explicit locale globs, and duplicate localized doc ids are fatal
+
+- Status: Accepted
+- Context: `pnpm exec astro check` reintroduced duplicated content-id warnings for the localized `workspace-files.md` IDE help docs. The current `/ide/docs` surface already depends on locale-mirrored doc ids, server-preloaded `ViewerHelpCatalog`, and sanitized compiled HTML, so hiding the symptom by renaming a doc id or route would have broken the current help-doc contract rather than fixing the loader path.
+- Decision:
+  - keep the current localized help-doc id contract as `locale/docId`
+  - load `ideHelpDocs` through explicit locale-scoped markdown patterns:
+    - `ko/*.md`
+    - `en/*.md`
+    - `zh/*.md`
+    - `ja/*.md`
+  - keep `src/scripts/shader-viewer-v2/docs/help-docs.ts` on the same locale-scoped module glob boundary
+  - treat duplicate `locale/docId` entries as a hard error in the catalog builder instead of silently overwriting one localized document
+- Consequences:
+  - `/ide/docs` keeps the same routes, doc ids, and `ViewerHelpCatalog` wire shape
+  - localized help-doc content loading is deterministic and no longer depends on a broad recursive markdown glob that can reintroduce duplicate content ids silently
+
+## 2026-03-14 - Visible convergence progress is a main-thread stage layer on the existing popup cards
+
+- Status: Accepted
+- Context: the popup task-pool model was already correct, but visible current-file convergence still read as a coarse “analyzing...” message even after the code had passed meaningful boundaries such as precise root readiness, strict root readiness, semantic-token preparation, and inactive-range application. Adding a second popup owner or new subcard structure would have fought the existing task-pool design and risked reintroducing popup ownership drift.
+- Decision:
+  - keep the current popup card structure and preset ids unchanged
+  - add a small main-thread visible convergence stage state for the current visible file only
+  - stable stage ids are:
+    - `precise-root-ready`
+    - `strict-root-ready`
+    - `visible-presentation-commit`
+    - `semantic-tokens`
+    - `inactive-ranges`
+    - `semantic-ready`
+  - let the queued `preprocess-analysis` card reuse that detail when worker coarse stage detail is absent
+  - let the visible semantic card reuse the same detail during `commit-visible`
+  - clear stage state immediately on file switch or visible-epoch replacement so background continuation cannot leak stale current-file wording into the next file
+- Consequences:
+  - long-running current-file convergence now stays readable without changing LS protocol shape or popup ownership structure
+  - worker `highlightAnalysisProgress.stageId` remains the coarse preprocess stage channel, while current-file fine-grained convergence stays a main-thread presentation concern
+
 ## 2026-03-14 - Workspace starter templates keep the current extension set, and `.urtshader` is an HLSL-style Unified RT wrapper
 
 - Status: Accepted
