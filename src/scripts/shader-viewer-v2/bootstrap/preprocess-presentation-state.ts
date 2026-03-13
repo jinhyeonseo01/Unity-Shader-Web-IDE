@@ -4,9 +4,79 @@ import { getCurrentSemanticEnvironment } from "./semantic-environment";
 import type {
   PreparedVisiblePreprocessPresentation,
   RuntimeState,
+  VisibleSemanticTokenRequestDescriptor,
+  VisibleSemanticTokenRequestIdentity,
   VisibleSemanticTokenRequestState,
   VisiblePreprocessPresentationState,
 } from "./runtime-state";
+
+export function isVisibleSemanticTokenRequestSettled(
+  requestState: VisibleSemanticTokenRequestState | null | undefined,
+): boolean {
+  return requestState?.lifecycle === "settled";
+}
+
+export function createVisibleSemanticTokenRequestState(
+  descriptor: VisibleSemanticTokenRequestDescriptor,
+  startedAt: number,
+): VisibleSemanticTokenRequestState {
+  return {
+    ...descriptor,
+    promise: Promise.resolve(null),
+    startedAt,
+    requestRole: "visible",
+    upgradedToCommitVisible: false,
+    backgroundContinuation: false,
+    lifecycle: "pending",
+  };
+}
+
+export function getVisibleSemanticRequestMismatchReason(
+  requestState: Pick<VisibleSemanticTokenRequestState, keyof VisibleSemanticTokenRequestIdentity> | null | undefined,
+  identity: VisibleSemanticTokenRequestIdentity,
+): string | null {
+  if (!requestState) return "missing-request";
+  if (requestState.fileId !== identity.fileId) return "file-changed";
+  if (requestState.epoch !== identity.epoch) return "visible-epoch-changed";
+  if (requestState.analysisKey !== identity.analysisKey) return "analysis-key-changed";
+  if (requestState.docVersion !== identity.docVersion) return "doc-version-changed";
+  if (requestState.semanticEnvironmentSignature !== identity.semanticEnvironmentSignature) {
+    return "semantic-environment-changed";
+  }
+  return null;
+}
+
+export function upgradeVisibleSemanticTokenRequestToCommitVisible(
+  requestState: VisibleSemanticTokenRequestState,
+): boolean {
+  if (requestState.requestKind === "commit-visible") {
+    return false;
+  }
+  requestState.requestKind = "commit-visible";
+  requestState.upgradedToCommitVisible = true;
+  return true;
+}
+
+export function settleVisibleSemanticTokenRequest(
+  state: RuntimeState,
+  requestState: VisibleSemanticTokenRequestState,
+): void {
+  requestState.lifecycle = "settled";
+  if (requestState.requestRole === "background") {
+    state.backgroundSemanticTokenRequestStateByFileId.delete(requestState.fileId);
+  }
+}
+
+export function rebindVisibleSemanticTokenRequestIdentity(
+  requestState: VisibleSemanticTokenRequestState,
+  identity: VisibleSemanticTokenRequestIdentity,
+): void {
+  requestState.epoch = identity.epoch;
+  requestState.fileId = identity.fileId;
+  requestState.analysisKey = identity.analysisKey;
+  requestState.docVersion = identity.docVersion;
+  requestState.semanticEnvironmentSignature = identity.semanticEnvironmentSignature;
+}
 
 export function clearPreparedVisiblePresentationIf(
   state: RuntimeState,
@@ -58,7 +128,7 @@ export function moveVisibleSemanticRequestToBackground(
   if (!requestState) {
     return null;
   }
-  if (requestState.settled) {
+  if (isVisibleSemanticTokenRequestSettled(requestState)) {
     state.visibleSemanticTokenRequestState = null;
     return null;
   }
@@ -78,7 +148,7 @@ export function consumeReusableBackgroundSemanticRequest(
     return null;
   }
   state.backgroundSemanticTokenRequestStateByFileId.delete(fileId);
-  if (requestState.settled) {
+  if (isVisibleSemanticTokenRequestSettled(requestState)) {
     return null;
   }
   requestState.requestRole = "visible";

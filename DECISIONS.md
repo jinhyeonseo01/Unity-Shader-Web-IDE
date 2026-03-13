@@ -17,19 +17,24 @@
   - workspace `.shader` host bridge resolution no longer drifts behind the currently edited virtual host source
   - diagnostics, semantic highlighting, and interactive queries on workspace virtual files now stay aligned because they all depend on the same live virtual payload precedence and shared worker semantics
 
-## 2026-03-14 - Settled visible semantic requests are terminal state, not background continuation candidates
+## 2026-03-14 - Visible semantic requests use an explicit lifecycle, and settled requests are terminal state
 
 - Status: Accepted
-- Context: current visible semantic-token requests are presentation-owned and may be demoted to background continuation on file switch so reusable in-flight work can finish without blocking the new file. However, a settled request was still eligible for that demotion path, which let file switch / `F12` navigation revive a completed semantic popup card even though no async work remained to dismiss it.
+- Context: current visible semantic-token requests are presentation-owned and may be demoted to background continuation on file switch so reusable in-flight work can finish without blocking the new file. The stuck-popup bug showed that those lifecycle rules were too implicit and too spread across controller branches: a settled request was still eligible for that demotion path, which let file switch / `F12` navigation revive a completed semantic popup card even though no async work remained to dismiss it.
 - Decision:
-  - track whether a visible semantic request has already settled
+  - model the lane explicitly as request identity + descriptor + lifecycle instead of letting controller branches mutate ad-hoc request state
+  - keep lifecycle transitions in `preprocess-presentation-state.ts`, including request creation, mismatch comparison, fast-visible -> commit-visible upgrade, settle, background demotion/reuse, and visible-owner identity rebind
+  - track whether a visible semantic request is `pending` or `settled`
   - allow only still-pending requests to move into `backgroundSemanticTokenRequestStateByFileId`
   - clear settled requests on detach instead of reclassifying them as background continuation
   - refuse to reuse a settled background request when a file becomes visible again
+  - keep the reader-oriented lifecycle diagram in `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` aligned with those helper-owned transitions
 - Consequences:
+  - request flow is now auditable as one state machine instead of being reconstructed from scattered controller branches
   - popup/task state now reflects real in-flight semantic work only
   - file switch and definition navigation no longer resurrect completed semantic popup cards
   - current visible semantic request reuse remains intact for the active file while the request is still live or while its settled result is still intentionally retained on the same visible owner
+  - future changes to this lane should extend the helper/state-machine path first instead of adding new controller-local transition rules
 
 ## 2026-03-13 - Loading popup state is a preset-backed task pool, not a singleton owner card
 

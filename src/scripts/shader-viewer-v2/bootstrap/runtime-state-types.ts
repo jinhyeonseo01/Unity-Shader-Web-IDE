@@ -143,21 +143,28 @@ export type PreparedVisiblePreprocessPresentation = {
 
 export type VisibleSemanticTokenRequestKind = "fast-visible" | "commit-visible";
 export type VisibleSemanticTokenRequestRole = "visible" | "background";
+export type VisibleSemanticTokenRequestLifecycle = "pending" | "settled";
 
-export type VisibleSemanticTokenRequestState = {
+export type VisibleSemanticTokenRequestIdentity = {
   epoch: number;
   fileId: string;
   analysisKey: string;
   docVersion: number;
   semanticEnvironmentSignature: string;
+};
+
+export type VisibleSemanticTokenRequestDescriptor = VisibleSemanticTokenRequestIdentity & {
   requestFlavor: SemanticEnvironmentFlavor;
+  requestKind: VisibleSemanticTokenRequestKind;
+};
+
+export type VisibleSemanticTokenRequestState = VisibleSemanticTokenRequestDescriptor & {
   promise: Promise<ViewerV2SemanticTokens | null>;
   startedAt: number;
-  requestKind: VisibleSemanticTokenRequestKind;
   requestRole: VisibleSemanticTokenRequestRole;
   upgradedToCommitVisible: boolean;
   backgroundContinuation: boolean;
-  settled: boolean;
+  lifecycle: VisibleSemanticTokenRequestLifecycle;
 };
 
 export type HighlightAnalysisProgressState = {

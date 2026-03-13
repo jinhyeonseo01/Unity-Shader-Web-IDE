@@ -176,16 +176,18 @@
 
 ## Completed
 
-### 2026-03-14 - Fixed the stuck semantic-highlighting popup after file switches / go-to-definition
+### 2026-03-14 - Explicitly documented and refactored the visible semantic request flow while fixing the stuck popup
 
 - Root cause:
   - a current-file semantic request could stay stored after it had already settled
   - file switch / `F12` detachment then demoted that already-finished request into background continuation
   - the popup card reappeared, but there was no real in-flight work left to dismiss it
 - Landed fix:
-  - visible semantic request state now tracks whether it has settled
+  - visible semantic request state now uses explicit request identity + descriptor + lifecycle (`pending` / `settled`)
+  - `preprocess-presentation-state.ts` now owns the lifecycle transitions for create / mismatch / upgrade / settle / background demote / background reuse / identity rebind
   - only still-pending requests may move into background continuation
   - settled requests are cleared on detach instead of being revived as popup-only background work
+  - `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` now documents the canonical visible semantic request lifecycle and detach asymmetry
 - Regression coverage:
   - added `tools/check-fixtures/check-visible-semantic-request-state.fixture.ts`
   - wired `tools/checks/check-visible-semantic-request-state.mjs` into `pnpm check:intellisense-v2`

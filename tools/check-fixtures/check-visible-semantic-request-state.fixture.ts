@@ -33,7 +33,7 @@ function createRequest(
     requestRole: options?.requestRole || "visible",
     upgradedToCommitVisible: false,
     backgroundContinuation: options?.requestRole === "background",
-    settled: options?.settled === true,
+    lifecycle: options?.settled === true ? "settled" : "pending",
   };
 }
 

@@ -5,8 +5,10 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
-- Fixed the stuck semantic-highlighting popup that could survive file switches / `F12` navigation even after semantic tokens had already finished:
-  - `VisibleSemanticTokenRequestState` now tracks `settled`
+- Refactored and documented the visible semantic request flow while fixing the stuck semantic-highlighting popup that could survive file switches / `F12` navigation even after semantic tokens had already finished:
+  - `VisibleSemanticTokenRequestState` now uses explicit request identity/descriptor state plus `lifecycle: "pending" | "settled"` instead of relying on ad-hoc controller-side mutation
+  - `preprocess-presentation-state.ts` now owns request creation, identity mismatch checks, fast-visible -> commit-visible upgrade, settle, detach/background demotion, background reuse, and visible-owner identity rebind
+  - `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` now includes the canonical visible semantic request lifecycle diagram and detach rules
   - file detachment/background continuation now demotes only still-pending semantic requests
   - already settled requests are cleared instead of being revived as background popup cards
   - added `tools/check-fixtures/check-visible-semantic-request-state.fixture.ts`

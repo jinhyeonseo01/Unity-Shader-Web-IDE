@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 Runtime Flows
 description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
-updated: 2026-03-13
-spec_version: 2
+updated: 2026-03-14
+spec_version: 3
 ---
 
 # Shader Viewer V2 Runtime Flows
@@ -123,6 +123,44 @@ flowchart LR
    - current-file work renders as the visible task card
    - when a file switch detaches that owner, the prior task may be demoted to a background card in the same stack
    - popup cards now mount below the tab strip inside the workbench content plane rather than overlapping the top shell band
+
+### 6.1 Visible Semantic Request Lifecycle
+
+- `preprocess-presentation-state.ts` owns the explicit visible semantic-request lifecycle helpers:
+  - request identity comparison
+  - request creation
+  - `fast-visible -> commit-visible` upgrade
+  - settle
+  - detach-to-background
+  - background reuse
+- `preprocess-presentation-controller.ts` decides when each transition is allowed, but the low-level request-state mutation should stay behind those helpers.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> VisiblePending: activateVisibleFile + semantic env ready
+  VisiblePending --> VisiblePending: same identity reuse
+  VisiblePending --> VisiblePending: upgrade to commit-visible
+  VisiblePending --> VisibleSettled: semantic request resolves
+  VisiblePending --> BackgroundPending: file switch detaches pending work
+  BackgroundPending --> VisiblePending: file visible again + identity still matches
+  BackgroundPending --> Idle: stale/cancel/resolve
+  VisibleSettled --> VisibleSettled: same-file reuse under same identity
+  VisibleSettled --> Idle: file switch clears settled request
+  VisibleSettled --> VisiblePending: material identity change restarts request
+```
+
+1. The canonical reuse key is the visible semantic request identity:
+   - `epoch`
+   - `fileId`
+   - `analysisKey`
+   - `docVersion`
+   - `semanticEnvironmentSignature`
+2. The request may stay attached and reusable after settling while the same file remains visible under the same identity.
+3. Detach-on-file-switch is asymmetric by design:
+   - pending request -> may demote to background continuation
+   - settled request -> must clear instead of becoming synthetic background work
+4. Background continuation is reusable only while still pending and still identity-compatible with the new visible epoch.
 
 ## 7. Precise Convergence and Highlighting Flow
 

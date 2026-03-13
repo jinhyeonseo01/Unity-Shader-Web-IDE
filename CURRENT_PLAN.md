@@ -495,6 +495,10 @@ status: ready
   - `preprocess-presentation-controller.ts` now owns the current visible-file semantic request lifecycle for both open-first fast coloring and later precise/strict commit-visible work
   - the canonical current-file request key is now `semantic-tokens:${fileId}` for both fast-visible and commit-visible phases, so stale-drop / supersede behavior collapses them onto one owner lane
   - `monaco-provider-registry.ts` now consumes prepared visible packages first and otherwise awaits that shared visible semantic promise for the current file; only non-current files still open direct provider-owned semantic-token requests
+  - `preprocess-presentation-state.ts` now owns the explicit request-flow state machine for that lane:
+    - visible semantic request state is modeled as request identity + descriptor + lifecycle (`pending` / `settled`)
+    - helper-owned transitions now cover request creation, identity mismatch, fast-visible -> commit-visible upgrade, settle, detach/background demotion, background reuse, and visible-owner identity rebind
+    - `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` now documents the canonical `Idle -> VisiblePending -> VisibleSettled -> BackgroundPending` flow and the detach asymmetry between pending vs settled requests
   - this removes the old duplicated `visible-semantic-tokens:${fileId}` lane and prevents provider-vs-presentation semantic work from racing or wasting time through separate request keys
   - settled visible semantic requests are now terminal state, not background-continuation candidates:
     - file switch / F12 detachment demotes only still-pending semantic work
@@ -522,3 +526,4 @@ status: ready
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact
    - keep `/ide/graph` route behavior and existing `rg-*` URL params stable while the new helper ownership settles
+   - keep visible semantic request lifecycle edits behind `preprocess-presentation-state.ts` plus `INTELLISENSE_RUNTIME_FLOWS.md` instead of reintroducing ad-hoc controller-side transition branches

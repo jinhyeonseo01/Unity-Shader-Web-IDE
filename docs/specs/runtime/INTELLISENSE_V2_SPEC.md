@@ -884,6 +884,7 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - current visible-file semantic-token requests have one owner:
     - `preprocess-presentation-controller.ts` owns the current visible-file semantic request lifecycle for both open-first fast coloring and later precise/strict visible commits
     - `monaco-provider-registry.ts` must consume prepared visible packages first, then await the shared visible semantic request state, and only fall back to direct provider-owned requests for non-current files
+    - `preprocess-presentation-state.ts` owns the explicit request-lifecycle helpers for identity match, request creation, commit-visible upgrade, settle, background demotion, and background reuse
   - current visible-file semantic-token requests must use the canonical `semantic-tokens:${fileId}` request key; a separate `visible-semantic-tokens:${fileId}` lane is invalid because it defeats stale-drop / supersede dedupe and creates duplicated provider-vs-presentation work
   - `fast-visible -> commit-visible` under the same visible identity is an in-place upgrade, not a restart:
     - if `fileId`, `epoch`, `docVersion`, `analysisKey`, and `semanticEnvironmentSignature` are unchanged, the existing in-flight semantic request must be reused

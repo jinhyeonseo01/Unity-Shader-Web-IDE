@@ -206,7 +206,7 @@ flowchart TD
 
 - Visible current-file preprocess presentation has one owner:
   - `preprocess-presentation-controller.ts` starts visible-file epochs, stages semantic-token/inactive-range payloads, and commits them together
-  - `preprocess-presentation-state.ts` owns the shared acceptance/consume rules for staged visible packages
+  - `preprocess-presentation-state.ts` owns the shared acceptance/consume rules for staged visible packages and the explicit visible semantic-request lifecycle helpers
   - the same presentation controller also owns the current visible-file semantic-token request lane:
     - fast open-first semantic coloring and final precise/strict visible commits must reuse one shared in-flight semantic request state for the current file
     - `fast-visible -> commit-visible` for the same `fileId + epoch + docVersion + analysisKey + semanticEnvironmentSignature` must upgrade that in-flight request in place rather than restarting a second lane
