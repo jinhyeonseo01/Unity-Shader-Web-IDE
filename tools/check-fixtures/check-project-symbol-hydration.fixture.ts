@@ -46,6 +46,8 @@ function createLoadedProjectSymbols(name: string, fileId = "Packages/test/File.h
     typeCount: 0,
     bindingCount: 0,
     chunkCount: 3,
+    versionDir: "test-version",
+    buildVersion: "build-1",
     source: "schema-4.0",
   };
 }

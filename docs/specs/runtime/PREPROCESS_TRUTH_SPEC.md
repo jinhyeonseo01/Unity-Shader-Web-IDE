@@ -305,6 +305,7 @@ Activation:
         - effective preprocess/bridge inputs change
         - the installed project-symbol snapshot id changes
       - worker-side configured project state must receive that same installed project snapshot id through internal `configureProject` payloads so worker-owned semantic and diagnostics freshness decisions use the same installed semantic snapshot as the main thread
+      - installed project snapshot identity should follow the concrete symbol-build install (`versionDir + buildVersion`) instead of a derived count fingerprint, so visible semantic and diagnostics freshness cannot alias two different installed builds that happen to share the same aggregate counts
       - project hydration start by itself must not invalidate current visible semantic work; only installation of a materially different project snapshot may change the semantic environment
       - current visible fast semantic requests should stay suppressed while semantic worker config is in flight and before the first installed project snapshot exists, so the runtime does not pay for a visible semantic lane that is structurally about to be invalidated
       - write the staged semantic tokens into the cache

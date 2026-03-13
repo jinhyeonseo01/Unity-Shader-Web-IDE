@@ -593,6 +593,8 @@ export async function runRuntimeContractChecks(repoRoot) {
 
   assert(
     semanticEnvironmentSource.includes("buildProjectSymbolSnapshotId")
+      && semanticEnvironmentSource.includes("loaded.buildVersion")
+      && semanticEnvironmentSource.includes("loaded.versionDir")
       && projectSymbolHydrationControllerSource.includes("snapshotId = buildProjectSymbolSnapshotId(loaded)")
       && bootstrapSource.includes("state.semanticWorkerConfigInFlight = true;")
       && bootstrapSource.includes("projectSnapshotId,")
@@ -601,10 +603,20 @@ export async function runRuntimeContractChecks(repoRoot) {
       && diagnosticsControllerSource.includes("projectSnapshotId: string | null;")
       && diagnosticsControllerSource.includes("entry.projectSnapshotId === store.getProjectSnapshotId()")
       && diagnosticsControllerSource.includes("projectSnapshotId: store.getProjectSnapshotId()")
+      && symbolIndexLoaderSharedSource.includes("buildVersion: string;")
+      && symbolIndexLoaderSharedSource.includes("versionDir: string;")
       && !diagnosticsControllerSource.includes("diagnosticsProjectRevision")
       && !interactiveRequestExecutorSource?.includes?.("projectConfigEpoch")
       && !interactiveProgressiveSessionSource.includes("projectConfigEpoch"),
-    "installed project snapshots must flow through semantic-environment, worker configureProject payloads, and diagnostics freshness, while semantic/interactive invalidation stays off coarse project-config epochs",
+    "installed project snapshots must flow through semantic-environment, worker configureProject payloads, and diagnostics freshness; snapshot identity should follow the installed build identity instead of count-only fingerprints, and semantic/interactive invalidation must stay off coarse project-config epochs",
+  );
+
+  assert(
+    intellisenseContextSource.includes("store.getProjectSnapshotId()")
+      && intellisenseContextSource.includes("store.getIncludeGraphRevision()")
+      && intellisenseContextSource.includes("normalizeMacroTokenList(store.getExternalMacros())")
+      && !intellisenseContextSource.includes("`project:${store.getProjectRevision()}`"),
+    "reachable intellisense caches must key off installed project snapshots and include-graph revisions, keeping external-macro invalidation only where macro name sets actually depend on it instead of using a coarse project-revision key",
   );
 
   assert(

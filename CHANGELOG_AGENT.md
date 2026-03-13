@@ -5,6 +5,14 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Post-redesign review hardened remaining semantic freshness contracts without changing public behavior:
+  - `ViewerV2LoadedProjectSymbols` now carries the concrete loaded symbol-build identity (`versionDir`, `buildVersion`), and `buildProjectSymbolSnapshotId(...)` now prefers that installed build identity over count-only payload fingerprints
+  - `worker/semantic/intellisense-context.ts` reachable name caches now key off installed project snapshots plus include-graph revision, while external-macro invalidation stays limited to macro-name caches instead of broad `projectRevision` invalidation
+  - validation:
+    - `node tools/checks/check-intellisense-v2.mjs`
+    - `pnpm build`
+    - `pnpm exec astro check`
+
 - Landed the next shared semantic-pipeline invalidation slice into worker project/diagnostics ownership:
   - internal `configureProject` protocol payloads now carry `projectSnapshotId`, so the worker sees the same installed semantic project snapshot identity as the main thread instead of inferring broad churn from configure timing alone
   - `worker/index-store.ts` now stores that installed project snapshot id as part of configured project state

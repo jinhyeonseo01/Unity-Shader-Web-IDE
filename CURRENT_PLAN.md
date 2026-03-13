@@ -143,6 +143,9 @@ status: ready
   - `worker/index-store.ts` now stores the installed project snapshot id as part of configured project state, so worker-owned consumers can reason about the same installed semantic project snapshot as the main thread
   - `worker/diagnostics-controller.ts` now keys diagnostics cache freshness to the installed project snapshot id instead of a worker-local `diagnosticsProjectRevision`, so hydration start/configure churn alone no longer forces broad diagnostics invalidation
   - `semanticWorkerConfigInFlight` now covers `configureProject` itself as well as visible semantic request staging, so current visible semantic work does not restart while the worker is still moving toward the next installed semantic snapshot
+  - post-redesign review hardened two freshness edges that were still too coarse:
+    - installed project snapshot ids now prefer the concrete loaded symbol-build identity (`versionDir + buildVersion`) instead of count-only payload fingerprints
+    - reachable intellisense name caches now key off installed project snapshots plus include-graph revisions, with external-macro invalidation narrowed to macro-name caches only, instead of broadly using `projectRevision`
   - `projectConfigEpoch` remains available as a broad bootstrap/config revision counter, but semantic consumers are being migrated away from using it as the main invalidation contract
 - Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
   - highlight settings popover is now split into `일반` and `분석기` tabs

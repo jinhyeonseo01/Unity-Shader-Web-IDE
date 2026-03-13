@@ -31,6 +31,8 @@ export type ViewerV2LoadedProjectSymbols = {
   typeCount: number;
   bindingCount: number;
   chunkCount: number;
+  versionDir: string;
+  buildVersion: string;
   source: "schema-4.0";
 };
 

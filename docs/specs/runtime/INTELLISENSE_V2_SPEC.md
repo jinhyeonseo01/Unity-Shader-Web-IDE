@@ -890,6 +890,7 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
   - worker project configuration must carry the installed project snapshot id into the worker:
     - internal `configureProject` payloads include `projectSnapshotId`
     - worker-owned semantic/diagnostic consumers may use that installed snapshot id for freshness and stale-drop decisions
+    - that snapshot id should follow the installed symbol-build identity (`versionDir + buildVersion`) rather than a count-only fingerprint, so semantically different installs cannot collide on freshness state
     - hydration/configure start by itself is not a semantic-invalidating event; only installation of a materially different project snapshot may change the semantic environment
 
 ### 10.4 Diagnostics and Inactive-Range Consumers

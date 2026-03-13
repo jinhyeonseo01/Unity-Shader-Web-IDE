@@ -15,9 +15,22 @@ function normalizeSnapshotSegment(snapshotId: ProjectSnapshotId | null, fallback
 export function buildProjectSymbolSnapshotId(
   loaded: Pick<
     ViewerV2LoadedProjectSymbols,
-    "domains" | "symbolCount" | "referenceCount" | "typeCount" | "bindingCount" | "chunkCount" | "source"
+    | "buildVersion"
+    | "versionDir"
+    | "domains"
+    | "symbolCount"
+    | "referenceCount"
+    | "typeCount"
+    | "bindingCount"
+    | "chunkCount"
+    | "source"
   >,
 ): ProjectSnapshotId {
+  const buildVersion = String(loaded.buildVersion || "").trim();
+  const versionDir = String(loaded.versionDir || "").trim();
+  if (buildVersion && versionDir) {
+    return [loaded.source, versionDir, buildVersion].join("::");
+  }
   const domainFingerprint = Object.entries(loaded.domains)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([domainKind, domain]) => `${domainKind}:${domain.symbols.length}:${domain.references.length}`)

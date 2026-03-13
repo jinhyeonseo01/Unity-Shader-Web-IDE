@@ -377,6 +377,8 @@ export async function loadProjectSymbolsWithCache(
     typeCount: types.length,
     bindingCount: bindings.length,
     chunkCount: totalChunks,
+    versionDir: manifest.versionDir,
+    buildVersion: checkpointActiveBuildVersions[0] || manifest.buildVersion || manifest.versionDir,
     source: "schema-4.0",
   };
 }

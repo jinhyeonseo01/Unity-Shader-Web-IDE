@@ -1,4 +1,5 @@
 import type { ViewerV2Symbol } from "../../types";
+import { normalizeMacroTokenList } from "../../highlight-macro-controls";
 import { IndexStore } from "../index-store";
 import type { DocumentIndex } from "../types";
 
@@ -50,10 +51,16 @@ function buildReachableSetCacheKey(
   domain: "type" | "macro" | "value",
 ): string {
   const openDocs = collectReachableOpenDocuments(store, doc.fileId);
+  const projectSnapshotId = store.getProjectSnapshotId();
+  const normalizedExternalMacros = domain === "macro"
+    ? normalizeMacroTokenList(store.getExternalMacros()).join(",")
+    : "";
   return [
     `doc:${doc.version}:${doc.ast.sourceHash}`,
-    `project:${store.getProjectRevision()}`,
-    `domain:${domain}:${store.getDomainSymbols(domain).length}`,
+    `project:${projectSnapshotId && projectSnapshotId.trim() ? projectSnapshotId : `revision:${store.getProjectRevision()}`}`,
+    `include:${store.getIncludeGraphRevision()}`,
+    `domain:${domain}`,
+    ...(normalizedExternalMacros ? [`external:${normalizedExternalMacros}`] : []),
     ...openDocs
       .map((openDoc) => `${openDoc.fileId}@${openDoc.version}:${openDoc.ast.sourceHash}`)
       .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })),
