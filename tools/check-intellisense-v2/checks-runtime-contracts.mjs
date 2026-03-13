@@ -44,7 +44,9 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts",
   "src/scripts/shader-viewer-v2/runtime-trace.ts",
   "src/scripts/shader-viewer-v2/i18n.ts",
+  "src/scripts/shader-viewer-v2/i18n-text-en.ts",
   "src/scripts/shader-viewer-v2/ui/layout.ts",
+  "src/scripts/shader-viewer-v2/ui/layout-markup.ts",
   "src/scripts/shader-viewer-v2/highlight-macro-controls.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader.ts",
   "src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts",
@@ -166,7 +168,9 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts"];
   const runtimeTraceSource = sources["src/scripts/shader-viewer-v2/runtime-trace.ts"];
   const i18nSource = sources["src/scripts/shader-viewer-v2/i18n.ts"];
+  const i18nEnSource = sources["src/scripts/shader-viewer-v2/i18n-text-en.ts"];
   const layoutSource = sources["src/scripts/shader-viewer-v2/ui/layout.ts"];
+  const layoutMarkupSource = sources["src/scripts/shader-viewer-v2/ui/layout-markup.ts"];
   const macroControlsSource =
     sources["src/scripts/shader-viewer-v2/highlight-macro-controls.ts"];
   const symbolIndexLoaderSource =
@@ -244,6 +248,10 @@ export async function runRuntimeContractChecks(repoRoot) {
     highlightControllerSource.includes("createHighlightPreprocessController")
       && highlightControllerSource.includes("registerWorkerListeners")
       && highlightControllerSource.includes("clearProjectSymbolCachesFromUi")
+      && highlightControllerSource.includes("applyRuntimeTraceEnabledSetting")
+      && highlightControllerSource.includes("applyDisableSymbolCacheSetting")
+      && highlightControllerSource.includes("syncRuntimeTraceEnabledToWorkers(state)")
+      && highlightControllerSource.includes("analysis.applyPersistedPreprocessCacheDisableSetting")
       && highlightControllerSource.includes("resetDetailedSettingsToDefaults")
       && highlightControllerSource.includes('analysis.setHighlightSettingsActiveTab("analyzer");')
       && highlightControllerSource.includes('state.highlightMacroSearchQuery = "";')
@@ -257,13 +265,27 @@ export async function runRuntimeContractChecks(repoRoot) {
   );
 
   assert(
+    highlightUiSource.includes("highlightSettingsRuntimeTraceToggleEl")
+      && highlightUiSource.includes("highlightSettingsDisableSymbolCacheToggleEl")
+      && highlightUiSource.includes("highlightSettingsDisablePreprocessCacheToggleEl")
+      && highlightUiSource.includes("onToggleRuntimeTrace")
+      && highlightUiSource.includes("onToggleDisableSymbolCache")
+      && highlightUiSource.includes("onToggleDisablePersistedPreprocessCache")
+      && layoutMarkupSource.includes("data-svv2-highlight-settings-runtime-trace-toggle")
+      && layoutMarkupSource.includes("data-svv2-highlight-settings-disable-symbol-cache-toggle")
+      && layoutMarkupSource.includes("data-svv2-highlight-settings-disable-preprocess-cache-toggle")
+      && i18nEnSource.includes('"layout.highlightSettings.debug.title"'),
+    "general detailed-settings tab must expose debug controls for runtime trace and cache-disable toggles through the shared highlight settings UI contract",
+  );
+
+  assert(
     highlightUiSource.includes("highlightSettingsMacroSearchInputEl")
       && highlightUiSource.includes('state.highlightMacroSearchQuery = "";')
       && highlightUiMacrosSource.includes("const normalizedFilter = state.highlightMacroSearchQuery.trim().toLowerCase();")
       && highlightUiMacrosSource.includes('text(state, "layout.highlightSettings.macros.search.emptyFiltered")')
-      && layoutSource.includes("data-svv2-highlight-settings-macro-search")
-      && i18nSource.includes('"layout.highlightSettings.macros.search.placeholder"')
-      && i18nSource.includes('"layout.highlightSettings.macros.search.emptyFiltered"'),
+      && layoutMarkupSource.includes("data-svv2-highlight-settings-macro-search")
+      && i18nEnSource.includes('"layout.highlightSettings.macros.search.placeholder"')
+      && i18nEnSource.includes('"layout.highlightSettings.macros.search.emptyFiltered"'),
     "individual macro controls must expose a top search input, keep its query in runtime state only, clear it on close/reset, and filter macro rows by name",
   );
 
@@ -313,6 +335,34 @@ export async function runRuntimeContractChecks(repoRoot) {
       && accuracyRouterSource.includes("buildStrictRootPreciseDecision")
       && strictNavigationReadinessSource.includes("resolveStrictRootPreciseGate"),
     "preprocess runtime must stay split across controller, presentation controller, queue, precise snapshot sync, strict accuracy routing, and strict navigation readiness helpers, and visible current-file semantic-token/inactive-range commits must be staged through one presentation owner while incomplete current-file warmup can still escalate to a background strict-complete follow-up with deferred visible repaint until the follow-up commit is ready",
+  );
+
+  assert(
+    preprocessControllerSource.includes("applyPersistedPreprocessCacheDisableSetting")
+      && preprocessControllerSource.includes("syncPreprocessSnapshotCacheDebugModeToWorkers")
+      && preprocessControllerSource.includes("clearPersistedSnapshots: false")
+      && preprocessControllerSource.includes("persistDisablePersistedPreprocessCacheEnabled")
+      && workerClientsSource.includes("worker-runtime-trace-sync")
+      && workerClientsSource.includes("worker-preprocess-cache-debug-sync")
+      && workerClientsSource.includes('request("setRuntimeTraceEnabled"')
+      && workerClientsSource.includes("disablePersistedPreciseSnapshots")
+      && runtimeTraceSource.includes("setRuntimeTraceEnabled(enabled: boolean)")
+      && workerRouterSource.includes('case "setRuntimeTraceEnabled"')
+      && preciseWorkerSource.includes('case "setRuntimeTraceEnabled"')
+      && documentStoreControllerSource.includes("disablePersistedPreciseSnapshotsEnabled")
+      && precisePreprocessRuntimeSource.includes("disablePersistedPreciseSnapshotsEnabled?: boolean"),
+    "runtime debug controls must live-toggle runtime trace across main thread + both workers and propagate preprocess cache-disable state through the worker control plane",
+  );
+
+  assert(
+    symbolIndexLoaderCacheSource.includes("resolveDisableSymbolCacheEnabled")
+      && symbolIndexLoaderCacheSource.includes("if (resolveDisableSymbolCacheEnabled()) return null;")
+      && symbolIndexLoaderCheckpointSource.includes("resolveDisableSymbolCacheEnabled")
+      && symbolIndexLoaderCheckpointSource.includes("if (resolveDisableSymbolCacheEnabled()) {")
+      && projectSymbolHydrationControllerSource.includes("loadProjectSymbolsWithCache")
+      && highlightControllerSource.includes("persistDisableSymbolCacheEnabled")
+      && highlightControllerSource.includes("requestProjectSymbolHydration()"),
+    "symbol cache debug disable must bypass cache/checkpoint reads and writes while forcing the next project-symbol hydration down the cold path",
   );
 
   assert(
@@ -611,8 +661,8 @@ export async function runRuntimeContractChecks(repoRoot) {
       && macroControlsSource.includes("INSTANCING_ON")
       && macroControlsSource.includes("_REFLECTION_PROBE_ATLAS")
       && workerClientsSource.includes("setExternalMacros")
-      && layoutSource.includes("data-svv2-highlight-settings-tab-analyzer")
-      && i18nSource.includes("\"layout.highlightSettings.tabs.analyzer\""),
+      && layoutMarkupSource.includes("data-svv2-highlight-settings-tab-analyzer")
+      && i18nEnSource.includes("\"layout.highlightSettings.tabs.analyzer\""),
     "highlight macro catalog and analyzer-tab UI contract must stay aligned across controls, layout, worker sync, and i18n",
   );
 }

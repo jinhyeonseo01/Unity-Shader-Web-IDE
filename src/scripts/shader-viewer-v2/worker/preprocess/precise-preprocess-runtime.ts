@@ -114,6 +114,7 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
   }>;
   progressReporter?: PrecisePreprocessProgressReporter | null;
   verifyPersistedPreciseSnapshotsEnabled?: boolean;
+  disablePersistedPreciseSnapshotsEnabled?: boolean;
   reachableSourceFingerprintCache: Map<string, string>;
   extraMacros?: Iterable<string> | null;
 }): Promise<ResolvedPrecisePreprocessState> {
@@ -136,7 +137,10 @@ export async function resolvePrecisePreprocessStateWithMetadata(params: {
     precisionMode: "precise",
     snapshotSchemaVersion: PRECISE_PREPROCESS_SNAPSHOT_SCHEMA_VERSION,
   });
-  const eligible = reachableSource.complete && isPersistedPrecisePreprocessEligible(params.fileId);
+  const eligible =
+    reachableSource.complete
+    && isPersistedPrecisePreprocessEligible(params.fileId)
+    && !params.disablePersistedPreciseSnapshotsEnabled;
   if (eligible) {
     const cachedEntry = await readPersistedPrecisePreprocessSnapshot(cacheMetadata.cacheKey);
     if (cachedEntry) {
@@ -219,6 +223,7 @@ export async function resolvePrecisePreprocessState(params: {
   }>;
   progressReporter?: PrecisePreprocessProgressReporter | null;
   verifyPersistedPreciseSnapshotsEnabled?: boolean;
+  disablePersistedPreciseSnapshotsEnabled?: boolean;
   reachableSourceFingerprintCache: Map<string, string>;
   extraMacros?: Iterable<string> | null;
 }): Promise<PreprocessState> {

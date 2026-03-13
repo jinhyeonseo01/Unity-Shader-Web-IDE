@@ -43,6 +43,8 @@ export const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENS
 export const INDEX_PAGE_MAX_VISIBLE_RESULTS = 420;
 export const DEFINITION_NAV_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.definitionNavigation.v1";
 export const PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.preprocessSnapshotVerify.v1";
+export const DISABLE_SYMBOL_CACHE_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.disableSymbolCache.v1";
+export const DISABLE_PERSISTED_PREPROCESS_CACHE_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.disablePersistedPreprocessCache.v1";
 export const DEFINITION_NAV_COMMAND_IDS = [
   "editor.action.revealDefinition",
   "editor.action.revealDefinitionAside",

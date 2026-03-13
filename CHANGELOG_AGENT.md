@@ -5,6 +5,20 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Completed the safe cleanup tranche for viewer shell layout and locale text ownership without changing public import paths, DOM contracts, or UI strings:
+  - `src/scripts/shader-viewer-v2/ui/layout.ts` now stays a thin facade over:
+    - `ui/layout-types.ts`
+    - `ui/layout-icons.ts`
+    - `ui/layout-markup.ts`
+    - `ui/layout-query.ts`
+  - `src/scripts/shader-viewer-v2/i18n.ts` now stays a thin facade over:
+    - `i18n-types.ts`
+    - `i18n-text-en.ts`
+    - `i18n-text-ko.ts`
+    - `i18n-text-zh.ts`
+    - `i18n-text-ja.ts`
+  - `tools/check-intellisense-v2/checks-bootstrap-foundation.mjs` now guards those layout/i18n facade boundaries through helper-ownership checks instead of letting the large inline bodies drift back into the public files
+
 - Performed one spec-optimization pass before the next backlog tranche so the recent runtime work is documented as stable ownership/flow rules instead of append-only change notes:
   - `INTELLISENSE_V2_SPEC.md` now gives visible current-file preprocess presentation its own runtime-flow subsection and rewrites the highlighting chapter around `settings/truth selection`, `shared semantic core`, `semantic-token policy`, `diagnostics/range consumers`, and ordered subheadings
   - `PREPROCESS_TRUTH_SPEC.md` now names visible presentation ownership and the shared semantic core explicitly, so staged current-file commits and semantic-token/diagnostics parity are documented once in the right place instead of being repeated across trigger sections

@@ -22,6 +22,7 @@ import {
   DEFAULT_INACTIVE_SEMANTIC_DIMMING,
   DEFAULT_PRECISE_BRANCH_TRACKING,
 } from "./constants";
+import { setRuntimeTraceEnabled } from "../runtime-trace";
 import {
   createPreprocessAnalysisController,
   type HighlightPreprocessAnalysisDeps,
@@ -31,12 +32,14 @@ import {
   type ProgressiveInteractiveAccuracyKind,
   type ProgressiveInteractiveAccuracyResult,
 } from "./preprocess-analysis-controller";
+import { syncRuntimeTraceEnabledToWorkers } from "./worker-clients";
 import {
   createHighlightPreprocessUi,
   type HighlightTextFn,
 } from "./highlight-preprocess-ui";
 import { getEnabledHighlightMacroList } from "./highlight-macro-state";
 import type { RuntimeState } from "./runtime-state";
+import { persistDisableSymbolCacheEnabled } from "./settings";
 
 export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysisDeps, "syncUi"> & {
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
@@ -299,6 +302,70 @@ export function createHighlightPreprocessController(
     }
   }
 
+  async function applyRuntimeTraceEnabledSetting(enabled: boolean): Promise<void> {
+    const nextEnabled = !!enabled;
+    const previousEnabled = state.runtimeTraceEnabled;
+    if (previousEnabled === nextEnabled) {
+      deps.syncUi();
+      return;
+    }
+    state.runtimeTraceEnabled = nextEnabled;
+    setRuntimeTraceEnabled(nextEnabled);
+    deps.syncUi();
+    try {
+      await syncRuntimeTraceEnabledToWorkers(state);
+      deps.setStatus(
+        state,
+        deps.text(
+          state,
+          nextEnabled
+            ? "status.highlightSettings.debug.runtimeTrace.enabled"
+            : "status.highlightSettings.debug.runtimeTrace.disabled",
+        ),
+      );
+    } catch (error) {
+      state.runtimeTraceEnabled = previousEnabled;
+      setRuntimeTraceEnabled(previousEnabled);
+      deps.syncUi();
+      console.warn("[shader-viewer-v2] runtime trace toggle failed", { error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.debug.runtimeTrace.failed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  async function applyDisableSymbolCacheSetting(enabled: boolean): Promise<void> {
+    const nextEnabled = !!enabled;
+    const previousEnabled = state.disableSymbolCacheEnabled;
+    if (previousEnabled === nextEnabled) {
+      deps.syncUi();
+      return;
+    }
+    state.disableSymbolCacheEnabled = nextEnabled;
+    persistDisableSymbolCacheEnabled(nextEnabled);
+    deps.syncUi();
+    try {
+      await deps.requestProjectSymbolHydration();
+      deps.setStatus(
+        state,
+        deps.text(
+          state,
+          nextEnabled
+            ? "status.highlightSettings.debug.symbolCache.enabled"
+            : "status.highlightSettings.debug.symbolCache.disabled",
+        ),
+      );
+    } catch (error) {
+      state.disableSymbolCacheEnabled = previousEnabled;
+      persistDisableSymbolCacheEnabled(previousEnabled);
+      deps.syncUi();
+      console.warn("[shader-viewer-v2] symbol cache debug toggle failed", { error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.debug.symbolCache.failed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
   async function resetDetailedSettingsToDefaults(): Promise<void> {
     try {
       await analysis.applyPreciseBranchTrackingSetting(DEFAULT_PRECISE_BRANCH_TRACKING, {
@@ -361,6 +428,10 @@ export function createHighlightPreprocessController(
     onToggleBackgroundPrecisePreparation: () => analysis.applyBackgroundPrecisePreparationSetting(!state.backgroundPrecisePreparationEnabled),
     onToggleInactiveSemanticDimming: () => analysis.applyInactiveSemanticDimmingSetting(!state.inactiveSemanticDimmingEnabled),
     onToggleInactiveBranchRangeDimming: () => analysis.applyInactiveBranchRangeDimmingSetting(!state.inactiveBranchRangeDimmingEnabled),
+    onToggleRuntimeTrace: () => applyRuntimeTraceEnabledSetting(!state.runtimeTraceEnabled),
+    onToggleDisableSymbolCache: () => applyDisableSymbolCacheSetting(!state.disableSymbolCacheEnabled),
+    onToggleDisablePersistedPreprocessCache: () =>
+      analysis.applyPersistedPreprocessCacheDisableSetting(!state.disablePersistedPreprocessCacheEnabled),
     onClearProjectSymbolCaches: () => clearProjectSymbolCachesFromUi(),
     onClearHighlightAnalysisCaches: () => analysis.clearHighlightAnalysisCachesFromUi(),
     onResetDetailedSettings: () => resetDetailedSettingsToDefaults(),

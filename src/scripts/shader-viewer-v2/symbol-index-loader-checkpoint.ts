@@ -3,6 +3,7 @@ import {
   safeSessionStorageRemove,
   safeSessionStorageSet,
 } from "./state/session-storage";
+import { resolveDisableSymbolCacheEnabled } from "./bootstrap/settings-debug";
 import {
   buildChunkCacheKey,
   type AnyChunkTask,
@@ -36,6 +37,9 @@ function areStringSetsEqual(left: string[], right: string[]): boolean {
 }
 
 export function readHydrationCheckpoint(versionDir: string): SymbolHydrationCheckpoint | null {
+  if (resolveDisableSymbolCacheEnabled()) {
+    return null;
+  }
   const storageKey = buildHydrationCheckpointStorageKey(versionDir);
   const raw = safeSessionStorageGet(storageKey);
   if (!raw) return null;
@@ -70,6 +74,9 @@ export function readHydrationCheckpoint(versionDir: string): SymbolHydrationChec
 }
 
 export function writeHydrationCheckpoint(checkpoint: SymbolHydrationCheckpoint): void {
+  if (resolveDisableSymbolCacheEnabled()) {
+    return;
+  }
   safeSessionStorageSet(
     buildHydrationCheckpointStorageKey(checkpoint.versionDir),
     JSON.stringify({

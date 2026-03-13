@@ -29,6 +29,7 @@ import type { RuntimeState } from "./runtime-state";
 import {
   persistBackgroundPrecisePreparationEnabled,
   persistAnalysisBridgeSettings,
+  persistDisablePersistedPreprocessCacheEnabled,
   persistInactiveBranchRangeDimmingEnabled,
   persistInactiveSemanticDimmingEnabled,
   persistPreciseBranchTrackingEnabled,
@@ -44,6 +45,7 @@ import {
 import { createPreprocessPresentationController } from "./preprocess-presentation-controller";
 import { createPreciseSnapshotSyncController } from "./precise-snapshot-sync";
 import { createPreprocessTaskQueueController } from "./preprocess-task-queue";
+import { syncPreprocessSnapshotCacheDebugModeToWorkers } from "./worker-clients";
 import type {
   HighlightAnalysisBusyUiOptions,
   HighlightPreprocessAnalysisDeps,
@@ -151,6 +153,10 @@ export function createPreprocessAnalysisController(
   commitHighlightMacroSelection: (
     nextEnabledMacros: Iterable<unknown>,
     options?: { nextSavedCustomMacros?: Iterable<unknown>; statusText?: string | null },
+  ) => Promise<void>;
+  applyPersistedPreprocessCacheDisableSetting: (
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
   ) => Promise<void>;
   clearHighlightAnalysisCachesFromUi: () => Promise<void>;
   refreshAnalysisBridgeStateForFile: (fileId: string) => Promise<void>;
@@ -483,23 +489,90 @@ export function createPreprocessAnalysisController(
     }
   }
 
+  function resetTransientHighlightAnalysisState(): void {
+    taskQueue.cancelQueuedPreprocessTasks(() => true, { reason: "reset-transient-highlight-analysis-state" });
+    preciseSync.clearAutomaticStrictFollowupState();
+    state.semanticTokenCacheByFileId.clear();
+    state.inactiveBranchRangesByFileId.clear();
+    presentation.resetVisibleCurrentFileState(state.documentState.currentFileId || "");
+    clearAllInteractiveOverlayState(state);
+    markAllOpenPreciseAnalysisStates(
+      state,
+      state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
+    );
+    presentation.clearAllInactiveBranchRangeDecorations();
+  }
+
+  async function applyPersistedPreprocessCacheDisableSetting(
+    enabled: boolean,
+    options?: { persist?: boolean; announce?: boolean },
+  ): Promise<void> {
+    const nextEnabled = !!enabled;
+    const previousEnabled = state.disablePersistedPreprocessCacheEnabled;
+    if (previousEnabled === nextEnabled) {
+      deps.syncUi();
+      return;
+    }
+    state.disablePersistedPreprocessCacheEnabled = nextEnabled;
+    if (options?.persist !== false) {
+      persistDisablePersistedPreprocessCacheEnabled(nextEnabled);
+    }
+    deps.syncUi();
+    try {
+      await runWithBusyUi(async () => {
+        await syncPreprocessSnapshotCacheDebugModeToWorkers(state, {
+          verifyPersistedPreciseSnapshots: deps.resolvePreprocessSnapshotVerifyDebugEnabled(),
+        });
+        await Promise.all([
+          state.lsClient.request("clearHighlightAnalysisCaches", {
+            clearPersistedSnapshots: false,
+          }),
+          state.preciseAnalysisClient.request("clearHighlightAnalysisCaches", {
+            clearPersistedSnapshots: false,
+          }),
+        ]);
+        resetTransientHighlightAnalysisState();
+        taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
+      }, {
+        popupMode: "immediate",
+        trackProgress: state.preciseBranchTrackingEnabled,
+      });
+      deps.syncUi();
+      if (options?.announce !== false) {
+        deps.setStatus(
+          state,
+          deps.text(
+            state,
+            nextEnabled
+              ? "status.highlightSettings.debug.preprocessCache.enabled"
+              : "status.highlightSettings.debug.preprocessCache.disabled",
+          ),
+        );
+      }
+    } catch (error) {
+      state.disablePersistedPreprocessCacheEnabled = previousEnabled;
+      if (options?.persist !== false) {
+        persistDisablePersistedPreprocessCacheEnabled(previousEnabled);
+      }
+      deps.syncUi();
+      console.warn("[shader-viewer-v2] persisted preprocess cache debug toggle failed", { error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.debug.preprocessCache.failed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
   async function clearHighlightAnalysisCachesFromUi(): Promise<void> {
     try {
       await Promise.all([
-        state.lsClient.request("clearHighlightAnalysisCaches", {}),
-        state.preciseAnalysisClient.request("clearHighlightAnalysisCaches", {}),
+        state.lsClient.request("clearHighlightAnalysisCaches", {
+          clearPersistedSnapshots: true,
+        }),
+        state.preciseAnalysisClient.request("clearHighlightAnalysisCaches", {
+          clearPersistedSnapshots: true,
+        }),
       ]);
-      taskQueue.cancelQueuedPreprocessTasks(() => true, { reason: "clear-highlight-analysis-caches" });
-      preciseSync.clearAutomaticStrictFollowupState();
-      state.semanticTokenCacheByFileId.clear();
-      state.inactiveBranchRangesByFileId.clear();
-      presentation.resetVisibleCurrentFileState(state.documentState.currentFileId || "");
-      clearAllInteractiveOverlayState(state);
-      markAllOpenPreciseAnalysisStates(
-        state,
-        state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
-      );
-      presentation.clearAllInactiveBranchRangeDecorations();
+      resetTransientHighlightAnalysisState();
       deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.cleared"));
       deps.syncUi();
       taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
@@ -730,6 +803,7 @@ export function createPreprocessAnalysisController(
     applyInactiveBranchRangeDimmingSetting,
     applyPreciseBranchTrackingSetting,
     commitHighlightMacroSelection,
+    applyPersistedPreprocessCacheDisableSetting,
     clearHighlightAnalysisCachesFromUi,
     refreshAnalysisBridgeStateForFile,
     applyAnalysisBridgeSettingsForFile,

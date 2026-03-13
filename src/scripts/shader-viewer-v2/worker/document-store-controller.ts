@@ -52,8 +52,11 @@ export type DocumentStoreControllerDeps = {
 
 export type DocumentStoreController = {
   setHighlightAnalysisMode: (enabled: boolean) => boolean;
-  setPreprocessSnapshotCacheDebugMode: (enabled: boolean) => void;
-  clearHighlightAnalysisCaches: () => Promise<void>;
+  setPreprocessSnapshotCacheDebugMode: (options: {
+    verifyPersistedPreciseSnapshots: boolean;
+    disablePersistedPreciseSnapshots: boolean;
+  }) => void;
+  clearHighlightAnalysisCaches: (options?: { clearPersistedSnapshots?: boolean }) => Promise<void>;
   materializeDocumentSnapshot: (fileId: string, snapshot: LSDocumentSnapshot | null | undefined) => Promise<void>;
   reparseAllOpenDocuments: (options?: {
     progressReporter?: HighlightAnalysisProgressReporter | null;
@@ -71,6 +74,7 @@ export function createDocumentStoreController(
 ): DocumentStoreController {
   let preciseBranchTrackingEnabled = false;
   let verifyPersistedPreciseSnapshotsEnabled = false;
+  let disablePersistedPreciseSnapshotsEnabled = false;
   const reachableSourceFingerprintCache = new Map<string, string>();
 
   async function parseIncomingDocument(
@@ -97,6 +101,7 @@ export function createDocumentStoreController(
           includeGraph,
           progressReporter: toPreciseProgressReporter(deps.postMessage, options?.progressReporter || null),
           verifyPersistedPreciseSnapshotsEnabled,
+          disablePersistedPreciseSnapshotsEnabled,
           reachableSourceFingerprintCache,
         })
       : null;
@@ -210,14 +215,20 @@ export function createDocumentStoreController(
     return changed;
   }
 
-  function setPreprocessSnapshotCacheDebugMode(enabled: boolean): void {
-    verifyPersistedPreciseSnapshotsEnabled = enabled;
+  function setPreprocessSnapshotCacheDebugMode(options: {
+    verifyPersistedPreciseSnapshots: boolean;
+    disablePersistedPreciseSnapshots: boolean;
+  }): void {
+    verifyPersistedPreciseSnapshotsEnabled = !!options.verifyPersistedPreciseSnapshots;
+    disablePersistedPreciseSnapshotsEnabled = !!options.disablePersistedPreciseSnapshots;
   }
 
-  async function clearHighlightAnalysisCaches(): Promise<void> {
+  async function clearHighlightAnalysisCaches(options?: { clearPersistedSnapshots?: boolean }): Promise<void> {
     clearPreprocessEvaluationCaches();
     reachableSourceFingerprintCache.clear();
-    await clearPersistedPrecisePreprocessSnapshots();
+    if (options?.clearPersistedSnapshots !== false) {
+      await clearPersistedPrecisePreprocessSnapshots();
+    }
   }
 
   async function upsertDocument(input: WorkerDocumentInput): Promise<UpsertDocumentResult> {

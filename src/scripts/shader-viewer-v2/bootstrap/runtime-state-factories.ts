@@ -66,6 +66,9 @@ export function createProjectSymbolState() {
 
 export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
   return {
+    runtimeTraceEnabled: args.runtimeTraceEnabled,
+    disableSymbolCacheEnabled: args.disableSymbolCacheEnabled,
+    disablePersistedPreprocessCacheEnabled: args.disablePersistedPreprocessCacheEnabled,
     preciseBranchTrackingEnabled: args.preciseBranchTrackingEnabled,
     backgroundPrecisePreparationEnabled: args.backgroundPrecisePreparationEnabled,
     inactiveSemanticDimmingEnabled: args.inactiveSemanticDimmingEnabled,

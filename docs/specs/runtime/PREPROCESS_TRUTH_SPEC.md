@@ -36,6 +36,7 @@ This spec covers:
 - Main-thread inactive-branch visuals that consume worker preprocess truth.
 - Persisted precise preprocess snapshot caching for generated/read-only files.
 - The highlight settings preprocess panel may clear persisted precise preprocess snapshots and related in-memory highlight-analysis caches on demand; the next precise analysis after a clear is expected to take the cold path again.
+- The hidden `Debug` subsection in `상세설정 > 일반` may also disable persisted precise preprocess snapshot reuse without deleting existing IndexedDB contents; when enabled, both restore and writeback are bypassed until the toggle is turned off again.
 
 This spec does not cover:
 
@@ -416,6 +417,11 @@ Contract:
   - `lineStates`
 - Corrupt or shape-invalid entries must be deleted and recomputed fresh.
 - Debug-only sampled verification may recompute a subset of persisted hits and compare normalized snapshot hashes before deciding whether to keep or evict the entry.
+- Internal debug setting `Disable Highlight Cache` changes persisted-cache semantics to read/write bypass:
+  - IndexedDB contents remain on disk
+  - restore is skipped
+  - writeback is skipped
+  - current-file highlight analysis must clear transient in-memory state and recompute under the new policy instead of replaying stale main-thread snapshots
 - Persisted or freshly computed precise snapshots are not consumed directly by Monaco providers.
   - they are first applied back into the interactive worker
   - interactive navigation/hover/completion then run against the updated interactive-worker document state

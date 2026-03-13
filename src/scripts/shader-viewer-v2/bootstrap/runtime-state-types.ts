@@ -279,6 +279,9 @@ export type RuntimeState = {
   projectConfigInFlight: boolean;
   semanticTokenCacheByFileId: Map<string, Uint32Array>;
   semanticTokensDidChange: MonacoEventEmitter<void>;
+  runtimeTraceEnabled: boolean;
+  disableSymbolCacheEnabled: boolean;
+  disablePersistedPreprocessCacheEnabled: boolean;
   preciseBranchTrackingEnabled: boolean;
   backgroundPrecisePreparationEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
@@ -372,6 +375,9 @@ export type CreateRuntimeStateArgs = {
   routePageId: ViewerV2WorkbenchPageId;
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
+  runtimeTraceEnabled: boolean;
+  disableSymbolCacheEnabled: boolean;
+  disablePersistedPreprocessCacheEnabled: boolean;
   preciseBranchTrackingEnabled: boolean;
   backgroundPrecisePreparationEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;

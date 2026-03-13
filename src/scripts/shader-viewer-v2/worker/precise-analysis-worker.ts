@@ -28,6 +28,7 @@ import {
   resolveWorkerIncludeGraph,
   shouldIgnoreIncomingDocument,
 } from "./worker-document-shared";
+import { setRuntimeTraceEnabled } from "../runtime-trace";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -35,6 +36,7 @@ const store = new IndexStore();
 const activeRequests = new Map<number, { canceled: boolean }>();
 const reachableSourceFingerprintCache = new Map<string, string>();
 let verifyPersistedPreciseSnapshotsEnabled = false;
+let disablePersistedPreciseSnapshotsEnabled = false;
 const sourceCacheByFileId = new Map<string, string>();
 let sourceCacheRevision = 0;
 
@@ -171,13 +173,21 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
       }
       case "setPreprocessSnapshotCacheDebugMode": {
         verifyPersistedPreciseSnapshotsEnabled = !!message.payload.verifyPersistedPreciseSnapshots;
+        disablePersistedPreciseSnapshotsEnabled = !!message.payload.disablePersistedPreciseSnapshots;
+        respondOk(message.id, { ok: true });
+        return;
+      }
+      case "setRuntimeTraceEnabled": {
+        setRuntimeTraceEnabled(!!message.payload.enabled);
         respondOk(message.id, { ok: true });
         return;
       }
       case "clearHighlightAnalysisCaches": {
         reachableSourceFingerprintCache.clear();
         clearPreprocessEvaluationCaches();
-        await clearPersistedPrecisePreprocessSnapshots();
+        if (message.payload.clearPersistedSnapshots !== false) {
+          await clearPersistedPrecisePreprocessSnapshots();
+        }
         respondOk(message.id, { ok: true });
         return;
       }
@@ -230,6 +240,7 @@ async function handleRequest(message: LSAnyRequest): Promise<void> {
           includeGraph: resolveWorkerIncludeGraph(store),
           progressReporter: toPreciseProgressReporter(postWorkerNotification, progressReporter),
           verifyPersistedPreciseSnapshotsEnabled,
+          disablePersistedPreciseSnapshotsEnabled,
           reachableSourceFingerprintCache,
           extraMacros: payload.analysisOverlay?.extraMacros || null,
         });

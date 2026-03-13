@@ -11,10 +11,22 @@ const SOURCE_PATHS = [
   "src/scripts/shader-viewer-v2/bootstrap/settings-editor.ts",
   "src/scripts/shader-viewer-v2/bootstrap/settings-highlight.ts",
   "src/scripts/shader-viewer-v2/bootstrap/settings-analysis-bridge.ts",
+  "src/scripts/shader-viewer-v2/bootstrap/settings-debug.ts",
   "src/scripts/shader-viewer-v2/bootstrap/routing.ts",
   "src/scripts/shader-viewer-v2/bootstrap/routing-locale.ts",
   "src/scripts/shader-viewer-v2/bootstrap/routing-help-docs.ts",
   "src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts",
+  "src/scripts/shader-viewer-v2/ui/layout.ts",
+  "src/scripts/shader-viewer-v2/ui/layout-types.ts",
+  "src/scripts/shader-viewer-v2/ui/layout-icons.ts",
+  "src/scripts/shader-viewer-v2/ui/layout-markup.ts",
+  "src/scripts/shader-viewer-v2/ui/layout-query.ts",
+  "src/scripts/shader-viewer-v2/i18n.ts",
+  "src/scripts/shader-viewer-v2/i18n-types.ts",
+  "src/scripts/shader-viewer-v2/i18n-text-en.ts",
+  "src/scripts/shader-viewer-v2/i18n-text-ko.ts",
+  "src/scripts/shader-viewer-v2/i18n-text-zh.ts",
+  "src/scripts/shader-viewer-v2/i18n-text-ja.ts",
 ];
 
 export async function runBootstrapFoundationChecks(repoRoot) {
@@ -34,12 +46,25 @@ export async function runBootstrapFoundationChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/settings-highlight.ts"];
   const settingsBridgeSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/settings-analysis-bridge.ts"];
+  const settingsDebugSource =
+    sources["src/scripts/shader-viewer-v2/bootstrap/settings-debug.ts"];
   const routingSource = sources["src/scripts/shader-viewer-v2/bootstrap/routing.ts"];
   const routingLocaleSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/routing-locale.ts"];
   const routingHelpDocsSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/routing-help-docs.ts"];
   const startupFlowSource = sources["src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts"];
+  const layoutSource = sources["src/scripts/shader-viewer-v2/ui/layout.ts"];
+  const layoutTypesSource = sources["src/scripts/shader-viewer-v2/ui/layout-types.ts"];
+  const layoutIconsSource = sources["src/scripts/shader-viewer-v2/ui/layout-icons.ts"];
+  const layoutMarkupSource = sources["src/scripts/shader-viewer-v2/ui/layout-markup.ts"];
+  const layoutQuerySource = sources["src/scripts/shader-viewer-v2/ui/layout-query.ts"];
+  const i18nSource = sources["src/scripts/shader-viewer-v2/i18n.ts"];
+  const i18nTypesSource = sources["src/scripts/shader-viewer-v2/i18n-types.ts"];
+  const i18nEnSource = sources["src/scripts/shader-viewer-v2/i18n-text-en.ts"];
+  const i18nKoSource = sources["src/scripts/shader-viewer-v2/i18n-text-ko.ts"];
+  const i18nZhSource = sources["src/scripts/shader-viewer-v2/i18n-text-zh.ts"];
+  const i18nJaSource = sources["src/scripts/shader-viewer-v2/i18n-text-ja.ts"];
 
   assertIncludesAll(
     bootstrapSource,
@@ -128,6 +153,9 @@ export async function runBootstrapFoundationChecks(repoRoot) {
     [
       "export type BootstrapSettings = {",
       "resolveBootstrapSettings(root: HTMLElement)",
+      "resolveRuntimeTraceEnabled",
+      "resolveDisableSymbolCacheEnabled",
+      "resolveDisablePersistedPreprocessCacheEnabled",
       "readStoredHighlightMacroSettings()",
       "readStoredAnalysisBridgeSettings(versionDir)",
       "loadStoredEditorZoomPercent()",
@@ -175,6 +203,19 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       "export function persistAnalysisBridgeSettings",
     ],
     "settings-analysis-bridge.ts must own analysis bridge storage helpers",
+  );
+
+  assertIncludesAll(
+    settingsDebugSource,
+    [
+      "export function resolveRuntimeTraceEnabled",
+      "export function resolveDisableSymbolCacheEnabled",
+      "export function persistDisableSymbolCacheEnabled",
+      "export function resolveDisablePersistedPreprocessCacheEnabled",
+      "export function persistDisablePersistedPreprocessCacheEnabled",
+      "export function resolvePreprocessSnapshotVerifyDebugEnabled",
+    ],
+    "settings-debug.ts must own runtime-trace and cache-disable debug settings helpers",
   );
 
   assertIncludesAll(
@@ -226,5 +267,143 @@ export async function runBootstrapFoundationChecks(repoRoot) {
       "routing: BootstrapRouting;",
     ],
     "startup-flow.ts must keep consuming the stable routing facade type",
+  );
+
+  assertIncludesAll(
+    layoutSource,
+    [
+      "export type { ViewerV2Layout } from \"./layout-types\";",
+      "renderViewerV2LayoutMarkup",
+      "mountLayoutIcons",
+      "queryViewerV2Layout",
+      "mountViewerV2Layout(root: HTMLElement, locale: ViewerV2Locale)",
+    ],
+    "ui/layout.ts must stay a thin facade over extracted layout helpers",
+  );
+  assert(
+    !layoutSource.includes("root.innerHTML = `")
+      && !layoutSource.includes("function createLucideIcon(")
+      && !layoutSource.includes("root.querySelector<"),
+    "ui/layout.ts must not re-inline icon, markup, or query helper bodies",
+  );
+
+  assertIncludesAll(
+    layoutTypesSource,
+    [
+      "export type ViewerV2Layout = {",
+      "highlightSettingsMacroSearchInputEl: HTMLInputElement;",
+      "highlightSettingsRuntimeTraceToggleEl: HTMLButtonElement;",
+      "highlightSettingsDisableSymbolCacheToggleEl: HTMLButtonElement;",
+      "highlightSettingsDisablePreprocessCacheToggleEl: HTMLButtonElement;",
+      "workspaceContextMenuEl: HTMLElement;",
+    ],
+    "ui/layout-types.ts must own the ViewerV2Layout type surface",
+  );
+
+  assertIncludesAll(
+    layoutIconsSource,
+    [
+      "export function createSvgElement",
+      "export function createLucideIcon",
+      "export function mountLayoutIcons",
+      "[data-svv2-icon-highlight-settings]",
+    ],
+    "ui/layout-icons.ts must own Lucide icon mounting helpers",
+  );
+
+  assertIncludesAll(
+    layoutMarkupSource,
+    [
+      "export function renderViewerV2LayoutMarkup",
+      "data-svv2-highlight-settings-tab-general",
+      "data-svv2-highlight-settings-tab-analyzer",
+      "data-svv2-highlight-settings-macro-search",
+      "data-svv2-highlight-settings-runtime-trace-toggle",
+      "data-svv2-highlight-settings-disable-symbol-cache-toggle",
+      "data-svv2-highlight-settings-disable-preprocess-cache-toggle",
+      "data-svv2-workspace-context",
+    ],
+    "ui/layout-markup.ts must own the IDE shell markup contract",
+  );
+
+  assertIncludesAll(
+    layoutQuerySource,
+    [
+      "export function queryViewerV2Layout",
+      "highlightSettingsMacroSearchInputEl:",
+      "highlightSettingsRuntimeTraceToggleEl:",
+      "highlightSettingsDisableSymbolCacheToggleEl:",
+      "highlightSettingsDisablePreprocessCacheToggleEl:",
+      "workspaceContextMenuEl:",
+    ],
+    "ui/layout-query.ts must own DOM query collection for ViewerV2Layout",
+  );
+
+  assertIncludesAll(
+    i18nSource,
+    [
+      "export type { ViewerV2Locale } from \"./i18n-types\";",
+      "const TEXT_BY_LOCALE",
+      "getViewerV2Text(",
+      "getViewerV2WorkbenchPages(locale: ViewerV2Locale)",
+      "EN_TEXT",
+    ],
+    "i18n.ts must stay a stable facade over locale catalogs and shared text helpers",
+  );
+  assert(
+    !i18nSource.includes("const EN_TEXT = {")
+      && !i18nSource.includes("const KO_TEXT: Record<ViewerV2TextKey, string> = {")
+      && !i18nSource.includes("type ViewerV2TextKey = keyof typeof EN_TEXT;"),
+    "i18n.ts must not re-inline locale catalogs or text key/type declarations",
+  );
+
+  assertIncludesAll(
+    i18nTypesSource,
+    [
+      "export type ViewerV2Locale = \"ko\" | \"en\" | \"zh\" | \"ja\";",
+      "export type ViewerV2TextKey = keyof typeof EN_TEXT;",
+      "export type ViewerV2TextParams = Record<string, string | number>;",
+    ],
+    "i18n-types.ts must own viewer locale/text typing",
+  );
+
+  assertIncludesAll(
+    i18nEnSource,
+    [
+      "export const EN_TEXT = {",
+      "\"workbench.docs.label\": \"Documents\"",
+      "\"layout.highlightSettings.debug.runtimeTrace.title\": \"Runtime Trace\"",
+      "} as const;",
+    ],
+    "i18n-text-en.ts must keep the canonical English text catalog",
+  );
+
+  assertIncludesAll(
+    i18nKoSource,
+    [
+      "export const KO_TEXT: Record<ViewerV2TextKey, string> = {",
+      "\"layout.highlightSettings.button.label\": \"상세 설정\"",
+    ],
+    "i18n-text-ko.ts must keep the Korean locale catalog",
+  );
+
+  assertIncludesAll(
+    i18nZhSource,
+    [
+      "import { EN_TEXT } from \"./i18n-text-en\";",
+      "export const ZH_TEXT: Record<ViewerV2TextKey, string> = {",
+      "...EN_TEXT,",
+    ],
+    "i18n-text-zh.ts must keep the Simplified Chinese locale catalog over the English base",
+  );
+
+  assertIncludesAll(
+    i18nJaSource,
+    [
+      "import { EN_TEXT } from \"./i18n-text-en\";",
+      "export const JA_TEXT: Record<ViewerV2TextKey, string> = {",
+      "...EN_TEXT,",
+    ],
+    "i18n-text-ja.ts must keep the Japanese locale catalog over the English base",
   );
 }

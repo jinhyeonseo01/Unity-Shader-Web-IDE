@@ -85,6 +85,10 @@ status: ready
   - `INTELLISENSE_V2_SPEC.md` now gives visible current-file presentation its own runtime-flow subsection and groups highlighting rules by `settings/truth selection`, `shared semantic core`, `semantic-token policy`, and `diagnostics/range consumers`
   - `PREPROCESS_TRUTH_SPEC.md` now separates visible presentation ownership from raw preprocess execution and names the shared semantic core explicitly
   - `PROJECT_STRUCTURE.md` now groups `bootstrap/**` and worker modules by ownership area instead of one long flat list
+- Safe cleanup tranche for the viewer shell is now landed without changing public imports, DOM contracts, or localized text behavior:
+  - `src/scripts/shader-viewer-v2/ui/layout.ts` now stays a thin facade over `layout-types.ts`, `layout-icons.ts`, `layout-markup.ts`, and `layout-query.ts`
+  - `src/scripts/shader-viewer-v2/i18n.ts` now stays a thin facade over `i18n-types.ts` plus `i18n-text-{en,ko,zh,ja}.ts`
+  - `tools/check-intellisense-v2/checks-bootstrap-foundation.mjs` now guards those layout/i18n facade ownership boundaries with contract-oriented checks
 - Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
   - highlight settings popover is now split into `일반` and `분석기` tabs
   - the session-initial detailed-settings default now opens on `분석기`, while later reopen still preserves the user's current in-memory tab selection and `설정 초기화` returns to `분석기`

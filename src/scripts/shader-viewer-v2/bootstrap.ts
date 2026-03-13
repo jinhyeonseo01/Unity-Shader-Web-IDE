@@ -49,7 +49,6 @@ import {
   LOADING_POPUP_OWNER_PROJECT_SYMBOLS,
   MAX_EDITOR_ZOOM_PERCENT,
   MIN_EDITOR_ZOOM_PERCENT,
-  PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY,
   WORKSPACE_EDITOR_TAB_SIZE,
   WORKSPACE_FILE_EXTENSIONS,
   WORKSPACE_IMPORT_EXTENSIONS,
@@ -64,6 +63,7 @@ import {
 } from "./bootstrap/routing";
 import {
   editorFontSizeFromZoomPercent,
+  resolvePreprocessSnapshotVerifyDebugEnabled,
   resolveBootstrapSettings,
   storeEditorZoomPercent,
 } from "./bootstrap/settings";
@@ -104,7 +104,6 @@ import {
 import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
 import { getLiveModelForFile, getTrackedModelVersionEntries } from "./bootstrap/model-registry";
 import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
-let preprocessSnapshotVerifyDebugEnabledCache: boolean | null = null;
 const highlightControllerByState = new WeakMap<RuntimeState, HighlightPreprocessController>();
 const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
 const editorDocumentControllerByState = new WeakMap<RuntimeState, EditorDocumentController>();
@@ -591,20 +590,6 @@ function syncProjectSymbolUiState(state: RuntimeState): void {
   requireWorkbenchController(state).syncProjectSymbolUiState();
 }
 
-function isPreprocessSnapshotVerifyDebugEnabled(): boolean {
-  if (preprocessSnapshotVerifyDebugEnabledCache !== null) {
-    return preprocessSnapshotVerifyDebugEnabledCache;
-  }
-  try {
-    const raw = window.localStorage.getItem(PREPROCESS_SNAPSHOT_VERIFY_DEBUG_STORAGE_KEY);
-    preprocessSnapshotVerifyDebugEnabledCache = raw === "1" || raw === "true";
-    return preprocessSnapshotVerifyDebugEnabledCache;
-  } catch {
-    preprocessSnapshotVerifyDebugEnabledCache = false;
-    return false;
-  }
-}
-
 async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "mount-start");
   const versionDir = root.dataset.viewerVersion;
@@ -623,6 +608,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   root.setAttribute("data-svv2-version-dir", versionDir);
   const settings = resolveBootstrapSettings(root);
   traceRuntime("bootstrap", "settings-resolved", {
+    runtimeTraceEnabled: settings.runtimeTraceEnabled,
+    disableSymbolCacheEnabled: settings.disableSymbolCacheEnabled,
+    disablePersistedPreprocessCacheEnabled: settings.disablePersistedPreprocessCacheEnabled,
     preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
     backgroundPrecisePreparationEnabled: settings.backgroundPrecisePreparationEnabled,
     inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
@@ -678,6 +666,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     routePageId: routing.routePageId,
     storedHighlightMacroSettings: settings.storedHighlightMacroSettings,
     storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings,
+    runtimeTraceEnabled: settings.runtimeTraceEnabled,
+    disableSymbolCacheEnabled: settings.disableSymbolCacheEnabled,
+    disablePersistedPreprocessCacheEnabled: settings.disablePersistedPreprocessCacheEnabled,
     preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
     backgroundPrecisePreparationEnabled: settings.backgroundPrecisePreparationEnabled,
     inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
@@ -729,6 +720,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       ? projectSymbolHydrationController.requestProjectSymbolHydration()
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
     resetWorkspaceData: () => requireMountedWorkbenchController().resetWorkspaceData(),
+    resolvePreprocessSnapshotVerifyDebugEnabled,
     isLsRequestCancelledError,
   });
   highlightControllerByState.set(state, highlightController);
@@ -867,7 +859,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     editorDocumentController,
     initializeWorkers: () => initializeWorkerClients(state, {
       enabledMacros: getEnabledHighlightMacroList(state),
-      verifyPersistedPreciseSnapshots: isPreprocessSnapshotVerifyDebugEnabled(),
+      verifyPersistedPreciseSnapshots: resolvePreprocessSnapshotVerifyDebugEnabled(),
     }),
     refreshTopbarCounter: () => {
       void refreshTopbarCounter(state.layout.topbarCounterEl);

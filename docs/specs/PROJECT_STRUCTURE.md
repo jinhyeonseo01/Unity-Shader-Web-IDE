@@ -78,6 +78,9 @@ This document keeps only the information needed to understand project architectu
 ### 3.2 Web Shader IDE / Viewer v2 Runtime
 
 - Main bootstrap: `src/scripts/shader-viewer-v2/bootstrap.ts`
+- Stable viewer shell facades:
+  - `src/scripts/shader-viewer-v2/ui/layout.ts`
+  - `src/scripts/shader-viewer-v2/i18n.ts`
 - Bootstrap support modules:
   - foundation and startup:
     - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
@@ -88,6 +91,7 @@ This document keeps only the information needed to understand project architectu
     - `src/scripts/shader-viewer-v2/bootstrap/settings-editor.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/settings-highlight.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/settings-analysis-bridge.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/settings-debug.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
     - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-types.ts`
@@ -133,8 +137,17 @@ This document keeps only the information needed to understand project architectu
   - `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`
   - `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`
 - Shared IDE UI/runtime helpers:
+  - `src/scripts/shader-viewer-v2/ui/layout-types.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout-icons.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout-markup.ts`
+  - `src/scripts/shader-viewer-v2/ui/layout-query.ts`
   - `src/scripts/shader-viewer-v2/ui/topbar-counter.ts`
   - `src/scripts/shader-viewer-v2/viewer/loading-status.ts`
+  - `src/scripts/shader-viewer-v2/i18n-types.ts`
+  - `src/scripts/shader-viewer-v2/i18n-text-en.ts`
+  - `src/scripts/shader-viewer-v2/i18n-text-ko.ts`
+  - `src/scripts/shader-viewer-v2/i18n-text-zh.ts`
+  - `src/scripts/shader-viewer-v2/i18n-text-ja.ts`
 - Project symbol hydration loader:
   - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
   - `src/scripts/shader-viewer-v2/symbol-index-loader-shared.ts`

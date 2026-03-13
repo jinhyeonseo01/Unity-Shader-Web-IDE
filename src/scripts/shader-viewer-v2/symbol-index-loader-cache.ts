@@ -7,6 +7,7 @@ import {
   SYMBOL_TABLE_CACHE_TTL_MS,
   type CachedJsonEntry,
 } from "./symbol-index-loader-shared";
+import { resolveDisableSymbolCacheEnabled } from "./bootstrap/settings-debug";
 
 function canUseCacheApi(): boolean {
   return typeof window !== "undefined" && typeof window.caches !== "undefined";
@@ -18,6 +19,7 @@ export function isCacheExpired(cachedAt: number): boolean {
 }
 
 export async function openSymbolTableCache(): Promise<Cache | null> {
+  if (resolveDisableSymbolCacheEnabled()) return null;
   if (!canUseCacheApi()) return null;
   try {
     return await caches.open(SYMBOL_TABLE_CACHE_NAME);

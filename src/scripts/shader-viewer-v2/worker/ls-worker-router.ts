@@ -10,7 +10,7 @@ import type {
   LSRequestMap,
   LSResponse,
 } from "../ls/protocol";
-import { traceRuntime } from "../runtime-trace";
+import { setRuntimeTraceEnabled, traceRuntime } from "../runtime-trace";
 import type {
   ViewerV2AnalysisContextOverlay,
   ViewerV2CompletionItem,
@@ -309,12 +309,22 @@ export function createLsWorkerRouter(
           return;
         }
         case "setPreprocessSnapshotCacheDebugMode": {
-          deps.documents.setPreprocessSnapshotCacheDebugMode(!!message.payload.verifyPersistedPreciseSnapshots);
+          deps.documents.setPreprocessSnapshotCacheDebugMode({
+            verifyPersistedPreciseSnapshots: !!message.payload.verifyPersistedPreciseSnapshots,
+            disablePersistedPreciseSnapshots: !!message.payload.disablePersistedPreciseSnapshots,
+          });
+          respondOk(message.id, { ok: true });
+          return;
+        }
+        case "setRuntimeTraceEnabled": {
+          setRuntimeTraceEnabled(!!message.payload.enabled);
           respondOk(message.id, { ok: true });
           return;
         }
         case "clearHighlightAnalysisCaches": {
-          await deps.documents.clearHighlightAnalysisCaches();
+          await deps.documents.clearHighlightAnalysisCaches({
+            clearPersistedSnapshots: message.payload.clearPersistedSnapshots !== false,
+          });
           respondOk(message.id, { ok: true });
           return;
         }

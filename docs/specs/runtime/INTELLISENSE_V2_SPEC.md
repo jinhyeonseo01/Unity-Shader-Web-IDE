@@ -130,6 +130,11 @@ Monaco Main Thread
   - the session-initial default active tab is `분석기`
   - reopening the popover must preserve the current in-memory tab choice from the same session instead of force-resetting to the default on every open
   - `일반` keeps preprocess precision, dimming, and cache controls
+    - the bottom `Debug` subsection is internal-only and owns three persisted toggles:
+      - `Runtime Trace`
+      - `Disable Symbol Cache`
+      - `Disable Highlight Cache`
+    - those debug toggles persist independently from `설정 초기화`
   - `일반` ends with one bottom maintenance section made of three standard setting rows (`설명 + 우측 액션 버튼`):
     - `심볼 캐시`
     - `하이라이트 캐시`
@@ -199,9 +204,19 @@ Monaco Main Thread
     - `settings-editor.ts` owns zoom normalization/font-size derivation/persistence
     - `settings-highlight.ts` owns precise/background/dimming toggles plus highlight macro restore/default resolution
     - `settings-analysis-bridge.ts` owns per-version analysis-bridge storage helpers
+    - `settings-debug.ts` owns runtime-trace and cache-disable debug settings helpers
   - `bootstrap/routing.ts` remains the only public routing facade, while:
     - `routing-locale.ts` owns locale parsing and workbench-route normalization
     - `routing-help-docs.ts` owns preloaded help-catalog parsing, doc-map construction, and initial help-doc resolution
+  - `ui/layout.ts` remains the public IDE shell layout facade, while:
+    - `ui/layout-types.ts` owns the `ViewerV2Layout` type surface
+    - `ui/layout-icons.ts` owns Lucide icon helpers and icon mounting
+    - `ui/layout-markup.ts` owns the shell HTML template string
+    - `ui/layout-query.ts` owns `root.querySelector(...)`-based DOM collection
+  - `i18n.ts` remains the public viewer text facade, while:
+    - `i18n-types.ts` owns `ViewerV2Locale`, `ViewerV2TextKey`, and `ViewerV2TextParams`
+    - `i18n-text-en.ts` owns the canonical English text catalog
+    - `i18n-text-ko.ts`, `i18n-text-zh.ts`, and `i18n-text-ja.ts` own locale catalogs only
 - The IntelliSense v2 source checker is now layered instead of one monolithic file:
   - `tools/check-intellisense-v2.mjs` remains the single entry command and output surface
   - `tools/check-intellisense-v2/assertions.mjs` owns shared source/assert helpers
@@ -228,6 +243,7 @@ Monaco Main Thread
   - bootstrap/controllers/worker-client flow logs must use the shared wrapper instead of ad-hoc `console.log(...)`
   - the steady-state runtime default is `off`; browser/runtime investigations should opt in through the shared override surface instead of leaving routine sessions trace-noisy
   - tracing is centrally controllable through the runtime helper, with `svv2Trace` query-param override and `shader-viewer-v2.debug.runtimeTrace.v1` persisted override support
+  - `상세설정 > 일반 > Debug > Runtime Trace` must live-toggle that same runtime helper and immediately sync the new trace state to the interactive worker and precise-analysis worker without reload
   - trace points should stay high-signal and flow-oriented; repetitive model/snapshot internals should be summarized only through anomaly events such as `model-registry-repair` or `snapshot-payload-fallback`
   - interactive Monaco-originated LS requests must use live Monaco snapshots only; static payload fallback is reserved for unopened/dependent-file sync paths
   - routine include-preload/static-payload reads should not emit per-file flow logs by default; `snapshot-payload-fallback` is reserved for active/tracked-file anomalies where the runtime expected a live Monaco model but had to fall back to payload source
@@ -831,6 +847,9 @@ Additional internal notification payload contracts:
   - `symbol-index-loader-checkpoint.ts`: session-scoped hydration checkpoint lifecycle
   - `symbol-index-loader-cache.ts`: Cache API I/O, TTL handling, cached payload eviction, and stale cache purge
   - `symbol-index-loader-transport.ts`: retrying fetch, index-context loading, chunk loading, and bounded concurrency helpers
+- internal debug setting `Disable Symbol Cache` must bypass Cache API reads/writes and hydration-checkpoint reads/writes without deleting existing cache contents:
+  - toggling it should request project-symbol hydration again so the next load follows the selected cold-or-cached policy
+  - the currently installed project-symbol snapshot must stay visible until the replacement hydration succeeds
 - Cached project-symbol index/chunk payloads must be identity-validated before reuse:
   - incompatible cached entries (`schemaVersion`, `kind`, `versionDir`, `buildVersion`, `chunkKey`, or domain mismatch) are evicted immediately
   - after eviction, hydration falls back to network re-download for the affected index/chunk instead of trusting the stale cache entry

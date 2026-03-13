@@ -25,6 +25,9 @@ export type HighlightPreprocessUiCallbacks = {
   onToggleBackgroundPrecisePreparation: () => void | Promise<void>;
   onToggleInactiveSemanticDimming: () => void | Promise<void>;
   onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
+  onToggleRuntimeTrace: () => void | Promise<void>;
+  onToggleDisableSymbolCache: () => void | Promise<void>;
+  onToggleDisablePersistedPreprocessCache: () => void | Promise<void>;
   onClearProjectSymbolCaches: () => void | Promise<void>;
   onClearHighlightAnalysisCaches: () => void | Promise<void>;
   onResetDetailedSettings: () => void | Promise<void>;
@@ -127,6 +130,12 @@ export function createHighlightPreprocessUi(
     const clearCacheButton = state.layout.highlightSettingsClearCacheEl;
     const resetSettingsButton = state.layout.highlightSettingsResetSettingsEl;
     const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
+    const runtimeTraceToggle = state.layout.highlightSettingsRuntimeTraceToggleEl;
+    const runtimeTraceToggleState = state.layout.highlightSettingsRuntimeTraceToggleStateEl;
+    const disableSymbolCacheToggle = state.layout.highlightSettingsDisableSymbolCacheToggleEl;
+    const disableSymbolCacheToggleState = state.layout.highlightSettingsDisableSymbolCacheToggleStateEl;
+    const disablePreprocessCacheToggle = state.layout.highlightSettingsDisablePreprocessCacheToggleEl;
+    const disablePreprocessCacheToggleState = state.layout.highlightSettingsDisablePreprocessCacheToggleStateEl;
     const popover = state.layout.highlightSettingsPopoverEl;
     const macroSearchInput = state.layout.highlightSettingsMacroSearchInputEl;
 
@@ -167,6 +176,29 @@ export function createHighlightPreprocessUi(
     clearCacheButton.disabled = state.highlightAnalysisBusy;
     resetSettingsButton.disabled = state.highlightAnalysisBusy;
     resetWorkspaceButton.disabled = state.highlightAnalysisBusy;
+    runtimeTraceToggle.setAttribute("aria-pressed", state.runtimeTraceEnabled ? "true" : "false");
+    runtimeTraceToggle.classList.toggle("is-enabled", state.runtimeTraceEnabled);
+    runtimeTraceToggle.disabled = false;
+    runtimeTraceToggleState.textContent = text(
+      state,
+      state.runtimeTraceEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
+    );
+    disableSymbolCacheToggle.setAttribute("aria-pressed", state.disableSymbolCacheEnabled ? "true" : "false");
+    disableSymbolCacheToggle.classList.toggle("is-enabled", state.disableSymbolCacheEnabled);
+    disableSymbolCacheToggle.disabled = state.projectSymbolHydrationInFlight;
+    disableSymbolCacheToggleState.textContent = text(
+      state,
+      state.disableSymbolCacheEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
+    );
+    disablePreprocessCacheToggle.setAttribute("aria-pressed", state.disablePersistedPreprocessCacheEnabled ? "true" : "false");
+    disablePreprocessCacheToggle.classList.toggle("is-enabled", state.disablePersistedPreprocessCacheEnabled);
+    disablePreprocessCacheToggle.disabled = state.highlightAnalysisBusy;
+    disablePreprocessCacheToggleState.textContent = text(
+      state,
+      state.disablePersistedPreprocessCacheEnabled
+        ? "layout.highlightSettings.state.on"
+        : "layout.highlightSettings.state.off",
+    );
     state.layout.highlightSettingsPresetSelectEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsExportEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsImportEl.disabled = state.highlightAnalysisBusy;
@@ -281,6 +313,21 @@ export function createHighlightPreprocessUi(
     state.layout.highlightSettingsRangeToggleEl.addEventListener("click", (event) => {
       event.stopPropagation();
       void callbacks.onToggleInactiveBranchRangeDimming();
+    });
+
+    state.layout.highlightSettingsRuntimeTraceToggleEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onToggleRuntimeTrace();
+    });
+
+    state.layout.highlightSettingsDisableSymbolCacheToggleEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onToggleDisableSymbolCache();
+    });
+
+    state.layout.highlightSettingsDisablePreprocessCacheToggleEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onToggleDisablePersistedPreprocessCache();
     });
 
     state.layout.highlightSettingsClearSymbolCacheEl.addEventListener("click", (event) => {

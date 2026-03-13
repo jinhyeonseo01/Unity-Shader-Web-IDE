@@ -70,6 +70,7 @@ export type HighlightPreprocessAnalysisDeps = {
     catalog: RuntimeState["catalog"],
     options: { dimInactiveSemanticTokens: boolean },
   ) => void;
+  resolvePreprocessSnapshotVerifyDebugEnabled: () => boolean;
   isLsRequestCancelledError: (error: unknown) => boolean;
   syncUi: () => void;
 };

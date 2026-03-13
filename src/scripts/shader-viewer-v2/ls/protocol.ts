@@ -147,11 +147,18 @@ export type LSRequestMap = {
     result: { ok: true };
   };
   setPreprocessSnapshotCacheDebugMode: {
-    payload: { verifyPersistedPreciseSnapshots: boolean };
+    payload: {
+      verifyPersistedPreciseSnapshots: boolean;
+      disablePersistedPreciseSnapshots?: boolean;
+    };
+    result: { ok: true };
+  };
+  setRuntimeTraceEnabled: {
+    payload: { enabled: boolean };
     result: { ok: true };
   };
   clearHighlightAnalysisCaches: {
-    payload: {};
+    payload: { clearPersistedSnapshots?: boolean };
     result: { ok: true };
   };
   openDocument: {
