@@ -2,102 +2,42 @@
 
 ## Current TODOs
 
-### 2026-03-13 - Close the hidden overlay / queue-pressure reassessment on the canonical repro
-
-- Canonical localhost validation is now complete across 3 cold reload runs on `LitForwardPass.hlsl / GetWorldSpaceNormalizeViewDir(...)`.
-- Result:
-  - initial strict definition still blocked correctly at `root-precise` until same-session sticky augment convergence
-  - later strict references reached `requiredSourceComplete = true` with `rootReadyElapsedMs = 323.7ms - 347.3ms`
-  - no `strict-overlay-target-materialized` event fired after root readiness, and `overlayElapsedMs` stayed `0.4ms - 0.6ms`
-  - queue pressure did appear on the same-session strict references path (`queueLengthAtEnqueue = 56`), but later strict preprocess `waitMs` stayed `42.6ms - 60.9ms`, with only 1/3 runs crossing `50ms`
-  - no queue wait was observed after `strict-root-precise-ready`
-- Current objective:
-  - keep this latency branch closed on the canonical repro
-  - only reopen overlay redesign or fairness patch work if a fresh repro shows post-root-ready overlay or queue cost that meets the material threshold
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-task-queue.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/precise-snapshot-sync.ts`
-  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
-  - `src/scripts/shader-viewer-v2/runtime-trace.ts`
-  - `tools/reports/runtime-trace-current.txt`
-- Current status:
-  - `svv2Trace=1` now preserves full internal detail in the in-page runtime trace buffer, so queue/apply metrics can be queried directly without console-key truncation
-  - the canonical report is updated and records the branch conclusion as `neither-material`
-  - no fairness patch landed because the current evidence does not justify it
-  - cold-entry strict navigation UX is now handled separately: the first real active-file open schedules one background `strict-complete` warm-up, and same-action strict navigation now has a bounded delayed replay path if root readiness is still `not-ready`
-- Sequencing note:
-  - broader host-context follow-up work remains deferred.
-  - bridge include-ancestry and ancestor-prefix visibility are now landed; do not reopen host bridge correctness work unless a fresh repro shows a remaining deep-include visibility gap.
-  - root convergence through sticky augment remains the dominant cost on this canonical path, but it is outside this closed overlay/queue tranche.
+- No current TODOs.
+- Promote the next item from `Deferred Backlog` only when a new tranche is intentionally chosen and its scope is evidence-ready.
 
 ## Deferred Backlog
 
-### 2026-03-13 - Split the reference-graph runtime into smaller render/interaction/state-sync modules
+### 2026-03-13 - Restore the `pnpm exec astro check` baseline after accumulated TS drift
 
 - Priority: `P1_SOON`
 - What remains:
-  - Break `src/scripts/reference-graph/reference-graph.ts` into smaller adjacent modules so one file no longer owns:
-    - graph rendering and DOM surface assembly
-    - pointer/zoom/pan/drag interaction handling
-    - URL/history/search/settings synchronization
-    - top-level mount/bootstrap orchestration
-  - Reconfirm the intended boundary between:
-    - `reference-graph.ts`
-    - `reference-graph-core.ts`
-    - `reference-graph-force.ts`
-    - `url-state.ts`
-  - Keep the external `/ide/graph` mount contract stable while reducing the internal change surface.
+  - Bring `pnpm exec astro check` back to a useful green or near-green baseline so structural/runtime tranches can rely on Astro typecheck as a real validation step again.
+  - Separate current failures into:
+    - real runtime source errors
+    - fixture/test harness typing drift
+    - low-value warnings/hints that can be ignored or suppressed intentionally
+  - Fix the failures in coherent slices instead of treating the current 100+ diagnostics as one monolithic cleanup.
 - Why deferred:
-  - The current graph surface is working, and the latest task was repository inspection rather than graph feature work.
-  - This is a structural maintainability follow-up with a wide touch surface, so it is safer to pick up alongside the next intentional graph change rather than during unrelated IntelliSense stabilization.
+  - This reference-graph + backlog hygiene tranche verified the new graph split, but `astro check` still reports broad pre-existing TS debt outside the graph files.
+  - The command is no longer useful as a pass/fail gate until that broader debt is cleaned up intentionally.
 - Objective:
-  - Reduce regression radius on graph work and make future rendering, interaction, and route-state changes easier to review in isolation.
+  - Re-establish `pnpm exec astro check` as a trustworthy validation contract for future runtime/spec work.
 - Relevant context:
-  - `src/scripts/reference-graph/reference-graph.ts`
-  - `src/scripts/reference-graph/reference-graph-core.ts`
-  - `src/scripts/reference-graph/reference-graph-force.ts`
-  - `src/scripts/reference-graph/url-state.ts`
-  - `src/scripts/reference-graph/types.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-*.ts`
+  - `src/scripts/shader-viewer-v2/highlight-macro-controls.ts`
+  - `src/scripts/shader-viewer-v2/shared/analysis-bridge-host-context.ts`
+  - `tools/check-*.fixture.ts`
+  - `tools/check-intellisense-v2/**`
 - Current status:
-  - `reference-graph.ts` is still a multi-thousand-line orchestration file and currently contains the main render path, layout mount, event wiring, and page bootstrap together.
-  - The surrounding files already suggest natural seams (`core`, `force`, `url-state`), but the runtime surface has not yet been sliced along those seams.
+  - `pnpm build` passes.
+  - `pnpm exec astro check` now confirms the detailed-settings duplicate-id warning is non-repro, but still fails with many unrelated TS diagnostics across runtime modules and test fixtures.
+  - The new `reference-graph` split no longer contributes Astro typecheck errors; the remaining output is repo-wide debt, not this tranche's regression.
 - Open questions:
-  - Should the first cut split by lifecycle phase (`mount/render/interaction`) or by ownership boundary (`DOM surface`, `graph state`, `browser route sync`)?
-  - Should `reference-graph-core.ts` remain purely data/model-oriented, or absorb some currently UI-adjacent derived-state helpers?
+  - Which failures should be fixed in product/runtime code first, and which belong to test-fixture typing cleanup?
+  - Is it worth introducing a smaller `pnpm check:ts-runtime` style contract before tackling the full Astro/type baseline?
 - Most natural next step:
-  - Map the current `reference-graph.ts` sections into render, interaction, and state-sync slices first, then move one slice at a time behind the existing mount entrypoint and smoke-check `/ide/graph`.
-
-### 2026-03-13 - Resolve recurring duplicate-id warning for IDE help detailed-settings hub pages
-
-- Priority: `P2_LATER`
-- What remains:
-  - Identify why Astro content sync still warns about duplicate IDs for:
-    - `en/intellisense-detailed-settings`
-    - `ko/intellisense-detailed-settings`
-    - `ja/intellisense-detailed-settings`
-    - `zh/intellisense-detailed-settings`
-  - Confirm whether the duplicate registration is caused by `ideHelpDocs` collection loading, `help-docs.ts` module globbing, path normalization, or another content-loader interaction.
-  - Remove the warning without changing the intended doc IDs or breaking the `/ide/docs?doc=...` deep-link contract.
-- Why deferred:
-  - The doc split requested by the user is landed and `pnpm build` still succeeds.
-  - The warning is noisy but not currently blocking build output or doc navigation.
-- Objective:
-  - Keep IDE help content loading deterministic and warning-free now that the detailed-settings hub pages act as locale-wide navigation entrypoints into the split docs.
-- Relevant context:
-  - `src/content.config.ts`
-  - `src/scripts/shader-viewer-v2/docs/help-docs.ts`
-  - `src/scripts/shader-viewer-v2/docs/content/en/intellisense-detailed-settings.md`
-  - `src/scripts/shader-viewer-v2/docs/content/ko/intellisense-detailed-settings.md`
-  - `src/scripts/shader-viewer-v2/docs/content/ja/intellisense-detailed-settings.md`
-  - `src/scripts/shader-viewer-v2/docs/content/zh/intellisense-detailed-settings.md`
-- Current status:
-  - After the docs were split into a hub plus four topic pages per locale, `pnpm build` still reports duplicate-ID warnings only for the `intellisense-detailed-settings` hub pages.
-  - The newly added child pages do not emit the same warning.
-- Open questions:
-  - Is Astro seeing the hub files twice through content collection setup, or is the warning tied to internal ID normalization after the delete/re-add history of those files?
-  - Why does the warning target only the hub docs and not the newly added sibling pages in the same folders?
-- Most natural next step:
-  - Inspect `ideHelpDocs` collection inputs and any secondary markdown-module discovery path, then reproduce with a minimal content-sync check focused on the four hub files.
+  - Capture the current `astro check` output into grouped buckets, then pick the smallest high-signal slice as the next dedicated cleanup tranche.
 
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
@@ -151,43 +91,6 @@
   - Finish the compatibility-preserving invariant hardening tranche first.
   - Reassess rename/migration cost only after those stronger invariants are in place.
 
-### 2026-03-11 - Add a lowest-priority UI toggle for wrapped runtime tracing without weakening trace discipline
-
-- Priority: `P3_NICE`
-- What remains:
-  - Add one lightweight UI-facing trace toggle/button that binds to the existing wrapped runtime trace control surface instead of introducing a second debug path.
-  - Keep the same central on/off contract:
-    - `src/scripts/shader-viewer-v2/runtime-trace.ts`
-    - `svv2Trace` query-param override
-    - `shader-viewer-v2.debug.runtimeTrace.v1` persisted override
-  - Decide the least-intrusive placement:
-    - hidden debug affordance in the IDE shell
-    - or a small settings/debug row that stays out of the normal learning workflow
-  - Preserve the current higher-signal logging rule when the toggle is on:
-    - flow milestones and meaningful state transitions
-    - anomaly events when invariants break
-    - no return to noisy per-file/per-include routine spam
-- Why deferred:
-  - The wrapped trace path already works for current debugging through query/localStorage control, so a visible button is convenience rather than a correctness blocker.
-  - Adding a UI control too early risks legitimizing noisy logging if the signal policy is not kept explicit.
-- Objective:
-  - Make it cheap to turn flow tracing on and off during browser debugging without reopening source files or query strings.
-  - Keep trace output useful for real flow diagnosis by treating the wrapper as the only sanctioned logging surface and keeping routine internals summarized unless they indicate an anomaly.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/runtime-trace.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/**`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-- Current status:
-  - Runtime tracing is already centrally wrapped and can be turned on/off through query/localStorage state.
-  - Recent cleanup already removed the noisiest routine trace points and kept only higher-signal flow/anomaly events.
-- Open questions:
-  - Should the future button be session-scoped only, or should it write the same persisted override used today?
-  - Should the eventual UI expose a single master trace toggle only, or also allow a future category filter without weakening the central wrapper rule?
-  - Is a visible button best paired with a one-click console clear/export affordance later, or should this stay strictly toggle-only?
-- Most natural next step:
-  - If browser debugging remains frequent after the current stabilization wave, add one small debug toggle bound to the existing wrapper and keep the source-check/spec wording explicit that trace points must remain high-signal and flow-oriented.
-
 ### 2026-03-10 - Add true cooperative interruption to the precise-analysis worker if latency still matters
 
 - Priority: `P2_LATER`
@@ -217,46 +120,52 @@
 - Most natural next step:
   - Capture a few real traces on worst-case files in precise mode and decide whether this remains a theoretical gap or a user-visible one.
 
-### 2026-03-10 - Add safe cache-disable switches for symbol cache and persisted preprocess cache
-
-- Priority: `P2_LATER`
-- What remains:
-  - Add explicit runtime switches that can disable the IDE cache systems independently for:
-    - generated symbol/chunk cache
-    - persisted precise preprocess snapshot cache
-  - Keep the switches hidden/internal-first, but structure them so a later UI toggle can bind to the same state path without rewiring the cache subsystems again.
-  - When either cache is disabled, make the runtime surface a clear note that first load / first highlight analysis may take several seconds because cold recomputation or refetch is expected.
-- Why deferred:
-  - Persisted preprocess caching is now in place and symbol cache already exists, but there is no controlled way to force cold-path behavior when cache correctness is under suspicion.
-  - Cache debugging should be possible without ad-hoc code edits or manually clearing browser storage on every investigation.
-- Objective:
-  - Make cache-related troubleshooting safe and repeatable while preserving correctness by default.
-  - Ensure future UI exposure is a thin binding layer over an already-defined internal cache-control contract.
-- Relevant context:
-  - `src/scripts/shader-viewer-v2/symbol-index-loader.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap.ts`
-  - `src/scripts/shader-viewer-v2/ls/protocol.ts`
-  - `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
-  - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-policy.ts`
-  - `src/scripts/shader-viewer-v2/worker/preprocess/persisted-cache-store.ts`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
-- Current status:
-  - Symbol cache uses browser `Cache API` for generated JSON fetches.
-  - Precise preprocess cache uses `IndexedDB` and is already exact-fingerprint-gated, generated-file-only, and corruption-safe.
-  - There is no unified debug/runtime contract for saying "run cold, do not trust caches" across reloads or during a single debugging session.
-- Open questions:
-  - Should the initial hidden switches live in `localStorage`, `sessionStorage`, dataset flags, or a debug-only request path from main thread to worker?
-  - Should cache-disable mode hard-bypass reads only, or bypass both reads and writes so the session stays fully cold?
-  - Should the eventual UI present one master "disable caches" switch or separate symbol/preprocess toggles?
-- Most natural next step:
-  - Define an internal cache-control contract first:
-    - separate booleans for symbol cache and preprocess snapshot cache
-    - cold-path behavior specified for read/write bypass
-    - shared user-facing warning copy for slower initial load/highlight analysis
-  - Then wire hidden persistence/debug entry points and leave the UI binding for a later tranche.
-
 ## Completed
+
+### 2026-03-13 - Split the reference-graph runtime into facade + helper ownership modules
+
+- `src/scripts/reference-graph/reference-graph.ts` is now a thin bootstrap facade.
+- Runtime/UI ownership is now split across:
+  - `reference-graph-runtime-types.ts`
+  - `reference-graph-layout.ts`
+  - `reference-graph-render.ts`
+  - `reference-graph-interactions.ts`
+- Public `/ide/graph` route behavior and existing `rg-*` URL params stayed unchanged.
+- Validation:
+  - `pnpm check:ide-layout`
+  - `pnpm check:refgraph-layout`
+  - `pnpm check:refgraph-primary`
+  - `pnpm build`
+
+### 2026-03-13 - Closed the duplicate-id warning cleanup item as current non-repro
+
+- The earlier `/ide/docs` detailed-settings duplicate-id warning did not reproduce on the current baseline.
+- Re-checked against:
+  - `pnpm build`
+  - `pnpm exec astro check`
+- Outcome:
+  - no duplicate-id warning was observed
+  - no speculative content-loader/content-id fix was added
+  - reopen only if a fresh repro appears on a later baseline
+
+### 2026-03-13 - Closed the hidden overlay / queue-pressure reassessment on the canonical repro
+
+- Canonical localhost validation is complete across 3 cold reload runs on `LitForwardPass.hlsl / GetWorldSpaceNormalizeViewDir(...)`.
+- Outcome:
+  - `strict-overlay-target-materialized` stayed absent after root readiness
+  - `overlayElapsedMs` stayed `0.4ms - 0.6ms`
+  - later strict preprocess queue wait stayed below the agreed material threshold on the canonical path
+  - branch conclusion remains `neither-material`
+- Keep this branch closed unless a fresh repro shows post-root-ready materiality.
+
+### 2026-03-13 - Runtime trace UI toggle and cache-disable switches are landed
+
+- `상세설정 > 일반 > Debug` now owns:
+  - `Runtime Trace`
+  - `Disable Symbol Cache`
+  - `Disable Highlight Cache`
+- Trace is now live-toggleable across the main thread, LS worker, and precise-analysis worker.
+- Both cache-disable toggles now act as read/write bypasses without deleting stored cache contents.
 
 ### 2026-03-13 - Landed the bootstrap foundation split + checker hardening tranche
 

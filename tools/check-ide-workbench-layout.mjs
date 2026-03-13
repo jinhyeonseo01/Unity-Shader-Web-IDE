@@ -17,7 +17,9 @@ async function main() {
   const repoRoot = path.resolve(scriptDir, "..");
 
   const cssPath = path.join(repoRoot, "src", "styles", "shader-viewer-v2.css");
-  const layoutPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
+  const layoutFacadePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
+  const layoutMarkupPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout-markup.ts");
+  const layoutQueryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout-query.ts");
   const workbenchPagesSurfacePath = path.join(
     repoRoot,
     "src",
@@ -35,9 +37,11 @@ async function main() {
     "workbench-state.ts",
   );
 
-  const [cssSource, layoutSource, workbenchPagesSurfaceSource, workbenchStateSource] = await Promise.all([
+  const [cssSource, layoutFacadeSource, layoutMarkupSource, layoutQuerySource, workbenchPagesSurfaceSource, workbenchStateSource] = await Promise.all([
     readUtf8(cssPath),
-    readUtf8(layoutPath),
+    readUtf8(layoutFacadePath),
+    readUtf8(layoutMarkupPath),
+    readUtf8(layoutQueryPath),
     readUtf8(workbenchPagesSurfacePath),
     readUtf8(workbenchStatePath),
   ]);
@@ -61,10 +65,17 @@ async function main() {
   assert(/\.shader-viewer-v2-footer\s*{[\s\S]*grid-area:\s*footer;/m.test(cssSource), "footer grid-area is missing");
 
   assert(
-    /<section class="shader-viewer-v2-main" data-svv2-main>/m.test(layoutSource),
-    "layout.ts must expose data-svv2-main on workbench main section",
+    /<section class="shader-viewer-v2-main" data-svv2-main>/m.test(layoutMarkupSource),
+    "layout-markup.ts must expose data-svv2-main on workbench main section",
   );
-  assert(/mainEl:\s*root\.querySelector<HTMLElement>\("\[data-svv2-main\]"\)!/m.test(layoutSource), "layout.ts must bind mainEl");
+  assert(
+    /mainEl:\s*root\.querySelector<HTMLElement>\("\[data-svv2-main\]"\)!/m.test(layoutQuerySource),
+    "layout-query.ts must bind mainEl",
+  );
+  assert(
+    /renderViewerV2LayoutMarkup\(/m.test(layoutFacadeSource) && /queryViewerV2Layout\(/m.test(layoutFacadeSource),
+    "layout.ts must remain a thin facade over layout-markup/layout-query",
+  );
 
   assert(
     /resolveViewerV2WorkbenchPageMode/m.test(workbenchStateSource),

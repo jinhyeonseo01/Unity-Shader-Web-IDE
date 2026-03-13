@@ -89,6 +89,18 @@ status: ready
   - `src/scripts/shader-viewer-v2/ui/layout.ts` now stays a thin facade over `layout-types.ts`, `layout-icons.ts`, `layout-markup.ts`, and `layout-query.ts`
   - `src/scripts/shader-viewer-v2/i18n.ts` now stays a thin facade over `i18n-types.ts` plus `i18n-text-{en,ko,zh,ja}.ts`
   - `tools/check-intellisense-v2/checks-bootstrap-foundation.mjs` now guards those layout/i18n facade ownership boundaries with contract-oriented checks
+- Reference graph runtime ownership is now split without changing `/ide/graph` route behavior or URL contracts:
+  - `src/scripts/reference-graph/reference-graph.ts` now stays a thin bootstrap facade over:
+    - `reference-graph-runtime-types.ts`
+    - `reference-graph-layout.ts`
+    - `reference-graph-render.ts`
+    - `reference-graph-interactions.ts`
+  - graph manifest loading, initial root resolution, runtime-state creation, and helper composition now stay in the facade, while rendering/layout/event wiring live in adjacent internal modules
+- Internal runtime debug controls are now exposed through `상세설정 > 일반 > Debug` without changing public runtime contracts:
+  - `Runtime Trace` now live-toggles the existing runtime-trace source of truth and immediately syncs the main thread, interactive LS worker, and precise-analysis worker without reload
+  - `Disable Symbol Cache` now bypasses Cache API reads/writes plus hydration-checkpoint reads/writes without deleting existing cache contents, and project-symbol hydration can be retriggered under the new policy
+  - `Disable Highlight Cache` now bypasses persisted precise-preprocess snapshot reads/writes in both workers without deleting existing IndexedDB contents, clears transient highlight-analysis state, and resyncs the active file under the new policy
+  - debug-setting ownership now lives under `bootstrap/settings-debug.ts`, while the general-tab debug controls stay part of the stable layout/settings/bootstrap facades
 - Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
   - highlight settings popover is now split into `일반` and `분석기` tabs
   - the session-initial detailed-settings default now opens on `분석기`, while later reopen still preserves the user's current in-memory tab selection and `설정 초기화` returns to `분석기`
@@ -397,18 +409,21 @@ status: ready
   - `.nvmrc` and `.node-version` still pin Node `22.12.0` as the default local target, while `package.json` `engines.node` and `tools/ensure-supported-astro-runtime.mjs` enforce the widened supported ranges.
   - Unsupported runtimes still fail fast before Astro/Vite boot with a short toolchain message instead of surfacing a misleading deeper toolchain stack.
 
+- The previously noisy `/ide/docs` duplicate-id warning for detailed-settings hub pages is currently closed as non-repro on the current validation baseline:
+  - no duplicate-id warning appeared in the current `pnpm build` run
+  - no duplicate-id warning appeared in the current `pnpm exec astro check` sync/typecheck run before unrelated repo-wide TS errors stopped the command
+  - if that warning reappears later, reopen it only with a fresh repro instead of speculative loader/content changes
+
 ## Next Execution Point
 
-1. Keep the overlay/queue latency branch closed unless a fresh repro shows post-root-ready materiality:
-   - only reopen hidden overlay redesign if post-root-ready overlay work crosses the agreed threshold on a new trace
-   - only reopen queue/fairness work if a new repro shows user-blocking strict requests materially stalling after root readiness
-2. Keep the new interactive accuracy routing contract stable while the next non-latency tranche is chosen:
-   - do not widen generated `viewer-v2/**` schema for fallback or overlay metadata
-   - keep worker payloads formatting-neutral and preserve the main-thread-owned progressive replay + attached status overlay contract
-3. Keep the hardened project-symbol hydration path stable while the next tranche is selected:
-   - keep first-load failure and retry UI behavior intact
-   - preserve the last successful project-symbol snapshot on refresh failure and keep `servedTreeMismatch` failure-kind diagnosis intact
-4. Resume the next intentional lower-priority cleanup/refactor tranche now that the latency pair is closed:
-   - `src/scripts/shader-viewer-v2/ui/layout.ts`
-   - `src/scripts/shader-viewer-v2/i18n.ts`
-   - or a deferred structural item such as `reference-graph` decoupling or the remaining IDE help duplicate-id warning cleanup now that the bootstrap split / checker hardening tranche is closed
+1. Keep the closed latency/debug/docs-warning branches closed unless a fresh repro justifies reopening them:
+   - hidden overlay / queue fairness stays closed on the canonical repro unless a new trace shows post-root-ready materiality
+   - duplicate-id warning cleanup stays closed unless a new `pnpm build` or `pnpm exec astro check` repro shows it again
+2. Choose the next real structural/runtime-quality tranche from the remaining deferred backlog:
+   - repo-wide `pnpm exec astro check` baseline cleanup
+   - post-hardening symbol-identity reassessment
+   - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
+3. Keep the stable public contracts unchanged while that next tranche is selected:
+   - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
+   - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact
+   - keep `/ide/graph` route behavior and existing `rg-*` URL params stable while the new helper ownership settles

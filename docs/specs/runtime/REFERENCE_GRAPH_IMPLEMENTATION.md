@@ -1,8 +1,8 @@
 ---
 title: Reference Graph Implementation Spec
 description: Canonical runtime contract for Shader Reference Graph modules.
-updated: 2026-03-10
-spec_version: 4
+updated: 2026-03-13
+spec_version: 5
 ---
 
 # Reference Graph Implementation
@@ -28,7 +28,16 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - `reference-graph-force.ts`: pure force simulation and geometry update helpers.
 - `i18n.ts`: graph locale/text catalog and formatting helpers (`ko/en/zh/ja`).
 - `url-state.ts`: URL option parsing for layout/traversal/representative modes.
-- `reference-graph.ts`: UI orchestration, event wiring, URL sync, rendering loop.
+- `reference-graph-runtime-types.ts`: runtime-only graph UI state, viewport/pointer types, render callback contracts, and graph runtime constants.
+- `reference-graph-layout.ts`: root markup mount/query, control icon mount, and error rendering.
+- `reference-graph-render.ts`: graph/search/status/settings/history UI sync, traversal/layout-driven render helpers, geometry refresh, and root-selection render updates.
+- `reference-graph-interactions.ts`: UI event wiring, URL/root/history handling, search/settings overlay open-close/reset, and pan/zoom/node-drag/touch interaction handlers.
+- `reference-graph.ts`: thin bootstrap facade only:
+  - manifest load
+  - initial root resolution
+  - runtime-state creation
+  - helper composition
+  - mount error boundary
 - `../shared/http/fetch-json.ts`: shared no-store JSON fetch helper.
 - `../shader-viewer-v2/graph/events.ts`: shared host/runtime event contract (`set-root`).
 

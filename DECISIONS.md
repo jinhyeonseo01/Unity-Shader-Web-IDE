@@ -1,5 +1,17 @@
 # DECISIONS
 
+## 2026-03-13 - Close the IDE help duplicate-id item only on fresh repro, not speculative fixes
+
+- Status: Accepted
+- Context: the earlier backlog item for `/ide/docs` detailed-settings duplicate-id warnings was created when build logs still showed noisy duplicate-id output for the split hub pages. During the current refgraph/backlog-hygiene tranche, the current validation baseline no longer reproduced that warning in `pnpm build` or in the content-sync portion of `pnpm exec astro check`.
+- Decision:
+  - close the duplicate-id warning item as `non-repro on current pipeline`
+  - do not ship speculative content-loader, doc-ID, or help-catalog code changes without a fresh reproducing build/typecheck trace
+  - if the warning comes back later, reopen it as a new evidence-backed task tied to the exact current command/output
+- Consequences:
+  - backlog/spec state stays aligned with the actual validation baseline instead of carrying a stale noisy-item fix forever
+  - future work should spend effort on real reproduced warnings, not on speculative content-pipeline surgery
+
 ## 2026-03-13 - Visible current-file preprocess presentation is owned by one staged commit controller
 
 - Status: Accepted

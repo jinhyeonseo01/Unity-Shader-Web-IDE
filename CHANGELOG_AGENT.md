@@ -5,6 +5,29 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Landed the `reference-graph` runtime split as a helper-ownership refactor without changing `/ide/graph` route behavior or the existing `rg-*` URL contract:
+  - `src/scripts/reference-graph/reference-graph.ts` now stays a thin bootstrap facade over:
+    - `reference-graph-runtime-types.ts`
+    - `reference-graph-layout.ts`
+    - `reference-graph-render.ts`
+    - `reference-graph-interactions.ts`
+  - manifest load, initial-root resolution, runtime-state creation, and helper composition now stay in the facade, while render/layout/event wiring live in adjacent internal modules
+  - the current validation baseline keeps `pnpm build`, `pnpm check:ide-layout`, `pnpm check:refgraph-layout`, and `pnpm check:refgraph-primary` green after the split
+
+- Closed the stale duplicate-id warning cleanup backlog item as a current non-repro instead of shipping a speculative code fix:
+  - the earlier `/ide/docs` detailed-settings duplicate-id warning did not appear in the current `pnpm build` output
+  - it also did not appear during the current `pnpm exec astro check` run before unrelated repo-wide TS debt failed the command
+  - backlog/spec state now treats this as `non-repro on current pipeline`; reopen only when a fresh repro exists
+
+- Landed the runtime debug-controls tranche for operational cache/trace diagnostics without widening public schema, URL contracts, or normal-user settings behavior:
+  - added `상세설정 > 일반 > Debug` with subdued internal controls for `Runtime Trace`, `Disable Symbol Cache`, and `Disable Highlight Cache`
+  - added `bootstrap/settings-debug.ts` as the shared debug-settings owner and kept `bootstrap/settings.ts` as the stable facade over runtime-trace and cache-disable persistence/resolution helpers
+  - `Runtime Trace` now live-syncs the main thread, LS worker, and precise-analysis worker through the existing runtime-trace helper plus new internal worker control messages instead of requiring reload
+  - `Disable Symbol Cache` now bypasses Cache API reads/writes and hydration-checkpoint reads/writes without deleting cache contents, while hydration can be retriggered under the new policy
+  - `Disable Highlight Cache` now bypasses persisted precise-preprocess snapshot reads/writes in both workers without deleting IndexedDB contents, clears transient highlight-analysis state, and resyncs the active file under the new policy
+  - updated `INTELLISENSE_V2_SPEC.md`, `PREPROCESS_TRUTH_SPEC.md`, `PROJECT_STRUCTURE.md`, and the source checker so the debug-section DOM contract, live trace control plane, and cache-disable semantics are canonical
+  - validation: `node tools/check-intellisense-v2.mjs`, `pnpm build`
+
 - Completed the safe cleanup tranche for viewer shell layout and locale text ownership without changing public import paths, DOM contracts, or UI strings:
   - `src/scripts/shader-viewer-v2/ui/layout.ts` now stays a thin facade over:
     - `ui/layout-types.ts`

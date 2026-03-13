@@ -205,6 +205,13 @@ This document keeps only the information needed to understand project architectu
 
 - Runtime: `src/scripts/reference-graph/**`
 - Support modules:
+  - `src/scripts/reference-graph/reference-graph.ts`
+  - `src/scripts/reference-graph/reference-graph-runtime-types.ts`
+  - `src/scripts/reference-graph/reference-graph-layout.ts`
+  - `src/scripts/reference-graph/reference-graph-render.ts`
+  - `src/scripts/reference-graph/reference-graph-interactions.ts`
+  - `src/scripts/reference-graph/reference-graph-core.ts`
+  - `src/scripts/reference-graph/reference-graph-force.ts`
   - `src/scripts/reference-graph/i18n.ts`
   - `src/scripts/reference-graph/url-state.ts`
 - Code-near pointer: `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md`
