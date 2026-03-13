@@ -31,7 +31,8 @@ status: ready
 - Browser automation byproducts used during docs capture are now explicitly ignored through `.gitignore` (`.playwright-cli/`, `output/playwright/`, `output/chrome-profile/`).
 - `src/lib/markdown.ts` is a headings/TOC adapter only; `gray-matter` remains only for manual tooling under `tools/manual/**`.
 - Search-facing docs/home SEO is now controlled by the shared route policy in `src/lib/seo-route-policy.mjs`:
-  - indexable primary surfaces: `/`, `/en/`, Korean docs, English localized docs, and IDE code routes
+  - indexable primary surfaces: `/`, `/en/`, Korean docs, English localized docs, and public IDE workbench routes
+  - the IDE code route stays the dominant app-discovery surface, while `workspaces/index/graph/docs` now also publish through sitemap as lighter utility pages
   - buildable support surfaces: `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` docs render `noindex` and stay out of sitemap output
 - Indexable home/docs routes now emit route-level structured data:
   - home: `WebSite` + `WebPage`
@@ -531,21 +532,39 @@ status: ready
   - current visible semantic work is keyed by installed project snapshots and semantic-environment signatures instead of raw project configure epochs
   - current visible fast semantic requests stay suppressed until the first semantic project snapshot is installed (or hydration definitively fails), so the runtime avoids starting a final-grade visible semantic lane that is structurally about to be invalidated
   - worker `configureProject` now receives the installed `projectSnapshotId`, and worker diagnostics cache freshness is keyed to that installed snapshot instead of a coarse worker-local diagnostics revision
-  - the next evidence-ready measurement target is therefore the post-redesign ACES baseline, not another consumer-local semantic-token micro-cache cut
+- The post-installed-project-snapshot ACES wrap-up measurement is now complete on `http://localhost:4321/ide/?svv2Trace=1&file=%3CCORE%3E%2FShaderLibrary%2FACES.hlsl`:
+  - `3` cold new-context runs all kept the same ordering:
+    - `project-symbol-configure-success`
+    - `project-symbol-install-success`
+    - `visible-semantic-request-start` (`requestKind: "fast-visible"`)
+    - one ACES `ls-worker semantic-token-phase` sequence
+    - `visible-presentation-semantic-ready` (`stage: "strict"`)
+  - median measurements are now:
+    - `visible-presentation-semantic-ready.semanticElapsedMs`: `3214.4ms`
+    - `semantic-scan-ready`: `21.1ms`
+    - `semantic-cheap-classification-ready`: `6094.6ms`
+    - `semantic-expensive-facts-ready`: `6102.9ms`
+    - `semantic-expensive-type-ready`: `35018.2ms`
+    - `semantic-expensive-binding-ready`: `44635.1ms`
+    - `semantic-expensive-classification-ready`: `44639.4ms`
+  - the old ACES `29.6s - 30.4s` visible-ready band is no longer apples-to-apples after fast-visible plus strict upgrade-in-place
+  - `visible-presentation-semantic-ready.semanticElapsedMs` is now best read as the later strict visible attach delta, while the single post-install worker phase sequence remains the comparable cold-open semantic-cost baseline
+  - the only observed localhost preview noise remained the known `404 /api/site-counter`
 
 ## Next Execution Point
 
-1. Keep the closed latency/debug/docs-warning branches closed unless a fresh repro justifies reopening them:
-   - hidden overlay / queue fairness stays closed on the canonical repro unless a new trace shows post-root-ready materiality
-   - duplicate-id warning cleanup stays closed unless a new `pnpm build` or `pnpm exec astro check` repro shows it again
-2. Choose the next real structural/runtime-quality tranche from the remaining deferred backlog:
-   - post-hardening symbol-identity reassessment
-   - precise-analysis worker cooperative interruption only if fresh latency evidence justifies it
-   - continue the shared semantic-pipeline redesign into:
-     - fresh ACES baseline measurement on the installed-project-snapshot + visible-owner/background-continuation model
-     - remaining diagnostics and interactive invalidation paths only if that fresh baseline still shows materially wasted churn
-3. Keep the stable public contracts unchanged while that next tranche is selected:
+1. Keep the already closed branches closed unless a fresh repro justifies reopening them:
+   - hidden overlay / queue fairness
+   - duplicate-id warning cleanup
+   - post-hardening symbol-identity cleanup
+   - precise-analysis worker cooperative interruption
+2. Re-anchor ACES follow-up comparisons on the single post-install semantic-token-phase sequence for `<CORE>/ShaderLibrary/ACES.hlsl`:
+   - do not compare the new `visible-presentation-semantic-ready.semanticElapsedMs` directly against the older `29.6s - 30.4s` band
+   - use the same `svv2Trace=1` browser pass to track the worker phase total as the comparable cold-open semantic-cost baseline
+   - inspect coarse semantic-request lifecycle/orchestration next if that worker-duration baseline stays materially high
+3. Keep the stable public/runtime contracts unchanged while that next tranche is selected:
+   - no public API, schema, route, or type changes
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact
-   - keep `/ide/graph` route behavior and existing `rg-*` URL params stable while the new helper ownership settles
    - keep visible semantic request lifecycle edits behind `preprocess-presentation-state.ts` plus `INTELLISENSE_RUNTIME_FLOWS.md` instead of reintroducing ad-hoc controller-side transition branches
+   - treat the localhost `404 /api/site-counter` preview noise as expected and non-blocking

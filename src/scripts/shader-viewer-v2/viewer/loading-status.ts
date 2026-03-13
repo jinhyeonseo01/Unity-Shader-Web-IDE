@@ -50,6 +50,9 @@ function createLoadingCard(taskId: string, presetId: ViewerV2LoadingPopupPresetI
   card.setAttribute(LOADING_CARD_TASK_ID_ATTR, taskId);
   card.setAttribute(LOADING_CARD_PRESET_ATTR, presetId);
 
+  const header = document.createElement("div");
+  header.className = "shader-viewer-v2-loading-header";
+
   const indicator = document.createElement("div");
   indicator.className = "shader-viewer-v2-loading-indicator";
   indicator.setAttribute("aria-hidden", "true");
@@ -70,7 +73,8 @@ function createLoadingCard(taskId: string, presetId: ViewerV2LoadingPopupPresetI
   meta.setAttribute("data-svv2-loading-card-meta", "");
   meta.hidden = true;
 
-  card.append(indicator, title, detail, meta);
+  header.append(indicator, title);
+  card.append(header, detail, meta);
   return card;
 }
 

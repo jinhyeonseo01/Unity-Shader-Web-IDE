@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-14
-spec_version: 74
+spec_version: 75
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -45,8 +45,9 @@ Non-scope: v1 viewer bootstrap.
   - `/ja/ide/docs/`
 - `/ide*` is the only public IDE route family.
 - No legacy viewer-route aliases remain in app route surfaces.
-- `/ide/`, `/en/ide/`, `/zh/ide/`, `/ja/ide/` are the primary IDE discovery routes and must remain required sitemap targets.
-- `/ide/workspaces|index|graph|docs` (+ locale variants) remain public self-canonical utility pages, but they are secondary to the code route in search/discovery priority.
+- `/ide/`, `/en/ide/`, `/zh/ide/`, `/ja/ide/` remain the primary IDE discovery routes and must remain required sitemap targets.
+- `/ide/workspaces|index|graph|docs` (+ locale variants) remain public self-canonical utility pages, and they are also sitemap-eligible public discovery surfaces.
+- The code route stays the dominant app/discovery surface; utility routes should keep lighter search priority and lighter structured-data shape than the code route.
 - Local runtime verification for `/ide*` must use `http://localhost[:port]/...` in the current Windows environment:
   - supported local Astro command flow remains `pnpm dev`, `pnpm build`, `pnpm check`, `pnpm preview`
   - those Astro-facing commands are supported on Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`, and also on Node `24.12.0` or another Node `24.x` runtime that satisfies `>=24.12.0 <25`
@@ -310,6 +311,7 @@ Monaco Main Thread
 - Interactive LS worker (`worker/ls-worker.ts`)
   - remains the single Monaco-facing source of truth for open-document parse state, semantic queries, semantic tokens, inactive-branch decorations, and diagnostics publishing
   - accepts snapshot-carrying interactive read payloads so hover/completion/definition/reference/signature requests do not have to synchronously flush the full `updateDocument` path first
+  - `bootstrap/worker-clients.ts` must instantiate worker entrypoints through direct static `new Worker(new URL("../worker/...", import.meta.url), { type: "module" })` expressions so `pnpm build` / `pnpm preview` emits bundled worker chunks instead of requesting source `/worker/*.ts` paths
   - `worker/ls-worker.ts` is only the composition root for `IndexStore`, worker message wiring, and the extracted controller/router family
   - `worker/ls-worker-router.ts` owns request dispatch, response/error shaping, cancel bookkeeping, and the snapshot-first interactive request wrapper
   - `worker/document-store-controller.ts` owns parse/materialization, open-update shared upsert, reparse-all flows, refresh, and `applyPrecisePreprocessSnapshot`

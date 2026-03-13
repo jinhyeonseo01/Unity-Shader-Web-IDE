@@ -85,6 +85,9 @@ pnpm build
 pnpm preview
 ```
 
+- `pnpm build` now refreshes `viewer-v2` generated data before Astro emits `dist/**`.
+- `pnpm preview` serves the existing built `dist/**` tree and is not a regeneration step.
+
 Local Astro commands are supported on:
 
 - Node `22.12.0` or another Node `22.x` runtime that satisfies `>=22.12.0 <23`

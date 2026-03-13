@@ -2,56 +2,48 @@
 
 ## Current TODOs
 
-- No current TODOs.
-- Promote the next item from `Deferred Backlog` only when a new tranche is intentionally chosen and its scope is evidence-ready.
-
-## Deferred Backlog
-
-### 2026-03-14 - Reassess ACES-class hot paths after installed-project-snapshot diagnostics alignment
-
-- Priority: `P2_LATER`
+### 2026-03-14 - Re-anchor the ACES wrap-up baseline on the underlying semantic-token phase total
+- Priority: `P1_SOON`
 - What remains:
-  - Re-measure ACES after the installed-project-snapshot / diagnostics-snapshot-id slice and decide whether the next tranche should keep narrowing invalidation scope or move to later root-ready stages.
-  - Continue the shared semantic-pipeline redesign only where diagnostics or remaining interactive requests still depend on broader runtime/config state than their actual semantic inputs require.
-- Why deferred:
-  - The first optimization tranche already improved the measured ACES `semantic-ready` window from about `51.7s` to about `30.9s`, and the second tranche further improved it to about `29.6s`.
-  - The third tranche landed safely but produced only a non-material ACES result: the latest cold-open measurement is about `30.4s`, which is effectively flat relative to the prior `29.6s` baseline.
-  - The fourth tranche removed the duplicated current-visible semantic-token request lane by making the presentation controller the single owner of both fast-visible and commit-visible semantic requests.
-  - The next redesign slice already landed:
-    - project hydration now installs `projectSemanticSnapshotId`
-    - current visible semantic requests use `SemanticEnvironmentSignature` instead of `projectConfigEpoch`
-    - fast-visible semantic requests are suppressed while semantic worker config is in flight and before the first installed project snapshot exists
-    - worker `configureProject` now receives that installed `projectSnapshotId`
-    - worker diagnostics cache freshness now keys off the installed project snapshot id instead of a coarse worker-local diagnostics revision
-  - That slice should remove both obviously doomed pre-hydration final-grade semantic work and broad diagnostics churn from hydration-start/configure noise, but the new baseline still needs a fresh ACES runtime measurement before choosing the next optimization target.
+  - Replace the stale ACES comparison that still reads `visible-presentation-semantic-ready` as if it were the full cold-open semantic window.
+  - Trace why the single post-install ACES semantic-token request still spends about `33.6s` to `36.7s` reaching `expensive-type-ready` and about `42.9s` to `45.9s` reaching `expensive-classification-ready` across 3 cold new-context runs.
+- Why current now:
+  - The planned browser-only wrap-up measurement is complete, and it no longer supports the older `29.6s - 30.4s` ACES band as an apples-to-apples visible metric.
+  - After fast-visible plus strict upgrade-in-place and installed-project-snapshot gating, `visible-presentation-semantic-ready.semanticElapsedMs` now measures only the later strict visible attach delta (about `3.1s` to `3.2s`), not the full underlying semantic-token request duration.
 - Objective:
-  - Keep semantic highlighting accurate and semantically aligned with hover/F12/diagnostics while deciding whether any later semantic-token hot-path tranche is still worth the extra complexity.
+  - Define one comparable ACES cold-open metric and use it to decide whether the next tranche is coarse semantic-request orchestration work or deeper worker-side semantic-token cost work.
 - Relevant context:
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state.ts`
+  - `src/scripts/shader-viewer-v2/bootstrap/semantic-environment.ts`
   - `src/scripts/shader-viewer-v2/worker/resolver/semantic-token-resolver.ts`
   - `src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/classification-session.ts`
-  - `src/scripts/shader-viewer-v2/worker/resolver/semantic-tokens/scanner.ts`
-  - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
-  - `src/scripts/shader-viewer-v2/worker/semantic/interactive-query-session.ts`
-  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
-  - `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md`
+  - `src/scripts/shader-viewer-v2/runtime-trace.ts`
 - Current status:
-  - Request-local classification-session caching is landed.
-  - Cheap-first / unresolved-only expensive classification is landed.
-  - Semantic-token phase trace checkpoints are landed behind `svv2Trace=1`.
-  - Shared identifier-query facts reuse is landed across the semantic-token expensive phase.
-  - Ordinary non-member `line + name` helper reuse is landed for visible identifier candidates and binding resolution.
-  - Current visible-file semantic-token ownership is now unified behind `preprocess-presentation-controller.ts`, and the old `visible-semantic-tokens:${fileId}` request lane is removed.
-  - Installed project snapshot ids and semantic-environment signatures are now available to current visible semantic requests, prepared visible semantic packages, and interactive session staleness checks.
-  - Worker diagnostics cache freshness now follows installed project snapshots through `configureProject(projectSnapshotId)` and no longer uses a separate `diagnosticsProjectRevision`.
-  - Current visible semantic requests now upgrade `fast-visible -> commit-visible` in place when the semantic environment is unchanged, and old-file visible work may continue as background continuation after a file switch instead of forcing the new file to wait.
-  - `projectConfigEpoch` is still present as a broad bootstrap/config revision counter, but it is no longer the primary current-visible semantic invalidation contract.
+  - `pnpm check:intellisense-v2`, `pnpm build`, and unsandboxed `pnpm check` passed on Node `24.12.0`.
+  - `3` cold new-context browser runs completed on `http://localhost:4321/ide/?svv2Trace=1&file=%3CCORE%3E%2FShaderLibrary%2FACES.hlsl`.
+  - Stable trace ordering stayed:
+    - `project-symbol-configure-success`
+    - `project-symbol-install-success`
+    - `visible-semantic-request-start` (`requestKind: "fast-visible"`)
+    - one ACES `ls-worker semantic-token-phase` sequence
+    - `visible-presentation-semantic-ready` (`stage: "strict"`)
+  - Median measurements are now:
+    - `visible-presentation-semantic-ready.semanticElapsedMs` about `3214.4ms`
+    - `scan-ready` about `21.1ms`
+    - `cheap-classification-ready` about `6094.6ms`
+    - `expensive-facts-ready` about `6102.9ms`
+    - `expensive-type-ready` about `35018.2ms`
+    - `expensive-binding-ready` about `44635.1ms`
+    - `expensive-classification-ready` about `44639.4ms`
 - Open questions:
-  - After installed-project-snapshot gating, how much ACES time still remains in root-ready versus stable semantic preparation?
-  - Is worker diagnostics snapshot-id alignment already precise enough, or do diagnostics still need a full semantic-environment signature model end-to-end?
-  - Which interactive requests still need to move from broad runtime/config revision checks onto semantic-environment signatures beyond the current progressive session/executor slice?
+  - Which phase or boundary should become the canonical ACES baseline now that visible attach latency and full worker duration have diverged?
+  - Why does the single post-install semantic-token-phase sequence still dominate cold-open time even though the visible strict attach delta is low?
 - Most natural next step:
-  - Re-measure ACES on the new installed-project-snapshot / diagnostics-snapshot-id model.
-  - If churn is still material, keep moving the redesign into remaining interactive invalidation paths before returning to another semantic-token micro-optimization tranche.
+  - Lock the comparable ACES baseline around the single post-install `ls-worker semantic-token-phase` sequence.
+  - Then inspect coarse semantic-request lifecycle/orchestration before any new consumer-local micro-cache cut.
+
+## Deferred Backlog
 
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
@@ -135,6 +127,26 @@
   - Capture a few real traces on worst-case files in precise mode and decide whether this remains a theoretical gap or a user-visible one.
 
 ## Completed
+
+### 2026-03-14 - Completed the post-installed-project-snapshot ACES wrap-up evidence pass
+
+- Validation baseline:
+  - `pnpm check:intellisense-v2`
+  - `pnpm build`
+  - unsandboxed `pnpm check`
+  - Node `24.12.0`
+- Browser pass:
+  - ran `3` cold new-context measurements on `http://localhost:4321/ide/?svv2Trace=1&file=%3CCORE%3E%2FShaderLibrary%2FACES.hlsl`
+  - the only observed runtime noise remained the known preview-only `404 /api/site-counter`
+- Result:
+  - `visible-presentation-semantic-ready.semanticElapsedMs` now sits around `3.1s - 3.2s`
+  - the same runs still show one post-install ACES `ls-worker semantic-token-phase` sequence reaching:
+    - `cheap-classification-ready` about `6.1s`
+    - `expensive-type-ready` about `33.6s - 36.7s`
+    - `expensive-classification-ready` about `42.9s - 45.9s`
+- Outcome:
+  - the older `29.6s - 30.4s` ACES visible-ready band is no longer apples-to-apples after fast-visible plus strict upgrade-in-place
+  - the next follow-up was promoted into `Current TODOs` as a measurement/orchestration tranche instead of reopening the already closed docs-warning, queue-fairness, symbol-identity, or precise-worker branches
 
 ### 2026-03-14 - Fixed the reopened `workspace-files` duplicate-id warning by making IDE help-doc loading locale-scoped
 

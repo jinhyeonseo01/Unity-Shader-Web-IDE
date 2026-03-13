@@ -61,6 +61,11 @@ Manual one-off helpers:
 - live under `tools/manual/**`
 - are not wired into `package.json` build/dev entrypoints
 
+Build/preview contract:
+
+- `pnpm build` must refresh `viewer-v2` generated payloads before Astro copies `book/public/**` into `dist/**`.
+- `pnpm preview` must serve the already built `dist/**` output only and must not mutate source generated artifacts under `book/public/generated/**`.
+
 ## 4. Required Inputs
 
 - Unity package source roots:

@@ -71,8 +71,8 @@ pnpm dev
 
 - 기본 주소: `http://localhost:4321/`
 - 포트 변경: `pnpm dev -- --port 8090`
-- 빌드: `pnpm build`
-- 미리보기: `pnpm preview`
+- 빌드: `pnpm build`  (최신 `viewer-v2` generated data refresh 포함)
+- 미리보기: `pnpm preview`  (`dist/` 정적 결과만 서빙)
 - IDE 데이터 재생성: `pnpm gen:all`
 - 수동 유지보수 스크립트: `tools/manual/**`
 - 권장 검증:

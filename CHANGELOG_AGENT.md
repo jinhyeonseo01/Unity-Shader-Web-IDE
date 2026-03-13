@@ -5,6 +5,34 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Expanded IDE sitemap coverage beyond the code page while keeping `/ide` as the dominant app surface:
+  - `src/lib/seo-route-policy.mjs` now treats all public `code/edit/index/graph/docs` IDE routes across `ko/en/zh/ja` as sitemap-eligible
+  - `src/lib/ide-seo.ts` now gives `workspaces/index/graph/docs` more descriptive search-facing title suffixes and richer page descriptions per locale
+  - `tools/checks/check-seo-indexability.mjs` now validates structured data on every sitemap-backed IDE page instead of only the code route
+
+- Closed the planned wrap-up evidence pass on the post-installed-project-snapshot ACES baseline without changing runtime code:
+  - revalidated:
+    - `pnpm check:intellisense-v2`
+    - `pnpm build`
+    - unsandboxed `pnpm check`
+    - Node `24.12.0`
+  - ran `3` cold new-context browser passes on `http://localhost:4321/ide/?svv2Trace=1&file=%3CCORE%3E%2FShaderLibrary%2FACES.hlsl`
+  - all runs kept the same ordering:
+    - `project-symbol-configure-success`
+    - `project-symbol-install-success`
+    - `visible-semantic-request-start` (`requestKind: "fast-visible"`)
+    - one ACES `ls-worker semantic-token-phase` sequence
+    - `visible-presentation-semantic-ready` (`stage: "strict"`)
+  - median measurements are now:
+    - visible strict attach delta: `3214.4ms`
+    - `semantic-cheap-classification-ready`: `6094.6ms`
+    - `semantic-expensive-type-ready`: `35018.2ms`
+    - `semantic-expensive-classification-ready`: `44639.4ms`
+  - the only observed localhost preview noise remained the known `404 /api/site-counter`
+  - conclusion:
+    - the older `29.6s - 30.4s` ACES visible-ready band is no longer apples-to-apples after fast-visible plus strict upgrade-in-place
+    - the next follow-up is a separate measurement/orchestration tranche centered on the single post-install worker phase sequence, not another immediate semantic-token micro-cache cut
+
 - Disabled workbench export on the graph page so it no longer implicitly exports the last editor model while `/ide/graph` is active:
   - `workbench-pages-surface.ts` now marks the shared export button disabled on the graph page and shows a graph-specific tooltip
   - `workbench-pages-actions.ts` now hard-guards the export click path so graph-page clicks cannot fall through to current-file export
@@ -1232,3 +1260,15 @@ Record future cycle results here from this point onward.
     - `pnpm exec astro check`
   - runtime measurement on cold-open `<CORE>/ShaderLibrary/ACES.hlsl` improved `visible-presentation-semantic-ready` from the previous ~`51.7s` baseline to about `30.9s`
   - the tranche is a meaningful reduction, but not the full target; if later evidence still shows ACES-class files dominated by semantic-token expensive classification, treat that as a second deferred hot-path tranche rather than reopening correctness shortcuts
+## 2026-03-14 - Aligned build/preview generated-data ownership for IDE static preview
+
+- Updated the package script contract so `pnpm build` refreshes `viewer-v2` generated payloads before Astro copies `book/public/**` into `dist/**`.
+- Removed the old `prepreview` source-generation step so `pnpm preview` no longer mutates `book/public/generated/**` behind the built `dist/**` tree.
+- Updated the canonical generation spec, workflow runbook, README, and decision log to reflect the new ownership:
+  - build owns fresh generated payload production
+  - preview is a dist-only static verification step
+
+## 2026-03-14 - Fixed preview worker chunk emission for `/ide`
+
+- Replaced helper-wrapped worker URL construction in `bootstrap/worker-clients.ts` with direct static `new Worker(new URL(..., import.meta.url), { type: "module" })` entrypoints so Vite emits bundled worker assets for build/preview.
+- Added a runtime-contract check plus canonical runtime-spec note so future refactors cannot silently fall back to preview-time `404 /worker/*.ts` requests while generated data still loads correctly.

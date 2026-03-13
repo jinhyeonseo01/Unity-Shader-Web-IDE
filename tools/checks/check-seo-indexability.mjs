@@ -203,15 +203,22 @@ function checkLocalizedTitleAndHeading(pathname, htmlSource, locale, errors) {
   }
 }
 
-function checkIdeSeoShell(pathname, htmlSource, errors) {
+function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
   if (!htmlSource.includes("data-ide-seo-shell")) {
     errors.push(`missing IDE SEO shell marker: ${pathname}`);
   }
   if (!htmlSource.includes("data-shader-viewer-v2-root")) {
     errors.push(`missing IDE app root marker: ${pathname}`);
   }
-  if (!hasJsonLdType(htmlSource, "WebApplication")) {
-    errors.push(`missing WebApplication structured data: ${pathname}`);
+  if (!hasJsonLdType(htmlSource, "BreadcrumbList")) {
+    errors.push(`missing BreadcrumbList structured data on IDE route: ${pathname}`);
+  }
+  if (workbenchPage === "code") {
+    if (!hasJsonLdType(htmlSource, "WebApplication")) {
+      errors.push(`missing WebApplication structured data: ${pathname}`);
+    }
+  } else if (!hasJsonLdType(htmlSource, "WebPage")) {
+    errors.push(`missing WebPage structured data on IDE utility route: ${pathname}`);
   }
   if (!hasPagefindIgnoreAll(htmlSource)) {
     errors.push(`IDE route must opt out of pagefind indexing: ${pathname}`);
@@ -426,8 +433,8 @@ function main() {
       errors.push(`missing twitter:image:alt meta: ${url.pathname}`);
     }
 
-    if (policy.kind === "ide" && policy.workbenchPage === "code") {
-      checkIdeSeoShell(url.pathname, htmlSource, errors);
+    if (policy.kind === "ide") {
+      checkIdeSeoShell(url.pathname, htmlSource, policy.workbenchPage, errors);
     }
 
     if (policy.kind === "doc") {

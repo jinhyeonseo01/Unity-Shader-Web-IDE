@@ -1,5 +1,33 @@
 # DECISIONS
 
+## 2026-03-14 - All public IDE workbench routes are sitemap-eligible, but the code route remains the dominant app surface
+
+- Status: Accepted
+- Context: the earlier SEO hardening intentionally kept `/ide/workspaces`, `/ide/index`, `/ide/graph`, and `/ide/docs` self-canonical yet outside sitemap output. That kept discovery tightly focused on `/ide`, but it also under-advertised public utility pages that now have stable route contracts, distinct SEO descriptions, and meaningful standalone search intent such as workspace editing, symbol-index search, graph exploration, and IDE help.
+- Decision:
+  - keep `/ide*` as the only public IDE route family
+  - keep `/ide/` as the primary IDE discovery/app route and the only IDE surface that emits `WebApplication` structured data
+  - make all public IDE workbench routes (`code`, `workspaces`, `index`, `graph`, `docs`, plus locale variants) sitemap-eligible through the shared route policy
+  - keep secondary workbench pages on lighter `WebPage` + `BreadcrumbList` structured data and page-specific SEO descriptions so they do not pretend to be the same app entry as `/ide/`
+- Consequences:
+  - sitemap output now advertises stable public IDE utility pages instead of hiding them behind only internal navigation
+  - post-build SEO verification must validate structured-data expectations for every sitemap-backed IDE page, not only the code route
+  - `/ide/` remains the strongest discovery/canonical app signal even though utility routes are now crawlable discovery surfaces
+
+## 2026-03-14 - ACES wrap-up comparisons now distinguish visible strict attach latency from full semantic-token worker cost
+
+- Status: Accepted
+- Context: the wrap-up plan initially treated the old ACES `visible-presentation-semantic-ready` band (`29.6s - 30.4s`) as the direct comparison point after the installed-project-snapshot and diagnostics-snapshot-id slices. A fresh `3`-run browser pass on `http://localhost:4321/ide/?svv2Trace=1&file=%3CCORE%3E%2FShaderLibrary%2FACES.hlsl` showed that the visible event now arrives much later in the flow and measures only the strict visible attach delta (`3214.4ms` median), while the single post-install ACES `ls-worker semantic-token-phase` sequence still takes about `42.9s - 45.9s` to reach `semantic-expensive-classification-ready`.
+- Decision:
+  - stop treating `visible-presentation-semantic-ready.semanticElapsedMs` as the canonical full cold-open ACES semantic baseline
+  - keep logging that value as a user-facing visible strict attach latency signal
+  - treat the single post-install ACES `ls-worker semantic-token-phase` sequence as the comparable semantic-cost baseline for future cold-open analysis
+  - do not reopen semantic-token micro-cache cuts until that worker-duration baseline and the surrounding coarse semantic-request lifecycle/orchestration story are understood
+- Consequences:
+  - future ACES follow-ups must compare like-for-like measurements instead of mixing visible attach timing with full worker duration
+  - the next performance tranche is measurement/orchestration-centered, not a public API/schema change
+  - the already closed docs-warning, queue-fairness, symbol-identity, and precise-worker branches stay closed unless a fresh repro independently justifies reopening one
+
 ## 2026-03-14 - Workbench recent history is preserved across pages, but any mismatch must evaporate the cache
 
 - Status: Accepted
@@ -894,3 +922,18 @@
   - Docs/help code-block output is now standardized around expressive-code rather than a local highlight wrapper that required bespoke CSS/DOM maintenance.
   - Search indexing is available as build output now (`dist/pagefind/**`), while search UI can stay a later tranche.
   - Sanitization responsibility stays narrow and explicit, which reduces the chance of mixing AST-based rendering concerns with string-HTML mount concerns.
+## 2026-03-14 - Build owns fresh viewer-v2 generation; preview is dist-only
+
+- Context:
+  - The IDE runtime reads generated `viewer-v2` payloads from static files copied into `dist/generated/**`.
+  - The previous script contract regenerated `book/public/generated/**` in `prepreview`, but `astro preview` still served the already built `dist/**` tree.
+  - That allowed `book/public/generated/**` and `dist/generated/**` to drift, which could leave preview serving stale or missing IDE data after a build that did not refresh generated artifacts first.
+- Decision:
+  - `pnpm build` now refreshes `viewer-v2` generated payloads before Astro build output is produced.
+  - `pnpm preview` no longer regenerates source-side viewer data and is treated as a pure static `dist/**` preview step.
+- Rationale:
+  - The build artifact must already contain the exact generated payloads the preview server will expose.
+  - Regenerating source artifacts after the build cannot help `astro preview`, and it makes the source tree look newer than the served `dist/**` tree.
+- Consequences:
+  - Local `build -> preview` now uses one coherent generated snapshot.
+  - If a user wants newer IDE data in preview, the correct refresh step is rerunning `pnpm build`, not `pnpm preview` alone.

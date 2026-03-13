@@ -432,6 +432,14 @@ export async function runRuntimeContractChecks(repoRoot) {
   );
 
   assert(
+    workerClientsSource.includes('return new Worker(new URL("../worker/ls-worker.ts", import.meta.url), { type: "module" });')
+      && workerClientsSource.includes('return new Worker(new URL("../worker/precise-analysis-worker.ts", import.meta.url), {')
+      && workerClientsSource.includes('type: "module",')
+      && !workerClientsSource.includes("createWorkerUrl("),
+    "worker clients must instantiate workers through direct static new URL(..., import.meta.url) expressions so build/preview emits bundled worker chunks instead of requesting source /worker/*.ts paths",
+  );
+
+  assert(
     symbolIndexLoaderCacheSource.includes("resolveDisableSymbolCacheEnabled")
       && symbolIndexLoaderCacheSource.includes("if (resolveDisableSymbolCacheEnabled()) return null;")
       && symbolIndexLoaderCheckpointSource.includes("resolveDisableSymbolCacheEnabled")

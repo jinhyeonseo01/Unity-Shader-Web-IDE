@@ -51,7 +51,7 @@ const REQUIRED_SITEMAP_ROUTE_PATHS = [
   ...SUPPORTED_SEO_LOCALES.filter((locale) => INDEXABLE_HOME_LOCALES.has(locale)).map((locale) =>
     locale === DEFAULT_SEO_LOCALE ? "/" : `/${locale}/`,
   ),
-  ...SUPPORTED_SEO_LOCALES.map((locale) => IDE_PAGE_ROUTES[locale].code),
+  ...SUPPORTED_SEO_LOCALES.flatMap((locale) => Object.values(IDE_PAGE_ROUTES[locale])),
 ];
 
 let docsRouteIndexCache = null;
@@ -246,7 +246,7 @@ export function getSeoRoutePolicy(pathname) {
       workbenchPage: ideRoute.workbenchPage,
       localizedContentAvailable: true,
       indexable: true,
-      sitemapEligible: isCodeRoute,
+      sitemapEligible: true,
       reason: isCodeRoute ? "primary-ide-route" : "secondary-ide-route",
     };
   }
