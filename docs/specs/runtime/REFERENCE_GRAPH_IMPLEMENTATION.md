@@ -61,6 +61,11 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - Manifest file metadata uses `displayPath` for search/filter/display text only; it is not a public-route contract.
 - Graph control/search button labels and aria texts are locale-aware (`ko/en/zh/ja`) and resolve from host locale (`data-svv2-locale` first, then `document.documentElement.lang`).
 - Graph overlay controls (search/settings/history panels and buttons) use Noto Sans UI typography and compact density tuned for readability in both desktop and mobile viewports.
+- Search/settings overlay panels should follow the same restrained VS-dark panel grammar as IDE detailed settings:
+  - accent top rule
+  - compact title/description head
+  - rounded grouped sections for inputs/results/tuning blocks
+  - pill-style tabs that match the IDE settings tone instead of a separate bespoke graph-only popup language
 - Temporary node exclusion in session state only.
 - URL sync for root/depth/direction/view options.
 - Visible graph-scene commits should keep render ownership split by concern:

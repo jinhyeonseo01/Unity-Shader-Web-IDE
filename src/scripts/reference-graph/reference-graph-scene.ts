@@ -8,6 +8,7 @@ import {
 } from "./i18n";
 import type { GraphRenderCallbacks, GraphRuntimeState } from "./reference-graph-runtime-types";
 import {
+  NODE_ACTION_ICON_SIZE,
   NODE_ACTION_ICON_OFFSET,
   NODE_ACTION_RIGHT_SLOT_X,
   NODE_ACTION_SLOT_STEP,
@@ -33,6 +34,22 @@ function requireRenderCallbacks(state: GraphRuntimeState): GraphRenderCallbacks 
 
 function resolveNodeActionSlotX(slotFromRight: number): number {
   return NODE_ACTION_RIGHT_SLOT_X - NODE_ACTION_SLOT_STEP * slotFromRight;
+}
+
+function createNodeActionIcon(
+  iconNode: Parameters<typeof createLucideIcon>[0],
+  className: string,
+): SVGSVGElement {
+  const iconEl = createLucideIcon(iconNode, {
+    class: className,
+    "stroke-width": 2,
+    width: NODE_ACTION_ICON_SIZE,
+    height: NODE_ACTION_ICON_SIZE,
+    x: NODE_ACTION_ICON_OFFSET,
+    y: NODE_ACTION_ICON_OFFSET,
+  });
+  iconEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  return iconEl;
 }
 
 function isNodeActionTarget(target: Element | null): boolean {
@@ -92,14 +109,7 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
   rootButtonHitEl.setAttribute("class", "shader-refgraph-node-root-button-hit");
   rootButtonEl.appendChild(rootButtonHitEl);
 
-  const iconEl = createLucideIcon(CircleDot, {
-    class: "shader-refgraph-node-root-button-icon",
-    "stroke-width": 2,
-    width: 16,
-    height: 16,
-  });
-  iconEl.setAttribute("transform", `translate(${NODE_ACTION_ICON_OFFSET} ${NODE_ACTION_ICON_OFFSET}) scale(0.66)`);
-  rootButtonEl.appendChild(iconEl);
+  rootButtonEl.appendChild(createNodeActionIcon(CircleDot, "shader-refgraph-node-root-button-icon"));
 
   const activate = () => {
     if (fileId === state.selectedRootId) return;
@@ -126,8 +136,7 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
 }
 
 function buildGraphNodeLinkHref(file: GraphFileMeta): string {
-  const route = file.type === "shader" ? "edit" : "code";
-  const url = `/ide/${route}/?file=${encodeURIComponent(file.fileId)}`;
+  const url = `/ide/?file=${encodeURIComponent(file.fileId)}`;
   return withLocalePrefix(url);
 }
 
@@ -135,7 +144,7 @@ function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: Gr
   const href = buildGraphNodeLinkHref(file);
   const linkEl = createSvgElement("a");
   linkEl.setAttribute("href", href);
-  linkEl.setAttribute("class", "shader-refgraph-node-open-link");
+  linkEl.setAttribute("class", "shader-refgraph-node-link");
   linkEl.setAttribute("transform", `translate(${resolveNodeActionSlotX(0)} ${NODE_ACTION_SLOT_Y})`);
   linkEl.setAttribute("aria-label", graphText(state, "node.openViewer", { fileId: file.fileId }));
 
@@ -146,17 +155,10 @@ function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: Gr
   hitEl.setAttribute("height", "16");
   hitEl.setAttribute("rx", "5");
   hitEl.setAttribute("ry", "5");
-  hitEl.setAttribute("class", "shader-refgraph-node-open-link-hit");
+  hitEl.setAttribute("class", "shader-refgraph-node-link-hit");
   linkEl.appendChild(hitEl);
 
-  const iconEl = createLucideIcon(ArrowUpRight, {
-    class: "shader-refgraph-node-open-link-icon",
-    "stroke-width": 2,
-    width: 16,
-    height: 16,
-  });
-  iconEl.setAttribute("transform", `translate(${NODE_ACTION_ICON_OFFSET} ${NODE_ACTION_ICON_OFFSET}) scale(0.66)`);
-  linkEl.appendChild(iconEl);
+  linkEl.appendChild(createNodeActionIcon(ArrowUpRight, "shader-refgraph-node-link-icon"));
 
   linkEl.addEventListener("click", (event: MouseEvent) => {
     event.stopPropagation();
@@ -187,14 +189,7 @@ function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGE
   hitEl.setAttribute("class", "shader-refgraph-node-remove-button-hit");
   removeButtonEl.appendChild(hitEl);
 
-  const iconEl = createLucideIcon(Trash2, {
-    class: "shader-refgraph-node-remove-button-icon",
-    "stroke-width": 2,
-    width: 16,
-    height: 16,
-  });
-  iconEl.setAttribute("transform", `translate(${NODE_ACTION_ICON_OFFSET} ${NODE_ACTION_ICON_OFFSET}) scale(0.66)`);
-  removeButtonEl.appendChild(iconEl);
+  removeButtonEl.appendChild(createNodeActionIcon(Trash2, "shader-refgraph-node-remove-button-icon"));
 
   const removeNode = () => {
     callbacks.removeTransientNode(state, fileId);

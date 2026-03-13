@@ -42,6 +42,14 @@ async function exists(targetPath) {
   }
 }
 
+async function assertReferenceGraphRouteContract(repoRoot) {
+  const scenePath = path.join(repoRoot, "src", "scripts", "reference-graph", "reference-graph-scene.ts");
+  const sceneSource = await fs.readFile(scenePath, "utf8");
+  assert(!sceneSource.includes("/ide/code/"), "reference-graph node links must not emit retired /ide/code/ routes");
+  assert(!sceneSource.includes("/ide/edit/"), "reference-graph node links must not emit retired /ide/edit/ routes");
+  assert(sceneSource.includes("/ide/?file="), "reference-graph node links must target the canonical /ide/?file= route");
+}
+
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
@@ -1041,6 +1049,7 @@ function printMetricBlock(label, metrics) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const repoRoot = resolveRepoRootFromTool(import.meta.url);
+  await assertReferenceGraphRouteContract(repoRoot);
   const config = await loadGeneratedPipelineConfig(repoRoot);
   const publicGeneratedRoot = path.join(repoRoot, config.publicGeneratedRoot);
 

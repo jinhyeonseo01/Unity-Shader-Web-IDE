@@ -128,33 +128,46 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
           </button>
         </div>
         <section class="shader-refgraph-controls">
-          <div class="shader-refgraph-search-row">
-            <div class="shader-refgraph-search-body">
-              <div class="shader-refgraph-search-head">
-                <label class="shader-refgraph-input-label" for="${searchInputId}">${t("search.title")}</label>
-              </div>
-              <input
-                id="${searchInputId}"
-                class="shader-refgraph-input"
-                type="search"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="${t("search.placeholder")}"
-              />
+          <div class="shader-refgraph-overlay-head">
+            <div class="shader-refgraph-overlay-head-copy">
+              <p class="shader-refgraph-overlay-title">${t("search.title")}</p>
+              <p class="shader-refgraph-overlay-description">${t("search.description")}</p>
             </div>
           </div>
-          <div class="shader-refgraph-search-panel">
-            <div class="shader-refgraph-tab-row">
-              <div class="shader-refgraph-tabs" role="tablist" aria-label="${t("search.filter.aria")}">
-                <button type="button" class="shader-refgraph-tab is-active" data-rg-file-type="all" aria-selected="true">${t("search.filter.all")}</button>
-                <button type="button" class="shader-refgraph-tab" data-rg-file-type="shader" aria-selected="false">${t("search.filter.shader")}</button>
-                <button type="button" class="shader-refgraph-tab" data-rg-file-type="hlsl" aria-selected="false">${t("search.filter.hlsl")}</button>
-                <button type="button" class="shader-refgraph-tab" data-rg-file-type="compute" aria-selected="false">${t("search.filter.compute")}</button>
+          <section class="shader-refgraph-overlay-section">
+            <div class="shader-refgraph-search-row">
+              <div class="shader-refgraph-search-body">
+                <div class="shader-refgraph-search-head">
+                  <label class="shader-refgraph-input-label" for="${searchInputId}">${t("search.title")}</label>
+                </div>
+                <input
+                  id="${searchInputId}"
+                  class="shader-refgraph-input"
+                  type="search"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="${t("search.placeholder")}"
+                />
               </div>
             </div>
-            <p class="shader-refgraph-search-meta" data-rg-search-meta></p>
-            <div class="shader-refgraph-search-results" data-rg-results></div>
-          </div>
+          </section>
+          <section class="shader-refgraph-overlay-section">
+            <div class="shader-refgraph-section-head">
+              <p class="shader-refgraph-section-title">${t("search.results.title")}</p>
+            </div>
+            <div class="shader-refgraph-search-panel">
+              <div class="shader-refgraph-tab-row">
+                <div class="shader-refgraph-tabs" role="tablist" aria-label="${t("search.filter.aria")}">
+                  <button type="button" class="shader-refgraph-tab is-active" data-rg-file-type="all" aria-selected="true">${t("search.filter.all")}</button>
+                  <button type="button" class="shader-refgraph-tab" data-rg-file-type="shader" aria-selected="false">${t("search.filter.shader")}</button>
+                  <button type="button" class="shader-refgraph-tab" data-rg-file-type="hlsl" aria-selected="false">${t("search.filter.hlsl")}</button>
+                  <button type="button" class="shader-refgraph-tab" data-rg-file-type="compute" aria-selected="false">${t("search.filter.compute")}</button>
+                </div>
+              </div>
+              <p class="shader-refgraph-search-meta" data-rg-search-meta></p>
+              <div class="shader-refgraph-search-results" data-rg-results></div>
+            </div>
+          </section>
         </section>
       </div>
 
@@ -200,121 +213,142 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
           </button>
         </div>
         <section class="shader-refgraph-settings-panel" data-rg-settings-panel>
-          <div class="shader-refgraph-tab-row">
-            <div class="shader-refgraph-tabs" role="tablist" aria-label="${t("controls.direction.aria")}">
-              <button type="button" class="shader-refgraph-tab is-active" data-rg-direction="downstream" aria-selected="true">${t("controls.direction.downstream")}</button>
-              <button type="button" class="shader-refgraph-tab" data-rg-direction="upstream" aria-selected="false">${t("controls.direction.upstream")}</button>
+          <div class="shader-refgraph-overlay-head">
+            <div class="shader-refgraph-overlay-head-copy">
+              <p class="shader-refgraph-overlay-title">${t("controls.settings.title")}</p>
+              <p class="shader-refgraph-overlay-description">${t("controls.settings.description")}</p>
             </div>
-            <button
-              type="button"
-              class="shader-refgraph-tab shader-refgraph-cycle-toggle is-active"
-              data-rg-toggle-cycle-references
-              aria-pressed="true"
-            >
-              ${t("controls.reference.on")}
-            </button>
           </div>
-          <div class="shader-refgraph-force-grid">
-            <label class="shader-refgraph-range-label" for="${depthRangeId}">
-              ${t("controls.depth")} <span data-rg-depth-value>${DEFAULT_MAX_DEPTH}</span>
-            </label>
-            <input
-              id="${depthRangeId}"
-              class="shader-refgraph-range"
-              type="range"
-              min="${MIN_MAX_DEPTH}"
-              max="${MAX_MAX_DEPTH}"
-              step="1"
-              value="${DEFAULT_MAX_DEPTH}"
-              data-rg-depth-range
-            />
+          <section class="shader-refgraph-overlay-section">
+            <div class="shader-refgraph-section-head">
+              <p class="shader-refgraph-section-title">${t("controls.section.traversal")}</p>
+            </div>
+            <div class="shader-refgraph-tab-row">
+              <div class="shader-refgraph-tabs" role="tablist" aria-label="${t("controls.direction.aria")}">
+                <button type="button" class="shader-refgraph-tab is-active" data-rg-direction="downstream" aria-selected="true">${t("controls.direction.downstream")}</button>
+                <button type="button" class="shader-refgraph-tab" data-rg-direction="upstream" aria-selected="false">${t("controls.direction.upstream")}</button>
+              </div>
+              <button
+                type="button"
+                class="shader-refgraph-tab shader-refgraph-cycle-toggle is-active"
+                data-rg-toggle-cycle-references
+                aria-pressed="true"
+              >
+                ${t("controls.reference.on")}
+              </button>
+            </div>
+          </section>
+          <section class="shader-refgraph-overlay-section">
+            <div class="shader-refgraph-section-head">
+              <p class="shader-refgraph-section-title">${t("controls.section.layout")}</p>
+            </div>
+            <div class="shader-refgraph-force-grid">
+              <label class="shader-refgraph-range-label" for="${depthRangeId}">
+                ${t("controls.depth")} <span data-rg-depth-value>${DEFAULT_MAX_DEPTH}</span>
+              </label>
+              <input
+                id="${depthRangeId}"
+                class="shader-refgraph-range"
+                type="range"
+                min="${MIN_MAX_DEPTH}"
+                max="${MAX_MAX_DEPTH}"
+                step="1"
+                value="${DEFAULT_MAX_DEPTH}"
+                data-rg-depth-range
+              />
 
-            <label class="shader-refgraph-range-label" for="${centerRangeId}">
-              ${t("controls.center")} <span data-rg-center-value>${defaultCenterPct}%</span>
-            </label>
-            <input
-              id="${centerRangeId}"
-              class="shader-refgraph-range"
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              value="${defaultCenterPct}"
-              data-rg-center-range
-            />
+              <label class="shader-refgraph-range-label" for="${centerRangeId}">
+                ${t("controls.center")} <span data-rg-center-value>${defaultCenterPct}%</span>
+              </label>
+              <input
+                id="${centerRangeId}"
+                class="shader-refgraph-range"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="${defaultCenterPct}"
+                data-rg-center-range
+              />
 
-            <label class="shader-refgraph-range-label" for="${repulsionRangeId}">
-              ${t("controls.repel")} <span data-rg-repulsion-value>${defaultRepulsionPct}%</span>
-            </label>
-            <input
-              id="${repulsionRangeId}"
-              class="shader-refgraph-range"
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              value="${defaultRepulsionPct}"
-              data-rg-repulsion-range
-            />
+              <label class="shader-refgraph-range-label" for="${repulsionRangeId}">
+                ${t("controls.repel")} <span data-rg-repulsion-value>${defaultRepulsionPct}%</span>
+              </label>
+              <input
+                id="${repulsionRangeId}"
+                class="shader-refgraph-range"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="${defaultRepulsionPct}"
+                data-rg-repulsion-range
+              />
 
-            <label class="shader-refgraph-range-label" for="${linkRangeId}">
-              ${t("controls.link")} <span data-rg-link-value>${defaultLinkPct}%</span>
-            </label>
-            <input
-              id="${linkRangeId}"
-              class="shader-refgraph-range"
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              value="${defaultLinkPct}"
-              data-rg-link-range
-            />
+              <label class="shader-refgraph-range-label" for="${linkRangeId}">
+                ${t("controls.link")} <span data-rg-link-value>${defaultLinkPct}%</span>
+              </label>
+              <input
+                id="${linkRangeId}"
+                class="shader-refgraph-range"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="${defaultLinkPct}"
+                data-rg-link-range
+              />
 
-            <label class="shader-refgraph-range-label" for="${radialRangeId}">
-              ${t("controls.radial")} <span data-rg-radial-value>${defaultRadialPct}%</span>
-            </label>
-            <input
-              id="${radialRangeId}"
-              class="shader-refgraph-range"
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              value="${defaultRadialPct}"
-              data-rg-radial-range
-            />
+              <label class="shader-refgraph-range-label" for="${radialRangeId}">
+                ${t("controls.radial")} <span data-rg-radial-value>${defaultRadialPct}%</span>
+              </label>
+              <input
+                id="${radialRangeId}"
+                class="shader-refgraph-range"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                value="${defaultRadialPct}"
+                data-rg-radial-range
+              />
 
-            <label class="shader-refgraph-range-label" for="${linkDistanceRangeId}">
-              ${t("controls.linkDistance")} <span data-rg-linkdistance-value>${DEFAULT_FORCE_TUNING.linkDistance.toFixed(2)}x</span>
-            </label>
-            <input
-              id="${linkDistanceRangeId}"
-              class="shader-refgraph-range"
-              type="range"
-              min="60"
-              max="180"
-              step="1"
-              value="${defaultLinkDistancePct}"
-              data-rg-linkdistance-range
-            />
-          </div>
-          <div class="shader-refgraph-fps-block">
-            <label class="shader-refgraph-range-label" for="${frameRateRangeId}">
-              ${t("controls.fps")} <span data-rg-framerate-value>${DEFAULT_SIMULATION_ACTIVE_FPS} fps</span>
-            </label>
-            <input
-              id="${frameRateRangeId}"
-              class="shader-refgraph-range"
-              type="range"
-              min="${MIN_SIMULATION_ACTIVE_FPS}"
-              max="${MAX_SIMULATION_ACTIVE_FPS}"
-              step="1"
-              value="${DEFAULT_SIMULATION_ACTIVE_FPS}"
-              data-rg-framerate-range
-            />
-          </div>
-          <p class="shader-refgraph-status" data-rg-status></p>
+              <label class="shader-refgraph-range-label" for="${linkDistanceRangeId}">
+                ${t("controls.linkDistance")} <span data-rg-linkdistance-value>${DEFAULT_FORCE_TUNING.linkDistance.toFixed(2)}x</span>
+              </label>
+              <input
+                id="${linkDistanceRangeId}"
+                class="shader-refgraph-range"
+                type="range"
+                min="60"
+                max="180"
+                step="1"
+                value="${defaultLinkDistancePct}"
+                data-rg-linkdistance-range
+              />
+            </div>
+          </section>
+          <section class="shader-refgraph-overlay-section">
+            <div class="shader-refgraph-section-head">
+              <p class="shader-refgraph-section-title">${t("controls.section.simulation")}</p>
+            </div>
+            <div class="shader-refgraph-fps-block">
+              <label class="shader-refgraph-range-label" for="${frameRateRangeId}">
+                ${t("controls.fps")} <span data-rg-framerate-value>${DEFAULT_SIMULATION_ACTIVE_FPS} fps</span>
+              </label>
+              <input
+                id="${frameRateRangeId}"
+                class="shader-refgraph-range"
+                type="range"
+                min="${MIN_SIMULATION_ACTIVE_FPS}"
+                max="${MAX_SIMULATION_ACTIVE_FPS}"
+                step="1"
+                value="${DEFAULT_SIMULATION_ACTIVE_FPS}"
+                data-rg-framerate-range
+              />
+            </div>
+            <p class="shader-refgraph-status" data-rg-status></p>
+          </section>
         </section>
       </div>
 

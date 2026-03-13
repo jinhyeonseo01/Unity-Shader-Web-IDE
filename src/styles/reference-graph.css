@@ -72,21 +72,25 @@
   }
 
   .shader-refgraph-controls {
-    @apply rounded-xl border p-2.5;
+    @apply rounded-xl border;
+    position: relative;
     display: none;
     width: min(31rem, 100%);
     max-height: min(29rem, calc(100vh - 5.5rem));
-    overflow: hidden;
-    border-color: #3c3c3c;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 0.76rem;
+    gap: 0.72rem;
+    border-color: #454545;
     background: var(--srg-overlay-bg);
     backdrop-filter: blur(10px) saturate(112%);
     box-shadow:
-      0 24px 52px -34px rgba(0, 0, 0, 0.72),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      0 16px 34px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(0, 0, 0, 0.18);
   }
 
   .shader-refgraph-search-controls[data-search-state="open"] .shader-refgraph-controls {
-    display: block;
+    display: grid;
   }
 
   .shader-refgraph-corner-controls {
@@ -164,13 +168,16 @@
   }
 
   .shader-refgraph-settings-panel {
+    position: relative;
     display: none;
     width: min(31rem, calc(100vw - 1.1rem));
     max-height: var(--rg-settings-panel-max-height, min(25rem, calc(100% - 5rem)));
-    overflow: auto;
-    border: 1px solid #3c3c3c;
-    border-radius: 0.42rem;
-    padding: 0.54rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    gap: 0.72rem;
+    border: 1px solid #454545;
+    border-radius: 0.34rem;
+    padding: 0.76rem;
     background: var(--srg-overlay-bg-strong);
     backdrop-filter: blur(10px) saturate(112%);
     transform: translate(
@@ -178,24 +185,81 @@
       var(--rg-settings-panel-shift-y, 0px)
     );
     box-shadow:
-      0 22px 42px -34px rgba(0, 0, 0, 0.76),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      0 16px 34px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(0, 0, 0, 0.18);
   }
 
   .shader-refgraph-corner-controls[data-settings-state="open"] .shader-refgraph-settings-panel {
-    display: block;
+    display: grid;
   }
 
-  .shader-refgraph-settings-panel .shader-refgraph-tab-row {
-    margin-top: 0;
+  .shader-refgraph-controls::before,
+  .shader-refgraph-settings-panel::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(0, 122, 204, 0.8), rgba(0, 122, 204, 0));
+    pointer-events: none;
   }
 
-  .shader-refgraph-settings-panel .shader-refgraph-force-grid {
-    margin-top: 0;
+  .shader-refgraph-controls > *,
+  .shader-refgraph-settings-panel > * {
+    position: relative;
+    z-index: 1;
   }
 
-  .shader-refgraph-settings-panel .shader-refgraph-status {
-    margin-top: 0.45rem;
+  .shader-refgraph-overlay-head {
+    display: grid;
+    gap: 0.24rem;
+  }
+
+  .shader-refgraph-overlay-head-copy {
+    display: grid;
+    gap: 0.24rem;
+  }
+
+  .shader-refgraph-overlay-title {
+    margin: 0;
+    color: #f3f3f3;
+    font-family: var(--srg-ui-font);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .shader-refgraph-overlay-description {
+    margin: 0;
+    color: #9d9d9d;
+    font-family: var(--srg-ui-font);
+    font-size: 0.69rem;
+    line-height: 1.45;
+  }
+
+  .shader-refgraph-overlay-section {
+    display: grid;
+    gap: 0.56rem;
+    padding: 0.66rem 0.68rem 0.72rem;
+    border: 1px solid #3c3c3c;
+    border-radius: 0.32rem;
+    background: var(--srg-overlay-surface);
+  }
+
+  .shader-refgraph-section-head {
+    display: grid;
+    gap: 0.18rem;
+  }
+
+  .shader-refgraph-section-title {
+    margin: 0;
+    color: #f1f1f1;
+    font-family: var(--srg-ui-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
 
   .shader-refgraph-search-actions {
@@ -204,7 +268,8 @@
   }
 
   .shader-refgraph-search-row {
-    @apply flex items-center gap-1.5;
+    display: grid;
+    gap: 0.42rem;
   }
 
   .shader-refgraph-search-head {
@@ -239,22 +304,23 @@
 
   .shader-refgraph-search-body {
     display: grid;
-    flex: 1 1 auto;
     min-width: 0;
-    gap: 0.35rem;
+    gap: 0.42rem;
   }
 
   .shader-refgraph-search-panel {
-    margin-top: 0.28rem;
+    display: grid;
+    gap: 0.56rem;
+    margin-top: 0;
   }
 
   .shader-refgraph-input-label {
     font-family: var(--srg-ui-font);
-    font-size: 0.69rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--srg-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #9d9d9d;
   }
 
   .shader-refgraph-icon-button {
@@ -321,74 +387,79 @@
   }
 
   .shader-refgraph-tab-row {
-    @apply mt-1.5 flex flex-wrap items-center gap-1.5;
+    @apply flex flex-wrap items-center gap-1.5;
   }
 
   .shader-refgraph-tabs {
-    @apply inline-flex flex-wrap items-center gap-1 rounded-lg border p-1;
-    border-color: #3c3c3c;
-    background: var(--srg-overlay-surface);
+    @apply inline-flex flex-wrap items-center;
+    gap: 0.32rem;
+    padding: 0.16rem;
+    border: 1px solid #3d3d41;
+    border-radius: 999px;
+    background: #1f1f22;
   }
 
   .shader-refgraph-tab {
-    @apply rounded-md border px-2.5 py-1 transition-colors;
+    border: 0;
     font-family: var(--srg-ui-font);
-    font-size: 0.73rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    font-size: 0.71rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     line-height: 1.25;
-    border-color: #3c3c3c;
-    color: #d4d4d4;
-    background: #2d2d30;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    min-height: 1.9rem;
+    padding: 0.24rem 0.72rem;
+    border-radius: 999px;
+    color: #adadad;
+    background: transparent;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
 
   .shader-refgraph-tab:hover,
   .shader-refgraph-tab:focus-visible {
-    border-color: #4b4b4b;
-    color: #ffffff;
-    background: #37373d;
+    color: #f2f2f2;
+    background: #2c2c31;
     outline: none;
   }
 
   .shader-refgraph-tab.is-active {
-    border-color: #007acc;
     color: #ffffff;
-    background: #094771;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    background: rgba(0, 122, 204, 0.28);
   }
 
   .shader-refgraph-force-grid {
-    @apply mt-1.5 grid gap-1 rounded-lg border p-1.5;
-    border-color: #3c3c3c;
-    background: var(--srg-overlay-surface);
+    @apply grid rounded-lg border;
+    gap: 0.46rem 0.72rem;
+    padding: 0.62rem;
+    border-color: #353539;
+    background: var(--srg-overlay-surface-strong);
     grid-template-columns: minmax(5.2rem, auto) minmax(0, 1fr);
     align-items: center;
   }
 
   .shader-refgraph-fps-block {
-    @apply grid gap-1 rounded-lg border p-1.5;
-    margin-top: 0.62rem;
-    border-color: #3c3c3c;
-    background: var(--srg-overlay-surface);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    @apply grid rounded-lg border;
+    gap: 0.46rem;
+    margin-top: 0;
+    padding: 0.62rem;
+    border-color: #353539;
+    background: var(--srg-overlay-surface-strong);
   }
 
   .shader-refgraph-range-label {
     @apply flex items-center justify-between gap-2;
     font-family: var(--srg-ui-font);
-    font-size: 0.67rem;
-    font-weight: 650;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #9da0a6;
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #c4c4c7;
   }
 
   .shader-refgraph-range-label > span {
-    color: #f3f3f3;
-    font-size: 0.66rem;
+    color: #ffffff;
+    font-size: 0.67rem;
     font-weight: 700;
     letter-spacing: 0.01em;
   }
@@ -399,32 +470,33 @@
     cursor: pointer;
   }
 
-  .markdown-body .shader-refgraph-search-meta {
-    margin-top: 0.34rem;
+  .shader-refgraph-search-meta {
+    margin-top: 0;
     font-family: var(--srg-ui-font);
-    font-size: 0.63rem;
+    font-size: 0.68rem;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.4;
     letter-spacing: 0.01em;
-    color: #8b949e;
+    color: #9d9d9d;
   }
 
-  .markdown-body .shader-refgraph-status {
-    /* Keep the runtime summary compact so controls remain visually primary. */
-    @apply mt-0.5;
+  .shader-refgraph-status {
+    margin: 0;
     font-family: var(--srg-ui-font);
-    font-size: 0.64rem;
+    font-size: 0.68rem;
     font-weight: 500;
-    line-height: 1.32;
-    color: #8b949e;
+    line-height: 1.45;
+    color: #9d9d9d;
   }
 
   .shader-refgraph-search-results {
-    @apply grid gap-0.5 overflow-auto rounded-lg border p-0.5;
-    margin-top: 0.36rem;
+    @apply grid overflow-auto rounded-lg border;
+    gap: 0.32rem;
+    margin-top: 0;
     /* Keep one-screen scan density higher by giving search results 1.25x more vertical room. */
     max-height: min(13.75rem, 40vh);
-    border-color: #3c3c3c;
+    padding: 0.38rem;
+    border-color: #353539;
     background: var(--srg-overlay-surface-strong);
     scrollbar-width: thin;
     scrollbar-color:
@@ -451,12 +523,13 @@
   }
 
   .shader-refgraph-result-item {
-    @apply flex w-full items-center justify-between gap-1.5 rounded-md border px-1.5 py-1 text-left transition-colors;
+    @apply flex w-full items-center justify-between gap-1.5 rounded-md border text-left transition-colors;
     font-family: var(--srg-ui-font);
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     font-weight: 500;
-    line-height: 1.3;
-    border-color: transparent;
+    line-height: 1.36;
+    padding: 0.58rem 0.62rem;
+    border-color: #3c3c3c;
     color: #e6e6e6;
     background: #2d2d30;
   }
@@ -471,6 +544,9 @@
   .shader-refgraph-result-item.is-active {
     border-color: #007acc;
     background: #094771;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
   }
 
   .shader-refgraph-result-path {
@@ -480,12 +556,13 @@
   .shader-refgraph-result-type {
     @apply rounded border px-1.5 py-0.5;
     font-family: var(--srg-ui-font);
-    font-size: 0.63rem;
+    font-size: 0.6rem;
     font-weight: 650;
-    letter-spacing: 0.04em;
-    border-color: #3c3c3c;
-    color: #9cdcfe;
-    background: #1f1f1f;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-color: rgba(55, 148, 255, 0.45);
+    color: #d6e9ff;
+    background: rgba(55, 148, 255, 0.16);
     flex: 0 0 auto;
   }
 
@@ -935,9 +1012,9 @@
     }
 
     .shader-refgraph-controls {
-      @apply p-2.5;
       width: min(26rem, 100%);
       max-height: min(23rem, calc(100vh - 5.5rem));
+      padding: 0.72rem;
     }
 
     .shader-refgraph-corner-controls {
@@ -950,20 +1027,13 @@
       @apply gap-1.5;
     }
 
-    .shader-refgraph-search-row {
-      @apply gap-1;
-    }
-
     .shader-refgraph-controls .shader-refgraph-tabs {
       @apply w-full;
+      justify-content: flex-start;
     }
 
     .shader-refgraph-force-grid {
       grid-template-columns: 1fr;
-    }
-
-    .shader-refgraph-range-label {
-      @apply mt-0.5;
     }
 
     .shader-refgraph-search-results {

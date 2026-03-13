@@ -252,7 +252,8 @@ export const WORLD_GRID_MAJOR_STEP = WORLD_GRID_MINOR_STEP * 10;
 export const NODE_ACTION_SLOT_STEP = 24;
 export const NODE_ACTION_RIGHT_SLOT_X = NODE_WIDTH - 28;
 export const NODE_ACTION_SLOT_Y = 7;
-export const NODE_ACTION_ICON_OFFSET = 4;
+export const NODE_ACTION_ICON_SIZE = 12;
+export const NODE_ACTION_ICON_OFFSET = 2;
 
 export const DEFAULT_FORCE_TUNING: ForceTuning = {
   center: 0.24,

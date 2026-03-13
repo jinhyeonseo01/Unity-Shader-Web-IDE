@@ -5,6 +5,31 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Restyled the reference-graph search/settings overlays so they read like IDE detailed settings instead of a separate graph-only popup language:
+  - `reference-graph-layout.ts` now gives both overlays an explicit head + grouped-section structure
+  - `reference-graph.css` now uses detailed-settings-style shell grammar with accent top rule, compact heading copy, grouped section cards, pill tabs, and denser result rows
+  - `shader-viewer-v2.css` graph overrides now align overlay surfaces with the main IDE detailed-settings dark panel tokens
+  - validation:
+    - `pnpm check:refgraph-layout`
+    - `pnpm exec astro check`
+
+- Fixed the reference-graph node "open code" action so it no longer points at retired IDE subroutes that 404:
+  - `reference-graph-scene.ts` now always builds file links against the canonical locale-aware IDE code route (`/ide/?file=...`) instead of the removed `/ide/code/` and `/ide/edit/` patterns
+  - `tools/checks/check-reference-graph-layout.mjs` now asserts that reference-graph scene source does not reintroduce those retired route strings and still targets `/ide/?file=`
+  - validation:
+    - `pnpm check:refgraph-layout`
+    - `pnpm check:refgraph-primary`
+    - `pnpm exec astro check`
+
+- Fixed reference-graph node action icon alignment so the icon glyphs sit truly centered inside their 16x16 action slots:
+  - replaced the old `translate(... ) scale(0.66)` SVG placement with explicit `12x12` icon sizing plus `2px` inset centering
+  - shared that placement through one scene helper so root / open-link / remove icons stay aligned the same way
+  - aligned the open-link class names in `reference-graph-scene.ts` with the existing `.shader-refgraph-node-link*` CSS selectors so its action-slot styling is no longer on a divergent naming path
+  - validation:
+    - `pnpm check:refgraph-layout`
+    - `pnpm check:refgraph-primary`
+    - `pnpm exec astro check`
+
 - Removed the reopened `/ide/docs` duplicate-id warning without changing localized help-doc ids or routes:
   - `src/content.config.ts` now loads `ideHelpDocs` through explicit locale patterns (`ko/*.md`, `en/*.md`, `zh/*.md`, `ja/*.md`) instead of one broad recursive `**/*.md`
   - `src/scripts/shader-viewer-v2/docs/help-docs.ts` now uses the same locale-scoped markdown module globs and throws on duplicate `locale/docId` instead of silently overwriting one localized document
