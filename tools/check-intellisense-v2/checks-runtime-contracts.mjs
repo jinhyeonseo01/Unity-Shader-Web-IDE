@@ -1,4 +1,4 @@
-import { assert, assertExcludesAll, assertIncludesAll, assertSourceOrder } from "./assertions.mjs";
+import { assert, assertExcludesAll, assertSourceOrder } from "./assertions.mjs";
 import { loadSources } from "./load-sources.mjs";
 
 const SOURCE_PATHS = [
@@ -168,8 +168,6 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/shader-viewer-v2/bootstrap/interactive-progressive-session.ts"];
   const interactiveRequestExecutorSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/interactive-request-executor.ts"];
-  const interactiveStatusOverlaySource =
-    sources["src/scripts/shader-viewer-v2/bootstrap/interactive-status-overlay.ts"];
   const projectSymbolHydrationControllerSource =
     sources["src/scripts/shader-viewer-v2/bootstrap/project-symbol-hydration-controller.ts"];
   const semanticEnvironmentSource =
@@ -190,9 +188,7 @@ export async function runRuntimeContractChecks(repoRoot) {
   const runtimeTraceSource = sources["src/scripts/shader-viewer-v2/runtime-trace.ts"];
   const viewerTypesSource = sources["src/scripts/shader-viewer-v2/types.ts"];
   const loadingStatusSource = sources["src/scripts/shader-viewer-v2/viewer/loading-status.ts"];
-  const i18nSource = sources["src/scripts/shader-viewer-v2/i18n.ts"];
   const i18nEnSource = sources["src/scripts/shader-viewer-v2/i18n-text-en.ts"];
-  const layoutSource = sources["src/scripts/shader-viewer-v2/ui/layout.ts"];
   const layoutMarkupSource = sources["src/scripts/shader-viewer-v2/ui/layout-markup.ts"];
   const workspaceFilePromptsSource =
     sources["src/scripts/shader-viewer-v2/workspace/file-prompts.ts"];

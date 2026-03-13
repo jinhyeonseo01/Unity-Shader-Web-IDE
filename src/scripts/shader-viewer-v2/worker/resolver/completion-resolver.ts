@@ -283,7 +283,6 @@ export async function resolveCompletions(
   });
   if (!engine) return [];
   await control?.yieldCheckpoint("completion:engine-ready");
-  const doc = engine.doc;
   const context = engine.getContext(position);
   if (context.kind === "Comment") return [];
   await control?.yieldCheckpoint("completion:context-ready");

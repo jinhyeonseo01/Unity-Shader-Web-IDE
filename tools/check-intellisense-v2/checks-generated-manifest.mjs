@@ -51,7 +51,7 @@ function formatReferenceExample(reference) {
   return `${reference.name}@${reference.fileId}:${reference.range?.start?.line || 0}:${reference.range?.start?.col || 0}`;
 }
 
-export async function verifyGeneratedVersion(generatedRoot, versionDir, repoRoot) {
+export async function verifyGeneratedVersion(_generatedRoot, versionDir, repoRoot) {
   const manifestRelativePath = path.posix.join("book", "public", "generated", versionDir, "viewer-v2", "manifest.json");
   const manifest = await loadJson(repoRoot, manifestRelativePath);
   assert(manifest.schemaVersion === "4.0", `manifest schema must be 4.0 (${versionDir})`);

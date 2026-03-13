@@ -3,13 +3,7 @@ import { buildFileStatusMessage } from "../viewer/loading-status";
 import {
   normalizeTabCursor,
   safeSessionStorageGet,
-  safeSessionStorageSet,
 } from "../state/session-storage";
-import {
-  isVirtualFileId,
-  persistVirtualWorkspaceState,
-  updateVirtualFileSource,
-} from "../state/virtual-workspace-state";
 import { traceRuntime } from "../runtime-trace";
 import {
   markPreciseAnalysisState,
@@ -27,12 +21,6 @@ import {
 } from "./model-registry";
 import type { WorkerDocumentSyncTarget } from "./editor-document-controller";
 
-type TextFn = (
-  state: RuntimeState,
-  key: string,
-  params?: Record<string, string | number>,
-) => string;
-
 type SyncDocumentToWorkerTargetFn = (
   target: WorkerDocumentSyncTarget,
   fileId: string,
@@ -44,7 +32,6 @@ type SyncDocumentToWorkerTargetFn = (
 ) => Promise<void>;
 
 export type ModelLifecycleControllerDeps = {
-  text: TextFn;
   setStatus: (state: RuntimeState, text: string) => void;
   documentSource: Pick<DocumentSourceController, "loadFilePayload">;
   syncDocumentToWorkerTarget: SyncDocumentToWorkerTargetFn;

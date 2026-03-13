@@ -1,5 +1,5 @@
 import { NODE_HEIGHT, NODE_WIDTH, truncateMiddle, withLocalePrefix, type GraphFileMeta } from "./reference-graph-core";
-import { ArrowUpRight, CircleDot, LocateFixed, Trash2 } from "lucide";
+import { ArrowUpRight, CircleDot, Trash2 } from "lucide";
 import { createLucideIcon, createSvgElement } from "./reference-graph-layout";
 import {
   formatReferenceGraphText,

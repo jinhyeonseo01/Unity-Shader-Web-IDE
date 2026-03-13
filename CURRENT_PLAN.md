@@ -462,7 +462,7 @@ status: ready
 - `pnpm exec astro check` is now restored as a real validation gate on the current baseline:
   - runtime/product TypeScript drift across `reference-graph`, `bootstrap`, highlight macro controls, bridge host-context helpers, typed layout text, and workspace runtime transfer/controller paths was recovered without changing public behavior
   - synthetic fixture/check harness drift across LS worker, precise worker, project-symbol hydration, symbol-index loader, and model-lifecycle fixtures was recovered so the runtime contracts under test match the current product types again
-  - the current `pnpm exec astro check` result is `0 errors`, `0 warnings`, and hints only, so future runtime tranches can treat Astro typecheck as a trustworthy baseline gate again
+  - the current `pnpm exec astro check` result is `0 errors`, `0 warnings`, and `0 hints`, so future runtime tranches can treat Astro typecheck as a fully clean baseline gate again
 - ACES semantic-token preparation now has a dedicated request-local optimization layer instead of repeatedly consuming the shared semantic core through duplicate expensive passes:
   - semantic-token resolver now creates one request-local classification session that memoizes routed context, lexical word info, primary targets, identifier candidates, binding lookups, and call-resolution lookups only for the lifetime of one semantic-token request
   - semantic-token classification order is now explicitly cheap-first and unresolved-only on expensive paths:

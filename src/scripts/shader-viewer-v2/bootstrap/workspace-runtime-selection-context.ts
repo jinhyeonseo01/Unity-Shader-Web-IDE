@@ -5,7 +5,6 @@ import {
 } from "../viewer/context-menu";
 import {
   getWorkspaceContextActions as getWorkspaceContextActionsCore,
-  getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
   hideWorkspaceContextMenu as hideWorkspaceContextMenuCore,
   showWorkspaceContextMenu as showWorkspaceContextMenuCore,
   type WorkspaceContextActionId,
@@ -131,13 +130,6 @@ export function createWorkspaceRuntimeSelectionContextController(
       );
     }
     badge.title = detailParts.join(", ");
-  }
-
-  function getTargetFolderPath(target: VirtualWorkspaceContextTarget): string {
-    return getWorkspaceContextTargetFolderPathCore(
-      target,
-      state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
-    );
   }
 
   function getWorkspaceContextActions(target: VirtualWorkspaceContextTarget) {

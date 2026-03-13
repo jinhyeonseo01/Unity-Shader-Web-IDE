@@ -5,7 +5,6 @@ import type {
   GraphLayout,
   GraphModel,
   GraphTraversalResult,
-  PositionedNode,
   RadialLayoutVersion,
   RootRelevanceScore,
   TraverseGraphMode,

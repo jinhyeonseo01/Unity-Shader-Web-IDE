@@ -132,7 +132,7 @@ const gallerySlidesJson = JSON.stringify(copy.gallerySlides).replace(/</g, "\\u0
     </article>
 
     <article class={panelClass} data-home-gallery>
-      <script type="application/json" data-home-gallery-slides set:html={gallerySlidesJson}></script>
+      <script type="application/json" is:inline data-home-gallery-slides set:html={gallerySlidesJson}></script>
 
       <div class="flex flex-col gap-5">
         <div class="flex flex-wrap items-start justify-between gap-3">

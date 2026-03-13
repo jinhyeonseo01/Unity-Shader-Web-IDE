@@ -562,7 +562,7 @@ function syncQueuedPreprocessTaskPopup(): void {
     return promise;
   }
 
-  function requestPreciseInteractiveOverlayForFile(
+  async function requestPreciseInteractiveOverlayForFile(
     fileId: string,
     options?: {
       priority?: number;
@@ -570,7 +570,7 @@ function syncQueuedPreprocessTaskPopup(): void {
     },
   ): Promise<void> {
     if (!state.preciseBranchTrackingEnabled || !state.documentState.filesById.has(fileId)) {
-      return Promise.resolve();
+      return;
     }
     const analysisKey = buildHighlightAnalysisWarmupKey(state, fileId);
     const requestedTargets = normalizeRequestedOverlayTargets(
@@ -580,7 +580,7 @@ function syncQueuedPreprocessTaskPopup(): void {
       options?.requestedTargetFileIds,
     );
     if (requestedTargets.length === 0 || isRequestedOverlayCovered(state, fileId, analysisKey, requestedTargets)) {
-      return Promise.resolve();
+      return;
     }
     traceRuntime("highlight", "strict-overlay-targets-requested", {
       fileId,
@@ -592,7 +592,7 @@ function syncQueuedPreprocessTaskPopup(): void {
     const preciseTaskDependency = preciseTask
       ? captureTaskDependency(preciseTask.taskKey, preciseTask.promise)
       : null;
-    return Promise.all(
+    await Promise.all(
       requestedTargets.map((targetFileId) => enqueuePreprocessTask({
         kind: "interactive-precise-overlay",
         fileId,
@@ -603,7 +603,7 @@ function syncQueuedPreprocessTaskPopup(): void {
         dependsOn: preciseTaskDependency ? [preciseTaskDependency] : [],
         run: () => callbacks.runPreciseOverlayPrimingTask(fileId, analysisKey, targetFileId),
       })),
-    ).then(() => undefined);
+    );
   }
 
   function cancelQueuedPreprocessTasks(

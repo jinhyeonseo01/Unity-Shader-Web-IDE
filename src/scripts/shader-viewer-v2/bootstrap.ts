@@ -23,7 +23,6 @@ import {
 import { getViewerV2Text } from "./i18n";
 import type { ViewerV2TextParams } from "./i18n-types";
 import {
-  isEditorWorkbenchPageId,
   resolveViewerV2WorkbenchPageMode,
 } from "./state/workbench-state";
 import { mountViewerV2Layout } from "./ui/layout";
@@ -37,7 +36,6 @@ import {
   getVirtualFilePathFromId,
   isVirtualFileId,
   listVirtualWorkspaceFiles,
-  type VirtualWorkspaceFile,
 } from "./state/virtual-workspace-state";
 import { fetchJsonNoStore } from "../shared/http/fetch-json";
 import { traceRuntime, traceRuntimeError } from "./runtime-trace";
@@ -46,16 +44,12 @@ import {
 } from "./bootstrap/quick-start";
 import {
   CODE_VIEWER_TAB_SIZE,
-  INDEX_PAGE_MAX_VISIBLE_RESULTS,
   MAX_EDITOR_ZOOM_PERCENT,
   MIN_EDITOR_ZOOM_PERCENT,
   WORKSPACE_EDITOR_TAB_SIZE,
-  WORKSPACE_FILE_EXTENSIONS,
-  WORKSPACE_IMPORT_EXTENSIONS,
 } from "./bootstrap/constants";
 import {
   createRuntimeState,
-  type MonacoLike,
   type RuntimeState,
   markPreciseAnalysisState,
 } from "./bootstrap/runtime-state";
@@ -79,7 +73,6 @@ import { clearHydrationCheckpoint } from "./symbol-index-loader-checkpoint";
 import { clearSymbolTableCache } from "./symbol-index-loader-cache";
 import {
   createHighlightPreprocessController,
-  type HighlightPreprocessController,
 } from "./bootstrap/highlight-preprocess-controller";
 import {
   createWorkbenchController,
@@ -108,31 +101,13 @@ import { bumpProjectConfigEpochWithTrace, type ProjectConfigEpochReason } from "
 import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
 import { getLiveModelForFile, getTrackedModelVersionEntries } from "./bootstrap/model-registry";
 import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
-const highlightControllerByState = new WeakMap<RuntimeState, HighlightPreprocessController>();
 const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
-const editorDocumentControllerByState = new WeakMap<RuntimeState, EditorDocumentController>();
 const PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID = "project-symbol-hydration";
-
-function requireHighlightController(state: RuntimeState): HighlightPreprocessController {
-  const controller = highlightControllerByState.get(state);
-  if (!controller) {
-    throw new Error("Highlight preprocess controller has not been initialized.");
-  }
-  return controller;
-}
 
 function requireWorkbenchController(state: RuntimeState): WorkbenchController {
   const controller = workbenchControllerByState.get(state);
   if (!controller) {
     throw new Error("Workbench controller has not been initialized.");
-  }
-  return controller;
-}
-
-function requireEditorDocumentController(state: RuntimeState): EditorDocumentController {
-  const controller = editorDocumentControllerByState.get(state);
-  if (!controller) {
-    throw new Error("Editor document controller has not been initialized.");
   }
   return controller;
 }
@@ -174,14 +149,6 @@ function triggerFileDownload(fileName: string, content: string, mimeType = "text
   }, 0);
 }
 
-function toMonacoRange(monaco: MonacoLike, range: { start: { line: number; col: number }; end: { line: number; col: number } }) {
-  return new monaco.Range(range.start.line, range.start.col, range.end.line, range.end.col);
-}
-
-function toWorkerPosition(position: { lineNumber: number; column: number }) {
-  return { line: position.lineNumber, col: position.column };
-}
-
 function setStatus(state: RuntimeState, text: string): void {
   state.layout.toolbarStatusEl.textContent = text;
 }
@@ -206,15 +173,6 @@ function text(
     key as Parameters<typeof getViewerV2Text>[1],
     normalizedParams,
   );
-}
-
-function renderLoadingLabelContent(target: HTMLElement, label: string): void {
-  const spinnerEl = document.createElement("span");
-  spinnerEl.className = "shader-viewer-v2-inline-spinner";
-  spinnerEl.setAttribute("aria-hidden", "true");
-  const textEl = document.createElement("span");
-  textEl.textContent = label;
-  target.replaceChildren(spinnerEl, textEl);
 }
 
 function normalizeIncludeLiteral(value: string): string {
@@ -411,20 +369,6 @@ async function syncIncludeGraphToWorker(state: RuntimeState): Promise<void> {
   }
 }
 
-function toVirtualFileEntry(file: VirtualWorkspaceFile): ViewerV2Manifest["files"][number] {
-  const lineCount = Math.max(1, String(file.source || "").split(/\r?\n/).length);
-  return {
-    fileId: file.fileId,
-    fileKey: file.fileId.replace(/[^A-Za-z0-9_-]/g, "_"),
-    displayPath: file.path,
-    language: file.language,
-    lineCount,
-    symbolCount: 0,
-    outlineCount: 0,
-    includesCount: 0,
-    filePath: "",
-  };
-}
 
 function syncEditorZoomUi(state: RuntimeState): void {
   state.layout.zoomValueEl.textContent = `${state.codeZoomPercent}%`;
@@ -758,7 +702,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     resolvePreprocessSnapshotVerifyDebugEnabled,
     isLsRequestCancelledError,
   });
-  highlightControllerByState.set(state, highlightController);
   traceRuntime("bootstrap", "controller-created", {
     controller: "highlight-preprocess",
   });
@@ -816,7 +759,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     controller: "workbench",
   });
   modelLifecycleController = createModelLifecycleController(state, {
-    text,
     setStatus,
     documentSource: documentSourceController,
     syncDocumentToWorkerTarget: (target, fileId, options) =>
@@ -849,7 +791,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       isEditWorkspacePageActive: () => workbenchController.isEditWorkspacePageActive(),
     },
   });
-  editorDocumentControllerByState.set(state, editorDocumentController);
   traceRuntime("bootstrap", "controller-created", {
     controller: "editor-document",
   });

@@ -101,7 +101,7 @@ export function createMonacoProviderRegistry(
     return resolved;
   }
 
-  function tryGetModelFileId(model: any, providerId: string): string | null {
+  function tryGetModelFileId(model: any): string | null {
     try {
       return getModelFileId(state, model);
     } catch {
@@ -115,7 +115,7 @@ export function createMonacoProviderRegistry(
     for (const languageId of languageIds) {
       state.monaco.languages.registerDefinitionProvider(languageId, {
         provideDefinition: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
-          const fileId = tryGetModelFileId(model, "definition");
+          const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
           const locations = await deps.strictNavigation.resolveDefinitionLocationsAtPosition(model, fileId, position, {
             source: "provider-definition",
@@ -128,7 +128,7 @@ export function createMonacoProviderRegistry(
 
       state.monaco.languages.registerReferenceProvider(languageId, {
         provideReferences: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
-          const fileId = tryGetModelFileId(model, "references");
+          const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
           const locations = await deps.strictNavigation.resolveReferenceLocationsAtPosition(
             model,
@@ -145,7 +145,7 @@ export function createMonacoProviderRegistry(
 
       state.monaco.languages.registerHoverProvider(languageId, {
         provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
-          const fileId = tryGetModelFileId(model, "hover");
+          const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
           const start = await deps.highlight.beginProgressiveInteractiveAccuracy(fileId, "hover", token);
           if (!start.immediateDecision.proceed) {
@@ -235,7 +235,7 @@ export function createMonacoProviderRegistry(
       state.monaco.languages.registerCompletionItemProvider(languageId, {
         triggerCharacters: [".", ":", "[", "#", "_"],
         provideCompletionItems: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
-          const fileId = tryGetModelFileId(model, "completion");
+          const fileId = tryGetModelFileId(model);
           if (!fileId) return { suggestions: [] };
           if (!deps.workbench.isEditorEditableContext()) {
             const accuracy = await deps.highlight.ensureInteractiveAccuracyReady(fileId, "completion", token);
@@ -340,7 +340,7 @@ export function createMonacoProviderRegistry(
         signatureHelpTriggerCharacters: ["(", ","],
         signatureHelpRetriggerCharacters: [","],
         provideSignatureHelp: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
-          const fileId = tryGetModelFileId(model, "signature-help");
+          const fileId = tryGetModelFileId(model);
           if (!fileId) return { value: null, dispose: () => {} };
           const start = await deps.highlight.beginProgressiveInteractiveAccuracy(fileId, "signature", token);
           if (!start.immediateDecision.proceed) {
@@ -439,7 +439,7 @@ export function createMonacoProviderRegistry(
 
       state.monaco.languages.registerDocumentSymbolProvider(languageId, {
         provideDocumentSymbols: async (model: any) => {
-          const fileId = tryGetModelFileId(model, "document-symbols");
+          const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
           const symbols = await state.lsClient.request("getDocumentSymbols", { fileId });
           return symbols.map((item: ViewerV2OutlineItem) => ({
@@ -473,7 +473,7 @@ export function createMonacoProviderRegistry(
         }),
         onDidChange: state.semanticTokensDidChange.event,
         provideDocumentSemanticTokens: async (model: any, _lastResultId: any, token: MonacoCancellationTokenLike) => {
-          const fileId = tryGetModelFileId(model, "semantic-tokens");
+          const fileId = tryGetModelFileId(model);
           if (!fileId) {
             return { data: new Uint32Array() };
           }

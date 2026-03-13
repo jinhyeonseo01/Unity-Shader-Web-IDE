@@ -29,7 +29,6 @@ import {
   type LoadedChunkResult,
   type SymbolHydrationCheckpointPhase,
   type ViewerV2LoadedProjectSymbols,
-  type ViewerV2SymbolLoadFailureKind,
   type ViewerV2SymbolLoadMessages,
   type ViewerV2SymbolLoadProgress,
   ViewerV2SymbolLoadError,

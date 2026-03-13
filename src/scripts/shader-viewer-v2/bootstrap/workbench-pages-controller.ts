@@ -5,7 +5,6 @@ import type { WorkbenchSessionSnapshotV1 } from "../state/session-storage";
 import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
 import type {
   WorkspaceRuntimeController,
-  WorkspaceRuntimeSyncOptions,
 } from "./workspace-runtime-controller";
 import {
   createWorkbenchPagesActionsController,

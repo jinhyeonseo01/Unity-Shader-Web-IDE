@@ -21,7 +21,6 @@ import {
 } from "../state/workbench-state";
 import type { ViewerV2TabCursor } from "../state/session-storage";
 import {
-  createInitialVirtualWorkspaceState,
   type VirtualWorkspaceState,
 } from "../state/virtual-workspace-state";
 import type { VirtualWorkspaceEntryKey } from "../state/workspace-selection-state";

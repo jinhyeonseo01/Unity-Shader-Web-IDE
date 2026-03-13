@@ -4,7 +4,6 @@ import {
   resolveAnalysisBridgeOverlaySignature,
 } from "./analysis-context-bridge";
 import {
-  createDefaultAnalysisBridgeSettings,
   isAnalysisBridgeSettingsEmpty,
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";

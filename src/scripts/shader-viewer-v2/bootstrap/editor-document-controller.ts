@@ -23,7 +23,6 @@ import {
   getLiveModelForFile,
   getModelFileId,
   getTrackedModelFileIds,
-  getTrackedModelVersion,
 } from "./model-registry";
 
 type TextFn = (

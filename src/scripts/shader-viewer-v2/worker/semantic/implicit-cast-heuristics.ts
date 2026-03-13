@@ -57,11 +57,6 @@ function shapesMatch(left: NumericTypeInfo, right: NumericTypeInfo): boolean {
   return left.rows === right.rows && left.cols === right.cols;
 }
 
-function canBroadcastScalarShape(left: NumericTypeInfo, right: NumericTypeInfo): boolean {
-  if (left.family === "bool" || right.family === "bool") return false;
-  return mergeShapes(left, right) !== null;
-}
-
 export type TypeCompatibilityScore = {
   strongMismatch: 0 | 1;
   unknownEvidence: 0 | 1;

@@ -11,19 +11,13 @@ import {
   traverseGraph,
   type GraphFileType,
   type BuildRadialLayoutOptions,
-  type GraphModel,
   type GraphTraversalResult,
   type PositionedNode,
-  type RadialLayoutVersion,
-  type RootRelevanceScore,
-  type TraverseGraphMode,
-  type TraversedEdge,
 } from "./reference-graph-core";
 import {
   createForceSimulation,
   setForceHeat,
   stepForceSimulation,
-  type ForceSimulation,
   type ForceStepContext,
 } from "./reference-graph-force";
 import type {
@@ -31,11 +25,9 @@ import type {
   ReferenceGraphManifest,
   ReferenceGraphShaderPassRange,
 } from "./types";
-import type { ReferenceGraphLocale } from "./i18n";
 import type {
   GraphRuntimeState,
   GraphSectorContext,
-  MountedRefGraphLayout,
   NodeOffset,
   TouchPinchState,
   TouchPointerState,
@@ -51,11 +43,7 @@ const MIN_VIEW_SCALE = 0.3;
 const MAX_VIEW_SCALE = 2.5;
 const NODE_DRAG_MOVE_THRESHOLD_PX = 12;
 const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
-const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
-const TOUCH_LONG_PRESS_MS = 480;
-const TOUCH_LONG_PRESS_MOVE_THRESHOLD_PX = 10;
 const TOUCH_PINCH_MIN_DISTANCE_PX = 14;
-const TOUCH_CONTEXT_CLICK_SUPPRESS_MS = 560;
 const MIN_SIMULATION_ACTIVE_FPS = 5;
 const MAX_SIMULATION_ACTIVE_FPS = 45;
 const SIMULATION_IDLE_FPS_RATIO = 0.45;
@@ -68,9 +56,6 @@ const SIMULATION_SETTLE_ENERGY = 0.05;
 const SIMULATION_SETTLE_ALPHA = 0.115;
 const LAYOUT_TRANSITION_DURATION_MS = 220;
 const SHARED_SECTOR_ID = "__shared__";
-const WORLD_GRID_EXTENT = 120000;
-const WORLD_GRID_MINOR_STEP = 55;
-const WORLD_GRID_MAJOR_STEP = WORLD_GRID_MINOR_STEP * 10;
 const ZERO_OFFSET: NodeOffset = { x: 0, y: 0 };
 
 function copyNodeOffsets(source: Map<string, NodeOffset>): Map<string, NodeOffset> {

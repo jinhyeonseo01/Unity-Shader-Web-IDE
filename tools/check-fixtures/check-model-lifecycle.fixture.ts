@@ -146,7 +146,6 @@ async function main() {
   });
   lifecycleState.modelState.fileIdByUri.set(String(canonicalModel.uri), wrongFileId);
   const lifecycle = createModelLifecycleController(lifecycleState, {
-    text: () => "",
     setStatus: () => {},
     documentSource: {
       loadFilePayload: async () => {
