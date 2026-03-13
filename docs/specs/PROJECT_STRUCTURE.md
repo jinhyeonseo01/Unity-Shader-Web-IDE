@@ -79,52 +79,56 @@ This document keeps only the information needed to understand project architectu
 
 - Main bootstrap: `src/scripts/shader-viewer-v2/bootstrap.ts`
 - Bootstrap support modules:
-  - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/routing-locale.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/routing-help-docs.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/settings-editor.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/settings-highlight.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/settings-analysis-bridge.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-types.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-factories.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-include-literals.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-analyzer.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-candidates.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-actions.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-selection-context.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/semantic-token-encoding.ts`
-  - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
-  - `src/scripts/shader-viewer-v2/state/session-storage.ts`
-  - `src/scripts/shader-viewer-v2/state/workbench-session.ts`
+  - foundation and startup:
+    - `src/scripts/shader-viewer-v2/bootstrap/constants.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/routing.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/routing-locale.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/routing-help-docs.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/settings.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/settings-editor.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/settings-highlight.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/settings-analysis-bridge.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/analysis-bridge-settings.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/runtime-state.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-types.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-factories.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/runtime-state-include-literals.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/worker-clients.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/quick-start.ts`
+  - highlight, preprocess, and bridge:
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-analyzer.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-preprocess-ui-macros.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/highlight-macro-state.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-analysis-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/strict-navigation-readiness.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-candidates.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/analysis-context-bridge-derive.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/semantic-token-encoding.ts`
+  - document, model, and Monaco integration:
+    - `src/scripts/shader-viewer-v2/bootstrap/document-source-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/model-lifecycle-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/model-registry.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/editor-document-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/monaco-registration-controller.ts`
+  - workbench and workspace:
+    - `src/scripts/shader-viewer-v2/bootstrap/workbench-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-session.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-surface.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workbench-pages-actions.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-controller.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-selection-context.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-sync.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-transfer.ts`
+    - `src/scripts/shader-viewer-v2/bootstrap/workspace-runtime-mutations.ts`
+- `src/scripts/shader-viewer-v2/state/session-storage.ts`
+- `src/scripts/shader-viewer-v2/state/workbench-session.ts`
 - Index page modules:
   - `src/scripts/shader-viewer-v2/index/symbol-index-model.ts`
   - `src/scripts/shader-viewer-v2/ui/symbol-index-page.ts`
@@ -152,13 +156,14 @@ This document keeps only the information needed to understand project architectu
 - Data root: `book/public/generated/<version>/viewer-v2/**`
 - Worker entry: `src/scripts/shader-viewer-v2/worker/ls-worker.ts`
 - Worker support modules:
-  - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
-  - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
-  - `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts`
-  - `src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts`
-  - `src/scripts/shader-viewer-v2/worker/worker-document-shared.ts`
-  - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
-  - semantic/request-context support:
+  - orchestration and document state:
+    - `src/scripts/shader-viewer-v2/worker/ls-worker-router.ts`
+    - `src/scripts/shader-viewer-v2/worker/document-store-controller.ts`
+    - `src/scripts/shader-viewer-v2/worker/diagnostics-controller.ts`
+    - `src/scripts/shader-viewer-v2/worker/highlight-analysis-progress.ts`
+    - `src/scripts/shader-viewer-v2/worker/worker-document-shared.ts`
+    - `src/scripts/shader-viewer-v2/worker/precise-analysis-worker.ts`
+  - semantic core:
     - `src/scripts/shader-viewer-v2/worker/semantic/request-context.ts`
     - `src/scripts/shader-viewer-v2/worker/semantic/merged-semantic-context.ts`
     - `src/scripts/shader-viewer-v2/worker/semantic/intellisense-context.ts`
@@ -173,7 +178,7 @@ This document keeps only the information needed to understand project architectu
     - `src/scripts/shader-viewer-v2/worker/preprocess/directive-program-cache.ts`
     - `src/scripts/shader-viewer-v2/worker/preprocess/define-table.ts`
     - `src/scripts/shader-viewer-v2/worker/preprocess/directive-evaluator.ts`
-  - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
+    - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
     - `src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts`
 - Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...`, `/zh/...`, `/ja/...` variants)
 - Canonical public IDE route family is `/ide*` only.

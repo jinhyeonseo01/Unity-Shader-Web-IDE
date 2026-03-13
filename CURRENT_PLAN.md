@@ -81,6 +81,10 @@ status: ready
   - visible staged semantic-token packages are now hardened against project reconfigure drift:
     - `PreparedVisiblePreprocessPresentation` now carries `projectConfigEpoch`
     - Monaco prepared-token consumption must reject staged visible packages once `projectConfigEpoch` changes before they are consumed, so weaker pre-hydration semantic tokens cannot survive a later project-symbol/config refresh
+- Canonical runtime specs are now reorganized around the recent runtime ownership boundaries instead of pure changelog accumulation:
+  - `INTELLISENSE_V2_SPEC.md` now gives visible current-file presentation its own runtime-flow subsection and groups highlighting rules by `settings/truth selection`, `shared semantic core`, `semantic-token policy`, and `diagnostics/range consumers`
+  - `PREPROCESS_TRUTH_SPEC.md` now separates visible presentation ownership from raw preprocess execution and names the shared semantic core explicitly
+  - `PROJECT_STRUCTURE.md` now groups `bootstrap/**` and worker modules by ownership area instead of one long flat list
 - Standalone `.hlsl` host/pass bridge tranche is now landed through the existing overlay contract:
   - highlight settings popover is now split into `일반` and `분석기` tabs
   - the session-initial detailed-settings default now opens on `분석기`, while later reopen still preserves the user's current in-memory tab selection and `설정 초기화` returns to `분석기`

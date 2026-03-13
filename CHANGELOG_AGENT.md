@@ -5,6 +5,11 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-13
 
+- Performed one spec-optimization pass before the next backlog tranche so the recent runtime work is documented as stable ownership/flow rules instead of append-only change notes:
+  - `INTELLISENSE_V2_SPEC.md` now gives visible current-file preprocess presentation its own runtime-flow subsection and rewrites the highlighting chapter around `settings/truth selection`, `shared semantic core`, `semantic-token policy`, `diagnostics/range consumers`, and ordered subheadings
+  - `PREPROCESS_TRUTH_SPEC.md` now names visible presentation ownership and the shared semantic core explicitly, so staged current-file commits and semantic-token/diagnostics parity are documented once in the right place instead of being repeated across trigger sections
+  - `PROJECT_STRUCTURE.md` now groups `bootstrap/**` and worker modules by ownership area (`foundation`, `highlight/preprocess`, `document/model`, `workbench/workspace`, `semantic core`, `parser`, `preprocess`) instead of keeping one long flat module list
+
 - Performed one structural cleanup pass across the recent semantic-highlighting and visible-presentation work so the new behavior stays on shared helper ownership instead of drifting back into controller/provider inline logic:
   - added `bootstrap/preprocess-presentation-state.ts` to own visible-presentation state transitions and prepared semantic-token consumption guards, and updated `preprocess-presentation-controller.ts` plus `monaco-provider-registry.ts` to reuse that single epoch/project-config validation path
   - added `worker/semantic/merged-semantic-context.ts` to own merged type/macro truth assembly, and updated `worker/semantic/request-context.ts` to delegate overlay/direct-macro merge policy there instead of keeping a large inlined getter body

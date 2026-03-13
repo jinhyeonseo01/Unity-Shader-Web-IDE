@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-13
-spec_version: 67
+spec_version: 68
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -316,7 +316,27 @@ flowchart LR
    - once an `analysisKey` discovers those exact-missing required targets, later same-key warm-ups stage through `direct + augment` rather than falling back to a file-wide sticky `full-closure` mode
    - only the current visible file receives a staged presentation commit on apply; hidden files update semantic state silently and wait for a later visible activation epoch
 
-#### 3.2.3 Live Document Update Sequence
+#### 3.2.3 Visible Current-File Presentation Contract
+
+1. `preprocess-presentation-controller.ts` is the sole owner of visible current-file preprocess presentation commits.
+2. Visible activation must enter through `editor-document-controller.openFile(...) -> preprocess-analysis-controller.handleActiveFileChanged(...) -> preprocess-presentation-controller.activateVisibleFile(...)`.
+   - `model-lifecycle-controller` model-change listeners stay bookkeeping-only and must not start highlight/preprocess presentation work on their own.
+3. Visible staged commits are accepted only on the current presentation identity:
+   - `fileId`
+   - `analysisKey`
+   - `docVersion`
+   - `presentationEpoch`
+   - `projectConfigEpoch` for semantic-token packages
+4. Commit-on-ready is the visible-file rule:
+   - if the visible file already has a guaranteed strict follow-up, incomplete precise repaint may stay deferred
+   - semantic tokens and inactive ranges should then be staged together and committed as one visible transition
+   - stale staged packages must be dropped instead of partially repainting the wrong visible epoch
+5. Diagnostics are not a visible preprocess presentation owner:
+   - diagnostics listeners publish markers only
+   - current-file inactive-range repaint must still flow through `preprocess-presentation-controller.ts`
+   - hidden/non-current file precise applies remain semantic-state updates only until a later visible activation epoch
+
+#### 3.2.4 Live Document Update Sequence
 
 1. Live Monaco edits call `handleLiveModelContentChanged(...)`, which marks the file `stale`, clears inactive-range and semantic-token caches, and debounces the actual worker update.
 2. `sendDocumentUpdate(...)` captures the live Monaco snapshot, persists the current source, mirrors virtual-workspace edits back into workspace state when applicable, rebuilds virtual include edges, and resyncs the include graph before worker fan-out.
@@ -324,13 +344,12 @@ flowchart LR
 4. After worker sync completes, `highlight.handleDocumentUpdated(...)` invalidates precise readiness/overlay readiness and may queue a new background precise warm-up for the active file.
 5. Semantic-token invalidation is explicit: background precise apply and highlight-mode/macro sync paths must clear the relevant semantic-token cache entries and fire the Monaco semantic-token provider `onDidChange` event instead of relying on lexical retokenize alone.
    - the same rule applies to non-current files: if a background precise apply lands for a hidden file, its per-file semantic-token cache entry must still be invalidated so a later tab/file switch cannot fall back to stale fast tokens before its recompute finishes
-6. Diagnostics publication is not a current-file preprocess presentation owner:
+6. Visible current-file repaint still follows the presentation-owner rule in `3.2.3`:
    - diagnostics listeners publish markers only
-   - current-file inactive-range repaint must flow only through `preprocess-presentation-controller`
    - diagnostics must not trigger an intermediate inactive-range refresh during a deferred visible follow-up window
 7. Monaco-originated reads are snapshot-first: live interactive requests must use current Monaco source, while static payload fallback remains only for unopened or dependent-file sync paths.
 
-#### 3.2.4 Interactive Accuracy Readiness Sequence
+#### 3.2.5 Interactive Accuracy Readiness Sequence
 
 1. `preprocess-analysis-controller.beginProgressiveInteractiveAccuracy(...)` is the progressive routing gate for hover, completion, and signature help.
 2. `preprocess-analysis-controller.ensureInteractiveAccuracyReady(...)` remains the blocking/one-shot routing gate for generic definition/reference callers, and is still the fallback one-shot path for completion outside editable context.
@@ -365,7 +384,7 @@ flowchart LR
    - non-current, non-visible overlay files still update interactive-worker semantic state and overlay coverage
    - diagnostics publish plus semantic-token/inactive-range refresh remain reserved for the current or otherwise visible file
 
-#### 3.2.5 Interactive Request/Response Flow
+#### 3.2.6 Interactive Request/Response Flow
 
 1. Hover/completion/signature help first ask `beginProgressiveInteractiveAccuracy(...)` for:
    - `immediateDecision`
@@ -883,134 +902,115 @@ Additional internal notification payload contracts:
 
 ## 10. Highlighting Policy
 
-- Lexical-first baseline for keywords/types/intrinsics/directives.
-- Semantic tokens only for reliable identifier categories (decl/use/member/call).
-- `#define` macro declarations remain lexical-highlighted, and indexed macro use-sites (for example `CBUFFER_START`) are semantic-highlighted as `macro`.
-- Preprocessor declaration directives stay lexical-only; conditional directives (`#if/#elif/#ifdef/#ifndef`) may apply semantic `macro` to known macro identifiers and to unresolved UPPER_SNAKE_CASE macro-like identifiers (highlight-only fallback).
-- Semantic `inactive` modifier remains emitted from preprocessor branch analysis.
-- Highlight settings split preprocess precision from visual dimming:
-  - `preciseBranchTracking` defaults to `false` and selects the fast local preprocess path
-  - when `preciseBranchTracking=false`, branch-sensitive highlight/diagnostics use document-local preprocess truth (`preprocessHlslSource`) and no highlight-analysis popup/progress path is used
-  - when `preciseBranchTracking=true`, branch-sensitive highlight/diagnostics use include-aware composite preprocess truth (`preprocessHlslSourceComposite`)
-  - visual dimming controls remain independent of precision mode and consume whichever branch-truth source is currently selected
-  - semantic dimming toggle (`비활성 전처리 및 동작 흐리게 표시`) controls semantic `inactive` token coloration only
-  - branch-range dimming toggle (`비활성 브랜치 구간 흐리게 표시`) controls Monaco range decorations for inactive lines/regions
-- IDE highlight settings also expose session-scoped external macro controls:
-  - the toolbar entry is now a right-docked `상세 설정` button instead of a left-group highlight-only control, so general options and analyzer bridge controls share one settings surface without competing with the file/tab navigation area
-  - the popover keeps the `분석기` / `일반` tab split, with `일반` rendered on the right, and analyzer-specific bridge controls plus macro preset/manual controls must remain confined to the `분석기` tab
-  - inside `분석기`, `Host .shader` stays first and analyzer-scoped macro controls live beneath the manual supplement file panel so host bridge selection and macro context remain one continuous flow
-  - the popover itself must stay inside the browser viewport height; the panel body scrolls internally instead of letting the overall dialog exceed the visible editor area
-  - preprocess-related controls are grouped under a dedicated `정확도 향상 모드` panel, with a master `정확도 향상 모드` toggle in the panel header
-  - the same group also exposes `백그라운드 정밀 준비`, enabled by default and persisted through `localStorage`; it controls whether active-file precise warm-up should start automatically after file open/edit
-  - the two dimming toggles remain indented child options beneath the preprocess group
-  - the same panel exposes a cache-clear action for highlight analysis; it must clear persisted precise preprocess snapshots plus in-memory highlight-analysis caches, and the next precise analysis may take several seconds
-  - precise branch tracking enable/disable is session-scoped and should persist through `sessionStorage` only, so a full tab close resets it to the default-on baseline
-  - inactive semantic dimming and inactive branch-range dimming persist through `localStorage`, default to `on`, and should keep their stored `on/off` state even when precise tracking is off
-  - when precise tracking is off, those two dimming toggles become visually suspended: the stored setting remains visible, but effective runtime behavior is forced off until precise tracking is re-enabled
+Lexical presentation is still the baseline, but semantic highlighting, diagnostics, preprocess truth, and visible current-file presentation must now stay aligned through one shared runtime model instead of feature-specific ad-hoc rules.
+
+### 10.1 Highlight Settings and Preprocess Truth Selection
+
+- Lexical-first baseline remains the default for keywords, intrinsics, directives, and other non-identifier classes.
+- Semantic tokens should promote only reliable identifier classes on top of that baseline.
+- `#define` macro declarations remain lexical-highlighted, while indexed macro use-sites (for example `CBUFFER_START`) may be emitted as semantic `macro`.
+- Conditional directives (`#if/#elif/#ifdef/#ifndef`) may apply semantic `macro` to known macro identifiers and unresolved `UPPER_SNAKE_CASE` macro-like identifiers as a highlight-only fallback.
+- Semantic `inactive` remains the worker-owned branch-analysis modifier.
+- Highlight settings split preprocess truth selection from visual dimming:
+  - `preciseBranchTracking=false` selects fast local preprocess truth with no include-aware progress path
+  - `preciseBranchTracking=true` selects include-aware composite preprocess truth
+  - semantic dimming and branch-range dimming remain separate visual consumers of the currently selected truth
+  - `preciseBranchTracking` persistence is session-scoped through `sessionStorage`
+  - dimming toggles persist through `localStorage` and keep their stored state even when precision is temporarily disabled
+- The right-docked `상세 설정` popover remains the single settings surface for general preprocess controls and analyzer bridge controls:
+  - top-level tabs stay `분석기` and `일반`, with session-initial default `분석기`
+  - analyzer host/pass bridge controls remain above analyzer macro controls so host selection and macro context stay one flow
+  - the panel body scrolls internally; the popover must not exceed the viewport height
+  - the preprocess group exposes `정확도 향상 모드`, `백그라운드 정밀 준비`, the two dimming toggles, and the highlight-cache clear action
+  - user-triggered precision/macro syncs keep the popover mounted but disable controls while reusing the shared owner-scoped loading popup stack
+  - if the popup becomes visible, the cumulative analysis-step counter should render immediately from `0`
+- Analyzer macro controls remain exact flat external macro sets:
   - default preset is `lit-default`
-  - `baseline-none` remains available as an explicit opt-out preset that injects no external macros
-  - `lit-default` is a richer opaque URP Lit learning preset built on the engine baseline plus `INSTANCING_ON`, `_MAIN_LIGHT_SHADOWS_CASCADE`, `_SHADOWS_SOFT`, `_ADDITIONAL_LIGHTS`, `_ADDITIONAL_LIGHT_SHADOWS`, `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`
-  - built-in presets are exact flat macro sets with no implicit dependency resolution
-  - built-in macro groups should cover the main Unity/URP external keyword families used in learning workflows, including:
-    - forward/cluster lighting and decal/DBuffer variants
-    - GI, lightmap, probe-volume, and reflection-probe variants
-    - root instancing/XR tokens, render-pass, motion-vector, and debug/editor variant flags
-    - current Unity 6 / URP learning workflows such as `_REFLECTION_PROBE_ATLAS`, `_CASTING_PUNCTUAL_LIGHT_SHADOW`, `_SPECGLOSSMAP`, `SHADER_API_MOBILE`, and `SHADER_API_GLES30`
+  - `baseline-none` remains the explicit zero-macro opt-out
+  - built-in presets do not perform implicit dependency expansion
   - JSON export/import persists the enabled set plus saved custom macros through `localStorage`
-- Worker preprocessor state must treat enabled external macros as initial define state for open documents, before file-local `#define/#undef` mutations and include-driven mutations are applied.
-- Worker highlight-analysis mode must switch preprocess truth source explicitly:
-  - fast mode: local/document-only preprocess with no include-derived define propagation and no progress reporting
-  - precise mode: include-aware composite preprocess with progress reporting and include-derived define propagation
-  - precise mode may restore a persisted composite preprocess snapshot from `IndexedDB`, but only for generated non-virtual files, only on exact fingerprint match, and only after the worker confirms full reachable include source coverage for that request
-- Worker preprocess truth must keep conditional directive-line state, derived active define membership, and selected conditional macro variants aligned:
-  - a taken `#elif defined(...)` line must not stay visually `inactive` while its body is active
-  - nested derived defines such as `MAIN_LIGHT_CALCULATE_SHADOWS`, `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR`, `ADDITIONAL_LIGHT_CALCULATE_SHADOWS`, `SAMPLE_SHADOWMASK`, and `CALCULATE_BAKED_SHADOWS` should be visible through the active define table once their guarded branch is taken
-- Include-aware branch analysis must evaluate the active file against worker-available/preloaded reachable include sources only when precise tracking is enabled, so include-derived defines can affect downstream conditional lines in the consumer file.
-- When precise tracking is already enabled from persisted settings, the first active-file open after mount and later active-file switches should proactively warm the current file through the precise include-aware path instead of waiting for the next interactive precise attempt.
-- File-level readiness must be explicit on the main thread:
-  - `fast-ready`
-  - `precise-pending`
-  - `precise-ready`
-  - `stale`
-- In precise mode, F12 / Find References should prefer short user-visible waiting over wrong targets:
-  - if the active file is not `precise-ready`, the request is promoted to a user-blocking precise-preprocess task
-  - the shared loading popup should switch to an accurate-navigation copy while waiting
-  - before the precise snapshot is applied, the main thread should synchronize the latest active-document snapshot into the interactive worker so version/source-hash checks cannot silently reject the precise apply step
-  - the interactive worker must validate precise snapshot apply against the live document source hash, not parser-specific AST/router hashes, so ShaderLab host files and plain HLSL files follow the same readiness rule
-  - navigation continues only after the interactive worker has applied the root precise snapshot, any required query-shaped overlay targets have been primed, or the request is canceled
-  - hover, completion, and signature help should use the same precise attempt silently first, then fall back to fast results with `analysisRoute`, `isFallback`, and `fallbackReason` metadata when readiness fails
-  - current precision guarantees stop at the active live document plus any reachable files rematerialized through the requested interactive overlay subset; project index symbols outside that live overlay still rely on persisted index `branchState`
-- Newly opened files should not wait for precise include-aware branch analysis before becoming visible:
-  - initial `openDocument` indexing for file-open and include-preload paths may use a fast/local preprocess path even when precise tracking is enabled
-  - the active file then restores precise include-aware truth through a follow-up background precise snapshot compute/apply cycle running behind the already-mounted model
-  - this preserves immediate file-open/scroll responsiveness while keeping the eventual branch-truth contract unchanged once warm-up completes
-- `getMacroControlCatalog(fileId)` should return a hybrid current-context macro list:
-  - active `.shader` file: extract `#pragma multi_compile*`, `#pragma shader_feature*`, and `.shader` `#define NAME`
-  - active `.hlsl` / `.compute` file: extract the same macro candidates from currently open dependent `.shader` hosts only
-  - known `#include_with_pragmas` helper keyword sources (for example `ProbeVolumeVariants.hlsl`, `RenderingLayers.hlsl`, `DOTS.hlsl`, `FoveatedRenderingKeywords.hlsl`, and forward-plus compatibility helpers) should also contribute context macros
-  - pure local `.hlsl` `#define` declarations are not listed as macro-control candidates
-- External macro state must be shared across branch evaluation, conditional-directive macro highlighting, inactive-branch dimming, and undefined-symbol suppression so those surfaces cannot drift inside the currently selected highlight-analysis mode.
-- Branch-range dimming must consume the same currently selected preprocess truth as semantic inactive dimming, but remain a separate main-thread range-decoration layer so lexical tokens and unresolved call-like identifiers inside inactive regions can also appear muted.
-- Use `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` as the companion canonical document for the deeper preprocessor truth model instead of duplicating a second independent flow explanation here.
-- User-triggered highlight-analysis syncs triggered by precision-mode enable/disable, preset apply, per-macro toggle, or macro import should:
-  - keep the popover mounted but disable its interactive controls while busy
-  - reuse the standard loading popup immediately so settings actions always provide visible progress feedback
-  - show animated loading feedback, and add a throttled recursive include-visit count while precise-mode recompute is visible
-  - when the highlight-analysis popup is visible, the cumulative analysis-step counter should render immediately from `0` instead of hiding the progress line until the first worker progress event arrives
-  - the displayed count is cumulative across main-thread include preload work and worker-side recursive include visits during the same busy session, so it should continue increasing instead of resetting per file
-  - use the owner-scoped shared popup stack so preprocess-analysis cards can coexist with project-symbol hydration cards instead of racing for a singleton popup
-  - restore the normal toolbar status once the sync completes
-- Known macro candidate sets for semantic/diagnostics should merge include-reachable macro symbols with active preprocessor define states from current/open include documents.
-- Semantic token and diagnostics type/macro truth must use one merged semantic context layered from:
+  - `getMacroControlCatalog(fileId)` stays hybrid current-context input only:
+    - active `.shader`: `#pragma multi_compile*`, `#pragma shader_feature*`, and `.shader` `#define NAME`
+    - active `.hlsl` / `.compute`: only currently open dependent `.shader` hosts
+    - known `#include_with_pragmas` helper keyword sources may also contribute context macros
+    - pure local `.hlsl` `#define` declarations are not macro-control candidates
+- Worker preprocess state must treat enabled external macros as initial define state before file-local or include-driven mutations.
+
+### 10.2 Shared Semantic Core
+
+- Semantic tokens, diagnostics, and interactive queries must share the same worker semantic substrate:
+  - request context
+  - symbol visibility / bridge visibility
+  - preprocess truth
+  - applied analysis overlay
+  - primary-target resolution
+- Type/macro truth must come from one merged semantic context layered from:
   - current/open reachable documents
   - project-domain symbols
   - applied analysis-overlay reachable files and overlay documents/symbols
   - current preprocess active defines
   - external macro settings
   - bridge overlay `extraMacros`
-- `worker/semantic/merged-semantic-context.ts` owns that merged type/macro truth assembly so request-context, diagnostics, and semantic-token policy reuse one merge path instead of re-inlining overlay/direct-macro combination rules.
-- Semantic tokens should share the worker semantic core with hover/F12 (request context, primary-target resolution, symbol visibility, preprocess truth, applied overlay) but must stay on a separate execution policy:
+- `worker/semantic/merged-semantic-context.ts` is the canonical owner of that merge policy.
+- External macro state must stay shared across branch evaluation, conditional-directive macro highlighting, inactive-branch dimming, diagnostics, and undefined-symbol suppression.
+- Include-aware branch analysis stays worker-owned:
+  - conditional directive-line state, active define membership, and selected conditional macro variants must remain aligned
+  - include-derived define cases must still converge through preprocess truth, not through semantic-token-only heuristics
+- Use [PREPROCESS_TRUTH_SPEC.md](d:/Files/_Projects/_Github%20IOs/Learning-Modern-Unity-Shaders/docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md) as the canonical companion for the deeper preprocessor truth model instead of duplicating evaluator flow here.
+
+### 10.3 Semantic Token Policy
+
+- Semantic tokens share the worker semantic core with hover/F12, but they keep a separate execution policy:
   - no strict readiness gate
   - no bridge safe-query fallback
   - no retry/replay escalation
   - no extra worker round-trip beyond the current committed state
-- No semantic token override in comments.
-- Comment context suppresses hover/completion/definition/reference/signature.
-- Semantic token resolver must use the same include-reachable symbol visibility model as definition/completion (type/macro/function sets filtered by include graph reachability).
-- Semantic token overlays must skip comment/string positions via lexical-context guard (no identifier semantic coloring in masked comment/string spans).
-- Identifier usage token classes (`function`/`parameter`/`variable`/`property`/`type`/`macro`) should prefer binding-resolution results so highlight categories track symbol resolution behavior.
-- Type-position semantic tokens should reuse the worker's shared primary-target resolution path when possible, so hover/F12-visible struct/type winners can also promote the same identifier to `struct` / `type` coloring instead of falling back to name-only heuristics.
-- Call-like identifiers must follow promotion-only classification: unresolved call-sites should not be downgraded to non-function semantic classes (keep lexical baseline).
-- If call-overload resolution fails but definition-resolution still yields callable symbols at that token position, semantic highlighting should still promote the token as `function`.
-- Type-name fallback overlays should be low-priority and preserve struct-class tokens (`struct` preferred over generic `type` when both apply).
-- Semantic token hybrid-aggressive policy is intentional:
+- Comment/string masking rules remain strict:
+  - no semantic-token override in comments
+  - semantic-token overlays must skip masked comment/string spans
+  - hover/completion/definition/reference/signature remain suppressed in comment context
+- Semantic-token classification stays hybrid-aggressive by intent:
   - `type` / `struct` positions may use stronger fallback from merged semantic type truth
-  - conditional directive identifiers may use merged macro truth and then `UPPER_SNAKE_CASE` heuristic fallback
+  - conditional directive identifiers may use merged macro truth and then `UPPER_SNAKE_CASE` fallback
   - `function` / `variable` / `property` remain semantic-backed or binding-backed only
-- Semantic token resolver flow should be stage-based and deterministic: `scan -> declaration/use -> degraded(optional) -> macro -> resolved type-position -> type fallback -> binding overlays -> weighted merge`.
-- Semantic token conflict merge must key by token start position (`line + startCol`) and resolve conflicts by precedence first, then longer token length as tie-break.
-- Semantic token `definition` use entries must not be re-emitted as usage overlays (declaration-stage token is the single source for declaration highlight).
-- Conditional preprocessor directives must keep fallback identifier scanning (`#if/#elif/#ifdef/#ifndef`) so semantic macro highlighting survives parser token omissions.
-- Semantic token hot path should preprocess valid identifier tokens once per document request (single scan) and reuse that prefiltered token list for degraded/macro/type/binding classification passes.
-- Binding-resolution in semantic token classification should use the same request-context-backed resolver state as completion/definition/diagnostics so include reachability and per-name binding caches stay structurally aligned.
-- Main-thread semantic token provider should reject stale responses with `projectConfigEpoch + modelVersion` guards, and any staged prepared visible-current-file token package must also be rejected once `projectConfigEpoch` changes before it is consumed.
-- Main-thread interactive providers should thread Monaco cancellation tokens into the LS client, stop after preload/flush when the token is already canceled, and treat canceled/stale responses as empty/null fallbacks rather than warning paths.
-- Worker interactive providers/resolvers should support cooperative partial preemption through request checkpoints (`createQueryEngine`, context routing, candidate ranking, final payload mapping).
-- Document open/update paths remain synchronous and non-cancelable so the active file can parse, recompute diagnostics, and publish its latest snapshot immediately.
-- Diagnostics refresh is worker-owned and cache-backed:
-  - `openDocument` / `updateDocument` must recompute the active file immediately, then enqueue open dependents for background refresh.
-  - `configureProject` / `setIncludeGraph` must bump diagnostics project revision, mark open files dirty, and return without synchronous full-open-doc fan-out.
-  - Background diagnostics refresh should drain one queued file per macrotask turn to preserve interactive responsiveness.
-- `getDiagnostics` should read the latest cached diagnostics snapshot and only fall back to synchronous recompute when the snapshot is absent or invalidated.
-- Active-file inactive-branch range visuals are a separate main-thread decoration layer:
-  - main thread requests worker-computed inactive line ranges for the active file
-  - Monaco range decorations dim lexical/unresolved text in inactive preprocessor regions without replacing semantic `inactive` token behavior
-  - range-visual caches must invalidate on document updates, diagnostics republish for that file, and project/macro/highlight-analysis-mode changes
-- In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
-- For `.shader`/ShaderLab documents, semantic diagnostics run only on embedded HLSL block content ranges (host ShaderLab lines are excluded from HLSL undefined-symbol checks).
-- Macro invocation arguments are excluded from undefined-symbol diagnostics when the callee resolves to a known macro definition.
+- Resolver/classification rules:
+  - use include-reachable symbol visibility, not document-local-only lookup
+  - prefer binding-backed use-site classes where available
+  - reuse shared primary-target resolution for type-position promotion
+  - unresolved call-sites stay promotion-only and must not be downgraded to unrelated semantic classes
+  - if overload resolution fails but definition resolution still yields callable symbols, the token may still promote to `function`
+  - `struct` remains preferred over generic `type` when both fallback classes apply
+  - declaration-stage tokens remain the single source for declaration highlighting and must not be re-emitted as usage overlays
+- Resolver implementation constraints:
+  - flow remains deterministic: `scan -> declaration/use -> degraded(optional) -> macro -> resolved type-position -> type fallback -> binding overlays -> weighted merge`
+  - conflict merge keys by `line + startCol`, then resolves by precedence and longer-token tie-break
+  - conditional directive fallback identifier scanning stays enabled so parser token omissions do not drop semantic macro highlighting
+  - hot path should preprocess identifier tokens once per request and reuse that list for later classification passes
+  - binding-backed classification must keep using request-context-backed resolver state so semantic tokens, diagnostics, completion, and definition do not drift
+- Main-thread semantic-token consumption rules:
+  - provider responses must be rejected on stale `projectConfigEpoch + modelVersion`
+  - prepared visible-current-file semantic-token packages must also be rejected if `projectConfigEpoch` changed before consumption
 
-## 10.2 Performance Data Structures
+### 10.4 Diagnostics and Inactive-Range Consumers
+
+- Document open/update paths remain synchronous and non-cancelable so the active file can parse, recompute diagnostics, and publish immediately.
+- Diagnostics refresh stays worker-owned and cache-backed:
+  - `openDocument` / `updateDocument` recompute the active file immediately and enqueue open dependents for background refresh
+  - `configureProject` / `setIncludeGraph` bump the diagnostics project revision, mark open files dirty, and return without synchronous full-open-doc fan-out
+  - background diagnostics refresh drains one queued file per macrotask turn
+  - `getDiagnostics` reads the latest cached snapshot and only falls back to synchronous recompute when absent or invalidated
+- Active-file inactive-branch ranges remain a separate main-thread decoration layer:
+  - main thread requests worker-computed inactive ranges
+  - Monaco range decorations dim lexical/unresolved text without replacing semantic `inactive`
+  - range caches invalidate on document update, diagnostics republish for that file, and project/macro/highlight-analysis-mode changes
+- Diagnostics and inactive ranges must still obey the same preprocess truth and merged semantic context as semantic tokens.
+- In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
+- For `.shader` / ShaderLab documents, semantic diagnostics remain limited to embedded HLSL block ranges.
+- Macro invocation arguments remain excluded from undefined-symbol diagnostics when the callee resolves to a known macro definition.
+- Main-thread interactive providers should continue threading Monaco cancellation tokens into the LS client and treat canceled/stale responses as empty/null fallbacks instead of warning paths.
+- Worker interactive providers/resolvers should continue supporting cooperative partial preemption through request checkpoints.
+
+### 10.5 Performance Data Structures
 
 - `IndexStore` should maintain domain/global `symbolsByFileId` maps in addition to `symbolsByName` maps.
 - Include-reachable symbol-set builders (type/macro/function) should iterate by reachable file ids using file-index maps, not full-domain scans.
@@ -1032,7 +1032,7 @@ Additional internal notification payload contracts:
 - Index tab symbol search should use kind-bucketed candidate sets plus prefix-narrowing query cache to avoid full-entry rescans on every keystroke.
 - Index tab kind-select options should be cached and re-rendered only when the option set (or locale) changes, not on every search input event.
 
-## 10.1 Editor Context Menu Positioning
+### 10.6 Editor Context Menu Positioning
 
 - On Monaco editor right-click over code, cursor position must sync to clicked token position before context-menu actions run.
 - Cursor sync should be applied at right-button mouse-down timing (pre-contextmenu) and revalidated on context-menu open to avoid stale-position command contexts.

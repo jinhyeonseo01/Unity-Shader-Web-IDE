@@ -2,7 +2,7 @@
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
 updated: 2026-03-13
-spec_version: 23
+spec_version: 24
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -199,6 +199,27 @@ flowchart TD
 - `editor-document-controller.ts` is the integration boundary that opens files, captures live Monaco snapshots, and fans those snapshots out to worker document sync before preprocess consumers react to the update.
 - `model-lifecycle-controller.ts` editor model-change listeners are bookkeeping-only and must not own visible current-file preprocess activation.
 - `bootstrap.ts` remains a composition root only; preprocess runtime behavior should be documented against the controller surfaces above instead of treating the root bootstrap file as the consumer contract.
+
+### 5.2 Visible Presentation and Shared Semantic Consumers
+
+- Visible current-file preprocess presentation has one owner:
+  - `preprocess-presentation-controller.ts` starts visible-file epochs, stages semantic-token/inactive-range payloads, and commits them together
+  - `preprocess-presentation-state.ts` owns the shared acceptance/consume rules for staged visible packages
+- Visible staged commits are valid only on the current presentation identity:
+  - `fileId`
+  - `analysisKey`
+  - `docVersion`
+  - `presentationEpoch`
+  - `projectConfigEpoch` for staged semantic tokens
+- Diagnostics are not a current-file presentation owner:
+  - diagnostics listeners publish markers only
+  - current-file inactive-range repaint must still flow through the presentation controller
+  - deferred visible follow-up windows must not be broken by diagnostics-driven intermediate refresh
+- Semantic tokens, diagnostics, and inactive-range visuals must consume the same worker-owned preprocess truth.
+- Semantic tokens and diagnostics must also share the same merged semantic type/macro context layered on top of that preprocess truth.
+- That merged semantic context is semantic-core state only:
+  - it may enrich semantic tokens and diagnostics
+  - it must not trigger strict navigation gates, bridge safe-query fallback, or replay/retry orchestration
 
 ## 6. Fast Local Mode
 
@@ -540,15 +561,17 @@ sequenceDiagram
 - Diagnostics must consume the same selected preprocess truth as highlighting.
 - Inactive-line skipping and macro-related suppression must not drift from semantic/range inactive visuals.
 
-### 9.4 Query / Semantic Context
+### 9.4 Shared Semantic Core
 
-Known macro sets must merge:
-
-- schema/project macro symbols
-- include-reachable/open-document macro symbols
-- active preprocessor define membership
-
-This keeps macro highlighting and diagnostics aligned with actual preprocess truth.
+- Semantic tokens and diagnostics must share one merged semantic type/macro context on top of preprocess truth.
+- That merged context must include:
+  - schema/project macro and type symbols
+  - include-reachable/open-document macro and type symbols
+  - current active preprocessor define membership
+  - direct external macro state
+  - applied analysis overlay documents/symbols
+  - bridge overlay `extraMacros`
+- This keeps macro/type highlighting and diagnostics aligned with actual preprocess truth and the currently applied overlay.
 
 ## 10. Invariants
 
