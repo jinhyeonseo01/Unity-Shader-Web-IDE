@@ -108,6 +108,9 @@ const SOURCE_PATHS = [
   "src/scripts/reference-graph/reference-graph-controls.ts",
   "src/scripts/reference-graph/reference-graph-interactions.ts",
   "src/scripts/reference-graph/reference-graph-persisted-state.ts",
+  "tools/generate-shader-viewer-index-v2.mjs",
+  "tools/collect-unity-language-catalog.mjs",
+  "tools/checks/check-clean-deploy-generator.mjs",
 ];
 
 export async function runRuntimeContractChecks(repoRoot) {
@@ -303,6 +306,9 @@ export async function runRuntimeContractChecks(repoRoot) {
   const referenceGraphInteractionsSource = sources["src/scripts/reference-graph/reference-graph-interactions.ts"];
   const referenceGraphPersistedStateSource =
     sources["src/scripts/reference-graph/reference-graph-persisted-state.ts"];
+  const generatorSource = sources["tools/generate-shader-viewer-index-v2.mjs"];
+  const languageCatalogGeneratorSource = sources["tools/collect-unity-language-catalog.mjs"];
+  const cleanDeployGeneratorCheckSource = sources["tools/checks/check-clean-deploy-generator.mjs"];
 
   assert(
     contentConfigSource.includes('pattern: [')
@@ -997,6 +1003,28 @@ export async function runRuntimeContractChecks(repoRoot) {
       && !semanticTokenResolverSource.includes("safe-under-bridge-ambiguity")
       && !semanticTokenResolverSource.includes("strict-navigation-readiness"),
     "hover, definition, references, and type-position semantic tokens must keep using one shared primary-target selection path while semantic tokens stay off the strict bridge-navigation orchestration path and use request-local classification-session caching, shared identifier-query facts reuse, ordinary line+name binding/candidate helpers, and explicit phase checkpoints",
+  );
+
+  assert(
+    generatorSource.includes("loadBootstrapFilePayloadPlans(")
+      && generatorSource.includes("loadBootstrapDomainSymbols(")
+      && generatorSource.includes("loadBootstrapTableEntries({")
+      && generatorSource.includes("rebuildIncludeGraph(filePayloadPlans)")
+      && generatorSource.includes("refusing to publish empty viewer-v2 manifest")
+      && languageCatalogGeneratorSource.includes("outputRoot")
+      && cleanDeployGeneratorCheckSource.includes('viewer-v2", "builds')
+      && cleanDeployGeneratorCheckSource.includes("verifyVersion(tempGeneratedRoot, versionDir)")
+      && cleanDeployGeneratorCheckSource.includes("synthetic clean-deploy manifest is empty"),
+    "viewer-v2 generation must rebuild from flat bootstrap payloads, refuse empty manifest publish, and keep a synthetic clean-deploy regression check",
+  );
+
+  assertExcludesAll(
+    generatorSource,
+    [
+      "for (const file of sourceManifest.files || [])",
+      "includeGraph: Array.isArray(sourceManifest.includeGraph) ? sourceManifest.includeGraph : []",
+    ],
+    "viewer-v2 generator must not depend on live manifest files/includeGraph as the sole regeneration source",
   );
 
   assert(

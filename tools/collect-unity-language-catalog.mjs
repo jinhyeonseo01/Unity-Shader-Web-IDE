@@ -603,10 +603,11 @@ export async function collectUnityLanguageCatalog({
   repoRoot,
   unityProjectRoot,
   versionDir,
+  outputRoot,
 }) {
   const catalog = createDefaultCatalog(versionDir);
   await collectFromPackages(unityProjectRoot, catalog);
-  const outDir = path.join(repoRoot, "book", "public", "generated", versionDir, "viewer-v2");
+  const outDir = outputRoot || path.join(repoRoot, "book", "public", "generated", versionDir, "viewer-v2");
   await fs.mkdir(outDir, { recursive: true });
   const outPath = path.join(outDir, "language-catalog.json");
   await fs.writeFile(outPath, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");

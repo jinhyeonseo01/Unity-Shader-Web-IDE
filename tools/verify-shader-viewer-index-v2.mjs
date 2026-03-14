@@ -151,7 +151,7 @@ async function verifyDomainIndex({ publicRoot, versionDir, domain, pathRel }) {
   };
 }
 
-async function verifyVersion(generatedRoot, versionDir) {
+export async function verifyVersion(generatedRoot, versionDir) {
   const root = path.join(generatedRoot, versionDir, "viewer-v2");
   const manifestPath = path.join(root, "manifest.json");
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
@@ -401,7 +401,19 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  process.stderr.write(`[verify-shader-viewer-index-v2] error: ${String(error?.stack ?? error)}\n`);
-  process.exitCode = 1;
-});
+function isDirectExecution() {
+  const entryPath = process.argv[1];
+  if (!entryPath) return false;
+  try {
+    return path.resolve(entryPath) === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectExecution()) {
+  main().catch((error) => {
+    process.stderr.write(`[verify-shader-viewer-index-v2] error: ${String(error?.stack ?? error)}\n`);
+    process.exitCode = 1;
+  });
+}

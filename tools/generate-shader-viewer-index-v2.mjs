@@ -1568,34 +1568,377 @@ async function listVersionDirs(generatedRoot, requestedVersionDir) {
   return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
-async function loadExistingDomainSymbols(viewerV2Root, generatedRoot, manifest) {
-  const domainIndexPaths = Object.values(manifest.domainIndexPaths || {}).filter((item) => typeof item === "string");
+function deriveBootstrapFileKey(fileId) {
+  return Buffer.from(String(fileId || "").trim() || "file", "utf8").toString("base64url");
+}
+
+function normalizeBootstrapFileLanguage(fileId, rawLanguage) {
+  const normalized = String(rawLanguage || "").trim().toLowerCase();
+  if (normalized === "shaderlab" || normalized === "hlsl") return normalized;
+  if (/\.shader$/i.test(String(fileId || ""))) return "shaderlab";
+  return "hlsl";
+}
+
+function buildEmbeddedBlocksFromPayload(filePayload, lines) {
+  const rawBlocks = Array.isArray(filePayload.blockMap)
+    ? filePayload.blockMap
+    : (Array.isArray(filePayload.embeddedBlocks) ? filePayload.embeddedBlocks : []);
+  return rawBlocks.map((block) => ({
+    blockId: block.blockId,
+    kind: "embedded-hlsl",
+    hostStartLine: block.hostStartLine || block.hostRange?.start?.line || block.contentStartLine || 1,
+    hostEndLine: block.hostEndLine || block.hostRange?.end?.line || block.contentEndLine || lines.length,
+    contentStartLine: block.contentStartLine || 1,
+    contentEndLine: block.contentEndLine || lines.length,
+    startKeyword: block.startKeyword || "HLSLPROGRAM",
+    endKeyword: block.endKeyword || "ENDHLSL",
+  }));
+}
+
+function buildSourceMapFromPayload(filePayload, embeddedBlocks) {
+  if (Array.isArray(filePayload.sourceMap) && filePayload.sourceMap.length > 0) {
+    return filePayload.sourceMap.map((entry) => ({
+      blockId: entry.blockId,
+      embeddedStartLine: Number(entry.embeddedStartLine || 1),
+      hostStartLine: Number(entry.hostStartLine || 1),
+    }));
+  }
+  return embeddedBlocks.map((block) => ({
+    blockId: block.blockId,
+    embeddedStartLine: block.contentStartLine,
+    hostStartLine: block.contentStartLine,
+  }));
+}
+
+function buildTokenContextsFromPayload(filePayload, language, lineCount, embeddedBlocks) {
+  if (Array.isArray(filePayload.tokenContexts) && filePayload.tokenContexts.length > 0) {
+    return filePayload.tokenContexts
+      .map((context) => ({
+        startLine: Math.max(1, Number(context.startLine || 1)),
+        endLine: Math.max(1, Number(context.endLine || lineCount)),
+        languageContext: context.languageContext === "shaderlab"
+          ? "shaderlab"
+          : (context.languageContext === "embedded-hlsl" ? "embedded-hlsl" : "hlsl"),
+        blockId: context.blockId || null,
+      }))
+      .sort((a, b) => a.startLine - b.startLine || a.endLine - b.endLine);
+  }
+  if (language === "shaderlab") {
+    return [
+      { startLine: 1, endLine: lineCount, languageContext: "shaderlab", blockId: null },
+      ...embeddedBlocks.map((block) => ({
+        startLine: block.contentStartLine,
+        endLine: block.contentEndLine,
+        languageContext: "embedded-hlsl",
+        blockId: block.blockId,
+      })),
+    ];
+  }
+  return [{ startLine: 1, endLine: lineCount, languageContext: "hlsl", blockId: null }];
+}
+
+async function loadBootstrapFilePayloadPlans(viewerV2Root) {
+  const fileRoot = path.join(viewerV2Root, "files");
+  let entries = [];
+  try {
+    entries = await fs.readdir(fileRoot, { withFileTypes: true });
+  } catch {
+    throw new Error(`bootstrap file payload root is missing: ${fileRoot}`);
+  }
+
+  const plans = [];
+  const seenFileIds = new Set();
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+    const payloadPath = path.join(fileRoot, entry.name);
+    // eslint-disable-next-line no-await-in-loop
+    const filePayload = JSON.parse(await fs.readFile(payloadPath, "utf8"));
+    const fileId = String(filePayload.fileId || "").trim();
+    if (!fileId) throw new Error(`bootstrap file payload is missing fileId: ${payloadPath}`);
+    if (seenFileIds.has(fileId)) {
+      throw new Error(`duplicate bootstrap file payload fileId: ${fileId}`);
+    }
+    seenFileIds.add(fileId);
+    const source = String(filePayload.source || "");
+    const lines = source.replace(/\r\n/g, "\n").split("\n");
+    const lineCount = Number.isFinite(Number(filePayload.lineCount)) && Number(filePayload.lineCount) > 0
+      ? Number(filePayload.lineCount)
+      : Math.max(1, lines.length);
+    const language = normalizeBootstrapFileLanguage(fileId, filePayload.language);
+    const embeddedBlocks = buildEmbeddedBlocksFromPayload(filePayload, lines);
+    const sourceMap = buildSourceMapFromPayload(filePayload, embeddedBlocks);
+    const tokenContexts = buildTokenContextsFromPayload(filePayload, language, Math.max(1, lines.length), embeddedBlocks);
+    plans.push({
+      fileId,
+      fileKey: String(filePayload.fileKey || "").trim() || deriveBootstrapFileKey(fileId),
+      displayPath: String(filePayload.displayPath || "").trim() || fileId,
+      language,
+      lineCount,
+      source,
+      lines,
+      embeddedBlocks,
+      sourceMap,
+      tokenContexts,
+      bootstrapPayload: filePayload,
+    });
+  }
+
+  if (plans.length === 0) {
+    throw new Error(`bootstrap file payload root is empty: ${fileRoot}`);
+  }
+
+  return plans.sort((a, b) => {
+    return a.displayPath.localeCompare(b.displayPath, "en", { numeric: true, sensitivity: "base" })
+      || a.fileId.localeCompare(b.fileId, "en", { numeric: true, sensitivity: "base" });
+  });
+}
+
+function normalizeIncludeLiteral(value) {
+  return String(value || "").trim().replace(/\\/g, "/");
+}
+
+function normalizeBootstrapPath(value) {
+  const normalized = normalizeIncludeLiteral(value);
+  if (!normalized) return "";
+  return path.posix.normalize(normalized);
+}
+
+function getPathBaseName(pathValue) {
+  const normalized = normalizeBootstrapPath(pathValue);
+  const index = normalized.lastIndexOf("/");
+  return index >= 0 ? normalized.slice(index + 1) : normalized;
+}
+
+function buildBootstrapFileLookup(filePayloadPlans) {
+  const entries = filePayloadPlans.map((plan) => ({
+    fileId: plan.fileId,
+    normalizedFileId: normalizeBootstrapPath(plan.fileId),
+  }));
+  return {
+    entries,
+    byExactPath: new Map(entries.map((entry) => [entry.normalizedFileId, entry.fileId])),
+  };
+}
+
+function resolveRelativeIncludeTarget(sourceFileId, literal) {
+  const normalizedLiteral = normalizeBootstrapPath(literal);
+  const normalizedSource = normalizeBootstrapPath(sourceFileId);
+  if (!normalizedLiteral || !normalizedSource) return null;
+  if (normalizedLiteral.startsWith("<") || normalizedLiteral.startsWith("/")) return null;
+  return path.posix.normalize(path.posix.join(path.posix.dirname(normalizedSource), normalizedLiteral));
+}
+
+function rankBootstrapIncludeTargetCandidate(fileId, normalizedLiteral, relativeCandidate) {
+  const normalizedFileId = normalizeBootstrapPath(fileId);
+  const literalBase = getPathBaseName(normalizedLiteral);
+  const fileBase = getPathBaseName(normalizedFileId);
+  let score = 0;
+  if (relativeCandidate && normalizedFileId === relativeCandidate) score += 420;
+  if (normalizedFileId === normalizedLiteral) score += 400;
+  else if (normalizedFileId.endsWith(`/${normalizedLiteral}`)) score += 280;
+  else if (normalizedLiteral.endsWith(`/${normalizedFileId}`)) score += 240;
+  if (fileBase === literalBase) score += 120;
+  if (normalizedFileId.includes("/ShaderLibrary/")) score += 24;
+  if (normalizedFileId.includes("/Runtime/")) score += 8;
+  return score;
+}
+
+function resolveBootstrapIncludeTarget(lookup, sourceFileId, literal) {
+  const normalizedLiteral = normalizeBootstrapPath(literal);
+  if (!normalizedLiteral) return null;
+
+  const relativeCandidate = resolveRelativeIncludeTarget(sourceFileId, normalizedLiteral);
+  const literalBase = getPathBaseName(normalizedLiteral);
+  const candidates = new Set();
+
+  if (lookup.byExactPath.has(normalizedLiteral)) {
+    candidates.add(lookup.byExactPath.get(normalizedLiteral));
+  }
+  if (relativeCandidate && lookup.byExactPath.has(relativeCandidate)) {
+    candidates.add(lookup.byExactPath.get(relativeCandidate));
+  }
+
+  for (const entry of lookup.entries) {
+    const fileBase = getPathBaseName(entry.normalizedFileId);
+    const matches =
+      entry.normalizedFileId === normalizedLiteral
+      || entry.normalizedFileId.endsWith(`/${normalizedLiteral}`)
+      || normalizedLiteral.endsWith(`/${entry.normalizedFileId}`)
+      || fileBase === literalBase;
+    if (matches) candidates.add(entry.fileId);
+  }
+
+  return [...candidates].sort((a, b) => {
+    const scoreDiff =
+      rankBootstrapIncludeTargetCandidate(b, normalizedLiteral, relativeCandidate)
+      - rankBootstrapIncludeTargetCandidate(a, normalizedLiteral, relativeCandidate);
+    if (scoreDiff !== 0) return scoreDiff;
+    return a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+  })[0] || null;
+}
+
+function resolveLineLanguageContext(tokenContexts, lineNo, language) {
+  let best = null;
+  for (const context of tokenContexts || []) {
+    if (lineNo < context.startLine || lineNo > context.endLine) continue;
+    if (!best) {
+      best = context;
+      continue;
+    }
+    const bestSpan = best.endLine - best.startLine;
+    const currentSpan = context.endLine - context.startLine;
+    if (currentSpan < bestSpan) best = context;
+  }
+  if (best) return best.languageContext;
+  return language === "shaderlab" ? "shaderlab" : "hlsl";
+}
+
+function rebuildIncludeGraph(filePayloadPlans) {
+  const lookup = buildBootstrapFileLookup(filePayloadPlans);
+  const includeGraph = [];
+  for (const plan of filePayloadPlans) {
+    for (let lineNo = 1; lineNo <= plan.lines.length; lineNo += 1) {
+      const line = plan.lines[lineNo - 1] || "";
+      const match = /^\s*#\s*(include|include_with_pragmas)\s+(?:"([^"]+)"|<([^>]+)>)/.exec(line);
+      if (!match) continue;
+      const literal = normalizeIncludeLiteral(match[2] || match[3] || "");
+      if (!literal) continue;
+      const target = resolveBootstrapIncludeTarget(lookup, plan.fileId, literal);
+      if (!target) continue;
+      const literalIndex = line.indexOf(literal);
+      const startCol = literalIndex >= 0 ? literalIndex + 1 : 1;
+      includeGraph.push({
+        sourceFileId: plan.fileId,
+        literal,
+        target,
+        kind: match[1] === "include_with_pragmas" ? "include_with_pragmas" : "include",
+        languageContext: resolveLineLanguageContext(plan.tokenContexts, lineNo, plan.language),
+        range: {
+          start: { line: lineNo, col: startCol },
+          end: { line: lineNo, col: startCol + literal.length },
+        },
+      });
+    }
+  }
+  return dedupeBy(
+    includeGraph,
+    (edge) => `${edge.sourceFileId}|${edge.target}|${edge.kind}|${edge.range.start.line}|${edge.range.start.col}`,
+  );
+}
+
+function buildRootLocalScope(fileId, lineCount) {
+  return {
+    scopeId: `scope:file:${fileId}`,
+    fileId,
+    parentScopeId: null,
+    startLine: 1,
+    endLine: Math.max(1, lineCount),
+    kind: "file",
+  };
+}
+
+async function readDomainPayloadFromIndexPath(indexPath, generatedRoot) {
+  if (!indexPath || !(await exists(indexPath))) return null;
+  const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+  const chunkEntries = Array.isArray(index.chunks) ? index.chunks : [];
   const symbols = [];
   const references = [];
-
-  for (const indexPathRel of domainIndexPaths) {
-    const indexPath = resolveGeneratedPublicPath(generatedRoot, indexPathRel)
-      || path.join(viewerV2Root, "domains", path.basename(String(indexPathRel)));
+  for (const entry of chunkEntries) {
+    const chunkPath = resolveGeneratedPublicPath(generatedRoot, entry.path)
+      || path.join(path.dirname(indexPath), path.basename(String(entry.path || "")));
     // eslint-disable-next-line no-await-in-loop
-    if (!(await exists(indexPath))) continue;
+    if (!(await exists(chunkPath))) return null;
     // eslint-disable-next-line no-await-in-loop
-    const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
-    const chunkEntries = Array.isArray(index.chunks) ? index.chunks : [];
-    for (const entry of chunkEntries) {
-      const chunkPath = resolveGeneratedPublicPath(generatedRoot, entry.path)
-        || path.join(path.dirname(indexPath), path.basename(String(entry.path || "")));
-      // eslint-disable-next-line no-await-in-loop
-      if (!(await exists(chunkPath))) continue;
-      // eslint-disable-next-line no-await-in-loop
-      const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
-      if (Array.isArray(chunk.symbols)) symbols.push(...chunk.symbols);
-      if (Array.isArray(chunk.references)) references.push(...chunk.references);
-    }
+    const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
+    if (Array.isArray(chunk.symbols)) symbols.push(...chunk.symbols);
+    if (Array.isArray(chunk.references)) references.push(...chunk.references);
   }
   return { symbols, references };
 }
 
-async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, versionDir }) {
+async function loadBootstrapDomainPayload(viewerV2Root, generatedRoot, manifest, domain) {
+  const manifestIndexPath = resolveGeneratedPublicPath(generatedRoot, manifest?.domainIndexPaths?.[domain]);
+  const manifestPayload = await readDomainPayloadFromIndexPath(manifestIndexPath, generatedRoot);
+  if (manifestPayload && (manifestPayload.symbols.length > 0 || manifestPayload.references.length > 0)) {
+    return manifestPayload;
+  }
+  const flatIndexPath = path.join(viewerV2Root, "domains", `${domain}-index.json`);
+  const flatPayload = await readDomainPayloadFromIndexPath(flatIndexPath, generatedRoot);
+  if (flatPayload && (flatPayload.symbols.length > 0 || flatPayload.references.length > 0)) {
+    return flatPayload;
+  }
+  throw new Error(`bootstrap domain payload is unavailable for ${domain} (${path.basename(flatIndexPath)})`);
+}
+
+async function loadBootstrapDomainSymbols(viewerV2Root, generatedRoot, manifest) {
+  const symbols = [];
+  const references = [];
+  for (const domain of DOMAIN_KINDS) {
+    // eslint-disable-next-line no-await-in-loop
+    const payload = await loadBootstrapDomainPayload(viewerV2Root, generatedRoot, manifest, domain);
+    symbols.push(...payload.symbols);
+    references.push(...payload.references);
+  }
+  return { symbols, references };
+}
+
+async function readTableEntriesFromIndexPath(indexPath, generatedRoot, entriesKey) {
+  if (!indexPath || !(await exists(indexPath))) return null;
+  const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+  const chunkEntries = Array.isArray(index.chunks) ? index.chunks : [];
+  const entries = [];
+  for (const chunkEntry of chunkEntries) {
+    const chunkPath = resolveGeneratedPublicPath(generatedRoot, chunkEntry.path)
+      || path.join(path.dirname(indexPath), path.basename(String(chunkEntry.path || "")));
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await exists(chunkPath))) return null;
+    // eslint-disable-next-line no-await-in-loop
+    const chunk = JSON.parse(await fs.readFile(chunkPath, "utf8"));
+    if (Array.isArray(chunk[entriesKey])) entries.push(...chunk[entriesKey]);
+  }
+  return entries;
+}
+
+async function loadBootstrapTableEntries({
+  viewerV2Root,
+  generatedRoot,
+  manifestPaths,
+  flatIndexPath,
+  entriesKey,
+  label,
+}) {
+  const resolvedManifestPaths = Array.isArray(manifestPaths)
+    ? manifestPaths
+      .map((item) => resolveGeneratedPublicPath(generatedRoot, item))
+      .filter(Boolean)
+    : [];
+  if (resolvedManifestPaths.length > 0) {
+    const manifestEntries = [];
+    let manifestUsable = true;
+    for (const indexPath of resolvedManifestPaths) {
+      // eslint-disable-next-line no-await-in-loop
+      const entries = await readTableEntriesFromIndexPath(indexPath, generatedRoot, entriesKey);
+      if (!entries) {
+        manifestUsable = false;
+        break;
+      }
+      manifestEntries.push(...entries);
+    }
+    if (manifestUsable && manifestEntries.length > 0) {
+      return manifestEntries;
+    }
+  }
+
+  const flatEntries = await readTableEntriesFromIndexPath(
+    path.join(viewerV2Root, flatIndexPath),
+    generatedRoot,
+    entriesKey,
+  );
+  if (flatEntries && flatEntries.length > 0) return flatEntries;
+  throw new Error(`bootstrap ${label} payload is unavailable (${flatIndexPath})`);
+}
+
+export async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, versionDir }) {
   const generatedAtDate = new Date();
   const generatedAt = generatedAtDate.toISOString();
   const buildVersion = buildLocalBuildVersion(generatedAtDate);
@@ -1609,6 +1952,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
   await fs.rm(v2Root, { recursive: true, force: true });
   let published = false;
   try {
+    const publicRoot = path.resolve(generatedRoot, "..");
     const v2FilesRoot = path.join(publishPaths.stagingBuildRoot, "files");
     const v2DomainsRoot = path.join(publishPaths.stagingBuildRoot, "domains");
     const v2TypesRoot = path.join(publishPaths.stagingBuildRoot, "types");
@@ -1618,10 +1962,36 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     await fs.mkdir(v2TypesRoot, { recursive: true });
     await fs.mkdir(v2BindingsRoot, { recursive: true });
 
-    const catalogPath = await collectUnityLanguageCatalog({ repoRoot, unityProjectRoot, versionDir });
-    const catalogRel = `/${toPosix(path.relative(path.join(repoRoot, "book", "public"), catalogPath))}`;
+    const filePayloadPlans = await loadBootstrapFilePayloadPlans(liveV2Root);
+    if (filePayloadPlans.length === 0) {
+      throw new Error(`bootstrap file payload set is empty for ${versionDir}`);
+    }
 
-    const loaded = await loadExistingDomainSymbols(liveV2Root, generatedRoot, sourceManifest);
+    const catalogPath = await collectUnityLanguageCatalog({
+      repoRoot,
+      unityProjectRoot,
+      versionDir,
+      outputRoot: path.join(generatedRoot, versionDir, "viewer-v2"),
+    });
+    const catalogRel = `/${toPosix(path.relative(publicRoot, catalogPath))}`;
+
+    const loaded = await loadBootstrapDomainSymbols(liveV2Root, generatedRoot, sourceManifest);
+    await loadBootstrapTableEntries({
+      viewerV2Root: liveV2Root,
+      generatedRoot,
+      manifestPaths: sourceManifest.typeTablePaths,
+      flatIndexPath: path.join("types", "type-table-index.json"),
+      entriesKey: "types",
+      label: "type-table",
+    });
+    await loadBootstrapTableEntries({
+      viewerV2Root: liveV2Root,
+      generatedRoot,
+      manifestPaths: sourceManifest.bindingTablePaths,
+      flatIndexPath: path.join("bindings", "binding-table-index.json"),
+      entriesKey: "bindings",
+      label: "binding-table",
+    });
     const indexedSymbols = sanitizeIndexedSymbols(
       dedupeBy(loaded.symbols.map(normalizeIndexedSymbol), (item) => item.symbolId),
     );
@@ -1633,79 +2003,22 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     const projectCallableByName = buildProjectCallableIndex(indexedSymbols);
     const generatedSymbols = [];
     const generatedReferences = [];
-    const filePayloadPlans = [];
-    for (const file of sourceManifest.files || []) {
-    const v2FilePath = resolveGeneratedPublicPath(generatedRoot, file.filePath)
-      || path.join(v2FilesRoot, `${file.fileKey}.json`);
-    // eslint-disable-next-line no-await-in-loop
-    if (!(await exists(v2FilePath))) continue;
-    // eslint-disable-next-line no-await-in-loop
-    const filePayload = JSON.parse(await fs.readFile(v2FilePath, "utf8"));
-    const source = String(filePayload.source || "");
-    const lines = source.replace(/\r\n/g, "\n").split("\n");
-    const rawBlocks = Array.isArray(filePayload.blockMap)
-      ? filePayload.blockMap
-      : (Array.isArray(filePayload.embeddedBlocks) ? filePayload.embeddedBlocks : []);
-    const embeddedBlocks = rawBlocks.map((block) => ({
-      blockId: block.blockId,
-      kind: "embedded-hlsl",
-      hostStartLine: block.hostStartLine || block.hostRange?.start?.line || block.contentStartLine || 1,
-      hostEndLine: block.hostEndLine || block.hostRange?.end?.line || block.contentEndLine || lines.length,
-      contentStartLine: block.contentStartLine || 1,
-      contentEndLine: block.contentEndLine || lines.length,
-      startKeyword: block.startKeyword || "HLSLPROGRAM",
-      endKeyword: block.endKeyword || "ENDHLSL",
-    }));
-    const sourceMap = embeddedBlocks.map((block) => ({
-      blockId: block.blockId,
-      embeddedStartLine: block.contentStartLine,
-      hostStartLine: block.contentStartLine,
-    }));
-    const tokenContexts =
-      file.language === "shaderlab"
-        ? [
-          { startLine: 1, endLine: lines.length, languageContext: "shaderlab", blockId: null },
-          ...embeddedBlocks.map((block) => ({
-            startLine: block.contentStartLine,
-            endLine: block.contentEndLine,
-            languageContext: "embedded-hlsl",
-            blockId: block.blockId,
-          })),
-        ]
-        : [{ startLine: 1, endLine: lines.length, languageContext: "hlsl", blockId: null }];
-    const localScopes = [{
-      scopeId: `scope:file:${file.fileId}`,
-      fileId: file.fileId,
-      parentScopeId: null,
-      startLine: 1,
-      endLine: Math.max(1, lines.length),
-      kind: "file",
-    }];
-    const parsed = extractFallbackSemanticFromSource({
-      fileId: file.fileId,
-      language: file.language,
-      source,
-      embeddedBlocks,
-      projectCallableByName,
-    });
-    generatedSymbols.push(...parsed.symbols);
-    generatedReferences.push(...parsed.references);
-    appendProjectCallableIndex(projectCallableByName, parsed.symbols);
-    const mergedFileScopes = dedupeBy(
-      [...localScopes, ...(parsed.localScopes || [])],
-      (scope) => scope.scopeId,
-    );
-    filePayloadPlans.push({
-      file,
-      filePayload,
-      source,
-      lines,
-      embeddedBlocks,
-      sourceMap,
-      tokenContexts,
-      localScopes: mergedFileScopes,
-    });
-  }
+    for (const plan of filePayloadPlans) {
+      const parsed = extractFallbackSemanticFromSource({
+        fileId: plan.fileId,
+        language: plan.language,
+        source: plan.source,
+        embeddedBlocks: plan.embeddedBlocks,
+        projectCallableByName,
+      });
+      generatedSymbols.push(...parsed.symbols);
+      generatedReferences.push(...parsed.references);
+      appendProjectCallableIndex(projectCallableByName, parsed.symbols);
+      plan.localScopes = dedupeBy(
+        [buildRootLocalScope(plan.fileId, plan.lines.length), ...(parsed.localScopes || [])],
+        (scope) => scope.scopeId,
+      );
+    }
 
     const symbols = dedupeBy(
       [...indexedSymbols, ...generatedSymbols],
@@ -1716,69 +2029,85 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       (item) => item.refId,
     ).sort(referenceSortStable);
 
-  const fileEntries = [];
-  for (const plan of filePayloadPlans) {
-    const symbolIds = symbols
-      .filter((symbol) => symbol.fileId === plan.file.fileId)
-      .map((symbol) => symbol.symbolId);
-    const payload = {
-      schemaVersion: SCHEMA_VERSION,
-      generatedAt: new Date().toISOString(),
-      versionDir,
-      fileId: plan.file.fileId,
-      fileKey: plan.file.fileKey,
-      displayPath: plan.file.displayPath || plan.file.fileId,
-      language: plan.file.language,
-      lineCount: plan.file.lineCount,
-      source: plan.source,
-      blockMap: plan.embeddedBlocks,
-      sourceMap: plan.sourceMap,
-      localScopes: plan.localScopes,
-      tokenContexts: plan.tokenContexts,
-      symbolIds,
-    };
-    const outputPath = path.join(v2FilesRoot, `${plan.file.fileKey}.json`);
-    // eslint-disable-next-line no-await-in-loop
-    await fs.writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-    fileEntries.push({
-      fileId: plan.file.fileId,
-      fileKey: plan.file.fileKey,
-      displayPath: plan.file.displayPath || plan.file.fileId,
-      language: plan.file.language,
-      lineCount: plan.file.lineCount,
-      symbolCount: symbolIds.length,
-      outlineCount: Number.isFinite(Number(plan.file.outlineCount))
-        ? Number(plan.file.outlineCount)
-        : (Array.isArray(plan.filePayload.outline) ? plan.filePayload.outline.length : 0),
-      includesCount: Number.isFinite(Number(plan.file.includesCount))
-        ? Number(plan.file.includesCount)
-        : (Array.isArray(plan.filePayload.includes) ? plan.filePayload.includes.length : 0),
-      filePath: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "files", `${plan.file.fileKey}.json`))}`,
-    });
-  }
-
     const typeData = buildTypeData(symbols);
     const typedSymbols = symbols.map((symbol) => {
-    if (symbol.typeRefId) return symbol;
-    let inferredTypeRefId = typeData.symbolTypeRefIdBySymbolId.get(symbol.symbolId) || null;
-    if (!inferredTypeRefId) {
-      if (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer") {
-        inferredTypeRefId = typeData.ensureType(symbol.name);
-      } else if (symbol.kind === "function") {
-        const fnReturnType = typeData.functionReturnTypeBySymbolId.get(symbol.symbolId);
-        inferredTypeRefId = fnReturnType
-          ? (typeData.types.find((typeRef) => typeRef.typeRefId === fnReturnType)?.targetTypeId || typeData.ensureType(symbol.detail || "unknown"))
-          : typeData.ensureType(symbol.detail || "unknown");
-      } else if (symbol.detail) {
-        inferredTypeRefId = typeData.ensureType(symbol.detail);
+      if (symbol.typeRefId) return symbol;
+      let inferredTypeRefId = typeData.symbolTypeRefIdBySymbolId.get(symbol.symbolId) || null;
+      if (!inferredTypeRefId) {
+        if (symbol.kind === "struct" || symbol.kind === "type-alias" || symbol.kind === "cbuffer") {
+          inferredTypeRefId = typeData.ensureType(symbol.name);
+        } else if (symbol.kind === "function") {
+          const fnReturnType = typeData.functionReturnTypeBySymbolId.get(symbol.symbolId);
+          inferredTypeRefId = fnReturnType
+            ? (typeData.types.find((typeRef) => typeRef.typeRefId === fnReturnType)?.targetTypeId || typeData.ensureType(symbol.detail || "unknown"))
+            : typeData.ensureType(symbol.detail || "unknown");
+        } else if (symbol.detail) {
+          inferredTypeRefId = typeData.ensureType(symbol.detail);
+        }
+      }
+      return {
+        ...symbol,
+        typeRefId: inferredTypeRefId || null,
+      };
+    });
+    const bindings = buildBindingData(typedSymbols, typeData);
+    const includeGraph = rebuildIncludeGraph(filePayloadPlans);
+    const includeCountByFileId = new Map();
+    for (const edge of includeGraph) {
+      const sourceFileId = String(edge.sourceFileId || edge.fileId || "").trim();
+      if (!sourceFileId) continue;
+      includeCountByFileId.set(sourceFileId, Number(includeCountByFileId.get(sourceFileId) || 0) + 1);
+    }
+    const symbolIdsByFileId = new Map();
+    const outlineCountByFileId = new Map();
+    for (const symbol of typedSymbols) {
+      const fileId = String(symbol.fileId || "").trim();
+      if (!fileId) continue;
+      const symbolIds = symbolIdsByFileId.get(fileId) || [];
+      symbolIds.push(symbol.symbolId);
+      symbolIdsByFileId.set(fileId, symbolIds);
+      if (!symbol.containerSymbolId) {
+        outlineCountByFileId.set(fileId, Number(outlineCountByFileId.get(fileId) || 0) + 1);
       }
     }
-    return {
-      ...symbol,
-      typeRefId: inferredTypeRefId || null,
-    };
-  });
-    const bindings = buildBindingData(typedSymbols, typeData);
+    const fileEntries = [];
+    for (const plan of filePayloadPlans) {
+      const symbolIds = symbolIdsByFileId.get(plan.fileId) || [];
+      const payload = {
+        schemaVersion: SCHEMA_VERSION,
+        generatedAt,
+        versionDir,
+        fileId: plan.fileId,
+        fileKey: plan.fileKey,
+        displayPath: plan.displayPath,
+        language: plan.language,
+        lineCount: plan.lineCount,
+        source: plan.source,
+        blockMap: plan.embeddedBlocks,
+        sourceMap: plan.sourceMap,
+        localScopes: plan.localScopes || [buildRootLocalScope(plan.fileId, plan.lines.length)],
+        tokenContexts: plan.tokenContexts,
+        symbolIds,
+      };
+      const outputPath = path.join(v2FilesRoot, `${plan.fileKey}.json`);
+      // eslint-disable-next-line no-await-in-loop
+      await fs.writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+      fileEntries.push({
+        fileId: plan.fileId,
+        fileKey: plan.fileKey,
+        displayPath: plan.displayPath,
+        language: plan.language,
+        lineCount: plan.lineCount,
+        symbolCount: symbolIds.length,
+        outlineCount: Number(outlineCountByFileId.get(plan.fileId) || 0),
+        includesCount: Number(includeCountByFileId.get(plan.fileId) || 0),
+        filePath: `/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "files", `${plan.fileKey}.json`))}`,
+      });
+    }
+    if (fileEntries.length === 0) {
+      throw new Error(`refusing to publish empty viewer-v2 manifest for ${versionDir}`);
+    }
+
     const symbolsByDomain = { macro: [], include: [], type: [], value: [] };
     for (const symbol of typedSymbols) symbolsByDomain[resolveDomainKind(symbol)].push(symbol);
     const symbolIdDomain = new Map();
@@ -1934,19 +2263,24 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
     totalChunks += bindingChunkEntries.length;
 
     const manifest = {
-    schemaVersion: SCHEMA_VERSION,
-    generatedAt,
-    versionDir,
-    buildVersion,
-    kind: "shader-viewer-index-v2",
-    files: fileEntries,
-    includeGraph: Array.isArray(sourceManifest.includeGraph) ? sourceManifest.includeGraph : [],
-    languageCatalogPath: catalogRel,
-    domainIndexPaths,
-    typeTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "types", typeIndexName))}`],
-    bindingTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "bindings", bindingIndexName))}`],
-    initialFileId: sourceManifest.initialFileId || fileEntries[0]?.fileId || null,
-  };
+      schemaVersion: SCHEMA_VERSION,
+      generatedAt,
+      versionDir,
+      buildVersion,
+      kind: "shader-viewer-index-v2",
+      files: fileEntries,
+      includeGraph,
+      languageCatalogPath: catalogRel,
+      domainIndexPaths,
+      typeTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "types", typeIndexName))}`],
+      bindingTablePaths: [`/${toPosix(path.join("generated", versionDir, "viewer-v2", "builds", publishPaths.buildSegment, "bindings", bindingIndexName))}`],
+      initialFileId: fileEntries.some((entry) => entry.fileId === sourceManifest.initialFileId)
+        ? sourceManifest.initialFileId
+        : (fileEntries[0]?.fileId || null),
+    };
+    if (!manifest.initialFileId) {
+      throw new Error(`viewer-v2 manifest is missing a valid initialFileId for ${versionDir}`);
+    }
     const manifestPath = path.join(v2Root, "manifest.json");
     await fs.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
     await publishStableViewerV2Root({
@@ -1963,7 +2297,7 @@ async function generateVersion({ repoRoot, unityProjectRoot, generatedRoot, vers
       ok: true,
       manifestPath: path.join(liveV2Root, "manifest.json"),
       files: fileEntries.length,
-      symbols: symbols.length,
+      symbols: typedSymbols.length,
       references: references.length,
       types: typeData.types.length,
       bindings: bindings.length,
@@ -2001,7 +2335,19 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  process.stderr.write(`[generate-shader-viewer-index-v2] error: ${String(error?.stack ?? error)}\n`);
-  process.exitCode = 1;
-});
+function isDirectExecution() {
+  const entryPath = process.argv[1];
+  if (!entryPath) return false;
+  try {
+    return path.resolve(entryPath) === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectExecution()) {
+  main().catch((error) => {
+    process.stderr.write(`[generate-shader-viewer-index-v2] error: ${String(error?.stack ?? error)}\n`);
+    process.exitCode = 1;
+  });
+}
