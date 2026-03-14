@@ -91,13 +91,9 @@ export function createWorkspaceRuntimeTransferController(
   function buildWorkspacePromptTexts(): PartialWorkspacePromptTexts {
     return {
       fileNamePrompt: deps.text(state, "prompt.workspace.fileName"),
-      extensionSelectTitle: deps.text(state, "layout.workspaceDialog.extension.title"),
-      extensionSelectDescription: deps.text(state, "layout.workspaceDialog.extension.description"),
       importExtensionTitle: deps.text(state, "layout.workspaceDialog.importExtensions.title"),
       importExtensionPrompt: (summary: string, total: number) =>
         deps.text(state, "prompt.workspace.importExtensions", { summary, entries: total }),
-      invalidExtensionSelection: (max: number) =>
-        deps.text(state, "prompt.workspace.extension.invalid", { max }),
       actionCreate: deps.text(state, "layout.workspaceDialog.action.create"),
       actionChoose: deps.text(state, "layout.workspaceDialog.action.choose"),
       actionImport: deps.text(state, "layout.workspaceDialog.action.import"),

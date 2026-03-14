@@ -34,7 +34,7 @@ Workspaces 只会保存/导入以下扩展名：
 
 ## 新建文件模板（自动插入）
 
-新建文件时会按扩展名插入一个可直接使用的最小模板。
+新建文件时会先选择模板，再由模板决定扩展名和初始内容。
 
 - `.shader`
   - 提供 Unity 6 / URP 17.3 的 forward-only 基础 pass 集：
@@ -46,8 +46,15 @@ Workspaces 只会保存/导入以下扩展名：
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - 同目录 `.hlsl` include
-- `.hlsl`
+- `.hlsl (URP helper include)`
   - 从 `Core.hlsl` + `Lighting.hlsl` 与当前 URP 主光 helper 开始。
+- `.hlsl (Shader Graph Custom Function)`
+  - 以 Unity 6 Shader Graph File 模式 custom function 模板开始。
+  - 包含：
+    - `SHADERGRAPH_PREVIEW`
+    - `{Name}_float`
+    - `{Name}_half`
+  - 文件开头注释会说明 Shader Graph 节点 `Name` 与函数基名应如何保持一致。
 - `.hlsli`
   - 适合复用 surface struct 和小型光照 helper 的 include-guard 共享模板。
 - `.cginc`

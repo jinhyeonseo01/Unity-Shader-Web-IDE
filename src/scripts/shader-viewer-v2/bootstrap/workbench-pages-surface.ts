@@ -4,6 +4,11 @@ import { renderFilesPanel } from "../ui/files-panel";
 import { renderTopTabs } from "../ui/top-tabs";
 import { renderDocsSitemap } from "../ui/docs-sitemap";
 import {
+  getViewerContextActions,
+  showViewerContextMenu,
+  type ViewerContextActionId,
+} from "../viewer/context-menu";
+import {
   renderSymbolIndexEntries,
   type ViewerV2IndexSymbolEntry,
 } from "../ui/symbol-index-page";
@@ -44,6 +49,7 @@ export type WorkbenchPagesSurfaceDeps = {
   session: WorkbenchPagesSessionController;
   onActivateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   onCloseFileTab: (fileId: string) => Promise<void>;
+  onCloseAllFileTabs: () => Promise<void>;
 };
 
 export type WorkbenchPagesSurfaceController = {
@@ -400,7 +406,32 @@ export function createWorkbenchPagesSurfaceController(
         closeTabAria: (tabLabel: string) => getViewerV2Text(state.locale, "tabs.close.aria", { label: tabLabel }),
       },
       onContextMenu: (fileId, point) => {
-        deps.workspace.showViewerFileContextMenu(fileId, point);
+        const hasViewerFile = state.documentState.filesById.has(fileId);
+        const canLocalize = hasViewerFile && !fileId.startsWith("virtual:");
+        const canCloseCurrentTab = !isQuickStartTabId(fileId) || state.workbenchState.openTabFileIds.length > 1;
+        const canCloseAllTabs = state.workbenchState.openTabFileIds.some((tabFileId) => !isQuickStartTabId(tabFileId));
+        showViewerContextMenu({
+          menuEl: state.layout.workspaceContextMenuEl,
+          actions: getViewerContextActions(state.locale, canLocalize, {
+            fileActionsEnabled: hasViewerFile,
+            tabActions: {
+              canCloseCurrentTab,
+              canCloseAllTabs,
+            },
+          }),
+          point,
+          onAction: (actionId) => {
+            if (actionId === "close-current-tab") {
+              void deps.onCloseFileTab(fileId);
+              return;
+            }
+            if (actionId === "close-all-tabs") {
+              void deps.onCloseAllFileTabs();
+              return;
+            }
+            void deps.workspace.runViewerContextAction(actionId as Exclude<ViewerContextActionId, "close-current-tab" | "close-all-tabs">, fileId);
+          },
+        });
       },
     });
     renderEditorQuickStart();

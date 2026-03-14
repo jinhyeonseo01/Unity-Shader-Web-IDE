@@ -66,6 +66,7 @@ export type WorkbenchPagesController = {
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   handleFileOpened: (fileId: string | null) => void;
   closeFileTab: (fileId: string) => Promise<void>;
+  closeAllFileTabs: () => Promise<void>;
   applyWorkbenchPageState: () => void;
   syncProjectSymbolUiState: () => void;
   focusFilesSearch: () => void;
@@ -92,6 +93,7 @@ export function createWorkbenchPagesController(
     session,
     onActivateQuickStartTab: (options) => actions.activateQuickStartTab(options),
     onCloseFileTab: (fileId) => actions.closeFileTab(fileId),
+    onCloseAllFileTabs: () => actions.closeAllFileTabs(),
   });
   actions = createWorkbenchPagesActionsController(state, {
     text: deps.text,
@@ -133,6 +135,7 @@ export function createWorkbenchPagesController(
     activateQuickStartTab: (options) => actions.activateQuickStartTab(options),
     handleFileOpened: (fileId) => actions.handleFileOpened(fileId),
     closeFileTab: (fileId) => actions.closeFileTab(fileId),
+    closeAllFileTabs: () => actions.closeAllFileTabs(),
     applyWorkbenchPageState: () => surface.applyWorkbenchPageState(),
     syncProjectSymbolUiState: () => surface.syncProjectSymbolUiState(),
     focusFilesSearch: () => actions.focusFilesSearch(),

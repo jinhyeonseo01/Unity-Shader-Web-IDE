@@ -121,9 +121,11 @@ Startup restore rules:
    - session snapshot
    - persisted workspace state
 7. Starter workspace templates are intentionally versioned against the vendored Unity 6 / URP 17.3 package source:
+   - create-file first chooses a starter template, then derives the extension and initial source from that template
    - `.shader`: forward-only baseline with `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, and `Meta`
    - `.shader`: uses `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
-   - `.hlsl`: starts from `Core.hlsl` + `Lighting.hlsl` and a main-light helper using `GetMainLight(TransformWorldToShadowCoord(...))`
+   - `.hlsl (URP helper include)`: starts from `Core.hlsl` + `Lighting.hlsl` and a main-light helper using `GetMainLight(TransformWorldToShadowCoord(...))`
+   - `.hlsl (Shader Graph Custom Function)`: includes `SHADERGRAPH_PREVIEW`, paired `_float` / `_half` entrypoints, and guidance to keep the Shader Graph node `Name` aligned with the function base name
    - `.urtshader`: uses the Unified RT wrapper shape (`#pragma only_renderers`, `UNIFIED_RT_GROUP_SIZE_*`, `UNIFIED_RT_RAYGEN_FUNC`, sibling `.hlsl` include)
    - `.urtshader`: follows the HLSL language path in Workspaces rather than the ShaderLab path
    - `.hlsli` / `.cginc`: stay include-guarded shared-helper skeletons

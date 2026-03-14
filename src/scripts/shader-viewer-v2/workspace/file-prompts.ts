@@ -2,6 +2,14 @@ export type WorkspaceImportExtensionCandidate = {
   extension: string;
 };
 
+export type WorkspaceFileTemplateCandidate = {
+  templateId: string;
+  extension: string;
+  defaultFilename: string;
+  label: string;
+  description?: string;
+};
+
 export type WorkspaceDialogTone = "default" | "danger";
 
 export type WorkspaceDialogSelectOption = {
@@ -61,9 +69,9 @@ export type WorkspaceDialogApi = {
 
 export type WorkspacePromptTexts = {
   fileNamePrompt: string;
-  extensionSelectTitle: string;
-  extensionSelectDescription: string;
-  invalidExtensionSelection: (max: number) => string;
+  fileTemplateSelectTitle: string;
+  fileTemplateSelectDescription: string;
+  invalidFileTemplateSelection: (max: number) => string;
   importExtensionTitle: string;
   importExtensionPrompt: (summary: string, total: number) => string;
   actionCreate: string;
@@ -80,10 +88,10 @@ export type PartialWorkspacePromptTexts = Partial<WorkspacePromptTexts>;
 function defaultPromptTexts(): WorkspacePromptTexts {
   return {
     fileNamePrompt: "File name (without extension)",
-    extensionSelectTitle: "Choose file extension",
-    extensionSelectDescription: "Select the extension to append to the new workspace file.",
-    invalidExtensionSelection: (max: number) =>
-      `Invalid extension selection. Choose one of the ${max} available extensions.`,
+    fileTemplateSelectTitle: "Choose file template",
+    fileTemplateSelectDescription: "Select the starter template for the new workspace file.",
+    invalidFileTemplateSelection: (max: number) =>
+      `Invalid file template selection. Choose one of the ${max} available templates.`,
     importExtensionTitle: "Choose extensions to import",
     importExtensionPrompt: (summary: string, total: number) =>
       `Readable entries: ${total}\nExtensions: ${summary}`,
@@ -186,23 +194,50 @@ export async function promptWorkspaceTextInput(
   return normalized ? normalized : null;
 }
 
-export async function promptWorkspaceFileNameWithExtension(options: {
-  defaultFilename?: string;
-  supportedExtensions: readonly string[];
-  importExtensions: ReadonlySet<string>;
+export async function promptWorkspaceFileNameWithTemplate(options: {
+  defaultTemplateId?: string;
+  templates: readonly WorkspaceFileTemplateCandidate[];
   dialog?: WorkspaceDialogApi;
   texts?: PartialWorkspacePromptTexts;
-}): Promise<string | null> {
+}): Promise<{ fileName: string; templateId: string } | null> {
   const {
-    defaultFilename = "new-file.hlsl",
-    supportedExtensions,
+    defaultTemplateId,
+    templates,
     dialog,
     texts: partialTexts,
   } = options;
   const texts = resolvePromptTexts(partialTexts);
   const dialogApi = requireDialogApi(dialog);
 
-  const defaultBaseName = String(defaultFilename || "new-file")
+  if (templates.length === 0) return null;
+
+  const selectedTemplateId = await dialogApi.openSelect({
+    title: texts.fileTemplateSelectTitle,
+    description: texts.fileTemplateSelectDescription,
+    options: templates.map((template) => ({
+      value: template.templateId,
+      label: template.label,
+      description: template.description,
+    })),
+    defaultValue: defaultTemplateId || templates[0]?.templateId || "",
+    submitLabel: texts.actionChoose,
+    cancelLabel: texts.actionCancel,
+    allowBackdropCancel: false,
+    validate: (value) => {
+      const selected = typeof value === "string"
+        ? templates.some((template) => template.templateId === value)
+        : false;
+      return selected
+        ? null
+        : texts.invalidFileTemplateSelection(templates.length);
+    },
+  });
+  if (selectedTemplateId === null || typeof selectedTemplateId !== "string") return null;
+
+  const selectedTemplate = templates.find((template) => template.templateId === selectedTemplateId);
+  if (!selectedTemplate) return null;
+
+  const defaultBaseName = String(selectedTemplate.defaultFilename || "new-file")
     .trim()
     .replace(/\.[A-Za-z0-9_-]+$/, "");
   const stem = await promptWorkspaceTextInput({
@@ -220,28 +255,10 @@ export async function promptWorkspaceFileNameWithExtension(options: {
   });
   if (stem === null) return null;
 
-  const extDefault = "hlsl";
-  const defaultIndex = Math.max(0, supportedExtensions.indexOf(extDefault));
-  const selectedExtension = await dialogApi.openSelect({
-    title: texts.extensionSelectTitle,
-    description: texts.extensionSelectDescription,
-    options: supportedExtensions.map((ext) => ({
-      value: ext,
-      label: `.${ext}`,
-    })),
-    defaultValue: supportedExtensions[defaultIndex] || supportedExtensions[0] || "",
-    submitLabel: texts.actionChoose,
-    cancelLabel: texts.actionCancel,
-    allowBackdropCancel: false,
-    validate: (value) => {
-      const selected = typeof value === "string" ? value : "";
-      return supportedExtensions.includes(selected)
-        ? null
-        : texts.invalidExtensionSelection(supportedExtensions.length);
-    },
-  });
-  if (selectedExtension === null || typeof selectedExtension !== "string") return null;
-  return `${stem.replace(/\.[A-Za-z0-9_-]+$/, "").trim()}.${selectedExtension}`;
+  return {
+    fileName: `${stem.replace(/\.[A-Za-z0-9_-]+$/, "").trim()}.${selectedTemplate.extension}`,
+    templateId: selectedTemplate.templateId,
+  };
 }
 
 // Prompt is intentionally centralized so future UX replacement (modal/select UI)

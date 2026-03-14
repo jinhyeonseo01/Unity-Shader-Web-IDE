@@ -34,7 +34,7 @@ Workspaces は次の拡張子のみを保存/ZIP 取り込み対象として扱�
 
 ## 新規ファイルテンプレート（自動挿入）
 
-新規作成時、拡張子に応じて最小のスターターテンプレートが挿入されます。
+新規作成時はまずテンプレートを選び、そのテンプレートに応じて拡張子と初期内容が決まります。
 
 - `.shader`
   - Unity 6 / URP 17.3 の forward-only 基本 Pass セットを含みます:
@@ -46,8 +46,15 @@ Workspaces は次の拡張子のみを保存/ZIP 取り込み対象として扱�
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - 同じフォルダの `.hlsl` include
-- `.hlsl`
+- `.hlsl (URP helper include)`
   - `Core.hlsl` + `Lighting.hlsl` と最新の URP メインライト helper から始まります。
+- `.hlsl (Shader Graph Custom Function)`
+  - Unity 6 Shader Graph の File モード custom function テンプレートとして始まります。
+  - 次の構造を含みます:
+    - `SHADERGRAPH_PREVIEW`
+    - `{Name}_float`
+    - `{Name}_half`
+  - ファイル冒頭コメントで、Shader Graph ノード `Name` と関数ベース名を揃える方法を案内します。
 - `.hlsli`
   - 再利用しやすい surface struct と小さな lighting helper 向けの include-guard 付き共有テンプレートです。
 - `.cginc`

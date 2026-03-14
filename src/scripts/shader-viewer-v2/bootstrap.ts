@@ -26,6 +26,7 @@ import {
   resolveViewerV2WorkbenchPageMode,
 } from "./state/workbench-state";
 import { mountViewerV2Layout } from "./ui/layout";
+import { setPanelToggleIcon } from "./ui/layout-icons";
 import {
   registerDocsTocResizeObserver,
 } from "./docs/toc";
@@ -470,10 +471,17 @@ function updateLoadingPopupFromProgress(state: RuntimeState, progress: ViewerV2S
 }
 
 function applyPanelCollapseState(state: RuntimeState): void {
+  const isMobilePanelLayout = window.matchMedia("(max-width: 980px)").matches;
+  const filesDirection = isMobilePanelLayout
+    ? (state.uiState.filesCollapsed ? "down" : "up")
+    : (state.uiState.filesCollapsed ? "right" : "left");
+  const outlineDirection = isMobilePanelLayout
+    ? (state.uiState.outlineCollapsed ? "down" : "up")
+    : (state.uiState.outlineCollapsed ? "left" : "right");
   state.layout.shellEl.classList.toggle("is-files-collapsed", state.uiState.filesCollapsed);
   state.layout.shellEl.classList.toggle("is-outline-collapsed", state.uiState.outlineCollapsed);
-  state.layout.filesToggleButtonEl.textContent = state.uiState.filesCollapsed ? "▶" : "◀";
-  state.layout.outlineToggleButtonEl.textContent = state.uiState.outlineCollapsed ? "◀" : "▶";
+  setPanelToggleIcon(state.layout.filesToggleIconEl, filesDirection);
+  setPanelToggleIcon(state.layout.outlineToggleIconEl, outlineDirection);
   // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
   window.requestAnimationFrame(() => {
     state.editor.layout();
@@ -609,6 +617,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     dimInactiveSemanticTokens: settings.inactiveSemanticDimmingEnabled,
   });
   const layout = mountViewerV2Layout(root, routing.locale);
+  const mobilePanelLayoutMedia = window.matchMedia("(max-width: 980px)");
+  const syncPanelToggleIconsForViewport = () => {
+    applyPanelCollapseState(state);
+  };
   const { dialogApi } = createWorkspaceDialogController(layout);
   const editor = monaco.editor.create(layout.editorEl, {
     language: "hlsl",
@@ -655,6 +667,11 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     quickStartGroups,
     initialZoomPercent: settings.initialZoomPercent,
   });
+  if (typeof mobilePanelLayoutMedia.addEventListener === "function") {
+    mobilePanelLayoutMedia.addEventListener("change", syncPanelToggleIconsForViewport);
+  } else if (typeof (mobilePanelLayoutMedia as any).addListener === "function") {
+    (mobilePanelLayoutMedia as any).addListener(syncPanelToggleIconsForViewport);
+  }
   let editorDocumentController: EditorDocumentController | null = null;
   let modelLifecycleController: ModelLifecycleController | null = null;
   let projectSymbolHydrationController: ReturnType<typeof createProjectSymbolHydrationController> | null = null;

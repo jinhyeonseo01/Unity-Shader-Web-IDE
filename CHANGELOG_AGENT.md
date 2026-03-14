@@ -5,6 +5,22 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Expanded workspace starter templates so Shader Graph custom-function HLSL files are a first-class create-file option:
+  - create-file now picks a starter template instead of only a raw extension, with localized labels/descriptions in the workspace dialog
+  - `.hlsl` is now split between `URP helper include` and `Shader Graph Custom Function`
+  - the Shader Graph template follows the Unity 6 file-mode pattern with `SHADERGRAPH_PREVIEW`, `{Name}_float`, and `{Name}_half`
+  - `/ide/docs` workspace help plus runtime specs now document the new template picker and Shader Graph starter contract
+  - `tools/check-fixtures/check-workspace-file-templates.fixture.ts` now locks the shader-graph starter and template set
+
+- Polished Shader Viewer V2 mobile/workbench UX without changing route/runtime contracts:
+  - lowered the editor zoom minimum from `40%` to `25%`
+  - replaced raw files/outline text arrows with Lucide chevrons and switched the mobile collapse affordance to vertical up/down chevrons
+  - kept the main-toolbar detailed-settings button visible on mobile by wrapping the toolbar instead of hiding the right-side control cluster
+  - added a mobile touch guard on the Monaco surface so real vertical drag gestures suppress the accidental tap-to-type transition, while stationary taps still allow typing/focus
+  - hardened the graph page mobile host layout so collapsing the Files panel does not shrink the graph canvas row
+  - extended code-page tab context menus with `Close Current Tab` and `Close All Tabs`
+  - shared context-menu button clicks now dismiss the menu shell immediately after action dispatch
+
 - Reworked `viewer-v2` generation so clean deploys rebuild from tracked flat bootstrap payloads instead of depending on a previously published build subtree:
   - `tools/generate-shader-viewer-index-v2.mjs` now enumerates `viewer-v2/files/*.json` as the canonical file bootstrap source, rebuilds `includeGraph` from payload source, falls back from current-build domain/type/binding payloads to flat-root bootstrap payloads, and hard-fails instead of publishing an empty manifest
   - `tools/collect-unity-language-catalog.mjs` now accepts an explicit output root so synthetic temp-tree generation can write the catalog into the same isolated target

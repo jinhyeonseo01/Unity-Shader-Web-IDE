@@ -1,5 +1,78 @@
 const INDENT = "    ";
 
+export type WorkspaceFileTemplateId =
+  | "hlsl-urp-include"
+  | "hlsl-shadergraph-custom-function"
+  | "hlsli-shared-include"
+  | "shader-urp-forward"
+  | "urtshader-unified-rt"
+  | "compute-rwtexture-kernel"
+  | "cginc-legacy-include"
+  | "txt-empty";
+
+export type WorkspaceFileTemplateDefinition = {
+  id: WorkspaceFileTemplateId;
+  extension: string;
+  defaultFileName: string;
+};
+
+const WORKSPACE_FILE_TEMPLATE_DEFINITIONS: readonly WorkspaceFileTemplateDefinition[] = [
+  {
+    id: "hlsl-urp-include",
+    extension: "hlsl",
+    defaultFileName: "LightingHelpers.hlsl",
+  },
+  {
+    id: "hlsl-shadergraph-custom-function",
+    extension: "hlsl",
+    defaultFileName: "ShaderGraphCustomFunction.hlsl",
+  },
+  {
+    id: "hlsli-shared-include",
+    extension: "hlsli",
+    defaultFileName: "SharedLighting.hlsli",
+  },
+  {
+    id: "shader-urp-forward",
+    extension: "shader",
+    defaultFileName: "NewSurface.shader",
+  },
+  {
+    id: "urtshader-unified-rt",
+    extension: "urtshader",
+    defaultFileName: "NewRayTracingShader.urtshader",
+  },
+  {
+    id: "compute-rwtexture-kernel",
+    extension: "compute",
+    defaultFileName: "NewComputeKernel.compute",
+  },
+  {
+    id: "cginc-legacy-include",
+    extension: "cginc",
+    defaultFileName: "LegacyLighting.cginc",
+  },
+  {
+    id: "txt-empty",
+    extension: "txt",
+    defaultFileName: "Notes.txt",
+  },
+] as const;
+
+const DEFAULT_TEMPLATE_BY_EXTENSION = new Map<string, WorkspaceFileTemplateId>([
+  ["shader", "shader-urp-forward"],
+  ["urtshader", "urtshader-unified-rt"],
+  ["hlsl", "hlsl-urp-include"],
+  ["hlsli", "hlsli-shared-include"],
+  ["cginc", "cginc-legacy-include"],
+  ["compute", "compute-rwtexture-kernel"],
+  ["txt", "txt-empty"],
+]);
+
+const WORKSPACE_FILE_TEMPLATE_BY_ID = new Map<WorkspaceFileTemplateId, WorkspaceFileTemplateDefinition>(
+  WORKSPACE_FILE_TEMPLATE_DEFINITIONS.map((definition) => [definition.id, definition]),
+);
+
 function trimExtension(fileName: string): string {
   const normalized = String(fileName || "").trim();
   const index = normalized.lastIndexOf(".");
@@ -344,6 +417,79 @@ ${INDENT}return indirect + direct;
 `;
 }
 
+function buildShaderGraphCustomFunctionTemplate(fileName: string): string {
+  const guard = toIncludeGuard(fileName, "SHADERGRAPH_HLSL");
+  const stem = sanitizeSymbolName(trimExtension(fileName));
+  return `#ifndef ${guard}
+#define ${guard}
+
+// ${fileName}
+// Unity 6 Shader Graph Custom Function (File mode) starter.
+// Shader Graph setup:
+// - Source: File
+// - File: this .hlsl
+// - Name: ${stem}
+// Shader Graph appends the precision suffix automatically and calls:
+// - ${stem}_float
+// - ${stem}_half
+// Keep the node Name and the function base name synchronized when you rename the file.
+
+inline float ${stem}PreviewMask_float(float2 uv)
+{
+${INDENT}float2 centered = uv * 2.0 - 1.0;
+${INDENT}return saturate(1.0 - dot(centered, centered));
+}
+
+inline half ${stem}PreviewMask_half(half2 uv)
+{
+${INDENT}half2 centered = uv * 2.0h - 1.0h;
+${INDENT}return saturate(1.0h - dot(centered, centered));
+}
+
+inline float ${stem}RuntimeMask_float(float2 uv, float tiling)
+{
+${INDENT}float safeTiling = max(tiling, 1e-4);
+${INDENT}float2 tiled = frac(uv * safeTiling);
+${INDENT}float2 centered = tiled * 2.0 - 1.0;
+${INDENT}return saturate(1.0 - dot(centered, centered));
+}
+
+inline half ${stem}RuntimeMask_half(half2 uv, half tiling)
+{
+${INDENT}half safeTiling = max(tiling, 1e-4h);
+${INDENT}half2 tiled = frac(uv * safeTiling);
+${INDENT}half2 centered = tiled * 2.0h - 1.0h;
+${INDENT}return saturate(1.0h - dot(centered, centered));
+}
+
+void ${stem}_float(float2 UV, float Tiling, float3 Tint, out float3 Color, out float Alpha)
+{
+${INDENT}float mask = 0.0;
+#if defined(SHADERGRAPH_PREVIEW)
+${INDENT}mask = ${stem}PreviewMask_float(UV);
+#else
+${INDENT}mask = ${stem}RuntimeMask_float(UV, Tiling);
+#endif
+${INDENT}Color = Tint * mask;
+${INDENT}Alpha = mask;
+}
+
+void ${stem}_half(half2 UV, half Tiling, half3 Tint, out half3 Color, out half Alpha)
+{
+${INDENT}half mask = 0.0h;
+#if defined(SHADERGRAPH_PREVIEW)
+${INDENT}mask = ${stem}PreviewMask_half(UV);
+#else
+${INDENT}mask = ${stem}RuntimeMask_half(UV, Tiling);
+#endif
+${INDENT}Color = Tint * mask;
+${INDENT}Alpha = mask;
+}
+
+#endif // ${guard}
+`;
+}
+
 function buildHlsliTemplate(fileName: string): string {
   const guard = toIncludeGuard(fileName);
   const stem = sanitizeSymbolName(trimExtension(fileName));
@@ -428,24 +574,42 @@ function buildTextTemplate(): string {
   return "";
 }
 
+export function listWorkspaceFileTemplates(): readonly WorkspaceFileTemplateDefinition[] {
+  return WORKSPACE_FILE_TEMPLATE_DEFINITIONS;
+}
+
+function resolveWorkspaceFileTemplateDefinition(
+  fileName: string,
+  templateId?: WorkspaceFileTemplateId,
+): WorkspaceFileTemplateDefinition | null {
+  if (templateId) {
+    return WORKSPACE_FILE_TEMPLATE_BY_ID.get(templateId) || null;
+  }
+  const extension = resolveExtension(fileName);
+  const defaultTemplateId = DEFAULT_TEMPLATE_BY_EXTENSION.get(extension);
+  return defaultTemplateId ? (WORKSPACE_FILE_TEMPLATE_BY_ID.get(defaultTemplateId) || null) : null;
+}
+
 // Create extension-aware starter source so new virtual files open with
 // immediately usable Unity shader syntax instead of empty buffers.
-export function buildWorkspaceFileTemplate(fileName: string): string {
-  const extension = resolveExtension(fileName);
-  switch (extension) {
-    case "shader":
+export function buildWorkspaceFileTemplate(fileName: string, templateId?: WorkspaceFileTemplateId): string {
+  const template = resolveWorkspaceFileTemplateDefinition(fileName, templateId);
+  switch (template?.id) {
+    case "shader-urp-forward":
       return buildShaderTemplate(fileName);
-    case "urtshader":
+    case "urtshader-unified-rt":
       return buildUrtShaderTemplate(fileName);
-    case "hlsl":
+    case "hlsl-urp-include":
       return buildHlslTemplate(fileName);
-    case "hlsli":
+    case "hlsl-shadergraph-custom-function":
+      return buildShaderGraphCustomFunctionTemplate(fileName);
+    case "hlsli-shared-include":
       return buildHlsliTemplate(fileName);
-    case "cginc":
+    case "cginc-legacy-include":
       return buildCgincTemplate(fileName);
-    case "compute":
+    case "compute-rwtexture-kernel":
       return buildComputeTemplate(fileName);
-    case "txt":
+    case "txt-empty":
       return buildTextTemplate();
     default:
       return "";

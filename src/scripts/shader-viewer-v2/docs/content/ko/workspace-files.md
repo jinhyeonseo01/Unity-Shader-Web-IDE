@@ -34,7 +34,7 @@ Workspaces는 아래 확장자만 저장/ZIP 가져오기 대상으로 취급합
 
 ## 새 파일 템플릿(자동 삽입)
 
-새 파일을 만들면 확장자에 따라 “바로 컴파일/탐색이 가능한” 최소 템플릿이 들어갑니다.
+새 파일을 만들면 먼저 템플릿을 고를 수 있고, 선택한 템플릿에 맞춰 확장자와 시작 코드가 함께 들어갑니다.
 
 - `.shader`
   - Unity 6 / URP 17.3 forward-only 기본 Pass 세트가 들어갑니다:
@@ -46,8 +46,15 @@ Workspaces는 아래 확장자만 저장/ZIP 가져오기 대상으로 취급합
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - 같은 폴더의 `.hlsl` include
-- `.hlsl`
+- `.hlsl (URP helper include)`
   - `Core.hlsl` + `Lighting.hlsl`와 최신 URP 메인 라이트 helper로 시작합니다.
+- `.hlsl (Shader Graph Custom Function)`
+  - Unity 6 Shader Graph File 모드용 custom function 템플릿으로 시작합니다.
+  - 다음 구조가 포함됩니다:
+    - `SHADERGRAPH_PREVIEW`
+    - `{Name}_float`
+    - `{Name}_half`
+  - 파일 상단 주석에 Shader Graph 노드 `Name`과 함수 베이스 이름을 맞추는 방법이 적혀 있습니다.
 - `.hlsli`
   - 재사용 가능한 surface struct와 작은 조명 helper를 위한 include-guard 기반 공유 템플릿입니다.
 - `.cginc`

@@ -1,4 +1,5 @@
 import type { ViewerV2FilePayload } from "../types";
+import type { ViewerContextActionId } from "../viewer/context-menu";
 import {
   getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
   type WorkspaceContextActionId,
@@ -95,6 +96,7 @@ export type WorkspaceRuntimeController = {
   importWorkspaceZip: (file: File) => Promise<void>;
   exportWorkspaceZip: () => void;
   showViewerFileContextMenu: (fileId: string, point: { x: number; y: number }) => void;
+  runViewerContextAction: (actionId: ViewerContextActionId, fileId: string) => Promise<void>;
 };
 
 export function createWorkspaceRuntimeController(
@@ -364,5 +366,6 @@ export function createWorkspaceRuntimeController(
     importWorkspaceZip: (file) => transfer.importWorkspaceZip(file),
     exportWorkspaceZip: () => transfer.exportWorkspaceZip(),
     showViewerFileContextMenu: (fileId, point) => selection.showViewerFileContextMenu(fileId, point),
+    runViewerContextAction: (actionId, fileId) => transfer.runViewerContextAction(actionId, fileId),
   };
 }

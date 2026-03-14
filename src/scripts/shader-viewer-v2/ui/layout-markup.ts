@@ -82,7 +82,18 @@ export function renderViewerV2LayoutMarkup(
               </button>
               <input type="file" accept=".zip,application/zip" hidden data-svv2-zip-input />
             </div>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-files-toggle aria-label="${text("layout.files.toggle.aria")}">◀</button>
+            <button
+              type="button"
+              class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
+              data-svv2-files-toggle
+              aria-label="${text("layout.files.toggle.aria")}"
+            >
+              <span
+                class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
+                data-svv2-icon-files-toggle
+                aria-hidden="true"
+              ></span>
+            </button>
           </div>
         </div>
         <div class="shader-viewer-v2-files-search">
@@ -102,7 +113,18 @@ export function renderViewerV2LayoutMarkup(
       <aside class="shader-viewer-v2-panel shader-viewer-v2-outline" data-svv2-outline-panel>
         <div class="shader-viewer-v2-panel-head">
           <span class="shader-viewer-v2-panel-title">${text("layout.outline.title")}</span>
-          <button type="button" class="shader-viewer-v2-btn" data-svv2-outline-toggle aria-label="${text("layout.outline.toggle.aria")}">▶</button>
+          <button
+            type="button"
+            class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
+            data-svv2-outline-toggle
+            aria-label="${text("layout.outline.toggle.aria")}"
+          >
+            <span
+              class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
+              data-svv2-icon-outline-toggle
+              aria-hidden="true"
+            ></span>
+          </button>
         </div>
         <div class="shader-viewer-v2-list" data-svv2-outline-list></div>
       </aside>

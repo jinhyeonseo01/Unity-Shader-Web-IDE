@@ -268,6 +268,8 @@ export const EN_TEXT = {
   "layout.workspaceDialog.action.import": "Import",
   "layout.workspaceDialog.action.cancel": "Cancel",
   "layout.workspaceDialog.action.ok": "OK",
+  "layout.workspaceDialog.fileTemplate.title": "Choose file template",
+  "layout.workspaceDialog.fileTemplate.description": "Select the starter template for the new workspace file.",
   "layout.workspaceDialog.extension.title": "Choose file extension",
   "layout.workspaceDialog.extension.description": "Select the extension to append to the new workspace file.",
   "layout.workspaceDialog.importExtensions.title": "Choose extensions to import",
@@ -352,11 +354,39 @@ export const EN_TEXT = {
   "context.workspace.collapse-all": "Collapse All",
   "context.workspace.expand-all": "Expand All",
   "context.workspace.paste": "Paste",
+  "context.viewer.close-current-tab": "Close Current Tab",
+  "context.viewer.close-all-tabs": "Close All Tabs",
   "context.viewer.copy-relative-path": "Copy Relative Path",
   "context.viewer.export-file": "Export File",
   "context.viewer.localize-to-workspace": "Localize To Workspace",
 
+  "workspace.template.hlsl-urp-include.label": ".hlsl (URP helper include)",
+  "workspace.template.hlsl-urp-include.description":
+    "Unity 6 / URP 17.3 helper include with Core/Lighting setup and main-light evaluation.",
+  "workspace.template.hlsl-shadergraph-custom-function.label": ".hlsl (Shader Graph Custom Function)",
+  "workspace.template.hlsl-shadergraph-custom-function.description":
+    "Unity 6 Shader Graph file-mode template with SHADERGRAPH_PREVIEW and _float/_half entrypoints.",
+  "workspace.template.hlsli-shared-include.label": ".hlsli (shared include)",
+  "workspace.template.hlsli-shared-include.description":
+    "Reusable include-guarded helper skeleton for shared structs and small lighting utilities.",
+  "workspace.template.shader-urp-forward.label": ".shader (URP forward starter)",
+  "workspace.template.shader-urp-forward.description":
+    "Unity 6 / URP 17.3 forward-only shader starter with common built-in passes.",
+  "workspace.template.urtshader-unified-rt.label": ".urtshader (Unified RT wrapper)",
+  "workspace.template.urtshader-unified-rt.description":
+    "Unity 6 / URP 17.3 Unified RT wrapper that pairs with a sibling .hlsl include.",
+  "workspace.template.compute-rwtexture-kernel.label": ".compute (RWTexture kernel)",
+  "workspace.template.compute-rwtexture-kernel.description":
+    "Minimal compute shader starter with a practical RWTexture CSMain sample.",
+  "workspace.template.cginc-legacy-include.label": ".cginc (legacy include)",
+  "workspace.template.cginc-legacy-include.description":
+    "Legacy-friendly include-guarded helper skeleton using fixed/fixed3 style utilities.",
+  "workspace.template.txt-empty.label": ".txt (empty)",
+  "workspace.template.txt-empty.description": "Empty text file with no starter source.",
+
   "prompt.workspace.fileName": "File name (without extension)",
+  "prompt.workspace.fileTemplate.invalid":
+    "Invalid file template selection. Enter a number between 1 and {max}.",
   "prompt.workspace.extension.select": "Select extension by number:\n{options}",
   "prompt.workspace.extension.invalid":
     "Invalid extension selection. Enter a number between 1 and {max}.",

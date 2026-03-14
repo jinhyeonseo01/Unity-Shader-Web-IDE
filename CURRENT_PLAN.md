@@ -145,6 +145,13 @@ status: ready
     - geometry/motion/view transforms and drag/pan/touch runtime stay in `reference-graph-render.ts`
     - UI event registration stays in `reference-graph-interactions.ts`
   - the second-cut split reduced `reference-graph-render.ts` from the earlier 2323-line first-cut carryover to 1305 lines without changing `/ide/graph` behavior
+- Shader Viewer V2 mobile/workbench polish is now aligned with the current runtime shell:
+  - editor zoom minimum is `25%`
+  - mobile toolbar keeps detailed settings visible by wrapping instead of hiding the right-side control cluster
+  - mobile files/outline collapse buttons now use Lucide vertical chevrons
+  - mobile code-body touch scroll suppresses accidental tap-to-type focus after a real vertical drag
+  - graph page keeps the graph canvas filling the remaining mobile workbench height when the Files panel is collapsed
+  - code-page tab context menus now expose `close current` and `close all`
 - Internal runtime debug controls are now exposed through `상세설정 > 일반 > Debug` without changing public runtime contracts:
   - `Runtime Trace` now live-toggles the existing runtime-trace source of truth and immediately syncs the main thread, interactive LS worker, and precise-analysis worker without reload
   - `Disable Symbol Cache` now bypasses Cache API reads/writes plus hydration-checkpoint reads/writes without deleting existing cache contents, and project-symbol hydration can be retriggered under the new policy
@@ -183,6 +190,8 @@ status: ready
   - same-folder workspace create-file collisions now auto-resolve to `_N` suffixes instead of failing exact-path duplicates
   - workspace mutations that change virtual file content/path/file-set now rebuild all virtual include edges and resync workers before auto-open, diagnostics, or semantic highlighting continue
   - workspace starter templates now cover the full kept extension set instead of only `.shader` / `.hlsl`
+  - create-file now chooses a starter template instead of only a raw extension, so `.hlsl` can stay split between `URP helper include` and `Shader Graph Custom Function`
+  - the Shader Graph `.hlsl` starter now includes Unity 6 file-mode guidance, `SHADERGRAPH_PREVIEW`, and `{Name}_float` / `{Name}_half` entrypoints
   - `.urtshader` starters now match the vendored Unity 6 / URP 17.3 Unified RT wrapper shape and follow the HLSL language path in Workspaces
   - `.hlsli` / `.cginc` / `.compute` starters are now purpose-specific helper/kernel skeletons, and `.txt` intentionally starts empty
   - `상세 설정 > 일반 > 워크스페이스 데이터 > 초기화` now clears workspace-only runtime/persisted state (virtual files, workspace tabs/nav/session, virtual-file bridge settings, selection/clipboard) without touching symbol cache, macro/highlight settings, or generated project data

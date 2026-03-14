@@ -34,7 +34,8 @@ Workspaces only stores/imports the following extensions:
 
 ## New-file templates
 
-When you create a file, a small starter template is inserted based on extension.
+When you create a file, the dialog now lets you choose a starter template first.
+The selected template decides both the extension and the initial source.
 
 - `.shader`
   - Unity 6 / URP 17.3 forward-only pass baseline:
@@ -46,8 +47,15 @@ When you create a file, a small starter template is inserted based on extension.
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - sibling `.hlsl` include
-- `.hlsl`
+- `.hlsl (URP helper include)`
   - Starts from `Core.hlsl` + `Lighting.hlsl` with a current URP main-light helper.
+- `.hlsl (Shader Graph Custom Function)`
+  - Starts as a Unity 6 Shader Graph File-mode custom-function template.
+  - Includes:
+    - `SHADERGRAPH_PREVIEW`
+    - `{Name}_float`
+    - `{Name}_half`
+  - The file comments explain how Shader Graph `Name` should match the function base name.
 - `.hlsli`
   - Include-guarded shared helper skeleton for reusable surface structs and small lighting helpers.
 - `.cginc`

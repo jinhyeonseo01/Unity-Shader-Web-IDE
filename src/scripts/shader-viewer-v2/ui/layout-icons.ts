@@ -1,8 +1,29 @@
-import { Download, ExternalLink, FilePlus, FolderGit2, FolderOpen, FolderPlus, Languages, SlidersHorizontal, X } from "lucide";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Download,
+  ExternalLink,
+  FilePlus,
+  FolderGit2,
+  FolderOpen,
+  FolderPlus,
+  Languages,
+  SlidersHorizontal,
+  X,
+} from "lucide";
 
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
+export type LayoutChevronDirection = "left" | "right" | "up" | "down";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const PANEL_TOGGLE_ICONS: Record<LayoutChevronDirection, IconNode> = {
+  left: ChevronLeft as IconNode,
+  right: ChevronRight as IconNode,
+  up: ChevronUp as IconNode,
+  down: ChevronDown as IconNode,
+};
 
 export function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
   return document.createElementNS(SVG_NS, tagName);
@@ -32,6 +53,19 @@ export function createLucideIcon(iconNode: IconNode, className: string): SVGSVGE
   return iconEl;
 }
 
+export function replaceLayoutIcon(host: HTMLElement | null, iconNode: IconNode, className = "shader-viewer-v2-action-icon"): void {
+  if (!host) return;
+  host.replaceChildren(createLucideIcon(iconNode, className));
+}
+
+export function setPanelToggleIcon(host: HTMLElement | null, direction: LayoutChevronDirection): void {
+  replaceLayoutIcon(
+    host,
+    PANEL_TOGGLE_ICONS[direction],
+    "shader-viewer-v2-action-icon shader-viewer-v2-panel-toggle-icon",
+  );
+}
+
 export function mountLayoutIcons(root: HTMLElement): void {
   const iconHosts: Array<[selector: string, icon: IconNode]> = [
     ["[data-svv2-icon-language]", Languages as IconNode],
@@ -43,6 +77,8 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-export-zip]", Download as IconNode],
     ["[data-svv2-icon-highlight-settings]", SlidersHorizontal as IconNode],
     ["[data-svv2-icon-highlight-settings-close]", X as IconNode],
+    ["[data-svv2-icon-files-toggle]", ChevronLeft as IconNode],
+    ["[data-svv2-icon-outline-toggle]", ChevronRight as IconNode],
   ];
   for (const [selector, icon] of iconHosts) {
     const host = root.querySelector<HTMLElement>(selector);

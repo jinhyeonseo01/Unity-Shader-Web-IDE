@@ -13,6 +13,7 @@ import type { WorkbenchSessionSnapshotV1 } from "../state/session-storage";
 import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
 import type { ViewerV2FilePayload } from "../types";
 import type { WorkspaceDialogApi } from "../workspace/file-prompts";
+import type { ViewerContextActionId } from "../viewer/context-menu";
 
 type TextFn = (
   state: RuntimeState,
@@ -69,6 +70,7 @@ export type WorkbenchController = {
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   handleFileOpened: (fileId: string | null) => void;
   closeFileTab: (fileId: string) => Promise<void>;
+  closeAllFileTabs: () => Promise<void>;
   applyWorkbenchPageState: () => void;
   syncProjectSymbolUiState: () => void;
   focusFilesSearch: () => void;
@@ -77,6 +79,7 @@ export type WorkbenchController = {
   isCurrentFileLocalizableVirtual: () => boolean;
   isEditWorkspacePageActive: () => boolean;
   resolveSharedWorkspaceFileId: (pathOrId: string) => string | null;
+  runViewerContextAction: (actionId: ViewerContextActionId, fileId: string) => Promise<void>;
 };
 
 export function createWorkbenchController(
@@ -139,6 +142,7 @@ export function createWorkbenchController(
     activateQuickStartTab: (options) => pages.activateQuickStartTab(options),
     handleFileOpened: (fileId) => pages.handleFileOpened(fileId),
     closeFileTab: (fileId) => pages.closeFileTab(fileId),
+    closeAllFileTabs: () => pages.closeAllFileTabs(),
     applyWorkbenchPageState: () => pages.applyWorkbenchPageState(),
     syncProjectSymbolUiState: () => pages.syncProjectSymbolUiState(),
     focusFilesSearch: () => pages.focusFilesSearch(),
@@ -147,5 +151,6 @@ export function createWorkbenchController(
     isCurrentFileLocalizableVirtual: () => workspace.isCurrentFileLocalizableVirtual(),
     isEditWorkspacePageActive: () => pages.isEditWorkspacePageActive(),
     resolveSharedWorkspaceFileId: (pathOrId) => workspace.resolveSharedWorkspaceFileId(pathOrId),
+    runViewerContextAction: (actionId, fileId) => workspace.runViewerContextAction(actionId, fileId),
   };
 }

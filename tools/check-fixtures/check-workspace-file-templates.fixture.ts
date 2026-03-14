@@ -3,7 +3,10 @@ import {
   createVirtualFile,
   listVirtualWorkspaceSupportedExtensions,
 } from "../../src/scripts/shader-viewer-v2/state/virtual-workspace-state";
-import { buildWorkspaceFileTemplate } from "../../src/scripts/shader-viewer-v2/workspace/file-templates";
+import {
+  buildWorkspaceFileTemplate,
+  listWorkspaceFileTemplates,
+} from "../../src/scripts/shader-viewer-v2/workspace/file-templates";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -38,6 +41,21 @@ async function main() {
       "urtshader",
     ]),
     "workspace should keep the reviewed supported extension set without silently dropping active formats",
+  );
+
+  const workspaceTemplates = listWorkspaceFileTemplates();
+  assert(
+    JSON.stringify(workspaceTemplates.map((template) => template.id)) === JSON.stringify([
+      "hlsl-urp-include",
+      "hlsl-shadergraph-custom-function",
+      "hlsli-shared-include",
+      "shader-urp-forward",
+      "urtshader-unified-rt",
+      "compute-rwtexture-kernel",
+      "cginc-legacy-include",
+      "txt-empty",
+    ]),
+    "workspace create-file picker should expose the reviewed starter template set and keep the shader-graph HLSL option visible",
   );
 
   const first = expectOk(
@@ -103,6 +121,21 @@ async function main() {
     "Unity 6 / URP 17.3 HLSL template should use current URP lighting helpers",
   );
 
+  const shaderGraphTemplate = buildWorkspaceFileTemplate("ShaderGraphCustomFunction.hlsl", "hlsl-shadergraph-custom-function");
+  assertIncludesAll(
+    shaderGraphTemplate,
+    [
+      "Unity 6 Shader Graph Custom Function (File mode) starter.",
+      "Name: ShaderGraphCustomFunction",
+      "ShaderGraphCustomFunction_float",
+      "ShaderGraphCustomFunction_half",
+      "#if defined(SHADERGRAPH_PREVIEW)",
+      "ShaderGraphCustomFunctionRuntimeMask_float",
+      "ShaderGraphCustomFunctionRuntimeMask_half",
+    ],
+    "shader-graph custom-function HLSL template should keep preview-aware float/half entrypoints and naming guidance",
+  );
+
   const hlsliTemplate = buildWorkspaceFileTemplate("Starter.hlsli");
   assertIncludesAll(
     hlsliTemplate,
@@ -155,7 +188,7 @@ async function main() {
   const textTemplate = buildWorkspaceFileTemplate("Notes.txt");
   assert(textTemplate === "", "txt template should start empty");
 
-  process.stdout.write("[check-workspace-file-templates] ok scenarios=8\n");
+  process.stdout.write("[check-workspace-file-templates] ok scenarios=9\n");
 }
 
 void main();

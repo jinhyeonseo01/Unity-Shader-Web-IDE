@@ -18,12 +18,16 @@ import {
 import { toWorkspaceRelativePath } from "../workspace/share-link";
 import {
   confirmWorkspaceDanger,
-  promptWorkspaceFileNameWithExtension as promptWorkspaceFileNameWithExtensionCore,
+  promptWorkspaceFileNameWithTemplate as promptWorkspaceFileNameWithTemplateCore,
   promptWorkspaceTextInput,
   type PartialWorkspacePromptTexts,
   type WorkspaceDialogApi,
 } from "../workspace/file-prompts";
-import { buildWorkspaceFileTemplate } from "../workspace/file-templates";
+import {
+  buildWorkspaceFileTemplate,
+  listWorkspaceFileTemplates,
+  type WorkspaceFileTemplateId,
+} from "../workspace/file-templates";
 import {
   type VirtualWorkspaceContextTarget,
   type VirtualWorkspaceDragEntry,
@@ -33,7 +37,6 @@ import {
   type WorkspaceContextActionId,
 } from "../workspace/context-menu";
 import type { RuntimeState } from "./runtime-state";
-import { WORKSPACE_FILE_EXTENSIONS, WORKSPACE_IMPORT_EXTENSIONS } from "./constants";
 
 type TextFn = (
   state: RuntimeState,
@@ -85,13 +88,13 @@ export function createWorkspaceRuntimeMutationsController(
   function buildWorkspacePromptTexts(): PartialWorkspacePromptTexts {
     return {
       fileNamePrompt: deps.text(state, "prompt.workspace.fileName"),
-      extensionSelectTitle: deps.text(state, "layout.workspaceDialog.extension.title"),
-      extensionSelectDescription: deps.text(state, "layout.workspaceDialog.extension.description"),
+      fileTemplateSelectTitle: deps.text(state, "layout.workspaceDialog.fileTemplate.title"),
+      fileTemplateSelectDescription: deps.text(state, "layout.workspaceDialog.fileTemplate.description"),
       importExtensionTitle: deps.text(state, "layout.workspaceDialog.importExtensions.title"),
       importExtensionPrompt: (summary: string, total: number) =>
         deps.text(state, "prompt.workspace.importExtensions", { summary, entries: total }),
-      invalidExtensionSelection: (max: number) =>
-        deps.text(state, "prompt.workspace.extension.invalid", { max }),
+      invalidFileTemplateSelection: (max: number) =>
+        deps.text(state, "prompt.workspace.fileTemplate.invalid", { max }),
       actionCreate: deps.text(state, "layout.workspaceDialog.action.create"),
       actionChoose: deps.text(state, "layout.workspaceDialog.action.choose"),
       actionImport: deps.text(state, "layout.workspaceDialog.action.import"),
@@ -109,14 +112,26 @@ export function createWorkspaceRuntimeMutationsController(
     };
   }
 
-  async function promptWorkspaceFileNameWithExtension(defaultFilename = "new-file.hlsl"): Promise<string | null> {
-    return promptWorkspaceFileNameWithExtensionCore({
-      defaultFilename,
-      supportedExtensions: WORKSPACE_FILE_EXTENSIONS,
-      importExtensions: WORKSPACE_IMPORT_EXTENSIONS,
+  async function promptWorkspaceFileWithTemplate(
+    defaultTemplateId: WorkspaceFileTemplateId = "hlsl-urp-include",
+  ): Promise<{ fileName: string; templateId: WorkspaceFileTemplateId } | null> {
+    const selection = await promptWorkspaceFileNameWithTemplateCore({
+      defaultTemplateId,
+      templates: listWorkspaceFileTemplates().map((template) => ({
+        templateId: template.id,
+        extension: template.extension,
+        defaultFilename: template.defaultFileName,
+        label: deps.text(state, `workspace.template.${template.id}.label`),
+        description: deps.text(state, `workspace.template.${template.id}.description`),
+      })),
       dialog: deps.dialogApi,
       texts: buildWorkspacePromptTexts(),
     });
+    if (!selection) return null;
+    return {
+      fileName: selection.fileName,
+      templateId: selection.templateId as WorkspaceFileTemplateId,
+    };
   }
 
   async function createWorkspaceFolderAt(parentPath: string): Promise<void> {
@@ -143,10 +158,10 @@ export function createWorkspaceRuntimeMutationsController(
 
   async function createWorkspaceFileAt(parentPath: string): Promise<void> {
     const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
-    const input = await promptWorkspaceFileNameWithExtension("new-file.hlsl");
+    const input = await promptWorkspaceFileWithTemplate();
     if (input === null) return;
-    const initialSource = buildWorkspaceFileTemplate(input);
-    const created = createVirtualFile(state.virtualWorkspace, parent, input, initialSource);
+    const initialSource = buildWorkspaceFileTemplate(input.fileName, input.templateId);
+    const created = createVirtualFile(state.virtualWorkspace, parent, input.fileName, initialSource);
     if (!created.ok) {
       deps.setStatus(state, deps.text(state, "status.workspace.createFile.failed", { reason: created.reason }));
       return;

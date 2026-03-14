@@ -42,7 +42,9 @@ export type ViewerV2Layout = {
   filesExportZipEl: HTMLButtonElement;
   filesZipInputEl: HTMLInputElement;
   filesToggleButtonEl: HTMLButtonElement;
+  filesToggleIconEl: HTMLElement;
   outlineToggleButtonEl: HTMLButtonElement;
+  outlineToggleIconEl: HTMLElement;
   filesSearchInputEl: HTMLInputElement;
   filesListEl: HTMLElement;
   filesEmptyEl: HTMLElement;

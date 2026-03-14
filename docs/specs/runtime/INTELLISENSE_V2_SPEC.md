@@ -730,6 +730,7 @@ Additional internal notification payload contracts:
 - Any schema failure, missing-file mismatch, or missing-doc mismatch in preserved workbench history must evaporate the affected persisted history automatically instead of leaving stale restore state behind.
 - Manual `최근 기록 보존 > 기록 삭제` also evaporates that preserved history immediately and leaves passive persistence suspended until the next explicit state-changing save path resumes it.
 - Editor zoom storage fallback must treat missing/empty persisted values as unset and initialize to `100%` (no implicit clamp to minimum).
+- Editor zoom minimum remains user-adjustable down to `25%`.
 - Project symbol hydration uses bounded network retries and supports stale same-build chunk cache fallback on chunk-fetch failure.
 - Project symbol hydration stays externally anchored at `src/scripts/shader-viewer-v2/symbol-index-loader.ts`, but internal ownership is split into:
   - `symbol-index-loader-shared.ts`: loader-local types, cache-key builders, build-version resolution, and chunk/index identity validation
@@ -769,6 +770,12 @@ Additional internal notification payload contracts:
 - Toolbar symbol status must expose a manual retry action when hydration failed or refresh-warning state is present, and must ignore duplicate retry clicks while hydration is already in flight.
 - IDE topbar right group should render site counter text as plain English labels (`total: ... today: ...`) using `/api/site-counter` payload values.
 - In responsive mobile layout (`max-width: 980px`), the topbar counter text is hidden to preserve topbar space.
+- In responsive mobile layout (`max-width: 980px`), the main toolbar must wrap instead of hiding the right-side controls:
+  - the detailed-settings button stays visible and actionable
+  - symbol status text may wrap onto its own row
+  - code-page tab context menus must expose `Close Current Tab` and `Close All Tabs` in addition to existing file actions
+- Files/outline collapse buttons use Lucide chevrons instead of raw text arrows, and switch to vertical up/down chevrons on mobile narrow layouts.
+- On touch mobile code surfaces, a stationary tap may enter typing/focus mode, but a vertical drag gesture beyond the mobile threshold must suppress the synthetic tap-to-type transition for that gesture.
 - In narrow mobile layout (`max-width: 640px`), topbar switches to two rows (feature tabs first, locale/github controls second) so feature navigation remains readable.
 - IDE route HTML meta description (`description`) should include the literal keyword `intellisense`.
 - IDE route HTML should publish social preview image metadata (`og:image`, `twitter:image`) using shared site OG asset (`/images/ogImage.jpg`) and `twitter:card=summary_large_image`; file asset URLs must not append a trailing slash.
@@ -778,6 +785,7 @@ Additional internal notification payload contracts:
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
+- Workspace create-file flow should let the user choose a starter template, not only a raw extension; the chosen template controls both the extension and the initial source payload.
 - Workspace new-file `.shader` templates should target the vendored Unity 6 / URP 17.3 forward-only baseline:
   - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
   - `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
@@ -788,7 +796,12 @@ Additional internal notification payload contracts:
   - `UNIFIED_RT_RAYGEN_FUNC`
   - sibling `.hlsl` include
   - workspace `.urtshader` files should use the HLSL language path, not the ShaderLab path
-- Workspace new-file `.hlsl` templates should start from current URP helper includes (`Core.hlsl`, `Lighting.hlsl`) and demonstrate main-light evaluation through `GetMainLight(TransformWorldToShadowCoord(...))`.
+- Workspace should expose two distinct `.hlsl` starter templates in the create-file picker:
+  - `.hlsl (URP helper include)` should start from current URP helper includes (`Core.hlsl`, `Lighting.hlsl`) and demonstrate main-light evaluation through `GetMainLight(TransformWorldToShadowCoord(...))`
+  - `.hlsl (Shader Graph Custom Function)` should target Unity 6 Shader Graph file-mode usage and include:
+    - `SHADERGRAPH_PREVIEW`
+    - matching `{Name}_float` / `{Name}_half` entrypoints
+    - guidance that the Shader Graph node `Name` must stay aligned with the function base name
 - Workspace new-file include-oriented templates (`.hlsl`, `.hlsli`, `.cginc`) should emit include guards (`#ifndef/#define/#endif`) to reduce duplicate declaration conflicts on repeated include chains.
 - Workspace new-file `.hlsli` and `.cginc` templates should stay as small reusable helper skeletons instead of pretending to be full pass files.
 - Workspace new-file `.compute` templates should start from a practical minimal `CSMain` RWTexture sample instead of an empty file.

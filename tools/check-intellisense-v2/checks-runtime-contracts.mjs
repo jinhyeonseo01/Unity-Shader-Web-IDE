@@ -634,6 +634,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && workspaceDialogControllerSource.includes("openAlert(")
       && workspaceFilePromptsSource.includes("promptWorkspaceTextInput")
       && workspaceFilePromptsSource.includes("confirmWorkspaceDanger")
+      && workspaceFilePromptsSource.includes("promptWorkspaceFileNameWithTemplate")
       && workspaceFilePromptsSource.includes("promptWorkspaceImportExtensions")
       && workspaceRuntimeControllerSource.includes("createWorkspaceRuntimeController")
       && workspaceRuntimeControllerSource.includes("confirmWorkspaceDanger({")
@@ -645,7 +646,9 @@ export async function runRuntimeContractChecks(repoRoot) {
       && workspaceRuntimeTransferSource.includes("deps.dialogApi")
       && workspaceRuntimeTransferSource.includes("await deps.refreshWorkspaceIncludeGraph(state);")
       && workspaceRuntimeMutationsSource.includes("runWorkspaceContextAction")
-      && workspaceRuntimeMutationsSource.includes("buildWorkspaceFileTemplate(input)")
+      && workspaceRuntimeMutationsSource.includes("promptWorkspaceFileNameWithTemplateCore(")
+      && workspaceRuntimeMutationsSource.includes("listWorkspaceFileTemplates()")
+      && workspaceRuntimeMutationsSource.includes("buildWorkspaceFileTemplate(input.fileName, input.templateId)")
       && workspaceRuntimeMutationsSource.includes("promptWorkspaceTextInput({")
       && workspaceRuntimeMutationsSource.includes("confirmWorkspaceDanger({")
       && virtualWorkspaceStateSource.includes('resolveUniqueFilePath(state, parent, baseName, "create")')
@@ -653,6 +656,8 @@ export async function runRuntimeContractChecks(repoRoot) {
       && workspaceFileTemplatesSource.includes('"LightMode" = "DepthNormalsOnly"')
       && workspaceFileTemplatesSource.includes("#pragma multi_compile _ _CLUSTER_LIGHT_LOOP")
       && workspaceFileTemplatesSource.includes("GetMainLight(TransformWorldToShadowCoord(surface.positionWS))")
+      && workspaceFileTemplatesSource.includes("SHADERGRAPH_PREVIEW")
+      && workspaceFileTemplatesSource.includes("hlsl-shadergraph-custom-function")
       && workspaceFileTemplatesSource.includes("#pragma fragment StarterMetaFragment")
       && !workspaceRuntimeControllerSource.includes("window.confirm(")
       && !workspaceRuntimeTransferSource.includes("window.prompt(")
@@ -663,7 +668,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && !workspaceRuntimeMutationsSource.includes("window.alert(")
       && !bootstrapSource.includes("function renderIndexPage(")
       && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime("),
-    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, recent-history preservation must flow through the shared workbench session controller with explicit resume-after-clear semantics and mismatch-triggered cache evaporation, graph state must stay independent from ordinary editor file opens, graph root plus overlay settings must round-trip through the graph-root dataset and recent-history snapshot, startup must prime that independent graph state even when the current page has an explicit deep link, graph page export must stay explicitly disabled in both toolbar state and click handling, workspace mutations that change the virtual file set/path must refresh the include graph before open/diagnostics/highlighting continue, duplicate create collisions must auto-suffix via the virtual workspace state helper, and workspace starter templates must stay on the Unity 6 / URP 17.3 forward-only baseline instead of native browser prompt/confirm/alert APIs or deprecated shader keywords",
+    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, recent-history preservation must flow through the shared workbench session controller with explicit resume-after-clear semantics and mismatch-triggered cache evaporation, graph state must stay independent from ordinary editor file opens, graph root plus overlay settings must round-trip through the graph-root dataset and recent-history snapshot, startup must prime that independent graph state even when the current page has an explicit deep link, graph page export must stay explicitly disabled in both toolbar state and click handling, workspace mutations that change the virtual file set/path must refresh the include graph before open/diagnostics/highlighting continue, duplicate create collisions must auto-suffix via the virtual workspace state helper, and workspace starter templates must stay on the Unity 6 / URP 17.3 baseline with an explicit shader-graph custom-function HLSL option instead of native browser prompt/confirm/alert APIs or deprecated shader keywords",
   );
 
   assert(

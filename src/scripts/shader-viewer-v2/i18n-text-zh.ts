@@ -26,6 +26,8 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.toolbar.forward": "前进",
   "layout.toolbar.export": "导出",
   "layout.toolbar.share": "复制链接",
+  "layout.workspaceDialog.fileTemplate.title": "选择文件模板",
+  "layout.workspaceDialog.fileTemplate.description": "为新的工作区文件选择起始模板。",
   "layout.highlightSettings.button.label": "详细设置",
   "layout.highlightSettings.button.title": "打开详细设置",
   "layout.highlightSettings.button.aria": "打开详细设置",
@@ -111,6 +113,31 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "status.workspace.reset.canceled": "工作区重置已取消。",
   "status.workspace.reset.completed": "工作区数据重置完成。",
   "status.workspace.reset.failed": "工作区重置失败 · {reason}",
+  "workspace.template.hlsl-urp-include.label": ".hlsl（URP helper include）",
+  "workspace.template.hlsl-urp-include.description":
+    "包含 Unity 6 / URP 17.3 的 Core/Lighting 引入与主光照计算示例的 helper 模板。",
+  "workspace.template.hlsl-shadergraph-custom-function.label": ".hlsl（Shader Graph Custom Function）",
+  "workspace.template.hlsl-shadergraph-custom-function.description":
+    "面向 Unity 6 Shader Graph File 模式的模板，包含 SHADERGRAPH_PREVIEW 与 _float/_half 入口。",
+  "workspace.template.hlsli-shared-include.label": ".hlsli（共享 include）",
+  "workspace.template.hlsli-shared-include.description":
+    "适合放共享 struct 与小型光照工具函数的 include guard 模板。",
+  "workspace.template.shader-urp-forward.label": ".shader（URP forward starter）",
+  "workspace.template.shader-urp-forward.description":
+    "包含 Unity 6 / URP 17.3 forward-only 基础 Pass 的着色器起始模板。",
+  "workspace.template.urtshader-unified-rt.label": ".urtshader（Unified RT wrapper）",
+  "workspace.template.urtshader-unified-rt.description":
+    "与同目录 .hlsl 文件配套使用的 Unity 6 / URP 17.3 Unified RT 包装模板。",
+  "workspace.template.compute-rwtexture-kernel.label": ".compute（RWTexture kernel）",
+  "workspace.template.compute-rwtexture-kernel.description":
+    "带有可直接试用的 RWTexture CSMain 示例的 compute 模板。",
+  "workspace.template.cginc-legacy-include.label": ".cginc（legacy include）",
+  "workspace.template.cginc-legacy-include.description":
+    "适合 fixed/fixed3 风格工具函数的 legacy 友好 include guard 模板。",
+  "workspace.template.txt-empty.label": ".txt（空文件）",
+  "workspace.template.txt-empty.description": "以空文本文件开始，不插入模板内容。",
+  "prompt.workspace.fileName": "文件名（不含扩展名）",
+  "prompt.workspace.fileTemplate.invalid": "模板选择无效。请输入 1 到 {max} 之间的编号。",
   "prompt.workspace.reset.confirm":
     "要重置工作区数据吗？虚拟文件、桥接连接、工作区标签、导航以及相关编辑会话状态将被删除。",
   "loading.popup.preprocessAnalysisTitle": "正在准备精确预处理分析",
@@ -172,4 +199,6 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "index.search.placeholder": "搜索名称、类型、详情、文件路径...",
   "index.kind.all": "全部类型",
   "index.item.goTo": "跳转位置",
+  "context.viewer.close-current-tab": "关闭当前标签页",
+  "context.viewer.close-all-tabs": "关闭所有标签页",
 };

@@ -266,6 +266,8 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.workspaceDialog.action.import": "가져오기",
   "layout.workspaceDialog.action.cancel": "취소",
   "layout.workspaceDialog.action.ok": "확인",
+  "layout.workspaceDialog.fileTemplate.title": "파일 템플릿 선택",
+  "layout.workspaceDialog.fileTemplate.description": "새 워크스페이스 파일에 넣을 시작 템플릿을 선택하세요.",
   "layout.workspaceDialog.extension.title": "파일 확장자 선택",
   "layout.workspaceDialog.extension.description": "새 워크스페이스 파일에 붙일 확장자를 선택하세요.",
   "layout.workspaceDialog.importExtensions.title": "가져올 확장자 선택",
@@ -348,11 +350,38 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "context.workspace.collapse-all": "모두 접기",
   "context.workspace.expand-all": "모두 펼치기",
   "context.workspace.paste": "붙여넣기",
+  "context.viewer.close-current-tab": "현재 탭 닫기",
+  "context.viewer.close-all-tabs": "모든 탭 닫기",
   "context.viewer.copy-relative-path": "상대 경로 복사",
   "context.viewer.export-file": "파일 내보내기",
   "context.viewer.localize-to-workspace": "워크스페이스로 로컬화",
 
+  "workspace.template.hlsl-urp-include.label": ".hlsl (URP helper include)",
+  "workspace.template.hlsl-urp-include.description":
+    "Unity 6 / URP 17.3용 Core/Lighting include와 메인 라이트 평가 예제가 들어 있는 헬퍼 템플릿입니다.",
+  "workspace.template.hlsl-shadergraph-custom-function.label": ".hlsl (Shader Graph Custom Function)",
+  "workspace.template.hlsl-shadergraph-custom-function.description":
+    "Unity 6 Shader Graph File 모드용 템플릿입니다. SHADERGRAPH_PREVIEW와 _float/_half 엔트리포인트를 포함합니다.",
+  "workspace.template.hlsli-shared-include.label": ".hlsli (공유 include)",
+  "workspace.template.hlsli-shared-include.description":
+    "공용 struct와 작은 조명 유틸리티를 넣기 좋은 include guard 기반 공유 템플릿입니다.",
+  "workspace.template.shader-urp-forward.label": ".shader (URP forward starter)",
+  "workspace.template.shader-urp-forward.description":
+    "Unity 6 / URP 17.3 forward-only 기본 패스가 포함된 셰이더 시작 템플릿입니다.",
+  "workspace.template.urtshader-unified-rt.label": ".urtshader (Unified RT wrapper)",
+  "workspace.template.urtshader-unified-rt.description":
+    "같은 폴더의 .hlsl 파일과 짝을 이루는 Unity 6 / URP 17.3 Unified RT 래퍼 템플릿입니다.",
+  "workspace.template.compute-rwtexture-kernel.label": ".compute (RWTexture kernel)",
+  "workspace.template.compute-rwtexture-kernel.description":
+    "바로 실행해볼 수 있는 RWTexture 기반 CSMain 예제가 들어 있는 compute 템플릿입니다.",
+  "workspace.template.cginc-legacy-include.label": ".cginc (레거시 include)",
+  "workspace.template.cginc-legacy-include.description":
+    "fixed/fixed3 스타일 유틸리티를 담는 레거시 친화 include guard 템플릿입니다.",
+  "workspace.template.txt-empty.label": ".txt (빈 파일)",
+  "workspace.template.txt-empty.description": "시작 내용 없이 빈 텍스트 파일로 생성합니다.",
+
   "prompt.workspace.fileName": "파일명 (확장자 제외)",
+  "prompt.workspace.fileTemplate.invalid": "템플릿 선택이 잘못되었습니다. 1부터 {max} 사이의 번호를 입력하세요.",
   "prompt.workspace.extension.select": "번호로 확장자를 선택하세요:\n{options}",
   "prompt.workspace.extension.invalid": "확장자 선택이 잘못되었습니다. 1부터 {max} 사이의 번호를 입력하세요.",
   "prompt.workspace.importExtensions":

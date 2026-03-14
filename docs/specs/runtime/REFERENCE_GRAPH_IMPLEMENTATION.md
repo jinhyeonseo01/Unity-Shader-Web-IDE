@@ -62,6 +62,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
   - `data-file-id` stores the last selected root file
   - `data-rg-overlay-settings` stores normalized settings-overlay state
   - runtime mutations must keep that dataset synced so host recent-history persistence and later graph bootstrap read the same state
+- In the embedded IDE mobile layout, collapsing the top `Files` panel must not shrink the graph canvas row; the graph workbench continues consuming the remaining vertical space.
 - Node file-link action always navigates to the canonical IDE code route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `?file=<fileId>`.
 - Host workbench export remains intentionally disabled while the graph page is active; graph exploration state is shareable through page URL/history, but it does not participate in file/ZIP export flows.
 - Manifest file metadata uses `displayPath` for search/filter/display text only; it is not a public-route contract.

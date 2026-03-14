@@ -120,6 +120,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     // Middle-click close behavior to align with common desktop IDE tabs.
     item.addEventListener("auxclick", (event) => {
       if (event.button !== 1) return;
+      if (!canClose) return;
       event.preventDefault();
       event.stopPropagation();
       options.onClose(fileId);

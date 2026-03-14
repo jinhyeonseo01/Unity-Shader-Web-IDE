@@ -19,7 +19,7 @@ export const SEMANTIC_TOKEN_LEGEND = {
 } as const;
 
 export const DEFAULT_EDITOR_ZOOM_PERCENT = 100;
-export const MIN_EDITOR_ZOOM_PERCENT = 40;
+export const MIN_EDITOR_ZOOM_PERCENT = 25;
 export const MAX_EDITOR_ZOOM_PERCENT = 200;
 export const EDITOR_ZOOM_STEP_PERCENT = 8;
 export const DEFAULT_EDITOR_FONT_SIZE_PX = 13;

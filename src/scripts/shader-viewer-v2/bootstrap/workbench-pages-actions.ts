@@ -51,6 +51,7 @@ export type WorkbenchPagesActionsController = {
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   handleFileOpened: (fileId: string | null) => void;
   closeFileTab: (fileId: string) => Promise<void>;
+  closeAllFileTabs: () => Promise<void>;
   focusFilesSearch: () => void;
   syncUi: () => void;
   registerUiBindings: () => void;
@@ -245,14 +246,26 @@ export function createWorkbenchPagesActionsController(
     deps.session.persistSessionSnapshot(undefined, { resume: true });
   }
 
+  async function closeAllFileTabs(): Promise<void> {
+    traceRuntime("workbench", "close-all-file-tabs", {
+      openTabCount: state.workbenchState.openTabFileIds.length,
+    });
+    deps.session.captureActiveEditorCursor();
+    if (state.highlightSettingsPopoverOpen) {
+      deps.setHighlightPopoverOpen(false);
+    }
+    state.workbenchState.openTabFileIds.splice(0, state.workbenchState.openTabFileIds.length);
+    activateQuickStartTab({ ensureTab: true, focusEditor: true });
+    deps.session.persistSessionSnapshot(undefined, { resume: true });
+  }
+
   function focusFilesSearch(): void {
     traceRuntime("workbench", "focus-files-search", {
       activePageId: state.workbenchState.activePageId,
     });
     if (state.uiState.filesCollapsed) {
       state.uiState.filesCollapsed = false;
-      state.layout.shellEl.classList.toggle("is-files-collapsed", false);
-      state.layout.filesToggleButtonEl.textContent = "◀";
+      deps.applyPanelCollapseState(state);
     }
     state.layout.filesSearchInputEl.focus();
     state.layout.filesSearchInputEl.select();
@@ -401,6 +414,7 @@ export function createWorkbenchPagesActionsController(
     activateQuickStartTab,
     handleFileOpened,
     closeFileTab,
+    closeAllFileTabs,
     focusFilesSearch,
     syncUi,
     registerUiBindings,

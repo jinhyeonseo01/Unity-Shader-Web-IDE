@@ -26,6 +26,8 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.toolbar.forward": "進む",
   "layout.toolbar.export": "エクスポート",
   "layout.toolbar.share": "リンクをコピー",
+  "layout.workspaceDialog.fileTemplate.title": "ファイルテンプレートを選択",
+  "layout.workspaceDialog.fileTemplate.description": "新しいワークスペースファイルに使う開始テンプレートを選択します。",
   "layout.highlightSettings.button.label": "詳細設定",
   "layout.highlightSettings.button.title": "詳細設定を開く",
   "layout.highlightSettings.button.aria": "詳細設定を開く",
@@ -116,6 +118,31 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "status.workspace.reset.canceled": "ワークスペース初期化をキャンセルしました。",
   "status.workspace.reset.completed": "ワークスペースデータを初期化しました。",
   "status.workspace.reset.failed": "ワークスペース初期化失敗 · {reason}",
+  "workspace.template.hlsl-urp-include.label": ".hlsl（URP helper include）",
+  "workspace.template.hlsl-urp-include.description":
+    "Unity 6 / URP 17.3 の Core/Lighting include と主ライト評価例を含む helper テンプレートです。",
+  "workspace.template.hlsl-shadergraph-custom-function.label": ".hlsl（Shader Graph Custom Function）",
+  "workspace.template.hlsl-shadergraph-custom-function.description":
+    "Unity 6 Shader Graph の File モード向けテンプレートで、SHADERGRAPH_PREVIEW と _float/_half エントリポイントを含みます。",
+  "workspace.template.hlsli-shared-include.label": ".hlsli（共有 include）",
+  "workspace.template.hlsli-shared-include.description":
+    "共有 struct や小さなライティングユーティリティ向けの include guard テンプレートです。",
+  "workspace.template.shader-urp-forward.label": ".shader（URP forward starter）",
+  "workspace.template.shader-urp-forward.description":
+    "Unity 6 / URP 17.3 の forward-only 基本 Pass を含むシェーダースターターテンプレートです。",
+  "workspace.template.urtshader-unified-rt.label": ".urtshader（Unified RT wrapper）",
+  "workspace.template.urtshader-unified-rt.description":
+    "同じフォルダの .hlsl と組み合わせる Unity 6 / URP 17.3 Unified RT ラッパーテンプレートです。",
+  "workspace.template.compute-rwtexture-kernel.label": ".compute（RWTexture kernel）",
+  "workspace.template.compute-rwtexture-kernel.description":
+    "すぐ試せる RWTexture ベースの CSMain サンプルを含む compute テンプレートです。",
+  "workspace.template.cginc-legacy-include.label": ".cginc（legacy include）",
+  "workspace.template.cginc-legacy-include.description":
+    "fixed/fixed3 系ユーティリティ向けの legacy 互換 include guard テンプレートです。",
+  "workspace.template.txt-empty.label": ".txt（空ファイル）",
+  "workspace.template.txt-empty.description": "テンプレート本文を入れずに空のテキストファイルとして開始します。",
+  "prompt.workspace.fileName": "ファイル名（拡張子なし）",
+  "prompt.workspace.fileTemplate.invalid": "テンプレート選択が無効です。1 から {max} の番号を入力してください。",
   "prompt.workspace.reset.confirm":
     "ワークスペースデータを初期化しますか？仮想ファイル、ブリッジ接続、ワークスペースタブ、ナビゲーション、および関連する編集セッション状態が削除されます。",
   "loading.popup.preprocessAnalysisTitle": "高精度プリプロセス解析を準備中",
@@ -177,4 +204,6 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "index.search.placeholder": "名前、種類、詳細、ファイルパスを検索...",
   "index.kind.all": "すべての種類",
   "index.item.goTo": "位置へ移動",
+  "context.viewer.close-current-tab": "現在のタブを閉じる",
+  "context.viewer.close-all-tabs": "すべてのタブを閉じる",
 };

@@ -29,6 +29,8 @@ export function showContextMenu<TActionId extends string>(options: {
     button.disabled = !action.enabled;
     button.dataset.actionId = action.id;
     button.addEventListener("click", () => {
+      menuEl.hidden = true;
+      menuEl.innerHTML = "";
       onAction(action.id);
     });
     menuEl.appendChild(button);
