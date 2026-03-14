@@ -53,6 +53,8 @@ status: ready
   - cached schema-4.0 index/chunk payloads are identity-validated before reuse and incompatible entries are evicted before network re-download
   - chunk hydration writes a session-scoped checkpoint of completed chunk cache keys so refresh/retry can resume from already cached chunks after an unexpected abort instead of restarting from zero
   - mixed build versions across domain/type/binding indexes now abort hydration before runtime project state is configured
+  - clean deploy generation is now rooted in tracked flat bootstrap payloads under `viewer-v2/files`, `domains`, `types`, and `bindings`, so rebuilds no longer depend on a preexisting `viewer-v2/builds/**` subtree to recover a non-empty manifest
+  - `pnpm check:intellisense-v2` now includes a synthetic clean-deploy regeneration guard that removes build subtrees from a temp generated tree and verifies the rebuilt manifest plus value/type/binding indexes stay non-empty
 - Project symbol hydration loader ownership is now split behind a stable facade:
   - `src/scripts/shader-viewer-v2/symbol-index-loader.ts` remains the public loader surface used by `bootstrap.ts`
   - cache/build-version/validation types now live in `symbol-index-loader-shared.ts`

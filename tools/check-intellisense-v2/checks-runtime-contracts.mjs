@@ -110,6 +110,8 @@ const SOURCE_PATHS = [
   "src/scripts/reference-graph/reference-graph-persisted-state.ts",
   "tools/generate-shader-viewer-index-v2.mjs",
   "tools/collect-unity-language-catalog.mjs",
+  "tools/_lib/viewer-v2-bootstrap-inputs.mjs",
+  "tools/_lib/viewer-v2-generator-publish.mjs",
   "tools/checks/check-clean-deploy-generator.mjs",
 ];
 
@@ -308,6 +310,8 @@ export async function runRuntimeContractChecks(repoRoot) {
     sources["src/scripts/reference-graph/reference-graph-persisted-state.ts"];
   const generatorSource = sources["tools/generate-shader-viewer-index-v2.mjs"];
   const languageCatalogGeneratorSource = sources["tools/collect-unity-language-catalog.mjs"];
+  const generatorBootstrapInputsSource = sources["tools/_lib/viewer-v2-bootstrap-inputs.mjs"];
+  const generatorPublishSource = sources["tools/_lib/viewer-v2-generator-publish.mjs"];
   const cleanDeployGeneratorCheckSource = sources["tools/checks/check-clean-deploy-generator.mjs"];
 
   assert(
@@ -1010,6 +1014,14 @@ export async function runRuntimeContractChecks(repoRoot) {
       && generatorSource.includes("loadBootstrapDomainSymbols(")
       && generatorSource.includes("loadBootstrapTableEntries({")
       && generatorSource.includes("rebuildIncludeGraph(filePayloadPlans)")
+      && generatorSource.includes('from "./_lib/viewer-v2-bootstrap-inputs.mjs"')
+      && generatorSource.includes('from "./_lib/viewer-v2-generator-publish.mjs"')
+      && generatorBootstrapInputsSource.includes("export async function loadBootstrapFilePayloadPlans")
+      && generatorBootstrapInputsSource.includes("export function rebuildIncludeGraph")
+      && generatorBootstrapInputsSource.includes("export async function loadBootstrapDomainSymbols")
+      && generatorBootstrapInputsSource.includes("export async function loadBootstrapTableEntries")
+      && generatorPublishSource.includes("export function buildStableViewerV2PublishPaths")
+      && generatorPublishSource.includes("export async function publishStableViewerV2Root")
       && generatorSource.includes("refusing to publish empty viewer-v2 manifest")
       && languageCatalogGeneratorSource.includes("outputRoot")
       && cleanDeployGeneratorCheckSource.includes('viewer-v2", "builds')

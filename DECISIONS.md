@@ -1,5 +1,21 @@
 # DECISIONS
 
+## 2026-03-14 - Clean deploys must rebuild viewer-v2 from flat bootstrap payloads, not from previously published build subtrees
+
+- Status: Accepted
+- Context: deployed `/ide/` could boot its shell while still showing an empty file list because `viewer-v2/manifest.json` existed but had been regenerated with `files: []`. The generator had been treating the previous live manifest and its advertised `viewer-v2/builds/<build>/files/*.json` payloads as the iteration source for the next publish. On clean deploy infrastructure those build subtrees may not exist yet, so generation could silently skip every file and still emit a new manifest URL.
+- Decision:
+  - make flat-root `viewer-v2/files/*.json` the canonical bootstrap source for file enumeration
+  - treat flat-root `viewer-v2/domains/**`, `types/**`, and `bindings/**` as clean-rebuild bootstrap inputs whenever the current build subtree is unavailable
+  - keep `viewer-v2/builds/**` as publish output and reusable cache only, not as a clean-deploy prerequisite
+  - rebuild `includeGraph` from bootstrap file payload source content instead of copying it from the previous live manifest
+  - fail generation immediately if bootstrap inputs are missing or if the resulting manifest would publish `files.length === 0`
+  - keep a synthetic clean-deploy regression check in `pnpm check:intellisense-v2` that removes `viewer-v2/builds/**` from a temp tree and proves regeneration still yields non-empty manifest/domain/type/binding output
+- Consequences:
+  - clean deploys no longer depend on a previously published build subtree being present in the workspace or CI filesystem
+  - `manifest.json` returning `200` is no longer enough evidence of a healthy IDE payload; manifest contents stay part of the deployment contract
+  - build failures now surface missing bootstrap inputs early instead of publishing an apparently healthy but empty IDE dataset
+
 ## 2026-03-14 - All public IDE workbench routes are sitemap-eligible, but the code route remains the dominant app surface
 
 - Status: Accepted

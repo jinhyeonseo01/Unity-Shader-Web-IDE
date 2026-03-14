@@ -1,7 +1,7 @@
 ---
 title: Shader Viewer Workflows
 description: Task-oriented runbooks extracted from canonical specs.
-updated: 2026-03-11
+updated: 2026-03-14
 doc_type: workflow-skill
 ---
 
@@ -34,9 +34,16 @@ pnpm check:shader-viewer-index-v2
 
 1. Verify `viewer-v2/manifest.json` exists under the target version.
 2. Verify `manifest.schemaVersion` is `"4.0"`.
-3. Verify `domainIndexPaths`, `typeTablePaths`, and `bindingTablePaths` are present.
-4. Re-run v2 generation + verify.
-5. Hard refresh the browser to invalidate stale runtime cache.
+3. Verify `manifest.files.length > 0`.
+4. Verify `domainIndexPaths`, `typeTablePaths`, and `bindingTablePaths` are present.
+5. Verify the first `manifest.files[*].filePath` actually exists under `viewer-v2/builds/<encoded-buildVersion>/...`.
+6. If `manifest.json` returns `200` but `files.length === 0`, treat that as a generation failure, not a browser/runtime fetch issue:
+   - current generator input ownership is flat-root bootstrap payloads under `viewer-v2/files`, `domains`, `types`, and `bindings`
+   - `viewer-v2/builds/**` is publish output, not a clean-deploy prerequisite
+   - an empty manifest publish is a contract violation and should fail generation/build
+7. Re-run v2 generation + verify.
+8. Run `pnpm check:intellisense-v2` to exercise the synthetic clean-deploy regeneration guard.
+9. Hard refresh the browser to invalidate stale runtime cache.
 
 ## 3. IntelliSense Looks Incomplete
 
@@ -87,6 +94,7 @@ pnpm preview
 
 - `pnpm build` now refreshes `viewer-v2` generated data before Astro emits `dist/**`.
 - `pnpm preview` serves the existing built `dist/**` tree and is not a regeneration step.
+- `pnpm check:intellisense-v2` now includes a synthetic clean-deploy generator check that removes `viewer-v2/builds/**` from a temp tree and verifies regeneration still emits a non-empty manifest plus non-zero domain/type/binding indexes.
 
 Local Astro commands are supported on:
 

@@ -1,8 +1,8 @@
 ---
 title: Generation Scripts Spec
 description: Canonical generation pipeline, shared config, and validation contracts for tools/*.mjs.
-updated: 2026-03-12
-spec_version: 10
+updated: 2026-03-14
+spec_version: 11
 ---
 
 # Generation Scripts Spec
@@ -83,6 +83,11 @@ Build/preview contract:
 - stable live-root files:
   - `manifest.json`
   - `language-catalog.json`
+- clean-rebuild bootstrap inputs:
+  - `files/*.json`
+  - `domains/*-index.json`, `domains/*-*.json`
+  - `types/type-table-index.json`, `types/type-table-*.json`
+  - `bindings/binding-table-index.json`, `bindings/binding-table-*.json`
 - manifest-advertised build payloads:
   - `builds/<encoded-buildVersion>/files/*.json`
   - `builds/<encoded-buildVersion>/domains/*-index.json`, `builds/<encoded-buildVersion>/domains/*-*.json`
@@ -93,8 +98,16 @@ Chunking target: about 1MB per chunk with stable ordering.
 
 Publish contract:
 
+- `viewer-v2/files/*.json` plus flat-root `domains/`, `types/`, and `bindings/` payloads are the canonical clean-rebuild bootstrap inputs for `tools/generate-shader-viewer-index-v2.mjs`.
+- `viewer-v2/builds/**` is publish output and reusable cache only; clean deploy must not require any preexisting build subtree.
 - `tools/generate-shader-viewer-index-v2.mjs` must write a complete sibling staging tree first, then publish into the stable live root through `builds/<encoded-buildVersion>/...` plus manifest-last commit.
 - Live `viewer-v2/` output must not expose a new `manifest.json` until the corresponding build subtree is fully present.
+- Generation must reconstruct `manifest.files` from flat bootstrap file payloads and must rebuild `includeGraph` from payload source content instead of copying a previous live manifest as the single source of truth.
+- Empty publish is a hard contract violation:
+  - generator must fail if bootstrap file payloads are missing
+  - generator must fail if bootstrap domain payloads are unreadable from both current-build and flat-root sources
+  - generator must fail if bootstrap type or binding tables are unreadable from both current-build and flat-root sources
+  - generator must fail if the resulting manifest would publish `files.length === 0`
 - Stable-root publish order is normative:
   1. create a sibling staging root such as `viewer-v2.__staging__*`
   2. write the full next build tree into staging
@@ -134,6 +147,8 @@ Publish contract:
 11. Every file written during one `viewer-v2` generation run must share the same single-run `buildVersion`.
 12. `buildVersion` must be run-unique at better than minute precision; full ISO timestamp with milliseconds is the current canonical default.
 13. `generatedAt` and the derived `buildVersion` for one generation run must be computed once and reused consistently across manifest, domain indexes/chunks, type tables, binding tables, and per-file payloads for that publish.
+14. Validation must reject any `viewer-v2` publish where `manifest.files[*].filePath` does not exist in the emitted build subtree.
+15. `pnpm check:intellisense-v2` must continue to include a synthetic clean-deploy regeneration guard that removes `viewer-v2/builds/**` and proves the generator can rebuild a non-empty manifest from flat-root bootstrap inputs alone.
 
 ## 8. Maintenance Notes
 

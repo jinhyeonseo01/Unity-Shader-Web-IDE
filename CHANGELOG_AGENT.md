@@ -5,6 +5,13 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-14
 
+- Reworked `viewer-v2` generation so clean deploys rebuild from tracked flat bootstrap payloads instead of depending on a previously published build subtree:
+  - `tools/generate-shader-viewer-index-v2.mjs` now enumerates `viewer-v2/files/*.json` as the canonical file bootstrap source, rebuilds `includeGraph` from payload source, falls back from current-build domain/type/binding payloads to flat-root bootstrap payloads, and hard-fails instead of publishing an empty manifest
+  - `tools/collect-unity-language-catalog.mjs` now accepts an explicit output root so synthetic temp-tree generation can write the catalog into the same isolated target
+  - `tools/verify-shader-viewer-index-v2.mjs` is now import-safe for reusable validation in tooling
+  - added `tools/checks/check-clean-deploy-generator.mjs`, which removes `viewer-v2/builds/**` from a temp copy and proves regeneration still emits a non-empty manifest with non-zero value/type/binding indexes
+  - `pnpm check:intellisense-v2` now includes that synthetic clean-deploy guard, so future regressions fail before deploy
+
 - Expanded IDE sitemap coverage beyond the code page while keeping `/ide` as the dominant app surface:
   - `src/lib/seo-route-policy.mjs` now treats all public `code/edit/index/graph/docs` IDE routes across `ko/en/zh/ja` as sitemap-eligible
   - `src/lib/ide-seo.ts` now gives `workspaces/index/graph/docs` more descriptive search-facing title suffixes and richer page descriptions per locale

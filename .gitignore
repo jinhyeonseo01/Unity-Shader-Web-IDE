@@ -29,6 +29,7 @@ Thumbs.db
 
 # Local temp artifacts
 _tmp_*
+/.tmp-*/
 zzz_*/
 tmp-delete-test.txt
 /.pnpm-home/
