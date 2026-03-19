@@ -1,5 +1,5 @@
 ---
-updated: 2026-03-19
+updated: 2026-03-20
 status: ready
 ---
 
@@ -539,6 +539,10 @@ status: ready
     - file switch / F12 detachment demotes only still-pending semantic work
     - already settled requests are cleared instead of being revived as background popup cards
     - this closes the stuck `시멘틱 하이라이팅 갱신 중` popup case where navigation could resurrect a completed semantic request with no remaining async work left to dismiss it
+- Current visible semantic settlement and workbench startup restore rules are now tightened around the page-owned contracts:
+  - the current visible semantic request may stay attached through `commit-visible`, but once the final visible presentation commit installs it must clear back to idle instead of lingering as a completed popup-owning state
+  - `code` page startup may still restore generated tabs or fall back to `Quick Start` when no explicit file is requested
+  - `edit` page startup now restores only `virtual:` workspace tabs, removes non-virtual `?file=` query state, and otherwise preserves the intentional no-file-open state instead of reopening generated viewer files such as `ACES.hlsl`
 - Fresh ACES trace after semantic-token ownership unification showed the remaining dominant visible semantic waste was hydration/config churn rather than duplicated provider lanes.
 - That observation is now being addressed by the new semantic-environment slice:
   - current visible semantic work is keyed by installed project snapshots and semantic-environment signatures instead of raw project configure epochs
@@ -578,5 +582,6 @@ status: ready
    - no public API, schema, route, or type changes
    - no widened generated `viewer-v2/**` schema for fallback or overlay metadata
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact
-   - keep visible semantic request lifecycle edits behind `preprocess-presentation-state.ts` plus `INTELLISENSE_RUNTIME_FLOWS.md` instead of reintroducing ad-hoc controller-side transition branches
+   - keep visible semantic request lifecycle and post-commit clear edits behind `preprocess-presentation-state.ts` plus `INTELLISENSE_RUNTIME_FLOWS.md` instead of reintroducing ad-hoc controller-side transition branches
+   - keep `edit`-page recent-history / query-param restore virtual-only, while `code` keeps the Quick Start fallback contract when no explicit file or restorable tab exists
    - treat the localhost `404 /api/site-counter` preview noise as expected and non-blocking

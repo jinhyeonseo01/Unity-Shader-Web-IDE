@@ -128,6 +128,22 @@
 
 ## Completed
 
+### 2026-03-20 - Fixed first-entry semantic popup settling and workspace generated-file reopen drift
+
+- Landed fix:
+  - `preprocess-presentation-controller.ts` and `preprocess-presentation-state.ts` now clear the settled current visible semantic request immediately after the final visible commit installs, so first entry / reload no longer leaves a completed semantic-highlighting popup attached to stale visible-owner state
+  - `workbench-pages-session.ts` now treats `edit` as a virtual-workspace-only restore surface:
+    - generated viewer files are no longer restorable tabs on `/ide/workspaces`
+    - non-virtual `?file=` query state is removed from the workspaces URL
+    - empty workspaces now stay intentionally file-less, while `code` still falls back to `Quick Start`
+  - runtime specs now document both the post-commit visible-semantic clear rule and the virtual-only `edit` restore/query contract
+- Validation:
+  - `node tools/checks/check-visible-semantic-request-state.mjs`
+  - `node tools/checks/check-workbench-recent-history.mjs`
+  - `pnpm check:intellisense-v2`
+  - `pnpm exec astro check`
+  - `pnpm build`
+
 ### 2026-03-19 - Strengthened `/ide` server HTML for search without adding a new file-route family
 
 - Landed fix:

@@ -1,5 +1,20 @@
 # DECISIONS
 
+## 2026-03-20 - `/ide/workspaces` persists and restores only virtual workspace files
+
+- Status: Accepted
+- Context: recent-history and query-param restore had correctly grown into page-scoped workbench continuity, but `edit` was still inheriting viewer-file restore behavior from the code page. That let generated viewer files such as `ACES.hlsl` reopen on `/ide/workspaces` even when the user had not explicitly requested a file and the intended workspace state was "no file open".
+- Decision:
+  - keep `code` and `edit` restore behavior intentionally asymmetric
+  - `code` may restore generated tabs and may fall back to `Quick Start` when there is no explicit file and no restorable tab
+  - `edit` restores only `virtual:` workspace tabs from recent-history/session state
+  - `edit` URL sync preserves `?file=` only for `virtual:` workspace files and removes non-virtual generated file ids
+  - when `edit` has no explicit virtual target and no restorable virtual tab, it must stay file-less rather than auto-opening a generated viewer file
+- Consequences:
+  - workspace entry now preserves the intentional "no file open" state instead of drifting into a viewer-file session
+  - generated viewer files remain a code-page concern, while workspaces stay scoped to virtual workspace ownership
+  - future startup/session restore changes should preserve that page-level ownership split instead of sharing one generic restorable-file rule
+
 ## 2026-03-14 - Clean deploys must rebuild viewer-v2 from flat bootstrap payloads, not from previously published build subtrees
 
 - Status: Accepted
@@ -191,6 +206,7 @@
   - model the lane explicitly as request identity + descriptor + lifecycle instead of letting controller branches mutate ad-hoc request state
   - keep lifecycle transitions in `preprocess-presentation-state.ts`, including request creation, mismatch comparison, fast-visible -> commit-visible upgrade, settle, background demotion/reuse, and visible-owner identity rebind
   - track whether a visible semantic request is `pending` or `settled`
+  - allow a settled current visible request to remain attached only until the final visible presentation commit is installed, then clear it back to idle instead of leaving a completed visible owner behind
   - allow only still-pending requests to move into `backgroundSemanticTokenRequestStateByFileId`
   - clear settled requests on detach instead of reclassifying them as background continuation
   - refuse to reuse a settled background request when a file becomes visible again
@@ -199,6 +215,7 @@
   - request flow is now auditable as one state machine instead of being reconstructed from scattered controller branches
   - popup/task state now reflects real in-flight semantic work only
   - file switch and definition navigation no longer resurrect completed semantic popup cards
+  - first-entry/reload current-file convergence also clears its popup-owning semantic request state as soon as the final visible commit lands
   - current visible semantic request reuse remains intact for the active file while the request is still live or while its settled result is still intentionally retained on the same visible owner
   - future changes to this lane should extend the helper/state-machine path first instead of adding new controller-local transition rules
 

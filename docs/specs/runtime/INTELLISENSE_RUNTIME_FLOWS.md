@@ -71,6 +71,10 @@ Startup restore rules:
   - graph root + overlay settings
   - docs active help document
   - index query/filter
+- Editor-page restore is page-sensitive:
+  - `code` may restore generated files plus the Quick Start tab
+  - `edit` restores virtual workspace files only
+  - if `edit` has no restorable virtual workspace tabs, startup leaves the page file-less instead of forcing a generated viewer file open
 - Those saved page states are independent:
   - opening a file in the editor updates editor history only
   - graph root changes only from graph-owned selection/restore paths, not from ordinary viewer file-open flow
@@ -192,7 +196,7 @@ stateDiagram-v2
    - `analysisKey`
    - `docVersion`
    - `semanticEnvironmentSignature`
-2. The request may stay attached and reusable after settling while the same file remains visible under the same identity.
+2. The request may stay attached briefly after settling while the same file still needs the final visible commit, but it should clear back to idle once that commit is installed.
 3. Detach-on-file-switch is asymmetric by design:
    - pending request -> may demote to background continuation
    - settled request -> must clear instead of becoming synthetic background work

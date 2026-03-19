@@ -212,6 +212,7 @@ flowchart TD
     - `fast-visible -> commit-visible` for the same `fileId + epoch + docVersion + analysisKey + semanticEnvironmentSignature` must upgrade that in-flight request in place rather than restarting a second lane
     - `monaco-provider-registry.ts` is a consumer of that current-file lane, not a second owner
     - non-current files may still use the direct provider request path
+    - once the visible precise/strict commit is fully installed, that settled visible semantic request should clear back to idle instead of lingering as popup-owning state
 - Visible ownership and background continuation are separate states:
   - file switch must detach visible ownership immediately instead of waiting for the old file's semantic or inactive-range completion
   - if the old file still has reusable semantic/preprocess work in flight, that work may continue as background continuation

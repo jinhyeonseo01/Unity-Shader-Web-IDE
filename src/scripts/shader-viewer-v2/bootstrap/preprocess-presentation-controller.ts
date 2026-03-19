@@ -12,6 +12,7 @@ import {
 } from "./preprocess-overlay-state";
 import {
   beginVisiblePresentationEpochState,
+  clearSettledVisibleSemanticRequestAfterCommit,
   clearVisiblePresentationStateForFile,
   consumeReusableBackgroundSemanticRequest,
   consumePreparedVisibleSemanticTokens,
@@ -709,10 +710,11 @@ export function createPreprocessPresentationController(
     updateVisibleConvergenceStage(params.fileId, epoch, "semantic-tokens");
     let semanticElapsedMs = 0;
     let inactiveRangesElapsedMs = 0;
+    let commitSemanticRequestState: VisibleSemanticTokenRequestState | null = null;
     const [semanticPayload, inactiveRangesPayload] = await Promise.all([
       (async () => {
         const semanticStartedAt = performance.now();
-        const payload = await ensureVisibleSemanticTokenRequest({
+        const requestState = ensureVisibleSemanticTokenRequest({
           epoch,
           fileId: params.fileId,
           analysisKey: params.analysisKey,
@@ -722,7 +724,9 @@ export function createPreprocessPresentationController(
           requestKind: "commit-visible",
         }, {
           commitOnly: true,
-        }).promise;
+        });
+        commitSemanticRequestState = requestState;
+        const payload = await requestState.promise;
         semanticElapsedMs = Math.round((performance.now() - semanticStartedAt) * 10) / 10;
         traceRuntime("highlight", "visible-presentation-semantic-ready", {
           epoch,
@@ -790,6 +794,10 @@ export function createPreprocessPresentationController(
         currentVersion,
       });
       removeVisibleSemanticLoadingTask(params.fileId);
+      clearSettledVisibleSemanticRequestAfterCommit(
+        state,
+        commitSemanticRequestState,
+      );
       return;
     }
     const encodedSemanticTokens = encodeSemanticTokens(semanticPayload);
@@ -842,6 +850,10 @@ export function createPreprocessPresentationController(
       commitElapsedMs: Math.round((performance.now() - commitStartedAt) * 10) / 10,
     });
     removeVisibleSemanticLoadingTask(params.fileId);
+    clearSettledVisibleSemanticRequestAfterCommit(
+      state,
+      commitSemanticRequestState,
+    );
     deps.refreshSemanticTokensForActiveModel(state);
   }
 

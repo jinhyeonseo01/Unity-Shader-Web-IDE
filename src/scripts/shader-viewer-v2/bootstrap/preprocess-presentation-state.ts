@@ -139,6 +139,20 @@ export function moveVisibleSemanticRequestToBackground(
   return requestState;
 }
 
+export function clearSettledVisibleSemanticRequestAfterCommit(
+  state: RuntimeState,
+  requestState: VisibleSemanticTokenRequestState | null | undefined,
+): boolean {
+  if (!requestState || !isVisibleSemanticTokenRequestSettled(requestState)) {
+    return false;
+  }
+  if (state.visibleSemanticTokenRequestState !== requestState) {
+    return false;
+  }
+  state.visibleSemanticTokenRequestState = null;
+  return true;
+}
+
 export function consumeReusableBackgroundSemanticRequest(
   state: RuntimeState,
   fileId: string,

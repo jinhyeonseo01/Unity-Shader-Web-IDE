@@ -6,6 +6,7 @@ import {
   readWorkbenchRecentHistorySnapshotRaw,
   type WorkbenchRecentHistorySnapshotV1,
 } from "../state/recent-history-storage";
+import { isVirtualFileId } from "../state/virtual-workspace-state";
 import {
   readReferenceGraphOverlaySettingsDataset,
   writeReferenceGraphOverlaySettingsDataset,
@@ -78,6 +79,9 @@ function isWorkbenchTabFileRestorable(
 ): boolean {
   if (fileId === QUICK_START_TAB_ID) {
     return pageId === "code";
+  }
+  if (pageId === "edit") {
+    return isVirtualFileId(fileId) && state.documentState.filesById.has(fileId);
   }
   return state.documentState.filesById.has(fileId);
 }
@@ -155,7 +159,14 @@ export function createWorkbenchPagesSessionController(
     }
     if (!isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
       currentUrl.searchParams.delete("file");
-    } else if (fileId && state.documentState.filesById.has(fileId)) {
+    } else if (
+      fileId
+      && state.documentState.filesById.has(fileId)
+      && (
+        state.workbenchState.activePageId !== "edit"
+        || isVirtualFileId(fileId)
+      )
+    ) {
       currentUrl.searchParams.set("file", fileId);
     } else {
       currentUrl.searchParams.delete("file");

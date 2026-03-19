@@ -1,4 +1,5 @@
 import {
+  clearSettledVisibleSemanticRequestAfterCommit,
   consumeReusableBackgroundSemanticRequest,
   moveVisibleSemanticRequestToBackground,
 } from "../../src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state";
@@ -98,6 +99,28 @@ async function main() {
   assert(
     !reuseSettledState.backgroundSemanticTokenRequestStateByFileId.has(settledBackground.fileId),
     "settled background continuation should be pruned from the background map",
+  );
+
+  const settledVisibleAfterCommit = createRequest("<C>/SettledCommit.hlsl", { settled: true });
+  const settledCommitState = createState(settledVisibleAfterCommit);
+  assert(
+    clearSettledVisibleSemanticRequestAfterCommit(settledCommitState, settledVisibleAfterCommit) === true,
+    "settled visible request should clear after its visible commit finishes",
+  );
+  assert(
+    settledCommitState.visibleSemanticTokenRequestState === null,
+    "clearing settled visible request after commit should return the lane to idle",
+  );
+
+  const pendingVisibleAfterCommit = createRequest("<C>/PendingCommit.hlsl");
+  const pendingCommitState = createState(pendingVisibleAfterCommit);
+  assert(
+    clearSettledVisibleSemanticRequestAfterCommit(pendingCommitState, pendingVisibleAfterCommit) === false,
+    "pending visible request should stay attached until the underlying semantic work actually settles",
+  );
+  assert(
+    pendingCommitState.visibleSemanticTokenRequestState === pendingVisibleAfterCommit,
+    "pending visible request should remain the visible owner when commit cleanup runs early",
   );
 }
 

@@ -3,6 +3,30 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+## 2026-03-20
+
+- Fixed the remaining current-file semantic popup drift that could survive first entry / reload even after visible semantic work had already finished:
+  - `preprocess-presentation-state.ts` now exposes a helper that clears the settled current visible semantic request once the final visible presentation commit is installed
+  - `preprocess-presentation-controller.ts` now applies that post-commit clear on the current visible request path, including stale-drop-safe commit handling
+  - `tools/check-fixtures/check-visible-semantic-request-state.fixture.ts` now locks both the new post-commit clear path and the guard that pending requests must not clear early
+  - runtime specs now document that visible semantic request state may remain attached through final commit, but must return to idle immediately after the current visible commit lands
+  - validation:
+    - `node tools/checks/check-visible-semantic-request-state.mjs`
+    - `pnpm check:intellisense-v2`
+    - `pnpm exec astro check`
+    - `pnpm build`
+
+- Tightened workbench startup/session restore so `/ide/workspaces` no longer reopens generated viewer files when no workspace file was explicitly requested:
+  - `workbench-pages-session.ts` now restores `edit` tabs only for `virtual:` workspace files, while `code` keeps the existing generated-file / Quick Start behavior
+  - workspaces URL sync now preserves `?file=` only for virtual workspace files and drops non-virtual generated viewer file ids
+  - `tools/check-fixtures/check-workbench-recent-history.fixture.ts` now locks the `edit` virtual-only restore/query contract, including the no-file-open path
+  - runtime specs now explicitly state that empty workspaces should remain file-less instead of auto-opening generated files such as `ACES.hlsl`
+  - validation:
+    - `node tools/checks/check-workbench-recent-history.mjs`
+    - `pnpm check:intellisense-v2`
+    - `pnpm exec astro check`
+    - `pnpm build`
+
 ## 2026-03-19
 
 - Strengthened `/ide` server HTML for search without introducing a new URL family:

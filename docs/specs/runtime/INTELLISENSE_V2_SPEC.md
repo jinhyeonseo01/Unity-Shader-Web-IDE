@@ -687,6 +687,9 @@ Additional internal notification payload contracts:
 - Workspaces route initializes in edit mode and re-applies editability after model switches (no initial view-mode flash).
 - On Workspaces page, editor mode toggle is enabled only when the active tab is a virtual workspace file; otherwise the control is disabled and runtime stays in `View` mode.
 - Workspaces route does not auto-open a default viewer file on first entry; it starts with no forced file tab unless URL/session provides a target file.
+- Workspaces session/recent-history restore is virtual-only:
+  - `edit` page tab/session snapshots may restore virtual workspace files only
+  - non-virtual viewer files must not be persisted back into the Workspaces route `file` query or used as sticky Workspaces restore targets
 - Workspace create/rename/delete/reset/import-extension actions must flow through the reusable modal-backed dialog system behind `workspace/file-prompts.ts`; browser-native `prompt`, `confirm`, and `alert` are not part of the supported workspace mutation path.
 - Same-folder workspace create-file collisions for identical filename + extension must auto-resolve to `name_1.ext`, `name_2.ext`, ... instead of failing the mutation.
 - `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.
@@ -972,6 +975,7 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
     - switching files detaches the previous file's visible semantic owner immediately
     - the previous file's reusable semantic/preprocess work may continue as background continuation if its semantic environment remains valid
     - only still-pending semantic requests may demote into that background continuation path; a settled request must be cleared instead of being reclassified as background work
+    - once a visible precise/strict commit has been installed for the current file, the settled visible semantic request should clear back to idle instead of lingering as popup-owning state
     - background continuation must never block the new file from opening or repaint the new current surface
     - later completion of a background continuation may update only non-visible reusable state for its own file
   - visible convergence stage detail is main-thread lifecycle state, not a worker protocol field:
