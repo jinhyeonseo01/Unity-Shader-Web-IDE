@@ -128,6 +128,18 @@
 
 ## Completed
 
+### 2026-03-19 - Strengthened `/ide` server HTML for search without adding a new file-route family
+
+- Landed fix:
+  - `src/layouts/IdeLayout.astro` now gives the hidden IDE SEO shell a stronger localized summary, explicit feature list section, representative URP/Core shader file IDs, and separate support/workbench link groups
+  - the hidden SEO shell now stays crawler-visible while being removed from assistive-tech reading order via `aria-hidden="true"`, and hidden shell links are no longer keyboard-focusable
+  - `tools/checks/check-seo-indexability.mjs` now asserts those IDE SEO shell section markers and representative file text so the contract stays locked in local verification
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` now records that representative file IDs must appear in the server HTML shell, not only inside `<noscript>`
+- Validation:
+  - `pnpm exec astro check`
+  - `pnpm build`
+  - `node tools/checks/check-seo-indexability.mjs`
+
 ### 2026-03-14 - Completed the post-installed-project-snapshot ACES wrap-up evidence pass
 
 - Validation baseline:

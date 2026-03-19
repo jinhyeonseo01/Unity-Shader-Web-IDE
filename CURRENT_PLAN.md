@@ -1,5 +1,5 @@
 ---
-updated: 2026-03-14
+updated: 2026-03-19
 status: ready
 ---
 
@@ -34,6 +34,7 @@ status: ready
   - indexable primary surfaces: `/`, `/en/`, Korean docs, English localized docs, and public IDE workbench routes
   - the IDE code route stays the dominant app-discovery surface, while `workspaces/index/graph/docs` now also publish through sitemap as lighter utility pages
   - buildable support surfaces: `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` docs render `noindex` and stay out of sitemap output
+  - `/ide` server HTML now carries a stronger crawler-facing summary shell with feature bullets, representative shader file IDs, and grouped support/workbench links without introducing a new public file-route family
 - Indexable home/docs routes now emit route-level structured data:
   - home: `WebSite` + `WebPage`
   - docs: `WebPage` + `BreadcrumbList`

@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-14
-spec_version: 75
+updated: 2026-03-19
+spec_version: 76
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -825,7 +825,9 @@ Additional internal notification payload contracts:
 - Initial IDE HTML should keep an off-screen SEO/accessibility scaffold outside the JS root:
   - a single hidden `h1` using the route SEO title
   - short summary text and feature bullets for the active route
-  - crawlable related links (`home`, `quick start`, `roadmap`, IDE subpages)
+  - representative URP/Core shader file IDs rendered as static text in the server HTML shell, not only inside `<noscript>`
+  - crawlable related links split between support links (`home`, `quick start`, `roadmap`) and IDE subpage links
+  - the scaffold should stay crawler-visible in raw HTML while remaining outside assistive-tech reading order via `aria-hidden="true"`
   - `application/ld+json` describing the IDE as a `WebApplication` plus localized breadcrumb data
 
 ## 9.1 Index Page Flow

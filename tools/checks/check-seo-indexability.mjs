@@ -165,6 +165,20 @@ function extractDocsSidebarShell(htmlSource) {
   return match?.[0] || "";
 }
 
+function extractIdeSeoShellFragment(htmlSource) {
+  const markerIndex = findMarkerIndex(htmlSource, "data-ide-seo-scaffold");
+  if (markerIndex < 0) {
+    return "";
+  }
+
+  const noscriptIndex = htmlSource.indexOf("<noscript", markerIndex);
+  if (noscriptIndex < 0) {
+    return htmlSource.slice(markerIndex);
+  }
+
+  return htmlSource.slice(markerIndex, noscriptIndex);
+}
+
 function stripHtmlToText(htmlSource) {
   return String(htmlSource || "")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -226,6 +240,35 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
   const h1Count = countTagOccurrences(htmlSource, "h1");
   if (h1Count !== 1) {
     errors.push(`expected exactly one h1 on IDE route: ${pathname} (${h1Count})`);
+  }
+
+  const seoShell = extractIdeSeoShellFragment(htmlSource);
+  if (!seoShell) {
+    errors.push(`failed to extract IDE SEO shell fragment: ${pathname}`);
+    return;
+  }
+
+  if (!/data-ide-seo-scaffold[^>]*aria-hidden=["']true["']/i.test(seoShell)) {
+    errors.push(`IDE SEO shell must stay aria-hidden for assistive tech: ${pathname}`);
+  }
+
+  for (const marker of [
+    "data-ide-seo-summary",
+    "data-ide-seo-features",
+    "data-ide-seo-representative-files",
+    "data-ide-seo-support-links",
+    "data-ide-seo-route-links",
+  ]) {
+    if (!seoShell.includes(marker)) {
+      errors.push(`missing IDE SEO shell section marker ${marker}: ${pathname}`);
+    }
+  }
+
+  const seoShellText = stripHtmlToText(seoShell);
+  for (const snippet of ["Lit.shader", "Common.hlsl", "UberPost.shader"]) {
+    if (!seoShellText.includes(snippet)) {
+      errors.push(`IDE SEO shell is missing representative file text ${snippet}: ${pathname}`);
+    }
   }
 }
 

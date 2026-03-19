@@ -3,6 +3,18 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+## 2026-03-19
+
+- Strengthened `/ide` server HTML for search without introducing a new URL family:
+  - `src/layouts/IdeLayout.astro` now expands the hidden IDE SEO shell with a stronger localized summary, explicit feature section, representative shader file IDs, and separate support/workbench link groups
+  - the hidden SEO shell now stays crawler-visible while remaining outside assistive-tech reading order through `aria-hidden="true"`, and hidden shell links are no longer keyboard-focusable
+  - `tools/checks/check-seo-indexability.mjs` now asserts those IDE SEO shell section markers plus representative file text so the stronger server HTML contract does not silently regress
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` now records that representative file IDs must appear in the server HTML shell, not only in `<noscript>`
+  - validation:
+    - `pnpm exec astro check`
+    - `pnpm build`
+    - `node tools/checks/check-seo-indexability.mjs`
+
 ## 2026-03-14
 
 - Expanded workspace starter templates so Shader Graph custom-function HLSL files are a first-class create-file option:
