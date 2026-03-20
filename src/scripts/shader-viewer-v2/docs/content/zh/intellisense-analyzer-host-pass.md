@@ -49,10 +49,12 @@ Analyzer 标签正是通过 **host bridge** 来补齐这些上下文。
 - `Auto infer`
   - IDE 会根据 include ancestry 自动推断匹配的 block
   - 即使候选不止一个，只要最短 ancestry 等价，仍可折叠成共享上下文
+  - `Auto infer` 是默认选择，但同一个下拉框始终可以直接切换到具体 block 或 `Treat as include all`
 - `Treat as include all`
   - 将多个匹配 block 的上下文做 union
   - 当 auto inference 过于保守时很有用
 - 明确选择某个 block
+  - 即使 auto 已经命中，也可以从同一个下拉框直接选择
   - 当 auto 仍然含糊，或者你只想固定在某个 pass 上时使用
 
 strict `F12` 和 references **不会**把含糊的 bridge 当成 strict-ready。如果自动推断仍有歧义，系统会优先阻止错误跳转，而不是勉强给出结果。

@@ -117,6 +117,140 @@ function getHighlightPresetLabel(
   return text(state, HIGHLIGHT_PRESET_LABEL_KEY_BY_ID[presetId]);
 }
 
+function renderSavedCustomHighlightMacroSection(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  callbacks: HighlightPreprocessUiCallbacks,
+  container: HTMLElement,
+): void {
+  const savedCustomDraft = container.dataset.savedCustomDraft || "";
+  const contextMacroSet = new Set(state.highlightContextMacros);
+  const savedCustomMacros = normalizeMacroTokenList(
+    [...state.highlightSavedCustomMacros].filter((name) => !contextMacroSet.has(name)),
+  );
+
+  container.replaceChildren();
+
+  const sectionEl = document.createElement("section");
+  sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
+
+  const headEl = document.createElement("div");
+  headEl.className = "shader-viewer-v2-highlight-settings-macro-group-head";
+  const titleEl = document.createElement("p");
+  titleEl.className = "shader-viewer-v2-highlight-settings-macro-group-title";
+  titleEl.textContent = text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID["saved-custom"]);
+  const descriptionEl = document.createElement("p");
+  descriptionEl.className = "shader-viewer-v2-highlight-settings-macro-group-description";
+  descriptionEl.textContent = text(state, HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID["saved-custom"]);
+  headEl.appendChild(titleEl);
+  headEl.appendChild(descriptionEl);
+  sectionEl.appendChild(headEl);
+
+  const controlsEl = document.createElement("div");
+  controlsEl.className = "shader-viewer-v2-highlight-settings-controls";
+  const inputRowEl = document.createElement("div");
+  inputRowEl.className = "shader-viewer-v2-highlight-settings-action-row shader-viewer-v2-highlight-settings-action-row--macro-input";
+
+  const inputEl = document.createElement("input");
+  inputEl.type = "text";
+  inputEl.className = "shader-viewer-v2-search-input shader-viewer-v2-highlight-settings-text-input";
+  inputEl.placeholder = text(state, "layout.highlightSettings.sections.savedCustom.addPlaceholder");
+  inputEl.setAttribute("aria-label", text(state, "layout.highlightSettings.sections.savedCustom.addInputAria"));
+  inputEl.autocomplete = "off";
+  inputEl.spellcheck = false;
+  inputEl.value = savedCustomDraft;
+  inputEl.disabled = state.highlightAnalysisBusy;
+  inputEl.addEventListener("input", () => {
+    container.dataset.savedCustomDraft = inputEl.value;
+  });
+  const submitDraft = () => {
+    const nextDraft = inputEl.value.trim();
+    if (!nextDraft || state.highlightAnalysisBusy) return;
+    container.dataset.savedCustomDraft = "";
+    inputEl.value = "";
+    void callbacks.onAddCustomHighlightMacro(nextDraft);
+  };
+  inputEl.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    event.stopPropagation();
+    submitDraft();
+  });
+
+  const addEl = document.createElement("button");
+  addEl.type = "button";
+  addEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
+  addEl.textContent = text(state, "layout.highlightSettings.sections.savedCustom.addButton");
+  addEl.disabled = state.highlightAnalysisBusy;
+  addEl.addEventListener("click", (event) => {
+    event.stopPropagation();
+    submitDraft();
+  });
+
+  inputRowEl.appendChild(inputEl);
+  inputRowEl.appendChild(addEl);
+  controlsEl.appendChild(inputRowEl);
+  sectionEl.appendChild(controlsEl);
+
+  if (savedCustomMacros.length === 0) {
+    const emptyEl = document.createElement("p");
+    emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
+    emptyEl.textContent = text(state, HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID["saved-custom"]);
+    sectionEl.appendChild(emptyEl);
+    container.appendChild(sectionEl);
+    return;
+  }
+
+  const listEl = document.createElement("div");
+  listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
+  const rowDescription = text(state, HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID["saved-custom"]);
+  for (const macroName of savedCustomMacros) {
+    const rowEl = document.createElement("div");
+    rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
+
+    const copyEl = document.createElement("div");
+    copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+    const rowTitleEl = document.createElement("p");
+    rowTitleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+    rowTitleEl.textContent = macroName;
+    const rowDescriptionEl = document.createElement("p");
+    rowDescriptionEl.className = "shader-viewer-v2-highlight-settings-row-description";
+    rowDescriptionEl.textContent = rowDescription;
+    copyEl.appendChild(rowTitleEl);
+    copyEl.appendChild(rowDescriptionEl);
+
+    const enabled = state.highlightEnabledMacros.has(macroName);
+    const toggleEl = createHighlightSettingsSwitch(
+      state,
+      text,
+      enabled,
+      state.highlightAnalysisBusy,
+      text(state, "layout.highlightSettings.macros.toggle.aria", { macro: macroName }),
+      () => callbacks.onToggleHighlightMacro(macroName),
+    );
+
+    const actionsEl = document.createElement("div");
+    actionsEl.className = "shader-viewer-v2-highlight-settings-macro-row-actions";
+    const removeEl = document.createElement("button");
+    removeEl.type = "button";
+    removeEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
+    removeEl.textContent = text(state, "layout.highlightSettings.sections.savedCustom.remove");
+    removeEl.disabled = state.highlightAnalysisBusy;
+    removeEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onRemoveCustomHighlightMacro(macroName);
+    });
+    actionsEl.appendChild(toggleEl);
+    actionsEl.appendChild(removeEl);
+
+    rowEl.appendChild(copyEl);
+    rowEl.appendChild(actionsEl);
+    listEl.appendChild(rowEl);
+  }
+  sectionEl.appendChild(listEl);
+  container.appendChild(sectionEl);
+}
+
 export function renderHighlightMacroControls(
   state: RuntimeState,
   text: HighlightTextFn,
@@ -149,23 +283,26 @@ export function renderHighlightMacroControls(
     : "custom";
   presetSelectEl.disabled = state.highlightAnalysisBusy;
 
+  renderSavedCustomHighlightMacroSection(
+    state,
+    text,
+    callbacks,
+    state.layout.highlightSettingsMacroSavedCustomEl,
+  );
+
   const sectionsEl = state.layout.highlightSettingsMacroSectionsEl;
-  const savedCustomDraft = sectionsEl.dataset.savedCustomDraft || "";
   const normalizedFilter = state.highlightMacroSearchQuery.trim().toLowerCase();
   const hasActiveFilter = normalizedFilter.length > 0;
   sectionsEl.replaceChildren();
-  const contextMacroSet = new Set(state.highlightContextMacros);
-  const savedCustomMacros = normalizeMacroTokenList(
-    [...state.highlightSavedCustomMacros].filter((name) => !contextMacroSet.has(name)),
-  );
   let renderedSectionCount = 0;
 
   for (const sectionId of HIGHLIGHT_MACRO_SECTION_ORDER) {
+    if (sectionId === "saved-custom") {
+      continue;
+    }
     let macroNames: string[] = [];
     if (sectionId === "current-context") {
       macroNames = normalizeMacroTokenList(state.highlightContextMacros.filter((name) => !isBuiltInHighlightMacro(name)));
-    } else if (sectionId === "saved-custom") {
-      macroNames = savedCustomMacros;
     } else {
       macroNames = [...(HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => group.groupId === sectionId)?.macroNames || [])];
     }
@@ -188,54 +325,6 @@ export function renderHighlightMacroControls(
     headEl.appendChild(descriptionEl);
     sectionEl.appendChild(headEl);
 
-    if (sectionId === "saved-custom") {
-      const controlsEl = document.createElement("div");
-      controlsEl.className = "shader-viewer-v2-highlight-settings-controls";
-      const inputRowEl = document.createElement("div");
-      inputRowEl.className = "shader-viewer-v2-highlight-settings-action-row shader-viewer-v2-highlight-settings-action-row--macro-input";
-
-      const inputEl = document.createElement("input");
-      inputEl.type = "text";
-      inputEl.className = "shader-viewer-v2-search-input shader-viewer-v2-highlight-settings-text-input";
-      inputEl.placeholder = text(state, "layout.highlightSettings.sections.savedCustom.addPlaceholder");
-      inputEl.setAttribute("aria-label", text(state, "layout.highlightSettings.sections.savedCustom.addInputAria"));
-      inputEl.autocomplete = "off";
-      inputEl.spellcheck = false;
-      inputEl.value = savedCustomDraft;
-      inputEl.disabled = state.highlightAnalysisBusy;
-      inputEl.addEventListener("input", () => {
-        sectionsEl.dataset.savedCustomDraft = inputEl.value;
-      });
-      const submitDraft = () => {
-        const nextDraft = inputEl.value.trim();
-        if (!nextDraft || state.highlightAnalysisBusy) return;
-        sectionsEl.dataset.savedCustomDraft = "";
-        inputEl.value = "";
-        void callbacks.onAddCustomHighlightMacro(nextDraft);
-      };
-      inputEl.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        event.stopPropagation();
-        submitDraft();
-      });
-
-      const addEl = document.createElement("button");
-      addEl.type = "button";
-      addEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
-      addEl.textContent = text(state, "layout.highlightSettings.sections.savedCustom.addButton");
-      addEl.disabled = state.highlightAnalysisBusy;
-      addEl.addEventListener("click", (event) => {
-        event.stopPropagation();
-        submitDraft();
-      });
-
-      inputRowEl.appendChild(inputEl);
-      inputRowEl.appendChild(addEl);
-      controlsEl.appendChild(inputRowEl);
-      sectionEl.appendChild(controlsEl);
-    }
-
     if (sectionId === "current-context" && state.highlightContextSourceFileIds.length > 0) {
       const sourceSummaryEl = document.createElement("p");
       sourceSummaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-meta";
@@ -250,7 +339,7 @@ export function renderHighlightMacroControls(
       if (hasActiveFilter) {
         continue;
       }
-      if (sectionId === "current-context" || sectionId === "saved-custom") {
+      if (sectionId === "current-context") {
         const emptyEl = document.createElement("p");
         emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
         emptyEl.textContent = text(state, HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID[sectionId]);
@@ -290,24 +379,7 @@ export function renderHighlightMacroControls(
       );
 
       rowEl.appendChild(copyEl);
-      if (sectionId === "saved-custom") {
-        const actionsEl = document.createElement("div");
-        actionsEl.className = "shader-viewer-v2-highlight-settings-macro-row-actions";
-        const removeEl = document.createElement("button");
-        removeEl.type = "button";
-        removeEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
-        removeEl.textContent = text(state, "layout.highlightSettings.sections.savedCustom.remove");
-        removeEl.disabled = state.highlightAnalysisBusy;
-        removeEl.addEventListener("click", (event) => {
-          event.stopPropagation();
-          void callbacks.onRemoveCustomHighlightMacro(macroName);
-        });
-        actionsEl.appendChild(toggleEl);
-        actionsEl.appendChild(removeEl);
-        rowEl.appendChild(actionsEl);
-      } else {
-        rowEl.appendChild(toggleEl);
-      }
+      rowEl.appendChild(toggleEl);
       listEl.appendChild(rowEl);
     }
     sectionEl.appendChild(listEl);

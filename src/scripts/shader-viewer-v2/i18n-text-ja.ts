@@ -105,7 +105,7 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.description":
     "現在のアナライザーブリッジ文脈で使うマクロ構成を管理します。まずプリセットを選び、必要なら個別マクロを調整します。",
   "layout.highlightSettings.macros.individual.description":
-    "現在の IDE セッションで有効として扱う個別外部マクロを切り替え、プリプロセッサ分岐評価に反映します。",
+    "現在の IDE セッションで有効として扱う個別外部マクロを切り替えます。上部の保存済みカスタムパネルと下の検索可能な一覧を使い分けて調整できます。",
   "layout.highlightSettings.macros.search.placeholder": "マクロ名で検索",
   "layout.highlightSettings.macros.search.aria": "名前で個別マクロを検索",
   "layout.highlightSettings.macros.search.emptyFiltered": "現在の検索に一致するマクロはありません。",

@@ -49,10 +49,12 @@ Behavior summary:
 - `Auto infer`
   - the IDE inspects include ancestry and finds matching embedded blocks
   - if multiple candidates share the same shortest ancestry, it can still collapse them into one shared context
+  - auto infer is the default choice, but the same dropdown still lets you switch to a specific block or `Treat as include all`
 - `Treat as include all`
   - unions the context of multiple matching blocks
   - useful when auto inference is too conservative and you want to inspect a broader context
 - explicit block selection
+  - available from the same dropdown even when auto inference already found a match
   - useful when auto inference is ambiguous or when you want to lock the file to one specific pass
 
 Strict `F12` and references do **not** treat an ambiguous bridge as strict-ready. If auto inference is still ambiguous, blocking is preferred over navigating to the wrong place.

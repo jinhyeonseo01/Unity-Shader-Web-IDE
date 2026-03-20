@@ -128,6 +128,24 @@
 
 ## Completed
 
+### 2026-03-20 - Kept pass/program auto by default without locking explicit selections
+
+- Landed fix:
+  - `highlight-preprocess-ui-analyzer.ts` now keeps the pass/program selector enabled whenever a host has candidate embedded blocks and always presents `자동 추론`, `모두 포함으로 취급`, and explicit block choices instead of collapsing the control to a single locked option after auto resolution
+  - analyzer help text and canonical runtime/spec records were aligned to the same auto-by-default-but-editable behavior
+- Validation:
+  - `pnpm check:intellisense-v2`
+  - `pnpm build`
+
+### 2026-03-20 - Defaulted inactive semantic dimming off on fresh sessions
+
+- Landed fix:
+  - `DEFAULT_INACTIVE_SEMANTIC_DIMMING` now defaults to `false`
+  - current-state/spec/changelog records now agree that `비활성 전처리 및 동작 흐리게 표시` starts disabled while inactive branch-range dimming stays independently persisted
+- Validation:
+  - `pnpm check:intellisense-v2`
+  - `pnpm build`
+
 ### 2026-03-20 - Fixed first-entry semantic popup settling and workspace generated-file reopen drift
 
 - Landed fix:

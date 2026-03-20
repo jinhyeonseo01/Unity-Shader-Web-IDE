@@ -44,7 +44,7 @@ order: 23
 
 [![직접 매크로 연결 - 개별 매크로](/images/ide-help/intellisense/intellisense-macro-individual.webp)](/images/ide-help/intellisense/intellisense-macro-individual.webp)
 
-개별 매크로 탭은 그룹별 토글과 custom macro 편집을 세밀하게 다룹니다.
+개별 매크로 탭은 상단의 저장된 사용자 정의 패널과 아래의 검색 가능한 그룹별 토글을 함께 다룹니다.
 
 ### 프리셋 탭
 
@@ -72,7 +72,7 @@ order: 23
 
 [![직접 매크로 연결 - 개별 매크로 확장 보기](/images/ide-help/intellisense/intellisense-macro-individual-expanded.webp)](/images/ide-help/intellisense/intellisense-macro-individual-expanded.webp)
 
-확장 화면에서는 그룹별 외부 매크로 토글과 하단의 saved custom 입력 영역을 한 화면에서 볼 수 있습니다.
+확장 화면에서는 상단의 saved custom 패널과 하단의 검색 가능한 그룹별 외부 매크로 토글을 한 화면에서 볼 수 있습니다.
 
 - `Current Context`
 - `URP Lighting`

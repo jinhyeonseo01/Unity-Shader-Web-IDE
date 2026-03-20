@@ -686,20 +686,21 @@ export function renderViewerV2LayoutMarkup(
             <div class="shader-viewer-v2-highlight-settings-reserved">
               <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.macros.title")}</p>
               <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.macros.individual.description")}</p>
-              <div class="shader-viewer-v2-files-search shader-viewer-v2-highlight-settings-macro-search">
-                <span class="shader-viewer-v2-search-icon" aria-hidden="true">⌕</span>
-                <input
-                  type="search"
-                  class="shader-viewer-v2-search-input"
-                  data-svv2-highlight-settings-macro-search
-                  placeholder="${text("layout.highlightSettings.macros.search.placeholder")}"
-                  aria-label="${text("layout.highlightSettings.macros.search.aria")}"
-                  spellcheck="false"
-                  autocomplete="off"
-                />
-              </div>
-              <div class="shader-viewer-v2-highlight-settings-macro-sections" data-svv2-highlight-settings-macro-sections></div>
             </div>
+            <div data-svv2-highlight-settings-macro-saved-custom></div>
+            <div class="shader-viewer-v2-files-search shader-viewer-v2-highlight-settings-macro-search">
+              <span class="shader-viewer-v2-search-icon" aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                class="shader-viewer-v2-search-input"
+                data-svv2-highlight-settings-macro-search
+                placeholder="${text("layout.highlightSettings.macros.search.placeholder")}"
+                aria-label="${text("layout.highlightSettings.macros.search.aria")}"
+                spellcheck="false"
+                autocomplete="off"
+              />
+            </div>
+            <div class="shader-viewer-v2-highlight-settings-macro-sections" data-svv2-highlight-settings-macro-sections></div>
           </div>
         </section>
         <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>

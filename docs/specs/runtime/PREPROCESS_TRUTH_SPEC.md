@@ -1,8 +1,8 @@
 ---
 title: Preprocess Truth and Branch Analysis Spec
 description: Canonical contract for Shader Viewer v2 preprocessor truth, precision modes, include-aware branch evaluation, and downstream inactive-branch consumers.
-updated: 2026-03-14
-spec_version: 26
+updated: 2026-03-20
+spec_version: 27
 ---
 
 # Preprocess Truth and Branch Analysis Spec
@@ -246,7 +246,8 @@ Behavior:
 
 - precise tracking mode selection is session-scoped; closing the tab resets it to default-on
 - interactive hover/completion/signature reads may carry a direct Monaco document snapshot and should not synchronously flush the heavier dependent-refresh path first
-- inactive semantic dimming and inactive branch-range dimming default to on and persist independently through `localStorage`
+- inactive semantic dimming defaults to off and persists independently through `localStorage`
+- inactive branch-range dimming defaults to on and persists independently through `localStorage`
 - if precise tracking is off, those dimming preferences remain stored but are treated as runtime-inactive until precise tracking is re-enabled
 - evaluates only the current document source
 - applies external macros as initial define membership

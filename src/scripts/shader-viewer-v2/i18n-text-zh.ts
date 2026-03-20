@@ -100,7 +100,7 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.title": "直接宏连接",
   "layout.highlightSettings.analyzer.manual.title": "直接 HLSL 连接",
   "layout.highlightSettings.macros.description": "管理当前分析器桥接上下文使用的宏配置。先选择预设，再按需调整单独宏。",
-  "layout.highlightSettings.macros.individual.description": "切换当前 IDE 会话中应视为激活的单独外部宏，以驱动预处理分支求值。",
+  "layout.highlightSettings.macros.individual.description": "切换当前 IDE 会话中应视为激活的单独外部宏。需要添加或查看用户定义宏时，可先用上方已保存自定义面板，再用下方可搜索列表继续调整。",
   "layout.highlightSettings.macros.search.placeholder": "按名称搜索宏",
   "layout.highlightSettings.macros.search.aria": "按名称搜索单独宏",
   "layout.highlightSettings.macros.search.emptyFiltered": "没有宏匹配当前搜索。",

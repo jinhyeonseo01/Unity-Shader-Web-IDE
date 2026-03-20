@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-19
-spec_version: 76
+updated: 2026-03-20
+spec_version: 77
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -157,7 +157,8 @@ Monaco Main Thread
   - the analyzer macro area is a nested `매크로` section with two subtabs:
     - `프리셋`: preset select plus JSON export/import
     - `개별 매크로`: per-macro toggle groups
-      - a top search field filters macro rows by macro token name across all sections
+      - a dedicated top `saved-custom` panel stays above the searchable grouped list and owns direct custom-macro entry/removal
+      - a top search field filters macro rows by macro token name across the grouped sections below
       - an empty query must show the full grouped list
       - a non-empty query must hide non-matching rows/sections and show one empty-state message when nothing matches
       - the search query is transient UI state only and resets when the detailed-settings popover closes or `설정 초기화` runs
@@ -167,7 +168,6 @@ Monaco Main Thread
     - `gi-probe`
     - `material-surface`
     - `engine-platform`
-    - `saved-custom`
   - analyzer defaults are now biased toward URP Lit:
     - default host bridge target is `<URP>/Shaders/Lit.shader`
     - default macro preset is `lit-default`
@@ -175,7 +175,7 @@ Monaco Main Thread
     - external-macro presets and built-in groups should prefer real externally injected root tokens (`INSTANCING_ON`, `PROCEDURAL_INSTANCING_ON`, `DOTS_INSTANCING_ON`, `STEREO_INSTANCING_ON`, `STEREO_MULTIVIEW_ON`, `UNITY_SINGLE_PASS_STEREO`) over internally derived `UNITY_*_ENABLED` aliases
     - legacy imported/saved derived aliases remain accepted, but they must normalize to the root token set before runtime use or export
     - the visible preset picker order is `None -> Custom -> Lit -> ...`, while the default selected preset remains `lit-default`
-  - the `saved-custom` section stays at the bottom of the grouped macro list and now owns direct custom-macro entry/removal:
+  - the `saved-custom` panel stays above the grouped macro list and now owns direct custom-macro entry/removal:
     - users can type a raw external macro token and add it immediately
     - built-in macro names must be rejected with status guidance instead of being duplicated as custom entries
     - directly added custom tokens remain persisted/exported through the same saved-custom contract as imported custom macros
@@ -208,6 +208,7 @@ Monaco Main Thread
   - recursively traverses nested include edges from each embedded-HLSL block so deep include files can still be matched back to the selected host/pass
   - auto-infers the matching program block when unique, and may also auto-activate a shared common bridge context when the best-ranked matching blocks are include-chain-equivalent
   - exposes an explicit `모두 포함으로 취급` union mode, and marks host-program resolution ambiguous only when auto inference cannot isolate one best-ranked block or one best-ranked block group that still shares common shortest include ancestry to the owner file
+  - the analyzer pass/program control keeps `자동 추론` as the default selection, but it does not lock away explicit block picks or `모두 포함으로 취급` once matching host blocks exist
   - preserves selected host-block include ancestry as `bridgeIncludeChains` instead of flattening the bridge to a pure reachable-file set
   - derives `analysisOverlay.hostContext`, `extraReachableFileIds`, and `extraMacros` from the chosen host/pass union plus manual supplement files
   - for standalone `.hlsl` host bridging, `extraMacros` may include only real block-local `#define` names and recognized `#include_with_pragmas` helper keywords; pass-level `#pragma multi_compile*` / `#pragma shader_feature*` keywords remain variant candidates and must not be treated as active bridge defines

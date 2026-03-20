@@ -49,10 +49,12 @@ standalone `.hlsl`를 혼자 열어 보면 다음 정보가 부족할 수 있습
 - `자동 추론`
   - 현재 `.hlsl`까지의 include ancestry를 보고 가능한 block을 찾습니다.
   - 여러 개여도 공통 shortest ancestry가 같으면 공유 문맥으로 접을 수 있습니다.
+  - 기본 선택은 자동 추론이지만, 같은 셀렉트에서 특정 블록이나 `모두 포함으로 취급`으로 언제든 바꿀 수 있습니다.
 - `모두 포함으로 취급`
   - 여러 matching block의 문맥을 union으로 다룹니다.
   - 자동 추론이 보수적일 때 더 넓게 확인하고 싶으면 사용합니다.
-- 특정 block 직접 선택
+- 특정 블록 직접 선택
+  - 같은 셀렉트에서 바로 고를 수 있습니다.
   - auto가 애매하거나 특정 pass로 고정하고 싶을 때 사용합니다.
 
 strict `F12`와 references는 ambiguous한 bridge를 strict-ready로 보지 않습니다. 자동 추론이 애매하면 잘못된 이동보다 차단이 우선입니다.
@@ -63,7 +65,7 @@ strict `F12`와 references는 ambiguous한 bridge를 strict-ready로 보지 않�
 2. pass/program은 우선 `자동 추론`으로 둡니다.
 3. hover, definition, references 결과를 먼저 확인합니다.
 4. 그래도 문맥이 부족하면 `모두 포함으로 취급`을 시도합니다.
-5. 특정 pass만 보고 싶을 때만 명시적으로 block을 고릅니다.
+5. 특정 pass만 보고 싶을 때만 명시적으로 블록을 고릅니다.
 
 ## 관련 페이지
 

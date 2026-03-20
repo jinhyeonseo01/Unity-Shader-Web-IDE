@@ -56,7 +56,7 @@ If you want to find the right page quickly:
 When something looks wrong, this order is usually the most efficient:
 
 1. set the correct **Host `.shader`**
-2. keep pass/program on `Auto infer` first
+2. keep pass/program on `Auto infer` first, but use the same dropdown to switch to a specific block or `Treat as include all` whenever you need to
 3. widen or pin the program scope only if auto inference is still weak
 4. add supplemental files through `Direct HLSL Link` only when host/pass still is not enough
 5. tune `Direct Macro Link` if branch truth still looks unrealistic

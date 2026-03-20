@@ -49,10 +49,12 @@ Analyzer タブは、その不足を **host bridge** で補います。
 - `Auto infer`
   - include ancestry を見て一致する block を推定します
   - 候補が複数あっても、最短 ancestry が等価なら共有文脈にまとめられます
+  - `Auto infer` は既定値ですが、同じドロップダウンから特定 block や `Treat as include all` にいつでも切り替えられます
 - `Treat as include all`
   - 複数 block の文脈を union として扱います
   - auto が保守的すぎるときに広く確認したい場合に使います
 - 特定 block の明示選択
+  - 同じドロップダウンから、auto がすでに一致していても直接選べます
   - auto が曖昧なときや、特定 pass に固定したいときに使います
 
 strict `F12` と references は、曖昧な bridge を strict-ready と見なしません。auto 推定が曖昧なままなら、誤移動よりブロックが優先されます。

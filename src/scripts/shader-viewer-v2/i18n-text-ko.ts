@@ -112,7 +112,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.description":
     "현재 분석기 브리지 문맥에서 사용할 매크로 구성을 관리합니다. 먼저 프리셋을 고르고, 필요하면 개별 매크로를 세부 조정합니다.",
   "layout.highlightSettings.macros.individual.description":
-    "현재 IDE 세션에서 전처리 branch 평가에 활성으로 간주할 개별 외부 매크로를 토글합니다.",
+    "현재 IDE 세션에서 전처리 branch 평가에 활성으로 간주할 개별 외부 매크로를 토글합니다. 상단의 저장된 사용자 정의 패널과 아래의 검색 가능한 목록을 함께 보면서 조정할 수 있습니다.",
   "layout.highlightSettings.macros.search.placeholder": "매크로 이름 검색",
   "layout.highlightSettings.macros.search.aria": "이름으로 개별 매크로 검색",
   "layout.highlightSettings.macros.search.emptyFiltered": "현재 검색과 일치하는 매크로가 없습니다.",
@@ -217,7 +217,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.analyzer.host.none": "Host 셰이더 없음",
   "layout.highlightSettings.analyzer.program.title": "Pass / Program 범위",
   "layout.highlightSettings.analyzer.program.description":
-    "먼저 embedded HLSL 블록을 자동 추론합니다. 여러 블록이 일치하면 여기서 명시적으로 선택합니다.",
+    "자동 추론을 기본값으로 사용하지만, 같은 셀렉트에서 특정 블록이나 `모두 포함으로 취급`을 언제든 직접 고를 수 있습니다.",
   "layout.highlightSettings.analyzer.program.selectHostFirst": "먼저 host 셰이더를 선택하세요",
   "layout.highlightSettings.analyzer.program.autoValue": "자동 추론: {program}",
   "layout.highlightSettings.analyzer.program.autoValueShared": "자동 추론된 공통 문맥: {count}개 블록",

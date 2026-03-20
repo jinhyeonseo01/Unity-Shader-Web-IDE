@@ -5,6 +5,21 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-20
 
+- Kept `Pass / Program 범위` auto-inferred by default while leaving explicit block selection and `모두 포함으로 취급` available from the same dropdown:
+  - `highlight-preprocess-ui-analyzer.ts` now keeps the selector enabled whenever the host exposes candidate blocks, even after a unique auto match
+  - the dropdown now always surfaces the auto placeholder, all-matches union mode, and explicit embedded-block choices whenever candidates exist
+  - the current plan, spec, and help docs were aligned to the auto-by-default but still editable selector behavior
+  - validation:
+    - `pnpm check:intellisense-v2`
+    - `pnpm build`
+
+- Flipped the default for `비활성 전처리 및 동작 흐리게 표시` to off on fresh sessions while leaving branch-range dimming separate:
+  - `DEFAULT_INACTIVE_SEMANTIC_DIMMING` now defaults to `false`
+  - the current plan, spec, and history records were aligned to the off-by-default baseline, while inactive branch-range dimming remains separately persisted
+  - validation:
+    - `pnpm check:intellisense-v2`
+    - `pnpm build`
+
 - Added a named workspace switcher and multi-snapshot persistence to the Workspaces Files panel:
   - `virtual-workspace-state.ts` now stores multiple named workspace snapshots in one version-scoped collection
   - `workbench-pages-surface.ts` now renders the active-workspace selector only on `edit`
@@ -1152,7 +1167,7 @@ Record future cycle results here from this point onward.
   - the precision toggle now survives reloads inside the same tab/session but resets to default-off once the tab is closed
   - macro presets/custom enabled macros remain on `localStorage`; only the precision-mode switch became session-scoped
 - Changed inactive dimming defaults and gating:
-  - inactive semantic dimming and inactive branch-range dimming now default to `on` while still persisting through `localStorage`
+  - inactive semantic dimming now defaults to `off` while inactive branch-range dimming stays on by default, and both still persist through `localStorage`
   - when precise tracking is off, the two dimming toggles keep their stored on/off value but are rendered as suspended and behave as runtime-off until precise tracking is turned back on
 - Refined unsupported `#if` fallback semantics:
   - unsupported comparison/arithmetic fragments no longer force the whole expression to `true`

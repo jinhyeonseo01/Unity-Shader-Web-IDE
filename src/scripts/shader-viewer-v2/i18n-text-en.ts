@@ -110,7 +110,7 @@ export const EN_TEXT = {
   "layout.highlightSettings.macros.description":
     "Manage the macro context for the current analyzer bridge. Use presets first, then tune individual macros if needed.",
   "layout.highlightSettings.macros.individual.description":
-    "Toggle individual external macros that should be treated as active for preprocessor branch evaluation in the current IDE session.",
+    "Toggle individual external macros that should be treated as active for preprocessor branch evaluation in the current IDE session. Use the saved custom panel above the searchable list when you need to add or review user-defined macros.",
   "layout.highlightSettings.macros.search.placeholder": "Search macros by name",
   "layout.highlightSettings.macros.search.aria": "Search individual macros by name",
   "layout.highlightSettings.macros.search.emptyFiltered": "No macros matched the current search.",
@@ -216,7 +216,7 @@ export const EN_TEXT = {
   "layout.highlightSettings.analyzer.host.none": "No host shader",
   "layout.highlightSettings.analyzer.program.title": "Pass / Program Scope",
   "layout.highlightSettings.analyzer.program.description":
-    "Auto infer the embedded HLSL block first. If multiple blocks match, choose the intended one here.",
+    "Auto infer is the default choice, but the same dropdown always lets you switch to a specific block or `Treat as include all`.",
   "layout.highlightSettings.analyzer.program.selectHostFirst": "Select a host shader first",
   "layout.highlightSettings.analyzer.program.autoValue": "Auto inferred: {program}",
   "layout.highlightSettings.analyzer.program.autoValueShared": "Auto inferred shared context: {count} blocks",

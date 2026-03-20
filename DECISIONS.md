@@ -1,5 +1,31 @@
 # DECISIONS
 
+## 2026-03-20 - Pass / Program keeps auto infer as the default while remaining editable
+
+- Status: Accepted
+- Context: the detailed analyzer settings should still prefer auto inference, but users need to be able to switch to a specific block or `모두 포함으로 취급` from the same dropdown even after a unique auto match.
+- Decision:
+  - keep `자동 추론` as the default selector value
+  - keep the pass/program dropdown enabled whenever the chosen host exposes matching block choices
+  - expose explicit block picks and the include-all union mode from the same selector instead of hiding them after auto resolution
+- Consequences:
+  - auto inference remains the default, not the only path
+  - users can pivot to a manual block or all-matches view without first clearing host settings
+  - the spec, docs, and implementation now agree on an auto-by-default but still editable selector
+
+## 2026-03-20 - Inactive semantic dimming now defaults off, with branch-range dimming kept independent
+
+- Status: Accepted
+- Context: the user requested the `비활성 전처리 및 동작 흐리게 표시` control to start disabled on fresh sessions.
+- Decision:
+  - set the default semantic inactive dimming state to `false`
+  - keep inactive branch-range dimming as a separate persisted toggle with its own default
+  - preserve existing stored preferences for returning users
+- Consequences:
+  - new sessions start with the semantic inactive overlay off
+  - users can still opt in persistently
+  - the spec, current plan, and changelog now match the implementation
+
 ## 2026-03-20 - `/ide/workspaces` persists and restores only virtual workspace files
 
 - Status: Accepted

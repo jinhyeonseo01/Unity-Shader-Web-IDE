@@ -34,6 +34,29 @@ function replaceSelectOptions(
   selectEl.value = options.some((option) => option.value === nextValue) ? nextValue : (options[0]?.value || "");
 }
 
+function buildProgramSelectLabel(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  resolved: AnalysisBridgeResolvedState,
+): string {
+  if (resolved.hostProgramResolution === "none") {
+    return text(state, "layout.highlightSettings.analyzer.program.none");
+  }
+  if (resolved.hostProgramResolution === "auto") {
+    if (resolved.hostProgramBlockIds.length > 1) {
+      return text(state, "layout.highlightSettings.analyzer.program.autoValueShared", {
+        count: resolved.hostProgramBlockIds.length,
+      });
+    }
+    return text(state, "layout.highlightSettings.analyzer.program.autoValue", {
+      program: resolved.hostProgramOptions.find(
+        (option) => option.blockId === resolved.hostProgramBlockId,
+      )?.label || resolved.hostProgramOptions[0]?.label || resolved.hostProgramBlockId || "",
+    });
+  }
+  return text(state, "layout.highlightSettings.analyzer.program.auto");
+}
+
 function buildBridgeSummaryText(
   state: RuntimeState,
   text: HighlightTextFn,
@@ -124,41 +147,21 @@ export function renderAnalysisBridgeControls(
   );
   hostSelectEl.disabled = disabled;
 
-  const enableProgramSelect = !disabled && !!resolved?.hostShaderFileId && resolved.hostProgramOptions.length > 1;
+  const hasProgramChoices = !disabled && !!resolved?.hostShaderFileId && resolved.hostProgramOptions.length > 0;
   const programOptions = !resolved?.hostShaderFileId
     ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.selectHostFirst") }]
-    : resolved.hostProgramResolution === "all"
-      ? [{
-          value: ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE,
-          label: text(state, "layout.highlightSettings.analyzer.program.allValue", {
-            count: resolved.hostProgramBlockIds.length,
-          }),
-        }]
-      : resolved.hostProgramResolution === "auto" && resolved.hostProgramBlockIds.length > 1
-        ? [
-            {
-              value: "",
-              label: text(state, "layout.highlightSettings.analyzer.program.autoValueShared", {
-                count: resolved.hostProgramBlockIds.length,
-              }),
-            },
-            { value: ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE, label: text(state, "layout.highlightSettings.analyzer.program.all") },
-            ...resolved.hostProgramOptions.map((option) => ({ value: option.blockId, label: option.label })),
-          ]
-        : resolved.hostProgramResolution === "auto" && resolved.hostProgramBlockId
-          ? [{
-              value: "",
-              label: text(state, "layout.highlightSettings.analyzer.program.autoValue", {
-                program: resolved.hostProgramOptions.find((option) => option.blockId === resolved.hostProgramBlockId)?.label || resolved.hostProgramBlockId,
-              }),
-            }]
-          : resolved.hostProgramResolution === "none"
-            ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.none") }]
-            : [
-                { value: "", label: text(state, "layout.highlightSettings.analyzer.program.auto") },
-                { value: ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE, label: text(state, "layout.highlightSettings.analyzer.program.all") },
-                ...resolved.hostProgramOptions.map((option) => ({ value: option.blockId, label: option.label })),
-              ];
+    : !hasProgramChoices
+      ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.none") }]
+      : [
+          { value: "", label: buildProgramSelectLabel(state, text, resolved) },
+          {
+            value: ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE,
+            label: text(state, "layout.highlightSettings.analyzer.program.allValue", {
+              count: resolved.hostProgramOptions.length,
+            }),
+          },
+          ...resolved.hostProgramOptions.map((option) => ({ value: option.blockId, label: option.label })),
+        ];
   replaceSelectOptions(
     programSelectEl,
     programOptions,
@@ -168,7 +171,7 @@ export function renderAnalysisBridgeControls(
         ? (resolved.hostProgramBlockId || "")
         : "",
   );
-  programSelectEl.disabled = !enableProgramSelect;
+  programSelectEl.disabled = !hasProgramChoices;
 
   const currentManualSelection = manualSelectEl.value;
   const availableManualCandidates = (resolved?.manualCandidates || [])

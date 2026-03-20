@@ -44,7 +44,7 @@ Presets 标签用于快速应用代表性的 URP 和引擎宏组合。
 
 [![Direct Macro Link - Individual Macros](/images/ide-help/intellisense/intellisense-macro-individual.webp)](/images/ide-help/intellisense/intellisense-macro-individual.webp)
 
-Individual Macros 标签用于细调分组开关和自定义宏。
+Individual Macros 标签用于细调顶部已保存自定义面板和下方可搜索的分组开关。
 
 ### Presets 标签
 
@@ -72,7 +72,7 @@ Preset 可以一次性应用命名好的外部宏 bundle。
 
 [![Direct Macro Link - Individual Macros expanded](/images/ide-help/intellisense/intellisense-macro-individual-expanded.webp)](/images/ide-help/intellisense/intellisense-macro-individual-expanded.webp)
 
-这张扩展截图把分组宏开关和底部的 saved custom 输入区域放到了同一个画面里。
+这张扩展截图把顶部的 saved custom 面板和下方可搜索的分组宏开关放到了同一个画面里。
 
 - `Current Context`
 - `URP Lighting`

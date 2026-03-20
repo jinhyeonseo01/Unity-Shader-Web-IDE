@@ -222,10 +222,11 @@ status: ready
 - IDE highlight settings now expose real external macro controls in the toolbar popover:
   - precise branch tracking now defaults to on and persists only through `sessionStorage`, so closing the tab resets it
   - preprocess-related toggles are grouped under a dedicated `전처리 추적 정확도 향상 모드` panel, with the two dimming controls rendered as subordinate options
-  - inactive-branch semantic dimming and inactive branch-range dimming now default to on and persist through `localStorage`
+  - inactive semantic dimming now defaults to off and persists through `localStorage`, while inactive branch-range dimming stays on by default
   - when precise tracking is off, those two dimming toggles keep their stored state but become visually suspended and runtime-inactive until precise tracking is re-enabled
   - built-in preset bundles and per-macro toggles now persist through `localStorage` and sync into worker preprocessor state
   - the analyzer `개별 매크로` subtab now includes a transient top search field that filters macro rows by token name while the popover stays open; blank query shows all rows, and close/reset clears the query back to empty
+  - the analyzer `Pass / Program 범위` dropdown keeps `자동 추론` as the default choice, but still leaves explicit block picks and `모두 포함으로 취급` available from the same selector whenever matching blocks exist
   - shared highlight-macro state ownership is now split so `highlight-macro-state.ts` owns normalize/effective-toggle/persist helpers while `highlight-preprocess-ui.ts` stays the composition root over `highlight-preprocess-ui-analyzer.ts` and `highlight-preprocess-ui-macros.ts`
   - the default highlight preset is now an engine baseline (`SHADER_API_D3D11`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_REVERSED_Z`), while `None` remains as an explicit opt-out
   - `lit-default` now represents a richer opaque URP Lit baseline with cascaded main-light shadows plus common material features such as `_NORMALMAP`, `_EMISSION`, `_METALLICSPECGLOSSMAP`, `_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A`, `_OCCLUSIONMAP`, and `_DETAIL_MULX2`

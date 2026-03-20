@@ -56,7 +56,7 @@ Analyzer 标签用于决定当前 `.hlsl` 应该按哪个 `.shader` / pass 上�
 当结果不对时，通常按这个顺序最有效：
 
 1. 先确认 **Host `.shader`** 是否正确
-2. pass/program 先保持 `Auto infer`
+2. pass/program 先保持 `Auto infer`，但同一个下拉框随时可以切换到具体 block 或 `Treat as include all`
 3. 如果 auto 仍然太弱，就扩大 program 范围或固定某个 block
 4. 只有在 host/pass 仍不够时，再添加 `Direct HLSL Link`
 5. 如果 branch truth 还是不够真实，再调整 `Direct Macro Link`

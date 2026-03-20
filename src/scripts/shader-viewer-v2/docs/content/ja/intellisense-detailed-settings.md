@@ -56,7 +56,7 @@ Analyzer タブでは、現在の `.hlsl` をどの `.shader` / pass 文脈で�
 問題があるときは、通常この順番が最も効率的です。
 
 1. まず **Host `.shader`** を正しく合わせる
-2. pass/program は最初 `Auto infer` のままにする
+2. pass/program は最初 `Auto infer` のままにしつつ、同じドロップダウンから特定 block や `Treat as include all` に切り替えられます
 3. auto が弱いなら program 範囲を広げるか特定 block に固定する
 4. それでも足りないときだけ `Direct HLSL Link` を追加する
 5. branch truth が弱いなら `Direct Macro Link` を調整する

@@ -44,7 +44,7 @@ Presets タブは、代表的な URP とエンジン macro bundle を素早く�
 
 [![Direct Macro Link - Individual Macros](/images/ide-help/intellisense/intellisense-macro-individual.webp)](/images/ide-help/intellisense/intellisense-macro-individual.webp)
 
-Individual Macros タブは、グループ別トグルと custom macro 編集を細かく扱います。
+Individual Macros タブは、上部の保存済みカスタムパネルと下の検索可能なグループ別トグルを細かく扱います。
 
 ### Presets タブ
 
@@ -72,7 +72,7 @@ Preset は、代表的な外部 macro bundle を一括で適用します。
 
 [![Direct Macro Link - Individual Macros expanded](/images/ide-help/intellisense/intellisense-macro-individual-expanded.webp)](/images/ide-help/intellisense/intellisense-macro-individual-expanded.webp)
 
-この拡大ビューでは、グループ別の外部 macro toggle と下部の saved custom 入力欄を一画面で確認できます。
+この拡大ビューでは、上部の saved custom パネルと下の検索可能なグループ別外部 macro toggle を一画面で確認できます。
 
 - `Current Context`
 - `URP Lighting`

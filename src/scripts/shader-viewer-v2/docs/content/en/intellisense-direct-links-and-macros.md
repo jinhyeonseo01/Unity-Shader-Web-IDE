@@ -44,7 +44,7 @@ The Presets tab quickly applies representative URP and engine macro bundles.
 
 [![Direct Macro Link - Individual Macros](/images/ide-help/intellisense/intellisense-macro-individual.webp)](/images/ide-help/intellisense/intellisense-macro-individual.webp)
 
-The Individual Macros tab exposes grouped toggles and saved custom macro editing.
+The Individual Macros tab exposes a saved custom panel above the searchable grouped toggles.
 
 ### Presets tab
 
@@ -72,7 +72,7 @@ Meaning of each state:
 
 [![Direct Macro Link - Individual Macros expanded](/images/ide-help/intellisense/intellisense-macro-individual-expanded.webp)](/images/ide-help/intellisense/intellisense-macro-individual-expanded.webp)
 
-This expanded view shows the grouped macro families and the saved custom entry area in one screen.
+This expanded view shows the saved custom entry area above the searchable grouped macro families in one screen.
 
 - `Current Context`
 - `URP Lighting`

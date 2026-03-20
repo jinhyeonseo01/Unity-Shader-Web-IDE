@@ -91,6 +91,7 @@ export type ViewerV2Layout = {
   highlightSettingsExportEl: HTMLButtonElement;
   highlightSettingsImportEl: HTMLButtonElement;
   highlightSettingsImportInputEl: HTMLInputElement;
+  highlightSettingsMacroSavedCustomEl: HTMLElement;
   highlightSettingsMacroSectionsEl: HTMLElement;
   highlightSettingsMacroSearchInputEl: HTMLInputElement;
   highlightSettingsBridgeSummaryEl: HTMLElement;

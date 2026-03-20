@@ -94,6 +94,7 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     highlightSettingsExportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-export]")!,
     highlightSettingsImportEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-import]")!,
     highlightSettingsImportInputEl: root.querySelector<HTMLInputElement>("[data-svv2-highlight-settings-import-input]")!,
+    highlightSettingsMacroSavedCustomEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-macro-saved-custom]")!,
     highlightSettingsMacroSectionsEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-macro-sections]")!,
     highlightSettingsMacroSearchInputEl: root.querySelector<HTMLInputElement>("[data-svv2-highlight-settings-macro-search]")!,
     highlightSettingsBridgeSummaryEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-bridge-summary]")!,
