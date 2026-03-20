@@ -59,6 +59,7 @@ export type WorkbenchPagesController = {
     pageId?: ViewerV2WorkbenchPageId,
     options?: { resume?: boolean },
   ) => void;
+  clearEditWorkspaceRestoreState: () => void;
   readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
   restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
   restoreRecentHistoryForCurrentPage: () => boolean;
@@ -128,6 +129,7 @@ export function createWorkbenchPagesController(
     captureActiveEditorCursor: () => session.captureActiveEditorCursor(),
     primeRecentHistoryState: () => session.primeRecentHistoryState(),
     persistSessionSnapshot: (pageId, options) => session.persistSessionSnapshot(pageId, options),
+    clearEditWorkspaceRestoreState: () => session.clearEditWorkspaceRestoreState(),
     readSessionSnapshot: (pageId) => session.readSessionSnapshot(pageId),
     restoreSessionSnapshot: (snapshot) => session.restoreSessionSnapshot(snapshot),
     restoreRecentHistoryForCurrentPage: () => session.restoreRecentHistoryForCurrentPage(),

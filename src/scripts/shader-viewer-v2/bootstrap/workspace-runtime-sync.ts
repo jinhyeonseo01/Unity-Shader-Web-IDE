@@ -179,13 +179,13 @@ export function createWorkspaceRuntimeSyncController(
       }
     }
 
-    for (const file of virtualFiles) {
-      state.documentState.filesById.set(file.fileId, toVirtualFileEntry(file));
-    }
-
     for (const fileId of removed) {
       // eslint-disable-next-line no-await-in-loop
       await dropRuntimeFile(fileId);
+    }
+
+    for (const file of virtualFiles) {
+      state.documentState.filesById.set(file.fileId, toVirtualFileEntry(file));
     }
 
     state.workbenchState.openTabFileIds = state.workbenchState.openTabFileIds
@@ -223,11 +223,13 @@ export function createWorkspaceRuntimeSyncController(
       return;
     }
 
-    const fallback = state.workbenchState.activeTabFileId
+    const workspaceFallback = state.workbenchState.activeTabFileId
       || state.workbenchState.openTabFileIds[0]
-      || state.manifest.initialFileId
-      || state.manifest.files[0]?.fileId
       || null;
+    const fallback = workspaceFallback
+      || (options?.suppressGeneratedFallback
+        ? null
+        : (state.manifest.initialFileId || state.manifest.files[0]?.fileId || null));
     if (isQuickStartTabId(fallback)) {
       deps.activateQuickStartTab({ ensureTab: false });
       return;

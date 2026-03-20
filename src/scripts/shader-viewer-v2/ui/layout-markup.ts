@@ -87,13 +87,34 @@ export function renderViewerV2LayoutMarkup(
               class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
               data-svv2-files-toggle
               aria-label="${text("layout.files.toggle.aria")}"
-            >
-              <span
-                class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
-                data-svv2-icon-files-toggle
-                aria-hidden="true"
-              ></span>
+              >
+                <span
+                  class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
+                  data-svv2-icon-files-toggle
+                  aria-hidden="true"
+                ></span>
             </button>
+          </div>
+          <div class="shader-viewer-v2-workspace-switcher" data-svv2-files-workspace-switcher hidden>
+            <div class="shader-viewer-v2-workspace-switcher-row">
+              <select
+                class="shader-viewer-v2-mode-select shader-viewer-v2-workspace-select"
+                data-svv2-files-workspace-select
+                aria-label="${text("layout.workspaceSwitcher.aria")}"
+              ></select>
+              <div class="shader-viewer-v2-workspace-switcher-actions" data-svv2-files-workspace-actions>
+                <button
+                  type="button"
+                  class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
+                  data-svv2-workspace-menu
+                  title="${text("layout.workspaceSwitcher.menu.title")}"
+                  aria-label="${text("layout.workspaceSwitcher.menu.title")}"
+                  aria-haspopup="menu"
+                >
+                  <span class="shader-viewer-v2-icon-slot" data-svv2-icon-workspace-menu></span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="shader-viewer-v2-files-search">
@@ -521,10 +542,31 @@ export function renderViewerV2LayoutMarkup(
               <span class="shader-viewer-v2-switch-thumb"></span>
             </span>
             <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-disable-preprocess-cache-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-          </button>
+              </button>
+            </div>
+          </div>
+          <div class="shader-viewer-v2-workspace-switcher" data-svv2-files-workspace-switcher hidden>
+            <div class="shader-viewer-v2-workspace-switcher-row">
+              <select
+                class="shader-viewer-v2-mode-select shader-viewer-v2-workspace-select"
+                data-svv2-files-workspace-select
+                aria-label="${text("layout.workspaceSwitcher.aria")}"
+              ></select>
+              <div class="shader-viewer-v2-workspace-switcher-actions" data-svv2-files-workspace-actions>
+                <button
+                  type="button"
+                  class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
+                  data-svv2-workspace-menu
+                  title="${text("layout.workspaceSwitcher.menu.title")}"
+                  aria-label="${text("layout.workspaceSwitcher.menu.title")}"
+                  aria-haspopup="menu"
+                >
+                  <span class="shader-viewer-v2-icon-slot" data-svv2-icon-workspace-menu></span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      </div>
       <div class="shader-viewer-v2-highlight-settings-panel" data-svv2-highlight-settings-panel-analyzer hidden>
         <div class="shader-viewer-v2-highlight-settings-reserved">
           <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.title")}</p>

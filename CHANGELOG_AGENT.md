@@ -5,6 +5,25 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-20
 
+- Added a named workspace switcher and multi-snapshot persistence to the Workspaces Files panel:
+  - `virtual-workspace-state.ts` now stores multiple named workspace snapshots in one version-scoped collection
+  - `workbench-pages-surface.ts` now renders the active-workspace selector only on `edit`
+  - `workspace-runtime-controller.ts` now supports switching, creating, renaming, and deleting workspaces from the Files-panel controls
+  - the Files header now groups workspace controls separately from file actions so the workspace selector does not sit inside the same affordance cluster as create-folder / create-file / ZIP buttons
+  - workspace reset now clears only the active snapshot while leaving other saved workspaces intact
+  - localized copy was added for the new workspace selector, workspace edit/delete prompts, duplicate-name validation, and workspace switch/create/rename/delete status messages
+  - validation:
+    - `pnpm exec astro check`
+    - `pnpm build`
+    - `pnpm check:intellisense-v2`
+
+- Tightened workspace explorer density and moved its tree affordances onto the existing Lucide icon set:
+  - `virtual-workspace-panel.ts` now renders folder/file glyphs with Lucide (`FolderOpen`, `FolderClosed`, `FileCode`) instead of repo-local path SVGs
+  - workspace folder expand/collapse affordances now use larger Lucide chevrons instead of the smaller text triangles, while keeping the root-row non-collapsible behavior intact
+  - `shader-viewer-v2.css` now trims workspace tree row padding/meta badge size so the explorer fits more entries vertically without flattening selection or drag/drop states
+  - validation:
+    - `pnpm exec astro check`
+
 - Fixed the remaining current-file semantic popup drift that could survive first entry / reload even after visible semantic work had already finished:
   - `preprocess-presentation-state.ts` now exposes a helper that clears the settled current visible semantic request once the final visible presentation commit is installed
   - `preprocess-presentation-controller.ts` now applies that post-commit clear on the current visible request path, including stale-drop-safe commit handling

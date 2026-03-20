@@ -690,6 +690,13 @@ Additional internal notification payload contracts:
 - Workspaces session/recent-history restore is virtual-only:
   - `edit` page tab/session snapshots may restore virtual workspace files only
   - non-virtual viewer files must not be persisted back into the Workspaces route `file` query or used as sticky Workspaces restore targets
+- Workspaces now persist as a named collection of virtual-workspace snapshots under the version-scoped storage key:
+  - the Files-panel workspace controls on `edit` can switch existing snapshots, create a fresh snapshot, rename the active snapshot, or delete the active snapshot through the compact workspace-menu control
+  - the Files header keeps workspace controls visually separated from file-level create / ZIP actions so the header stays legible on narrow layouts
+  - switching saves the current active snapshot before restoring the selected snapshot
+  - renaming updates the target snapshot name in place without disturbing unrelated saved workspaces
+  - deleting the active workspace removes only that snapshot and then falls back to another saved workspace so the collection never becomes empty
+  - active-workspace reset clears only the current snapshot and preserves any other saved workspaces in the collection
 - Workspace create/rename/delete/reset/import-extension actions must flow through the reusable modal-backed dialog system behind `workspace/file-prompts.ts`; browser-native `prompt`, `confirm`, and `alert` are not part of the supported workspace mutation path.
 - Same-folder workspace create-file collisions for identical filename + extension must auto-resolve to `name_1.ext`, `name_2.ext`, ... instead of failing the mutation.
 - `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.

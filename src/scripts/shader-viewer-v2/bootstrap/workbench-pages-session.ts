@@ -44,6 +44,7 @@ export type WorkbenchPagesSessionController = {
     pageId?: ViewerV2WorkbenchPageId,
     options?: { resume?: boolean },
   ) => void;
+  clearEditWorkspaceRestoreState: () => void;
   readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
   restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
   restoreRecentHistoryForCurrentPage: () => boolean;
@@ -239,6 +240,24 @@ export function createWorkbenchPagesSessionController(
     removeSessionSnapshot("edit");
   }
 
+  function clearEditWorkspaceRestoreState(): void {
+    removeSessionSnapshot("edit");
+    const existing = readValidatedRecentHistorySnapshot();
+    if (!existing || !existing.editorPageSnapshots.edit) return;
+    const next = buildWorkbenchRecentHistorySnapshot({
+      editorPageSnapshots: {
+        code: existing.editorPageSnapshots.code,
+        edit: undefined,
+      },
+      graphSelectedFileId: existing.graphSelectedFileId,
+      graphOverlaySettings: existing.graphOverlaySettings,
+      activeHelpDocId: existing.activeHelpDocId,
+      indexQuery: existing.indexQuery,
+      indexKindFilter: existing.indexKindFilter,
+    });
+    persistWorkbenchRecentHistorySnapshot(state.manifest.versionDir, next);
+  }
+
   function resolveGraphRootDatasetFileId(): string | null {
     const candidate = String(state.layout.graphRootEl.dataset.fileId || "").trim();
     return candidate && state.documentState.filesById.has(candidate) ? candidate : null;
@@ -429,6 +448,7 @@ export function createWorkbenchPagesSessionController(
   return {
     primeRecentHistoryState,
     persistSessionSnapshot,
+    clearEditWorkspaceRestoreState,
     readSessionSnapshot,
     restoreSessionSnapshot,
     restoreRecentHistoryForCurrentPage,

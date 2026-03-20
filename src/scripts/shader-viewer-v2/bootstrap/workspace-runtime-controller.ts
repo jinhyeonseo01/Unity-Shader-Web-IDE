@@ -4,16 +4,22 @@ import {
   getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
   type WorkspaceContextActionId,
 } from "../workspace/context-menu";
+import { showContextMenu } from "../../shared/ui/context-menu";
 import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
 import {
-  clearPersistedVirtualWorkspaceState,
+  createNamedVirtualWorkspace,
+  deleteVirtualWorkspace,
   getVirtualFileById,
   getVirtualFileByPath,
   isVirtualFileId,
+  listVirtualWorkspaceSummaries,
   listVirtualWorkspaceFolders,
   listVirtualWorkspaceFiles,
   persistVirtualWorkspaceState,
+  renameVirtualWorkspace,
   resetVirtualWorkspaceState,
+  setVirtualWorkspaceLastOpenFileId,
+  switchVirtualWorkspace,
   type VirtualWorkspaceFile,
   type VirtualWorkspaceFileRemap,
 } from "../state/virtual-workspace-state";
@@ -21,10 +27,15 @@ import {
   safeSessionStorageRemove,
   toWorkbenchSessionStorageKey,
 } from "../state/session-storage";
+import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-state";
 import { persistAnalysisBridgeSettings } from "./settings";
 import type { VirtualWorkspaceContextTarget } from "../ui/virtual-workspace-panel";
 import { traceRuntime } from "../runtime-trace";
-import { confirmWorkspaceDanger, type WorkspaceDialogApi } from "../workspace/file-prompts";
+import {
+  confirmWorkspaceDanger,
+  promptWorkspaceTextInput,
+  type WorkspaceDialogApi,
+} from "../workspace/file-prompts";
 import { createWorkspaceRuntimeSelectionContextController } from "./workspace-runtime-selection-context";
 import { createWorkspaceRuntimeSyncController } from "./workspace-runtime-sync";
 import { createWorkspaceRuntimeTransferController } from "./workspace-runtime-transfer";
@@ -44,6 +55,11 @@ type PersistSessionFn = (
   options?: { resume?: boolean },
 ) => void;
 
+type WorkspaceSwitcherMenuActionId =
+  | "create-workspace"
+  | "rename-workspace"
+  | "delete-workspace";
+
 export type WorkspaceShareSnapshot = {
   encodedPayload: string;
   preferredFileId: string | null;
@@ -57,6 +73,7 @@ export type WorkspaceRuntimeSyncOptions = {
   fileRemaps?: VirtualWorkspaceFileRemap[];
   removedFileIds?: string[];
   ignoreOpenFileFailure?: boolean;
+  suppressGeneratedFallback?: boolean;
 };
 
 export type WorkspaceRuntimeControllerDeps = {
@@ -71,6 +88,7 @@ export type WorkspaceRuntimeControllerDeps = {
   renderFilesList: (activeFileId: string | null) => void;
   syncActiveFileQueryParam: (fileId: string | null) => void;
   persistSessionSnapshot: PersistSessionFn;
+  clearEditWorkspaceRestoreState: () => void;
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   activateWorkspacePageForEditing: (fileId?: string) => boolean;
   isEditWorkspacePageActive: () => boolean;
@@ -78,6 +96,7 @@ export type WorkspaceRuntimeControllerDeps = {
 
 export type WorkspaceRuntimeController = {
   registerUiBindings: () => void;
+  renderWorkspaceSwitcher: () => void;
   hideContextMenu: () => void;
   isCurrentFileLocalizableVirtual: () => boolean;
   isEditorEditableContext: () => boolean;
@@ -119,6 +138,117 @@ export function createWorkspaceRuntimeController(
       state.virtualWorkspace.collapsedFolderPaths.add(folderPath);
     }
     persistVirtualWorkspaceState(state.virtualWorkspace);
+  }
+
+  function clearVirtualWorkspaceBridgeState(): void {
+    state.analysisBridgeSettingsByFileId = new Map(
+      [...state.analysisBridgeSettingsByFileId.entries()].filter(([fileId]) => !isVirtualFileId(fileId)),
+    );
+    state.analysisBridgeResolvedStateByFileId = new Map(
+      [...state.analysisBridgeResolvedStateByFileId.entries()].filter(([fileId]) => !isVirtualFileId(fileId)),
+    );
+    persistAnalysisBridgeSettings(state.manifest.versionDir, state.analysisBridgeSettingsByFileId);
+  }
+
+  function resetWorkspaceSelectionState(): void {
+    const folderKey = toWorkspaceFolderSelectionKey(
+      state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
+    );
+    state.workspaceClipboard = null;
+    state.workspaceSelectedEntryKeys = new Set([folderKey]);
+    state.workspaceSelectionAnchorKey = folderKey;
+  }
+
+  function suggestNextWorkspaceName(): string {
+    const existingNames = new Set(
+      listVirtualWorkspaceSummaries(state.virtualWorkspace)
+        .map((summary) => normalizeWorkspaceNameCandidate(summary.name).toLowerCase())
+        .filter((name) => !!name),
+    );
+    for (let index = 1; index <= 9999; index += 1) {
+      const candidate = deps.text(state, "workspace.switcher.defaultName", { index });
+      if (!existingNames.has(candidate.trim().toLowerCase())) {
+        return candidate;
+      }
+    }
+    return deps.text(state, "workspace.switcher.defaultName", { index: Date.now() });
+  }
+
+  function normalizeWorkspaceNameCandidate(value: string): string {
+    return String(value || "").trim().replace(/\s+/g, " ");
+  }
+
+  function validateWorkspaceName(value: string, excludeWorkspaceId?: string): string | null {
+    const normalized = normalizeWorkspaceNameCandidate(value);
+    if (!normalized) {
+      return deps.text(state, "layout.workspaceDialog.validation.required");
+    }
+    const lower = normalized.toLowerCase();
+    const conflict = listVirtualWorkspaceSummaries(state.virtualWorkspace)
+      .some((summary) => summary.workspaceId !== excludeWorkspaceId && normalizeWorkspaceNameCandidate(summary.name).toLowerCase() === lower);
+    return conflict ? deps.text(state, "workspace.switcher.validation.duplicate") : null;
+  }
+
+  function renderWorkspaceSwitcher(): void {
+    const selectEl = state.layout.filesWorkspaceSelectEl;
+    const summaries = listVirtualWorkspaceSummaries(state.virtualWorkspace);
+    selectEl.replaceChildren();
+    for (const summary of summaries) {
+      const optionEl = document.createElement("option");
+      optionEl.value = summary.workspaceId;
+      optionEl.textContent = summary.name;
+      selectEl.appendChild(optionEl);
+    }
+    selectEl.value = summaries.some((summary) => summary.workspaceId === state.virtualWorkspace.activeWorkspaceId)
+      ? state.virtualWorkspace.activeWorkspaceId
+      : (summaries[0]?.workspaceId || "");
+    selectEl.title = state.virtualWorkspace.activeWorkspaceName;
+    state.layout.filesWorkspaceMenuEl.title = deps.text(state, "layout.workspaceSwitcher.menu.title");
+    state.layout.filesWorkspaceMenuEl.setAttribute("aria-label", deps.text(state, "layout.workspaceSwitcher.menu.title"));
+  }
+
+  function showWorkspaceSwitcherMenu(anchorEl: HTMLElement): void {
+    const rect = anchorEl.getBoundingClientRect();
+    const canDeleteWorkspace = listVirtualWorkspaceSummaries(state.virtualWorkspace).length > 1;
+    selection.hideContextMenu();
+    showContextMenu<WorkspaceSwitcherMenuActionId>({
+      menuEl: state.layout.workspaceContextMenuEl,
+      actions: [
+        {
+          id: "create-workspace",
+          label: deps.text(state, "layout.workspaceSwitcher.create.title"),
+          enabled: true,
+        },
+        {
+          id: "rename-workspace",
+          label: deps.text(state, "layout.workspaceSwitcher.rename.title"),
+          enabled: true,
+        },
+        {
+          id: "delete-workspace",
+          label: deps.text(state, "layout.workspaceSwitcher.delete.title"),
+          enabled: canDeleteWorkspace,
+          danger: true,
+        },
+      ],
+      point: {
+        x: rect.right,
+        y: rect.bottom + 4,
+      },
+      onAction: (actionId) => {
+        if (actionId === "create-workspace") {
+          void createWorkspaceFromSwitcher();
+          return;
+        }
+        if (actionId === "rename-workspace") {
+          void renameWorkspaceFromSwitcher();
+          return;
+        }
+        if (actionId === "delete-workspace") {
+          void deleteWorkspaceFromSwitcher();
+        }
+      },
+    });
   }
 
   function resolveWorkspaceClipboardFileSource(): VirtualWorkspaceFile | null {
@@ -177,8 +307,160 @@ export function createWorkspaceRuntimeController(
     resolveWorkspaceClipboardFileSource,
   });
 
+  async function switchWorkspaceById(workspaceId: string): Promise<void> {
+    const nextWorkspaceId = String(workspaceId || "").trim();
+    if (!nextWorkspaceId || nextWorkspaceId === state.virtualWorkspace.activeWorkspaceId) {
+      renderWorkspaceSwitcher();
+      return;
+    }
+
+    setVirtualWorkspaceLastOpenFileId(
+      state.virtualWorkspace,
+      state.documentState.currentFileId && isVirtualFileId(state.documentState.currentFileId)
+        ? state.documentState.currentFileId
+        : null,
+    );
+    const previousVirtualFileIds = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => file.fileId);
+    const summary = switchVirtualWorkspace(state.virtualWorkspace, nextWorkspaceId);
+    if (!summary) {
+      renderWorkspaceSwitcher();
+      return;
+    }
+
+    resetWorkspaceSelectionState();
+    clearVirtualWorkspaceBridgeState();
+    deps.clearEditWorkspaceRestoreState();
+    persistVirtualWorkspaceState(state.virtualWorkspace);
+    await deps.refreshWorkspaceIncludeGraph(state);
+    await sync.syncVirtualWorkspaceRuntime({
+      removedFileIds: previousVirtualFileIds,
+      preferredOpenFileId: state.virtualWorkspace.lastOpenFileId,
+      suppressGeneratedFallback: true,
+      ignoreOpenFileFailure: true,
+    });
+    selection.updateWorkspaceSelectionBadge();
+    renderWorkspaceSwitcher();
+    deps.setStatus(state, deps.text(state, "status.workspace.switch.done", { name: summary.name }));
+  }
+
+  async function createWorkspaceFromSwitcher(): Promise<void> {
+    const name = await promptWorkspaceTextInput({
+      title: deps.text(state, "workspace.switcher.prompt.title"),
+      description: deps.text(state, "workspace.switcher.prompt.description"),
+      defaultValue: suggestNextWorkspaceName(),
+      submitLabel: deps.text(state, "layout.workspaceDialog.action.create"),
+      cancelLabel: deps.text(state, "layout.workspaceDialog.action.cancel"),
+      dialog: deps.dialogApi,
+      validate: (value) => validateWorkspaceName(value),
+    });
+    renderWorkspaceSwitcher();
+    if (name === null) return;
+    setVirtualWorkspaceLastOpenFileId(
+      state.virtualWorkspace,
+      state.documentState.currentFileId && isVirtualFileId(state.documentState.currentFileId)
+        ? state.documentState.currentFileId
+        : null,
+    );
+    const previousVirtualFileIds = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => file.fileId);
+    const summary = createNamedVirtualWorkspace(state.virtualWorkspace, name);
+    resetWorkspaceSelectionState();
+    clearVirtualWorkspaceBridgeState();
+    deps.clearEditWorkspaceRestoreState();
+    persistVirtualWorkspaceState(state.virtualWorkspace);
+    await deps.refreshWorkspaceIncludeGraph(state);
+    await sync.syncVirtualWorkspaceRuntime({
+      removedFileIds: previousVirtualFileIds,
+      preferredOpenFileId: null,
+      suppressGeneratedFallback: true,
+      ignoreOpenFileFailure: true,
+    });
+    selection.updateWorkspaceSelectionBadge();
+    renderWorkspaceSwitcher();
+    deps.setStatus(state, deps.text(state, "status.workspace.createWorkspace.done", { name: summary.name }));
+  }
+
+  async function renameWorkspaceFromSwitcher(): Promise<void> {
+    const activeWorkspaceId = state.virtualWorkspace.activeWorkspaceId;
+    const activeWorkspaceName = state.virtualWorkspace.activeWorkspaceName;
+    const name = await promptWorkspaceTextInput({
+      title: deps.text(state, "workspace.switcher.rename.prompt.title"),
+      description: deps.text(state, "workspace.switcher.rename.prompt.description"),
+      defaultValue: activeWorkspaceName,
+      submitLabel: deps.text(state, "layout.workspaceDialog.action.rename"),
+      cancelLabel: deps.text(state, "layout.workspaceDialog.action.cancel"),
+      dialog: deps.dialogApi,
+      validate: (value) => validateWorkspaceName(value, activeWorkspaceId),
+    });
+    renderWorkspaceSwitcher();
+    if (name === null) return;
+
+    const renamed = renameVirtualWorkspace(state.virtualWorkspace, activeWorkspaceId, name);
+    if (!renamed.ok) {
+      deps.setStatus(state, deps.text(state, "status.workspace.renameWorkspace.failed", { reason: renamed.reason }));
+      return;
+    }
+    persistVirtualWorkspaceState(state.virtualWorkspace);
+    renderWorkspaceSwitcher();
+    deps.setStatus(state, deps.text(state, "status.workspace.renameWorkspace.done", { name: renamed.workspace.name }));
+  }
+
+  async function deleteWorkspaceFromSwitcher(): Promise<void> {
+    const activeWorkspaceId = state.virtualWorkspace.activeWorkspaceId;
+    const activeWorkspaceSummary = listVirtualWorkspaceSummaries(state.virtualWorkspace)
+      .find((summary) => summary.workspaceId === activeWorkspaceId);
+    if (!activeWorkspaceSummary) {
+      renderWorkspaceSwitcher();
+      return;
+    }
+
+    const confirmed = await confirmWorkspaceDanger({
+      title: deps.text(state, "workspace.switcher.delete.prompt.title"),
+      description: deps.text(state, "workspace.switcher.delete.prompt.description", {
+        name: activeWorkspaceSummary.name,
+      }),
+      submitLabel: deps.text(state, "context.workspace.delete"),
+      dialog: deps.dialogApi,
+      texts: {
+        actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel"),
+      },
+    });
+    renderWorkspaceSwitcher();
+    if (!confirmed) return;
+
+    const removedVirtualFileIds = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => file.fileId);
+    const removed = deleteVirtualWorkspace(state.virtualWorkspace, activeWorkspaceId);
+    if (!removed.ok) {
+      deps.setStatus(state, deps.text(state, "status.workspace.deleteWorkspace.failed", { reason: removed.reason }));
+      return;
+    }
+
+    const switchedWorkspace = !!removed.nextWorkspaceId;
+    if (switchedWorkspace) {
+      resetWorkspaceSelectionState();
+      deps.clearEditWorkspaceRestoreState();
+    }
+    clearVirtualWorkspaceBridgeState();
+    persistVirtualWorkspaceState(state.virtualWorkspace);
+    await deps.refreshWorkspaceIncludeGraph(state);
+    if (switchedWorkspace) {
+      await sync.syncVirtualWorkspaceRuntime({
+        removedFileIds: removedVirtualFileIds,
+        preferredOpenFileId: state.virtualWorkspace.lastOpenFileId,
+        suppressGeneratedFallback: true,
+        ignoreOpenFileFailure: true,
+      });
+    }
+    selection.updateWorkspaceSelectionBadge();
+    renderWorkspaceSwitcher();
+    deps.setStatus(
+      state,
+      deps.text(state, "status.workspace.deleteWorkspace.done", { name: removed.removedWorkspace.name }),
+    );
+  }
+
   function registerUiBindings(): void {
     traceRuntime("workspace", "register-ui-bindings");
+    renderWorkspaceSwitcher();
     state.layout.filesCreateFolderEl.addEventListener("click", () => {
       void mutations.createWorkspaceFolderAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
     });
@@ -191,6 +473,12 @@ export function createWorkspaceRuntimeController(
       selection.hideContextMenu();
       state.layout.filesZipInputEl.value = "";
       state.layout.filesZipInputEl.click();
+    });
+
+    state.layout.filesWorkspaceMenuEl.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      void showWorkspaceSwitcherMenu(event.currentTarget as HTMLElement);
     });
 
     state.layout.filesZipInputEl.addEventListener("change", () => {
@@ -207,6 +495,13 @@ export function createWorkspaceRuntimeController(
     state.layout.filesExportZipEl.addEventListener("click", () => {
       selection.hideContextMenu();
       transfer.exportWorkspaceZip();
+    });
+
+    state.layout.filesWorkspaceSelectEl.addEventListener("change", () => {
+      selection.hideContextMenu();
+      const value = state.layout.filesWorkspaceSelectEl.value;
+      state.layout.filesWorkspaceSelectEl.value = state.virtualWorkspace.activeWorkspaceId;
+      void switchWorkspaceById(value);
     });
 
     state.layout.filesListEl.addEventListener("click", () => {
@@ -324,24 +619,25 @@ export function createWorkspaceRuntimeController(
       [...state.analysisBridgeResolvedStateByFileId.entries()].filter(([fileId]) => !isVirtualFileId(fileId)),
     );
 
-    clearPersistedVirtualWorkspaceState(state.virtualWorkspace.storageKey);
     resetVirtualWorkspaceState(state.virtualWorkspace);
-    state.workspaceClipboard = null;
-    state.workspaceSelectedEntryKeys.clear();
-    state.workspaceSelectionAnchorKey = null;
+    resetWorkspaceSelectionState();
     state.analysisBridgeSettingsByFileId = remainingBridgeSettings;
     state.analysisBridgeResolvedStateByFileId = remainingResolvedBridgeState;
     persistAnalysisBridgeSettings(state.manifest.versionDir, state.analysisBridgeSettingsByFileId);
+    persistVirtualWorkspaceState(state.virtualWorkspace);
 
     safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, "code"));
     safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, "edit"));
+    deps.clearEditWorkspaceRestoreState();
 
     await deps.refreshWorkspaceIncludeGraph(state);
     await sync.syncVirtualWorkspaceRuntime({
       removedFileIds: removedVirtualFileIds,
       ignoreOpenFileFailure: true,
+      suppressGeneratedFallback: true,
     });
     selection.updateWorkspaceSelectionBadge();
+    renderWorkspaceSwitcher();
     deps.setStatus(state, deps.text(state, "status.workspace.reset.completed"));
     traceRuntime("workspace", "reset-data-complete", {
       removedVirtualFileCount: removedVirtualFileIds.length,
@@ -350,6 +646,7 @@ export function createWorkspaceRuntimeController(
 
   return {
     registerUiBindings,
+    renderWorkspaceSwitcher,
     hideContextMenu: () => selection.hideContextMenu(),
     isCurrentFileLocalizableVirtual: () => selection.isCurrentFileLocalizableVirtual(),
     isEditorEditableContext: () => selection.isEditorEditableContext(),

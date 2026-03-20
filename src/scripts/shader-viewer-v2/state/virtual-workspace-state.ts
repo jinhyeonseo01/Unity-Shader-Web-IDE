@@ -1,6 +1,7 @@
 export const VIRTUAL_WORKSPACE_ROOT_PATH = "Assets";
 const VIRTUAL_FILE_ID_PREFIX = "virtual:";
-const VIRTUAL_WORKSPACE_STORAGE_VERSION = 2;
+const VIRTUAL_WORKSPACE_STORAGE_VERSION = 3;
+const DEFAULT_VIRTUAL_WORKSPACE_NAME = "Workspace 1";
 const VIRTUAL_WORKSPACE_ALLOWED_EXTENSIONS = new Set<string>([
   "hlsl",
   "hlsli",
@@ -26,8 +27,31 @@ export type VirtualWorkspaceFileRemap = {
   file: VirtualWorkspaceFile;
 };
 
+export type VirtualWorkspaceSnapshot = {
+  workspaceId: string;
+  name: string;
+  updatedAt: string;
+  lastOpenFileId: string | null;
+  rootPath: string;
+  selectedFolderPath: string;
+  folders: string[];
+  collapsedFolderPaths: string[];
+  files: Array<{ path: string; source: string }>;
+};
+
+export type VirtualWorkspaceSummary = {
+  workspaceId: string;
+  name: string;
+  updatedAt: string;
+  fileCount: number;
+};
+
 export type VirtualWorkspaceState = {
   storageKey: string;
+  activeWorkspaceId: string;
+  activeWorkspaceName: string;
+  lastOpenFileId: string | null;
+  workspaceSnapshotsById: Map<string, VirtualWorkspaceSnapshot>;
   rootPath: string;
   selectedFolderPath: string;
   folders: Set<string>;
@@ -36,13 +60,29 @@ export type VirtualWorkspaceState = {
   fileIdByPath: Map<string, string>;
 };
 
-type PersistedVirtualWorkspace = {
+type PersistedVirtualWorkspaceLegacy = {
   version: number;
   rootPath: string;
   selectedFolderPath?: string;
   folders: string[];
   collapsedFolderPaths?: string[];
   files: Array<{ path: string; source: string }>;
+};
+
+type PersistedVirtualWorkspaceCollection = {
+  version: number;
+  activeWorkspaceId?: string;
+  workspaces: Array<{
+    id: string;
+    name?: string;
+    updatedAt?: string;
+    lastOpenFileId?: string | null;
+    rootPath?: string;
+    selectedFolderPath?: string;
+    folders?: string[];
+    collapsedFolderPaths?: string[];
+    files?: Array<{ path: string; source: string }>;
+  }>;
 };
 
 function safeLocalStorageGet(key: string): string | null {
@@ -67,6 +107,24 @@ function safeLocalStorageRemove(key: string): void {
   } catch {
     // Ignore restricted browser storage failures.
   }
+}
+
+function createWorkspaceId(): string {
+  return `workspace-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function normalizeWorkspaceNameInput(value?: string | null): string {
+  return String(value || "").trim().replace(/\s+/g, " ");
+}
+
+function normalizeWorkspaceName(value?: string | null): string {
+  const normalized = normalizeWorkspaceNameInput(value);
+  return normalized || DEFAULT_VIRTUAL_WORKSPACE_NAME;
+}
+
+function buildWorkspaceUpdatedAt(value?: string | null): string {
+  const normalized = String(value || "").trim();
+  return normalized || new Date().toISOString();
 }
 
 function normalizeSegment(value: string): string {
@@ -162,15 +220,160 @@ function ensureFolderAncestors(state: VirtualWorkspaceState, folderPath: string)
   }
 }
 
+function ensureFolderAncestorsInSet(folders: Set<string>, folderPath: string): void {
+  const normalized = normalizeFolderPath(folderPath);
+  const segments = normalized.split("/");
+  let cursor = segments[0];
+  folders.add(cursor);
+  for (let i = 1; i < segments.length; i += 1) {
+    cursor = `${cursor}/${segments[i]}`;
+    folders.add(cursor);
+  }
+}
+
 function buildEmptyState(storageKey: string): VirtualWorkspaceState {
+  const workspaceId = createWorkspaceId();
+  const name = DEFAULT_VIRTUAL_WORKSPACE_NAME;
   return {
     storageKey,
+    activeWorkspaceId: workspaceId,
+    activeWorkspaceName: name,
+    lastOpenFileId: null,
+    workspaceSnapshotsById: new Map<string, VirtualWorkspaceSnapshot>([
+      [workspaceId, buildEmptyWorkspaceSnapshot(workspaceId, name)],
+    ]),
     rootPath: VIRTUAL_WORKSPACE_ROOT_PATH,
     selectedFolderPath: VIRTUAL_WORKSPACE_ROOT_PATH,
     folders: new Set<string>([VIRTUAL_WORKSPACE_ROOT_PATH]),
     collapsedFolderPaths: new Set<string>(),
     filesById: new Map<string, VirtualWorkspaceFile>(),
     fileIdByPath: new Map<string, string>(),
+  };
+}
+
+function buildEmptyWorkspaceSnapshot(workspaceId: string, name: string): VirtualWorkspaceSnapshot {
+  return {
+    workspaceId,
+    name: normalizeWorkspaceName(name),
+    updatedAt: new Date().toISOString(),
+    lastOpenFileId: null,
+    rootPath: VIRTUAL_WORKSPACE_ROOT_PATH,
+    selectedFolderPath: VIRTUAL_WORKSPACE_ROOT_PATH,
+    folders: [VIRTUAL_WORKSPACE_ROOT_PATH],
+    collapsedFolderPaths: [],
+    files: [],
+  };
+}
+
+function hydrateStateFromWorkspaceSnapshot(
+  state: VirtualWorkspaceState,
+  snapshot: VirtualWorkspaceSnapshot,
+): void {
+  const rootPath = normalizeFolderPath(snapshot.rootPath || VIRTUAL_WORKSPACE_ROOT_PATH);
+  state.activeWorkspaceId = snapshot.workspaceId;
+  state.activeWorkspaceName = normalizeWorkspaceName(snapshot.name);
+  state.lastOpenFileId = snapshot.lastOpenFileId && isVirtualFileId(snapshot.lastOpenFileId)
+    ? snapshot.lastOpenFileId
+    : null;
+  state.rootPath = rootPath;
+  state.folders = new Set<string>([rootPath]);
+  state.filesById = new Map<string, VirtualWorkspaceFile>();
+  state.fileIdByPath = new Map<string, string>();
+
+  for (const folder of snapshot.folders || []) {
+    ensureFolderAncestors(state, folder);
+  }
+  for (const file of snapshot.files || []) {
+    createFileRecord(state, file.path, file.source);
+  }
+
+  state.collapsedFolderPaths = new Set<string>();
+  for (const folder of snapshot.collapsedFolderPaths || []) {
+    const normalized = normalizeFolderPath(folder);
+    if (normalized !== rootPath && state.folders.has(normalized)) {
+      state.collapsedFolderPaths.add(normalized);
+    }
+  }
+  const selected = normalizeFolderPath(snapshot.selectedFolderPath || rootPath);
+  state.selectedFolderPath = state.folders.has(selected) ? selected : rootPath;
+  state.workspaceSnapshotsById.set(snapshot.workspaceId, serializeActiveWorkspaceSnapshot(state));
+}
+
+function serializeActiveWorkspaceSnapshot(state: VirtualWorkspaceState): VirtualWorkspaceSnapshot {
+  return {
+    workspaceId: state.activeWorkspaceId,
+    name: normalizeWorkspaceName(state.activeWorkspaceName),
+    updatedAt: new Date().toISOString(),
+    lastOpenFileId: state.lastOpenFileId && state.filesById.has(state.lastOpenFileId)
+      ? state.lastOpenFileId
+      : null,
+    rootPath: state.rootPath,
+    selectedFolderPath: state.selectedFolderPath,
+    folders: [...state.folders].sort((a, b) => a.localeCompare(b)),
+    collapsedFolderPaths: [...state.collapsedFolderPaths].sort((a, b) => a.localeCompare(b)),
+    files: [...state.filesById.values()]
+      .map((file) => ({ path: file.path, source: file.source }))
+      .sort((a, b) => a.path.localeCompare(b.path)),
+  };
+}
+
+function buildWorkspaceSummary(snapshot: VirtualWorkspaceSnapshot): VirtualWorkspaceSummary {
+  return {
+    workspaceId: snapshot.workspaceId,
+    name: normalizeWorkspaceName(snapshot.name),
+    updatedAt: buildWorkspaceUpdatedAt(snapshot.updatedAt),
+    fileCount: snapshot.files.length,
+  };
+}
+
+function normalizeWorkspaceSnapshot(raw: VirtualWorkspaceSnapshot): VirtualWorkspaceSnapshot {
+  const rootPath = normalizeFolderPath(raw.rootPath || VIRTUAL_WORKSPACE_ROOT_PATH);
+  const folders = new Set<string>([rootPath]);
+  for (const folder of raw.folders || []) {
+    const normalized = normalizeFolderPath(folder);
+    const segments = normalized.split("/");
+    let cursor = segments[0];
+    folders.add(cursor);
+    for (let i = 1; i < segments.length; i += 1) {
+      cursor = `${cursor}/${segments[i]}`;
+      folders.add(cursor);
+    }
+  }
+
+  const normalizedFiles: Array<{ path: string; source: string }> = [];
+  for (const file of raw.files || []) {
+    const path = normalizeFilePath(file.path);
+    normalizedFiles.push({ path, source: String(file.source || "") });
+    ensureFolderAncestorsInSet(folders, fileParentPath(path));
+  }
+
+  const collapsedFolderPaths: string[] = [];
+  for (const folder of raw.collapsedFolderPaths || []) {
+    const normalized = normalizeFolderPath(folder);
+    if (normalized !== rootPath && folders.has(normalized)) {
+      collapsedFolderPaths.push(normalized);
+    }
+  }
+
+  const selectedFolderPath = (() => {
+    const selected = normalizeFolderPath(raw.selectedFolderPath || rootPath);
+    return folders.has(selected) ? selected : rootPath;
+  })();
+
+  const lastOpenFileId = raw.lastOpenFileId && isVirtualFileId(raw.lastOpenFileId)
+    ? raw.lastOpenFileId
+    : null;
+
+  return {
+    workspaceId: raw.workspaceId,
+    name: normalizeWorkspaceName(raw.name),
+    updatedAt: buildWorkspaceUpdatedAt(raw.updatedAt),
+    lastOpenFileId,
+    rootPath,
+    selectedFolderPath,
+    folders: [...folders].sort((a, b) => a.localeCompare(b)),
+    collapsedFolderPaths: [...new Set(collapsedFolderPaths)].sort((a, b) => a.localeCompare(b)),
+    files: normalizedFiles.sort((a, b) => a.path.localeCompare(b.path)),
   };
 }
 
@@ -366,26 +569,62 @@ export function createInitialVirtualWorkspaceState(versionDir: string): VirtualW
   const raw = safeLocalStorageGet(storageKey);
   if (!raw) return state;
   try {
-    const parsed = JSON.parse(raw) as PersistedVirtualWorkspace;
-    if (!parsed || parsed.version < 1 || parsed.version > VIRTUAL_WORKSPACE_STORAGE_VERSION) return state;
-    const rootPath = normalizeFolderPath(parsed.rootPath || VIRTUAL_WORKSPACE_ROOT_PATH);
-    state.rootPath = rootPath;
-    state.folders = new Set<string>([rootPath]);
-    for (const folder of parsed.folders || []) {
-      ensureFolderAncestors(state, folder);
-    }
-    for (const file of parsed.files || []) {
-      createFileRecord(state, file.path, file.source);
-    }
-    state.collapsedFolderPaths = new Set<string>();
-    for (const folder of parsed.collapsedFolderPaths || []) {
-      const normalized = normalizeFolderPath(folder);
-      if (normalized !== state.rootPath && state.folders.has(normalized)) {
-        state.collapsedFolderPaths.add(normalized);
+    const parsed = JSON.parse(raw) as PersistedVirtualWorkspaceCollection | PersistedVirtualWorkspaceLegacy;
+    if (!parsed || typeof parsed !== "object") return state;
+
+    let snapshots: VirtualWorkspaceSnapshot[] = [];
+    let activeWorkspaceId = state.activeWorkspaceId;
+
+    if (Array.isArray((parsed as PersistedVirtualWorkspaceCollection).workspaces)) {
+      const collection = parsed as PersistedVirtualWorkspaceCollection;
+      for (const rawWorkspace of collection.workspaces || []) {
+        const workspaceId = String(rawWorkspace.id || "").trim() || createWorkspaceId();
+        snapshots.push(normalizeWorkspaceSnapshot({
+          workspaceId,
+          name: normalizeWorkspaceName(rawWorkspace.name),
+          updatedAt: buildWorkspaceUpdatedAt(rawWorkspace.updatedAt),
+          lastOpenFileId: rawWorkspace.lastOpenFileId || null,
+          rootPath: rawWorkspace.rootPath || VIRTUAL_WORKSPACE_ROOT_PATH,
+          selectedFolderPath: rawWorkspace.selectedFolderPath || VIRTUAL_WORKSPACE_ROOT_PATH,
+          folders: rawWorkspace.folders || [VIRTUAL_WORKSPACE_ROOT_PATH],
+          collapsedFolderPaths: rawWorkspace.collapsedFolderPaths || [],
+          files: rawWorkspace.files || [],
+        }));
       }
+      activeWorkspaceId = String(collection.activeWorkspaceId || "").trim() || activeWorkspaceId;
+    } else {
+      const legacy = parsed as PersistedVirtualWorkspaceLegacy;
+      if (legacy.version < 1 || legacy.version > VIRTUAL_WORKSPACE_STORAGE_VERSION) return state;
+      const workspaceId = state.activeWorkspaceId;
+      snapshots = [normalizeWorkspaceSnapshot({
+        workspaceId,
+        name: DEFAULT_VIRTUAL_WORKSPACE_NAME,
+        updatedAt: new Date().toISOString(),
+        lastOpenFileId: null,
+        rootPath: legacy.rootPath || VIRTUAL_WORKSPACE_ROOT_PATH,
+        selectedFolderPath: legacy.selectedFolderPath || VIRTUAL_WORKSPACE_ROOT_PATH,
+        folders: legacy.folders || [VIRTUAL_WORKSPACE_ROOT_PATH],
+        collapsedFolderPaths: legacy.collapsedFolderPaths || [],
+        files: legacy.files || [],
+      })];
+      activeWorkspaceId = workspaceId;
     }
-    const selected = normalizeFolderPath(parsed.selectedFolderPath || rootPath);
-    state.selectedFolderPath = state.folders.has(selected) ? selected : rootPath;
+
+    if (snapshots.length === 0) {
+      snapshots = [buildEmptyWorkspaceSnapshot(state.activeWorkspaceId, state.activeWorkspaceName)];
+    }
+
+    state.workspaceSnapshotsById = new Map<string, VirtualWorkspaceSnapshot>();
+    const seen = new Set<string>();
+    for (const snapshot of snapshots) {
+      if (seen.has(snapshot.workspaceId)) continue;
+      seen.add(snapshot.workspaceId);
+      state.workspaceSnapshotsById.set(snapshot.workspaceId, snapshot);
+    }
+    const activeSnapshot = state.workspaceSnapshotsById.get(activeWorkspaceId)
+      || state.workspaceSnapshotsById.values().next().value
+      || buildEmptyWorkspaceSnapshot(state.activeWorkspaceId, state.activeWorkspaceName);
+    hydrateStateFromWorkspaceSnapshot(state, activeSnapshot);
     return state;
   } catch {
     return state;
@@ -393,13 +632,8 @@ export function createInitialVirtualWorkspaceState(versionDir: string): VirtualW
 }
 
 export function resetVirtualWorkspaceState(state: VirtualWorkspaceState): void {
-  const next = buildEmptyState(state.storageKey);
-  state.rootPath = next.rootPath;
-  state.selectedFolderPath = next.selectedFolderPath;
-  state.folders = next.folders;
-  state.collapsedFolderPaths = next.collapsedFolderPaths;
-  state.filesById = next.filesById;
-  state.fileIdByPath = next.fileIdByPath;
+  const next = buildEmptyWorkspaceSnapshot(state.activeWorkspaceId, state.activeWorkspaceName);
+  hydrateStateFromWorkspaceSnapshot(state, next);
 }
 
 export function clearPersistedVirtualWorkspaceState(storageKey: string): void {
@@ -407,17 +641,127 @@ export function clearPersistedVirtualWorkspaceState(storageKey: string): void {
 }
 
 export function persistVirtualWorkspaceState(state: VirtualWorkspaceState): void {
-  const payload: PersistedVirtualWorkspace = {
+  const activeSnapshot = serializeActiveWorkspaceSnapshot(state);
+  state.workspaceSnapshotsById.set(activeSnapshot.workspaceId, activeSnapshot);
+  const payload: PersistedVirtualWorkspaceCollection = {
     version: VIRTUAL_WORKSPACE_STORAGE_VERSION,
-    rootPath: state.rootPath,
-    selectedFolderPath: state.selectedFolderPath,
-    folders: [...state.folders].sort((a, b) => a.localeCompare(b)),
-    collapsedFolderPaths: [...state.collapsedFolderPaths].sort((a, b) => a.localeCompare(b)),
-    files: [...state.filesById.values()]
-      .map((file) => ({ path: file.path, source: file.source }))
-      .sort((a, b) => a.path.localeCompare(b.path)),
+    activeWorkspaceId: activeSnapshot.workspaceId,
+    workspaces: [...state.workspaceSnapshotsById.values()]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((snapshot) => ({
+        id: snapshot.workspaceId,
+        name: snapshot.name,
+        updatedAt: snapshot.updatedAt,
+        lastOpenFileId: snapshot.lastOpenFileId,
+        rootPath: snapshot.rootPath,
+        selectedFolderPath: snapshot.selectedFolderPath,
+        folders: snapshot.folders,
+        collapsedFolderPaths: snapshot.collapsedFolderPaths,
+        files: snapshot.files,
+      })),
   };
   safeLocalStorageSet(state.storageKey, JSON.stringify(payload));
+}
+
+export function listVirtualWorkspaceSummaries(state: VirtualWorkspaceState): VirtualWorkspaceSummary[] {
+  const activeWorkspaceId = state.activeWorkspaceId;
+  return [...state.workspaceSnapshotsById.values()]
+    .map((snapshot) => buildWorkspaceSummary(snapshot))
+    .sort((a, b) => {
+      if (a.workspaceId === activeWorkspaceId && b.workspaceId !== activeWorkspaceId) return -1;
+      if (b.workspaceId === activeWorkspaceId && a.workspaceId !== activeWorkspaceId) return 1;
+      return a.name.localeCompare(b.name);
+    });
+}
+
+export function setVirtualWorkspaceLastOpenFileId(state: VirtualWorkspaceState, fileId: string | null): void {
+  state.lastOpenFileId = fileId && state.filesById.has(fileId) ? fileId : null;
+}
+
+export function createNamedVirtualWorkspace(state: VirtualWorkspaceState, name: string): VirtualWorkspaceSummary {
+  state.workspaceSnapshotsById.set(state.activeWorkspaceId, serializeActiveWorkspaceSnapshot(state));
+  const workspaceId = createWorkspaceId();
+  const snapshot = buildEmptyWorkspaceSnapshot(workspaceId, normalizeWorkspaceName(name));
+  state.workspaceSnapshotsById.set(workspaceId, snapshot);
+  hydrateStateFromWorkspaceSnapshot(state, snapshot);
+  return buildWorkspaceSummary(snapshot);
+}
+
+export function renameVirtualWorkspace(
+  state: VirtualWorkspaceState,
+  workspaceId: string,
+  rawName: string,
+): { ok: true; workspace: VirtualWorkspaceSummary } | { ok: false; reason: string } {
+  const normalizedId = String(workspaceId || "").trim();
+  const snapshot = state.workspaceSnapshotsById.get(normalizedId);
+  if (!snapshot) return { ok: false, reason: "Workspace does not exist." };
+
+  const name = normalizeWorkspaceNameInput(rawName);
+  if (!name) return { ok: false, reason: "Workspace name is empty." };
+
+  const lower = name.toLowerCase();
+  for (const summary of listVirtualWorkspaceSummaries(state)) {
+    if (summary.workspaceId === normalizedId) continue;
+    if (summary.name.trim().toLowerCase() === lower) {
+      return { ok: false, reason: "Workspace name already exists." };
+    }
+  }
+
+  if (normalizedId === state.activeWorkspaceId) {
+    state.activeWorkspaceName = name;
+    const activeSnapshot = serializeActiveWorkspaceSnapshot(state);
+    state.workspaceSnapshotsById.set(normalizedId, activeSnapshot);
+    return { ok: true, workspace: buildWorkspaceSummary(activeSnapshot) };
+  }
+
+  const updatedSnapshot = { ...snapshot, name, updatedAt: new Date().toISOString() };
+  state.workspaceSnapshotsById.set(normalizedId, updatedSnapshot);
+  return { ok: true, workspace: buildWorkspaceSummary(updatedSnapshot) };
+}
+
+export function deleteVirtualWorkspace(
+  state: VirtualWorkspaceState,
+  workspaceId: string,
+): { ok: true; removedWorkspace: VirtualWorkspaceSummary; nextWorkspaceId: string | null } | { ok: false; reason: string } {
+  const normalizedId = String(workspaceId || "").trim();
+  const snapshot = state.workspaceSnapshotsById.get(normalizedId);
+  if (!snapshot) return { ok: false, reason: "Workspace does not exist." };
+  if (state.workspaceSnapshotsById.size <= 1) {
+    return { ok: false, reason: "At least one workspace must remain." };
+  }
+
+  const removedWorkspace = buildWorkspaceSummary(snapshot);
+  state.workspaceSnapshotsById.delete(normalizedId);
+
+  if (normalizedId !== state.activeWorkspaceId) {
+    return { ok: true, removedWorkspace, nextWorkspaceId: null };
+  }
+
+  const nextSnapshot = [...state.workspaceSnapshotsById.values()]
+    .slice()
+    .sort((a, b) => {
+      const nameCompare = a.name.localeCompare(b.name);
+      if (nameCompare !== 0) return nameCompare;
+      return a.workspaceId.localeCompare(b.workspaceId);
+    })[0];
+  if (!nextSnapshot) {
+    state.workspaceSnapshotsById.set(normalizedId, snapshot);
+    return { ok: false, reason: "Workspace selection failed." };
+  }
+
+  hydrateStateFromWorkspaceSnapshot(state, nextSnapshot);
+  return { ok: true, removedWorkspace, nextWorkspaceId: nextSnapshot.workspaceId };
+}
+
+export function switchVirtualWorkspace(
+  state: VirtualWorkspaceState,
+  workspaceId: string,
+): VirtualWorkspaceSummary | null {
+  state.workspaceSnapshotsById.set(state.activeWorkspaceId, serializeActiveWorkspaceSnapshot(state));
+  const snapshot = state.workspaceSnapshotsById.get(String(workspaceId || "").trim());
+  if (!snapshot) return null;
+  hydrateStateFromWorkspaceSnapshot(state, snapshot);
+  return buildWorkspaceSummary(snapshot);
 }
 
 export function listVirtualWorkspaceFolders(state: VirtualWorkspaceState): string[] {

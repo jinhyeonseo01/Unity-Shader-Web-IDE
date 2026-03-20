@@ -110,7 +110,12 @@ status: ready
   - workspace dialogs and the loading popup stack now share the same restrained VS-dark panel styling direction
   - virtual workspace payload reads used by bridge/static snapshot flows now prefer live Monaco source, then session snapshot, then persisted workspace state
   - workspace `.shader` host bridge context, semantic highlighting, preprocess truth, and diagnostics now stay aligned on the same worker-owned request-context / merged-semantic-context / `publishDiagnostics` path
-  - visible semantic invalidation is now moving off coarse project configure epochs and onto installed semantic inputs:
+- Virtual workspaces are now persisted as a named collection on the `edit` page:
+  - the Files panel shows a workspace selector only on `/ide/workspaces`
+  - the selector and its companion buttons can switch existing snapshots, create a fresh snapshot, rename the active snapshot, or delete the active snapshot while preserving the remaining collection
+  - the Files header now separates workspace controls from file-level actions so the selector stays visually distinct from folder/file/ZIP operations
+  - workspace reset now clears only the active snapshot while preserving any other saved workspaces
+- visible semantic invalidation is now moving off coarse project configure epochs and onto installed semantic inputs:
     - project hydration now installs a `projectSemanticSnapshotId`, and visible semantic work keys off that installed snapshot instead of treating every configure transition as an immediate semantic restart
     - `PreparedVisiblePreprocessPresentation` and current visible semantic requests now carry `semanticEnvironmentSignature` rather than `projectConfigEpoch`
     - current visible fast semantic requests no longer start while semantic worker config is in flight, and they also wait until the first project snapshot is installed or hydration has definitively failed before opening a final-grade visible semantic lane

@@ -221,7 +221,12 @@ export function createWorkbenchPagesSurfaceController(
     state.layout.filesSubtitleEl.textContent = isEditPage
       ? state.virtualWorkspace.rootPath
       : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.help.subtitle") : getViewerV2Text(state.locale, "layout.files.subtitle.generated"));
+    state.layout.filesSubtitleEl.hidden = isEditPage;
+    state.layout.filesWorkspaceSwitcherEl.hidden = !isEditPage;
     state.layout.filesActionsEl.hidden = !isEditPage;
+    if (isEditPage) {
+      deps.workspace.renderWorkspaceSwitcher();
+    }
     state.layout.filesSearchInputEl.placeholder = isEditPage
       ? getViewerV2Text(state.locale, "files.mode.workspace.search")
       : (isDocsPage

@@ -124,7 +124,14 @@ Startup restore rules:
    - live Monaco model
    - session snapshot
    - persisted workspace state
-7. Starter workspace templates are intentionally versioned against the vendored Unity 6 / URP 17.3 package source:
+7. The Workspaces Files panel also exposes a named workspace switcher:
+   - selecting an existing workspace saves the current active snapshot, clears edit restore state, and restores the chosen snapshot
+   - the compact workspace menu exposes create, rename, and delete actions for the active snapshot
+   - choosing create opens the create-workspace prompt and starts a fresh snapshot in the same collection
+   - choosing rename opens the rename prompt for the active snapshot and updates only that snapshot name
+   - choosing delete removes the active snapshot, falls back to another saved workspace if one exists, and never leaves the collection empty
+   - reset clears only the active snapshot and preserves other saved workspaces
+8. Starter workspace templates are intentionally versioned against the vendored Unity 6 / URP 17.3 package source:
    - create-file first chooses a starter template, then derives the extension and initial source from that template
    - `.shader`: forward-only baseline with `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, and `Meta`
    - `.shader`: uses `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
@@ -135,7 +142,7 @@ Startup restore rules:
    - `.hlsli` / `.cginc`: stay include-guarded shared-helper skeletons
    - `.compute`: starts from a practical minimal `CSMain` RWTexture sample
    - `.txt`: starts empty on purpose
-8. That precedence is required so workspace `.shader` host bridge resolution, preprocess truth, and diagnostics do not drift behind the current editor state.
+9. That precedence is required so workspace `.shader` host bridge resolution, preprocess truth, and diagnostics do not drift behind the current editor state.
 
 ## 6. Visible Current-File Presentation Flow
 

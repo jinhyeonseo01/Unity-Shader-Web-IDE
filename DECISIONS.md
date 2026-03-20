@@ -15,6 +15,23 @@
   - generated viewer files remain a code-page concern, while workspaces stay scoped to virtual workspace ownership
   - future startup/session restore changes should preserve that page-level ownership split instead of sharing one generic restorable-file rule
 
+## 2026-03-20 - `/ide/workspaces` now keeps a named collection of virtual workspace snapshots
+
+- Status: Accepted
+- Context: the Workspaces Files panel now exposes a named workspace switcher, and the persistence layer now stores multiple virtual-workspace snapshots under one version-scoped collection instead of only a single serialized workspace.
+- Decision:
+  - keep the `edit` page workspace selector as the active-workspace switcher/create entrypoint
+  - switching a workspace saves the current active snapshot before restoring the target snapshot
+  - creating a workspace starts a fresh snapshot in the same collection
+  - renaming a workspace updates only the target snapshot name and keeps the rest of the collection intact
+  - deleting the active workspace removes only that snapshot, then falls back to another saved workspace so the collection never becomes empty
+  - active-workspace reset clears only the current snapshot and preserves the other saved workspaces in the collection
+- Consequences:
+  - named workspaces can survive reloads and be revisited from the Files-panel selector
+  - workspace reset no longer wipes unrelated saved workspaces, so the current runtime behaves like a collection of editable snapshots
+  - the Files header now keeps workspace controls visually separate from file-level create / ZIP actions
+  - explicit workspace delete/remove UX now exists, so collection cleanup no longer depends on a full reset
+
 ## 2026-03-14 - Clean deploys must rebuild viewer-v2 from flat bootstrap payloads, not from previously published build subtrees
 
 - Status: Accepted

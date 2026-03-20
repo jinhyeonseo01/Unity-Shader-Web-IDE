@@ -1,3 +1,10 @@
+import {
+  ChevronDown,
+  ChevronRight,
+  FileCode,
+  FolderClosed,
+  FolderOpen,
+} from "lucide";
 import type { VirtualWorkspaceFile } from "../state/virtual-workspace-state";
 import { getVirtualFileDisplayName, getVirtualFolderDisplayName } from "../state/virtual-workspace-state";
 import {
@@ -6,6 +13,7 @@ import {
   toWorkspaceFolderSelectionKey,
   type VirtualWorkspaceEntryKey,
 } from "../state/workspace-selection-state";
+import { createLucideIcon } from "./layout-icons";
 
 export type VirtualWorkspaceContextTarget =
   | { kind: "empty"; folderPath: string }
@@ -52,7 +60,20 @@ type TreeRow =
     depth: number;
   };
 
-const SVG_NS = "http://www.w3.org/2000/svg";
+type TreeGlyphKind = "folder-closed" | "folder-open" | "folder-root" | "file";
+type TreeIconNode = Parameters<typeof createLucideIcon>[0];
+
+const TREE_GLYPH_ICONS: Record<TreeGlyphKind, TreeIconNode> = {
+  "folder-closed": FolderClosed as TreeIconNode,
+  "folder-open": FolderOpen as TreeIconNode,
+  "folder-root": FolderOpen as TreeIconNode,
+  file: FileCode as TreeIconNode,
+};
+
+const TREE_TWISTY_ICONS: Record<"right" | "down", TreeIconNode> = {
+  right: ChevronRight as TreeIconNode,
+  down: ChevronDown as TreeIconNode,
+};
 
 function normalize(value: string): string {
   return String(value || "").trim().toLowerCase();
@@ -81,42 +102,22 @@ function resolveFileExtension(path: string): string {
   return normalized.slice(index + 1).toLowerCase();
 }
 
-function createTreeIconSvg(pathData: string): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("d", pathData);
-  path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", "1.35");
-  path.setAttribute("stroke-linecap", "round");
-  path.setAttribute("stroke-linejoin", "round");
-  svg.appendChild(path);
-  return svg;
-}
-
-function createTreeGlyph(kind: "folder" | "folder-root" | "file"): HTMLElement {
+function createTreeGlyph(kind: TreeGlyphKind): HTMLElement {
   const wrap = document.createElement("span");
   wrap.className = `shader-viewer-v2-tree-icon shader-viewer-v2-tree-icon--${kind}`;
-  const pathData = kind === "file"
-    ? "M4 1.75h5l3 3V14.25H4z M9 1.75v3h3"
-    : kind === "folder-root"
-      ? "M1.75 5h12.5v8.5H1.75z M1.75 5h4l1.2-2h7.3v2"
-      : "M1.75 4.5h4l1.2-2h7.3v9.75H1.75z";
-  wrap.appendChild(createTreeIconSvg(pathData));
+  wrap.appendChild(createLucideIcon(TREE_GLYPH_ICONS[kind], "shader-viewer-v2-tree-glyph-svg"));
   return wrap;
 }
 
 function buildTreeItemContent(
   labelText: string,
-  kind: "folder" | "folder-root" | "file",
+  iconKind: TreeGlyphKind,
   metaText: string,
 ): HTMLElement {
   const content = document.createElement("span");
   content.className = "shader-viewer-v2-tree-item-content";
 
-  const icon = createTreeGlyph(kind);
+  const icon = createTreeGlyph(iconKind);
   const label = document.createElement("span");
   label.className = "shader-viewer-v2-tree-label";
   label.textContent = labelText;
@@ -130,6 +131,10 @@ function buildTreeItemContent(
     content.appendChild(meta);
   }
   return content;
+}
+
+function createTreeTwistyGlyph(direction: "right" | "down"): SVGSVGElement {
+  return createLucideIcon(TREE_TWISTY_ICONS[direction], "shader-viewer-v2-tree-twisty-icon");
 }
 
 export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanelOptions): void {
@@ -320,7 +325,9 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       twisty.type = "button";
       twisty.className = "shader-viewer-v2-tree-twisty";
       twisty.title = canToggle ? (row.isCollapsed ? "Expand folder" : "Collapse folder") : "Folder";
-      twisty.textContent = row.hasChildren ? (row.isCollapsed ? "▸" : "▾") : " ";
+      twisty.replaceChildren(
+        row.hasChildren ? createTreeTwistyGlyph(row.isCollapsed ? "right" : "down") : document.createTextNode(" "),
+      );
       if (!canToggle && row.hasChildren) {
         twisty.classList.add("is-static");
       }
@@ -343,10 +350,15 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       button.setAttribute("aria-selected", options.selectedEntryKeys.has(folderEntryKey) ? "true" : "false");
       button.setAttribute("aria-expanded", row.isCollapsed ? "false" : "true");
       const folderLabel = getVirtualFolderDisplayName(row.path);
+      const folderIconKind: TreeGlyphKind = isRootRow
+        ? "folder-root"
+        : row.isCollapsed
+          ? "folder-closed"
+          : "folder-open";
       button.replaceChildren(
         buildTreeItemContent(
           folderLabel,
-          isRootRow ? "folder-root" : "folder",
+          folderIconKind,
           isRootRow ? "workspace" : "",
         ),
       );
