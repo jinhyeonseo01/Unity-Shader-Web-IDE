@@ -37,19 +37,37 @@ Workspaces 只会保存/导入以下扩展名：
 新建文件时会先选择模板，再由模板决定扩展名和初始内容。
 
 - `.shader`
-  - 提供 Unity 6 / URP 17.3 的 forward-only 基础 pass 集：
+  - `.shader（URP forward starter）`
+  - 提供 Unity 6.3 / URP 17.3 的 forward-only 基础 pass 集：
     - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
   - 同时使用 `_CLUSTER_LIGHT_LOOP` 和内置 helper pass，尽量避免常见的 URP pass 合同缺失问题。
+  - `UniversalGBuffer`、`MotionVectors`、`XRMotionVectors`、`Universal2D` 保持为按需追加的后续 pass，而不是强行塞进默认 starter。
+  - `.shader（uGUI Image / Canvas UI）`
+  - 以适配 `Image` / `CanvasRenderer` 的 UI 专用 ShaderLab 结构开始。
+  - 包含：
+    - 供 `Mask` 使用的 stencil 属性
+    - 供 `RectMask2D` 使用的 `UNITY_UI_CLIP_RECT`
+    - `UNITY_UI_ALPHACLIP`
+    - `ZTest [unity_GUIZTestMode]`
+  - `.shader（URP Fullscreen Blit / PostFX）`
+  - 以 URP 全屏效果用的 blit shader 开始。
+  - 使用 `_BlitTexture`、`_BlitScaleBias` 与全屏三角形路径，可直接接到 `Full Screen Pass Renderer Feature` 或 `AddBlitPass` 工作流。
+  - `.shader（URP Particles Unlit）`
+  - 按包内 `ParticlesUnlit.shader` 的结构开始：
+    - 粒子 blend/state 属性
+    - `ParticlesUnlitInput.hlsl`
+    - `ParticlesUnlitForwardPass.hlsl`
+    - depth / depth-normals pass
 - `.urtshader`
-  - 以 Unity 6 / URP 17.3 的 Unified RT wrapper 形态开始：
+  - 以 Unity 6.3 / URP 17.3 的 Unified RT wrapper 形态开始：
     - `#pragma only_renderers`
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - 同目录 `.hlsl` include
 - `.hlsl (URP helper include)`
-  - 从 `Core.hlsl` + `Lighting.hlsl` 与当前 URP 主光 helper 开始。
+  - 从 `Core.hlsl` + `Lighting.hlsl` 与 Unity 6.3 / URP 17.3 主光 helper 开始。
 - `.hlsl (Shader Graph Custom Function)`
-  - 以 Unity 6 Shader Graph File 模式 custom function 模板开始。
+  - 以 Unity 6.3 Shader Graph File 模式 custom function 模板开始。
   - 包含：
     - `SHADERGRAPH_PREVIEW`
     - `{Name}_float`

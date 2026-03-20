@@ -143,19 +143,28 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "status.workspace.reset.failed": "ワークスペース初期化失敗 · {reason}",
   "workspace.template.hlsl-urp-include.label": ".hlsl（URP helper include）",
   "workspace.template.hlsl-urp-include.description":
-    "Unity 6 / URP 17.3 の Core/Lighting include と主ライト評価例を含む helper テンプレートです。",
+    "Unity 6.3 / URP 17.3 の Core/Lighting include と主ライト評価例を含む helper テンプレートです。",
   "workspace.template.hlsl-shadergraph-custom-function.label": ".hlsl（Shader Graph Custom Function）",
   "workspace.template.hlsl-shadergraph-custom-function.description":
-    "Unity 6 Shader Graph の File モード向けテンプレートで、SHADERGRAPH_PREVIEW と _float/_half エントリポイントを含みます。",
+    "Unity 6.3 Shader Graph の File モード向けテンプレートで、SHADERGRAPH_PREVIEW と _float/_half エントリポイントを含みます。",
   "workspace.template.hlsli-shared-include.label": ".hlsli（共有 include）",
   "workspace.template.hlsli-shared-include.description":
     "共有 struct や小さなライティングユーティリティ向けの include guard テンプレートです。",
   "workspace.template.shader-urp-forward.label": ".shader（URP forward starter）",
   "workspace.template.shader-urp-forward.description":
-    "Unity 6 / URP 17.3 の forward-only 基本 Pass を含むシェーダースターターテンプレートです。",
+    "Unity 6.3 / URP 17.3 の forward-only 基本 Pass を含むシェーダースターターテンプレートです。",
+  "workspace.template.shader-urp-ugui-image.label": ".shader（uGUI Image / Canvas UI）",
+  "workspace.template.shader-urp-ugui-image.description":
+    "Unity 6.3 の CanvasRenderer 向け UI シェーダースターターです。stencil、RectMask2D clip rect、UI alpha clip を含みます。",
+  "workspace.template.shader-urp-fullscreen-blit.label": ".shader（URP Fullscreen Blit / PostFX）",
+  "workspace.template.shader-urp-fullscreen-blit.description":
+    "Unity 6.3 / URP 17.3 の Full Screen Pass Renderer Feature または AddBlitPass エフェクト向けフルスクリーン blit テンプレートです。",
+  "workspace.template.shader-urp-particles-unlit.label": ".shader（URP Particles Unlit）",
+  "workspace.template.shader-urp-particles-unlit.description":
+    "Unity 6.3 / URP 17.3 パッケージのパーティクル property / keyword / pass 構成に沿った Particles Unlit テンプレートです。",
   "workspace.template.urtshader-unified-rt.label": ".urtshader（Unified RT wrapper）",
   "workspace.template.urtshader-unified-rt.description":
-    "同じフォルダの .hlsl と組み合わせる Unity 6 / URP 17.3 Unified RT ラッパーテンプレートです。",
+    "同じフォルダの .hlsl と組み合わせる Unity 6.3 / URP 17.3 Unified RT ラッパーテンプレートです。",
   "workspace.template.compute-rwtexture-kernel.label": ".compute（RWTexture kernel）",
   "workspace.template.compute-rwtexture-kernel.description":
     "すぐ試せる RWTexture ベースの CSMain サンプルを含む compute テンプレートです。",

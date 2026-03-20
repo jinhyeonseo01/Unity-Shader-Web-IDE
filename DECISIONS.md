@@ -58,6 +58,31 @@
   - the Files header now keeps workspace controls visually separate from file-level create / ZIP actions
   - explicit workspace delete/remove UX now exists, so collection cleanup no longer depends on a full reset
 
+## 2026-03-20 - Workspace `.shader` starters stay specialized: forward is the default, while UI/fullscreen/particles get dedicated templates
+
+- Status: Accepted
+- Context: Unity `6000.3` / URP `17.3.0` uses materially different shader contracts for ordinary forward materials, uGUI `Image` rendering, fullscreen blit/post-processing passes, and URP particles. Keeping one generic `.shader` starter for all of them would teach the wrong structure, especially for Canvas UI where the real contract is driven by `CanvasRenderer`, `Mask` / `RectMask2D`, stencil, UI clip rect, and alpha-clip handling rather than `UniversalForward`.
+- Decision:
+  - keep the default `.shader` workspace starter focused on the ordinary forward/material baseline
+  - add dedicated `.shader` starters for:
+    - uGUI `Image` / Canvas UI
+    - URP fullscreen blit / post FX
+    - URP particles unlit
+  - make the UI starter follow the UI-specific ShaderLab/HLSL contract:
+    - `Stencil`
+    - `ZTest [unity_GUIZTestMode]`
+    - `UNITY_UI_CLIP_RECT`
+    - `UNITY_UI_ALPHACLIP`
+    - premultiplied-alpha output
+  - make the fullscreen starter follow the current URP full-screen pass contract around `_BlitTexture`, `_BlitScaleBias`, and full-screen triangle helpers
+  - make the particles starter follow the vendored URP `ParticlesUnlit` pass/include structure
+  - keep `UniversalGBuffer`, `MotionVectors` / `XRMotionVectors`, and `Universal2D` out of the default forward starter unless the specific shader/runtime need justifies adding them
+- Consequences:
+  - new workspace files now start from a shader structure that matches the actual Unity/URP subsystem they target instead of a misleading one-size-fits-all stub
+  - Canvas UI learning flows now steer toward the correct UI shader contract instead of implying that a Lit/forward template is the right baseline for `Image`
+  - the forward starter stays simpler and more reviewable because specialized passes no longer accumulate there by default
+  - workspace docs, localized template labels, and runtime specs must keep that starter split explicit as the supported contract
+
 ## 2026-03-14 - Clean deploys must rebuild viewer-v2 from flat bootstrap payloads, not from previously published build subtrees
 
 - Status: Accepted

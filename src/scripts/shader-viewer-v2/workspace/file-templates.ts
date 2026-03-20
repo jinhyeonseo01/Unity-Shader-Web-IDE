@@ -5,6 +5,9 @@ export type WorkspaceFileTemplateId =
   | "hlsl-shadergraph-custom-function"
   | "hlsli-shared-include"
   | "shader-urp-forward"
+  | "shader-urp-ugui-image"
+  | "shader-urp-fullscreen-blit"
+  | "shader-urp-particles-unlit"
   | "urtshader-unified-rt"
   | "compute-rwtexture-kernel"
   | "cginc-legacy-include"
@@ -36,6 +39,21 @@ const WORKSPACE_FILE_TEMPLATE_DEFINITIONS: readonly WorkspaceFileTemplateDefinit
     id: "shader-urp-forward",
     extension: "shader",
     defaultFileName: "NewSurface.shader",
+  },
+  {
+    id: "shader-urp-ugui-image",
+    extension: "shader",
+    defaultFileName: "CanvasImage.shader",
+  },
+  {
+    id: "shader-urp-fullscreen-blit",
+    extension: "shader",
+    defaultFileName: "FullscreenBlit.shader",
+  },
+  {
+    id: "shader-urp-particles-unlit",
+    extension: "shader",
+    defaultFileName: "ParticlesUnlit.shader",
   },
   {
     id: "urtshader-unified-rt",
@@ -114,7 +132,7 @@ function toShaderPathName(fileName: string, prefix: string): string {
   return `${prefix}/${stem}`;
 }
 
-// Unity 6 / URP 17.3 forward-only baseline:
+// Unity 6.3 / URP 17.3 forward-only baseline:
 // - `UniversalForwardOnly` + `DepthNormalsOnly` so the starter works in both Forward and Deferred renderers
 // - `_CLUSTER_LIGHT_LOOP` instead of the older `_FORWARD_PLUS` keyword
 // - built-in Shadow/Depth/DepthNormals/Meta helper passes so alpha clipping and pass parity stay aligned
@@ -357,7 +375,7 @@ ${INDENT}${INDENT}${INDENT}${INDENT}return UniversalFragmentMeta(input, metaInpu
 ${INDENT}${INDENT}${INDENT}}
 ${INDENT}${INDENT}${INDENT}ENDHLSL
 ${INDENT}${INDENT}}
-${INDENT}${INDENT}// Optional Unity 6 / URP 17.3 extensions per project feature:
+${INDENT}${INDENT}// Optional Unity 6.3 / URP 17.3 extensions per project feature:
 ${INDENT}${INDENT}// - Add a UniversalGBuffer pass and switch this forward pass to UniversalForward if you need a real deferred path.
 ${INDENT}${INDENT}// - Add MotionVectors / XRMotionVectors only when TAA, XR, or motion-vector consumers matter.
 ${INDENT}${INDENT}// - Add Universal2D only for the 2D Renderer.
@@ -368,13 +386,419 @@ ${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
 `;
 }
 
-// Keep `.urtshader` aligned with the vendored Unity 6 / URP 17.3 Unified RT wrapper shape.
+function buildUguiImageShaderTemplate(fileName: string): string {
+  const shaderName = toShaderPathName(fileName, "UI/Custom");
+  return `Shader "${shaderName}"
+{
+${INDENT}Properties
+${INDENT}{
+${INDENT}${INDENT}[PerRendererData] _MainTex("Sprite Texture", 2D) = "white" {}
+${INDENT}${INDENT}_Color("Tint", Color) = (1, 1, 1, 1)
+
+${INDENT}${INDENT}[HideInInspector] _StencilComp("Stencil Comparison", Float) = 8
+${INDENT}${INDENT}[HideInInspector] _Stencil("Stencil ID", Float) = 0
+${INDENT}${INDENT}[HideInInspector] _StencilOp("Stencil Operation", Float) = 0
+${INDENT}${INDENT}[HideInInspector] _StencilWriteMask("Stencil Write Mask", Float) = 255
+${INDENT}${INDENT}[HideInInspector] _StencilReadMask("Stencil Read Mask", Float) = 255
+${INDENT}${INDENT}[HideInInspector] _ColorMask("Color Mask", Float) = 15
+${INDENT}${INDENT}[Toggle(UNITY_UI_ALPHACLIP)] _UseUIAlphaClip("Use Alpha Clip", Float) = 0
+${INDENT}}
+
+${INDENT}SubShader
+${INDENT}{
+${INDENT}${INDENT}Tags
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}"Queue" = "Transparent"
+${INDENT}${INDENT}${INDENT}"IgnoreProjector" = "True"
+${INDENT}${INDENT}${INDENT}"RenderType" = "Transparent"
+${INDENT}${INDENT}${INDENT}"PreviewType" = "Plane"
+${INDENT}${INDENT}${INDENT}"CanUseSpriteAtlas" = "True"
+${INDENT}${INDENT}${INDENT}"RenderPipeline" = "UniversalPipeline"
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Stencil
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Ref [_Stencil]
+${INDENT}${INDENT}${INDENT}Comp [_StencilComp]
+${INDENT}${INDENT}${INDENT}Pass [_StencilOp]
+${INDENT}${INDENT}${INDENT}ReadMask [_StencilReadMask]
+${INDENT}${INDENT}${INDENT}WriteMask [_StencilWriteMask]
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Cull Off
+${INDENT}${INDENT}ZWrite Off
+${INDENT}${INDENT}ZTest [unity_GUIZTestMode]
+${INDENT}${INDENT}Blend SrcAlpha OneMinusSrcAlpha
+${INDENT}${INDENT}ColorMask [_ColorMask]
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "UI"
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex UIVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment UIFragment
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_local _ UNITY_UI_CLIP_RECT
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_local _ UNITY_UI_ALPHACLIP
+
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+${INDENT}${INDENT}${INDENT}TEXTURE2D(_MainTex);
+${INDENT}${INDENT}${INDENT}SAMPLER(sampler_MainTex);
+
+${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}half4 _Color;
+${INDENT}${INDENT}${INDENT}CBUFFER_END
+
+${INDENT}${INDENT}${INDENT}float4 _ClipRect;
+${INDENT}${INDENT}${INDENT}float _UIMaskSoftnessX;
+${INDENT}${INDENT}${INDENT}float _UIMaskSoftnessY;
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 color : COLOR;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 color : COLOR;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}float4 mask : TEXCOORD1;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_OUTPUT_STEREO
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings UIVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output = (Varyings)0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+${INDENT}${INDENT}${INDENT}${INDENT}output.uv = input.uv;
+${INDENT}${INDENT}${INDENT}${INDENT}output.color = input.color * _Color;
+${INDENT}${INDENT}${INDENT}#ifdef UNITY_UI_CLIP_RECT
+${INDENT}${INDENT}${INDENT}${INDENT}float2 pixelSize = output.positionCS.w;
+${INDENT}${INDENT}${INDENT}${INDENT}pixelSize /= abs(mul((float2x2)UNITY_MATRIX_P, _ScreenParams.xy));
+${INDENT}${INDENT}${INDENT}${INDENT}float4 clampedRect = clamp(_ClipRect, -2e10, 2e10);
+${INDENT}${INDENT}${INDENT}${INDENT}output.mask = float4(
+${INDENT}${INDENT}${INDENT}${INDENT}${INDENT}input.positionOS.xy * 2.0 - clampedRect.xy - clampedRect.zw,
+${INDENT}${INDENT}${INDENT}${INDENT}${INDENT}0.25 / (0.25 * half2(_UIMaskSoftnessX, _UIMaskSoftnessY) + abs(pixelSize.xy))
+${INDENT}${INDENT}${INDENT}${INDENT});
+${INDENT}${INDENT}${INDENT}#endif
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 UIFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+${INDENT}${INDENT}${INDENT}${INDENT}half4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv) * input.color;
+${INDENT}${INDENT}${INDENT}#ifdef UNITY_UI_CLIP_RECT
+${INDENT}${INDENT}${INDENT}${INDENT}half2 m = saturate((_ClipRect.zw - _ClipRect.xy - abs(input.mask.xy)) * input.mask.zw);
+${INDENT}${INDENT}${INDENT}${INDENT}color.a *= m.x * m.y;
+${INDENT}${INDENT}${INDENT}#endif
+${INDENT}${INDENT}${INDENT}#ifdef UNITY_UI_ALPHACLIP
+${INDENT}${INDENT}${INDENT}${INDENT}clip(color.a - 0.001h);
+${INDENT}${INDENT}${INDENT}#endif
+${INDENT}${INDENT}${INDENT}${INDENT}return color;
+${INDENT}${INDENT}${INDENT}}
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+${INDENT}}
+}
+`;
+}
+
+function buildFullscreenBlitShaderTemplate(fileName: string): string {
+  const shaderName = toShaderPathName(fileName, "Hidden/Custom/Fullscreen");
+  return `Shader "${shaderName}"
+{
+${INDENT}Properties
+${INDENT}{
+${INDENT}${INDENT}[HideInInspector] _BlitTexture("Blit Texture", 2D) = "white" {}
+${INDENT}${INDENT}_Tint("Tint", Color) = (1, 1, 1, 1)
+${INDENT}${INDENT}_EffectStrength("Effect Strength", Range(0.0, 1.0)) = 1.0
+${INDENT}}
+
+${INDENT}SubShader
+${INDENT}{
+${INDENT}${INDENT}Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
+${INDENT}${INDENT}ZWrite Off
+${INDENT}${INDENT}Cull Off
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "Fullscreen Blit"
+${INDENT}${INDENT}${INDENT}ZTest Always
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex FullscreenVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment FullscreenFragment
+
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+
+${INDENT}${INDENT}${INDENT}TEXTURE2D_X(_BlitTexture);
+${INDENT}${INDENT}${INDENT}SAMPLER(sampler_BlitTexture);
+
+${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}half4 _Tint;
+${INDENT}${INDENT}${INDENT}${INDENT}half _EffectStrength;
+${INDENT}${INDENT}${INDENT}CBUFFER_END
+
+${INDENT}${INDENT}${INDENT}float4 _BlitScaleBias;
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}uint vertexID : SV_VertexID;
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 texcoord : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_OUTPUT_STEREO
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings FullscreenVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output = (Varyings)0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = GetFullScreenTriangleVertexPosition(input.vertexID);
+${INDENT}${INDENT}${INDENT}${INDENT}output.texcoord = GetFullScreenTriangleTexCoord(input.vertexID);
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 FullscreenFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv = input.texcoord * _BlitScaleBias.xy + _BlitScaleBias.zw;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 source = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_BlitTexture, uv);
+${INDENT}${INDENT}${INDENT}${INDENT}half luminance = dot(source.rgb, half3(0.2126h, 0.7152h, 0.0722h));
+${INDENT}${INDENT}${INDENT}${INDENT}half3 effect = lerp(source.rgb, luminance.xxx * _Tint.rgb, _EffectStrength);
+${INDENT}${INDENT}${INDENT}${INDENT}return half4(effect, source.a);
+${INDENT}${INDENT}${INDENT}}
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+${INDENT}}
+}
+`;
+}
+
+function buildParticlesUnlitShaderTemplate(fileName: string): string {
+  const shaderName = toShaderPathName(fileName, "Custom/Particles");
+  return `Shader "${shaderName}"
+{
+${INDENT}Properties
+${INDENT}{
+${INDENT}${INDENT}[MainTexture] _BaseMap("Base Map", 2D) = "white" {}
+${INDENT}${INDENT}[MainColor] _BaseColor("Base Color", Color) = (1,1,1,1)
+${INDENT}${INDENT}_Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
+${INDENT}${INDENT}_BumpMap("Normal Map", 2D) = "bump" {}
+${INDENT}${INDENT}[HDR] _EmissionColor("Color", Color) = (0,0,0)
+${INDENT}${INDENT}_EmissionMap("Emission", 2D) = "white" {}
+
+${INDENT}${INDENT}// Particle-specific runtime controls
+${INDENT}${INDENT}_SoftParticlesNearFadeDistance("Soft Particles Near Fade", Float) = 0.0
+${INDENT}${INDENT}_SoftParticlesFarFadeDistance("Soft Particles Far Fade", Float) = 1.0
+${INDENT}${INDENT}_CameraNearFadeDistance("Camera Near Fade", Float) = 1.0
+${INDENT}${INDENT}_CameraFarFadeDistance("Camera Far Fade", Float) = 2.0
+${INDENT}${INDENT}_DistortionBlend("Distortion Blend", Range(0.0, 1.0)) = 0.5
+${INDENT}${INDENT}_DistortionStrength("Distortion Strength", Float) = 1.0
+
+${INDENT}${INDENT}// Hidden URP particle material state
+${INDENT}${INDENT}_Surface("__surface", Float) = 0.0
+${INDENT}${INDENT}_Blend("__mode", Float) = 0.0
+${INDENT}${INDENT}_Cull("__cull", Float) = 2.0
+${INDENT}${INDENT}[ToggleUI] _AlphaClip("__clip", Float) = 0.0
+${INDENT}${INDENT}[HideInInspector] _BlendOp("__blendop", Float) = 0.0
+${INDENT}${INDENT}[HideInInspector] _SrcBlend("__src", Float) = 1.0
+${INDENT}${INDENT}[HideInInspector] _DstBlend("__dst", Float) = 0.0
+${INDENT}${INDENT}[HideInInspector] _SrcBlendAlpha("__srcA", Float) = 1.0
+${INDENT}${INDENT}[HideInInspector] _DstBlendAlpha("__dstA", Float) = 0.0
+${INDENT}${INDENT}[HideInInspector] _ZWrite("__zw", Float) = 1.0
+${INDENT}${INDENT}[HideInInspector] _AlphaToMask("__alphaToMask", Float) = 0.0
+
+${INDENT}${INDENT}_ColorMode("_ColorMode", Float) = 0.0
+${INDENT}${INDENT}[HideInInspector] _BaseColorAddSubDiff("_ColorMode", Vector) = (0,0,0,0)
+${INDENT}${INDENT}[ToggleOff] _FlipbookBlending("__flipbookblending", Float) = 0.0
+${INDENT}${INDENT}[ToggleUI] _SoftParticlesEnabled("__softparticlesenabled", Float) = 0.0
+${INDENT}${INDENT}[ToggleUI] _CameraFadingEnabled("__camerafadingenabled", Float) = 0.0
+${INDENT}${INDENT}[ToggleUI] _DistortionEnabled("__distortionenabled", Float) = 0.0
+${INDENT}${INDENT}[HideInInspector] _SoftParticleFadeParams("__softparticlefadeparams", Vector) = (0,0,0,0)
+${INDENT}${INDENT}[HideInInspector] _CameraFadeParams("__camerafadeparams", Vector) = (0,0,0,0)
+${INDENT}${INDENT}[HideInInspector] _DistortionStrengthScaled("Distortion Strength Scaled", Float) = 0.1
+${INDENT}${INDENT}_QueueOffset("Queue offset", Float) = 0.0
+
+${INDENT}${INDENT}// Obsolete properties kept for URP particle GUI compatibility
+${INDENT}${INDENT}[HideInInspector] _FlipbookMode("flipbook", Float) = 0
+${INDENT}${INDENT}[HideInInspector] _Mode("mode", Float) = 0
+${INDENT}${INDENT}[HideInInspector] _Color("color", Color) = (1,1,1,1)
+${INDENT}}
+
+${INDENT}HLSLINCLUDE
+${INDENT}// Particle shaders rely on "write" to CB syntax, so keep the URP package guidance.
+${INDENT}#pragma never_use_dxc
+${INDENT}ENDHLSL
+
+${INDENT}SubShader
+${INDENT}{
+${INDENT}${INDENT}Tags
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}"RenderType" = "Opaque"
+${INDENT}${INDENT}${INDENT}"IgnoreProjector" = "True"
+${INDENT}${INDENT}${INDENT}"PreviewType" = "Plane"
+${INDENT}${INDENT}${INDENT}"PerformanceChecks" = "False"
+${INDENT}${INDENT}${INDENT}"RenderPipeline" = "UniversalPipeline"
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "ForwardLit"
+${INDENT}${INDENT}${INDENT}BlendOp[_BlendOp]
+${INDENT}${INDENT}${INDENT}Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]
+${INDENT}${INDENT}${INDENT}ZWrite[_ZWrite]
+${INDENT}${INDENT}${INDENT}Cull[_Cull]
+${INDENT}${INDENT}${INDENT}AlphaToMask[_AlphaToMask]
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex vertParticleUnlit
+${INDENT}${INDENT}${INDENT}#pragma fragment fragParticleUnlit
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _NORMALMAP
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _EMISSION
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _FLIPBOOKBLENDING_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _SOFTPARTICLES_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _FADING_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _DISTORTION_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ALPHATEST_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ _ALPHAPREMULTIPLY_ON _ALPHAMODULATE_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ DEBUG_DISPLAY
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl"
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "DepthOnly"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "DepthOnly" }
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}ColorMask R
+${INDENT}${INDENT}${INDENT}Cull[_Cull]
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex DepthOnlyVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment DepthOnlyFragment
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ _ALPHATEST_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ _FLIPBOOKBLENDING_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl"
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "DepthNormalsOnly"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "DepthNormalsOnly" }
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}Cull[_Cull]
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex DepthNormalsVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment DepthNormalsFragment
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ _NORMALMAP
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ _ALPHATEST_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl"
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "SceneSelectionPass"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "SceneSelectionPass" }
+${INDENT}${INDENT}${INDENT}BlendOp Add
+${INDENT}${INDENT}${INDENT}Blend One Zero
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}Cull Off
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#define PARTICLES_EDITOR_META_PASS
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex vertParticleEditor
+${INDENT}${INDENT}${INDENT}#pragma fragment fragParticleSceneHighlight
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ALPHATEST_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _FLIPBOOKBLENDING_ON
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl"
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "ScenePickingPass"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "Picking" }
+${INDENT}${INDENT}${INDENT}BlendOp Add
+${INDENT}${INDENT}${INDENT}Blend One Zero
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}Cull Off
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#define PARTICLES_EDITOR_META_PASS
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex vertParticleEditor
+${INDENT}${INDENT}${INDENT}#pragma fragment fragParticleScenePicking
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ALPHATEST_ON
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _FLIPBOOKBLENDING_ON
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl"
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+${INDENT}}
+
+${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
+${INDENT}CustomEditor "UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader"
+}
+`;
+}
+
+// Keep `.urtshader` aligned with the vendored Unity 6.3 / URP 17.3 Unified RT wrapper shape.
 function buildUrtShaderTemplate(fileName: string): string {
   const includeStem = sanitizeWorkspaceStem(trimExtension(fileName));
   const rayGenName = `${sanitizeSymbolName(trimExtension(fileName))}RayGen`;
   return `#pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal glcore ps5
 
-// Unity 6 / URP 17.3 Unified RT wrapper.
+// Unity 6.3 / URP 17.3 Unified RT wrapper.
 // Pair this file with "${includeStem}.hlsl" and implement ${rayGenName} there.
 #define UNIFIED_RT_GROUP_SIZE_X 64
 #define UNIFIED_RT_GROUP_SIZE_Y 1
@@ -392,7 +816,7 @@ function buildHlslTemplate(fileName: string): string {
 #define ${guard}
 
 // ${fileName}
-// Unity 6 / URP 17.3 helper include for forward-only custom shaders.
+// Unity 6.3 / URP 17.3 helper include for forward-only custom shaders.
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -424,7 +848,7 @@ function buildShaderGraphCustomFunctionTemplate(fileName: string): string {
 #define ${guard}
 
 // ${fileName}
-// Unity 6 Shader Graph Custom Function (File mode) starter.
+// Unity 6.3 Shader Graph Custom Function (File mode) starter.
 // Shader Graph setup:
 // - Source: File
 // - File: this .hlsl
@@ -597,6 +1021,12 @@ export function buildWorkspaceFileTemplate(fileName: string, templateId?: Worksp
   switch (template?.id) {
     case "shader-urp-forward":
       return buildShaderTemplate(fileName);
+    case "shader-urp-ugui-image":
+      return buildUguiImageShaderTemplate(fileName);
+    case "shader-urp-fullscreen-blit":
+      return buildFullscreenBlitShaderTemplate(fileName);
+    case "shader-urp-particles-unlit":
+      return buildParticlesUnlitShaderTemplate(fileName);
     case "urtshader-unified-rt":
       return buildUrtShaderTemplate(fileName);
     case "hlsl-urp-include":

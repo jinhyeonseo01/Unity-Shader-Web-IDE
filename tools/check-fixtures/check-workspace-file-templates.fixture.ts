@@ -50,12 +50,15 @@ async function main() {
       "hlsl-shadergraph-custom-function",
       "hlsli-shared-include",
       "shader-urp-forward",
+      "shader-urp-ugui-image",
+      "shader-urp-fullscreen-blit",
+      "shader-urp-particles-unlit",
       "urtshader-unified-rt",
       "compute-rwtexture-kernel",
       "cginc-legacy-include",
       "txt-empty",
     ]),
-    "workspace create-file picker should expose the reviewed starter template set and keep the shader-graph HLSL option visible",
+    "workspace create-file picker should expose the reviewed starter template set, including dedicated UI/fullscreen/particles shader starters",
   );
 
   const first = expectOk(
@@ -101,12 +104,15 @@ async function main() {
       "UniversalMetaPass.hlsl",
       "#pragma fragment StarterMetaFragment",
       "half4 StarterMetaFragment(Varyings input) : SV_Target",
+      "Add a UniversalGBuffer pass and switch this forward pass to UniversalForward if you need a real deferred path.",
+      "Add MotionVectors / XRMotionVectors only when TAA, XR, or motion-vector consumers matter.",
+      "Add Universal2D only for the 2D Renderer.",
     ],
-    "Unity 6 / URP 17.3 shader template should keep the expected forward-only starter contract",
+    "Unity 6.3 / URP 17.3 shader template should keep the expected forward-only starter contract",
   );
   assert(
     !shaderTemplate.includes("_FORWARD_PLUS"),
-    "Unity 6 / URP 17.3 shader template should not use the deprecated _FORWARD_PLUS keyword",
+    "Unity 6.3 / URP 17.3 shader template should not use the deprecated _FORWARD_PLUS keyword",
   );
 
   const hlslTemplate = buildWorkspaceFileTemplate("Starter.hlsl");
@@ -118,14 +124,14 @@ async function main() {
       "GetMainLight(TransformWorldToShadowCoord(surface.positionWS))",
       "SampleSH(normalWS)",
     ],
-    "Unity 6 / URP 17.3 HLSL template should use current URP lighting helpers",
+    "Unity 6.3 / URP 17.3 HLSL template should use current URP lighting helpers",
   );
 
   const shaderGraphTemplate = buildWorkspaceFileTemplate("ShaderGraphCustomFunction.hlsl", "hlsl-shadergraph-custom-function");
   assertIncludesAll(
     shaderGraphTemplate,
     [
-      "Unity 6 Shader Graph Custom Function (File mode) starter.",
+      "Unity 6.3 Shader Graph Custom Function (File mode) starter.",
       "Name: ShaderGraphCustomFunction",
       "ShaderGraphCustomFunction_float",
       "ShaderGraphCustomFunction_half",
@@ -134,6 +140,75 @@ async function main() {
       "ShaderGraphCustomFunctionRuntimeMask_half",
     ],
     "shader-graph custom-function HLSL template should keep preview-aware float/half entrypoints and naming guidance",
+  );
+
+  const uiShaderTemplate = buildWorkspaceFileTemplate("CanvasImage.shader", "shader-urp-ugui-image");
+  assertIncludesAll(
+    uiShaderTemplate,
+    [
+      '"CanUseSpriteAtlas" = "True"',
+      "ZTest [unity_GUIZTestMode]",
+      "Blend SrcAlpha OneMinusSrcAlpha",
+      "Stencil",
+      "#pragma multi_compile_local _ UNITY_UI_CLIP_RECT",
+      "#pragma multi_compile_local _ UNITY_UI_ALPHACLIP",
+      "float4 _ClipRect;",
+      "color.a *= m.x * m.y;",
+      "TransformObjectToHClip(input.positionOS.xyz)",
+      "output.uv = input.uv;",
+    ],
+    "uGUI image shader template should keep the CanvasRenderer, stencil, and RectMask2D-oriented UI contract",
+  );
+  assert(
+    !uiShaderTemplate.includes("UNITY_UV_STARTS_AT_TOP"),
+    "uGUI image shader template should not switch vertex transform paths based on UNITY_UV_STARTS_AT_TOP",
+  );
+  assert(
+    !uiShaderTemplate.includes("TransformModelToHClip"),
+    "uGUI image shader template should rely on TransformObjectToHClip instead of a custom clip-space helper",
+  );
+  assert(
+    !uiShaderTemplate.includes("_MainTex_ST"),
+    "uGUI image shader template should keep sprite UVs unchanged by default",
+  );
+  assert(
+    !uiShaderTemplate.includes("color.rgb *= color.a;"),
+    "uGUI image shader template should use the conservative straight-alpha UI blend path by default",
+  );
+  assert(
+    !uiShaderTemplate.includes("Lighting Off"),
+    "uGUI image shader template should avoid legacy fixed-function lighting directives in the URP HLSL path",
+  );
+
+  const fullscreenShaderTemplate = buildWorkspaceFileTemplate("FullscreenBlit.shader", "shader-urp-fullscreen-blit");
+  assertIncludesAll(
+    fullscreenShaderTemplate,
+    [
+      'Shader "Hidden/Custom/Fullscreen/FullscreenBlit"',
+      "GetFullScreenTriangleVertexPosition",
+      "GetFullScreenTriangleTexCoord",
+      "TEXTURE2D_X(_BlitTexture);",
+      "float4 _BlitScaleBias;",
+      "SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_BlitTexture, uv)",
+      'Name "Fullscreen Blit"',
+      "ZTest Always",
+    ],
+    "fullscreen blit shader template should follow the URP full-screen pass / blit texture contract",
+  );
+
+  const particlesShaderTemplate = buildWorkspaceFileTemplate("ParticlesUnlit.shader", "shader-urp-particles-unlit");
+  assertIncludesAll(
+    particlesShaderTemplate,
+    [
+      'Shader "Custom/Particles/ParticlesUnlit"',
+      "#pragma never_use_dxc",
+      "ParticlesUnlitInput.hlsl",
+      "ParticlesUnlitForwardPass.hlsl",
+      "ParticlesDepthOnlyPass.hlsl",
+      "ParticlesDepthNormalsPass.hlsl",
+      'CustomEditor "UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader"',
+    ],
+    "URP particles template should align with the package Particles Unlit shader structure",
   );
 
   const hlsliTemplate = buildWorkspaceFileTemplate("Starter.hlsli");
@@ -188,7 +263,7 @@ async function main() {
   const textTemplate = buildWorkspaceFileTemplate("Notes.txt");
   assert(textTemplate === "", "txt template should start empty");
 
-  process.stdout.write("[check-workspace-file-templates] ok scenarios=9\n");
+  process.stdout.write("[check-workspace-file-templates] ok scenarios=12\n");
 }
 
 void main();

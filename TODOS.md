@@ -162,6 +162,27 @@
   - `pnpm exec astro check`
   - `pnpm build`
 
+### 2026-03-20 - Added Unity 6.3+ URP workspace shader templates for UI, fullscreen blit, and particles
+
+- Landed fix:
+  - `src/scripts/shader-viewer-v2/workspace/file-templates.ts` now splits `.shader` starters into:
+    - `URP Forward Starter`
+    - `uGUI Image / Canvas UI`
+    - `URP Fullscreen Blit / PostFX`
+    - `URP Particles Unlit`
+  - the UI starter follows the real CanvasRenderer/UI shader contract for Unity 6 + URP instead of a generic `UniversalForward` material pattern:
+    - `Stencil`
+    - `ZTest [unity_GUIZTestMode]`
+    - `UNITY_UI_CLIP_RECT`
+    - `UNITY_UI_ALPHACLIP`
+    - premultiplied-alpha color output
+  - the fullscreen starter now follows the Unity 6 full-screen pass/blit contract around `_BlitTexture`, `_BlitScaleBias`, and full-screen triangle helpers, and the particles starter now follows the URP `17.3.0` `ParticlesUnlit` pass/include shape
+  - localized template text, `/ide/docs` workspace help, and canonical runtime specs now describe the Unity `6000.3` / URP `17.3.0` starter set and explicitly note that `UniversalGBuffer`, `MotionVectors` / `XRMotionVectors`, and `Universal2D` remain opt-in follow-up passes for the generic forward starter
+- Validation:
+  - `node tools/checks/check-workspace-file-templates.mjs`
+  - `pnpm exec astro check`
+  - `pnpm build`
+
 ### 2026-03-19 - Strengthened `/ide` server HTML for search without adding a new file-route family
 
 - Landed fix:

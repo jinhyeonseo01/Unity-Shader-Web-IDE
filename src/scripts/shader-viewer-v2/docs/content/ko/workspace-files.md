@@ -37,19 +37,37 @@ Workspaces는 아래 확장자만 저장/ZIP 가져오기 대상으로 취급합
 새 파일을 만들면 먼저 템플릿을 고를 수 있고, 선택한 템플릿에 맞춰 확장자와 시작 코드가 함께 들어갑니다.
 
 - `.shader`
-  - Unity 6 / URP 17.3 forward-only 기본 Pass 세트가 들어갑니다:
+  - `.shader (URP forward starter)`
+  - Unity 6.3 / URP 17.3 forward-only 기본 Pass 세트가 들어갑니다:
     - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
   - `_CLUSTER_LIGHT_LOOP`와 내장 helper pass를 함께 써서 URP pass 계약 누락을 초반부터 줄입니다.
+  - `UniversalGBuffer`, `MotionVectors`, `XRMotionVectors`, `Universal2D`는 기본 스타터에 강제로 넣지 않고 필요할 때만 후속 pass로 추가하는 방향입니다.
+  - `.shader (uGUI Image / Canvas UI)`
+  - `Image` / `CanvasRenderer`에 맞는 UI 전용 ShaderLab 구조로 시작합니다.
+  - 다음 항목이 포함됩니다:
+    - `Mask`용 stencil 프로퍼티
+    - `RectMask2D`용 `UNITY_UI_CLIP_RECT`
+    - `UNITY_UI_ALPHACLIP`
+    - `ZTest [unity_GUIZTestMode]`
+  - `.shader (URP Fullscreen Blit / PostFX)`
+  - URP 전체 화면 효과용 블릿 셰이더로 시작합니다.
+  - `_BlitTexture`, `_BlitScaleBias`, 전체 화면 triangle 경로를 사용해서 `Full Screen Pass Renderer Feature`나 `AddBlitPass` 흐름에 바로 맞춥니다.
+  - `.shader (URP Particles Unlit)`
+  - 패키지의 `ParticlesUnlit.shader` 구조를 따라 시작합니다:
+    - 파티클 blend/state 프로퍼티
+    - `ParticlesUnlitInput.hlsl`
+    - `ParticlesUnlitForwardPass.hlsl`
+    - depth / depth-normals pass
 - `.urtshader`
-  - Unity 6 / URP 17.3 Unified RT wrapper 형태로 시작합니다:
+  - Unity 6.3 / URP 17.3 Unified RT wrapper 형태로 시작합니다:
     - `#pragma only_renderers`
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - 같은 폴더의 `.hlsl` include
 - `.hlsl (URP helper include)`
-  - `Core.hlsl` + `Lighting.hlsl`와 최신 URP 메인 라이트 helper로 시작합니다.
+  - `Core.hlsl` + `Lighting.hlsl`와 Unity 6.3 / URP 17.3 기준 메인 라이트 helper로 시작합니다.
 - `.hlsl (Shader Graph Custom Function)`
-  - Unity 6 Shader Graph File 모드용 custom function 템플릿으로 시작합니다.
+  - Unity 6.3 Shader Graph File 모드용 custom function 템플릿으로 시작합니다.
   - 다음 구조가 포함됩니다:
     - `SHADERGRAPH_PREVIEW`
     - `{Name}_float`

@@ -373,19 +373,28 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
 
   "workspace.template.hlsl-urp-include.label": ".hlsl (URP helper include)",
   "workspace.template.hlsl-urp-include.description":
-    "Unity 6 / URP 17.3용 Core/Lighting include와 메인 라이트 평가 예제가 들어 있는 헬퍼 템플릿입니다.",
+    "Unity 6.3 / URP 17.3용 Core/Lighting include와 메인 라이트 평가 예제가 들어 있는 헬퍼 템플릿입니다.",
   "workspace.template.hlsl-shadergraph-custom-function.label": ".hlsl (Shader Graph Custom Function)",
   "workspace.template.hlsl-shadergraph-custom-function.description":
-    "Unity 6 Shader Graph File 모드용 템플릿입니다. SHADERGRAPH_PREVIEW와 _float/_half 엔트리포인트를 포함합니다.",
+    "Unity 6.3 Shader Graph File 모드용 템플릿입니다. SHADERGRAPH_PREVIEW와 _float/_half 엔트리포인트를 포함합니다.",
   "workspace.template.hlsli-shared-include.label": ".hlsli (공유 include)",
   "workspace.template.hlsli-shared-include.description":
     "공용 struct와 작은 조명 유틸리티를 넣기 좋은 include guard 기반 공유 템플릿입니다.",
   "workspace.template.shader-urp-forward.label": ".shader (URP forward starter)",
   "workspace.template.shader-urp-forward.description":
-    "Unity 6 / URP 17.3 forward-only 기본 패스가 포함된 셰이더 시작 템플릿입니다.",
+    "Unity 6.3 / URP 17.3 forward-only 기본 패스가 포함된 셰이더 시작 템플릿입니다.",
+  "workspace.template.shader-urp-ugui-image.label": ".shader (uGUI Image / Canvas UI)",
+  "workspace.template.shader-urp-ugui-image.description":
+    "Unity 6.3 CanvasRenderer 기준의 UI 셰이더 시작 템플릿입니다. 스텐실, RectMask2D clip rect, UI alpha clip 처리를 포함합니다.",
+  "workspace.template.shader-urp-fullscreen-blit.label": ".shader (URP Fullscreen Blit / PostFX)",
+  "workspace.template.shader-urp-fullscreen-blit.description":
+    "Unity 6.3 / URP 17.3의 Full Screen Pass Renderer Feature 또는 AddBlitPass 효과에 맞춘 풀스크린 블릿 템플릿입니다.",
+  "workspace.template.shader-urp-particles-unlit.label": ".shader (URP Particles Unlit)",
+  "workspace.template.shader-urp-particles-unlit.description":
+    "Unity 6.3 / URP 17.3 패키지의 파티클 프로퍼티, 키워드, 패스 구조를 따른 Particles Unlit 템플릿입니다.",
   "workspace.template.urtshader-unified-rt.label": ".urtshader (Unified RT wrapper)",
   "workspace.template.urtshader-unified-rt.description":
-    "같은 폴더의 .hlsl 파일과 짝을 이루는 Unity 6 / URP 17.3 Unified RT 래퍼 템플릿입니다.",
+    "같은 폴더의 .hlsl 파일과 짝을 이루는 Unity 6.3 / URP 17.3 Unified RT 래퍼 템플릿입니다.",
   "workspace.template.compute-rwtexture-kernel.label": ".compute (RWTexture kernel)",
   "workspace.template.compute-rwtexture-kernel.description":
     "바로 실행해볼 수 있는 RWTexture 기반 CSMain 예제가 들어 있는 compute 템플릿입니다.",

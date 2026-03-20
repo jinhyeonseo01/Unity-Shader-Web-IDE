@@ -115,6 +115,13 @@ status: ready
   - the selector and its companion buttons can switch existing snapshots, create a fresh snapshot, rename the active snapshot, or delete the active snapshot while preserving the remaining collection
   - the Files header now separates workspace controls from file-level actions so the selector stays visually distinct from folder/file/ZIP operations
   - workspace reset now clears only the active snapshot while preserving any other saved workspaces
+- Workspace starter templates now reflect the Unity `6000.3` / URP `17.3.0` baseline with specialized `.shader` entrypoints instead of one overloaded shader stub:
+  - the default `.shader` starter remains a forward/material baseline and now explicitly documents `UniversalGBuffer`, `MotionVectors` / `XRMotionVectors`, and `Universal2D` as opt-in follow-up passes rather than pretending they are mandatory in every starter
+  - dedicated `.shader` starters now exist for:
+    - uGUI `Image` / Canvas UI (`Stencil`, `ZTest [unity_GUIZTestMode]`, `UNITY_UI_CLIP_RECT`, `UNITY_UI_ALPHACLIP`, premultiplied-alpha UI output)
+    - URP fullscreen blit / post FX (`_BlitTexture`, `_BlitScaleBias`, full-screen triangle helpers)
+    - URP particles unlit (package-aligned forward/depth/depth-normals/editor pass set)
+  - workspace docs, localized template labels, and runtime/spec records now present that starter split explicitly, and the workspace template fixture locks the contract
 - visible semantic invalidation is now moving off coarse project configure epochs and onto installed semantic inputs:
     - project hydration now installs a `projectSemanticSnapshotId`, and visible semantic work keys off that installed snapshot instead of treating every configure transition as an immediate semantic restart
     - `PreparedVisiblePreprocessPresentation` and current visible semantic requests now carry `semanticEnvironmentSignature` rather than `projectConfigEpoch`
@@ -590,4 +597,7 @@ status: ready
    - keep project-symbol hydration failure/retry behavior and `servedTreeMismatch` diagnosis intact
    - keep visible semantic request lifecycle and post-commit clear edits behind `preprocess-presentation-state.ts` plus `INTELLISENSE_RUNTIME_FLOWS.md` instead of reintroducing ad-hoc controller-side transition branches
    - keep `edit`-page recent-history / query-param restore virtual-only, while `code` keeps the Quick Start fallback contract when no explicit file or restorable tab exists
+   - keep the workspace starter split aligned to the current Unity `6000.3` / URP `17.3.0` package/doc baseline:
+     - forward/material starter stays the default `.shader`
+     - uGUI `Image`, fullscreen blit/post FX, and particles unlit stay as dedicated specialized starters
    - treat the localhost `404 /api/site-counter` preview noise as expected and non-blocking

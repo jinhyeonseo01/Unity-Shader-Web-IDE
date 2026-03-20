@@ -797,19 +797,38 @@ Additional internal notification payload contracts:
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
 - Workspace create-file flow should let the user choose a starter template, not only a raw extension; the chosen template controls both the extension and the initial source payload.
-- Workspace new-file `.shader` templates should target the vendored Unity 6 / URP 17.3 forward-only baseline:
-  - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
-  - `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
-  - built-in helper includes for `ShadowCasterPass.hlsl`, `DepthOnlyPass.hlsl`, `DepthNormalsPass.hlsl`, and `UniversalMetaPass.hlsl`
-- Workspace new-file `.urtshader` templates should follow the vendored Unified RT wrapper shape:
+- Workspace new-file `.shader` templates should target the vendored Unity 6.3 / URP 17.3 baseline set:
+  - `.shader (URP forward starter)` remains the default `.shader` template and should keep the forward-only baseline:
+    - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
+    - `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
+    - built-in helper includes for `ShadowCasterPass.hlsl`, `DepthOnlyPass.hlsl`, `DepthNormalsPass.hlsl`, and `UniversalMetaPass.hlsl`
+    - `UniversalGBuffer`, `MotionVectors`, `XRMotionVectors`, and `Universal2D` stay opt-in follow-up passes instead of silently widening the default starter
+  - `.shader (uGUI Image / Canvas UI)` should follow a UI-oriented ShaderLab contract rather than a Lit/UniversalForward contract:
+    - stencil properties for `Mask`
+    - `UNITY_UI_CLIP_RECT` handling for `RectMask2D`
+    - `UNITY_UI_ALPHACLIP`
+    - `ZTest [unity_GUIZTestMode]`
+    - transparent UI queue / straight-alpha blend state appropriate for `CanvasRenderer`
+    - `TransformObjectToHClip` plus sprite-UV pass-through as the conservative default path
+  - `.shader (URP Fullscreen Blit / PostFX)` should follow the URP full-screen blit contract:
+    - hidden `_BlitTexture`
+    - `_BlitScaleBias`
+    - full-screen triangle vertex path
+    - compatibility with `Full Screen Pass Renderer Feature` or `AddBlitPass`-driven effects
+  - `.shader (URP Particles Unlit)` should stay aligned with the vendored `ParticlesUnlit.shader` package structure:
+    - particle blend/state properties
+    - `ParticlesUnlitInput.hlsl`
+    - `ParticlesUnlitForwardPass.hlsl`
+    - depth / depth-normals helper passes
+- Workspace new-file `.urtshader` templates should follow the vendored Unity 6.3 / URP 17.3 Unified RT wrapper shape:
   - `#pragma only_renderers ...`
   - `UNIFIED_RT_GROUP_SIZE_*`
   - `UNIFIED_RT_RAYGEN_FUNC`
   - sibling `.hlsl` include
   - workspace `.urtshader` files should use the HLSL language path, not the ShaderLab path
 - Workspace should expose two distinct `.hlsl` starter templates in the create-file picker:
-  - `.hlsl (URP helper include)` should start from current URP helper includes (`Core.hlsl`, `Lighting.hlsl`) and demonstrate main-light evaluation through `GetMainLight(TransformWorldToShadowCoord(...))`
-  - `.hlsl (Shader Graph Custom Function)` should target Unity 6 Shader Graph file-mode usage and include:
+  - `.hlsl (URP helper include)` should start from current Unity 6.3 / URP 17.3 helper includes (`Core.hlsl`, `Lighting.hlsl`) and demonstrate main-light evaluation through `GetMainLight(TransformWorldToShadowCoord(...))`
+  - `.hlsl (Shader Graph Custom Function)` should target Unity 6.3 Shader Graph file-mode usage and include:
     - `SHADERGRAPH_PREVIEW`
     - matching `{Name}_float` / `{Name}_half` entrypoints
     - guidance that the Shader Graph node `Name` must stay aligned with the function base name

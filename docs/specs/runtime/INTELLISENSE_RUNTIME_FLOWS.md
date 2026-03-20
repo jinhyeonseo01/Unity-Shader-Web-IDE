@@ -131,12 +131,15 @@ Startup restore rules:
    - choosing rename opens the rename prompt for the active snapshot and updates only that snapshot name
    - choosing delete removes the active snapshot, falls back to another saved workspace if one exists, and never leaves the collection empty
    - reset clears only the active snapshot and preserves other saved workspaces
-8. Starter workspace templates are intentionally versioned against the vendored Unity 6 / URP 17.3 package source:
+8. Starter workspace templates are intentionally versioned against the vendored Unity 6.3 / URP 17.3 package source:
    - create-file first chooses a starter template, then derives the extension and initial source from that template
-   - `.shader`: forward-only baseline with `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, and `Meta`
-   - `.shader`: uses `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
+   - `.shader (URP forward starter)`: keeps the default forward-only baseline with `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, and `Meta`
+   - `.shader (URP forward starter)`: uses `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`, and keeps `UniversalGBuffer`, `MotionVectors`, `XRMotionVectors`, and `Universal2D` as opt-in follow-up passes
+   - `.shader (uGUI Image / Canvas UI)`: uses the UI-specific ShaderLab structure for `Image` / `CanvasRenderer`, including stencil properties, `UNITY_UI_CLIP_RECT`, `UNITY_UI_ALPHACLIP`, `ZTest [unity_GUIZTestMode]`, straight-alpha UI blending, and a simple `TransformObjectToHClip` + sprite-UV vertex path
+   - `.shader (URP Fullscreen Blit / PostFX)`: uses `_BlitTexture`, `_BlitScaleBias`, and a full-screen triangle path for `Full Screen Pass Renderer Feature` or `AddBlitPass`-driven effects
+   - `.shader (URP Particles Unlit)`: stays aligned with the package `ParticlesUnlit.shader` layout, including particle blend/state properties plus forward/depth/depth-normals helper passes
    - `.hlsl (URP helper include)`: starts from `Core.hlsl` + `Lighting.hlsl` and a main-light helper using `GetMainLight(TransformWorldToShadowCoord(...))`
-   - `.hlsl (Shader Graph Custom Function)`: includes `SHADERGRAPH_PREVIEW`, paired `_float` / `_half` entrypoints, and guidance to keep the Shader Graph node `Name` aligned with the function base name
+   - `.hlsl (Shader Graph Custom Function)`: targets Unity 6.3 Shader Graph file mode and includes `SHADERGRAPH_PREVIEW`, paired `_float` / `_half` entrypoints, and guidance to keep the Shader Graph node `Name` aligned with the function base name
    - `.urtshader`: uses the Unified RT wrapper shape (`#pragma only_renderers`, `UNIFIED_RT_GROUP_SIZE_*`, `UNIFIED_RT_RAYGEN_FUNC`, sibling `.hlsl` include)
    - `.urtshader`: follows the HLSL language path in Workspaces rather than the ShaderLab path
    - `.hlsli` / `.cginc`: stay include-guarded shared-helper skeletons
