@@ -1,5 +1,19 @@
 # DECISIONS
 
+## 2026-03-21 - Undefined-symbol diagnostics stay declaration-aware and semantic-annotation-aware
+
+- Status: Accepted
+- Context: the existing red-squiggle path was intended to flag truly unresolved identifiers, but fallback parsing gaps and token-only scanning could still treat direct declaration names or semantic-style colon annotations as ordinary identifier uses. That made valid HLSL such as `struct StarterVaryings` or `half fogFactor : TEXCOORD4;` vulnerable to false `SEMANTIC_UNDEFINED_SYMBOL` markers even though the names are part of the declaration surface, not unresolved references.
+- Decision:
+  - keep `SEMANTIC_UNDEFINED_SYMBOL` focused on true unresolved identifier uses
+  - supplement parser-owned declaration positions with line-local syntax hints for direct declaration names (`struct`, `cbuffer`, function, parameter, local-variable, and field declarators)
+  - treat semantic-style colon annotations such as `: TEXCOORD4` and `: SV_Target` as explicit non-diagnostic positions
+  - keep true unknown identifiers on the normal undefined-symbol path
+- Consequences:
+  - direct declaration names no longer depend entirely on fallback parser `definitionPos` quality to avoid false red squiggles
+  - system/value semantics stay outside undefined-symbol diagnostics even when they are not ordinary identifiers in the symbol graph
+  - future diagnostics/refactor work should preserve this declaration-aware / annotation-aware contract instead of reintroducing raw token-only undefined checks
+
 ## 2026-03-20 - Pass / Program keeps auto infer as the default while remaining editable
 
 - Status: Accepted

@@ -128,6 +128,18 @@
 
 ## Completed
 
+### 2026-03-21 - Tightened red-squiggle undefined-symbol accuracy for declarations and semantic annotations
+
+- Landed fix:
+  - `undefined-pass.ts` now supplements parser-owned declaration positions with line-local syntax hints for `struct`, `cbuffer`, function, parameter, local-variable, and field declarators before issuing `SEMANTIC_UNDEFINED_SYMBOL`
+  - semantic-style colon annotations such as `: TEXCOORD4` and `: SV_Target` are now excluded through an explicit annotation-position guard instead of relying only on the older token-neighbor heuristic
+  - regression coverage now locks that declaration names and semantic annotations stay quiet while true unknown identifiers still report undefined-symbol diagnostics
+- Validation:
+  - `node tools/checks/check-intellisense-preprocess.mjs`
+  - `node tools/checks/check-hlsl-parser.mjs`
+  - `pnpm exec astro check`
+  - `pnpm build`
+
 ### 2026-03-20 - Kept pass/program auto by default without locking explicit selections
 
 - Landed fix:

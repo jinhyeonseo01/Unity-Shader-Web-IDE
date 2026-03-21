@@ -1032,6 +1032,9 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
 - In Workspaces `Edit` mode, diagnostics markers remain visible even when the active file is read-only.
 - For `.shader` / ShaderLab documents, semantic diagnostics remain limited to embedded HLSL block ranges.
 - Macro invocation arguments remain excluded from undefined-symbol diagnostics when the callee resolves to a known macro definition.
+- Undefined-symbol diagnostics must stay declaration-aware and annotation-aware:
+  - direct declaration names (for example `struct` names, function names, and variable/field declarators) must not receive `SEMANTIC_UNDEFINED_SYMBOL`
+  - semantic-style colon annotations such as `: TEXCOORD4` and `: SV_Target` must not receive undefined-symbol diagnostics
 - Main-thread interactive providers should continue threading Monaco cancellation tokens into the LS client and treat canceled/stale responses as empty/null fallbacks instead of warning paths.
 - Worker interactive providers/resolvers should continue supporting cooperative partial preemption through request checkpoints.
 

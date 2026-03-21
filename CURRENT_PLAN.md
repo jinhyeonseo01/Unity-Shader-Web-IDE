@@ -1,5 +1,5 @@
 ---
-updated: 2026-03-20
+updated: 2026-03-21
 status: ready
 ---
 
@@ -110,6 +110,10 @@ status: ready
   - workspace dialogs and the loading popup stack now share the same restrained VS-dark panel styling direction
   - virtual workspace payload reads used by bridge/static snapshot flows now prefer live Monaco source, then session snapshot, then persisted workspace state
   - workspace `.shader` host bridge context, semantic highlighting, preprocess truth, and diagnostics now stay aligned on the same worker-owned request-context / merged-semantic-context / `publishDiagnostics` path
+- Undefined-symbol diagnostics are now explicitly declaration-aware and annotation-aware on workspace/runtime HLSL parsing:
+  - direct declaration names from line-local `struct`, `cbuffer`, function, parameter, local-variable, and field parsing must not receive `SEMANTIC_UNDEFINED_SYMBOL`
+  - semantic-style colon annotations such as `: TEXCOORD4` and `: SV_Target` must not receive undefined-symbol markers
+  - truly unknown identifiers still continue through the normal undefined-symbol path
 - Virtual workspaces are now persisted as a named collection on the `edit` page:
   - the Files panel shows a workspace selector only on `/ide/workspaces`
   - the selector and its companion buttons can switch existing snapshots, create a fresh snapshot, rename the active snapshot, or delete the active snapshot while preserving the remaining collection

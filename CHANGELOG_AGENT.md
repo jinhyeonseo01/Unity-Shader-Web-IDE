@@ -3,6 +3,22 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+## 2026-03-21
+
+- Tightened undefined-symbol red-squiggle accuracy so direct declarations and semantic annotations no longer get false `SEMANTIC_UNDEFINED_SYMBOL` markers:
+  - `worker/providers/diagnostics/undefined-pass.ts` now derives extra declaration positions from line-local syntax parsing for `struct`, `cbuffer`, function, parameter, local-variable, and field declarators instead of depending only on parser-owned `definitionPos`
+  - semantic-style colon annotations such as `: TEXCOORD4` and `: SV_Target` now flow through an explicit annotation-position exclusion path
+  - `tools/check-fixtures/check-intellisense-preprocess.fixture.ts` now locks the regression case:
+    - declaration names like `StarterVaryings`, fields, parameters, and locals stay quiet
+    - system/value semantics like `SV_POSITION`, `TEXCOORD0`, `TEXCOORD1`, and `TEXCOORD4` stay quiet
+    - a real unknown type still reports `SEMANTIC_UNDEFINED_SYMBOL`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` now documents the declaration-aware / annotation-aware diagnostics contract
+  - validation:
+    - `node tools/checks/check-intellisense-preprocess.mjs`
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `pnpm exec astro check`
+    - `pnpm build`
+
 ## 2026-03-20
 
 - Kept `Pass / Program 범위` auto-inferred by default while leaving explicit block selection and `모두 포함으로 취급` available from the same dropdown:

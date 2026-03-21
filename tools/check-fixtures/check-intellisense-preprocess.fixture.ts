@@ -495,6 +495,24 @@ const MERGED_SEMANTIC_CONTEXT_SOURCE = createSource([
   "#endif",
 ]);
 
+const DECLARATION_AWARE_DIAGNOSTICS_SOURCE = createSource([
+  "struct StarterVaryings {",
+  "  float4 positionCS : SV_POSITION;",
+  "  float2 uv : TEXCOORD0;",
+  "  half fogFactor : TEXCOORD4;",
+  "};",
+  "",
+  "StarterVaryings BuildStarterVaryings(float2 inputUv : TEXCOORD1)",
+  "{",
+  "  StarterVaryings output;",
+  "  output.positionCS = float4(0, 0, 0, 1);",
+  "  output.uv = inputUv;",
+  "  output.fogFactor = 0.0h;",
+  "  UnknownThing broken;",
+  "  return output;",
+  "}",
+]);
+
 function testConditionalDirectiveLineTruth(): void {
   const preprocess = preprocessHlslSource({
     fileId: "Tests/ConditionalTruth.hlsl",
@@ -995,6 +1013,38 @@ async function testMergedSemanticContextSupportsOverlayAndDiagnostics(): Promise
   assert(!undefinedDirectMacro, "diagnostics must share merged direct-macro truth with semantic highlighting");
 }
 
+function testDiagnosticsStayQuietOnDeclarationsAndSemantics(): void {
+  const fileId = "Tests/DeclarationAwareDiagnostics.hlsl";
+  const { store } = createOpenDocument({
+    fileId,
+    source: DECLARATION_AWARE_DIAGNOSTICS_SOURCE,
+    externalMacros: [],
+  });
+  const diagnostics = provideDiagnostics(store, fileId);
+  const undefinedDiagnostics = diagnostics.filter((item) => item.code === "SEMANTIC_UNDEFINED_SYMBOL");
+  const shouldStayQuiet = [
+    "StarterVaryings",
+    "positionCS",
+    "uv",
+    "fogFactor",
+    "inputUv",
+    "broken",
+    "SV_POSITION",
+    "TEXCOORD0",
+    "TEXCOORD1",
+    "TEXCOORD4",
+  ];
+  for (const name of shouldStayQuiet) {
+    assert(
+      !undefinedDiagnostics.some((item) => item.message.includes(`'${name}'`)),
+      `${name} declaration/semantic positions must not report undefined-symbol diagnostics`,
+    );
+  }
+
+  const unknownTypeDiagnostic = undefinedDiagnostics.find((item) => item.message.includes("'UnknownThing'")) || null;
+  assert(unknownTypeDiagnostic, "true unknown type positions must still report undefined-symbol diagnostics");
+}
+
 function testIncludeAwareConditionalVariantSelection(): void {
   const childFileId = "Tests/ShadowMaskVariants.hlsl";
   const parentFileId = "Tests/LightingConsumer.hlsl";
@@ -1296,13 +1346,14 @@ async function main(): Promise<void> {
   await testSemanticTokensPreserveTypePositionStructClassification();
   await testSemanticTokensHybridAggressiveStructAndMacroHighlighting();
   await testMergedSemanticContextSupportsOverlayAndDiagnostics();
+  testDiagnosticsStayQuietOnDeclarationsAndSemantics();
   testIncludeAwareConditionalVariantSelection();
   testCompositeCycleSafety();
   testCompositeActualDemandMetadataTracksOnlyRequiredIncludes();
   testPersistedPreciseSnapshotRoundtripAndInvalidationContract();
   testPersistedPreciseSnapshotCorruptionDetection();
   await testDownstreamIntegration();
-  process.stdout.write("[check-intellisense-preprocess] ok scenarios=20\n");
+  process.stdout.write("[check-intellisense-preprocess] ok scenarios=21\n");
 }
 
 void main().catch((error) => {
