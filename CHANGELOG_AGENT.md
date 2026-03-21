@@ -5,6 +5,20 @@ Record future cycle results here from this point onward.
 
 ## 2026-03-21
 
+- Restored annotated declaration IntelliSense parity across standalone `.hlsl` files and same-file ShaderLab embedded HLSL:
+  - `worker/hlsl-parser-declarations.ts` now keeps struct/cbuffer field symbols when the declarator carries a trailing annotation such as `: SV_POSITION`, `: TEXCOORD4`, or `: packoffset(c0)` instead of dropping those declarations as unparsable
+  - `worker/resolver/completion-resolver.ts` now treats annotation slots as a context-specific completion surface:
+    - semantic positions suggest system semantics
+    - cbuffer field annotations suggest `packoffset(...)`
+    - resource/cbuffer declaration annotations suggest `register(...)`
+  - `worker/semantic/interactive-query-session.ts` now prefers the exact declaration symbol under the cursor before generic routed filtering, so hover/F12 on a declaration name resolves to itself rather than to a same-name function/value candidate
+  - `tools/check-fixtures/check-ls-worker.fixture.ts` now locks both the standalone `.hlsl` repros and the same-file `.shader` `HLSLINCLUDE` repro where `StarterVaryings` members and annotated cbuffer fields must complete correctly
+  - validation:
+    - `node tools/checks/check-ls-worker.mjs`
+    - `node tools/checks/check-hlsl-parser.mjs`
+    - `node tools/checks/check-intellisense-preprocess.mjs`
+    - `pnpm exec astro check`
+
 - Tightened undefined-symbol red-squiggle accuracy so direct declarations and semantic annotations no longer get false `SEMANTIC_UNDEFINED_SYMBOL` markers:
   - `worker/providers/diagnostics/undefined-pass.ts` now derives extra declaration positions from line-local syntax parsing for `struct`, `cbuffer`, function, parameter, local-variable, and field declarators instead of depending only on parser-owned `definitionPos`
   - semantic-style colon annotations such as `: TEXCOORD4` and `: SV_Target` now flow through an explicit annotation-position exclusion path

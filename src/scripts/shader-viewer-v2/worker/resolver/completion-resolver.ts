@@ -241,6 +241,59 @@ function collectSemanticCandidates(store: IndexStore, prefix: string): ViewerV2C
   return dedupe(out).slice(0, 250);
 }
 
+function pushAnnotationCompletion(
+  out: ViewerV2CompletionItem[],
+  label: string,
+  detail: string,
+  priority: number,
+  prefix: string,
+  insertText?: string,
+): void {
+  if (!matchesPrefix(label, prefix)) return;
+  out.push({
+    ...toCompletion(label, "snippet", detail, priority),
+    insertText: insertText || label,
+  });
+}
+
+const RESOURCE_REGISTER_DECLARATION_REGEX = /^(?:cbuffer\b|(?:RW)?(?:Texture(?:1D|2D|3D|Cube|2DArray|CubeArray|2DMS|2DMSArray)?|Buffer|StructuredBuffer|ByteAddressBuffer|AppendStructuredBuffer|ConsumeStructuredBuffer|ConstantBuffer|SamplerState|SamplerComparisonState|RasterizerOrdered(?:Texture\w*|Buffer)))\b/i;
+
+type AnnotationCompletionKind = "semantic" | "packoffset" | "register";
+
+function classifyAnnotationCompletionKind(
+  engine: QueryEngine,
+  line: number,
+  lineText: string,
+): AnnotationCompletionKind {
+  const scope = findInnermostScope(engine.doc.localScopes, line);
+  const trimmedLine = String(lineText || "").trimStart();
+  if (scope?.kind === "cbuffer" && !/^cbuffer\b/i.test(trimmedLine)) {
+    return "packoffset";
+  }
+  if (RESOURCE_REGISTER_DECLARATION_REGEX.test(trimmedLine)) {
+    return "register";
+  }
+  return "semantic";
+}
+
+function collectAnnotationCandidates(
+  engine: QueryEngine,
+  prefix: string,
+  line: number,
+  lineText: string,
+): ViewerV2CompletionItem[] {
+  const out: ViewerV2CompletionItem[] = [];
+  const annotationKind = classifyAnnotationCompletionKind(engine, line, lineText);
+  if (annotationKind === "semantic") {
+    out.push(...collectSemanticCandidates(engine.store, prefix));
+  } else if (annotationKind === "packoffset") {
+    pushAnnotationCompletion(out, "packoffset(...)", "cbuffer field annotation", 12, prefix, "packoffset(");
+  } else if (annotationKind === "register") {
+    pushAnnotationCompletion(out, "register(...)", "resource/cbuffer register annotation", 14, prefix, "register(");
+  }
+  return dedupe(out).slice(0, 250);
+}
+
 function collectMemberCandidates(
   engine: QueryEngine,
   expression: string,
@@ -297,7 +350,7 @@ export async function resolveCompletions(
     return collectAttributeCandidates(store, context.activePrefix);
   }
   if (context.kind === "SemanticSlot") {
-    return collectSemanticCandidates(store, context.activePrefix);
+    return collectAnnotationCandidates(engine, context.activePrefix, position.line, context.lineText);
   }
   if (context.kind === "MemberAccess" && context.memberExpression) {
     await control?.yieldCheckpoint("completion:member-access");

@@ -1,5 +1,17 @@
 # DECISIONS
 
+## 2026-03-21 - Embedded ShaderLab HLSL keeps the same annotated-declaration interactive contract as standalone `.hlsl`
+
+- Status: Accepted
+- Context: interactive member completion already worked for many external `.hlsl` structs, but same-file ShaderLab `HLSLINCLUDE` declarations with annotated fields such as `float4 positionCS : SV_POSITION;` or `float4 tint : packoffset(c0);` could fall off the parser/completion path. That made embedded `.shader` authoring feel inconsistent even though the underlying HLSL declaration was semantically the same.
+- Decision:
+  - parse annotated struct/cbuffer declarators into ordinary field symbols instead of treating their trailing annotation as a parse failure
+  - keep annotation-slot completion aware of both system semantics and declaration-specific helpers where relevant
+  - prefer the exact declaration symbol under the cursor before generic context filtering, including declarations that originate inside embedded ShaderLab HLSL blocks
+- Consequences:
+  - same-file ShaderLab `HLSLINCLUDE` / `HLSLPROGRAM` blocks now participate in member completion and declaration hover/F12 with the same expectations as standalone `.hlsl`
+  - future parser or interactive-refactor work should preserve that embedded-vs-standalone parity instead of letting annotated embedded declarations silently drop out of the symbol graph
+
 ## 2026-03-21 - Undefined-symbol diagnostics stay declaration-aware and semantic-annotation-aware
 
 - Status: Accepted

@@ -1,6 +1,6 @@
 import type { ViewerV2AnalysisContextOverlay, ViewerV2Location, ViewerV2Symbol } from "../../types";
 import { traceRuntime } from "../../runtime-trace";
-import { getWordAtPosition, locationFromSymbol } from "../providers/shared";
+import { getWordAtPosition, lineIncludesCursor, locationFromSymbol } from "../providers/shared";
 import { routeQueryContext } from "../router/context-router";
 import type { QueryContextKind } from "../router/context-router";
 import { inferCallArgumentsAtPosition, sortOverloads } from "./overload-resolver";
@@ -184,6 +184,44 @@ function sortPrimaryTargetCandidates(
     if (ar[4] !== br[4]) return ar[4] - br[4];
     if (ar[5] !== br[5]) return ar[5] - br[5];
     return ar[6].localeCompare(br[6]);
+  });
+}
+
+function rangeCoversWord(
+  symbol: ViewerV2Symbol,
+  line: number,
+  startCol: number,
+  endColExclusive: number,
+): boolean {
+  if (!lineIncludesCursor(symbol.range, line, startCol)) return false;
+  return lineIncludesCursor(symbol.range, line, Math.max(startCol, endColExclusive - 1));
+}
+
+function sortDirectDeclarationCandidates(
+  symbols: ViewerV2Symbol[],
+  position: { line: number; col: number },
+  wordInfo: { word: string; startCol: number; endCol: number },
+): ViewerV2Symbol[] {
+  const spanMetric = (symbol: ViewerV2Symbol): [number, number, number, string] => {
+    const lineSpan = Math.max(0, symbol.range.end.line - symbol.range.start.line);
+    const startOffset = Math.abs(symbol.range.start.line - position.line) * 10_000
+      + Math.abs(symbol.range.start.col - wordInfo.startCol);
+    const endOffset = Math.abs(symbol.range.end.line - position.line) * 10_000
+      + Math.abs(symbol.range.end.col - wordInfo.endCol);
+    return [
+      startOffset,
+      endOffset,
+      lineSpan * 10_000 + Math.max(0, symbol.range.end.col - symbol.range.start.col),
+      symbol.symbolId,
+    ];
+  };
+  return [...symbols].sort((left, right) => {
+    const a = spanMetric(left);
+    const b = spanMetric(right);
+    if (a[0] !== b[0]) return a[0] - b[0];
+    if (a[1] !== b[1]) return a[1] - b[1];
+    if (a[2] !== b[2]) return a[2] - b[2];
+    return a[3].localeCompare(b[3]);
   });
 }
 
@@ -606,8 +644,25 @@ function buildInteractiveQuerySession(
 
     let memberCandidates: ViewerV2Symbol[] | null = null;
     let identifierCandidates: ViewerV2Symbol[] | null = null;
+    let directDeclarationCandidates: ViewerV2Symbol[] | null = null;
     let callResolution: QueryEngineCallResolution | null | undefined;
     let primaryTarget: QueryEnginePrimaryTarget | undefined;
+
+    const getDirectDeclarationCandidates = (): ViewerV2Symbol[] => {
+      if (directDeclarationCandidates) return directDeclarationCandidates;
+      if (isComment || !resolvedName || !wordInfo) {
+        directDeclarationCandidates = [];
+        return directDeclarationCandidates;
+      }
+      const matches = doc.symbols
+        .filter((symbol) => (
+          symbol.name === resolvedName
+          && rangeCoversWord(symbol, position.line, wordInfo.startCol, wordInfo.endCol)
+          && isSymbolActive(symbol)
+        ));
+      directDeclarationCandidates = sortDirectDeclarationCandidates(matches, position, wordInfo);
+      return directDeclarationCandidates;
+    };
 
     const getMemberCandidates = (): ViewerV2Symbol[] => {
       if (memberCandidates) return memberCandidates;
@@ -672,7 +727,16 @@ function buildInteractiveQuerySession(
         identifierCandidates = getMemberCandidates();
         return identifierCandidates;
       }
+      const directDeclaration = getDirectDeclarationCandidates();
       const ordinaryCandidates = resolveVisibleIdentifierCandidatesAtLine(position.line, resolvedName);
+      if (directDeclaration.length > 0) {
+        const seen = new Set<string>(directDeclaration.map((symbol) => symbol.symbolId));
+        identifierCandidates = [
+          ...directDeclaration,
+          ...ordinaryCandidates.filter((symbol) => !seen.has(symbol.symbolId)),
+        ];
+        return identifierCandidates;
+      }
       const filteredMerged = ordinaryCandidates;
       const callable = filteredMerged.filter((symbol) => symbol.kind === "function" || symbol.kind === "intrinsic");
       if (callable.length > 0) {
@@ -739,7 +803,20 @@ function buildInteractiveQuerySession(
             candidates: [],
             includeTargetFileId: null,
             usedCallResolution: false,
-          };
+        };
+        return primaryTarget;
+      }
+
+      const directDeclaration = getDirectDeclarationCandidates();
+      if (directDeclaration.length > 0) {
+        const candidates = getIdentifierCandidates();
+        primaryTarget = {
+          kind: "symbol",
+          symbol: directDeclaration[0],
+          candidates,
+          includeTargetFileId: null,
+          usedCallResolution: false,
+        };
         return primaryTarget;
       }
 

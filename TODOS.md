@@ -128,6 +128,19 @@
 
 ## Completed
 
+### 2026-03-21 - Fixed annotated declaration completion/hover parity between standalone `.hlsl` and embedded ShaderLab HLSL
+
+- Landed fix:
+  - `hlsl-parser-declarations.ts` now parses struct/cbuffer field declarators even when they carry trailing annotations such as `: SV_POSITION`, `: TEXCOORD4`, or `: packoffset(c0)`, so those fields stay in the symbol graph instead of being dropped
+  - interactive completion now surfaces annotation helpers in the right declaration slots and keeps annotated fields visible to member/value completion
+  - hover/F12 primary-target selection now prefers the exact declaration symbol under the cursor, including declarations that originate from same-file ShaderLab `HLSLINCLUDE`
+  - LS worker regression fixtures now lock both standalone `.hlsl` and embedded `.shader` repros
+- Validation:
+  - `node tools/checks/check-ls-worker.mjs`
+  - `node tools/checks/check-hlsl-parser.mjs`
+  - `node tools/checks/check-intellisense-preprocess.mjs`
+  - `pnpm exec astro check`
+
 ### 2026-03-21 - Tightened red-squiggle undefined-symbol accuracy for declarations and semantic annotations
 
 - Landed fix:

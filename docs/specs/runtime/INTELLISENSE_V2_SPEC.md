@@ -412,6 +412,12 @@ Member-access completion stays on a dedicated member-only branch:
   - `value.a` must keep only member matches for that prefix
   - unresolved member chains must stay safely empty instead of falling back to generic global/type/function pools
   - member items should surface a lightweight member marker in the completion list while keeping `kind === "field"`
+  - annotated struct fields must still participate in member completion even when their declaration uses suffixes such as `: SV_POSITION` or `: TEXCOORD4`
+  - the same annotated-field completion contract must hold inside embedded ShaderLab HLSL blocks (`HLSLINCLUDE`, `HLSLPROGRAM`), not only standalone `.hlsl` files
+Semantic-slot completion stays annotation-aware:
+  - struct/function/return annotation positions should surface system semantics and should not mix in cbuffer/resource-only helpers
+  - cbuffer field annotation positions should surface helpers such as `packoffset(...)` and should not mix in generic system semantics
+  - eligible resource/cbuffer declaration annotation positions should surface register helpers such as `register(...)` and should not mix in generic system semantics
 Function completion must preserve overload entries (same name, different signatures) and dedupe only exact signature duplicates.
 Function completion labels should expose parameter signatures while keeping insertion text as the plain function name.
 Callable signature arity must treat trailing defaulted parameters as an accepted argument-count range rather than one exact count:
@@ -510,8 +516,10 @@ flowchart LR
   6. Non-callable identifier results then return in stable deduped order.
 - Primary-target flow:
   - `resolvePrimaryTargetAtPosition(...)` is the shared worker-level entrypoint for hover, definition, and references.
-  - It must decide one final target kind in this order: comment none, include target, member-access target, callable overload winner, then generic identifier best symbol.
+  - It must decide one final target kind in this order: comment none, include target, member-access target, exact declaration-under-cursor, callable overload winner, then generic identifier best symbol.
   - Context-aware filtering (`TypePos`, `MemberAccess`, `Directive`, `ValuePos`) belongs to this shared primary-target flow rather than to hover-only fallback logic.
+  - Direct declaration names under the cursor must keep their own symbol even when generic routed filtering would otherwise prefer a same-name value/function candidate.
+  - This declaration-self preference must apply the same way for declarations originating from embedded ShaderLab HLSL blocks.
   - Hover, definition, and references must consume that shared primary target instead of each feature owning a separate last-step winner-selection path.
 - Include-target resolution flow:
   - prefer include-graph lookup matches when the target file is known

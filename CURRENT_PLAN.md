@@ -114,6 +114,14 @@ status: ready
   - direct declaration names from line-local `struct`, `cbuffer`, function, parameter, local-variable, and field parsing must not receive `SEMANTIC_UNDEFINED_SYMBOL`
   - semantic-style colon annotations such as `: TEXCOORD4` and `: SV_Target` must not receive undefined-symbol markers
   - truly unknown identifiers still continue through the normal undefined-symbol path
+- Interactive completion/hover selection is now also declaration-aware and annotation-aware:
+  - annotated struct fields and cbuffer fields now still register as real field symbols when their declaration uses `: SV_POSITION`, `: TEXCOORD4`, or `: packoffset(...)`
+  - `SemanticSlot` completion is now context-specific:
+    - struct/function/return semantic slots surface system semantics
+    - cbuffer field annotation slots surface `packoffset(...)`
+    - resource/cbuffer declaration annotation slots surface `register(...)`
+  - hover/F12 on declaration names now prefer the declaration symbol itself before generic context-based target filtering
+  - the same annotated-field and declaration-preference behavior now also holds inside same-file ShaderLab `HLSLINCLUDE` / `HLSLPROGRAM` blocks, not only standalone `.hlsl` files
 - Virtual workspaces are now persisted as a named collection on the `edit` page:
   - the Files panel shows a workspace selector only on `/ide/workspaces`
   - the selector and its companion buttons can switch existing snapshots, create a fresh snapshot, rename the active snapshot, or delete the active snapshot while preserving the remaining collection

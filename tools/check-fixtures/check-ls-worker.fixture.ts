@@ -1305,8 +1305,10 @@ async function testPrimaryTargetSelectionConsistency(): Promise<void> {
   const typeLine = 5;
   const typeCol = (source.split("\n")[typeLine - 1] || "").indexOf("PrimaryType") + 2;
   const typeHover = await provideHover(harness.store, fileId, { line: typeLine, col: typeCol });
+  const typeHoverMarkdown = typeHover?.markdown.join("\n") || "";
   assert(
-    (typeHover?.markdown.join("\n") || "").includes("struct PrimaryType"),
+    typeHoverMarkdown.includes("PrimaryType")
+      && (typeHoverMarkdown.includes("struct PrimaryType") || typeHoverMarkdown.includes("Struct PrimaryType")),
     "hover should prefer the struct symbol in type position through the shared primary target path",
   );
   const typeDefinitions = await provideDefinitions(harness.store, fileId, { line: typeLine, col: typeCol });
@@ -1326,6 +1328,187 @@ async function testPrimaryTargetSelectionConsistency(): Promise<void> {
   assert(
     directiveDefinitions[0]?.fileId === fileId && directiveDefinitions[0]?.range.start.line === 2,
     "definition should resolve the same macro symbol selected by hover in directive position",
+  );
+}
+
+async function testAnnotationSlotAndAnnotatedSymbolCompletions(): Promise<void> {
+  const fileId = "Tests/AnnotatedCompletions.hlsl";
+  const baseSource = [
+    "struct StarterVaryings {",
+    "  float4 positionCS : SV_POSITION;",
+    "  float2 uv : TEXCOORD0;",
+    "  half fogFactor : TEXCOORD4;",
+    "};",
+    "cbuffer StarterMaterial {",
+    "  float4 tint : packoffset(c0);",
+    "};",
+    "Texture2D _BaseMap : register(t0);",
+    "StarterVaryings BuildStarterVaryings(float2 inputUv : TEXCOORD1) {",
+    "  StarterVaryings output;",
+    "  return output;",
+    "}",
+    "float4 TestTint() : SV_Target {",
+    "  return tint;",
+    "}",
+  ].join("\n");
+  const semanticSnapshot = baseSource.replace("SV_POSITION", "SV_POS");
+  const packoffsetSnapshot = baseSource.replace("packoffset(c0)", "pack");
+  const registerSnapshot = baseSource.replace("register(t0)", "reg");
+  const memberSnapshot = baseSource.replace("  return output;", "  return output.;");
+  const cbufferSnapshot = baseSource.replace("  return tint;", "  return ti;");
+  const harness = createHarness();
+
+  await send(harness.router, 1, "configureProject", createConfig({
+    files: [{ fileId, language: "hlsl", lineCount: baseSource.split("\n").length }],
+  }));
+  await send(harness.router, 2, "openDocument", {
+    fileId,
+    language: "hlsl",
+    source: baseSource,
+    version: 1,
+  });
+
+  await send(harness.router, 3, "getCompletions", {
+    fileId,
+    position: { line: 2, col: getColumnAfterFragment(semanticSnapshot, 2, "SV_POS") },
+    documentSnapshot: {
+      source: semanticSnapshot,
+      version: 2,
+    },
+  });
+  const semanticResponse = getOkResponse<"getCompletions">(harness, 3);
+  assert(
+    semanticResponse.items.some((item) => item.label === "SV_POSITION" || item.label === "SV_Position"),
+    "semantic-slot completion should include the SV_POSITION semantic inside annotated struct fields",
+  );
+  assert(
+    !semanticResponse.items.some((item) => item.label === "packoffset(...)" || item.label === "register(...)"),
+    "struct semantic slots should stay focused on semantic candidates instead of cbuffer/resource helpers",
+  );
+
+  await send(harness.router, 4, "getCompletions", {
+    fileId,
+    position: { line: 7, col: getColumnAfterFragment(packoffsetSnapshot, 7, "pack") },
+    documentSnapshot: {
+      source: packoffsetSnapshot,
+      version: 3,
+    },
+  });
+  const packoffsetResponse = getOkResponse<"getCompletions">(harness, 4);
+  assert(
+    packoffsetResponse.items.some((item) => item.label === "packoffset(...)"),
+    "annotation-slot completion should include packoffset(...) inside cbuffer fields",
+  );
+  assert(
+    !packoffsetResponse.items.some((item) => item.label === "SV_POSITION" || item.label === "SV_Position" || item.label === "register(...)"),
+    "cbuffer field annotation slots should stay focused on packoffset(...) instead of mixing semantic/register candidates",
+  );
+
+  await send(harness.router, 5, "getCompletions", {
+    fileId,
+    position: { line: 9, col: getColumnAfterFragment(registerSnapshot, 9, "reg") },
+    documentSnapshot: {
+      source: registerSnapshot,
+      version: 4,
+    },
+  });
+  const registerResponse = getOkResponse<"getCompletions">(harness, 5);
+  assert(
+    registerResponse.items.some((item) => item.label === "register(...)"),
+    "resource/cbuffer declaration annotation slots should include register(...)",
+  );
+  assert(
+    !registerResponse.items.some((item) => item.label === "SV_POSITION" || item.label === "SV_Position" || item.label === "packoffset(...)"),
+    "resource/cbuffer declaration annotation slots should stay focused on register(...) instead of mixing semantic/packoffset candidates",
+  );
+
+  await send(harness.router, 6, "getCompletions", {
+    fileId,
+    position: { line: 12, col: getColumnAfterFragment(memberSnapshot, 12, "output.") },
+    documentSnapshot: {
+      source: memberSnapshot,
+      version: 5,
+    },
+  });
+  const memberResponse = getOkResponse<"getCompletions">(harness, 6);
+  assert(
+    memberResponse.items.map((item) => item.label).join(",") === "positionCS,uv,fogFactor",
+    "annotated struct fields should participate in member completion in source order",
+  );
+
+  await send(harness.router, 7, "getCompletions", {
+    fileId,
+    position: { line: 15, col: getColumnAfterFragment(cbufferSnapshot, 15, "ti") },
+    documentSnapshot: {
+      source: cbufferSnapshot,
+      version: 6,
+    },
+  });
+  const cbufferResponse = getOkResponse<"getCompletions">(harness, 7);
+  assert(
+    cbufferResponse.items.some((item) => item.label === "tint"),
+    "annotated cbuffer fields should remain available in value completion",
+  );
+}
+
+async function testDeclarationHoverAndDefinitionPreferSelfSymbol(): Promise<void> {
+  const fileId = "Tests/DeclarationHoverSelf.hlsl";
+  const source = [
+    "float SharedName(float value) { return value; }",
+    "struct SharedName {",
+    "  float value;",
+    "};",
+    "float SharedBlock(float value) { return value; }",
+    "cbuffer SharedBlock {",
+    "  float4 tint;",
+    "};",
+  ].join("\n");
+  const harness = createHarness();
+
+  await send(harness.router, 1, "configureProject", createConfig({
+    files: [{ fileId, language: "hlsl", lineCount: source.split("\n").length }],
+  }));
+  await send(harness.router, 2, "openDocument", {
+    fileId,
+    language: "hlsl",
+    source,
+    version: 1,
+  });
+
+  const structLine = 2;
+  const structCol = (source.split("\n")[structLine - 1] || "").indexOf("SharedName") + 2;
+  const structHover = await provideHover(harness.store, fileId, { line: structLine, col: structCol });
+  const structMarkdown = structHover?.markdown.join("\n") || "";
+  assert(
+    structMarkdown.includes("Struct SharedName"),
+    "hover on a struct declaration name should prefer the declaration symbol itself",
+  );
+  assert(
+    !structMarkdown.includes("float SharedName("),
+    "hover on a struct declaration name should not fall through to a same-name function",
+  );
+  const structDefinitions = await provideDefinitions(harness.store, fileId, { line: structLine, col: structCol });
+  assert(
+    structDefinitions[0]?.fileId === fileId && structDefinitions[0]?.range.start.line === structLine,
+    "definition on a struct declaration name should resolve to the declaration itself",
+  );
+
+  const cbufferLine = 6;
+  const cbufferCol = (source.split("\n")[cbufferLine - 1] || "").indexOf("SharedBlock") + 2;
+  const cbufferHover = await provideHover(harness.store, fileId, { line: cbufferLine, col: cbufferCol });
+  const cbufferMarkdown = cbufferHover?.markdown.join("\n") || "";
+  assert(
+    cbufferMarkdown.includes("Constant buffer SharedBlock"),
+    "hover on a cbuffer declaration name should prefer the declaration symbol itself",
+  );
+  assert(
+    !cbufferMarkdown.includes("float SharedBlock("),
+    "hover on a cbuffer declaration name should not fall through to a same-name function",
+  );
+  const cbufferDefinitions = await provideDefinitions(harness.store, fileId, { line: cbufferLine, col: cbufferCol });
+  assert(
+    cbufferDefinitions[0]?.fileId === fileId && cbufferDefinitions[0]?.range.start.line === cbufferLine,
+    "definition on a cbuffer declaration name should resolve to the declaration itself",
   );
 }
 
@@ -1654,6 +1837,90 @@ async function testNestedAndUnresolvedMemberAccessCompletions(): Promise<void> {
   );
 }
 
+async function testEmbeddedShaderlabAnnotatedSymbolsParticipateInInteractiveFeatures(): Promise<void> {
+  const fileId = "Tests/EmbeddedStarter.shader";
+  const baseSource = [
+    "Shader \"Tests/EmbeddedStarter\" {",
+    "  SubShader {",
+    "    HLSLINCLUDE",
+    "    struct StarterVaryings {",
+    "      float4 positionCS : SV_POSITION;",
+    "      float2 uv : TEXCOORD0;",
+    "      half fogFactor : TEXCOORD4;",
+    "    };",
+    "    cbuffer StarterMaterial {",
+    "      float4 tint : packoffset(c0);",
+    "    };",
+    "    StarterVaryings BuildStarterVaryings(float2 inputUv : TEXCOORD1) {",
+    "      StarterVaryings output;",
+    "      return output;",
+    "    }",
+    "    float4 TestTint() : SV_Target {",
+    "      return tint;",
+    "    }",
+    "    ENDHLSL",
+    "  }",
+    "}",
+  ].join("\n");
+  const memberSnapshot = baseSource.replace("      return output;", "      return output.;");
+  const cbufferSnapshot = baseSource.replace("      return tint;", "      return ti;");
+  const harness = createHarness();
+
+  await send(harness.router, 1, "configureProject", createConfig({
+    files: [{ fileId, language: "shaderlab", lineCount: baseSource.split("\n").length }],
+  }));
+  await send(harness.router, 2, "openDocument", {
+    fileId,
+    language: "shaderlab",
+    source: baseSource,
+    version: 1,
+  });
+
+  const memberLine = 14;
+  await send(harness.router, 3, "getCompletions", {
+    fileId,
+    position: { line: memberLine, col: getColumnAfterFragment(memberSnapshot, memberLine, "output.") },
+    documentSnapshot: {
+      source: memberSnapshot,
+      version: 2,
+    },
+  });
+  const memberResponse = getOkResponse<"getCompletions">(harness, 3);
+  assert(
+    memberResponse.items.map((item) => item.label).join(",") === "positionCS,uv,fogFactor",
+    "annotated struct fields declared inside ShaderLab HLSLINCLUDE should participate in same-file member completion",
+  );
+
+  const cbufferLine = 17;
+  await send(harness.router, 4, "getCompletions", {
+    fileId,
+    position: { line: cbufferLine, col: getColumnAfterFragment(cbufferSnapshot, cbufferLine, "ti") },
+    documentSnapshot: {
+      source: cbufferSnapshot,
+      version: 3,
+    },
+  });
+  const cbufferResponse = getOkResponse<"getCompletions">(harness, 4);
+  assert(
+    cbufferResponse.items.some((item) => item.label === "tint"),
+    "annotated cbuffer fields declared inside ShaderLab HLSLINCLUDE should remain available in same-file value completion",
+  );
+
+  const declarationLine = 4;
+  const declarationCol = (baseSource.split("\n")[declarationLine - 1] || "").indexOf("StarterVaryings") + 2;
+  const declarationHover = await provideHover(harness.store, fileId, { line: declarationLine, col: declarationCol });
+  const declarationMarkdown = declarationHover?.markdown.join("\n") || "";
+  assert(
+    declarationMarkdown.includes("Struct StarterVaryings"),
+    "hover on a ShaderLab embedded struct declaration should prefer the declaration symbol itself",
+  );
+  const declarationDefinitions = await provideDefinitions(harness.store, fileId, { line: declarationLine, col: declarationCol });
+  assert(
+    declarationDefinitions[0]?.fileId === fileId && declarationDefinitions[0]?.range.start.line === declarationLine,
+    "definition on a ShaderLab embedded struct declaration should resolve to the declaration itself",
+  );
+}
+
 async function testCloseDocumentClearsQueuedResidue(): Promise<void> {
   const childFileId = "Tests/QueuedShared.hlsl";
   const parentFileId = "Tests/QueuedParent.hlsl";
@@ -1721,11 +1988,14 @@ async function main(): Promise<void> {
   await testDefinitionPrefersTypedOverloadWithImplicitPromotion();
   await testLightingPhysicallyBasedOverloadRegression();
   await testPrimaryTargetSelectionConsistency();
+  await testAnnotationSlotAndAnnotatedSymbolCompletions();
+  await testDeclarationHoverAndDefinitionPreferSelfSymbol();
   await testBridgeAncestorPrefixVisibility();
   await testMemberAccessCompletionsStayMemberOnly();
   await testNestedAndUnresolvedMemberAccessCompletions();
+  await testEmbeddedShaderlabAnnotatedSymbolsParticipateInInteractiveFeatures();
   await testCloseDocumentClearsQueuedResidue();
-  process.stdout.write("[check-ls-worker] ok scenarios=16\n");
+  process.stdout.write("[check-ls-worker] ok scenarios=19\n");
 }
 
 void main().catch((error) => {

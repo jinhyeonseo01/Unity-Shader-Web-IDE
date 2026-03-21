@@ -172,25 +172,39 @@ function parseStructLikeFieldStatement(statement: string): ParsedStructLikeField
   if (/^#/.test(trimmed)) return [];
   if (/^(if|for|while|switch|case|else|return|break|continue|discard|do)\b/i.test(trimmed)) return [];
   if (/^(struct|cbuffer|typedef|namespace)\b/i.test(trimmed)) return [];
-  if (/\(/.test(trimmed)) return [];
 
-  const fieldMatch = /^\s*(?:\[[^\]]+\]\s*)*([A-Za-z_][A-Za-z0-9_<>\[\]]*(?:\s+[A-Za-z_][A-Za-z0-9_<>\[\]]*)*)\s+(.+?)\s*;\s*$/
-    .exec(trimmed);
-  if (!fieldMatch) return [];
+  const noSemicolon = trimmed.endsWith(";") ? trimmed.slice(0, -1).trim() : trimmed;
+  if (!noSemicolon) return [];
 
-  const typeName = fieldMatch[1].trim();
-  const declarators = splitTopLevelCommaSegments(fieldMatch[2])
+  const declarators = splitTopLevelCommaSegments(noSemicolon)
     .map((segment) => segment.text.trim())
     .filter(Boolean);
-  if (!typeName || declarators.length === 0) return [];
+  if (declarators.length === 0) return [];
+
+  const firstSegment = declarators[0]
+    .replace(/\s*=\s*.+$/, "")
+    .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
+    .trim();
+  if (/[()]/.test(firstSegment)) return [];
+  const declMatch = /^\s*(.+?)\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])?\s*$/.exec(firstSegment);
+  if (!declMatch) return [];
+
+  const typeName = String(declMatch[1] || "").trim();
+  if (!typeName) return [];
 
   const parsed: ParsedStructLikeField[] = [];
-  for (const declaratorRaw of declarators) {
-    const declarator = declaratorRaw
-      .replace(/\s*=\s*.+$/, "")
-      .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
-      .trim();
-    const name = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(declarator)?.[1] || "";
+  for (let index = 0; index < declarators.length; index += 1) {
+    const declaratorRaw = declarators[index];
+    const name = index === 0
+      ? String(declMatch[2] || "").trim()
+      : (
+        /^([A-Za-z_][A-Za-z0-9_]*)/.exec(
+          declaratorRaw
+            .replace(/\s*=\s*.+$/, "")
+            .replace(/\s*:\s*[A-Za-z_][A-Za-z0-9_]*(?:\s*\([^)]*\))?\s*$/i, "")
+            .trim(),
+        )?.[1] || ""
+      );
     if (!name) continue;
     parsed.push({
       typeName,
