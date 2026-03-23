@@ -1,5 +1,35 @@
 # DECISIONS
 
+## 2026-03-23 - IDE embeds are code-only, readonly-by-default, and only `/ide/workspaces` may opt into editable mode
+
+- Status: Accepted
+- Context: the new embed feature needs to let users paste the IDE code surface into other sites without exposing the full workbench chrome or inventing a second sharing backend. At the same time, generated viewer files and virtual workspaces do not have the same editability or persistence guarantees, so one symmetric embed policy across every `/ide*` page would either leak too much UI or imply editing support where it is not actually owned.
+- Decision:
+  - expose embed entry through the public query contract:
+    - `embed=code`
+    - `embedMode=readonly|editable`
+    - optional `startLine` / `endLine` for selection-based code-range embeds
+  - keep copied toolbar snippets readonly by default and emit them as ready-to-paste `<iframe>` HTML rather than plain URLs
+  - when the Monaco editor has a non-empty selection, `Copy Embed` should derive `startLine` / `endLine` from that selection instead of always copying only the broader file-level view
+  - scope the embed shell to the code surface only:
+    - hide topbar, feature nav, files/outline, toolbar, tab strip, footer, and non-code pages when `embed=code`
+    - ignore embed mode for `index`, `graph`, and `docs` instead of mutating those routes into a partial-code shell
+    - if `startLine` and `endLine` are present, clamp them to the current model and hide lines outside that span so the iframe shows only the requested code block
+  - let generated viewer `/ide/` embeds stay readonly even if `embedMode=editable` is requested
+  - honor `embedMode=editable` only on `/ide/workspaces`, where the active code surface is backed by the user's own virtual workspace state
+  - reuse the existing deep-link/share payload rules:
+    - generated viewer embeds keep `file/line/col`
+    - workspace embeds keep the compressed `svws` snapshot plus active file state
+  - keep oversized workspace embeds copyable, but surface a soft `Export ZIP` recommendation once the iframe string exceeds `7000` characters
+  - resolve embed state during SSR and emit it on the root dataset so iframe entry does not flash the full IDE shell before hydration
+- Consequences:
+  - the public embed contract stays small and explicit instead of introducing a second saved-share backend
+  - copied snippets are predictable and safe to paste because they always start readonly
+  - `/ide/workspaces` remains the only route where embed editing is meaningful, while generated viewer embeds keep the stronger readonly guarantee
+  - non-code pages and code-less states such as `Quick Start` or empty workspaces do not pretend to support embeddable code, so the UI must keep `Copy Embed` disabled there with localized guidance
+  - deployment/header policy still needs separate verification if any environment blocks iframe rendering through framing headers
+
+
 ## 2026-03-21 - Embedded ShaderLab HLSL keeps the same annotated-declaration interactive contract as standalone `.hlsl`
 
 - Status: Accepted

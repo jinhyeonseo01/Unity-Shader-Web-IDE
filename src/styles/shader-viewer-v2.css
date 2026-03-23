@@ -172,6 +172,36 @@
     grid-template-rows: auto 0 minmax(0, 1fr) auto;
   }
 
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-topbar,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-feature-nav,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-files,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-outline,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-toolbar,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-tabs,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-footer {
+    display: none !important;
+  }
+
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-main {
+    grid-template-areas: "workbench";
+    grid-template-rows: minmax(0, 1fr);
+    border-left: 0;
+    border-top: 0;
+  }
+
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-workbench,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-pages,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-page.is-active,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-code-page,
+  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-editor-wrap {
+    min-height: 0;
+    height: 100%;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-panel {
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr);

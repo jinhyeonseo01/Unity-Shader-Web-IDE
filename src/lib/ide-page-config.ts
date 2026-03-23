@@ -8,11 +8,29 @@ import {
 
 export type IdeLocale = "ko" | "en" | "zh" | "ja";
 export type IdeWorkbenchPage = "code" | "edit" | "index" | "graph" | "docs";
+export type IdeEmbedSurface = "none" | "code";
+export type IdeEmbedMode = "readonly" | "editable";
+export type IdeEmbedLineRange = {
+  startLine: number;
+  endLine: number;
+};
+export type IdeEmbedState = {
+  surface: IdeEmbedSurface;
+  mode: IdeEmbedMode;
+};
+
+type SearchParamsLike = {
+  get: (name: string) => string | null;
+};
 
 type IdePageRouteMap = Record<IdeLocale, Record<IdeWorkbenchPage, string>>;
 
 export const IDE_LOCALE_ORDER: IdeLocale[] = ["ko", "en", "zh", "ja"];
 export const IDE_DEFAULT_LOCALE: IdeLocale = "ko";
+export const IDE_EMBED_SURFACE_QUERY_PARAM = "embed";
+export const IDE_EMBED_MODE_QUERY_PARAM = "embedMode";
+export const IDE_EMBED_START_LINE_QUERY_PARAM = "startLine";
+export const IDE_EMBED_END_LINE_QUERY_PARAM = "endLine";
 
 // Keep IDE top-nav routing in one place so every locale/page stays in sync.
 export const IDE_PAGE_ROUTES: IdePageRouteMap = {
@@ -49,6 +67,8 @@ export const IDE_PAGE_ROUTES: IdePageRouteMap = {
 export type IdeRootDataset = {
   locale: IdeLocale;
   workbenchPage: IdeWorkbenchPage;
+  embedSurface: IdeEmbedSurface;
+  embedMode: IdeEmbedMode;
   routeKoCode: string;
   routeKoEdit: string;
   routeKoIndex: string;
@@ -87,10 +107,61 @@ export function getIdeOgLocale(locale: IdeLocale): string {
   return getOgLocaleByLocale(locale);
 }
 
-export function buildIdeRootDataset(locale: IdeLocale, workbenchPage: IdeWorkbenchPage): IdeRootDataset {
+export function normalizeIdeEmbedSurface(value: string | null | undefined): IdeEmbedSurface {
+  return value === "code" ? "code" : "none";
+}
+
+export function normalizeIdeEmbedMode(value: string | null | undefined): IdeEmbedMode {
+  return value === "editable" ? "editable" : "readonly";
+}
+
+function parsePositiveInt(value: string | null | undefined): number | null {
+  const parsed = Number.parseInt(String(value || "").trim(), 10);
+  if (!Number.isFinite(parsed) || parsed < 1) return null;
+  return parsed;
+}
+
+export function normalizeIdeEmbedLineRange(
+  startValue: string | null | undefined,
+  endValue: string | null | undefined,
+): IdeEmbedLineRange | null {
+  const startLine = parsePositiveInt(startValue);
+  const endLine = parsePositiveInt(endValue);
+  if (!startLine || !endLine) return null;
+  return {
+    startLine: Math.min(startLine, endLine),
+    endLine: Math.max(startLine, endLine),
+  };
+}
+
+export function resolveIdeEmbedState(
+  workbenchPage: IdeWorkbenchPage,
+  searchParams: SearchParamsLike,
+): IdeEmbedState {
+  const requestedSurface = normalizeIdeEmbedSurface(searchParams.get(IDE_EMBED_SURFACE_QUERY_PARAM));
+  if (requestedSurface !== "code") {
+    return { surface: "none", mode: "readonly" };
+  }
+  if (workbenchPage !== "code" && workbenchPage !== "edit") {
+    return { surface: "none", mode: "readonly" };
+  }
+  const requestedMode = normalizeIdeEmbedMode(searchParams.get(IDE_EMBED_MODE_QUERY_PARAM));
+  return {
+    surface: "code",
+    mode: workbenchPage === "edit" ? requestedMode : "readonly",
+  };
+}
+
+export function buildIdeRootDataset(
+  locale: IdeLocale,
+  workbenchPage: IdeWorkbenchPage,
+  embedState: IdeEmbedState = { surface: "none", mode: "readonly" },
+): IdeRootDataset {
   return {
     locale,
     workbenchPage,
+    embedSurface: embedState.surface,
+    embedMode: embedState.mode,
     routeKoCode: IDE_PAGE_ROUTES.ko.code,
     routeKoEdit: IDE_PAGE_ROUTES.ko.edit,
     routeKoIndex: IDE_PAGE_ROUTES.ko.index,

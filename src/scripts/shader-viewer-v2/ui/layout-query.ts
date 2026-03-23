@@ -64,6 +64,7 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     modeSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-mode-select]")!,
     exportButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-export]")!,
     shareButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-share]")!,
+    embedButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-embed]")!,
     highlightSettingsButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-button]")!,
     highlightSettingsPopoverEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-popover]")!,
     highlightSettingsCloseEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-close]")!,

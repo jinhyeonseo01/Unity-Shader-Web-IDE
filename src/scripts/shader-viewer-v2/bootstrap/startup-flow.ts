@@ -56,7 +56,7 @@ export async function runBootstrapStartupFlow(
     const restored = workbenchController.applyWorkspaceSharePayload(routing.deepLink.workspacePayload);
     if (restored.restored) {
       state.workbenchState.activePageId = "edit";
-      state.uiState.isEditable = true;
+      state.uiState.isEditable = state.embedSurface !== "code" || state.embedMode === "editable";
       if (!preferredDeepLinkFileId && restored.preferredFileId) {
         preferredDeepLinkFileId = restored.preferredFileId;
       }
@@ -71,6 +71,13 @@ export async function runBootstrapStartupFlow(
   } else if (routing.deepLink.pageId) {
     state.workbenchState.activePageId = routing.deepLink.pageId;
   }
+  if (
+    state.embedSurface === "code"
+    && state.workbenchState.activePageId !== "code"
+    && state.workbenchState.activePageId !== "edit"
+  ) {
+    state.workbenchState.activePageId = routing.routePageId === "edit" ? "edit" : "code";
+  }
   workbenchController.syncActivePageRoutePath();
   traceRuntime("bootstrap", "active-page-route-synced", {
     activePageId: state.workbenchState.activePageId,
@@ -81,6 +88,7 @@ export async function runBootstrapStartupFlow(
   const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId
     || !!routing.deepLink.line
     || !!routing.deepLink.col
+    || !!routing.deepLink.embedLineRange
     || !!routing.deepLink.workspacePayload
     || !!routing.deepLinkHelpDocId;
   if (!hasExplicitDeepLinkLocation) {
@@ -117,7 +125,8 @@ export async function runBootstrapStartupFlow(
   }
   const hasExplicitLocationRequest = !!preferredDeepLinkFileId
     || !!routing.deepLink.line
-    || !!routing.deepLink.col;
+    || !!routing.deepLink.col
+    || !!routing.deepLink.embedLineRange;
   const preferredTabFileId = state.workbenchState.activeTabFileId && state.documentState.filesById.has(state.workbenchState.activeTabFileId)
     ? state.workbenchState.activeTabFileId
     : (state.workbenchState.openTabFileIds.find((fileId) => state.documentState.filesById.has(fileId)) || null);
@@ -131,6 +140,7 @@ export async function runBootstrapStartupFlow(
       initialFileId,
       deepLinkLine: routing.deepLink.line,
       deepLinkCol: routing.deepLink.col,
+      deepLinkEmbedLineRange: routing.deepLink.embedLineRange,
     });
     await editorDocumentController.openFile(initialFileId, routing.deepLink.line || undefined, routing.deepLink.col || undefined);
     editorDocumentController.applyAllKnownDiagnostics();

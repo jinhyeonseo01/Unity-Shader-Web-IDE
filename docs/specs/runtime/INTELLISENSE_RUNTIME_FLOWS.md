@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 Runtime Flows
 description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
-updated: 2026-03-14
-spec_version: 5
+updated: 2026-03-23
+spec_version: 7
 ---
 
 # Shader Viewer V2 Runtime Flows
@@ -41,15 +41,21 @@ flowchart LR
 
 1. `bootstrap.ts` resolves routing, persisted settings, preloaded help payload, and runtime state, then instantiates the controller graph.
 2. `startup-flow.ts` initializes workers, refreshes the topbar counter, primes independent graph recent-history state, restores deep-link/workspace/session state, and syncs the active workbench page before any initial file open.
-3. After route/session resolution, startup rebuilds the include graph, registers worker listeners, configures empty-project state, and registers Monaco/provider/runtime surfaces.
-4. The startup helper resolves the initial target from deep link or restored tabs:
+3. Server HTML already normalizes iframe-embed intent before bootstrap through root datasets:
+   - `data-svv2-embed-surface`
+   - `data-svv2-embed-mode`
+   - `data-initial-editable`
+   - this keeps readonly/editable iframe entry from flashing the full IDE chrome or the wrong initial editor mode before runtime page-state logic runs
+4. After route/session resolution, startup rebuilds the include graph, registers worker listeners, configures empty-project state, and registers Monaco/provider/runtime surfaces.
+5. The startup helper resolves the initial target from deep link or restored tabs:
    - if a file is selected, it calls `editorDocumentController.openFile(...)`
    - otherwise the `code` page falls back to Quick Start and non-code pages stay page-only
-5. Background project-symbol hydration is scheduled last so boot finishes before the longer symbol-loading flow begins.
-6. That hydration path is still the background project-symbol upgrade for the active file:
+6. If embed mode is active, startup clamps any non-code `page` deep-link override back to the route-owned `code` / `edit` surface so the code-only iframe shell never lands on a hidden `index` / `graph` / `docs` page.
+7. Background project-symbol hydration is scheduled last so boot finishes before the longer symbol-loading flow begins.
+8. That hydration path is still the background project-symbol upgrade for the active file:
    - it should surface through the preset-backed loading popup task stack as a `project-symbols` card
    - the card copy should describe symbol-cache / index hydration itself, while current-file highlight convergence stays on separate `preprocess-analysis` cards
-7. When hydration/configure installs a new semantic project snapshot:
+9. When hydration/configure installs a new semantic project snapshot:
    - the main thread records a new installed `projectSemanticSnapshotId`
    - internal `configureProject` calls carry that installed snapshot id into the worker
    - worker-owned diagnostics/semantic freshness now keys off the installed snapshot instead of treating hydration start as an immediate semantic invalidation event
@@ -60,8 +66,14 @@ Startup restore rules:
   - `file`
   - `line`
   - `col`
+  - `startLine` / `endLine`
   - workspace share payload
   - explicit help-doc query
+- Embed restore rules are still page-owned, not query-owned:
+  - `embed=code` is ignored on route-owned `index` / `graph` / `docs`
+  - `embedMode=editable` only survives on route-owned `edit`
+  - copied embeds default back to readonly even on Workspaces
+  - when both `startLine` and `endLine` exist under `embed=code`, startup preserves that range as part of the active embed state instead of letting recent-history/session restore replace it
 - Graph recent history is seeded independently of that current-page decision:
   - graph root
   - graph overlay settings snapshot
@@ -88,17 +100,21 @@ Startup restore rules:
 1. `editor-document-controller.openFile(...)` captures current cursor state, closes transient popovers, and detaches the previous file's visible preprocess/semantic owner before switching models.
 2. `model-lifecycle-controller.ensureModel(...)` creates or recovers the canonical live Monaco model before the active file id changes.
 3. The editor switches to the model immediately; cursor/view restoration, outline fetch, tab/workbench activation, status text, and diagnostics then run against the already-visible model.
-4. `model-lifecycle-controller` listeners are bookkeeping-only:
+4. If code-only embed range mode is active (`embed=code&startLine=...&endLine=...`), the document controller clamps the requested line span to the current model and hides lines outside that range before the final reveal/position pass.
+5. Range-only embed mode is selection-driven on copy:
+   - `Copy Embed` uses the current non-empty Monaco selection to derive `startLine` / `endLine`
+   - without a non-empty selection it falls back to the broader file-level embed and keeps ordinary caret-based `line` / `col`
+6. `model-lifecycle-controller` listeners are bookkeeping-only:
    - track the canonical model
    - update `currentFileId`
    - refresh status/nav metadata
    - they do not own visible highlight/preprocess activation
-5. `preprocess-analysis-controller.handleActiveFileChanged(...)` refreshes bridge state and activates the new visible-file presentation path.
-6. If the old file still had reusable semantic/preprocess work in flight, that work may continue as background continuation:
+7. `preprocess-analysis-controller.handleActiveFileChanged(...)` refreshes bridge state and activates the new visible-file presentation path.
+8. If the old file still had reusable semantic/preprocess work in flight, that work may continue as background continuation:
    - the new file must not wait for it
    - the old file's later completion must not repaint the new current surface
    - only still-pending semantic requests may be demoted to background continuation; already settled requests must be cleared instead of being revived as popup-only background work
-7. Open-first is normative: file visibility and reading/scrolling must not wait for precise preprocess warm-up.
+9. Open-first is normative: file visibility and reading/scrolling must not wait for precise preprocess warm-up.
 
 ### 5.2 Live Document Update
 

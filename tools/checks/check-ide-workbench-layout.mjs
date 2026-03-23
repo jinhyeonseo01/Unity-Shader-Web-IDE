@@ -16,9 +16,28 @@ async function main() {
   const repoRoot = resolveRepoRootFromTool(import.meta.url);
 
   const cssPath = path.join(repoRoot, "src", "styles", "shader-viewer-v2.css");
+  const ideLayoutPath = path.join(repoRoot, "src", "layouts", "IdeLayout.astro");
+  const idePageConfigPath = path.join(repoRoot, "src", "lib", "ide-page-config.ts");
   const layoutFacadePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
   const layoutMarkupPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout-markup.ts");
   const layoutQueryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout-query.ts");
+  const layoutTypesPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout-types.ts");
+  const editorDocumentControllerPath = path.join(
+    repoRoot,
+    "src",
+    "scripts",
+    "shader-viewer-v2",
+    "bootstrap",
+    "editor-document-controller.ts",
+  );
+  const workbenchPagesActionsPath = path.join(
+    repoRoot,
+    "src",
+    "scripts",
+    "shader-viewer-v2",
+    "bootstrap",
+    "workbench-pages-actions.ts",
+  );
   const workbenchPagesSurfacePath = path.join(
     repoRoot,
     "src",
@@ -36,11 +55,28 @@ async function main() {
     "workbench-state.ts",
   );
 
-  const [cssSource, layoutFacadeSource, layoutMarkupSource, layoutQuerySource, workbenchPagesSurfaceSource, workbenchStateSource] = await Promise.all([
+  const [
+    cssSource,
+    ideLayoutSource,
+    idePageConfigSource,
+    layoutFacadeSource,
+    layoutMarkupSource,
+    layoutQuerySource,
+    layoutTypesSource,
+    editorDocumentControllerSource,
+    workbenchPagesActionsSource,
+    workbenchPagesSurfaceSource,
+    workbenchStateSource,
+  ] = await Promise.all([
     readUtf8(cssPath),
+    readUtf8(ideLayoutPath),
+    readUtf8(idePageConfigPath),
     readUtf8(layoutFacadePath),
     readUtf8(layoutMarkupPath),
     readUtf8(layoutQueryPath),
+    readUtf8(layoutTypesPath),
+    readUtf8(editorDocumentControllerPath),
+    readUtf8(workbenchPagesActionsPath),
     readUtf8(workbenchPagesSurfacePath),
     readUtf8(workbenchStatePath),
   ]);
@@ -72,8 +108,43 @@ async function main() {
     "layout-query.ts must bind mainEl",
   );
   assert(
+    /data-svv2-embed/m.test(layoutMarkupSource)
+      && /embedButtonEl:\s*root\.querySelector<HTMLButtonElement>\("\[data-svv2-embed\]"\)!/m.test(layoutQuerySource)
+      && /embedButtonEl:\s*HTMLButtonElement;/m.test(layoutTypesSource),
+    "layout embed button contract must exist across markup, query, and layout types",
+  );
+  assert(
     /renderViewerV2LayoutMarkup\(/m.test(layoutFacadeSource) && /queryViewerV2Layout\(/m.test(layoutFacadeSource),
     "layout.ts must remain a thin facade over layout-markup/layout-query",
+  );
+  assert(
+    /data-svv2-embed-surface=/m.test(ideLayoutSource)
+      && /data-svv2-embed-mode=/m.test(ideLayoutSource)
+      && /data-initial-editable=\{effectiveInitialEditable \? "true" : "false"\}/m.test(ideLayoutSource),
+    "IdeLayout.astro must normalize embed datasets and effective initial editability at server render time",
+  );
+  assert(
+    /IDE_EMBED_START_LINE_QUERY_PARAM/m.test(idePageConfigSource)
+      && /IDE_EMBED_END_LINE_QUERY_PARAM/m.test(idePageConfigSource)
+      && /normalizeIdeEmbedLineRange/m.test(idePageConfigSource),
+    "ide-page-config.ts must define and normalize embed line-range query params",
+  );
+  assert(
+    /data-svv2-embed-surface="code"/m.test(cssSource)
+      && /\.shader-viewer-v2-topbar,\s*[\s\S]*\.shader-viewer-v2-footer\s*{\s*display:\s*none !important;/m.test(cssSource),
+    "embed shell CSS must hide non-code chrome when code-only embed mode is active",
+  );
+  assert(
+    /resolveSelectedEmbedLineRange/m.test(workbenchPagesActionsSource)
+      && /IDE_EMBED_START_LINE_QUERY_PARAM/m.test(workbenchPagesActionsSource)
+      && /IDE_EMBED_END_LINE_QUERY_PARAM/m.test(workbenchPagesActionsSource),
+    "workbench-pages-actions.ts must derive selection-based embed line ranges and serialize them into embed URLs",
+  );
+  assert(
+    /setHiddenAreas/m.test(editorDocumentControllerSource)
+      && /resolveEmbedLineRangeForModel/m.test(editorDocumentControllerSource)
+      && /applyEmbedLineRangeForModel/m.test(editorDocumentControllerSource),
+    "editor-document-controller.ts must apply code-only embed line ranges by hiding lines outside the requested span",
   );
 
   assert(

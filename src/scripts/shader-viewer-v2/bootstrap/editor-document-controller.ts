@@ -417,13 +417,86 @@ export function createEditorDocumentController(
     await navigateToEntry(target, { trackHistory: false, clearForward: false });
   }
 
+  function setEditorHiddenAreas(
+    ranges: Array<{
+      startLineNumber: number;
+      startColumn: number;
+      endLineNumber: number;
+      endColumn: number;
+    }>,
+  ): void {
+    if (typeof state.editor.setHiddenAreas !== "function") {
+      return;
+    }
+    state.editor.setHiddenAreas(ranges, "svv2-embed-line-range");
+  }
+
+  function resolveEmbedLineRangeForModel(
+    model: MonacoLike["editor"]["ITextModel"],
+  ): { startLine: number; endLine: number } | null {
+    if (state.embedSurface !== "code" || !state.embedLineRange) {
+      return null;
+    }
+    const maxLine = Math.max(1, model.getLineCount());
+    const startLine = Math.max(1, Math.min(state.embedLineRange.startLine, maxLine));
+    const endLine = Math.max(startLine, Math.min(state.embedLineRange.endLine, maxLine));
+    return { startLine, endLine };
+  }
+
+  function applyEmbedLineRangeForModel(
+    model: MonacoLike["editor"]["ITextModel"],
+  ): { startLine: number; endLine: number } | null {
+    const range = resolveEmbedLineRangeForModel(model);
+    if (!range) {
+      setEditorHiddenAreas([]);
+      return null;
+    }
+    const hiddenAreas: Array<{
+      startLineNumber: number;
+      startColumn: number;
+      endLineNumber: number;
+      endColumn: number;
+    }> = [];
+    if (range.startLine > 1) {
+      hiddenAreas.push({
+        startLineNumber: 1,
+        startColumn: 1,
+        endLineNumber: range.startLine - 1,
+        endColumn: model.getLineMaxColumn(range.startLine - 1),
+      });
+    }
+    const lineCount = Math.max(1, model.getLineCount());
+    if (range.endLine < lineCount) {
+      hiddenAreas.push({
+        startLineNumber: range.endLine + 1,
+        startColumn: 1,
+        endLineNumber: lineCount,
+        endColumn: model.getLineMaxColumn(lineCount),
+      });
+    }
+    setEditorHiddenAreas(hiddenAreas);
+    return range;
+  }
+
   function focusEditorPosition(
     model: MonacoLike["editor"]["ITextModel"],
     line: number,
     col: number,
   ): { line: number; col: number } {
-    const target = clampEditorPositionForModel(model, line, col);
-    state.editor.revealPositionInCenter(target);
+    const rawTarget = clampEditorPositionForModel(model, line, col);
+    const embedLineRange = applyEmbedLineRangeForModel(model);
+    const target = embedLineRange
+      ? clampEditorPositionForModel(
+          model,
+          Math.min(Math.max(rawTarget.lineNumber, embedLineRange.startLine), embedLineRange.endLine),
+          rawTarget.column,
+        )
+      : rawTarget;
+    if (embedLineRange && typeof state.editor.revealLinesInCenter === "function") {
+      state.editor.revealLinesInCenter(embedLineRange.startLine, embedLineRange.endLine);
+    } else {
+      state.editor.revealPositionInCenter(target);
+    }
     state.editor.setPosition(target);
     state.editor.setSelection({
       startLineNumber: target.lineNumber,
@@ -436,7 +509,11 @@ export function createEditorDocumentController(
     window.requestAnimationFrame(() => {
       const currentModel = state.editor.getModel();
       if (!currentModel || currentModel !== model) return;
-      state.editor.revealPositionInCenter(target);
+      if (embedLineRange && typeof state.editor.revealLinesInCenter === "function") {
+        state.editor.revealLinesInCenter(embedLineRange.startLine, embedLineRange.endLine);
+      } else {
+        state.editor.revealPositionInCenter(target);
+      }
       state.editor.setPosition(target);
       state.editor.setSelection({
         startLineNumber: target.lineNumber,
@@ -454,6 +531,7 @@ export function createEditorDocumentController(
       fileId,
       focusLine: focusLine ?? null,
       focusCol: focusCol ?? null,
+      embedLineRange: state.embedSurface === "code" ? state.embedLineRange : null,
       previousFileId: state.documentState.currentFileId,
     });
     deps.workbench.captureActiveEditorCursor();

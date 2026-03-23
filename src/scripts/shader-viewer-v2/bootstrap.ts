@@ -576,6 +576,14 @@ function syncProjectSymbolUiState(state: RuntimeState): void {
   requireWorkbenchController(state).syncProjectSymbolUiState();
 }
 
+function parseEmbedSurfaceDataset(value: string | undefined): "none" | "code" {
+  return value === "code" ? "code" : "none";
+}
+
+function parseEmbedModeDataset(value: string | undefined): "readonly" | "editable" {
+  return value === "editable" ? "editable" : "readonly";
+}
+
 async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "mount-start");
   const versionDir = root.dataset.viewerVersion;
@@ -583,12 +591,17 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     throw new Error("Missing data-viewer-version for viewer-v2 root.");
   }
   const routing = await resolveBootstrapRouting(root);
+  const embedSurface = parseEmbedSurfaceDataset(root.dataset.svv2EmbedSurface);
+  const embedMode = parseEmbedModeDataset(root.dataset.svv2EmbedMode);
   traceRuntime("bootstrap", "routing-resolved", {
     locale: routing.locale,
     routePageId: routing.routePageId,
     deepLinkPageId: routing.deepLink.pageId,
     deepLinkFileId: routing.deepLink.fileId,
     activeHelpDocId: routing.activeHelpDocId,
+    embedSurface,
+    embedMode,
+    embedLineRange: routing.deepLink.embedLineRange,
   });
   root.setAttribute("data-svv2-locale", routing.locale);
   root.setAttribute("data-svv2-version-dir", versionDir);
@@ -644,6 +657,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     monaco,
     editor,
     locale: routing.locale,
+    embedSurface,
+    embedMode,
+    embedLineRange: routing.deepLink.embedLineRange,
     localeRoutes: routing.localeRoutes,
     workbenchPageRoutes: routing.workbenchPageRoutes,
     helpCatalog: routing.helpCatalog,

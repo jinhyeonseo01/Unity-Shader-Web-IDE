@@ -63,6 +63,7 @@ export type {
   VisibleSemanticTokenRequestState,
   VisiblePreprocessPresentationStage,
   VisiblePreprocessPresentationState,
+  ViewerV2EmbedLineRange,
   ViewerV2LocaleRouteMap,
   ViewerV2NavigationEntry,
 } from "./runtime-state-types";
@@ -89,15 +90,15 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
   workbenchState.activePageId = args.routePageId;
   const uiState = createInitialUiState(args.root);
   const virtualWorkspace = createInitialVirtualWorkspaceState(args.manifest.versionDir);
-  if (args.routePageId === "edit") {
-    uiState.isEditable = true;
-  }
 
   return {
     root: args.root,
     monaco: args.monaco,
     editor: args.editor,
     locale: args.locale,
+    embedSurface: args.embedSurface,
+    embedMode: args.embedMode,
+    embedLineRange: args.embedLineRange,
     localeRoutes: args.localeRoutes,
     workbenchPageRoutes: args.workbenchPageRoutes,
     helpCatalog: args.helpCatalog,

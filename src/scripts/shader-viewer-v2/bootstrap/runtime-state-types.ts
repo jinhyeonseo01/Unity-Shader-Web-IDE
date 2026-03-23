@@ -115,6 +115,12 @@ export type VisibleConvergenceStageId =
   | "semantic-ready";
 export type ProjectSnapshotId = string;
 export type SemanticEnvironmentFlavor = "provisional" | "stable";
+export type ViewerV2EmbedSurface = "none" | "code";
+export type ViewerV2EmbedMode = "readonly" | "editable";
+export type ViewerV2EmbedLineRange = {
+  startLine: number;
+  endLine: number;
+};
 
 export type DocumentSignature = {
   fileId: string;
@@ -297,6 +303,9 @@ export type RuntimeState = {
   monaco: MonacoLike;
   editor: any;
   locale: ViewerV2Locale;
+  embedSurface: ViewerV2EmbedSurface;
+  embedMode: ViewerV2EmbedMode;
+  embedLineRange: ViewerV2EmbedLineRange | null;
   localeRoutes: ViewerV2LocaleRouteMap;
   workbenchPageRoutes: Record<ViewerV2WorkbenchPageId, string>;
   helpCatalog: ViewerHelpCatalog;
@@ -431,6 +440,9 @@ export type CreateRuntimeStateArgs = {
   monaco: MonacoLike;
   editor: any;
   locale: ViewerV2Locale;
+  embedSurface: ViewerV2EmbedSurface;
+  embedMode: ViewerV2EmbedMode;
+  embedLineRange: ViewerV2EmbedLineRange | null;
   localeRoutes: ViewerV2LocaleRouteMap;
   workbenchPageRoutes: Record<ViewerV2WorkbenchPageId, string>;
   helpCatalog: ViewerHelpCatalog;

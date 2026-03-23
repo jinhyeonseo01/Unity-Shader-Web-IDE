@@ -164,6 +164,7 @@ export function renderViewerV2LayoutMarkup(
             </select>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-export>${text("layout.toolbar.export")}</button>
             <button type="button" class="shader-viewer-v2-btn" data-svv2-share>${text("layout.toolbar.share")}</button>
+            <button type="button" class="shader-viewer-v2-btn" data-svv2-embed>${text("layout.toolbar.embed")}</button>
           </div>
           <div class="shader-viewer-v2-toolbar-right">
             <span class="shader-viewer-v2-symbol-load-indicator" data-svv2-symbol-load hidden>

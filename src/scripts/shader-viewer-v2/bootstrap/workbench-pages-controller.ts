@@ -69,6 +69,7 @@ export type WorkbenchPagesController = {
   closeFileTab: (fileId: string) => Promise<void>;
   closeAllFileTabs: () => Promise<void>;
   applyWorkbenchPageState: () => void;
+  syncToolbarTransferButtons: () => void;
   syncProjectSymbolUiState: () => void;
   focusFilesSearch: () => void;
   activateWorkspacePageForEditing: (fileId?: string) => boolean;
@@ -139,6 +140,7 @@ export function createWorkbenchPagesController(
     closeFileTab: (fileId) => actions.closeFileTab(fileId),
     closeAllFileTabs: () => actions.closeAllFileTabs(),
     applyWorkbenchPageState: () => surface.applyWorkbenchPageState(),
+    syncToolbarTransferButtons: () => surface.syncToolbarTransferButtons(),
     syncProjectSymbolUiState: () => surface.syncProjectSymbolUiState(),
     focusFilesSearch: () => actions.focusFilesSearch(),
     activateWorkspacePageForEditing: (fileId) => actions.activateWorkspacePageForEditing(fileId),

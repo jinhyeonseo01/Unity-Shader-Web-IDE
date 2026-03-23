@@ -45,6 +45,30 @@
 
 ## Deferred Backlog
 
+### 2026-03-23 - Verify production framing headers for cross-site IDE embeds
+
+- Priority: `P2_LATER`
+- What remains:
+  - Confirm the deployed site does not send `X-Frame-Options` or `Content-Security-Policy frame-ancestors` rules that would block the new cross-site iframe embed flow.
+  - If any environment still blocks framing, align hosting/runtime headers with the public `embed=code` contract instead of relying on local assumptions alone.
+- Why deferred:
+  - The implementation landed entirely inside the existing IDE/runtime shell and local build/check flows passed, so header policy verification is now an environment rollout task rather than a repo-code blocker.
+  - No repo-local CSP or frame-blocking contract was intentionally changed in this tranche.
+- Objective:
+  - Make sure copied embed snippets work on real external hosts, not only in local or header-neutral environments.
+- Relevant context:
+  - `src/layouts/IdeLayout.astro`
+  - `src/lib/ide-page-config.ts`
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`
+- Current status:
+  - `Copy Embed` now emits readonly iframe HTML for code/workspace surfaces and the code-only embed shell is implemented.
+  - Automated repo checks passed, but no production-host framing validation was run in this tranche.
+- Open questions:
+  - Do all deployed environments already permit same-origin and cross-site iframe rendering for `/ide*`?
+  - If not, should framing policy be opened for the full `/ide*` family or narrowed to the `embed=code` surface only?
+- Most natural next step:
+  - Verify headers on the deployed site and adjust hosting policy only if framing is currently blocked.
+
 ### 2026-03-11 - Consider post-hardening symbol-identity cleanup beyond schema-4.0 compatibility
 
 - Priority: `P2_LATER`
@@ -127,6 +151,25 @@
   - Capture a few real traces on worst-case files in precise mode and decide whether this remains a theoretical gap or a user-visible one.
 
 ## Completed
+
+### 2026-03-23 - Added code-surface `Copy Embed` iframe support for `/ide` and `/ide/workspaces`
+
+- Landed fix:
+  - the workbench toolbar now renders `Copy Embed` immediately to the right of `Copy Link`, and the button copies a ready-to-paste `<iframe>` snippet instead of a plain URL
+  - copied embed URLs now use the public query contract `embed=code&embedMode=readonly`
+  - when the Monaco editor has a non-empty selection, copied embeds now also include `startLine` / `endLine` so only that selected line span is rendered inside the iframe
+  - generated viewer code embeds preserve current `file/line/col` deep links, while workspace embeds reuse the existing compressed `svws` snapshot plus active virtual file state
+  - embed entry is now resolved during SSR and emitted on the root dataset so first load does not flash the full IDE chrome before collapsing to the code-only shell
+  - `embed=code` now hides shell chrome and non-code surfaces so only the Monaco code plane remains, and optional embed line ranges now hide lines outside the requested span
+  - `embedMode=editable` is supported only on `/ide/workspaces`; generated viewer `/ide/` embeds stay readonly even if the query override is present
+  - `Quick Start`, empty workspaces, and `index/graph/docs` now keep `Copy Embed` disabled with localized tooltip/status guidance
+  - workspace iframe strings longer than `7000` characters still copy successfully, but now surface a soft `Export ZIP` recommendation
+  - runtime specs, localized IDE help docs, and the workbench layout check were aligned to the new embed contract
+- Validation:
+  - `node tools/checks/check-ide-workbench-layout.mjs`
+  - `pnpm check:intellisense-v2`
+  - `pnpm exec astro check`
+  - `pnpm build`
 
 ### 2026-03-21 - Fixed annotated declaration completion/hover parity between standalone `.hlsl` and embedded ShaderLab HLSL
 

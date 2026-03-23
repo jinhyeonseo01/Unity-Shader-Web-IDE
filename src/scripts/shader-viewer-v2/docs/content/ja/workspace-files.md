@@ -14,14 +14,14 @@ Workspaces はブラウザ内に **仮想 `Assets/` プロジェクトツリー*
 
 - workspace のフォルダ/ファイル/内容はブラウザストレージ（LocalStorage）に保存されます。
 - 開いているタブやカーソル位置などの UI 状態はセッションスナップショット（SessionStorage）として保存されます。
-- サイトデータを消すと両方消えます。重要な状態は `Export ZIP` か `Copy Link` で残してください。
+- サイトデータを消すと両方消えます。重要な状態は `Export ZIP`、`Copy Link`、`Copy Embed` で残してください。
 
 ## 開始手順
 
 1. 上部タブから **Workspaces** を開きます。
 2. 左側 Files パネルの `New Folder` / `New File` で作成します。
 3. 編集前にモードが `Edit` になっているか確認します（`View` の場合は編集できません）。
-4. 共有/保管が必要なら `Export ZIP` または `Copy Link` を使います。
+4. 共有/保管が必要なら `Export ZIP`、`Copy Link`、`Copy Embed` を使います。
 
 ## 作成できる拡張子（対応一覧）
 
@@ -164,10 +164,14 @@ workspace を保存したり別環境へ渡したいときに使います。
 - 同じパスの既存ファイルは上書きされます。
 - ZIP エントリは自動的に `Assets/` 配下に正規化されます（レガシーの `workspace/` ルートも認識します）。
 
-## Copy Link: 再現できる状態を共有する
+## Copy Link / Copy Embed: 再現できる状態を共有する
 
 `Copy Link` は現在の表示状態を再現する URL をコピーします。
 
-- Workspaces では圧縮した workspace スナップショットを含められます。
-- workspace が大きいと URL が長くなり、メッセンジャー/ブラウザで途中が切れることがあります。
+- `Copy Embed` はコード領域だけを描画する `<iframe>` スニペットをコピーします。
+- Workspaces では `Copy Link` と `Copy Embed` のどちらも圧縮した workspace スナップショットを含められます。
+- コピーされる埋め込みは既定で `embed=code&embedMode=readonly` を使います。
+- エディタに空でない選択範囲がある場合、`Copy Embed` は `startLine` / `endLine` も含めて、その行範囲だけを表示します。
+- `embedMode=editable` は `/ide/workspaces/` でのみ意味があり、`/ide/` では手動で付けても読み取り専用のままです。
+- workspace が大きいと URL や iframe スニペットが長くなり、メッセンジャー/ブラウザで途中が切れることがあります。
   - その場合は ZIP の export/import がより安全です。

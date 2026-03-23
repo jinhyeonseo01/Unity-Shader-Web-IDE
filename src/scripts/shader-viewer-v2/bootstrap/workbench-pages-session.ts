@@ -26,7 +26,13 @@ import {
   restoreWorkbenchSessionSnapshot as restoreWorkbenchSessionSnapshotCore,
 } from "../state/workbench-session";
 import { ensureTabFileOpen } from "../state/tab-strip-state";
-import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
+import {
+  IDE_EMBED_END_LINE_QUERY_PARAM,
+  IDE_EMBED_MODE_QUERY_PARAM,
+  IDE_EMBED_START_LINE_QUERY_PARAM,
+  IDE_EMBED_SURFACE_QUERY_PARAM,
+  SHARE_PAGE_QUERY_PARAM,
+} from "../workspace/share-link";
 import {
   isEditorWorkbenchPageId,
   resolveViewerV2WorkbenchPageMode,
@@ -121,6 +127,23 @@ export function createWorkbenchPagesSessionController(
     options?: { fileId?: string | null; line?: number | null; col?: number | null },
   ): URL {
     const url = new URL(state.workbenchPageRoutes[pageId], window.location.origin);
+    const currentUrl = new URL(window.location.href);
+    const embedSurface = currentUrl.searchParams.get(IDE_EMBED_SURFACE_QUERY_PARAM);
+    const embedMode = currentUrl.searchParams.get(IDE_EMBED_MODE_QUERY_PARAM);
+    const embedStartLine = currentUrl.searchParams.get(IDE_EMBED_START_LINE_QUERY_PARAM);
+    const embedEndLine = currentUrl.searchParams.get(IDE_EMBED_END_LINE_QUERY_PARAM);
+    if (embedSurface) {
+      url.searchParams.set(IDE_EMBED_SURFACE_QUERY_PARAM, embedSurface);
+    }
+    if (embedMode) {
+      url.searchParams.set(IDE_EMBED_MODE_QUERY_PARAM, embedMode);
+    }
+    if (embedStartLine) {
+      url.searchParams.set(IDE_EMBED_START_LINE_QUERY_PARAM, embedStartLine);
+    }
+    if (embedEndLine) {
+      url.searchParams.set(IDE_EMBED_END_LINE_QUERY_PARAM, embedEndLine);
+    }
     if (options?.fileId) {
       url.searchParams.set("file", String(options.fileId));
     }

@@ -22,7 +22,7 @@ order: 10
 3. 需要修改时进入 **Workspaces**：创建新文件，或对只读文件执行 `Localize To Workspace`。
 4. 用 **Index** 搜索符号并跳转到位置。
 5. 用 **Graph** 查看 include 链（从左侧 Files 选择根文件）。
-6. 用右上角 `复制链接(Copy Link)` 分享当前视图。
+6. 需要可复现 URL 时用右上角 `复制链接(Copy Link)`，需要能直接贴到别站的 iframe 时用 `复制嵌入(Copy Embed)`。
 7. 用 `导出(Export)` 下载当前文件（或工作区 ZIP）。
 
 ## 各页面用途
@@ -54,11 +54,16 @@ order: 10
 - 内置说明书与 FAQ。
 - 可用搜索框快速查找文档。
 
-## 复制链接 vs 导出(Export) vs 复制相对路径
+## 复制链接 vs 复制嵌入 vs 导出(Export) vs 复制相对路径
 
 - `复制链接(Copy Link)`
   - 复制可复现当前视图的 URL。
   - 在 Workspaces 页面，链接可包含压缩后的工作区快照（工作区越大 URL 越长）。
+- `复制嵌入(Copy Embed)`
+  - 复制一个可直接粘贴的 `<iframe>` 片段，只渲染 IDE 的代码区域。
+  - 复制出的嵌入默认始终带有 `embed=code&embedMode=readonly`。
+  - 如果编辑器里有非空选区，还会带上 `startLine` / `endLine`，只渲染那一段选中的行范围。
+  - 在 Workspaces 页面，它会包含与 `复制链接` 相同的压缩工作区快照；工作区过大时更建议使用 `Export ZIP`。
 - `导出(Export)`
   - Code 页面：下载当前文件。
   - Workspaces 页面：下载整个工作区 ZIP。

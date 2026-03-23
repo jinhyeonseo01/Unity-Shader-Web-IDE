@@ -1,5 +1,5 @@
 ---
-updated: 2026-03-21
+updated: 2026-03-23
 status: ready
 ---
 
@@ -8,6 +8,26 @@ status: ready
 ## Current State
 
 - Public product surface is now authored docs plus `/ide*`.
+- IDE code-surface embed support is now part of the public `/ide*` contract:
+  - the toolbar now exposes `Copy Embed` immediately to the right of `Copy Link`
+  - copied snippets are `<iframe>` HTML, not plain URLs, and default to `embed=code&embedMode=readonly`
+  - when the Monaco editor has a non-empty selection, copied embeds also include `startLine` / `endLine` and render only that selected line span
+  - generated viewer deep links keep the current `file/line/col` contract, while `/ide/workspaces` embeds reuse the existing compressed `svws` snapshot plus active file state
+  - oversized workspace embed snippets still copy, but now surface a soft `Export ZIP` recommendation once the iframe string exceeds `7000` characters
+- IDE server HTML and bootstrap state now carry an explicit embed dataset contract from first paint:
+  - `IdeLayout.astro` now resolves `embed` / `embedMode` during SSR and emits them on the root dataset
+  - embed entry no longer flashes the full IDE chrome before collapsing to the code-only shell
+  - `embed=code` now hides topbar, feature nav, files/outline, toolbar, tab strip, footer, and non-code workbench surfaces so only the Monaco code plane remains
+  - optional `startLine` / `endLine` range entry is now preserved through startup and applied on file open by hiding lines outside the requested span
+- Embed editability is now intentionally asymmetric across workbench routes:
+  - copied embed snippets always default to readonly
+  - public `embedMode=editable` is supported only as an override on `/ide/workspaces`
+  - generated viewer `/ide/` code pages ignore editable embed requests and stay readonly
+  - `index`, `graph`, `docs`, `Quick Start`, and empty workspaces keep the embed-copy button disabled with localized status/tooltips
+- Canonical runtime/help docs and local layout verification now include the embed surface:
+  - `INTELLISENSE_V2_SPEC.md` and `INTELLISENSE_RUNTIME_FLOWS.md` document the new query params, readonly default, selection-driven `startLine` / `endLine` range embeds, route-specific editable override, long-workspace soft warning, and SSR no-flash behavior
+  - `/ide/docs` overview/workspace help are aligned across `ko/en/ja/zh`
+  - `tools/checks/check-ide-workbench-layout.mjs` now guards the new toolbar button, embed range query params, editor range-hiding contract, root dataset attrs, and embed-shell CSS contract
 - Public authored docs load through `src/content.config.ts` (`authoredDocs` / `docOverrides`) and render with `astro:content` `render()`.
 - Public authored docs now accept both `.md` and `.mdx` while keeping canonical internal doc identity as `*.md`.
 - `/ide/docs` help loads through the `ideHelpDocs` collection and preloads server-built compiled HTML in the IDE shell.

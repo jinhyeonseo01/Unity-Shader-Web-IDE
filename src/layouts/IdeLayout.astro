@@ -22,6 +22,7 @@ import {
   getIdeHtmlLang,
   getIdeOgLocale,
   getIdePageRoute,
+  resolveIdeEmbedState,
   toAbsoluteSeoUrl,
   type IdeLocale,
   type IdeWorkbenchPage,
@@ -66,7 +67,11 @@ let viewerVersion: string | null = null;
 let defaultFileId: string | null = null;
 let resolveError = "";
 
-const rootDataset = buildIdeRootDataset(locale, workbenchPage);
+const embedState = resolveIdeEmbedState(workbenchPage, Astro.url.searchParams);
+const rootDataset = buildIdeRootDataset(locale, workbenchPage, embedState);
+const effectiveInitialEditable = embedState.surface === "code"
+  ? (workbenchPage === "edit" && embedState.mode === "editable")
+  : initialEditable;
 const helpCatalog = await getViewerHelpCatalog(locale as ViewerHelpLocale);
 const helpCatalogJson = serializeJsonForScript(helpCatalog);
 const canonicalPath = getIdePageRoute(locale, workbenchPage);
@@ -434,6 +439,8 @@ function serializeJsonForScript(value: unknown): string {
           data-viewer-version={viewerVersion}
           data-locale={rootDataset.locale}
           data-workbench-page={rootDataset.workbenchPage}
+          data-svv2-embed-surface={rootDataset.embedSurface}
+          data-svv2-embed-mode={rootDataset.embedMode}
           data-route-ko-code={rootDataset.routeKoCode}
           data-route-ko-edit={rootDataset.routeKoEdit}
           data-route-ko-index={rootDataset.routeKoIndex}
@@ -457,7 +464,7 @@ function serializeJsonForScript(value: unknown): string {
           data-file-id={defaultFileId || undefined}
           data-initial-files-collapsed="false"
           data-initial-outline-collapsed="true"
-          data-initial-editable={initialEditable ? "true" : "false"}
+          data-initial-editable={effectiveInitialEditable ? "true" : "false"}
           data-semantic-inactive-dimming="false"
           class="shader-code-viewer-root shader-code-viewer-root--fullscreen shader-code-viewer-root--v2"
         >

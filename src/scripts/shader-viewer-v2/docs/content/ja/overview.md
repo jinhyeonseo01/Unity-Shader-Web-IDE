@@ -22,7 +22,7 @@ order: 10
 3. 変更したいときは **Workspaces** へ。新規作成するか、読み取り専用ファイルを `Localize To Workspace` でコピーします。
 4. シンボルを「検索して」探したいときは **Index** で検索し、`Go to location` を押します。
 5. include チェーンを追いたいときは **Graph**。左側 Files パネルでルートにしたいファイルを選びます。
-6. 今見ている状態をそのまま共有するなら右上の `Copy Link`。
+6. 再現用 URL が欲しいなら右上の `Copy Link`、他サイトにそのまま貼れる iframe が欲しいなら `Copy Embed` を使います。
 7. ファイルとして保存するなら `Export`（Workspaces は ZIP、Code は現在ファイル）。
 
 ## 各ページの役割
@@ -54,11 +54,16 @@ order: 10
 - このユーザーガイド/FAQ です。
 - 検索ボックスでドキュメントを素早く探せます。
 
-## Copy Link vs Export vs Copy relative path
+## Copy Link vs Copy Embed vs Export vs Copy relative path
 
 - `Copy Link`
   - 現在の表示状態を再現できる URL をコピーします。
   - Workspaces では圧縮した workspace スナップショットを URL に含められます（大きい workspace ほど URL が長くなります）。
+- `Copy Embed`
+  - IDE のコード領域だけを表示する `<iframe>` スニペットをコピーします。
+  - コピーされる埋め込みは常に `embed=code&embedMode=readonly` です。
+  - エディタに空でない選択範囲がある場合は、`startLine` / `endLine` も含めて、その行範囲だけを表示する埋め込みになります。
+  - Workspaces では `Copy Link` と同じ圧縮 workspace スナップショットを含みます。大きい workspace は `Export ZIP` の方が安全です。
 - `Export`
   - Code ページ: 現在のファイルをダウンロードします。
   - Workspaces ページ: workspace 全体を ZIP でダウンロードします。

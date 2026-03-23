@@ -1,8 +1,8 @@
 ---
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
-updated: 2026-03-20
-spec_version: 77
+updated: 2026-03-23
+spec_version: 79
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -711,6 +711,32 @@ Additional internal notification payload contracts:
 - `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.
 - Code-route export downloads the current file bytes, Workspaces export downloads a ZIP assembled from the current virtual workspace file set, and the Graph page keeps export disabled instead of reusing the last editor model's file bytes implicitly.
 - Workbench page navigation, Copy Link restore, and route/share transitions must derive URLs from `window.location.origin` / the current host; local runtime validation on `localhost` must not jump to the canonical production origin.
+- The main toolbar now renders `Copy Embed` immediately to the right of `Copy Link`.
+- `Copy Embed` copies a ready-to-paste `<iframe>` snippet instead of a raw URL:
+  - default snippet contract: `width:100%`, `height:640px`, `border:0`, `title="Unity Web Shader IDE Embed"`
+  - the copied embed URL must always include `embed=code&embedMode=readonly`
+  - when the Monaco editor has a non-empty selection, `Copy Embed` must also append `startLine` / `endLine` for the selected line span instead of copying only the whole-file/caret location
+- Public embed query contract is:
+  - `embed=code`
+  - `embedMode=readonly|editable`
+  - `startLine=<positive int>` (optional, meaningful with `embed=code`)
+  - `endLine=<positive int>` (optional, meaningful with `embed=code`)
+- `embed=code` is meaningful only on code/editor surfaces:
+  - server-rendered `/ide`, `/ide/workspaces`, and locale variants must normalize the embed state before bootstrap and expose it through root datasets (`data-svv2-embed-surface`, `data-svv2-embed-mode`) so iframe entry never flashes the full IDE chrome before the code-only shell applies
+  - `/ide/index`, `/ide/graph`, `/ide/docs` (+ locale variants) ignore `embed=code` and stay ordinary non-embed pages
+  - if a code-route deep-link `page` override points at a non-code surface while embed mode is active, bootstrap must clamp back to the route-owned code/edit surface instead of leaving the iframe in a hidden non-code page state
+  - if `startLine` and `endLine` are both present under `embed=code`, the Monaco surface must clamp them to the current model and render only that visible line span by hiding lines outside the requested range
+  - without a non-empty editor selection, `Copy Embed` may omit `startLine` / `endLine` and keep the broader file-level embed behavior
+- `embedMode=editable` is only honored on `/ide/workspaces`:
+  - `/ide/` remains read-only even when `embedMode=editable` is requested manually
+  - copied embed snippets still default to readonly on both routes; editable is a public override, not a separate toolbar toggle
+- Workspaces embed shares reuse the existing compressed `svws` workspace payload and active-file restoration path; no server-side short-link or persisted share registry is part of the contract.
+- `Copy Embed` enablement is intentionally narrower than `Copy Link`:
+  - enabled on code surface only when a real file is open (not Quick Start / empty code surface)
+  - enabled on Workspaces only when the active workspace contains at least one file
+  - disabled on `index`, `graph`, and `docs`
+- Very large Workspaces embeds may still be copied, but if the final iframe snippet exceeds `7000` characters the runtime must surface a soft warning that recommends `Export ZIP` as the safer transfer path.
+- When `embed=code` is active, the shell must hide topbar, feature navigation, files/outline panels, toolbar, tab strip, footer, and non-code page chrome so only the Monaco-centered code area remains visible inside the iframe.
 - Main thread should reapply the latest known diagnostics markers on hydration/mode transitions and rely on worker `publishDiagnostics` updates instead of sequentially refetching every open file.
 - Workspace bridge settings must affect diagnostics through that same worker-owned path; if a workspace `.hlsl` file is interpreted under a workspace `.shader` host bridge, diagnostics must follow the same overlay/preprocess truth seen by semantic highlighting and interactive queries.
 - Index (`/ide/index`, `/en/ide/index`, `/zh/ide/index`, `/ja/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.

@@ -14,14 +14,14 @@ You can iterate on includes, definitions, and diagnostics without touching a rea
 
 - Workspace folders/files/content are persisted to browser storage (LocalStorage).
 - UI state like open tabs and cursor positions is persisted as a session snapshot (SessionStorage).
-- Clearing site data removes both. Export ZIP or Copy Link for important states.
+- Clearing site data removes both. Export ZIP, Copy Link, or Copy Embed for important states.
 
 ## Quick Start
 
 1. Open **Workspaces** from the top navigation.
 2. Create folders/files from the Files panel (`New Folder` / `New File`).
 3. Ensure editor mode is `Edit` before modifying content.
-4. Export ZIP or Copy Link when you need to persist/share results.
+4. Export ZIP, Copy Link, or Copy Embed when you need to persist/share results.
 
 ## Supported file extensions
 
@@ -164,10 +164,14 @@ Important:
 - Existing files at the same path are overwritten.
 - ZIP entries are normalized under `Assets/` automatically (legacy `workspace/` root is also recognized).
 
-## Copy Link: share a reproducible state
+## Copy Link / Copy Embed: share a reproducible state
 
 `Copy Link` copies a URL that reproduces the current view.
 
-- On Workspaces, it can include a compressed workspace snapshot.
-- Very large workspaces can create URLs that get truncated by messengers/browsers.
+- `Copy Embed` copies a paste-ready `<iframe>` snippet for the code area only.
+- On Workspaces, both actions can include the same compressed workspace snapshot.
+- The copied embed defaults to `embed=code&embedMode=readonly`.
+- If the editor has a non-empty selection, `Copy Embed` also includes `startLine` / `endLine` so only that selected line span is shown.
+- `embedMode=editable` is supported only on `/ide/workspaces/`; `/ide/` stays read-only even if that override is added manually.
+- Very large workspaces can create URLs or iframe snippets that get truncated by messengers/browsers.
   - If that happens, ZIP export/import is the safer transfer.

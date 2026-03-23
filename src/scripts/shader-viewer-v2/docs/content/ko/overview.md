@@ -22,7 +22,7 @@ order: 10
 3. 파일을 수정하고 싶으면 **Workspaces**로 이동해 새 파일을 만들거나, 읽기 전용 파일을 `Localize To Workspace`로 복사합니다.
 4. 심볼을 “검색해서” 찾고 싶으면 **Index**에서 검색 후 `위치로 이동`을 누릅니다.
 5. include 체인을 보고 싶으면 **Graph**에서 루트 파일을 고르고(좌측 Files에서 선택) 그래프를 따라갑니다.
-6. 지금 보고 있는 화면을 그대로 공유하려면 우측 상단 `링크 복사(Copy Link)`를 누릅니다.
+6. URL이 필요하면 우측 상단 `링크 복사(Copy Link)`를, 다른 사이트에 바로 붙여넣을 iframe이 필요하면 `임베드 복사(Copy Embed)`를 누릅니다.
 7. 파일로 보관하려면 `내보내기(Export)`를 누릅니다(Workspaces는 ZIP, Code는 현재 파일).
 
 ## 페이지별 역할
@@ -54,11 +54,16 @@ order: 10
 - 사용 설명서/FAQ 입니다.
 - 검색창으로 문서 제목을 빠르게 찾을 수 있습니다.
 
-## 링크 복사 vs 내보내기(Export) vs 상대 경로 복사
+## 링크 복사 vs 임베드 복사 vs 내보내기(Export) vs 상대 경로 복사
 
 - `링크 복사(Copy Link)`
   - 현재 화면을 URL로 공유합니다.
   - Workspaces 페이지에서는 워크스페이스 스냅샷을 압축해서 링크에 포함할 수 있습니다(워크스페이스가 크면 URL이 길어질 수 있음).
+- `임베드 복사(Copy Embed)`
+  - IDE의 코드 영역만 렌더링하는 `<iframe>` 스니펫을 바로 복사합니다.
+  - 복사되는 기본 임베드는 항상 `embed=code&embedMode=readonly`입니다.
+  - 편집기에서 비어 있지 않은 selection이 있으면 `startLine` / `endLine`도 함께 넣어서, 선택한 줄 범위만 보이도록 복사합니다.
+  - Workspaces에서는 `링크 복사`와 같은 압축 workspace 스냅샷을 포함하며, 너무 큰 workspace는 `Export ZIP`이 더 안전합니다.
 - `내보내기(Export)`
   - Code 페이지: 현재 파일을 다운로드합니다.
   - Workspaces 페이지: 워크스페이스 전체를 ZIP으로 다운로드합니다.

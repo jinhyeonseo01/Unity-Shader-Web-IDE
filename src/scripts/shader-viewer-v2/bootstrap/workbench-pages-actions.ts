@@ -3,11 +3,18 @@ import { renderOutlinePanel } from "../ui/outline-panel";
 import { syncDocsTocActiveFromScroll } from "../docs/toc";
 import { copyText } from "../../shared/clipboard";
 import {
+  IDE_EMBED_END_LINE_QUERY_PARAM,
+  IDE_EMBED_MODE_QUERY_PARAM,
+  IDE_EMBED_START_LINE_QUERY_PARAM,
+  IDE_EMBED_SURFACE_QUERY_PARAM,
+} from "../../../lib/ide-page-config";
+import {
   SHARE_WORKSPACE_QUERY_PARAM,
 } from "../workspace/share-link";
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import { traceRuntime } from "../runtime-trace";
 import { tryGetModelFileId } from "./model-registry";
+import { listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import type { RuntimeState } from "./runtime-state";
 import type { WorkbenchPagesSessionController } from "./workbench-pages-session";
 import type { WorkbenchPagesSurfaceController } from "./workbench-pages-surface";
@@ -47,6 +54,19 @@ export type WorkbenchPagesActionsDeps = {
   surface: WorkbenchPagesSurfaceController;
 };
 
+type BuildShareUrlOptions = {
+  embedSurface?: "code" | null;
+  embedMode?: "readonly" | "editable" | null;
+  embedLineRange?: { startLine: number; endLine: number } | null;
+  line?: number | null;
+  col?: number | null;
+};
+
+type EmbedAvailability = {
+  enabled: boolean;
+  reason: "surface" | "code" | "workspace" | null;
+};
+
 export type WorkbenchPagesActionsController = {
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   handleFileOpened: (fileId: string | null) => void;
@@ -83,6 +103,7 @@ export function createWorkbenchPagesActionsController(
     });
     deps.surface.renderTabStrip();
     deps.surface.renderFilesList(null);
+    deps.surface.syncToolbarTransferButtons();
     deps.session.syncActiveFileQueryParam(null);
     if (state.highlightSettingsPopoverOpen) {
       state.highlightContextMacros = [];
@@ -96,7 +117,73 @@ export function createWorkbenchPagesActionsController(
     deps.session.persistSessionSnapshot(undefined, { resume: true });
   }
 
-  function buildShareUrl(): {
+  function resolveActiveCodeFileId(currentModelFileId?: string | null): string | null {
+    const fileId = currentModelFileId || state.documentState.currentFileId || null;
+    if (!fileId || !state.documentState.filesById.has(fileId)) {
+      return null;
+    }
+    return fileId;
+  }
+
+  function resolveShareFallbackFileId(currentModelFileId?: string | null): string {
+    let shareFileId = currentModelFileId || state.documentState.currentFileId || "";
+    if (!shareFileId || !state.documentState.filesById.has(shareFileId)) {
+      shareFileId = state.manifest.initialFileId || state.manifest.files[0]?.fileId || "";
+    }
+    return shareFileId;
+  }
+
+  function resolveEmbedAvailability(): EmbedAvailability {
+    if (deps.session.isDocsPageActive() || deps.session.isIndexPageActive() || deps.session.isGraphPageActive()) {
+      return { enabled: false, reason: "surface" };
+    }
+    if (deps.session.isEditWorkspacePageActive()) {
+      return listVirtualWorkspaceFiles(state.virtualWorkspace).length > 0
+        ? { enabled: true, reason: null }
+        : { enabled: false, reason: "workspace" };
+    }
+    const model = state.editor.getModel();
+    const currentModelFileId = model ? tryGetModelFileId(state, model) : null;
+    return resolveActiveCodeFileId(currentModelFileId)
+      ? { enabled: true, reason: null }
+      : { enabled: false, reason: "code" };
+  }
+
+  function resolveSelectedEmbedLineRange(currentModelFileId?: string | null): {
+    line: number | null;
+    col: number | null;
+    embedLineRange: { startLine: number; endLine: number } | null;
+  } {
+    if (!currentModelFileId || !state.documentState.filesById.has(currentModelFileId)) {
+      return { line: null, col: null, embedLineRange: null };
+    }
+    const selection = state.editor.getSelection?.();
+    if (!selection) {
+      return { line: null, col: null, embedLineRange: null };
+    }
+    const startLine = Number(selection.startLineNumber || 0);
+    const endLine = Number(selection.endLineNumber || 0);
+    const startColumn = Number(selection.startColumn || 0);
+    const endColumn = Number(selection.endColumn || 0);
+    const hasSelection = Number.isFinite(startLine)
+      && Number.isFinite(endLine)
+      && Number.isFinite(startColumn)
+      && Number.isFinite(endColumn)
+      && (startLine !== endLine || startColumn !== endColumn);
+    if (!hasSelection) {
+      return { line: null, col: null, embedLineRange: null };
+    }
+    return {
+      line: Math.max(1, Math.min(startLine, endLine)),
+      col: Math.max(1, startLine <= endLine ? startColumn : endColumn),
+      embedLineRange: {
+        startLine: Math.max(1, Math.min(startLine, endLine)),
+        endLine: Math.max(1, Math.max(startLine, endLine)),
+      },
+    };
+  }
+
+  function buildShareUrl(options?: BuildShareUrlOptions): {
     url: string;
     workspaceMeta: { fileCount: number; rawBytes: number; compressedBytes: number } | null;
   } {
@@ -105,8 +192,14 @@ export function createWorkbenchPagesActionsController(
     const model = state.editor.getModel();
     const position = state.editor.getPosition();
     const currentModelFileId = model ? tryGetModelFileId(state, model) : null;
-    const currentLine = Math.max(1, position?.lineNumber || 1);
-    const currentCol = Math.max(1, position?.column || 1);
+    const defaultLine = Math.max(1, position?.lineNumber || 1);
+    const defaultCol = Math.max(1, position?.column || 1);
+    const currentLine = options?.line && Number.isFinite(options.line) && options.line > 0
+      ? Math.max(1, Math.floor(options.line))
+      : defaultLine;
+    const currentCol = options?.col && Number.isFinite(options.col) && options.col > 0
+      ? Math.max(1, Math.floor(options.col))
+      : defaultCol;
 
     if (deps.session.isEditWorkspacePageActive()) {
       const share = deps.workspace.buildWorkspaceShareSnapshot();
@@ -116,6 +209,9 @@ export function createWorkbenchPagesActionsController(
         const isCurrentFile = currentModelFileId === share.preferredFileId;
         url.searchParams.set("line", String(isCurrentFile ? currentLine : 1));
         url.searchParams.set("col", String(isCurrentFile ? currentCol : 1));
+        applyEmbedParams(url, isCurrentFile ? options : { ...options, embedLineRange: null });
+      } else {
+        applyEmbedParams(url, { ...options, embedLineRange: null });
       }
       return {
         url: url.toString(),
@@ -131,23 +227,57 @@ export function createWorkbenchPagesActionsController(
       if (state.activeHelpDocId) {
         url.searchParams.set("doc", state.activeHelpDocId);
       }
+      applyEmbedParams(url, options);
       return { url: url.toString(), workspaceMeta: null };
     }
 
     if (deps.session.isIndexPageActive() || deps.session.isGraphPageActive()) {
+      applyEmbedParams(url, options);
       return { url: url.toString(), workspaceMeta: null };
     }
 
-    let shareFileId = currentModelFileId || state.documentState.currentFileId || "";
-    if (!shareFileId || !state.documentState.filesById.has(shareFileId)) {
-      shareFileId = state.manifest.initialFileId || state.manifest.files[0]?.fileId || "";
-    }
+    const shareFileId = resolveShareFallbackFileId(currentModelFileId);
     if (shareFileId) {
+      const isCurrentFile = currentModelFileId === shareFileId;
       url.searchParams.set("file", shareFileId);
-      url.searchParams.set("line", String(currentLine));
-      url.searchParams.set("col", String(currentCol));
+      url.searchParams.set("line", String(isCurrentFile ? currentLine : 1));
+      url.searchParams.set("col", String(isCurrentFile ? currentCol : 1));
+      applyEmbedParams(url, isCurrentFile ? options : { ...options, embedLineRange: null });
+    } else {
+      applyEmbedParams(url, { ...options, embedLineRange: null });
     }
     return { url: url.toString(), workspaceMeta: null };
+  }
+
+  function escapeHtmlAttribute(value: string): string {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function buildEmbedSnippet(url: string): string {
+    return `<iframe src="${escapeHtmlAttribute(url)}" title="Unity Web Shader IDE Embed" style="width:100%;height:640px;border:0;"></iframe>`;
+  }
+
+  function applyEmbedParams(url: URL, options?: BuildShareUrlOptions): void {
+    if (options?.embedSurface === "code") {
+      url.searchParams.set(IDE_EMBED_SURFACE_QUERY_PARAM, "code");
+      url.searchParams.set(IDE_EMBED_MODE_QUERY_PARAM, options.embedMode === "editable" ? "editable" : "readonly");
+      if (options.embedLineRange) {
+        url.searchParams.set(IDE_EMBED_START_LINE_QUERY_PARAM, String(options.embedLineRange.startLine));
+        url.searchParams.set(IDE_EMBED_END_LINE_QUERY_PARAM, String(options.embedLineRange.endLine));
+      } else {
+        url.searchParams.delete(IDE_EMBED_START_LINE_QUERY_PARAM);
+        url.searchParams.delete(IDE_EMBED_END_LINE_QUERY_PARAM);
+      }
+      return;
+    }
+    url.searchParams.delete(IDE_EMBED_SURFACE_QUERY_PARAM);
+    url.searchParams.delete(IDE_EMBED_MODE_QUERY_PARAM);
+    url.searchParams.delete(IDE_EMBED_START_LINE_QUERY_PARAM);
+    url.searchParams.delete(IDE_EMBED_END_LINE_QUERY_PARAM);
   }
 
   async function copyShareLink(): Promise<void> {
@@ -169,6 +299,48 @@ export function createWorkbenchPagesActionsController(
       return;
     }
     deps.setStatus(state, deps.text(state, "status.share.copied.code"));
+  }
+
+  async function copyEmbedSnippet(): Promise<void> {
+    const availability = resolveEmbedAvailability();
+    if (!availability.enabled) {
+      const key = availability.reason === "workspace"
+        ? "status.embed.unavailable.workspace"
+        : (availability.reason === "code" ? "status.embed.unavailable.code" : "status.embed.unavailable.surface");
+      deps.setStatus(state, deps.text(state, key));
+      return;
+    }
+    const model = state.editor.getModel();
+    const currentModelFileId = model ? tryGetModelFileId(state, model) : null;
+    const selectedEmbedRange = resolveSelectedEmbedLineRange(currentModelFileId);
+    const share = buildShareUrl({
+      embedSurface: "code",
+      embedMode: "readonly",
+      embedLineRange: selectedEmbedRange.embedLineRange,
+      line: selectedEmbedRange.line,
+      col: selectedEmbedRange.col,
+    });
+    const snippet = buildEmbedSnippet(share.url);
+    const copied = await copyText(snippet);
+    if (!copied) {
+      deps.setStatus(state, deps.text(state, "status.embed.copy.failed"));
+      return;
+    }
+    if (share.workspaceMeta) {
+      if (snippet.length > 7000) {
+        deps.setStatus(state, deps.text(state, "status.embed.copied.workspaceLong", {
+          fileCount: share.workspaceMeta.fileCount,
+          iframeChars: snippet.length,
+        }));
+        return;
+      }
+      deps.setStatus(state, deps.text(state, "status.embed.copied.workspace", {
+        fileCount: share.workspaceMeta.fileCount,
+        compressedBytes: share.workspaceMeta.compressedBytes,
+      }));
+      return;
+    }
+    deps.setStatus(state, deps.text(state, "status.embed.copied.code"));
   }
 
   function exportCurrentFile(): void {
@@ -201,6 +373,7 @@ export function createWorkbenchPagesActionsController(
     }
     deps.surface.renderTabStrip();
     deps.surface.renderFilesList(fileId);
+    deps.surface.syncToolbarTransferButtons();
     deps.session.syncActiveFileQueryParam(fileId);
     deps.session.persistSessionSnapshot(undefined, { resume: true });
   }
@@ -280,6 +453,7 @@ export function createWorkbenchPagesActionsController(
     deps.surface.syncProjectSymbolUiState();
     deps.surface.applyWorkbenchPageState();
     deps.surface.renderTabStrip();
+    deps.surface.syncToolbarTransferButtons();
   }
 
   function registerUiBindings(): void {
@@ -380,6 +554,12 @@ export function createWorkbenchPagesActionsController(
       deps.workspace.hideContextMenu();
       deps.setHighlightPopoverOpen(false);
       void copyShareLink();
+    });
+
+    state.layout.embedButtonEl.addEventListener("click", () => {
+      deps.workspace.hideContextMenu();
+      deps.setHighlightPopoverOpen(false);
+      void copyEmbedSnippet();
     });
 
     state.layout.symbolRetryButtonEl.addEventListener("click", () => {

@@ -3,6 +3,44 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+## 2026-03-23
+
+- Added code-surface iframe embed support to the IDE workbench:
+  - the toolbar now exposes `Copy Embed` immediately to the right of `Copy Link`
+  - the new action copies a ready-to-paste `<iframe>` snippet with:
+    - `width:100%`
+    - `height:640px`
+    - `border:0`
+    - `title="Unity Web Shader IDE Embed"`
+  - copied embed URLs now use the public query contract `embed=code&embedMode=readonly`
+  - when the editor has a non-empty Monaco selection, `Copy Embed` now also appends `startLine` / `endLine` so the iframe renders only that selected line span
+  - generated viewer embeds keep the current `file/line/col` deep-link behavior, while `/ide/workspaces` embeds reuse the existing compressed `svws` snapshot plus active file state instead of introducing server-side saved shares
+  - `Quick Start`, empty workspaces, and `index` / `graph` / `docs` now keep `Copy Embed` disabled with localized tooltip/status guidance
+  - workspace embed snippets longer than `7000` characters still copy, but now surface a soft `Export ZIP` recommendation
+
+- Added an SSR-first embed shell contract so iframe entry no longer flashes the full IDE chrome:
+  - `src/lib/ide-page-config.ts` now defines normalized `embed` / `embedMode` parsing and root-dataset emission
+  - `src/layouts/IdeLayout.astro` now resolves embed state during SSR and clamps initial editability for embed entry before hydration
+  - bootstrap/runtime state now carries `embedSurface` and `embedMode`
+  - `shader-viewer-v2.css` now hides topbar, feature nav, files/outline, toolbar, tab strip, footer, and non-code surfaces under `embed=code`, leaving only the Monaco code plane
+  - embed startup now clamps non-code workbench deep links back to code/edit ownership, preserves optional `startLine` / `endLine` range entry, applies that range by hiding lines outside the requested span, and keeps generated viewer embeds readonly even if `embedMode=editable` is requested
+
+- Aligned localized help docs, specs, and checks to the new public embed contract:
+  - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` now documents:
+    - `embed=code`
+    - `embedMode=readonly|editable`
+    - readonly-by-default copied embeds
+    - `/ide/workspaces`-only editable override
+    - long-workspace soft warning behavior
+  - `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` now documents SSR dataset/no-flash startup behavior for embed entry
+  - `/ide/docs` overview and workspace help are aligned across `ko/en/ja/zh`
+  - `tools/checks/check-ide-workbench-layout.mjs` now asserts the new toolbar button, root dataset attrs, and embed-shell CSS selectors
+  - validation:
+    - `node tools/checks/check-ide-workbench-layout.mjs`
+    - `pnpm check:intellisense-v2`
+    - `pnpm exec astro check`
+    - `pnpm build`
+
 ## 2026-03-21
 
 - Restored annotated declaration IntelliSense parity across standalone `.hlsl` files and same-file ShaderLab embedded HLSL:

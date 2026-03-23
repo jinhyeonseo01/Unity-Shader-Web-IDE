@@ -61,6 +61,7 @@ export type ViewerV2Layout = {
   modeSelectEl: HTMLSelectElement;
   exportButtonEl: HTMLButtonElement;
   shareButtonEl: HTMLButtonElement;
+  embedButtonEl: HTMLButtonElement;
   highlightSettingsButtonEl: HTMLButtonElement;
   highlightSettingsPopoverEl: HTMLElement;
   highlightSettingsCloseEl: HTMLButtonElement;

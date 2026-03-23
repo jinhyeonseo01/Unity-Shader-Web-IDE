@@ -17,6 +17,7 @@ import { hideDocsToc, renderDocsToc, resetDocsTocState } from "../docs/toc";
 import { dispatchShaderRefGraphSetRoot } from "../graph/events";
 import { moveTabFileToEnd, reorderTabFiles } from "../state/tab-strip-state";
 import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
+import { listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import { resolveViewerV2WorkbenchPageMode } from "../state/workbench-state";
 import { isQuickStartTabId, QUICK_START_TAB_ID, type QuickStartGroup } from "./quick-start";
 import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
@@ -25,6 +26,7 @@ import type { WorkspaceRuntimeController } from "./workspace-runtime-controller"
 import { traceRuntime } from "../runtime-trace";
 import type { ViewerHelpDoc } from "../docs/help-doc-types";
 import type { WorkbenchPagesSessionController } from "./workbench-pages-session";
+import { tryGetModelFileId } from "./model-registry";
 
 type TextFn = (
   state: RuntimeState,
@@ -60,6 +62,7 @@ export type WorkbenchPagesSurfaceController = {
   syncLanguageSelector: () => void;
   buildLanguageSwitchUrl: (targetLocale: ViewerV2Locale) => string;
   applyWorkbenchPageState: () => void;
+  syncToolbarTransferButtons: () => void;
   syncProjectSymbolUiState: () => void;
   resolveHelpDocById: (docId: string | null) => ViewerHelpDoc | null;
 };
@@ -74,6 +77,13 @@ export function createWorkbenchPagesSurfaceController(
   state: RuntimeState,
   deps: WorkbenchPagesSurfaceDeps,
 ): WorkbenchPagesSurfaceController {
+  function hasEmbeddableCodeFile(): boolean {
+    const model = state.editor.getModel();
+    const currentModelFileId = model ? tryGetModelFileId(state, model) : null;
+    const fileId = currentModelFileId ?? state.documentState.currentFileId ?? null;
+    return !!fileId && state.documentState.filesById.has(fileId);
+  }
+
   function getQuickStartGroupTitle(kind: QuickStartGroup["kind"]): string {
     if (kind === "shader") return deps.text(state, "quickstart.group.shader");
     if (kind === "hlsl") return deps.text(state, "quickstart.group.hlsl");
@@ -215,6 +225,16 @@ export function createWorkbenchPagesSurfaceController(
     const isEditPage = deps.session.isEditWorkspacePageActive();
     const isDocsPage = deps.session.isDocsPageActive();
     const isGraphPage = deps.session.isGraphPageActive();
+    const isIndexPage = deps.session.isIndexPageActive();
+    const workspaceFileCount = listVirtualWorkspaceFiles(state.virtualWorkspace).length;
+    const embedEnabled = isEditPage
+      ? workspaceFileCount > 0
+      : (!isDocsPage && !isGraphPage && !isIndexPage && hasEmbeddableCodeFile());
+    const embedTitleKey = isEditPage
+      ? (embedEnabled ? "files.mode.workspace.embedTitle" : "files.mode.workspace.embedDisabledTitle")
+      : ((isDocsPage || isGraphPage || isIndexPage)
+        ? "files.mode.nonCode.embedDisabledTitle"
+        : (embedEnabled ? "files.mode.code.embedTitle" : "files.mode.code.embedDisabledTitle"));
     state.layout.filesTitleEl.textContent = isEditPage
       ? getViewerV2Text(state.locale, "files.mode.explorer.title")
       : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.sitemap.title") : getViewerV2Text(state.locale, "layout.files.title"));
@@ -253,6 +273,10 @@ export function createWorkbenchPagesSurfaceController(
     state.layout.shareButtonEl.title = isEditPage
       ? getViewerV2Text(state.locale, "files.mode.workspace.shareTitle")
       : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.shareTitle") : getViewerV2Text(state.locale, "files.mode.code.shareTitle"));
+    state.layout.embedButtonEl.textContent = getViewerV2Text(state.locale, "layout.toolbar.embed");
+    state.layout.embedButtonEl.title = deps.text(state, embedTitleKey);
+    state.layout.embedButtonEl.disabled = !embedEnabled;
+    state.layout.embedButtonEl.setAttribute("aria-disabled", embedEnabled ? "false" : "true");
     deps.workspace.updateWorkspaceSelectionBadge();
   }
 
@@ -632,6 +656,7 @@ export function createWorkbenchPagesSurfaceController(
   }
 
   function renderFilesList(activeFileId: string | null): void {
+    applyFilesPanelModeState();
     const resolvedActiveFileId = deps.session.isGraphPageActive()
       ? (resolveGraphRootDatasetFileId() || state.graphSelectedFileId || activeFileId)
       : activeFileId;
@@ -779,7 +804,7 @@ export function createWorkbenchPagesSurfaceController(
     state.layout.symbolsPageEl.hidden = true;
     state.layout.shortcutsPageEl.hidden = true;
     if (deps.session.isEditWorkspacePageActive() && !state.workspaceEditModeInitialized) {
-      state.uiState.isEditable = true;
+      state.uiState.isEditable = state.embedSurface !== "code" || state.embedMode === "editable";
       state.workspaceEditModeInitialized = true;
     }
     applyFilesPanelModeState();
@@ -823,6 +848,7 @@ export function createWorkbenchPagesSurfaceController(
     syncLanguageSelector,
     buildLanguageSwitchUrl,
     applyWorkbenchPageState,
+    syncToolbarTransferButtons: applyFilesPanelModeState,
     syncProjectSymbolUiState,
     resolveHelpDocById,
   };

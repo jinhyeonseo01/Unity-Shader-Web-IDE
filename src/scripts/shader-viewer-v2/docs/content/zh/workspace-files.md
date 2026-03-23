@@ -14,14 +14,14 @@ Workspaces 会在浏览器中创建一个虚拟 `Assets/` 项目树，方便你�
 
 - 工作区的文件夹/文件/内容会写入浏览器存储（LocalStorage）。
 - 已打开标签、光标位置等 UI 状态会以会话快照保存（SessionStorage）。
-- 清理站点数据会清空两者；重要状态请使用 `Export ZIP` 或 `复制链接(Copy Link)` 备份。
+- 清理站点数据会清空两者；重要状态请使用 `Export ZIP`、`复制链接(Copy Link)` 或 `复制嵌入(Copy Embed)` 备份。
 
 ## 快速开始
 
 1. 从顶部导航进入 **Workspaces**。
 2. 用 Files 面板的 `New Folder` / `New File` 创建内容。
 3. 确认模式是 `Edit` 后再修改内容。
-4. 需要保存或分享时用 ZIP 导出或复制链接。
+4. 需要保存或分享时用 ZIP 导出、复制链接或复制嵌入。
 
 ## 支持的文件扩展名
 
@@ -164,10 +164,14 @@ Shader Viewer 的内置文件是只读。要编辑它们：
 - 同路径文件会被覆盖。
 - ZIP 条目会自动归一化到 `Assets/` 下（也兼容旧的 `workspace/` 根）。
 
-## 复制链接（Copy Link）：共享可复现状态
+## 复制链接（Copy Link）/ 复制嵌入（Copy Embed）：共享可复现状态
 
 `复制链接(Copy Link)` 会复制一个可复现当前视图的 URL。
 
-- 在 Workspaces 页面，链接可能包含压缩后的工作区快照。
-- 工作区很大时 URL 可能被聊天软件/浏览器截断。
+- `复制嵌入(Copy Embed)` 会复制一个只渲染代码区域的 `<iframe>` 片段。
+- 在 Workspaces 页面，`复制链接` 和 `复制嵌入` 都可能包含压缩后的工作区快照。
+- 复制出的嵌入默认使用 `embed=code&embedMode=readonly`。
+- 如果编辑器里有非空选区，`复制嵌入(Copy Embed)` 还会带上 `startLine` / `endLine`，只显示那一段选中的行范围。
+- `embedMode=editable` 只在 `/ide/workspaces/` 上有意义；即使手动添加到 `/ide/` 也仍然是只读。
+- 工作区很大时 URL 或 iframe 片段可能被聊天软件/浏览器截断。
   - 这时 ZIP 导出/导入更可靠。

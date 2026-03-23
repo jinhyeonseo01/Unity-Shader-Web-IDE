@@ -22,7 +22,7 @@ This IDE helps you explore Unity 6 URP/Core shader sources in the browser, then 
 3. If you want to edit, go to **Workspaces** and create a new file, or `Localize To Workspace` from a read-only file.
 4. Use **Index** to search symbols and jump to their locations.
 5. Use **Graph** to inspect include chains (pick a root from the left Files panel).
-6. Use `Copy Link` to share the current view.
+6. Use `Copy Link` for a reproducible URL, or `Copy Embed` for a paste-ready iframe.
 7. Use `Export` to download the current file (or a workspace ZIP).
 
 ## What Each Page Is For
@@ -54,11 +54,16 @@ This IDE helps you explore Unity 6 URP/Core shader sources in the browser, then 
 - Built-in manual and FAQ pages.
 - Use the search box to find documents quickly.
 
-## Copy Link vs Export vs Copy Relative Path
+## Copy Link vs Copy Embed vs Export vs Copy Relative Path
 
 - `Copy Link`
   - Copies a URL that reproduces the current view.
   - On Workspaces, the link can include a compressed workspace snapshot (large workspaces make longer URLs).
+- `Copy Embed`
+  - Copies a ready-to-paste `<iframe>` snippet that renders only the IDE code area.
+  - The copied embed always uses `embed=code&embedMode=readonly`.
+  - If the editor has a non-empty selection, the copied embed also includes `startLine` / `endLine` and shows only that selected line span.
+  - On Workspaces, it includes the same compressed workspace snapshot as `Copy Link`; very large workspaces are better shared with `Export ZIP`.
 - `Export`
   - Code page: download current file.
   - Workspaces page: download the whole workspace as ZIP.

@@ -1,4 +1,16 @@
 import { strFromU8, strToU8, unzlibSync, zlibSync } from "fflate";
+import {
+  IDE_EMBED_MODE_QUERY_PARAM,
+  IDE_EMBED_END_LINE_QUERY_PARAM,
+  IDE_EMBED_START_LINE_QUERY_PARAM,
+  IDE_EMBED_SURFACE_QUERY_PARAM,
+  normalizeIdeEmbedLineRange,
+  normalizeIdeEmbedMode,
+  normalizeIdeEmbedSurface,
+  type IdeEmbedLineRange,
+  type IdeEmbedMode,
+  type IdeEmbedSurface,
+} from "../../../lib/ide-page-config";
 import { parseViewerV2WorkbenchPageId, type ViewerV2WorkbenchPageId } from "../state/workbench-state";
 import { resolveConfiguredSiteOrigin as resolveConfiguredSiteOriginCore } from "../../shared/url/site-origin";
 import {
@@ -17,6 +29,12 @@ import {
 
 export const SHARE_PAGE_QUERY_PARAM = "page";
 export const SHARE_WORKSPACE_QUERY_PARAM = "svws";
+export {
+  IDE_EMBED_SURFACE_QUERY_PARAM,
+  IDE_EMBED_MODE_QUERY_PARAM,
+  IDE_EMBED_START_LINE_QUERY_PARAM,
+  IDE_EMBED_END_LINE_QUERY_PARAM,
+};
 
 export type WorkspaceSharePayloadV1 = {
   v: 1;
@@ -35,6 +53,9 @@ export type ParsedDeepLinkState = {
   line: number | null;
   col: number | null;
   workspacePayload: WorkspaceSharePayloadV1 | null;
+  embedSurface: IdeEmbedSurface;
+  embedMode: IdeEmbedMode;
+  embedLineRange: IdeEmbedLineRange | null;
 };
 
 export type WorkspaceShareEncodingResult = {
@@ -161,6 +182,12 @@ export function parseDeepLinkStateFromUrl(url: URL = new URL(window.location.hre
     line: parsePositiveInt(url.searchParams.get("line")),
     col: parsePositiveInt(url.searchParams.get("col")),
     workspacePayload: workspaceEncoded ? decodeWorkspaceSharePayload(workspaceEncoded) : null,
+    embedSurface: normalizeIdeEmbedSurface(url.searchParams.get(IDE_EMBED_SURFACE_QUERY_PARAM)),
+    embedMode: normalizeIdeEmbedMode(url.searchParams.get(IDE_EMBED_MODE_QUERY_PARAM)),
+    embedLineRange: normalizeIdeEmbedLineRange(
+      url.searchParams.get(IDE_EMBED_START_LINE_QUERY_PARAM),
+      url.searchParams.get(IDE_EMBED_END_LINE_QUERY_PARAM),
+    ),
   };
 }
 
