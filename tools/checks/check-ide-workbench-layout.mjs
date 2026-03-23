@@ -140,6 +140,11 @@ async function main() {
     "embed shell CSS must hide non-code chrome for both explicit embed mode and iframe auto-embed fallback",
   );
   assert(
+    /@media \(max-width: 980px\)[\s\S]*data-svv2-embed-surface="code"[\s\S]*\.shader-viewer-v2-shell\s*{\s*grid-template-columns:\s*minmax\(0,\s*1fr\);\s*grid-template-rows:\s*minmax\(0,\s*1fr\);/m.test(cssSource)
+      && /@media \(max-width: 980px\)[\s\S]*data-svv2-embed-surface="code"[\s\S]*\.shader-viewer-v2-workbench\s*{\s*display:\s*grid;\s*grid-template-rows:\s*minmax\(0,\s*1fr\);/m.test(cssSource),
+    "mobile embed CSS must keep the code-only shell/workbench in a single filling row instead of the generic stacked mobile layout",
+  );
+  assert(
     /resolveSelectedEmbedLineRange/m.test(workbenchPagesActionsSource)
       && /IDE_EMBED_START_LINE_QUERY_PARAM/m.test(workbenchPagesActionsSource)
       && /IDE_EMBED_END_LINE_QUERY_PARAM/m.test(workbenchPagesActionsSource)
