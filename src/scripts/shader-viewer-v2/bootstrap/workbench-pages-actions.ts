@@ -14,7 +14,7 @@ import {
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import { traceRuntime } from "../runtime-trace";
 import { tryGetModelFileId } from "./model-registry";
-import { listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
+import { getVirtualFileById, listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import type { RuntimeState } from "./runtime-state";
 import type { WorkbenchPagesSessionController } from "./workbench-pages-session";
 import type { WorkbenchPagesSurfaceController } from "./workbench-pages-surface";
@@ -66,6 +66,12 @@ type EmbedAvailability = {
   enabled: boolean;
   reason: "surface" | "code" | "workspace" | null;
 };
+
+const DEFAULT_EMBED_IFRAME_HEIGHT_PX = 640;
+const EMBED_IFRAME_MIN_HEIGHT_PX = 120;
+const EMBED_IFRAME_MAX_HEIGHT_PX = 720;
+const EMBED_IFRAME_VERTICAL_PADDING_PX = 24;
+const DEFAULT_EMBED_IFRAME_LINE_HEIGHT_PX = 19;
 
 export type WorkbenchPagesActionsController = {
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
@@ -185,7 +191,12 @@ export function createWorkbenchPagesActionsController(
 
   function buildShareUrl(options?: BuildShareUrlOptions): {
     url: string;
-    workspaceMeta: { fileCount: number; rawBytes: number; compressedBytes: number } | null;
+    workspaceMeta: {
+      fileCount: number;
+      rawBytes: number;
+      compressedBytes: number;
+      preferredFileId: string | null;
+    } | null;
   } {
     const pageId = state.workbenchState.activePageId;
     const url = new URL(state.workbenchPageRoutes[pageId], window.location.origin);
@@ -219,6 +230,7 @@ export function createWorkbenchPagesActionsController(
           fileCount: share.fileCount,
           rawBytes: share.rawBytes,
           compressedBytes: share.compressedBytes,
+          preferredFileId: share.preferredFileId,
         },
       };
     }
@@ -257,8 +269,80 @@ export function createWorkbenchPagesActionsController(
       .replace(/>/g, "&gt;");
   }
 
-  function buildEmbedSnippet(url: string): string {
-    return `<iframe src="${escapeHtmlAttribute(url)}" title="Unity Web Shader IDE Embed" style="width:100%;height:640px;border:0;"></iframe>`;
+  function countSourceLines(source: string): number {
+    const text = String(source || "");
+    if (text.length === 0) {
+      return 1;
+    }
+    let lineCount = 1;
+    for (let index = 0; index < text.length; index += 1) {
+      if (text.charCodeAt(index) === 10) {
+        lineCount += 1;
+      }
+    }
+    return lineCount;
+  }
+
+  function resolveEmbedIframeLineHeightPx(): number {
+    const monacoEditorOptions = state.monaco?.editor?.EditorOption;
+    const editorGetOption = state.editor?.getOption;
+    if (monacoEditorOptions && typeof editorGetOption === "function") {
+      const configuredLineHeight = Number(editorGetOption.call(state.editor, monacoEditorOptions.lineHeight));
+      if (Number.isFinite(configuredLineHeight) && configuredLineHeight > 0) {
+        return Math.max(1, Math.floor(configuredLineHeight));
+      }
+      const configuredFontSize = Number(editorGetOption.call(state.editor, monacoEditorOptions.fontSize));
+      if (Number.isFinite(configuredFontSize) && configuredFontSize > 0) {
+        return Math.max(1, Math.round(configuredFontSize * 1.4));
+      }
+    }
+    return DEFAULT_EMBED_IFRAME_LINE_HEIGHT_PX;
+  }
+
+  function resolveEmbedVisibleLineCount(
+    currentModelFileId?: string | null,
+    options?: {
+      embedLineRange?: { startLine: number; endLine: number } | null;
+      workspacePreferredFileId?: string | null;
+    },
+  ): number | null {
+    if (options?.embedLineRange) {
+      return Math.max(1, options.embedLineRange.endLine - options.embedLineRange.startLine + 1);
+    }
+    const model = state.editor.getModel();
+    if (model && currentModelFileId) {
+      return Math.max(1, model.getLineCount());
+    }
+    const workspacePreferredFileId = options?.workspacePreferredFileId || null;
+    if (workspacePreferredFileId) {
+      const virtualFile = getVirtualFileById(state.virtualWorkspace, workspacePreferredFileId);
+      if (virtualFile) {
+        return countSourceLines(virtualFile.source);
+      }
+    }
+    return null;
+  }
+
+  function resolveEmbedIframeHeightPx(
+    currentModelFileId?: string | null,
+    options?: {
+      embedLineRange?: { startLine: number; endLine: number } | null;
+      workspacePreferredFileId?: string | null;
+    },
+  ): number {
+    const visibleLineCount = resolveEmbedVisibleLineCount(currentModelFileId, options);
+    if (!visibleLineCount) {
+      return DEFAULT_EMBED_IFRAME_HEIGHT_PX;
+    }
+    const desiredHeight = (visibleLineCount * resolveEmbedIframeLineHeightPx()) + EMBED_IFRAME_VERTICAL_PADDING_PX;
+    return Math.max(
+      EMBED_IFRAME_MIN_HEIGHT_PX,
+      Math.min(EMBED_IFRAME_MAX_HEIGHT_PX, Math.ceil(desiredHeight)),
+    );
+  }
+
+  function buildEmbedSnippet(url: string, heightPx: number): string {
+    return `<iframe src="${escapeHtmlAttribute(url)}" title="Unity Web Shader IDE Embed" style="width:100%;height:${heightPx}px;max-height:${EMBED_IFRAME_MAX_HEIGHT_PX}px;border:0;display:block;"></iframe>`;
   }
 
   function applyEmbedParams(url: URL, options?: BuildShareUrlOptions): void {
@@ -320,7 +404,11 @@ export function createWorkbenchPagesActionsController(
       line: selectedEmbedRange.line,
       col: selectedEmbedRange.col,
     });
-    const snippet = buildEmbedSnippet(share.url);
+    const iframeHeightPx = resolveEmbedIframeHeightPx(currentModelFileId, {
+      embedLineRange: selectedEmbedRange.embedLineRange,
+      workspacePreferredFileId: share.workspaceMeta?.preferredFileId || null,
+    });
+    const snippet = buildEmbedSnippet(share.url, iframeHeightPx);
     const copied = await copyText(snippet);
     if (!copied) {
       deps.setStatus(state, deps.text(state, "status.embed.copy.failed"));

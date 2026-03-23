@@ -63,6 +63,7 @@ This IDE helps you explore Unity 6 URP/Core shader sources in the browser, then 
   - Copies a ready-to-paste `<iframe>` snippet that renders only the IDE code area.
   - The copied embed always uses `embed=code&embedMode=readonly`.
   - If the editor has a non-empty selection, the copied embed also includes `startLine` / `endLine` and shows only that selected line span.
+  - The iframe height is estimated from the visible line span at copy time, then capped so large snippets scroll inside the iframe instead of growing forever.
   - On Workspaces, it includes the same compressed workspace snapshot as `Copy Link`; very large workspaces are better shared with `Export ZIP`.
 - `Export`
   - Code page: download current file.

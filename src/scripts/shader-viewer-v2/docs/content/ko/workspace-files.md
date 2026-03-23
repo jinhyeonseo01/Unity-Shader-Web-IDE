@@ -176,6 +176,7 @@ ZIP으로 받은 워크스페이스를 Workspaces에 불러옵니다.
 - Workspaces 페이지에서는 `링크 복사`와 `임베드 복사` 모두 워크스페이스 파일/폴더/열린 탭 등의 스냅샷을 압축해서 담을 수 있습니다.
 - 복사되는 임베드는 기본적으로 `embed=code&embedMode=readonly`를 사용합니다.
 - 편집기에서 비어 있지 않은 selection이 있으면 `임베드 복사`는 `startLine` / `endLine`도 함께 넣어 선택한 줄 범위만 보이게 합니다.
+- iframe 높이는 선택한 줄 범위나 현재 파일 줄 수를 기준으로 계산되며, 너무 길면 상한에서 멈추고 iframe 내부 스크롤로 이어집니다.
 - `embedMode=editable`은 `/ide/workspaces/`에서만 의미가 있고, `/ide/`에서는 수동으로 붙여도 읽기 전용입니다.
 - 워크스페이스가 매우 크면 URL이나 iframe 스니펫이 길어져 메신저/브라우저에서 잘릴 수 있습니다.
   - 이 경우는 ZIP export/import가 더 안전합니다.

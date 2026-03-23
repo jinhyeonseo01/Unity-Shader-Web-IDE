@@ -11,6 +11,7 @@
     - optional `startLine` / `endLine` for selection-based code-range embeds
   - keep copied toolbar snippets readonly by default and emit them as ready-to-paste `<iframe>` HTML rather than plain URLs
   - when the Monaco editor has a non-empty selection, `Copy Embed` should derive `startLine` / `endLine` from that selection instead of always copying only the broader file-level view
+  - copied iframe height should be estimated from the visible code line span at copy time, then clamped to a bounded window so the pasted embed stays readable without growing unbounded
   - scope the embed shell to the code surface only:
     - hide topbar, feature nav, files/outline, toolbar, tab strip, footer, and non-code pages when `embed=code`
     - ignore embed mode for `index`, `graph`, and `docs` instead of mutating those routes into a partial-code shell

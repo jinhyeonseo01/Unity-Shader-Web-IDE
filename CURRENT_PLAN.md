@@ -12,6 +12,7 @@ status: ready
   - the toolbar now exposes `Copy Embed` immediately to the right of `Copy Link`
   - copied snippets are `<iframe>` HTML, not plain URLs, and default to `embed=code&embedMode=readonly`
   - when the Monaco editor has a non-empty selection, copied embeds also include `startLine` / `endLine` and render only that selected line span
+  - copied embed snippets now size iframe height from the visible code line span at copy time and clamp that height to a bounded window so large snippets scroll inside the iframe instead of growing unbounded
   - generated viewer deep links keep the current `file/line/col` contract, while `/ide/workspaces` embeds reuse the existing compressed `svws` snapshot plus active file state
   - oversized workspace embed snippets still copy, but now surface a soft `Export ZIP` recommendation once the iframe string exceeds `7000` characters
 - IDE server HTML and bootstrap state now carry an explicit embed dataset contract from first paint:

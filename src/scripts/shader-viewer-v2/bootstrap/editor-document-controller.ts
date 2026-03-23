@@ -492,13 +492,23 @@ export function createEditorDocumentController(
           rawTarget.column,
         )
       : rawTarget;
-    if (embedLineRange && typeof state.editor.revealLinesInCenter === "function") {
+    const embedRangeSelection = embedLineRange
+      ? {
+          startLineNumber: embedLineRange.startLine,
+          startColumn: 1,
+          endLineNumber: embedLineRange.endLine,
+          endColumn: model.getLineMaxColumn(embedLineRange.endLine),
+        }
+      : null;
+    if (embedRangeSelection && typeof state.editor.revealRangeInCenter === "function") {
+      state.editor.revealRangeInCenter(embedRangeSelection);
+    } else if (embedLineRange && typeof state.editor.revealLinesInCenter === "function") {
       state.editor.revealLinesInCenter(embedLineRange.startLine, embedLineRange.endLine);
     } else {
       state.editor.revealPositionInCenter(target);
     }
     state.editor.setPosition(target);
-    state.editor.setSelection({
+    state.editor.setSelection(embedRangeSelection || {
       startLineNumber: target.lineNumber,
       startColumn: target.column,
       endLineNumber: target.lineNumber,
@@ -509,13 +519,15 @@ export function createEditorDocumentController(
     window.requestAnimationFrame(() => {
       const currentModel = state.editor.getModel();
       if (!currentModel || currentModel !== model) return;
-      if (embedLineRange && typeof state.editor.revealLinesInCenter === "function") {
+      if (embedRangeSelection && typeof state.editor.revealRangeInCenter === "function") {
+        state.editor.revealRangeInCenter(embedRangeSelection);
+      } else if (embedLineRange && typeof state.editor.revealLinesInCenter === "function") {
         state.editor.revealLinesInCenter(embedLineRange.startLine, embedLineRange.endLine);
       } else {
         state.editor.revealPositionInCenter(target);
       }
       state.editor.setPosition(target);
-      state.editor.setSelection({
+      state.editor.setSelection(embedRangeSelection || {
         startLineNumber: target.lineNumber,
         startColumn: target.column,
         endLineNumber: target.lineNumber,

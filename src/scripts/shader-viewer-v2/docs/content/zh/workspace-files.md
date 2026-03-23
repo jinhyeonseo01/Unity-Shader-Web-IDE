@@ -172,6 +172,7 @@ Shader Viewer 的内置文件是只读。要编辑它们：
 - 在 Workspaces 页面，`复制链接` 和 `复制嵌入` 都可能包含压缩后的工作区快照。
 - 复制出的嵌入默认使用 `embed=code&embedMode=readonly`。
 - 如果编辑器里有非空选区，`复制嵌入(Copy Embed)` 还会带上 `startLine` / `endLine`，只显示那一段选中的行范围。
+- iframe 高度会按该选区或当前文件的行数来计算；如果内容过长，就在上限处停止增长，改为 iframe 内部滚动。
 - `embedMode=editable` 只在 `/ide/workspaces/` 上有意义；即使手动添加到 `/ide/` 也仍然是只读。
 - 工作区很大时 URL 或 iframe 片段可能被聊天软件/浏览器截断。
   - 这时 ZIP 导出/导入更可靠。

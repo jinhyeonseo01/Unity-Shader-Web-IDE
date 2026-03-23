@@ -63,6 +63,7 @@ order: 10
   - IDE のコード領域だけを表示する `<iframe>` スニペットをコピーします。
   - コピーされる埋め込みは常に `embed=code&embedMode=readonly` です。
   - エディタに空でない選択範囲がある場合は、`startLine` / `endLine` も含めて、その行範囲だけを表示する埋め込みになります。
+  - iframe の高さはコピー時点の表示行数から自動見積もりされ、長すぎる場合は上限で止めて iframe 内でスクロールします。
   - Workspaces では `Copy Link` と同じ圧縮 workspace スナップショットを含みます。大きい workspace は `Export ZIP` の方が安全です。
 - `Export`
   - Code ページ: 現在のファイルをダウンロードします。

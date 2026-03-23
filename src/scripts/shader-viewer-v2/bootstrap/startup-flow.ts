@@ -130,7 +130,9 @@ export async function runBootstrapStartupFlow(
   const preferredTabFileId = state.workbenchState.activeTabFileId && state.documentState.filesById.has(state.workbenchState.activeTabFileId)
     ? state.workbenchState.activeTabFileId
     : (state.workbenchState.openTabFileIds.find((fileId) => state.documentState.filesById.has(fileId)) || null);
-  const shouldAutoOpenInitialFile = hasExplicitLocationRequest || !!preferredTabFileId;
+  const shouldAutoOpenInitialFile = hasExplicitLocationRequest
+    || !!preferredTabFileId
+    || (state.embedSurface === "code" && state.workbenchState.activePageId === "code");
   const initialFileId = shouldAutoOpenInitialFile
     ? (preferredTabFileId || resolveInitialFileId(preferredDeepLinkFileId))
     : null;

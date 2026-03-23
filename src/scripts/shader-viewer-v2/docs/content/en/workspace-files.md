@@ -172,6 +172,7 @@ Important:
 - On Workspaces, both actions can include the same compressed workspace snapshot.
 - The copied embed defaults to `embed=code&embedMode=readonly`.
 - If the editor has a non-empty selection, `Copy Embed` also includes `startLine` / `endLine` so only that selected line span is shown.
+- The iframe height is computed from that selected span or the active file line count, then capped so larger snippets scroll inside the iframe.
 - `embedMode=editable` is supported only on `/ide/workspaces/`; `/ide/` stays read-only even if that override is added manually.
 - Very large workspaces can create URLs or iframe snippets that get truncated by messengers/browsers.
   - If that happens, ZIP export/import is the safer transfer.

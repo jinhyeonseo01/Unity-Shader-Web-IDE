@@ -104,6 +104,7 @@ Startup restore rules:
 5. Range-only embed mode is selection-driven on copy:
    - `Copy Embed` uses the current non-empty Monaco selection to derive `startLine` / `endLine`
    - without a non-empty selection it falls back to the broader file-level embed and keeps ordinary caret-based `line` / `col`
+   - the copied iframe height is estimated from that visible line span, clamped to the public `120px - 720px` window, and larger spans keep scrolling inside the iframe instead of making the copied frame grow unbounded
 6. `model-lifecycle-controller` listeners are bookkeeping-only:
    - track the canonical model
    - update `currentFileId`

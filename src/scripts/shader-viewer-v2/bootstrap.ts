@@ -638,7 +638,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const editor = monaco.editor.create(layout.editorEl, {
     language: "hlsl",
     theme: "shader-v2-dark",
-    minimap: { enabled: true },
+    minimap: { enabled: embedSurface !== "code" },
     fontFamily: "IBM Plex Mono, Consolas, monospace",
     fontSize: editorFontSizeFromZoomPercent(settings.initialZoomPercent),
     scrollBeyondLastLine: false,
@@ -649,6 +649,14 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     domReadOnly: true,
     tabSize: CODE_VIEWER_TAB_SIZE,
     insertSpaces: true,
+    glyphMargin: embedSurface !== "code",
+    folding: embedSurface !== "code",
+    lineDecorationsWidth: embedSurface === "code" ? 8 : undefined,
+    overviewRulerLanes: embedSurface === "code" ? 0 : undefined,
+    hideCursorInOverviewRuler: embedSurface === "code",
+    renderLineHighlight: embedSurface === "code" ? "none" : "line",
+    occurrencesHighlight: embedSurface === "code" ? "off" : "singleFile",
+    selectionHighlight: embedSurface !== "code",
   });
 
   const workerClients = createWorkerClients();

@@ -9,9 +9,9 @@ Record future cycle results here from this point onward.
   - the toolbar now exposes `Copy Embed` immediately to the right of `Copy Link`
   - the new action copies a ready-to-paste `<iframe>` snippet with:
     - `width:100%`
-    - `height:640px`
     - `border:0`
     - `title="Unity Web Shader IDE Embed"`
+  - copied embed height is now estimated from the visible code line span at copy time and clamped to `120px - 720px`, so large snippets scroll inside the iframe instead of keeping a fixed `640px` or growing forever
   - copied embed URLs now use the public query contract `embed=code&embedMode=readonly`
   - when the editor has a non-empty Monaco selection, `Copy Embed` now also appends `startLine` / `endLine` so the iframe renders only that selected line span
   - generated viewer embeds keep the current `file/line/col` deep-link behavior, while `/ide/workspaces` embeds reuse the existing compressed `svws` snapshot plus active file state instead of introducing server-side saved shares

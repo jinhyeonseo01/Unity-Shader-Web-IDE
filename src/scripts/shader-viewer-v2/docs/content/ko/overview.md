@@ -63,6 +63,7 @@ order: 10
   - IDE의 코드 영역만 렌더링하는 `<iframe>` 스니펫을 바로 복사합니다.
   - 복사되는 기본 임베드는 항상 `embed=code&embedMode=readonly`입니다.
   - 편집기에서 비어 있지 않은 selection이 있으면 `startLine` / `endLine`도 함께 넣어서, 선택한 줄 범위만 보이도록 복사합니다.
+  - iframe 높이는 복사 시점의 보이는 줄 수에 맞춰 자동으로 계산되고, 너무 길면 상한에서 멈춘 뒤 iframe 내부에서 스크롤됩니다.
   - Workspaces에서는 `링크 복사`와 같은 압축 workspace 스냅샷을 포함하며, 너무 큰 workspace는 `Export ZIP`이 더 안전합니다.
 - `내보내기(Export)`
   - Code 페이지: 현재 파일을 다운로드합니다.

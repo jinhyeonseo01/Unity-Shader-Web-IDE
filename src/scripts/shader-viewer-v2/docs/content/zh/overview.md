@@ -63,6 +63,7 @@ order: 10
   - 复制一个可直接粘贴的 `<iframe>` 片段，只渲染 IDE 的代码区域。
   - 复制出的嵌入默认始终带有 `embed=code&embedMode=readonly`。
   - 如果编辑器里有非空选区，还会带上 `startLine` / `endLine`，只渲染那一段选中的行范围。
+  - iframe 高度会按复制时可见的行数估算；如果内容太长，就在上限处停止增长，改为在 iframe 内部滚动。
   - 在 Workspaces 页面，它会包含与 `复制链接` 相同的压缩工作区快照；工作区过大时更建议使用 `Export ZIP`。
 - `导出(Export)`
   - Code 页面：下载当前文件。

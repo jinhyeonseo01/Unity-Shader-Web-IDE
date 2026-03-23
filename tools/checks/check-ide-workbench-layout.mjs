@@ -131,14 +131,16 @@ async function main() {
   );
   assert(
     /data-svv2-embed-surface="code"/m.test(cssSource)
-      && /\.shader-viewer-v2-topbar,\s*[\s\S]*\.shader-viewer-v2-footer\s*{\s*display:\s*none !important;/m.test(cssSource),
+      && /\.shader-viewer-v2-topbar,\s*[\s\S]*\.shader-viewer-v2-quick-start\s*{\s*display:\s*none !important;/m.test(cssSource),
     "embed shell CSS must hide non-code chrome when code-only embed mode is active",
   );
   assert(
     /resolveSelectedEmbedLineRange/m.test(workbenchPagesActionsSource)
       && /IDE_EMBED_START_LINE_QUERY_PARAM/m.test(workbenchPagesActionsSource)
-      && /IDE_EMBED_END_LINE_QUERY_PARAM/m.test(workbenchPagesActionsSource),
-    "workbench-pages-actions.ts must derive selection-based embed line ranges and serialize them into embed URLs",
+      && /IDE_EMBED_END_LINE_QUERY_PARAM/m.test(workbenchPagesActionsSource)
+      && /resolveEmbedIframeHeightPx/m.test(workbenchPagesActionsSource)
+      && /max-height:\$\{EMBED_IFRAME_MAX_HEIGHT_PX\}px/m.test(workbenchPagesActionsSource),
+    "workbench-pages-actions.ts must derive selection-based embed line ranges, compute iframe height from visible lines, and serialize them into embed URLs",
   );
   assert(
     /setHiddenAreas/m.test(editorDocumentControllerSource)

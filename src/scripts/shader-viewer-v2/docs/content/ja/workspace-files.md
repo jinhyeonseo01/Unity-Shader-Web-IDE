@@ -172,6 +172,7 @@ workspace を保存したり別環境へ渡したいときに使います。
 - Workspaces では `Copy Link` と `Copy Embed` のどちらも圧縮した workspace スナップショットを含められます。
 - コピーされる埋め込みは既定で `embed=code&embedMode=readonly` を使います。
 - エディタに空でない選択範囲がある場合、`Copy Embed` は `startLine` / `endLine` も含めて、その行範囲だけを表示します。
+- iframe の高さはその選択行数または現在ファイルの行数から計算され、長すぎる場合は上限で止めて iframe 内スクロールに切り替わります。
 - `embedMode=editable` は `/ide/workspaces/` でのみ意味があり、`/ide/` では手動で付けても読み取り専用のままです。
 - workspace が大きいと URL や iframe スニペットが長くなり、メッセンジャー/ブラウザで途中が切れることがあります。
   - その場合は ZIP の export/import がより安全です。
