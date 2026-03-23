@@ -342,15 +342,33 @@ function serializeJsonForScript(value: unknown): string {
     <script type="application/ld+json" is:inline set:html={ideStructuredDataJson}></script>
     {
       autoIframeEmbedEligible && (
-        <script is:inline>
-          try {
-            if (window.self !== window.top) {
+        <script
+          is:inline
+          define:vars={{
+            runtimeWorkbenchPage: workbenchPage,
+          }}
+        >
+          const params = new URLSearchParams(window.location.search);
+          const requestedSurface = params.get("embed") === "code" ? "code" : "none";
+          const requestedMode = params.get("embedMode") === "editable" ? "editable" : "readonly";
+          if (requestedSurface === "code") {
+            document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
+            document.documentElement.dataset.svv2ResolvedEmbedMode =
+              runtimeWorkbenchPage === "edit" ? requestedMode : "readonly";
+          } else {
+            try {
+              if (window.self !== window.top) {
+                document.documentElement.dataset.svv2AutoEmbedSurface = "code";
+                document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
+                document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
+                document.documentElement.dataset.svv2ResolvedEmbedMode = "readonly";
+              }
+            } catch {
               document.documentElement.dataset.svv2AutoEmbedSurface = "code";
               document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
+              document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
+              document.documentElement.dataset.svv2ResolvedEmbedMode = "readonly";
             }
-          } catch {
-            document.documentElement.dataset.svv2AutoEmbedSurface = "code";
-            document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
           }
         </script>
       )
@@ -496,13 +514,18 @@ function serializeJsonForScript(value: unknown): string {
     {
       viewerVersion && autoIframeEmbedEligible && (
         <script>
-          const autoEmbedSurface = document.documentElement.dataset.svv2AutoEmbedSurface;
-          if (autoEmbedSurface === "code") {
+          const resolvedEmbedSurface = document.documentElement.dataset.svv2ResolvedEmbedSurface;
+          const resolvedEmbedMode = document.documentElement.dataset.svv2ResolvedEmbedMode;
+          if (resolvedEmbedSurface === "code") {
             const root = document.getElementById("ide-app-root");
-            if (root instanceof HTMLElement && root.dataset.svv2EmbedSurface !== "code") {
+            if (root instanceof HTMLElement) {
+              const nextEmbedMode = root.dataset.workbenchPage === "edit" && resolvedEmbedMode === "editable"
+                ? "editable"
+                : "readonly";
               root.dataset.svv2EmbedSurface = "code";
-              root.dataset.svv2EmbedMode = "readonly";
-              root.dataset.initialEditable = "false";
+              root.dataset.svv2EmbedMode = nextEmbedMode;
+              root.dataset.initialEditable =
+                root.dataset.workbenchPage === "edit" && nextEmbedMode === "editable" ? "true" : "false";
             }
           }
         </script>

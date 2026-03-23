@@ -121,9 +121,11 @@ async function main() {
     /data-svv2-embed-surface=/m.test(ideLayoutSource)
       && /data-svv2-embed-mode=/m.test(ideLayoutSource)
       && /data-initial-editable=\{effectiveInitialEditable \? "true" : "false"\}/m.test(ideLayoutSource)
+      && /new URLSearchParams\(window\.location\.search\)/m.test(ideLayoutSource)
+      && /document\.documentElement\.dataset\.svv2ResolvedEmbedSurface = "code"/m.test(ideLayoutSource)
       && /document\.documentElement\.dataset\.svv2AutoEmbedSurface = "code"/m.test(ideLayoutSource)
       && /root\.dataset\.svv2EmbedSurface = "code"/m.test(ideLayoutSource),
-    "IdeLayout.astro must normalize embed datasets, effective initial editability, and iframe auto-embed fallback before bootstrap",
+    "IdeLayout.astro must normalize explicit/embed query datasets, effective initial editability, and iframe auto-embed fallback before bootstrap",
   );
   assert(
     /IDE_EMBED_START_LINE_QUERY_PARAM/m.test(idePageConfigSource)

@@ -70,7 +70,8 @@ type EmbedAvailability = {
 const DEFAULT_EMBED_IFRAME_HEIGHT_PX = 640;
 const EMBED_IFRAME_MIN_HEIGHT_PX = 120;
 const EMBED_IFRAME_MAX_HEIGHT_PX = 720;
-const EMBED_IFRAME_VERTICAL_PADDING_PX = 24;
+// Give code-only embeds some breathing room so the selected lines do not sit flush to the viewport.
+const EMBED_IFRAME_VERTICAL_PADDING_PX = 48;
 const DEFAULT_EMBED_IFRAME_LINE_HEIGHT_PX = 19;
 
 export type WorkbenchPagesActionsController = {

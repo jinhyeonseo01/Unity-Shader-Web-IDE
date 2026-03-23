@@ -31,6 +31,16 @@ Record future cycle results here from this point onward.
   - explicit `embed=code` still wins, and `embedMode=editable` remains an explicit `/ide/workspaces`-only override instead of being implied by generic iframe entry
   - `tools/checks/check-ide-workbench-layout.mjs`, `INTELLISENSE_RUNTIME_FLOWS.md`, and `INTELLISENSE_V2_SPEC.md` now lock that fallback contract
 
+- Fixed local/static explicit embed query handling and relaxed cramped iframe sizing:
+  - `src/layouts/IdeLayout.astro` now replays explicit `embed` / `embedMode` from `window.location.search` before bootstrap, so static/local `/ide?embed=code...` entry promotes the root dataset correctly instead of falling back to the full workbench shell
+  - the same pre-bootstrap normalization still lets iframe auto-embed fallback fill in only when no explicit embed query was supplied
+  - `tools/checks/check-ide-workbench-layout.mjs` now asserts that runtime query replay contract
+  - copied embed snippets now reserve a little more vertical slack (`48px` instead of `24px`) around the visible line span so code-only iframe bodies do not feel too tight
+  - validation:
+    - `node tools/checks/check-ide-workbench-layout.mjs`
+    - `pnpm exec astro check`
+    - Playwright spot-check on `http://localhost:4322/ide/?file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=132&col=1&embed=code&embedMode=readonly&startLine=132&endLine=152`
+
 - Aligned localized help docs, specs, and checks to the new public embed contract:
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` now documents:
     - `embed=code`

@@ -2,7 +2,7 @@
 title: Shader Viewer V2 Runtime Flows
 description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
 updated: 2026-03-23
-spec_version: 8
+spec_version: 9
 ---
 
 # Shader Viewer V2 Runtime Flows
@@ -45,8 +45,8 @@ flowchart LR
    - `data-svv2-embed-surface`
    - `data-svv2-embed-mode`
    - `data-initial-editable`
-   - explicit `embed=code` entry still resolves during SSR
-   - code/edit routes loaded inside an iframe without explicit embed query must also promote themselves to the same readonly code-only shell through a tiny pre-bootstrap inline fallback, so iframe entry does not flash the full IDE chrome first
+   - explicit `embed=code` / `embedMode=...` entry must also be replayed from `window.location.search` in a tiny pre-bootstrap inline normalization step, because static output cannot rely on request-time SSR query handling alone
+   - code/edit routes loaded inside an iframe without explicit embed query must also promote themselves to the same readonly code-only shell through that same pre-bootstrap inline fallback, so iframe entry does not flash the full IDE chrome first
    - this keeps readonly/editable iframe entry from flashing the full IDE chrome or the wrong initial editor mode before runtime page-state logic runs
 4. After route/session resolution, startup rebuilds the include graph, registers worker listeners, configures empty-project state, and registers Monaco/provider/runtime surfaces.
 5. The startup helper resolves the initial target from deep link or restored tabs:
@@ -107,7 +107,7 @@ Startup restore rules:
 5. Range-only embed mode is selection-driven on copy:
    - `Copy Embed` uses the current non-empty Monaco selection to derive `startLine` / `endLine`
    - without a non-empty selection it falls back to the broader file-level embed and keeps ordinary caret-based `line` / `col`
-   - the copied iframe height is estimated from that visible line span, clamped to the public `120px - 720px` window, and larger spans keep scrolling inside the iframe instead of making the copied frame grow unbounded
+   - the copied iframe height is estimated from that visible line span plus a small breathing-room allowance, clamped to the public `120px - 720px` window, and larger spans keep scrolling inside the iframe instead of making the copied frame grow unbounded
 6. `model-lifecycle-controller` listeners are bookkeeping-only:
    - track the canonical model
    - update `currentFileId`

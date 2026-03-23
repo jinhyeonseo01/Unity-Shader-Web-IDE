@@ -16,11 +16,12 @@ status: ready
   - generated viewer deep links keep the current `file/line/col` contract, while `/ide/workspaces` embeds reuse the existing compressed `svws` snapshot plus active file state
   - oversized workspace embed snippets still copy, but now surface a soft `Export ZIP` recommendation once the iframe string exceeds `7000` characters
 - IDE server HTML and bootstrap state now carry an explicit embed dataset contract from first paint:
-  - `IdeLayout.astro` now resolves `embed` / `embedMode` during SSR and emits them on the root dataset
+  - `IdeLayout.astro` now replays explicit `embed` / `embedMode` from `window.location.search` in a tiny pre-bootstrap inline normalization step and promotes the root dataset before viewer bootstrap starts
   - embed entry no longer flashes the full IDE chrome before collapsing to the code-only shell
   - code/edit routes loaded inside an iframe without explicit embed params now also auto-promote to the same readonly code-only shell before bootstrap
   - `embed=code` now hides topbar, feature nav, files/outline, toolbar, tab strip, footer, and non-code workbench surfaces so only the Monaco code plane remains
   - optional `startLine` / `endLine` range entry is now preserved through startup and applied on file open by hiding lines outside the requested span
+  - copied embed snippets now add a little more vertical slack around the visible line span so iframe embeds do not feel overly cramped after the chrome is removed
 - Embed editability is now intentionally asymmetric across workbench routes:
   - copied embed snippets always default to readonly
   - public `embedMode=editable` is supported only as an override on `/ide/workspaces`
