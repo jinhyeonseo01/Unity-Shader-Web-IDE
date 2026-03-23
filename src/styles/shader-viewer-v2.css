@@ -227,9 +227,10 @@
     html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
   ) {
     grid-template-rows: minmax(0, 1fr);
-    height: 100%;
-    min-height: 0;
-  }
+    /* Fill the iframe viewport; plain 100% can collapse when the iframe body height is still auto. */
+    height: 100dvh;
+    min-height: 100dvh;
+    }
 
   :is(
     .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
