@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-23
-spec_version: 81
+spec_version: 82
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -744,6 +744,9 @@ Additional internal notification payload contracts:
   - disabled on `index`, `graph`, and `docs`
 - Very large Workspaces embeds may still be copied, but if the final iframe snippet exceeds `7000` characters the runtime must surface a soft warning that recommends `Export ZIP` as the safer transfer path.
 - When `embed=code` is active, the shell must hide topbar, feature navigation, files/outline panels, toolbar, tab strip, footer, and non-code page chrome so only the Monaco-centered code area remains visible inside the iframe.
+- That code-only embed shell contract must still hold under the generic mobile breakpoint:
+  - narrower iframe widths (for example `800px`) must keep the shell/workbench as one filling row
+  - hidden files/outline mobile rows must not collapse the code plane to a few pixels
 - Main thread should reapply the latest known diagnostics markers on hydration/mode transitions and rely on worker `publishDiagnostics` updates instead of sequentially refetching every open file.
 - Workspace bridge settings must affect diagnostics through that same worker-owned path; if a workspace `.hlsl` file is interpreted under a workspace `.shader` host bridge, diagnostics must follow the same overlay/preprocess truth seen by semantic highlighting and interactive queries.
 - Index (`/ide/index`, `/en/ide/index`, `/zh/ide/index`, `/ja/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.

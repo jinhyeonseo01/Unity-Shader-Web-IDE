@@ -22,6 +22,7 @@ status: ready
   - `embed=code` now hides topbar, feature nav, files/outline, toolbar, tab strip, footer, and non-code workbench surfaces so only the Monaco code plane remains
   - optional `startLine` / `endLine` range entry is now preserved through startup and applied on file open by hiding lines outside the requested span
   - copied embed snippets now add a little more vertical slack around the visible line span so iframe embeds do not feel overly cramped after the chrome is removed
+  - code-only embed now also overrides the generic `max-width:980px` stacked mobile shell rules, so `800px`-wide iframe embeds keep a single filling editor row instead of collapsing the code plane to a few pixels
 - Embed editability is now intentionally asymmetric across workbench routes:
   - copied embed snippets always default to readonly
   - public `embedMode=editable` is supported only as an override on `/ide/workspaces`

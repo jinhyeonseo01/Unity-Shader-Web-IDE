@@ -2,7 +2,7 @@
 title: Shader Viewer V2 Runtime Flows
 description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
 updated: 2026-03-23
-spec_version: 9
+spec_version: 10
 ---
 
 # Shader Viewer V2 Runtime Flows
@@ -47,6 +47,7 @@ flowchart LR
    - `data-initial-editable`
    - explicit `embed=code` / `embedMode=...` entry must also be replayed from `window.location.search` in a tiny pre-bootstrap inline normalization step, because static output cannot rely on request-time SSR query handling alone
    - code/edit routes loaded inside an iframe without explicit embed query must also promote themselves to the same readonly code-only shell through that same pre-bootstrap inline fallback, so iframe entry does not flash the full IDE chrome first
+   - code-only embed must also survive the generic mobile shell breakpoint rules; narrower iframe widths (for example `800px`) still need one filling workbench row instead of the stacked mobile files/outline/main layout
    - this keeps readonly/editable iframe entry from flashing the full IDE chrome or the wrong initial editor mode before runtime page-state logic runs
 4. After route/session resolution, startup rebuilds the include graph, registers worker listeners, configures empty-project state, and registers Monaco/provider/runtime surfaces.
 5. The startup helper resolves the initial target from deep link or restored tabs:

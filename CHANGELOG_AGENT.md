@@ -41,6 +41,14 @@ Record future cycle results here from this point onward.
     - `pnpm exec astro check`
     - Playwright spot-check on `http://localhost:4322/ide/?file=%3CURP%3E%2FShaders%2FLitForwardPass.hlsl&line=132&col=1&embed=code&embedMode=readonly&startLine=132&endLine=152`
 
+- Fixed the remaining narrow mobile-width iframe collapse on published code-only embeds:
+  - production embed repro on `http://localhost:4321/posts/test-spoiler/` still showed `width:800px;height:312px` iframes collapsing the code plane because the generic `max-width:980px` shell stacked layout re-applied inside the iframe
+  - `shader-viewer-v2.css` now keeps code-only embed shells and workbench rows as a single filling row even under the mobile breakpoint, instead of letting the hidden files/outline rows steal the iframe height
+  - `tools/checks/check-ide-workbench-layout.mjs` now asserts that mobile embed shell override as part of the layout contract
+  - validation:
+    - `node tools/checks/check-ide-workbench-layout.mjs`
+    - `pnpm exec astro check`
+
 - Aligned localized help docs, specs, and checks to the new public embed contract:
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` now documents:
     - `embed=code`
