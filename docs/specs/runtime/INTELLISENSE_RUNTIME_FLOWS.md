@@ -2,7 +2,7 @@
 title: Shader Viewer V2 Runtime Flows
 description: Reader-oriented lifecycle and interaction flow companion for the Shader Viewer v2 runtime.
 updated: 2026-03-23
-spec_version: 7
+spec_version: 8
 ---
 
 # Shader Viewer V2 Runtime Flows
@@ -45,6 +45,8 @@ flowchart LR
    - `data-svv2-embed-surface`
    - `data-svv2-embed-mode`
    - `data-initial-editable`
+   - explicit `embed=code` entry still resolves during SSR
+   - code/edit routes loaded inside an iframe without explicit embed query must also promote themselves to the same readonly code-only shell through a tiny pre-bootstrap inline fallback, so iframe entry does not flash the full IDE chrome first
    - this keeps readonly/editable iframe entry from flashing the full IDE chrome or the wrong initial editor mode before runtime page-state logic runs
 4. After route/session resolution, startup rebuilds the include graph, registers worker listeners, configures empty-project state, and registers Monaco/provider/runtime surfaces.
 5. The startup helper resolves the initial target from deep link or restored tabs:
@@ -70,6 +72,7 @@ Startup restore rules:
   - workspace share payload
   - explicit help-doc query
 - Embed restore rules are still page-owned, not query-owned:
+  - code/edit routes opened inside an iframe without explicit embed params still auto-enter readonly code-only embed
   - `embed=code` is ignored on route-owned `index` / `graph` / `docs`
   - `embedMode=editable` only survives on route-owned `edit`
   - copied embeds default back to readonly even on Workspaces

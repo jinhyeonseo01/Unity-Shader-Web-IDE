@@ -2,7 +2,7 @@
 title: Shader Viewer V2 IntelliSense Spec
 description: Canonical architecture and contracts for Worker-based IDE runtime (schema 4.0).
 updated: 2026-03-23
-spec_version: 79
+spec_version: 80
 ---
 
 # Shader Viewer V2 IntelliSense Spec
@@ -727,12 +727,14 @@ Additional internal notification payload contracts:
   - `endLine=<positive int>` (optional, meaningful with `embed=code`)
 - `embed=code` is meaningful only on code/editor surfaces:
   - server-rendered `/ide`, `/ide/workspaces`, and locale variants must normalize the embed state before bootstrap and expose it through root datasets (`data-svv2-embed-surface`, `data-svv2-embed-mode`) so iframe entry never flashes the full IDE chrome before the code-only shell applies
+  - code/edit routes opened inside an iframe without explicit embed params may auto-promote themselves to that same readonly code-only shell before bootstrap; this fallback must not override an already explicit `embed=code` request
   - `/ide/index`, `/ide/graph`, `/ide/docs` (+ locale variants) ignore `embed=code` and stay ordinary non-embed pages
   - if a code-route deep-link `page` override points at a non-code surface while embed mode is active, bootstrap must clamp back to the route-owned code/edit surface instead of leaving the iframe in a hidden non-code page state
   - if `startLine` and `endLine` are both present under `embed=code`, the Monaco surface must clamp them to the current model and render only that visible line span by hiding lines outside the requested range
   - without a non-empty editor selection, `Copy Embed` may omit `startLine` / `endLine` and keep the broader file-level embed behavior
 - `embedMode=editable` is only honored on `/ide/workspaces`:
   - `/ide/` remains read-only even when `embedMode=editable` is requested manually
+  - iframe auto-promotion without explicit query still defaults to readonly on both code and workspaces routes
   - copied embed snippets still default to readonly on both routes; editable is a public override, not a separate toolbar toggle
 - Workspaces embed shares reuse the existing compressed `svws` workspace payload and active-file restoration path; no server-side short-link or persisted share registry is part of the contract.
 - `Copy Embed` enablement is intentionally narrower than `Copy Link`:

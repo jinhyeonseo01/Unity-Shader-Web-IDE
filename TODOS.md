@@ -152,6 +152,16 @@
 
 ## Completed
 
+### 2026-03-23 - Auto-entered the code-only shell for code/edit routes opened inside iframes
+
+- Landed fix:
+  - `src/layouts/IdeLayout.astro` now marks iframe-opened `code` / `edit` routes before bootstrap and promotes the root dataset to readonly code embed when no explicit embed query was supplied
+  - `src/styles/shader-viewer-v2.css` now treats that iframe fallback the same as explicit `embed=code`, so topbar, feature nav, files/outline, toolbar, tab strip, footer, loading cards, and quick-start chrome stay hidden from first paint
+  - explicit `embed=code` requests still win, and `embedMode=editable` remains an explicit `/ide/workspaces`-only override instead of being implied by iframe entry
+  - canonical embed specs and the IDE workbench layout source check were aligned to the iframe auto-embed fallback contract
+- Validation:
+  - `node tools/checks/check-ide-workbench-layout.mjs`
+
 ### 2026-03-23 - Added code-surface `Copy Embed` iframe support for `/ide` and `/ide/workspaces`
 
 - Landed fix:

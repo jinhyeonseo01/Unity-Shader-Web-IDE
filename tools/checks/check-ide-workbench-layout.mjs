@@ -120,8 +120,10 @@ async function main() {
   assert(
     /data-svv2-embed-surface=/m.test(ideLayoutSource)
       && /data-svv2-embed-mode=/m.test(ideLayoutSource)
-      && /data-initial-editable=\{effectiveInitialEditable \? "true" : "false"\}/m.test(ideLayoutSource),
-    "IdeLayout.astro must normalize embed datasets and effective initial editability at server render time",
+      && /data-initial-editable=\{effectiveInitialEditable \? "true" : "false"\}/m.test(ideLayoutSource)
+      && /document\.documentElement\.dataset\.svv2AutoEmbedSurface = "code"/m.test(ideLayoutSource)
+      && /root\.dataset\.svv2EmbedSurface = "code"/m.test(ideLayoutSource),
+    "IdeLayout.astro must normalize embed datasets, effective initial editability, and iframe auto-embed fallback before bootstrap",
   );
   assert(
     /IDE_EMBED_START_LINE_QUERY_PARAM/m.test(idePageConfigSource)
@@ -131,8 +133,9 @@ async function main() {
   );
   assert(
     /data-svv2-embed-surface="code"/m.test(cssSource)
+      && /html\[data-svv2-auto-embed-surface="code"\]/m.test(cssSource)
       && /\.shader-viewer-v2-topbar,\s*[\s\S]*\.shader-viewer-v2-quick-start\s*{\s*display:\s*none !important;/m.test(cssSource),
-    "embed shell CSS must hide non-code chrome when code-only embed mode is active",
+    "embed shell CSS must hide non-code chrome for both explicit embed mode and iframe auto-embed fallback",
   );
   assert(
     /resolveSelectedEmbedLineRange/m.test(workbenchPagesActionsSource)

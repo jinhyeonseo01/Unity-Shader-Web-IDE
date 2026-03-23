@@ -172,47 +172,124 @@
     grid-template-rows: auto 0 minmax(0, 1fr) auto;
   }
 
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-topbar,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-feature-nav,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-files,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-outline,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-toolbar,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-tabs,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-footer,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-loading,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-quick-start {
+  /* Treat implicit iframe entry on code/edit routes the same as explicit code-only embed. */
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-topbar,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-feature-nav,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-files,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-outline,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-toolbar,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-tabs,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-footer,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-loading,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-quick-start {
     display: none !important;
   }
 
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] {
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) {
     grid-template-rows: minmax(0, 1fr);
     height: 100%;
     min-height: 0;
   }
 
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-shell {
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-shell {
     grid-template-columns: minmax(0, 1fr);
     border: 0;
   }
 
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-main {
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-main {
     grid-template-areas: "workbench";
     grid-template-rows: minmax(0, 1fr);
     border-left: 0;
     border-top: 0;
   }
 
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-workbench,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-pages,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-page.is-active,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-code-page,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-editor-wrap,
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-editor {
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-workbench,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-pages,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-page.is-active,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-code-page,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-editor-wrap,
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-editor {
     min-height: 0;
     height: 100%;
   }
 
-  .shader-code-viewer-root--v2[data-svv2-embed-surface="code"] .shader-viewer-v2-pages {
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-pages {
     background: var(--svv2-bg);
   }
 

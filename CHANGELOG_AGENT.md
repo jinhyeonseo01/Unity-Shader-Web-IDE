@@ -25,6 +25,12 @@ Record future cycle results here from this point onward.
   - `shader-viewer-v2.css` now hides topbar, feature nav, files/outline, toolbar, tab strip, footer, and non-code surfaces under `embed=code`, leaving only the Monaco code plane
   - embed startup now clamps non-code workbench deep links back to code/edit ownership, preserves optional `startLine` / `endLine` range entry, applies that range by hiding lines outside the requested span, and keeps generated viewer embeds readonly even if `embedMode=editable` is requested
 
+- Added iframe auto-embed fallback for code/edit routes that are opened without explicit embed params:
+  - `src/layouts/IdeLayout.astro` now tags eligible iframe entry before bootstrap and promotes the root dataset to readonly code embed when no explicit `embed=code` query was supplied
+  - `shader-viewer-v2.css` now treats `html[data-svv2-auto-embed-surface="code"]` on code/edit routes the same as explicit embed mode, so the code-only shell applies from first paint instead of briefly showing full workbench chrome
+  - explicit `embed=code` still wins, and `embedMode=editable` remains an explicit `/ide/workspaces`-only override instead of being implied by generic iframe entry
+  - `tools/checks/check-ide-workbench-layout.mjs`, `INTELLISENSE_RUNTIME_FLOWS.md`, and `INTELLISENSE_V2_SPEC.md` now lock that fallback contract
+
 - Aligned localized help docs, specs, and checks to the new public embed contract:
   - `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` now documents:
     - `embed=code`

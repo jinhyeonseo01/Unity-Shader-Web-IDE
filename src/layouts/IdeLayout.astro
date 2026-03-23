@@ -68,6 +68,7 @@ let defaultFileId: string | null = null;
 let resolveError = "";
 
 const embedState = resolveIdeEmbedState(workbenchPage, Astro.url.searchParams);
+const autoIframeEmbedEligible = workbenchPage === "code" || workbenchPage === "edit";
 const rootDataset = buildIdeRootDataset(locale, workbenchPage, embedState);
 const effectiveInitialEditable = embedState.surface === "code"
   ? (workbenchPage === "edit" && embedState.mode === "editable")
@@ -339,6 +340,21 @@ function serializeJsonForScript(value: unknown): string {
     <meta name="twitter:image" content={seoImageUrl} />
     <meta name="twitter:image:alt" content={seoTitle} />
     <script type="application/ld+json" is:inline set:html={ideStructuredDataJson}></script>
+    {
+      autoIframeEmbedEligible && (
+        <script is:inline>
+          try {
+            if (window.self !== window.top) {
+              document.documentElement.dataset.svv2AutoEmbedSurface = "code";
+              document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
+            }
+          } catch {
+            document.documentElement.dataset.svv2AutoEmbedSurface = "code";
+            document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
+          }
+        </script>
+      )
+    }
   </head>
   <body class="shader-viewer-ide-page" data-pagefind-ignore="all">
     <a
@@ -474,6 +490,22 @@ function serializeJsonForScript(value: unknown): string {
         <main class="shader-viewer-ide-error-wrap">
           <p class="shader-viewer-error">{resolveError || "Failed to resolve viewer metadata."}</p>
         </main>
+      )
+    }
+
+    {
+      viewerVersion && autoIframeEmbedEligible && (
+        <script>
+          const autoEmbedSurface = document.documentElement.dataset.svv2AutoEmbedSurface;
+          if (autoEmbedSurface === "code") {
+            const root = document.getElementById("ide-app-root");
+            if (root instanceof HTMLElement && root.dataset.svv2EmbedSurface !== "code") {
+              root.dataset.svv2EmbedSurface = "code";
+              root.dataset.svv2EmbedMode = "readonly";
+              root.dataset.initialEditable = "false";
+            }
+          }
+        </script>
       )
     }
 

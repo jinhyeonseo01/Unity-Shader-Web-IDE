@@ -18,6 +18,7 @@ status: ready
 - IDE server HTML and bootstrap state now carry an explicit embed dataset contract from first paint:
   - `IdeLayout.astro` now resolves `embed` / `embedMode` during SSR and emits them on the root dataset
   - embed entry no longer flashes the full IDE chrome before collapsing to the code-only shell
+  - code/edit routes loaded inside an iframe without explicit embed params now also auto-promote to the same readonly code-only shell before bootstrap
   - `embed=code` now hides topbar, feature nav, files/outline, toolbar, tab strip, footer, and non-code workbench surfaces so only the Monaco code plane remains
   - optional `startLine` / `endLine` range entry is now preserved through startup and applied on file open by hiding lines outside the requested span
 - Embed editability is now intentionally asymmetric across workbench routes:

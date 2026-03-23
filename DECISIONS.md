@@ -31,6 +31,26 @@
   - deployment/header policy still needs separate verification if any environment blocks iframe rendering through framing headers
 
 
+## 2026-03-23 - Code/edit routes opened inside an iframe should auto-enter the readonly code-only shell even without explicit embed params
+
+- Status: Accepted
+- Context: explicit `embed=code` links already render the correct stripped-down shell, but real-world external embeds can still arrive as plain `/ide` or `/ide/workspaces` iframe URLs. In that case the page could briefly or permanently show topbar/files/toolbar chrome that is meaningless inside a small embedded viewport, which is exactly the opposite of the intended embed experience.
+- Decision:
+  - keep the public explicit query contract unchanged:
+    - `embed=code`
+    - `embedMode=readonly|editable`
+    - optional `startLine` / `endLine`
+  - add an automatic fallback only for route-owned `code` / `edit` pages:
+    - if the page is opened inside an iframe and no explicit embed query already activated code embed, promote the shell to readonly code-only embed before bootstrap
+    - explicit `embed=code` still wins over the fallback
+    - explicit `embedMode=editable` on `/ide/workspaces` must keep working and must not be downgraded by the fallback
+  - keep non-code routes (`index`, `graph`, `docs`) out of this fallback so the iframe heuristic does not silently mutate unrelated page contracts
+- Consequences:
+  - externally embedded code/workspace pages now default to the intended stripped-down code surface even when the embedding site uses a plain iframe URL
+  - the first paint and the hydrated runtime stay aligned because both CSS and the root dataset move onto the same readonly code-only shell
+  - full workbench-in-iframe behavior is no longer the default for plain `/ide` and `/ide/workspaces` iframe entry; explicit embed/query choices remain the supported way to request alternate behavior
+
+
 ## 2026-03-21 - Embedded ShaderLab HLSL keeps the same annotated-declaration interactive contract as standalone `.hlsl`
 
 - Status: Accepted
