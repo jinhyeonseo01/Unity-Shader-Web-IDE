@@ -31,6 +31,7 @@ import {
   getViewerHelpCatalog,
 } from "../scripts/shader-viewer-v2/docs/help-docs";
 import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc-types";
+import ideMountEntryUrl from "../scripts/shader-viewer-v2/entry-mount.ts?url";
 
 interface Props {
   locale: IdeLocale;
@@ -532,19 +533,6 @@ function serializeJsonForScript(value: unknown): string {
       )
     }
 
-    {
-      viewerVersion && (
-        <script>
-          const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-shader-viewer-v2-root]"));
-          if (roots.length > 0) {
-            import("../scripts/shader-viewer-v2/bootstrap")
-              .then(({ mountShaderCodeViewersV2 }) => mountShaderCodeViewersV2(roots))
-              .catch((error: unknown) => {
-                console.error("[shader-viewer-v2] bootstrap failed", error);
-              });
-          }
-        </script>
-      )
-    }
+    <script type="module" src={ideMountEntryUrl}></script>
   </body>
 </html>

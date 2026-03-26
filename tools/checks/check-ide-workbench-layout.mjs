@@ -128,6 +128,11 @@ async function main() {
     "IdeLayout.astro must normalize explicit/embed query datasets, effective initial editability, and iframe auto-embed fallback before bootstrap",
   );
   assert(
+    /entry-mount\.ts\?url/m.test(ideLayoutSource)
+      && /<script type="module" src=\{ideMountEntryUrl\}><\/script>/m.test(ideLayoutSource),
+    "IdeLayout.astro must always emit the shared IDE mount entry script",
+  );
+  assert(
     /IDE_EMBED_START_LINE_QUERY_PARAM/m.test(idePageConfigSource)
       && /IDE_EMBED_END_LINE_QUERY_PARAM/m.test(idePageConfigSource)
       && /normalizeIdeEmbedLineRange/m.test(idePageConfigSource),
