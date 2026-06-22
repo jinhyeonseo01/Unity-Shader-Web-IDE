@@ -110,5 +110,5 @@ RenderGraph Viewer + Profiler를 같이 보면서:
 
 ## 추가 읽을거리(공식/권위 자료)
 
-- CommandBuffer: https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.CommandBuffer.html
-- ScriptableRenderContext: https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.ScriptableRenderContext.html
+- CommandBuffer: https://docs.unity3d.com/6000.5/Documentation/ScriptReference/Rendering.CommandBuffer.html
+- ScriptableRenderContext: https://docs.unity3d.com/6000.5/Documentation/ScriptReference/Rendering.ScriptableRenderContext.html

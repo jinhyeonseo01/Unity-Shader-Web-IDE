@@ -13,18 +13,18 @@ description: Unity 공식 문서, Graphics/URP 패키지 소스, 실습 과제, 
 
 - RenderGraph 개요/패스 작성: https://docs.unity3d.com/Manual/urp/render-graph-write-render-pass.html
 - RenderGraph Viewer: https://docs.unity3d.com/Manual/urp/render-graph-view.html
-- Frame Data 접근(UniversalResourceData 등): https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Frame Data 접근(UniversalResourceData 등): https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 - ImportTexture / RTHandle: https://docs.unity3d.com/Manual/urp/render-graph-import-texture.html / https://docs.unity3d.com/Manual/urp/render-graph-rt-handle.html
 - History Render Textures: https://docs.unity3d.com/Manual/urp/render-graph-history-render-textures.html
 - Compute shader를 Render Pass에서 실행(AddComputePass): https://docs.unity3d.com/Manual/urp/render-graph-compute-shader-run.html
 
 ### URP 조명/Forward+
 
-- Forward+ 추가 라이트/키워드: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- Forward+ 추가 라이트/키워드: https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 
 ### 셰이더/HLSL(URP)
 
-- URP 셰이더 라이브러리 메서드(변환): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
+- URP 셰이더 라이브러리 메서드(변환): https://docs.unity3d.com/6000.5/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
 
 ### SRP Batcher
 

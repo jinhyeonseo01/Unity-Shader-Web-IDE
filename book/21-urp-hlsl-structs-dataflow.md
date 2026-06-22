@@ -1,9 +1,9 @@
 ---
 title: "21. URP HLSL Structs & Dataflow"
-description: Unity 6.3(6000.3) / URP 17.3.0에서 VertexPositionInputs/VertexNormalInputs/SurfaceData/InputData/Light를 필드 단위로 해부하고 “누가 채우고 어디서 쓰는지”를 데이터 흐름으로 고정한다
+description: Unity 6.5(6000.5) / URP 17.5.0에서 VertexPositionInputs/VertexNormalInputs/SurfaceData/InputData/Light를 필드 단위로 해부하고 “누가 채우고 어디서 쓰는지”를 데이터 흐름으로 고정한다
 ---
 
-# 21. URP HLSL Structs & Dataflow (URP 17.3.0)
+# 21. URP HLSL Structs & Dataflow (URP 17.5.0)
 
 URP 셰이더를 “정확히” 공부할 때 가장 강력한 기준은 **구조체(struct)** 입니다.
 
@@ -51,7 +51,7 @@ flowchart TD
 
 ## 21.2 `VertexPositionInputs`: 위치(WS/VS/CS/NDC) 계약
 
-정의(URP 17.3.0):
+정의(URP 17.5.0):
 
 - `<URP>/ShaderLibrary/Core.hlsl:259` ([`/ide/index/`](/ide/index/))
 
@@ -76,7 +76,7 @@ flowchart TD
 
 ## 21.3 `VertexNormalInputs`: tangent basis 계약(WS tangent/bitangent/normal)
 
-정의(URP 17.3.0):
+정의(URP 17.5.0):
 
 - `<URP>/ShaderLibrary/Core.hlsl:267`
 
@@ -102,7 +102,7 @@ flowchart TD
 
 ## 21.4 `SurfaceData`: 재질(표면) 입력 계약
 
-정의(URP 17.3.0):
+정의(URP 17.5.0):
 
 - `<URP>/ShaderLibrary/SurfaceData.hlsl:5`
 
@@ -133,7 +133,7 @@ Lit에서 대표적으로 채우는 함수:
 
 ## 21.5 `InputData`: 공간/카메라/조명 준비 계약(핵심)
 
-정의(URP 17.3.0):
+정의(URP 17.5.0):
 
 - `<URP>/ShaderLibrary/Input.hlsl:43`
 
@@ -180,7 +180,7 @@ Lit Forward에서 대표적으로 채우는 함수:
 
 ## 21.6 `Light`: 라이트 요약형(조명 소비 계약)
 
-정의(URP 17.3.0):
+정의(URP 17.5.0):
 
 - `<URP>/ShaderLibrary/RealtimeLights.hlsl:12`
 

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-12T09:57:39.117Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VbmxpdEZvcndhcmRQYXNzLmhsc2w",
+  "displayPath": "<URP>/Shaders/UnlitForwardPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 175,
+  "source": "\n#ifndef URP_UNLIT_FORWARD_PASS_INCLUDED\n#define URP_UNLIT_FORWARD_PASS_INCLUDED\n\n#include \"UnlitInput.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Unlit.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl\"\n#if defined(LOD_FADE_CROSSFADE)\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl\"\n#endif\n\nstruct Attributes\n{\n    float4 positionOS : POSITION;\n    float2 uv : TEXCOORD0;\n\n    #if defined(DEBUG_DISPLAY)\n    float3 normalOS : NORMAL;\n    float4 tangentOS : TANGENT;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n};\n\nstruct Varyings\n{\n    float2 uv : TEXCOORD0;\n    float fogCoord : TEXCOORD1;\n    float4 positionCS : SV_POSITION;\n\n    #if defined(DEBUG_DISPLAY)\n    float3 positionWS : TEXCOORD2;\n    float3 normalWS : TEXCOORD3;\n    float3 viewDirWS : TEXCOORD4;\n    #endif\n\n    UNITY_VERTEX_INPUT_INSTANCE_ID\n    UNITY_VERTEX_OUTPUT_STEREO\n};\n\nvoid InitializeInputData(Varyings input, out InputData inputData)\n{\n    inputData = (InputData)0;\n\n    #if defined(DEBUG_DISPLAY)\n    inputData.positionWS = input.positionWS;\n    inputData.positionCS = input.positionCS;\n    inputData.normalWS = input.normalWS;\n    inputData.viewDirectionWS = input.viewDirWS;\n    #else\n    inputData.positionWS = float3(0, 0, 0);\n    inputData.normalWS = half3(0, 0, 1);\n    inputData.viewDirectionWS = half3(0, 0, 1);\n    #endif\n    inputData.shadowCoord = 0;\n    inputData.fogCoord = 0;\n    inputData.vertexLighting = half3(0, 0, 0);\n    inputData.bakedGI = half3(0, 0, 0);\n    inputData.normalizedScreenSpaceUV = 0;\n    inputData.shadowMask = half4(1, 1, 1, 1);\n}\n\nVaryings UnlitPassVertex(Attributes input)\n{\n    Varyings output = (Varyings)0;\n\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_TRANSFER_INSTANCE_ID(input, output);\n    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);\n\n    VertexPositionInputs vertexInput = GetVertexPositionInputs(input.positionOS.xyz);\n\n    output.positionCS = vertexInput.positionCS;\n    output.uv = TRANSFORM_TEX(input.uv, _BaseMap);\n    #if defined(_FOG_FRAGMENT)\n    output.fogCoord = vertexInput.positionVS.z;\n    #else\n    output.fogCoord = ComputeFogFactor(vertexInput.positionCS.z);\n    #endif\n\n    #if defined(DEBUG_DISPLAY)\n    // normalWS and tangentWS already normalize.\n    // this is required to avoid skewing the direction during interpolation\n    // also required for per-vertex lighting and SH evaluation\n    VertexNormalInputs normalInput = GetVertexNormalInputs(input.normalOS, input.tangentOS);\n    half3 viewDirWS = GetWorldSpaceViewDir(vertexInput.positionWS);\n\n    // already normalized from normal transform to WS.\n    output.positionWS = vertexInput.positionWS;\n    output.normalWS = normalInput.normalWS;\n    output.viewDirWS = viewDirWS;\n    #endif\n\n    return output;\n}\n\nvoid UnlitPassFragment(\n    Varyings input\n    , out half4 outColor : SV_Target0\n#ifdef _WRITE_RENDERING_LAYERS\n    , out uint outRenderingLayers : SV_Target1\n#endif\n)\n{\n    UNITY_SETUP_INSTANCE_ID(input);\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n\n    half2 uv = input.uv;\n    half4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);\n    half3 color = texColor.rgb * _BaseColor.rgb;\n    half alpha = texColor.a * _BaseColor.a;\n\n    alpha = AlphaDiscard(alpha, _Cutoff);\n    color = AlphaModulate(color, alpha);\n\n#ifdef LOD_FADE_CROSSFADE\n    LODFadeCrossFade(input.positionCS);\n#endif\n\n    InputData inputData;\n    InitializeInputData(input, inputData);\n    SETUP_DEBUG_TEXTURE_DATA(inputData, UNDO_TRANSFORM_TEX(input.uv, _BaseMap));\n\n#ifdef _DBUFFER\n    ApplyDecalToBaseColor(input.positionCS, color);\n#endif\n\n    half4 finalColor = UniversalFragmentUnlit(inputData, color, alpha);\n\n#if defined(_SCREEN_SPACE_OCCLUSION) && !defined(_SURFACE_TYPE_TRANSPARENT)\n    float2 normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);\n    AmbientOcclusionFactor aoFactor = GetScreenSpaceAmbientOcclusion(normalizedScreenSpaceUV);\n    finalColor.rgb *= aoFactor.directAmbientOcclusion;\n#endif\n\n    half fogFactor = 0;\n#if defined(_FOG_FRAGMENT)\n    bool anyFogEnabled = false;\n    \n    #if defined(FOG_LINEAR_KEYWORD_DECLARED)\n    if (FOG_LINEAR)\n        anyFogEnabled = true;\n    #endif\n    \n    #if defined(FOG_EXP_KEYWORD_DECLARED)\n    if (FOG_EXP)\n        anyFogEnabled = true;\n    #endif\n    \n    #if defined(FOG_EXP2_KEYWORD_DECLARED)\n    if (FOG_EXP2)\n        anyFogEnabled = true;\n    #endif\n    \n    if (anyFogEnabled)\n    {\n        float viewZ = -input.fogCoord;\n        float nearToFarZ = max(viewZ - _ProjectionParams.y, 0);\n        fogFactor = ComputeFogFactorZ0ToFar(nearToFarZ);\n    }\n#else // #if defined(_FOG_FRAGMENT)\n    fogFactor = input.fogCoord;\n#endif // #if defined(_FOG_FRAGMENT)\n    finalColor.rgb = MixFog(finalColor.rgb, fogFactor);\n    finalColor.a = OutputAlpha(finalColor.a, IsSurfaceTypeTransparent());\n\n    outColor = finalColor;\n\n#ifdef _WRITE_RENDERING_LAYERS\n    outRenderingLayers = EncodeMeshRenderingLayer();\n#endif\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 174,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/UnlitForwardPass.hlsl:11",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "startLine": 11,
+      "endLine": 22,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:struct:<URP>/Shaders/UnlitForwardPass.hlsl:24",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "startLine": 24,
+      "endLine": 38,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/UnlitForwardPass.hlsl:40:InitializeInputData",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "startLine": 40,
+      "endLine": 60,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/UnlitForwardPass.hlsl:62:UnlitPassVertex",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "startLine": 62,
+      "endLine": 94,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/UnlitForwardPass.hlsl:96:UnlitPassFragment",
+      "fileId": "<URP>/Shaders/UnlitForwardPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/UnlitForwardPass.hlsl",
+      "startLine": 96,
+      "endLine": 171,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 175,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "symv2gen:macro:<URP>/Shaders/UnlitForwardPass.hlsl:3:9:URP_UNLIT_FORWARD_PASS_INCLUDED",
+    "symv2gen:include:<URP>/Shaders/UnlitForwardPass.hlsl:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Unlit.hlsl",
+    "symv2gen:include:<URP>/Shaders/UnlitForwardPass.hlsl:6:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl",
+    "symv2gen:include:<URP>/Shaders/UnlitForwardPass.hlsl:8:15:Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl",
+    "symv2gen:struct:<URP>/Shaders/UnlitForwardPass.hlsl:11:8:Attributes",
+    "symv2gen:struct:<URP>/Shaders/UnlitForwardPass.hlsl:24:8:Varyings",
+    "symv2gen:function:<URP>/Shaders/UnlitForwardPass.hlsl:40:6:InitializeInputData",
+    "symv2gen:parameter:<URP>/Shaders/UnlitForwardPass.hlsl:40:35:input",
+    "symv2gen:parameter:<URP>/Shaders/UnlitForwardPass.hlsl:40:56:inputData",
+    "symv2gen:function:<URP>/Shaders/UnlitForwardPass.hlsl:62:10:UnlitPassVertex",
+    "symv2gen:parameter:<URP>/Shaders/UnlitForwardPass.hlsl:62:37:input",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:64:14:output",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:70:26:vertexInput",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:84:24:normalInput",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:85:11:viewDirWS",
+    "symv2gen:function:<URP>/Shaders/UnlitForwardPass.hlsl:96:6:UnlitPassFragment",
+    "symv2gen:parameter:<URP>/Shaders/UnlitForwardPass.hlsl:97:14:input",
+    "symv2gen:parameter:<URP>/Shaders/UnlitForwardPass.hlsl:99:8:_WRITE_RENDERING_LAYERS",
+    "symv2gen:parameter:<URP>/Shaders/UnlitForwardPass.hlsl:101:2:endif",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:107:11:uv",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:108:11:texColor",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:109:11:color",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:110:10:alpha",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:119:15:inputData",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:127:11:finalColor",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:130:12:normalizedScreenSpaceUV",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:131:28:aoFactor",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:135:10:fogFactor",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:137:10:anyFogEnabled",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:156:15:viewZ",
+    "symv2gen:variable:<URP>/Shaders/UnlitForwardPass.hlsl:157:15:nearToFarZ"
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 title: "09. URP 기준 완전 호환 셰이더 작성 가이드"
-description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 Pass 태그/키워드/CBUFFER(SRP Batcher)/Forward+·Deferred·MotionVectors 계약까지 맞추는 ShaderLab/HLSL 체크리스트
+description: Unity 6.5(6000.5) / URP 17.5.0 기준으로 Pass 태그/키워드/CBUFFER(SRP Batcher)/Forward+·Deferred·MotionVectors 계약까지 맞추는 ShaderLab/HLSL 체크리스트
 ---
 
 # 09. URP 기준 “완전 호환” 셰이더 작성 가이드 (HLSL)
@@ -16,7 +16,7 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 Pass 태그/키워드/C
 
 이 4가지를 동시에 만족시키면, “URP 내장 Lit 계열과 같은 환경에서” 커스텀 셰이더가 안정적으로 동작합니다.
 
-## 9.0 정확 레퍼런스(IDE, URP 17.3.0)
+## 9.0 정확 레퍼런스(IDE, URP 17.5.0)
 
 이 챕터는 “개념 체크리스트”로 끝나지 않도록, 로컬 URP/Core 소스에서 자동 추출한 레퍼런스와 함께 읽는 것을 전제로 합니다.
 
@@ -56,7 +56,7 @@ URP의 Render Pass는 특정 시점에 특정 큐를 그릴 때, 셰이더의 �
 
 하는 상태를 의미합니다.
 
-### 9.1.2 LightMode 태그는 “계약”이다(URP 17.3.0 Lit 기준)
+### 9.1.2 LightMode 태그는 “계약”이다(URP 17.5.0 Lit 기준)
 
 URP는 Render Pass(파이프라인 단계)에서 **LightMode를 기준으로 ShaderLab Pass를 선택**합니다.
 
@@ -67,7 +67,7 @@ URP는 Render Pass(파이프라인 단계)에서 **LightMode를 기준으로 Sha
 
 는 뜻입니다.
 
-URP 17.3.0의 `Lit.shader`가 실제로 포함하는 LightMode 9종(IDE 기준):
+URP 17.5.0의 `Lit.shader`가 실제로 포함하는 LightMode 9종(IDE 기준):
 
 | LightMode | 권장 분류 | 주 소비 단계(요약) | 비고 |
 |---|---|---|---|
@@ -176,7 +176,7 @@ URP 셰이더는 보통 다음 include를 기반으로 시작합니다.
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 ```
 
-URP 17.3.0에서 `Core.hlsl`은 사실상 “루트 include”입니다.
+URP 17.5.0에서 `Core.hlsl`은 사실상 “루트 include”입니다.
 
 - Forward+ 분기 스위치: `_CLUSTER_LIGHT_LOOP` → `USE_CLUSTER_LIGHT_LOOP`
 - SRP Core(공통) include를 끌어옴(`Common.hlsl`, `Packing.hlsl` 등)
@@ -268,7 +268,7 @@ URP 제공 매크로/함수를 사용해 **클러스터 루프 경로**를 반�
 
 관련 공식 문서:
 
-- Forward+ 추가 라이트/키워드: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- Forward+ 추가 라이트/키워드: https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 
 ## 9.7 “완전 호환” 체크리스트(요약)
 
@@ -294,7 +294,7 @@ URP 제공 매크로/함수를 사용해 **클러스터 루프 경로**를 반�
 
 ## 추가 읽을거리(공식/권위 자료)
 
-- Forward+ 추가 라이트 키워드/동작: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- Forward+ 추가 라이트 키워드/동작: https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 - SRP Batcher: https://docs.unity3d.com/Manual/SRPBatcher.html
 
 

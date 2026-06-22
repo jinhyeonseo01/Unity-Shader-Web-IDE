@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-12T09:57:39.034Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+  "fileKey": "PENPUkU-L1NoYWRlckxpYnJhcnkvVGV4dHVyZS5obHNs",
+  "displayPath": "<CORE>/ShaderLibrary/Texture.hlsl",
+  "language": "hlsl",
+  "lineCount": 183,
+  "source": "#ifndef UNITY_TEXTURE_INCLUDED\n#define UNITY_TEXTURE_INCLUDED\n\nSAMPLER(default_sampler_Linear_Repeat);\n\nstruct UnitySamplerState\n{\n    SAMPLER(samplerstate);\n};\n\n#define UnityBuildSamplerStateStruct(n) UnityBuildSamplerStateStructInternal(n)\n\nUnitySamplerState UnityBuildSamplerStateStructInternal(SAMPLER(samplerstate))\n{\n    UnitySamplerState result;\n    result.samplerstate = samplerstate;\n    return result;\n}\n\nstruct UnityTexture2D\n{\n    TEXTURE2D(tex);\n    SAMPLER(samplerstate);\n    float4 texelSize;\n    float4 scaleTranslate;\n    float4 hdrDecode;\n\n    // these functions allows users to convert code using Texture2D to UnityTexture2D by simply changing the type of the variable\n    // the existing texture macros will call these functions, which will forward the call to the texture appropriately\n    float4 Sample(UnitySamplerState s, float2 uv)                       { return SAMPLE_TEXTURE2D(tex, s.samplerstate, uv); }\n    float4 SampleLevel(UnitySamplerState s, float2 uv, float lod)       { return SAMPLE_TEXTURE2D_LOD(tex, s.samplerstate, uv, lod); }\n    float4 SampleBias(UnitySamplerState s, float2 uv, float bias)       { return SAMPLE_TEXTURE2D_BIAS(tex, s.samplerstate, uv, bias); }\n    float4 SampleGrad(UnitySamplerState s, float2 uv, float2 dpdx, float2 dpdy) { return SAMPLE_TEXTURE2D_GRAD(tex, s.samplerstate, uv, dpdx, dpdy); }\n\n    float2 GetTransformedUV(float2 uv)                                  { return uv * scaleTranslate.xy + scaleTranslate.zw; }\n\n    float4 Sample(SAMPLER(s), float2 uv)                                { return SAMPLE_TEXTURE2D(tex, s, uv); }\n    float4 SampleLevel(SAMPLER(s), float2 uv, float lod)                { return SAMPLE_TEXTURE2D_LOD(tex, s, uv, lod); }\n    float4 SampleBias(SAMPLER(s), float2 uv, float bias)                { return SAMPLE_TEXTURE2D_BIAS(tex, s, uv, bias); }\n    float4 SampleGrad(SAMPLER(s), float2 uv, float2 dpdx, float2 dpdy)  { return SAMPLE_TEXTURE2D_GRAD(tex, s, uv, dpdx, dpdy); }\n    float4 SampleCmpLevelZero(SAMPLER_CMP(s), float2 uv, float cmp)     { return SAMPLE_TEXTURE2D_SHADOW(tex, s, float3(uv, cmp)); }\n    float4 Load(int3 pixel)                                             { return LOAD_TEXTURE2D_LOD(tex, pixel.xy, pixel.z); }\n    float CalculateLevelOfDetail(SAMPLER(s), float2 uv)                 { return CALCULATE_TEXTURE2D_LOD(tex, s, uv); }\n    float CalculateLevelOfDetail(UnitySamplerState s, float2 uv)        { return CALCULATE_TEXTURE2D_LOD(tex, s.samplerstate, uv); }\n\n#ifdef PLATFORM_SUPPORT_GATHER\n    float4 Gather(UnitySamplerState s, float2 uv)                       { return GATHER_TEXTURE2D(tex, s.samplerstate, uv); }\n    float4 GatherRed(UnitySamplerState s, float2 uv)                    { return GATHER_RED_TEXTURE2D(tex, s.samplerstate, uv); }\n    float4 GatherGreen(UnitySamplerState s, float2 uv)                  { return GATHER_GREEN_TEXTURE2D(tex, s.samplerstate, uv); }\n    float4 GatherBlue(UnitySamplerState s, float2 uv)                   { return GATHER_BLUE_TEXTURE2D(tex, s.samplerstate, uv); }\n    float4 GatherAlpha(UnitySamplerState s, float2 uv)                  { return GATHER_ALPHA_TEXTURE2D(tex, s.samplerstate, uv); }\n\n    float4 Gather(SAMPLER(s), float2 uv)                                { return GATHER_TEXTURE2D(tex, s, uv);  }\n    float4 GatherRed(SAMPLER(s), float2 uv)                             { return GATHER_RED_TEXTURE2D(tex, s, uv); }\n    float4 GatherGreen(SAMPLER(s), float2 uv)                           { return GATHER_GREEN_TEXTURE2D(tex, s, uv); }\n    float4 GatherBlue(SAMPLER(s), float2 uv)                            { return GATHER_BLUE_TEXTURE2D(tex, s, uv); }\n    float4 GatherAlpha(SAMPLER(s), float2 uv)                           { return GATHER_ALPHA_TEXTURE2D(tex, s, uv); }\n#endif\n};\n\nfloat4 tex2D(UnityTexture2D tex, float2 uv)                 { return SAMPLE_TEXTURE2D(tex.tex, tex.samplerstate, uv); }\nfloat4 tex2Dlod(UnityTexture2D tex, float4 uv0l)            { return SAMPLE_TEXTURE2D_LOD(tex.tex, tex.samplerstate, uv0l.xy, uv0l.w); }\nfloat4 tex2Dbias(UnityTexture2D tex, float4 uv0b)           { return SAMPLE_TEXTURE2D_BIAS(tex.tex, tex.samplerstate, uv0b.xy, uv0b.w); }\n\n#define UnityBuildTexture2DStruct(n) UnityBuildTexture2DStructInternal(TEXTURE2D_ARGS(n, sampler##n), n##_TexelSize, n##_ST, float4(0, 0, 0, 0))\n#define UnityBuildTexture2DStructNoScale(n) UnityBuildTexture2DStructInternal(TEXTURE2D_ARGS(n, sampler##n), n##_TexelSize, float4(1, 1, 0, 0), float4(0, 0, 0, 0))\nUnityTexture2D UnityBuildTexture2DStructInternal(TEXTURE2D_PARAM(tex, samplerstate), float4 texelSize, float4 scaleTranslate, float4 hdrDecode)\n{\n    UnityTexture2D result;\n    result.tex = tex;\n    result.samplerstate = samplerstate;\n    result.texelSize = texelSize;\n    result.scaleTranslate = scaleTranslate;\n    result.hdrDecode = hdrDecode;\n    return result;\n}\n\n#define UnityBuildTexture2DStructNoTexelSize(n) UnityBuildTexture2DStructNoTexelSizeInternal(TEXTURE2D_ARGS(n, sampler##n), n##_ST)\n#define UnityBuildTexture2DStructNoScaleNoTexelSize(n) UnityBuildTexture2DStructNoTexelSizeInternal(TEXTURE2D_ARGS(n, sampler##n), float4(1, 1, 0, 0))\nUnityTexture2D UnityBuildTexture2DStructNoTexelSizeInternal(TEXTURE2D_PARAM(tex, samplerstate), float4 scaleTranslate)\n{\n    return UnityBuildTexture2DStructInternal(tex, samplerstate, float4(1, 1, 1, 1), scaleTranslate, float4(0, 0, 0, 0));\n}\n\n\nstruct UnityTexture2DArray\n{\n    TEXTURE2D_ARRAY(tex);\n    SAMPLER(samplerstate);\n    float4 hdrDecode;\n\n    // these functions allows users to convert code using Texture2DArray to UnityTexture2DArray by simply changing the type of the variable\n    // the existing texture macros will call these functions, which will forward the call to the texture appropriately\n    float4 Sample(UnitySamplerState s, float3 uv)                               { return SAMPLE_TEXTURE2D_ARRAY(tex, s.samplerstate, uv.xy, uv.z); }\n    float4 SampleLevel(UnitySamplerState s, float3 uv, float lod)               { return SAMPLE_TEXTURE2D_ARRAY_LOD(tex, s.samplerstate, uv.xy, uv.z, lod); }\n    float4 SampleBias(UnitySamplerState s, float3 uv, float bias)               { return SAMPLE_TEXTURE2D_ARRAY_BIAS(tex, s.samplerstate, uv.xy, uv.z, bias); }\n    float4 SampleGrad(UnitySamplerState s, float3 uv, float2 dpdx, float2 dpdy) { return SAMPLE_TEXTURE2D_ARRAY_GRAD(tex, s.samplerstate, uv.xy, uv.z, dpdx, dpdy); }\n\n    float4 Sample(SAMPLER(s), float3 uv)                                        { return SAMPLE_TEXTURE2D_ARRAY(tex, s, uv.xy, uv.z); }\n    float4 SampleLevel(SAMPLER(s), float3 uv, float lod)                        { return SAMPLE_TEXTURE2D_ARRAY_LOD(tex, s, uv.xy, uv.z, lod); }\n    float4 SampleBias(SAMPLER(s), float3 uv, float bias)                        { return SAMPLE_TEXTURE2D_ARRAY_BIAS(tex, s, uv.xy, uv.z, bias); }\n    float4 SampleGrad(SAMPLER(s), float3 uv, float2 dpdx, float2 dpdy)          { return SAMPLE_TEXTURE2D_ARRAY_GRAD(tex, s, uv.xy, uv.z, dpdx, dpdy); }\n    float4 SampleCmpLevelZero(SAMPLER_CMP(s), float3 uv, float cmp)             { return SAMPLE_TEXTURE2D_ARRAY_SHADOW(tex, s, float3(uv.xy, cmp), uv.z); }\n    float4 Load(int4 pixel)                                                     { return LOAD_TEXTURE2D_ARRAY(tex, pixel.xy, pixel.z); }\n};\n\n#define UnityBuildTexture2DArrayStruct(n) UnityBuildTexture2DArrayStructInternal(TEXTURE2D_ARRAY_ARGS(n, sampler##n), float4(0, 0, 0, 0))\nUnityTexture2DArray UnityBuildTexture2DArrayStructInternal(TEXTURE2D_ARRAY_PARAM(tex, samplerstate), float4 hdrDecode)\n{\n    UnityTexture2DArray result;\n    result.tex = tex;\n    result.samplerstate = samplerstate;\n    result.hdrDecode = hdrDecode;\n    return result;\n}\n\n\nstruct UnityTextureCube\n{\n    TEXTURECUBE(tex);\n    SAMPLER(samplerstate);\n    float4 hdrDecode;\n\n    // these functions allows users to convert code using TextureCube to UnityTextureCube by simply changing the type of the variable\n    // the existing texture macros will call these functions, which will forward the call to the texture appropriately\n    float4 Sample(UnitySamplerState s, float3 dir)                      { return SAMPLE_TEXTURECUBE(tex, s.samplerstate, dir); }\n    float4 SampleLevel(UnitySamplerState s, float3 dir, float lod)      { return SAMPLE_TEXTURECUBE_LOD(tex, s.samplerstate, dir, lod); }\n    float4 SampleBias(UnitySamplerState s, float3 dir, float bias)      { return SAMPLE_TEXTURECUBE_BIAS(tex, s.samplerstate, dir, bias); }\n\n    float4 Sample(SAMPLER(s), float3 dir)                               { return SAMPLE_TEXTURECUBE(tex, s, dir); }\n    float4 SampleLevel(SAMPLER(s), float3 dir, float lod)               { return SAMPLE_TEXTURECUBE_LOD(tex, s, dir, lod); }\n    float4 SampleBias(SAMPLER(s), float3 dir, float bias)               { return SAMPLE_TEXTURECUBE_BIAS(tex, s, dir, bias); }\n\n#ifdef PLATFORM_SUPPORT_GATHER\n    float4 Gather(UnitySamplerState s, float3 dir)                      { return GATHER_TEXTURECUBE(tex, s.samplerstate, dir); }\n    float4 Gather(SAMPLER(s), float3 dir)                               { return GATHER_TEXTURECUBE(tex, s, dir);  }\n#endif\n};\n\nfloat4 texCUBE(UnityTextureCube tex, float3 dir)                        { return SAMPLE_TEXTURECUBE(tex.tex, tex.samplerstate, dir); }\nfloat4 texCUBEbias(UnityTextureCube tex, float4 dirBias)                { return SAMPLE_TEXTURECUBE_BIAS(tex.tex, tex.samplerstate, dirBias.xyz, dirBias.w); }\n\n#define UnityBuildTextureCubeStruct(n) UnityBuildTextureCubeStructInternal(TEXTURECUBE_ARGS(n, sampler##n), float4(0, 0, 0, 0))\nUnityTextureCube UnityBuildTextureCubeStructInternal(TEXTURECUBE_PARAM(tex, samplerstate), float4 hdrDecode)\n{\n    UnityTextureCube result;\n    result.tex = tex;\n    result.samplerstate = samplerstate;\n    result.hdrDecode = hdrDecode;\n    return result;\n}\n\n\nstruct UnityTexture3D\n{\n    TEXTURE3D(tex);\n    SAMPLER(samplerstate);\n    float4 hdrDecode;\n\n    // these functions allows users to convert code using Texture3D to UnityTexture3D by simply changing the type of the variable\n    // the existing texture macros will call these functions, which will forward the call to the texture appropriately\n    float4 Sample(UnitySamplerState s, float3 uvw)                      { return SAMPLE_TEXTURE3D(tex, s.samplerstate, uvw); }\n    float4 SampleLevel(UnitySamplerState s, float3 uvw, float lod)      { return SAMPLE_TEXTURE3D_LOD(tex, s.samplerstate, uvw, lod); }\n\n    float4 Sample(SAMPLER(s), float3 uvw)                               { return SAMPLE_TEXTURE2D(tex, s, uvw); }\n    float4 SampleLevel(SAMPLER(s), float3 uvw, float lod)               { return SAMPLE_TEXTURE2D_LOD(tex, s, uvw, lod); }\n    float4 Load(int4 pixel)                                             { return LOAD_TEXTURE3D_LOD(tex, pixel.xyz, pixel.w); }\n};\n\nfloat4 tex3D(UnityTexture3D tex, float3 uvw)                            { return SAMPLE_TEXTURE3D(tex.tex, tex.samplerstate, uvw); }\n\n#define UnityBuildTexture3DStruct(n) UnityBuildTexture3DStructInternal(TEXTURE3D_ARGS(n, sampler##n), float4(0, 0, 0, 0))\nUnityTexture3D UnityBuildTexture3DStructInternal(TEXTURE3D_PARAM(tex, samplerstate), float4 hdrDecode)\n{\n    UnityTexture3D result;\n    result.tex = tex;\n    result.samplerstate = samplerstate;\n    result.hdrDecode = hdrDecode;\n    return result;\n}\n\n#endif // UNITY_TEXTURE_INCLUDED\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 180,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:6",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 6,
+      "endLine": 9,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:13:UnityBuildSamplerStateStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 13,
+      "endLine": 18,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:20",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 20,
+      "endLine": 58,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:66:UnityBuildTexture2DStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 66,
+      "endLine": 74,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:78:UnityBuildTexture2DStructNoTexelSizeInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 78,
+      "endLine": 86,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:89",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 89,
+      "endLine": 107,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:110:UnityBuildTexture2DArrayStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 110,
+      "endLine": 116,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:119",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 119,
+      "endLine": 138,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:144:UnityBuildTextureCubeStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 144,
+      "endLine": 150,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:struct:<CORE>/ShaderLibrary/Texture.hlsl:153",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 153,
+      "endLine": 166,
+      "kind": "struct"
+    },
+    {
+      "scopeId": "scope:function:<CORE>/ShaderLibrary/Texture.hlsl:171:UnityBuildTexture3DStructInternal",
+      "fileId": "<CORE>/ShaderLibrary/Texture.hlsl",
+      "parentScopeId": "scope:file:<CORE>/ShaderLibrary/Texture.hlsl",
+      "startLine": 171,
+      "endLine": 177,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 183,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:2:9:UNITY_TEXTURE_INCLUDED",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:6:8:UnitySamplerState",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:11:9:UnityBuildSamplerStateStruct",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:13:19:UnityBuildSamplerStateStructInternal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:15:23:result",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:20:8:UnityTexture2D",
+    "symv2gen:field:<CORE>/ShaderLibrary/Texture.hlsl:24:12:texelSize",
+    "symv2gen:field:<CORE>/ShaderLibrary/Texture.hlsl:25:12:scaleTranslate",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:64:9:UnityBuildTexture2DStruct",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:65:9:UnityBuildTexture2DStructNoScale",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:66:16:UnityBuildTexture2DStructInternal",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Texture.hlsl:66:93:texelSize",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Texture.hlsl:66:111:scaleTranslate",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:68:20:result",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:76:9:UnityBuildTexture2DStructNoTexelSize",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:77:9:UnityBuildTexture2DStructNoScaleNoTexelSize",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:78:16:UnityBuildTexture2DStructNoTexelSizeInternal",
+    "symv2gen:parameter:<CORE>/ShaderLibrary/Texture.hlsl:78:104:scaleTranslate",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:80:20:result",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:89:8:UnityTexture2DArray",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:109:9:UnityBuildTexture2DArrayStruct",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:110:21:UnityBuildTexture2DArrayStructInternal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:112:25:result",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:119:8:UnityTextureCube",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:143:9:UnityBuildTextureCubeStruct",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:144:18:UnityBuildTextureCubeStructInternal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:146:22:result",
+    "symv2gen:struct:<CORE>/ShaderLibrary/Texture.hlsl:153:8:UnityTexture3D",
+    "symv2gen:macro:<CORE>/ShaderLibrary/Texture.hlsl:170:9:UnityBuildTexture3DStruct",
+    "symv2gen:function:<CORE>/ShaderLibrary/Texture.hlsl:171:16:UnityBuildTexture3DStructInternal",
+    "symv2gen:variable:<CORE>/ShaderLibrary/Texture.hlsl:173:20:result"
+  ]
+}

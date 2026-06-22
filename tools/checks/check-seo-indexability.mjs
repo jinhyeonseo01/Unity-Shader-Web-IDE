@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  DEFAULT_SEO_LOCALE,
   IDE_PAGE_ROUTES,
   INDEXABLE_HOME_LOCALES,
   SUPPORTED_SEO_LOCALES,
@@ -24,6 +25,25 @@ const publicSurfaceRoots = [
   path.join(repoRoot, "docs", "runbooks"),
 ];
 const LEGACY_ROUTE_PATTERN = /(^|[\s`(,:])\/(?:en\/)?viewer(?:-v2)?\/?(?=[\s`),.:]|$)/m;
+const TRANSLATION_PLACEHOLDER_PATTERN = /@@TOK_[A-Za-z0-9_]+@@/;
+const EXPECTED_HTML_LANG_BY_LOCALE = {
+  ko: "ko",
+  en: "en",
+  zh: "zh-CN",
+  ja: "ja",
+};
+const EXPECTED_OG_LOCALE_BY_LOCALE = {
+  ko: "ko_KR",
+  en: "en_US",
+  zh: "zh_CN",
+  ja: "ja_JP",
+};
+const IDE_CODE_COMPATIBILITY_ROUTES = new Map(
+  SUPPORTED_SEO_LOCALES.map((locale) => [
+    normalizeExactRoutePath(locale === DEFAULT_SEO_LOCALE ? "/ide/" : `/${locale}/ide/`),
+    IDE_PAGE_ROUTES[locale].code,
+  ]),
+);
 
 function pathExists(targetPath) {
   return fs.existsSync(targetPath);
@@ -127,6 +147,43 @@ function readCanonicalHref(htmlSource) {
   return match?.[1]?.trim() || "";
 }
 
+function readTagAttributes(tagSource) {
+  const attributes = new Map();
+  for (const match of String(tagSource || "").matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    attributes.set(match[1].toLowerCase(), String(match[2] ?? match[3] ?? "").trim());
+  }
+  return attributes;
+}
+
+function readHtmlLang(htmlSource) {
+  const match = htmlSource.match(/<html\b[^>]*>/i);
+  if (!match) return "";
+  return readTagAttributes(match[0]).get("lang") || "";
+}
+
+function readMetaPropertyContent(htmlSource, propertyName) {
+  for (const match of String(htmlSource || "").matchAll(/<meta\b[^>]*>/gi)) {
+    const attributes = readTagAttributes(match[0]);
+    if ((attributes.get("property") || "").toLowerCase() !== propertyName.toLowerCase()) continue;
+    return attributes.get("content") || "";
+  }
+  return "";
+}
+
+function readAlternateLinks(htmlSource) {
+  const links = [];
+  for (const match of String(htmlSource || "").matchAll(/<link\b[^>]*>/gi)) {
+    const attributes = readTagAttributes(match[0]);
+    const rel = (attributes.get("rel") || "").toLowerCase().split(/\s+/);
+    if (!rel.includes("alternate")) continue;
+    const hreflang = attributes.get("hreflang") || "";
+    const href = attributes.get("href") || "";
+    if (!hreflang || !href) continue;
+    links.push({ hreflang, href });
+  }
+  return links;
+}
+
 function hasPagefindBodyMarker(htmlSource) {
   return /data-pagefind-body(?:=(?:""|"true"|true))?/i.test(htmlSource);
 }
@@ -201,6 +258,38 @@ function extractIdeSeoShellFragment(htmlSource) {
   return htmlSource.slice(markerIndex, noscriptIndex);
 }
 
+function decodeBasicHtmlEntities(value) {
+  return String(value || "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, "\"")
+    .replace(/&#39;/g, "'")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)));
+}
+
+function decodeFileIdAttribute(value) {
+  const decodedHtml = decodeBasicHtmlEntities(value);
+  try {
+    return decodeURIComponent(decodedHtml);
+  } catch {
+    return decodedHtml;
+  }
+}
+
+function readIdeFileSourceCodeText(htmlSource) {
+  const match = htmlSource.match(/<pre\b[^>]*data-ide-file-source-code[^>]*>\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/i);
+  if (!match) return "";
+  return decodeBasicHtmlEntities(match[1]).replace(/\r\n/g, "\n");
+}
+
+function readFirstTagAttributesWithMarker(htmlSource, tagName, marker) {
+  const pattern = new RegExp(`<${tagName}\\b[^>]*${escapeRegExp(marker)}[^>]*>`, "i");
+  const match = htmlSource.match(pattern);
+  return match ? readTagAttributes(match[0]) : new Map();
+}
+
 function stripHtmlToText(htmlSource) {
   return String(htmlSource || "")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -237,6 +326,127 @@ function checkLocalizedTitleAndHeading(pathname, htmlSource, locale, errors) {
   } else if (containsHangul(primaryHeading)) {
     errors.push(`localized docs/home primary heading still contains Hangul: ${pathname}`);
   }
+}
+
+function parseAbsoluteRouteUrl(href, currentUrl, context, errors) {
+  try {
+    return new URL(href, currentUrl);
+  } catch {
+    errors.push(`invalid ${context} URL: ${currentUrl.pathname} (${href})`);
+    return null;
+  }
+}
+
+function compareAlternateRoutePath({
+  pathname,
+  currentUrl,
+  href,
+  expectedPath,
+  label,
+  errors,
+}) {
+  const alternateUrl = parseAbsoluteRouteUrl(href, currentUrl, label, errors);
+  if (!alternateUrl) return;
+  if (alternateUrl.origin !== currentUrl.origin) {
+    errors.push(`${label} origin mismatch: ${pathname} -> ${href}`);
+    return;
+  }
+  const actualPath = normalizeRoutePath(alternateUrl.pathname);
+  const normalizedExpectedPath = normalizeRoutePath(expectedPath);
+  if (actualPath !== normalizedExpectedPath) {
+    errors.push(`${label} path mismatch: ${pathname} -> ${href} (expected ${normalizedExpectedPath})`);
+  }
+}
+
+function getExpectedAlternateRoutePaths(policy) {
+  if (!policy.baseRoutePath || policy.kind === "ide-file") {
+    return new Map();
+  }
+
+  const expected = new Map();
+  for (const locale of SUPPORTED_SEO_LOCALES) {
+    const routePath = withLocalePrefix(policy.baseRoutePath, locale);
+    const alternatePolicy = getSeoRoutePolicy(routePath);
+    if (!alternatePolicy.indexable) continue;
+    expected.set(locale, routePath);
+  }
+  return expected;
+}
+
+function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl, errors) {
+  const locale = policy.locale || DEFAULT_SEO_LOCALE;
+  const expectedHtmlLang = EXPECTED_HTML_LANG_BY_LOCALE[locale];
+  const expectedOgLocale = EXPECTED_OG_LOCALE_BY_LOCALE[locale];
+  const htmlLang = readHtmlLang(htmlSource);
+  const ogLocale = readMetaPropertyContent(htmlSource, "og:locale");
+
+  if (!htmlLang) {
+    errors.push(`missing html lang: ${pathname}`);
+  } else if (expectedHtmlLang && htmlLang !== expectedHtmlLang) {
+    errors.push(`html lang mismatch: ${pathname} -> ${htmlLang} (expected ${expectedHtmlLang})`);
+  }
+
+  if (!ogLocale) {
+    errors.push(`missing og:locale meta: ${pathname}`);
+  } else if (expectedOgLocale && ogLocale !== expectedOgLocale) {
+    errors.push(`og:locale mismatch: ${pathname} -> ${ogLocale} (expected ${expectedOgLocale})`);
+  }
+
+  const alternateLinks = readAlternateLinks(htmlSource);
+  const alternateByLang = new Map(alternateLinks.map((item) => [item.hreflang, item.href]));
+  const xDefaultHref = alternateByLang.get("x-default") || "";
+  if (!xDefaultHref) {
+    errors.push(`missing x-default hreflang: ${pathname}`);
+  } else {
+    const expectedXDefaultPath = policy.kind === "ide-file"
+      ? canonicalUrl.pathname
+      : withLocalePrefix(policy.baseRoutePath || "/", DEFAULT_SEO_LOCALE);
+    compareAlternateRoutePath({
+      pathname,
+      currentUrl,
+      href: xDefaultHref,
+      expectedPath: expectedXDefaultPath,
+      label: "x-default hreflang",
+      errors,
+    });
+  }
+
+  if (policy.kind === "ide-file") {
+    for (const alternate of alternateLinks) {
+      if (alternate.hreflang === "x-default") continue;
+      errors.push(`shader file route should not advertise unavailable locale alternate: ${pathname} (${alternate.hreflang})`);
+    }
+    return;
+  }
+
+  const expectedAlternates = getExpectedAlternateRoutePaths(policy);
+  for (const [alternateLocale, routePath] of expectedAlternates.entries()) {
+    const href = alternateByLang.get(alternateLocale);
+    if (!href) {
+      errors.push(`missing ${alternateLocale} hreflang: ${pathname}`);
+      continue;
+    }
+    compareAlternateRoutePath({
+      pathname,
+      currentUrl,
+      href,
+      expectedPath: routePath,
+      label: `${alternateLocale} hreflang`,
+      errors,
+    });
+  }
+
+  for (const alternate of alternateLinks) {
+    if (alternate.hreflang === "x-default") continue;
+    if (expectedAlternates.has(alternate.hreflang)) continue;
+    errors.push(`unexpected hreflang alternate: ${pathname} (${alternate.hreflang})`);
+  }
+}
+
+function checkNoTranslationPlaceholders(pathname, htmlSource, errors) {
+  const match = htmlSource.match(TRANSLATION_PLACEHOLDER_PATTERN);
+  if (!match) return;
+  errors.push(`translation placeholder leaked into built HTML: ${pathname} (${match[0]})`);
 }
 
 function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
@@ -308,12 +518,29 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
   if (!hasJsonLdType(htmlSource, "SoftwareSourceCode")) {
     errors.push(`missing SoftwareSourceCode structured data on IDE file route: ${pathname}`);
   }
-  const sourceMarkerIndex = htmlSource.indexOf("data-ide-file-source-code");
-  const sourceFragment = sourceMarkerIndex >= 0
-    ? stripHtmlToText(htmlSource.slice(sourceMarkerIndex, sourceMarkerIndex + 5000))
-    : "";
-  if (sourceFragment.length < 120) {
-    errors.push(`IDE file route source text is too short to be indexable: ${pathname}`);
+
+  const sourceSectionAttrs = readFirstTagAttributesWithMarker(htmlSource, "section", "data-ide-file-source-index");
+  const sourceSectionFileId = decodeFileIdAttribute(sourceSectionAttrs.get("data-ide-file-id") || "");
+  if (!sourceSectionFileId) {
+    errors.push(`missing IDE file source data-ide-file-id: ${pathname}`);
+  }
+  if ((sourceSectionAttrs.get("aria-hidden") || "").toLowerCase() === "true" || sourceSectionAttrs.has("hidden")) {
+    errors.push(`crawlable IDE file source section must not be hidden: ${pathname}`);
+  }
+
+  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-viewer-v2-root");
+  const initialFileId = decodeFileIdAttribute(appRootAttrs.get("data-file-id") || "");
+  if (!initialFileId) {
+    errors.push(`missing IDE app initial data-file-id: ${pathname}`);
+  } else if (sourceSectionFileId && initialFileId !== sourceSectionFileId) {
+    errors.push(`IDE app initial file does not match indexed source: ${pathname} (${initialFileId} !== ${sourceSectionFileId})`);
+  }
+
+  const sourceText = readIdeFileSourceCodeText(htmlSource);
+  if (!sourceText) {
+    errors.push(`failed to extract crawlable IDE file source code: ${pathname}`);
+  } else if (sourceText.trim().length < 40 || !/[#A-Za-z_][A-Za-z0-9_]*/.test(sourceText)) {
+    errors.push(`IDE file route source text is too sparse to be indexable: ${pathname}`);
   }
 }
 
@@ -484,6 +711,8 @@ function main() {
     }
 
     const htmlSource = fs.readFileSync(htmlPath, "utf8");
+    checkNoTranslationPlaceholders(url.pathname, htmlSource, errors);
+
     const robots = readRobotsMeta(htmlSource);
     if (!robots) {
       errors.push(`missing robots meta: ${url.pathname}`);
@@ -515,6 +744,8 @@ function main() {
     if (canonicalPath !== expectedPath) {
       errors.push(`canonical path mismatch: ${url.pathname} -> ${canonicalHref}`);
     }
+
+    checkLanguageSeo(url.pathname, htmlSource, policy, url, canonicalUrl, errors);
 
     if (!hasMetaPropertyContent(htmlSource, "og:image:type")) {
       errors.push(`missing og:image:type meta: ${url.pathname}`);
@@ -569,6 +800,7 @@ function main() {
   }
 
   const explicitNoindexPaths = [
+    ...IDE_CODE_COMPATIBILITY_ROUTES.keys(),
     ...SUPPORTED_SEO_LOCALES.filter((locale) => !INDEXABLE_HOME_LOCALES.has(locale)).map((locale) =>
       locale === "ko" ? "/" : `/${locale}/`,
     ),
@@ -610,6 +842,23 @@ function main() {
     const robots = readRobotsMeta(htmlSource);
     if (!/^\s*noindex\b/i.test(robots)) {
       errors.push(`support route must render noindex: ${exactPath} (${robots || "missing robots"})`);
+    }
+    const compatibilityCanonicalPath = IDE_CODE_COMPATIBILITY_ROUTES.get(exactPath);
+    if (compatibilityCanonicalPath) {
+      const canonicalHref = readCanonicalHref(htmlSource);
+      if (!canonicalHref) {
+        errors.push(`IDE compatibility route is missing canonical href: ${exactPath}`);
+      } else {
+        const supportUrl = new URL(`https://example.com${exactPath}`);
+        const canonicalUrl = parseAbsoluteRouteUrl(canonicalHref, supportUrl, "canonical", errors);
+        if (canonicalUrl) {
+          const canonicalPath = normalizeRoutePath(canonicalUrl.pathname);
+          const expectedPath = normalizeRoutePath(compatibilityCanonicalPath);
+          if (canonicalPath !== expectedPath) {
+            errors.push(`IDE compatibility canonical mismatch: ${exactPath} -> ${canonicalHref} (expected ${expectedPath})`);
+          }
+        }
+      }
     }
     if (!hasPagefindIgnoreAll(htmlSource)) {
       errors.push(`support route must opt out of pagefind indexing: ${exactPath}`);

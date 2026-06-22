@@ -179,7 +179,7 @@ SSR류는 보통 다음 중 일부를 조합합니다.
 ## 17.7 실전 코드 스켈레톤: URP RendererFeature + Compute Pass
 
 > 이 코드는 “구조”를 보여주는 스켈레톤입니다. 실제 API 시그니처는 URP/RenderGraph 버전에 따라 다를 수 있으니,  
-> 반드시 Unity 6.3 프로젝트에서 컴파일로 확인하고 조정하세요.
+> 반드시 Unity 6.5 프로젝트에서 컴파일로 확인하고 조정하세요.
 
 ```csharp
 using UnityEngine;

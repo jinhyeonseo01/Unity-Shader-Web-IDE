@@ -71,14 +71,6 @@ export async function runBootstrapStartupFlow(
   } else if (routing.deepLink.pageId) {
     state.workbenchState.activePageId = routing.deepLink.pageId;
   }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
-=======
->>>>>>> main
->>>>>>> Stashed changes
   if (
     state.embedSurface === "code"
     && state.workbenchState.activePageId !== "code"
@@ -86,17 +78,11 @@ export async function runBootstrapStartupFlow(
   ) {
     state.workbenchState.activePageId = routing.routePageId === "edit" ? "edit" : "code";
   }
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-  const datasetInitialFileId = String(state.root.dataset.fileId || "").trim();
+
+  const datasetInitialFileId = decodeFileIdDatasetValue(state.root.dataset.fileId || "").trim();
   const hasDatasetInitialFileRequest = state.root.dataset.initialAutoOpen === "true"
     && !!datasetInitialFileId
     && state.documentState.filesById.has(datasetInitialFileId);
->>>>>>> Stashed changes
-=======
->>>>>>> main
->>>>>>> Stashed changes
   workbenchController.syncActivePageRoutePath();
   if (hasDatasetInitialFileRequest && !preferredDeepLinkFileId) {
     workbenchController.syncActiveFileQueryParam(datasetInitialFileId);
@@ -149,14 +135,6 @@ export async function runBootstrapStartupFlow(
   }
   const hasExplicitLocationRequest = !!preferredDeepLinkFileId
     || !!routing.deepLink.line
-<<<<<<< Updated upstream
-    || !!routing.deepLink.col
-    || !!routing.deepLink.embedLineRange;
-=======
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-    || !!routing.deepLink.col;
-=======
     || !!routing.deepLink.col
     || !!routing.deepLink.embedLineRange
     || hasDatasetInitialFileRequest;
@@ -165,12 +143,6 @@ export async function runBootstrapStartupFlow(
     : null;
   const routeInitialFileId = preferredValidFileId
     || (hasDatasetInitialFileRequest ? datasetInitialFileId : null);
->>>>>>> Stashed changes
-=======
-    || !!routing.deepLink.col
-    || !!routing.deepLink.embedLineRange;
->>>>>>> main
->>>>>>> Stashed changes
   const preferredTabFileId = state.workbenchState.activeTabFileId && state.documentState.filesById.has(state.workbenchState.activeTabFileId)
     ? state.workbenchState.activeTabFileId
     : (state.workbenchState.openTabFileIds.find((fileId) => state.documentState.filesById.has(fileId)) || null);
@@ -202,4 +174,12 @@ export async function runBootstrapStartupFlow(
     currentFileId: state.documentState.currentFileId,
     activePageId: state.workbenchState.activePageId,
   });
+}
+
+function decodeFileIdDatasetValue(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }

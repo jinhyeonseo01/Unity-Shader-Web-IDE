@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-12T09:57:39.120Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/Utils/CopyDepthPass.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db3B5RGVwdGhQYXNzLmhsc2w",
+  "displayPath": "<URP>/Shaders/Utils/CopyDepthPass.hlsl",
+  "language": "hlsl",
+  "lineCount": 69,
+  "source": "#ifndef UNIVERSAL_COPY_DEPTH_PASS_INCLUDED\n#define UNIVERSAL_COPY_DEPTH_PASS_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n\n#if defined(_DEPTH_MSAA_2)\n    #define MSAA_SAMPLES 2\n#elif defined(_DEPTH_MSAA_4)\n    #define MSAA_SAMPLES 4\n#elif defined(_DEPTH_MSAA_8)\n    #define MSAA_SAMPLES 8\n#else\n    #define MSAA_SAMPLES 1\n#endif\n\n#if defined(UNITY_STEREO_INSTANCING_ENABLED) || defined(UNITY_STEREO_MULTIVIEW_ENABLED)\n#define DEPTH_TEXTURE_MS(name, samples) Texture2DMSArray<float, samples> name\n#define DEPTH_TEXTURE(name) TEXTURE2D_ARRAY_FLOAT(name)\n#define LOAD_MSAA(coord, sampleIndex) LOAD_TEXTURE2D_ARRAY_MSAA(_CameraDepthAttachment, coord, unity_StereoEyeIndex, sampleIndex) \n#define LOAD(coord) LOAD_TEXTURE2D_ARRAY(_CameraDepthAttachment, coord, unity_StereoEyeIndex) \n#else\n#define DEPTH_TEXTURE_MS(name, samples) Texture2DMS<float, samples> name\n#define DEPTH_TEXTURE(name) TEXTURE2D_FLOAT(name)\n#define LOAD_MSAA(coord, sampleIndex) LOAD_TEXTURE2D_MSAA(_CameraDepthAttachment, coord, sampleIndex) \n#define LOAD(coord) LOAD_TEXTURE2D(_CameraDepthAttachment, coord) \n#endif\n\n#if MSAA_SAMPLES == 1\n    DEPTH_TEXTURE(_CameraDepthAttachment);\n#else\n    DEPTH_TEXTURE_MS(_CameraDepthAttachment, MSAA_SAMPLES);\n#endif\n\n#if UNITY_REVERSED_Z\n    #define DEPTH_DEFAULT_VALUE 1.0\n    #define DEPTH_OP min\n#else\n    #define DEPTH_DEFAULT_VALUE 0.0\n    #define DEPTH_OP max\n#endif\n\nfloat SampleDepth(float2 pixelCoords) \n{\n    int2 coord = int2(pixelCoords); \n#if MSAA_SAMPLES == 1\n    return LOAD(coord).r;\n#else\n    float outDepth = DEPTH_DEFAULT_VALUE;\n\n    UNITY_UNROLL\n    for (int i = 0; i < MSAA_SAMPLES; ++i)\n        outDepth = DEPTH_OP(LOAD_MSAA(coord, i), outDepth); \n    return outDepth;\n#endif\n}\n\n#if defined(_OUTPUT_DEPTH)\nfloat frag(Varyings input) : SV_Depth\n#else\nfloat frag(Varyings input) : SV_Target\n#endif\n{\n    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);\n    return SampleDepth(input.positionCS.xy);\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/Utils/CopyDepthPass.hlsl",
+      "fileId": "<URP>/Shaders/Utils/CopyDepthPass.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 71,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/Utils/CopyDepthPass.hlsl:45:SampleDepth",
+      "fileId": "<URP>/Shaders/Utils/CopyDepthPass.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/Utils/CopyDepthPass.hlsl",
+      "startLine": 45,
+      "endLine": 58,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 69,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:2:9:UNIVERSAL_COPY_DEPTH_PASS_INCLUDED",
+    "symv2gen:include:<URP>/Shaders/Utils/CopyDepthPass.hlsl:4:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+    "symv2gen:include:<URP>/Shaders/Utils/CopyDepthPass.hlsl:5:11:Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:8:13:MSAA_SAMPLES",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:10:13:MSAA_SAMPLES",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:12:13:MSAA_SAMPLES",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:14:13:MSAA_SAMPLES",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:18:9:DEPTH_TEXTURE_MS",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:19:9:DEPTH_TEXTURE",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:20:9:LOAD",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:21:9:SAMPLE",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:23:9:DEPTH_TEXTURE_MS",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:24:9:DEPTH_TEXTURE",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:25:9:LOAD",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:26:9:SAMPLE",
+    "symv2gen:variable:<URP>/Shaders/Utils/CopyDepthPass.hlsl:34:12:_CameraDepthAttachment_TexelSize",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:38:13:DEPTH_DEFAULT_VALUE",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:39:13:DEPTH_OP",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:41:13:DEPTH_DEFAULT_VALUE",
+    "symv2gen:macro:<URP>/Shaders/Utils/CopyDepthPass.hlsl:42:13:DEPTH_OP",
+    "symv2gen:function:<URP>/Shaders/Utils/CopyDepthPass.hlsl:45:7:SampleDepth",
+    "symv2gen:parameter:<URP>/Shaders/Utils/CopyDepthPass.hlsl:45:26:uv",
+    "symv2gen:variable:<URP>/Shaders/Utils/CopyDepthPass.hlsl:50:10:coord",
+    "symv2gen:variable:<URP>/Shaders/Utils/CopyDepthPass.hlsl:51:11:outDepth"
+  ]
+}

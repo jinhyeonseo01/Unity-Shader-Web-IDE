@@ -39,7 +39,7 @@ The selected template decides both the extension and the initial source.
 
 - `.shader`
   - `.shader (URP forward starter)`
-  - Unity 6.3 / URP 17.3 forward-only pass baseline:
+  - Unity 6.5 / URP 17.5 forward-only pass baseline:
     - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
   - Uses `_CLUSTER_LIGHT_LOOP` and the built-in helper passes so common URP pass-contract issues are avoided from the start.
   - Keeps `UniversalGBuffer`, `MotionVectors`, `XRMotionVectors`, and `Universal2D` as opt-in follow-up passes instead of forcing them into the default starter.
@@ -59,15 +59,15 @@ The selected template decides both the extension and the initial source.
     - `ParticlesUnlitForwardPass.hlsl`
     - depth/depth-normals passes
 - `.urtshader`
-  - Starts as a Unity 6.3 / URP 17.3 Unified RT wrapper:
+  - Starts as a Unity 6.5 / URP 17.5 Unified RT wrapper:
     - `#pragma only_renderers`
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - sibling `.hlsl` include
 - `.hlsl (URP helper include)`
-  - Starts from `Core.hlsl` + `Lighting.hlsl` with a current Unity 6.3 / URP 17.3 main-light helper.
+  - Starts from `Core.hlsl` + `Lighting.hlsl` with a current Unity 6.5 / URP 17.5 main-light helper.
 - `.hlsl (Shader Graph Custom Function)`
-  - Starts as a Unity 6.3 Shader Graph File-mode custom-function template.
+  - Starts as a Unity 6.5 Shader Graph File-mode custom-function template.
   - Includes:
     - `SHADERGRAPH_PREVIEW`
     - `{Name}_float`

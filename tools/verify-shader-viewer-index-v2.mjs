@@ -283,11 +283,9 @@ export async function verifyVersion(generatedRoot, versionDir) {
       throw new Error(`missing binding declKind '${required}' (${versionDir})`);
     }
   }
-  if (versionDir === "urp-17.3.0") {
-    for (const semanticKind of ["local", "param", "field", "global"]) {
-      if (Number(bindingDeclKindCounts.get(semanticKind) || 0) <= 0) {
-        throw new Error(`missing semantic binding declKind '${semanticKind}' (${versionDir})`);
-      }
+  for (const semanticKind of ["local", "param", "field", "global"]) {
+    if (Number(bindingDeclKindCounts.get(semanticKind) || 0) <= 0) {
+      throw new Error(`missing semantic binding declKind '${semanticKind}' (${versionDir})`);
     }
   }
 

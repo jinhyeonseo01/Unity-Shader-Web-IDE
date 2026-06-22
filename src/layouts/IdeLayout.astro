@@ -39,6 +39,7 @@ interface Props {
   seoDescription: string;
   initialEditable?: boolean;
   canonicalPath?: string;
+  indexable?: boolean;
   initialFileId?: string | null;
   initialFileAutoOpen?: boolean;
   shaderFileSeo?: {
@@ -74,6 +75,7 @@ const {
   seoDescription,
   initialEditable = false,
   canonicalPath: canonicalPathProp,
+  indexable = true,
   initialFileId: initialFileIdProp = null,
   initialFileAutoOpen = false,
   shaderFileSeo = null,
@@ -94,7 +96,7 @@ const helpCatalogJson = serializeJsonForScript(helpCatalog);
 const canonicalPath = canonicalPathProp || getIdePageRoute(locale, workbenchPage);
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");
 const isShaderFileSeoRoute = !!shaderFileSeo;
-const alternateUrls = isShaderFileSeoRoute
+const alternateUrls = !indexable || isShaderFileSeoRoute
   ? []
   : IDE_LOCALE_ORDER.map((altLocale) => ({
       locale: altLocale,
@@ -110,7 +112,12 @@ const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asse
 const seoLogoUrl = toAbsoluteSeoUrl(TECH_BLOG_OG_PROFILE_IMAGE, Astro.site, Astro.url, "asset");
 const htmlLang = getIdeHtmlLang(locale);
 const ogLocale = getIdeOgLocale(locale);
-const ogLocaleAlternates = getAlternateLocales(locale).map((altLocale) => getIdeOgLocale(altLocale));
+const ogLocaleAlternates = !indexable || isShaderFileSeoRoute
+  ? []
+  : getAlternateLocales(locale).map((altLocale) => getIdeOgLocale(altLocale));
+const seoRobots = indexable
+  ? "index,follow,max-image-preview:large"
+  : "noindex,follow,max-image-preview:large";
 const noscriptText = getIdeNoscriptText(locale);
 const noscriptPages: IdeWorkbenchPage[] = ["code", "edit", "index", "graph", "docs"];
 const noscriptRoutes: Array<{ href: string; label: string }> = [
@@ -216,108 +223,110 @@ const noscriptRoutesAbsolute = noscriptRoutes.map((route) => ({
   absoluteHref: toAbsoluteSeoUrl(route.href, Astro.site, Astro.url, "route"),
 }));
 const ideCodeUrl = toAbsoluteSeoUrl(getIdePageRoute(locale, "code"), Astro.site, Astro.url, "route");
-const ideStructuredData = [
-  workbenchPage === "code"
-    ? {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "@id": `${canonicalUrl}#webapp`,
-        name: seoScaffoldText.appLabel,
-        alternateName: seoTitle,
-        url: canonicalUrl,
-        description: seoDescription,
-        applicationCategory: "DeveloperApplication",
-        operatingSystem: "Any",
-        browserRequirements: seoScaffoldText.browserRequirements,
-        inLanguage: htmlLang,
-        isAccessibleForFree: true,
-        image: seoImageUrl,
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-        },
-        publisher: {
-          "@type": "Organization",
-          name: getSiteName(locale),
-          url: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
-          logo: {
-            "@type": "ImageObject",
-            url: seoLogoUrl,
-          },
-        },
-        featureList: seoScaffoldText.featureList,
-        hasPart: noscriptRoutesAbsolute.map((route) => ({
-          "@type": "WebPage",
-          name: route.label,
-          url: route.absoluteHref,
-        })),
-      }
-    : {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        "@id": `${canonicalUrl}#webpage`,
-        name: seoTitle,
-        url: canonicalUrl,
-        description: seoDescription,
-        inLanguage: htmlLang,
-        isPartOf: {
-          "@type": "WebApplication",
-          "@id": `${ideCodeUrl}#webapp`,
-          name: seoScaffoldText.appLabel,
-          url: ideCodeUrl,
-        },
-      },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "@id": `${canonicalUrl}#breadcrumb`,
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: seoScaffoldText.homeLabel,
-        item: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: seoScaffoldText.appLabel,
-        item: ideCodeUrl,
-      },
-      ...(workbenchPage === "code"
-        ? []
-        : [
-            {
-              "@type": "ListItem",
-              position: 3,
-              name: noscriptText.routeLabels[workbenchPage],
-              item: canonicalUrl,
-            },
-          ]),
-    ],
-  },
-  ...(shaderFileSeo
-    ? [
-        {
-          "@context": "https://schema.org",
-          "@type": "SoftwareSourceCode",
-          "@id": `${canonicalUrl}#source`,
-          name: `${shaderFileSeo.displayPath} source`,
-          url: canonicalUrl,
-          codeSampleType: "full source",
-          programmingLanguage: shaderFileSeo.language,
-          isAccessibleForFree: true,
-          isPartOf: {
+const ideStructuredData = indexable
+  ? [
+      workbenchPage === "code"
+        ? {
+            "@context": "https://schema.org",
             "@type": "WebApplication",
-            "@id": `${ideCodeUrl}#webapp`,
+            "@id": `${canonicalUrl}#webapp`,
             name: seoScaffoldText.appLabel,
-            url: ideCodeUrl,
+            alternateName: seoTitle,
+            url: canonicalUrl,
+            description: seoDescription,
+            applicationCategory: "DeveloperApplication",
+            operatingSystem: "Any",
+            browserRequirements: seoScaffoldText.browserRequirements,
+            inLanguage: htmlLang,
+            isAccessibleForFree: true,
+            image: seoImageUrl,
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "USD",
+            },
+            publisher: {
+              "@type": "Organization",
+              name: getSiteName(locale),
+              url: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
+              logo: {
+                "@type": "ImageObject",
+                url: seoLogoUrl,
+              },
+            },
+            featureList: seoScaffoldText.featureList,
+            hasPart: noscriptRoutesAbsolute.map((route) => ({
+              "@type": "WebPage",
+              name: route.label,
+              url: route.absoluteHref,
+            })),
+          }
+        : {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "@id": `${canonicalUrl}#webpage`,
+            name: seoTitle,
+            url: canonicalUrl,
+            description: seoDescription,
+            inLanguage: htmlLang,
+            isPartOf: {
+              "@type": "WebApplication",
+              "@id": `${ideCodeUrl}#webapp`,
+              name: seoScaffoldText.appLabel,
+              url: ideCodeUrl,
+            },
           },
-        },
-      ]
-    : []),
-];
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "@id": `${canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: seoScaffoldText.homeLabel,
+            item: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: seoScaffoldText.appLabel,
+            item: ideCodeUrl,
+          },
+          ...(workbenchPage === "code"
+            ? []
+            : [
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: noscriptText.routeLabels[workbenchPage],
+                  item: canonicalUrl,
+                },
+              ]),
+        ],
+      },
+      ...(shaderFileSeo
+        ? [
+            {
+              "@context": "https://schema.org",
+              "@type": "SoftwareSourceCode",
+              "@id": `${canonicalUrl}#source`,
+              name: `${shaderFileSeo.displayPath} source`,
+              url: canonicalUrl,
+              codeSampleType: "full source",
+              programmingLanguage: shaderFileSeo.language,
+              isAccessibleForFree: true,
+              isPartOf: {
+                "@type": "WebApplication",
+                "@id": `${ideCodeUrl}#webapp`,
+                name: seoScaffoldText.appLabel,
+                url: ideCodeUrl,
+              },
+            },
+          ]
+        : []),
+    ]
+  : [];
 const ideStructuredDataJson = serializeJsonForScript(ideStructuredData);
 
 try {
@@ -336,6 +345,10 @@ function serializeJsonForScript(value: unknown): string {
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
 }
+
+function encodeFileIdForAttribute(fileId: string | null | undefined): string | undefined {
+  return fileId ? encodeURIComponent(fileId) : undefined;
+}
 ---
 
 <!doctype html>
@@ -344,7 +357,7 @@ function serializeJsonForScript(value: unknown): string {
     <meta charset="utf-8" />
     <title>{seoTitle}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="robots" content={seoRobots} />
     <meta name="description" content={seoDescription} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonicalUrl} />
@@ -373,7 +386,9 @@ function serializeJsonForScript(value: unknown): string {
     <meta name="twitter:description" content={seoDescription} />
     <meta name="twitter:image" content={seoImageUrl} />
     <meta name="twitter:image:alt" content={seoTitle} />
-    <script type="application/ld+json" is:inline set:html={ideStructuredDataJson}></script>
+    {ideStructuredData.length > 0 && (
+      <script type="application/ld+json" is:inline set:html={ideStructuredDataJson}></script>
+    )}
     {
       autoIframeEmbedEligible && (
         <script
@@ -529,7 +544,7 @@ function serializeJsonForScript(value: unknown): string {
           data-route-ja-index={rootDataset.routeJaIndex}
           data-route-ja-graph={rootDataset.routeJaGraph}
           data-route-ja-docs={rootDataset.routeJaDocs}
-          data-file-id={defaultFileId || undefined}
+          data-file-id={encodeFileIdForAttribute(defaultFileId)}
           data-initial-auto-open={initialFileAutoOpen ? "true" : undefined}
           data-initial-files-collapsed="false"
           data-initial-outline-collapsed="true"
@@ -551,7 +566,7 @@ function serializeJsonForScript(value: unknown): string {
         <section
           class="shader-file-source-index"
           data-ide-file-source-index
-          data-ide-file-id={shaderFileSeo.fileId}
+          data-ide-file-id={encodeFileIdForAttribute(shaderFileSeo.fileId)}
         >
           <div class="shader-file-source-index__header">
             <p class="shader-file-source-index__eyebrow">Indexed shader source</p>

@@ -5,7 +5,7 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 
 # Unity 6 URP 렌더링 & 쉐이더 학습 문서
 
-유니티 **Unity 6.3 (6000.3 계열)** 를 기준으로 SRP/URP/RenderGraph/Forward+ 및 셰이더(HLSL)까지 실전에서 다룰 수 있는 수준으로 끌어올리기 위한 학습용 문서 세트입니다.
+유니티 **Unity 6.5 (6000.5 계열)** 를 기준으로 SRP/URP/RenderGraph/Forward+ 및 셰이더(HLSL)까지 실전에서 다룰 수 있는 수준으로 끌어올리기 위한 학습용 문서 세트입니다.
 
 > 작성 기준일: **2026-03-10**  
 > 주 대상: 그래픽스 개발자(URP 중심, SRP 공통 개념 포함)

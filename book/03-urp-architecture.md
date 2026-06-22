@@ -41,7 +41,7 @@ URP는 `ScriptableRendererFeature`에 대해 대략 다음 순서로 호출합�
 
 관련 공식 문서:
 
-- Scriptable Renderer Feature 워크플로(커스텀 패스/주입 흐름): https://docs.unity3d.com/kr/6000.3/Manual/urp/inject-a-render-pass.html
+- Scriptable Renderer Feature 워크플로(커스텀 패스/주입 흐름): https://docs.unity3d.com/kr/6000.5/Manual/urp/inject-a-render-pass.html
 - Unity 6(URP 17) 업그레이드 가이드(카메라 타겟 접근 위치 변경): https://docs.unity3d.com/jp/current/Manual/urp/upgrade-guide-unity-6.html
 
 ## 3.2 Pass는 어디에 끼우나? (RenderPassEvent)
@@ -196,4 +196,4 @@ RenderGraph는 "출력이 최종 결과로 이어지지 않으면" 패스를 제
 ## 추가 읽을거리(공식/권위 자료)
 
 - URP RenderGraph 패스 작성(Compatibility Mode): https://docs.unity3d.com/Manual/urp/render-graph-write-render-pass-compatibility.html
-- Scriptable Renderer Feature로 패스 주입하기(튜토리얼): https://docs.unity3d.com/kr/6000.3/Manual/urp/inject-a-render-pass.html
+- Scriptable Renderer Feature로 패스 주입하기(튜토리얼): https://docs.unity3d.com/kr/6000.5/Manual/urp/inject-a-render-pass.html

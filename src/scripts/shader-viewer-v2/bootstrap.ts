@@ -494,7 +494,7 @@ async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
 
 function resolveInitialFileId(state: RuntimeState, preferredFileId: string | null = null): string {
   if (preferredFileId && state.documentState.filesById.has(preferredFileId)) return preferredFileId;
-  const fromDataset = state.root.dataset.fileId || "";
+  const fromDataset = decodeFileIdDatasetValue(state.root.dataset.fileId || "");
   if (fromDataset && state.documentState.filesById.has(fromDataset)) return fromDataset;
   if (state.manifest.initialFileId && state.documentState.filesById.has(state.manifest.initialFileId)) {
     return state.manifest.initialFileId;
@@ -504,6 +504,14 @@ function resolveInitialFileId(state: RuntimeState, preferredFileId: string | nul
     throw new Error("No files found in viewer-v2 manifest");
   }
   return first;
+}
+
+function decodeFileIdDatasetValue(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 function toProjectFileDescriptors(state: RuntimeState): Array<{

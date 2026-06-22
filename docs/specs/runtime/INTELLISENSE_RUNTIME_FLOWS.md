@@ -72,32 +72,17 @@ Startup restore rules:
   - `startLine` / `endLine`
   - workspace share payload
   - explicit help-doc query
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
 - Generated shader-file entry routes (`/ide/files/**`) act like an explicit location when their root dataset carries:
-  - `data-file-id="<manifest fileId>"`
+  - `data-file-id="<percent-encoded manifest fileId>"`
   - `data-initial-auto-open="true"`
   - this preserves normal `/` Quick Start fallback while letting search-result entry boot the IDE with the matching file tab already open
   - during client startup, the route may normalize to the canonical runtime URL shape `/?file=<manifest fileId>`; the file-route dataset target must win over restored tabs, while an explicit valid `?file=` query wins over the dataset target
-=======
->>>>>>> main
->>>>>>> Stashed changes
 - Embed restore rules are still page-owned, not query-owned:
   - code/edit routes opened inside an iframe without explicit embed params still auto-enter readonly code-only embed
   - `embed=code` is ignored on route-owned `index` / `graph` / `docs`
   - `embedMode=editable` only survives on route-owned `edit`
   - copied embeds default back to readonly even on Workspaces
   - when both `startLine` and `endLine` exist under `embed=code`, startup preserves that range as part of the active embed state instead of letting recent-history/session restore replace it
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
->>>>>>> Stashed changes
-=======
->>>>>>> main
->>>>>>> Stashed changes
 - Graph recent history is seeded independently of that current-page decision:
   - graph root
   - graph overlay settings snapshot
@@ -172,7 +157,7 @@ Startup restore rules:
    - choosing rename opens the rename prompt for the active snapshot and updates only that snapshot name
    - choosing delete removes the active snapshot, falls back to another saved workspace if one exists, and never leaves the collection empty
    - reset clears only the active snapshot and preserves other saved workspaces
-8. Starter workspace templates are intentionally versioned against the vendored Unity 6.3 / URP 17.3 package source:
+8. Starter workspace templates are intentionally versioned against the vendored Unity 6.5 / URP 17.5 package source:
    - create-file first chooses a starter template, then derives the extension and initial source from that template
    - `.shader (URP forward starter)`: keeps the default forward-only baseline with `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, and `Meta`
    - `.shader (URP forward starter)`: uses `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`, and keeps `UniversalGBuffer`, `MotionVectors`, `XRMotionVectors`, and `Universal2D` as opt-in follow-up passes
@@ -180,7 +165,7 @@ Startup restore rules:
    - `.shader (URP Fullscreen Blit / PostFX)`: uses `_BlitTexture`, `_BlitScaleBias`, and a full-screen triangle path for `Full Screen Pass Renderer Feature` or `AddBlitPass`-driven effects
    - `.shader (URP Particles Unlit)`: stays aligned with the package `ParticlesUnlit.shader` layout, including particle blend/state properties plus forward/depth/depth-normals helper passes
    - `.hlsl (URP helper include)`: starts from `Core.hlsl` + `Lighting.hlsl` and a main-light helper using `GetMainLight(TransformWorldToShadowCoord(...))`
-   - `.hlsl (Shader Graph Custom Function)`: targets Unity 6.3 Shader Graph file mode and includes `SHADERGRAPH_PREVIEW`, paired `_float` / `_half` entrypoints, and guidance to keep the Shader Graph node `Name` aligned with the function base name
+   - `.hlsl (Shader Graph Custom Function)`: targets Unity 6.5 Shader Graph file mode and includes `SHADERGRAPH_PREVIEW`, paired `_float` / `_half` entrypoints, and guidance to keep the Shader Graph node `Name` aligned with the function base name
    - `.urtshader`: uses the Unified RT wrapper shape (`#pragma only_renderers`, `UNIFIED_RT_GROUP_SIZE_*`, `UNIFIED_RT_RAYGEN_FUNC`, sibling `.hlsl` include)
    - `.urtshader`: follows the HLSL language path in Workspaces rather than the ShaderLab path
    - `.hlsli` / `.cginc`: stay include-guarded shared-helper skeletons

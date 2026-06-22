@@ -1,6 +1,6 @@
 ---
 title: "08. URP HLSL library structure map"
-description: "Based on Unity 6.3 (6000.3) / URP 17.3.0, fix the search/learning routine by connecting “File role → Symbol signature → Definition location → Call flow”"
+description: "Based on Unity 6.5 (6000.5) / URP 17.5.0, fix the search/learning routine by connecting “File role → Symbol signature → Definition location → Call flow”"
 ---
 
 # 08. URP HLSL library structure map (file/function role)
@@ -22,15 +22,15 @@ Bundle them into one routine.
 
 > Precedence: [07. Forward/Forward+/Lights](07-forward-forwardplus-and-lights.md)
 
-## 8.0 Accurate Reference (IDE, URP 17.3.0)
+## 8.0 Accurate Reference (IDE, URP 17.5.0)
 
 This repository scans local URP/Core sources to generate “accurate references”.
 
-- Lit Pass/Include Map: [@@TOK_0_14164784@@](/ide/graph/)
-- Function signature index: [@@TOK_1_20e1594e@@](/ide/index/)
-- Structure index (including fields): [@@TOK_2_11a7626e@@](/ide/index/)
-- Macro index: [@@TOK_3_9ecae65e@@](/ide/index/)
-- Lit core symbol xref: [@@TOK_4_8394c928@@](/ide/index/)
+- Lit Pass/Include Map: [IDE Graph](/ide/graph/)
+- Function signature index: [IDE Index](/ide/index/)
+- Structure index (including fields): [IDE Index](/ide/index/)
+- Macro index: [IDE Index](/ide/index/)
+- Lit core symbol xref: [IDE Index](/ide/index/)
 
 We recommend looking at IDE first (confirming the location of the definition) → opening the source and reading the context.
 
@@ -63,7 +63,7 @@ Deciding first “Which layer is the symbol I’m looking for” will greatly sp
 
 In URP, `Core.hlsl` is effectively the “root (include entry) of the URP shader world”.
 
-Particularly important points from `Core.hlsl` in URP 17.3.0:
+Particularly important points from `Core.hlsl` in URP 17.5.0:
 
 - `_CLUSTER_LIGHT_LOOP` → Convert to `USE_CLUSTER_LIGHT_LOOP` (Forward+ loop switch)
 - Pull SRP Core (common) include (`Common.hlsl`, `Packing.hlsl`, etc.)
@@ -91,15 +91,17 @@ The fastest routine for URP HLSL navigation is below.
 Example: If Lit Forward
 
 - `<URP>/Shaders/LitForwardPass.hlsl`
-- `<URP>/Shaders/LitInput.hlsl`The exact include list is at [@@TOK_0_14164784@@](/ide/graph/).
+- `<URP>/Shaders/LitInput.hlsl`
+
+The exact include list is at [IDE Graph](/ide/graph/).
 
 ### 8.4.2 Step 2: Fix “definition location (file/line)” in ide
 
-- Function signature (return value/parameter): [@@TOK_1_20e1594e@@](/ide/index/)
-- Structure field: [@@TOK_2_11a7626e@@](/ide/index/)
-- Representative reference (xref): [@@TOK_3_8394c928@@](/ide/index/)
+- Function signature (return value/parameter): [IDE Index](/ide/index/)
+- Structure field: [IDE Index](/ide/index/)
+- Representative reference (xref): [IDE Index](/ide/index/)
 
-Example (URP 17.3.0):
+Example (URP 17.5.0):
 
 | Symbol | Returns | Defined-in |
 |---|---|---|
@@ -111,10 +113,10 @@ Example (URP 17.3.0):
 
 Check which `#if` the definition is wrapped in, which global constants/buffers it reads, and which macro it branches to.
 
-## 8.5 File Role Map (URP 17.3.0, Learning Core only)
+## 8.5 File Role Map (URP 17.5.0, Learning Core only)
 
 The table below is a map linking “File → Provided symbol (representative) → Where to use”.  
-See [@@TOK_14_9379ac20@@](/ide/index/) for a full list of symbols.
+See [IDE Index](/ide/index/) for a full list of symbols.
 
 | File | Role | Representative symbol (example) | Representative consumers |
 |---|---|---|---|
@@ -150,9 +152,9 @@ float eye = LinearEyeDepth(raw, _ZBufferParams);
 
 ### Find quickly in 8.7.1 ide
 
-- Function signature: [@@TOK_0_20e1594e@@](/ide/index/)
-- Structure/Field: [@@TOK_1_11a7626e@@](/ide/index/)
-- Key symbol xref: [@@TOK_2_8394c928@@](/ide/index/)
+- Function signature: [IDE Index](/ide/index/)
+- Structure/Field: [IDE Index](/ide/index/)
+- Key symbol xref: [IDE Index](/ide/index/)
 
 ### 8.7.2 Finding directly from the source (rg)
 ```powershell
@@ -163,7 +165,7 @@ rg -n "UniversalFragmentPBR\\(" Packages/com.unity.render-pipelines.universal/Sh
 ```
 ## Further reading (official/authoritative sources)
 
-- URP Shader Method (Transformations): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
+- URP Shader Method (Transformations): https://docs.unity3d.com/6000.5/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
 
 
 

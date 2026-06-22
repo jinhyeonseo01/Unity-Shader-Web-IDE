@@ -116,5 +116,5 @@ Unity의 렌더링/컬링/잡 시스템에서는 `NativeArray<T>`가 자주 등�
 
 ## 추가 읽을거리(공식/권위 자료)
 
-- ScriptableRenderContext(개요): https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.ScriptableRenderContext.html
-- CommandBuffer(개요): https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.CommandBuffer.html
+- ScriptableRenderContext(개요): https://docs.unity3d.com/6000.5/Documentation/ScriptReference/Rendering.ScriptableRenderContext.html
+- CommandBuffer(개요): https://docs.unity3d.com/6000.5/Documentation/ScriptReference/Rendering.CommandBuffer.html

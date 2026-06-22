@@ -13,18 +13,18 @@ The goal of this book is to provide “a coordinate system for digging deep into
 
 - RenderGraph outline/pass written by: https://docs.unity3d.com/Manual/urp/render-graph-write-render-pass.html
 - RenderGraph Viewer: https://docs.unity3d.com/Manual/urp/render-graph-view.html
-- Frame Data Access (UniversalResourceData, etc.): https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Frame Data Access (UniversalResourceData, etc.): https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 - ImportTexture / RTHandle: https://docs.unity3d.com/Manual/urp/render-graph-import-texture.html / https://docs.unity3d.com/Manual/urp/render-graph-rt-handle.html
 - History Render Textures: https://docs.unity3d.com/Manual/urp/render-graph-history-render-textures.html
 - Run compute shader in Render Pass (AddComputePass): https://docs.unity3d.com/Manual/urp/render-graph-compute-shader-run.html
 
 ### URP Lighting/Forward+
 
-- Forward+ additional light/keyword: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- Forward+ additional light/keyword: https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 
 ### Shaders/HLSL(URP)
 
-- URP Shader Library Method (Conversion): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
+- URP Shader Library Method (Conversion): https://docs.unity3d.com/6000.5/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
 
 ### SRP Batcher
 
@@ -54,7 +54,7 @@ Recommended routine:
 Diving straight into the package source can make it difficult to know “where to start.”  
 This repository provides a workflow to automatically generate **signatures/structs/macros/references (xrefs)** by scanning local URP/Core sources.
 
-- Creation instructions: [@@TOK_2_396718ca@@](/ide/docs/)
+- Creation instructions: [IDE Docs](/ide/docs/)
 - One-click runner: `tools/generate-all.mjs`
 
 With this flow, if you first fix the “definition location (file/line)” and then read the source, learning/debugging speed increases significantly.

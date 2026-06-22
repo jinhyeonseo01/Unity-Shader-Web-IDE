@@ -106,5 +106,5 @@ A routine to check is recommended.
 
 ## Further reading (official/authoritative sources)
 
-- CommandBuffer: https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.CommandBuffer.html
-- ScriptableRenderContext: https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.ScriptableRenderContext.html
+- CommandBuffer: https://docs.unity3d.com/6000.5/Documentation/ScriptReference/Rendering.CommandBuffer.html
+- ScriptableRenderContext: https://docs.unity3d.com/6000.5/Documentation/ScriptReference/Rendering.ScriptableRenderContext.html

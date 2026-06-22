@@ -1,9 +1,9 @@
 ---
 title: "19. URP Shader Methods Reference"
-description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 자주 쓰는 URP/Core HLSL 함수/매크로를 Signature/Returns/Params/Defined-in/Used-by 형태로 정리한 레퍼런스
+description: Unity 6.5(6000.5) / URP 17.5.0 기준으로 자주 쓰는 URP/Core HLSL 함수/매크로를 Signature/Returns/Params/Defined-in/Used-by 형태로 정리한 레퍼런스
 ---
 
-# 19. URP Shader Methods Reference (URP 17.3.0)
+# 19. URP Shader Methods Reference (URP 17.5.0)
 
 이 챕터는 “셰이더를 공부할 때 손이 자주 가는 심볼”을 모아놓은 **사전(레퍼런스) 챕터**입니다.
 

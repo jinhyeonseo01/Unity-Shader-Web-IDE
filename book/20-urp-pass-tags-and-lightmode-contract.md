@@ -1,9 +1,9 @@
 ---
 title: "20. URP Pass Tags & LightMode Contract"
-description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 ShaderLab Pass의 LightMode가 URP 파이프라인에서 언제/왜 소비되는지(=계약)를 정리한다
+description: Unity 6.5(6000.5) / URP 17.5.0 기준으로 ShaderLab Pass의 LightMode가 URP 파이프라인에서 언제/왜 소비되는지(=계약)를 정리한다
 ---
 
-# 20. URP Pass tags & LightMode contract (Unity 6.3 / URP 17.3.0)
+# 20. URP Pass tags & LightMode contract (Unity 6.5 / URP 17.5.0)
 
 이 챕터는 “URP 호환 셰이더”를 만들 때 가장 자주 깨지는 지점인 **Pass 계약**을 고정합니다.
 
@@ -26,7 +26,7 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 ShaderLab Pass의 Light
 
 URP의 “오브젝트 그리기 패스”는 내부적으로 `ShaderTagId` 리스트를 가지고 있고, 그 리스트에 맞는 ShaderLab Pass를 찾아 그립니다.
 
-URP 17.3.0 예시(Forward Opaques/Transparents 기본 태그 리스트):
+URP 17.5.0 예시(Forward Opaques/Transparents 기본 태그 리스트):
 
 - `<URP>/Runtime/Passes/DrawObjectsPass.cs:91`  
   - `SRPDefaultUnlit`, `UniversalForward`, `UniversalForwardOnly`
@@ -76,7 +76,7 @@ ShaderLab의 `Pass Name`은 디버깅 가독성에는 유용하지만, URP의 pa
 
 실무 규칙으로는 “Name은 사람용, LightMode는 파이프라인 계약용”으로 구분해서 관리하는 것이 안전합니다.
 
-## 20.2 URP 17.3.0 Lit.shader 기준 LightMode 9종(“실제 목록”)
+## 20.2 URP 17.5.0 Lit.shader 기준 LightMode 9종(“실제 목록”)
 
 `Lit.shader`가 실제로 포함하는 LightMode(IDE 기준):
 
@@ -104,14 +104,14 @@ URP Lit 기본 셰이더는 `UniversalForward` + `UniversalGBuffer` 조합으로
 - Lit 기본형: `UniversalForward` + `UniversalGBuffer`
 - 특수/언릿/Deferred 비호환 셰이더: `UniversalForwardOnly`를 별도 전략으로 사용
 
-## 20.3 LightMode 계약 표(URP 17.3.0 Lit 기준)
+## 20.3 LightMode 계약 표(URP 17.5.0 Lit 기준)
 
 아래 표는 “무슨 단계가 이 LightMode를 소비하는지”와 “셰이더가 무엇을 출력해야 하는지”를 한 번에 보기 위한 것입니다.
 
 > 표를 읽는 법  
 > - **소비 단계**: URP가 그 Pass를 호출하는 대표적인 파이프라인 단계(모드/기능에 따라 달라질 수 있음)  
 > - **핵심 출력**: RenderTarget/Stencil/ColorMask 관점의 계약(학습/디버깅 핵심)  
-> - **include 루트**: Lit.shader가 해당 Pass에서 직접 include하는 핵심 파일(URP 17.3.0 기준)  
+> - **include 루트**: Lit.shader가 해당 Pass에서 직접 include하는 핵심 파일(URP 17.5.0 기준)
 
 | LightMode | 소비 단계(대표) | 핵심 출력(요약) | include 루트(대표) | 빠졌을 때 대표 증상 | 필수/옵션 가이드 |
 |---|---|---|---|---|---|
@@ -152,7 +152,7 @@ LightMode가 맞아도 pass 상태가 틀리면 결과가 깨질 수 있습니�
 
 ## 20.4 MotionVectors 계약(특히 자주 깨짐)
 
-URP 17.3.0에서 Motion Vectors는 C#에서도 명시적으로 “MotionVectors” 태그를 소비합니다.
+URP 17.5.0에서 Motion Vectors는 C#에서도 명시적으로 “MotionVectors” 태그를 소비합니다.
 
 - `<URP>/Runtime/Passes/MotionVectorRenderPass.cs:14`  
   - `k_MotionVectorsLightModeTag = "MotionVectors"`
@@ -242,7 +242,7 @@ Deferred 렌더러를 켠 프로젝트에서 호환성 체크는 이렇게 하�
 2) 머티리얼이 `UniversalGBuffer` pass를 제공하는지 확인  
 3) Deferred 불가 머티리얼은 `UniversalForwardOnly`로 분리되는지 확인  
 
-URP 소스 주석(핵심 요약, URP 17.3.0):
+URP 소스 주석(핵심 요약, URP 17.5.0):
 
 - `<URP>/Runtime/UniversalRenderer.cs:388`  
   - “Deferred 가능 머티리얼은 UniversalForward + UniversalGBuffer 제공”

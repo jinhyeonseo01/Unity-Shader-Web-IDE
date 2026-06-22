@@ -51,7 +51,7 @@ After copy:
 
 1. `Packages/<pkg>/package.json` must exist.
 2. `package.json.name` should match `<pkg>`.
-3. If version pinning matters, ensure version is the intended one (for this repo, URP/Core `17.3.0` is typical).
+3. If version pinning matters, ensure version is the intended one (for this repo, URP/Core `17.5.0` is typical).
 
 ## PowerShell Example (Manual Procedure)
 

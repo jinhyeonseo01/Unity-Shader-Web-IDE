@@ -721,14 +721,6 @@ Additional internal notification payload contracts:
 - `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.
 - Code-route export downloads the current file bytes, Workspaces export downloads a ZIP assembled from the current virtual workspace file set, and the Graph page keeps export disabled instead of reusing the last editor model's file bytes implicitly.
 - Workbench page navigation, Copy Link restore, and route/share transitions must derive URLs from `window.location.origin` / the current host; local runtime validation on `localhost` must not jump to the canonical production origin.
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
-=======
->>>>>>> main
->>>>>>> Stashed changes
 - The main toolbar now renders `Copy Embed` immediately to the right of `Copy Link`.
 - `Copy Embed` copies a ready-to-paste `<iframe>` snippet instead of a raw URL:
   - default snippet contract: `width:100%`, `border:0`, `title="Unity Web Shader IDE Embed"`, and `display:block`
@@ -744,15 +736,7 @@ Additional internal notification payload contracts:
   - `startLine=<positive int>` (optional, meaningful with `embed=code`)
   - `endLine=<positive int>` (optional, meaningful with `embed=code`)
 - `embed=code` is meaningful only on code/editor surfaces:
-<<<<<<< Updated upstream
-  - `/ide`, `/ide/workspaces`, and locale variants must normalize embed intent before bootstrap and expose it through root datasets (`data-svv2-embed-surface`, `data-svv2-embed-mode`) so iframe entry never flashes the full IDE chrome before the code-only shell applies
-=======
-<<<<<<< HEAD
   - `/`, `/ide`, `/ide/workspaces`, and locale variants must normalize embed intent before bootstrap and expose it through root datasets (`data-svv2-embed-surface`, `data-svv2-embed-mode`) so iframe entry never flashes the full IDE chrome before the code-only shell applies
-=======
-  - `/ide`, `/ide/workspaces`, and locale variants must normalize embed intent before bootstrap and expose it through root datasets (`data-svv2-embed-surface`, `data-svv2-embed-mode`) so iframe entry never flashes the full IDE chrome before the code-only shell applies
->>>>>>> main
->>>>>>> Stashed changes
   - explicit `embed=code` / `embedMode=...` requests must be replayed from `window.location.search` in a tiny pre-bootstrap inline step, because the public routes are statically rendered and cannot rely on request-time SSR query handling alone
   - code/edit routes opened inside an iframe without explicit embed params may auto-promote themselves to that same readonly code-only shell before bootstrap; this fallback must not override an already explicit `embed=code` request
   - `/ide/index`, `/ide/graph`, `/ide/docs` (+ locale variants) ignore `embed=code` and stay ordinary non-embed pages
@@ -760,15 +744,7 @@ Additional internal notification payload contracts:
   - if `startLine` and `endLine` are both present under `embed=code`, the Monaco surface must clamp them to the current model and render only that visible line span by hiding lines outside the requested range
   - without a non-empty editor selection, `Copy Embed` may omit `startLine` / `endLine` and keep the broader file-level embed behavior
 - `embedMode=editable` is only honored on `/ide/workspaces`:
-<<<<<<< Updated upstream
-  - `/ide/` remains read-only even when `embedMode=editable` is requested manually
-=======
-<<<<<<< HEAD
   - `/` and `/ide/` remain read-only even when `embedMode=editable` is requested manually
-=======
-  - `/ide/` remains read-only even when `embedMode=editable` is requested manually
->>>>>>> main
->>>>>>> Stashed changes
   - iframe auto-promotion without explicit query still defaults to readonly on both code and workspaces routes
   - copied embed snippets still default to readonly on both routes; editable is a public override, not a separate toolbar toggle
 - Workspaces embed shares reuse the existing compressed `svws` workspace payload and active-file restoration path; no server-side short-link or persisted share registry is part of the contract.
@@ -781,13 +757,6 @@ Additional internal notification payload contracts:
 - That code-only embed shell contract must still hold under the generic mobile breakpoint:
   - narrower iframe widths (for example `800px`) must keep the shell/workbench as one filling row
   - hidden files/outline mobile rows must not collapse the code plane to a few pixels
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
->>>>>>> Stashed changes
-=======
->>>>>>> main
->>>>>>> Stashed changes
 - Main thread should reapply the latest known diagnostics markers on hydration/mode transitions and rely on worker `publishDiagnostics` updates instead of sequentially refetching every open file.
 - Workspace bridge settings must affect diagnostics through that same worker-owned path; if a workspace `.hlsl` file is interpreted under a workspace `.shader` host bridge, diagnostics must follow the same overlay/preprocess truth seen by semantic highlighting and interactive queries.
 - Index (`/ide/index`, `/en/ide/index`, `/zh/ide/index`, `/ja/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
@@ -882,7 +851,7 @@ Additional internal notification payload contracts:
 - Root virtual folder name is `Assets`.
 - Workspace `copy relative path` action must include the root folder name (for example `Assets/Shaders/MyFile.hlsl`).
 - Workspace create-file flow should let the user choose a starter template, not only a raw extension; the chosen template controls both the extension and the initial source payload.
-- Workspace new-file `.shader` templates should target the vendored Unity 6.3 / URP 17.3 baseline set:
+- Workspace new-file `.shader` templates should target the vendored Unity 6.5 / URP 17.5 baseline set:
   - `.shader (URP forward starter)` remains the default `.shader` template and should keep the forward-only baseline:
     - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
     - `_CLUSTER_LIGHT_LOOP` instead of deprecated `_FORWARD_PLUS`
@@ -905,15 +874,15 @@ Additional internal notification payload contracts:
     - `ParticlesUnlitInput.hlsl`
     - `ParticlesUnlitForwardPass.hlsl`
     - depth / depth-normals helper passes
-- Workspace new-file `.urtshader` templates should follow the vendored Unity 6.3 / URP 17.3 Unified RT wrapper shape:
+- Workspace new-file `.urtshader` templates should follow the vendored Unity 6.5 / URP 17.5 Unified RT wrapper shape:
   - `#pragma only_renderers ...`
   - `UNIFIED_RT_GROUP_SIZE_*`
   - `UNIFIED_RT_RAYGEN_FUNC`
   - sibling `.hlsl` include
   - workspace `.urtshader` files should use the HLSL language path, not the ShaderLab path
 - Workspace should expose two distinct `.hlsl` starter templates in the create-file picker:
-  - `.hlsl (URP helper include)` should start from current Unity 6.3 / URP 17.3 helper includes (`Core.hlsl`, `Lighting.hlsl`) and demonstrate main-light evaluation through `GetMainLight(TransformWorldToShadowCoord(...))`
-  - `.hlsl (Shader Graph Custom Function)` should target Unity 6.3 Shader Graph file-mode usage and include:
+  - `.hlsl (URP helper include)` should start from current Unity 6.5 / URP 17.5 helper includes (`Core.hlsl`, `Lighting.hlsl`) and demonstrate main-light evaluation through `GetMainLight(TransformWorldToShadowCoord(...))`
+  - `.hlsl (Shader Graph Custom Function)` should target Unity 6.5 Shader Graph file-mode usage and include:
     - `SHADERGRAPH_PREVIEW`
     - matching `{Name}_float` / `{Name}_half` entrypoints
     - guidance that the Shader Graph node `Name` must stay aligned with the function base name

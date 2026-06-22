@@ -38,7 +38,7 @@ Workspaces 只会保存/导入以下扩展名：
 
 - `.shader`
   - `.shader（URP forward starter）`
-  - 提供 Unity 6.3 / URP 17.3 的 forward-only 基础 pass 集：
+  - 提供 Unity 6.5 / URP 17.5 的 forward-only 基础 pass 集：
     - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
   - 同时使用 `_CLUSTER_LIGHT_LOOP` 和内置 helper pass，尽量避免常见的 URP pass 合同缺失问题。
   - `UniversalGBuffer`、`MotionVectors`、`XRMotionVectors`、`Universal2D` 保持为按需追加的后续 pass，而不是强行塞进默认 starter。
@@ -59,15 +59,15 @@ Workspaces 只会保存/导入以下扩展名：
     - `ParticlesUnlitForwardPass.hlsl`
     - depth / depth-normals pass
 - `.urtshader`
-  - 以 Unity 6.3 / URP 17.3 的 Unified RT wrapper 形态开始：
+  - 以 Unity 6.5 / URP 17.5 的 Unified RT wrapper 形态开始：
     - `#pragma only_renderers`
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - 同目录 `.hlsl` include
 - `.hlsl (URP helper include)`
-  - 从 `Core.hlsl` + `Lighting.hlsl` 与 Unity 6.3 / URP 17.3 主光 helper 开始。
+  - 从 `Core.hlsl` + `Lighting.hlsl` 与 Unity 6.5 / URP 17.5 主光 helper 开始。
 - `.hlsl (Shader Graph Custom Function)`
-  - 以 Unity 6.3 Shader Graph File 模式 custom function 模板开始。
+  - 以 Unity 6.5 Shader Graph File 模式 custom function 模板开始。
   - 包含：
     - `SHADERGRAPH_PREVIEW`
     - `{Name}_float`

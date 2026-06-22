@@ -1,6 +1,6 @@
 ---
 title: "09. Guide to writing shaders that are fully compatible with URP standards"
-description: "ShaderLab/HLSL checklist that matches Pass tag/keyword/CBUFFER (SRP Batcher)/Forward+·Deferred·MotionVectors contracts based on Unity 6.3 (6000.3) / URP 17.3.0"
+description: "ShaderLab/HLSL checklist that matches Pass tag/keyword/CBUFFER (SRP Batcher)/Forward+·Deferred·MotionVectors contracts based on Unity 6.5 (6000.5) / URP 17.5.0"
 ---
 
 # 09. Guide to writing “fully compatible” shaders based on URP (HLSL)
@@ -16,17 +16,17 @@ Compatibility is broadly divided into four categories.
 
 If these four conditions are met simultaneously, the custom shader will operate stably “in an environment similar to the URP built-in Lit series.”
 
-## 9.0 Accurate Reference (IDE, URP 17.3.0)
+## 9.0 Accurate Reference (IDE, URP 17.5.0)
 
 This chapter is intended to be read in conjunction with references automatically extracted from local URP/Core sources, so as not to end up as a “concept checklist”.
 
-- Lit Pass/Include Map: [@@TOK_2_14164784@@](/ide/graph/)
+- Lit Pass/Include Map: [IDE Graph](/ide/graph/)
 - Function/structure/macro index: `/ide/index/`
-- Lit core symbol xref: [@@TOK_4_8394c928@@](/ide/index/)
+- Lit core symbol xref: [IDE Index](/ide/index/)
 
 In particular, Pass contracts (which LightMode is consumed and when) are fixed in a separate chapter.
 
-- Pass tags/LightMode contract table: [@@TOK_5_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md)
+- Pass tags/LightMode contract table: [20. Pass Tags and LightMode Contract](book/20-urp-pass-tags-and-lightmode-contract.md)
 
 > Precedence: [08. URP HLSL 라이브러리 지도](08-urp-hlsl-library-map.md), [07. Forward/Forward+/Lights](07-forward-forwardplus-and-lights.md)
 
@@ -56,7 +56,7 @@ In other words, “compatible” means:
 
 It means a state of being.
 
-### 9.1.2 LightMode tag is “Contract” (as of URP 17.3.0 Lit)
+### 9.1.2 LightMode tag is “Contract” (as of URP 17.5.0 Lit)
 
 URP selects a ShaderLab Pass based on LightMode from the Render Pass (pipeline stage).
 
@@ -67,7 +67,7 @@ So “fully compatible” means:
 
 means.
 
-The 9 LightModes actually included by `Lit.shader` in URP 17.3.0 (as of IDE):
+The 9 LightModes actually included by `Lit.shader` in URP 17.5.0 (as of IDE):
 
 | LightMode | Recommended classification | Main consumption stages (summary) | Remarks |
 |---|---|---|---|
@@ -83,9 +83,11 @@ The 9 LightModes actually included by `Lit.shader` in URP 17.3.0 (as of IDE):
 
 Exact include/entry/definition location:
 
-- [@@TOK_18_14164784@@](/ide/graph/)
+- [IDE Graph](/ide/graph/)
 
-Contract (when/why consumed) details:- [@@TOK_0_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md)
+Contract (when/why consumed) details:
+
+- [20. Pass Tags and LightMode Contract](book/20-urp-pass-tags-and-lightmode-contract.md)
 
 ## 9.2 Basic framework of URP shader (ShaderLab)
 
@@ -170,7 +172,7 @@ URP shaders usually start based on the following include:
 ```hlsl
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 ```
-In URP 17.3.0, `Core.hlsl` is effectively a “root include”.
+In URP 17.5.0, `Core.hlsl` is effectively a “root include”.
 
 - Forward+ branch switch: `_CLUSTER_LIGHT_LOOP` → `USE_CLUSTER_LIGHT_LOOP`
 - Pull SRP Core (common) include (`Common.hlsl`, `Packing.hlsl`, etc.)
@@ -193,7 +195,7 @@ We recommend keeping track of the list that URP Lit includes. (Related: [08. URP
 > Note: If you need `#include_with_pragmas`  
 > URP includes some files (DOTS, ObjectMotionVectors, etc.) as `#include_with_pragmas`.  
 > If that file contains `#pragma` inside (e.g. MotionVectors pass), the plain `#include` alone may be “missing a necessary pragma”.  
-> For detailed pass contracts/examples, refer to [@@TOK_14_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md).
+> For detailed pass contracts/examples, refer to [20. Pass Tags and LightMode Contract](book/20-urp-pass-tags-and-lightmode-contract.md).
 
 ## 9.4 Keywords/Variants: “What needs to be adjusted” and “What needs to be reduced”
 
@@ -256,11 +258,11 @@ Key Checks:
 
 The exact definition/reference location is fixed by the IDE Index:
 
-- [@@TOK_4_8394c928@@](/ide/index/)
+- [IDE Index](/ide/index/)
 
 Related official documents:
 
-- Forward+ additional light/keyword: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- Forward+ additional light/keyword: https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 
 ## 9.7 “Fully Compatible” Checklist (Summary)
 
@@ -286,7 +288,7 @@ Related official documents:
 
 ## Further reading (official/authoritative sources)
 
-- Forward+ Additional light keyword/action: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- Forward+ Additional light keyword/action: https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 - SRP Batcher: https://docs.unity3d.com/Manual/SRPBatcher.html
 
 

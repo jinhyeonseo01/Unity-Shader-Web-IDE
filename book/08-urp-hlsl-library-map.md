@@ -1,6 +1,6 @@
 ---
 title: "08. URP HLSL 라이브러리 구조 지도"
-description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 “파일 역할→심볼 시그니처→정의 위치→호출 흐름”을 연결해 탐색/학습 루틴을 고정한다
+description: Unity 6.5(6000.5) / URP 17.5.0 기준으로 “파일 역할→심볼 시그니처→정의 위치→호출 흐름”을 연결해 탐색/학습 루틴을 고정한다
 ---
 
 # 08. URP HLSL 라이브러리 구조 지도(파일/함수 역할)
@@ -22,7 +22,7 @@ URP 셰이더를 “코드로 확장”하려고 할 때 가장 빨리 막히는
 
 > 선행: [07. Forward/Forward+/Lights](07-forward-forwardplus-and-lights.md)
 
-## 8.0 정확 레퍼런스(IDE, URP 17.3.0)
+## 8.0 정확 레퍼런스(IDE, URP 17.5.0)
 
 이 저장소는 로컬 URP/Core 소스를 스캔해서 “정확 레퍼런스”를 생성합니다.
 
@@ -63,7 +63,7 @@ IDE 문서에서는 절대 경로 대신 `<URP>`, `<CORE>`로 치환해 기록�
 
 URP에서 `Core.hlsl`은 사실상 “URP 셰이더 세계의 루트(include entry)”입니다.
 
-URP 17.3.0의 `Core.hlsl` 앞부분에서 특히 중요한 포인트:
+URP 17.5.0의 `Core.hlsl` 앞부분에서 특히 중요한 포인트:
 
 - `_CLUSTER_LIGHT_LOOP` → `USE_CLUSTER_LIGHT_LOOP`로 변환(Forward+ 루프 스위치)
 - SRP Core(공통) include를 끌어옴(`Common.hlsl`, `Packing.hlsl` 등)
@@ -101,7 +101,7 @@ URP HLSL 탐색에서 가장 빠른 루틴은 아래입니다.
 - 구조체 필드: [`/ide/index/`](/ide/index/)
 - 대표 참조(xref): [`/ide/index/`](/ide/index/)
 
-예시(URP 17.3.0):
+예시(URP 17.5.0):
 
 | Symbol | Returns | Defined-in |
 |---|---|---|
@@ -113,7 +113,7 @@ URP HLSL 탐색에서 가장 빠른 루틴은 아래입니다.
 
 정의가 어떤 `#if`에 감싸져 있는지, 어떤 전역 상수/버퍼를 읽는지, 어떤 매크로로 분기하는지를 확인합니다.
 
-## 8.5 파일 역할 지도(URP 17.3.0, 학습 핵심만)
+## 8.5 파일 역할 지도(URP 17.5.0, 학습 핵심만)
 
 아래 표는 “파일 → 제공 심볼(대표) → 어디서 쓰나”를 연결한 지도입니다.  
 전체 심볼 목록은 [`/ide/index/`](/ide/index/)를 보세요.
@@ -169,7 +169,7 @@ rg -n "UniversalFragmentPBR\\(" Packages/com.unity.render-pipelines.universal/Sh
 
 ## 추가 읽을거리(공식/권위 자료)
 
-- URP 셰이더 메서드(Transformations): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
+- URP 셰이더 메서드(Transformations): https://docs.unity3d.com/6000.5/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
 
 
 

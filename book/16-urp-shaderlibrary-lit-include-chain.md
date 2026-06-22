@@ -1,6 +1,6 @@
 ---
 title: "16. URP ShaderLibrary 실제 맵: Lit 기준 include 체인"
-description: Unity 6.3(6000.3) + URP(17.x)에서 Lit.shader를 기준으로 어떤 HLSL 파일/함수/키워드가 어떻게 연결되는지 ‘실제 소스 기반’으로 지도화한다
+description: Unity 6.5(6000.5) + URP(17.x)에서 Lit.shader를 기준으로 어떤 HLSL 파일/함수/키워드가 어떻게 연결되는지 ‘실제 소스 기반’으로 지도화한다
 ---
 
 # 16. URP ShaderLibrary 실제 맵: Lit 기준 include 체인
@@ -15,7 +15,7 @@ description: Unity 6.3(6000.3) + URP(17.x)에서 Lit.shader를 기준으로 어�
 > URP는 패키지 버전이 바뀌면 파일 구성/함수 이름이 조금씩 바뀝니다.  
 > 이 문서는 **URP Lit를 기준으로 “역할/연결 구조”** 를 고정해 이해하도록 돕고, 최종 확인은 로컬 패키지 소스로 하도록 설계합니다.
 
-## 16.0 정확 레퍼런스(IDE, URP 17.3.0)
+## 16.0 정확 레퍼런스(IDE, URP 17.5.0)
 
 이 챕터의 “정확성 앵커(anchor)”는 IDE surface입니다.
 
@@ -33,9 +33,9 @@ description: Unity 6.3(6000.3) + URP(17.x)에서 Lit.shader를 기준으로 어�
 - [08. URP HLSL 라이브러리 구조 지도](08-urp-hlsl-library-map.md)
 - [09. URP 호환 셰이더 작성 가이드](09-writing-urp-compatible-shaders.md)
 
-## 16.1 먼저 버전을 고정하자(“Unity 6.3”의 실체)
+## 16.1 먼저 버전을 고정하자(“Unity 6.5”의 실체)
 
-Unity 6.3은 보통 `6000.3.*` 에디터 버전을 의미하지만, 셰이더 include 체인은 **URP 패키지 버전**에 의해 결정됩니다.
+Unity 6.5는 보통 `6000.5.*` 에디터 버전을 의미하지만, 셰이더 include 체인은 **URP 패키지 버전**에 의해 결정됩니다.
 
 실무 체크:
 
@@ -44,11 +44,11 @@ Unity 6.3은 보통 `6000.3.*` 에디터 버전을 의미하지만, 셰이더 in
 
 관련: [01. 큰그림](01-introduction.md)
 
-## 16.2 Lit.shader는 “패스 묶음”이다(URP 17.3.0: LightMode 9종)
+## 16.2 Lit.shader는 “패스 묶음”이다(URP 17.5.0: LightMode 9종)
 
 URP `Lit.shader`는 “Lit 머티리얼”이 파이프라인의 여러 단계에 참여할 수 있도록 **여러 ShaderLab Pass의 묶음**으로 구성됩니다.
 
-URP 17.3.0의 `Lit.shader`에는 아래 9개 LightMode Pass가 존재합니다(정확 목록/Include는 [`/ide/graph/`](/ide/graph/) 참고).
+URP 17.5.0의 `Lit.shader`에는 아래 9개 LightMode Pass가 존재합니다(정확 목록/Include는 [`/ide/graph/`](/ide/graph/) 참고).
 
 | Pass Name | LightMode | 언제 소비되나(요약) |
 |---|---|---|
@@ -135,7 +135,7 @@ graph TD
 
 이 지도를 기준으로, 함수가 어디서 오는지 추적합니다.
 
-## 16.4 Pass별 “엔트리 함수”와 주요 책임(URP 17.3.0)
+## 16.4 Pass별 “엔트리 함수”와 주요 책임(URP 17.5.0)
 
 URP 셰이더에서 가장 중요한 것은 “각 Pass가 어떤 엔트리/출력을 책임지는가(=계약)”입니다.
 
@@ -176,7 +176,7 @@ Lit Forward는 URP에서 가장 많이 커스터마이즈되는 영역이므로,
 
 ### 16.5.2 `LitPassFragment`가 `half4 return`이 아닌 이유: `out SV_Target`(MRT/Rendering Layers)
 
-URP 17.3.0에서 `LitPassFragment`는 반환값 대신 `SV_Target0`(및 조건부 `SV_Target1`)를 **out 파라미터로** 출력합니다.
+URP 17.5.0에서 `LitPassFragment`는 반환값 대신 `SV_Target0`(및 조건부 `SV_Target1`)를 **out 파라미터로** 출력합니다.
 
 - 정의: `<URP>/Shaders/LitForwardPass.hlsl:223`
 

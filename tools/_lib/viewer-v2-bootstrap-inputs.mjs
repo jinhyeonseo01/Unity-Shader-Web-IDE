@@ -293,8 +293,14 @@ async function readDomainPayloadFromIndexPath(indexPath, generatedRoot) {
   const symbols = [];
   const references = [];
   for (const entry of chunkEntries) {
-    const chunkPath = resolveGeneratedPublicPath(generatedRoot, entry.path)
-      || path.join(path.dirname(indexPath), path.basename(String(entry.path || "")));
+    const resolvedChunkPath = resolveGeneratedPublicPath(generatedRoot, entry.path);
+    const localChunkPath = path.join(path.dirname(indexPath), path.basename(String(entry.path || "")));
+    // Flat bootstrap indexes can be moved to a new version directory before regeneration.
+    // In that case their public paths still name the previous version, but the sibling
+    // chunk files are the correct bootstrap source.
+    const chunkPath = resolvedChunkPath && await pathExists(resolvedChunkPath)
+      ? resolvedChunkPath
+      : localChunkPath;
     // eslint-disable-next-line no-await-in-loop
     if (!(await pathExists(chunkPath))) return null;
     // eslint-disable-next-line no-await-in-loop
@@ -342,8 +348,11 @@ async function readTableEntriesFromIndexPath(indexPath, generatedRoot, entriesKe
   const chunkEntries = Array.isArray(index.chunks) ? index.chunks : [];
   const entries = [];
   for (const chunkEntry of chunkEntries) {
-    const chunkPath = resolveGeneratedPublicPath(generatedRoot, chunkEntry.path)
-      || path.join(path.dirname(indexPath), path.basename(String(chunkEntry.path || "")));
+    const resolvedChunkPath = resolveGeneratedPublicPath(generatedRoot, chunkEntry.path);
+    const localChunkPath = path.join(path.dirname(indexPath), path.basename(String(chunkEntry.path || "")));
+    const chunkPath = resolvedChunkPath && await pathExists(resolvedChunkPath)
+      ? resolvedChunkPath
+      : localChunkPath;
     // eslint-disable-next-line no-await-in-loop
     if (!(await pathExists(chunkPath))) return null;
     // eslint-disable-next-line no-await-in-loop

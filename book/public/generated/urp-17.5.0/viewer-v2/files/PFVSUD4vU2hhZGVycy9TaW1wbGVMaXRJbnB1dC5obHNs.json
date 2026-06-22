@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "4.0",
+  "generatedAt": "2026-03-12T09:57:39.107Z",
+  "versionDir": "urp-17.3.0",
+  "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVycy9TaW1wbGVMaXRJbnB1dC5obHNs",
+  "displayPath": "<URP>/Shaders/SimpleLitInput.hlsl",
+  "language": "hlsl",
+  "lineCount": 89,
+  "source": "#ifndef UNIVERSAL_SIMPLE_LIT_INPUT_INCLUDED\n#define UNIVERSAL_SIMPLE_LIT_INPUT_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl\"\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/Shaders/Utils/SurfaceType.hlsl\"\n\nCBUFFER_START(UnityPerMaterial)\n    float4 _BaseMap_ST;\n    float4 _BaseMap_TexelSize;\n    half4 _BaseColor;\n    half4 _SpecColor;\n    half4 _EmissionColor;\n    half _Cutoff;\n    UNITY_TEXTURE_STREAMING_DEBUG_VARS;\nCBUFFER_END\n\n#ifdef UNITY_DOTS_INSTANCING_ENABLED\nUNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)\n    UNITY_DOTS_INSTANCED_PROP(float4, _BaseColor)\n    UNITY_DOTS_INSTANCED_PROP(float4, _SpecColor)\n    UNITY_DOTS_INSTANCED_PROP(float4, _EmissionColor)\n    UNITY_DOTS_INSTANCED_PROP(float , _Cutoff)\nUNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)\n\nstatic float4 unity_DOTS_Sampled_BaseColor;\nstatic float4 unity_DOTS_Sampled_SpecColor;\nstatic float4 unity_DOTS_Sampled_EmissionColor;\nstatic float  unity_DOTS_Sampled_Cutoff;\n\nvoid SetupDOTSSimpleLitMaterialPropertyCaches()\n{\n    unity_DOTS_Sampled_BaseColor     = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4 , _BaseColor);\n    unity_DOTS_Sampled_SpecColor     = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4 , _SpecColor);\n    unity_DOTS_Sampled_EmissionColor = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4 , _EmissionColor);\n    unity_DOTS_Sampled_Cutoff        = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float  , _Cutoff);\n}\n\n#undef UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES\n#define UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES() SetupDOTSSimpleLitMaterialPropertyCaches()\n\n#define _BaseColor          unity_DOTS_Sampled_BaseColor\n#define _SpecColor          unity_DOTS_Sampled_SpecColor\n#define _EmissionColor      unity_DOTS_Sampled_EmissionColor\n#define _Cutoff             unity_DOTS_Sampled_Cutoff\n\n#endif\n\nTEXTURE2D(_SpecGlossMap);       SAMPLER(sampler_SpecGlossMap);\n\nhalf4 SampleSpecularSmoothness(float2 uv, half alpha, half4 specColor, TEXTURE2D_PARAM(specMap, sampler_specMap))\n{\n    half4 specularSmoothness = half4(0, 0, 0, 1);\n#ifdef _SPECGLOSSMAP\n    specularSmoothness = SAMPLE_TEXTURE2D(specMap, sampler_specMap, uv) * specColor;\n#elif defined(_SPECULAR_COLOR)\n    specularSmoothness = specColor;\n#endif\n\n#ifdef _GLOSSINESS_FROM_BASE_ALPHA\n    specularSmoothness.a = alpha;\n#endif\n\n    return specularSmoothness;\n}\n\ninline void InitializeSimpleLitSurfaceData(float2 uv, out SurfaceData outSurfaceData)\n{\n    outSurfaceData = (SurfaceData)0;\n\n    half4 albedoAlpha = SampleAlbedoAlpha(uv, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap));\n    outSurfaceData.alpha = albedoAlpha.a * _BaseColor.a;\n    outSurfaceData.alpha = AlphaDiscard(outSurfaceData.alpha, _Cutoff);\n\n    outSurfaceData.albedo = albedoAlpha.rgb * _BaseColor.rgb;\n    outSurfaceData.albedo = AlphaModulate(outSurfaceData.albedo, outSurfaceData.alpha);\n\n    half4 specularSmoothness = SampleSpecularSmoothness(uv, outSurfaceData.alpha, _SpecColor, TEXTURE2D_ARGS(_SpecGlossMap, sampler_SpecGlossMap));\n    outSurfaceData.metallic = 0.0; // unused\n    outSurfaceData.specular = specularSmoothness.rgb;\n    outSurfaceData.smoothness = specularSmoothness.a;\n    outSurfaceData.normalTS = SampleNormal(uv, TEXTURE2D_ARGS(_BumpMap, sampler_BumpMap));\n    outSurfaceData.occlusion = 1.0;\n    outSurfaceData.emission = SampleEmission(uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "localScopes": [
+    {
+      "scopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
+      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
+      "parentScopeId": null,
+      "startLine": 1,
+      "endLine": 93,
+      "kind": "file"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitInput.hlsl:34:SetupDOTSSimpleLitMaterialPropertyCaches",
+      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
+      "startLine": 34,
+      "endLine": 41,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitInput.hlsl:56:SampleSpecularSmoothness",
+      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
+      "startLine": 56,
+      "endLine": 70,
+      "kind": "function"
+    },
+    {
+      "scopeId": "scope:function:<URP>/Shaders/SimpleLitInput.hlsl:72:InitializeSimpleLitSurfaceData",
+      "fileId": "<URP>/Shaders/SimpleLitInput.hlsl",
+      "parentScopeId": "scope:file:<URP>/Shaders/SimpleLitInput.hlsl",
+      "startLine": 72,
+      "endLine": 90,
+      "kind": "function"
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 89,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": [
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:2:9:UNIVERSAL_SIMPLE_LIT_INPUT_INCLUDED",
+    "symv2gen:include:<URP>/Shaders/SimpleLitInput.hlsl:4:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl",
+    "symv2gen:include:<URP>/Shaders/SimpleLitInput.hlsl:5:11:Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl",
+    "symv2gen:include:<URP>/Shaders/SimpleLitInput.hlsl:6:11:Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:9:12:_BaseMap_ST",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:10:12:_BaseMap_TexelSize",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:11:11:_BaseColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:12:11:_SpecColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:13:11:_EmissionColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:14:10:_Cutoff",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:15:10:_Surface",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:28:15:unity_DOTS_Sampled_BaseColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:29:15:unity_DOTS_Sampled_SpecColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:30:15:unity_DOTS_Sampled_EmissionColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:31:15:unity_DOTS_Sampled_Cutoff",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:32:15:unity_DOTS_Sampled_Surface",
+    "symv2gen:function:<URP>/Shaders/SimpleLitInput.hlsl:34:6:SetupDOTSSimpleLitMaterialPropertyCaches",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:44:9:UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:46:9:_BaseColor",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:47:9:_SpecColor",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:48:9:_EmissionColor",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:49:9:_Cutoff",
+    "symv2gen:macro:<URP>/Shaders/SimpleLitInput.hlsl:50:9:_Surface",
+    "symv2gen:function:<URP>/Shaders/SimpleLitInput.hlsl:56:7:SampleSpecularSmoothness",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:56:39:uv",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:56:48:alpha",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:56:61:specColor",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:58:11:specularSmoothness",
+    "symv2gen:function:<URP>/Shaders/SimpleLitInput.hlsl:72:13:InitializeSimpleLitSurfaceData",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:72:51:uv",
+    "symv2gen:parameter:<URP>/Shaders/SimpleLitInput.hlsl:72:71:outSurfaceData",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:76:11:albedoAlpha",
+    "symv2gen:variable:<URP>/Shaders/SimpleLitInput.hlsl:83:11:specularSmoothness"
+  ]
+}

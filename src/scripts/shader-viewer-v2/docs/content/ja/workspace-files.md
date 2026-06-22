@@ -38,7 +38,7 @@ Workspaces は次の拡張子のみを保存/ZIP 取り込み対象として扱�
 
 - `.shader`
   - `.shader（URP forward starter）`
-  - Unity 6.3 / URP 17.3 の forward-only 基本 Pass セットを含みます:
+  - Unity 6.5 / URP 17.5 の forward-only 基本 Pass セットを含みます:
     - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
   - `_CLUSTER_LIGHT_LOOP` と組み込み helper pass を使い、URP の Pass 契約抜けを最初から減らします。
   - `UniversalGBuffer`、`MotionVectors`、`XRMotionVectors`、`Universal2D` は既定で抱え込まず、必要なときだけ後から追加する方針です。
@@ -59,15 +59,15 @@ Workspaces は次の拡張子のみを保存/ZIP 取り込み対象として扱�
     - `ParticlesUnlitForwardPass.hlsl`
     - depth / depth-normals pass
 - `.urtshader`
-  - Unity 6.3 / URP 17.3 の Unified RT wrapper 形状で始まります:
+  - Unity 6.5 / URP 17.5 の Unified RT wrapper 形状で始まります:
     - `#pragma only_renderers`
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - 同じフォルダの `.hlsl` include
 - `.hlsl (URP helper include)`
-  - `Core.hlsl` + `Lighting.hlsl` と Unity 6.3 / URP 17.3 基準のメインライト helper から始まります。
+  - `Core.hlsl` + `Lighting.hlsl` と Unity 6.5 / URP 17.5 基準のメインライト helper から始まります。
 - `.hlsl (Shader Graph Custom Function)`
-  - Unity 6.3 Shader Graph の File モード custom function テンプレートとして始まります。
+  - Unity 6.5 Shader Graph の File モード custom function テンプレートとして始まります。
   - 次の構造を含みます:
     - `SHADERGRAPH_PREVIEW`
     - `{Name}_float`

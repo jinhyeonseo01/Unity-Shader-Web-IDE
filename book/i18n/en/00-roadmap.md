@@ -21,33 +21,35 @@ To follow along with fast hand movements: [00. 빠른 시작(Quick Start)](00-ge
 - HLSL basic grammar, vector/matrix, coordinate system (object/world/view/clip)
 - Unity C# execution model (Scene/Camera, ScriptableObject, Event Loop)
 
-## A. In-depth reading course (recommended)1. [@@TOK_0_d8e66545@@](book/01-introduction.md) — Big picture of SRP/URP/Pass concept
-2. [@@TOK_1_a133ec70@@](book/02-srp-frame-loop-and-dataflow.md) — “What and When” of a frame is executed
-3. [@@TOK_2_9eefadc2@@](book/03-urp-architecture.md) — Where to plug in Feature/Pass (expansion point)
-4. [@@TOK_3_09456b11@@](book/04-render-graph-fundamentals.md) — RenderGraph mindset (resource dependency/lifetime)
-5. [@@TOK_4_ce33ece6@@](book/05-texture-resource-and-ids.md) — RTHandle/TextureHandle/ID/GlobalTexture
-6. [@@TOK_5_8b099b20@@](book/06-command-buffer-and-context.md) — How to stack actual GPU commands with CommandBuffer
-7. [@@TOK_6_c71eff88@@](book/07-forward-forwardplus-and-lights.md) — Forward/Forward+/Additional Light/Cluster (Fixed Contract)
-8. [@@TOK_7_8279d076@@](book/08-urp-hlsl-library-map.md) — URP HLSL library “map” (file role/navigation routine)
-9. [@@TOK_8_1140f738@@](book/16-urp-shaderlibrary-lit-include-chain.md) — Lit Pass/Include/Entry “Accurate Map” (IDE)
-10. [@@TOK_9_de3113a7@@](book/21-urp-hlsl-structs-dataflow.md) — Structure/Data Flow (SurfaceData/InputData/Light)
-11. [@@TOK_10_e356ea28@@](book/22-urp-lit-callflow-and-edit-points.md) — Lit callflow + secure customization point
-12. [@@TOK_11_22aaef4f@@](book/23-cn-subculture-shader-rendering-deep-dive.md) — In-depth rendering of China’s latest subculture style (based on published examples)
-13. [@@TOK_12_8bf691fe@@](book/25-cn-subculture-rendering-tech-units.md) — In-depth Chinese subculture rendering technology unit
-14. [@@TOK_13_31ce6c18@@](book/26-cn-subculture-rendering-by-game.md) — Chinese subculture rendering game unit case study
-15. [@@TOK_14_09b29d4b@@](book/27-cn-subculture-rendering-source-notes.md) — Zhihu/CSDN/Baidu Source Reliability Note
-16. [@@TOK_15_88528136@@](book/09-writing-urp-compatible-shaders.md) — Pass/Keyword/CBUFFER (SRP Batcher) Compatibility Checklist
-17. [@@TOK_16_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md) — Pass tags/LightMode contract (when/why consume?)
-18. [@@TOK_17_c4176acd@@](book/18-urp-lit-compatible-pass-template.md) — “Fully compatible” Pass set template (with options)
-19. [@@TOK_18_f4665187@@](book/10-post-processing-and-fullscreen.md) — Screen full pass/volume/bullet pattern
-20. [@@TOK_19_a84f1f1f@@](book/11-renderer-feature-patterns.md) — Feature/Pass practical pattern combination
-21. [@@TOK_20_091999be@@](book/17-rendergraph-compute-uav-patterns.md) — Screen-based advanced effects with Compute/UAV
-22. [@@TOK_21_a2e9de9a@@](book/24-debugging-playbook-unity6-urp.md) — Debugging playbook (Symptom → Cause → Check → Solution)
-23. [@@TOK_22_99548652@@](book/12-troubleshooting-faq.md) — Quickly solve any problems you might encounter
-24. [@@TOK_23_51152ed4@@](book/13-reference-cheatsheet.md) — Look back when needed (including signature/definition location)
-25. [@@TOK_24_af494011@@](book/14-resources-and-next-steps.md) — Official/Source/Next Task(Optional) References of the nature of “function dictionary” are:
+## A. In-depth reading course (recommended)
 
-- [@@TOK_0_dfc87b0a@@](book/19-urp-shader-methods-reference.md)
+1. [01. Introduction](book/01-introduction.md) — Big picture of SRP/URP/Pass concept
+2. [02. SRP Frame Loop and Data Flow](book/02-srp-frame-loop-and-dataflow.md) — “What and When” of a frame is executed
+3. [03. URP Architecture](book/03-urp-architecture.md) — Where to plug in Feature/Pass (expansion point)
+4. [04. RenderGraph Fundamentals](book/04-render-graph-fundamentals.md) — RenderGraph mindset (resource dependency/lifetime)
+5. [05. Texture Resources and IDs](book/05-texture-resource-and-ids.md) — RTHandle/TextureHandle/ID/GlobalTexture
+6. [06. Command Buffer and Context](book/06-command-buffer-and-context.md) — How to stack actual GPU commands with CommandBuffer
+7. [07. Forward, Forward+, and Lights](book/07-forward-forwardplus-and-lights.md) — Forward/Forward+/Additional Light/Cluster (Fixed Contract)
+8. [08. URP HLSL Library Map](book/08-urp-hlsl-library-map.md) — URP HLSL library “map” (file role/navigation routine)
+9. [16. Lit Include Chain](book/16-urp-shaderlibrary-lit-include-chain.md) — Lit Pass/Include/Entry “Accurate Map” (IDE)
+10. [21. URP HLSL Structs and Dataflow](book/21-urp-hlsl-structs-dataflow.md) — Structure/Data Flow (SurfaceData/InputData/Light)
+11. [22. URP Lit Callflow and Edit Points](book/22-urp-lit-callflow-and-edit-points.md) — Lit callflow + secure customization point
+12. [23. CN Subculture Shader Rendering Deep Dive](book/23-cn-subculture-shader-rendering-deep-dive.md) — In-depth rendering of China’s latest subculture style (based on published examples)
+13. [25. CN Subculture Rendering Tech Units](book/25-cn-subculture-rendering-tech-units.md) — In-depth Chinese subculture rendering technology unit
+14. [26. CN Subculture Rendering by Game](book/26-cn-subculture-rendering-by-game.md) — Chinese subculture rendering game unit case study
+15. [27. Source Reliability Notes](book/27-cn-subculture-rendering-source-notes.md) — Zhihu/CSDN/Baidu Source Reliability Note
+16. [09. Writing URP-Compatible Shaders](book/09-writing-urp-compatible-shaders.md) — Pass/Keyword/CBUFFER (SRP Batcher) Compatibility Checklist
+17. [20. Pass Tags and LightMode Contract](book/20-urp-pass-tags-and-lightmode-contract.md) — Pass tags/LightMode contract (when/why consume?)
+18. [18. Lit-Compatible Pass Template](book/18-urp-lit-compatible-pass-template.md) — “Fully compatible” Pass set template (with options)
+19. [10. Post-Processing and Fullscreen](book/10-post-processing-and-fullscreen.md) — Screen full pass/volume/bullet pattern
+20. [11. Renderer Feature Patterns](book/11-renderer-feature-patterns.md) — Feature/Pass practical pattern combination
+21. [17. RenderGraph Compute UAV Patterns](book/17-rendergraph-compute-uav-patterns.md) — Screen-based advanced effects with Compute/UAV
+22. [24. Debugging Playbook](book/24-debugging-playbook-unity6-urp.md) — Debugging playbook (Symptom → Cause → Check → Solution)
+23. [12. Troubleshooting FAQ](book/12-troubleshooting-faq.md) — Quickly solve any problems you might encounter
+24. [13. Reference Cheatsheet](book/13-reference-cheatsheet.md) — Look back when needed (including signature/definition location)
+25. [14. Resources and Next Steps](book/14-resources-and-next-steps.md) — Official/Source/Next Task(Optional) References of the nature of “function dictionary” are:
+
+- [19. URP Shader Methods Reference](book/19-urp-shader-methods-reference.md)
 
 is recommended. Link version:
 

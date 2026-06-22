@@ -145,7 +145,7 @@ RenderGraph 경로에서 가장 먼저 할 일:
 
 관련 공식 문서:
 
-- Frame Data 접근: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Frame Data 접근: https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 - RenderGraph Viewer: https://docs.unity3d.com/Manual/urp/render-graph-view.html
 
 ## 추가 읽을거리(공식/권위 자료)

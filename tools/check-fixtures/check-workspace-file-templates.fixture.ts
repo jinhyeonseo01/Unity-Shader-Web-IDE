@@ -108,11 +108,11 @@ async function main() {
       "Add MotionVectors / XRMotionVectors only when TAA, XR, or motion-vector consumers matter.",
       "Add Universal2D only for the 2D Renderer.",
     ],
-    "Unity 6.3 / URP 17.3 shader template should keep the expected forward-only starter contract",
+    "Unity 6.5 / URP 17.5 shader template should keep the expected forward-only starter contract",
   );
   assert(
     !shaderTemplate.includes("_FORWARD_PLUS"),
-    "Unity 6.3 / URP 17.3 shader template should not use the deprecated _FORWARD_PLUS keyword",
+    "Unity 6.5 / URP 17.5 shader template should not use the deprecated _FORWARD_PLUS keyword",
   );
 
   const hlslTemplate = buildWorkspaceFileTemplate("Starter.hlsl");
@@ -124,14 +124,14 @@ async function main() {
       "GetMainLight(TransformWorldToShadowCoord(surface.positionWS))",
       "SampleSH(normalWS)",
     ],
-    "Unity 6.3 / URP 17.3 HLSL template should use current URP lighting helpers",
+    "Unity 6.5 / URP 17.5 HLSL template should use current URP lighting helpers",
   );
 
   const shaderGraphTemplate = buildWorkspaceFileTemplate("ShaderGraphCustomFunction.hlsl", "hlsl-shadergraph-custom-function");
   assertIncludesAll(
     shaderGraphTemplate,
     [
-      "Unity 6.3 Shader Graph Custom Function (File mode) starter.",
+      "Unity 6.5 Shader Graph Custom Function (File mode) starter.",
       "Name: ShaderGraphCustomFunction",
       "ShaderGraphCustomFunction_float",
       "ShaderGraphCustomFunction_half",

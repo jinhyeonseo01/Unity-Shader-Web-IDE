@@ -152,7 +152,7 @@ public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer
 ```
 Related official documents:
 
-- Frame Data Access: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Frame Data Access: https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 
 ## 4.8 History Render Textures: The basis for temporal-based effects
 

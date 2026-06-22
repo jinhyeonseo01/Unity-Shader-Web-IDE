@@ -114,5 +114,5 @@ Understanding this boundary also makes it clearer why “resource lifetimes/depe
 
 ## Further reading (official/authoritative sources)
 
-- ScriptableRenderContext (overview): https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.ScriptableRenderContext.html
-- CommandBuffer (overview): https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.CommandBuffer.html
+- ScriptableRenderContext (overview): https://docs.unity3d.com/6000.5/Documentation/ScriptReference/Rendering.ScriptableRenderContext.html
+- CommandBuffer (overview): https://docs.unity3d.com/6000.5/Documentation/ScriptReference/Rendering.CommandBuffer.html

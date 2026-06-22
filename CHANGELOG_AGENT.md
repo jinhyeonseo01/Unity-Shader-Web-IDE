@@ -3,12 +3,25 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
 ## 2026-06-22
+
+- Refreshed the IDE search/indexing baseline to Unity 6.5 / URP 17.5:
+  - mirrored `com.unity.render-pipelines.core` from the latest local Unity 6000.5 package cache into `Packages/com.unity.render-pipelines.core`
+  - regenerated the shader viewer payload under `book/public/generated/urp-17.5.0`
+  - taught the viewer index generator to refresh package-backed source payloads from `Packages/**` before publishing the manifest, so generated crawlable source reflects the current package files instead of stale bootstrap JSON
+  - updated public docs, localized IDE help, workspace templates, runtime specs, and verification copy from Unity 6.3 / URP 17.3 to Unity 6.5 / URP 17.5
+  - strengthened shader-file SEO validation for canonical roots, compatibility `/ide/` noindex behavior, hreflang/locale coverage, sitemap coverage, structured data, and crawlable `<pre><code>` source
+  - fixed `<CORE>` / `<URP>` file IDs in SSR data attributes by percent-encoding them and decoding them during IDE startup, so direct file URLs still open the requested tab while producing valid HTML
+  - validation:
+    - `pnpm -s check`
+    - `pnpm -s gen:shader-viewer-index-v2`
+    - `pnpm -s check:shader-viewer-index-v2`
+    - `pnpm -s check:intellisense-v2`
+    - `pnpm -s check:ide-layout`
+    - `pnpm -s check:refgraph-layout`
+    - `pnpm -s check:refgraph-primary`
+    - `pnpm -s build`
+    - `pnpm -s check:seo-indexability`
 
 - Started the IDE-first shader-file search entry tranche:
   - promoted `/`, `/en/`, `/zh/`, and `/ja/` to render the IDE code surface directly; `/ide/` code routes now act as compatibility entries
@@ -20,9 +33,6 @@ Record future cycle results here from this point onward.
   - removed roadmap-oriented links from the primary home/IDE support surfaces so the main flow stays IDE, file entries, Index/Graph/Documents, and Workspaces
   - updated canonical runtime/platform/project specs and decision/current-plan records for the new contract
 
-=======
->>>>>>> main
->>>>>>> Stashed changes
 ## 2026-03-23
 
 - Added code-surface iframe embed support to the IDE workbench:
@@ -186,13 +196,6 @@ Record future cycle results here from this point onward.
     - `pnpm exec astro check`
     - `pnpm build`
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
->>>>>>> Stashed changes
-=======
->>>>>>> main
->>>>>>> Stashed changes
 ## 2026-03-19
 
 - Strengthened `/ide` server HTML for search without introducing a new URL family:

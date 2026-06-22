@@ -41,7 +41,7 @@ URP calls for `ScriptableRendererFeature` in approximately the following order:
 
 Related official documents:
 
-- Scriptable Renderer Feature Workflow (Custom Pass/Injection Flow): https://docs.unity3d.com/kr/6000.3/Manual/urp/inject-a-render-pass.html
+- Scriptable Renderer Feature Workflow (Custom Pass/Injection Flow): https://docs.unity3d.com/kr/6000.5/Manual/urp/inject-a-render-pass.html
 - Unity 6 (URP 17) Upgrade Guide (Change Camera Target Approach Location): https://docs.unity3d.com/jp/current/Manual/urp/upgrade-guide-unity-6.html
 
 ## 3.2 Where do I insert the pass? (RenderPassEvent)
@@ -190,6 +190,6 @@ We incorporated the concepts from the sample document below into the design crit
 ## Further reading (official/authoritative sources)
 
 - Create URP RenderGraph pass (Compatibility Mode): https://docs.unity3d.com/Manual/urp/render-graph-write-render-pass-compatibility.html
-- Injecting paths with the Scriptable Renderer Feature (tutorial): https://docs.unity3d.com/kr/6000.3/Manual/urp/inject-a-render-pass.html
+- Injecting paths with the Scriptable Renderer Feature (tutorial): https://docs.unity3d.com/kr/6000.5/Manual/urp/inject-a-render-pass.html
 
 

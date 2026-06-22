@@ -1,17 +1,17 @@
 ---
 title: "00. 빠른 시작(Quick Start)"
-description: Unity 6.3(6000.3) + URP + RenderGraph 환경에서 RenderGraph Viewer와 기성 Feature로 직접 확인하며 공부하는 시작 루틴
+description: Unity 6.5(6000.5) + URP + RenderGraph 환경에서 RenderGraph Viewer와 기성 Feature로 직접 확인하며 공부하는 시작 루틴
 ---
 
 # 00. 빠른 시작(Quick Start): URP/RenderGraph로 “직접 확인하며” 공부하기
 
-이 문서는 “책을 읽는 것”만으로 끝나지 않도록, **Unity 6.3(6000.3) + URP + RenderGraph** 환경에서 실제로 확인할 수 있는 최소 루틴을 제공합니다.
+이 문서는 “책을 읽는 것”만으로 끝나지 않도록, **Unity 6.5(6000.5) + URP + RenderGraph** 환경에서 실제로 확인할 수 있는 최소 루틴을 제공합니다.
 
 > 목표: (1) RenderGraph Viewer로 파이프라인을 눈으로 보고, (2) Fullscreen Pass/Renderer Feature를 하나 추가해보고, (3) URP 셰이더 라이브러리를 직접 열어 따라가보기
 
 ## 0.1 버전/설정 확인 체크리스트
 
-1. **Unity 버전 확인**: Unity 6.3은 보통 `6000.3.*` 표기입니다. (예: 6000.3.6f1)  
+1. **Unity 버전 확인**: Unity 6.5는 보통 `6000.5.*` 표기입니다. (예: 6000.5.0f1)
 2. **URP 설치 확인**: Package Manager에서 Universal RP 설치
 3. **URP Asset 지정**: Project Settings > Graphics > Scriptable Render Pipeline Settings
 4. **RenderGraph 사용 확인**: Project Settings > Graphics(또는 URP 관련 설정)에서 Compatibility Mode(Render Graph Disabled)가 꺼져 있는지 확인  
@@ -104,7 +104,7 @@ node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 ## 참고 링크(공식)
 
 - RenderGraph Viewer로 분석: https://docs.unity3d.com/Manual/urp/render-graph-view.html
-- Frame Data 가져오기: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Frame Data 가져오기: https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 - Full Screen Pass Renderer Feature: https://docs.unity3d.com/Manual/urp/renderer-features/renderer-feature-full-screen-pass.html
 - Volume 지원 커스텀 포스트: https://docs.unity3d.com/Manual/urp/post-processing/custom-post-processing-with-volume.html
 

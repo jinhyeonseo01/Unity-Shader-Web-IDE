@@ -1,17 +1,17 @@
 ---
 title: "07. Forward / Forward+ / Lights"
-description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 Additional Lights의 루프(Forward vs Forward+) 계약, 시그니처, 매크로, 디버깅 루틴을 고정한다
+description: Unity 6.5(6000.5) / URP 17.5.0 기준으로 Additional Lights의 루프(Forward vs Forward+) 계약, 시그니처, 매크로, 디버깅 루틴을 고정한다
 ---
 
 # 07. Forward / Forward+ / Lights: URP에서 Additional Lights를 “정확하게” 다루기
 
-이 챕터는 Unity 6.3(6000.3) / URP 17.3.0에서 **추가 광원(Additional Lights)** 이 셰이더에서 어떻게 처리되는지, 그리고 **Forward+** 에서 왜 “같은 코드가 다른 결과”를 내는지(=루프 계약이 바뀜)를 **시그니처/정의 위치/호출 흐름** 기준으로 고정합니다.
+이 챕터는 Unity 6.5(6000.5) / URP 17.5.0에서 **추가 광원(Additional Lights)** 이 셰이더에서 어떻게 처리되는지, 그리고 **Forward+** 에서 왜 “같은 코드가 다른 결과”를 내는지(=루프 계약이 바뀜)를 **시그니처/정의 위치/호출 흐름** 기준으로 고정합니다.
 
 > 이 챕터의 원칙  
 > - “개념”만 설명하지 않습니다. 반드시 **(1) 시그니처/반환값 (2) 정의 위치 (3) 루프 분기 구조 (4) 검증 방법**을 함께 제공합니다.  
 > - 최종 판단은 로컬 URP 패키지 소스를 기준으로 하세요.
 
-## 7.0 정확 레퍼런스(IDE, URP 17.3.0)
+## 7.0 정확 레퍼런스(IDE, URP 17.5.0)
 
 이 문서의 “정확성 앵커(anchor)”는 아래 자동 생성물입니다.
 
@@ -39,7 +39,7 @@ Forward 계열은 기본적으로 “빛을 누적(accumulate)”하지만, **�
 
 URP의 라이트 함수들은 결국 `Light` 구조체를 반환(또는 채움)합니다. 이 구조체가 “뭘 갖고 있나”를 모르고 BRDF만 손대면, 디버깅이 매우 힘들어집니다.
 
-URP 17.3.0의 `Light` 구조체(정확 정의 위치 포함):
+URP 17.5.0의 `Light` 구조체(정확 정의 위치 포함):
 
 - 정의: `<URP>/ShaderLibrary/RealtimeLights.hlsl:12` ([`/ide/index/`](/ide/index/) 참고)
 
@@ -56,7 +56,7 @@ URP 17.3.0의 `Light` 구조체(정확 정의 위치 포함):
 
 ## 7.3 메인 라이트: `GetMainLight(...)` 시그니처(반환값 포함)
 
-URP 17.3.0 기준(정의 위치/라인은 IDE 기준):
+URP 17.5.0 기준(정의 위치/라인은 IDE 기준):
 
 | API | Returns | Params | Defined-in |
 |---|---|---|---|
@@ -77,7 +77,7 @@ Forward(비-클러스터) 경로의 기본 패턴은 다음입니다.
 1. `int count = GetAdditionalLightsCount();`
 2. `for (i=0..count-1) { Light l = GetAdditionalLight(i, positionWS); ... }`
 
-URP 17.3.0 기준 시그니처:
+URP 17.5.0 기준 시그니처:
 
 | API | Returns | Params | Defined-in |
 |---|---|---|---|
@@ -92,7 +92,7 @@ URP 17.3.0 기준 시그니처:
 
 ## 7.5 Forward+의 분기 핵심: `_CLUSTER_LIGHT_LOOP`(keyword) → `USE_CLUSTER_LIGHT_LOOP`(macro)
 
-URP 17.3.0에서 `_CLUSTER_LIGHT_LOOP`는 “Forward+용 shader keyword”이고, `USE_CLUSTER_LIGHT_LOOP`는 **실제 루프 구현을 선택**하는 매크로입니다.
+URP 17.5.0에서 `_CLUSTER_LIGHT_LOOP`는 “Forward+용 shader keyword”이고, `USE_CLUSTER_LIGHT_LOOP`는 **실제 루프 구현을 선택**하는 매크로입니다.
 
 정의 위치(IDE xref 기준):
 
@@ -118,7 +118,7 @@ URP 17.3.0에서 `_CLUSTER_LIGHT_LOOP`는 “Forward+용 shader keyword”이고
 
 이건 “버그”가 아니라 **계약**입니다.
 
-URP 17.3.0의 `GetAdditionalLightsCount()` 정의는 다음 의도를 명확히 드러냅니다(요약):
+URP 17.5.0의 `GetAdditionalLightsCount()` 정의는 다음 의도를 명확히 드러냅니다(요약):
 
 - `USE_CLUSTER_LIGHT_LOOP == 1`이면 **0을 반환**
 - 이유: clustered에서 “개수 세기(counting)”는 bit list traversal이 필요하고, 사전에 필요하지 않기 때문
@@ -229,6 +229,6 @@ rg -n "USE_CLUSTER_LIGHT_LOOP" Packages/com.unity.render-pipelines.universal/Sha
 
 ## 추가 읽을거리(공식/권위 자료)
 
-- Forward+ 추가 라이트(개념/설정): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- Forward+ 추가 라이트(개념/설정): https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 
 

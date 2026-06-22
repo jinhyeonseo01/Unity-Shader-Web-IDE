@@ -602,9 +602,10 @@ export async function runRuntimeContractChecks(repoRoot) {
       && workspaceRuntimeSyncSource.includes("deps.persistSessionSnapshot(undefined, { resume: true });")
       && startupFlowSource.includes("workbenchController.primeRecentHistoryState();")
       && startupFlowSource.includes("workbenchController.restoreRecentHistoryForCurrentPage();")
-      && startupFlowSource.includes('const datasetInitialFileId = String(state.root.dataset.fileId || "").trim();')
+      && startupFlowSource.includes('const datasetInitialFileId = decodeFileIdDatasetValue(state.root.dataset.fileId || "").trim();')
       && startupFlowSource.includes('const hasDatasetInitialFileRequest = state.root.dataset.initialAutoOpen === "true"')
       && startupFlowSource.includes("&& state.documentState.filesById.has(datasetInitialFileId);")
+      && startupFlowSource.includes("function decodeFileIdDatasetValue(value: string): string {")
       && startupFlowSource.includes("workbenchController.syncActiveFileQueryParam(datasetInitialFileId);")
       && startupFlowSource.includes("const hasExplicitDeepLinkLocation =")
       && startupFlowSource.includes("|| !!routing.deepLinkHelpDocId")
@@ -676,7 +677,7 @@ export async function runRuntimeContractChecks(repoRoot) {
       && !workspaceRuntimeMutationsSource.includes("window.alert(")
       && !bootstrapSource.includes("function renderIndexPage(")
       && !bootstrapSource.includes("function syncVirtualWorkspaceRuntime("),
-    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, recent-history preservation must flow through the shared workbench session controller with explicit resume-after-clear semantics and mismatch-triggered cache evaporation, graph state must stay independent from ordinary editor file opens, graph root plus overlay settings must round-trip through the graph-root dataset and recent-history snapshot, startup must prime that independent graph state even when the current page has an explicit deep link, shader-file entry routes must count as explicit startup requests, graph page export must stay explicitly disabled in both toolbar state and click handling, workspace mutations that change the virtual file set/path must refresh the include graph before open/diagnostics/highlighting continue, duplicate create collisions must auto-suffix via the virtual workspace state helper, and workspace starter templates must stay on the Unity 6 / URP 17.3 baseline with an explicit shader-graph custom-function HLSL option instead of native browser prompt/confirm/alert APIs or deprecated shader keywords",
+    "bootstrap must keep workbench and workspace orchestration behind extracted controllers, recent-history preservation must flow through the shared workbench session controller with explicit resume-after-clear semantics and mismatch-triggered cache evaporation, graph state must stay independent from ordinary editor file opens, graph root plus overlay settings must round-trip through the graph-root dataset and recent-history snapshot, startup must prime that independent graph state even when the current page has an explicit deep link, shader-file entry routes must count as explicit startup requests, graph page export must stay explicitly disabled in both toolbar state and click handling, workspace mutations that change the virtual file set/path must refresh the include graph before open/diagnostics/highlighting continue, duplicate create collisions must auto-suffix via the virtual workspace state helper, and workspace starter templates must stay on the Unity 6 / URP 17.5 baseline with an explicit shader-graph custom-function HLSL option instead of native browser prompt/confirm/alert APIs or deprecated shader keywords",
   );
 
   assert(

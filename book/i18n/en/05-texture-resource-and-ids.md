@@ -143,7 +143,7 @@ First thing to do in the RenderGraph route:
 
 Related official documents:
 
-- Frame Data Access: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Frame Data Access: https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 - RenderGraph Viewer: https://docs.unity3d.com/Manual/urp/render-graph-view.html
 
 ## Further reading (official/authoritative sources)

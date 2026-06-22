@@ -1,6 +1,6 @@
 ---
 title: "16. URP ShaderLibrary actual map: Lit-based include chain"
-description: "In Unity 6.3 (6000.3) + URP (17.x), map ‘actual source base’ which HLSL files/functions/keywords are connected based on Lit.shader."
+description: "In Unity 6.5 (6000.5) + URP (17.x), map ‘actual source base’ which HLSL files/functions/keywords are connected based on Lit.shader."
 ---
 
 # 16. URP ShaderLibrary actual map: Lit-based include chain
@@ -15,15 +15,15 @@ The goal of this chapter is to help you answer the following questions “withou
 > In URP, the file configuration/function names change slightly when the package version changes.  
 > This document is designed to help you understand by fixing the “role/connection structure” based on **URP Lit, and to do the final verification using the local package source.
 
-## 16.0 Accurate Reference (IDE, URP 17.3.0)
+## 16.0 Accurate Reference (IDE, URP 17.5.0)
 
 The “accuracy anchor” for this chapter is the IDE surface below.
 
-- Lit Pass/Include Map (Stable): [@@TOK_5_14164784@@](/ide/graph/)
-- Lit Pass/Include Map (Versioned): [@@TOK_6_34501e9e@@](/ide/graph/)
-- Lit core symbol xref (definition/representation reference): [@@TOK_7_8394c928@@](/ide/index/)
-- Function signature index: [@@TOK_8_20e1594e@@](/ide/index/)
-- Structure index (including field list): [@@TOK_9_11a7626e@@](/ide/index/)
+- Lit Pass/Include Map (Stable): [IDE Graph](/ide/graph/)
+- Lit Pass/Include Map (Versioned): [IDE Graph](/ide/graph/)
+- Lit core symbol xref (definition/representation reference): [IDE Index](/ide/index/)
+- Function signature index: [IDE Index](/ide/index/)
+- Structure index (including field list): [IDE Index](/ide/index/)
 
 > Principle: For “Definition location (file/line)”, IDE Index is the first answer.  
 > The context (why it is implemented that way) is read by opening the local URP/Core source.
@@ -33,9 +33,9 @@ Predecessor:
 - [08. URP HLSL 라이브러리 구조 지도](08-urp-hlsl-library-map.md)
 - [09. URP 호환 셰이더 작성 가이드](09-writing-urp-compatible-shaders.md)
 
-## 16.1 First, let’s fix the version (the reality of “Unity 6.3”)
+## 16.1 First, let’s fix the version (the reality of “Unity 6.5”)
 
-Unity 6.3 usually means the editor version `6000.3.*`, but the shader include chain is determined by the **URP package version**.
+Unity 6.5 usually means the editor version `6000.5.*`, but the shader include chain is determined by the **URP package version**.
 
 Practice check:
 
@@ -44,11 +44,11 @@ Practice check:
 
 Related: [01. 큰그림](01-introduction.md)
 
-## 16.2 Lit.shader is a “pass bundle” (URP 17.3.0: 9 LightMode types)
+## 16.2 Lit.shader is a “pass bundle” (URP 17.5.0: 9 LightMode types)
 
 URP `Lit.shader` consists of **a bundle of several ShaderLab Passes** to allow “Lit Materials” to participate in multiple stages of the pipeline.
 
-There are 9 LightMode Passes below in `Lit.shader` in URP 17.3.0 (see [@@TOK_16_14164784@@](/ide/graph/) for exact list/include).
+There are 9 LightMode Passes below in `Lit.shader` in URP 17.5.0 (see [IDE Graph](/ide/graph/) for exact list/include).
 
 | Pass Name | LightMode | When is it consumed (Summary) |
 |---|---|---|
@@ -131,7 +131,7 @@ graph TD
 ```
 Based on this map, we keep track of where the functions are coming from.
 
-## 16.4 “Entry functions” and main responsibilities for each pass (URP 17.3.0)
+## 16.4 “Entry functions” and main responsibilities for each pass (URP 17.5.0)
 
 The most important thing in a URP shader is “which entry/output each pass is responsible for (= contract).”
 
@@ -149,7 +149,7 @@ The most important thing in a URP shader is “which entry/output each pass is r
 
 > Practical points  
 > “Fully compliant” is not just ForwardLit, it is **providing a LightMode Pass that the project actually consumes**.  
-> Contract full table (when/why consumed): [@@TOK_24_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md)
+> Contract full table (when/why consumed): [20. Pass Tags and LightMode Contract](book/20-urp-pass-tags-and-lightmode-contract.md)
 
 Related: [09. URP 호환 셰이더 작성](09-writing-urp-compatible-shaders.md)
 
@@ -157,7 +157,7 @@ Related: [09. URP 호환 셰이더 작성](09-writing-urp-compatible-shaders.md)
 
 Lit Forward is the most customized area in URP, so it is recommended that the symbols below be fixed to the **signature/return value/definition position**.
 
-> Original: [@@TOK_25_8394c928@@](/ide/index/)
+> Original: [IDE Index](/ide/index/)
 
 ### 16.5.1 Key symbols (return value/definition location)
 
@@ -172,7 +172,7 @@ Lit Forward is the most customized area in URP, so it is recommended that the sy
 
 ### 16.5.2 Why `LitPassFragment` is not `half4 return`: `out SV_Target`(MRT/Rendering Layers)
 
-In URP 17.3.0, `LitPassFragment` outputs `SV_Target0` (and the conditional `SV_Target1`) as an **out parameter** instead of the return value.
+In URP 17.5.0, `LitPassFragment` outputs `SV_Target0` (and the conditional `SV_Target1`) as an **out parameter** instead of the return value.
 
 - Definition: `<URP>/Shaders/LitForwardPass.hlsl:223`
 
@@ -253,13 +253,13 @@ This book is meant to be studied against the original package source, so the rec
 
 - One-click runner: `tools/generate-all.mjs`
 - Generated data root: `book/public/generated/<version>/viewer-v2/`
-- Usage/docs entry: [@@TOK_8_396718ca@@](/ide/docs/)
+- Usage/docs entry: [IDE Docs](/ide/docs/)
 
 `tools/generate-all.mjs` does the following in order:
 
 1. Generate `viewer-v2` manifest/file/chunk data
 2. Validate the schema 4 output
-3. Explore the results through [@@TOK_10_14164784@@](/ide/graph/), [@@TOK_12_8394c928@@](/ide/index/), and [@@TOK_8_396718ca@@](/ide/docs/)
+3. Explore the results through [IDE Graph](/ide/graph/), [IDE Index](/ide/index/), and [IDE Docs](/ide/docs/)
 
 Run (example):
 ```powershell
@@ -278,9 +278,9 @@ The generated data does not expose absolute paths directly; it replaces them wit
 
 ## 16.9 Practice assignment (recommended)
 
-1. Run `tools/generate-all.mjs` and open [@@TOK_4_14164784@@](/ide/graph/).
+1. Run `tools/generate-all.mjs` and open [IDE Graph](/ide/graph/).
 2. Look at the include list in the `ForwardLit (UniversalForward)` section.
-3. Trace the following from [@@TOK_6_8394c928@@](/ide/index/) to “Definition location → Call destination”.
+3. Trace the following from [IDE Index](/ide/index/) to “Definition location → Call destination”.
    - `LitPassFragment`
    - `InitializeStandardLitSurfaceData`
    - `InitializeInputData`

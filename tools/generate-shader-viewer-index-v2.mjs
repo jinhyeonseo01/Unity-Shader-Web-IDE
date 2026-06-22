@@ -13,6 +13,8 @@ import {
   buildStableViewerV2PublishPaths,
   publishStableViewerV2Root,
 } from "./_lib/viewer-v2-generator-publish.mjs";
+import { loadGeneratedPipelineConfig } from "./_lib/generated-pipeline-config.mjs";
+import { resolveEmbeddedOrCachePackagePath } from "./_lib/package-resolve.mjs";
 import {
   buildRootLocalScope,
   loadBootstrapDomainSymbols,
@@ -104,6 +106,202 @@ function hashString(input) {
     hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
   }
   return `h${(hash >>> 0).toString(16)}`;
+}
+
+function normalizeSourceText(value) {
+  return String(value || "").replace(/\r\n/g, "\n");
+}
+
+function extractShaderLabEmbeddedBlocks(fileId, source) {
+  const lines = normalizeSourceText(source).split("\n");
+  const blocks = [];
+  let activeBlock = null;
+  for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
+    const line = String(lines[lineNo - 1] || "").replace(/\/\/.*$/, "").trim().toUpperCase();
+    if (!activeBlock) {
+      const startMatch = /^(HLSLPROGRAM|HLSLINCLUDE|CGPROGRAM|CGINCLUDE)\b/i.exec(line);
+      if (!startMatch) continue;
+      const keyword = startMatch[1].toUpperCase();
+      activeBlock = {
+        blockId: `block:${fileId}:${lineNo}`,
+        startKeyword: keyword,
+        startLine: lineNo,
+        contentStartLine: lineNo + 1,
+        endKeyword: keyword.startsWith("CG") ? "ENDCG" : "ENDHLSL",
+      };
+      continue;
+    }
+    if (!line.startsWith(activeBlock.endKeyword)) continue;
+    blocks.push({
+      blockId: activeBlock.blockId,
+      kind: "embedded-hlsl",
+      hostStartLine: activeBlock.startLine,
+      hostEndLine: lineNo,
+      contentStartLine: activeBlock.contentStartLine,
+      contentEndLine: Math.max(activeBlock.contentStartLine, lineNo - 1),
+      startKeyword: activeBlock.startKeyword,
+      endKeyword: activeBlock.endKeyword,
+    });
+    activeBlock = null;
+  }
+  if (activeBlock) {
+    blocks.push({
+      blockId: activeBlock.blockId,
+      kind: "embedded-hlsl",
+      hostStartLine: activeBlock.startLine,
+      hostEndLine: lines.length,
+      contentStartLine: activeBlock.contentStartLine,
+      contentEndLine: lines.length,
+      startKeyword: activeBlock.startKeyword,
+      endKeyword: activeBlock.endKeyword,
+    });
+  }
+  return blocks;
+}
+
+function buildSourceMapFromEmbeddedBlocks(blocks) {
+  return blocks.map((block) => ({
+    blockId: block.blockId,
+    embeddedStartLine: block.contentStartLine,
+    hostStartLine: block.contentStartLine,
+  }));
+}
+
+function buildTokenContexts(language, lineCount, embeddedBlocks) {
+  if (language === "shaderlab") {
+    return [
+      { startLine: 1, endLine: lineCount, languageContext: "shaderlab", blockId: null },
+      ...embeddedBlocks.map((block) => ({
+        startLine: block.contentStartLine,
+        endLine: block.contentEndLine,
+        languageContext: "embedded-hlsl",
+        blockId: block.blockId,
+      })),
+    ];
+  }
+  return [{ startLine: 1, endLine: lineCount, languageContext: "hlsl", blockId: null }];
+}
+
+function normalizePayloadLanguage(fileId, language) {
+  const normalized = String(language || "").trim().toLowerCase();
+  if (normalized === "shaderlab" || normalized === "hlsl") return normalized;
+  return /\.shader$/i.test(String(fileId || "")) ? "shaderlab" : "hlsl";
+}
+
+function packageConfigForFileId(packageConfigs, fileId) {
+  for (const packageConfig of packageConfigs) {
+    const alias = String(packageConfig.alias || "").trim();
+    if (!alias || !fileId.startsWith(`${alias}/`)) continue;
+    return packageConfig;
+  }
+  return null;
+}
+
+function isPathWithin(parentPath, candidatePath) {
+  const relative = path.relative(parentPath, candidatePath);
+  return Boolean(relative) && !relative.startsWith("..") && !path.isAbsolute(relative);
+}
+
+async function refreshBootstrapFilePayloadSourcesFromPackages({
+  repoRoot,
+  unityProjectRoot,
+  viewerV2Root,
+}) {
+  const config = await loadGeneratedPipelineConfig(repoRoot);
+  const packageRootByName = new Map();
+  for (const packageConfig of config.packages || []) {
+    // eslint-disable-next-line no-await-in-loop
+    const packageRoot = await resolveEmbeddedOrCachePackagePath({
+      projectRoot: unityProjectRoot,
+      packageName: packageConfig.packageName,
+    });
+    if (packageRoot) {
+      packageRootByName.set(packageConfig.packageName, path.resolve(packageRoot));
+    }
+  }
+
+  const filesRoot = path.join(viewerV2Root, "files");
+  let entries = [];
+  try {
+    entries = await fs.readdir(filesRoot, { withFileTypes: true });
+  } catch {
+    return { changedFileIds: new Set(), changedCount: 0, missingCount: 0 };
+  }
+
+  const changedFileIds = new Set();
+  let missingCount = 0;
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+    const payloadPath = path.join(filesRoot, entry.name);
+    // eslint-disable-next-line no-await-in-loop
+    const payload = JSON.parse(await fs.readFile(payloadPath, "utf8"));
+    const fileId = String(payload.fileId || "").trim();
+    const packageConfig = packageConfigForFileId(config.packages || [], fileId);
+    if (!packageConfig) continue;
+    const packageRoot = packageRootByName.get(packageConfig.packageName);
+    if (!packageRoot) {
+      missingCount += 1;
+      continue;
+    }
+    const aliasPrefix = `${packageConfig.alias}/`;
+    const relativePath = fileId.slice(aliasPrefix.length).replace(/\\/g, "/").replace(/^\/+/, "");
+    if (
+      Array.isArray(packageConfig.sourceSubdirs)
+      && packageConfig.sourceSubdirs.length > 0
+      && !packageConfig.sourceSubdirs.some((sourceSubdir) => (
+        relativePath === sourceSubdir || relativePath.startsWith(`${sourceSubdir}/`)
+      ))
+    ) {
+      continue;
+    }
+    const sourcePath = path.resolve(packageRoot, ...relativePath.split("/").filter(Boolean));
+    if (!isPathWithin(packageRoot, sourcePath)) continue;
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await exists(sourcePath))) {
+      missingCount += 1;
+      continue;
+    }
+    // eslint-disable-next-line no-await-in-loop
+    const source = normalizeSourceText(await fs.readFile(sourcePath, "utf8"));
+    if (source === normalizeSourceText(payload.source || "")) continue;
+    const language = normalizePayloadLanguage(fileId, payload.language);
+    const lineCount = Math.max(1, source.split("\n").length);
+    const embeddedBlocks = language === "shaderlab"
+      ? extractShaderLabEmbeddedBlocks(fileId, source)
+      : [];
+    const nextPayload = {
+      ...payload,
+      language,
+      lineCount,
+      source,
+      blockMap: embeddedBlocks,
+      sourceMap: buildSourceMapFromEmbeddedBlocks(embeddedBlocks),
+      tokenContexts: buildTokenContexts(language, lineCount, embeddedBlocks),
+    };
+    // eslint-disable-next-line no-await-in-loop
+    await fs.writeFile(payloadPath, `${JSON.stringify(nextPayload, null, 2)}\n`, "utf8");
+    changedFileIds.add(fileId);
+  }
+
+  return { changedFileIds, changedCount: changedFileIds.size, missingCount };
+}
+
+function filterBootstrapSymbolsForChangedSources(symbols, changedFileIds) {
+  if (!changedFileIds || changedFileIds.size === 0) return symbols;
+  return symbols.filter((symbol) => !changedFileIds.has(String(symbol.fileId || "")));
+}
+
+function filterBootstrapReferencesForChangedSources(references, symbolFileIdById, changedFileIds) {
+  if (!changedFileIds || changedFileIds.size === 0) return references;
+  return references.filter((reference) => {
+    const fileId = String(reference.fileId || "");
+    if (changedFileIds.has(fileId)) return false;
+    const symbolId = String(reference.symbolId || "");
+    if (symbolId && changedFileIds.has(String(symbolFileIdById.get(symbolId) || ""))) return false;
+    const resolvedSymbolId = String(reference.resolvedSymbolId || "");
+    if (resolvedSymbolId && changedFileIds.has(String(symbolFileIdById.get(resolvedSymbolId) || ""))) return false;
+    return true;
+  });
 }
 
 function dedupeBy(items, keyFn) {
@@ -1477,7 +1675,15 @@ export async function generateVersion({ repoRoot, unityProjectRoot, generatedRoo
   const sourceManifestPath = path.join(liveV2Root, "manifest.json");
   if (!(await exists(sourceManifestPath))) return { ok: false, reason: "missing v2 manifest" };
 
-  const sourceManifest = JSON.parse(await fs.readFile(sourceManifestPath, "utf8"));
+  let sourceManifest = {};
+  try {
+    sourceManifest = JSON.parse(await fs.readFile(sourceManifestPath, "utf8"));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(
+      `[generate-shader-viewer-index-v2] warning: ${sourceManifestPath} is not valid JSON (${message}); rebuilding from flat bootstrap payloads\n`,
+    );
+  }
   await fs.rm(v2Root, { recursive: true, force: true });
   let published = false;
   try {
@@ -1491,6 +1697,16 @@ export async function generateVersion({ repoRoot, unityProjectRoot, generatedRoo
     await fs.mkdir(v2TypesRoot, { recursive: true });
     await fs.mkdir(v2BindingsRoot, { recursive: true });
 
+    const sourceRefresh = await refreshBootstrapFilePayloadSourcesFromPackages({
+      repoRoot,
+      unityProjectRoot,
+      viewerV2Root: liveV2Root,
+    });
+    if (sourceRefresh.changedCount > 0 || sourceRefresh.missingCount > 0) {
+      process.stdout.write(
+        `[generate-shader-viewer-index-v2] refreshed package sources changed=${sourceRefresh.changedCount} missing=${sourceRefresh.missingCount}\n`,
+      );
+    }
     const filePayloadPlans = await loadBootstrapFilePayloadPlans(liveV2Root);
     if (filePayloadPlans.length === 0) {
       throw new Error(`bootstrap file payload set is empty for ${versionDir}`);
@@ -1521,12 +1737,26 @@ export async function generateVersion({ repoRoot, unityProjectRoot, generatedRoo
       entriesKey: "bindings",
       label: "binding-table",
     });
+    const normalizedBootstrapSymbols = loaded.symbols.map(normalizeIndexedSymbol);
+    const bootstrapSymbolFileIdById = new Map(
+      normalizedBootstrapSymbols.map((symbol) => [symbol.symbolId, String(symbol.fileId || "")]),
+    );
     const indexedSymbols = sanitizeIndexedSymbols(
-      dedupeBy(loaded.symbols.map(normalizeIndexedSymbol), (item) => item.symbolId),
+      dedupeBy(
+        filterBootstrapSymbolsForChangedSources(normalizedBootstrapSymbols, sourceRefresh.changedFileIds),
+        (item) => item.symbolId,
+      ),
     );
     const indexedSymbolById = new Map(indexedSymbols.map((symbol) => [symbol.symbolId, symbol]));
     const indexedReferences = sanitizeIndexedReferences(
-      dedupeBy(loaded.references, (item) => item.refId),
+      dedupeBy(
+        filterBootstrapReferencesForChangedSources(
+          loaded.references,
+          bootstrapSymbolFileIdById,
+          sourceRefresh.changedFileIds,
+        ),
+        (item) => item.refId,
+      ),
       indexedSymbolById,
     );
     const projectCallableByName = buildProjectCallableIndex(indexedSymbols);

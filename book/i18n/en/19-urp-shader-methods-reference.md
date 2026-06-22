@@ -1,9 +1,9 @@
 ---
 title: "19. URP Shader Methods Reference"
-description: "Based on Unity 6.3 (6000.3) / URP 17.3.0, reference organizing frequently used URP/Core HLSL functions/macro in Signature/Returns/Params/Defined-in/Used-by format."
+description: "Based on Unity 6.5 (6000.5) / URP 17.5.0, reference organizing frequently used URP/Core HLSL functions/macro in Signature/Returns/Params/Defined-in/Used-by format."
 ---
 
-# 19. URP Shader Methods Reference (URP 17.3.0)
+# 19. URP Shader Methods Reference (URP 17.5.0)
 
 This chapter is a **dictionary (reference) chapter** that collects “symbols that are frequently used when studying shaders.”
 
@@ -14,9 +14,9 @@ Principle:
 
 ## 19.0 Accurate Reference (IDE)
 
-- Full function signature: [@@TOK_0_20e1594e@@](/ide/index/)
-- All macros: [@@TOK_1_9ecae65e@@](/ide/index/)
-- Lit core symbol xref (definition + representative call destination): [@@TOK_2_8394c928@@](/ide/index/)
+- Full function signature: [IDE Index](/ide/index/)
+- All macros: [IDE Index](/ide/index/)
+- Lit core symbol xref (definition + representative call destination): [IDE Index](/ide/index/)
 
 ## 19.1 Transform / Space (Coordinate transformation)
 
@@ -38,7 +38,7 @@ Related: [08](08-urp-hlsl-library-map.md), [16](16-urp-shaderlibrary-lit-include
 | `GetVertexNormalInputs` | `VertexNormalInputs (float3 normalOS)` | `<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:22` | Case without tangent |
 | `GetVertexNormalInputs` | `VertexNormalInputs (float3 normalOS, float4 tangentOS)` | `<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:31` | tangent basis preparation |
 
-Related (struct field): [@@TOK_27_de3113a7@@](book/21-urp-hlsl-structs-dataflow.md)
+Related (struct field): [21. URP HLSL Structs and Dataflow](book/21-urp-hlsl-structs-dataflow.md)
 
 ## 19.3 Screen/UV/Depth helper (core screen-based effects)| API | Signature | Defined-in | Used-by / Notes |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Related (struct field): [@@TOK_27_de3113a7@@](book/21-urp-hlsl-structs-dataflow.
 | `Linear01Depth` | `float (float depth, float4 zBufferParam)` | `<CORE>/ShaderLibrary/Common.hlsl:1198` | raw→0..1 linear |
 | `LinearEyeDepth` | `float (float depth, float4 zBufferParam)` | `<CORE>/ShaderLibrary/Common.hlsl:1208` | raw→eye depth |
 
-Practical Checklist: [@@TOK_18_d1d44a5e@@](book/08-urp-hlsl-library-map.md#-86-depthnormals-텍스처-생성--선언--샘플링--선형화-4단계)
+Practical Checklist: [08. URP HLSL Library Map](book/08-urp-hlsl-library-map.md#-86-depthnormals-텍스처-생성--선언--샘플링--선형화-4단계)
 
 ## 19.4 Lit entry/initialization (Forward)
 
@@ -65,7 +65,7 @@ Practical Checklist: [@@TOK_18_d1d44a5e@@](book/08-urp-hlsl-library-map.md#-86-d
 | `MixFog` | `half3` | `half3 color, half fog` | `<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:513` | fog combined |
 | `OutputAlpha` | `half` | `half alpha, bool transparent` | `<URP>/ShaderLibrary/ShaderVariablesFunctions.hlsl:239` | Transparent processing |
 
-Call flow/edit point: [@@TOK_55_e356ea28@@](book/22-urp-lit-callflow-and-edit-points.md)
+Call flow/edit point: [22. URP Lit Callflow and Edit Points](book/22-urp-lit-callflow-and-edit-points.md)
 
 ## 19.5 Lights (main/additional lights) + Forward+ (cluster) loop
 
@@ -117,8 +117,8 @@ Macro (representative):
 
 ## 19.8 “The function I am looking for is not found” — Quick find routine
 
-1) Search function name in [@@TOK_54_20e1594e@@](/ide/index/)  
+1) Search function name in [IDE Index](/ide/index/)
 2) Check the context by opening the local URP/Core source with the path `Defined-in`  
-3) If you need call flow: xref: [@@TOK_56_8394c928@@](/ide/index/)
+3) If you need call flow: xref: [IDE Index](/ide/index/)
 
 

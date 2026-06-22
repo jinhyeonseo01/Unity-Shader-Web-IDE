@@ -1,9 +1,9 @@
 ---
 title: "22. URP Lit Call Flow & Edit Points"
-description: "The actual call flow of Unity 6.3 (6000.3) / URP 17.3.0 Lit Forward (UniversalForward) is fixed based on the source, and customization points that do not break compatibility are presented step by step."
+description: "The actual call flow of Unity 6.5 (6000.5) / URP 17.5.0 Lit Forward (UniversalForward) is fixed based on the source, and customization points that do not break compatibility are presented step by step."
 ---
 
-# 22. URP Lit Call Flow & Edit Points (URP 17.3.0)
+# 22. URP Lit Call Flow & Edit Points (URP 17.5.0)
 
 This chapter is a **practical guide** to end “I studied URP Lit, but I don’t know where to fix it.”
 
@@ -17,14 +17,14 @@ We organize it step by step.
 
 The symbols/definitions/references in this chapter refer to the IDE references below as the primary source.
 
-- Lit core symbol xref: [@@TOK_0_8394c928@@](/ide/index/)
-- Function signature: [@@TOK_1_20e1594e@@](/ide/index/)
-- Structure/Field: [@@TOK_2_11a7626e@@](/ide/index/)
-- Lit Pass/Include Map: [@@TOK_3_14164784@@](/ide/graph/)
+- Lit core symbol xref: [IDE Index](/ide/index/)
+- Function signature: [IDE Index](/ide/index/)
+- Structure/Field: [IDE Index](/ide/index/)
+- Lit Pass/Include Map: [IDE Graph](/ide/graph/)
 
 ## 22.1 Fixed Lit Forward entry (definition location/signature)
 
-As of URP 17.3.0:
+As of URP 17.5.0:
 
 - `LitPassVertex`  
   - Definition: `<URP>/Shaders/LitForwardPass.hlsl:158`  
@@ -45,9 +45,9 @@ void LitPassFragment(
 > For extending features such as MRT/Rendering Layers, the “keep output contract as out parameter” structure is safer.  
 > Related: [16. URP Lit include 체인 맵](16-urp-shaderlibrary-lit-include-chain.md)
 
-## 22.2 Actual call flow of Lit Forward (URP 17.3.0)
+## 22.2 Actual call flow of Lit Forward (URP 17.5.0)
 
-The core flow of URP 17.3.0 LitForwardPass is summarized below (exact call points are in xref):
+The core flow of URP 17.5.0 LitForwardPass is summarized below (exact call points are in xref):
 
 1) (Optional) Parallax / LODFade  
 2) Configure `SurfaceData` with `InitializeStandardLitSurfaceData`  
@@ -57,7 +57,7 @@ The core flow of URP 17.3.0 LitForwardPass is summarized below (exact call point
 6) Lighting synthesis with `UniversalFragmentPBR`  
 7) Output after Fog/Alpha processing
 
-Core function definition location (URP 17.3.0):
+Core function definition location (URP 17.5.0):
 
 | Symbol | Returns | Defined-in |
 |---|---|---|
@@ -170,12 +170,12 @@ More details: [07. Forward/Forward+/Lights](07-forward-forwardplus-and-lights.md
 
 ## 22.5 Verification routine (required)
 
-1. **Fix the definition position as ide**: [@@TOK_4_8394c928@@](/ide/index/)
+1. **Fix the definition position as ide**: [IDE Index](/ide/index/)
 2. **Frame Debugger**: Check with which LightMode Pass my object is drawn.
 3. **Compare Forward+ ON/OFF**: Check whether the additional light is normal in both modes
 4. **DepthNormals/MotionVectors**: If the project has functions such as SSAO/TAA turned on, check whether the pass is actually consumed.
 
-Troubleshooting Playbook: [@@TOK_5_a2e9de9a@@](book/24-debugging-playbook-unity6-urp.md)
+Troubleshooting Playbook: [24. Debugging Playbook](book/24-debugging-playbook-unity6-urp.md)
 
 
 

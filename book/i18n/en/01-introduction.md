@@ -1,17 +1,17 @@
 ---
 title: "01. Big picture: Unity rendering pipeline and SRP"
-description: "Based on Unity 6.3 (6000.3), we summarize the general flow and version sense of SRP/URP/RenderGraph."
+description: "Based on Unity 6.5 (6000.5), we summarize the general flow and version sense of SRP/URP/RenderGraph."
 ---
 
 # 01. Big picture: Unity rendering pipeline and SRP
 
 This chapter organizes “How does rendering work in Unity?” from an **architectural perspective**. All terms in later chapters (Pass, Renderer, RenderGraph, RTHandle, Forward+) originate here.
 
-## 1.1 Unity 6.3 (6000.3) and package version sense
+## 1.1 Unity 6.5 (6000.5) and package version sense
 
-In Unity 6, the editor version is displayed as **6000.x** series. “Unity 6.3” usually refers to the **6000.3.\*** series of releases.
+In Unity 6, the editor version is displayed as **6000.x** series. “Unity 6.5” usually refers to the **6000.5.\*** series of releases.
 
-- You can check for patch releases on the Unity 6000.3 release (e.g. 6000.3.6f1) archive page.
+- You can check for patch releases on the Unity 6000.5 release (e.g. 6000.5.0f1) archive page.
 - URP has a **package version (e.g. URP 17.x)** separate from the editor version, and the actual API/implementation depends on this package version.
 
 > This set of documents is based on “Unity 6 (6000.x) + URP 17.x series + RenderGraph-centric”. The URP package version may be different for each project, so if the API introduced in this text looks different, check **package version** first.
@@ -51,6 +51,6 @@ Creating a RenderGraph-based custom pass starts from [04. RenderGraph](04-render
 
 ## Further reading (official/authoritative sources)
 
-- Unity 6000.3 release archive (version reference point): https://unity.com/releases/editor/whats-new/6000.3.6f1
-- RenderGraph system overview: https://docs.unity3d.com/6000.3/Documentation/Manual/render-graph-system.html
+- Unity 6000.5 release archive (version reference point): https://unity.com/releases/editor/whats-new/6000.5.0f1
+- RenderGraph system overview: https://docs.unity3d.com/6000.5/Documentation/Manual/render-graph-system.html
 - Unity 6 Upgrade Guide (including URP): https://docs.unity3d.com/jp/current/Manual/urp/upgrade-guide-unity-6.html

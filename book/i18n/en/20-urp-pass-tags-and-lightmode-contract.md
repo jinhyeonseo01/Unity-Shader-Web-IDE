@@ -1,9 +1,9 @@
 ---
 title: "20. URP Pass Tags & LightMode Contract"
-description: "Based on Unity 6.3 (6000.3) / URP 17.3.0, organizes when/why ShaderLab Pass's LightMode is consumed (=contract) in the URP pipeline."
+description: "Based on Unity 6.5 (6000.5) / URP 17.5.0, organizes when/why ShaderLab Pass's LightMode is consumed (=contract) in the URP pipeline."
 ---
 
-# 20. URP Pass tags & LightMode contract (Unity 6.3 / URP 17.3.0)
+# 20. URP Pass tags & LightMode contract (Unity 6.5 / URP 17.5.0)
 
 This chapter fixes the **Pass contract**, which is the most common breaking point when creating “URP compatible shaders”.
 
@@ -19,14 +19,14 @@ It's quicker if you rephrase the question this way.
 
 ## 20.0 Accurate Reference (IDE)
 
-- Lit Pass/Include Map (Exact Pass List): [@@TOK_0_14164784@@](/ide/graph/)
-- Lit core symbol xref: [@@TOK_1_8394c928@@](/ide/index/)
+- Lit Pass/Include Map (Exact Pass List): [IDE Graph](/ide/graph/)
+- Lit core symbol xref: [IDE Index](/ide/index/)
 
 ## 20.1 ShaderLab Pass selection rules (summary): URP selects a Pass by ShaderTagId list
 
 URP의 “오브젝트 그리기 패스”는 내부적으로 `ShaderTagId` 리스트를 가지고 있고, 그 리스트에 맞는 ShaderLab Pass를 찾아 그립니다.
 
-URP 17.3.0 example (Forward Opaques/Transparents default tag list):
+URP 17.5.0 example (Forward Opaques/Transparents default tag list):
 
 - `<URP>/Runtime/Passes/DrawObjectsPass.cs:91`  
   - `SRPDefaultUnlit`, `UniversalForward`, `UniversalForwardOnly`
@@ -74,7 +74,7 @@ That is:
 
 As a practical rule, it is safe to manage them separately as “Name is for people, LightMode is for pipeline contracts.”
 
-## 20.2 URP 17.3.0 9 types of LightMode based on Lit.shader (“actual list”)
+## 20.2 URP 17.5.0 9 types of LightMode based on Lit.shader (“actual list”)
 
 LightMode that `Lit.shader` actually includes (based on IDE):
 
@@ -90,7 +90,7 @@ LightMode that `Lit.shader` actually includes (based on IDE):
 
 Check the exact include roots/number here:
 
-- [@@TOK_18_14164784@@](/ide/graph/)
+- [IDE Graph](/ide/graph/)
 
 ### 20.2.1 Why is `UniversalForwardOnly` not in the list of 9 Lit types?
 
@@ -102,14 +102,14 @@ That is:
 - Lit basic type: `UniversalForward` + `UniversalGBuffer`
 - Special/Unlit/Deferred incompatible shaders: use `UniversalForwardOnly` as a separate strategy
 
-## 20.3 LightMode Contract Table (as of URP 17.3.0 Lit)
+## 20.3 LightMode Contract Table (as of URP 17.5.0 Lit)
 
 The table below is intended to show both “what steps consume this LightMode” and “what the shader should output” at once.
 
 > How to read a table  
 > - **Consumption Stage**: Representative pipeline stage at which the URP calls its Pass (may vary depending on mode/function)  
 > - **Core output**: RenderTarget/Stencil/ColorMask perspective contract (learning/debugging core)  
-> - **include root**: Core files that Lit.shader directly includes in the pass (as of URP 17.3.0)| LightMode | Consumption stage (representative) | Key output (summary) | include root (representative) | Typical symptoms when falling out | Required/Optional Guide |
+> - **include root**: Core files that Lit.shader directly includes in the pass (as of URP 17.5.0)| LightMode | Consumption stage (representative) | Key output (summary) | include root (representative) | Typical symptoms when falling out | Required/Optional Guide |
 |---|---|---|---|---|---|
 | `UniversalForward` | Forward color (including Forward+/transparent) | Color(SV_Target0) + (Option) Rendering Layers(SV_Target1) | `<URP>/Shaders/LitForwardPass.hlsl`, `<URP>/Shaders/LitInput.hlsl` | Object is abnormal in default color path (fallback/not printed) | Essential for almost every project |
 | `UniversalGBuffer` | Deferred(GBuffer) | Creating GBuffer with MRT | `<URP>/Shaders/LitGBufferPass.hlsl`, `<URP>/Shaders/LitInput.hlsl` | Lighting/materials break or forward-only fallback increases in Deferred | If deferred, it is essential |
@@ -146,7 +146,7 @@ Even if the LightMode is correct, the result may be broken if the pass status is
 | `XRMotionVectors` | `ColorMask RGBA` + (per project) stencil | Whether the XR reprojection path includes a stencil contract |
 | `UniversalForward` | Normal color output + when necessary `SV_Target1` | Maintain additional target output contracts when using Rendering Layers |## 20.4 MotionVectors contract (particularly frequently broken)
 
-In URP 17.3.0, Motion Vectors also explicitly consumes the “MotionVectors” tag in C#.
+In URP 17.5.0, Motion Vectors also explicitly consumes the “MotionVectors” tag in C#.
 
 - `<URP>/Runtime/Passes/MotionVectorRenderPass.cs:14`  
   - `k_MotionVectorsLightModeTag = "MotionVectors"`
@@ -230,7 +230,7 @@ This is a quick way to check compatibility in projects with the Deferred rendere
 2) Check if the material provides `UniversalGBuffer` pass  
 3) Check that materials that cannot be deferred are separated by `UniversalForwardOnly`  
 
-URP Source Comments (Key Summary, URP 17.3.0):
+URP Source Comments (Key Summary, URP 17.5.0):
 
 - `<URP>/Runtime/UniversalRenderer.cs:388`  
   - “Deferred-capable materials provide UniversalForward + UniversalGBuffer”
@@ -283,8 +283,8 @@ To reliably separate the material in a forward-only manner even in the deferred 
 
 ### C) Quickly narrow down the cause with IDE
 
-- Check the include roots of the LightMode Pass at [@@TOK_0_14164784@@](/ide/graph/)
-- Check “definition location + representative call destination” at [@@TOK_1_8394c928@@](/ide/index/)
+- Check the include roots of the LightMode Pass at [IDE Graph](/ide/graph/)
+- Check “definition location + representative call destination” at [IDE Index](/ide/index/)
 
 ### D) Find missing contracts with source search (quick recipe)
 ```powershell

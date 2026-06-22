@@ -38,7 +38,7 @@ Workspaces는 아래 확장자만 저장/ZIP 가져오기 대상으로 취급합
 
 - `.shader`
   - `.shader (URP forward starter)`
-  - Unity 6.3 / URP 17.3 forward-only 기본 Pass 세트가 들어갑니다:
+  - Unity 6.5 / URP 17.5 forward-only 기본 Pass 세트가 들어갑니다:
     - `UniversalForwardOnly`, `ShadowCaster`, `DepthOnly`, `DepthNormalsOnly`, `Meta`
   - `_CLUSTER_LIGHT_LOOP`와 내장 helper pass를 함께 써서 URP pass 계약 누락을 초반부터 줄입니다.
   - `UniversalGBuffer`, `MotionVectors`, `XRMotionVectors`, `Universal2D`는 기본 스타터에 강제로 넣지 않고 필요할 때만 후속 pass로 추가하는 방향입니다.
@@ -59,15 +59,15 @@ Workspaces는 아래 확장자만 저장/ZIP 가져오기 대상으로 취급합
     - `ParticlesUnlitForwardPass.hlsl`
     - depth / depth-normals pass
 - `.urtshader`
-  - Unity 6.3 / URP 17.3 Unified RT wrapper 형태로 시작합니다:
+  - Unity 6.5 / URP 17.5 Unified RT wrapper 형태로 시작합니다:
     - `#pragma only_renderers`
     - `UNIFIED_RT_GROUP_SIZE_*`
     - `UNIFIED_RT_RAYGEN_FUNC`
     - 같은 폴더의 `.hlsl` include
 - `.hlsl (URP helper include)`
-  - `Core.hlsl` + `Lighting.hlsl`와 Unity 6.3 / URP 17.3 기준 메인 라이트 helper로 시작합니다.
+  - `Core.hlsl` + `Lighting.hlsl`와 Unity 6.5 / URP 17.5 기준 메인 라이트 helper로 시작합니다.
 - `.hlsl (Shader Graph Custom Function)`
-  - Unity 6.3 Shader Graph File 모드용 custom function 템플릿으로 시작합니다.
+  - Unity 6.5 Shader Graph File 모드용 custom function 템플릿으로 시작합니다.
   - 다음 구조가 포함됩니다:
     - `SHADERGRAPH_PREVIEW`
     - `{Name}_float`

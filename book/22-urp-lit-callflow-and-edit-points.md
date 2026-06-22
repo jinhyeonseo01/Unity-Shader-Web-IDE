@@ -1,9 +1,9 @@
 ---
 title: "22. URP Lit Call Flow & Edit Points"
-description: Unity 6.3(6000.3) / URP 17.3.0 Lit Forward(UniversalForward)의 실제 호출 흐름을 소스 기반으로 고정하고, 호환성을 깨지 않는 커스터마이즈 지점을 단계별로 제시한다
+description: Unity 6.5(6000.5) / URP 17.5.0 Lit Forward(UniversalForward)의 실제 호출 흐름을 소스 기반으로 고정하고, 호환성을 깨지 않는 커스터마이즈 지점을 단계별로 제시한다
 ---
 
-# 22. URP Lit Call Flow & Edit Points (URP 17.3.0)
+# 22. URP Lit Call Flow & Edit Points (URP 17.5.0)
 
 이 챕터는 “URP Lit을 공부했는데 어디를 고쳐야 할지 모르겠다”를 끝내기 위한 **실전 지도**입니다.
 
@@ -24,7 +24,7 @@ description: Unity 6.3(6000.3) / URP 17.3.0 Lit Forward(UniversalForward)의 실
 
 ## 22.1 Lit Forward 엔트리 고정(정의 위치/시그니처)
 
-URP 17.3.0 기준:
+URP 17.5.0 기준:
 
 - `LitPassVertex`  
   - 정의: `<URP>/Shaders/LitForwardPass.hlsl:158`  
@@ -47,9 +47,9 @@ void LitPassFragment(
 > MRT/Rendering Layers 같은 기능 확장을 위해 “출력 계약을 out 파라미터로 유지”하는 구조가 더 안전합니다.  
 > 관련: [16. URP Lit include 체인 맵](16-urp-shaderlibrary-lit-include-chain.md)
 
-## 22.2 Lit Forward의 실제 호출 흐름(URP 17.3.0)
+## 22.2 Lit Forward의 실제 호출 흐름(URP 17.5.0)
 
-URP 17.3.0 LitForwardPass의 핵심 흐름은 아래로 요약됩니다(정확 호출 지점은 xref에 있음).
+URP 17.5.0 LitForwardPass의 핵심 흐름은 아래로 요약됩니다(정확 호출 지점은 xref에 있음).
 
 1) (옵션) Parallax / LODFade  
 2) `InitializeStandardLitSurfaceData`로 `SurfaceData` 구성  
@@ -59,7 +59,7 @@ URP 17.3.0 LitForwardPass의 핵심 흐름은 아래로 요약됩니다(정확 �
 6) `UniversalFragmentPBR`로 조명 합성  
 7) Fog/Alpha 처리 후 출력
 
-핵심 함수 정의 위치(URP 17.3.0):
+핵심 함수 정의 위치(URP 17.5.0):
 
 | Symbol | Returns | Defined-in |
 |---|---|---|

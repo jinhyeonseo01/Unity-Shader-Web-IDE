@@ -177,7 +177,7 @@ Of these, (3) is why History texture/motion vector design becomes essential.
 ## 17.7 Practical Code Skeleton: URP RendererFeature + Compute Pass
 
 > This code is a skeleton showing the “structure”. The actual API signature may differ depending on the URP/RenderGraph version.  
-> Be sure to check and adjust by compiling in a Unity 6.3 project.
+> Be sure to check and adjust by compiling in a Unity 6.5 project.
 ```csharp
 using UnityEngine;
 using UnityEngine.Rendering;

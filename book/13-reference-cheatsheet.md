@@ -1,6 +1,6 @@
 ---
 title: "13. 레퍼런스(치트시트)"
-description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 SRP/URP/RenderGraph/HLSL 핵심 심볼을 “시그니처+정의 위치+참조(xref)”로 빠르게 찾는 페이지
+description: Unity 6.5(6000.5) / URP 17.5.0 기준으로 SRP/URP/RenderGraph/HLSL 핵심 심볼을 “시그니처+정의 위치+참조(xref)”로 빠르게 찾는 페이지
 ---
 
 # 13. 레퍼런스(치트시트): 클래스/함수/키워드/변수
@@ -8,7 +8,7 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 SRP/URP/RenderGraph/HLS
 이 페이지는 “공부하다가 헷갈릴 때 빠르게 찾기” 위한 **레퍼런스**입니다.  
 특히 HLSL 항목은 “개념”이 아니라 **반환값/시그니처/정의 위치/대표 참조(xref)** 를 함께 제공합니다.
 
-## 13.0 정확 레퍼런스(IDE, URP 17.3.0)
+## 13.0 정확 레퍼런스(IDE, URP 17.5.0)
 
 - Lit Pass/Include 맵: [`/ide/graph/`](/ide/graph/)
 - 함수 시그니처 인덱스: [`/ide/index/`](/ide/index/)
@@ -40,11 +40,11 @@ RenderGraph 경로에서 `ContextContainer frameData`로 접근하는 데이터 
 
 공식 문서:
 
-- Frame Data 접근: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Frame Data 접근: https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 
 ## 13.3 HLSL(URP) 핵심 함수: 시그니처/반환값/정의 위치
 
-> 아래 표는 URP 17.3.0 IDE Index에서 발췌한 “학습 핵심”입니다.  
+> 아래 표는 URP 17.5.0 IDE Index에서 발췌한 “학습 핵심”입니다.
 > 전체 목록은 [`/ide/index/`](/ide/index/)에서 검색하세요.
 
 | Symbol | Returns | Params(요약) | Defined-in | 관련 |
@@ -84,7 +84,7 @@ RenderGraph 경로에서 `ContextContainer frameData`로 접근하는 데이터 
 Forward+에서 `GetAdditionalLightsCount()`가 0일 수 있다는 점이 가장 흔한 함정입니다.  
 자세한 디버깅 루틴: [07](07-forward-forwardplus-and-lights.md)
 
-## 13.6 ShaderLab Pass tags/LightMode(URP 17.3.0 Lit 기준 9종)
+## 13.6 ShaderLab Pass tags/LightMode(URP 17.5.0 Lit 기준 9종)
 
 | LightMode | 용도(요약) |
 |---|---|
@@ -135,8 +135,8 @@ Compute 패스에서는 `ComputeGraphContext`가 전달되며, 보통 다음 패
 
 ## 13.10 “어디서 확인하나?” 빠른 링크
 
-- URP 변환 헬퍼/셰이더 메서드: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
-- Forward+ 추가 라이트: https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- URP 변환 헬퍼/셰이더 메서드: https://docs.unity3d.com/6000.5/Documentation/Manual/urp/use-built-in-shader-methods-transformations.html
+- Forward+ 추가 라이트: https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 - RenderGraph 패스 작성: https://docs.unity3d.com/Manual/urp/render-graph-write-render-pass.html
 
 

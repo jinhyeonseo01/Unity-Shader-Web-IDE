@@ -1,9 +1,9 @@
 ---
 title: "24. Debugging Playbook (Unity 6 / URP)"
-description: Unity 6.3(6000.3) / URP 17.3.0에서 Frame Debugger/RenderGraph Viewer 기반으로 “증상→원인→확인→해결” 루틴을 정리한 실전 플레이북
+description: Unity 6.5(6000.5) / URP 17.5.0에서 Frame Debugger/RenderGraph Viewer 기반으로 “증상→원인→확인→해결” 루틴을 정리한 실전 플레이북
 ---
 
-# 24. Debugging Playbook (Unity 6 / URP 17.3.0)
+# 24. Debugging Playbook (Unity 6 / URP 17.5.0)
 
 이 챕터는 “이상하다”를 “재현 가능하고, 추적 가능하고, 수정 가능한” 상태로 바꾸기 위한 **실전 디버깅 루틴** 모음입니다.
 

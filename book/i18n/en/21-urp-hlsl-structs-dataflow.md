@@ -1,9 +1,9 @@
 ---
 title: "21. URP HLSL Structs & Dataflow"
-description: "In Unity 6.3 (6000.3) / URP 17.3.0, dissect VertexPositionInputs/VertexNormalInputs/SurfaceData/InputData/Light by field and fix “who fills it and where it is written” by data flow."
+description: "In Unity 6.5 (6000.5) / URP 17.5.0, dissect VertexPositionInputs/VertexNormalInputs/SurfaceData/InputData/Light by field and fix “who fills it and where it is written” by data flow."
 ---
 
-# 21. URP HLSL Structs & Dataflow (URP 17.3.0)
+# 21. URP HLSL Structs & Dataflow (URP 17.5.0)
 
 The most powerful criterion for studying URP shaders “correctly” is the **struct**.
 
@@ -20,15 +20,15 @@ This chapter aims to:
 
 Primary source for structure definition/field list:
 
-- [@@TOK_3_11a7626e@@](/ide/index/)
+- [IDE Index](/ide/index/)
 
 Function signature (to keep track of who fills it):
 
-- [@@TOK_4_20e1594e@@](/ide/index/)
+- [IDE Index](/ide/index/)
 
 Lit core symbol xref (definition + representative caller):
 
-- [@@TOK_5_8394c928@@](/ide/index/)
+- [IDE Index](/ide/index/)
 
 ## 21.1 Lit data flow (big picture)
 
@@ -44,14 +44,14 @@ flowchart TD
   F --> G[SV_Target0 outColor]
 ```
 > The “accurate reference” for this flow is further narrowed down and fixed in Chapter 16/22.  
-> - [@@TOK_0_1140f738@@](book/16-urp-shaderlibrary-lit-include-chain.md)  
-> - [@@TOK_1_e356ea28@@](book/22-urp-lit-callflow-and-edit-points.md)
+> - [16. Lit Include Chain](book/16-urp-shaderlibrary-lit-include-chain.md)
+> - [22. URP Lit Callflow and Edit Points](book/22-urp-lit-callflow-and-edit-points.md)
 
 ## 21.2 `VertexPositionInputs`: Location (WS/VS/CS/NDC) Agreement
 
-Definition (URP 17.3.0):
+Definition (URP 17.5.0):
 
-- `<URP>/ShaderLibrary/Core.hlsl:259` ([@@TOK_4_11a7626e@@](/ide/index/))
+- `<URP>/ShaderLibrary/Core.hlsl:259` ([IDE Index](/ide/index/))
 
 Generate function:
 
@@ -74,7 +74,7 @@ Practical tips:
 
 ## 21.3 `VertexNormalInputs`: tangent basis contract (WS tangent/bitangent/normal)
 
-Definition (URP 17.3.0):
+Definition (URP 17.5.0):
 
 - `<URP>/ShaderLibrary/Core.hlsl:267`
 
@@ -100,7 +100,7 @@ Practical tips:
 
 ## 21.4 `SurfaceData`: Material (surface) input contract
 
-Definition (URP 17.3.0):
+Definition (URP 17.5.0):
 
 - `<URP>/ShaderLibrary/SurfaceData.hlsl:5`
 
@@ -131,7 +131,7 @@ Practical tips (safe customization):
 
 ## 21.5 `InputData`: Space/Camera/Lighting Preparation Agreement (Core)
 
-Definition (URP 17.3.0):- `<URP>/ShaderLibrary/Input.hlsl:43`
+Definition (URP 17.5.0):- `<URP>/ShaderLibrary/Input.hlsl:43`
 
 Commonly filled functions in Lit Forward:
 
@@ -176,7 +176,7 @@ Practical tips:
 
 ## 21.6 `Light`: Light summary (light consumption contract)
 
-Definition (URP 17.3.0):
+Definition (URP 17.5.0):
 
 - `<URP>/ShaderLibrary/RealtimeLights.hlsl:12`
 
@@ -202,8 +202,8 @@ Core API combined with Forward+ loop:
 
 A quick practical debugging routine can be found in the following chapters.
 
-- Pass contract: [@@TOK_3_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md)
-- Lit callflow/edit point: [@@TOK_4_e356ea28@@](book/22-urp-lit-callflow-and-edit-points.md)
-- Troubleshooting Playbook: [@@TOK_5_a2e9de9a@@](book/24-debugging-playbook-unity6-urp.md)
+- Pass contract: [20. Pass Tags and LightMode Contract](book/20-urp-pass-tags-and-lightmode-contract.md)
+- Lit callflow/edit point: [22. URP Lit Callflow and Edit Points](book/22-urp-lit-callflow-and-edit-points.md)
+- Troubleshooting Playbook: [24. Debugging Playbook](book/24-debugging-playbook-unity6-urp.md)
 
 

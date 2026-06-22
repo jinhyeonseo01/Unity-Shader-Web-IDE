@@ -1,27 +1,27 @@
 ---
 title: "07. Forward / Forward+ / Lights"
-description: "Based on Unity 6.3 (6000.3) / URP 17.3.0, Loop (Forward vs Forward+) contract, signature, macro, and debugging routine of Additional Lights are fixed."
+description: "Based on Unity 6.5 (6000.5) / URP 17.5.0, Loop (Forward vs Forward+) contract, signature, macro, and debugging routine of Additional Lights are fixed."
 ---
 
 # 07. Forward / Forward+ / Lights: Handling Additional Lights “correctly” in URP
 
-This chapter fixes how **Additional Lights** are handled in shaders in Unity 6.3(6000.3) / URP 17.3.0 and why “same code gives different results” (=loop contract changed) in **Forward+** based on **signature/definition location/call flow**.
+This chapter fixes how **Additional Lights** are handled in shaders in Unity 6.5(6000.5) / URP 17.5.0 and why “same code gives different results” (=loop contract changed) in **Forward+** based on **signature/definition location/call flow**.
 
 > Principles of this chapter  
 > - It doesn't just explain the “concept”. **(1) signature/return value (2) definition location (3) loop branch structure (4) verification method** must be provided together.  
 > - Make your final judgment based on the local URP package source.
 
-## 7.0 Accurate Reference (IDE, URP 17.3.0)
+## 7.0 Accurate Reference (IDE, URP 17.5.0)
 
 The “accuracy anchor” for this document is the automated creation below.
 
-- Lit core symbol xref (definition/representation reference): [@@TOK_0_8394c928@@](/ide/index/)
-- Function signature index (return type/parameter/definition file/line): [@@TOK_1_20e1594e@@](/ide/index/)
-- Structure index (field list/definition file/line): [@@TOK_2_11a7626e@@](/ide/index/)
+- Lit core symbol xref (definition/representation reference): [IDE Index](/ide/index/)
+- Function signature index (return type/parameter/definition file/line): [IDE Index](/ide/index/)
+- Structure index (field list/definition file/line): [IDE Index](/ide/index/)
 
 Additionally, “what pass Lit.shader actually has” is fixed here.
 
-- Lit Pass/Include Map: [@@TOK_3_14164784@@](/ide/graph/)
+- Lit Pass/Include Map: [IDE Graph](/ide/graph/)
 
 ## 7.1 Difference between Forward and Forward+: Location of “Light Select”
 
@@ -39,9 +39,9 @@ This means that in Forward+ the “loop target (light list)” is determined **p
 
 URP's light functions ultimately return (or fill) the `Light` structure. If you only mess with BRDF without knowing “what this structure has,” debugging becomes very difficult.
 
-`Light` structure from URP 17.3.0 (with exact definition location):
+`Light` structure from URP 17.5.0 (with exact definition location):
 
-- Definition: `<URP>/ShaderLibrary/RealtimeLights.hlsl:12` (see [@@TOK_11_11a7626e@@](/ide/index/))
+- Definition: `<URP>/ShaderLibrary/RealtimeLights.hlsl:12` (see [IDE Index](/ide/index/))
 
 | Field | Type | Meaning (practical interpretation) |
 |---|---|---|
@@ -56,7 +56,7 @@ URP's light functions ultimately return (or fill) the `Light` structure. If you 
 
 ## 7.3 Main light: `GetMainLight(...)` signature (including return value)
 
-As of URP 17.3.0 (definition location/line is based on ide):| API | Returns | Params | Defined-in |
+As of URP 17.5.0 (definition location/line is based on ide):| API | Returns | Params | Defined-in |
 |---|---|---|---|
 | `GetMainLight` | `Light` | (none) | `<URP>/ShaderLibrary/RealtimeLights.hlsl:81` |
 | `GetMainLight` | `Light` | `float4 shadowCoord` | `<URP>/ShaderLibrary/RealtimeLights.hlsl:102` |
@@ -75,7 +75,7 @@ The default pattern for a Forward (non-cluster) path is:
 1. `int count = GetAdditionalLightsCount();`
 2. `for (i=0..count-1) { Light l = GetAdditionalLight(i, positionWS); ... }`
 
-As of URP 17.3.0 signature:
+As of URP 17.5.0 signature:
 
 | API | Returns | Params | Defined-in |
 |---|---|---|---|
@@ -90,7 +90,7 @@ The key to this path is:
 
 ## 7.5 Forward+ branching core: `_CLUSTER_LIGHT_LOOP`(keyword) → `USE_CLUSTER_LIGHT_LOOP`(macro)
 
-In URP 17.3.0, `_CLUSTER_LIGHT_LOOP` is the “shader keyword for Forward+”, and `USE_CLUSTER_LIGHT_LOOP` is a macro that **selects the actual loop implementation**.
+In URP 17.5.0, `_CLUSTER_LIGHT_LOOP` is the “shader keyword for Forward+”, and `USE_CLUSTER_LIGHT_LOOP` is a macro that **selects the actual loop implementation**.
 
 Definition location (based on IDE xref):
 
@@ -114,7 +114,7 @@ The point can be summarized (in concept form) as follows:
 
 This is not a “bug”, it is a **contract**.
 
-The definition of `GetAdditionalLightsCount()` in URP 17.3.0 clearly states the following intent (summary):
+The definition of `GetAdditionalLightsCount()` in URP 17.5.0 clearly states the following intent (summary):
 
 - If `USE_CLUSTER_LIGHT_LOOP == 1`, **returns 0**
 - Reason: Because “counting” in clustered requires bit list traversal and does not require a dictionary.
@@ -195,7 +195,7 @@ Symptom: Forward+ is ON, but additional lights are not applied.
    - If so, the loop may not run from Forward+ to count==0.
 3) **Use URP provided loop**: Switch to `LIGHT_LOOP_BEGIN/END`
 4) **Frame Debugger**: Verifies that the “Additional Lights” step is actually executed in the forward pass.
-5) **Track definition location**: Check definitions `_CLUSTER_LIGHT_LOOP`, `USE_CLUSTER_LIGHT_LOOP`, `LIGHT_LOOP_BEGIN/END` in [@@TOK_4_8394c928@@](/ide/index/)
+5) **Track definition location**: Check definitions `_CLUSTER_LIGHT_LOOP`, `USE_CLUSTER_LIGHT_LOOP`, `LIGHT_LOOP_BEGIN/END` in [IDE Index](/ide/index/)
 
 ## 7.11 Search recipe (using local source/IDE together)
 
@@ -203,9 +203,9 @@ The fastest way to do this is to open the IDE file first, which will give you th
 
 ### A) Fastest way: Search in ide index
 
-- Function: Search function name in [@@TOK_8_20e1594e@@](/ide/index/)
-- Structure: Search structure name in [@@TOK_9_11a7626e@@](/ide/index/)
-- Key symbol xref: [@@TOK_10_8394c928@@](/ide/index/)
+- Function: Search function name in [IDE Index](/ide/index/)
+- Structure: Search structure name in [IDE Index](/ide/index/)
+- Key symbol xref: [IDE Index](/ide/index/)
 
 ### B) Find directly from source (rg)
 
@@ -217,6 +217,6 @@ rg -n "USE_CLUSTER_LIGHT_LOOP" Packages/com.unity.render-pipelines.universal/Sha
 ```
 ## Further reading (official/authoritative sources)
 
-- Forward+ additional light (concept/setting): https://docs.unity3d.com/6000.3/Documentation/Manual/urp/rendering/additional-lights-fplus.html
+- Forward+ additional light (concept/setting): https://docs.unity3d.com/6000.5/Documentation/Manual/urp/rendering/additional-lights-fplus.html
 
 

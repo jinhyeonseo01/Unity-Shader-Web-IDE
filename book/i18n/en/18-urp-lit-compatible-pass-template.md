@@ -1,6 +1,6 @@
 ---
 title: "18. URP fully compatible ShaderLab Pass set template"
-description: "Based on Unity 6.3 (6000.3) / URP 17.3.0, it provides a ‘fully compatible’ Pass set template including Forward/ShadowCaster/DepthOnly/DepthNormals/Meta + (optional) GBuffer/MotionVectors/XR/2D"
+description: "Based on Unity 6.5 (6000.5) / URP 17.5.0, it provides a ‘fully compatible’ Pass set template including Forward/ShadowCaster/DepthOnly/DepthNormals/Meta + (optional) GBuffer/MotionVectors/XR/2D"
 ---
 
 #18. URP fully compatible ShaderLab Pass set template
@@ -22,13 +22,13 @@ Predecessor:
 > “Fully compatible” is more demanding depending on project settings (Forward+/Deferred, SSAO, Decal, Rendering Layers, XR, etc.)  
 > This template is based on the **most common URP Lit compatibility set**, you will need to add keywords/paths depending on your project functionality.
 
-## 18.0 Accurate Reference (IDE, URP 17.3.0)
+## 18.0 Accurate Reference (IDE, URP 17.5.0)
 
-This chapter is not an “abstract template,” but is designed to be used with references automatically extracted from local URP 17.3.0 sources.
+This chapter is not an “abstract template,” but is designed to be used with references automatically extracted from local URP 17.5.0 sources.
 
-- Pass/Include map: [@@TOK_0_14164784@@](/ide/graph/)
-- Pass contract table (when/why consumed): [@@TOK_1_b865c9ce@@](book/20-urp-pass-tags-and-lightmode-contract.md)
-- Lit core symbol xref: [@@TOK_2_8394c928@@](/ide/index/)
+- Pass/Include map: [IDE Graph](/ide/graph/)
+- Pass contract table (when/why consumed): [20. Pass Tags and LightMode Contract](book/20-urp-pass-tags-and-lightmode-contract.md)
+- Lit core symbol xref: [IDE Index](/ide/index/)
 
 ## 18.1 Template configuration file
 

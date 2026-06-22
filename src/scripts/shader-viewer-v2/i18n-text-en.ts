@@ -383,28 +383,28 @@ export const EN_TEXT = {
 
   "workspace.template.hlsl-urp-include.label": ".hlsl (URP helper include)",
   "workspace.template.hlsl-urp-include.description":
-    "Unity 6.3 / URP 17.3 helper include with Core/Lighting setup and main-light evaluation.",
+    "Unity 6.5 / URP 17.5 helper include with Core/Lighting setup and main-light evaluation.",
   "workspace.template.hlsl-shadergraph-custom-function.label": ".hlsl (Shader Graph Custom Function)",
   "workspace.template.hlsl-shadergraph-custom-function.description":
-    "Unity 6.3 Shader Graph file-mode template with SHADERGRAPH_PREVIEW and _float/_half entrypoints.",
+    "Unity 6.5 Shader Graph file-mode template with SHADERGRAPH_PREVIEW and _float/_half entrypoints.",
   "workspace.template.hlsli-shared-include.label": ".hlsli (shared include)",
   "workspace.template.hlsli-shared-include.description":
     "Reusable include-guarded helper skeleton for shared structs and small lighting utilities.",
   "workspace.template.shader-urp-forward.label": ".shader (URP forward starter)",
   "workspace.template.shader-urp-forward.description":
-    "Unity 6.3 / URP 17.3 forward-only shader starter with common built-in passes.",
+    "Unity 6.5 / URP 17.5 forward-only shader starter with common built-in passes.",
   "workspace.template.shader-urp-ugui-image.label": ".shader (uGUI Image / Canvas UI)",
   "workspace.template.shader-urp-ugui-image.description":
-    "Unity 6.3 CanvasRenderer-oriented UI shader starter with stencil, RectMask2D clip-rect, and UI alpha-clip handling.",
+    "Unity 6.5 CanvasRenderer-oriented UI shader starter with stencil, RectMask2D clip-rect, and UI alpha-clip handling.",
   "workspace.template.shader-urp-fullscreen-blit.label": ".shader (URP Fullscreen Blit / PostFX)",
   "workspace.template.shader-urp-fullscreen-blit.description":
-    "Unity 6.3 / URP 17.3 full-screen blit starter for Full Screen Pass Renderer Feature or AddBlitPass-based effects.",
+    "Unity 6.5 / URP 17.5 full-screen blit starter for Full Screen Pass Renderer Feature or AddBlitPass-based effects.",
   "workspace.template.shader-urp-particles-unlit.label": ".shader (URP Particles Unlit)",
   "workspace.template.shader-urp-particles-unlit.description":
-    "Unity 6.3 / URP 17.3 Particles Unlit starter aligned with the package particle property, keyword, and pass layout.",
+    "Unity 6.5 / URP 17.5 Particles Unlit starter aligned with the package particle property, keyword, and pass layout.",
   "workspace.template.urtshader-unified-rt.label": ".urtshader (Unified RT wrapper)",
   "workspace.template.urtshader-unified-rt.description":
-    "Unity 6.3 / URP 17.3 Unified RT wrapper that pairs with a sibling .hlsl include.",
+    "Unity 6.5 / URP 17.5 Unified RT wrapper that pairs with a sibling .hlsl include.",
   "workspace.template.compute-rwtexture-kernel.label": ".compute (RWTexture kernel)",
   "workspace.template.compute-rwtexture-kernel.description":
     "Minimal compute shader starter with a practical RWTexture CSMain sample.",

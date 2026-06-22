@@ -1,10 +1,21 @@
 # DECISIONS
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
+## 2026-06-22 - Package shader source and file SEO must be generated from the current Unity/URP baseline
+
+- Status: Accepted
+- Context: the IDE is now the canonical product surface, but Google-facing shader file URLs must expose real source text and must stay synchronized with the Unity package sources users are learning from. The previous generation flow could carry forward stale bootstrap payloads even when `Packages/**` had moved to a newer Unity/URP baseline.
+- Decision:
+  - update the Core package baseline to Unity 6000.5 / URP 17.5 alongside the existing URP package baseline
+  - regenerate the public shader viewer index under a versioned `urp-17.5.0` output path
+  - refresh package-backed file payloads from the local `Packages/com.unity.render-pipelines.*` source trees before generating viewer manifests and semantic indexes
+  - keep root locale routes (`/`, `/en/`, `/zh/`, `/ja/`) as canonical IDE code surfaces and keep `/ide/` locale routes as noindex compatibility routes that canonicalize back to those roots
+  - percent-encode `<CORE>` / `<URP>` file IDs in server-rendered data attributes and decode them during IDE startup
+  - require SEO checks to validate html language, `og:locale`, hreflang/x-default behavior, sitemap coverage, structured data, IDE auto-open metadata, and crawlable `<pre><code>` source for every shader file URL
+- Consequences:
+  - crawlers receive stable path-based file URLs with indexable source code, while users land in the live IDE with the requested tab open
+  - package updates now require regenerating the viewer index so source payloads, semantic references, docs, and SEO routes move together
+  - compatibility `/ide/` pages avoid competing with canonical root IDE URLs in search results
+
 ## 2026-06-22 - Shader-file search entries boot the IDE and carry crawlable source HTML
 
 - Status: Accepted
@@ -23,9 +34,6 @@
   - `/?file=...` becomes the default runtime/share deep-link shape, while canonical searchable file URLs remain path-based `/ide/files/**`
   - SEO validation must compare sitemap output against current manifest files and assert both IDE auto-open markers and crawlable source blocks
 
-=======
->>>>>>> main
->>>>>>> Stashed changes
 ## 2026-03-23 - IDE embeds are code-only, readonly-by-default, and only `/ide/workspaces` may opt into editable mode
 
 - Status: Accepted
@@ -186,13 +194,6 @@
   - the forward starter stays simpler and more reviewable because specialized passes no longer accumulate there by default
   - workspace docs, localized template labels, and runtime specs must keep that starter split explicit as the supported contract
 
-<<<<<<< Updated upstream
-=======
-<<<<<<< HEAD
->>>>>>> Stashed changes
-=======
->>>>>>> main
->>>>>>> Stashed changes
 ## 2026-03-14 - Clean deploys must rebuild viewer-v2 from flat bootstrap payloads, not from previously published build subtrees
 
 - Status: Accepted

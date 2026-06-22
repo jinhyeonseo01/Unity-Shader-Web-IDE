@@ -1,6 +1,6 @@
 ---
 title: "18. URP 완전 호환 ShaderLab Pass 세트 템플릿"
-description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 Forward/ShadowCaster/DepthOnly/DepthNormals/Meta + (옵션) GBuffer/MotionVectors/XR/2D까지 포함한 ‘완전 호환’ Pass 세트 템플릿을 제공한다
+description: Unity 6.5(6000.5) / URP 17.5.0 기준으로 Forward/ShadowCaster/DepthOnly/DepthNormals/Meta + (옵션) GBuffer/MotionVectors/XR/2D까지 포함한 ‘완전 호환’ Pass 세트 템플릿을 제공한다
 ---
 
 # 18. URP 완전 호환 ShaderLab Pass 세트 템플릿
@@ -22,9 +22,9 @@ description: Unity 6.3(6000.3) / URP 17.3.0 기준으로 Forward/ShadowCaster/De
 > “완전 호환”은 프로젝트 설정(Forward+/Deferred, SSAO, Decal, Rendering Layers, XR 등)에 따라 요구가 늘어납니다.  
 > 이 템플릿은 **가장 흔한 URP Lit 호환 세트**를 기준으로 하며, 프로젝트 기능에 따라 키워드/패스를 추가해야 합니다.
 
-## 18.0 정확 레퍼런스(IDE, URP 17.3.0)
+## 18.0 정확 레퍼런스(IDE, URP 17.5.0)
 
-이 챕터는 “추상 템플릿”이 아니라, 로컬 URP 17.3.0 소스에서 자동 추출한 레퍼런스와 함께 사용하도록 설계했습니다.
+이 챕터는 “추상 템플릿”이 아니라, 로컬 URP 17.5.0 소스에서 자동 추출한 레퍼런스와 함께 사용하도록 설계했습니다.
 
 - Pass/Include 맵: [`/ide/graph/`](/ide/graph/)
 - Pass 계약 표(언제/왜 소비되나): [`book/20-urp-pass-tags-and-lightmode-contract.md`](book/20-urp-pass-tags-and-lightmode-contract.md)

@@ -1,17 +1,17 @@
 ---
 title: "00. Quick Start"
-description: "A starting routine to study by directly checking with the RenderGraph Viewer and ready-made features in the Unity 6.3 (6000.3) + URP + RenderGraph environment."
+description: "A starting routine to study by directly checking with the RenderGraph Viewer and ready-made features in the Unity 6.5 (6000.5) + URP + RenderGraph environment."
 ---
 
 # 00. Quick Start: Study “by yourself” with URP/RenderGraph
 
-To avoid just “reading the book,” this document provides minimal routines that can be seen in practice in a **Unity 6.3 (6000.3) + URP + RenderGraph** environment.
+To avoid just “reading the book,” this document provides minimal routines that can be seen in practice in a **Unity 6.5 (6000.5) + URP + RenderGraph** environment.
 
 > Goals: (1) Visually view the pipeline with RenderGraph Viewer, (2) Add a Fullscreen Pass/Renderer Feature, and (3) Open the URP shader library directly and follow along.
 
 ## 0.1 Version/Settings Check Checklist
 
-1. **Check Unity version**: Unity 6.3 is usually written as `6000.3.*`. (e.g. 6000.3.6f1)  
+1. **Check Unity version**: Unity 6.5 is usually written as `6000.5.*`. (e.g. 6000.5.0f1)
 2. **Verify URP installation**: Install Universal RP from Package Manager
 3. **Specify URP Asset**: Project Settings > Graphics > Scriptable Render Pipeline Settings
 4. **Check RenderGraph usage**: Make sure Compatibility Mode (Render Graph Disabled) is turned off in Project Settings > Graphics (or URP-related settings)  
@@ -100,7 +100,7 @@ node tools/generate-all.mjs --unity-project-root "<YOUR_UNITY_PROJECT_ROOT>"
 ## Reference link (official)
 
 - Analysis with RenderGraph Viewer: https://docs.unity3d.com/Manual/urp/render-graph-view.html
-- Import Frame Data: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Import Frame Data: https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 - Full Screen Pass Renderer Feature: https://docs.unity3d.com/Manual/urp/renderer-features/renderer-feature-full-screen-pass.html
 - Volume support custom post: https://docs.unity3d.com/Manual/urp/post-processing/custom-post-processing-with-volume.html
 

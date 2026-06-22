@@ -156,7 +156,7 @@ public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer
 
 관련 공식 문서:
 
-- Frame Data 접근: https://docs.unity3d.com/kr/6000.3/Manual/urp/accessing-frame-data.html
+- Frame Data 접근: https://docs.unity3d.com/kr/6000.5/Manual/urp/accessing-frame-data.html
 
 ## 4.8 History Render Textures: 시간(Temporal) 기반 효과의 기반
 
