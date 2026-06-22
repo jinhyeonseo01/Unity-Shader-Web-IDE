@@ -278,6 +278,11 @@ function decodeFileIdAttribute(value) {
   }
 }
 
+function getIdeFileName(fileId) {
+  const normalized = String(fileId || "").replace(/\\/g, "/");
+  return normalized.split("/").filter(Boolean).pop() || "";
+}
+
 function readIdeFileSourceCodeText(htmlSource) {
   const match = htmlSource.match(/<pre\b[^>]*data-ide-file-source-code[^>]*>\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/i);
   if (!match) return "";
@@ -526,6 +531,18 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
   }
   if ((sourceSectionAttrs.get("aria-hidden") || "").toLowerCase() === "true" || sourceSectionAttrs.has("hidden")) {
     errors.push(`crawlable IDE file source section must not be hidden: ${pathname}`);
+  }
+
+  const seoTitle = readTitleText(htmlSource);
+  const seoDescription = readMetaDescription(htmlSource);
+  const sourceFileName = getIdeFileName(sourceSectionFileId);
+  if (sourceFileName && !seoTitle.includes(`${sourceFileName} | Unity Shader Web IDE Source`)) {
+    errors.push(`IDE file title is missing source filename and IDE source label: ${pathname} -> ${seoTitle}`);
+  }
+  for (const snippet of [sourceFileName, "Unity", "URP/Core", "shader source code", "View"]) {
+    if (snippet && !seoDescription.includes(snippet)) {
+      errors.push(`IDE file description is missing SEO phrase ${snippet}: ${pathname} -> ${seoDescription}`);
+    }
   }
 
   const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-viewer-v2-root");

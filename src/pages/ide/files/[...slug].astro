@@ -78,7 +78,7 @@ const file = Astro.props as ShaderFilePageProps;
 const fileName = getBaseName(file.displayPath);
 const languageLabel = file.language === "shaderlab" ? "ShaderLab / HLSL" : "HLSL";
 const seoTitle = `${fileName} | Unity Shader Web IDE Source`;
-const seoDescription = `${file.displayPath} source code is available in crawlable HTML and opens directly in the Unity Shader Web IDE with the file tab selected.`;
+const seoDescription = `View ${fileName} Unity URP/Core shader source code in the Unity Shader Web IDE. Open ${file.displayPath} with searchable ${languageLabel} symbols and source.`;
 ---
 
 <IdeLayout
