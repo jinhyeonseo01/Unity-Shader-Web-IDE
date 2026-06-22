@@ -14,7 +14,8 @@ This document keeps only the information needed to understand project architectu
 - Astro-based static documentation site for Unity URP/Core shader study.
 - Includes:
   - Authored docs under `book/**`
-  - Web Shader IDE / Viewer v2 (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with worker-based IntelliSense
+- Web Shader IDE / Viewer v2 (`/`, `/en/`, `/zh/`, `/ja/` as code roots; `/ide*` utility/compatibility routes) with worker-based IntelliSense
+  - Generated shader-file IDE entry pages under `/ide/files/**` for search-indexable source-code entry
   - Generated schema 4 viewer data under `book/public/generated/<version>/viewer-v2/**`
   - Agent-maintained specs and runbooks for runtime, generation, and operations
 
@@ -48,9 +49,9 @@ This document keeps only the information needed to understand project architectu
 - Entry pages: `src/pages/**`
 - Layout shells:
   - `src/layouts/DocsLayout.astro`
-  - `src/layouts/HomeLayout.astro`
+  - `src/layouts/IdeLayout.astro`
 - Sidebar/TOC: `src/components/SidebarNav.astro`, `src/components/TocPanel.astro`
-- Home landing surface: `src/components/HomeEntryGateway.astro`
+- Former home landing surface: `src/components/HomeEntryGateway.astro` (detached from public root routes)
 - Astro content collections: `src/content.config.ts`
 - Docs query/composition: `src/lib/docs.ts`, `src/lib/docs-localization.ts`, `src/lib/localized-doc-page.ts`, `src/lib/doc-routes.ts`
 - Markdown presentation/custom transforms: `src/plugins/remark-docs-content.mjs`, `src/plugins/rehype-markdown-presentation.mjs`
@@ -67,13 +68,14 @@ This document keeps only the information needed to understand project architectu
 - Fenced code blocks now render through `astro-expressive-code`; the historical repo-local `highlight.js` wrapper contract is retired.
 - Locale-aware docs shell shaping for non-Korean routes is centralized in `src/lib/docs-localization.ts` and consumed through `src/lib/docs.ts#getDocsForLocale()`.
 - Docs collection intentionally excludes retired `book/generated/**` at the loader boundary.
-- Docs/home route SEO is driven by the shared route policy:
-  - indexable: `/`, `/en/`, Korean authored docs, English docs with real localized content
-  - non-indexable but still buildable: `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` routes
-- `HomeLayout.astro` owns localized home-route rendering and the dedicated `/ide`-first landing shell.
+- Docs/IDE route SEO is driven by the shared route policy:
+  - IDE code roots: `/`, `/en/`, `/zh/`, `/ja/`
+  - indexable docs: Korean authored docs and localized docs with real localized content
+  - non-indexable but still buildable: locale-fallback docs and `book/imported/**` routes
+- `IdeLayout.astro` owns localized root-route IDE rendering; `HomeLayout.astro` is not a public route owner.
 - `DocsLayout.astro` is docs-only again: it owns authored-doc route `h1` rendering, sidebar/TOC chrome, and doc-route structured data.
-- `HomeLayout.astro` and `DocsLayout.astro` must both honor the shared route policy, emit structured data for their indexable surfaces, and mark indexable docs/home content for build-time Pagefind indexing.
-- Build output now includes `dist/pagefind/**` for indexable public docs/home routes only; `/ide*` and current `noindex` support surfaces stay out of Pagefind scope.
+- `IdeLayout.astro` and `DocsLayout.astro` must both honor the shared route policy; IDE roots and `/ide*` app surfaces stay outside Pagefind.
+- Build output now includes `dist/pagefind/**` for indexable public docs only; IDE roots, `/ide*`, including shader-file IDE entry pages, and current `noindex` support surfaces stay out of Pagefind scope.
 
 ### 3.2 Web Shader IDE / Viewer v2 Runtime
 
@@ -201,8 +203,9 @@ This document keeps only the information needed to understand project architectu
     - `src/scripts/shader-viewer-v2/worker/preprocess/directive-evaluator.ts`
     - `src/scripts/shader-viewer-v2/worker/preprocess/precise-preprocess-runtime.ts`
     - `src/scripts/shader-viewer-v2/worker/preprocess/reachable-source-fingerprint.ts`
-- Route surfaces: `/ide`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/...`, `/zh/...`, `/ja/...` variants)
-- Canonical public IDE route family is `/ide*` only.
+- Route surfaces: `/`, `/ide/workspaces`, `/ide/index`, `/ide/graph`, `/ide/docs` (+ `/en/`, `/zh/`, `/ja/` code roots and matching `/en/ide/...`, `/zh/ide/...`, `/ja/ide/...` utility variants), plus default-locale generated shader-file entries under `/ide/files/**`
+- Canonical public IDE code routes are the locale roots; `/ide/` and locale `/ide/` code pages remain compatibility entry points that normalize to those roots.
+- `/ide/files/**` pages are generated from `viewer-v2` manifest file entries, render the same IDE shell, auto-open the matching file tab through root dataset state, and carry the complete source code in server-rendered HTML for external search indexing.
 - `/ide/docs` help content is sourced from the `ideHelpDocs` Astro content collection and preloaded as a server-built `ViewerHelpCatalog` JSON payload with compiled HTML.
 - `/ide/docs` compiled help HTML is sanitized before it is serialized into `ViewerHelpCatalog` and before the client mounts it through `innerHTML`.
 - Canonical spec: `docs/specs/runtime/INTELLISENSE_V2_SPEC.md`

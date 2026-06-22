@@ -56,20 +56,19 @@ namespace UnityEngine.Rendering.Universal
         CopyDepthPass m_CopyDepthPass;
         UpscalePass m_UpscalePass;
         CopyCameraSortingLayerPass m_CopyCameraSortingLayerPass;
+        CapturePass m_CapturePass;
         FinalBlitPass m_FinalBlitPass;
         FinalBlitPass m_OffscreenUICoverPrepass;
         DrawScreenSpaceUIPass m_DrawOffscreenUIPass;
         DrawScreenSpaceUIPass m_DrawOverlayUIPass; // from HDRP code
 
         Renderer2DData m_Renderer2DData;
-        LayerBatch[] m_LayerBatches;
-        int m_BatchCount;
 
         internal bool m_CreateColorTexture;
         internal bool m_CreateDepthTexture;
         bool ppcUpscaleRT = false;
 
-        PostProcessPassRenderGraph m_PostProcessPassRenderGraph;
+        PostProcess m_PostProcess;
         ColorGradingLutPass m_ColorGradingLutPassRenderGraph;
 
         private RTHandle currentRenderGraphCameraColorHandle
@@ -111,22 +110,22 @@ namespace UnityEngine.Rendering.Universal
                 m_CopyDepthPass = new CopyDepthPass(
                     RenderPassEvent.AfterRenderingTransparents,
                     renderer2DResources.copyDepthPS,
-                    shouldClear: true,
-                    copyResolvedDepth: RenderingUtils.MultisampleDepthResolveSupported());
+                    shouldClear: true);
             }
 
             m_UpscalePass = new UpscalePass(RenderPassEvent.AfterRenderingPostProcessing, m_BlitMaterial);
             m_CopyCameraSortingLayerPass = new CopyCameraSortingLayerPass(m_BlitMaterial);
+            m_CapturePass = new CapturePass(RenderPassEvent.AfterRendering);
             m_FinalBlitPass = new FinalBlitPass(RenderPassEvent.AfterRendering + k_FinalBlitPassQueueOffset, m_BlitMaterial, m_BlitHDRMaterial);
             m_OffscreenUICoverPrepass = new FinalBlitPass(RenderPassEvent.BeforeRenderingPostProcessing, m_BlitMaterial, m_BlitOffscreenUICoverMaterial);
 
-            m_DrawOffscreenUIPass = new DrawScreenSpaceUIPass(RenderPassEvent.BeforeRenderingPostProcessing, true);
-            m_DrawOverlayUIPass = new DrawScreenSpaceUIPass(RenderPassEvent.AfterRendering + k_AfterFinalBlitPassQueueOffset, false); // after m_FinalBlitPass
+            m_DrawOffscreenUIPass = new DrawScreenSpaceUIPass(RenderPassEvent.BeforeRenderingPostProcessing);
+            m_DrawOverlayUIPass = new DrawScreenSpaceUIPass(RenderPassEvent.AfterRendering + k_AfterFinalBlitPassQueueOffset); // after m_FinalBlitPass
 
             m_Renderer2DData = data;
             m_Renderer2DData.lightCullResult = new Light2DCullResult();
 
-            supportedRenderingFeatures = new RenderingFeatures();
+            UpdateSupportedRenderingFeatures();
 
             LensFlareCommonSRP.mergeNeeded = 0;
             LensFlareCommonSRP.maxLensFlareWithOcclusionTemporalSample = 1;
@@ -136,7 +135,7 @@ namespace UnityEngine.Rendering.Universal
 
             if (data.postProcessData != null)
             {
-                m_PostProcessPassRenderGraph = new PostProcessPassRenderGraph(data.postProcessData, GraphicsFormat.B10G11R11_UFloatPack32);
+                m_PostProcess = new PostProcess(data.postProcessData);
                 m_ColorGradingLutPassRenderGraph = new ColorGradingLutPass(RenderPassEvent.BeforeRenderingPrePasses, data.postProcessData);
             }
 
@@ -148,10 +147,29 @@ namespace UnityEngine.Rendering.Universal
                 XRSystem.Initialize(XRPassUniversal.Create, xrResources.xrOcclusionMeshPS, xrResources.xrMirrorViewPS);
             }
 #endif
+        }
 
-#if URP_COMPATIBILITY_MODE
-            InitializeCompatibilityMode(data);
-#endif
+        internal override void UpdateSupportedRenderingFeatures()
+        {
+            // Only set supported rendering features that apply to 2D
+            supportedRenderingFeatures.supportsHDR = true;
+            supportedRenderingFeatures.postProcessing = m_Renderer2DData.postProcessData != null;
+            supportedRenderingFeatures.cameraDepthTexture = true;
+            supportedRenderingFeatures.upscaling = true;
+            supportedRenderingFeatures.antiAliasing = true;
+            supportedRenderingFeatures.overlayCamera = true;
+            supportedRenderingFeatures.msaa = true;
+
+            foreach (var feature in rendererFeatures)
+            {
+                if (feature.isActive)
+                {
+                    supportedRenderingFeatures.postProcessing |= feature.supportedRenderingFeatures.postProcessing;
+                }
+            }
+
+            // Setting the engine wide feature flags here as well. We can likely phase these out. 
+            SupportedRenderingFeatures.active.supportsHDR = supportedRenderingFeatures.supportsHDR;
         }
 
         internal static bool IsDepthUsageAllowed(ContextContainer frameData, Renderer2DData rendererData)
@@ -178,8 +196,10 @@ namespace UnityEngine.Rendering.Universal
             return ppc != null && ppc.enabled;
         }
 
-        private RenderPassInputSummary GetRenderPassInputs(UniversalCameraData cameraData)
+        private RenderPassInputSummary GetRenderPassInputs()
         {
+            UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
+
             RenderPassInputSummary inputSummary = new RenderPassInputSummary();
 
             for (int i = 0; i < activeRenderPassQueue.Count; ++i)
@@ -192,6 +212,13 @@ namespace UnityEngine.Rendering.Universal
                 inputSummary.requiresColorTexture |= needsColor;
             }
 
+            // Volumetric shadow pass requires intermediate texture
+            bool hasVolumetricShadowPass = false;
+            var layerBatches = frameData.Get<Universal2DRenderingData>().layerBatches;
+            var batchCount = frameData.Get<Universal2DRenderingData>().batchCount;
+            for (int i = 0; i < batchCount; ++i)
+                hasVolumetricShadowPass |= layerBatches[i].lightStats.useVolumetricShadowLights;
+
             inputSummary.requiresColorTexture |= cameraData.postProcessEnabled
                     || cameraData.isHdrEnabled
                     || cameraData.isSceneViewCamera
@@ -201,7 +228,9 @@ namespace UnityEngine.Rendering.Universal
                     || cameraData.cameraTargetDescriptor.msaaSamples > 1 && UniversalRenderer.PlatformRequiresExplicitMsaaResolve()
                     || m_Renderer2DData.useCameraSortingLayerTexture
                     || !Mathf.Approximately(cameraData.renderScale, 1.0f)
-                    || (DebugHandler != null && DebugHandler.WriteToDebugScreenTexture(cameraData.resolveFinalTarget));
+                    || (DebugHandler != null && DebugHandler.WriteToDebugScreenTexture(cameraData.resolveFinalTarget))
+                    || cameraData.captureActions != null
+                    || hasVolumetricShadowPass;
 
             return inputSummary;
         }
@@ -256,8 +285,7 @@ namespace UnityEngine.Rendering.Universal
 
             bool isBuiltInTexture = cameraData.targetTexture == null;
 
-            bool useActualBackbufferOrienation = !cameraData.isSceneViewCamera && !cameraData.isPreviewCamera && cameraData.targetTexture == null;
-            TextureUVOrigin backbufferTextureUVOrigin = useActualBackbufferOrienation ? (SystemInfo.graphicsUVStartsAtTop ? TextureUVOrigin.TopLeft : TextureUVOrigin.BottomLeft) : TextureUVOrigin.BottomLeft;
+            TextureUVOrigin backbufferTextureUVOrigin = RenderingUtils.GetBackBufferUVOrientation(cameraData);
 
             output.backBufferColorParams.textureUVOrigin = backbufferTextureUVOrigin;
             output.backBufferDepthParams.textureUVOrigin = backbufferTextureUVOrigin;
@@ -340,30 +368,34 @@ namespace UnityEngine.Rendering.Universal
         void InitializeLayerBatches()
         {
             Universal2DResourceData resourceData = frameData.Get<Universal2DResourceData>();
+            UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
+            Universal2DRenderingData renderData = frameData.Get<Universal2DRenderingData>();
+            ref var layerBatches = ref renderData.layerBatches;
 
-            m_LayerBatches = LayerUtility.CalculateBatches(m_Renderer2DData, out m_BatchCount);
+            layerBatches = LayerUtility.CalculateBatches(renderData.renderingData, out var batchCount);
+            renderData.batchCount = batchCount;
 
             // Initialize textures dependent on batch size
-            if (resourceData.normalsTexture.Length != m_BatchCount)
-                resourceData.normalsTexture = new TextureHandle[m_BatchCount];
+            if (resourceData.normalsTexture.Length != batchCount)
+                resourceData.normalsTexture = new TextureHandle[batchCount];
 
-            if (resourceData.shadowTextures.Length != m_BatchCount)
-                resourceData.shadowTextures = new TextureHandle[m_BatchCount][];
+            if (resourceData.shadowTextures.Length != batchCount)
+                resourceData.shadowTextures = new TextureHandle[batchCount][];
 
-            if (resourceData.lightTextures.Length != m_BatchCount)
-                resourceData.lightTextures = new TextureHandle[m_BatchCount][];
+            if (resourceData.lightTextures.Length != batchCount)
+                resourceData.lightTextures = new TextureHandle[batchCount][];
 
             // Initialize light textures based on active blend styles to save on resources
             for (int i = 0; i < resourceData.lightTextures.Length; ++i)
             {
-                if (resourceData.lightTextures[i] == null || resourceData.lightTextures[i].Length != m_LayerBatches[i].activeBlendStylesIndices.Length)
-                    resourceData.lightTextures[i] = new TextureHandle[m_LayerBatches[i].activeBlendStylesIndices.Length];
+                if (resourceData.lightTextures[i] == null || resourceData.lightTextures[i].Length != layerBatches[i].activeBlendStylesIndices.Length)
+                    resourceData.lightTextures[i] = new TextureHandle[layerBatches[i].activeBlendStylesIndices.Length];
             }
 
             for (int i = 0; i < resourceData.shadowTextures.Length; ++i)
             {
-                if (resourceData.shadowTextures[i] == null || resourceData.shadowTextures[i].Length != m_LayerBatches[i].shadowIndices.Count)
-                    resourceData.shadowTextures[i] = new TextureHandle[m_LayerBatches[i].shadowIndices.Count];
+                if (resourceData.shadowTextures[i] == null || resourceData.shadowTextures[i].Length != layerBatches[i].shadowIndices.Count)
+                    resourceData.shadowTextures[i] = new TextureHandle[layerBatches[i].shadowIndices.Count];
             }
         }
 
@@ -418,9 +450,10 @@ namespace UnityEngine.Rendering.Universal
                 }
             }
 
+            // Account for Quality->Render Scale and Light Texture Render Scale
             var renderTextureScale = m_Renderer2DData.lightRenderTextureScale;
-            var width = (int)Mathf.Max(1, cameraData.cameraTargetDescriptor.width * renderTextureScale);
-            var height = (int)Mathf.Max(1, cameraData.cameraTargetDescriptor.height * renderTextureScale);
+            var width = (int)Mathf.Max(1, cameraTargetDescriptor.width * renderTextureScale);
+            var height = (int)Mathf.Max(1, cameraTargetDescriptor.height * renderTextureScale);
 
             // Normals and Light textures have to be of the same renderTextureScale, to prevent any sampling artifacts during lighting calculations
             CreateCameraNormalsTextures(renderGraph, cameraTargetDescriptor, width, height);
@@ -430,12 +463,12 @@ namespace UnityEngine.Rendering.Universal
             CreateShadowTextures(renderGraph, width, height);
 
             if (m_Renderer2DData.useCameraSortingLayerTexture)
-                CreateCameraSortingLayerTexture(renderGraph, cameraTargetDescriptor);
+                CreateCameraSortingLayerTexture(renderGraph, cameraTargetDescriptor, width, height);
 
             // Create the attachments
             if (cameraData.renderType == CameraRenderType.Base) // require intermediate textures
             {
-                RenderPassInputSummary renderPassInputs = GetRenderPassInputs(cameraData);
+                RenderPassInputSummary renderPassInputs = GetRenderPassInputs();
                 m_CreateColorTexture = renderPassInputs.requiresColorTexture;
                 m_CreateDepthTexture = renderPassInputs.requiresDepthTexture;
 
@@ -465,20 +498,8 @@ namespace UnityEngine.Rendering.Universal
                     depthDescriptor.useMipMap = false;
                     depthDescriptor.autoGenerateMips = false;
 
-                    bool hasMSAA = depthDescriptor.msaaSamples > 1 && (SystemInfo.supportsMultisampledTextures != 0);
-                    bool resolveDepth = RenderingUtils.MultisampleDepthResolveSupported() && renderGraph.nativeRenderPassesEnabled;
-
-                    depthDescriptor.bindMS = !resolveDepth && hasMSAA;
-
-                    // binding MS surfaces is not supported by the GLES backend
-                    if (IsGLESDevice())
-                        depthDescriptor.bindMS = false;
-
-                    if (m_CopyDepthPass != null)
-                    {
-                        m_CopyDepthPass.MsaaSamples = depthDescriptor.msaaSamples;
-                        m_CopyDepthPass.m_CopyResolvedDepth = !depthDescriptor.bindMS;
-                    }
+                    bool hasMSAA = depthDescriptor.msaaSamples > 1;
+                    depthDescriptor.bindMS = hasMSAA && RenderingUtils.ShouldDepthAttachmentBindMS();
 
                     depthDescriptor.graphicsFormat = GraphicsFormat.None;
                     depthDescriptor.depthStencilFormat = CoreUtils.GetDefaultDepthStencilFormat();
@@ -549,10 +570,7 @@ namespace UnityEngine.Rendering.Universal
             commonResourceData.backBufferColor = renderGraph.ImportTexture(m_RenderGraphBackbufferColorHandle, importSummary.importInfo, importSummary.backBufferColorParams);
             commonResourceData.backBufferDepth = renderGraph.ImportTexture(m_RenderGraphBackbufferDepthHandle, importSummary.importInfoDepth, importSummary.backBufferDepthParams);
 
-            var postProcessDesc = PostProcessPassRenderGraph.GetCompatibleDescriptor(cameraTargetDescriptor, cameraTargetDescriptor.width, cameraTargetDescriptor.height, cameraTargetDescriptor.graphicsFormat);
-            commonResourceData.afterPostProcessColor = UniversalRenderer.CreateRenderGraphTexture(renderGraph, postProcessDesc, "_AfterPostProcessTexture", true);
-
-            if (RequiresDepthCopyPass(cameraData))
+            if (RequiresDepthCopyPass())
                 CreateCameraDepthCopyTexture(renderGraph, cameraTargetDescriptor);
 
             if (cameraData.isHDROutputActive && cameraData.rendersOverlayUI)
@@ -591,7 +609,9 @@ namespace UnityEngine.Rendering.Universal
 
         void CreateLightTextures(RenderGraph renderGraph, int width, int height)
         {
+            UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
             Universal2DResourceData resourceData = frameData.Get<Universal2DResourceData>();
+            var layerBatches = frameData.Get<Universal2DRenderingData>().layerBatches;
 
             var desc = new RenderTextureDescriptor(width, height);
             desc.graphicsFormat = RendererLighting.GetRenderTextureFormat();
@@ -599,10 +619,10 @@ namespace UnityEngine.Rendering.Universal
 
             for (int i = 0; i < resourceData.lightTextures.Length; ++i)
             {
-                for (var j = 0; j < m_LayerBatches[i].activeBlendStylesIndices.Length; ++j)
+                for (var j = 0; j < layerBatches[i].activeBlendStylesIndices.Length; ++j)
                 {
-                    var index = m_LayerBatches[i].activeBlendStylesIndices[j];
-                    if (!Light2DManager.GetGlobalColor(m_LayerBatches[i].startLayerID, index, out var clearColor))
+                    var index = layerBatches[i].activeBlendStylesIndices[j];
+                    if (!Light2DManager.GetGlobalColor(layerBatches[i].startLayerID, index, cameraData.camera, out var clearColor))
                         clearColor = Color.black;
 
                     resourceData.lightTextures[i][j] = UniversalRenderer.CreateRenderGraphTexture(renderGraph, desc, RendererLighting.k_ShapeLightTextureIDs[index], true, clearColor, FilterMode.Bilinear);
@@ -613,6 +633,7 @@ namespace UnityEngine.Rendering.Universal
         void CreateShadowTextures(RenderGraph renderGraph, int width, int height)
         {
             Universal2DResourceData resourceData = frameData.Get<Universal2DResourceData>();
+            var layerBatches = frameData.Get<Universal2DRenderingData>().layerBatches;
 
             var shadowDesc = new RenderTextureDescriptor(width, height);
             shadowDesc.graphicsFormat = GraphicsFormat.B10G11R11_UFloatPack32;
@@ -620,7 +641,7 @@ namespace UnityEngine.Rendering.Universal
 
             for (int i = 0; i < resourceData.shadowTextures.Length; ++i)
             {
-                for (var j = 0; j < m_LayerBatches[i].shadowIndices.Count; ++j)
+                for (var j = 0; j < layerBatches[i].shadowIndices.Count; ++j)
                 {
                     resourceData.shadowTextures[i][j] = UniversalRenderer.CreateRenderGraphTexture(renderGraph, shadowDesc, "_ShadowTex", false, FilterMode.Bilinear);
                 }
@@ -634,21 +655,25 @@ namespace UnityEngine.Rendering.Universal
             resourceData.shadowDepth = UniversalRenderer.CreateRenderGraphTexture(renderGraph, shadowDepthDesc, "_ShadowDepth", false, FilterMode.Bilinear);
         }
 
-        void CreateCameraSortingLayerTexture(RenderGraph renderGraph, RenderTextureDescriptor descriptor)
+        void CreateCameraSortingLayerTexture(RenderGraph renderGraph, RenderTextureDescriptor cameraDesc, int width, int height)
         {
             Universal2DResourceData resourceData = frameData.Get<Universal2DResourceData>();
 
-            descriptor.msaaSamples = 1;
-            CopyCameraSortingLayerPass.ConfigureDescriptor(m_Renderer2DData.cameraSortingLayerDownsamplingMethod, ref descriptor, out var filterMode);
-            RenderingUtils.ReAllocateHandleIfNeeded(ref m_CameraSortingLayerHandle, descriptor, filterMode, TextureWrapMode.Clamp, name: CopyCameraSortingLayerPass.k_CameraSortingLayerTexture);
+            var desc = new RenderTextureDescriptor(width, height);
+            desc.graphicsFormat = cameraDesc.graphicsFormat;
+
+            CopyCameraSortingLayerPass.ConfigureDescriptor(m_Renderer2DData.cameraSortingLayerDownsamplingMethod, ref desc, out var filterMode);
+            RenderingUtils.ReAllocateHandleIfNeeded(ref m_CameraSortingLayerHandle, desc, filterMode, TextureWrapMode.Clamp, name: CopyCameraSortingLayerPass.k_CameraSortingLayerTexture);
             resourceData.cameraSortingLayerTexture = renderGraph.ImportTexture(m_CameraSortingLayerHandle);
         }
 
-        bool RequiresDepthCopyPass(UniversalCameraData cameraData)
+        bool RequiresDepthCopyPass()
         {
-            var renderPassInputs = GetRenderPassInputs(cameraData);
+            UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
+
+            var renderPassInputs = GetRenderPassInputs();
             bool requiresDepthTexture = cameraData.requiresDepthTexture || renderPassInputs.requiresDepthTexture;
-            bool cameraHasPostProcessingWithDepth = cameraData.postProcessEnabled && m_PostProcessPassRenderGraph != null && cameraData.postProcessingRequiresDepthTexture;
+            bool cameraHasPostProcessingWithDepth = cameraData.postProcessEnabled && m_PostProcess != null && (cameraData.postProcessingRequiresDepthTexture || !LensFlareCommonSRP.Instance.IsEmpty());
             bool requiresDepthCopyPass = (cameraHasPostProcessingWithDepth || requiresDepthTexture) && m_CreateDepthTexture;
 
             return requiresDepthCopyPass;
@@ -660,8 +685,16 @@ namespace UnityEngine.Rendering.Universal
 
             var depthDescriptor = descriptor;
             depthDescriptor.msaaSamples = 1;// Depth-Only pass don't use MSAA
-            depthDescriptor.graphicsFormat = GraphicsFormat.R32_SFloat;
-            depthDescriptor.depthStencilFormat = GraphicsFormat.None;
+            if (PlatformAutoDetect.hasRenderToR32F)
+            {
+                depthDescriptor.graphicsFormat = GraphicsFormat.R32_SFloat;
+                depthDescriptor.depthStencilFormat = GraphicsFormat.None;
+            }
+            else
+            {
+                depthDescriptor.graphicsFormat = GraphicsFormat.None;
+                depthDescriptor.depthStencilFormat = CoreUtils.GetDefaultDepthOnlyFormat();
+            }
 
             resourceData.cameraDepthTexture = UniversalRenderer.CreateRenderGraphTexture(renderGraph, depthDescriptor, "_CameraDepthTexture", true);
         }
@@ -669,34 +702,64 @@ namespace UnityEngine.Rendering.Universal
         void CreateOffscreenUITexture(RenderGraph renderGraph, in RenderTextureDescriptor descriptor)
         {
             UniversalResourceData resourceData = frameData.Get<CommonResourceData>();
+            UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
             TextureDesc textureDesc = new TextureDesc(descriptor);
             DrawScreenSpaceUIPass.ConfigureOffscreenUITextureDesc(ref textureDesc);
             RenderingUtils.ReAllocateHandleIfNeeded(ref m_OffscreenUIColorHandle, textureDesc, name: "_OverlayUITexture");
-            resourceData.overlayUITexture = renderGraph.ImportTexture(m_OffscreenUIColorHandle);
+
+            // Clear the texture to avoid stale data from previous frames
+            ImportResourceParams importParams = new ImportResourceParams();
+            importParams.clearOnFirstUse = cameraData.rendersOffscreenUI;
+            importParams.clearColor = Color.clear;
+            importParams.discardOnLastUse = false;
+            resourceData.overlayUITexture = renderGraph.ImportTexture(m_OffscreenUIColorHandle, importParams);
         }
 
         public override void OnBeginRenderGraphFrame()
         {
             Universal2DResourceData universal2DResourceData = frameData.Create<Universal2DResourceData>();
-            CommonResourceData commonResourceData = frameData.GetOrCreate<CommonResourceData>();
-            universal2DResourceData.InitFrame();
+            CommonResourceData commonResourceData = frameData.Get<CommonResourceData>();
+			frameData.Create<Universal2DRenderingData>().renderingData = m_Renderer2DData;
+
+			universal2DResourceData.InitFrame();
             commonResourceData.InitFrame();
         }
 
-        internal void RecordCustomRenderGraphPasses(RenderGraph renderGraph, RenderPassEvent2D activeRPEvent)
+        internal void RecordCustomRenderGraphPasses(RenderGraph renderGraph, RenderPassEvent2D eventStart, int batchIndex = -1)
         {
             foreach (ScriptableRenderPass pass in activeRenderPassQueue)
             {
-                pass.GetInjectionPoint2D(out RenderPassEvent2D rpEvent, out int rpLayer);
+                var batchCount = frameData.Get<Universal2DRenderingData>().batchCount;
+                var isBatchValid = batchIndex >= 0 && batchIndex < batchCount;
 
-                if (rpEvent == activeRPEvent)
-                    pass.RecordRenderGraph(renderGraph, frameData);
+                pass.GetInjectionPoint2D(out RenderPassEvent2D rpEvent, out int layerID);
+                int range = ScriptableRenderPass2D.GetRenderPassEventRange(eventStart);
+
+                // Account for render passes in between events.
+                if (rpEvent >= eventStart && rpEvent < eventStart + range)
+                {
+                    // Invalid sorting layer specified for render pass
+                    if (!SortingLayer.IsValid(layerID) && ScriptableRenderPass2D.IsSortingLayerEvent(rpEvent))
+                    {
+                        Debug.Assert(SortingLayer.IsValid(layerID), SortingLayer.IDToName(layerID) + " is not a valid Sorting Layer.");
+                    }
+                    // BatchIndex is valid
+                    else if (isBatchValid)
+                    {
+                        var layerBatch = frameData.Get<Universal2DRenderingData>().layerBatches[batchIndex];
+
+                        if (layerBatch.IsValueWithinLayerRange(SortingLayer.GetLayerValueFromID(layerID)))
+                            pass.RecordRenderGraph(renderGraph, frameData);
+                    }
+                    else
+                        pass.RecordRenderGraph(renderGraph, frameData);
+                }
             }
         }
 
         internal override void OnRecordRenderGraph(RenderGraph renderGraph, ScriptableRenderContext context)
         {
-            CommonResourceData commonResourceData = frameData.GetOrCreate<CommonResourceData>();
+            CommonResourceData commonResourceData = frameData.Get<CommonResourceData>();
             UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
 
             InitializeLayerBatches();
@@ -705,6 +768,8 @@ namespace UnityEngine.Rendering.Universal
 
             DebugHandler?.Setup(renderGraph, cameraData.isPreviewCamera);
 
+            RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.BeforeRendering);
+
             SetupRenderGraphCameraProperties(renderGraph, commonResourceData.activeColorTexture);
 
 #if VISUAL_EFFECT_GRAPH_0_0_1_OR_NEWER
@@ -712,8 +777,6 @@ namespace UnityEngine.Rendering.Universal
 #endif
 
             OnBeforeRendering(renderGraph);
-
-            RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.BeforeRendering);
 
             BeginRenderGraphXRRendering(renderGraph);
 
@@ -742,18 +805,19 @@ namespace UnityEngine.Rendering.Universal
         private void OnBeforeRendering(RenderGraph renderGraph)
         {
             UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
+            var renderingData = frameData.Get<Universal2DRenderingData>().renderingData;
 
-            m_LightPass.Setup(renderGraph, ref m_Renderer2DData);
+            m_LightPass.Setup(renderGraph, ref renderingData);
 
             // Before rendering the lights cache some values that are expensive to get/calculate
-            var culledLights = m_Renderer2DData.lightCullResult.visibleLights;
+            var culledLights = renderingData.lightCullResult.visibleLights;
             for (var i = 0; i < culledLights.Count; i++)
             {
                 culledLights[i].CacheValues();
             }
 
             ShadowCasterGroup2DManager.CacheValues();
-            ShadowRendering.CallOnBeforeRender(cameraData.camera, m_Renderer2DData.lightCullResult);
+            ShadowRendering.CallOnBeforeRender(cameraData.camera, renderingData.lightCullResult);
 
             RendererLighting.lightBatch.Reset();
         }
@@ -763,13 +827,15 @@ namespace UnityEngine.Rendering.Universal
             Universal2DResourceData universal2DResourceData = frameData.Get<Universal2DResourceData>();
             CommonResourceData commonResourceData = frameData.Get<CommonResourceData>();
             UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
+            var layerBatches = frameData.Get<Universal2DRenderingData>().layerBatches;
+            var batchCount = frameData.Get<Universal2DRenderingData>().batchCount;
 
             // Color Grading LUT
-            bool requiredColorGradingLutPass = cameraData.postProcessEnabled && m_PostProcessPassRenderGraph != null;
+            bool requiredColorGradingLutPass = cameraData.postProcessEnabled && m_PostProcess != null;
 
             if (requiredColorGradingLutPass)
             {
-                TextureHandle internalColorLut;
+                TextureHandle internalColorLut = TextureHandle.nullHandle;
                 m_ColorGradingLutPassRenderGraph.Render(renderGraph, frameData, out internalColorLut);
                 commonResourceData.internalColorLut = internalColorLut;
             }
@@ -777,58 +843,73 @@ namespace UnityEngine.Rendering.Universal
             var cameraSortingLayerBoundsIndex = m_Renderer2DData.GetCameraSortingLayerBoundsIndex();
 
             bool useLights = false;
-            for (int i = 0; i < m_BatchCount; ++i)
-                useLights |= m_LayerBatches[i].lightStats.useLights;
+            for (int i = 0; i < batchCount; ++i)
+                useLights |= layerBatches[i].lightStats.useLights;
 
             // Set Global Properties and Textures
-            GlobalPropertiesPass.Setup(renderGraph, frameData, m_Renderer2DData, cameraData, useLights);
+            GlobalPropertiesPass.Setup(renderGraph, frameData, useLights);
 
             // Main render passes
 
             // Normal Pass
-            for (var i = 0; i < m_BatchCount; i++)
-                m_NormalPass.Render(renderGraph, frameData, m_Renderer2DData, ref m_LayerBatches[i], i);
+            for (var i = 0; i < batchCount; i++)
+            {
+                RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.BeforeRenderingNormals, i);
+
+                m_NormalPass.Render(renderGraph, frameData, i);
+
+                RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.AfterRenderingNormals, i);
+            }
 
             // Shadow Pass (TODO: Optimize RT swapping between shadow and light textures)
-            for (var i = 0; i < m_BatchCount; i++)
-                m_ShadowPass.Render(renderGraph, frameData, m_Renderer2DData, ref m_LayerBatches[i], i);
+            for (var i = 0; i < batchCount; i++)
+            {
+                RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.BeforeRenderingShadows, i);
+
+                m_ShadowPass.Render(renderGraph, frameData, i);
+
+                RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.AfterRenderingShadows, i);
+            }
 
             // Light Pass
-            for (var i = 0; i < m_BatchCount; i++)
-                m_LightPass.Render(renderGraph, frameData, m_Renderer2DData, ref m_LayerBatches[i], i);
+            for (var i = 0; i < batchCount; i++)
+            {
+                RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.BeforeRenderingLights, i);
+
+                m_LightPass.Render(renderGraph, frameData, i);
+
+                RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.AfterRenderingLights, i);
+            }
 
             // Default Render Pass
-            for (var i = 0; i < m_BatchCount; i++)
+            for (var i = 0; i < batchCount; i++)
             {
-                if (!renderGraph.nativeRenderPassesEnabled && i == 0)
-                {
-                    RTClearFlags clearFlags = (RTClearFlags)GetCameraClearFlag(cameraData);
-                    if (clearFlags != RTClearFlags.None)
-                        ClearTargetsPass.Render(renderGraph, commonResourceData.activeColorTexture, commonResourceData.activeDepthTexture, clearFlags, cameraData.backgroundColor);
-                }
+                RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.BeforeRenderingSprites, i);
 
-                ref var layerBatch = ref m_LayerBatches[i];
+                LayerUtility.GetFilterSettings(m_Renderer2DData, layerBatches[i], out var filterSettings);
+                m_RendererPass.Render(renderGraph, frameData, i, ref filterSettings);
 
-                LayerUtility.GetFilterSettings(m_Renderer2DData, ref m_LayerBatches[i], out var filterSettings);
-                m_RendererPass.Render(renderGraph, frameData, m_Renderer2DData, ref m_LayerBatches, i, ref filterSettings);
+                RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.AfterRenderingSprites, i);
 
                 // Shadow Volumetric Pass
-                m_ShadowPass.Render(renderGraph, frameData, m_Renderer2DData, ref m_LayerBatches[i], i, true);
+                m_ShadowPass.Render(renderGraph, frameData, i, true);
 
                 // Light Volumetric Pass
-                m_LightPass.Render(renderGraph, frameData, m_Renderer2DData, ref m_LayerBatches[i], i, true);
+                m_LightPass.Render(renderGraph, frameData, i, true);
 
                 // Camera Sorting Layer Pass
                 if (m_Renderer2DData.useCameraSortingLayerTexture)
                 {
-                    if (cameraSortingLayerBoundsIndex >= layerBatch.layerRange.lowerBound && cameraSortingLayerBoundsIndex <= layerBatch.layerRange.upperBound)
+                    ref var layerBatch = ref layerBatches[i];
+
+                    if (layerBatch.IsValueWithinLayerRange(cameraSortingLayerBoundsIndex))
                     {
                         m_CopyCameraSortingLayerPass.Render(renderGraph, frameData);
                     }
                 }
             }
 
-            if (RequiresDepthCopyPass(cameraData))
+            if (RequiresDepthCopyPass())
                 m_CopyDepthPass?.Render(renderGraph, frameData, commonResourceData.cameraDepthTexture, commonResourceData.activeDepthTexture, true);
 
             bool shouldRenderUI = cameraData.rendersOverlayUI;
@@ -839,11 +920,7 @@ namespace UnityEngine.Rendering.Universal
                 {
                     m_DrawOffscreenUIPass.RenderOffscreen(renderGraph, frameData, CoreUtils.GetDefaultDepthStencilFormat(), commonResourceData.overlayUITexture);
                     if (cameraData.blitsOffscreenUICover)
-                    {
-                        var blackTextureDesc = new RenderTextureDescriptor(1, 1, GraphicsFormat.R8G8B8A8_SRGB, 0);
-                        var source = UniversalRenderer.CreateRenderGraphTexture(renderGraph, blackTextureDesc, "BlackTexture", false);
-                        m_OffscreenUICoverPrepass.Render(renderGraph, frameData, cameraData, source, commonResourceData.backBufferColor, commonResourceData.overlayUITexture, true);
-                    }
+                        m_OffscreenUICoverPrepass.Render(renderGraph, cameraData, commonResourceData, renderGraph.defaultResources.blackTexture, true);
                 }
                 else
                 {
@@ -857,7 +934,6 @@ namespace UnityEngine.Rendering.Universal
         {
             Universal2DResourceData universal2DResourceData = frameData.Get<Universal2DResourceData>();
             CommonResourceData commonResourceData = frameData.Get<CommonResourceData>();
-            UniversalRenderingData renderingData = frameData.Get<UniversalRenderingData>();
             UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
             UniversalPostProcessingData postProcessingData = frameData.Get<UniversalPostProcessingData>();
 
@@ -868,30 +944,43 @@ namespace UnityEngine.Rendering.Universal
 
             DebugHandler debugHandler = ScriptableRenderPass.GetActiveDebugHandler(cameraData);
             bool resolveToDebugScreen = debugHandler != null && debugHandler.WriteToDebugScreenTexture(cameraData.resolveFinalTarget);
+
+            //When the debughandler displays HDR debug views, it needs to redirect (final) post-process output to an intermediate color target (debugScreenTexture).
+            //Therefore, we swap the backbuffer textures for the debug screen textures such that the next post processing passes don't need to be aware of the debug handler at all.
+            //At the end, when the handler is active, we swap them back. This isolates the debug handler code from the sequence of post process passes and is a common pattern to
+            //use the resourceData.
+            var debugRealBackBufferColor = TextureHandle.nullHandle;
+            var debugRealBackBufferDepth = TextureHandle.nullHandle;
+
             // Allocate debug screen texture if the debug mode needs it.
             if (resolveToDebugScreen)
             {
+                debugRealBackBufferColor = commonResourceData.backBufferColor;
+                debugRealBackBufferDepth = commonResourceData.backBufferDepth;
+
                 RenderTextureDescriptor colorDesc = cameraData.cameraTargetDescriptor;
                 DebugHandler.ConfigureColorDescriptorForDebugScreen(ref colorDesc, cameraData.pixelWidth, cameraData.pixelHeight);
-                commonResourceData.debugScreenColor = UniversalRenderer.CreateRenderGraphTexture(renderGraph, colorDesc, "_DebugScreenColor", false);
+                commonResourceData.backBufferColor = UniversalRenderer.CreateRenderGraphTexture(renderGraph, colorDesc, "_DebugScreenColor", false);
 
                 RenderTextureDescriptor depthDesc = cameraData.cameraTargetDescriptor;
                 DebugHandler.ConfigureDepthDescriptorForDebugScreen(ref depthDesc, CoreUtils.GetDefaultDepthStencilFormat(), cameraData.pixelWidth, cameraData.pixelHeight);
-                commonResourceData.debugScreenDepth = UniversalRenderer.CreateRenderGraphTexture(renderGraph, depthDesc, "_DebugScreenDepth", false);
+                commonResourceData.backBufferDepth = UniversalRenderer.CreateRenderGraphTexture(renderGraph, depthDesc, "_DebugScreenDepth", false);
             }
 
-            bool applyPostProcessing = cameraData.postProcessEnabled && m_PostProcessPassRenderGraph != null;
-            bool anyPostProcessing = postProcessingData.isEnabled && m_PostProcessPassRenderGraph != null;
+            bool applyPostProcessing = cameraData.postProcessEnabled && m_PostProcess != null;
+            bool anyPostProcessing = postProcessingData.isEnabled && m_PostProcess != null;
 
             bool requirePixelPerfectUpscale = IsPixelPerfectCameraEnabled(cameraData, out var ppc) && ppc.requiresUpscalePass;
 
             // When using Upscale Render Texture on a Pixel Perfect Camera, we want all post-processing effects done with a low-res RT,
             // and only upscale the low-res RT to fullscreen when blitting it to camera target. Also, final post processing pass is not run in this case,
             // so FXAA is not supported (you don't want to apply FXAA when everything is intentionally pixelated).
-            bool applyFinalPostProcessing = cameraData.resolveFinalTarget && !ppcUpscaleRT && anyPostProcessing && cameraData.antialiasing == AntialiasingMode.FastApproximateAntialiasing;
+            bool applyFinalPostProcessing = cameraData.resolveFinalTarget && !ppcUpscaleRT && anyPostProcessing &&
+                                            ((cameraData.antialiasing == AntialiasingMode.FastApproximateAntialiasing) ||
+                                             (cameraData.imageScalingMode == ImageScalingMode.Upscaling && cameraData.upscalingFilter == ImageUpscalingFilter.FSR));
 
-            bool hasPassesAfterPostProcessing = activeRenderPassQueue.Find(x => x.renderPassEvent == RenderPassEvent.AfterRenderingPostProcessing) != null;
-            bool needsColorEncoding = DebugHandler == null || !DebugHandler.HDRDebugViewIsActive(cameraData.resolveFinalTarget);
+            bool hasPassesAfterPostProcessing = activeRenderPassQueue.Find(x => x.renderPassEvent == RenderPassEvent.AfterRenderingPostProcessing || (x as ScriptableRenderPass2D)?.renderPassEvent2D == RenderPassEvent2D.AfterRenderingPostProcessing) != null;
+            bool needsColorEncoding = !resolveToDebugScreen;
 
             // Don't resolve during post processing if there are passes after or pixel perfect camera is used
             bool pixelPerfectCameraEnabled = ppc != null && ppc.enabled;
@@ -901,105 +990,86 @@ namespace UnityEngine.Rendering.Universal
 
             if (applyPostProcessing)
             {
-                TextureHandle activeColor = commonResourceData.activeColorTexture;
-
                 bool isTargetBackbuffer = resolvePostProcessingToCameraTarget;
-
-                // if the postprocessing pass is trying to read and write to the same CameraColor target, we need to swap so it writes to a different target,
-                // since reading a pass attachment is not possible. Normally this would be possible using temporary RenderGraph managed textures.
-                // The reason why in this case we need to use "external" RTHandles is to preserve the results for camera stacking.
-                // TODO RENDERGRAPH: Once all cameras will run in a single RenderGraph we can just use temporary RenderGraph textures as intermediate buffer.
-                if (!isTargetBackbuffer)
+               
+                if(isTargetBackbuffer)
                 {
+                    commonResourceData.SwitchActiveTexturesToBackbuffer();
+                }              
+                else
+                {
+                    // if the postprocessing pass is trying to read and write to the same CameraColor target, we need to swap so it writes to a different target,
+                    // since reading a pass attachment is not possible. Normally this would be possible using temporary RenderGraph managed textures.
+                    // The reason why in this case we need to use "external" RTHandles is to preserve the results for camera stacking.
+                    // TODO RENDERGRAPH: Once all cameras will run in a single RenderGraph we can just use temporary RenderGraph textures as intermediate buffer.
                     ImportResourceParams importColorParams = new ImportResourceParams();
                     importColorParams.clearOnFirstUse = true;
                     importColorParams.clearColor = Color.black;
                     importColorParams.discardOnLastUse = cameraData.resolveFinalTarget;  // check if last camera in the stack
 
-                    commonResourceData.cameraColor = renderGraph.ImportTexture(nextRenderGraphCameraColorHandle, importColorParams);
+                    commonResourceData.destinationCameraColor = renderGraph.ImportTexture(nextRenderGraphCameraColorHandle, importColorParams);
                 }
-
-                // Desired target for post-processing pass.
-                var target = isTargetBackbuffer ? commonResourceData.backBufferColor : commonResourceData.cameraColor;
-
-                if (resolveToDebugScreen && isTargetBackbuffer)
-                    target = commonResourceData.debugScreenColor;
-
-                m_PostProcessPassRenderGraph.RenderPostProcessingRenderGraph(
+      
+                m_PostProcess.RenderPostProcessing(
                     renderGraph,
                     frameData,
-                    activeColor,
-                    commonResourceData.internalColorLut,
-                    commonResourceData.overlayUITexture,
-                    target,
                     applyFinalPostProcessing,
-                    resolveToDebugScreen,
                     doSRGBEncoding);
 
-                if (isTargetBackbuffer)
-                {
-                    commonResourceData.activeColorID = ActiveID.BackBuffer;
-                    commonResourceData.activeDepthID = ActiveID.BackBuffer;
-                }
             }
 
-            RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.AfterRenderingPostProcessing);
-
-            var finalColorHandle = commonResourceData.activeColorTexture;
+            RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.AfterRenderingPostProcessing);                      
 
             // Do PixelPerfect upscaling when using the Stretch Fill option
             if (requirePixelPerfectUpscale)
             {
-                m_UpscalePass.Render(renderGraph, cameraData.camera, in finalColorHandle, universal2DResourceData.upscaleTexture);
-                finalColorHandle = universal2DResourceData.upscaleTexture;
+                m_UpscalePass.Render(renderGraph, cameraData.camera, commonResourceData.cameraColor, universal2DResourceData.upscaleTexture);
+                commonResourceData.cameraColor = universal2DResourceData.upscaleTexture;
             }
 
-            // We need to switch the "final" blit target to debugScreenColor if HDR debug views are enabled.
-            var finalBlitTarget = resolveToDebugScreen ? commonResourceData.debugScreenColor : commonResourceData.backBufferColor;
-            var finalDepthHandle = resolveToDebugScreen ? commonResourceData.debugScreenDepth : commonResourceData.backBufferDepth;
+            // Capture pass for Unity Recorder
+            if (hasCaptureActions)
+            {
+                m_CapturePass.RecordRenderGraph(renderGraph, frameData);
+            }
 
             if (applyFinalPostProcessing)
             {
-                m_PostProcessPassRenderGraph.RenderFinalPassRenderGraph(renderGraph, frameData, in finalColorHandle, commonResourceData.overlayUITexture, in finalBlitTarget, needsColorEncoding);
-
-                finalColorHandle = finalBlitTarget;
-
-                commonResourceData.activeColorID = ActiveID.BackBuffer;
-                commonResourceData.activeDepthID = ActiveID.BackBuffer;
+                //Will swap the active camera targets to backbuffer (resourceData.SwitchActiveTexturesToBackbuffer)
+                m_PostProcess.RenderFinalPostProcessing(renderGraph, frameData, needsColorEncoding);
             }
 
-            // If post-processing then we already resolved to camera target while doing post.
-            // Also only do final blit if camera is not rendering to RT.
-            bool cameraTargetResolved =
-                   // final PP always blit to camera target
-                   applyFinalPostProcessing ||
-                   // no final PP but we have PP stack. In that case it blit unless there are render pass after PP or pixel perfect camera is used
-                   (applyPostProcessing && !hasPassesAfterPostProcessing && !hasCaptureActions && !pixelPerfectCameraEnabled);
-
-            if (!commonResourceData.isActiveTargetBackBuffer && cameraData.resolveFinalTarget && !cameraTargetResolved)
+            if (!commonResourceData.isActiveTargetBackBuffer && cameraData.resolveFinalTarget)
             {
-                m_FinalBlitPass.Render(renderGraph, frameData, cameraData, finalColorHandle, finalBlitTarget, commonResourceData.overlayUITexture);
-
-                finalColorHandle = finalBlitTarget;
-
-                commonResourceData.activeColorID = ActiveID.BackBuffer;
-                commonResourceData.activeDepthID = ActiveID.BackBuffer;
+                //Will swap the active camera targets to backbuffer (resourceData.SwitchActiveTexturesToBackbuffer)
+                m_FinalBlitPass.RecordRenderGraph(renderGraph, frameData);
             }
+
+            RecordCustomRenderGraphPasses(renderGraph, RenderPassEvent2D.AfterRendering);
 
             // We can explicitly render the overlay UI from URP when HDR output is not enabled.
             // SupportedRenderingFeatures.active.rendersUIOverlay should also be set to true.
             bool shouldRenderUI = cameraData.rendersOverlayUI && cameraData.isLastBaseCamera;
             bool outputToHDR = cameraData.isHDROutputActive;
             if (shouldRenderUI && !outputToHDR)
-                m_DrawOverlayUIPass.RenderOverlay(renderGraph, frameData, in finalColorHandle, in finalDepthHandle);
+            {
+                m_DrawOverlayUIPass.RenderOverlay(renderGraph, frameData, commonResourceData.backBufferColor, commonResourceData.backBufferDepth);
+            }               
 
-            // If HDR debug views are enabled, DebugHandler will perform the blit from debugScreenColor (== finalColorHandle) to backBufferColor.
-            DebugHandler?.Render(renderGraph, cameraData, finalColorHandle, commonResourceData.overlayUITexture, commonResourceData.backBufferColor);
+            // If HDR debug views are enabled, debugHandler will perform the blit from debugScreenColor (== finalColorHandle) to backBufferColor.
+            if (resolveToDebugScreen)
+            {
+                debugHandler.Render(renderGraph, cameraData, commonResourceData.backBufferColor, commonResourceData.overlayUITexture, debugRealBackBufferColor);
+
+                //Swapping the backbuffer textures back
+                commonResourceData.backBufferColor = debugRealBackBufferColor;
+                commonResourceData.backBufferDepth = debugRealBackBufferDepth;
+            }           
 
             if (cameraData.resolveFinalTarget)
             {
                 if (cameraData.isSceneViewCamera)
-                    DrawRenderGraphWireOverlay(renderGraph, frameData, commonResourceData.backBufferColor);
+                    DrawRenderGraphWireOverlay(renderGraph, frameData, commonResourceData.activeColorTexture);
 
                 if (drawGizmos)
                     DrawRenderGraphGizmos(renderGraph, frameData, commonResourceData.activeColorTexture, commonResourceData.activeDepthTexture, GizmoSubset.PostImageEffects);
@@ -1014,11 +1084,6 @@ namespace UnityEngine.Rendering.Universal
         protected override void Dispose(bool disposing)
         {
             CleanupRenderGraphResources();
-
-#if URP_COMPATIBILITY_MODE
-            CleanupCompatibilityModeResources();
-#endif
-
             base.Dispose(disposing);
         }
 
@@ -1031,7 +1096,7 @@ namespace UnityEngine.Rendering.Universal
             m_OffscreenUICoverPrepass?.Dispose();
             m_DrawOffscreenUIPass?.Dispose();
             m_DrawOverlayUIPass?.Dispose();
-            m_PostProcessPassRenderGraph?.Cleanup();
+            m_PostProcess?.Dispose();
             m_ColorGradingLutPassRenderGraph?.Cleanup();
 
             m_RenderGraphCameraColorHandles[0]?.Release();
@@ -1043,6 +1108,7 @@ namespace UnityEngine.Rendering.Universal
 
             Light2DManager.Dispose();
             Light2DLookupTexture.Release();
+            LensFlareCommonSRP.Dispose();
 
             CoreUtils.Destroy(m_BlitMaterial);
             CoreUtils.Destroy(m_BlitHDRMaterial);
@@ -1064,6 +1130,17 @@ namespace UnityEngine.Rendering.Universal
             get => !IsGLESDevice();
         }
 
-        internal override bool supportsNativeRenderPassRendergraphCompiler => true;
+        internal static bool IsSceneViewOrPreviewLightingActive(UniversalCameraData cameraData)
+        {
+            DebugHandler debugHandler = ScriptableRenderPass.GetActiveDebugHandler(cameraData);
+            var isLightingActive = debugHandler?.IsLightingActive ?? true;
+
+#if UNITY_EDITOR
+            if (cameraData.isSceneViewCamera && UnityEditor.SceneView.currentDrawingSceneView != null)
+                isLightingActive &= UnityEditor.SceneView.currentDrawingSceneView.sceneLighting;
+#endif
+
+            return isLightingActive;
+        }
     }
 }

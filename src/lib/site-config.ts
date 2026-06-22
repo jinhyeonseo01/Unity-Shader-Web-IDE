@@ -94,7 +94,6 @@ type QuickLinkLabelKey = Extract<
   | "quicklink.home"
   | "quicklink.webIde"
   | "quicklink.quickStart"
-  | "quicklink.roadmap"
 >;
 
 export type QuickLink = {
@@ -109,9 +108,8 @@ type QuickLinkDefinition = {
 
 const QUICK_LINK_DEFINITIONS: QuickLinkDefinition[] = [
   { labelKey: "quicklink.home", href: "/" },
-  { labelKey: "quicklink.webIde", href: "/ide/" },
+  { labelKey: "quicklink.webIde", href: "/" },
   { labelKey: "quicklink.quickStart", href: "/00-getting-started" },
-  { labelKey: "quicklink.roadmap", href: "/00-roadmap" },
 ];
 
 export const QUICK_LINKS: QuickLink[] = QUICK_LINK_DEFINITIONS.map((item) => ({

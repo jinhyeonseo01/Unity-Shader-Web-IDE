@@ -35,28 +35,28 @@ export const IDE_EMBED_END_LINE_QUERY_PARAM = "endLine";
 // Keep IDE top-nav routing in one place so every locale/page stays in sync.
 export const IDE_PAGE_ROUTES: IdePageRouteMap = {
   ko: {
-    code: "/ide/",
+    code: "/",
     edit: "/ide/workspaces/",
     index: "/ide/index/",
     graph: "/ide/graph/",
     docs: "/ide/docs/",
   },
   en: {
-    code: "/en/ide/",
+    code: "/en/",
     edit: "/en/ide/workspaces/",
     index: "/en/ide/index/",
     graph: "/en/ide/graph/",
     docs: "/en/ide/docs/",
   },
   zh: {
-    code: "/zh/ide/",
+    code: "/zh/",
     edit: "/zh/ide/workspaces/",
     index: "/zh/ide/index/",
     graph: "/zh/ide/graph/",
     docs: "/zh/ide/docs/",
   },
   ja: {
-    code: "/ja/ide/",
+    code: "/ja/",
     edit: "/ja/ide/workspaces/",
     index: "/ja/ide/index/",
     graph: "/ja/ide/graph/",

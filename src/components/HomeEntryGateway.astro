@@ -1,5 +1,5 @@
 ---
-import { withLocalePrefix, type Locale } from "../lib/i18n";
+import type { Locale } from "../lib/i18n";
 import { getIdePageRoute, type IdeLocale } from "../lib/ide-page-config";
 import {
   GITHUB_PROFILE_URL,
@@ -45,7 +45,6 @@ const workspacesHref = getIdePageRoute(ideLocale, "edit");
 const indexHref = getIdePageRoute(ideLocale, "index");
 const graphHref = getIdePageRoute(ideLocale, "graph");
 const docsHref = getIdePageRoute(ideLocale, "docs");
-const roadmapHref = withLocalePrefix("/00-roadmap", locale);
 const techBlogHref = getTechBlogUrl(locale);
 
 const formatSerial = (index: number) => String(index + 1).padStart(2, "0");
@@ -65,7 +64,6 @@ const buildSlides = (slides: HomeGatewayRawGallerySlide[]): GallerySlide[] =>
   }));
 
 const rawCopy = getHomeGatewayCopy(locale, {
-  roadmap: roadmapHref,
   ide: ideHref,
   graph: graphHref,
   docs: docsHref,

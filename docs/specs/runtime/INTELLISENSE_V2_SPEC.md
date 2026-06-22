@@ -20,33 +20,43 @@ Non-scope: v1 viewer bootstrap.
 ## 1. Runtime Surfaces
 
 - Korean:
-  - `/ide/` (Shader Viewer, read-only)
+  - `/` (Shader Viewer, read-only code root)
+  - `/ide/` (compatibility entry for Shader Viewer)
   - `/ide/workspaces/` (Workspaces, editable)
   - `/ide/index/` (Schema 4.0 symbol index search)
   - `/ide/graph/` (Schema 4.0 include reference graph)
   - `/ide/docs/` (Documents)
 - English:
-  - `/en/ide/`
+  - `/en/` (Shader Viewer, read-only code root)
+  - `/en/ide/` (compatibility entry)
   - `/en/ide/workspaces/`
   - `/en/ide/index/`
   - `/en/ide/graph/`
   - `/en/ide/docs/`
 - Simplified Chinese:
-  - `/zh/ide/`
+  - `/zh/` (Shader Viewer, read-only code root)
+  - `/zh/ide/` (compatibility entry)
   - `/zh/ide/workspaces/`
   - `/zh/ide/index/`
   - `/zh/ide/graph/`
   - `/zh/ide/docs/`
 - Japanese:
-  - `/ja/ide/`
+  - `/ja/` (Shader Viewer, read-only code root)
+  - `/ja/ide/` (compatibility entry)
   - `/ja/ide/workspaces/`
   - `/ja/ide/index/`
   - `/ja/ide/graph/`
   - `/ja/ide/docs/`
-- `/ide*` is the only public IDE route family.
+- The localized root routes are the canonical public IDE code surfaces; `/ide*` remains the utility/compatibility IDE route family.
 - No legacy viewer-route aliases remain in app route surfaces.
-- `/ide/`, `/en/ide/`, `/zh/ide/`, `/ja/ide/` remain the primary IDE discovery routes and must remain required sitemap targets.
+- `/`, `/en/`, `/zh/`, `/ja/` remain the primary IDE discovery routes and must remain required sitemap targets.
 - `/ide/workspaces|index|graph|docs` (+ locale variants) remain public self-canonical utility pages, and they are also sitemap-eligible public discovery surfaces.
+- `/ide/files/**` is the default-locale shader-file search entry surface:
+  - each route is generated from one `viewer-v2` manifest file entry
+  - the rendered page boots the normal IDE code workbench and auto-opens that file tab through `data-file-id` plus `data-initial-auto-open="true"`
+  - browser startup may normalize the visible URL to `/?file=<manifest fileId>` so runtime sharing/history uses the existing deep-link contract after the crawlable entry page has loaded
+  - the same HTML also includes the complete file source in a crawlable `<pre><code>` block so external search engines can index file contents without relying on client-side Monaco state
+  - file pages remain outside Pagefind by using the IDE `data-pagefind-ignore="all"` shell; this does not affect external crawlers
 - The code route stays the dominant app/discovery surface; utility routes should keep lighter search priority and lighter structured-data shape than the code route.
 - Local runtime verification for `/ide*` must use `http://localhost[:port]/...` in the current Windows environment:
   - supported local Astro command flow remains `pnpm dev`, `pnpm build`, `pnpm check`, `pnpm preview`
@@ -711,6 +721,14 @@ Additional internal notification payload contracts:
 - `Localize To Workspace` from a read-only viewer file must create a mirrored `Assets/Localized/...` workspace file, switch to the Workspaces route on the same host, and keep that localized file active in `Edit` mode.
 - Code-route export downloads the current file bytes, Workspaces export downloads a ZIP assembled from the current virtual workspace file set, and the Graph page keeps export disabled instead of reusing the last editor model's file bytes implicitly.
 - Workbench page navigation, Copy Link restore, and route/share transitions must derive URLs from `window.location.origin` / the current host; local runtime validation on `localhost` must not jump to the canonical production origin.
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+=======
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 - The main toolbar now renders `Copy Embed` immediately to the right of `Copy Link`.
 - `Copy Embed` copies a ready-to-paste `<iframe>` snippet instead of a raw URL:
   - default snippet contract: `width:100%`, `border:0`, `title="Unity Web Shader IDE Embed"`, and `display:block`
@@ -726,7 +744,15 @@ Additional internal notification payload contracts:
   - `startLine=<positive int>` (optional, meaningful with `embed=code`)
   - `endLine=<positive int>` (optional, meaningful with `embed=code`)
 - `embed=code` is meaningful only on code/editor surfaces:
+<<<<<<< Updated upstream
   - `/ide`, `/ide/workspaces`, and locale variants must normalize embed intent before bootstrap and expose it through root datasets (`data-svv2-embed-surface`, `data-svv2-embed-mode`) so iframe entry never flashes the full IDE chrome before the code-only shell applies
+=======
+<<<<<<< HEAD
+  - `/`, `/ide`, `/ide/workspaces`, and locale variants must normalize embed intent before bootstrap and expose it through root datasets (`data-svv2-embed-surface`, `data-svv2-embed-mode`) so iframe entry never flashes the full IDE chrome before the code-only shell applies
+=======
+  - `/ide`, `/ide/workspaces`, and locale variants must normalize embed intent before bootstrap and expose it through root datasets (`data-svv2-embed-surface`, `data-svv2-embed-mode`) so iframe entry never flashes the full IDE chrome before the code-only shell applies
+>>>>>>> main
+>>>>>>> Stashed changes
   - explicit `embed=code` / `embedMode=...` requests must be replayed from `window.location.search` in a tiny pre-bootstrap inline step, because the public routes are statically rendered and cannot rely on request-time SSR query handling alone
   - code/edit routes opened inside an iframe without explicit embed params may auto-promote themselves to that same readonly code-only shell before bootstrap; this fallback must not override an already explicit `embed=code` request
   - `/ide/index`, `/ide/graph`, `/ide/docs` (+ locale variants) ignore `embed=code` and stay ordinary non-embed pages
@@ -734,7 +760,15 @@ Additional internal notification payload contracts:
   - if `startLine` and `endLine` are both present under `embed=code`, the Monaco surface must clamp them to the current model and render only that visible line span by hiding lines outside the requested range
   - without a non-empty editor selection, `Copy Embed` may omit `startLine` / `endLine` and keep the broader file-level embed behavior
 - `embedMode=editable` is only honored on `/ide/workspaces`:
+<<<<<<< Updated upstream
   - `/ide/` remains read-only even when `embedMode=editable` is requested manually
+=======
+<<<<<<< HEAD
+  - `/` and `/ide/` remain read-only even when `embedMode=editable` is requested manually
+=======
+  - `/ide/` remains read-only even when `embedMode=editable` is requested manually
+>>>>>>> main
+>>>>>>> Stashed changes
   - iframe auto-promotion without explicit query still defaults to readonly on both code and workspaces routes
   - copied embed snippets still default to readonly on both routes; editable is a public override, not a separate toolbar toggle
 - Workspaces embed shares reuse the existing compressed `svws` workspace payload and active-file restoration path; no server-side short-link or persisted share registry is part of the contract.
@@ -747,20 +781,27 @@ Additional internal notification payload contracts:
 - That code-only embed shell contract must still hold under the generic mobile breakpoint:
   - narrower iframe widths (for example `800px`) must keep the shell/workbench as one filling row
   - hidden files/outline mobile rows must not collapse the code plane to a few pixels
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+>>>>>>> Stashed changes
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 - Main thread should reapply the latest known diagnostics markers on hydration/mode transitions and rely on worker `publishDiagnostics` updates instead of sequentially refetching every open file.
 - Workspace bridge settings must affect diagnostics through that same worker-owned path; if a workspace `.hlsl` file is interpreted under a workspace `.shader` host bridge, diagnostics must follow the same overlay/preprocess truth seen by semantic highlighting and interactive queries.
 - Index (`/ide/index`, `/en/ide/index`, `/zh/ide/index`, `/ja/ide/index`) renders a searchable symbol index backed by hydrated schema 4.0 project symbols.
 - Index search supports kind filtering and should navigate selected symbol locations into Shader Viewer (`code`) page with file/line/col sync.
 - Graph (`/ide/graph`, `/en/ide/graph`, `/zh/ide/graph`, `/ja/ide/graph`) renders the reference graph runtime in IDE workbench and uses schema 4.0 manifest include graph data.
 - Graph host/runtime event contract is centralized in `src/scripts/shader-viewer-v2/graph/events.ts` (`shader-refgraph:set-root`) to keep bootstrap and graph runtime in sync.
-- Graph node file-link action in IDE host must navigate to the canonical IDE code route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `file` query for the selected node file.
+- Graph node file-link action in IDE host must navigate to the canonical IDE code route (`/`, `/en/`, `/zh/`, `/ja/`) with `file` query for the selected node file.
 - Workbench page-id alias parsing (`viewer/workspaces/symbol-index/reference-graph/documents`) is centralized in `state/workbench-state.ts` and reused by bootstrap/share-link flows.
 - Graph page applies focus layout mode so include-graph canvas can use full main width while side file/outline panels are hidden.
 - Main workbench grid keeps fixed row ownership (`toolbar`, `tabs`, `workbench`, `footer`) even when page-specific rows are hidden.
 - The row ownership invariant is enforced by explicit CSS grid areas on `.shader-viewer-v2-main` to avoid auto-placement drift when hidden rows exist.
 - Workbench page surface mode is resolved centrally (`resolveViewerV2WorkbenchPageMode`) and mirrored to `data-svv2-page-mode` on `.shader-viewer-v2-main` and `.shader-viewer-v2-shell`.
 - Non-code surfaces (`index/graph/docs`) must collapse the tabs grid row explicitly (`auto 0 minmax(0,1fr) auto`) instead of relying on `hidden` auto-placement behavior.
-- Shader Viewer (`/ide`) opens with a dedicated Quick Start tab selected by default.
+- Shader Viewer (`/`, with `/ide` compatibility) opens with a dedicated Quick Start tab selected by default.
 - Quick Start is a tab surface (`# 시작하기`/`# Getting Started`) with representative `.shader`/`.hlsl`/`.compute` file actions.
 - Quick Start may additionally expose domain-focused categories (for example Fullscreen/PostProcessing, UI/2D, Legacy CG/CGINC) when matching files exist in the loaded manifest.
 - Quick Start HLSL picks should prioritize frequently reused pass-entry files (for example `ShadowCasterPass`, `DepthOnly/DepthNormals`, `SSAO`) before generic shader-library files.
@@ -835,7 +876,7 @@ Additional internal notification payload contracts:
 - IDE route HTML meta description (`description`) should include the literal keyword `intellisense`.
 - IDE route HTML should publish social preview image metadata (`og:image`, `twitter:image`) using shared site OG asset (`/images/ogImage.jpg`) and `twitter:card=summary_large_image`; file asset URLs must not append a trailing slash.
 - IDE route HTML shell should expose a `<noscript>` fallback summary for non-JS crawlers/basic browsers, including representative URP/Core shader file IDs and route links (`code/workspaces/index/graph/docs`).
-- IDE code route (`/ide/` + locale variants) should publish `WebApplication` structured data and act as the canonical product surface for crawler discovery.
+- IDE code route (`/`, `/en/`, `/zh/`, `/ja/`) should publish `WebApplication` structured data and act as the canonical product surface for crawler discovery.
 - IDE secondary routes (`workspaces/index/graph/docs`) should publish lighter `WebPage`-level structured data plus breadcrumb context, not compete with the code route as equivalent app surfaces.
 - Workspaces extends project symbols with virtual files; built-in viewer symbols remain available.
 - Root virtual folder name is `Assets`.
@@ -900,9 +941,13 @@ Additional internal notification payload contracts:
   - a single hidden `h1` using the route SEO title
   - short summary text and feature bullets for the active route
   - representative URP/Core shader file IDs rendered as static text in the server HTML shell, not only inside `<noscript>`
-  - crawlable related links split between support links (`home`, `quick start`, `roadmap`) and IDE subpage links
+  - crawlable related links split between support links (`home`, `quick start`) and IDE subpage links
   - the scaffold should stay crawler-visible in raw HTML while remaining outside assistive-tech reading order via `aria-hidden="true"`
   - `application/ld+json` describing the IDE as a `WebApplication` plus localized breadcrumb data
+- Shader-file SEO entry pages additionally include:
+  - `SoftwareSourceCode` structured data
+  - `data-ide-file-source-index` / `data-ide-file-source-code` markers around the server-rendered source block
+  - a canonical URL matching the `/ide/files/**` path, not a query-string `/ide/?file=...` URL
 
 ## 9.1 Index Page Flow
 
@@ -1142,6 +1187,7 @@ Lexical presentation is still the baseline, but semantic highlighting, diagnosti
 7. Interactive read responses must be dropped when request generation, project config epoch, model version, or model-uri-to-file mapping no longer match the in-flight request snapshot.
 8. File metadata must not imply navigable public generated-code pages; use `displayPath` for IDE display/search only.
 9. Diagnostics refresh may republish dependent/config-triggered files asynchronously, but the currently opened/edited file must publish a fresh snapshot immediately after synchronous parse/update completes.
+10. Generated `/ide/files/**` pages are the only public file-level route surface; they must open the IDE with the matching tab selected and keep the source code indexable in SSR HTML.
 
 ## 12. Generation/Validation Entry Points
 

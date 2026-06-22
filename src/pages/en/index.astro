@@ -1,20 +1,5 @@
 ---
-import HomeLayout from "../../layouts/HomeLayout.astro";
-import { getHomeSeoDescription, getHomeSeoTitle } from "../../lib/site-config";
-import HomeEntryGateway from "../../components/HomeEntryGateway.astro";
-
-const locale = "en";
-const title = getHomeSeoTitle(locale);
-const description = getHomeSeoDescription(locale);
-const localizedContentAvailable = true;
+import IdePage from "../../components/IdePage.astro";
 ---
 
-<HomeLayout
-  title={title}
-  description={description}
-  currentRoute="/en/"
-  locale={locale}
-  localizedContentAvailable={localizedContentAvailable}
->
-  <HomeEntryGateway locale={locale} />
-</HomeLayout>
+<IdePage locale="en" workbenchPage="code" />

@@ -1,13 +1,13 @@
 {
   "name": "com.unity.render-pipelines.universal",
   "description": "The Universal Render Pipeline (URP) is a prebuilt Scriptable Render Pipeline, made by Unity. URP provides artist-friendly workflows that let you quickly and easily create optimized graphics across a range of platforms, from mobile to high-end consoles and PCs.",
-  "version": "17.3.0",
-  "unity": "6000.3",
+  "version": "17.5.0",
+  "unity": "6000.5",
   "displayName": "Universal Render Pipeline",
   "dependencies": {
-    "com.unity.render-pipelines.core": "17.3.0",
-    "com.unity.shadergraph": "17.3.0",
-    "com.unity.render-pipelines.universal-config": "17.0.3"
+    "com.unity.render-pipelines.core": "17.5.0",
+    "com.unity.shadergraph": "17.5.0",
+    "com.unity.render-pipelines.universal-config": "17.5.0"
   },
   "keywords": [
     "graphics",
@@ -38,5 +38,5 @@
       ]
     }
   ],
-  "_fingerprint": "a6e30d1f59f5364f0f32d5b542626a3743ae75b6"
+  "_fingerprint": "0c18adc4ff89fe2117c694eb93a4c78b2019403a"
 }

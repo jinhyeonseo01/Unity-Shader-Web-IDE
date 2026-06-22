@@ -42,7 +42,6 @@ namespace UnityEditor.Rendering.Universal
 
             public bool IsHDRDisplaySupportEnabled { get; set; }
             public bool IsHDRShaderVariantValid { get; set; }
-            public bool IsRenderCompatibilityMode { get; set; }
 
             public bool IsShaderFeatureEnabled(ShaderFeatures feature);
 
@@ -80,7 +79,6 @@ namespace UnityEditor.Rendering.Universal
             public PassIdentifier passIdentifier { get => passData.pass; set {} }
             public bool IsHDRDisplaySupportEnabled { get; set; }
             public bool IsHDRShaderVariantValid { get => HDROutputUtils.IsShaderVariantValid(variantData.shaderKeywordSet, PlayerSettings.allowHDRDisplaySupport); set { } }
-            public bool IsRenderCompatibilityMode { get; set; }
 
             public bool IsKeywordEnabled(LocalKeyword keyword)
             {
@@ -118,6 +116,7 @@ namespace UnityEditor.Rendering.Universal
         Shader m_StencilDeferred = Shader.Find("Hidden/Universal Render Pipeline/StencilDeferred");
         Shader m_ClusterDeferred = Shader.Find("Hidden/Universal Render Pipeline/ClusterDeferred");
         Shader m_UberPostShader = Shader.Find("Hidden/Universal Render Pipeline/UberPost");
+        Shader m_FinalPostShader = Shader.Find("Hidden/Universal Render Pipeline/FinalPost");
         Shader m_HDROutputBlitShader = Shader.Find("Hidden/Universal/BlitHDROverlay");
         Shader m_DataDrivenLensFlareShader = Shader.Find("Hidden/Universal Render Pipeline/LensFlareDataDriven");
         Shader m_ScreenSpaceLensFlareShader = Shader.Find("Hidden/Universal Render Pipeline/LensFlareScreenSpace");
@@ -128,6 +127,7 @@ namespace UnityEditor.Rendering.Universal
         // Pass names
         public static readonly string kPassNameUniversal2D = "Universal2D";
         public static readonly string kPassNameGBuffer = "GBuffer";
+        public static readonly string kPassNameUnlit = "Unlit";
         public static readonly string kPassNameForwardLit = "ForwardLit";
         public static readonly string kPassNameDepthNormals = "DepthNormals";
         public static readonly string kPassNameXRMotionVectors = "XRMotionVectors";
@@ -198,6 +198,7 @@ namespace UnityEditor.Rendering.Universal
         LocalKeyword m_Instancing;
         LocalKeyword m_DotsInstancing;
         LocalKeyword m_ProceduralInstancing;
+        LocalKeyword m_PointSampling;
 
         private LocalKeyword TryGetLocalKeyword(Shader shader, string name)
         {
@@ -269,6 +270,7 @@ namespace UnityEditor.Rendering.Universal
             m_FilmGrain = TryGetLocalKeyword(shader, ShaderKeywordStrings.FilmGrain);
             m_SHPerVertex = TryGetLocalKeyword(shader, ShaderKeywordStrings.EVALUATE_SH_VERTEX);
             m_SHMixed = TryGetLocalKeyword(shader, ShaderKeywordStrings.EVALUATE_SH_MIXED);
+            m_PointSampling = TryGetLocalKeyword(shader, ShaderKeywordStrings.PointSampling);
 
             m_Instancing = TryGetLocalKeyword(shader, "INSTANCING_ON");
             m_DotsInstancing = TryGetLocalKeyword(shader, "DOTS_INSTANCING_ON");
@@ -405,7 +407,6 @@ namespace UnityEditor.Rendering.Universal
 #if SURFACE_CACHE
             if (strippingData.PassHasKeyword(m_ScreenSpaceIrradiance))
             {
-                bool useScreenSpaceIrradiance = strippingData.IsShaderFeatureEnabled(ShaderFeatures.SurfaceCache);
                 return !strippingData.IsShaderFeatureEnabled(ShaderFeatures.SurfaceCache) && strippingData.IsKeywordEnabled(m_ScreenSpaceIrradiance);
             }
             return false;
@@ -732,7 +733,7 @@ namespace UnityEditor.Rendering.Universal
                     if (stripTool.StripMultiCompile(m_WriteRenderingLayers, ShaderFeatures.DepthNormalPassRenderingLayers))
                         return true;
                 }
-                if (strippingData.passName == kPassNameForwardLit)
+                if (strippingData.passName == kPassNameForwardLit || strippingData.passName == kPassNameUnlit)
                 {
                     if (stripTool.StripMultiCompile(m_WriteRenderingLayers, ShaderFeatures.OpaqueWriteRenderingLayers))
                         return true;
@@ -813,16 +814,20 @@ namespace UnityEditor.Rendering.Universal
                 if (strippingData.IsKeywordEnabled(m_Instancing) || strippingData.IsKeywordEnabled(m_DotsInstancing)|| strippingData.IsKeywordEnabled(m_ProceduralInstancing))
                     return false; // Currently we don't support stencil-based fade with GPU instancing.
 
-                // native render pass is not supported for now.
-                if (strippingData.IsRenderCompatibilityMode)
-                    return false;
-
                 // We can't strip the variations of the passes which may not have stencils.
                 // Stencil's availability in motion vector pass depends on platforms + graphics API.
-                return (strippingData.passType != PassType.ShadowCaster) && (strippingData.passType != PassType.MotionVectors);
+                return strippingData.passType != PassType.ShadowCaster && strippingData.passType != PassType.MotionVectors;
             }
-            else
-                return !strippingData.IsShaderFeatureEnabled(ShaderFeatures.LODCrossFade);
+
+            return !strippingData.IsShaderFeatureEnabled(ShaderFeatures.LODCrossFade);
+        }
+
+        internal bool StripUnusedFeatures_PointSamplingUpsampling(ref IShaderScriptableStrippingData strippingData, ref ShaderStripTool<ShaderFeatures> stripTool)
+        {
+            if (strippingData.shader != m_UberPostShader && strippingData.shader != m_FinalPostShader)
+                return false;
+
+            return stripTool.StripMultiCompile(m_PointSampling, ShaderFeatures.PointSamplingUpsampling);
         }
 
         internal bool StripUnusedFeatures(ref IShaderScriptableStrippingData strippingData)
@@ -933,6 +938,9 @@ namespace UnityEditor.Rendering.Universal
                 return true;
 
             if (StripUnusedFeatures_XRMotionVector(ref strippingData))
+                return true;
+
+            if (StripUnusedFeatures_PointSamplingUpsampling(ref strippingData, ref stripTool))
                 return true;
 
             return false;
@@ -1237,12 +1245,6 @@ namespace UnityEditor.Rendering.Universal
                 stripUnusedPostProcessingVariants = ShaderBuildPreprocessor.s_StripUnusedPostProcessingVariants,
                 stripUnusedXRVariants = ShaderBuildPreprocessor.s_StripXRVariants,
                 IsHDRDisplaySupportEnabled = PlayerSettings.allowHDRDisplaySupport,
-                IsRenderCompatibilityMode =
-#if URP_COMPATIBILITY_MODE
-                    GraphicsSettings.TryGetRenderPipelineSettings<RenderGraphSettings>(out var renderGraphSettings) && renderGraphSettings.enableRenderCompatibilityMode,
-#else
-                    false,
-#endif
                 shader = shader,
                 passData = passData,
                 variantData = variantData

@@ -1,0 +1,40 @@
+export const IDE_FILE_ROUTE_PREFIX = "/ide/files/";
+
+function normalizeFileIdSegments(fileId) {
+  const normalized = String(fileId || "").trim().replace(/\\/g, "/");
+  if (!normalized) return [];
+
+  const scopeMatch = /^<([^>]+)>\/(.+)$/.exec(normalized);
+  if (scopeMatch) {
+    return [
+      scopeMatch[1].toLowerCase(),
+      ...scopeMatch[2].split("/"),
+    ].filter(Boolean);
+  }
+
+  return normalized
+    .replace(/[<>]/g, "")
+    .split("/")
+    .filter(Boolean);
+}
+
+function encodeRouteSegment(segment) {
+  return encodeURIComponent(segment).replace(/%2F/gi, "/");
+}
+
+export function getIdeFileRouteSlug(fileId) {
+  return normalizeFileIdSegments(fileId).join("/");
+}
+
+export function toIdeFileRoutePath(fileId) {
+  const segments = normalizeFileIdSegments(fileId);
+  if (segments.length === 0) {
+    return IDE_FILE_ROUTE_PREFIX;
+  }
+  return `${IDE_FILE_ROUTE_PREFIX}${segments.map(encodeRouteSegment).join("/")}/`;
+}
+
+export function isIdeFileRoutePath(pathname) {
+  const normalized = String(pathname || "").trim().replace(/\\/g, "/");
+  return normalized === IDE_FILE_ROUTE_PREFIX || normalized.startsWith(IDE_FILE_ROUTE_PREFIX);
+}

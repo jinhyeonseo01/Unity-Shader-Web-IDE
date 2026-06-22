@@ -1,5 +1,31 @@
 # DECISIONS
 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+=======
+## 2026-06-22 - Shader-file search entries boot the IDE and carry crawlable source HTML
+
+- Status: Accepted
+- Context: the site is now IDE-first, and external search results for individual Unity shader files should not land on a separate static code page that feels disconnected from the product. At the same time, crawlers need real server-rendered source text rather than client-only Monaco state.
+- Decision:
+  - promote localized roots (`/`, `/en/`, `/zh/`, `/ja/`) to the canonical IDE code surfaces
+  - keep `/ide*` as the utility/compatibility IDE route family
+  - generate default-locale file-level entry pages under `/ide/files/**` from the `viewer-v2` manifest
+  - render the normal IDE shell on those pages and auto-open the matching tab via `data-file-id` plus `data-initial-auto-open="true"`
+  - include the complete source in server-rendered `<pre><code>` HTML with `SoftwareSourceCode` structured data for external indexing
+  - keep those pages out of Pagefind with `data-pagefind-ignore="all"` so internal search does not ingest hundreds of large source pages
+  - remove roadmap-oriented links from the primary home/IDE support surfaces so the visible path is IDE, file search, Index/Graph/Documents, and Workspaces
+  - once the client IDE boots from a file entry, normalize the visible runtime URL to `/?file=<manifest fileId>` and prefer that entry file over restored tabs
+- Consequences:
+  - Google-facing file URLs can be indexed by file contents while users still arrive in the live IDE with the selected file tab open
+  - `/?file=...` becomes the default runtime/share deep-link shape, while canonical searchable file URLs remain path-based `/ide/files/**`
+  - SEO validation must compare sitemap output against current manifest files and assert both IDE auto-open markers and crawlable source blocks
+
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 ## 2026-03-23 - IDE embeds are code-only, readonly-by-default, and only `/ide/workspaces` may opt into editable mode
 
 - Status: Accepted
@@ -160,6 +186,13 @@
   - the forward starter stays simpler and more reviewable because specialized passes no longer accumulate there by default
   - workspace docs, localized template labels, and runtime specs must keep that starter split explicit as the supported contract
 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+>>>>>>> Stashed changes
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 ## 2026-03-14 - Clean deploys must rebuild viewer-v2 from flat bootstrap payloads, not from previously published build subtrees
 
 - Status: Accepted

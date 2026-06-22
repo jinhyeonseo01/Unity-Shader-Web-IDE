@@ -72,12 +72,32 @@ Startup restore rules:
   - `startLine` / `endLine`
   - workspace share payload
   - explicit help-doc query
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+=======
+- Generated shader-file entry routes (`/ide/files/**`) act like an explicit location when their root dataset carries:
+  - `data-file-id="<manifest fileId>"`
+  - `data-initial-auto-open="true"`
+  - this preserves normal `/` Quick Start fallback while letting search-result entry boot the IDE with the matching file tab already open
+  - during client startup, the route may normalize to the canonical runtime URL shape `/?file=<manifest fileId>`; the file-route dataset target must win over restored tabs, while an explicit valid `?file=` query wins over the dataset target
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 - Embed restore rules are still page-owned, not query-owned:
   - code/edit routes opened inside an iframe without explicit embed params still auto-enter readonly code-only embed
   - `embed=code` is ignored on route-owned `index` / `graph` / `docs`
   - `embedMode=editable` only survives on route-owned `edit`
   - copied embeds default back to readonly even on Workspaces
   - when both `startLine` and `endLine` exist under `embed=code`, startup preserves that range as part of the active embed state instead of letting recent-history/session restore replace it
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+>>>>>>> Stashed changes
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 - Graph recent history is seeded independently of that current-page decision:
   - graph root
   - graph overlay settings snapshot

@@ -38,6 +38,19 @@ interface Props {
   seoTitle: string;
   seoDescription: string;
   initialEditable?: boolean;
+  canonicalPath?: string;
+  initialFileId?: string | null;
+  initialFileAutoOpen?: boolean;
+  shaderFileSeo?: {
+    fileId: string;
+    displayPath: string;
+    language: string;
+    lineCount: number;
+    symbolCount: number;
+    includesCount: number;
+    source: string;
+    routePath: string;
+  } | null;
 }
 
 type IdeSeoScaffoldText = {
@@ -45,7 +58,6 @@ type IdeSeoScaffoldText = {
   internalLinksLabel: string;
   homeLabel: string;
   quickStartLabel: string;
-  roadmapLabel: string;
   browserRequirements: string;
   summaryLead: string;
   featuresHeading: string;
@@ -61,6 +73,10 @@ const {
   seoTitle,
   seoDescription,
   initialEditable = false,
+  canonicalPath: canonicalPathProp,
+  initialFileId: initialFileIdProp = null,
+  initialFileAutoOpen = false,
+  shaderFileSeo = null,
 } = Astro.props as Props;
 
 let viewerVersion: string | null = null;
@@ -75,14 +91,17 @@ const effectiveInitialEditable = embedState.surface === "code"
   : initialEditable;
 const helpCatalog = await getViewerHelpCatalog(locale as ViewerHelpLocale);
 const helpCatalogJson = serializeJsonForScript(helpCatalog);
-const canonicalPath = getIdePageRoute(locale, workbenchPage);
+const canonicalPath = canonicalPathProp || getIdePageRoute(locale, workbenchPage);
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");
-const alternateUrls = IDE_LOCALE_ORDER.map((altLocale) => ({
-  locale: altLocale,
-  href: toAbsoluteSeoUrl(getIdePageRoute(altLocale, workbenchPage), Astro.site, Astro.url, "route"),
-}));
+const isShaderFileSeoRoute = !!shaderFileSeo;
+const alternateUrls = isShaderFileSeoRoute
+  ? []
+  : IDE_LOCALE_ORDER.map((altLocale) => ({
+      locale: altLocale,
+      href: toAbsoluteSeoUrl(getIdePageRoute(altLocale, workbenchPage), Astro.site, Astro.url, "route"),
+    }));
 const xDefaultUrl = toAbsoluteSeoUrl(
-  getIdePageRoute(IDE_DEFAULT_LOCALE, workbenchPage),
+  isShaderFileSeoRoute ? canonicalPath : getIdePageRoute(IDE_DEFAULT_LOCALE, workbenchPage),
   Astro.site,
   Astro.url,
   "route",
@@ -106,7 +125,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     internalLinksLabel: "IDE 관련 링크",
     homeLabel: "홈",
     quickStartLabel: "빠른 시작",
-    roadmapLabel: "학습 로드맵",
     browserRequirements: "JavaScript와 최신 브라우저가 필요합니다.",
     summaryLead:
       "Unity 6 URP/Core 기본 셰이더 소스를 브라우저에서 읽고, 정의/참조 이동과 인텔리센스, 워크스페이스 편집 흐름까지 함께 탐색할 수 있는 웹 IDE입니다.",
@@ -128,7 +146,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     internalLinksLabel: "Related IDE links",
     homeLabel: "Home",
     quickStartLabel: "Quick Start",
-    roadmapLabel: "Learning Roadmap",
     browserRequirements: "Requires JavaScript and a modern browser.",
     summaryLead:
       "This web IDE is built for reading shipped Unity 6 URP/Core shader sources in the browser while moving through definitions, references, IntelliSense, and workspace editing flows.",
@@ -150,7 +167,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     internalLinksLabel: "IDE 相关链接",
     homeLabel: "首页",
     quickStartLabel: "快速开始",
-    roadmapLabel: "学习路线图",
     browserRequirements: "需要 JavaScript 与现代浏览器。",
     summaryLead:
       "这是一个面向 Unity 6 URP/Core 内置着色器源码阅读的 Web IDE，可在浏览器中结合定义/引用跳转、自动补全与工作区编辑流程一起使用。",
@@ -172,7 +188,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     internalLinksLabel: "IDE 関連リンク",
     homeLabel: "ホーム",
     quickStartLabel: "クイックスタート",
-    roadmapLabel: "学習ロードマップ",
     browserRequirements: "JavaScript と最新ブラウザが必要です。",
     summaryLead:
       "この Web IDE は Unity 6 URP/Core の同梱シェーダーソースをブラウザで読み進めながら、定義/参照ジャンプ、補完、ワークスペース編集まで一緒に辿れるように作られています。",
@@ -195,7 +210,6 @@ const localizedHomePath = withLocalePrefix("/", locale);
 const seoSupportLinks: Array<{ href: string; label: string }> = [
   { href: localizedHomePath, label: seoScaffoldText.homeLabel },
   { href: withLocalePrefix("/00-getting-started", locale), label: seoScaffoldText.quickStartLabel },
-  { href: withLocalePrefix("/00-roadmap", locale), label: seoScaffoldText.roadmapLabel },
 ];
 const noscriptRoutesAbsolute = noscriptRoutes.map((route) => ({
   ...route,
@@ -283,13 +297,33 @@ const ideStructuredData = [
           ]),
     ],
   },
+  ...(shaderFileSeo
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "SoftwareSourceCode",
+          "@id": `${canonicalUrl}#source`,
+          name: `${shaderFileSeo.displayPath} source`,
+          url: canonicalUrl,
+          codeSampleType: "full source",
+          programmingLanguage: shaderFileSeo.language,
+          isAccessibleForFree: true,
+          isPartOf: {
+            "@type": "WebApplication",
+            "@id": `${ideCodeUrl}#webapp`,
+            name: seoScaffoldText.appLabel,
+            url: ideCodeUrl,
+          },
+        },
+      ]
+    : []),
 ];
 const ideStructuredDataJson = serializeJsonForScript(ideStructuredData);
 
 try {
   const context = resolveViewerPageContext();
   viewerVersion = context.versionDir;
-  defaultFileId = context.defaultFileId;
+  defaultFileId = initialFileIdProp || context.defaultFileId;
 } catch (error: unknown) {
   resolveError = error instanceof Error ? error.message : String(error);
 }
@@ -496,6 +530,7 @@ function serializeJsonForScript(value: unknown): string {
           data-route-ja-graph={rootDataset.routeJaGraph}
           data-route-ja-docs={rootDataset.routeJaDocs}
           data-file-id={defaultFileId || undefined}
+          data-initial-auto-open={initialFileAutoOpen ? "true" : undefined}
           data-initial-files-collapsed="false"
           data-initial-outline-collapsed="true"
           data-initial-editable={effectiveInitialEditable ? "true" : "false"}
@@ -508,6 +543,47 @@ function serializeJsonForScript(value: unknown): string {
         <main class="shader-viewer-ide-error-wrap">
           <p class="shader-viewer-error">{resolveError || "Failed to resolve viewer metadata."}</p>
         </main>
+      )
+    }
+
+    {
+      shaderFileSeo && (
+        <section
+          class="shader-file-source-index"
+          data-ide-file-source-index
+          data-ide-file-id={shaderFileSeo.fileId}
+        >
+          <div class="shader-file-source-index__header">
+            <p class="shader-file-source-index__eyebrow">Indexed shader source</p>
+            <h2>{shaderFileSeo.displayPath}</h2>
+            <p>
+              This route opens the Unity Shader Web IDE with this file selected while keeping the
+              complete source available in the server-rendered HTML for external indexing.
+            </p>
+            <dl>
+              <div>
+                <dt>Language</dt>
+                <dd>{shaderFileSeo.language}</dd>
+              </div>
+              <div>
+                <dt>Lines</dt>
+                <dd>{shaderFileSeo.lineCount}</dd>
+              </div>
+              <div>
+                <dt>Symbols</dt>
+                <dd>{shaderFileSeo.symbolCount}</dd>
+              </div>
+              <div>
+                <dt>Includes</dt>
+                <dd>{shaderFileSeo.includesCount}</dd>
+              </div>
+            </dl>
+            <a href={`${getIdePageRoute(locale, "code")}?file=${encodeURIComponent(shaderFileSeo.fileId)}`}>
+              Open this file in the canonical IDE route
+            </a>
+          </div>
+          <pre data-ide-file-source-code><code>{shaderFileSeo.source}</code></pre>
+        </section>
       )
     }
 
@@ -535,5 +611,107 @@ function serializeJsonForScript(value: unknown): string {
         </script>
       )
     }
+    <style>
+      .shader-file-source-index {
+        max-width: min(118rem, calc(100vw - 2rem));
+        margin: 1rem auto 3rem;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 0.75rem;
+        background: #0b1220;
+        color: #dbe7f5;
+        box-shadow: 0 28px 80px -62px rgba(15, 23, 42, 0.75);
+      }
+
+      .shader-file-source-index__header {
+        display: grid;
+        gap: 0.75rem;
+        padding: 1rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+        background: #111827;
+      }
+
+      .shader-file-source-index__eyebrow {
+        margin: 0;
+        color: #93c5fd;
+        font: 700 0.72rem/1.4 var(--font-mono, ui-monospace, monospace);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .shader-file-source-index h2 {
+        margin: 0;
+        overflow-wrap: anywhere;
+        color: #f8fafc;
+        font-size: clamp(1rem, 1.8vw, 1.4rem);
+        line-height: 1.25;
+      }
+
+      .shader-file-source-index p {
+        margin: 0;
+        max-width: 58rem;
+        color: #b6c6d8;
+        font-size: 0.9rem;
+        line-height: 1.7;
+      }
+
+      .shader-file-source-index dl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin: 0;
+      }
+
+      .shader-file-source-index dl div {
+        display: grid;
+        gap: 0.15rem;
+        min-width: 6rem;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        border-radius: 0.55rem;
+        padding: 0.55rem 0.7rem;
+        background: rgba(15, 23, 42, 0.78);
+      }
+
+      .shader-file-source-index dt {
+        color: #8aa0b7;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .shader-file-source-index dd {
+        margin: 0;
+        color: #edf4ff;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 0.82rem;
+      }
+
+      .shader-file-source-index a {
+        width: fit-content;
+        border: 1px solid rgba(96, 165, 250, 0.48);
+        border-radius: 0.55rem;
+        background: rgba(30, 64, 175, 0.32);
+        padding: 0.62rem 0.82rem;
+        color: #dbeafe;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .shader-file-source-index a:hover {
+        border-color: rgba(147, 197, 253, 0.72);
+        background: rgba(37, 99, 235, 0.38);
+      }
+
+      .shader-file-source-index pre {
+        max-height: 76vh;
+        margin: 0;
+        overflow: auto;
+        padding: 1rem;
+        color: #dbeafe;
+        font: 0.82rem/1.62 var(--font-mono, "IBM Plex Mono", Consolas, monospace);
+        tab-size: 2;
+        white-space: pre;
+      }
+    </style>
   </body>
 </html>

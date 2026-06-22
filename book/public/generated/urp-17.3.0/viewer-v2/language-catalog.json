@@ -1,6 +1,18 @@
 {
   "schemaVersion": "1.0",
+<<<<<<< Updated upstream
   "generatedAt": "2026-03-26T18:27:27.461Z",
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+  "generatedAt": "2026-03-19T09:53:48.247Z",
+=======
+  "generatedAt": "2026-06-22T10:04:55.338Z",
+>>>>>>> Stashed changes
+=======
+  "generatedAt": "2026-03-26T18:27:27.461Z",
+>>>>>>> main
+>>>>>>> Stashed changes
   "versionDir": "urp-17.3.0",
   "sources": [
     "URP/Core package scan",
@@ -409,6 +421,7 @@
       "once",
       "only_renderers",
       "pssl_target_output_format",
+      "rendertarget_format_hint",
       "require",
       "shader_feature",
       "shader_feature_local",

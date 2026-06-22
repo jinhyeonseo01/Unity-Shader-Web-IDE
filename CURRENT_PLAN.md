@@ -7,7 +7,23 @@ status: ready
 
 ## Current State
 
+<<<<<<< Updated upstream
 - Public product surface is now authored docs plus `/ide*`.
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+=======
+- Public product surface is now authored docs plus IDE-first localized roots (`/`, `/en/`, `/zh/`, `/ja/`); `/ide*` remains utility/compatibility routing.
+- Shader file search entry is now path-based under `/ide/files/**`:
+  - entries are generated from the current `viewer-v2` manifest file list
+  - each entry renders the normal IDE shell and auto-opens the matching file tab through `data-file-id` plus `data-initial-auto-open="true"`
+  - client startup normalizes file-entry visits to `/?file=<manifest fileId>` and prioritizes that entry file over restored tab state
+  - complete source code is present in server-rendered `<pre><code>` HTML with `SoftwareSourceCode` structured data so external crawlers can index file contents
+  - entries stay out of Pagefind via the IDE `data-pagefind-ignore="all"` shell to avoid bloating local search
+- Roadmap-oriented links are removed from the main home/IDE support surfaces; the visible primary path is IDE, file entry, Index/Graph/Documents, and Workspaces.
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 - IDE code-surface embed support is now part of the public `/ide*` contract:
   - the toolbar now exposes `Copy Embed` immediately to the right of `Copy Link`
   - copied snippets are `<iframe>` HTML, not plain URLs, and default to `embed=code&embedMode=readonly`
@@ -32,6 +48,13 @@ status: ready
   - `INTELLISENSE_V2_SPEC.md` and `INTELLISENSE_RUNTIME_FLOWS.md` document the new query params, readonly default, selection-driven `startLine` / `endLine` range embeds, route-specific editable override, long-workspace soft warning, and SSR no-flash behavior
   - `/ide/docs` overview/workspace help are aligned across `ko/en/ja/zh`
   - `tools/checks/check-ide-workbench-layout.mjs` now guards the new toolbar button, embed range query params, editor range-hiding contract, root dataset attrs, and embed-shell CSS contract
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+>>>>>>> Stashed changes
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 - Public authored docs load through `src/content.config.ts` (`authoredDocs` / `docOverrides`) and render with `astro:content` `render()`.
 - Public authored docs now accept both `.md` and `.mdx` while keeping canonical internal doc identity as `*.md`.
 - `/ide/docs` help loads through the `ideHelpDocs` collection and preloads server-built compiled HTML in the IDE shell.
@@ -54,11 +77,12 @@ status: ready
   - all stay under the `intellisense` help section so `/ide/docs` reads as a smaller sequential guide instead of one long scroll wall.
 - Browser automation byproducts used during docs capture are now explicitly ignored through `.gitignore` (`.playwright-cli/`, `output/playwright/`, `output/chrome-profile/`).
 - `src/lib/markdown.ts` is a headings/TOC adapter only; `gray-matter` remains only for manual tooling under `tools/manual/**`.
-- Search-facing docs/home SEO is now controlled by the shared route policy in `src/lib/seo-route-policy.mjs`:
+- Search-facing docs/home/IDE SEO is now controlled by the shared route policy in `src/lib/seo-route-policy.mjs`:
   - indexable primary surfaces: `/`, `/en/`, Korean docs, English localized docs, and public IDE workbench routes
   - the IDE code route stays the dominant app-discovery surface, while `workspaces/index/graph/docs` now also publish through sitemap as lighter utility pages
+  - generated `/ide/files/**` shader-file routes publish through sitemap as file-level search entries and open the IDE with the selected file tab
   - buildable support surfaces: `/zh/`, `/ja/`, locale-fallback docs, and `book/imported/**` docs render `noindex` and stay out of sitemap output
-  - `/ide` server HTML now carries a stronger crawler-facing summary shell with feature bullets, representative shader file IDs, and grouped support/workbench links without introducing a new public file-route family
+  - `/ide` server HTML now carries a stronger crawler-facing summary shell with feature bullets, representative shader file IDs, and grouped support/workbench links
 - Indexable home/docs routes now emit route-level structured data:
   - home: `WebSite` + `WebPage`
   - docs: `WebPage` + `BreadcrumbList`

@@ -62,9 +62,9 @@ Out of scope:
 
 ### 3.0 Route Shell Ownership
 
-- Localized home routes (`/`, `/en/`, `/zh/`, `/ja/`) render through `src/layouts/HomeLayout.astro`.
+- Localized root routes (`/`, `/en/`, `/zh/`, `/ja/`) render the IDE code surface through `src/layouts/IdeLayout.astro`.
 - Public authored doc routes render through `src/layouts/DocsLayout.astro`.
-- The home layout and docs layout must stay aligned on:
+- The IDE layout and docs layout must stay aligned on:
   - shared SEO route policy
   - alternate-locale/canonical metadata
   - Pagefind marker contract
@@ -117,20 +117,23 @@ Project-specific shared transforms stay in repo-local plugins:
 - Output path:
   - `dist/pagefind/**`
 - Indexed surfaces:
-  - `/`
-  - `/en/`
-  - indexable public docs/home routes
+  - indexable public docs routes
 - Excluded surfaces:
-  - all `/ide*`
+  - IDE app shells, localized IDE roots, and generated shader-file entry pages under `/ide*`
   - current `noindex` docs/home surfaces
   - support locales and imported-note routes already excluded by route policy
 
 Marker contract:
 
-- indexable public docs/home:
-  - `data-pagefind-body` emitted by `HomeLayout.astro` or `DocsLayout.astro` depending on route kind
+- indexable public docs:
+  - `data-pagefind-body` emitted by `DocsLayout.astro`
 - excluded surfaces:
   - `data-pagefind-ignore="all"`
+
+External search note:
+
+- Generated `/ide/files/**` pages are still sitemap-eligible and externally indexable.
+- They intentionally keep `data-pagefind-ignore="all"` so Pagefind does not index hundreds of large source-code pages, while the server-rendered `<pre><code>` source remains available to web crawlers.
 
 This tranche adds only index generation, not search UI.
 
@@ -183,7 +186,7 @@ This tranche adds only index generation, not search UI.
 - `/ide/docs` remains markdown-authored and precompiled; no MDX support is promised there yet.
 - Shared markdown feature behavior must not diverge again between public docs and IDE help.
 - Code-block renderer changes must not affect Monaco/editor/runtime highlighting.
-- Search indexing must not pull `/ide*` or other `noindex` support surfaces into Pagefind.
+- Search indexing must not pull IDE app shells, generated shader-file pages, or other `noindex` support surfaces into Pagefind.
 
 ## 8. Validation
 
@@ -202,3 +205,4 @@ Minimum validation after docs-pipeline changes:
 - `dist/pagefind/**` exists
 - indexable docs/home routes carry `data-pagefind-body`
 - excluded routes carry `data-pagefind-ignore="all"`
+- sitemap-backed `/ide/files/**` routes carry crawlable source HTML plus IDE auto-open markers

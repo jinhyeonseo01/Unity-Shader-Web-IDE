@@ -12,7 +12,7 @@ description: Unity 6와 URP 기반 셰이더 구조를 분석하고, 애니메�
 
 ## 읽는 방법
 
-- 처음부터 따라가려면: `book/00-roadmap.md`
+- 먼저 열어보려면: `/`에서 실제 URP/Core shader 파일을 엽니다. (`/ide/`는 호환 진입 경로입니다.)
 - 바로 실습하며 따라가려면: `book/00-getting-started.md`
 - 필요한 챕터만 찾아보려면: `book/13-reference-cheatsheet.md`
 - IDE 데이터 갱신(권장): `pnpm gen:all`
@@ -44,7 +44,7 @@ AI/코딩 에이전트가 명세를 한 번에 찾을 수 있도록 루트 인�
 공개 product surface는 두 축입니다.
 
 1. Authored docs
-2. IDE route family(`/ide/`, `/ide/workspaces/`, `/ide/index/`, `/ide/graph/`, `/ide/docs/`, locale variants 포함)
+2. IDE-first root route family(`/`, `/en/`, `/zh/`, `/ja/`)와 IDE utility routes(`/ide/workspaces/`, `/ide/index/`, `/ide/graph/`, `/ide/docs/`, locale variants 포함)
 
 IDE에서 자주 쓰는 탭:
 
@@ -95,7 +95,6 @@ pnpm dev
 ## 목차
 
 - `book/00-getting-started.md` — 빠른 시작(실습 루틴 + RenderGraph Viewer)
-- `book/00-roadmap.md` — 공부 순서 가이드(학습 로드맵)
 - `book/01-introduction.md` — 큰그림: 유니티 렌더링 파이프라인과 SRP
 - `book/02-srp-frame-loop-and-dataflow.md` — 프레임 루프/데이터 흐름/CPU↔GPU 모델
 - `book/03-urp-architecture.md` — URP 아키텍처(Asset/Renderer/Feature/Pass)

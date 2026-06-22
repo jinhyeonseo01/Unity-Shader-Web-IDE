@@ -80,10 +80,8 @@ const websiteId = `${localizedHomeUrl}#website`;
 const ideHref = getIdePageRoute(ideLocale, "code");
 const docsHref = getIdePageRoute(ideLocale, "docs");
 const workspacesHref = getIdePageRoute(ideLocale, "edit");
-const roadmapHref = withLocalePrefix("/00-roadmap", locale);
 const topLinks = [
   { label: homeText.openIdeLabel, href: ideHref, emphasis: true },
-  { label: homeText.learningTrackLabel, href: roadmapHref, emphasis: false },
   { label: homeText.docsLabel, href: docsHref, emphasis: false },
 ];
 const homeStructuredData = routeSeoPolicy.indexable

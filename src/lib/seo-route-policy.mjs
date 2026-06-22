@@ -6,34 +6,38 @@ import {
   stripDocSourceExtension,
   toCanonicalDocRelativePath,
 } from "./doc-source-path.mjs";
+import {
+  IDE_FILE_ROUTE_PREFIX,
+  isIdeFileRoutePath,
+} from "./ide-file-routes.mjs";
 
 export const DEFAULT_SEO_LOCALE = "ko";
 export const SUPPORTED_SEO_LOCALES = ["ko", "en", "zh", "ja"];
-export const INDEXABLE_HOME_LOCALES = new Set(["ko", "en"]);
+export const INDEXABLE_HOME_LOCALES = new Set(["ko", "en", "zh", "ja"]);
 export const IDE_PAGE_ROUTES = {
   ko: {
-    code: "/ide/",
+    code: "/",
     edit: "/ide/workspaces/",
     index: "/ide/index/",
     graph: "/ide/graph/",
     docs: "/ide/docs/",
   },
   en: {
-    code: "/en/ide/",
+    code: "/en/",
     edit: "/en/ide/workspaces/",
     index: "/en/ide/index/",
     graph: "/en/ide/graph/",
     docs: "/en/ide/docs/",
   },
   zh: {
-    code: "/zh/ide/",
+    code: "/zh/",
     edit: "/zh/ide/workspaces/",
     index: "/zh/ide/index/",
     graph: "/zh/ide/graph/",
     docs: "/zh/ide/docs/",
   },
   ja: {
-    code: "/ja/ide/",
+    code: "/ja/",
     edit: "/ja/ide/workspaces/",
     index: "/ja/ide/index/",
     graph: "/ja/ide/graph/",
@@ -248,6 +252,21 @@ export function getSeoRoutePolicy(pathname) {
       indexable: true,
       sitemapEligible: true,
       reason: isCodeRoute ? "primary-ide-route" : "secondary-ide-route",
+    };
+  }
+
+  if (isIdeFileRoutePath(exactPath)) {
+    return {
+      pathname: exactPath,
+      locale: DEFAULT_SEO_LOCALE,
+      baseRoutePath: IDE_FILE_ROUTE_PREFIX,
+      relativePath: null,
+      kind: "ide-file",
+      workbenchPage: "code",
+      localizedContentAvailable: true,
+      indexable: true,
+      sitemapEligible: true,
+      reason: "shader-file-ide-entry-route",
     };
   }
 

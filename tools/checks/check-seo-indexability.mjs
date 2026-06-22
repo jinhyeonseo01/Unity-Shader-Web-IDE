@@ -11,6 +11,7 @@ import {
   normalizeExactRoutePath,
   normalizeRoutePath,
 } from "../_lib/seo-route-policy.mjs";
+import { toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");
@@ -80,8 +81,29 @@ function collectSitemapUrls() {
   return urls;
 }
 
+function collectExpectedIdeFileRoutePaths() {
+  const generatedRoot = path.join(repoRoot, "book", "public", "generated");
+  if (!pathExists(generatedRoot)) return [];
+  const versionDirs = fs
+    .readdirSync(generatedRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && /^urp-/i.test(entry.name))
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
+  const versionDir = versionDirs.findLast((entry) =>
+    pathExists(path.join(generatedRoot, entry, "viewer-v2", "manifest.json")),
+  );
+  if (!versionDir) return [];
+  const manifestPath = path.join(generatedRoot, versionDir, "viewer-v2", "manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  return files
+    .map((entry) => typeof entry.fileId === "string" ? toIdeFileRoutePath(entry.fileId) : "")
+    .filter((routePath) => routePath.length > 0)
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
+}
+
 function resolveBuiltHtmlPath(pathname) {
-  const normalizedPath = normalizeRoutePath(pathname);
+  const normalizedPath = normalizeExactRoutePath(pathname);
   const trimmedPath = normalizedPath.replace(/^\/+/, "").replace(/\/+$/, "");
   if (!trimmedPath) {
     return path.join(distRoot, "index.html");
@@ -272,6 +294,29 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
   }
 }
 
+function checkIdeFileSeoShell(pathname, htmlSource, errors) {
+  checkIdeSeoShell(pathname, htmlSource, "code", errors);
+  if (!htmlSource.includes("data-ide-file-source-index")) {
+    errors.push(`missing crawlable IDE file source section: ${pathname}`);
+  }
+  if (!htmlSource.includes("data-ide-file-source-code")) {
+    errors.push(`missing crawlable IDE file code block: ${pathname}`);
+  }
+  if (!/data-initial-auto-open=["']true["']/i.test(htmlSource)) {
+    errors.push(`IDE file route must auto-open its file tab: ${pathname}`);
+  }
+  if (!hasJsonLdType(htmlSource, "SoftwareSourceCode")) {
+    errors.push(`missing SoftwareSourceCode structured data on IDE file route: ${pathname}`);
+  }
+  const sourceMarkerIndex = htmlSource.indexOf("data-ide-file-source-code");
+  const sourceFragment = sourceMarkerIndex >= 0
+    ? stripHtmlToText(htmlSource.slice(sourceMarkerIndex, sourceMarkerIndex + 5000))
+    : "";
+  if (sourceFragment.length < 120) {
+    errors.push(`IDE file route source text is too short to be indexable: ${pathname}`);
+  }
+}
+
 function checkDocsLayoutSeoShell(pathname, htmlSource, locale, errors) {
   const mainIndex = findMarkerIndex(htmlSource, "data-docs-main");
   if (mainIndex < 0) {
@@ -408,11 +453,19 @@ function main() {
   const exactSitemapPaths = new Set(
     sitemapUrls.map((sitemapUrl) => normalizeExactRoutePath(new URL(sitemapUrl).pathname)),
   );
+  const expectedIdeFileRoutePaths = collectExpectedIdeFileRoutePaths();
 
   for (const requiredPath of getRequiredSitemapRoutePaths()) {
     const exactRequiredPath = normalizeExactRoutePath(requiredPath);
     if (!exactSitemapPaths.has(exactRequiredPath)) {
       errors.push(`required canonical route missing from sitemap: ${exactRequiredPath}`);
+    }
+  }
+
+  for (const routePath of expectedIdeFileRoutePaths) {
+    const exactPath = normalizeExactRoutePath(routePath);
+    if (!exactSitemapPaths.has(exactPath)) {
+      errors.push(`shader file route missing from sitemap: ${exactPath}`);
     }
   }
 
@@ -478,6 +531,10 @@ function main() {
 
     if (policy.kind === "ide") {
       checkIdeSeoShell(url.pathname, htmlSource, policy.workbenchPage, errors);
+    }
+
+    if (policy.kind === "ide-file") {
+      checkIdeFileSeoShell(url.pathname, htmlSource, errors);
     }
 
     if (policy.kind === "doc") {

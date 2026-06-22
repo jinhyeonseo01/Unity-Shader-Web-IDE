@@ -3,6 +3,26 @@
 Historical completed-work log entries were cleared by user request.
 Record future cycle results here from this point onward.
 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+=======
+## 2026-06-22
+
+- Started the IDE-first shader-file search entry tranche:
+  - promoted `/`, `/en/`, `/zh/`, and `/ja/` to render the IDE code surface directly; `/ide/` code routes now act as compatibility entries
+  - added `/ide/files/**` generated routes sourced from the current `viewer-v2` manifest
+  - each file route renders the normal IDE shell and carries `data-initial-auto-open="true"` so the matching shader tab opens on entry
+  - fixed file-entry startup so `/ide/files/**` visits normalize to `/?file=<manifest fileId>` and open the route file ahead of restored tabs
+  - each file route also emits complete server-rendered source code in a crawlable `<pre><code>` block plus `SoftwareSourceCode` structured data
+  - extended SEO route policy and `check:seo-indexability` to require sitemap coverage, IDE auto-open markers, and crawlable source markers for every manifest file route
+  - removed roadmap-oriented links from the primary home/IDE support surfaces so the main flow stays IDE, file entries, Index/Graph/Documents, and Workspaces
+  - updated canonical runtime/platform/project specs and decision/current-plan records for the new contract
+
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 ## 2026-03-23
 
 - Added code-surface iframe embed support to the IDE workbench:
@@ -166,6 +186,13 @@ Record future cycle results here from this point onward.
     - `pnpm exec astro check`
     - `pnpm build`
 
+<<<<<<< Updated upstream
+=======
+<<<<<<< HEAD
+>>>>>>> Stashed changes
+=======
+>>>>>>> main
+>>>>>>> Stashed changes
 ## 2026-03-19
 
 - Strengthened `/ide` server HTML for search without introducing a new URL family:

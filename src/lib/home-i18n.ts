@@ -4,7 +4,6 @@ export type HomeLayoutText = {
   homeNavLabel: string;
   openIdeLabel: string;
   docsLabel: string;
-  learningTrackLabel: string;
   workspacesLabel: string;
   homeButtonLabel: string;
 };
@@ -81,7 +80,6 @@ export type HomeGatewayCopy = {
 };
 
 export type HomeGatewayHrefMap = {
-  roadmap: string;
   ide: string;
   graph: string;
   docs: string;
@@ -105,7 +103,6 @@ const HOME_LAYOUT_TEXT_BY_LOCALE: Record<Locale, HomeLayoutText> = {
     homeNavLabel: "홈 내비게이션",
     openIdeLabel: "IDE 열기",
     docsLabel: "Documents",
-    learningTrackLabel: "학습 트랙",
     workspacesLabel: "Workspaces",
     homeButtonLabel: "홈",
   },
@@ -113,7 +110,6 @@ const HOME_LAYOUT_TEXT_BY_LOCALE: Record<Locale, HomeLayoutText> = {
     homeNavLabel: "Home navigation",
     openIdeLabel: "Open IDE",
     docsLabel: "Documents",
-    learningTrackLabel: "Learning Track",
     workspacesLabel: "Workspaces",
     homeButtonLabel: "Home",
   },
@@ -121,7 +117,6 @@ const HOME_LAYOUT_TEXT_BY_LOCALE: Record<Locale, HomeLayoutText> = {
     homeNavLabel: "首页导航",
     openIdeLabel: "打开 IDE",
     docsLabel: "文档",
-    learningTrackLabel: "学习路径",
     workspacesLabel: "工作区",
     homeButtonLabel: "首页",
   },
@@ -129,7 +124,6 @@ const HOME_LAYOUT_TEXT_BY_LOCALE: Record<Locale, HomeLayoutText> = {
     homeNavLabel: "ホームナビゲーション",
     openIdeLabel: "/ide を開く",
     docsLabel: "ドキュメント",
-    learningTrackLabel: "学習トラック",
     workspacesLabel: "ワークスペース",
     homeButtonLabel: "ホーム",
   },
@@ -181,12 +175,12 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { title: "Workspaces 실험", description: "가상 Assets 파일을 만들고 ZIP import/export로 실험 경로를 분리합니다." },
     ],
     flowLabel: "추천 학습 흐름",
-    flowIntro: "무엇을 먼저 보고, 언제 더 넓은 화면으로 넘어가야 하는지 홈에서 즉시 보여줍니다.",
+    flowIntro: "IDE에서 무엇을 먼저 열고, 언제 더 넓은 화면으로 넘어가야 하는지 홈에서 즉시 보여줍니다.",
     flowSteps: [
-      { label: "학습 트랙", detail: "추천 챕터 순서와 개념 지도로 큰 그림을 먼저 맞춥니다.", hrefKey: "roadmap" },
       { label: "IDE", detail: "실제 shader 파일을 열고 include, 함수, 매크로 흐름을 읽습니다.", hrefKey: "ide" },
       { label: "Graph / Index", detail: "시야가 넓어져야 할 때 심볼과 참조 흐름으로 탐색 범위를 확장합니다.", hrefKey: "graph" },
       { label: "Documents", detail: "코드 흐름이 잡힌 다음 개념 문서를 이어서 읽습니다.", hrefKey: "docs" },
+      { label: "Workspaces", detail: "읽은 코드를 바탕으로 가상 Assets 파일에서 실험합니다.", hrefKey: "workspaces" },
     ],
     supportLabel: "보조 페이지",
     supportIntro: "주 CTA는 `/ide`지만, 필요한 주변 도구는 한 번에 닿아야 합니다.",
@@ -195,7 +189,6 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { label: "Graph", detail: "include와 참조 흐름을 시각적으로 따라갑니다.", hrefKey: "graph" },
       { label: "Index", detail: "프로젝트 전체 symbol을 검색형 index로 탐색합니다.", hrefKey: "index" },
       { label: "Workspaces", detail: "가상 Assets 파일을 만들고 실험 경로를 분리합니다.", hrefKey: "workspaces" },
-      { label: "학습 트랙", detail: "추천 학습 순서와 챕터 흐름을 따라갑니다.", hrefKey: "roadmap" },
     ],
     creatorLabel: "외부 링크",
     creatorTitle: "블로그와 GitHub도 같은 톤으로 바로 이어집니다",
@@ -269,12 +262,12 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { title: "Experiment in Workspaces", description: "Create virtual Assets files and keep a practical experimentation path through ZIP import/export." },
     ],
     flowLabel: "Suggested learning flow",
-    flowIntro: "The first page should show where to start, then how to expand once the code path gets wider.",
+    flowIntro: "The first page should show what to open in the IDE, then how to expand once the code path gets wider.",
     flowSteps: [
-      { label: "Learning Track", detail: "Start with the recommended chapter order and concept map so the bigger picture is already in place.", hrefKey: "roadmap" },
       { label: "IDE", detail: "Open a live shader file and follow include, function, and macro flow directly.", hrefKey: "ide" },
       { label: "Graph / Index", detail: "Widen your view through symbol and reference surfaces when the structure spreads.", hrefKey: "graph" },
       { label: "Documents", detail: "Read the concept docs after the code path is already grounded.", hrefKey: "docs" },
+      { label: "Workspaces", detail: "Experiment in virtual Assets files after reading the source path.", hrefKey: "workspaces" },
     ],
     supportLabel: "Supporting surfaces",
     supportIntro: "The dominant CTA is still `/ide`, but the surrounding study surfaces stay one click away.",
@@ -283,7 +276,6 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { label: "Graph", detail: "Trace include and reference flow visually.", hrefKey: "graph" },
       { label: "Index", detail: "Search project-wide symbols through the index surface.", hrefKey: "index" },
       { label: "Workspaces", detail: "Create isolated virtual Assets files for experiments.", hrefKey: "workspaces" },
-      { label: "Learning Track", detail: "Follow the recommended chapter and study sequence.", hrefKey: "roadmap" },
     ],
     creatorLabel: "サイト外リンク",
     creatorTitle: "The blog and GitHub stay one click away in the same visual language",
@@ -357,12 +349,12 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { title: "在 Workspaces 里实验", description: "创建虚拟 Assets 文件，并通过 ZIP 导入导出保留实际操作路径。" },
     ],
     flowLabel: "推荐学习路径",
-    flowIntro: "首页要立刻告诉用户从哪里开始，以及结构变大时如何继续扩展。",
+    flowIntro: "首页要立刻告诉用户在 IDE 中先打开什么，以及结构变大时如何继续扩展。",
     flowSteps: [
-      { label: "学习路径", detail: "先对齐推荐章节顺序与概念地图，形成整体框架。", hrefKey: "roadmap" },
       { label: "IDE", detail: "打开真实 shader 文件，直接读取 include、函数与宏的流向。", hrefKey: "ide" },
       { label: "Graph / Index", detail: "当结构扩展开来时，用符号与引用视图扩大视野。", hrefKey: "graph" },
       { label: "Documents", detail: "在代码路径已建立之后，再阅读概念说明与整理文档。", hrefKey: "docs" },
+      { label: "Workspaces", detail: "阅读源码路径之后，在虚拟 Assets 文件中进行实验。", hrefKey: "workspaces" },
     ],
     supportLabel: "辅助页面",
     supportIntro: "主 CTA 仍然是 `/ide`，但周边学习工具需要保持一跳可达。",
@@ -371,7 +363,6 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { label: "Graph", detail: "可视化追踪 include 与引用流。", hrefKey: "graph" },
       { label: "索引", detail: "通过索引页搜索全项目 symbol。", hrefKey: "index" },
       { label: "工作区", detail: "为实验创建隔离的虚拟 Assets 文件。", hrefKey: "workspaces" },
-      { label: "学习路径", detail: "沿着推荐章节与学习顺序前进。", hrefKey: "roadmap" },
     ],
     creatorLabel: "站外延伸",
     creatorTitle: "博客与 GitHub 也保持同一套链接卡片语气",
@@ -443,12 +434,12 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { title: "Workspaces で試す", description: "仮想 Assets ファイルを作り、ZIP import/export で実験経路も保持します。" },
     ],
     flowLabel: "推奨学習フロー",
-    flowIntro: "どこから始めて、構造が広がった時にどこへ進むかをホームで即座に示します。",
+    flowIntro: "IDE で何を最初に開き、構造が広がった時にどこへ進むかをホームで即座に示します。",
     flowSteps: [
-      { label: "学習トラック", detail: "推奨チャプター順と概念マップを先に見て全体像を揃えます。", hrefKey: "roadmap" },
       { label: "IDE", detail: "実際の shader ファイルを開き、include・関数・マクロの流れを読みます。", hrefKey: "ide" },
       { label: "Graph / Index", detail: "構造が広がったら、シンボルと参照 view で視野を拡張します。", hrefKey: "graph" },
       { label: "Documents", detail: "コードの流れを掴んだ後で概念 docs を読み進めます。", hrefKey: "docs" },
+      { label: "Workspaces", detail: "読んだソースをもとに仮想 Assets ファイルで実験します。", hrefKey: "workspaces" },
     ],
     supportLabel: "補助ページ",
     supportIntro: "主 CTA は `/ide` のままですが、周辺学習ツールも 1 クリックで届くべきです。",
@@ -457,7 +448,6 @@ const HOME_GATEWAY_TEMPLATE_BY_LOCALE: Record<Locale, HomeGatewayTemplate> = {
       { label: "Graph", detail: "include と参照フローを視覚的に追います。", hrefKey: "graph" },
       { label: "Index", detail: "index 画面からプロジェクト全体の symbol を探します。", hrefKey: "index" },
       { label: "ワークスペース", detail: "実験用の仮想 Assets ファイルを分離して作ります。", hrefKey: "workspaces" },
-      { label: "学習トラック", detail: "推奨チャプター順と学習シーケンスを辿ります。", hrefKey: "roadmap" },
     ],
     creatorLabel: "Outside the Site",
     creatorTitle: "ブログと GitHub も同じリンクカードのトーンでつなぐ",

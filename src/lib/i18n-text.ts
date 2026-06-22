@@ -33,7 +33,6 @@ const KO_TEXT = {
   "quicklink.webIde": "Web IDE",
   "quicklink.graphViewer": "Graph Viewer",
   "quicklink.quickStart": "빠른 시작",
-  "quicklink.roadmap": "로드맵",
 
   "docs.section.generated.title": "생성 레퍼런스",
   "docs.section.generated.description":
@@ -93,7 +92,6 @@ const EN_TEXT: Record<I18nTextKey, string> = {
   "quicklink.webIde": "Web IDE",
   "quicklink.graphViewer": "Graph Viewer",
   "quicklink.quickStart": "Quick Start",
-  "quicklink.roadmap": "Roadmap",
 
   "docs.section.generated.title": "Generated References",
   "docs.section.generated.description":
@@ -152,7 +150,6 @@ const TEXT_BY_LOCALE: Record<Locale, Record<I18nTextKey, string>> = {
     "quicklink.home": "首页",
     "quicklink.webIde": "Web IDE",
     "quicklink.quickStart": "快速开始",
-    "quicklink.roadmap": "学习路线图",
     "docs.section.core.title": "核心学习路径",
     "docs.section.core.description": "按推荐顺序组织的主要章节。",
     "docs.section.imported.title": "导入笔记",
@@ -196,7 +193,6 @@ const TEXT_BY_LOCALE: Record<Locale, Record<I18nTextKey, string>> = {
     "quicklink.home": "ホーム",
     "quicklink.webIde": "Web IDE",
     "quicklink.quickStart": "クイックスタート",
-    "quicklink.roadmap": "ロードマップ",
     "docs.section.core.title": "コア学習トラック",
     "docs.section.core.description": "推奨順に構成されたメインチャプターです。",
     "docs.section.imported.title": "インポートノート",

@@ -5,24 +5,6 @@ namespace UnityEngine.Rendering.Universal
     /// </summary>
     public class UniversalRenderingData : ContextItem
     {
-#if URP_COMPATIBILITY_MODE
-        // Non-rendergraph path only. Do NOT use with rendergraph! (RG execution timeline breaks.)
-        // NOTE: internal for a ref return in legacy RenderingData.commandBuffer.
-        internal CommandBuffer m_CommandBuffer;
-
-        // Non-rendergraph path only. Do NOT use with rendergraph! (RG execution timeline breaks.)
-        internal CommandBuffer commandBuffer
-        {
-            get
-            {
-                if (m_CommandBuffer == null)
-                    Debug.LogError("UniversalRenderingData.commandBuffer is null. RenderGraph does not support this property. Please use the command buffer provided by the RenderGraphContext.");
-
-                return m_CommandBuffer;
-            }
-        }
-#endif
-
         /// <summary>
         /// Returns culling results that exposes handles to visible objects, lights and probes.
         /// You can use this to draw objects with <c>ScriptableRenderContext.DrawRenderers</c>
@@ -35,6 +17,7 @@ namespace UnityEngine.Rendering.Universal
         /// True if the pipeline supports dynamic batching.
         /// This settings doesn't apply when drawing shadow casters. Dynamic batching is always disabled when drawing shadow casters.
         /// </summary>
+        [System.Obsolete("supportsDynamicBatching is deprecated and will be removed in a future release. #from(6000.5)", false)]
         public bool supportsDynamicBatching;
 
         /// <summary>
@@ -73,11 +56,10 @@ namespace UnityEngine.Rendering.Universal
         /// <inheritdoc/>
         public override void Reset()
         {
-#if URP_COMPATIBILITY_MODE
-            m_CommandBuffer = default;
-#endif
             cullResults = default;
+#pragma warning disable 618
             supportsDynamicBatching = default;
+#pragma warning restore 618
             perObjectData = default;
             renderingMode = default;
             stencilLodCrossFadeEnabled = default;

@@ -7,7 +7,8 @@ export function normalizeRoutePath(pathname: string): string {
   if (!normalized) return "/";
   const withLeadingSlash = normalized.startsWith("/") ? normalized : `/${normalized}`;
   const noTrailingSlash = withLeadingSlash.replace(/\/+$/, "");
-  return `${noTrailingSlash || "/"}/`;
+  if (!noTrailingSlash) return "/";
+  return `${noTrailingSlash}/`;
 }
 
 export function parseViewerLocale(value: unknown): ViewerV2Locale {

@@ -1,0 +1,102 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import IdeLayout from "../../../layouts/IdeLayout.astro";
+import {
+  getIdeFileRouteSlug,
+  toIdeFileRoutePath,
+} from "../../../lib/ide-file-routes.mjs";
+import { resolveViewerPageContext } from "../../../lib/viewer-page";
+
+type ManifestFileEntry = {
+  fileId: string;
+  fileKey: string;
+  displayPath: string;
+  language: "hlsl" | "shaderlab";
+  lineCount: number;
+  symbolCount: number;
+  outlineCount: number;
+  includesCount: number;
+  filePath: string;
+};
+
+type FilePayload = {
+  source?: string;
+};
+
+type ShaderFilePageProps = ManifestFileEntry & {
+  routePath: string;
+  source: string;
+};
+
+function getBaseName(displayPath: string): string {
+  const normalized = String(displayPath || "").replace(/\\/g, "/");
+  const index = normalized.lastIndexOf("/");
+  return index >= 0 ? normalized.slice(index + 1) : normalized;
+}
+
+export async function getStaticPaths() {
+  const context = resolveViewerPageContext();
+  const manifestPath = path.join(
+    process.cwd(),
+    "book",
+    "public",
+    "generated",
+    context.versionDir,
+    "viewer-v2",
+    "manifest.json",
+  );
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as { files?: ManifestFileEntry[] };
+  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  const seenSlugs = new Set<string>();
+
+  return files.map((entry) => {
+    const slug = getIdeFileRouteSlug(entry.fileId);
+    if (!slug || seenSlugs.has(slug)) {
+      throw new Error(`Duplicate or empty IDE file route slug for ${entry.fileId}`);
+    }
+    seenSlugs.add(slug);
+    const payloadPath = path.join(
+      process.cwd(),
+      "book",
+      "public",
+      entry.filePath.replace(/^\/+/, ""),
+    );
+    const payload = JSON.parse(fs.readFileSync(payloadPath, "utf8")) as FilePayload;
+    return {
+      params: { slug },
+      props: {
+        ...entry,
+        routePath: toIdeFileRoutePath(entry.fileId),
+        source: String(payload.source || ""),
+      } satisfies ShaderFilePageProps,
+    };
+  });
+}
+
+const file = Astro.props as ShaderFilePageProps;
+const fileName = getBaseName(file.displayPath);
+const languageLabel = file.language === "shaderlab" ? "ShaderLab / HLSL" : "HLSL";
+const seoTitle = `${fileName} | Unity Shader Web IDE Source`;
+const seoDescription = `${file.displayPath} source code is available in crawlable HTML and opens directly in the Unity Shader Web IDE with the file tab selected.`;
+---
+
+<IdeLayout
+  locale="ko"
+  workbenchPage="code"
+  seoTitle={seoTitle}
+  seoDescription={seoDescription}
+  canonicalPath={file.routePath}
+  initialFileId={file.fileId}
+  initialFileAutoOpen={true}
+  shaderFileSeo={{
+    fileId: file.fileId,
+    displayPath: file.displayPath,
+    language: languageLabel,
+    lineCount: file.lineCount,
+    symbolCount: file.symbolCount,
+    includesCount: file.includesCount,
+    source: file.source,
+    routePath: file.routePath,
+  }}
+/>
