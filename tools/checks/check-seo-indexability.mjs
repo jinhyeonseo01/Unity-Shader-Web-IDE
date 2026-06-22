@@ -5,7 +5,6 @@ import {
   IDE_PAGE_ROUTES,
   INDEXABLE_HOME_LOCALES,
   SUPPORTED_SEO_LOCALES,
-  getDocsRouteEntries,
   getRemovedLegacyRoutePaths,
   getRequiredSitemapRoutePaths,
   getSeoRoutePolicy,
@@ -135,6 +134,26 @@ function resolveBuiltHtmlPath(pathname) {
   }
 
   return path.join(distRoot, `${trimmedPath}.html`);
+}
+
+function builtHtmlPathToRoutePath(htmlPath) {
+  const relativePath = path.relative(distRoot, htmlPath).replace(/\\/g, "/");
+  if (relativePath === "index.html") {
+    return "/";
+  }
+  if (relativePath.endsWith("/index.html")) {
+    return `/${relativePath.slice(0, -"/index.html".length)}/`;
+  }
+  return `/${relativePath.replace(/\.html$/i, "")}`;
+}
+
+function collectBuiltHtmlRoutePaths() {
+  return collectFiles(
+    distRoot,
+    (filePath) => filePath.endsWith(".html") && !path.relative(distRoot, filePath).replace(/\\/g, "/").startsWith("pagefind/"),
+  )
+    .map((filePath) => builtHtmlPathToRoutePath(filePath))
+    .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
 function readRobotsMeta(htmlSource) {
@@ -454,7 +473,8 @@ function checkNoTranslationPlaceholders(pathname, htmlSource, errors) {
   errors.push(`translation placeholder leaked into built HTML: ${pathname} (${match[0]})`);
 }
 
-function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
+function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options = {}) {
+  const expectPagefindIgnoreAll = options.expectPagefindIgnoreAll !== false;
   if (!htmlSource.includes("data-ide-seo-shell")) {
     errors.push(`missing IDE SEO shell marker: ${pathname}`);
   }
@@ -471,7 +491,7 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
   } else if (!hasJsonLdType(htmlSource, "WebPage")) {
     errors.push(`missing WebPage structured data on IDE utility route: ${pathname}`);
   }
-  if (!hasPagefindIgnoreAll(htmlSource)) {
+  if (expectPagefindIgnoreAll && !hasPagefindIgnoreAll(htmlSource)) {
     errors.push(`IDE route must opt out of pagefind indexing: ${pathname}`);
   }
   const h1Count = countTagOccurrences(htmlSource, "h1");
@@ -510,12 +530,18 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
 }
 
 function checkIdeFileSeoShell(pathname, htmlSource, errors) {
-  checkIdeSeoShell(pathname, htmlSource, "code", errors);
+  checkIdeSeoShell(pathname, htmlSource, "code", errors, { expectPagefindIgnoreAll: false });
   if (!htmlSource.includes("data-ide-file-source-index")) {
     errors.push(`missing crawlable IDE file source section: ${pathname}`);
   }
   if (!htmlSource.includes("data-ide-file-source-code")) {
     errors.push(`missing crawlable IDE file code block: ${pathname}`);
+  }
+  if (!hasPagefindBodyMarker(htmlSource)) {
+    errors.push(`IDE file route source section must be the Pagefind body: ${pathname}`);
+  }
+  if (hasPagefindIgnoreAll(htmlSource)) {
+    errors.push(`IDE file route must not opt out of Pagefind indexing: ${pathname}`);
   }
   if (!/data-initial-auto-open=["']true["']/i.test(htmlSource)) {
     errors.push(`IDE file route must auto-open its file tab: ${pathname}`);
@@ -816,18 +842,18 @@ function main() {
     }
   }
 
-  const explicitNoindexPaths = [
+  const builtDocNoindexPaths = collectBuiltHtmlRoutePaths().filter((routePath) => {
+    const htmlPath = resolveBuiltHtmlPath(routePath);
+    if (!pathExists(htmlPath)) return false;
+    return fs.readFileSync(htmlPath, "utf8").includes("data-docs-main");
+  });
+  const explicitNoindexPaths = [...new Set([
     ...IDE_CODE_COMPATIBILITY_ROUTES.keys(),
     ...SUPPORTED_SEO_LOCALES.filter((locale) => !INDEXABLE_HOME_LOCALES.has(locale)).map((locale) =>
       locale === "ko" ? "/" : `/${locale}/`,
     ),
-    ...getDocsRouteEntries().flatMap((entry) =>
-      entry.relativePath.startsWith("imported/") &&
-      entry.routePath.split("/").filter(Boolean).length <= 3
-        ? SUPPORTED_SEO_LOCALES.map((locale) => withLocalePrefix(entry.routePath, locale))
-        : [],
-    ),
-  ];
+    ...builtDocNoindexPaths,
+  ])];
 
   for (const locale of SUPPORTED_SEO_LOCALES) {
     for (const routePath of Object.values(IDE_PAGE_ROUTES[locale])) {

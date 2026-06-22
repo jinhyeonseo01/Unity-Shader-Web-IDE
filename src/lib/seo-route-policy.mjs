@@ -305,7 +305,6 @@ export function getSeoRoutePolicy(pathname) {
     }
 
     const localizedContentAvailable = isLocalizedContentAvailable(relativePath, locale);
-    const indexable = locale === DEFAULT_SEO_LOCALE ? true : localizedContentAvailable;
     return {
       pathname: normalizedPath,
       locale,
@@ -314,9 +313,9 @@ export function getSeoRoutePolicy(pathname) {
       kind: "doc",
       workbenchPage: null,
       localizedContentAvailable,
-      indexable,
-      sitemapEligible: indexable,
-      reason: indexable ? "indexable-doc-route" : "fallback-locale-doc-route",
+      indexable: false,
+      sitemapEligible: false,
+      reason: "retired-doc-route",
     };
   }
 
