@@ -31,6 +31,8 @@ import {
   getViewerHelpCatalog,
 } from "../scripts/shader-viewer-v2/docs/help-docs";
 import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc-types";
+import { IDE_FILE_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
+import { getRepresentativeShaderSourceLinks } from "../lib/ide-source-index.mjs";
 
 interface Props {
   locale: IdeLocale;
@@ -63,6 +65,9 @@ type IdeSeoScaffoldText = {
   summaryLead: string;
   featuresHeading: string;
   supportLinksHeading: string;
+  sourceIndexHeading: string;
+  sourceIndexLabel: string;
+  sourceIndexDescription: string;
   representativeFilesDescription: string;
   workbenchLinksDescription: string;
   featureList: string[];
@@ -138,6 +143,10 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
       "Unity 6 URP/Core 기본 셰이더 소스를 브라우저에서 읽고, 정의/참조 이동과 인텔리센스, 워크스페이스 편집 흐름까지 함께 탐색할 수 있는 웹 IDE입니다.",
     featuresHeading: "주요 기능",
     supportLinksHeading: "관련 문서 링크",
+    sourceIndexHeading: "전체 셰이더 소스 인덱스",
+    sourceIndexLabel: "셰이더 소스 인덱스",
+    sourceIndexDescription:
+      "아래 링크는 검색엔진이 따라갈 수 있는 서버 렌더링 파일별 소스 페이지입니다.",
     representativeFilesDescription:
       "아래 파일 ID는 이 IDE가 기본적으로 탐색하는 대표적인 URP/Core 셰이더 기준점입니다.",
     workbenchLinksDescription:
@@ -159,6 +168,10 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
       "This web IDE is built for reading shipped Unity 6 URP/Core shader sources in the browser while moving through definitions, references, IntelliSense, and workspace editing flows.",
     featuresHeading: "Core Capabilities",
     supportLinksHeading: "Related Guides",
+    sourceIndexHeading: "Complete Shader Source Index",
+    sourceIndexLabel: "Shader Source Index",
+    sourceIndexDescription:
+      "These links point to server-rendered source pages that search crawlers can follow.",
     representativeFilesDescription:
       "These file IDs are representative URP/Core shader entry points that this IDE uses as practical reference anchors.",
     workbenchLinksDescription:
@@ -180,6 +193,10 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
       "这是一个面向 Unity 6 URP/Core 内置着色器源码阅读的 Web IDE，可在浏览器中结合定义/引用跳转、自动补全与工作区编辑流程一起使用。",
     featuresHeading: "核心能力",
     supportLinksHeading: "相关指南",
+    sourceIndexHeading: "完整着色器源码索引",
+    sourceIndexLabel: "着色器源码索引",
+    sourceIndexDescription:
+      "这些链接指向可供搜索爬虫跟随的服务端渲染源码页面。",
     representativeFilesDescription:
       "下面这些文件 ID 是该 IDE 默认重点参考的 URP/Core 代表性着色器入口。",
     workbenchLinksDescription:
@@ -201,6 +218,10 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
       "この Web IDE は Unity 6 URP/Core の同梱シェーダーソースをブラウザで読み進めながら、定義/参照ジャンプ、補完、ワークスペース編集まで一緒に辿れるように作られています。",
     featuresHeading: "主要機能",
     supportLinksHeading: "関連ガイド",
+    sourceIndexHeading: "完全なシェーダーソース索引",
+    sourceIndexLabel: "シェーダーソース索引",
+    sourceIndexDescription:
+      "これらのリンクは検索クローラーが辿れるサーバーレンダリング済みソースページです。",
     representativeFilesDescription:
       "以下のファイル ID は、この IDE が代表的な URP/Core シェーダー参照点として扱う基準ファイルです。",
     workbenchLinksDescription:
@@ -215,9 +236,12 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
 };
 const seoScaffoldText = seoScaffoldTextByLocale[locale];
 const localizedHomePath = withLocalePrefix("/", locale);
+const sourceIndexRoutePath = IDE_FILE_INDEX_ROUTE_PATH;
+const representativeSourceLinks = getRepresentativeShaderSourceLinks(10);
 const seoSupportLinks: Array<{ href: string; label: string }> = [
   { href: localizedHomePath, label: seoScaffoldText.homeLabel },
   { href: withLocalePrefix("/00-getting-started", locale), label: seoScaffoldText.quickStartLabel },
+  { href: sourceIndexRoutePath, label: seoScaffoldText.sourceIndexLabel },
 ];
 const noscriptRoutesAbsolute = noscriptRoutes.map((route) => ({
   ...route,
@@ -260,7 +284,13 @@ const ideStructuredData = indexable
               "@type": "WebPage",
               name: route.label,
               url: route.absoluteHref,
-            })),
+            })).concat([
+              {
+                "@type": "CollectionPage",
+                name: seoScaffoldText.sourceIndexLabel,
+                url: toAbsoluteSeoUrl(sourceIndexRoutePath, Astro.site, Astro.url, "route"),
+              },
+            ]),
           }
         : {
             "@context": "https://schema.org",
@@ -488,6 +518,23 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           </ul>
         </nav>
       </section>
+
+      <section data-ide-seo-source-links>
+        <h2>{seoScaffoldText.sourceIndexHeading}</h2>
+        <p>{seoScaffoldText.sourceIndexDescription}</p>
+        <nav aria-label={seoScaffoldText.sourceIndexHeading}>
+          <ul>
+            <li>
+              <a href={sourceIndexRoutePath} tabindex="-1">{seoScaffoldText.sourceIndexLabel}</a>
+            </li>
+            {representativeSourceLinks.map((file) => (
+              <li>
+                <a href={file.routePath} tabindex="-1">{file.displayPath}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </section>
     </section>
     <noscript>
       <main class="shader-viewer-ide-noscript">
@@ -509,6 +556,19 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           {noscriptRoutes.map((route) => (
             <li>
               <a href={route.href}>{route.label}</a>
+            </li>
+          ))}
+        </ul>
+
+        <h2>{seoScaffoldText.sourceIndexHeading}</h2>
+        <p>{seoScaffoldText.sourceIndexDescription}</p>
+        <ul>
+          <li>
+            <a href={sourceIndexRoutePath}>{seoScaffoldText.sourceIndexLabel}</a>
+          </li>
+          {representativeSourceLinks.map((file) => (
+            <li>
+              <a href={file.routePath}>{file.displayPath}</a>
             </li>
           ))}
         </ul>
@@ -547,6 +607,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           data-route-ja-docs={rootDataset.routeJaDocs}
           data-file-id={encodeFileIdForAttribute(defaultFileId)}
           data-initial-auto-open={initialFileAutoOpen ? "true" : undefined}
+          data-preserve-source-route-path={shaderFileSeo ? canonicalPath : undefined}
           data-initial-files-collapsed="false"
           data-initial-outline-collapsed="true"
           data-initial-editable={effectiveInitialEditable ? "true" : "false"}

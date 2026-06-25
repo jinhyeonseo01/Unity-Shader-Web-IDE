@@ -15,7 +15,11 @@ function formatTypescriptDiagnostics(repoRoot, diagnostics) {
 }
 
 function copyRuntimeHelpers(repoRoot, outDir, runtimeHelperRelPaths) {
-  for (const helperRelPath of runtimeHelperRelPaths) {
+  const helperRelPaths = [
+    "src/lib/ide-route-config.mjs",
+    ...runtimeHelperRelPaths,
+  ];
+  for (const helperRelPath of helperRelPaths) {
     const helperSourcePath = path.join(repoRoot, helperRelPath);
     const helperOutPath = path.join(outDir, helperRelPath);
     if (!fsSync.existsSync(helperSourcePath)) continue;

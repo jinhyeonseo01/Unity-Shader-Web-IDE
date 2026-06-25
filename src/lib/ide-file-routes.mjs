@@ -1,4 +1,5 @@
 export const IDE_FILE_ROUTE_PREFIX = "/ide/files/";
+export const IDE_FILE_INDEX_ROUTE_PATH = IDE_FILE_ROUTE_PREFIX;
 
 function normalizeFileIdSegments(fileId) {
   const normalized = String(fileId || "").trim().replace(/\\/g, "/");

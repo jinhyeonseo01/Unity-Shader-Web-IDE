@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  IDE_FILE_INDEX_ROUTE_PATH,
   DEFAULT_SEO_LOCALE,
   IDE_PAGE_ROUTES,
   INDEXABLE_HOME_LOCALES,
@@ -383,7 +384,7 @@ function compareAlternateRoutePath({
 }
 
 function getExpectedAlternateRoutePaths(policy) {
-  if (!policy.baseRoutePath || policy.kind === "ide-file") {
+  if (!policy.baseRoutePath || policy.kind === "ide-file" || policy.kind === "ide-file-index") {
     return new Map();
   }
 
@@ -422,7 +423,7 @@ function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl
   if (!xDefaultHref) {
     errors.push(`missing x-default hreflang: ${pathname}`);
   } else {
-    const expectedXDefaultPath = policy.kind === "ide-file"
+    const expectedXDefaultPath = policy.kind === "ide-file" || policy.kind === "ide-file-index"
       ? canonicalUrl.pathname
       : withLocalePrefix(policy.baseRoutePath || "/", DEFAULT_SEO_LOCALE);
     compareAlternateRoutePath({
@@ -435,7 +436,7 @@ function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl
     });
   }
 
-  if (policy.kind === "ide-file") {
+  if (policy.kind === "ide-file" || policy.kind === "ide-file-index") {
     for (const alternate of alternateLinks) {
       if (alternate.hreflang === "x-default") continue;
       errors.push(`shader file route should not advertise unavailable locale alternate: ${pathname} (${alternate.hreflang})`);
@@ -515,6 +516,7 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options =
     "data-ide-seo-representative-files",
     "data-ide-seo-support-links",
     "data-ide-seo-route-links",
+    "data-ide-seo-source-links",
   ]) {
     if (!seoShell.includes(marker)) {
       errors.push(`missing IDE SEO shell section marker ${marker}: ${pathname}`);
@@ -526,6 +528,9 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options =
     if (!seoShellText.includes(snippet)) {
       errors.push(`IDE SEO shell is missing representative file text ${snippet}: ${pathname}`);
     }
+  }
+  if (!seoShell.includes(`href="${IDE_FILE_INDEX_ROUTE_PATH}"`)) {
+    errors.push(`IDE SEO shell is missing shader source index link: ${pathname}`);
   }
 }
 
@@ -573,6 +578,10 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
 
   const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-viewer-v2-root");
   const initialFileId = decodeFileIdAttribute(appRootAttrs.get("data-file-id") || "");
+  const preserveSourceRoutePath = appRootAttrs.get("data-preserve-source-route-path") || "";
+  if (preserveSourceRoutePath !== pathname) {
+    errors.push(`IDE file route must preserve its canonical source route path during startup: ${pathname}`);
+  }
   if (!initialFileId) {
     errors.push(`missing IDE app initial data-file-id: ${pathname}`);
   } else if (sourceSectionFileId && initialFileId !== sourceSectionFileId) {
@@ -584,6 +593,56 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
     errors.push(`failed to extract crawlable IDE file source code: ${pathname}`);
   } else if (sourceText.trim().length < 40 || !/[#A-Za-z_][A-Za-z0-9_]*/.test(sourceText)) {
     errors.push(`IDE file route source text is too sparse to be indexable: ${pathname}`);
+  }
+}
+
+function collectHrefValues(htmlSource) {
+  const hrefs = [];
+  for (const match of String(htmlSource || "").matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)) {
+    hrefs.push(match[1].trim());
+  }
+  return hrefs;
+}
+
+function checkIdeFileIndexPage(pathname, htmlSource, expectedIdeFileRoutePaths, errors) {
+  if (!htmlSource.includes("data-ide-file-index")) {
+    errors.push(`missing IDE file index marker: ${pathname}`);
+  }
+  if (!htmlSource.includes("data-pagefind-body")) {
+    errors.push(`IDE file index route must be the Pagefind body: ${pathname}`);
+  }
+  if (hasPagefindIgnoreAll(htmlSource)) {
+    errors.push(`IDE file index route must not opt out of Pagefind indexing: ${pathname}`);
+  }
+  if (!hasJsonLdType(htmlSource, "CollectionPage")) {
+    errors.push(`missing CollectionPage structured data on IDE file index route: ${pathname}`);
+  }
+  if (!hasJsonLdType(htmlSource, "ItemList")) {
+    errors.push(`missing ItemList structured data on IDE file index route: ${pathname}`);
+  }
+
+  const sourceLinks = collectHrefValues(htmlSource)
+    .map((href) => {
+      try {
+        return normalizeExactRoutePath(new URL(href, "https://example.com").pathname);
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean);
+  const sourceLinkSet = new Set(sourceLinks);
+  const declaredLinkCount = (htmlSource.match(/data-ide-file-index-link/g) || []).length;
+  if (declaredLinkCount !== expectedIdeFileRoutePaths.length) {
+    errors.push(
+      `IDE file index link count mismatch: ${pathname} (${declaredLinkCount} !== ${expectedIdeFileRoutePaths.length})`,
+    );
+  }
+
+  for (const routePath of expectedIdeFileRoutePaths) {
+    const exactPath = normalizeExactRoutePath(routePath);
+    if (!sourceLinkSet.has(exactPath)) {
+      errors.push(`IDE file index is missing source link: ${exactPath}`);
+    }
   }
 }
 
@@ -720,6 +779,21 @@ function main() {
       errors.push("pagefind output directory is empty.");
     }
   }
+
+  const notFoundPath = path.join(distRoot, "404.html");
+  if (!pathExists(notFoundPath)) {
+    errors.push("custom 404 page is missing. Build must emit dist/404.html to avoid unknown URLs falling back to indexable home content.");
+  } else {
+    const notFoundHtml = fs.readFileSync(notFoundPath, "utf8");
+    const robots = readRobotsMeta(notFoundHtml);
+    if (!/^\s*noindex\b/i.test(robots)) {
+      errors.push(`custom 404 page must render noindex (${robots || "missing robots"})`);
+    }
+    if (!readTitleText(notFoundHtml)) {
+      errors.push("custom 404 page is missing a title");
+    }
+  }
+
   const exactSitemapPaths = new Set(
     sitemapUrls.map((sitemapUrl) => normalizeExactRoutePath(new URL(sitemapUrl).pathname)),
   );
@@ -809,6 +883,10 @@ function main() {
 
     if (policy.kind === "ide-file") {
       checkIdeFileSeoShell(url.pathname, htmlSource, errors);
+    }
+
+    if (policy.kind === "ide-file-index") {
+      checkIdeFileIndexPage(url.pathname, htmlSource, expectedIdeFileRoutePaths, errors);
     }
 
     if (policy.kind === "doc") {

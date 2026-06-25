@@ -77,9 +77,9 @@ pnpm dev
 - 수동 유지보수 스크립트: `tools/manual/**`
 - 권장 검증:
   - `pnpm check`
-  - `pnpm check:intellisense-v2`
-  - `pnpm check:seo-indexability`
+  - `pnpm check:runtime`
   - `pnpm build`
+  - `pnpm check:site`
 
 참고:
 - 배포 URL은 `SITE_URL` 환경 변수를 사용합니다.

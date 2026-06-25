@@ -1,0 +1,345 @@
+---
+import "../../../styles/site.css";
+import {
+  SITE_OG_IMAGE,
+  SITE_OG_IMAGE_HEIGHT,
+  SITE_OG_IMAGE_TYPE,
+  SITE_OG_IMAGE_WIDTH,
+  getSiteName,
+} from "../../../lib/site-config";
+import { toAbsoluteSeoUrl } from "../../../lib/seo";
+import { IDE_FILE_INDEX_ROUTE_PATH } from "../../../lib/ide-file-routes.mjs";
+import { getShaderSourceIndex } from "../../../lib/ide-source-index.mjs";
+
+type SourceIndexFile = {
+  fileName: string;
+  displayPath: string;
+  routePath: string;
+  scopeLabel: string;
+  categoryLabel: string;
+  language: string;
+  lineCount: number;
+  symbolCount: number;
+  includesCount: number;
+};
+
+const sourceIndex = getShaderSourceIndex();
+const files = sourceIndex.files as SourceIndexFile[];
+const title = "Unity Shader Web IDE Source Index";
+const description =
+  `Browse ${files.length} crawlable Unity URP/Core shader source pages with HLSL, ShaderLab, line counts, symbols, and IDE deep links.`;
+const canonicalUrl = toAbsoluteSeoUrl(IDE_FILE_INDEX_ROUTE_PATH, Astro.site, Astro.url, "route");
+const homeUrl = toAbsoluteSeoUrl("/", Astro.site, Astro.url, "route");
+const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
+const itemList = files.map((file, index) => ({
+  "@type": "ListItem",
+  position: index + 1,
+  name: file.displayPath,
+  url: toAbsoluteSeoUrl(file.routePath, Astro.site, Astro.url, "route"),
+}));
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#webpage`,
+    name: title,
+    url: canonicalUrl,
+    description,
+    inLanguage: "ko",
+    isPartOf: {
+      "@type": "WebApplication",
+      "@id": `${homeUrl}#webapp`,
+      name: "Unity Web Shader IDE",
+      url: homeUrl,
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      "@id": `${canonicalUrl}#source-list`,
+      numberOfItems: files.length,
+      itemListElement: itemList,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `${canonicalUrl}#breadcrumb`,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Unity Web Shader IDE",
+        item: homeUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Shader source index",
+        item: canonicalUrl,
+      },
+    ],
+  },
+];
+const structuredDataJson = JSON.stringify(structuredData)
+  .replace(/</g, "\\u003c")
+  .replace(/>/g, "\\u003e")
+  .replace(/&/g, "\\u0026")
+  .replace(/\u2028/g, "\\u2028")
+  .replace(/\u2029/g, "\\u2029");
+
+const formatNumber = (value: number) => value.toLocaleString("en-US");
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={getSiteName("ko")} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={seoImageUrl} />
+    <meta property="og:image:type" content={SITE_OG_IMAGE_TYPE} />
+    <meta property="og:image:width" content={String(SITE_OG_IMAGE_WIDTH)} />
+    <meta property="og:image:height" content={String(SITE_OG_IMAGE_HEIGHT)} />
+    <meta property="og:image:alt" content={title} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={seoImageUrl} />
+    <meta name="twitter:image:alt" content={title} />
+    <script type="application/ld+json" is:inline set:html={structuredDataJson}></script>
+  </head>
+  <body class="source-index-page">
+    <main class="source-index-shell" data-pagefind-body data-ide-file-index>
+      <nav class="source-index-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Unity Web Shader IDE</a>
+        <span aria-hidden="true">/</span>
+        <span>Shader source index</span>
+      </nav>
+
+      <header class="source-index-header">
+        <p class="source-index-kicker">Crawlable source routes</p>
+        <h1>{title}</h1>
+        <p>
+          These links expose each generated Unity URP/Core source page as server-rendered HTML.
+          Each file page keeps the IDE deep link and the full shader source available to search crawlers.
+        </p>
+        <dl class="source-index-stats">
+          <div>
+            <dt>Files</dt>
+            <dd>{formatNumber(files.length)}</dd>
+          </div>
+          <div>
+            <dt>Lines</dt>
+            <dd>{formatNumber(sourceIndex.totalLineCount)}</dd>
+          </div>
+          <div>
+            <dt>Symbols</dt>
+            <dd>{formatNumber(sourceIndex.totalSymbolCount)}</dd>
+          </div>
+          <div>
+            <dt>Version</dt>
+            <dd>{sourceIndex.versionDir}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <section class="source-index-list" aria-label="Unity shader source files">
+        {files.map((file) => (
+          <article class="source-index-card">
+            <a href={file.routePath} data-ide-file-index-link>
+              <span class="source-index-card__name">{file.fileName}</span>
+              <span class="source-index-card__path">{file.displayPath}</span>
+            </a>
+            <dl>
+              <div>
+                <dt>Scope</dt>
+                <dd>{file.scopeLabel}</dd>
+              </div>
+              <div>
+                <dt>Area</dt>
+                <dd>{file.categoryLabel}</dd>
+              </div>
+              <div>
+                <dt>Lang</dt>
+                <dd>{file.language}</dd>
+              </div>
+              <div>
+                <dt>Lines</dt>
+                <dd>{formatNumber(file.lineCount)}</dd>
+              </div>
+              <div>
+                <dt>Symbols</dt>
+                <dd>{formatNumber(file.symbolCount)}</dd>
+              </div>
+              <div>
+                <dt>Includes</dt>
+                <dd>{formatNumber(file.includesCount)}</dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </section>
+    </main>
+
+    <style>
+      .source-index-page {
+        min-height: 100vh;
+        margin: 0;
+        background: #f5f7fb;
+        color: #142033;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .source-index-shell {
+        width: min(118rem, calc(100vw - 2rem));
+        margin: 0 auto;
+        padding: 1.25rem 0 3rem;
+      }
+
+      .source-index-breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        align-items: center;
+        margin-bottom: 1rem;
+        color: #5d6e83;
+        font-size: 0.86rem;
+        font-weight: 650;
+      }
+
+      .source-index-breadcrumb a {
+        color: #1a4f84;
+        text-decoration: none;
+      }
+
+      .source-index-breadcrumb a:hover {
+        text-decoration: underline;
+      }
+
+      .source-index-header {
+        display: grid;
+        gap: 1rem;
+        border: 1px solid #d9e2ec;
+        border-radius: 0.5rem;
+        background: #ffffff;
+        padding: clamp(1rem, 2vw, 1.5rem);
+        box-shadow: 0 22px 54px -44px rgba(15, 23, 42, 0.34);
+      }
+
+      .source-index-kicker {
+        margin: 0;
+        color: #265d91;
+        font-size: 0.76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .source-index-header h1 {
+        margin: 0;
+        font-size: clamp(1.75rem, 3vw, 2.55rem);
+        line-height: 1.08;
+      }
+
+      .source-index-header p {
+        max-width: 60rem;
+        margin: 0;
+        color: #526175;
+        font-size: 1rem;
+        line-height: 1.75;
+      }
+
+      .source-index-stats,
+      .source-index-card dl {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin: 0;
+      }
+
+      .source-index-stats div,
+      .source-index-card dl div {
+        min-width: 6.4rem;
+        border: 1px solid #dce5ee;
+        border-radius: 0.45rem;
+        background: #f8fafc;
+        padding: 0.56rem 0.68rem;
+      }
+
+      .source-index-stats dt,
+      .source-index-card dt {
+        color: #66788d;
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .source-index-stats dd,
+      .source-index-card dd {
+        margin: 0.18rem 0 0;
+        color: #17263b;
+        font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace);
+        font-size: 0.82rem;
+      }
+
+      .source-index-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      .source-index-card {
+        display: grid;
+        gap: 0.85rem;
+        min-width: 0;
+        border: 1px solid #dbe4ee;
+        border-radius: 0.5rem;
+        background: #ffffff;
+        padding: 0.95rem;
+      }
+
+      .source-index-card a {
+        display: grid;
+        gap: 0.22rem;
+        min-width: 0;
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .source-index-card a:hover .source-index-card__name {
+        color: #1f5b93;
+        text-decoration: underline;
+      }
+
+      .source-index-card__name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        color: #16263a;
+        font-size: 1rem;
+        font-weight: 800;
+        line-height: 1.28;
+      }
+
+      .source-index-card__path {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        color: #5c6d83;
+        font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace);
+        font-size: 0.78rem;
+        line-height: 1.5;
+      }
+    </style>
+  </body>
+</html>

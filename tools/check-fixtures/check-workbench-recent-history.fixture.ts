@@ -55,6 +55,9 @@ function installWindowMocks(): {
 
 function createState(pageId: ViewerV2WorkbenchPageId): RuntimeState {
   return {
+    root: {
+      dataset: {},
+    },
     manifest: {
       versionDir: "test-version",
     },
@@ -97,6 +100,14 @@ function createState(pageId: ViewerV2WorkbenchPageId): RuntimeState {
       getPosition: () => null,
     },
   } as unknown as RuntimeState;
+}
+
+function readWindowLocation(): URL {
+  return (globalThis as unknown as { window: { location: URL } }).window.location;
+}
+
+function writeWindowLocation(href: string): void {
+  (globalThis as unknown as { window: { location: URL } }).window.location = new URL(href);
 }
 
 function createValidCodeRecentSnapshot() {
@@ -279,6 +290,35 @@ async function main() {
     assert(
       new URL(String((globalThis as unknown as { window: { location: URL } }).window.location)).searchParams.get("file") === "virtual:Assets/Test.hlsl",
       "workspaces route should keep virtual workspace files addressable in the URL query",
+    );
+  }
+
+  {
+    const state = createState("code");
+    const controller = createWorkbenchPagesSessionController(state);
+    state.root.dataset.fileId = encodeURIComponent("<A>/Main.hlsl");
+    state.root.dataset.initialAutoOpen = "true";
+    state.root.dataset.preserveSourceRoutePath = "/ide/files/core/Main.hlsl/";
+    writeWindowLocation("https://example.com/ide/files/core/Main.hlsl/");
+
+    controller.syncActivePageRoutePath();
+    assert(
+      readWindowLocation().pathname === "/ide/files/core/Main.hlsl/",
+      "source-file SEO routes should keep their route path during initial code-page sync",
+    );
+
+    controller.syncActiveFileQueryParam("<A>/Main.hlsl");
+    assert(
+      readWindowLocation().pathname === "/ide/files/core/Main.hlsl/"
+        && !readWindowLocation().searchParams.has("file"),
+      "source-file SEO routes should not rewrite the URL for the dataset initial file",
+    );
+
+    controller.syncActiveFileQueryParam("<A>/Other.hlsl");
+    assert(
+      readWindowLocation().pathname === "/ide/"
+        && readWindowLocation().searchParams.get("file") === "<A>/Other.hlsl",
+      "source-file SEO route preservation should stop once the user opens a different generated file",
     );
   }
 

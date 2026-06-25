@@ -5,10 +5,8 @@ const manualSteps = [
 
 const optionalChecks = [
   "pnpm check:shader-viewer-index-v2",
-  "pnpm check:intellisense-v2",
-  "pnpm check:seo-indexability",
-  "pnpm check:cf-pages-limits",
-  "pnpm check",
+  "pnpm check:runtime",
+  "pnpm check:site",
 ];
 
 console.log("");

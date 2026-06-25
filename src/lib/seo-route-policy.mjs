@@ -7,43 +7,22 @@ import {
   toCanonicalDocRelativePath,
 } from "./doc-source-path.mjs";
 import {
+  IDE_FILE_INDEX_ROUTE_PATH,
   IDE_FILE_ROUTE_PREFIX,
   isIdeFileRoutePath,
 } from "./ide-file-routes.mjs";
+import {
+  IDE_DEFAULT_LOCALE,
+  IDE_LOCALE_ORDER,
+  IDE_PAGE_ROUTES,
+} from "./ide-route-config.mjs";
 
-export const DEFAULT_SEO_LOCALE = "ko";
-export const SUPPORTED_SEO_LOCALES = ["ko", "en", "zh", "ja"];
-export const INDEXABLE_HOME_LOCALES = new Set(["ko", "en", "zh", "ja"]);
-export const IDE_PAGE_ROUTES = {
-  ko: {
-    code: "/",
-    edit: "/ide/workspaces/",
-    index: "/ide/index/",
-    graph: "/ide/graph/",
-    docs: "/ide/docs/",
-  },
-  en: {
-    code: "/en/",
-    edit: "/en/ide/workspaces/",
-    index: "/en/ide/index/",
-    graph: "/en/ide/graph/",
-    docs: "/en/ide/docs/",
-  },
-  zh: {
-    code: "/zh/",
-    edit: "/zh/ide/workspaces/",
-    index: "/zh/ide/index/",
-    graph: "/zh/ide/graph/",
-    docs: "/zh/ide/docs/",
-  },
-  ja: {
-    code: "/ja/",
-    edit: "/ja/ide/workspaces/",
-    index: "/ja/ide/index/",
-    graph: "/ja/ide/graph/",
-    docs: "/ja/ide/docs/",
-  },
-};
+export { IDE_FILE_INDEX_ROUTE_PATH } from "./ide-file-routes.mjs";
+export { IDE_PAGE_ROUTES } from "./ide-route-config.mjs";
+
+export const DEFAULT_SEO_LOCALE = IDE_DEFAULT_LOCALE;
+export const SUPPORTED_SEO_LOCALES = [...IDE_LOCALE_ORDER];
+export const INDEXABLE_HOME_LOCALES = new Set(SUPPORTED_SEO_LOCALES);
 
 const REMOVED_LEGACY_ROUTE_PATHS = new Set([
   "/viewer/",
@@ -56,6 +35,7 @@ const REQUIRED_SITEMAP_ROUTE_PATHS = [
     locale === DEFAULT_SEO_LOCALE ? "/" : `/${locale}/`,
   ),
   ...SUPPORTED_SEO_LOCALES.flatMap((locale) => Object.values(IDE_PAGE_ROUTES[locale])),
+  IDE_FILE_INDEX_ROUTE_PATH,
 ];
 
 let docsRouteIndexCache = null;
@@ -252,6 +232,21 @@ export function getSeoRoutePolicy(pathname) {
       indexable: true,
       sitemapEligible: true,
       reason: isCodeRoute ? "primary-ide-route" : "secondary-ide-route",
+    };
+  }
+
+  if (exactPath === IDE_FILE_INDEX_ROUTE_PATH) {
+    return {
+      pathname: exactPath,
+      locale: DEFAULT_SEO_LOCALE,
+      baseRoutePath: IDE_FILE_INDEX_ROUTE_PATH,
+      relativePath: null,
+      kind: "ide-file-index",
+      workbenchPage: null,
+      localizedContentAvailable: true,
+      indexable: true,
+      sitemapEligible: true,
+      reason: "shader-file-index-route",
     };
   }
 

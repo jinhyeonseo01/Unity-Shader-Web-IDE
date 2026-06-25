@@ -5,6 +5,11 @@ import {
   toAbsoluteSeoUrl as toAbsoluteSeoUrlBase,
   type SeoPathKind,
 } from "./seo";
+import {
+  IDE_DEFAULT_LOCALE as IDE_DEFAULT_LOCALE_BASE,
+  IDE_LOCALE_ORDER as IDE_LOCALE_ORDER_BASE,
+  IDE_PAGE_ROUTES as IDE_PAGE_ROUTES_BASE,
+} from "./ide-route-config.mjs";
 
 export type IdeLocale = "ko" | "en" | "zh" | "ja";
 export type IdeWorkbenchPage = "code" | "edit" | "index" | "graph" | "docs";
@@ -25,44 +30,14 @@ type SearchParamsLike = {
 
 type IdePageRouteMap = Record<IdeLocale, Record<IdeWorkbenchPage, string>>;
 
-export const IDE_LOCALE_ORDER: IdeLocale[] = ["ko", "en", "zh", "ja"];
-export const IDE_DEFAULT_LOCALE: IdeLocale = "ko";
+export const IDE_LOCALE_ORDER = IDE_LOCALE_ORDER_BASE as IdeLocale[];
+export const IDE_DEFAULT_LOCALE = IDE_DEFAULT_LOCALE_BASE as IdeLocale;
 export const IDE_EMBED_SURFACE_QUERY_PARAM = "embed";
 export const IDE_EMBED_MODE_QUERY_PARAM = "embedMode";
 export const IDE_EMBED_START_LINE_QUERY_PARAM = "startLine";
 export const IDE_EMBED_END_LINE_QUERY_PARAM = "endLine";
 
-// Keep IDE top-nav routing in one place so every locale/page stays in sync.
-export const IDE_PAGE_ROUTES: IdePageRouteMap = {
-  ko: {
-    code: "/",
-    edit: "/ide/workspaces/",
-    index: "/ide/index/",
-    graph: "/ide/graph/",
-    docs: "/ide/docs/",
-  },
-  en: {
-    code: "/en/",
-    edit: "/en/ide/workspaces/",
-    index: "/en/ide/index/",
-    graph: "/en/ide/graph/",
-    docs: "/en/ide/docs/",
-  },
-  zh: {
-    code: "/zh/",
-    edit: "/zh/ide/workspaces/",
-    index: "/zh/ide/index/",
-    graph: "/zh/ide/graph/",
-    docs: "/zh/ide/docs/",
-  },
-  ja: {
-    code: "/ja/",
-    edit: "/ja/ide/workspaces/",
-    index: "/ja/ide/index/",
-    graph: "/ja/ide/graph/",
-    docs: "/ja/ide/docs/",
-  },
-};
+export const IDE_PAGE_ROUTES = IDE_PAGE_ROUTES_BASE as IdePageRouteMap;
 
 export type IdeRootDataset = {
   locale: IdeLocale;

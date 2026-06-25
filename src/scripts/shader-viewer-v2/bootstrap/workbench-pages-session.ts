@@ -102,6 +102,34 @@ export function createWorkbenchPagesSessionController(
     return state.workbenchPageRoutes[state.workbenchState.activePageId];
   }
 
+  function getPreservedSourceRoutePath(): string | null {
+    const routePath = normalizeRoutePath(state.root.dataset.preserveSourceRoutePath || "");
+    return routePath && routePath !== "/" ? routePath : null;
+  }
+
+  function getDatasetInitialFileId(): string | null {
+    const rawFileId = String(state.root.dataset.fileId || "").trim();
+    if (!rawFileId) return null;
+    try {
+      return decodeURIComponent(rawFileId);
+    } catch {
+      return rawFileId;
+    }
+  }
+
+  function isCurrentPreservedSourceRoute(currentPath: string): boolean {
+    const preservedPath = getPreservedSourceRoutePath();
+    return !!preservedPath
+      && currentPath === preservedPath
+      && state.workbenchState.activePageId === "code";
+  }
+
+  function shouldPreserveInitialSourceRoute(currentPath: string, fileId: string | null): boolean {
+    if (!isCurrentPreservedSourceRoute(currentPath)) return false;
+    const datasetInitialFileId = getDatasetInitialFileId();
+    return !!datasetInitialFileId && fileId === datasetInitialFileId;
+  }
+
   function getWorkbenchSurfaceMode(): ViewerV2WorkbenchSurfaceMode {
     return resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId).surfaceMode;
   }
@@ -165,6 +193,9 @@ export function createWorkbenchPagesSessionController(
     if (!isDocsPageActive()) {
       currentUrl.searchParams.delete("doc");
     }
+    if (isCurrentPreservedSourceRoute(currentPath)) {
+      return;
+    }
     if (currentPath !== targetPath) {
       currentUrl.pathname = targetPath;
     }
@@ -178,6 +209,9 @@ export function createWorkbenchPagesSessionController(
     const currentUrl = new URL(window.location.href);
     const targetPath = normalizeRoutePath(getActiveWorkbenchRoutePath());
     const currentPath = normalizeRoutePath(currentUrl.pathname);
+    if (shouldPreserveInitialSourceRoute(currentPath, fileId)) {
+      return;
+    }
     if (currentPath !== targetPath) {
       currentUrl.pathname = targetPath;
     }
