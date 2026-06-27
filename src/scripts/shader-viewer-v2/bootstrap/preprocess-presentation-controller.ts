@@ -23,6 +23,7 @@ import {
   markVisiblePresentationDeferredState,
   rebindVisibleSemanticTokenRequestIdentity,
   settleVisibleSemanticTokenRequest,
+  shouldReleaseFastVisibleSemanticPopup,
   upgradeVisibleSemanticTokenRequestToCommitVisible,
 } from "./preprocess-presentation-state";
 import type { HighlightPreprocessAnalysisDeps } from "./preprocess-analysis-types";
@@ -99,6 +100,10 @@ export function createPreprocessPresentationController(
   }
 
   function syncVisibleSemanticLoadingTask(requestState: VisibleSemanticTokenRequestState): void {
+    if (requestState.requestKind === "fast-visible") {
+      removeVisibleSemanticLoadingTask(requestState.fileId);
+      return;
+    }
     const backgroundMeta = requestState.requestRole === "background"
       ? deps.text(state, "loading.popup.meta.background")
       : null;
@@ -456,6 +461,9 @@ export function createPreprocessPresentationController(
         return null;
       } finally {
         settleVisibleSemanticTokenRequest(state, requestState);
+        if (shouldReleaseFastVisibleSemanticPopup(requestState)) {
+          removeVisibleSemanticLoadingTask(requestState.fileId);
+        }
       }
     })();
     state.visibleSemanticTokenRequestState = requestState;

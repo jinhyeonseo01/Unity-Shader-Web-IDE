@@ -463,10 +463,10 @@ export async function runRuntimeContractChecks(repoRoot) {
   assert(
     preprocessControllerSource.includes("initialStrictBackgroundWarmupScheduled")
       && preprocessControllerSource.includes("initial-active-file-strict-warmup-scheduled")
-      && preprocessControllerSource.includes('demandCompleteness: "strict-complete"')
-      && preprocessControllerSource.includes('popupPolicy: "auto"')
-      && preciseSnapshotSyncSource.includes('popupPolicy: "auto"'),
-    "visible current-file strict warmup and strict follow-up must surface through auto popup tasks instead of staying permanently silent",
+      && /initial-active-file-strict-warmup-scheduled[\s\S]*popupPolicy: "none"[\s\S]*demandCompleteness: "strict-complete"/.test(preprocessControllerSource)
+      && /function scheduleCurrentFileStrictFollowupWarmup[\s\S]*popupPolicy: "none"[\s\S]*demandCompleteness: "strict-complete"/.test(preciseSnapshotSyncSource)
+      && /function scheduleActiveFilePrecisePreparation[\s\S]*popupPolicy: "none"/.test(preprocessTaskQueueSource),
+    "automatic current-file strict warmup, strict follow-up, and background precise preparation must continue running without surfacing blocking preprocess popup tasks",
   );
 
   assert(

@@ -2,6 +2,7 @@ import {
   clearSettledVisibleSemanticRequestAfterCommit,
   consumeReusableBackgroundSemanticRequest,
   moveVisibleSemanticRequestToBackground,
+  shouldReleaseFastVisibleSemanticPopup,
 } from "../../src/scripts/shader-viewer-v2/bootstrap/preprocess-presentation-state";
 import type {
   RuntimeState,
@@ -121,6 +122,32 @@ async function main() {
   assert(
     pendingCommitState.visibleSemanticTokenRequestState === pendingVisibleAfterCommit,
     "pending visible request should remain the visible owner when commit cleanup runs early",
+  );
+
+  const settledFastVisible = createRequest("<D>/FastVisible.hlsl", { settled: true });
+  assert(
+    shouldReleaseFastVisibleSemanticPopup(settledFastVisible) === true,
+    "settled fast-visible requests should release their loading popup even when the reusable request state remains attached",
+  );
+
+  const pendingFastVisible = createRequest("<D>/PendingFastVisible.hlsl");
+  assert(
+    shouldReleaseFastVisibleSemanticPopup(pendingFastVisible) === false,
+    "pending fast-visible requests should keep their loading popup until the semantic work settles",
+  );
+
+  const settledCommitVisible = createRequest("<D>/CommitVisible.hlsl", { settled: true });
+  settledCommitVisible.requestKind = "commit-visible";
+  assert(
+    shouldReleaseFastVisibleSemanticPopup(settledCommitVisible) === false,
+    "commit-visible requests should let visible commit cleanup own the loading popup",
+  );
+
+  const upgradedFastVisible = createRequest("<D>/UpgradedFastVisible.hlsl", { settled: true });
+  upgradedFastVisible.upgradedToCommitVisible = true;
+  assert(
+    shouldReleaseFastVisibleSemanticPopup(upgradedFastVisible) === false,
+    "fast-visible requests upgraded to commit should keep commit cleanup as the popup owner",
   );
 }
 

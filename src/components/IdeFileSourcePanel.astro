@@ -1,0 +1,89 @@
+---
+interface ShaderFileSeo {
+  fileId: string;
+  displayPath: string;
+  language: string;
+  lineCount: number;
+  symbolCount: number;
+  includesCount: number;
+  source: string;
+  routePath: string;
+}
+
+interface Props {
+  file: ShaderFileSeo;
+  mainIdeHref: string;
+  defaultOpen?: boolean;
+}
+
+const {
+  file,
+  mainIdeHref,
+  defaultOpen = false,
+} = Astro.props as Props;
+
+const encodedFileId = encodeURIComponent(file.fileId);
+const pathParts = file.displayPath.split("/");
+const fileName = pathParts[pathParts.length - 1] || file.displayPath;
+const formattedLineCount = file.lineCount.toLocaleString("en-US");
+const formattedSymbolCount = file.symbolCount.toLocaleString("en-US");
+const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
+---
+
+<details
+  id="full-source-transcript"
+  class="shader-file-source-panel"
+  data-ide-file-source-index
+  data-pagefind-body
+  data-ide-file-id={encodedFileId}
+  data-ide-file-source-default={defaultOpen ? "open" : "collapsed"}
+  open={defaultOpen ? true : undefined}
+>
+  <summary class="shader-file-source-panel__summary">
+    <span class="shader-file-source-panel__summary-main">
+      <span class="shader-file-source-panel__label">Full source</span>
+      <span class="shader-file-source-panel__path">{file.displayPath}</span>
+    </span>
+    <span class="shader-file-source-panel__summary-meta" aria-label="Source metadata">
+      <span>{file.language}</span>
+      <span>{formattedLineCount} lines</span>
+      <span>{formattedSymbolCount} symbols</span>
+      <span>{formattedIncludesCount} includes</span>
+    </span>
+    <span class="shader-file-source-panel__toggle">
+      <span class="shader-file-source-panel__toggle-open">Hide source</span>
+      <span class="shader-file-source-panel__toggle-closed">Show source</span>
+    </span>
+  </summary>
+  <div class="shader-file-source-panel__body">
+    <div class="shader-file-source-panel__toolbar">
+      <div class="shader-file-source-panel__tab-row">
+        <span class="shader-file-source-panel__tab" aria-current="true">{fileName}</span>
+        <span class="shader-file-source-panel__breadcrumb">{file.displayPath}</span>
+      </div>
+      <dl class="shader-file-source-panel__stats">
+        <div>
+          <dt>Language</dt>
+          <dd>{file.language}</dd>
+        </div>
+        <div>
+          <dt>Lines</dt>
+          <dd>{formattedLineCount}</dd>
+        </div>
+        <div>
+          <dt>Symbols</dt>
+          <dd>{formattedSymbolCount}</dd>
+        </div>
+        <div>
+          <dt>Includes</dt>
+          <dd>{formattedIncludesCount}</dd>
+        </div>
+      </dl>
+      <a class="shader-file-source-panel__main-link" href={mainIdeHref}>
+        Open IDE root
+      </a>
+    </div>
+    <h2 class="sr-only">{file.displayPath} full source</h2>
+    <pre data-ide-file-source-code><code>{file.source}</code></pre>
+  </div>
+</details>

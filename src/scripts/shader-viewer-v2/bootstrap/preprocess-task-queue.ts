@@ -668,7 +668,7 @@ function syncQueuedPreprocessTaskPopup(): void {
     }
     void requestPreciseAnalysisWarmupForFile(currentFileId, {
       priority,
-      popupPolicy: "auto",
+      popupPolicy: "none",
     }).catch((error) => {
       console.warn("[shader-viewer-v2] background precise preparation failed", { fileId: currentFileId, error });
     });

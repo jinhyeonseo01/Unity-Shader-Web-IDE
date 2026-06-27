@@ -129,7 +129,7 @@ export function createPreciseSnapshotSyncController(
       }
       void callbacks.requestPreciseAnalysisWarmupForFile(fileId, {
         priority: Math.max(PREPROCESS_TASK_PRIORITY_USER_VISIBLE, priority),
-        popupPolicy: "auto",
+        popupPolicy: "none",
         demandCompleteness: "strict-complete",
       }).catch((error) => {
         console.warn("[shader-viewer-v2] strict follow-up warmup failed", {

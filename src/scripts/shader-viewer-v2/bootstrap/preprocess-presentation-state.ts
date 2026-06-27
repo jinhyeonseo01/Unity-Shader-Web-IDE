@@ -153,6 +153,16 @@ export function clearSettledVisibleSemanticRequestAfterCommit(
   return true;
 }
 
+export function shouldReleaseFastVisibleSemanticPopup(
+  requestState: VisibleSemanticTokenRequestState | null | undefined,
+): boolean {
+  return !!requestState
+    && isVisibleSemanticTokenRequestSettled(requestState)
+    && requestState.requestRole === "visible"
+    && requestState.requestKind === "fast-visible"
+    && requestState.upgradedToCommitVisible !== true;
+}
+
 export function consumeReusableBackgroundSemanticRequest(
   state: RuntimeState,
   fileId: string,

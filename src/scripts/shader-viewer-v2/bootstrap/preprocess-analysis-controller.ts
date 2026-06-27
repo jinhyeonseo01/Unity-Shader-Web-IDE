@@ -790,7 +790,7 @@ export function createPreprocessAnalysisController(
       });
       void taskQueue.requestPreciseAnalysisWarmupForFile(fileId, {
         priority: PREPROCESS_TASK_PRIORITY_BACKGROUND,
-        popupPolicy: "auto",
+        popupPolicy: "none",
         demandCompleteness: "strict-complete",
       }).catch((error) => {
         console.warn("[shader-viewer-v2] initial strict background warmup failed", { fileId, error });

@@ -168,9 +168,12 @@ function readCanonicalHref(htmlSource) {
 }
 
 function readTagAttributes(tagSource) {
+  const source = String(tagSource || "")
+    .replace(/^<\s*\/?\s*[a-zA-Z0-9_:-]+/, "")
+    .replace(/\/?\s*>$/, "");
   const attributes = new Map();
-  for (const match of String(tagSource || "").matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-    attributes.set(match[1].toLowerCase(), String(match[2] ?? match[3] ?? "").trim());
+  for (const match of source.matchAll(/\s+([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+    attributes.set(match[1].toLowerCase(), String(match[2] ?? match[3] ?? match[4] ?? "").trim());
   }
   return attributes;
 }
@@ -313,6 +316,16 @@ function readFirstTagAttributesWithMarker(htmlSource, tagName, marker) {
   const pattern = new RegExp(`<${tagName}\\b[^>]*${escapeRegExp(marker)}[^>]*>`, "i");
   const match = htmlSource.match(pattern);
   return match ? readTagAttributes(match[0]) : new Map();
+}
+
+function readIdeFileSourcePanelAttributes(htmlSource) {
+  for (const tagName of ["details", "section"]) {
+    const attributes = readFirstTagAttributesWithMarker(htmlSource, tagName, "data-ide-file-source-index");
+    if (attributes.size > 0) {
+      return { tagName, attributes };
+    }
+  }
+  return { tagName: "", attributes: new Map() };
 }
 
 function stripHtmlToText(htmlSource) {
@@ -555,13 +568,22 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
     errors.push(`missing SoftwareSourceCode structured data on IDE file route: ${pathname}`);
   }
 
-  const sourceSectionAttrs = readFirstTagAttributesWithMarker(htmlSource, "section", "data-ide-file-source-index");
-  const sourceSectionFileId = decodeFileIdAttribute(sourceSectionAttrs.get("data-ide-file-id") || "");
+  const sourcePanel = readIdeFileSourcePanelAttributes(htmlSource);
+  const sourcePanelAttrs = sourcePanel.attributes;
+  const sourceSectionFileId = decodeFileIdAttribute(sourcePanelAttrs.get("data-ide-file-id") || "");
   if (!sourceSectionFileId) {
     errors.push(`missing IDE file source data-ide-file-id: ${pathname}`);
   }
-  if ((sourceSectionAttrs.get("aria-hidden") || "").toLowerCase() === "true" || sourceSectionAttrs.has("hidden")) {
+  if ((sourcePanelAttrs.get("aria-hidden") || "").toLowerCase() === "true" || sourcePanelAttrs.has("hidden")) {
     errors.push(`crawlable IDE file source section must not be hidden: ${pathname}`);
+  }
+  if (sourcePanel.tagName === "details") {
+    if (sourcePanelAttrs.has("open")) {
+      errors.push(`crawlable IDE file source panel should be collapsed by default: ${pathname}`);
+    }
+    if ((sourcePanelAttrs.get("data-ide-file-source-default") || "") !== "collapsed") {
+      errors.push(`crawlable IDE file source panel must declare collapsed default state: ${pathname}`);
+    }
   }
 
   const seoTitle = readTitleText(htmlSource);

@@ -33,6 +33,7 @@ import {
 import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc-types";
 import { IDE_FILE_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
 import { getRepresentativeShaderSourceLinks } from "../lib/ide-source-index.mjs";
+import IdeFileSourcePanel from "../components/IdeFileSourcePanel.astro";
 
 interface Props {
   locale: IdeLocale;
@@ -454,7 +455,13 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       )
     }
   </head>
-  <body class="shader-viewer-ide-page" data-pagefind-ignore={pagefindIgnoreAll ? "all" : undefined}>
+  <body
+    class:list={[
+      "shader-viewer-ide-page",
+      shaderFileSeo && "shader-viewer-ide-page--source-route",
+    ]}
+    data-pagefind-ignore={pagefindIgnoreAll ? "all" : undefined}
+  >
     <a
       href="#ide-app-root"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"
@@ -625,43 +632,10 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
 
     {
       shaderFileSeo && (
-        <section
-          class="shader-file-source-index"
-          data-ide-file-source-index
-          data-pagefind-body
-          data-ide-file-id={encodeFileIdForAttribute(shaderFileSeo.fileId)}
-        >
-          <div class="shader-file-source-index__header">
-            <p class="shader-file-source-index__eyebrow">Indexed shader source</p>
-            <h2>{shaderFileSeo.displayPath}</h2>
-            <p>
-              This route opens the Unity Shader Web IDE with this file selected while keeping the
-              complete source available in the server-rendered HTML for external indexing.
-            </p>
-            <dl>
-              <div>
-                <dt>Language</dt>
-                <dd>{shaderFileSeo.language}</dd>
-              </div>
-              <div>
-                <dt>Lines</dt>
-                <dd>{shaderFileSeo.lineCount}</dd>
-              </div>
-              <div>
-                <dt>Symbols</dt>
-                <dd>{shaderFileSeo.symbolCount}</dd>
-              </div>
-              <div>
-                <dt>Includes</dt>
-                <dd>{shaderFileSeo.includesCount}</dd>
-              </div>
-            </dl>
-            <a href={`${getIdePageRoute(locale, "code")}?file=${encodeURIComponent(shaderFileSeo.fileId)}`}>
-              Open this file in the canonical IDE route
-            </a>
-          </div>
-          <pre data-ide-file-source-code><code>{shaderFileSeo.source}</code></pre>
-        </section>
+        <IdeFileSourcePanel
+          file={shaderFileSeo}
+          mainIdeHref={`${getIdePageRoute(locale, "code")}?file=${encodeURIComponent(shaderFileSeo.fileId)}`}
+        />
       )
     }
 
@@ -689,107 +663,5 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
         </script>
       )
     }
-    <style>
-      .shader-file-source-index {
-        max-width: min(118rem, calc(100vw - 2rem));
-        margin: 1rem auto 3rem;
-        border: 1px solid rgba(148, 163, 184, 0.28);
-        border-radius: 0.75rem;
-        background: #0b1220;
-        color: #dbe7f5;
-        box-shadow: 0 28px 80px -62px rgba(15, 23, 42, 0.75);
-      }
-
-      .shader-file-source-index__header {
-        display: grid;
-        gap: 0.75rem;
-        padding: 1rem;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.24);
-        background: #111827;
-      }
-
-      .shader-file-source-index__eyebrow {
-        margin: 0;
-        color: #93c5fd;
-        font: 700 0.72rem/1.4 var(--font-mono, ui-monospace, monospace);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      .shader-file-source-index h2 {
-        margin: 0;
-        overflow-wrap: anywhere;
-        color: #f8fafc;
-        font-size: clamp(1rem, 1.8vw, 1.4rem);
-        line-height: 1.25;
-      }
-
-      .shader-file-source-index p {
-        margin: 0;
-        max-width: 58rem;
-        color: #b6c6d8;
-        font-size: 0.9rem;
-        line-height: 1.7;
-      }
-
-      .shader-file-source-index dl {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-        margin: 0;
-      }
-
-      .shader-file-source-index dl div {
-        display: grid;
-        gap: 0.15rem;
-        min-width: 6rem;
-        border: 1px solid rgba(148, 163, 184, 0.24);
-        border-radius: 0.55rem;
-        padding: 0.55rem 0.7rem;
-        background: rgba(15, 23, 42, 0.78);
-      }
-
-      .shader-file-source-index dt {
-        color: #8aa0b7;
-        font-size: 0.68rem;
-        font-weight: 700;
-        text-transform: uppercase;
-      }
-
-      .shader-file-source-index dd {
-        margin: 0;
-        color: #edf4ff;
-        font-family: var(--font-mono, ui-monospace, monospace);
-        font-size: 0.82rem;
-      }
-
-      .shader-file-source-index a {
-        width: fit-content;
-        border: 1px solid rgba(96, 165, 250, 0.48);
-        border-radius: 0.55rem;
-        background: rgba(30, 64, 175, 0.32);
-        padding: 0.62rem 0.82rem;
-        color: #dbeafe;
-        font-size: 0.85rem;
-        font-weight: 700;
-        text-decoration: none;
-      }
-
-      .shader-file-source-index a:hover {
-        border-color: rgba(147, 197, 253, 0.72);
-        background: rgba(37, 99, 235, 0.38);
-      }
-
-      .shader-file-source-index pre {
-        max-height: 76vh;
-        margin: 0;
-        overflow: auto;
-        padding: 1rem;
-        color: #dbeafe;
-        font: 0.82rem/1.62 var(--font-mono, "IBM Plex Mono", Consolas, monospace);
-        tab-size: 2;
-        white-space: pre;
-      }
-    </style>
   </body>
 </html>
