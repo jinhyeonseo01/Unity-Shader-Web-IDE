@@ -9,7 +9,12 @@ import remarkDirective from "remark-directive";
 import remarkDirectiveRehype from "remark-directive-rehype";
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
 import remarkMath from "remark-math";
-import { isSitemapEligiblePath } from "./src/lib/seo-route-policy.mjs";
+import {
+  DEFAULT_SEO_LOCALE,
+  SUPPORTED_SEO_LOCALES,
+  getSeoRoutePolicy,
+  isSitemapEligiblePath,
+} from "./src/lib/seo-route-policy.mjs";
 import remarkDocsContent from "./src/plugins/remark-docs-content.mjs";
 import rehypeMarkdownPresentation from "./src/plugins/rehype-markdown-presentation.mjs";
 
@@ -20,11 +25,64 @@ function includeInSitemap(page) {
   return isSitemapEligiblePath(new URL(page).pathname);
 }
 
+function withSitemapLocalePrefix(routePath, locale) {
+  if (locale === DEFAULT_SEO_LOCALE) {
+    return routePath;
+  }
+  if (routePath === "/") {
+    return `/${locale}/`;
+  }
+  return `/${locale}${routePath}`;
+}
+
+function resolveSitemapAlternateLinks(pageUrl) {
+  const url = new URL(pageUrl);
+  const policy = getSeoRoutePolicy(url.pathname);
+  if (!policy.baseRoutePath || policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+    return [];
+  }
+
+  const links = SUPPORTED_SEO_LOCALES
+    .map((locale) => {
+      const routePath = withSitemapLocalePrefix(policy.baseRoutePath, locale);
+      const alternatePolicy = getSeoRoutePolicy(routePath);
+      if (!alternatePolicy.indexable || !alternatePolicy.sitemapEligible) {
+        return null;
+      }
+      return {
+        lang: locale,
+        url: new URL(routePath, siteUrl).toString(),
+      };
+    })
+    .filter(Boolean);
+
+  if (links.length <= 1) {
+    return [];
+  }
+
+  links.push({
+    hreflang: "x-default",
+    url: new URL(withSitemapLocalePrefix(policy.baseRoutePath, DEFAULT_SEO_LOCALE), siteUrl).toString(),
+  });
+  return links;
+}
+
+function serializeSitemapItem(item) {
+  const links = resolveSitemapAlternateLinks(item.url);
+  if (links.length > 0) {
+    item.links = links;
+  }
+  return item;
+}
+
 export default defineConfig({
   site: siteUrl,
   output: "static",
   publicDir: "book/public",
-  integrations: [astroExpressiveCode(), mdx(), sitemap({ filter: includeInSitemap })],
+  integrations: [astroExpressiveCode(), mdx(), sitemap({
+    filter: includeInSitemap,
+    serialize: serializeSitemapItem,
+  })],
   markdown: {
     remarkPlugins: [
       remarkDirective,

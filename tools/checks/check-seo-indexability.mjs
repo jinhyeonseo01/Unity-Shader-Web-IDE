@@ -71,7 +71,7 @@ function collectFiles(rootDir, predicate) {
   return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
-function collectSitemapUrls() {
+function collectSitemapEntries() {
   if (!pathExists(distRoot)) {
     throw new Error("dist directory is missing. Run `pnpm build` first.");
   }
@@ -86,19 +86,29 @@ function collectSitemapUrls() {
     throw new Error("No `dist/sitemap-*.xml` files found. Run `pnpm build` first.");
   }
 
-  const urls = [];
+  const entries = [];
   const seen = new Set();
   for (const sitemapPath of sitemapFiles) {
     const source = fs.readFileSync(sitemapPath, "utf8");
-    const matches = source.matchAll(/<loc>([^<]+)<\/loc>/g);
+    const matches = source.matchAll(/<url>([\s\S]*?)<\/url>/g);
     for (const match of matches) {
-      const url = match[1].trim();
+      const block = match[1] || "";
+      const url = block.match(/<loc>([^<]+)<\/loc>/)?.[1]?.trim() || "";
       if (!url || seen.has(url)) continue;
       seen.add(url);
-      urls.push(url);
+      const links = [];
+      for (const linkMatch of block.matchAll(/<xhtml:link\b[^>]*>/gi)) {
+        const attributes = readTagAttributes(linkMatch[0]);
+        const rel = (attributes.get("rel") || "").toLowerCase().split(/\s+/);
+        const href = attributes.get("href") || "";
+        const hreflang = attributes.get("hreflang") || attributes.get("lang") || "";
+        if (!rel.includes("alternate") || !href || !hreflang) continue;
+        links.push({ hreflang, href });
+      }
+      entries.push({ url, links });
     }
   }
-  return urls;
+  return entries;
 }
 
 function collectExpectedIdeFileRoutePaths() {
@@ -409,6 +419,61 @@ function getExpectedAlternateRoutePaths(policy) {
     expected.set(locale, routePath);
   }
   return expected;
+}
+
+function checkSitemapLanguageAlternates(pathname, sitemapEntry, policy, currentUrl, errors) {
+  const links = sitemapEntry?.links || [];
+  if (policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+    if (links.length > 0) {
+      errors.push(`shader file sitemap route should not advertise unavailable locale alternates: ${pathname}`);
+    }
+    return;
+  }
+
+  const expectedAlternates = getExpectedAlternateRoutePaths(policy);
+  if (expectedAlternates.size <= 1) {
+    if (links.length > 0) {
+      errors.push(`sitemap route has unexpected locale alternates: ${pathname}`);
+    }
+    return;
+  }
+
+  const alternateByLang = new Map(links.map((item) => [item.hreflang, item.href]));
+  for (const [alternateLocale, routePath] of expectedAlternates.entries()) {
+    const href = alternateByLang.get(alternateLocale);
+    if (!href) {
+      errors.push(`sitemap missing ${alternateLocale} hreflang: ${pathname}`);
+      continue;
+    }
+    compareAlternateRoutePath({
+      pathname,
+      currentUrl,
+      href,
+      expectedPath: routePath,
+      label: `sitemap ${alternateLocale} hreflang`,
+      errors,
+    });
+  }
+
+  const xDefaultHref = alternateByLang.get("x-default") || "";
+  if (!xDefaultHref) {
+    errors.push(`sitemap missing x-default hreflang: ${pathname}`);
+  } else {
+    compareAlternateRoutePath({
+      pathname,
+      currentUrl,
+      href: xDefaultHref,
+      expectedPath: withLocalePrefix(policy.baseRoutePath || "/", DEFAULT_SEO_LOCALE),
+      label: "sitemap x-default hreflang",
+      errors,
+    });
+  }
+
+  for (const alternate of links) {
+    if (alternate.hreflang === "x-default") continue;
+    if (expectedAlternates.has(alternate.hreflang)) continue;
+    errors.push(`sitemap unexpected hreflang alternate: ${pathname} (${alternate.hreflang})`);
+  }
 }
 
 function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl, errors) {
@@ -792,7 +857,9 @@ function withLocalePrefix(routePath, locale) {
 
 function main() {
   const errors = [];
-  const sitemapUrls = collectSitemapUrls();
+  const sitemapEntries = collectSitemapEntries();
+  const sitemapUrls = sitemapEntries.map((entry) => entry.url);
+  const sitemapEntryByUrl = new Map(sitemapEntries.map((entry) => [entry.url, entry]));
   if (!pathExists(pagefindRoot)) {
     errors.push("pagefind output is missing. Run `pnpm build` and ensure postbuild indexing succeeds.");
   } else {
@@ -842,6 +909,13 @@ function main() {
       errors.push(`sitemap includes non-eligible route: ${url.pathname} (${policy.reason})`);
       continue;
     }
+    checkSitemapLanguageAlternates(
+      url.pathname,
+      sitemapEntryByUrl.get(sitemapUrl),
+      policy,
+      url,
+      errors,
+    );
 
     const htmlPath = resolveBuiltHtmlPath(url.pathname);
     if (!pathExists(htmlPath)) {
