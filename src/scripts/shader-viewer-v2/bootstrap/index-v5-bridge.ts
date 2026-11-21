@@ -196,3 +196,40 @@ export async function workspaceDiagnostics(fileId: string, text: string): Promis
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
   return requestWorkspace<CoreDiagnostic[]>("diagnostics", fileId, text, 1, 1);
 }
+
+// Workspace semantic tokens: rows from the worker, projected like the index.
+export async function workspaceSemanticTokens(
+  fileId: string,
+  text: string,
+  legend: { tokenTypes: readonly string[]; tokenModifiers: readonly string[] },
+): Promise<Uint32Array | null> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return null;
+  const rows = await requestWorkspace<Array<[number, number, number, string, number]>>("semanticTokens", fileId, text, 1, 1);
+  if (!rows || rows.length === 0) return null;
+  const refs: string[] = [];
+  const refIndex = new Map<string, number>();
+  const occurrences = rows.map(([line, col, length, id, role]) => {
+    if (!refIndex.has(id)) {
+      refIndex.set(id, refs.length);
+      refs.push(id);
+    }
+    return [line, col, length, refIndex.get(id)!, role] as [number, number, number, number, number];
+  });
+  const { semanticTokensFromIndexUnit } = await import("../../../analysis-core/services/semantic-tokens");
+  const tokens = semanticTokensFromIndexUnit({ refs, occurrences, macroOccurrences: [] });
+  const declarationBit = 1 << Math.max(0, legend.tokenModifiers.indexOf("declaration"));
+  const data: number[] = [];
+  let prevLine = 0;
+  let prevChar = 0;
+  for (const t of tokens) {
+    const typeIndex = legend.tokenTypes.indexOf(t.type === "method" ? "function" : t.type);
+    if (typeIndex < 0) continue;
+    const line = t.line - 1;
+    const char = t.col - 1;
+    const deltaLine = line - prevLine;
+    data.push(deltaLine, deltaLine === 0 ? char - prevChar : char, t.length, typeIndex, t.modifiers & 1 ? declarationBit : 0);
+    prevLine = line;
+    prevChar = char;
+  }
+  return new Uint32Array(data);
+}

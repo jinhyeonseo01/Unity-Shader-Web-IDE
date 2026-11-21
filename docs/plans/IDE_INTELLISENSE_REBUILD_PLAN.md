@@ -736,7 +736,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - 사람 할 일: `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
 - 다음 순서 제안
   1. IDE 파일 목록을 v5 manifest로 전환. 임시 조치로 v2 생성기가 `Packages/`에서 payload 없는 파일을 찾아 추가하도록 고쳐, 신규 파일 15개가 목록에 들어갔다(manifest 279 → 294)
-  2. 워크스페이스 시맨틱 토큰 전환, completion·signature help 새 구현
+  2. completion·signature help 새 구현(현재 v2), 그 뒤 v2 워커·조정 코드 삭제
   3. 기존 v2 워커·조정 코드 삭제(§4.3), completion·signature help 새 구현
   4. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI(Phase 6)
   5. 검색 노출(Phase 7)
@@ -767,7 +767,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 실제 IDE 확인: Workspaces에서 URP forward 템플릿으로 `NewSurface.shader`를 만들고 100행 `GetVertexPositionInputs`에서 F12 → `ShaderVariablesFunctions.hlsl:8`, hover는 새 형식(`VertexPositionInputs GetVertexPositionInputs(float3)` / `function · …:8`)으로 표시
 - 관찰: 같은 위치에 기존 v2 진단이 "'GetVertexPositionInputs' is not defined"(SEMANTIC_UNDEFINED_FUNCTION)라는 **거짓 오류**를 낸다. 새 코어는 정의를 찾으므로 진단도 새 코어로 전환해야 한다(다음 항목)
 - [x] 워크스페이스 진단을 새 코어로 전환(`editor-document-controller.applyDiagnosticsForFile` → 워커 `diagnostics`): 미해석 식별자(경고 `CORE_UNRESOLVED`), 전처리 진단(include 누락, `#error`, 평가 불가 `#if`). 실제 IDE 확인: 템플릿 셰이더의 v2 거짓 오류(`GetVertexPositionInputs` 미정의)가 사라지고 마커 0개, 정의되지 않은 함수를 넣으면 그 위치에만 마커 1개(`101:19 'NotDefinedFunc'`)
-- [ ] 워크스페이스 시맨틱 토큰 전환, completion·signature help 새 구현
+- [x] 워크스페이스 시맨틱 토큰 전환(워커 `semanticTokens` → 색인과 같은 투영 규칙). 실제 IDE 확인: `NewSurface.shader:100`에서 `GetVertexPositionInputs` 함수색, `VertexPositionInputs` 타입색, 변수·필드 구분
+- [ ] completion·signature help 새 구현, 기존 v2 워커·조정 코드 삭제(§4.3)
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3)
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] Phase 7. 검색 노출

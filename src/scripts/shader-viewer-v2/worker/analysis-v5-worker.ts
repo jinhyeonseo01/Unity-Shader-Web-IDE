@@ -63,6 +63,28 @@ async function handle(req: Request): Promise<unknown> {
   const services = await servicesFor(req.fileId, req.text, line);
   if (!services) return null;
   if (req.method === "analyze") return { ok: true };
+  if (req.method === "semanticTokens") {
+    // Same projection as the index (semantic-tokens.ts): [line, col, length, symbolId, role]
+    const file = services.unit.result.files.get(req.fileId);
+    if (!file) return [];
+    const tokens = services.unit.result.tokens;
+    const rows: Array<[number, number, number, string, number]> = [];
+    const seen = new Set<number>();
+    for (const o of services.unit.bound.occurrences) {
+      const t = tokens[o.token];
+      if (t.fileId !== req.fileId || seen.has(t.start)) continue;
+      seen.add(t.start);
+      const p = file.positionOf(t.start);
+      rows.push([p.line, p.col, t.end - t.start, o.symbolId, o.role === "decl" ? 0 : 1]);
+    }
+    for (const o of services.unit.macros.occurrences) {
+      if (o.location.fileId !== req.fileId || !o.symbolId || seen.has(o.location.start)) continue;
+      seen.add(o.location.start);
+      const p = file.positionOf(o.location.start);
+      rows.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, o.role === "decl" ? 0 : 5]);
+    }
+    return rows;
+  }
   if (req.method === "diagnostics") {
     const file = services.unit.result.files.get(req.fileId);
     if (!file) return [];

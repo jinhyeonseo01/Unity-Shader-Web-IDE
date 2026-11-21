@@ -11,7 +11,7 @@ import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_TOKEN_LEGEND } from "./constants";
 import { consumePreparedVisibleSemanticTokens } from "./preprocess-presentation-state";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
-import { indexHover, indexSemanticTokens, workspaceHover } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { indexHover, indexSemanticTokens, workspaceHover, workspaceSemanticTokens } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -490,7 +490,8 @@ export function createMonacoProviderRegistry(
             return { data: new Uint32Array() };
           }
           // Package files: semantic tokens projected from the Index v5 resolution.
-          const indexed = await indexSemanticTokens(fileId, SEMANTIC_TOKEN_LEGEND);
+          const indexed = (await indexSemanticTokens(fileId, SEMANTIC_TOKEN_LEGEND))
+            ?? (await workspaceSemanticTokens(fileId, String(model?.getValue?.() ?? ""), SEMANTIC_TOKEN_LEGEND));
           if (indexed) {
             traceRuntime("monaco", "semantic-tokens-index-v5", { fileId, tokens: indexed.length / 5 });
             return { data: indexed };
