@@ -1,0 +1,59 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { SourceFile } from "../../src/analysis-core/text/source-file";
+import { preprocess } from "../../src/analysis-core/preprocess/preprocessor";
+import { parseHlsl } from "../../src/analysis-core/hlsl/parser";
+
+function parse(text: string) {
+  const file = new SourceFile("t.hlsl", text);
+  const pp = preprocess({ segments: [{ file }], resolveInclude: () => null, loadFile: () => null });
+  return parseHlsl(pp.tokens);
+}
+
+test("structs with semantic fields, cbuffer via macros, textures via macros", () => {
+  const ast = parse([
+    "#define CBUFFER_START(name) cbuffer name {",
+    "#define CBUFFER_END };",
+    "#define TEXTURE2D(n) Texture2D n",
+    "struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };",
+    "CBUFFER_START(UnityPerMaterial) float4 _BaseMap_ST; half4 _BaseColor; CBUFFER_END",
+    "TEXTURE2D(_BaseMap); SamplerState sampler_BaseMap;",
+  ].join("\n"));
+  assert.equal(ast.errors.length, 0);
+  assert.deepEqual(ast.decls.map((d) => d.kind), ["StructDecl", "CBufferDecl", "VarDecl", "VarDecl"]);
+  const s = ast.decls[0] as any;
+  assert.deepEqual(s.fields.map((f: any) => [f.type.name, f.declarators[0].name, f.declarators[0].semantic]), [["float4", "positionOS", "POSITION"], ["float2", "uv", "TEXCOORD0"]]);
+  assert.deepEqual((ast.decls[1] as any).members.map((m: any) => m.declarators[0].name), ["_BaseMap_ST", "_BaseColor"]);
+  assert.equal((ast.decls[2] as any).type.name, "Texture2D");
+});
+
+test("functions, statements, casts, constructors, swizzles, templates", () => {
+  const ast = parse([
+    "struct Light { half3 color; };",
+    "Light GetMainLight(float4 shadowCoord, uint flags = 0) {",
+    "  Light l = (Light)0;",
+    "  float3 v = float3(1, 2, 3).xyz * (half)shadowCoord.w;",
+    "  [unroll] for (int i = 0; i < 4; ++i) { if (i == 2) break; v += i; }",
+    "  StructuredBuffer<float4> b;",
+    "  return l;",
+    "}",
+  ].join("\n"));
+  assert.equal(ast.errors.length, 0, JSON.stringify(ast.errors));
+  const fn = ast.decls[1] as any;
+  assert.equal(fn.kind, "FunctionDecl");
+  assert.equal(fn.name, "GetMainLight");
+  assert.deepEqual(fn.params.map((p: any) => [p.type.name, p.name, !!p.init]), [["float4", "shadowCoord", false], ["uint", "flags", true]]);
+  const kinds = fn.body.statements.map((s: any) => s.kind);
+  assert.deepEqual(kinds, ["DeclStmt", "DeclStmt", "For", "DeclStmt", "Return"]);
+  assert.equal(fn.body.statements[0].decl.declarators[0].init.kind, "Cast");
+  assert.equal(fn.body.statements[3].decl.type.templateArgs[0].name, "float4");
+});
+
+test("namespaces and struct methods (HLSL 2021); recovery keeps going", () => {
+  const ast = parse("namespace N { struct S { float a; float Get() { return a; } }; }\nint broken = ;\nfloat ok;\n");
+  assert.equal(ast.decls[0].kind, "StructDecl");
+  assert.equal((ast.decls[0] as any).methods[0].name, "Get");
+  const last = ast.decls[ast.decls.length - 1] as any;
+  assert.equal(last.declarators[0].name, "ok"); // the declaration after the error survives
+  assert.ok(ast.errors.length >= 1);
+});

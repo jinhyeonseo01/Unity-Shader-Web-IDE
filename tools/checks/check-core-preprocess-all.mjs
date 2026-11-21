@@ -16,6 +16,21 @@ const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
+const { parseHlsl } = await core("hlsl/parser.ts");
+const parseStats = { units: 0, tokens: 0, skipped: 0, errors: 0, decls: 0, worst: [] };
+const parseUnit = (label, tokens) => {
+  const ast = parseHlsl(tokens);
+  parseStats.units += 1;
+  parseStats.tokens += ast.tokenCount;
+  parseStats.skipped += ast.skippedTokens;
+  parseStats.errors += ast.errors.length;
+  parseStats.decls += ast.decls.length;
+  if (ast.errors.length > 0) {
+    const e = ast.errors[0];
+    const t = tokens[e.token];
+    parseStats.worst.push({ label, errors: ast.errors.length, skipped: ast.skippedTokens, first: `${e.message} near '${t?.text}' @ ${t?.fileId}:${t?.start}` });
+  }
+};
 
 const PACKAGES = {
   "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
@@ -73,7 +88,10 @@ for (const fileId of fileIds.sort()) {
         platform: "d3d", stage: "fragment", keywords: [], resolveInclude, loadFile: load,
       });
       units += 1;
-      if (unit) record(fileId, ` [s${sub.index} p${pass.index} ${pass.name ?? ""}]`, unit.result.diagnostics);
+      if (unit) {
+        record(fileId, ` [s${sub.index} p${pass.index} ${pass.name ?? ""}]`, unit.result.diagnostics);
+        parseUnit(`${fileId} [s${sub.index} p${pass.index}]`, unit.result.tokens);
+      }
     }));
     continue;
   }
@@ -85,9 +103,15 @@ for (const fileId of fileIds.sort()) {
   });
   units += 1;
   record(fileId, "", result.diagnostics);
+  parseUnit(fileId, result.tokens);
 }
 
 process.stdout.write(`[check-core-preprocess-all] files=${fileIds.length} units=${units} problems=${problems.length} contextErrors=${contextErrors.length} (${Date.now() - started}ms)\n`);
 for (const line of problems.slice(0, 40)) process.stdout.write(`  problem ${line}\n`);
 for (const line of contextErrors.slice(0, 20)) process.stdout.write(`  context #error ${line}\n`);
+const skippedPct = Math.round((parseStats.skipped / Math.max(1, parseStats.tokens)) * 100000) / 1000;
+process.stdout.write(`[parse] units=${parseStats.units} tokens=${parseStats.tokens} decls=${parseStats.decls} errors=${parseStats.errors} skippedTokens=${parseStats.skipped} (${skippedPct}%)
+`);
+for (const w of parseStats.worst.sort((a, b) => b.skipped - a.skipped).slice(0, 15)) process.stdout.write(`  parse ${w.skipped} skipped, ${w.errors} errors: ${w.label} — ${w.first}
+`);
 if (problems.length > 0) process.exitCode = 1;
