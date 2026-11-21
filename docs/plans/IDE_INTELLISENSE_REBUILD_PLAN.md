@@ -736,7 +736,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - 사람 할 일: `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
 - 다음 순서 제안
   1. IDE 파일 목록을 v5 manifest로 전환. 임시 조치로 v2 생성기가 `Packages/`에서 payload 없는 파일을 찾아 추가하도록 고쳐, 신규 파일 15개가 목록에 들어갔다(manifest 279 → 294)
-  2. signature help 새 구현(현재 v2), 그 뒤 v2 워커·조정 코드 삭제(§4.3)
+  2. 인덱스·그래프 페이지와 파일 목록을 v5 데이터로 옮기고 v2 워커·조정 코드 삭제(§4.3)
   3. 기존 v2 워커·조정 코드 삭제(§4.3), completion·signature help 새 구현
   4. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI(Phase 6)
   5. 검색 노출(Phase 7)
@@ -769,7 +769,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 워크스페이스 진단을 새 코어로 전환(`editor-document-controller.applyDiagnosticsForFile` → 워커 `diagnostics`): 미해석 식별자(경고 `CORE_UNRESOLVED`), 전처리 진단(include 누락, `#error`, 평가 불가 `#if`). 실제 IDE 확인: 템플릿 셰이더의 v2 거짓 오류(`GetVertexPositionInputs` 미정의)가 사라지고 마커 0개, 정의되지 않은 함수를 넣으면 그 위치에만 마커 1개(`101:19 'NotDefinedFunc'`)
 - [x] 워크스페이스 시맨틱 토큰 전환(워커 `semanticTokens` → 색인과 같은 투영 규칙). 실제 IDE 확인: `NewSurface.shader:100`에서 `GetVertexPositionInputs` 함수색, `VertexPositionInputs` 타입색, 변수·필드 구분
 - [x] 워크스페이스 completion 새 구현(워커 `completion`): `.` 뒤에는 객체의 선언 타입으로 멤버를 제시(struct 필드·메서드, 벡터 스위즐, 텍스처·버퍼 메서드), 그 외에는 커서 위치에서 보이는 이름(전역·함수·struct·매크로·커서보다 앞에 선언된 지역 변수·intrinsic). 실제 IDE 확인: `inputData.pos` → `positionCS`, `positionWS`(`InputData` 필드만)
-- [ ] signature help 새 구현, 기존 v2 워커·조정 코드 삭제(§4.3)
+- [x] 워크스페이스 signature help 새 구현(워커 `signature`): 커서를 둘러싼 호출을 역방향으로 찾아 오버로드 목록과 현재 인자 위치를 준다. 실제 IDE 확인: `GetMainLight(inputData, ` → 오버로드 4개, 2번째 인자 활성
+  - 개선 여지: 활성 오버로드를 인자 개수로만 고른다. 이미 입력된 인자 타입(`InputData`)으로 고르면 `(InputData, half4, AmbientOcclusionFactor)`가 먼저 나와야 한다
+- [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3)
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] Phase 7. 검색 노출

@@ -240,3 +240,10 @@ export async function workspaceCompletions(fileId: string, text: string, line: n
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
   return requestWorkspace<CoreCompletion[]>("completion", fileId, text, line, col);
 }
+
+export type CoreSignatureHelp = { signatures: Array<{ label: string; parameters: string[] }>; activeSignature: number; activeParameter: number };
+
+export async function workspaceSignatureHelp(fileId: string, text: string, line: number, col: number): Promise<CoreSignatureHelp | null> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return null;
+  return requestWorkspace<CoreSignatureHelp>("signature", fileId, text, line, col);
+}

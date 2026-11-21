@@ -67,6 +67,36 @@ async function handle(req: Request): Promise<unknown> {
   const services = await servicesFor(req.fileId, req.text, line);
   if (!services) return null;
   if (req.method === "analyze") return { ok: true };
+  if (req.method === "signature") {
+    // Enclosing call: scan back from the cursor for an unmatched '(' after a name.
+    const file = services.unit.result.files.get(req.fileId);
+    if (!file) return null;
+    const text = file.text;
+    let i = file.offsetOf({ line, col: req.col ?? 1 }) - 1;
+    let depth = 0;
+    let commas = 0;
+    for (; i >= 0; i -= 1) {
+      const ch = text[i];
+      if (ch === ")" || ch === "]") depth += 1;
+      else if (ch === "(" || ch === "[") {
+        if (depth === 0 && ch === "(") break;
+        depth -= 1;
+      } else if (ch === "," && depth === 0) commas += 1;
+      else if (ch === ";" || ch === "{" || ch === "}") return null;
+    }
+    if (i < 0) return null;
+    const name = /([A-Za-z_][A-Za-z0-9_]*)\s*$/.exec(text.slice(Math.max(0, i - 80), i))?.[1];
+    if (!name) return null;
+    const overloads = [...services.unit.bound.symbols.values()].filter((s) => s.kind === "function" && s.name === name && s.params);
+    const seen = new Set<string>();
+    const signatures = overloads
+      .map((s) => ({ ret: typeToString(s.type), params: s.params!.types.map(typeToString), required: s.params!.required }))
+      .filter((s) => { const k = s.params.join(","); if (seen.has(k)) return false; seen.add(k); return true; })
+      .map((s) => ({ label: `${s.ret} ${name}(${s.params.join(", ")})`, parameters: s.params }));
+    if (signatures.length === 0) return null;
+    const active = Math.max(0, signatures.findIndex((s) => s.parameters.length > commas));
+    return { signatures, activeSignature: active, activeParameter: commas };
+  }
   if (req.method === "completion") {
     const file = services.unit.result.files.get(req.fileId);
     if (!file) return [];

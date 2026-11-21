@@ -11,7 +11,7 @@ import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_TOKEN_LEGEND } from "./constants";
 import { consumePreparedVisibleSemanticTokens } from "./preprocess-presentation-state";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
-import { indexHover, indexSemanticTokens, workspaceCompletions, workspaceHover, workspaceSemanticTokens } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { indexHover, indexSemanticTokens, workspaceCompletions, workspaceHover, workspaceSemanticTokens, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -363,6 +363,18 @@ export function createMonacoProviderRegistry(
         provideSignatureHelp: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return { value: null, dispose: () => {} };
+          // Workspace files: overloads of the enclosing call from the new core.
+          const core = await workspaceSignatureHelp(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
+          if (core) {
+            return {
+              value: {
+                signatures: core.signatures.map((sig) => ({ label: sig.label, parameters: sig.parameters.map((p) => ({ label: p })) })),
+                activeSignature: core.activeSignature,
+                activeParameter: core.activeParameter,
+              },
+              dispose: () => {},
+            };
+          }
           const start = await deps.highlight.beginProgressiveInteractiveAccuracy(fileId, "signature", token);
           if (!start.immediateDecision.proceed) {
             deps.requestExecutor.traceInteractiveAccuracy("getSignatureHelp", "blocked", fileId, start.immediateDecision.meta);
