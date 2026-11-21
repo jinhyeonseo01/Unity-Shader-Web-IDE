@@ -67,13 +67,12 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
   const globals = scopes[0];
   const structFields = new Map<string, Map<string, BoundSymbol>>();
   const structMethods = new Map<string, BoundSymbol[]>();
-  let localCounter = 0;
 
   const declare = (kind: SymbolKind, name: string, declToken: number, container: string | null, typeName: string | null, type: Type, idSuffix = ""): BoundSymbol => {
     const location = tokenLocation(tokens[declToken]);
     const local = container !== null && (kind === "parameter" || (kind === "variable" && scopes.length > 1));
     const base = local
-      ? `${container}/${name}#${localCounter++}`
+      ? `${container}/${name}@${location.start}` // locals: unique by declaration position, same in every unit
       : `${location.fileId}#${kind}:${kind === "field" || (kind === "function" && container) ? `${container!.split(":").pop()}.` : ""}${name}${idSuffix}`;
     let id = base;
     for (let n = 2; symbols.has(id); n += 1) id = `${base}~${n}`; // same name in another #if branch / prototype

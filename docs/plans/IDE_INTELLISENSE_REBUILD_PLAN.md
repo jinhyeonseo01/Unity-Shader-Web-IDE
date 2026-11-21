@@ -764,7 +764,10 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 위치 기반 서비스(`src/analysis-core/services/services.ts`의 `UnitServices`): 원본 위치(fileId, offset) → 토큰·매크로 이름 색인(이진 탐색), 정의 이동(매크로 이름은 `#define`, 매크로 인자로 쓰인 식별자는 원래 심볼), 참조 찾기(파일 경계 넘음, 매크로 전개 위치 기준), hover(선택된 오버로드의 시그니처, 값 타입), 비활성 분기 안내(해당 줄을 막는 `#if` 조건 반환)
 - [x] 서비스 테스트 4개 통과: `_BaseMap`/`SampleAlbedoAlpha`/`TEXTURE2D_ARGS` 정의 이동, `_BaseMap` 참조(선언 + 사용), `GetMainLight(InputData, half4, AmbientOcclusionFactor)` hover, Quest 분기 안내(`UNITY_PLATFORM_META_QUEST`). **골든 케이스 15개 전부 통과**(`todo` 0)
 - [ ] completion, signature help, semantic tokens, inactive ranges, diagnostics, document/workspace symbols
-- [ ] 생성기 `tools/build-index.mjs`(Index v5, xref, 청크, `profileMask`)
+- [x] 생성기 v5(`tools/build-index.mjs`, `pnpm build:index`): `Packages/`만 읽고 이전 출력은 읽지 않음. 파일마다 분석 문맥을 정한다(`.shader` → 자기 Pass들, 헤더 → 기본 호스트 Pass, 호스트 없음 → 단독). Pass 단위를 한 번씩만 분석해 파일별 누적기에 모으는 스트리밍 구조(메모리 초과 해결). 출력: `manifest.json`(패키지, 파일, include 그래프, 프로파일), `units/<key>.json`(선언 심볼, occurrence, 매크로 occurrence, 비활성 범위, 문맥), `xref/00~31.json`(심볼 ID → 사용처), `search.json`(이름 → 심볼 ID). 지역 변수 ID는 선언 위치 기반(`container/name@offset`)이라 여러 Pass가 분석해도 같다
+- [x] 종료 기준 확인(`pnpm check:index`): 두 번 생성한 결과가 **바이트 단위로 동일**, manifest 파일 **463/463**, 중복 심볼 **0**, 색인만으로 정의 이동 3건 확인(`InitializeStandardLitSurfaceData`, `_BaseMap`, `GetMainLight` 3인자 판). 출력 파일 497개, 14.7MB, 생성 18초
+  - 생성 결과(`book/public/generated/v5/`)는 IDE에 연결하는 Phase 5 전까지 git에서 제외(재생성 가능)
+- [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합 — 현재는 기본 프로파일(bit 0) 하나
 - [ ] Phase 5. 워커와 Monaco 어댑터 전환
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] Phase 7. 검색 노출

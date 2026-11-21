@@ -44,3 +44,6 @@ output/playwright/
 output/chrome-profile/
 
 PackageLoader/
+
+# Index v5 output (regenerate with `pnpm build:index`; served once Phase 5 wires it in)
+book/public/generated/v5/
