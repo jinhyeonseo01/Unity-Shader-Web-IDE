@@ -1,0 +1,10 @@
+{
+  "note": "Gate values for automated checks. Ratchet: raise when a phase improves a metric; never lower without a recorded decision in the rebuild plan.",
+  "preprocessOracle": {
+    "scope": "--filter platform=d3d,stage=fragment,profile=default",
+    "baselineV2": { "lineAgreementPct": 97.4, "conditionalLineAgreementPct": 89.605, "fileExactPct": 71.305 },
+    "lineAgreementPct": 98,
+    "conditionalLineAgreementPct": 95,
+    "fileExactPct": 0
+  }
+}

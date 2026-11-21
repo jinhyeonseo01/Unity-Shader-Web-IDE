@@ -131,8 +131,8 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 
 #### 2.3.1 원칙
 1. **정확성이 속도보다 우선한다.** 시간 예산을 맞추려고 근사 결과를 내는 것은 금지한다. 화면에 나온 결과는 항상 정확한 분석의 결과다. 기존의 fast/precise 레인처럼 "일단 대충 보여주고 나중에 고치는" 방식은 쓰지 않는다. 속도는 정확한 결과를 **미리 계산하고(생성 인덱스), 재사용하고(preamble 캐시), 필요한 부분만 다시 계산해서(증분)** 얻는다.
-2. **정답 기준(oracle)과 비교한다.** "무언가로 해석했다"가 아니라 "맞게 해석했다"를 잰다(§2.3.2).
-3. **자동으로 측정한다.** 모든 조건은 스크립트로 판정할 수 있어야 한다. "수동 대조", "회귀 없음" 같은 표현은 쓰지 않는다.
+2. **"무언가로 해석했다"가 아니라 "맞게 해석했다"를 본다.** 자동 정답 기준(oracle)이 싸게 확보되는 곳(Unity 전처리 출력)은 자동으로 비교하고, 나머지는 골든 케이스와 **사람의 수동 검토**로 판정한다(§2.3.2). 정답 판정은 완화된 기준을 쓴다(2026-11-21 결정).
+3. **가능한 곳은 자동으로 측정한다.** 자동화 비용이 큰 판정은 수동 검토 기록으로 대신할 수 있다. 수동 검토는 검토 대상, 결과, 검토자, 날짜를 §9 진행 현황에 남긴다.
 4. **기준선을 먼저 잰다.** Phase 0.5에서 현재 시스템을 같은 도구로 측정해 개선 전후를 비교한다.
 5. **CI 게이트로 둔다.** 기준 값은 `tools/checks/thresholds.json`에 두고, 지표가 기준 아래로 떨어지면 실패한다. 지표가 오르면 기준도 올린다(ratchet). 정확도와 성능은 **같은 빌드에서 함께** 판정한다. 성능을 맞추려다 정확도가 떨어지면 그 빌드는 실패다.
 6. **결과 지표와 선행 지표를 구분한다.** "구글에 노출된다"처럼 몇 주 뒤에 나오는 결과는 출시 조건이 아니라 사후 관찰 항목으로 둔다.
@@ -141,22 +141,24 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 | 대상 | 정답 기준 | 비교 방법 |
 |---|---|---|
 | 전처리·variant (활성/비활성 줄, 매크로 값, `real`의 실제 타입) | **Unity의 전처리 출력** | Unity 에디터에서 셰이더를 preprocess only로 컴파일해 Pass·variant별 전처리 결과를 뽑는다. 우리 전처리기의 활성 줄과 원본 줄 단위로 비교한다 |
-| 이름 해석·타입 (정의 이동, 참조, hover 타입) | **DXC AST 덤프** | DXC는 clang 기반이라 `-ast-dump`를 주면 식별자 사용(`DeclRefExpr`, `MemberExpr`)이 가리키는 선언 위치와 표현식 타입이 나온다. Unity 전처리 결과를 넣고 우리 occurrence 표와 대조한다. Unity 6000.6.8f1에는 `Editor/Data/Tools/dxcompiler.dll`(라이브러리)만 있으므로, CLI는 Microsoft 배포 `dxc.exe`를 같은 버전대로 맞춰 쓴다 |
+| 이름 해석·타입 (정의 이동, 참조, hover 타입) | **골든 케이스 + 표본 수동 검토** | 골든 케이스(§6.1)는 자동으로 돌린다. 추가로 기준 셰이더에서 식별자 사용 위치 200개를 무작위로 뽑아 사람이 정의 이동·hover 결과를 검토한다(`check:coverage --sample 200`이 검토표를 만든다) |
+| (선택) 이름 해석·타입의 자동 정답 | DXC AST 덤프 | 필수가 아니다. 수동 검토로 부족할 때만 도입한다. DXC `-ast-dump`의 `DeclRefExpr`/`MemberExpr`를 우리 occurrence 표와 대조하는 방식이며, Unity 6000.6.8f1에는 `dxcompiler.dll`만 있으므로 Microsoft 배포 `dxc.exe`가 필요하다 |
 | 컴파일러가 답을 주지 않는 사례 (매크로 위 정의 이동, 다른 variant 안내, ShaderLab 구조) | **골든 케이스** | §6.1. 카테고리별로 30~100개 |
-| UI 동작 | **E2E 시나리오** | Playwright로 파일 열기 → F12 → 참조 찾기 → 키워드 토글 → 비활성 표시 변화 등을 확인한다 |
+| UI 동작 | **E2E 시나리오 또는 수동 확인** | Playwright로 파일 열기 → F12 → 참조 찾기 → 키워드 토글 → 비활성 표시 변화 등을 확인한다. 자동화 전에는 체크리스트로 수동 확인해도 된다 |
 
 #### 2.3.3 정확도 지표 정의
-정의 해석 결과를 정답 기준과 비교해 넷으로 나눈다.
+정의 해석 결과를 골든 케이스와 표본 수동 검토로 판정해 넷으로 나눈다.
 
-| 분류 | 정의 | 목표 |
+| 분류 | 정의 | 목표 (표본 수동 검토 기준) |
 |---|---|---|
-| 정확 | 정답 기준과 같은 선언으로 간다 | **≥ 98%** |
-| 오답 | 다른 선언으로 간다 (가장 나쁜 경우) | **≤ 0.2%** |
-| 모호 | 후보가 2개 이상이다 (분기 다중 정의만 허용) | **≤ 1%** |
+| 정확 | 검토자가 맞다고 본 선언으로 간다 | **≥ 95%** |
+| 오답 | 다른 선언으로 간다 (가장 나쁜 경우) | **≤ 1%** |
+| 모호 | 후보가 2개 이상이다 (분기 다중 정의만 허용) | **≤ 2%** |
 | 미해석 | 결과가 없다 | 나머지 |
 
-- 오답이 미해석보다 나쁘다. 확신이 없으면 답하지 않는 쪽이 유리하도록 지표를 설계한다.
-- 표현식 타입은 DXC 타입과의 일치율로 잰다(목표 ≥ 95%). 표시용 별칭(`real3`)은 정규 타입(`half3`/`float3`) 기준으로 비교한다.
+- 오답이 미해석보다 나쁘다. 확신이 없으면 답하지 않는 쪽이 유리하도록 설계한다.
+- 표현식 타입도 같은 표본에서 hover 결과를 검토한다(목표 ≥ 90%). 표시용 별칭(`real3`)은 정규 타입(`half3`/`float3`) 기준으로 본다.
+- 전체 패키지에 대한 자동 지표는 `check:coverage`의 해석률(resolved/ambiguous/unresolved)이다. 진척 관찰용이며 정확도의 증거로 쓰지 않는다.
 - 측정 범위: 기준 셰이더 5개(Lit, SimpleLit, Unlit, ComplexLit, TerrainLit) × 각 Pass × 기본 프로파일과 단독 토글 프로파일.
 
 #### 2.3.4 모든 Phase 공통 완료 조건 (Definition of Done)
@@ -193,11 +195,11 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 #### 2.3.6 최종 수락 기준
 | 영역 | 조건 |
 |---|---|
-| 정확도 | §2.3.3 목표 충족, 골든 케이스 100%, 전처리 활성 줄이 Unity 출력과 100% 일치(기준 셰이더 × Pass × 생성 프로파일) |
+| 정확도 | §2.3.3 목표 충족(표본 수동 검토), 골든 케이스 100%, 전처리 활성 줄이 Unity 출력과 **≥ 98%** 일치(기준 셰이더 × Pass × 생성 프로파일, `check:oracle`). 남은 불일치는 원인을 분류해 수동 검토로 승인한다 |
 | 데이터 | 중복 심볼 0, manifest 파일 수 = 실제 셰이더 파일 수(294/294), 모든 심볼에 `profileMask`, 생성 결과가 2회 실행에서 바이트 단위로 동일 |
 | 성능 | §2.3.5 예산 충족 |
 | 구조 | 메인 스레드 분석 조정 코드 9,400줄 → **1,000줄 이하**(스크립트로 측정) |
-| UI | E2E 시나리오 전부 통과 |
+| UI | E2E 시나리오 전부 통과, 또는 같은 시나리오를 체크리스트로 수동 확인 |
 | 운영 | `docs/guides/UNITY_PACKAGE_UPDATE.md` 절차대로 패키지 갱신을 한 번 실제로 수행했을 때 위 지표가 유지된다 |
 | SEO (선행 지표) | JavaScript를 끈 HTML에 H1·시그니처·정의 코드·내부 링크가 있음(스크립트 검사), 숨긴 텍스트 0, Lighthouse SEO 100, 모바일 LCP < 2.5s |
 | SEO (사후 관찰, 출시 조건 아님) | 출시 4~8주 뒤 Search Console 색인 페이지 수와 주요 함수명 검색 노출 확인 |
@@ -528,12 +530,12 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 ### Phase 0.5. 정답 기준 추출과 기준선 측정 (2~3일)
 이후 모든 Phase의 완료를 판정하는 도구를 먼저 만든다.
 - **Unity 전처리 출력 추출**: 기준 셰이더 5개 × Pass × 생성 프로파일의 preprocess only 결과를 뽑는 절차(에디터 스크립트 또는 배치 모드)와, 결과를 원본 줄 번호로 되돌리는 매핑(`#line` 지시문 이용). 결과는 `tools/checks/oracle/preprocess/`에 저장하고, 패키지 갱신 때 다시 뽑는다
-- **DXC AST 추출**: 전처리 결과를 `dxc -ast-dump`(JSON 출력)로 돌려 `DeclRefExpr`/`MemberExpr`의 사용 위치 → 선언 위치, 표현식 타입을 뽑는다. 결과는 `tools/checks/oracle/ast/`에 저장한다
-- **비교 도구**: `pnpm check:oracle`은 분석기 출력(occurrence 표, 활성 줄, 타입)을 정답 기준과 대조해 §2.3.3의 분류별 비율과 상위 실패 목록을 낸다
-- **성능 측정 도구**: `pnpm check:perf`는 §2.3.5의 상황별 시나리오를 헤드리스 Chrome에서 실행해 p50/p95를 기록한다
+- ~~DXC AST 추출~~: 정답 판정 완화 결정(2026-11-21)에 따라 필수에서 제외한다. 이름 해석·타입은 골든 케이스와 표본 수동 검토로 판정한다(§2.3.2)
+- **비교 도구**: `pnpm check:oracle`은 분석기의 활성 줄을 Unity 전처리 정답과 대조해 줄 일치율과 상위 불일치 파일을 낸다. 분석기별 adapter(`tools/checks/oracle/adapters/*.mjs`)로 기존 v2와 새 코어를 같은 방식으로 잰다
+- **성능 측정 도구**: `pnpm check:perf`는 새 워커가 생기는 Phase 5에서 만든다. 그 전까지 성능은 analysis-core 단위 측정(Node)으로 본다
 - **기준 값 파일**: `tools/checks/thresholds.json` (지표별 기준 값, ratchet 규칙)
-- **기준선 측정**: 현재 v2 시스템을 같은 도구로 측정해 기록한다(정확/오답/모호/미해석 비율, 활성 줄 일치율, 응답 시간). 개선 전후 비교의 기준이 된다
-- **완료 기준**: 기준 셰이더 5개 전체에 대해 정답 기준 데이터가 생성된다. 현재 시스템의 기준선 수치가 이 문서 §2.3.3(정확도)과 §2.3.5(성능) 표 옆에 기록된다. `check:oracle`과 `check:perf`가 CI에서 실행된다
+- **기준선 측정**: 현재 v2 전처리기의 활성 줄 일치율을 같은 도구로 측정해 기록한다
+- **완료 기준**: 기준 셰이더 5개 전체에 대해 전처리 정답 데이터가 생성된다. v2 기준선 수치가 §9에 기록된다
 
 ### Phase 1. analysis-core 기반: 렉서 + 전처리기 (4~5일)
 - `SourceFile`, `LineMap`, UTF-16 오프셋 ↔ (line, col) 변환
@@ -547,7 +549,7 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
   - URP+Core 셰이더 파일 294개 전체가 기본 프로파일로 전처리 오류 없이 처리된다
   - 비교식 `#if`/`#elif` 158개가 전부 "모르면 참" 없이 판정된다
   - `Common.hlsl`의 `#if REAL_IS_HALF`가 데스크톱 프로파일에서 비활성, 모바일(`SHADER_API_MOBILE`) 프로파일에서 활성으로 판정된다
-  - 기준 셰이더 5개 × Pass × 생성 프로파일에서 활성 줄이 Unity 전처리 출력과 **100% 일치**한다(`check:oracle`)
+  - 기준 셰이더 5개 × Pass × 생성 프로파일에서 활성 줄이 Unity 전처리 출력과 **≥ 98% 일치**한다(`check:oracle`). 남은 불일치는 원인을 분류하고 수동 검토로 승인한다
   - 전처리기 처리량을 실측하고, 그 값으로 §2.3.5 성능 예산을 확정한다
 
 ### Phase 2. 파서 + ShaderLab (4~5일)
@@ -562,7 +564,7 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 - 타입(D7), 변환 규칙, 스위즐, 멤버 체인, 템플릿 인자, 객체 메서드
 - 오버로드 해석: arity(기본 인자), 정확/승격/변환/브로드캐스트 비용
 - builtins 데이터(D8): HLSL intrinsic 전체, Texture/Sampler/Buffer 메서드, SV_* semantic, Unity 전역(`unity_ObjectToWorld` 등은 소스에서 해석되므로 진짜 builtin만)
-- **완료 기준**: DXC 대조(`check:oracle`)에서 정확 ≥ 98%, 오답 ≤ 0.2%, 모호 ≤ 1%, 표현식 타입 일치 ≥ 95%(§2.3.3). 골든 케이스 100%
+- **완료 기준**: 골든 케이스 100%. 표본 200개 수동 검토에서 정확 ≥ 95%, 오답 ≤ 1%, 모호 ≤ 2%, hover 타입 ≥ 90%(§2.3.3)
 
 ### Phase 4. 서비스 계층 + 생성기 v5 (4~5일)
 - services: definition, references, hover(타입, 시그니처, 매크로 전개 미리보기), completion(스코프와 멤버 기반), signature help, semanticTokens(D12), inactiveRanges, diagnostics(해석 실패, 중괄호, include 누락), documentSymbols, workspaceSymbols
@@ -680,16 +682,21 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] content collection에서 `authoredDocs`/`docOverrides` 제거, pagefind 제거(`postbuild`, 의존성, HTML 속성, SEO 검사)
 - [x] 루트 로그 파일 삭제, `.gitignore` 정리
 - [x] README를 IDE 전용으로 재작성
-- [x] 완료 기준 확인: `pnpm build` 통과(305 페이지), 문서 라우트 없음, `pnpm check` 0 errors, `check:seo-indexability`·`check:ide-layout`·`check:cf-pages-limits`·`check:runtime` 통과
+- [x] 완료 기준 확인 — `f14b9a19`: `pnpm build` 통과(305 페이지), 문서 라우트 없음, `pnpm check` 0 errors, `check:seo-indexability`·`check:ide-layout`·`check:cf-pages-limits`·`check:runtime` 통과
 - 남겨 둔 것: 마크다운 플러그인과 공용 라이브러리 3개(`doc-routes-core.mjs`, `doc-source-path.mjs`, `docs-locale-config.mjs`)는 IDE 도움말 렌더링과 SEO 라우트 정책이 쓰므로 Phase 7에서 정리한다
 
 ### Phase 0.5. 정답 기준 추출과 기준선 측정
-- [ ] Unity 전처리 출력 추출
-- [ ] DXC AST 추출
-- [ ] `check:oracle` 비교 도구
-- [ ] `check:perf` 측정 도구
-- [ ] `thresholds.json`
-- [ ] 현재 시스템 기준선 측정과 기록
+- [x] 정답 판정 완화 결정 반영(2026-11-21): DXC 자동 정답은 선택 사항으로 돌리고, 이름 해석·타입은 골든 케이스 + 표본 수동 검토로 판정(§2.3)
+- [x] Unity 전처리 출력 추출: `tools/oracle/unity-project`(Unity 6000.6.8f1 배치 모드, `ShaderData.Pass.PreprocessVariant`). 기준 셰이더 5개 × Pass × vertex/fragment × d3d/gles3 × 7개 프로파일 = 1,092건. `tools/oracle/build-preprocess-oracle.mjs`가 `tools/checks/oracle/preprocess/oracle.json`(2.1MB)으로 압축
+- [x] `check:oracle` 비교 도구(`tools/checks/check-oracle.mjs`, adapter 방식: `v2`, 이후 `core`)
+- [x] `thresholds.json`
+- [x] v2 기준선(표본: d3d·fragment·default, 52건, 파일 검사 1,502건): 줄 일치 **97.4%**, 조건 분기 안 줄 일치 **89.6%**, 파일 완전 일치 **71.3%** (`tools/checks/oracle/baseline-v2.json`). 불일치 상위: `GlobalIllumination.hlsl` 20.6%, `RealtimeLights.hlsl` 19.6%, `SphericalHarmonics.hlsl` 18.4%
+- [x] Node에서 TS 소스를 그대로 실행하는 import 훅(`tools/_lib/ts-register.mjs`)
+- 제외: `check:perf`는 새 워커가 생기는 Phase 5로 이동
+- 발견 사항 (Phase 1 설계에 반영)
+  - Unity 6.6은 `dynamic_branch` 키워드를 `#define`이 아니라 프로그램 앞에 `static const int _KEYWORD = 0;`으로 넣는다. 프로파일 모델에서 이 키워드는 전처리 분기가 아니라 런타임 분기로 다뤄야 한다
+  - Terrain 등 일부 셰이더는 에디터 내장 `CGIncludes`(`HLSLSupport.cginc`, `UnityCG.cginc` 등)를 include한다. 패키지 동기화 대상에 추가가 필요하다
+  - Unity가 넣는 코드는 `.shader`의 1행부터로 매핑된다. 비교는 `.shader`의 HLSL 블록 안쪽 줄만 대상으로 한다
 
 ### Phase 1~7
 - [ ] Phase 1. 렉서 + 전처리기

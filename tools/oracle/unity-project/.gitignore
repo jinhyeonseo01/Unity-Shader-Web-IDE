@@ -1,0 +1,11 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/ProjectSettings/
+/OracleOutput/
+/obj/
+/Packages/packages-lock.json
+*.csproj
+*.slnx
+*.sln
