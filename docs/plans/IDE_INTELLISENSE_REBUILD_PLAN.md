@@ -726,7 +726,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 단위 테스트 3개(합계 16개 통과): URP 매크로(`CBUFFER_START`, `TEXTURE2D`) 전개 결과 파싱, semantic 필드, 캐스트·생성자·템플릿, 오류 뒤 복구
 - [x] 전체 측정(`pnpm check:core-preprocess`의 `[parse]` 줄): 번역 단위 497개, 토큰 1,378만 개, 선언 32만 개, **건너뛴 토큰 0.294%** (목표 < 0.5% 달성)
 - [x] HLSL 2021 `::` 한정 이름(타입, 식별자, `T A::f(...)` 함수 정의): 건너뛴 토큰 0.294% → **0.185%**, `Threading*.hlsl` 실패 해소
-- [ ] 남은 실패 지점 정리: `CommonLighting.hlsl:964` 부근(`v2`), `NormalSurfaceGradient.hlsl`, `Filtering.hlsl`, Granite `TextureStack.hlsl`의 템플릿 `>`. SMAA는 문맥 `#error`로 정상 중단
+- [x] 남은 실패 원인 분류: 완전한 문맥을 가진 `.shader` Pass 단위(276개, 토큰 974만 개)는 건너뛴 토큰 **0.028%**. 나머지 실패는 거의 전부 **단독으로 연 헤더**(`CommonLighting.hlsl`, `NormalSurfaceGradient.hlsl`, `Filtering.hlsl` 등)에서 include한 쪽의 매크로(`real3`, `TEXTURE2D_PARAM`)가 없어서 생긴다 → 파서 문제가 아니라 호스트 브리지(Phase 3/6) 문제. `check:core-preprocess`가 두 수치를 따로 출력한다
+- [ ] Granite `TextureStack.hlsl`의 템플릿 `>` 처리(소수), SMAA는 문맥 `#error`로 정상 중단
 - [ ] 완전한 ShaderLab 파서(Properties, Tags, render state)
 
 ### Phase 3~7
