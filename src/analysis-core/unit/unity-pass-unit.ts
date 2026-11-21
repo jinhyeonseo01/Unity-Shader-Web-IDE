@@ -9,7 +9,18 @@
 //     branches (Unity emits `static const int`), so they are never #defined
 //   - every declared keyword (including dynamic_branch) gets <KEYWORD>_KEYWORD_DECLARED
 
-import type { SourceFile } from "../text/source-file";
+import { SourceFile } from "../text/source-file";
+
+// Unity emits `static const int KEYWORD = 0|1;` in front of the program for
+// every declared keyword that is not enabled as a #define (verified against
+// PreprocessVariant output: 77 constants in the default Lit ForwardLit
+// variant, 76 when one keyword is enabled). dynamic_branch keywords always use
+// the constant (1 when enabled). This synthetic file plays that role.
+export const UNITY_GENERATED_FILE_ID = "<unity>/DynamicBranchKeywords.hlsl";
+function dynamicBranchSegment(dynamicKeywords: Iterable<string>, enabled: ReadonlySet<string>): Segment | null {
+  const lines = [...dynamicKeywords].sort().map((k) => `static const int ${k} = ${enabled.has(k) ? 1 : 0};`);
+  return lines.length > 0 ? { file: new SourceFile(UNITY_GENERATED_FILE_ID, lines.map((l) => `${l}\n`).join("")) } : null;
+}
 import { preprocess, type PreprocessResult, type Segment } from "../preprocess/preprocessor";
 import { scanShaderStructure, type ShaderStructure } from "../shaderlab/shaderlab-structure";
 
@@ -111,8 +122,9 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
     ...UNITY_PLATFORM_DEFINES[input.platform],
     ...UNITY_STAGE_DEFINES[input.stage],
   };
+  let generated: Segment | null = null;
   const run = (predefined: Record<string, string>) => preprocess({
-    segments,
+    segments: generated ? [generated, ...segments] : segments,
     predefined,
     resolveInclude: input.resolveInclude,
     loadFile: input.loadFile,
@@ -136,7 +148,12 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
   let facts = readPragmaFacts(result, enabledIn(predefined));
   for (let iteration = 0; iteration < 3; iteration += 1) {
     const next = derive(facts);
-    if (signature(next) === signature(predefined)) break;
+    const definedKeywords = new Set(Object.keys(next).filter((k) => input.keywords.includes(k)));
+    const constantKeywords = [...facts.declaredKeywords, ...facts.dynamicKeywords].filter((k) => !definedKeywords.has(k));
+    const nextGenerated = dynamicBranchSegment(new Set(constantKeywords), new Set(input.keywords));
+    const generatedChanged = (nextGenerated?.file.text ?? "") !== (generated?.file.text ?? "");
+    if (signature(next) === signature(predefined) && !generatedChanged) break;
+    generated = nextGenerated;
     predefined = next;
     result = run(predefined);
     facts = readPragmaFacts(result, enabledIn(predefined));

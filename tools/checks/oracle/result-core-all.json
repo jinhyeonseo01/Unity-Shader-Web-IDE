@@ -2,8 +2,8 @@
   "adapter": "core",
   "filter": {},
   "oracleUnityVersion": "6000.6.8f1",
-  "measuredAt": "2026-11-21T09:19:46.439Z",
-  "elapsedMs": 20761,
+  "measuredAt": "2026-11-21T14:07:17.663Z",
+  "elapsedMs": 19844,
   "cases": 1092,
   "fileChecks": 31584,
   "lineAgreementPct": 99.867,
@@ -36,16 +36,6 @@
       "fileId": "<URP>/Shaders/SimpleLitDepthNormalsPass.hlsl",
       "mismatchPct": 2.186,
       "checks": 21
-    },
-    {
-      "fileId": "<CORE>/ShaderLibrary/SphericalHarmonics.hlsl",
-      "mismatchPct": 2.133,
-      "checks": 462
-    },
-    {
-      "fileId": "<URP>/Shaders/LitDepthNormalsPass.hlsl",
-      "mismatchPct": 1.878,
-      "checks": 42
     }
   ]
 }

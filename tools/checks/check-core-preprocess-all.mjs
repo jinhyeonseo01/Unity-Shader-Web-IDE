@@ -17,11 +17,25 @@ const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
 const { parseHlsl } = await core("hlsl/parser.ts");
+const { bindUnit } = await core("bind/binder.ts");
+const bindStats = { units: 0, refs: 0, unresolved: 0, calls: 0, callsResolved: 0, intrinsic: 0, ambiguous: 0, callsUnresolved: 0, unresolvedNames: new Map() };
 const parseStats = { units: 0, tokens: 0, skipped: 0, errors: 0, decls: 0, worst: [], passUnits: 0, passTokens: 0, passSkipped: 0 };
 const parseUnit = (label, tokens, isPassUnit = false) => {
   const ast = parseHlsl(tokens);
   parseStats.units += 1;
   if (isPassUnit) {
+    const bound = bindUnit(ast, tokens);
+    bindStats.units += 1;
+    bindStats.refs += bound.occurrences.filter((o) => o.role !== "decl").length + bound.unresolved.length;
+    bindStats.unresolved += bound.unresolved.length;
+    for (const i of bound.unresolved) bindStats.unresolvedNames.set(tokens[i].text, (bindStats.unresolvedNames.get(tokens[i].text) ?? 0) + 1);
+    for (const c of bound.calls) {
+      bindStats.calls += 1;
+      if (c.intrinsic) bindStats.intrinsic += 1;
+      else if (c.symbolId) bindStats.callsResolved += 1;
+      else bindStats.callsUnresolved += 1;
+      if (c.ambiguous) bindStats.ambiguous += 1;
+    }
     parseStats.passUnits += 1;
     parseStats.passTokens += ast.tokenCount;
     parseStats.passSkipped += ast.skippedTokens;
@@ -121,5 +135,13 @@ process.stdout.write(`[parse] units=${parseStats.units} tokens=${parseStats.toke
 process.stdout.write(`[parse] .shader pass units (full context)=${parseStats.passUnits} tokens=${parseStats.passTokens} skipped=${parseStats.passSkipped} (${passSkippedPct}%); standalone headers lack their includer's macros (host bridge, Phase 3/6)
 `);
 for (const w of parseStats.worst.sort((a, b) => b.skipped - a.skipped).slice(0, 15)) process.stdout.write(`  parse ${w.skipped} skipped, ${w.errors} errors: ${w.label} — ${w.first}
+`);
+const pctOf = (a, b) => Math.round((a / Math.max(1, b)) * 100000) / 1000;
+process.stdout.write(`[bind] pass units=${bindStats.units} references=${bindStats.refs} unresolved=${bindStats.unresolved} (${pctOf(bindStats.unresolved, bindStats.refs)}%)
+`);
+process.stdout.write(`[bind] calls=${bindStats.calls} user=${bindStats.callsResolved} intrinsic/method=${bindStats.intrinsic} unresolved=${bindStats.callsUnresolved} (${pctOf(bindStats.callsUnresolved, bindStats.calls)}%) ambiguous=${bindStats.ambiguous} (${pctOf(bindStats.ambiguous, bindStats.calls)}%)
+`);
+const topUnresolved = [...bindStats.unresolvedNames].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([n, c]) => `${n}(${c})`).join(" ");
+process.stdout.write(`[bind] top unresolved: ${topUnresolved}
 `);
 if (problems.length > 0) process.exitCode = 1;

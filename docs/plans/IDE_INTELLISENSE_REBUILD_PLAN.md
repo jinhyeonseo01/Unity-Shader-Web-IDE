@@ -732,7 +732,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 
 ### 다음 작업 (2026-11-21 세션 종료 시점 인수인계)
 - 현재 상태: Phase 0, 0.5, 1 완료. Phase 2는 HLSL 파서 완료(완전한 문맥에서 건너뛴 토큰 0.028%), ShaderLab 전체 파서는 남음. 기존 v2 IDE는 그대로 동작한다(새 코어는 아직 IDE에 연결되지 않음)
-- 바로 할 일: **Phase 3 타입 체커** (바인더 1단계는 완료 — 아래 Phase 3 항목 참고)
+- 바로 할 일: **Phase 3 마무리**(표본 수동 검토, 남은 골든 케이스, 호스트 브리지) 뒤 **Phase 4 서비스 계층 + 생성기 v5**
   1. `src/analysis-core/bind/`: 단일 패스 스코프 스택(파일 → struct/cbuffer → 함수 → 블록), 선언 후 사용 규칙(함수는 전방 참조 허용), 심볼 ID(D5) `fileId#kind:name(paramTypes)`
   2. occurrence 표: 식별자 토큰마다 `(토큰 인덱스, symbolId, 역할)`. 위치는 토큰의 spelling/expansion으로 계산(매크로 전개로 생긴 선언은 호출 위치)
   3. 매크로 정의·사용(`macroDefinitions`/`macroUses`)을 같은 occurrence 표에 합친다
@@ -744,7 +744,14 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 바인더 1단계(`src/analysis-core/bind/binder.ts`): 단일 패스 스코프 스택(파일 → 함수 → 블록), 값은 선언 후에만 보임, 함수는 뒤에 정의돼도 호출 해석, cbuffer 멤버는 전역, struct 필드·메서드, 심볼 ID(`fileId#kind:name(paramTypes)`, 다른 `#if` 분기의 같은 이름은 `~2`), occurrence 표(decl/read/write/call/type), 선언 위치는 expansion 위치(매크로로 만든 선언은 호출 줄)
 - [x] 골든 케이스 2개 통과(나머지 15개 `todo`): `InitializeStandardLitSurfaceData` 호출 → `LitInput.hlsl:248` 단일, `_BaseMap` → `SurfaceInput.hlsl:10`(`TEXTURE2D(_BaseMap)`). 기존 IDE에서는 각각 중복·한 줄 어긋남, 심볼 없음이었다
 - [x] 매크로 심볼·occurrence(`bindMacros`): 매크로 이름은 전처리에서 사라지므로 출력 토큰 대신 원본 위치로 기록(decl/use/condition). 골든 케이스 "매크로 이름 → `#define`"(`LitInput.hlsl:250`의 `TEXTURE2D_ARGS`) 통과 — 골든 3개 통과, 14개 `todo`
-- [ ] 타입 체커(멤버 체인, 스위즐, 템플릿, 객체 메서드, 오버로드 순위), builtins 데이터, 호스트 브리지 기본 규칙
+- [x] 타입 모델(`types/type.ts`): interning(같은 타입 = 같은 객체), scalar/vector/matrix/struct(심볼 ID 기준 명목 타입)/object(템플릿 인자)/array, 변환 등급(정확 < 승격 < 변환 < 확장 < 축소), 공통 타입
+- [x] builtins(`types/builtins.ts`): intrinsic 반환 타입 규칙(성분별, `dot`/`length`, `mul` 행렬 규칙, `asuint` 등), 텍스처·버퍼 메서드, 인덱스, 스위즐(`xyzw`/`rgba`/행렬 `_m00`)
+- [x] 바인더에 타입 검사 통합: 심볼 타입, struct 필드·메서드 바인딩, 멤버 체인, C++식 오버로드 선택(모든 인자에서 같거나 낫고 하나에서 더 나은 후보), 토큰별 타입(hover용), 호출 해석 기록
+- [x] Unity 키워드 상수: 선언됐지만 켜지지 않은 모든 키워드에 `static const int KEYWORD = 0;`(실측: Lit ForwardLit 기본 77개, 키워드 하나 켜면 76개), `dynamic_branch`는 켜지면 1
+- [x] `Runtime/` 셰이더 파일 동기화(core 150개 + URP 17개, C# 제외): URP가 include하는 `Blit.hlsl`, LensFlare, FSR, HDR 출력 정의
+- [x] 골든 케이스 추가 통과(합계 9개 통과, 8개 `todo`): struct 필드(`inputData.positionWS` → `Input.hlsl:45`), semantic 필드(`input.positionOS` → `LitForwardPass.hlsl:23`), 오버로드 3곳(`GetMainLight()` → `:100`, 인자 3개 → `:128`, `InputData` 판 → `:141`), 스위즐(`albedoAlpha.a` = `half`), 객체 메서드(`SAMPLE_TEXTURE2D` → 17.6은 `SampleBias`, `float4`), `real3`(데스크톱 `float3`, 모바일 `min16float3`: `REAL_IS_HALF`이면 `half`가 `min16float`로 정의됨)
+- [x] 전체 해석 측정(`check:core-preprocess`의 `[bind]`): Pass 단위 299개, 식별자 참조 172만 개 중 미해석 **0.007%**, 호출 39.5만 개 중 미해석 **0.014%**, 모호 **0.166%**. 남은 미해석은 SpeedTree 바람 함수, 내장 `CGIncludes`(`UnityCG.cginc`) 의존 셰이더
+- [ ] 표본 200개 수동 검토(§2.3.3), 나머지 골든 케이스 8개, 호스트 브리지 기본 규칙, 에디터 내장 `CGIncludes` 동기화 여부 결정
 
 ### Phase 4~7
 - [ ] Phase 4. 서비스 계층 + 생성기 v5

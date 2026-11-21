@@ -21,8 +21,8 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 
 | 패키지 | IDE 별칭 | 가져오는 경로 |
 |---|---|---|
-| `com.unity.render-pipelines.core` | `<CORE>` | `ShaderLibrary/`, `Shaders/`, 메타 문서 |
-| `com.unity.render-pipelines.universal` | `<URP>` | `ShaderLibrary/`, `Shaders/`, 메타 문서 |
+| `com.unity.render-pipelines.core` | `<CORE>` | `ShaderLibrary/`, `Shaders/`, `Runtime/`의 셰이더 파일만(`Blit.hlsl` 등), 메타 문서 |
+| `com.unity.render-pipelines.universal` | `<URP>` | `ShaderLibrary/`, `Shaders/`, `Runtime/`의 셰이더 파일만, 메타 문서 |
 | `com.unity.render-pipelines.universal-config` | `<URP_CONFIG>` | `Runtime/ShaderConfig.cs.hlsl`(URP가 include하는 셰이더 옵션), 메타 문서 |
 
 패키지를 추가하려면 `tools/sync-unity-packages.mjs`의 `PACKAGES`에 이름을 넣는다. 기본으로 가져오는 경로는 `SYNC_ENTRIES`이고, 패키지별로 `entries`를 지정할 수 있다. 새 패키지를 넣으면 IDE 별칭을 `src/analysis-core/preprocess/include-resolver.ts`, `tools/checks/check-oracle.mjs`, `tools/oracle/build-preprocess-oracle.mjs`에도 추가한다.

@@ -27,17 +27,28 @@ const load = (id: string): SourceFile | null => {
   return file;
 };
 
-// Lit ForwardLit, d3d, fragment, default profile: preprocess + parse + bind.
-const litForward = (() => {
+// Lit ForwardLit, fragment, default profile: preprocess + parse + bind.
+const analyzeLitForward = (platform: "d3d" | "gles3") => {
   const unit = preprocessUnityPass({
-    file: load("<URP>/Shaders/Lit.shader")!, subShaderIndex: 0, passIndex: 0, platform: "d3d", stage: "fragment", keywords: [],
+    file: load("<URP>/Shaders/Lit.shader")!, subShaderIndex: 0, passIndex: 0, platform, stage: "fragment", keywords: [],
     resolveInclude: createIncludeResolver({ exists: (id) => load(id) !== null }), loadFile: load,
   })!;
   const ast = parseHlsl(unit.result.tokens);
   const bound = bindUnit(ast, unit.result.tokens);
   const macros = bindMacros(unit.result);
   return { tokens: unit.result.tokens, bound, macros };
-})();
+};
+const litForward = analyzeLitForward("d3d");
+
+const where = (loc: { fileId: string; start: number }) => `${loc.fileId}:${load(loc.fileId)!.lineOf(loc.start)}`;
+
+// Occurrence of identifier `name` spelled on fileId:line (role filter optional).
+function occurrenceAt(unit: ReturnType<typeof analyzeLitForward>, fileId: string, line: number, name: string, role?: string) {
+  return unit.bound.occurrences.find((o) => {
+    const t = unit.tokens[o.token];
+    return (role ? o.role === role : o.role !== "decl") && t.text === name && t.fileId === fileId && load(fileId)!.lineOf(t.start) === line;
+  });
+}
 
 // Go-to-definition at the first identifier `name` spelled on `fileId:line`.
 function definitionAt(fileId: string, line: number, name: string): string | null {
@@ -72,14 +83,56 @@ test("golden: macro name -> its #define (TEXTURE2D_ARGS)", () => {
   assert.ok(defFile.lineText(defFile.lineOf(def.location.start)).replace(/\s+/g, " ").startsWith("#define TEXTURE2D_ARGS("));
 });
 
+test("golden: struct field (inputData.positionWS -> InputData.positionWS)", () => {
+  const o = occurrenceAt(litForward, "<URP>/Shaders/LitForwardPass.hlsl", 79, "positionWS", "write");
+  assert.ok(o, "member occurrence not bound");
+  const field = litForward.bound.symbols.get(o!.symbolId)!;
+  assert.equal(field.kind, "field");
+  assert.equal(where(field.location), "<URP>/ShaderLibrary/Input.hlsl:45");
+});
+
+test("golden: semantic field (input.positionOS -> Attributes.positionOS : POSITION)", () => {
+  const o = occurrenceAt(litForward, "<URP>/Shaders/LitForwardPass.hlsl", 168, "positionOS");
+  assert.ok(o, "member occurrence not bound");
+  assert.equal(where(litForward.bound.symbols.get(o!.symbolId)!.location), "<URP>/Shaders/LitForwardPass.hlsl:23");
+});
+
+test("golden: overloads by arity/types (GetMainLight)", () => {
+  const target = (file: string, line: number) => {
+    const o = occurrenceAt(litForward, file, line, "GetMainLight", "call");
+    return o ? where(litForward.bound.symbols.get(o.symbolId)!.location) : null;
+  };
+  assert.equal(target("<URP>/ShaderLibrary/RealtimeLights.hlsl", 123), "<URP>/ShaderLibrary/RealtimeLights.hlsl:100"); // GetMainLight()
+  assert.equal(target("<URP>/ShaderLibrary/RealtimeLights.hlsl", 143), "<URP>/ShaderLibrary/RealtimeLights.hlsl:128"); // (float4, float3, half4)
+  assert.equal(target("<URP>/ShaderLibrary/Lighting.hlsl", 336), "<URP>/ShaderLibrary/RealtimeLights.hlsl:141"); // (InputData, half4, AmbientOcclusionFactor)
+});
+
+test("golden: swizzle type (albedoAlpha.a is half)", () => {
+  const { tokens, bound } = litForward;
+  const file = load("<URP>/Shaders/LitInput.hlsl")!;
+  const entry = [...bound.tokenTypes].find(([i]) => tokens[i].text === "a" && tokens[i].fileId === file.fileId && file.lineOf(tokens[i].start) === 251);
+  assert.equal(entry?.[1].key, "half");
+});
+
+test("golden: object method (SAMPLE_TEXTURE2D -> Texture2D.SampleBias returns float4)", () => {
+  // URP 17.6 maps SAMPLE_TEXTURE2D to SampleBias(sampler, uv, _GlobalMipBias.x)
+  const { tokens, bound } = litForward;
+  const entry = [...bound.tokenTypes].find(([i]) => tokens[i].text === "SampleBias" && tokens[i].expansion?.fileId === "<URP>/ShaderLibrary/SurfaceInput.hlsl");
+  assert.equal(entry?.[1].key, "float4");
+});
+
+test("golden: real alias follows the platform (real3 v2 in CommonLighting.hlsl)", () => {
+  const typeOf = (unit: ReturnType<typeof analyzeLitForward>) => {
+    const o = occurrenceAt(unit, "<CORE>/ShaderLibrary/CommonLighting.hlsl", 21, "v2", "decl");
+    return o ? unit.bound.symbols.get(o.symbolId)!.type.key : null;
+  };
+  assert.equal(typeOf(litForward), "float3"); // desktop: REAL_IS_HALF 0
+  // mobile: REAL_IS_HALF 1 -> real = half, and Common.hlsl:142 maps half to min16float
+  assert.equal(typeOf(analyzeLitForward("gles3")), "min16float3");
+});
+
 const GOLDEN: Array<{ name: string; input: string; expected: string }> = [
-  { name: "struct field", input: "inputData.positionWS", expected: "<URP>/ShaderLibrary/Input.hlsl InputData.positionWS" },
-  { name: "semantic field", input: "input.positionOS (Attributes, : POSITION)", expected: "the pass file's Attributes field" },
-  { name: "overload by arity", input: "GetMainLight(shadowCoord)", expected: "<URP>/ShaderLibrary/RealtimeLights.hlsl:121 (single)" },
   { name: "overload by variant", input: "DistanceAttenuation(...) call", expected: "default profile -> RealtimeLights.hlsl:58; UNITY_PLATFORM_META_QUEST -> :56" },
-  { name: "real alias", input: "hover on a real3 variable", expected: "half3 (Common.hlsl:158, mobile) or float3 (:178, desktop)" },
-  { name: "object method", input: "hover on _BaseMap.Sample(...)", expected: "float4 Texture2D<float4>::Sample(SamplerState, float2)" },
-  { name: "swizzle type", input: "color.rgb", expected: "half3 / float3 from the base type" },
   { name: "include literal", input: '#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"', expected: "<URP>/ShaderLibrary/Core.hlsl" },
   { name: "inactive branch", input: "identifier inside an inactive branch", expected: "dimmed; definition only under a profile that enables the branch" },
   { name: "REAL_IS_HALF desktop", input: "Common.hlsl:140 #if REAL_IS_HALF (d3d)", expected: "inactive; real -> float (Common.hlsl:178)" },

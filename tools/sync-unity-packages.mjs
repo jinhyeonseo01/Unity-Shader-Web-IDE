@@ -17,8 +17,9 @@ import { fileURLToPath } from "node:url";
 
 // name + optional per-package entries (defaults to SYNC_ENTRIES)
 const PACKAGES = [
-  { name: "com.unity.render-pipelines.core" },
-  { name: "com.unity.render-pipelines.universal" },
+  // shaderOnly: folders copied with shader sources only (no C#), e.g. Runtime/Utilities/Blit.hlsl
+  { name: "com.unity.render-pipelines.core", shaderOnly: ["Runtime"] },
+  { name: "com.unity.render-pipelines.universal", shaderOnly: ["Runtime"] },
   // generated shader options (MAX_VISIBLE_LIGHT_COUNT_*, USE_DYNAMIC_BRANCH_FOG_KEYWORD) included by URP
   { name: "com.unity.render-pipelines.universal-config", entries: ["Runtime/ShaderConfig.cs.hlsl", "package.json", "LICENSE.md", "CHANGELOG.md"] },
 ];
@@ -35,6 +36,7 @@ const SYNC_ENTRIES = [
 ];
 
 const EXCLUDED_EXTENSIONS = new Set([".meta"]);
+const SHADER_EXTENSIONS = new Set([".hlsl", ".hlsli", ".cginc", ".shader", ".compute"]);
 
 function parseArgs(argv) {
   const args = { editor: "", dryRun: false };
@@ -119,7 +121,7 @@ async function main() {
     packages: [],
   };
 
-  for (const { name: packageName, entries } of PACKAGES) {
+  for (const { name: packageName, entries, shaderOnly } of PACKAGES) {
     const srcRoot = path.join(builtInRoot, packageName);
     if (!(await exists(path.join(srcRoot, "package.json")))) {
       throw new Error(`패키지를 찾을 수 없습니다: ${srcRoot}`);
@@ -131,6 +133,9 @@ async function main() {
     const files = [];
     for (const entry of entries ?? SYNC_ENTRIES) {
       files.push(...(await collectFiles(srcRoot, entry)));
+    }
+    for (const entry of shaderOnly ?? []) {
+      files.push(...(await collectFiles(srcRoot, entry)).filter((rel) => SHADER_EXTENSIONS.has(path.extname(rel).toLowerCase())));
     }
 
     const destRoot = path.join(repoRoot, "Packages", packageName);
