@@ -758,8 +758,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 호스트 브리지(`unit/host-bridge.ts`): 모든 Pass 단위의 include 목록으로 "헤더 → 그 헤더를 include하는 Pass" 색인을 만들고 기본 호스트를 고른다(Lit ForwardLit 우선 → Forward 계열 → 가장 작은 단위). `pnpm check:host-bridge`: 헤더 320개 중 194개에 호스트가 있고, 그 헤더들의 미해석 식별자가 단독 **8.96%** → 호스트 문맥 **0.098%**. 호스트가 없는 126개는 기본 d3d 프로파일에서 어떤 Pass도 include하지 않는 파일(compute, `Runtime` 유틸 등)
 - [ ] 에디터 내장 `CGIncludes` 동기화 여부 결정(Terrain 등 일부 셰이더가 `UnityCG.cginc`에 의존)
 
-### Phase 4~7
-- [ ] Phase 4. 서비스 계층 + 생성기 v5
+### Phase 4~7 (Phase 4 진행 중 — 아래 항목 참고)
+
+### Phase 4. 서비스 계층 + 생성기 v5
+- [x] 위치 기반 서비스(`src/analysis-core/services/services.ts`의 `UnitServices`): 원본 위치(fileId, offset) → 토큰·매크로 이름 색인(이진 탐색), 정의 이동(매크로 이름은 `#define`, 매크로 인자로 쓰인 식별자는 원래 심볼), 참조 찾기(파일 경계 넘음, 매크로 전개 위치 기준), hover(선택된 오버로드의 시그니처, 값 타입), 비활성 분기 안내(해당 줄을 막는 `#if` 조건 반환)
+- [x] 서비스 테스트 4개 통과: `_BaseMap`/`SampleAlbedoAlpha`/`TEXTURE2D_ARGS` 정의 이동, `_BaseMap` 참조(선언 + 사용), `GetMainLight(InputData, half4, AmbientOcclusionFactor)` hover, Quest 분기 안내(`UNITY_PLATFORM_META_QUEST`). **골든 케이스 15개 전부 통과**(`todo` 0)
+- [ ] completion, signature help, semantic tokens, inactive ranges, diagnostics, document/workspace symbols
+- [ ] 생성기 `tools/build-index.mjs`(Index v5, xref, 청크, `profileMask`)
 - [ ] Phase 5. 워커와 Monaco 어댑터 전환
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] Phase 7. 검색 노출

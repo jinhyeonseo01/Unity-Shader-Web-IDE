@@ -1,6 +1,6 @@
 // Golden cases for go-to-definition / hover / variant behaviour (plan §6.1).
-// Phase 3 turns each `todo` into a real assertion against the binder and
-// type checker. Line numbers refer to Unity 6000.6.8f1 / URP·Core 17.6.0.
+// All cases are real assertions now; the "other variant" notice is covered
+// in services.test.ts. Line numbers refer to Unity 6000.6.8f1 / URP·Core 17.6.0.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -181,7 +181,6 @@ test("golden: keyword group exclusivity on real Lit pragmas", () => {
 });
 
 const GOLDEN: Array<{ name: string; input: string; expected: string }> = [
-  { name: "other variant", input: "go to a definition that exists only in another variant", expected: "'defined in another variant' notice with the required keywords" },
 ];
 
 for (const g of GOLDEN) {

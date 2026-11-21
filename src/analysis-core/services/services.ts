@@ -1,0 +1,139 @@
+// Position-based language services over one analyzed unit:
+// definition, references, hover, and the inactive-branch notice.
+// Positions are (fileId, offset) in original source text.
+
+import type { Location, PreprocessResult } from "../preprocess/preprocessor";
+import type { TranslationUnitAst } from "../hlsl/ast";
+import type { SourceFile } from "../text/source-file";
+import { bindMacros, bindUnit, type BindResult, type BoundSymbol, type MacroSymbol } from "../bind/binder";
+import { parseHlsl } from "../hlsl/parser";
+import { typeToString } from "../types/type";
+
+export type AnalyzedUnit = {
+  result: PreprocessResult;
+  ast: TranslationUnitAst;
+  bound: BindResult;
+  macros: ReturnType<typeof bindMacros>;
+};
+
+type Entry = { start: number; end: number; token?: number; macroSymbolId?: string | null };
+
+export class UnitServices {
+  readonly unit: AnalyzedUnit;
+  private readonly byFile = new Map<string, Entry[]>();
+  private readonly occurrenceByToken = new Map<number, string>();
+  private readonly referencesBySymbol = new Map<string, number[]>();
+
+  constructor(unit: AnalyzedUnit) {
+    this.unit = unit;
+    const tokens = unit.result.tokens;
+    for (const o of unit.bound.occurrences) {
+      if (!this.occurrenceByToken.has(o.token) || o.role !== "type") this.occurrenceByToken.set(o.token, o.symbolId);
+      const list = this.referencesBySymbol.get(o.symbolId) ?? [];
+      list.push(o.token);
+      this.referencesBySymbol.set(o.symbolId, list);
+    }
+    const seen = new Set<string>();
+    const add = (fileId: string, entry: Entry) => {
+      const key = `${fileId}:${entry.start}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const list = this.byFile.get(fileId) ?? [];
+      list.push(entry);
+      this.byFile.set(fileId, list);
+    };
+    // Macro names first: a macro invocation's name is not an output token.
+    for (const o of unit.macros.occurrences) add(o.location.fileId, { start: o.location.start, end: o.location.end, macroSymbolId: o.symbolId });
+    // Identifier tokens at their spelling position (macro arguments included).
+    tokens.forEach((t, i) => {
+      if (t.kind !== "identifier" || !this.occurrenceByToken.has(i) && !unit.bound.tokenTypes.has(i)) return;
+      add(t.fileId, { start: t.start, end: t.end, token: i });
+    });
+    for (const list of this.byFile.values()) list.sort((a, b) => a.start - b.start);
+  }
+
+  static analyze(result: PreprocessResult): UnitServices {
+    const ast = parseHlsl(result.tokens);
+    return new UnitServices({ result, ast, bound: bindUnit(ast, result.tokens), macros: bindMacros(result) });
+  }
+
+  private entryAt(fileId: string, offset: number): Entry | null {
+    const list = this.byFile.get(fileId);
+    if (!list) return null;
+    let lo = 0;
+    let hi = list.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const e = list[mid];
+      if (offset < e.start) hi = mid - 1;
+      else if (offset >= e.end) lo = mid + 1;
+      else return e;
+    }
+    return null;
+  }
+
+  private symbolAt(fileId: string, offset: number): { symbol?: BoundSymbol; macro?: MacroSymbol; token?: number } | null {
+    const e = this.entryAt(fileId, offset);
+    if (!e) return null;
+    if (e.macroSymbolId !== undefined) {
+      const macro = e.macroSymbolId ? this.unit.macros.symbols.get(e.macroSymbolId) : undefined;
+      return macro ? { macro } : null;
+    }
+    const id = e.token !== undefined ? this.occurrenceByToken.get(e.token) : undefined;
+    return { symbol: id ? this.unit.bound.symbols.get(id) : undefined, token: e.token };
+  }
+
+  definition(fileId: string, offset: number): Location[] {
+    const hit = this.symbolAt(fileId, offset);
+    if (hit?.macro) return hit.macro.predefined ? [] : [hit.macro.location];
+    if (hit?.symbol) return [hit.symbol.location];
+    return [];
+  }
+
+  references(fileId: string, offset: number, includeDeclaration = true): Location[] {
+    const hit = this.symbolAt(fileId, offset);
+    if (hit?.macro) {
+      return this.unit.macros.occurrences
+        .filter((o) => o.symbolId === hit.macro!.id && (includeDeclaration || o.role !== "decl"))
+        .map((o) => o.location);
+    }
+    if (!hit?.symbol) return [];
+    const tokens = this.unit.result.tokens;
+    const out = new Map<string, Location>();
+    for (const i of this.referencesBySymbol.get(hit.symbol.id) ?? []) {
+      const t = tokens[i];
+      const loc = t.expansion ?? { fileId: t.fileId, start: t.start, end: t.end };
+      if (!includeDeclaration && i === hit.symbol.declToken) continue;
+      out.set(`${loc.fileId}:${loc.start}`, loc);
+    }
+    return [...out.values()];
+  }
+
+  hover(fileId: string, offset: number): { title: string; kind: string; type: string | null; location: Location | null } | null {
+    const hit = this.symbolAt(fileId, offset);
+    if (!hit) return null;
+    if (hit.macro) {
+      const m = hit.macro;
+      const file = this.unit.result.files.get(m.location.fileId);
+      const text = file ? file.lineText(file.lineOf(m.location.start)).trim() : `#define ${m.name}`;
+      return { title: text, kind: "macro", type: null, location: m.predefined ? null : m.location };
+    }
+    const type = hit.token !== undefined ? this.unit.bound.tokenTypes.get(hit.token) : undefined;
+    const s = hit.symbol;
+    if (!s) return type ? { title: typeToString(type), kind: "expression", type: typeToString(type), location: null } : null;
+    if (s.kind === "function") {
+      const params = s.params?.types.map(typeToString).join(", ") ?? "";
+      return { title: `${typeToString(s.type)} ${s.name}(${params})`, kind: "function", type: typeToString(s.type), location: s.location };
+    }
+    if (s.kind === "struct") return { title: `struct ${s.name}`, kind: "struct", type: null, location: s.location };
+    return { title: `${typeToString(s.type)} ${s.name}`, kind: s.kind, type: typeToString(s.type), location: s.location };
+  }
+
+  // For a line inside an inactive branch: the controlling directive text,
+  // so the UI can say "inactive in this variant; enabled by <condition>".
+  inactiveCondition(fileId: string, line: number, file: SourceFile): string | null {
+    const range = (this.unit.result.inactiveRanges.get(fileId) ?? []).find((r) => line >= r.startLine && line <= r.endLine);
+    if (!range) return null;
+    return file.lineText(range.startLine - 1).trim();
+  }
+}
