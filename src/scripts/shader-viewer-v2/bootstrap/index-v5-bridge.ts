@@ -189,3 +189,10 @@ export async function workspaceInactiveRanges(fileId: string, text: string): Pro
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
   return requestWorkspace("inactive", fileId, text, 1, 1);
 }
+
+export type CoreDiagnostic = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
+
+export async function workspaceDiagnostics(fileId: string, text: string): Promise<CoreDiagnostic[] | null> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return null;
+  return requestWorkspace<CoreDiagnostic[]>("diagnostics", fileId, text, 1, 1);
+}

@@ -736,7 +736,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - 사람 할 일: `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
 - 다음 순서 제안
   1. IDE 파일 목록을 v5 manifest로 전환. 임시 조치로 v2 생성기가 `Packages/`에서 payload 없는 파일을 찾아 추가하도록 고쳐, 신규 파일 15개가 목록에 들어갔다(manifest 279 → 294)
-  2. 진단을 새 코어로 전환(v2 진단이 워크스페이스에서 거짓 오류를 냄), 워크스페이스 시맨틱 토큰 전환
+  2. 워크스페이스 시맨틱 토큰 전환, completion·signature help 새 구현
   3. 기존 v2 워커·조정 코드 삭제(§4.3), completion·signature help 새 구현
   4. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI(Phase 6)
   5. 검색 노출(Phase 7)
@@ -766,7 +766,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 워크스페이스 워커 연결(`worker/analysis-v5-worker.ts`, 모듈 워커): `WorkspaceAnalyzer`를 워커에서 실행하고 패키지 include 원본은 v5 출력의 `sources/<key>.txt`(생성기가 새로 기록)에서 받는다. `virtual:` 파일의 정의 이동·참조(`strict-navigation-controller`)·hover·비활성 범위가 새 코어를 먼저 쓰고, 답이 없으면 v2로 넘어간다
 - [x] 실제 IDE 확인: Workspaces에서 URP forward 템플릿으로 `NewSurface.shader`를 만들고 100행 `GetVertexPositionInputs`에서 F12 → `ShaderVariablesFunctions.hlsl:8`, hover는 새 형식(`VertexPositionInputs GetVertexPositionInputs(float3)` / `function · …:8`)으로 표시
 - 관찰: 같은 위치에 기존 v2 진단이 "'GetVertexPositionInputs' is not defined"(SEMANTIC_UNDEFINED_FUNCTION)라는 **거짓 오류**를 낸다. 새 코어는 정의를 찾으므로 진단도 새 코어로 전환해야 한다(다음 항목)
-- [ ] 진단을 새 코어로 전환(미해석 식별자, include 누락, `#error`), 워크스페이스 시맨틱 토큰 전환
+- [x] 워크스페이스 진단을 새 코어로 전환(`editor-document-controller.applyDiagnosticsForFile` → 워커 `diagnostics`): 미해석 식별자(경고 `CORE_UNRESOLVED`), 전처리 진단(include 누락, `#error`, 평가 불가 `#if`). 실제 IDE 확인: 템플릿 셰이더의 v2 거짓 오류(`GetVertexPositionInputs` 미정의)가 사라지고 마커 0개, 정의되지 않은 함수를 넣으면 그 위치에만 마커 1개(`101:19 'NotDefinedFunc'`)
+- [ ] 워크스페이스 시맨틱 토큰 전환, completion·signature help 새 구현
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3)
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] Phase 7. 검색 노출

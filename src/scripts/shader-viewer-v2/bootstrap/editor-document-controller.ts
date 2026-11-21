@@ -1,4 +1,5 @@
 import type { LSDocumentSnapshot } from "../ls/protocol";
+import { isWorkspaceAnalyzableFile, workspaceDiagnostics } from "./index-v5-bridge";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import { renderOutlinePanel } from "../ui/outline-panel";
 import {
@@ -277,6 +278,19 @@ export function createEditorDocumentController(
     const diagnosticsEnabled = deps.workbench.isEditWorkspacePageActive() && state.uiState.isEditable;
     if (!diagnosticsEnabled) {
       state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
+      return;
+    }
+    // Workspace files: diagnostics from the new analysis core (v5 worker).
+    if (isWorkspaceAnalyzableFile(fileId)) {
+      const version = model.getVersionId?.();
+      void workspaceDiagnostics(fileId, String(model.getValue?.() ?? "")).then((items) => {
+        if (!items || model.isDisposed?.() || model.getVersionId?.() !== version) return;
+        const severityOf = (s: string) => (s === "error" ? state.monaco.MarkerSeverity.Error : s === "warning" ? state.monaco.MarkerSeverity.Warning : state.monaco.MarkerSeverity.Info);
+        state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", items.map((d) => ({
+          severity: severityOf(d.severity), code: d.code, message: d.message,
+          startLineNumber: d.line, startColumn: d.col, endLineNumber: d.endLine, endColumn: d.endCol,
+        })));
+      });
       return;
     }
     const diagnostics = state.diagnosticsByFileId.get(fileId) || [];

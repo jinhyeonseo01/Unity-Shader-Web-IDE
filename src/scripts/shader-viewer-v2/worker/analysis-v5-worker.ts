@@ -63,6 +63,27 @@ async function handle(req: Request): Promise<unknown> {
   const services = await servicesFor(req.fileId, req.text, line);
   if (!services) return null;
   if (req.method === "analyze") return { ok: true };
+  if (req.method === "diagnostics") {
+    const file = services.unit.result.files.get(req.fileId);
+    if (!file) return [];
+    const tokens = services.unit.result.tokens;
+    const out: Array<{ severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number }> = [];
+    const seen = new Set<number>();
+    for (const i of services.unit.bound.unresolved) {
+      const t = tokens[i];
+      if (t.fileId !== req.fileId || seen.has(t.start)) continue;
+      seen.add(t.start);
+      const p = file.positionOf(t.start);
+      out.push({ severity: "warning", code: "CORE_UNRESOLVED", message: `'${t.text}' is not declared in this unit.`, line: p.line, col: p.col, endLine: p.line, endCol: p.col + (t.end - t.start) });
+    }
+    for (const d of services.unit.result.diagnostics) {
+      if (d.fileId !== req.fileId) continue;
+      const a = file.positionOf(d.start);
+      const b = file.positionOf(Math.max(d.start + 1, d.end));
+      out.push({ severity: d.severity, code: "CORE_PREPROCESS", message: d.message, line: a.line, col: a.col, endLine: b.line, endCol: b.col });
+    }
+    return out;
+  }
   if (req.method === "inactive") {
     return (services.unit.result.inactiveRanges.get(req.fileId) ?? []).map((r) => ({ startLine: r.startLine, endLine: r.endLine }));
   }
