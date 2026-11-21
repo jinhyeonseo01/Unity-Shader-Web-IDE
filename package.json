@@ -34,7 +34,8 @@
     "check:oracle:v2": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter v2 --filter platform=d3d,stage=fragment,profile=default",
     "oracle:build": "node tools/oracle/build-preprocess-oracle.mjs",
     "check:core-preprocess": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-core-preprocess-all.mjs",
-    "review:sample": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/build-review-sample.mjs"
+    "review:sample": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/build-review-sample.mjs",
+    "check:host-bridge": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-host-bridge.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.2",
