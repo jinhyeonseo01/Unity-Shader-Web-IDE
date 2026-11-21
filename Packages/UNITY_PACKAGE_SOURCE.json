@@ -1,0 +1,51 @@
+{
+  "syncedAt": "2026-11-21T08:33:20.124Z",
+  "editorVersion": "6000.6.8f1",
+  "source": "Editor/Data/Resources/PackageManager/BuiltInPackages",
+  "syncEntries": [
+    "ShaderLibrary",
+    "Shaders",
+    "package.json",
+    "LICENSE.md",
+    "CHANGELOG.md",
+    "THIRD PARTY NOTICES.md",
+    "Third Party Notices.md"
+  ],
+  "packages": [
+    {
+      "name": "com.unity.render-pipelines.core",
+      "version": "17.6.0",
+      "unity": null,
+      "unityRelease": null,
+      "sha1": "74b1c5924895e12d7ffd090e906f0a468744fd4b",
+      "fileCount": 84,
+      "filesByExtension": {
+        ".asmdef": 1,
+        ".cs": 1,
+        ".hlsl": 76,
+        ".json": 1,
+        ".md": 4,
+        ".shader": 1
+      }
+    },
+    {
+      "name": "com.unity.render-pipelines.universal",
+      "version": "17.6.0",
+      "unity": null,
+      "unityRelease": null,
+      "sha1": "66a8e36658dac47d58ec71201e7935dd8c947aba",
+      "fileCount": 239,
+      "filesByExtension": {
+        ".asmdef": 2,
+        ".compute": 2,
+        ".cs": 4,
+        ".hlsl": 142,
+        ".json": 1,
+        ".md": 4,
+        ".png": 1,
+        ".shader": 74,
+        ".shadergraph": 9
+      }
+    }
+  ]
+}
