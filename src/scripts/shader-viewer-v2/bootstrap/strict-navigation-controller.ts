@@ -1,4 +1,5 @@
 import type { LSRequestMap } from "../ls/protocol";
+import { indexDefinition, indexReferences } from "./index-v5-bridge";
 import { traceRuntime } from "../runtime-trace";
 import type { ViewerV2Location } from "../types";
 import { getModelFileId } from "./model-registry";
@@ -298,6 +299,9 @@ export function createStrictNavigationController(
       requestKey?: string;
     },
   ): Promise<ViewerV2Location[]> {
+    // Package files: the Index v5 (new analysis core) answers first.
+    const indexed = await indexDefinition(fileId, position.lineNumber, position.column);
+    if (indexed.length > 0) return indexed;
     const startedAt = performance.now();
     const source = options?.source || "provider-definition";
     const cancelToken = options?.cancelToken || null;
@@ -381,6 +385,8 @@ export function createStrictNavigationController(
       requestKey?: string;
     },
   ): Promise<ViewerV2Location[]> {
+    const indexed = await indexReferences(fileId, position.lineNumber, position.column);
+    if (indexed.length > 0) return indexed;
     const startedAt = performance.now();
     const cancelToken = options?.cancelToken || null;
     const requestKey = options?.requestKey || `references:${fileId}`;

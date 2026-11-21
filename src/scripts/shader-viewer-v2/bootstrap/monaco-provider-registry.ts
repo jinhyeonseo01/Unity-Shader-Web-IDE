@@ -11,6 +11,7 @@ import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_TOKEN_LEGEND } from "./constants";
 import { consumePreparedVisibleSemanticTokens } from "./preprocess-presentation-state";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
+import { indexHover } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -147,6 +148,16 @@ export function createMonacoProviderRegistry(
         provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
+          const indexedHover = await indexHover(fileId, position.lineNumber, position.column);
+          if (indexedHover) {
+            const defined = `${indexedHover.location.fileId}:${indexedHover.location.line}`;
+            return {
+              contents: [
+                { value: `\`\`\`hlsl\n${indexedHover.title}\n\`\`\`` },
+                { value: `${indexedHover.kind} · \`${defined}\`` },
+              ],
+            };
+          }
           const start = await deps.highlight.beginProgressiveInteractiveAccuracy(fileId, "hover", token);
           if (!start.immediateDecision.proceed) {
             deps.requestExecutor.traceInteractiveAccuracy("getHover", "blocked", fileId, start.immediateDecision.meta);

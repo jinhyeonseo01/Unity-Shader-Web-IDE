@@ -758,7 +758,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 호스트 브리지(`unit/host-bridge.ts`): 모든 Pass 단위의 include 목록으로 "헤더 → 그 헤더를 include하는 Pass" 색인을 만들고 기본 호스트를 고른다(Lit ForwardLit 우선 → Forward 계열 → 가장 작은 단위). `pnpm check:host-bridge`: 헤더 320개 중 194개에 호스트가 있고, 그 헤더들의 미해석 식별자가 단독 **8.96%** → 호스트 문맥 **0.098%**. 호스트가 없는 126개는 기본 d3d 프로파일에서 어떤 Pass도 include하지 않는 파일(compute, `Runtime` 유틸 등)
 - [ ] 에디터 내장 `CGIncludes` 동기화 여부 결정(Terrain 등 일부 셰이더가 `UnityCG.cginc`에 의존)
 
-### Phase 4~7 (Phase 4 진행 중 — 아래 항목 참고)
+### Phase 6~7
 
 ### Phase 4. 서비스 계층 + 생성기 v5
 - [x] 위치 기반 서비스(`src/analysis-core/services/services.ts`의 `UnitServices`): 원본 위치(fileId, offset) → 토큰·매크로 이름 색인(이진 탐색), 정의 이동(매크로 이름은 `#define`, 매크로 인자로 쓰인 식별자는 원래 심볼), 참조 찾기(파일 경계 넘음, 매크로 전개 위치 기준), hover(선택된 오버로드의 시그니처, 값 타입), 비활성 분기 안내(해당 줄을 막는 `#if` 조건 반환)
@@ -770,7 +770,14 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 생성 결과(`book/public/generated/v5/`)는 IDE에 연결하는 Phase 5 전까지 git에서 제외(재생성 가능)
 - [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합 — 현재는 기본 프로파일(bit 0) 하나
 - [x] 색인 클라이언트(`src/analysis-core/index-client/`, Phase 5 준비): `manifest`/`units`/`xref`를 필요할 때만 읽어 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 답한다. DOM·Node API를 쓰지 않아 워커에서 그대로 쓸 수 있다(`fetchJson`만 주입). xref 청크 선택은 생성기와 클라이언트가 같은 FNV-1a 함수를 공유. 테스트 5개 통과(합계 42개), `check:index` 재확인(결정성 유지)
-- [ ] Phase 5. 워커와 Monaco 어댑터 전환
+
+### Phase 5. 워커와 Monaco 어댑터 전환
+- [x] 1단계 연결(패키지 파일, 읽기 전용): `bootstrap/index-v5-bridge.ts`가 `/generated/v5/current.json` → 색인 클라이언트를 만든다. 정의 이동·참조 찾기는 `strict-navigation-controller`의 해석 함수(F12/Shift+F12/provider 공통 경로)에서, hover는 Monaco hover provider에서 **v5 색인을 먼저** 쓰고 답이 없으면 기존 v2 경로로 넘어간다
+- [x] 빌드 파이프라인: `predev`/`prebuild`에서 `tools/build-index.mjs` 실행, `current.json` 기록
+- [x] 실제 IDE에서 확인(빌드 결과를 `astro preview`로 띄워 Monaco로 조작): `LitInput.hlsl:250`의 `_BaseMap`에서 F12 → `SurfaceInput.hlsl:10 TEXTURE2D(_BaseMap);`(기존 IDE는 심볼 없음), `Lighting.hlsl:336`의 `GetMainLight` hover → `Light GetMainLight(InputData, half4, AmbientOcclusionFactor)` / `RealtimeLights.hlsl:141`
+- [x] 회귀 확인: `pnpm check` 0 errors, `pnpm check:runtime` 13개 통과, `pnpm build` 통과
+- [ ] 시맨틱 토큰을 새 범례로 전환(현재는 v2 범례 유지), 비활성 범위 표시 전환
+- [ ] 워크스페이스(편집 가능) 파일용 새 분석 워커, 기존 v2 워커·조정 코드 삭제(§4.3)
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] Phase 7. 검색 노출
 
