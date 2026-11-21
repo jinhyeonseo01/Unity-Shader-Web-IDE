@@ -710,11 +710,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] `universal-config` 패키지 동기화 추가(`ShaderConfig.cs.hlsl`: `MAX_VISIBLE_LIGHT_COUNT_*`, `USE_DYNAMIC_BRANCH_FOG_KEYWORD`), alias `<URP_CONFIG>`
 - [x] `core` adapter로 `check:oracle` 측정 — 목표 달성
   - 표본(d3d·fragment·default, 52건): 줄 **99.85%**, 조건 분기 안 줄 **99.40%**, 파일 완전 일치 **92.8%** (v2: 97.4% / 89.6% / 71.3%)
-  - 전체(1,092건: d3d·gles3 × vertex·fragment × 7 프로파일): 줄 **99.80%**, 조건 분기 안 줄 **99.17%**, 파일 완전 일치 **90.8%** (`tools/checks/oracle/result-core-all.json`)
+  - 전체(1,092건: d3d·gles3 × vertex·fragment × 7 프로파일): 줄 **99.80%**, 조건 분기 안 줄 **99.17%**, 파일 완전 일치 **90.8%** — `420186f5`
+  - 조건부 `#pragma target X.Y KEYWORD`(예: `DOTS.hlsl`의 `target 4.5 DOTS_INSTANCING_ON`)를 키워드가 켜졌을 때만 적용하도록 수정한 뒤: 줄 **99.87%**, 조건 분기 안 줄 **99.46%**, 파일 완전 일치 **93.1%** (`tools/checks/oracle/result-core-all.json`)
   - 속도: 번역 단위 1개(2~3회 반복 포함) 평균 약 18ms(Node, 1,092건 20초)
   - `thresholds.json` 기준 상향: 줄 99.5%, 조건 분기 98.5%, 파일 90%
   - 남은 불일치 상위(수동 검토 대상): `Clustering.hlsl` 4.8%, `SampleScreenSpaceReflection.hlsl` 2.3%, `SimpleLitDepthNormalsPass.hlsl` 2.2%, `SphericalHarmonics.hlsl` 2.1%. 원인 후보: Unity 플랫폼 기본 define 표의 누락 항목, Unity가 넣는 `static const int` 키워드 블록
-- [ ] 빌드 프로파일(`KeywordGroup`), 키워드 선택 프리셋 이관
+- [x] 빌드 프로파일(`src/analysis-core/profile/build-profile.ts`): `#pragma` 한 줄 = `KeywordGroup` 하나, `_` 선택지 보존, `shader_feature X` = `_ X`, 단계별(`_fragment` 등)·`_local` 구분, `multi_compile_fog`/`_instancing` 확장, 그룹당 하나만 선택(`withKeyword`), Unity 기본 선택, `dynamic_branch`는 정의하지 않음, 단독 토글 프로파일 목록. 단위 테스트 3개(실제 Lit ForwardLit 키워드 그룹 포함, 합계 13개 통과)
+- [ ] 키워드 선택 프리셋 이관(기존 `highlight-macro-controls.ts`의 13종): UI가 새 프로파일 모델을 쓰는 Phase 6에서 진행
 - [ ] 성능 예산 확정(전처리 처리량 실측: 번역 단위당 약 18ms로 §2.3.5 예산보다 훨씬 작음. 파서·바인더까지 붙인 뒤 확정)
 - [ ] Phase 2. 파서 + ShaderLab
 - [ ] Phase 3. 바인더 + 타입 체커 + builtins

@@ -70,8 +70,11 @@ const SHORTCUT_PRAGMA_KEYWORDS: Record<string, string[]> = {
 
 export type PragmaFacts = { shaderTarget: number; declaredKeywords: Set<string>; dynamicKeywords: Set<string> };
 
-export function readPragmaFacts(result: PreprocessResult): PragmaFacts {
-  let shaderTarget = 25;
+// `enabled`: keywords enabled in this unit, for conditional targets such as
+// `#pragma target 4.5 DOTS_INSTANCING_ON` (applies only when the keyword is on).
+// The highest applicable target wins; no target pragma means 2.5.
+export function readPragmaFacts(result: PreprocessResult, enabled: ReadonlySet<string> = new Set()): PragmaFacts {
+  let shaderTarget = 0;
   const declaredKeywords = new Set<string>();
   const dynamicKeywords = new Set<string>();
   for (const pragma of result.pragmas) {
@@ -80,7 +83,8 @@ export function readPragmaFacts(result: PreprocessResult): PragmaFacts {
     const directive = words[0] ?? "";
     if (directive === "target" && words[1]) {
       const m = /^(\d+)\.(\d+)$/.exec(words[1]);
-      if (m) shaderTarget = Number(m[1]) * 10 + Number(m[2]);
+      const required = words.slice(2);
+      if (m && required.every((k) => enabled.has(k))) shaderTarget = Math.max(shaderTarget, Number(m[1]) * 10 + Number(m[2]));
       continue;
     }
     const shortcut = SHORTCUT_PRAGMA_KEYWORDS[directive];
@@ -96,7 +100,7 @@ export function readPragmaFacts(result: PreprocessResult): PragmaFacts {
       if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(word)) target.add(word);
     }
   }
-  return { shaderTarget, declaredKeywords, dynamicKeywords };
+  return { shaderTarget: shaderTarget || 25, declaredKeywords, dynamicKeywords };
 }
 
 export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessResult; facts: PragmaFacts } | null {
@@ -126,15 +130,16 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
   };
   const signature = (defines: Record<string, string>) => Object.entries(defines).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join(";");
 
+  const enabledIn = (defines: Record<string, string>) => new Set(input.keywords.filter((k) => defines[k] === "1"));
   let predefined: Record<string, string> = { ...base, SHADER_TARGET: "25" };
   let result = run(predefined);
-  let facts = readPragmaFacts(result);
+  let facts = readPragmaFacts(result, enabledIn(predefined));
   for (let iteration = 0; iteration < 3; iteration += 1) {
     const next = derive(facts);
     if (signature(next) === signature(predefined)) break;
     predefined = next;
     result = run(predefined);
-    facts = readPragmaFacts(result);
+    facts = readPragmaFacts(result, enabledIn(predefined));
   }
   return { result, facts };
 }
