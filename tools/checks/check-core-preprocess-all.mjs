@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// Preprocesses every shader source in Packages/ with analysis-core under the
+// default d3d/fragment profile and reports diagnostics.
+//   .shader -> every pass of every subshader;  .hlsl/.compute/... -> the file itself
+//
+//   node --import ./tools/_lib/ts-register.mjs tools/checks/check-core-preprocess-all.mjs
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
+const { SourceFile } = await core("text/source-file.ts");
+const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
+const { preprocess } = await core("preprocess/preprocessor.ts");
+const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
+const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
+
+const PACKAGES = {
+  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
+  "<URP>": "Packages/com.unity.render-pipelines.universal",
+  "<CORE>": "Packages/com.unity.render-pipelines.core",
+};
+const SHADER_EXT = /\.(hlsl|shader|compute|cginc|hlsli)$/i;
+
+const cache = new Map();
+const load = (fileId) => {
+  if (cache.has(fileId)) return cache.get(fileId);
+  const alias = Object.keys(PACKAGES).find((a) => fileId.startsWith(`${a}/`));
+  let file = null;
+  if (alias) {
+    const abs = path.join(repoRoot, PACKAGES[alias], fileId.slice(alias.length + 1));
+    if (fs.existsSync(abs)) file = new SourceFile(fileId, fs.readFileSync(abs, "utf8"));
+  }
+  cache.set(fileId, file);
+  return file;
+};
+const resolveInclude = createIncludeResolver({ exists: (id) => load(id) !== null });
+
+const fileIds = [];
+for (const [alias, dir] of Object.entries(PACKAGES)) {
+  const walk = (abs, rel) => {
+    for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+      const childAbs = path.join(abs, entry.name);
+      const childRel = rel ? `${rel}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(childAbs, childRel);
+      else if (SHADER_EXT.test(entry.name)) fileIds.push(`${alias}/${childRel}`);
+    }
+  };
+  walk(path.join(repoRoot, dir), "");
+}
+
+const started = Date.now();
+const problems = [];
+const contextErrors = []; // `#error` in headers that need an including context: expected when opened alone
+let units = 0;
+const record = (fileId, label, diagnostics) => {
+  for (const d of diagnostics) {
+    const line = `${fileId}${label}: ${d.message} @ ${d.fileId}`;
+    if (d.message.startsWith("#error")) contextErrors.push(line);
+    else if (d.severity === "error" || /cannot evaluate|unknown directive|unterminated|depth limit/.test(d.message)) problems.push(line);
+  }
+};
+for (const fileId of fileIds.sort()) {
+  const file = load(fileId);
+  if (fileId.endsWith(".shader")) {
+    const structure = scanShaderStructure(file);
+    structure.subShaders.forEach((sub) => sub.passes.forEach((pass) => {
+      if (!pass.program) return;
+      const unit = preprocessUnityPass({
+        file, structure, subShaderIndex: sub.index, passIndex: pass.index,
+        platform: "d3d", stage: "fragment", keywords: [], resolveInclude, loadFile: load,
+      });
+      units += 1;
+      if (unit) record(fileId, ` [s${sub.index} p${pass.index} ${pass.name ?? ""}]`, unit.result.diagnostics);
+    }));
+    continue;
+  }
+  const result = preprocess({
+    segments: [{ file }],
+    predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45" },
+    resolveInclude,
+    loadFile: load,
+  });
+  units += 1;
+  record(fileId, "", result.diagnostics);
+}
+
+process.stdout.write(`[check-core-preprocess-all] files=${fileIds.length} units=${units} problems=${problems.length} contextErrors=${contextErrors.length} (${Date.now() - started}ms)\n`);
+for (const line of problems.slice(0, 40)) process.stdout.write(`  problem ${line}\n`);
+for (const line of contextErrors.slice(0, 20)) process.stdout.write(`  context #error ${line}\n`);
+if (problems.length > 0) process.exitCode = 1;
