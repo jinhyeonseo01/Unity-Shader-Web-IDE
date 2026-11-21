@@ -718,7 +718,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [ ] 키워드 선택 프리셋 이관(기존 `highlight-macro-controls.ts`의 13종): UI가 새 프로파일 모델을 쓰는 Phase 6에서 진행
 - [x] 종료 기준 "셰이더 파일 전체가 기본 프로파일로 전처리 오류 없이 처리": `pnpm check:core-preprocess` — 파일 296개(번역 단위 497개, `.shader`는 Pass별), 문제 0건, 6초. 문맥이 필요한 헤더의 정상 `#error` 8건(`GLES3.hlsl`, `GLCore.hlsl`, Granite, `Threading.hlsl`, SMAA)은 별도로 보고
 - **Phase 1 완료** (프리셋 이관은 Phase 6, 성능 예산 확정은 파서·바인더 이후로 이동)
-- [ ] 성능 예산 확정(전처리 처리량 실측: 번역 단위당 약 18ms로 §2.3.5 예산보다 훨씬 작음. 파서·바인더까지 붙인 뒤 확정)
+- [x] 성능 실측(`pnpm check:perf-core`, Node): Lit.shader를 워크스페이스 파일로 분석(파일 68개, 토큰 60,413개) — 첫 분석 p50 **180ms** / p95 **247ms**(예산 2s), 편집 후 재분석 p50 **61ms** / p95 **70ms**(예산 200ms, preamble 캐시 없이), 정의 이동+hover 조회 < 0.1ms. 브라우저 워커에서 2~3배 느려도 예산 안이라 §2.3.5 예산을 그대로 확정하고, preamble 캐시는 필요해질 때까지 보류
 
 ### Phase 2. 파서 + ShaderLab
 - [x] `src/analysis-core/hlsl/ast.ts`: 노드가 전처리 토큰 인덱스 범위를 가리킴(spelling/expansion 위치로 역매핑) — `d0674b37`
