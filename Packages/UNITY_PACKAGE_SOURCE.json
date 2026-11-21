@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-11-21T09:16:48.010Z",
+  "syncedAt": "2026-11-21T14:07:58.271Z",
   "editorVersion": "6000.6.8f1",
   "source": "Editor/Data/Resources/PackageManager/BuiltInPackages",
   "syncEntries": [
@@ -18,14 +18,15 @@
       "unity": null,
       "unityRelease": null,
       "sha1": "74b1c5924895e12d7ffd090e906f0a468744fd4b",
-      "fileCount": 84,
+      "fileCount": 234,
       "filesByExtension": {
         ".asmdef": 1,
+        ".compute": 42,
         ".cs": 1,
-        ".hlsl": 76,
+        ".hlsl": 171,
         ".json": 1,
         ".md": 4,
-        ".shader": 1
+        ".shader": 14
       }
     },
     {
@@ -34,16 +35,16 @@
       "unity": null,
       "unityRelease": null,
       "sha1": "66a8e36658dac47d58ec71201e7935dd8c947aba",
-      "fileCount": 239,
+      "fileCount": 256,
       "filesByExtension": {
         ".asmdef": 2,
-        ".compute": 2,
+        ".compute": 9,
         ".cs": 4,
-        ".hlsl": 142,
+        ".hlsl": 148,
         ".json": 1,
         ".md": 4,
         ".png": 1,
-        ".shader": 74,
+        ".shader": 78,
         ".shadergraph": 9
       }
     },
