@@ -72,7 +72,7 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
     const location = tokenLocation(tokens[declToken]);
     const local = container !== null && (kind === "parameter" || (kind === "variable" && scopes.length > 1));
     const base = local
-      ? `${container}/${name}@${location.start}` // locals: unique by declaration position, same in every unit
+      ? `${container}/${kind}:${name}@${location.start}` // locals: kind + declaration position, same in every unit
       : `${location.fileId}#${kind}:${kind === "field" || (kind === "function" && container) ? `${container!.split(":").pop()}.` : ""}${name}${idSuffix}`;
     let id = base;
     for (let n = 2; symbols.has(id); n += 1) id = `${base}~${n}`; // same name in another #if branch / prototype
