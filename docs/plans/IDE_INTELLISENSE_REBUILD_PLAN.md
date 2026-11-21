@@ -685,7 +685,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 완료 기준 확인 — `f14b9a19`: `pnpm build` 통과(305 페이지), 문서 라우트 없음, `pnpm check` 0 errors, `check:seo-indexability`·`check:ide-layout`·`check:cf-pages-limits`·`check:runtime` 통과
 - 남겨 둔 것: 마크다운 플러그인과 공용 라이브러리 3개(`doc-routes-core.mjs`, `doc-source-path.mjs`, `docs-locale-config.mjs`)는 IDE 도움말 렌더링과 SEO 라우트 정책이 쓰므로 Phase 7에서 정리한다
 
-### Phase 0.5. 정답 기준 추출과 기준선 측정
+### Phase 0.5. 정답 기준 추출과 기준선 측정 — `440dcf95`
 - [x] 정답 판정 완화 결정 반영(2026-11-21): DXC 자동 정답은 선택 사항으로 돌리고, 이름 해석·타입은 골든 케이스 + 표본 수동 검토로 판정(§2.3)
 - [x] Unity 전처리 출력 추출: `tools/oracle/unity-project`(Unity 6000.6.8f1 배치 모드, `ShaderData.Pass.PreprocessVariant`). 기준 셰이더 5개 × Pass × vertex/fragment × d3d/gles3 × 7개 프로파일 = 1,092건. `tools/oracle/build-preprocess-oracle.mjs`가 `tools/checks/oracle/preprocess/oracle.json`(2.1MB)으로 압축
 - [x] `check:oracle` 비교 도구(`tools/checks/check-oracle.mjs`, adapter 방식: `v2`, 이후 `core`)
@@ -715,12 +715,12 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - `thresholds.json` 기준 상향: 줄 99.5%, 조건 분기 98.5%, 파일 90%
   - 남은 불일치 상위(수동 검토 대상): `Clustering.hlsl` 4.8%, `SampleScreenSpaceReflection.hlsl` 2.3%, `SimpleLitDepthNormalsPass.hlsl` 2.2%, `SphericalHarmonics.hlsl` 2.1%. 원인 후보: Unity 플랫폼 기본 define 표의 누락 항목, Unity가 넣는 `static const int` 키워드 블록
 - [x] 빌드 프로파일(`src/analysis-core/profile/build-profile.ts`): `#pragma` 한 줄 = `KeywordGroup` 하나, `_` 선택지 보존, `shader_feature X` = `_ X`, 단계별(`_fragment` 등)·`_local` 구분, `multi_compile_fog`/`_instancing` 확장, 그룹당 하나만 선택(`withKeyword`), Unity 기본 선택, `dynamic_branch`는 정의하지 않음, 단독 토글 프로파일 목록. 단위 테스트 3개(실제 Lit ForwardLit 키워드 그룹 포함, 합계 13개 통과)
-- [ ] 키워드 선택 프리셋 이관(기존 `highlight-macro-controls.ts`의 13종): UI가 새 프로파일 모델을 쓰는 Phase 6에서 진행
+- Phase 6으로 이동: 키워드 선택 프리셋 이관(기존 `highlight-macro-controls.ts`의 13종): UI가 새 프로파일 모델을 쓰는 Phase 6에서 진행
 - [x] 종료 기준 "셰이더 파일 전체가 기본 프로파일로 전처리 오류 없이 처리": `pnpm check:core-preprocess` — 파일 296개(번역 단위 497개, `.shader`는 Pass별), 문제 0건, 6초. 문맥이 필요한 헤더의 정상 `#error` 8건(`GLES3.hlsl`, `GLCore.hlsl`, Granite, `Threading.hlsl`, SMAA)은 별도로 보고
 - **Phase 1 완료** (프리셋 이관은 Phase 6, 성능 예산 확정은 파서·바인더 이후로 이동)
-- [x] 성능 실측(`pnpm check:perf-core`, Node): Lit.shader를 워크스페이스 파일로 분석(파일 68개, 토큰 60,413개) — 첫 분석 p50 **180ms** / p95 **247ms**(예산 2s), 편집 후 재분석 p50 **61ms** / p95 **70ms**(예산 200ms, preamble 캐시 없이), 정의 이동+hover 조회 < 0.1ms. 브라우저 워커에서 2~3배 느려도 예산 안이라 §2.3.5 예산을 그대로 확정하고, preamble 캐시는 필요해질 때까지 보류
+- [x] 성능 실측(`pnpm check:perf-core`, Node): Lit.shader를 워크스페이스 파일로 분석(파일 68개, 토큰 60,413개) — 첫 분석 p50 **180ms** / p95 **247ms**(예산 2s), 편집 후 재분석 p50 **61ms** / p95 **70ms**(예산 200ms, preamble 캐시 없이), 정의 이동+hover 조회 < 0.1ms. 브라우저 워커에서 2~3배 느려도 예산 안이라 §2.3.5 예산을 그대로 확정하고, preamble 캐시는 필요해질 때까지 보류 — `cc75ad83`
 
-### Phase 2. 파서 + ShaderLab
+### Phase 2. 파서 + ShaderLab — `d0674b37`, `6357f736`, `d5545498`
 - [x] `src/analysis-core/hlsl/ast.ts`: 노드가 전처리 토큰 인덱스 범위를 가리킴(spelling/expansion 위치로 역매핑) — `d0674b37`
 - [x] `src/analysis-core/hlsl/parser.ts`: 재귀 하강 + Pratt 표현식, 타입 이름 추적(lexer hack: 캐스트/선언 구분), panic mode 복구(종결 토큰은 삼키지 않음). 선언(변수, struct + semantic 필드, cbuffer/tbuffer + register, typedef, 함수 + 기본 인자), 문장 전체, 템플릿 타입(`StructuredBuffer<float4>`), 생성자(`float3(...)`), 속성(`[unroll]`), HLSL 2021 `namespace`와 struct 메서드 — `d0674b37`
 - [x] 단위 테스트 3개(합계 16개 통과): URP 매크로(`CBUFFER_START`, `TEXTURE2D`) 전개 결과 파싱, semantic 필드, 캐스트·생성자·템플릿, 오류 뒤 복구
@@ -730,50 +730,78 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [ ] Granite `TextureStack.hlsl`의 템플릿 `>` 처리(소수), SMAA는 문맥 `#error`로 정상 중단
 - [ ] 완전한 ShaderLab 파서(Properties, Tags, render state)
 
-### 다음 작업 (인수인계, 2026-11-21 갱신)
-- 현재 상태: Phase 0~3 완료(수동 검토 대기 제외), Phase 4 대부분 완료(서비스·생성기 v5·색인 클라이언트·시맨틱 토큰), **Phase 5 1단계 연결 완료** — 패키지(읽기 전용) 파일의 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 IDE가 v5 색인에서 답한다. 워크스페이스(편집) 파일은 아직 기존 v2 워커
-- 확인 명령: `pnpm test:core`(42개), `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
-- 사람 할 일: `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
-- 다음 순서 제안
-  1. IDE 파일 목록을 v5 manifest로 전환. 임시 조치로 v2 생성기가 `Packages/`에서 payload 없는 파일을 찾아 추가하도록 고쳐, 신규 파일 15개가 목록에 들어갔다(manifest 279 → 294)
-  2. 인덱스·그래프 페이지와 파일 목록을 v5 데이터로 옮기고 v2 워커·조정 코드 삭제(§4.3)
-  3. 기존 v2 워커·조정 코드 삭제(§4.3), completion·signature help 새 구현
-  4. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI(Phase 6)
-  5. 검색 노출(Phase 7)
+### Phase 3. 바인더 + 타입 체커 + builtins — `8a0801a2`, `76be77b0`, `543ad69b`, `fdd8a42a`, `ddc00afc`, `8b1061ad`
+- [x] 바인더 1단계(`src/analysis-core/bind/binder.ts`): 단일 패스 스코프 스택(파일 → 함수 → 블록), 값은 선언 후에만 보임, 함수는 뒤에 정의돼도 호출 해석, cbuffer 멤버는 전역, struct 필드·메서드, 심볼 ID(`fileId#kind:name(paramTypes)`, 다른 `#if` 분기의 같은 이름은 `~2`), occurrence 표(decl/read/write/call/type), 선언 위치는 expansion 위치(매크로로 만든 선언은 호출 줄)
+- [x] 골든 케이스 2개 통과(나머지 15개 `todo`): `InitializeStandardLitSurfaceData` 호출 → `LitInput.hlsl:248` 단일, `_BaseMap` → `SurfaceInput.hlsl:10`(`TEXTURE2D(_BaseMap)`). 기존 IDE에서는 각각 중복·한 줄 어긋남, 심볼 없음이었다
+- [x] 매크로 심볼·occurrence(`bindMacros`): 매크로 이름은 전처리에서 사라지므로 출력 토큰 대신 원본 위치로 기록(decl/use/condition). 골든 케이스 "매크로 이름 → `#define`"(`LitInput.hlsl:250`의 `TEXTURE2D_ARGS`) 통과 — 골든 3개 통과, 14개 `todo`
+- [x] 타입 모델(`types/type.ts`): interning(같은 타입 = 같은 객체), scalar/vector/matrix/struct(심볼 ID 기준 명목 타입)/object(템플릿 인자)/array, 변환 등급(정확 < 승격 < 변환 < 확장 < 축소), 공통 타입
+- [x] builtins(`types/builtins.ts`): intrinsic 반환 타입 규칙(성분별, `dot`/`length`, `mul` 행렬 규칙, `asuint` 등), 텍스처·버퍼 메서드, 인덱스, 스위즐(`xyzw`/`rgba`/행렬 `_m00`)
+- [x] 바인더에 타입 검사 통합: 심볼 타입, struct 필드·메서드 바인딩, 멤버 체인, C++식 오버로드 선택(모든 인자에서 같거나 낫고 하나에서 더 나은 후보), 토큰별 타입(hover용), 호출 해석 기록
+- [x] Unity 키워드 상수: 선언됐지만 켜지지 않은 모든 키워드에 `static const int KEYWORD = 0;`(실측: Lit ForwardLit 기본 77개, 키워드 하나 켜면 76개), `dynamic_branch`는 켜지면 1
+- [x] `Runtime/` 셰이더 파일 동기화(core 150개 + URP 17개, C# 제외): URP가 include하는 `Blit.hlsl`, LensFlare, FSR, HDR 출력 정의
+- [x] 골든 케이스 추가 통과(합계 9개 통과, 8개 `todo`): struct 필드(`inputData.positionWS` → `Input.hlsl:45`), semantic 필드(`input.positionOS` → `LitForwardPass.hlsl:23`), 오버로드 3곳(`GetMainLight()` → `:100`, 인자 3개 → `:128`, `InputData` 판 → `:141`), 스위즐(`albedoAlpha.a` = `half`), 객체 메서드(`SAMPLE_TEXTURE2D` → 17.6은 `SampleBias`, `float4`), `real3`(데스크톱 `float3`, 모바일 `min16float3`: `REAL_IS_HALF`이면 `half`가 `min16float`로 정의됨)
+- [x] 전체 해석 측정(`check:core-preprocess`의 `[bind]`): Pass 단위 299개, 식별자 참조 172만 개 중 미해석 **0.007%**, 호출 39.5만 개 중 미해석 **0.014%**, 모호 **0.166%**. 남은 미해석은 SpeedTree 바람 함수, 내장 `CGIncludes`(`UnityCG.cginc`) 의존 셰이더
+- [x] 골든 케이스 추가 통과(합계 14개 통과, 1개 `todo`): include 리터럴(`LitForwardPass.hlsl:5` → `Lighting.hlsl`), `REAL_IS_HALF` 분기(데스크톱 비활성/모바일 활성), 값 비교 `#if`(`Input.hlsl:29` `MAX_VISIBLE_LIGHTS <= 16`, 데스크톱 256/모바일 32), 비활성 분기 + variant별 오버로드(`DistanceAttenuation`: 기본 `:58`, `UNITY_PLATFORM_META_QUEST` `:56`), 키워드 그룹 배타성(실제 Lit pragma). 남은 `todo` "다른 variant 안내"는 서비스 계층(Phase 4)
+- [x] Pass 단위에 `extraDefines`(추가 플랫폼 매크로) 입력
+- [x] 표본 검토표 생성기(`pnpm review:sample`, 시드 고정): `docs/reviews/definition-sample-2026-11-21.md` — 기준 셰이더 5개 첫 Pass의 식별자 사용 41,123개 중 200개, 정의 이동 결과와 hover 타입 포함. 미해석 0행
+- [ ] **수동 검토 대기**: 검토표의 "판정" 열을 채우고 집계를 여기에 기록(사람 검토 — §2.3.1 원칙 3)
+- [x] 호스트 브리지(`unit/host-bridge.ts`): 모든 Pass 단위의 include 목록으로 "헤더 → 그 헤더를 include하는 Pass" 색인을 만들고 기본 호스트를 고른다(Lit ForwardLit 우선 → Forward 계열 → 가장 작은 단위). `pnpm check:host-bridge`: 헤더 320개 중 194개에 호스트가 있고, 그 헤더들의 미해석 식별자가 단독 **8.96%** → 호스트 문맥 **0.098%**. 호스트가 없는 126개는 기본 d3d 프로파일에서 어떤 Pass도 include하지 않는 파일(compute, `Runtime` 유틸 등)
+- [ ] 에디터 내장 `CGIncludes` 동기화 여부 결정(Terrain 등 일부 셰이더가 `UnityCG.cginc`에 의존)
 
-### Phase 6~7
-
-### Phase 4. 서비스 계층 + 생성기 v5
+### Phase 4. 서비스 계층 + 생성기 v5 — `fa0261d4`, `d04b4415`, `24f8d60b`, `abdd588a`
 - [x] 위치 기반 서비스(`src/analysis-core/services/services.ts`의 `UnitServices`): 원본 위치(fileId, offset) → 토큰·매크로 이름 색인(이진 탐색), 정의 이동(매크로 이름은 `#define`, 매크로 인자로 쓰인 식별자는 원래 심볼), 참조 찾기(파일 경계 넘음, 매크로 전개 위치 기준), hover(선택된 오버로드의 시그니처, 값 타입), 비활성 분기 안내(해당 줄을 막는 `#if` 조건 반환)
 - [x] 서비스 테스트 4개 통과: `_BaseMap`/`SampleAlbedoAlpha`/`TEXTURE2D_ARGS` 정의 이동, `_BaseMap` 참조(선언 + 사용), `GetMainLight(InputData, half4, AmbientOcclusionFactor)` hover, Quest 분기 안내(`UNITY_PLATFORM_META_QUEST`). **골든 케이스 15개 전부 통과**(`todo` 0)
 - [x] 시맨틱 토큰(`services/semantic-tokens.ts`, 계획 D12): 해석된 occurrence의 심볼 종류를 그대로 투영(type/struct/parameter/variable/property/function/method/macro + declaration 수식어), Monaco 상대 인코딩. Index v5 unit만으로 계산하므로 패키지 파일은 런타임 분석 없이 하이라이트된다. 지역 변수 ID에 종류를 넣음(`container/parameter:uv@offset`). 테스트 3개(실제 `LitInput.hlsl` 248~251행) 통과, 합계 37개
-- [ ] completion, signature help, diagnostics, document/workspace symbols (inactive ranges는 unit에 이미 포함)
+- [x] completion, signature help, diagnostics — 워크스페이스(편집) 파일용으로 Phase 5에서 구현(`a4b2daaa`, `8a2ab0a3`, `71683887`, `2ae408c2`). inactive ranges는 unit에 이미 포함
+- [ ] document/workspace symbols(문서 개요, 작업 공간 심볼 검색)
 - [x] 생성기 v5(`tools/build-index.mjs`, `pnpm build:index`): `Packages/`만 읽고 이전 출력은 읽지 않음. 파일마다 분석 문맥을 정한다(`.shader` → 자기 Pass들, 헤더 → 기본 호스트 Pass, 호스트 없음 → 단독). Pass 단위를 한 번씩만 분석해 파일별 누적기에 모으는 스트리밍 구조(메모리 초과 해결). 출력: `manifest.json`(패키지, 파일, include 그래프, 프로파일), `units/<key>.json`(선언 심볼, occurrence, 매크로 occurrence, 비활성 범위, 문맥), `xref/00~31.json`(심볼 ID → 사용처), `search.json`(이름 → 심볼 ID). 지역 변수 ID는 선언 위치 기반(`container/name@offset`)이라 여러 Pass가 분석해도 같다
 - [x] 종료 기준 확인(`pnpm check:index`): 두 번 생성한 결과가 **바이트 단위로 동일**, manifest 파일 **463/463**, 중복 심볼 **0**, 색인만으로 정의 이동 3건 확인(`InitializeStandardLitSurfaceData`, `_BaseMap`, `GetMainLight` 3인자 판). 출력 파일 497개, 14.7MB, 생성 18초
   - 생성 결과(`book/public/generated/v5/`)는 IDE에 연결하는 Phase 5 전까지 git에서 제외(재생성 가능)
-- [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합 — 현재는 기본 프로파일(bit 0) 하나
+- Phase 6으로 이동: 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합 — 현재는 기본 프로파일(bit 0) 하나
 - [x] 색인 클라이언트(`src/analysis-core/index-client/`, Phase 5 준비): `manifest`/`units`/`xref`를 필요할 때만 읽어 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 답한다. DOM·Node API를 쓰지 않아 워커에서 그대로 쓸 수 있다(`fetchJson`만 주입). xref 청크 선택은 생성기와 클라이언트가 같은 FNV-1a 함수를 공유. 테스트 5개 통과(합계 42개), `check:index` 재확인(결정성 유지)
 
 ### Phase 5. 워커와 Monaco 어댑터 전환
-- [x] 1단계 연결(패키지 파일, 읽기 전용): `bootstrap/index-v5-bridge.ts`가 `/generated/v5/current.json` → 색인 클라이언트를 만든다. 정의 이동·참조 찾기는 `strict-navigation-controller`의 해석 함수(F12/Shift+F12/provider 공통 경로)에서, hover는 Monaco hover provider에서 **v5 색인을 먼저** 쓰고 답이 없으면 기존 v2 경로로 넘어간다
-- [x] 빌드 파이프라인: `predev`/`prebuild`에서 `tools/build-index.mjs` 실행, `current.json` 기록
-- [x] 실제 IDE에서 확인(빌드 결과를 `astro preview`로 띄워 Monaco로 조작): `LitInput.hlsl:250`의 `_BaseMap`에서 F12 → `SurfaceInput.hlsl:10 TEXTURE2D(_BaseMap);`(기존 IDE는 심볼 없음), `Lighting.hlsl:336`의 `GetMainLight` hover → `Light GetMainLight(InputData, half4, AmbientOcclusionFactor)` / `RealtimeLights.hlsl:141`
-- [x] 회귀 확인: `pnpm check` 0 errors, `pnpm check:runtime` 13개 통과, `pnpm build` 통과
-- [x] 패키지 파일 시맨틱 토큰을 v5 색인에서 공급(`indexSemanticTokens`): 해석 결과 투영을 기존 범례에 맞춰 인코딩(`method` → `function`), 내장 타입·키워드는 Monarch 색 유지. 실제 IDE에서 `LitInput.hlsl:250`이 함수(`SampleAlbedoAlpha`)·매크로(`TEXTURE2D_ARGS`)·변수로 구분되어 칠해지고, 네트워크 로그로 v5 unit 파일을 읽는 것을 확인
-- [x] 패키지 파일 비활성 범위 표시를 v5 `inactive`로 전환(`preprocess-presentation-controller`의 비활성 범위 요청에서 색인 우선). 실제 IDE에서 `Common.hlsl`의 `#define real half`(158행)는 흐리게, `#define real float`(178행)는 활성으로 표시됨을 확인 — 기존 v2는 `REAL_IS_HALF 0`을 참으로 보아 반대로 표시했다
-- [ ] 버그(원인 확인): `Common.hlsl`을 열면 v2 워커가 멈춰 빈 화면이 남는다. 처음에는 `<CORE>` 딥 링크 문제로 보았으나 아니었다. `?file=<CORE>/ShaderLibrary/Macros.hlsl` 같은 다른 `<CORE>` 딥 링크는 정상으로 열린다. `<CORE>/ShaderLibrary/Common.hlsl`을 열면 v2 `interactive-ls` 워커의 `openDocument` 요청이 14초 넘게 응답하지 않는다(`?svv2Trace=1` 추적: 마지막 이벤트가 `worker-client:request-dispatch openDocument`, `mount-complete` 없음). 그래서 `editor-document-controller.ts`의 `openFile`이 `setModel`까지 가지 못하고, 에디터는 빈 모델을 보여 준다. 고칠 방향: v2 워커의 `openDocument`가 Common.hlsl(17.6.0, 1751줄)에서 멈추는 지점을 찾거나, §4.3 계획대로 패키지 파일 열기를 v2 워커 응답에서 떼어 내 Index v5 소스(`v5/.../sources/`)로 바로 모델을 만든다. 참고: v2 생성물 경로가 아직 `book/public/generated/urp-17.5.0/viewer-v2/`다
+- [x] 1단계 연결(패키지 파일, 읽기 전용): `bootstrap/index-v5-bridge.ts`가 `/generated/v5/current.json` → 색인 클라이언트를 만든다. 정의 이동·참조 찾기는 `strict-navigation-controller`의 해석 함수(F12/Shift+F12/provider 공통 경로)에서, hover는 Monaco hover provider에서 **v5 색인을 먼저** 쓰고 답이 없으면 기존 v2 경로로 넘어간다 — `061026cd`
+- [x] 빌드 파이프라인: `predev`/`prebuild`에서 `tools/build-index.mjs` 실행, `current.json` 기록 — `061026cd`
+- [x] 실제 IDE에서 확인(빌드 결과를 `astro preview`로 띄워 Monaco로 조작): `LitInput.hlsl:250`의 `_BaseMap`에서 F12 → `SurfaceInput.hlsl:10 TEXTURE2D(_BaseMap);`(기존 IDE는 심볼 없음), `Lighting.hlsl:336`의 `GetMainLight` hover → `Light GetMainLight(InputData, half4, AmbientOcclusionFactor)` / `RealtimeLights.hlsl:141` — `061026cd`
+- [x] 회귀 확인: `pnpm check` 0 errors, `pnpm check:runtime` 13개 통과, `pnpm build` 통과 — `061026cd`
+- [x] 패키지 파일 시맨틱 토큰을 v5 색인에서 공급(`indexSemanticTokens`): 해석 결과 투영을 기존 범례에 맞춰 인코딩(`method` → `function`), 내장 타입·키워드는 Monarch 색 유지. 실제 IDE에서 `LitInput.hlsl:250`이 함수(`SampleAlbedoAlpha`)·매크로(`TEXTURE2D_ARGS`)·변수로 구분되어 칠해지고, 네트워크 로그로 v5 unit 파일을 읽는 것을 확인 — `af9d7573`
+- [x] 패키지 파일 비활성 범위 표시를 v5 `inactive`로 전환(`preprocess-presentation-controller`의 비활성 범위 요청에서 색인 우선). 실제 IDE에서 `Common.hlsl`의 `#define real half`(158행)는 흐리게, `#define real float`(178행)는 활성으로 표시됨을 확인 — 기존 v2는 `REAL_IS_HALF 0`을 참으로 보아 반대로 표시했다 — `f65b934c`
+- [ ] 버그(원인 확인): `Common.hlsl`을 열면 v2 워커가 멈춰 빈 화면이 남는다. 처음에는 `<CORE>` 딥 링크 문제로 보았으나 아니었다. `?file=<CORE>/ShaderLibrary/Macros.hlsl` 같은 다른 `<CORE>` 딥 링크는 정상으로 열린다. `<CORE>/ShaderLibrary/Common.hlsl`을 열면 v2 `interactive-ls` 워커의 `openDocument` 요청이 14초 넘게 응답하지 않는다(`?svv2Trace=1` 추적: 마지막 이벤트가 `worker-client:request-dispatch openDocument`, `mount-complete` 없음). 그래서 `editor-document-controller.ts`의 `openFile`이 `setModel`까지 가지 못하고, 에디터는 빈 모델을 보여 준다. 고칠 방향: v2 워커의 `openDocument`가 Common.hlsl(17.6.0, 1751줄)에서 멈추는 지점을 찾거나, §4.3 계획대로 패키지 파일 열기를 v2 워커 응답에서 떼어 내 Index v5 소스(`v5/.../sources/`)로 바로 모델을 만든다. 참고: v2 생성물 경로가 아직 `book/public/generated/urp-17.5.0/viewer-v2/`다 — `7f693445`
 - [ ] 버그: 시그니처 도움말에서 Monaco 오류 `Cannot read properties of null (reading 'signatures')`가 난다. 시그니처 도움말 제공자가 결과가 없을 때 `null` 값을 담아 돌려주는 것으로 보인다. 결과가 없으면 `undefined`나 `null`을 직접 돌려주도록 확인할 것
-- [x] 워크스페이스 분석기(`unit/workspace-analyzer.ts`, 플랫폼 독립): 전처리 → 못 읽은 include를 비동기로 받아 오기 → 다시 전처리를 include 닫힘이 완성될 때까지 반복. `.shader`는 커서가 있는 Pass(없으면 첫 Pass), `.hlsl`은 단독. 편집기 텍스트(`setDocument`)를 우선 사용. 테스트 2개: 사용자 셰이더가 `Core.hlsl`·`Lighting.hlsl`을 include할 때 `TransformObjectToHClip` → `SpaceTransforms.hlsl`, `GetMainLight()` → `RealtimeLights.hlsl`, 사용자 struct 필드, hover 타입, 편집 후 재분석(합계 44개 통과)
-- [x] 워크스페이스 워커 연결(`worker/analysis-v5-worker.ts`, 모듈 워커): `WorkspaceAnalyzer`를 워커에서 실행하고 패키지 include 원본은 v5 출력의 `sources/<key>.txt`(생성기가 새로 기록)에서 받는다. `virtual:` 파일의 정의 이동·참조(`strict-navigation-controller`)·hover·비활성 범위가 새 코어를 먼저 쓰고, 답이 없으면 v2로 넘어간다
-- [x] 실제 IDE 확인: Workspaces에서 URP forward 템플릿으로 `NewSurface.shader`를 만들고 100행 `GetVertexPositionInputs`에서 F12 → `ShaderVariablesFunctions.hlsl:8`, hover는 새 형식(`VertexPositionInputs GetVertexPositionInputs(float3)` / `function · …:8`)으로 표시
+- [x] 워크스페이스 분석기(`unit/workspace-analyzer.ts`, 플랫폼 독립): 전처리 → 못 읽은 include를 비동기로 받아 오기 → 다시 전처리를 include 닫힘이 완성될 때까지 반복. `.shader`는 커서가 있는 Pass(없으면 첫 Pass), `.hlsl`은 단독. 편집기 텍스트(`setDocument`)를 우선 사용. 테스트 2개: 사용자 셰이더가 `Core.hlsl`·`Lighting.hlsl`을 include할 때 `TransformObjectToHClip` → `SpaceTransforms.hlsl`, `GetMainLight()` → `RealtimeLights.hlsl`, 사용자 struct 필드, hover 타입, 편집 후 재분석(합계 44개 통과) — `66d07486`
+- [x] 워크스페이스 워커 연결(`worker/analysis-v5-worker.ts`, 모듈 워커): `WorkspaceAnalyzer`를 워커에서 실행하고 패키지 include 원본은 v5 출력의 `sources/<key>.txt`(생성기가 새로 기록)에서 받는다. `virtual:` 파일의 정의 이동·참조(`strict-navigation-controller`)·hover·비활성 범위가 새 코어를 먼저 쓰고, 답이 없으면 v2로 넘어간다 — `23f9d325`
+- [x] 실제 IDE 확인: Workspaces에서 URP forward 템플릿으로 `NewSurface.shader`를 만들고 100행 `GetVertexPositionInputs`에서 F12 → `ShaderVariablesFunctions.hlsl:8`, hover는 새 형식(`VertexPositionInputs GetVertexPositionInputs(float3)` / `function · …:8`)으로 표시 — `23f9d325`
 - 관찰: 같은 위치에 기존 v2 진단이 "'GetVertexPositionInputs' is not defined"(SEMANTIC_UNDEFINED_FUNCTION)라는 **거짓 오류**를 낸다. 새 코어는 정의를 찾으므로 진단도 새 코어로 전환해야 한다(다음 항목)
-- [x] 워크스페이스 진단을 새 코어로 전환(`editor-document-controller.applyDiagnosticsForFile` → 워커 `diagnostics`): 미해석 식별자(경고 `CORE_UNRESOLVED`), 전처리 진단(include 누락, `#error`, 평가 불가 `#if`). 실제 IDE 확인: 템플릿 셰이더의 v2 거짓 오류(`GetVertexPositionInputs` 미정의)가 사라지고 마커 0개, 정의되지 않은 함수를 넣으면 그 위치에만 마커 1개(`101:19 'NotDefinedFunc'`)
-- [x] 워크스페이스 시맨틱 토큰 전환(워커 `semanticTokens` → 색인과 같은 투영 규칙). 실제 IDE 확인: `NewSurface.shader:100`에서 `GetVertexPositionInputs` 함수색, `VertexPositionInputs` 타입색, 변수·필드 구분
-- [x] 워크스페이스 completion 새 구현(워커 `completion`): `.` 뒤에는 객체의 선언 타입으로 멤버를 제시(struct 필드·메서드, 벡터 스위즐, 텍스처·버퍼 메서드), 그 외에는 커서 위치에서 보이는 이름(전역·함수·struct·매크로·커서보다 앞에 선언된 지역 변수·intrinsic). 실제 IDE 확인: `inputData.pos` → `positionCS`, `positionWS`(`InputData` 필드만)
-- [x] 워크스페이스 signature help 새 구현(워커 `signature`): 커서를 둘러싼 호출을 역방향으로 찾아 오버로드 목록과 현재 인자 위치를 준다. 실제 IDE 확인: `GetMainLight(inputData, ` → 오버로드 4개, 2번째 인자 활성
-  - [x] 활성 오버로드를 이미 입력된 인자의 타입으로 고름(정확 일치 우선, 다음은 변환 가능한 첫 후보). 실제 IDE 확인: `GetMainLight(inputData, ` → `4/4 Light GetMainLight(InputData, half4, AmbientOcclusionFactor)`
+- [x] 워크스페이스 진단을 새 코어로 전환(`editor-document-controller.applyDiagnosticsForFile` → 워커 `diagnostics`): 미해석 식별자(경고 `CORE_UNRESOLVED`), 전처리 진단(include 누락, `#error`, 평가 불가 `#if`). 실제 IDE 확인: 템플릿 셰이더의 v2 거짓 오류(`GetVertexPositionInputs` 미정의)가 사라지고 마커 0개, 정의되지 않은 함수를 넣으면 그 위치에만 마커 1개(`101:19 'NotDefinedFunc'`) — `a4b2daaa`
+- [x] 워크스페이스 시맨틱 토큰 전환(워커 `semanticTokens` → 색인과 같은 투영 규칙). 실제 IDE 확인: `NewSurface.shader:100`에서 `GetVertexPositionInputs` 함수색, `VertexPositionInputs` 타입색, 변수·필드 구분 — `77a796cb`
+- [x] 워크스페이스 completion 새 구현(워커 `completion`): `.` 뒤에는 객체의 선언 타입으로 멤버를 제시(struct 필드·메서드, 벡터 스위즐, 텍스처·버퍼 메서드), 그 외에는 커서 위치에서 보이는 이름(전역·함수·struct·매크로·커서보다 앞에 선언된 지역 변수·intrinsic). 실제 IDE 확인: `inputData.pos` → `positionCS`, `positionWS`(`InputData` 필드만) — `8a2ab0a3`
+- [x] 워크스페이스 signature help 새 구현(워커 `signature`): 커서를 둘러싼 호출을 역방향으로 찾아 오버로드 목록과 현재 인자 위치를 준다. 실제 IDE 확인: `GetMainLight(inputData, ` → 오버로드 4개, 2번째 인자 활성 — `71683887`
+  - [x] 활성 오버로드를 이미 입력된 인자의 타입으로 고름(정확 일치 우선, 다음은 변환 가능한 첫 후보). 실제 IDE 확인: `GetMainLight(inputData, ` → `4/4 Light GetMainLight(InputData, half4, AmbientOcclusionFactor)` — `2ae408c2`
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
-- [ ] 기존 v2 워커·조정 코드 삭제(§4.3)
-- [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
-- [ ] Phase 7. 검색 노출
 
+### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
+- [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합(Phase 4에서 넘어옴)
+- [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
+- [ ] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결
+
+### Phase 7. 검색 노출
+- [ ] §3.10 계획대로 셰이더 파일·심볼별 정적 진입 페이지와 sitemap, 접속하면 IDE 화면으로 열기
+
+### 다음 작업 (인수인계, 2026-11-22 갱신)
+- 현재 상태
+  - Phase 0~3 완료(Phase 3 수동 검토 대기 제외)
+  - Phase 4 대부분 완료. 남은 것: document/workspace symbols, 프로파일 여러 개 분석(Phase 6으로 이동)
+  - Phase 5는 IDE 기능 전환까지 완료. 패키지(읽기 전용) 파일은 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 v5 색인에서 답한다. 워크스페이스(편집) 파일은 정의 이동·참조·hover·진단·시맨틱 토큰·completion·signature help를 새 코어 워커에서 답한다
+  - Phase 5에 남은 것: 버그 2개(`Common.hlsl` 열기 멈춤, 시그니처 도움말 `null` 오류), v2 코드 삭제
+- 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
+- 사람 할 일
+  - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
+  - 에디터 내장 `CGIncludes` 동기화 여부 결정(Phase 3)
+- 다음 순서 제안
+  1. `Common.hlsl` 열기 멈춤(Phase 5): 패키지 파일 모델을 v2 워커 `openDocument` 응답을 기다리지 않고 v5 `sources/`에서 바로 만든다
+  2. 시그니처 도움말 `null` 오류(Phase 5)
+  3. 파일 목록·인덱스·그래프 페이지를 v5 데이터로 옮긴 뒤 v2 워커·조정 코드와 v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`) 삭제(§4.3). 파일 목록은 임시로 v2 생성기가 payload 없는 패키지 파일도 넣도록 고쳐 두었다(`7ae7003e`, manifest 279 → 294)
+  4. document/workspace symbols(Phase 4)
+  5. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI, 키워드 프리셋 이관(Phase 6)
+  6. 검색 노출(Phase 7)
