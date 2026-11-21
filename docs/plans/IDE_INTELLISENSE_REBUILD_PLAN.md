@@ -770,7 +770,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 워크스페이스 시맨틱 토큰 전환(워커 `semanticTokens` → 색인과 같은 투영 규칙). 실제 IDE 확인: `NewSurface.shader:100`에서 `GetVertexPositionInputs` 함수색, `VertexPositionInputs` 타입색, 변수·필드 구분
 - [x] 워크스페이스 completion 새 구현(워커 `completion`): `.` 뒤에는 객체의 선언 타입으로 멤버를 제시(struct 필드·메서드, 벡터 스위즐, 텍스처·버퍼 메서드), 그 외에는 커서 위치에서 보이는 이름(전역·함수·struct·매크로·커서보다 앞에 선언된 지역 변수·intrinsic). 실제 IDE 확인: `inputData.pos` → `positionCS`, `positionWS`(`InputData` 필드만)
 - [x] 워크스페이스 signature help 새 구현(워커 `signature`): 커서를 둘러싼 호출을 역방향으로 찾아 오버로드 목록과 현재 인자 위치를 준다. 실제 IDE 확인: `GetMainLight(inputData, ` → 오버로드 4개, 2번째 인자 활성
-  - 개선 여지: 활성 오버로드를 인자 개수로만 고른다. 이미 입력된 인자 타입(`InputData`)으로 고르면 `(InputData, half4, AmbientOcclusionFactor)`가 먼저 나와야 한다
+  - [x] 활성 오버로드를 이미 입력된 인자의 타입으로 고름(정확 일치 우선, 다음은 변환 가능한 첫 후보). 실제 IDE 확인: `GetMainLight(inputData, ` → `4/4 Light GetMainLight(InputData, half4, AmbientOcclusionFactor)`
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3)
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결

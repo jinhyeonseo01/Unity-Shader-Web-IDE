@@ -10,7 +10,7 @@ import { WorkspaceAnalyzer } from "../../../analysis-core/unit/workspace-analyze
 import { unitKey } from "../../../analysis-core/index-client/chunk";
 import type { UnitServices } from "../../../analysis-core/services/services";
 import type { Location } from "../../../analysis-core/preprocess/preprocessor";
-import { typeToString } from "../../../analysis-core/types/type";
+import { conversionCost, typeToString } from "../../../analysis-core/types/type";
 import { BUFFER_METHODS, TEXTURE_METHODS, intrinsicNames } from "../../../analysis-core/types/builtins";
 
 const set4 = (n: number, letters: string) => letters.slice(0, n);
@@ -89,12 +89,32 @@ async function handle(req: Request): Promise<unknown> {
     if (!name) return null;
     const overloads = [...services.unit.bound.symbols.values()].filter((s) => s.kind === "function" && s.name === name && s.params);
     const seen = new Set<string>();
-    const signatures = overloads
-      .map((s) => ({ ret: typeToString(s.type), params: s.params!.types.map(typeToString), required: s.params!.required }))
-      .filter((s) => { const k = s.params.join(","); if (seen.has(k)) return false; seen.add(k); return true; })
-      .map((s) => ({ label: `${s.ret} ${name}(${s.params.join(", ")})`, parameters: s.params }));
+    const unique = overloads.filter((s) => { const k = s.params!.types.map((t) => t.key).join(","); if (seen.has(k)) return false; seen.add(k); return true; });
+    const signatures = unique.map((s) => ({ label: `${typeToString(s.type)} ${name}(${s.params!.types.map(typeToString).join(", ")})`, parameters: s.params!.types.map(typeToString) }));
     if (signatures.length === 0) return null;
-    const active = Math.max(0, signatures.findIndex((s) => s.parameters.length > commas));
+    // Types of the arguments already typed (simple identifiers / member chains of declared variables).
+    const cursorOffset = file.offsetOf({ line, col: req.col ?? 1 });
+    const argTexts: string[] = [];
+    let current = "";
+    let d = 0;
+    for (const ch of text.slice(i + 1, cursorOffset)) {
+      if (ch === "(" || ch === "[") d += 1;
+      else if (ch === ")" || ch === "]") d -= 1;
+      if (ch === "," && d === 0) { argTexts.push(current.trim()); current = ""; } else current += ch;
+    }
+    const symbolsByName = [...services.unit.bound.symbols.values()];
+    const typeOfArg = (arg: string) => {
+      const m = /^([A-Za-z_][A-Za-z0-9_]*)$/.exec(arg);
+      if (!m) return null;
+      const decls = symbolsByName.filter((s) => s.name === m[1] && (s.kind === "variable" || s.kind === "parameter")
+        && (s.location.fileId !== req.fileId || s.location.start < cursorOffset));
+      return decls.length ? decls[decls.length - 1].type : null;
+    };
+    const argTypes = argTexts.map(typeOfArg);
+    const fits = (s: (typeof unique)[number]) => s.params!.types.length > commas
+      && argTypes.every((t, k) => !t || conversionCost(t, s.params!.types[k]) < Infinity);
+    const exact = unique.findIndex((s) => fits(s) && argTypes.every((t, k) => !t || conversionCost(t, s.params!.types[k]) === 0));
+    const active = exact >= 0 ? exact : Math.max(0, unique.findIndex(fits));
     return { signatures, activeSignature: active, activeParameter: commas };
   }
   if (req.method === "completion") {
