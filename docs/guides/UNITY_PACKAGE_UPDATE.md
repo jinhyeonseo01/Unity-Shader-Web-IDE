@@ -1,0 +1,99 @@
+---
+title: Unity 셰이더 패키지 갱신 절차
+status: active
+updated: 2026-11-21
+current: Unity 6000.6.8f1 / URP·Core 17.6.0
+---
+
+# Unity 셰이더 패키지 갱신 절차
+
+IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버전으로 교체하는 절차다. 새 Unity 버전이 나오면 이 순서대로 진행한다.
+
+## 1. 원칙
+
+- **원본은 Unity 에디터에 내장된 패키지다.** Unity 6부터 URP와 Core는 에디터 설치본에 같이 들어 있다(`Editor/Data/Resources/PackageManager/BuiltInPackages/`). 패키지 레지스트리나 GitHub에서 따로 받지 않는다.
+- **셰이더 소스만 가져온다.** 가져오는 경로는 `ShaderLibrary/`, `Shaders/`, `package.json`, 라이선스, CHANGELOG이다. C# 런타임·에디터 코드, 테스트, 샘플, `.meta` 파일은 가져오지 않는다.
+- **덮어쓰지 않고 교체한다.** 패키지 폴더를 지우고 다시 복사한다. 삭제된 파일이 남지 않게 하기 위해서다.
+- **출처를 기록한다.** 에디터 버전, 패키지 버전, sha1, 파일 수를 `Packages/UNITY_PACKAGE_SOURCE.json`에 남긴다.
+- **생성 데이터는 원본에서만 만든다.** 패키지를 교체한 뒤에는 이전 생성 결과를 입력으로 쓰지 않고 `Packages/`에서 처음부터 다시 생성한다(재구축 계획 D11).
+
+## 2. 대상 패키지
+
+| 패키지 | IDE 별칭 | 가져오는 경로 |
+|---|---|---|
+| `com.unity.render-pipelines.core` | `<CORE>` | `ShaderLibrary/`, `Shaders/`, 메타 문서 |
+| `com.unity.render-pipelines.universal` | `<URP>` | `ShaderLibrary/`, `Shaders/`, 메타 문서 |
+
+패키지를 추가하려면 `tools/sync-unity-packages.mjs`의 `PACKAGES`에 이름을 넣는다. 가져올 경로를 바꾸려면 `SYNC_ENTRIES`를 고친다.
+
+## 3. 절차
+
+### 3.1 새 에디터 설치
+1. Unity Hub로 대상 버전을 설치한다(예: `6000.6.8f1`). 모듈은 추가하지 않아도 된다.
+2. 설치 경로를 확인한다. 현재 PC의 Hub 설치 경로는 `D:\Files\Unity\Unity Editor\`이다(`%APPDATA%\UnityHub\secondaryInstallPath.json`에 적혀 있다).
+3. 내장 패키지 버전을 확인한다.
+   ```powershell
+   Get-Content "D:\Files\Unity\Unity Editor\<버전>\Editor\Data\Resources\PackageManager\BuiltInPackages\com.unity.render-pipelines.universal\package.json" | Select-String '"version"'
+   ```
+
+### 3.2 변경 범위 미리 보기
+4. 작업 트리가 깨끗한지 확인한다(`git status`). 패키지 교체는 커밋 하나로 따로 둔다.
+5. dry-run으로 가져올 파일 수를 확인한다.
+   ```powershell
+   node tools/sync-unity-packages.mjs --editor "D:/Files/Unity/Unity Editor/<버전>" --dry-run
+   ```
+
+### 3.3 동기화
+6. 동기화를 실행한다.
+   ```powershell
+   node tools/sync-unity-packages.mjs --editor "D:/Files/Unity/Unity Editor/<버전>"
+   ```
+7. `Packages/UNITY_PACKAGE_SOURCE.json`에 새 에디터 버전과 패키지 버전이 기록되었는지 확인한다.
+
+### 3.4 변경 내용 검토
+8. 추가되거나 삭제된 셰이더 파일을 확인한다.
+   ```powershell
+   git status --short Packages
+   ```
+9. 실제 내용 변경만 본다. 줄바꿈 차이는 무시한다.
+   ```powershell
+   git diff --ignore-cr-at-eol --stat -- Packages
+   ```
+10. CHANGELOG(`Packages/com.unity.render-pipelines.universal/CHANGELOG.md`)에서 셰이더 관련 항목을 훑어본다. 새 키워드, 이름이 바뀐 함수, 새 플랫폼 분기(예: 17.6.0의 `UNITY_PLATFORM_META_QUEST`)를 메모한다.
+
+### 3.5 버전에 묶인 값 갱신
+11. 다음 항목을 새 버전 기준으로 고친다.
+    - 생성 설정의 버전 디렉터리 이름(v5 생성기에서는 `package.json`의 버전을 그대로 쓴다)
+    - 워크스페이스 템플릿 문구의 "Unity 6.x / URP 17.x" (`src/scripts/shader-viewer-v2/i18n-text-*.ts`, `workspace/file-templates.ts`)
+    - 매크로·키워드 프리셋(`highlight-macro-controls.ts`, 재구축 후에는 키워드 선택 프리셋): 새로 생긴 키워드나 없어진 키워드를 반영한다
+    - 골든 케이스(`docs/plans/IDE_INTELLISENSE_REBUILD_PLAN.md` §6.1)의 파일 줄 번호
+12. builtin 데이터(intrinsic, 객체 메서드)는 Unity 버전이 아니라 HLSL/DXC 버전에 묶여 있으므로 보통 바꾸지 않는다.
+
+### 3.6 재생성과 검증
+13. 인덱스를 처음부터 다시 생성한다(재구축 전: `pnpm gen:all`, 재구축 후: `node tools/build-index.mjs`).
+14. 생성된 manifest의 파일 수가 실제 셰이더 파일 수와 같은지 확인한다.
+    ```powershell
+    (Get-ChildItem Packages\*\ShaderLibrary, Packages\*\Shaders -Recurse -File -Include *.hlsl,*.shader,*.compute,*.cginc,*.hlsli).Count
+    ```
+15. 검증 스위트를 실행한다(골든 케이스, 커버리지, 결정성). 해석 성공률이 이전 버전보다 떨어졌다면 새 문법이나 매크로 패턴이 생겼다는 뜻이므로 원인을 확인한다.
+16. `pnpm build`로 사이트 빌드를 확인하고, Cloudflare Pages 한도를 점검한다(`pnpm check:cf-pages-limits`).
+
+### 3.7 커밋
+17. 패키지 교체와 생성 데이터를 각각 별도 커밋으로 남긴다.
+    - `Update Unity shader packages to <에디터 버전> (URP/Core <패키지 버전>)`
+    - `Regenerate shader index for URP/Core <패키지 버전>`
+
+## 4. 문제 해결
+
+| 증상 | 원인과 대처 |
+|---|---|
+| `BuiltInPackages 폴더가 없습니다` | `--editor`에 에디터 루트(버전 폴더)를 넘겨야 한다. `.../Editor/Data`가 아니다 |
+| 새로 생긴 파일이 IDE에 나오지 않는다 | 재구축 전 생성기(`generate-shader-viewer-index-v2.mjs`)는 이전 출력의 파일 목록만 갱신하고 새 파일을 찾지 못한다(재구축 계획 B4). 2026-11-21 갱신 직후에도 셰이더 파일 294개 중 15개가 manifest에 없었다(새로 추가된 `SSAOCommon.hlsl`, `GTAO.compute`, `CoreCopy.shader` 등 포함). v5 생성기로 전환한 뒤에 해결된다 |
+| 줄바꿈 경고(LF→CRLF)가 많이 나온다 | 에디터 원본은 LF이고 저장소는 `* text=auto`다. 커밋 시 정규화되므로 무시해도 된다 |
+| 패키지 버전이 같은데 내용이 바뀌었다 | 같은 패키지 버전이라도 에디터 패치 버전마다 sha1이 다를 수 있다. `UNITY_PACKAGE_SOURCE.json`의 sha1로 구분한다 |
+
+## 5. 갱신 기록
+
+| 날짜 | 에디터 | URP / Core | 셰이더 파일 수 | 비고 |
+|---|---|---|---|---|
+| 2026-11-21 | 6000.6.8f1 | 17.6.0 / 17.6.0 | 294 (`.hlsl` 218, `.shader` 75, `.compute` 2) | 17.5.0에서 갱신. 추가 파일: URP 10개, Core 3개, 삭제 없음. C# 런타임·에디터·테스트·샘플과 `.meta`는 저장소에서 제거 |

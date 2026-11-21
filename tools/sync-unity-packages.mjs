@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+// Unity 에디터에 내장된 SRP 패키지에서 셰이더 소스만 골라 repo의 Packages/로 동기화한다.
+// 절차 문서: docs/guides/UNITY_PACKAGE_UPDATE.md
+//
+// 사용법:
+//   node tools/sync-unity-packages.mjs --editor "D:/Files/Unity/Unity Editor/6000.6.8f1"
+//   node tools/sync-unity-packages.mjs --editor <에디터 루트> --dry-run
+//
+// 동작:
+//   1. <에디터>/Editor/Data/Resources/PackageManager/BuiltInPackages/<패키지>에서 원본을 찾는다.
+//   2. Packages/<패키지>를 지우고, SYNC_ENTRIES에 적힌 경로만 복사한다(.meta 제외).
+//   3. Packages/UNITY_PACKAGE_SOURCE.json에 에디터 버전, 패키지 버전, sha1, 파일 수를 기록한다.
+
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const PACKAGES = [
+  "com.unity.render-pipelines.core",
+  "com.unity.render-pipelines.universal",
+];
+
+// 패키지 안에서 가져올 경로. 디렉터리는 하위 전체를 복사한다.
+const SYNC_ENTRIES = [
+  "ShaderLibrary",
+  "Shaders",
+  "package.json",
+  "LICENSE.md",
+  "CHANGELOG.md",
+  "THIRD PARTY NOTICES.md",
+  "Third Party Notices.md",
+];
+
+const EXCLUDED_EXTENSIONS = new Set([".meta"]);
+
+function parseArgs(argv) {
+  const args = { editor: "", dryRun: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === "--editor") args.editor = argv[++i] || "";
+    else if (token === "--dry-run") args.dryRun = true;
+    else if (token === "--help" || token === "-h") args.help = true;
+    else throw new Error(`알 수 없는 인자: ${token}`);
+  }
+  return args;
+}
+
+async function exists(target) {
+  try {
+    await fs.access(target);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function readEditorVersion(editorRoot) {
+  // 폴더 이름이 곧 버전(예: 6000.6.8f1)인 Unity Hub 설치 규칙을 따른다.
+  return path.basename(path.resolve(editorRoot));
+}
+
+async function collectFiles(srcRoot, relEntry) {
+  const out = [];
+  const abs = path.join(srcRoot, relEntry);
+  if (!(await exists(abs))) return out;
+  const stat = await fs.stat(abs);
+  if (stat.isFile()) {
+    if (!EXCLUDED_EXTENSIONS.has(path.extname(abs).toLowerCase())) out.push(relEntry);
+    return out;
+  }
+  const walk = async (dirRel) => {
+    const entries = await fs.readdir(path.join(srcRoot, dirRel), { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const childRel = path.join(dirRel, entry.name);
+      if (entry.isDirectory()) {
+        await walk(childRel);
+      } else if (entry.isFile() && !EXCLUDED_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+        out.push(childRel);
+      }
+    }
+  };
+  await walk(relEntry);
+  return out;
+}
+
+function countByExtension(files) {
+  const counts = {};
+  for (const file of files) {
+    const ext = path.extname(file).toLowerCase() || "(none)";
+    counts[ext] = (counts[ext] || 0) + 1;
+  }
+  return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help || !args.editor) {
+    process.stdout.write("usage: node tools/sync-unity-packages.mjs --editor <Unity 에디터 루트> [--dry-run]\n");
+    process.exitCode = args.help ? 0 : 1;
+    return;
+  }
+
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const builtInRoot = path.join(path.resolve(args.editor), "Editor", "Data", "Resources", "PackageManager", "BuiltInPackages");
+  if (!(await exists(builtInRoot))) {
+    throw new Error(`BuiltInPackages 폴더가 없습니다: ${builtInRoot}`);
+  }
+
+  const editorVersion = await readEditorVersion(args.editor);
+  const report = {
+    syncedAt: new Date().toISOString(),
+    editorVersion,
+    source: "Editor/Data/Resources/PackageManager/BuiltInPackages",
+    syncEntries: SYNC_ENTRIES,
+    packages: [],
+  };
+
+  for (const packageName of PACKAGES) {
+    const srcRoot = path.join(builtInRoot, packageName);
+    if (!(await exists(path.join(srcRoot, "package.json")))) {
+      throw new Error(`패키지를 찾을 수 없습니다: ${srcRoot}`);
+    }
+    const packageJson = JSON.parse(await fs.readFile(path.join(srcRoot, "package.json"), "utf8"));
+    const sha1Path = `${srcRoot}.sha1`;
+    const sha1 = (await exists(sha1Path)) ? (await fs.readFile(sha1Path, "utf8")).trim() : null;
+
+    const files = [];
+    for (const entry of SYNC_ENTRIES) {
+      files.push(...(await collectFiles(srcRoot, entry)));
+    }
+
+    const destRoot = path.join(repoRoot, "Packages", packageName);
+    if (!args.dryRun) {
+      await fs.rm(destRoot, { recursive: true, force: true });
+      for (const rel of files) {
+        const dest = path.join(destRoot, rel);
+        await fs.mkdir(path.dirname(dest), { recursive: true });
+        await fs.copyFile(path.join(srcRoot, rel), dest);
+      }
+    }
+
+    const entry = {
+      name: packageName,
+      version: packageJson.version,
+      unity: packageJson.unity || null,
+      unityRelease: packageJson.unityRelease || null,
+      sha1,
+      fileCount: files.length,
+      filesByExtension: countByExtension(files),
+    };
+    report.packages.push(entry);
+    process.stdout.write(`[sync-unity-packages] ${packageName}@${entry.version} files=${entry.fileCount}${args.dryRun ? " (dry-run)" : ""}\n`);
+  }
+
+  if (!args.dryRun) {
+    await fs.writeFile(
+      path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"),
+      `${JSON.stringify(report, null, 2)}\n`,
+      "utf8",
+    );
+  }
+  process.stdout.write(`[sync-unity-packages] editor=${editorVersion} done\n`);
+}
+
+main().catch((error) => {
+  process.stderr.write(`[sync-unity-packages] error: ${String(error?.stack ?? error)}\n`);
+  process.exitCode = 1;
+});
