@@ -61,6 +61,7 @@ export type PassUnitInput = {
   platform: UnityPlatformId;
   stage: UnityStage;
   keywords: string[];
+  extraDefines?: Record<string, string>; // extra platform macros, e.g. UNITY_PLATFORM_META_QUEST
   resolveInclude: (literal: string, fromFileId: string, angled: boolean) => string | null;
   loadFile: (fileId: string) => SourceFile | null;
 };
@@ -121,6 +122,7 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
   const base = {
     ...UNITY_PLATFORM_DEFINES[input.platform],
     ...UNITY_STAGE_DEFINES[input.stage],
+    ...(input.extraDefines ?? {}),
   };
   let generated: Segment | null = null;
   const run = (predefined: Record<string, string>) => preprocess({

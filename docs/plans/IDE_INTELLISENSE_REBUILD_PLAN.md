@@ -751,7 +751,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] `Runtime/` 셰이더 파일 동기화(core 150개 + URP 17개, C# 제외): URP가 include하는 `Blit.hlsl`, LensFlare, FSR, HDR 출력 정의
 - [x] 골든 케이스 추가 통과(합계 9개 통과, 8개 `todo`): struct 필드(`inputData.positionWS` → `Input.hlsl:45`), semantic 필드(`input.positionOS` → `LitForwardPass.hlsl:23`), 오버로드 3곳(`GetMainLight()` → `:100`, 인자 3개 → `:128`, `InputData` 판 → `:141`), 스위즐(`albedoAlpha.a` = `half`), 객체 메서드(`SAMPLE_TEXTURE2D` → 17.6은 `SampleBias`, `float4`), `real3`(데스크톱 `float3`, 모바일 `min16float3`: `REAL_IS_HALF`이면 `half`가 `min16float`로 정의됨)
 - [x] 전체 해석 측정(`check:core-preprocess`의 `[bind]`): Pass 단위 299개, 식별자 참조 172만 개 중 미해석 **0.007%**, 호출 39.5만 개 중 미해석 **0.014%**, 모호 **0.166%**. 남은 미해석은 SpeedTree 바람 함수, 내장 `CGIncludes`(`UnityCG.cginc`) 의존 셰이더
-- [ ] 표본 200개 수동 검토(§2.3.3), 나머지 골든 케이스 8개, 호스트 브리지 기본 규칙, 에디터 내장 `CGIncludes` 동기화 여부 결정
+- [x] 골든 케이스 추가 통과(합계 14개 통과, 1개 `todo`): include 리터럴(`LitForwardPass.hlsl:5` → `Lighting.hlsl`), `REAL_IS_HALF` 분기(데스크톱 비활성/모바일 활성), 값 비교 `#if`(`Input.hlsl:29` `MAX_VISIBLE_LIGHTS <= 16`, 데스크톱 256/모바일 32), 비활성 분기 + variant별 오버로드(`DistanceAttenuation`: 기본 `:58`, `UNITY_PLATFORM_META_QUEST` `:56`), 키워드 그룹 배타성(실제 Lit pragma). 남은 `todo` "다른 variant 안내"는 서비스 계층(Phase 4)
+- [x] Pass 단위에 `extraDefines`(추가 플랫폼 매크로) 입력
+- [x] 표본 검토표 생성기(`pnpm review:sample`, 시드 고정): `docs/reviews/definition-sample-2026-11-21.md` — 기준 셰이더 5개 첫 Pass의 식별자 사용 41,123개 중 200개, 정의 이동 결과와 hover 타입 포함. 미해석 0행
+- [ ] **수동 검토 대기**: 검토표의 "판정" 열을 채우고 집계를 여기에 기록(사람 검토 — §2.3.1 원칙 3)
+- [ ] 호스트 브리지 기본 규칙, 에디터 내장 `CGIncludes` 동기화 여부 결정
 
 ### Phase 4~7
 - [ ] Phase 4. 서비스 계층 + 생성기 v5

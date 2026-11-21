@@ -11,6 +11,7 @@ import { createIncludeResolver } from "../../src/analysis-core/preprocess/includ
 import { preprocessUnityPass } from "../../src/analysis-core/unit/unity-pass-unit";
 import { parseHlsl } from "../../src/analysis-core/hlsl/parser";
 import { bindMacros, bindUnit, tokenLocation } from "../../src/analysis-core/bind/binder";
+import { defaultSelection, enabledKeywords, parseKeywordGroups, withKeyword } from "../../src/analysis-core/profile/build-profile";
 
 const DIRS: Record<string, string> = {
   "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
@@ -28,17 +29,21 @@ const load = (id: string): SourceFile | null => {
 };
 
 // Lit ForwardLit, fragment, default profile: preprocess + parse + bind.
-const analyzeLitForward = (platform: "d3d" | "gles3") => {
+const analyzeLitForward = (platform: "d3d" | "gles3", extraDefines: Record<string, string> = {}) => {
   const unit = preprocessUnityPass({
-    file: load("<URP>/Shaders/Lit.shader")!, subShaderIndex: 0, passIndex: 0, platform, stage: "fragment", keywords: [],
+    file: load("<URP>/Shaders/Lit.shader")!, subShaderIndex: 0, passIndex: 0, platform, stage: "fragment", keywords: [], extraDefines,
     resolveInclude: createIncludeResolver({ exists: (id) => load(id) !== null }), loadFile: load,
   })!;
   const ast = parseHlsl(unit.result.tokens);
   const bound = bindUnit(ast, unit.result.tokens);
   const macros = bindMacros(unit.result);
-  return { tokens: unit.result.tokens, bound, macros };
+  return { tokens: unit.result.tokens, bound, macros, result: unit.result };
 };
 const litForward = analyzeLitForward("d3d");
+const litForwardMobile = analyzeLitForward("gles3");
+
+const isInactive = (unit: ReturnType<typeof analyzeLitForward>, fileId: string, line: number) =>
+  (unit.result.inactiveRanges.get(fileId) ?? []).some((r) => line >= r.startLine && line <= r.endLine);
 
 const where = (loc: { fileId: string; start: number }) => `${loc.fileId}:${load(loc.fileId)!.lineOf(loc.start)}`;
 
@@ -131,14 +136,51 @@ test("golden: real alias follows the platform (real3 v2 in CommonLighting.hlsl)"
   assert.equal(typeOf(analyzeLitForward("gles3")), "min16float3");
 });
 
+test("golden: include literal -> target file", () => {
+  const inc = litForward.result.includes.find((i) => i.fromFileId === "<URP>/Shaders/LitForwardPass.hlsl" && i.line === 5);
+  assert.equal(inc?.literal, "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl");
+  assert.equal(inc?.targetFileId, "<URP>/ShaderLibrary/Lighting.hlsl");
+});
+
+test("golden: REAL_IS_HALF branch per platform (Common.hlsl:140)", () => {
+  assert.equal(isInactive(litForward, "<CORE>/ShaderLibrary/Common.hlsl", 141), true); // d3d: REAL_IS_HALF 0
+  assert.equal(isInactive(litForwardMobile, "<CORE>/ShaderLibrary/Common.hlsl", 141), false); // gles3: REAL_IS_HALF 1
+});
+
+test("golden: #if comparisons use macro values (Input.hlsl:29 MAX_VISIBLE_LIGHTS <= 16)", () => {
+  // desktop: MAX_VISIBLE_LIGHTS = 256; mobile (gles3): 32
+  assert.equal(isInactive(litForward, "<URP>/ShaderLibrary/Input.hlsl", 30), true);
+  assert.equal(isInactive(litForwardMobile, "<URP>/ShaderLibrary/Input.hlsl", 30), true);
+  assert.equal(isInactive(litForward, "<URP>/ShaderLibrary/Input.hlsl", 34), true); // #elif <= 32
+  assert.equal(isInactive(litForwardMobile, "<URP>/ShaderLibrary/Input.hlsl", 34), false);
+});
+
+test("golden: inactive branch and overload by variant (DistanceAttenuation, UNITY_PLATFORM_META_QUEST)", () => {
+  const file = "<URP>/ShaderLibrary/RealtimeLights.hlsl";
+  const target = (unit: ReturnType<typeof analyzeLitForward>, line: number) => {
+    const o = occurrenceAt(unit, file, line, "DistanceAttenuation", "call");
+    return o ? where(unit.bound.symbols.get(o.symbolId)!.location) : null;
+  };
+  // default profile: the Quest call (line 181) sits in an inactive branch and binds nothing
+  assert.equal(isInactive(litForward, file, 181), true);
+  assert.equal(target(litForward, 181), null);
+  assert.equal(target(litForward, 184), `${file}:58`);
+  const quest = analyzeLitForward("d3d", { UNITY_PLATFORM_META_QUEST: "1" });
+  assert.equal(target(quest, 181), `${file}:56`);
+  assert.equal(target(quest, 184), null);
+});
+
+test("golden: keyword group exclusivity on real Lit pragmas", () => {
+  const groups = parseKeywordGroups(litForward.result.pragmas);
+  let selection = defaultSelection(groups);
+  selection = withKeyword(groups, selection, "_MAIN_LIGHT_SHADOWS");
+  selection = withKeyword(groups, selection, "_MAIN_LIGHT_SHADOWS_CASCADE");
+  const enabled = enabledKeywords(groups, selection);
+  assert.ok(enabled.includes("_MAIN_LIGHT_SHADOWS_CASCADE"));
+  assert.ok(!enabled.includes("_MAIN_LIGHT_SHADOWS"));
+});
+
 const GOLDEN: Array<{ name: string; input: string; expected: string }> = [
-  { name: "overload by variant", input: "DistanceAttenuation(...) call", expected: "default profile -> RealtimeLights.hlsl:58; UNITY_PLATFORM_META_QUEST -> :56" },
-  { name: "include literal", input: '#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"', expected: "<URP>/ShaderLibrary/Core.hlsl" },
-  { name: "inactive branch", input: "identifier inside an inactive branch", expected: "dimmed; definition only under a profile that enables the branch" },
-  { name: "REAL_IS_HALF desktop", input: "Common.hlsl:140 #if REAL_IS_HALF (d3d)", expected: "inactive; real -> float (Common.hlsl:178)" },
-  { name: "REAL_IS_HALF mobile", input: "Common.hlsl:140 #if REAL_IS_HALF (gles3)", expected: "active; real -> half (Common.hlsl:158)" },
-  { name: "SHADERPASS comparison", input: "#if (SHADERPASS == SHADERPASS_MOTION_VECTORS ...)", expected: "decided by the pass's #define SHADERPASS" },
-  { name: "keyword group exclusivity", input: "multi_compile _ A B", expected: "A and B never enabled together; '_' disables both" },
   { name: "other variant", input: "go to a definition that exists only in another variant", expected: "'defined in another variant' notice with the required keywords" },
 ];
 
