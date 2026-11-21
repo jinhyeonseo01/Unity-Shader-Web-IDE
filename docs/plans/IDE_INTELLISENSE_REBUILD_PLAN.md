@@ -736,7 +736,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   1. `src/analysis-core/bind/`: 단일 패스 스코프 스택(파일 → struct/cbuffer → 함수 → 블록), 선언 후 사용 규칙(함수는 전방 참조 허용), 심볼 ID(D5) `fileId#kind:name(paramTypes)`
   2. occurrence 표: 식별자 토큰마다 `(토큰 인덱스, symbolId, 역할)`. 위치는 토큰의 spelling/expansion으로 계산(매크로 전개로 생긴 선언은 호출 위치)
   3. 매크로 정의·사용(`macroDefinitions`/`macroUses`)을 같은 occurrence 표에 합친다
-  4. 골든 케이스(§6.1)를 `tests/analysis-core/golden.test.ts`로 먼저 작성하고, 통과시키며 진행
+  4. 골든 케이스(§6.1) 17개를 `tests/analysis-core/golden.test.ts`에 `todo` 테스트로 등록해 두었다. 하나씩 실제 검증으로 바꾸며 진행한다
 - 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`
 - 참고: 단독 헤더는 include한 쪽 매크로가 없어 해석이 깨진다. 바인더 단계에서 "헤더를 include하는 Pass 단위 중 하나를 문맥으로 선택"하는 호스트 브리지 기본 규칙이 필요하다(§3.7)
 
