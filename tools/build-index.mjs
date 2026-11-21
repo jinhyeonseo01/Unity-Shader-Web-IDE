@@ -210,6 +210,9 @@ for (const fileId of fileIds) {
   const context = contextOf.get(fileId);
   const key = Buffer.from(fileId, "utf8").toString("base64url");
   write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: a.inactive ?? [] });
+  // raw source text, fetched by the workspace analysis worker for includes
+  fs.mkdirSync(path.join(outDir, "sources"), { recursive: true });
+  fs.writeFileSync(path.join(outDir, "sources", `${key}.txt`), load(fileId).text, "utf8");
   const file = load(fileId);
   manifestFiles.push({
     fileId,

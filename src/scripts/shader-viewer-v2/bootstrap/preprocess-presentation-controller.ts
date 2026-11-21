@@ -1,7 +1,7 @@
 import type { LSInactiveBranchRangesResponse } from "../ls/protocol";
 import type { ViewerV2SemanticTokens } from "../types";
 import { traceRuntime } from "../runtime-trace";
-import { indexInactiveRanges } from "./index-v5-bridge";
+import { indexInactiveRanges, workspaceInactiveRanges } from "./index-v5-bridge";
 import {
   removeLoadingPopupTask,
   upsertLoadingPopupTask,
@@ -140,7 +140,9 @@ export function createPreprocessPresentationController(
     }
     const requestVersion = getTrackedModelVersion(state, fileId);
     // Package files: inactive branches from the Index v5 preprocessor (matches Unity's output).
-    const indexed = await indexInactiveRanges(fileId);
+    const liveModel = getLiveModelForFile(state, fileId);
+    const indexed = (await indexInactiveRanges(fileId))
+      ?? (await workspaceInactiveRanges(fileId, String(liveModel?.getValue?.() ?? "")));
     if (indexed && getTrackedModelVersion(state, fileId) === requestVersion) {
       return { fileId, docVersion: requestVersion, ranges: indexed };
     }

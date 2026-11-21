@@ -125,3 +125,67 @@ export async function indexInactiveRanges(fileId: string): Promise<Array<{ start
     return null;
   }
 }
+
+// ---- workspace (editable) files: new analysis core in a module worker ----
+const WORKSPACE_FILE_RE = /^virtual:.*\.(hlsl|hlsli|cginc|shader|compute)$/i;
+let worker: Worker | null = null;
+let nextRequestId = 1;
+const pending = new Map<number, (value: unknown) => void>();
+
+function workspaceWorker(): Worker | null {
+  if (worker) return worker;
+  try {
+    worker = new Worker(new URL("../worker/analysis-v5-worker.ts", import.meta.url), { type: "module" });
+    worker.addEventListener("message", (event: MessageEvent<{ id: number; ok: boolean; result?: unknown }>) => {
+      const resolve = pending.get(event.data.id);
+      pending.delete(event.data.id);
+      resolve?.(event.data.ok ? event.data.result : null);
+    });
+    return worker;
+  } catch {
+    return null;
+  }
+}
+
+export function isWorkspaceAnalyzableFile(fileId: string): boolean {
+  return WORKSPACE_FILE_RE.test(fileId);
+}
+
+function requestWorkspace<T>(method: string, fileId: string, text: string, line: number, col: number): Promise<T | null> {
+  const w = workspaceWorker();
+  if (!w) return Promise.resolve(null);
+  const id = nextRequestId++;
+  return new Promise<T | null>((resolve) => {
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      resolve(null);
+    }, 15000);
+    pending.set(id, (value) => {
+      clearTimeout(timer);
+      resolve((value ?? null) as T | null);
+    });
+    w.postMessage({ id, method, fileId, text, line, col });
+  });
+}
+
+export async function workspaceDefinition(fileId: string, text: string, line: number, col: number): Promise<ViewerV2Location[]> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return [];
+  const result = await requestWorkspace<IndexLocation[]>("definition", fileId, text, line, col);
+  return (result ?? []).map(toViewerLocation);
+}
+
+export async function workspaceReferences(fileId: string, text: string, line: number, col: number): Promise<ViewerV2Location[]> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return [];
+  const result = await requestWorkspace<IndexLocation[]>("references", fileId, text, line, col);
+  return (result ?? []).map(toViewerLocation);
+}
+
+export async function workspaceHover(fileId: string, text: string, line: number, col: number): Promise<{ title: string; kind: string; location: IndexLocation | null } | null> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return null;
+  return requestWorkspace("hover", fileId, text, line, col);
+}
+
+export async function workspaceInactiveRanges(fileId: string, text: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return null;
+  return requestWorkspace("inactive", fileId, text, 1, 1);
+}

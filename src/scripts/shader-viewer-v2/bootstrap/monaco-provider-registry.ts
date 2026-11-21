@@ -11,7 +11,7 @@ import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_TOKEN_LEGEND } from "./constants";
 import { consumePreparedVisibleSemanticTokens } from "./preprocess-presentation-state";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
-import { indexHover, indexSemanticTokens } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { indexHover, indexSemanticTokens, workspaceHover } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -148,9 +148,10 @@ export function createMonacoProviderRegistry(
         provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
-          const indexedHover = await indexHover(fileId, position.lineNumber, position.column);
+          const indexedHover = (await indexHover(fileId, position.lineNumber, position.column))
+            ?? (await workspaceHover(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column));
           if (indexedHover) {
-            const defined = `${indexedHover.location.fileId}:${indexedHover.location.line}`;
+            const defined = indexedHover.location ? `${indexedHover.location.fileId}:${indexedHover.location.line}` : "";
             return {
               contents: [
                 { value: `\`\`\`hlsl\n${indexedHover.title}\n\`\`\`` },
