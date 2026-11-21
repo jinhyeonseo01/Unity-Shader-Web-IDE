@@ -735,7 +735,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - 확인 명령: `pnpm test:core`(42개), `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
 - 사람 할 일: `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
 - 다음 순서 제안
-  1. IDE 파일 목록을 v5 manifest로 전환(현재 v4 manifest라 17.6 신규 파일 15개가 목록에 없다)
+  1. IDE 파일 목록을 v5 manifest로 전환. 임시 조치로 v2 생성기가 `Packages/`에서 payload 없는 파일을 찾아 추가하도록 고쳐, 신규 파일 15개가 목록에 들어갔다(manifest 279 → 294)
   2. 워크스페이스 파일용 새 분석 워커(analysis-core를 워커에서 실행, `UnitServices` 사용)
   3. 기존 v2 워커·조정 코드 삭제(§4.3), completion·signature help 새 구현
   4. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI(Phase 6)

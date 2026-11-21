@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "4.0",
+  "fileId": "<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader",
+  "fileKey": "PFVSUD4vU2hhZGVycy9VdGlscy9Db21wdXRlU2NyZWVuU3BhY2VSZWZsZWN0aW9uLnNoYWRlcg",
+  "displayPath": "<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader",
+  "language": "shaderlab",
+  "lineCount": 103,
+  "source": "Shader \"Hidden/Universal Render Pipeline/ComputeScreenSpaceReflection\"\n{\n    HLSLINCLUDE\n    #pragma editor_sync_compilation\n    #include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl\"\n    #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n    #include \"Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl\"\n    ENDHLSL\n\n    SubShader\n    {\n        Tags\n        {\n            \"RenderType\" = \"Opaque\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n        }\n        Cull Off\n        ZWrite Off\n        ZTest Always\n\n        // ------------------------------------------------------------------\n        // Screen Space Reflection\n        // ------------------------------------------------------------------\n        // Main SSR pass\n        Pass\n        {\n            Name \"SSR_Main\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment ComputeSSR\n                #pragma multi_compile_local_fragment _ _HIZ_TRACE\n                #pragma multi_compile_local_fragment _ _REFINE_DEPTH\n                #pragma multi_compile_local_fragment _ _USE_MOTION_VECTORS\n                #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n                #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n                #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ComputeScreenSpaceReflection.hlsl\"\n            ENDHLSL\n        }\n\n        // Pass to blit after opaque with alpha blending\n        Pass\n        {\n            Name \"SSR_AfterOpaque\"\n\n            ZTest Off\n            Blend SrcAlpha OneMinusSrcAlpha\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment CompositeSSRAfterOpaque\n                #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ComputeScreenSpaceReflection.hlsl\"\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        // Bilinear Upscale\n        // ------------------------------------------------------------------\n        Pass\n        {\n            Name \"SSR_BilinearUpscale\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment BilinearUpscale\n                #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n                #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ComputeScreenSpaceReflection.hlsl\"\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        // Bilateral Upscale\n        // ------------------------------------------------------------------\n        Pass\n        {\n            Name \"SSR_BilateralUpscale\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment BilateralUpscale\n                #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT\n                #include_with_pragmas \"Packages/com.unity.render-pipelines.core/ShaderLibrary/FoveatedRenderingKeywords.hlsl\"\n                #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ComputeScreenSpaceReflection.hlsl\"\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        // Temporal Filtering\n        // ------------------------------------------------------------------\n        Pass\n        {\n            Name \"SSR_TemporalFiltering\"\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment SSRTemporalFiltering\n                #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ComputeScreenSpaceReflection.hlsl\"\n            ENDHLSL\n        }\n\n    }\n}\n",
+  "blockMap": [
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:3",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 3,
+      "hostEndLine": 8,
+      "contentStartLine": 4,
+      "contentEndLine": 7,
+      "startKeyword": "HLSLINCLUDE",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:29",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 29,
+      "hostEndLine": 38,
+      "contentStartLine": 30,
+      "contentEndLine": 37,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:49",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 49,
+      "hostEndLine": 53,
+      "contentStartLine": 50,
+      "contentEndLine": 52,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:63",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 63,
+      "hostEndLine": 68,
+      "contentStartLine": 64,
+      "contentEndLine": 67,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:78",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 78,
+      "hostEndLine": 84,
+      "contentStartLine": 79,
+      "contentEndLine": 83,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:94",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 94,
+      "hostEndLine": 98,
+      "contentStartLine": 95,
+      "contentEndLine": 97,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    }
+  ],
+  "sourceMap": [
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:3",
+      "embeddedStartLine": 4,
+      "hostStartLine": 4
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:29",
+      "embeddedStartLine": 30,
+      "hostStartLine": 30
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:49",
+      "embeddedStartLine": 50,
+      "hostStartLine": 50
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:63",
+      "embeddedStartLine": 64,
+      "hostStartLine": 64
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:78",
+      "embeddedStartLine": 79,
+      "hostStartLine": 79
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:94",
+      "embeddedStartLine": 95,
+      "hostStartLine": 95
+    }
+  ],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 103,
+      "languageContext": "shaderlab",
+      "blockId": null
+    },
+    {
+      "startLine": 4,
+      "endLine": 7,
+      "languageContext": "embedded-hlsl",
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:3"
+    },
+    {
+      "startLine": 30,
+      "endLine": 37,
+      "languageContext": "embedded-hlsl",
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:29"
+    },
+    {
+      "startLine": 50,
+      "endLine": 52,
+      "languageContext": "embedded-hlsl",
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:49"
+    },
+    {
+      "startLine": 64,
+      "endLine": 67,
+      "languageContext": "embedded-hlsl",
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:63"
+    },
+    {
+      "startLine": 79,
+      "endLine": 83,
+      "languageContext": "embedded-hlsl",
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:78"
+    },
+    {
+      "startLine": 95,
+      "endLine": 97,
+      "languageContext": "embedded-hlsl",
+      "blockId": "block:<URP>/Shaders/Utils/ComputeScreenSpaceReflection.shader:94"
+    }
+  ],
+  "symbolIds": []
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "4.0",
+  "fileId": "<URP>/ShaderLibrary/ScreenSpaceReflectionCommon.hlsl",
+  "fileKey": "PFVSUD4vU2hhZGVyTGlicmFyeS9TY3JlZW5TcGFjZVJlZmxlY3Rpb25Db21tb24uaGxzbA",
+  "displayPath": "<URP>/ShaderLibrary/ScreenSpaceReflectionCommon.hlsl",
+  "language": "hlsl",
+  "lineCount": 85,
+  "source": "#ifndef SCREEN_SPACE_REFLECTION_COMMON_INCLUDED\n#define SCREEN_SPACE_REFLECTION_COMMON_INCLUDED\n\n#include \"Packages/com.unity.render-pipelines.core/ShaderLibrary/ImageBasedLighting.hlsl\"\n#include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n//#define SSR_USE_DISTANCE_BASED_BLUR\n\nstatic const float k_SSRBlurReferenceDistance = 1.0;\n\n// x : Blurriness - Exposed as a volume parameter; see ScreenSpaceReflectionVolumeSettings.blurriness.\n// y : Delta between the screen Space Reflection texture last mip index and a reference last mip index.\n// z : Screen Space Reflection texture last valid mip index\n// w : Unused\nfloat4 _ScreenSpaceReflectionParam2;\n\nfloat GetSSRBlurriness()\n{\n    return _ScreenSpaceReflectionParam2.x;\n}\n\nfloat GetSSRTextureMipOffset()\n{\n    return _ScreenSpaceReflectionParam2.y;\n}\n\nfloat GetSSRTextureLastValidMipIndex()\n{\n    return _ScreenSpaceReflectionParam2.z;\n}\n\nfloat GetSSRBlurConeHalfAngle(float perceptualRoughness)\n{\n    float roughness = PerceptualRoughnessToRoughness(perceptualRoughness);\n\n    // Ref: \"Moving Frostbite to PBR\", p. 72. But using a different E value to match the reflection probe\n    // roughness curve.\n    //\n    // const float e = 0.85;\n    // return atan(e*roughness/(1.0 - e));\n\n    // (Hopefully) Faster polynomial approximation of above\n    float shininess = 1.0 - roughness;\n    float shininess2 = shininess * shininess;\n    return 0.2094 * (roughness + 5.6667 * (1.0 - shininess2 * shininess2));\n}\n\nfloat GetSSRMipLevelFromPerceptualRoughness(float3 positionWS, float perceptualRoughness)\n{\n    // Map perceptual roughness to a blur cone radius\n    float blurConeAngle = GetSSRBlurConeHalfAngle(perceptualRoughness);\n    float blurRadius = GetSSRBlurriness() * tan(blurConeAngle);\n\n    #ifdef SSR_USE_DISTANCE_BASED_BLUR\n    // Adjust based on camera distance\n    if (IsPerspectiveProjection())\n    {\n        float fragZ = TransformWorldToView(positionWS).z;\n        // Assume we have the blur radius at a distance BLUR_REFERENCE_DISTANCE to the camera and divide this radius\n        // by 2 if the ratio between that reference distance and the fragment Z doubles.\n        const float k_MinimumZ = 0.01;\n        float scalingRatio = k_SSRBlurReferenceDistance / max(k_MinimumZ, abs(fragZ));\n        blurRadius *= scalingRatio;\n    }\n    else\n    {\n        // TODO : handle orthographic projection. see https://jira.unity3d.com/browse/GFXLIGHT-1849\n    }\n    #endif\n\n    // Map this blur radius back to a mip level, but assuming the reference resolution.\n    const float k_MinimumRadius = 0.001;\n    float mipLevel = log2(max(k_MinimumRadius, blurRadius));\n\n    // Adjust for resolution: shift that mip by the difference between the actual SSR mip count and the reference one,\n    // so the same material roughness produces approximately the same screen-space blur in pixels regardless of\n    // reflection buffer resolution. The minimum-radius clamp keeps roughness 0 at mip 0 up to resolutions of\n    // k_SSRBlurReferenceResolution * 2^-log2(k_MinimumRadius) ~= 1024 * 1024 = 1M pixels wide. The subtraction below\n    // keeps roughness 1 at the highest mip level.\n    mipLevel += GetSSRTextureMipOffset();\n    return clamp(mipLevel, 0, GetSSRTextureLastValidMipIndex());\n}\n\n#endif\n",
+  "blockMap": [],
+  "sourceMap": [],
+  "tokenContexts": [
+    {
+      "startLine": 1,
+      "endLine": 85,
+      "languageContext": "hlsl",
+      "blockId": null
+    }
+  ],
+  "symbolIds": []
+}

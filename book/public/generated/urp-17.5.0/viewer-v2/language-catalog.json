@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-11-21T08:53:53.433Z",
+  "generatedAt": "2026-11-21T14:31:06.578Z",
   "versionDir": "urp-17.5.0",
   "sources": [
     "URP/Core package scan",
@@ -309,6 +309,7 @@
         "partitioning",
         "patchconstantfunc",
         "reducetempregusage",
+        "shader",
         "unroll"
       ]
     },
@@ -388,6 +389,8 @@
       "hull",
       "instancing_options",
       "kernel",
+      "max_recursion_depth",
+      "message",
       "multi_compile",
       "multi_compile_fog",
       "multi_compile_fragment",
@@ -429,6 +432,7 @@
       "BLENDWEIGHT",
       "BLENDWEIGHT0",
       "COLOR",
+      "COLOR0",
       "DEPTH",
       "FOG",
       "NORMAL",
@@ -453,6 +457,7 @@
       "SV_INSIDETESSFACTOR",
       "SV_InstanceID",
       "SV_INSTANCEID",
+      "SV_IntersectionAttributes",
       "SV_IsFrontFace",
       "SV_ISFRONTFACE",
       "SV_OutputControlPointID",
@@ -461,6 +466,7 @@
       "SV_POSITION",
       "SV_PrimitiveID",
       "SV_PRIMITIVEID",
+      "SV_RayPayload",
       "SV_RenderTargetArrayIndex",
       "SV_SampleIndex",
       "SV_Target",

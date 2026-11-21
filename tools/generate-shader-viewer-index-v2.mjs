@@ -229,6 +229,7 @@ async function refreshBootstrapFilePayloadSourcesFromPackages({
   }
 
   const changedFileIds = new Set();
+  const knownFileIds = new Set();
   let missingCount = 0;
   for (const entry of entries) {
     if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
@@ -236,6 +237,7 @@ async function refreshBootstrapFilePayloadSourcesFromPackages({
     // eslint-disable-next-line no-await-in-loop
     const payload = JSON.parse(await fs.readFile(payloadPath, "utf8"));
     const fileId = String(payload.fileId || "").trim();
+    knownFileIds.add(fileId);
     const packageConfig = packageConfigForFileId(config.packages || [], fileId);
     if (!packageConfig) continue;
     const packageRoot = packageRootByName.get(packageConfig.packageName);
@@ -283,6 +285,60 @@ async function refreshBootstrapFilePayloadSourcesFromPackages({
     changedFileIds.add(fileId);
   }
 
+  // Discover package sources that have no payload yet (e.g. files added by a
+  // package update). Without this the self-bootstrapping generator never
+  // lists new files (rebuild plan B4); the v5 generator replaces this path.
+  const SOURCE_EXT = /\.(hlsl|hlsli|cginc|shader|compute)$/i;
+  for (const packageConfig of config.packages || []) {
+    const packageRoot = packageRootByName.get(packageConfig.packageName);
+    if (!packageRoot) continue;
+    for (const sourceSubdir of packageConfig.sourceSubdirs || []) {
+      const walk = async (absDir, relDir) => {
+        let dirEntries = [];
+        try {
+          dirEntries = await fs.readdir(absDir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        for (const dirEntry of dirEntries.sort((a, b) => a.name.localeCompare(b.name))) {
+          const relPath = `${relDir}/${dirEntry.name}`;
+          if (dirEntry.isDirectory()) {
+            // eslint-disable-next-line no-await-in-loop
+            await walk(path.join(absDir, dirEntry.name), relPath);
+            continue;
+          }
+          if (!SOURCE_EXT.test(dirEntry.name)) continue;
+          const fileId = `${packageConfig.alias}/${relPath}`;
+          if (knownFileIds.has(fileId)) continue;
+          // eslint-disable-next-line no-await-in-loop
+          const source = normalizeSourceText(await fs.readFile(path.join(absDir, dirEntry.name), "utf8"));
+          const language = normalizePayloadLanguage(fileId, null);
+          const lineCount = Math.max(1, source.split("\n").length);
+          const embeddedBlocks = language === "shaderlab" ? extractShaderLabEmbeddedBlocks(fileId, source) : [];
+          const fileKey = Buffer.from(fileId, "utf8").toString("base64url");
+          const nextPayload = {
+            schemaVersion: "4.0",
+            fileId,
+            fileKey,
+            displayPath: fileId,
+            language,
+            lineCount,
+            source,
+            blockMap: embeddedBlocks,
+            sourceMap: buildSourceMapFromEmbeddedBlocks(embeddedBlocks),
+            tokenContexts: buildTokenContexts(language, lineCount, embeddedBlocks),
+            symbolIds: [],
+          };
+          // eslint-disable-next-line no-await-in-loop
+          await fs.writeFile(path.join(filesRoot, `${fileKey}.json`), `${JSON.stringify(nextPayload, null, 2)}\n`, "utf8");
+          knownFileIds.add(fileId);
+          changedFileIds.add(fileId);
+        }
+      };
+      // eslint-disable-next-line no-await-in-loop
+      await walk(path.join(packageRoot, sourceSubdir), sourceSubdir);
+    }
+  }
   return { changedFileIds, changedCount: changedFileIds.size, missingCount };
 }
 
