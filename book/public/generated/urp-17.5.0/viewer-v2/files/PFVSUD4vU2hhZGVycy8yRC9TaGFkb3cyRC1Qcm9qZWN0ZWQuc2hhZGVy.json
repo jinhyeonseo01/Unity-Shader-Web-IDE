@@ -6,40 +6,40 @@
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1Qcm9qZWN0ZWQuc2hhZGVy",
   "displayPath": "<URP>/Shaders/2D/Shadow2D-Projected.shader",
   "language": "shaderlab",
-  "lineCount": 114,
-  "source": "Shader \"Hidden/ShadowProjected2D\"\n{\n    Properties\n    {\n        [HideInInspector] _ShadowColorMask(\"__ShadowColorMask\", Float) = 0\n    }\n\n    SubShader\n    {\n        Tags { \"RenderType\"=\"Transparent\" }\n\n        Cull    Off\n        BlendOp Max\n        Blend   One One, One One\n        ZWrite  Off\n        ZTest   Always\n\n        Stencil\n        {\n            Ref       1\n            Comp      NotEqual\n            Pass      Keep\n        }\n\n        // This pass draws the projected shadows\n        Pass\n        {\n            Name \"Projected Shadow (R)\"\n\n            // Draw the shadow\n            ColorMask R\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShadowProjectVertex.hlsl\"\n\n            TEXTURE2D(_FalloffLookup);\n            SAMPLER(sampler_FalloffLookup);\n            half _ShadowSoftnessFalloffIntensity;\n\n            Varyings vert (Attributes v)\n            {\n                return ProjectShadow(v);\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half2 mappedUV;\n\n                float clamppedY = clamp(i.shadow.y, MIN_SHADOW_Y, 1);\n                float value = 1.0f - saturate(abs(i.shadow.x) / clamppedY);\n                mappedUV.x = value;\n                mappedUV.y = _ShadowSoftnessFalloffIntensity;\n                value = SAMPLE_TEXTURE2D(_FalloffLookup, sampler_FalloffLookup, mappedUV).r;\n\n                half4 color = half4(value, value, value, value);\n                return color;\n            }\n            ENDHLSL\n        }\n        // This pass draws the projected unshadowing\n        Pass\n        {\n            Stencil\n            {\n                Ref       1\n                Comp      Equal\n                Pass      Keep\n            }\n\n\n            Name \"Projected Unshadow (G) - Stencil: Ref 1, Comp Eq, Pass Keep\"\n\n            // Draw the shadow\n            ColorMask G\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShadowProjectVertex.hlsl\"\n\n            TEXTURE2D(_FalloffLookup);\n            SAMPLER(sampler_FalloffLookup);\n            half _ShadowSoftnessFalloffIntensity;\n\n\n            Varyings vert (Attributes v)\n            {\n                return ProjectShadow(v);\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half2 mappedUV;\n\n                float clamppedY = clamp(i.shadow.y, MIN_SHADOW_Y, 1);\n                float value = 1.0f - saturate(abs(i.shadow.x) / clamppedY);\n                mappedUV.x = value;\n                mappedUV.y = _ShadowSoftnessFalloffIntensity;\n                value = SAMPLE_TEXTURE2D(_FalloffLookup, sampler_FalloffLookup, mappedUV).r;\n\n                half4 color = half4(value, value, value, value);\n                return color;\n            }\n            ENDHLSL\n        }\n    }\n}\n",
+  "lineCount": 119,
+  "source": "Shader \"Hidden/ShadowProjected2D\"\n{\n    Properties\n    {\n        [HideInInspector] _ShadowColorMask(\"__ShadowColorMask\", Float) = 0\n    }\n\n    SubShader\n    {\n        Tags { \"RenderType\"=\"Transparent\" }\n\n        Cull    Off\n        BlendOp Max\n        Blend   One One, One One\n        ZWrite  Off\n        ZTest   Always\n\n        Stencil\n        {\n            Ref       1\n            Comp      NotEqual\n            Pass      Keep\n        }\n\n        // This pass draws the projected shadows\n        Pass\n        {\n            Name \"Projected Shadow (R)\"\n\n            // Draw the shadow\n            ColorMask R\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShadowProjectVertex.hlsl\"\n\n            #pragma multi_compile _ NOT_TRANSFORMABLE\n\n            TEXTURE2D(_FalloffLookup);\n            SAMPLER(sampler_FalloffLookup);\n            half _ShadowSoftnessFalloffIntensity;\n            \n\n            Varyings vert (Attributes v)\n            {\n                return ProjectShadow(v);\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half2 mappedUV;\n\n                float clamppedY = clamp(i.shadow.y, MIN_SHADOW_Y, 1);\n                float value = 1.0f - saturate(abs(i.shadow.x) / clamppedY);\n                mappedUV.x = value;\n                mappedUV.y = _ShadowSoftnessFalloffIntensity;\n                value = SAMPLE_TEXTURE2D(_FalloffLookup, sampler_FalloffLookup, mappedUV).r;\n\n                half4 color = half4(value, value, value, value);\n                return color;\n            }\n            ENDHLSL\n        }\n        // This pass draws the projected unshadowing\n        Pass\n        {\n            Stencil\n            {\n                Ref       1\n                Comp      Equal\n                Pass      Keep\n            }\n\n\n            Name \"Projected Unshadow (G) - Stencil: Ref 1, Comp Eq, Pass Keep\"\n\n            // Draw the shadow\n            ColorMask G\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShadowProjectVertex.hlsl\"\n\n            #pragma multi_compile _ NOT_TRANSFORMABLE\n\n            TEXTURE2D(_FalloffLookup);\n            SAMPLER(sampler_FalloffLookup);\n            half _ShadowSoftnessFalloffIntensity;\n\n\n            Varyings vert (Attributes v)\n            {\n                return ProjectShadow(v);\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half2 mappedUV;\n\n                float clamppedY = clamp(i.shadow.y, MIN_SHADOW_Y, 1);\n                float value = 1.0f - saturate(abs(i.shadow.x) / clamppedY);\n                mappedUV.x = value;\n                mappedUV.y = _ShadowSoftnessFalloffIntensity;\n                value = SAMPLE_TEXTURE2D(_FalloffLookup, sampler_FalloffLookup, mappedUV).r;\n\n                half4 color = half4(value, value, value, value);\n                return color;\n            }\n            ENDHLSL\n        }\n    }\n}\n",
   "blockMap": [
     {
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Projected.shader:33",
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Projected.shader:33",
       "kind": "embedded-hlsl",
       "hostStartLine": 33,
-      "hostEndLine": 62,
+      "hostEndLine": 65,
       "contentStartLine": 34,
-      "contentEndLine": 61,
+      "contentEndLine": 64,
       "startKeyword": "HLSLPROGRAM",
       "endKeyword": "ENDHLSL"
     },
     {
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Projected.shader:80",
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Projected.shader:83",
       "kind": "embedded-hlsl",
-      "hostStartLine": 80,
-      "hostEndLine": 110,
-      "contentStartLine": 81,
-      "contentEndLine": 109,
+      "hostStartLine": 83,
+      "hostEndLine": 115,
+      "contentStartLine": 84,
+      "contentEndLine": 114,
       "startKeyword": "HLSLPROGRAM",
       "endKeyword": "ENDHLSL"
     }
   ],
   "sourceMap": [
     {
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Projected.shader:33",
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Projected.shader:33",
       "embeddedStartLine": 34,
       "hostStartLine": 34
     },
     {
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Projected.shader:80",
-      "embeddedStartLine": 81,
-      "hostStartLine": 81
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Projected.shader:83",
+      "embeddedStartLine": 84,
+      "hostStartLine": 84
     }
   ],
   "localScopes": [
@@ -87,21 +87,21 @@
   "tokenContexts": [
     {
       "startLine": 1,
-      "endLine": 114,
+      "endLine": 119,
       "languageContext": "shaderlab",
       "blockId": null
     },
     {
       "startLine": 34,
-      "endLine": 61,
+      "endLine": 64,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Projected.shader:33"
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Projected.shader:33"
     },
     {
-      "startLine": 81,
-      "endLine": 109,
+      "startLine": 84,
+      "endLine": 114,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Projected.shader:80"
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Projected.shader:83"
     }
   ],
   "symbolIds": [

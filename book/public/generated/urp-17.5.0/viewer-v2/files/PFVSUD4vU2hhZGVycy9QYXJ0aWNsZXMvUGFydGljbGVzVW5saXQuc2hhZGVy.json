@@ -6,41 +6,41 @@
   "fileKey": "PFVSUD4vU2hhZGVycy9QYXJ0aWNsZXMvUGFydGljbGVzVW5saXQuc2hhZGVy",
   "displayPath": "<URP>/Shaders/Particles/ParticlesUnlit.shader",
   "language": "shaderlab",
-  "lineCount": 311,
-  "source": "Shader \"Universal Render Pipeline/Particles/Unlit\"\n{\n    Properties\n    {\n        [MainTexture] _BaseMap(\"Base Map\", 2D) = \"white\" {}\n        [MainColor] _BaseColor(\"Base Color\", Color) = (1,1,1,1)\n        _Cutoff(\"Alpha Cutoff\", Range(0.0, 1.0)) = 0.5\n        _BumpMap(\"Normal Map\", 2D) = \"bump\" {}\n        [HDR] _EmissionColor(\"Color\", Color) = (0,0,0)\n        _EmissionMap(\"Emission\", 2D) = \"white\" {}\n\n        // -------------------------------------\n        // Particle specific\n        _SoftParticlesNearFadeDistance(\"Soft Particles Near Fade\", Float) = 0.0\n        _SoftParticlesFarFadeDistance(\"Soft Particles Far Fade\", Float) = 1.0\n        _CameraNearFadeDistance(\"Camera Near Fade\", Float) = 1.0\n        _CameraFarFadeDistance(\"Camera Far Fade\", Float) = 2.0\n        _DistortionBlend(\"Distortion Blend\", Range(0.0, 1.0)) = 0.5\n        _DistortionStrength(\"Distortion Strength\", Float) = 1.0\n\n        // -------------------------------------\n        // Hidden properties - Generic\n        _Surface(\"__surface\", Float) = 0.0\n        _Blend(\"__mode\", Float) = 0.0\n        _Cull(\"__cull\", Float) = 2.0\n        [ToggleUI] _AlphaClip(\"__clip\", Float) = 0.0\n        [HideInInspector] _BlendOp(\"__blendop\", Float) = 0.0\n        [HideInInspector] _SrcBlend(\"__src\", Float) = 1.0\n        [HideInInspector] _DstBlend(\"__dst\", Float) = 0.0\n        [HideInInspector] _SrcBlendAlpha(\"__srcA\", Float) = 1.0\n        [HideInInspector] _DstBlendAlpha(\"__dstA\", Float) = 0.0\n        [HideInInspector] _ZWrite(\"__zw\", Float) = 1.0\n        [HideInInspector] _AlphaToMask(\"__alphaToMask\", Float) = 0.0\n\n        // Particle specific\n        _ColorMode(\"_ColorMode\", Float) = 0.0\n        [HideInInspector] _BaseColorAddSubDiff(\"_ColorMode\", Vector) = (0,0,0,0)\n        [ToggleOff] _FlipbookBlending(\"__flipbookblending\", Float) = 0.0\n        [ToggleUI] _SoftParticlesEnabled(\"__softparticlesenabled\", Float) = 0.0\n        [ToggleUI] _CameraFadingEnabled(\"__camerafadingenabled\", Float) = 0.0\n        [ToggleUI] _DistortionEnabled(\"__distortionenabled\", Float) = 0.0\n        [HideInInspector] _SoftParticleFadeParams(\"__softparticlefadeparams\", Vector) = (0,0,0,0)\n        [HideInInspector] _CameraFadeParams(\"__camerafadeparams\", Vector) = (0,0,0,0)\n        [HideInInspector] _DistortionStrengthScaled(\"Distortion Strength Scaled\", Float) = 0.1\n\n        // Editmode props\n        _QueueOffset(\"Queue offset\", Float) = 0.0\n\n        // ObsoleteProperties\n        [HideInInspector] _FlipbookMode(\"flipbook\", Float) = 0\n        [HideInInspector] _Mode(\"mode\", Float) = 0\n        [HideInInspector] _Color(\"color\", Color) = (1,1,1,1)\n    }\n\n    HLSLINCLUDE\n\n    //Particle shaders rely on \"write\" to CB syntax which is not supported by DXC\n    #pragma never_use_dxc\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags\n        {\n            \"RenderType\" = \"Opaque\"\n            \"IgnoreProjector\" = \"True\"\n            \"PreviewType\" = \"Plane\"\n            \"PerformanceChecks\" = \"False\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n        }\n\n        // ------------------------------------------------------------------\n        //  Forward pass.\n        Pass\n        {\n            Name \"ForwardLit\"\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp[_BlendOp]\n            Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]\n            ZWrite[_ZWrite]\n            Cull[_Cull]\n            AlphaToMask[_AlphaToMask]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleUnlit\n            #pragma fragment fragParticleUnlit\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _NORMALMAP\n            #pragma shader_feature_local_fragment _EMISSION\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local _SOFTPARTICLES_ON\n            #pragma shader_feature_local _FADING_ON\n            #pragma shader_feature_local _DISTORTION_ON\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT\n            #pragma shader_feature_local_fragment _ _ALPHAPREMULTIPLY_ON _ALPHAMODULATE_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            #pragma instancing_options procedural:ParticleInstancingSetup\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl\"\n\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Depth Only pass.\n        Pass\n        {\n            Name \"DepthOnly\"\n            Tags\n            {\n                \"LightMode\" = \"DepthOnly\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            ColorMask R\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex DepthOnlyVertex\n            #pragma fragment DepthOnlyFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local _ _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl\"\n            ENDHLSL\n        }\n        // This pass is used when drawing to a _CameraNormalsTexture texture with the forward renderer or the depthNormal prepass with the deferred renderer.\n        Pass\n        {\n            Name \"DepthNormalsOnly\"\n            Tags\n            {\n                \"LightMode\" = \"DepthNormalsOnly\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex DepthNormalsVertex\n            #pragma fragment DepthNormalsFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _NORMALMAP\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT // forward-only variant\n\n            //--------------------------------------\n            // GPU Instancing\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl\"\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Scene view outline pass.\n        Pass\n        {\n            Name \"SceneSelectionPass\"\n            Tags\n            {\n                \"LightMode\" = \"SceneSelectionPass\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp Add\n            Blend One Zero\n            ZWrite On\n            Cull Off\n\n            HLSLPROGRAM\n            #define PARTICLES_EDITOR_META_PASS\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleEditor\n            #pragma fragment fragParticleSceneHighlight\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl\"\n\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Scene picking buffer pass.\n        Pass\n        {\n            Name \"ScenePickingPass\"\n            Tags\n            {\n                \"LightMode\" = \"Picking\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp Add\n            Blend One Zero\n            ZWrite On\n            Cull Off\n\n            HLSLPROGRAM\n            #define PARTICLES_EDITOR_META_PASS\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleEditor\n            #pragma fragment fragParticleScenePicking\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n    CustomEditor \"UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader\"\n}\n",
+  "lineCount": 355,
+  "source": "Shader \"Universal Render Pipeline/Particles/Unlit\"\n{\n    Properties\n    {\n        [MainTexture] _BaseMap(\"Base Map\", 2D) = \"white\" {}\n        [MainColor] _BaseColor(\"Base Color\", Color) = (1,1,1,1)\n        _Cutoff(\"Alpha Cutoff\", Range(0.0, 1.0)) = 0.5\n        _BumpMap(\"Normal Map\", 2D) = \"bump\" {}\n        [HDR] _EmissionColor(\"Color\", Color) = (0,0,0)\n        _EmissionMap(\"Emission\", 2D) = \"white\" {}\n\n        // -------------------------------------\n        // Particle specific\n        _SoftParticlesNearFadeDistance(\"Soft Particles Near Fade\", Float) = 0.0\n        _SoftParticlesFarFadeDistance(\"Soft Particles Far Fade\", Float) = 1.0\n        _CameraNearFadeDistance(\"Camera Near Fade\", Float) = 1.0\n        _CameraFarFadeDistance(\"Camera Far Fade\", Float) = 2.0\n        _DistortionBlend(\"Distortion Blend\", Range(0.0, 1.0)) = 0.5\n        _DistortionStrength(\"Distortion Strength\", Float) = 1.0\n\n        // -------------------------------------\n        // Hidden properties - Generic\n        _Surface(\"__surface\", Float) = 0.0\n        _Blend(\"__mode\", Float) = 0.0\n        _Cull(\"__cull\", Float) = 2.0\n        [ToggleUI] _AlphaClip(\"__clip\", Float) = 0.0\n        [HideInInspector] _BlendOp(\"__blendop\", Float) = 0.0\n        [HideInInspector] _SrcBlend(\"__src\", Float) = 1.0\n        [HideInInspector] _DstBlend(\"__dst\", Float) = 0.0\n        [HideInInspector] _SrcBlendAlpha(\"__srcA\", Float) = 1.0\n        [HideInInspector] _DstBlendAlpha(\"__dstA\", Float) = 0.0\n        [HideInInspector] _ZWrite(\"__zw\", Float) = 1.0\n        [HideInInspector] _AlphaToMask(\"__alphaToMask\", Float) = 0.0\n\n        // Particle specific\n        _ColorMode(\"_ColorMode\", Float) = 0.0\n        [HideInInspector] _BaseColorAddSubDiff(\"_ColorMode\", Vector) = (0,0,0,0)\n        [ToggleOff] _FlipbookBlending(\"__flipbookblending\", Float) = 0.0\n        [ToggleUI] _SoftParticlesEnabled(\"__softparticlesenabled\", Float) = 0.0\n        [ToggleUI] _CameraFadingEnabled(\"__camerafadingenabled\", Float) = 0.0\n        [ToggleUI] _DistortionEnabled(\"__distortionenabled\", Float) = 0.0\n        [HideInInspector] _SoftParticleFadeParams(\"__softparticlefadeparams\", Vector) = (0,0,0,0)\n        [HideInInspector] _CameraFadeParams(\"__camerafadeparams\", Vector) = (0,0,0,0)\n        [HideInInspector] _DistortionStrengthScaled(\"Distortion Strength Scaled\", Float) = 0.1\n\n        // Editmode props\n        _QueueOffset(\"Queue offset\", Float) = 0.0\n\n        // ObsoleteProperties\n        [HideInInspector] _FlipbookMode(\"flipbook\", Float) = 0\n        [HideInInspector] _Mode(\"mode\", Float) = 0\n        [HideInInspector] _Color(\"color\", Color) = (1,1,1,1)\n    }\n\n    HLSLINCLUDE\n    ENDHLSL\n\n    SubShader\n    {\n        Tags\n        {\n            \"RenderType\" = \"Opaque\"\n            \"IgnoreProjector\" = \"True\"\n            \"PreviewType\" = \"Plane\"\n            \"PerformanceChecks\" = \"False\"\n            \"RenderPipeline\" = \"UniversalPipeline\"\n        }\n\n        // ------------------------------------------------------------------\n        //  Forward pass.\n        Pass\n        {\n            Name \"ForwardLit\"\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp[_BlendOp]\n            Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]\n            ZWrite[_ZWrite]\n            Cull[_Cull]\n            AlphaToMask[_AlphaToMask]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleUnlit\n            #pragma fragment fragParticleUnlit\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _NORMALMAP\n            #pragma shader_feature_local_fragment _EMISSION\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local _SOFTPARTICLES_ON\n            #pragma shader_feature_local _FADING_ON\n            #pragma shader_feature_local _DISTORTION_ON\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT\n            #pragma shader_feature_local_fragment _ _ALPHAPREMULTIPLY_ON _ALPHAMODULATE_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION\n            #pragma multi_compile_fragment _ DEBUG_DISPLAY\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            #pragma instancing_options procedural:ParticleInstancingSetup\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl\"\n\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Depth Only pass.\n        Pass\n        {\n            Name \"DepthOnly\"\n            Tags\n            {\n                \"LightMode\" = \"DepthOnly\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            ColorMask R\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex DepthOnlyVertex\n            #pragma fragment DepthOnlyFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local _ _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl\"\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Shadow Caster pass.\n        Pass\n        {\n            Name \"ShadowCaster\"\n            Tags\n            {\n                \"LightMode\" = \"ShadowCaster\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            ZTest LEqual\n            ColorMask 0\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex ShadowCasterParticlesVertex\n            #pragma fragment ShadowCasterParticlesFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local _ _FLIPBOOKBLENDING_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Universal Pipeline keywords\n            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesShadowCasterPass.hlsl\"\n            ENDHLSL\n        }\n        // This pass is used when drawing to a _CameraNormalsTexture texture with the forward renderer or the depthNormal prepass with the deferred renderer.\n        Pass\n        {\n            Name \"DepthNormalsOnly\"\n            Tags\n            {\n                \"LightMode\" = \"DepthNormalsOnly\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            ZWrite On\n            Cull[_Cull]\n\n            HLSLPROGRAM\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex DepthNormalsVertex\n            #pragma fragment DepthNormalsFragment\n\n            // -------------------------------------\n            // Material Keywords\n            #pragma shader_feature_local _ _NORMALMAP\n            #pragma shader_feature_local _ _ALPHATEST_ON\n            #pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT // forward-only variant\n\n            //--------------------------------------\n            // GPU Instancing\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl\"\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Scene view outline pass.\n        Pass\n        {\n            Name \"SceneSelectionPass\"\n            Tags\n            {\n                \"LightMode\" = \"SceneSelectionPass\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp Add\n            Blend One Zero\n            ZWrite On\n            Cull Off\n\n            HLSLPROGRAM\n            #define PARTICLES_EDITOR_META_PASS\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleEditor\n            #pragma fragment fragParticleSceneHighlight\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl\"\n\n            ENDHLSL\n        }\n\n        // ------------------------------------------------------------------\n        //  Scene picking buffer pass.\n        Pass\n        {\n            Name \"ScenePickingPass\"\n            Tags\n            {\n                \"LightMode\" = \"Picking\"\n            }\n\n            // -------------------------------------\n            // Render State Commands\n            BlendOp Add\n            Blend One Zero\n            ZWrite On\n            Cull Off\n\n            HLSLPROGRAM\n            #define PARTICLES_EDITOR_META_PASS\n            #pragma target 2.0\n\n            // -------------------------------------\n            // Shader Stages\n            #pragma vertex vertParticleEditor\n            #pragma fragment fragParticleScenePicking\n\n            // -------------------------------------\n            // Particle Keywords\n            #pragma shader_feature_local_fragment _ALPHATEST_ON\n            #pragma shader_feature_local _FLIPBOOKBLENDING_ON\n\n            // -------------------------------------\n            // Unity defined keywords\n            #pragma multi_compile_instancing\n            #pragma instancing_options procedural:ParticleInstancingSetup\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl\"\n\n            // -------------------------------------\n            // Includes\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl\"\n            #include_with_pragmas \"Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl\"\n\n            ENDHLSL\n        }\n    }\n\n    FallBack \"Hidden/Universal Render Pipeline/FallbackError\"\n    CustomEditor \"UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader\"\n}\n",
   "blockMap": [
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:55",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:55",
       "kind": "embedded-hlsl",
       "hostStartLine": 55,
-      "hostEndLine": 60,
+      "hostEndLine": 56,
       "contentStartLine": 56,
-      "contentEndLine": 59,
+      "contentEndLine": 56,
       "startKeyword": "HLSLINCLUDE",
       "endKeyword": "ENDHLSL"
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:83",
       "kind": "embedded-hlsl",
-      "hostStartLine": 87,
-      "hostEndLine": 127,
-      "contentStartLine": 88,
-      "contentEndLine": 126,
+      "hostStartLine": 83,
+      "hostEndLine": 123,
+      "contentStartLine": 84,
+      "contentEndLine": 122,
       "startKeyword": "HLSLPROGRAM",
       "endKeyword": "ENDHLSL"
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:142",
       "kind": "embedded-hlsl",
-      "hostStartLine": 146,
-      "hostEndLine": 170,
-      "contentStartLine": 147,
-      "contentEndLine": 169,
+      "hostStartLine": 142,
+      "hostEndLine": 166,
+      "contentStartLine": 143,
+      "contentEndLine": 165,
       "startKeyword": "HLSLPROGRAM",
       "endKeyword": "ENDHLSL"
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:186",
       "kind": "embedded-hlsl",
       "hostStartLine": 186,
       "hostEndLine": 214,
@@ -50,56 +50,71 @@
       "endKeyword": "ENDHLSL"
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:230",
       "kind": "embedded-hlsl",
-      "hostStartLine": 234,
-      "hostEndLine": 259,
-      "contentStartLine": 235,
-      "contentEndLine": 258,
+      "hostStartLine": 230,
+      "hostEndLine": 258,
+      "contentStartLine": 231,
+      "contentEndLine": 257,
       "startKeyword": "HLSLPROGRAM",
       "endKeyword": "ENDHLSL"
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:278",
       "kind": "embedded-hlsl",
-      "hostStartLine": 279,
-      "hostEndLine": 304,
-      "contentStartLine": 280,
-      "contentEndLine": 303,
+      "hostStartLine": 278,
+      "hostEndLine": 303,
+      "contentStartLine": 279,
+      "contentEndLine": 302,
+      "startKeyword": "HLSLPROGRAM",
+      "endKeyword": "ENDHLSL"
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:323",
+      "kind": "embedded-hlsl",
+      "hostStartLine": 323,
+      "hostEndLine": 348,
+      "contentStartLine": 324,
+      "contentEndLine": 347,
       "startKeyword": "HLSLPROGRAM",
       "endKeyword": "ENDHLSL"
     }
   ],
   "sourceMap": [
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:55",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:55",
       "embeddedStartLine": 56,
       "hostStartLine": 56
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87",
-      "embeddedStartLine": 88,
-      "hostStartLine": 88
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:83",
+      "embeddedStartLine": 84,
+      "hostStartLine": 84
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146",
-      "embeddedStartLine": 147,
-      "hostStartLine": 147
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:142",
+      "embeddedStartLine": 143,
+      "hostStartLine": 143
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:186",
       "embeddedStartLine": 187,
       "hostStartLine": 187
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234",
-      "embeddedStartLine": 235,
-      "hostStartLine": 235
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:230",
+      "embeddedStartLine": 231,
+      "hostStartLine": 231
     },
     {
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279",
-      "embeddedStartLine": 280,
-      "hostStartLine": 280
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:278",
+      "embeddedStartLine": 279,
+      "hostStartLine": 279
+    },
+    {
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:323",
+      "embeddedStartLine": 324,
+      "hostStartLine": 324
     }
   ],
   "localScopes": [
@@ -115,45 +130,51 @@
   "tokenContexts": [
     {
       "startLine": 1,
-      "endLine": 311,
+      "endLine": 355,
       "languageContext": "shaderlab",
       "blockId": null
     },
     {
       "startLine": 56,
-      "endLine": 59,
+      "endLine": 56,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:55"
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:55"
     },
     {
-      "startLine": 88,
-      "endLine": 126,
+      "startLine": 84,
+      "endLine": 122,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:87"
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:83"
     },
     {
-      "startLine": 147,
-      "endLine": 169,
+      "startLine": 143,
+      "endLine": 165,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:146"
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:142"
     },
     {
       "startLine": 187,
       "endLine": 213,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:186"
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:186"
     },
     {
-      "startLine": 235,
-      "endLine": 258,
+      "startLine": 231,
+      "endLine": 257,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:234"
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:230"
     },
     {
-      "startLine": 280,
-      "endLine": 303,
+      "startLine": 279,
+      "endLine": 302,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/Particles/ParticlesUnlit.shader:279"
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:278"
+    },
+    {
+      "startLine": 324,
+      "endLine": 347,
+      "languageContext": "embedded-hlsl",
+      "blockId": "block:<URP>/Shaders/Particles/ParticlesUnlit.shader:323"
     }
   ],
   "symbolIds": [

@@ -6,40 +6,40 @@
   "fileKey": "PFVSUD4vU2hhZGVycy8yRC9TaGFkb3cyRC1VbnNoYWRvdy1TcHJpdGUuc2hhZGVy",
   "displayPath": "<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader",
   "language": "shaderlab",
-  "lineCount": 144,
-  "source": "Shader \"Hidden/Shadow2DUnshadowSprite\"\n{\n    Properties\n    {\n        _MainTex (\"Texture\", 2D) = \"white\" {}\n        _Color(\"Tint\", Color) = (1,1,1,1)\n        [HideInInspector] _ShadowColorMask(\"__ShadowColorMask\", Int) = 0\n    }\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Transparent\" }\n\n        Pass\n        {\n            Stencil\n            {\n                Ref       1\n                Comp      Always\n                Pass      Replace\n            }\n\n            Cull Off\n            Blend   One One\n            BlendOp Add\n            ZWrite  Off\n            ZTest   Always\n\n            ColorMask B \n\n            Name \"Sprite Unshadow (B) - Stencil: Ref 1, Comp Always, Pass Replace\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            struct Attributes\n            {\n                float4 vertex   : POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            struct Varyings\n            {\n                float4 vertex   : SV_POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            sampler2D _MainTex;\n            float4    _MainTex_ST;\n            float4    _Color;\n            float     _ShadowAlphaCutoff;\n\n            Varyings vert(Attributes v)\n            {\n                Varyings o;\n                o.vertex = TransformObjectToHClip(v.vertex.xyz);\n                o.uv = TRANSFORM_TEX(v.uv, _MainTex);\n                o.color = _Color.a * v.color;\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half4 main = i.color * tex2D(_MainTex, i.uv);\n\n                if (main.a <= _ShadowAlphaCutoff)\n                    discard;\n\n                return half4(0, 0, main.a, 0);\n            }\n            ENDHLSL\n        }\n        // Remove stencil from previous stencil pass\n        Pass\n        {\n            Stencil\n            {\n                Ref       0\n                Comp      Always\n                Pass      Replace\n            }\n\n            Blend   One One\n            BlendOp Add\n            Cull Off\n            ZWrite Off\n            ZTest Always\n\n            ColorMask 0\n\n            Name \"Sprite Unshadow (B) - Stencil: Ref 0, Comp Always, Pass Replace\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n            struct Attributes\n            {\n                float4 vertex   : POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            struct Varyings\n            {\n                float4 vertex   : SV_POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            sampler2D _MainTex;\n            float4    _MainTex_ST;\n            float4    _Color;\n            float     _ShadowAlphaCutoff;\n\n            Varyings vert(Attributes v)\n            {\n                Varyings o;\n                o.vertex = TransformObjectToHClip(v.vertex.xyz);\n                o.uv = TRANSFORM_TEX(v.uv, _MainTex);\n                o.color = _Color.a * v.color;\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half4 main = i.color * tex2D(_MainTex, i.uv);\n\n                if (main.a <= _ShadowAlphaCutoff)\n                    discard;\n\n                return half4(1, 1, 1, 1);\n            }\n            ENDHLSL\n        }\n    }\n}\n",
+  "lineCount": 158,
+  "source": "Shader \"Hidden/Shadow2DUnshadowSprite\"\n{\n    Properties\n    {\n        _MainTex (\"Texture\", 2D) = \"white\" {}\n        _Color(\"Tint\", Color) = (1,1,1,1)\n        [HideInInspector] _ShadowColorMask(\"__ShadowColorMask\", Int) = 0\n    }\n    SubShader\n    {\n        Tags { \"RenderType\" = \"Transparent\" }\n\n        Pass\n        {\n            Stencil\n            {\n                Ref       1\n                Comp      Always\n                Pass      Replace\n            }\n\n            Cull Off\n            Blend   One One\n            BlendOp Add\n            ZWrite  Off\n            ZTest   Always\n\n            ColorMask B \n\n            Name \"Sprite Unshadow (B) - Stencil: Ref 1, Comp Always, Pass Replace\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #pragma multi_compile _ SKINNED_SPRITE\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl\"\n\n            struct Attributes\n            {\n                float3 positionOS : POSITION;\n                float2 uv         : TEXCOORD0;\n                float4 color      : COLOR;\n                UNITY_SKINNED_VERTEX_INPUTS\n            };\n\n            struct Varyings\n            {\n                float4 vertex   : SV_POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            sampler2D _MainTex;\n            float4    _MainTex_ST;\n            float4    _Color;\n            float     _ShadowAlphaCutoff;\n\n            Varyings vert(Attributes v)\n            {\n                Varyings o;\n                UNITY_SKINNED_VERTEX_COMPUTE(v);\n                v.positionOS = UnityFlipSprite(v.positionOS, unity_SpriteProps.xy);\n                o.vertex = TransformObjectToHClip(v.positionOS);\n                o.uv = TRANSFORM_TEX(v.uv, _MainTex);\n                o.color = _Color.a * v.color;\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half4 main = i.color * tex2D(_MainTex, i.uv);\n\n                if (main.a <= _ShadowAlphaCutoff)\n                    discard;\n\n                return half4(0, 0, main.a, 0);\n            }\n            ENDHLSL\n        }\n        // Remove stencil from previous stencil pass\n        Pass\n        {\n            Stencil\n            {\n                Ref       0\n                Comp      Always\n                Pass      Replace\n            }\n\n            Blend   One One\n            BlendOp Add\n            Cull Off\n            ZWrite Off\n            ZTest Always\n\n            ColorMask 0\n\n            Name \"Sprite Unshadow (B) - Stencil: Ref 0, Comp Always, Pass Replace\"\n\n            HLSLPROGRAM\n            #pragma vertex vert\n            #pragma fragment frag\n\n            #pragma multi_compile _ SKINNED_SPRITE\n\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityInput.hlsl\"\n            #include \"Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl\"\n\n            struct Attributes\n            {\n                float3 positionOS : POSITION;\n                float2 uv         : TEXCOORD0;\n                float4 color      : COLOR;\n                UNITY_SKINNED_VERTEX_INPUTS\n            };\n\n            struct Varyings\n            {\n                float4 vertex   : SV_POSITION;\n                float2 uv       : TEXCOORD0;\n                float4 color    : COLOR;\n            };\n\n            sampler2D _MainTex;\n            float4    _MainTex_ST;\n            float4    _Color;\n            float     _ShadowAlphaCutoff;\n\n            Varyings vert(Attributes v)\n            {\n                Varyings o;\n                UNITY_SKINNED_VERTEX_COMPUTE(v);\n                v.positionOS = UnityFlipSprite(v.positionOS, unity_SpriteProps.xy);\n                o.vertex = TransformObjectToHClip(v.positionOS);\n                o.uv = TRANSFORM_TEX(v.uv, _MainTex);\n                o.color = _Color.a * v.color;\n                return o;\n            }\n\n            half4 frag(Varyings i) : SV_Target\n            {\n                half4 main = i.color * tex2D(_MainTex, i.uv);\n\n                if (main.a <= _ShadowAlphaCutoff)\n                    discard;\n\n                return half4(1, 1, 1, 1);\n            }\n            ENDHLSL\n        }\n    }\n}\n",
   "blockMap": [
     {
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32",
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32",
       "kind": "embedded-hlsl",
       "hostStartLine": 32,
-      "hostEndLine": 75,
+      "hostEndLine": 82,
       "contentStartLine": 33,
-      "contentEndLine": 74,
+      "contentEndLine": 81,
       "startKeyword": "HLSLPROGRAM",
       "endKeyword": "ENDHLSL"
     },
     {
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:97",
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:104",
       "kind": "embedded-hlsl",
-      "hostStartLine": 97,
-      "hostEndLine": 140,
-      "contentStartLine": 98,
-      "contentEndLine": 139,
+      "hostStartLine": 104,
+      "hostEndLine": 154,
+      "contentStartLine": 105,
+      "contentEndLine": 153,
       "startKeyword": "HLSLPROGRAM",
       "endKeyword": "ENDHLSL"
     }
   ],
   "sourceMap": [
     {
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32",
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32",
       "embeddedStartLine": 33,
       "hostStartLine": 33
     },
     {
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:97",
-      "embeddedStartLine": 98,
-      "hostStartLine": 98
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:104",
+      "embeddedStartLine": 105,
+      "hostStartLine": 105
     }
   ],
   "localScopes": [
@@ -119,21 +119,21 @@
   "tokenContexts": [
     {
       "startLine": 1,
-      "endLine": 144,
+      "endLine": 158,
       "languageContext": "shaderlab",
       "blockId": null
     },
     {
       "startLine": 33,
-      "endLine": 74,
+      "endLine": 81,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32"
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:32"
     },
     {
-      "startLine": 98,
-      "endLine": 139,
+      "startLine": 105,
+      "endLine": 153,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:97"
+      "blockId": "block:<URP>/Shaders/2D/Shadow2D-Unshadow-Sprite.shader:104"
     }
   ],
   "symbolIds": [

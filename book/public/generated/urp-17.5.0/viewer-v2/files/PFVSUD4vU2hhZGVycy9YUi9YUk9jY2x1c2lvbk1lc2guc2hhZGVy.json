@@ -7,10 +7,10 @@
   "displayPath": "<URP>/Shaders/XR/XROcclusionMesh.shader",
   "language": "shaderlab",
   "lineCount": 72,
-  "source": "Shader \"Hidden/Universal Render Pipeline/XR/XROcclusionMesh\"\n{\n    HLSLINCLUDE\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n        #pragma multi_compile _ XR_OCCLUSION_MESH_COMBINED\n\n        // Not all platforms properly support SV_RenderTargetArrayIndex\n        #if defined(SHADER_API_D3D11) || defined(SHADER_API_VULKAN) || defined(SHADER_API_GLCORE) || defined(SHADER_API_GLES3) || defined(SHADER_API_PSSL)\n            #if defined (UNITY_STEREO_MULTIVIEW_ENABLED)\n                #define USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW XR_OCCLUSION_MESH_COMBINED\n            #else\n                #define USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX XR_OCCLUSION_MESH_COMBINED\n            #endif\n        #endif\n\n        struct Attributes\n        {\n            float4 vertex : POSITION;\n        };\n\n        struct Varyings\n        {\n            float4 vertex : SV_POSITION;\n\n        #if USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX\n            uint rtArrayIndex : SV_RenderTargetArrayIndex;\n        #endif\n        };\n\n        Varyings Vert(Attributes input)\n        {\n            Varyings output;\n            output.vertex = mul(UNITY_MATRIX_M, float4(input.vertex.xy * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f), UNITY_NEAR_CLIP_VALUE, 1.0f));\n\n        #if USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW\n            if (unity_StereoEyeIndex != uint(input.vertex.z))\n            {\n                output.vertex = float4(0.0f, 0.0f, 0.0f, 0.0f);\n            }\n        #elif USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX\n            output.rtArrayIndex = input.vertex.z;\n        #endif\n\n            return output;\n        }\n\n        float4 Frag() : SV_Target\n        {\n            return (0.0f).xxxx;\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        Pass\n        {\n            ZWrite On ZTest LEqual Blend Off Cull Off\n            ColorMask 0\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment Frag\n            ENDHLSL\n        }\n    }\n    Fallback Off\n}\n",
+  "source": "Shader \"Hidden/Universal Render Pipeline/XR/XROcclusionMesh\"\n{\n    HLSLINCLUDE\n        #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"\n\n        #pragma multi_compile _ XR_OCCLUSION_MESH_COMBINED\n\n        // Not all platforms properly support SV_RenderTargetArrayIndex\n        #if defined(SHADER_API_DX11) || defined(SHADER_API_DX12) || defined(SHADER_API_VULKAN) || defined(SHADER_API_GLCORE) || defined(SHADER_API_GLES3) || defined(SHADER_API_PSSL)\n            #if defined (UNITY_STEREO_MULTIVIEW_ENABLED)\n                #define USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW XR_OCCLUSION_MESH_COMBINED\n            #else\n                #define USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX XR_OCCLUSION_MESH_COMBINED\n            #endif\n        #endif\n\n        struct Attributes\n        {\n            float4 vertex : POSITION;\n        };\n\n        struct Varyings\n        {\n            float4 vertex : SV_POSITION;\n\n        #if USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX\n            uint rtArrayIndex : SV_RenderTargetArrayIndex;\n        #endif\n        };\n\n        Varyings Vert(Attributes input)\n        {\n            Varyings output;\n            output.vertex = mul(UNITY_MATRIX_M, float4(input.vertex.xy * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f), UNITY_NEAR_CLIP_VALUE, 1.0f));\n\n        #if USE_XR_OCCLUSION_MESH_COMBINED_MULTIVIEW\n            if (unity_StereoEyeIndex != uint(input.vertex.z))\n            {\n                output.vertex = float4(0.0f, 0.0f, 0.0f, 0.0f);\n            }\n        #elif USE_XR_OCCLUSION_MESH_COMBINED_RT_ARRAY_INDEX\n            output.rtArrayIndex = input.vertex.z;\n        #endif\n\n            return output;\n        }\n\n        float4 Frag() : SV_Target\n        {\n            return (0.0f).xxxx;\n        }\n\n    ENDHLSL\n\n    SubShader\n    {\n        Tags{ \"RenderPipeline\" = \"UniversalPipeline\" }\n\n        Pass\n        {\n            ZWrite On ZTest LEqual Blend Off Cull Off\n            ColorMask 0\n\n            HLSLPROGRAM\n                #pragma vertex Vert\n                #pragma fragment Frag\n            ENDHLSL\n        }\n    }\n    Fallback Off\n}\n",
   "blockMap": [
     {
-      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:3",
+      "blockId": "block:<URP>/Shaders/XR/XROcclusionMesh.shader:3",
       "kind": "embedded-hlsl",
       "hostStartLine": 3,
       "hostEndLine": 53,
@@ -20,7 +20,7 @@
       "endKeyword": "ENDHLSL"
     },
     {
-      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:64",
+      "blockId": "block:<URP>/Shaders/XR/XROcclusionMesh.shader:64",
       "kind": "embedded-hlsl",
       "hostStartLine": 64,
       "hostEndLine": 67,
@@ -32,12 +32,12 @@
   ],
   "sourceMap": [
     {
-      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:3",
+      "blockId": "block:<URP>/Shaders/XR/XROcclusionMesh.shader:3",
       "embeddedStartLine": 4,
       "hostStartLine": 4
     },
     {
-      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:64",
+      "blockId": "block:<URP>/Shaders/XR/XROcclusionMesh.shader:64",
       "embeddedStartLine": 65,
       "hostStartLine": 65
     }
@@ -95,13 +95,13 @@
       "startLine": 4,
       "endLine": 52,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:3"
+      "blockId": "block:<URP>/Shaders/XR/XROcclusionMesh.shader:3"
     },
     {
       "startLine": 65,
       "endLine": 66,
       "languageContext": "embedded-hlsl",
-      "blockId": "blk:<URP>/Shaders/XR/XROcclusionMesh.shader:64"
+      "blockId": "block:<URP>/Shaders/XR/XROcclusionMesh.shader:64"
     }
   ],
   "symbolIds": [
