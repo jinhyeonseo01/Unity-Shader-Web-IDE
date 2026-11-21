@@ -10,7 +10,7 @@ import { SourceFile } from "../../src/analysis-core/text/source-file";
 import { createIncludeResolver } from "../../src/analysis-core/preprocess/include-resolver";
 import { preprocessUnityPass } from "../../src/analysis-core/unit/unity-pass-unit";
 import { parseHlsl } from "../../src/analysis-core/hlsl/parser";
-import { bindUnit, tokenLocation } from "../../src/analysis-core/bind/binder";
+import { bindMacros, bindUnit, tokenLocation } from "../../src/analysis-core/bind/binder";
 
 const DIRS: Record<string, string> = {
   "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
@@ -35,7 +35,8 @@ const litForward = (() => {
   })!;
   const ast = parseHlsl(unit.result.tokens);
   const bound = bindUnit(ast, unit.result.tokens);
-  return { tokens: unit.result.tokens, bound };
+  const macros = bindMacros(unit.result);
+  return { tokens: unit.result.tokens, bound, macros };
 })();
 
 // Go-to-definition at the first identifier `name` spelled on `fileId:line`.
@@ -60,8 +61,18 @@ test("golden: texture declared by macro (_BaseMap -> TEXTURE2D(_BaseMap))", () =
   void tokenLocation;
 });
 
+test("golden: macro name -> its #define (TEXTURE2D_ARGS)", () => {
+  const { macros } = litForward;
+  const file = load("<URP>/Shaders/LitInput.hlsl")!;
+  const use = macros.occurrences.find((o) => o.role === "use" && o.location.fileId === file.fileId && file.lineOf(o.location.start) === 250
+    && file.text.slice(o.location.start, o.location.end) === "TEXTURE2D_ARGS");
+  assert.ok(use?.symbolId, "TEXTURE2D_ARGS use not found");
+  const def = macros.symbols.get(use!.symbolId!)!;
+  const defFile = load(def.location.fileId)!;
+  assert.ok(defFile.lineText(defFile.lineOf(def.location.start)).replace(/\s+/g, " ").startsWith("#define TEXTURE2D_ARGS("));
+});
+
 const GOLDEN: Array<{ name: string; input: string; expected: string }> = [
-  { name: "macro name", input: "TEXTURE2D_ARGS", expected: "its #define" },
   { name: "struct field", input: "inputData.positionWS", expected: "<URP>/ShaderLibrary/Input.hlsl InputData.positionWS" },
   { name: "semantic field", input: "input.positionOS (Attributes, : POSITION)", expected: "the pass file's Attributes field" },
   { name: "overload by arity", input: "GetMainLight(shadowCoord)", expected: "<URP>/ShaderLibrary/RealtimeLights.hlsl:121 (single)" },

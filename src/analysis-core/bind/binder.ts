@@ -256,3 +256,37 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
   occurrences.sort((a, b) => a.token - b.token);
   return { symbols, occurrences, unresolved };
 }
+
+// ---- macros ----
+// Macro names are consumed by the preprocessor, so their occurrences are kept
+// as source locations rather than output-token indices.
+
+import type { MacroDefinition, PreprocessResult } from "../preprocess/preprocessor";
+
+export type MacroSymbol = { id: string; name: string; location: Location; predefined: boolean; functionLike: boolean };
+export type MacroOccurrence = { location: Location; symbolId: string | null; role: "decl" | "use" | "condition" };
+
+export function bindMacros(result: PreprocessResult): { symbols: Map<string, MacroSymbol>; occurrences: MacroOccurrence[] } {
+  const symbols = new Map<string, MacroSymbol>();
+  const idOf = new Map<MacroDefinition, string>();
+  const register = (def: MacroDefinition): string => {
+    const known = idOf.get(def);
+    if (known) return known;
+    const base = `${def.location.fileId}#macro:${def.name}`;
+    let id = base;
+    for (let n = 2; symbols.has(id); n += 1) id = `${base}~${n}`;
+    symbols.set(id, { id, name: def.name, location: def.location, predefined: def.predefined, functionLike: def.params !== null });
+    idOf.set(def, id);
+    return id;
+  };
+  const occurrences: MacroOccurrence[] = [];
+  for (const def of result.macroDefinitions) occurrences.push({ location: def.location, symbolId: register(def), role: "decl" });
+  const seen = new Set<string>();
+  for (const use of result.macroUses) {
+    const key = `${use.location.fileId}:${use.location.start}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    occurrences.push({ location: use.location, symbolId: use.definition ? register(use.definition) : null, role: use.inDirective ? "condition" : "use" });
+  }
+  return { symbols, occurrences };
+}

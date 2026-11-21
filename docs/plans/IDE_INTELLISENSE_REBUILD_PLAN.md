@@ -743,7 +743,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 ### Phase 3. 바인더 + 타입 체커 + builtins
 - [x] 바인더 1단계(`src/analysis-core/bind/binder.ts`): 단일 패스 스코프 스택(파일 → 함수 → 블록), 값은 선언 후에만 보임, 함수는 뒤에 정의돼도 호출 해석, cbuffer 멤버는 전역, struct 필드·메서드, 심볼 ID(`fileId#kind:name(paramTypes)`, 다른 `#if` 분기의 같은 이름은 `~2`), occurrence 표(decl/read/write/call/type), 선언 위치는 expansion 위치(매크로로 만든 선언은 호출 줄)
 - [x] 골든 케이스 2개 통과(나머지 15개 `todo`): `InitializeStandardLitSurfaceData` 호출 → `LitInput.hlsl:248` 단일, `_BaseMap` → `SurfaceInput.hlsl:10`(`TEXTURE2D(_BaseMap)`). 기존 IDE에서는 각각 중복·한 줄 어긋남, 심볼 없음이었다
-- [ ] 타입 체커(멤버 체인, 스위즐, 템플릿, 객체 메서드, 오버로드 순위), builtins 데이터, 매크로 정의·사용을 occurrence 표에 합치기, 호스트 브리지 기본 규칙
+- [x] 매크로 심볼·occurrence(`bindMacros`): 매크로 이름은 전처리에서 사라지므로 출력 토큰 대신 원본 위치로 기록(decl/use/condition). 골든 케이스 "매크로 이름 → `#define`"(`LitInput.hlsl:250`의 `TEXTURE2D_ARGS`) 통과 — 골든 3개 통과, 14개 `todo`
+- [ ] 타입 체커(멤버 체인, 스위즐, 템플릿, 객체 메서드, 오버로드 순위), builtins 데이터, 호스트 브리지 기본 규칙
 
 ### Phase 4~7
 - [ ] Phase 4. 서비스 계층 + 생성기 v5
