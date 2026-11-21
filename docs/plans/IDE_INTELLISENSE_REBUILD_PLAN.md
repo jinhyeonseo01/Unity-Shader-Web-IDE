@@ -698,8 +698,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - Terrain 등 일부 셰이더는 에디터 내장 `CGIncludes`(`HLSLSupport.cginc`, `UnityCG.cginc` 등)를 include한다. 패키지 동기화 대상에 추가가 필요하다
   - Unity가 넣는 코드는 `.shader`의 1행부터로 매핑된다. 비교는 `.shader`의 HLSL 블록 안쪽 줄만 대상으로 한다
 
-### Phase 2~7
-### Phase 1. 렉서 + 전처리기
+### Phase 1. 렉서 + 전처리기 — `dc83f102`, `420186f5`, `6eca12d4`, `b29b636b`
 - [x] `src/analysis-core/text/source-file.ts`: offset ↔ (line, col) 변환
 - [x] `src/analysis-core/lexer`: 줄 이음(`\`+개행), 두 주석 형식, 숫자 접미사, 구두점
 - [x] `src/analysis-core/preprocess/expr-eval.ts`: `#if` 정수 상수식(우선순위, 삼항, 비교, 나눗셈 0 오류)
@@ -720,7 +719,16 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 종료 기준 "셰이더 파일 전체가 기본 프로파일로 전처리 오류 없이 처리": `pnpm check:core-preprocess` — 파일 296개(번역 단위 497개, `.shader`는 Pass별), 문제 0건, 6초. 문맥이 필요한 헤더의 정상 `#error` 8건(`GLES3.hlsl`, `GLCore.hlsl`, Granite, `Threading.hlsl`, SMAA)은 별도로 보고
 - **Phase 1 완료** (프리셋 이관은 Phase 6, 성능 예산 확정은 파서·바인더 이후로 이동)
 - [ ] 성능 예산 확정(전처리 처리량 실측: 번역 단위당 약 18ms로 §2.3.5 예산보다 훨씬 작음. 파서·바인더까지 붙인 뒤 확정)
-- [ ] Phase 2. 파서 + ShaderLab
+
+### Phase 2. 파서 + ShaderLab
+- [x] `src/analysis-core/hlsl/ast.ts`: 노드가 전처리 토큰 인덱스 범위를 가리킴(spelling/expansion 위치로 역매핑) — `d0674b37`
+- [x] `src/analysis-core/hlsl/parser.ts`: 재귀 하강 + Pratt 표현식, 타입 이름 추적(lexer hack: 캐스트/선언 구분), panic mode 복구(종결 토큰은 삼키지 않음). 선언(변수, struct + semantic 필드, cbuffer/tbuffer + register, typedef, 함수 + 기본 인자), 문장 전체, 템플릿 타입(`StructuredBuffer<float4>`), 생성자(`float3(...)`), 속성(`[unroll]`), HLSL 2021 `namespace`와 struct 메서드 — `d0674b37`
+- [x] 단위 테스트 3개(합계 16개 통과): URP 매크로(`CBUFFER_START`, `TEXTURE2D`) 전개 결과 파싱, semantic 필드, 캐스트·생성자·템플릿, 오류 뒤 복구
+- [x] 전체 측정(`pnpm check:core-preprocess`의 `[parse]` 줄): 번역 단위 497개, 토큰 1,378만 개, 선언 32만 개, **건너뛴 토큰 0.294%** (목표 < 0.5% 달성)
+- [ ] 남은 실패 지점 정리: `Threading*.hlsl`의 `::` 한정 이름(HLSL 2021), `CommonLighting.hlsl:964` 부근(`v2`), Granite `TextureStack.hlsl`의 템플릿 `>`. SMAA는 문맥 `#error`로 정상 중단
+- [ ] 완전한 ShaderLab 파서(Properties, Tags, render state)
+
+### Phase 3~7
 - [ ] Phase 3. 바인더 + 타입 체커 + builtins
 - [ ] Phase 4. 서비스 계층 + 생성기 v5
 - [ ] Phase 5. 워커와 Monaco 어댑터 전환
