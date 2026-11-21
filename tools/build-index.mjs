@@ -29,6 +29,7 @@ const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = awa
 const { defaultHost } = await core("unit/host-bridge.ts");
 const { UnitServices } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
+const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath } = await core("index-client/chunk.ts");
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
 const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipelines.universal").version;
@@ -223,13 +224,12 @@ for (const fileId of fileIds) {
 }
 includeGraph.sort((x, y) => x[0] - y[0] || x[1] - y[1] || String(x[2]).localeCompare(String(y[2])));
 
-const XREF_CHUNKS = 32;
 const chunks = Array.from({ length: XREF_CHUNKS }, () => ({}));
 for (const id of [...xref.keys()].sort()) {
-  const n = crypto.createHash("sha1").update(id).digest()[0] % XREF_CHUNKS;
+  const n = xrefChunkOf(id);
   chunks[n][id] = xref.get(id);
 }
-chunks.forEach((chunk, n) => write(`xref/${String(n).padStart(2, "0")}.json`, chunk));
+chunks.forEach((chunk, n) => write(xrefChunkPath(n), chunk));
 write("search.json", Object.fromEntries([...search.keys()].sort().map((name) => [name, [...search.get(name)].sort()])));
 write("manifest.json", {
   schema: 5,
