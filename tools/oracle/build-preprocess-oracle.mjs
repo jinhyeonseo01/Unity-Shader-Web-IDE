@@ -23,6 +23,7 @@ const rawRoot = path.join(repoRoot, "tools", "oracle", "unity-project", "OracleO
 const outPath = path.join(repoRoot, "tools", "checks", "oracle", "preprocess", "oracle.json");
 
 const PACKAGE_ALIASES = [
+  ["com.unity.render-pipelines.universal-config", "<URP_CONFIG>"],
   ["com.unity.render-pipelines.universal", "<URP>"],
   ["com.unity.render-pipelines.core", "<CORE>"],
 ];

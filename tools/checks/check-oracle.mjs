@@ -26,6 +26,7 @@ const oraclePath = path.join(repoRoot, "tools", "checks", "oracle", "preprocess"
 const thresholdsPath = path.join(repoRoot, "tools", "checks", "thresholds.json");
 
 const PACKAGE_DIRS = {
+  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
   "<URP>": "Packages/com.unity.render-pipelines.universal",
   "<CORE>": "Packages/com.unity.render-pipelines.core",
 };

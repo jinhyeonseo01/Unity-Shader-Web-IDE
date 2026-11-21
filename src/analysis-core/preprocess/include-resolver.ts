@@ -6,6 +6,7 @@
 export type PackageAlias = { packageName: string; alias: string };
 
 export const DEFAULT_PACKAGE_ALIASES: PackageAlias[] = [
+  { packageName: "com.unity.render-pipelines.universal-config", alias: "<URP_CONFIG>" },
   { packageName: "com.unity.render-pipelines.universal", alias: "<URP>" },
   { packageName: "com.unity.render-pipelines.core", alias: "<CORE>" },
 ];

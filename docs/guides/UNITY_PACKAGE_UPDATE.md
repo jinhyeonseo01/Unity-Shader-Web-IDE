@@ -23,8 +23,9 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 |---|---|---|
 | `com.unity.render-pipelines.core` | `<CORE>` | `ShaderLibrary/`, `Shaders/`, 메타 문서 |
 | `com.unity.render-pipelines.universal` | `<URP>` | `ShaderLibrary/`, `Shaders/`, 메타 문서 |
+| `com.unity.render-pipelines.universal-config` | `<URP_CONFIG>` | `Runtime/ShaderConfig.cs.hlsl`(URP가 include하는 셰이더 옵션), 메타 문서 |
 
-패키지를 추가하려면 `tools/sync-unity-packages.mjs`의 `PACKAGES`에 이름을 넣는다. 가져올 경로를 바꾸려면 `SYNC_ENTRIES`를 고친다.
+패키지를 추가하려면 `tools/sync-unity-packages.mjs`의 `PACKAGES`에 이름을 넣는다. 기본으로 가져오는 경로는 `SYNC_ENTRIES`이고, 패키지별로 `entries`를 지정할 수 있다. 새 패키지를 넣으면 IDE 별칭을 `src/analysis-core/preprocess/include-resolver.ts`, `tools/checks/check-oracle.mjs`, `tools/oracle/build-preprocess-oracle.mjs`에도 추가한다.
 
 ## 3. 절차
 
@@ -70,6 +71,7 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 12. builtin 데이터(intrinsic, 객체 메서드)는 Unity 버전이 아니라 HLSL/DXC 버전에 묶여 있으므로 보통 바꾸지 않는다.
 
 ### 3.6 재생성과 검증
+- 전처리 정답 데이터를 새 버전으로 다시 뽑는다: `tools/oracle/unity-project`를 새 에디터로 배치 실행(`-executeMethod OracleExport.Run`)한 뒤 `pnpm oracle:build`, 이어서 `pnpm check:oracle`
 13. 인덱스를 처음부터 다시 생성한다(재구축 전: `pnpm gen:all`, 재구축 후: `node tools/build-index.mjs`).
 14. 생성된 manifest의 파일 수가 실제 셰이더 파일 수와 같은지 확인한다.
     ```powershell

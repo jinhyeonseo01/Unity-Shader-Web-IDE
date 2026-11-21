@@ -706,10 +706,16 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] `src/analysis-core/preprocess/include-resolver.ts`: 패키지 alias + 상대 경로, 점수 휴리스틱 없음
 - [x] `src/analysis-core/preprocess/preprocessor.ts`: hide set 매크로 전개, `#`/`##`/`__VA_ARGS__`, 매크로 값 기반 `#if`, 매크로 전개 결과 안의 `defined`, include guard 감지, 비활성 범위, 매크로 정의·사용 위치, pragma 수집, spelling/expansion 위치
 - [x] 단위 테스트 10개(`pnpm test:core`): `REAL_IS_HALF` 판정, 비교식, `TEXTURE2D(_BaseMap)` 전개, 재귀 매크로 종료, include guard
-- [ ] ShaderLab Pass → 번역 단위 구성, Unity 플랫폼 기본 define 표
-- [ ] `core` adapter로 `check:oracle` 측정 (목표: 조건 분기 안 줄 ≥ 95%, 전체 ≥ 98%)
+- [x] ShaderLab Pass → 번역 단위 구성(`shaderlab/shaderlab-structure.ts`, `unit/unity-pass-unit.ts`): HLSLINCLUDE 범위 규칙, `Fallback` 체인, `UsePass` 자리, `#pragma target` → `SHADER_TARGET`, 선언된 키워드만 정의, `<KEYWORD>_KEYWORD_DECLARED`, `multi_compile_fog`/`multi_compile_instancing` 확장, `#include_with_pragmas`로 온 pragma만 인정, Unity 플랫폼 기본 define 표(d3d, gles3)
+- [x] `universal-config` 패키지 동기화 추가(`ShaderConfig.cs.hlsl`: `MAX_VISIBLE_LIGHT_COUNT_*`, `USE_DYNAMIC_BRANCH_FOG_KEYWORD`), alias `<URP_CONFIG>`
+- [x] `core` adapter로 `check:oracle` 측정 — 목표 달성
+  - 표본(d3d·fragment·default, 52건): 줄 **99.85%**, 조건 분기 안 줄 **99.40%**, 파일 완전 일치 **92.8%** (v2: 97.4% / 89.6% / 71.3%)
+  - 전체(1,092건: d3d·gles3 × vertex·fragment × 7 프로파일): 줄 **99.80%**, 조건 분기 안 줄 **99.17%**, 파일 완전 일치 **90.8%** (`tools/checks/oracle/result-core-all.json`)
+  - 속도: 번역 단위 1개(2~3회 반복 포함) 평균 약 18ms(Node, 1,092건 20초)
+  - `thresholds.json` 기준 상향: 줄 99.5%, 조건 분기 98.5%, 파일 90%
+  - 남은 불일치 상위(수동 검토 대상): `Clustering.hlsl` 4.8%, `SampleScreenSpaceReflection.hlsl` 2.3%, `SimpleLitDepthNormalsPass.hlsl` 2.2%, `SphericalHarmonics.hlsl` 2.1%. 원인 후보: Unity 플랫폼 기본 define 표의 누락 항목, Unity가 넣는 `static const int` 키워드 블록
 - [ ] 빌드 프로파일(`KeywordGroup`), 키워드 선택 프리셋 이관
-- [ ] 성능 예산 확정(전처리 처리량 실측)
+- [ ] 성능 예산 확정(전처리 처리량 실측: 번역 단위당 약 18ms로 §2.3.5 예산보다 훨씬 작음. 파서·바인더까지 붙인 뒤 확정)
 - [ ] Phase 2. 파서 + ShaderLab
 - [ ] Phase 3. 바인더 + 타입 체커 + builtins
 - [ ] Phase 4. 서비스 계층 + 생성기 v5

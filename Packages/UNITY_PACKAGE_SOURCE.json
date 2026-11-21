@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-11-21T08:33:20.124Z",
+  "syncedAt": "2026-11-21T09:16:48.010Z",
   "editorVersion": "6000.6.8f1",
   "source": "Editor/Data/Resources/PackageManager/BuiltInPackages",
   "syncEntries": [
@@ -45,6 +45,19 @@
         ".png": 1,
         ".shader": 74,
         ".shadergraph": 9
+      }
+    },
+    {
+      "name": "com.unity.render-pipelines.universal-config",
+      "version": "17.6.0",
+      "unity": null,
+      "unityRelease": null,
+      "sha1": "561422b74439f8598f45a82c4935ca6f1d86f212",
+      "fileCount": 4,
+      "filesByExtension": {
+        ".hlsl": 1,
+        ".json": 1,
+        ".md": 2
       }
     }
   ]

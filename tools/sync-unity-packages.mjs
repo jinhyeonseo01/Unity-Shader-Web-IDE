@@ -15,9 +15,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+// name + optional per-package entries (defaults to SYNC_ENTRIES)
 const PACKAGES = [
-  "com.unity.render-pipelines.core",
-  "com.unity.render-pipelines.universal",
+  { name: "com.unity.render-pipelines.core" },
+  { name: "com.unity.render-pipelines.universal" },
+  // generated shader options (MAX_VISIBLE_LIGHT_COUNT_*, USE_DYNAMIC_BRANCH_FOG_KEYWORD) included by URP
+  { name: "com.unity.render-pipelines.universal-config", entries: ["Runtime/ShaderConfig.cs.hlsl", "package.json", "LICENSE.md", "CHANGELOG.md"] },
 ];
 
 // 패키지 안에서 가져올 경로. 디렉터리는 하위 전체를 복사한다.
@@ -116,7 +119,7 @@ async function main() {
     packages: [],
   };
 
-  for (const packageName of PACKAGES) {
+  for (const { name: packageName, entries } of PACKAGES) {
     const srcRoot = path.join(builtInRoot, packageName);
     if (!(await exists(path.join(srcRoot, "package.json")))) {
       throw new Error(`패키지를 찾을 수 없습니다: ${srcRoot}`);
@@ -126,7 +129,7 @@ async function main() {
     const sha1 = (await exists(sha1Path)) ? (await fs.readFile(sha1Path, "utf8")).trim() : null;
 
     const files = [];
-    for (const entry of SYNC_ENTRIES) {
+    for (const entry of entries ?? SYNC_ENTRIES) {
       files.push(...(await collectFiles(srcRoot, entry)));
     }
 

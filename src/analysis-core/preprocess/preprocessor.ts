@@ -42,7 +42,9 @@ export type IncludeRecord = {
   skippedByGuard: boolean;
 };
 
-export type PragmaRecord = { fileId: string; line: number; text: string };
+// `honored`: the pragma is in a translation-unit segment or reached only through
+// #include_with_pragmas (Unity ignores pragmas in plainly #included files).
+export type PragmaRecord = { fileId: string; line: number; text: string; honored: boolean };
 
 export type PPDiagnostic = { fileId: string; start: number; end: number; severity: "error" | "warning"; message: string };
 
@@ -89,6 +91,7 @@ type Context = {
   // include-guard detection: "start" -> "open" (#ifndef X first) -> "closed" (matching #endif last)
   guardState: "start" | "open" | "closed" | "invalid";
   guardName: string | null;
+  pragmasHonored: boolean;
 };
 
 function toPP(token: Token): PPToken {
@@ -186,7 +189,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
   // ---- context stack (files and segments) ----
   const stack: Context[] = [];
 
-  const pushFile = (file: SourceFile, start?: number, end?: number) => {
+  const pushFile = (file: SourceFile, start?: number, end?: number, pragmasHonored = true) => {
     result.files.set(file.fileId, file);
     stack.push({
       file,
@@ -196,6 +199,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       skipStartLine: null,
       guardState: "start",
       guardName: null,
+      pragmasHonored,
     });
   };
 
@@ -551,11 +555,11 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       case "include":
       case "include_next":
       case "include_with_pragmas":
-        includeFile(ctx, hash, args, line);
+        includeFile(ctx, hash, args, line, name === "include_with_pragmas");
         return;
       case "pragma": {
         const text = args.map((t) => (t.leadingSpace ? ` ${t.text}` : t.text)).join("").trim();
-        result.pragmas.push({ fileId: ctx.file.fileId, line, text });
+        result.pragmas.push({ fileId: ctx.file.fileId, line, text, honored: ctx.pragmasHonored });
         if (args[0]?.text === "once") pragmaOnceFiles.add(ctx.file.fileId);
         return;
       }
@@ -620,7 +624,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     result.macroDefinitions.push(definition);
   }
 
-  function includeFile(ctx: Context, hash: Token, args: Token[], line: number): void {
+  function includeFile(ctx: Context, hash: Token, args: Token[], line: number, withPragmas: boolean): void {
     let literal = "";
     let angled = false;
     let tokens = args;
@@ -663,7 +667,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       diag(ctx.file.fileId, hash.start, hash.end, `cannot read include: ${target}`);
       return;
     }
-    pushFile(file);
+    pushFile(file, undefined, undefined, ctx.pragmasHonored && withPragmas);
   }
 
   // ---- main loop ----

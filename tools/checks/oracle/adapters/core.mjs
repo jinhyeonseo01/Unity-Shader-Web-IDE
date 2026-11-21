@@ -1,0 +1,75 @@
+// Adapter for the new analysis-core preprocessor: builds the same per-pass
+// translation unit Unity compiles and reports the lines that produced output
+// tokens. Requires running with --import ./tools/_lib/ts-register.mjs.
+
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+export async function createAdapter({ repoRoot, readSource }) {
+  const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
+  const { SourceFile } = await core("text/source-file.ts");
+  const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
+  const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
+  const { preprocessUnityPass } = await core("unit/unity-pass-unit.ts");
+
+  const files = new Map();
+  const loadFile = (fileId) => {
+    if (files.has(fileId)) return files.get(fileId);
+    const text = readSource(fileId);
+    const file = text === null ? null : new SourceFile(fileId, text);
+    files.set(fileId, file);
+    return file;
+  };
+  const resolveInclude = createIncludeResolver({ exists: (fileId) => loadFile(fileId) !== null });
+
+  // Shader name -> fileId, from the .shader sources in Packages/.
+  const shaderByName = new Map();
+  const urpShaders = path.join(repoRoot, "Packages", "com.unity.render-pipelines.universal", "Shaders");
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(abs);
+      else if (entry.name.endsWith(".shader")) {
+        const fileId = `<URP>/Shaders/${path.relative(urpShaders, abs).replace(/\\/g, "/")}`;
+        const file = loadFile(fileId);
+        const structure = scanShaderStructure(file);
+        if (structure.name) shaderByName.set(structure.name, { file, structure });
+      }
+    }
+  };
+  walk(urpShaders);
+
+  // Unity appends the fallback shader's subshaders (recursively) after the shader's own.
+  const subShaderChain = (name, seen = new Set()) => {
+    const shader = shaderByName.get(name);
+    if (!shader || seen.has(name)) return [];
+    seen.add(name);
+    const own = shader.structure.subShaders.map((_, index) => ({ shader, index }));
+    const fallback = [...shader.structure.fallbacks].reverse().find((f) => shaderByName.has(f));
+    return fallback ? [...own, ...subShaderChain(fallback, seen)] : own;
+  };
+
+  return {
+    async predictCase(entry) {
+      const out = new Map();
+      const target = subShaderChain(entry.shader)[entry.subshader];
+      if (!target) return out;
+      const shader = target.shader;
+      const unit = preprocessUnityPass({
+        file: shader.file,
+        structure: shader.structure,
+        subShaderIndex: target.index,
+        passIndex: entry.pass,
+        platform: entry.platform,
+        stage: entry.stage,
+        keywords: entry.keywords || [],
+        resolveInclude,
+        loadFile,
+      });
+      if (!unit) return out;
+      for (const [fileId, lines] of unit.result.evidenceLines) out.set(fileId, lines);
+      return out;
+    },
+  };
+}
