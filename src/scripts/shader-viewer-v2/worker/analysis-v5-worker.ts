@@ -10,6 +10,10 @@ import { WorkspaceAnalyzer } from "../../../analysis-core/unit/workspace-analyze
 import { unitKey } from "../../../analysis-core/index-client/chunk";
 import type { UnitServices } from "../../../analysis-core/services/services";
 import type { Location } from "../../../analysis-core/preprocess/preprocessor";
+import { typeToString } from "../../../analysis-core/types/type";
+import { BUFFER_METHODS, TEXTURE_METHODS, intrinsicNames } from "../../../analysis-core/types/builtins";
+
+const set4 = (n: number, letters: string) => letters.slice(0, n);
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -63,6 +67,48 @@ async function handle(req: Request): Promise<unknown> {
   const services = await servicesFor(req.fileId, req.text, line);
   if (!services) return null;
   if (req.method === "analyze") return { ok: true };
+  if (req.method === "completion") {
+    const file = services.unit.result.files.get(req.fileId);
+    if (!file) return [];
+    const before = file.lineText(line).slice(0, Math.max(0, (req.col ?? 1) - 1));
+    const cursor = file.offsetOf({ line, col: req.col ?? 1 });
+    const symbols = [...services.unit.bound.symbols.values()];
+    const out = new Map<string, { label: string; kind: string; detail: string }>();
+    const add = (label: string, kind: string, detail: string) => { if (!out.has(label)) out.set(label, { label, kind, detail }); };
+    const member = /([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*([A-Za-z_0-9]*)$/.exec(before);
+    if (member) {
+      // nearest declaration of the object name visible at the cursor
+      const candidates = symbols.filter((s) => s.name === member[1] && s.kind !== "function" && s.kind !== "struct"
+        && (s.location.fileId !== req.fileId || s.location.start < cursor));
+      const decl = candidates.sort((a, b) => (a.location.fileId === req.fileId ? 1 : 0) - (b.location.fileId === req.fileId ? 1 : 0) || a.location.start - b.location.start).pop();
+      let type = decl?.type;
+      while (type && type.k === "array") type = type.elem;
+      if (type?.k === "struct") {
+        for (const s of symbols) {
+          if (s.container === type.symbolId && (s.kind === "field" || s.kind === "function")) add(s.name, s.kind === "field" ? "field" : "method", `${typeToString(s.type)}${s.params ? `(${s.params.types.map(typeToString).join(", ")})` : ""}`);
+        }
+      } else if (type && (type.k === "vector" || type.k === "scalar")) {
+        const n = type.k === "vector" ? type.n : 1;
+        for (const set of ["xyzw", "rgba"]) for (let k = 0; k < n; k += 1) add(set[k], "field", type.base);
+        add(set4(n, "xyzw"), "field", typeToString(type));
+      } else if (type?.k === "object") {
+        for (const m of /Buffer/.test(type.name) ? BUFFER_METHODS : TEXTURE_METHODS) add(m, "method", type.name);
+      }
+      return [...out.values()].filter((c) => c.label.toLowerCase().startsWith(member[2].toLowerCase())).slice(0, 200);
+    }
+    const prefix = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(before)?.[1] ?? "";
+    const lower = prefix.toLowerCase();
+    for (const s of symbols) {
+      if (!s.name.toLowerCase().startsWith(lower) || s.kind === "field") continue;
+      const local = s.id.includes("@");
+      if (local && (s.location.fileId !== req.fileId || s.location.start >= cursor)) continue;
+      if (s.kind === "function" && s.container) continue;
+      add(s.name, s.kind, s.kind === "function" ? `${typeToString(s.type)}(${s.params?.types.map(typeToString).join(", ") ?? ""})` : typeToString(s.type));
+    }
+    for (const m of services.unit.macros.symbols.values()) if (m.name.toLowerCase().startsWith(lower)) add(m.name, "macro", "#define");
+    for (const n of intrinsicNames()) if (n.toLowerCase().startsWith(lower)) add(n, "function", "intrinsic");
+    return [...out.values()].slice(0, 300);
+  }
   if (req.method === "semanticTokens") {
     // Same projection as the index (semantic-tokens.ts): [line, col, length, symbolId, role]
     const file = services.unit.result.files.get(req.fileId);

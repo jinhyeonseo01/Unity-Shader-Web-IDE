@@ -233,3 +233,10 @@ export async function workspaceSemanticTokens(
   }
   return new Uint32Array(data);
 }
+
+export type CoreCompletion = { label: string; kind: string; detail: string };
+
+export async function workspaceCompletions(fileId: string, text: string, line: number, col: number): Promise<CoreCompletion[] | null> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return null;
+  return requestWorkspace<CoreCompletion[]>("completion", fileId, text, line, col);
+}

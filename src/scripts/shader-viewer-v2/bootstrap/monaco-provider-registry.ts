@@ -11,7 +11,7 @@ import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_TOKEN_LEGEND } from "./constants";
 import { consumePreparedVisibleSemanticTokens } from "./preprocess-presentation-state";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
-import { indexHover, indexSemanticTokens, workspaceHover, workspaceSemanticTokens } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { indexHover, indexSemanticTokens, workspaceCompletions, workspaceHover, workspaceSemanticTokens } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -249,6 +249,15 @@ export function createMonacoProviderRegistry(
         provideCompletionItems: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return { suggestions: [] };
+          // Workspace files: scope- and type-aware completion from the new core.
+          const core = await workspaceCompletions(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
+          if (core && core.length > 0) {
+            const word = model.getWordUntilPosition(position);
+            const range = new state.monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
+            const K = state.monaco.languages.CompletionItemKind;
+            const kindOf: Record<string, number> = { function: K.Function, method: K.Method, field: K.Field, variable: K.Variable, parameter: K.Variable, struct: K.Struct, typedef: K.TypeParameter, cbuffer: K.Module, macro: K.Constant };
+            return { suggestions: core.map((c) => ({ label: c.label, kind: kindOf[c.kind] ?? K.Text, detail: c.detail, insertText: c.label, range })) };
+          }
           if (!deps.workbench.isEditorEditableContext()) {
             const accuracy = await deps.highlight.ensureInteractiveAccuracyReady(fileId, "completion", token);
             if (!accuracy.proceed) {
