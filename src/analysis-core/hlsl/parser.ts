@@ -49,6 +49,18 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
   };
   const isTypeName = (name: string | undefined) => !!name && (typeNames.has(name) || isBuiltinTypeName(name));
 
+  // Consumes `A::B::C` (HLSL 2021 qualified names) starting at an identifier;
+  // returns the joined name. `pos` ends after the last identifier.
+  const readQualifiedName = (): string => {
+    let name = tokens[pos].text;
+    pos += 1;
+    while (at("::") && peek(1)?.kind === "identifier") {
+      name += `::${tokens[pos + 1].text}`;
+      pos += 2;
+    }
+    return name;
+  };
+
   // Skip to after the next `;` (or before `}`) at nesting depth 0.
   const recover = (stopAtBrace = true) => {
     let depth = 0;
@@ -93,9 +105,10 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
     if (t.text === "struct" || t.text === "class") pos += 1; // elaborated `struct X` use
     const nameTok = peek();
     if (!nameTok || nameTok.kind !== "identifier") return null;
-    pos += 1;
-    const type: TypeRef = { kind: "TypeRef", name: nameTok.text, nameToken: pos - 1, templateArgs: [], first, last: pos - 1 };
-    if (at("<") && (isBuiltinTypeName(nameTok.text) || typeNames.has(nameTok.text))) {
+    const nameIndex = pos;
+    const typeName = readQualifiedName();
+    const type: TypeRef = { kind: "TypeRef", name: typeName, nameToken: pos - 1 === nameIndex ? nameIndex : pos - 1, templateArgs: [], first, last: pos - 1 };
+    if (at("<") && (isBuiltinTypeName(typeName) || typeNames.has(typeName))) {
       pos += 1;
       while (!eof() && !at(">")) {
         if (peek()?.kind === "number") {
@@ -353,9 +366,12 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
       return null;
     }
     const nameTok = peek();
-    if (nameTok?.kind === "identifier" && at("(", 1)) {
-      const nameIndex = pos;
-      pos += 1;
+    let qualifiedEnd = 0;
+    while (nameTok?.kind === "identifier" && at("::", qualifiedEnd + 1) && peek(qualifiedEnd + 2)?.kind === "identifier") qualifiedEnd += 2;
+    if (nameTok?.kind === "identifier" && at("(", qualifiedEnd + 1)) {
+      const nameIndex = pos + qualifiedEnd;
+      const qualifiedName = tokens.slice(pos, nameIndex + 1).map((t) => t.text).join("");
+      pos = nameIndex + 1;
       const params = parseParams();
       const holder = { semantic: null as string | null };
       parseSemanticTail(holder);
@@ -363,7 +379,7 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
       if (at("{")) body = parseBlock();
       else expect(";");
       return {
-        kind: "FunctionDecl", modifiers, returnType: type, name: nameTok.text, nameToken: nameIndex,
+        kind: "FunctionDecl", modifiers, returnType: type, name: qualifiedName, nameToken: nameIndex,
         params, semantic: holder.semantic, body, ...span(first),
       } as FunctionDecl;
     }
@@ -616,8 +632,8 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
         }
         return { kind: "Ident", name: type.name, token: type.nameToken, ...span(first) };
       }
-      pos += 1;
-      return { kind: "Ident", name: t.text, token: pos - 1, ...span(first) };
+      const name = readQualifiedName();
+      return { kind: "Ident", name, token: pos - 1, ...span(first) };
     }
     error(`unexpected token '${t.text}' in expression`);
     // never swallow statement/list terminators: the caller resynchronizes on them

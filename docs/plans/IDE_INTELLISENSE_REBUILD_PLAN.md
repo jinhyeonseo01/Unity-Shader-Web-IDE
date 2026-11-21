@@ -725,7 +725,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] `src/analysis-core/hlsl/parser.ts`: 재귀 하강 + Pratt 표현식, 타입 이름 추적(lexer hack: 캐스트/선언 구분), panic mode 복구(종결 토큰은 삼키지 않음). 선언(변수, struct + semantic 필드, cbuffer/tbuffer + register, typedef, 함수 + 기본 인자), 문장 전체, 템플릿 타입(`StructuredBuffer<float4>`), 생성자(`float3(...)`), 속성(`[unroll]`), HLSL 2021 `namespace`와 struct 메서드 — `d0674b37`
 - [x] 단위 테스트 3개(합계 16개 통과): URP 매크로(`CBUFFER_START`, `TEXTURE2D`) 전개 결과 파싱, semantic 필드, 캐스트·생성자·템플릿, 오류 뒤 복구
 - [x] 전체 측정(`pnpm check:core-preprocess`의 `[parse]` 줄): 번역 단위 497개, 토큰 1,378만 개, 선언 32만 개, **건너뛴 토큰 0.294%** (목표 < 0.5% 달성)
-- [ ] 남은 실패 지점 정리: `Threading*.hlsl`의 `::` 한정 이름(HLSL 2021), `CommonLighting.hlsl:964` 부근(`v2`), Granite `TextureStack.hlsl`의 템플릿 `>`. SMAA는 문맥 `#error`로 정상 중단
+- [x] HLSL 2021 `::` 한정 이름(타입, 식별자, `T A::f(...)` 함수 정의): 건너뛴 토큰 0.294% → **0.185%**, `Threading*.hlsl` 실패 해소
+- [ ] 남은 실패 지점 정리: `CommonLighting.hlsl:964` 부근(`v2`), `NormalSurfaceGradient.hlsl`, `Filtering.hlsl`, Granite `TextureStack.hlsl`의 템플릿 `>`. SMAA는 문맥 `#error`로 정상 중단
 - [ ] 완전한 ShaderLab 파서(Properties, Tags, render state)
 
 ### Phase 3~7
