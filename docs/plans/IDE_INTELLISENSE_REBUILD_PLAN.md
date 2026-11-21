@@ -776,7 +776,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 빌드 파이프라인: `predev`/`prebuild`에서 `tools/build-index.mjs` 실행, `current.json` 기록
 - [x] 실제 IDE에서 확인(빌드 결과를 `astro preview`로 띄워 Monaco로 조작): `LitInput.hlsl:250`의 `_BaseMap`에서 F12 → `SurfaceInput.hlsl:10 TEXTURE2D(_BaseMap);`(기존 IDE는 심볼 없음), `Lighting.hlsl:336`의 `GetMainLight` hover → `Light GetMainLight(InputData, half4, AmbientOcclusionFactor)` / `RealtimeLights.hlsl:141`
 - [x] 회귀 확인: `pnpm check` 0 errors, `pnpm check:runtime` 13개 통과, `pnpm build` 통과
-- [ ] 시맨틱 토큰을 새 범례로 전환(현재는 v2 범례 유지), 비활성 범위 표시 전환
+- [x] 패키지 파일 시맨틱 토큰을 v5 색인에서 공급(`indexSemanticTokens`): 해석 결과 투영을 기존 범례에 맞춰 인코딩(`method` → `function`), 내장 타입·키워드는 Monarch 색 유지. 실제 IDE에서 `LitInput.hlsl:250`이 함수(`SampleAlbedoAlpha`)·매크로(`TEXTURE2D_ARGS`)·변수로 구분되어 칠해지고, 네트워크 로그로 v5 unit 파일을 읽는 것을 확인
+- [ ] 비활성 범위 표시를 v5 `inactive`로 전환(현재는 v2 전처리 결과로 흐리게 표시)
 - [ ] 워크스페이스(편집 가능) 파일용 새 분석 워커, 기존 v2 워커·조정 코드 삭제(§4.3)
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] Phase 7. 검색 노출

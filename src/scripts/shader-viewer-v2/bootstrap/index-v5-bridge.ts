@@ -76,3 +76,39 @@ export async function indexHover(fileId: string, line: number, col: number): Pro
     return null;
   }
 }
+
+// Semantic tokens for package files from the index, encoded against the
+// viewer's existing legend (`method` maps to `function`). Builtin types and
+// keywords keep their lexical (Monarch) colors.
+export async function indexSemanticTokens(
+  fileId: string,
+  legend: { tokenTypes: readonly string[]; tokenModifiers: readonly string[] },
+): Promise<Uint32Array | null> {
+  if (!isIndexedPackageFile(fileId)) return null;
+  const client = await getClient();
+  if (!client) return null;
+  try {
+    const unit = await client.unit(fileId);
+    if (!unit) return null;
+    const { semanticTokensFromIndexUnit } = await import("../../../analysis-core/services/semantic-tokens");
+    const declarationBit = 1 << Math.max(0, legend.tokenModifiers.indexOf("declaration"));
+    const tokens = semanticTokensFromIndexUnit(unit);
+    if (tokens.length === 0) return null;
+    const data: number[] = [];
+    let prevLine = 0;
+    let prevChar = 0;
+    for (const t of tokens) {
+      const typeIndex = legend.tokenTypes.indexOf(t.type === "method" ? "function" : t.type);
+      if (typeIndex < 0) continue;
+      const line = t.line - 1;
+      const char = t.col - 1;
+      const deltaLine = line - prevLine;
+      data.push(deltaLine, deltaLine === 0 ? char - prevChar : char, t.length, typeIndex, t.modifiers & 1 ? declarationBit : 0);
+      prevLine = line;
+      prevChar = char;
+    }
+    return new Uint32Array(data);
+  } catch {
+    return null;
+  }
+}
