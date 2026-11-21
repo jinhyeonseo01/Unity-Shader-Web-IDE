@@ -1,0 +1,583 @@
+---
+title: Shader IDE 인텔리센스·하이라이트 재구축 계획
+status: draft
+created: 2026-11-21
+scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/**, docs/**
+---
+
+# Shader IDE 인텔리센스·하이라이트 재구축 계획
+
+> 이 문서가 재구축 작업의 **유일한 기준 문서**다. 기존 `docs/specs/**` 명세는 실제 코드와 맞지 않으므로 Phase 0에서 폐기한다.
+> 참고 지침: Unity 셰이더 패키지 갱신 절차는 `docs/guides/UNITY_PACKAGE_UPDATE.md`를 따른다(현재 Unity 6000.6.8f1 / URP·Core 17.6.0).
+> 기존 구조는 파괴적으로 수정한다. 호환성 유지는 목표가 아니다.
+
+## 0. 결론 요약
+
+현재 IDE가 정의 이동·참조·타입 파악을 정확하게 할 수 없는 이유는 개별 버그가 아니라 **기반 설계** 때문이다.
+
+1. **파서가 없다.** "AST-first"라고 명세되어 있지만 실제로는 줄 단위 정규식 스캐너이고, 외부 문법 백엔드는 비어 있는 자리표시자다.
+2. **파서가 둘이다.** 생성기(`tools/generate-shader-viewer-index-v2.mjs`)와 런타임 워커(`worker/hlsl-parser*.ts`)가 각자 정규식 파서를 갖고 있다. 결과가 서로 다르고 심볼 ID 형식도 다르다.
+3. **생성기가 자기 출력을 다시 입력으로 쓴다.** 이전 생성 결과(`files/`, `domains/`)를 "bootstrap 입력"으로 읽어 새 결과와 합친다. 그래서 오래된 심볼이 줄 번호가 어긋난 채 계속 쌓인다.
+4. **타입이 문자열이다.** 타입은 `"type:" + 마지막 토큰`이고 이름이 같으면 같은 타입으로 취급한다. `real`/`half` 같은 별칭, 템플릿(`Texture2D<float4>`), 텍스처 메서드, typedef를 모델링하지 않는다.
+5. **이름 기반 후보 병합 + 휴리스틱 점수**로 정의 대상을 고른다. 스코프 해석이 아니라 "같은 이름의 심볼을 모아 순위를 매기는" 구조라 한 번에 정확한 하나를 돌려주지 못한다. 정의 결과는 최대 20개 위치를 돌려준다.
+6. **매크로를 전개하지 않는다.** URP는 선언 자체를 매크로로 한다(`TEXTURE2D(_BaseMap)`, `CBUFFER_START`, `UNITY_DOTS_INSTANCED_PROP`, `#define real half`). 전개하지 않으면 이 선언들은 인덱스에서 사라진다.
+7. **분기 판정이 매크로 값을 보지 않는다.** `#if REAL_IS_HALF`는 값이 0이어도 참이 되고, 비교식 `#if` 158개는 "모르면 참"이다. 생성 인덱스에는 분기 정보가 전혀 없다(§1.4).
+8. **메인 스레드 조정 코드가 약 9,400줄이다.** fast/precise/strict 레인, presentation epoch, background continuation 같은 복잡도가 쌓였는데, 이것은 근본 분석기가 느리고 부정확한 것을 덮기 위한 비용이다.
+
+**방향**: Node(생성기)와 브라우저(워커)가 **같은 TypeScript 분석 코어**를 공유한다. 이 코어는 토큰 기반 전처리기(매크로 전개와 원본 위치 추적 포함), 오류 허용 재귀 하강 HLSL 파서, 바인더, 타입 체커로 구성된다. 이 코어를 **"빌드 프로파일"(활성 define 집합) 단위의 결정적 분석**으로 처음부터 다시 만든다. 메인 스레드는 Monaco 어댑터 수준으로 줄인다. 학습 문서 사이트는 제거한다.
+
+---
+
+## 1. 현황 진단
+
+### 1.1 실측으로 확인한 데이터 결함 (`viewer-v2` 생성 결과, URP 17.5.0)
+
+> 패키지를 17.6.0으로 갱신하기 전(2026-11-21)에 측정한 값이다. 갱신 절차와 기록은 `docs/guides/UNITY_PACKAGE_UPDATE.md`에 있다.
+
+| 항목 | 실측 | 영향 |
+|---|---|---|
+| 전체 심볼 / 참조 | 18,275 / 61,254 | |
+| (파일, 이름, 종류)가 같은 중복 그룹 | **3,241 / 11,140 (29%)** | 정의 이동 시 후보가 여러 개 나오고, 그중 일부는 1줄 어긋난 위치다 |
+| `LitInput.hlsl` `_BaseMap_ST` | 17행과 18행에 2개. 17행은 `CBUFFER_START` 줄이다 | 잘못된 줄로 이동한다 |
+| `InitializeStandardLitSurfaceData` | 248행(실제 위치)과 252행(빈 줄)에 2개 | 같음 |
+| `_BaseMap`, `sampler_BaseMap` (`TEXTURE2D`/`SAMPLER` 매크로 선언) | **0개** | 텍스처와 샘플러는 정의 이동이 불가능하다 |
+| `Attributes` / `Varyings` 구조체 약 110개 | **필드 0개** (`float4 positionOS : POSITION;` 형태 누락) | 정점/프래그먼트 입출력 멤버의 완성·정의·hover가 되지 않는다 |
+| struct 219개에 대한 field 합계 | 258개 | 구조체 대부분이 비어 있다 |
+| `GetMainLight` 오버로드 위치 | 인덱스: 81, 89, 102, 109행 / 실제 소스: **89, 110, 117, 130행** | 인덱스가 현재 패키지 소스와 맞지 않는 오래된 데이터다(B4) |
+| 심볼의 분기 정보 | 18,275개 전부 `branchState: "unknown"`, `guardExpr: null` | 열지 않은 파일에서는 모든 분기의 정의가 항상 후보다(§1.4 V6) |
+| 생성 출력 `builds/` | 88MB 빌드 2벌이 정리되지 않고 누적 | `dist` 359MB |
+
+### 1.2 잘못된 구조 (근본 원인)
+
+| # | 문제 | 근거 |
+|---|---|---|
+| B1 | 실제 파서가 없고 줄 단위 정규식이다. 블록 스코프(`if`/`for` 내부)가 없고, 중괄호는 줄 단위로 센다 | `worker/ast/parser-backends.ts:23` (external grammar 자리표시자), `worker/hlsl-parser.ts` `scanTopLevelConstructs` |
+| B2 | 토큰 분류를 **첫 글자가 대문자인지**로 판정한다 (`type` 또는 `value` 힌트) | `worker/hlsl-parser.ts:134` |
+| B3 | 생성기와 런타임에 파서가 2벌이다. ID 형식도 다르다 (`symv2gen:kind:file:line:col:name` 대 `symv2:kind:name:file:line:col`) | `tools/generate-shader-viewer-index-v2.mjs:470-989`, `worker/hlsl-parser-shared.ts:13` |
+| B4 | 생성기가 이전 출력을 입력(bootstrap)으로 쓴다. 새 패키지 파일은 발견하지 못하고, 오래된 심볼은 지워지지 않는다 | `tools/generate-shader-viewer-index-v2.mjs:205-300, 1739-1789`. 명세 `GENERATION_SCRIPTS_SPEC.md:101`이 이를 의도된 설계로 명문화했다 |
+| B5 | 심볼 ID에 줄과 열이 들어간다. 편집하면 ID가 바뀌어 캐시, 참조 연결, 히스토리가 모두 깨진다 | `worker/hlsl-parser-shared.ts:13` |
+| B6 | 열린 파일에서는 런타임 파서 심볼과 생성 심볼이 **둘 다 보인다**. 같은 실체가 ID 2개로 중복된다 | `worker/semantic/symbol-visibility.ts:51` (현재 파일의 project 심볼도 허용) |
+| B7 | 참조 찾기는 symbolId가 정확히 같을 때만 매칭한다. 그래서 런타임 심볼에서 출발하면 생성된 프로젝트 참조와 연결되지 않는다. 결과는 400개에서 잘린다 | `worker/resolver/reference-resolver.ts:110-148` |
+| B8 | 타입 = 정규화한 문자열의 마지막 토큰이다. 같은 이름의 타입이 여러 개면 `[0]`을 임의로 고른다 | `worker/semantic/type-system.ts`, `worker/resolver/type-resolver.ts:44-67` |
+| B9 | `real*`, `min16*`, typedef, `#define` 타입 별칭, 템플릿 타입, 객체 메서드(`Sample`, `Load`, `GetDimensions`)를 모델링하지 않는다. 그래서 `typeDistance("real3","float3") = 8`(비호환)이 된다 | `worker/semantic/type-system.ts` `parseNumericType` |
+| B10 | 멤버 체인을 `split(".")`으로 나눈다. `a[i.x].b`나 `f(a.b).c`를 처리하지 못하고, 이름이 같은 struct들의 필드를 합쳐 버린다 | `worker/resolver/type-resolver.ts:112, 382-442` |
+| B11 | 정의 이동이 단일 결과를 보장하지 않는다. 이름이 같은 후보를 최대 20개 돌려준다 | `worker/resolver/definition-resolver.ts:96` |
+| B12 | 전처리기가 줄 기반이고 `defined()` 위주로만 평가한다. 산술이나 비교식은 "fail open"(참으로 간주)이고 매크로 전개도 없다 | `worker/preprocess/directive-evaluator.ts`, `PREPROCESS_TRUTH_SPEC.md` §4 |
+| B13 | include 해석기가 3벌이고 그중 하나는 점수 휴리스틱이다 (main `bootstrap.ts:183,277`, worker `interactive-query-session.ts:293`, 생성기) | |
+| B14 | 메인 스레드가 분석 준비 상태를 조정한다: precise/strict 레인, presentation epoch, 의미 요청 수명주기 등 약 **9,400줄** | `bootstrap/{precise-snapshot-sync,preprocess-*,highlight-*,interactive-*,progressive-*,strict-*,analysis-*}.ts` |
+| B15 | 요청마다 query engine과 request context를 새로 만든다 (transitive include 계산, 후보 병합). 비용이 크다 | `worker/semantic/interactive-query-session.ts`, `query-engine.ts` |
+| B16 | 시맨틱 토큰을 여러 단계의 휴리스틱(declaration, use, degraded, macro, type-fallback, binding)이 가중치로 경쟁해서 정한다. 하나의 해석 결과에서 나온 값이 아니다 | `worker/resolver/semantic-token-resolver.ts:97-288`, `semantic-tokens/model.ts` `PRECEDENCE` |
+| B17 | 명세가 코드와 다르다. "AST-first", "annotated field 지원" 등을 주장하고, 존재하지 않는 `AGENTS.md`/`AGENT_RULES.md`를 진입점으로 지정한다. `CURRENT_PLAN.md`에는 **merge conflict 마커가 15개** 커밋되어 있다 | |
+
+### 1.3 좋은 구조 (유지하거나 재사용)
+
+| 구조 | 판단 |
+|---|---|
+| 워커 격리 (Monaco는 메인 스레드, 분석은 Web Worker) | 유지. 단, 워커 하나가 모든 상태를 소유하도록 단순화한다 |
+| 요청 취소 / checkpoint (`worker/request-control.ts`, `LSCancelRequest`) | 개념은 유지하고 새 프로토콜에 맞게 재작성한다 |
+| ShaderLab 라우터: `HLSLPROGRAM`/`HLSLINCLUDE`/`CGPROGRAM` 블록 추출, host↔embedded 위치 매핑 (`worker/shaderlab-router.ts`) | 로직을 재사용한다. 새 코어에서는 "ShaderLab 파서 + 임베디드 HLSL 유닛"으로 승격한다 |
+| 주석을 같은 길이의 공백으로 치환하는 마스킹 (`semantic/text-mask.ts`) | 렉서가 대체하므로 불필요해진다 |
+| `callable-ranking-core.js` (기본 인자 arity 범위, 숫자 변환 비용) | 아이디어는 재사용한다. 단, 타입 체커의 오버로드 해석으로 다시 구현한다 |
+| 가상 워크스페이스, ZIP 가져오기/내보내기, 공유 링크, 탭/세션 저장 (`state/*`, `workspace/*`) | 유지. 분석 코어와 무관한 UI 계층이다 |
+| Reference Graph(`/ide/graph`) 렌더러 | 유지. 입력만 새 include 그래프로 바꾼다 |
+| 생성 데이터를 정적 JSON 청크로 서빙 (Cloudflare Pages) | 유지. 스키마는 v5로 새로 정의한다 |
+| i18n(ko/en/zh/ja) UI 텍스트 | 유지 |
+
+### 1.4 전처리 분기(variant) 처리 현황
+
+현재 프로젝트에는 define에 따라 활성/비활성 블록을 나누는 로직이 있다. **UI와 개념은 있지만, 정확성의 바탕과 인덱스 쪽은 사실상 없다.**
+
+| 추천 구조 요소 (§3.9) | 현재 구현 | 상태 |
+|---|---|---|
+| 프로파일 = 키워드 그룹별 선택 | 매크로 프리셋 13종(`lit-default`, `lit-lightmapped`, `lit-forwardplus` 등)과 사용자 정의 토글 (`highlight-macro-controls.ts:254`). 키워드 그룹 구조가 없고, 설정이 셰이더·Pass별이 아닌 전역 하나(localStorage) | △ |
+| 키워드 발견 | `#pragma multi_compile`/`shader_feature`, `#include_with_pragmas` 대상 수집 (`worker/macro-control-catalog.ts`). 단, 평평한 목록으로만 모은다 | △ |
+| 프로파일 단위의 정확한 분석 | `#if` 평가가 매크로 값을 무시하고, 비교식은 "모르면 참"이며, `active`/`inactive`/`unknown` 3상태가 fast/precise/strict 레인을 거쳐 시간에 따라 수렴한다 | ✗ |
+| include를 따라가는 전처리 | precise 모드에서 include된 파일의 `#define`/`#undef`가 부모 파일의 이후 줄에 반영된다 | ○ |
+| Pass 단위 번역 단위 | analysis bridge(`.hlsl` → 호스트 `.shader`)로 근사한다 | △ |
+| 인덱스 분기 합집합·비트마스크 | 없다 | ✗ |
+
+**확인한 결함**
+
+| # | 결함 | 근거 | 영향 |
+|---|---|---|---|
+| V1 | `#if` 식 안의 모든 식별자를 "정의됐으면 1, 아니면 0"으로 문자열 치환한다. **매크로 값을 보지 않는다** | `worker/preprocess/directive-evaluator.ts:126-127` | `Common.hlsl`은 `#define REAL_IS_HALF 1` 또는 `0`(135/137행)을 정의하고 `#if REAL_IS_HALF`(140, 157행)로 분기한다. 이 평가기에서는 값이 0이어도 참이다. 그래서 **`real`이 항상 `half`로 판정**된다. 데스크톱에서는 `float`(178행)여야 맞다 |
+| V2 | `==`, `>=`, `>` 같은 비교·산술식은 "모르면 참"(fail open)으로 처리한다 | `directive-evaluator.ts` `evaluateNormalizedClause` 끝의 `return true` | 셰이더 소스(17.6.0 `ShaderLibrary`/`Shaders`)에 비교식 `#if`/`#elif`가 **158개** 있다(`SHADERPASS == SHADERPASS_MOTION_VECTORS`, `MAX_LIGHTS_PER_TILE > 32`, `FXAA_GREEN_AS_LUMA == 0` 등). 전부 판정하지 않는 것과 같다 |
+| V3 | `multi_compile _ A B`의 키워드를 평평한 목록으로 모은다. 그룹 안에서 하나만 고를 수 있다는 상호 배타 관계와 `_`(전부 끔) 선택지가 사라진다 | `macro-control-catalog.ts:23-31` | 동시에 켤 수 없는 키워드를 같이 켤 수 있다 |
+| V4 | 매크로 설정이 전역 하나다. Pass마다 다른 `#define`/`#pragma`를 구분하지 않는다 | `bootstrap/highlight-macro-state.ts` | ForwardLit과 ShadowCaster의 분기 결과가 섞인다 |
+| V5 | 심볼 필터가 `inactive`만 거르고 `unknown`은 통과시킨다 | `worker/semantic/symbol-visibility.ts:16` | 판정이 안 된 분기의 정의가 후보에 섞인다 |
+| V6 | 생성 인덱스의 심볼 18,275개가 **전부 `branchState: "unknown"`, `guardExpr: null`** 이다. 생성기가 아예 `null`로 기록한다 | `tools/generate-shader-viewer-index-v2.mjs:1252` | 열지 않은 패키지 파일에서는 모든 분기의 정의가 항상 동시에 후보가 된다. 정의 이동 결과가 여러 개 나오는 원인 중 하나다 |
+
+**재사용할 것**: 프리셋 목록(URP 키워드 지식), 키워드 발견 규칙, include 순서에 따라 define을 전파한다는 개념.
+**버릴 것**: 문자열 치환 방식의 `#if` 평가기, 3상태 판정, fast/precise/strict 레인.
+
+---
+
+## 2. 목표, 비목표, 완료 기준
+
+### 2.1 목표
+- **정의로 이동**: 선언, 매크로, include, 구조체 필드, 함수 오버로드, 텍스처/샘플러, cbuffer 멤버, 매개변수, 지역 변수에 대해 **정확히 하나의 대상**을 돌려준다. 정말로 모호한 경우(전처리 분기에 따라 정의가 둘)에만 복수 결과를 돌려준다.
+- **참조 찾기**: 같은 실체의 모든 사용처를 돌려준다. 열린 파일, 워크스페이스, 패키지 전체를 포함하며 symbolId 하나로 일관되게 연결한다.
+- **타입 파악**: 모든 표현식의 타입을 계산한다. 별칭 해소, 스위즐, 멤버 체인, 템플릿, 객체 메서드, intrinsic 오버로드 반환 타입을 포함한다.
+- **하이라이트**: 렉시컬 하이라이트는 즉시 표시하고, 시맨틱 토큰과 비활성 분기는 같은 분석 결과에서 만든다.
+- 생성기와 워커는 **동일한 분석 코드**를 쓴다.
+
+### 2.2 비목표
+- 컴파일러 수준의 코드 생성이나 DXC 호환 오류 검출(진단은 해석 실패와 명백한 오류만 다룬다)
+- 학습 문서 사이트 유지
+- 스키마 v4와의 호환
+
+### 2.3 완료 기준 (측정 가능)
+| 지표 | 목표 |
+|---|---|
+| URP+Core 패키지 전체 식별자 사용처 중 정의 해석 성공률 (활성 분기 기준) | **≥ 98%** |
+| 해석 결과가 2개 이상인 비율 | **≤ 1%**이며, 전부 분기 다중 정의에 한정 |
+| 골든 케이스(§6.1) 통과 | 100% |
+| 생성 심볼 중복 (같은 파일, 이름, 종류, 분기) | **0** |
+| 정의/hover 응답 (열린 파일, 웜 캐시) | p95 < 30ms |
+| 파일 열기에서 시맨틱 토큰 표시까지 (Lit.shader 기준) | < 300ms |
+| 메인 스레드 분석 조정 코드 | 9,400줄에서 **1,000줄 이하**로 |
+
+---
+
+## 3. 목표 아키텍처
+
+### 3.1 레이어
+
+```text
+┌──────────────────────── Main thread ─────────────────────────┐
+│ Monaco 에디터 · Monarch 렉시컬 하이라이트(즉시)                 │
+│ monaco-adapter: provider ↔ LS 클라이언트 (얇은 변환만)          │
+│ UI: 탭 / 파일트리 / 워크스페이스 / 그래프 / 인덱스 / 프로파일 패널 │
+└───────────────▲───────────────────────────────┬──────────────┘
+                │ LSP 유사 프로토콜 (version 태그)  │
+┌───────────────┴──────── Analysis Worker ──────▼──────────────┐
+│ Workspace: 문서(버전) · 패키지 인덱스 · 빌드 프로파일          │
+│ Analysis cache: (fileId, contentHash, profileHash) → Unit    │
+│ Services: definition / references / hover / completion /     │
+│           signature / semanticTokens / inactiveRanges /      │
+│           diagnostics / documentSymbols / workspaceSymbols   │
+└───────────────▲──────────────────────────────────────────────┘
+                │ import (같은 코드)
+┌───────────────┴──────── analysis-core (순수 TS, DOM 없음) ─────┐
+│ 1 Lexer ─► 2 Preprocessor(매크로 전개 + origin map)             │
+│ ─► 3 Parser(오류 허용 RD, CST/AST) ─► 4 Binder(스코프·심볼)     │
+│ ─► 5 Type checker(타입·오버로드·멤버) ─► 6 Index emitter         │
+│ ShaderLab parser (Properties, Pass, Tags, 임베디드 HLSL 유닛)    │
+│ Builtins: intrinsic·객체 메서드·semantic 테이블(데이터 정의)      │
+└───────────────▲──────────────────────────────────────────────┘
+                │ import (같은 코드)
+┌───────────────┴──────── Generator (Node, tools/) ─────────────┐
+│ Packages/** 전체를 매번 처음부터 스캔해 Index v5 출력 (결정적)   │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### 3.2 핵심 설계 결정
+
+| ID | 결정 | 이유 |
+|---|---|---|
+| D1 | **분석 코어 하나**(`src/analysis-core/`, 순수 TS)를 생성기와 워커가 함께 쓴다 | B3 제거. 생성 데이터와 런타임 결과가 구조적으로 같아진다 |
+| D2 | **손으로 작성한 렉서, 전처리기, 재귀 하강 파서**. tree-sitter는 쓰지 않는다 | HLSL+URP는 매크로 전개 후에야 문법이 성립한다(`TEXTURE2D(x);`, `CBUFFER_START(x)`). tree-sitter는 매크로 전개가 불가능하고, 동봉된 `tree-sitter-hlsl-0.2.0.tgz`는 wasm 빌드가 없다(node 네이티브 prebuild만 있음). 전처리 후 토큰 스트림을 직접 파싱해야 위치 매핑을 완전히 통제할 수 있다 |
+| D3 | 전처리기는 **토큰 단위로 매크로를 전개**하고, 각 토큰의 `origin`(원본 파일·범위·매크로 전개 스택)을 보존한다 | 매크로로 만든 선언의 정의 위치는 매크로 호출 위치가 된다. `#define real half` 같은 별칭과 `#if` 산술식도 평가할 수 있다 |
+| D4 | **빌드 프로파일**: 분석은 `(파일, 활성 define 집합)`에 대해 결정적이다. 기본 프로파일은 `#pragma multi_compile`/`shader_feature`에서 각 그룹의 첫 키워드와 플랫폼 기본 define으로 만든다. UI에서 키워드를 토글하면 새 프로파일로 다시 분석한다. 인덱스는 프로파일 비트마스크로 합집합을 저장한다. 세부 설계는 §3.9 | fast/precise/strict 레인(B12, B14)을 하나의 정확한 분석으로 대체한다. "unknown" 상태가 없어진다 |
+| D5 | **안정적인 심볼 ID** = `fileId#kind:qualifiedName[(paramTypes)][@branchKey]`. 위치는 ID에 넣지 않고 속성으로 둔다 | B5 제거. 편집해도 ID가 유지되고, 생성 인덱스와 열린 문서의 ID가 같아진다(B6, B7 해결) |
+| D6 | **열린 문서가 생성 인덱스를 파일 단위로 가린다(shadowing)**. 워커는 `fileId`가 열려 있으면 그 파일의 패키지 인덱스 항목을 무시한다 | 중복 제거(B6) |
+| D7 | 타입은 **구조화된 Type 객체**다: `Scalar(base)`, `Vector(base,n)`, `Matrix(base,r,c)`, `Struct(symbolId)`, `Alias→target`, `Object(kind, templateArgs)`(Texture*, Sampler*, *Buffer<T>, RW*, ByteAddressBuffer…), `Array(elem, n)`, `Function`, `Error`. 비교와 변환 비용은 타입 체커가 계산한다 | B8, B9, B10 제거 |
+| D8 | **builtin 테이블은 데이터로 정의**한다: intrinsic(제네릭 시그니처 `T dot(vector<T,N>, vector<T,N>)`), 객체 메서드, semantic(`SV_POSITION` 등), Unity 전역 변수 | 오버로드와 반환 타입을 정확히 계산할 수 있다. 하드코딩한 휴리스틱을 제거한다 |
+| D9 | 이름 해석은 **바인더의 스코프 체인**으로 한다(블록, 함수, struct, cbuffer, 파일, include 순서, builtin). 이름 기반 후보 병합과 점수 휴리스틱은 폐기한다. 오버로드만 타입 체커가 결정한다 | B11, B15 제거 |
+| D10 | include 해석기를 하나로 만든다. `Packages/<name>/...`는 패키지 alias 맵으로 결정적으로 변환하고, 상대 경로는 Unity 규칙을 따른다. 점수 휴리스틱은 쓰지 않는다 | B13 제거 |
+| D11 | 생성기는 **매번 `Packages/**`를 처음부터 스캔**한다. 이전 출력은 절대 읽지 않는다. 출력 디렉터리는 빌드 전에 비운다 | B4 제거. 결정적이고 재현 가능하다 |
+| D12 | 시맨틱 토큰 = **해석 결과를 그대로 투영**한 것이다(각 식별자 토큰의 resolved symbol kind와 modifier). 가중치 경쟁은 폐기한다 | B16 제거 |
+| D13 | 메인 스레드는 **상태를 소유하지 않는다**. Monaco model version을 함께 보내고, 워커는 최신 버전만 처리한다. 오래된 응답은 버전 비교로 버린다 | B14 제거 |
+| D14 | 크로스 파일 참조는 **역색인**(`symbolId → occurrences[]`)으로 처리한다. 생성 시점에 전체 패키지를 계산하고, 열린/워크스페이스 문서는 런타임에 증분으로 갱신한다 | B7 제거 |
+
+### 3.3 새 디렉터리 구성 (안)
+
+```text
+src/
+  analysis-core/                 # 순수 TS. DOM·Worker·Node API 금지
+    text/        source-file.ts, line-map.ts, position.ts
+    lexer/       tokens.ts, lexer.ts
+    preprocess/  preprocessor.ts, macro-table.ts, expr-eval.ts, include-resolver.ts, origin-map.ts
+    shaderlab/   shaderlab-parser.ts, shaderlab-ast.ts   # Properties/SubShader/Pass/Tags + 임베디드 블록
+    hlsl/        parser.ts, ast.ts, recovery.ts
+    bind/        binder.ts, scope.ts, symbol.ts, symbol-id.ts
+    types/       type.ts, type-checker.ts, conversions.ts, overload.ts, swizzle.ts
+    builtins/    intrinsics.data.ts, objects.data.ts, semantics.data.ts, unity-globals.data.ts
+    profile/     build-profile.ts, keyword-discovery.ts
+    unit/        compilation-unit.ts       # 위 단계를 엮는 진입점, 캐시 키 계산
+    index/       index-model.ts, emit.ts, reverse-index.ts
+    services/    definition.ts, references.ts, hover.ts, completion.ts, signature.ts,
+                 semantic-tokens.ts, inactive-ranges.ts, diagnostics.ts, symbols.ts
+  ide/
+    worker/      analysis-worker.ts, workspace.ts, package-index-loader.ts, protocol.ts
+    monaco/      adapter.ts, monarch-hlsl.ts, monarch-shaderlab.ts, legend.ts
+    ui/ state/ workspace/ graph/   # 기존 UI 계층을 정리해 이동
+  pages/ layouts/ components/      # IDE 라우트만
+tools/
+  build-index.mjs                  # analysis-core를 import해서 Index v5 생성
+  checks/                          # 골든 / 커버리지 / 성능 테스트
+```
+
+### 3.4 Index v5 데이터 모델
+
+```text
+viewer-v5/<packageVersion>/
+  manifest.json      { schema:5, packages[], files[{fileId, path, hash, language, lineCount}],
+                       includeGraph[{from, to, line}],
+                       keywordGroups[], profiles[{bit, id, keywordSelection}], chunks{} }
+  sources/<fileKey>.txt               # 원문 (뷰어 표시용)
+  units/<fileKey>.json                # 파일별 분석 결과(생성 프로파일들의 합집합, §3.9)
+     symbols[{id, kind, name, container, typeId, range, selectionRange, branchKey, profileMask, doc}]
+     occurrences[{tokenRange, symbolId, role: decl|read|write|call|type|include, profileMask}]
+     inactiveRanges[{range, profileMask}], foldingRanges[], diagnostics[]
+  types.json                          # 사용자 정의 타입 테이블 (struct, alias, 필드 → typeId)
+  xref/<chunk>.json                   # symbolId → [fileId, range, role][] 역색인
+  search/<chunk>.json                 # 이름 prefix → symbolId (workspace symbol, 완성용)
+```
+
+- 런타임은 열린 파일의 `units/*.json`을 바로 쓰지 않고 analysis-core로 **다시 분석**한다(같은 코드라 결과가 같다). `units`는 열리지 않은 파일의 hover, 정의, 참조 응답에 쓴다.
+- 결과가 프로파일에 의존하는 파일은 기본 프로파일로 생성하고, 다른 프로파일은 런타임에서 계산한다.
+
+### 3.5 요청 흐름 (정의로 이동 예시)
+
+```text
+Monaco F12 → adapter.definition(uri, version, pos)
+  → worker: unit = cache.get(fileId, version, profile) ?? analyze()
+  → token = unit.tokenAt(pos)            # 전처리 후 토큰. origin으로 원본 위치 역매핑
+  → occ = unit.occurrenceAt(token)       # 바인더/타입체커가 이미 결정한 symbolId
+  → loc = workspace.locate(occ.symbolId) # 열린 문서 > 워크스페이스 > 패키지 units
+  → [loc]                                 # 단일 결과
+```
+
+- 매크로 전개로 생긴 토큰 위에서 정의 이동을 하면 1차로 매크로 정의(`#define`)로 이동하고, 피연산자 위치에서는 전개 결과의 심볼로 이동한다(clangd 방식).
+- 참조 찾기 = 현재 열린 문서들의 occurrence와 `xref` 역색인을 합친 뒤, 섀도잉된 파일을 제외한다.
+
+### 3.6 하이라이트 파이프라인
+
+1. **즉시**: Monarch 문법(HLSL, ShaderLab)으로 키워드, 숫자, 문자열, 주석, 전처리 지시문을 칠한다.
+2. **분석 완료 시**: `semanticTokens`(D12)와 `inactiveRanges`를 같은 `unit` 버전에서 한 번에 받아 적용한다. 버전이 다르면 버린다.
+3. 프로파일을 바꾸면 같은 경로로 다시 계산한다. 기존의 epoch, staged commit, background continuation 상태 기계는 폐기한다.
+4. 토큰 범례: `namespace?`, `type`, `struct`, `typeParameter`, `parameter`, `variable`, `property`(필드), `function`, `method`, `macro`, `keyword`, `semantic`(SV_*) + modifier `declaration`, `readonly`(const/uniform), `static`, `defaultLibrary`(builtin), `inactive`.
+
+### 3.7 빌드 프로파일 UI
+- 파일 상단 바에 현재 프로파일(활성 키워드 목록)을 표시한다.
+- `.shader` 파일: Pass 선택, 키워드 그룹별 선택(multi_compile 그룹은 하나만 선택 가능).
+- `.hlsl` 파일: 이 파일을 include하는 호스트 `.shader`/Pass를 고를 수 있다(호스트 브리지). 기본값은 include 그래프상 가장 가까운 Lit 계열 호스트다. 기존 analysis bridge 개념을 이 기능으로 단순화한다.
+
+### 3.8 알고리즘 설계
+
+**기본 관점**: HLSL은 C 계열 언어이고, Unity 컴파일도 "Pass 하나 + include 체인"을 하나의 번역 단위(TU)로 처리한다. 그래서 **C/C++ 언어 서버(clangd) 방식**이 가장 잘 맞는다. 규모는 URP+Core 셰이더 파일 294개, 심볼 약 2만 개로 크지 않다. 따라서 rust-analyzer 같은 복잡한 증분 엔진은 쓰지 않고, **"단위별 전체 재분석 + 공유 부분(preamble) 캐시"** 로 충분하다.
+
+```text
+소스 ─► ① 렉서 ─► ② 전처리(매크로 전개) ─► ③ 파서 ─► ④ 바인더 ─► ⑤ 타입 체커 ─► ⑥ 인덱스
+                         ▲ preamble 캐시                                       │
+                         └──────────── 번역 단위(TU) = Pass × 빌드 프로파일 ──────┘
+```
+
+| 단계 | 채택 알고리즘 | 이유와 세부 사항 | 참고 구현 |
+|---|---|---|---|
+| ① 렉서 | 손으로 짠 상태 기계(DFA) 스캐너 | 정규식보다 빠르고 정확하다. 토큰마다 원본 오프셋(파일 ID, 시작, 끝)을 붙여 이후 모든 위치 계산의 기준으로 쓴다 | clang Lexer |
+| ② 전처리 | **C 표준 매크로 전개 알고리즘(hide set)** | 토큰마다 "이미 전개 중인 매크로 집합(hide set)"을 들고 다녀 재귀 전개를 막는다. object/function-like 매크로, `#`/`##`, `__VA_ARGS__`를 지원한다 | Prosser 알고리즘, clang Preprocessor, mcpp |
+| ② 위치 추적 | **이중 위치(spelling / expansion)** | 토큰마다 글자가 실제로 쓰인 곳(spelling)과 매크로 호출 지점(expansion)을 둘 다 보관한다. `TEXTURE2D(_BaseMap);`이 전개되면서 만들어진 선언의 정의 위치를 매크로 호출 줄로 돌려줄 수 있다 | clang SourceLocation / SourceManager |
+| ② `#if` 평가 | **정수 상수식 평가기(precedence climbing)** | 식 토큰을 먼저 매크로 전개해 **값을 반영**한다. `defined()`와 산술·비교·논리·삼항 연산을 모두 평가하고, 정의되지 않은 식별자는 0으로 둔다(C 표준). "모르면 참"을 없앤다(V1, V2 해결) | C11 §6.10.1 |
+| ② include 최적화 | **include guard 감지**(multiple-include optimization) | 파일 전체가 `#ifndef X / #define X ... #endif`면 X를 기억해 두고, 두 번째 include부터는 파일을 열지 않는다 | clang MultipleIncludeOpt |
+| ③ 파서 | **재귀 하강 + 표현식은 Pratt 파싱** | 오류 허용이 쉽고 위치 제어가 완전하다. 셰이더 파일은 수천 줄 이하라 편집할 때마다 전체 재파싱해도 몇 ms다. 증분 파싱(red-green tree)은 쓰지 않는다 | clang Parser, TypeScript parser |
+| ③ 오류 복구 | **panic mode 동기화** | 오류가 나면 `;`, `}`, 다음 선언 키워드까지 건너뛰고 계속 진행한다. 입력 중인 코드에서도 AST가 대부분 살아남는다 | |
+| ③ 모호성 해결 | **C "lexer hack"(타입 이름 집합 조회)** | `(float3)x`가 캐스트인지 괄호식인지, `a < b > c`가 템플릿인지 비교인지는 이름이 타입인지 알아야 판단할 수 있다. 파싱하면서 typedef/struct 이름 집합을 쌓아 조회한다. 전처리된 TU는 위에서 아래로 한 번 읽으면 되므로 자연스럽다 | C 컴파일러 일반 |
+| ④ 바인더 | **단일 패스 스코프 스택**(해시맵 스택) | HLSL은 선언 후 사용(declare-before-use)이 원칙이다. TU를 위에서 아래로 한 번 순회하며 스코프(파일 → struct/cbuffer → 함수 → 블록)에 선언을 넣고 꺼낸다. 그 지점에서 보이는 선언이 결정적으로 하나다. 이름 기반 후보 병합과 점수 휴리스틱(B11, B15)을 대체한다 | |
+| ④ 이름 공간 | 일반 이름 / 멤버 이름 분리 | 멤버 이름은 타입이 정해진 뒤 ⑤에서 찾는다. 같은 이름의 함수들은 오버로드 집합으로 묶고 선택은 ⑤에서 한다 | |
+| ④ 결과물 | **occurrence 표** | 모든 식별자 토큰에 대해 `(범위, 대상 심볼 ID, 역할: 선언/읽기/쓰기/호출/타입/include)`를 기록한다. 정의 이동, 참조 찾기, 시맨틱 하이라이트가 모두 이 표 하나에서 나온다 | SCIP occurrence |
+| ⑤ 타입 표현 | **해시 콘싱(interning)** | `float3`는 프로그램 전체에서 객체 하나뿐이라 타입 비교가 포인터 비교다. struct는 이름이 아니라 **심볼 ID로 구분하는 명목 타입**이라 다른 파일의 같은 이름 struct가 섞이지 않는다(B8, B10 해결) | |
+| ⑤ 별칭 | **정규 타입(canonical) + 표기(sugar) 이중 보관** | `real3`는 표시용으로 남기고 비교는 `half3`(또는 `float3`)로 한다 | clang QualType |
+| ⑤ 타입 계산 | **AST 상향식 합성**(synthesized attribute) | 리터럴, 변수, 멤버, 스위즐, 인덱스, 호출의 타입을 자식에서 부모로 올리며 계산한다. HLSL에는 사용자 제네릭이 없어서 충분하다 | |
+| ⑤ builtin 제네릭 | **단순 단일화(unification)** | `T dot(vector<T,N>, vector<T,N>)`, `Texture2D<T>::Sample → T`처럼 템플릿 변수 T와 N만 맞추면 된다 | |
+| ⑤ 오버로드 | **C++ 변환 순위 비교**(implicit conversion sequence ranking) | 인자마다 등급을 매긴다: 정확 일치 > 승격 > 변환 > 브로드캐스트/축소. **모든 인자에서 같거나 낫고 하나 이상에서 더 나은** 후보를 고른다. 가중치 합산 방식은 결과가 우연에 좌우되므로 폐기한다. 정말 모호한 경우만 모호하다고 판정한다 | C++ [over.match.best] |
+| ⑥ 심볼 ID | **의미 기반 ID(USR 방식)** | 위치가 아니라 의미로 만든다. 예: `<URP>/ShaderLibrary/RealtimeLights.hlsl#fn:GetMainLight(float4)`. 편집해도 ID가 바뀌지 않는다(D5) | clang USR |
+| ⑥ 인덱스 구조 | **표 3개**: 심볼 표(`ID → 선언 정보`), 파일별 occurrence 표, 역참조 표(`ID → 사용처`) | occurrence 표를 시작 오프셋 기준으로 정렬해 두면 커서 위치 조회는 **이진 탐색 O(log n)** 이다. 토큰 범위끼리는 겹치지 않으므로 구간 트리는 필요 없다 | SCIP, LSIF |
+| ⑥ 저장 단위 | **파일 단위 샤드** | 인덱스를 파일별로 나눠 저장한다. 파일을 열거나 편집하면 그 샤드 하나만 교체한다. 열린 파일이 생성 인덱스를 가리는 방식이며, 중복이 구조적으로 생길 수 없다(D6) | clangd background index |
+| ⑥ 이름 검색 | 정렬된 이름 배열 + 이진 탐색(접두어). 필요하면 **trigram 역색인**(부분 문자열·퍼지) | 2만 개 규모에서는 둘 다 충분히 빠르다 | clangd dex |
+| 캐시 | **preamble 캐시** | 사용자는 거의 항상 메인 파일만 편집하고 위쪽 `#include` 줄들은 그대로다. include 앞부분까지 처리한 결과(매크로 표, 스코프, 타입)를 스냅샷으로 저장하고, 편집하면 그 뒤만 다시 분석한다. 키는 `(include 경로 내용 해시, 들어오는 define 집합)`이다 | clangd preamble |
+
+**쓰지 않는 것**
+- tree-sitter: 매크로를 전개하지 못하고, 동봉된 `tree-sitter-hlsl-0.2.0.tgz`에는 브라우저용 wasm 빌드도 없다.
+- 증분 파싱(red-green tree): 파일 크기상 이득이 없다.
+- 질의 기반 증분 계산(salsa): 이 규모에서는 과하다. preamble과 내용 해시 메모이제이션으로 충분하다.
+
+### 3.9 Variant(키워드 조합) 처리 설계
+
+셰이더 고유 문제다. 모든 `#if` 분기를 동시에 파싱하는 variability-aware 파싱(TypeChef, SuperC)은 학술적으로 존재하지만 구현 비용이 너무 크다. **채택: 프로파일 단위로 정확하게 분석하고, 인덱스에서는 합집합으로 처리한다.**
+
+**1) 프로파일 모델**
+```text
+BuildProfile {
+  id
+  hostFileId, passName          # TU 기준. .hlsl 단독이면 호스트 브리지로 선택
+  platformDefines[]             # SHADER_API_D3D11, UNITY_REVERSED_Z=1, SHADER_TARGET=45 …
+  passDefines[]                 # Pass 안의 #define, #pragma target 등
+  keywordSelection: { groupId → keyword | "_" }   # 그룹마다 정확히 하나 (V3 해결)
+}
+KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fragment, options[], sourceRange }
+```
+- 키워드 그룹은 `#pragma` 한 줄이 그룹 하나다. `_`/`__`는 "전부 끔" 선택지로 보존한다.
+- 기본 선택은 Unity 규칙을 따른다: `multi_compile`은 첫 옵션, `shader_feature`는 끔(`_`). 플랫폼 기본값은 D3D11 데스크톱이다.
+- 기존 매크로 프리셋 13종은 **"키워드 선택 프리셋"** 으로 옮긴다. 전역 설정이 아니라 셰이더·Pass별로 저장한다(V4 해결).
+
+**2) 분석 (IDE)**
+- 현재 선택된 프로파일 하나를 §3.8의 전처리기로 **정확히** 분석한다. 분기 상태는 `active`/`inactive` 두 가지뿐이다. `unknown`과 시간에 따른 수렴 단계는 없앤다(V5 해결, B14 제거).
+- 프로파일을 바꾸면 preamble 캐시 키가 바뀌므로 해당 부분만 다시 분석한다.
+
+**3) 인덱스 (생성기)**
+- 기본 프로파일과 **키워드 그룹별 단독 토글 프로파일**을 함께 분석한다. 전체 조합(2ⁿ)이 아니라 기본 프로파일에서 그룹 하나만 다른 옵션으로 바꾼 프로파일들이다. 대략 `1 + Σ(그룹별 옵션 수 − 1)`개다.
+- 프로파일마다 결과가 같은 심볼·occurrence는 하나로 합치고, **"이 결과가 나온 프로파일 집합"을 비트마스크**로 붙인다.
+  ```text
+  symbols[{ id, …, profileMask }]          # 이 정의가 존재하는 프로파일들
+  occurrences[{ range, symbolId, role, profileMask }]
+  manifest.profiles[{ bit, id, keywordSelection }]
+  ```
+- 같은 이름이 분기마다 다르게 정의된 경우(`#if REAL_IS_HALF` 아래의 `real` 등)는 분기 키로 서로 다른 심볼 ID를 갖고, 각자의 마스크를 가진다(V6 해결).
+
+**4) 소비 규칙**
+- 정의 이동: 현재 프로파일 비트가 켜진 대상만 돌려준다. 해당하는 대상이 없으면 "다른 variant에서 정의됨" 안내와 함께, 그 대상과 필요한 키워드를 보여준다.
+- hover: 현재 프로파일 결과를 보여주고, 다른 프로파일에서 결과가 다르면 함께 표시한다(예: `real3` → `half3` (모바일) / `float3` (데스크톱)).
+- 비활성 블록 표시: 현재 프로파일 기준이다. 비활성 블록 위에 hover하면 "이 블록을 켜는 키워드"를 안내한다(분기 조건식에서 역산).
+
+### 3.10 검색 노출(SEO) 설계
+
+**목표**: `GetMainLight`, `TransformObjectToHClip`, `SampleSH`, `UniversalFragmentPBR`처럼 HLSL 함수나 셰이더 파일 이름으로 구글에서 검색하면 이 사이트가 뜨게 한다. **사이트에 들어오면 어느 URL이든 IDE 화면으로 열린다**(요구사항).
+
+**1) 현재 상태 진단**
+
+| # | 현재 | 문제 |
+|---|---|---|
+| S1 | 색인 대상은 `/`(IDE)와 `/ide/files/**` 파일 페이지(manifest 기준 279개)뿐이다 | 사용자는 파일명보다 **함수명**으로 검색한다. 함수·매크로·구조체 단위 페이지가 없어서 그런 검색어에 맞는 페이지가 없다 |
+| S2 | 페이지의 H1과 설명이 `class="sr-only"` + `aria-hidden="true"` 섹션에 있다 (`src/layouts/IdeLayout.astro:473`) | 사용자에게는 안 보이고 크롤러에게만 주는 텍스트다. 숨긴 텍스트로 취급될 위험이 있고 가중치도 낮다 |
+| S3 | 소스 전문은 접힌 `<details>` 패널에 있다 (`src/components/IdeFileSourcePanel.astro`) | 색인은 되지만 페이지의 주제가 "파일 전체"라 특정 함수 검색어에 약하다 |
+| S4 | 클라이언트가 시작할 때 URL을 `/?file=<fileId>` 형태로 바꾼다 | 공유·북마크되는 URL이 쿼리 형태가 되어 canonical 경로와 어긋난다 |
+| S5 | 인덱스 데이터의 중복·누락(§1.1) | SEO 페이지의 내용 품질이 분석 정확도에 그대로 묶인다. 재구축(Phase 1~4)이 선행 조건이다 |
+| S6 | 같은 소스가 Unity 공개 GitHub 저장소에도 있다 | 원문만 보여주는 페이지는 경쟁력이 약하다. 차별점은 **해석 데이터**(타입, 오버로드, 사용처, variant 조건)다 |
+
+**2) 원칙**
+1. **모든 색인 URL은 IDE 화면이다.** 문서형 랜딩 페이지를 따로 만들지 않는다. 같은 IDE 셸이 URL에 따라 다른 파일과 심볼을 열고 있을 뿐이다.
+2. **크롤러가 보는 내용 = 사용자가 보는 내용.** 숨긴 텍스트는 쓰지 않는다. 빌드 시 IDE 셸을 정적 HTML로 미리 렌더링한다. 에디터 영역에는 하이라이트된 코드(`<pre><code>`)를, 옆 패널에는 **실제로 보이는 "심볼 정보" 패널**을 둔다. Monaco는 로드된 뒤 같은 자리를 대체한다(하이드레이션).
+3. **검색 단위는 심볼이다.** 함수 이름(오버로드 묶음), 구조체, 공개 매크로, 전역 변수마다 페이지를 만든다.
+4. **깨끗한 경로 URL을 정적으로 생성한다.** 쿼리 URL로 바꾸지 않는다(S4 해결). URL에는 줄 번호와 패키지 버전을 넣지 않는다.
+
+**3) URL 구조 (안)**
+
+| URL | 화면 | 색인 |
+|---|---|---|
+| `/` | IDE Quick Start | ○ |
+| `/symbol/GetMainLight` | 정의 파일을 열고 정의 위치로 이동. 심볼 패널 표시 | ○ (핵심) |
+| `/symbols/` | A–Z 심볼 색인 허브 (기존 Index 페이지) | ○ |
+| `/urp/ShaderLibrary/RealtimeLights.hlsl` | 파일 열기. 파일 개요 패널(포함 심볼, include 관계) | ○ |
+| `/urp/ShaderLibrary/` | 폴더 목록 허브 | ○ |
+| `/urp/ShaderLibrary/RealtimeLights.hlsl#L121` | 줄 이동 (fragment라 별도 색인 없음) | — |
+| `/ide/files/**` (기존) | 새 파일 경로로 301 리다이렉트(Cloudflare `_redirects`) | 이전 |
+
+- 이름이 여러 패키지나 파일에 있으면 한 페이지(`/symbol/<name>`)에 모든 정의를 나열한다. 검색 의도("이 이름이 뭐지")와 맞기 때문이다.
+
+**4) 심볼 페이지의 보이는 내용** (모두 Index v5 §3.4에서 그대로 생성한다)
+- H1: 심볼 이름. 종류(function/struct/macro/variable)와 패키지
+- 시그니처 목록: 오버로드별 반환 타입과 매개변수 타입, 정의 위치(파일:줄 링크)
+- variant 조건: 이 정의가 존재하는 키워드·플랫폼 조건(§3.9 `profileMask`)
+- 매크로면 전개 결과, 구조체면 필드 표(타입, semantic)
+- 사용처 상위 N개와 전체 개수(xref), 호출하는 함수 / 호출되는 함수
+- 소스의 문서 주석 자동 추출. **핵심 함수 상위 약 200개는 사람이 검수한 1~3문장 설명**을 추가한다. 이것이 가장 큰 차별점이다
+- 정의 코드: 에디터 영역에 정의 범위(함수 본문 전체)를 정적 렌더링한다
+
+**5) 메타데이터와 크롤링**
+- `title`: `GetMainLight — URP 17.6 HLSL function | <사이트명>` (60자 이내)
+- `description`: 대표 시그니처, 정의 파일, 오버로드 수, 사용처 수
+- `canonical`: 자기 경로
+- 로케일: UI 문자열만 다른 `/en/`, `/ja/`, `/zh/` 변형은 심볼·파일 페이지를 따로 색인하지 않는다. 검색어가 영어 식별자이므로 색인 언어를 하나로 정한다(§8)
+- 구조화 데이터: `SoftwareSourceCode`(programmingLanguage `HLSL`, runtimePlatform `Unity 6000.6`, license) + `BreadcrumbList`(패키지 → 폴더 → 파일 → 심볼)
+- sitemap index를 심볼·파일·폴더로 나누고, `lastmod`는 패키지 갱신일로 한다(`docs/guides/UNITY_PACKAGE_UPDATE.md` §3.6과 연계)
+- 내부 링크는 일반 `<a href>`로 만든다(정의, 사용처, 타입, 호출 관계). JavaScript 없이도 크롤러가 심볼 그래프를 따라 사이트 전체를 발견할 수 있다
+
+**6) 범위와 품질 기준**
+- 페이지 수 추정: 심볼 3~5천 + 파일 294 + 폴더. Cloudflare Pages 무료 플랜 파일 수 한도(20,000) 안에 들어가도록 Phase 4의 청크 정책과 함께 점검한다
+- thin content 방지: 사용처가 0이고 문서 주석도 없는 내부 심볼, include guard, 내부 전용 매크로는 페이지를 만들지 않는다
+
+**7) 성능 (Core Web Vitals)**
+- 첫 화면(LCP)은 SSR된 코드와 심볼 패널이다. Monaco(CDN)는 첫 렌더 후 지연 로드한다
+- Monaco 컨테이너 크기를 SSR 뷰와 같게 고정해 레이아웃 이동(CLS)을 없앤다
+- 수천 줄짜리 파일은 SSR에서 정의 주변만 렌더링하고, 전체는 Monaco 로드 후에 보여준다
+
+**8) 운영**
+- Google Search Console에 등록하고 sitemap을 제출한 뒤 색인 커버리지를 모니터링한다. Bing Webmaster / IndexNow는 선택이다
+- 패키지를 갱신하면 sitemap과 페이지를 재생성한다
+
+---
+
+## 4. 제거 대상
+
+### 4.1 명세·문서 (Phase 0에서 삭제)
+실제 코드와 맞지 않거나 재구축으로 무효가 되는 문서들이다.
+
+| 대상 | 사유 |
+|---|---|
+| `docs/specs/runtime/INTELLISENSE_V2_SPEC.md` | "AST-first", annotated field 지원 등 사실과 다르다. 재구축으로 전면 무효 |
+| `docs/specs/runtime/INTELLISENSE_RUNTIME_FLOWS.md` | 폐기되는 레인/epoch 조정 흐름을 서술한다 |
+| `docs/specs/runtime/PREPROCESS_TRUTH_SPEC.md` | 줄 기반 `defined()` 평가 모델을 서술한다. D3/D4로 대체 |
+| `docs/specs/runtime/BOOTSTRAP_SPEC.md` | 폐기되는 bootstrap 구조 |
+| `docs/specs/generation/GENERATION_SCRIPTS_SPEC.md` | 자기 출력을 입력으로 쓰는 생성(B4)을 명문화했다 |
+| `docs/specs/generation/PACKAGE_FALLBACK_POLICY.md` | `PackageLoader/` fallback 정책이다. `docs/guides/UNITY_PACKAGE_UPDATE.md`(에디터 내장 패키지에서 동기화)로 대체한다 |
+| `docs/specs/platform/DOCS_PIPELINE_SPEC.md` | 학습 문서 제거로 무효 |
+| `docs/specs/PROJECT_STRUCTURE.md`, `docs/specs/SPEC_INDEX.md` | 존재하지 않는 `AGENTS.md`를 참조한다. 구조가 바뀐다 |
+| `docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`, `docs/skills/SHADER_VIEWER_WORKFLOWS.md` | 구 파이프라인 런북 |
+| 호환 포인터: 루트 `PROJECT_STRUCTURE.md`, `tools/{GENERATION_SCRIPTS_SPEC,PACKAGE_FALLBACK_POLICY,PIPELINE,SITE_COUNTER_SPEC}.md`, `src/scripts/reference-graph/REFERENCE_GRAPH_IMPLEMENTATION.md` | 포인터 문서 |
+| 루트 에이전트 상태 파일 `CURRENT_PLAN.md`(merge conflict 마커 포함), `TODOS.md`, `CHANGELOG_AGENT.md`, `DECISIONS.md` (합계 약 430KB) | 구 구조 기준의 상태 기록. 필요하면 git 히스토리에서 볼 수 있다 |
+| `tools/reports/**` | 임시 리포트 |
+
+**유지**: `docs/specs/platform/SITE_COUNTER_SPEC.md`(카운터는 그대로 둔다). `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md`는 그래프 입력이 바뀐 뒤 갱신한다(Phase 6 전까지는 보류).
+
+### 4.2 학습 문서 사이트 (Phase 0)
+- `book/*.md`, `book/i18n/**`, `book/imported/**`, `book/public/imported/**`, `book/public/images/**`(IDE에서 쓰는지 확인 후), `book/.vitepress/**`
+- `src/pages/[...slug].astro`, `src/pages/{en,ja,zh}/[...slug].astro`
+- `src/layouts/DocsLayout.astro`, `src/layouts/HomeLayout.astro`, `src/components/{HomeEntryGateway,SidebarNav,TocPanel}.astro`
+- `src/lib/{docs,docs-localization,docs-locale-config,doc-routes,doc-routes-core,doc-source-path,localized-doc-page,markdown}.ts|mjs`, `src/scripts/docs/**`
+- `src/content.config.ts`의 `authoredDocs`/`docOverrides` 컬렉션
+- `pagefind`(postbuild), `tools/manual/**`, `tools/inline-subculture-source-links.mjs`
+- 마크다운 플러그인(remark/rehype, katex, mermaid): IDE 도움말(`ideHelpDocs`)에서 쓰는 것만 남긴다
+- 루트 로그 파일(`devserver-*`, `preview*`, `*.err/.out`, `playwright-console.log` 등)과 `tree-sitter-hlsl-0.2.0.tgz`
+
+### 4.3 분석 코드 (Phase 5에서 새 코어로 교체한 뒤 삭제)
+- `src/scripts/shader-viewer-v2/worker/**` 전체(ls-worker, precise-analysis-worker, preprocess, semantic, resolver, providers, hlsl-parser*)
+- `src/scripts/shader-viewer-v2/shared/callable-ranking-core.*`
+- main 조정 계층: `bootstrap/{precise-snapshot-sync,preprocess-*,highlight-*,interactive-*,progressive-*,strict-*,analysis-*,semantic-*,visible-convergence-stage,project-config-epoch,project-symbol-hydration-controller,settings-analysis-bridge}.ts`, `highlight-macro-controls.ts`, `symbol-index-loader*.ts`
+- `tools/generate-shader-viewer-index-v2.mjs`, `tools/verify-shader-viewer-index-v2.mjs`, `tools/_lib/{hlsl-parse,viewer-v2-*,generated-pipeline-config}.mjs`, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 `tools/checks/*`
+- `book/public/generated/**` (v4 데이터)
+
+---
+
+## 5. 단계별 작업 계획
+
+각 Phase는 독립적으로 머지할 수 있는 단위다. Phase 1~4는 기존 IDE를 그대로 둔 채 병행 개발하고, Phase 5에서 한 번에 전환한다.
+
+### Phase 0. 정리 (0.5일)
+- §4.1 명세·문서 삭제, §4.2 학습 문서 사이트 삭제
+- 루트 로그 파일 삭제, `.gitignore` 정리
+- README를 IDE 전용으로 다시 쓰고, 이 계획 문서를 기준 문서로 지정
+- **완료 기준**: `pnpm build`가 IDE 라우트만으로 통과하고, 문서 라우트는 404가 된다
+
+### Phase 1. analysis-core 기반: 렉서 + 전처리기 (4~5일)
+- `SourceFile`, `LineMap`, UTF-16 오프셋 ↔ (line, col) 변환
+- 렉서: HLSL 토큰 전체(숫자 접미사 `h/f/u/l`, 문자열, 주석 보존 옵션)
+- include 해석기(D10): 패키지 alias 맵, 상대 경로, 순환 방지
+- 전처리기(D3, §3.8 ②): hide set 매크로 전개, `#define`(object/function-like, `#`/`##`, `__VA_ARGS__`), `#undef`, `#if/#elif/#else/#endif/#ifdef/#ifndef`, `#include`, `#pragma`, `#error`. 모든 토큰에 spelling/expansion 이중 위치 부여. include guard 감지. 비활성 범위 산출
+- `#if` 정수 상수식 평가기: 매크로 값 전개 후 `defined`, 산술, 비교, 논리, 삼항 평가. 정의되지 않은 식별자는 0
+- 빌드 프로파일(D4, §3.9): `KeywordGroup` 추출(그룹 구조와 `_` 선택지 보존), Unity 기본 선택 규칙, 플랫폼 기본 define, 기존 매크로 프리셋 13종을 키워드 선택 프리셋으로 이관
+- preamble 캐시 키 계산 `(include 경로 내용 해시, 들어오는 define 집합)`
+- **완료 기준**:
+  - URP+Core 셰이더 파일 294개 전체가 기본 프로파일로 전처리 오류 없이 처리된다
+  - 비교식 `#if`/`#elif` 158개가 전부 "모르면 참" 없이 판정된다
+  - `Common.hlsl`의 `#if REAL_IS_HALF`가 데스크톱 프로파일에서 비활성, 모바일(`SHADER_API_MOBILE`) 프로파일에서 활성으로 판정된다
+  - `Lit.shader` ForwardLit 패스의 전처리 결과가 Unity가 낸 결과와 주요 지점에서 일치한다(수동 대조 20개 지점)
+
+### Phase 2. 파서 + ShaderLab (4~5일)
+- 오류 허용 재귀 하강 HLSL 파서: 선언(변수, 함수, struct, cbuffer/tbuffer, typedef, 템플릿 타입, 배열, semantic `: X`, `register()`, `packoffset()`, 속성 `[unroll]` 등), 문장, 표현식(우선순위, 캐스트, 생성자, 멤버, 인덱스, 호출, 삼항)
+- 오류 복구: `;` / `}` 단위 동기화. 부분 AST를 유지한다
+- ShaderLab 파서: Shader/Properties/SubShader/Pass/Tags/Name/블록 범위, 임베디드 HLSL 유닛(HLSLINCLUDE가 각 Pass 앞에 붙는 Unity 규칙 포함)
+- **완료 기준**: 전체 패키지 파싱 시 오류 노드 비율 < 0.5%. 파싱 실패 지점 목록을 생성해 리뷰한다
+
+### Phase 3. 바인더 + 타입 체커 + builtins (6~8일)
+- 바인더(D9): 스코프 트리(파일 → struct/cbuffer → 함수 → 블록), 선언 순서 규칙(함수는 전방 참조 허용, 값은 선언 이후만), include 순서에 따른 가시성
+- 안정 심볼 ID(D5), 분기 키(같은 이름이 서로 다른 `#if` 분기에서 정의된 경우)
+- 타입(D7), 변환 규칙, 스위즐, 멤버 체인, 템플릿 인자, 객체 메서드
+- 오버로드 해석: arity(기본 인자), 정확/승격/변환/브로드캐스트 비용
+- builtins 데이터(D8): HLSL intrinsic 전체, Texture/Sampler/Buffer 메서드, SV_* semantic, Unity 전역(`unity_ObjectToWorld` 등은 소스에서 해석되므로 진짜 builtin만)
+- **완료 기준**: §2.3 정의 해석 성공률 ≥ 98%, 모호 ≤ 1%. 골든 케이스 통과
+
+### Phase 4. 서비스 계층 + 생성기 v5 (4~5일)
+- services: definition, references, hover(타입, 시그니처, 매크로 전개 미리보기), completion(스코프와 멤버 기반), signature help, semanticTokens(D12), inactiveRanges, diagnostics(해석 실패, 중괄호, include 누락), documentSymbols, workspaceSymbols
+- 생성기 `tools/build-index.mjs`(D11): Index v5 출력, xref 역색인, 청크 분할(파일당 25MB 미만, 전체 파일 수 Cloudflare 한도 이내)
+- 생성 프로파일 집합(기본 + 그룹별 단독 토글) 분석, 결과 병합과 `profileMask` 부여(§3.9 3)
+- 파일 단위 샤드, 정렬된 occurrence 표, 이름 검색 청크(§3.8 ⑥)
+- **완료 기준**: 생성 2회 실행 시 출력 바이트가 동일하다(결정성). 중복 심볼 0. `branchState: unknown`에 해당하는 심볼 0(모든 심볼에 `profileMask` 존재)
+
+### Phase 5. 워커와 Monaco 어댑터 전환 (4~5일)
+- 새 `analysis-worker.ts`: 문서 버전 관리, unit 캐시(LRU), 패키지 인덱스 지연 로드, 섀도잉(D6), 취소
+- 새 프로토콜(LSP 유사 메서드명, 모든 요청에 `version` 포함)
+- Monaco 어댑터: provider 등록, semantic token legend, 비활성 범위 decoration, 프로파일 변경 이벤트
+- 기존 `bootstrap.ts`의 컨트롤러 그래프를 UI와 상태 계층만 남기고 재구성
+- §4.3 구 코드 삭제
+- **완료 기준**: 기존 UI 기능(탭, 워크스페이스, 공유 링크, 그래프, 인덱스 페이지)이 회귀 없이 동작한다. 메인 스레드 분석 조정 코드 ≤ 1,000줄
+
+### Phase 6. 프로파일 UI, 그래프·인덱스 재연결, 마감 (3~4일)
+- 프로파일 패널(§3.7), 호스트 브리지 선택
+- Reference Graph를 v5 `includeGraph` 입력으로 전환. 인덱스 페이지를 `search` 청크로 전환
+- 성능 측정과 튜닝, IDE 도움말 문서 갱신
+- **완료 기준**: §2.3 전 항목 충족
+
+### Phase 7. 검색 노출 (4~5일)
+- 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
+- IDE 셸 정적 렌더링: 에디터 영역 `<pre><code>`(빌드 시 하이라이트), 보이는 심볼 정보 패널, Monaco 하이드레이션
+- `sr-only` + `aria-hidden` SEO 섹션 삭제(S2)
+- 심볼 페이지, 파일 페이지, 폴더 허브, `/symbols/` A–Z 허브 생성. thin content 기준 적용
+- 메타데이터, `SoftwareSourceCode`/`BreadcrumbList` 구조화 데이터, 분할 sitemap, `/ide/files/**` → 새 경로 301 리다이렉트
+- 핵심 함수 약 200개의 설명문 작성·검수(별도 작업으로 계속 늘린다)
+- Search Console 등록, sitemap 제출
+- **완료 기준**: 페이지 HTML만으로(JavaScript 없이) H1, 시그니처, 정의 코드, 내부 링크가 보인다. Lighthouse SEO 100, LCP < 2.5s(모바일). 생성 페이지 수가 Cloudflare 한도 이내다
+
+**총 예상: 약 30~38 작업일**
+
+---
+
+## 6. 검증 전략
+
+### 6.1 골든 케이스 (Phase 3부터 CI에 포함)
+`tools/checks/golden/*.json`에 "위치 → 기대 대상"을 정의한다. 최소 다음을 포함한다.
+
+| 입력 위치 | 기대 결과 |
+|---|---|
+| `LitForwardPass.hlsl`의 `InitializeStandardLitSurfaceData(` 호출 | `LitInput.hlsl:248` 단일 |
+| `LitInput.hlsl:250`의 `_BaseMap` | `SurfaceInput.hlsl:10`의 `TEXTURE2D(_BaseMap)` 호출 위치 |
+| `TEXTURE2D_ARGS` 위 | 해당 `#define` |
+| `inputData.positionWS` | `Input.hlsl`의 `InputData.positionWS` 필드 |
+| `input.positionOS` (Attributes, `: POSITION` semantic 포함) | 해당 패스 파일의 Attributes 필드 |
+| `GetMainLight(shadowCoord)` | `RealtimeLights.hlsl:121` (인자 1개 오버로드) 단일 |
+| `DistanceAttenuation(...)` 호출 (17.6.0) | 기본 프로파일에서는 `RealtimeLights.hlsl:58`(인자 2개), `UNITY_PLATFORM_META_QUEST` 프로파일에서는 `:56`(인자 3개)으로 이동. 같은 함수의 시그니처가 variant마다 다른 사례 |
+| `real3` 변수의 hover | 프로파일에 따라 `half3`(`Common.hlsl:158` `#define real half`) 또는 `float3`(`:178`)로 해소 |
+| `_BaseMap.Sample(...)` hover | `float4 Texture2D<float4>::Sample(SamplerState, float2)` |
+| `color.rgb` 타입 | `half3` / `float3` (원 타입 기준) |
+| `#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"` | `<URP>/ShaderLibrary/Core.hlsl` |
+| 비활성 분기 안의 식별자 | 비활성 표시, 정의 이동은 해당 분기 프로파일에서만 |
+| `Common.hlsl:140`의 `#if REAL_IS_HALF` (데스크톱 프로파일) | 비활성. `real` → `float`(`Common.hlsl:178`) |
+| 같은 위치 (모바일 프로파일) | 활성. `real` → `half`(`Common.hlsl:158`) |
+| `#if (SHADERPASS == SHADERPASS_MOTION_VECTORS ...)` | Pass의 `#define SHADERPASS` 값에 따라 정확히 판정 |
+| `multi_compile _ A B` 그룹 | A와 B를 동시에 켤 수 없음. `_` 선택 시 둘 다 비활성 |
+| 다른 variant에만 있는 정의로 이동 | "다른 variant에서 정의됨" 안내와 필요한 키워드 표시 |
+
+### 6.2 커버리지 측정 도구
+`pnpm check:coverage`는 전체 패키지의 모든 식별자 occurrence를 대상으로 resolved, ambiguous, unresolved 비율을 집계하고, unresolved 상위 200개 목록을 출력한다. 각 Phase의 진척 지표로 쓴다.
+
+### 6.3 단위 테스트
+analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉서, 전처리기, 파서, 타입 체커 단위 테스트를 작성한다. 기존의 "TS를 컴파일해서 픽스처 실행" 방식은 폐기한다.
+
+### 6.4 성능
+고정 시나리오(`Lit.shader` 열기, `LitForwardPass.hlsl`에서 F12 50회, 1,000자 편집)로 p50/p95를 측정해 기록한다.
+
+---
+
+## 7. 리스크와 대응
+
+| 리스크 | 대응 |
+|---|---|
+| 매크로 전개 후 위치 매핑이 복잡하다 | origin 스택을 처음부터 토큰에 내장한다(D3). 전개 결과에서 원본 위치를 찾는 일반 함수를 Phase 1에 둔다 |
+| 프로파일에 따라 분석 결과가 갈려 사용자가 헷갈린다 | 프로파일을 항상 UI에 노출한다. 비활성 분기도 hover로 "다른 프로파일에서 정의됨"을 안내한다 |
+| 전체 패키지 분석 성능(생성 시간, 런타임 첫 분석) | include 단위 전처리 결과를 `(fileHash, 입력 define 집합)` 키로 캐시한다. 런타임은 패키지 파일을 생성 결과로 응답하고 열린 파일만 분석한다 |
+| 재작성 기간 동안 기능 공백 | Phase 1~4는 기존 IDE를 건드리지 않고 별도 디렉터리에서 진행한다. Phase 5에서 한 번에 전환한다 |
+| Cloudflare Pages 파일 수·크기 한도 | v5 청크 정책을 Phase 4에서 `check:cf-pages-limits`로 검증한다. `builds/` 누적을 금지한다(D11) |
+
+---
+
+## 8. 결정이 필요한 사항
+
+1. ~~`/ide/files/**` 검색 엔진용 소스 페이지를 유지할지 여부~~ → §3.10에 따라 새 파일 경로로 옮기고 301 리다이렉트한다
+2. IDE 도움말 문서(`ideHelpDocs`, 4개 언어)를 유지할지, 축소할지
+3. 지원할 Unity/URP 버전 범위: 현재 17.6.0(Unity 6000.6.8f1) 하나. 여러 버전을 병행할지
+4. `PackageLoader/`(1.9GB) fallback을 계속 쓸지, `Packages/`만 쓸지
+5. 워크스페이스에서 사용자가 만든 `.shader`의 기본 프로파일 규칙(첫 키워드 대 전부 비활성)
+6. 검색 색인 언어: 심볼·파일 페이지를 영어 하나로 색인할지(권장), 한국어 UI를 기본으로 둘지
+7. 라이선스: Unity 패키지 소스 전문을 공개 웹에 게시하는 것이 Unity Companion License 조건에 맞는지 확인한다(현재도 게시 중인 기존 리스크)
+8. 사이트 이름과 도메인 브랜딩(`title` 접미사, 구조화 데이터의 publisher)
