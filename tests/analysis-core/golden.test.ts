@@ -3,10 +3,64 @@
 // type checker. Line numbers refer to Unity 6000.6.8f1 / URP·Core 17.6.0.
 
 import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { SourceFile } from "../../src/analysis-core/text/source-file";
+import { createIncludeResolver } from "../../src/analysis-core/preprocess/include-resolver";
+import { preprocessUnityPass } from "../../src/analysis-core/unit/unity-pass-unit";
+import { parseHlsl } from "../../src/analysis-core/hlsl/parser";
+import { bindUnit, tokenLocation } from "../../src/analysis-core/bind/binder";
+
+const DIRS: Record<string, string> = {
+  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
+  "<URP>": "Packages/com.unity.render-pipelines.universal",
+  "<CORE>": "Packages/com.unity.render-pipelines.core",
+};
+const files = new Map<string, SourceFile | null>();
+const load = (id: string): SourceFile | null => {
+  if (files.has(id)) return files.get(id)!;
+  const alias = Object.keys(DIRS).find((a) => id.startsWith(`${a}/`));
+  const abs = alias ? path.join(process.cwd(), DIRS[alias], id.slice(alias.length + 1)) : "";
+  const file = alias && fs.existsSync(abs) ? new SourceFile(id, fs.readFileSync(abs, "utf8")) : null;
+  files.set(id, file);
+  return file;
+};
+
+// Lit ForwardLit, d3d, fragment, default profile: preprocess + parse + bind.
+const litForward = (() => {
+  const unit = preprocessUnityPass({
+    file: load("<URP>/Shaders/Lit.shader")!, subShaderIndex: 0, passIndex: 0, platform: "d3d", stage: "fragment", keywords: [],
+    resolveInclude: createIncludeResolver({ exists: (id) => load(id) !== null }), loadFile: load,
+  })!;
+  const ast = parseHlsl(unit.result.tokens);
+  const bound = bindUnit(ast, unit.result.tokens);
+  return { tokens: unit.result.tokens, bound };
+})();
+
+// Go-to-definition at the first identifier `name` spelled on `fileId:line`.
+function definitionAt(fileId: string, line: number, name: string): string | null {
+  const { tokens, bound } = litForward;
+  const occurrence = bound.occurrences.find((o) => {
+    const t = tokens[o.token];
+    return o.role !== "decl" && t.text === name && t.fileId === fileId && load(fileId)!.lineOf(t.start) === line;
+  });
+  if (!occurrence) return null;
+  const symbol = bound.symbols.get(occurrence.symbolId)!;
+  return `${symbol.location.fileId}:${load(symbol.location.fileId)!.lineOf(symbol.location.start)}`;
+}
+
+test("golden: function call -> definition (InitializeStandardLitSurfaceData)", () => {
+  const callLine = load("<URP>/Shaders/LitForwardPass.hlsl")!.text.split(/\n/).findIndex((l) => l.includes("InitializeStandardLitSurfaceData(")) + 1;
+  assert.equal(definitionAt("<URP>/Shaders/LitForwardPass.hlsl", callLine, "InitializeStandardLitSurfaceData"), "<URP>/Shaders/LitInput.hlsl:248");
+});
+
+test("golden: texture declared by macro (_BaseMap -> TEXTURE2D(_BaseMap))", () => {
+  assert.equal(definitionAt("<URP>/Shaders/LitInput.hlsl", 250, "_BaseMap"), "<URP>/ShaderLibrary/SurfaceInput.hlsl:10");
+  void tokenLocation;
+});
 
 const GOLDEN: Array<{ name: string; input: string; expected: string }> = [
-  { name: "function call -> definition", input: "LitForwardPass.hlsl: InitializeStandardLitSurfaceData(", expected: "<URP>/Shaders/LitInput.hlsl:248 (single)" },
-  { name: "texture declared by macro", input: "LitInput.hlsl:250 _BaseMap", expected: "<URP>/ShaderLibrary/SurfaceInput.hlsl:10 TEXTURE2D(_BaseMap) invocation" },
   { name: "macro name", input: "TEXTURE2D_ARGS", expected: "its #define" },
   { name: "struct field", input: "inputData.positionWS", expected: "<URP>/ShaderLibrary/Input.hlsl InputData.positionWS" },
   { name: "semantic field", input: "input.positionOS (Attributes, : POSITION)", expected: "the pass file's Attributes field" },
