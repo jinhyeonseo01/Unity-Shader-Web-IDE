@@ -124,7 +124,6 @@ const ogLocaleAlternates = !indexable || isShaderFileSeoRoute
 const seoRobots = indexable
   ? "index,follow,max-image-preview:large"
   : "noindex,follow,max-image-preview:large";
-const pagefindIgnoreAll = !isShaderFileSeoRoute;
 const noscriptText = getIdeNoscriptText(locale);
 const noscriptPages: IdeWorkbenchPage[] = ["code", "edit", "index", "graph", "docs"];
 const noscriptRoutes: Array<{ href: string; label: string }> = [
@@ -460,7 +459,6 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       "shader-viewer-ide-page",
       shaderFileSeo && "shader-viewer-ide-page--source-route",
     ]}
-    data-pagefind-ignore={pagefindIgnoreAll ? "all" : undefined}
   >
     <a
       href="#ide-app-root"

@@ -1,6 +1,6 @@
 ---
 title: Shader IDE 인텔리센스·하이라이트 재구축 계획
-status: draft
+status: in-progress
 created: 2026-11-21
 scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/**, docs/**
 ---
@@ -10,6 +10,7 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 > 이 문서가 재구축 작업의 **유일한 기준 문서**다. 기존 `docs/specs/**` 명세는 실제 코드와 맞지 않으므로 Phase 0에서 폐기한다.
 > 참고 지침: Unity 셰이더 패키지 갱신 절차는 `docs/guides/UNITY_PACKAGE_UPDATE.md`를 따른다(현재 Unity 6000.6.8f1 / URP·Core 17.6.0).
 > 기존 구조는 파괴적으로 수정한다. 호환성 유지는 목표가 아니다.
+> **진행 현황은 §9 체크리스트에 커밋 단위로 기록한다.**
 
 ## 0. 결론 요약
 
@@ -660,3 +661,42 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 6. 검색 색인 언어: 심볼·파일 페이지를 영어 하나로 색인할지(권장), 한국어 UI를 기본으로 둘지
 7. 라이선스: Unity 패키지 소스 전문을 공개 웹에 게시하는 것이 Unity Companion License 조건에 맞는지 확인한다(현재도 게시 중인 기존 리스크)
 8. 사이트 이름과 도메인 브랜딩(`title` 접미사, 구조화 데이터의 publisher)
+
+---
+
+## 9. 진행 현황
+
+작업 브랜치: `ide-rebuild/unity-6.6-packages`. 항목을 끝낼 때마다 체크하고 커밋 해시를 적는다.
+
+### 준비
+- [x] 재구축 계획 작성 — `aa9799f3`
+- [x] 완료 조건 체계와 Phase 0.5 추가 — `584e107b`
+- [x] Unity 셰이더 패키지 동기화 스크립트와 갱신 절차 — `8cda792f`
+- [x] Unity 6000.6.8f1 / URP·Core 17.6.0으로 패키지 갱신 — `3a3cd7e9`, 생성 데이터 `9fa4eafc`
+
+### Phase 0. 정리
+- [x] §4.1 명세·문서 삭제 (`docs/specs/**` 중 카운터·그래프 명세 제외, 런북, 호환 포인터, 루트 에이전트 상태 파일, `tools/reports`)
+- [x] §4.2 학습 문서 사이트 삭제 (`book/*.md`, `book/i18n`, `book/imported`, `book/.vitepress`, `book/public/imported`, 홈 갤러리 이미지, 문서 라우트·레이아웃·컴포넌트·라이브러리, `tools/manual`, `tools/inline-subculture-source-links.mjs`, `tree-sitter-hlsl-0.2.0.tgz`)
+- [x] content collection에서 `authoredDocs`/`docOverrides` 제거, pagefind 제거(`postbuild`, 의존성, HTML 속성, SEO 검사)
+- [x] 루트 로그 파일 삭제, `.gitignore` 정리
+- [x] README를 IDE 전용으로 재작성
+- [x] 완료 기준 확인: `pnpm build` 통과(305 페이지), 문서 라우트 없음, `pnpm check` 0 errors, `check:seo-indexability`·`check:ide-layout`·`check:cf-pages-limits`·`check:runtime` 통과
+- 남겨 둔 것: 마크다운 플러그인과 공용 라이브러리 3개(`doc-routes-core.mjs`, `doc-source-path.mjs`, `docs-locale-config.mjs`)는 IDE 도움말 렌더링과 SEO 라우트 정책이 쓰므로 Phase 7에서 정리한다
+
+### Phase 0.5. 정답 기준 추출과 기준선 측정
+- [ ] Unity 전처리 출력 추출
+- [ ] DXC AST 추출
+- [ ] `check:oracle` 비교 도구
+- [ ] `check:perf` 측정 도구
+- [ ] `thresholds.json`
+- [ ] 현재 시스템 기준선 측정과 기록
+
+### Phase 1~7
+- [ ] Phase 1. 렉서 + 전처리기
+- [ ] Phase 2. 파서 + ShaderLab
+- [ ] Phase 3. 바인더 + 타입 체커 + builtins
+- [ ] Phase 4. 서비스 계층 + 생성기 v5
+- [ ] Phase 5. 워커와 Monaco 어댑터 전환
+- [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
+- [ ] Phase 7. 검색 노출
+

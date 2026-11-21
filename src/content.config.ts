@@ -1,28 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
-const authoredDocs = defineCollection({
-  loader: glob({
-    base: "./book",
-    pattern: ["**/*.{md,mdx}", "!generated/**", "!i18n/**"],
-  }),
-  schema: z.object({
-    title: z.string().optional(),
-    description: z.string().optional(),
-  }),
-});
-
-const docOverrides = defineCollection({
-  loader: glob({
-    base: "./book/i18n",
-    pattern: "**/*.{md,mdx}",
-  }),
-  schema: z.object({
-    title: z.string().optional(),
-    description: z.string().optional(),
-  }),
-});
-
 const ideHelpDocs = defineCollection({
   loader: glob({
     base: "./src/scripts/shader-viewer-v2/docs/content",
@@ -42,7 +20,5 @@ const ideHelpDocs = defineCollection({
 });
 
 export const collections = {
-  authoredDocs,
-  docOverrides,
   ideHelpDocs,
 };

@@ -16,7 +16,6 @@ import { toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");
-const pagefindRoot = path.join(distRoot, "pagefind");
 const publicSurfaceFiles = [
   path.join(repoRoot, "README.md"),
 ];
@@ -161,7 +160,7 @@ function builtHtmlPathToRoutePath(htmlPath) {
 function collectBuiltHtmlRoutePaths() {
   return collectFiles(
     distRoot,
-    (filePath) => filePath.endsWith(".html") && !path.relative(distRoot, filePath).replace(/\\/g, "/").startsWith("pagefind/"),
+    (filePath) => filePath.endsWith(".html"),
   )
     .map((filePath) => builtHtmlPathToRoutePath(filePath))
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
@@ -215,14 +214,6 @@ function readAlternateLinks(htmlSource) {
     links.push({ hreflang, href });
   }
   return links;
-}
-
-function hasPagefindBodyMarker(htmlSource) {
-  return /data-pagefind-body(?:=(?:""|"true"|true))?/i.test(htmlSource);
-}
-
-function hasPagefindIgnoreAll(htmlSource) {
-  return /data-pagefind-ignore=["']all["']/i.test(htmlSource);
 }
 
 function readTitleText(htmlSource) {
@@ -553,7 +544,6 @@ function checkNoTranslationPlaceholders(pathname, htmlSource, errors) {
 }
 
 function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options = {}) {
-  const expectPagefindIgnoreAll = options.expectPagefindIgnoreAll !== false;
   if (!htmlSource.includes("data-ide-seo-shell")) {
     errors.push(`missing IDE SEO shell marker: ${pathname}`);
   }
@@ -569,9 +559,6 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options =
     }
   } else if (!hasJsonLdType(htmlSource, "WebPage")) {
     errors.push(`missing WebPage structured data on IDE utility route: ${pathname}`);
-  }
-  if (expectPagefindIgnoreAll && !hasPagefindIgnoreAll(htmlSource)) {
-    errors.push(`IDE route must opt out of pagefind indexing: ${pathname}`);
   }
   const h1Count = countTagOccurrences(htmlSource, "h1");
   if (h1Count !== 1) {
@@ -613,18 +600,12 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options =
 }
 
 function checkIdeFileSeoShell(pathname, htmlSource, errors) {
-  checkIdeSeoShell(pathname, htmlSource, "code", errors, { expectPagefindIgnoreAll: false });
+  checkIdeSeoShell(pathname, htmlSource, "code", errors);
   if (!htmlSource.includes("data-ide-file-source-index")) {
     errors.push(`missing crawlable IDE file source section: ${pathname}`);
   }
   if (!htmlSource.includes("data-ide-file-source-code")) {
     errors.push(`missing crawlable IDE file code block: ${pathname}`);
-  }
-  if (!hasPagefindBodyMarker(htmlSource)) {
-    errors.push(`IDE file route source section must be the Pagefind body: ${pathname}`);
-  }
-  if (hasPagefindIgnoreAll(htmlSource)) {
-    errors.push(`IDE file route must not opt out of Pagefind indexing: ${pathname}`);
   }
   if (!/data-initial-auto-open=["']true["']/i.test(htmlSource)) {
     errors.push(`IDE file route must auto-open its file tab: ${pathname}`);
@@ -694,12 +675,6 @@ function collectHrefValues(htmlSource) {
 function checkIdeFileIndexPage(pathname, htmlSource, expectedIdeFileRoutePaths, errors) {
   if (!htmlSource.includes("data-ide-file-index")) {
     errors.push(`missing IDE file index marker: ${pathname}`);
-  }
-  if (!htmlSource.includes("data-pagefind-body")) {
-    errors.push(`IDE file index route must be the Pagefind body: ${pathname}`);
-  }
-  if (hasPagefindIgnoreAll(htmlSource)) {
-    errors.push(`IDE file index route must not opt out of Pagefind indexing: ${pathname}`);
   }
   if (!hasJsonLdType(htmlSource, "CollectionPage")) {
     errors.push(`missing CollectionPage structured data on IDE file index route: ${pathname}`);
@@ -860,14 +835,6 @@ function main() {
   const sitemapEntries = collectSitemapEntries();
   const sitemapUrls = sitemapEntries.map((entry) => entry.url);
   const sitemapEntryByUrl = new Map(sitemapEntries.map((entry) => [entry.url, entry]));
-  if (!pathExists(pagefindRoot)) {
-    errors.push("pagefind output is missing. Run `pnpm build` and ensure postbuild indexing succeeds.");
-  } else {
-    const pagefindEntries = fs.readdirSync(pagefindRoot);
-    if (pagefindEntries.length === 0) {
-      errors.push("pagefind output directory is empty.");
-    }
-  }
 
   const notFoundPath = path.join(distRoot, "404.html");
   if (!pathExists(notFoundPath)) {
@@ -985,24 +952,8 @@ function main() {
       checkIdeFileIndexPage(url.pathname, htmlSource, expectedIdeFileRoutePaths, errors);
     }
 
-    if (policy.kind === "doc") {
-      checkDocsLayoutSeoShell(url.pathname, htmlSource, policy.locale, errors);
-      if (!hasPagefindBodyMarker(htmlSource)) {
-        errors.push(`indexable docs/home route is missing pagefind body marker: ${url.pathname}`);
-      }
-      if (hasPagefindIgnoreAll(htmlSource)) {
-        errors.push(`indexable docs/home route incorrectly opts out of pagefind: ${url.pathname}`);
-      }
-    }
-
     if (policy.kind === "home") {
       checkHomeLayoutSeoShell(url.pathname, htmlSource, policy.locale, errors);
-      if (!hasPagefindBodyMarker(htmlSource)) {
-        errors.push(`indexable docs/home route is missing pagefind body marker: ${url.pathname}`);
-      }
-      if (hasPagefindIgnoreAll(htmlSource)) {
-        errors.push(`indexable docs/home route incorrectly opts out of pagefind: ${url.pathname}`);
-      }
     }
 
     if (policy.kind === "home") {
@@ -1035,10 +986,6 @@ function main() {
       if (!pathExists(htmlPath)) {
         errors.push(`missing built HTML for IDE route: ${normalizeExactRoutePath(routePath)} -> ${formatFilePath(htmlPath)}`);
         continue;
-      }
-      const htmlSource = fs.readFileSync(htmlPath, "utf8");
-      if (!hasPagefindIgnoreAll(htmlSource)) {
-        errors.push(`IDE route must opt out of pagefind indexing: ${normalizeExactRoutePath(routePath)}`);
       }
     }
   }
@@ -1076,9 +1023,6 @@ function main() {
           }
         }
       }
-    }
-    if (!hasPagefindIgnoreAll(htmlSource)) {
-      errors.push(`support route must opt out of pagefind indexing: ${exactPath}`);
     }
     if (
       hasJsonLdType(htmlSource, "WebSite") ||
