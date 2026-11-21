@@ -730,33 +730,16 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [ ] Granite `TextureStack.hlsl`의 템플릿 `>` 처리(소수), SMAA는 문맥 `#error`로 정상 중단
 - [ ] 완전한 ShaderLab 파서(Properties, Tags, render state)
 
-### 다음 작업 (2026-11-21 세션 종료 시점 인수인계)
-- 현재 상태: Phase 0, 0.5, 1 완료. Phase 2는 HLSL 파서 완료(완전한 문맥에서 건너뛴 토큰 0.028%), ShaderLab 전체 파서는 남음. 기존 v2 IDE는 그대로 동작한다(새 코어는 아직 IDE에 연결되지 않음)
-- 바로 할 일: **Phase 3 마무리**(표본 수동 검토, 남은 골든 케이스, 호스트 브리지) 뒤 **Phase 4 서비스 계층 + 생성기 v5**
-  1. `src/analysis-core/bind/`: 단일 패스 스코프 스택(파일 → struct/cbuffer → 함수 → 블록), 선언 후 사용 규칙(함수는 전방 참조 허용), 심볼 ID(D5) `fileId#kind:name(paramTypes)`
-  2. occurrence 표: 식별자 토큰마다 `(토큰 인덱스, symbolId, 역할)`. 위치는 토큰의 spelling/expansion으로 계산(매크로 전개로 생긴 선언은 호출 위치)
-  3. 매크로 정의·사용(`macroDefinitions`/`macroUses`)을 같은 occurrence 표에 합친다
-  4. 골든 케이스(§6.1) 17개를 `tests/analysis-core/golden.test.ts`에 `todo` 테스트로 등록해 두었다. 하나씩 실제 검증으로 바꾸며 진행한다
-- 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`
-- 참고: 단독 헤더는 include한 쪽 매크로가 없어 해석이 깨진다. 바인더 단계에서 "헤더를 include하는 Pass 단위 중 하나를 문맥으로 선택"하는 호스트 브리지 기본 규칙이 필요하다(§3.7)
-
-### Phase 3. 바인더 + 타입 체커 + builtins
-- [x] 바인더 1단계(`src/analysis-core/bind/binder.ts`): 단일 패스 스코프 스택(파일 → 함수 → 블록), 값은 선언 후에만 보임, 함수는 뒤에 정의돼도 호출 해석, cbuffer 멤버는 전역, struct 필드·메서드, 심볼 ID(`fileId#kind:name(paramTypes)`, 다른 `#if` 분기의 같은 이름은 `~2`), occurrence 표(decl/read/write/call/type), 선언 위치는 expansion 위치(매크로로 만든 선언은 호출 줄)
-- [x] 골든 케이스 2개 통과(나머지 15개 `todo`): `InitializeStandardLitSurfaceData` 호출 → `LitInput.hlsl:248` 단일, `_BaseMap` → `SurfaceInput.hlsl:10`(`TEXTURE2D(_BaseMap)`). 기존 IDE에서는 각각 중복·한 줄 어긋남, 심볼 없음이었다
-- [x] 매크로 심볼·occurrence(`bindMacros`): 매크로 이름은 전처리에서 사라지므로 출력 토큰 대신 원본 위치로 기록(decl/use/condition). 골든 케이스 "매크로 이름 → `#define`"(`LitInput.hlsl:250`의 `TEXTURE2D_ARGS`) 통과 — 골든 3개 통과, 14개 `todo`
-- [x] 타입 모델(`types/type.ts`): interning(같은 타입 = 같은 객체), scalar/vector/matrix/struct(심볼 ID 기준 명목 타입)/object(템플릿 인자)/array, 변환 등급(정확 < 승격 < 변환 < 확장 < 축소), 공통 타입
-- [x] builtins(`types/builtins.ts`): intrinsic 반환 타입 규칙(성분별, `dot`/`length`, `mul` 행렬 규칙, `asuint` 등), 텍스처·버퍼 메서드, 인덱스, 스위즐(`xyzw`/`rgba`/행렬 `_m00`)
-- [x] 바인더에 타입 검사 통합: 심볼 타입, struct 필드·메서드 바인딩, 멤버 체인, C++식 오버로드 선택(모든 인자에서 같거나 낫고 하나에서 더 나은 후보), 토큰별 타입(hover용), 호출 해석 기록
-- [x] Unity 키워드 상수: 선언됐지만 켜지지 않은 모든 키워드에 `static const int KEYWORD = 0;`(실측: Lit ForwardLit 기본 77개, 키워드 하나 켜면 76개), `dynamic_branch`는 켜지면 1
-- [x] `Runtime/` 셰이더 파일 동기화(core 150개 + URP 17개, C# 제외): URP가 include하는 `Blit.hlsl`, LensFlare, FSR, HDR 출력 정의
-- [x] 골든 케이스 추가 통과(합계 9개 통과, 8개 `todo`): struct 필드(`inputData.positionWS` → `Input.hlsl:45`), semantic 필드(`input.positionOS` → `LitForwardPass.hlsl:23`), 오버로드 3곳(`GetMainLight()` → `:100`, 인자 3개 → `:128`, `InputData` 판 → `:141`), 스위즐(`albedoAlpha.a` = `half`), 객체 메서드(`SAMPLE_TEXTURE2D` → 17.6은 `SampleBias`, `float4`), `real3`(데스크톱 `float3`, 모바일 `min16float3`: `REAL_IS_HALF`이면 `half`가 `min16float`로 정의됨)
-- [x] 전체 해석 측정(`check:core-preprocess`의 `[bind]`): Pass 단위 299개, 식별자 참조 172만 개 중 미해석 **0.007%**, 호출 39.5만 개 중 미해석 **0.014%**, 모호 **0.166%**. 남은 미해석은 SpeedTree 바람 함수, 내장 `CGIncludes`(`UnityCG.cginc`) 의존 셰이더
-- [x] 골든 케이스 추가 통과(합계 14개 통과, 1개 `todo`): include 리터럴(`LitForwardPass.hlsl:5` → `Lighting.hlsl`), `REAL_IS_HALF` 분기(데스크톱 비활성/모바일 활성), 값 비교 `#if`(`Input.hlsl:29` `MAX_VISIBLE_LIGHTS <= 16`, 데스크톱 256/모바일 32), 비활성 분기 + variant별 오버로드(`DistanceAttenuation`: 기본 `:58`, `UNITY_PLATFORM_META_QUEST` `:56`), 키워드 그룹 배타성(실제 Lit pragma). 남은 `todo` "다른 variant 안내"는 서비스 계층(Phase 4)
-- [x] Pass 단위에 `extraDefines`(추가 플랫폼 매크로) 입력
-- [x] 표본 검토표 생성기(`pnpm review:sample`, 시드 고정): `docs/reviews/definition-sample-2026-11-21.md` — 기준 셰이더 5개 첫 Pass의 식별자 사용 41,123개 중 200개, 정의 이동 결과와 hover 타입 포함. 미해석 0행
-- [ ] **수동 검토 대기**: 검토표의 "판정" 열을 채우고 집계를 여기에 기록(사람 검토 — §2.3.1 원칙 3)
-- [x] 호스트 브리지(`unit/host-bridge.ts`): 모든 Pass 단위의 include 목록으로 "헤더 → 그 헤더를 include하는 Pass" 색인을 만들고 기본 호스트를 고른다(Lit ForwardLit 우선 → Forward 계열 → 가장 작은 단위). `pnpm check:host-bridge`: 헤더 320개 중 194개에 호스트가 있고, 그 헤더들의 미해석 식별자가 단독 **8.96%** → 호스트 문맥 **0.098%**. 호스트가 없는 126개는 기본 d3d 프로파일에서 어떤 Pass도 include하지 않는 파일(compute, `Runtime` 유틸 등)
-- [ ] 에디터 내장 `CGIncludes` 동기화 여부 결정(Terrain 등 일부 셰이더가 `UnityCG.cginc`에 의존)
+### 다음 작업 (인수인계, 2026-11-21 갱신)
+- 현재 상태: Phase 0~3 완료(수동 검토 대기 제외), Phase 4 대부분 완료(서비스·생성기 v5·색인 클라이언트·시맨틱 토큰), **Phase 5 1단계 연결 완료** — 패키지(읽기 전용) 파일의 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 IDE가 v5 색인에서 답한다. 워크스페이스(편집) 파일은 아직 기존 v2 워커
+- 확인 명령: `pnpm test:core`(42개), `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
+- 사람 할 일: `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
+- 다음 순서 제안
+  1. IDE 파일 목록을 v5 manifest로 전환(현재 v4 manifest라 17.6 신규 파일 15개가 목록에 없다)
+  2. 워크스페이스 파일용 새 분석 워커(analysis-core를 워커에서 실행, `UnitServices` 사용)
+  3. 기존 v2 워커·조정 코드 삭제(§4.3), completion·signature help 새 구현
+  4. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI(Phase 6)
+  5. 검색 노출(Phase 7)
 
 ### Phase 6~7
 
