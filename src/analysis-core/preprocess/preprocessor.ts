@@ -1,0 +1,681 @@
+// Token-level C/HLSL preprocessor.
+//
+// - Macro expansion uses the standard hide-set algorithm (Prosser), so
+//   recursive macros terminate and function-like macros receive fully expanded
+//   arguments (except next to # / ##).
+// - Every output token keeps its spelling location (where its characters are
+//   written) and its expansion location (outermost macro invocation in real
+//   source), clang-style.
+// - #if / #elif are evaluated as integer constant expressions with macro values
+//   (expr-eval.ts); nothing "fails open".
+// - Conditional state is exact per translation unit: there is no "unknown".
+
+import { lex } from "../lexer/lexer";
+import type { Token } from "../lexer/tokens";
+import { SourceFile } from "../text/source-file";
+import { evaluateExpression } from "./expr-eval";
+
+export type Location = { fileId: string; start: number; end: number };
+
+export type PPToken = Token & {
+  hideSet: ReadonlySet<string> | null;
+  expansion: Location | null; // outermost macro invocation in real source, if any
+};
+
+export type MacroDefinition = {
+  name: string;
+  params: string[] | null; // null for object-like macros
+  variadic: boolean;
+  body: PPToken[];
+  location: Location; // the macro name in its #define (or "<predefined>")
+  predefined: boolean;
+};
+
+export type MacroUse = { name: string; location: Location; definition: MacroDefinition | null; inDirective: boolean };
+
+export type IncludeRecord = {
+  fromFileId: string;
+  line: number;
+  literal: string;
+  angled: boolean;
+  targetFileId: string | null;
+  skippedByGuard: boolean;
+};
+
+export type PragmaRecord = { fileId: string; line: number; text: string };
+
+export type PPDiagnostic = { fileId: string; start: number; end: number; severity: "error" | "warning"; message: string };
+
+export type Segment = { file: SourceFile; start?: number; end?: number };
+
+export type PreprocessInput = {
+  segments: Segment[]; // translation unit pieces in order
+  predefined?: Record<string, string>; // name -> replacement text ("" for empty)
+  resolveInclude: (literal: string, fromFileId: string, angled: boolean) => string | null;
+  loadFile: (fileId: string) => SourceFile | null;
+  maxIncludeDepth?: number;
+};
+
+export type LineRange = { startLine: number; endLine: number };
+
+export type PreprocessResult = {
+  tokens: PPToken[];
+  files: Map<string, SourceFile>;
+  evidenceLines: Map<string, Set<number>>; // lines that produced output tokens
+  inactiveRanges: Map<string, LineRange[]>; // lines inside skipped conditional branches
+  includes: IncludeRecord[];
+  macroDefinitions: MacroDefinition[];
+  macroUses: MacroUse[];
+  pragmas: PragmaRecord[];
+  diagnostics: PPDiagnostic[];
+  finalMacros: Map<string, MacroDefinition>;
+};
+
+const PREDEFINED_FILE = "<predefined>";
+
+type Frame = {
+  parentActive: boolean;
+  active: boolean;
+  taken: boolean; // some branch of this #if chain has been taken
+  sawElse: boolean;
+};
+
+type Context = {
+  file: SourceFile;
+  tokens: Token[];
+  index: number;
+  frames: Frame[];
+  skipStartLine: number | null;
+  // include-guard detection: "start" -> "open" (#ifndef X first) -> "closed" (matching #endif last)
+  guardState: "start" | "open" | "closed" | "invalid";
+  guardName: string | null;
+};
+
+function toPP(token: Token): PPToken {
+  return { ...token, hideSet: null, expansion: null };
+}
+
+function withHideSet(token: PPToken, hideSet: ReadonlySet<string>, expansion: Location | null): PPToken {
+  return { ...token, hideSet, expansion };
+}
+
+function unionSets(a: ReadonlySet<string> | null, b: ReadonlySet<string> | null): ReadonlySet<string> {
+  if (!a || a.size === 0) return b ?? new Set();
+  if (!b || b.size === 0) return a;
+  const out = new Set(a);
+  for (const v of b) out.add(v);
+  return out;
+}
+
+function intersectSets(a: ReadonlySet<string> | null, b: ReadonlySet<string> | null): Set<string> {
+  const out = new Set<string>();
+  if (!a || !b) return out;
+  for (const v of a) if (b.has(v)) out.add(v);
+  return out;
+}
+
+function stringize(tokens: PPToken[]): string {
+  let out = "";
+  tokens.forEach((t, i) => {
+    if (i > 0 && t.leadingSpace) out += " ";
+    out += t.text;
+  });
+  return `"${out.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+export function preprocess(input: PreprocessInput): PreprocessResult {
+  const maxDepth = input.maxIncludeDepth ?? 200;
+  const macros = new Map<string, MacroDefinition>();
+  const result: PreprocessResult = {
+    tokens: [],
+    files: new Map(),
+    evidenceLines: new Map(),
+    inactiveRanges: new Map(),
+    includes: [],
+    macroDefinitions: [],
+    macroUses: [],
+    pragmas: [],
+    diagnostics: [],
+    finalMacros: macros,
+  };
+  const guardedFiles = new Map<string, string>(); // fileId -> guard macro
+  const pragmaOnceFiles = new Set<string>();
+  const predefinedFile = new SourceFile(PREDEFINED_FILE, "");
+
+  const synthFiles = new Map<string, SourceFile>();
+  const lexText = (text: string, fileId: string): Token[] => {
+    let file = synthFiles.get(text);
+    if (!file) {
+      file = new SourceFile(fileId, text);
+      synthFiles.set(text, file);
+    }
+    return lex(file);
+  };
+
+  for (const [name, value] of Object.entries(input.predefined ?? {})) {
+    const body = lexText(value, PREDEFINED_FILE).map(toPP);
+    macros.set(name, {
+      name,
+      params: null,
+      variadic: false,
+      body,
+      location: { fileId: PREDEFINED_FILE, start: 0, end: 0 },
+      predefined: true,
+    });
+  }
+
+  const diag = (fileId: string, start: number, end: number, message: string, severity: "error" | "warning" = "warning") => {
+    result.diagnostics.push({ fileId, start, end, severity, message });
+  };
+
+  const fileOf = (fileId: string): SourceFile | null => result.files.get(fileId) ?? null;
+
+  const addEvidence = (token: PPToken) => {
+    const loc = token.expansion ?? token;
+    if (loc.fileId === PREDEFINED_FILE) return;
+    const file = fileOf(loc.fileId);
+    if (!file) return;
+    let set = result.evidenceLines.get(loc.fileId);
+    if (!set) {
+      set = new Set();
+      result.evidenceLines.set(loc.fileId, set);
+    }
+    set.add(file.lineOf(loc.start));
+  };
+
+  // ---- context stack (files and segments) ----
+  const stack: Context[] = [];
+
+  const pushFile = (file: SourceFile, start?: number, end?: number) => {
+    result.files.set(file.fileId, file);
+    stack.push({
+      file,
+      tokens: lex(file, { start, end }),
+      index: 0,
+      frames: [],
+      skipStartLine: null,
+      guardState: "start",
+      guardName: null,
+    });
+  };
+
+  const isActive = (ctx: Context) => ctx.frames.length === 0 || ctx.frames[ctx.frames.length - 1].active;
+
+  const lineOfToken = (ctx: Context, token: Token) => ctx.file.lineOf(token.start);
+
+  const recordSkipStart = (ctx: Context, directiveLine: number) => {
+    if (ctx.skipStartLine === null) ctx.skipStartLine = directiveLine + 1;
+  };
+  const recordSkipEnd = (ctx: Context, directiveLine: number) => {
+    if (ctx.skipStartLine === null) return;
+    const endLine = directiveLine - 1;
+    if (endLine >= ctx.skipStartLine) {
+      let list = result.inactiveRanges.get(ctx.file.fileId);
+      if (!list) {
+        list = [];
+        result.inactiveRanges.set(ctx.file.fileId, list);
+      }
+      list.push({ startLine: ctx.skipStartLine, endLine });
+    }
+    ctx.skipStartLine = null;
+  };
+
+  // Reads the tokens of a directive line (after '#').
+  const readDirectiveLine = (ctx: Context): Token[] => {
+    const out: Token[] = [];
+    while (ctx.index < ctx.tokens.length && !ctx.tokens[ctx.index].atLineStart) {
+      out.push(ctx.tokens[ctx.index]);
+      ctx.index += 1;
+    }
+    return out;
+  };
+
+  // ---- macro expansion ----
+  type TokenSource = { next: () => PPToken | null; pushBack: (tokens: PPToken[]) => void };
+
+  const makeArraySource = (tokens: PPToken[]): TokenSource => {
+    const pending: PPToken[] = [];
+    let index = 0;
+    return {
+      next: () => (pending.length > 0 ? pending.pop()! : index < tokens.length ? tokens[index++] : null),
+      pushBack: (list) => {
+        for (let i = list.length - 1; i >= 0; i -= 1) pending.push(list[i]);
+      },
+    };
+  };
+
+  const recordMacroUse = (token: PPToken, definition: MacroDefinition | null, inDirective: boolean) => {
+    if (token.fileId === PREDEFINED_FILE) return;
+    result.macroUses.push({
+      name: token.text,
+      location: { fileId: token.fileId, start: token.start, end: token.end },
+      definition,
+      inDirective,
+    });
+  };
+
+  // Collects macro arguments after '(' has been consumed. Returns null if unterminated.
+  const collectArgs = (source: TokenSource, macro: MacroDefinition): { args: PPToken[][]; rparen: PPToken } | null => {
+    const args: PPToken[][] = [[]];
+    let depth = 0;
+    for (;;) {
+      const t = source.next();
+      if (!t) return null;
+      if (t.text === "(" && t.kind === "punct") depth += 1;
+      else if (t.text === ")" && t.kind === "punct") {
+        if (depth === 0) {
+          const paramCount = macro.params?.length ?? 0;
+          if (paramCount === 0 && args.length === 1 && args[0].length === 0) return { args: [], rparen: t };
+          return { args, rparen: t };
+        }
+        depth -= 1;
+      } else if (t.text === "," && t.kind === "punct" && depth === 0) {
+        const paramCount = macro.params?.length ?? 0;
+        if (!(macro.variadic && args.length > paramCount)) {
+          args.push([]);
+          continue;
+        }
+      }
+      args[args.length - 1].push(t);
+    }
+  };
+
+  const paste = (left: PPToken, right: PPToken): PPToken[] => {
+    const text = left.text + right.text;
+    const relexed = lexText(text, left.fileId);
+    if (relexed.length !== 1) {
+      return [left, { ...right, leadingSpace: false }];
+    }
+    return [{ ...left, kind: relexed[0].kind, text, end: right.fileId === left.fileId ? Math.max(left.end, right.end) : left.end }];
+  };
+
+  const substitute = (
+    macro: MacroDefinition,
+    args: PPToken[][],
+    hideSet: ReadonlySet<string>,
+    expansion: Location,
+    leadingSpace: boolean,
+  ): PPToken[] => {
+    const params = macro.params ?? [];
+    const paramIndex = (t: PPToken | undefined): number => {
+      if (!t || t.kind !== "identifier") return -1;
+      if (macro.variadic && t.text === "__VA_ARGS__") return params.length;
+      return params.indexOf(t.text);
+    };
+    const argFor = (index: number): PPToken[] => {
+      if (macro.variadic && index === params.length) {
+        // join remaining args with commas
+        const rest = args.slice(params.length);
+        const out: PPToken[] = [];
+        rest.forEach((arg, i) => {
+          if (i > 0) out.push({ ...arg[0] ?? rest[0][0], kind: "punct", text: ",", leadingSpace: false } as PPToken);
+          out.push(...arg);
+        });
+        return out;
+      }
+      return args[index] ?? [];
+    };
+    const expandedArgs = new Map<number, PPToken[]>();
+    const expandedArg = (index: number): PPToken[] => {
+      if (!expandedArgs.has(index)) expandedArgs.set(index, expandAll(argFor(index), false));
+      return expandedArgs.get(index)!;
+    };
+
+    const body = macro.body;
+    const out: PPToken[] = [];
+    for (let i = 0; i < body.length; i += 1) {
+      const t = body[i];
+      const next = body[i + 1];
+      if (t.text === "#" && macro.params !== null && paramIndex(next) >= 0) {
+        const arg = argFor(paramIndex(next));
+        out.push({ ...t, kind: "string", text: stringize(arg), leadingSpace: t.leadingSpace });
+        i += 1;
+        continue;
+      }
+      if (t.text === "##" && next) {
+        const pi = paramIndex(next);
+        const rightTokens = pi >= 0 ? argFor(pi) : [next];
+        i += 1;
+        if (rightTokens.length === 0) continue;
+        const left = out.pop();
+        if (!left) {
+          out.push(...rightTokens);
+          continue;
+        }
+        out.push(...paste(left, rightTokens[0]), ...rightTokens.slice(1));
+        continue;
+      }
+      const pi = paramIndex(t);
+      if (pi >= 0) {
+        const raw = next?.text === "##";
+        const tokens = raw ? argFor(pi) : expandedArg(pi);
+        tokens.forEach((arg, k) => out.push(k === 0 ? { ...arg, leadingSpace: t.leadingSpace } : arg));
+        continue;
+      }
+      out.push(t);
+    }
+    return out.map((t, k) => withHideSet(
+      k === 0 ? { ...t, leadingSpace } : t,
+      unionSets(t.hideSet, hideSet),
+      expansion,
+    ));
+  };
+
+  // Expands macros in a token list (used for arguments and #if expressions).
+  function expandAll(tokens: PPToken[], ifExpression: boolean): PPToken[] {
+    const source = makeArraySource(tokens);
+    const out: PPToken[] = [];
+    for (;;) {
+      const t = expandNext(source, ifExpression);
+      if (!t) break;
+      out.push(t);
+    }
+    return out;
+  }
+
+  // Returns the next fully expanded token from `source`.
+  function expandNext(source: TokenSource, ifExpression: boolean): PPToken | null {
+    for (;;) {
+      const t = source.next();
+      if (!t) return null;
+      if (t.kind !== "identifier") return t;
+      if (ifExpression && t.text === "defined") {
+        let operand = source.next();
+        let parenthesized = false;
+        if (operand?.text === "(") {
+          parenthesized = true;
+          operand = source.next();
+        }
+        if (parenthesized) {
+          const close = source.next();
+          if (close && close.text !== ")") source.pushBack([close]);
+        }
+        const name = operand?.kind === "identifier" ? operand.text : "";
+        if (operand && operand.kind === "identifier") recordMacroUse(operand, macros.get(name) ?? null, true);
+        return { ...t, kind: "number", text: macros.has(name) ? "1" : "0" };
+      }
+      const macro = macros.get(t.text);
+      if (!macro || t.hideSet?.has(t.text)) return t;
+      const expansion: Location = t.expansion ?? { fileId: t.fileId, start: t.start, end: t.end };
+      if (macro.params === null) {
+        recordMacroUse(t, macro, ifExpression);
+        const hs = unionSets(t.hideSet, new Set([t.text]));
+        source.pushBack(substitute(macro, [], hs, expansion, t.leadingSpace));
+        continue;
+      }
+      const lookahead = source.next();
+      if (!lookahead || lookahead.text !== "(") {
+        if (lookahead) source.pushBack([lookahead]);
+        return t;
+      }
+      const collected = collectArgs(source, macro);
+      if (!collected) {
+        diag(t.fileId, t.start, t.end, `unterminated invocation of macro '${t.text}'`);
+        return t;
+      }
+      recordMacroUse(t, macro, ifExpression);
+      const hs = unionSets(intersectSets(t.hideSet, collected.rparen.hideSet), new Set([t.text]));
+      source.pushBack(substitute(macro, collected.args, hs, expansion, t.leadingSpace));
+    }
+  }
+
+  // Source of text tokens from the context stack; handles directives and skipping.
+  const textSource: TokenSource = (() => {
+    const pending: PPToken[] = [];
+    return {
+      next: (): PPToken | null => {
+        if (pending.length > 0) return pending.pop()!;
+        while (stack.length > 0) {
+          const ctx = stack[stack.length - 1];
+          if (ctx.index >= ctx.tokens.length) {
+            if (ctx.frames.length > 0) {
+              const last = ctx.tokens[ctx.tokens.length - 1];
+              diag(ctx.file.fileId, last?.start ?? 0, last?.end ?? 0, "unterminated conditional directive");
+              recordSkipEnd(ctx, ctx.file.lineCount + 1);
+            }
+            if (ctx.guardState === "closed" && ctx.guardName) guardedFiles.set(ctx.file.fileId, ctx.guardName);
+            stack.pop();
+            continue;
+          }
+          const token = ctx.tokens[ctx.index];
+          if (token.kind === "hash") {
+            ctx.index += 1;
+            handleDirective(ctx, token);
+            continue;
+          }
+          ctx.index += 1;
+          if (ctx.guardState === "start" || ctx.guardState === "closed") ctx.guardState = "invalid";
+          if (!isActive(ctx)) continue;
+          return toPP(token);
+        }
+        return null;
+      },
+      pushBack: (list: PPToken[]) => {
+        for (let i = list.length - 1; i >= 0; i -= 1) pending.push(list[i]);
+      },
+    };
+  })();
+
+  function handleDirective(ctx: Context, hash: Token): void {
+    const line = lineOfToken(ctx, hash);
+    const rest = readDirectiveLine(ctx);
+    const name = rest[0]?.text ?? "";
+    const args = rest.slice(1);
+    const active = isActive(ctx);
+    const parentFrameActive = active;
+    if (ctx.guardState === "closed") ctx.guardState = "invalid";
+    if (ctx.guardState === "start") {
+      if (name === "ifndef" && args[0]?.kind === "identifier") {
+        ctx.guardState = "open";
+        ctx.guardName = args[0].text;
+      } else {
+        ctx.guardState = "invalid";
+      }
+    }
+
+    switch (name) {
+      case "if":
+      case "ifdef":
+      case "ifndef": {
+        let value = false;
+        if (parentFrameActive) {
+          if (name === "if") value = evalCondition(ctx, args);
+          else {
+            const id = args[0];
+            if (id?.kind === "identifier") {
+              recordMacroUse(toPP(id), macros.get(id.text) ?? null, true);
+              value = macros.has(id.text) === (name === "ifdef");
+            }
+          }
+        }
+        ctx.frames.push({ parentActive: parentFrameActive, active: parentFrameActive && value, taken: value, sawElse: false });
+        if (parentFrameActive && !value) recordSkipStart(ctx, line);
+        return;
+      }
+      case "elif":
+      case "elifdef":
+      case "elifndef":
+      case "else": {
+        const frame = ctx.frames[ctx.frames.length - 1];
+        if (!frame) {
+          diag(ctx.file.fileId, hash.start, hash.end, `#${name} without #if`);
+          return;
+        }
+        if (frame.sawElse) diag(ctx.file.fileId, hash.start, hash.end, `#${name} after #else`);
+        if (name === "else") frame.sawElse = true;
+        const wasActive = frame.active;
+        let value = false;
+        if (frame.parentActive && !frame.taken) {
+          if (name === "else") value = true;
+          else if (name === "elif") value = evalCondition(ctx, args);
+          else {
+            const id = args[0];
+            value = id?.kind === "identifier" && (macros.has(id.text) === (name === "elifdef"));
+          }
+        }
+        frame.active = frame.parentActive && value;
+        frame.taken = frame.taken || value;
+        if (wasActive && !frame.active) recordSkipStart(ctx, line);
+        else if (!wasActive && frame.active) recordSkipEnd(ctx, line);
+        else if (!wasActive && !frame.active && frame.parentActive) {
+          // still skipping: keep the open range
+        }
+        return;
+      }
+      case "endif": {
+        const frame = ctx.frames.pop();
+        if (!frame) {
+          diag(ctx.file.fileId, hash.start, hash.end, "#endif without #if");
+          return;
+        }
+        if (frame.parentActive && !frame.active) recordSkipEnd(ctx, line);
+        if (ctx.frames.length === 0 && ctx.guardState === "open") ctx.guardState = "closed";
+        return;
+      }
+    }
+
+    if (!active) return;
+
+    switch (name) {
+      case "define":
+        defineMacro(ctx, args);
+        return;
+      case "undef": {
+        const id = args[0];
+        if (id?.kind === "identifier") {
+          recordMacroUse(toPP(id), macros.get(id.text) ?? null, true);
+          macros.delete(id.text);
+        }
+        return;
+      }
+      case "include":
+      case "include_next":
+      case "include_with_pragmas":
+        includeFile(ctx, hash, args, line);
+        return;
+      case "pragma": {
+        const text = args.map((t) => (t.leadingSpace ? ` ${t.text}` : t.text)).join("").trim();
+        result.pragmas.push({ fileId: ctx.file.fileId, line, text });
+        if (args[0]?.text === "once") pragmaOnceFiles.add(ctx.file.fileId);
+        return;
+      }
+      case "error":
+        diag(ctx.file.fileId, hash.start, rest[rest.length - 1]?.end ?? hash.end, `#error ${ctx.file.text.slice(args[0]?.start ?? hash.end, args[args.length - 1]?.end ?? hash.end)}`, "error");
+        return;
+      case "line":
+      case "warning":
+      case "":
+        return;
+      default:
+        diag(ctx.file.fileId, hash.start, rest[0]?.end ?? hash.end, `unknown directive #${name}`);
+    }
+  }
+
+  function evalCondition(ctx: Context, args: Token[]): boolean {
+    const expanded = expandAll(args.map(toPP), true);
+    const evaluated = evaluateExpression(expanded);
+    if (!evaluated.ok) {
+      const first = args[0];
+      const last = args[args.length - 1];
+      diag(ctx.file.fileId, first?.start ?? 0, last?.end ?? 0, `cannot evaluate #if expression: ${evaluated.error}`);
+      return false;
+    }
+    return evaluated.value !== 0;
+  }
+
+  function defineMacro(ctx: Context, args: Token[]): void {
+    const nameToken = args[0];
+    if (!nameToken || nameToken.kind !== "identifier") {
+      diag(ctx.file.fileId, nameToken?.start ?? 0, nameToken?.end ?? 0, "macro name missing");
+      return;
+    }
+    let params: string[] | null = null;
+    let variadic = false;
+    let bodyStart = 1;
+    const open = args[1];
+    if (open && open.text === "(" && !open.leadingSpace) {
+      params = [];
+      let i = 2;
+      for (; i < args.length; i += 1) {
+        const t = args[i];
+        if (t.text === ")") break;
+        if (t.text === ",") continue;
+        if (t.text === "...") {
+          variadic = true;
+          continue;
+        }
+        if (t.kind === "identifier") params.push(t.text);
+      }
+      bodyStart = i + 1;
+    }
+    const definition: MacroDefinition = {
+      name: nameToken.text,
+      params,
+      variadic,
+      body: args.slice(bodyStart).map(toPP),
+      location: { fileId: ctx.file.fileId, start: nameToken.start, end: nameToken.end },
+      predefined: false,
+    };
+    macros.set(definition.name, definition);
+    result.macroDefinitions.push(definition);
+  }
+
+  function includeFile(ctx: Context, hash: Token, args: Token[], line: number): void {
+    let literal = "";
+    let angled = false;
+    let tokens = args;
+    if (tokens[0] && tokens[0].kind !== "string" && tokens[0].text !== "<") {
+      tokens = expandAll(args.map(toPP), false);
+    }
+    if (tokens[0]?.kind === "string") {
+      literal = tokens[0].text.slice(1, -1);
+    } else if (tokens[0]?.text === "<") {
+      angled = true;
+      const closeIndex = tokens.findIndex((t) => t.text === ">");
+      const first = tokens[0];
+      const close = tokens[closeIndex];
+      literal = close && first.fileId === close.fileId && first.fileId === ctx.file.fileId
+        ? ctx.file.text.slice(first.end, close.start)
+        : tokens.slice(1, closeIndex < 0 ? undefined : closeIndex).map((t) => t.text).join("");
+    }
+    if (!literal) {
+      diag(ctx.file.fileId, hash.start, args[args.length - 1]?.end ?? hash.end, "malformed #include");
+      return;
+    }
+    const target = input.resolveInclude(literal, ctx.file.fileId, angled);
+    const record: IncludeRecord = { fromFileId: ctx.file.fileId, line, literal, angled, targetFileId: target, skippedByGuard: false };
+    result.includes.push(record);
+    if (!target) {
+      diag(ctx.file.fileId, args[0]?.start ?? hash.start, args[args.length - 1]?.end ?? hash.end, `include not found: ${literal}`);
+      return;
+    }
+    const guard = guardedFiles.get(target);
+    if ((guard && macros.has(guard)) || pragmaOnceFiles.has(target)) {
+      record.skippedByGuard = true;
+      return;
+    }
+    if (stack.length >= maxDepth) {
+      diag(ctx.file.fileId, hash.start, hash.end, "include depth limit exceeded", "error");
+      return;
+    }
+    const file = result.files.get(target) ?? input.loadFile(target);
+    if (!file) {
+      diag(ctx.file.fileId, hash.start, hash.end, `cannot read include: ${target}`);
+      return;
+    }
+    pushFile(file);
+  }
+
+  // ---- main loop ----
+  for (const segment of input.segments) {
+    pushFile(segment.file, segment.start, segment.end);
+    for (;;) {
+      const t = expandNext(textSource, false);
+      if (!t) break;
+      result.tokens.push(t);
+      addEvidence(t);
+    }
+  }
+
+  return result;
+}

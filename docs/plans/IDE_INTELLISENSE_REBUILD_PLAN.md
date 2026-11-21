@@ -698,8 +698,18 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - Terrain 등 일부 셰이더는 에디터 내장 `CGIncludes`(`HLSLSupport.cginc`, `UnityCG.cginc` 등)를 include한다. 패키지 동기화 대상에 추가가 필요하다
   - Unity가 넣는 코드는 `.shader`의 1행부터로 매핑된다. 비교는 `.shader`의 HLSL 블록 안쪽 줄만 대상으로 한다
 
-### Phase 1~7
-- [ ] Phase 1. 렉서 + 전처리기
+### Phase 2~7
+### Phase 1. 렉서 + 전처리기
+- [x] `src/analysis-core/text/source-file.ts`: offset ↔ (line, col) 변환
+- [x] `src/analysis-core/lexer`: 줄 이음(`\`+개행), 두 주석 형식, 숫자 접미사, 구두점
+- [x] `src/analysis-core/preprocess/expr-eval.ts`: `#if` 정수 상수식(우선순위, 삼항, 비교, 나눗셈 0 오류)
+- [x] `src/analysis-core/preprocess/include-resolver.ts`: 패키지 alias + 상대 경로, 점수 휴리스틱 없음
+- [x] `src/analysis-core/preprocess/preprocessor.ts`: hide set 매크로 전개, `#`/`##`/`__VA_ARGS__`, 매크로 값 기반 `#if`, 매크로 전개 결과 안의 `defined`, include guard 감지, 비활성 범위, 매크로 정의·사용 위치, pragma 수집, spelling/expansion 위치
+- [x] 단위 테스트 10개(`pnpm test:core`): `REAL_IS_HALF` 판정, 비교식, `TEXTURE2D(_BaseMap)` 전개, 재귀 매크로 종료, include guard
+- [ ] ShaderLab Pass → 번역 단위 구성, Unity 플랫폼 기본 define 표
+- [ ] `core` adapter로 `check:oracle` 측정 (목표: 조건 분기 안 줄 ≥ 95%, 전체 ≥ 98%)
+- [ ] 빌드 프로파일(`KeywordGroup`), 키워드 선택 프리셋 이관
+- [ ] 성능 예산 확정(전처리 처리량 실측)
 - [ ] Phase 2. 파서 + ShaderLab
 - [ ] Phase 3. 바인더 + 타입 체커 + builtins
 - [ ] Phase 4. 서비스 계층 + 생성기 v5

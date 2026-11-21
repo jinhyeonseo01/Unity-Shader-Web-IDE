@@ -1,0 +1,120 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { SourceFile } from "../../src/analysis-core/text/source-file";
+import { lex } from "../../src/analysis-core/lexer/lexer";
+import { evaluateExpression } from "../../src/analysis-core/preprocess/expr-eval";
+import { preprocess, type PreprocessResult } from "../../src/analysis-core/preprocess/preprocessor";
+
+function run(files: Record<string, string>, root: string, predefined: Record<string, string> = {}): PreprocessResult {
+  const sources = new Map(Object.entries(files).map(([id, text]) => [id, new SourceFile(id, text)]));
+  return preprocess({
+    segments: [{ file: sources.get(root)! }],
+    predefined,
+    resolveInclude: (literal) => (sources.has(literal) ? literal : null),
+    loadFile: (id) => sources.get(id) ?? null,
+  });
+}
+
+const outText = (r: PreprocessResult) => r.tokens.map((t) => t.text).join(" ");
+const evidence = (r: PreprocessResult, fileId: string) => [...(r.evidenceLines.get(fileId) ?? [])].sort((a, b) => a - b);
+
+test("lexer: numbers, punctuators, comments, splices", () => {
+  const tokens = lex(new SourceFile("a", "float4 x = 1.5e-3h + 0x1Fu; // c\n/* b */ a<<=b\\\nc"));
+  assert.deepEqual(tokens.map((t) => t.text), ["float4", "x", "=", "1.5e-3h", "+", "0x1Fu", ";", "a", "<<=", "bc"]);
+  assert.equal(tokens[7].atLineStart, true);
+});
+
+test("expr: precedence, ternary, comparisons", () => {
+  const ev = (src: string) => {
+    const r = evaluateExpression(lex(new SourceFile("e", src)));
+    return r.ok ? r.value : `err:${r.error}`;
+  };
+  assert.equal(ev("1 + 2 * 3 == 7"), 1);
+  assert.equal(ev("(45 >= 35) && !0"), 1);
+  assert.equal(ev("0 ? 1 : 2"), 2);
+  assert.equal(ev("UNDEFINED_NAME"), 0);
+  assert.equal(ev("1 / 0"), "err:division by zero");
+});
+
+test("#if uses macro values, not just definedness (REAL_IS_HALF)", () => {
+  const r = run({
+    "c.hlsl": [
+      "#if defined(SHADER_API_MOBILE)", // 1
+      "#define HAS_HALF 1",
+      "#else",
+      "#define HAS_HALF 0", // 4
+      "#endif",
+      "#define PREFER_HALF 1",
+      "#if HAS_HALF && PREFER_HALF", // 7
+      "#define REAL_IS_HALF 1",
+      "#else",
+      "#define REAL_IS_HALF 0",
+      "#endif",
+      "#if REAL_IS_HALF", // 12
+      "half x;",
+      "#else",
+      "float x;", // 15
+      "#endif",
+    ].join("\n"),
+  }, "c.hlsl");
+  assert.equal(outText(r), "float x ;");
+  assert.deepEqual(evidence(r, "c.hlsl"), [15]);
+  const mobile = run({ "c.hlsl": "#if defined(SHADER_API_MOBILE)\n#define H 1\n#else\n#define H 0\n#endif\n#if H\nhalf x;\n#endif\n" }, "c.hlsl", { SHADER_API_MOBILE: "1" });
+  assert.equal(outText(mobile), "half x ;");
+});
+
+test("comparison expressions with macro values", () => {
+  const r = run({ "a.hlsl": "#define SHADERPASS_MV 4\n#define SHADERPASS SHADERPASS_MV\n#if (SHADERPASS == SHADERPASS_MV)\nyes\n#else\nno\n#endif\n#if SHADER_TARGET >= 45\nsm5\n#endif\n" }, "a.hlsl", { SHADER_TARGET: "35" });
+  assert.equal(outText(r), "yes");
+});
+
+test("function-like macros: args, stringify, paste, variadic", () => {
+  const r = run({
+    "m.hlsl": [
+      "#define TEXTURE2D(name) Texture2D name",
+      "#define CAT(a, b) a ## b",
+      "#define STR(x) #x",
+      "#define VA(fmt, ...) f(fmt, __VA_ARGS__)",
+      "TEXTURE2D(_BaseMap);",
+      "CAT(sampler, _BaseMap);",
+      "STR(a + b)",
+      "VA(1, 2, 3)",
+    ].join("\n"),
+  }, "m.hlsl");
+  assert.equal(outText(r), 'Texture2D _BaseMap ; sampler_BaseMap ; "a + b" f ( 1 , 2 , 3 )');
+  // expansion tokens are attributed to the invocation line
+  assert.deepEqual(evidence(r, "m.hlsl"), [5, 6, 7, 8]);
+});
+
+test("recursive macros terminate (hide sets)", () => {
+  const r = run({ "r.hlsl": "#define foo foo + 1\n#define A B\n#define B A\nfoo A\n" }, "r.hlsl");
+  assert.equal(outText(r), "foo + 1 A");
+});
+
+test("defined() produced by macro expansion", () => {
+  const r = run({ "d.hlsl": "#define WANT defined(X) || defined(Y)\n#define Y\n#if WANT\nok\n#endif\n" }, "d.hlsl");
+  assert.equal(outText(r), "ok");
+});
+
+test("multi-line macro invocation is evidenced on the invocation line only", () => {
+  const r = run({ "l.hlsl": "#define F(a, b) a + b\nF(1,\n  2);\n" }, "l.hlsl");
+  assert.equal(outText(r), "1 + 2 ;");
+  assert.deepEqual(evidence(r, "l.hlsl"), [2, 3]); // ';' is written on line 3
+});
+
+test("includes, include guards, inactive ranges", () => {
+  const r = run({
+    "root.hlsl": '#include "inc.hlsl"\n#include "inc.hlsl"\n#ifdef INC\nafter\n#endif\n#if 0\nskip1\nskip2\n#elif 1\nkept\n#endif\n',
+    "inc.hlsl": "#ifndef INC\n#define INC\nint inc;\n#endif\n",
+  }, "root.hlsl");
+  assert.equal(outText(r), "int inc ; after kept");
+  assert.deepEqual(r.includes.map((i) => [i.targetFileId, i.skippedByGuard]), [["inc.hlsl", false], ["inc.hlsl", true]]);
+  assert.deepEqual(r.inactiveRanges.get("root.hlsl"), [{ startLine: 7, endLine: 8 }]);
+  assert.equal(r.inactiveRanges.get("inc.hlsl"), undefined);
+});
+
+test("macro definitions and uses are recorded with locations", () => {
+  const r = run({ "u.hlsl": "#define K 1\n#ifdef K\nK\n#endif\n" }, "u.hlsl");
+  assert.equal(r.macroDefinitions.length, 1);
+  assert.deepEqual(r.macroUses.map((u) => [u.name, u.inDirective, !!u.definition]), [["K", true, true], ["K", false, true]]);
+});
