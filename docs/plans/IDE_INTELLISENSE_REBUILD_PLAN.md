@@ -777,7 +777,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 실제 IDE에서 확인(빌드 결과를 `astro preview`로 띄워 Monaco로 조작): `LitInput.hlsl:250`의 `_BaseMap`에서 F12 → `SurfaceInput.hlsl:10 TEXTURE2D(_BaseMap);`(기존 IDE는 심볼 없음), `Lighting.hlsl:336`의 `GetMainLight` hover → `Light GetMainLight(InputData, half4, AmbientOcclusionFactor)` / `RealtimeLights.hlsl:141`
 - [x] 회귀 확인: `pnpm check` 0 errors, `pnpm check:runtime` 13개 통과, `pnpm build` 통과
 - [x] 패키지 파일 시맨틱 토큰을 v5 색인에서 공급(`indexSemanticTokens`): 해석 결과 투영을 기존 범례에 맞춰 인코딩(`method` → `function`), 내장 타입·키워드는 Monarch 색 유지. 실제 IDE에서 `LitInput.hlsl:250`이 함수(`SampleAlbedoAlpha`)·매크로(`TEXTURE2D_ARGS`)·변수로 구분되어 칠해지고, 네트워크 로그로 v5 unit 파일을 읽는 것을 확인
-- [ ] 비활성 범위 표시를 v5 `inactive`로 전환(현재는 v2 전처리 결과로 흐리게 표시)
+- [x] 패키지 파일 비활성 범위 표시를 v5 `inactive`로 전환(`preprocess-presentation-controller`의 비활성 범위 요청에서 색인 우선). 실제 IDE에서 `Common.hlsl`의 `#define real half`(158행)는 흐리게, `#define real float`(178행)는 활성으로 표시됨을 확인 — 기존 v2는 `REAL_IS_HALF 0`을 참으로 보아 반대로 표시했다
+- 관찰: `?file=%3CCORE%3E%2F...` 딥 링크로는 파일이 열리지 않는 경우가 있었다(파일 목록에서 열면 정상). 기존 라우팅 문제인지 Phase 7 경로 라우팅 작업 때 확인
 - [ ] 워크스페이스(편집 가능) 파일용 새 분석 워커, 기존 v2 워커·조정 코드 삭제(§4.3)
 - [ ] Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] Phase 7. 검색 노출

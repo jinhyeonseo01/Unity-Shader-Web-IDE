@@ -112,3 +112,16 @@ export async function indexSemanticTokens(
     return null;
   }
 }
+
+// Inactive branch ranges for package files from the index (1-based lines).
+export async function indexInactiveRanges(fileId: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
+  if (!isIndexedPackageFile(fileId)) return null;
+  const client = await getClient();
+  if (!client) return null;
+  try {
+    const unit = await client.unit(fileId);
+    return unit ? unit.inactive.map(([startLine, endLine]) => ({ startLine, endLine })) : null;
+  } catch {
+    return null;
+  }
+}
