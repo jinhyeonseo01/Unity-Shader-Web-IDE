@@ -767,8 +767,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 회귀 확인: `pnpm check` 0 errors, `pnpm check:runtime` 13개 통과, `pnpm build` 통과 — `061026cd`
 - [x] 패키지 파일 시맨틱 토큰을 v5 색인에서 공급(`indexSemanticTokens`): 해석 결과 투영을 기존 범례에 맞춰 인코딩(`method` → `function`), 내장 타입·키워드는 Monarch 색 유지. 실제 IDE에서 `LitInput.hlsl:250`이 함수(`SampleAlbedoAlpha`)·매크로(`TEXTURE2D_ARGS`)·변수로 구분되어 칠해지고, 네트워크 로그로 v5 unit 파일을 읽는 것을 확인 — `af9d7573`
 - [x] 패키지 파일 비활성 범위 표시를 v5 `inactive`로 전환(`preprocess-presentation-controller`의 비활성 범위 요청에서 색인 우선). 실제 IDE에서 `Common.hlsl`의 `#define real half`(158행)는 흐리게, `#define real float`(178행)는 활성으로 표시됨을 확인 — 기존 v2는 `REAL_IS_HALF 0`을 참으로 보아 반대로 표시했다 — `f65b934c`
-- [ ] 버그(원인 확인): `Common.hlsl`을 열면 v2 워커가 멈춰 빈 화면이 남는다. 처음에는 `<CORE>` 딥 링크 문제로 보았으나 아니었다. `?file=<CORE>/ShaderLibrary/Macros.hlsl` 같은 다른 `<CORE>` 딥 링크는 정상으로 열린다. `<CORE>/ShaderLibrary/Common.hlsl`을 열면 v2 `interactive-ls` 워커의 `openDocument` 요청이 14초 넘게 응답하지 않는다(`?svv2Trace=1` 추적: 마지막 이벤트가 `worker-client:request-dispatch openDocument`, `mount-complete` 없음). 그래서 `editor-document-controller.ts`의 `openFile`이 `setModel`까지 가지 못하고, 에디터는 빈 모델을 보여 준다. 고칠 방향: v2 워커의 `openDocument`가 Common.hlsl(17.6.0, 1751줄)에서 멈추는 지점을 찾거나, §4.3 계획대로 패키지 파일 열기를 v2 워커 응답에서 떼어 내 Index v5 소스(`v5/.../sources/`)로 바로 모델을 만든다. 참고: v2 생성물 경로가 아직 `book/public/generated/urp-17.5.0/viewer-v2/`다 — `7f693445`
-- [ ] 버그: 시그니처 도움말에서 Monaco 오류 `Cannot read properties of null (reading 'signatures')`가 난다. 시그니처 도움말 제공자가 결과가 없을 때 `null` 값을 담아 돌려주는 것으로 보인다. 결과가 없으면 `undefined`나 `null`을 직접 돌려주도록 확인할 것
+- [x] 버그: `Common.hlsl`을 열면 빈 화면이 남던 문제 — `ce18817e`. 원인은 `<CORE>` 딥 링크가 아니라 v2 `interactive-ls` 워커가 이 파일의 `openDocument`에 응답하지 않는 것이었다. `ensureModel`이 v2 문서 동기화를, `openFile`이 v2 아웃라인(`getDocumentSymbols`)을 기다린 뒤에야 `setModel`·탭·진단·비활성 범위를 처리했다. 두 요청을 백그라운드로 돌려 해결했다(아웃라인은 도착하면 그림, 파일 전환 때 비움). 실제 IDE 확인: `?file=<CORE>/ShaderLibrary/Common.hlsl&line=158` → 158행 커서, `#define real half` 비활성 표시, 178행 활성, 시작 완료. 남은 영향: 이 파일에서는 v2에 의존하는 아웃라인이 비어 있다(v2 삭제 때 새 코어로 대체)
+- [x] 버그: 시그니처 도움말 Monaco 오류 `Cannot read properties of null (reading 'signatures')` — `ce18817e`. 제공자가 결과가 없을 때 `{ value: null }`을 돌려주던 6곳을 `null`로 바꿈. 실제 IDE에서 오류 사라짐 확인
 - [x] 워크스페이스 분석기(`unit/workspace-analyzer.ts`, 플랫폼 독립): 전처리 → 못 읽은 include를 비동기로 받아 오기 → 다시 전처리를 include 닫힘이 완성될 때까지 반복. `.shader`는 커서가 있는 Pass(없으면 첫 Pass), `.hlsl`은 단독. 편집기 텍스트(`setDocument`)를 우선 사용. 테스트 2개: 사용자 셰이더가 `Core.hlsl`·`Lighting.hlsl`을 include할 때 `TransformObjectToHClip` → `SpaceTransforms.hlsl`, `GetMainLight()` → `RealtimeLights.hlsl`, 사용자 struct 필드, hover 타입, 편집 후 재분석(합계 44개 통과) — `66d07486`
 - [x] 워크스페이스 워커 연결(`worker/analysis-v5-worker.ts`, 모듈 워커): `WorkspaceAnalyzer`를 워커에서 실행하고 패키지 include 원본은 v5 출력의 `sources/<key>.txt`(생성기가 새로 기록)에서 받는다. `virtual:` 파일의 정의 이동·참조(`strict-navigation-controller`)·hover·비활성 범위가 새 코어를 먼저 쓰고, 답이 없으면 v2로 넘어간다 — `23f9d325`
 - [x] 실제 IDE 확인: Workspaces에서 URP forward 템플릿으로 `NewSurface.shader`를 만들고 100행 `GetVertexPositionInputs`에서 F12 → `ShaderVariablesFunctions.hlsl:8`, hover는 새 형식(`VertexPositionInputs GetVertexPositionInputs(float3)` / `function · …:8`)으로 표시 — `23f9d325`
@@ -793,15 +793,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - Phase 0~3 완료(Phase 3 수동 검토 대기 제외)
   - Phase 4 대부분 완료. 남은 것: document/workspace symbols, 프로파일 여러 개 분석(Phase 6으로 이동)
   - Phase 5는 IDE 기능 전환까지 완료. 패키지(읽기 전용) 파일은 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 v5 색인에서 답한다. 워크스페이스(편집) 파일은 정의 이동·참조·hover·진단·시맨틱 토큰·completion·signature help를 새 코어 워커에서 답한다
-  - Phase 5에 남은 것: 버그 2개(`Common.hlsl` 열기 멈춤, 시그니처 도움말 `null` 오류), v2 코드 삭제
+  - Phase 5에 남은 것: v2 코드 삭제(아웃라인·프로젝트 심볼 로딩·파일 목록·인덱스·그래프 페이지가 아직 v2에 의존)
 - 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
   - 에디터 내장 `CGIncludes` 동기화 여부 결정(Phase 3)
 - 다음 순서 제안
-  1. `Common.hlsl` 열기 멈춤(Phase 5): 패키지 파일 모델을 v2 워커 `openDocument` 응답을 기다리지 않고 v5 `sources/`에서 바로 만든다
-  2. 시그니처 도움말 `null` 오류(Phase 5)
-  3. 파일 목록·인덱스·그래프 페이지를 v5 데이터로 옮긴 뒤 v2 워커·조정 코드와 v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`) 삭제(§4.3). 파일 목록은 임시로 v2 생성기가 payload 없는 패키지 파일도 넣도록 고쳐 두었다(`7ae7003e`, manifest 279 → 294)
-  4. document/workspace symbols(Phase 4)
-  5. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI, 키워드 프리셋 이관(Phase 6)
-  6. 검색 노출(Phase 7)
+  1. 파일 목록·인덱스·그래프 페이지와 아웃라인을 v5 데이터·새 코어로 옮긴 뒤 v2 워커·조정 코드와 v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`) 삭제(§4.3). 파일 목록은 임시로 v2 생성기가 payload 없는 패키지 파일도 넣도록 고쳐 두었다(`7ae7003e`, manifest 279 → 294)
+  2. document/workspace symbols(Phase 4) — 아웃라인 대체와 함께
+  3. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI, 키워드 프리셋 이관(Phase 6)
+  4. 검색 노출(Phase 7)
