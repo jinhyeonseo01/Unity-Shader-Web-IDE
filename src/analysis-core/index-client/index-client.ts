@@ -27,11 +27,18 @@ const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition"]
 export class IndexClient {
   private readonly fetchJson: (relPath: string) => Promise<unknown>;
   private manifestPromise: Promise<Manifest> | null = null;
+  private searchPromise: Promise<Array<[string, string, number, number, number, string]>> | null = null;
   private readonly units = new Map<string, Promise<UnitFile | null>>();
   private readonly chunks = new Map<number, Promise<Record<string, Array<[number, number, number, number]>>>>();
 
   constructor(fetchJson: (relPath: string) => Promise<unknown>) {
     this.fetchJson = fetchJson;
+  }
+
+  // Symbol search rows: [name, kind, fileIndex (manifest order), line, col, detail].
+  searchRows(): Promise<Array<[string, string, number, number, number, string]>> {
+    this.searchPromise ??= (this.fetchJson("search.json") as Promise<{ rows: Array<[string, string, number, number, number, string]> }>).then((j) => j.rows ?? []);
+    return this.searchPromise;
   }
 
   manifest(): Promise<Manifest> {

@@ -1,4 +1,5 @@
 import { loadProjectSymbolsWithCache, type ViewerV2LoadedProjectSymbols, type ViewerV2SymbolLoadMessages, type ViewerV2SymbolLoadProgress } from "../symbol-index-loader";
+import { indexSearchEntries } from "./index-v5-bridge";
 import { isViewerV2SymbolLoadError, type ViewerV2SymbolLoadFailureKind } from "../symbol-index-loader-shared";
 import { buildProjectIndexEntries as buildProjectIndexEntriesFromDomains, collectIndexKindOptions } from "../index/symbol-index-model";
 import { resetSymbolIndexQueryCache } from "../index/symbol-index-query";
@@ -100,12 +101,14 @@ function installHydratedProjectSymbols(
   state.projectReferenceCount = loaded.referenceCount;
   state.projectChunkCount = loaded.chunkCount;
   state.projectSemanticSnapshotId = snapshotId;
-  applyProjectIndexEntries(
-    state,
-    buildProjectIndexEntriesFromDomains(loaded.domains, {
-      isFileVisible: (fileId) => state.documentState.filesById.has(fileId),
-    }),
-  );
+  if (state.projectIndexSource === "v2") {
+    applyProjectIndexEntries(
+      state,
+      buildProjectIndexEntriesFromDomains(loaded.domains, {
+        isFileVisible: (fileId) => state.documentState.filesById.has(fileId),
+      }),
+    );
+  }
 }
 
 function clearInstalledProjectSymbols(state: RuntimeState): void {
@@ -116,7 +119,7 @@ function clearInstalledProjectSymbols(state: RuntimeState): void {
   state.projectReferenceCount = 0;
   state.projectChunkCount = 0;
   state.projectSemanticSnapshotId = null;
-  applyProjectIndexEntries(state, []);
+  if (state.projectIndexSource === "v2") applyProjectIndexEntries(state, []);
 }
 
 async function tryRestoreInstalledProjectSymbols(
@@ -310,6 +313,17 @@ export function createProjectSymbolHydrationController(
     }
   }
 
+  // Index page entries from Index v5 (symbol search rows); v2 hydration
+  // still runs for the legacy semantic state but no longer feeds the page.
+  async function installIndexV5Entries(): Promise<void> {
+    const entries = await indexSearchEntries();
+    if (!entries || entries.length === 0) return;
+    state.projectIndexSource = "v5";
+    applyProjectIndexEntries(state, entries.filter((entry) => state.documentState.filesById.has(entry.fileId)));
+    traceRuntime("bootstrap", "project-index-v5-installed", { entries: state.projectIndexEntries.length });
+    deps.syncProjectSymbolUiState(state);
+  }
+
   function scheduleProjectSymbolHydration(): void {
     const requestIdle =
       "requestIdleCallback" in window
@@ -320,6 +334,7 @@ export function createProjectSymbolHydrationController(
     if (requestIdle) {
       requestIdle(
         () => {
+          void installIndexV5Entries();
           void requestProjectSymbolHydration();
         },
         { timeout: PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS },
@@ -327,6 +342,7 @@ export function createProjectSymbolHydrationController(
       return;
     }
     window.setTimeout(() => {
+      void installIndexV5Entries();
       void requestProjectSymbolHydration();
     }, PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS);
   }

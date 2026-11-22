@@ -343,6 +343,7 @@ export type RuntimeState = {
   projectReferenceCount: number;
   projectChunkCount: number;
   projectIndexEntries: ViewerV2IndexSymbolEntry[];
+  projectIndexSource: "v2" | "v5"; // v5 entries are never replaced by v2 hydration
   indexQueryCache: SymbolIndexQueryCache;
   indexKindOptions: string[];
   indexKindOptionsRenderKey: string;

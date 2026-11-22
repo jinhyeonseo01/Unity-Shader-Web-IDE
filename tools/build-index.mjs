@@ -6,7 +6,7 @@
 //   <out>/units/<key>.json     per file: declared symbols, occurrences, macro
 //                              occurrences, inactive ranges, analysis context
 //   <out>/xref/<nn>.json       symbolId -> [fileIndex, line, col, role][] (32 chunks)
-//   <out>/search.json          symbol name -> symbol ids (non-local symbols)
+//   <out>/search.json          { rows: [name, kind, fileIndex, line, col, detail] } (non-local symbols)
 //
 // Analysis context per file: .shader -> its own pass units; header -> its
 // default host pass (host bridge); header without host -> standalone.
@@ -178,7 +178,12 @@ for (const fileId of fileIds) {
 
 // ---- write ----
 const xref = new Map(); // symbolId -> entries
-const search = new Map(); // name -> Set(symbolId)
+const searchRows = []; // [name, kind, fileIndex (manifest order), line, col, detail]
+const searchDetail = ([, kind, name, , , , type, sig]) =>
+  kind === "function" ? `${type} ${name}${sig ?? "()"}`
+    : kind === "macro" ? `#define ${name}${sig ?? ""}`
+      : kind === "struct" || kind === "cbuffer" ? `${kind} ${name}`
+        : `${type ?? ""} ${name}`.trim();
 const manifestFiles = [];
 const includeGraph = [];
 const write = (rel, data) => {
@@ -203,9 +208,7 @@ for (const fileId of fileIds) {
   const symbols = [...a.symbols.values()].sort((x, y) => x[3] - y[3] || x[4] - y[4] || x[0].localeCompare(y[0]));
   for (const s of symbols) {
     if (s[1] === "parameter" || s[0].includes("@")) continue; // locals are not searchable
-    const set = search.get(s[2]) ?? new Set();
-    set.add(s[0]);
-    search.set(s[2], set);
+    searchRows.push([s[2], s[1], fileIndex.get(fileId), s[3], s[4], searchDetail(s)]);
   }
   includeGraph.push(...a.includes.values());
   const context = contextOf.get(fileId);
@@ -238,7 +241,8 @@ for (const id of [...xref.keys()].sort()) {
   chunks[n][id] = xref.get(id);
 }
 chunks.forEach((chunk, n) => write(xrefChunkPath(n), chunk));
-write("search.json", Object.fromEntries([...search.keys()].sort().map((name) => [name, [...search.get(name)].sort()])));
+searchRows.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0) || x[2] - y[2] || x[3] - y[3] || x[4] - y[4]);
+write("search.json", { schema: 5, rows: searchRows });
 write("manifest.json", {
   schema: 5,
   packages: source.packages.map((p) => ({ name: p.name, version: p.version, sha1: p.sha1 })),

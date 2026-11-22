@@ -54,6 +54,7 @@ export function createProjectSymbolState() {
     projectReferenceCount: 0,
     projectChunkCount: 0,
     projectIndexEntries: [],
+    projectIndexSource: "v2" as const,
     indexQueryCache: createSymbolIndexQueryCache(),
     indexKindOptions: ["all"],
     indexKindOptionsRenderKey: "",

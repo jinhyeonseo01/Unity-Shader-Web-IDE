@@ -5,6 +5,7 @@
 
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
 import type { ViewerV2Location, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
+import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 
 const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
 
@@ -162,6 +163,39 @@ export async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[
       .map(([symbolId, kind, name, line, col, length]) => ({ symbolId, kind, name, line, col, length }))
       .sort((a, b) => a.line - b.line || a.col - b.col);
     return toOutlineItems(rows);
+  } catch {
+    return null;
+  }
+}
+
+// ---- symbol search (Index page) from Index v5 search rows ----
+const SEARCH_KIND: Record<string, ViewerV2SymbolKind> = { ...OUTLINE_KIND, field: "field" };
+const SEARCH_DOMAIN: Record<string, string> = { macro: "macro", struct: "type", typedef: "type" };
+
+export async function indexSearchEntries(): Promise<ViewerV2IndexSymbolEntry[] | null> {
+  const client = await getClient();
+  if (!client) return null;
+  try {
+    const [manifest, rows] = await Promise.all([client.manifest(), client.searchRows()]);
+    const entries: ViewerV2IndexSymbolEntry[] = [];
+    for (const [name, kind, fileIndex, line, col, detail] of rows) {
+      const fileId = manifest.files[fileIndex]?.fileId;
+      const viewerKind = SEARCH_KIND[kind];
+      if (!fileId || !viewerKind) continue;
+      const domain = SEARCH_DOMAIN[kind] ?? "value";
+      entries.push({
+        id: `${fileId}:${kind}:${name}:${line}:${col}`,
+        name,
+        kind: viewerKind,
+        fileId,
+        line,
+        col,
+        domain,
+        detail,
+        searchText: [name, viewerKind, domain, fileId, detail].join("\n").toLowerCase(),
+      });
+    }
+    return entries;
   } catch {
     return null;
   }
