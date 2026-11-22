@@ -584,15 +584,15 @@ export function createEditorDocumentController(
     state.tabCursorByFileId.set(fileId, normalizeTabCursor(focused.line, focused.col));
     state.currentNav = normalizeNavEntry(fileId, focused.line, focused.col);
 
-    // Outline: top-level declarations from the new core (Index v5 for package
-    // files, the analysis worker for workspace files). .shader files keep the
-    // v2 outline for now because it also lists SubShader/Pass structure.
-    // Rendered when it arrives so a slow source never holds up the tab,
-    // diagnostics and inactive-range presentation.
+    // Outline from the new core: the analysis worker for workspace files
+    // (.shader included: SubShader/Pass plus each pass's declarations), Index
+    // v5 for package files. Package .shader files keep the v2 outline for now
+    // because the index has no ShaderLab structure. Rendered when it arrives
+    // so a slow source never holds up the tab, diagnostics and inactive ranges.
     state.layout.outlineListEl.innerHTML = "";
-    const coreOutline = /\.shader$/i.test(fileId)
-      ? Promise.resolve(null)
-      : (isWorkspaceAnalyzableFile(fileId) ? workspaceOutline(fileId, model.getValue()) : indexOutline(fileId));
+    const coreOutline = isWorkspaceAnalyzableFile(fileId)
+      ? workspaceOutline(fileId, model.getValue())
+      : (/\.shader$/i.test(fileId) ? Promise.resolve(null) : indexOutline(fileId));
     void coreOutline.then((outline) => outline ?? state.lsClient.request("getDocumentSymbols", { fileId })).then((outline: any) => {
       if (state.documentState.currentFileId !== fileId) return;
       renderOutlinePanel({

@@ -135,6 +135,8 @@ const OUTLINE_KIND: Record<string, ViewerV2SymbolKind> = {
   cbuffer: "cbuffer",
   variable: "variable",
   typedef: "type-alias",
+  subshader: "subshader",
+  pass: "pass",
 };
 
 function toOutlineItems(rows: CoreOutlineRow[]): ViewerV2OutlineItem[] {

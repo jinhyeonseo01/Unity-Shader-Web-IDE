@@ -12,6 +12,8 @@ import type { UnitServices } from "../../../analysis-core/services/services";
 import type { Location } from "../../../analysis-core/preprocess/preprocessor";
 import { conversionCost, typeToString } from "../../../analysis-core/types/type";
 import { BUFFER_METHODS, TEXTURE_METHODS, intrinsicNames } from "../../../analysis-core/types/builtins";
+import { SourceFile } from "../../../analysis-core/text/source-file";
+import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
 
 const set4 = (n: number, letters: string) => letters.slice(0, n);
 
@@ -62,8 +64,55 @@ function offsetOf(services: UnitServices, fileId: string, line: number, col: num
   return file ? file.offsetOf({ line, col }) : null;
 }
 
+type OutlineRow = { symbolId: string; kind: string; name: string; line: number; col: number; length: number };
+
+// Top-level declarations of `fileId` in one analyzed unit (container-less
+// symbols and the file's own macros), keyed by position so that same-named
+// functions of different passes stay separate.
+function collectTopLevel(services: UnitServices, fileId: string, out: Map<string, OutlineRow>): void {
+  const file = services.unit.result.files.get(fileId);
+  if (!file) return;
+  const add = (symbolId: string, kind: string, name: string, loc: Location) => {
+    const p = file.positionOf(loc.start);
+    const key = `${p.line}:${p.col}`;
+    if (!out.has(key)) out.set(key, { symbolId, kind, name, line: p.line, col: p.col, length: loc.end - loc.start });
+  };
+  for (const s of services.unit.bound.symbols.values()) {
+    if (s.container === null && s.location.fileId === fileId) add(s.id, s.kind, s.name, s.location);
+  }
+  for (const m of services.unit.macros.symbols.values()) {
+    if (!m.predefined && m.location.fileId === fileId) add(m.id, "macro", m.name, m.location);
+  }
+}
+
+const sortRows = (rows: OutlineRow[]) => rows.sort((a, b) => a.line - b.line || a.col - b.col);
+
+// .shader outline: SubShader / Pass structure plus the HLSL declarations of
+// every pass (each pass is its own translation unit).
+async function shaderOutline(fileId: string, text: string): Promise<OutlineRow[]> {
+  const source = new SourceFile(fileId, text);
+  const structure = scanShaderStructure(source);
+  const out = new Map<string, OutlineRow>();
+  const keywordAt = (line: number, keyword: string) => Math.max(1, source.lineText(line).indexOf(keyword) + 1);
+  for (const sub of structure.subShaders) {
+    out.set(`${sub.line}:sub`, { symbolId: `${fileId}#subshader:${sub.index}`, kind: "subshader", name: `SubShader ${sub.index}`, line: sub.line, col: keywordAt(sub.line, "SubShader"), length: 9 });
+    for (const pass of sub.passes) {
+      const label = pass.usePass !== null ? `UsePass "${pass.usePass}"` : (pass.name ?? `Pass ${pass.index}`);
+      const keyword = pass.usePass !== null ? "UsePass" : "Pass";
+      out.set(`${pass.line}:pass`, { symbolId: `${fileId}#pass:${sub.index}.${pass.index}`, kind: "pass", name: label, line: pass.line, col: keywordAt(pass.line, keyword), length: keyword.length });
+      if (!pass.program) continue;
+      const services = await servicesFor(fileId, text, pass.program.startLine);
+      if (services) collectTopLevel(services, fileId, out);
+    }
+  }
+  return sortRows([...out.values()]);
+}
+
 async function handle(req: Request): Promise<unknown> {
   const line = req.line ?? 1;
+  if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
+    return shaderOutline(req.fileId, req.text);
+  }
   const services = await servicesFor(req.fileId, req.text, line);
   if (!services) return null;
   if (req.method === "analyze") return { ok: true };
@@ -203,21 +252,9 @@ async function handle(req: Request): Promise<unknown> {
     return out;
   }
   if (req.method === "outline") {
-    // Top-level declarations of this file (container-less symbols and macros).
-    const file = services.unit.result.files.get(req.fileId);
-    if (!file) return [];
-    const rows: Array<{ symbolId: string; kind: string; name: string; line: number; col: number; length: number }> = [];
-    for (const s of services.unit.bound.symbols.values()) {
-      if (s.container !== null || s.location.fileId !== req.fileId) continue;
-      const p = file.positionOf(s.location.start);
-      rows.push({ symbolId: s.id, kind: s.kind, name: s.name, line: p.line, col: p.col, length: s.location.end - s.location.start });
-    }
-    for (const m of services.unit.macros.symbols.values()) {
-      if (m.predefined || m.location.fileId !== req.fileId) continue;
-      const p = file.positionOf(m.location.start);
-      rows.push({ symbolId: m.id, kind: "macro", name: m.name, line: p.line, col: p.col, length: m.location.end - m.location.start });
-    }
-    return rows.sort((a, b) => a.line - b.line || a.col - b.col);
+    const out = new Map<string, OutlineRow>();
+    collectTopLevel(services, req.fileId, out);
+    return sortRows([...out.values()]);
   }
   if (req.method === "inactive") {
     return (services.unit.result.inactiveRanges.get(req.fileId) ?? []).map((r) => ({ startLine: r.startLine, endLine: r.endLine }));

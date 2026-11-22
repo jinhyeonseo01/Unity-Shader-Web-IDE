@@ -474,10 +474,10 @@ export function createMonacoProviderRegistry(
         provideDocumentSymbols: async (model: any) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
-          // New core first (not for .shader: the v2 outline also lists SubShader/Pass).
-          const core = /\.shader$/i.test(fileId)
-            ? null
-            : await (isWorkspaceAnalyzableFile(fileId) ? workspaceOutline(fileId, String(model?.getValue?.() ?? "")) : indexOutline(fileId));
+          // New core first (package .shader files: v2, the index has no ShaderLab structure).
+          const core = isWorkspaceAnalyzableFile(fileId)
+            ? await workspaceOutline(fileId, String(model?.getValue?.() ?? ""))
+            : (/\.shader$/i.test(fileId) ? null : await indexOutline(fileId));
           const symbols = core ?? await state.lsClient.request("getDocumentSymbols", { fileId });
           return symbols.map((item: ViewerV2OutlineItem) => ({
             name: item.name,

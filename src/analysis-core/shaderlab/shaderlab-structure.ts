@@ -16,6 +16,7 @@ export type ProgramBlock = {
 
 export type PassInfo = {
   index: number; // pass index within its SubShader (UsePass counts)
+  line: number; // line of the `Pass` / `UsePass` keyword
   name: string | null;
   usePass: string | null; // set for `UsePass "..."`
   program: ProgramBlock | null;
@@ -24,6 +25,7 @@ export type PassInfo = {
 
 export type SubShaderInfo = {
   index: number;
+  line: number; // line of the `SubShader` keyword
   includes: ProgramBlock[];
   passes: PassInfo[];
 };
@@ -47,6 +49,7 @@ export function scanShaderStructure(file: SourceFile): ShaderStructure {
   const scopes: Scope[] = [];
   let depth = 0;
   let pendingScope: Scope["kind"] | null = null;
+  let pendingLine = 0; // line of the keyword that opened pendingScope
   let currentSub: SubShaderInfo | null = null;
   let currentPass: PassInfo | null = null;
 
@@ -98,8 +101,8 @@ export function scanShaderStructure(file: SourceFile): ShaderStructure {
         while (j < lineText.length && /[A-Za-z0-9_]/.test(lineText[j])) j += 1;
         const word = lineText.slice(i, j);
         if (word === "Shader" && scopes.length === 0) pendingScope = "shader";
-        else if (word === "SubShader") pendingScope = "subshader";
-        else if (word === "Pass" && currentSub) pendingScope = "pass";
+        else if (word === "SubShader") { pendingScope = "subshader"; pendingLine = line; }
+        else if (word === "Pass" && currentSub) { pendingScope = "pass"; pendingLine = line; }
         else if (word === "Name" && currentPass) {
           const m = /"([^"]*)"/.exec(lineText.slice(j));
           if (m) currentPass.name = m[1];
@@ -108,7 +111,7 @@ export function scanShaderStructure(file: SourceFile): ShaderStructure {
           if (m) structure.fallbacks.push(m[1]);
         } else if (word === "UsePass" && currentSub) {
           const m = /"([^"]*)"/.exec(lineText.slice(j));
-          currentSub.passes.push({ index: currentSub.passes.length, name: null, usePass: m ? m[1] : "", program: null, includes: [] });
+          currentSub.passes.push({ index: currentSub.passes.length, line, name: null, usePass: m ? m[1] : "", program: null, includes: [] });
         }
         i = j;
         continue;
@@ -118,10 +121,10 @@ export function scanShaderStructure(file: SourceFile): ShaderStructure {
         const kind = pendingScope ?? "other";
         scopes.push({ kind, depth });
         if (kind === "subshader") {
-          currentSub = { index: structure.subShaders.length, includes: [], passes: [] };
+          currentSub = { index: structure.subShaders.length, line: pendingLine, includes: [], passes: [] };
           structure.subShaders.push(currentSub);
         } else if (kind === "pass" && currentSub) {
-          currentPass = { index: currentSub.passes.length, name: null, usePass: null, program: null, includes: [] };
+          currentPass = { index: currentSub.passes.length, line: pendingLine, name: null, usePass: null, program: null, includes: [] };
           currentSub.passes.push(currentPass);
         }
         pendingScope = null;
