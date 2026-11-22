@@ -362,7 +362,7 @@ export function createMonacoProviderRegistry(
         signatureHelpRetriggerCharacters: [","],
         provideSignatureHelp: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model);
-          if (!fileId) return { value: null, dispose: () => {} };
+          if (!fileId) return null;
           // Workspace files: overloads of the enclosing call from the new core.
           const core = await workspaceSignatureHelp(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
           if (core) {
@@ -378,7 +378,7 @@ export function createMonacoProviderRegistry(
           const start = await deps.highlight.beginProgressiveInteractiveAccuracy(fileId, "signature", token);
           if (!start.immediateDecision.proceed) {
             deps.requestExecutor.traceInteractiveAccuracy("getSignatureHelp", "blocked", fileId, start.immediateDecision.meta);
-            return { value: null, dispose: () => {} };
+            return null;
           }
           deps.requestExecutor.traceInteractiveAccuracy("getSignatureHelp", "decision", fileId, start.immediateDecision.meta);
           if (start.immediateDecision.meta.analysisRoute === "precise") {
@@ -392,7 +392,7 @@ export function createMonacoProviderRegistry(
             );
             if (!prepared?.response.help) {
               deps.progressive.clearProgressiveKind("signature");
-              return { value: null, dispose: () => {} };
+              return null;
             }
             const session = prepared.session || deps.progressive.progressiveSessions.beginSession({
               kind: "signature",
@@ -425,7 +425,7 @@ export function createMonacoProviderRegistry(
           );
           if (!immediate) {
             deps.progressive.clearProgressiveKind("signature");
-            return { value: null, dispose: () => {} };
+            return null;
           }
           if (!start.preciseUpgradePromise) {
             deps.requestExecutor.traceInteractiveAccuracy("getSignatureHelp", "response", fileId, immediate.meta, {
@@ -440,7 +440,7 @@ export function createMonacoProviderRegistry(
                   },
                   dispose: () => {},
                 }
-              : { value: null, dispose: () => {} };
+              : null;
           }
           const session = deps.progressive.progressiveSessions.beginSession({
             kind: "signature",
@@ -466,7 +466,7 @@ export function createMonacoProviderRegistry(
                 },
                 dispose: () => {},
               }
-            : { value: null, dispose: () => {} };
+            : null;
         },
       });
 

@@ -109,7 +109,12 @@ export function createModelLifecycleController(
     const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(source, entry.language, uri);
     trackModelForFile(state, fileId, model);
     const snapshot = await captureLiveModelSnapshot(fileId);
-    await deps.syncDocumentToWorkerTarget(
+    // The model must not wait for the legacy v2 worker: navigation, hover,
+    // tokens and inactive ranges come from the new core first, and the v2
+    // worker can stall on some large headers (e.g. Core's Common.hlsl), which
+    // used to leave the editor on an empty model. Messages to the worker stay
+    // ordered, so requests sent later still see this document.
+    void deps.syncDocumentToWorkerTarget(
       {
         client: state.lsClient,
         indexedFileIds: state.indexedWorkerDocsByFileId,
@@ -120,11 +125,17 @@ export function createModelLifecycleController(
         analysisMode: "fast",
         force: true,
       },
-    );
-    markPreciseAnalysisState(state, fileId, "fast-ready", null, getTrackedModelVersion(state, fileId));
-    traceRuntime("document", "ensure-model-ready", {
-      fileId,
-      version: getTrackedModelVersion(state, fileId),
+    ).then(() => {
+      markPreciseAnalysisState(state, fileId, "fast-ready", null, getTrackedModelVersion(state, fileId));
+      traceRuntime("document", "ensure-model-ready", {
+        fileId,
+        version: getTrackedModelVersion(state, fileId),
+      });
+    }, (error: unknown) => {
+      traceRuntime("document", "ensure-model-worker-sync-failed", {
+        fileId,
+        error: error instanceof Error ? error.message : String(error),
+      });
     });
     return model;
   }

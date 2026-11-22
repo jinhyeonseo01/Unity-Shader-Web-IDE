@@ -584,16 +584,27 @@ export function createEditorDocumentController(
     state.tabCursorByFileId.set(fileId, normalizeTabCursor(focused.line, focused.col));
     state.currentNav = normalizeNavEntry(fileId, focused.line, focused.col);
 
-    const outline = await state.lsClient.request("getDocumentSymbols", { fileId });
-    renderOutlinePanel({
-      outline,
-      listEl: state.layout.outlineListEl,
-      emptyText: deps.text(state, "outline.empty"),
-      onSelect: (nextLine, nextCol) => {
-        state.editor.revealPositionInCenter({ lineNumber: nextLine, column: nextCol });
-        state.editor.setPosition({ lineNumber: nextLine, column: nextCol });
-        state.editor.focus();
-      },
+    // The outline still comes from the legacy v2 worker, which can stall on
+    // some large headers; render it when it arrives instead of holding up the
+    // tab, diagnostics and inactive-range presentation behind it.
+    state.layout.outlineListEl.innerHTML = "";
+    void state.lsClient.request("getDocumentSymbols", { fileId }).then((outline: any) => {
+      if (state.documentState.currentFileId !== fileId) return;
+      renderOutlinePanel({
+        outline,
+        listEl: state.layout.outlineListEl,
+        emptyText: deps.text(state, "outline.empty"),
+        onSelect: (nextLine, nextCol) => {
+          state.editor.revealPositionInCenter({ lineNumber: nextLine, column: nextCol });
+          state.editor.setPosition({ lineNumber: nextLine, column: nextCol });
+          state.editor.focus();
+        },
+      });
+    }, (error: unknown) => {
+      traceRuntime("document", "outline-request-failed", {
+        fileId,
+        error: error instanceof Error ? error.message : String(error),
+      });
     });
     deps.workbench.handleFileOpened(fileId);
 
