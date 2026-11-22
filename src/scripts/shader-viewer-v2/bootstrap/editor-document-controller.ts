@@ -1,5 +1,5 @@
 import type { LSDocumentSnapshot } from "../ls/protocol";
-import { isWorkspaceAnalyzableFile, workspaceDiagnostics } from "./index-v5-bridge";
+import { indexOutline, isWorkspaceAnalyzableFile, workspaceDiagnostics, workspaceOutline } from "./index-v5-bridge";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import { renderOutlinePanel } from "../ui/outline-panel";
 import {
@@ -584,11 +584,16 @@ export function createEditorDocumentController(
     state.tabCursorByFileId.set(fileId, normalizeTabCursor(focused.line, focused.col));
     state.currentNav = normalizeNavEntry(fileId, focused.line, focused.col);
 
-    // The outline still comes from the legacy v2 worker, which can stall on
-    // some large headers; render it when it arrives instead of holding up the
-    // tab, diagnostics and inactive-range presentation behind it.
+    // Outline: top-level declarations from the new core (Index v5 for package
+    // files, the analysis worker for workspace files). .shader files keep the
+    // v2 outline for now because it also lists SubShader/Pass structure.
+    // Rendered when it arrives so a slow source never holds up the tab,
+    // diagnostics and inactive-range presentation.
     state.layout.outlineListEl.innerHTML = "";
-    void state.lsClient.request("getDocumentSymbols", { fileId }).then((outline: any) => {
+    const coreOutline = /\.shader$/i.test(fileId)
+      ? Promise.resolve(null)
+      : (isWorkspaceAnalyzableFile(fileId) ? workspaceOutline(fileId, model.getValue()) : indexOutline(fileId));
+    void coreOutline.then((outline) => outline ?? state.lsClient.request("getDocumentSymbols", { fileId })).then((outline: any) => {
       if (state.documentState.currentFileId !== fileId) return;
       renderOutlinePanel({
         outline,

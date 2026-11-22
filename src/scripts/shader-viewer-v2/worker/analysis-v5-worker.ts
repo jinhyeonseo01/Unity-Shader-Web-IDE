@@ -202,6 +202,23 @@ async function handle(req: Request): Promise<unknown> {
     }
     return out;
   }
+  if (req.method === "outline") {
+    // Top-level declarations of this file (container-less symbols and macros).
+    const file = services.unit.result.files.get(req.fileId);
+    if (!file) return [];
+    const rows: Array<{ symbolId: string; kind: string; name: string; line: number; col: number; length: number }> = [];
+    for (const s of services.unit.bound.symbols.values()) {
+      if (s.container !== null || s.location.fileId !== req.fileId) continue;
+      const p = file.positionOf(s.location.start);
+      rows.push({ symbolId: s.id, kind: s.kind, name: s.name, line: p.line, col: p.col, length: s.location.end - s.location.start });
+    }
+    for (const m of services.unit.macros.symbols.values()) {
+      if (m.predefined || m.location.fileId !== req.fileId) continue;
+      const p = file.positionOf(m.location.start);
+      rows.push({ symbolId: m.id, kind: "macro", name: m.name, line: p.line, col: p.col, length: m.location.end - m.location.start });
+    }
+    return rows.sort((a, b) => a.line - b.line || a.col - b.col);
+  }
   if (req.method === "inactive") {
     return (services.unit.result.inactiveRanges.get(req.fileId) ?? []).map((r) => ({ startLine: r.startLine, endLine: r.endLine }));
   }

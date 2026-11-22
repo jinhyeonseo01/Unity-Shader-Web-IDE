@@ -4,7 +4,7 @@
 // answer, callers fall back to the existing v2 worker path.
 
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
-import type { ViewerV2Location } from "../types";
+import type { ViewerV2Location, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 
 const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
 
@@ -126,6 +126,46 @@ export async function indexInactiveRanges(fileId: string): Promise<Array<{ start
   }
 }
 
+// ---- outline (top-level declarations), shared by both sources ----
+type CoreOutlineRow = { symbolId: string; kind: string; name: string; line: number; col: number; length: number };
+const OUTLINE_KIND: Record<string, ViewerV2SymbolKind> = {
+  function: "function",
+  macro: "macro",
+  struct: "struct",
+  cbuffer: "cbuffer",
+  variable: "variable",
+  typedef: "type-alias",
+};
+
+function toOutlineItems(rows: CoreOutlineRow[]): ViewerV2OutlineItem[] {
+  return rows
+    .filter((r) => OUTLINE_KIND[r.kind])
+    .map((r) => ({
+      symbolId: r.symbolId,
+      kind: OUTLINE_KIND[r.kind],
+      name: r.name,
+      range: { start: { line: r.line, col: r.col }, end: { line: r.line, col: r.col + r.length } },
+    }));
+}
+
+// Outline for package files from the index unit (symbols without a container).
+export async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[] | null> {
+  if (!isIndexedPackageFile(fileId)) return null;
+  const client = await getClient();
+  if (!client) return null;
+  try {
+    const unit = await client.unit(fileId);
+    if (!unit) return null;
+    const rows = unit.symbols
+      .filter((s) => s[8] === null)
+      .map(([symbolId, kind, name, line, col, length]) => ({ symbolId, kind, name, line, col, length }))
+      .sort((a, b) => a.line - b.line || a.col - b.col);
+    return toOutlineItems(rows);
+  } catch {
+    return null;
+  }
+}
+
 // ---- workspace (editable) files: new analysis core in a module worker ----
 const WORKSPACE_FILE_RE = /^virtual:.*\.(hlsl|hlsli|cginc|shader|compute)$/i;
 let worker: Worker | null = null;
@@ -190,7 +230,13 @@ export async function workspaceInactiveRanges(fileId: string, text: string): Pro
   return requestWorkspace("inactive", fileId, text, 1, 1);
 }
 
-export type CoreDiagnostic = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
+export async function workspaceOutline(fileId: string, text: string): Promise<ViewerV2OutlineItem[] | null> {
+  if (!isWorkspaceAnalyzableFile(fileId)) return null;
+  const rows = await requestWorkspace<CoreOutlineRow[]>("outline", fileId, text, 1, 1);
+  return rows ? toOutlineItems(rows) : null;
+}
+
+export type CoreDiagnostic ={ severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
 
 export async function workspaceDiagnostics(fileId: string, text: string): Promise<CoreDiagnostic[] | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;

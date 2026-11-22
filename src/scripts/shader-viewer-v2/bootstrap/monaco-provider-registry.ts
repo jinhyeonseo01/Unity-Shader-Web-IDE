@@ -11,7 +11,7 @@ import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_TOKEN_LEGEND } from "./constants";
 import { consumePreparedVisibleSemanticTokens } from "./preprocess-presentation-state";
 import { encodeSemanticTokens } from "./semantic-token-encoding";
-import { indexHover, indexSemanticTokens, workspaceCompletions, workspaceHover, workspaceSemanticTokens, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { indexHover, indexOutline, indexSemanticTokens, isWorkspaceAnalyzableFile, workspaceCompletions, workspaceHover, workspaceOutline, workspaceSemanticTokens, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -474,7 +474,11 @@ export function createMonacoProviderRegistry(
         provideDocumentSymbols: async (model: any) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
-          const symbols = await state.lsClient.request("getDocumentSymbols", { fileId });
+          // New core first (not for .shader: the v2 outline also lists SubShader/Pass).
+          const core = /\.shader$/i.test(fileId)
+            ? null
+            : await (isWorkspaceAnalyzableFile(fileId) ? workspaceOutline(fileId, String(model?.getValue?.() ?? "")) : indexOutline(fileId));
+          const symbols = core ?? await state.lsClient.request("getDocumentSymbols", { fileId });
           return symbols.map((item: ViewerV2OutlineItem) => ({
             name: item.name,
             detail: item.kind,
