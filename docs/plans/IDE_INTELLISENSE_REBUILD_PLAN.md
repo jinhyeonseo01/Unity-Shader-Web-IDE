@@ -789,6 +789,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] v2 심볼 로더 캐시의 Cache API 쓰기 실패(`Entry already exists`)를 무시 — `8e1f250f`. 쓰기가 겹치면 심볼 로딩 전체가 실패해 "심볼 로드 실패 · 인텔리전스 제한됨"이 표시되던 문제
 - [x] v5에만 있는 패키지 파일 169개(Runtime/ 아래 `.hlsl` 102·`.compute` 49·`.shader` 18)를 파일 목록에 추가하고 v5 `sources/`에서 열기 — `913ffebb`. 목록 463개. payload는 워크스페이스 파일과 같은 원본 전용 생성기로 만든다. 실제 IDE 확인: `<CORE>/Runtime/Sampling/Common.hlsl` 열림(141줄), 아웃라인은 v5에서
 - [x] 모든 패키지 파일을 v5 `sources/`에서 열기(v2 payload는 색인에 원본이 없을 때만) — `2a63dfa8`. 실제 IDE 확인: 파일을 열 때 v2 payload 요청 0건, `LitInput.hlsl:250`의 `_BaseMap` F12 → `SurfaceInput.hlsl:10`, `Lit.shader` 아웃라인 Pass 9개, `Common.hlsl:158` 비활성 유지
+- [x] 키워드 토글이 비활성 표시에 반영되지 않던 회귀 수정(임시) — `1fda86a2`. 기본 프리셋이면 새 코어, 토글을 바꾸면 v2. 실제 IDE 확인: `LitForwardPass.hlsl` 비활성 줄 `lit-default` 67 → `baseline-none` 105 → 되돌리면 67
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
@@ -805,7 +806,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - Phase 4 대부분 완료. 남은 것: document/workspace symbols, 프로파일 여러 개 분석(Phase 6으로 이동)
   - Phase 5는 IDE 기능 전환까지 완료. 패키지(읽기 전용) 파일은 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 v5 색인에서 답한다. 워크스페이스(편집) 파일은 정의 이동·참조·hover·진단·시맨틱 토큰·completion·signature help를 새 코어 워커에서 답한다
   - 2026-11-22 진행: `Common.hlsl` 열기 멈춤·시그니처 오류 수정, 아웃라인·문서 심볼·Index 페이지·include 그래프·파일 열기를 v5/새 코어로 전환, v5 전용 파일 169개 목록 추가(463개), Granite 템플릿 파싱
-  - 순서 제약: v2 워커를 지우기 전에 Phase 6(프로파일 UI)이 먼저 필요하다. 패키지 파일의 비활성 범위는 v5 기본 프로파일에서 오므로, 기존 키워드 토글(`highlight-macro-controls.ts`)이 패키지 파일 표시에 반영되지 않을 수 있다(확인 필요). 패키지 파일 진단·completion도 아직 v2만 있다
+  - 순서 제약: v2 워커를 지우기 전에 Phase 6(프로파일 UI)이 먼저 필요하다. 새 코어는 기본 프로파일만 있어, 키워드 토글이 비활성 표시에 반영되지 않던 문제를 확인했다. 임시로 토글이 기본 프리셋(`lit-default`)이면 새 코어, 바뀌면 v2를 쓰게 했다(`1fda86a2`). 패키지 파일 진단·completion도 아직 v2만 있다
   - Phase 5에 남은 것: 파일 목록을 v5 manifest만으로 구성(지금은 v2 manifest + v5 추가분), 그 뒤 v2 워커·조정 코드·v2 의미 상태용 프로젝트 심볼 로딩·v2 생성물 삭제
 - 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
 - 사람 할 일
