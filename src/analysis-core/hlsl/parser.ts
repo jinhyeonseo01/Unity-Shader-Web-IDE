@@ -115,6 +115,8 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
           type.templateArgs.push({ kind: "IntArg", value: peek()!.text });
           pos += 1;
         } else {
+          // `RWTexture2D<unorm float4>`: element-type modifiers inside the arguments
+          while (peek()?.kind === "identifier" && (peek()!.text === "unorm" || peek()!.text === "snorm")) pos += 1;
           const arg = parseType();
           if (!arg) break;
           type.templateArgs.push(arg);

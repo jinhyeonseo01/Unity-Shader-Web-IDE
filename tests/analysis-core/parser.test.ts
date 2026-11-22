@@ -49,6 +49,20 @@ test("functions, statements, casts, constructors, swizzles, templates", () => {
   assert.equal(fn.body.statements[3].decl.type.templateArgs[0].name, "float4");
 });
 
+test("template arguments with unorm/snorm element modifiers (Granite)", () => {
+  const ast = parse([
+    "#define GRA_UNORM unorm",
+    "void Resolve(in float4 c, in RWTexture2D<GRA_UNORM float4> target, in Texture2D<snorm float2> n) { }",
+  ].join("\n"));
+  assert.equal(ast.errors.length, 0, JSON.stringify(ast.errors));
+  const fn = ast.decls[0] as any;
+  assert.deepEqual(fn.params.map((p: any) => [p.type.name, p.type.templateArgs[0]?.name ?? null, p.name]), [
+    ["float4", null, "c"],
+    ["RWTexture2D", "float4", "target"],
+    ["Texture2D", "float2", "n"],
+  ]);
+});
+
 test("namespaces and struct methods (HLSL 2021); recovery keeps going", () => {
   const ast = parse("namespace N { struct S { float a; float Get() { return a; } }; }\nint broken = ;\nfloat ok;\n");
   assert.equal(ast.decls[0].kind, "StructDecl");
