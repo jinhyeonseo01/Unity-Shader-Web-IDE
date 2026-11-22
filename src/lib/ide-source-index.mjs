@@ -49,14 +49,63 @@ function getManifest(context) {
   return JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 }
 
+function readIndexV5() {
+  const root = path.join(process.cwd(), "book", "public", "generated", "v5");
+  try {
+    const current = JSON.parse(fs.readFileSync(path.join(root, "current.json"), "utf8"));
+    const dir = path.join(root, current.root);
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
+    return { dir, files: Array.isArray(manifest.files) ? manifest.files : [] };
+  } catch {
+    return null; // index not generated: v2 files only
+  }
+}
+
+let fileEntriesCache = null;
+
+// Shader files the site serves: the v2 manifest entries plus the files only
+// Index v5 lists (e.g. the shader files under Runtime/). `sourceFile` is the
+// v5 plain-text source when the index has the file.
+export function getShaderFileEntries() {
+  if (fileEntriesCache) {
+    return fileEntriesCache;
+  }
+  const manifest = getManifest(resolveViewerPageContext());
+  const v2Files = Array.isArray(manifest.files) ? manifest.files : [];
+  const v5 = readIndexV5();
+  const v5ById = new Map((v5?.files ?? []).map((file) => [file.fileId, file]));
+  const sourceFileOf = (fileId) => {
+    const file = v5ById.get(fileId);
+    return file ? path.join(v5.dir, "sources", `${file.key}.txt`) : null;
+  };
+  const entries = v2Files.map((entry) => ({ ...entry, sourceFile: sourceFileOf(entry.fileId) }));
+  const listed = new Set(v2Files.map((entry) => entry.fileId));
+  for (const file of v5?.files ?? []) {
+    if (listed.has(file.fileId)) continue;
+    entries.push({
+      fileId: file.fileId,
+      fileKey: file.key,
+      displayPath: file.fileId,
+      language: file.language === "shaderlab" ? "shaderlab" : "hlsl",
+      lineCount: Number(file.lineCount || 0),
+      symbolCount: Number(file.symbols || 0),
+      outlineCount: 0,
+      includesCount: 0,
+      filePath: "",
+      sourceFile: sourceFileOf(file.fileId),
+    });
+  }
+  fileEntriesCache = entries;
+  return entries;
+}
+
 export function getShaderSourceIndex() {
   if (sourceIndexCache) {
     return sourceIndexCache;
   }
 
   const context = resolveViewerPageContext();
-  const manifest = getManifest(context);
-  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  const files = getShaderFileEntries();
   const collator = new Intl.Collator("en", {
     numeric: true,
     sensitivity: "base",

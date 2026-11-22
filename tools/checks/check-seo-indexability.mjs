@@ -124,7 +124,19 @@ function collectExpectedIdeFileRoutePaths() {
   if (!versionDir) return [];
   const manifestPath = path.join(generatedRoot, versionDir, "viewer-v2", "manifest.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  const files = Array.isArray(manifest.files) ? [...manifest.files] : [];
+  // The site also serves the files only Index v5 lists (src/lib/ide-source-index.mjs).
+  try {
+    const v5Root = path.join(generatedRoot, "v5");
+    const current = JSON.parse(fs.readFileSync(path.join(v5Root, "current.json"), "utf8"));
+    const v5Manifest = JSON.parse(fs.readFileSync(path.join(v5Root, current.root, "manifest.json"), "utf8"));
+    const listed = new Set(files.map((entry) => entry.fileId));
+    for (const entry of v5Manifest.files ?? []) {
+      if (!listed.has(entry.fileId)) files.push(entry);
+    }
+  } catch {
+    // no Index v5: v2 files only
+  }
   return files
     .map((entry) => typeof entry.fileId === "string" ? toIdeFileRoutePath(entry.fileId) : "")
     .filter((routePath) => routePath.length > 0)

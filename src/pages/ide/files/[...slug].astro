@@ -6,7 +6,7 @@ import {
   getIdeFileRouteSlug,
   toIdeFileRoutePath,
 } from "../../../lib/ide-file-routes.mjs";
-import { resolveViewerPageContext } from "../../../lib/viewer-page";
+import { getShaderFileEntries } from "../../../lib/ide-source-index.mjs";
 
 type ManifestFileEntry = {
   fileId: string;
@@ -36,39 +36,30 @@ function getBaseName(displayPath: string): string {
 }
 
 export async function getStaticPaths() {
-  const context = resolveViewerPageContext();
-  const manifestPath = path.join(
-    process.cwd(),
-    "book",
-    "public",
-    "generated",
-    context.versionDir,
-    "viewer-v2",
-    "manifest.json",
-  );
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as { files?: ManifestFileEntry[] };
-  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  // v2 manifest files plus the files only Index v5 lists; source text from
+  // the v5 sources when present, else from the generated v2 payload.
+  const files = getShaderFileEntries() as Array<ManifestFileEntry & { sourceFile: string | null }>;
   const seenSlugs = new Set<string>();
 
-  return files.map((entry) => {
+  return files.map(({ sourceFile, ...entry }) => {
     const slug = getIdeFileRouteSlug(entry.fileId);
     if (!slug || seenSlugs.has(slug)) {
       throw new Error(`Duplicate or empty IDE file route slug for ${entry.fileId}`);
     }
     seenSlugs.add(slug);
-    const payloadPath = path.join(
-      process.cwd(),
-      "book",
-      "public",
-      entry.filePath.replace(/^\/+/, ""),
-    );
-    const payload = JSON.parse(fs.readFileSync(payloadPath, "utf8")) as FilePayload;
+    let source = "";
+    if (sourceFile && fs.existsSync(sourceFile)) {
+      source = fs.readFileSync(sourceFile, "utf8");
+    } else {
+      const payloadPath = path.join(process.cwd(), "book", "public", entry.filePath.replace(/^\/+/, ""));
+      source = String((JSON.parse(fs.readFileSync(payloadPath, "utf8")) as FilePayload).source || "");
+    }
     return {
       params: { slug },
       props: {
         ...entry,
         routePath: toIdeFileRoutePath(entry.fileId),
-        source: String(payload.source || ""),
+        source,
       } satisfies ShaderFilePageProps,
     };
   });
