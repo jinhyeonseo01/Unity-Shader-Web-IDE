@@ -2,6 +2,7 @@ import type { LSInactiveBranchRangesResponse } from "../ls/protocol";
 import type { ViewerV2SemanticTokens } from "../types";
 import { traceRuntime } from "../runtime-trace";
 import { indexInactiveRanges, workspaceInactiveRanges } from "./index-v5-bridge";
+import { DEFAULT_HIGHLIGHT_MACRO_PRESET_ID, detectHighlightMacroPresetId } from "../highlight-macro-controls";
 import {
   removeLoadingPopupTask,
   upsertLoadingPopupTask,
@@ -139,10 +140,16 @@ export function createPreprocessPresentationController(
       return null;
     }
     const requestVersion = getTrackedModelVersion(state, fileId);
-    // Package files: inactive branches from the Index v5 preprocessor (matches Unity's output).
+    // Inactive branches from the new core (Index v5 for package files, the
+    // analysis worker for workspace files; checked against Unity's output)
+    // while the keyword toggles are on the default preset. The core has only
+    // the default profile until Phase 6, so changed toggles still go to the
+    // v2 worker, which applies them.
     const liveModel = getLiveModelForFile(state, fileId);
-    const indexed = (await indexInactiveRanges(fileId))
-      ?? (await workspaceInactiveRanges(fileId, String(liveModel?.getValue?.() ?? "")));
+    const onDefaultKeywords = detectHighlightMacroPresetId(state.highlightEnabledMacros) === DEFAULT_HIGHLIGHT_MACRO_PRESET_ID;
+    const indexed = onDefaultKeywords
+      ? (await indexInactiveRanges(fileId)) ?? (await workspaceInactiveRanges(fileId, String(liveModel?.getValue?.() ?? "")))
+      : null;
     if (indexed && getTrackedModelVersion(state, fileId) === requestVersion) {
       return { fileId, docVersion: requestVersion, ranges: indexed };
     }
