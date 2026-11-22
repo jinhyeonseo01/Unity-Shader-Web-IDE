@@ -149,13 +149,14 @@ export function createDocumentSourceController(state: RuntimeState): DocumentSou
       throw new Error(`Unknown fileId: ${fileId}`);
     }
 
-    // Files only Index v5 knows (no generated v2 payload): source from v5.
-    const load = entry.filePath
-      ? fetchJsonNoStore<ViewerV2FilePayload>(entry.filePath)
-      : indexSourceText(fileId).then((source) => {
-          if (source === null) throw new Error(`Source not found in Index v5: ${fileId}`);
-          return buildSourceOnlyPayload(state, entry, source);
-        });
+    // Package sources come from Index v5 (plain text; ShaderLab blocks are
+    // routed client-side like workspace files). The generated v2 payload is
+    // only a fallback when the index has no source for the file.
+    const load = indexSourceText(fileId).then((source) => {
+      if (source !== null) return buildSourceOnlyPayload(state, entry, source);
+      if (!entry.filePath) throw new Error(`Source not found in Index v5: ${fileId}`);
+      return fetchJsonNoStore<ViewerV2FilePayload>(entry.filePath);
+    });
     const promise = load.then((payload) => {
       state.documentState.filePayloadCache.set(fileId, payload);
       state.filePayloadPromises.delete(fileId);
