@@ -799,11 +799,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 ### Phase 7. 검색 노출
 - [ ] §3.10 계획대로 셰이더 파일·심볼별 정적 진입 페이지와 sitemap, 접속하면 IDE 화면으로 열기
 
-### 다음 작업 (인수인계, 2026-11-22 갱신)
+### 다음 작업 (인수인계, 2026-11-22 갱신, `df54ae09` 시점)
 - 현재 상태
   - Phase 0~3 완료(Phase 3 수동 검토 대기 제외)
   - Phase 4 대부분 완료. 남은 것: document/workspace symbols, 프로파일 여러 개 분석(Phase 6으로 이동)
   - Phase 5는 IDE 기능 전환까지 완료. 패키지(읽기 전용) 파일은 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 v5 색인에서 답한다. 워크스페이스(편집) 파일은 정의 이동·참조·hover·진단·시맨틱 토큰·completion·signature help를 새 코어 워커에서 답한다
+  - 2026-11-22 진행: `Common.hlsl` 열기 멈춤·시그니처 오류 수정, 아웃라인·문서 심볼·Index 페이지·include 그래프·파일 열기를 v5/새 코어로 전환, v5 전용 파일 169개 목록 추가(463개), Granite 템플릿 파싱
+  - 순서 제약: v2 워커를 지우기 전에 Phase 6(프로파일 UI)이 먼저 필요하다. 패키지 파일의 비활성 범위는 v5 기본 프로파일에서 오므로, 기존 키워드 토글(`highlight-macro-controls.ts`)이 패키지 파일 표시에 반영되지 않을 수 있다(확인 필요). 패키지 파일 진단·completion도 아직 v2만 있다
   - Phase 5에 남은 것: 파일 목록을 v5 manifest만으로 구성(지금은 v2 manifest + v5 추가분), 그 뒤 v2 워커·조정 코드·v2 의미 상태용 프로젝트 심볼 로딩·v2 생성물 삭제
 - 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
 - 사람 할 일
