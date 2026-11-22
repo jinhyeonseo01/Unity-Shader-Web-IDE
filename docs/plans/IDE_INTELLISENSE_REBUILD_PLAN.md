@@ -785,6 +785,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 워크스페이스 `.shader` 아웃라인을 새 코어로 전환 — `0fec4d22`. ShaderLab 스캔이 SubShader·Pass·UsePass 키워드 줄을 기록하고, 워커가 Pass마다 분석 단위를 만들어 HLSL 선언을 모은다(같은 이름 함수는 위치로 구분). 실제 IDE 확인: `NewSurface.shader` → SubShader 0, Pass 5개(ForwardLit·ShadowCaster·DepthOnly·DepthNormalsOnly·Meta, v2는 "pass pass 135"처럼 이름 없이 표시), cbuffer·변수·struct·함수. v2에 있던 properties·pragma·include 항목은 없다
 - [x] 패키지 `.shader` 아웃라인을 v5 색인으로 전환, 아웃라인·문서 심볼의 v2 의존 제거(새 코어가 답하지 못할 때만 v2) — `9543757c`. SubShader·Pass 항목 생성을 `analysis-core/shaderlab/shaderlab-outline.ts`로 옮겨 생성기와 워커가 같은 규칙을 쓴다. `check:index` 결정성 유지. 실제 IDE 확인: `<URP>/Shaders/Lit.shader` → SubShader 0, Pass 9개(ForwardLit·ShadowCaster·GBuffer·DepthOnly·DepthNormals·Meta·Universal2D …)
 - [x] Index 페이지(심볼 검색)를 v5 색인으로 전환 — `e8560c62`. 프로젝트 심볼 로딩이 v5 항목을 먼저 넣고, 이후 v2 로딩 결과는 이 항목을 바꾸거나 지우지 않는다(`projectIndexSource`). 열 수 있는 파일(현재 파일 목록)의 심볼만 표시: 6,361개. 실제 IDE 확인: `GetMainLight` 검색 → 오버로드 4개가 시그니처와 함께 표시되고, `InputData` 판의 위치 버튼 → `RealtimeLights.hlsl:141`로 이동
+- [x] include 그래프(그래프 페이지, include 문자열 이동)를 v5 색인으로 전환 — `8e1f250f`. 생성기가 파일의 모든 `#include`/`#include_with_pragmas` 줄(활성 여부 무관)을 전처리기와 같은 해석 규칙으로 풀어 정적 그래프를 기록(`[출발 파일 번호, 줄, 대상, 문자열, 열, with_pragmas]`). v2 그래프와 비교: 1,037개 중 1,009개 일치, 나머지는 v2의 해석 오류(URP `Particles.hlsl` include를 Core의 같은 이름 파일로, `SSAOCommon.hlsl`의 `Runtime/Sampling/Common.hlsl`을 `ShaderLibrary/Common.hlsl`로). 실제 IDE 확인: `ParticlesEditorPass.hlsl:5`의 include 문자열에서 F12 → `<URP>/ShaderLibrary/Particles.hlsl`, 그래프 페이지 정상 표시
+- [x] v2 심볼 로더 캐시의 Cache API 쓰기 실패(`Entry already exists`)를 무시 — `8e1f250f`. 쓰기가 겹치면 심볼 로딩 전체가 실패해 "심볼 로드 실패 · 인텔리전스 제한됨"이 표시되던 문제
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
@@ -800,12 +802,12 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - Phase 0~3 완료(Phase 3 수동 검토 대기 제외)
   - Phase 4 대부분 완료. 남은 것: document/workspace symbols, 프로파일 여러 개 분석(Phase 6으로 이동)
   - Phase 5는 IDE 기능 전환까지 완료. 패키지(읽기 전용) 파일은 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 v5 색인에서 답한다. 워크스페이스(편집) 파일은 정의 이동·참조·hover·진단·시맨틱 토큰·completion·signature help를 새 코어 워커에서 답한다
-  - Phase 5에 남은 것: v2 코드 삭제(v2 의미 상태용 프로젝트 심볼 로딩·파일 목록·인덱스·그래프 페이지가 아직 v2에 의존)
+  - Phase 5에 남은 것: 파일 목록을 v5 manifest로 전환(현재 v2 manifest의 294개, v5는 463개), 그 뒤 v2 워커·조정 코드·v2 의미 상태용 프로젝트 심볼 로딩·v2 생성물 삭제
 - 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
   - 에디터 내장 `CGIncludes` 동기화 여부 결정(Phase 3)
 - 다음 순서 제안
-  1. 파일 목록·그래프 페이지를 v5 데이터로 옮긴 뒤 v2 워커·조정 코드와 v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`) 삭제(§4.3). 파일 목록은 임시로 v2 생성기가 payload 없는 패키지 파일도 넣도록 고쳐 두었다(`7ae7003e`, manifest 279 → 294)
+  1. 파일 목록을 v5 manifest로 옮긴 뒤(파일 열기는 v5 `sources/`에서, 언어·줄 수는 v5 manifest에서) v2 워커·조정 코드와 v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`) 삭제(§4.3). 파일 목록은 임시로 v2 생성기가 payload 없는 패키지 파일도 넣도록 고쳐 두었다(`7ae7003e`, manifest 279 → 294)
   2. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI, 키워드 프리셋 이관(Phase 6)
   3. 검색 노출(Phase 7)
