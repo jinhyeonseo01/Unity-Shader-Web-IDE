@@ -799,7 +799,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 
 ### Phase 7. 검색 노출
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
-- [ ] §3.10 계획대로 심볼별 정적 진입 페이지, 접속하면 IDE 화면으로 열기
+- [x] 심볼 페이지 데이터(`src/lib/symbol-pages.mjs`의 `buildSymbolPages`) — `dac16ab8`. v5 출력(search 행·manifest·xref)만 읽어 이름당 한 페이지: 정의마다 시그니처·파일·줄·파일 페이지 경로, 사용 횟수·사용 파일 수. thin 페이지 제외(함수·struct·매크로만, include guard 제외, 사용처 1개 이상). 현재 2,201개(함수 1,115·매크로 941·struct 149), 62ms. 배포 파일 2,622 + 2,201 ≈ 4,800으로 Cloudflare 한도(20,000) 안
+- [ ] 심볼 페이지 템플릿 `/symbol/[name]`: `IdeLayout`에 보이는 심볼 패널(H1·시그니처 목록·정의 위치 링크·사용 횟수)을 추가하고 정의 파일을 열어 정의 줄로 이동. `check-seo-indexability`의 IDE 셸 규칙과 sitemap에 반영. 이어서 §3.10의 구조화 데이터·`/symbols/` 허브·내부 링크
 
 ### 다음 작업 (인수인계, 2026-11-22 갱신, `df54ae09` 시점)
 - 현재 상태
