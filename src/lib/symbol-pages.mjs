@@ -1,0 +1,85 @@
+// Build-time data for the symbol entry pages (plan §3.10, `/symbol/<name>`),
+// read from the Index v5 output only:
+//   search.json  rows [name, kind, fileIndex, line, col, detail]
+//   manifest.json files (fileIndex -> fileId)
+//   xref/*.json  symbolId -> occurrences [fileIndex, line, col, role]
+//
+// One page per name (all definitions of the name, every package and file, on
+// one page). Thin pages are skipped (§3.10 6): only functions, structs and
+// macros, no include guards, and only names that are used somewhere.
+
+import fs from "node:fs";
+import path from "node:path";
+import { toIdeFileRoutePath } from "./ide-file-routes.mjs";
+
+const PAGE_KINDS = new Set(["function", "struct", "macro"]);
+const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)$/;
+const ROLE_DECL = 0;
+
+// Name part of a symbol id: `<file>#function:Name(args)~2` -> `Name`.
+const nameOfSymbolId = (id) => id.replace(/^.*[#/:]([A-Za-z_][A-Za-z0-9_]*)(?:\(.*\))?(?:@\d+)?(?:~\d+)?$/, "$1");
+
+function readIndexV5(generatedRoot) {
+  const v5Root = path.join(generatedRoot, "v5");
+  const current = JSON.parse(fs.readFileSync(path.join(v5Root, "current.json"), "utf8"));
+  const dir = path.join(v5Root, current.root);
+  const read = (rel) => JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"));
+  const xrefDir = path.join(dir, "xref");
+  const xrefChunks = fs.existsSync(xrefDir)
+    ? fs.readdirSync(xrefDir).filter((f) => f.endsWith(".json")).sort().map((f) => read(path.join("xref", f)))
+    : [];
+  return { manifest: read("manifest.json"), search: read("search.json"), xrefChunks };
+}
+
+/**
+ * @returns {Array<{ name: string, kinds: string[], useCount: number, usedInFiles: number,
+ *   definitions: Array<{ kind: string, fileId: string, line: number, col: number, detail: string, fileRoutePath: string }> }>}
+ */
+export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book", "public", "generated")) {
+  let index;
+  try {
+    index = readIndexV5(generatedRoot);
+  } catch {
+    return []; // index not generated
+  }
+  const files = index.manifest.files ?? [];
+
+  // Uses per name (every non-declaration occurrence) and the files they are in.
+  const useCount = new Map();
+  const useFiles = new Map();
+  for (const chunk of index.xrefChunks) {
+    for (const [symbolId, occurrences] of Object.entries(chunk)) {
+      const name = nameOfSymbolId(symbolId);
+      for (const [fileIndex, , , role] of occurrences) {
+        if (role === ROLE_DECL) continue;
+        useCount.set(name, (useCount.get(name) ?? 0) + 1);
+        if (!useFiles.has(name)) useFiles.set(name, new Set());
+        useFiles.get(name).add(fileIndex);
+      }
+    }
+  }
+
+  const byName = new Map();
+  for (const [name, kind, fileIndex, line, col, detail] of index.search.rows ?? []) {
+    if (!PAGE_KINDS.has(kind) || INCLUDE_GUARD_RE.test(name)) continue;
+    const fileId = files[fileIndex]?.fileId;
+    if (!fileId) continue;
+    if (!byName.has(name)) byName.set(name, []);
+    byName.get(name).push({ kind, fileId, line, col, detail, fileRoutePath: toIdeFileRoutePath(fileId) });
+  }
+
+  const pages = [];
+  for (const [name, definitions] of byName) {
+    const uses = useCount.get(name) ?? 0;
+    if (uses === 0) continue;
+    definitions.sort((a, b) => a.fileId.localeCompare(b.fileId) || a.line - b.line || a.col - b.col);
+    pages.push({
+      name,
+      kinds: [...new Set(definitions.map((d) => d.kind))],
+      useCount: uses,
+      usedInFiles: useFiles.get(name)?.size ?? 0,
+      definitions,
+    });
+  }
+  return pages.sort((a, b) => a.name.localeCompare(b.name));
+}
