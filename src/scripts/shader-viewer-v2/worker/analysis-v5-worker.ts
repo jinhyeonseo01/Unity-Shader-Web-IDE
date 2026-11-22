@@ -14,6 +14,7 @@ import { conversionCost, typeToString } from "../../../analysis-core/types/type"
 import { BUFFER_METHODS, TEXTURE_METHODS, intrinsicNames } from "../../../analysis-core/types/builtins";
 import { SourceFile } from "../../../analysis-core/text/source-file";
 import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
+import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderlab-outline";
 
 const set4 = (n: number, letters: string) => letters.slice(0, n);
 
@@ -93,13 +94,9 @@ async function shaderOutline(fileId: string, text: string): Promise<OutlineRow[]
   const source = new SourceFile(fileId, text);
   const structure = scanShaderStructure(source);
   const out = new Map<string, OutlineRow>();
-  const keywordAt = (line: number, keyword: string) => Math.max(1, source.lineText(line).indexOf(keyword) + 1);
+  for (const row of shaderStructureOutline(source, structure)) out.set(`${row.line}:${row.kind}`, row);
   for (const sub of structure.subShaders) {
-    out.set(`${sub.line}:sub`, { symbolId: `${fileId}#subshader:${sub.index}`, kind: "subshader", name: `SubShader ${sub.index}`, line: sub.line, col: keywordAt(sub.line, "SubShader"), length: 9 });
     for (const pass of sub.passes) {
-      const label = pass.usePass !== null ? `UsePass "${pass.usePass}"` : (pass.name ?? `Pass ${pass.index}`);
-      const keyword = pass.usePass !== null ? "UsePass" : "Pass";
-      out.set(`${pass.line}:pass`, { symbolId: `${fileId}#pass:${sub.index}.${pass.index}`, kind: "pass", name: label, line: pass.line, col: keywordAt(pass.line, keyword), length: keyword.length });
       if (!pass.program) continue;
       const services = await servicesFor(fileId, text, pass.program.startLine);
       if (services) collectTopLevel(services, fileId, out);

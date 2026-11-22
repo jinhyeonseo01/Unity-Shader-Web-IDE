@@ -18,6 +18,7 @@ type UnitFile = IndexUnit & {
   occurrences: OccurrenceRow[];
   macroOccurrences: OccurrenceRow[];
   inactive: Array<[number, number]>;
+  structure?: Array<[string, string, string, number, number, number]>; // .shader: SubShader/Pass entries
 };
 type Manifest = { files: Array<{ fileId: string; key: string; lineCount: number }>; xrefChunks: number };
 

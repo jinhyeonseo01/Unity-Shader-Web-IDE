@@ -25,6 +25,7 @@ const { SourceFile } = await core("text/source-file.ts");
 const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
+const { shaderStructureOutline } = await core("shaderlab/shaderlab-outline.ts");
 const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
 const { defaultHost } = await core("unit/host-bridge.ts");
 const { UnitServices } = await core("services/services.ts");
@@ -209,7 +210,11 @@ for (const fileId of fileIds) {
   includeGraph.push(...a.includes.values());
   const context = contextOf.get(fileId);
   const key = Buffer.from(fileId, "utf8").toString("base64url");
-  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: a.inactive ?? [] });
+  // .shader files: SubShader / Pass entries for the outline ([symbolId, kind, name, line, col, length])
+  const structure = fileId.endsWith(".shader")
+    ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length])
+    : undefined;
+  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: a.inactive ?? [], structure });
   // raw source text, fetched by the workspace analysis worker for includes
   fs.mkdirSync(path.join(outDir, "sources"), { recursive: true });
   fs.writeFileSync(path.join(outDir, "sources", `${key}.txt`), load(fileId).text, "utf8");

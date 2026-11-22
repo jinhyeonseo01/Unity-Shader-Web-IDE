@@ -158,8 +158,7 @@ export async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[
   try {
     const unit = await client.unit(fileId);
     if (!unit) return null;
-    const rows = unit.symbols
-      .filter((s) => s[8] === null)
+    const rows = [...(unit.structure ?? []), ...unit.symbols.filter((s) => s[8] === null)]
       .map(([symbolId, kind, name, line, col, length]) => ({ symbolId, kind, name, line, col, length }))
       .sort((a, b) => a.line - b.line || a.col - b.col);
     return toOutlineItems(rows);
