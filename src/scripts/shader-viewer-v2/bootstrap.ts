@@ -1,4 +1,5 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
+import { indexIncludeGraph } from "./bootstrap/index-v5-bridge";
 import type {
   ViewerV2Binding,
   ViewerV2DomainKind,
@@ -489,7 +490,17 @@ function applyPanelCollapseState(state: RuntimeState): void {
 }
 
 async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
-  return fetchJsonNoStore<ViewerV2Manifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
+  const [manifest, v5IncludeGraph] = await Promise.all([
+    fetchJsonNoStore<ViewerV2Manifest>(`/generated/${versionDir}/viewer-v2/manifest.json`),
+    indexIncludeGraph(),
+  ]);
+  // Include graph from Index v5 (static, preprocessor resolution rules),
+  // limited to files the viewer can open; the v2 graph only as a fallback.
+  if (v5IncludeGraph) {
+    const known = new Set(manifest.files.map((file) => file.fileId));
+    manifest.includeGraph = v5IncludeGraph.filter((edge) => known.has(edge.sourceFileId ?? "") && known.has(edge.target));
+  }
+  return manifest;
 }
 
 function resolveInitialFileId(state: RuntimeState, preferredFileId: string | null = null): string {

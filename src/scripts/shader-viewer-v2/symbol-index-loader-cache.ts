@@ -78,7 +78,14 @@ export async function writeCachedJson(cache: Cache, key: string, payload: unknow
       "x-svv2-cached-at": String(Date.now()),
     },
   });
-  await cache.put(key, response);
+  // The cache only speeds up the next visit. A failed write (quota, or Chrome's
+  // "Entry already exists" when two writes of the same key overlap) must not
+  // fail symbol loading, which already has the payload in memory.
+  try {
+    await cache.put(key, response);
+  } catch {
+    // ignore
+  }
 }
 
 export async function purgeStaleCacheEntries(

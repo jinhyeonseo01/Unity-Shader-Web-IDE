@@ -20,7 +20,12 @@ type UnitFile = IndexUnit & {
   inactive: Array<[number, number]>;
   structure?: Array<[string, string, string, number, number, number]>; // .shader: SubShader/Pass entries
 };
-type Manifest = { files: Array<{ fileId: string; key: string; lineCount: number }>; xrefChunks: number };
+type Manifest = {
+  files: Array<{ fileId: string; key: string; lineCount: number }>;
+  xrefChunks: number;
+  // static include graph: [fromFileIndex, line, targetFileId, literal, col, withPragmas (0|1)]
+  includeGraph?: Array<[number, number, string, string, number, number]>;
+};
 
 const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition"];
 

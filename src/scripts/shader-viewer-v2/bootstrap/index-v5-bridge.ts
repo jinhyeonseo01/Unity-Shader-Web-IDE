@@ -4,7 +4,7 @@
 // answer, callers fall back to the existing v2 worker path.
 
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
-import type { ViewerV2Location, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
+import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 
 const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
@@ -163,6 +163,34 @@ export async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[
       .map(([symbolId, kind, name, line, col, length]) => ({ symbolId, kind, name, line, col, length }))
       .sort((a, b) => a.line - b.line || a.col - b.col);
     return toOutlineItems(rows);
+  } catch {
+    return null;
+  }
+}
+
+// ---- include graph (graph page, include literal navigation) from Index v5 ----
+// Static graph of every #include line, resolved with the preprocessor's rules,
+// in the legacy manifest edge shape.
+export async function indexIncludeGraph(): Promise<ViewerV2Manifest["includeGraph"] | null> {
+  const client = await getClient();
+  if (!client) return null;
+  try {
+    const manifest = await client.manifest();
+    if (!manifest.includeGraph) return null;
+    const out: ViewerV2Manifest["includeGraph"] = [];
+    for (const [fromIndex, line, target, literal, col, withPragmas] of manifest.includeGraph) {
+      const sourceFileId = manifest.files[fromIndex]?.fileId;
+      if (!sourceFileId || typeof literal !== "string") continue;
+      out.push({
+        sourceFileId,
+        literal,
+        target,
+        kind: withPragmas ? "include_with_pragmas" : "include",
+        languageContext: sourceFileId.endsWith(".shader") ? "embedded-hlsl" : "hlsl",
+        range: { start: { line, col }, end: { line, col: col + literal.length } },
+      });
+    }
+    return out;
   } catch {
     return null;
   }

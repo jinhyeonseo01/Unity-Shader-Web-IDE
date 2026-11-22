@@ -116,7 +116,7 @@ for (const fileId of fileIds) {
 const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6 };
 const acc = new Map(); // fileId -> accumulator
 const accFor = (fileId) => {
-  if (!acc.has(fileId)) acc.set(fileId, { symbols: new Map(), refs: [], refIndex: new Map(), occurrences: new Map(), macroOccurrences: new Map(), inactive: null, includes: new Map() });
+  if (!acc.has(fileId)) acc.set(fileId, { symbols: new Map(), refs: [], refIndex: new Map(), occurrences: new Map(), macroOccurrences: new Map(), inactive: null });
   return acc.get(fileId);
 };
 const accumulate = (fileId, services) => {
@@ -129,7 +129,7 @@ const accumulate = (fileId, services) => {
     }
     return a.refIndex.get(id);
   };
-  const { tokens, includes, inactiveRanges } = services.unit.result;
+  const { tokens, inactiveRanges } = services.unit.result;
   const { bound, macros } = services.unit;
   for (const s of bound.symbols.values()) {
     if (s.location.fileId !== fileId || a.symbols.has(s.id)) continue;
@@ -151,9 +151,6 @@ const accumulate = (fileId, services) => {
     if (o.role === "decl" && def) a.symbols.set(def.id, [def.id, "macro", def.name, p.line, p.col, o.location.end - o.location.start, null, def.functionLike ? "(...)" : null, null]);
   }
   if (!fileId.endsWith(".shader") && a.inactive === null) a.inactive = (inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine]);
-  for (const inc of includes) {
-    if (inc.fromFileId === fileId && inc.targetFileId) a.includes.set(`${inc.line}|${inc.targetFileId}`, [fileIndex.get(fileId), inc.line, inc.targetFileId]);
-  }
 };
 
 let analyzedUnits = 0;
@@ -185,6 +182,23 @@ const searchDetail = ([, kind, name, , , , type, sig]) =>
       : kind === "struct" || kind === "cbuffer" ? `${kind} ${name}`
         : `${type ?? ""} ${name}`.trim();
 const manifestFiles = [];
+// Static include graph: every #include / #include_with_pragmas line of a file
+// (active or not in the default profile), resolved with the same rules as the
+// preprocessor. Edge: [fromFileIndex, line, targetFileId, literal, col, withPragmas].
+const INCLUDE_LINE_RE = /^\s*#\s*(include_with_pragmas|include)\s*([<"])([^">]+)[">]/;
+const staticIncludes = (fileId) => {
+  const file = load(fileId);
+  const edges = [];
+  for (let line = 1; line <= file.lineCount; line += 1) {
+    const text = file.lineText(line);
+    const m = INCLUDE_LINE_RE.exec(text);
+    if (!m) continue;
+    const target = resolveInclude(m[3], fileId, m[2] === "<");
+    if (!target || !fileIndex.has(target)) continue;
+    edges.push([fileIndex.get(fileId), line, target, m[3], text.indexOf(m[3]) + 1, m[1] === "include_with_pragmas" ? 1 : 0]);
+  }
+  return edges;
+};
 const includeGraph = [];
 const write = (rel, data) => {
   const abs = path.join(outDir, rel);
@@ -210,7 +224,7 @@ for (const fileId of fileIds) {
     if (s[1] === "parameter" || s[0].includes("@")) continue; // locals are not searchable
     searchRows.push([s[2], s[1], fileIndex.get(fileId), s[3], s[4], searchDetail(s)]);
   }
-  includeGraph.push(...a.includes.values());
+  includeGraph.push(...staticIncludes(fileId));
   const context = contextOf.get(fileId);
   const key = Buffer.from(fileId, "utf8").toString("base64url");
   // .shader files: SubShader / Pass entries for the outline ([symbolId, kind, name, line, col, length])
