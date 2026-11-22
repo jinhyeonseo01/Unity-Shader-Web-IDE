@@ -21,7 +21,7 @@ type UnitFile = IndexUnit & {
   structure?: Array<[string, string, string, number, number, number]>; // .shader: SubShader/Pass entries
 };
 type Manifest = {
-  files: Array<{ fileId: string; key: string; lineCount: number }>;
+  files: Array<{ fileId: string; key: string; lineCount: number; language?: string }>;
   xrefChunks: number;
   // static include graph: [fromFileIndex, line, targetFileId, literal, col, withPragmas (0|1)]
   includeGraph?: Array<[number, number, string, string, number, number]>;

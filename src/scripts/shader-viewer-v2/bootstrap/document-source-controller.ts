@@ -8,6 +8,7 @@ import {
 import { safeSessionStorageGet } from "../state/session-storage";
 import { fetchJsonNoStore } from "../../shared/http/fetch-json";
 import { traceRuntime } from "../runtime-trace";
+import { indexSourceText } from "./index-v5-bridge";
 import type { RuntimeState } from "./runtime-state";
 import { getLiveModelForFile, hasTrackedModelEntry } from "./model-registry";
 import { parseShaderLabScopeRouter } from "../worker/shaderlab-router";
@@ -43,22 +44,37 @@ function resolveVirtualFilePayloadSource(
 
 function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFile): ViewerV2FilePayload {
   const { source, reason } = resolveVirtualFilePayloadSource(state, file);
+  traceRuntime("document", "virtual-payload-source", {
+    fileId: file.fileId,
+    reason,
+    lineCount: Math.max(1, source.split(/\r?\n/).length),
+  });
+  return buildSourceOnlyPayload(state, {
+    fileId: file.fileId,
+    fileKey: file.fileId.replace(/[^A-Za-z0-9_-]/g, "_"),
+    displayPath: file.path,
+    language: file.language,
+  }, source);
+}
+
+// Payload with source text only (no generated v2 maps): workspace files and
+// package files that only Index v5 knows.
+function buildSourceOnlyPayload(
+  state: RuntimeState,
+  file: Pick<ViewerV2FilePayload, "fileId" | "fileKey" | "displayPath" | "language">,
+  source: string,
+): ViewerV2FilePayload {
   const lineCount = Math.max(1, source.split(/\r?\n/).length);
   const shaderlabRouter = file.language === "shaderlab"
     ? parseShaderLabScopeRouter(file.fileId, source)
     : null;
-  traceRuntime("document", "virtual-payload-source", {
-    fileId: file.fileId,
-    reason,
-    lineCount,
-  });
   return {
     schemaVersion: state.manifest.schemaVersion,
     generatedAt: new Date().toISOString(),
     versionDir: state.manifest.versionDir,
     fileId: file.fileId,
-    fileKey: file.fileId.replace(/[^A-Za-z0-9_-]/g, "_"),
-    displayPath: file.path,
+    fileKey: file.fileKey,
+    displayPath: file.displayPath,
     language: file.language,
     lineCount,
     source,
@@ -133,7 +149,14 @@ export function createDocumentSourceController(state: RuntimeState): DocumentSou
       throw new Error(`Unknown fileId: ${fileId}`);
     }
 
-    const promise = fetchJsonNoStore<ViewerV2FilePayload>(entry.filePath).then((payload) => {
+    // Files only Index v5 knows (no generated v2 payload): source from v5.
+    const load = entry.filePath
+      ? fetchJsonNoStore<ViewerV2FilePayload>(entry.filePath)
+      : indexSourceText(fileId).then((source) => {
+          if (source === null) throw new Error(`Source not found in Index v5: ${fileId}`);
+          return buildSourceOnlyPayload(state, entry, source);
+        });
+    const promise = load.then((payload) => {
       state.documentState.filePayloadCache.set(fileId, payload);
       state.filePayloadPromises.delete(fileId);
       return payload;

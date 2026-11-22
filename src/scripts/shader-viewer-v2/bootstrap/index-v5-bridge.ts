@@ -17,12 +17,15 @@ async function fetchJson(url: string): Promise<unknown> {
   return response.json();
 }
 
+let indexBase: string | null = null;
+
 function getClient(): Promise<IndexClient | null> {
   clientPromise ??= (async () => {
     try {
       const current = (await fetchJson("/generated/v5/current.json")) as { root?: string };
       if (!current.root) return null;
       const base = `/generated/v5/${current.root}/`;
+      indexBase = base;
       return new IndexClient((rel) => fetchJson(`${base}${rel}`));
     } catch {
       return null; // index not generated: keep the v2 path only
@@ -166,6 +169,33 @@ export async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[
   } catch {
     return null;
   }
+}
+
+// ---- file list and sources from Index v5 ----
+export async function indexFileEntries(): Promise<Array<{ fileId: string; key: string; language: "hlsl" | "shaderlab"; lineCount: number }> | null> {
+  const client = await getClient();
+  if (!client) return null;
+  try {
+    const manifest = await client.manifest();
+    return manifest.files.map((f) => ({
+      fileId: f.fileId,
+      key: f.key,
+      language: f.language === "shaderlab" ? ("shaderlab" as const) : ("hlsl" as const),
+      lineCount: f.lineCount,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+export async function indexSourceText(fileId: string): Promise<string | null> {
+  const client = await getClient();
+  if (!client || !indexBase) return null;
+  const manifest = await client.manifest();
+  const entry = manifest.files.find((f) => f.fileId === fileId);
+  if (!entry) return null;
+  const response = await fetch(`${indexBase}sources/${entry.key}.txt`);
+  return response.ok ? response.text() : null;
 }
 
 // ---- include graph (graph page, include literal navigation) from Index v5 ----

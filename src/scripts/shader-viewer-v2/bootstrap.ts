@@ -1,5 +1,5 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
-import { indexIncludeGraph } from "./bootstrap/index-v5-bridge";
+import { indexFileEntries, indexIncludeGraph } from "./bootstrap/index-v5-bridge";
 import type {
   ViewerV2Binding,
   ViewerV2DomainKind,
@@ -490,10 +490,30 @@ function applyPanelCollapseState(state: RuntimeState): void {
 }
 
 async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
-  const [manifest, v5IncludeGraph] = await Promise.all([
+  const [manifest, v5IncludeGraph, v5Files] = await Promise.all([
     fetchJsonNoStore<ViewerV2Manifest>(`/generated/${versionDir}/viewer-v2/manifest.json`),
     indexIncludeGraph(),
+    indexFileEntries(),
   ]);
+  // Files only Index v5 knows (e.g. the shader files under Runtime/): listed
+  // with an empty filePath, which makes the payload load from v5 sources.
+  if (v5Files) {
+    const listed = new Set(manifest.files.map((file) => file.fileId));
+    const extra = v5Files
+      .filter((file) => !listed.has(file.fileId))
+      .map((file) => ({
+        fileId: file.fileId,
+        fileKey: file.key,
+        displayPath: file.fileId,
+        language: file.language,
+        lineCount: file.lineCount,
+        symbolCount: 0,
+        outlineCount: 0,
+        includesCount: 0,
+        filePath: "",
+      }));
+    if (extra.length > 0) manifest.files = [...manifest.files, ...extra].sort((a, b) => a.fileId.localeCompare(b.fileId));
+  }
   // Include graph from Index v5 (static, preprocessor resolution rules),
   // limited to files the viewer can open; the v2 graph only as a fallback.
   if (v5IncludeGraph) {
