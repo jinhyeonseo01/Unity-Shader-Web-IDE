@@ -755,7 +755,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] completion, signature help, diagnostics — 워크스페이스(편집) 파일용으로 Phase 5에서 구현(`a4b2daaa`, `8a2ab0a3`, `71683887`, `2ae408c2`). inactive ranges는 unit에 이미 포함
 - [x] document symbols(아웃라인) — `29273dd2`: 패키지 파일은 v5 unit에서 container 없는 심볼, 워크스페이스 파일은 워커 `outline`. `.shader`는 SubShader/Pass 구조 때문에 아직 v2 아웃라인
 - [x] 워크스페이스 `.shader` 아웃라인(SubShader·Pass + Pass별 HLSL 선언) — `0fec4d22`
-- [ ] workspace symbols(작업 공간 심볼 검색), 패키지 `.shader` 아웃라인(색인에 ShaderLab 구조 추가 필요)
+- [x] 패키지 `.shader` 아웃라인 — `9543757c`: 생성기가 `.shader` unit에 `structure`(SubShader·Pass 항목)를 기록
+- [ ] workspace symbols(작업 공간 심볼 검색)
 - [x] 생성기 v5(`tools/build-index.mjs`, `pnpm build:index`): `Packages/`만 읽고 이전 출력은 읽지 않음. 파일마다 분석 문맥을 정한다(`.shader` → 자기 Pass들, 헤더 → 기본 호스트 Pass, 호스트 없음 → 단독). Pass 단위를 한 번씩만 분석해 파일별 누적기에 모으는 스트리밍 구조(메모리 초과 해결). 출력: `manifest.json`(패키지, 파일, include 그래프, 프로파일), `units/<key>.json`(선언 심볼, occurrence, 매크로 occurrence, 비활성 범위, 문맥), `xref/00~31.json`(심볼 ID → 사용처), `search.json`(이름 → 심볼 ID). 지역 변수 ID는 선언 위치 기반(`container/name@offset`)이라 여러 Pass가 분석해도 같다
 - [x] 종료 기준 확인(`pnpm check:index`): 두 번 생성한 결과가 **바이트 단위로 동일**, manifest 파일 **463/463**, 중복 심볼 **0**, 색인만으로 정의 이동 3건 확인(`InitializeStandardLitSurfaceData`, `_BaseMap`, `GetMainLight` 3인자 판). 출력 파일 497개, 14.7MB, 생성 18초
   - 생성 결과(`book/public/generated/v5/`)는 IDE에 연결하는 Phase 5 전까지 git에서 제외(재생성 가능)
@@ -782,6 +783,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - [x] 활성 오버로드를 이미 입력된 인자의 타입으로 고름(정확 일치 우선, 다음은 변환 가능한 첫 후보). 실제 IDE 확인: `GetMainLight(inputData, ` → `4/4 Light GetMainLight(InputData, half4, AmbientOcclusionFactor)` — `2ae408c2`
 - [x] 아웃라인 패널과 Monaco 문서 심볼을 새 코어로 전환(`.shader` 제외) — `29273dd2`. 실제 IDE 확인: `Common.hlsl` 346개(v2는 멈춰서 비어 있었음), `LitInput.hlsl` 47개(cbuffer·전역 변수·함수). 워크스페이스 `.hlsl`은 빌드된 워커에 직접 요청해 매크로·struct·cbuffer·변수·함수가 나오고 지역 변수·매개변수·필드는 빠지는 것을 확인. v2 아웃라인에 있던 `include` 항목은 새 아웃라인에 없다
 - [x] 워크스페이스 `.shader` 아웃라인을 새 코어로 전환 — `0fec4d22`. ShaderLab 스캔이 SubShader·Pass·UsePass 키워드 줄을 기록하고, 워커가 Pass마다 분석 단위를 만들어 HLSL 선언을 모은다(같은 이름 함수는 위치로 구분). 실제 IDE 확인: `NewSurface.shader` → SubShader 0, Pass 5개(ForwardLit·ShadowCaster·DepthOnly·DepthNormalsOnly·Meta, v2는 "pass pass 135"처럼 이름 없이 표시), cbuffer·변수·struct·함수. v2에 있던 properties·pragma·include 항목은 없다
+- [x] 패키지 `.shader` 아웃라인을 v5 색인으로 전환, 아웃라인·문서 심볼의 v2 의존 제거(새 코어가 답하지 못할 때만 v2) — `9543757c`. SubShader·Pass 항목 생성을 `analysis-core/shaderlab/shaderlab-outline.ts`로 옮겨 생성기와 워커가 같은 규칙을 쓴다. `check:index` 결정성 유지. 실제 IDE 확인: `<URP>/Shaders/Lit.shader` → SubShader 0, Pass 9개(ForwardLit·ShadowCaster·GBuffer·DepthOnly·DepthNormals·Meta·Universal2D …)
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
@@ -797,13 +799,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - Phase 0~3 완료(Phase 3 수동 검토 대기 제외)
   - Phase 4 대부분 완료. 남은 것: document/workspace symbols, 프로파일 여러 개 분석(Phase 6으로 이동)
   - Phase 5는 IDE 기능 전환까지 완료. 패키지(읽기 전용) 파일은 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 v5 색인에서 답한다. 워크스페이스(편집) 파일은 정의 이동·참조·hover·진단·시맨틱 토큰·completion·signature help를 새 코어 워커에서 답한다
-  - Phase 5에 남은 것: v2 코드 삭제(패키지 `.shader` 아웃라인·프로젝트 심볼 로딩·파일 목록·인덱스·그래프 페이지가 아직 v2에 의존)
+  - Phase 5에 남은 것: v2 코드 삭제(프로젝트 심볼 로딩·파일 목록·인덱스·그래프 페이지가 아직 v2에 의존)
 - 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
   - 에디터 내장 `CGIncludes` 동기화 여부 결정(Phase 3)
 - 다음 순서 제안
-  1. 파일 목록·인덱스·그래프 페이지와 패키지 `.shader` 아웃라인을 v5 데이터·새 코어로 옮긴 뒤 v2 워커·조정 코드와 v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`) 삭제(§4.3). 파일 목록은 임시로 v2 생성기가 payload 없는 패키지 파일도 넣도록 고쳐 두었다(`7ae7003e`, manifest 279 → 294)
+  1. 파일 목록·인덱스·그래프 페이지를 v5 데이터로 옮긴 뒤 v2 워커·조정 코드와 v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`) 삭제(§4.3). 파일 목록은 임시로 v2 생성기가 payload 없는 패키지 파일도 넣도록 고쳐 두었다(`7ae7003e`, manifest 279 → 294)
   2. workspace symbols(Phase 4)
   3. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI, 키워드 프리셋 이관(Phase 6)
   4. 검색 노출(Phase 7)
