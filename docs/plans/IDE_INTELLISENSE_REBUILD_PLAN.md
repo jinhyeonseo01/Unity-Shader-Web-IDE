@@ -697,7 +697,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - 제외: `check:perf`는 새 워커가 생기는 Phase 5로 이동
 - 발견 사항 (Phase 1 설계에 반영)
   - Unity 6.6은 `dynamic_branch` 키워드를 `#define`이 아니라 프로그램 앞에 `static const int _KEYWORD = 0;`으로 넣는다. 프로파일 모델에서 이 키워드는 전처리 분기가 아니라 런타임 분기로 다뤄야 한다
-  - Terrain 등 일부 셰이더는 에디터 내장 `CGIncludes`(`HLSLSupport.cginc`, `UnityCG.cginc` 등)를 include한다. 패키지 동기화 대상에 추가가 필요하다
+  - Terrain 등 일부 셰이더는 에디터 내장 `CGIncludes`(`HLSLSupport.cginc`, `UnityCG.cginc` 등)를 include한다. 연결 전용으로 동기화한다(Phase 3 결정)
   - Unity가 넣는 코드는 `.shader`의 1행부터로 매핑된다. 비교는 `.shader`의 HLSL 블록 안쪽 줄만 대상으로 한다
 
 ### Phase 1. 렉서 + 전처리기 — `dc83f102`, `420186f5`, `6eca12d4`, `b29b636b`
@@ -748,7 +748,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 표본 검토표 생성기(`pnpm review:sample`, 시드 고정): `docs/reviews/definition-sample-2026-11-21.md` — 기준 셰이더 5개 첫 Pass의 식별자 사용 41,123개 중 200개, 정의 이동 결과와 hover 타입 포함. 미해석 0행
 - [ ] **수동 검토 대기**: 검토표의 "판정" 열을 채우고 집계를 여기에 기록(사람 검토 — §2.3.1 원칙 3)
 - [x] 호스트 브리지(`unit/host-bridge.ts`): 모든 Pass 단위의 include 목록으로 "헤더 → 그 헤더를 include하는 Pass" 색인을 만들고 기본 호스트를 고른다(Lit ForwardLit 우선 → Forward 계열 → 가장 작은 단위). `pnpm check:host-bridge`: 헤더 320개 중 194개에 호스트가 있고, 그 헤더들의 미해석 식별자가 단독 **8.96%** → 호스트 문맥 **0.098%**. 호스트가 없는 126개는 기본 d3d 프로파일에서 어떤 Pass도 include하지 않는 파일(compute, `Runtime` 유틸 등)
-- [ ] 에디터 내장 `CGIncludes` 동기화 여부 결정(Terrain 등 일부 셰이더가 `UnityCG.cginc`에 의존)
+- [x] 에디터 내장 `CGIncludes` 동기화 여부 결정(2026-11-25, 사용자 결정): **연결 전용으로 동기화**한다. 대상은 6000.6.8f1의 `Editor/Data/Resources/CGIncludes/`(`.cginc` 56·`.hlsl` 1, `.glslinc` 제외)이고, 이를 include하는 패키지 파일은 6개다(Core·URP 폴백 셰이더 4개의 `UnityCG.cginc`, SpeedTree 입력 2개의 `SpeedTreeWind.cginc`)
+  - 동기화 스크립트가 `<BUILTIN>` 범위로 복사하고 `UNITY_PACKAGE_SOURCE.json`에 기록한다
+  - include 해석: 패키지·상대 경로에서 못 찾은 이름을 `<BUILTIN>`에서 찾는다(Unity의 CGIncludes 검색 경로와 같음). include 문자열 이동·include 그래프가 연결된다
+  - **내부는 펼치지 않는다**: 전처리기는 `<BUILTIN>` 파일을 연결만 하는 include로 다루고, 내용을 분석 단위에 넣지 않는다. `.cginc` 전용 해석 규칙은 만들지 않는다. 내부까지 펼치면 `UnityCG.cginc` 계열 정의가 URP·Core 정의와 겹쳐 오히려 오해석·모호성이 생기기 때문이다
+  - 결과: `UnityObjectToClipPos` 같은 이름은 미해석으로 남고, 측정에서는 "내장 include" 분류로 따로 센다
+  - 노출: 파일 목록에서 읽기 전용으로 열 수 있다. 심볼 검색·심볼 페이지·검색 노출용 파일 페이지·sitemap에서는 뺀다
+- [ ] `CGIncludes` 연결 전용 동기화 구현(위 결정)
 
 ### Phase 4. 서비스 계층 + 생성기 v5 — `fa0261d4`, `d04b4415`, `24f8d60b`, `abdd588a`
 - [x] 위치 기반 서비스(`src/analysis-core/services/services.ts`의 `UnitServices`): 원본 위치(fileId, offset) → 토큰·매크로 이름 색인(이진 탐색), 정의 이동(매크로 이름은 `#define`, 매크로 인자로 쓰인 식별자는 원래 심볼), 참조 찾기(파일 경계 넘음, 매크로 전개 위치 기준), hover(선택된 오버로드의 시그니처, 값 타입), 비활성 분기 안내(해당 줄을 막는 `#if` 조건 반환)
@@ -804,7 +810,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 ### Phase 7. 검색 노출
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
 - [x] 심볼 페이지 데이터(`src/lib/symbol-pages.mjs`의 `buildSymbolPages`) — `dac16ab8`. v5 출력(search 행·manifest·xref)만 읽어 이름당 한 페이지: 정의마다 시그니처·파일·줄·파일 페이지 경로, 사용 횟수·사용 파일 수. thin 페이지 제외(함수·struct·매크로만, include guard 제외, 사용처 1개 이상). 현재 2,201개(함수 1,115·매크로 941·struct 149), 62ms. 배포 파일 2,622 + 2,201 ≈ 4,800으로 Cloudflare 한도(20,000) 안
-- [ ] 심볼 페이지 템플릿 `/symbol/[name]`: `IdeLayout`에 보이는 심볼 패널(H1·시그니처 목록·정의 위치 링크·사용 횟수)을 추가하고 정의 파일을 열어 정의 줄로 이동. `check-seo-indexability`의 IDE 셸 규칙과 sitemap에 반영. 이어서 §3.10의 구조화 데이터·`/symbols/` 허브·내부 링크
+- [x] 심볼 페이지 `/symbol/<name>/` — `0ed2c838`. 2,201개. IDE가 첫 정의 파일을 정의 줄에서 연다(앱 루트의 `data-initial-line/col`, `?line=` 딥링크가 있으면 그쪽 우선). 아래 띠 패널에 보이는 H1(심볼 이름)·종류·패키지·첫 시그니처·사용 횟수, 펼치면 정의마다 시그니처와 정의 줄 링크(파일 페이지 `?line=&col=`). 구조화 데이터 `SoftwareSourceCode`(HLSL, Unity 6000.6) + `BreadcrumbList`(홈 → IDE → 정의 파일 → 심볼). 경로 정책 `ide-symbol`, 언어 대체 링크 없는 경로는 `singleLocale` 한 필드로 표시(sitemap 설정·SEO 검사에 흩어진 조건 정리). `check:site` 통과(sitemap URL 2,685개, 빌드 2,690페이지). 실제 확인: `GetMainLight` → `RealtimeLights.hlsl:100:7`, URL 유지, 4번째 오버로드 링크 → `:141:7`. `InputData`(struct) → `Input.hlsl:43`, `TRANSFORM_TEX`(매크로) → `Macros.hlsl`의 `#define` 줄. 1280px·375px에서 가로 넘침 없음
+- [ ] `/symbols/` 허브(A–Z 심볼 색인)와 내부 링크(파일 페이지 → 그 파일의 심볼 페이지, 심볼 페이지 → 사용 파일)
 - [ ] Phase 7 마무리 점검(리팩터링·정리·규약)
 
 ### 다음 작업 (인수인계, 2026-11-22 갱신, `df54ae09` 시점)
