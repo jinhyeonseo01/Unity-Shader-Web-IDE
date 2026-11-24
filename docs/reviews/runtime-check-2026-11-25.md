@@ -45,3 +45,27 @@
 - 같은 탭에서 경로가 같은 파일을 편집한 적이 있으면, 공유 링크의 내용보다 세션 초안(sessionStorage)이 우선한다
   - 재현: `MyLib.hlsl`을 편집한 뒤 같은 공유 링크를 다시 연다. 모델을 열 때 편집본이 복원된다
   - 공유 링크 복원 순서를 정해야 한다
+
+## B. Index 페이지(심볼 검색)
+
+| 항목 | 기대 | 처음 결과 | 수정 후 | 판정 |
+|---|---|---|---|---|
+| B1 검색 결과 | `GetMainLight` 4개 오버로드, `InputData`(struct), `TRANSFORM_TEX`(매크로), `_BaseMap`(변수)이 시그니처와 함께 나온다. 전체 개수 = v5 검색 행 수 | 전체 9,764개 = v5 `search.json` 행 9,764개. 네 이름 모두 시그니처와 함께 나온다. 다만 결과가 소스 순서라 `InputData`·`_BaseMap`을 검색하면 이름이 정확히 같은 항목이 맨 앞에 오지 않았다(`InputData`를 매개변수로 받는 함수가 먼저 나옴) | 이름 기준 순위를 넣었다: 정확히 일치, 앞부분 일치, 이름에 포함, 그 밖의 필드 순. 같은 순위 안에서는 소스 순서를 지킨다 | 통과(수정) |
+| B2 위치 버튼 | 정의 줄로 이동(패키지 파일, v5에만 있는 `Runtime/` 파일) | `APVResourcesRW` → `<CORE>/Runtime/Lighting/ProbeVolume/ProbeVolume.hlsl:78` | — | 통과 |
+| B3 종류 필터 | 필터와 정렬 동작 | `struct` 필터 → 38개, 종류가 struct인 항목만 남음 | — | 통과 |
+| B4 `<BUILTIN>` 항목 없음 | 0건 | v5 검색 행 중 `<BUILTIN>` 파일 0건 | — | 통과 |
+| B5 심볼 페이지 링크 | 추가 여부 결정 | — | 보류. 심볼 페이지는 2,201개 이름에만 있어, 클라이언트가 그 목록을 알아야 404 링크가 생기지 않는다. Phase 7 "심볼 페이지 보강" 때 함께 정한다 | 보류 |
+
+- 함께 고친 것: 페이지 제목과 설명의 "Schema 4.0"(v2 스키마 이름)을 "HLSL Symbol Index" / "URP/Core"로 바꿨다(`ide-seo.ts`, i18n ko·ja·zh)
+
+## C. Graph 페이지(include 그래프)
+
+| 항목 | 기대 | 처음 결과 | 수정 후 | 판정 |
+|---|---|---|---|---|
+| C1 Lit.shader 노드·간선 수 | v5 `includeGraph`로 계산한 값과 같다 | **실패**: 그래프가 v2 `viewer-v2/manifest.json`을 직접 읽었다 | 워크벤치가 뷰어의 manifest(v5 파일 목록과 include 그래프를 합친 것)를 그래프에 넘긴다. 결과는 노드 98개·간선 174개로, v5에서 계산한 Lit.shader 하위 닫힘(노드 98, 간선 174)과 같다 | 통과(수정) |
+| C2 노드·간선 클릭 | 노드 → 파일 열기, 간선 → include 줄 | 노드 링크 → `/ide/?file=<URP>/Shaders/LitInput.hlsl`로 열림. 간선에는 클릭 동작이 없다(include 줄은 배치 계산에만 쓰임) | — | 노드 통과, 간선은 기능 없음 |
+| C3 `<BUILTIN>` 간선 | 표시되고 연결 전용임이 구분된다 | 루트 `FallbackShader.shader` → `<BUILTIN>/UnityCG.cginc` → `UnityInstancing`·`UnityShaderUtilities`·`UnityShaderVariables`·`HLSLSupport`(노드 6, 간선 6). 노드의 경로 줄이 `<BUILTIN>`이라 구분된다 | 표시 방식: 별도 스타일 없이 범위 이름으로 구분(결정) | 통과 |
+| C4 워크스페이스 파일 | 범위 결정 | 그래프는 패키지 정적 그래프만 쓴다 | 범위 밖으로 결정. 워크스페이스 include는 편집기 F12·진단으로 다룬다 | 결정 |
+| C5 v2와 달랐던 간선 | v5 해석대로 표시 | 예: `SSAOCommon.hlsl:16` → `<CORE>/Runtime/Sampling/Common.hlsl`은 v5에만 있다(v2 manifest에는 없음). 그래프가 v5를 쓰므로 표시된다 | — | 통과 |
+
+- 남은 문제: Graph 페이지는 URL의 `?file=`보다 저장된 루트를 우선한다. 주소로 루트를 고를 수 없다(`?file=`가 지워짐). 아래 `?file=` 쿼리 정리 항목과 함께 다룬다

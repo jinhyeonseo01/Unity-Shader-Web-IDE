@@ -82,6 +82,21 @@ export function resetSymbolIndexQueryCache(
   ensureSourceSynced(cache, entries);
 }
 
+// Name matches first: exact, prefix, contains; then matches in kind/detail/path.
+// Stable within a rank, so source order is kept among equals.
+function rankByName<T extends { name: string }>(matches: T[], query: string): T[] {
+  const rank = (entry: T) => {
+    const name = entry.name.toLowerCase();
+    if (name === query) return 0;
+    if (name.startsWith(query)) return 1;
+    return name.includes(query) ? 2 : 3;
+  };
+  return matches
+    .map((entry, order) => ({ entry, order, rank: rank(entry) }))
+    .sort((a, b) => a.rank - b.rank || a.order - b.order)
+    .map((item) => item.entry);
+}
+
 export function querySymbolIndex(
   cache: SymbolIndexQueryCache,
   entries: ViewerV2IndexSymbolEntry[],
@@ -128,7 +143,7 @@ export function querySymbolIndex(
     last && normalizedQuery.startsWith(last.query)
       ? last.matches
       : kindEntries;
-  const next = candidates.filter((entry) => entry.searchText.includes(normalizedQuery));
+  const next = rankByName(candidates.filter((entry) => entry.searchText.includes(normalizedQuery)), normalizedQuery);
 
   cache.lastByKind.set(normalizedKind, {
     query: normalizedQuery,

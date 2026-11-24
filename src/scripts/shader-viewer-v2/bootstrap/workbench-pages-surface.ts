@@ -509,7 +509,8 @@ export function createWorkbenchPagesSurfaceController(
     }
     state.graphBootstrapPromise = import("../../reference-graph/reference-graph")
       .then(({ mountShaderReferenceGraphs }) => {
-        mountShaderReferenceGraphs([state.layout.graphRootEl]);
+        // Same files and include graph as the viewer (Index v5, see bootstrap loadManifest).
+        mountShaderReferenceGraphs([state.layout.graphRootEl], state.manifest);
         state.graphBootstrapped = true;
       })
       .finally(() => {

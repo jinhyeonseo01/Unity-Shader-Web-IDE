@@ -856,18 +856,30 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - [ ] 공유 링크 복원 순서: 같은 경로의 세션 초안(sessionStorage)이 공유 링크 내용을 덮어쓴다
 
 **B. Index 페이지(심볼 검색) — v5 `search.json`**
-- [ ] B1 검색 결과: `GetMainLight`(함수 오버로드 4개), `InputData`(struct), `TRANSFORM_TEX`(매크로), `_BaseMap`(변수)이 시그니처와 함께 나온다. 표시 개수가 v5 검색 행(열 수 있는 파일 기준) 수와 같다
-- [ ] B2 결과의 위치 버튼 → 해당 파일의 정의 줄로 이동(패키지 파일, v5에만 있는 `Runtime/` 파일 둘 다)
-- [ ] B3 종류·도메인 필터와 정렬이 동작한다
-- [ ] B4 `<BUILTIN>` 파일의 항목은 없다(연결 전용)
+- [x] B1 검색 결과: `GetMainLight`(함수 오버로드 4개), `InputData`(struct), `TRANSFORM_TEX`(매크로), `_BaseMap`(변수)이 시그니처와 함께 나온다. 표시 개수가 v5 검색 행(열 수 있는 파일 기준) 수와 같다
+- [x] B2 결과의 위치 버튼 → 해당 파일의 정의 줄로 이동(패키지 파일, v5에만 있는 `Runtime/` 파일 둘 다)
+- [x] B3 종류·도메인 필터와 정렬이 동작한다
+- [x] B4 `<BUILTIN>` 파일의 항목은 없다(연결 전용)
 - [ ] B5 각 결과에서 심볼 페이지(`/symbol/<name>/`)로 가는 링크 추가 여부 결정(검색 노출 내부 링크와 연결)
 
 **C. Graph 페이지(include 그래프) — v5 `includeGraph`**
-- [ ] C1 `Lit.shader` 기준 그래프의 노드·간선 수가 v5 `includeGraph`에서 계산한 값과 같다
-- [ ] C2 노드 클릭 → 파일 열기, 간선(include 줄) → 해당 줄로 이동
-- [ ] C3 `<BUILTIN>` 간선(예: `FallbackShader.shader` → `UnityCG.cginc`)이 표시되고, 연결 전용임이 구분된다(표시 방식 결정 포함)
-- [ ] C4 워크스페이스 파일이 그래프에 나오는지, 나온다면 패키지 include 간선이 이어지는지(현재 그래프는 패키지 정적 그래프만 쓰므로 범위 결정 필요)
-- [ ] C5 v2와 달랐던 28개 간선(예: URP `Particles.hlsl`, `SSAOCommon.hlsl`의 `Runtime/Sampling/Common.hlsl`)이 v5 해석대로 표시된다
+- [x] C1 `Lit.shader` 기준 그래프의 노드·간선 수가 v5 `includeGraph`에서 계산한 값과 같다
+- [x] C2 노드 클릭 → 파일 열기, 간선(include 줄) → 해당 줄로 이동
+- [x] C3 `<BUILTIN>` 간선(예: `FallbackShader.shader` → `UnityCG.cginc`)이 표시되고, 연결 전용임이 구분된다(표시 방식 결정 포함)
+- [x] C4 워크스페이스 파일이 그래프에 나오는지, 나온다면 패키지 include 간선이 이어지는지(현재 그래프는 패키지 정적 그래프만 쓰므로 범위 결정 필요)
+- [x] C5 v2와 달랐던 28개 간선(예: URP `Particles.hlsl`, `SSAOCommon.hlsl`의 `Runtime/Sampling/Common.hlsl`)이 v5 해석대로 표시된다
+
+- B·C 결과(2026-11-25, 같은 문서)
+  - 수정한 것
+    - Index 검색 결과를 이름 기준으로 정렬한다(정확히 일치, 앞부분 일치, 포함, 그 밖)
+    - Graph가 v2 manifest 대신 뷰어의 v5 manifest를 쓴다. Lit.shader 결과가 노드 98·간선 174로 v5 계산값과 같다
+    - 제목의 "Schema 4.0"을 정리했다
+  - 결정
+    - B5(심볼 페이지 링크): Phase 7 보강 때로 보류
+    - C2: 간선 클릭은 기능이 없어 범위 밖
+    - C3: `<BUILTIN>` 범위 이름으로 구분
+    - C4: 워크스페이스 파일은 그래프 범위 밖
+  - [ ] Graph 루트를 URL `?file=`로 지정할 수 없다(저장된 루트가 우선하고, 쿼리가 지워짐)
 
 **D. 자동화**
 - [ ] D1 A1~A4, B1~B2, C1~C2를 `check:runtime` 스위트의 브라우저 검사로 추가(응답 경로와 v2 요청 0건 포함)

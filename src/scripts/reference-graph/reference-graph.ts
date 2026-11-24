@@ -122,7 +122,9 @@ function createRuntimeState(
   };
 }
 
-async function bootstrapRoot(root: HTMLElement): Promise<void> {
+// `manifest`: the viewer's manifest (files and include graph from Index v5);
+// without it the legacy v2 manifest is loaded.
+async function bootstrapRoot(root: HTMLElement, provided?: ReferenceGraphManifest): Promise<void> {
   const locale = resolveReferenceGraphLocale(root);
   const versionDir = String(root.dataset.viewerVersion || "").trim();
   if (!versionDir) {
@@ -130,7 +132,7 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
     return;
   }
 
-  const manifest = await loadReferenceGraphManifest(versionDir);
+  const manifest = provided ?? (await loadReferenceGraphManifest(versionDir));
   const model = buildGraphModel(manifest);
   if (model.filesSorted.length === 0) {
     throw new Error(formatReferenceGraphText(locale, "error.noFiles"));
@@ -180,9 +182,9 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
   renderGraph(state, { resetViewport: true });
 }
 
-export function mountShaderReferenceGraphs(roots: HTMLElement[]): void {
+export function mountShaderReferenceGraphs(roots: HTMLElement[], manifest?: ReferenceGraphManifest): void {
   for (const root of roots) {
-    void bootstrapRoot(root).catch((error: unknown) => {
+    void bootstrapRoot(root, manifest).catch((error: unknown) => {
       const locale = resolveReferenceGraphLocale(root);
       const reason = error instanceof Error ? error.message : String(error);
       renderError(root, formatReferenceGraphText(locale, "error.bootstrap", { reason }));
