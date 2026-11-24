@@ -9,6 +9,7 @@ import {
 import {
   IDE_FILE_INDEX_ROUTE_PATH,
   IDE_FILE_ROUTE_PREFIX,
+  IDE_SYMBOL_INDEX_ROUTE_PATH,
   IDE_SYMBOL_ROUTE_PREFIX,
   isIdeFileRoutePath,
   isIdeSymbolRoutePath,
@@ -38,6 +39,7 @@ const REQUIRED_SITEMAP_ROUTE_PATHS = [
   ),
   ...SUPPORTED_SEO_LOCALES.flatMap((locale) => Object.values(IDE_PAGE_ROUTES[locale])),
   IDE_FILE_INDEX_ROUTE_PATH,
+  IDE_SYMBOL_INDEX_ROUTE_PATH,
 ];
 
 let docsRouteIndexCache = null;
@@ -266,6 +268,22 @@ export function getSeoRoutePolicy(pathname) {
       sitemapEligible: true,
       singleLocale: true,
       reason: "shader-file-ide-entry-route",
+    };
+  }
+
+  if (exactPath === IDE_SYMBOL_INDEX_ROUTE_PATH) {
+    return {
+      pathname: exactPath,
+      locale: DEFAULT_SEO_LOCALE,
+      baseRoutePath: IDE_SYMBOL_INDEX_ROUTE_PATH,
+      relativePath: null,
+      kind: "ide-symbol-index",
+      workbenchPage: null,
+      localizedContentAvailable: true,
+      indexable: true,
+      sitemapEligible: true,
+      singleLocale: true,
+      reason: "shader-symbol-index-route",
     };
   }
 

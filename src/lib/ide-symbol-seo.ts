@@ -19,6 +19,7 @@ export type IdeSymbolSeo = {
   packageVersion: string;
   useCount: number;
   usedInFiles: number;
+  usedIn: Array<{ fileId: string; fileRoutePath: string; count: number }>; // most uses first
   definitions: IdeSymbolDefinition[];
 };
 

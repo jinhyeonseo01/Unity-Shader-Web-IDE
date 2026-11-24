@@ -12,7 +12,7 @@ import {
   normalizeExactRoutePath,
   normalizeRoutePath,
 } from "../_lib/seo-route-policy.mjs";
-import { hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
+import { IDE_SYMBOL_INDEX_ROUTE_PATH, hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
 
 const repoRoot = process.cwd();
@@ -700,6 +700,9 @@ function checkIdeSymbolSeoShell(pathname, htmlSource, errors) {
   if (seoShell && /<h1\b/i.test(seoShell)) {
     errors.push(`IDE symbol page h1 must not be in the hidden SEO scaffold: ${pathname}`);
   }
+  if (!htmlSource.includes(`href="${IDE_SYMBOL_INDEX_ROUTE_PATH}"`)) {
+    errors.push(`IDE symbol page is missing the symbol index link: ${pathname}`);
+  }
   if (!/data-ide-symbol-definition-link/.test(htmlSource)) {
     errors.push(`IDE symbol page has no definition links: ${pathname}`);
   }
@@ -741,18 +744,19 @@ function collectHrefValues(htmlSource) {
   return hrefs;
 }
 
-function checkIdeFileIndexPage(pathname, htmlSource, expectedIdeFileRoutePaths, errors) {
-  if (!htmlSource.includes("data-ide-file-index")) {
-    errors.push(`missing IDE file index marker: ${pathname}`);
+// Crawlable hub pages: /ide/files/ (every file page) and /symbols/ (every symbol page).
+function checkHubPage(pathname, htmlSource, expectedRoutePaths, { label, marker, linkMarker }, errors) {
+  if (!htmlSource.includes(marker)) {
+    errors.push(`missing ${label} marker: ${pathname}`);
   }
   if (!hasJsonLdType(htmlSource, "CollectionPage")) {
-    errors.push(`missing CollectionPage structured data on IDE file index route: ${pathname}`);
+    errors.push(`missing CollectionPage structured data on ${label} route: ${pathname}`);
   }
   if (!hasJsonLdType(htmlSource, "ItemList")) {
-    errors.push(`missing ItemList structured data on IDE file index route: ${pathname}`);
+    errors.push(`missing ItemList structured data on ${label} route: ${pathname}`);
   }
 
-  const sourceLinks = collectHrefValues(htmlSource)
+  const linkSet = new Set(collectHrefValues(htmlSource)
     .map((href) => {
       try {
         return normalizeExactRoutePath(new URL(href, "https://example.com").pathname);
@@ -760,19 +764,15 @@ function checkIdeFileIndexPage(pathname, htmlSource, expectedIdeFileRoutePaths, 
         return "";
       }
     })
-    .filter(Boolean);
-  const sourceLinkSet = new Set(sourceLinks);
-  const declaredLinkCount = (htmlSource.match(/data-ide-file-index-link/g) || []).length;
-  if (declaredLinkCount !== expectedIdeFileRoutePaths.length) {
-    errors.push(
-      `IDE file index link count mismatch: ${pathname} (${declaredLinkCount} !== ${expectedIdeFileRoutePaths.length})`,
-    );
+    .filter(Boolean));
+  const declaredLinkCount = (htmlSource.match(new RegExp(linkMarker, "g")) || []).length;
+  if (declaredLinkCount !== expectedRoutePaths.length) {
+    errors.push(`${label} link count mismatch: ${pathname} (${declaredLinkCount} !== ${expectedRoutePaths.length})`);
   }
-
-  for (const routePath of expectedIdeFileRoutePaths) {
+  for (const routePath of expectedRoutePaths) {
     const exactPath = normalizeExactRoutePath(routePath);
-    if (!sourceLinkSet.has(exactPath)) {
-      errors.push(`IDE file index is missing source link: ${exactPath}`);
+    if (!linkSet.has(exactPath)) {
+      errors.push(`${label} is missing link: ${exactPath}`);
     }
   }
 }
@@ -1031,7 +1031,15 @@ function main() {
     }
 
     if (policy.kind === "ide-file-index") {
-      checkIdeFileIndexPage(url.pathname, htmlSource, expectedIdeFileRoutePaths, errors);
+      checkHubPage(url.pathname, htmlSource, expectedIdeFileRoutePaths, {
+        label: "IDE file index", marker: "data-ide-file-index", linkMarker: "data-ide-file-index-link",
+      }, errors);
+    }
+
+    if (policy.kind === "ide-symbol-index") {
+      checkHubPage(url.pathname, htmlSource, expectedIdeSymbolRoutePaths, {
+        label: "IDE symbol index", marker: "data-ide-symbol-index", linkMarker: "data-ide-symbol-index-link",
+      }, errors);
     }
 
     if (policy.kind === "home") {

@@ -1,0 +1,150 @@
+---
+// A–Z hub of the symbol entry pages (plan §3.10 3): every `/symbol/<name>/`
+// page as a plain link, grouped by first letter.
+import "../../styles/site.css";
+import "../../styles/source-index.css";
+import {
+  SITE_OG_IMAGE,
+  SITE_OG_IMAGE_HEIGHT,
+  SITE_OG_IMAGE_TYPE,
+  SITE_OG_IMAGE_WIDTH,
+  getSiteName,
+} from "../../lib/site-config";
+import { toAbsoluteSeoUrl } from "../../lib/seo";
+import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH } from "../../lib/ide-file-routes.mjs";
+import { buildSymbolPages } from "../../lib/symbol-pages.mjs";
+import type { IdeSymbolSeo } from "../../lib/ide-symbol-seo";
+
+const symbols = buildSymbolPages() as IdeSymbolSeo[];
+const groupOf = (name: string) => (/^[A-Za-z]/.test(name) ? name[0].toUpperCase() : "_");
+const groups = new Map<string, IdeSymbolSeo[]>();
+for (const symbol of symbols) {
+  const key = groupOf(symbol.name);
+  groups.set(key, [...(groups.get(key) ?? []), symbol]);
+}
+const groupKeys = [...groups.keys()].sort((a, b) => (a === "_" ? 1 : b === "_" ? -1 : a.localeCompare(b)));
+const kindCount = (kind: string) => symbols.filter((s) => s.kinds.includes(kind)).length;
+const packageVersion = symbols[0]?.packageVersion ?? "";
+
+const title = "Unity Shader Symbol Index";
+const description =
+  `Browse ${symbols.length} Unity URP/Core ${packageVersion} HLSL functions, macros and structs. Each symbol opens at its definition in the Unity Shader Web IDE.`;
+const canonicalUrl = toAbsoluteSeoUrl(IDE_SYMBOL_INDEX_ROUTE_PATH, Astro.site, Astro.url, "route");
+const homeUrl = toAbsoluteSeoUrl("/", Astro.site, Astro.url, "route");
+const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#webpage`,
+    name: title,
+    url: canonicalUrl,
+    description,
+    inLanguage: "ko",
+    isPartOf: {
+      "@type": "WebApplication",
+      "@id": `${homeUrl}#webapp`,
+      name: "Unity Web Shader IDE",
+      url: homeUrl,
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      "@id": `${canonicalUrl}#symbol-list`,
+      numberOfItems: symbols.length,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `${canonicalUrl}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Unity Web Shader IDE", item: homeUrl },
+      { "@type": "ListItem", position: 2, name: "Symbol index", item: canonicalUrl },
+    ],
+  },
+];
+const structuredDataJson = JSON.stringify(structuredData)
+  .replace(/</g, "\\u003c")
+  .replace(/>/g, "\\u003e")
+  .replace(/&/g, "\\u0026")
+  .replace(/\u2028/g, "\\u2028")
+  .replace(/\u2029/g, "\\u2029");
+
+const formatNumber = (value: number) => value.toLocaleString("en-US");
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={getSiteName("ko")} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={seoImageUrl} />
+    <meta property="og:image:type" content={SITE_OG_IMAGE_TYPE} />
+    <meta property="og:image:width" content={String(SITE_OG_IMAGE_WIDTH)} />
+    <meta property="og:image:height" content={String(SITE_OG_IMAGE_HEIGHT)} />
+    <meta property="og:image:alt" content={title} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={seoImageUrl} />
+    <meta name="twitter:image:alt" content={title} />
+    <script type="application/ld+json" is:inline set:html={structuredDataJson}></script>
+  </head>
+  <body class="source-index-page">
+    <main class="source-index-shell" data-ide-symbol-index>
+      <nav class="source-index-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Unity Web Shader IDE</a>
+        <span aria-hidden="true">/</span>
+        <span>Symbol index</span>
+      </nav>
+
+      <header class="source-index-header">
+        <p class="source-index-kicker">HLSL symbols</p>
+        <h1>{title}</h1>
+        <p>
+          Functions, macros and structs defined in the Unity URP/Core shader library. Each link opens the
+          IDE at the symbol's definition, with every overload and where it is used.
+          See also the <a href={IDE_FILE_INDEX_ROUTE_PATH}>shader source index</a>.
+        </p>
+        <dl class="source-index-stats">
+          <div><dt>Symbols</dt><dd>{formatNumber(symbols.length)}</dd></div>
+          <div><dt>Functions</dt><dd>{formatNumber(kindCount("function"))}</dd></div>
+          <div><dt>Macros</dt><dd>{formatNumber(kindCount("macro"))}</dd></div>
+          <div><dt>Structs</dt><dd>{formatNumber(kindCount("struct"))}</dd></div>
+          <div><dt>Version</dt><dd>URP/Core {packageVersion}</dd></div>
+        </dl>
+        <nav class="symbol-index-jump" aria-label="Jump to letter">
+          {groupKeys.map((key) => <a href={`#symbols-${key}`}>{key}</a>)}
+        </nav>
+      </header>
+
+      {groupKeys.map((key) => (
+        <section class="symbol-index-group" id={`symbols-${key}`} aria-labelledby={`symbols-${key}-heading`}>
+          <h2 id={`symbols-${key}-heading`}>{key}</h2>
+          <ul>
+            {groups.get(key)!.map((symbol) => (
+              <li>
+                <a href={symbol.routePath} data-ide-symbol-index-link>{symbol.name}</a>
+                <span>{symbol.kinds.join("/")}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>

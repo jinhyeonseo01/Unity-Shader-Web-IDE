@@ -13,12 +13,15 @@ interface ShaderFileSeo {
 interface Props {
   file: ShaderFileSeo;
   mainIdeHref: string;
+  /** Symbol pages of the symbols this file defines (internal links). */
+  symbolLinks?: Array<{ name: string; kind: string; routePath: string }>;
   defaultOpen?: boolean;
 }
 
 const {
   file,
   mainIdeHref,
+  symbolLinks = [],
   defaultOpen = false,
 } = Astro.props as Props;
 
@@ -82,6 +85,19 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
         Open IDE root
       </a>
     </div>
+    {symbolLinks.length > 0 && (
+      <nav class="shader-symbol-panel__links shader-file-source-panel__symbols" aria-label={`Symbols defined in ${fileName}`}>
+        <h2 class="shader-symbol-panel__links-heading">Symbols defined in {fileName}</h2>
+        <ul>
+          {symbolLinks.map((symbol) => (
+            <li>
+              <a href={symbol.routePath} data-ide-file-symbol-link>{symbol.name}</a>
+              <span>{symbol.kind}</span>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
     <h2 class="sr-only">{file.displayPath} full source</h2>
     <pre data-ide-file-source-code><code>{file.source}</code></pre>
   </div>

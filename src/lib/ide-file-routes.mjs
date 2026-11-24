@@ -48,6 +48,7 @@ export function isIdeFileRoutePath(pathname) {
 
 // Symbol entry pages (plan §3.10): one page per symbol name.
 export const IDE_SYMBOL_ROUTE_PREFIX = "/symbol/";
+export const IDE_SYMBOL_INDEX_ROUTE_PATH = "/symbols/";
 
 export function toIdeSymbolRoutePath(name) {
   return `${IDE_SYMBOL_ROUTE_PREFIX}${encodeURIComponent(String(name || "").trim())}/`;

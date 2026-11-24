@@ -10,11 +10,12 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { toIdeFileRoutePath, toIdeSymbolRoutePath } from "./ide-file-routes.mjs";
+import { hasIdeFileRoute, toIdeFileRoutePath, toIdeSymbolRoutePath } from "./ide-file-routes.mjs";
 
 const PAGE_KINDS = new Set(["function", "struct", "macro"]);
 const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)$/;
 const ROLE_DECL = 0;
+const USED_IN_LIMIT = 12; // files listed on a symbol page (most uses first)
 
 // Name part of a symbol id: `<file>#function:Name(args)~2` -> `Name`.
 const nameOfSymbolId = (id) => id.replace(/^.*[#/:]([A-Za-z_][A-Za-z0-9_]*)(?:\(.*\))?(?:@\d+)?(?:~\d+)?$/, "$1");
@@ -42,8 +43,10 @@ let pagesCacheRoot = null;
 
 /**
  * `line`/`col` are 1-based. `packageVersion` is the index's package version (e.g. "17.6").
+ * `usedIn`: the files with the most uses (internal links to their file pages).
  * @returns {Array<{ name: string, routePath: string, kinds: string[], packages: string[], packageVersion: string,
  *   useCount: number, usedInFiles: number,
+ *   usedIn: Array<{ fileId: string, fileRoutePath: string, count: number }>,
  *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string }> }>}
  */
 export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book", "public", "generated")) {
@@ -66,8 +69,9 @@ export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book"
       for (const [fileIndex, , , role] of occurrences) {
         if (role === ROLE_DECL) continue;
         useCount.set(name, (useCount.get(name) ?? 0) + 1);
-        if (!useFiles.has(name)) useFiles.set(name, new Set());
-        useFiles.get(name).add(fileIndex);
+        if (!useFiles.has(name)) useFiles.set(name, new Map());
+        const perFile = useFiles.get(name);
+        perFile.set(fileIndex, (perFile.get(fileIndex) ?? 0) + 1);
       }
     }
   }
@@ -96,10 +100,34 @@ export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book"
       packageVersion,
       useCount: uses,
       usedInFiles: useFiles.get(name)?.size ?? 0,
+      usedIn: [...(useFiles.get(name) ?? [])]
+        .map(([fileIndex, count]) => ({ fileId: files[fileIndex]?.fileId, count }))
+        .filter((u) => u.fileId && hasIdeFileRoute(u.fileId))
+        .sort((a, b) => b.count - a.count || a.fileId.localeCompare(b.fileId))
+        .slice(0, USED_IN_LIMIT)
+        .map((u) => ({ ...u, fileRoutePath: toIdeFileRoutePath(u.fileId) })),
       definitions,
     });
   }
   pagesCache = pages.sort((a, b) => a.name.localeCompare(b.name));
   pagesCacheRoot = generatedRoot;
   return pagesCache;
+}
+
+/** Symbol pages of the symbols defined in each file: fileId -> [{ name, kind, routePath }]. */
+let byFileCache = null;
+export function symbolPagesByFile(generatedRoot) {
+  if (byFileCache && byFileCache.root === generatedRoot) return byFileCache.byFile;
+  const byFile = new Map();
+  for (const page of buildSymbolPages(generatedRoot)) {
+    for (const definition of page.definitions) {
+      const list = byFile.get(definition.fileId) ?? [];
+      if (!list.some((entry) => entry.name === page.name)) {
+        list.push({ name: page.name, kind: definition.kind, routePath: page.routePath });
+      }
+      byFile.set(definition.fileId, list);
+    }
+  }
+  byFileCache = { root: generatedRoot, byFile };
+  return byFile;
 }

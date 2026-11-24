@@ -4,6 +4,7 @@
 // and a link to the definition line. Shares the strip look of the file source
 // panel (`shader-file-source-panel__*`).
 import { getSymbolDefinitionHref, type IdeSymbolSeo } from "../lib/ide-symbol-seo";
+import { IDE_SYMBOL_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
 
 interface Props {
   symbol: IdeSymbolSeo;
@@ -61,5 +62,21 @@ const fileNameOf = (fileId: string) => fileId.split("/").at(-1) || fileId;
         </li>
       ))}
     </ol>
+    {symbol.usedIn.length > 0 && (
+      <nav class="shader-symbol-panel__links" aria-label={`Files using ${symbol.name}`}>
+        <h2 class="shader-symbol-panel__links-heading">Used in</h2>
+        <ul>
+          {symbol.usedIn.map((use) => (
+            <li>
+              <a href={use.fileRoutePath} data-ide-symbol-used-in-link>{fileNameOf(use.fileId)}</a>
+              <span>{use.count}×</span>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <p class="shader-symbol-panel__footer">
+      <a href={IDE_SYMBOL_INDEX_ROUTE_PATH}>All HLSL symbols</a>
+    </p>
   </div>
 </details>
