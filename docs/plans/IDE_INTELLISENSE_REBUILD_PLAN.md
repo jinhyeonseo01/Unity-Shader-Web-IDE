@@ -805,7 +805,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합(Phase 4에서 넘어옴)
 - [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
-- [ ] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결
+- [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다
 - [ ] Phase 6 마무리 점검(리팩터링·정리·규약)
 
 ### Phase 7. 검색 노출
@@ -883,6 +883,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 
 **D. 자동화**
 - [ ] D1 A1~A4, B1~B2, C1~C2를 `check:runtime` 스위트의 브라우저 검사로 추가(응답 경로와 v2 요청 0건 포함)
+  - 2026-11-25 상태: 저장소에 브라우저 자동화 도구(Playwright 등)가 없다. 의존성 추가 여부를 사람이 정해야 해서 보류한다
+  - 대신 같은 논리를 node 테스트로 덮었다(`tests/analysis-core/workspace-analyzer.test.ts`의 워크스페이스 include·`<BUILTIN>` 연결·include 문자열 정의, `index-client.test.ts`의 include 문자열 정의)
+  - v2 요청 0건 확인은 브라우저가 있어야 한다
 
 ### 다음 작업 (인수인계, 2026-11-25 갱신, `7bc77633` 시점)
 - 현재 상태
