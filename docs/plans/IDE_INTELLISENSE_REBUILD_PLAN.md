@@ -754,7 +754,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - **내부는 펼치지 않는다**: 전처리기는 `<BUILTIN>` 파일을 연결만 하는 include로 다루고, 내용을 분석 단위에 넣지 않는다. `.cginc` 전용 해석 규칙은 만들지 않는다. 내부까지 펼치면 `UnityCG.cginc` 계열 정의가 URP·Core 정의와 겹쳐 오히려 오해석·모호성이 생기기 때문이다
   - 결과: `UnityObjectToClipPos` 같은 이름은 미해석으로 남고, 측정에서는 "내장 include" 분류로 따로 센다
   - 노출: 파일 목록에서 읽기 전용으로 열 수 있다. 심볼 검색·심볼 페이지·검색 노출용 파일 페이지·sitemap에서는 뺀다
-- [ ] `CGIncludes` 연결 전용 동기화 구현(위 결정)
+- [x] `CGIncludes` 연결 전용 동기화 구현 — `aeb64375`. `Packages/unity-builtin-cgincludes/` 57개, 전처리기 `IncludeRecord.linkOnly`(펼치지 않음), 색인 `context: link-only`(심볼 0). 패키지 파일 7개의 include가 연결됨(폴백 셰이더 4개 → `UnityCG.cginc`/`UnityStandardMeta.cginc`, SpeedTree 입력 2개 → `SpeedTreeWind.cginc`, `ParticlesInstancing.hlsl` → `ShaderApiReflectionSupport.hlsl`). 측정: 미해석 126건 중 125건이 연결 전용 include를 가진 단위(43개)에서 나오고, 나머지 단위는 1건. 패키지 경로 표를 `PACKAGE_SOURCE_DIRS` 하나로 합침(도구·테스트의 복사본 9곳 제거, 정답 기준 도구 2곳은 별도 목록 유지). 실제 IDE 확인: `SpeedTree8Input.hlsl:17` include 문자열 F12 → `<BUILTIN>/SpeedTreeWind.cginc`, 파일 목록에 `<BUILTIN>` 표시, `<BUILTIN>` 파일 페이지·sitemap 없음
+- [ ] 워크스페이스(편집) 파일의 `#include "UnityCG.cginc"`도 `<BUILTIN>`으로 연결. 워크스페이스 분석기는 대상 존재 여부를 모른 채 상대 경로로 먼저 풀기 때문에, 색인 manifest의 파일 목록으로 존재를 판정하는 경로가 필요하다
 
 ### Phase 4. 서비스 계층 + 생성기 v5 — `fa0261d4`, `d04b4415`, `24f8d60b`, `abdd588a`
 - [x] 위치 기반 서비스(`src/analysis-core/services/services.ts`의 `UnitServices`): 원본 위치(fileId, offset) → 토큰·매크로 이름 색인(이진 탐색), 정의 이동(매크로 이름은 `#define`, 매크로 인자로 쓰인 식별자는 원래 심볼), 참조 찾기(파일 경계 넘음, 매크로 전개 위치 기준), hover(선택된 오버로드의 시그니처, 값 타입), 비활성 분기 안내(해당 줄을 막는 `#if` 조건 반환)
