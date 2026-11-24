@@ -1,5 +1,5 @@
 import type { LSDocumentSnapshot } from "../ls/protocol";
-import { indexOutline, isWorkspaceAnalyzableFile, workspaceDiagnostics, workspaceOutline } from "./index-v5-bridge";
+import { indexOutline, isIndexedPackageFile, isWorkspaceAnalyzableFile, workspaceDiagnostics, workspaceOutline } from "./index-v5-bridge";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import { renderOutlinePanel } from "../ui/outline-panel";
 import {
@@ -291,6 +291,13 @@ export function createEditorDocumentController(
           startLineNumber: d.line, startColumn: d.col, endLineNumber: d.endLine, endColumn: d.endCol,
         })));
       });
+      return;
+    }
+    // Package files (Unity's own sources, Index v5): no semantic diagnostics.
+    // Analyzed without their includer they only yield false "not defined"
+    // reports (v2), and the index keeps no per-file diagnostics.
+    if (isIndexedPackageFile(fileId)) {
+      state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
       return;
     }
     const diagnostics = state.diagnosticsByFileId.get(fileId) || [];

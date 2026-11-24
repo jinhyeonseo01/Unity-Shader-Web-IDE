@@ -806,6 +806,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합(Phase 4에서 넘어옴)
 - [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
 - [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다
+- [x] 패키지 파일 진단: v2 진단 대신 표시하지 않는다(2026-11-25). 패키지 파일은 Unity 원본이고 includer 없이 분석하면 "not defined" 거짓 오류만 나오며, 색인은 파일별 진단을 갖지 않는다. 실제 확인: 워크스페이스에서 F12로 연 `SpaceTransforms.hlsl`의 v2 거짓 오류(`_WorldSpaceCameraPos` 등) 0건. 패키지 파일 completion은 읽기 전용이라 범위 밖
 - [ ] Phase 6 마무리 점검(리팩터링·정리·규약)
 
 ### Phase 7. 검색 노출
@@ -854,7 +855,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 남은 v2 경로(v2 삭제 전 정리)
     - 워크스페이스 hover 실패 시 v2 `getHover`로 넘어간다
     - v2 워커 문서 동기화와 `getSemanticTokens`·`computePrecisePreprocessSnapshot` 요청이 남아 있다
-    - 패키지 파일을 열면 v2 진단이 보인다
+    - 패키지 파일을 열면 v2 진단이 보인다 → 고침(패키지 파일은 진단 없음, Phase 6 항목)
     - 페이지 로드 때 `viewer-v2/` 생성물을 요청한다
   - [x] 공유 링크 복원 순서: 같은 경로의 세션 초안(sessionStorage)이 공유 링크 내용을 덮어쓴다 — 복원 시 해당 파일 초안을 지우고, 적용한 `svws`를 URL에서 지운다(새로고침은 복원된 작업 공간과 이후 편집을 유지)
 
