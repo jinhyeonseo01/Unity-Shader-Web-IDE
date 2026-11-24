@@ -812,8 +812,45 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
 - [x] 심볼 페이지 데이터(`src/lib/symbol-pages.mjs`의 `buildSymbolPages`) — `dac16ab8`. v5 출력(search 행·manifest·xref)만 읽어 이름당 한 페이지: 정의마다 시그니처·파일·줄·파일 페이지 경로, 사용 횟수·사용 파일 수. thin 페이지 제외(함수·struct·매크로만, include guard 제외, 사용처 1개 이상). 현재 2,201개(함수 1,115·매크로 941·struct 149), 62ms. 배포 파일 2,622 + 2,201 ≈ 4,800으로 Cloudflare 한도(20,000) 안
 - [x] 심볼 페이지 `/symbol/<name>/` — `0ed2c838`. 2,201개. IDE가 첫 정의 파일을 정의 줄에서 연다(앱 루트의 `data-initial-line/col`, `?line=` 딥링크가 있으면 그쪽 우선). 아래 띠 패널에 보이는 H1(심볼 이름)·종류·패키지·첫 시그니처·사용 횟수, 펼치면 정의마다 시그니처와 정의 줄 링크(파일 페이지 `?line=&col=`). 구조화 데이터 `SoftwareSourceCode`(HLSL, Unity 6000.6) + `BreadcrumbList`(홈 → IDE → 정의 파일 → 심볼). 경로 정책 `ide-symbol`, 언어 대체 링크 없는 경로는 `singleLocale` 한 필드로 표시(sitemap 설정·SEO 검사에 흩어진 조건 정리). `check:site` 통과(sitemap URL 2,685개, 빌드 2,690페이지). 실제 확인: `GetMainLight` → `RealtimeLights.hlsl:100:7`, URL 유지, 4번째 오버로드 링크 → `:141:7`. `InputData`(struct) → `Input.hlsl:43`, `TRANSFORM_TEX`(매크로) → `Macros.hlsl`의 `#define` 줄. 1280px·375px에서 가로 넘침 없음
-- [ ] `/symbols/` 허브(A–Z 심볼 색인)와 내부 링크(파일 페이지 → 그 파일의 심볼 페이지, 심볼 페이지 → 사용 파일)
+- [x] `/symbols/` 허브와 내부 링크 — `b06ff2f5`. A–Z 목록(링크 2,201개, `CollectionPage`+`ItemList`, 경로 정책 `ide-symbol-index`, sitemap 포함). 심볼 패널에 사용이 많은 파일 상위 12개 링크와 `/symbols/` 링크, 파일 패널에 그 파일이 정의하는 심볼 페이지 링크, IDE 셸 지원 링크에 심볼 색인 추가. 목록 페이지 CSS를 `styles/source-index.css`로 분리해 `/ide/files/`와 공유, SEO 검사의 목록 페이지 규칙을 `checkHubPage` 하나로 통합. `check:site` 통과(빌드 2,691페이지, sitemap 2,686개), `check:runtime` 13개 통과. 실제 확인: `/symbols/` 링크 2,201개·가로 넘침 없음, `RealtimeLights.hlsl` 파일 페이지 심볼 링크 12개, `GetMainLight` 사용 파일 링크
 - [ ] Phase 7 마무리 점검(리팩터링·정리·규약)
+
+### 점검: 워크스페이스·Index·Graph가 새 분석 기반으로 동작하는지 (2026-11-25 추가)
+
+목적: Phase 5에서 기능별로 v5/새 코어로 옮겼지만, 실제 사용 흐름 단위로 끝까지 확인한 적은 없다. v2 삭제(§4.3) 전에 아래 시나리오를 빌드한 사이트에서 직접 조작해 확인하고, 반복 가능한 것은 `check:runtime` 스위트에 자동 검사로 넣는다.
+
+**확인 방법(공통)**
+- 빌드한 사이트(`pnpm build` → `.claude/launch.json`의 preview, 4323)에서 `?svv2Trace=1`로 연다. 각 응답이 어느 경로에서 왔는지(v5 색인 / 새 코어 워커 / v2)를 런타임 추적과 네트워크 요청으로 판정한다
+- 합격 기준: 결과가 맞고, **v2 워커 요청과 v2 생성물(`viewer-v2/`) 요청이 0건**이다. v2로 떨어지는 경로가 남아 있으면 그 경로 자체를 항목으로 적는다
+- 결과는 `docs/reviews/runtime-check-<날짜>.md`에 시나리오별 표(기대 / 실제 / 응답 경로 / 판정)로 남기고, 실패는 이 절에 수정 항목으로 추가한다
+
+**A. 워크스페이스(편집) 파일 — 새 코어 워커(`analysis-v5-worker`)**
+- [ ] A1 새 `.shader` 생성(기본 템플릿): 진단·시맨틱 토큰·hover·completion·signature help·아웃라인이 모두 새 코어에서 온다. 타이핑 중 오류를 넣고 지우면 진단이 따라 바뀐다
+- [ ] A2 패키지 include 연동: `#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"`의 include 문자열 F12 → `<URP>/ShaderLibrary/Core.hlsl`. 본문의 `TransformObjectToHClip` F12 → `<CORE>/ShaderLibrary/SpaceTransforms.hlsl`의 정의 줄, hover에 시그니처, 참조 찾기에 패키지 쪽 사용처 포함
+- [ ] A3 워크스페이스 안 include: `virtual:` 폴더에 `MyLib.hlsl`을 만들고 `.shader`에서 `#include "MyLib.hlsl"`(상대 경로). include 문자열 F12 → `MyLib.hlsl`, `MyLib`의 함수 F12·hover·completion 동작. `MyLib.hlsl`을 고치면 그 파일을 include한 `.shader`의 진단·정의가 갱신된다(워커 캐시 무효화)
+- [ ] A4 없는 include: 오타 경로에 "include not found" 진단이 include 줄에 표시되고, 나머지 분석은 계속된다
+- [ ] A5 `#include "UnityCG.cginc"`(워크스페이스): `<BUILTIN>/UnityCG.cginc`로 연결된다(위 Phase 3 후속 항목). 연결 전용이라 내부 이름은 미해석으로 남는 것이 정상
+- [ ] A6 `.shader`의 여러 Pass: 커서가 있는 Pass 기준으로 분석된다(Pass를 옮겨 다니며 hover 결과가 그 Pass의 include 문맥을 따르는지)
+- [ ] A7 ZIP 가져오기/내보내기, 공유 링크 복원 뒤에도 A1~A3이 그대로 동작한다
+- [ ] A8 성능: `check:perf-core` 기준 통과, Lit 수준 워크스페이스 셰이더의 첫 분석·편집 후 재분석 시간 기록
+- [ ] A9 키워드 토글: 워크스페이스 파일의 비활성 표시가 토글을 따른다(Phase 6 다중 프로파일 이후 다시 확인)
+
+**B. Index 페이지(심볼 검색) — v5 `search.json`**
+- [ ] B1 검색 결과: `GetMainLight`(함수 오버로드 4개), `InputData`(struct), `TRANSFORM_TEX`(매크로), `_BaseMap`(변수)이 시그니처와 함께 나온다. 표시 개수가 v5 검색 행(열 수 있는 파일 기준) 수와 같다
+- [ ] B2 결과의 위치 버튼 → 해당 파일의 정의 줄로 이동(패키지 파일, v5에만 있는 `Runtime/` 파일 둘 다)
+- [ ] B3 종류·도메인 필터와 정렬이 동작한다
+- [ ] B4 `<BUILTIN>` 파일의 항목은 없다(연결 전용)
+- [ ] B5 각 결과에서 심볼 페이지(`/symbol/<name>/`)로 가는 링크 추가 여부 결정(검색 노출 내부 링크와 연결)
+
+**C. Graph 페이지(include 그래프) — v5 `includeGraph`**
+- [ ] C1 `Lit.shader` 기준 그래프의 노드·간선 수가 v5 `includeGraph`에서 계산한 값과 같다
+- [ ] C2 노드 클릭 → 파일 열기, 간선(include 줄) → 해당 줄로 이동
+- [ ] C3 `<BUILTIN>` 간선(예: `FallbackShader.shader` → `UnityCG.cginc`)이 표시되고, 연결 전용임이 구분된다(표시 방식 결정 포함)
+- [ ] C4 워크스페이스 파일이 그래프에 나오는지, 나온다면 패키지 include 간선이 이어지는지(현재 그래프는 패키지 정적 그래프만 쓰므로 범위 결정 필요)
+- [ ] C5 v2와 달랐던 28개 간선(예: URP `Particles.hlsl`, `SSAOCommon.hlsl`의 `Runtime/Sampling/Common.hlsl`)이 v5 해석대로 표시된다
+
+**D. 자동화**
+- [ ] D1 A1~A4, B1~B2, C1~C2를 `check:runtime` 스위트의 브라우저 검사로 추가(응답 경로와 v2 요청 0건 포함)
 
 ### 다음 작업 (인수인계, 2026-11-22 갱신, `df54ae09` 시점)
 - 현재 상태
