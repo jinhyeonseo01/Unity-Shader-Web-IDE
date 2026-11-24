@@ -154,13 +154,25 @@ export async function runBootstrapStartupFlow(
     : null;
 
   if (initialFileId) {
+    // Symbol pages carry the definition position on the root (`data-initial-line/col`);
+    // a `?line=` deep link still wins.
+    const useDatasetPosition = !routing.deepLink.line
+      && hasDatasetInitialFileRequest
+      && initialFileId === datasetInitialFileId;
+    const initialLine = routing.deepLink.line
+      || (useDatasetPosition ? parsePositiveIntDatasetValue(state.root.dataset.initialLine) : null);
+    const initialCol = routing.deepLink.line
+      ? routing.deepLink.col
+      : (useDatasetPosition ? parsePositiveIntDatasetValue(state.root.dataset.initialCol) : null);
     traceRuntime("bootstrap", "initial-open-dispatch", {
       initialFileId,
       deepLinkLine: routing.deepLink.line,
       deepLinkCol: routing.deepLink.col,
       deepLinkEmbedLineRange: routing.deepLink.embedLineRange,
+      initialLine,
+      initialCol,
     });
-    await editorDocumentController.openFile(initialFileId, routing.deepLink.line || undefined, routing.deepLink.col || undefined);
+    await editorDocumentController.openFile(initialFileId, initialLine || undefined, initialCol || undefined);
     editorDocumentController.applyAllKnownDiagnostics();
   } else if (state.workbenchState.activePageId === "code") {
     workbenchController.activateQuickStartTab({ ensureTab: true });
@@ -174,6 +186,11 @@ export async function runBootstrapStartupFlow(
     currentFileId: state.documentState.currentFileId,
     activePageId: state.workbenchState.activePageId,
   });
+}
+
+function parsePositiveIntDatasetValue(value: string | undefined): number | null {
+  const parsed = Number.parseInt(String(value || ""), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
 function decodeFileIdDatasetValue(value: string): string {

@@ -34,6 +34,8 @@ import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc
 import { IDE_FILE_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
 import { getRepresentativeShaderSourceLinks } from "../lib/ide-source-index.mjs";
 import IdeFileSourcePanel from "../components/IdeFileSourcePanel.astro";
+import IdeSymbolPanel from "../components/IdeSymbolPanel.astro";
+import type { IdeSymbolSeo } from "../lib/ide-symbol-seo";
 
 interface Props {
   locale: IdeLocale;
@@ -45,6 +47,10 @@ interface Props {
   indexable?: boolean;
   initialFileId?: string | null;
   initialFileAutoOpen?: boolean;
+  /** 1-based line/column to open `initialFileId` at (symbol pages). */
+  initialLine?: number | null;
+  initialCol?: number | null;
+  symbolSeo?: IdeSymbolSeo | null;
   shaderFileSeo?: {
     fileId: string;
     displayPath: string;
@@ -84,6 +90,9 @@ const {
   indexable = true,
   initialFileId: initialFileIdProp = null,
   initialFileAutoOpen = false,
+  initialLine = null,
+  initialCol = null,
+  symbolSeo = null,
   shaderFileSeo = null,
 } = Astro.props as Props;
 
@@ -101,15 +110,16 @@ const helpCatalog = await getViewerHelpCatalog(locale as ViewerHelpLocale);
 const helpCatalogJson = serializeJsonForScript(helpCatalog);
 const canonicalPath = canonicalPathProp || getIdePageRoute(locale, workbenchPage);
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");
-const isShaderFileSeoRoute = !!shaderFileSeo;
-const alternateUrls = !indexable || isShaderFileSeoRoute
+// File and symbol entry pages: one locale, their own x-default, the visible strip panel.
+const isSingleLocaleEntryRoute = !!shaderFileSeo || !!symbolSeo;
+const alternateUrls = !indexable || isSingleLocaleEntryRoute
   ? []
   : IDE_LOCALE_ORDER.map((altLocale) => ({
       locale: altLocale,
       href: toAbsoluteSeoUrl(getIdePageRoute(altLocale, workbenchPage), Astro.site, Astro.url, "route"),
     }));
 const xDefaultUrl = toAbsoluteSeoUrl(
-  isShaderFileSeoRoute ? canonicalPath : getIdePageRoute(IDE_DEFAULT_LOCALE, workbenchPage),
+  isSingleLocaleEntryRoute ? canonicalPath : getIdePageRoute(IDE_DEFAULT_LOCALE, workbenchPage),
   Astro.site,
   Astro.url,
   "route",
@@ -118,7 +128,7 @@ const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asse
 const seoLogoUrl = toAbsoluteSeoUrl(TECH_BLOG_OG_PROFILE_IMAGE, Astro.site, Astro.url, "asset");
 const htmlLang = getIdeHtmlLang(locale);
 const ogLocale = getIdeOgLocale(locale);
-const ogLocaleAlternates = !indexable || isShaderFileSeoRoute
+const ogLocaleAlternates = !indexable || isSingleLocaleEntryRoute
   ? []
   : getAlternateLocales(locale).map((altLocale) => getIdeOgLocale(altLocale));
 const seoRobots = indexable
@@ -324,7 +334,22 @@ const ideStructuredData = indexable
             name: seoScaffoldText.appLabel,
             item: ideCodeUrl,
           },
-          ...(workbenchPage === "code"
+          ...(symbolSeo
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: symbolSeo.definitions[0].fileId,
+                  item: toAbsoluteSeoUrl(symbolSeo.definitions[0].fileRoutePath, Astro.site, Astro.url, "route"),
+                },
+                {
+                  "@type": "ListItem",
+                  position: 4,
+                  name: symbolSeo.name,
+                  item: canonicalUrl,
+                },
+              ]
+            : workbenchPage === "code"
             ? []
             : [
                 {
@@ -336,6 +361,28 @@ const ideStructuredData = indexable
               ]),
         ],
       },
+      ...(symbolSeo
+        ? [
+            {
+              "@context": "https://schema.org",
+              "@type": "SoftwareSourceCode",
+              "@id": `${canonicalUrl}#symbol`,
+              name: `${symbolSeo.name} (HLSL ${symbolSeo.kinds.join("/")})`,
+              description: seoDescription,
+              url: canonicalUrl,
+              codeSampleType: "code snippet",
+              programmingLanguage: "HLSL",
+              runtimePlatform: "Unity 6000.6",
+              isAccessibleForFree: true,
+              isPartOf: {
+                "@type": "WebApplication",
+                "@id": `${ideCodeUrl}#webapp`,
+                name: seoScaffoldText.appLabel,
+                url: ideCodeUrl,
+              },
+            },
+          ]
+        : []),
       ...(shaderFileSeo
         ? [
             {
@@ -457,7 +504,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
   <body
     class:list={[
       "shader-viewer-ide-page",
-      shaderFileSeo && "shader-viewer-ide-page--source-route",
+      isSingleLocaleEntryRoute && "shader-viewer-ide-page--source-route",
     ]}
   >
     <a
@@ -469,7 +516,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
 
     {/* Keep a crawlable summary scaffold outside the fullscreen JS app shell without duplicating AT reading order. */}
     <section class="sr-only" data-ide-seo-shell data-ide-seo-scaffold aria-hidden="true">
-      <h1>{seoTitle}</h1>
+      {symbolSeo ? <p>{seoTitle}</p> : <h1>{seoTitle}</h1>}
       <p data-ide-seo-summary>{seoDescription}</p>
       <p>{seoScaffoldText.summaryLead}</p>
       <p>{seoScaffoldText.browserRequirements}</p>
@@ -612,7 +659,9 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           data-route-ja-docs={rootDataset.routeJaDocs}
           data-file-id={encodeFileIdForAttribute(defaultFileId)}
           data-initial-auto-open={initialFileAutoOpen ? "true" : undefined}
-          data-preserve-source-route-path={shaderFileSeo ? canonicalPath : undefined}
+          data-initial-line={initialLine ? String(initialLine) : undefined}
+          data-initial-col={initialCol ? String(initialCol) : undefined}
+          data-preserve-source-route-path={isSingleLocaleEntryRoute ? canonicalPath : undefined}
           data-initial-files-collapsed="false"
           data-initial-outline-collapsed="true"
           data-initial-editable={effectiveInitialEditable ? "true" : "false"}
@@ -627,6 +676,8 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
         </main>
       )
     }
+
+    {symbolSeo && <IdeSymbolPanel symbol={symbolSeo} />}
 
     {
       shaderFileSeo && (

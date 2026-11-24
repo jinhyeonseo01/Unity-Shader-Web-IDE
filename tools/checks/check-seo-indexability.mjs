@@ -13,6 +13,7 @@ import {
   normalizeRoutePath,
 } from "../_lib/seo-route-policy.mjs";
 import { toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
+import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");
@@ -410,7 +411,7 @@ function compareAlternateRoutePath({
 }
 
 function getExpectedAlternateRoutePaths(policy) {
-  if (!policy.baseRoutePath || policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+  if (!policy.baseRoutePath || policy.singleLocale) {
     return new Map();
   }
 
@@ -426,7 +427,7 @@ function getExpectedAlternateRoutePaths(policy) {
 
 function checkSitemapLanguageAlternates(pathname, sitemapEntry, policy, currentUrl, errors) {
   const links = sitemapEntry?.links || [];
-  if (policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+  if (policy.singleLocale) {
     if (links.length > 0) {
       errors.push(`shader file sitemap route should not advertise unavailable locale alternates: ${pathname}`);
     }
@@ -504,7 +505,7 @@ function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl
   if (!xDefaultHref) {
     errors.push(`missing x-default hreflang: ${pathname}`);
   } else {
-    const expectedXDefaultPath = policy.kind === "ide-file" || policy.kind === "ide-file-index"
+    const expectedXDefaultPath = policy.singleLocale
       ? canonicalUrl.pathname
       : withLocalePrefix(policy.baseRoutePath || "/", DEFAULT_SEO_LOCALE);
     compareAlternateRoutePath({
@@ -517,7 +518,7 @@ function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl
     });
   }
 
-  if (policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+  if (policy.singleLocale) {
     for (const alternate of alternateLinks) {
       if (alternate.hreflang === "x-default") continue;
       errors.push(`shader file route should not advertise unavailable locale alternate: ${pathname} (${alternate.hreflang})`);
@@ -673,6 +674,62 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
     errors.push(`failed to extract crawlable IDE file source code: ${pathname}`);
   } else if (sourceText.trim().length < 40 || !/[#A-Za-z_][A-Za-z0-9_]*/.test(sourceText)) {
     errors.push(`IDE file route source text is too sparse to be indexable: ${pathname}`);
+  }
+}
+
+function checkIdeSymbolSeoShell(pathname, htmlSource, errors) {
+  checkIdeSeoShell(pathname, htmlSource, "code", errors);
+  const panel = readFirstTagAttributesWithMarker(htmlSource, "details", "data-ide-symbol-panel");
+  if (panel.size === 0) {
+    errors.push(`missing visible IDE symbol panel: ${pathname}`);
+    return;
+  }
+  if ((panel.get("aria-hidden") || "").toLowerCase() === "true" || panel.has("hidden")) {
+    errors.push(`IDE symbol panel must not be hidden: ${pathname}`);
+  }
+  const symbolName = decodeBasicHtmlEntities(panel.get("data-ide-symbol-name") || "");
+  if (!symbolName) {
+    errors.push(`missing IDE symbol panel data-ide-symbol-name: ${pathname}`);
+  }
+  // The page's only h1 is the symbol name, inside the visible panel (not the sr-only scaffold).
+  const heading = stripHtmlToText(readFirstTagText(htmlSource, "h1"));
+  if (symbolName && heading !== symbolName) {
+    errors.push(`IDE symbol page h1 must be the symbol name: ${pathname} (${heading} !== ${symbolName})`);
+  }
+  const seoShell = extractIdeSeoShellFragment(htmlSource);
+  if (seoShell && /<h1\b/i.test(seoShell)) {
+    errors.push(`IDE symbol page h1 must not be in the hidden SEO scaffold: ${pathname}`);
+  }
+  if (!/data-ide-symbol-definition-link/.test(htmlSource)) {
+    errors.push(`IDE symbol page has no definition links: ${pathname}`);
+  }
+  if (!hasJsonLdType(htmlSource, "SoftwareSourceCode")) {
+    errors.push(`missing SoftwareSourceCode structured data on IDE symbol route: ${pathname}`);
+  }
+
+  const seoTitle = readTitleText(htmlSource);
+  const seoDescription = readMetaDescription(htmlSource);
+  if (symbolName && !seoTitle.startsWith(`${symbolName} — `)) {
+    errors.push(`IDE symbol title must start with the symbol name: ${pathname} -> ${seoTitle}`);
+  }
+  for (const snippet of [symbolName, "Unity", "defined in", "Unity Shader Web IDE"]) {
+    if (snippet && !seoDescription.includes(snippet)) {
+      errors.push(`IDE symbol description is missing SEO phrase ${snippet}: ${pathname} -> ${seoDescription}`);
+    }
+  }
+
+  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-viewer-v2-root");
+  if (!/data-initial-auto-open=["']true["']/i.test(htmlSource)) {
+    errors.push(`IDE symbol route must auto-open its definition file: ${pathname}`);
+  }
+  if (!decodeFileIdAttribute(appRootAttrs.get("data-file-id") || "")) {
+    errors.push(`missing IDE app initial data-file-id: ${pathname}`);
+  }
+  if (!/^[1-9]\d*$/.test(appRootAttrs.get("data-initial-line") || "")) {
+    errors.push(`IDE symbol route must open at the definition line: ${pathname}`);
+  }
+  if ((appRootAttrs.get("data-preserve-source-route-path") || "") !== pathname) {
+    errors.push(`IDE symbol route must preserve its canonical route path during startup: ${pathname}`);
   }
 }
 
@@ -866,6 +923,8 @@ function main() {
     sitemapUrls.map((sitemapUrl) => normalizeExactRoutePath(new URL(sitemapUrl).pathname)),
   );
   const expectedIdeFileRoutePaths = collectExpectedIdeFileRoutePaths();
+  const expectedIdeSymbolRoutePaths = buildSymbolPages(path.join(repoRoot, "book", "public", "generated"))
+    .map((symbol) => symbol.routePath);
 
   for (const requiredPath of getRequiredSitemapRoutePaths()) {
     const exactRequiredPath = normalizeExactRoutePath(requiredPath);
@@ -878,6 +937,13 @@ function main() {
     const exactPath = normalizeExactRoutePath(routePath);
     if (!exactSitemapPaths.has(exactPath)) {
       errors.push(`shader file route missing from sitemap: ${exactPath}`);
+    }
+  }
+
+  for (const routePath of expectedIdeSymbolRoutePaths) {
+    const exactPath = normalizeExactRoutePath(routePath);
+    if (!exactSitemapPaths.has(exactPath)) {
+      errors.push(`shader symbol route missing from sitemap: ${exactPath}`);
     }
   }
 
@@ -958,6 +1024,10 @@ function main() {
 
     if (policy.kind === "ide-file") {
       checkIdeFileSeoShell(url.pathname, htmlSource, errors);
+    }
+
+    if (policy.kind === "ide-symbol") {
+      checkIdeSymbolSeoShell(url.pathname, htmlSource, errors);
     }
 
     if (policy.kind === "ide-file-index") {

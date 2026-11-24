@@ -1,0 +1,51 @@
+// Page model and text for the `/symbol/<name>/` entry pages (plan §3.10).
+// Data comes from `buildSymbolPages()` (src/lib/symbol-pages.mjs).
+
+export type IdeSymbolDefinition = {
+  kind: string;
+  fileId: string;
+  package: string;
+  line: number; // 1-based
+  col: number; // 1-based
+  detail: string;
+  fileRoutePath: string;
+};
+
+export type IdeSymbolSeo = {
+  name: string;
+  routePath: string;
+  kinds: string[];
+  packages: string[];
+  packageVersion: string;
+  useCount: number;
+  usedInFiles: number;
+  definitions: IdeSymbolDefinition[];
+};
+
+/** File page of the definition, opened at the definition line (`?line=&col=` deep link). */
+export function getSymbolDefinitionHref(definition: IdeSymbolDefinition): string {
+  return `${definition.fileRoutePath}?line=${definition.line}&col=${definition.col}`;
+}
+
+const fileNameOf = (fileId: string) => fileId.split("/").at(-1) || fileId;
+
+function packageLabel(symbol: IdeSymbolSeo): string {
+  return `${symbol.packages.join("/")}${symbol.packageVersion ? ` ${symbol.packageVersion}` : ""}`;
+}
+
+/** `GetMainLight — URP 17.6 HLSL function | Unity Shader Web IDE` */
+export function getSymbolSeoTitle(symbol: IdeSymbolSeo): string {
+  return `${symbol.name} — ${packageLabel(symbol)} HLSL ${symbol.kinds.join("/")} | Unity Shader Web IDE`;
+}
+
+/** Representative signature, definition file, overload and use counts. */
+export function getSymbolSeoDescription(symbol: IdeSymbolSeo): string {
+  const first = symbol.definitions[0];
+  const count = symbol.definitions.length;
+  const overloads = count > 1
+    ? ` ${count} ${symbol.kinds.length === 1 && symbol.kinds[0] === "function" ? "overloads" : "definitions"}.`
+    : "";
+  return `${symbol.name} in Unity ${packageLabel(symbol)} shader source: ${first.detail}, defined in `
+    + `${fileNameOf(first.fileId)}:${first.line}.${overloads} Used ${symbol.useCount} times in `
+    + `${symbol.usedInFiles} files. Open it in the Unity Shader Web IDE.`;
+}

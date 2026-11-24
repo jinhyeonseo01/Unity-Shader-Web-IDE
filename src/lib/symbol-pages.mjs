@@ -10,7 +10,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { toIdeFileRoutePath } from "./ide-file-routes.mjs";
+import { toIdeFileRoutePath, toIdeSymbolRoutePath } from "./ide-file-routes.mjs";
 
 const PAGE_KINDS = new Set(["function", "struct", "macro"]);
 const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)$/;
@@ -28,20 +28,33 @@ function readIndexV5(generatedRoot) {
   const xrefChunks = fs.existsSync(xrefDir)
     ? fs.readdirSync(xrefDir).filter((f) => f.endsWith(".json")).sort().map((f) => read(path.join("xref", f)))
     : [];
-  return { manifest: read("manifest.json"), search: read("search.json"), xrefChunks };
+  return { root: current.root, manifest: read("manifest.json"), search: read("search.json"), xrefChunks };
 }
 
+const PACKAGE_LABELS = { URP: "URP", CORE: "Core" };
+const packageOfFileId = (fileId) => {
+  const scope = /^<([^>]+)>/.exec(fileId)?.[1] ?? "";
+  return PACKAGE_LABELS[scope] ?? scope;
+};
+
+let pagesCache = null;
+let pagesCacheRoot = null;
+
 /**
- * @returns {Array<{ name: string, kinds: string[], useCount: number, usedInFiles: number,
- *   definitions: Array<{ kind: string, fileId: string, line: number, col: number, detail: string, fileRoutePath: string }> }>}
+ * `line`/`col` are 1-based. `packageVersion` is the index's package version (e.g. "17.6").
+ * @returns {Array<{ name: string, routePath: string, kinds: string[], packages: string[], packageVersion: string,
+ *   useCount: number, usedInFiles: number,
+ *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string }> }>}
  */
 export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book", "public", "generated")) {
+  if (pagesCache && pagesCacheRoot === generatedRoot) return pagesCache;
   let index;
   try {
     index = readIndexV5(generatedRoot);
   } catch {
     return []; // index not generated
   }
+  const packageVersion = /-(\d+\.\d+)(?:\.\d+)?$/.exec(index.root)?.[1] ?? "";
   const files = index.manifest.files ?? [];
 
   // Uses per name (every non-declaration occurrence) and the files they are in.
@@ -65,7 +78,9 @@ export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book"
     const fileId = files[fileIndex]?.fileId;
     if (!fileId) continue;
     if (!byName.has(name)) byName.set(name, []);
-    byName.get(name).push({ kind, fileId, line, col, detail, fileRoutePath: toIdeFileRoutePath(fileId) });
+    byName.get(name).push({
+      kind, fileId, package: packageOfFileId(fileId), line, col, detail, fileRoutePath: toIdeFileRoutePath(fileId),
+    });
   }
 
   const pages = [];
@@ -75,11 +90,16 @@ export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book"
     definitions.sort((a, b) => a.fileId.localeCompare(b.fileId) || a.line - b.line || a.col - b.col);
     pages.push({
       name,
+      routePath: toIdeSymbolRoutePath(name),
       kinds: [...new Set(definitions.map((d) => d.kind))],
+      packages: [...new Set(definitions.map((d) => d.package))],
+      packageVersion,
       useCount: uses,
       usedInFiles: useFiles.get(name)?.size ?? 0,
       definitions,
     });
   }
-  return pages.sort((a, b) => a.name.localeCompare(b.name));
+  pagesCache = pages.sort((a, b) => a.name.localeCompare(b.name));
+  pagesCacheRoot = generatedRoot;
+  return pagesCache;
 }

@@ -38,7 +38,7 @@ function withSitemapLocalePrefix(routePath, locale) {
 function resolveSitemapAlternateLinks(pageUrl) {
   const url = new URL(pageUrl);
   const policy = getSeoRoutePolicy(url.pathname);
-  if (!policy.baseRoutePath || policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+  if (!policy.baseRoutePath || policy.singleLocale) {
     return [];
   }
 

@@ -39,3 +39,15 @@ export function isIdeFileRoutePath(pathname) {
   const normalized = String(pathname || "").trim().replace(/\\/g, "/");
   return normalized === IDE_FILE_ROUTE_PREFIX || normalized.startsWith(IDE_FILE_ROUTE_PREFIX);
 }
+
+// Symbol entry pages (plan §3.10): one page per symbol name.
+export const IDE_SYMBOL_ROUTE_PREFIX = "/symbol/";
+
+export function toIdeSymbolRoutePath(name) {
+  return `${IDE_SYMBOL_ROUTE_PREFIX}${encodeURIComponent(String(name || "").trim())}/`;
+}
+
+export function isIdeSymbolRoutePath(pathname) {
+  const normalized = String(pathname || "").trim().replace(/\\/g, "/");
+  return normalized.startsWith(IDE_SYMBOL_ROUTE_PREFIX) && normalized.length > IDE_SYMBOL_ROUTE_PREFIX.length;
+}
