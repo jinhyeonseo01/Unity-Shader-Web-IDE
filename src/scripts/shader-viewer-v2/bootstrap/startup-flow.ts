@@ -1,5 +1,6 @@
 import { isEditorWorkbenchPageId } from "../state/workbench-state";
 import { traceRuntime } from "../runtime-trace";
+import { SHARE_WORKSPACE_QUERY_PARAM } from "../workspace/share-link";
 import type { EditorDocumentController } from "./editor-document-controller";
 import type { HighlightPreprocessController } from "./highlight-preprocess-controller";
 import type { BootstrapRouting } from "./routing";
@@ -60,6 +61,11 @@ export async function runBootstrapStartupFlow(
       if (!preferredDeepLinkFileId && restored.preferredFileId) {
         preferredDeepLinkFileId = restored.preferredFileId;
       }
+      // Applied once: a reload keeps the restored workspace and later edits
+      // instead of applying the shared contents again.
+      const url = new URL(window.location.href);
+      url.searchParams.delete(SHARE_WORKSPACE_QUERY_PARAM);
+      window.history.replaceState(window.history.state, "", url.toString());
       setStatus(text("status.workspace.sharedRestored", { count: restored.fileCount }));
       traceRuntime("bootstrap", "workspace-share-restored", {
         fileCount: restored.fileCount,

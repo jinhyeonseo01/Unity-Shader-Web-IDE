@@ -37,6 +37,7 @@ import {
   updateVirtualFileSource,
 } from "../state/virtual-workspace-state";
 import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-state";
+import { safeSessionStorageRemove } from "../state/session-storage";
 import { WORKSPACE_IMPORT_EXTENSIONS } from "./constants";
 import type { RuntimeState } from "./runtime-state";
 import { traceRuntime } from "../runtime-trace";
@@ -378,6 +379,13 @@ export function createWorkspaceRuntimeTransferController(
       state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath,
     );
     persistVirtualWorkspaceState(state.virtualWorkspace);
+    // The shared contents win over this tab's unsaved drafts of the same paths
+    // (models are created from the session draft when one exists).
+    if (restored.restored) {
+      for (const file of listVirtualWorkspaceFiles(state.virtualWorkspace)) {
+        safeSessionStorageRemove(state.documentState.sessionStoragePrefix + file.fileId);
+      }
+    }
     return {
       restored: restored.restored,
       preferredFileId: restored.preferredFileId,

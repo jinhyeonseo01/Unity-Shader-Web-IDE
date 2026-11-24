@@ -856,7 +856,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - v2 워커 문서 동기화와 `getSemanticTokens`·`computePrecisePreprocessSnapshot` 요청이 남아 있다
     - 패키지 파일을 열면 v2 진단이 보인다
     - 페이지 로드 때 `viewer-v2/` 생성물을 요청한다
-  - [ ] 공유 링크 복원 순서: 같은 경로의 세션 초안(sessionStorage)이 공유 링크 내용을 덮어쓴다
+  - [x] 공유 링크 복원 순서: 같은 경로의 세션 초안(sessionStorage)이 공유 링크 내용을 덮어쓴다 — 복원 시 해당 파일 초안을 지우고, 적용한 `svws`를 URL에서 지운다(새로고침은 복원된 작업 공간과 이후 편집을 유지)
 
 **B. Index 페이지(심볼 검색) — v5 `search.json`**
 - [x] B1 검색 결과: `GetMainLight`(함수 오버로드 4개), `InputData`(struct), `TRANSFORM_TEX`(매크로), `_BaseMap`(변수)이 시그니처와 함께 나온다. 표시 개수가 v5 검색 행(열 수 있는 파일 기준) 수와 같다
