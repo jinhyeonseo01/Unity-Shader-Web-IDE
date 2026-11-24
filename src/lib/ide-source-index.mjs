@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { toIdeFileRoutePath } from "./ide-file-routes.mjs";
+import { hasIdeFileRoute, toIdeFileRoutePath } from "./ide-file-routes.mjs";
 import { resolveViewerPageContext } from "./viewer-page";
 
 const PREFERRED_FILE_IDS = [
@@ -63,8 +63,9 @@ function readIndexV5() {
 
 let fileEntriesCache = null;
 
-// Shader files the site serves: the v2 manifest entries plus the files only
-// Index v5 lists (e.g. the shader files under Runtime/). `sourceFile` is the
+// Shader files with entry pages: the v2 manifest entries plus the files only
+// Index v5 lists (e.g. the shader files under Runtime/), except the link-only
+// built-in CGIncludes. `sourceFile` is the
 // v5 plain-text source when the index has the file.
 export function getShaderFileEntries() {
   if (fileEntriesCache) {
@@ -81,7 +82,7 @@ export function getShaderFileEntries() {
   const entries = v2Files.map((entry) => ({ ...entry, sourceFile: sourceFileOf(entry.fileId) }));
   const listed = new Set(v2Files.map((entry) => entry.fileId));
   for (const file of v5?.files ?? []) {
-    if (listed.has(file.fileId)) continue;
+    if (listed.has(file.fileId) || !hasIdeFileRoute(file.fileId)) continue;
     entries.push({
       fileId: file.fileId,
       fileKey: file.key,

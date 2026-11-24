@@ -9,7 +9,9 @@
 // 동작:
 //   1. <에디터>/Editor/Data/Resources/PackageManager/BuiltInPackages/<패키지>에서 원본을 찾는다.
 //   2. Packages/<패키지>를 지우고, SYNC_ENTRIES에 적힌 경로만 복사한다(.meta 제외).
-//   3. Packages/UNITY_PACKAGE_SOURCE.json에 에디터 버전, 패키지 버전, sha1, 파일 수를 기록한다.
+//   3. 에디터 내장 CGIncludes(<에디터>/Editor/Data/Resources/CGIncludes)의 .cginc·.hlsl을
+//      Packages/unity-builtin-cgincludes로 복사한다. include 연결 전용(<BUILTIN>)이라 분석하지 않는다.
+//   4. Packages/UNITY_PACKAGE_SOURCE.json에 에디터 버전, 패키지 버전, sha1, 파일 수를 기록한다.
 
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -34,6 +36,13 @@ const SYNC_ENTRIES = [
   "THIRD PARTY NOTICES.md",
   "Third Party Notices.md",
 ];
+
+// 에디터 내장 CGIncludes: include 대상 연결 전용(plan Phase 3 결정). .glslinc는 HLSL include가 아니라 제외.
+const BUILTIN_INCLUDES = {
+  source: "Editor/Data/Resources/CGIncludes",
+  dest: "unity-builtin-cgincludes",
+  extensions: new Set([".cginc", ".hlsl"]),
+};
 
 const EXCLUDED_EXTENSIONS = new Set([".meta"]);
 const SHADER_EXTENSIONS = new Set([".hlsl", ".hlsli", ".cginc", ".shader", ".compute"]);
@@ -160,6 +169,30 @@ async function main() {
     report.packages.push(entry);
     process.stdout.write(`[sync-unity-packages] ${packageName}@${entry.version} files=${entry.fileCount}${args.dryRun ? " (dry-run)" : ""}\n`);
   }
+
+  const builtInIncludesRoot = path.join(path.resolve(args.editor), ...BUILTIN_INCLUDES.source.split("/"));
+  if (!(await exists(builtInIncludesRoot))) {
+    throw new Error(`CGIncludes 폴더가 없습니다: ${builtInIncludesRoot}`);
+  }
+  const builtInIncludeFiles = (await collectFiles(builtInIncludesRoot, ""))
+    .filter((rel) => BUILTIN_INCLUDES.extensions.has(path.extname(rel).toLowerCase()));
+  const builtInIncludesDest = path.join(repoRoot, "Packages", BUILTIN_INCLUDES.dest);
+  if (!args.dryRun) {
+    await fs.rm(builtInIncludesDest, { recursive: true, force: true });
+    for (const rel of builtInIncludeFiles) {
+      const dest = path.join(builtInIncludesDest, rel);
+      await fs.mkdir(path.dirname(dest), { recursive: true });
+      await fs.copyFile(path.join(builtInIncludesRoot, rel), dest);
+    }
+  }
+  report.builtinIncludes = {
+    source: BUILTIN_INCLUDES.source,
+    dest: `Packages/${BUILTIN_INCLUDES.dest}`,
+    fileCount: builtInIncludeFiles.length,
+    filesByExtension: countByExtension(builtInIncludeFiles),
+  };
+  process.stdout.write(`[sync-unity-packages] builtin CGIncludes files=${builtInIncludeFiles.length}${args.dryRun ? " (dry-run)" : ""}
+`);
 
   if (!args.dryRun) {
     await fs.writeFile(

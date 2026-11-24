@@ -9,7 +9,9 @@
 //   <out>/search.json          { rows: [name, kind, fileIndex, line, col, detail] } (non-local symbols)
 //
 // Analysis context per file: .shader -> its own pass units; header -> its
-// default host pass (host bridge); header without host -> standalone.
+// default host pass (host bridge); header without host -> standalone;
+// built-in CGIncludes (<BUILTIN>) -> link-only: listed with their source and
+// include edges, never analyzed (no symbols, occurrences or search rows).
 // Profile: d3d, fragment, default keyword selection (profileMask bit 0).
 //
 //   node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs [--out <dir>]
@@ -22,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
 const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
+const { createIncludeResolver, isLinkOnlyIncludeFileId, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { shaderStructureOutline } = await core("shaderlab/shaderlab-outline.ts");
@@ -37,11 +39,7 @@ const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipe
 let outDir = path.join(repoRoot, "book", "public", "generated", "v5", `urp-${urpVersion}`);
 for (let i = 2; i < process.argv.length; i += 1) if (process.argv[i] === "--out") outDir = path.resolve(process.argv[++i]);
 
-const DIRS = {
-  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
-  "<URP>": "Packages/com.unity.render-pipelines.universal",
-  "<CORE>": "Packages/com.unity.render-pipelines.core",
-};
+const DIRS = PACKAGE_SOURCE_DIRS;
 const SHADER_RE = /\.(hlsl|hlsli|cginc|shader|compute)$/i;
 const cache = new Map();
 const load = (id) => {
@@ -96,6 +94,10 @@ for (const shaderFileId of fileIds.filter((id) => id.endsWith(".shader"))) {
 const filesByUnit = new Map(); // pass key -> fileIds analyzed in that unit
 const contextOf = new Map();
 for (const fileId of fileIds) {
+  if (isLinkOnlyIncludeFileId(fileId)) {
+    contextOf.set(fileId, { kind: "link-only" });
+    continue;
+  }
   if (fileId.endsWith(".shader")) {
     const own = passList.filter((p) => p.shaderFileId === fileId);
     for (const p of own) filesByUnit.set(p.key, [...(filesByUnit.get(p.key) ?? []), fileId]);

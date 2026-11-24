@@ -7,17 +7,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { SourceFile } from "../../src/analysis-core/text/source-file";
-import { createIncludeResolver } from "../../src/analysis-core/preprocess/include-resolver";
+import { createIncludeResolver, PACKAGE_SOURCE_DIRS } from "../../src/analysis-core/preprocess/include-resolver";
 import { preprocessUnityPass } from "../../src/analysis-core/unit/unity-pass-unit";
 import { parseHlsl } from "../../src/analysis-core/hlsl/parser";
 import { bindMacros, bindUnit, tokenLocation } from "../../src/analysis-core/bind/binder";
 import { defaultSelection, enabledKeywords, parseKeywordGroups, withKeyword } from "../../src/analysis-core/profile/build-profile";
 
-const DIRS: Record<string, string> = {
-  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
-  "<URP>": "Packages/com.unity.render-pipelines.universal",
-  "<CORE>": "Packages/com.unity.render-pipelines.core",
-};
+const DIRS = PACKAGE_SOURCE_DIRS;
 const files = new Map<string, SourceFile | null>();
 const load = (id: string): SourceFile | null => {
   if (files.has(id)) return files.get(id)!;

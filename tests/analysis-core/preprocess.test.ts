@@ -4,6 +4,7 @@ import { SourceFile } from "../../src/analysis-core/text/source-file";
 import { lex } from "../../src/analysis-core/lexer/lexer";
 import { evaluateExpression } from "../../src/analysis-core/preprocess/expr-eval";
 import { preprocess, type PreprocessResult } from "../../src/analysis-core/preprocess/preprocessor";
+import { createIncludeResolver } from "../../src/analysis-core/preprocess/include-resolver";
 
 function run(files: Record<string, string>, root: string, predefined: Record<string, string> = {}): PreprocessResult {
   const sources = new Map(Object.entries(files).map(([id, text]) => [id, new SourceFile(id, text)]));
@@ -117,4 +118,21 @@ test("macro definitions and uses are recorded with locations", () => {
   const r = run({ "u.hlsl": "#define K 1\n#ifdef K\nK\n#endif\n" }, "u.hlsl");
   assert.equal(r.macroDefinitions.length, 1);
   assert.deepEqual(r.macroUses.map((u) => [u.name, u.inDirective, !!u.definition]), [["K", true, true], ["K", false, true]]);
+});
+
+test("built-in CGIncludes are link-only: resolved through <BUILTIN>, never expanded", () => {
+  const sources: Record<string, string> = {
+    "<URP>/Shaders/Fallback.shader.hlsl": '#include "UnityCG.cginc"\nfloat4 f() { return UnityObjectToClipPos(0); }\n',
+    "<BUILTIN>/UnityCG.cginc": "#define UNITY_CG_INCLUDED\nfloat4 UnityObjectToClipPos(float3 p) { return 0; }\n",
+  };
+  const load = (id: string) => (id in sources ? new SourceFile(id, sources[id]) : null);
+  const r = preprocess({
+    segments: [{ file: load("<URP>/Shaders/Fallback.shader.hlsl")! }],
+    resolveInclude: createIncludeResolver({ exists: (id) => id in sources }),
+    loadFile: load,
+  });
+  assert.deepEqual(r.includes.map((i) => [i.targetFileId, i.linkOnly]), [["<BUILTIN>/UnityCG.cginc", true]]);
+  assert.equal(r.files.has("<BUILTIN>/UnityCG.cginc"), false);
+  assert.equal(r.finalMacros.has("UNITY_CG_INCLUDED"), false);
+  assert.equal(r.diagnostics.length, 0);
 });

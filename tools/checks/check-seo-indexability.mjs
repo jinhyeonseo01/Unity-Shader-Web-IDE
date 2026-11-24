@@ -12,7 +12,7 @@ import {
   normalizeExactRoutePath,
   normalizeRoutePath,
 } from "../_lib/seo-route-policy.mjs";
-import { toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
+import { hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
 
 const repoRoot = process.cwd();
@@ -133,7 +133,7 @@ function collectExpectedIdeFileRoutePaths() {
     const v5Manifest = JSON.parse(fs.readFileSync(path.join(v5Root, current.root, "manifest.json"), "utf8"));
     const listed = new Set(files.map((entry) => entry.fileId));
     for (const entry of v5Manifest.files ?? []) {
-      if (!listed.has(entry.fileId)) files.push(entry);
+      if (!listed.has(entry.fileId) && hasIdeFileRoute(entry.fileId)) files.push(entry);
     }
   } catch {
     // no Index v5: v2 files only

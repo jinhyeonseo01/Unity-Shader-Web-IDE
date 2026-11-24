@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Index v5 checks (plan Phase 4 exit criteria):
 //   - determinism: two builds produce byte-identical output
-//   - manifest file count == shader files in Packages/
+//   - manifest file count == shader files in Packages/ (incl. link-only built-in CGIncludes)
 //   - no duplicate symbol ids inside a unit file
 //   - golden lookups answered from the index alone (no analysis at runtime)
 //
@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const errors = [];
@@ -48,15 +48,16 @@ const db = digest(b);
 if (da !== db) errors.push(`non-deterministic output: ${da} != ${db}`);
 
 const manifest = JSON.parse(fs.readFileSync(path.join(a, "manifest.json"), "utf8"));
+const { PACKAGE_SOURCE_DIRS } = await import(pathToFileURL(path.join(repoRoot, "src/analysis-core/preprocess/include-resolver.ts")).href);
 let shaderFiles = 0;
-for (const dir of ["com.unity.render-pipelines.universal-config", "com.unity.render-pipelines.universal", "com.unity.render-pipelines.core"]) {
+for (const dir of Object.values(PACKAGE_SOURCE_DIRS)) {
   const walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       if (e.isDirectory()) walk(path.join(d, e.name));
       else if (/\.(hlsl|hlsli|cginc|shader|compute)$/i.test(e.name)) shaderFiles += 1;
     }
   };
-  walk(path.join(repoRoot, "Packages", dir));
+  walk(path.join(repoRoot, dir));
 }
 if (manifest.files.length !== shaderFiles) errors.push(`manifest files ${manifest.files.length} != shader files ${shaderFiles}`);
 

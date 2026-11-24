@@ -3,12 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { WorkspaceAnalyzer } from "../../src/analysis-core/unit/workspace-analyzer";
-
-const DIRS: Record<string, string> = {
-  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
-  "<URP>": "Packages/com.unity.render-pipelines.universal",
-  "<CORE>": "Packages/com.unity.render-pipelines.core",
-};
+import { PACKAGE_SOURCE_DIRS as DIRS } from "../../src/analysis-core/preprocess/include-resolver";
 let fetches = 0;
 const fetchSource = async (fileId: string) => {
   fetches += 1;

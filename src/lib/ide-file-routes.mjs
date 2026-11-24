@@ -1,6 +1,12 @@
 export const IDE_FILE_ROUTE_PREFIX = "/ide/files/";
 export const IDE_FILE_INDEX_ROUTE_PATH = IDE_FILE_ROUTE_PREFIX;
 
+// Built-in CGIncludes (`<BUILTIN>/...`, analysis-core BUILTIN_INCLUDE_ALIAS) are
+// link-only reference files: openable in the IDE, but no entry pages.
+export function hasIdeFileRoute(fileId) {
+  return !String(fileId || "").startsWith("<BUILTIN>/");
+}
+
 function normalizeFileIdSegments(fileId) {
   const normalized = String(fileId || "").trim().replace(/\\/g, "/");
   if (!normalized) return [];

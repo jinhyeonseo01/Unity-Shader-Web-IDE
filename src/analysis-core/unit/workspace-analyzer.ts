@@ -45,7 +45,7 @@ export class WorkspaceAnalyzer {
   private async fetchMissing(result: PreprocessResult): Promise<boolean> {
     const missing = new Set<string>();
     for (const inc of result.includes) {
-      if (inc.targetFileId && !this.files.has(inc.targetFileId)) missing.add(inc.targetFileId);
+      if (inc.targetFileId && !inc.linkOnly && !this.files.has(inc.targetFileId)) missing.add(inc.targetFileId);
     }
     if (missing.size === 0) return false;
     await Promise.all([...missing].map(async (fileId) => {

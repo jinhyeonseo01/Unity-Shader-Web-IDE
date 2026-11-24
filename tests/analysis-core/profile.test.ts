@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { SourceFile } from "../../src/analysis-core/text/source-file";
-import { createIncludeResolver } from "../../src/analysis-core/preprocess/include-resolver";
+import { createIncludeResolver, PACKAGE_SOURCE_DIRS } from "../../src/analysis-core/preprocess/include-resolver";
 import { preprocessUnityPass } from "../../src/analysis-core/unit/unity-pass-unit";
 import { scanShaderStructure } from "../../src/analysis-core/shaderlab/shaderlab-structure";
 import {
@@ -55,11 +55,7 @@ test("selection is one option per group; dynamic_branch never defines", () => {
 
 test("Lit ForwardLit pass: real keyword groups from URP 17.6.0", () => {
   const repo = process.cwd();
-  const dirs: Record<string, string> = {
-    "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
-    "<URP>": "Packages/com.unity.render-pipelines.universal",
-    "<CORE>": "Packages/com.unity.render-pipelines.core",
-  };
+  const dirs = PACKAGE_SOURCE_DIRS;
   const load = (id: string) => {
     const alias = Object.keys(dirs).find((a) => id.startsWith(`${a}/`));
     if (!alias) return null;

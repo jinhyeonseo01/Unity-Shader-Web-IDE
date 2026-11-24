@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
 const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
+const { createIncludeResolver, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { preprocessUnityPass } = await core("unit/unity-pass-unit.ts");
 const { parseHlsl } = await core("hlsl/parser.ts");
@@ -28,11 +28,7 @@ for (let i = 2; i < process.argv.length; i += 1) {
   else if (t === "--out") args.out = process.argv[++i];
 }
 
-const DIRS = {
-  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
-  "<URP>": "Packages/com.unity.render-pipelines.universal",
-  "<CORE>": "Packages/com.unity.render-pipelines.core",
-};
+const DIRS = PACKAGE_SOURCE_DIRS;
 const cache = new Map();
 const load = (id) => {
   if (cache.has(id)) return cache.get(id);

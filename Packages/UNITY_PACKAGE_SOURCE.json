@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-11-21T14:07:58.271Z",
+  "syncedAt": "2026-11-24T17:47:42.000Z",
   "editorVersion": "6000.6.8f1",
   "source": "Editor/Data/Resources/PackageManager/BuiltInPackages",
   "syncEntries": [
@@ -61,5 +61,14 @@
         ".md": 2
       }
     }
-  ]
+  ],
+  "builtinIncludes": {
+    "source": "Editor/Data/Resources/CGIncludes",
+    "dest": "Packages/unity-builtin-cgincludes",
+    "fileCount": 57,
+    "filesByExtension": {
+      ".cginc": 56,
+      ".hlsl": 1
+    }
+  }
 }

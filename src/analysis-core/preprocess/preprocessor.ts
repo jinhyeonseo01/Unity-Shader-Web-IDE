@@ -14,6 +14,7 @@ import { lex } from "../lexer/lexer";
 import type { Token } from "../lexer/tokens";
 import { SourceFile } from "../text/source-file";
 import { evaluateExpression } from "./expr-eval";
+import { isLinkOnlyIncludeFileId } from "./include-resolver";
 
 export type Location = { fileId: string; start: number; end: number };
 
@@ -40,6 +41,7 @@ export type IncludeRecord = {
   angled: boolean;
   targetFileId: string | null;
   skippedByGuard: boolean;
+  linkOnly: boolean; // resolved to a link-only file (built-in CGIncludes): not expanded
 };
 
 // `honored`: the pragma is in a translation-unit segment or reached only through
@@ -55,6 +57,8 @@ export type PreprocessInput = {
   predefined?: Record<string, string>; // name -> replacement text ("" for empty)
   resolveInclude: (literal: string, fromFileId: string, angled: boolean) => string | null;
   loadFile: (fileId: string) => SourceFile | null;
+  /** Include targets that are linked but never expanded (default: the built-in CGIncludes). */
+  isLinkOnlyInclude?: (fileId: string) => boolean;
   maxIncludeDepth?: number;
 };
 
@@ -128,6 +132,7 @@ function stringize(tokens: PPToken[]): string {
 
 export function preprocess(input: PreprocessInput): PreprocessResult {
   const maxDepth = input.maxIncludeDepth ?? 200;
+  const isLinkOnlyInclude = input.isLinkOnlyInclude ?? isLinkOnlyIncludeFileId;
   const macros = new Map<string, MacroDefinition>();
   const result: PreprocessResult = {
     tokens: [],
@@ -647,10 +652,14 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       return;
     }
     const target = input.resolveInclude(literal, ctx.file.fileId, angled);
-    const record: IncludeRecord = { fromFileId: ctx.file.fileId, line, literal, angled, targetFileId: target, skippedByGuard: false };
+    const record: IncludeRecord = { fromFileId: ctx.file.fileId, line, literal, angled, targetFileId: target, skippedByGuard: false, linkOnly: false };
     result.includes.push(record);
     if (!target) {
       diag(ctx.file.fileId, args[0]?.start ?? hash.start, args[args.length - 1]?.end ?? hash.end, `include not found: ${literal}`);
+      return;
+    }
+    if (isLinkOnlyInclude(target)) {
+      record.linkOnly = true;
       return;
     }
     const guard = guardedFiles.get(target);

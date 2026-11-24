@@ -12,11 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const { WorkspaceAnalyzer } = await import(pathToFileURL(path.join(repoRoot, "src/analysis-core/unit/workspace-analyzer.ts")).href);
-const DIRS = {
-  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
-  "<URP>": "Packages/com.unity.render-pipelines.universal",
-  "<CORE>": "Packages/com.unity.render-pipelines.core",
-};
+const { PACKAGE_SOURCE_DIRS: DIRS } = await import(pathToFileURL(path.join(repoRoot, "src/analysis-core/preprocess/include-resolver.ts")).href);
 const fetchSource = async (fileId) => {
   const alias = Object.keys(DIRS).find((a) => fileId.startsWith(`${a}/`));
   if (!alias) return null;

@@ -24,8 +24,14 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 | `com.unity.render-pipelines.core` | `<CORE>` | `ShaderLibrary/`, `Shaders/`, `Runtime/`의 셰이더 파일만(`Blit.hlsl` 등), 메타 문서 |
 | `com.unity.render-pipelines.universal` | `<URP>` | `ShaderLibrary/`, `Shaders/`, `Runtime/`의 셰이더 파일만, 메타 문서 |
 | `com.unity.render-pipelines.universal-config` | `<URP_CONFIG>` | `Runtime/ShaderConfig.cs.hlsl`(URP가 include하는 셰이더 옵션), 메타 문서 |
+| 에디터 내장 CGIncludes (패키지 아님) | `<BUILTIN>` | `Editor/Data/Resources/CGIncludes/`의 `.cginc`·`.hlsl`(`.glslinc` 제외) → `Packages/unity-builtin-cgincludes/` |
 
-패키지를 추가하려면 `tools/sync-unity-packages.mjs`의 `PACKAGES`에 이름을 넣는다. 기본으로 가져오는 경로는 `SYNC_ENTRIES`이고, 패키지별로 `entries`를 지정할 수 있다. 새 패키지를 넣으면 IDE 별칭을 `src/analysis-core/preprocess/include-resolver.ts`, `tools/checks/check-oracle.mjs`, `tools/oracle/build-preprocess-oracle.mjs`에도 추가한다.
+패키지를 추가하려면 `tools/sync-unity-packages.mjs`의 `PACKAGES`에 이름을 넣는다. 기본으로 가져오는 경로는 `SYNC_ENTRIES`이고, 패키지별로 `entries`를 지정할 수 있다. 새 패키지를 넣으면 IDE 별칭과 저장소 폴더를 `src/analysis-core/preprocess/include-resolver.ts`(`DEFAULT_PACKAGE_ALIASES`, `PACKAGE_SOURCE_DIRS`)에 추가한다. 생성기·검사 도구·테스트는 `PACKAGE_SOURCE_DIRS`를 읽는다. 정답 기준 도구(`tools/checks/check-oracle.mjs`, `tools/oracle/build-preprocess-oracle.mjs`)는 따로 목록을 갖고 있으니 함께 고친다.
+
+**`<BUILTIN>`은 연결 전용이다**(재구축 계획 Phase 3 결정). 일부 패키지 셰이더(Core·URP 폴백 셰이더, SpeedTree 입력)가 `UnityCG.cginc`, `SpeedTreeWind.cginc` 등을 include하므로, include 대상과 그래프를 잇기 위해서만 가져온다.
+- include 해석: 패키지·상대 경로에서 못 찾은 이름을 `<BUILTIN>`에서 찾는다(Unity의 CGIncludes 검색 경로와 같음)
+- 전처리기는 이 파일의 내용을 펼치지 않고, 색인 생성기는 분석하지 않는다(심볼·참조·검색 항목 없음, manifest의 `context`가 `link-only`)
+- IDE 파일 목록에서 읽기 전용으로 열 수 있지만, 검색 노출용 파일 페이지·심볼 페이지·sitemap에는 넣지 않는다
 
 ## 3. 절차
 
@@ -99,3 +105,4 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 | 날짜 | 에디터 | URP / Core | 셰이더 파일 수 | 비고 |
 |---|---|---|---|---|
 | 2026-11-21 | 6000.6.8f1 | 17.6.0 / 17.6.0 | 294 (`.hlsl` 218, `.shader` 75, `.compute` 2) | 17.5.0에서 갱신. 추가 파일: URP 10개, Core 3개, 삭제 없음. C# 런타임·에디터·테스트·샘플과 `.meta`는 저장소에서 제거 |
+| 2026-11-25 | 6000.6.8f1 | 17.6.0 / 17.6.0 | + `<BUILTIN>` 57 (`.cginc` 56, `.hlsl` 1) | 에디터 내장 CGIncludes를 연결 전용으로 추가. 패키지 내용 변화 없음 |

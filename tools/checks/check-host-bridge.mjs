@@ -12,18 +12,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
 const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
+const { createIncludeResolver, ANALYZED_PACKAGE_SOURCE_DIRS, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
 const { buildHostIndex, defaultHost } = await core("unit/host-bridge.ts");
 const { parseHlsl } = await core("hlsl/parser.ts");
 const { bindUnit } = await core("bind/binder.ts");
 
-const DIRS = {
-  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
-  "<URP>": "Packages/com.unity.render-pipelines.universal",
-  "<CORE>": "Packages/com.unity.render-pipelines.core",
-};
+const DIRS = PACKAGE_SOURCE_DIRS;
 const cache = new Map();
 const load = (id) => {
   if (cache.has(id)) return cache.get(id);
@@ -37,7 +33,7 @@ const resolveInclude = createIncludeResolver({ exists: (id) => load(id) !== null
 
 const shaders = [];
 const headers = [];
-for (const [alias, dir] of Object.entries(DIRS)) {
+for (const [alias, dir] of Object.entries(ANALYZED_PACKAGE_SOURCE_DIRS)) {
   const walk = (abs, rel) => {
     for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
       const childRel = rel ? `${rel}/${e.name}` : e.name;
