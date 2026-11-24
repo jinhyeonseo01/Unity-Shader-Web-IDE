@@ -215,6 +215,14 @@ export function createWorkbenchPagesSessionController(
     if (currentPath !== targetPath) {
       currentUrl.pathname = targetPath;
     }
+    // `line`/`col` belong to the file the URL was opened with (its `?file=`, or
+    // the file of the source route being left); once another file is active
+    // they are stale (e.g. `/?line=17&col=11&file=<other>` after F12).
+    const urlFileId = currentPath === targetPath ? currentUrl.searchParams.get("file") : null;
+    if (fileId !== urlFileId) {
+      currentUrl.searchParams.delete("line");
+      currentUrl.searchParams.delete("col");
+    }
     if (!isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
       currentUrl.searchParams.delete("file");
     } else if (

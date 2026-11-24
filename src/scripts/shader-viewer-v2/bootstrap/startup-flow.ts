@@ -94,6 +94,15 @@ export async function runBootstrapStartupFlow(
 
   workbenchController.registerVirtualWorkspaceFiles();
   workbenchController.primeRecentHistoryState();
+  // Graph page: `?file=` names the graph root (the URL query is cleared on
+  // non-editor pages before the graph mounts, so it is carried in state).
+  if (
+    state.workbenchState.activePageId === "graph"
+    && preferredDeepLinkFileId
+    && state.documentState.filesById.has(preferredDeepLinkFileId)
+  ) {
+    state.graphSelectedFileId = preferredDeepLinkFileId;
+  }
   const hasExplicitDeepLinkLocation = !!preferredDeepLinkFileId
     || !!routing.deepLink.line
     || !!routing.deepLink.col

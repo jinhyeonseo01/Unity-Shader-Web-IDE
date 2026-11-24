@@ -816,6 +816,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] Phase 7 중간 정리 — `b0810b12`. v5 색인 읽기를 `src/lib/index-v5.mjs`의 `readIndexV5` 하나로 통합(사이트 페이지 2곳·SEO 검사의 중복 제거), 두 진입 패널이 공유하는 링크 목록 클래스를 `shader-entry-links`로 중립화, SEO 검사의 죽은 코드 제거. 앞서 같은 흐름으로 언어 대체 링크 조건을 `singleLocale` 한 필드로, 목록 페이지 검사를 `checkHubPage` 하나로, 패키지 경로 표를 `PACKAGE_SOURCE_DIRS` 하나로 합쳤다
 - [ ] 새 파일 경로 `/urp/...`·`/core/...`와 기존 `/ide/files/**` 301 리다이렉트(Cloudflare `_redirects`), 폴더 목록 페이지(§3.10 3)
 - [ ] 시작 시 URL을 `/?file=` 쿼리로 바꾸는 동작 제거(§3.10 S4). 확인된 증상: 파일 페이지에서 다른 파일로 이동하면 URL이 `/?line=17&col=11&file=<다른 파일>`이 되어, 이전 파일의 줄·열이 남는다
+  - 2026-11-25: 확인된 증상 두 가지는 고쳤다(쿼리 방식 자체는 남음)
+    - 다른 파일이 활성화되면 URL의 `line`/`col`을 지운다(`syncActiveFileQueryParam`). 실제 확인: `Lighting.hlsl` 파일 페이지 `?line=336`에서 F12 → `/?file=<URP>/ShaderLibrary/RealtimeLights.hlsl`, 줄·열 없음. `/?file=…&line=336` 딥링크는 그대로 유지된다
+    - Graph 페이지의 `?file=`가 루트를 정한다(저장된 루트보다 우선)
 - [ ] 심볼 페이지 보강(§3.10 4): 정의 코드 정적 렌더링, 매크로 전개·struct 필드 표, 문서 주석 추출, 핵심 함수 설명(사람 검수)
 - [ ] sitemap을 심볼·파일·폴더로 분할하고 `lastmod`를 패키지 갱신일로(§3.10 5)
 - [ ] Phase 7 마무리 점검(리팩터링·정리·규약) — 위 항목이 끝난 뒤
@@ -879,7 +882,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - C2: 간선 클릭은 기능이 없어 범위 밖
     - C3: `<BUILTIN>` 범위 이름으로 구분
     - C4: 워크스페이스 파일은 그래프 범위 밖
-  - [ ] Graph 루트를 URL `?file=`로 지정할 수 없다(저장된 루트가 우선하고, 쿼리가 지워짐)
+  - [x] Graph 루트를 URL `?file=`로 지정할 수 없다(저장된 루트가 우선하고, 쿼리가 지워짐) — 시작 시 `graphSelectedFileId`로 넘긴다
 
 **D. 자동화**
 - [ ] D1 A1~A4, B1~B2, C1~C2를 `check:runtime` 스위트의 브라우저 검사로 추가(응답 경로와 v2 요청 0건 포함)
