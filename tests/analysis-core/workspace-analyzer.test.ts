@@ -94,3 +94,43 @@ test("workspace includes: workspace file, then package/built-in roots when an ex
   a = await analyzer.analyze("virtual:Assets/Main.hlsl");
   assert.equal(a!.services.unit.result.includes[0].targetFileId, null);
 });
+
+test("keyword profile per analysis: declared keywords only, and an explicit pass", async () => {
+  const shader = [
+    'Shader "Test/Keywords"',
+    "{",
+    "    SubShader",
+    "    {",
+    "        Pass",
+    "        {",
+    "            HLSLPROGRAM",
+    "            #pragma multi_compile _ _FOO",
+    "            #ifdef _FOO",
+    "            float foo;",
+    "            #endif",
+    "            #ifdef _UNDECLARED",
+    "            float bar;",
+    "            #endif",
+    "            ENDHLSL",
+    "        }",
+    "        Pass",
+    "        {",
+    "            HLSLPROGRAM",
+    "            float second;",
+    "            ENDHLSL",
+    "        }",
+    "    }",
+    "}",
+  ].join("\n");
+  const analyzer = new WorkspaceAnalyzer({ fetchSource });
+  analyzer.setDocument("virtual:Assets/K.shader", shader);
+  const inactive = async (keywords: string[]) =>
+    ((await analyzer.analyze("virtual:Assets/K.shader", 1, { keywords }))!.services.unit.result.inactiveRanges.get("virtual:Assets/K.shader") ?? [])
+      .map((r) => `${r.startLine}-${r.endLine}`);
+  assert.deepEqual(await inactive([]), ["10-10", "13-13"]);
+  // _FOO is declared by the pass, _UNDECLARED is not: only _FOO is defined.
+  assert.deepEqual(await inactive(["_FOO", "_UNDECLARED"]), ["13-13"]);
+  const second = await analyzer.analyze("virtual:Assets/K.shader", 1, { pass: { subShader: 0, pass: 1 } });
+  assert.ok(second!.services.unit.bound.symbols.size > 0);
+  assert.ok([...second!.services.unit.bound.symbols.values()].some((sym) => sym.name === "second"));
+});

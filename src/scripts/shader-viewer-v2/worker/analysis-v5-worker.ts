@@ -25,6 +25,7 @@ declare const self: DedicatedWorkerGlobalScope;
 type Request = {
   id: number; method: string; fileId: string; text?: string; line?: number; col?: number;
   workspace?: Array<[string, string]>;
+  keywords?: string[]; // selected keyword profile (default: none)
 };
 
 let basePromise: Promise<string | null> | null = null;
@@ -109,14 +110,14 @@ function syncWorkspace(files: Array<[string, string]>, requestFileId: string): v
   if (changed) cache.clear();
 }
 
-async function servicesFor(fileId: string, text: string | undefined, line: number): Promise<UnitServices | null> {
+async function servicesFor(fileId: string, text: string | undefined, line: number, keywords: string[] = []): Promise<UnitServices | null> {
   const unitLine = unitLineOf(fileId, text, line);
-  const key = fileId.endsWith(".shader") ? `${fileId}@${unitLine}` : fileId;
+  const key = `${fileId.endsWith(".shader") ? `${fileId}@${unitLine}` : fileId}|${keywords.join(",")}`;
   const cached = cache.get(key);
   if (cached && text !== undefined && cached.text === text) return cached.services;
   if (text !== undefined) analyzer.setDocument(fileId, text);
   await loadPackageFiles();
-  const analyzed = await analyzer.analyze(fileId, unitLine);
+  const analyzed = await analyzer.analyze(fileId, unitLine, { keywords });
   if (!analyzed) return null;
   cache.set(key, { text: text ?? "", services: analyzed.services });
   return analyzed.services;
@@ -125,11 +126,11 @@ async function servicesFor(fileId: string, text: string | undefined, line: numbe
 // Every unit of a file: one per .shader pass, else the file itself.
 // `cg`: a CGPROGRAM pass, which Unity compiles with HLSLSupport.cginc and
 // UnityShaderVariables.cginc included implicitly (built-in, link-only here).
-async function allUnits(fileId: string, text: string | undefined, line: number): Promise<Array<{ services: UnitServices; cg: boolean }>> {
+async function allUnits(fileId: string, text: string | undefined, line: number, keywords: string[] = []): Promise<Array<{ services: UnitServices; cg: boolean }>> {
   const passes = fileId.endsWith(".shader") && text !== undefined ? shaderPasses(fileId, text) : [{ startLine: line, cg: false }];
   const out: Array<{ services: UnitServices; cg: boolean }> = [];
   for (const pass of passes) {
-    const services = await servicesFor(fileId, text, pass.startLine);
+    const services = await servicesFor(fileId, text, pass.startLine, keywords);
     if (services) out.push({ services, cg: pass.cg });
   }
   return out;
@@ -173,7 +174,7 @@ const sortRows = (rows: OutlineRow[]) => rows.sort((a, b) => a.line - b.line || 
 
 // .shader outline: SubShader / Pass structure plus the HLSL declarations of
 // every pass (each pass is its own translation unit).
-async function shaderOutline(fileId: string, text: string): Promise<OutlineRow[]> {
+async function shaderOutline(fileId: string, text: string, keywords: string[]): Promise<OutlineRow[]> {
   const source = new SourceFile(fileId, text);
   const structure = scanShaderStructure(source);
   const out = new Map<string, OutlineRow>();
@@ -181,11 +182,60 @@ async function shaderOutline(fileId: string, text: string): Promise<OutlineRow[]
   for (const sub of structure.subShaders) {
     for (const pass of sub.passes) {
       if (!pass.program) continue;
-      const services = await servicesFor(fileId, text, pass.program.startLine);
+      const services = await servicesFor(fileId, text, pass.program.startLine, keywords);
       if (services) collectTopLevel(services, fileId, out);
     }
   }
   return sortRows([...out.values()]);
+}
+
+// ---- package files under a keyword profile ----
+// The index holds the default profile only; for another keyword selection a
+// package file is re-analyzed in the same context the index used (its host
+// pass, its own passes, or standalone).
+type UnitContext = { kind: string; shader?: string; subShader?: number; pass?: number };
+const contextCache = new Map<string, Promise<UnitContext | null>>();
+function unitContextOf(fileId: string): Promise<UnitContext | null> {
+  if (!contextCache.has(fileId)) {
+    contextCache.set(fileId, base()
+      .then((root) => (root ? fetch(`${root}units/${unitKey(fileId)}.json`) : null))
+      .then((r) => (r?.ok ? r.json() : null))
+      .then((u: { context?: UnitContext } | null) => u?.context ?? null)
+      .catch(() => null));
+  }
+  return contextCache.get(fileId)!;
+}
+
+const packageInactiveCache = new Map<string, Array<{ startLine: number; endLine: number }> | null>();
+async function packageInactive(fileId: string, keywords: string[]): Promise<Array<{ startLine: number; endLine: number }> | null> {
+  const key = `${fileId}|${keywords.join(",")}`;
+  if (packageInactiveCache.has(key)) return packageInactiveCache.get(key)!;
+  const context = await unitContextOf(fileId);
+  if (!context) return null;
+  await loadPackageFiles();
+  const rangesOf = (services: UnitServices | undefined) =>
+    (services?.unit.result.inactiveRanges.get(fileId) ?? []).map((r) => ({ startLine: r.startLine, endLine: r.endLine }));
+  let ranges: Array<{ startLine: number; endLine: number }> | null = null;
+  if (context.kind === "host" && context.shader !== undefined) {
+    const analyzed = await analyzer.analyze(context.shader, 1, { keywords, pass: { subShader: context.subShader ?? 0, pass: context.pass ?? 0 } });
+    ranges = analyzed ? rangesOf(analyzed.services) : null;
+  } else if (context.kind === "standalone") {
+    const analyzed = await analyzer.analyze(fileId, 1, { keywords });
+    ranges = analyzed ? rangesOf(analyzed.services) : null;
+  } else if (context.kind === "own-passes") {
+    // Each pass program is only in its own unit: the union is the file's view.
+    const text = await analyzer.sourceText(fileId);
+    if (text !== null) {
+      ranges = [];
+      for (const pass of shaderPasses(fileId, text)) {
+        const analyzed = await analyzer.analyze(fileId, pass.startLine, { keywords });
+        ranges.push(...rangesOf(analyzed?.services));
+      }
+    }
+  }
+  if (packageInactiveCache.size > 64) packageInactiveCache.clear();
+  packageInactiveCache.set(key, ranges);
+  return ranges;
 }
 
 type SemanticRow = [number, number, number, string, number];
@@ -249,23 +299,25 @@ function collectDiagnostics(services: UnitServices, cg: boolean, fileId: string,
 
 async function handle(req: Request): Promise<unknown> {
   const line = req.line ?? 1;
+  const keywords = [...new Set(req.keywords ?? [])].sort();
+  if (req.method === "packageInactive") return packageInactive(req.fileId, keywords);
   if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
-    return shaderOutline(req.fileId, req.text);
+    return shaderOutline(req.fileId, req.text, keywords);
   }
   // Whole-file results: merged over every pass of a .shader.
   if (req.method === "semanticTokens") {
     const rows: SemanticRow[] = [];
     const seen = new Set<string>();
-    for (const { services } of await allUnits(req.fileId, req.text, line)) collectSemanticRows(services, req.fileId, rows, seen);
+    for (const { services } of await allUnits(req.fileId, req.text, line, keywords)) collectSemanticRows(services, req.fileId, rows, seen);
     return rows;
   }
   if (req.method === "diagnostics") {
     const out: DiagnosticRow[] = [];
     const seen = new Set<string>();
-    for (const { services, cg } of await allUnits(req.fileId, req.text, line)) collectDiagnostics(services, cg, req.fileId, out, seen);
+    for (const { services, cg } of await allUnits(req.fileId, req.text, line, keywords)) collectDiagnostics(services, cg, req.fileId, out, seen);
     return out;
   }
-  const services = await servicesFor(req.fileId, req.text, line);
+  const services = await servicesFor(req.fileId, req.text, line, keywords);
   if (!services) return null;
   if (req.method === "analyze") return { ok: true };
   if (req.method === "signature") {

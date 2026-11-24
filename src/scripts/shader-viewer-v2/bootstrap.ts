@@ -1,5 +1,5 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
-import { indexFileEntries, indexIncludeGraph, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
+import { indexFileEntries, indexIncludeGraph, setKeywordProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
 import type {
   ViewerV2Binding,
   ViewerV2DomainKind,
@@ -732,6 +732,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
   setWorkspaceSourceProvider(() =>
     listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => [file.fileId, String(file.source || "")]));
+  setKeywordProvider(() => [...state.highlightEnabledMacros]);
   if (typeof mobilePanelLayoutMedia.addEventListener === "function") {
     mobilePanelLayoutMedia.addEventListener("change", syncPanelToggleIconsForViewport);
   } else if (typeof (mobilePanelLayoutMedia as any).addListener === "function") {

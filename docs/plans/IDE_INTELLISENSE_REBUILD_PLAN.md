@@ -803,6 +803,17 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제 뒤
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
+- [x] 키워드 토글을 새 코어로(§3.9 2, 2026-11-25): 선택한 키워드를 모든 워커 요청에 실어 보낸다
+  - 워크스페이스 파일은 그 키워드로 분석한다. `WorkspaceAnalyzer.analyze`에 호출별 `keywords`·`pass` 옵션을 추가했다
+  - 키워드는 Pass가 선언한 것만 정의된다(Unity 규칙). 단독 `.hlsl`은 `#define K 1`
+  - 패키지 파일의 비활성 범위
+    - 색인 프로파일(키워드 없음)과 같으면 색인을 쓴다
+    - 아니면 워커가 색인과 같은 문맥(호스트 Pass, 자기 Pass, 단독)에서 다시 분석한다(`packageInactive`)
+    - v2 `getInactiveBranchRanges` 요청은 없어졌다
+  - 실제 확인(`LitForwardPass.hlsl` 비활성 줄)
+    - `baseline-none` 67(색인), `lit-default` 54, `lit-lightmapped` 51, `lit-forwardplus` 55
+  - 바로잡은 것: 이전에는 `lit-default` 프리셋을 색인(키워드 없음)과 같다고 보고 67을 표시했다
+  - 남은 것: 패키지 파일의 정의 이동·hover는 아직 색인(키워드 없음 프로파일) 결과다
 - [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합(Phase 4에서 넘어옴)
 - [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
 - [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다

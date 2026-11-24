@@ -49,6 +49,15 @@ export class WorkspaceAnalyzer {
     this.files.delete(fileId);
   }
 
+  /** Text of a file (workspace overlay or fetched source), loading it if needed. */
+  async sourceText(fileId: string): Promise<string | null> {
+    if (!this.files.has(fileId)) {
+      const text = this.overlays.get(fileId) ?? (await this.options.fetchSource(fileId));
+      this.files.set(fileId, text === null ? null : new SourceFile(fileId, text));
+    }
+    return this.files.get(fileId)?.text ?? null;
+  }
+
   private load = (fileId: string): SourceFile | null => this.files.get(fileId) ?? null;
 
   private async fetchMissing(result: PreprocessResult): Promise<boolean> {
@@ -64,15 +73,23 @@ export class WorkspaceAnalyzer {
     return true;
   }
 
-  async analyze(fileId: string, cursorLine = 1): Promise<{ services: UnitServices; rounds: number; passName: string | null } | null> {
-    if (!this.files.has(fileId)) {
-      const text = this.overlays.get(fileId) ?? (await this.options.fetchSource(fileId));
-      this.files.set(fileId, text === null ? null : new SourceFile(fileId, text));
-    }
+  /**
+   * `options.keywords`: requested keywords for this analysis (default: the
+   * constructor's). In a .shader pass a keyword is defined only when the pass
+   * declares it (Unity rules); a standalone .hlsl gets each as `#define K 1`.
+   * `options.pass`: analyze this pass of a .shader instead of the cursor's.
+   */
+  async analyze(
+    fileId: string,
+    cursorLine = 1,
+    options: { keywords?: string[]; pass?: { subShader: number; pass: number } } = {},
+  ): Promise<{ services: UnitServices; rounds: number; passName: string | null } | null> {
+    await this.sourceText(fileId);
     const file = this.load(fileId);
     if (!file) return null;
     const platform = this.options.platform ?? "d3d";
     const maxRounds = this.options.maxRounds ?? 32;
+    const keywords = options.keywords ?? this.options.keywords ?? [];
 
     const runOnce = (): { result: PreprocessResult; passName: string | null } | null => {
       if (fileId.endsWith(".shader")) {
@@ -82,19 +99,25 @@ export class WorkspaceAnalyzer {
           for (const pass of sub.passes) {
             if (!pass.program) continue;
             target ??= { sub: sub.index, pass: pass.index, name: pass.name };
-            if (cursorLine >= pass.program.startLine && cursorLine <= pass.program.endLine) target = { sub: sub.index, pass: pass.index, name: pass.name };
+            const wanted = options.pass
+              ? options.pass.subShader === sub.index && options.pass.pass === pass.index
+              : cursorLine >= pass.program.startLine && cursorLine <= pass.program.endLine;
+            if (wanted) target = { sub: sub.index, pass: pass.index, name: pass.name };
           }
         }
         if (!target) return null;
         const unit = preprocessUnityPass({
           file, structure, subShaderIndex: target.sub, passIndex: target.pass, platform, stage: "fragment",
-          keywords: this.options.keywords ?? [], resolveInclude: this.resolveInclude, loadFile: this.load,
+          keywords, resolveInclude: this.resolveInclude, loadFile: this.load,
         });
         return unit ? { result: unit.result, passName: target.name } : null;
       }
       const result = preprocess({
         segments: [{ file }],
-        predefined: { ...UNITY_PLATFORM_DEFINES[platform], ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45" },
+        predefined: {
+          ...UNITY_PLATFORM_DEFINES[platform], ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45",
+          ...Object.fromEntries(keywords.map((k) => [k, "1"])),
+        },
         resolveInclude: this.resolveInclude,
         loadFile: this.load,
       });

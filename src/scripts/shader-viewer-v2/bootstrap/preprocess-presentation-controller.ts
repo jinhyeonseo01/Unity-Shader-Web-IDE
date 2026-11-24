@@ -1,8 +1,7 @@
 import type { LSInactiveBranchRangesResponse } from "../ls/protocol";
 import type { ViewerV2SemanticTokens } from "../types";
 import { traceRuntime } from "../runtime-trace";
-import { indexInactiveRanges, workspaceInactiveRanges } from "./index-v5-bridge";
-import { DEFAULT_HIGHLIGHT_MACRO_PRESET_ID, detectHighlightMacroPresetId } from "../highlight-macro-controls";
+import { indexInactiveRanges, packageInactiveRanges, workspaceInactiveRanges } from "./index-v5-bridge";
 import {
   removeLoadingPopupTask,
   upsertLoadingPopupTask,
@@ -146,10 +145,13 @@ export function createPreprocessPresentationController(
     // the default profile until Phase 6, so changed toggles still go to the
     // v2 worker, which applies them.
     const liveModel = getLiveModelForFile(state, fileId);
-    const onDefaultKeywords = detectHighlightMacroPresetId(state.highlightEnabledMacros) === DEFAULT_HIGHLIGHT_MACRO_PRESET_ID;
-    const indexed = onDefaultKeywords
-      ? (await indexInactiveRanges(fileId)) ?? (await workspaceInactiveRanges(fileId, String(liveModel?.getValue?.() ?? "")))
-      : null;
+    // New core. The index holds one profile, the one without keywords (its
+    // manifest `profiles[0]`), so it answers only when no keyword is selected;
+    // otherwise package files are re-analyzed under the selected keywords.
+    // Workspace files are always analyzed under them.
+    const onIndexProfile = state.highlightEnabledMacros.size === 0;
+    const indexed = (onIndexProfile ? await indexInactiveRanges(fileId) : await packageInactiveRanges(fileId))
+      ?? (await workspaceInactiveRanges(fileId, String(liveModel?.getValue?.() ?? "")));
     if (indexed && getTrackedModelVersion(state, fileId) === requestVersion) {
       return { fileId, docVersion: requestVersion, ranges: indexed };
     }

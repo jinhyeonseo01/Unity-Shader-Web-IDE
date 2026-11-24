@@ -287,6 +287,13 @@ export function setWorkspaceSourceProvider(provider: () => Array<[string, string
   workspaceSources = provider;
 }
 
+// Selected keyword profile (the keyword toggles), sent with each request: the
+// worker analyzes under it (Phase 6 §3.9 2).
+let selectedKeywords: (() => string[]) | null = null;
+export function setKeywordProvider(provider: () => string[]): void {
+  selectedKeywords = provider;
+}
+
 export function isWorkspaceAnalyzableFile(fileId: string): boolean {
   return WORKSPACE_FILE_RE.test(fileId);
 }
@@ -305,7 +312,7 @@ function requestWorkspace<T>(method: string, fileId: string, text: string, line:
       resolve((value ?? null) as T | null);
     });
     const workspace = workspaceSources?.().filter(([id]) => WORKSPACE_FILE_RE.test(id));
-    w.postMessage({ id, method, fileId, text, line, col, workspace });
+    w.postMessage({ id, method, fileId, text, line, col, workspace, keywords: selectedKeywords?.() ?? [] });
   });
 }
 
@@ -329,6 +336,12 @@ export async function workspaceHover(fileId: string, text: string, line: number,
 export async function workspaceInactiveRanges(fileId: string, text: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
   return requestWorkspace("inactive", fileId, text, 1, 1);
+}
+
+/** Inactive ranges of a package file under the selected keywords (the index has the default profile only). */
+export async function packageInactiveRanges(fileId: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
+  if (!isIndexedPackageFile(fileId)) return null;
+  return requestWorkspace("packageInactive", fileId, "", 1, 1);
 }
 
 export async function workspaceOutline(fileId: string, text: string): Promise<ViewerV2OutlineItem[] | null> {
