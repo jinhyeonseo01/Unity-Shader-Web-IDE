@@ -48,8 +48,19 @@ function toViewerLocation(location: IndexLocation): ViewerV2Location {
   } as ViewerV2Location;
 }
 
+// With keywords selected, package definition and hover come from the new
+// core re-analyzing the file's unit under them (the index has the default
+// profile only); the index answers when that finds nothing.
+function hasSelectedKeywords(): boolean {
+  return (selectedKeywords?.().length ?? 0) > 0;
+}
+
 export async function indexDefinition(fileId: string, line: number, col: number): Promise<ViewerV2Location[]> {
   if (!isIndexedPackageFile(fileId)) return [];
+  if (hasSelectedKeywords()) {
+    const result = await requestWorkspace<IndexLocation[]>("packageDefinition", fileId, "", line, col);
+    if (result && result.length > 0) return result.map(toViewerLocation);
+  }
   const client = await getClient();
   if (!client) return [];
   try {
@@ -72,6 +83,10 @@ export async function indexReferences(fileId: string, line: number, col: number)
 
 export async function indexHover(fileId: string, line: number, col: number): Promise<{ title: string; kind: string; location: IndexLocation } | null> {
   if (!isIndexedPackageFile(fileId)) return null;
+  if (hasSelectedKeywords()) {
+    const result = await requestWorkspace<{ title: string; kind: string; location: IndexLocation | null }>("packageHover", fileId, "", line, col);
+    if (result?.location) return result as { title: string; kind: string; location: IndexLocation };
+  }
   const client = await getClient();
   if (!client) return null;
   try {

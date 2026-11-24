@@ -4,6 +4,7 @@
 // the Index v5 `sources/` folder; workspace sources come from the editor.
 //
 // Request:  { id, method: "analyze" | "definition" | "references" | "hover" | "inactive", fileId, text?, line?, col?, workspace? }
+//           Package files: "packageInactive" | "packageDefinition" | "packageHover" with `keywords`.
 //           `workspace` is the current [fileId, text] list of all workspace files, so that
 //           includes between workspace files resolve and edits invalidate dependents.
 // Response: { id, ok, result } — positions are 1-based lines/columns.
@@ -207,35 +208,60 @@ function unitContextOf(fileId: string): Promise<UnitContext | null> {
 }
 
 const packageInactiveCache = new Map<string, Array<{ startLine: number; endLine: number }> | null>();
+// The unit a package file is analyzed in under a keyword set, the same
+// context the index used: its host pass, itself (standalone), or the pass of
+// `line` (a .shader with its own passes). Null for link-only files.
+async function packageUnitFor(fileId: string, keywords: string[], line: number): Promise<UnitServices | null> {
+  const context = await unitContextOf(fileId);
+  if (!context) return null;
+  await loadPackageFiles();
+  if (context.kind === "host" && context.shader !== undefined) {
+    const pass = { subShader: context.subShader ?? 0, pass: context.pass ?? 0 };
+    return (await analyzer.analyze(context.shader, 1, { keywords, pass }))?.services ?? null;
+  }
+  if (context.kind === "standalone" || context.kind === "own-passes") {
+    return (await analyzer.analyze(fileId, line, { keywords }))?.services ?? null;
+  }
+  return null;
+}
+
 async function packageInactive(fileId: string, keywords: string[]): Promise<Array<{ startLine: number; endLine: number }> | null> {
   const key = `${fileId}|${keywords.join(",")}`;
   if (packageInactiveCache.has(key)) return packageInactiveCache.get(key)!;
   const context = await unitContextOf(fileId);
   if (!context) return null;
-  await loadPackageFiles();
-  const rangesOf = (services: UnitServices | undefined) =>
+  const rangesOf = (services: UnitServices | null) =>
     (services?.unit.result.inactiveRanges.get(fileId) ?? []).map((r) => ({ startLine: r.startLine, endLine: r.endLine }));
   let ranges: Array<{ startLine: number; endLine: number }> | null = null;
-  if (context.kind === "host" && context.shader !== undefined) {
-    const analyzed = await analyzer.analyze(context.shader, 1, { keywords, pass: { subShader: context.subShader ?? 0, pass: context.pass ?? 0 } });
-    ranges = analyzed ? rangesOf(analyzed.services) : null;
-  } else if (context.kind === "standalone") {
-    const analyzed = await analyzer.analyze(fileId, 1, { keywords });
-    ranges = analyzed ? rangesOf(analyzed.services) : null;
-  } else if (context.kind === "own-passes") {
+  if (context.kind === "own-passes") {
     // Each pass program is only in its own unit: the union is the file's view.
     const text = await analyzer.sourceText(fileId);
     if (text !== null) {
       ranges = [];
-      for (const pass of shaderPasses(fileId, text)) {
-        const analyzed = await analyzer.analyze(fileId, pass.startLine, { keywords });
-        ranges.push(...rangesOf(analyzed?.services));
-      }
+      for (const pass of shaderPasses(fileId, text)) ranges.push(...rangesOf(await packageUnitFor(fileId, keywords, pass.startLine)));
     }
+  } else {
+    const services = await packageUnitFor(fileId, keywords, 1);
+    ranges = services ? rangesOf(services) : null;
   }
   if (packageInactiveCache.size > 64) packageInactiveCache.clear();
   packageInactiveCache.set(key, ranges);
   return ranges;
+}
+
+// Definition and hover in a package file under a keyword set (the index
+// answers these for the default profile).
+async function packageQuery(req: Request, keywords: string[]): Promise<unknown> {
+  const line = req.line ?? 1;
+  const services = await packageUnitFor(req.fileId, keywords, line);
+  if (!services) return null;
+  const offset = offsetOf(services, req.fileId, line, req.col ?? 1);
+  if (offset === null) return null;
+  if (req.method === "packageDefinition") {
+    return services.definition(req.fileId, offset).map((l) => toPosition(services, l)).filter(Boolean);
+  }
+  const h = services.hover(req.fileId, offset);
+  return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null } : null;
 }
 
 type SemanticRow = [number, number, number, string, number];
@@ -301,6 +327,7 @@ async function handle(req: Request): Promise<unknown> {
   const line = req.line ?? 1;
   const keywords = [...new Set(req.keywords ?? [])].sort();
   if (req.method === "packageInactive") return packageInactive(req.fileId, keywords);
+  if (req.method === "packageDefinition" || req.method === "packageHover") return packageQuery(req, keywords);
   if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
     return shaderOutline(req.fileId, req.text, keywords);
   }

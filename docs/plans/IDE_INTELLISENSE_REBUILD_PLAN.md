@@ -813,7 +813,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 실제 확인(`LitForwardPass.hlsl` 비활성 줄)
     - `baseline-none` 67(색인), `lit-default` 54, `lit-lightmapped` 51, `lit-forwardplus` 55
   - 바로잡은 것: 이전에는 `lit-default` 프리셋을 색인(키워드 없음)과 같다고 보고 67을 표시했다
-  - 남은 것: 패키지 파일의 정의 이동·hover는 아직 색인(키워드 없음 프로파일) 결과다
+  - 패키지 파일의 정의 이동·hover(2026-11-25): 키워드를 고르면 워커가 비활성 범위와 같은 문맥의 단위에서 답한다(`packageDefinition`·`packageHover`). 결과가 없으면 색인이 답한다. 키워드가 없으면 색인만 쓴다
+    - 실제 확인: `LitForwardPass.hlsl:200`의 `OUTPUT_LIGHTMAP_UV`
+      - `baseline-none`: F12·hover 모두 `Lighting.hlsl:18`(빈 매크로, 색인)
+      - `lit-lightmapped`: F12·hover 모두 `Lighting.hlsl:13`(`LIGHTMAP_ON` 분기, 새 코어)
+    - 참조 찾기는 색인 그대로다(파일 전체 교차 참조라 프로파일별 색인이 필요하다. 다중 프로파일 항목과 함께 다룬다)
 - [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합(Phase 4에서 넘어옴)
 - [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
 - [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다
