@@ -14,6 +14,7 @@ import {
 } from "../_lib/seo-route-policy.mjs";
 import { IDE_SYMBOL_INDEX_ROUTE_PATH, hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
+import { readIndexV5 } from "../../src/lib/index-v5.mjs";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");
@@ -127,16 +128,9 @@ function collectExpectedIdeFileRoutePaths() {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   const files = Array.isArray(manifest.files) ? [...manifest.files] : [];
   // The site also serves the files only Index v5 lists (src/lib/ide-source-index.mjs).
-  try {
-    const v5Root = path.join(generatedRoot, "v5");
-    const current = JSON.parse(fs.readFileSync(path.join(v5Root, "current.json"), "utf8"));
-    const v5Manifest = JSON.parse(fs.readFileSync(path.join(v5Root, current.root, "manifest.json"), "utf8"));
-    const listed = new Set(files.map((entry) => entry.fileId));
-    for (const entry of v5Manifest.files ?? []) {
-      if (!listed.has(entry.fileId) && hasIdeFileRoute(entry.fileId)) files.push(entry);
-    }
-  } catch {
-    // no Index v5: v2 files only
+  const listed = new Set(files.map((entry) => entry.fileId));
+  for (const entry of readIndexV5(generatedRoot)?.manifest.files ?? []) {
+    if (!listed.has(entry.fileId) && hasIdeFileRoute(entry.fileId)) files.push(entry);
   }
   return files
     .map((entry) => typeof entry.fileId === "string" ? toIdeFileRoutePath(entry.fileId) : "")
@@ -556,7 +550,7 @@ function checkNoTranslationPlaceholders(pathname, htmlSource, errors) {
   errors.push(`translation placeholder leaked into built HTML: ${pathname} (${match[0]})`);
 }
 
-function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options = {}) {
+function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
   if (!htmlSource.includes("data-ide-seo-shell")) {
     errors.push(`missing IDE SEO shell marker: ${pathname}`);
   }
@@ -773,38 +767,6 @@ function checkHubPage(pathname, htmlSource, expectedRoutePaths, { label, marker,
     const exactPath = normalizeExactRoutePath(routePath);
     if (!linkSet.has(exactPath)) {
       errors.push(`${label} is missing link: ${exactPath}`);
-    }
-  }
-}
-
-function checkDocsLayoutSeoShell(pathname, htmlSource, locale, errors) {
-  const mainIndex = findMarkerIndex(htmlSource, "data-docs-main");
-  if (mainIndex < 0) {
-    errors.push(`missing docs main marker: ${pathname}`);
-  }
-
-  const sidebarIndex = findMarkerIndex(htmlSource, "data-docs-sidebar-column");
-  if (sidebarIndex < 0) {
-    errors.push(`missing docs sidebar marker: ${pathname}`);
-  }
-
-  if (mainIndex >= 0 && sidebarIndex >= 0 && mainIndex > sidebarIndex) {
-    errors.push(`docs main content appears after sidebar shell: ${pathname}`);
-  }
-
-  const h1Count = countTagOccurrences(htmlSource, "h1");
-  if (h1Count !== 1) {
-    errors.push(`expected exactly one h1 on docs/home route: ${pathname} (${h1Count})`);
-  }
-
-  checkLocalizedTitleAndHeading(pathname, htmlSource, locale, errors);
-
-  if (locale !== "ko") {
-    const sidebarShell = stripHtmlToText(extractDocsSidebarShell(htmlSource));
-    if (!sidebarShell) {
-      errors.push(`failed to extract docs sidebar shell: ${pathname}`);
-    } else if (containsHangul(sidebarShell)) {
-      errors.push(`localized docs sidebar shell still contains Hangul: ${pathname}`);
     }
   }
 }

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { hasIdeFileRoute, toIdeFileRoutePath } from "./ide-file-routes.mjs";
 import { resolveViewerPageContext } from "./viewer-page";
+import { readIndexV5 } from "./index-v5.mjs";
 
 const PREFERRED_FILE_IDS = [
   "<URP>/Shaders/Lit.shader",
@@ -49,18 +50,6 @@ function getManifest(context) {
   return JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 }
 
-function readIndexV5() {
-  const root = path.join(process.cwd(), "book", "public", "generated", "v5");
-  try {
-    const current = JSON.parse(fs.readFileSync(path.join(root, "current.json"), "utf8"));
-    const dir = path.join(root, current.root);
-    const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
-    return { dir, files: Array.isArray(manifest.files) ? manifest.files : [] };
-  } catch {
-    return null; // index not generated: v2 files only
-  }
-}
-
 let fileEntriesCache = null;
 
 // Shader files with entry pages: the v2 manifest entries plus the files only
@@ -74,14 +63,15 @@ export function getShaderFileEntries() {
   const manifest = getManifest(resolveViewerPageContext());
   const v2Files = Array.isArray(manifest.files) ? manifest.files : [];
   const v5 = readIndexV5();
-  const v5ById = new Map((v5?.files ?? []).map((file) => [file.fileId, file]));
+  const v5Files = v5?.manifest.files ?? [];
+  const v5ById = new Map(v5Files.map((file) => [file.fileId, file]));
   const sourceFileOf = (fileId) => {
     const file = v5ById.get(fileId);
-    return file ? path.join(v5.dir, "sources", `${file.key}.txt`) : null;
+    return file ? v5.sourcePath(file.key) : null;
   };
   const entries = v2Files.map((entry) => ({ ...entry, sourceFile: sourceFileOf(entry.fileId) }));
   const listed = new Set(v2Files.map((entry) => entry.fileId));
-  for (const file of v5?.files ?? []) {
+  for (const file of v5Files) {
     if (listed.has(file.fileId) || !hasIdeFileRoute(file.fileId)) continue;
     entries.push({
       fileId: file.fileId,

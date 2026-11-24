@@ -405,8 +405,8 @@
     white-space: nowrap;
   }
 
-  /* Internal link lists: symbol panel "Used in", file panel "Symbols defined in". */
-  .shader-symbol-panel__links {
+  /* Internal link lists shared by the entry panels: symbol "Used in", file "Symbols defined in". */
+  .shader-entry-links {
     padding: 0.2rem 1rem 0.6rem;
   }
 
@@ -417,7 +417,7 @@
     padding-top: 0.6rem;
   }
 
-  .shader-symbol-panel__links-heading {
+  .shader-entry-links__heading {
     margin: 0 0 0.35rem;
     color: var(--svv2-muted, #8f8f8f);
     font-size: 0.62rem;
@@ -426,7 +426,7 @@
     text-transform: uppercase;
   }
 
-  .shader-symbol-panel__links ul {
+  .shader-entry-links ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0.3rem 0.9rem;
@@ -435,13 +435,13 @@
     list-style: none;
   }
 
-  .shader-symbol-panel__links li {
+  .shader-entry-links li {
     display: inline-flex;
     gap: 0.3rem;
     align-items: baseline;
   }
 
-  .shader-symbol-panel__links a,
+  .shader-entry-links a,
   .shader-symbol-panel__footer a {
     color: #4fc1ff;
     font-family: var(--font-mono, "IBM Plex Mono", Consolas, monospace);
@@ -449,12 +449,12 @@
     text-decoration: none;
   }
 
-  .shader-symbol-panel__links a:hover,
+  .shader-entry-links a:hover,
   .shader-symbol-panel__footer a:hover {
     text-decoration: underline;
   }
 
-  .shader-symbol-panel__links span {
+  .shader-entry-links span {
     color: var(--svv2-muted, #8f8f8f);
     font-size: 0.6rem;
   }

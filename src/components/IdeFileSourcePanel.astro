@@ -86,8 +86,8 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
       </a>
     </div>
     {symbolLinks.length > 0 && (
-      <nav class="shader-symbol-panel__links shader-file-source-panel__symbols" aria-label={`Symbols defined in ${fileName}`}>
-        <h2 class="shader-symbol-panel__links-heading">Symbols defined in {fileName}</h2>
+      <nav class="shader-entry-links shader-file-source-panel__symbols" aria-label={`Symbols defined in ${fileName}`}>
+        <h2 class="shader-entry-links__heading">Symbols defined in {fileName}</h2>
         <ul>
           {symbolLinks.map((symbol) => (
             <li>

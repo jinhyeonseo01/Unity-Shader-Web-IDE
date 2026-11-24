@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { hasIdeFileRoute, toIdeFileRoutePath, toIdeSymbolRoutePath } from "./ide-file-routes.mjs";
+import { DEFAULT_GENERATED_ROOT, readIndexV5 } from "./index-v5.mjs";
 
 const PAGE_KINDS = new Set(["function", "struct", "macro"]);
 const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)$/;
@@ -20,16 +21,14 @@ const USED_IN_LIMIT = 12; // files listed on a symbol page (most uses first)
 // Name part of a symbol id: `<file>#function:Name(args)~2` -> `Name`.
 const nameOfSymbolId = (id) => id.replace(/^.*[#/:]([A-Za-z_][A-Za-z0-9_]*)(?:\(.*\))?(?:@\d+)?(?:~\d+)?$/, "$1");
 
-function readIndexV5(generatedRoot) {
-  const v5Root = path.join(generatedRoot, "v5");
-  const current = JSON.parse(fs.readFileSync(path.join(v5Root, "current.json"), "utf8"));
-  const dir = path.join(v5Root, current.root);
-  const read = (rel) => JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"));
-  const xrefDir = path.join(dir, "xref");
+function readSymbolIndex(generatedRoot) {
+  const index = readIndexV5(generatedRoot);
+  if (!index) return null;
+  const xrefDir = path.join(index.dir, "xref");
   const xrefChunks = fs.existsSync(xrefDir)
-    ? fs.readdirSync(xrefDir).filter((f) => f.endsWith(".json")).sort().map((f) => read(path.join("xref", f)))
+    ? fs.readdirSync(xrefDir).filter((f) => f.endsWith(".json")).sort().map((f) => index.readJson(`xref/${f}`))
     : [];
-  return { root: current.root, manifest: read("manifest.json"), search: read("search.json"), xrefChunks };
+  return { root: index.root, manifest: index.manifest, search: index.readJson("search.json"), xrefChunks };
 }
 
 const PACKAGE_LABELS = { URP: "URP", CORE: "Core" };
@@ -49,14 +48,10 @@ let pagesCacheRoot = null;
  *   usedIn: Array<{ fileId: string, fileRoutePath: string, count: number }>,
  *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string }> }>}
  */
-export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book", "public", "generated")) {
+export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
   if (pagesCache && pagesCacheRoot === generatedRoot) return pagesCache;
-  let index;
-  try {
-    index = readIndexV5(generatedRoot);
-  } catch {
-    return []; // index not generated
-  }
+  const index = readSymbolIndex(generatedRoot);
+  if (!index) return []; // index not generated
   const packageVersion = /-(\d+\.\d+)(?:\.\d+)?$/.exec(index.root)?.[1] ?? "";
   const files = index.manifest.files ?? [];
 
@@ -116,7 +111,7 @@ export function buildSymbolPages(generatedRoot = path.join(process.cwd(), "book"
 
 /** Symbol pages of the symbols defined in each file: fileId -> [{ name, kind, routePath }]. */
 let byFileCache = null;
-export function symbolPagesByFile(generatedRoot) {
+export function symbolPagesByFile(generatedRoot = DEFAULT_GENERATED_ROOT) {
   if (byFileCache && byFileCache.root === generatedRoot) return byFileCache.byFile;
   const byFile = new Map();
   for (const page of buildSymbolPages(generatedRoot)) {
