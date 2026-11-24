@@ -857,19 +857,19 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 **D. 자동화**
 - [ ] D1 A1~A4, B1~B2, C1~C2를 `check:runtime` 스위트의 브라우저 검사로 추가(응답 경로와 v2 요청 0건 포함)
 
-### 다음 작업 (인수인계, 2026-11-22 갱신, `df54ae09` 시점)
+### 다음 작업 (인수인계, 2026-11-25 갱신, `7bc77633` 시점)
 - 현재 상태
-  - Phase 0~3 완료(Phase 3 수동 검토 대기 제외)
-  - Phase 4 대부분 완료. 남은 것: document/workspace symbols, 프로파일 여러 개 분석(Phase 6으로 이동)
-  - Phase 5는 IDE 기능 전환까지 완료. 패키지(읽기 전용) 파일은 정의 이동·참조·hover·시맨틱 토큰·비활성 범위를 v5 색인에서 답한다. 워크스페이스(편집) 파일은 정의 이동·참조·hover·진단·시맨틱 토큰·completion·signature help를 새 코어 워커에서 답한다
-  - 2026-11-22 진행: `Common.hlsl` 열기 멈춤·시그니처 오류 수정, 아웃라인·문서 심볼·Index 페이지·include 그래프·파일 열기를 v5/새 코어로 전환, v5 전용 파일 169개 목록 추가(463개), Granite 템플릿 파싱
-  - 순서 제약: v2 워커를 지우기 전에 Phase 6(프로파일 UI)이 먼저 필요하다. 새 코어는 기본 프로파일만 있어, 키워드 토글이 비활성 표시에 반영되지 않던 문제를 확인했다. 임시로 토글이 기본 프리셋(`lit-default`)이면 새 코어, 바뀌면 v2를 쓰게 했다(`1fda86a2`). 패키지 파일 진단·completion도 아직 v2만 있다
-  - Phase 5에 남은 것: 파일 목록을 v5 manifest만으로 구성(지금은 v2 manifest + v5 추가분), 그 뒤 v2 워커·조정 코드·v2 의미 상태용 프로젝트 심볼 로딩·v2 생성물 삭제
-- 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`
+  - Phase 0~4 완료(Phase 3 수동 검토 대기 제외). Phase 5는 기능 전환 완료, v2 삭제만 남음. Phase 6 미착수. Phase 7은 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크까지 완료
+  - 2026-11-25 진행: 심볼 페이지 `/symbol/<name>/`, 에디터 내장 CGIncludes 연결 전용 동기화(`<BUILTIN>`), `/symbols/` 목록과 내부 링크, Phase 7 중간 정리, 점검 계획(워크스페이스·Index·Graph) 추가
+  - 작업 규칙: 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
+  - 순서 제약: v2 워커를 지우기 전에 Phase 6(프로파일 UI)과 위 점검(A~D)이 먼저다. 키워드 토글은 아직 기본 프리셋이 아니면 v2를 쓴다(`1fda86a2`), 패키지 파일 진단·completion도 v2만 있다
+- 빌드 후 주의: `pnpm build`가 v2 `manifest.json`·`language-catalog.json`을 다시 쓰므로 커밋 전에 `git checkout -- book/public/generated/urp-17.5.0/viewer-v2/manifest.json book/public/generated/urp-17.5.0/viewer-v2/language-catalog.json`. v5 색인(`book/public/generated/v5/`)은 git에 없고 `node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs`로 만든다
+- 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`, `pnpm check:site`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
-  - 에디터 내장 `CGIncludes` 동기화 여부 결정(Phase 3)
 - 다음 순서 제안
-  1. 파일 목록을 v5 manifest만으로 구성한 뒤(언어·줄 수는 v5에 있음, v2 manifest의 언어 카탈로그·도메인 색인 경로 의존을 먼저 정리) v2 워커·조정 코드와 v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`) 삭제(§4.3). 파일 목록은 임시로 v2 생성기가 payload 없는 패키지 파일도 넣도록 고쳐 두었다(`7ae7003e`, manifest 279 → 294)
-  2. 프로파일 여러 개 분석과 `profileMask`, 프로파일 UI, 키워드 프리셋 이관(Phase 6)
-  3. 검색 노출(Phase 7)
+  1. 점검 A~C 수행(워크스페이스 include·정의 연동, Index, Graph)과 결과 문서화, 실패 항목 수정. 워크스페이스 `<BUILTIN>` 연결(Phase 3 후속)도 여기서
+  2. Phase 6: 프로파일 여러 개 분석(`profileMask`), 프로파일 UI, 키워드 프리셋 이관, 패키지 파일 진단·completion을 새 코어로
+  3. 파일 목록을 v5 manifest만으로 구성한 뒤 v2 워커·조정 코드·v2 생성물 삭제(§4.3), Phase 5 마무리 점검
+  4. Phase 7 남은 항목(새 파일 경로와 301, `?file=` 쿼리 제거, 심볼 페이지 보강, sitemap 분할)
+
