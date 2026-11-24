@@ -40,6 +40,7 @@
 - 패키지 파일을 열면 v2 진단이 보인다(예: `SpaceTransforms.hlsl`에 "'_WorldSpaceCameraPos' is not defined in current scope/include graph"). Phase 6 "패키지 파일 진단을 새 코어로" 항목과 같다
 - 페이지 로드 때 v2 생성물을 계속 요청한다: `viewer-v2/manifest.json`, `language-catalog.json`, `builds/*/domains/*.json`
 - 같은 편집에 진단 요청이 3~5번 간다. 결과 캐시가 텍스트 기준이라 비용은 작지만 호출 쪽 중복이다
+  - 고침: 브리지가 파일별 마지막 진단 요청을 그 결과가 의존하는 것(파일 텍스트, 워크스페이스 내용, 키워드)과 함께 기억하고, 같은 호출에는 그 결과를 돌려준다. 실제 확인: 편집 한 번에 요청 1번(이전 2~4번). `MyLib.hlsl`에서 이름을 바꾸고 `.shader`로 돌아가면 미선언 진단이 생긴다(다른 파일 편집도 반영)
 
 ### 별도 문제
 - 같은 탭에서 경로가 같은 파일을 편집한 적이 있으면, 공유 링크의 내용보다 세션 초안(sessionStorage)이 우선한다

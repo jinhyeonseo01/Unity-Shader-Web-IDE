@@ -365,11 +365,26 @@ export async function workspaceOutline(fileId: string, text: string): Promise<Vi
   return rows ? toOutlineItems(rows) : null;
 }
 
-export type CoreDiagnostic ={ severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
+export type CoreDiagnostic = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
+
+// Several editor events apply diagnostics for the same edit. The last request
+// per file is kept with everything its result depends on (file text,
+// workspace contents, keywords); an identical call reuses it, in flight or
+// done. A failed request (null) is not reused.
+const lastDiagnostics = new Map<string, { key: string; result: Promise<CoreDiagnostic[] | null> }>();
 
 export async function workspaceDiagnostics(fileId: string, text: string): Promise<CoreDiagnostic[] | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  return requestWorkspace<CoreDiagnostic[]>("diagnostics", fileId, text, 1, 1);
+  const workspace = (workspaceSources?.() ?? []).map(([id, source]) => `${id}\u0001${source}`).join("\u0002");
+  const key = [text, (selectedKeywords?.() ?? []).join(","), workspace].join("\u0000");
+  const last = lastDiagnostics.get(fileId);
+  if (last?.key === key) return last.result;
+  const result = requestWorkspace<CoreDiagnostic[]>("diagnostics", fileId, text, 1, 1).then((items) => {
+    if (items === null && lastDiagnostics.get(fileId)?.key === key) lastDiagnostics.delete(fileId);
+    return items;
+  });
+  lastDiagnostics.set(fileId, { key, result });
+  return result;
 }
 
 // Workspace semantic tokens: rows from the worker, projected like the index.
