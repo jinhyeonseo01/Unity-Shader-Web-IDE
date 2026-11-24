@@ -902,9 +902,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 대신 같은 논리를 node 테스트로 덮었다(`tests/analysis-core/workspace-analyzer.test.ts`의 워크스페이스 include·`<BUILTIN>` 연결·include 문자열 정의, `index-client.test.ts`의 include 문자열 정의)
   - v2 요청 0건 확인은 브라우저가 있어야 한다
 
-### 다음 작업 (인수인계, 2026-11-25 갱신, `5a6e2815` 시점)
+### 다음 작업 (인수인계, 2026-11-25 갱신, `518a857e` 시점)
 - 현재 상태
-  - Phase 0~4 완료(Phase 3 수동 검토 대기 제외). Phase 5는 기능 전환 완료, v2 삭제만 남음. Phase 6은 인덱스·그래프 v5 재연결만 완료. Phase 7은 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크까지 완료
+  - Phase 0~4 완료(Phase 3 수동 검토 대기 제외). Phase 5는 기능 전환 완료, v2 삭제만 남음. Phase 6은 인덱스·그래프 v5 재연결, 패키지 파일 진단 정리(`a974ac4b`), 키워드 토글의 새 코어 전환(`518a857e`)까지 완료. Phase 7은 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크까지 완료
   - 2026-11-25 진행: 심볼 페이지 `/symbol/<name>/`, 에디터 내장 CGIncludes 연결 전용 동기화(`<BUILTIN>`), `/symbols/` 목록과 내부 링크, Phase 7 중간 정리, 점검 계획(워크스페이스·Index·Graph) 추가
   - 2026-11-25 점검 A~C 수행: 결과는 `docs/reviews/runtime-check-2026-11-25.md`
     - 워크스페이스 파일 사이 include, `<BUILTIN>` 연결, include 문자열 F12, 전체 Pass 진단·구문 오류(`c01dd1fa`)
@@ -913,13 +913,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 공유 링크 복원 순서(`5a6e2815`)
     - D1(브라우저 자동화)은 도구가 없어 보류
   - 작업 규칙: 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
-  - 순서 제약: v2 워커를 지우기 전에 Phase 6(프로파일 UI)이 먼저다. 키워드 토글은 아직 기본 프리셋이 아니면 v2를 쓴다(`1fda86a2`), 패키지 파일 진단·completion도 v2만 있다. 점검에서 찾은 남은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 페이지 로드 때 `viewer-v2/` 요청)도 v2 삭제 때 함께 정리한다
+  - 순서 제약: v2 워커를 지우기 전에 Phase 6(프로파일 UI)이 먼저다. 키워드 토글의 비활성 범위는 새 코어로 옮겼다. 패키지 파일의 정의·hover는 아직 색인(키워드 없음) 결과다. 점검에서 찾은 남은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 페이지 로드 때 `viewer-v2/` 요청)도 v2 삭제 때 함께 정리한다
 - 빌드 후 주의: `pnpm build`가 v2 `manifest.json`·`language-catalog.json`을 다시 쓰므로 커밋 전에 `git checkout -- book/public/generated/urp-17.5.0/viewer-v2/manifest.json book/public/generated/urp-17.5.0/viewer-v2/language-catalog.json`. v5 색인(`book/public/generated/v5/`)은 git에 없고 `node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs`로 만든다
 - 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`, `pnpm check:site`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
 - 다음 순서 제안
-  1. Phase 6: 프로파일 여러 개 분석(`profileMask`), 프로파일 UI, 키워드 프리셋 이관, 패키지 파일 진단·completion을 새 코어로
+  1. Phase 6 남은 것: 색인의 프로파일 여러 개 분석(`profileMask`), 키워드 선택 시 패키지 파일 정의·hover, 프로파일 UI(Pass·키워드 그룹 선택, §3.7), 키워드 프리셋 이관, Phase 6 마무리 점검
   2. 파일 목록을 v5 manifest만으로 구성한 뒤 v2 워커·조정 코드·v2 생성물 삭제(§4.3), Phase 5 마무리 점검
   3. Phase 7 남은 항목(새 파일 경로와 301, `?file=` 쿼리 방식 제거, 심볼 페이지 보강, sitemap 분할)
   4. D1 브라우저 자동화: Playwright 같은 의존성을 들일지 사람이 정한다
