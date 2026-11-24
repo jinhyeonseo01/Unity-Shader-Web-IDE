@@ -15,6 +15,11 @@ import { UnitServices } from "../services/services";
 
 export type WorkspaceAnalyzerOptions = {
   fetchSource: (fileId: string) => Promise<string | null>; // package and workspace sources
+  // Whether a resolved include target exists. Default: every well-formed path
+  // (existence is then learned by fetching). With a real check, a relative
+  // include that is not a workspace file falls through to the package and
+  // built-in include roots (e.g. `#include "UnityCG.cginc"`).
+  exists?: (fileId: string) => boolean;
   aliases?: PackageAlias[];
   platform?: UnityPlatformId;
   keywords?: string[];
@@ -26,18 +31,22 @@ export class WorkspaceAnalyzer {
   private readonly files = new Map<string, SourceFile | null>();
   private readonly overlays = new Map<string, string>(); // live editor text by fileId
 
-  // Every literal is resolvable as long as its target path is well formed; we
-  // only learn whether the file exists after fetching it.
   private readonly resolveInclude: (literal: string, fromFileId: string, angled: boolean) => string | null;
 
   constructor(options: WorkspaceAnalyzerOptions) {
     this.options = options;
-    this.resolveInclude = createIncludeResolver({ aliases: options.aliases ?? DEFAULT_PACKAGE_ALIASES, exists: () => true });
+    this.resolveInclude = createIncludeResolver({ aliases: options.aliases ?? DEFAULT_PACKAGE_ALIASES, exists: options.exists ?? (() => true) });
   }
 
   setDocument(fileId: string, text: string): void {
     this.overlays.set(fileId, text);
     this.files.set(fileId, new SourceFile(fileId, text));
+  }
+
+  /** Forget a workspace file (deleted or renamed); the next analysis fetches it again. */
+  removeDocument(fileId: string): void {
+    this.overlays.delete(fileId);
+    this.files.delete(fileId);
   }
 
   private load = (fileId: string): SourceFile | null => this.files.get(fileId) ?? null;

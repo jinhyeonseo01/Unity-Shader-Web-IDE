@@ -81,9 +81,22 @@ export class IndexClient {
 
   async definition(fileId: string, pos: Position1): Promise<IndexLocation[]> {
     const id = await this.symbolIdAt(fileId, pos);
-    if (!id) return [];
+    if (!id) {
+      const target = await this.includeTargetAt(fileId, pos);
+      return target ? [{ fileId: target, line: 1, col: 1, length: 1 }] : [];
+    }
     const s = await this.symbol(id);
     return s ? [{ fileId: s.fileId, line: s.row[3], col: s.row[4], length: s.row[5] }] : [];
+  }
+
+  /** Target file of the `#include` literal (quotes included) at a 1-based position. */
+  async includeTargetAt(fileId: string, pos: Position1): Promise<string | null> {
+    const manifest = await this.manifest();
+    const fileIndex = manifest.files.findIndex((f) => f.fileId === fileId);
+    if (fileIndex < 0) return null;
+    const edge = (manifest.includeGraph ?? []).find(([from, line, , literal, col]) =>
+      from === fileIndex && line === pos.line && pos.col >= col - 1 && pos.col <= col + literal.length);
+    return edge ? edge[2] : null;
   }
 
   async references(fileId: string, pos: Position1): Promise<Array<IndexLocation & { role: string }>> {

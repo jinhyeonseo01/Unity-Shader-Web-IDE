@@ -20,7 +20,7 @@ const { parseHlsl } = await core("hlsl/parser.ts");
 const { bindUnit } = await core("bind/binder.ts");
 // `linkOnly*`: units that include a link-only built-in CGInclude (not expanded), counted apart.
 const bindStats = { units: 0, refs: 0, unresolved: 0, calls: 0, callsResolved: 0, intrinsic: 0, ambiguous: 0, callsUnresolved: 0, unresolvedNames: new Map(), linkOnlyUnits: 0, linkOnlyUnresolved: 0 };
-const parseStats = { units: 0, tokens: 0, skipped: 0, errors: 0, decls: 0, worst: [], passUnits: 0, passTokens: 0, passSkipped: 0 };
+const parseStats = { units: 0, tokens: 0, skipped: 0, errors: 0, decls: 0, worst: [], passUnits: 0, passTokens: 0, passSkipped: 0, ownErrors: [] };
 const parseUnit = (label, tokens, isPassUnit = false, hasLinkOnlyInclude = false) => {
   const ast = parseHlsl(tokens);
   parseStats.units += 1;
@@ -40,6 +40,11 @@ const parseUnit = (label, tokens, isPassUnit = false, hasLinkOnlyInclude = false
       else if (c.symbolId) bindStats.callsResolved += 1;
       else bindStats.callsUnresolved += 1;
       if (c.ambiguous) bindStats.ambiguous += 1;
+    }
+    // Errors inside the .shader's own text: what a workspace parse diagnostic would show.
+    for (const e of ast.errors) {
+      const t = tokens[e.token];
+      if (t?.fileId?.endsWith(".shader")) parseStats.ownErrors.push(`${label}: ${e.message} near '${t.text}'`);
     }
     parseStats.passUnits += 1;
     parseStats.passTokens += ast.tokenCount;
@@ -134,6 +139,10 @@ const passSkippedPct = Math.round((parseStats.passSkipped / Math.max(1, parseSta
 process.stdout.write(`[parse] units=${parseStats.units} tokens=${parseStats.tokens} decls=${parseStats.decls} errors=${parseStats.errors} skippedTokens=${parseStats.skipped} (${skippedPct}%)
 `);
 process.stdout.write(`[parse] .shader pass units (full context)=${parseStats.passUnits} tokens=${parseStats.passTokens} skipped=${parseStats.passSkipped} (${passSkippedPct}%); standalone headers lack their includer's macros (host bridge, Phase 3/6)
+`);
+process.stdout.write(`[parse] errors inside .shader text=${parseStats.ownErrors.length}
+`);
+for (const line of parseStats.ownErrors.slice(0, 10)) process.stdout.write(`  own ${line}
 `);
 for (const w of parseStats.worst.sort((a, b) => b.skipped - a.skipped).slice(0, 15)) process.stdout.write(`  parse ${w.skipped} skipped, ${w.errors} errors: ${w.label} — ${w.first}
 `);

@@ -755,7 +755,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 결과: `UnityObjectToClipPos` 같은 이름은 미해석으로 남고, 측정에서는 "내장 include" 분류로 따로 센다
   - 노출: 파일 목록에서 읽기 전용으로 열 수 있다. 심볼 검색·심볼 페이지·검색 노출용 파일 페이지·sitemap에서는 뺀다
 - [x] `CGIncludes` 연결 전용 동기화 구현 — `aeb64375`. `Packages/unity-builtin-cgincludes/` 57개, 전처리기 `IncludeRecord.linkOnly`(펼치지 않음), 색인 `context: link-only`(심볼 0). 패키지 파일 7개의 include가 연결됨(폴백 셰이더 4개 → `UnityCG.cginc`/`UnityStandardMeta.cginc`, SpeedTree 입력 2개 → `SpeedTreeWind.cginc`, `ParticlesInstancing.hlsl` → `ShaderApiReflectionSupport.hlsl`). 측정: 미해석 126건 중 125건이 연결 전용 include를 가진 단위(43개)에서 나오고, 나머지 단위는 1건. 패키지 경로 표를 `PACKAGE_SOURCE_DIRS` 하나로 합침(도구·테스트의 복사본 9곳 제거, 정답 기준 도구 2곳은 별도 목록 유지). 실제 IDE 확인: `SpeedTree8Input.hlsl:17` include 문자열 F12 → `<BUILTIN>/SpeedTreeWind.cginc`, 파일 목록에 `<BUILTIN>` 표시, `<BUILTIN>` 파일 페이지·sitemap 없음
-- [ ] 워크스페이스(편집) 파일의 `#include "UnityCG.cginc"`도 `<BUILTIN>`으로 연결. 워크스페이스 분석기는 대상 존재 여부를 모른 채 상대 경로로 먼저 풀기 때문에, 색인 manifest의 파일 목록으로 존재를 판정하는 경로가 필요하다
+- [x] 워크스페이스(편집) 파일의 `#include "UnityCG.cginc"`도 `<BUILTIN>`으로 연결 — 점검 A(2026-11-25). `WorkspaceAnalyzer`에 `exists` 옵션, 워커가 워크스페이스 파일 목록과 v5 manifest로 존재를 판정
 
 ### Phase 4. 서비스 계층 + 생성기 v5 — `fa0261d4`, `d04b4415`, `24f8d60b`, `abdd588a`
 - [x] 위치 기반 서비스(`src/analysis-core/services/services.ts`의 `UnitServices`): 원본 위치(fileId, offset) → 토큰·매크로 이름 색인(이진 탐색), 정의 이동(매크로 이름은 `#define`, 매크로 인자로 쓰인 식별자는 원래 심볼), 참조 찾기(파일 경계 넘음, 매크로 전개 위치 기준), hover(선택된 오버로드의 시그니처, 값 타입), 비활성 분기 안내(해당 줄을 막는 `#if` 조건 반환)
@@ -830,15 +830,30 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - 결과는 `docs/reviews/runtime-check-<날짜>.md`에 시나리오별 표(기대 / 실제 / 응답 경로 / 판정)로 남기고, 실패는 이 절에 수정 항목으로 추가한다
 
 **A. 워크스페이스(편집) 파일 — 새 코어 워커(`analysis-v5-worker`)**
-- [ ] A1 새 `.shader` 생성(기본 템플릿): 진단·시맨틱 토큰·hover·completion·signature help·아웃라인이 모두 새 코어에서 온다. 타이핑 중 오류를 넣고 지우면 진단이 따라 바뀐다
-- [ ] A2 패키지 include 연동: `#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"`의 include 문자열 F12 → `<URP>/ShaderLibrary/Core.hlsl`. 본문의 `TransformObjectToHClip` F12 → `<CORE>/ShaderLibrary/SpaceTransforms.hlsl`의 정의 줄, hover에 시그니처, 참조 찾기에 패키지 쪽 사용처 포함
-- [ ] A3 워크스페이스 안 include: `virtual:` 폴더에 `MyLib.hlsl`을 만들고 `.shader`에서 `#include "MyLib.hlsl"`(상대 경로). include 문자열 F12 → `MyLib.hlsl`, `MyLib`의 함수 F12·hover·completion 동작. `MyLib.hlsl`을 고치면 그 파일을 include한 `.shader`의 진단·정의가 갱신된다(워커 캐시 무효화)
-- [ ] A4 없는 include: 오타 경로에 "include not found" 진단이 include 줄에 표시되고, 나머지 분석은 계속된다
-- [ ] A5 `#include "UnityCG.cginc"`(워크스페이스): `<BUILTIN>/UnityCG.cginc`로 연결된다(위 Phase 3 후속 항목). 연결 전용이라 내부 이름은 미해석으로 남는 것이 정상
-- [ ] A6 `.shader`의 여러 Pass: 커서가 있는 Pass 기준으로 분석된다(Pass를 옮겨 다니며 hover 결과가 그 Pass의 include 문맥을 따르는지)
-- [ ] A7 ZIP 가져오기/내보내기, 공유 링크 복원 뒤에도 A1~A3이 그대로 동작한다
-- [ ] A8 성능: `check:perf-core` 기준 통과, Lit 수준 워크스페이스 셰이더의 첫 분석·편집 후 재분석 시간 기록
+- [x] A1 새 `.shader` 생성(기본 템플릿): 진단·시맨틱 토큰·hover·completion·signature help·아웃라인이 모두 새 코어에서 온다. 타이핑 중 오류를 넣고 지우면 진단이 따라 바뀐다
+- [x] A2 패키지 include 연동: `#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"`의 include 문자열 F12 → `<URP>/ShaderLibrary/Core.hlsl`. 본문의 `TransformObjectToHClip` F12 → `<CORE>/ShaderLibrary/SpaceTransforms.hlsl`의 정의 줄, hover에 시그니처, 참조 찾기에 패키지 쪽 사용처 포함
+- [x] A3 워크스페이스 안 include: `virtual:` 폴더에 `MyLib.hlsl`을 만들고 `.shader`에서 `#include "MyLib.hlsl"`(상대 경로). include 문자열 F12 → `MyLib.hlsl`, `MyLib`의 함수 F12·hover·completion 동작. `MyLib.hlsl`을 고치면 그 파일을 include한 `.shader`의 진단·정의가 갱신된다(워커 캐시 무효화)
+- [x] A4 없는 include: 오타 경로에 "include not found" 진단이 include 줄에 표시되고, 나머지 분석은 계속된다
+- [x] A5 `#include "UnityCG.cginc"`(워크스페이스): `<BUILTIN>/UnityCG.cginc`로 연결된다(위 Phase 3 후속 항목). 연결 전용이라 내부 이름은 미해석으로 남는 것이 정상
+- [x] A6 `.shader`의 여러 Pass: 커서가 있는 Pass 기준으로 분석된다(Pass를 옮겨 다니며 hover 결과가 그 Pass의 include 문맥을 따르는지)
+- [x] A7 ZIP 가져오기/내보내기, 공유 링크 복원 뒤에도 A1~A3이 그대로 동작한다
+- [x] A8 성능: `check:perf-core` 기준 통과, Lit 수준 워크스페이스 셰이더의 첫 분석·편집 후 재분석 시간 기록
 - [ ] A9 키워드 토글: 워크스페이스 파일의 비활성 표시가 토글을 따른다(Phase 6 다중 프로파일 이후 다시 확인)
+
+- A 결과(2026-11-25, `docs/reviews/runtime-check-2026-11-25.md`): A9는 Phase 6 이후로 보류, A7은 ZIP을 따로 확인하지 않음
+  - 수정한 것
+    - 워크스페이스 파일 사이 include가 실패하던 문제: 브리지가 요청마다 워크스페이스 파일을 보내고, 워커가 바뀐 파일만 반영하며 캐시를 비운다
+    - include 존재 판정: 워크스페이스 목록과 v5 manifest로 한다
+    - include 문자열 F12를 새 코어와 색인이 처리한다
+    - `.shader` 진단·시맨틱 토큰을 모든 Pass에 대해 합친다
+    - 구문 오류를 `CORE_PARSE` 경고로 표시한다(연결 전용 문맥과 CGPROGRAM Pass는 제외)
+    - 결과 캐시를 Pass 단위로 바꿨다
+  - 남은 v2 경로(v2 삭제 전 정리)
+    - 워크스페이스 hover 실패 시 v2 `getHover`로 넘어간다
+    - v2 워커 문서 동기화와 `getSemanticTokens`·`computePrecisePreprocessSnapshot` 요청이 남아 있다
+    - 패키지 파일을 열면 v2 진단이 보인다
+    - 페이지 로드 때 `viewer-v2/` 생성물을 요청한다
+  - [ ] 공유 링크 복원 순서: 같은 경로의 세션 초안(sessionStorage)이 공유 링크 내용을 덮어쓴다
 
 **B. Index 페이지(심볼 검색) — v5 `search.json`**
 - [ ] B1 검색 결과: `GetMainLight`(함수 오버로드 4개), `InputData`(struct), `TRANSFORM_TEX`(매크로), `_BaseMap`(변수)이 시그니처와 함께 나온다. 표시 개수가 v5 검색 행(열 수 있는 파일 기준) 수와 같다

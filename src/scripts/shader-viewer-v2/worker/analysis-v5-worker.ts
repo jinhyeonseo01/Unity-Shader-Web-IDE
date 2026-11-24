@@ -3,7 +3,9 @@
 // analysis core (WorkspaceAnalyzer). Package include sources are fetched from
 // the Index v5 `sources/` folder; workspace sources come from the editor.
 //
-// Request:  { id, method: "analyze" | "definition" | "references" | "hover" | "inactive", fileId, text?, line?, col? }
+// Request:  { id, method: "analyze" | "definition" | "references" | "hover" | "inactive", fileId, text?, line?, col?, workspace? }
+//           `workspace` is the current [fileId, text] list of all workspace files, so that
+//           includes between workspace files resolve and edits invalidate dependents.
 // Response: { id, ok, result } — positions are 1-based lines/columns.
 
 import { WorkspaceAnalyzer } from "../../../analysis-core/unit/workspace-analyzer";
@@ -20,7 +22,10 @@ const set4 = (n: number, letters: string) => letters.slice(0, n);
 
 declare const self: DedicatedWorkerGlobalScope;
 
-type Request = { id: number; method: string; fileId: string; text?: string; line?: number; col?: number };
+type Request = {
+  id: number; method: string; fileId: string; text?: string; line?: number; col?: number;
+  workspace?: Array<[string, string]>;
+};
 
 let basePromise: Promise<string | null> | null = null;
 const base = () => {
@@ -31,7 +36,28 @@ const base = () => {
   return basePromise;
 };
 
+// Package files listed in the v5 manifest; null until loaded (or when it fails).
+let packageFiles: Set<string> | null = null;
+let packageFilesPromise: Promise<void> | null = null;
+const loadPackageFiles = () => {
+  packageFilesPromise ??= base()
+    .then((root) => (root ? fetch(`${root}manifest.json`) : null))
+    .then((r) => (r?.ok ? r.json() : null))
+    .then((m: { files?: Array<{ fileId: string }> } | null) => {
+      if (m?.files) packageFiles = new Set(m.files.map((f) => f.fileId));
+    })
+    .catch(() => undefined);
+  return packageFilesPromise;
+};
+
+// Workspace files as last reported by the editor (null: never reported).
+let workspaceTexts: Map<string, string> | null = null;
+
 const analyzer = new WorkspaceAnalyzer({
+  exists: (fileId) => {
+    if (fileId.startsWith("virtual:")) return workspaceTexts ? workspaceTexts.has(fileId) : true;
+    return packageFiles ? packageFiles.has(fileId) : true;
+  },
   fetchSource: async (fileId) => {
     if (fileId.startsWith("virtual:")) return null; // workspace files arrive through setDocument
     const root = await base();
@@ -41,21 +67,78 @@ const analyzer = new WorkspaceAnalyzer({
   },
 });
 
-const cache = new Map<string, { text: string; line: number; services: UnitServices }>();
+// Analysis results by unit: `fileId` for .hlsl, `fileId@<pass program start line>` for .shader.
+const cache = new Map<string, { text: string; services: UnitServices }>();
+
+// .shader pass programs (each is its own translation unit), by file text.
+type PassProgram = { startLine: number; endLine: number; cg: boolean };
+const passCache = new Map<string, { text: string; passes: PassProgram[] }>();
+function shaderPasses(fileId: string, text: string): PassProgram[] {
+  const cached = passCache.get(fileId);
+  if (cached?.text === text) return cached.passes;
+  const passes = scanShaderStructure(new SourceFile(fileId, text)).subShaders
+    .flatMap((sub) => sub.passes.flatMap((pass) => (pass.program ? [{ startLine: pass.program.startLine, endLine: pass.program.endLine, cg: pass.program.language === "cg" }] : [])));
+  passCache.set(fileId, { text, passes });
+  return passes;
+}
+
+// The pass containing `line` (else the first pass), as its program start line.
+function unitLineOf(fileId: string, text: string | undefined, line: number): number {
+  if (!fileId.endsWith(".shader") || text === undefined) return line;
+  const passes = shaderPasses(fileId, text);
+  return (passes.find((p) => line >= p.startLine && line <= p.endLine) ?? passes[0])?.startLine ?? line;
+}
+
+// Apply the editor's workspace snapshot. The requested file's own text comes
+// with the request (it may be newer than the snapshot). Any change drops all
+// cached results, since any unit may include the changed file.
+function syncWorkspace(files: Array<[string, string]>, requestFileId: string): void {
+  const next = new Map(files);
+  let changed = workspaceTexts === null;
+  for (const [fileId, text] of next) {
+    if (fileId === requestFileId || workspaceTexts?.get(fileId) === text) continue;
+    analyzer.setDocument(fileId, text);
+    changed = true;
+  }
+  for (const fileId of workspaceTexts?.keys() ?? []) {
+    if (next.has(fileId)) continue;
+    analyzer.removeDocument(fileId);
+    changed = true;
+  }
+  workspaceTexts = next;
+  if (changed) cache.clear();
+}
 
 async function servicesFor(fileId: string, text: string | undefined, line: number): Promise<UnitServices | null> {
-  const cached = cache.get(fileId);
-  if (cached && text !== undefined && cached.text === text && (!fileId.endsWith(".shader") || cached.line === line)) return cached.services;
+  const unitLine = unitLineOf(fileId, text, line);
+  const key = fileId.endsWith(".shader") ? `${fileId}@${unitLine}` : fileId;
+  const cached = cache.get(key);
+  if (cached && text !== undefined && cached.text === text) return cached.services;
   if (text !== undefined) analyzer.setDocument(fileId, text);
-  const analyzed = await analyzer.analyze(fileId, line);
+  await loadPackageFiles();
+  const analyzed = await analyzer.analyze(fileId, unitLine);
   if (!analyzed) return null;
-  cache.set(fileId, { text: text ?? "", line, services: analyzed.services });
+  cache.set(key, { text: text ?? "", services: analyzed.services });
   return analyzed.services;
+}
+
+// Every unit of a file: one per .shader pass, else the file itself.
+// `cg`: a CGPROGRAM pass, which Unity compiles with HLSLSupport.cginc and
+// UnityShaderVariables.cginc included implicitly (built-in, link-only here).
+async function allUnits(fileId: string, text: string | undefined, line: number): Promise<Array<{ services: UnitServices; cg: boolean }>> {
+  const passes = fileId.endsWith(".shader") && text !== undefined ? shaderPasses(fileId, text) : [{ startLine: line, cg: false }];
+  const out: Array<{ services: UnitServices; cg: boolean }> = [];
+  for (const pass of passes) {
+    const services = await servicesFor(fileId, text, pass.startLine);
+    if (services) out.push({ services, cg: pass.cg });
+  }
+  return out;
 }
 
 function toPosition(services: UnitServices, loc: Location) {
   const file = services.unit.result.files.get(loc.fileId);
-  if (!file) return null;
+  // Files outside the unit (link-only include targets) open at their top.
+  if (!file) return loc.start === 0 && loc.end === 0 ? { fileId: loc.fileId, line: 1, col: 1, length: 1 } : null;
   const start = file.positionOf(loc.start);
   return { fileId: loc.fileId, line: start.line, col: start.col, length: Math.max(1, loc.end - loc.start) };
 }
@@ -105,10 +188,82 @@ async function shaderOutline(fileId: string, text: string): Promise<OutlineRow[]
   return sortRows([...out.values()]);
 }
 
+type SemanticRow = [number, number, number, string, number];
+type DiagnosticRow = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
+
+// Same projection as the index (semantic-tokens.ts): [line, col, length, symbolId, role]
+function collectSemanticRows(services: UnitServices, fileId: string, rows: SemanticRow[], seen: Set<string>): void {
+  const file = services.unit.result.files.get(fileId);
+  if (!file) return;
+  const tokens = services.unit.result.tokens;
+  for (const o of services.unit.bound.occurrences) {
+    const t = tokens[o.token];
+    if (t.fileId !== fileId || seen.has(`${t.start}`)) continue;
+    seen.add(`${t.start}`);
+    const p = file.positionOf(t.start);
+    rows.push([p.line, p.col, t.end - t.start, o.symbolId, o.role === "decl" ? 0 : 1]);
+  }
+  for (const o of services.unit.macros.occurrences) {
+    if (o.location.fileId !== fileId || !o.symbolId || seen.has(`${o.location.start}`)) continue;
+    seen.add(`${o.location.start}`);
+    const p = file.positionOf(o.location.start);
+    rows.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, o.role === "decl" ? 0 : 5]);
+  }
+}
+
+function collectDiagnostics(services: UnitServices, cg: boolean, fileId: string, out: DiagnosticRow[], seen: Set<string>): void {
+  const file = services.unit.result.files.get(fileId);
+  if (!file) return;
+  const tokens = services.unit.result.tokens;
+  const add = (key: string, row: DiagnosticRow) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(row);
+  };
+  // Unresolved names and syntax errors are skipped when the unit uses the
+  // built-in CGIncludes (a link-only include, or a CGPROGRAM pass): their types
+  // and macros are unknown by design, so names like `fixed4` would be false
+  // warnings and the parser misreads code using them (check:core-preprocess
+  // "errors inside .shader text").
+  if (!cg && !services.unit.result.includes.some((inc) => inc.linkOnly)) {
+    for (const i of services.unit.bound.unresolved) {
+      const t = tokens[i];
+      if (t.fileId !== fileId) continue;
+      const p = file.positionOf(t.start);
+      add(`${t.start}`, { severity: "warning", code: "CORE_UNRESOLVED", message: `'${t.text}' is not declared in this unit.`, line: p.line, col: p.col, endLine: p.line, endCol: p.col + (t.end - t.start) });
+    }
+    for (const e of services.unit.ast.errors) {
+      const t = tokens[e.token];
+      if (!t || t.fileId !== fileId) continue;
+      const p = file.positionOf(t.start);
+      add(`${t.start}`, { severity: "warning", code: "CORE_PARSE", message: e.message, line: p.line, col: p.col, endLine: p.line, endCol: p.col + Math.max(1, t.end - t.start) });
+    }
+  }
+  for (const d of services.unit.result.diagnostics) {
+    if (d.fileId !== fileId) continue;
+    const a = file.positionOf(d.start);
+    const b = file.positionOf(Math.max(d.start + 1, d.end));
+    add(`${d.start}:${d.message}`, { severity: d.severity, code: "CORE_PREPROCESS", message: d.message, line: a.line, col: a.col, endLine: b.line, endCol: b.col });
+  }
+}
+
 async function handle(req: Request): Promise<unknown> {
   const line = req.line ?? 1;
   if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
     return shaderOutline(req.fileId, req.text);
+  }
+  // Whole-file results: merged over every pass of a .shader.
+  if (req.method === "semanticTokens") {
+    const rows: SemanticRow[] = [];
+    const seen = new Set<string>();
+    for (const { services } of await allUnits(req.fileId, req.text, line)) collectSemanticRows(services, req.fileId, rows, seen);
+    return rows;
+  }
+  if (req.method === "diagnostics") {
+    const out: DiagnosticRow[] = [];
+    const seen = new Set<string>();
+    for (const { services, cg } of await allUnits(req.fileId, req.text, line)) collectDiagnostics(services, cg, req.fileId, out, seen);
+    return out;
   }
   const services = await servicesFor(req.fileId, req.text, line);
   if (!services) return null;
@@ -205,49 +360,6 @@ async function handle(req: Request): Promise<unknown> {
     for (const n of intrinsicNames()) if (n.toLowerCase().startsWith(lower)) add(n, "function", "intrinsic");
     return [...out.values()].slice(0, 300);
   }
-  if (req.method === "semanticTokens") {
-    // Same projection as the index (semantic-tokens.ts): [line, col, length, symbolId, role]
-    const file = services.unit.result.files.get(req.fileId);
-    if (!file) return [];
-    const tokens = services.unit.result.tokens;
-    const rows: Array<[number, number, number, string, number]> = [];
-    const seen = new Set<number>();
-    for (const o of services.unit.bound.occurrences) {
-      const t = tokens[o.token];
-      if (t.fileId !== req.fileId || seen.has(t.start)) continue;
-      seen.add(t.start);
-      const p = file.positionOf(t.start);
-      rows.push([p.line, p.col, t.end - t.start, o.symbolId, o.role === "decl" ? 0 : 1]);
-    }
-    for (const o of services.unit.macros.occurrences) {
-      if (o.location.fileId !== req.fileId || !o.symbolId || seen.has(o.location.start)) continue;
-      seen.add(o.location.start);
-      const p = file.positionOf(o.location.start);
-      rows.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, o.role === "decl" ? 0 : 5]);
-    }
-    return rows;
-  }
-  if (req.method === "diagnostics") {
-    const file = services.unit.result.files.get(req.fileId);
-    if (!file) return [];
-    const tokens = services.unit.result.tokens;
-    const out: Array<{ severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number }> = [];
-    const seen = new Set<number>();
-    for (const i of services.unit.bound.unresolved) {
-      const t = tokens[i];
-      if (t.fileId !== req.fileId || seen.has(t.start)) continue;
-      seen.add(t.start);
-      const p = file.positionOf(t.start);
-      out.push({ severity: "warning", code: "CORE_UNRESOLVED", message: `'${t.text}' is not declared in this unit.`, line: p.line, col: p.col, endLine: p.line, endCol: p.col + (t.end - t.start) });
-    }
-    for (const d of services.unit.result.diagnostics) {
-      if (d.fileId !== req.fileId) continue;
-      const a = file.positionOf(d.start);
-      const b = file.positionOf(Math.max(d.start + 1, d.end));
-      out.push({ severity: d.severity, code: "CORE_PREPROCESS", message: d.message, line: a.line, col: a.col, endLine: b.line, endCol: b.col });
-    }
-    return out;
-  }
   if (req.method === "outline") {
     const out = new Map<string, OutlineRow>();
     collectTopLevel(services, req.fileId, out);
@@ -269,6 +381,7 @@ async function handle(req: Request): Promise<unknown> {
 
 self.addEventListener("message", (event: MessageEvent<Request>) => {
   const req = event.data;
+  if (req.workspace) syncWorkspace(req.workspace, req.fileId);
   handle(req)
     .then((result) => self.postMessage({ id: req.id, ok: true, result }))
     .catch((error: unknown) => self.postMessage({ id: req.id, ok: false, error: String(error) }));

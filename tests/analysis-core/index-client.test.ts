@@ -33,6 +33,16 @@ test("definition from the index (no analysis at runtime)", async () => {
   assert.deepEqual((await client.definition(lighting, pos(lighting, 336, "GetMainLight"))).map((l) => `${l.fileId}:${l.line}`), ["<URP>/ShaderLibrary/RealtimeLights.hlsl:141"]);
 });
 
+test("definition on an include literal opens the target file", async () => {
+  const lit = "<URP>/Shaders/LitInput.hlsl";
+  const lines = src(lit);
+  const line = lines.findIndex((l) => l.includes('#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"')) + 1;
+  assert.ok(line > 0);
+  const at = (col: number) => client.definition(lit, { line, col }).then((ls) => ls.map((l) => `${l.fileId}:${l.line}`));
+  assert.deepEqual(await at(lines[line - 1].indexOf("Core.hlsl") + 1), ["<URP>/ShaderLibrary/Core.hlsl:1"]);
+  assert.deepEqual(await at(1), []);
+});
+
 test("references across files from the xref chunks", async () => {
   const refs = await client.references("<URP>/ShaderLibrary/SurfaceInput.hlsl", pos("<URP>/ShaderLibrary/SurfaceInput.hlsl", 10, "_BaseMap"));
   const where = refs.map((r) => `${r.fileId}:${r.line}`);

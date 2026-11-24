@@ -280,6 +280,13 @@ function workspaceWorker(): Worker | null {
   }
 }
 
+// Current [fileId, text] of every workspace file, sent with each request so the
+// worker can resolve includes between workspace files (set by bootstrap).
+let workspaceSources: (() => Array<[string, string]>) | null = null;
+export function setWorkspaceSourceProvider(provider: () => Array<[string, string]>): void {
+  workspaceSources = provider;
+}
+
 export function isWorkspaceAnalyzableFile(fileId: string): boolean {
   return WORKSPACE_FILE_RE.test(fileId);
 }
@@ -297,7 +304,8 @@ function requestWorkspace<T>(method: string, fileId: string, text: string, line:
       clearTimeout(timer);
       resolve((value ?? null) as T | null);
     });
-    w.postMessage({ id, method, fileId, text, line, col });
+    const workspace = workspaceSources?.().filter(([id]) => WORKSPACE_FILE_RE.test(id));
+    w.postMessage({ id, method, fileId, text, line, col, workspace });
   });
 }
 

@@ -87,7 +87,21 @@ export class UnitServices {
     const hit = this.symbolAt(fileId, offset);
     if (hit?.macro) return hit.macro.predefined ? [] : [hit.macro.location];
     if (hit?.symbol) return [hit.symbol.location];
-    return [];
+    const target = this.includeTargetAt(fileId, offset);
+    return target ? [{ fileId: target, start: 0, end: 0 }] : [];
+  }
+
+  /** Target file of the `#include` literal (quotes included) at `offset`, if resolved. */
+  includeTargetAt(fileId: string, offset: number): string | null {
+    const file = this.unit.result.files.get(fileId);
+    if (!file) return null;
+    const { line, col } = file.positionOf(offset);
+    for (const inc of this.unit.result.includes) {
+      if (inc.fromFileId !== fileId || inc.line !== line || !inc.targetFileId) continue;
+      const start = file.lineText(line).indexOf(inc.literal); // 0-based column of the literal text
+      if (start >= 0 && col >= start && col <= start + inc.literal.length + 1) return inc.targetFileId;
+    }
+    return null;
   }
 
   references(fileId: string, offset: number, includeDeclaration = true): Location[] {

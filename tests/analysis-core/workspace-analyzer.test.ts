@@ -13,6 +13,11 @@ const fetchSource = async (fileId: string) => {
   return fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : null;
 };
 
+const packageFileExists = (fileId: string) => {
+  const alias = Object.keys(DIRS).find((a) => fileId.startsWith(`${a}/`));
+  return !!alias && fs.existsSync(path.join(process.cwd(), DIRS[alias], fileId.slice(alias.length + 1)));
+};
+
 const SHADER = [
   'Shader "Custom/MyLit"',
   "{",
@@ -60,4 +65,32 @@ test("workspace edits re-analyze from the live text", async () => {
   analyzer.setDocument("<WS>/Helper.hlsl", "half Twice(half x) { return x; }\nhalf y = Twice(1);\n");
   a = await analyzer.analyze("<WS>/Helper.hlsl");
   assert.equal(a!.services.hover("<WS>/Helper.hlsl", "half Twice(half x) { return x; }\nhalf y = ".length + 1)?.title, "half Twice(half)");
+});
+
+test("workspace includes: workspace file, then package/built-in roots when an existence check is given", async () => {
+  const workspace = new Map([
+    ["virtual:Assets/MyLib.hlsl", "half4 MyTint(half4 c) { return c; }\n"],
+  ]);
+  const analyzer = new WorkspaceAnalyzer({
+    fetchSource,
+    exists: (fileId) => (fileId.startsWith("virtual:") ? workspace.has(fileId) : packageFileExists(fileId)),
+  });
+  for (const [id, text] of workspace) analyzer.setDocument(id, text);
+  const text = '#include "MyLib.hlsl"\n#include "UnityCG.cginc"\nhalf4 c = MyTint(half4(1, 1, 1, 1));\n';
+  analyzer.setDocument("virtual:Assets/Main.hlsl", text);
+  let a = await analyzer.analyze("virtual:Assets/Main.hlsl");
+  const includes = a!.services.unit.result.includes.map((inc) => [inc.targetFileId, inc.linkOnly]);
+  assert.deepEqual(includes, [["virtual:Assets/MyLib.hlsl", false], ["<BUILTIN>/UnityCG.cginc", true]]);
+  assert.deepEqual(a!.services.definition("virtual:Assets/Main.hlsl", text.indexOf("MyTint") + 1).map((l) => l.fileId), ["virtual:Assets/MyLib.hlsl"]);
+  // F12 on an include literal (quotes included) opens the target, link-only targets too.
+  const def = (needle: string) => a!.services.definition("virtual:Assets/Main.hlsl", text.indexOf(needle)).map((l) => l.fileId);
+  assert.deepEqual(def('"MyLib'), ["virtual:Assets/MyLib.hlsl"]);
+  assert.deepEqual(def("cginc"), ["<BUILTIN>/UnityCG.cginc"]);
+  assert.deepEqual(def("#include"), []);
+
+  // Removing the workspace file makes the include unresolved on the next analysis.
+  workspace.delete("virtual:Assets/MyLib.hlsl");
+  analyzer.removeDocument("virtual:Assets/MyLib.hlsl");
+  a = await analyzer.analyze("virtual:Assets/Main.hlsl");
+  assert.equal(a!.services.unit.result.includes[0].targetFileId, null);
 });
