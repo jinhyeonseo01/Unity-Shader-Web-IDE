@@ -5,10 +5,17 @@
 // does). Then a file's colors and dimming do not change when the viewer
 // switches between the two sources.
 //
-//   node --import ./tools/_lib/ts-register.mjs tools/checks/check-file-view.mjs [--index <dir>] [--filter <substring>] [--keywords K1,K2]
+//   node --import ./tools/_lib/ts-register.mjs tools/checks/check-file-view.mjs [--index <dir>] [--filter <substring>] [--keywords K1,K2] [--profiles]
 //
 // `--keywords` analyzes the runtime side under those keywords instead of the
 // default profile; a file they affect must then mismatch (shows the check can fail).
+//
+// `--profiles` (plan §3.11.7) also checks every single-keyword profile the
+// index holds: for each keyword a file's units declare, the tokens of the
+// index rows in that profile (its mask bit) equal the tokens of a runtime
+// analysis under that keyword. Inactive-region tokens (§3.11.5) and package
+// references read these rows, so they are exact only if this holds. (The
+// index stores inactive ranges of the default profile only.)
 //
 // Reads the built index (default: book/public/generated/v5/<current root>);
 // run `pnpm build:index` first after changing the analysis core.
@@ -24,6 +31,7 @@ const { unitKey } = await core("index-client/chunk.ts");
 const { WorkspaceAnalyzer } = await core("unit/workspace-analyzer.ts");
 const { PackageUnits } = await core("unit/package-units.ts");
 const { fileViewFromIndexUnit, fileViewFromUnits } = await core("services/file-view.ts");
+const { parseKeywordGroups } = await core("profile/build-profile.ts");
 
 const arg = (name) => {
   const i = process.argv.indexOf(name);
@@ -33,6 +41,7 @@ const v5 = path.join(repoRoot, "book", "public", "generated", "v5");
 const indexDir = arg("--index") ?? path.join(v5, JSON.parse(fs.readFileSync(path.join(v5, "current.json"), "utf8")).root);
 const filter = arg("--filter");
 const keywords = (arg("--keywords") ?? "").split(",").filter(Boolean).sort();
+const checkProfiles = process.argv.includes("--profiles");
 const started = Date.now();
 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(indexDir, rel), "utf8"));
@@ -83,6 +92,38 @@ for (const e of entries) {
   }
 }
 
+// Single-keyword profiles: per analysis group, every keyword its units declare
+// (not dynamic_branch) that the index has a profile bit for, as the generator does.
+const bitOf = new Map((manifest.profiles ?? []).map((p) => [p.id, p.bit]));
+let profileChecks = 0;
+if (checkProfiles) {
+  const groups = new Map();
+  for (const e of entries) {
+    if (!groups.has(e.group)) groups.set(e.group, []);
+    groups.get(e.group).push(e);
+  }
+  for (const group of groups.values()) {
+    const declared = new Set();
+    for (const services of await units.unitsFor(group[0].fileId, group[0].context, [])) {
+      for (const g of parseKeywordGroups(services.unit.result.pragmas)) {
+        if (g.directive.startsWith("dynamic_branch")) continue; // never a profile of its own (generator)
+        for (const o of g.options) if (o !== "_" && bitOf.has(o)) declared.add(o);
+      }
+    }
+    for (const keyword of [...declared].sort()) {
+      for (const e of group) {
+        const indexed = fileViewFromIndexUnit(e.fileId, await client.unit(e.fileId, [bitOf.get(keyword)]));
+        const runtime = fileViewFromUnits(await units.unitsFor(e.fileId, e.context, [keyword]), e.fileId);
+        profileChecks += 1;
+        const t = diff(indexed.tokens.map(tokenKey), runtime.tokens.map(tokenKey));
+        if (t.onlyA.length || t.onlyB.length) {
+          failures.push({ fileId: `${e.fileId} [${keyword}]`, context: e.context.kind, tokens: t, inactive: { onlyA: [], onlyB: [] } });
+        }
+      }
+    }
+  }
+}
+
 for (const f of failures.slice(0, 20)) {
   process.stderr.write(`[check-file-view] MISMATCH ${f.fileId} (${f.context})\n`);
   const show = (label, list) => list.length && process.stderr.write(`    ${label} (${list.length}): ${list.slice(0, 6).join(" ")}\n`);
@@ -91,7 +132,7 @@ for (const f of failures.slice(0, 20)) {
   show("inactive only in index", f.inactive.onlyA);
   show("inactive only at runtime", f.inactive.onlyB);
 }
-const summary = `files=${entries.length} tokens=${tokens} inactiveRanges=${ranges} mismatched=${failures.length} (${Date.now() - started}ms)`;
+const summary = `files=${entries.length} tokens=${tokens} inactiveRanges=${ranges}${checkProfiles ? ` profileChecks=${profileChecks}` : ""} mismatched=${failures.length} (${Date.now() - started}ms)`;
 if (failures.length) {
   process.stderr.write(`[check-file-view] FAIL ${summary}\n`);
   process.exit(1);

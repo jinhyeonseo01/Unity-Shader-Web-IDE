@@ -224,15 +224,26 @@ for (const p of passList) {
     for (const fileId of files) accumulate(fileId, variant, profileBit.get(keyword));
   }
 }
+// Standalone files (.compute, .hlsl no pass includes): no keywords, then once
+// per keyword the file's units declare (not dynamic_branch), each defined as
+// `#define K 1` like the runtime analyzer (WorkspaceAnalyzer).
 for (const fileId of fileIds) {
   if (contextOf.get(fileId).kind !== "standalone") continue;
-  const result = preprocess({
+  const analyzeWith = (keywords) => preprocess({
     segments: [{ file: load(fileId) }],
-    predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45" },
+    predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45", ...Object.fromEntries(keywords.map((k) => [k, "1"])) },
     resolveInclude,
     loadFile: load,
   });
-  accumulate(fileId, UnitServices.analyze(result));
+  const result = analyzeWith([]);
+  const toggles = [...new Set(parseKeywordGroups(result.pragmas)
+    .filter((g) => !g.directive.startsWith("dynamic_branch"))
+    .flatMap((g) => g.options.filter((o) => o !== "_" && profileBit.has(o))))].sort();
+  accumulate(fileId, UnitServices.analyze(result), 0, new Set(toggles.map((k) => profileBit.get(k))));
+  for (const keyword of toggles) {
+    accumulate(fileId, UnitServices.analyze(analyzeWith([keyword])), profileBit.get(keyword));
+    profileAnalyses += 1;
+  }
 }
 
 // ---- write ----
