@@ -1004,6 +1004,8 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
 - V3b-2e 착수 메모(v2 전용 설정)
   - 설정 정의는 `bootstrap/settings*.ts`(`settings-debug.ts`의 `resolvePreprocessSnapshotVerifyDebugEnabled` 등), 적용은 `preprocess-analysis-controller.ts`(`applyPreciseBranchTrackingSetting`·`applyBackgroundPrecisePreparationSetting`·`applyPersistedPreprocessCacheDisableSetting`·`clearHighlightAnalysisCachesFromUi`), UI는 `highlight-preprocess-ui.ts`, 기본값은 `constants.ts`(`DEFAULT_PRECISE_BRANCH_TRACKING` 등)
   - `clearProjectSymbolCaches`(bootstrap.ts)는 이제 아무것도 지우지 않는다. 심볼 캐시 설정과 함께 지운다
+  - 두 커밋으로 나눈다. (1) 효과 없는 토글: 백그라운드 정밀 준비, 심볼 캐시 끄기·비우기, 전처리 캐시 끄기·비우기, 스냅샷 검증 디버그. (2) 정확도 향상 모드: 지금은 비활성 흐리기를 한 번 더 막는 스위치일 뿐이다(`highlight-macro-state.ts`의 `isEffective*DimmingEnabled`가 `preciseBranchTrackingEnabled &&`로 시작). 흐리기 토글만 남긴다
+  - 고칠 곳: `ui/layout-markup.ts`(설정 행 HTML, 510~540줄 근처), `ui/layout-query.ts`·`ui/layout-types.ts`(요소 참조), `bootstrap/highlight-preprocess-ui.ts`(상태 표시 120~220줄, 클릭 바인딩 300~340줄, 콜백 타입 20~35줄), `bootstrap/highlight-preprocess-controller.ts`(콜백 400~410줄, `applyDisableSymbolCacheSetting`, 초기화 340줄 근처), `bootstrap.ts`(설정 전달 550·620줄 근처), `settings*.ts`(저장 키·persist 함수), `runtime-state*`(필드), i18n 4개 파일, CSS
   - `preciseAnalysisStateByFileId`·`markPreciseAnalysisState`(`preprocess-overlay-state.ts`)는 v2 정밀 상태 표시용이다. 설정과 함께 정리할 수 있는지 본다
 - Phase 5 마무리 점검 메모(V3b-2 뒤 별도 커밋)
   - Index 페이지 심볼 상태 UI(`workbench-pages-surface.ts` 170·520줄 근처)가 v2 카운터(`projectChunkCount`·`projectReferenceCount`·`projectSymbolLastFailureKind`의 `servedTreeMismatch`)를 아직 읽는다. Index v5 기준 문구로 줄인다
