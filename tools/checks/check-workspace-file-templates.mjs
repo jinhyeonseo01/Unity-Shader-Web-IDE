@@ -4,7 +4,7 @@ async function main() {
   const repoRoot = resolveRepoRootFromTool(import.meta.url);
   await compileAndRunTsFixture({
     repoRoot,
-    fixtureRelPath: "tools/check-fixtures/check-workspace-file-templates.fixture.ts",
+    fixtureRelPath: "tools/checks/fixtures/check-workspace-file-templates.fixture.ts",
     tempPrefix: ".tmp-check-workspace-file-templates-",
   });
 }
