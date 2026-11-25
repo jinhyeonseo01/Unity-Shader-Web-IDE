@@ -10,7 +10,6 @@
 import { IndexClient, type IndexLocation, type ProfileSelection } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
 import type { FileView } from "../../../analysis-core/services/file-view";
-import type { SemanticToken } from "../../../analysis-core/services/semantic-tokens";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 
@@ -109,10 +108,9 @@ export async function indexHover(fileId: string, line: number, col: number): Pro
   }
 }
 
-// Semantic tokens for package files from the index, encoded against the
-// viewer's existing legend (`method` maps to `function`). Builtin types and
-// keywords keep their lexical (Monarch) colors.
-export async function indexSemanticTokens(fileId: string, legend: SemanticLegend): Promise<Uint32Array | null> {
+// File view of a package file from its Index v5 unit: exact for the default
+// profile only (no keywords), the one the index holds (plan §3.11, D16).
+export async function indexFileView(fileId: string): Promise<FileView | null> {
   if (!isIndexedPackageFile(fileId)) return null;
   const client = await getClient();
   if (!client) return null;
@@ -120,43 +118,7 @@ export async function indexSemanticTokens(fileId: string, legend: SemanticLegend
     const unit = await client.unit(fileId);
     if (!unit) return null;
     const { fileViewFromIndexUnit } = await import("../../../analysis-core/services/file-view");
-    return encodeForLegend(fileViewFromIndexUnit(fileId, unit).tokens, legend);
-  } catch {
-    return null;
-  }
-}
-
-type SemanticLegend = { tokenTypes: readonly string[]; tokenModifiers: readonly string[] };
-
-// File view tokens delta-encoded against the viewer's legend (`method` maps
-// to `function`); null when there are none.
-function encodeForLegend(tokens: SemanticToken[], legend: SemanticLegend): Uint32Array | null {
-  if (tokens.length === 0) return null;
-  const declarationBit = 1 << Math.max(0, legend.tokenModifiers.indexOf("declaration"));
-  const data: number[] = [];
-  let prevLine = 0;
-  let prevChar = 0;
-  for (const t of tokens) {
-    const typeIndex = legend.tokenTypes.indexOf(t.type === "method" ? "function" : t.type);
-    if (typeIndex < 0) continue;
-    const line = t.line - 1;
-    const char = t.col - 1;
-    const deltaLine = line - prevLine;
-    data.push(deltaLine, deltaLine === 0 ? char - prevChar : char, t.length, typeIndex, t.modifiers & 1 ? declarationBit : 0);
-    prevLine = line;
-    prevChar = char;
-  }
-  return new Uint32Array(data);
-}
-
-// Inactive branch ranges for package files from the index (1-based lines).
-export async function indexInactiveRanges(fileId: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
-  if (!isIndexedPackageFile(fileId)) return null;
-  const client = await getClient();
-  if (!client) return null;
-  try {
-    const unit = await client.unit(fileId);
-    return unit ? unit.inactive.map(([startLine, endLine]) => ({ startLine, endLine })) : null;
+    return fileViewFromIndexUnit(fileId, unit);
   } catch {
     return null;
   }
@@ -382,19 +344,8 @@ export async function workspaceHover(fileId: string, text: string, line: number,
 
 // File view of the selected keywords from the worker (plan §3.11): package
 // files in their index context, workspace files from the editor text.
-function workerFileView(fileId: string, text: string): Promise<FileView | null> {
+export function workerFileView(fileId: string, text: string): Promise<FileView | null> {
   return requestWorkspace<FileView>("fileView", fileId, text, 1, 1);
-}
-
-export async function workspaceInactiveRanges(fileId: string, text: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
-  if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  return (await workerFileView(fileId, text))?.inactive ?? null;
-}
-
-/** Inactive ranges of a package file under the selected keywords (the index has the default profile only). */
-export async function packageInactiveRanges(fileId: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
-  if (!isIndexedPackageFile(fileId)) return null;
-  return (await workerFileView(fileId, ""))?.inactive ?? null;
 }
 
 /** Keywords declared by the file's units and the files declaring them (package or workspace file). */
@@ -429,13 +380,6 @@ export async function workspaceDiagnostics(fileId: string, text: string): Promis
   });
   lastDiagnostics.set(fileId, { key, result });
   return result;
-}
-
-// Workspace semantic tokens: the worker's file view, same projection as the index.
-export async function workspaceSemanticTokens(fileId: string, text: string, legend: SemanticLegend): Promise<Uint32Array | null> {
-  if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  const view = await workerFileView(fileId, text);
-  return view ? encodeForLegend(view.tokens, legend) : null;
 }
 
 export type CoreCompletion = { label: string; kind: string; detail: string };

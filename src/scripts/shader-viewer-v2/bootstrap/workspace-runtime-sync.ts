@@ -107,7 +107,7 @@ export function createWorkspaceRuntimeSyncController(
     state.tabCursorByFileId.delete(fileId);
     state.virtualIncludeEdgesBySource.delete(fileId);
     state.preciseAnalysisStateByFileId.delete(fileId);
-    state.inactiveBranchRangesByFileId.delete(fileId);
+    state.fileViewByFileId.delete(fileId);
     safeSessionStorageRemove(state.documentState.sessionStoragePrefix + fileId);
 
     const model = getLiveModelForFile(state, fileId);

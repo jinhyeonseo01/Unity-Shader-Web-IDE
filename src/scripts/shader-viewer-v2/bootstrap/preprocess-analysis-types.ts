@@ -1,4 +1,3 @@
-import type { ViewerV2InactiveBranchRanges } from "../types";
 import type {
   ViewerV2AnalysisContextOverlay,
   ViewerV2FilePayload,
@@ -68,12 +67,3 @@ export function buildPreciseInteractiveMeta(): ViewerV2InteractiveMeta {
     isFallback: false,
   };
 }
-
-export type InactiveBranchRangeRefreshFn = (
-  fileId: string,
-  options?: { forceRequest?: boolean },
-) => Promise<void>;
-
-export type InactiveBranchRangesRequestFn = (
-  fileId: string,
-) => Promise<ViewerV2InactiveBranchRanges | null>;

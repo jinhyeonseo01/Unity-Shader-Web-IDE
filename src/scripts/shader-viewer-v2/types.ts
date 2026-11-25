@@ -445,13 +445,6 @@ export type ViewerV2DocumentSnapshot = {
   version: number;
 };
 
-// Inactive preprocessor ranges for one document version (1-based lines).
-export type ViewerV2InactiveBranchRanges = {
-  fileId: string;
-  docVersion: number;
-  ranges: Array<{ startLine: number; endLine: number }>;
-};
-
 export type ViewerV2SemanticTokens = {
   tokenTypes: string[];
   tokenModifiers: string[];

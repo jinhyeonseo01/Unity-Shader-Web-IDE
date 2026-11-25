@@ -26,6 +26,10 @@ export type MonacoRegistrationControllerDeps = {
   highlight: {
     setPopoverOpen: (open: boolean) => void;
   };
+  // File views (plan §3.11): the semantic tokens provider's only source.
+  fileViews: {
+    semanticTokensFor: (fileId: string) => Promise<Uint32Array>;
+  };
   workbench: {
     isEditorEditableContext: () => boolean;
     focusFilesSearch: () => void;
@@ -54,6 +58,7 @@ export function createMonacoRegistrationController(
   const providers = createMonacoProviderRegistry(state, {
     modelLifecycle: deps.modelLifecycle,
     strictNavigation,
+    fileViews: deps.fileViews,
   });
 
   const actions = createMonacoEditorActions(state, {

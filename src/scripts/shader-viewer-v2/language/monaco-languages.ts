@@ -38,17 +38,14 @@ function createSemanticTokenColors(
   options: Required<ShaderV2ThemeOptions>,
 ): Record<string, string | { foreground: string }> {
   const colors: Record<string, string | { foreground: string }> = {
-    namespace: `#${VSC_DARK_PLUS.type}`,
     type: `#${VSC_DARK_PLUS.type}`,
     struct: `#${VSC_DARK_PLUS.type}`,
     function: `#${VSC_DARK_PLUS.function}`,
+    method: `#${VSC_DARK_PLUS.function}`,
     variable: `#${VSC_DARK_PLUS.variable}`,
     parameter: `#${VSC_DARK_PLUS.variable}`,
     property: `#${VSC_DARK_PLUS.variable}`,
     macro: `#${VSC_DARK_PLUS.keyword}`,
-    keyword: `#${VSC_DARK_PLUS.keyword}`,
-    string: `#${VSC_DARK_PLUS.string}`,
-    number: `#${VSC_DARK_PLUS.number}`,
   };
   if (options.dimInactiveSemanticTokens) {
     colors["*.inactive"] = {
@@ -259,24 +256,22 @@ export function registerShaderV2Languages(
       { token: "number", foreground: VSC_DARK_PLUS.number },
       { token: "number.float", foreground: VSC_DARK_PLUS.number },
       { token: "number.hex", foreground: VSC_DARK_PLUS.number },
-      // Semantic token classes (worker legend):
+      // Semantic token types (analysis-core SEMANTIC_LEGEND):
       // keep explicit rules so semantic overlay does not fall back to default text color.
-      { token: "namespace", foreground: VSC_DARK_PLUS.type },
       { token: "type", foreground: VSC_DARK_PLUS.type },
       { token: "struct", foreground: VSC_DARK_PLUS.type },
       { token: "function", foreground: VSC_DARK_PLUS.function },
+      { token: "method", foreground: VSC_DARK_PLUS.function },
       { token: "variable", foreground: VSC_DARK_PLUS.variable },
       { token: "parameter", foreground: VSC_DARK_PLUS.variable },
       { token: "property", foreground: VSC_DARK_PLUS.variable },
       { token: "macro", foreground: VSC_DARK_PLUS.keyword },
-      { token: "string", foreground: VSC_DARK_PLUS.string },
-      { token: "number", foreground: VSC_DARK_PLUS.number },
       ...(resolvedThemeOptions.dimInactiveSemanticTokens
         ? [
-            { token: "namespace.inactive", foreground: "777777" },
             { token: "type.inactive", foreground: "777777" },
             { token: "struct.inactive", foreground: "777777" },
             { token: "function.inactive", foreground: "777777" },
+            { token: "method.inactive", foreground: "777777" },
             { token: "variable.inactive", foreground: "777777" },
             { token: "parameter.inactive", foreground: "777777" },
             { token: "property.inactive", foreground: "777777" },

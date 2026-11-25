@@ -3,8 +3,8 @@ import type {
   ViewerV2Diagnostic,
   ViewerV2FilePayload,
   ViewerV2Manifest,
-  ViewerV2InactiveBranchRanges,
 } from "../types";
+import type { FileView } from "../../../analysis-core/services/file-view";
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
@@ -252,7 +252,7 @@ export type RuntimeState = {
   interactiveOverlayCoverageByFileId: Map<string, PreciseOverlayCoverageState>;
   rootWarmupPlannerStateByFileId: Map<string, RootWarmupPlannerState>;
   preciseDemandCompletenessByFileId: Map<string, PreciseDemandCompletenessState>;
-  inactiveBranchRangesByFileId: Map<string, ViewerV2InactiveBranchRanges>;
+  fileViewByFileId: Map<string, ViewerV2AppliedFileView>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;
   navBack: ViewerV2NavigationEntry[];
@@ -308,4 +308,12 @@ export type CreateRuntimeStateArgs = {
   inactiveBranchRangeDimmingEnabled: boolean;
   quickStartGroups: QuickStartGroup[];
   initialZoomPercent: number;
+};
+
+// A file's current view (plan §3.11) and the document version and profile it was made for.
+export type ViewerV2AppliedFileView = {
+  view: FileView;
+  docVersion: number;
+  profileKey: string; // selected keywords, sorted ("" = default profile)
+  source: "index" | "analysis";
 };

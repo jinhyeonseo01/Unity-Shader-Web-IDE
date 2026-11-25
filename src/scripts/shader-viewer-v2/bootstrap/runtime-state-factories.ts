@@ -106,7 +106,7 @@ export function createPreprocessRuntimeState() {
     interactiveOverlayCoverageByFileId: new Map(),
     rootWarmupPlannerStateByFileId: new Map(),
     preciseDemandCompletenessByFileId: new Map(),
-    inactiveBranchRangesByFileId: new Map(),
+    fileViewByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),
   };
 }

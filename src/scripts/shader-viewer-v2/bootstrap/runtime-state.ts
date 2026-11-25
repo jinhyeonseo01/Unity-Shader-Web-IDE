@@ -48,6 +48,7 @@ export type {
   SemanticEnvironmentSignature,
   ViewerV2EmbedLineRange,
   ViewerV2LocaleRouteMap,
+  ViewerV2AppliedFileView,
   ViewerV2NavigationEntry,
 } from "./runtime-state-types";
 

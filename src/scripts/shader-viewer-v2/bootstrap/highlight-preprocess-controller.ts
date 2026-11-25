@@ -53,6 +53,7 @@ export type HighlightPreprocessController = {
   ) => Promise<void>;
   handleDocumentUpdated: (fileId: string) => void;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
+  semanticTokensFor: (fileId: string) => Promise<Uint32Array>;
 };
 
 function getHighlightPresetLabel(
@@ -389,5 +390,6 @@ export function createHighlightPreprocessController(
     handleActiveFileChanged: (fileId, options) => analysis.handleActiveFileChanged(fileId, options),
     handleDocumentUpdated: (fileId) => analysis.handleDocumentUpdated(fileId),
     refreshInactiveRangesForActiveFile: (options) => analysis.refreshInactiveRangesForActiveFile(options),
+    semanticTokensFor: (fileId) => analysis.semanticTokensFor(fileId),
   };
 }

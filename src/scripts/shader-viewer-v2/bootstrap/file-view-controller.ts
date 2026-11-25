@@ -1,0 +1,168 @@
+import { encodeSemanticTokens } from "../../../analysis-core/services/semantic-tokens";
+import { indexFileView, isIndexedPackageFile, workerFileView } from "./index-v5-bridge";
+import { isEffectiveInactiveBranchRangeDimmingEnabled } from "./highlight-macro-state";
+import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
+import type { RuntimeState, ViewerV2AppliedFileView } from "./runtime-state";
+import { traceRuntime } from "../runtime-trace";
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+// File views (plan §3.11, D15-D16): a file's semantic tokens and inactive
+// ranges come as one view of one profile and reach the editor together. The
+// semantic tokens provider asks `semanticTokensFor`, which applies the view's
+// dimming in the same tick it hands Monaco the view's tokens, so tokens and
+// dimming never show two different profiles.
+//
+// Source (D16): the Index v5 unit for a package file under the default
+// profile (no keywords), where the index is exact; the worker's analysis for
+// everything else (selected keywords, workspace files).
+export function createFileViewController(state: RuntimeState) {
+  const inFlight = new Map<string, Promise<ViewerV2AppliedFileView | null>>();
+
+  /** The selected profile: keywords sorted ("" = the index's default profile). */
+  function currentProfileKey(): string {
+    return [...state.highlightEnabledMacros].sort().join(",");
+  }
+
+  async function load(fileId: string, docVersion: number, profileKey: string): Promise<ViewerV2AppliedFileView | null> {
+    const model = getLiveModelForFile(state, fileId);
+    if (!model) return null;
+    const started = performance.now();
+    const packageFile = isIndexedPackageFile(fileId);
+    const source = packageFile && profileKey === "" ? "index" : "analysis";
+    const view = source === "index"
+      ? await indexFileView(fileId)
+      : await workerFileView(fileId, packageFile ? "" : String(model.getValue?.() ?? ""));
+    if (!view) return null;
+    traceRuntime("monaco", "file-view-loaded", {
+      fileId,
+      source,
+      profileKey,
+      tokens: view.tokens.length,
+      inactiveRanges: view.inactive.length,
+      ms: Math.round(performance.now() - started),
+    });
+    return { view, docVersion, profileKey, source };
+  }
+
+  function isCurrent(fileId: string, applied: ViewerV2AppliedFileView): boolean {
+    return applied.docVersion === getTrackedModelVersion(state, fileId) && applied.profileKey === currentProfileKey();
+  }
+
+  /** The view of (file, its current version, the current profile): stored, in flight, or requested. */
+  function ensure(fileId: string): Promise<ViewerV2AppliedFileView | null> {
+    const stored = state.fileViewByFileId.get(fileId);
+    if (stored && isCurrent(fileId, stored)) return Promise.resolve(stored);
+    const docVersion = getTrackedModelVersion(state, fileId);
+    const profileKey = currentProfileKey();
+    const key = `${fileId}|${docVersion}|${profileKey}`;
+    let pending = inFlight.get(key);
+    if (!pending) {
+      pending = load(fileId, docVersion, profileKey)
+        .catch((error: unknown) => {
+          console.warn("[shader-viewer-v2] file view failed", { fileId, error });
+          return null;
+        })
+        .then((applied) => {
+          inFlight.delete(key);
+          if (applied && isCurrent(fileId, applied)) state.fileViewByFileId.set(fileId, applied);
+          return applied;
+        });
+      inFlight.set(key, pending);
+    }
+    return pending;
+  }
+
+  function clearDecorationsForFile(fileId: string): void {
+    const model = getLiveModelForFile(state, fileId);
+    const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
+    if (model && typeof model.deltaDecorations === "function" && previous.length > 0) {
+      model.deltaDecorations(previous, []);
+    }
+    state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+  }
+
+  function clearAllDecorations(): void {
+    const fileIds = new Set<string>([...state.inactiveBranchRangeDecorationIdsByFileId.keys(), ...getTrackedModelFileIds(state)]);
+    for (const fileId of fileIds) clearDecorationsForFile(fileId);
+  }
+
+  // Dimming of a view's inactive ranges (none when dimming is off).
+  function applyDecorations(fileId: string, applied: ViewerV2AppliedFileView | null): void {
+    const model = getLiveModelForFile(state, fileId);
+    if (!model || typeof model.deltaDecorations !== "function") {
+      state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+      return;
+    }
+    const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
+    const lineCount = Math.max(1, Number(model.getLineCount?.() || 1));
+    const stickiness = state.monaco.editor?.TrackedRangeStickiness?.NeverGrowsWhenTypingAtEdges;
+    const decorations = !isEffectiveInactiveBranchRangeDimmingEnabled(state) || !applied
+      ? []
+      : applied.view.inactive.map((range) => {
+        const startLine = clamp(Math.floor(range.startLine), 1, lineCount);
+        const endLine = clamp(Math.floor(range.endLine), startLine, lineCount);
+        const endColumn = Math.max(1, Number(model.getLineMaxColumn?.(endLine) || 1));
+        return {
+          range: new state.monaco.Range(startLine, 1, endLine, endColumn),
+          options: { inlineClassName: "shader-viewer-v2-inactive-branch-range", stickiness },
+        };
+      });
+    const nextIds = model.deltaDecorations(previous, decorations);
+    if (nextIds.length > 0) state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
+    else state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
+  }
+
+  /**
+   * Semantic tokens provider entry: the encoded tokens of the file's current
+   * view, after applying the same view's dimming. A view that went stale while
+   * loading (edit, profile change) is followed by the newer one.
+   */
+  async function semanticTokensFor(fileId: string): Promise<Uint32Array> {
+    let applied: ViewerV2AppliedFileView | null = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      applied = await ensure(fileId);
+      if (!applied || isCurrent(fileId, applied)) break;
+    }
+    if (!applied) return new Uint32Array();
+    if (state.documentState.currentFileId === fileId) applyDecorations(fileId, applied);
+    traceRuntime("monaco", "file-view-applied", {
+      fileId,
+      source: applied.source,
+      profileKey: applied.profileKey,
+      tokens: applied.view.tokens.length,
+      inactiveLines: applied.view.inactive.reduce((n, r) => n + r.endLine - r.startLine + 1, 0),
+    });
+    return new Uint32Array(encodeSemanticTokens(applied.view.tokens));
+  }
+
+  /**
+   * Re-present the current file: re-apply its stored view's dimming (dimming
+   * toggled), or ask the editor for new semantic tokens, which brings the new
+   * view's tokens and dimming together (profile changed, file shown again).
+   */
+  function refreshCurrentFile(): void {
+    const fileId = state.documentState.currentFileId;
+    if (!fileId) {
+      clearAllDecorations();
+      return;
+    }
+    const stored = state.fileViewByFileId.get(fileId);
+    if (stored && isCurrent(fileId, stored)) {
+      applyDecorations(fileId, stored);
+      return;
+    }
+    state.semanticTokensDidChange.fire();
+  }
+
+  return {
+    clearAllDecorations,
+    clearDecorationsForFile,
+    refreshCurrentFile,
+    semanticTokensFor,
+  };
+}
+
+export type FileViewController = ReturnType<typeof createFileViewController>;

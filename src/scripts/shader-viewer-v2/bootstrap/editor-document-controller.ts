@@ -134,7 +134,7 @@ export function createEditorDocumentController(
       const model = getLiveModelForFile(state, fileId);
       const entry = state.documentState.filesById.get(fileId);
       if (!model || !entry) return;
-      state.inactiveBranchRangesByFileId.delete(fileId);
+      state.fileViewByFileId.delete(fileId);
       const snapshot = await deps.modelLifecycle.captureLiveModelSnapshot(fileId);
       const source = snapshot.source;
       safeSessionStorageSet(state.documentState.sessionStoragePrefix + fileId, source);
@@ -184,7 +184,7 @@ export function createEditorDocumentController(
 
   function handleLiveModelContentChanged(fileId: string, version: number): void {
     markPreciseAnalysisState(state, fileId, "stale", null, version);
-    state.inactiveBranchRangesByFileId.delete(fileId);
+    state.fileViewByFileId.delete(fileId);
     debounceUpdateDocument(fileId);
   }
 

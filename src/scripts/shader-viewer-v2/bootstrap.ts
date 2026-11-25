@@ -747,6 +747,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     highlight: {
       setPopoverOpen: (open) => highlightController.setPopoverOpen(open),
     },
+    fileViews: {
+      semanticTokensFor: (fileId) => highlightController.semanticTokensFor(fileId),
+    },
     workbench: {
       isEditorEditableContext: () => workbenchController.isEditorEditableContext(),
       focusFilesSearch: () => workbenchController.focusFilesSearch(),

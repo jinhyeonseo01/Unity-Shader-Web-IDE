@@ -1,23 +1,6 @@
 import type { ViewerV2LoadingPopupOwner } from "../viewer/loading-status";
 import { listVirtualWorkspaceSupportedExtensions } from "../state/virtual-workspace-state";
 
-export const SEMANTIC_TOKEN_LEGEND = {
-  tokenTypes: [
-    "namespace",
-    "type",
-    "struct",
-    "function",
-    "variable",
-    "parameter",
-    "property",
-    "macro",
-    "keyword",
-    "string",
-    "number",
-  ],
-  tokenModifiers: ["declaration", "readonly", "static", "defaultLibrary", "inactive"],
-} as const;
-
 export const DEFAULT_EDITOR_ZOOM_PERCENT = 100;
 export const MIN_EDITOR_ZOOM_PERCENT = 25;
 export const MAX_EDITOR_ZOOM_PERCENT = 200;

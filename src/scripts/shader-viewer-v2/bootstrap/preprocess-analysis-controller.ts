@@ -36,7 +36,7 @@ import {
   clearInteractiveOverlayStateForFile,
   markAllOpenPreciseAnalysisStates,
 } from "./preprocess-overlay-state";
-import { createPreprocessPresentationController } from "./preprocess-presentation-controller";
+import { createFileViewController } from "./file-view-controller";
 import { getLiveModelForFile } from "./model-registry";
 import { keywordContext } from "./index-v5-bridge";
 import type {
@@ -92,6 +92,7 @@ export function createPreprocessAnalysisController(
   ) => Promise<void>;
   handleDocumentUpdated: (fileId: string) => void;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
+  semanticTokensFor: (fileId: string) => Promise<Uint32Array>;
   syncHighlightAnalysisModeToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
   syncExternalHighlightMacrosToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
   applyInactiveSemanticDimmingSetting: (
@@ -203,7 +204,7 @@ export function createPreprocessAnalysisController(
 
   // The v2 precise preparation (task queue, snapshot sync) is gone; the
   // interactive accuracy gate below always reports ready (new core only).
-  const presentation = createPreprocessPresentationController(state, deps);
+  const fileViews = createFileViewController(state);
 
   // Keywords declared by the current file's units (new analysis core).
   async function refreshHighlightMacroContextCatalog(): Promise<void> {
@@ -226,17 +227,13 @@ export function createPreprocessAnalysisController(
     deps.syncUi();
   }
 
-  // Keyword selection or precision mode changed: re-present the current file
-  // (inactive ranges, semantic tokens) under the new profile.
+  // Keyword selection or precision mode changed: ask the editor for the
+  // current file's semantic tokens again. The provider brings the new
+  // profile's file view (tokens and dimming together); the old view stays
+  // on screen until then (plan §3.11 P5).
   async function applyAnalysisProfileChange(_options?: { progressToken?: string | null }): Promise<void> {
-    state.inactiveBranchRangesByFileId.clear();
-    presentation.clearAllInactiveBranchRangeDecorations();
     clearAllInteractiveOverlayState(state);
     markAllOpenPreciseAnalysisStates(state, state.preciseBranchTrackingEnabled ? "stale" : "fast-ready");
-    const currentFileId = state.documentState.currentFileId;
-    if (currentFileId && getLiveModelForFile(state, currentFileId)) {
-      await presentation.refreshInactiveRangesForActiveFile({ forceRequest: true });
-    }
     deps.refreshSemanticTokensForActiveModel(state);
   }
 
@@ -277,9 +274,9 @@ export function createPreprocessAnalysisController(
       persistInactiveBranchRangeDimmingEnabled(nextEnabled);
     }
     if (!nextEnabled) {
-      presentation.clearAllInactiveBranchRangeDecorations();
+      fileViews.clearAllDecorations();
     } else {
-      await presentation.refreshInactiveRangesForActiveFile({ forceRequest: true });
+      fileViews.refreshCurrentFile();
     }
     deps.syncUi();
     if (changed && options?.announce !== false) {
@@ -342,7 +339,7 @@ export function createPreprocessAnalysisController(
       deps.registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
     }
     deps.syncUi();
-    await presentation.refreshInactiveRangesForActiveFile({ forceRequest: true });
+    fileViews.refreshCurrentFile();
     if (options?.announce !== false) {
       deps.setStatus(
         state,
@@ -405,13 +402,13 @@ export function createPreprocessAnalysisController(
   }
 
   function resetTransientHighlightAnalysisState(): void {
-    state.inactiveBranchRangesByFileId.clear();
+    state.fileViewByFileId.clear();
     clearAllInteractiveOverlayState(state);
     markAllOpenPreciseAnalysisStates(
       state,
       state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
     );
-    presentation.clearAllInactiveBranchRangeDecorations();
+    fileViews.clearAllDecorations();
   }
 
   function setHighlightSettingsActiveTab(tabId: HighlightSettingsTabId): void {
@@ -438,7 +435,7 @@ export function createPreprocessAnalysisController(
   }
 
   async function invalidateAnalysisBridgeOwnerFile(fileId: string, priority: number): Promise<void> {
-    state.inactiveBranchRangesByFileId.delete(fileId);
+    state.fileViewByFileId.delete(fileId);
     clearInteractiveOverlayStateForFile(state, fileId);
     markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
   }
@@ -488,17 +485,16 @@ export function createPreprocessAnalysisController(
       refreshContextIfOpen: options?.refreshContextIfOpen !== false,
     });
     if (!fileId) {
-      presentation.clearAllInactiveBranchRangeDecorations();
+      fileViews.clearAllDecorations();
       return;
     }
     await refreshAnalysisBridgeStateForFile(fileId);
     if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
       void refreshHighlightMacroContextCatalog();
     }
-    await presentation.activateVisibleFile(fileId, {
-      awaitDecorations: options?.awaitDecorations,
-      refreshSemanticTokens: options?.awaitDecorations !== false,
-    });
+    if (state.documentState.currentFileId === fileId) {
+      fileViews.refreshCurrentFile();
+    }
   }
 
   function handleDocumentUpdated(fileId: string): void {
@@ -507,7 +503,7 @@ export function createPreprocessAnalysisController(
       preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
       isCurrentFile: state.documentState.currentFileId === fileId,
     });
-    state.inactiveBranchRangesByFileId.delete(fileId);
+    state.fileViewByFileId.delete(fileId);
     clearInteractiveOverlayStateForFile(state, fileId);
     markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
     const currentFileId = state.documentState.currentFileId;
@@ -539,7 +535,8 @@ export function createPreprocessAnalysisController(
     refreshHighlightMacroContextCatalog: refreshHighlightMacroContextCatalog,
     handleActiveFileChanged,
     handleDocumentUpdated,
-    refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
+    refreshInactiveRangesForActiveFile: async () => fileViews.refreshCurrentFile(),
+    semanticTokensFor: fileViews.semanticTokensFor,
     syncHighlightAnalysisModeToWorker: applyAnalysisProfileChange,
     syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
     applyInactiveSemanticDimmingSetting,

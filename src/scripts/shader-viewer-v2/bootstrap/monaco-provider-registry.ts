@@ -5,8 +5,8 @@ import { getModelFileId } from "./model-registry";
 import type { StrictNavigationController } from "./strict-navigation-controller";
 import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
-import { SEMANTIC_TOKEN_LEGEND } from "./constants";
-import { indexHover, indexOutline, indexSemanticTokens, isWorkspaceAnalyzableFile, workspaceCompletions, workspaceHover, workspaceOutline, workspaceSemanticTokens, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { SEMANTIC_LEGEND } from "../../../analysis-core/services/file-view";
+import { indexHover, indexOutline, isWorkspaceAnalyzableFile, workspaceCompletions, workspaceHover, workspaceOutline, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -20,6 +20,7 @@ export function createMonacoProviderRegistry(
   deps: {
     modelLifecycle: Pick<ModelLifecycleController, "ensureModel">;
     strictNavigation: Pick<StrictNavigationController, "resolveDefinitionLocationsAtPosition" | "resolveReferenceLocationsAtPosition">;
+    fileViews: { semanticTokensFor: (fileId: string) => Promise<Uint32Array> };
   },
 ) {
   async function resolveMonacoLocations(locations: ViewerV2Location[]) {
@@ -165,8 +166,8 @@ export function createMonacoProviderRegistry(
 
       state.monaco.languages.registerDocumentSemanticTokensProvider(languageId, {
         getLegend: () => ({
-          tokenTypes: [...SEMANTIC_TOKEN_LEGEND.tokenTypes],
-          tokenModifiers: [...SEMANTIC_TOKEN_LEGEND.tokenModifiers],
+          tokenTypes: [...SEMANTIC_LEGEND.tokenTypes],
+          tokenModifiers: [...SEMANTIC_LEGEND.tokenModifiers],
         }),
         onDidChange: state.semanticTokensDidChange.event,
         provideDocumentSemanticTokens: async (model: any, _lastResultId: any, token: MonacoCancellationTokenLike) => {
@@ -174,14 +175,8 @@ export function createMonacoProviderRegistry(
           if (!fileId) {
             return { data: new Uint32Array() };
           }
-          // Package files: semantic tokens projected from the Index v5 resolution.
-          const indexed = (await indexSemanticTokens(fileId, SEMANTIC_TOKEN_LEGEND))
-            ?? (await workspaceSemanticTokens(fileId, String(model?.getValue?.() ?? ""), SEMANTIC_TOKEN_LEGEND));
-          if (indexed) {
-            traceRuntime("monaco", "semantic-tokens-index-v5", { fileId, tokens: indexed.length / 5 });
-            return { data: indexed };
-          }
-          return { data: new Uint32Array() };
+          // The file's current view (plan §3.11); the controller applies its dimming too.
+          return { data: await deps.fileViews.semanticTokensFor(fileId) };
         },
         releaseDocumentSemanticTokens: () => {},
       });
