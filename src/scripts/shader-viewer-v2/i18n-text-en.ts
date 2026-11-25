@@ -118,10 +118,10 @@ export const EN_TEXT = {
   "layout.highlightSettings.macros.toggle.aria": "Toggle macro {macro}",
   "layout.highlightSettings.sections.currentContext.title": "Current Shader Context",
   "layout.highlightSettings.sections.currentContext.description":
-    "Derived from the active .shader file, open dependent shader hosts, and known #include_with_pragmas helper keyword sources.",
-  "layout.highlightSettings.sections.currentContext.sources": "Source shader hosts ({count}): {files}",
+    "Keywords declared by #pragma in the passes that analyze the current file (every pass of a shader file, the host pass of a header) and not in the lists below.",
+  "layout.highlightSettings.sections.currentContext.sources": "Declared in ({count}): {files}",
   "layout.highlightSettings.sections.currentContext.empty":
-    "No open shader host context macros are available for the current file.",
+    "The current file's passes declare no keywords outside the lists below.",
   "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
   "layout.highlightSettings.sections.urpLighting.description":
     "Common URP lighting, shadow, forward/deferred, decal, and clustered-light keywords.",
@@ -133,7 +133,7 @@ export const EN_TEXT = {
     "Surface feature and pass-shaping keywords used by Lit/ComplexLit/Terrain style shader variants.",
   "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
   "layout.highlightSettings.sections.enginePlatform.description":
-    "Unity engine, graphics-platform, and render-pipeline control macros that often gate branch flow.",
+    "Keywords the engine and render pipeline enable: instancing, XR, fog, LOD, debug display. Platform defines (SHADER_API_* etc.) are not keywords; the analysis platform sets them.",
   "layout.highlightSettings.sections.savedCustom.title": "Saved Custom",
   "layout.highlightSettings.sections.savedCustom.description":
     "Directly added or imported custom macros that are not part of the built-in catalog.",
@@ -143,7 +143,7 @@ export const EN_TEXT = {
   "layout.highlightSettings.sections.savedCustom.addButton": "Add Macro",
   "layout.highlightSettings.sections.savedCustom.remove": "Remove",
   "layout.highlightSettings.macroDescription.currentContext":
-    "Context-derived external macro from the active shader host setup.",
+    "Keyword declared by the current file's passes.",
   "layout.highlightSettings.macroDescription.urpLighting": "Built-in URP lighting/shadow keyword.",
   "layout.highlightSettings.macroDescription.giProbe": "Built-in GI, probe, or screen-lighting keyword.",
   "layout.highlightSettings.macroDescription.materialSurface": "Built-in material or surface feature keyword.",
@@ -158,31 +158,31 @@ export const EN_TEXT = {
     "Inject no external macros at all, including the normal engine/platform baseline.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
   "layout.highlightSettings.presets.lit-default.description":
-    "Opaque-rich URP Lit baseline with cascaded main-light shadows, additional lights, and common material features enabled.",
+    "For the Lit ForwardLit pass: cascaded soft main-light shadows, per-pixel additional lights and shadows, GPU instancing, normal, metallic, occlusion and emission maps.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
   "layout.highlightSettings.presets.complexlit-default.description":
-    "Opaque-rich Lit baseline plus clear-coat and richer surface controls for ComplexLit-style materials.",
+    "For the ComplexLit ForwardLit pass: the Lit default plus clear coat (`_CLEARCOAT`).",
   "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
   "layout.highlightSettings.presets.terrain-lit-default.description":
-    "Opaque-rich Lit baseline plus terrain mask, lightmap, and per-pixel terrain-normal features.",
+    "For the TerrainLit ForwardLit pass: default lighting plus lightmaps, normal and mask maps, height blend, and per-pixel terrain normals.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
   "layout.highlightSettings.presets.lit-lightmapped.description":
-    "Lit baseline with baked lighting, mixed-light, and shadowmask keywords.",
+    "The Lit default plus baked lighting in Shadowmask mode: lightmap, directional lightmap, shadow mixing, shadowmask.",
   "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
   "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Lit baseline with forward-plus compatibility, clustered light loop, cookies, layers, and screen-space passes.",
+    "Forward+ rendering: the cluster light loop instead of the additional-lights keyword, plus light layers, cookies and SSAO.",
   "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + Deferred Decals",
   "layout.highlightSettings.presets.lit-deferred-decals.description":
-    "Lit baseline with GBuffer, DBuffer decal, and rendering-layer keywords.",
+    "For the Lit GBuffer pass (deferred): main-light shadows, material maps, octahedron normals, DBuffer decals (MRT3), rendering layers.",
   "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + Reflection Probes",
   "layout.highlightSettings.presets.lit-reflection-probes.description":
     "Lit baseline with reflection-probe blending, box projection, and probe rotation keywords.",
   "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS Instancing",
   "layout.highlightSettings.presets.lit-dots-instanced.description":
-    "Lit baseline with DOTS instancing keyword injection for ECS-oriented variants.",
+    "For Entities Graphics (BatchRendererGroup): DOTS instancing instead of GPU instancing.",
   "layout.highlightSettings.presets.lit-motion-vectors.label": "Lit + Motion Vectors",
   "layout.highlightSettings.presets.lit-motion-vectors.description":
-    "Lit baseline with LOD cross-fade and precomputed-velocity motion-vector keywords.",
+    "For the Lit MotionVectors pass: GPU instancing, LOD cross-fade, precomputed velocity.",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
     "Lit baseline with probe-volume lighting at L1.",

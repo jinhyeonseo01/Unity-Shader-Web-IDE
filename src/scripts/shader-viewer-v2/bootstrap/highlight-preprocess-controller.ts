@@ -1,3 +1,5 @@
+import { toggleKeyword } from "../../../analysis-core/profile/keyword-selection";
+import { indexKeywordCatalog } from "./index-v5-bridge";
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
   HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
@@ -155,9 +157,8 @@ export function createHighlightPreprocessController(
   }
 
   async function toggleHighlightMacro(macroName: string): Promise<void> {
-    const next = new Set(state.highlightEnabledMacros);
-    if (next.has(macroName)) next.delete(macroName);
-    else next.add(macroName);
+    // One option per keyword group: enabling a keyword turns off the others.
+    const next = toggleKeyword(state.highlightEnabledMacros, macroName, await indexKeywordCatalog());
     try {
       await analysis.commitHighlightMacroSelection(next);
     } catch (error) {

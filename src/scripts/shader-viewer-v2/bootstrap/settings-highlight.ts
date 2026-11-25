@@ -13,9 +13,12 @@ import {
   detectHighlightMacroPresetId,
   HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION,
   HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY,
+  getHighlightPresetDescriptor,
   isBuiltInHighlightMacro,
+  LEGACY_NON_KEYWORD_MACROS,
   normalizeMacroTokenList,
   resolveHighlightPresetMacros,
+  type HighlightMacroPresetId,
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
 import { parseCollapsedDataset } from "../state/ui-state";
@@ -38,20 +41,35 @@ export function readStoredHighlightMacroSettings(): StoredHighlightMacroSettings
       return createDefaultHighlightMacroSettings();
     }
     const parsed = JSON.parse(raw) as Partial<PersistedHighlightMacroSettings> | null;
-    const enabledMacros = normalizeHighlightMacroSet(parsed?.enabledMacros || []);
+    const schemaVersion = Number(parsed?.schemaVersion || 0);
+    // Schema 2 presets carried platform defines and conflicting options of one
+    // keyword group: a stored preset takes its current definition, and names
+    // that are not keywords are dropped.
+    if (schemaVersion > 0 && schemaVersion < 3) {
+      const storedPresetId = String(parsed?.selectedPresetId || "") as HighlightMacroPresetId;
+      if (storedPresetId === "default-engine") return createDefaultHighlightMacroSettings();
+      const stored = getHighlightPresetDescriptor(storedPresetId);
+      if (stored) {
+        return {
+          presetId: stored.presetId,
+          enabledMacros: new Set(resolveHighlightPresetMacros(stored.presetId)),
+          savedCustomMacros: new Set(normalizeMacroTokenList(parsed?.savedCustomMacros || [])
+            .filter((name) => !isBuiltInHighlightMacro(name) && !LEGACY_NON_KEYWORD_MACROS.has(name))),
+        };
+      }
+    }
+    const isKeyword = (name: unknown) => !LEGACY_NON_KEYWORD_MACROS.has(String(name));
+    const enabledMacros = normalizeHighlightMacroSet((parsed?.enabledMacros || []).filter(isKeyword));
     const savedCustomMacros = normalizeMacroTokenList([
-      ...(parsed?.savedCustomMacros || []),
+      ...(parsed?.savedCustomMacros || []).filter(isKeyword),
       ...enabledMacros,
     ]);
-    const schemaVersion = Number(parsed?.schemaVersion || 0);
     const detectedPresetId = detectHighlightMacroPresetId(enabledMacros);
     const shouldMigrateLegacyEmptyState = schemaVersion > 0
       && schemaVersion < HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION
       && enabledMacros.size === 0
       && savedCustomMacros.length === 0;
-    const shouldPromoteRemovedDefaultPreset = detectedPresetId === "default-engine"
-      && savedCustomMacros.length === 0;
-    if (shouldMigrateLegacyEmptyState || shouldPromoteRemovedDefaultPreset) {
+    if (shouldMigrateLegacyEmptyState) {
       return createDefaultHighlightMacroSettings();
     }
     return {

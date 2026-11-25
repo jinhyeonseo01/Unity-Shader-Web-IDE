@@ -1,5 +1,7 @@
 export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-viewer-v2.highlight.externalMacros.v1";
-export const HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION = 2;
+// 3: keyword lists hold `#pragma` keywords only (platform defines removed),
+// presets select one option per keyword group.
+export const HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION = 3;
 export const HIGHLIGHT_MACRO_EXPORT_FILE_NAME = "shader-viewer-v2-highlight-macros.json";
 export const DEFAULT_HIGHLIGHT_MACRO_PRESET_ID = "lit-default";
 
@@ -35,6 +37,9 @@ export type HighlightMacroPresetId =
 export type HighlightMacroPresetDescriptor = {
   presetId: Exclude<HighlightMacroPresetId, "custom">;
   macroNames: readonly string[];
+  // The pass this preset describes: every keyword is declared there, at most
+  // one per keyword group (`pnpm check:keywords`).
+  target: { shader: string; pass: string } | null;
 };
 
 export type HighlightMacroHelperDescriptor = {
@@ -55,6 +60,7 @@ const LEGACY_HIGHLIGHT_MACRO_ALIASES = new Map<string, string>([
   ["UNITY_DOTS_INSTANCING_ENABLED", "DOTS_INSTANCING_ON"],
   ["UNITY_STEREO_INSTANCING_ENABLED", "STEREO_INSTANCING_ON"],
   ["UNITY_STEREO_MULTIVIEW_ENABLED", "STEREO_MULTIVIEW_ON"],
+  ["_FORWARD_PLUS", "_CLUSTER_LIGHT_LOOP"], // URP 17: ForwardPlusKeyword.deprecated.hlsl
 ]);
 
 export const HIGHLIGHT_MACRO_SECTION_ORDER = [
@@ -66,6 +72,11 @@ export const HIGHLIGHT_MACRO_SECTION_ORDER = [
   "saved-custom",
 ] as const satisfies readonly HighlightMacroSectionId[];
 
+// Curated keyword lists (the settings sections). Keywords only: every name is
+// declared by a `#pragma multi_compile*/shader_feature*` in the packages
+// (`pnpm check:keywords`); platform defines such as SHADER_API_* are set by the
+// analysis platform, not here. Keywords of the current file outside these
+// lists appear in the "current context" section.
 export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
   {
     groupId: "urp-lighting",
@@ -82,16 +93,13 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_SHADOWS_SOFT_HIGH",
       "_LIGHT_LAYERS",
       "_LIGHT_COOKIES",
-      "_FORWARD_PLUS",
       "_CLUSTER_LIGHT_LOOP",
       "_CASTING_PUNCTUAL_LIGHT_SHADOW",
       "_DBUFFER_MRT1",
       "_DBUFFER_MRT2",
       "_DBUFFER_MRT3",
-      "_DECAL_NORMAL_BLEND_LOW",
-      "_DECAL_NORMAL_BLEND_MEDIUM",
-      "_DECAL_NORMAL_BLEND_HIGH",
-      "_DECAL_LAYERS",
+      "_SCREEN_SPACE_REFLECTION",
+      "_WRITE_SMOOTHNESS",
     ],
   },
   {
@@ -133,46 +141,47 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_SPECULAR_SETUP",
       "_SPECULARHIGHLIGHTS_OFF",
       "_ENVIRONMENTREFLECTIONS_OFF",
+      "_SCREENSPACEREFLECTIONS_OFF",
+      "_SCREENSPACEREFLECTIONSCONTRIBUTETRANSPARENT_OFF",
       "_RECEIVE_SHADOWS_OFF",
       "_DETAIL_MULX2",
       "_DETAIL_SCALED",
       "_SPECGLOSSMAP",
+      "_SPECULAR_COLOR",
+      "_GLOSSINESS_FROM_BASE_ALPHA",
       "_CLEARCOAT",
       "_CLEARCOATMAP",
       "_GBUFFER_NORMALS_OCT",
       "_MASKMAP",
       "_RENDER_PASS_ENABLED",
       "_ADD_PRECOMPUTED_VELOCITY",
+      "_ENABLE_ALPHA_OUTPUT",
       "_TERRAIN_BLEND_HEIGHT",
       "_TERRAIN_INSTANCED_PERPIXEL_NORMAL",
+      "_SOFTPARTICLES_ON",
+      "_FADING_ON",
+      "_DISTORTION_ON",
+      "_FLIPBOOKBLENDING_ON",
+      "_COLOROVERLAY_ON",
+      "_COLORCOLOR_ON",
+      "_COLORADDSUBDIFF_ON",
     ],
   },
   {
     groupId: "engine-platform",
     macroNames: [
       "INSTANCING_ON",
-      "PROCEDURAL_INSTANCING_ON",
       "DOTS_INSTANCING_ON",
       "STEREO_INSTANCING_ON",
       "STEREO_MULTIVIEW_ON",
-      "UNITY_SINGLE_PASS_STEREO",
-      "UNITY_COLORSPACE_GAMMA",
-      "UNITY_UV_STARTS_AT_TOP",
-      "UNITY_REVERSED_Z",
-      "SHADER_API_D3D11",
-      "SHADER_API_GLES30",
-      "SHADER_API_GLES3",
-      "SHADER_API_GLCORE",
-      "SHADER_API_MOBILE",
-      "SHADER_API_VULKAN",
-      "SHADER_API_METAL",
-      "SHADER_API_WEBGPU",
-      "SHADER_API_SWITCH",
-      "SHADER_API_SWITCH2",
+      "FOG_LINEAR",
+      "FOG_EXP",
+      "FOG_EXP2",
+      "LOD_FADE_CROSSFADE",
+      "APPLICATION_SPACE_WARP_MOTION_TRANSPARENT",
       "_WRITE_RENDERING_LAYERS",
       "DEBUG_DISPLAY",
       "EDITOR_VISUALIZATION",
-      "LOD_FADE_CROSSFADE",
     ],
   },
 ] as const satisfies ReadonlyArray<{
@@ -230,99 +239,111 @@ export const HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS = [
 
 export const HIGHLIGHT_BUILTIN_MACRO_NAMES = HIGHLIGHT_BUILTIN_MACRO_GROUPS.flatMap((group) => [...group.macroNames]);
 
-const ENGINE_DEFAULT_MACROS = [
-  "SHADER_API_D3D11",
-  "UNITY_UV_STARTS_AT_TOP",
-  "UNITY_REVERSED_Z",
-] as const;
+// Names stored by schema 2 that are not keywords (platform defines) or are not
+// declared by any package shader; dropped when old settings are read.
+export const LEGACY_NON_KEYWORD_MACROS: ReadonlySet<string> = new Set([
+  "SHADER_API_D3D11", "SHADER_API_GLES30", "SHADER_API_GLES3", "SHADER_API_GLCORE", "SHADER_API_MOBILE",
+  "SHADER_API_VULKAN", "SHADER_API_METAL", "SHADER_API_WEBGPU", "SHADER_API_SWITCH", "SHADER_API_SWITCH2",
+  "UNITY_UV_STARTS_AT_TOP", "UNITY_REVERSED_Z", "UNITY_COLORSPACE_GAMMA", "UNITY_SINGLE_PASS_STEREO",
+  "PROCEDURAL_INSTANCING_ON", "_DECAL_NORMAL_BLEND_LOW", "_DECAL_NORMAL_BLEND_MEDIUM", "_DECAL_NORMAL_BLEND_HIGH",
+  "_DECAL_LAYERS",
+]);
 
-const LIT_DEFAULT_MACROS = [
-  ...ENGINE_DEFAULT_MACROS,
+const LIT_SHADER = "<URP>/Shaders/Lit.shader";
+
+// A typical forward scene: cascaded soft main-light shadows, per-pixel
+// additional lights with shadows, GPU instancing.
+const FORWARD_SCENE_MACROS = [
   "INSTANCING_ON",
   "_MAIN_LIGHT_SHADOWS_CASCADE",
   "_SHADOWS_SOFT",
   "_ADDITIONAL_LIGHTS",
   "_ADDITIONAL_LIGHT_SHADOWS",
+] as const;
+
+// A Lit material with its common maps.
+const LIT_MATERIAL_MACROS = [
   "_NORMALMAP",
   "_EMISSION",
   "_METALLICSPECGLOSSMAP",
-  "_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A",
   "_OCCLUSIONMAP",
-  "_DETAIL_MULX2",
 ] as const;
+
+const LIT_DEFAULT_MACROS = [...FORWARD_SCENE_MACROS, ...LIT_MATERIAL_MACROS] as const;
+const without = (names: readonly string[], ...removed: string[]) => names.filter((name) => !removed.includes(name));
 
 export const HIGHLIGHT_MACRO_PRESETS = [
   {
+    // Schema 2 preset (platform defines only); kept so that old settings map to it.
     presetId: "default-engine",
-    macroNames: [...ENGINE_DEFAULT_MACROS],
+    macroNames: [],
+    target: null,
   },
   {
     presetId: "baseline-none",
     macroNames: [],
+    target: null,
   },
   {
     presetId: "lit-default",
     macroNames: [...LIT_DEFAULT_MACROS],
+    target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
     presetId: "complexlit-default",
-    macroNames: [
-      ...LIT_DEFAULT_MACROS,
-      "_CLEARCOAT",
-      "_CLEARCOATMAP",
-      "_METALLICSPECGLOSSMAP",
-      "_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A",
-      "_OCCLUSIONMAP",
-    ],
+    macroNames: [...LIT_DEFAULT_MACROS, "_CLEARCOAT"],
+    target: { shader: "<URP>/Shaders/ComplexLit.shader", pass: "ForwardLit" },
   },
   {
     presetId: "terrain-lit-default",
     macroNames: [
-      ...LIT_DEFAULT_MACROS,
+      ...FORWARD_SCENE_MACROS,
       "LIGHTMAP_ON",
       "DIRLIGHTMAP_COMBINED",
-      "DYNAMICLIGHTMAP_ON",
       "_NORMALMAP",
       "_MASKMAP",
       "_TERRAIN_BLEND_HEIGHT",
       "_TERRAIN_INSTANCED_PERPIXEL_NORMAL",
     ],
+    target: { shader: "<URP>/Shaders/Terrain/TerrainLit.shader", pass: "ForwardLit" },
   },
   {
+    // Baked lighting in Shadowmask mode.
     presetId: "lit-lightmapped",
     macroNames: [
       ...LIT_DEFAULT_MACROS,
       "LIGHTMAP_ON",
       "DIRLIGHTMAP_COMBINED",
-      "DYNAMICLIGHTMAP_ON",
       "LIGHTMAP_SHADOW_MIXING",
       "SHADOWS_SHADOWMASK",
     ],
+    target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
+    // Forward+: the cluster light loop replaces _ADDITIONAL_LIGHTS.
     presetId: "lit-forwardplus",
     macroNames: [
-      ...LIT_DEFAULT_MACROS,
-      "_FORWARD_PLUS",
+      ...without(LIT_DEFAULT_MACROS, "_ADDITIONAL_LIGHTS"),
       "_CLUSTER_LIGHT_LOOP",
       "_LIGHT_LAYERS",
       "_LIGHT_COOKIES",
       "_SCREEN_SPACE_OCCLUSION",
-      "_SCREEN_SPACE_IRRADIANCE",
     ],
+    target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
+    // Deferred GBuffer pass with DBuffer decals (normal, albedo and MAOS).
     presetId: "lit-deferred-decals",
     macroNames: [
-      ...LIT_DEFAULT_MACROS,
+      "INSTANCING_ON",
+      "_MAIN_LIGHT_SHADOWS_CASCADE",
+      "_SHADOWS_SOFT",
+      ...LIT_MATERIAL_MACROS,
       "_GBUFFER_NORMALS_OCT",
-      "_DBUFFER_MRT1",
-      "_DBUFFER_MRT2",
       "_DBUFFER_MRT3",
-      "_DECAL_NORMAL_BLEND_HIGH",
-      "_DECAL_LAYERS",
       "_WRITE_RENDERING_LAYERS",
     ],
+    target: { shader: LIT_SHADER, pass: "GBuffer" },
   },
   {
     presetId: "lit-reflection-probes",
@@ -333,35 +354,32 @@ export const HIGHLIGHT_MACRO_PRESETS = [
       "_REFLECTION_PROBE_ATLAS",
       "REFLECTION_PROBE_ROTATION",
     ],
+    target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
+    // Entities Graphics / BatchRendererGroup: DOTS instancing instead of GPU instancing.
     presetId: "lit-dots-instanced",
-    macroNames: [
-      ...LIT_DEFAULT_MACROS,
-      "DOTS_INSTANCING_ON",
-    ],
+    macroNames: [...without(LIT_DEFAULT_MACROS, "INSTANCING_ON"), "DOTS_INSTANCING_ON"],
+    target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
     presetId: "lit-motion-vectors",
     macroNames: [
-      ...LIT_DEFAULT_MACROS,
+      "INSTANCING_ON",
       "LOD_FADE_CROSSFADE",
       "_ADD_PRECOMPUTED_VELOCITY",
     ],
+    target: { shader: LIT_SHADER, pass: "MotionVectors" },
   },
   {
     presetId: "lit-probe-volumes-l1",
-    macroNames: [
-      ...LIT_DEFAULT_MACROS,
-      "PROBE_VOLUMES_L1",
-    ],
+    macroNames: [...LIT_DEFAULT_MACROS, "PROBE_VOLUMES_L1"],
+    target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
     presetId: "lit-probe-volumes-l2",
-    macroNames: [
-      ...LIT_DEFAULT_MACROS,
-      "PROBE_VOLUMES_L2",
-    ],
+    macroNames: [...LIT_DEFAULT_MACROS, "PROBE_VOLUMES_L2"],
+    target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
 ] as const satisfies readonly HighlightMacroPresetDescriptor[];
 
@@ -436,6 +454,7 @@ export function resolveHighlightPresetMacros(presetId: HighlightMacroPresetId): 
 export function detectHighlightMacroPresetId(values: Iterable<unknown> | null | undefined): HighlightMacroPresetId {
   const key = normalizeMacroTokenList(values).join("\u0000");
   for (const preset of HIGHLIGHT_MACRO_PRESETS) {
+    if (preset.presetId === "default-engine") continue; // legacy id, same set as baseline-none
     if (presetKeyById.get(preset.presetId) === key) {
       return preset.presetId;
     }

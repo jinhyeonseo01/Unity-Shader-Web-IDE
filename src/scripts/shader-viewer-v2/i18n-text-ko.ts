@@ -120,10 +120,10 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.toggle.aria": "매크로 {macro} 토글",
   "layout.highlightSettings.sections.currentContext.title": "현재 셰이더 컨텍스트",
   "layout.highlightSettings.sections.currentContext.description":
-    "활성 .shader 파일, 현재 열려 있는 dependent shader host, 그리고 알려진 #include_with_pragmas helper 키워드 소스에서 파생된 매크로입니다.",
-  "layout.highlightSettings.sections.currentContext.sources": "소스 shader host ({count}개): {files}",
+    "현재 파일을 분석하는 Pass(셰이더 파일은 모든 Pass, 헤더는 호스트 Pass)가 #pragma로 선언한 키워드 중 아래 목록에 없는 것입니다.",
+  "layout.highlightSettings.sections.currentContext.sources": "선언한 파일 ({count}개): {files}",
   "layout.highlightSettings.sections.currentContext.empty":
-    "현재 파일에 대해 열려 있는 shader host 컨텍스트 매크로가 없습니다.",
+    "현재 파일의 Pass가 선언한 키워드 중 아래 목록에 없는 것이 없습니다.",
   "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
   "layout.highlightSettings.sections.urpLighting.description":
     "대표적인 URP 조명, 그림자, forward/deferred, decal, clustered-light 키워드입니다.",
@@ -135,7 +135,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "Lit/ComplexLit/Terrain 계열 변형에서 자주 쓰는 surface feature 및 pass-shaping 키워드입니다.",
   "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
   "layout.highlightSettings.sections.enginePlatform.description":
-    "branch 흐름을 자주 바꾸는 Unity 엔진, 플랫폼, 렌더 파이프라인 제어 매크로입니다.",
+    "인스턴싱, XR, 포그, LOD, 디버그 표시처럼 엔진과 렌더 파이프라인이 켜는 키워드입니다. 플랫폼 define(SHADER_API_* 등)은 키워드가 아니라 분석 플랫폼이 정합니다.",
   "layout.highlightSettings.sections.savedCustom.title": "저장된 사용자 정의",
   "layout.highlightSettings.sections.savedCustom.description":
     "직접 추가했거나 import한 사용자 정의 매크로로, 내장 catalog에는 없는 항목입니다.",
@@ -145,7 +145,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.sections.savedCustom.addButton": "매크로 추가",
   "layout.highlightSettings.sections.savedCustom.remove": "제거",
   "layout.highlightSettings.macroDescription.currentContext":
-    "현재 shader host 설정에서 파생된 컨텍스트 매크로입니다.",
+    "현재 파일의 Pass가 선언한 키워드입니다.",
   "layout.highlightSettings.macroDescription.urpLighting": "내장 URP lighting/shadow 키워드입니다.",
   "layout.highlightSettings.macroDescription.giProbe": "내장 GI, probe, screen-lighting 키워드입니다.",
   "layout.highlightSettings.macroDescription.materialSurface": "내장 material/surface feature 키워드입니다.",
@@ -160,31 +160,31 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "일반적인 엔진/플랫폼 baseline까지 포함해 외부 매크로를 전혀 주입하지 않습니다.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
   "layout.highlightSettings.presets.lit-default.description":
-    "cascaded 주광 그림자, 추가광, 그리고 대표적인 머티리얼 기능까지 켠 불투명 URP Lit baseline입니다.",
+    "Lit ForwardLit Pass 기준. cascade 소프트 주광 그림자, 픽셀 추가광과 그림자, GPU 인스턴싱, 노멀·메탈릭·오클루전·이미션 맵을 켭니다.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
   "layout.highlightSettings.presets.complexlit-default.description":
-    "불투명 Lit baseline 위에 clear-coat와 더 풍부한 표면 제어를 더한 ComplexLit 계열 프리셋입니다.",
+    "ComplexLit ForwardLit Pass 기준. Lit 기본에 clear coat(`_CLEARCOAT`)를 더합니다.",
   "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
   "layout.highlightSettings.presets.terrain-lit-default.description":
-    "불투명 Lit baseline 위에 terrain mask, lightmap, per-pixel terrain normal 기능을 더합니다.",
+    "TerrainLit ForwardLit Pass 기준. 기본 조명에 lightmap, 노멀·마스크 맵, 높이 블렌드, 픽셀 단위 terrain 노멀을 켭니다.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
   "layout.highlightSettings.presets.lit-lightmapped.description":
-    "Lit baseline에 baked lighting, mixed light, shadowmask 키워드를 더합니다.",
+    "Lit 기본에 baked lighting(Shadowmask 모드)을 더합니다: lightmap, directional lightmap, shadow mixing, shadowmask.",
   "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
   "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Lit baseline에 forward-plus 호환, clustered light loop, cookies, layers, screen-space pass를 더합니다.",
+    "Forward+ 렌더링. 추가광 키워드 대신 cluster light loop를 쓰고 light layers, cookies, SSAO를 켭니다.",
   "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + Deferred Decals",
   "layout.highlightSettings.presets.lit-deferred-decals.description":
-    "Lit baseline에 GBuffer, DBuffer decal, rendering layer 키워드를 더합니다.",
+    "Lit GBuffer Pass(디퍼드) 기준. 주광 그림자, 머티리얼 맵, octahedron 노멀, DBuffer 데칼(MRT3), rendering layers를 켭니다.",
   "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + Reflection Probes",
   "layout.highlightSettings.presets.lit-reflection-probes.description":
     "Lit baseline에 reflection probe blending, box projection, probe rotation 키워드를 더합니다.",
   "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS Instancing",
   "layout.highlightSettings.presets.lit-dots-instanced.description":
-    "Lit baseline에 ECS 계열 variant용 DOTS instancing 키워드를 더합니다.",
+    "Entities Graphics(BatchRendererGroup)용. GPU 인스턴싱 대신 DOTS 인스턴싱을 켭니다.",
   "layout.highlightSettings.presets.lit-motion-vectors.label": "Lit + Motion Vectors",
   "layout.highlightSettings.presets.lit-motion-vectors.description":
-    "Lit baseline에 LOD cross-fade와 precomputed velocity motion-vector 키워드를 더합니다.",
+    "Lit MotionVectors Pass 기준. GPU 인스턴싱, LOD cross-fade, precomputed velocity를 켭니다.",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
     "Lit baseline에 probe volume L1 조명을 더합니다.",

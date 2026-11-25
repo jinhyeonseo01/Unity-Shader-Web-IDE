@@ -631,9 +631,11 @@ function testLitPresetContract(): void {
   assert(litPreset.has("_NORMALMAP"), "lit-default must enable _NORMALMAP");
   assert(litPreset.has("_EMISSION"), "lit-default must enable _EMISSION");
   assert(litPreset.has("_METALLICSPECGLOSSMAP"), "lit-default must enable _METALLICSPECGLOSSMAP");
-  assert(litPreset.has("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A"), "lit-default must enable smoothness texture flag");
   assert(litPreset.has("_OCCLUSIONMAP"), "lit-default must enable _OCCLUSIONMAP");
-  assert(litPreset.has("_DETAIL_MULX2"), "lit-default must enable _DETAIL_MULX2");
+  // Schema 3: optional material features (smoothness from albedo alpha, detail maps) are off.
+  assert(!litPreset.has("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A"), "lit-default must keep smoothness in the metallic map");
+  assert(!litPreset.has("_DETAIL_MULX2"), "lit-default must not enable detail maps");
+  assert(!litPreset.has("SHADER_API_D3D11"), "presets hold keywords only (no platform defines)");
   assert(!litPreset.has("UNITY_INSTANCING_ENABLED"), "lit-default must not expose the derived UNITY_INSTANCING_ENABLED alias");
   assert(!litPreset.has("_RECEIVE_SHADOWS_OFF"), "lit-default must not enable _RECEIVE_SHADOWS_OFF");
   assert(!litPreset.has("_SURFACE_TYPE_TRANSPARENT"), "lit-default must not enable transparent surface");
@@ -651,7 +653,9 @@ function testLegacyExternalMacroAliasNormalization(): void {
     "UNITY_DOTS_INSTANCING_ENABLED",
     "UNITY_STEREO_INSTANCING_ENABLED",
     "UNITY_STEREO_MULTIVIEW_ENABLED",
+    "_FORWARD_PLUS",
   ]));
+  assert(normalized.has("_CLUSTER_LIGHT_LOOP"), "legacy _FORWARD_PLUS must normalize to _CLUSTER_LIGHT_LOOP");
   assert(normalized.has("INSTANCING_ON"), "legacy UNITY_INSTANCING_ENABLED must normalize to INSTANCING_ON");
   assert(normalized.has("PROCEDURAL_INSTANCING_ON"), "legacy UNITY_PROCEDURAL_INSTANCING_ENABLED must normalize to PROCEDURAL_INSTANCING_ON");
   assert(normalized.has("DOTS_INSTANCING_ON"), "legacy UNITY_DOTS_INSTANCING_ENABLED must normalize to DOTS_INSTANCING_ON");

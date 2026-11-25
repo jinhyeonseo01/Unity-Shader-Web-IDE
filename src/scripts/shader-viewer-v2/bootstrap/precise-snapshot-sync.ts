@@ -1,3 +1,4 @@
+import { keywordContext } from "./index-v5-bridge";
 import type {
   LSHighlightAnalysisProgressPayload,
   LSDocumentSnapshot,
@@ -154,13 +155,18 @@ export function createPreciseSnapshotSyncController(
       return;
     }
     try {
-      await deps.flushPendingDocumentUpdate(state, currentFileId);
-      const catalog = await state.lsClient.request("getMacroControlCatalog", { fileId: currentFileId }, {
-        requestKey: "highlight-macro-catalog",
-        dropStale: true,
-      });
+      // Keywords declared by the file's units, from the new analysis core.
+      const model = getLiveModelForFile(state, currentFileId);
+      const catalog = await keywordContext(currentFileId, String(model?.getValue?.() ?? ""));
+      if (state.documentState.currentFileId !== currentFileId) return;
+      if (!catalog) {
+        state.highlightContextMacros = [];
+        state.highlightContextSourceFileIds = [];
+        deps.syncUi();
+        return;
+      }
       state.highlightContextMacros = normalizeMacroTokenList(
-        catalog.contextMacros.filter((name) => !isBuiltInHighlightMacro(name)),
+        catalog.keywords.filter((name) => !isBuiltInHighlightMacro(name)),
       );
       state.highlightContextSourceFileIds = [...catalog.sourceFileIds];
       rememberSavedCustomHighlightMacros(
@@ -170,7 +176,7 @@ export function createPreciseSnapshotSyncController(
       deps.syncUi();
     } catch (error) {
       if (deps.isLsRequestCancelledError(error)) return;
-      console.warn("[shader-viewer-v2] getMacroControlCatalog failed", { fileId: currentFileId, error });
+      console.warn("[shader-viewer-v2] keyword context failed", { fileId: currentFileId, error });
     }
   }
 

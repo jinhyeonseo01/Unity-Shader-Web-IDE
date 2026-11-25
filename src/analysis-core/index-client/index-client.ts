@@ -4,6 +4,7 @@
 // caller supplies `fetchJson` (fetch() in the browser, fs in Node).
 
 import { declaringFileOf, unitKey, xrefChunkOf, xrefChunkPath } from "./chunk";
+import type { KeywordCatalogRow } from "../profile/keyword-selection";
 import { encodeSemanticTokens, semanticTokensFromIndexUnit, symbolKindFromId, type IndexUnit } from "../services/semantic-tokens";
 
 export type Position1 = { line: number; col: number }; // 1-based
@@ -33,11 +34,18 @@ export class IndexClient {
   private readonly fetchJson: (relPath: string) => Promise<unknown>;
   private manifestPromise: Promise<Manifest> | null = null;
   private searchPromise: Promise<Array<[string, string, number, number, number, string]>> | null = null;
+  private keywordsPromise: Promise<KeywordCatalogRow[]> | null = null;
   private readonly units = new Map<string, Promise<UnitFile | null>>();
   private readonly chunks = new Map<number, Promise<Record<string, Array<[number, number, number, number]>>>>();
 
   constructor(fetchJson: (relPath: string) => Promise<unknown>) {
     this.fetchJson = fetchJson;
+  }
+
+  // Declared keywords: [name, directives, shaderCount, exclusive keywords].
+  keywordRows(): Promise<KeywordCatalogRow[]> {
+    this.keywordsPromise ??= (this.fetchJson("keywords.json") as Promise<{ keywords?: KeywordCatalogRow[] }>).then((j) => j.keywords ?? []);
+    return this.keywordsPromise;
   }
 
   // Symbol search rows: [name, kind, fileIndex (manifest order), line, col, detail].

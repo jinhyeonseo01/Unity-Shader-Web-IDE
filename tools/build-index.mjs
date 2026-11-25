@@ -7,6 +7,10 @@
 //                              occurrences, inactive ranges, analysis context
 //   <out>/xref/<nn>.json       symbolId -> [fileIndex, line, col, role][] (32 chunks)
 //   <out>/search.json          { rows: [name, kind, fileIndex, line, col, detail] } (non-local symbols)
+//   <out>/keywords.json        { keywords: [name, directives[], shaderCount, exclusive[]][] }
+//                              keywords declared by `#pragma multi_compile*/shader_feature*/dynamic_branch*`
+//                              in any pass. `exclusive`: keywords sharing a group with it (one at a time),
+//                              unless some pass declares the two in separate groups
 //
 // Analysis context per file: .shader -> its own pass units; header -> its
 // default host pass (host bridge); header without host -> standalone;
@@ -33,6 +37,7 @@ const { defaultHost } = await core("unit/host-bridge.ts");
 const { UnitServices } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
 const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath } = await core("index-client/chunk.ts");
+const { parseKeywordGroups } = await core("profile/build-profile.ts");
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
 const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipelines.universal").version;
@@ -70,6 +75,7 @@ const started = Date.now();
 // ---- pass 1: which pass units include which files (preprocess only) ----
 const passList = []; // { key, shaderFileId, structure, host }
 const hostIndex = new Map();
+const keywordInfo = new Map(); // keyword -> { directives: Set, shaders: Set, sameGroup: Set, separate: Set }
 for (const shaderFileId of fileIds.filter((id) => id.endsWith(".shader"))) {
   const file = load(shaderFileId);
   const structure = scanShaderStructure(file);
@@ -78,6 +84,19 @@ for (const shaderFileId of fileIds.filter((id) => id.endsWith(".shader"))) {
       if (!pass.program) continue;
       const unit = preprocessUnityPass({ file, structure, subShaderIndex: sub.index, passIndex: pass.index, platform: "d3d", stage: "fragment", keywords: [], resolveInclude, loadFile: load });
       if (!unit) continue;
+      const groupsOfPass = parseKeywordGroups(unit.result.pragmas).map((g) => ({ directive: g.directive, options: g.options.filter((o) => o !== "_") }));
+      for (const group of groupsOfPass) {
+        for (const option of group.options) {
+          const info = keywordInfo.get(option) ?? { directives: new Set(), shaders: new Set(), sameGroup: new Set(), separate: new Set() };
+          info.directives.add(group.directive);
+          info.shaders.add(shaderFileId);
+          for (const other of group.options) if (other !== option) info.sameGroup.add(other);
+          for (const otherGroup of groupsOfPass) {
+            if (otherGroup !== group) for (const other of otherGroup.options) if (other !== option) info.separate.add(other);
+          }
+          keywordInfo.set(option, info);
+        }
+      }
       const files = [...unit.result.files.keys()].filter((id) => fileIndex.has(id) && id !== shaderFileId);
       const host = { shaderFileId, subShaderIndex: sub.index, passIndex: pass.index, passName: pass.name, fileCount: files.length };
       passList.push({ key: `${shaderFileId}#s${sub.index}p${pass.index}`, shaderFileId, structure, host });
@@ -259,6 +278,14 @@ for (const id of [...xref.keys()].sort()) {
 chunks.forEach((chunk, n) => write(xrefChunkPath(n), chunk));
 searchRows.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0) || x[2] - y[2] || x[3] - y[3] || x[4] - y[4]);
 write("search.json", { schema: 5, rows: searchRows });
+write("keywords.json", {
+  schema: 5,
+  keywords: [...keywordInfo.keys()].sort().map((name) => {
+    const info = keywordInfo.get(name);
+    const exclusive = [...info.sameGroup].filter((other) => !info.separate.has(other)).sort();
+    return [name, [...info.directives].sort(), info.shaders.size, exclusive];
+  }),
+});
 write("manifest.json", {
   schema: 5,
   packages: source.packages.map((p) => ({ name: p.name, version: p.version, sha1: p.sha1 })),

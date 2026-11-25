@@ -4,6 +4,7 @@
 // answer, callers fall back to the existing v2 worker path.
 
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
+import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 
@@ -245,6 +246,21 @@ export async function indexIncludeGraph(): Promise<ViewerV2Manifest["includeGrap
 const SEARCH_KIND: Record<string, ViewerV2SymbolKind> = { ...OUTLINE_KIND, field: "field" };
 const SEARCH_DOMAIN: Record<string, string> = { macro: "macro", struct: "type", typedef: "type" };
 
+let keywordCatalogPromise: Promise<KeywordCatalog | null> | null = null;
+/** Keywords declared in the packages, with the keywords each is exclusive with (null: no index). */
+export function indexKeywordCatalog(): Promise<KeywordCatalog | null> {
+  keywordCatalogPromise ??= (async () => {
+    const client = await getClient();
+    if (!client) return null;
+    try {
+      return createKeywordCatalog(await client.keywordRows());
+    } catch {
+      return null;
+    }
+  })();
+  return keywordCatalogPromise;
+}
+
 export async function indexSearchEntries(): Promise<ViewerV2IndexSymbolEntry[] | null> {
   const client = await getClient();
   if (!client) return null;
@@ -357,6 +373,12 @@ export async function workspaceInactiveRanges(fileId: string, text: string): Pro
 export async function packageInactiveRanges(fileId: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
   if (!isIndexedPackageFile(fileId)) return null;
   return requestWorkspace("packageInactive", fileId, "", 1, 1);
+}
+
+/** Keywords declared by the file's units and the files declaring them (package or workspace file). */
+export async function keywordContext(fileId: string, text: string): Promise<{ keywords: string[]; sourceFileIds: string[] } | null> {
+  if (!isIndexedPackageFile(fileId) && !isWorkspaceAnalyzableFile(fileId)) return null;
+  return requestWorkspace("keywordContext", fileId, text, 1, 1);
 }
 
 export async function workspaceOutline(fileId: string, text: string): Promise<ViewerV2OutlineItem[] | null> {

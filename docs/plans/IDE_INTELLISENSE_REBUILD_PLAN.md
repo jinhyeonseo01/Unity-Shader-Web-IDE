@@ -820,10 +820,14 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 참조 찾기는 색인 그대로다(파일 전체 교차 참조라 프로파일별 색인이 필요하다. 다중 프로파일 항목과 함께 다룬다)
 - [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합(Phase 4에서 넘어옴)
   - 측정(2026-11-25): 분석 단위 299개, 단독 토글 1,905개(단위당 최대 61), 서로 다른 키워드 180개, 분석 1회 약 37ms. 전부 분석하면 약 70초가 늘어 생성 5분 예산 안이다. 키워드가 180개라 마스크는 32비트 정수가 아니라 비트 문자열이 필요하다
-- [ ] 키워드 목록·프리셋 점검과 구조 개선(2026-11-25 요청)
+- [x] 키워드 목록·프리셋 점검과 구조 개선(2026-11-25 요청) — 결과: `docs/reviews/keyword-presets-2026-11-25.md`
   - 목록 범위: 유니티 설정에 필요한 키워드가 전부 있는지 확인한다. 기준은 패키지의 `#pragma multi_compile*`·`shader_feature*`가 선언한 키워드다. 목록에만 있고 선언되지 않은 이름(플랫폼 define `SHADER_API_*`·`UNITY_REVERSED_Z` 등)은 키워드와 구분한다
   - 프리셋 묶음: 각 프리셋이 대상 셰이더·Pass의 키워드 그룹과 맞는지 확인한다. 한 그룹에서 선택지를 둘 이상 켜면 안 된다(그룹당 하나, §3.9 V3). 대상 Pass가 선언하지 않는 키워드도 찾는다
   - 리팩터링: 키워드 선택과 프리셋 적용 로직(`highlight-macro-controls.ts`, `highlight-preprocess-ui-macros.ts`, `settings-highlight.ts`, `highlight-preprocess-controller.ts`)을 정리한다. 키워드 목록은 손으로 쓴 표 대신 색인의 키워드 그룹에서 만든다. 프리셋은 키워드 그룹 선택으로 표현하고 검사로 고정한다
+  - 결과
+    - 목록: 선언되지 않은 이름 20개(플랫폼 define 13개 포함)를 뺐다. 포그·SSR·SimpleLit·파티클 키워드를 더했다. 주요 셰이더 6개 전체 Pass의 키워드가 모두 목록에 있다
+    - 프리셋: 같은 그룹 중복 3건(`_CLEARCOAT`+`_CLEARCOATMAP`, `_DBUFFER_MRT1~3`, Forward+의 `_ADDITIONAL_LIGHTS`)을 고쳤다. 대상 Pass가 선언하지 않는 키워드를 정리했다. 저장된 설정은 스키마 3으로 옮긴다
+    - 구조: 색인 `keywords.json`(같이 켤 수 없는 키워드)을 추가했다. 토글은 같은 그룹의 다른 선택지를 끈다(`toggleKeyword`). "현재 셰이더 컨텍스트" 섹션은 새 코어(`keywordContext`)로 옮겼다(v2 `getMacroControlCatalog` 제거). `pnpm check:keywords`로 고정했다
 - [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
 - [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다
 - [x] 패키지 파일 진단: v2 진단 대신 표시하지 않는다(2026-11-25). 패키지 파일은 Unity 원본이고 includer 없이 분석하면 "not defined" 거짓 오류만 나오며, 색인은 파일별 진단을 갖지 않는다. 실제 확인: 워크스페이스에서 F12로 연 `SpaceTransforms.hlsl`의 v2 거짓 오류(`_WorldSpaceCameraPos` 등) 0건. 패키지 파일 completion은 읽기 전용이라 범위 밖
@@ -924,7 +928,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 작업 규칙: 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
   - 순서 제약: v2 워커를 지우기 전에 Phase 6(프로파일 UI)이 먼저다. 키워드 토글의 비활성 범위와 패키지 파일 정의·hover는 새 코어로 옮겼다. 참조 찾기는 아직 색인(키워드 없음) 결과다. 점검에서 찾은 남은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 페이지 로드 때 `viewer-v2/` 요청)도 v2 삭제 때 함께 정리한다
 - 빌드 후 주의: `pnpm build`가 v2 `manifest.json`·`language-catalog.json`을 다시 쓰므로 커밋 전에 `git checkout -- book/public/generated/urp-17.5.0/viewer-v2/manifest.json book/public/generated/urp-17.5.0/viewer-v2/language-catalog.json`. v5 색인(`book/public/generated/v5/`)은 git에 없고 `node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs`로 만든다
-- 확인 명령: `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`, `pnpm check:site`
+- 확인 명령: `pnpm check:keywords`, `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`, `pnpm check:site`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
 - 다음 순서 제안

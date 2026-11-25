@@ -5,6 +5,7 @@
 //
 // Request:  { id, method: "analyze" | "definition" | "references" | "hover" | "inactive", fileId, text?, line?, col?, workspace? }
 //           Package files: "packageInactive" | "packageDefinition" | "packageHover" with `keywords`.
+//           "keywordContext": keywords declared by the file's units (any file).
 //           `workspace` is the current [fileId, text] list of all workspace files, so that
 //           includes between workspace files resolve and edits invalidate dependents.
 // Response: { id, ok, result } — positions are 1-based lines/columns.
@@ -18,6 +19,7 @@ import { BUFFER_METHODS, TEXTURE_METHODS, intrinsicNames } from "../../../analys
 import { SourceFile } from "../../../analysis-core/text/source-file";
 import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
 import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderlab-outline";
+import { parseKeywordGroups } from "../../../analysis-core/profile/build-profile";
 
 const set4 = (n: number, letters: string) => letters.slice(0, n);
 
@@ -264,6 +266,36 @@ async function packageQuery(req: Request, keywords: string[]): Promise<unknown> 
   return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null } : null;
 }
 
+// Keywords the file's units declare (`#pragma multi_compile*/shader_feature*/
+// dynamic_branch*`), and the files declaring them: the settings' "current
+// context" section. Package files use their index context, workspace files
+// every pass.
+async function keywordContext(req: Request, keywords: string[]): Promise<{ keywords: string[]; sourceFileIds: string[] }> {
+  let units: UnitServices[] = [];
+  if (req.fileId.startsWith("virtual:")) {
+    units = (await allUnits(req.fileId, req.text, req.line ?? 1, keywords)).map((u) => u.services);
+  } else {
+    const context = await unitContextOf(req.fileId);
+    const text = context?.kind === "own-passes" ? await analyzer.sourceText(req.fileId) : null;
+    const lines = text !== null ? shaderPasses(req.fileId, text).map((p) => p.startLine) : [1];
+    for (const line of lines) {
+      const services = await packageUnitFor(req.fileId, keywords, line);
+      if (services) units.push(services);
+    }
+  }
+  const names = new Set<string>();
+  const sources = new Set<string>();
+  for (const services of units) {
+    for (const group of parseKeywordGroups(services.unit.result.pragmas)) {
+      const options = group.options.filter((o) => o !== "_");
+      if (options.length === 0) continue;
+      options.forEach((o) => names.add(o));
+      sources.add(group.fileId);
+    }
+  }
+  return { keywords: [...names].sort(), sourceFileIds: [...sources].sort() };
+}
+
 type SemanticRow = [number, number, number, string, number];
 type DiagnosticRow = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
 
@@ -328,6 +360,7 @@ async function handle(req: Request): Promise<unknown> {
   const keywords = [...new Set(req.keywords ?? [])].sort();
   if (req.method === "packageInactive") return packageInactive(req.fileId, keywords);
   if (req.method === "packageDefinition" || req.method === "packageHover") return packageQuery(req, keywords);
+  if (req.method === "keywordContext") return keywordContext(req, keywords);
   if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
     return shaderOutline(req.fileId, req.text, keywords);
   }
