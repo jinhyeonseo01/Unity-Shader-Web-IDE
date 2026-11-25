@@ -306,20 +306,26 @@ export function createProjectSymbolHydrationController(
       deps.setStatus(state, deps.text(state, "status.symbol.retrying"));
     }
     try {
-      await hydrateProjectSymbolsInBackground();
+      await installIndexV5Entries();
     } finally {
       state.projectSymbolHydrationInFlight = false;
       deps.syncProjectSymbolUiState(state);
     }
   }
 
-  // Index page entries from Index v5 (symbol search rows); v2 hydration
-  // still runs for the legacy semantic state but no longer feeds the page.
+  // Index page entries from Index v5 (symbol search rows). No v2 symbol
+  // tables are loaded (plan §4.3 V1b); this controller goes in V3.
   async function installIndexV5Entries(): Promise<void> {
     const entries = await indexSearchEntries();
-    if (!entries || entries.length === 0) return;
+    if (!entries || entries.length === 0) {
+      state.projectSymbolsFailed = !state.projectSymbolsReady;
+      return;
+    }
     state.projectIndexSource = "v5";
     applyProjectIndexEntries(state, entries.filter((entry) => state.documentState.filesById.has(entry.fileId)));
+    state.projectSymbolsReady = true;
+    state.projectSymbolsFailed = false;
+    state.projectSymbolCount = state.projectIndexEntries.length;
     traceRuntime("bootstrap", "project-index-v5-installed", { entries: state.projectIndexEntries.length });
     deps.syncProjectSymbolUiState(state);
   }
@@ -334,7 +340,6 @@ export function createProjectSymbolHydrationController(
     if (requestIdle) {
       requestIdle(
         () => {
-          void installIndexV5Entries();
           void requestProjectSymbolHydration();
         },
         { timeout: PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS },
@@ -342,7 +347,6 @@ export function createProjectSymbolHydrationController(
       return;
     }
     window.setTimeout(() => {
-      void installIndexV5Entries();
       void requestProjectSymbolHydration();
     }, PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS);
   }

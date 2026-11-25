@@ -802,13 +802,16 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
   - 조사(2026-11-25): v2 코드는 `src/scripts/shader-viewer-v2/` 약 4.7만 줄 중 `worker/` 1.4만 줄과 `bootstrap/`의 조정 계층이다. 메인 스레드에서 v2 워커 두 개(`ls-worker`, `precise-analysis-worker`)에 요청하는 파일은 13개다. v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`, git에 360개 파일)은 뷰어 파일 목록, 그래프 페이지, Astro 페이지 생성(`viewer-page.ts`, `ide-source-index.mjs`), 언어 카탈로그(구문 강조 키워드, 11KB)가 읽는다
   - 단계(각각 커밋)
-    - [ ] V1 데이터 전환: 뷰어·그래프·Astro 페이지의 파일 목록과 include 그래프를 v5 manifest만으로 만든다. 언어 카탈로그는 v2 생성기 밖의 고정 파일로 옮긴다. 완료 기준: 페이지 로드 때 `viewer-v2/` 요청 0
+    - [x] V1 데이터 전환: 뷰어·그래프·Astro 페이지의 파일 목록과 include 그래프를 v5 manifest만으로 만든다. 언어 카탈로그는 v2 생성기 밖의 고정 파일로 옮긴다. 완료 기준: 페이지 로드 때 `viewer-v2/` 요청 0
       - [x] V1a Astro 페이지·그래프·언어 카탈로그
         - `viewer-page.ts`·`ide-source-index.mjs`가 v5 manifest만 읽는다. 파일 페이지 463개, 빌드 2,716페이지(이전과 같음)
         - 브라우저 저장 키의 이름공간은 `urp-17.5.0`으로 고정한다(`VIEWER_STORAGE_VERSION_DIR`). 저장된 워크스페이스·세션을 잃지 않는다. 파일 목록 페이지의 버전은 색인 폴더(`urp-17.6.0`)를 보인다
         - 그래프는 뷰어가 넘기는 manifest만 쓴다(v2 manifest 요청 경로 삭제)
         - 언어 카탈로그는 `language/unity-language-catalog.json`(고정 파일, import)
-      - [ ] V1b 뷰어 런타임: 파일 목록·include 그래프를 v5로, v2 프로젝트 심볼 로딩 제거(Index 페이지 상태를 v5 검색 행 기준으로)
+      - [x] V1b 뷰어 런타임
+        - `loadManifest`가 `indexFileEntries()`·`indexIncludeGraph()`로 manifest를 만든다. 패키지 원본은 v5 `sources/`만 쓴다(v2 payload 대체 제거)
+        - 프로젝트 심볼: v2 심볼 표를 받지 않는다. Index 페이지 항목과 "심볼 준비" 상태는 v5 검색 행(10,432개)으로 정한다. 컨트롤러 자체는 V3에서 지운다
+        - 실제 확인(빌드 결과): 페이지 로드 때 `viewer-v2/` 요청 0. `LitForwardPass.hlsl` 비활성 54줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, Index 페이지 "일치 10432개"
     - [ ] V2 v2 워커 끊기: `lsClient`·`preciseAnalysisClient` 요청을 지우고 새 코어 결과만 쓴다(hover·completion·아웃라인·진단·시맨틱 토큰·비활성 범위의 v2 대체 경로). 워커를 만들지 않는다
     - [ ] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
     - [ ] V4 생성기·생성물 삭제: v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
@@ -985,8 +988,9 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - 2026-11-25 요청으로 후순위 계획 2개를 추가했다(`2f20f578`): 설정 옵션 점검, 전처리 우측 세로 패널(§9 "후순위 작업")
   - 색인 다중 프로파일 완료: 형식과 근사 규칙은 Phase 6 항목에 적었다. 색인 생성이 약 118초로 늘었다(`pnpm build`·`test:core`·`check:index`가 그만큼 느려졌다)
   - Phase 6 마무리 점검 완료. 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다
-  - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1a(Astro 페이지·그래프·언어 카탈로그, `48d8a1f8`) 완료
-  - 다음 항목: V1b 뷰어 런타임
+  - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1(데이터 전환) 완료
+  - 다음 항목: V2 v2 워커 끊기
+  - (V1b 메모, 완료)
     - `bootstrap.ts`의 `loadManifest`: `viewer-v2/manifest.json` 대신 `indexFileEntries()`·`indexIncludeGraph()`로 `ViewerV2Manifest`를 만든다. `versionDir`는 `VIEWER_STORAGE_VERSION_DIR`(`urp-17.5.0`, 저장 키 이름공간)
     - `document-source-controller.ts`: v2 payload 대체(`entry.filePath`) 제거
     - v2 프로젝트 심볼(`project-symbol-hydration-controller.ts`, `symbol-index-loader*`, `semantic-environment.ts`) 제거. Index 페이지 상태 표시(`workbench-pages-surface.ts` 171~210·524~600줄)는 v5 검색 행(`projectIndexEntries`) 기준으로 바꾼다

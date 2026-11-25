@@ -39,7 +39,6 @@ import {
   isVirtualFileId,
   listVirtualWorkspaceFiles,
 } from "./state/virtual-workspace-state";
-import { fetchJsonNoStore } from "../shared/http/fetch-json";
 import { traceRuntime, traceRuntimeError } from "./runtime-trace";
 import {
   buildQuickStartGroups,
@@ -489,18 +488,18 @@ function applyPanelCollapseState(state: RuntimeState): void {
   });
 }
 
+// The viewer's file list and include graph, from Index v5. `versionDir` is the
+// browser storage namespace (the page's data-viewer-version).
 async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
-  const [manifest, v5IncludeGraph, v5Files] = await Promise.all([
-    fetchJsonNoStore<ViewerV2Manifest>(`/generated/${versionDir}/viewer-v2/manifest.json`),
-    indexIncludeGraph(),
-    indexFileEntries(),
-  ]);
-  // Files only Index v5 knows (e.g. the shader files under Runtime/): listed
-  // with an empty filePath, which makes the payload load from v5 sources.
-  if (v5Files) {
-    const listed = new Set(manifest.files.map((file) => file.fileId));
-    const extra = v5Files
-      .filter((file) => !listed.has(file.fileId))
+  const [files, includeGraph] = await Promise.all([indexFileEntries(), indexIncludeGraph()]);
+  if (!files) throw new Error("Index v5 is not available (/generated/v5/current.json)");
+  const known = new Set(files.map((file) => file.fileId));
+  return {
+    schemaVersion: "4.0",
+    generatedAt: "",
+    versionDir,
+    kind: "shader-viewer-index-v2",
+    files: files
       .map((file) => ({
         fileId: file.fileId,
         fileKey: file.key,
@@ -511,16 +510,15 @@ async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
         outlineCount: 0,
         includesCount: 0,
         filePath: "",
-      }));
-    if (extra.length > 0) manifest.files = [...manifest.files, ...extra].sort((a, b) => a.fileId.localeCompare(b.fileId));
-  }
-  // Include graph from Index v5 (static, preprocessor resolution rules),
-  // limited to files the viewer can open; the v2 graph only as a fallback.
-  if (v5IncludeGraph) {
-    const known = new Set(manifest.files.map((file) => file.fileId));
-    manifest.includeGraph = v5IncludeGraph.filter((edge) => known.has(edge.sourceFileId ?? "") && known.has(edge.target));
-  }
-  return manifest;
+      }))
+      .sort((a, b) => a.fileId.localeCompare(b.fileId)),
+    includeGraph: (includeGraph ?? []).filter((edge) => known.has(edge.sourceFileId ?? "") && known.has(edge.target)),
+    languageCatalogPath: "",
+    domainIndexPaths: {} as ViewerV2Manifest["domainIndexPaths"],
+    typeTablePaths: [],
+    bindingTablePaths: [],
+    initialFileId: files.find((file) => !file.fileId.startsWith("<BUILTIN>/"))?.fileId ?? null,
+  };
 }
 
 function resolveInitialFileId(state: RuntimeState, preferredFileId: string | null = null): string {

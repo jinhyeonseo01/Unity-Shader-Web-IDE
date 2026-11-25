@@ -6,7 +6,6 @@ import {
   type VirtualWorkspaceFile,
 } from "../state/virtual-workspace-state";
 import { safeSessionStorageGet } from "../state/session-storage";
-import { fetchJsonNoStore } from "../../shared/http/fetch-json";
 import { traceRuntime } from "../runtime-trace";
 import { indexSourceText } from "./index-v5-bridge";
 import type { RuntimeState } from "./runtime-state";
@@ -150,12 +149,10 @@ export function createDocumentSourceController(state: RuntimeState): DocumentSou
     }
 
     // Package sources come from Index v5 (plain text; ShaderLab blocks are
-    // routed client-side like workspace files). The generated v2 payload is
-    // only a fallback when the index has no source for the file.
+    // routed client-side like workspace files).
     const load = indexSourceText(fileId).then((source) => {
-      if (source !== null) return buildSourceOnlyPayload(state, entry, source);
-      if (!entry.filePath) throw new Error(`Source not found in Index v5: ${fileId}`);
-      return fetchJsonNoStore<ViewerV2FilePayload>(entry.filePath);
+      if (source === null) throw new Error(`Source not found in Index v5: ${fileId}`);
+      return buildSourceOnlyPayload(state, entry, source);
     });
     const promise = load.then((payload) => {
       state.documentState.filePayloadCache.set(fileId, payload);
