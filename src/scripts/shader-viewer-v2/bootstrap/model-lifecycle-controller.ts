@@ -6,7 +6,6 @@ import {
 } from "../state/session-storage";
 import { traceRuntime } from "../runtime-trace";
 import {
-  markPreciseAnalysisState,
   type RuntimeState,
   type ViewerV2NavigationEntry,
 } from "./runtime-state";
@@ -96,7 +95,6 @@ export function createModelLifecycleController(
     const uri = toModelUri(state.monaco, fileId);
     const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(source, entry.language, uri);
     trackModelForFile(state, fileId, model);
-    markPreciseAnalysisState(state, fileId, "fast-ready", null, getTrackedModelVersion(state, fileId));
     traceRuntime("document", "ensure-model-ready", {
       fileId,
       version: getTrackedModelVersion(state, fileId),

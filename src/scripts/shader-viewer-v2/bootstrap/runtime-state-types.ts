@@ -68,46 +68,6 @@ export type ViewerV2LocaleRouteMap = Record<
   Record<ViewerV2WorkbenchPageId, string>
 >;
 
-export type PreciseAnalysisStatus = "fast-ready" | "precise-pending" | "precise-ready" | "stale";
-
-export type FilePreciseAnalysisState = {
-  status: PreciseAnalysisStatus;
-  analysisKey: string | null;
-  version: number;
-  taskId: string | null;
-};
-
-export type PreciseOverlayMacroState = {
-  analysisKey: string;
-  macroNames: string[];
-};
-
-export type PreciseActiveIncludeTargetsState = {
-  analysisKey: string;
-  fileIds: string[];
-};
-
-export type PreciseOverlayCoverageState = {
-  analysisKey: string;
-  readyFileIds: string[];
-};
-
-export type RootWarmupPlannerState = {
-  analysisKey: string;
-  augmentTargetFileIds: string[];
-};
-
-export type PreciseDemandCompletenessMode = "best-effort" | "strict-complete";
-
-export type PreciseDemandCompletenessState = {
-  analysisKey: string;
-  requiredSourceComplete: boolean;
-  requiredSourceMissingCount: number;
-  missingRequiredSourceFileIds: string[];
-  exactMissingRoundCount: number;
-  demandCompleteness: PreciseDemandCompletenessMode;
-};
-
 export type ProjectSnapshotId = string;
 export type SemanticEnvironmentFlavor = "provisional" | "stable";
 export type ViewerV2EmbedSurface = "none" | "code";
@@ -246,12 +206,6 @@ export type RuntimeState = {
   highlightAnalysisPreloadStepCount: number;
   highlightAnalysisPopupTitle: string;
   highlightAnalysisPopupDetail: string;
-  preciseAnalysisStateByFileId: Map<string, FilePreciseAnalysisState>;
-  preciseOverlayMacroStateByFileId: Map<string, PreciseOverlayMacroState>;
-  preciseActiveIncludeTargetsByFileId: Map<string, PreciseActiveIncludeTargetsState>;
-  interactiveOverlayCoverageByFileId: Map<string, PreciseOverlayCoverageState>;
-  rootWarmupPlannerStateByFileId: Map<string, RootWarmupPlannerState>;
-  preciseDemandCompletenessByFileId: Map<string, PreciseDemandCompletenessState>;
   fileViewByFileId: Map<string, ViewerV2AppliedFileView>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;

@@ -13,7 +13,6 @@ import {
 } from "../state/virtual-workspace-state";
 import { traceRuntime } from "../runtime-trace";
 import {
-  markPreciseAnalysisState,
   type MonacoLike,
   type RuntimeState,
   type ViewerV2NavigationEntry,
@@ -184,7 +183,6 @@ export function createEditorDocumentController(
   }
 
   function handleLiveModelContentChanged(fileId: string, version: number): void {
-    markPreciseAnalysisState(state, fileId, "stale", null, version);
     state.fileViewByFileId.delete(fileId);
     debounceUpdateDocument(fileId);
   }

@@ -15,7 +15,6 @@ import {
 } from "./runtime-state-factories";
 import type {
   CreateRuntimeStateArgs,
-  PreciseAnalysisStatus,
   RuntimeState,
 } from "./runtime-state-types";
 
@@ -27,19 +26,11 @@ export type {
   CreateRuntimeStateArgs,
   DocumentSignature,
   DefinitionNavigationSource,
-  FilePreciseAnalysisState,
   HighlightSettingsMacroTabId,
   HighlightSettingsTabId,
   MonacoCommandService,
   MonacoEventEmitter,
   MonacoLike,
-  PreciseActiveIncludeTargetsState,
-  PreciseAnalysisStatus,
-  PreciseDemandCompletenessMode,
-  PreciseDemandCompletenessState,
-  PreciseOverlayCoverageState,
-  PreciseOverlayMacroState,
-  RootWarmupPlannerState,
   RuntimeModelState,
   RuntimeState,
   StoredHighlightMacroSettings,
@@ -52,22 +43,6 @@ export type {
   ViewerV2FileViewDiagnostic,
   ViewerV2NavigationEntry,
 } from "./runtime-state-types";
-
-export function markPreciseAnalysisState(
-  state: RuntimeState,
-  fileId: string,
-  status: PreciseAnalysisStatus,
-  analysisKey: string | null,
-  version: number,
-  taskId: string | null = null,
-): void {
-  state.preciseAnalysisStateByFileId.set(fileId, {
-    status,
-    analysisKey,
-    version: Math.max(1, Math.floor(Number(version || 1))),
-    taskId,
-  });
-}
 
 export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
   const documentState = createDocumentState(args.manifest);

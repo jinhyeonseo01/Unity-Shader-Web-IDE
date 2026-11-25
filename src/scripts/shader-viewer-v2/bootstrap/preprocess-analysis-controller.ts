@@ -21,7 +21,6 @@ import {
 } from "./highlight-macro-state";
 import { removeLoadingPopupTask, upsertLoadingPopupTask } from "../viewer/loading-status";
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
-import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
 import {
   persistAnalysisBridgeSettings,
@@ -30,11 +29,6 @@ import {
 } from "./settings";
 import { traceRuntime } from "../runtime-trace";
 import { getTrackedModelVersion } from "./model-registry";
-import {
-  clearAllInteractiveOverlayState,
-  clearInteractiveOverlayStateForFile,
-  markAllOpenPreciseAnalysisStates,
-} from "./preprocess-overlay-state";
 import { createFileViewController } from "./file-view-controller";
 import { getLiveModelForFile } from "./model-registry";
 import { keywordContext } from "./index-v5-bridge";
@@ -227,8 +221,6 @@ export function createPreprocessAnalysisController(
   // the new profile's file view (tokens and dimming together); the old view
   // stays on screen until then (plan §3.11 P5).
   async function applyAnalysisProfileChange(_options?: { progressToken?: string | null }): Promise<void> {
-    clearAllInteractiveOverlayState(state);
-    markAllOpenPreciseAnalysisStates(state, "stale");
     deps.refreshSemanticTokensForActiveModel(state);
   }
 
@@ -337,8 +329,6 @@ export function createPreprocessAnalysisController(
 
   function resetTransientHighlightAnalysisState(): void {
     state.fileViewByFileId.clear();
-    clearAllInteractiveOverlayState(state);
-    markAllOpenPreciseAnalysisStates(state, "stale");
     fileViews.clearAllDecorations();
   }
 
@@ -367,8 +357,6 @@ export function createPreprocessAnalysisController(
 
   async function invalidateAnalysisBridgeOwnerFile(fileId: string, priority: number): Promise<void> {
     state.fileViewByFileId.delete(fileId);
-    clearInteractiveOverlayStateForFile(state, fileId);
-    markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
     // The host is part of the file's profile (plan §3.11.3): re-present it.
     if (state.documentState.currentFileId === fileId) deps.refreshSemanticTokensForActiveModel(state);
   }
@@ -436,8 +424,6 @@ export function createPreprocessAnalysisController(
       isCurrentFile: state.documentState.currentFileId === fileId,
     });
     state.fileViewByFileId.delete(fileId);
-    clearInteractiveOverlayStateForFile(state, fileId);
-    markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
     const currentFileId = state.documentState.currentFileId;
     const currentBridgeDependsOnUpdatedFile = !!currentFileId
       && currentFileId !== fileId

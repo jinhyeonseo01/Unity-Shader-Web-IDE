@@ -37,7 +37,6 @@ import {
 import {
   createRuntimeState,
   type RuntimeState,
-  markPreciseAnalysisState,
 } from "./bootstrap/runtime-state";
 import {
   resolveBootstrapRouting,
@@ -334,15 +333,6 @@ function rebuildAllVirtualIncludeEdges(state: RuntimeState): void {
 async function syncIncludeGraphToWorker(state: RuntimeState): Promise<void> {
   const includeGraph = composeIncludeGraph(state);
   state.includeTargetsBySource = buildIncludeTargetsMap(includeGraph);
-  for (const [fileId, version] of getTrackedModelVersionEntries(state)) {
-    markPreciseAnalysisState(
-      state,
-      fileId,
-      "stale",
-      null,
-      version,
-    );
-  }
 }
 
 

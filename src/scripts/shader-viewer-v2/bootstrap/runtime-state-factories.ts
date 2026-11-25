@@ -99,12 +99,6 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
 
 export function createPreprocessRuntimeState() {
   return {
-    preciseAnalysisStateByFileId: new Map(),
-    preciseOverlayMacroStateByFileId: new Map(),
-    preciseActiveIncludeTargetsByFileId: new Map(),
-    interactiveOverlayCoverageByFileId: new Map(),
-    rootWarmupPlannerStateByFileId: new Map(),
-    preciseDemandCompletenessByFileId: new Map(),
     fileViewByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),
   };

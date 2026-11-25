@@ -106,7 +106,6 @@ export function createWorkspaceRuntimeSyncController(
     state.documentState.filePayloadCache.delete(fileId);
     state.tabCursorByFileId.delete(fileId);
     state.virtualIncludeEdgesBySource.delete(fileId);
-    state.preciseAnalysisStateByFileId.delete(fileId);
     state.fileViewByFileId.delete(fileId);
     safeSessionStorageRemove(state.documentState.sessionStoragePrefix + fileId);
 

@@ -659,10 +659,11 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - 루트 로그 파일(`devserver-*`, `preview*`, `*.err/.out`, `playwright-console.log` 등)과 `tree-sitter-hlsl-0.2.0.tgz`
 
 ### 4.3 분석 코드 (Phase 5에서 새 코어로 교체한 뒤 삭제)
-진행: 워커·생성기·검사·생성 데이터는 삭제 완료(V3a·V4), main 조정 계층은 일부 삭제(V3b-1, 나머지 V3b-2). 단계는 §9 Phase 5 항목을 본다.
+진행: 모두 삭제 완료(V3a~V3c, V4). 단계는 §9 Phase 5 항목을 본다.
 - [x] `src/scripts/shader-viewer-v2/worker/**` 전체(ls-worker, precise-analysis-worker, preprocess, semantic, resolver, providers, hlsl-parser*). `analysis-v5-worker.ts`만 남긴다
-- [ ] `src/scripts/shader-viewer-v2/shared/callable-ranking-core.*`
-- [ ] main 조정 계층: `bootstrap/{precise-snapshot-sync,preprocess-*,highlight-*,interactive-*,progressive-*,strict-*,analysis-*,semantic-*,visible-convergence-stage,project-config-epoch,project-symbol-hydration-controller,settings-analysis-bridge}.ts`, `highlight-macro-controls.ts`, `symbol-index-loader*.ts`
+- [x] `src/scripts/shader-viewer-v2/shared/callable-ranking-core.*`(V3c)
+- [x] main 조정 계층: `bootstrap/{precise-snapshot-sync,preprocess-*,highlight-*,interactive-*,progressive-*,strict-*,analysis-*,semantic-*,visible-convergence-stage,project-config-epoch,project-symbol-hydration-controller,settings-analysis-bridge}.ts`, `highlight-macro-controls.ts`, `symbol-index-loader*.ts`
+  - 결과: v2 부분은 모두 지웠다(V3b-1~V3c). 같은 이름으로 남은 파일(`highlight-*`, `preprocess-analysis-*`, `analysis-*`, `strict-navigation-controller`, `project-symbol-hydration-controller`, `settings-analysis-bridge`, `highlight-macro-controls`)은 키워드 UI, 파일 뷰 연결, 분석 문맥 설정, Index v5 심볼 설치를 맡는 새 코드다
 - [x] `tools/generate-shader-viewer-index-v2.mjs`, `tools/verify-shader-viewer-index-v2.mjs`, `tools/_lib/{hlsl-parse,viewer-v2-*,generated-pipeline-config}.mjs`, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 `tools/checks/*`
 - [x] `book/public/generated/urp-17.5.0/` (v2 데이터). v5 색인(`generated/v5/`)은 빌드 때 만든다
 
@@ -950,7 +951,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] v5에만 있는 패키지 파일 169개(Runtime/ 아래 `.hlsl` 102·`.compute` 49·`.shader` 18)를 파일 목록에 추가하고 v5 `sources/`에서 열기 — `913ffebb`. 목록 463개. payload는 워크스페이스 파일과 같은 원본 전용 생성기로 만든다. 실제 IDE 확인: `<CORE>/Runtime/Sampling/Common.hlsl` 열림(141줄), 아웃라인은 v5에서
 - [x] 모든 패키지 파일을 v5 `sources/`에서 열기(v2 payload는 색인에 원본이 없을 때만) — `2a63dfa8`. 실제 IDE 확인: 파일을 열 때 v2 payload 요청 0건, `LitInput.hlsl:250`의 `_BaseMap` F12 → `SurfaceInput.hlsl:10`, `Lit.shader` 아웃라인 Pass 9개, `Common.hlsl:158` 비활성 유지
 - [x] 키워드 토글이 비활성 표시에 반영되지 않던 회귀 수정(임시) — `1fda86a2`. 기본 프리셋이면 새 코어, 토글을 바꾸면 v2. 실제 IDE 확인: `LitForwardPass.hlsl` 비활성 줄 `lit-default` 67 → `baseline-none` 105 → 되돌리면 67
-- [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
+- [x] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
   - 조사(2026-11-25): v2 코드는 `src/scripts/shader-viewer-v2/` 약 4.7만 줄 중 `worker/` 1.4만 줄과 `bootstrap/`의 조정 계층이다. 메인 스레드에서 v2 워커 두 개(`ls-worker`, `precise-analysis-worker`)에 요청하는 파일은 13개다. v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`, git에 360개 파일)은 뷰어 파일 목록, 그래프 페이지, Astro 페이지 생성(`viewer-page.ts`, `ide-source-index.mjs`), 언어 카탈로그(구문 강조 키워드, 11KB)가 읽는다
   - 단계(각각 커밋)
     - [x] V1 데이터 전환: 뷰어·그래프·Astro 페이지의 파일 목록과 include 그래프를 v5 manifest만으로 만든다. 언어 카탈로그는 v2 생성기 밖의 고정 파일로 옮긴다. 완료 기준: 페이지 로드 때 `viewer-v2/` 요청 0
@@ -960,7 +961,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - 두 클라이언트를 워커 없이 만든다(`ls/client.ts` `offlineResult`): 설정·문서 동기화는 성공, 목록 질의는 빈 값, 나머지는 취소로 답한다. 호출부는 V3에서 타입 검사를 따라 지운다
         - 확인: v2 워커·`viewer-v2/` 요청 0건, `LitForwardPass` 비활성 54줄, F12·hover·참조가 새 코어로 동작
         - V1b 회귀 수정: v5 심볼 설치 뒤 상태 표시줄이 "심볼 로딩 중"에 머물던 것(`scheduleActiveFileStatusRefresh`)
-    - [ ] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
+    - [x] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
         - [x] V3a v2 워커 코드 삭제(`b69d847f`): `worker/**`(v5 워커 제외)와 그 검사(ls-worker·precise-worker·hlsl-parser·intellisense-preprocess·v2 oracle 어댑터). 뷰어가 쓰는 include 리터럴·ShaderLab 라우터 도우미는 `viewer/`로 옮겼다
         - [x] V3b-1 precise 준비 체인 삭제(`c9854b3a`): `precise-snapshot-sync.ts`·`preprocess-task-queue.ts`·`interactive-accuracy-router.ts`(약 2,100줄). 키워드·정밀 모드 변경은 `applyAnalysisProfileChange`가 현재 파일을 다시 표시하고, 키워드 목록은 새 코어 `keywordContext`로 받는다. 정확도 라우터는 항상 준비됨을 돌려준다. `preprocess-analysis-controller.ts`의 `taskQueue`·`preciseSync`·`accuracyRouter`는 아무것도 하지 않는 대체 객체라 V3b-2에서 호출부와 함께 지운다
         - 확인: `LitForwardPass` 비활성 54줄, F12(`Lighting.hlsl:18`)·hover 정상, 콘솔 오류 없음
@@ -973,6 +974,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - [x] V3b-2e v2 전용 설정 삭제(정확도 향상 모드는 ST5): 정확도 향상 모드(`preciseBranchTracking`), 백그라운드 정밀 준비, 캐시 2개(`disablePersistedPreprocessCache`·`disableSymbolCache`), 디버그 우회 2개(`resolvePreprocessSnapshotVerifyDebugEnabled` 등)와 그 문구·저장 키·UI
             - [x] V3b-2e(1) 효과 없는 토글 삭제: 백그라운드 정밀 준비, 심볼 캐시 끄기·비우기, 전처리 캐시 끄기·비우기, 스냅샷 검증 디버그. 설정 행 5개, 요소 참조 16개, 적용 함수(`applyBackgroundPrecisePreparationSetting`·`applyPersistedPreprocessCacheDisableSetting`·`clearHighlightAnalysisCachesFromUi`·`clearProjectSymbolCachesFromUi`·`applyDisableSymbolCacheSetting`), `bootstrap.ts`의 `clearProjectSymbolCaches`, 저장 키·기본값 5개, 상태 필드 3개, 문구 27개(언어별)를 지웠다(537줄). 확인: 설정 팝오버에 흐리기 2개·최근 기록·설정·워크스페이스·Runtime Trace만 남음, 비활성 54줄, 시맨틱 토큰 180개
             - V3b-2e(2) 정확도 향상 모드 삭제는 ST5로 옮겼다(효과 없는 흐리기 설정과 함께 지운다)
+        - [x] V3c 남은 v2 상태 삭제: 쓰기만 하고 읽지 않던 정밀 분석·오버레이 상태(`preprocess-overlay-state.ts` 514줄, `markPreciseAnalysisState`, 상태 필드 6개와 타입 9개), v2 상호작용 결과 타입(`ViewerV2*Result`, `ViewerV2InteractiveMeta` 등 12개), `preprocess-analysis-types.ts`의 v2 도우미, `shared/callable-ranking-core.*`(쓰는 코드 없음, `check-model-lifecycle`의 복사 목록에서도 뺐다). 약 1,600줄
+            - 확인: `astro check` 0 errors, `check:runtime` 통과, 브라우저 `lit-default` 223/54(analysis)·`baseline-none` 180/67(index), 아웃라인 정상, 콘솔 오류는 `/api/site-counter` 404뿐
     - [x] V4 생성기·생성물 삭제(`a6ba3ccf`, `dee7d06a`): v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
         - V3b와 독립이라 먼저 했다. 지운 것: `generate-shader-viewer-index-v2`·`verify-*`·`generate-all`, `_lib`의 `hlsl-parse`·`viewer-v2-*`·`generated-pipeline-config`·`package-resolve`, `generated-pipeline.config.json`, `check-intellisense-v2`, `check-clean-deploy-generator`, `check-project-symbol-hydration`, `check-reference-graph-layout`·`-primary`(v2 manifest를 읽었다. v5 include 그래프로 다시 만들 수 있다), `urp-17.5.0/`(추적 파일 360개)
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다

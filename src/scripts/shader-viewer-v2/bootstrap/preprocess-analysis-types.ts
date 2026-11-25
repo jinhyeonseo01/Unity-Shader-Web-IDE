@@ -1,23 +1,10 @@
-import type {
-  ViewerV2AnalysisContextOverlay,
-  ViewerV2FilePayload,
-  ViewerV2InteractiveFallbackReason,
-  ViewerV2InteractiveMeta,
-} from "../types";
+import type { ViewerV2FilePayload } from "../types";
 import type { RuntimeState } from "./runtime-state";
 import type { HighlightTextFn } from "./highlight-preprocess-ui";
 
 export type MonacoCancellationTokenLike = {
   isCancellationRequested?: boolean;
 };
-
-export type InteractiveAccuracyDecision = {
-  proceed: boolean;
-  meta: ViewerV2InteractiveMeta;
-  analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
-};
-
-export type StrictOverlayTargetList = readonly string[] | null | undefined;
 
 export type HighlightAnalysisBusyUiOptions = {
   trackProgress?: boolean;
@@ -40,30 +27,3 @@ export type HighlightPreprocessAnalysisDeps = {
   ) => void;
   syncUi: () => void;
 };
-
-export function isCancellationRequested(token: MonacoCancellationTokenLike | null | undefined): boolean {
-  return token?.isCancellationRequested === true;
-}
-
-export function buildFastInteractiveMeta(
-  isFallback: boolean,
-  fallbackReason?: ViewerV2InteractiveFallbackReason,
-): ViewerV2InteractiveMeta {
-  return isFallback
-    ? {
-        analysisRoute: "fast",
-        isFallback: true,
-        fallbackReason,
-      }
-    : {
-        analysisRoute: "fast",
-        isFallback: false,
-      };
-}
-
-export function buildPreciseInteractiveMeta(): ViewerV2InteractiveMeta {
-  return {
-    analysisRoute: "precise",
-    isFallback: false,
-  };
-}
