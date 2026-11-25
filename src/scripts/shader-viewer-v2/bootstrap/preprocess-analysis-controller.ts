@@ -27,7 +27,6 @@ import {
   persistAnalysisBridgeSettings,
   persistInactiveBranchRangeDimmingEnabled,
   persistInactiveSemanticDimmingEnabled,
-  persistPreciseBranchTrackingEnabled,
 } from "./settings";
 import { traceRuntime } from "../runtime-trace";
 import { getTrackedModelVersion } from "./model-registry";
@@ -100,10 +99,6 @@ export function createPreprocessAnalysisController(
     options?: { persist?: boolean; announce?: boolean },
   ) => Promise<void>;
   applyInactiveBranchRangeDimmingSetting: (
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ) => Promise<void>;
-  applyPreciseBranchTrackingSetting: (
     enabled: boolean,
     options?: { persist?: boolean; announce?: boolean },
   ) => Promise<void>;
@@ -227,13 +222,13 @@ export function createPreprocessAnalysisController(
     deps.syncUi();
   }
 
-  // Keyword selection or precision mode changed: ask the editor for the
+  // Keyword selection changed: ask the editor for the
   // current file's semantic tokens (and outline) again. The provider brings
   // the new profile's file view (tokens and dimming together); the old view
   // stays on screen until then (plan §3.11 P5).
   async function applyAnalysisProfileChange(_options?: { progressToken?: string | null }): Promise<void> {
     clearAllInteractiveOverlayState(state);
-    markAllOpenPreciseAnalysisStates(state, state.preciseBranchTrackingEnabled ? "stale" : "fast-ready");
+    markAllOpenPreciseAnalysisStates(state, "stale");
     deps.refreshSemanticTokensForActiveModel(state);
   }
 
@@ -292,67 +287,6 @@ export function createPreprocessAnalysisController(
     }
   }
 
-  async function applyPreciseBranchTrackingSetting(
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ): Promise<void> {
-    traceRuntime("highlight", "toggle-precise-branch-tracking", {
-      enabled,
-      persist: options?.persist !== false,
-    });
-    const nextEnabled = !!enabled;
-    const changed = state.preciseBranchTrackingEnabled !== nextEnabled;
-    if (!changed) {
-      deps.syncUi();
-      return;
-    }
-
-    const previousEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-    state.preciseBranchTrackingEnabled = nextEnabled;
-    state.root.dataset.preciseBranchTracking = nextEnabled ? "true" : "false";
-
-    try {
-      await runWithBusyUi(async () => {
-        await applyAnalysisProfileChange({
-          progressToken: state.highlightAnalysisProgressToken,
-        });
-      }, {
-        trackProgress: nextEnabled,
-        popupMode: "immediate",
-      });
-    } catch (error) {
-      state.preciseBranchTrackingEnabled = !nextEnabled;
-      state.root.dataset.preciseBranchTracking = state.preciseBranchTrackingEnabled ? "true" : "false";
-      deps.syncUi();
-      console.warn("[shader-viewer-v2] highlight precision mode update failed", { error });
-      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
-        reason: error instanceof Error ? error.message : String(error),
-      }));
-      return;
-    }
-
-    if (options?.persist !== false) {
-      persistPreciseBranchTrackingEnabled(nextEnabled);
-    }
-    const nextEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-    if (previousEffective !== nextEffective) {
-      deps.registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
-    }
-    deps.syncUi();
-    fileViews.refreshCurrentFile();
-    if (options?.announce !== false) {
-      deps.setStatus(
-        state,
-        deps.text(
-          state,
-          nextEnabled
-            ? "status.highlightSettings.preciseTracking.enabled"
-            : "status.highlightSettings.preciseTracking.disabled",
-        ),
-      );
-    }
-  }
-
   async function commitHighlightMacroSelection(
     nextEnabledMacros: Iterable<unknown>,
     options?: {
@@ -385,7 +319,7 @@ export function createPreprocessAnalysisController(
           progressToken: state.highlightAnalysisProgressToken,
         });
       }, {
-        trackProgress: state.preciseBranchTrackingEnabled,
+        trackProgress: true,
         popupMode: "immediate",
       });
       persistHighlightMacroSettings(state);
@@ -404,10 +338,7 @@ export function createPreprocessAnalysisController(
   function resetTransientHighlightAnalysisState(): void {
     state.fileViewByFileId.clear();
     clearAllInteractiveOverlayState(state);
-    markAllOpenPreciseAnalysisStates(
-      state,
-      state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
-    );
+    markAllOpenPreciseAnalysisStates(state, "stale");
     fileViews.clearAllDecorations();
   }
 
@@ -502,7 +433,6 @@ export function createPreprocessAnalysisController(
   function handleDocumentUpdated(fileId: string): void {
     traceRuntime("highlight", "document-updated", {
       fileId,
-      preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
       isCurrentFile: state.documentState.currentFileId === fileId,
     });
     state.fileViewByFileId.delete(fileId);
@@ -543,7 +473,6 @@ export function createPreprocessAnalysisController(
     syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
     applyInactiveSemanticDimmingSetting,
     applyInactiveBranchRangeDimmingSetting,
-    applyPreciseBranchTrackingSetting,
     commitHighlightMacroSelection,
     refreshAnalysisBridgeStateForFile,
     applyAnalysisBridgeSettingsForFile,

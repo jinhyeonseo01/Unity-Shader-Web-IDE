@@ -46,10 +46,6 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.close.aria": "상세 설정 닫기",
   "layout.highlightSettings.description":
       "현재 파일의 일반 전처리 표시 옵션과 분석기 브리지 문맥을 함께 조정합니다.",
-  "layout.highlightSettings.preciseTracking.title": "정확도 향상 모드",
-  "layout.highlightSettings.preciseTracking.description":
-    "현재 탭에서 include-aware 전처리 분석과, 그 결과에 의존하는 비활성 브랜치 시각 옵션을 함께 제어합니다.",
-  "layout.highlightSettings.preciseTracking.aria": "정확도 향상 모드 토글",
   "layout.highlightSettings.inactiveDim.title": "비활성 전처리 및 동작 흐리게 표시",
   "layout.highlightSettings.inactiveDim.description":
     "현재 선택된 브랜치 분석 모드를 기준으로, 비활성 전처리 브랜치 안에서 해석된 식별자와 동작 계열 토큰에 semantic inactive 흐림을 적용합니다.",
@@ -418,8 +414,6 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveDim.disabled": "비활성 전처리 및 동작 흐리기 표시를 껐습니다.",
   "status.highlightSettings.inactiveRange.enabled": "비활성 브랜치 구간 흐리기 표시를 켰습니다.",
   "status.highlightSettings.inactiveRange.disabled": "비활성 브랜치 구간 흐리기 표시를 껐습니다.",
-  "status.highlightSettings.preciseTracking.enabled": "정확도 향상 모드를 켰습니다.",
-  "status.highlightSettings.preciseTracking.disabled": "정확도 향상 모드를 껐습니다.",
   "status.highlightSettings.analysisSyncing": "하이라이트 분석을 갱신하는 중...",
   "status.highlightSettings.macros.presetApplied": "하이라이트 프리셋 적용됨 · {preset}",
   "status.highlightSettings.macros.imported": "하이라이트 매크로 설정 가져오기 완료 · {count}개 활성",

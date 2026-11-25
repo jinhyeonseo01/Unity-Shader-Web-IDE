@@ -44,10 +44,6 @@ export const EN_TEXT = {
   "layout.highlightSettings.close.aria": "Close detailed settings",
   "layout.highlightSettings.description":
       "Adjust general preprocess display options and analyzer bridge context for the current file.",
-  "layout.highlightSettings.preciseTracking.title": "Enhanced Preprocess Trace Accuracy Mode",
-  "layout.highlightSettings.preciseTracking.description":
-    "Control the current tab's include-aware preprocess analysis and the inactive-branch visual options that depend on it.",
-  "layout.highlightSettings.preciseTracking.aria": "Toggle enhanced preprocess trace accuracy mode",
   "layout.highlightSettings.inactiveDim.title": "Dim inactive preprocess and behavior",
   "layout.highlightSettings.inactiveDim.description":
     "Apply a muted semantic inactive overlay to identifiers and behavior-class tokens resolved inside inactive preprocessor branches, using the currently selected branch-analysis mode.",
@@ -424,8 +420,6 @@ export const EN_TEXT = {
   "status.highlightSettings.inactiveDim.disabled": "Inactive branch dimming disabled.",
   "status.highlightSettings.inactiveRange.enabled": "Inactive branch region dimming enabled.",
   "status.highlightSettings.inactiveRange.disabled": "Inactive branch region dimming disabled.",
-  "status.highlightSettings.preciseTracking.enabled": "Enhanced preprocess trace accuracy mode enabled.",
-  "status.highlightSettings.preciseTracking.disabled": "Enhanced preprocess trace accuracy mode disabled.",
   "status.highlightSettings.analysisSyncing": "Updating highlight analysis...",
   "status.highlightSettings.macros.presetApplied": "Highlight preset applied · {preset}",
   "status.highlightSettings.macros.imported": "Highlight macro settings imported · {count} enabled",

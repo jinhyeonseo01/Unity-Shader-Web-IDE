@@ -18,11 +18,11 @@ export function getEnabledHighlightMacroList(state: RuntimeState): string[] {
 }
 
 export function isEffectiveInactiveSemanticDimmingEnabled(state: RuntimeState): boolean {
-  return state.preciseBranchTrackingEnabled && state.inactiveSemanticDimmingEnabled;
+  return state.inactiveSemanticDimmingEnabled;
 }
 
 export function isEffectiveInactiveBranchRangeDimmingEnabled(state: RuntimeState): boolean {
-  return state.preciseBranchTrackingEnabled && state.inactiveBranchRangeDimmingEnabled;
+  return state.inactiveBranchRangeDimmingEnabled;
 }
 
 export function syncHighlightMacroPresetId(state: RuntimeState): HighlightMacroPresetId {

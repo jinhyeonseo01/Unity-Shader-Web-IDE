@@ -21,7 +21,6 @@ export type HighlightPreprocessUiCallbacks = {
   onRefreshAnalyzer: () => void;
   onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => void;
   onSwitchHighlightSettingsMacroTab: (tabId: HighlightSettingsMacroTabId) => void;
-  onTogglePreciseBranchTracking: () => void | Promise<void>;
   onToggleInactiveSemanticDimming: () => void | Promise<void>;
   onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
   onToggleRuntimeTrace: () => void | Promise<void>;
@@ -108,14 +107,11 @@ export function createHighlightPreprocessUi(
 } {
   const syncUi = () => {
     const isOpen = state.highlightSettingsPopoverOpen;
-    const preciseEnabled = state.preciseBranchTrackingEnabled;
     const storedDimEnabled = state.inactiveSemanticDimmingEnabled;
     const storedRangeDimEnabled = state.inactiveBranchRangeDimmingEnabled;
     const effectiveDimEnabled = isEffectiveInactiveSemanticDimmingEnabled(state);
     const effectiveRangeDimEnabled = isEffectiveInactiveBranchRangeDimmingEnabled(state);
     const button = state.layout.highlightSettingsButtonEl;
-    const groupToggle = state.layout.highlightSettingsGroupToggleEl;
-    const groupToggleState = state.layout.highlightSettingsGroupToggleStateEl;
     const toggle = state.layout.highlightSettingsToggleEl;
     const toggleState = state.layout.highlightSettingsToggleStateEl;
     const rangeToggle = state.layout.highlightSettingsRangeToggleEl;
@@ -130,25 +126,16 @@ export function createHighlightPreprocessUi(
 
     button.setAttribute("aria-expanded", isOpen ? "true" : "false");
     button.classList.toggle("is-active", isOpen);
-    groupToggle.setAttribute("aria-pressed", preciseEnabled ? "true" : "false");
-    groupToggle.classList.toggle("is-enabled", preciseEnabled);
-    groupToggle.disabled = state.highlightAnalysisBusy;
-    groupToggleState.textContent = text(
-      state,
-      preciseEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-    );
     toggle.setAttribute("aria-pressed", storedDimEnabled ? "true" : "false");
     toggle.classList.toggle("is-enabled", storedDimEnabled);
-    toggle.classList.toggle("is-suspended", !preciseEnabled && storedDimEnabled);
-    toggle.disabled = state.highlightAnalysisBusy || !preciseEnabled;
+    toggle.disabled = state.highlightAnalysisBusy;
     toggleState.textContent = text(
       state,
       storedDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
     );
     rangeToggle.setAttribute("aria-pressed", storedRangeDimEnabled ? "true" : "false");
     rangeToggle.classList.toggle("is-enabled", storedRangeDimEnabled);
-    rangeToggle.classList.toggle("is-suspended", !preciseEnabled && storedRangeDimEnabled);
-    rangeToggle.disabled = state.highlightAnalysisBusy || !preciseEnabled;
+    rangeToggle.disabled = state.highlightAnalysisBusy;
     rangeToggleState.textContent = text(
       state,
       storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
@@ -173,7 +160,6 @@ export function createHighlightPreprocessUi(
     macroSearchInput.disabled = state.highlightAnalysisBusy;
     popover.classList.toggle("is-busy", state.highlightAnalysisBusy);
     popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
-    state.root.dataset.preciseBranchTracking = preciseEnabled ? "true" : "false";
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
     syncHighlightSettingsTabs(state);
@@ -204,7 +190,7 @@ export function createHighlightPreprocessUi(
         if (state.highlightSettingsPopoverOpen) {
           const focusTarget = state.highlightSettingsActiveTab === "analyzer"
             ? state.layout.highlightSettingsBridgeHostSelectEl
-            : state.layout.highlightSettingsGroupToggleEl;
+            : state.layout.highlightSettingsToggleEl;
           focusTarget.focus({ preventScroll: true });
         }
       });
@@ -257,12 +243,6 @@ export function createHighlightPreprocessUi(
       state.highlightMacroSearchQuery = state.layout.highlightSettingsMacroSearchInputEl.value;
       syncUi();
     });
-
-    state.layout.highlightSettingsGroupToggleEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onTogglePreciseBranchTracking();
-    });
-
 
     state.layout.highlightSettingsToggleEl.addEventListener("click", (event) => {
       event.stopPropagation();

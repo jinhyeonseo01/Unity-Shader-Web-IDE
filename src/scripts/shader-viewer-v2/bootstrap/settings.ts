@@ -15,16 +15,13 @@ import {
 import {
   persistInactiveBranchRangeDimmingEnabled,
   persistInactiveSemanticDimmingEnabled,
-  persistPreciseBranchTrackingEnabled,
   readStoredHighlightMacroSettings,
   resolveInactiveBranchRangeDimmingEnabled,
   resolveInactiveSemanticDimmingEnabled,
-  resolvePreciseBranchTrackingEnabled,
 } from "./settings-highlight";
 
 export type BootstrapSettings = {
   runtimeTraceEnabled: boolean;
-  preciseBranchTrackingEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
@@ -39,12 +36,10 @@ export {
   persistAnalysisBridgeSettings,
   persistInactiveBranchRangeDimmingEnabled,
   persistInactiveSemanticDimmingEnabled,
-  persistPreciseBranchTrackingEnabled,
   readStoredAnalysisBridgeSettings,
   readStoredHighlightMacroSettings,
   resolveInactiveBranchRangeDimmingEnabled,
   resolveInactiveSemanticDimmingEnabled,
-  resolvePreciseBranchTrackingEnabled,
   resolveRuntimeTraceEnabled,
   storeEditorZoomPercent,
 };
@@ -53,8 +48,7 @@ export function resolveBootstrapSettings(root: HTMLElement): BootstrapSettings {
   const versionDir = String(root.dataset.svv2VersionDir || "").trim();
   return {
     runtimeTraceEnabled: resolveRuntimeTraceEnabled(),
-    preciseBranchTrackingEnabled: resolvePreciseBranchTrackingEnabled(root),
-    inactiveSemanticDimmingEnabled: resolveInactiveSemanticDimmingEnabled(root),
+      inactiveSemanticDimmingEnabled: resolveInactiveSemanticDimmingEnabled(root),
     inactiveBranchRangeDimmingEnabled: resolveInactiveBranchRangeDimmingEnabled(root),
     storedHighlightMacroSettings: readStoredHighlightMacroSettings(),
     storedAnalysisBridgeSettings: readStoredAnalysisBridgeSettings(versionDir),

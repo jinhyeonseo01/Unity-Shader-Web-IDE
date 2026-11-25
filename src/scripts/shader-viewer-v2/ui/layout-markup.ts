@@ -340,24 +340,6 @@ export function renderViewerV2LayoutMarkup(
       </div>
       <div class="shader-viewer-v2-highlight-settings-panel shader-viewer-v2-highlight-settings-panel--general" data-svv2-highlight-settings-panel-general>
       <section class="shader-viewer-v2-highlight-settings-group">
-        <div class="shader-viewer-v2-highlight-settings-group-head">
-          <div class="shader-viewer-v2-highlight-settings-group-head-copy">
-            <p class="shader-viewer-v2-highlight-settings-group-title">${text("layout.highlightSettings.preciseTracking.title")}</p>
-            <p class="shader-viewer-v2-highlight-settings-group-description">${text("layout.highlightSettings.preciseTracking.description")}</p>
-          </div>
-          <button
-            type="button"
-            class="shader-viewer-v2-switch shader-viewer-v2-highlight-settings-group-toggle"
-            data-svv2-highlight-settings-group-toggle
-            aria-label="${text("layout.highlightSettings.preciseTracking.aria")}"
-            aria-pressed="false"
-          >
-            <span class="shader-viewer-v2-switch-track">
-              <span class="shader-viewer-v2-switch-thumb"></span>
-            </span>
-            <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-group-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-          </button>
-        </div>
         <div class="shader-viewer-v2-highlight-settings-group-children">
           <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested">
             <div class="shader-viewer-v2-highlight-settings-copy">

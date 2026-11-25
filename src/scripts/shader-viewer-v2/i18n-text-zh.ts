@@ -53,10 +53,6 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.description": "统一调整当前文件的常规预处理显示选项与分析器桥接上下文。",
   "layout.highlightSettings.close.title": "关闭详细设置",
   "layout.highlightSettings.close.aria": "关闭详细设置",
-  "layout.highlightSettings.preciseTracking.title": "精度增强模式",
-  "layout.highlightSettings.preciseTracking.description":
-    "统一控制当前标签页里的 include-aware 预处理分析，以及依赖它的非活动分支可视化选项。",
-  "layout.highlightSettings.preciseTracking.aria": "切换预处理追踪精度增强模式",
   "layout.highlightSettings.inactiveDim.title": "弱化非活动预处理与行为",
   "layout.highlightSettings.inactiveDim.description": "基于当前选择的分支分析模式，对位于非活动预处理分支中的已解析标识符和行为类 token 应用 semantic inactive 弱化显示。",
   "layout.highlightSettings.inactiveDim.aria": "切换非活动预处理与行为弱化显示",
@@ -163,8 +159,6 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveDim.disabled": "已关闭非活动分支弱化显示。",
   "status.highlightSettings.inactiveRange.enabled": "已启用非活动分支区间弱化显示。",
   "status.highlightSettings.inactiveRange.disabled": "已关闭非活动分支区间弱化显示。",
-  "status.highlightSettings.preciseTracking.enabled": "已启用精度增强模式。",
-  "status.highlightSettings.preciseTracking.disabled": "已关闭精度增强模式。",
   "status.highlightSettings.analysisSyncing": "正在更新高亮分析...",
   "status.highlightSettings.recentHistory.cleared":
     "最近记录已清除。在重新保存新的历史之前，最后打开的标签页和页面状态不会被恢复。",

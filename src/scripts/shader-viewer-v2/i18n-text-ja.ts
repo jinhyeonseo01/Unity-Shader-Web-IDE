@@ -54,10 +54,6 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
       "現在のファイルに対する一般的なプリプロセス表示オプションと、アナライザーのブリッジ文脈をまとめて調整します。",
   "layout.highlightSettings.close.title": "詳細設定を閉じる",
   "layout.highlightSettings.close.aria": "詳細設定を閉じる",
-  "layout.highlightSettings.preciseTracking.title": "精度向上モード",
-  "layout.highlightSettings.preciseTracking.description":
-    "このタブで使う include-aware プリプロセス解析と、それに依存する非アクティブ分岐の表示オプションをまとめて管理します。",
-  "layout.highlightSettings.preciseTracking.aria": "プリプロセストレース精度向上モードを切り替える",
   "layout.highlightSettings.inactiveDim.title": "非アクティブなプリプロセスと動作を暗く表示",
   "layout.highlightSettings.inactiveDim.description":
     "現在選択されている分岐解析モードに基づき、非アクティブなプリプロセス分岐で解決された識別子や動作系トークンに semantic inactive の暗表示を適用します。",
@@ -168,8 +164,6 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveDim.disabled": "非アクティブなプリプロセスと動作の暗表示を無効にしました。",
   "status.highlightSettings.inactiveRange.enabled": "非アクティブ分岐区間の暗表示を有効にしました。",
   "status.highlightSettings.inactiveRange.disabled": "非アクティブ分岐区間の暗表示を無効にしました。",
-  "status.highlightSettings.preciseTracking.enabled": "精度向上モードを有効にしました。",
-  "status.highlightSettings.preciseTracking.disabled": "精度向上モードを無効にしました。",
   "status.highlightSettings.analysisSyncing": "ハイライト解析を更新しています...",
   "status.highlightSettings.recentHistory.cleared":
     "最近の履歴を削除しました。新しい履歴が保存されるまでは、最後に開いていたタブや画面状態は復元されません。",

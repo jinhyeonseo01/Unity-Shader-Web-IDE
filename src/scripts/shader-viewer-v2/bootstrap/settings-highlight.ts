@@ -1,10 +1,8 @@
 import {
   DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
   DEFAULT_INACTIVE_SEMANTIC_DIMMING,
-  DEFAULT_PRECISE_BRANCH_TRACKING,
   INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY,
   INACTIVE_SEMANTIC_DIM_STORAGE_KEY,
-  PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY,
 } from "./constants";
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
@@ -80,32 +78,6 @@ export function readStoredHighlightMacroSettings(): StoredHighlightMacroSettings
     };
   } catch {
     return createDefaultHighlightMacroSettings();
-  }
-}
-
-export function resolvePreciseBranchTrackingEnabled(root: HTMLElement): boolean {
-  const datasetValue = root.dataset.preciseBranchTracking;
-  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_PRECISE_BRANCH_TRACKING);
-  }
-  try {
-    return parseCollapsedDataset(
-      window.sessionStorage.getItem(PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY),
-      DEFAULT_PRECISE_BRANCH_TRACKING,
-    );
-  } catch {
-    return DEFAULT_PRECISE_BRANCH_TRACKING;
-  }
-}
-
-export function persistPreciseBranchTrackingEnabled(enabled: boolean): void {
-  try {
-    window.sessionStorage.setItem(
-      PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY,
-      enabled ? "true" : "false",
-    );
-  } catch {
-    // Ignore storage failures; runtime state still updates for the current session.
   }
 }
 

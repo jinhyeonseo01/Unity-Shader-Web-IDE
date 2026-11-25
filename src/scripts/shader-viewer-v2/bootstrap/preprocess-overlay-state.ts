@@ -80,7 +80,7 @@ export function buildHighlightAnalysisWarmupKey(state: RuntimeState, fileId: str
   const version = getTrackedModelVersion(state, fileId);
   const enabledMacros = getEnabledHighlightMacroList(state).join("\u0001");
   const bridgeSignature = resolveAnalysisBridgeOverlaySignature(state, fileId);
-  return `${state.preciseBranchTrackingEnabled ? "precise" : "fast"}\u0000${fileId}\u0000${version}\u0000${enabledMacros}\u0000${bridgeSignature}`;
+  return `${fileId}\u0000${version}\u0000${enabledMacros}\u0000${bridgeSignature}`;
 }
 
 export function isPreciseAnalysisReadyForFile(

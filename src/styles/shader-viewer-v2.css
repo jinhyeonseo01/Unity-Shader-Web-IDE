@@ -830,11 +830,6 @@
     line-height: 1.45;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-toggle {
-    margin-top: -0.04rem;
-    flex: 0 0 auto;
-  }
-
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-subtabs {
     display: inline-flex;
     align-items: center;
@@ -1094,27 +1089,6 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-switch:disabled {
     cursor: default;
     opacity: 0.56;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-suspended {
-    opacity: 0.82;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-suspended .shader-viewer-v2-switch-track {
-    border-color: #5b5b5b;
-    background:
-      linear-gradient(135deg, rgba(125, 125, 125, 0.44), rgba(50, 50, 50, 0.16)),
-      #303033;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-suspended .shader-viewer-v2-switch-thumb {
-    background: #d8d8d8;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-suspended .shader-viewer-v2-switch-label {
-    border-color: #5a5a5a;
-    background: rgba(128, 128, 128, 0.16);
-    color: #d7d7d7;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-switch:focus-visible {

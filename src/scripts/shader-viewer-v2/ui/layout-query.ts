@@ -72,8 +72,6 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     highlightSettingsTabAnalyzerEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-tab-analyzer]")!,
     highlightSettingsPanelGeneralEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-panel-general]")!,
     highlightSettingsPanelAnalyzerEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-panel-analyzer]")!,
-    highlightSettingsGroupToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-group-toggle]")!,
-    highlightSettingsGroupToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-group-toggle-state]")!,
     highlightSettingsToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-toggle]")!,
     highlightSettingsToggleStateEl: root.querySelector<HTMLElement>("[data-svv2-highlight-settings-toggle-state]")!,
     highlightSettingsRangeToggleEl: root.querySelector<HTMLButtonElement>("[data-svv2-highlight-settings-range-toggle]")!,

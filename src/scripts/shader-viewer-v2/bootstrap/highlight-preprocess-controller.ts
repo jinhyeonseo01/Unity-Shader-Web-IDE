@@ -21,7 +21,6 @@ import type { HighlightSettingsTabId } from "./runtime-state";
 import {
   DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
   DEFAULT_INACTIVE_SEMANTIC_DIMMING,
-  DEFAULT_PRECISE_BRANCH_TRACKING,
 } from "./constants";
 import { setRuntimeTraceEnabled } from "../runtime-trace";
 import {
@@ -290,10 +289,6 @@ export function createHighlightPreprocessController(
 
   async function resetDetailedSettingsToDefaults(): Promise<void> {
     try {
-      await analysis.applyPreciseBranchTrackingSetting(DEFAULT_PRECISE_BRANCH_TRACKING, {
-        persist: true,
-        announce: false,
-      });
       await analysis.applyInactiveSemanticDimmingSetting(DEFAULT_INACTIVE_SEMANTIC_DIMMING, {
         persist: true,
         announce: false,
@@ -347,7 +342,6 @@ export function createHighlightPreprocessController(
     },
     onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => analysis.setHighlightSettingsActiveTab(tabId),
     onSwitchHighlightSettingsMacroTab: (tabId) => analysis.setHighlightSettingsMacroActiveTab(tabId),
-    onTogglePreciseBranchTracking: () => analysis.applyPreciseBranchTrackingSetting(!state.preciseBranchTrackingEnabled),
     onToggleInactiveSemanticDimming: () => analysis.applyInactiveSemanticDimmingSetting(!state.inactiveSemanticDimmingEnabled),
     onToggleInactiveBranchRangeDimming: () => analysis.applyInactiveBranchRangeDimmingSetting(!state.inactiveBranchRangeDimmingEnabled),
     onToggleRuntimeTrace: () => applyRuntimeTraceEnabledSetting(!state.runtimeTraceEnabled),

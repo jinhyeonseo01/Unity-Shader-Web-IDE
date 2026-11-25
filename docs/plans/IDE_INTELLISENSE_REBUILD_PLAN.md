@@ -619,7 +619,8 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - [x] 브리지(`index-v5-bridge.ts`): `indexSemanticTokens`, `indexInactiveRanges`, `packageInactiveRanges`, `workspaceSemanticTokens`, `workspaceInactiveRanges`, `encodeForLegend`(ST3)
 - [x] 브리지: `hasSelectedKeywords`·`selectedKeywords` 분기(ST4)
 - [x] 뷰어: `SEMANTIC_TOKEN_LEGEND`(`bootstrap/constants.ts`), `ViewerV2InactiveBranchRanges`, `preprocess-presentation-controller.ts`(FileViewController로 합침)(ST3)
-- [ ] 뷰어: 정확도 향상 모드(V3b-2e(2)를 흡수, ST5), 진단 별도 요청과 `lastDiagnostics`(ST6)
+- [x] 뷰어: 정확도 향상 모드(V3b-2e(2)를 흡수, ST5c에서 삭제)
+- [ ] 뷰어: 진단 별도 요청과 `lastDiagnostics`(ST6)
 - `inactive` modifier와 "비활성 전처리 및 동작 흐리게 표시" 토글은 지우지 않고 §3.11.5로 되살린다
 
 ---
@@ -996,7 +997,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - [x] ST5b 파일 뷰에 비활성 구간 토큰(`inactive` modifier): 출처 1 색인의 다른 프로파일 행, 출처 2 현재 unit 전역 심볼 이름 조회. 워커 뷰도 같은 규칙. "비활성 전처리 및 동작 흐리게 표시" 토글이 다시 동작한다
             - 결과: 코어 `inactiveRegionTokens(view, { otherProfiles, text, kindByName })`(출처 1 색인의 모든 프로파일 행, 출처 2 이름 조회, 전처리 줄·주석·문자열 제외, 비활성 범위 밖·기존 토큰 위치 제외)와 `kindsOfResolvedNames`. 색인 클라이언트 `unit(fileId, "all")`(모든 프로파일 행). 메인은 뷰를 받을 때 계산해 `inactiveTokens`로 저장하고 활성 토큰과 합쳐 인코딩한다. 이름 조회는 파일 자신의 해석된 이름 → 패키지 전역 심볼(검색 행) 순. 비활성 구간의 hover·정의 이동은 같은 순서로 색인의 모든 프로파일 행이 답한다. 테마의 `*.inactive`는 종류별 색조를 남긴 회색
             - 확인(브라우저): `LitForwardPass` 비활성 구간 토큰 `lit-default` 144개, 키워드 없음 179개. 토글을 켜면 93·95·106행 `inputData` 등이 회색(종류별 색조), 활성 97행은 원래 색. 회색 토큰 160개 모두 비활성 범위 안(밖 0). 비활성 93행 `tangentToWorld` hover → `Input.hlsl:55` 필드. 단위 테스트 추가
-        - [ ] ST5c 정확도 향상 모드(V3b-2e(2)) 삭제: 흐리기 토글 두 개만 남긴다
+        - [x] ST5c 정확도 향상 모드(V3b-2e(2)) 삭제: 흐리기 토글 두 개만 남긴다
+            - 결과: 설정 그룹 토글, `preciseBranchTrackingEnabled` 필드, 세션 저장 키·persist/resolve 함수, 적용 함수와 상태 문구, i18n 4개 파일 키 5개씩, CSS(`group-toggle`, `is-suspended`)를 지웠다. 분석 상태는 항상 정밀 경로(`"stale"`, `trackProgress: true`)로 둔다
+            - 브라우저 확인: 그룹 토글 없음, 흐리기 토글 두 개가 켜고 꺼짐, LitForwardPass `lit-default` 223토큰·비활성 54줄·비활성 토큰 144 유지
         - 완료 기준: §3.11.8 "회귀 없음" 항목
     - [ ] ST6 워크스페이스 진단을 파일 뷰에(§3.11.6): 진단 별도 요청과 캐시(`lastDiagnostics`) 삭제. 완료 기준: 편집 중 토큰·비활성 범위·진단이 같은 문서 버전
     - [ ] ST7 마무리 점검(별도 커밋)과 §3.11.8 완료 기준 확인(고정 기준선, 성능, 범례, `check:file-view` 기본·`--profiles`), §3.11.10 삭제 목록 모두 체크
@@ -1159,7 +1162,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
 ### 다음 작업 (인수인계, 2026-11-25 갱신, ST2 커밋 뒤 §3.11 개정 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
-  - Phase 5: 기능 전환과 v2 삭제(V1~V4) 완료. 남은 v2 코드는 정확도 향상 모드 하나(ST5c에서 지운다)
+  - Phase 5: 기능 전환과 v2 삭제(V1~V4) 완료. 남은 v2 코드였던 정확도 향상 모드는 ST5c에서 지웠다
     - 뷰어는 v2 워커·v2 데이터 없이 동작한다(페이지 로드 때 v2 요청 0건)
     - 시맨틱 토큰 재설계(ST, §3.11): ST0 설계, ST1 코어 파일 뷰·`check:file-view`, ST2 워커 `fileView`, ST3 `FileViewController`, ST4 프로파일(키워드 + 호스트)·위치 질의 경로 통일 완료. 시맨틱 토큰이 선택 키워드를 따르지 않던 버그(S1)는 ST3에서 고쳤다
     - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
@@ -1181,10 +1184,6 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - 재분석 비용 측정법: 브라우저에서 `performance.getEntriesByType('resource')`로 `analysis-v5-worker` URL을 찾아 새 Worker를 만들고 `{id, method: "fileView", fileId, keywords}`를 보내 시간을 잰다
   - 줄별 대조 방법: `monaco.editor.getEditors()[0].getModel()`에서 `tokenization.getLineTokens(n).getForeground(i)`(시맨틱 색이 섞인 결과)와 `inlineClassName === "shader-viewer-v2-inactive-branch-range"` 장식을 줄마다 비교한다
   - 브라우저 확인은 `astro preview`(포트 4323, `dist`를 서빙)라서 코드를 바꾸면 `npx astro build` 뒤에 새로 고친다
-- 정확도 향상 모드 메모(ST5c에서 지운다)
-  - 지금은 비활성 흐리기를 한 번 더 막는 스위치일 뿐이다(`highlight-macro-state.ts`의 `isEffective*DimmingEnabled`가 `preciseBranchTrackingEnabled &&`로 시작). 흐리기 토글만 남긴다
-  - 고칠 곳: `ui/layout-markup.ts`(설정 행 HTML), `ui/layout-query.ts`·`ui/layout-types.ts`(요소 참조), `bootstrap/highlight-preprocess-ui.ts`(상태 표시, 클릭 바인딩, 콜백 타입), `bootstrap/highlight-preprocess-controller.ts`(콜백, 초기화), `bootstrap.ts`(설정 전달), `settings*.ts`(저장 키·persist 함수), `runtime-state*`(필드), i18n 4개 파일, CSS
-  - `preciseAnalysisStateByFileId`·`markPreciseAnalysisState`(`preprocess-overlay-state.ts`)는 v2 정밀 상태 표시용이다. 설정과 함께 정리할 수 있는지 본다
 - Phase 5 마무리 점검 메모(ST 뒤 별도 커밋)
   - Index 페이지 심볼 상태 UI(`workbench-pages-surface.ts` 170·520줄 근처)가 v2 카운터(`projectChunkCount`·`projectReferenceCount`·`projectSymbolLastFailureKind`의 `servedTreeMismatch`)를 아직 읽는다. Index v5 기준 문구로 줄인다
   - 쓰이지 않는 것 후보: `shared/callable-ranking-core.d.ts`(import 없음), 상태 필드 `baseIncludeGraph`·`quickStartGroups`(한 번만 참조), `preprocess-analysis-types.ts`의 `buildFastInteractiveMeta` 등 v2 상호작용 메타 도우미, `InactiveBranchRangeRefreshFn`·`InactiveBranchRangesRequestFn`(ST3 뒤 남으면)

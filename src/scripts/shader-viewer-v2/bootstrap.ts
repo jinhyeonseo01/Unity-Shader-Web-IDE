@@ -338,7 +338,7 @@ async function syncIncludeGraphToWorker(state: RuntimeState): Promise<void> {
     markPreciseAnalysisState(
       state,
       fileId,
-      state.preciseBranchTrackingEnabled ? "stale" : "fast-ready",
+      "stale",
       null,
       version,
     );
@@ -546,7 +546,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const settings = resolveBootstrapSettings(root);
   traceRuntime("bootstrap", "settings-resolved", {
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
-    preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
     inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
     inactiveBranchRangeDimmingEnabled: settings.inactiveBranchRangeDimmingEnabled,
     initialZoomPercent: settings.initialZoomPercent,
@@ -614,7 +613,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     storedHighlightMacroSettings: settings.storedHighlightMacroSettings,
     storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings,
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
-    preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
     inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
     inactiveBranchRangeDimmingEnabled: settings.inactiveBranchRangeDimmingEnabled,
     quickStartGroups,
@@ -772,7 +770,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "controller-created", {
     controller: "monaco-registration",
   });
-  state.root.dataset.preciseBranchTracking = state.preciseBranchTrackingEnabled ? "true" : "false";
   state.root.dataset.semanticInactiveDimming = isEffectiveInactiveSemanticDimmingEnabled(state) ? "true" : "false";
   state.root.dataset.inactiveBranchRangeDimming = isEffectiveInactiveBranchRangeDimmingEnabled(state) ? "true" : "false";
   rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
