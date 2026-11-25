@@ -86,7 +86,7 @@ test("inactive-span tokens: only words wholly inside a dropped argument, other p
     fileId: "f.hlsl",
     tokens: [{ line: 2, col: 7, length: 1, type: "parameter" as const, modifiers: 0 }, { line: 2, col: 9, length: 1, type: "property" as const, modifiers: 0 }],
     inactive: [],
-    inactiveSpans: [{ startLine: 2, startCol: 12, endLine: 2, endCol: 19, macro: "OUT" }],
+    inactiveSpans: [{ startLine: 2, startCol: 12, endLine: 2, endCol: 19, macro: "OUT", definition: null, emptyBody: false, otherLines: [] }],
   };
   const otherProfiles = {
     refs: ["f.hlsl#field:V.extra"],

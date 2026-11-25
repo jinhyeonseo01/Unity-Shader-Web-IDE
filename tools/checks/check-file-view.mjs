@@ -75,7 +75,7 @@ entries.sort((a, b) => a.group.localeCompare(b.group) || a.fileId.localeCompare(
 
 const tokenKey = (t) => `${t.line}:${t.col}:${t.length}:${t.type}:${t.modifiers}`;
 const rangeKey = (r) => `${r.startLine}-${r.endLine}`;
-const spanKey = (s) => `${s.startLine}:${s.startCol}-${s.endLine}:${s.endCol}:${s.macro}`;
+const spanKey = (s) => `${s.startLine}:${s.startCol}-${s.endLine}:${s.endCol}:${s.macro}@${s.definition?.fileId}:${s.definition?.line}:${s.emptyBody}:${s.otherLines.join(",")}`;
 // Inactive ranges (lines) and spans (dropped macro arguments, plan §3.12.3 N1).
 const inactiveKeys = (view) => [...view.inactive.map(rangeKey), ...view.inactiveSpans.map(spanKey)];
 const diff = (a, b) => {

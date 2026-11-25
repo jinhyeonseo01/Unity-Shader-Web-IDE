@@ -167,3 +167,40 @@ test("dropped macro arguments: source arguments the body does not use (plan §3.
   ].sort()); // not: WRAP's body (an expansion), STR (stringized), #if expressions
   assert.equal(outText(r), "kept 1 msg w \"quoted\" k");
 });
+
+test("dropped macro arguments: arguments a macro called by the body drops (plan §3.12.6 G1)", () => {
+  const text = [
+    "#define INNER(y)",
+    "#define OUTER(x) INNER(x)", // like UNITY_SETUP_INSTANCE_ID -> DEFAULT_UNITY_SETUP_INSTANCE_ID
+    "#define FIRST(a, b) a",
+    "#define PICK(x, y) FIRST(y, x)",
+    "#define EMPTY(a)",
+    "#define APPLY(m, x) m(x)",
+    "#define STR(x) #x",
+    "#define STR2(x) STR(x)",
+    "#define CAT(a, b) a ## b",
+    "#define CAT2(a, b) CAT(a, b)",
+    "#define ONE 1",
+    "OUTER(nested_gone)", // 12
+    "PICK(p_gone, p_kept)",
+    "APPLY(EMPTY, via_apply)",
+    "STR2(q)",
+    "CAT2(pre, post)",
+    "OUTER(FIRST(f1, f2))", // 17: one span, not three
+    "OUTER(ONE)",
+    "FIRST(ONE, x)",
+  ].join("\n");
+  const r = run({ "a.hlsl": text }, "a.hlsl");
+  const file = r.files.get("a.hlsl")!;
+  const dropped = r.droppedArgs.map((d) => `${d.macro}:${text.slice(d.start, d.end)}@${file.lineOf(d.start)}`);
+  assert.deepEqual(dropped, [
+    "OUTER:nested_gone@12",
+    "PICK:p_gone@13",
+    "APPLY:via_apply@14", // `EMPTY` is used: it names the macro the body calls
+    "OUTER:FIRST(f1, f2)@17",
+    "OUTER:ONE@18",
+    "FIRST:x@19",
+  ]); // not: STR2 (stringized), CAT2 (pasted)
+  assert.equal(outText(r), "p_kept \"q\" prepost 1");
+  assert.equal(r.droppedArgs[0].definition.location.start, text.indexOf("OUTER(x)"));
+});

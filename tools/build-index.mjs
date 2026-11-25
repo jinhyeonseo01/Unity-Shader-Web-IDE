@@ -47,7 +47,7 @@ const { UnitServices } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
 const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await core("index-client/chunk.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
-const { ROLE_CODE } = await core("services/file-view.ts");
+const { ROLE_CODE, inactiveSpanOf, inactiveSpanRow } = await core("services/file-view.ts");
 const { scanMacroDeclarations, macroDeclarationTable, encodeMacroDeclarations } = await core("profile/macro-declarations.ts");
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
@@ -183,7 +183,7 @@ const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
     }
     return a.refIndex.get(id);
   };
-  const { tokens, inactiveRanges, droppedArgs } = services.unit.result;
+  const { tokens, inactiveRanges, droppedArgs, files } = services.unit.result;
   const { bound, macros } = services.unit;
   for (const s of bound.symbols.values()) {
     if (s.location.fileId !== fileId) continue;
@@ -220,13 +220,10 @@ const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
   }
   // Default profile only; a .shader gets the ranges of all its passes.
   if (bit === 0) a.inactive = [...(a.inactive ?? []), ...(inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine])];
-  // Dropped macro arguments (plan §3.12.3 N1), default profile only, like the ranges.
+  // Dropped macro arguments (plan §3.12.3 N1, §3.12.6), default profile only, like the ranges.
   if (bit === 0) {
     for (const d of droppedArgs) {
-      if (d.fileId !== fileId) continue;
-      const start = file.positionOf(d.start);
-      const end = file.positionOf(d.end);
-      a.inactiveSpans.push([start.line, start.col, end.line, end.col, d.macro]);
+      if (d.fileId === fileId) a.inactiveSpans.push(inactiveSpanRow(inactiveSpanOf(file, d, (id) => files.get(id))));
     }
   }
 };

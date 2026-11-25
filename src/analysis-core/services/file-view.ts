@@ -7,6 +7,8 @@
 import type { UnitServices } from "./services";
 import { SEMANTIC_TOKEN_MODIFIERS, SEMANTIC_TOKEN_TYPES, tokenTypeFor, type SemanticToken, type SemanticTokenType } from "./semantic-tokens";
 import { codeLines } from "../text/code-lines";
+import type { DroppedArg } from "../preprocess/preprocessor";
+import type { SourceFile } from "../text/source-file";
 
 /** The one semantic token legend; the editor registers it as is. */
 export const SEMANTIC_LEGEND = { tokenTypes: SEMANTIC_TOKEN_TYPES, tokenModifiers: SEMANTIC_TOKEN_MODIFIERS } as const;
@@ -25,10 +27,64 @@ const DISABLED = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("disabled");
 export type InactiveRange = { startLine: number; endLine: number }; // 1-based, inclusive
 
 /**
- * Characters of an active line that are not compiled: an argument the
- * function-like macro `macro` drops (plan §3.12.3, N1). 1-based, end exclusive.
+ * Characters of an active line that are not compiled: an argument that does
+ * not survive the expansion of the function-like macro `macro` (plan §3.12.3
+ * N1, §3.12.6 G1). 1-based, end exclusive.
+ *
+ * `definition` is the `#define` of `macro` in effect (null when its file is
+ * unknown), `emptyBody` whether that body is empty, and `otherLines` the other
+ * `#define macro` lines of the same file (other branches of an `#if`).
  */
-export type InactiveSpan = { startLine: number; startCol: number; endLine: number; endCol: number; macro: string };
+export type InactiveSpan = {
+  startLine: number;
+  startCol: number;
+  endLine: number;
+  endCol: number;
+  macro: string;
+  definition: { fileId: string; line: number } | null;
+  emptyBody: boolean;
+  otherLines: number[];
+};
+
+/** Index v5 form of an inactive span: [startLine, startCol, endLine, endCol, macro, definition fileId, definition line, empty body (0/1), other lines]. */
+export type InactiveSpanRow = [number, number, number, number, string, string | null, number, number, number[]];
+
+export const inactiveSpanRow = (s: InactiveSpan): InactiveSpanRow =>
+  [s.startLine, s.startCol, s.endLine, s.endCol, s.macro, s.definition?.fileId ?? null, s.definition?.line ?? 0, s.emptyBody ? 1 : 0, s.otherLines];
+
+const inactiveSpanOfRow = ([startLine, startCol, endLine, endCol, macro, defFileId, defLine, emptyBody, otherLines]: InactiveSpanRow): InactiveSpan =>
+  ({ startLine, startCol, endLine, endCol, macro, definition: defFileId ? { fileId: defFileId, line: defLine } : null, emptyBody: emptyBody === 1, otherLines });
+
+const defineLinesCache = new WeakMap<SourceFile, Map<string, number[]>>();
+/** Lines of `file` that `#define name`. */
+function defineLines(file: SourceFile, name: string): number[] {
+  let byName = defineLinesCache.get(file);
+  if (!byName) defineLinesCache.set(file, (byName = new Map()));
+  let lines = byName.get(name);
+  if (!lines) {
+    lines = [...file.text.matchAll(new RegExp(String.raw`^[ \t]*#[ \t]*define[ \t]+${name}\b`, "gm"))].map((m) => file.lineOf(m.index ?? 0));
+    byName.set(name, lines);
+  }
+  return lines;
+}
+
+/** The inactive span of a dropped argument in `file`; `fileOf` finds the definition's file. */
+export function inactiveSpanOf(file: SourceFile, d: DroppedArg, fileOf: (fileId: string) => SourceFile | null | undefined): InactiveSpan {
+  const start = file.positionOf(d.start);
+  const end = file.positionOf(d.end);
+  const defFile = fileOf(d.definition.location.fileId);
+  const defLine = defFile ? defFile.lineOf(d.definition.location.start) : 0;
+  return {
+    startLine: start.line,
+    startCol: start.col,
+    endLine: end.line,
+    endCol: end.col,
+    macro: d.macro,
+    definition: defFile ? { fileId: defFile.fileId, line: defLine } : null,
+    emptyBody: d.definition.body.length === 0,
+    otherLines: defFile ? defineLines(defFile, d.macro).filter((l) => l !== defLine) : [],
+  };
+}
 
 export type FileView = {
   fileId: string;
@@ -90,11 +146,9 @@ export function fileViewFromUnits(units: readonly UnitServices[], fileId: string
       macros.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE[o.role]]);
     }
     for (const r of services.unit.result.inactiveRanges.get(fileId) ?? []) inactive.push({ startLine: r.startLine, endLine: r.endLine });
+    const files = services.unit.result.files;
     for (const d of services.unit.result.droppedArgs) {
-      if (d.fileId !== fileId) continue;
-      const start = file.positionOf(d.start);
-      const end = file.positionOf(d.end);
-      spans.push({ startLine: start.line, startCol: start.col, endLine: end.line, endCol: end.col, macro: d.macro });
+      if (d.fileId === fileId) spans.push(inactiveSpanOf(file, d, (id) => files.get(id)));
     }
   }
   return buildView(fileId, [...identifiers, ...macros], inactive, spans);
@@ -106,14 +160,14 @@ export type IndexUnitRows = {
   occurrences: Array<[number, number, number, number, number, string?]>; // line, col, length, refIndex, role, profile mask
   macroOccurrences: Array<[number, number, number, number, number, string?]>;
   inactive?: Array<[number, number]>;
-  inactiveSpans?: Array<[number, number, number, number, string]>; // startLine, startCol, endLine, endCol, macro
+  inactiveSpans?: InactiveSpanRow[];
 };
 
 /** View of `fileId` from its Index v5 unit (default profile: the index stores that profile's inactive ranges and spans). */
 export function fileViewFromIndexUnit(fileId: string, unit: IndexUnitRows): FileView {
   const rows = (list: IndexUnitRows["occurrences"]): Row[] => list.map(([line, col, length, ref, role]) => [line, col, length, unit.refs[ref], role]);
   const inactive = (unit.inactive ?? []).map(([startLine, endLine]) => ({ startLine, endLine }));
-  const spans = (unit.inactiveSpans ?? []).map(([startLine, startCol, endLine, endCol, macro]) => ({ startLine, startCol, endLine, endCol, macro }));
+  const spans = (unit.inactiveSpans ?? []).map(inactiveSpanOfRow);
   return buildView(fileId, [...rows(unit.occurrences), ...rows(unit.macroOccurrences)], inactive, spans);
 }
 

@@ -21,7 +21,13 @@ export type Location = { fileId: string; start: number; end: number };
 export type PPToken = Token & {
   hideSet: ReadonlySet<string> | null;
   expansion: Location | null; // outermost macro invocation in real source, if any
+  // The source-written token this one descends from, when that is not the
+  // token itself: a macro body token descends from the macro's name token
+  // (and so from whatever that one descends from).
+  origin?: Origin;
 };
+
+type Origin = { fileId: string; start: number };
 
 export type MacroDefinition = {
   name: string;
@@ -48,10 +54,12 @@ export type IncludeRecord = {
 // #include_with_pragmas (Unity ignores pragmas in plainly #included files).
 export type PragmaRecord = { fileId: string; line: number; text: string; honored: boolean };
 
-// An argument of a function-like macro call written in source that the
-// macro's body does not use: it is not compiled (plan §3.12.3, N1). Offsets
-// run from the argument's first token to its last, in one file.
-export type DroppedArg = { fileId: string; start: number; end: number; macro: string };
+// An argument of a function-like macro call written in source that does not
+// reach the output: the macro's body does not use it, or a macro the body
+// calls drops it (plan §3.12.3 N1, §3.12.6 G1). It is not compiled. Offsets
+// run from the argument's first token to its last, in one file. `definition`
+// is the definition of the called macro in effect at the call.
+export type DroppedArg = { fileId: string; start: number; end: number; macro: string; definition: MacroDefinition };
 
 export type PPDiagnostic = { fileId: string; start: number; end: number; severity: "error" | "warning"; message: string };
 
@@ -105,11 +113,11 @@ type Context = {
 };
 
 function toPP(token: Token): PPToken {
-  return { ...token, hideSet: null, expansion: null };
+  return { ...token, hideSet: null, expansion: null, origin: undefined }; // one object shape for all tokens
 }
 
-function withHideSet(token: PPToken, hideSet: ReadonlySet<string>, expansion: Location | null): PPToken {
-  return { ...token, hideSet, expansion };
+function withHideSet(token: PPToken, hideSet: ReadonlySet<string>, expansion: Location | null, origin: Origin | undefined): PPToken {
+  return { ...token, hideSet, expansion, origin };
 }
 
 function unionSets(a: ReadonlySet<string> | null, b: ReadonlySet<string> | null): ReadonlySet<string> {
@@ -295,36 +303,42 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     }
   };
 
-  // Parameter indexes a function-like macro's body uses (`#`, `##` and plain
-  // uses alike); the variadic part is index `params.length`.
-  const usedParamsOf = new Map<MacroDefinition, Set<number>>();
-  const usedParams = (macro: MacroDefinition): Set<number> => {
-    let used = usedParamsOf.get(macro);
-    if (!used) {
-      const params = macro.params ?? [];
-      used = new Set();
-      for (const t of macro.body) {
-        if (t.kind !== "identifier") continue;
-        if (macro.variadic && t.text === "__VA_ARGS__") used.add(params.length);
-        else if (params.includes(t.text)) used.add(params.indexOf(t.text));
-      }
-      usedParamsOf.set(macro, used);
-    }
-    return used;
+  // Dropped arguments (plan §3.12.3 N1, §3.12.6 G1). Every argument of a
+  // call written in source is a candidate; after expansion, a candidate none
+  // of whose tokens reaches the output (or is stringized, pasted, or names a
+  // macro that expands to nothing) was dropped.
+  type DropCandidate = { fileId: string; start: number; end: number; tokens: PPToken[]; definition: MacroDefinition };
+  const dropCandidates: DropCandidate[] = [];
+  // fileId -> start of each candidate token -> whether it reached the output
+  const reached = new Map<string, Map<number, boolean>>();
+  const originOf = (t: PPToken): Origin => t.origin ?? t;
+  const markReached = (o: Origin) => {
+    const starts = reached.get(o.fileId);
+    if (starts?.has(o.start)) starts.set(o.start, true);
   };
-
-  // Arguments of a call written in source (not produced by another expansion)
-  // that the macro drops, when the whole argument is source text of the call's file.
-  const recordDroppedArgs = (name: PPToken, macro: MacroDefinition, args: PPToken[][]) => {
+  const addDropCandidates = (name: PPToken, macro: MacroDefinition, args: PPToken[][]) => {
     if (name.expansion || name.fileId === PREDEFINED_FILE) return;
-    const used = usedParams(macro);
-    const params = macro.params ?? [];
-    args.forEach((arg, i) => {
-      const index = macro.variadic && i >= params.length ? params.length : i;
-      if (used.has(index) || arg.length === 0) return;
-      if (arg.some((t) => t.expansion || t.fileId !== name.fileId)) return;
-      result.droppedArgs.push({ fileId: name.fileId, start: arg[0].start, end: arg[arg.length - 1].end, macro: macro.name });
-    });
+    for (const arg of args) {
+      if (arg.length === 0 || arg.some((t) => t.expansion || t.fileId !== name.fileId)) continue;
+      dropCandidates.push({ fileId: name.fileId, start: arg[0].start, end: arg[arg.length - 1].end, tokens: arg, definition: macro });
+      let starts = reached.get(name.fileId);
+      if (!starts) reached.set(name.fileId, (starts = new Map()));
+      for (const t of arg) if (!starts.has(t.start)) starts.set(t.start, false);
+    }
+  };
+  const collectDroppedArgs = () => {
+    if (dropCandidates.length === 0) return;
+    for (const t of result.tokens) markReached(originOf(t));
+    const dropped = dropCandidates
+      .filter((c) => !c.tokens.some((t) => reached.get(c.fileId)!.get(t.start)))
+      .sort((a, b) => (a.fileId < b.fileId ? -1 : a.fileId > b.fileId ? 1 : a.start - b.start || b.end - a.end));
+    // A dropped argument inside another (the inner call's own arguments) is part of the outer one.
+    let outer: DropCandidate | null = null;
+    for (const c of dropped) {
+      if (outer && outer.fileId === c.fileId && c.end <= outer.end) continue;
+      outer = c;
+      result.droppedArgs.push({ fileId: c.fileId, start: c.start, end: c.end, macro: c.definition.name, definition: c.definition });
+    }
   };
 
   const paste = (left: PPToken, right: PPToken): PPToken[] => {
@@ -342,6 +356,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     hideSet: ReadonlySet<string>,
     expansion: Location,
     leadingSpace: boolean,
+    origin: Origin, // of the macro's name token
   ): PPToken[] => {
     const params = macro.params ?? [];
     const paramIndex = (t: PPToken | undefined): number => {
@@ -370,41 +385,56 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
 
     const body = macro.body;
     const out: PPToken[] = [];
+    const fromBody: boolean[] = []; // out[k] is a body token: it descends from the macro's name
+    const push = (t: PPToken, isBody: boolean) => {
+      out.push(t);
+      fromBody.push(isBody);
+    };
+    // Arguments used as written (`#x`, `a ## b`) reach the output in another form.
+    const raw = (tokens: PPToken[]) => {
+      for (const t of tokens) markReached(originOf(t));
+      return tokens;
+    };
     for (let i = 0; i < body.length; i += 1) {
       const t = body[i];
       const next = body[i + 1];
       if (t.text === "#" && macro.params !== null && paramIndex(next) >= 0) {
-        const arg = argFor(paramIndex(next));
-        out.push({ ...t, kind: "string", text: stringize(arg), leadingSpace: t.leadingSpace });
+        const arg = raw(argFor(paramIndex(next)));
+        push({ ...t, kind: "string", text: stringize(arg), leadingSpace: t.leadingSpace }, true);
         i += 1;
         continue;
       }
       if (t.text === "##" && next) {
         const pi = paramIndex(next);
-        const rightTokens = pi >= 0 ? argFor(pi) : [next];
+        const rightIsBody = pi < 0;
+        const rightTokens = rightIsBody ? [next] : raw(argFor(pi));
         i += 1;
         if (rightTokens.length === 0) continue;
         const left = out.pop();
+        const leftIsBody = fromBody.pop() ?? false;
         if (!left) {
-          out.push(...rightTokens);
+          for (const r of rightTokens) push(r, rightIsBody);
           continue;
         }
-        out.push(...paste(left, rightTokens[0]), ...rightTokens.slice(1));
+        const [pasted, unpasted] = paste(left, rightTokens[0]);
+        push(pasted, leftIsBody);
+        if (unpasted) push(unpasted, rightIsBody);
+        for (const r of rightTokens.slice(1)) push(r, rightIsBody);
         continue;
       }
       const pi = paramIndex(t);
       if (pi >= 0) {
-        const raw = next?.text === "##";
-        const tokens = raw ? argFor(pi) : expandedArg(pi);
-        tokens.forEach((arg, k) => out.push(k === 0 ? { ...arg, leadingSpace: t.leadingSpace } : arg));
+        const tokens = next?.text === "##" ? raw(argFor(pi)) : expandedArg(pi);
+        tokens.forEach((arg, k) => push(k === 0 ? { ...arg, leadingSpace: t.leadingSpace } : arg, false));
         continue;
       }
-      out.push(t);
+      push(t, true);
     }
     return out.map((t, k) => withHideSet(
       k === 0 ? { ...t, leadingSpace } : t,
       unionSets(t.hideSet, hideSet),
       expansion,
+      fromBody[k] ? origin : t.origin,
     ));
   };
 
@@ -418,6 +448,13 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       out.push(t);
     }
     return out;
+  }
+
+  // A macro that expands to nothing still counts as reaching the output: the
+  // name was used, there is just nothing to compile.
+  function pushExpansion(source: TokenSource, name: PPToken, tokens: PPToken[]): void {
+    if (tokens.length === 0) markReached(originOf(name));
+    source.pushBack(tokens);
   }
 
   // Returns the next fully expanded token from `source`.
@@ -447,7 +484,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       if (macro.params === null) {
         recordMacroUse(t, macro, ifExpression);
         const hs = unionSets(t.hideSet, new Set([t.text]));
-        source.pushBack(substitute(macro, [], hs, expansion, t.leadingSpace));
+        pushExpansion(source, t, substitute(macro, [], hs, expansion, t.leadingSpace, originOf(t)));
         continue;
       }
       const lookahead = source.next();
@@ -461,9 +498,9 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         return t;
       }
       recordMacroUse(t, macro, ifExpression);
-      if (!ifExpression) recordDroppedArgs(t, macro, collected.args);
+      if (!ifExpression) addDropCandidates(t, macro, collected.args);
       const hs = unionSets(intersectSets(t.hideSet, collected.rparen.hideSet), new Set([t.text]));
-      source.pushBack(substitute(macro, collected.args, hs, expansion, t.leadingSpace));
+      pushExpansion(source, t, substitute(macro, collected.args, hs, expansion, t.leadingSpace, originOf(t)));
     }
   }
 
@@ -728,6 +765,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       addEvidence(t);
     }
   }
+  collectDroppedArgs();
 
   return result;
 }

@@ -588,7 +588,7 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - **화면 일관성**: provider가 받는 토큰과 장식·진단은 같은 store 항목에서 같은 틱에 나온다(구조로 보장). 위치 질의는 같은 `resolveProfile()`를 쓴다(ST4). 늦게 온 응답은 (문서 버전, 프로파일 키)로 버린다
 - **추적 이벤트**: `file-view-applied`는 적용된 뷰의 출처(`viewSource`)와 프로파일 키를 기록한다. 키워드를 한 번 바꾸면 이 이벤트가 한 번 나와야 한다
 - **고정 브라우저 기준선**(단계마다 같은 값으로 확인한다. 방법은 §9 "다음 작업"의 줄별 대조)
-  - `LitForwardPass` 프리셋 `lit-default`(뷰어 기본값): 출처 분석, 시맨틱 토큰 254개, 비활성 54줄, 글자 범위 11개. 93·95·106·114행에 색이 있고, 97·104·108·111·112행은 색 없이 흐리다. 줄별 토큰과 장식을 대조해 어긋난 줄이 0이다
+  - `LitForwardPass` 프리셋 `lit-default`(뷰어 기본값): 출처 분석, 시맨틱 토큰 254개, 비활성 54줄, 글자 범위 15개(NC4 전 11개). 93·95·106·114행에 색이 있고, 97·104·108·111·112행은 색 없이 흐리다. 줄별 토큰과 장식을 대조해 어긋난 줄이 0이다
   - `LitForwardPass` 프리셋 `baseline-none`(키워드 없음): 출처 색인, 시맨틱 토큰 217개, 비활성 67줄. 위 줄들이 정반대가 된다(93·95·104·106·111·112행 흐림, 97·108·114행 색)
   - 토큰 수는 NC1(2026-11-26)에서 223→254, 180→217로 바뀌었다. 꺼진 매크로 이름과 키워드 선언에도 `macro` 토큰이 생겼기 때문이다. 비활성 줄 수는 그대로다
   - 이전 기록의 "비활성 54줄"은 `lit-default` 값이고, "토큰 180개"는 ST3 전 시맨틱 토큰이 프리셋과 무관하게 색인 기본 프로파일이었던 값이다(S1)
@@ -711,8 +711,46 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 
 #### 3.12.5 알려진 한계
 
-- 다른 매크로 전개 결과 안에서 버려진 인자(중첩 매크로)는 원본 위치가 호출 파일에 없으므로 표시하지 않는다.
+- 매크로 본문 안에 쓰인 호출의 인자는 원본 위치가 호출 파일에 없으므로 따로 표시하지 않는다. 그 인자가 원본 호출의 인자에서 왔다면 원본 호출의 인자로 표시된다(§3.12.6 G1).
+- 다른 매크로를 거쳐 버려진 인자의 hover는 원본에 쓰인 매크로(`UNITY_SETUP_INSTANCE_ID`)를 말한다. 실제로 인자를 버린 안쪽 매크로(`DEFAULT_UNITY_SETUP_INSTANCE_ID`)는 말하지 않는다.
 - 조건 안의 산술식(`#if FOO > 1`)에 쓰인 정의 없는 이름도 N2와 같이 처리한다. 컴파일러 기본 정의(`SHADER_API_*`, `UNITY_VERSION` 등) 가운데 패키지에 `#define`이 없는 이름은 흰색으로 남는다. 필요하면 플랫폼 기본 정의 목록을 키워드 심볼처럼 추가한다.
+
+#### 3.12.6 후속 결함 (2026-11-26 분석)
+
+사용자 질문(2026-11-26): `Lighting.hlsl`은 `#if`와 `#else` 양쪽에 `OUTPUT_LIGHTMAP_UV`를 정의한다. 그런데 `LitForwardPass.hlsl` 200행에서는 "이 프로파일에서 컴파일되지 않는다"는 표시와 함께 인자가 비활성처럼 보인다.
+
+- **판단: 표시는 맞다.** 현재 프로파일은 `LIGHTMAP_ON`이 꺼져 있다. 그래서 호출 시점에 효력이 있는 정의는 `#else` 쪽(18행)이고, 그 본문은 비어 있다. 세 인자 모두 컴파일되지 않는다.
+- **문제는 hover다.** 어느 정의 때문인지 말하지 않아 오해를 부른다(F1).
+- 같은 조사에서 찾은 결함
+  - **G1** 다른 매크로를 거쳐 버려지는 인자를 놓친다.
+    - `UNITY_SETUP_INSTANCE_ID(input)`의 본문은 `DEFAULT_UNITY_SETUP_INSTANCE_ID(input)`이다. 그 매크로가 비어 있으므로 `input`은 컴파일되지 않는다.
+    - N1은 호출된 매크로의 본문만 봤으므로 이것을 놓쳤다. 예: `LitForwardPass` 164·166·233·234행
+  - **G2** 평가하지 않은 조건의 이름에 토큰이 없다.
+    - 앞 가지가 이미 선택된 `#elif`의 조건 이름은 전처리기가 읽지 않으므로 흰색이다.
+    - `#elifdef`·`#elifndef`는 평가해도 이름을 기록하지 않았다.
+- 문제가 없던 것
+  - 오버로드 해석: `GetMainLight` 4종, `GetAdditionalLight`(int→uint), `LinearToSRGB`, `SafeNormalize` float/half, `GlobalIllumination` 5·6인자
+  - 참조: 오버로드별로 따로 잡히고, 범위와 가림(shadowing)도 맞다
+  - 중첩 매크로와 조건: `PASS(PASS(x))`, `CALL_TWICE`, `#if HIGH` → `LEVEL`, `#undef` 뒤 재정의
+- **설계**
+  - **G1(NC4)**: 전처리기가 출력 토큰마다 어느 원본 토큰에서 왔는지(`origin`)를 기록한다.
+    - 매크로 본문 토큰은 매크로 이름 토큰에서 온 것으로 본다.
+    - 원본에 쓰인 함수형 매크로 호출의 인자를 모두 후보로 둔다. 전개가 끝난 뒤, 토큰이 하나도 출력에 닿지 않은 후보가 버려진 인자다.
+    - 닿은 것으로 보는 것: `#`·`##`로 쓰인 인자, 빈 결과로 펼쳐진 매크로의 이름(`APPLY(EMPTY, x)`의 `EMPTY`)
+    - 버려진 인자 안에 있는 버려진 인자는 바깥 것에 합친다.
+    - 글자 범위가 담는 것
+      - 효력 있는 정의 `definition: {fileId, line}`
+      - 그 본문이 비었는지 `emptyBody`
+      - 같은 파일의 다른 `#define` 줄 `otherLines`
+    - 색인 행: `[startLine, startCol, endLine, endCol, macro, defFileId, defLine, emptyBody, otherLines]`
+  - **G2(NC5)**: 평가하지 않은 조건의 식별자도 매크로 사용으로 기록한다(`defined` 제외).
+    - 대상은 부모가 활성인 체인에서, 이미 선택된 가지 뒤의 `#elif`·`#elifdef`·`#elifndef` 줄이다.
+    - 평가한 `#elifdef`·`#elifndef`의 이름도 기록한다.
+    - 비활성 구간 안의 지시어는 지금처럼 다른 프로파일 행으로 칠한다(NC3).
+  - **F1(NC6)**: 버려진 인자의 hover가 효력 있는 정의를 말한다.
+    - 효력 있는 정의의 위치(파일:행)를 보여 준다.
+    - 본문이 비었으면 그렇다고 말한다.
+    - 같은 파일에 다른 정의가 있으면 그 줄을 말한다(이 호출에는 쓰이지 않는다).
 
 ### 3.13 분석 파싱 결함 (2026-11-26 추가)
 
@@ -884,8 +922,9 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 성능 측정과 튜닝, IDE 도움말 문서 갱신
 - **완료 기준**: §2.3.6 최종 수락 기준 중 SEO를 뺀 전 항목 충족
 
-### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — 완료(NC0~NC3)
+### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — NC0~NC4 완료, NC5·NC6 진행 중
 - 순서: NC0 우클릭 처리 정리 → NC1 꺼진 매크로(`disabled`) → NC2 버려진 매크로 인자(`inactiveSpans`) → NC3 마무리 점검. 단계마다 커밋한다
+- 후속(§3.12.6, 사용자 질문 2026-11-26): NC4 다른 매크로를 거쳐 버려지는 인자 → NC5 평가하지 않은 조건의 이름 → NC6 버려진 인자 hover에 효력 있는 정의
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
 ### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0 완료, PA1~PA6 대기
@@ -1316,6 +1355,22 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 파일 뷰를 설명하는 주석(코어, 워커, 컨트롤러)에 글자 범위를 넣었다
     - `tsc --noUnusedLocals`: 코어·뷰어 경고 0
   - 관찰(고치지 않음): 포함 가드 `#ifndef X_INCLUDED`의 `X`도 "꺼짐"으로 칠해진다. 그 줄에서는 실제로 정의되지 않았으므로 규칙대로다
+- [x] NC4 다른 매크로를 거쳐 버려지는 인자(G1, §3.12.6)
+  - 코어
+    - 전처리기: `PPToken.origin`(본문 토큰은 매크로 이름 토큰의 출처), 원본 호출 인자 후보, 전개 뒤 판정(`collectDroppedArgs`)
+    - `DroppedArg.definition`(호출 시점의 정의)
+    - `InactiveSpan`에 `definition`·`emptyBody`·`otherLines`, 색인 행 변환 `inactiveSpanRow`, 생성 `inactiveSpanOf`
+  - 테스트: 중첩 매크로(`OUTER(x) → INNER(x)`), 인자 순서 바꾸기(`PICK`), 매크로 이름 인자(`APPLY(EMPTY, x)`), `#`·`##`를 거친 인자, 버려진 인자 안의 호출 하나로 합치기, 먼저 펼쳐진 객체형 매크로(`OUTER(ONE)`), 워크스페이스 파일의 정의 위치·다른 정의 줄
+  - 결과
+    - 글자 범위 235→560개. 늘어난 325개는 모두 `UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX` 128, `UNITY_SETUP_INSTANCE_ID` 122, `UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO` 75다. 다른 매크로의 수는 그대로다
+    - `LitForwardPass`(색인, 기본 프로파일): 164·166·233·234행이 새로 잡힌다
+    - `check:file-view` 기본·`--profiles`(6,637건) 불일치 0, `check:index` 결정성, `test:core` 62개
+  - 성능: 재분석 중앙값 60→62~63ms(Node, `Lit.shader`, 40회). 출력 토큰 전체가 아니라 후보 토큰 위치만 기록해서 66ms에서 줄였다
+  - 브라우저 확인(앱 내 브라우저, `LitForwardPass.hlsl`, `lit-default`, 2026-11-26)
+    - 글자 범위 11→15개: 164행 `input`, 166행 `output`, 233행 `input`, 234행 `input`이 새로 흐리다. 이 패스 문맥에서는 인스턴싱이 켜지지 않으므로(`UNITY_TRANSFER_INSTANCE_ID`가 빈 본문인 것과 같은 이유) 맞다
+    - 토큰 254개, 비활성 54줄은 그대로다(§3.11.7 기준선 갱신)
+- [ ] NC5 평가하지 않은 조건의 이름(G2, §3.12.6)
+- [ ] NC6 버려진 인자 hover에 효력 있는 정의(F1, §3.12.6)
 
 ### 우선 작업 PA: 분석 파싱 결함 (2026-11-26 추가, §3.13)
 단계마다 커밋 하나씩 한다. 단계마다 다음을 확인한다.
@@ -1436,20 +1491,21 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 시맨틱 토큰 재설계(ST, §3.11): ST0 설계, ST1 코어 파일 뷰·`check:file-view`, ST2 워커 `fileView`, ST3 `FileViewController`, ST4 프로파일(키워드 + 호스트)·위치 질의 경로 통일 완료. 시맨틱 토큰이 선택 키워드를 따르지 않던 버그(S1)는 ST3에서 고쳤다
     - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
   - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
-  - 우선 작업 NC(§3.12): 완료. 우클릭 정리, 꺼진 매크로(`disabled`), 버려진 매크로 인자(`inactiveSpans`), 마무리 점검(고정 기준선 갱신: `lit-default` 254토큰, `baseline-none` 217토큰)
+  - 우선 작업 NC(§3.12): NC0~NC4 완료, 후속 NC5·NC6 남음. 우클릭 정리, 꺼진 매크로(`disabled`), 버려진 매크로 인자(`inactiveSpans`), 마무리 점검(고정 기준선 갱신: `lit-default` 254토큰, `baseline-none` 217토큰)
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. B5·D1이 남았다
 - 다음 순서
-  1. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
-  2. Phase 7 남은 항목
-  3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
+  1. 우선 작업 NC 후속(§3.12.6) NC5·NC6
+  2. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
+  3. Phase 7 남은 항목
+  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
 - ST 착수 메모
   - 지금 경로(ST2 뒤)
     - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`(`encodeSemanticTokens`·`tokenTypeFor`)
     - 워커 `worker/analysis-v5-worker.ts`: `fileView`(패키지 `packageUnitsFor`, 워크스페이스 `allUnits`), `keywordContext`
     - 브리지 `bootstrap/index-v5-bridge.ts`: 프로파일 `resolveProfile`·`profileKey`(계획의 `currentProfile()`·`route()`), 파일 뷰 `indexFileView`·`workerFileView`, 위치 질의 `definitionAt`·`referencesAt`·`hoverAt`·`outlineOf`
     - 메인 `bootstrap/file-view-controller.ts`, provider `bootstrap/monaco-provider-registry.ts`, 키워드 변경 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`
-  - 색인 행 형식: occurrence `[line, col, length, refIndex, role, mask?]`, 역할 코드는 코어 `ROLE_CODE`(`decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7`). 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 키워드 없음, 비트 k = 단일 키워드 프로파일). 색인 `inactive`(줄 범위)와 `inactiveSpans`(버려진 매크로 인자, `[startLine, startCol, endLine, endCol, macro]`)는 기본 프로파일 것만 있고, `.shader`는 모든 패스의 합이다. 꺼진 매크로의 선언 위치 표는 `macro-declarations.json`이다(§3.12.3)
+  - 색인 행 형식: occurrence `[line, col, length, refIndex, role, mask?]`, 역할 코드는 코어 `ROLE_CODE`(`decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7`). 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 키워드 없음, 비트 k = 단일 키워드 프로파일). 색인 `inactive`(줄 범위)와 `inactiveSpans`(버려진 매크로 인자, `[startLine, startCol, endLine, endCol, macro, defFileId, defLine, emptyBody, otherLines]`)는 기본 프로파일 것만 있고, `.shader`는 모든 패스의 합이다. 꺼진 매크로의 선언 위치 표는 `macro-declarations.json`이다(§3.12.3)
   - 재분석 비용 측정법: 브라우저에서 `performance.getEntriesByType('resource')`로 `analysis-v5-worker` URL을 찾아 새 Worker를 만들고 `{id, method: "fileView", fileId, keywords}`를 보내 시간을 잰다
   - 줄별 대조 방법: `monaco.editor.getEditors()[0].getModel()`에서 `tokenization.getLineTokens(n).getForeground(i)`(시맨틱 색이 섞인 결과)와 `inlineClassName === "shader-viewer-v2-inactive-branch-range"` 장식을 줄마다 비교한다
   - 브라우저 확인은 `astro preview`(포트 4323, `dist`를 서빙)라서 코드를 바꾸면 `npx astro build` 뒤에 새로 고친다

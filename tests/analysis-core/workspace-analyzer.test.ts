@@ -223,6 +223,10 @@ test("dropped macro arguments: the file view's inactive spans follow the profile
     const s = (await analyzer.analyze("virtual:Assets/D.shader", 9, { keywords }))!.services;
     return fileViewFromUnits([s], "virtual:Assets/D.shader").inactiveSpans;
   };
-  assert.deepEqual(await spansOf([]), [{ startLine: 9, startCol: 43, endLine: 9, endCol: 48, macro: "OUT" }]); // `y * 2`
+  // `y * 2`; the definition in effect is the `#else` one (line 7), the other is line 5
+  assert.deepEqual(await spansOf([]), [{
+    startLine: 9, startCol: 43, endLine: 9, endCol: 48, macro: "OUT",
+    definition: { fileId: "virtual:Assets/D.shader", line: 7 }, emptyBody: false, otherLines: [5],
+  }]);
   assert.deepEqual(await spansOf(["USE_EXTRA"]), []);
 });

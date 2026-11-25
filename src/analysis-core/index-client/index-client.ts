@@ -7,7 +7,7 @@
 import { declaringFileOf, rowInProfile, unitKey, xrefChunkOf, xrefChunkPath } from "./chunk";
 import type { KeywordCatalogRow } from "../profile/keyword-selection";
 import { symbolKindFromId } from "../services/semantic-tokens";
-import type { IndexUnitRows } from "../services/file-view";
+import type { IndexUnitRows, InactiveSpanRow } from "../services/file-view";
 
 export type Position1 = { line: number; col: number }; // 1-based
 export type IndexLocation = { fileId: string; line: number; col: number; length: number };
@@ -23,7 +23,7 @@ type UnitFile = IndexUnitRows & {
   occurrences: OccurrenceRow[];
   macroOccurrences: OccurrenceRow[];
   inactive: Array<[number, number]>;
-  inactiveSpans?: Array<[number, number, number, number, string]>; // dropped macro arguments, default profile
+  inactiveSpans?: InactiveSpanRow[]; // dropped macro arguments, default profile
   structure?: Array<[string, string, string, number, number, number]>; // .shader: SubShader/Pass entries
 };
 type Manifest = {
