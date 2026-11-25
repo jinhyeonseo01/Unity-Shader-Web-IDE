@@ -1,6 +1,5 @@
 ---
 import fs from "node:fs";
-import path from "node:path";
 import IdeLayout from "../../../layouts/IdeLayout.astro";
 import {
   getIdeFileRouteSlug,
@@ -10,18 +9,11 @@ import { getShaderFileEntries } from "../../../lib/ide-source-index.mjs";
 
 type ManifestFileEntry = {
   fileId: string;
-  fileKey: string;
   displayPath: string;
   language: "hlsl" | "shaderlab";
   lineCount: number;
   symbolCount: number;
-  outlineCount: number;
   includesCount: number;
-  filePath: string;
-};
-
-type FilePayload = {
-  source?: string;
 };
 
 type ShaderFilePageProps = ManifestFileEntry & {
@@ -36,9 +28,8 @@ function getBaseName(displayPath: string): string {
 }
 
 export async function getStaticPaths() {
-  // v2 manifest files plus the files only Index v5 lists; source text from
-  // the v5 sources when present, else from the generated v2 payload.
-  const files = getShaderFileEntries() as Array<ManifestFileEntry & { sourceFile: string | null }>;
+  // Index v5 files and their plain-text sources.
+  const files = getShaderFileEntries() as Array<ManifestFileEntry & { sourceFile: string }>;
   const seenSlugs = new Set<string>();
 
   return files.map(({ sourceFile, ...entry }) => {
@@ -47,13 +38,7 @@ export async function getStaticPaths() {
       throw new Error(`Duplicate or empty IDE file route slug for ${entry.fileId}`);
     }
     seenSlugs.add(slug);
-    let source = "";
-    if (sourceFile && fs.existsSync(sourceFile)) {
-      source = fs.readFileSync(sourceFile, "utf8");
-    } else {
-      const payloadPath = path.join(process.cwd(), "book", "public", entry.filePath.replace(/^\/+/, ""));
-      source = String((JSON.parse(fs.readFileSync(payloadPath, "utf8")) as FilePayload).source || "");
-    }
+    const source = fs.readFileSync(sourceFile, "utf8");
     return {
       params: { slug },
       props: {

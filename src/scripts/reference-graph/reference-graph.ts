@@ -1,7 +1,6 @@
 import { buildGraphModel, type GraphModel, type RadialLayoutVersion, type RootRelevanceScore, type TraverseGraphMode } from "./reference-graph-core";
 import { formatReferenceGraphText, resolveReferenceGraphLocale, type ReferenceGraphLocale } from "./i18n";
 import { resolveLayoutVersionFromUrl, resolveRepresentativeModeFromUrl, resolveTraversalModeFromUrl } from "./url-state";
-import { fetchJsonNoStore } from "../shared/http/fetch-json";
 import type { ReferenceGraphManifest } from "./types";
 import { mountLayout, renderError } from "./reference-graph-layout";
 import {
@@ -31,10 +30,6 @@ import {
   syncReferenceGraphPersistedDatasetState,
   type ReferenceGraphOverlaySettingsSnapshot,
 } from "./reference-graph-persisted-state";
-
-async function loadReferenceGraphManifest(versionDir: string): Promise<ReferenceGraphManifest> {
-  return fetchJsonNoStore<ReferenceGraphManifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
-}
 
 function resolveInitialRootFileId(model: GraphModel, root: HTMLElement): string | null {
   const queryFile = new URL(window.location.href).searchParams.get("file");
@@ -122,17 +117,9 @@ function createRuntimeState(
   };
 }
 
-// `manifest`: the viewer's manifest (files and include graph from Index v5);
-// without it the legacy v2 manifest is loaded.
-async function bootstrapRoot(root: HTMLElement, provided?: ReferenceGraphManifest): Promise<void> {
+// `manifest`: the viewer's manifest (files and include graph from Index v5).
+async function bootstrapRoot(root: HTMLElement, manifest: ReferenceGraphManifest): Promise<void> {
   const locale = resolveReferenceGraphLocale(root);
-  const versionDir = String(root.dataset.viewerVersion || "").trim();
-  if (!versionDir) {
-    renderError(root, formatReferenceGraphText(locale, "error.missingVersion"));
-    return;
-  }
-
-  const manifest = provided ?? (await loadReferenceGraphManifest(versionDir));
   const model = buildGraphModel(manifest);
   if (model.filesSorted.length === 0) {
     throw new Error(formatReferenceGraphText(locale, "error.noFiles"));
@@ -182,7 +169,7 @@ async function bootstrapRoot(root: HTMLElement, provided?: ReferenceGraphManifes
   renderGraph(state, { resetViewport: true });
 }
 
-export function mountShaderReferenceGraphs(roots: HTMLElement[], manifest?: ReferenceGraphManifest): void {
+export function mountShaderReferenceGraphs(roots: HTMLElement[], manifest: ReferenceGraphManifest): void {
   for (const root of roots) {
     void bootstrapRoot(root, manifest).catch((error: unknown) => {
       const locale = resolveReferenceGraphLocale(root);

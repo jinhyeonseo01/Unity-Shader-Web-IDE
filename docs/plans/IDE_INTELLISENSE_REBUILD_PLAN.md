@@ -800,6 +800,18 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 모든 패키지 파일을 v5 `sources/`에서 열기(v2 payload는 색인에 원본이 없을 때만) — `2a63dfa8`. 실제 IDE 확인: 파일을 열 때 v2 payload 요청 0건, `LitInput.hlsl:250`의 `_BaseMap` F12 → `SurfaceInput.hlsl:10`, `Lit.shader` 아웃라인 Pass 9개, `Common.hlsl:158` 비활성 유지
 - [x] 키워드 토글이 비활성 표시에 반영되지 않던 회귀 수정(임시) — `1fda86a2`. 기본 프리셋이면 새 코어, 토글을 바꾸면 v2. 실제 IDE 확인: `LitForwardPass.hlsl` 비활성 줄 `lit-default` 67 → `baseline-none` 105 → 되돌리면 67
 - [ ] 기존 v2 워커·조정 코드 삭제(§4.3) — 패키지·워크스페이스 모두 새 코어가 먼저 답하므로, 남은 v2 의존(프로젝트 심볼 로딩, 인덱스·그래프 페이지 데이터)을 v5로 옮긴 뒤 삭제
+  - 조사(2026-11-25): v2 코드는 `src/scripts/shader-viewer-v2/` 약 4.7만 줄 중 `worker/` 1.4만 줄과 `bootstrap/`의 조정 계층이다. 메인 스레드에서 v2 워커 두 개(`ls-worker`, `precise-analysis-worker`)에 요청하는 파일은 13개다. v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`, git에 360개 파일)은 뷰어 파일 목록, 그래프 페이지, Astro 페이지 생성(`viewer-page.ts`, `ide-source-index.mjs`), 언어 카탈로그(구문 강조 키워드, 11KB)가 읽는다
+  - 단계(각각 커밋)
+    - [ ] V1 데이터 전환: 뷰어·그래프·Astro 페이지의 파일 목록과 include 그래프를 v5 manifest만으로 만든다. 언어 카탈로그는 v2 생성기 밖의 고정 파일로 옮긴다. 완료 기준: 페이지 로드 때 `viewer-v2/` 요청 0
+      - [x] V1a Astro 페이지·그래프·언어 카탈로그
+        - `viewer-page.ts`·`ide-source-index.mjs`가 v5 manifest만 읽는다. 파일 페이지 463개, 빌드 2,716페이지(이전과 같음)
+        - 브라우저 저장 키의 이름공간은 `urp-17.5.0`으로 고정한다(`VIEWER_STORAGE_VERSION_DIR`). 저장된 워크스페이스·세션을 잃지 않는다. 파일 목록 페이지의 버전은 색인 폴더(`urp-17.6.0`)를 보인다
+        - 그래프는 뷰어가 넘기는 manifest만 쓴다(v2 manifest 요청 경로 삭제)
+        - 언어 카탈로그는 `language/unity-language-catalog.json`(고정 파일, import)
+      - [ ] V1b 뷰어 런타임: 파일 목록·include 그래프를 v5로, v2 프로젝트 심볼 로딩 제거(Index 페이지 상태를 v5 검색 행 기준으로)
+    - [ ] V2 v2 워커 끊기: `lsClient`·`preciseAnalysisClient` 요청을 지우고 새 코어 결과만 쓴다(hover·completion·아웃라인·진단·시맨틱 토큰·비활성 범위의 v2 대체 경로). 워커를 만들지 않는다
+    - [ ] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
+    - [ ] V4 생성기·생성물 삭제: v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제 뒤
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결

@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { hasIdeFileRoute, toIdeFileRoutePath } from "./ide-file-routes.mjs";
 import { resolveViewerPageContext } from "./viewer-page";
 import { readIndexV5 } from "./index-v5.mjs";
@@ -37,57 +35,32 @@ function getCategoryLabel(displayPath) {
   return parts[0] || "Root";
 }
 
-function getManifest(context) {
-  const manifestPath = path.join(
-    process.cwd(),
-    "book",
-    "public",
-    "generated",
-    context.versionDir,
-    "viewer-v2",
-    "manifest.json",
-  );
-  return JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-}
-
 let fileEntriesCache = null;
 
-// Shader files with entry pages: the v2 manifest entries plus the files only
-// Index v5 lists (e.g. the shader files under Runtime/), except the link-only
-// built-in CGIncludes. `sourceFile` is the
-// v5 plain-text source when the index has the file.
+// Shader files with entry pages: the Index v5 files except the link-only
+// built-in CGIncludes. `sourceFile` is the v5 plain-text source.
 export function getShaderFileEntries() {
   if (fileEntriesCache) {
     return fileEntriesCache;
   }
-  const manifest = getManifest(resolveViewerPageContext());
-  const v2Files = Array.isArray(manifest.files) ? manifest.files : [];
   const v5 = readIndexV5();
-  const v5Files = v5?.manifest.files ?? [];
-  const v5ById = new Map(v5Files.map((file) => [file.fileId, file]));
-  const sourceFileOf = (fileId) => {
-    const file = v5ById.get(fileId);
-    return file ? v5.sourcePath(file.key) : null;
-  };
-  const entries = v2Files.map((entry) => ({ ...entry, sourceFile: sourceFileOf(entry.fileId) }));
-  const listed = new Set(v2Files.map((entry) => entry.fileId));
-  for (const file of v5Files) {
-    if (listed.has(file.fileId) || !hasIdeFileRoute(file.fileId)) continue;
-    entries.push({
+  if (!v5) throw new Error("Index v5 not found. Run `pnpm build:index` first.");
+  const files = v5.manifest.files ?? [];
+  // static include graph rows: [fromFileIndex, line, targetFileId, literal, col, withPragmas]
+  const includesCount = new Map();
+  for (const [fromIndex] of v5.manifest.includeGraph ?? []) includesCount.set(fromIndex, (includesCount.get(fromIndex) ?? 0) + 1);
+  fileEntriesCache = files.flatMap((file, index) => (hasIdeFileRoute(file.fileId)
+    ? [{
       fileId: file.fileId,
-      fileKey: file.key,
       displayPath: file.fileId,
       language: file.language === "shaderlab" ? "shaderlab" : "hlsl",
       lineCount: Number(file.lineCount || 0),
       symbolCount: Number(file.symbols || 0),
-      outlineCount: 0,
-      includesCount: 0,
-      filePath: "",
-      sourceFile: sourceFileOf(file.fileId),
-    });
-  }
-  fileEntriesCache = entries;
-  return entries;
+      includesCount: includesCount.get(index) ?? 0,
+      sourceFile: v5.sourcePath(file.key),
+    }]
+    : []));
+  return fileEntriesCache;
 }
 
 export function getShaderSourceIndex() {
@@ -123,7 +96,7 @@ export function getShaderSourceIndex() {
     );
 
   sourceIndexCache = {
-    versionDir: context.versionDir,
+    indexRoot: context.indexRoot,
     files: entries,
     totalLineCount: entries.reduce((sum, entry) => sum + entry.lineCount, 0),
     totalSymbolCount: entries.reduce((sum, entry) => sum + entry.symbolCount, 0),

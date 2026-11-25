@@ -1,4 +1,5 @@
 import type { ViewerV2Manifest } from "../types";
+import unityLanguageCatalog from "./unity-language-catalog.json";
 
 export type UnityLanguageCatalog = {
   schemaVersion: string;
@@ -426,15 +427,8 @@ export function normalizeCatalog(input: Partial<UnityLanguageCatalog>, versionDi
   return next;
 }
 
-export async function loadUnityLanguageCatalog(manifest: ViewerV2Manifest): Promise<UnityLanguageCatalog> {
-  try {
-    const response = await fetch(manifest.languageCatalogPath, { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`failed to load catalog (${response.status})`);
-    }
-    const data = (await response.json()) as Partial<UnityLanguageCatalog>;
-    return normalizeCatalog(data, manifest.versionDir);
-  } catch {
-    return normalizeCatalog(DEFAULT_UNITY_LANGUAGE_CATALOG, manifest.versionDir);
-  }
+// Keywords and definitions for highlighting (`unity-language-catalog.json`,
+// scanned once from the URP/Core packages and the Unity / HLSL references).
+export function loadUnityLanguageCatalog(manifest: ViewerV2Manifest): UnityLanguageCatalog {
+  return normalizeCatalog(unityLanguageCatalog as Partial<UnityLanguageCatalog>, manifest.versionDir);
 }
