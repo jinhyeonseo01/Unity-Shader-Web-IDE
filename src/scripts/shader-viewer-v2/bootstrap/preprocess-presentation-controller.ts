@@ -63,12 +63,8 @@ function buildVisibleSemanticLoadingTaskId(fileId: string): string {
 export function createPreprocessPresentationController(
   state: RuntimeState,
   deps: HighlightPreprocessAnalysisDeps,
-  callbacks?: {
-    syncQueuedPreprocessTaskPopup?: () => void;
-  },
 ) {
   function syncVisibleConvergencePopupState(fileId: string): void {
-    callbacks?.syncQueuedPreprocessTaskPopup?.();
     const requestState = state.visibleSemanticTokenRequestState;
     if (requestState && requestState.fileId === fileId && requestState.requestRole === "visible") {
       syncVisibleSemanticLoadingTask(requestState);
@@ -93,7 +89,6 @@ export function createPreprocessPresentationController(
       return;
     }
     clearVisibleConvergenceStage(state);
-    callbacks?.syncQueuedPreprocessTaskPopup?.();
   }
 
   function removeVisibleSemanticLoadingTask(fileId: string): void {

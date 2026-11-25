@@ -314,9 +314,7 @@ export function createPreprocessAnalysisController(
 
   // The v2 precise preparation (task queue, snapshot sync) is gone; the
   // interactive accuracy gate below always reports ready (new core only).
-  const presentation = createPreprocessPresentationController(state, deps, {
-    syncQueuedPreprocessTaskPopup: () => {},
-  });
+  const presentation = createPreprocessPresentationController(state, deps);
 
   // Keywords declared by the current file's units (new analysis core).
   async function refreshHighlightMacroContextCatalog(): Promise<void> {
