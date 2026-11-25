@@ -7,7 +7,6 @@ runCommandSuite({
   repoRoot,
   suiteName: "check-runtime-suite",
   commands: [
-    nodeCheck("tools/checks/check-intellisense-v2.mjs"),
     nodeCheck("tools/checks/check-model-lifecycle.mjs"),
     nodeCheck("tools/checks/check-visible-semantic-request-state.mjs"),
     nodeCheck("tools/checks/check-visible-convergence-stage.mjs"),

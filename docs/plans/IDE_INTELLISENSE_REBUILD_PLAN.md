@@ -812,7 +812,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - `loadManifest`가 `indexFileEntries()`·`indexIncludeGraph()`로 manifest를 만든다. 패키지 원본은 v5 `sources/`만 쓴다(v2 payload 대체 제거)
         - 프로젝트 심볼: v2 심볼 표를 받지 않는다. Index 페이지 항목과 "심볼 준비" 상태는 v5 검색 행(10,432개)으로 정한다. 컨트롤러 자체는 V3에서 지운다
         - 실제 확인(빌드 결과): 페이지 로드 때 `viewer-v2/` 요청 0. `LitForwardPass.hlsl` 비활성 54줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, Index 페이지 "일치 10432개"
-    - [ ] V2 v2 워커 끊기: `lsClient`·`preciseAnalysisClient` 요청을 지우고 새 코어 결과만 쓴다(hover·completion·아웃라인·진단·시맨틱 토큰·비활성 범위의 v2 대체 경로). 워커를 만들지 않는다
+    - [x] V2 v2 워커 끊기: `lsClient`·`preciseAnalysisClient` 요청을 지우고 새 코어 결과만 쓴다(hover·completion·아웃라인·진단·시맨틱 토큰·비활성 범위의 v2 대체 경로). 워커를 만들지 않는다
+        - 두 클라이언트를 워커 없이 만든다(`ls/client.ts` `offlineResult`): 설정·문서 동기화는 성공, 목록 질의는 빈 값, 나머지는 취소로 답한다. 호출부는 V3에서 타입 검사를 따라 지운다
+        - 확인: v2 워커·`viewer-v2/` 요청 0건, `LitForwardPass` 비활성 54줄, F12·hover·참조가 새 코어로 동작
+        - `check:runtime`에서 v2 워커 배선 계약 검사(`check-intellisense-v2`)를 뺐다. 파일은 V4에서 지운다
+        - V1b 회귀 수정: v5 심볼 설치 뒤 상태 표시줄이 "심볼 로딩 중"에 머물던 것(`scheduleActiveFileStatusRefresh`)
     - [ ] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
     - [ ] V4 생성기·생성물 삭제: v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제 뒤
@@ -988,8 +992,8 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - 2026-11-25 요청으로 후순위 계획 2개를 추가했다(`2f20f578`): 설정 옵션 점검, 전처리 우측 세로 패널(§9 "후순위 작업")
   - 색인 다중 프로파일 완료: 형식과 근사 규칙은 Phase 6 항목에 적었다. 색인 생성이 약 118초로 늘었다(`pnpm build`·`test:core`·`check:index`가 그만큼 느려졌다)
   - Phase 6 마무리 점검 완료. 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다
-  - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1(데이터 전환) 완료
-  - 다음 항목: V2 v2 워커 끊기
+  - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1(데이터 전환)·V2(워커 끊기) 완료
+  - 다음 항목: V3 v2 코드 삭제
   - (V1b 메모, 완료)
     - `bootstrap.ts`의 `loadManifest`: `viewer-v2/manifest.json` 대신 `indexFileEntries()`·`indexIncludeGraph()`로 `ViewerV2Manifest`를 만든다. `versionDir`는 `VIEWER_STORAGE_VERSION_DIR`(`urp-17.5.0`, 저장 키 이름공간)
     - `document-source-controller.ts`: v2 payload 대체(`entry.filePath`) 제거

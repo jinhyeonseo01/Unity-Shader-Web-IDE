@@ -62,8 +62,46 @@ export type LsRequestOptions = {
   dropStale?: boolean;
 };
 
+// Results of the v2 language-service protocol without a worker (the viewer
+// now analyses through Index v5 and the analysis-v5 worker): setup and
+// document sync succeed, list queries are empty, the rest reads as cancelled.
+const OFFLINE_OK = new Set<LSMethod>([
+  "configureProject",
+  "setIncludeGraph",
+  "setExternalMacros",
+  "setHighlightAnalysisMode",
+  "setPreprocessSnapshotCacheDebugMode",
+  "setRuntimeTraceEnabled",
+  "clearHighlightAnalysisCaches",
+  "openDocument",
+  "updateDocument",
+  "closeDocument",
+  "primeDocumentSourceCache",
+  "refreshDocumentAnalysis",
+]);
+
+function offlineResult<M extends LSMethod>(method: M, requestKey: string | null): Promise<LSRequestMap[M]["result"]> {
+  const resolve = (value: unknown) => Promise.resolve(value as LSRequestMap[M]["result"]);
+  if (OFFLINE_OK.has(method)) return resolve({ ok: true });
+  switch (method) {
+    case "applyPrecisePreprocessSnapshot":
+      return resolve({ ok: true, applied: false });
+    case "getDocumentSymbols":
+    case "getDiagnostics":
+      return resolve([]);
+    case "getMacroControlCatalog":
+      return resolve({ contextMacros: [], sourceFileIds: [] });
+    case "mapHostToEmbedded":
+    case "mapEmbeddedToHost":
+      return resolve(null);
+    default:
+      return Promise.reject(new LsRequestCancelledError("v2 language service removed", { requestKey }));
+  }
+}
+
 export class ShaderViewerV2LsClient {
-  private readonly worker: Worker;
+  /** null: no v2 worker; requests answer with `offlineResult`. */
+  private readonly worker: Worker | null;
 
   private readonly workerLabel: string;
 
@@ -79,10 +117,10 @@ export class ShaderViewerV2LsClient {
 
   private highlightAnalysisProgressListener: LsHighlightAnalysisProgressListener | null = null;
 
-  constructor(worker: Worker, workerLabel = "ls") {
+  constructor(worker: Worker | null, workerLabel = "ls") {
     this.worker = worker;
     this.workerLabel = workerLabel;
-    this.worker.addEventListener("message", (event: MessageEvent<LSWorkerIncoming>) => {
+    this.worker?.addEventListener("message", (event: MessageEvent<LSWorkerIncoming>) => {
       this.handleMessage(event.data);
     });
     traceRuntime("worker-client", "construct", {
@@ -98,7 +136,7 @@ export class ShaderViewerV2LsClient {
     this.pending.clear();
     this.pendingRequestIdByKey.clear();
     this.latestGenerationByKey.clear();
-    this.worker.terminate();
+    this.worker?.terminate();
   }
 
   onDiagnostics(listener: LsDiagnosticsListener | null): void {
@@ -140,6 +178,8 @@ export class ShaderViewerV2LsClient {
         }),
       );
     }
+
+    if (!this.worker) return offlineResult(method, requestKey);
 
     const id = this.nextRequestId++;
     const rawSnapshot =
@@ -195,7 +235,7 @@ export class ShaderViewerV2LsClient {
         registration.dispose();
       }
     }
-    this.worker.postMessage(message as LSWorkerOutgoing);
+    this.worker!.postMessage(message as LSWorkerOutgoing);
     return promise;
   }
 
@@ -300,7 +340,7 @@ export class ShaderViewerV2LsClient {
       type: "cancelRequest",
       requestId: id,
     };
-    this.worker.postMessage(message as LSWorkerOutgoing);
+    this.worker?.postMessage(message as LSWorkerOutgoing);
   }
 }
 

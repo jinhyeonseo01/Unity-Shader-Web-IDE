@@ -328,6 +328,7 @@ export function createProjectSymbolHydrationController(
     state.projectSymbolCount = state.projectIndexEntries.length;
     traceRuntime("bootstrap", "project-index-v5-installed", { entries: state.projectIndexEntries.length });
     deps.syncProjectSymbolUiState(state);
+    deps.scheduleActiveFileStatusRefresh(state, 0);
   }
 
   function scheduleProjectSymbolHydration(): void {

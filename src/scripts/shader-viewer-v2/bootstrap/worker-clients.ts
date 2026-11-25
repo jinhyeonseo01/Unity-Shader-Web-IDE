@@ -14,21 +14,13 @@ export type BootstrapWorkerClients = {
   preciseAnalysisClient: ShaderViewerV2LsClient;
 };
 
-export function createLanguageServiceWorker(): Worker {
-  return new Worker(new URL("../worker/ls-worker.ts", import.meta.url), { type: "module" });
-}
-
-export function createPreciseAnalysisWorker(): Worker {
-  return new Worker(new URL("../worker/precise-analysis-worker.ts", import.meta.url), {
-    type: "module",
-  });
-}
-
+// The v2 language-service workers are gone: both clients run without a
+// worker (see `offlineResult` in ls/client.ts) until their callers go.
 export function createWorkerClients(): BootstrapWorkerClients {
   traceRuntime("bootstrap", "worker-clients-create");
   return {
-    lsClient: new ShaderViewerV2LsClient(createLanguageServiceWorker(), "interactive-ls"),
-    preciseAnalysisClient: new ShaderViewerV2LsClient(createPreciseAnalysisWorker(), "precise-analysis"),
+    lsClient: new ShaderViewerV2LsClient(null, "interactive-ls"),
+    preciseAnalysisClient: new ShaderViewerV2LsClient(null, "precise-analysis"),
   };
 }
 
