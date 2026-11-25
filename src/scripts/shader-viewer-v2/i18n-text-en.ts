@@ -48,10 +48,6 @@ export const EN_TEXT = {
   "layout.highlightSettings.preciseTracking.description":
     "Control the current tab's include-aware preprocess analysis and the inactive-branch visual options that depend on it.",
   "layout.highlightSettings.preciseTracking.aria": "Toggle enhanced preprocess trace accuracy mode",
-  "layout.highlightSettings.backgroundPreparation.title": "Background Precise Preparation",
-  "layout.highlightSettings.backgroundPreparation.description":
-    "Warm precise preprocess snapshots in background after opening or editing the active file so accurate navigation is ready sooner.",
-  "layout.highlightSettings.backgroundPreparation.aria": "Toggle background precise preparation",
   "layout.highlightSettings.inactiveDim.title": "Dim inactive preprocess and behavior",
   "layout.highlightSettings.inactiveDim.description":
     "Apply a muted semantic inactive overlay to identifiers and behavior-class tokens resolved inside inactive preprocessor branches, using the currently selected branch-analysis mode.",
@@ -60,18 +56,10 @@ export const EN_TEXT = {
   "layout.highlightSettings.inactiveRange.description":
     "Overlay Monaco range decorations on inactive preprocessor lines so lexical tokens, unresolved calls, and plain text inside inactive branches also appear muted.",
   "layout.highlightSettings.inactiveRange.aria": "Toggle dim inactive branch regions",
-  "layout.highlightSettings.cacheClear.title": "Highlight cache",
-  "layout.highlightSettings.cacheClear.description":
-    "Delete persisted precise preprocess snapshots and in-memory highlight-analysis caches. The next precise analysis may take several seconds.",
-  "layout.highlightSettings.cacheClear.button": "Clear Cache",
   "layout.highlightSettings.recentHistory.title": "Recent history",
   "layout.highlightSettings.recentHistory.description":
     "Preserve the last opened tabs plus Workspaces, Graph, Documents, and Index state. Stored history is evicted automatically if it no longer matches the current runtime data.",
   "layout.highlightSettings.recentHistory.button": "Clear History",
-  "layout.highlightSettings.symbolCacheClear.title": "Symbol cache",
-  "layout.highlightSettings.symbolCacheClear.description":
-    "Delete the browser symbol chunk cache and refresh project symbols from the current generated dataset.",
-  "layout.highlightSettings.symbolCacheClear.button": "Delete Symbol Cache",
   "layout.highlightSettings.workspaceReset.title": "Workspace data",
   "layout.highlightSettings.workspaceReset.description":
     "Delete virtual workspace files, bridge links, workspace tabs, and related editing session state.",
@@ -87,14 +75,6 @@ export const EN_TEXT = {
   "layout.highlightSettings.debug.runtimeTrace.description":
     "Enable high-signal runtime trace logging for the current page and both workers without reloading.",
   "layout.highlightSettings.debug.runtimeTrace.aria": "Toggle runtime trace",
-  "layout.highlightSettings.debug.disableSymbolCache.title": "Disable Symbol Cache",
-  "layout.highlightSettings.debug.disableSymbolCache.description":
-    "Bypass symbol chunk cache reads and writes. Project symbol hydration will use the cold path and may be slower.",
-  "layout.highlightSettings.debug.disableSymbolCache.aria": "Toggle disable symbol cache",
-  "layout.highlightSettings.debug.disablePreprocessCache.title": "Disable Highlight Cache",
-  "layout.highlightSettings.debug.disablePreprocessCache.description":
-    "Bypass persisted preprocess snapshot reads and writes. Highlight analysis will recompute from the current session state and may be slower.",
-  "layout.highlightSettings.debug.disablePreprocessCache.aria": "Toggle disable highlight cache",
   "layout.highlightSettings.state.on": "On",
   "layout.highlightSettings.state.off": "Off",
   "layout.highlightSettings.presets.title": "Presets",
@@ -446,8 +426,6 @@ export const EN_TEXT = {
   "status.highlightSettings.inactiveRange.disabled": "Inactive branch region dimming disabled.",
   "status.highlightSettings.preciseTracking.enabled": "Enhanced preprocess trace accuracy mode enabled.",
   "status.highlightSettings.preciseTracking.disabled": "Enhanced preprocess trace accuracy mode disabled.",
-  "status.highlightSettings.backgroundPreparation.enabled": "Background precise preparation enabled.",
-  "status.highlightSettings.backgroundPreparation.disabled": "Background precise preparation disabled.",
   "status.highlightSettings.analysisSyncing": "Updating highlight analysis...",
   "status.highlightSettings.macros.presetApplied": "Highlight preset applied · {preset}",
   "status.highlightSettings.macros.imported": "Highlight macro settings imported · {count} enabled",
@@ -458,23 +436,13 @@ export const EN_TEXT = {
   "status.highlightSettings.macros.removed": "Custom macro removed · {macro}",
   "status.highlightSettings.macros.invalidName": "Invalid macro token · {macro}",
   "status.highlightSettings.macros.builtinConflict": "Use the built-in toggle above · {macro}",
-  "status.highlightSettings.cache.cleared": "Highlight cache cleared. The next precise analysis may take several seconds.",
-  "status.highlightSettings.cache.clearFailed": "Failed to clear highlight cache · {reason}",
   "status.highlightSettings.recentHistory.cleared":
     "Recent history cleared. Last-opened tabs and surface state will not be restored until a new history snapshot is saved.",
   "status.highlightSettings.debug.runtimeTrace.enabled": "Runtime trace enabled.",
   "status.highlightSettings.debug.runtimeTrace.disabled": "Runtime trace disabled.",
   "status.highlightSettings.debug.runtimeTrace.failed": "Failed to update runtime trace setting · {reason}",
-  "status.highlightSettings.debug.symbolCache.enabled": "Symbol cache bypass enabled. The next hydration will use the cold path.",
-  "status.highlightSettings.debug.symbolCache.disabled": "Symbol cache bypass disabled. Cached hydration is allowed again.",
-  "status.highlightSettings.debug.symbolCache.failed": "Failed to update symbol cache debug setting · {reason}",
-  "status.highlightSettings.debug.preprocessCache.enabled": "Highlight cache bypass enabled. Current file analysis will recompute without persisted snapshots.",
-  "status.highlightSettings.debug.preprocessCache.disabled": "Highlight cache bypass disabled. Persisted highlight snapshots are allowed again.",
-  "status.highlightSettings.debug.preprocessCache.failed": "Failed to update highlight cache debug setting · {reason}",
   "status.highlightSettings.reset.completed": "Detailed settings reset to defaults.",
   "status.highlightSettings.reset.failed": "Failed to reset detailed settings · {reason}",
-  "status.symbol.cache.cleared": "Project symbol cache cleared. Refreshing symbols...",
-  "status.symbol.cache.clearFailed": "Failed to clear project symbol cache · {reason}",
 
   "status.localize.alreadyOpened": "Already localized · opened in Workspaces",
   "status.localize.failedNotFound": "Localize failed · file not found.",

@@ -224,10 +224,7 @@ export type RuntimeState = {
   projectSemanticSnapshotId: ProjectSnapshotId | null;
   semanticTokensDidChange: MonacoEventEmitter<void>;
   runtimeTraceEnabled: boolean;
-  disableSymbolCacheEnabled: boolean;
-  disablePersistedPreprocessCacheEnabled: boolean;
   preciseBranchTrackingEnabled: boolean;
-  backgroundPrecisePreparationEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
   highlightSettingsPopoverOpen: boolean;
@@ -306,10 +303,7 @@ export type CreateRuntimeStateArgs = {
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   runtimeTraceEnabled: boolean;
-  disableSymbolCacheEnabled: boolean;
-  disablePersistedPreprocessCacheEnabled: boolean;
   preciseBranchTrackingEnabled: boolean;
-  backgroundPrecisePreparationEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
   quickStartGroups: QuickStartGroup[];

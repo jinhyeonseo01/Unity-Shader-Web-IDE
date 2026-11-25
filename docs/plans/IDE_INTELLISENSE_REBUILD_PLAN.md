@@ -822,7 +822,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - [x] V3b-2c(1) v2 화면 표시 파이프라인 삭제: `preprocess-presentation-controller.ts`는 새 코어 비활성 범위 장식만 맡는다(868→150줄). v2 시맨틱 토큰 요청·수렴 단계 팝업·작업 진행 이벤트와 `preprocess-presentation-state`·`visible-convergence-stage`·`semantic-token-encoding`을 지웠다. 읽히지 않던 상태 필드 16개와 타입 19개, 문구 20개도 지웠다. 확인: 비활성 54줄, hover 정상, 시맨틱 토큰 180개(Index v5)
         - [x] V3b-2c(2) v2 클라이언트 삭제: `ls/`(`client.ts`·`protocol.ts`), `worker-clients.ts`, `lsClient`·`preciseAnalysisClient`와 그 호출(문서 열기·갱신·닫기, include 그래프·프로젝트 설정 전달, 캐시 비우기, 진단·진행 이벤트 수신), 관련 상태 필드 6개. 문서 스냅샷·비활성 범위 타입은 `types.ts`(`ViewerV2DocumentSnapshot`·`ViewerV2InactiveBranchRanges`)로 옮겼다. 확인: 비활성 54줄, F12 → `Lighting.hlsl:18`, hover, 개요, 워크스페이스 파일 열기·편집
         - [x] V3b-2d v2 심볼 경로 삭제: `symbol-index-loader*`(5개, 약 1,200줄), `semantic-environment.ts`, `project-config-epoch.ts`, `bootstrap.ts`의 `configureProjectState`·빈 프로젝트 설정·심볼 로드 진행 팝업. `project-symbol-hydration-controller.ts`는 Index v5 심볼 행만 설치한다(359→100줄). 상태 필드 3개, 문구 16개도 지웠다. 확인: Index 심볼 10,432개 설치, 비활성 54줄
-        - [ ] V3b-2e v2 전용 설정 삭제(다음): 정확도 향상 모드(`preciseBranchTracking`), 백그라운드 정밀 준비, 캐시 2개(`disablePersistedPreprocessCache`·`disableSymbolCache`), 디버그 우회 2개(`resolvePreprocessSnapshotVerifyDebugEnabled` 등)와 그 문구·저장 키·UI
+        - [ ] V3b-2e v2 전용 설정 삭제: 정확도 향상 모드(`preciseBranchTracking`), 백그라운드 정밀 준비, 캐시 2개(`disablePersistedPreprocessCache`·`disableSymbolCache`), 디버그 우회 2개(`resolvePreprocessSnapshotVerifyDebugEnabled` 등)와 그 문구·저장 키·UI
+            - [x] V3b-2e(1) 효과 없는 토글 삭제: 백그라운드 정밀 준비, 심볼 캐시 끄기·비우기, 전처리 캐시 끄기·비우기, 스냅샷 검증 디버그. 설정 행 5개, 요소 참조 16개, 적용 함수(`applyBackgroundPrecisePreparationSetting`·`applyPersistedPreprocessCacheDisableSetting`·`clearHighlightAnalysisCachesFromUi`·`clearProjectSymbolCachesFromUi`·`applyDisableSymbolCacheSetting`), `bootstrap.ts`의 `clearProjectSymbolCaches`, 저장 키·기본값 5개, 상태 필드 3개, 문구 27개(언어별)를 지웠다(537줄). 확인: 설정 팝오버에 흐리기 2개·최근 기록·설정·워크스페이스·Runtime Trace만 남음, 비활성 54줄, 시맨틱 토큰 180개
+            - [ ] V3b-2e(2) 정확도 향상 모드 삭제(다음): 흐리기 토글만 남긴다
     - [x] V4 생성기·생성물 삭제(`a6ba3ccf`, `dee7d06a`): v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
         - V3b와 독립이라 먼저 했다. 지운 것: `generate-shader-viewer-index-v2`·`verify-*`·`generate-all`, `_lib`의 `hlsl-parse`·`viewer-v2-*`·`generated-pipeline-config`·`package-resolve`, `generated-pipeline.config.json`, `check-intellisense-v2`, `check-clean-deploy-generator`, `check-project-symbol-hydration`, `check-reference-graph-layout`·`-primary`(v2 manifest를 읽었다. v5 include 그래프로 다시 만들 수 있다), `urp-17.5.0/`(추적 파일 360개)
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다
@@ -984,7 +986,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-2d 커밋 시점)
+### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-2e(1) 커밋 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 기능 전환 완료. v2 삭제는 V1·V2·V3a·V3b-1·V4 완료, **V3b-2 남음**. 그 뒤 Phase 5 마무리 점검
@@ -992,19 +994,19 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - Monaco provider와 정의 이동은 새 코어만 쓴다(V3b-2b)
     - v2 클라이언트(`ls/`·`worker-clients.ts`)는 지웠다(V3b-2c)
     - v2 심볼 경로(`symbol-index-loader*`)도 지웠다(V3b-2d)
-    - 남은 v2 코드: v2 전용 설정(V3b-2e)
+    - 효과 없는 v2 설정 토글도 지웠다(V3b-2e(1))
+    - 남은 v2 코드: 정확도 향상 모드(V3b-2e(2))
   - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9·B5·D1이 남았다
 - 다음 순서
-  1. V3b-2e: v2 전용 설정을 지운다. v2 전용 설정(정확도 향상 모드, 백그라운드 정밀 준비, 캐시 2개, 디버그 우회 2개)도 함께 정리한다(설정 옵션 점검 계획의 가설과 겹친다)
+  1. V3b-2e(2): 정확도 향상 모드를 지운다(흐리기 토글만 남긴다)
   2. Phase 5 마무리 점검(리팩터링·정리·규약, 별도 커밋)
   3. Phase 7 남은 항목
   4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관 포함)
 - V3b-2e 착수 메모(v2 전용 설정)
   - 설정 정의는 `bootstrap/settings*.ts`(`settings-debug.ts`의 `resolvePreprocessSnapshotVerifyDebugEnabled` 등), 적용은 `preprocess-analysis-controller.ts`(`applyPreciseBranchTrackingSetting`·`applyBackgroundPrecisePreparationSetting`·`applyPersistedPreprocessCacheDisableSetting`·`clearHighlightAnalysisCachesFromUi`), UI는 `highlight-preprocess-ui.ts`, 기본값은 `constants.ts`(`DEFAULT_PRECISE_BRANCH_TRACKING` 등)
-  - `clearProjectSymbolCaches`(bootstrap.ts)는 이제 아무것도 지우지 않는다. 심볼 캐시 설정과 함께 지운다
-  - 두 커밋으로 나눈다. (1) 효과 없는 토글: 백그라운드 정밀 준비, 심볼 캐시 끄기·비우기, 전처리 캐시 끄기·비우기, 스냅샷 검증 디버그. (2) 정확도 향상 모드: 지금은 비활성 흐리기를 한 번 더 막는 스위치일 뿐이다(`highlight-macro-state.ts`의 `isEffective*DimmingEnabled`가 `preciseBranchTrackingEnabled &&`로 시작). 흐리기 토글만 남긴다
+  - (1) 효과 없는 토글은 지웠다. 남은 (2) 정확도 향상 모드: 지금은 비활성 흐리기를 한 번 더 막는 스위치일 뿐이다(`highlight-macro-state.ts`의 `isEffective*DimmingEnabled`가 `preciseBranchTrackingEnabled &&`로 시작). 흐리기 토글만 남긴다
   - 고칠 곳: `ui/layout-markup.ts`(설정 행 HTML, 510~540줄 근처), `ui/layout-query.ts`·`ui/layout-types.ts`(요소 참조), `bootstrap/highlight-preprocess-ui.ts`(상태 표시 120~220줄, 클릭 바인딩 300~340줄, 콜백 타입 20~35줄), `bootstrap/highlight-preprocess-controller.ts`(콜백 400~410줄, `applyDisableSymbolCacheSetting`, 초기화 340줄 근처), `bootstrap.ts`(설정 전달 550·620줄 근처), `settings*.ts`(저장 키·persist 함수), `runtime-state*`(필드), i18n 4개 파일, CSS
   - `preciseAnalysisStateByFileId`·`markPreciseAnalysisState`(`preprocess-overlay-state.ts`)는 v2 정밀 상태 표시용이다. 설정과 함께 정리할 수 있는지 본다
 - Phase 5 마무리 점검 메모(V3b-2 뒤 별도 커밋)

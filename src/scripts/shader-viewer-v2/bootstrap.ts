@@ -45,7 +45,6 @@ import {
 import {
   editorFontSizeFromZoomPercent,
   normalizeEditorZoomPercent,
-  resolvePreprocessSnapshotVerifyDebugEnabled,
   resolveBootstrapSettings,
   storeEditorZoomPercent,
 } from "./bootstrap/settings";
@@ -547,10 +546,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const settings = resolveBootstrapSettings(root);
   traceRuntime("bootstrap", "settings-resolved", {
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
-    disableSymbolCacheEnabled: settings.disableSymbolCacheEnabled,
-    disablePersistedPreprocessCacheEnabled: settings.disablePersistedPreprocessCacheEnabled,
     preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
-    backgroundPrecisePreparationEnabled: settings.backgroundPrecisePreparationEnabled,
     inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
     inactiveBranchRangeDimmingEnabled: settings.inactiveBranchRangeDimmingEnabled,
     initialZoomPercent: settings.initialZoomPercent,
@@ -618,10 +614,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     storedHighlightMacroSettings: settings.storedHighlightMacroSettings,
     storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings,
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
-    disableSymbolCacheEnabled: settings.disableSymbolCacheEnabled,
-    disablePersistedPreprocessCacheEnabled: settings.disablePersistedPreprocessCacheEnabled,
     preciseBranchTrackingEnabled: settings.preciseBranchTrackingEnabled,
-    backgroundPrecisePreparationEnabled: settings.backgroundPrecisePreparationEnabled,
     inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
     inactiveBranchRangeDimmingEnabled: settings.inactiveBranchRangeDimmingEnabled,
     quickStartGroups,
@@ -666,9 +659,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
     registerShaderV2Languages,
     triggerFileDownload,
-    clearProjectSymbolCaches: async () => {
-      // Index v5 symbol rows are not cached by the viewer.
-    },
     requestProjectSymbolHydration: () => projectSymbolHydrationController
       ? projectSymbolHydrationController.requestProjectSymbolHydration()
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),

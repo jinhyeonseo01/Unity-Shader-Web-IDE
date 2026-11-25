@@ -57,28 +57,16 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.preciseTracking.description":
     "统一控制当前标签页里的 include-aware 预处理分析，以及依赖它的非活动分支可视化选项。",
   "layout.highlightSettings.preciseTracking.aria": "切换预处理追踪精度增强模式",
-  "layout.highlightSettings.backgroundPreparation.title": "后台精确预热",
-  "layout.highlightSettings.backgroundPreparation.description":
-    "在打开或编辑当前文件后于后台预先计算精确预处理快照，尽量减少定义跳转前的阻塞。",
-  "layout.highlightSettings.backgroundPreparation.aria": "切换后台精确预热",
   "layout.highlightSettings.inactiveDim.title": "弱化非活动预处理与行为",
   "layout.highlightSettings.inactiveDim.description": "基于当前选择的分支分析模式，对位于非活动预处理分支中的已解析标识符和行为类 token 应用 semantic inactive 弱化显示。",
   "layout.highlightSettings.inactiveDim.aria": "切换非活动预处理与行为弱化显示",
   "layout.highlightSettings.inactiveRange.title": "弱化非活动分支区间",
   "layout.highlightSettings.inactiveRange.description": "为非活动预处理行叠加 Monaco 区间装饰，让词法 token、未解析调用与普通文本也一起变暗。",
   "layout.highlightSettings.inactiveRange.aria": "切换非活动分支区间弱化显示",
-  "layout.highlightSettings.cacheClear.title": "高亮缓存",
-  "layout.highlightSettings.cacheClear.description":
-    "删除持久化的精确预处理快照以及内存中的高亮分析缓存。下一次精确分析可能需要几秒钟。",
-  "layout.highlightSettings.cacheClear.button": "清除缓存",
   "layout.highlightSettings.recentHistory.title": "最近记录保留",
   "layout.highlightSettings.recentHistory.description":
     "保留最后打开的标签页以及 Workspaces、Graph、Documents、Index 状态。与当前运行时数据不再匹配的历史会自动清除。",
   "layout.highlightSettings.recentHistory.button": "清除记录",
-  "layout.highlightSettings.symbolCacheClear.title": "符号缓存",
-  "layout.highlightSettings.symbolCacheClear.description":
-    "删除浏览器中的符号分块缓存，并基于当前 generated 数据集重新拉取项目符号。",
-  "layout.highlightSettings.symbolCacheClear.button": "删除符号缓存",
   "layout.highlightSettings.workspaceReset.title": "工作区数据",
   "layout.highlightSettings.workspaceReset.description":
     "删除虚拟工作区文件、桥接连接、工作区标签页以及相关编辑会话状态。",
@@ -177,17 +165,11 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveRange.disabled": "已关闭非活动分支区间弱化显示。",
   "status.highlightSettings.preciseTracking.enabled": "已启用精度增强模式。",
   "status.highlightSettings.preciseTracking.disabled": "已关闭精度增强模式。",
-  "status.highlightSettings.backgroundPreparation.enabled": "已启用后台精确预热。",
-  "status.highlightSettings.backgroundPreparation.disabled": "已关闭后台精确预热。",
   "status.highlightSettings.analysisSyncing": "正在更新高亮分析...",
-  "status.highlightSettings.cache.cleared": "已清除高亮缓存。下一次精确分析可能需要几秒钟。",
-  "status.highlightSettings.cache.clearFailed": "清除高亮缓存失败 · {reason}",
   "status.highlightSettings.recentHistory.cleared":
     "最近记录已清除。在重新保存新的历史之前，最后打开的标签页和页面状态不会被恢复。",
   "status.highlightSettings.reset.completed": "已将详细设置恢复为默认值。",
   "status.highlightSettings.reset.failed": "重置详细设置失败 · {reason}",
-  "status.symbol.cache.cleared": "已清除项目符号缓存，正在重新加载符号...",
-  "status.symbol.cache.clearFailed": "清除项目符号缓存失败 · {reason}",
   "layout.files.subtitle.generated": "生成源码",
   "files.mode.graph.exportDisabledTitle": "图谱页面不支持导出",
   "files.mode.workspace.embedTitle": "复制包含压缩工作区快照的 iframe 嵌入代码",

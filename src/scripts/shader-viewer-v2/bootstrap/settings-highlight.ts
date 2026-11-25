@@ -1,6 +1,4 @@
 import {
-  BACKGROUND_PRECISE_PREPARATION_STORAGE_KEY,
-  DEFAULT_BACKGROUND_PRECISE_PREPARATION,
   DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
   DEFAULT_INACTIVE_SEMANTIC_DIMMING,
   DEFAULT_PRECISE_BRANCH_TRACKING,
@@ -104,32 +102,6 @@ export function persistPreciseBranchTrackingEnabled(enabled: boolean): void {
   try {
     window.sessionStorage.setItem(
       PRECISE_HIGHLIGHT_PREPROCESS_SESSION_KEY,
-      enabled ? "true" : "false",
-    );
-  } catch {
-    // Ignore storage failures; runtime state still updates for the current session.
-  }
-}
-
-export function resolveBackgroundPrecisePreparationEnabled(root: HTMLElement): boolean {
-  const datasetValue = root.dataset.backgroundPrecisePreparation;
-  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_BACKGROUND_PRECISE_PREPARATION);
-  }
-  try {
-    return parseCollapsedDataset(
-      window.localStorage.getItem(BACKGROUND_PRECISE_PREPARATION_STORAGE_KEY),
-      DEFAULT_BACKGROUND_PRECISE_PREPARATION,
-    );
-  } catch {
-    return DEFAULT_BACKGROUND_PRECISE_PREPARATION;
-  }
-}
-
-export function persistBackgroundPrecisePreparationEnabled(enabled: boolean): void {
-  try {
-    window.localStorage.setItem(
-      BACKGROUND_PRECISE_PREPARATION_STORAGE_KEY,
       enabled ? "true" : "false",
     );
   } catch {

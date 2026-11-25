@@ -58,10 +58,6 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.preciseTracking.description":
     "このタブで使う include-aware プリプロセス解析と、それに依存する非アクティブ分岐の表示オプションをまとめて管理します。",
   "layout.highlightSettings.preciseTracking.aria": "プリプロセストレース精度向上モードを切り替える",
-  "layout.highlightSettings.backgroundPreparation.title": "バックグラウンド精密準備",
-  "layout.highlightSettings.backgroundPreparation.description":
-    "アクティブファイルを開いた後や編集後に高精度プリプロセススナップショットをバックグラウンドで先に計算し、定義移動前の待ち時間を減らします。",
-  "layout.highlightSettings.backgroundPreparation.aria": "バックグラウンド精密準備を切り替える",
   "layout.highlightSettings.inactiveDim.title": "非アクティブなプリプロセスと動作を暗く表示",
   "layout.highlightSettings.inactiveDim.description":
     "現在選択されている分岐解析モードに基づき、非アクティブなプリプロセス分岐で解決された識別子や動作系トークンに semantic inactive の暗表示を適用します。",
@@ -70,18 +66,10 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.inactiveRange.description":
     "非アクティブなプリプロセス行に Monaco の範囲装飾を重ね、lexical token、未解決の呼び出し、通常テキストもまとめて暗く表示します。",
   "layout.highlightSettings.inactiveRange.aria": "非アクティブ分岐区間の暗表示を切り替える",
-  "layout.highlightSettings.cacheClear.title": "ハイライトキャッシュ",
-  "layout.highlightSettings.cacheClear.description":
-    "永続化された精密プリプロセスのスナップショットとメモリ内のハイライト解析キャッシュを削除します。次回の精密解析には数秒かかることがあります。",
-  "layout.highlightSettings.cacheClear.button": "キャッシュをクリア",
   "layout.highlightSettings.recentHistory.title": "最近の履歴保持",
   "layout.highlightSettings.recentHistory.description":
     "最後に開いていたタブと Workspaces、Graph、Documents、Index の状態を保持します。現在のランタイムデータと合わなくなった履歴は自動で削除されます。",
   "layout.highlightSettings.recentHistory.button": "履歴を削除",
-  "layout.highlightSettings.symbolCacheClear.title": "シンボルキャッシュ",
-  "layout.highlightSettings.symbolCacheClear.description":
-    "ブラウザ内のシンボルチャンクキャッシュを削除し、現在の generated データセットからプロジェクトシンボルを再読み込みします。",
-  "layout.highlightSettings.symbolCacheClear.button": "シンボルキャッシュを削除",
   "layout.highlightSettings.workspaceReset.title": "ワークスペースデータ",
   "layout.highlightSettings.workspaceReset.description":
     "仮想ワークスペースファイル、ブリッジ接続、ワークスペースタブ、および関連する編集セッション状態を削除します。",
@@ -182,17 +170,11 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveRange.disabled": "非アクティブ分岐区間の暗表示を無効にしました。",
   "status.highlightSettings.preciseTracking.enabled": "精度向上モードを有効にしました。",
   "status.highlightSettings.preciseTracking.disabled": "精度向上モードを無効にしました。",
-  "status.highlightSettings.backgroundPreparation.enabled": "バックグラウンド精密準備を有効にしました。",
-  "status.highlightSettings.backgroundPreparation.disabled": "バックグラウンド精密準備を無効にしました。",
   "status.highlightSettings.analysisSyncing": "ハイライト解析を更新しています...",
-  "status.highlightSettings.cache.cleared": "ハイライトキャッシュを削除しました。次回の精密解析には数秒かかることがあります。",
-  "status.highlightSettings.cache.clearFailed": "ハイライトキャッシュの削除に失敗しました · {reason}",
   "status.highlightSettings.recentHistory.cleared":
     "最近の履歴を削除しました。新しい履歴が保存されるまでは、最後に開いていたタブや画面状態は復元されません。",
   "status.highlightSettings.reset.completed": "詳細設定を既定値に戻しました。",
   "status.highlightSettings.reset.failed": "詳細設定の初期化に失敗しました · {reason}",
-  "status.symbol.cache.cleared": "プロジェクトシンボルキャッシュを削除しました。シンボルを再読み込みしています...",
-  "status.symbol.cache.clearFailed": "プロジェクトシンボルキャッシュの削除に失敗しました · {reason}",
   "layout.files.subtitle.generated": "生成ソース",
   "files.mode.graph.exportDisabledTitle": "グラフページではエクスポートを利用できません",
   "files.mode.workspace.embedTitle": "圧縮したワークスペース スナップショットの iframe 埋め込みをコピー",

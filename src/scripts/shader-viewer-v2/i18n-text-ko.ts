@@ -50,10 +50,6 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.preciseTracking.description":
     "현재 탭에서 include-aware 전처리 분석과, 그 결과에 의존하는 비활성 브랜치 시각 옵션을 함께 제어합니다.",
   "layout.highlightSettings.preciseTracking.aria": "정확도 향상 모드 토글",
-  "layout.highlightSettings.backgroundPreparation.title": "백그라운드 정밀 준비",
-  "layout.highlightSettings.backgroundPreparation.description":
-    "활성 파일을 열거나 편집한 뒤 정밀 전처리 스냅샷을 백그라운드에서 미리 계산해 정의 이동 대기를 줄입니다.",
-  "layout.highlightSettings.backgroundPreparation.aria": "백그라운드 정밀 준비 토글",
   "layout.highlightSettings.inactiveDim.title": "비활성 전처리 및 동작 흐리게 표시",
   "layout.highlightSettings.inactiveDim.description":
     "현재 선택된 브랜치 분석 모드를 기준으로, 비활성 전처리 브랜치 안에서 해석된 식별자와 동작 계열 토큰에 semantic inactive 흐림을 적용합니다.",
@@ -62,18 +58,10 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.inactiveRange.description":
     "비활성 전처리 줄 전체에 Monaco range decoration을 덧씌워 lexical 토큰, 미해결 호출, 일반 텍스트도 함께 흐리게 표시합니다.",
   "layout.highlightSettings.inactiveRange.aria": "비활성 브랜치 구간 흐리게 표시 토글",
-  "layout.highlightSettings.cacheClear.title": "하이라이트 캐시",
-  "layout.highlightSettings.cacheClear.description":
-    "persisted 정밀 전처리 스냅샷과 메모리 내 하이라이트 분석 캐시를 지웁니다. 다음 정밀 분석은 수 초 걸릴 수 있습니다.",
-  "layout.highlightSettings.cacheClear.button": "캐시 초기화",
   "layout.highlightSettings.recentHistory.title": "최근 기록 보존",
   "layout.highlightSettings.recentHistory.description":
     "마지막으로 열어 둔 탭과 Workspaces, Graph, Documents, Index 상태를 저장합니다. 현재 런타임 데이터와 맞지 않으면 저장된 기록은 자동으로 제거됩니다.",
   "layout.highlightSettings.recentHistory.button": "기록 삭제",
-  "layout.highlightSettings.symbolCacheClear.title": "심볼 캐시",
-  "layout.highlightSettings.symbolCacheClear.description":
-    "브라우저에 저장된 심볼 청크 캐시를 지우고 현재 generated 데이터셋 기준으로 프로젝트 심볼을 다시 불러옵니다.",
-  "layout.highlightSettings.symbolCacheClear.button": "심볼 캐시 삭제",
   "layout.highlightSettings.workspaceReset.title": "워크스페이스 데이터",
   "layout.highlightSettings.workspaceReset.description":
     "가상 워크스페이스 파일, 브릿지 연결, 워크스페이스 탭, 관련 편집 세션 상태를 삭제합니다.",
@@ -89,14 +77,6 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.debug.runtimeTrace.description":
     "페이지를 새로고침하지 않고 현재 페이지와 두 worker의 고신호 런타임 추적 로그를 켭니다.",
   "layout.highlightSettings.debug.runtimeTrace.aria": "런타임 추적 토글",
-  "layout.highlightSettings.debug.disableSymbolCache.title": "심볼 캐시 우회",
-  "layout.highlightSettings.debug.disableSymbolCache.description":
-    "심볼 청크 캐시 읽기/쓰기를 모두 우회합니다. 프로젝트 심볼 hydration이 cold path로 돌아 더 느릴 수 있습니다.",
-  "layout.highlightSettings.debug.disableSymbolCache.aria": "심볼 캐시 우회 토글",
-  "layout.highlightSettings.debug.disablePreprocessCache.title": "하이라이트 캐시 우회",
-  "layout.highlightSettings.debug.disablePreprocessCache.description":
-    "persisted 전처리 스냅샷 읽기/쓰기를 모두 우회합니다. 현재 세션 상태 기준으로 다시 계산하므로 더 느릴 수 있습니다.",
-  "layout.highlightSettings.debug.disablePreprocessCache.aria": "하이라이트 캐시 우회 토글",
   "layout.highlightSettings.state.on": "켜짐",
   "layout.highlightSettings.state.off": "꺼짐",
   "layout.highlightSettings.presets.title": "프리셋",
@@ -440,8 +420,6 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.inactiveRange.disabled": "비활성 브랜치 구간 흐리기 표시를 껐습니다.",
   "status.highlightSettings.preciseTracking.enabled": "정확도 향상 모드를 켰습니다.",
   "status.highlightSettings.preciseTracking.disabled": "정확도 향상 모드를 껐습니다.",
-  "status.highlightSettings.backgroundPreparation.enabled": "백그라운드 정밀 준비를 켰습니다.",
-  "status.highlightSettings.backgroundPreparation.disabled": "백그라운드 정밀 준비를 껐습니다.",
   "status.highlightSettings.analysisSyncing": "하이라이트 분석을 갱신하는 중...",
   "status.highlightSettings.macros.presetApplied": "하이라이트 프리셋 적용됨 · {preset}",
   "status.highlightSettings.macros.imported": "하이라이트 매크로 설정 가져오기 완료 · {count}개 활성",
@@ -452,23 +430,13 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.highlightSettings.macros.removed": "사용자 정의 매크로 제거됨 · {macro}",
   "status.highlightSettings.macros.invalidName": "잘못된 매크로 토큰 · {macro}",
   "status.highlightSettings.macros.builtinConflict": "위의 내장 토글을 사용하세요 · {macro}",
-  "status.highlightSettings.cache.cleared": "하이라이트 캐시를 지웠습니다. 다음 정밀 분석은 수 초 걸릴 수 있습니다.",
-  "status.highlightSettings.cache.clearFailed": "하이라이트 캐시 초기화 실패 · {reason}",
   "status.highlightSettings.recentHistory.cleared":
     "최근 기록을 지웠습니다. 새 기록이 다시 저장되기 전까지 마지막으로 열었던 탭과 화면 상태는 복원되지 않습니다.",
   "status.highlightSettings.debug.runtimeTrace.enabled": "런타임 추적을 켰습니다.",
   "status.highlightSettings.debug.runtimeTrace.disabled": "런타임 추적을 껐습니다.",
   "status.highlightSettings.debug.runtimeTrace.failed": "런타임 추적 설정 변경 실패 · {reason}",
-  "status.highlightSettings.debug.symbolCache.enabled": "심볼 캐시 우회를 켰습니다. 다음 hydration은 cold path로 진행됩니다.",
-  "status.highlightSettings.debug.symbolCache.disabled": "심볼 캐시 우회를 껐습니다. 캐시 재사용이 다시 허용됩니다.",
-  "status.highlightSettings.debug.symbolCache.failed": "심볼 캐시 debug 설정 변경 실패 · {reason}",
-  "status.highlightSettings.debug.preprocessCache.enabled": "하이라이트 캐시 우회를 켰습니다. 현재 파일 분석은 persisted snapshot 없이 다시 계산됩니다.",
-  "status.highlightSettings.debug.preprocessCache.disabled": "하이라이트 캐시 우회를 껐습니다. persisted 하이라이트 snapshot 재사용이 다시 허용됩니다.",
-  "status.highlightSettings.debug.preprocessCache.failed": "하이라이트 캐시 debug 설정 변경 실패 · {reason}",
   "status.highlightSettings.reset.completed": "상세 설정을 기본값으로 되돌렸습니다.",
   "status.highlightSettings.reset.failed": "상세 설정 초기화 실패 · {reason}",
-  "status.symbol.cache.cleared": "프로젝트 심볼 캐시를 지웠습니다. 심볼을 다시 불러오는 중...",
-  "status.symbol.cache.clearFailed": "프로젝트 심볼 캐시 삭제 실패 · {reason}",
 
   "status.localize.alreadyOpened": "이미 로컬화됨 · Workspaces에서 열었습니다",
   "status.localize.failedNotFound": "로컬화 실패 · 파일을 찾을 수 없습니다.",

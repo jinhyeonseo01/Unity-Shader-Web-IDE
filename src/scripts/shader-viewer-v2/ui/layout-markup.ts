@@ -361,24 +361,6 @@ export function renderViewerV2LayoutMarkup(
         <div class="shader-viewer-v2-highlight-settings-group-children">
           <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested">
             <div class="shader-viewer-v2-highlight-settings-copy">
-              <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.backgroundPreparation.title")}</p>
-              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.backgroundPreparation.description")}</p>
-            </div>
-            <button
-              type="button"
-              class="shader-viewer-v2-switch"
-              data-svv2-highlight-settings-background-toggle
-              aria-label="${text("layout.highlightSettings.backgroundPreparation.aria")}"
-              aria-pressed="false"
-            >
-              <span class="shader-viewer-v2-switch-track">
-                <span class="shader-viewer-v2-switch-thumb"></span>
-              </span>
-              <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-background-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-            </button>
-          </div>
-          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested">
-            <div class="shader-viewer-v2-highlight-settings-copy">
               <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveDim.title")}</p>
               <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveDim.description")}</p>
             </div>
@@ -416,34 +398,6 @@ export function renderViewerV2LayoutMarkup(
         </div>
       </section>
       <div class="shader-viewer-v2-highlight-settings-maintenance">
-        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
-          <div class="shader-viewer-v2-highlight-settings-copy">
-            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.symbolCacheClear.title")}</p>
-            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.symbolCacheClear.description")}</p>
-          </div>
-          <button
-            type="button"
-            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
-            data-svv2-highlight-settings-clear-symbol-cache
-            title="${text("layout.highlightSettings.symbolCacheClear.description")}"
-          >
-            ${text("layout.highlightSettings.symbolCacheClear.button")}
-          </button>
-        </div>
-        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
-          <div class="shader-viewer-v2-highlight-settings-copy">
-            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.cacheClear.title")}</p>
-            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.cacheClear.description")}</p>
-          </div>
-          <button
-            type="button"
-            class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle"
-            data-svv2-highlight-settings-clear-cache
-            title="${text("layout.highlightSettings.cacheClear.description")}"
-          >
-            ${text("layout.highlightSettings.cacheClear.button")}
-          </button>
-        </div>
         <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
           <div class="shader-viewer-v2-highlight-settings-copy">
             <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.recentHistory.title")}</p>
@@ -509,42 +463,6 @@ export function renderViewerV2LayoutMarkup(
             <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-runtime-trace-toggle-state>${text("layout.highlightSettings.state.off")}</span>
           </button>
         </div>
-        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
-          <div class="shader-viewer-v2-highlight-settings-copy">
-            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.debug.disableSymbolCache.title")}</p>
-            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.debug.disableSymbolCache.description")}</p>
-          </div>
-          <button
-            type="button"
-            class="shader-viewer-v2-switch"
-            data-svv2-highlight-settings-disable-symbol-cache-toggle
-            aria-label="${text("layout.highlightSettings.debug.disableSymbolCache.aria")}"
-            aria-pressed="false"
-          >
-            <span class="shader-viewer-v2-switch-track">
-              <span class="shader-viewer-v2-switch-thumb"></span>
-            </span>
-            <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-disable-symbol-cache-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-          </button>
-        </div>
-        <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--action">
-          <div class="shader-viewer-v2-highlight-settings-copy">
-            <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.debug.disablePreprocessCache.title")}</p>
-            <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.debug.disablePreprocessCache.description")}</p>
-          </div>
-          <button
-            type="button"
-            class="shader-viewer-v2-switch"
-            data-svv2-highlight-settings-disable-preprocess-cache-toggle
-            aria-label="${text("layout.highlightSettings.debug.disablePreprocessCache.aria")}"
-            aria-pressed="false"
-          >
-            <span class="shader-viewer-v2-switch-track">
-              <span class="shader-viewer-v2-switch-thumb"></span>
-            </span>
-            <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-disable-preprocess-cache-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-              </button>
-            </div>
           </div>
           <div class="shader-viewer-v2-workspace-switcher" data-svv2-files-workspace-switcher hidden>
             <div class="shader-viewer-v2-workspace-switcher-row">

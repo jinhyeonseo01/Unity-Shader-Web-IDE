@@ -24,9 +24,7 @@ import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
 import {
-  persistBackgroundPrecisePreparationEnabled,
   persistAnalysisBridgeSettings,
-  persistDisablePersistedPreprocessCacheEnabled,
   persistInactiveBranchRangeDimmingEnabled,
   persistInactiveSemanticDimmingEnabled,
   persistPreciseBranchTrackingEnabled,
@@ -100,10 +98,6 @@ export function createPreprocessAnalysisController(
     enabled: boolean,
     options?: { persist?: boolean; announce?: boolean },
   ) => Promise<void>;
-  applyBackgroundPrecisePreparationSetting: (
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ) => Promise<void>;
   applyInactiveBranchRangeDimmingSetting: (
     enabled: boolean,
     options?: { persist?: boolean; announce?: boolean },
@@ -116,11 +110,6 @@ export function createPreprocessAnalysisController(
     nextEnabledMacros: Iterable<unknown>,
     options?: { nextSavedCustomMacros?: Iterable<unknown>; statusText?: string | null },
   ) => Promise<void>;
-  applyPersistedPreprocessCacheDisableSetting: (
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ) => Promise<void>;
-  clearHighlightAnalysisCachesFromUi: () => Promise<void>;
   refreshAnalysisBridgeStateForFile: (fileId: string) => Promise<void>;
   applyAnalysisBridgeSettingsForFile: (
     fileId: string,
@@ -276,34 +265,6 @@ export function createPreprocessAnalysisController(
     }
   }
 
-  async function applyBackgroundPrecisePreparationSetting(
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ): Promise<void> {
-    traceRuntime("highlight", "toggle-background-precise-preparation", {
-      enabled,
-      persist: options?.persist !== false,
-    });
-    const nextEnabled = !!enabled;
-    const changed = state.backgroundPrecisePreparationEnabled !== nextEnabled;
-    state.backgroundPrecisePreparationEnabled = nextEnabled;
-    if (options?.persist !== false) {
-      persistBackgroundPrecisePreparationEnabled(nextEnabled);
-    }
-    deps.syncUi();
-    if (changed && options?.announce !== false) {
-      deps.setStatus(
-        state,
-        deps.text(
-          state,
-          nextEnabled
-            ? "status.highlightSettings.backgroundPreparation.enabled"
-            : "status.highlightSettings.backgroundPreparation.disabled",
-        ),
-      );
-    }
-  }
-
   async function applyInactiveBranchRangeDimmingSetting(
     enabled: boolean,
     options?: { persist?: boolean; announce?: boolean },
@@ -453,66 +414,6 @@ export function createPreprocessAnalysisController(
     presentation.clearAllInactiveBranchRangeDecorations();
   }
 
-  async function applyPersistedPreprocessCacheDisableSetting(
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ): Promise<void> {
-    const nextEnabled = !!enabled;
-    const previousEnabled = state.disablePersistedPreprocessCacheEnabled;
-    if (previousEnabled === nextEnabled) {
-      deps.syncUi();
-      return;
-    }
-    state.disablePersistedPreprocessCacheEnabled = nextEnabled;
-    if (options?.persist !== false) {
-      persistDisablePersistedPreprocessCacheEnabled(nextEnabled);
-    }
-    deps.syncUi();
-    try {
-      await runWithBusyUi(async () => {
-        resetTransientHighlightAnalysisState();
-      }, {
-        popupMode: "immediate",
-        trackProgress: state.preciseBranchTrackingEnabled,
-      });
-      deps.syncUi();
-      if (options?.announce !== false) {
-        deps.setStatus(
-          state,
-          deps.text(
-            state,
-            nextEnabled
-              ? "status.highlightSettings.debug.preprocessCache.enabled"
-              : "status.highlightSettings.debug.preprocessCache.disabled",
-          ),
-        );
-      }
-    } catch (error) {
-      state.disablePersistedPreprocessCacheEnabled = previousEnabled;
-      if (options?.persist !== false) {
-        persistDisablePersistedPreprocessCacheEnabled(previousEnabled);
-      }
-      deps.syncUi();
-      console.warn("[shader-viewer-v2] persisted preprocess cache debug toggle failed", { error });
-      deps.setStatus(state, deps.text(state, "status.highlightSettings.debug.preprocessCache.failed", {
-        reason: error instanceof Error ? error.message : String(error),
-      }));
-    }
-  }
-
-  async function clearHighlightAnalysisCachesFromUi(): Promise<void> {
-    try {
-      resetTransientHighlightAnalysisState();
-      deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.cleared"));
-      deps.syncUi();
-    } catch (error) {
-      console.warn("[shader-viewer-v2] highlight cache clear failed", { error });
-      deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.clearFailed", {
-        reason: error instanceof Error ? error.message : String(error),
-      }));
-    }
-  }
-
   function setHighlightSettingsActiveTab(tabId: HighlightSettingsTabId): void {
     state.highlightSettingsActiveTab = tabId;
     deps.syncUi();
@@ -604,7 +505,6 @@ export function createPreprocessAnalysisController(
     traceRuntime("highlight", "document-updated", {
       fileId,
       preciseBranchTrackingEnabled: state.preciseBranchTrackingEnabled,
-      backgroundPrecisePreparationEnabled: state.backgroundPrecisePreparationEnabled,
       isCurrentFile: state.documentState.currentFileId === fileId,
     });
     state.inactiveBranchRangesByFileId.delete(fileId);
@@ -643,12 +543,9 @@ export function createPreprocessAnalysisController(
     syncHighlightAnalysisModeToWorker: applyAnalysisProfileChange,
     syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
     applyInactiveSemanticDimmingSetting,
-    applyBackgroundPrecisePreparationSetting,
     applyInactiveBranchRangeDimmingSetting,
     applyPreciseBranchTrackingSetting,
     commitHighlightMacroSelection,
-    applyPersistedPreprocessCacheDisableSetting,
-    clearHighlightAnalysisCachesFromUi,
     refreshAnalysisBridgeStateForFile,
     applyAnalysisBridgeSettingsForFile,
     setHighlightSettingsActiveTab,

@@ -22,14 +22,9 @@ export type HighlightPreprocessUiCallbacks = {
   onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => void;
   onSwitchHighlightSettingsMacroTab: (tabId: HighlightSettingsMacroTabId) => void;
   onTogglePreciseBranchTracking: () => void | Promise<void>;
-  onToggleBackgroundPrecisePreparation: () => void | Promise<void>;
   onToggleInactiveSemanticDimming: () => void | Promise<void>;
   onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
   onToggleRuntimeTrace: () => void | Promise<void>;
-  onToggleDisableSymbolCache: () => void | Promise<void>;
-  onToggleDisablePersistedPreprocessCache: () => void | Promise<void>;
-  onClearProjectSymbolCaches: () => void | Promise<void>;
-  onClearHighlightAnalysisCaches: () => void | Promise<void>;
   onClearRecentHistory: () => void | Promise<void>;
   onResetDetailedSettings: () => void | Promise<void>;
   onResetWorkspaceData: () => void | Promise<void>;
@@ -121,23 +116,15 @@ export function createHighlightPreprocessUi(
     const button = state.layout.highlightSettingsButtonEl;
     const groupToggle = state.layout.highlightSettingsGroupToggleEl;
     const groupToggleState = state.layout.highlightSettingsGroupToggleStateEl;
-    const backgroundToggle = state.layout.highlightSettingsBackgroundPrepToggleEl;
-    const backgroundToggleState = state.layout.highlightSettingsBackgroundPrepToggleStateEl;
     const toggle = state.layout.highlightSettingsToggleEl;
     const toggleState = state.layout.highlightSettingsToggleStateEl;
     const rangeToggle = state.layout.highlightSettingsRangeToggleEl;
     const rangeToggleState = state.layout.highlightSettingsRangeToggleStateEl;
-    const clearSymbolCacheButton = state.layout.highlightSettingsClearSymbolCacheEl;
-    const clearCacheButton = state.layout.highlightSettingsClearCacheEl;
     const clearRecentHistoryButton = state.layout.highlightSettingsClearRecentHistoryEl;
     const resetSettingsButton = state.layout.highlightSettingsResetSettingsEl;
     const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
     const runtimeTraceToggle = state.layout.highlightSettingsRuntimeTraceToggleEl;
     const runtimeTraceToggleState = state.layout.highlightSettingsRuntimeTraceToggleStateEl;
-    const disableSymbolCacheToggle = state.layout.highlightSettingsDisableSymbolCacheToggleEl;
-    const disableSymbolCacheToggleState = state.layout.highlightSettingsDisableSymbolCacheToggleStateEl;
-    const disablePreprocessCacheToggle = state.layout.highlightSettingsDisablePreprocessCacheToggleEl;
-    const disablePreprocessCacheToggleState = state.layout.highlightSettingsDisablePreprocessCacheToggleStateEl;
     const popover = state.layout.highlightSettingsPopoverEl;
     const macroSearchInput = state.layout.highlightSettingsMacroSearchInputEl;
 
@@ -149,14 +136,6 @@ export function createHighlightPreprocessUi(
     groupToggleState.textContent = text(
       state,
       preciseEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-    );
-    backgroundToggle.setAttribute("aria-pressed", state.backgroundPrecisePreparationEnabled ? "true" : "false");
-    backgroundToggle.classList.toggle("is-enabled", state.backgroundPrecisePreparationEnabled);
-    backgroundToggle.classList.toggle("is-suspended", !preciseEnabled && state.backgroundPrecisePreparationEnabled);
-    backgroundToggle.disabled = state.highlightAnalysisBusy || !preciseEnabled;
-    backgroundToggleState.textContent = text(
-      state,
-      state.backgroundPrecisePreparationEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
     );
     toggle.setAttribute("aria-pressed", storedDimEnabled ? "true" : "false");
     toggle.classList.toggle("is-enabled", storedDimEnabled);
@@ -174,8 +153,6 @@ export function createHighlightPreprocessUi(
       state,
       storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
     );
-    clearSymbolCacheButton.disabled = state.highlightAnalysisBusy || state.projectSymbolHydrationInFlight;
-    clearCacheButton.disabled = state.highlightAnalysisBusy;
     clearRecentHistoryButton.disabled = state.highlightAnalysisBusy;
     resetSettingsButton.disabled = state.highlightAnalysisBusy;
     resetWorkspaceButton.disabled = state.highlightAnalysisBusy;
@@ -185,22 +162,6 @@ export function createHighlightPreprocessUi(
     runtimeTraceToggleState.textContent = text(
       state,
       state.runtimeTraceEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-    );
-    disableSymbolCacheToggle.setAttribute("aria-pressed", state.disableSymbolCacheEnabled ? "true" : "false");
-    disableSymbolCacheToggle.classList.toggle("is-enabled", state.disableSymbolCacheEnabled);
-    disableSymbolCacheToggle.disabled = state.projectSymbolHydrationInFlight;
-    disableSymbolCacheToggleState.textContent = text(
-      state,
-      state.disableSymbolCacheEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-    );
-    disablePreprocessCacheToggle.setAttribute("aria-pressed", state.disablePersistedPreprocessCacheEnabled ? "true" : "false");
-    disablePreprocessCacheToggle.classList.toggle("is-enabled", state.disablePersistedPreprocessCacheEnabled);
-    disablePreprocessCacheToggle.disabled = state.highlightAnalysisBusy;
-    disablePreprocessCacheToggleState.textContent = text(
-      state,
-      state.disablePersistedPreprocessCacheEnabled
-        ? "layout.highlightSettings.state.on"
-        : "layout.highlightSettings.state.off",
     );
     state.layout.highlightSettingsPresetSelectEl.disabled = state.highlightAnalysisBusy;
     state.layout.highlightSettingsExportEl.disabled = state.highlightAnalysisBusy;
@@ -213,7 +174,6 @@ export function createHighlightPreprocessUi(
     popover.classList.toggle("is-busy", state.highlightAnalysisBusy);
     popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
     state.root.dataset.preciseBranchTracking = preciseEnabled ? "true" : "false";
-    state.root.dataset.backgroundPrecisePreparation = state.backgroundPrecisePreparationEnabled ? "true" : "false";
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
     syncHighlightSettingsTabs(state);
@@ -303,10 +263,6 @@ export function createHighlightPreprocessUi(
       void callbacks.onTogglePreciseBranchTracking();
     });
 
-    state.layout.highlightSettingsBackgroundPrepToggleEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onToggleBackgroundPrecisePreparation();
-    });
 
     state.layout.highlightSettingsToggleEl.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -323,25 +279,9 @@ export function createHighlightPreprocessUi(
       void callbacks.onToggleRuntimeTrace();
     });
 
-    state.layout.highlightSettingsDisableSymbolCacheToggleEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onToggleDisableSymbolCache();
-    });
 
-    state.layout.highlightSettingsDisablePreprocessCacheToggleEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onToggleDisablePersistedPreprocessCache();
-    });
 
-    state.layout.highlightSettingsClearSymbolCacheEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onClearProjectSymbolCaches();
-    });
 
-    state.layout.highlightSettingsClearCacheEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onClearHighlightAnalysisCaches();
-    });
 
     state.layout.highlightSettingsClearRecentHistoryEl.addEventListener("click", (event) => {
       event.stopPropagation();
