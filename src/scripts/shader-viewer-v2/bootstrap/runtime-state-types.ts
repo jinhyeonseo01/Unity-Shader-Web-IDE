@@ -8,7 +8,6 @@ import type {
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
-import { ShaderViewerV2LsClient } from "../ls/client";
 import { createDocumentState } from "../state/document-state";
 import { createInitialUiState } from "../state/ui-state";
 import {
@@ -186,19 +185,13 @@ export type RuntimeState = {
   manifest: ViewerV2Manifest;
   catalog: UnityLanguageCatalog;
   layout: ReturnType<typeof mountViewerV2Layout>;
-  lsClient: ShaderViewerV2LsClient;
-  preciseAnalysisClient: ShaderViewerV2LsClient;
   documentState: ReturnType<typeof createDocumentState>;
   uiState: ReturnType<typeof createInitialUiState>;
   workbenchState: ReturnType<typeof createInitialWorkbenchState>;
   modelState: RuntimeModelState;
   filePayloadPromises: Map<string, Promise<ViewerV2FilePayload>>;
-  diagnosticsByFileId: Map<string, ViewerV2Diagnostic[]>;
   updateTimers: Map<string, number>;
   updateInFlightByFileId: Map<string, Promise<void>>;
-  indexedWorkerDocsByFileId: Set<string>;
-  preciseAnalysisIndexedDocsByFileId: Set<string>;
-  preciseAnalysisDocVersionByFileId: Map<string, number>;
   includeTargetsBySource: Map<string, Set<string>>;
   baseIncludeGraph: ViewerV2Manifest["includeGraph"];
   includeLiteralToTargets: Map<string, string[]>;
@@ -305,8 +298,6 @@ export type CreateRuntimeStateArgs = {
   manifest: ViewerV2Manifest;
   catalog: UnityLanguageCatalog;
   layout: ReturnType<typeof mountViewerV2Layout>;
-  lsClient: ShaderViewerV2LsClient;
-  preciseAnalysisClient: ShaderViewerV2LsClient;
   routePageId: ViewerV2WorkbenchPageId;
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;

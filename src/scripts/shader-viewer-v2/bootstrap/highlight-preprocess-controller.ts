@@ -29,7 +29,6 @@ import {
   createPreprocessAnalysisController,
   type HighlightPreprocessAnalysisDeps,
 } from "./preprocess-analysis-controller";
-import { syncRuntimeTraceEnabledToWorkers } from "./worker-clients";
 import {
   createHighlightPreprocessUi,
   type HighlightTextFn,
@@ -49,7 +48,6 @@ export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysis
 export type HighlightPreprocessController = {
   syncUi: () => void;
   registerUiBindings: () => void;
-  registerWorkerListeners: () => void;
   setPopoverOpen: (open: boolean) => void;
   isPopoverTarget: (target: EventTarget | null) => boolean;
   handleActiveFileChanged: (
@@ -285,7 +283,6 @@ export function createHighlightPreprocessController(
     setRuntimeTraceEnabled(nextEnabled);
     syncUi();
     try {
-      await syncRuntimeTraceEnabledToWorkers(state);
       deps.setStatus(
         state,
         deps.text(
@@ -445,7 +442,6 @@ export function createHighlightPreprocessController(
   return {
     syncUi: () => ui.syncUi(),
     registerUiBindings: () => ui.registerUiBindings(),
-    registerWorkerListeners: () => analysis.registerWorkerListeners(),
     setPopoverOpen: (open) => ui.setPopoverOpen(open),
     isPopoverTarget: (target) => ui.isPopoverTarget(target),
     handleActiveFileChanged: (fileId, options) => analysis.handleActiveFileChanged(fileId, options),

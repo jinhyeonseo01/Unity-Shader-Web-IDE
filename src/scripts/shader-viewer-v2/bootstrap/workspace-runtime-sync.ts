@@ -104,12 +104,8 @@ export function createWorkspaceRuntimeSyncController(
     state.updateInFlightByFileId.delete(fileId);
     state.filePayloadPromises.delete(fileId);
     state.documentState.filePayloadCache.delete(fileId);
-    state.diagnosticsByFileId.delete(fileId);
     state.tabCursorByFileId.delete(fileId);
     state.virtualIncludeEdgesBySource.delete(fileId);
-    state.indexedWorkerDocsByFileId.delete(fileId);
-    state.preciseAnalysisIndexedDocsByFileId.delete(fileId);
-    state.preciseAnalysisDocVersionByFileId.delete(fileId);
     state.preciseAnalysisStateByFileId.delete(fileId);
     state.inactiveBranchRangesByFileId.delete(fileId);
     safeSessionStorageRemove(state.documentState.sessionStoragePrefix + fileId);
@@ -142,15 +138,6 @@ export function createWorkspaceRuntimeSyncController(
     removeWorkspaceSelectionFileId(selectionState, fileId);
     state.workspaceSelectedEntryKeys = selectionState.selectedEntryKeys;
     state.workspaceSelectionAnchorKey = selectionState.anchorKey;
-
-    try {
-      await Promise.all([
-        state.lsClient.request("closeDocument", { fileId }),
-        state.preciseAnalysisClient.request("closeDocument", { fileId }),
-      ]);
-    } catch (error) {
-      console.warn("[shader-viewer-v2] closeDocument failed", { fileId, error });
-    }
   }
 
   async function syncVirtualWorkspaceRuntime(options?: WorkspaceRuntimeSyncOptions): Promise<void> {

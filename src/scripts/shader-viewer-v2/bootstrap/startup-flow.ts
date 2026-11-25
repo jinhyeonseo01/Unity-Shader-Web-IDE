@@ -18,7 +18,6 @@ export type BootstrapStartupFlowDeps = {
   workbenchController: WorkbenchController;
   highlightController: HighlightPreprocessController;
   editorDocumentController: EditorDocumentController;
-  initializeWorkers: () => Promise<void>;
   refreshTopbarCounter: () => void;
   rebuildIncludeGraph: () => void;
   configureEmptyProjectState: () => Promise<void>;
@@ -37,7 +36,6 @@ export async function runBootstrapStartupFlow(
     workbenchController,
     highlightController,
     editorDocumentController,
-    initializeWorkers,
     refreshTopbarCounter,
     rebuildIncludeGraph,
     configureEmptyProjectState,
@@ -48,8 +46,6 @@ export async function runBootstrapStartupFlow(
     text,
   } = deps;
 
-  await initializeWorkers();
-  traceRuntime("bootstrap", "workers-ready");
   refreshTopbarCounter();
 
   let preferredDeepLinkFileId = routing.deepLink.fileId;
@@ -134,8 +130,6 @@ export async function runBootstrapStartupFlow(
     sourceCount: state.includeTargetsBySource.size,
   });
 
-  highlightController.registerWorkerListeners();
-  traceRuntime("bootstrap", "worker-listeners-registered");
 
   await configureEmptyProjectState();
   await registerRuntime();

@@ -11,7 +11,6 @@ import type {
 import type { UnityLanguageCatalog } from "./language/catalog";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
-import { isLsRequestCancelledError } from "./ls/client";
 import {
   type ViewerV2SymbolLoadProgress,
 } from "./symbol-index-loader";
@@ -99,7 +98,6 @@ import {
   createProjectSymbolHydrationController,
 } from "./bootstrap/project-symbol-hydration-controller";
 import { bumpProjectConfigEpochWithTrace, type ProjectConfigEpochReason } from "./bootstrap/project-config-epoch";
-import { createWorkerClients, initializeWorkerClients } from "./bootstrap/worker-clients";
 import { getLiveModelForFile, getTrackedModelVersionEntries } from "./bootstrap/model-registry";
 import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
 const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
@@ -355,10 +353,6 @@ function rebuildAllVirtualIncludeEdges(state: RuntimeState): void {
 async function syncIncludeGraphToWorker(state: RuntimeState): Promise<void> {
   const includeGraph = composeIncludeGraph(state);
   state.includeTargetsBySource = buildIncludeTargetsMap(includeGraph);
-  await Promise.all([
-    state.lsClient.request("setIncludeGraph", { includeGraph }),
-    state.preciseAnalysisClient.request("setIncludeGraph", { includeGraph }),
-  ]);
   for (const [fileId, version] of getTrackedModelVersionEntries(state)) {
     markPreciseAnalysisState(
       state,
@@ -543,24 +537,6 @@ function decodeFileIdDatasetValue(value: string): string {
   }
 }
 
-function toProjectFileDescriptors(state: RuntimeState): Array<{
-  fileId: string;
-  language: "hlsl" | "shaderlab";
-  lineCount: number;
-}> {
-  const staticFiles = state.manifest.files.map((file) => ({
-    fileId: file.fileId,
-    language: file.language,
-    lineCount: file.lineCount,
-  }));
-  const virtualFiles = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => ({
-    fileId: file.fileId,
-    language: file.language,
-    lineCount: Math.max(1, String(file.source || "").split(/\r?\n/).length),
-  }));
-  return [...staticFiles, ...virtualFiles];
-}
-
 async function configureProjectState(
   state: RuntimeState,
   catalog: UnityLanguageCatalog,
@@ -572,8 +548,6 @@ async function configureProjectState(
   reason: ProjectConfigEpochReason,
   projectSnapshotId: string | null = null,
 ): Promise<void> {
-  // Snapshot-replace project index in worker.
-  // Keep a monotonic epoch so stale semantic-token responses are discarded after hydration/reconfigure.
   state.projectConfigInFlight = true;
   state.semanticWorkerConfigInFlight = true;
   bumpProjectConfigEpochWithTrace(state, "begin", reason, {
@@ -582,31 +556,16 @@ async function configureProjectState(
     bindingCount: payload.bindings.length,
     projectSnapshotId,
   });
-  try {
-    const request = {
-      schemaVersion: "4.0" as const,
-      projectSnapshotId,
-      catalog,
-      files: toProjectFileDescriptors(state),
-      domains: payload.domains,
-      types: payload.types,
-      bindings: payload.bindings,
-      includeGraph: composeIncludeGraph(state),
-    };
-    await Promise.all([
-      state.lsClient.request("configureProject", request),
-      state.preciseAnalysisClient.request("configureProject", request),
-    ]);
-  } finally {
-    state.projectConfigInFlight = false;
-    state.semanticWorkerConfigInFlight = false;
-    bumpProjectConfigEpochWithTrace(state, "end", reason, {
-      domainCount: Object.keys(payload.domains).length,
-      typeCount: payload.types.length,
-      bindingCount: payload.bindings.length,
-      projectSnapshotId,
-    });
-  }
+  // The v2 workers that took this project index are gone (V3b-2d removes
+  // the v2 symbol path that still builds it).
+  state.projectConfigInFlight = false;
+  state.semanticWorkerConfigInFlight = false;
+  bumpProjectConfigEpochWithTrace(state, "end", reason, {
+    domainCount: Object.keys(payload.domains).length,
+    typeCount: payload.types.length,
+    bindingCount: payload.bindings.length,
+    projectSnapshotId,
+  });
 }
 
 function syncProjectSymbolUiState(state: RuntimeState): void {
@@ -696,7 +655,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     selectionHighlight: embedSurface !== "code",
   });
 
-  const workerClients = createWorkerClients();
   const state = createRuntimeState({
     root,
     monaco,
@@ -713,8 +671,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     manifest,
     catalog,
     layout,
-    lsClient: workerClients.lsClient,
-    preciseAnalysisClient: workerClients.preciseAnalysisClient,
     routePageId: routing.routePageId,
     storedHighlightMacroSettings: settings.storedHighlightMacroSettings,
     storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings,
@@ -763,12 +719,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     text,
     setStatus,
     flushPendingDocumentUpdate: (_state, fileId) => requireMountedEditorDocumentController().flushPendingDocumentUpdate(fileId),
-    captureLiveModelSnapshot: (_state, fileId) => requireMountedModelLifecycleController().captureLiveModelSnapshot(fileId),
-    captureStaticDocumentSnapshot: (_state, fileId) => documentSourceController.captureStaticDocumentSnapshot(fileId),
     loadFilePayload: (_state, fileId) => documentSourceController.loadFilePayload(fileId),
-    syncDocumentToWorkerTarget: (_state, target, fileId, options) =>
-      requireMountedEditorDocumentController().syncDocumentToWorkerTarget(target, fileId, options),
-    applyDiagnosticsForFile: (_state, fileId) => requireMountedEditorDocumentController().applyDiagnosticsForFile(fileId),
     refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
     registerShaderV2Languages,
     triggerFileDownload,
@@ -781,8 +732,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
     clearRecentHistory: () => requireMountedWorkbenchController().clearRecentHistory(),
     resetWorkspaceData: () => requireMountedWorkbenchController().resetWorkspaceData(),
-    resolvePreprocessSnapshotVerifyDebugEnabled,
-    isLsRequestCancelledError,
   });
   traceRuntime("bootstrap", "controller-created", {
     controller: "highlight-preprocess",
@@ -846,8 +795,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   modelLifecycleController = createModelLifecycleController(state, {
     setStatus,
     documentSource: documentSourceController,
-    syncDocumentToWorkerTarget: (target, fileId, options) =>
-      requireMountedEditorDocumentController().syncDocumentToWorkerTarget(target, fileId, options),
     syncIncludeGraphToWorker,
     rebuildVirtualIncludeEdgesForFile,
     onLiveModelContentChanged: (fileId, version) =>
@@ -859,7 +806,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   editorDocumentController = createEditorDocumentController(state, {
     text,
     setStatus,
-    documentSource: documentSourceController,
     modelLifecycle: modelLifecycleController,
     syncIncludeGraphToWorker,
     rebuildVirtualIncludeEdgesForFile,
@@ -911,10 +857,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     workbenchController,
     highlightController,
     editorDocumentController,
-    initializeWorkers: () => initializeWorkerClients(state, {
-      enabledMacros: getEnabledHighlightMacroList(state),
-      verifyPersistedPreciseSnapshots: resolvePreprocessSnapshotVerifyDebugEnabled(),
-    }),
     refreshTopbarCounter: () => {
       void refreshTopbarCounter(state.layout.topbarCounterEl);
     },

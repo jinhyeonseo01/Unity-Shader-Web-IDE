@@ -41,7 +41,6 @@ import {
 import { createPreprocessPresentationController } from "./preprocess-presentation-controller";
 import { getLiveModelForFile } from "./model-registry";
 import { keywordContext } from "./index-v5-bridge";
-import { syncPreprocessSnapshotCacheDebugModeToWorkers } from "./worker-clients";
 import type {
   HighlightAnalysisBusyUiOptions,
   HighlightPreprocessAnalysisDeps,
@@ -88,7 +87,6 @@ export function createPreprocessAnalysisController(
   deps: HighlightPreprocessAnalysisDeps,
 ): {
   runWithBusyUi: <T>(task: () => Promise<T>, options?: HighlightAnalysisBusyUiOptions) => Promise<T>;
-  registerWorkerListeners: () => void;
   refreshHighlightMacroContextCatalog: () => Promise<void>;
   handleActiveFileChanged: (
     fileId: string,
@@ -472,17 +470,6 @@ export function createPreprocessAnalysisController(
     deps.syncUi();
     try {
       await runWithBusyUi(async () => {
-        await syncPreprocessSnapshotCacheDebugModeToWorkers(state, {
-          verifyPersistedPreciseSnapshots: deps.resolvePreprocessSnapshotVerifyDebugEnabled(),
-        });
-        await Promise.all([
-          state.lsClient.request("clearHighlightAnalysisCaches", {
-            clearPersistedSnapshots: false,
-          }),
-          state.preciseAnalysisClient.request("clearHighlightAnalysisCaches", {
-            clearPersistedSnapshots: false,
-          }),
-        ]);
         resetTransientHighlightAnalysisState();
       }, {
         popupMode: "immediate",
@@ -515,14 +502,6 @@ export function createPreprocessAnalysisController(
 
   async function clearHighlightAnalysisCachesFromUi(): Promise<void> {
     try {
-      await Promise.all([
-        state.lsClient.request("clearHighlightAnalysisCaches", {
-          clearPersistedSnapshots: true,
-        }),
-        state.preciseAnalysisClient.request("clearHighlightAnalysisCaches", {
-          clearPersistedSnapshots: true,
-        }),
-      ]);
       resetTransientHighlightAnalysisState();
       deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.cleared"));
       deps.syncUi();
@@ -598,14 +577,6 @@ export function createPreprocessAnalysisController(
     await invalidateAnalysisBridgeOwnerFile(normalizedFileId, PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
   }
 
-  function registerWorkerListeners(): void {
-    traceRuntime("highlight", "register-worker-listeners");
-    state.lsClient.onDiagnostics((fileId, diagnostics) => {
-      state.diagnosticsByFileId.set(fileId, diagnostics);
-      deps.applyDiagnosticsForFile(state, fileId);
-    });
-  }
-
   async function handleActiveFileChanged(
     fileId: string,
     options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
@@ -665,7 +636,6 @@ export function createPreprocessAnalysisController(
 
   return {
     runWithBusyUi,
-    registerWorkerListeners,
     refreshHighlightMacroContextCatalog: refreshHighlightMacroContextCatalog,
     handleActiveFileChanged,
     handleDocumentUpdated,

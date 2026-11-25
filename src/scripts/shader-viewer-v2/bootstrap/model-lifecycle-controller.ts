@@ -1,4 +1,4 @@
-import type { LSDocumentSnapshot } from "../ls/protocol";
+import type { ViewerV2DocumentSnapshot } from "../types";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import {
   normalizeTabCursor,
@@ -19,22 +19,10 @@ import {
   toModelUri,
   trackModelForFile,
 } from "./model-registry";
-import type { WorkerDocumentSyncTarget } from "./editor-document-controller";
-
-type SyncDocumentToWorkerTargetFn = (
-  target: WorkerDocumentSyncTarget,
-  fileId: string,
-  options?: {
-    snapshot?: LSDocumentSnapshot | null;
-    analysisMode?: "current" | "fast";
-    force?: boolean;
-  },
-) => Promise<void>;
 
 export type ModelLifecycleControllerDeps = {
   setStatus: (state: RuntimeState, text: string) => void;
   documentSource: Pick<DocumentSourceController, "loadFilePayload">;
-  syncDocumentToWorkerTarget: SyncDocumentToWorkerTargetFn;
   syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
   rebuildVirtualIncludeEdgesForFile: (state: RuntimeState, fileId: string) => void;
   onLiveModelContentChanged: (fileId: string, version: number) => void;
@@ -42,7 +30,7 @@ export type ModelLifecycleControllerDeps = {
 
 export type ModelLifecycleController = {
   ensureModel: (fileId: string) => Promise<any>;
-  captureLiveModelSnapshot: (fileId: string) => Promise<LSDocumentSnapshot>;
+  captureLiveModelSnapshot: (fileId: string) => Promise<ViewerV2DocumentSnapshot>;
   registerEditorModelListeners: () => void;
 };
 
@@ -75,7 +63,7 @@ export function createModelLifecycleController(
 ): ModelLifecycleController {
   let listenersRegistered = false;
 
-  async function captureLiveModelSnapshot(fileId: string): Promise<LSDocumentSnapshot> {
+  async function captureLiveModelSnapshot(fileId: string): Promise<ViewerV2DocumentSnapshot> {
     const model = getLiveModelForFile(state, fileId);
     if (!model) {
       throw new Error(`No live model for fileId: ${fileId}`);
@@ -108,34 +96,10 @@ export function createModelLifecycleController(
     const uri = toModelUri(state.monaco, fileId);
     const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(source, entry.language, uri);
     trackModelForFile(state, fileId, model);
-    const snapshot = await captureLiveModelSnapshot(fileId);
-    // The model must not wait for the legacy v2 worker: navigation, hover,
-    // tokens and inactive ranges come from the new core first, and the v2
-    // worker can stall on some large headers (e.g. Core's Common.hlsl), which
-    // used to leave the editor on an empty model. Messages to the worker stay
-    // ordered, so requests sent later still see this document.
-    void deps.syncDocumentToWorkerTarget(
-      {
-        client: state.lsClient,
-        indexedFileIds: state.indexedWorkerDocsByFileId,
-      },
+    markPreciseAnalysisState(state, fileId, "fast-ready", null, getTrackedModelVersion(state, fileId));
+    traceRuntime("document", "ensure-model-ready", {
       fileId,
-      {
-        snapshot,
-        analysisMode: "fast",
-        force: true,
-      },
-    ).then(() => {
-      markPreciseAnalysisState(state, fileId, "fast-ready", null, getTrackedModelVersion(state, fileId));
-      traceRuntime("document", "ensure-model-ready", {
-        fileId,
-        version: getTrackedModelVersion(state, fileId),
-      });
-    }, (error: unknown) => {
-      traceRuntime("document", "ensure-model-worker-sync-failed", {
-        fileId,
-        error: error instanceof Error ? error.message : String(error),
-      });
+      version: getTrackedModelVersion(state, fileId),
     });
     return model;
   }

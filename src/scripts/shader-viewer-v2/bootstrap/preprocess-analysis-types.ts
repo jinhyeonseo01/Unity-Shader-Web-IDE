@@ -1,4 +1,3 @@
-import type { LSDocumentSnapshot } from "../ls/protocol";
 import type { ViewerV2InactiveBranchRanges } from "../types";
 import type {
   ViewerV2AnalysisContextOverlay,
@@ -33,32 +32,13 @@ export type HighlightPreprocessAnalysisDeps = {
   text: HighlightTextFn;
   setStatus: (state: RuntimeState, text: string) => void;
   flushPendingDocumentUpdate: (state: RuntimeState, fileId: string) => Promise<void>;
-  captureLiveModelSnapshot: (state: RuntimeState, fileId: string) => Promise<LSDocumentSnapshot>;
-  captureStaticDocumentSnapshot: (state: RuntimeState, fileId: string) => Promise<LSDocumentSnapshot>;
   loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
-  syncDocumentToWorkerTarget: (
-    state: RuntimeState,
-    target: {
-      client: RuntimeState["lsClient"];
-      indexedFileIds: Set<string>;
-      syncedVersionByFileId?: Map<string, number>;
-    },
-    fileId: string,
-    options?: {
-      snapshot?: LSDocumentSnapshot;
-      analysisMode?: "current" | "fast";
-      force?: boolean;
-    },
-  ) => Promise<void>;
-  applyDiagnosticsForFile: (state: RuntimeState, fileId: string) => void;
   refreshSemanticTokensForActiveModel: (state: RuntimeState) => void;
   registerShaderV2Languages: (
     monaco: RuntimeState["monaco"],
     catalog: RuntimeState["catalog"],
     options: { dimInactiveSemanticTokens: boolean },
   ) => void;
-  resolvePreprocessSnapshotVerifyDebugEnabled: () => boolean;
-  isLsRequestCancelledError: (error: unknown) => boolean;
   syncUi: () => void;
 };
 

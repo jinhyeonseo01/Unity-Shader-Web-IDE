@@ -152,7 +152,6 @@ async function main() {
         throw new Error("loadFilePayload should not be used in lifecycle repair snapshot test");
       },
     },
-    syncDocumentToWorkerTarget: async () => {},
     syncIncludeGraphToWorker: async () => {},
     rebuildVirtualIncludeEdgesForFile: () => {},
     onLiveModelContentChanged: () => {},

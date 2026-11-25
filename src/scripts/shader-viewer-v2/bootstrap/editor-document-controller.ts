@@ -1,4 +1,3 @@
-import type { LSDocumentSnapshot } from "../ls/protocol";
 import { indexOutline, isIndexedPackageFile, isWorkspaceAnalyzableFile, workspaceDiagnostics, workspaceOutline } from "./index-v5-bridge";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import { renderOutlinePanel } from "../ui/outline-panel";
@@ -32,16 +31,9 @@ type TextFn = (
   params?: Record<string, string | number>,
 ) => string;
 
-export type WorkerDocumentSyncTarget = {
-  client: RuntimeState["lsClient"];
-  indexedFileIds: Set<string>;
-  syncedVersionByFileId?: Map<string, number>;
-};
-
 export type EditorDocumentControllerDeps = {
   text: TextFn;
   setStatus: (state: RuntimeState, text: string) => void;
-  documentSource: Pick<DocumentSourceController, "captureStaticDocumentSnapshot">;
   modelLifecycle: Pick<ModelLifecycleController, "ensureModel" | "captureLiveModelSnapshot">;
   syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
   rebuildVirtualIncludeEdgesForFile: (state: RuntimeState, fileId: string) => void;
@@ -63,15 +55,6 @@ export type EditorDocumentControllerDeps = {
 };
 
 export type EditorDocumentController = {
-  syncDocumentToWorkerTarget: (
-    target: WorkerDocumentSyncTarget,
-    fileId: string,
-    options?: {
-      snapshot?: LSDocumentSnapshot | null;
-      analysisMode?: "current" | "fast";
-      force?: boolean;
-    },
-  ) => Promise<void>;
   flushPendingDocumentUpdate: (fileId: string) => Promise<void>;
   handleLiveModelContentChanged: (fileId: string, version: number) => void;
   applyDiagnosticsForFile: (fileId: string) => void;
@@ -137,44 +120,6 @@ export function createEditorDocumentController(
   state: RuntimeState,
   deps: EditorDocumentControllerDeps,
 ): EditorDocumentController {
-  async function syncDocumentToWorkerTarget(
-    target: WorkerDocumentSyncTarget,
-    fileId: string,
-    options?: {
-      snapshot?: LSDocumentSnapshot | null;
-      analysisMode?: "current" | "fast";
-      force?: boolean;
-    },
-  ): Promise<void> {
-    const entry = state.documentState.filesById.get(fileId);
-    if (!entry) {
-      return;
-    }
-    const hasModel = !!getLiveModelForFile(state, fileId);
-    const snapshot = options?.snapshot ?? (hasModel
-      ? await deps.modelLifecycle.captureLiveModelSnapshot(fileId)
-      : await deps.documentSource.captureStaticDocumentSnapshot(fileId));
-    const syncedVersion = target.syncedVersionByFileId?.get(fileId) || 0;
-    const isIndexed = target.indexedFileIds.has(fileId);
-    if (!options?.force) {
-      if (!hasModel && isIndexed && !target.syncedVersionByFileId) {
-        return;
-      }
-      if (isIndexed && target.syncedVersionByFileId && syncedVersion >= snapshot.version) {
-        return;
-      }
-    }
-    await target.client.request(isIndexed ? "updateDocument" : "openDocument", {
-      fileId,
-      language: entry.language,
-      source: snapshot.source,
-      version: snapshot.version,
-      analysisMode: options?.analysisMode || "fast",
-    });
-    target.indexedFileIds.add(fileId);
-    target.syncedVersionByFileId?.set(fileId, snapshot.version);
-  }
-
   async function sendDocumentUpdate(fileId: string): Promise<void> {
     traceRuntime("document", "update-send-start", {
       fileId,
@@ -199,33 +144,6 @@ export function createEditorDocumentController(
         deps.rebuildVirtualIncludeEdgesForFile(state, fileId);
         await deps.syncIncludeGraphToWorker(state);
       }
-      await Promise.all([
-        syncDocumentToWorkerTarget(
-          {
-            client: state.lsClient,
-            indexedFileIds: state.indexedWorkerDocsByFileId,
-          },
-          fileId,
-          {
-            snapshot,
-            analysisMode: "fast",
-            force: true,
-          },
-        ),
-        syncDocumentToWorkerTarget(
-          {
-            client: state.preciseAnalysisClient,
-            indexedFileIds: state.preciseAnalysisIndexedDocsByFileId,
-            syncedVersionByFileId: state.preciseAnalysisDocVersionByFileId,
-          },
-          fileId,
-          {
-            snapshot,
-            analysisMode: "fast",
-            force: true,
-          },
-        ),
-      ]);
       deps.highlight.handleDocumentUpdated(fileId);
       traceRuntime("document", "update-send-complete", {
         fileId,
@@ -293,29 +211,8 @@ export function createEditorDocumentController(
     }
     // Package files (Unity's own sources, Index v5): no semantic diagnostics.
     // Analyzed without their includer they only yield false "not defined"
-    // reports (v2), and the index keeps no per-file diagnostics.
-    if (isIndexedPackageFile(fileId)) {
-      state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
-      return;
-    }
-    const diagnostics = state.diagnosticsByFileId.get(fileId) || [];
-    const markers = diagnostics.map((item) => ({
-      severity:
-        item.severity === "error"
-          ? state.monaco.MarkerSeverity.Error
-          : item.severity === "warning"
-            ? state.monaco.MarkerSeverity.Warning
-            : item.severity === "info"
-              ? state.monaco.MarkerSeverity.Info
-              : state.monaco.MarkerSeverity.Hint,
-      code: item.code,
-      message: item.message,
-      startLineNumber: item.range.start.line,
-      startColumn: item.range.start.col,
-      endLineNumber: item.range.end.line,
-      endColumn: item.range.end.col,
-    }));
-    state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", markers);
+    // reports, and the index keeps no per-file diagnostics.
+    state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
   }
 
   function applyAllKnownDiagnostics(): void {
@@ -589,14 +486,14 @@ export function createEditorDocumentController(
     state.currentNav = normalizeNavEntry(fileId, focused.line, focused.col);
 
     // Outline from the new core: the analysis worker for workspace files,
-    // Index v5 for package files (.shader: SubShader/Pass plus declarations);
-    // v2 only when neither answers. Rendered when it arrives so a slow source
+    // Index v5 for package files (.shader: SubShader/Pass plus declarations).
+    // Rendered when it arrives so a slow source
     // never holds up the tab, diagnostics and inactive ranges.
     state.layout.outlineListEl.innerHTML = "";
     const coreOutline = isWorkspaceAnalyzableFile(fileId)
       ? workspaceOutline(fileId, model.getValue())
       : indexOutline(fileId);
-    void coreOutline.then((outline) => outline ?? state.lsClient.request("getDocumentSymbols", { fileId })).then((outline: any) => {
+    void coreOutline.then((outline) => outline ?? []).then((outline: any) => {
       if (state.documentState.currentFileId !== fileId) return;
       renderOutlinePanel({
         outline,
@@ -632,7 +529,6 @@ export function createEditorDocumentController(
   }
 
   return {
-    syncDocumentToWorkerTarget,
     flushPendingDocumentUpdate,
     handleLiveModelContentChanged,
     applyDiagnosticsForFile,

@@ -1,5 +1,5 @@
 import type { ViewerV2FilePayload } from "../types";
-import type { LSDocumentSnapshot } from "../ls/protocol";
+import type { ViewerV2DocumentSnapshot } from "../types";
 import {
   getVirtualFileById,
   isVirtualFileId,
@@ -14,7 +14,7 @@ import { parseShaderLabScopeRouter } from "../viewer/shaderlab-router";
 
 export type DocumentSourceController = {
   loadFilePayload: (fileId: string) => Promise<ViewerV2FilePayload>;
-  captureStaticDocumentSnapshot: (fileId: string) => Promise<LSDocumentSnapshot>;
+  captureStaticDocumentSnapshot: (fileId: string) => Promise<ViewerV2DocumentSnapshot>;
 };
 
 function resolveVirtualFilePayloadSource(
@@ -163,7 +163,7 @@ export function createDocumentSourceController(state: RuntimeState): DocumentSou
     return promise;
   }
 
-  async function captureStaticDocumentSnapshot(fileId: string): Promise<LSDocumentSnapshot> {
+  async function captureStaticDocumentSnapshot(fileId: string): Promise<ViewerV2DocumentSnapshot> {
     const payload = await loadFilePayload(fileId);
     const snapshot = {
       source: String(payload.source || ""),
