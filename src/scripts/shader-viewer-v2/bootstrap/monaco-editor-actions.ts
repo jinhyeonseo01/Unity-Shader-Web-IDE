@@ -48,17 +48,6 @@ export function createMonacoEditorActions(
     const runEditorAction = (actionId: string, payload: unknown = null) => {
       state.editor.trigger("keyboard", actionId, payload);
     };
-    const syncCursorToPosition = (position: { lineNumber: number; column: number } | null | undefined): void => {
-      if (!position) return;
-      state.editor.setPosition(position);
-      state.editor.setSelection({
-        startLineNumber: position.lineNumber,
-        startColumn: position.column,
-        endLineNumber: position.lineNumber,
-        endColumn: position.column,
-      });
-      state.editor.focus();
-    };
     const runGoToDefinition = (source: DefinitionNavigationSource) => {
       void deps.strictNavigation.runGoToDefinitionFromEditor(source);
     };
@@ -258,15 +247,12 @@ export function createMonacoEditorActions(
     const slashKeyCode = typeof monaco.KeyCode.US_SLASH === "number" ? monaco.KeyCode.US_SLASH : monaco.KeyCode.Slash;
     if (typeof slashKeyCode === "number") state.editor.addCommand(monaco.KeyMod.CtrlCmd | slashKeyCode, () => runToggleComment());
 
+    // Ctrl/Cmd+click: go to definition. Right-click (focus, cursor, keeping a
+    // selection the click is inside) is Monaco's own context-menu handling.
     state.editor.onMouseDown((event: any) => {
       const browserEvent = event.event?.browserEvent as MouseEvent | undefined;
       const position = event.target?.position;
       const targetType = event.target?.type;
-      const isCodeTarget = targetType === monaco.editor.MouseTargetType.CONTENT_TEXT || targetType === monaco.editor.MouseTargetType.CONTENT_EMPTY;
-      if (browserEvent?.button === 2 && isCodeTarget) {
-        syncCursorToPosition(position);
-        return;
-      }
       if (targetType !== monaco.editor.MouseTargetType.CONTENT_TEXT) return;
       const hasModifier = !!browserEvent && (browserEvent.ctrlKey || browserEvent.metaKey);
       if (!hasModifier || !position) return;
@@ -274,10 +260,6 @@ export function createMonacoEditorActions(
       browserEvent.stopPropagation();
       state.editor.setPosition(position);
       runGoToDefinition("editor-mouse-modifier");
-    });
-
-    state.editor.onContextMenu((event: any) => {
-      syncCursorToPosition(event.target?.position);
     });
 
     window.addEventListener("keydown", (event) => {
