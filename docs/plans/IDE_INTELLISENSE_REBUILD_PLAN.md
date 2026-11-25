@@ -725,7 +725,7 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - 파일 단위 샤드, 정렬된 occurrence 표, 이름 검색 청크(§3.8 ⑥)
 - **완료 기준**: 생성 2회 실행 시 출력 바이트가 동일하다(결정성). 중복 심볼 0. `branchState: unknown`에 해당하는 심볼 0(모든 심볼에 `profileMask` 존재). manifest 파일 수 = 실제 셰이더 파일 수(294/294). 생성기 전체 실행 ≤ 5분
 
-### Phase 5. 워커와 Monaco 어댑터 전환 (4~5일) — 진행 중: 시맨틱 토큰 재설계(ST, §3.11)와 마무리 점검 남음
+### Phase 5. 워커와 Monaco 어댑터 전환 (4~5일) — 완료(시맨틱 토큰 재설계 ST, v2 삭제, 마무리 점검 포함)
 - 새 워커 `worker/analysis-v5-worker.ts`: 문서 버전 관리, unit 캐시(LRU), 패키지 인덱스 지연 로드, 섀도잉(D6), 취소
 - 새 프로토콜(LSP 유사 메서드명, 모든 요청에 `version` 포함)
 - Monaco 어댑터: provider 등록, semantic token legend, 비활성 범위 decoration, 프로파일 변경 이벤트
@@ -1020,7 +1020,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
           - `Lit.shader`(전체 패스) 새 키워드 조합 전환 462ms
           - 미달: `Lit.shader` 첫 뷰 806ms(목표 500ms). 워커 첫 패키지 적재가 포함된 값이다. §3.11.9 선택 개선으로 남긴다
         - 정리: 추적 필드 `source`가 추적기의 예약 이름이라 길이로 바뀌어 기록되던 것을 `viewSource`로 고쳤다
-- [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제와 ST 뒤
+- [x] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제와 ST 뒤
+    - 쓰이지 않는 코드(`tsc --noUnusedLocals`로 찾음): 코어 `predefinedFile`·`floatOf`·`scalarOfFirst`·`scanShaderStructure`의 `text`, 뷰어의 남은 import·도우미(`bumpHighlightAnalysisProgressCount`, `resetTransientHighlightAnalysisState`, `requireMountedModelLifecycleController`, `ViewerV2Diagnostic` 타입), 로딩 팝업 프리셋 `precise-navigation`과 CSS
+    - 이름 정리: `syncIncludeGraphToWorker` → `refreshIncludeTargets`(워커로 보내지 않고 include 대상 맵만 만든다, 동기 함수)
+    - Index 페이지 심볼 상태: v2 카운터(`projectChunkCount`·`projectReferenceCount`)와 실패 종류(`servedTreeMismatch`) 상태·문구 4개 언어를 지우고 Index v5 기준 문구로 바꿨다
+    - 확인: `tsc --noUnusedLocals`에서 뷰어·코어 경고 0, `test:core` 54/54, `check:runtime`, `check:site`, `check:oracle`, `astro check` 0 errors. 브라우저: 기준선, 워크스페이스 편집·진단, Index 페이지 문구
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
 - [x] 키워드 토글을 새 코어로(§3.9 2, 2026-11-25): 선택한 키워드를 모든 워커 요청에 실어 보낸다
@@ -1176,10 +1180,10 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-25 갱신, ST2 커밋 뒤 §3.11 개정 시점)
+### 다음 작업 (인수인계, 2026-11-26 갱신, Phase 5 완료 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
-  - Phase 5: 기능 전환과 v2 삭제(V1~V4) 완료. 남은 v2 코드였던 정확도 향상 모드는 ST5c에서 지웠다
+  - Phase 5: 완료. 기능 전환, v2 삭제(V1~V4, V3c), 시맨틱 토큰 재설계(ST0~ST7), 마무리 점검
     - 뷰어는 v2 워커·v2 데이터 없이 동작한다(페이지 로드 때 v2 요청 0건)
     - 시맨틱 토큰 재설계(ST, §3.11): ST0 설계, ST1 코어 파일 뷰·`check:file-view`, ST2 워커 `fileView`, ST3 `FileViewController`, ST4 프로파일(키워드 + 호스트)·위치 질의 경로 통일 완료. 시맨틱 토큰이 선택 키워드를 따르지 않던 버그(S1)는 ST3에서 고쳤다
     - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
@@ -1187,10 +1191,9 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9·B5·D1이 남았다
 - 다음 순서
-  1. ST5~ST7(§9 Phase 5 "ST")
-  2. Phase 5 마무리 점검(리팩터링·정리·규약, 별도 커밋)
-  3. Phase 7 남은 항목
-  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
+  1. 점검 A9 재확인(키워드 토글과 워크스페이스 비활성 표시, ST4·ST5로 가능해졌다)
+  2. Phase 7 남은 항목
+  3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
 - ST 착수 메모
   - 지금 경로(ST2 뒤)
     - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`(`encodeSemanticTokens`·`tokenTypeFor`)
@@ -1201,10 +1204,6 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - 재분석 비용 측정법: 브라우저에서 `performance.getEntriesByType('resource')`로 `analysis-v5-worker` URL을 찾아 새 Worker를 만들고 `{id, method: "fileView", fileId, keywords}`를 보내 시간을 잰다
   - 줄별 대조 방법: `monaco.editor.getEditors()[0].getModel()`에서 `tokenization.getLineTokens(n).getForeground(i)`(시맨틱 색이 섞인 결과)와 `inlineClassName === "shader-viewer-v2-inactive-branch-range"` 장식을 줄마다 비교한다
   - 브라우저 확인은 `astro preview`(포트 4323, `dist`를 서빙)라서 코드를 바꾸면 `npx astro build` 뒤에 새로 고친다
-- Phase 5 마무리 점검 메모(ST 뒤 별도 커밋)
-  - Index 페이지 심볼 상태 UI(`workbench-pages-surface.ts` 170·520줄 근처)가 v2 카운터(`projectChunkCount`·`projectReferenceCount`·`projectSymbolLastFailureKind`의 `servedTreeMismatch`)를 아직 읽는다. Index v5 기준 문구로 줄인다
-  - 쓰이지 않는 것 후보: `shared/callable-ranking-core.d.ts`(import 없음), 상태 필드 `baseIncludeGraph`·`quickStartGroups`(한 번만 참조), `preprocess-analysis-types.ts`의 `buildFastInteractiveMeta` 등 v2 상호작용 메타 도우미, `InactiveBranchRangeRefreshFn`·`InactiveBranchRangesRequestFn`(ST3 뒤 남으면)
-  - v2 삭제와 ST에서 지운 줄 수가 크므로, `pnpm check:site`·`pnpm test:core`·`pnpm check:oracle`을 한 번 돌린다
 - 작업 규칙과 주의
   - 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
   - 새 기능은 파일 뷰 항목이나 `route()`를 거치는 질의로만 넣는다(§3.11.2 P6)

@@ -9,7 +9,6 @@ export type ViewerSymbolSnapshot = {
 export type ViewerV2LoadingPopupPresetId =
   | "project-symbols"
   | "preprocess-analysis"
-  | "precise-navigation"
   | "legacy-default";
 
 export type ViewerV2LoadingPopupOwner = Extract<

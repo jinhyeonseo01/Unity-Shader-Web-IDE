@@ -33,7 +33,6 @@ export async function runBootstrapStartupFlow(
   const {
     routing,
     workbenchController,
-    highlightController,
     editorDocumentController,
     refreshTopbarCounter,
     rebuildIncludeGraph,

@@ -17,7 +17,6 @@ import {
   type RuntimeState,
   type ViewerV2NavigationEntry,
 } from "./runtime-state";
-import type { DocumentSourceController } from "./document-source-controller";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import {
   getLiveModelForFile,
@@ -35,7 +34,7 @@ export type EditorDocumentControllerDeps = {
   text: TextFn;
   setStatus: (state: RuntimeState, text: string) => void;
   modelLifecycle: Pick<ModelLifecycleController, "ensureModel" | "captureLiveModelSnapshot">;
-  syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
+  refreshIncludeTargets: (state: RuntimeState) => void;
   rebuildVirtualIncludeEdgesForFile: (state: RuntimeState, fileId: string) => void;
   applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
   highlight: {
@@ -142,7 +141,7 @@ export function createEditorDocumentController(
         updateVirtualFileSource(state.virtualWorkspace, fileId, source);
         persistVirtualWorkspaceState(state.virtualWorkspace);
         deps.rebuildVirtualIncludeEdgesForFile(state, fileId);
-        await deps.syncIncludeGraphToWorker(state);
+        deps.refreshIncludeTargets(state);
       }
       deps.highlight.handleDocumentUpdated(fileId);
       traceRuntime("document", "update-send-complete", {

@@ -152,7 +152,7 @@ async function main() {
         throw new Error("loadFilePayload should not be used in lifecycle repair snapshot test");
       },
     },
-    syncIncludeGraphToWorker: async () => {},
+    refreshIncludeTargets: () => {},
     rebuildVirtualIncludeEdgesForFile: () => {},
     onLiveModelContentChanged: () => {},
   });

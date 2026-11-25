@@ -148,7 +148,6 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
   };
   const guardedFiles = new Map<string, string>(); // fileId -> guard macro
   const pragmaOnceFiles = new Set<string>();
-  const predefinedFile = new SourceFile(PREDEFINED_FILE, "");
 
   const synthFiles = new Map<string, SourceFile>();
   const lexText = (text: string, fileId: string): Token[] => {

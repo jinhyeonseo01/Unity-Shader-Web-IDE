@@ -352,15 +352,6 @@ export type ViewerV2AnalysisContextOverlay = {
   extraMacros?: string[];
 };
 
-export type ViewerV2DiagnosticSeverity = "error" | "warning" | "info" | "hint";
-
-export type ViewerV2Diagnostic = {
-  code: string;
-  message: string;
-  severity: ViewerV2DiagnosticSeverity;
-  range: Range;
-};
-
 export type ViewerV2SemanticToken = {
   line: number;
   startCol: number;

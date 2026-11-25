@@ -22,7 +22,7 @@ import {
 export type ModelLifecycleControllerDeps = {
   setStatus: (state: RuntimeState, text: string) => void;
   documentSource: Pick<DocumentSourceController, "loadFilePayload">;
-  syncIncludeGraphToWorker: (state: RuntimeState) => Promise<void>;
+  refreshIncludeTargets: (state: RuntimeState) => void;
   rebuildVirtualIncludeEdgesForFile: (state: RuntimeState, fileId: string) => void;
   onLiveModelContentChanged: (fileId: string, version: number) => void;
 };

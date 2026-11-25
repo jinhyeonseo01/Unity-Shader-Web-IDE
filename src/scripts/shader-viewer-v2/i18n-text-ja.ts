@@ -103,7 +103,6 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "editor.mode.view": "表示",
   "editor.mode.edit": "編集",
   "status.symbol.loading.text": "シンボルを読み込み中...",
-  "status.symbol.failed.servedTreeMismatch.title": "生成された viewer-v2 シンボルデータが部分的にしか配信されていません。served generated tree が再び整合するまで、クロスファイル IntelliSense は制限されます。",
   "status.symbol.refreshing.text": "シンボルを更新中...",
   "status.symbol.loading.title": "プロジェクトシンボルをバックグラウンドで読み込み中です。完了すると色分けハイライト・Hover・定義移動の精度が向上します。",
   "status.symbol.refreshing.title": "前回のシンボルスナップショットを維持したままプロジェクトシンボルを更新しています。完了すると色分けハイライト・Hover・定義移動の精度も更新されます。",

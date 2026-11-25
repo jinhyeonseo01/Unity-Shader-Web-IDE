@@ -1,6 +1,5 @@
 import type {
   ViewerV2AnalysisContextOverlay,
-  ViewerV2Diagnostic,
   ViewerV2FilePayload,
   ViewerV2Manifest,
 } from "../types";
@@ -26,14 +25,6 @@ import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 import type { ViewerHelpCatalog, ViewerHelpDoc } from "../docs/help-doc-types";
 import type { ViewerV2DocsTocEntry } from "../docs/toc";
 import type { WorkspaceClipboard } from "../workspace/context-menu";
-// Why the project symbol load failed (shown on the Index page).
-export type ViewerV2SymbolLoadFailureKind =
-  | "indexFetch"
-  | "chunkFetch"
-  | "mixedBuild"
-  | "missingChunkEntries"
-  | "invalidPayload"
-  | "servedTreeMismatch";
 import type {
   AnalysisBridgeHostProgramResolution,
   AnalysisBridgeIncludeChain,
@@ -170,11 +161,8 @@ export type RuntimeState = {
   projectSymbolHydrationInFlight: boolean;
   projectSymbolRefreshFailed: boolean;
   projectSymbolLastFailurePhase: "load" | "configure" | null;
-  projectSymbolLastFailureKind: ViewerV2SymbolLoadFailureKind | null;
   projectSymbolLastFailureMessage: string | null;
   projectSymbolCount: number;
-  projectReferenceCount: number;
-  projectChunkCount: number;
   projectIndexEntries: ViewerV2IndexSymbolEntry[];
   projectIndexSource: "v2" | "v5"; // v5 entries are never replaced by v2 hydration
   indexQueryCache: SymbolIndexQueryCache;

@@ -98,7 +98,6 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "editor.mode.view": "查看",
   "editor.mode.edit": "编辑",
   "status.symbol.loading.text": "正在加载符号...",
-  "status.symbol.failed.servedTreeMismatch.title": "生成된 viewer-v2 符号数据仅部分可用。在 served generated tree 重新恢复一致之前，跨文件 IntelliSense 将受限。",
   "status.symbol.refreshing.text": "正在刷新符号...",
   "status.symbol.loading.title": "项目符号正在后台加载。完成后，颜色高亮、Hover 与定义跳转会更准确。",
   "status.symbol.refreshing.title": "正在保留上一版符号快照的同时刷新项目符号。完成后，颜色高亮、Hover 与定义跳转的准确度也会一起更新。",

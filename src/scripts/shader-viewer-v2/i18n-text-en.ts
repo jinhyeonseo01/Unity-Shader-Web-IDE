@@ -213,9 +213,9 @@ export const EN_TEXT = {
   "layout.symbols.summary.loading": "Project symbols are loading in background...",
   "layout.symbols.detail.loading":
     "Language service merges macro/include/type/value domains after chunk hydration.",
-  "layout.symbols.summary.ready": "{symbolCount} symbols, {referenceCount} refs loaded.",
+  "layout.symbols.summary.ready": "{symbolCount} package symbols loaded (Index v5).",
   "layout.symbols.detail.ready":
-    "Chunks loaded: {chunkCount}. Domain indexes are available for completion/definition.",
+    "Package symbols from Index v5 are used for completion and go to definition.",
   "layout.symbols.detail.refreshFailed":
     "Using the previously loaded symbol snapshot. Latest refresh failed; retry is available.",
   "layout.shortcuts.title": "Shortcuts",
@@ -409,7 +409,6 @@ export const EN_TEXT = {
   "status.symbol.refreshing.title": "Refreshing project symbols while keeping the previous snapshot active. Semantic highlighting, hover, and go-to-definition will upgrade when the refresh finishes.",
   "status.symbol.failed.text": "Symbol load failed · IntelliSense limited",
   "status.symbol.failed.title": "Project symbol loading failed. Cross-file IntelliSense is limited.",
-  "status.symbol.failed.servedTreeMismatch.title": "Generated viewer-v2 symbol data is only partially available. Cross-file IntelliSense stays limited until the served generated tree becomes coherent again.",
   "status.symbol.refreshFailed.text": "Symbol refresh failed · Using previous symbols",
   "status.symbol.refreshFailed.title": "The latest project symbol refresh failed. The previous cross-file IntelliSense snapshot is still active.",
   "status.symbol.refreshing": "Refreshing project symbols...",

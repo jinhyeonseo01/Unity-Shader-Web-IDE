@@ -28,7 +28,6 @@ import {
   persistInactiveSemanticDimmingEnabled,
 } from "./settings";
 import { traceRuntime } from "../runtime-trace";
-import { getTrackedModelVersion } from "./model-registry";
 import { createFileViewController } from "./file-view-controller";
 import { getLiveModelForFile } from "./model-registry";
 import { keywordContext } from "./index-v5-bridge";
@@ -108,20 +107,6 @@ export function createPreprocessAnalysisController(
   setHighlightSettingsActiveTab: (tabId: HighlightSettingsTabId) => void;
   setHighlightSettingsMacroActiveTab: (tabId: HighlightSettingsMacroTabId) => void;
 } {
-  function bumpHighlightAnalysisProgressCount(delta = 1): void {
-    if (!state.highlightAnalysisBusy) {
-      return;
-    }
-    const normalizedDelta = Math.max(0, Math.floor(Number(delta) || 0));
-    if (normalizedDelta <= 0) {
-      return;
-    }
-    state.highlightAnalysisPreloadStepCount += normalizedDelta;
-    if (state.highlightAnalysisPopupVisible) {
-      syncHighlightAnalysisLoadingPopup(state, deps);
-    }
-  }
-
   async function runWithBusyUi<T>(
     task: () => Promise<T>,
     options?: HighlightAnalysisBusyUiOptions,
@@ -191,8 +176,7 @@ export function createPreprocessAnalysisController(
     }
   }
 
-  // The v2 precise preparation (task queue, snapshot sync) is gone; the
-  // interactive accuracy gate below always reports ready (new core only).
+  // File views of the current profile (plan §3.11): tokens, dimming and markers together.
   const fileViews = createFileViewController(state);
 
   // Keywords declared by the current file's units (new analysis core).
@@ -325,11 +309,6 @@ export function createPreprocessAnalysisController(
       deps.syncUi();
       throw error;
     }
-  }
-
-  function resetTransientHighlightAnalysisState(): void {
-    state.fileViewByFileId.clear();
-    fileViews.clearAllDecorations();
   }
 
   function setHighlightSettingsActiveTab(tabId: HighlightSettingsTabId): void {

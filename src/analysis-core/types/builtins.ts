@@ -7,10 +7,8 @@ type Rule = (args: Type[]) => Type;
 
 const first: Rule = (a) => a[0] ?? T.unknown;
 const common: Rule = (a) => a.reduce((acc, t) => commonType(acc, t), a[0] ?? T.unknown);
-const floatOf = (t: Type): Type => (isNumeric(t) && !/half|float|double/.test(t.base) ? withBase(t, "float") : t);
 const boolShape: Rule = (a) => (a[0] && isNumeric(a[0]) ? withBase(a[0], "bool") : T.scalar("bool"));
 const uintShape: Rule = (a) => (a[0] && isNumeric(a[0]) ? withBase(a[0], "uint") : T.scalar("uint"));
-const scalarOfFirst: Rule = (a) => { const b = a[0] ? baseOf(a[0]) : null; return b ? T.scalar(b) : T.scalar("float"); };
 const scalarOfCommon: Rule = (a) => { const b = baseOf(common(a)); return b ? T.scalar(b) : T.scalar("float"); };
 
 function mulRule(a: Type[]): Type {

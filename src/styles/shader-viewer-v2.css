@@ -3405,10 +3405,6 @@
     background: #4fc1ff;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card[data-svv2-loading-preset="precise-navigation"]::before {
-    background: var(--svv2-loading-info);
-  }
-
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-card[data-svv2-loading-background="true"] {
     opacity: 0.82;
     box-shadow: 0 12px 22px rgba(0, 0, 0, 0.32);

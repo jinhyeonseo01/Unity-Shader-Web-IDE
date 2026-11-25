@@ -45,7 +45,6 @@ export function createProjectSymbolHydrationController(
     const hadInstalledSymbols = state.projectSymbolsReady;
     state.projectSymbolHydrationInFlight = true;
     state.projectSymbolLastFailurePhase = null;
-    state.projectSymbolLastFailureKind = null;
     state.projectSymbolLastFailureMessage = null;
     state.projectSymbolRefreshFailed = false;
     if (!hadInstalledSymbols) {

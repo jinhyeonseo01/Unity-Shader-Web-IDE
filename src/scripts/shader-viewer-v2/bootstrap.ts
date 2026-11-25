@@ -48,7 +48,6 @@ import {
   storeEditorZoomPercent,
 } from "./bootstrap/settings";
 import {
-  getEnabledHighlightMacroList,
   isEffectiveInactiveBranchRangeDimmingEnabled,
   isEffectiveInactiveSemanticDimmingEnabled,
   rememberSavedCustomHighlightMacros,
@@ -79,7 +78,7 @@ import {
 import {
   createProjectSymbolHydrationController,
 } from "./bootstrap/project-symbol-hydration-controller";
-import { getLiveModelForFile, getTrackedModelVersionEntries } from "./bootstrap/model-registry";
+import { getLiveModelForFile } from "./bootstrap/model-registry";
 import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
 const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
 
@@ -330,7 +329,8 @@ function rebuildAllVirtualIncludeEdges(state: RuntimeState): void {
   }
 }
 
-async function syncIncludeGraphToWorker(state: RuntimeState): Promise<void> {
+// Include targets per source file, from the package graph and the workspace's own includes.
+function refreshIncludeTargets(state: RuntimeState): void {
   const includeGraph = composeIncludeGraph(state);
   state.includeTargetsBySource = buildIncludeTargetsMap(includeGraph);
 }
@@ -636,12 +636,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     }
     return editorDocumentController;
   };
-  const requireMountedModelLifecycleController = (): ModelLifecycleController => {
-    if (!modelLifecycleController) {
-      throw new Error("Model lifecycle controller has not been initialized.");
-    }
-    return modelLifecycleController;
-  };
   const requireMountedWorkbenchController = (): WorkbenchController => {
     if (!workbenchController) {
       throw new Error("Workbench controller has not been initialized.");
@@ -687,7 +681,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     applyAllKnownDiagnostics: () => requireMountedEditorDocumentController().applyAllKnownDiagnostics(),
     refreshWorkspaceIncludeGraph: async (nextState) => {
       rebuildAllVirtualIncludeEdges(nextState);
-      await syncIncludeGraphToWorker(nextState);
+      refreshIncludeTargets(nextState);
     },
     requestProjectSymbolHydration: () => projectSymbolHydrationController
       ? projectSymbolHydrationController.requestProjectSymbolHydration()
@@ -707,7 +701,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   modelLifecycleController = createModelLifecycleController(state, {
     setStatus,
     documentSource: documentSourceController,
-    syncIncludeGraphToWorker,
+    refreshIncludeTargets,
     rebuildVirtualIncludeEdgesForFile,
     onLiveModelContentChanged: (fileId, version) =>
       requireMountedEditorDocumentController().handleLiveModelContentChanged(fileId, version),
@@ -719,7 +713,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     text,
     setStatus,
     modelLifecycle: modelLifecycleController,
-    syncIncludeGraphToWorker,
+    refreshIncludeTargets,
     rebuildVirtualIncludeEdgesForFile,
     applyEditorModeState,
     highlight: {

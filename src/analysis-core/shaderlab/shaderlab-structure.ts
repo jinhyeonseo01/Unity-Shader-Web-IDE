@@ -44,7 +44,6 @@ const CLOSE_RE = /^\s*(ENDHLSL|ENDCG)\b/;
 type Scope = { kind: "shader" | "subshader" | "pass" | "other"; depth: number };
 
 export function scanShaderStructure(file: SourceFile): ShaderStructure {
-  const text = file.text;
   const structure: ShaderStructure = { name: null, includes: [], subShaders: [], fallbacks: [], blocks: [] };
   const scopes: Scope[] = [];
   let depth = 0;
