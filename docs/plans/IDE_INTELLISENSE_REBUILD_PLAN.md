@@ -14,7 +14,7 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 
 ## 0. 결론 요약
 
-> 현재 상태(2026-11-25): 새 분석 코어(`src/analysis-core`)와 Index v5로 전환을 마쳤다. v2 생성기·워커·생성 데이터는 지웠고, 남은 v2 조정 코드(V3b-2)와 Phase 7 일부가 남았다. 진행 상황은 §9를 본다. §0~§1의 진단은 계획 작성 시점(v2 기준)의 기록이다.
+> 현재 상태(2026-11-25): 새 분석 코어(`src/analysis-core`)와 Index v5로 전환을 마쳤다. v2 생성기·워커·생성 데이터·조정 코드는 지웠다. 남은 것은 시맨틱 토큰 재설계(§3.11, ST3~ST7), Phase 5 마무리 점검, Phase 7 일부다. 진행 상황은 §9를 본다. §0~§1의 진단은 계획 작성 시점(v2 기준)의 기록이다.
 
 현재 IDE가 정의 이동·참조·타입 파악을 정확하게 할 수 없는 이유는 개별 버그가 아니라 **기반 설계** 때문이다.
 
@@ -261,6 +261,7 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 | D15 | 파일 전체 결과는 **파일 뷰** 한 묶음으로 (파일, 버전, 프로파일)마다 한 번 만들고 한 번에 적용한다 | S1·S2 제거. 토큰과 흐리기가 어긋날 수 없다 |
 | D16 | **출처는 정확할 때만**: 색인은 기본 프로파일에서만, 나머지는 런타임 분석. 위치 질의도 같은 출처를 쓴다 | S1 제거. 근사로 칠한 화면을 없앤다 |
 | D17 | 투영 규칙과 범례는 **코어 하나**다. 뷰어는 재매핑하지 않는다 | S3·S4 제거 |
+| D18 | **프로파일 = 선택 키워드 + 분석 문맥(호스트 `.shader`·Pass)**, 키는 한 곳(`currentProfile()`)에서 만들고 출처는 한 곳(`route()`)에서 고른다. 새 기능은 파일 뷰의 항목이나 `route()`를 거치는 질의로만 넣는다 | S1·S6·S8 제거. 기능이 늘어도 화면이 한 프로파일로 남는다 |
 
 ### 3.3 새 디렉터리 구성 (안)
 
@@ -329,7 +330,7 @@ Monaco F12 → adapter.definition(uri, version, pos)
 1. **즉시**: Monarch 문법(HLSL, ShaderLab)으로 키워드, 숫자, 문자열, 주석, 전처리 지시문을 칠한다.
 2. **분석 완료 시**: `semanticTokens`(D12)와 `inactiveRanges`를 같은 `unit` 버전에서 한 번에 받아 적용한다. 버전이 다르면 버린다. 이것을 보장하는 구조가 §3.11 파일 뷰다(D15).
 3. 프로파일을 바꾸면 같은 경로로 다시 계산한다. 기존의 epoch, staged commit, background continuation 상태 기계는 폐기한다.
-4. 토큰 범례(목표. 실제 범례는 코어 하나로 둔다, D17·§3.11): `namespace?`, `type`, `struct`, `typeParameter`, `parameter`, `variable`, `property`(필드), `function`, `method`, `macro`, `keyword`, `semantic`(SV_*) + modifier `declaration`, `readonly`(const/uniform), `static`, `defaultLibrary`(builtin), `inactive`.
+4. 토큰 범례(목표. 실제 범례는 코어 `SEMANTIC_LEGEND` 하나다, D17·§3.11. 지금 종류는 `type`·`struct`·`parameter`·`variable`·`property`·`function`·`method`·`macro`): `namespace?`, `type`, `struct`, `typeParameter`, `parameter`, `variable`, `property`(필드), `function`, `method`, `macro`, `keyword`, `semantic`(SV_*) + modifier `declaration`, `readonly`(const/uniform), `static`, `defaultLibrary`(builtin), `inactive`.
 
 ### 3.7 빌드 프로파일 UI
 - 파일 상단 바에 현재 프로파일(활성 키워드 목록)을 표시한다.
@@ -479,9 +480,11 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 - Google Search Console에 등록하고 sitemap을 제출한 뒤 색인 커버리지를 모니터링한다. Bing Webmaster / IndexNow는 선택이다
 - 패키지를 갱신하면 sitemap과 페이지를 재생성한다
 
-### 3.11 시맨틱 토큰 재설계: 파일 뷰 (2026-11-25 추가)
+### 3.11 시맨틱 토큰 재설계: 한 프로파일, 한 출처 선택, 한 파일 뷰 (2026-11-25 추가, 같은 날 개정)
 
-사용자 보고(2026-11-25): `<URP>/Shaders/LitForwardPass.hlsl`에서 같은 `inputData`가 `#if` 안에서는 색이 없고 밖에서는 색이 있다. 원인을 추적하면서 시맨틱 토큰 경로 전체를 점검했다. 이 절은 그 결과와 새 구조다. 작업 단계는 §9 Phase 5 "ST"에 있다.
+사용자 보고(2026-11-25): `<URP>/Shaders/LitForwardPass.hlsl`에서 같은 `inputData`가 `#if` 안에서는 색이 없고 밖에서는 색이 있다. 원인을 추적하면서 시맨틱 토큰 경로와, 같은 결과를 쓰는 다른 기능(흐리기, hover, 정의, 참조, 아웃라인, 진단)까지 점검했다. 이 절은 그 결과와 새 구조다. 작업 단계는 §9 Phase 5 "ST"에 있다.
+
+한 줄 요약: 지금은 기능마다 키워드 상태를 따로 읽고 출처(색인 또는 워커)를 따로 고른다. 그래서 같은 화면에 서로 다른 프로파일의 결과가 섞인다. 새 구조는 **프로파일을 한 값으로 정하고(§3.11.3), 출처 선택을 한 함수에 모으고(`route`), 파일 전체 결과를 한 묶음(파일 뷰)으로 한 번에 적용한다.** 정합성은 검사 스크립트와 고정 기준선으로 지킨다(§3.11.7).
 
 #### 3.11.1 현황 진단 (실측)
 
@@ -489,77 +492,73 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 |---|---|---|---|
 | S1 | 결과마다 프로파일을 고르는 경로가 다르다. 시맨틱 토큰은 색인의 기본 프로파일(키워드 없음)만 읽는다. 비활성 범위·hover·정의는 선택 키워드로 워커가 다시 분석한다. 참조는 색인의 단일 키워드 근사(`rowInProfile`)를 쓴다 | `index-v5-bridge.ts`의 `indexSemanticTokens`(`client.unit(fileId)`, 선택 없음), `packageInactiveRanges`, `indexHover`·`indexDefinition`의 `hasSelectedKeywords()` 분기 | `LitForwardPass` + 프리셋 `lit-default`: 93·95행(`#if defined(_NORMALMAP)` 안)은 활성인데 색이 없고, 97행(`#else`)은 흐린데 색이 있다. 106·108행, 111·112·114행도 같은 식으로 어긋난다. 브라우저에서 줄별 토큰 색과 장식을 대조해 확인했다 |
 | S2 | 토큰과 비활성 범위를 따로 요청하고 따로 적용한다. provider는 Monaco가 부를 때마다 묻고, 장식은 `preprocess-presentation-controller`가 따로 단다. §3.6 2("같은 unit 버전에서 한 번에")를 지키지 않는다 | `monaco-provider-registry.ts`, `preprocess-presentation-controller.ts` | 키워드를 바꾸면 둘이 서로 다른 시점에 바뀐다. 둘이 같은 프로파일인지 검사할 지점이 없어서 S1이 드러나지 않았다 |
-| S3 | 토큰 행을 만드는 곳이 두 군데다. 생성기 `accumulate`는 역할 7종을 저장하고, 워커 `collectSemanticRows`는 역할을 0/1/5로 뭉갠다. 브리지는 워커 행을 가짜 `IndexUnit`으로 바꾼 뒤 다시 투영한다 | `tools/build-index.mjs`, `worker/analysis-v5-worker.ts`, `index-v5-bridge.ts` `encodeForLegend` | 같은 코드가 출처에 따라 다르게 칠해질 수 있다. 투영 규칙(D12)이 한 곳에 있지 않다 |
+| S3 | 토큰 행을 만드는 곳이 두 군데다. 생성기 `accumulate`는 역할 7종을 저장하고, 워커 `collectSemanticRows`는 역할을 0/1/5로 뭉갠다. 브리지는 워커 행을 가짜 `IndexUnit`으로 바꾼 뒤 다시 투영한다 | `tools/build-index.mjs`, `worker/analysis-v5-worker.ts`, `index-v5-bridge.ts` `encodeForLegend` | 같은 코드가 출처에 따라 다르게 칠해질 수 있다. 투영 규칙(D12)이 한 곳에 있지 않다. **ST1·ST2에서 해결** |
 | S4 | 범례가 두 벌이다. 코어 `SEMANTIC_TOKEN_TYPES`에는 `method`가 있고, 뷰어 `SEMANTIC_TOKEN_LEGEND`에는 없는 대신 `namespace`·`keyword`·`string`·`number`가 있다. 브리지가 `method`를 `function`으로 바꾼다 | `services/semantic-tokens.ts`, `bootstrap/constants.ts` | 뷰어 범례의 종류 11개 중 실제로 나오는 것은 7개, modifier 5개 중 나오는 것은 `declaration` 하나다 |
-| S5 | `inactive` modifier를 만드는 곳이 없다. "비활성 전처리 및 동작 흐리게 표시" 토글은 테마 규칙(`*.inactive`)만 바꾸므로 지금은 효과가 없다. v2는 비활성 구간의 식별자도 이름으로 해석해 종류별 색 + `inactive`로 칠했지만, 새 코어는 비활성 구간을 파싱하지 않아 그 안에 시맨틱 토큰이 없다 | `language/monaco-languages.ts` `createSemanticTokenColors`, `encodeForLegend`(declaration 비트만 씀) | 새 인텔리센스 전환으로 기능이 사라졌다(회귀). §3.11.7에서 새 구조로 되살린다 |
-| S6 | 호스트 선택(분석기 브리지 설정의 `hostShaderFileId`)이 새 코어에 전달되지 않는다. 워커는 색인에 적힌 기본 호스트만 쓴다 | `requestWorkspace` 페이로드(키워드만 실음), 워커 `packageUnitFor` | 설정 화면의 호스트와 실제 분석 문맥이 다를 수 있다 |
-| S7 | 함수형 매크로가 빈 전개로 바뀌면 인자의 토큰이 사라진다. 예: 255행 `SETUP_DEBUG_TEXTURE_DATA(inputData, …)`는 `DEBUG_DISPLAY`가 꺼지면 빈 정의(`Debugging3D.hlsl:389`)다 | 전개 결과에 인자가 없다 | clangd와 같은 동작이다. 결함으로 보지 않는다(§3.11.6 선택 개선) |
+| S5 | `inactive` modifier를 만드는 곳이 없다. "비활성 전처리 및 동작 흐리게 표시" 토글은 테마 규칙(`*.inactive`)만 바꾸므로 지금은 효과가 없다. v2는 비활성 구간의 식별자도 이름으로 해석해 종류별 색 + `inactive`로 칠했지만, 새 코어는 비활성 구간을 파싱하지 않아 그 안에 시맨틱 토큰이 없다 | `language/monaco-languages.ts` `createSemanticTokenColors`, `encodeForLegend`(declaration 비트만 씀) | 새 인텔리센스 전환으로 사라진 기능이다(회귀). §3.11.5에서 새 구조로 되살린다 |
+| S6 | 호스트 선택(분석기 브리지 설정의 `hostShaderFileId`)이 새 코어에 전달되지 않는다. 워커는 색인에 적힌 기본 호스트만 쓴다 | `requestWorkspace` 페이로드(키워드만 실음), `PackageUnits.unitsFor`(색인 `context`만 씀) | 설정 화면의 호스트와 실제 분석 문맥이 다를 수 있다 |
+| S7 | 함수형 매크로가 빈 전개로 바뀌면 인자의 토큰이 사라진다. 예: 255행 `SETUP_DEBUG_TEXTURE_DATA(inputData, …)`는 `DEBUG_DISPLAY`가 꺼지면 빈 정의(`Debugging3D.hlsl:389`)다 | 전개 결과에 인자가 없다 | clangd와 같은 동작이다. 결함으로 보지 않는다(§3.11.9 선택 개선) |
+| S8 | 아웃라인·진단도 출처와 시점이 따로다. 패키지 아웃라인은 늘 색인의 기본 프로파일이고, 워크스페이스 진단은 별도 요청과 캐시(`lastDiagnostics`)로 토큰과 다른 시점에 바뀐다 | `monaco-provider-registry.ts` 문서 심볼, `editor-document-controller.applyDiagnosticsForFile` | 키워드를 바꿔도 `#if` 안 선언이 아웃라인에 그대로 남고, 편집 중 진단과 색이 잠깐 다른 버전일 수 있다 |
 
 실측 비용(워커 재분석, 브라우저 캐시 있음): `LitForwardPass` 첫 요청 259ms(포함 소스 약 90개 로드 포함), 이후 다른 키워드 조합 약 50ms, 같은 조합 0ms(캐시). `Lit.shader` 전체 패스 463ms. 선택 프로파일의 정확한 결과를 런타임에 만들어도 §2.3.5 예산(패키지 파일 ≤ 500ms) 안이다. 그래서 색인에 프로파일별 결과를 더 쌓을 필요가 없다.
 
 #### 3.11.2 설계 원칙
 
-- P1 **한 프로파일**: 한 파일 화면의 모든 결과(시맨틱 토큰, 비활성 범위, 진단, hover, 정의, 참조, completion)는 같은 프로파일의 분석에서 나온다. 프로파일 = (호스트 패스, 선택 키워드)
-- P2 **파일 뷰**: 파일 전체 결과(토큰, 비활성 범위, 진단)는 한 번의 분석에서 한 묶음으로 나오고, 한 번에 적용된다. §3.6 2를 구조로 보장한다
+- P1 **한 프로파일**: 한 파일 화면의 모든 결과(시맨틱 토큰, 비활성 범위, 비활성 구간 토큰, 진단, 아웃라인, hover, 정의, 참조, completion, signature)는 같은 프로파일의 분석에서 나온다
+- P2 **파일 뷰**: 파일 전체 결과는 한 번의 분석에서 한 묶음으로 나오고, 한 번에 적용된다. §3.6 2를 구조로 보장한다
 - P3 **투영과 범례는 코어에 하나**: 색인과 런타임이 같은 함수로 투영한다(D12). 뷰어는 코어 범례를 그대로 Monaco에 넘긴다
-- P4 **정확한 출처만 쓴다**: 색인은 기본 프로파일(키워드 없음, 기본 호스트)에서만 정확하므로 그때만 쓴다. 나머지는 워커 재분석으로 답한다. 화면을 근사(`rowInProfile`)로 칠하지 않는다
+- P4 **정확한 출처만 쓴다**: 색인은 기본 프로파일(키워드 없음, 기본 문맥)에서만 정확하므로 그때만 쓴다. 나머지는 워커 재분석으로 답한다. 화면을 근사(`rowInProfile`)로 칠하지 않는다. 근사가 남는 곳(§3.11.9)은 근사라고 밝힌다
 - P5 **통째로 바꾼다**: 새 뷰가 오기 전까지 이전 뷰를 그대로 둔다(토큰만 또는 장식만 바뀌는 순간이 없다). 늦게 온 응답은 (문서 버전, 프로파일 키)로 버린다(D13)
+- P6 **새 기능을 넣는 자리는 둘뿐이다**: 파일 전체 결과면 파일 뷰의 항목으로, 위치 질의면 `route()`를 거치는 질의로 넣는다. 자기만의 요청·캐시·적용 시점을 가진 경로는 만들지 않는다
+- P7 **정합성은 검사로 지킨다**: 출처가 바뀌어도 결과가 같다는 것(색인 = 런타임)과 화면이 한 프로파일이라는 것을 검사 스크립트와 고정 브라우저 기준선으로 확인한다(§3.11.7). 사람이 눈으로 확인하는 것에 기대지 않는다
 
 #### 3.11.3 구조
 
 ```
- 선택 키워드 + 호스트 ──► ProfileKey ("host|kw1,kw2", 정렬)
-                               │
- [메인] FileViewController ────┤ viewFor(fileId, version, profileKey)
-   │  route(fileId, profile):   │
-   │   ├ 패키지 파일 + 기본 프로파일 ──► IndexClient.unit(fileId) ──► fileViewFromIndexUnit()  [코어]
-   │   └ 그 밖(워크스페이스, 키워드 선택, 호스트 변경) ──► 워커 "fileView" ──► fileViewFromUnits()  [코어]
-   │
-   ├ store: fileId → FileView (현재 적용된 것 하나)
-   └ apply(view): semanticTokensDidChange.fire() + 비활성 장식 + 진단 표시 (같은 틱)
-
- Monaco semantic tokens provider = store를 읽어 인코딩만 한다(요청·분석 없음)
- 위치 질의(hover·정의·참조·completion) = 같은 route()로 출처를 고른다
+ 선택 키워드(정렬) + 분석 문맥(호스트 .shader·Pass, 기본값은 색인 context) ──► ProfileKey
+                                    │   currentProfile() 한 곳에서 만든다
+                                    ▼
+ [메인] route(fileId, profile) ── 출처 선택은 여기 하나
+          ├ 패키지 파일 + 기본 프로파일 ──► IndexClient.unit ──► fileViewFromIndexUnit()  [코어]
+          └ 그 밖(워크스페이스, 키워드 선택, 호스트 변경) ──► 워커 fileView ──► fileViewFromUnits()  [코어]
+                                    │
+ [메인] FileViewController ── (파일, 문서 버전, 프로파일 키)마다 뷰 하나
+          ├ 요청 중복 제거(같은 키는 진행 중인 요청 재사용), 버전·프로파일 가드
+          ├ store: fileId → 적용된 뷰 { view, docVersion, profileKey, source }
+          └ semanticTokensFor(fileId): 뷰를 받는 그 틱에 흐리기 장식·진단을 적용하고 토큰을 돌려준다
+                                    │
+ Monaco semantic tokens provider = semanticTokensFor만 부른다(직접 분석·요청 없음)
+ 위치 질의(hover·정의·참조·completion·signature)와 아웃라인 = 같은 route()로 출처를 고른다
 ```
 
-- 코어 `services/file-view.ts`(새 파일)
-  - `type FileView = { fileId; profileKey; source: "index" | "analysis"; tokens: SemanticToken[]; inactive: Array<{ startLine; endLine }>; diagnostics?: CoreDiagnostic[] }` (줄·열은 1부터)
-  - `fileViewFromUnits(units: UnitServices[], fileId)`: `.shader`는 패스별 unit을 합친다(같은 위치는 먼저 나온 것). 워크스페이스·패키지가 같은 함수를 쓴다
-  - `fileViewFromIndexUnit(unit)`: 색인 unit 행에서 같은 규칙으로 만든다
-  - 두 함수 모두 `projectOccurrence(symbolId, role)` 하나로 토큰 종류와 modifier를 정한다(D12). `SEMANTIC_LEGEND`(종류·modifier 목록)도 여기서 내보낸다
-- 워커: `fileView` 메서드 하나(입력: fileId, text?, version, keywords, host). 워크스페이스 파일과 패키지 파일(호스트 패스, 자기 패스, 단독 문맥)이 같은 unit 해석 경로(`unitsFor`)를 탄다. 응답에 `version`·`profileKey`를 되돌려준다
-- 메인: `bootstrap/file-view-controller.ts`(새 파일)가 `preprocess-presentation-controller.ts`의 장식 코드와 브리지의 토큰·비활성 함수를 대신한다. 요청 중복 제거(같은 파일·버전·프로파일은 진행 중인 요청을 재사용), 버전·프로파일 가드, 적용, 추적 이벤트 `file-view-applied`(source, 토큰 수, 비활성 줄 수, 걸린 시간)
-- 프로파일 키는 한 곳(`currentProfile()`)에서 만든다. 키워드는 `highlightEnabledMacros`, 호스트는 분석기 브리지 설정에서 읽는다. 지금 브리지에 흩어진 `selectedKeywords`·`hasSelectedKeywords`를 대신한다
+- 파일 뷰(코어 `services/file-view.ts`, ST1 완료)
+  - `type FileView = { fileId; tokens: SemanticToken[]; inactive: InactiveRange[] }`(줄·열은 1부터). ST5에서 비활성 구간 토큰, ST6에서 진단(워크스페이스)이 같은 묶음에 들어온다
+  - 코어 뷰는 순수 데이터다. 프로파일 키·출처·문서 버전은 메인의 store가 붙인다(같은 뷰를 생성기·검사·워커가 함께 쓰기 위해서다)
+  - `fileViewFromUnits(units, fileId)`: `.shader`는 패스별 unit을 합친다(같은 위치는 먼저 나온 것, 비활성 범위는 합집합). `fileViewFromIndexUnit(fileId, unit)`: 색인 unit 행에서 같은 규칙으로 만든다
+  - 두 함수 모두 `projectOccurrence(symbolId, role)` 하나로 토큰 종류와 modifier를 정한다(D12). `SEMANTIC_LEGEND`·`ROLE_CODE`도 여기서 내보낸다
+- 패키지 파일의 분석 단위(코어 `unit/package-units.ts`, ST1 완료): `PackageUnits.unitsFor(fileId, context, keywords, line?)`가 색인 `context`(호스트 패스·자기 패스·단독)대로 unit을 고른다. 생성기·`check:file-view`·워커가 같은 코드를 쓴다. ST4에서 호스트 선택(S6)을 받는다
+- 워커(ST2 완료): `fileView` 메서드 하나. 패키지 파일은 `PackageUnits`, 워크스페이스 파일은 편집기 텍스트로 `WorkspaceAnalyzer`를 쓴다
+- 메인(ST3): `bootstrap/file-view-controller.ts`(새 파일)가 `preprocess-presentation-controller.ts`의 장식 코드와 브리지의 토큰·비활성 함수를 대신한다. 추적 이벤트 `file-view-loaded`(출처, 걸린 시간), `file-view-applied`(출처, 프로파일 키, 토큰 수, 비활성 줄 수)
+- 프로파일 키(ST3에서 키워드, ST4에서 문맥까지): `currentProfile()` 한 곳에서 만든다. 키워드는 `highlightEnabledMacros`, 문맥은 분석기 브리지 설정(`hostShaderFileId`)에서 읽는다. 지금 브리지에 흩어진 `selectedKeywords`·`hasSelectedKeywords`를 대신한다
 
-설계 결정은 §3.2의 D15~D17이다.
+설계 결정은 §3.2의 D15~D18이다.
 
-#### 3.11.4 지우는 것 (파괴적 수정 허용)
+#### 3.11.4 기능별 출처와 프로파일 (목표 표)
 
-- 브리지(`index-v5-bridge.ts`): `indexSemanticTokens`, `indexInactiveRanges`, `packageInactiveRanges`, `workspaceSemanticTokens`, `workspaceInactiveRanges`, `encodeForLegend`, `hasSelectedKeywords` 분기
-- 워커: `semanticTokens`·`inactive`·`packageInactive` 메서드, `collectSemanticRows`, `packageInactiveCache`
-- 코어: `IndexClient.semanticTokens`·`inactiveRanges`(호출하는 곳 없음)
-- 뷰어: `SEMANTIC_TOKEN_LEGEND`(`bootstrap/constants.ts`), 정확도 향상 모드(V3b-2e(2)를 흡수), `state.inactiveBranchRangesByFileId`(store가 대신함), `preprocess-presentation-controller.ts`(FileViewController로 합침)
-- `inactive` modifier와 "비활성 전처리 및 동작 흐리게 표시" 토글은 지우지 않고 §3.11.7로 되살린다
+화면의 모든 기능이 이 표를 따른다. "기본"은 키워드 없음·기본 문맥, "선택"은 그 밖이다.
 
-#### 3.11.5 완료 기준
+| 기능 | 패키지 파일, 기본 | 패키지 파일, 선택 | 워크스페이스 파일 | 단계 |
+|---|---|---|---|---|
+| 시맨틱 토큰, 비활성 범위 | 색인 unit → 파일 뷰 | 워커 `fileView` | 워커 `fileView`(편집기 텍스트) | ST3 |
+| 비활성 구간 토큰(`inactive`) | 색인의 다른 단일 키워드 프로파일 행 + 이름 조회 | 같은 규칙(현재 선택에서 꺼진 구간) | 이름 조회 | ST5 |
+| 진단 | 없음(읽기 전용, 거짓 경고 방지) | 없음 | 파일 뷰에 포함 | ST6 |
+| 아웃라인 | 색인 | 워커(같은 프로파일) | 워커 | ST4 |
+| hover, 정의 | 색인 | 워커 | 워커 | ST4 |
+| 참조 | 색인 `xref` | 파일 안: 워커. 파일 밖: `xref` + 프로파일 마스크(여러 키워드는 근사, §3.11.9) | 파일 안: 워커 | ST4 |
+| completion, signature | 없음(읽기 전용) | 없음 | 워커 | ST4(경로만 통일) |
 
-- 일관성 검사 `check:file-view`(새로 만든다): 색인이 있는 모든 패키지 파일(링크 전용 제외)에서 `fileViewFromIndexUnit` 결과가 런타임 기본 프로파일 `fileViewFromUnits` 결과와 같다(토큰, 비활성 범위). 하나라도 다르면 실패한다. 출처가 바뀌어도 색이 바뀌지 않는다는 보장이다
-- 브라우저(`LitForwardPass`)
-  - 프리셋 `lit-default`: 93·95·106·114행에 색이 있고, 97·104·108·111·112행은 색 없이 흐리다. 줄별 토큰과 장식을 대조해 어긋난 줄이 0이다
-  - 키워드를 모두 끄면 지금과 같다(토큰 180개, 비활성 54줄)
-  - 키워드를 바꿀 때마다 `file-view-applied` 이벤트가 한 번 나오고, 그 사이에 토큰과 장식이 다른 프로파일인 순간이 없다(이벤트 순서로 확인)
-  - 정의 이동(F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`)과 hover가 그대로 동작한다
-- 워크스페이스 파일: 편집 중 토큰·비활성 범위·진단이 같은 문서 버전에서 온다
-- 성능: 패키지 파일 + 키워드 선택에서 첫 뷰 ≤ 500ms, 키워드 전환 ≤ 150ms(`.hlsl`), ≤ 600ms(`.shader` 전체 패스)
-- 범례: provider의 legend가 코어 `SEMANTIC_LEGEND`와 같다(재매핑 없음)
+모든 행의 출처 선택은 `route()`에서만 한다. 표에 없는 새 기능은 P6에 따라 이 표에 한 줄을 더하는 방식으로 넣는다.
 
-#### 3.11.6 선택 개선 (ST 뒤로 미룸)
-
-- modifier 보강: `defaultLibrary`(intrinsic 호출·객체 메서드, 바인더 `calls`의 `intrinsic: true`), `readonly`(const, cbuffer 상수)
-- S7 매크로 인자 대체 해석: 빈 전개로 사라진 인자 자리의 이름을 호출 위치 스코프에서 이름으로만 찾는다
-- 색인에 프로파일별 비활성 범위 저장: 키워드 선택 상태에서도 첫 화면을 색인으로 즉시 그리려는 경우. 지금 재분석 비용으로는 필요 없다
-
-#### 3.11.7 비활성 구간 토큰 (S5 회귀 복원, 2026-11-25 추가)
+#### 3.11.5 새 기능: 비활성 구간 토큰 (S5 회귀 복원)
 
 v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회색)를 얹어 보여줬다. 새 코어는 비활성 구간을 파싱하지 않아 이 기능이 사라졌다. 새 구조에서는 이름 짐작이 아니라 **그 구간을 켜는 프로파일의 해석 결과**로 되살린다.
 
@@ -567,9 +566,58 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - 출처(정확한 것부터)
   1. **다른 프로파일의 해석**: 색인 행의 프로파일 마스크로, 현재 선택에는 없고 다른 단일 키워드 프로파일에는 있는 행 중 현재 비활성 범위 안의 것. 예: 키워드 없음에서 `#if defined(_NORMALMAP)` 안의 `inputData`는 `_NORMALMAP` 프로파일 행으로 칠한다. 패키지 파일은 런타임 분석 없이 바로 나온다
   2. **이름 조회(대체)**: 1로 못 칠한 식별자는 현재 unit의 전역 심볼(함수, 매크로, 타입, 전역 변수, 구조체 필드 이름)을 이름으로 찾아 칠한다. 지역 변수·오버로드는 정하지 않는다(종류만). 워크스페이스 파일도 이 경로를 쓴다
-- 표시: "비활성 전처리 및 동작 흐리게 표시"는 `inactive` 토큰을 회색 계열로 칠하고(종류 구분은 채도·밝기로 남김), "비활성 브랜치 구간 흐리게 표시"는 지금처럼 줄 전체 불투명도를 낮춘다. 두 설정은 함께 또는 따로 쓸 수 있다
+- 출처 1이 정확하다는 전제는 검사로 확인한다: 색인의 단일 키워드 프로파일 행 = 그 키워드로 런타임 분석한 결과(§3.11.7 `check:file-view --profiles`)
+- 표시: "비활성 전처리 및 동작 흐리게 표시"는 `inactive` 토큰을 회색 계열로 칠하고(종류 구분은 채도·밝기로 남김), "비활성 브랜치 구간 흐리게 표시"는 지금처럼 줄 전체 불투명도를 낮춘다. 두 설정은 함께 또는 따로 쓸 수 있다. 정확도 향상 모드(v2 전용 스위치)는 지운다
 - hover·정의 이동도 같은 출처 순서를 따른다(비활성 구간에서는 "이 블록을 켜는 키워드" 안내와 함께, §3.9 4) 소비 규칙)
-- 완료 기준: 키워드 없음 상태의 `LitForwardPass` 93·95행 `inputData`가 `inactive` 파라미터 색으로 칠해진다. 비활성 범위 밖 `inactive` 토큰 0개. 토글을 끄면 회색이 사라지고 켜면 돌아온다
+
+#### 3.11.6 새 기능: 워크스페이스 진단을 파일 뷰에
+
+- 워크스페이스 파일의 진단을 워커 `fileView` 응답에 싣고, 토큰·흐리기와 같은 틱에 마커로 적용한다. 진단 별도 요청과 캐시(`lastDiagnostics`)는 지운다
+- 패키지 파일은 진단을 내지 않는다(지금과 같음)
+
+#### 3.11.7 정합성 보장
+
+출처가 바뀌어도, 기능이 달라도, 화면은 한 프로파일이어야 한다. 다음으로 지킨다.
+
+- **출처 일관성 검사 `check:file-view`**(ST1 완료, ST5에서 확장)
+  - 기본: 분석하는 패키지 파일 462개 모두에서 색인 뷰 = 런타임 기본 프로파일 뷰(토큰, 비활성 범위). 하나라도 다르면 실패한다
+  - `--keywords K`: 런타임 쪽만 키워드를 켠다. 영향받는 파일은 반드시 불일치로 잡혀야 한다(검사가 실패할 수 있다는 확인)
+  - `--profiles`(ST5): 색인 manifest의 단일 키워드 프로파일마다, 색인 행 중 그 프로파일 마스크에 든 것 = 그 키워드로 런타임 분석한 결과. 비활성 구간 토큰 출처 1과 참조의 프로파일 마스크가 정확하다는 보장이다
+- **화면 일관성**: provider가 받는 토큰과 장식·진단은 같은 store 항목에서 같은 틱에 나온다(구조로 보장). 위치 질의는 같은 `currentProfile()`·`route()`를 쓴다(ST4). 늦게 온 응답은 (문서 버전, 프로파일 키)로 버린다
+- **추적 이벤트**: `file-view-applied`는 적용된 뷰의 출처와 프로파일 키를 기록한다. 키워드를 한 번 바꾸면 이 이벤트가 한 번 나와야 한다
+- **고정 브라우저 기준선**(단계마다 같은 값으로 확인한다. 방법은 §9 "다음 작업"의 줄별 대조)
+  - `LitForwardPass` 키워드 없음: 시맨틱 토큰 180개, 비활성 54줄
+  - 프리셋 `lit-default`: 93·95·106·114행에 색이 있고, 97·104·108·111·112행은 색 없이 흐리다. 줄별 토큰과 장식을 대조해 어긋난 줄이 0이다
+  - F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover(`InitializeInputData` 74줄)
+  - 워크스페이스 파일 `virtual:Assets/WorkspaceCheck.shader`: 시맨틱 토큰 22개
+- **회귀 검사**: `pnpm test:core`, `pnpm check:index`, `pnpm check:file-view`, `pnpm check:runtime`, `pnpm check`를 ST 단계마다 돌린다
+
+#### 3.11.8 완료 기준 (최종 완성도)
+
+- **한 프로파일**: 어떤 키워드 조합·문맥을 골라도 색, 흐리기, 비활성 구간의 회색 토큰, 아웃라인, hover, 정의, 참조가 모두 같은 프로파일을 따른다. 기능마다 출처를 고르는 코드는 `route()` 하나뿐이다
+- **한 번에 바뀐다**: 키워드를 바꾸면 이전 화면이 유지되다가 새 뷰로 한 번에 바뀐다. 토큰과 장식이 다른 프로파일인 순간이 없다(`file-view-applied` 이벤트 순서로 확인)
+- **출처와 무관하다**: `check:file-view`(기본, `--profiles`)가 통과한다. 색인에서 그리든 재분석하든 같은 파일은 같은 색이다
+- **회귀 없음**: v2에 있던 비활성 구간 색(`inactive`)과 그 토글이 다시 동작한다. 키워드 없음 상태의 `LitForwardPass` 93·95행 `inputData`가 `inactive` 파라미터 색으로 칠해진다. 비활성 범위 밖 `inactive` 토큰 0개. 토글을 끄면 회색이 사라지고 켜면 돌아온다
+- **패키지와 워크스페이스가 같은 경로**: 차이는 편집 가능 여부와 진단뿐이다. 워크스페이스 파일은 편집 중 토큰·비활성 범위·진단이 같은 문서 버전에서 온다
+- **범례 하나**: provider의 legend가 코어 `SEMANTIC_LEGEND`와 같다(재매핑 없음)
+- **성능**: 패키지 파일 + 키워드 선택에서 첫 뷰 ≤ 500ms, 키워드 전환 ≤ 150ms(`.hlsl`), ≤ 600ms(`.shader` 전체 패스)
+- **고정 기준선**(§3.11.7)이 모두 맞는다
+
+#### 3.11.9 알려진 한계와 선택 개선 (ST 뒤로 미룸)
+
+- 한계: 여러 키워드를 함께 켰을 때 **파일 밖 참조**는 색인의 단일 키워드 마스크 근사다(전체 패키지를 그 조합으로 재분석하지 않는다). 참조 결과에 "근사" 표시를 붙이는 것을 선택 개선으로 둔다
+- modifier 보강: `defaultLibrary`(intrinsic 호출·객체 메서드, 바인더 `calls`의 `intrinsic: true`), `readonly`(const, cbuffer 상수)
+- S7 매크로 인자 대체 해석: 빈 전개로 사라진 인자 자리의 이름을 호출 위치 스코프에서 이름으로만 찾는다
+- 색인에 프로파일별 비활성 범위 저장: 키워드 선택 상태에서도 첫 화면을 색인으로 즉시 그리려는 경우. 지금 재분석 비용으로는 필요 없다
+- 현재 프로파일 표시: 파일 상단 또는 상태 표시줄에 적용된 뷰의 프로파일과 출처(색인·분석)를 보여준다. 프로파일 UI(후순위 "전처리 우측 패널")에서 함께 한다
+
+#### 3.11.10 지우는 것 (파괴적 수정 허용)
+
+- [x] 워커: `semanticTokens`·`inactive`·`packageInactive` 메서드, `collectSemanticRows`, `packageInactiveCache`(ST2)
+- [x] 코어: `IndexClient.semanticTokens`·`inactiveRanges`, `semanticTokensFromIndexUnit`(ST1)
+- [ ] 브리지(`index-v5-bridge.ts`): `indexSemanticTokens`, `indexInactiveRanges`, `packageInactiveRanges`, `workspaceSemanticTokens`, `workspaceInactiveRanges`, `encodeForLegend`(ST3), `hasSelectedKeywords`·`selectedKeywords` 분기(ST4)
+- [ ] 뷰어: `SEMANTIC_TOKEN_LEGEND`(`bootstrap/constants.ts`), `ViewerV2InactiveBranchRanges`, `preprocess-presentation-controller.ts`(FileViewController로 합침)(ST3), 정확도 향상 모드(V3b-2e(2)를 흡수, ST5), 진단 별도 요청과 `lastDiagnostics`(ST6)
+- `inactive` modifier와 "비활성 전처리 및 동작 흐리게 표시" 토글은 지우지 않고 §3.11.5로 되살린다
 
 ---
 
@@ -925,18 +973,24 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다
         - 언어 카탈로그 수집기(`pnpm gen:unity-language-catalog`)는 뷰어가 번들하는 `language/unity-language-catalog.json`에 쓴다. `check-seo-indexability`는 v5 파일 목록만 본다
         - `predev`·`prebuild`는 v5 색인만 만든다
-- [ ] ST 시맨틱 토큰 재설계: 파일 뷰(§3.11, D15~D17). 사용자 보고(`LitForwardPass` `#if` 안 토큰 누락)의 근본 수정. 각 단계 커밋
+- [ ] ST 시맨틱 토큰 재설계: 한 프로파일, 한 출처 선택, 한 파일 뷰(§3.11, D15~D18). 사용자 보고(`LitForwardPass` `#if` 안 토큰 누락)의 근본 수정. 각 단계 커밋
     - [x] ST0 분석과 설계: 현황 진단 S1~S7, 원칙 P1~P5, 구조, 지울 것, 완료 기준을 §3.11에 적었다
     - [x] ST1 코어 파일 뷰: `services/file-view.ts`(`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE` 하나, `fileViewFromUnits`·`fileViewFromIndexUnit`), `unit/package-units.ts`(`PackageUnits.unitsFor`: 색인 문맥대로 패키지 파일의 unit을 고르는 코드를 워커에서 코어로 옮김, 캐시 포함), 단위 테스트, `check:file-view`
         - 생성기는 역할 코드를 코어에서 가져오고, `.shader`의 비활성 범위를 모든 패스의 합으로 저장한다(전에는 빈 목록이라 런타임과 달랐다). `semanticTokensFromIndexUnit`·`IndexClient.semanticTokens`·`inactiveRanges`는 지웠다
         - `check:file-view`: 분석하는 패키지 파일 462개 모두에서 색인 뷰 = 런타임 기본 프로파일 뷰(토큰 73,484개, 비활성 범위 1,681개, 불일치 0, 13.6초). `--keywords _NORMALMAP`으로 돌리면 `LitForwardPass` 88~95행·97행이 불일치로 잡힌다(검사가 실패할 수 있음을 확인, 보고된 버그와 같은 줄)
     - [x] ST2 워커 `fileView` 메서드: 워크스페이스·패키지(호스트 패스·자기 패스·단독 문맥)가 한 unit 해석 경로(`unitsFor`)를 탄다. `semanticTokens`·`inactive`·`packageInactive`·`collectSemanticRows` 삭제
       - 결과: 워커 `fileView(fileId, text?, keywords)`가 `PackageUnits.unitsFor`(패키지)·`allUnits`(워크스페이스) → `fileViewFromUnits`. 브리지의 비활성 범위·워크스페이스 토큰 함수는 `workerFileView`의 얇은 포장(ST3에서 삭제). 브라우저: LitForwardPass 키워드 없음 비활성 54줄·토큰 180, 워크스페이스 파일 22토큰, 오류 0
-    - [ ] ST3 메인 `FileViewController`: `route()`, store, 요청 중복 제거, 버전·프로파일 가드, 한 번에 적용, `file-view-applied` 추적. provider는 store만 읽는다. 브리지의 토큰·비활성 함수, `preprocess-presentation-controller.ts`, 뷰어 범례(`SEMANTIC_TOKEN_LEGEND`) 삭제. 이 단계에서 S1(보고된 버그)이 고쳐진다
-    - [ ] ST4 위치 질의 경로 통일: hover·정의·참조·completion이 `route()`를 쓴다. 프로파일 키 한 곳(`currentProfile()`)에 호스트 선택(S6)을 싣고 워커 요청에 전달한다
-    - [ ] ST5 비활성 구간 토큰 복원(§3.11.7): 파일 뷰에 비활성 구간 토큰(`inactive` modifier)을 싣는다. 출처 1 색인의 다른 프로파일 행(그 구간을 켜는 키워드 프로파일의 해석 결과), 출처 2 현재 unit의 전역 심볼 이름 조회(대체). "비활성 전처리 및 동작 흐리게 표시" 토글이 다시 동작한다. 정확도 향상 모드(V3b-2e(2))는 삭제
-    - [ ] ST6 워크스페이스 진단도 파일 뷰에 싣는다: 진단 별도 요청과 캐시(`lastDiagnostics`) 삭제
-    - [ ] ST7 마무리 점검(별도 커밋)과 §3.11.5 완료 기준 확인(브라우저 줄별 대조, 성능, 범례)
+    - [ ] ST3 메인 `FileViewController`(§3.11.3): `route()`(키워드만), store, 요청 중복 제거, 버전·프로파일 가드, `semanticTokensFor`가 흐리기와 토큰을 같은 틱에 적용, `file-view-loaded`·`file-view-applied` 추적. provider는 `semanticTokensFor`만 부른다. 브리지의 토큰·비활성 함수와 `encodeForLegend`, `preprocess-presentation-controller.ts`, 뷰어 범례(`SEMANTIC_TOKEN_LEGEND`), `ViewerV2InactiveBranchRanges` 삭제. 이 단계에서 S1(보고된 버그)이 고쳐진다
+        - 완료 기준: §3.11.7 고정 기준선(키워드 없음 180개·54줄, `lit-default` 줄별 대조 0, F12·hover, 워크스페이스 22개), 키워드 전환마다 `file-view-applied` 한 번, `check:runtime` 통과
+    - [ ] ST4 프로파일 키와 위치 질의 통일(§3.11.4 표): `currentProfile()`이 키워드 + 분석 문맥(호스트 `.shader`·Pass, S6)을 싣고 워커 요청과 `PackageUnits.unitsFor`에 전달한다. hover·정의·참조·completion·signature·아웃라인이 `route()`를 쓴다. 브리지의 `hasSelectedKeywords`·`selectedKeywords` 분기 삭제
+        - 완료 기준: 키워드를 켠 상태에서 아웃라인이 그 프로파일의 선언만 보인다. 호스트를 바꾸면 비활성 범위가 바뀐다. 기준선 유지
+    - [ ] ST5 비활성 구간 토큰 복원(§3.11.5). 각 항목 커밋
+        - [ ] ST5a `check:file-view --profiles`: 단일 키워드 프로파일마다 색인 마스크 행 = 그 키워드의 런타임 분석(§3.11.7). 출처 1의 정확성 전제
+        - [ ] ST5b 파일 뷰에 비활성 구간 토큰(`inactive` modifier): 출처 1 색인의 다른 프로파일 행, 출처 2 현재 unit 전역 심볼 이름 조회. 워커 뷰도 같은 규칙. "비활성 전처리 및 동작 흐리게 표시" 토글이 다시 동작한다
+        - [ ] ST5c 정확도 향상 모드(V3b-2e(2)) 삭제: 흐리기 토글 두 개만 남긴다
+        - 완료 기준: §3.11.8 "회귀 없음" 항목
+    - [ ] ST6 워크스페이스 진단을 파일 뷰에(§3.11.6): 진단 별도 요청과 캐시(`lastDiagnostics`) 삭제. 완료 기준: 편집 중 토큰·비활성 범위·진단이 같은 문서 버전
+    - [ ] ST7 마무리 점검(별도 커밋)과 §3.11.8 완료 기준 확인(고정 기준선, 성능, 범례, `check:file-view` 기본·`--profiles`), §3.11.10 삭제 목록 모두 체크
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제와 ST 뒤
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
@@ -1093,46 +1147,47 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-25 갱신, ST0 설계 커밋 시점)
+### 다음 작업 (인수인계, 2026-11-25 갱신, ST2 커밋 뒤 §3.11 개정 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
-  - Phase 5: 기능 전환 완료. v2 삭제는 V1·V2·V3a·V3b-1·V4 완료, **V3b-2 남음**. 그 뒤 Phase 5 마무리 점검
-    - 뷰어는 v2 워커와 v2 데이터 없이 동작한다(페이지 로드 때 v2 요청 0건). 생성기·생성물·v2 검사는 지웠다
-    - Monaco provider와 정의 이동은 새 코어만 쓴다(V3b-2b)
-    - v2 클라이언트(`ls/`·`worker-clients.ts`)는 지웠다(V3b-2c)
-    - v2 심볼 경로(`symbol-index-loader*`)도 지웠다(V3b-2d)
-    - 효과 없는 v2 설정 토글도 지웠다(V3b-2e(1))
-    - 남은 v2 코드: 정확도 향상 모드(ST5에서 지운다)
-    - 시맨틱 토큰 재설계(ST, §3.11)를 설계했다. 시맨틱 토큰이 선택 키워드를 따르지 않는 버그(S1)를 ST3에서 고친다
+  - Phase 5: 기능 전환과 v2 삭제(V1~V4) 완료. 남은 v2 코드는 정확도 향상 모드 하나(ST5c에서 지운다)
+    - 뷰어는 v2 워커·v2 데이터 없이 동작한다(페이지 로드 때 v2 요청 0건)
+    - 시맨틱 토큰 재설계(ST, §3.11): ST0 설계, ST1 코어 파일 뷰·`check:file-view`, ST2 워커 `fileView` 완료. 시맨틱 토큰이 선택 키워드를 따르지 않는 버그(S1)는 ST3에서 고친다
+    - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
   - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9·B5·D1이 남았다
 - 다음 순서
-  1. ST1~ST7: 시맨틱 토큰 재설계(§3.11, §9 Phase 5 "ST"). V3b-2e(2)는 ST5에 포함된다
+  1. ST3~ST7(§9 Phase 5 "ST")
   2. Phase 5 마무리 점검(리팩터링·정리·규약, 별도 커밋)
   3. Phase 7 남은 항목
-  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관 포함)
-- ST 착수 메모(시맨틱 토큰 재설계, §3.11)
-  - 지금 경로: provider `bootstrap/monaco-provider-registry.ts`(semantic tokens 부분) → 브리지 `index-v5-bridge.ts`(`indexSemanticTokens`·`workspaceSemanticTokens`·`encodeForLegend`·`packageInactiveRanges`·`hasSelectedKeywords`) → 워커 `worker/analysis-v5-worker.ts`(`packageUnitFor`·`unitContextOf`·`allUnits`·`collectSemanticRows`·`packageInactive`) → 코어 `services/semantic-tokens.ts`(`tokenTypeFor`·`semanticTokensFromIndexUnit`). 장식은 `preprocess-presentation-controller.ts`, 키워드 변경은 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`
-  - 색인 행 형식: occurrence `[line, col, length, refIndex, role, mask?]`, 역할 코드 `decl 0, read 1, write 2, call 3, type 4, use 5, condition 6`(생성기 `ROLE_CODE`). 색인의 `inactive`는 기본 프로파일 것만 있다
-  - `check:file-view`는 생성기(`tools/build-index.mjs`)와 같은 문맥으로 unit을 분석해야 한다(호스트 패스·자기 패스·단독). 생성기의 pass 목록·문맥 계산을 그대로 쓰거나 색인 unit의 `context`를 읽는다
-  - 재분석 비용 측정법: 브라우저에서 `performance.getEntriesByType('resource')`로 `analysis-v5-worker` URL을 찾아 새 Worker를 만들고 `{id, method: "packageInactive", fileId, keywords}`를 보내 시간을 잰다(ST2 뒤에는 `fileView`)
+  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
+- ST 착수 메모
+  - 지금 경로(ST2 뒤)
+    - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`(`encodeSemanticTokens`·`tokenTypeFor`)
+    - 워커 `worker/analysis-v5-worker.ts`: `fileView`(패키지 `packageUnitsFor`, 워크스페이스 `allUnits`), `keywordContext`
+    - 브리지 `bootstrap/index-v5-bridge.ts`: `workerFileView`, 그리고 ST3에서 지울 얇은 포장(`indexSemanticTokens`·`workspaceSemanticTokens`·`packageInactiveRanges`·`workspaceInactiveRanges`·`encodeForLegend`)
+    - provider `bootstrap/monaco-provider-registry.ts`(semantic tokens 부분), 장식 `preprocess-presentation-controller.ts`, 키워드 변경 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`
+  - 색인 행 형식: occurrence `[line, col, length, refIndex, role, mask?]`, 역할 코드는 코어 `ROLE_CODE`(`decl 0, read 1, write 2, call 3, type 4, use 5, condition 6`). 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 키워드 없음, 비트 k = 단일 키워드 프로파일). 색인 `inactive`는 기본 프로파일 것만 있고, `.shader`는 모든 패스의 합이다
+  - 재분석 비용 측정법: 브라우저에서 `performance.getEntriesByType('resource')`로 `analysis-v5-worker` URL을 찾아 새 Worker를 만들고 `{id, method: "fileView", fileId, keywords}`를 보내 시간을 잰다
   - 줄별 대조 방법: `monaco.editor.getEditors()[0].getModel()`에서 `tokenization.getLineTokens(n).getForeground(i)`(시맨틱 색이 섞인 결과)와 `inlineClassName === "shader-viewer-v2-inactive-branch-range"` 장식을 줄마다 비교한다
-- 정확도 향상 모드 메모(ST5에서 지운다)
+  - 브라우저 확인은 `astro preview`(포트 4323, `dist`를 서빙)라서 코드를 바꾸면 `npx astro build` 뒤에 새로 고친다
+- 정확도 향상 모드 메모(ST5c에서 지운다)
   - 지금은 비활성 흐리기를 한 번 더 막는 스위치일 뿐이다(`highlight-macro-state.ts`의 `isEffective*DimmingEnabled`가 `preciseBranchTrackingEnabled &&`로 시작). 흐리기 토글만 남긴다
-  - 고칠 곳: `ui/layout-markup.ts`(설정 행 HTML, 510~540줄 근처), `ui/layout-query.ts`·`ui/layout-types.ts`(요소 참조), `bootstrap/highlight-preprocess-ui.ts`(상태 표시 120~220줄, 클릭 바인딩 300~340줄, 콜백 타입 20~35줄), `bootstrap/highlight-preprocess-controller.ts`(콜백 400~410줄, `applyDisableSymbolCacheSetting`, 초기화 340줄 근처), `bootstrap.ts`(설정 전달 550·620줄 근처), `settings*.ts`(저장 키·persist 함수), `runtime-state*`(필드), i18n 4개 파일, CSS
+  - 고칠 곳: `ui/layout-markup.ts`(설정 행 HTML), `ui/layout-query.ts`·`ui/layout-types.ts`(요소 참조), `bootstrap/highlight-preprocess-ui.ts`(상태 표시, 클릭 바인딩, 콜백 타입), `bootstrap/highlight-preprocess-controller.ts`(콜백, 초기화), `bootstrap.ts`(설정 전달), `settings*.ts`(저장 키·persist 함수), `runtime-state*`(필드), i18n 4개 파일, CSS
   - `preciseAnalysisStateByFileId`·`markPreciseAnalysisState`(`preprocess-overlay-state.ts`)는 v2 정밀 상태 표시용이다. 설정과 함께 정리할 수 있는지 본다
-- Phase 5 마무리 점검 메모(V3b-2 뒤 별도 커밋)
+- Phase 5 마무리 점검 메모(ST 뒤 별도 커밋)
   - Index 페이지 심볼 상태 UI(`workbench-pages-surface.ts` 170·520줄 근처)가 v2 카운터(`projectChunkCount`·`projectReferenceCount`·`projectSymbolLastFailureKind`의 `servedTreeMismatch`)를 아직 읽는다. Index v5 기준 문구로 줄인다
-  - 쓰이지 않는 것 후보: `shared/callable-ranking-core.d.ts`(import 없음), 상태 필드 `baseIncludeGraph`·`quickStartGroups`(한 번만 참조), `preprocess-analysis-types.ts`의 `buildFastInteractiveMeta` 등 v2 상호작용 메타 도우미
-  - 이번 V3b-2에서 지운 줄 수가 크므로, `pnpm check:site`·`pnpm test:core`·`pnpm check:oracle`을 한 번 돌린다
+  - 쓰이지 않는 것 후보: `shared/callable-ranking-core.d.ts`(import 없음), 상태 필드 `baseIncludeGraph`·`quickStartGroups`(한 번만 참조), `preprocess-analysis-types.ts`의 `buildFastInteractiveMeta` 등 v2 상호작용 메타 도우미, `InactiveBranchRangeRefreshFn`·`InactiveBranchRangesRequestFn`(ST3 뒤 남으면)
+  - v2 삭제와 ST에서 지운 줄 수가 크므로, `pnpm check:site`·`pnpm test:core`·`pnpm check:oracle`을 한 번 돌린다
 - 작업 규칙과 주의
   - 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
-  - 브라우저 확인 기준: `LitForwardPass` 비활성 54줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover(`InitializeInputData` 74줄), v2 요청 0건. 참조 검색 액션은 이 Monaco 빌드에 없다
+  - 새 기능은 파일 뷰 항목이나 `route()`를 거치는 질의로만 넣는다(§3.11.2 P6)
+  - 브라우저 확인 기준은 §3.11.7 고정 기준선이다. 참조 검색 액션은 이 Monaco 빌드에 없다
   - 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
   - 브라우저 저장 키 이름공간은 `urp-17.5.0`(`VIEWER_STORAGE_VERSION_DIR`)으로 유지한다. 저장된 워크스페이스·세션을 잃지 않기 위해서다
   - v5 색인(`book/public/generated/v5/`)은 git에 없고 `pnpm build:index`로 만든다(`predev`·`prebuild`도 만든다, 약 118초)
-- 확인 명령: `pnpm check`, `pnpm test:core`, `pnpm check:runtime`, `pnpm check:keywords`, `pnpm check:index`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:perf-core`, `pnpm build`, `pnpm check:site`
+- 확인 명령: `pnpm check`, `pnpm test:core`, `pnpm check:runtime`, `pnpm check:keywords`, `pnpm check:index`, `pnpm check:file-view`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:perf-core`, `pnpm build`, `pnpm check:site`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
   - D1 브라우저 자동화: Playwright 같은 의존성을 들일지 정하기
