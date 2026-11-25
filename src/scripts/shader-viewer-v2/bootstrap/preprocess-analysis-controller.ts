@@ -38,15 +38,14 @@ import {
 } from "./settings";
 import { traceRuntime } from "../runtime-trace";
 import { getTrackedModelVersion } from "./model-registry";
-import { createInteractiveAccuracyRouter } from "./interactive-accuracy-router";
 import {
   clearAllInteractiveOverlayState,
   clearInteractiveOverlayStateForFile,
   markAllOpenPreciseAnalysisStates,
 } from "./preprocess-overlay-state";
 import { createPreprocessPresentationController } from "./preprocess-presentation-controller";
-import { createPreciseSnapshotSyncController } from "./precise-snapshot-sync";
-import { createPreprocessTaskQueueController } from "./preprocess-task-queue";
+import { getLiveModelForFile } from "./model-registry";
+import { keywordContext } from "./index-v5-bridge";
 import { syncPreprocessSnapshotCacheDebugModeToWorkers } from "./worker-clients";
 import type {
   HighlightAnalysisBusyUiOptions,
@@ -315,35 +314,81 @@ export function createPreprocessAnalysisController(
     }
   }
 
-  let taskQueue: ReturnType<typeof createPreprocessTaskQueueController>;
+  // The v2 precise preparation (task queue, snapshot sync, accuracy router)
+  // is gone: no work is queued, and interactive requests go straight to the
+  // new core. These stand-ins keep the call sites until they are pruned.
+  const taskQueue = {
+    syncQueuedPreprocessTaskPopup(): void {},
+    cancelQueuedPreprocessTasks(
+      _match: (task: { kind: string; status: string; priority: number }) => boolean,
+      _options?: { reason?: string },
+    ): void {},
+    scheduleActiveFilePrecisePreparation(_priority: number): void {},
+    async requestPreciseAnalysisWarmupForFile(_fileId: string, _options?: unknown): Promise<void> {},
+  };
   const presentation = createPreprocessPresentationController(state, deps, {
-    syncQueuedPreprocessTaskPopup: () => taskQueue?.syncQueuedPreprocessTaskPopup(),
+    syncQueuedPreprocessTaskPopup: () => {},
   });
 
-  const preciseSync = createPreciseSnapshotSyncController(state, deps, {
-    bumpHighlightAnalysisProgressCount,
-    scheduleActiveFilePrecisePreparation: (priority) => taskQueue.scheduleActiveFilePrecisePreparation(priority),
-    requestPreciseAnalysisWarmupForFile: (fileId, options) => taskQueue.requestPreciseAnalysisWarmupForFile(fileId, options),
-    clearAllInactiveBranchRangeDecorations: presentation.clearAllInactiveBranchRangeDecorations,
-    commitVisibleCurrentFilePresentation: presentation.commitVisibleCurrentFilePresentation,
-    markVisibleCurrentFileCommitDeferred: presentation.markVisibleCurrentFileCommitDeferred,
-    refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
-    resetVisibleCurrentFileState: presentation.resetVisibleCurrentFileState,
-    setVisibleConvergenceStage: presentation.setVisibleConvergenceStage,
-  });
+  // Keywords declared by the current file's units (new analysis core).
+  async function refreshHighlightMacroContextCatalog(): Promise<void> {
+    const currentFileId = state.documentState.currentFileId;
+    const catalog = currentFileId && state.documentState.filesById.has(currentFileId)
+      ? await keywordContext(currentFileId, String(getLiveModelForFile(state, currentFileId)?.getValue?.() ?? "")).catch(() => null)
+      : null;
+    if (state.documentState.currentFileId !== currentFileId) return;
+    state.highlightContextMacros = catalog
+      ? [...new Set(catalog.keywords.filter((name) => name && !isBuiltInHighlightMacro(name)))]
+        .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }))
+      : [];
+    state.highlightContextSourceFileIds = catalog ? [...catalog.sourceFileIds] : [];
+    if (catalog) {
+      rememberSavedCustomHighlightMacros(
+        state,
+        state.highlightContextMacros.filter((name) => state.highlightEnabledMacros.has(name)),
+      );
+    }
+    deps.syncUi();
+  }
 
-  taskQueue = createPreprocessTaskQueueController(state, deps, {
-    runInteractiveIncludePreloadTask: preciseSync.runInteractiveIncludePreloadTask,
-    runPreciseIncludeSourcePrimeTask: preciseSync.runPreciseIncludeSourcePrimeTask,
-    runPrecisePreprocessTask: preciseSync.runPrecisePreprocessTask,
-    runPreciseOverlayPrimingTask: preciseSync.runPreciseOverlayPrimingTask,
-  });
+  // Keyword selection or precision mode changed: re-present the current file
+  // (inactive ranges, semantic tokens) under the new profile.
+  async function applyAnalysisProfileChange(_options?: { progressToken?: string | null }): Promise<void> {
+    state.inactiveBranchRangesByFileId.clear();
+    presentation.clearAllInactiveBranchRangeDecorations();
+    clearAllInteractiveOverlayState(state);
+    markAllOpenPreciseAnalysisStates(state, state.preciseBranchTrackingEnabled ? "stale" : "fast-ready");
+    const currentFileId = state.documentState.currentFileId;
+    if (currentFileId && getLiveModelForFile(state, currentFileId)) {
+      presentation.resetVisibleCurrentFileState(currentFileId);
+      await presentation.refreshInactiveRangesForActiveFile({ forceRequest: true });
+    }
+    state.semanticTokenCacheByFileId.clear();
+    deps.refreshSemanticTokensForActiveModel(state);
+  }
 
-  const accuracyRouter = createInteractiveAccuracyRouter(state, deps, {
-    runWithBusyUi,
-    requestPreciseAnalysisWarmupForFile: taskQueue.requestPreciseAnalysisWarmupForFile,
-    requestPreciseInteractiveOverlayForFile: taskQueue.requestPreciseInteractiveOverlayForFile,
+  const preciseSync = {
+    refreshHighlightMacroContextCatalog,
+    syncHighlightAnalysisModeToWorker: applyAnalysisProfileChange,
+    syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
+    clearAutomaticStrictFollowupState(): void {},
+  };
+
+  const readyDecision = (): InteractiveAccuracyDecision => ({
+    proceed: true,
+    meta: { analysisRoute: "precise", isFallback: false },
   });
+  const accuracyRouter = {
+    ensureRootPreciseReady: async (): Promise<InteractiveAccuracyDecision> => readyDecision(),
+    ensureStrictInteractiveAccuracyReady: async (): Promise<InteractiveAccuracyDecision> => readyDecision(),
+    ensureInteractiveAccuracyReady: async (): Promise<InteractiveAccuracyDecision> => readyDecision(),
+    beginProgressiveInteractiveAccuracy: async (): Promise<ProgressiveInteractiveAccuracyResult> => ({
+      immediateDecision: readyDecision(),
+      preciseUpgradePromise: null,
+    }),
+    ensureNavigationReady: async (): Promise<boolean> => true,
+  };
+
 
   async function applyInactiveSemanticDimmingSetting(
     enabled: boolean,
@@ -738,7 +783,6 @@ export function createPreprocessAnalysisController(
     if (isCurrentBusyToken) {
       state.highlightAnalysisRecursiveVisitCount = Math.max(0, Math.floor(Number(payload.recursiveVisitCount || 0)));
     }
-    preciseSync.handleHighlightAnalysisProgress(payload);
     if (state.highlightAnalysisPopupVisible) {
       syncHighlightAnalysisLoadingPopup(state, deps);
     }

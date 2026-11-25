@@ -819,7 +819,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - V1b 회귀 수정: v5 심볼 설치 뒤 상태 표시줄이 "심볼 로딩 중"에 머물던 것(`scheduleActiveFileStatusRefresh`)
     - [ ] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
         - [x] V3a v2 워커 코드 삭제(`b69d847f`): `worker/**`(v5 워커 제외)와 그 검사(ls-worker·precise-worker·hlsl-parser·intellisense-preprocess·v2 oracle 어댑터). 뷰어가 쓰는 include 리터럴·ShaderLab 라우터 도우미는 `viewer/`로 옮겼다
-        - [ ] V3b 조정 계층 삭제: `ls/`, `worker-clients.ts`, `precise-snapshot-sync.ts`(약 970줄), `preprocess-analysis-controller.ts`·`preprocess-presentation-controller.ts`의 precise 작업 큐, `strict-navigation-controller`·`progressive-interaction-controller`·`interactive-request-executor`·`interactive-accuracy-router`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`(src 루트), precise·캐시 설정
+        - [x] V3b-1 precise 준비 체인 삭제: `precise-snapshot-sync.ts`·`preprocess-task-queue.ts`·`interactive-accuracy-router.ts`(약 2,100줄). 키워드·정밀 모드 변경은 `applyAnalysisProfileChange`가 현재 파일을 다시 표시하고, 키워드 목록은 새 코어 `keywordContext`로 받는다. 정확도 라우터는 항상 준비됨을 돌려준다. `preprocess-analysis-controller.ts`의 `taskQueue`·`preciseSync`·`accuracyRouter`는 아무것도 하지 않는 대체 객체라 V3b-2에서 호출부와 함께 지운다
+        - 확인: `LitForwardPass` 비활성 54줄, F12(`Lighting.hlsl:18`)·hover 정상, 콘솔 오류 없음
+        - [ ] V3b-2 나머지 조정 계층 삭제: `ls/`, `worker-clients.ts`, `precise-snapshot-sync.ts`(약 970줄), `preprocess-analysis-controller.ts`·`preprocess-presentation-controller.ts`의 precise 작업 큐, `strict-navigation-controller`·`progressive-interaction-controller`·`interactive-request-executor`·`interactive-accuracy-router`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`(src 루트), precise·캐시 설정
     - [x] V4 생성기·생성물 삭제: v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
         - V3b와 독립이라 먼저 했다. 지운 것: `generate-shader-viewer-index-v2`·`verify-*`·`generate-all`, `_lib`의 `hlsl-parse`·`viewer-v2-*`·`generated-pipeline-config`·`package-resolve`, `generated-pipeline.config.json`, `check-intellisense-v2`, `check-clean-deploy-generator`, `check-project-symbol-hydration`, `check-reference-graph-layout`·`-primary`(v2 manifest를 읽었다. v5 include 그래프로 다시 만들 수 있다), `urp-17.5.0/`(추적 파일 360개)
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다
@@ -1000,7 +1002,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - Phase 6 마무리 점검 완료. 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다
   - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1·V2·V3a·V4 완료, V3b(조정 계층) 남음
   - 비활성 줄 확인 방법: 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다(2026-11-25 V4 뒤 "회귀"로 적었던 것은 이 측정 오류였다. HEAD에서 `LitForwardPass` 54줄 정상)
-  - 다음 항목: V3b 조정 계층 삭제
+  - 다음 항목: V3b-2 나머지 조정 계층 삭제(V3b-1 대체 객체의 호출부 정리부터)
   - (V1b 메모, 완료)
     - `bootstrap.ts`의 `loadManifest`: `viewer-v2/manifest.json` 대신 `indexFileEntries()`·`indexIncludeGraph()`로 `ViewerV2Manifest`를 만든다. `versionDir`는 `VIEWER_STORAGE_VERSION_DIR`(`urp-17.5.0`, 저장 키 이름공간)
     - `document-source-controller.ts`: v2 payload 대체(`entry.filePath`) 제거
@@ -1013,7 +1015,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
 - 다음 순서 제안
-  1. 파일 목록을 v5 manifest만으로 구성한 뒤 v2 워커·조정 코드·v2 생성물 삭제(§4.3), Phase 5 마무리 점검
+  1. V3b-2 나머지 v2 조정 계층 삭제(Phase 5 항목), 설정 옵션 중 v2 전용(정확도 향상·백그라운드 정밀 준비·캐시·디버그 우회) 정리, Phase 5 마무리 점검
   2. Phase 7 남은 항목(새 파일 경로와 301, `?file=` 쿼리 방식 제거, 심볼 페이지 보강, sitemap 분할)
   3. D1 브라우저 자동화: Playwright 같은 의존성을 들일지 사람이 정한다
   4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(§9 "후순위 작업")
