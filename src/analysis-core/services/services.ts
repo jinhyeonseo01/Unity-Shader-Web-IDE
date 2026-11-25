@@ -136,8 +136,8 @@ export class UnitServices {
     if (hit.macro) {
       const m = hit.macro;
       const file = m.external ? undefined : this.unit.result.files.get(m.location.fileId);
-      const title = m.keyword !== null
-        ? `#pragma ${m.keyword} ${m.name}`
+      const title = m.directive !== null
+        ? `#pragma ${m.directive} ${m.name}`
         : file ? file.lineText(file.lineOf(m.location.start)).trim() : `#define ${m.name}${m.functionLike ? "(...)" : ""}`;
       return { title, kind: "macro", type: null, location: m.predefined ? null : m.location, ...(hit.off ? { off: true } : {}) };
     }

@@ -1,6 +1,6 @@
 // File view (plan §3.11, D15-D17): the whole-file results of one analysis
-// profile, built once and applied at once: semantic tokens and inactive
-// ranges. Both sources build it with the same projection, so a file looks
+// profile, built once and applied at once: semantic tokens, inactive ranges
+// (lines) and inactive spans (dropped macro arguments, §3.12). Both sources build it with the same projection, so a file looks
 // the same whether its view comes from the Index v5 unit (default profile)
 // or from a runtime analysis (any profile, workspace files).
 
@@ -132,8 +132,10 @@ export function inactiveSpanAt(view: Pick<FileView, "inactiveSpans">, line: numb
  * file's Index v5 rows of every profile (the resolution of a profile where
  * the code is active); (2) `kindByName`, a name lookup (kind only, for code
  * no profile resolves and for workspace files). Never outside the inactive
- * ranges and spans, never where the view already has a token. Preprocessor
- * lines are skipped.
+ * ranges and spans, never where the view already has a token. On
+ * preprocessor lines only (1)'s macro rows count: a conditional directive
+ * nested in an inactive branch shows its macro names as another profile
+ * resolves them (plan §3.12.2 C1); the name lookup skips those lines.
  */
 export function inactiveRegionTokens(view: FileView, sources: {
   otherProfiles?: IndexUnitRows | null;
@@ -161,8 +163,9 @@ export function inactiveRegionTokens(view: FileView, sources: {
   const isDirective = (line: number) => !!code && /^\s*#/.test(code[line - 1] ?? "");
   const unit = sources.otherProfiles;
   if (unit) {
-    for (const [line, col, length, ref, role] of [...unit.occurrences, ...unit.macroOccurrences]) {
-      if (!inside(line, col, length) || isDirective(line)) continue;
+    const rows = [...unit.occurrences.map((row) => ({ row, macro: false })), ...unit.macroOccurrences.map((row) => ({ row, macro: true }))];
+    for (const { row: [line, col, length, ref, role], macro } of rows) {
+      if (!inside(line, col, length) || (!macro && isDirective(line))) continue;
       const projected = projectOccurrence(unit.refs[ref], role);
       if (projected) add({ line, col, length, type: projected.type, modifiers: projected.modifiers | INACTIVE });
     }

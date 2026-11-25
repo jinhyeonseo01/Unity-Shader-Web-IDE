@@ -479,7 +479,7 @@ export type MacroSymbol = {
   location: Location;
   predefined: boolean;
   functionLike: boolean;
-  keyword: string | null; // shader keyword: its pragma directive
+  directive: string | null; // a shader keyword's pragma directive (e.g. "shader_feature_local"); null for a #define
   external: boolean; // a declaration site outside this analysis (package sources table)
 };
 export type MacroOccurrence = { location: Location; symbolId: string | null; role: "decl" | "use" | "condition" | "off" };
@@ -493,7 +493,7 @@ export function bindMacros(result: PreprocessResult, declarations?: MacroDeclara
     const base = `${def.location.fileId}#macro:${def.name}`;
     let id = base;
     for (let n = 2; symbols.has(id); n += 1) id = `${base}~${n}`;
-    symbols.set(id, { id, name: def.name, location: def.location, predefined: def.predefined, functionLike: def.params !== null, keyword: null, external: false });
+    symbols.set(id, { id, name: def.name, location: def.location, predefined: def.predefined, functionLike: def.params !== null, directive: null, external: false });
     idOf.set(def, id);
     return id;
   };
@@ -510,7 +510,7 @@ export function bindMacros(result: PreprocessResult, declarations?: MacroDeclara
       if (symbols.has(id)) continue;
       const start = file.offsetOf({ line: pragma.line, col: site.col });
       const location = { fileId: pragma.fileId, start, end: start + site.length };
-      symbols.set(id, { id, name: site.name, location, predefined: false, functionLike: false, keyword: site.directive, external: false });
+      symbols.set(id, { id, name: site.name, location, predefined: false, functionLike: false, directive: site.directive, external: false });
       if (!keywordOf.has(site.name)) keywordOf.set(site.name, id);
       // A shortcut directive's keywords share its word: no token of their own there.
       if (site.explicit) occurrences.push({ location, symbolId: id, role: "decl" });
@@ -526,7 +526,7 @@ export function bindMacros(result: PreprocessResult, declarations?: MacroDeclara
     if (!symbols.has(id)) {
       symbols.set(id, {
         id, name, location: { fileId: d.fileId, start: d.start, end: d.end }, predefined: false,
-        functionLike: d.functionLike, keyword: d.directive, external: true,
+        functionLike: d.functionLike, directive: d.directive, external: true,
       });
     }
     return id;

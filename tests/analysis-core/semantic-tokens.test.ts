@@ -44,7 +44,7 @@ test("inactive-region tokens: other profiles' rows, then names; only inside inac
   const INACTIVE = 1 << 4;
   const text = [
     "float4 Shade(float3 n) {", // 1 active
-    "#if defined(_KEY)",        // 2 directive
+    "#if defined(_KEY)",        // 2 directive nested in an inactive branch: macro rows only
     "  n = Helper(n);",          // 3 inactive: rows of the _KEY profile
     "  Other(n); // Helper",     // 4 inactive: name lookup, comment ignored
     "#endif",                    // 5
@@ -58,16 +58,17 @@ test("inactive-region tokens: other profiles' rows, then names; only inside inac
     inactiveSpans: [],
   };
   const otherProfiles = {
-    refs: ["f.hlsl#function:Shade(float3)/parameter:n@20", "f.hlsl#function:Helper(float3)"],
+    refs: ["f.hlsl#function:Shade(float3)/parameter:n@20", "f.hlsl#function:Helper(float3)", "f.shader#keyword:_KEY@9"],
     occurrences: [
       [3, 3, 1, 0, ROLE_CODE.write, "+1"], [3, 7, 6, 1, ROLE_CODE.call, "+1"], [3, 14, 1, 0, ROLE_CODE.read, "+1"],
       [6, 10, 6, 1, ROLE_CODE.call], // active position: the view's token stays
     ] as Array<[number, number, number, number, number, string?]>,
-    macroOccurrences: [],
+    macroOccurrences: [[2, 13, 4, 2, ROLE_CODE.condition, "+1"]] as Array<[number, number, number, number, number, string?]>,
   };
   const kindByName = new Map([...kindsOfResolvedNames(view.tokens, text), ["Other", "function" as const]]);
   const tokens = inactiveRegionTokens(view, { otherProfiles, text, kindByName });
   assert.deepEqual(tokens.map((t) => `${t.line}:${t.col}:${t.type}:${t.modifiers}`), [
+    `2:13:macro:${INACTIVE}`,
     `3:3:parameter:${INACTIVE}`, `3:7:function:${INACTIVE}`, `3:14:parameter:${INACTIVE}`,
     `4:3:function:${INACTIVE}`, `4:9:parameter:${INACTIVE}`,
   ]);

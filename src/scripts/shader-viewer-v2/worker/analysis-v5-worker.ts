@@ -6,8 +6,8 @@
 // Request:  { id, method, fileId, text?, line?, col?, workspace?, keywords? }
 //           Workspace files, at a position: "definition" | "references" | "hover" | "signature" | "completion".
 //           Workspace files, whole file: "outline" (diagnostics come with "fileView").
-//           Any file, whole file: "fileView" (semantic tokens + inactive ranges of one
-//           profile, plan §3.11; a .shader merges every pass).
+//           Any file, whole file: "fileView" (semantic tokens, inactive ranges and spans of
+//           one profile, plan §3.11, §3.12; a .shader merges every pass).
 //           Package files: "packageDefinition" | "packageHover" | "packageReferences" | "packageOutline".
 //           Any file: "keywordContext" (keywords declared by the file's units).
 //           `workspace` is the current [fileId, text] list of all workspace files, so that

@@ -202,7 +202,7 @@ const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
     });
   }
   // Macro symbol row: [id, "macro" | "keyword", name, line, col, length, keyword directive, "(...)" if function-like, null].
-  const macroSymbolRow = (def, p) => [def.id, def.keyword ? "keyword" : "macro", def.name, p.line, p.col, def.location.end - def.location.start, def.keyword, def.functionLike ? "(...)" : null, null];
+  const macroSymbolRow = (def, p) => [def.id, def.directive ? "keyword" : "macro", def.name, p.line, p.col, def.location.end - def.location.start, def.directive, def.functionLike ? "(...)" : null, null];
   for (const o of macros.occurrences) {
     if (o.location.fileId !== fileId || !o.symbolId) continue;
     const p = file.positionOf(o.location.start);

@@ -588,8 +588,9 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - **화면 일관성**: provider가 받는 토큰과 장식·진단은 같은 store 항목에서 같은 틱에 나온다(구조로 보장). 위치 질의는 같은 `resolveProfile()`를 쓴다(ST4). 늦게 온 응답은 (문서 버전, 프로파일 키)로 버린다
 - **추적 이벤트**: `file-view-applied`는 적용된 뷰의 출처(`viewSource`)와 프로파일 키를 기록한다. 키워드를 한 번 바꾸면 이 이벤트가 한 번 나와야 한다
 - **고정 브라우저 기준선**(단계마다 같은 값으로 확인한다. 방법은 §9 "다음 작업"의 줄별 대조)
-  - `LitForwardPass` 프리셋 `lit-default`(뷰어 기본값): 출처 분석, 시맨틱 토큰 223개, 비활성 54줄. 93·95·106·114행에 색이 있고, 97·104·108·111·112행은 색 없이 흐리다. 줄별 토큰과 장식을 대조해 어긋난 줄이 0이다
-  - `LitForwardPass` 프리셋 `baseline-none`(키워드 없음): 출처 색인, 시맨틱 토큰 180개, 비활성 67줄. 위 줄들이 정반대가 된다(93·95·104·106·111·112행 흐림, 97·108·114행 색)
+  - `LitForwardPass` 프리셋 `lit-default`(뷰어 기본값): 출처 분석, 시맨틱 토큰 254개, 비활성 54줄, 글자 범위 11개. 93·95·106·114행에 색이 있고, 97·104·108·111·112행은 색 없이 흐리다. 줄별 토큰과 장식을 대조해 어긋난 줄이 0이다
+  - `LitForwardPass` 프리셋 `baseline-none`(키워드 없음): 출처 색인, 시맨틱 토큰 217개, 비활성 67줄. 위 줄들이 정반대가 된다(93·95·104·106·111·112행 흐림, 97·108·114행 색)
+  - 토큰 수는 NC1(2026-11-26)에서 223→254, 180→217로 바뀌었다. 꺼진 매크로 이름과 키워드 선언에도 `macro` 토큰이 생겼기 때문이다. 비활성 줄 수는 그대로다
   - 이전 기록의 "비활성 54줄"은 `lit-default` 값이고, "토큰 180개"는 ST3 전 시맨틱 토큰이 프리셋과 무관하게 색인 기본 프로파일이었던 값이다(S1)
   - F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover(`InitializeInputData` 74줄)
   - 워크스페이스 파일 `virtual:Assets/WorkspaceCheck.shader`: 시맨틱 토큰 22개
@@ -883,7 +884,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 성능 측정과 튜닝, IDE 도움말 문서 갱신
 - **완료 기준**: §2.3.6 최종 수락 기준 중 SEO를 뺀 전 항목 충족
 
-### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — NC0~NC2 완료, NC3 대기
+### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — 완료(NC0~NC3)
 - 순서: NC0 우클릭 처리 정리 → NC1 꺼진 매크로(`disabled`) → NC2 버려진 매크로 인자(`inactiveSpans`) → NC3 마무리 점검. 단계마다 커밋한다
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
@@ -1291,11 +1292,30 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
       - hover: "현재 프로파일에서 컴파일되지 않음: `OUTPUT_SH4`가 이 인자를 쓰지 않는다."
       - 두 흐리기 토글을 끄면 일반 색(`#9cdcfe`, 투명도 1)으로 돌아온다
     - 한계: `probeOcclusion`처럼 어느 단일 키워드 프로파일도 해석하지 못하는 이름은 색만 이름으로 찾고, hover·F12는 없다(§3.12.5)
-- [ ] NC3 마무리 점검(별도 커밋)
-  - §3.12.4 완료 기준 전부 확인
-  - 고정 기준선 새 값 기록(§3.11.7 갱신)
-  - 성능 확인
-  - 쓰이지 않는 코드·이름 정리
+- [x] NC3 마무리 점검(별도 커밋)
+  - §3.12.4 완료 기준(앱 내 브라우저 `astro preview`, 2026-11-26)
+    - 우클릭: NC0에서 확인했고, 사용자 환경 확인도 끝났다
+    - `lit-default`: 204행 `output.probeOcclusion`이 흐리고 `output`·`probeOcclusion`에 `inactive` 토큰이 붙는다. 흐리기 토글을 끄면 일반 색으로 돌아온다(NC2c)
+    - `baseline-none`
+      - 87행 `_NORMALMAP`: `macro`+`disabled` 색(`#8a6d88`), hover "`#pragma shader_feature_local _NORMALMAP` · `Lit.shader:123` · 현재 프로파일에서 꺼짐", F12 → `Lit.shader:123` pragma 줄
+      - 64행 `USE_APV_PROBE_OCCLUSION` F12 → `ProbeVolume.hlsl:93`(NC1c)
+      - 어디에도 정의가 없는 이름은 흰색: 단위 테스트(`UNKNOWN_NAME`)로 확인한다. `LitForwardPass`의 조건 이름은 모두 키워드나 패키지 `#define`이다
+    - 검사: `check:file-view` 기본(글자 범위 235개 포함)·`--profiles`(6,637건) 불일치 0, `check:index` 결정성, `test:core` 61개(N1·N2 단위 테스트 포함)
+  - 마무리 점검에서 찾아 고친 것: 비활성 구간 안에 중첩된 조건 지시어(`LitForwardPass` 92·120·123·128·237행)의 매크로 이름이 흰색이었다. `inactiveRegionTokens`가 전처리기 줄을 모두 건너뛰었기 때문이다. 전처리기 줄에서도 다른 프로파일의 매크로 행은 쓰도록 고쳤다(이름 찾기는 계속 건너뛴다). 이제 `inactive` 매크로 색이다(C1). `baseline-none`의 비활성 구간 토큰이 198→205개가 됐다
+  - 고정 기준선(§3.11.7 갱신)
+    - `lit-default` 254토큰·비활성 54줄·글자 범위 11개, `baseline-none` 217토큰·67줄. 줄별 대조(`inputData` 색과 장식)에서 93·95·106·114행 색, 97·104·108·111·112행 흐림이 맞는다
+    - 255행 `inputData`는 줄은 활성이지만 `SETUP_DEBUG_TEXTURE_DATA`가 버리는 인자라 흐리다(NC2의 새 동작)
+    - 비활성 121·124·129·148행의 `inputData`는 색이 없다(NC 전과 같다). 두 키워드가 함께 켜져야 활성인 구간이라 단일 키워드 프로파일 행이 없고, `inputData`는 파일 안에서 파라미터와 지역 변수로 종류가 갈려 이름 찾기에서도 빠진다(§3.11.9 한계)
+    - F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover `InitializeInputData` 정상, 워크스페이스 `WorkspaceCheck.shader` 22토큰(그대로)
+    - 프리셋을 한 번 바꾸면 `file-view-applied`가 한 번 나온다
+  - 성능(`astro preview`)
+    - `LitForwardPass` 첫 뷰 32ms(색인), `lit-default` 첫 분석 251ms, 이후 전환 24~26ms
+    - `Lit.shader` 첫 뷰 751ms(이전 806ms, 목표 500ms 미달은 §3.11.9 그대로), 새 키워드 조합 전환 333ms(목표 600ms 이내)
+  - 정리
+    - 이름: `MacroSymbol.keyword` → `directive`(키워드 이름이 아니라 pragma 지시어를 담는다. `MacroDeclaration.directive`와 맞춘다). 색인 결과는 바이트까지 같다
+    - 파일 뷰를 설명하는 주석(코어, 워커, 컨트롤러)에 글자 범위를 넣었다
+    - `tsc --noUnusedLocals`: 코어·뷰어 경고 0
+  - 관찰(고치지 않음): 포함 가드 `#ifndef X_INCLUDED`의 `X`도 "꺼짐"으로 칠해진다. 그 줄에서는 실제로 정의되지 않았으므로 규칙대로다
 
 ### 우선 작업 PA: 분석 파싱 결함 (2026-11-26 추가, §3.13)
 단계마다 커밋 하나씩 한다. 단계마다 다음을 확인한다.
@@ -1408,7 +1428,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-26 갱신, NC0~NC2·PA0 완료 시점)
+### 다음 작업 (인수인계, 2026-11-26 갱신, 우선 작업 NC·PA0 완료 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 완료. 기능 전환, v2 삭제(V1~V4, V3c), 시맨틱 토큰 재설계(ST0~ST7), 마무리 점검
@@ -1416,29 +1436,20 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 시맨틱 토큰 재설계(ST, §3.11): ST0 설계, ST1 코어 파일 뷰·`check:file-view`, ST2 워커 `fileView`, ST3 `FileViewController`, ST4 프로파일(키워드 + 호스트)·위치 질의 경로 통일 완료. 시맨틱 토큰이 선택 키워드를 따르지 않던 버그(S1)는 ST3에서 고쳤다
     - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
   - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
+  - 우선 작업 NC(§3.12): 완료. 우클릭 정리, 꺼진 매크로(`disabled`), 버려진 매크로 인자(`inactiveSpans`), 마무리 점검(고정 기준선 갱신: `lit-default` 254토큰, `baseline-none` 217토큰)
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. B5·D1이 남았다
 - 다음 순서
-  1. 우선 작업 NC(§3.12, §9 "우선 작업 NC"): NC3 마무리 점검. NC0 우클릭(사용자 환경 확인 포함), NC1 꺼진 매크로, NC2 버려진 매크로 인자는 완료했다
-  2. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
-  3. Phase 7 남은 항목
-  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
-- NC 착수 메모
-  - 꺼진 매크로
-    - 바인더는 정의 없는 조건 사용을 이미 기록한다(`bind/binder.ts:469`, `symbolId: null`)
-    - 이 행을 버리는 곳은 `services/file-view.ts:71`과 생성기 `tools/build-index.mjs`의 `macroOccurrences` 루프다
-    - 키워드 목록은 `profile/build-profile.ts`의 `parseKeywordGroups(result.pragmas)`에서 얻는다
-  - 버려진 인자: `preprocess/preprocessor.ts`의 `collectArgs`(인자 토큰)와 `substitute`(파라미터 사용)
-  - 이름 찾기 출처: 브리지 `indexGlobalNameKinds()`(search 행), 코어 `kindsOfResolvedNames`, `inactiveRegionTokens`
-  - 범례를 바꾸면 provider legend도 같이 바뀐다(`SEMANTIC_LEGEND`를 그대로 쓰기 때문이다)
-  - 테마 규칙은 `language/monaco-languages.ts`의 `INACTIVE_SEMANTIC_COLORS` 옆에 둔다
+  1. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
+  2. Phase 7 남은 항목
+  3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
 - ST 착수 메모
   - 지금 경로(ST2 뒤)
     - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`(`encodeSemanticTokens`·`tokenTypeFor`)
     - 워커 `worker/analysis-v5-worker.ts`: `fileView`(패키지 `packageUnitsFor`, 워크스페이스 `allUnits`), `keywordContext`
     - 브리지 `bootstrap/index-v5-bridge.ts`: 프로파일 `resolveProfile`·`profileKey`(계획의 `currentProfile()`·`route()`), 파일 뷰 `indexFileView`·`workerFileView`, 위치 질의 `definitionAt`·`referencesAt`·`hoverAt`·`outlineOf`
     - 메인 `bootstrap/file-view-controller.ts`, provider `bootstrap/monaco-provider-registry.ts`, 키워드 변경 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`
-  - 색인 행 형식: occurrence `[line, col, length, refIndex, role, mask?]`, 역할 코드는 코어 `ROLE_CODE`(`decl 0, read 1, write 2, call 3, type 4, use 5, condition 6`). 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 키워드 없음, 비트 k = 단일 키워드 프로파일). 색인 `inactive`는 기본 프로파일 것만 있고, `.shader`는 모든 패스의 합이다
+  - 색인 행 형식: occurrence `[line, col, length, refIndex, role, mask?]`, 역할 코드는 코어 `ROLE_CODE`(`decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7`). 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 키워드 없음, 비트 k = 단일 키워드 프로파일). 색인 `inactive`(줄 범위)와 `inactiveSpans`(버려진 매크로 인자, `[startLine, startCol, endLine, endCol, macro]`)는 기본 프로파일 것만 있고, `.shader`는 모든 패스의 합이다. 꺼진 매크로의 선언 위치 표는 `macro-declarations.json`이다(§3.12.3)
   - 재분석 비용 측정법: 브라우저에서 `performance.getEntriesByType('resource')`로 `analysis-v5-worker` URL을 찾아 새 Worker를 만들고 `{id, method: "fileView", fileId, keywords}`를 보내 시간을 잰다
   - 줄별 대조 방법: `monaco.editor.getEditors()[0].getModel()`에서 `tokenization.getLineTokens(n).getForeground(i)`(시맨틱 색이 섞인 결과)와 `inlineClassName === "shader-viewer-v2-inactive-branch-range"` 장식을 줄마다 비교한다
   - 브라우저 확인은 `astro preview`(포트 4323, `dist`를 서빙)라서 코드를 바꾸면 `npx astro build` 뒤에 새로 고친다

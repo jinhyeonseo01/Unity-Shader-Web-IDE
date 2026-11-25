@@ -10,8 +10,8 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-// File views (plan §3.11, D15-D16): a file's semantic tokens and inactive
-// ranges come as one view of one profile and reach the editor together. The
+// File views (plan §3.11, D15-D16): a file's semantic tokens, inactive ranges
+// and inactive spans come as one view of one profile and reach the editor together. The
 // semantic tokens provider asks `semanticTokensFor`, which applies the view's
 // dimming in the same tick it hands Monaco the view's tokens, so tokens and
 // dimming never show two different profiles.
