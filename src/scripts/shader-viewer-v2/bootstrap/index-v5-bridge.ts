@@ -439,9 +439,10 @@ function requestWorker<T>(method: string, fileId: string, text: string, line: nu
 }
 
 // File view of a profile from the worker (plan §3.11): package files in their
-// index context (or the chosen host), workspace files from the editor text.
-export function workerFileView(fileId: string, text: string, profile: ResolvedProfile): Promise<FileView | null> {
-  return requestWorker<FileView>("fileView", fileId, text, 1, 1, profile);
+// index context (or the chosen host), workspace files from the editor text
+// with their diagnostics (plan §3.11.6).
+export function workerFileView(fileId: string, text: string, profile: ResolvedProfile): Promise<(FileView & { diagnostics?: CoreDiagnostic[] }) | null> {
+  return requestWorker<FileView & { diagnostics?: CoreDiagnostic[] }>("fileView", fileId, text, 1, 1, profile);
 }
 
 /** Keywords declared by the file's units and the files declaring them (package or workspace file). */
@@ -451,26 +452,6 @@ export async function keywordContext(fileId: string, text: string): Promise<{ ke
 }
 
 export type CoreDiagnostic = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
-
-// Several editor events apply diagnostics for the same edit. The last request
-// per file is kept with everything its result depends on (file text,
-// workspace contents, keywords); an identical call reuses it, in flight or
-// done. A failed request (null) is not reused.
-const lastDiagnostics = new Map<string, { key: string; result: Promise<CoreDiagnostic[] | null> }>();
-
-export async function workspaceDiagnostics(fileId: string, text: string): Promise<CoreDiagnostic[] | null> {
-  if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  const workspace = (workspaceSources?.() ?? []).map(([id, source]) => `${id}\u0001${source}`).join("\u0002");
-  const key = [text, profileKey(fileId), workspace].join("\u0000");
-  const last = lastDiagnostics.get(fileId);
-  if (last?.key === key) return last.result;
-  const result = resolveProfile(fileId).then((profile) => requestWorker<CoreDiagnostic[]>("diagnostics", fileId, text, 1, 1, profile)).then((items) => {
-    if (items === null && lastDiagnostics.get(fileId)?.key === key) lastDiagnostics.delete(fileId);
-    return items;
-  });
-  lastDiagnostics.set(fileId, { key, result });
-  return result;
-}
 
 export type CoreCompletion = { label: string; kind: string; detail: string };
 

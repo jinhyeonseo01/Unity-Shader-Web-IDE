@@ -316,4 +316,8 @@ export type ViewerV2AppliedFileView = {
   docVersion: number;
   profileKey: string; // index-v5-bridge profileKey(fileId): keywords and host
   source: "index" | "analysis";
+  // Workspace files: diagnostics of the same analysis (plan §3.11.6); package files: none.
+  diagnostics: ViewerV2FileViewDiagnostic[];
 };
+
+export type ViewerV2FileViewDiagnostic = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };

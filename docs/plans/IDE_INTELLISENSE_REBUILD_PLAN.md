@@ -620,7 +620,7 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - [x] 브리지: `hasSelectedKeywords`·`selectedKeywords` 분기(ST4)
 - [x] 뷰어: `SEMANTIC_TOKEN_LEGEND`(`bootstrap/constants.ts`), `ViewerV2InactiveBranchRanges`, `preprocess-presentation-controller.ts`(FileViewController로 합침)(ST3)
 - [x] 뷰어: 정확도 향상 모드(V3b-2e(2)를 흡수, ST5c에서 삭제)
-- [ ] 뷰어: 진단 별도 요청과 `lastDiagnostics`(ST6)
+- [x] 뷰어: 진단 별도 요청과 `lastDiagnostics`(ST6)
 - `inactive` modifier와 "비활성 전처리 및 동작 흐리게 표시" 토글은 지우지 않고 §3.11.5로 되살린다
 
 ---
@@ -992,7 +992,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - 완료 기준: 키워드를 켠 상태에서 아웃라인이 그 프로파일의 선언만 보인다. 호스트를 바꾸면 분석 문맥이 바뀐다. 기준선 유지
         - 결과: 브리지에 `setProfileProvider`·`profileKey(fileId)`·`resolveProfile(fileId)`(키워드 + 호스트, 출처 `index`/`analysis`)와 경로 통일 질의 `definitionAt`·`referencesAt`·`hoverAt`·`outlineOf`. 호스트는 파일의 분석 설정에 사용자가 저장한 것만 쓰고(`hostShaderFileId`, `hostProgramBlockId`의 줄), 헤더가 호스트 패스 문맥일 때만 의미가 있다. 코어 `PackageUnits.unitsFor(…, host)`가 그 호스트의 패스 중 헤더를 포함하는 첫 패스로 분석한다(없으면 색인 문맥). 워커는 `packageReferences`(unit 안 위치 + unit 파일 목록)·`packageOutline`을 더했다. 아웃라인은 프로파일이 바뀔 때 다시 그린다. 지운 것: `hasSelectedKeywords`·`selectedKeywords`·`setKeywordProvider`, `indexDefinition`·`indexReferences`·`indexHover` 공개 함수, `workspaceDefinition`·`workspaceReferences`·`workspaceHover`·`workspaceOutline`
         - 확인(브라우저): `LitInput.hlsl` 아웃라인 키워드 없음 47개(색인), `lit-dots-instanced` 86개(DOTS cbuffer·변수 추가), `lit-default` 44개. `lit-default` 기준선(223개·54줄·줄별 대조 0), `baseline-none` 67줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`(워커 경로), hover `InitializeInputData`, 워크스페이스 22개. 워커 직접 요청: `LitInput.hlsl` 호스트 `ComplexLit.shader` → 키워드 61개(`_CLEARCOAT`·`_CLEARCOATMAP` 추가, 출처 `ComplexLit.shader`), 포함하지 않는 `Unlit.shader` → 색인 문맥(Lit)으로 돌아감. `packageReferences`(`InitializeInputData`, `_NORMALMAP`) → 2곳, unit 파일 68개. `check:runtime`·`check:file-view`(불일치 0)·`pnpm check` 0 errors·`test:core` 53개 통과
-    - [ ] ST5 비활성 구간 토큰 복원(§3.11.5). 각 항목 커밋
+    - [x] ST5 비활성 구간 토큰 복원(§3.11.5). 각 항목 커밋
         - [x] ST5a `check:file-view --profiles`: 단일 키워드 프로파일마다 색인 마스크 행 = 그 키워드의 런타임 분석(§3.11.7). 출처 1의 정확성 전제
             - 결과: 처음 돌렸을 때 6,637건 중 2건 불일치(`GTAO.compute` `_BLUE_NOISE`, `ProbeVolumeBlendStates.compute` `PROBE_VOLUMES_L2`). 원인은 생성기가 단독 문맥 파일을 키워드 없이 한 번만 분석해 프로파일 행이 없던 것이다. 생성기가 단독 파일도 선언 키워드마다(`dynamic_branch` 제외) 런타임과 같은 `#define K 1`로 분석하게 고쳤다(프로파일 분석 1,905 → 1,915건). 다시 돌려 전부 일치, `check:index` 결정성 유지
         - [x] ST5b 파일 뷰에 비활성 구간 토큰(`inactive` modifier): 출처 1 색인의 다른 프로파일 행, 출처 2 현재 unit 전역 심볼 이름 조회. 워커 뷰도 같은 규칙. "비활성 전처리 및 동작 흐리게 표시" 토글이 다시 동작한다
@@ -1002,7 +1002,10 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
             - 결과: 설정 그룹 토글, `preciseBranchTrackingEnabled` 필드, 세션 저장 키·persist/resolve 함수, 적용 함수와 상태 문구, i18n 4개 파일 키 5개씩, CSS(`group-toggle`, `is-suspended`)를 지웠다. 분석 상태는 항상 정밀 경로(`"stale"`, `trackProgress: true`)로 둔다
             - 브라우저 확인: 그룹 토글 없음, 흐리기 토글 두 개가 켜고 꺼짐, LitForwardPass `lit-default` 223토큰·비활성 54줄·비활성 토큰 144 유지
         - 완료 기준: §3.11.8 "회귀 없음" 항목
-    - [ ] ST6 워크스페이스 진단을 파일 뷰에(§3.11.6): 진단 별도 요청과 캐시(`lastDiagnostics`) 삭제. 완료 기준: 편집 중 토큰·비활성 범위·진단이 같은 문서 버전
+    - [x] ST6 워크스페이스 진단을 파일 뷰에(§3.11.6): 진단 별도 요청과 캐시(`lastDiagnostics`) 삭제. 완료 기준: 편집 중 토큰·비활성 범위·진단이 같은 문서 버전
+        - 결과: 워커 `fileView`가 워크스페이스 파일에 같은 unit의 진단(`diagnostics`)을 싣는다. 워커 `diagnostics` 메서드, 브리지 `workspaceDiagnostics`·`lastDiagnostics`를 지웠다. `ViewerV2AppliedFileView.diagnostics`에 저장하고, provider가 토큰을 넘기는 틱에 `applyDiagnosticMarkers`로 마커를 건다. 편집 화면이 아니거나 읽기 전용이면 마커를 비운다. 뷰가 현재 문서 버전이 아니면 이전 마커를 그대로 둔다
+        - 확인(브라우저, 워크스페이스 `MyLib.hlsl`): 미선언 이름을 넣으면 같은 `file-view-loaded`(diagnostics 1)에서 `CORE_UNRESOLVED` 마커 1개, 되돌리면 0개. 진단 별도 요청 0건
+        - 검사: `test:core` 54/54, `check:runtime`, `astro check` 0 errors
     - [ ] ST7 마무리 점검(별도 커밋)과 §3.11.8 완료 기준 확인(고정 기준선, 성능, 범례, `check:file-view` 기본·`--profiles`), §3.11.10 삭제 목록 모두 체크
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제와 ST 뒤
 

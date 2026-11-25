@@ -49,6 +49,7 @@ export type {
   ViewerV2EmbedLineRange,
   ViewerV2LocaleRouteMap,
   ViewerV2AppliedFileView,
+  ViewerV2FileViewDiagnostic,
   ViewerV2NavigationEntry,
 } from "./runtime-state-types";
 

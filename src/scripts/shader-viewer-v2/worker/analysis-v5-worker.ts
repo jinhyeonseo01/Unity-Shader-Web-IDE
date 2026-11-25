@@ -5,7 +5,7 @@
 //
 // Request:  { id, method, fileId, text?, line?, col?, workspace?, keywords? }
 //           Workspace files, at a position: "definition" | "references" | "hover" | "signature" | "completion".
-//           Workspace files, whole file: "outline" | "diagnostics".
+//           Workspace files, whole file: "outline" (diagnostics come with "fileView").
 //           Any file, whole file: "fileView" (semantic tokens + inactive ranges of one
 //           profile, plan §3.11; a .shader merges every pass).
 //           Package files: "packageDefinition" | "packageHover" | "packageReferences" | "packageOutline".
@@ -230,13 +230,18 @@ async function packageUnitsFor(fileId: string, keywords: string[], host: Analysi
 // File view (plan §3.11): one profile's semantic tokens and inactive ranges,
 // from every unit of the file. Package files: the units of their index
 // context. Workspace files: every pass of a .shader, else the file.
-async function fileView(req: Request, keywords: string[]): Promise<FileView | null> {
+async function fileView(req: Request, keywords: string[]): Promise<(FileView & { diagnostics?: DiagnosticRow[] }) | null> {
   if (!req.fileId.startsWith("virtual:")) {
     const units = await packageUnitsFor(req.fileId, keywords, req.host ?? null);
     return units ? fileViewFromUnits(units, req.fileId) : null;
   }
+  // Workspace files also carry their diagnostics (plan §3.11.6), so markers
+  // come from the same analysis, document version and profile as the tokens.
   const units = await allUnits(req.fileId, req.text, req.line ?? 1, keywords);
-  return fileViewFromUnits(units.map((u) => u.services), req.fileId);
+  const diagnostics: DiagnosticRow[] = [];
+  const seen = new Set<string>();
+  for (const { services, cg } of units) collectDiagnostics(services, cg, req.fileId, diagnostics, seen);
+  return { ...fileViewFromUnits(units.map((u) => u.services), req.fileId), diagnostics };
 }
 
 // Position queries and outline of a package file under a profile other than
@@ -343,13 +348,6 @@ async function handle(req: Request): Promise<unknown> {
   if (req.method === "keywordContext") return keywordContext(req, keywords);
   if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
     return shaderOutline(req.fileId, req.text, keywords);
-  }
-  // Whole-file results: merged over every pass of a .shader.
-  if (req.method === "diagnostics") {
-    const out: DiagnosticRow[] = [];
-    const seen = new Set<string>();
-    for (const { services, cg } of await allUnits(req.fileId, req.text, line, keywords)) collectDiagnostics(services, cg, req.fileId, out, seen);
-    return out;
   }
   const services = await servicesFor(req.fileId, req.text, line, keywords);
   if (!services) return null;

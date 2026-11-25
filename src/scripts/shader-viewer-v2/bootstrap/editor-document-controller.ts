@@ -1,4 +1,5 @@
-import { isWorkspaceAnalyzableFile, outlineOf, workspaceDiagnostics } from "./index-v5-bridge";
+import { outlineOf } from "./index-v5-bridge";
+import { applyDiagnosticMarkers } from "./file-view-controller";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import { renderOutlinePanel } from "../ui/outline-panel";
 import {
@@ -188,31 +189,9 @@ export function createEditorDocumentController(
     debounceUpdateDocument(fileId);
   }
 
+  // Markers come from the file's view (plan §3.11.6); package files have none.
   function applyDiagnosticsForFile(fileId: string): void {
-    const model = getLiveModelForFile(state, fileId);
-    if (!model) return;
-    const diagnosticsEnabled = deps.workbench.isEditWorkspacePageActive() && state.uiState.isEditable;
-    if (!diagnosticsEnabled) {
-      state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
-      return;
-    }
-    // Workspace files: diagnostics from the new analysis core (v5 worker).
-    if (isWorkspaceAnalyzableFile(fileId)) {
-      const version = model.getVersionId?.();
-      void workspaceDiagnostics(fileId, String(model.getValue?.() ?? "")).then((items) => {
-        if (!items || model.isDisposed?.() || model.getVersionId?.() !== version) return;
-        const severityOf = (s: string) => (s === "error" ? state.monaco.MarkerSeverity.Error : s === "warning" ? state.monaco.MarkerSeverity.Warning : state.monaco.MarkerSeverity.Info);
-        state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", items.map((d) => ({
-          severity: severityOf(d.severity), code: d.code, message: d.message,
-          startLineNumber: d.line, startColumn: d.col, endLineNumber: d.endLine, endColumn: d.endCol,
-        })));
-      });
-      return;
-    }
-    // Package files (Unity's own sources, Index v5): no semantic diagnostics.
-    // Analyzed without their includer they only yield false "not defined"
-    // reports, and the index keeps no per-file diagnostics.
-    state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
+    applyDiagnosticMarkers(state, fileId);
   }
 
   function applyAllKnownDiagnostics(): void {

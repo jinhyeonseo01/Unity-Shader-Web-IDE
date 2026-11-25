@@ -3,7 +3,7 @@ import { inactiveRegionTokens, kindsOfResolvedNames } from "../../../analysis-co
 import { indexFileView, indexGlobalNameKinds, indexRowsOfAllProfiles, isIndexedPackageFile, profileKey, resolveProfile, workerFileView } from "./index-v5-bridge";
 import { isEffectiveInactiveBranchRangeDimmingEnabled } from "./highlight-macro-state";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
-import type { RuntimeState, ViewerV2AppliedFileView } from "./runtime-state";
+import type { RuntimeState, ViewerV2AppliedFileView, ViewerV2FileViewDiagnostic } from "./runtime-state";
 import { traceRuntime } from "../runtime-trace";
 
 function clamp(value: number, min: number, max: number): number {
@@ -33,6 +33,7 @@ export function createFileViewController(state: RuntimeState) {
       ? await indexFileView(fileId)
       : await workerFileView(fileId, isIndexedPackageFile(fileId) ? "" : String(model.getValue?.() ?? ""), profile);
     if (!view) return null;
+    const diagnostics = (view as { diagnostics?: ViewerV2FileViewDiagnostic[] }).diagnostics ?? [];
     // Inactive-region tokens (plan §3.11.5): other profiles' index rows, then
     // names (the file's own resolved names, then the package's globals).
     const text = String(model.getValue?.() ?? "");
@@ -46,9 +47,10 @@ export function createFileViewController(state: RuntimeState) {
       tokens: view.tokens.length,
       inactiveTokens: inactiveTokens.length,
       inactiveRanges: view.inactive.length,
+      diagnostics: diagnostics.length,
       ms: Math.round(performance.now() - started),
     });
-    return { view, inactiveTokens, docVersion, profileKey: key, source };
+    return { view, inactiveTokens, docVersion, profileKey: key, source, diagnostics };
   }
 
   function isCurrent(fileId: string, applied: ViewerV2AppliedFileView): boolean {
@@ -132,6 +134,7 @@ export function createFileViewController(state: RuntimeState) {
     }
     if (!applied) return new Uint32Array();
     if (state.documentState.currentFileId === fileId) applyDecorations(fileId, applied);
+    applyDiagnosticMarkers(state, fileId);
     traceRuntime("monaco", "file-view-applied", {
       fileId,
       source: applied.source,
@@ -174,3 +177,29 @@ export function createFileViewController(state: RuntimeState) {
 }
 
 export type FileViewController = ReturnType<typeof createFileViewController>;
+
+// Markers show only while editing a workspace (edit page, editable editor).
+function diagnosticsShown(state: RuntimeState): boolean {
+  return state.workbenchState.activePageId === "edit" && state.uiState.isEditable;
+}
+
+/**
+ * Markers of a file from its current view (plan §3.11.6): the view's
+ * diagnostics, so they match the shown tokens' document version and profile.
+ * Without a current view the old markers stay until the provider brings one.
+ */
+export function applyDiagnosticMarkers(state: RuntimeState, fileId: string): void {
+  const model = getLiveModelForFile(state, fileId);
+  if (!model) return;
+  if (!diagnosticsShown(state)) {
+    state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
+    return;
+  }
+  const applied = state.fileViewByFileId.get(fileId);
+  if (!applied || applied.docVersion !== getTrackedModelVersion(state, fileId)) return;
+  const severityOf = (s: string) => (s === "error" ? state.monaco.MarkerSeverity.Error : s === "warning" ? state.monaco.MarkerSeverity.Warning : state.monaco.MarkerSeverity.Info);
+  state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", applied.diagnostics.map((d) => ({
+    severity: severityOf(d.severity), code: d.code, message: d.message,
+    startLineNumber: d.line, startColumn: d.col, endLineNumber: d.endLine, endColumn: d.endCol,
+  })));
+}
