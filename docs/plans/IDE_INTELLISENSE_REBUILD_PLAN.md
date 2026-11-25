@@ -806,30 +806,22 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 조사(2026-11-25): v2 코드는 `src/scripts/shader-viewer-v2/` 약 4.7만 줄 중 `worker/` 1.4만 줄과 `bootstrap/`의 조정 계층이다. 메인 스레드에서 v2 워커 두 개(`ls-worker`, `precise-analysis-worker`)에 요청하는 파일은 13개다. v2 생성물(`book/public/generated/urp-17.5.0/viewer-v2/`, git에 360개 파일)은 뷰어 파일 목록, 그래프 페이지, Astro 페이지 생성(`viewer-page.ts`, `ide-source-index.mjs`), 언어 카탈로그(구문 강조 키워드, 11KB)가 읽는다
   - 단계(각각 커밋)
     - [x] V1 데이터 전환: 뷰어·그래프·Astro 페이지의 파일 목록과 include 그래프를 v5 manifest만으로 만든다. 언어 카탈로그는 v2 생성기 밖의 고정 파일로 옮긴다. 완료 기준: 페이지 로드 때 `viewer-v2/` 요청 0
-      - [x] V1a Astro 페이지·그래프·언어 카탈로그
-        - `viewer-page.ts`·`ide-source-index.mjs`가 v5 manifest만 읽는다. 파일 페이지 463개, 빌드 2,716페이지(이전과 같음)
-        - 브라우저 저장 키의 이름공간은 `urp-17.5.0`으로 고정한다(`VIEWER_STORAGE_VERSION_DIR`). 저장된 워크스페이스·세션을 잃지 않는다. 파일 목록 페이지의 버전은 색인 폴더(`urp-17.6.0`)를 보인다
-        - 그래프는 뷰어가 넘기는 manifest만 쓴다(v2 manifest 요청 경로 삭제)
-        - 언어 카탈로그는 `language/unity-language-catalog.json`(고정 파일, import)
-      - [x] V1b 뷰어 런타임
-        - `loadManifest`가 `indexFileEntries()`·`indexIncludeGraph()`로 manifest를 만든다. 패키지 원본은 v5 `sources/`만 쓴다(v2 payload 대체 제거)
-        - 프로젝트 심볼: v2 심볼 표를 받지 않는다. Index 페이지 항목과 "심볼 준비" 상태는 v5 검색 행(10,432개)으로 정한다. 컨트롤러 자체는 V3에서 지운다
-        - 실제 확인(빌드 결과): 페이지 로드 때 `viewer-v2/` 요청 0. `LitForwardPass.hlsl` 비활성 54줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, Index 페이지 "일치 10432개"
-    - [x] V2 v2 워커 끊기: `lsClient`·`preciseAnalysisClient` 요청을 지우고 새 코어 결과만 쓴다(hover·completion·아웃라인·진단·시맨틱 토큰·비활성 범위의 v2 대체 경로). 워커를 만들지 않는다
+      - [x] V1a Astro 페이지·그래프·언어 카탈로그(`48d8a1f8`): `viewer-page.ts`·`ide-source-index.mjs`가 v5 manifest만 읽는다. 그래프는 뷰어가 넘기는 manifest만 쓴다. 언어 카탈로그는 `language/unity-language-catalog.json`(고정 파일)
+      - [x] V1b 뷰어 런타임(`3554f9fb`): `loadManifest`가 v5 파일 목록·include 그래프로 manifest를 만든다. 패키지 원본은 v5 `sources/`만 쓴다. Index 페이지 항목과 "심볼 준비" 상태는 v5 검색 행(10,432개)으로 정한다
+    - [x] V2 v2 워커 끊기(`2112021d`): `lsClient`·`preciseAnalysisClient` 요청을 지우고 새 코어 결과만 쓴다(hover·completion·아웃라인·진단·시맨틱 토큰·비활성 범위의 v2 대체 경로). 워커를 만들지 않는다
         - 두 클라이언트를 워커 없이 만든다(`ls/client.ts` `offlineResult`): 설정·문서 동기화는 성공, 목록 질의는 빈 값, 나머지는 취소로 답한다. 호출부는 V3에서 타입 검사를 따라 지운다
         - 확인: v2 워커·`viewer-v2/` 요청 0건, `LitForwardPass` 비활성 54줄, F12·hover·참조가 새 코어로 동작
-        - `check:runtime`에서 v2 워커 배선 계약 검사(`check-intellisense-v2`)를 뺐다. 파일은 V4에서 지운다
         - V1b 회귀 수정: v5 심볼 설치 뒤 상태 표시줄이 "심볼 로딩 중"에 머물던 것(`scheduleActiveFileStatusRefresh`)
     - [ ] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
         - [x] V3a v2 워커 코드 삭제(`b69d847f`): `worker/**`(v5 워커 제외)와 그 검사(ls-worker·precise-worker·hlsl-parser·intellisense-preprocess·v2 oracle 어댑터). 뷰어가 쓰는 include 리터럴·ShaderLab 라우터 도우미는 `viewer/`로 옮겼다
         - [x] V3b-1 precise 준비 체인 삭제(`c9854b3a`): `precise-snapshot-sync.ts`·`preprocess-task-queue.ts`·`interactive-accuracy-router.ts`(약 2,100줄). 키워드·정밀 모드 변경은 `applyAnalysisProfileChange`가 현재 파일을 다시 표시하고, 키워드 목록은 새 코어 `keywordContext`로 받는다. 정확도 라우터는 항상 준비됨을 돌려준다. `preprocess-analysis-controller.ts`의 `taskQueue`·`preciseSync`·`accuracyRouter`는 아무것도 하지 않는 대체 객체라 V3b-2에서 호출부와 함께 지운다
         - 확인: `LitForwardPass` 비활성 54줄, F12(`Lighting.hlsl:18`)·hover 정상, 콘솔 오류 없음
         - [ ] V3b-2 나머지 조정 계층 삭제: V3b-1 대체 객체(`taskQueue`·`preciseSync`·`accuracyRouter`)의 호출부, `ls/`, `worker-clients.ts`, strict·progressive 상호작용 컨트롤러, `interactive-request-executor`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`(src 루트), v2 전용 설정(정확도 향상·백그라운드 정밀 준비·캐시·디버그 우회)
-    - [x] V4 생성기·생성물 삭제: v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
+    - [x] V4 생성기·생성물 삭제(`a6ba3ccf`, `dee7d06a`): v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
         - V3b와 독립이라 먼저 했다. 지운 것: `generate-shader-viewer-index-v2`·`verify-*`·`generate-all`, `_lib`의 `hlsl-parse`·`viewer-v2-*`·`generated-pipeline-config`·`package-resolve`, `generated-pipeline.config.json`, `check-intellisense-v2`, `check-clean-deploy-generator`, `check-project-symbol-hydration`, `check-reference-graph-layout`·`-primary`(v2 manifest를 읽었다. v5 include 그래프로 다시 만들 수 있다), `urp-17.5.0/`(추적 파일 360개)
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다
         - 언어 카탈로그 수집기(`pnpm gen:unity-language-catalog`)는 뷰어가 번들하는 `language/unity-language-catalog.json`에 쓴다. `check-seo-indexability`는 v5 파일 목록만 본다
-        - `predev`·`prebuild`는 v5 색인만 만든다. 빌드 후 v2 파일 복원(`git checkout -- …viewer-v2/…`)은 더 필요 없다
+        - `predev`·`prebuild`는 v5 색인만 만든다
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제 뒤
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
