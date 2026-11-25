@@ -1,11 +1,13 @@
 // Lazy client over the Index v5 files (manifest, units, xref chunks).
-// Answers definition / references / hover / semantic tokens / inactive
-// ranges for package files without any runtime analysis. Pure TS: the
+// Answers definition / references / hover for package files, and serves the
+// unit rows their default-profile file view is built from (file-view.ts),
+// without any runtime analysis. Pure TS: the
 // caller supplies `fetchJson` (fetch() in the browser, fs in Node).
 
 import { declaringFileOf, rowInProfile, unitKey, xrefChunkOf, xrefChunkPath } from "./chunk";
 import type { KeywordCatalogRow } from "../profile/keyword-selection";
-import { encodeSemanticTokens, semanticTokensFromIndexUnit, symbolKindFromId, type IndexUnit } from "../services/semantic-tokens";
+import { symbolKindFromId } from "../services/semantic-tokens";
+import type { IndexUnitRows } from "../services/file-view";
 
 export type Position1 = { line: number; col: number }; // 1-based
 export type IndexLocation = { fileId: string; line: number; col: number; length: number };
@@ -14,7 +16,7 @@ export type IndexLocation = { fileId: string; line: number; col: number; length:
 type SymbolRow = [string, string, string, number, number, number, string | null, string | null, string | null, string?];
 type OccurrenceRow = [number, number, number, number, number, string?];
 type XrefEntry = [number, number, number, number, string?];
-type UnitFile = IndexUnit & {
+type UnitFile = IndexUnitRows & {
   fileId: string;
   context: Record<string, unknown>;
   symbols: SymbolRow[];
@@ -167,14 +169,5 @@ export class IndexClient {
           ? `struct ${name}`
           : `${type ?? ""} ${name}`.trim();
     return { title, kind, location: { fileId: s.fileId, line, col, length } };
-  }
-
-  async semanticTokens(fileId: string): Promise<number[]> {
-    const unit = await this.unit(fileId);
-    return unit ? encodeSemanticTokens(semanticTokensFromIndexUnit(unit)) : [];
-  }
-
-  async inactiveRanges(fileId: string): Promise<Array<[number, number]>> {
-    return (await this.unit(fileId))?.inactive ?? [];
   }
 }

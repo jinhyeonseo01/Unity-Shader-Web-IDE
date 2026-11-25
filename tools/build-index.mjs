@@ -22,7 +22,7 @@
 // §3.9 3); a unit that does not declare a keyword equals bit 0 there.
 // Symbol and occurrence rows found in only some profiles carry a mask as
 // their last element (`encodeProfileMask`, index-client/chunk.ts).
-// Inactive ranges are those of bit 0.
+// Inactive ranges are those of bit 0 (a .shader: of all its passes), sorted.
 //
 //   node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs [--out <dir>]
 
@@ -44,6 +44,7 @@ const { UnitServices } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
 const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await core("index-client/chunk.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
+const { ROLE_CODE } = await core("services/file-view.ts");
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
 const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipelines.universal").version;
@@ -141,7 +142,6 @@ for (const fileId of fileIds) {
 }
 
 // ---- pass 2: analyze each needed unit once, fold into per-file accumulators ----
-const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6 };
 const acc = new Map(); // fileId -> accumulator
 const accFor = (fileId) => {
   if (!acc.has(fileId)) acc.set(fileId, { symbols: new Map(), refs: [], refIndex: new Map(), occurrences: new Map(), macroOccurrences: new Map(), inactive: null, analyzedBits: new Set() });
@@ -199,7 +199,8 @@ const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
     const def = macros.symbols.get(o.symbolId);
     if (o.role === "decl" && def) mark(a.symbols, `${def.id}|${o.location.start}`, def.id, bit, toggles, () => [def.id, "macro", def.name, p.line, p.col, o.location.end - o.location.start, null, def.functionLike ? "(...)" : null, null]);
   }
-  if (bit === 0 && !fileId.endsWith(".shader") && a.inactive === null) a.inactive = (inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine]);
+  // Default profile only; a .shader gets the ranges of all its passes.
+  if (bit === 0) a.inactive = [...(a.inactive ?? []), ...(inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine])];
 };
 
 // Profile bits: 0 = no keywords, then every toggleable keyword by name.
@@ -235,6 +236,8 @@ for (const fileId of fileIds) {
 }
 
 // ---- write ----
+// Unique [startLine, endLine] pairs in line order.
+const sortedRanges = (ranges) => [...new Map(ranges.map((r) => [`${r[0]}:${r[1]}`, r])).values()].sort((x, y) => x[0] - y[0] || x[1] - y[1]);
 const xref = new Map(); // symbolId -> entries
 const searchRows = []; // [name, kind, fileIndex (manifest order), line, col, detail]
 const searchDetail = ([, kind, name, , , , type, sig]) =>
@@ -323,7 +326,7 @@ for (const fileId of fileIds) {
   const structure = fileId.endsWith(".shader")
     ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length])
     : undefined;
-  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: a.inactive ?? [], structure });
+  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(a.inactive ?? []), structure });
   // raw source text, fetched by the workspace analysis worker for includes
   fs.mkdirSync(path.join(outDir, "sources"), { recursive: true });
   fs.writeFileSync(path.join(outDir, "sources", `${key}.txt`), load(fileId).text, "utf8");

@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
-import { encodeSemanticTokens, semanticTokensFromIndexUnit, symbolKindFromId, tokenTypeFor } from "../../src/analysis-core/services/semantic-tokens";
+import { encodeSemanticTokens, symbolKindFromId, tokenTypeFor } from "../../src/analysis-core/services/semantic-tokens";
+import { fileViewFromIndexUnit, ROLE_CODE } from "../../src/analysis-core/services/file-view";
 
 test("symbol id -> kind -> token type", () => {
   assert.equal(symbolKindFromId("<URP>/Shaders/LitInput.hlsl#function:InitializeStandardLitSurfaceData(float2,struct x)"), "function");
@@ -24,6 +25,21 @@ test("encoding is relative and 0-based", () => {
   assert.deepEqual(data, [0, 4, 3, 5, 1, 0, 7, 2, 3, 0, 2, 1, 4, 7, 0]);
 });
 
+test("file view: one token per position, declaration bit, sorted unique inactive ranges", () => {
+  const view = fileViewFromIndexUnit("a.hlsl", {
+    refs: ["a.hlsl#function:Foo()", "a.hlsl#macro:BAR", "a.hlsl#unknownkind:x"],
+    occurrences: [[3, 1, 3, 0, ROLE_CODE.call], [1, 5, 3, 0, ROLE_CODE.decl], [2, 1, 1, 2, ROLE_CODE.read]],
+    macroOccurrences: [[3, 1, 3, 1, ROLE_CODE.use], [4, 2, 3, 1, ROLE_CODE.condition]],
+    inactive: [[9, 12], [5, 6], [9, 12]],
+  });
+  assert.deepEqual(view.tokens.map((t) => [t.line, t.col, t.type, t.modifiers]), [
+    [1, 5, "function", 1], // declaration
+    [3, 1, "function", 0], // identifier row wins over the macro row at the same position
+    [4, 2, "macro", 0],
+  ]); // unknown kinds are not highlighted
+  assert.deepEqual(view.inactive, [{ startLine: 5, endLine: 6 }, { startLine: 9, endLine: 12 }]);
+});
+
 test("LitInput.hlsl tokens from the v5 index", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "v5-tokens-"));
   const r = spawnSync(process.execPath, [
@@ -32,7 +48,7 @@ test("LitInput.hlsl tokens from the v5 index", () => {
   ], { cwd: process.cwd(), encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
   const unit = JSON.parse(fs.readFileSync(path.join(out, "units", `${Buffer.from("<URP>/Shaders/LitInput.hlsl").toString("base64url")}.json`), "utf8"));
-  const tokens = semanticTokensFromIndexUnit(unit);
+  const tokens = fileViewFromIndexUnit("<URP>/Shaders/LitInput.hlsl", unit).tokens;
   const src = fs.readFileSync("Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl", "utf8").replace(/\r\n/g, "\n").split("\n");
   const tokenAt = (line: number, word: string) => tokens.find((t) => t.line === line && t.col === src[line - 1].indexOf(word) + 1);
   assert.equal(tokenAt(248, "InitializeStandardLitSurfaceData")?.type, "function");

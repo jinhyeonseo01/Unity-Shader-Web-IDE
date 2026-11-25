@@ -9,7 +9,7 @@
 
 import { IndexClient, type IndexLocation, type ProfileSelection } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
-import type { IndexUnit } from "../../../analysis-core/services/semantic-tokens";
+import type { IndexUnitRows } from "../../../analysis-core/services/file-view";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 
@@ -128,9 +128,9 @@ type SemanticLegend = { tokenTypes: readonly string[]; tokenModifiers: readonly 
 
 // Semantic tokens of index-shaped rows, delta-encoded against the viewer's
 // legend (`method` maps to `function`); null when there are none.
-async function encodeForLegend(unit: IndexUnit, legend: SemanticLegend): Promise<Uint32Array | null> {
-  const { semanticTokensFromIndexUnit } = await import("../../../analysis-core/services/semantic-tokens");
-  const tokens = semanticTokensFromIndexUnit(unit);
+async function encodeForLegend(unit: IndexUnitRows, legend: SemanticLegend): Promise<Uint32Array | null> {
+  const { fileViewFromIndexUnit } = await import("../../../analysis-core/services/file-view");
+  const tokens = fileViewFromIndexUnit("", { ...unit, inactive: [] }).tokens;
   if (tokens.length === 0) return null;
   const declarationBit = 1 << Math.max(0, legend.tokenModifiers.indexOf("declaration"));
   const data: number[] = [];

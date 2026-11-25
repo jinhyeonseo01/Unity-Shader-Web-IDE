@@ -915,7 +915,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - `predev`·`prebuild`는 v5 색인만 만든다
 - [ ] ST 시맨틱 토큰 재설계: 파일 뷰(§3.11, D15~D17). 사용자 보고(`LitForwardPass` `#if` 안 토큰 누락)의 근본 수정. 각 단계 커밋
     - [x] ST0 분석과 설계: 현황 진단 S1~S7, 원칙 P1~P5, 구조, 지울 것, 완료 기준을 §3.11에 적었다
-    - [ ] ST1 코어 파일 뷰: `services/file-view.ts`(`projectOccurrence`·`SEMANTIC_LEGEND` 하나, `fileViewFromUnits`·`fileViewFromIndexUnit`), 단위 테스트, `check:file-view`(색인 = 런타임 기본 프로파일, 모든 패키지 파일)
+    - [x] ST1 코어 파일 뷰: `services/file-view.ts`(`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE` 하나, `fileViewFromUnits`·`fileViewFromIndexUnit`), `unit/package-units.ts`(`PackageUnits.unitsFor`: 색인 문맥대로 패키지 파일의 unit을 고르는 코드를 워커에서 코어로 옮김, 캐시 포함), 단위 테스트, `check:file-view`
+        - 생성기는 역할 코드를 코어에서 가져오고, `.shader`의 비활성 범위를 모든 패스의 합으로 저장한다(전에는 빈 목록이라 런타임과 달랐다). `semanticTokensFromIndexUnit`·`IndexClient.semanticTokens`·`inactiveRanges`는 지웠다
+        - `check:file-view`: 분석하는 패키지 파일 462개 모두에서 색인 뷰 = 런타임 기본 프로파일 뷰(토큰 73,484개, 비활성 범위 1,681개, 불일치 0, 13.6초). `--keywords _NORMALMAP`으로 돌리면 `LitForwardPass` 88~95행·97행이 불일치로 잡힌다(검사가 실패할 수 있음을 확인, 보고된 버그와 같은 줄)
     - [ ] ST2 워커 `fileView` 메서드: 워크스페이스·패키지(호스트 패스·자기 패스·단독 문맥)가 한 unit 해석 경로(`unitsFor`)를 탄다. `semanticTokens`·`inactive`·`packageInactive`·`collectSemanticRows` 삭제
     - [ ] ST3 메인 `FileViewController`: `route()`, store, 요청 중복 제거, 버전·프로파일 가드, 한 번에 적용, `file-view-applied` 추적. provider는 store만 읽는다. 브리지의 토큰·비활성 함수, `preprocess-presentation-controller.ts`, 뷰어 범례(`SEMANTIC_TOKEN_LEGEND`) 삭제. 이 단계에서 S1(보고된 버그)이 고쳐진다
     - [ ] ST4 위치 질의 경로 통일: hover·정의·참조·completion이 `route()`를 쓴다. 프로파일 키 한 곳(`currentProfile()`)에 호스트 선택(S6)을 싣고 워커 요청에 전달한다

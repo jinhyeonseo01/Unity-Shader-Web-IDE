@@ -31,6 +31,7 @@
     "check:host-bridge": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-host-bridge.mjs",
     "build:index": "node --max-old-space-size=8192 --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/build-index.mjs",
     "check:index": "node tools/checks/check-index.mjs",
+    "check:file-view": "node --max-old-space-size=8192 --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-file-view.mjs",
     "check:keywords": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-keyword-presets.mjs",
     "check:perf-core": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-perf-core.mjs"
   },

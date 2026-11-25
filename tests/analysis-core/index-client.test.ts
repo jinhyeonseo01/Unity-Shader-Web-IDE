@@ -6,6 +6,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { IndexClient, rowInProfile } from "../../src/analysis-core/index-client/index-client";
 import { unitKey } from "../../src/analysis-core/index-client/chunk";
+import { fileViewFromIndexUnit } from "../../src/analysis-core/services/file-view";
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "v5-client-"));
 const built = spawnSync(process.execPath, [
@@ -54,8 +55,8 @@ test("hover and semantic tokens from the index", async () => {
   const lighting = "<URP>/ShaderLibrary/Lighting.hlsl";
   const h = await client.hover(lighting, pos(lighting, 336, "GetMainLight"));
   assert.equal(h?.title, "Light GetMainLight(InputData, half4, AmbientOcclusionFactor)");
-  const data = await client.semanticTokens("<URP>/Shaders/LitInput.hlsl");
-  assert.ok(data.length > 100 && data.length % 5 === 0);
+  const unit = await client.unit("<URP>/Shaders/LitInput.hlsl");
+  assert.ok(unit && fileViewFromIndexUnit("<URP>/Shaders/LitInput.hlsl", unit).tokens.length > 20);
 });
 
 test("profile masks: rows of single-keyword profiles", () => {
