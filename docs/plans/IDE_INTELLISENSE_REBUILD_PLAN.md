@@ -524,13 +524,13 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 
 각 Phase는 독립적으로 머지할 수 있는 단위다. Phase 1~4는 기존 IDE를 그대로 둔 채 병행 개발하고, Phase 5에서 한 번에 전환한다.
 
-### Phase 0. 정리 (0.5일)
+### Phase 0. 정리 (0.5일) — 완료
 - §4.1 명세·문서 삭제, §4.2 학습 문서 사이트 삭제
 - 루트 로그 파일 삭제, `.gitignore` 정리
 - README를 IDE 전용으로 다시 쓰고, 이 계획 문서를 기준 문서로 지정
 - **완료 기준**: `pnpm build`가 IDE 라우트만으로 통과하고, 문서 라우트는 404가 된다
 
-### Phase 0.5. 정답 기준 추출과 기준선 측정 (2~3일)
+### Phase 0.5. 정답 기준 추출과 기준선 측정 (2~3일) — 완료
 이후 모든 Phase의 완료를 판정하는 도구를 먼저 만든다.
 - **Unity 전처리 출력 추출**: 기준 셰이더 5개 × Pass × 생성 프로파일의 preprocess only 결과를 뽑는 절차(에디터 스크립트 또는 배치 모드)와, 결과를 원본 줄 번호로 되돌리는 매핑(`#line` 지시문 이용). 결과는 `tools/checks/oracle/preprocess/`에 저장하고, 패키지 갱신 때 다시 뽑는다
 - ~~DXC AST 추출~~: 정답 판정 완화 결정(2026-11-21)에 따라 필수에서 제외한다. 이름 해석·타입은 골든 케이스와 표본 수동 검토로 판정한다(§2.3.2)
@@ -540,7 +540,7 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 - **기준선 측정**: 현재 v2 전처리기의 활성 줄 일치율을 같은 도구로 측정해 기록한다
 - **완료 기준**: 기준 셰이더 5개 전체에 대해 전처리 정답 데이터가 생성된다. v2 기준선 수치가 §9에 기록된다
 
-### Phase 1. analysis-core 기반: 렉서 + 전처리기 (4~5일)
+### Phase 1. analysis-core 기반: 렉서 + 전처리기 (4~5일) — 완료
 - `SourceFile`, `LineMap`, UTF-16 오프셋 ↔ (line, col) 변환
 - 렉서: HLSL 토큰 전체(숫자 접미사 `h/f/u/l`, 문자열, 주석 보존 옵션)
 - include 해석기(D10): 패키지 alias 맵, 상대 경로, 순환 방지
@@ -555,13 +555,13 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
   - 기준 셰이더 5개 × Pass × 생성 프로파일에서 활성 줄이 Unity 전처리 출력과 **≥ 98% 일치**한다(`check:oracle`). 남은 불일치는 원인을 분류하고 수동 검토로 승인한다
   - 전처리기 처리량을 실측하고, 그 값으로 §2.3.5 성능 예산을 확정한다
 
-### Phase 2. 파서 + ShaderLab (4~5일)
+### Phase 2. 파서 + ShaderLab (4~5일) — 완료
 - 오류 허용 재귀 하강 HLSL 파서: 선언(변수, 함수, struct, cbuffer/tbuffer, typedef, 템플릿 타입, 배열, semantic `: X`, `register()`, `packoffset()`, 속성 `[unroll]` 등), 문장, 표현식(우선순위, 캐스트, 생성자, 멤버, 인덱스, 호출, 삼항)
 - 오류 복구: `;` / `}` 단위 동기화. 부분 AST를 유지한다
 - ShaderLab 파서: Shader/Properties/SubShader/Pass/Tags/Name/블록 범위, 임베디드 HLSL 유닛(HLSLINCLUDE가 각 Pass 앞에 붙는 Unity 규칙 포함)
 - **완료 기준**: 전체 패키지(294개 파일, 기본 프로파일) 파싱 시 오류 노드 비율 < 0.5%. 집계 스크립트가 비율과 실패 지점 목록을 출력하고, 남은 실패 지점은 원인이 분류되어 있다
 
-### Phase 3. 바인더 + 타입 체커 + builtins (6~8일)
+### Phase 3. 바인더 + 타입 체커 + builtins (6~8일) — 완료(표본 수동 검토만 남음)
 - 바인더(D9): 스코프 트리(파일 → struct/cbuffer → 함수 → 블록), 선언 순서 규칙(함수는 전방 참조 허용, 값은 선언 이후만), include 순서에 따른 가시성
 - 안정 심볼 ID(D5), 분기 키(같은 이름이 서로 다른 `#if` 분기에서 정의된 경우)
 - 타입(D7), 변환 규칙, 스위즐, 멤버 체인, 템플릿 인자, 객체 메서드
@@ -569,28 +569,28 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 - builtins 데이터(D8): HLSL intrinsic 전체, Texture/Sampler/Buffer 메서드, SV_* semantic, Unity 전역(`unity_ObjectToWorld` 등은 소스에서 해석되므로 진짜 builtin만)
 - **완료 기준**: 골든 케이스 100%. 표본 200개 수동 검토에서 정확 ≥ 95%, 오답 ≤ 1%, 모호 ≤ 2%, hover 타입 ≥ 90%(§2.3.3)
 
-### Phase 4. 서비스 계층 + 생성기 v5 (4~5일)
+### Phase 4. 서비스 계층 + 생성기 v5 (4~5일) — 완료
 - services: definition, references, hover(타입, 시그니처, 매크로 전개 미리보기), completion(스코프와 멤버 기반), signature help, semanticTokens(D12), inactiveRanges, diagnostics(해석 실패, 중괄호, include 누락), documentSymbols, workspaceSymbols
 - 생성기 `tools/build-index.mjs`(D11): Index v5 출력, xref 역색인, 청크 분할(파일당 25MB 미만, 전체 파일 수 Cloudflare 한도 이내)
 - 생성 프로파일 집합(기본 + 그룹별 단독 토글) 분석, 결과 병합과 `profileMask` 부여(§3.9 3)
 - 파일 단위 샤드, 정렬된 occurrence 표, 이름 검색 청크(§3.8 ⑥)
 - **완료 기준**: 생성 2회 실행 시 출력 바이트가 동일하다(결정성). 중복 심볼 0. `branchState: unknown`에 해당하는 심볼 0(모든 심볼에 `profileMask` 존재). manifest 파일 수 = 실제 셰이더 파일 수(294/294). 생성기 전체 실행 ≤ 5분
 
-### Phase 5. 워커와 Monaco 어댑터 전환 (4~5일)
-- 새 `analysis-worker.ts`: 문서 버전 관리, unit 캐시(LRU), 패키지 인덱스 지연 로드, 섀도잉(D6), 취소
+### Phase 5. 워커와 Monaco 어댑터 전환 (4~5일) — 진행 중: v2 조정 코드 삭제(V3b-2)와 마무리 점검 남음
+- 새 워커 `worker/analysis-v5-worker.ts`: 문서 버전 관리, unit 캐시(LRU), 패키지 인덱스 지연 로드, 섀도잉(D6), 취소
 - 새 프로토콜(LSP 유사 메서드명, 모든 요청에 `version` 포함)
 - Monaco 어댑터: provider 등록, semantic token legend, 비활성 범위 decoration, 프로파일 변경 이벤트
 - 기존 `bootstrap.ts`의 컨트롤러 그래프를 UI와 상태 계층만 남기고 재구성
 - §4.3 구 코드 삭제
 - **완료 기준**: 기존 UI 기능(탭, 워크스페이스, 공유 링크, 그래프, 인덱스 페이지)의 E2E 시나리오가 전부 통과한다. 메인 스레드 분석 조정 코드 ≤ 1,000줄(스크립트로 측정). §2.3.5 성능 예산 충족(`check:perf`)
 
-### Phase 6. 프로파일 UI, 그래프·인덱스 재연결, 마감 (3~4일)
+### Phase 6. 프로파일 UI, 그래프·인덱스 재연결, 마감 (3~4일) — 완료(프로파일 패널 UI는 §9 후순위 작업으로 옮김)
 - 프로파일 패널(§3.7), 호스트 브리지 선택
 - Reference Graph를 v5 `includeGraph` 입력으로 전환. 인덱스 페이지를 `search` 청크로 전환
 - 성능 측정과 튜닝, IDE 도움말 문서 갱신
 - **완료 기준**: §2.3.6 최종 수락 기준 중 SEO를 뺀 전 항목 충족
 
-### Phase 7. 검색 노출 (4~5일)
+### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일 페이지 완료, 새 경로·301·`?file=` 제거·sitemap 분할·심볼 페이지 보강 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
 - IDE 셸 정적 렌더링: 에디터 영역 `<pre><code>`(빌드 시 하이라이트), 보이는 심볼 정보 패널, Monaco 하이드레이션
 - `sr-only` + `aria-hidden` SEO 섹션 삭제(S2)
