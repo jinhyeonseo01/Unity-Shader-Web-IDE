@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import { encodeSemanticTokens, symbolKindFromId, tokenTypeFor } from "../../src/analysis-core/services/semantic-tokens";
-import { fileViewFromIndexUnit, inactiveRegionTokens, kindsOfResolvedNames, ROLE_CODE } from "../../src/analysis-core/services/file-view";
+import { fileViewFromIndexUnit, inactiveRegionTokens, inactiveSpanAt, kindsOfResolvedNames, ROLE_CODE } from "../../src/analysis-core/services/file-view";
 
 test("symbol id -> kind -> token type", () => {
   assert.equal(symbolKindFromId("<URP>/Shaders/LitInput.hlsl#function:InitializeStandardLitSurfaceData(float2,struct x)"), "function");
@@ -55,6 +55,7 @@ test("inactive-region tokens: other profiles' rows, then names; only inside inac
     fileId: "f.hlsl",
     tokens: [{ line: 1, col: 8, length: 5, type: "function" as const, modifiers: 1 }, { line: 6, col: 10, length: 6, type: "function" as const, modifiers: 0 }, { line: 6, col: 17, length: 1, type: "parameter" as const, modifiers: 0 }],
     inactive: [{ startLine: 2, endLine: 5 }],
+    inactiveSpans: [],
   };
   const otherProfiles = {
     refs: ["f.hlsl#function:Shade(float3)/parameter:n@20", "f.hlsl#function:Helper(float3)"],
@@ -71,6 +72,32 @@ test("inactive-region tokens: other profiles' rows, then names; only inside inac
     `4:3:function:${INACTIVE}`, `4:9:parameter:${INACTIVE}`,
   ]);
   assert.deepEqual(inactiveRegionTokens({ ...view, inactive: [] }, { otherProfiles, text, kindByName }), []);
+});
+
+test("inactive-span tokens: only words wholly inside a dropped argument, other profiles' rows first", () => {
+  const INACTIVE = 1 << 4;
+  const text = [
+    "void F(inout V o) {",
+    "  OUT(o.a, o.extra);", // 2: OUT drops its second argument `o.extra` (cols 12-18)
+    "}",
+  ].join("\n");
+  const view = {
+    fileId: "f.hlsl",
+    tokens: [{ line: 2, col: 7, length: 1, type: "parameter" as const, modifiers: 0 }, { line: 2, col: 9, length: 1, type: "property" as const, modifiers: 0 }],
+    inactive: [],
+    inactiveSpans: [{ startLine: 2, startCol: 12, endLine: 2, endCol: 19, macro: "OUT" }],
+  };
+  const otherProfiles = {
+    refs: ["f.hlsl#field:V.extra"],
+    occurrences: [[2, 14, 5, 0, ROLE_CODE.read, "+1"]] as Array<[number, number, number, number, number, string?]>,
+    macroOccurrences: [],
+  };
+  const kindByName = kindsOfResolvedNames(view.tokens, text); // o: parameter, a: property
+  const tokens = inactiveRegionTokens(view, { otherProfiles, text, kindByName });
+  assert.deepEqual(tokens.map((t) => `${t.line}:${t.col}:${t.type}:${t.modifiers}`), [`2:12:parameter:${INACTIVE}`, `2:14:property:${INACTIVE}`]);
+  assert.equal(inactiveSpanAt(view, 2, 11), null);
+  assert.equal(inactiveSpanAt(view, 2, 12)?.macro, "OUT");
+  assert.equal(inactiveSpanAt(view, 2, 19), null);
 });
 
 test("LitInput.hlsl tokens from the v5 index", () => {

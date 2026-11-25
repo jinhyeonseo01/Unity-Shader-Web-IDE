@@ -136,3 +136,34 @@ test("built-in CGIncludes are link-only: resolved through <BUILTIN>, never expan
   assert.equal(r.finalMacros.has("UNITY_CG_INCLUDED"), false);
   assert.equal(r.diagnostics.length, 0);
 });
+
+test("dropped macro arguments: source arguments the body does not use (plan §3.12.3 N1)", () => {
+  const text = [
+    "#define EMPTY(a)",
+    "#define FIRST(a, b) a",
+    "#define NONE() 1",
+    "#define LOG(fmt, ...) fmt",
+    "#define WRAP(x) FIRST(x, dropped_in_body)",
+    "#define STR(x) #x",
+    "EMPTY(gone)",
+    "FIRST(kept, f(1, 2))",
+    "NONE()",
+    "LOG(msg, v1, v2)",
+    "WRAP(w)",
+    "STR(quoted)",
+    "#if FIRST(1, unused_in_if)",
+    "#endif",
+    "FIRST(FIRST(k, inner), outer)",
+  ].join("\n");
+  const r = run({ "a.hlsl": text }, "a.hlsl");
+  const file = r.files.get("a.hlsl")!;
+  const dropped = r.droppedArgs.map((d) => `${d.macro}:${text.slice(d.start, d.end)}@${file.lineOf(d.start)}`);
+  assert.deepEqual(dropped.sort(), [
+    "EMPTY:gone@7",
+    "FIRST:f(1, 2)@8",
+    "FIRST:inner@15", // the inner call is an argument the outer call uses
+    "FIRST:outer@15",
+    "LOG:v1, v2@10",
+  ].sort()); // not: WRAP's body (an expansion), STR (stringized), #if expressions
+  assert.equal(outText(r), "kept 1 msg w \"quoted\" k");
+});

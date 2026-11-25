@@ -48,6 +48,11 @@ export type IncludeRecord = {
 // #include_with_pragmas (Unity ignores pragmas in plainly #included files).
 export type PragmaRecord = { fileId: string; line: number; text: string; honored: boolean };
 
+// An argument of a function-like macro call written in source that the
+// macro's body does not use: it is not compiled (plan §3.12.3, N1). Offsets
+// run from the argument's first token to its last, in one file.
+export type DroppedArg = { fileId: string; start: number; end: number; macro: string };
+
 export type PPDiagnostic = { fileId: string; start: number; end: number; severity: "error" | "warning"; message: string };
 
 export type Segment = { file: SourceFile; start?: number; end?: number };
@@ -73,6 +78,7 @@ export type PreprocessResult = {
   macroDefinitions: MacroDefinition[];
   macroUses: MacroUse[];
   pragmas: PragmaRecord[];
+  droppedArgs: DroppedArg[];
   diagnostics: PPDiagnostic[];
   finalMacros: Map<string, MacroDefinition>;
 };
@@ -143,6 +149,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     macroDefinitions: [],
     macroUses: [],
     pragmas: [],
+    droppedArgs: [],
     diagnostics: [],
     finalMacros: macros,
   };
@@ -288,6 +295,38 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     }
   };
 
+  // Parameter indexes a function-like macro's body uses (`#`, `##` and plain
+  // uses alike); the variadic part is index `params.length`.
+  const usedParamsOf = new Map<MacroDefinition, Set<number>>();
+  const usedParams = (macro: MacroDefinition): Set<number> => {
+    let used = usedParamsOf.get(macro);
+    if (!used) {
+      const params = macro.params ?? [];
+      used = new Set();
+      for (const t of macro.body) {
+        if (t.kind !== "identifier") continue;
+        if (macro.variadic && t.text === "__VA_ARGS__") used.add(params.length);
+        else if (params.includes(t.text)) used.add(params.indexOf(t.text));
+      }
+      usedParamsOf.set(macro, used);
+    }
+    return used;
+  };
+
+  // Arguments of a call written in source (not produced by another expansion)
+  // that the macro drops, when the whole argument is source text of the call's file.
+  const recordDroppedArgs = (name: PPToken, macro: MacroDefinition, args: PPToken[][]) => {
+    if (name.expansion || name.fileId === PREDEFINED_FILE) return;
+    const used = usedParams(macro);
+    const params = macro.params ?? [];
+    args.forEach((arg, i) => {
+      const index = macro.variadic && i >= params.length ? params.length : i;
+      if (used.has(index) || arg.length === 0) return;
+      if (arg.some((t) => t.expansion || t.fileId !== name.fileId)) return;
+      result.droppedArgs.push({ fileId: name.fileId, start: arg[0].start, end: arg[arg.length - 1].end, macro: macro.name });
+    });
+  };
+
   const paste = (left: PPToken, right: PPToken): PPToken[] => {
     const text = left.text + right.text;
     const relexed = lexText(text, left.fileId);
@@ -422,6 +461,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         return t;
       }
       recordMacroUse(t, macro, ifExpression);
+      if (!ifExpression) recordDroppedArgs(t, macro, collected.args);
       const hs = unionSets(intersectSets(t.hideSet, collected.rparen.hideSet), new Set([t.text]));
       source.pushBack(substitute(macro, collected.args, hs, expansion, t.leadingSpace));
     }

@@ -201,3 +201,28 @@ test("macros that are off: keyword symbols, unit definitions, package declaratio
   assert.equal(on.hover("virtual:Assets/T.shader", offset(5, "_FOO"))?.off, undefined);
   assert.deepEqual(on.definition("virtual:Assets/T.shader", offset(5, "_FOO")).map((l) => l.start), [offset(3, "_FOO") - 1]);
 });
+
+test("dropped macro arguments: the file view's inactive spans follow the profile (plan §3.12.3 N1)", async () => {
+  const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
+  const shader = [
+    'Shader "T" { SubShader { Pass {',
+    "HLSLPROGRAM",
+    "#pragma multi_compile _ USE_EXTRA",
+    "#ifdef USE_EXTRA",
+    "#define OUT(a, b) a + b",
+    "#else",
+    "#define OUT(a, b) a",
+    "#endif",
+    "float F(float x, float y) { return OUT(x, y * 2); }",
+    "ENDHLSL",
+    "} } }",
+  ].join("\n");
+  const analyzer = new WorkspaceAnalyzer({ fetchSource });
+  analyzer.setDocument("virtual:Assets/D.shader", shader);
+  const spansOf = async (keywords: string[]) => {
+    const s = (await analyzer.analyze("virtual:Assets/D.shader", 9, { keywords }))!.services;
+    return fileViewFromUnits([s], "virtual:Assets/D.shader").inactiveSpans;
+  };
+  assert.deepEqual(await spansOf([]), [{ startLine: 9, startCol: 43, endLine: 9, endCol: 48, macro: "OUT" }]); // `y * 2`
+  assert.deepEqual(await spansOf(["USE_EXTRA"]), []);
+});

@@ -318,6 +318,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "quickstart.empty": "표시할 퀵 스타트 파일이 없습니다.",
   "outline.empty": "이 파일에는 심볼이 없습니다.",
   "hover.macroOff": "현재 프로파일에서 꺼짐(이 위치에서 정의되지 않음).",
+  "hover.droppedArg": "현재 프로파일에서 컴파일되지 않음: `{macro}`가 이 인자를 쓰지 않는다.",
   "index.title": "심볼 인덱스",
   "index.description": "URP/Core 프로젝트 심볼을 검색하고 Shader Viewer 소스 위치로 바로 이동합니다.",
   "index.search.placeholder": "이름, 종류, 상세, 파일 경로 검색...",

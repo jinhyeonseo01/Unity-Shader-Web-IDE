@@ -321,6 +321,7 @@ export const EN_TEXT = {
   "quickstart.empty": "No quick-start files available.",
   "outline.empty": "No symbols in this file.",
   "hover.macroOff": "Off in the current profile (not defined at this line).",
+  "hover.droppedArg": "Not compiled in the current profile: `{macro}` does not use this argument.",
   "index.title": "Symbol Index",
   "index.description":
     "Search symbols from schema 4.0 project chunks and jump to source locations in Shader Viewer.",

@@ -1,12 +1,12 @@
 import type { ViewerV2Location, ViewerV2OutlineItem } from "../types";
 import type { MonacoLike, RuntimeState } from "./runtime-state";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
-import { getModelFileId } from "./model-registry";
+import { getModelFileId, getTrackedModelVersion } from "./model-registry";
 import type { StrictNavigationController } from "./strict-navigation-controller";
 import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
 import { getViewerV2Text } from "../i18n";
-import { SEMANTIC_LEGEND } from "../../../analysis-core/services/file-view";
+import { inactiveSpanAt, SEMANTIC_LEGEND } from "../../../analysis-core/services/file-view";
 import { hoverAt, outlineOf, workspaceCompletions, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
@@ -78,6 +78,12 @@ export function createMonacoProviderRegistry(
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
           const indexedHover = await hoverAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
+          // An argument the macro drops in the current view's profile (plan §3.12.3 N1).
+          const applied = state.fileViewByFileId.get(fileId);
+          const span = applied && applied.docVersion === getTrackedModelVersion(state, fileId)
+            ? inactiveSpanAt(applied.view, position.lineNumber, position.column)
+            : null;
+          const droppedNote = span ? [{ value: `*${getViewerV2Text(state.locale, "hover.droppedArg", { macro: span.macro })}*` }] : [];
           if (indexedHover) {
             const defined = indexedHover.location ? `${indexedHover.location.fileId}:${indexedHover.location.line}` : "";
             return {
@@ -85,10 +91,11 @@ export function createMonacoProviderRegistry(
                 { value: `\`\`\`hlsl\n${indexedHover.title}\n\`\`\`` },
                 { value: `${indexedHover.kind} · \`${defined}\`` },
                 ...(indexedHover.off ? [{ value: `*${getViewerV2Text(state.locale, "hover.macroOff")}*` }] : []),
+                ...droppedNote,
               ],
             };
           }
-          return null;
+          return droppedNote.length > 0 ? { contents: droppedNote } : null;
         },
       });
 

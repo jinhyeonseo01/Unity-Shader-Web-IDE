@@ -15,7 +15,7 @@
 // index rows in that profile (its mask bit) equal the tokens of a runtime
 // analysis under that keyword. Inactive-region tokens (§3.11.5) and package
 // references read these rows, so they are exact only if this holds. (The
-// index stores inactive ranges of the default profile only.)
+// index stores inactive ranges and spans of the default profile only.)
 //
 // Reads the built index (default: book/public/generated/v5/<current root>);
 // run `pnpm build:index` first after changing the analysis core.
@@ -75,6 +75,9 @@ entries.sort((a, b) => a.group.localeCompare(b.group) || a.fileId.localeCompare(
 
 const tokenKey = (t) => `${t.line}:${t.col}:${t.length}:${t.type}:${t.modifiers}`;
 const rangeKey = (r) => `${r.startLine}-${r.endLine}`;
+const spanKey = (s) => `${s.startLine}:${s.startCol}-${s.endLine}:${s.endCol}:${s.macro}`;
+// Inactive ranges (lines) and spans (dropped macro arguments, plan §3.12.3 N1).
+const inactiveKeys = (view) => [...view.inactive.map(rangeKey), ...view.inactiveSpans.map(spanKey)];
 const diff = (a, b) => {
   const sa = new Set(a);
   const sb = new Set(b);
@@ -84,13 +87,15 @@ const diff = (a, b) => {
 const failures = [];
 let tokens = 0;
 let ranges = 0;
+let spans = 0;
 for (const e of entries) {
   const indexed = fileViewFromIndexUnit(e.fileId, e.unit);
   const runtime = fileViewFromUnits(await units.unitsFor(e.fileId, e.context, keywords), e.fileId);
   tokens += indexed.tokens.length;
   ranges += indexed.inactive.length;
+  spans += indexed.inactiveSpans.length;
   const t = diff(indexed.tokens.map(tokenKey), runtime.tokens.map(tokenKey));
-  const r = diff(indexed.inactive.map(rangeKey), runtime.inactive.map(rangeKey));
+  const r = diff(inactiveKeys(indexed), inactiveKeys(runtime));
   if (t.onlyA.length || t.onlyB.length || r.onlyA.length || r.onlyB.length) {
     failures.push({ fileId: e.fileId, context: e.context.kind, tokens: t, inactive: r });
   }
@@ -136,7 +141,7 @@ for (const f of failures.slice(0, 20)) {
   show("inactive only in index", f.inactive.onlyA);
   show("inactive only at runtime", f.inactive.onlyB);
 }
-const summary = `files=${entries.length} tokens=${tokens} inactiveRanges=${ranges}${checkProfiles ? ` profileChecks=${profileChecks}` : ""} mismatched=${failures.length} (${Date.now() - started}ms)`;
+const summary = `files=${entries.length} tokens=${tokens} inactiveRanges=${ranges} inactiveSpans=${spans}${checkProfiles ? ` profileChecks=${profileChecks}` : ""} mismatched=${failures.length} (${Date.now() - started}ms)`;
 if (failures.length) {
   process.stderr.write(`[check-file-view] FAIL ${summary}\n`);
   process.exit(1);

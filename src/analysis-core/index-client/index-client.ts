@@ -23,6 +23,7 @@ type UnitFile = IndexUnitRows & {
   occurrences: OccurrenceRow[];
   macroOccurrences: OccurrenceRow[];
   inactive: Array<[number, number]>;
+  inactiveSpans?: Array<[number, number, number, number, string]>; // dropped macro arguments, default profile
   structure?: Array<[string, string, string, number, number, number]>; // .shader: SubShader/Pass entries
 };
 type Manifest = {

@@ -153,7 +153,7 @@ for (const fileId of fileIds) {
 // ---- pass 2: analyze each needed unit once, fold into per-file accumulators ----
 const acc = new Map(); // fileId -> accumulator
 const accFor = (fileId) => {
-  if (!acc.has(fileId)) acc.set(fileId, { symbols: new Map(), refs: [], refIndex: new Map(), occurrences: new Map(), macroOccurrences: new Map(), inactive: null, analyzedBits: new Set() });
+  if (!acc.has(fileId)) acc.set(fileId, { symbols: new Map(), refs: [], refIndex: new Map(), occurrences: new Map(), macroOccurrences: new Map(), inactive: null, inactiveSpans: [], analyzedBits: new Set() });
   return acc.get(fileId);
 };
 // Each map entry: { row, slot, found, bases }. `found`: profile bit -> order
@@ -183,7 +183,7 @@ const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
     }
     return a.refIndex.get(id);
   };
-  const { tokens, inactiveRanges } = services.unit.result;
+  const { tokens, inactiveRanges, droppedArgs } = services.unit.result;
   const { bound, macros } = services.unit;
   for (const s of bound.symbols.values()) {
     if (s.location.fileId !== fileId) continue;
@@ -220,6 +220,15 @@ const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
   }
   // Default profile only; a .shader gets the ranges of all its passes.
   if (bit === 0) a.inactive = [...(a.inactive ?? []), ...(inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine])];
+  // Dropped macro arguments (plan §3.12.3 N1), default profile only, like the ranges.
+  if (bit === 0) {
+    for (const d of droppedArgs) {
+      if (d.fileId !== fileId) continue;
+      const start = file.positionOf(d.start);
+      const end = file.positionOf(d.end);
+      a.inactiveSpans.push([start.line, start.col, end.line, end.col, d.macro]);
+    }
+  }
 };
 
 // Profile bits: 0 = no keywords, then every toggleable keyword by name.
@@ -285,6 +294,8 @@ for (const fileId of fileIds) {
 
 // ---- write ----
 // Unique [startLine, endLine] pairs in line order.
+const sortedSpans = (spans) => [...new Map(spans.map((r) => [r.slice(0, 4).join(":"), r])).values()]
+  .sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3]);
 const sortedRanges = (ranges) => [...new Map(ranges.map((r) => [`${r[0]}:${r[1]}`, r])).values()].sort((x, y) => x[0] - y[0] || x[1] - y[1]);
 const xref = new Map(); // symbolId -> entries
 const searchRows = []; // [name, kind, fileIndex (manifest order), line, col, detail]
@@ -374,7 +385,7 @@ for (const fileId of fileIds) {
   const structure = fileId.endsWith(".shader")
     ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length])
     : undefined;
-  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(a.inactive ?? []), structure });
+  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(a.inactive ?? []), ...(a.inactiveSpans.length ? { inactiveSpans: sortedSpans(a.inactiveSpans) } : {}), structure });
   // raw source text, fetched by the workspace analysis worker for includes
   fs.mkdirSync(path.join(outDir, "sources"), { recursive: true });
   fs.writeFileSync(path.join(outDir, "sources", `${key}.txt`), load(fileId).text, "utf8");

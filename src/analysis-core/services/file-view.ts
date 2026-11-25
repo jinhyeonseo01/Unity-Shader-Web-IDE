@@ -24,11 +24,20 @@ const DISABLED = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("disabled");
 
 export type InactiveRange = { startLine: number; endLine: number }; // 1-based, inclusive
 
+/**
+ * Characters of an active line that are not compiled: an argument the
+ * function-like macro `macro` drops (plan §3.12.3, N1). 1-based, end exclusive.
+ */
+export type InactiveSpan = { startLine: number; startCol: number; endLine: number; endCol: number; macro: string };
+
 export type FileView = {
   fileId: string;
   tokens: SemanticToken[]; // sorted by position, one per position
   inactive: InactiveRange[]; // sorted, unique
+  inactiveSpans: InactiveSpan[]; // sorted, unique
 };
+
+const spanKey = (s: InactiveSpan) => `${s.startLine}:${s.startCol}:${s.endLine}:${s.endCol}`;
 
 /** Token of an identifier resolved to `symbolId` (D12); null when its kind is not highlighted. */
 export function projectOccurrence(symbolId: string, role: number): Pick<SemanticToken, "type" | "modifiers"> | null {
@@ -39,7 +48,7 @@ export function projectOccurrence(symbolId: string, role: number): Pick<Semantic
 // [line, col, length, symbolId, role code]
 type Row = [number, number, number, string, number];
 
-function buildView(fileId: string, rows: Row[], inactive: InactiveRange[]): FileView {
+function buildView(fileId: string, rows: Row[], inactive: InactiveRange[], spans: InactiveSpan[]): FileView {
   const tokens: SemanticToken[] = [];
   for (const [line, col, length, symbolId, role] of rows) {
     const projected = projectOccurrence(symbolId, role);
@@ -50,7 +59,9 @@ function buildView(fileId: string, rows: Row[], inactive: InactiveRange[]): File
   const unique = tokens.filter((t, i) => i === 0 || t.line !== tokens[i - 1].line || t.col !== tokens[i - 1].col);
   const ranges = [...new Map(inactive.map((r) => [`${r.startLine}:${r.endLine}`, r])).values()]
     .sort((a, b) => a.startLine - b.startLine || a.endLine - b.endLine);
-  return { fileId, tokens: unique, inactive: ranges };
+  const inactiveSpans = [...new Map(spans.map((r) => [spanKey(r), r])).values()]
+    .sort((a, b) => a.startLine - b.startLine || a.startCol - b.startCol || a.endLine - b.endLine || a.endCol - b.endCol);
+  return { fileId, tokens: unique, inactive: ranges, inactiveSpans };
 }
 
 /**
@@ -62,6 +73,7 @@ export function fileViewFromUnits(units: readonly UnitServices[], fileId: string
   const identifiers: Row[] = [];
   const macros: Row[] = [];
   const inactive: InactiveRange[] = [];
+  const spans: InactiveSpan[] = [];
   for (const services of units) {
     const file = services.unit.result.files.get(fileId);
     if (!file) continue;
@@ -78,8 +90,14 @@ export function fileViewFromUnits(units: readonly UnitServices[], fileId: string
       macros.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE[o.role]]);
     }
     for (const r of services.unit.result.inactiveRanges.get(fileId) ?? []) inactive.push({ startLine: r.startLine, endLine: r.endLine });
+    for (const d of services.unit.result.droppedArgs) {
+      if (d.fileId !== fileId) continue;
+      const start = file.positionOf(d.start);
+      const end = file.positionOf(d.end);
+      spans.push({ startLine: start.line, startCol: start.col, endLine: end.line, endCol: end.col, macro: d.macro });
+    }
   }
-  return buildView(fileId, [...identifiers, ...macros], inactive);
+  return buildView(fileId, [...identifiers, ...macros], inactive, spans);
 }
 
 /** Index v5 unit rows (already narrowed to one profile) of a file. */
@@ -88,34 +106,51 @@ export type IndexUnitRows = {
   occurrences: Array<[number, number, number, number, number, string?]>; // line, col, length, refIndex, role, profile mask
   macroOccurrences: Array<[number, number, number, number, number, string?]>;
   inactive?: Array<[number, number]>;
+  inactiveSpans?: Array<[number, number, number, number, string]>; // startLine, startCol, endLine, endCol, macro
 };
 
-/** View of `fileId` from its Index v5 unit (default profile: the index stores that profile's inactive ranges). */
+/** View of `fileId` from its Index v5 unit (default profile: the index stores that profile's inactive ranges and spans). */
 export function fileViewFromIndexUnit(fileId: string, unit: IndexUnitRows): FileView {
   const rows = (list: IndexUnitRows["occurrences"]): Row[] => list.map(([line, col, length, ref, role]) => [line, col, length, unit.refs[ref], role]);
   const inactive = (unit.inactive ?? []).map(([startLine, endLine]) => ({ startLine, endLine }));
-  return buildView(fileId, [...rows(unit.occurrences), ...rows(unit.macroOccurrences)], inactive);
+  const spans = (unit.inactiveSpans ?? []).map(([startLine, startCol, endLine, endCol, macro]) => ({ startLine, startCol, endLine, endCol, macro }));
+  return buildView(fileId, [...rows(unit.occurrences), ...rows(unit.macroOccurrences)], inactive, spans);
 }
 
 const byPosition = (a: SemanticToken, b: SemanticToken) => a.line - b.line || a.col - b.col;
 
+/** The inactive span of `view` that holds (line, col), if any. */
+export function inactiveSpanAt(view: Pick<FileView, "inactiveSpans">, line: number, col: number): InactiveSpan | null {
+  return view.inactiveSpans.find((s) =>
+    (line > s.startLine || (line === s.startLine && col >= s.startCol)) && (line < s.endLine || (line === s.endLine && col < s.endCol))) ?? null;
+}
+
 /**
- * Tokens of a view's inactive ranges (plan §3.11.5). The view's profile does
- * not parse that code, so its identifiers are colored with the `inactive`
- * modifier from, in order: (1) `otherProfiles`, the file's Index v5 rows of
- * every profile (the resolution of a profile where the code is active);
- * (2) `kindByName`, a name lookup (kind only, for code no profile resolves
- * and for workspace files). Never outside the inactive ranges, never where
- * the view already has a token. Preprocessor lines are skipped.
+ * Tokens of a view's inactive ranges and spans (plan §3.11.5, §3.12.3). The
+ * view's profile does not parse that code, so its identifiers are colored
+ * with the `inactive` modifier from, in order: (1) `otherProfiles`, the
+ * file's Index v5 rows of every profile (the resolution of a profile where
+ * the code is active); (2) `kindByName`, a name lookup (kind only, for code
+ * no profile resolves and for workspace files). Never outside the inactive
+ * ranges and spans, never where the view already has a token. Preprocessor
+ * lines are skipped.
  */
 export function inactiveRegionTokens(view: FileView, sources: {
   otherProfiles?: IndexUnitRows | null;
   text?: string | null;
   kindByName?: ReadonlyMap<string, SemanticTokenType>;
 }): SemanticToken[] {
-  if (view.inactive.length === 0) return [];
+  if (view.inactive.length === 0 && view.inactiveSpans.length === 0) return [];
   const lines = new Set<number>();
   for (const r of view.inactive) for (let l = r.startLine; l <= r.endLine; l += 1) lines.add(l);
+  const spanLines = new Set<number>();
+  for (const s of view.inactiveSpans) for (let l = s.startLine; l <= s.endLine; l += 1) spanLines.add(l);
+  // A word inside an inactive range, or wholly inside an inactive span.
+  const inSpan = (line: number, col: number, length: number) => {
+    const span = spanLines.has(line) ? inactiveSpanAt(view, line, col) : null;
+    return !!span && span === inactiveSpanAt(view, line, col + length - 1);
+  };
+  const inside = (line: number, col: number, length: number) => lines.has(line) || inSpan(line, col, length);
   const taken = new Set(view.tokens.map((t) => `${t.line}:${t.col}`));
   const out = new Map<string, SemanticToken>();
   const add = (t: SemanticToken) => {
@@ -127,19 +162,20 @@ export function inactiveRegionTokens(view: FileView, sources: {
   const unit = sources.otherProfiles;
   if (unit) {
     for (const [line, col, length, ref, role] of [...unit.occurrences, ...unit.macroOccurrences]) {
-      if (!lines.has(line) || isDirective(line)) continue;
+      if (!inside(line, col, length) || isDirective(line)) continue;
       const projected = projectOccurrence(unit.refs[ref], role);
       if (projected) add({ line, col, length, type: projected.type, modifiers: projected.modifiers | INACTIVE });
     }
   }
   const kindByName = sources.kindByName;
   if (code && kindByName && kindByName.size > 0) {
-    for (const line of [...lines].sort((a, b) => a - b)) {
+    for (const line of [...new Set([...lines, ...spanLines])].sort((a, b) => a - b)) {
       const text = code[line - 1];
       if (text === undefined || /^\s*#/.test(text)) continue;
       for (const m of text.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
+        const col = (m.index ?? 0) + 1;
         const type = kindByName.get(m[0]);
-        if (type) add({ line, col: (m.index ?? 0) + 1, length: m[0].length, type, modifiers: INACTIVE });
+        if (type && inside(line, col, m[0].length)) add({ line, col, length: m[0].length, type, modifiers: INACTIVE });
       }
     }
   }

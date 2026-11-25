@@ -883,7 +883,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 성능 측정과 튜닝, IDE 도움말 문서 갱신
 - **완료 기준**: §2.3.6 최종 수락 기준 중 SEO를 뺀 전 항목 충족
 
-### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — NC0·NC1 완료, NC2·NC3 대기
+### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — NC0~NC2 완료, NC3 대기
 - 순서: NC0 우클릭 처리 정리 → NC1 꺼진 매크로(`disabled`) → NC2 버려진 매크로 인자(`inactiveSpans`) → NC3 마무리 점검. 단계마다 커밋한다
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
@@ -1273,13 +1273,24 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
       - hover: `#define USE_APV_PROBE_OCCLUSION` · `ProbeVolume.hlsl:93` · "현재 프로파일에서 꺼짐(이 위치에서 정의되지 않음)." 켜진 `_NORMALMAP`은 `#pragma shader_feature_local _NORMALMAP` · `Lit.shader:123`, 꺼짐 문구 없음
       - F12: `USE_APV_PROBE_OCCLUSION` → `ProbeVolume.hlsl:93`
     - 참고(기존 동작): 페이지 마크업의 `data-semantic-inactive-dimming` 값이 저장된 흐리기 설정보다 우선해, 새로 고치면 토글이 꺼진 상태로 돌아온다. 설정 옵션 점검(후순위)에서 다룬다
-- [ ] NC2 버려진 매크로 인자(N1, S7)
-  - [ ] NC2a 코어
-    - 전처리기 `droppedArgs`, `FileView.inactiveSpans`
-    - 범위 안 `inactive` 토큰(`inactiveRegionTokens` 확장)
-    - 단위 테스트(빈 전개, 일부 파라미터만 쓰는 전개, 중첩 매크로 제외)
-  - [ ] NC2b 생성기·색인: unit `inactiveSpans` 저장, `check:file-view` 비교 항목 추가
-  - [ ] NC2c 뷰어: 글자 범위 장식, 범위 안 hover 문구, 브라우저 확인(§3.12.4 `lit-default` 항목)
+- [x] NC2 버려진 매크로 인자(N1, S7)
+  - [x] NC2a 코어
+    - 전처리기 `PreprocessResult.droppedArgs`(`{fileId, start, end, macro}`): 소스에 쓰인 함수형 매크로 호출에서 본문이 쓰지 않는 파라미터의 인자. `#`·`##`·일반 사용을 모두 "쓴다"로 보고, 가변 인자는 `__VA_ARGS__`로 판단한다. 인자 토큰이 모두 호출 파일의 원본일 때만 기록한다. `#if` 식 안의 호출과 다른 전개 결과 안의 호출은 제외한다. 쓰는 인자 안의 호출(`F(G(a, b))`)은 인자를 전개할 때 기록된다
+    - `FileView.inactiveSpans`(`{startLine, startCol, endLine, endCol, macro}`, 끝 제외, 정렬·중복 제거), `inactiveSpanAt`
+    - `inactiveRegionTokens`가 범위 안에 온전히 들어간 단어에도 `inactive` 토큰을 만든다(다른 프로파일 행 → 이름 찾기 순서는 줄 단위와 같다)
+    - 단위 테스트: 전처리기(빈 전개, 일부 파라미터만 쓰는 전개, 가변 인자, 중첩 매크로 본문 제외, `#x`, `#if` 제외, 쓰는 인자 안의 호출), 범위 토큰, 워크스페이스 파일의 프로파일별 범위
+  - [x] NC2b 생성기·색인
+    - unit에 기본 프로파일의 `inactiveSpans`(`[startLine, startCol, endLine, endCol, macro]`, 있을 때만)를 저장한다
+    - `check:file-view`가 줄 범위와 함께 글자 범위도 비교한다
+    - 결과: 글자 범위 235개(`UNITY_TRANSFER_INSTANCE_ID` 96, `OUTPUT_LIGHTMAP_UV` 27, `OUTPUT_SH4` 16, ...). `check:file-view` 기본 mismatched=0, `--profiles` profileChecks=6637 mismatched=0, `check:index` deterministic=true
+  - [x] NC2c 뷰어
+    - 글자 범위에 비활성 구간과 같은 장식(`shader-viewer-v2-inactive-branch-range`)을 단다. 줄 범위와 같이 "비활성 브랜치 구간 흐리게 표시" 토글을 따르고, 범위 안 토큰 색은 "비활성 전처리 및 동작 흐리게 표시" 토글을 따른다
+    - hover 문구 `hover.droppedArg` 4개 언어. 심볼 hover가 있으면 그 아래에 붙고, 없으면 문구만 보여 준다
+    - 브라우저 확인(앱 내 브라우저, `LitForwardPass.hlsl`, `lit-default`, 2026-11-26)
+      - 204행 `output.probeOcclusion`만 흐리고(투명도 0.43), `output.vertexSH`는 그대로다. `output`은 비활성 변수 색, `probeOcclusion`은 비활성 필드 색(`#75879a`)
+      - hover: "현재 프로파일에서 컴파일되지 않음: `OUTPUT_SH4`가 이 인자를 쓰지 않는다."
+      - 두 흐리기 토글을 끄면 일반 색(`#9cdcfe`, 투명도 1)으로 돌아온다
+    - 한계: `probeOcclusion`처럼 어느 단일 키워드 프로파일도 해석하지 못하는 이름은 색만 이름으로 찾고, hover·F12는 없다(§3.12.5)
 - [ ] NC3 마무리 점검(별도 커밋)
   - §3.12.4 완료 기준 전부 확인
   - 고정 기준선 새 값 기록(§3.11.7 갱신)
@@ -1397,7 +1408,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-26 갱신, NC0·NC1·PA0 완료 시점)
+### 다음 작업 (인수인계, 2026-11-26 갱신, NC0~NC2·PA0 완료 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 완료. 기능 전환, v2 삭제(V1~V4, V3c), 시맨틱 토큰 재설계(ST0~ST7), 마무리 점검
@@ -1408,7 +1419,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. B5·D1이 남았다
 - 다음 순서
-  1. 우선 작업 NC(§3.12, §9 "우선 작업 NC"): NC2 버려진 매크로 인자 → NC3 마무리 점검. NC0 우클릭(사용자 환경 확인 포함)과 NC1 꺼진 매크로는 완료했다
+  1. 우선 작업 NC(§3.12, §9 "우선 작업 NC"): NC3 마무리 점검. NC0 우클릭(사용자 환경 확인 포함), NC1 꺼진 매크로, NC2 버려진 매크로 인자는 완료했다
   2. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
   3. Phase 7 남은 항목
   4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)

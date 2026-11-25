@@ -47,6 +47,7 @@ export function createFileViewController(state: RuntimeState) {
       tokens: view.tokens.length,
       inactiveTokens: inactiveTokens.length,
       inactiveRanges: view.inactive.length,
+      inactiveSpans: view.inactiveSpans.length,
       diagnostics: diagnostics.length,
       ms: Math.round(performance.now() - started),
     });
@@ -95,7 +96,8 @@ export function createFileViewController(state: RuntimeState) {
     for (const fileId of fileIds) clearDecorationsForFile(fileId);
   }
 
-  // Dimming of a view's inactive ranges (none when dimming is off).
+  // Dimming of a view's inactive ranges and spans (dropped macro arguments,
+  // plan §3.12.3); none when dimming is off.
   function applyDecorations(fileId: string, applied: ViewerV2AppliedFileView | null): void {
     const model = getLiveModelForFile(state, fileId);
     if (!model || typeof model.deltaDecorations !== "function") {
@@ -105,17 +107,24 @@ export function createFileViewController(state: RuntimeState) {
     const previous = state.inactiveBranchRangeDecorationIdsByFileId.get(fileId) || [];
     const lineCount = Math.max(1, Number(model.getLineCount?.() || 1));
     const stickiness = state.monaco.editor?.TrackedRangeStickiness?.NeverGrowsWhenTypingAtEdges;
+    const decoration = (startLine: number, startColumn: number, endLine: number, endColumn: number) => ({
+      range: new state.monaco.Range(startLine, startColumn, endLine, endColumn),
+      options: { inlineClassName: "shader-viewer-v2-inactive-branch-range", stickiness },
+    });
     const decorations = !isEffectiveInactiveBranchRangeDimmingEnabled(state) || !applied
       ? []
-      : applied.view.inactive.map((range) => {
-        const startLine = clamp(Math.floor(range.startLine), 1, lineCount);
-        const endLine = clamp(Math.floor(range.endLine), startLine, lineCount);
-        const endColumn = Math.max(1, Number(model.getLineMaxColumn?.(endLine) || 1));
-        return {
-          range: new state.monaco.Range(startLine, 1, endLine, endColumn),
-          options: { inlineClassName: "shader-viewer-v2-inactive-branch-range", stickiness },
-        };
-      });
+      : [
+        ...applied.view.inactive.map((range) => {
+          const startLine = clamp(Math.floor(range.startLine), 1, lineCount);
+          const endLine = clamp(Math.floor(range.endLine), startLine, lineCount);
+          return decoration(startLine, 1, endLine, Math.max(1, Number(model.getLineMaxColumn?.(endLine) || 1)));
+        }),
+        ...applied.view.inactiveSpans.map((span) => {
+          const startLine = clamp(span.startLine, 1, lineCount);
+          const endLine = clamp(span.endLine, startLine, lineCount);
+          return decoration(startLine, span.startCol, endLine, span.endCol);
+        }),
+      ];
     const nextIds = model.deltaDecorations(previous, decorations);
     if (nextIds.length > 0) state.inactiveBranchRangeDecorationIdsByFileId.set(fileId, nextIds);
     else state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
