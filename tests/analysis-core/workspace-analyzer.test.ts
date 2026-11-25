@@ -202,6 +202,30 @@ test("macros that are off: keyword symbols, unit definitions, package declaratio
   assert.deepEqual(on.definition("virtual:Assets/T.shader", offset(5, "_FOO")).map((l) => l.start), [offset(3, "_FOO") - 1]);
 });
 
+test("names of an #elif after the taken branch get tokens and hover (plan §3.12.6 G2)", async () => {
+  const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
+  const shader = [
+    'Shader "T" { SubShader { Pass {',
+    "HLSLPROGRAM",
+    "#pragma shader_feature_local _FOO",
+    "#define HIGH 1",
+    "#if HIGH",
+    "#elif defined(_FOO)", // 6: not evaluated (HIGH was taken)
+    "#endif",
+    "ENDHLSL",
+    "} } }",
+  ].join("\n");
+  const analyzer = new WorkspaceAnalyzer({ fetchSource });
+  analyzer.setDocument("virtual:Assets/E.shader", shader);
+  const lines = shader.split("\n");
+  const DISABLED = 1 << 5;
+  const s = (await analyzer.analyze("virtual:Assets/E.shader", 3, { keywords: [] }))!.services;
+  const tokens = fileViewFromUnits([s], "virtual:Assets/E.shader").tokens.map((t) => `${t.line}:${lines[t.line - 1].substr(t.col - 1, t.length)}:${t.type}:${t.modifiers}`);
+  assert.ok(tokens.includes(`6:_FOO:macro:${DISABLED}`), tokens.join(" "));
+  const offset = lines.slice(0, 5).reduce((n, l) => n + l.length + 1, 0) + lines[5].indexOf("_FOO");
+  assert.deepEqual([s.hover("virtual:Assets/E.shader", offset)?.title, s.hover("virtual:Assets/E.shader", offset)?.off], ["#pragma shader_feature_local _FOO", true]);
+});
+
 test("dropped macro arguments: the file view's inactive spans follow the profile (plan §3.12.3 N1)", async () => {
   const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
   const shader = [

@@ -137,6 +137,28 @@ test("built-in CGIncludes are link-only: resolved through <BUILTIN>, never expan
   assert.equal(r.diagnostics.length, 0);
 });
 
+test("names of conditions that are not evaluated (plan §3.12.6 G2)", () => {
+  const text = [
+    "#define A 1",
+    "#define B 1",
+    "#if A", // 3: evaluated
+    "#elif B && defined(C)", // 4: right after the taken branch: recorded as written
+    "#elif D", // 5: inside the inactive range: not recorded
+    "#endif",
+    "#if 0",
+    "#elifdef A", // 8: evaluated #elifdef: recorded
+    "#endif",
+    "#if 0",
+    "#if E", // 11: inactive parent: not recorded
+    "#endif",
+    "#endif",
+  ].join("\n");
+  const r = run({ "a.hlsl": text }, "a.hlsl");
+  const file = r.files.get("a.hlsl")!;
+  const uses = r.macroUses.filter((u) => u.inDirective).map((u) => `${u.name}@${file.lineOf(u.location.start)}:${!!u.definition}`);
+  assert.deepEqual(uses, ["A@3:true", "B@4:true", "C@4:false", "A@8:true"]);
+});
+
 test("dropped macro arguments: source arguments the body does not use (plan §3.12.3 N1)", () => {
   const text = [
     "#define EMPTY(a)",

@@ -595,7 +595,16 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
           else if (name === "elif") value = evalCondition(ctx, args);
           else {
             const id = args[0];
+            if (id?.kind === "identifier") recordMacroUse(toPP(id), macros.get(id.text) ?? null, true);
             value = id?.kind === "identifier" && (macros.has(id.text) === (name === "elifdef"));
+          }
+        } else if (wasActive && name !== "else") {
+          // Right after the taken branch: the condition is not evaluated, but
+          // the line is outside the inactive range, so its names are recorded
+          // as written (plan §3.12.6 G2). Later lines of the chain are inside
+          // the range, colored from other profiles (§3.12.3 C1).
+          for (const id of args) {
+            if (id.kind === "identifier" && id.text !== "defined") recordMacroUse(toPP(id), macros.get(id.text) ?? null, true);
           }
         }
         frame.active = frame.parentActive && value;
