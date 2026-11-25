@@ -3,7 +3,7 @@
 // new analysis core (preprocessor + parser + binder); when the index has no
 // answer, callers fall back to the existing v2 worker path.
 
-import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
+import { IndexClient, type IndexLocation, type ProfileSelection } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
@@ -50,10 +50,16 @@ function toViewerLocation(location: IndexLocation): ViewerV2Location {
 }
 
 // With keywords selected, package definition and hover come from the new
-// core re-analyzing the file's unit under them (the index has the default
-// profile only); the index answers when that finds nothing.
+// core re-analyzing the file's unit under them; the index answers when that
+// finds nothing. References come from the index rows of the selected
+// keywords' profiles (single-keyword profiles; several keywords approximate,
+// see `ProfileSelection`).
 function hasSelectedKeywords(): boolean {
   return (selectedKeywords?.().length ?? 0) > 0;
+}
+
+function profileSelection(client: IndexClient): Promise<ProfileSelection> {
+  return client.profileSelection(selectedKeywords?.() ?? []);
 }
 
 export async function indexDefinition(fileId: string, line: number, col: number): Promise<ViewerV2Location[]> {
@@ -65,7 +71,7 @@ export async function indexDefinition(fileId: string, line: number, col: number)
   const client = await getClient();
   if (!client) return [];
   try {
-    return (await client.definition(fileId, { line, col })).map(toViewerLocation);
+    return (await client.definition(fileId, { line, col }, await profileSelection(client))).map(toViewerLocation);
   } catch {
     return [];
   }
@@ -76,7 +82,7 @@ export async function indexReferences(fileId: string, line: number, col: number)
   const client = await getClient();
   if (!client) return [];
   try {
-    return (await client.references(fileId, { line, col })).map(toViewerLocation);
+    return (await client.references(fileId, { line, col }, await profileSelection(client))).map(toViewerLocation);
   } catch {
     return [];
   }
@@ -91,7 +97,7 @@ export async function indexHover(fileId: string, line: number, col: number): Pro
   const client = await getClient();
   if (!client) return null;
   try {
-    return await client.hover(fileId, { line, col });
+    return await client.hover(fileId, { line, col }, await profileSelection(client));
   } catch {
     return null;
   }

@@ -2,7 +2,8 @@
 // Index v5 checks (plan Phase 4 exit criteria):
 //   - determinism: two builds produce byte-identical output
 //   - manifest file count == shader files in Packages/ (incl. link-only built-in CGIncludes)
-//   - no duplicate symbol ids inside a unit file
+//   - no duplicate symbol ids inside a unit file within one profile (the same
+//     id may name another declaration in another profile, e.g. an #if branch)
 //   - golden lookups answered from the index alone (no analysis at runtime)
 //
 //   node --import ./tools/_lib/ts-register.mjs tools/checks/check-index.mjs
@@ -62,13 +63,19 @@ for (const dir of Object.values(PACKAGE_SOURCE_DIRS)) {
 if (manifest.files.length !== shaderFiles) errors.push(`manifest files ${manifest.files.length} != shader files ${shaderFiles}`);
 
 const unitOf = (fileId) => JSON.parse(fs.readFileSync(path.join(a, "units", `${Buffer.from(fileId).toString("base64url")}.json`), "utf8"));
+// Same rule as IndexClient `rowInProfile` for one profile bit (0 = no keywords).
+const inProfile = (mask, bit) => !mask || (mask[0] === "-") !== mask.slice(1).split(",").map(Number).includes(bit);
+const profileBits = (manifest.profiles ?? [{ bit: 0 }]).map((p) => p.bit);
 let duplicates = 0;
 for (const f of manifest.files) {
   const u = unitOf(f.fileId);
-  const ids = new Set();
-  for (const s of u.symbols) {
-    if (ids.has(s[0])) duplicates += 1;
-    ids.add(s[0]);
+  for (const bit of profileBits) {
+    const ids = new Set();
+    for (const s of u.symbols) {
+      if (!inProfile(s[9], bit)) continue;
+      if (ids.has(s[0])) duplicates += 1;
+      ids.add(s[0]);
+    }
   }
 }
 if (duplicates > 0) errors.push(`duplicate symbol ids inside units: ${duplicates}`);

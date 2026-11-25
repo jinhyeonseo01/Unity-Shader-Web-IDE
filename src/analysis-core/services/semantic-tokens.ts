@@ -39,15 +39,15 @@ export function tokenTypeFor(id: string): SemanticTokenType | null {
 
 export type IndexUnit = {
   refs: string[];
-  occurrences: Array<[number, number, number, number, number]>; // line, col, length, refIndex, role
-  macroOccurrences: Array<[number, number, number, number, number]>;
+  occurrences: Array<[number, number, number, number, number, string?]>; // line, col, length, refIndex, role, profile mask
+  macroOccurrences: Array<[number, number, number, number, number, string?]>;
 };
 
 export type SemanticToken = { line: number; col: number; length: number; type: SemanticTokenType; modifiers: number };
 
 export function semanticTokensFromIndexUnit(unit: IndexUnit): SemanticToken[] {
   const out: SemanticToken[] = [];
-  const push = (entry: [number, number, number, number, number]) => {
+  const push = (entry: IndexUnit["occurrences"][number]) => {
     const [line, col, length, ref, role] = entry;
     const type = tokenTypeFor(unit.refs[ref]);
     if (!type) return;

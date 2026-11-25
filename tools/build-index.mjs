@@ -16,7 +16,13 @@
 // default host pass (host bridge); header without host -> standalone;
 // built-in CGIncludes (<BUILTIN>) -> link-only: listed with their source and
 // include edges, never analyzed (no symbols, occurrences or search rows).
-// Profile: d3d, fragment, default keyword selection (profileMask bit 0).
+// Profiles (d3d, fragment): bit 0 = no keywords; bit k = keyword k alone
+// (manifest `profiles`, keywords in name order). Each pass unit is analyzed
+// with no keywords and once per keyword it declares (single toggles, plan
+// §3.9 3); a unit that does not declare a keyword equals bit 0 there.
+// Symbol and occurrence rows found in only some profiles carry a mask as
+// their last element: "-1,7" = all profiles but these, "+3" = only these.
+// Inactive ranges are those of bit 0.
 //
 //   node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs [--out <dir>]
 
@@ -87,8 +93,9 @@ for (const shaderFileId of fileIds.filter((id) => id.endsWith(".shader"))) {
       const groupsOfPass = parseKeywordGroups(unit.result.pragmas).map((g) => ({ directive: g.directive, options: g.options.filter((o) => o !== "_") }));
       for (const group of groupsOfPass) {
         for (const option of group.options) {
-          const info = keywordInfo.get(option) ?? { directives: new Set(), shaders: new Set(), sameGroup: new Set(), separate: new Set() };
+          const info = keywordInfo.get(option) ?? { directives: new Set(), shaders: new Set(), sameGroup: new Set(), separate: new Set(), dynamicOnly: true };
           info.directives.add(group.directive);
+          if (!group.directive.startsWith("dynamic_branch")) info.dynamicOnly = false;
           info.shaders.add(shaderFileId);
           for (const other of group.options) if (other !== option) info.sameGroup.add(other);
           for (const otherGroup of groupsOfPass) {
@@ -137,12 +144,29 @@ for (const fileId of fileIds) {
 const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6 };
 const acc = new Map(); // fileId -> accumulator
 const accFor = (fileId) => {
-  if (!acc.has(fileId)) acc.set(fileId, { symbols: new Map(), refs: [], refIndex: new Map(), occurrences: new Map(), macroOccurrences: new Map(), inactive: null });
+  if (!acc.has(fileId)) acc.set(fileId, { symbols: new Map(), refs: [], refIndex: new Map(), occurrences: new Map(), macroOccurrences: new Map(), inactive: null, analyzedBits: new Set() });
   return acc.get(fileId);
 };
-const accumulate = (fileId, services) => {
+// Each map entry: { row, slot, found, bases }. `found`: profile bit -> order
+// of the first analysis that found the row. `bases`: [toggle set, order] of
+// the default analyses that found it; such a unit's result equals its default
+// in every profile it does not toggle, so the row is also present there.
+// Slots (symbol id, occurrence position) get one row per profile at write
+// time (`resolveRows`): the one found first, as with one profile.
+let analysisOrder = 0;
+const mark = (map, key, slot, bit, base, makeRow) => {
+  let entry = map.get(key);
+  if (!entry) map.set(key, (entry = { row: makeRow(), slot, found: new Map(), bases: [] }));
+  if (!entry.found.has(bit)) entry.found.set(bit, analysisOrder);
+  if (bit === 0 && !entry.bases.some(([t]) => t === base)) entry.bases.push([base, analysisOrder]);
+};
+// `toggles`: the unit's toggled profile bits (default analysis, bit 0).
+const NO_TOGGLES = new Set();
+const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
   const file = load(fileId);
   const a = accFor(fileId);
+  analysisOrder += 1;
+  for (const b of toggles) a.analyzedBits.add(b);
   const refOf = (id) => {
     if (!a.refIndex.has(id)) {
       a.refIndex.set(id, a.refs.length);
@@ -153,35 +177,51 @@ const accumulate = (fileId, services) => {
   const { tokens, inactiveRanges } = services.unit.result;
   const { bound, macros } = services.unit;
   for (const s of bound.symbols.values()) {
-    if (s.location.fileId !== fileId || a.symbols.has(s.id)) continue;
-    const p = file.positionOf(s.location.start);
-    const sig = s.params ? `(${s.params.types.map(typeToString).join(", ")})` : null;
-    a.symbols.set(s.id, [s.id, s.kind, s.name, p.line, p.col, s.location.end - s.location.start, typeToString(s.type), sig, s.container]);
+    if (s.location.fileId !== fileId) continue;
+    mark(a.symbols, `${s.id}|${s.location.start}`, s.id, bit, toggles, () => {
+      const p = file.positionOf(s.location.start);
+      const sig = s.params ? `(${s.params.types.map(typeToString).join(", ")})` : null;
+      return [s.id, s.kind, s.name, p.line, p.col, s.location.end - s.location.start, typeToString(s.type), sig, s.container];
+    });
   }
   for (const o of bound.occurrences) {
     const t = tokens[o.token];
-    if (t.fileId !== fileId || a.occurrences.has(t.start)) continue;
-    const p = file.positionOf(t.start);
-    a.occurrences.set(t.start, [p.line, p.col, t.end - t.start, refOf(o.symbolId), ROLE_CODE[o.role]]);
+    if (t.fileId !== fileId) continue;
+    mark(a.occurrences, `${t.start}|${o.symbolId}`, t.start, bit, toggles, () => {
+      const p = file.positionOf(t.start);
+      return [p.line, p.col, t.end - t.start, refOf(o.symbolId), ROLE_CODE[o.role]];
+    });
   }
   for (const o of macros.occurrences) {
-    if (o.location.fileId !== fileId || !o.symbolId || a.macroOccurrences.has(o.location.start)) continue;
+    if (o.location.fileId !== fileId || !o.symbolId) continue;
     const p = file.positionOf(o.location.start);
-    a.macroOccurrences.set(o.location.start, [p.line, p.col, o.location.end - o.location.start, refOf(o.symbolId), ROLE_CODE[o.role]]);
+    mark(a.macroOccurrences, `${o.location.start}|${o.symbolId}`, o.location.start, bit, toggles, () => [p.line, p.col, o.location.end - o.location.start, refOf(o.symbolId), ROLE_CODE[o.role]]);
     const def = macros.symbols.get(o.symbolId);
-    if (o.role === "decl" && def) a.symbols.set(def.id, [def.id, "macro", def.name, p.line, p.col, o.location.end - o.location.start, null, def.functionLike ? "(...)" : null, null]);
+    if (o.role === "decl" && def) mark(a.symbols, `${def.id}|${o.location.start}`, def.id, bit, toggles, () => [def.id, "macro", def.name, p.line, p.col, o.location.end - o.location.start, null, def.functionLike ? "(...)" : null, null]);
   }
-  if (!fileId.endsWith(".shader") && a.inactive === null) a.inactive = (inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine]);
+  if (bit === 0 && !fileId.endsWith(".shader") && a.inactive === null) a.inactive = (inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine]);
 };
 
+// Profile bits: 0 = no keywords, then every toggleable keyword by name.
+const profileKeywords = [...keywordInfo.keys()].filter((k) => !keywordInfo.get(k).dynamicOnly).sort();
+const profileBit = new Map(profileKeywords.map((k, i) => [k, i + 1]));
 let analyzedUnits = 0;
+let profileAnalyses = 0;
 for (const p of passList) {
   const files = filesByUnit.get(p.key);
   if (!files) continue;
-  const unit = preprocessUnityPass({ file: load(p.shaderFileId), structure: p.structure, subShaderIndex: p.host.subShaderIndex, passIndex: p.host.passIndex, platform: "d3d", stage: "fragment", keywords: [], resolveInclude, loadFile: load });
+  const analyzeWith = (keywords) => preprocessUnityPass({ file: load(p.shaderFileId), structure: p.structure, subShaderIndex: p.host.subShaderIndex, passIndex: p.host.passIndex, platform: "d3d", stage: "fragment", keywords, resolveInclude, loadFile: load });
+  const unit = analyzeWith([]);
   const services = UnitServices.analyze(unit.result);
   analyzedUnits += 1;
-  for (const fileId of files) accumulate(fileId, services);
+  const toggles = [...unit.facts.declaredKeywords].filter((k) => !unit.facts.dynamicKeywords.has(k) && profileBit.has(k)).sort();
+  const toggleBits = new Set(toggles.map((k) => profileBit.get(k)));
+  for (const fileId of files) accumulate(fileId, services, 0, toggleBits);
+  for (const keyword of toggles) {
+    const variant = UnitServices.analyze(analyzeWith([keyword]).result);
+    profileAnalyses += 1;
+    for (const fileId of files) accumulate(fileId, variant, profileBit.get(keyword));
+  }
 }
 for (const fileId of fileIds) {
   if (contextOf.get(fileId).kind !== "standalone") continue;
@@ -228,19 +268,57 @@ const write = (rel, data) => {
 };
 fs.rmSync(outDir, { recursive: true, force: true });
 const byPos = (x, y) => x[0] - y[0] || x[1] - y[1];
+// Mask suffix of a row present in `bits` among the file's analyzed profiles
+// (profiles a unit did not analyze equal bit 0). Null = present in all.
+const maskOf = (bits, analyzed) => {
+  if (bits.has(0)) {
+    const missing = [...analyzed].filter((b) => !bits.has(b)).sort((x, y) => x - y);
+    return missing.length ? `-${missing.join(",")}` : null;
+  }
+  return `+${[...bits].sort((x, y) => x - y).join(",")}`;
+};
+// Rows of one accumulator map with their masks. Per profile, the row found
+// first (analysis order, then map order) wins its slot.
+let variantRows = 0;
+const foundIn = (e, b) => {
+  let order = e.found.get(b) ?? Infinity;
+  if (b !== 0) for (const [t, o] of e.bases) if (!t.has(b) && o < order) order = o;
+  return order;
+};
+const resolveRows = (map, fileBits) => {
+  const finals = new Map(); // entry -> Set<bit>
+  for (const b of [0, ...[...fileBits].sort((x, y) => x - y)]) {
+    const winners = new Map(); // slot -> [entry, order]
+    for (const e of map.values()) {
+      const order = foundIn(e, b);
+      if (order === Infinity) continue;
+      const w = winners.get(e.slot);
+      if (!w || order < w[1]) winners.set(e.slot, [e, order]);
+    }
+    for (const [e] of winners.values()) {
+      if (!finals.has(e)) finals.set(e, new Set());
+      finals.get(e).add(b);
+    }
+  }
+  return [...finals].map(([e, bits]) => {
+    const mask = maskOf(bits, fileBits);
+    if (mask) variantRows += 1;
+    return mask ? [...e.row, mask] : e.row;
+  });
+};
 for (const fileId of fileIds) {
   const a = accFor(fileId);
-  const occurrences = [...a.occurrences.values()].sort(byPos);
-  const macroOccurrences = [...a.macroOccurrences.values()].sort(byPos);
+  const occurrences = resolveRows(a.occurrences, a.analyzedBits).sort(byPos);
+  const macroOccurrences = resolveRows(a.macroOccurrences, a.analyzedBits).sort(byPos);
   for (const list of [occurrences, macroOccurrences]) {
-    for (const [line, col, , ref, role] of list) {
+    for (const [line, col, , ref, role, mask] of list) {
       const id = a.refs[ref];
       const entries = xref.get(id) ?? [];
-      entries.push([fileIndex.get(fileId), line, col, role]);
+      entries.push(mask ? [fileIndex.get(fileId), line, col, role, mask] : [fileIndex.get(fileId), line, col, role]);
       xref.set(id, entries);
     }
   }
-  const symbols = [...a.symbols.values()].sort((x, y) => x[3] - y[3] || x[4] - y[4] || x[0].localeCompare(y[0]));
+  const symbols = resolveRows(a.symbols, a.analyzedBits).sort((x, y) => x[3] - y[3] || x[4] - y[4] || x[0].localeCompare(y[0]));
   for (const s of symbols) {
     if (s[1] === "parameter" || s[0].includes("@")) continue; // locals are not searchable
     searchRows.push([s[2], s[1], fileIndex.get(fileId), s[3], s[4], searchDetail(s)]);
@@ -290,7 +368,10 @@ write("manifest.json", {
   schema: 5,
   packages: source.packages.map((p) => ({ name: p.name, version: p.version, sha1: p.sha1 })),
   editorVersion: source.editorVersion,
-  profiles: [{ bit: 0, id: "default", platform: "d3d", stage: "fragment", keywords: [] }],
+  profiles: [
+    { bit: 0, id: "default", platform: "d3d", stage: "fragment", keywords: [] },
+    ...profileKeywords.map((k, i) => ({ bit: i + 1, id: k, platform: "d3d", stage: "fragment", keywords: [k] })),
+  ],
   files: manifestFiles,
   includeGraph,
   xrefChunks: XREF_CHUNKS,
@@ -298,7 +379,7 @@ write("manifest.json", {
 
 const totalBytes = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? totalBytes(path.join(dir, e.name)) : fs.statSync(path.join(dir, e.name)).size), 0);
 const fileCount = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? fileCount(path.join(dir, e.name)) : 1), 0);
-process.stdout.write(`[build-index] files=${fileIds.length} passUnits=${passList.length} analyzedUnits=${analyzedUnits} symbols=${manifestFiles.reduce((n, f) => n + f.symbols, 0)} occurrences=${manifestFiles.reduce((n, f) => n + f.occurrences, 0)} xrefSymbols=${xref.size} outFiles=${fileCount(outDir)} bytes=${totalBytes(outDir)} (${Date.now() - started}ms) -> ${path.relative(repoRoot, outDir)}\n`);
+process.stdout.write(`[build-index] files=${fileIds.length} passUnits=${passList.length} analyzedUnits=${analyzedUnits} profiles=${profileKeywords.length + 1} profileAnalyses=${profileAnalyses} variantRows=${variantRows} symbols=${manifestFiles.reduce((n, f) => n + f.symbols, 0)} occurrences=${manifestFiles.reduce((n, f) => n + f.occurrences, 0)} xrefSymbols=${xref.size} outFiles=${fileCount(outDir)} bytes=${totalBytes(outDir)} (${Date.now() - started}ms) -> ${path.relative(repoRoot, outDir)}\n`);
 
 // The IDE reads /generated/v5/current.json to find the active index (default output only).
 const defaultOut = path.join(repoRoot, "book", "public", "generated", "v5", `urp-${urpVersion}`);

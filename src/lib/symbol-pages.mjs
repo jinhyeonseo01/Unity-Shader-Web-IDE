@@ -61,8 +61,8 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
   for (const chunk of index.xrefChunks) {
     for (const [symbolId, occurrences] of Object.entries(chunk)) {
       const name = nameOfSymbolId(symbolId);
-      for (const [fileIndex, , , role] of occurrences) {
-        if (role === ROLE_DECL) continue;
+      for (const [fileIndex, , , role, mask] of occurrences) {
+        if (role === ROLE_DECL || mask?.startsWith("+")) continue; // default profile only
         useCount.set(name, (useCount.get(name) ?? 0) + 1);
         if (!useFiles.has(name)) useFiles.set(name, new Map());
         const perFile = useFiles.get(name);
