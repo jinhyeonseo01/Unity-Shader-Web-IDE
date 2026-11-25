@@ -819,9 +819,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - V1b 회귀 수정: v5 심볼 설치 뒤 상태 표시줄이 "심볼 로딩 중"에 머물던 것(`scheduleActiveFileStatusRefresh`)
     - [ ] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
         - [x] V3a v2 워커 코드 삭제(`b69d847f`): `worker/**`(v5 워커 제외)와 그 검사(ls-worker·precise-worker·hlsl-parser·intellisense-preprocess·v2 oracle 어댑터). 뷰어가 쓰는 include 리터럴·ShaderLab 라우터 도우미는 `viewer/`로 옮겼다
-        - [x] V3b-1 precise 준비 체인 삭제: `precise-snapshot-sync.ts`·`preprocess-task-queue.ts`·`interactive-accuracy-router.ts`(약 2,100줄). 키워드·정밀 모드 변경은 `applyAnalysisProfileChange`가 현재 파일을 다시 표시하고, 키워드 목록은 새 코어 `keywordContext`로 받는다. 정확도 라우터는 항상 준비됨을 돌려준다. `preprocess-analysis-controller.ts`의 `taskQueue`·`preciseSync`·`accuracyRouter`는 아무것도 하지 않는 대체 객체라 V3b-2에서 호출부와 함께 지운다
+        - [x] V3b-1 precise 준비 체인 삭제(`c9854b3a`): `precise-snapshot-sync.ts`·`preprocess-task-queue.ts`·`interactive-accuracy-router.ts`(약 2,100줄). 키워드·정밀 모드 변경은 `applyAnalysisProfileChange`가 현재 파일을 다시 표시하고, 키워드 목록은 새 코어 `keywordContext`로 받는다. 정확도 라우터는 항상 준비됨을 돌려준다. `preprocess-analysis-controller.ts`의 `taskQueue`·`preciseSync`·`accuracyRouter`는 아무것도 하지 않는 대체 객체라 V3b-2에서 호출부와 함께 지운다
         - 확인: `LitForwardPass` 비활성 54줄, F12(`Lighting.hlsl:18`)·hover 정상, 콘솔 오류 없음
-        - [ ] V3b-2 나머지 조정 계층 삭제: `ls/`, `worker-clients.ts`, `precise-snapshot-sync.ts`(약 970줄), `preprocess-analysis-controller.ts`·`preprocess-presentation-controller.ts`의 precise 작업 큐, `strict-navigation-controller`·`progressive-interaction-controller`·`interactive-request-executor`·`interactive-accuracy-router`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`(src 루트), precise·캐시 설정
+        - [ ] V3b-2 나머지 조정 계층 삭제: V3b-1 대체 객체(`taskQueue`·`preciseSync`·`accuracyRouter`)의 호출부, `ls/`, `worker-clients.ts`, strict·progressive 상호작용 컨트롤러, `interactive-request-executor`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`(src 루트), v2 전용 설정(정확도 향상·백그라운드 정밀 준비·캐시·디버그 우회)
     - [x] V4 생성기·생성물 삭제: v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
         - V3b와 독립이라 먼저 했다. 지운 것: `generate-shader-viewer-index-v2`·`verify-*`·`generate-all`, `_lib`의 `hlsl-parse`·`viewer-v2-*`·`generated-pipeline-config`·`package-resolve`, `generated-pipeline.config.json`, `check-intellisense-v2`, `check-clean-deploy-generator`, `check-project-symbol-hydration`, `check-reference-graph-layout`·`-primary`(v2 manifest를 읽었다. v5 include 그래프로 다시 만들 수 있다), `urp-17.5.0/`(추적 파일 360개)
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다
@@ -987,36 +987,27 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-25 갱신, 색인 다중 프로파일 커밋 시점)
+### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-1 커밋 `c9854b3a` 시점)
 - 현재 상태
-  - Phase 0~4 완료(Phase 3 수동 검토 대기 제외). Phase 5는 기능 전환 완료, v2 삭제만 남음. Phase 6은 인덱스·그래프 v5 재연결, 패키지 파일 진단 정리(`a974ac4b`), 키워드 토글의 새 코어 전환(`518a857e`), 키워드 선택 시 패키지 파일 정의·hover(`1aef1778`), 워크스페이스 진단 요청 중복 제거(`6b53006d`), 키워드 목록·프리셋 점검과 구조 개선(`d4634c18`), 색인 다중 프로파일(단독 토글 181개, 키워드별 참조 찾기)까지 완료. Phase 7은 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크까지 완료
-  - 2026-11-25 진행: 심볼 페이지 `/symbol/<name>/`, 에디터 내장 CGIncludes 연결 전용 동기화(`<BUILTIN>`), `/symbols/` 목록과 내부 링크, Phase 7 중간 정리, 점검 계획(워크스페이스·Index·Graph) 추가
-  - 2026-11-25 점검 A~C 수행: 결과는 `docs/reviews/runtime-check-2026-11-25.md`
-    - 워크스페이스 파일 사이 include, `<BUILTIN>` 연결, include 문자열 F12, 전체 Pass 진단·구문 오류(`c01dd1fa`)
-    - Index 정렬, Graph의 v5 전환(`e733e83d`)
-    - URL의 오래된 줄·열, Graph `?file=`(`2addd9e1`)
-    - 공유 링크 복원 순서(`5a6e2815`)
-    - D1(브라우저 자동화)은 도구가 없어 보류
-  - 2026-11-25 요청으로 후순위 계획 2개를 추가했다(`2f20f578`): 설정 옵션 점검, 전처리 우측 세로 패널(§9 "후순위 작업")
-  - 색인 다중 프로파일 완료: 형식과 근사 규칙은 Phase 6 항목에 적었다. 색인 생성이 약 118초로 늘었다(`pnpm build`·`test:core`·`check:index`가 그만큼 느려졌다)
-  - Phase 6 마무리 점검 완료. 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다
-  - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1·V2·V3a·V4 완료, V3b(조정 계층) 남음
-  - 비활성 줄 확인 방법: 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다(2026-11-25 V4 뒤 "회귀"로 적었던 것은 이 측정 오류였다. HEAD에서 `LitForwardPass` 54줄 정상)
-  - 다음 항목: V3b-2 나머지 조정 계층 삭제(V3b-1 대체 객체의 호출부 정리부터)
-  - (V1b 메모, 완료)
-    - `bootstrap.ts`의 `loadManifest`: `viewer-v2/manifest.json` 대신 `indexFileEntries()`·`indexIncludeGraph()`로 `ViewerV2Manifest`를 만든다. `versionDir`는 `VIEWER_STORAGE_VERSION_DIR`(`urp-17.5.0`, 저장 키 이름공간)
-    - `document-source-controller.ts`: v2 payload 대체(`entry.filePath`) 제거
-    - v2 프로젝트 심볼(`project-symbol-hydration-controller.ts`, `symbol-index-loader*`, `semantic-environment.ts`) 제거. Index 페이지 상태 표시(`workbench-pages-surface.ts` 171~210·524~600줄)는 v5 검색 행(`projectIndexEntries`) 기준으로 바꾼다
-    - 그다음 V2: v2 워커 요청 13개 파일(`grep -rn "lsClient\|preciseAnalysisClient" src/scripts/shader-viewer-v2/bootstrap`)
-  - 작업 규칙: 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
-  - 순서 제약: v2 워커를 지우기 전에 키워드 경로가 새 코어여야 한다(완료). 프로파일 UI(우측 패널)는 기존 설정 팝오버가 새 코어로 동작하므로 v2 삭제의 선행 조건이 아니다. 키워드 토글의 비활성 범위와 패키지 파일 정의·hover는 새 코어로 옮겼다. 참조 찾기는 고른 키워드의 색인 프로파일을 쓴다. 점검에서 찾은 남은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 페이지 로드 때 `viewer-v2/` 요청)도 v2 삭제 때 함께 정리한다
-- v5 색인(`book/public/generated/v5/`)은 git에 없고 `pnpm build:index`로 만든다(`predev`·`prebuild`도 만든다)
-- 확인 명령: `pnpm check:keywords`, `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`, `pnpm check:site`
+  - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
+  - Phase 5: 기능 전환 완료. v2 삭제는 V1·V2·V3a·V3b-1·V4 완료, **V3b-2 남음**. 그 뒤 Phase 5 마무리 점검
+    - 뷰어는 v2 워커와 v2 데이터 없이 동작한다(페이지 로드 때 v2 요청 0건). 생성기·생성물·v2 검사는 지웠다
+    - 남은 v2 코드: `ls/`(워커 없는 `offlineResult` 클라이언트), `worker-clients.ts`, `preprocess-analysis-controller.ts`의 대체 객체(`taskQueue`·`preciseSync`·`accuracyRouter`), strict·progressive 상호작용 컨트롤러, `interactive-request-executor`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`, v2 전용 설정
+  - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
+  - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
+  - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9·B5·D1이 남았다
+- 다음 순서
+  1. V3b-2: V3b-1 대체 객체의 호출부부터 지우고, 타입 검사를 따라 나머지 조정 계층을 지운다. v2 전용 설정(정확도 향상 모드, 백그라운드 정밀 준비, 캐시 2개, 디버그 우회 2개)도 함께 정리한다(설정 옵션 점검 계획의 가설과 겹친다)
+  2. Phase 5 마무리 점검(리팩터링·정리·규약, 별도 커밋)
+  3. Phase 7 남은 항목
+  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관 포함)
+- 작업 규칙과 주의
+  - 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
+  - 브라우저 확인 기준: `LitForwardPass` 비활성 54줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover, 참조, v2 요청 0건
+  - 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
+  - 브라우저 저장 키 이름공간은 `urp-17.5.0`(`VIEWER_STORAGE_VERSION_DIR`)으로 유지한다. 저장된 워크스페이스·세션을 잃지 않기 위해서다
+  - v5 색인(`book/public/generated/v5/`)은 git에 없고 `pnpm build:index`로 만든다(`predev`·`prebuild`도 만든다, 약 118초)
+- 확인 명령: `pnpm check`, `pnpm test:core`, `pnpm check:runtime`, `pnpm check:keywords`, `pnpm check:index`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:perf-core`, `pnpm build`, `pnpm check:site`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
-- 다음 순서 제안
-  1. V3b-2 나머지 v2 조정 계층 삭제(Phase 5 항목), 설정 옵션 중 v2 전용(정확도 향상·백그라운드 정밀 준비·캐시·디버그 우회) 정리, Phase 5 마무리 점검
-  2. Phase 7 남은 항목(새 파일 경로와 301, `?file=` 쿼리 방식 제거, 심볼 페이지 보강, sitemap 분할)
-  3. D1 브라우저 자동화: Playwright 같은 의존성을 들일지 사람이 정한다
-  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(§9 "후순위 작업")
-
+  - D1 브라우저 자동화: Playwright 같은 의존성을 들일지 정하기
