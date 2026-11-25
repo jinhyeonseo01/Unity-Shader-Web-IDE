@@ -3,6 +3,7 @@ import type { ViewerV2TextKey } from "./i18n-types";
 
 export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
+  "hover.macroOff": "現在のプロファイルでは無効(この位置では未定義)。",
   "language.label": "言語",
   "language.ko": "한국어",
   "language.en": "English",

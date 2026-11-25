@@ -154,3 +154,50 @@ test("standalone .hlsl under INSTANCING_ON: the instancing cbuffers parse, the f
   assert.deepEqual(s.definition("virtual:Assets/Helper.hlsl", offset(3, "positionWS")).map(where), ["virtual:Assets/Helper.hlsl"]);
   assert.deepEqual(s.definition("virtual:Assets/Helper.hlsl", offset(4, "unity_ObjectToWorldArray")).map(where), ["<CORE>/ShaderLibrary/UnityInstancing.hlsl"]);
 });
+
+test("macros that are off: keyword symbols, unit definitions, package declaration sites; unknown names stay unresolved", async () => {
+  const { macroDeclarationTable, scanMacroDeclarations } = await import("../../src/analysis-core/profile/macro-declarations");
+  const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
+  const { SourceFile } = await import("../../src/analysis-core/text/source-file");
+  const lib = new SourceFile("<CORE>/Lib.hlsl", "#if defined(A) && defined(B)\n#define BOTH_ON 1\n#endif\n#ifdef BOTH_ON\n#endif\n");
+  const table = macroDeclarationTable(scanMacroDeclarations([lib]));
+  assert.deepEqual([...table.keys()], ["BOTH_ON"]); // only names some condition tests
+  const shader = [
+    'Shader "T" { SubShader { Pass {',
+    "HLSLPROGRAM",
+    "#pragma shader_feature_local _FOO",
+    "#pragma multi_compile_instancing",
+    "#if defined(_FOO) || defined(BOTH_ON) || defined(UNKNOWN_NAME)",
+    "#endif",
+    "#ifdef INSTANCING_ON",
+    "#endif",
+    "ENDHLSL",
+    "} } }",
+  ].join("\n");
+  const analyzer = new WorkspaceAnalyzer({ fetchSource, declarations: () => table });
+  analyzer.setDocument("virtual:Assets/T.shader", shader);
+  const lines = shader.split("\n");
+  const offset = (line: number, word: string) => lines.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0) + lines[line - 1].indexOf(word) + 1;
+  const DECLARATION = 1;
+  const DISABLED = 1 << 5;
+  const tokensOf = (s: any) => fileViewFromUnits([s], "virtual:Assets/T.shader").tokens.map((t) => `${t.line}:${lines[t.line - 1].substr(t.col - 1, t.length)}:${t.type}:${t.modifiers}`);
+
+  const off = (await analyzer.analyze("virtual:Assets/T.shader", 3, { keywords: [] }))!.services;
+  assert.deepEqual(tokensOf(off), [
+    `3:_FOO:macro:${DECLARATION}`, // the keyword's declaration on its pragma line
+    `5:_FOO:macro:${DISABLED}`, `5:BOTH_ON:macro:${DISABLED}`, // UNKNOWN_NAME: no token
+    `7:INSTANCING_ON:macro:${DISABLED}`, // shortcut pragma keyword: declared at the directive word, no token there
+  ]);
+  const hover = off.hover("virtual:Assets/T.shader", offset(5, "_FOO"));
+  assert.deepEqual([hover?.title, hover?.off], ["#pragma shader_feature_local _FOO", true]);
+  assert.deepEqual(off.definition("virtual:Assets/T.shader", offset(5, "_FOO")).map((l) => l.start), [offset(3, "_FOO") - 1]);
+  assert.deepEqual(off.definition("virtual:Assets/T.shader", offset(5, "BOTH_ON")).map((l) => [l.fileId, l.start]), [["<CORE>/Lib.hlsl", lib.offsetOf({ line: 2, col: 9 })]]);
+  assert.equal(off.hover("virtual:Assets/T.shader", offset(5, "BOTH_ON"))?.title, "#define BOTH_ON");
+  assert.equal(off.hover("virtual:Assets/T.shader", offset(5, "UNKNOWN_NAME")), null);
+  assert.equal(off.hover("virtual:Assets/T.shader", offset(7, "INSTANCING_ON"))?.title, "#pragma multi_compile_instancing INSTANCING_ON");
+
+  const on = (await analyzer.analyze("virtual:Assets/T.shader", 3, { keywords: ["_FOO"] }))!.services;
+  assert.ok(tokensOf(on).includes("5:_FOO:macro:0")); // enabled: the same keyword symbol, not disabled
+  assert.equal(on.hover("virtual:Assets/T.shader", offset(5, "_FOO"))?.off, undefined);
+  assert.deepEqual(on.definition("virtual:Assets/T.shader", offset(5, "_FOO")).map((l) => l.start), [offset(3, "_FOO") - 1]);
+});

@@ -49,6 +49,7 @@ function createSemanticTokenColors(
   };
   if (options.dimInactiveSemanticTokens) {
     for (const [type, color] of Object.entries(INACTIVE_SEMANTIC_COLORS)) colors[`${type}.inactive`] = { foreground: `#${color}` };
+    colors["macro.disabled"] = { foreground: `#${DISABLED_MACRO_COLOR}` };
   }
   return colors;
 }
@@ -64,6 +65,10 @@ const INACTIVE_SEMANTIC_COLORS: Record<string, string> = {
   property: "75879a",
   macro: "737a9e",
 };
+
+// A macro or keyword that is off in the current profile (plan §3.12.3): the
+// macro hue, dimmed, so it reads as a known name that is not defined here.
+const DISABLED_MACRO_COLOR = "8a6d88";
 
 const HLSL_DECLARATION_KEYWORDS = ["cbuffer", "struct", "typedef", "namespace", "true", "false"];
 
@@ -279,6 +284,7 @@ export function registerShaderV2Languages(
       ...(resolvedThemeOptions.dimInactiveSemanticTokens
         ? [
             ...Object.entries(INACTIVE_SEMANTIC_COLORS).map(([type, color]) => ({ token: `${type}.inactive`, foreground: color })),
+            { token: "macro.disabled", foreground: DISABLED_MACRO_COLOR },
           ]
         : []),
     ],

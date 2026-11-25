@@ -34,7 +34,8 @@ type Manifest = {
   includeGraph?: Array<[number, number, string, string, number, number]>;
 };
 
-const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition"];
+const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition", "off"];
+const ROLE_OFF = ROLE_NAMES.indexOf("off");
 
 /** Profile bits of the selected keywords ([] = bit 0, no keywords); see `rowInProfile`. */
 export type ProfileSelection = readonly number[];
@@ -110,12 +111,16 @@ export class IndexClient {
   }
 
   // Occurrence covering a 1-based position (identifiers and macro names).
-  async symbolIdAt(fileId: string, pos: Position1, selection: RowSelection = []): Promise<string | null> {
+  private async occurrenceAt(fileId: string, pos: Position1, selection: RowSelection): Promise<{ id: string; role: number } | null> {
     const unit = await this.unit(fileId, selection);
     if (!unit) return null;
     const hit = (rows: OccurrenceRow[]) => rows.find(([line, col, len]) => line === pos.line && pos.col >= col && pos.col < col + len);
     const row = hit(unit.occurrences) ?? hit(unit.macroOccurrences);
-    return row ? unit.refs[row[3]] : null;
+    return row ? { id: unit.refs[row[3]], role: row[4] } : null;
+  }
+
+  async symbolIdAt(fileId: string, pos: Position1, selection: RowSelection = []): Promise<string | null> {
+    return (await this.occurrenceAt(fileId, pos, selection))?.id ?? null;
   }
 
   async symbol(symbolId: string, selection: RowSelection = []): Promise<{ row: SymbolRow; fileId: string } | null> {
@@ -159,20 +164,24 @@ export class IndexClient {
     }));
   }
 
-  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; kind: string; location: IndexLocation } | null> {
-    const id = await this.symbolIdAt(fileId, pos, selection);
-    if (!id) return null;
-    const s = await this.symbol(id, selection);
-    const kind = symbolKindFromId(id) ?? "symbol";
+  /** `off`: a macro name the profile does not define (role `off`, plan §3.12.3). */
+  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; kind: string; location: IndexLocation; off?: boolean } | null> {
+    const hit = await this.occurrenceAt(fileId, pos, selection);
+    if (!hit) return null;
+    const s = await this.symbol(hit.id, selection);
+    let kind = symbolKindFromId(hit.id) ?? "symbol";
     if (!s) return null;
     const [, , name, line, col, length, type, sig] = s.row;
     const title = kind === "function"
       ? `${type} ${name}${sig ?? "()"}`
       : kind === "macro"
         ? `#define ${name}${sig ?? ""}`
-        : kind === "struct"
-          ? `struct ${name}`
-          : `${type ?? ""} ${name}`.trim();
-    return { title, kind, location: { fileId: s.fileId, line, col, length } };
+        : kind === "keyword"
+          ? `#pragma ${type} ${name}`
+          : kind === "struct"
+            ? `struct ${name}`
+            : `${type ?? ""} ${name}`.trim();
+    if (kind === "keyword") kind = "macro"; // a shader keyword is a macro when enabled
+    return { title, kind, location: { fileId: s.fileId, line, col, length }, ...(hit.role === ROLE_OFF ? { off: true } : {}) };
   }
 }

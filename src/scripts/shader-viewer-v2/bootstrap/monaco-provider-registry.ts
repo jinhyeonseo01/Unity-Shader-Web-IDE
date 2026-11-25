@@ -5,6 +5,7 @@ import { getModelFileId } from "./model-registry";
 import type { StrictNavigationController } from "./strict-navigation-controller";
 import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
+import { getViewerV2Text } from "../i18n";
 import { SEMANTIC_LEGEND } from "../../../analysis-core/services/file-view";
 import { hoverAt, outlineOf, workspaceCompletions, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
@@ -83,6 +84,7 @@ export function createMonacoProviderRegistry(
               contents: [
                 { value: `\`\`\`hlsl\n${indexedHover.title}\n\`\`\`` },
                 { value: `${indexedHover.kind} · \`${defined}\`` },
+                ...(indexedHover.off ? [{ value: `*${getViewerV2Text(state.locale, "hover.macroOff")}*` }] : []),
               ],
             };
           }

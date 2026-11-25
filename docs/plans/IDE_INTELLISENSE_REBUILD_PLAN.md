@@ -883,7 +883,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 성능 측정과 튜닝, IDE 도움말 문서 갱신
 - **완료 기준**: §2.3.6 최종 수락 기준 중 SEO를 뺀 전 항목 충족
 
-### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — NC0 완료, NC1~NC3 대기
+### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — NC0·NC1 완료, NC2·NC3 대기
 - 순서: NC0 우클릭 처리 정리 → NC1 꺼진 매크로(`disabled`) → NC2 버려진 매크로 인자(`inactiveSpans`) → NC3 마무리 점검. 단계마다 커밋한다
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
@@ -1251,20 +1251,28 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - Ctrl+클릭 정의 이동이 그대로 된다(`NormalizeNormalPerPixel` → `ShaderVariablesFunctions.hlsl:305`)
     - 호버가 떠 있을 때 우클릭 → 메뉴가 유지된다
     - `astro check` 0 errors, `check:runtime` 통과
-  - [ ] 메뉴가 사라지는 현상(N4)은 앱 내 브라우저에서 고치기 전에도 재현되지 않았다. 사용자가 보고한 환경(브라우저·OS)에서 다시 확인하고 결과를 여기에 적는다. 계속 재현되면 메뉴가 열리기 전후의 포커스 이동을 기록해 원인을 다시 찾는다
-- [ ] NC1 꺼진 매크로 표시(N2, D19·D20)
-  - [ ] NC1a 코어
-    - 키워드 심볼(`fileId#keyword:NAME`)
-    - 정의 없는 조건 사용의 이름 해석(키워드 심볼 → 패키지 매크로)
-    - 범례에 `disabled` 추가, 파일 뷰 투영, hover·정의 서비스
-    - 단위 테스트
-  - [ ] NC1b 생성기·색인
-    - 정의 없는 조건 행과 키워드 심볼 저장, `fileViewFromIndexUnit` 투영
-    - `check:file-view` 기본·`--profiles` 불일치 0, `check:index` 결정성
-  - [ ] NC1c 뷰어
-    - 테마 `macro.disabled`(매크로 색을 흐리게, 흐리기 토글을 따름)
-    - hover 문구 4개 언어
-    - 브라우저 확인(§3.12.4 `baseline-none` 항목)
+  - [x] 메뉴가 사라지는 현상(N4): 사용자가 보고한 환경에서 NC0 뒤 메뉴가 유지됨을 확인했다(2026-11-26). 원인은 지운 `onContextMenu`의 포커스 이동으로 본다
+- [x] NC1 꺼진 매크로 표시(N2, D19·D20)
+  - [x] NC1a 코어
+    - 키워드 심볼 `fileId#keyword:NAME@line`: 적용된 pragma 줄의 키워드 단어에 선언한다. 단축 pragma(`multi_compile_fog` 등)의 키워드는 지시어 단어에 두고 선언 출현은 만들지 않는다
+    - 정의 없는 조건 사용(역할 `off`, 코드 7)의 이름 해석: 단위의 키워드 심볼 → 단위 자신의 `#define` → 정적 선언표(`profile/macro-declarations.ts`, 단위 파일의 선언을 먼저 고른다). 어디에도 없으면 미해결(흰색)로 둔다
+    - 켜진 키워드(미리 정의된 매크로) 사용도 키워드 심볼로 해석한다(단위 → 선언표 → `<predefined>`)
+    - 범례에 `disabled`(수식자 5번) 추가, `ROLE_CODE.off = 7`, hover 제목(`#pragma <지시어> NAME`, 바깥 `#define NAME(...)`)과 `off` 표시
+    - 단위 테스트: 키워드 심볼, 단위 정의, 패키지 선언 위치, 모르는 이름은 미해결
+    - `codeLines`를 `text/code-lines.ts`로 옮겨 파일 뷰와 선언표 스캔이 같이 쓴다
+  - [x] NC1b 생성기·색인
+    - 생성기가 패키지 전체 소스에서 선언표를 만들고(조건 지시어에 쓰인 이름만) `macro-declarations.json`(약 203KB)으로 저장한다. 생성기·워커·`check:file-view`가 같은 표를 쓴다
+    - 매크로 출현 키에 역할을 넣고, 바깥 선언 심볼은 선언 파일의 심볼 행(전 프로파일)으로 저장한다
+    - 결과: `check:file-view` 기본 files=462 mismatched=0, `--profiles` profileChecks=6637 mismatched=0, `check:index` deterministic=true errors=0, symbols=26124 occurrences=85665
+  - [x] NC1c 뷰어
+    - 테마 `macro.disabled`: 매크로 보라색을 흐린 `#8a6d88`. 흐리기 토글("비활성 전처리 및 동작 흐리게 표시")이 켜졌을 때만 적용하고, 꺼져 있으면 매크로 색이다
+    - hover 문구 `hover.macroOff` 4개 언어, 브리지 `CoreHover.off`
+    - 워커가 `macro-declarations.json`을 읽고, 불러오지 않은 파일의 선언 위치는 표의 줄·열로 돌려준다
+    - 브라우저 확인(앱 내 브라우저, `LitForwardPass.hlsl`, `lit-default` 프리셋, 2026-11-26)
+      - 꺼진 `DYNAMICLIGHTMAP_ON`·`USE_APV_PROBE_OCCLUSION`·`DEBUG_DISPLAY`·`_DETAIL`은 흐린 보라, 켜진 `_NORMALMAP`·정의된 `REQUIRES_WORLD_SPACE_POS_INTERPOLATOR`는 매크로 색
+      - hover: `#define USE_APV_PROBE_OCCLUSION` · `ProbeVolume.hlsl:93` · "현재 프로파일에서 꺼짐(이 위치에서 정의되지 않음)." 켜진 `_NORMALMAP`은 `#pragma shader_feature_local _NORMALMAP` · `Lit.shader:123`, 꺼짐 문구 없음
+      - F12: `USE_APV_PROBE_OCCLUSION` → `ProbeVolume.hlsl:93`
+    - 참고(기존 동작): 페이지 마크업의 `data-semantic-inactive-dimming` 값이 저장된 흐리기 설정보다 우선해, 새로 고치면 토글이 꺼진 상태로 돌아온다. 설정 옵션 점검(후순위)에서 다룬다
 - [ ] NC2 버려진 매크로 인자(N1, S7)
   - [ ] NC2a 코어
     - 전처리기 `droppedArgs`, `FileView.inactiveSpans`
@@ -1389,7 +1397,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-26 갱신, NC0·PA0 완료 시점)
+### 다음 작업 (인수인계, 2026-11-26 갱신, NC0·NC1·PA0 완료 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 완료. 기능 전환, v2 삭제(V1~V4, V3c), 시맨틱 토큰 재설계(ST0~ST7), 마무리 점검
@@ -1400,7 +1408,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. B5·D1이 남았다
 - 다음 순서
-  1. 우선 작업 NC(§3.12, §9 "우선 작업 NC"): NC1 꺼진 매크로 → NC2 버려진 매크로 인자 → NC3 마무리 점검. NC0 우클릭은 완료했고, 사용자 환경에서 N4 확인이 남았다
+  1. 우선 작업 NC(§3.12, §9 "우선 작업 NC"): NC2 버려진 매크로 인자 → NC3 마무리 점검. NC0 우클릭(사용자 환경 확인 포함)과 NC1 꺼진 매크로는 완료했다
   2. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
   3. Phase 7 남은 항목
   4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)

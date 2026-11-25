@@ -6,6 +6,7 @@ import type { Location, PreprocessResult } from "../preprocess/preprocessor";
 import type { TranslationUnitAst } from "../hlsl/ast";
 import type { SourceFile } from "../text/source-file";
 import { bindMacros, bindUnit, type BindResult, type BoundSymbol, type MacroSymbol } from "../bind/binder";
+import type { MacroDeclarationTable } from "../profile/macro-declarations";
 import { parseHlsl } from "../hlsl/parser";
 import { typeToString } from "../types/type";
 
@@ -16,7 +17,7 @@ export type AnalyzedUnit = {
   macros: ReturnType<typeof bindMacros>;
 };
 
-type Entry = { start: number; end: number; token?: number; macroSymbolId?: string | null };
+type Entry = { start: number; end: number; token?: number; macroSymbolId?: string | null; off?: boolean };
 
 export class UnitServices {
   readonly unit: AnalyzedUnit;
@@ -43,7 +44,7 @@ export class UnitServices {
       this.byFile.set(fileId, list);
     };
     // Macro names first: a macro invocation's name is not an output token.
-    for (const o of unit.macros.occurrences) add(o.location.fileId, { start: o.location.start, end: o.location.end, macroSymbolId: o.symbolId });
+    for (const o of unit.macros.occurrences) add(o.location.fileId, { start: o.location.start, end: o.location.end, macroSymbolId: o.symbolId, off: o.role === "off" });
     // Identifier tokens at their spelling position (macro arguments included).
     tokens.forEach((t, i) => {
       if (t.kind !== "identifier" || !this.occurrenceByToken.has(i) && !unit.bound.tokenTypes.has(i)) return;
@@ -52,9 +53,10 @@ export class UnitServices {
     for (const list of this.byFile.values()) list.sort((a, b) => a.start - b.start);
   }
 
-  static analyze(result: PreprocessResult): UnitServices {
+  /** `declarations`: the package sources' macro declaration sites (macro-declarations.ts). */
+  static analyze(result: PreprocessResult, declarations?: MacroDeclarationTable | null): UnitServices {
     const ast = parseHlsl(result.tokens);
-    return new UnitServices({ result, ast, bound: bindUnit(ast, result.tokens), macros: bindMacros(result) });
+    return new UnitServices({ result, ast, bound: bindUnit(ast, result.tokens), macros: bindMacros(result, declarations) });
   }
 
   private entryAt(fileId: string, offset: number): Entry | null {
@@ -72,12 +74,12 @@ export class UnitServices {
     return null;
   }
 
-  private symbolAt(fileId: string, offset: number): { symbol?: BoundSymbol; macro?: MacroSymbol; token?: number } | null {
+  private symbolAt(fileId: string, offset: number): { symbol?: BoundSymbol; macro?: MacroSymbol; off?: boolean; token?: number } | null {
     const e = this.entryAt(fileId, offset);
     if (!e) return null;
     if (e.macroSymbolId !== undefined) {
       const macro = e.macroSymbolId ? this.unit.macros.symbols.get(e.macroSymbolId) : undefined;
-      return macro ? { macro } : null;
+      return macro ? { macro, off: e.off } : null;
     }
     const id = e.token !== undefined ? this.occurrenceByToken.get(e.token) : undefined;
     return { symbol: id ? this.unit.bound.symbols.get(id) : undefined, token: e.token };
@@ -123,14 +125,21 @@ export class UnitServices {
     return [...out.values()];
   }
 
-  hover(fileId: string, offset: number): { title: string; kind: string; type: string | null; location: Location | null } | null {
+  /**
+   * `off`: a macro name in a conditional directive that has no definition in
+   * this profile (a keyword or macro that is off); the title is then its
+   * declaration (plan §3.12.3).
+   */
+  hover(fileId: string, offset: number): { title: string; kind: string; type: string | null; location: Location | null; off?: boolean } | null {
     const hit = this.symbolAt(fileId, offset);
     if (!hit) return null;
     if (hit.macro) {
       const m = hit.macro;
-      const file = this.unit.result.files.get(m.location.fileId);
-      const text = file ? file.lineText(file.lineOf(m.location.start)).trim() : `#define ${m.name}`;
-      return { title: text, kind: "macro", type: null, location: m.predefined ? null : m.location };
+      const file = m.external ? undefined : this.unit.result.files.get(m.location.fileId);
+      const title = m.keyword !== null
+        ? `#pragma ${m.keyword} ${m.name}`
+        : file ? file.lineText(file.lineOf(m.location.start)).trim() : `#define ${m.name}${m.functionLike ? "(...)" : ""}`;
+      return { title, kind: "macro", type: null, location: m.predefined ? null : m.location, ...(hit.off ? { off: true } : {}) };
     }
     const type = hit.token !== undefined ? this.unit.bound.tokenTypes.get(hit.token) : undefined;
     const s = hit.symbol;

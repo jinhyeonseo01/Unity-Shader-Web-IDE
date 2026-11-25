@@ -6,6 +6,7 @@
 // .shader files are analyzed as one pass unit (the pass containing the cursor
 // line, or the first pass); .hlsl files standalone with platform defines.
 
+import type { MacroDeclarationTable } from "../profile/macro-declarations";
 import { SourceFile } from "../text/source-file";
 import { preprocess, type PreprocessResult } from "../preprocess/preprocessor";
 import { createIncludeResolver, DEFAULT_PACKAGE_ALIASES, type PackageAlias } from "../preprocess/include-resolver";
@@ -24,6 +25,9 @@ export type WorkspaceAnalyzerOptions = {
   platform?: UnityPlatformId;
   keywords?: string[];
   maxRounds?: number;
+  // Macro declaration sites of the package sources (macro-declarations.ts):
+  // names that are off in a profile resolve to them. Read at each analysis.
+  declarations?: () => MacroDeclarationTable | null;
 };
 
 export class WorkspaceAnalyzer {
@@ -131,6 +135,6 @@ export class WorkspaceAnalyzer {
       run = runOnce();
     }
     if (!run) return null;
-    return { services: UnitServices.analyze(run.result), rounds, passName: run.passName };
+    return { services: UnitServices.analyze(run.result, this.options.declarations?.() ?? null), rounds, passName: run.passName };
   }
 }

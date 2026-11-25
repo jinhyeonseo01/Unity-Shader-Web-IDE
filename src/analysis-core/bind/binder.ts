@@ -13,6 +13,7 @@ import type { Location, MacroDefinition, PPToken, PreprocessResult } from "../pr
 import type { Block, Decl, Expr, FunctionDecl, Stmt, TranslationUnitAst, TypeRef, VarDecl } from "../hlsl/ast";
 import { T, OBJECT_TYPE_RE, commonType, conversionCost, isNumeric, parseNumericTypeName, withBase, type Type } from "../types/type";
 import { intrinsicReturnType, methodReturnType, objectIndexType, swizzleType } from "../types/builtins";
+import { declarationSymbolId, keywordSitesOfPragmaLine, type MacroDeclaration, type MacroDeclarationTable } from "../profile/macro-declarations";
 
 // Type name of `struct { ... } name;` declarators (hover shows it).
 const ANONYMOUS_STRUCT = "struct { ... }";
@@ -462,11 +463,28 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
 // ---- macros ----
 // Macro names are consumed by the preprocessor, so their occurrences are kept
 // as source locations rather than output-token indices.
+//
+// Shader keywords (plan §3.12.3): every keyword of the unit's honored
+// `#pragma multi_compile*/shader_feature*/dynamic_branch*` lines is a symbol
+// (`fileId#keyword:NAME@line`) declared at its word on the pragma line. A use
+// of an enabled keyword (a predefined macro) resolves to it. A directive use
+// of a name with no definition in this profile ("off") resolves, in order, to
+// the unit's keyword, a definition of the unit (before an #undef), or a
+// declaration site of the package sources (`declarations`); else it stays
+// unresolved (an unknown name).
 
-export type MacroSymbol = { id: string; name: string; location: Location; predefined: boolean; functionLike: boolean };
-export type MacroOccurrence = { location: Location; symbolId: string | null; role: "decl" | "use" | "condition" };
+export type MacroSymbol = {
+  id: string;
+  name: string;
+  location: Location;
+  predefined: boolean;
+  functionLike: boolean;
+  keyword: string | null; // shader keyword: its pragma directive
+  external: boolean; // a declaration site outside this analysis (package sources table)
+};
+export type MacroOccurrence = { location: Location; symbolId: string | null; role: "decl" | "use" | "condition" | "off" };
 
-export function bindMacros(result: PreprocessResult): { symbols: Map<string, MacroSymbol>; occurrences: MacroOccurrence[] } {
+export function bindMacros(result: PreprocessResult, declarations?: MacroDeclarationTable | null): { symbols: Map<string, MacroSymbol>; occurrences: MacroOccurrence[] } {
   const symbols = new Map<string, MacroSymbol>();
   const idOf = new Map<MacroDefinition, string>();
   const register = (def: MacroDefinition): string => {
@@ -475,18 +493,65 @@ export function bindMacros(result: PreprocessResult): { symbols: Map<string, Mac
     const base = `${def.location.fileId}#macro:${def.name}`;
     let id = base;
     for (let n = 2; symbols.has(id); n += 1) id = `${base}~${n}`;
-    symbols.set(id, { id, name: def.name, location: def.location, predefined: def.predefined, functionLike: def.params !== null });
+    symbols.set(id, { id, name: def.name, location: def.location, predefined: def.predefined, functionLike: def.params !== null, keyword: null, external: false });
     idOf.set(def, id);
     return id;
   };
   const occurrences: MacroOccurrence[] = [];
   for (const def of result.macroDefinitions) occurrences.push({ location: def.location, symbolId: register(def), role: "decl" });
+
+  // The unit's own keywords; the first site of a name answers its uses.
+  const keywordOf = new Map<string, string>();
+  for (const pragma of result.pragmas) {
+    const file = pragma.honored ? result.files.get(pragma.fileId) : undefined;
+    if (!file) continue;
+    for (const site of keywordSitesOfPragmaLine(pragma.fileId, pragma.line, file.lineText(pragma.line))) {
+      const id = `${pragma.fileId}#keyword:${site.name}@${pragma.line}`;
+      if (symbols.has(id)) continue;
+      const start = file.offsetOf({ line: pragma.line, col: site.col });
+      const location = { fileId: pragma.fileId, start, end: start + site.length };
+      symbols.set(id, { id, name: site.name, location, predefined: false, functionLike: false, keyword: site.directive, external: false });
+      if (!keywordOf.has(site.name)) keywordOf.set(site.name, id);
+      // A shortcut directive's keywords share its word: no token of their own there.
+      if (site.explicit) occurrences.push({ location, symbolId: id, role: "decl" });
+    }
+  }
+
+  // A declaration site of the package sources: one in this unit's files first.
+  const external = (name: string, kind?: MacroDeclaration["kind"]): string | null => {
+    const sites = (declarations?.get(name) ?? []).filter((d) => !kind || d.kind === kind);
+    const d = sites.find((x) => result.files.has(x.fileId)) ?? sites[0];
+    if (!d) return null;
+    const id = declarationSymbolId(d);
+    if (!symbols.has(id)) {
+      symbols.set(id, {
+        id, name, location: { fileId: d.fileId, start: d.start, end: d.end }, predefined: false,
+        functionLike: d.functionLike, keyword: d.directive, external: true,
+      });
+    }
+    return id;
+  };
+  const definedInUnit = (name: string): string | null => {
+    const def = result.macroDefinitions.find((d) => d.name === name && !d.predefined);
+    return def ? register(def) : null;
+  };
+
   const seen = new Set<string>();
   for (const use of result.macroUses) {
     const key = `${use.location.fileId}:${use.location.start}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    occurrences.push({ location: use.location, symbolId: use.definition ? register(use.definition) : null, role: use.inDirective ? "condition" : "use" });
+    const role = use.inDirective ? "condition" : "use";
+    const def = use.definition;
+    if (def && !def.predefined) {
+      occurrences.push({ location: use.location, symbolId: register(def), role });
+    } else if (def) {
+      // Predefined: an enabled keyword, else a platform/stage macro.
+      occurrences.push({ location: use.location, symbolId: keywordOf.get(use.name) ?? external(use.name, "keyword") ?? register(def), role });
+    } else {
+      const id = keywordOf.get(use.name) ?? definedInUnit(use.name) ?? external(use.name);
+      occurrences.push({ location: use.location, symbolId: id, role: id ? "off" : role });
+    }
   }
   return { symbols, occurrences };
 }

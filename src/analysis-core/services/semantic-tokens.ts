@@ -3,7 +3,9 @@
 // projection of occurrences into tokens is in file-view.ts.
 
 export const SEMANTIC_TOKEN_TYPES = ["type", "struct", "parameter", "variable", "property", "function", "method", "macro"] as const;
-export const SEMANTIC_TOKEN_MODIFIERS = ["declaration", "readonly", "static", "defaultLibrary", "inactive"] as const;
+// `inactive`: code the current profile does not compile (plan §3.11.5).
+// `disabled`: a macro name that is off in the current profile (§3.12, D20).
+export const SEMANTIC_TOKEN_MODIFIERS = ["declaration", "readonly", "static", "defaultLibrary", "inactive", "disabled"] as const;
 
 export type SemanticTokenType = (typeof SEMANTIC_TOKEN_TYPES)[number];
 
@@ -11,6 +13,7 @@ export type SemanticTokenType = (typeof SEMANTIC_TOKEN_TYPES)[number];
 //   <fileId>#<kind>:<name>[(sig)][~n]            non-local
 //   <container>/<kind>:<name>@<offset>           local (parameter / variable)
 //   <fileId>#macro:<name>[~n]                    macro
+//   <fileId>#keyword:<name>@<line>               shader keyword (a macro when enabled)
 export function symbolKindFromId(id: string): string | null {
   const local = /\/(parameter|variable):[^/]*@\d+$/.exec(id);
   if (local) return local[1];
@@ -28,7 +31,8 @@ export function tokenTypeFor(id: string): SemanticTokenType | null {
     case "field": return "property";
     case "parameter": return "parameter";
     case "variable": return "variable";
-    case "macro": return "macro";
+    case "macro":
+    case "keyword": return "macro";
     default: return null;
   }
 }

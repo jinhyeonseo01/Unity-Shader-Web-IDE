@@ -6,16 +6,21 @@
 
 import type { UnitServices } from "./services";
 import { SEMANTIC_TOKEN_MODIFIERS, SEMANTIC_TOKEN_TYPES, tokenTypeFor, type SemanticToken, type SemanticTokenType } from "./semantic-tokens";
+import { codeLines } from "../text/code-lines";
 
 /** The one semantic token legend; the editor registers it as is. */
 export const SEMANTIC_LEGEND = { tokenTypes: SEMANTIC_TOKEN_TYPES, tokenModifiers: SEMANTIC_TOKEN_MODIFIERS } as const;
 
-/** Occurrence role codes, as stored in Index v5 unit rows. */
-export const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6 } as const;
+/**
+ * Occurrence role codes, as stored in Index v5 unit rows. `off`: a macro name
+ * in a conditional directive that the profile does not define (§3.12.3).
+ */
+export const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6, off: 7 } as const;
 export type RoleName = keyof typeof ROLE_CODE;
 
 const DECLARATION = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("declaration");
 const INACTIVE = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("inactive");
+const DISABLED = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("disabled");
 
 export type InactiveRange = { startLine: number; endLine: number }; // 1-based, inclusive
 
@@ -28,7 +33,7 @@ export type FileView = {
 /** Token of an identifier resolved to `symbolId` (D12); null when its kind is not highlighted. */
 export function projectOccurrence(symbolId: string, role: number): Pick<SemanticToken, "type" | "modifiers"> | null {
   const type = tokenTypeFor(symbolId);
-  return type ? { type, modifiers: role === ROLE_CODE.decl ? DECLARATION : 0 } : null;
+  return type ? { type, modifiers: role === ROLE_CODE.decl ? DECLARATION : role === ROLE_CODE.off ? DISABLED : 0 } : null;
 }
 
 // [line, col, length, symbolId, role code]
@@ -93,27 +98,6 @@ export function fileViewFromIndexUnit(fileId: string, unit: IndexUnitRows): File
 }
 
 const byPosition = (a: SemanticToken, b: SemanticToken) => a.line - b.line || a.col - b.col;
-
-// Source lines with comments and string literals blanked (columns kept).
-function codeLines(text: string): string[] {
-  let inBlock = false;
-  return text.split(/\r?\n/).map((line) => {
-    let out = "";
-    for (let i = 0; i < line.length; i += 1) {
-      if (inBlock) {
-        if (line.startsWith("*/", i)) { inBlock = false; out += "  "; i += 1; } else out += " ";
-      } else if (line.startsWith("/*", i)) { inBlock = true; out += "  "; i += 1; }
-      else if (line.startsWith("//", i)) { out += " ".repeat(line.length - i); break; }
-      else if (line[i] === '"') {
-        const end = line.indexOf('"', i + 1);
-        const stop = end < 0 ? line.length : end + 1;
-        out += " ".repeat(stop - i);
-        i = stop - 1;
-      } else out += line[i];
-    }
-    return out;
-  });
-}
 
 /**
  * Tokens of a view's inactive ranges (plan §3.11.5). The view's profile does

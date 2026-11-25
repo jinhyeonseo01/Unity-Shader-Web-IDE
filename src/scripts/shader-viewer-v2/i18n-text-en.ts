@@ -320,6 +320,7 @@ export const EN_TEXT = {
   "quickstart.files.title": "Quick Start",
   "quickstart.empty": "No quick-start files available.",
   "outline.empty": "No symbols in this file.",
+  "hover.macroOff": "Off in the current profile (not defined at this line).",
   "index.title": "Symbol Index",
   "index.description":
     "Search symbols from schema 4.0 project chunks and jump to source locations in Shader Viewer.",

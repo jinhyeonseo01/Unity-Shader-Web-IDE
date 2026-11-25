@@ -3,6 +3,7 @@ import type { ViewerV2TextKey } from "./i18n-types";
 
 export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
+  "hover.macroOff": "在当前配置中关闭(此处未定义)。",
   "language.label": "语言",
   "language.ko": "한국어",
   "language.en": "English",

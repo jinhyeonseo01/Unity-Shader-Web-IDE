@@ -48,6 +48,7 @@ const { typeToString } = await core("types/type.ts");
 const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await core("index-client/chunk.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
 const { ROLE_CODE } = await core("services/file-view.ts");
+const { scanMacroDeclarations, macroDeclarationTable, encodeMacroDeclarations } = await core("profile/macro-declarations.ts");
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
 const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipelines.universal").version;
@@ -81,6 +82,10 @@ for (const [alias, dir] of Object.entries(DIRS)) {
 }
 fileIds.sort();
 const fileIndex = new Map(fileIds.map((id, i) => [id, i]));
+// Macro declaration sites of all package sources (plan §3.12.3): names that
+// are off in a profile resolve to them. Stored for the runtime analyses.
+const macroDeclarations = scanMacroDeclarations(fileIds.map((id) => load(id)).filter(Boolean));
+const declarations = macroDeclarationTable(macroDeclarations);
 const started = Date.now();
 
 // ---- pass 1: which pass units include which files (preprocess only) ----
@@ -196,12 +201,22 @@ const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
       return [p.line, p.col, t.end - t.start, refOf(o.symbolId), ROLE_CODE[o.role]];
     });
   }
+  // Macro symbol row: [id, "macro" | "keyword", name, line, col, length, keyword directive, "(...)" if function-like, null].
+  const macroSymbolRow = (def, p) => [def.id, def.keyword ? "keyword" : "macro", def.name, p.line, p.col, def.location.end - def.location.start, def.keyword, def.functionLike ? "(...)" : null, null];
   for (const o of macros.occurrences) {
     if (o.location.fileId !== fileId || !o.symbolId) continue;
     const p = file.positionOf(o.location.start);
-    mark(a.macroOccurrences, `${o.location.start}|${o.symbolId}`, o.location.start, bit, toggles, () => [p.line, p.col, o.location.end - o.location.start, refOf(o.symbolId), ROLE_CODE[o.role]]);
+    // The role is part of the key: a keyword's use is `condition` where it is on and `off` elsewhere.
+    mark(a.macroOccurrences, `${o.location.start}|${o.symbolId}|${o.role}`, o.location.start, bit, toggles, () => [p.line, p.col, o.location.end - o.location.start, refOf(o.symbolId), ROLE_CODE[o.role]]);
     const def = macros.symbols.get(o.symbolId);
-    if (o.role === "decl" && def) mark(a.symbols, `${def.id}|${o.location.start}`, def.id, bit, toggles, () => [def.id, "macro", def.name, p.line, p.col, o.location.end - o.location.start, null, def.functionLike ? "(...)" : null, null]);
+    if (o.role === "decl" && def) mark(a.symbols, `${def.id}|${o.location.start}`, def.id, bit, toggles, () => macroSymbolRow(def, p));
+    // A declaration site outside the analysis (package sources table): its
+    // symbol row goes to the declaring file, present in every profile, so the
+    // index answers definition and hover for it.
+    if (def?.external) {
+      const declaringFile = load(def.location.fileId);
+      if (declaringFile) mark(accFor(def.location.fileId).symbols, `${def.id}|${def.location.start}`, def.id, 0, NO_TOGGLES, () => macroSymbolRow(def, declaringFile.positionOf(def.location.start)));
+    }
   }
   // Default profile only; a .shader gets the ranges of all its passes.
   if (bit === 0) a.inactive = [...(a.inactive ?? []), ...(inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine])];
@@ -220,7 +235,7 @@ let profileAnalyses = 0;
 // Grouped by the first error's place: one place is one gap.
 const parseErrors = new Map(); // "message at file:line" -> analysis labels
 const analyzeUnit = (result, label) => {
-  const services = UnitServices.analyze(result);
+  const services = UnitServices.analyze(result, declarations);
   const errors = services.unit.ast.errors;
   if (errors.length > 0) {
     const t = result.tokens[errors[0].token];
@@ -385,6 +400,7 @@ for (const id of [...xref.keys()].sort()) {
 chunks.forEach((chunk, n) => write(xrefChunkPath(n), chunk));
 searchRows.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0) || x[2] - y[2] || x[3] - y[3] || x[4] - y[4]);
 write("search.json", { schema: 5, rows: searchRows });
+write("macro-declarations.json", { schema: 5, ...encodeMacroDeclarations(macroDeclarations) });
 write("keywords.json", {
   schema: 5,
   keywords: [...keywordInfo.keys()].sort().map((name) => {

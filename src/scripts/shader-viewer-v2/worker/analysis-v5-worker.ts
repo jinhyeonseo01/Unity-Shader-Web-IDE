@@ -28,6 +28,7 @@ import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderl
 import { parseKeywordGroups } from "../../../analysis-core/profile/build-profile";
 import { PackageUnits, type AnalysisHost, type PackageContext } from "../../../analysis-core/unit/package-units";
 import { fileViewFromUnits, type FileView } from "../../../analysis-core/services/file-view";
+import { decodeMacroDeclarations, type MacroDeclarationsJson, type MacroDeclarationTable } from "../../../analysis-core/profile/macro-declarations";
 
 const set4 = (n: number, letters: string) => letters.slice(0, n);
 
@@ -63,10 +64,31 @@ const loadPackageFiles = () => {
   return packageFilesPromise;
 };
 
+// Macro declaration sites of the package sources (plan §3.12.3), the table the
+// index was built with; loaded before the first analysis so every analysis
+// resolves names that are off the same way. Also gives the position of a site
+// in a file the unit did not load.
+let declarations: MacroDeclarationTable | null = null;
+const declarationPositions = new Map<string, { line: number; col: number }>();
+let declarationsPromise: Promise<void> | null = null;
+const loadDeclarations = () => {
+  declarationsPromise ??= base()
+    .then((root) => (root ? fetch(`${root}macro-declarations.json`) : null))
+    .then((r) => (r?.ok ? r.json() : null))
+    .then((json: MacroDeclarationsJson | null) => {
+      if (!json) return;
+      declarations = decodeMacroDeclarations(json);
+      for (const sites of declarations.values()) for (const d of sites) declarationPositions.set(`${d.fileId}:${d.start}`, { line: d.line, col: d.col });
+    })
+    .catch(() => undefined);
+  return declarationsPromise;
+};
+
 // Workspace files as last reported by the editor (null: never reported).
 let workspaceTexts: Map<string, string> | null = null;
 
 const analyzer = new WorkspaceAnalyzer({
+  declarations: () => declarations,
   exists: (fileId) => {
     if (fileId.startsWith("virtual:")) return workspaceTexts ? workspaceTexts.has(fileId) : true;
     return packageFiles ? packageFiles.has(fileId) : true;
@@ -150,8 +172,13 @@ async function allUnits(fileId: string, text: string | undefined, line: number, 
 
 function toPosition(services: UnitServices, loc: Location) {
   const file = services.unit.result.files.get(loc.fileId);
-  // Files outside the unit (link-only include targets) open at their top.
-  if (!file) return loc.start === 0 && loc.end === 0 ? { fileId: loc.fileId, line: 1, col: 1, length: 1 } : null;
+  if (!file) {
+    // A macro declaration site in a file the unit did not load.
+    const site = declarationPositions.get(`${loc.fileId}:${loc.start}`);
+    if (site) return { fileId: loc.fileId, line: site.line, col: site.col, length: Math.max(1, loc.end - loc.start) };
+    // Files outside the unit (link-only include targets) open at their top.
+    return loc.start === 0 && loc.end === 0 ? { fileId: loc.fileId, line: 1, col: 1, length: 1 } : null;
+  }
   const start = file.positionOf(loc.start);
   return { fileId: loc.fileId, line: start.line, col: start.col, length: Math.max(1, loc.end - loc.start) };
 }
@@ -274,7 +301,7 @@ async function packageQuery(req: Request, keywords: string[]): Promise<unknown> 
     return { locations, unitFiles: [...services.unit.result.files.keys()] };
   }
   const h = services.hover(req.fileId, offset);
-  return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null } : null;
+  return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null, ...(h.off ? { off: true } : {}) } : null;
 }
 
 // Keywords the file's units declare (`#pragma multi_compile*/shader_feature*/
@@ -343,6 +370,7 @@ function collectDiagnostics(services: UnitServices, cg: boolean, fileId: string,
 async function handle(req: Request): Promise<unknown> {
   const line = req.line ?? 1;
   const keywords = [...new Set(req.keywords ?? [])].sort();
+  await loadDeclarations();
   if (req.method === "fileView") return fileView(req, keywords);
   if (req.method.startsWith("package")) return packageQuery(req, keywords);
   if (req.method === "keywordContext") return keywordContext(req, keywords);
@@ -454,7 +482,7 @@ async function handle(req: Request): Promise<unknown> {
   if (req.method === "references") return services.references(req.fileId, offset).map((l) => toPosition(services, l)).filter(Boolean);
   if (req.method === "hover") {
     const h = services.hover(req.fileId, offset);
-    return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null } : null;
+    return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null, ...(h.off ? { off: true } : {}) } : null;
   }
   return null;
 }

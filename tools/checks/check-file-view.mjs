@@ -32,6 +32,7 @@ const { WorkspaceAnalyzer } = await core("unit/workspace-analyzer.ts");
 const { PackageUnits } = await core("unit/package-units.ts");
 const { fileViewFromIndexUnit, fileViewFromUnits } = await core("services/file-view.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
+const { decodeMacroDeclarations } = await core("profile/macro-declarations.ts");
 
 const arg = (name) => {
   const i = process.argv.indexOf(name);
@@ -48,7 +49,10 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(indexDir, rel), "
 const client = new IndexClient(async (rel) => readJson(rel));
 const manifest = await client.manifest();
 const packageFiles = new Set(manifest.files.map((f) => f.fileId));
+// The same macro declaration table the index generator analyzed with.
+const declarations = decodeMacroDeclarations(readJson("macro-declarations.json"));
 const analyzer = new WorkspaceAnalyzer({
+  declarations: () => declarations,
   exists: (fileId) => packageFiles.has(fileId),
   fetchSource: async (fileId) => {
     const p = path.join(indexDir, "sources", `${unitKey(fileId)}.txt`);

@@ -137,7 +137,9 @@ async function inactiveCodeAnswer<T>(fileId: string, ask: (client: IndexClient) 
   return client ? ask(client).catch(() => null) : null;
 }
 
-export type CoreHover = { title: string; kind: string; location: IndexLocation | null };
+// `off`: a macro or keyword use with no definition in the current profile,
+// shown at its declaration site (plan §3.12.3).
+export type CoreHover = { title: string; kind: string; location: IndexLocation | null; off?: boolean };
 
 export async function hoverAt(fileId: string, text: string, line: number, col: number): Promise<CoreHover | null> {
   if (!answers(fileId)) return null;
