@@ -6,7 +6,7 @@ import type { StrictNavigationController } from "./strict-navigation-controller"
 import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
 import { getViewerV2Text } from "../i18n";
-import { inactiveSpanAt, SEMANTIC_LEGEND } from "../../../analysis-core/services/file-view";
+import { inactiveSpanAt, SEMANTIC_LEGEND, type InactiveSpan } from "../../../analysis-core/services/file-view";
 import { hoverAt, outlineOf, workspaceCompletions, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
@@ -73,17 +73,28 @@ export function createMonacoProviderRegistry(
         },
       });
 
+      const droppedArgText = (span: InactiveSpan): string => {
+        const text = (key: Parameters<typeof getViewerV2Text>[1], params?: Record<string, string>) => getViewerV2Text(state.locale, key, params);
+        const parts = [span.definition
+          ? text("hover.droppedArg", { macro: span.macro, location: `${span.definition.fileId}:${span.definition.line}` })
+          : text("hover.droppedArgPlain", { macro: span.macro })];
+        if (span.emptyBody) parts.push(text("hover.droppedArgEmpty"));
+        if (span.otherLines.length > 0) parts.push(text("hover.droppedArgOthers", { lines: span.otherLines.join(", ") }));
+        return parts.join(" ");
+      };
+
       state.monaco.languages.registerHoverProvider(languageId, {
         provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
           const indexedHover = await hoverAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
-          // An argument the macro drops in the current view's profile (plan §3.12.3 N1).
+          // An argument that does not survive the macro's expansion in the current
+          // view's profile, with the definition in effect (plan §3.12.3 N1, §3.12.6 F1).
           const applied = state.fileViewByFileId.get(fileId);
           const span = applied && applied.docVersion === getTrackedModelVersion(state, fileId)
             ? inactiveSpanAt(applied.view, position.lineNumber, position.column)
             : null;
-          const droppedNote = span ? [{ value: `*${getViewerV2Text(state.locale, "hover.droppedArg", { macro: span.macro })}*` }] : [];
+          const droppedNote = span ? [{ value: `*${droppedArgText(span)}*` }] : [];
           if (indexedHover) {
             const defined = indexedHover.location ? `${indexedHover.location.fileId}:${indexedHover.location.line}` : "";
             return {

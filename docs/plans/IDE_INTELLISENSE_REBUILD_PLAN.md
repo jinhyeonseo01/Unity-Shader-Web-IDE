@@ -687,7 +687,7 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
     - 글자 범위에 비활성 구간과 같은 장식 클래스(`shader-viewer-v2-inactive-branch-range`)를 단다. 흐리기 토글을 따른다.
     - 범위 안 식별자에는 비활성 구간 토큰(§3.11.5)과 같은 순서로 `inactive` 토큰을 만든다. 먼저 다른 프로파일의 색인 행을 보고, 그다음 이름으로 찾는다(파일 안에서 해석된 이름, 그다음 패키지 전역).
     - 예: `output`은 지역 변수, `probeOcclusion`은 패키지 필드로 칠한다.
-  - **hover**: 범위 안에서는 "현재 프로파일에서 `OUTPUT_SH4`가 이 인자를 쓰지 않는다"를 보여 준다. 정의 이동은 이름으로 찾은 결과가 있을 때만 된다.
+  - **hover**: 범위 안에서는 "현재 프로파일에서 `OUTPUT_SH4`가 이 인자를 쓰지 않는다"를 보여 준다(NC6에서 효력 있는 정의 위치, 빈 본문, 같은 파일의 다른 정의를 덧붙였다, §3.12.6). 정의 이동은 이름으로 찾은 결과가 있을 때만 된다.
 - **우클릭(N3, N4)**: `monaco-editor-actions.ts`에서 오른쪽 버튼 mousedown 분기와 `onContextMenu` 처리기를 지운다. Ctrl/Cmd+클릭 정의 이동은 그대로 둔다.
 
 #### 3.12.4 완료 기준
@@ -922,7 +922,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 성능 측정과 튜닝, IDE 도움말 문서 갱신
 - **완료 기준**: §2.3.6 최종 수락 기준 중 SEO를 뺀 전 항목 충족
 
-### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — NC0~NC5 완료, NC6 진행 중
+### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — 완료(NC0~NC6)
 - 순서: NC0 우클릭 처리 정리 → NC1 꺼진 매크로(`disabled`) → NC2 버려진 매크로 인자(`inactiveSpans`) → NC3 마무리 점검. 단계마다 커밋한다
 - 후속(§3.12.6, 사용자 질문 2026-11-26): NC4 다른 매크로를 거쳐 버려지는 인자 → NC5 평가하지 않은 조건의 이름 → NC6 버려진 인자 hover에 효력 있는 정의
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
@@ -1382,7 +1382,14 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 브라우저 확인(앱 내 브라우저, 2026-11-26)
     - `SurfaceType.hlsl` 12행 `#elif defined(_Surface)`의 `_Surface`가 11행과 같은 매크로 색이다. hover는 `#define _Surface _SURFACE_TYPE_TRANSPARENT` · `SurfaceType.hlsl:11`이다
     - `LitForwardPass` `lit-default` 토큰 254개, 비활성 54줄은 그대로다
-- [ ] NC6 버려진 인자 hover에 효력 있는 정의(F1, §3.12.6)
+- [x] NC6 버려진 인자 hover에 효력 있는 정의(F1, §3.12.6)
+  - 뷰어 hover: 글자 범위의 `definition`·`emptyBody`·`otherLines`(NC4)로 문구를 만든다
+    - 문구 키 4개(4개 언어): `hover.droppedArg`(정의 위치 포함), `hover.droppedArgPlain`(정의 파일을 모를 때), `hover.droppedArgEmpty`, `hover.droppedArgOthers`
+  - 브라우저 확인(앱 내 브라우저, `LitForwardPass.hlsl`, 2026-11-26)
+    - `lit-default` 200행 `unity_LightmapST`: "현재 프로파일에서 컴파일되지 않음: 이 인자는 `OUTPUT_LIGHTMAP_UV`를 펼친 결과에 남지 않는다(효력 있는 정의: `<URP>/ShaderLibrary/Lighting.hlsl:18`). 그 정의의 본문은 비어 있다. 같은 파일의 다른 정의(13행)는 이 호출에 쓰이지 않는다." 사용자 질문의 답이 hover에 그대로 나온다
+    - 164행 `input`: `UNITY_SETUP_INSTANCE_ID`, 효력 있는 정의 `UnityInstancing.hlsl:250`, 다른 정의 248·281행
+    - `Lit + Lightmaps`(`LIGHTMAP_ON`): 200행 글자 범위가 사라지고, 204행 `OUTPUT_SH4`의 인자 다섯 개가 모두 흐리다. hover는 효력 있는 정의 `Lighting.hlsl:14`(본문 비어 있음), 다른 정의 20·22행이다
+  - 검사: `pnpm check` 0 errors, `check:runtime` ok
 
 ### 우선 작업 PA: 분석 파싱 결함 (2026-11-26 추가, §3.13)
 단계마다 커밋 하나씩 한다. 단계마다 다음을 확인한다.
@@ -1503,14 +1510,13 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 시맨틱 토큰 재설계(ST, §3.11): ST0 설계, ST1 코어 파일 뷰·`check:file-view`, ST2 워커 `fileView`, ST3 `FileViewController`, ST4 프로파일(키워드 + 호스트)·위치 질의 경로 통일 완료. 시맨틱 토큰이 선택 키워드를 따르지 않던 버그(S1)는 ST3에서 고쳤다
     - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
   - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
-  - 우선 작업 NC(§3.12): NC0~NC5 완료, 후속 NC6 남음. 우클릭 정리, 꺼진 매크로(`disabled`), 버려진 매크로 인자(`inactiveSpans`), 마무리 점검(고정 기준선 갱신: `lit-default` 254토큰, `baseline-none` 217토큰)
+  - 우선 작업 NC(§3.12): 완료(NC0~NC6). 후속 NC4~NC6은 다른 매크로를 거쳐 버려지는 인자, 평가하지 않은 `#elif` 이름, 버려진 인자 hover의 효력 있는 정의다. 우클릭 정리, 꺼진 매크로(`disabled`), 버려진 매크로 인자(`inactiveSpans`), 마무리 점검(고정 기준선 갱신: `lit-default` 254토큰, `baseline-none` 217토큰)
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. B5·D1이 남았다
 - 다음 순서
-  1. 우선 작업 NC 후속(§3.12.6) NC6
-  2. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
-  3. Phase 7 남은 항목
-  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
+  1. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
+  2. Phase 7 남은 항목
+  3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
 - ST 착수 메모
   - 지금 경로(ST2 뒤)
     - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`(`encodeSemanticTokens`·`tokenTypeFor`)

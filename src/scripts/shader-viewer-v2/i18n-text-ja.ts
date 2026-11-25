@@ -4,7 +4,10 @@ import type { ViewerV2TextKey } from "./i18n-types";
 export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
   "hover.macroOff": "現在のプロファイルでは無効(この位置では未定義)。",
-  "hover.droppedArg": "現在のプロファイルではコンパイルされません: `{macro}` はこの引数を使いません。",
+  "hover.droppedArg": "現在のプロファイルではコンパイルされません: この引数は `{macro}` の展開結果に残りません(有効な定義: `{location}`)。",
+  "hover.droppedArgPlain": "現在のプロファイルではコンパイルされません: この引数は `{macro}` の展開結果に残りません。",
+  "hover.droppedArgEmpty": "その定義の本体は空です。",
+  "hover.droppedArgOthers": "同じファイルの他の定義({lines}行目)はこの呼び出しには使われません。",
   "language.label": "言語",
   "language.ko": "한국어",
   "language.en": "English",

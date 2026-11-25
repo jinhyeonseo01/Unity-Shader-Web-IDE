@@ -4,7 +4,10 @@ import type { ViewerV2TextKey } from "./i18n-types";
 export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
   "hover.macroOff": "在当前配置中关闭(此处未定义)。",
-  "hover.droppedArg": "在当前配置中不编译: `{macro}` 不使用此参数。",
+  "hover.droppedArg": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中(生效的定义: `{location}`)。",
+  "hover.droppedArgPlain": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中。",
+  "hover.droppedArgEmpty": "该定义的主体为空。",
+  "hover.droppedArgOthers": "同一文件中的其他定义(第 {lines} 行)不用于此调用。",
   "language.label": "语言",
   "language.ko": "한국어",
   "language.en": "English",
