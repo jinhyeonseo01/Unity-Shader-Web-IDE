@@ -999,8 +999,8 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - 색인 다중 프로파일 완료: 형식과 근사 규칙은 Phase 6 항목에 적었다. 색인 생성이 약 118초로 늘었다(`pnpm build`·`test:core`·`check:index`가 그만큼 느려졌다)
   - Phase 6 마무리 점검 완료. 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다
   - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1·V2·V3a·V4 완료, V3b(조정 계층) 남음
-  - **먼저 고칠 회귀**: 패키지 파일을 열어도 비활성 줄이 표시되지 않는다(`LitForwardPass` 0줄, V2 확인 때 54줄). 색인 단위 파일의 `inactive`는 정상이고 v2 데이터를 되살려 빌드해도 0줄이라 데이터 문제가 아니다. 런타임 추적(`?svv2Trace=1`, `__SVV2_RUNTIME_TRACE_EVENTS__`)에 `visible-presentation-inactive-ranges-ready`가 없다. `2112021d`(V2) 소스로 다시 빌드해도 0줄이라 V3a·V4 때문은 아니다. 키워드 설정 키와 최근 기록 키를 지워도 0줄이다. V2 확인(54줄) 때와 다른 점은 브라우저 상태뿐이다. 다음에 볼 곳: `activateVisibleFile` → `refreshInactiveBranchRangeDecorationsForFile`(`isEffectiveInactiveBranchRangeDimmingEnabled`가 거짓이면 지운다) → `requestInactiveBranchRangesForFile`(v5 결과가 없으면 v2 요청이 취소로 끝난다)
-  - 다음 항목: 위 회귀 수정, 그다음 V3b 조정 계층 삭제
+  - 비활성 줄 확인 방법: 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다(2026-11-25 V4 뒤 "회귀"로 적었던 것은 이 측정 오류였다. HEAD에서 `LitForwardPass` 54줄 정상)
+  - 다음 항목: V3b 조정 계층 삭제
   - (V1b 메모, 완료)
     - `bootstrap.ts`의 `loadManifest`: `viewer-v2/manifest.json` 대신 `indexFileEntries()`·`indexIncludeGraph()`로 `ViewerV2Manifest`를 만든다. `versionDir`는 `VIEWER_STORAGE_VERSION_DIR`(`urp-17.5.0`, 저장 키 이름공간)
     - `document-source-controller.ts`: v2 payload 대체(`entry.filePath`) 제거
