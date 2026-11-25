@@ -829,6 +829,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 프리셋: 같은 그룹 중복 3건(`_CLEARCOAT`+`_CLEARCOATMAP`, `_DBUFFER_MRT1~3`, Forward+의 `_ADDITIONAL_LIGHTS`)을 고쳤다. 대상 Pass가 선언하지 않는 키워드를 정리했다. 저장된 설정은 스키마 3으로 옮긴다
     - 구조: 색인 `keywords.json`(같이 켤 수 없는 키워드)을 추가했다. 토글은 같은 그룹의 다른 선택지를 끈다(`toggleKeyword`). "현재 셰이더 컨텍스트" 섹션은 새 코어(`keywordContext`)로 옮겼다(v2 `getMacroControlCatalog` 제거). `pnpm check:keywords`로 고정했다
 - [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
+  - 2026-11-25: 프리셋 정의 정리(그룹당 하나, 대상 Pass)는 끝났다. 남은 것은 Pass·키워드 그룹 선택 UI와 셰이더·Pass별 저장이다. UI는 후순위 "전처리 우측 세로 패널"로 구현한다
 - [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다
 - [x] 패키지 파일 진단: v2 진단 대신 표시하지 않는다(2026-11-25). 패키지 파일은 Unity 원본이고 includer 없이 분석하면 "not defined" 거짓 오류만 나오며, 색인은 파일별 진단을 갖지 않는다. 실제 확인: 워크스페이스에서 F12로 연 `SpaceTransforms.hlsl`의 v2 거짓 오류(`_WorldSpaceCameraPos` 등) 0건. 패키지 파일 completion은 읽기 전용이라 범위 밖
 - [ ] Phase 6 마무리 점검(리팩터링·정리·규약)
@@ -915,6 +916,21 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 대신 같은 논리를 node 테스트로 덮었다(`tests/analysis-core/workspace-analyzer.test.ts`의 워크스페이스 include·`<BUILTIN>` 연결·include 문자열 정의, `index-client.test.ts`의 include 문자열 정의)
   - v2 요청 0건 확인은 브라우저가 있어야 한다
 
+### 후순위 작업 (2026-11-25 추가)
+Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정 점검이 먼저다.
+- [ ] 설정 옵션 점검·재정비 — 계획: `docs/plans/SETTINGS_OPTIONS_REVIEW_PLAN.md`
+  - 범위: 상세 설정의 모든 옵션. 동작, 새 코어 경로에 미치는 효과, 필요성, 저장 방식, 초기화 범위, 문구
+  - 가설
+    - 정확도 향상 모드, 백그라운드 정밀 준비, 캐시 두 개, 디버그 우회 두 개는 v2 전용이라 제거 후보다
+    - Host `.shader`·Pass 선택은 새 코어에 연결되지 않았다
+  - 순서: 동작 확인표(`docs/reviews/settings-options-<날짜>.md`) → 결정 → 숨김·합침·이전 → v2 삭제 때 코드 제거
+- [ ] 전처리(키워드) 우측 세로 패널 UI — 계획: `docs/plans/PREPROCESS_PANEL_UI_PLAN.md`
+  - 키워드·분석 문맥 조작을 상세 설정 팝오버에서 편집기 오른쪽 패널(접기·폭 조절, 아이콘 레일)로 옮긴다
+  - 패널 내용
+    - 현재 파일의 키워드는 그룹 단위로 보인다. 그룹당 하나만 고를 수 있는 UI다
+    - 그 밖의 키워드 섹션은 접어 둔다
+  - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
+
 ### 다음 작업 (인수인계, 2026-11-25 갱신, `1aef1778` 시점)
 - 현재 상태
   - Phase 0~4 완료(Phase 3 수동 검토 대기 제외). Phase 5는 기능 전환 완료, v2 삭제만 남음. Phase 6은 인덱스·그래프 v5 재연결, 패키지 파일 진단 정리(`a974ac4b`), 키워드 토글의 새 코어 전환(`518a857e`), 키워드 선택 시 패키지 파일 정의·hover(`1aef1778`)까지 완료. Phase 7은 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크까지 완료
@@ -936,4 +952,5 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   2. 파일 목록을 v5 manifest만으로 구성한 뒤 v2 워커·조정 코드·v2 생성물 삭제(§4.3), Phase 5 마무리 점검
   3. Phase 7 남은 항목(새 파일 경로와 301, `?file=` 쿼리 방식 제거, 심볼 페이지 보강, sitemap 분할)
   4. D1 브라우저 자동화: Playwright 같은 의존성을 들일지 사람이 정한다
+  5. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(§9 "후순위 작업")
 
