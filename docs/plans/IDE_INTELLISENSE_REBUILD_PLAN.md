@@ -14,6 +14,8 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 
 ## 0. 결론 요약
 
+> 현재 상태(2026-11-25): 새 분석 코어(`src/analysis-core`)와 Index v5로 전환을 마쳤다. v2 생성기·워커·생성 데이터는 지웠고, 남은 v2 조정 코드(V3b-2)와 Phase 7 일부가 남았다. 진행 상황은 §9를 본다. §0~§1의 진단은 계획 작성 시점(v2 기준)의 기록이다.
+
 현재 IDE가 정의 이동·참조·타입 파악을 정확하게 할 수 없는 이유는 개별 버그가 아니라 **기반 설계** 때문이다.
 
 1. **파서가 없다.** "AST-first"라고 명세되어 있지만 실제로는 줄 단위 정규식 스캐너이고, 외부 문법 백엔드는 비어 있는 자리표시자다.
@@ -509,11 +511,12 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 - 루트 로그 파일(`devserver-*`, `preview*`, `*.err/.out`, `playwright-console.log` 등)과 `tree-sitter-hlsl-0.2.0.tgz`
 
 ### 4.3 분석 코드 (Phase 5에서 새 코어로 교체한 뒤 삭제)
-- `src/scripts/shader-viewer-v2/worker/**` 전체(ls-worker, precise-analysis-worker, preprocess, semantic, resolver, providers, hlsl-parser*)
-- `src/scripts/shader-viewer-v2/shared/callable-ranking-core.*`
-- main 조정 계층: `bootstrap/{precise-snapshot-sync,preprocess-*,highlight-*,interactive-*,progressive-*,strict-*,analysis-*,semantic-*,visible-convergence-stage,project-config-epoch,project-symbol-hydration-controller,settings-analysis-bridge}.ts`, `highlight-macro-controls.ts`, `symbol-index-loader*.ts`
-- `tools/generate-shader-viewer-index-v2.mjs`, `tools/verify-shader-viewer-index-v2.mjs`, `tools/_lib/{hlsl-parse,viewer-v2-*,generated-pipeline-config}.mjs`, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 `tools/checks/*`
-- `book/public/generated/**` (v4 데이터)
+진행: 워커·생성기·검사·생성 데이터는 삭제 완료(V3a·V4), main 조정 계층은 일부 삭제(V3b-1, 나머지 V3b-2). 단계는 §9 Phase 5 항목을 본다.
+- [x] `src/scripts/shader-viewer-v2/worker/**` 전체(ls-worker, precise-analysis-worker, preprocess, semantic, resolver, providers, hlsl-parser*). `analysis-v5-worker.ts`만 남긴다
+- [ ] `src/scripts/shader-viewer-v2/shared/callable-ranking-core.*`
+- [ ] main 조정 계층: `bootstrap/{precise-snapshot-sync,preprocess-*,highlight-*,interactive-*,progressive-*,strict-*,analysis-*,semantic-*,visible-convergence-stage,project-config-epoch,project-symbol-hydration-controller,settings-analysis-bridge}.ts`, `highlight-macro-controls.ts`, `symbol-index-loader*.ts`
+- [x] `tools/generate-shader-viewer-index-v2.mjs`, `tools/verify-shader-viewer-index-v2.mjs`, `tools/_lib/{hlsl-parse,viewer-v2-*,generated-pipeline-config}.mjs`, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 `tools/checks/*`
+- [x] `book/public/generated/urp-17.5.0/` (v2 데이터). v5 색인(`generated/v5/`)은 빌드 때 만든다
 
 ---
 
