@@ -1,6 +1,6 @@
 import { HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS } from "../highlight-macro-controls";
 import type { ViewerV2AnalysisContextOverlay, ViewerV2BlockMapEntry } from "../types";
-import { normalizeIncludeLiteral } from "../worker/include-graph-utils";
+import { normalizeIncludeLiteral } from "../viewer/include-graph-utils";
 import type { AnalysisBridgeIncludeChain } from "../shared/analysis-bridge-host-context";
 import type { BlockBridgeCandidate } from "./analysis-context-bridge-candidates";
 

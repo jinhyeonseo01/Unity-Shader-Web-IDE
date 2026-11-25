@@ -10,7 +10,7 @@ import { traceRuntime } from "../runtime-trace";
 import { indexSourceText } from "./index-v5-bridge";
 import type { RuntimeState } from "./runtime-state";
 import { getLiveModelForFile, hasTrackedModelEntry } from "./model-registry";
-import { parseShaderLabScopeRouter } from "../worker/shaderlab-router";
+import { parseShaderLabScopeRouter } from "../viewer/shaderlab-router";
 
 export type DocumentSourceController = {
   loadFilePayload: (fileId: string) => Promise<ViewerV2FilePayload>;

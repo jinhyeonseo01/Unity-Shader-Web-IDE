@@ -2,11 +2,10 @@
 // Compares an analyzer's active/inactive line decisions against the Unity
 // preprocess oracle (tools/checks/oracle/preprocess/oracle.json).
 //
-//   node --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter v2
 //   node --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter core --thresholds
 //
 // Options:
-//   --adapter <v2|core>      analyzer to evaluate (default: core)
+//   --adapter <core>         analyzer to evaluate (default: core; tools/checks/oracle/adapters)
 //   --write <path>           write the summary JSON (e.g. a baseline record)
 //   --thresholds             fail when metrics fall below tools/checks/thresholds.json
 //   --top <n>                number of worst files to print (default 15)
@@ -31,8 +30,7 @@ const PACKAGE_DIRS = {
   "<CORE>": "Packages/com.unity.render-pipelines.core",
 };
 
-// Defines Unity sets for each platform/stage. Names only are enough for the
-// v2 adapter; the core adapter receives the values as well.
+// Defines Unity sets for each platform/stage (names and values).
 export const PLATFORM_DEFINES = {
   d3d: { SHADER_API_D3D11: "1", SHADER_TARGET: "45", UNITY_REVERSED_Z: "1", UNITY_NEAR_CLIP_VALUE: "(0.0)" },
   gles3: { SHADER_API_GLES3: "1", SHADER_API_MOBILE: "1", SHADER_TARGET: "35", UNITY_NEAR_CLIP_VALUE: "(-1.0)" },

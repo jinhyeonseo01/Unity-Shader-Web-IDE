@@ -31,7 +31,6 @@
     "check:cf-pages-limits:all": "node tools/checks/check-cloudflare-pages-limits.mjs --dir dist --plan free --all",
     "test:core": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs --test \"tests/analysis-core/*.test.ts\"",
     "check:oracle": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter core --filter platform=d3d,stage=fragment,profile=default --thresholds",
-    "check:oracle:v2": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter v2 --filter platform=d3d,stage=fragment,profile=default",
     "oracle:build": "node tools/oracle/build-preprocess-oracle.mjs",
     "check:core-preprocess": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-core-preprocess-all.mjs",
     "review:sample": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/build-review-sample.mjs",

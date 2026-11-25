@@ -6,7 +6,7 @@ import {
   isVirtualFileId,
   listVirtualWorkspaceFiles,
 } from "../state/virtual-workspace-state";
-import { normalizeIncludeLiteral } from "../worker/include-graph-utils";
+import { normalizeIncludeLiteral } from "../viewer/include-graph-utils";
 import type {
   AnalysisBridgeIncludeChain,
   AnalysisBridgeIncludeChainEdge,

@@ -16,7 +16,8 @@ import type {
   ViewerV2SemanticTokens,
 } from "../types";
 import type { UnityLanguageCatalog } from "../language/catalog";
-import type { PersistedPrecisePreprocessSnapshot } from "../worker/preprocess/persisted-cache-serialization";
+// Opaque since the v2 precise worker is gone (V3 removes this protocol).
+type PersistedPrecisePreprocessSnapshot = Record<string, unknown>;
 
 export type LSPosition = {
   line: number;
