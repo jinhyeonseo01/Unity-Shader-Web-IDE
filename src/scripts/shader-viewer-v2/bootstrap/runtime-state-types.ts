@@ -5,6 +5,7 @@ import type {
   ViewerV2Manifest,
 } from "../types";
 import type { FileView } from "../../../analysis-core/services/file-view";
+import type { SemanticToken } from "../../../analysis-core/services/semantic-tokens";
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
@@ -224,7 +225,6 @@ export type RuntimeState = {
   projectSemanticSnapshotId: ProjectSnapshotId | null;
   semanticTokensDidChange: MonacoEventEmitter<void>;
   runtimeTraceEnabled: boolean;
-  preciseBranchTrackingEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
   highlightSettingsPopoverOpen: boolean;
@@ -303,7 +303,6 @@ export type CreateRuntimeStateArgs = {
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   runtimeTraceEnabled: boolean;
-  preciseBranchTrackingEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
   quickStartGroups: QuickStartGroup[];
@@ -313,6 +312,7 @@ export type CreateRuntimeStateArgs = {
 // A file's current view (plan §3.11) and the document version and profile it was made for.
 export type ViewerV2AppliedFileView = {
   view: FileView;
+  inactiveTokens: SemanticToken[]; // tokens of the view's inactive ranges, `inactive` modifier (plan §3.11.5)
   docVersion: number;
   profileKey: string; // index-v5-bridge profileKey(fileId): keywords and host
   source: "index" | "analysis";

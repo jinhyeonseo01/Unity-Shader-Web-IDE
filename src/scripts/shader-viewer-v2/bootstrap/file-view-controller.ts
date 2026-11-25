@@ -1,5 +1,6 @@
 import { encodeSemanticTokens } from "../../../analysis-core/services/semantic-tokens";
-import { indexFileView, isIndexedPackageFile, profileKey, resolveProfile, workerFileView } from "./index-v5-bridge";
+import { inactiveRegionTokens, kindsOfResolvedNames } from "../../../analysis-core/services/file-view";
+import { indexFileView, indexGlobalNameKinds, indexRowsOfAllProfiles, isIndexedPackageFile, profileKey, resolveProfile, workerFileView } from "./index-v5-bridge";
 import { isEffectiveInactiveBranchRangeDimmingEnabled } from "./highlight-macro-state";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
 import type { RuntimeState, ViewerV2AppliedFileView } from "./runtime-state";
@@ -32,15 +33,22 @@ export function createFileViewController(state: RuntimeState) {
       ? await indexFileView(fileId)
       : await workerFileView(fileId, isIndexedPackageFile(fileId) ? "" : String(model.getValue?.() ?? ""), profile);
     if (!view) return null;
+    // Inactive-region tokens (plan §3.11.5): other profiles' index rows, then
+    // names (the file's own resolved names, then the package's globals).
+    const text = String(model.getValue?.() ?? "");
+    const [otherProfiles, globals] = await Promise.all([indexRowsOfAllProfiles(fileId), indexGlobalNameKinds()]);
+    const kindByName = new Map([...globals, ...kindsOfResolvedNames(view.tokens, text)]);
+    const inactiveTokens = inactiveRegionTokens(view, { otherProfiles, text, kindByName });
     traceRuntime("monaco", "file-view-loaded", {
       fileId,
       source,
       profileKey: key,
       tokens: view.tokens.length,
+      inactiveTokens: inactiveTokens.length,
       inactiveRanges: view.inactive.length,
       ms: Math.round(performance.now() - started),
     });
-    return { view, docVersion, profileKey: key, source };
+    return { view, inactiveTokens, docVersion, profileKey: key, source };
   }
 
   function isCurrent(fileId: string, applied: ViewerV2AppliedFileView): boolean {
@@ -129,9 +137,13 @@ export function createFileViewController(state: RuntimeState) {
       source: applied.source,
       profileKey: applied.profileKey,
       tokens: applied.view.tokens.length,
+      inactiveTokens: applied.inactiveTokens.length,
       inactiveLines: applied.view.inactive.reduce((n, r) => n + r.endLine - r.startLine + 1, 0),
     });
-    return new Uint32Array(encodeSemanticTokens(applied.view.tokens));
+    // Inactive-region tokens carry the `inactive` modifier; the theme grays them
+    // when "dim inactive preprocessor code" is on (plan §3.11.5).
+    const tokens = [...applied.view.tokens, ...applied.inactiveTokens].sort((a, b) => a.line - b.line || a.col - b.col);
+    return new Uint32Array(encodeSemanticTokens(tokens));
   }
 
   /**

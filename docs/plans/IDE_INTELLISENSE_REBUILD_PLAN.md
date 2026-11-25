@@ -993,7 +993,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - 확인(브라우저): `LitInput.hlsl` 아웃라인 키워드 없음 47개(색인), `lit-dots-instanced` 86개(DOTS cbuffer·변수 추가), `lit-default` 44개. `lit-default` 기준선(223개·54줄·줄별 대조 0), `baseline-none` 67줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`(워커 경로), hover `InitializeInputData`, 워크스페이스 22개. 워커 직접 요청: `LitInput.hlsl` 호스트 `ComplexLit.shader` → 키워드 61개(`_CLEARCOAT`·`_CLEARCOATMAP` 추가, 출처 `ComplexLit.shader`), 포함하지 않는 `Unlit.shader` → 색인 문맥(Lit)으로 돌아감. `packageReferences`(`InitializeInputData`, `_NORMALMAP`) → 2곳, unit 파일 68개. `check:runtime`·`check:file-view`(불일치 0)·`pnpm check` 0 errors·`test:core` 53개 통과
     - [ ] ST5 비활성 구간 토큰 복원(§3.11.5). 각 항목 커밋
         - [ ] ST5a `check:file-view --profiles`: 단일 키워드 프로파일마다 색인 마스크 행 = 그 키워드의 런타임 분석(§3.11.7). 출처 1의 정확성 전제
-        - [ ] ST5b 파일 뷰에 비활성 구간 토큰(`inactive` modifier): 출처 1 색인의 다른 프로파일 행, 출처 2 현재 unit 전역 심볼 이름 조회. 워커 뷰도 같은 규칙. "비활성 전처리 및 동작 흐리게 표시" 토글이 다시 동작한다
+        - [x] ST5b 파일 뷰에 비활성 구간 토큰(`inactive` modifier): 출처 1 색인의 다른 프로파일 행, 출처 2 현재 unit 전역 심볼 이름 조회. 워커 뷰도 같은 규칙. "비활성 전처리 및 동작 흐리게 표시" 토글이 다시 동작한다
+            - 결과: 코어 `inactiveRegionTokens(view, { otherProfiles, text, kindByName })`(출처 1 색인의 모든 프로파일 행, 출처 2 이름 조회, 전처리 줄·주석·문자열 제외, 비활성 범위 밖·기존 토큰 위치 제외)와 `kindsOfResolvedNames`. 색인 클라이언트 `unit(fileId, "all")`(모든 프로파일 행). 메인은 뷰를 받을 때 계산해 `inactiveTokens`로 저장하고 활성 토큰과 합쳐 인코딩한다. 이름 조회는 파일 자신의 해석된 이름 → 패키지 전역 심볼(검색 행) 순. 비활성 구간의 hover·정의 이동은 같은 순서로 색인의 모든 프로파일 행이 답한다. 테마의 `*.inactive`는 종류별 색조를 남긴 회색
+            - 확인(브라우저): `LitForwardPass` 비활성 구간 토큰 `lit-default` 144개, 키워드 없음 179개. 토글을 켜면 93·95·106행 `inputData` 등이 회색(종류별 색조), 활성 97행은 원래 색. 회색 토큰 160개 모두 비활성 범위 안(밖 0). 비활성 93행 `tangentToWorld` hover → `Input.hlsl:55` 필드. 단위 테스트 추가
         - [ ] ST5c 정확도 향상 모드(V3b-2e(2)) 삭제: 흐리기 토글 두 개만 남긴다
         - 완료 기준: §3.11.8 "회귀 없음" 항목
     - [ ] ST6 워크스페이스 진단을 파일 뷰에(§3.11.6): 진단 별도 요청과 캐시(`lastDiagnostics`) 삭제. 완료 기준: 편집 중 토큰·비활성 범위·진단이 같은 문서 버전

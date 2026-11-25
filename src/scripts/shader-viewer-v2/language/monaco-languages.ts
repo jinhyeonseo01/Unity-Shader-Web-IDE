@@ -48,12 +48,22 @@ function createSemanticTokenColors(
     macro: `#${VSC_DARK_PLUS.keyword}`,
   };
   if (options.dimInactiveSemanticTokens) {
-    colors["*.inactive"] = {
-      foreground: "#777777",
-    };
+    for (const [type, color] of Object.entries(INACTIVE_SEMANTIC_COLORS)) colors[`${type}.inactive`] = { foreground: `#${color}` };
   }
   return colors;
 }
+
+// Inactive preprocessor code (plan §3.11.5): gray, with a hint of the kind's hue.
+const INACTIVE_SEMANTIC_COLORS: Record<string, string> = {
+  type: "6c8a84",
+  struct: "6c8a84",
+  function: "8a8a6c",
+  method: "8a8a6c",
+  variable: "75879a",
+  parameter: "75879a",
+  property: "75879a",
+  macro: "737a9e",
+};
 
 const HLSL_DECLARATION_KEYWORDS = ["cbuffer", "struct", "typedef", "namespace", "true", "false"];
 
@@ -268,14 +278,7 @@ export function registerShaderV2Languages(
       { token: "macro", foreground: VSC_DARK_PLUS.keyword },
       ...(resolvedThemeOptions.dimInactiveSemanticTokens
         ? [
-            { token: "type.inactive", foreground: "777777" },
-            { token: "struct.inactive", foreground: "777777" },
-            { token: "function.inactive", foreground: "777777" },
-            { token: "method.inactive", foreground: "777777" },
-            { token: "variable.inactive", foreground: "777777" },
-            { token: "parameter.inactive", foreground: "777777" },
-            { token: "property.inactive", foreground: "777777" },
-            { token: "macro.inactive", foreground: "777777" },
+            ...Object.entries(INACTIVE_SEMANTIC_COLORS).map(([type, color]) => ({ token: `${type}.inactive`, foreground: color })),
           ]
         : []),
     ],

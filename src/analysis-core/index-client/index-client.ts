@@ -38,6 +38,10 @@ const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition"]
 
 /** Profile bits of the selected keywords ([] = bit 0, no keywords); see `rowInProfile`. */
 export type ProfileSelection = readonly number[];
+/** A profile selection, or "all": the rows of every profile (code inactive in one profile, active in another). */
+export type RowSelection = ProfileSelection | "all";
+
+const inSelection = (mask: string | undefined, selection: RowSelection) => selection === "all" || rowInProfile(mask, selection);
 
 export { rowInProfile };
 
@@ -85,8 +89,9 @@ export class IndexClient {
     return this.units.get(fileId)!;
   }
 
-  /** The file's unit with only the rows of a profile selection (default: no keywords). */
-  unit(fileId: string, selection: ProfileSelection = []): Promise<UnitFile | null> {
+  /** The file's unit with only the rows of a profile selection (default: no keywords; "all": every row). */
+  unit(fileId: string, selection: RowSelection = []): Promise<UnitFile | null> {
+    if (selection === "all") return this.rawUnit(fileId);
     const key = `${fileId}|${selection.join(",")}`;
     if (!this.views.has(key)) {
       this.views.set(key, this.rawUnit(fileId).then((unit) => unit && {
@@ -105,7 +110,7 @@ export class IndexClient {
   }
 
   // Occurrence covering a 1-based position (identifiers and macro names).
-  async symbolIdAt(fileId: string, pos: Position1, selection: ProfileSelection = []): Promise<string | null> {
+  async symbolIdAt(fileId: string, pos: Position1, selection: RowSelection = []): Promise<string | null> {
     const unit = await this.unit(fileId, selection);
     if (!unit) return null;
     const hit = (rows: OccurrenceRow[]) => rows.find(([line, col, len]) => line === pos.line && pos.col >= col && pos.col < col + len);
@@ -113,14 +118,14 @@ export class IndexClient {
     return row ? unit.refs[row[3]] : null;
   }
 
-  async symbol(symbolId: string, selection: ProfileSelection = []): Promise<{ row: SymbolRow; fileId: string } | null> {
+  async symbol(symbolId: string, selection: RowSelection = []): Promise<{ row: SymbolRow; fileId: string } | null> {
     const fileId = declaringFileOf(symbolId);
     const unit = await this.unit(fileId, selection);
     const row = unit?.symbols.find((s) => s[0] === symbolId);
     return row ? { row, fileId } : null;
   }
 
-  async definition(fileId: string, pos: Position1, selection: ProfileSelection = []): Promise<IndexLocation[]> {
+  async definition(fileId: string, pos: Position1, selection: RowSelection = []): Promise<IndexLocation[]> {
     const id = await this.symbolIdAt(fileId, pos, selection);
     if (!id) {
       const target = await this.includeTargetAt(fileId, pos);
@@ -140,12 +145,12 @@ export class IndexClient {
     return edge ? edge[2] : null;
   }
 
-  async references(fileId: string, pos: Position1, selection: ProfileSelection = []): Promise<Array<IndexLocation & { role: string }>> {
+  async references(fileId: string, pos: Position1, selection: RowSelection = []): Promise<Array<IndexLocation & { role: string }>> {
     const id = await this.symbolIdAt(fileId, pos, selection);
     if (!id) return [];
     const [manifest, chunk] = await Promise.all([this.manifest(), this.chunk(xrefChunkOf(id))]);
     const name = id.replace(/^.*[#/:]([A-Za-z_][A-Za-z0-9_]*)(?:\(.*\))?(?:@\d+)?(?:~\d+)?$/, "$1");
-    return (chunk[id] ?? []).filter((e) => rowInProfile(e[4], selection)).map(([fileIndex, line, col, role]) => ({
+    return (chunk[id] ?? []).filter((e) => inSelection(e[4], selection)).map(([fileIndex, line, col, role]) => ({
       fileId: manifest.files[fileIndex].fileId,
       line,
       col,
@@ -154,7 +159,7 @@ export class IndexClient {
     }));
   }
 
-  async hover(fileId: string, pos: Position1, selection: ProfileSelection = []): Promise<{ title: string; kind: string; location: IndexLocation } | null> {
+  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; kind: string; location: IndexLocation } | null> {
     const id = await this.symbolIdAt(fileId, pos, selection);
     if (!id) return null;
     const s = await this.symbol(id, selection);

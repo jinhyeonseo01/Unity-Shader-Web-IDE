@@ -10,7 +10,8 @@
 
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
-import type { FileView } from "../../../analysis-core/services/file-view";
+import type { FileView, IndexUnitRows } from "../../../analysis-core/services/file-view";
+import type { SemanticTokenType } from "../../../analysis-core/services/semantic-tokens";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 
@@ -119,10 +120,21 @@ export async function definitionAt(fileId: string, text: string, line: number, c
   const profile = await resolveProfile(fileId);
   if (profile.source === "index") {
     const client = await getClient();
-    return client ? (await client.definition(fileId, { line, col }).catch(() => [])).map(toViewerLocation) : [];
+    if (!client) return [];
+    const found = await client.definition(fileId, { line, col }).catch(() => []);
+    return (found.length > 0 ? found : await client.definition(fileId, { line, col }, "all").catch(() => [])).map(toViewerLocation);
   }
   const method = isIndexedPackageFile(fileId) ? "packageDefinition" : "definition";
-  return ((await requestWorker<IndexLocation[]>(method, fileId, text, line, col, profile)) ?? []).map(toViewerLocation);
+  const found = (await requestWorker<IndexLocation[]>(method, fileId, text, line, col, profile)) ?? [];
+  if (found.length > 0 || !isIndexedPackageFile(fileId)) return found.map(toViewerLocation);
+  return ((await inactiveCodeAnswer(fileId, (client) => client.definition(fileId, { line, col }, "all"))) ?? []).map(toViewerLocation);
+}
+
+// Code inactive under the file's profile: the index rows of the profiles where
+// it is active answer (plan §3.11.5, same source order as its tokens).
+async function inactiveCodeAnswer<T>(fileId: string, ask: (client: IndexClient) => Promise<T>): Promise<T | null> {
+  const client = isIndexedPackageFile(fileId) ? await getClient() : null;
+  return client ? ask(client).catch(() => null) : null;
 }
 
 export type CoreHover = { title: string; kind: string; location: IndexLocation | null };
@@ -132,10 +144,12 @@ export async function hoverAt(fileId: string, text: string, line: number, col: n
   const profile = await resolveProfile(fileId);
   if (profile.source === "index") {
     const client = await getClient();
-    return client ? client.hover(fileId, { line, col }).catch(() => null) : null;
+    if (!client) return null;
+    return (await client.hover(fileId, { line, col }).catch(() => null)) ?? client.hover(fileId, { line, col }, "all").catch(() => null);
   }
   const method = isIndexedPackageFile(fileId) ? "packageHover" : "hover";
-  return requestWorker<CoreHover>(method, fileId, text, line, col, profile);
+  return (await requestWorker<CoreHover>(method, fileId, text, line, col, profile))
+    ?? (isIndexedPackageFile(fileId) ? inactiveCodeAnswer(fileId, (client) => client.hover(fileId, { line, col }, "all")) : null);
 }
 
 const locationKey = (l: ViewerV2Location) => `${l.fileId}:${l.range.start.line}:${l.range.start.col}`;
@@ -182,6 +196,41 @@ export async function indexFileView(fileId: string): Promise<FileView | null> {
   } catch {
     return null;
   }
+}
+
+/** A package file's Index v5 rows of every profile (inactive-region tokens, plan §3.11.5). */
+export async function indexRowsOfAllProfiles(fileId: string): Promise<IndexUnitRows | null> {
+  if (!isIndexedPackageFile(fileId)) return null;
+  const client = await getClient();
+  return client ? client.unit(fileId, "all").catch(() => null) : null;
+}
+
+// Search kinds of the index's global symbols, as semantic token types.
+const GLOBAL_NAME_TYPE: Record<string, SemanticTokenType> = {
+  function: "function",
+  macro: "macro",
+  struct: "struct",
+  typedef: "type",
+  cbuffer: "type",
+  variable: "variable",
+  field: "property",
+};
+let globalNameKinds: Promise<Map<string, SemanticTokenType>> | null = null;
+
+/** Names of the package's global symbols with one kind each (name lookup of inactive code). */
+export function indexGlobalNameKinds(): Promise<Map<string, SemanticTokenType>> {
+  globalNameKinds ??= (async () => {
+    const client = await getClient();
+    const kinds = new Map<string, SemanticTokenType | null>();
+    for (const [name, kind] of client ? await client.searchRows().catch(() => []) : []) {
+      const type = GLOBAL_NAME_TYPE[kind];
+      if (!type) continue;
+      const seen = kinds.get(name);
+      kinds.set(name, seen === undefined || seen === type ? type : null);
+    }
+    return new Map([...kinds].filter((e): e is [string, SemanticTokenType] => e[1] !== null));
+  })();
+  return globalNameKinds;
 }
 
 // ---- outline (top-level declarations), shared by both sources ----

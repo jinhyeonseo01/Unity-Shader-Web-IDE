@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import { encodeSemanticTokens, symbolKindFromId, tokenTypeFor } from "../../src/analysis-core/services/semantic-tokens";
-import { fileViewFromIndexUnit, ROLE_CODE } from "../../src/analysis-core/services/file-view";
+import { fileViewFromIndexUnit, inactiveRegionTokens, kindsOfResolvedNames, ROLE_CODE } from "../../src/analysis-core/services/file-view";
 
 test("symbol id -> kind -> token type", () => {
   assert.equal(symbolKindFromId("<URP>/Shaders/LitInput.hlsl#function:InitializeStandardLitSurfaceData(float2,struct x)"), "function");
@@ -38,6 +38,39 @@ test("file view: one token per position, declaration bit, sorted unique inactive
     [4, 2, "macro", 0],
   ]); // unknown kinds are not highlighted
   assert.deepEqual(view.inactive, [{ startLine: 5, endLine: 6 }, { startLine: 9, endLine: 12 }]);
+});
+
+test("inactive-region tokens: other profiles' rows, then names; only inside inactive ranges, never over view tokens", () => {
+  const INACTIVE = 1 << 4;
+  const text = [
+    "float4 Shade(float3 n) {", // 1 active
+    "#if defined(_KEY)",        // 2 directive
+    "  n = Helper(n);",          // 3 inactive: rows of the _KEY profile
+    "  Other(n); // Helper",     // 4 inactive: name lookup, comment ignored
+    "#endif",                    // 5
+    "  return Helper(n);",       // 6 active
+    "}",
+  ].join("\n");
+  const view = {
+    fileId: "f.hlsl",
+    tokens: [{ line: 1, col: 8, length: 5, type: "function" as const, modifiers: 1 }, { line: 6, col: 10, length: 6, type: "function" as const, modifiers: 0 }, { line: 6, col: 17, length: 1, type: "parameter" as const, modifiers: 0 }],
+    inactive: [{ startLine: 2, endLine: 5 }],
+  };
+  const otherProfiles = {
+    refs: ["f.hlsl#function:Shade(float3)/parameter:n@20", "f.hlsl#function:Helper(float3)"],
+    occurrences: [
+      [3, 3, 1, 0, ROLE_CODE.write, "+1"], [3, 7, 6, 1, ROLE_CODE.call, "+1"], [3, 14, 1, 0, ROLE_CODE.read, "+1"],
+      [6, 10, 6, 1, ROLE_CODE.call], // active position: the view's token stays
+    ] as Array<[number, number, number, number, number, string?]>,
+    macroOccurrences: [],
+  };
+  const kindByName = new Map([...kindsOfResolvedNames(view.tokens, text), ["Other", "function" as const]]);
+  const tokens = inactiveRegionTokens(view, { otherProfiles, text, kindByName });
+  assert.deepEqual(tokens.map((t) => `${t.line}:${t.col}:${t.type}:${t.modifiers}`), [
+    `3:3:parameter:${INACTIVE}`, `3:7:function:${INACTIVE}`, `3:14:parameter:${INACTIVE}`,
+    `4:3:function:${INACTIVE}`, `4:9:parameter:${INACTIVE}`,
+  ]);
+  assert.deepEqual(inactiveRegionTokens({ ...view, inactive: [] }, { otherProfiles, text, kindByName }), []);
 });
 
 test("LitInput.hlsl tokens from the v5 index", () => {
