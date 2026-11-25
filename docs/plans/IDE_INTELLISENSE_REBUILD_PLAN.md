@@ -818,7 +818,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - 확인: `LitForwardPass` 비활성 54줄, F12(`Lighting.hlsl:18`)·hover 정상, 콘솔 오류 없음
         - [x] V3b-2a 대체 객체 정리: `preprocess-analysis-controller.ts`의 `taskQueue`·`preciseSync`와 호출부(작업 예약·취소·준비 요청)를 지웠다. 키워드·정밀 모드 변경은 `applyAnalysisProfileChange`를 직접 부른다. 확인: 비활성 54줄, hover 정상
         - [x] V3b-2b(1) provider의 v2 대체 경로 삭제(`0a520cae`): hover·completion·signature help·outline·semantic tokens는 새 코어 결과만 쓴다(`monaco-provider-registry.ts` 575→270줄). 확인: 비활성 54줄, hover 정상
-        - [ ] V3b-2 나머지 조정 계층 삭제(다음: 이제 안 쓰는 `progressive-interaction-controller`·`interactive-request-executor`·`interactive-progressive-session`과 provider deps 정리, `strict-navigation-controller`의 v2 경로): `accuracyRouter`(항상 준비됨)와 그 소비자, `ls/`, `worker-clients.ts`, strict·progressive 상호작용 컨트롤러, `interactive-request-executor`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`(src 루트), v2 전용 설정(정확도 향상·백그라운드 정밀 준비·캐시·디버그 우회)
+        - [x] V3b-2b(2) 상호작용 조정 계층 삭제: `progressive-interaction-controller`·`interactive-request-executor`·`interactive-progressive-session`·`strict-navigation-readiness`·`interactive-status-overlay`(진행 표시 오버레이, CSS·문구 5개 포함)를 지웠다. `strict-navigation-controller.ts`는 새 코어(Index → 워크스페이스)만 묻는다(520→115줄). `accuracyRouter`와 `ensure*Ready`·`beginProgressiveInteractiveAccuracy`·`awaitVisibleSemanticTokensForCurrentFile` API와 타입도 지웠다. 확인: 비활성 54줄, F12 → `Lighting.hlsl:18`, hover 정상. 참조(Shift+F12)는 이 Monaco 빌드에 참조 검색 액션이 없어 UI로 확인할 수 없다(원래 그렇다)
+        - [ ] V3b-2 나머지(다음: V3b-2c v2 클라이언트): `ls/`, `worker-clients.ts`와 `lsClient`·`preciseAnalysisClient` 참조, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`의 v2 부분, `symbol-index-loader*`(src 루트), v2 전용 설정(정확도 향상·백그라운드 정밀 준비·캐시·디버그 우회)
     - [x] V4 생성기·생성물 삭제(`a6ba3ccf`, `dee7d06a`): v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
         - V3b와 독립이라 먼저 했다. 지운 것: `generate-shader-viewer-index-v2`·`verify-*`·`generate-all`, `_lib`의 `hlsl-parse`·`viewer-v2-*`·`generated-pipeline-config`·`package-resolve`, `generated-pipeline.config.json`, `check-intellisense-v2`, `check-clean-deploy-generator`, `check-project-symbol-hydration`, `check-reference-graph-layout`·`-primary`(v2 manifest를 읽었다. v5 include 그래프로 다시 만들 수 있다), `urp-17.5.0/`(추적 파일 360개)
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다
@@ -980,27 +981,27 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-2b(1) 커밋 `0a520cae` 시점)
+### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-2b(2) 커밋 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 기능 전환 완료. v2 삭제는 V1·V2·V3a·V3b-1·V4 완료, **V3b-2 남음**. 그 뒤 Phase 5 마무리 점검
     - 뷰어는 v2 워커와 v2 데이터 없이 동작한다(페이지 로드 때 v2 요청 0건). 생성기·생성물·v2 검사는 지웠다
-    - 남은 v2 코드: `ls/`(워커 없는 `offlineResult` 클라이언트), `worker-clients.ts`, `preprocess-analysis-controller.ts`의 대체 객체(`taskQueue`·`preciseSync`·`accuracyRouter`), strict·progressive 상호작용 컨트롤러, `interactive-request-executor`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`, v2 전용 설정
+    - Monaco provider와 정의 이동은 새 코어만 쓴다(V3b-2b)
+    - 남은 v2 코드: `ls/`(워커 없는 `offlineResult` 클라이언트), `worker-clients.ts`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`의 v2 부분, `symbol-index-loader*`, v2 전용 설정
   - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9·B5·D1이 남았다
 - 다음 순서
-  1. V3b-2 나머지: 상호작용 조정 계층(strict·progressive·`interactive-request-executor`·`accuracyRouter`) → v2 클라이언트(`ls/`·`worker-clients.ts`) → v2 심볼 경로 → v2 전용 설정 순으로 지운다. v2 전용 설정(정확도 향상 모드, 백그라운드 정밀 준비, 캐시 2개, 디버그 우회 2개)도 함께 정리한다(설정 옵션 점검 계획의 가설과 겹친다)
+  1. V3b-2 나머지: v2 클라이언트(`ls/`·`worker-clients.ts`, V3b-2c) → v2 심볼 경로(V3b-2d) → v2 전용 설정(V3b-2e) 순으로 지운다. v2 전용 설정(정확도 향상 모드, 백그라운드 정밀 준비, 캐시 2개, 디버그 우회 2개)도 함께 정리한다(설정 옵션 점검 계획의 가설과 겹친다)
   2. Phase 5 마무리 점검(리팩터링·정리·규약, 별도 커밋)
   3. Phase 7 남은 항목
   4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관 포함)
-- V3b-2b 착수 메모(상호작용 조정 계층, 약 2,000줄)
-  - 새 코어 호출은 두 곳에 있다: `strict-navigation-controller.ts`(정의·참조: `indexDefinition`·`indexReferences`·`workspaceDefinition`·`workspaceReferences`)와 `monaco-provider-registry.ts`(hover·completion·outline·semantic tokens)
-  - 지울 것: `progressive-interaction-controller.ts`(410줄), `interactive-request-executor.ts`(163줄), `interactive-progressive-session.ts`(206줄), `strict-navigation-controller.ts`의 v2 경로, `preprocess-analysis-controller.ts`의 `accuracyRouter`(항상 준비됨)와 `ensure*Ready`·`beginProgressiveInteractiveAccuracy` API
-  - 방법: Monaco provider가 위 새 코어 함수를 바로 부르게 하고(`monaco-registration-controller.ts`의 배선을 줄인다), 타입 검사를 따라 나머지를 지운다. 확인은 F12·Shift+F12·hover·completion(워크스페이스 파일 포함)
+- V3b-2c 착수 메모(v2 클라이언트)
+  - `state.lsClient`·`state.preciseAnalysisClient`는 워커 없는 `ShaderViewerV2LsClient`(`offlineResult`)다. 참조처: `bootstrap.ts`, `editor-document-controller`, `model-lifecycle`, `preprocess-analysis-types`, `runtime-state`, `workspace-runtime-sync` 등
+  - 방법: 호출부를 하나씩 지우거나 새 코어 호출로 바꾸고, `ls/`·`worker-clients.ts`를 지운 뒤 타입 검사를 따른다. `syncRuntimeTraceEnabledToWorkers`·`syncPreprocessSnapshotCacheDebugModeToWorkers`도 함께 정리한다
 - 작업 규칙과 주의
   - 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
-  - 브라우저 확인 기준: `LitForwardPass` 비활성 54줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover, 참조, v2 요청 0건
+  - 브라우저 확인 기준: `LitForwardPass` 비활성 54줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover(`InitializeInputData` 74줄), v2 요청 0건. 참조 검색 액션은 이 Monaco 빌드에 없다
   - 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
   - 브라우저 저장 키 이름공간은 `urp-17.5.0`(`VIEWER_STORAGE_VERSION_DIR`)으로 유지한다. 저장된 워크스페이스·세션을 잃지 않기 위해서다
   - v5 색인(`book/public/generated/v5/`)은 git에 없고 `pnpm build:index`로 만든다(`predev`·`prebuild`도 만든다, 약 118초)

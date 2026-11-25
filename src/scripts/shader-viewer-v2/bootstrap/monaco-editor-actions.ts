@@ -3,7 +3,6 @@ import {
   DEFINITION_NAV_COMMAND_IDS,
   EDITOR_ZOOM_STEP_PERCENT,
 } from "./constants";
-import type { ProgressiveInteractionController } from "./progressive-interaction-controller";
 import type {
   DefinitionNavigationSource,
   MonacoCommandService,
@@ -26,7 +25,6 @@ export function createMonacoEditorActions(
     highlight: {
       setPopoverOpen: (open: boolean) => void;
     };
-    progressive: ProgressiveInteractionController;
     strictNavigation: {
       runGoToDefinitionFromEditor: (source: DefinitionNavigationSource) => Promise<void>;
     };
@@ -146,56 +144,6 @@ export function createMonacoEditorActions(
     };
     installDefinitionCommandBridge();
 
-    const clearHoverIfPositionChanged = (position: { lineNumber?: number; column?: number } | null | undefined) => {
-      const hoverSession = deps.progressive.progressiveSessions.getCurrent("hover");
-      if (!hoverSession) return;
-      const lineNumber = Number(position?.lineNumber || 0);
-      const column = Number(position?.column || 0);
-      if (hoverSession.line !== lineNumber || hoverSession.col !== column) {
-        deps.progressive.clearProgressiveKind("hover");
-      }
-    };
-
-    if (typeof state.editor.onDidBlurEditorWidget === "function") {
-      state.editor.onDidBlurEditorWidget(() => {
-        deps.progressive.clearAllProgressive();
-      });
-    }
-    if (typeof state.editor.onDidChangeModel === "function") {
-      state.editor.onDidChangeModel(() => {
-        deps.progressive.clearAllProgressive();
-      });
-    }
-    if (typeof state.editor.onDidChangeModelContent === "function") {
-      state.editor.onDidChangeModelContent(() => {
-        deps.progressive.clearAllProgressive();
-      });
-    }
-    if (typeof state.editor.onDidChangeCursorPosition === "function") {
-      state.editor.onDidChangeCursorPosition((event: any) => {
-        const current = event?.position || null;
-        const completionSession = deps.progressive.progressiveSessions.getCurrent("completion");
-        if (completionSession && (completionSession.line !== Number(current?.lineNumber || 0) || completionSession.col !== Number(current?.column || 0))) {
-          deps.progressive.clearProgressiveKind("completion");
-        }
-        const signatureSession = deps.progressive.progressiveSessions.getCurrent("signature");
-        if (signatureSession && (signatureSession.line !== Number(current?.lineNumber || 0) || signatureSession.col !== Number(current?.column || 0))) {
-          deps.progressive.clearProgressiveKind("signature");
-        }
-        clearHoverIfPositionChanged(current);
-      });
-    }
-    if (typeof state.editor.onMouseMove === "function") {
-      state.editor.onMouseMove((event: any) => {
-        clearHoverIfPositionChanged(event?.target?.position || null);
-      });
-    }
-    if (typeof state.editor.onMouseLeave === "function") {
-      state.editor.onMouseLeave(() => {
-        deps.progressive.clearProgressiveKind("hover");
-      });
-    }
-
     const editorDomNode = state.editor.getDomNode?.() as HTMLElement | null;
     if (editorDomNode) {
       const mobileTouchQuery = window.matchMedia(MOBILE_EDITOR_TOUCH_BREAKPOINT_QUERY);
@@ -276,12 +224,6 @@ export function createMonacoEditorActions(
       }, true);
     }
 
-    window.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        deps.progressive.clearAllProgressive();
-      }
-    }, true);
-
     state.editor.addCommand(monaco.KeyCode.F12, () => runGoToDefinition("editor-keyboard"));
     state.editor.addCommand(monaco.KeyCode.F2, () => runGoToDefinition("editor-keyboard"));
     state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => runGoToDefinition("editor-keyboard"));
@@ -360,7 +302,6 @@ export function createMonacoEditorActions(
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      deps.progressive.clearAllProgressive();
       deps.highlight.setPopoverOpen(false);
       if (isGoDef) runGoToDefinition("editor-keyboard");
       else if (isHistoryBack) void deps.editorDocument.navigateHistory("back");
@@ -379,12 +320,10 @@ export function createMonacoEditorActions(
     }, true);
 
     state.layout.navBackEl.addEventListener("click", () => {
-      deps.progressive.clearAllProgressive();
       deps.highlight.setPopoverOpen(false);
       void deps.editorDocument.navigateHistory("back");
     });
     state.layout.navForwardEl.addEventListener("click", () => {
-      deps.progressive.clearAllProgressive();
       deps.highlight.setPopoverOpen(false);
       void deps.editorDocument.navigateHistory("forward");
     });

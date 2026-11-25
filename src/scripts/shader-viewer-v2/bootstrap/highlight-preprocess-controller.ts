@@ -28,11 +28,6 @@ import { setRuntimeTraceEnabled } from "../runtime-trace";
 import {
   createPreprocessAnalysisController,
   type HighlightPreprocessAnalysisDeps,
-  type InteractiveAccuracyDecision,
-  type InteractiveAccuracyKind,
-  type MonacoCancellationTokenLike,
-  type ProgressiveInteractiveAccuracyKind,
-  type ProgressiveInteractiveAccuracyResult,
 } from "./preprocess-analysis-controller";
 import { syncRuntimeTraceEnabledToWorkers } from "./worker-clients";
 import {
@@ -42,7 +37,6 @@ import {
 import { getEnabledHighlightMacroList } from "./highlight-macro-state";
 import type { RuntimeState } from "./runtime-state";
 import { persistDisableSymbolCacheEnabled } from "./settings";
-import type { ViewerV2SemanticTokens } from "../types";
 
 export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysisDeps, "syncUi"> & {
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
@@ -63,36 +57,8 @@ export type HighlightPreprocessController = {
     options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
   ) => Promise<void>;
   handleDocumentUpdated: (fileId: string) => void;
-  beginProgressiveInteractiveAccuracy: (
-    fileId: string,
-    interactionKind: ProgressiveInteractiveAccuracyKind,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<ProgressiveInteractiveAccuracyResult>;
-  ensureRootPreciseReady: (
-    fileId: string,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<InteractiveAccuracyDecision>;
-  ensureStrictInteractiveAccuracyReady: (
-    fileId: string,
-    interactionKind: Extract<InteractiveAccuracyKind, "definition" | "references">,
-    requestedOverlayTargets: readonly string[] | null | undefined,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<InteractiveAccuracyDecision>;
-  ensureInteractiveAccuracyReady: (
-    fileId: string,
-    interactionKind: InteractiveAccuracyKind,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<InteractiveAccuracyDecision>;
-  ensureNavigationReady: (
-    fileId: string,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<boolean>;
   detachVisiblePresentationOwner: () => void;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
-  awaitVisibleSemanticTokensForCurrentFile: (
-    fileId: string,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<ViewerV2SemanticTokens | null>;
 };
 
 function getHighlightPresetLabel(
@@ -485,25 +451,7 @@ export function createHighlightPreprocessController(
     isPopoverTarget: (target) => ui.isPopoverTarget(target),
     handleActiveFileChanged: (fileId, options) => analysis.handleActiveFileChanged(fileId, options),
     handleDocumentUpdated: (fileId) => analysis.handleDocumentUpdated(fileId),
-    beginProgressiveInteractiveAccuracy: (fileId, interactionKind, cancelToken) =>
-      analysis.beginProgressiveInteractiveAccuracy(fileId, interactionKind, cancelToken),
-    ensureRootPreciseReady: (fileId, cancelToken) => analysis.ensureRootPreciseReady(fileId, cancelToken),
-    ensureStrictInteractiveAccuracyReady: (fileId, interactionKind, requestedOverlayTargets, cancelToken) =>
-      analysis.ensureStrictInteractiveAccuracyReady(fileId, interactionKind, requestedOverlayTargets, cancelToken),
-    ensureInteractiveAccuracyReady: (fileId, interactionKind, cancelToken) =>
-      analysis.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
-    ensureNavigationReady: (fileId, cancelToken) => analysis.ensureNavigationReady(fileId, cancelToken),
     detachVisiblePresentationOwner: () => analysis.detachVisiblePresentationOwner(),
     refreshInactiveRangesForActiveFile: (options) => analysis.refreshInactiveRangesForActiveFile(options),
-    awaitVisibleSemanticTokensForCurrentFile: (fileId, cancelToken) =>
-      analysis.awaitVisibleSemanticTokensForCurrentFile(fileId, cancelToken),
   };
 }
-
-export type {
-  InteractiveAccuracyDecision,
-  InteractiveAccuracyKind,
-  MonacoCancellationTokenLike,
-  ProgressiveInteractiveAccuracyKind,
-  ProgressiveInteractiveAccuracyResult,
-};

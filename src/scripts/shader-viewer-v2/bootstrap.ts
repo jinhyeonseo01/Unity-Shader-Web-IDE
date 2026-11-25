@@ -886,17 +886,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     editorDocument: editorDocumentController,
     modelLifecycle: modelLifecycleController,
     highlight: {
-      beginProgressiveInteractiveAccuracy: (fileId, interactionKind, cancelToken) =>
-        highlightController.beginProgressiveInteractiveAccuracy(fileId, interactionKind, cancelToken),
-      ensureRootPreciseReady: (fileId, cancelToken) =>
-        highlightController.ensureRootPreciseReady(fileId, cancelToken),
-      ensureStrictInteractiveAccuracyReady: (fileId, interactionKind, requestedOverlayTargets, cancelToken) =>
-        highlightController.ensureStrictInteractiveAccuracyReady(fileId, interactionKind, requestedOverlayTargets, cancelToken),
-      ensureInteractiveAccuracyReady: (fileId, interactionKind, cancelToken) =>
-        highlightController.ensureInteractiveAccuracyReady(fileId, interactionKind, cancelToken),
-      ensureNavigationReady: (fileId, cancelToken) => highlightController.ensureNavigationReady(fileId, cancelToken),
-      awaitVisibleSemanticTokensForCurrentFile: (fileId, cancelToken) =>
-        highlightController.awaitVisibleSemanticTokensForCurrentFile(fileId, cancelToken),
       setPopoverOpen: (open) => highlightController.setPopoverOpen(open),
     },
     workbench: {
@@ -904,7 +893,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       focusFilesSearch: () => workbenchController.focusFilesSearch(),
       closeFileTab: (fileId) => workbenchController.closeFileTab(fileId),
     },
-    isLsRequestCancelledError,
     scheduleActiveFileStatusRefresh: (delayMs) => scheduleActiveFileStatusRefresh(state, delayMs),
     setEditorZoomPercent: (nextPercent, options) => setEditorZoomPercent(state, nextPercent, options),
     syncEditorZoomUi: () => syncEditorZoomUi(state),

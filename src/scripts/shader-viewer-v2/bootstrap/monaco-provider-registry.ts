@@ -1,16 +1,11 @@
-import type { ViewerV2Location, ViewerV2OutlineItem, ViewerV2SemanticTokens } from "../types";
+import type { ViewerV2Location, ViewerV2OutlineItem } from "../types";
 import type { MonacoLike, RuntimeState } from "./runtime-state";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import { getModelFileId } from "./model-registry";
-import type { ProgressiveInteractionController } from "./progressive-interaction-controller";
-import type {
-  MonacoCancellationTokenLike,
-  ProgressiveInteractiveAccuracyResult,
-} from "./preprocess-analysis-types";
+import type { StrictNavigationController } from "./strict-navigation-controller";
+import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_TOKEN_LEGEND } from "./constants";
-import { consumePreparedVisibleSemanticTokens } from "./preprocess-presentation-state";
-import { encodeSemanticTokens } from "./semantic-token-encoding";
 import { indexHover, indexOutline, indexSemanticTokens, isWorkspaceAnalyzableFile, workspaceCompletions, workspaceHover, workspaceOutline, workspaceSemanticTokens, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
@@ -24,65 +19,7 @@ export function createMonacoProviderRegistry(
   state: RuntimeState,
   deps: {
     modelLifecycle: Pick<ModelLifecycleController, "ensureModel">;
-    highlight: {
-      beginProgressiveInteractiveAccuracy: (
-        fileId: string,
-        interactionKind: "hover" | "completion" | "signature",
-        cancelToken: MonacoCancellationTokenLike | null | undefined,
-      ) => Promise<ProgressiveInteractiveAccuracyResult>;
-      ensureInteractiveAccuracyReady: (
-        fileId: string,
-        interactionKind: "completion",
-        cancelToken: MonacoCancellationTokenLike | null | undefined,
-      ) => Promise<any>;
-      awaitVisibleSemanticTokensForCurrentFile: (
-        fileId: string,
-        cancelToken: MonacoCancellationTokenLike | null | undefined,
-      ) => Promise<ViewerV2SemanticTokens | null>;
-    };
-    workbench: {
-      isEditorEditableContext: () => boolean;
-    };
-    requestExecutor: {
-      toWorkerPosition: (position: { lineNumber: number; column: number }) => { line: number; col: number };
-      traceInteractiveAccuracy: (
-        method: "getCompletions" | "getHover" | "getDefinitions" | "getReferences" | "getSignatureHelp",
-        stage: "decision" | "response" | "blocked",
-        fileId: string,
-        meta: any,
-        detail?: Record<string, unknown>,
-      ) => void;
-      requestInteractiveLs: <M extends "getCompletions" | "getHover" | "getDefinitions" | "getReferences" | "getSignatureHelp" | "getSemanticTokens">(
-        model: any,
-        requestKey: string,
-        method: M,
-        payload: any,
-        token: MonacoCancellationTokenLike | null | undefined,
-      ) => Promise<any>;
-    };
-    strictNavigation: {
-      resolveDefinitionLocationsAtPosition: (
-        model: any,
-        fileId: string,
-        position: { lineNumber: number; column: number },
-        options?: {
-          source?: any;
-          cancelToken?: MonacoCancellationTokenLike | null;
-          requestKey?: string;
-        },
-      ) => Promise<ViewerV2Location[]>;
-      resolveReferenceLocationsAtPosition: (
-        model: any,
-        fileId: string,
-        position: { lineNumber: number; column: number },
-        options?: {
-          cancelToken?: MonacoCancellationTokenLike | null;
-          requestKey?: string;
-        },
-      ) => Promise<ViewerV2Location[]>;
-    };
-    progressive: ProgressiveInteractionController;
-    isLsRequestCancelledError: (error: unknown) => boolean;
+    strictNavigation: Pick<StrictNavigationController, "resolveDefinitionLocationsAtPosition" | "resolveReferenceLocationsAtPosition">;
   },
 ) {
   async function resolveMonacoLocations(locations: ViewerV2Location[]) {
@@ -115,31 +52,21 @@ export function createMonacoProviderRegistry(
     const languageIds = ["hlsl", "shaderlab"];
     for (const languageId of languageIds) {
       state.monaco.languages.registerDefinitionProvider(languageId, {
-        provideDefinition: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
+        provideDefinition: async (model: any, position: any) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
           const locations = await deps.strictNavigation.resolveDefinitionLocationsAtPosition(model, fileId, position, {
             source: "provider-definition",
-            cancelToken: token,
-            requestKey: `definition:${fileId}`,
           });
           return resolveMonacoLocations(locations);
         },
       });
 
       state.monaco.languages.registerReferenceProvider(languageId, {
-        provideReferences: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
+        provideReferences: async (model: any, position: any) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
-          const locations = await deps.strictNavigation.resolveReferenceLocationsAtPosition(
-            model,
-            fileId,
-            position,
-            {
-              cancelToken: token,
-              requestKey: `references:${fileId}`,
-            },
-          );
+          const locations = await deps.strictNavigation.resolveReferenceLocationsAtPosition(model, fileId, position);
           return resolveMonacoLocations(locations);
         },
       });

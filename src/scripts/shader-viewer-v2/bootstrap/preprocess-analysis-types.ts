@@ -12,24 +12,10 @@ export type MonacoCancellationTokenLike = {
   isCancellationRequested?: boolean;
 };
 
-export type InteractiveAccuracyKind =
-  | "hover"
-  | "completion"
-  | "signature"
-  | "definition"
-  | "references";
-
-export type ProgressiveInteractiveAccuracyKind = "hover" | "completion" | "signature";
-
 export type InteractiveAccuracyDecision = {
   proceed: boolean;
   meta: ViewerV2InteractiveMeta;
   analysisOverlay?: ViewerV2AnalysisContextOverlay | null;
-};
-
-export type ProgressiveInteractiveAccuracyResult = {
-  immediateDecision: InteractiveAccuracyDecision;
-  preciseUpgradePromise: Promise<InteractiveAccuracyDecision | null> | null;
 };
 
 export type StrictOverlayTargetList = readonly string[] | null | undefined;
@@ -100,12 +86,6 @@ export function buildPreciseInteractiveMeta(): ViewerV2InteractiveMeta {
     analysisRoute: "precise",
     isFallback: false,
   };
-}
-
-export function isStrictInteractiveAccuracyKind(
-  kind: InteractiveAccuracyKind,
-): kind is Extract<InteractiveAccuracyKind, "definition" | "references"> {
-  return kind === "definition" || kind === "references";
 }
 
 export type InactiveBranchRangeRefreshFn = (

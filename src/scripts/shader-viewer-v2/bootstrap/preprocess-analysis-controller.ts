@@ -23,7 +23,6 @@ import { removeLoadingPopupTask, upsertLoadingPopupTask } from "../viewer/loadin
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import { markPreciseAnalysisState } from "./runtime-state";
 import type { RuntimeState } from "./runtime-state";
-import type { ViewerV2SemanticTokens } from "../types";
 import type {
   LSHighlightAnalysisProgressPayload,
   LSHighlightAnalysisProgressStageId,
@@ -50,11 +49,6 @@ import { syncPreprocessSnapshotCacheDebugModeToWorkers } from "./worker-clients"
 import type {
   HighlightAnalysisBusyUiOptions,
   HighlightPreprocessAnalysisDeps,
-  InteractiveAccuracyDecision,
-  InteractiveAccuracyKind,
-  MonacoCancellationTokenLike,
-  ProgressiveInteractiveAccuracyKind,
-  ProgressiveInteractiveAccuracyResult,
 } from "./preprocess-analysis-types";
 
 let highlightAnalysisProgressSequence = 0;
@@ -152,36 +146,8 @@ export function createPreprocessAnalysisController(
     options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
   ) => Promise<void>;
   handleDocumentUpdated: (fileId: string) => void;
-  beginProgressiveInteractiveAccuracy: (
-    fileId: string,
-    interactionKind: ProgressiveInteractiveAccuracyKind,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<ProgressiveInteractiveAccuracyResult>;
-  ensureRootPreciseReady: (
-    fileId: string,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<InteractiveAccuracyDecision>;
-  ensureStrictInteractiveAccuracyReady: (
-    fileId: string,
-    interactionKind: Extract<InteractiveAccuracyKind, "definition" | "references">,
-    requestedOverlayTargets: readonly string[] | null | undefined,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<InteractiveAccuracyDecision>;
-  ensureInteractiveAccuracyReady: (
-    fileId: string,
-    interactionKind: InteractiveAccuracyKind,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<InteractiveAccuracyDecision>;
-  ensureNavigationReady: (
-    fileId: string,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<boolean>;
   detachVisiblePresentationOwner: () => void;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
-  awaitVisibleSemanticTokensForCurrentFile: (
-    fileId: string,
-    cancelToken: MonacoCancellationTokenLike | null | undefined,
-  ) => Promise<ViewerV2SemanticTokens | null>;
   syncHighlightAnalysisModeToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
   syncExternalHighlightMacrosToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
   applyInactiveSemanticDimmingSetting: (
@@ -352,22 +318,6 @@ export function createPreprocessAnalysisController(
     state.semanticTokenCacheByFileId.clear();
     deps.refreshSemanticTokensForActiveModel(state);
   }
-
-  const readyDecision = (): InteractiveAccuracyDecision => ({
-    proceed: true,
-    meta: { analysisRoute: "precise", isFallback: false },
-  });
-  const accuracyRouter = {
-    ensureRootPreciseReady: async (): Promise<InteractiveAccuracyDecision> => readyDecision(),
-    ensureStrictInteractiveAccuracyReady: async (): Promise<InteractiveAccuracyDecision> => readyDecision(),
-    ensureInteractiveAccuracyReady: async (): Promise<InteractiveAccuracyDecision> => readyDecision(),
-    beginProgressiveInteractiveAccuracy: async (): Promise<ProgressiveInteractiveAccuracyResult> => ({
-      immediateDecision: readyDecision(),
-      preciseUpgradePromise: null,
-    }),
-    ensureNavigationReady: async (): Promise<boolean> => true,
-  };
-
 
   async function applyInactiveSemanticDimmingSetting(
     enabled: boolean,
@@ -814,14 +764,8 @@ export function createPreprocessAnalysisController(
     refreshHighlightMacroContextCatalog: refreshHighlightMacroContextCatalog,
     handleActiveFileChanged,
     handleDocumentUpdated,
-    beginProgressiveInteractiveAccuracy: accuracyRouter.beginProgressiveInteractiveAccuracy,
-    ensureRootPreciseReady: accuracyRouter.ensureRootPreciseReady,
-    ensureStrictInteractiveAccuracyReady: accuracyRouter.ensureStrictInteractiveAccuracyReady,
-    ensureInteractiveAccuracyReady: accuracyRouter.ensureInteractiveAccuracyReady,
-    ensureNavigationReady: accuracyRouter.ensureNavigationReady,
     detachVisiblePresentationOwner: presentation.detachVisiblePresentationOwner,
     refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
-    awaitVisibleSemanticTokensForCurrentFile: presentation.awaitVisibleSemanticTokensForCurrentFile,
     syncHighlightAnalysisModeToWorker: applyAnalysisProfileChange,
     syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
     applyInactiveSemanticDimmingSetting,
@@ -841,9 +785,4 @@ export function createPreprocessAnalysisController(
 export type {
   HighlightAnalysisBusyUiOptions,
   HighlightPreprocessAnalysisDeps,
-  InteractiveAccuracyDecision,
-  InteractiveAccuracyKind,
-  MonacoCancellationTokenLike,
-  ProgressiveInteractiveAccuracyKind,
-  ProgressiveInteractiveAccuracyResult,
 } from "./preprocess-analysis-types";

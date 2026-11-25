@@ -525,37 +525,6 @@ export function createPreprocessPresentationController(
     return startVisibleSemanticTokenRequest(params);
   }
 
-  async function awaitVisibleSemanticTokensForCurrentFile(
-    fileId: string,
-    token?: { isCancellationRequested?: boolean } | null,
-  ): Promise<ViewerV2SemanticTokens | null> {
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      if (isCancellationRequested(token)) {
-        return null;
-      }
-      const signature = resolveCurrentVisibleSemanticRequestSignature(fileId, "fast-visible");
-      if (!signature) {
-        return null;
-      }
-      const requestState = ensureVisibleSemanticTokenRequest({
-        ...signature,
-        requestKind: "fast-visible",
-      });
-      const semantic = await requestState.promise;
-      if (isCancellationRequested(token)) {
-        return null;
-      }
-      if (semantic) {
-        return semantic;
-      }
-      const currentRequestState = state.visibleSemanticTokenRequestState;
-      if (!currentRequestState || currentRequestState.promise === requestState.promise) {
-        return null;
-      }
-    }
-    return null;
-  }
-
   function detachVisiblePresentationOwner(): void {
     const visibleState = state.visiblePreprocessPresentationState;
     const previousRequestState = state.visibleSemanticTokenRequestState;
@@ -882,7 +851,6 @@ export function createPreprocessPresentationController(
   }
 
   return {
-    awaitVisibleSemanticTokensForCurrentFile,
     activateVisibleFile,
     clearAllInactiveBranchRangeDecorations,
     clearInactiveBranchRangeDecorationsForFile,

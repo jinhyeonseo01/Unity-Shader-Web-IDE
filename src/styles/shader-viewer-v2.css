@@ -1218,7 +1218,6 @@
     color: #ffc6c6;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-inline-spinner,
   .shader-code-viewer-root--v2 .shader-viewer-v2-loading-spinner {
     display: inline-block;
     border-radius: 999px;
@@ -1228,12 +1227,6 @@
     animation: shader-viewer-v2-spinner-rotate 0.72s linear infinite;
     box-sizing: border-box;
     flex: 0 0 auto;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-inline-spinner {
-    width: 0.74rem;
-    height: 0.74rem;
-    border-width: 1.8px;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-symbol-retry {
@@ -2011,45 +2004,6 @@
     min-height: 0;
     min-width: 0;
     overscroll-behavior: contain;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.34rem;
-    padding: 0.18rem 0.46rem;
-    border-radius: 0.42rem;
-    border: 1px solid rgba(110, 152, 214, 0.42);
-    background: rgba(18, 24, 33, 0.94);
-    color: #d8e9ff;
-    box-shadow: 0 8px 24px rgba(4, 8, 12, 0.34);
-    font-family: var(--svv2-ui-font);
-    font-size: 0.64rem;
-    letter-spacing: 0.02em;
-    pointer-events: none;
-    transform: translate(0.56rem, 0.14rem);
-    white-space: nowrap;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-kind="completion"],
-  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-kind="signature"] {
-    transform: translate(0.54rem, -0.22rem);
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-phase="fast-settled"] {
-    border-color: rgba(181, 150, 87, 0.44);
-    color: #f0ddb0;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status[data-phase="precise-active"] {
-    border-color: rgba(88, 167, 123, 0.42);
-    color: #c9f0d7;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-interactive-status__label {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-editor .shader-viewer-v2-inactive-branch-range,
