@@ -261,7 +261,9 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 | D15 | 파일 전체 결과는 **파일 뷰** 한 묶음으로 (파일, 버전, 프로파일)마다 한 번 만들고 한 번에 적용한다 | S1·S2 제거. 토큰과 흐리기가 어긋날 수 없다 |
 | D16 | **출처는 정확할 때만**: 색인은 기본 프로파일에서만, 나머지는 런타임 분석. 위치 질의도 같은 출처를 쓴다 | S1 제거. 근사로 칠한 화면을 없앤다 |
 | D17 | 투영 규칙과 범례는 **코어 하나**다. 뷰어는 재매핑하지 않는다 | S3·S4 제거 |
-| D18 | **프로파일 = 선택 키워드 + 분석 문맥(호스트 `.shader`·Pass)**, 키는 한 곳(`currentProfile()`)에서 만들고 출처는 한 곳(`route()`)에서 고른다. 새 기능은 파일 뷰의 항목이나 `route()`를 거치는 질의로만 넣는다 | S1·S6·S8 제거. 기능이 늘어도 화면이 한 프로파일로 남는다 |
+| D18 | **프로파일 = 선택 키워드 + 분석 문맥(호스트 `.shader`·Pass)**, 키와 출처는 한 곳(`resolveProfile()`)에서 정한다. 새 기능은 파일 뷰의 항목이나 `resolveProfile().source`를 거치는 질의로만 넣는다 | S1·S6·S8 제거. 기능이 늘어도 화면이 한 프로파일로 남는다 |
+| D19 | **컴파일되지 않는 코드는 보이되 흐리게 표시한다**: 비활성 구간(줄), 버려진 매크로 인자(글자 범위), 꺼진 매크로 이름(토큰)을 같은 토글로 켜고 끈다. 알려진 매크로인지는 분석 데이터(선언된 키워드, 패키지 `#define`)로 정한다 | N1·N2를 없앤다. UI 매크로 목록과 파일 분석 결과가 어긋나지 않는다 |
+| D20 | 꺼진 매크로 이름은 `inactive`가 아니라 **`disabled` modifier**로 표시한다 | 구간이 컴파일되지 않는 경우(`inactive`)와 이름이 현재 꺼진 경우(`disabled`)를 테마에서 따로 칠할 수 있다 |
 
 ### 3.3 새 디렉터리 구성 (안)
 
@@ -608,7 +610,7 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 
 - 한계: 여러 키워드를 함께 켰을 때 **파일 밖 참조**는 색인의 단일 키워드 마스크 근사다(전체 패키지를 그 조합으로 재분석하지 않는다). 참조 결과에 "근사" 표시를 붙이는 것을 선택 개선으로 둔다
 - modifier 보강: `defaultLibrary`(intrinsic 호출·객체 메서드, 바인더 `calls`의 `intrinsic: true`), `readonly`(const, cbuffer 상수)
-- S7 매크로 인자 대체 해석: 빈 전개로 사라진 인자 자리의 이름을 호출 위치 스코프에서 이름으로만 찾는다
+- S7 매크로 인자 대체 해석: §3.12(NC2)로 옮겼다. 버려진 인자를 글자 단위 비활성 범위로 다룬다
 - 색인에 프로파일별 비활성 범위 저장: 키워드 선택 상태에서도 첫 화면을 색인으로 즉시 그리려는 경우. 지금 재분석 비용으로는 필요 없다
 - `.shader` 첫 뷰 시간: `Lit.shader` 첫 방문 806ms(목표 500ms). 워커가 패키지 파일을 처음 적재하는 비용이다. 적재를 앞당기거나(페이지 유휴 시) 첫 뷰만 색인으로 먼저 그리는 방법이 있다
 - 현재 프로파일 표시: 파일 상단 또는 상태 표시줄에 적용된 뷰의 프로파일과 출처(색인·분석)를 보여준다. 프로파일 UI(후순위 "전처리 우측 패널")에서 함께 한다
@@ -623,6 +625,93 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - [x] 뷰어: 정확도 향상 모드(V3b-2e(2)를 흡수, ST5c에서 삭제)
 - [x] 뷰어: 진단 별도 요청과 `lastDiagnostics`(ST6)
 - `inactive` modifier와 "비활성 전처리 및 동작 흐리게 표시" 토글은 지우지 않고 §3.11.5로 되살린다
+
+### 3.12 현재 프로파일에서 컴파일되지 않는 코드 표시, 우클릭 정리 (2026-11-26 추가, Phase 7보다 먼저)
+
+사용자 보고(2026-11-26) 세 가지를 조사했다. 그중 둘은 원인이 같다. 현재 프로파일에서 컴파일되지 않는 코드가 **흐리게 보이지 않고 흰 글자로** 남는다. 비활성 `#if` 구간은 ST5에서 해결했다. 줄 단위가 아닌 두 경우가 남았다.
+
+#### 3.12.1 현황 진단 (실측)
+
+| ID | 문제 | 근거 | 영향 |
+|---|---|---|---|
+| N1 | 함수형 매크로가 쓰지 않는 인자가 흰 글자로 남는다(§3.11.1 S7) | `LitForwardPass.hlsl:204` `OUTPUT_SH4(…, output.vertexSH, output.probeOcclusion)`. `OUTPUT_SH4`는 `USE_APV_PROBE_OCCLUSION`이 정의됐을 때만 5번째 인자를 쓴다(`Lighting.hlsl:19-22`). 받는 필드 `probeOcclusion`도 같은 조건에서만 선언된다(`LitForwardPass.hlsl:64-66`). `USE_APV_PROBE_OCCLUSION`은 `PROBE_VOLUMES_L1/L2` 키워드와 `LIGHTMAP_SHADOW_MIXING/SHADOWS_SHADOWMASK` 키워드가 함께 켜져야 정의된다(`ProbeVolume.hlsl:91-95`). 브라우저 확인: 1~4번째 인자는 색이 있고, 5번째 인자 `output`·`probeOcclusion`은 흰색이다 | 활성 줄 안에서는 오타·오류와 구별되지 않는다. 단일 키워드 프로파일에는 이 키워드 조합이 없어서 색인 행(ST5b 출처 1)으로도 칠할 수 없다 |
+| N2 | 꺼진 매크로 이름이 흰 글자다 | `#if defined(_NORMALMAP)`에서 `_NORMALMAP` 키워드가 꺼져 있으면 정의가 없다. 바인더는 이 사용을 `symbolId: null`, 역할 `condition`으로 기록한다(`bind/binder.ts:469`). 그런데 파일 뷰(`services/file-view.ts:71`)와 생성기(`tools/build-index.mjs`의 `macroOccurrences` 루프)가 `symbolId` 없는 행을 버린다 | 키워드를 켜면 매크로 색이고 끄면 흰색이다. "꺼져 있다"가 아니라 "모르는 이름"처럼 보인다. 꺼진 키워드에는 hover와 F12도 없다 |
+| N3 | 우클릭하면 선택이 지워진다 | `bootstrap/monaco-editor-actions.ts:261-281`: 오른쪽 버튼 mousedown과 `onContextMenu`에서 `syncCursorToPosition`을 부른다. 이 함수는 선택을 커서 한 점으로 줄이고 `editor.focus()`를 부른다. Monaco의 `ContextMenuController._onContextMenu`가 이미 포커스를 주고, 클릭이 선택 밖일 때만 커서를 옮긴다 | 텍스트를 선택하고 우클릭하면 메뉴의 "Copy"가 빈 선택을 복사한다 |
+| N4 | 호버가 떠 있을 때 우클릭 메뉴가 바로 사라진다(사용자 보고) | 앱 내 브라우저에서는 재현하지 못했다. 시도한 방법: 호버가 뜬 뒤 실제 마우스로 우클릭, 150ms 누른 뒤 떼기, 호버 로딩 중 우클릭. 세 경우 모두 메뉴가 유지됐다. Monaco 메뉴는 포커스를 잃으면 닫힌다. 우리 `onContextMenu`의 `editor.focus()`는 메뉴가 열리는 순간 실행된다. 측정에서는 우리 포커스가 먼저 실행되고 메뉴 포커스가 8ms 뒤에 실행돼 문제가 없었다. 순서가 뒤집히면 메뉴가 바로 닫힌다. 호버가 떠 있으면 Monaco가 메뉴를 열면서 `updateOptions({hover:{enabled:false}})`를 불러 실행 순서가 달라질 수 있다(추정) | 가장 유력한 원인은 N3와 같은 코드다 |
+
+#### 3.12.2 원칙
+
+- **C1 한 규칙**: 현재 프로파일에서 컴파일되지 않는 코드는 종류와 상관없이 보이되 흐리게 표시한다. 세 단위를 같은 토글("비활성 전처리 및 동작 흐리게 표시")로 켜고 끈다.
+  - 줄 단위: 비활성 구간(ST5)
+  - 글자 단위: 버려진 매크로 인자(N1)
+  - 이름 단위: 꺼진 매크로(N2)
+- **C2 분석 데이터로 판단한다**: 알려진 매크로인지는 분석 결과로 정한다. 상세 설정의 매크로 목록은 쓰지 않는다. 그 목록은 프리셋과 사용자 추가 항목이 섞인 UI 상태이기 때문이다. 기준은 두 가지다.
+  - 파일 unit이 선언한 키워드(`#pragma multi_compile`/`shader_feature`)
+  - 패키지의 `#define`
+
+  어디에도 없는 이름은 지금처럼 흰색으로 둔다. 그래야 오타와 오류가 가려지지 않는다.
+- **C3 같은 경로**: 새 표시도 파일 뷰(§3.11)의 한 묶음에 들어간다. 색인 출처와 런타임 출처가 같은 결과를 내야 하고, `check:file-view`가 이를 검사한다(D15~D17).
+- **C4 Monaco 기본 동작을 덮지 않는다**: 우클릭의 포커스·커서·선택은 Monaco가 처리한다. 우리 코드는 Monaco에 없는 동작만 붙인다(예: Ctrl+클릭 정의 이동).
+
+#### 3.12.3 설계
+
+- **꺼진 매크로(N2)**
+  - **키워드 심볼**: 파일 unit의 `#pragma multi_compile`/`shader_feature` 키워드마다 매크로 심볼을 만든다.
+    - ID: `fileId#keyword:NAME`
+    - 선언 위치: pragma 안의 키워드 토큰
+    - 토큰 종류: `macro`
+  - **조건 사용의 해석 순서**:
+    1. 정의가 있으면 지금처럼 그 매크로에 연결한다.
+    2. 정의가 없으면 이름으로 unit의 키워드 심볼을 찾는다.
+    3. 그래도 없으면 패키지 매크로 정의(색인 search 행의 macro)를 찾는다.
+    4. 2나 3에서 찾으면 그 심볼에 연결하고 `disabled` modifier를 붙인다. 못 찾으면 토큰을 만들지 않는다.
+  - **켜진 키워드**도 키워드 심볼에 연결한다(`disabled` 없음). 그러면 켜졌을 때와 꺼졌을 때 hover와 F12가 같은 곳을 가리킨다.
+  - **hover**:
+    - 키워드: "셰이더 키워드(`multi_compile`, Lit.shader:NN), 현재 프로파일에서 켜짐/꺼짐"
+    - 패키지 매크로: 정의 위치와 "현재 프로파일에서 정의되지 않음"
+  - **F12**: 키워드는 pragma 줄로 간다. 매크로는 `#define` 줄로 가고, 정의가 여러 개면 목록을 보여 준다.
+  - **modifier**: 범례(`SEMANTIC_TOKEN_MODIFIERS`)에 `disabled`를 비트 5로 추가한다. `inactive`와 뜻이 다르므로 따로 둔다.
+    - `inactive`: 이 코드 구간이 컴파일되지 않는다.
+    - `disabled`: 이 매크로 이름이 현재 꺼져 있다.
+  - **색인**: 생성기가 정의 없는 조건 행도 저장한다.
+    - 역할: `condition`
+    - ref: 키워드 심볼 또는 패키지 매크로 심볼
+    - 켜짐/꺼짐: 프로파일 마스크로 구분
+
+    키워드 심볼은 unit `symbols`에 넣는다. 심볼 페이지와 검색 노출에는 넣지 않는다.
+- **버려진 매크로 인자(N1)**
+  - **전처리기**: `substitute`는 매크로 본문이 어떤 파라미터 번호를 쓰는지 안다. 호출 이름 토큰이 그 파일의 원본에 있는 호출만 본다. 본문에 없는 파라미터에 해당하는 인자의 범위를 `droppedArgs`로 기록한다. 범위는 첫 토큰 시작부터 마지막 토큰 끝까지이며, 둘이 같은 파일에 있을 때만 기록한다. 비활성 `#if` 안의 호출과 다른 매크로 전개 결과 안의 호출은 제외한다.
+  - **파일 뷰**: `FileView.inactiveSpans`(글자 범위, 정렬·중복 제거)를 추가한다. 색인 unit에도 기본 프로파일의 `inactiveSpans`를 저장한다.
+  - **표시**:
+    - 글자 범위에 비활성 구간과 같은 장식 클래스(`shader-viewer-v2-inactive-branch-range`)를 단다. 흐리기 토글을 따른다.
+    - 범위 안 식별자에는 비활성 구간 토큰(§3.11.5)과 같은 순서로 `inactive` 토큰을 만든다. 먼저 다른 프로파일의 색인 행을 보고, 그다음 이름으로 찾는다(파일 안에서 해석된 이름, 그다음 패키지 전역).
+    - 예: `output`은 지역 변수, `probeOcclusion`은 패키지 필드로 칠한다.
+  - **hover**: 범위 안에서는 "현재 프로파일에서 `OUTPUT_SH4`가 이 인자를 쓰지 않는다"를 보여 준다. 정의 이동은 이름으로 찾은 결과가 있을 때만 된다.
+- **우클릭(N3, N4)**: `monaco-editor-actions.ts`에서 오른쪽 버튼 mousedown 분기와 `onContextMenu` 처리기를 지운다. Ctrl/Cmd+클릭 정의 이동은 그대로 둔다.
+
+#### 3.12.4 완료 기준
+
+- **우클릭**
+  - 텍스트를 선택하고 우클릭해도 선택이 남고, 메뉴의 "Copy"가 그 텍스트를 복사한다.
+  - 선택 밖을 우클릭하면 커서가 그 위치로 간다.
+  - 호버가 떠 있을 때 우클릭해도 메뉴가 유지된다(사용자가 보고한 환경에서 사람이 확인).
+- **`LitForwardPass` `lit-default`**
+  - 204행 `output.probeOcclusion`이 흐리게 보이고, `output`·`probeOcclusion`에 `inactive` 토큰이 붙는다.
+  - 흐리기 토글을 끄면 일반 색으로 돌아온다.
+- **`baseline-none`**
+  - `#if defined(_NORMALMAP)`의 `_NORMALMAP`이 `macro`+`disabled`로 칠해진다. hover는 "꺼짐"이고, F12는 `Lit.shader`의 pragma 줄로 간다.
+  - `#ifdef USE_APV_PROBE_OCCLUSION`(64행)도 `macro`+`disabled`이고, F12는 `ProbeVolume.hlsl:93`으로 간다.
+  - 어디에도 정의가 없는 이름은 흰색 그대로다.
+- **검사**
+  - `check:file-view` 기본·`--profiles` 불일치 0(새 행과 `inactiveSpans` 포함)
+  - `check:index` 결정성
+  - `test:core`에 N1·N2 단위 테스트
+- **기준선**: 고정 기준선(§3.11.7)의 토큰 수가 바뀌므로 새 값을 기록한다. 비활성 줄 수(54/67)는 바뀌지 않는다. 성능 예산(§3.11.8)을 넘지 않는다.
+
+#### 3.12.5 알려진 한계
+
+- 다른 매크로 전개 결과 안에서 버려진 인자(중첩 매크로)는 원본 위치가 호출 파일에 없으므로 표시하지 않는다.
+- 조건 안의 산술식(`#if FOO > 1`)에 쓰인 정의 없는 이름도 N2와 같이 처리한다. 컴파일러 기본 정의(`SHADER_API_*`, `UNITY_VERSION` 등) 가운데 패키지에 `#define`이 없는 이름은 흰색으로 남는다. 필요하면 플랫폼 기본 정의 목록을 키워드 심볼처럼 추가한다.
 
 ---
 
@@ -738,6 +827,10 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - Reference Graph를 v5 `includeGraph` 입력으로 전환. 인덱스 페이지를 `search` 청크로 전환
 - 성능 측정과 튜닝, IDE 도움말 문서 갱신
 - **완료 기준**: §2.3.6 최종 수락 기준 중 SEO를 뺀 전 항목 충족
+
+### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — 대기
+- 순서: NC0 우클릭 처리 정리 → NC1 꺼진 매크로(`disabled`) → NC2 버려진 매크로 인자(`inactiveSpans`) → NC3 마무리 점검. 단계마다 커밋한다
+- 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
 ### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일 페이지 완료, 새 경로·301·`?file=` 제거·sitemap 분할·심볼 페이지 보강 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
@@ -1087,6 +1180,44 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 중복: 브리지의 시맨틱 토큰 인코딩 두 벌을 `encodeForLegend` 하나로 합쳤다. 브리지 머리 설명을 지금 역할(패키지=색인+키워드 재분석, 워크스페이스=워커)로 고쳤다
   - 죽은 코드: `exclusiveConflicts`, `KeywordCatalog.has`, 고를 수 없게 된 `default-engine` 프리셋(정의, 타입, UI, 컨트롤러, i18n ko·en). 저장 설정 이전은 문자열 비교로 기본 프리셋에 옮긴다
 
+### 우선 작업 NC: 컴파일되지 않는 코드 표시와 우클릭 정리 (2026-11-26 추가, §3.12)
+단계마다 커밋 하나씩 한다. 단계마다 다음을 확인한다.
+- `test:core`, `check:file-view`(기본, `--profiles`), `check:runtime`, `pnpm check`
+- 브라우저 확인(`astro build` 뒤 `astro preview`)
+
+- [ ] NC0 우클릭 처리 정리(N3·N4): `monaco-editor-actions.ts`에서 오른쪽 버튼 mousedown 분기와 `onContextMenu` 처리기를 지운다(C4)
+  - 확인 항목
+    - 선택 후 우클릭 → Copy가 선택한 텍스트를 복사한다
+    - 선택 밖 우클릭 → 커서가 그 위치로 간다
+    - Ctrl+클릭 정의 이동이 그대로 된다
+    - 호버 중 우클릭 → 메뉴가 유지된다
+  - 메뉴가 사라지는 현상은 앱 내 브라우저에서 재현되지 않았다. 사용자가 보고한 환경(브라우저·OS)에서 다시 확인하고 결과를 여기에 적는다. 계속 재현되면 메뉴가 열리기 전후의 포커스 이동을 기록해 원인을 다시 찾는다
+- [ ] NC1 꺼진 매크로 표시(N2, D19·D20)
+  - [ ] NC1a 코어
+    - 키워드 심볼(`fileId#keyword:NAME`)
+    - 정의 없는 조건 사용의 이름 해석(키워드 심볼 → 패키지 매크로)
+    - 범례에 `disabled` 추가, 파일 뷰 투영, hover·정의 서비스
+    - 단위 테스트
+  - [ ] NC1b 생성기·색인
+    - 정의 없는 조건 행과 키워드 심볼 저장, `fileViewFromIndexUnit` 투영
+    - `check:file-view` 기본·`--profiles` 불일치 0, `check:index` 결정성
+  - [ ] NC1c 뷰어
+    - 테마 `macro.disabled`(매크로 색을 흐리게, 흐리기 토글을 따름)
+    - hover 문구 4개 언어
+    - 브라우저 확인(§3.12.4 `baseline-none` 항목)
+- [ ] NC2 버려진 매크로 인자(N1, S7)
+  - [ ] NC2a 코어
+    - 전처리기 `droppedArgs`, `FileView.inactiveSpans`
+    - 범위 안 `inactive` 토큰(`inactiveRegionTokens` 확장)
+    - 단위 테스트(빈 전개, 일부 파라미터만 쓰는 전개, 중첩 매크로 제외)
+  - [ ] NC2b 생성기·색인: unit `inactiveSpans` 저장, `check:file-view` 비교 항목 추가
+  - [ ] NC2c 뷰어: 글자 범위 장식, 범위 안 hover 문구, 브라우저 확인(§3.12.4 `lit-default` 항목)
+- [ ] NC3 마무리 점검(별도 커밋)
+  - §3.12.4 완료 기준 전부 확인
+  - 고정 기준선 새 값 기록(§3.11.7 갱신)
+  - 성능 확인
+  - 쓰이지 않는 코드·이름 정리
+
 ### Phase 7. 검색 노출
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
 - [x] 심볼 페이지 데이터(`src/lib/symbol-pages.mjs`의 `buildSymbolPages`) — `dac16ab8`. v5 출력(search 행·manifest·xref)만 읽어 이름당 한 페이지: 정의마다 시그니처·파일·줄·파일 페이지 경로, 사용 횟수·사용 파일 수. thin 페이지 제외(함수·struct·매크로만, include guard 제외, 사용처 1개 이상). 현재 2,201개(함수 1,115·매크로 941·struct 149), 62ms. 배포 파일 2,622 + 2,201 ≈ 4,800으로 Cloudflare 한도(20,000) 안
@@ -1183,7 +1314,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-26 갱신, Phase 5 완료 시점)
+### 다음 작업 (인수인계, 2026-11-26 갱신, 우선 작업 NC 추가 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 완료. 기능 전환, v2 삭제(V1~V4, V3c), 시맨틱 토큰 재설계(ST0~ST7), 마무리 점검
@@ -1194,8 +1325,18 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. B5·D1이 남았다
 - 다음 순서
-  1. Phase 7 남은 항목
-  2. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
+  1. 우선 작업 NC(§3.12, §9 "우선 작업 NC"): NC0 우클릭 → NC1 꺼진 매크로 → NC2 버려진 매크로 인자 → NC3 마무리 점검
+  2. Phase 7 남은 항목
+  3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
+- NC 착수 메모
+  - 꺼진 매크로
+    - 바인더는 정의 없는 조건 사용을 이미 기록한다(`bind/binder.ts:469`, `symbolId: null`)
+    - 이 행을 버리는 곳은 `services/file-view.ts:71`과 생성기 `tools/build-index.mjs`의 `macroOccurrences` 루프다
+    - 키워드 목록은 `profile/build-profile.ts`의 `parseKeywordGroups(result.pragmas)`에서 얻는다
+  - 버려진 인자: `preprocess/preprocessor.ts`의 `collectArgs`(인자 토큰)와 `substitute`(파라미터 사용)
+  - 이름 찾기 출처: 브리지 `indexGlobalNameKinds()`(search 행), 코어 `kindsOfResolvedNames`, `inactiveRegionTokens`
+  - 범례를 바꾸면 provider legend도 같이 바뀐다(`SEMANTIC_LEGEND`를 그대로 쓰기 때문이다)
+  - 테마 규칙은 `language/monaco-languages.ts`의 `INACTIVE_SEMANTIC_COLORS` 옆에 둔다
 - ST 착수 메모
   - 지금 경로(ST2 뒤)
     - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`(`encodeSemanticTokens`·`tokenTypeFor`)
