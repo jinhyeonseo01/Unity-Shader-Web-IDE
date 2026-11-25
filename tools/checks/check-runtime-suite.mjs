@@ -14,6 +14,5 @@ runCommandSuite({
     nodeCheck("tools/checks/check-workspace-file-templates.mjs"),
     nodeCheck("tools/checks/check-symbol-index-loader.mjs"),
     nodeCheck("tools/checks/check-no-v1-viewer-runtime.mjs"),
-    nodeCheck("tools/checks/check-clean-deploy-generator.mjs"),
   ],
 });

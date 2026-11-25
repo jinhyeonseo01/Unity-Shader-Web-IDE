@@ -1,10 +1,10 @@
 const manualSteps = [
-  "pnpm gen:all",
+  "pnpm build:index",
   "pnpm build",
 ];
 
 const optionalChecks = [
-  "pnpm check:shader-viewer-index-v2",
+  "pnpm check:index",
   "pnpm check:runtime",
   "pnpm check:site",
 ];

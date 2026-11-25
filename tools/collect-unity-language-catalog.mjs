@@ -599,63 +599,27 @@ async function collectFromPackages(unityProjectRoot, catalog) {
   catalog.keywords.semantics = ensureUniqueSorted(catalog.keywords.semantics);
 }
 
-export async function collectUnityLanguageCatalog({
-  repoRoot,
-  unityProjectRoot,
-  versionDir,
-  outputRoot,
-}) {
+// The viewer bundles this file (language/catalog.ts).
+const CATALOG_PATH = ["src", "scripts", "shader-viewer-v2", "language", "unity-language-catalog.json"];
+
+export async function collectUnityLanguageCatalog({ repoRoot, unityProjectRoot, versionDir }) {
   const catalog = createDefaultCatalog(versionDir);
   await collectFromPackages(unityProjectRoot, catalog);
-  const outDir = outputRoot || path.join(repoRoot, "book", "public", "generated", versionDir, "viewer-v2");
-  await fs.mkdir(outDir, { recursive: true });
-  const outPath = path.join(outDir, "language-catalog.json");
+  const outPath = path.join(repoRoot, ...CATALOG_PATH);
   await fs.writeFile(outPath, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");
   return outPath;
-}
-
-async function listVersionDirs(repoRoot, requestedVersionDir) {
-  if (requestedVersionDir) return [requestedVersionDir];
-  const generatedRoot = path.join(repoRoot, "book", "public", "generated");
-  let entries = [];
-  try {
-    entries = await fs.readdir(generatedRoot, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  const out = [];
-  for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
-    if (!/^urp-[^/]+$/i.test(entry.name)) continue;
-    const v2ManifestPath = path.join(generatedRoot, entry.name, "viewer-v2", "manifest.json");
-    // eslint-disable-next-line no-await-in-loop
-    if (await exists(v2ManifestPath)) {
-      out.push(entry.name);
-    }
-  }
-  return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
 async function main() {
   const args = parseCliArgs(process.argv.slice(2));
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(scriptDir, "..");
-  const unityProjectRoot = path.resolve(args.unityProjectRoot);
-  const versionDirs = await listVersionDirs(repoRoot, args.versionDir);
-  if (versionDirs.length === 0) {
-    process.stdout.write("[collect-unity-language-catalog] skip: no version dirs\n");
-    return;
-  }
-
-  for (const versionDir of versionDirs) {
-    // eslint-disable-next-line no-await-in-loop
-    const outPath = await collectUnityLanguageCatalog({
-      repoRoot,
-      unityProjectRoot,
-      versionDir,
-    });
-    process.stdout.write(`[collect-unity-language-catalog] wrote ${toPosix(path.relative(repoRoot, outPath))}\n`);
-  }
+  const outPath = await collectUnityLanguageCatalog({
+    repoRoot,
+    unityProjectRoot: path.resolve(args.unityProjectRoot),
+    versionDir: args.versionDir,
+  });
+  process.stdout.write(`[collect-unity-language-catalog] wrote ${toPosix(path.relative(repoRoot, outPath))}\n`);
 }
 
 function isDirectExecution() {

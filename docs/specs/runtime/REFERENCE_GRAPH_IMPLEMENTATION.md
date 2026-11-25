@@ -103,7 +103,6 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 ## 8. Validation Commands
 
 - `pnpm check:ide-layout`
-- `pnpm check:refgraph-layout`
-- `pnpm check:refgraph-primary`
+- The layout checks `check:refgraph-layout`/`check:refgraph-primary` read the removed v2 manifest and were deleted with it (2026-11-25); they could be rebuilt on the Index v5 include graph.
 
 Details are operational and kept in workflow docs (`docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`).

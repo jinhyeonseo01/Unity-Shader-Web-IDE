@@ -818,7 +818,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - `check:runtime`에서 v2 워커 배선 계약 검사(`check-intellisense-v2`)를 뺐다. 파일은 V4에서 지운다
         - V1b 회귀 수정: v5 심볼 설치 뒤 상태 표시줄이 "심볼 로딩 중"에 머물던 것(`scheduleActiveFileStatusRefresh`)
     - [ ] V3 코드 삭제: `worker/**`(`analysis-v5-worker.ts` 제외), `ls/`, 조정 계층, `symbol-index-loader*`, precise·캐시 설정. 타입 검사를 따라 지운다
-    - [ ] V4 생성기·생성물 삭제: v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
+        - [x] V3a v2 워커 코드 삭제(`b69d847f`): `worker/**`(v5 워커 제외)와 그 검사(ls-worker·precise-worker·hlsl-parser·intellisense-preprocess·v2 oracle 어댑터). 뷰어가 쓰는 include 리터럴·ShaderLab 라우터 도우미는 `viewer/`로 옮겼다
+        - [ ] V3b 조정 계층 삭제: `ls/`, `worker-clients.ts`, `precise-snapshot-sync.ts`(약 970줄), `preprocess-analysis-controller.ts`·`preprocess-presentation-controller.ts`의 precise 작업 큐, `strict-navigation-controller`·`progressive-interaction-controller`·`interactive-request-executor`·`interactive-accuracy-router`, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`, `symbol-index-loader*`(src 루트)와 `check-symbol-index-loader`, precise·캐시 설정
+    - [x] V4 생성기·생성물 삭제: v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
+        - V3b와 독립이라 먼저 했다. 지운 것: `generate-shader-viewer-index-v2`·`verify-*`·`generate-all`, `_lib`의 `hlsl-parse`·`viewer-v2-*`·`generated-pipeline-config`·`package-resolve`, `generated-pipeline.config.json`, `check-intellisense-v2`, `check-clean-deploy-generator`, `check-project-symbol-hydration`, `check-reference-graph-layout`·`-primary`(v2 manifest를 읽었다. v5 include 그래프로 다시 만들 수 있다), `urp-17.5.0/`(추적 파일 360개)
+        - `tools/check-fixtures/`의 나머지는 남은 src 모듈(모델 수명주기·최근 기록·워크스페이스 템플릿 등)을 검사하므로 남겼다. `check-symbol-index-loader`는 V3b에서 지운다
+        - 언어 카탈로그 수집기(`pnpm gen:unity-language-catalog`)는 뷰어가 번들하는 `language/unity-language-catalog.json`에 쓴다. `check-seo-indexability`는 v5 파일 목록만 본다
+        - `predev`·`prebuild`는 v5 색인만 만든다. 빌드 후 v2 파일 복원(`git checkout -- …viewer-v2/…`)은 더 필요 없다
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제 뒤
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결
@@ -992,8 +998,9 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - 2026-11-25 요청으로 후순위 계획 2개를 추가했다(`2f20f578`): 설정 옵션 점검, 전처리 우측 세로 패널(§9 "후순위 작업")
   - 색인 다중 프로파일 완료: 형식과 근사 규칙은 Phase 6 항목에 적었다. 색인 생성이 약 118초로 늘었다(`pnpm build`·`test:core`·`check:index`가 그만큼 느려졌다)
   - Phase 6 마무리 점검 완료. 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다
-  - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1(데이터 전환)·V2(워커 끊기) 완료
-  - 다음 항목: V3 v2 코드 삭제
+  - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1·V2·V3a·V4 완료, V3b(조정 계층) 남음
+  - **먼저 고칠 회귀**: 패키지 파일을 열어도 비활성 줄이 표시되지 않는다(`LitForwardPass` 0줄, V2 확인 때 54줄). 색인 단위 파일의 `inactive`는 정상이고 v2 데이터를 되살려 빌드해도 0줄이라 데이터 문제가 아니다. 런타임 추적(`?svv2Trace=1`, `__SVV2_RUNTIME_TRACE_EVENTS__`)에 `visible-presentation-inactive-ranges-ready`가 없다. 의심: V3a(`b69d847f`) 또는 시점 문제(`activateVisibleFile` → `refreshInactiveBranchRangeDecorationsForFile` → `requestInactiveBranchRangesForFile`, `isEffectiveInactiveBranchRangeDimmingEnabled`). `2112021d`(V2)를 빌드해 비교하면 원인이 갈린다
+  - 다음 항목: 위 회귀 수정, 그다음 V3b 조정 계층 삭제
   - (V1b 메모, 완료)
     - `bootstrap.ts`의 `loadManifest`: `viewer-v2/manifest.json` 대신 `indexFileEntries()`·`indexIncludeGraph()`로 `ViewerV2Manifest`를 만든다. `versionDir`는 `VIEWER_STORAGE_VERSION_DIR`(`urp-17.5.0`, 저장 키 이름공간)
     - `document-source-controller.ts`: v2 payload 대체(`entry.filePath`) 제거
@@ -1001,7 +1008,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그다음 V2: v2 워커 요청 13개 파일(`grep -rn "lsClient\|preciseAnalysisClient" src/scripts/shader-viewer-v2/bootstrap`)
   - 작업 규칙: 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
   - 순서 제약: v2 워커를 지우기 전에 키워드 경로가 새 코어여야 한다(완료). 프로파일 UI(우측 패널)는 기존 설정 팝오버가 새 코어로 동작하므로 v2 삭제의 선행 조건이 아니다. 키워드 토글의 비활성 범위와 패키지 파일 정의·hover는 새 코어로 옮겼다. 참조 찾기는 고른 키워드의 색인 프로파일을 쓴다. 점검에서 찾은 남은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 페이지 로드 때 `viewer-v2/` 요청)도 v2 삭제 때 함께 정리한다
-- 빌드 후 주의: `pnpm build`가 v2 `manifest.json`·`language-catalog.json`을 다시 쓰므로 커밋 전에 `git checkout -- book/public/generated/urp-17.5.0/viewer-v2/manifest.json book/public/generated/urp-17.5.0/viewer-v2/language-catalog.json`. v5 색인(`book/public/generated/v5/`)은 git에 없고 `node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs`로 만든다
+- v5 색인(`book/public/generated/v5/`)은 git에 없고 `pnpm build:index`로 만든다(`predev`·`prebuild`도 만든다)
 - 확인 명령: `pnpm check:keywords`, `pnpm test:core`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:index`, `pnpm check:perf-core`, `pnpm check`, `pnpm check:runtime`, `pnpm build`, `pnpm check:site`
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)

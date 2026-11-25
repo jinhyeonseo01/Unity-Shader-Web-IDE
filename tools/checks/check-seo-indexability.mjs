@@ -112,28 +112,13 @@ function collectSitemapEntries() {
   return entries;
 }
 
+// Every Index v5 file with an entry page (src/lib/ide-source-index.mjs).
 function collectExpectedIdeFileRoutePaths() {
   const generatedRoot = path.join(repoRoot, "book", "public", "generated");
   if (!pathExists(generatedRoot)) return [];
-  const versionDirs = fs
-    .readdirSync(generatedRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && /^urp-/i.test(entry.name))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
-  const versionDir = versionDirs.findLast((entry) =>
-    pathExists(path.join(generatedRoot, entry, "viewer-v2", "manifest.json")),
-  );
-  if (!versionDir) return [];
-  const manifestPath = path.join(generatedRoot, versionDir, "viewer-v2", "manifest.json");
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  const files = Array.isArray(manifest.files) ? [...manifest.files] : [];
-  // The site also serves the files only Index v5 lists (src/lib/ide-source-index.mjs).
-  const listed = new Set(files.map((entry) => entry.fileId));
-  for (const entry of readIndexV5(generatedRoot)?.manifest.files ?? []) {
-    if (!listed.has(entry.fileId) && hasIdeFileRoute(entry.fileId)) files.push(entry);
-  }
-  return files
-    .map((entry) => typeof entry.fileId === "string" ? toIdeFileRoutePath(entry.fileId) : "")
+  return (readIndexV5(generatedRoot)?.manifest.files ?? [])
+    .filter((entry) => typeof entry.fileId === "string" && hasIdeFileRoute(entry.fileId))
+    .map((entry) => toIdeFileRoutePath(entry.fileId))
     .filter((routePath) => routePath.length > 0)
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
