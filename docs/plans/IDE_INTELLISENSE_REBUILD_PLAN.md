@@ -875,7 +875,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 목록: 선언되지 않은 이름 20개(플랫폼 define 13개 포함)를 뺐다. 포그·SSR·SimpleLit·파티클 키워드를 더했다. 주요 셰이더 6개 전체 Pass의 키워드가 모두 목록에 있다
     - 프리셋: 같은 그룹 중복 3건(`_CLEARCOAT`+`_CLEARCOATMAP`, `_DBUFFER_MRT1~3`, Forward+의 `_ADDITIONAL_LIGHTS`)을 고쳤다. 대상 Pass가 선언하지 않는 키워드를 정리했다. 저장된 설정은 스키마 3으로 옮긴다
     - 구조: 색인 `keywords.json`(같이 켤 수 없는 키워드)을 추가했다. 토글은 같은 그룹의 다른 선택지를 끈다(`toggleKeyword`). "현재 셰이더 컨텍스트" 섹션은 새 코어(`keywordContext`)로 옮겼다(v2 `getMacroControlCatalog` 제거). `pnpm check:keywords`로 고정했다
-- [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
+- → 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종): 후순위 작업 "전처리(키워드) 우측 세로 패널 UI"로 옮겼다
   - 2026-11-25: 프리셋 정의 정리(그룹당 하나, 대상 Pass)는 끝났다. 남은 것은 Pass·키워드 그룹 선택 UI와 셰이더·Pass별 저장이다. UI는 후순위 "전처리 우측 세로 패널"로 구현한다
 - [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다
 - [x] 패키지 파일 진단: v2 진단 대신 표시하지 않는다(2026-11-25). 패키지 파일은 Unity 원본이고 includer 없이 분석하면 "not defined" 거짓 오류만 나오며, 색인은 파일별 진단을 갖지 않는다. 실제 확인: 워크스페이스에서 F12로 연 `SpaceTransforms.hlsl`의 v2 거짓 오류(`_WorldSpaceCameraPos` 등) 0건. 패키지 파일 completion은 읽기 전용이라 범위 밖
@@ -928,11 +928,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - `.shader` 진단·시맨틱 토큰을 모든 Pass에 대해 합친다
     - 구문 오류를 `CORE_PARSE` 경고로 표시한다(연결 전용 문맥과 CGPROGRAM Pass는 제외)
     - 결과 캐시를 Pass 단위로 바꿨다
-  - 남은 v2 경로(v2 삭제 전 정리)
-    - 워크스페이스 hover 실패 시 v2 `getHover`로 넘어간다
-    - v2 워커 문서 동기화와 `getSemanticTokens`·`computePrecisePreprocessSnapshot` 요청이 남아 있다
-    - 패키지 파일을 열면 v2 진단이 보인다 → 고침(패키지 파일은 진단 없음, Phase 6 항목)
-    - 페이지 로드 때 `viewer-v2/` 생성물을 요청한다
+  - 점검 때 찾은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 패키지 파일 v2 진단, 페이지 로드 때 `viewer-v2/` 요청)는 v2 삭제(V1·V2·V3b-1)로 모두 없어졌다
   - [x] 공유 링크 복원 순서: 같은 경로의 세션 초안(sessionStorage)이 공유 링크 내용을 덮어쓴다 — 복원 시 해당 파일 초안을 지우고, 적용한 `svws`를 URL에서 지운다(새로고침은 복원된 작업 공간과 이후 편집을 유지)
 
 **B. Index 페이지(심볼 검색) — v5 `search.json`**
