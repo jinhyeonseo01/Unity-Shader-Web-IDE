@@ -583,8 +583,8 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
   - 기본: 분석하는 패키지 파일 462개 모두에서 색인 뷰 = 런타임 기본 프로파일 뷰(토큰, 비활성 범위). 하나라도 다르면 실패한다
   - `--keywords K`: 런타임 쪽만 키워드를 켠다. 영향받는 파일은 반드시 불일치로 잡혀야 한다(검사가 실패할 수 있다는 확인)
   - `--profiles`(ST5): 색인 manifest의 단일 키워드 프로파일마다, 색인 행 중 그 프로파일 마스크에 든 것 = 그 키워드로 런타임 분석한 결과. 비활성 구간 토큰 출처 1과 참조의 프로파일 마스크가 정확하다는 보장이다
-- **화면 일관성**: provider가 받는 토큰과 장식·진단은 같은 store 항목에서 같은 틱에 나온다(구조로 보장). 위치 질의는 같은 `currentProfile()`·`route()`를 쓴다(ST4). 늦게 온 응답은 (문서 버전, 프로파일 키)로 버린다
-- **추적 이벤트**: `file-view-applied`는 적용된 뷰의 출처와 프로파일 키를 기록한다. 키워드를 한 번 바꾸면 이 이벤트가 한 번 나와야 한다
+- **화면 일관성**: provider가 받는 토큰과 장식·진단은 같은 store 항목에서 같은 틱에 나온다(구조로 보장). 위치 질의는 같은 `resolveProfile()`를 쓴다(ST4). 늦게 온 응답은 (문서 버전, 프로파일 키)로 버린다
+- **추적 이벤트**: `file-view-applied`는 적용된 뷰의 출처(`viewSource`)와 프로파일 키를 기록한다. 키워드를 한 번 바꾸면 이 이벤트가 한 번 나와야 한다
 - **고정 브라우저 기준선**(단계마다 같은 값으로 확인한다. 방법은 §9 "다음 작업"의 줄별 대조)
   - `LitForwardPass` 프리셋 `lit-default`(뷰어 기본값): 출처 분석, 시맨틱 토큰 223개, 비활성 54줄. 93·95·106·114행에 색이 있고, 97·104·108·111·112행은 색 없이 흐리다. 줄별 토큰과 장식을 대조해 어긋난 줄이 0이다
   - `LitForwardPass` 프리셋 `baseline-none`(키워드 없음): 출처 색인, 시맨틱 토큰 180개, 비활성 67줄. 위 줄들이 정반대가 된다(93·95·104·106·111·112행 흐림, 97·108·114행 색)
@@ -595,7 +595,7 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 
 #### 3.11.8 완료 기준 (최종 완성도)
 
-- **한 프로파일**: 어떤 키워드 조합·문맥을 골라도 색, 흐리기, 비활성 구간의 회색 토큰, 아웃라인, hover, 정의, 참조가 모두 같은 프로파일을 따른다. 기능마다 출처를 고르는 코드는 `route()` 하나뿐이다
+- **한 프로파일**: 어떤 키워드 조합·문맥을 골라도 색, 흐리기, 비활성 구간의 회색 토큰, 아웃라인, hover, 정의, 참조가 모두 같은 프로파일을 따른다. 기능마다 출처를 고르는 코드는 `resolveProfile().source` 하나뿐이다
 - **한 번에 바뀐다**: 키워드를 바꾸면 이전 화면이 유지되다가 새 뷰로 한 번에 바뀐다. 토큰과 장식이 다른 프로파일인 순간이 없다(`file-view-applied` 이벤트 순서로 확인)
 - **출처와 무관하다**: `check:file-view`(기본, `--profiles`)가 통과한다. 색인에서 그리든 재분석하든 같은 파일은 같은 색이다
 - **회귀 없음**: v2에 있던 비활성 구간 색(`inactive`)과 그 토글이 다시 동작한다. 키워드 없음 상태의 `LitForwardPass` 93·95행 `inputData`가 `inactive` 파라미터 색으로 칠해진다. 비활성 범위 밖 `inactive` 토큰 0개. 토글을 끄면 회색이 사라지고 켜면 돌아온다
@@ -610,6 +610,7 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - modifier 보강: `defaultLibrary`(intrinsic 호출·객체 메서드, 바인더 `calls`의 `intrinsic: true`), `readonly`(const, cbuffer 상수)
 - S7 매크로 인자 대체 해석: 빈 전개로 사라진 인자 자리의 이름을 호출 위치 스코프에서 이름으로만 찾는다
 - 색인에 프로파일별 비활성 범위 저장: 키워드 선택 상태에서도 첫 화면을 색인으로 즉시 그리려는 경우. 지금 재분석 비용으로는 필요 없다
+- `.shader` 첫 뷰 시간: `Lit.shader` 첫 방문 806ms(목표 500ms). 워커가 패키지 파일을 처음 적재하는 비용이다. 적재를 앞당기거나(페이지 유휴 시) 첫 뷰만 색인으로 먼저 그리는 방법이 있다
 - 현재 프로파일 표시: 파일 상단 또는 상태 표시줄에 적용된 뷰의 프로파일과 출처(색인·분석)를 보여준다. 프로파일 UI(후순위 "전처리 우측 패널")에서 함께 한다
 
 #### 3.11.10 지우는 것 (파괴적 수정 허용)
@@ -977,7 +978,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다
         - 언어 카탈로그 수집기(`pnpm gen:unity-language-catalog`)는 뷰어가 번들하는 `language/unity-language-catalog.json`에 쓴다. `check-seo-indexability`는 v5 파일 목록만 본다
         - `predev`·`prebuild`는 v5 색인만 만든다
-- [ ] ST 시맨틱 토큰 재설계: 한 프로파일, 한 출처 선택, 한 파일 뷰(§3.11, D15~D18). 사용자 보고(`LitForwardPass` `#if` 안 토큰 누락)의 근본 수정. 각 단계 커밋
+- [x] ST 시맨틱 토큰 재설계: 한 프로파일, 한 출처 선택, 한 파일 뷰(§3.11, D15~D18). 사용자 보고(`LitForwardPass` `#if` 안 토큰 누락)의 근본 수정. 각 단계 커밋
     - [x] ST0 분석과 설계: 현황 진단 S1~S7, 원칙 P1~P5, 구조, 지울 것, 완료 기준을 §3.11에 적었다
     - [x] ST1 코어 파일 뷰: `services/file-view.ts`(`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE` 하나, `fileViewFromUnits`·`fileViewFromIndexUnit`), `unit/package-units.ts`(`PackageUnits.unitsFor`: 색인 문맥대로 패키지 파일의 unit을 고르는 코드를 워커에서 코어로 옮김, 캐시 포함), 단위 테스트, `check:file-view`
         - 생성기는 역할 코드를 코어에서 가져오고, `.shader`의 비활성 범위를 모든 패스의 합으로 저장한다(전에는 빈 목록이라 런타임과 달랐다). `semanticTokensFromIndexUnit`·`IndexClient.semanticTokens`·`inactiveRanges`는 지웠다
@@ -1006,7 +1007,16 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - 결과: 워커 `fileView`가 워크스페이스 파일에 같은 unit의 진단(`diagnostics`)을 싣는다. 워커 `diagnostics` 메서드, 브리지 `workspaceDiagnostics`·`lastDiagnostics`를 지웠다. `ViewerV2AppliedFileView.diagnostics`에 저장하고, provider가 토큰을 넘기는 틱에 `applyDiagnosticMarkers`로 마커를 건다. 편집 화면이 아니거나 읽기 전용이면 마커를 비운다. 뷰가 현재 문서 버전이 아니면 이전 마커를 그대로 둔다
         - 확인(브라우저, 워크스페이스 `MyLib.hlsl`): 미선언 이름을 넣으면 같은 `file-view-loaded`(diagnostics 1)에서 `CORE_UNRESOLVED` 마커 1개, 되돌리면 0개. 진단 별도 요청 0건
         - 검사: `test:core` 54/54, `check:runtime`, `astro check` 0 errors
-    - [ ] ST7 마무리 점검(별도 커밋)과 §3.11.8 완료 기준 확인(고정 기준선, 성능, 범례, `check:file-view` 기본·`--profiles`), §3.11.10 삭제 목록 모두 체크
+    - [x] ST7 마무리 점검(별도 커밋)과 §3.11.8 완료 기준 확인(고정 기준선, 성능, 범례, `check:file-view` 기본·`--profiles`), §3.11.10 삭제 목록 모두 체크
+        - 한 프로파일·범례: 출처를 고르는 곳은 `resolveProfile().source`뿐이다(파일 뷰, 정의, hover, 참조, 아웃라인). provider legend는 코어 `SEMANTIC_LEGEND`를 그대로 쓴다
+        - 한 번에 바뀐다: 프리셋을 한 번 바꾸면 `file-view-applied`가 한 번 나온다(`LitForwardPass`, `Lit.shader`에서 확인)
+        - 출처 일관성: `check:file-view` 기본(462파일, 불일치 0), `--profiles`(6,637건, 불일치 0)
+        - 고정 기준선: `lit-default` 223토큰·비활성 54줄, `baseline-none` 180토큰·67줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover `InitializeInputData` 정상. 비활성 구간 토큰과 토글은 ST5b, 워크스페이스 진단은 ST6에서 확인
+        - 성능(`astro preview`, 첫 방문)
+          - `LitForwardPass` 첫 뷰 396ms, 키워드 전환 57ms(색인)·58ms(분석, 워커 캐시)
+          - `Lit.shader`(전체 패스) 새 키워드 조합 전환 462ms
+          - 미달: `Lit.shader` 첫 뷰 806ms(목표 500ms). 워커 첫 패키지 적재가 포함된 값이다. §3.11.9 선택 개선으로 남긴다
+        - 정리: 추적 필드 `source`가 추적기의 예약 이름이라 길이로 바뀌어 기록되던 것을 `viewSource`로 고쳤다
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제와 ST 뒤
 
 ### Phase 6. 프로파일 UI, 그래프·인덱스 재연결

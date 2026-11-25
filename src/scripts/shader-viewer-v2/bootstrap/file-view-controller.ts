@@ -42,7 +42,7 @@ export function createFileViewController(state: RuntimeState) {
     const inactiveTokens = inactiveRegionTokens(view, { otherProfiles, text, kindByName });
     traceRuntime("monaco", "file-view-loaded", {
       fileId,
-      source,
+      viewSource: source, // "source" is reserved by the trace (replaced with its length)
       profileKey: key,
       tokens: view.tokens.length,
       inactiveTokens: inactiveTokens.length,
@@ -137,7 +137,7 @@ export function createFileViewController(state: RuntimeState) {
     applyDiagnosticMarkers(state, fileId);
     traceRuntime("monaco", "file-view-applied", {
       fileId,
-      source: applied.source,
+      viewSource: applied.source,
       profileKey: applied.profileKey,
       tokens: applied.view.tokens.length,
       inactiveTokens: applied.inactiveTokens.length,
