@@ -1120,9 +1120,12 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] A6 `.shader`의 여러 Pass: 커서가 있는 Pass 기준으로 분석된다(Pass를 옮겨 다니며 hover 결과가 그 Pass의 include 문맥을 따르는지)
 - [x] A7 ZIP 가져오기/내보내기, 공유 링크 복원 뒤에도 A1~A3이 그대로 동작한다
 - [x] A8 성능: `check:perf-core` 기준 통과, Lit 수준 워크스페이스 셰이더의 첫 분석·편집 후 재분석 시간 기록
-- [ ] A9 키워드 토글: 워크스페이스 파일의 비활성 표시가 토글을 따른다(Phase 6 다중 프로파일 이후 다시 확인)
+- [x] A9 키워드 토글: 워크스페이스 파일의 비활성 표시가 토글을 따른다(2026-11-26 확인, Phase 5 ST 뒤)
+  - `WorkspaceCheck.shader`에 `#pragma multi_compile _ _A9_KEY`와 `#if defined(_A9_KEY)` 블록을 넣었다. 키워드 목록에 `_A9_KEY`가 나오고, 켜면 비활성 0줄, 끄면 그 줄이 다시 흐려진다. 바꿀 때마다 `file-view-applied`가 한 번(출처 analysis, 프로파일 키에 키워드 반영)
+  - `MyLib.hlsl`에 `#if defined(_NORMALMAP)` 블록: 프리셋 `lit-default`에서 보이고 `baseline-none`에서 흐려지고, 되돌리면 다시 보인다
+  - 참고: 문맥 키워드를 한 번 켜면 "저장된 사용자 정의 매크로"로 기억된다(기존 동작, 행의 "제거"로 지운다). 비활성 코드 안에서만 선언된 이름은 종류를 알 수 없어 회색 토큰이 붙지 않는다(§3.11.9 S7과 같은 한계)
 
-- A 결과(2026-11-25, `docs/reviews/runtime-check-2026-11-25.md`): A9는 Phase 6 이후로 보류, A7은 ZIP을 따로 확인하지 않음
+- A 결과(2026-11-25, `docs/reviews/runtime-check-2026-11-25.md`): A9는 2026-11-26 통과, A7은 ZIP을 따로 확인하지 않음
   - 수정한 것
     - 워크스페이스 파일 사이 include가 실패하던 문제: 브리지가 요청마다 워크스페이스 파일을 보내고, 워커가 바뀐 파일만 반영하며 캐시를 비운다
     - include 존재 판정: 워크스페이스 목록과 v5 manifest로 한다
@@ -1189,11 +1192,10 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
   - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, sitemap 분할이 남았다
-  - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9·B5·D1이 남았다
+  - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. B5·D1이 남았다
 - 다음 순서
-  1. 점검 A9 재확인(키워드 토글과 워크스페이스 비활성 표시, ST4·ST5로 가능해졌다)
-  2. Phase 7 남은 항목
-  3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
+  1. Phase 7 남은 항목
+  2. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
 - ST 착수 메모
   - 지금 경로(ST2 뒤)
     - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`(`encodeSemanticTokens`·`tokenTypeFor`)
