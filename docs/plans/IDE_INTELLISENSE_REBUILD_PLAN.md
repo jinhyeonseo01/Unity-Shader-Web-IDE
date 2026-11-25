@@ -857,7 +857,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 2026-11-25: 프리셋 정의 정리(그룹당 하나, 대상 Pass)는 끝났다. 남은 것은 Pass·키워드 그룹 선택 UI와 셰이더·Pass별 저장이다. UI는 후순위 "전처리 우측 세로 패널"로 구현한다
 - [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다
 - [x] 패키지 파일 진단: v2 진단 대신 표시하지 않는다(2026-11-25). 패키지 파일은 Unity 원본이고 includer 없이 분석하면 "not defined" 거짓 오류만 나오며, 색인은 파일별 진단을 갖지 않는다. 실제 확인: 워크스페이스에서 F12로 연 `SpaceTransforms.hlsl`의 v2 거짓 오류(`_WorldSpaceCameraPos` 등) 0건. 패키지 파일 completion은 읽기 전용이라 범위 밖
-- [ ] Phase 6 마무리 점검(리팩터링·정리·규약)
+- [x] Phase 6 마무리 점검(리팩터링·정리·규약)
+  - 규칙 하나: 색인 프로파일 마스크의 만들기·읽기를 `index-client/chunk.ts`(`encodeProfileMask`, `rowInProfile`)에 모았다. 생성기, 색인 클라이언트, `check-index`, 심볼 페이지가 따로 갖던 구현을 지웠다
+  - 프로토콜: 워커 머리 주석을 실제 메서드 목록(위치·파일 전체·패키지·`keywordContext`)으로 고쳤다. 아무도 보내지 않는 `"analyze"`를 지웠다
+  - 중복: 브리지의 시맨틱 토큰 인코딩 두 벌을 `encodeForLegend` 하나로 합쳤다. 브리지 머리 설명을 지금 역할(패키지=색인+키워드 재분석, 워크스페이스=워커)로 고쳤다
+  - 죽은 코드: `exclusiveConflicts`, `KeywordCatalog.has`, 고를 수 없게 된 `default-engine` 프리셋(정의, 타입, UI, 컨트롤러, i18n ko·en). 저장 설정 이전은 문자열 비교로 기본 프리셋에 옮긴다
 
 ### Phase 7. 검색 노출
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
@@ -968,7 +972,8 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - D1(브라우저 자동화)은 도구가 없어 보류
   - 2026-11-25 요청으로 후순위 계획 2개를 추가했다(`2f20f578`): 설정 옵션 점검, 전처리 우측 세로 패널(§9 "후순위 작업")
   - 색인 다중 프로파일 완료: 형식과 근사 규칙은 Phase 6 항목에 적었다. 색인 생성이 약 118초로 늘었다(`pnpm build`·`test:core`·`check:index`가 그만큼 느려졌다)
-  - 다음 항목: 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다. Phase 6의 남은 "키워드 프리셋 이관"은 프리셋이 이미 대상 Pass를 가진다(`d4634c18`). Phase 6 마무리 점검을 한 뒤 v2 삭제(§4.3)로 간다
+  - Phase 6 마무리 점검 완료. 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다
+  - 다음 항목: v2 삭제(§4.3). 파일 목록을 v5 manifest만으로 구성한 뒤 v2 워커·조정 코드·v2 생성물을 지운다
   - 작업 규칙: 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
   - 순서 제약: v2 워커를 지우기 전에 키워드 경로가 새 코어여야 한다(완료). 프로파일 UI(우측 패널)는 기존 설정 팝오버가 새 코어로 동작하므로 v2 삭제의 선행 조건이 아니다. 키워드 토글의 비활성 범위와 패키지 파일 정의·hover는 새 코어로 옮겼다. 참조 찾기는 고른 키워드의 색인 프로파일을 쓴다. 점검에서 찾은 남은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 페이지 로드 때 `viewer-v2/` 요청)도 v2 삭제 때 함께 정리한다
 - 빌드 후 주의: `pnpm build`가 v2 `manifest.json`·`language-catalog.json`을 다시 쓰므로 커밋 전에 `git checkout -- book/public/generated/urp-17.5.0/viewer-v2/manifest.json book/public/generated/urp-17.5.0/viewer-v2/language-catalog.json`. v5 색인(`book/public/generated/v5/`)은 git에 없고 `node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs`로 만든다
@@ -976,9 +981,8 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
 - 사람 할 일
   - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
 - 다음 순서 제안
-  1. Phase 6 남은 것: Phase 6 마무리 점검. 프로파일 UI(Pass·키워드 그룹 선택, §3.7)는 전처리 우측 패널로 미뤘다
-  2. 파일 목록을 v5 manifest만으로 구성한 뒤 v2 워커·조정 코드·v2 생성물 삭제(§4.3), Phase 5 마무리 점검
-  3. Phase 7 남은 항목(새 파일 경로와 301, `?file=` 쿼리 방식 제거, 심볼 페이지 보강, sitemap 분할)
-  4. D1 브라우저 자동화: Playwright 같은 의존성을 들일지 사람이 정한다
-  5. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(§9 "후순위 작업")
+  1. 파일 목록을 v5 manifest만으로 구성한 뒤 v2 워커·조정 코드·v2 생성물 삭제(§4.3), Phase 5 마무리 점검
+  2. Phase 7 남은 항목(새 파일 경로와 301, `?file=` 쿼리 방식 제거, 심볼 페이지 보강, sitemap 분할)
+  3. D1 브라우저 자동화: Playwright 같은 의존성을 들일지 사람이 정한다
+  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(§9 "후순위 작업")
 

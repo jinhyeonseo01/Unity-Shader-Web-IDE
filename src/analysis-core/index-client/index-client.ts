@@ -3,15 +3,14 @@
 // ranges for package files without any runtime analysis. Pure TS: the
 // caller supplies `fetchJson` (fetch() in the browser, fs in Node).
 
-import { declaringFileOf, unitKey, xrefChunkOf, xrefChunkPath } from "./chunk";
+import { declaringFileOf, rowInProfile, unitKey, xrefChunkOf, xrefChunkPath } from "./chunk";
 import type { KeywordCatalogRow } from "../profile/keyword-selection";
 import { encodeSemanticTokens, semanticTokensFromIndexUnit, symbolKindFromId, type IndexUnit } from "../services/semantic-tokens";
 
 export type Position1 = { line: number; col: number }; // 1-based
 export type IndexLocation = { fileId: string; line: number; col: number; length: number };
 
-// Rows found in only some profiles end with a mask (see build-index.mjs):
-// "-1,7" = every profile but these bits, "+3" = only these bits.
+// Rows found in only some profiles end with a mask (`encodeProfileMask`).
 type SymbolRow = [string, string, string, number, number, number, string | null, string | null, string | null, string?];
 type OccurrenceRow = [number, number, number, number, number, string?];
 type XrefEntry = [number, number, number, number, string?];
@@ -35,22 +34,10 @@ type Manifest = {
 
 const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition"];
 
-/**
- * Profile selection: the bits of the selected keywords ([] = bit 0, no
- * keywords). The index holds single-keyword profiles only, so a selection of
- * several keywords is approximated by treating their effects as independent:
- * a row is in it unless a selected keyword removes it ("-" mask), and a row
- * found only with some keywords ("+" mask) is in it when one of them is
- * selected. For one keyword this is exact.
- */
+/** Profile bits of the selected keywords ([] = bit 0, no keywords); see `rowInProfile`. */
 export type ProfileSelection = readonly number[];
 
-export function rowInProfile(mask: string | undefined, selection: ProfileSelection): boolean {
-  if (!mask) return true;
-  const bits = mask.slice(1).split(",").map(Number);
-  const hit = selection.some((b) => bits.includes(b));
-  return mask[0] === "-" ? !hit : hit;
-}
+export { rowInProfile };
 
 export class IndexClient {
   private readonly fetchJson: (relPath: string) => Promise<unknown>;

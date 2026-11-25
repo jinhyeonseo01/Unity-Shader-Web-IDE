@@ -19,7 +19,6 @@ export type HighlightMacroSectionId =
   | "saved-custom";
 
 export type HighlightMacroPresetId =
-  | "default-engine"
   | "baseline-none"
   | "lit-default"
   | "complexlit-default"
@@ -274,12 +273,6 @@ const without = (names: readonly string[], ...removed: string[]) => names.filter
 
 export const HIGHLIGHT_MACRO_PRESETS = [
   {
-    // Schema 2 preset (platform defines only); kept so that old settings map to it.
-    presetId: "default-engine",
-    macroNames: [],
-    target: null,
-  },
-  {
     presetId: "baseline-none",
     macroNames: [],
     target: null,
@@ -454,7 +447,6 @@ export function resolveHighlightPresetMacros(presetId: HighlightMacroPresetId): 
 export function detectHighlightMacroPresetId(values: Iterable<unknown> | null | undefined): HighlightMacroPresetId {
   const key = normalizeMacroTokenList(values).join("\u0000");
   for (const preset of HIGHLIGHT_MACRO_PRESETS) {
-    if (preset.presetId === "default-engine") continue; // legacy id, same set as baseline-none
     if (presetKeyById.get(preset.presetId) === key) {
       return preset.presetId;
     }

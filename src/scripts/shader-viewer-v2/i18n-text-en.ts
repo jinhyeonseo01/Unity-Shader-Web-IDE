@@ -150,9 +150,6 @@ export const EN_TEXT = {
   "layout.highlightSettings.macroDescription.enginePlatform": "Built-in Unity engine, platform, or pipeline-control keyword.",
   "layout.highlightSettings.macroDescription.savedCustom":
     "Directly added or imported custom external macro.",
-  "layout.highlightSettings.presets.default-engine.label": "Default",
-  "layout.highlightSettings.presets.default-engine.description":
-    "Engine baseline for this viewer: D3D11 platform state plus the default UV and reversed-Z platform macros.",
   "layout.highlightSettings.presets.baseline-none.label": "None",
   "layout.highlightSettings.presets.baseline-none.description":
     "Inject no external macros at all, including the normal engine/platform baseline.",

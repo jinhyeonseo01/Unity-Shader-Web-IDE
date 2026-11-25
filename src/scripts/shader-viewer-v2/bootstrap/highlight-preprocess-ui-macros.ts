@@ -14,7 +14,6 @@ import type {
 } from "./highlight-preprocess-ui";
 
 const HIGHLIGHT_PRESET_LABEL_KEY_BY_ID: Record<HighlightMacroPresetId, Parameters<HighlightTextFn>[1]> = {
-  "default-engine": "layout.highlightSettings.presets.default-engine.label",
   "baseline-none": "layout.highlightSettings.presets.baseline-none.label",
   "lit-default": "layout.highlightSettings.presets.lit-default.label",
   "complexlit-default": "layout.highlightSettings.presets.complexlit-default.label",
@@ -264,7 +263,7 @@ export function renderHighlightMacroControls(
     { presetId: "custom" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "custom") },
     { presetId: "lit-default" as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, "lit-default") },
     ...HIGHLIGHT_MACRO_PRESETS
-      .filter((preset) => preset.presetId !== "default-engine" && preset.presetId !== "baseline-none" && preset.presetId !== "lit-default")
+      .filter((preset) => preset.presetId !== "baseline-none" && preset.presetId !== "lit-default")
       .map((preset) => ({ presetId: preset.presetId as HighlightMacroPresetId, label: getHighlightPresetLabel(state, text, preset.presetId) })),
   ];
   const currentOptionsKey = nextPresetOptions.map((option) => `${option.presetId}:${option.label}`).join("|");

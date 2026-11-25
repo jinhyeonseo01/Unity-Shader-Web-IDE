@@ -1,10 +1,15 @@
-// Phase 5 (first wiring): answer navigation for read-only package files from
-// the Index v5 files produced by tools/build-index.mjs. Results come from the
-// new analysis core (preprocessor + parser + binder); when the index has no
-// answer, callers fall back to the existing v2 worker path.
+// Viewer side of the new analysis core.
+// - Package files (read-only): answers from the Index v5 files produced by
+//   tools/build-index.mjs, under the selected keywords' profiles; with
+//   keywords selected, inactive ranges, definition and hover come from the
+//   analysis worker re-analyzing the file's unit.
+// - Workspace files (editable): the analysis worker (analysis-v5-worker.ts).
+// When neither answers, callers fall back to the v2 worker path (until v2 is
+// removed, plan §4.3).
 
 import { IndexClient, type IndexLocation, type ProfileSelection } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
+import type { IndexUnit } from "../../../analysis-core/services/semantic-tokens";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 
@@ -106,37 +111,42 @@ export async function indexHover(fileId: string, line: number, col: number): Pro
 // Semantic tokens for package files from the index, encoded against the
 // viewer's existing legend (`method` maps to `function`). Builtin types and
 // keywords keep their lexical (Monarch) colors.
-export async function indexSemanticTokens(
-  fileId: string,
-  legend: { tokenTypes: readonly string[]; tokenModifiers: readonly string[] },
-): Promise<Uint32Array | null> {
+export async function indexSemanticTokens(fileId: string, legend: SemanticLegend): Promise<Uint32Array | null> {
   if (!isIndexedPackageFile(fileId)) return null;
   const client = await getClient();
   if (!client) return null;
   try {
     const unit = await client.unit(fileId);
     if (!unit) return null;
-    const { semanticTokensFromIndexUnit } = await import("../../../analysis-core/services/semantic-tokens");
-    const declarationBit = 1 << Math.max(0, legend.tokenModifiers.indexOf("declaration"));
-    const tokens = semanticTokensFromIndexUnit(unit);
-    if (tokens.length === 0) return null;
-    const data: number[] = [];
-    let prevLine = 0;
-    let prevChar = 0;
-    for (const t of tokens) {
-      const typeIndex = legend.tokenTypes.indexOf(t.type === "method" ? "function" : t.type);
-      if (typeIndex < 0) continue;
-      const line = t.line - 1;
-      const char = t.col - 1;
-      const deltaLine = line - prevLine;
-      data.push(deltaLine, deltaLine === 0 ? char - prevChar : char, t.length, typeIndex, t.modifiers & 1 ? declarationBit : 0);
-      prevLine = line;
-      prevChar = char;
-    }
-    return new Uint32Array(data);
+    return await encodeForLegend(unit, legend);
   } catch {
     return null;
   }
+}
+
+type SemanticLegend = { tokenTypes: readonly string[]; tokenModifiers: readonly string[] };
+
+// Semantic tokens of index-shaped rows, delta-encoded against the viewer's
+// legend (`method` maps to `function`); null when there are none.
+async function encodeForLegend(unit: IndexUnit, legend: SemanticLegend): Promise<Uint32Array | null> {
+  const { semanticTokensFromIndexUnit } = await import("../../../analysis-core/services/semantic-tokens");
+  const tokens = semanticTokensFromIndexUnit(unit);
+  if (tokens.length === 0) return null;
+  const declarationBit = 1 << Math.max(0, legend.tokenModifiers.indexOf("declaration"));
+  const data: number[] = [];
+  let prevLine = 0;
+  let prevChar = 0;
+  for (const t of tokens) {
+    const typeIndex = legend.tokenTypes.indexOf(t.type === "method" ? "function" : t.type);
+    if (typeIndex < 0) continue;
+    const line = t.line - 1;
+    const char = t.col - 1;
+    const deltaLine = line - prevLine;
+    data.push(deltaLine, deltaLine === 0 ? char - prevChar : char, t.length, typeIndex, t.modifiers & 1 ? declarationBit : 0);
+    prevLine = line;
+    prevChar = char;
+  }
+  return new Uint32Array(data);
 }
 
 // Inactive branch ranges for package files from the index (1-based lines).
@@ -416,11 +426,7 @@ export async function workspaceDiagnostics(fileId: string, text: string): Promis
 }
 
 // Workspace semantic tokens: rows from the worker, projected like the index.
-export async function workspaceSemanticTokens(
-  fileId: string,
-  text: string,
-  legend: { tokenTypes: readonly string[]; tokenModifiers: readonly string[] },
-): Promise<Uint32Array | null> {
+export async function workspaceSemanticTokens(fileId: string, text: string, legend: SemanticLegend): Promise<Uint32Array | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
   const rows = await requestWorkspace<Array<[number, number, number, string, number]>>("semanticTokens", fileId, text, 1, 1);
   if (!rows || rows.length === 0) return null;
@@ -433,23 +439,7 @@ export async function workspaceSemanticTokens(
     }
     return [line, col, length, refIndex.get(id)!, role] as [number, number, number, number, number];
   });
-  const { semanticTokensFromIndexUnit } = await import("../../../analysis-core/services/semantic-tokens");
-  const tokens = semanticTokensFromIndexUnit({ refs, occurrences, macroOccurrences: [] });
-  const declarationBit = 1 << Math.max(0, legend.tokenModifiers.indexOf("declaration"));
-  const data: number[] = [];
-  let prevLine = 0;
-  let prevChar = 0;
-  for (const t of tokens) {
-    const typeIndex = legend.tokenTypes.indexOf(t.type === "method" ? "function" : t.type);
-    if (typeIndex < 0) continue;
-    const line = t.line - 1;
-    const char = t.col - 1;
-    const deltaLine = line - prevLine;
-    data.push(deltaLine, deltaLine === 0 ? char - prevChar : char, t.length, typeIndex, t.modifiers & 1 ? declarationBit : 0);
-    prevLine = line;
-    prevChar = char;
-  }
-  return new Uint32Array(data);
+  return encodeForLegend({ refs, occurrences, macroOccurrences: [] }, legend);
 }
 
 export type CoreCompletion = { label: string; kind: string; detail: string };

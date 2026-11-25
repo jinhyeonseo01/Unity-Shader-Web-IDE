@@ -122,8 +122,7 @@ function inferBridgeHostHighlightPresetId(hostShaderFileId: string | null): Excl
 }
 
 function shouldAutoSyncBridgeHostPreset(currentPresetId: HighlightMacroPresetId): boolean {
-  return currentPresetId === "default-engine"
-    || currentPresetId === "baseline-none"
+  return currentPresetId === "baseline-none"
     || currentPresetId === "lit-default"
     || currentPresetId === "complexlit-default"
     || currentPresetId === "terrain-lit-default";

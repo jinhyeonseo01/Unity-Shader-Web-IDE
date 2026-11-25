@@ -3,11 +3,14 @@
 // analysis core (WorkspaceAnalyzer). Package include sources are fetched from
 // the Index v5 `sources/` folder; workspace sources come from the editor.
 //
-// Request:  { id, method: "analyze" | "definition" | "references" | "hover" | "inactive", fileId, text?, line?, col?, workspace? }
-//           Package files: "packageInactive" | "packageDefinition" | "packageHover" with `keywords`.
-//           "keywordContext": keywords declared by the file's units (any file).
+// Request:  { id, method, fileId, text?, line?, col?, workspace?, keywords? }
+//           Workspace files, at a position: "definition" | "references" | "hover" | "signature" | "completion".
+//           Workspace files, whole file: "inactive" | "outline" | "semanticTokens" | "diagnostics".
+//           Package files: "packageInactive" | "packageDefinition" | "packageHover".
+//           Any file: "keywordContext" (keywords declared by the file's units).
 //           `workspace` is the current [fileId, text] list of all workspace files, so that
 //           includes between workspace files resolve and edits invalidate dependents.
+//           `keywords` is the selected keyword profile (default: none).
 // Response: { id, ok, result } — positions are 1-based lines/columns.
 
 import { WorkspaceAnalyzer } from "../../../analysis-core/unit/workspace-analyzer";
@@ -379,7 +382,6 @@ async function handle(req: Request): Promise<unknown> {
   }
   const services = await servicesFor(req.fileId, req.text, line, keywords);
   if (!services) return null;
-  if (req.method === "analyze") return { ok: true };
   if (req.method === "signature") {
     // Enclosing call: scan back from the cursor for an unmatched '(' after a name.
     const file = services.unit.result.files.get(req.fileId);

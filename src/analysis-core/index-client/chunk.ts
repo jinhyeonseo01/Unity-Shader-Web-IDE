@@ -1,5 +1,6 @@
-// Shared between the generator (Node) and the index client (browser):
-// which xref chunk holds a symbol id. FNV-1a 32-bit, synchronous everywhere.
+// Index v5 format rules shared by the generator (Node), the index client
+// (browser) and the checks: xref chunk of a symbol id (FNV-1a 32-bit,
+// synchronous everywhere), unit file keys, and profile masks.
 
 export const XREF_CHUNKS = 32;
 
@@ -22,6 +23,33 @@ export function unitKey(fileId: string): string {
   let binary = "";
   for (const b of bytes) binary += String.fromCharCode(b);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * Profile mask of a row found in profiles `bits` of a file whose units toggle
+ * `fileBits` (bit 0 = no keywords, bit k = keyword k alone; profiles no unit
+ * toggles equal bit 0). null = every profile; "-1,7" = all but these bits;
+ * "+3" = only these bits.
+ */
+export function encodeProfileMask(bits: ReadonlySet<number>, fileBits: Iterable<number>): string | null {
+  const sorted = (xs: Iterable<number>) => [...xs].sort((a, b) => a - b).join(",");
+  if (!bits.has(0)) return `+${sorted(bits)}`;
+  const missing = [...fileBits].filter((b) => !bits.has(b));
+  return missing.length ? `-${sorted(missing)}` : null;
+}
+
+/**
+ * Whether a row with `mask` belongs to a selection of profile bits ([] = bit
+ * 0). The index holds single-keyword profiles, so several selected keywords
+ * are approximated as independent: a row is in unless a selected keyword
+ * removes it, and a row only some keywords add is in when one is selected.
+ * Exact for one keyword.
+ */
+export function rowInProfile(mask: string | undefined, selection: readonly number[]): boolean {
+  if (!mask) return true;
+  const bits = mask.slice(1).split(",").map(Number);
+  const hit = selection.some((b) => bits.includes(b));
+  return mask[0] === "-" ? !hit : hit;
 }
 
 // The file that declares a symbol is the id prefix before the first '#'.

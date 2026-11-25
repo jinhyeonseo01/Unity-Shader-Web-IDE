@@ -21,7 +21,7 @@
 // with no keywords and once per keyword it declares (single toggles, plan
 // §3.9 3); a unit that does not declare a keyword equals bit 0 there.
 // Symbol and occurrence rows found in only some profiles carry a mask as
-// their last element: "-1,7" = all profiles but these, "+3" = only these.
+// their last element (`encodeProfileMask`, index-client/chunk.ts).
 // Inactive ranges are those of bit 0.
 //
 //   node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs [--out <dir>]
@@ -42,7 +42,7 @@ const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = awa
 const { defaultHost } = await core("unit/host-bridge.ts");
 const { UnitServices } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
-const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath } = await core("index-client/chunk.ts");
+const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await core("index-client/chunk.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
@@ -270,13 +270,6 @@ fs.rmSync(outDir, { recursive: true, force: true });
 const byPos = (x, y) => x[0] - y[0] || x[1] - y[1];
 // Mask suffix of a row present in `bits` among the file's analyzed profiles
 // (profiles a unit did not analyze equal bit 0). Null = present in all.
-const maskOf = (bits, analyzed) => {
-  if (bits.has(0)) {
-    const missing = [...analyzed].filter((b) => !bits.has(b)).sort((x, y) => x - y);
-    return missing.length ? `-${missing.join(",")}` : null;
-  }
-  return `+${[...bits].sort((x, y) => x - y).join(",")}`;
-};
 // Rows of one accumulator map with their masks. Per profile, the row found
 // first (analysis order, then map order) wins its slot.
 let variantRows = 0;
@@ -301,7 +294,7 @@ const resolveRows = (map, fileBits) => {
     }
   }
   return [...finals].map(([e, bits]) => {
-    const mask = maskOf(bits, fileBits);
+    const mask = encodeProfileMask(bits, fileBits);
     if (mask) variantRows += 1;
     return mask ? [...e.row, mask] : e.row;
   });

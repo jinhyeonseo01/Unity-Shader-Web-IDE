@@ -50,6 +50,7 @@ if (da !== db) errors.push(`non-deterministic output: ${da} != ${db}`);
 
 const manifest = JSON.parse(fs.readFileSync(path.join(a, "manifest.json"), "utf8"));
 const { PACKAGE_SOURCE_DIRS } = await import(pathToFileURL(path.join(repoRoot, "src/analysis-core/preprocess/include-resolver.ts")).href);
+const { rowInProfile } = await import(pathToFileURL(path.join(repoRoot, "src/analysis-core/index-client/chunk.ts")).href);
 let shaderFiles = 0;
 for (const dir of Object.values(PACKAGE_SOURCE_DIRS)) {
   const walk = (d) => {
@@ -63,8 +64,6 @@ for (const dir of Object.values(PACKAGE_SOURCE_DIRS)) {
 if (manifest.files.length !== shaderFiles) errors.push(`manifest files ${manifest.files.length} != shader files ${shaderFiles}`);
 
 const unitOf = (fileId) => JSON.parse(fs.readFileSync(path.join(a, "units", `${Buffer.from(fileId).toString("base64url")}.json`), "utf8"));
-// Same rule as IndexClient `rowInProfile` for one profile bit (0 = no keywords).
-const inProfile = (mask, bit) => !mask || (mask[0] === "-") !== mask.slice(1).split(",").map(Number).includes(bit);
 const profileBits = (manifest.profiles ?? [{ bit: 0 }]).map((p) => p.bit);
 let duplicates = 0;
 for (const f of manifest.files) {
@@ -72,7 +71,7 @@ for (const f of manifest.files) {
   for (const bit of profileBits) {
     const ids = new Set();
     for (const s of u.symbols) {
-      if (!inProfile(s[9], bit)) continue;
+      if (!rowInProfile(s[9], bit === 0 ? [] : [bit])) continue;
       if (ids.has(s[0])) duplicates += 1;
       ids.add(s[0]);
     }

@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { hasIdeFileRoute, toIdeFileRoutePath, toIdeSymbolRoutePath } from "./ide-file-routes.mjs";
 import { DEFAULT_GENERATED_ROOT, readIndexV5 } from "./index-v5.mjs";
+import { rowInProfile } from "../analysis-core/index-client/chunk.ts";
 
 const PAGE_KINDS = new Set(["function", "struct", "macro"]);
 const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)$/;
@@ -62,7 +63,7 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     for (const [symbolId, occurrences] of Object.entries(chunk)) {
       const name = nameOfSymbolId(symbolId);
       for (const [fileIndex, , , role, mask] of occurrences) {
-        if (role === ROLE_DECL || mask?.startsWith("+")) continue; // default profile only
+        if (role === ROLE_DECL || !rowInProfile(mask, [])) continue; // default profile (no keywords) only
         useCount.set(name, (useCount.get(name) ?? 0) + 1);
         if (!useFiles.has(name)) useFiles.set(name, new Map());
         const perFile = useFiles.get(name);

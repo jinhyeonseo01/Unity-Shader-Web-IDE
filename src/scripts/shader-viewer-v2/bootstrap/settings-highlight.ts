@@ -47,7 +47,8 @@ export function readStoredHighlightMacroSettings(): StoredHighlightMacroSettings
     // that are not keywords are dropped.
     if (schemaVersion > 0 && schemaVersion < 3) {
       const storedPresetId = String(parsed?.selectedPresetId || "") as HighlightMacroPresetId;
-      if (storedPresetId === "default-engine") return createDefaultHighlightMacroSettings();
+      // "default-engine" (platform defines only, removed) -> the default preset
+      if (String(storedPresetId) === "default-engine") return createDefaultHighlightMacroSettings();
       const stored = getHighlightPresetDescriptor(storedPresetId);
       if (stored) {
         return {

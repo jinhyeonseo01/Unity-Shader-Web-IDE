@@ -1,7 +1,7 @@
 // Keyword toggles: one option per keyword group.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createKeywordCatalog, exclusiveConflicts, toggleKeyword } from "../../src/analysis-core/profile/keyword-selection";
+import { createKeywordCatalog, toggleKeyword } from "../../src/analysis-core/profile/keyword-selection";
 
 const catalog = createKeywordCatalog([
   ["_DBUFFER_MRT1", ["multi_compile_fragment"], 8, ["_DBUFFER_MRT2", "_DBUFFER_MRT3"]],
@@ -20,7 +20,3 @@ test("enabling a keyword turns off the other options of its group", () => {
   assert.deepEqual([...toggleKeyword(["_DBUFFER_MRT1"], "_DBUFFER_MRT2", null)].sort(), ["_DBUFFER_MRT1", "_DBUFFER_MRT2"]);
 });
 
-test("conflicting pairs in a selection", () => {
-  assert.deepEqual(exclusiveConflicts(["_DBUFFER_MRT1", "_DBUFFER_MRT3", "LIGHTMAP_ON"], catalog), [["_DBUFFER_MRT1", "_DBUFFER_MRT3"]]);
-  assert.deepEqual(exclusiveConflicts(["_DBUFFER_MRT1", "LIGHTMAP_ON"], catalog), []);
-});

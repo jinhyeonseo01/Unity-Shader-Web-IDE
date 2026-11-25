@@ -152,9 +152,6 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macroDescription.enginePlatform": "내장 Unity 엔진/플랫폼/파이프라인 제어 키워드입니다.",
   "layout.highlightSettings.macroDescription.savedCustom":
     "직접 추가했거나 가져온 사용자 정의 외부 매크로입니다.",
-  "layout.highlightSettings.presets.default-engine.label": "Default",
-  "layout.highlightSettings.presets.default-engine.description":
-    "이 뷰어의 엔진 baseline입니다. D3D11 플랫폼 상태와 기본 UV/reversed-Z 플랫폼 매크로를 켭니다.",
   "layout.highlightSettings.presets.baseline-none.label": "None",
   "layout.highlightSettings.presets.baseline-none.description":
     "일반적인 엔진/플랫폼 baseline까지 포함해 외부 매크로를 전혀 주입하지 않습니다.",
