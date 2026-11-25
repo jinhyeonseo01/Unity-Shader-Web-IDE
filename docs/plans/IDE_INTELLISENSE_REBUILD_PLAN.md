@@ -491,7 +491,7 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 | S2 | 토큰과 비활성 범위를 따로 요청하고 따로 적용한다. provider는 Monaco가 부를 때마다 묻고, 장식은 `preprocess-presentation-controller`가 따로 단다. §3.6 2("같은 unit 버전에서 한 번에")를 지키지 않는다 | `monaco-provider-registry.ts`, `preprocess-presentation-controller.ts` | 키워드를 바꾸면 둘이 서로 다른 시점에 바뀐다. 둘이 같은 프로파일인지 검사할 지점이 없어서 S1이 드러나지 않았다 |
 | S3 | 토큰 행을 만드는 곳이 두 군데다. 생성기 `accumulate`는 역할 7종을 저장하고, 워커 `collectSemanticRows`는 역할을 0/1/5로 뭉갠다. 브리지는 워커 행을 가짜 `IndexUnit`으로 바꾼 뒤 다시 투영한다 | `tools/build-index.mjs`, `worker/analysis-v5-worker.ts`, `index-v5-bridge.ts` `encodeForLegend` | 같은 코드가 출처에 따라 다르게 칠해질 수 있다. 투영 규칙(D12)이 한 곳에 있지 않다 |
 | S4 | 범례가 두 벌이다. 코어 `SEMANTIC_TOKEN_TYPES`에는 `method`가 있고, 뷰어 `SEMANTIC_TOKEN_LEGEND`에는 없는 대신 `namespace`·`keyword`·`string`·`number`가 있다. 브리지가 `method`를 `function`으로 바꾼다 | `services/semantic-tokens.ts`, `bootstrap/constants.ts` | 뷰어 범례의 종류 11개 중 실제로 나오는 것은 7개, modifier 5개 중 나오는 것은 `declaration` 하나다 |
-| S5 | `inactive` modifier를 만드는 곳이 없다. "비활성 전처리 및 동작 흐리게 표시" 토글은 테마 규칙(`*.inactive`)만 바꾸므로 효과가 없다. 비활성 구간은 파서가 보지 않으므로 그 안에는 원래 시맨틱 토큰이 없다 | `language/monaco-languages.ts` `createSemanticTokenColors`, `encodeForLegend`(declaration 비트만 씀) | 효과 없는 설정이 남아 있다(정확도 향상 모드와 같은 처지) |
+| S5 | `inactive` modifier를 만드는 곳이 없다. "비활성 전처리 및 동작 흐리게 표시" 토글은 테마 규칙(`*.inactive`)만 바꾸므로 지금은 효과가 없다. v2는 비활성 구간의 식별자도 이름으로 해석해 종류별 색 + `inactive`로 칠했지만, 새 코어는 비활성 구간을 파싱하지 않아 그 안에 시맨틱 토큰이 없다 | `language/monaco-languages.ts` `createSemanticTokenColors`, `encodeForLegend`(declaration 비트만 씀) | 새 인텔리센스 전환으로 기능이 사라졌다(회귀). §3.11.7에서 새 구조로 되살린다 |
 | S6 | 호스트 선택(분석기 브리지 설정의 `hostShaderFileId`)이 새 코어에 전달되지 않는다. 워커는 색인에 적힌 기본 호스트만 쓴다 | `requestWorkspace` 페이로드(키워드만 실음), 워커 `packageUnitFor` | 설정 화면의 호스트와 실제 분석 문맥이 다를 수 있다 |
 | S7 | 함수형 매크로가 빈 전개로 바뀌면 인자의 토큰이 사라진다. 예: 255행 `SETUP_DEBUG_TEXTURE_DATA(inputData, …)`는 `DEBUG_DISPLAY`가 꺼지면 빈 정의(`Debugging3D.hlsl:389`)다 | 전개 결과에 인자가 없다 | clangd와 같은 동작이다. 결함으로 보지 않는다(§3.11.6 선택 개선) |
 
@@ -538,8 +538,8 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 - 브리지(`index-v5-bridge.ts`): `indexSemanticTokens`, `indexInactiveRanges`, `packageInactiveRanges`, `workspaceSemanticTokens`, `workspaceInactiveRanges`, `encodeForLegend`, `hasSelectedKeywords` 분기
 - 워커: `semanticTokens`·`inactive`·`packageInactive` 메서드, `collectSemanticRows`, `packageInactiveCache`
 - 코어: `IndexClient.semanticTokens`·`inactiveRanges`(호출하는 곳 없음)
-- 뷰어: `SEMANTIC_TOKEN_LEGEND`(`bootstrap/constants.ts`), `inactive` modifier와 `*.inactive` 테마 규칙, "비활성 전처리 및 동작 흐리게 표시" 토글(설정·저장 키·문구·UI), 정확도 향상 모드(V3b-2e(2)를 흡수), `state.inactiveBranchRangesByFileId`(store가 대신함), `preprocess-presentation-controller.ts`(FileViewController로 합침)
-- 결과: 흐리기 설정은 "비활성 브랜치 구간 흐리게 표시" 하나만 남는다
+- 뷰어: `SEMANTIC_TOKEN_LEGEND`(`bootstrap/constants.ts`), 정확도 향상 모드(V3b-2e(2)를 흡수), `state.inactiveBranchRangesByFileId`(store가 대신함), `preprocess-presentation-controller.ts`(FileViewController로 합침)
+- `inactive` modifier와 "비활성 전처리 및 동작 흐리게 표시" 토글은 지우지 않고 §3.11.7로 되살린다
 
 #### 3.11.5 완료 기준
 
@@ -558,6 +558,18 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 - modifier 보강: `defaultLibrary`(intrinsic 호출·객체 메서드, 바인더 `calls`의 `intrinsic: true`), `readonly`(const, cbuffer 상수)
 - S7 매크로 인자 대체 해석: 빈 전개로 사라진 인자 자리의 이름을 호출 위치 스코프에서 이름으로만 찾는다
 - 색인에 프로파일별 비활성 범위 저장: 키워드 선택 상태에서도 첫 화면을 색인으로 즉시 그리려는 경우. 지금 재분석 비용으로는 필요 없다
+
+#### 3.11.7 비활성 구간 토큰 (S5 회귀 복원, 2026-11-25 추가)
+
+v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회색)를 얹어 보여줬다. 새 코어는 비활성 구간을 파싱하지 않아 이 기능이 사라졌다. 새 구조에서는 이름 짐작이 아니라 **그 구간을 켜는 프로파일의 해석 결과**로 되살린다.
+
+- 파일 뷰에 비활성 구간 토큰을 더한다. 활성 토큰과 같은 `SemanticToken`이고 modifier에 `inactive`가 붙는다. 비활성 범위 밖에는 절대 붙지 않는다
+- 출처(정확한 것부터)
+  1. **다른 프로파일의 해석**: 색인 행의 프로파일 마스크로, 현재 선택에는 없고 다른 단일 키워드 프로파일에는 있는 행 중 현재 비활성 범위 안의 것. 예: 키워드 없음에서 `#if defined(_NORMALMAP)` 안의 `inputData`는 `_NORMALMAP` 프로파일 행으로 칠한다. 패키지 파일은 런타임 분석 없이 바로 나온다
+  2. **이름 조회(대체)**: 1로 못 칠한 식별자는 현재 unit의 전역 심볼(함수, 매크로, 타입, 전역 변수, 구조체 필드 이름)을 이름으로 찾아 칠한다. 지역 변수·오버로드는 정하지 않는다(종류만). 워크스페이스 파일도 이 경로를 쓴다
+- 표시: "비활성 전처리 및 동작 흐리게 표시"는 `inactive` 토큰을 회색 계열로 칠하고(종류 구분은 채도·밝기로 남김), "비활성 브랜치 구간 흐리게 표시"는 지금처럼 줄 전체 불투명도를 낮춘다. 두 설정은 함께 또는 따로 쓸 수 있다
+- hover·정의 이동도 같은 출처 순서를 따른다(비활성 구간에서는 "이 블록을 켜는 키워드" 안내와 함께, §3.9 4) 소비 규칙)
+- 완료 기준: 키워드 없음 상태의 `LitForwardPass` 93·95행 `inputData`가 `inactive` 파라미터 색으로 칠해진다. 비활성 범위 밖 `inactive` 토큰 0개. 토글을 끄면 회색이 사라지고 켜면 돌아온다
 
 ---
 
@@ -918,10 +930,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - [x] ST1 코어 파일 뷰: `services/file-view.ts`(`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE` 하나, `fileViewFromUnits`·`fileViewFromIndexUnit`), `unit/package-units.ts`(`PackageUnits.unitsFor`: 색인 문맥대로 패키지 파일의 unit을 고르는 코드를 워커에서 코어로 옮김, 캐시 포함), 단위 테스트, `check:file-view`
         - 생성기는 역할 코드를 코어에서 가져오고, `.shader`의 비활성 범위를 모든 패스의 합으로 저장한다(전에는 빈 목록이라 런타임과 달랐다). `semanticTokensFromIndexUnit`·`IndexClient.semanticTokens`·`inactiveRanges`는 지웠다
         - `check:file-view`: 분석하는 패키지 파일 462개 모두에서 색인 뷰 = 런타임 기본 프로파일 뷰(토큰 73,484개, 비활성 범위 1,681개, 불일치 0, 13.6초). `--keywords _NORMALMAP`으로 돌리면 `LitForwardPass` 88~95행·97행이 불일치로 잡힌다(검사가 실패할 수 있음을 확인, 보고된 버그와 같은 줄)
-    - [ ] ST2 워커 `fileView` 메서드: 워크스페이스·패키지(호스트 패스·자기 패스·단독 문맥)가 한 unit 해석 경로(`unitsFor`)를 탄다. `semanticTokens`·`inactive`·`packageInactive`·`collectSemanticRows` 삭제
+    - [x] ST2 워커 `fileView` 메서드: 워크스페이스·패키지(호스트 패스·자기 패스·단독 문맥)가 한 unit 해석 경로(`unitsFor`)를 탄다. `semanticTokens`·`inactive`·`packageInactive`·`collectSemanticRows` 삭제
+      - 결과: 워커 `fileView(fileId, text?, keywords)`가 `PackageUnits.unitsFor`(패키지)·`allUnits`(워크스페이스) → `fileViewFromUnits`. 브리지의 비활성 범위·워크스페이스 토큰 함수는 `workerFileView`의 얇은 포장(ST3에서 삭제). 브라우저: LitForwardPass 키워드 없음 비활성 54줄·토큰 180, 워크스페이스 파일 22토큰, 오류 0
     - [ ] ST3 메인 `FileViewController`: `route()`, store, 요청 중복 제거, 버전·프로파일 가드, 한 번에 적용, `file-view-applied` 추적. provider는 store만 읽는다. 브리지의 토큰·비활성 함수, `preprocess-presentation-controller.ts`, 뷰어 범례(`SEMANTIC_TOKEN_LEGEND`) 삭제. 이 단계에서 S1(보고된 버그)이 고쳐진다
     - [ ] ST4 위치 질의 경로 통일: hover·정의·참조·completion이 `route()`를 쓴다. 프로파일 키 한 곳(`currentProfile()`)에 호스트 선택(S6)을 싣고 워커 요청에 전달한다
-    - [ ] ST5 효과 없는 흐리기 설정 삭제: `inactive` modifier·`*.inactive` 테마 규칙·"비활성 전처리 및 동작 흐리게 표시" 토글, 정확도 향상 모드(V3b-2e(2)). 흐리기는 "비활성 브랜치 구간 흐리게 표시" 하나만 남긴다
+    - [ ] ST5 비활성 구간 토큰 복원(§3.11.7): 파일 뷰에 비활성 구간 토큰(`inactive` modifier)을 싣는다. 출처 1 색인의 다른 프로파일 행(그 구간을 켜는 키워드 프로파일의 해석 결과), 출처 2 현재 unit의 전역 심볼 이름 조회(대체). "비활성 전처리 및 동작 흐리게 표시" 토글이 다시 동작한다. 정확도 향상 모드(V3b-2e(2))는 삭제
     - [ ] ST6 워크스페이스 진단도 파일 뷰에 싣는다: 진단 별도 요청과 캐시(`lastDiagnostics`) 삭제
     - [ ] ST7 마무리 점검(별도 커밋)과 §3.11.5 완료 기준 확인(브라우저 줄별 대조, 성능, 범례)
 - [ ] Phase 5 마무리 점검(리팩터링·정리·규약) — v2 삭제와 ST 뒤

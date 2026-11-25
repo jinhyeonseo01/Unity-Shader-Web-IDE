@@ -9,7 +9,8 @@
 
 import { IndexClient, type IndexLocation, type ProfileSelection } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
-import type { IndexUnitRows } from "../../../analysis-core/services/file-view";
+import type { FileView } from "../../../analysis-core/services/file-view";
+import type { SemanticToken } from "../../../analysis-core/services/semantic-tokens";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 
@@ -118,7 +119,8 @@ export async function indexSemanticTokens(fileId: string, legend: SemanticLegend
   try {
     const unit = await client.unit(fileId);
     if (!unit) return null;
-    return await encodeForLegend(unit, legend);
+    const { fileViewFromIndexUnit } = await import("../../../analysis-core/services/file-view");
+    return encodeForLegend(fileViewFromIndexUnit(fileId, unit).tokens, legend);
   } catch {
     return null;
   }
@@ -126,11 +128,9 @@ export async function indexSemanticTokens(fileId: string, legend: SemanticLegend
 
 type SemanticLegend = { tokenTypes: readonly string[]; tokenModifiers: readonly string[] };
 
-// Semantic tokens of index-shaped rows, delta-encoded against the viewer's
-// legend (`method` maps to `function`); null when there are none.
-async function encodeForLegend(unit: IndexUnitRows, legend: SemanticLegend): Promise<Uint32Array | null> {
-  const { fileViewFromIndexUnit } = await import("../../../analysis-core/services/file-view");
-  const tokens = fileViewFromIndexUnit("", { ...unit, inactive: [] }).tokens;
+// File view tokens delta-encoded against the viewer's legend (`method` maps
+// to `function`); null when there are none.
+function encodeForLegend(tokens: SemanticToken[], legend: SemanticLegend): Uint32Array | null {
   if (tokens.length === 0) return null;
   const declarationBit = 1 << Math.max(0, legend.tokenModifiers.indexOf("declaration"));
   const data: number[] = [];
@@ -380,15 +380,21 @@ export async function workspaceHover(fileId: string, text: string, line: number,
   return requestWorkspace("hover", fileId, text, line, col);
 }
 
+// File view of the selected keywords from the worker (plan §3.11): package
+// files in their index context, workspace files from the editor text.
+function workerFileView(fileId: string, text: string): Promise<FileView | null> {
+  return requestWorkspace<FileView>("fileView", fileId, text, 1, 1);
+}
+
 export async function workspaceInactiveRanges(fileId: string, text: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  return requestWorkspace("inactive", fileId, text, 1, 1);
+  return (await workerFileView(fileId, text))?.inactive ?? null;
 }
 
 /** Inactive ranges of a package file under the selected keywords (the index has the default profile only). */
 export async function packageInactiveRanges(fileId: string): Promise<Array<{ startLine: number; endLine: number }> | null> {
   if (!isIndexedPackageFile(fileId)) return null;
-  return requestWorkspace("packageInactive", fileId, "", 1, 1);
+  return (await workerFileView(fileId, ""))?.inactive ?? null;
 }
 
 /** Keywords declared by the file's units and the files declaring them (package or workspace file). */
@@ -425,21 +431,11 @@ export async function workspaceDiagnostics(fileId: string, text: string): Promis
   return result;
 }
 
-// Workspace semantic tokens: rows from the worker, projected like the index.
+// Workspace semantic tokens: the worker's file view, same projection as the index.
 export async function workspaceSemanticTokens(fileId: string, text: string, legend: SemanticLegend): Promise<Uint32Array | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  const rows = await requestWorkspace<Array<[number, number, number, string, number]>>("semanticTokens", fileId, text, 1, 1);
-  if (!rows || rows.length === 0) return null;
-  const refs: string[] = [];
-  const refIndex = new Map<string, number>();
-  const occurrences = rows.map(([line, col, length, id, role]) => {
-    if (!refIndex.has(id)) {
-      refIndex.set(id, refs.length);
-      refs.push(id);
-    }
-    return [line, col, length, refIndex.get(id)!, role] as [number, number, number, number, number];
-  });
-  return encodeForLegend({ refs, occurrences, macroOccurrences: [] }, legend);
+  const view = await workerFileView(fileId, text);
+  return view ? encodeForLegend(view.tokens, legend) : null;
 }
 
 export type CoreCompletion = { label: string; kind: string; detail: string };

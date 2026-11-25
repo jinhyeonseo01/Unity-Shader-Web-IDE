@@ -5,8 +5,10 @@
 //
 // Request:  { id, method, fileId, text?, line?, col?, workspace?, keywords? }
 //           Workspace files, at a position: "definition" | "references" | "hover" | "signature" | "completion".
-//           Workspace files, whole file: "inactive" | "outline" | "semanticTokens" | "diagnostics".
-//           Package files: "packageInactive" | "packageDefinition" | "packageHover".
+//           Workspace files, whole file: "outline" | "diagnostics".
+//           Any file, whole file: "fileView" (semantic tokens + inactive ranges of one
+//           profile, plan §3.11; a .shader merges every pass).
+//           Package files: "packageDefinition" | "packageHover".
 //           Any file: "keywordContext" (keywords declared by the file's units).
 //           `workspace` is the current [fileId, text] list of all workspace files, so that
 //           includes between workspace files resolve and edits invalidate dependents.
@@ -23,6 +25,8 @@ import { SourceFile } from "../../../analysis-core/text/source-file";
 import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
 import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderlab-outline";
 import { parseKeywordGroups } from "../../../analysis-core/profile/build-profile";
+import { PackageUnits, type PackageContext } from "../../../analysis-core/unit/package-units";
+import { fileViewFromUnits, type FileView } from "../../../analysis-core/services/file-view";
 
 const set4 = (n: number, letters: string) => letters.slice(0, n);
 
@@ -199,59 +203,41 @@ async function shaderOutline(fileId: string, text: string, keywords: string[]): 
 // The index holds the default profile only; for another keyword selection a
 // package file is re-analyzed in the same context the index used (its host
 // pass, its own passes, or standalone).
-type UnitContext = { kind: string; shader?: string; subShader?: number; pass?: number };
-const contextCache = new Map<string, Promise<UnitContext | null>>();
-function unitContextOf(fileId: string): Promise<UnitContext | null> {
+const contextCache = new Map<string, Promise<PackageContext | null>>();
+function unitContextOf(fileId: string): Promise<PackageContext | null> {
   if (!contextCache.has(fileId)) {
     contextCache.set(fileId, base()
       .then((root) => (root ? fetch(`${root}units/${unitKey(fileId)}.json`) : null))
       .then((r) => (r?.ok ? r.json() : null))
-      .then((u: { context?: UnitContext } | null) => u?.context ?? null)
+      .then((u: { context?: PackageContext } | null) => u?.context ?? null)
       .catch(() => null));
   }
   return contextCache.get(fileId)!;
 }
 
-const packageInactiveCache = new Map<string, Array<{ startLine: number; endLine: number }> | null>();
-// The unit a package file is analyzed in under a keyword set, the same
-// context the index used: its host pass, itself (standalone), or the pass of
-// `line` (a .shader with its own passes). Null for link-only files.
-async function packageUnitFor(fileId: string, keywords: string[], line: number): Promise<UnitServices | null> {
+// Units of a package file under a keyword set, in the context the index used
+// (shared with check:file-view). Null context: link-only or unknown file.
+const packageUnits = new PackageUnits(analyzer);
+async function packageUnitsFor(fileId: string, keywords: string[], line?: number): Promise<UnitServices[] | null> {
   const context = await unitContextOf(fileId);
   if (!context) return null;
   await loadPackageFiles();
-  if (context.kind === "host" && context.shader !== undefined) {
-    const pass = { subShader: context.subShader ?? 0, pass: context.pass ?? 0 };
-    return (await analyzer.analyze(context.shader, 1, { keywords, pass }))?.services ?? null;
-  }
-  if (context.kind === "standalone" || context.kind === "own-passes") {
-    return (await analyzer.analyze(fileId, line, { keywords }))?.services ?? null;
-  }
-  return null;
+  return packageUnits.unitsFor(fileId, context, keywords, line);
+}
+async function packageUnitFor(fileId: string, keywords: string[], line: number): Promise<UnitServices | null> {
+  return (await packageUnitsFor(fileId, keywords, line))?.[0] ?? null;
 }
 
-async function packageInactive(fileId: string, keywords: string[]): Promise<Array<{ startLine: number; endLine: number }> | null> {
-  const key = `${fileId}|${keywords.join(",")}`;
-  if (packageInactiveCache.has(key)) return packageInactiveCache.get(key)!;
-  const context = await unitContextOf(fileId);
-  if (!context) return null;
-  const rangesOf = (services: UnitServices | null) =>
-    (services?.unit.result.inactiveRanges.get(fileId) ?? []).map((r) => ({ startLine: r.startLine, endLine: r.endLine }));
-  let ranges: Array<{ startLine: number; endLine: number }> | null = null;
-  if (context.kind === "own-passes") {
-    // Each pass program is only in its own unit: the union is the file's view.
-    const text = await analyzer.sourceText(fileId);
-    if (text !== null) {
-      ranges = [];
-      for (const pass of shaderPasses(fileId, text)) ranges.push(...rangesOf(await packageUnitFor(fileId, keywords, pass.startLine)));
-    }
-  } else {
-    const services = await packageUnitFor(fileId, keywords, 1);
-    ranges = services ? rangesOf(services) : null;
+// File view (plan §3.11): one profile's semantic tokens and inactive ranges,
+// from every unit of the file. Package files: the units of their index
+// context. Workspace files: every pass of a .shader, else the file.
+async function fileView(req: Request, keywords: string[]): Promise<FileView | null> {
+  if (!req.fileId.startsWith("virtual:")) {
+    const units = await packageUnitsFor(req.fileId, keywords);
+    return units ? fileViewFromUnits(units, req.fileId) : null;
   }
-  if (packageInactiveCache.size > 64) packageInactiveCache.clear();
-  packageInactiveCache.set(key, ranges);
-  return ranges;
+  const units = await allUnits(req.fileId, req.text, req.line ?? 1, keywords);
+  return fileViewFromUnits(units.map((u) => u.services), req.fileId);
 }
 
 // Definition and hover in a package file under a keyword set (the index
@@ -278,13 +264,7 @@ async function keywordContext(req: Request, keywords: string[]): Promise<{ keywo
   if (req.fileId.startsWith("virtual:")) {
     units = (await allUnits(req.fileId, req.text, req.line ?? 1, keywords)).map((u) => u.services);
   } else {
-    const context = await unitContextOf(req.fileId);
-    const text = context?.kind === "own-passes" ? await analyzer.sourceText(req.fileId) : null;
-    const lines = text !== null ? shaderPasses(req.fileId, text).map((p) => p.startLine) : [1];
-    for (const line of lines) {
-      const services = await packageUnitFor(req.fileId, keywords, line);
-      if (services) units.push(services);
-    }
+    units = (await packageUnitsFor(req.fileId, keywords)) ?? [];
   }
   const names = new Set<string>();
   const sources = new Set<string>();
@@ -299,29 +279,9 @@ async function keywordContext(req: Request, keywords: string[]): Promise<{ keywo
   return { keywords: [...names].sort(), sourceFileIds: [...sources].sort() };
 }
 
-type SemanticRow = [number, number, number, string, number];
 type DiagnosticRow = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
 
 // Same projection as the index (semantic-tokens.ts): [line, col, length, symbolId, role]
-function collectSemanticRows(services: UnitServices, fileId: string, rows: SemanticRow[], seen: Set<string>): void {
-  const file = services.unit.result.files.get(fileId);
-  if (!file) return;
-  const tokens = services.unit.result.tokens;
-  for (const o of services.unit.bound.occurrences) {
-    const t = tokens[o.token];
-    if (t.fileId !== fileId || seen.has(`${t.start}`)) continue;
-    seen.add(`${t.start}`);
-    const p = file.positionOf(t.start);
-    rows.push([p.line, p.col, t.end - t.start, o.symbolId, o.role === "decl" ? 0 : 1]);
-  }
-  for (const o of services.unit.macros.occurrences) {
-    if (o.location.fileId !== fileId || !o.symbolId || seen.has(`${o.location.start}`)) continue;
-    seen.add(`${o.location.start}`);
-    const p = file.positionOf(o.location.start);
-    rows.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, o.role === "decl" ? 0 : 5]);
-  }
-}
-
 function collectDiagnostics(services: UnitServices, cg: boolean, fileId: string, out: DiagnosticRow[], seen: Set<string>): void {
   const file = services.unit.result.files.get(fileId);
   if (!file) return;
@@ -361,19 +321,13 @@ function collectDiagnostics(services: UnitServices, cg: boolean, fileId: string,
 async function handle(req: Request): Promise<unknown> {
   const line = req.line ?? 1;
   const keywords = [...new Set(req.keywords ?? [])].sort();
-  if (req.method === "packageInactive") return packageInactive(req.fileId, keywords);
+  if (req.method === "fileView") return fileView(req, keywords);
   if (req.method === "packageDefinition" || req.method === "packageHover") return packageQuery(req, keywords);
   if (req.method === "keywordContext") return keywordContext(req, keywords);
   if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
     return shaderOutline(req.fileId, req.text, keywords);
   }
   // Whole-file results: merged over every pass of a .shader.
-  if (req.method === "semanticTokens") {
-    const rows: SemanticRow[] = [];
-    const seen = new Set<string>();
-    for (const { services } of await allUnits(req.fileId, req.text, line, keywords)) collectSemanticRows(services, req.fileId, rows, seen);
-    return rows;
-  }
   if (req.method === "diagnostics") {
     const out: DiagnosticRow[] = [];
     const seen = new Set<string>();
@@ -478,9 +432,6 @@ async function handle(req: Request): Promise<unknown> {
     const out = new Map<string, OutlineRow>();
     collectTopLevel(services, req.fileId, out);
     return sortRows([...out.values()]);
-  }
-  if (req.method === "inactive") {
-    return (services.unit.result.inactiveRanges.get(req.fileId) ?? []).map((r) => ({ startLine: r.startLine, endLine: r.endLine }));
   }
   const offset = offsetOf(services, req.fileId, line, req.col ?? 1);
   if (offset === null) return null;
