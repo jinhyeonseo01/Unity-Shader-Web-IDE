@@ -979,7 +979,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-1 커밋 `c9854b3a` 시점)
+### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-2a 커밋 `99a2bc72` 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 기능 전환 완료. v2 삭제는 V1·V2·V3a·V3b-1·V4 완료, **V3b-2 남음**. 그 뒤 Phase 5 마무리 점검
@@ -993,6 +993,10 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   2. Phase 5 마무리 점검(리팩터링·정리·규약, 별도 커밋)
   3. Phase 7 남은 항목
   4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관 포함)
+- V3b-2b 착수 메모(상호작용 조정 계층, 약 2,000줄)
+  - 새 코어 호출은 두 곳에 있다: `strict-navigation-controller.ts`(정의·참조: `indexDefinition`·`indexReferences`·`workspaceDefinition`·`workspaceReferences`)와 `monaco-provider-registry.ts`(hover·completion·outline·semantic tokens)
+  - 지울 것: `progressive-interaction-controller.ts`(410줄), `interactive-request-executor.ts`(163줄), `interactive-progressive-session.ts`(206줄), `strict-navigation-controller.ts`의 v2 경로, `preprocess-analysis-controller.ts`의 `accuracyRouter`(항상 준비됨)와 `ensure*Ready`·`beginProgressiveInteractiveAccuracy` API
+  - 방법: Monaco provider가 위 새 코어 함수를 바로 부르게 하고(`monaco-registration-controller.ts`의 배선을 줄인다), 타입 검사를 따라 나머지를 지운다. 확인은 F12·Shift+F12·hover·completion(워크스페이스 파일 포함)
 - 작업 규칙과 주의
   - 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
   - 브라우저 확인 기준: `LitForwardPass` 비활성 54줄, F12 `OUTPUT_LIGHTMAP_UV` → `Lighting.hlsl:18`, hover, 참조, v2 요청 0건
