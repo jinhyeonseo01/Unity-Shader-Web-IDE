@@ -262,7 +262,6 @@ export function createPreprocessAnalysisController(
     state.highlightAnalysisPopupTitle = options?.popupTitle || deps.text(state, "loading.popup.preprocessAnalysisTitle");
     state.highlightAnalysisPopupDetail = options?.popupDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail");
     state.highlightAnalysisPopupVisible = false;
-    taskQueue.syncQueuedPreprocessTaskPopup();
     deps.setStatus(state, syncingStatus);
     deps.syncUi();
 
@@ -307,25 +306,14 @@ export function createPreprocessAnalysisController(
       state.highlightAnalysisPopupDetail = deps.text(state, "loading.popup.preprocessAnalysisDetail");
       state.highlightAnalysisBusy = false;
       deps.syncUi();
-      taskQueue.syncQueuedPreprocessTaskPopup();
       traceRuntime("highlight", "busy-ui-complete", {
         progressToken,
       });
     }
   }
 
-  // The v2 precise preparation (task queue, snapshot sync, accuracy router)
-  // is gone: no work is queued, and interactive requests go straight to the
-  // new core. These stand-ins keep the call sites until they are pruned.
-  const taskQueue = {
-    syncQueuedPreprocessTaskPopup(): void {},
-    cancelQueuedPreprocessTasks(
-      _match: (task: { kind: string; status: string; priority: number }) => boolean,
-      _options?: { reason?: string },
-    ): void {},
-    scheduleActiveFilePrecisePreparation(_priority: number): void {},
-    async requestPreciseAnalysisWarmupForFile(_fileId: string, _options?: unknown): Promise<void> {},
-  };
+  // The v2 precise preparation (task queue, snapshot sync) is gone; the
+  // interactive accuracy gate below always reports ready (new core only).
   const presentation = createPreprocessPresentationController(state, deps, {
     syncQueuedPreprocessTaskPopup: () => {},
   });
@@ -366,13 +354,6 @@ export function createPreprocessAnalysisController(
     state.semanticTokenCacheByFileId.clear();
     deps.refreshSemanticTokensForActiveModel(state);
   }
-
-  const preciseSync = {
-    refreshHighlightMacroContextCatalog,
-    syncHighlightAnalysisModeToWorker: applyAnalysisProfileChange,
-    syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
-    clearAutomaticStrictFollowupState(): void {},
-  };
 
   const readyDecision = (): InteractiveAccuracyDecision => ({
     proceed: true,
@@ -428,14 +409,6 @@ export function createPreprocessAnalysisController(
     state.backgroundPrecisePreparationEnabled = nextEnabled;
     if (options?.persist !== false) {
       persistBackgroundPrecisePreparationEnabled(nextEnabled);
-    }
-    if (!nextEnabled) {
-      taskQueue.cancelQueuedPreprocessTasks(
-        (task) => task.kind === "precise-preprocess" && task.status === "pending" && task.priority <= PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
-        { reason: "background-precise-preparation-disabled" },
-      );
-    } else {
-      taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
     }
     deps.syncUi();
     if (changed && options?.announce !== false) {
@@ -502,7 +475,7 @@ export function createPreprocessAnalysisController(
 
     try {
       await runWithBusyUi(async () => {
-        await preciseSync.syncHighlightAnalysisModeToWorker({
+        await applyAnalysisProfileChange({
           progressToken: state.highlightAnalysisProgressToken,
         });
       }, {
@@ -522,14 +495,6 @@ export function createPreprocessAnalysisController(
 
     if (options?.persist !== false) {
       persistPreciseBranchTrackingEnabled(nextEnabled);
-    }
-    if (!nextEnabled) {
-      taskQueue.cancelQueuedPreprocessTasks(
-        (task) => task.kind === "precise-preprocess" && task.status === "pending",
-        { reason: "precise-branch-tracking-disabled" },
-      );
-    } else {
-      taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
     }
     const nextEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
     if (previousEffective !== nextEffective) {
@@ -578,7 +543,7 @@ export function createPreprocessAnalysisController(
 
     try {
       await runWithBusyUi(async () => {
-        await preciseSync.syncExternalHighlightMacrosToWorker({
+        await applyAnalysisProfileChange({
           progressToken: state.highlightAnalysisProgressToken,
         });
       }, {
@@ -599,8 +564,6 @@ export function createPreprocessAnalysisController(
   }
 
   function resetTransientHighlightAnalysisState(): void {
-    taskQueue.cancelQueuedPreprocessTasks(() => true, { reason: "reset-transient-highlight-analysis-state" });
-    preciseSync.clearAutomaticStrictFollowupState();
     state.semanticTokenCacheByFileId.clear();
     state.inactiveBranchRangesByFileId.clear();
     presentation.resetVisibleCurrentFileState(state.documentState.currentFileId || "");
@@ -641,7 +604,6 @@ export function createPreprocessAnalysisController(
           }),
         ]);
         resetTransientHighlightAnalysisState();
-        taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_USER_VISIBLE);
       }, {
         popupMode: "immediate",
         trackProgress: state.preciseBranchTrackingEnabled,
@@ -684,7 +646,6 @@ export function createPreprocessAnalysisController(
       resetTransientHighlightAnalysisState();
       deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.cleared"));
       deps.syncUi();
-      taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
     } catch (error) {
       console.warn("[shader-viewer-v2] highlight cache clear failed", { error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.cache.clearFailed", {
@@ -720,14 +681,6 @@ export function createPreprocessAnalysisController(
     state.inactiveBranchRangesByFileId.delete(fileId);
     clearInteractiveOverlayStateForFile(state, fileId);
     markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
-    if (state.documentState.currentFileId === fileId && state.backgroundPrecisePreparationEnabled) {
-      void taskQueue.requestPreciseAnalysisWarmupForFile(fileId, {
-        priority,
-        force: true,
-      }).catch((error) => {
-        console.warn("[shader-viewer-v2] bridge precise preparation failed", { fileId, error });
-      });
-    }
   }
 
   async function applyAnalysisBridgeSettingsForFile(
@@ -786,7 +739,6 @@ export function createPreprocessAnalysisController(
     if (state.highlightAnalysisPopupVisible) {
       syncHighlightAnalysisLoadingPopup(state, deps);
     }
-    taskQueue.syncQueuedPreprocessTaskPopup();
   }
 
   function registerWorkerListeners(): void {
@@ -815,42 +767,12 @@ export function createPreprocessAnalysisController(
     presentation.clearVisiblePresentationForFile(fileId);
     await refreshAnalysisBridgeStateForFile(fileId);
     if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
-      void preciseSync.refreshHighlightMacroContextCatalog();
+      void refreshHighlightMacroContextCatalog();
     }
     await presentation.activateVisibleFile(fileId, {
       awaitDecorations: options?.awaitDecorations,
       refreshSemanticTokens: options?.awaitDecorations !== false,
     });
-    const shouldScheduleInitialStrictBackgroundWarmup =
-      options?.awaitDecorations !== false
-      && state.preciseBranchTrackingEnabled
-      && state.backgroundPrecisePreparationEnabled
-      && !state.initialStrictBackgroundWarmupScheduled;
-    if (shouldScheduleInitialStrictBackgroundWarmup) {
-      state.initialStrictBackgroundWarmupScheduled = true;
-      traceRuntime("highlight", "initial-active-file-strict-warmup-scheduled", {
-        fileId,
-        priority: PREPROCESS_TASK_PRIORITY_BACKGROUND,
-      });
-      void taskQueue.requestPreciseAnalysisWarmupForFile(fileId, {
-        priority: PREPROCESS_TASK_PRIORITY_BACKGROUND,
-        popupPolicy: "none",
-        demandCompleteness: "strict-complete",
-      }).catch((error) => {
-        console.warn("[shader-viewer-v2] initial strict background warmup failed", { fileId, error });
-      });
-    } else if (options?.awaitDecorations !== false) {
-      void taskQueue.requestPreciseAnalysisWarmupForFile(fileId, {
-        priority: PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
-        popupPolicy: "auto",
-        forceRecompute: true,
-      }).catch((error) => {
-        console.warn("[shader-viewer-v2] active-file precise recompute failed", { fileId, error });
-      });
-    } else {
-      taskQueue.scheduleActiveFilePrecisePreparation(PREPROCESS_TASK_PRIORITY_BACKGROUND);
-    }
-    taskQueue.syncQueuedPreprocessTaskPopup();
   }
 
   function handleDocumentUpdated(fileId: string): void {
@@ -883,20 +805,15 @@ export function createPreprocessAnalysisController(
         });
       });
     }
-    if (state.preciseBranchTrackingEnabled && state.backgroundPrecisePreparationEnabled && currentFileId === fileId) {
-      void taskQueue.requestPreciseAnalysisWarmupForFile(fileId).catch((error) => {
-        console.warn("[shader-viewer-v2] background precise preparation failed", { fileId, error });
-      });
-    }
     if (state.highlightSettingsPopoverOpen && currentFileId === fileId) {
-      void preciseSync.refreshHighlightMacroContextCatalog();
+      void refreshHighlightMacroContextCatalog();
     }
   }
 
   return {
     runWithBusyUi,
     registerWorkerListeners,
-    refreshHighlightMacroContextCatalog: preciseSync.refreshHighlightMacroContextCatalog,
+    refreshHighlightMacroContextCatalog: refreshHighlightMacroContextCatalog,
     handleActiveFileChanged,
     handleDocumentUpdated,
     beginProgressiveInteractiveAccuracy: accuracyRouter.beginProgressiveInteractiveAccuracy,
@@ -907,8 +824,8 @@ export function createPreprocessAnalysisController(
     detachVisiblePresentationOwner: presentation.detachVisiblePresentationOwner,
     refreshInactiveRangesForActiveFile: presentation.refreshInactiveRangesForActiveFile,
     awaitVisibleSemanticTokensForCurrentFile: presentation.awaitVisibleSemanticTokensForCurrentFile,
-    syncHighlightAnalysisModeToWorker: preciseSync.syncHighlightAnalysisModeToWorker,
-    syncExternalHighlightMacrosToWorker: preciseSync.syncExternalHighlightMacrosToWorker,
+    syncHighlightAnalysisModeToWorker: applyAnalysisProfileChange,
+    syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
     applyInactiveSemanticDimmingSetting,
     applyBackgroundPrecisePreparationSetting,
     applyInactiveBranchRangeDimmingSetting,
