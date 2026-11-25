@@ -71,3 +71,22 @@ test("namespaces and struct methods (HLSL 2021); recovery keeps going", () => {
   assert.equal(last.declarators[0].name, "ok"); // the declaration after the error survives
   assert.ok(ast.errors.length >= 1);
 });
+
+test("anonymous struct members of a cbuffer (UnityInstancing.hlsl per-draw buffers)", () => {
+  const ast = parse([
+    "cbuffer PerDraw0 { struct { float4x4 a; float4x4 b; } arr0[2]; };",
+    "cbuffer PerDraw1 { struct { } arr1[2]; };",
+    "struct After { float x; };",
+  ].join("\n"));
+  assert.equal(ast.errors.length, 0);
+  assert.deepEqual(ast.decls.map((d) => d.kind), ["CBufferDecl", "CBufferDecl", "StructDecl"]);
+  const member = (ast.decls[0] as any).members[0];
+  assert.equal(member.kind, "StructDecl");
+  assert.deepEqual([member.name, member.trailing[0].name, member.fields.map((f: any) => f.declarators[0].name)], [null, "arr0", ["a", "b"]]);
+});
+
+test("recovery stops before the closing brace of the enclosing block", () => {
+  const ast = parse("cbuffer B { float a = ; float b; };\nfloat4 F() { float x = 1 }\nstruct After { float y; };\n");
+  assert.deepEqual((ast.decls[0] as any).members.map((m: any) => m.declarators[0].name), ["a", "b"]); // `b` after the broken initializer survives
+  assert.deepEqual(ast.decls.map((d) => d.kind), ["CBufferDecl", "FunctionDecl", "StructDecl"]); // F's `}` still closes F
+});

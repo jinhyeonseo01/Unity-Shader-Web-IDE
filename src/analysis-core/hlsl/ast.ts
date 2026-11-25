@@ -22,7 +22,7 @@ export type Declarator = Span & {
 
 export type VarDecl = Span & { kind: "VarDecl"; modifiers: string[]; type: TypeRef; declarators: Declarator[] };
 export type StructDecl = Span & { kind: "StructDecl"; name: string | null; nameToken: number | null; fields: VarDecl[]; methods: FunctionDecl[]; trailing: Declarator[] };
-export type CBufferDecl = Span & { kind: "CBufferDecl"; keyword: "cbuffer" | "tbuffer"; name: string; nameToken: number; register: string | null; members: VarDecl[] };
+export type CBufferDecl = Span & { kind: "CBufferDecl"; keyword: "cbuffer" | "tbuffer"; name: string; nameToken: number; register: string | null; members: Array<VarDecl | StructDecl> };
 export type TypedefDecl = Span & { kind: "TypedefDecl"; type: TypeRef; name: string; nameToken: number };
 export type Param = Span & { modifiers: string[]; type: TypeRef; name: string | null; nameToken: number | null; semantic: string | null; init: Expr | null; arrayDims: Array<Expr | null> };
 export type FunctionDecl = Span & {

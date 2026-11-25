@@ -24,7 +24,10 @@
 // their last element (`encodeProfileMask`, index-client/chunk.ts).
 // Inactive ranges are those of bit 0 (a .shader: of all its passes), sorted.
 //
-//   node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs [--out <dir>]
+//   node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs [--out <dir>] [--parse-errors]
+//
+// `--parse-errors` lists where package analyses fail to parse (one line per
+// place of the first error); otherwise only their count is printed.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -50,6 +53,7 @@ const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY
 const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipelines.universal").version;
 let outDir = path.join(repoRoot, "book", "public", "generated", "v5", `urp-${urpVersion}`);
 for (let i = 2; i < process.argv.length; i += 1) if (process.argv[i] === "--out") outDir = path.resolve(process.argv[++i]);
+const listParseErrors = process.argv.includes("--parse-errors");
 
 const DIRS = PACKAGE_SOURCE_DIRS;
 const SHADER_RE = /\.(hlsl|hlsli|cginc|shader|compute)$/i;
@@ -208,18 +212,36 @@ const profileKeywords = [...keywordInfo.keys()].filter((k) => !keywordInfo.get(k
 const profileBit = new Map(profileKeywords.map((k, i) => [k, i + 1]));
 let analyzedUnits = 0;
 let profileAnalyses = 0;
+// Parse errors per analysis. Package code compiles in Unity, so an error is a
+// gap of the analysis: a parser or preprocessor gap, or a standalone file
+// analyzed without the includes that define its types and macros. One gap can
+// shift every later declaration of the unit (a workspace file including it
+// loses its own symbols), so the count is printed on every build (plan §3.13).
+// Grouped by the first error's place: one place is one gap.
+const parseErrors = new Map(); // "message at file:line" -> analysis labels
+const analyzeUnit = (result, label) => {
+  const services = UnitServices.analyze(result);
+  const errors = services.unit.ast.errors;
+  if (errors.length > 0) {
+    const t = result.tokens[errors[0].token];
+    const p = t ? result.files.get(t.fileId)?.positionOf(t.start) : null;
+    const key = `${errors[0].message} at ${t?.fileId ?? "?"}:${p?.line ?? "?"}`;
+    parseErrors.set(key, [...(parseErrors.get(key) ?? []), label]);
+  }
+  return services;
+};
 for (const p of passList) {
   const files = filesByUnit.get(p.key);
   if (!files) continue;
   const analyzeWith = (keywords) => preprocessUnityPass({ file: load(p.shaderFileId), structure: p.structure, subShaderIndex: p.host.subShaderIndex, passIndex: p.host.passIndex, platform: "d3d", stage: "fragment", keywords, resolveInclude, loadFile: load });
   const unit = analyzeWith([]);
-  const services = UnitServices.analyze(unit.result);
+  const services = analyzeUnit(unit.result, `${p.key} []`);
   analyzedUnits += 1;
   const toggles = [...unit.facts.declaredKeywords].filter((k) => !unit.facts.dynamicKeywords.has(k) && profileBit.has(k)).sort();
   const toggleBits = new Set(toggles.map((k) => profileBit.get(k)));
   for (const fileId of files) accumulate(fileId, services, 0, toggleBits);
   for (const keyword of toggles) {
-    const variant = UnitServices.analyze(analyzeWith([keyword]).result);
+    const variant = analyzeUnit(analyzeWith([keyword]).result, `${p.key} [${keyword}]`);
     profileAnalyses += 1;
     for (const fileId of files) accumulate(fileId, variant, profileBit.get(keyword));
   }
@@ -239,9 +261,9 @@ for (const fileId of fileIds) {
   const toggles = [...new Set(parseKeywordGroups(result.pragmas)
     .filter((g) => !g.directive.startsWith("dynamic_branch"))
     .flatMap((g) => g.options.filter((o) => o !== "_" && profileBit.has(o))))].sort();
-  accumulate(fileId, UnitServices.analyze(result), 0, new Set(toggles.map((k) => profileBit.get(k))));
+  accumulate(fileId, analyzeUnit(result, `${fileId} []`), 0, new Set(toggles.map((k) => profileBit.get(k))));
   for (const keyword of toggles) {
-    accumulate(fileId, UnitServices.analyze(analyzeWith([keyword])), profileBit.get(keyword));
+    accumulate(fileId, analyzeUnit(analyzeWith([keyword]), `${fileId} [${keyword}]`), profileBit.get(keyword));
     profileAnalyses += 1;
   }
 }
@@ -386,6 +408,11 @@ write("manifest.json", {
 
 const totalBytes = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? totalBytes(path.join(dir, e.name)) : fs.statSync(path.join(dir, e.name)).size), 0);
 const fileCount = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? fileCount(path.join(dir, e.name)) : 1), 0);
+if (parseErrors.size > 0) {
+  const total = [...parseErrors.values()].reduce((n, labels) => n + labels.length, 0);
+  const shown = listParseErrors ? [...parseErrors].map(([place, labels]) => `  ${place} (${labels.length} analyses, e.g. ${labels[0]})\n`).join("") : "";
+  process.stderr.write(`[build-index] warning: parse errors in ${total} analyses, ${parseErrors.size} places${listParseErrors ? ":" : " (--parse-errors lists them)"}\n${shown}`);
+}
 process.stdout.write(`[build-index] files=${fileIds.length} passUnits=${passList.length} analyzedUnits=${analyzedUnits} profiles=${profileKeywords.length + 1} profileAnalyses=${profileAnalyses} variantRows=${variantRows} symbols=${manifestFiles.reduce((n, f) => n + f.symbols, 0)} occurrences=${manifestFiles.reduce((n, f) => n + f.occurrences, 0)} xrefSymbols=${xref.size} outFiles=${fileCount(outDir)} bytes=${totalBytes(outDir)} (${Date.now() - started}ms) -> ${path.relative(repoRoot, outDir)}\n`);
 
 // The IDE reads /generated/v5/current.json to find the active index (default output only).

@@ -62,15 +62,23 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
   };
 
   // Skip to after the next `;` (or before `}`) at nesting depth 0.
+  // Skips to the end of the broken declaration or statement. With
+  // `stopAtBrace` it stops before a `}` that closes the enclosing block and
+  // leaves it to that block's parser: consuming it here would end the wrong
+  // block and shift every later declaration into it.
   const recover = (stopAtBrace = true) => {
     let depth = 0;
     const startPos = pos;
+    let atClosingBrace = false;
     while (!eof()) {
       const t = tokens[pos].text;
       if (t === "{" || t === "(" || t === "[") depth += 1;
       else if (t === ")" || t === "]") depth = Math.max(0, depth - 1);
       else if (t === "}") {
-        if (depth === 0 && stopAtBrace) break;
+        if (depth === 0 && stopAtBrace) {
+          atClosingBrace = true;
+          break;
+        }
         depth -= 1;
         if (depth === 0) {
           pos += 1;
@@ -83,7 +91,7 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
       pos += 1;
     }
     skipped += Math.max(1, pos - startPos);
-    if (pos === startPos && !eof()) pos += 1;
+    if (pos === startPos && !eof() && !atClosingBrace) pos += 1;
   };
 
   const skipAttributes = () => {
@@ -322,9 +330,17 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
     expect("{");
     while (!eof() && !at("}")) {
       const before = pos;
-      const member = parseVarDecl(pos, parseModifiers());
+      const modifiers = parseModifiers();
+      // `struct { ... } name[N];` members (UnityInstancing.hlsl's per-draw
+      // buffers under INSTANCING_ON)
+      if (at("struct") && (at("{", 1) || at("{", 2))) {
+        decl.members.push(parseStruct(pos));
+        continue;
+      }
+      const errorsBefore = errors.length;
+      const member = parseVarDecl(pos, modifiers);
       if (member) decl.members.push(member);
-      else recover();
+      else if (errors.length > errorsBefore) recover();
       if (pos === before) pos += 1;
     }
     expect("}");

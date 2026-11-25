@@ -713,6 +713,61 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 - 다른 매크로 전개 결과 안에서 버려진 인자(중첩 매크로)는 원본 위치가 호출 파일에 없으므로 표시하지 않는다.
 - 조건 안의 산술식(`#if FOO > 1`)에 쓰인 정의 없는 이름도 N2와 같이 처리한다. 컴파일러 기본 정의(`SHADER_API_*`, `UNITY_VERSION` 등) 가운데 패키지에 `#define`이 없는 이름은 흰색으로 남는다. 필요하면 플랫폼 기본 정의 목록을 키워드 심볼처럼 추가한다.
 
+### 3.13 분석 파싱 결함 (2026-11-26 추가)
+
+#### 3.13.1 발견 경위
+
+사용자 보고(2026-11-26): 워크스페이스에서 템플릿 0번(.hlsl, Core·Lighting include)으로 만든 파일에서 문제가 났다.
+- 선언한 struct, 그 struct를 쓰는 파라미터, 필드에 하이라이트가 없었다.
+- `surface.` 필드 자동완성이 나오지 않았다.
+- 24행 `}`에만 `CORE_PARSE expected '}'` 경고가 떴다.
+
+#### 3.13.2 원인
+
+- **조건**: standalone .hlsl은 `SHADER_TARGET 45`로 분석되고, 선택한 키워드를 모두 정의한다. 기본 매크로 프리셋에 `INSTANCING_ON`이 있으므로 `UnityInstancing.hlsl`이 인스턴싱 경로를 켠다.
+- **확장 결과**: 그 경로가 cbuffer 안에 익명 struct 멤버를 펼친다.
+  ```hlsl
+  cbuffer UnityInstancing_PerDraw0 { struct { float4x4 unity_ObjectToWorldArray; ... } unity_Builtins0Array[2]; };
+  ```
+- **파서 동작**: `parseCBuffer`는 멤버가 null이면 `recover()`를 부른다.
+  1. `parseVarDecl`은 익명 struct를 정상으로 다 읽고도 null을 돌려준다.
+  2. 그래서 오류가 없는데도 `recover()`가 실행된다.
+  3. `recover()`는 `}` 앞에서 멈췄을 때 진전이 없으면 그 `}`를 삼킨다. 그 결과 cbuffer가 닫히지 않는다.
+  4. unit의 나머지 선언(사용자 파일 포함)이 모두 cbuffer 멤버로 읽혔다.
+- **측정**: 템플릿 파일의 파싱 오류가 606개였고, 파일 뷰 토큰은 37개에서 1개로 줄었다.
+- **같은 원인의 다른 경우**:
+  - `#pragma target` 3.5 이상이고 `multi_compile_instancing`이 있는 패스도 `INSTANCING_ON`에서 같다. 예: Lit.shader GBuffer 패스
+  - 패키지 색인에서는 `INSTANCING_ON` 프로파일 분석 29개가 깨져 있었다
+  - 런타임과 색인이 같은 파서를 쓰므로 `check:file-view`는 이를 잡지 못했다
+
+#### 3.13.3 수정 (PA0)
+
+- **파서**: cbuffer 멤버 자리의 `struct { ... } name;`를 `StructDecl`로 받는다(`CBufferDecl.members: Array<VarDecl | StructDecl>`). 멤버 파싱이 null을 돌려줄 때는 오류가 기록된 경우에만 `recover()`를 부른다.
+- **`recover()`**: 감싸는 블록의 `}`에서 멈추면 그 `}`를 남긴다. 블록을 닫는 일은 그 블록의 파서가 한다.
+- **바인더**: 익명 struct의 필드는 첫 선언자 이름으로 묶는다(`fileId#field:unity_Builtins0Array.unity_ObjectToWorldArray`).
+  - 선언자의 타입은 그 struct다. 따라서 `unity_Builtins0Array[i].unity_ObjectToWorldArray`가 해석된다.
+  - struct 뒤 선언자의 배열 차원도 타입에 넣는다.
+- **생성기**: 분석마다 파싱 오류를 첫 오류 위치별로 모은다. 빌드마다 개수를 경고로 출력하고, `--parse-errors`로 위치 목록을 출력한다.
+- **결과**:
+  - 템플릿 파일: 오류 606 → 0, 토큰 1 → 37. 브라우저에서 하이라이트, `surface.` 필드 자동완성, 진단 0을 확인했다
+  - 패키지 전체: 파싱 오류가 있는 분석이 456개(45곳)에서 429개(44곳)로 줄었다
+
+#### 3.13.4 남은 파싱 오류 (2026-11-26 측정, 429개 분석, 44곳)
+
+package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 분석 쪽 빈틈이다. 한 곳의 오류가 뒤의 선언을 밀어낼 수 있으므로(§3.13.2) 차례로 줄인다.
+
+| ID | 종류 | 대표 위치 | 영향 분석 수 | 방향 |
+|---|---|---|---|---|
+| PA1 | include 해석: 패키지 패스 unit이 Unity 내장 CGIncludes를 찾지 못한다 | `ParticlesInstancing.hlsl:50`이 include하는 `ShaderApiReflectionSupport.hlsl`(내장 CGIncludes에만 있다)이 해석되지 않는다. 그래서 75행 `UNITY_EXPORT_REFLECTION void ...`가 깨진다 | 289(파티클 셰이더 전 프로파일) | Unity처럼 include 경로 끝에 내장 CGIncludes 루트를 둔다. 워크스페이스 해석기의 대체 경로와 맞춘다 |
+| PA2 | 파서: 네임스페이스로 한정된 타입의 지역 선언 | `SurfaceCache/Common.hlsl:144` `SphericalHarmonics::ScalarL2 output;`, `PathTracingCommon.hlsl:191` `UnifiedRT::HitGeomAttributes`, `TraceRayPathTracing.hlsl:11` 등 | 약 33 | 문장 안에서 `A::B` 다음에 이름이 오면 선언으로 본다. 네임스페이스 안 struct를 한정 이름으로도 타입 이름에 등록한다 |
+| PA3 | 전처리기: `##`와 매크로 인자 | `GBufferOutput.hlsl:11` `SV_Target##idx`에 `GBUFFER_IDX_AFTER(idx)`가 인자로 들어간다 | 63 | FXC/DXC 전처리기의 실제 결과를 확인해 맞춘다. 표준 C는 `##` 피연산자 인자를 펼치지 않는다 |
+| PA4 | 렉서: 파일 앞 BOM | `Vrs/Shaders/Vrs*.hlsl:1` | 6 | 소스를 읽을 때 BOM(U+FEFF)을 건너뛴다 |
+| PA5 | 문맥 부족: 패키지 .shader의 CG 패스 | `FallbackShader.shader:18` 등 3개 셰이더 | 5 | 내장 CGIncludes 문맥을 확인한다(PA1 뒤에 다시 측정) |
+| PA6 | 문맥 부족: include 없이 쓰는 standalone 파일 | `*.cs.hlsl:9`(`CBUFFER_START`), `GlobalSamplers.hlsl:7`(`SAMPLER`), `CommonLighting.hlsl:21`(`real3`), `Stp.hlsl:988`, `ThreadingSM6Impl.hlsl:154` 등 | 1~2씩 | 파일마다 PA1~PA4 뒤에 다시 측정한다. 실제로 문맥이 없는 경우는 파서 결함이 아니므로 목록으로 남기고 오류 진단을 숨기지 않는다 |
+
+- **목표**: PA1~PA4를 고친 뒤 패스 unit(.shader 패스)의 파싱 오류 0. 그다음 생성기가 패스 unit의 오류를 실패로 처리하게 해 회귀를 막는다.
+- **검증**: `build:index --parse-errors`, `check:file-view` 기본·`--profiles`, `test:core`에 위치별 단위 테스트, 고정 기준선
+
 ---
 
 ## 4. 제거 대상
@@ -831,6 +886,10 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 ### 우선 작업 NC. 컴파일되지 않는 코드 표시와 우클릭 정리 (2~3일, §3.12) — 대기
 - 순서: NC0 우클릭 처리 정리 → NC1 꺼진 매크로(`disabled`) → NC2 버려진 매크로 인자(`inactiveSpans`) → NC3 마무리 점검. 단계마다 커밋한다
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
+
+### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0 완료, PA1~PA6 대기
+- PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
+- 남은 순서: PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5·PA6 다시 측정. NC 다음, Phase 7보다 먼저 한다
 
 ### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일 페이지 완료, 새 경로·301·`?file=` 제거·sitemap 분할·심볼 페이지 보강 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
@@ -1218,6 +1277,21 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 성능 확인
   - 쓰이지 않는 코드·이름 정리
 
+### 우선 작업 PA: 분석 파싱 결함 (2026-11-26 추가, §3.13)
+단계마다 커밋 하나씩 한다. 단계마다 다음을 확인한다.
+- `build:index --parse-errors`(위치·분석 수 감소)
+- `test:core`, `check:file-view`(기본, `--profiles`), `check:index`
+
+- [x] PA0 익명 struct cbuffer 멤버, 오류 복구가 감싸는 블록의 `}`를 남김, 익명 struct 필드 해석, 생성기 파싱 오류 보고(`--parse-errors`)
+  - 템플릿 0번 .hlsl(`INSTANCING_ON`): 오류 606 → 0, 토큰 1 → 37. 브라우저에서 struct·파라미터·필드 하이라이트, `surface.` 필드 자동완성, 진단 0 확인
+  - 패키지: 파싱 오류가 있는 분석 456개(45곳) → 429개(44곳)
+  - `test:core` 57/57, `check:file-view --profiles` 6,637건 불일치 0, `check:index` 결정성, `check:oracle`, `check:runtime`, `astro check` 0 errors
+- [ ] PA1 패키지 패스 unit의 include 해석에 내장 CGIncludes 루트 추가(`ShaderApiReflectionSupport.hlsl`, 289개 분석)
+- [ ] PA2 네임스페이스로 한정된 타입의 지역 선언(`SphericalHarmonics::ScalarL2 x;`, 약 33개 분석)
+- [ ] PA3 `##`와 매크로 인자(`GBufferOutput.hlsl:11`, 63개 분석): FXC/DXC 결과 확인 후 맞춤
+- [ ] PA4 BOM 건너뛰기(`Vrs*.hlsl`)
+- [ ] PA5·PA6 다시 측정하고 문맥 부족 목록 확정. 패스 unit의 오류가 0이 되면 생성기가 패스 unit 오류를 실패로 처리
+
 ### Phase 7. 검색 노출
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
 - [x] 심볼 페이지 데이터(`src/lib/symbol-pages.mjs`의 `buildSymbolPages`) — `dac16ab8`. v5 출력(search 행·manifest·xref)만 읽어 이름당 한 페이지: 정의마다 시그니처·파일·줄·파일 페이지 경로, 사용 횟수·사용 파일 수. thin 페이지 제외(함수·struct·매크로만, include guard 제외, 사용처 1개 이상). 현재 2,201개(함수 1,115·매크로 941·struct 149), 62ms. 배포 파일 2,622 + 2,201 ≈ 4,800으로 Cloudflare 한도(20,000) 안
@@ -1314,7 +1388,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-26 갱신, 우선 작업 NC 추가 시점)
+### 다음 작업 (인수인계, 2026-11-26 갱신, 우선 작업 PA0 완료 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 완료. 기능 전환, v2 삭제(V1~V4, V3c), 시맨틱 토큰 재설계(ST0~ST7), 마무리 점검
@@ -1326,8 +1400,9 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. B5·D1이 남았다
 - 다음 순서
   1. 우선 작업 NC(§3.12, §9 "우선 작업 NC"): NC0 우클릭 → NC1 꺼진 매크로 → NC2 버려진 매크로 인자 → NC3 마무리 점검
-  2. Phase 7 남은 항목
-  3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
+  2. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
+  3. Phase 7 남은 항목
+  4. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
 - NC 착수 메모
   - 꺼진 매크로
     - 바인더는 정의 없는 조건 사용을 이미 기록한다(`bind/binder.ts:469`, `symbolId: null`)

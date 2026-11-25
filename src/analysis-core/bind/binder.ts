@@ -14,6 +14,9 @@ import type { Block, Decl, Expr, FunctionDecl, Stmt, TranslationUnitAst, TypeRef
 import { T, OBJECT_TYPE_RE, commonType, conversionCost, isNumeric, parseNumericTypeName, withBase, type Type } from "../types/type";
 import { intrinsicReturnType, methodReturnType, objectIndexType, swizzleType } from "../types/builtins";
 
+// Type name of `struct { ... } name;` declarators (hover shows it).
+const ANONYMOUS_STRUCT = "struct { ... }";
+
 export type SymbolKind = "function" | "variable" | "parameter" | "field" | "struct" | "cbuffer" | "typedef";
 
 export type BoundSymbol = {
@@ -104,8 +107,10 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
   };
 
   // ---- types ----
-  const typeOfRef = (ref: TypeRef, arrayDims: Array<Expr | null> = []): Type => {
-    let type = resolveTypeName(ref);
+  const typeOfRef = (ref: TypeRef, arrayDims: Array<Expr | null> = []): Type => typeOfDims(resolveTypeName(ref), arrayDims);
+
+  const typeOfDims = (elem: Type, arrayDims: Array<Expr | null>): Type => {
+    let type = elem;
     for (let i = arrayDims.length - 1; i >= 0; i -= 1) {
       const dim = arrayDims[i];
       const size = dim && dim.kind === "Literal" ? Number.parseInt(dim.text, 10) : null;
@@ -393,20 +398,35 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
         return;
       case "StructDecl": {
         let struct: BoundSymbol | null = null;
+        let container: string | null = null;
+        let type: Type = T.unknown;
         if (decl.name !== null && decl.nameToken !== null) {
           struct = declare("struct", decl.name, decl.nameToken, null, decl.name, T.unknown);
           struct.type = T.struct(decl.name, struct.id);
+          container = struct.id;
+          type = struct.type;
+        } else if (decl.trailing.length > 0) {
+          // Anonymous `struct { ... } name;`: no struct symbol, but its fields
+          // belong to the declared variable's type, so `name.field` resolves.
+          // The container is named after the first declarator.
+          const first = decl.trailing[0];
+          container = `${tokenLocation(tokens[first.nameToken]).fileId}#struct:${first.name}`;
+          type = T.struct(ANONYMOUS_STRUCT, container);
         }
         for (const field of decl.fields) {
-          for (const d of field.declarators) declare("field", d.name, d.nameToken, struct?.id ?? null, field.type.name, typeOfRef(field.type, d.arrayDims));
+          for (const d of field.declarators) declare("field", d.name, d.nameToken, container, field.type.name, typeOfRef(field.type, d.arrayDims));
         }
-        decl.methods.forEach((m) => bindFunction(m, struct?.id ?? null));
-        for (const d of decl.trailing) declare("variable", d.name, d.nameToken, null, decl.name, struct?.type ?? T.unknown);
+        decl.methods.forEach((m) => bindFunction(m, container));
+        for (const d of decl.trailing) {
+          d.arrayDims.forEach((e) => bindExpr(e));
+          declare("variable", d.name, d.nameToken, null, decl.name ?? ANONYMOUS_STRUCT, typeOfDims(type, d.arrayDims));
+        }
         return;
       }
       case "CBufferDecl":
         declare("cbuffer", decl.name, decl.nameToken, null, null, T.unknown);
-        decl.members.forEach((m) => bindVarDecl(m, "variable", null)); // cbuffer members live in the global scope
+        // cbuffer members live in the global scope
+        decl.members.forEach((m) => (m.kind === "VarDecl" ? bindVarDecl(m, "variable", null) : bindDecl(m)));
         return;
       case "TypedefDecl":
         declare("typedef", decl.name, decl.nameToken, null, decl.type.name, typeOfRef(decl.type));

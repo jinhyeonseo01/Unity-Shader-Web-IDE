@@ -134,3 +134,23 @@ test("keyword profile per analysis: declared keywords only, and an explicit pass
   assert.ok(second!.services.unit.bound.symbols.size > 0);
   assert.ok([...second!.services.unit.bound.symbols.values()].some((sym) => sym.name === "second"));
 });
+
+test("standalone .hlsl under INSTANCING_ON: the instancing cbuffers parse, the file's own code stays declared", async () => {
+  const analyzer = new WorkspaceAnalyzer({ fetchSource, exists: packageFileExists });
+  const text = [
+    '#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"',
+    "struct HelperSurface { float3 positionWS; };",
+    "float3 Use(HelperSurface surface) { return surface.positionWS; }",
+    "float4x4 M() { return unity_Builtins0Array[0].unity_ObjectToWorldArray; }",
+    "",
+  ].join("\n");
+  analyzer.setDocument("virtual:Assets/Helper.hlsl", text);
+  const a = await analyzer.analyze("virtual:Assets/Helper.hlsl", 1, { keywords: ["INSTANCING_ON"] });
+  const s = a!.services;
+  assert.equal(s.unit.ast.errors.length, 0);
+  const lines = text.split("\n");
+  const offset = (line: number, word: string) => lines.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0) + lines[line - 1].lastIndexOf(word) + 1;
+  const where = (loc: { fileId: string; start: number }) => loc.fileId;
+  assert.deepEqual(s.definition("virtual:Assets/Helper.hlsl", offset(3, "positionWS")).map(where), ["virtual:Assets/Helper.hlsl"]);
+  assert.deepEqual(s.definition("virtual:Assets/Helper.hlsl", offset(4, "unity_ObjectToWorldArray")).map(where), ["<CORE>/ShaderLibrary/UnityInstancing.hlsl"]);
+});
