@@ -819,6 +819,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
       - `lit-lightmapped`: F12·hover 모두 `Lighting.hlsl:13`(`LIGHTMAP_ON` 분기, 새 코어)
     - 참조 찾기는 색인 그대로다(파일 전체 교차 참조라 프로파일별 색인이 필요하다. 다중 프로파일 항목과 함께 다룬다)
 - [ ] 프로파일 여러 개(단독 토글) 분석과 `profileMask` 병합(Phase 4에서 넘어옴)
+  - 측정(2026-11-25): 분석 단위 299개, 단독 토글 1,905개(단위당 최대 61), 서로 다른 키워드 180개, 분석 1회 약 37ms. 전부 분석하면 약 70초가 늘어 생성 5분 예산 안이다. 키워드가 180개라 마스크는 32비트 정수가 아니라 비트 문자열이 필요하다
+- [ ] 키워드 목록·프리셋 점검과 구조 개선(2026-11-25 요청)
+  - 목록 범위: 유니티 설정에 필요한 키워드가 전부 있는지 확인한다. 기준은 패키지의 `#pragma multi_compile*`·`shader_feature*`가 선언한 키워드다. 목록에만 있고 선언되지 않은 이름(플랫폼 define `SHADER_API_*`·`UNITY_REVERSED_Z` 등)은 키워드와 구분한다
+  - 프리셋 묶음: 각 프리셋이 대상 셰이더·Pass의 키워드 그룹과 맞는지 확인한다. 한 그룹에서 선택지를 둘 이상 켜면 안 된다(그룹당 하나, §3.9 V3). 대상 Pass가 선언하지 않는 키워드도 찾는다
+  - 리팩터링: 키워드 선택과 프리셋 적용 로직(`highlight-macro-controls.ts`, `highlight-preprocess-ui-macros.ts`, `settings-highlight.ts`, `highlight-preprocess-controller.ts`)을 정리한다. 키워드 목록은 손으로 쓴 표 대신 색인의 키워드 그룹에서 만든다. 프리셋은 키워드 그룹 선택으로 표현하고 검사로 고정한다
 - [ ] 프로파일 UI와 키워드 선택 프리셋 이관(Phase 1에서 넘어옴, 기존 `highlight-macro-controls.ts`의 13종)
 - [x] 인덱스(심볼 검색)·그래프 페이지를 v5 데이터로 재연결 — `e733e83d`. 인덱스는 v5 `search.json`(이름 기준 정렬 추가), 그래프는 뷰어의 v5 manifest(파일 목록·`includeGraph`)를 넘겨받는다
 - [x] 패키지 파일 진단: v2 진단 대신 표시하지 않는다(2026-11-25). 패키지 파일은 Unity 원본이고 includer 없이 분석하면 "not defined" 거짓 오류만 나오며, 색인은 파일별 진단을 갖지 않는다. 실제 확인: 워크스페이스에서 F12로 연 `SpaceTransforms.hlsl`의 v2 거짓 오류(`_WorldSpaceCameraPos` 등) 0건. 패키지 파일 completion은 읽기 전용이라 범위 밖
