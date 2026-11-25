@@ -985,7 +985,12 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - 2026-11-25 요청으로 후순위 계획 2개를 추가했다(`2f20f578`): 설정 옵션 점검, 전처리 우측 세로 패널(§9 "후순위 작업")
   - 색인 다중 프로파일 완료: 형식과 근사 규칙은 Phase 6 항목에 적었다. 색인 생성이 약 118초로 늘었다(`pnpm build`·`test:core`·`check:index`가 그만큼 느려졌다)
   - Phase 6 마무리 점검 완료. 프로파일 UI는 전처리 우측 패널(후순위)과 같은 항목이라 미룬다
-  - 다음 항목: v2 삭제(§4.3). 파일 목록을 v5 manifest만으로 구성한 뒤 v2 워커·조정 코드·v2 생성물을 지운다
+  - v2 삭제 진행 중(Phase 5 항목의 V1~V4 단계). V1a(Astro 페이지·그래프·언어 카탈로그, `48d8a1f8`) 완료
+  - 다음 항목: V1b 뷰어 런타임
+    - `bootstrap.ts`의 `loadManifest`: `viewer-v2/manifest.json` 대신 `indexFileEntries()`·`indexIncludeGraph()`로 `ViewerV2Manifest`를 만든다. `versionDir`는 `VIEWER_STORAGE_VERSION_DIR`(`urp-17.5.0`, 저장 키 이름공간)
+    - `document-source-controller.ts`: v2 payload 대체(`entry.filePath`) 제거
+    - v2 프로젝트 심볼(`project-symbol-hydration-controller.ts`, `symbol-index-loader*`, `semantic-environment.ts`) 제거. Index 페이지 상태 표시(`workbench-pages-surface.ts` 171~210·524~600줄)는 v5 검색 행(`projectIndexEntries`) 기준으로 바꾼다
+    - 그다음 V2: v2 워커 요청 13개 파일(`grep -rn "lsClient\|preciseAnalysisClient" src/scripts/shader-viewer-v2/bootstrap`)
   - 작업 규칙: 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
   - 순서 제약: v2 워커를 지우기 전에 키워드 경로가 새 코어여야 한다(완료). 프로파일 UI(우측 패널)는 기존 설정 팝오버가 새 코어로 동작하므로 v2 삭제의 선행 조건이 아니다. 키워드 토글의 비활성 범위와 패키지 파일 정의·hover는 새 코어로 옮겼다. 참조 찾기는 고른 키워드의 색인 프로파일을 쓴다. 점검에서 찾은 남은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 페이지 로드 때 `viewer-v2/` 요청)도 v2 삭제 때 함께 정리한다
 - 빌드 후 주의: `pnpm build`가 v2 `manifest.json`·`language-catalog.json`을 다시 쓰므로 커밋 전에 `git checkout -- book/public/generated/urp-17.5.0/viewer-v2/manifest.json book/public/generated/urp-17.5.0/viewer-v2/language-catalog.json`. v5 색인(`book/public/generated/v5/`)은 git에 없고 `node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs`로 만든다
