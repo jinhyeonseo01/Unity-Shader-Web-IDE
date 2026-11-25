@@ -8,11 +8,12 @@
 //           Workspace files, whole file: "outline" | "diagnostics".
 //           Any file, whole file: "fileView" (semantic tokens + inactive ranges of one
 //           profile, plan §3.11; a .shader merges every pass).
-//           Package files: "packageDefinition" | "packageHover".
+//           Package files: "packageDefinition" | "packageHover" | "packageReferences" | "packageOutline".
 //           Any file: "keywordContext" (keywords declared by the file's units).
 //           `workspace` is the current [fileId, text] list of all workspace files, so that
 //           includes between workspace files resolve and edits invalidate dependents.
-//           `keywords` is the selected keyword profile (default: none).
+//           `keywords` is the selected keyword profile (default: none); `host` the host pass a
+//           package header is analyzed in, when it is not the index's own (plan §3.11.3).
 // Response: { id, ok, result } — positions are 1-based lines/columns.
 
 import { WorkspaceAnalyzer } from "../../../analysis-core/unit/workspace-analyzer";
@@ -25,7 +26,7 @@ import { SourceFile } from "../../../analysis-core/text/source-file";
 import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
 import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderlab-outline";
 import { parseKeywordGroups } from "../../../analysis-core/profile/build-profile";
-import { PackageUnits, type PackageContext } from "../../../analysis-core/unit/package-units";
+import { PackageUnits, type AnalysisHost, type PackageContext } from "../../../analysis-core/unit/package-units";
 import { fileViewFromUnits, type FileView } from "../../../analysis-core/services/file-view";
 
 const set4 = (n: number, letters: string) => letters.slice(0, n);
@@ -36,6 +37,7 @@ type Request = {
   id: number; method: string; fileId: string; text?: string; line?: number; col?: number;
   workspace?: Array<[string, string]>;
   keywords?: string[]; // selected keyword profile (default: none)
+  host?: AnalysisHost | null;
 };
 
 let basePromise: Promise<string | null> | null = null;
@@ -218,14 +220,11 @@ function unitContextOf(fileId: string): Promise<PackageContext | null> {
 // Units of a package file under a keyword set, in the context the index used
 // (shared with check:file-view). Null context: link-only or unknown file.
 const packageUnits = new PackageUnits(analyzer);
-async function packageUnitsFor(fileId: string, keywords: string[], line?: number): Promise<UnitServices[] | null> {
+async function packageUnitsFor(fileId: string, keywords: string[], host: AnalysisHost | null, line?: number): Promise<UnitServices[] | null> {
   const context = await unitContextOf(fileId);
   if (!context) return null;
   await loadPackageFiles();
-  return packageUnits.unitsFor(fileId, context, keywords, line);
-}
-async function packageUnitFor(fileId: string, keywords: string[], line: number): Promise<UnitServices | null> {
-  return (await packageUnitsFor(fileId, keywords, line))?.[0] ?? null;
+  return packageUnits.unitsFor(fileId, context, keywords, line, host);
 }
 
 // File view (plan §3.11): one profile's semantic tokens and inactive ranges,
@@ -233,23 +232,41 @@ async function packageUnitFor(fileId: string, keywords: string[], line: number):
 // context. Workspace files: every pass of a .shader, else the file.
 async function fileView(req: Request, keywords: string[]): Promise<FileView | null> {
   if (!req.fileId.startsWith("virtual:")) {
-    const units = await packageUnitsFor(req.fileId, keywords);
+    const units = await packageUnitsFor(req.fileId, keywords, req.host ?? null);
     return units ? fileViewFromUnits(units, req.fileId) : null;
   }
   const units = await allUnits(req.fileId, req.text, req.line ?? 1, keywords);
   return fileViewFromUnits(units.map((u) => u.services), req.fileId);
 }
 
-// Definition and hover in a package file under a keyword set (the index
-// answers these for the default profile).
+// Position queries and outline of a package file under a profile other than
+// the index's (the index answers the default profile).
 async function packageQuery(req: Request, keywords: string[]): Promise<unknown> {
   const line = req.line ?? 1;
-  const services = await packageUnitFor(req.fileId, keywords, line);
+  const host = req.host ?? null;
+  if (req.method === "packageOutline") {
+    const units = (await packageUnitsFor(req.fileId, keywords, host)) ?? [];
+    const out = new Map<string, OutlineRow>();
+    if (req.fileId.endsWith(".shader")) {
+      const text = await analyzer.sourceText(req.fileId);
+      if (text !== null) {
+        const source = new SourceFile(req.fileId, text);
+        for (const row of shaderStructureOutline(source, scanShaderStructure(source))) out.set(`${row.line}:${row.kind}`, row);
+      }
+    }
+    for (const services of units) collectTopLevel(services, req.fileId, out);
+    return sortRows([...out.values()]);
+  }
+  const services = (await packageUnitsFor(req.fileId, keywords, host, line))?.[0];
   if (!services) return null;
   const offset = offsetOf(services, req.fileId, line, req.col ?? 1);
   if (offset === null) return null;
   if (req.method === "packageDefinition") {
     return services.definition(req.fileId, offset).map((l) => toPosition(services, l)).filter(Boolean);
+  }
+  if (req.method === "packageReferences") {
+    const locations = services.references(req.fileId, offset).map((l) => toPosition(services, l)).filter(Boolean);
+    return { locations, unitFiles: [...services.unit.result.files.keys()] };
   }
   const h = services.hover(req.fileId, offset);
   return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null } : null;
@@ -264,7 +281,7 @@ async function keywordContext(req: Request, keywords: string[]): Promise<{ keywo
   if (req.fileId.startsWith("virtual:")) {
     units = (await allUnits(req.fileId, req.text, req.line ?? 1, keywords)).map((u) => u.services);
   } else {
-    units = (await packageUnitsFor(req.fileId, keywords)) ?? [];
+    units = (await packageUnitsFor(req.fileId, keywords, req.host ?? null)) ?? [];
   }
   const names = new Set<string>();
   const sources = new Set<string>();
@@ -322,7 +339,7 @@ async function handle(req: Request): Promise<unknown> {
   const line = req.line ?? 1;
   const keywords = [...new Set(req.keywords ?? [])].sort();
   if (req.method === "fileView") return fileView(req, keywords);
-  if (req.method === "packageDefinition" || req.method === "packageHover") return packageQuery(req, keywords);
+  if (req.method.startsWith("package")) return packageQuery(req, keywords);
   if (req.method === "keywordContext") return keywordContext(req, keywords);
   if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
     return shaderOutline(req.fileId, req.text, keywords);

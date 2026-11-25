@@ -228,9 +228,9 @@ export function createPreprocessAnalysisController(
   }
 
   // Keyword selection or precision mode changed: ask the editor for the
-  // current file's semantic tokens again. The provider brings the new
-  // profile's file view (tokens and dimming together); the old view stays
-  // on screen until then (plan §3.11 P5).
+  // current file's semantic tokens (and outline) again. The provider brings
+  // the new profile's file view (tokens and dimming together); the old view
+  // stays on screen until then (plan §3.11 P5).
   async function applyAnalysisProfileChange(_options?: { progressToken?: string | null }): Promise<void> {
     clearAllInteractiveOverlayState(state);
     markAllOpenPreciseAnalysisStates(state, state.preciseBranchTrackingEnabled ? "stale" : "fast-ready");
@@ -438,6 +438,8 @@ export function createPreprocessAnalysisController(
     state.fileViewByFileId.delete(fileId);
     clearInteractiveOverlayStateForFile(state, fileId);
     markPreciseAnalysisState(state, fileId, "stale", null, getTrackedModelVersion(state, fileId));
+    // The host is part of the file's profile (plan §3.11.3): re-present it.
+    if (state.documentState.currentFileId === fileId) deps.refreshSemanticTokensForActiveModel(state);
   }
 
   async function applyAnalysisBridgeSettingsForFile(

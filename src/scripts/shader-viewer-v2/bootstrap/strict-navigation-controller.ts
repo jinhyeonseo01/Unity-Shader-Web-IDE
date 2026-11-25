@@ -1,4 +1,4 @@
-import { indexDefinition, indexReferences, workspaceDefinition, workspaceReferences } from "./index-v5-bridge";
+import { definitionAt, referencesAt } from "./index-v5-bridge";
 import { traceRuntime } from "../runtime-trace";
 import type { ViewerV2Location } from "../types";
 import { getModelFileId } from "./model-registry";
@@ -26,10 +26,7 @@ export function createStrictNavigationController(
     position: { lineNumber: number; column: number },
     options?: { source?: DefinitionNavigationSource },
   ): Promise<ViewerV2Location[]> {
-    const indexed = await indexDefinition(fileId, position.lineNumber, position.column);
-    const locations = indexed.length > 0
-      ? indexed
-      : await workspaceDefinition(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
+    const locations = await definitionAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
     traceRuntime("monaco", "definition-resolved", {
       source: options?.source || "provider-definition",
       fileId,
@@ -45,10 +42,7 @@ export function createStrictNavigationController(
     fileId: string,
     position: { lineNumber: number; column: number },
   ): Promise<ViewerV2Location[]> {
-    const indexed = await indexReferences(fileId, position.lineNumber, position.column);
-    const locations = indexed.length > 0
-      ? indexed
-      : await workspaceReferences(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
+    const locations = await referencesAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
     traceRuntime("monaco", "references-resolved", {
       fileId,
       line: position.lineNumber,

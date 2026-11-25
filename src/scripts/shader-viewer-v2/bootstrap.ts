@@ -1,5 +1,5 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
-import { indexFileEntries, indexIncludeGraph, setKeywordProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
+import { indexFileEntries, indexIncludeGraph, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
 import type { ViewerV2Manifest } from "./types";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
@@ -622,7 +622,17 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
   setWorkspaceSourceProvider(() =>
     listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => [file.fileId, String(file.source || "")]));
-  setKeywordProvider(() => [...state.highlightEnabledMacros]);
+  // A file's profile (plan §3.11.3): the selected keywords, and the host chosen
+  // in its analysis settings (stored only when the user picked one).
+  setProfileProvider((fileId) => {
+    const settings = state.analysisBridgeSettingsByFileId.get(fileId);
+    const blockLine = /:(\d+)$/.exec(settings?.hostProgramBlockId ?? "");
+    return {
+      keywords: [...state.highlightEnabledMacros],
+      hostShader: settings?.hostShaderFileId ?? null,
+      hostLine: blockLine ? Number(blockLine[1]) : null,
+    };
+  });
   if (typeof mobilePanelLayoutMedia.addEventListener === "function") {
     mobilePanelLayoutMedia.addEventListener("change", syncPanelToggleIconsForViewport);
   } else if (typeof (mobilePanelLayoutMedia as any).addListener === "function") {

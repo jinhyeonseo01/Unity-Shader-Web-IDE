@@ -1,4 +1,4 @@
-import { indexOutline, isIndexedPackageFile, isWorkspaceAnalyzableFile, workspaceDiagnostics, workspaceOutline } from "./index-v5-bridge";
+import { isWorkspaceAnalyzableFile, outlineOf, workspaceDiagnostics } from "./index-v5-bridge";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import { renderOutlinePanel } from "../ui/outline-panel";
 import {
@@ -221,6 +221,34 @@ export function createEditorDocumentController(
     }
   }
 
+  // Outline of the current file's profile (plan §3.11.4), rendered when it
+  // arrives so a slow source never holds up the tab. Profile changes re-run it.
+  function refreshOutlineForCurrentFile(): void {
+    const fileId = state.documentState.currentFileId;
+    const model = fileId ? getLiveModelForFile(state, fileId) : null;
+    if (!fileId || !model) return;
+    void outlineOf(fileId, String(model.getValue?.() ?? "")).then((outline) => outline ?? []).then((outline: any) => {
+      if (state.documentState.currentFileId !== fileId) return;
+      renderOutlinePanel({
+        outline,
+        listEl: state.layout.outlineListEl,
+        emptyText: deps.text(state, "outline.empty"),
+        onSelect: (nextLine, nextCol) => {
+          state.editor.revealPositionInCenter({ lineNumber: nextLine, column: nextCol });
+          state.editor.setPosition({ lineNumber: nextLine, column: nextCol });
+          state.editor.focus();
+        },
+      });
+    }, (error: unknown) => {
+      traceRuntime("document", "outline-request-failed", {
+        fileId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    });
+  }
+
+  // Profile changed (keywords, host) or the file is shown again: semantic
+  // tokens (with the view's dimming) and the outline follow the new profile.
   function refreshSemanticTokensForActiveModel(): void {
     const currentFileId = state.documentState.currentFileId;
     if (!currentFileId) {
@@ -251,6 +279,7 @@ export function createEditorDocumentController(
     } catch (error) {
       console.warn("[shader-viewer-v2] semantic token retokenize failed", { fileId: currentFileId, error });
     }
+    refreshOutlineForCurrentFile();
     state.editor.focus();
   }
 
@@ -485,32 +514,8 @@ export function createEditorDocumentController(
     state.tabCursorByFileId.set(fileId, normalizeTabCursor(focused.line, focused.col));
     state.currentNav = normalizeNavEntry(fileId, focused.line, focused.col);
 
-    // Outline from the new core: the analysis worker for workspace files,
-    // Index v5 for package files (.shader: SubShader/Pass plus declarations).
-    // Rendered when it arrives so a slow source
-    // never holds up the tab, diagnostics and inactive ranges.
     state.layout.outlineListEl.innerHTML = "";
-    const coreOutline = isWorkspaceAnalyzableFile(fileId)
-      ? workspaceOutline(fileId, model.getValue())
-      : indexOutline(fileId);
-    void coreOutline.then((outline) => outline ?? []).then((outline: any) => {
-      if (state.documentState.currentFileId !== fileId) return;
-      renderOutlinePanel({
-        outline,
-        listEl: state.layout.outlineListEl,
-        emptyText: deps.text(state, "outline.empty"),
-        onSelect: (nextLine, nextCol) => {
-          state.editor.revealPositionInCenter({ lineNumber: nextLine, column: nextCol });
-          state.editor.setPosition({ lineNumber: nextLine, column: nextCol });
-          state.editor.focus();
-        },
-      });
-    }, (error: unknown) => {
-      traceRuntime("document", "outline-request-failed", {
-        fileId,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    });
+    refreshOutlineForCurrentFile();
     deps.workbench.handleFileOpened(fileId);
 
     setFileStatus(state, deps, fileId, model.getLineCount());

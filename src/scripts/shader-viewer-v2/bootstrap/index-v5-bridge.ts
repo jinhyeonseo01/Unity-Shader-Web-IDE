@@ -1,13 +1,14 @@
-// Viewer side of the new analysis core.
-// - Package files (read-only): answers from the Index v5 files produced by
-//   tools/build-index.mjs, under the selected keywords' profiles; with
-//   keywords selected, inactive ranges, definition and hover come from the
-//   analysis worker re-analyzing the file's unit.
-// - Workspace files (editable): the analysis worker (analysis-v5-worker.ts).
-// When neither answers, callers fall back to the v2 worker path (until v2 is
-// removed, plan §4.3).
+// Viewer side of the new analysis core (plan §3.11).
+// - One profile per file: the selected keywords and, for a header analyzed in
+//   a host pass, the host chosen in the settings (`resolveProfile`).
+// - One source choice (`resolveProfile().source`, D16): the Index v5 files
+//   (tools/build-index.mjs) for a package file under the default profile,
+//   where the index is exact; the analysis worker (analysis-v5-worker.ts)
+//   for any other profile and for workspace files.
+// - Every query goes through it: file views (file-view-controller.ts) and
+//   the position queries below (definition, references, hover, outline).
 
-import { IndexClient, type IndexLocation, type ProfileSelection } from "../../../analysis-core/index-client/index-client";
+import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
 import type { FileView } from "../../../analysis-core/services/file-view";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
@@ -34,7 +35,7 @@ function getClient(): Promise<IndexClient | null> {
       indexBase = base;
       return new IndexClient((rel) => fetchJson(`${base}${rel}`));
     } catch {
-      return null; // index not generated: keep the v2 path only
+      return null; // index not generated
     }
   })();
   return clientPromise;
@@ -54,58 +55,117 @@ function toViewerLocation(location: IndexLocation): ViewerV2Location {
   } as ViewerV2Location;
 }
 
-// With keywords selected, package definition and hover come from the new
-// core re-analyzing the file's unit under them; the index answers when that
-// finds nothing. References come from the index rows of the selected
-// keywords' profiles (single-keyword profiles; several keywords approximate,
-// see `ProfileSelection`).
-function hasSelectedKeywords(): boolean {
-  return (selectedKeywords?.().length ?? 0) > 0;
+// ---- profile and source (plan §3.11.3, D16, D18) ----
+
+/** What the viewer selected for a file: keywords, and the host `.shader` (and its pass program line) from the settings. */
+export type ProfileInput = { keywords: string[]; hostShader: string | null; hostLine: number | null };
+/** Host pass a header is analyzed in, when it is not the index's own. */
+export type AnalysisHost = { shader: string; line: number | null };
+export type ResolvedProfile = { key: string; keywords: string[]; host: AnalysisHost | null; source: "index" | "analysis" };
+
+let profileProvider: ((fileId: string) => ProfileInput) | null = null;
+export function setProfileProvider(provider: (fileId: string) => ProfileInput): void {
+  profileProvider = provider;
 }
 
-function profileSelection(client: IndexClient): Promise<ProfileSelection> {
-  return client.profileSelection(selectedKeywords?.() ?? []);
+function profileInput(fileId: string): ProfileInput {
+  const input = profileProvider?.(fileId);
+  return {
+    keywords: [...new Set(input?.keywords ?? [])].sort(),
+    hostShader: input?.hostShader ?? null,
+    hostLine: input?.hostLine ?? null,
+  };
 }
 
-export async function indexDefinition(fileId: string, line: number, col: number): Promise<ViewerV2Location[]> {
-  if (!isIndexedPackageFile(fileId)) return [];
-  if (hasSelectedKeywords()) {
-    const result = await requestWorkspace<IndexLocation[]>("packageDefinition", fileId, "", line, col);
-    if (result && result.length > 0) return result.map(toViewerLocation);
-  }
+/** Key of the file's selected profile; a view or answer made for another key is stale. */
+export function profileKey(fileId: string): string {
+  const input = profileInput(fileId);
+  return `${input.keywords.join(",")}|${input.hostShader ?? ""}@${input.hostLine ?? ""}`;
+}
+
+const ANALYZED_CONTEXTS = new Set(["host", "own-passes", "standalone"]);
+
+/**
+ * The file's profile and its one source (D16). The index answers a package
+ * file under the default profile (no keywords, the index's own host); the
+ * worker answers every other profile and every workspace file. A package
+ * file the index analyzed in no context (link-only) has only the index. The
+ * host setting matters only for a header analyzed in a host pass, and only
+ * when it names another shader or a pass.
+ */
+export async function resolveProfile(fileId: string): Promise<ResolvedProfile> {
+  const input = profileInput(fileId);
+  const key = profileKey(fileId);
+  if (!isIndexedPackageFile(fileId)) return { key, keywords: input.keywords, host: null, source: "analysis" };
   const client = await getClient();
-  if (!client) return [];
-  try {
-    return (await client.definition(fileId, { line, col }, await profileSelection(client))).map(toViewerLocation);
-  } catch {
-    return [];
-  }
+  const context = client ? ((await client.unit(fileId).catch(() => null))?.context as { kind?: string; shader?: string } | undefined) : undefined;
+  if (!context?.kind || !ANALYZED_CONTEXTS.has(context.kind)) return { key, keywords: input.keywords, host: null, source: "index" };
+  const host = context.kind === "host" && input.hostShader && (input.hostShader !== context.shader || input.hostLine !== null)
+    ? { shader: input.hostShader, line: input.hostLine }
+    : null;
+  return { key, keywords: input.keywords, host, source: input.keywords.length === 0 && !host ? "index" : "analysis" };
 }
 
-export async function indexReferences(fileId: string, line: number, col: number): Promise<ViewerV2Location[]> {
-  if (!isIndexedPackageFile(fileId)) return [];
-  const client = await getClient();
-  if (!client) return [];
-  try {
-    return (await client.references(fileId, { line, col }, await profileSelection(client))).map(toViewerLocation);
-  } catch {
-    return [];
-  }
+// ---- position queries: one route for every file (plan §3.11.4) ----
+// `text` is the editor text of a workspace file (package files are read from
+// the index sources).
+
+function answers(fileId: string): boolean {
+  return isIndexedPackageFile(fileId) || isWorkspaceAnalyzableFile(fileId);
 }
 
-export async function indexHover(fileId: string, line: number, col: number): Promise<{ title: string; kind: string; location: IndexLocation } | null> {
-  if (!isIndexedPackageFile(fileId)) return null;
-  if (hasSelectedKeywords()) {
-    const result = await requestWorkspace<{ title: string; kind: string; location: IndexLocation | null }>("packageHover", fileId, "", line, col);
-    if (result?.location) return result as { title: string; kind: string; location: IndexLocation };
+export async function definitionAt(fileId: string, text: string, line: number, col: number): Promise<ViewerV2Location[]> {
+  if (!answers(fileId)) return [];
+  const profile = await resolveProfile(fileId);
+  if (profile.source === "index") {
+    const client = await getClient();
+    return client ? (await client.definition(fileId, { line, col }).catch(() => [])).map(toViewerLocation) : [];
   }
-  const client = await getClient();
-  if (!client) return null;
-  try {
-    return await client.hover(fileId, { line, col }, await profileSelection(client));
-  } catch {
-    return null;
+  const method = isIndexedPackageFile(fileId) ? "packageDefinition" : "definition";
+  return ((await requestWorker<IndexLocation[]>(method, fileId, text, line, col, profile)) ?? []).map(toViewerLocation);
+}
+
+export type CoreHover = { title: string; kind: string; location: IndexLocation | null };
+
+export async function hoverAt(fileId: string, text: string, line: number, col: number): Promise<CoreHover | null> {
+  if (!answers(fileId)) return null;
+  const profile = await resolveProfile(fileId);
+  if (profile.source === "index") {
+    const client = await getClient();
+    return client ? client.hover(fileId, { line, col }).catch(() => null) : null;
   }
+  const method = isIndexedPackageFile(fileId) ? "packageHover" : "hover";
+  return requestWorker<CoreHover>(method, fileId, text, line, col, profile);
+}
+
+const locationKey = (l: ViewerV2Location) => `${l.fileId}:${l.range.start.line}:${l.range.start.col}`;
+
+/**
+ * References. Index route: the cross-file index. Workspace files: the
+ * worker's unit. Package files under another profile: the worker's units for
+ * every file they contain (exact), and the index rows of the selected
+ * keywords' profiles for files outside them (several keywords approximate,
+ * plan §3.11.9).
+ */
+export async function referencesAt(fileId: string, text: string, line: number, col: number): Promise<ViewerV2Location[]> {
+  if (!answers(fileId)) return [];
+  const profile = await resolveProfile(fileId);
+  const client = isIndexedPackageFile(fileId) ? await getClient() : null;
+  if (profile.source === "index") {
+    return client ? (await client.references(fileId, { line, col }).catch(() => [])).map(toViewerLocation) : [];
+  }
+  if (!isIndexedPackageFile(fileId)) {
+    return ((await requestWorker<IndexLocation[]>("references", fileId, text, line, col, profile)) ?? []).map(toViewerLocation);
+  }
+  const analyzed = await requestWorker<{ locations: IndexLocation[]; unitFiles: string[] }>("packageReferences", fileId, text, line, col, profile);
+  const inUnits = new Set(analyzed?.unitFiles ?? []);
+  const outside = client
+    ? (await client.references(fileId, { line, col }, await client.profileSelection(profile.keywords)).catch(() => []))
+      .filter((l) => !inUnits.has(l.fileId))
+    : [];
+  const out = new Map<string, ViewerV2Location>();
+  for (const l of [...(analyzed?.locations ?? []), ...outside].map(toViewerLocation)) out.set(locationKey(l), l);
+  return [...out.values()];
 }
 
 // File view of a package file from its Index v5 unit: exact for the default
@@ -149,8 +209,7 @@ function toOutlineItems(rows: CoreOutlineRow[]): ViewerV2OutlineItem[] {
 }
 
 // Outline for package files from the index unit (symbols without a container).
-export async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[] | null> {
-  if (!isIndexedPackageFile(fileId)) return null;
+async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[] | null> {
   const client = await getClient();
   if (!client) return null;
   try {
@@ -163,6 +222,16 @@ export async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[
   } catch {
     return null;
   }
+}
+
+/** Outline (top-level declarations; .shader: SubShader/Pass too) of the file's profile. */
+export async function outlineOf(fileId: string, text: string): Promise<ViewerV2OutlineItem[] | null> {
+  if (!answers(fileId)) return null;
+  const profile = await resolveProfile(fileId);
+  if (profile.source === "index") return indexOutline(fileId);
+  const method = isIndexedPackageFile(fileId) ? "packageOutline" : "outline";
+  const rows = await requestWorker<CoreOutlineRow[]>(method, fileId, text, 1, 1, profile);
+  return rows ? toOutlineItems(rows) : null;
 }
 
 // ---- file list and sources from Index v5 ----
@@ -296,18 +365,13 @@ export function setWorkspaceSourceProvider(provider: () => Array<[string, string
   workspaceSources = provider;
 }
 
-// Selected keyword profile (the keyword toggles), sent with each request: the
-// worker analyzes under it (Phase 6 §3.9 2).
-let selectedKeywords: (() => string[]) | null = null;
-export function setKeywordProvider(provider: () => string[]): void {
-  selectedKeywords = provider;
-}
-
 export function isWorkspaceAnalyzableFile(fileId: string): boolean {
   return WORKSPACE_FILE_RE.test(fileId);
 }
 
-function requestWorkspace<T>(method: string, fileId: string, text: string, line: number, col: number): Promise<T | null> {
+// Every request carries the file's resolved profile (keywords, host): the
+// worker analyzes under it.
+function requestWorker<T>(method: string, fileId: string, text: string, line: number, col: number, profile: ResolvedProfile): Promise<T | null> {
   const w = workspaceWorker();
   if (!w) return Promise.resolve(null);
   const id = nextRequestId++;
@@ -321,43 +385,20 @@ function requestWorkspace<T>(method: string, fileId: string, text: string, line:
       resolve((value ?? null) as T | null);
     });
     const workspace = workspaceSources?.().filter(([id]) => WORKSPACE_FILE_RE.test(id));
-    w.postMessage({ id, method, fileId, text, line, col, workspace, keywords: selectedKeywords?.() ?? [] });
+    w.postMessage({ id, method, fileId, text, line, col, workspace, keywords: profile.keywords, host: profile.host });
   });
 }
 
-export async function workspaceDefinition(fileId: string, text: string, line: number, col: number): Promise<ViewerV2Location[]> {
-  if (!isWorkspaceAnalyzableFile(fileId)) return [];
-  const result = await requestWorkspace<IndexLocation[]>("definition", fileId, text, line, col);
-  return (result ?? []).map(toViewerLocation);
-}
-
-export async function workspaceReferences(fileId: string, text: string, line: number, col: number): Promise<ViewerV2Location[]> {
-  if (!isWorkspaceAnalyzableFile(fileId)) return [];
-  const result = await requestWorkspace<IndexLocation[]>("references", fileId, text, line, col);
-  return (result ?? []).map(toViewerLocation);
-}
-
-export async function workspaceHover(fileId: string, text: string, line: number, col: number): Promise<{ title: string; kind: string; location: IndexLocation | null } | null> {
-  if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  return requestWorkspace("hover", fileId, text, line, col);
-}
-
-// File view of the selected keywords from the worker (plan §3.11): package
-// files in their index context, workspace files from the editor text.
-export function workerFileView(fileId: string, text: string): Promise<FileView | null> {
-  return requestWorkspace<FileView>("fileView", fileId, text, 1, 1);
+// File view of a profile from the worker (plan §3.11): package files in their
+// index context (or the chosen host), workspace files from the editor text.
+export function workerFileView(fileId: string, text: string, profile: ResolvedProfile): Promise<FileView | null> {
+  return requestWorker<FileView>("fileView", fileId, text, 1, 1, profile);
 }
 
 /** Keywords declared by the file's units and the files declaring them (package or workspace file). */
 export async function keywordContext(fileId: string, text: string): Promise<{ keywords: string[]; sourceFileIds: string[] } | null> {
-  if (!isIndexedPackageFile(fileId) && !isWorkspaceAnalyzableFile(fileId)) return null;
-  return requestWorkspace("keywordContext", fileId, text, 1, 1);
-}
-
-export async function workspaceOutline(fileId: string, text: string): Promise<ViewerV2OutlineItem[] | null> {
-  if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  const rows = await requestWorkspace<CoreOutlineRow[]>("outline", fileId, text, 1, 1);
-  return rows ? toOutlineItems(rows) : null;
+  if (!answers(fileId)) return null;
+  return requestWorker("keywordContext", fileId, text, 1, 1, await resolveProfile(fileId));
 }
 
 export type CoreDiagnostic = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
@@ -371,10 +412,10 @@ const lastDiagnostics = new Map<string, { key: string; result: Promise<CoreDiagn
 export async function workspaceDiagnostics(fileId: string, text: string): Promise<CoreDiagnostic[] | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
   const workspace = (workspaceSources?.() ?? []).map(([id, source]) => `${id}\u0001${source}`).join("\u0002");
-  const key = [text, (selectedKeywords?.() ?? []).join(","), workspace].join("\u0000");
+  const key = [text, profileKey(fileId), workspace].join("\u0000");
   const last = lastDiagnostics.get(fileId);
   if (last?.key === key) return last.result;
-  const result = requestWorkspace<CoreDiagnostic[]>("diagnostics", fileId, text, 1, 1).then((items) => {
+  const result = resolveProfile(fileId).then((profile) => requestWorker<CoreDiagnostic[]>("diagnostics", fileId, text, 1, 1, profile)).then((items) => {
     if (items === null && lastDiagnostics.get(fileId)?.key === key) lastDiagnostics.delete(fileId);
     return items;
   });
@@ -386,12 +427,12 @@ export type CoreCompletion = { label: string; kind: string; detail: string };
 
 export async function workspaceCompletions(fileId: string, text: string, line: number, col: number): Promise<CoreCompletion[] | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  return requestWorkspace<CoreCompletion[]>("completion", fileId, text, line, col);
+  return requestWorker<CoreCompletion[]>("completion", fileId, text, line, col, await resolveProfile(fileId));
 }
 
 export type CoreSignatureHelp = { signatures: Array<{ label: string; parameters: string[] }>; activeSignature: number; activeParameter: number };
 
 export async function workspaceSignatureHelp(fileId: string, text: string, line: number, col: number): Promise<CoreSignatureHelp | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  return requestWorkspace<CoreSignatureHelp>("signature", fileId, text, line, col);
+  return requestWorker<CoreSignatureHelp>("signature", fileId, text, line, col, await resolveProfile(fileId));
 }

@@ -314,6 +314,6 @@ export type CreateRuntimeStateArgs = {
 export type ViewerV2AppliedFileView = {
   view: FileView;
   docVersion: number;
-  profileKey: string; // selected keywords, sorted ("" = default profile)
+  profileKey: string; // index-v5-bridge profileKey(fileId): keywords and host
   source: "index" | "analysis";
 };

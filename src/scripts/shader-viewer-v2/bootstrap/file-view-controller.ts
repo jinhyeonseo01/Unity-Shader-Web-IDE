@@ -1,5 +1,5 @@
 import { encodeSemanticTokens } from "../../../analysis-core/services/semantic-tokens";
-import { indexFileView, isIndexedPackageFile, workerFileView } from "./index-v5-bridge";
+import { indexFileView, isIndexedPackageFile, profileKey, resolveProfile, workerFileView } from "./index-v5-bridge";
 import { isEffectiveInactiveBranchRangeDimmingEnabled } from "./highlight-macro-state";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
 import type { RuntimeState, ViewerV2AppliedFileView } from "./runtime-state";
@@ -21,34 +21,30 @@ function clamp(value: number, min: number, max: number): number {
 export function createFileViewController(state: RuntimeState) {
   const inFlight = new Map<string, Promise<ViewerV2AppliedFileView | null>>();
 
-  /** The selected profile: keywords sorted ("" = the index's default profile). */
-  function currentProfileKey(): string {
-    return [...state.highlightEnabledMacros].sort().join(",");
-  }
 
-  async function load(fileId: string, docVersion: number, profileKey: string): Promise<ViewerV2AppliedFileView | null> {
+  async function load(fileId: string, docVersion: number, key: string): Promise<ViewerV2AppliedFileView | null> {
     const model = getLiveModelForFile(state, fileId);
     if (!model) return null;
     const started = performance.now();
-    const packageFile = isIndexedPackageFile(fileId);
-    const source = packageFile && profileKey === "" ? "index" : "analysis";
+    const profile = await resolveProfile(fileId);
+    const source = profile.source;
     const view = source === "index"
       ? await indexFileView(fileId)
-      : await workerFileView(fileId, packageFile ? "" : String(model.getValue?.() ?? ""));
+      : await workerFileView(fileId, isIndexedPackageFile(fileId) ? "" : String(model.getValue?.() ?? ""), profile);
     if (!view) return null;
     traceRuntime("monaco", "file-view-loaded", {
       fileId,
       source,
-      profileKey,
+      profileKey: key,
       tokens: view.tokens.length,
       inactiveRanges: view.inactive.length,
       ms: Math.round(performance.now() - started),
     });
-    return { view, docVersion, profileKey, source };
+    return { view, docVersion, profileKey: key, source };
   }
 
   function isCurrent(fileId: string, applied: ViewerV2AppliedFileView): boolean {
-    return applied.docVersion === getTrackedModelVersion(state, fileId) && applied.profileKey === currentProfileKey();
+    return applied.docVersion === getTrackedModelVersion(state, fileId) && applied.profileKey === profileKey(fileId);
   }
 
   /** The view of (file, its current version, the current profile): stored, in flight, or requested. */
@@ -56,21 +52,21 @@ export function createFileViewController(state: RuntimeState) {
     const stored = state.fileViewByFileId.get(fileId);
     if (stored && isCurrent(fileId, stored)) return Promise.resolve(stored);
     const docVersion = getTrackedModelVersion(state, fileId);
-    const profileKey = currentProfileKey();
-    const key = `${fileId}|${docVersion}|${profileKey}`;
-    let pending = inFlight.get(key);
+    const key = profileKey(fileId);
+    const flightKey = `${fileId}|${docVersion}|${key}`;
+    let pending = inFlight.get(flightKey);
     if (!pending) {
-      pending = load(fileId, docVersion, profileKey)
+      pending = load(fileId, docVersion, key)
         .catch((error: unknown) => {
           console.warn("[shader-viewer-v2] file view failed", { fileId, error });
           return null;
         })
         .then((applied) => {
-          inFlight.delete(key);
+          inFlight.delete(flightKey);
           if (applied && isCurrent(fileId, applied)) state.fileViewByFileId.set(fileId, applied);
           return applied;
         });
-      inFlight.set(key, pending);
+      inFlight.set(flightKey, pending);
     }
     return pending;
   }

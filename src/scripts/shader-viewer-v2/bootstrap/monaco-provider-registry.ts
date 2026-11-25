@@ -6,7 +6,7 @@ import type { StrictNavigationController } from "./strict-navigation-controller"
 import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
 import { SEMANTIC_LEGEND } from "../../../analysis-core/services/file-view";
-import { indexHover, indexOutline, isWorkspaceAnalyzableFile, workspaceCompletions, workspaceHover, workspaceOutline, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { hoverAt, outlineOf, workspaceCompletions, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
 function toMonacoRange(
   monaco: MonacoLike,
@@ -76,8 +76,7 @@ export function createMonacoProviderRegistry(
         provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
-          const indexedHover = (await indexHover(fileId, position.lineNumber, position.column))
-            ?? (await workspaceHover(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column));
+          const indexedHover = await hoverAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
           if (indexedHover) {
             const defined = indexedHover.location ? `${indexedHover.location.fileId}:${indexedHover.location.line}` : "";
             return {
@@ -135,10 +134,8 @@ export function createMonacoProviderRegistry(
         provideDocumentSymbols: async (model: any) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
-          // Workspace worker or Index v5.
-          const core = isWorkspaceAnalyzableFile(fileId)
-            ? await workspaceOutline(fileId, String(model?.getValue?.() ?? ""))
-            : await indexOutline(fileId);
+          // The file's profile, from its one source (Index v5 or the worker).
+          const core = await outlineOf(fileId, String(model?.getValue?.() ?? ""));
           const symbols = core ?? [];
           return symbols.map((item: ViewerV2OutlineItem) => ({
             name: item.name,
