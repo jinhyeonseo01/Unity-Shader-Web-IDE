@@ -25,7 +25,14 @@ import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 import type { ViewerHelpCatalog, ViewerHelpDoc } from "../docs/help-doc-types";
 import type { ViewerV2DocsTocEntry } from "../docs/toc";
 import type { WorkspaceClipboard } from "../workspace/context-menu";
-import type { ViewerV2SymbolLoadFailureKind } from "../symbol-index-loader-shared";
+// Why the project symbol load failed (shown on the Index page).
+export type ViewerV2SymbolLoadFailureKind =
+  | "indexFetch"
+  | "chunkFetch"
+  | "mixedBuild"
+  | "missingChunkEntries"
+  | "invalidPayload"
+  | "servedTreeMismatch";
 import type {
   AnalysisBridgeHostProgramResolution,
   AnalysisBridgeIncludeChain,
@@ -214,10 +221,7 @@ export type RuntimeState = {
   indexKindOptionsRenderKey: string;
   indexQuery: string;
   indexKindFilter: string;
-  projectConfigEpoch: number;
-  projectConfigInFlight: boolean;
   projectSemanticSnapshotId: ProjectSnapshotId | null;
-  semanticWorkerConfigInFlight: boolean;
   semanticTokensDidChange: MonacoEventEmitter<void>;
   runtimeTraceEnabled: boolean;
   disableSymbolCacheEnabled: boolean;

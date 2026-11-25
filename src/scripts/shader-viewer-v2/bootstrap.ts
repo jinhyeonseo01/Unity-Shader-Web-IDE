@@ -1,24 +1,10 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
 import { indexFileEntries, indexIncludeGraph, setKeywordProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
-import type {
-  ViewerV2Binding,
-  ViewerV2DomainKind,
-  ViewerV2Manifest,
-  ViewerV2Reference,
-  ViewerV2Symbol,
-  ViewerV2TypeRef,
-} from "./types";
-import type { UnityLanguageCatalog } from "./language/catalog";
+import type { ViewerV2Manifest } from "./types";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
 import {
-  type ViewerV2SymbolLoadProgress,
-} from "./symbol-index-loader";
-import {
   buildFileStatusMessage,
-  buildLoadingPopupContent,
-  removeLoadingPopupTask,
-  upsertLoadingPopupTask,
 } from "./viewer/loading-status";
 import { getViewerV2Text } from "./i18n";
 import type { ViewerV2TextParams } from "./i18n-types";
@@ -69,8 +55,6 @@ import {
   isEffectiveInactiveSemanticDimmingEnabled,
   rememberSavedCustomHighlightMacros,
 } from "./bootstrap/highlight-macro-state";
-import { clearHydrationCheckpoint } from "./symbol-index-loader-checkpoint";
-import { clearSymbolTableCache } from "./symbol-index-loader-cache";
 import {
   createHighlightPreprocessController,
 } from "./bootstrap/highlight-preprocess-controller";
@@ -97,11 +81,9 @@ import {
 import {
   createProjectSymbolHydrationController,
 } from "./bootstrap/project-symbol-hydration-controller";
-import { bumpProjectConfigEpochWithTrace, type ProjectConfigEpochReason } from "./bootstrap/project-config-epoch";
 import { getLiveModelForFile, getTrackedModelVersionEntries } from "./bootstrap/model-registry";
 import { runBootstrapStartupFlow } from "./bootstrap/startup-flow";
 const workbenchControllerByState = new WeakMap<RuntimeState, WorkbenchController>();
-const PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID = "project-symbol-hydration";
 
 function requireWorkbenchController(state: RuntimeState): WorkbenchController {
   const controller = workbenchControllerByState.get(state);
@@ -456,14 +438,6 @@ function scheduleActiveFileStatusRefresh(state: RuntimeState, delayMs: number): 
   }, Math.max(0, delayMs));
 }
 
-function updateLoadingPopupFromProgress(state: RuntimeState, progress: ViewerV2SymbolLoadProgress): void {
-  const content = buildLoadingPopupContent(progress, state.locale);
-  upsertLoadingPopupTask(state.layout, PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID, "project-symbols", {
-    title: content.title,
-    detail: content.detail,
-  });
-}
-
 function applyPanelCollapseState(state: RuntimeState): void {
   const isMobilePanelLayout = window.matchMedia("(max-width: 980px)").matches;
   const filesDirection = isMobilePanelLayout
@@ -535,37 +509,6 @@ function decodeFileIdDatasetValue(value: string): string {
   } catch {
     return value;
   }
-}
-
-async function configureProjectState(
-  state: RuntimeState,
-  catalog: UnityLanguageCatalog,
-  payload: {
-    domains: Record<ViewerV2DomainKind, { symbols: ViewerV2Symbol[]; references: ViewerV2Reference[] }>;
-    types: ViewerV2TypeRef[];
-    bindings: ViewerV2Binding[];
-  },
-  reason: ProjectConfigEpochReason,
-  projectSnapshotId: string | null = null,
-): Promise<void> {
-  state.projectConfigInFlight = true;
-  state.semanticWorkerConfigInFlight = true;
-  bumpProjectConfigEpochWithTrace(state, "begin", reason, {
-    domainCount: Object.keys(payload.domains).length,
-    typeCount: payload.types.length,
-    bindingCount: payload.bindings.length,
-    projectSnapshotId,
-  });
-  // The v2 workers that took this project index are gone (V3b-2d removes
-  // the v2 symbol path that still builds it).
-  state.projectConfigInFlight = false;
-  state.semanticWorkerConfigInFlight = false;
-  bumpProjectConfigEpochWithTrace(state, "end", reason, {
-    domainCount: Object.keys(payload.domains).length,
-    typeCount: payload.types.length,
-    bindingCount: payload.bindings.length,
-    projectSnapshotId,
-  });
 }
 
 function syncProjectSymbolUiState(state: RuntimeState): void {
@@ -724,8 +667,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     registerShaderV2Languages,
     triggerFileDownload,
     clearProjectSymbolCaches: async () => {
-      await clearSymbolTableCache();
-      clearHydrationCheckpoint(state.manifest.versionDir);
+      // Index v5 symbol rows are not cached by the viewer.
     },
     requestProjectSymbolHydration: () => projectSymbolHydrationController
       ? projectSymbolHydrationController.requestProjectSymbolHydration()
@@ -739,26 +681,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   projectSymbolHydrationController = createProjectSymbolHydrationController(state, {
     text,
     setStatus,
-    configureProjectState: (nextState, payload, reason, projectSnapshotId) =>
-      configureProjectState(nextState, catalog, payload, reason, projectSnapshotId),
     syncProjectSymbolUiState,
-    refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
     scheduleActiveFileStatusRefresh,
-    showProjectSymbolsLoadingPopup: (nextState) => {
-      upsertLoadingPopupTask(
-        nextState.layout,
-        PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID,
-        "project-symbols",
-        {
-          title: getViewerV2Text(nextState.locale, "loading.popup.projectTitle"),
-          detail: getViewerV2Text(nextState.locale, "loading.popup.projectDetail"),
-        },
-      );
-    },
-    updateProjectSymbolsLoadingProgress: updateLoadingPopupFromProgress,
-    removeProjectSymbolsLoadingPopup: (nextState) => {
-      removeLoadingPopupTask(nextState.layout, PROJECT_SYMBOL_HYDRATION_POPUP_TASK_ID);
-    },
   });
   traceRuntime("bootstrap", "controller-created", {
     controller: "project-symbol-hydration",
@@ -864,16 +788,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       rebuildAllVirtualIncludeEdges(state);
       state.includeTargetsBySource = buildIncludeTargetsMap(composeIncludeGraph(state));
     },
-    configureEmptyProjectState: () => configureProjectState(state, catalog, {
-      domains: {
-        macro: { symbols: [], references: [] },
-        include: { symbols: [], references: [] },
-        type: { symbols: [], references: [] },
-        value: { symbols: [], references: [] },
-      },
-      types: [],
-      bindings: [],
-    }, "empty-project-state", null),
     registerRuntime: async () => {
       await monacoRegistrationController.registerProviders();
       monacoRegistrationController.registerEditorCommands();

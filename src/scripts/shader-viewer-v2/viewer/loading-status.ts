@@ -1,4 +1,3 @@
-import type { ViewerV2SymbolLoadProgress } from "../symbol-index-loader";
 import type { ViewerV2Layout } from "../ui/layout";
 import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 
@@ -230,17 +229,3 @@ export function hideLoadingPopup(layout: LoadingLayout): void {
   removeLoadingPopup(layout, "legacy-default");
 }
 
-export function buildLoadingPopupContent(
-  progress: ViewerV2SymbolLoadProgress,
-  locale: ViewerV2Locale,
-): { title: string; detail: string } {
-  const title = progress.phase === "index"
-    ? getViewerV2Text(locale, "loading.popup.indexTitle")
-    : getViewerV2Text(locale, "loading.popup.projectTitle");
-  const bytesLabel =
-    progress.totalBytes > 0 ? ` · ${formatCompactBytes(progress.loadedBytes)} / ${formatCompactBytes(progress.totalBytes)}` : "";
-  const chunksLabel =
-    progress.totalChunks > 0 ? ` · chunks ${progress.loadedChunks}/${progress.totalChunks}` : "";
-  const detail = `${progress.message || getViewerV2Text(locale, "loading.popup.projectDetail")}${chunksLabel}${bytesLabel}`;
-  return { title, detail };
-}

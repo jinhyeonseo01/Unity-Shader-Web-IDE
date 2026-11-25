@@ -20,7 +20,6 @@ export type BootstrapStartupFlowDeps = {
   editorDocumentController: EditorDocumentController;
   refreshTopbarCounter: () => void;
   rebuildIncludeGraph: () => void;
-  configureEmptyProjectState: () => Promise<void>;
   registerRuntime: () => Promise<void>;
   resolveInitialFileId: (preferredFileId: string | null) => string;
   scheduleProjectSymbolHydration: () => void;
@@ -38,7 +37,6 @@ export async function runBootstrapStartupFlow(
     editorDocumentController,
     refreshTopbarCounter,
     rebuildIncludeGraph,
-    configureEmptyProjectState,
     registerRuntime,
     resolveInitialFileId,
     scheduleProjectSymbolHydration,
@@ -131,7 +129,6 @@ export async function runBootstrapStartupFlow(
   });
 
 
-  await configureEmptyProjectState();
   await registerRuntime();
   traceRuntime("bootstrap", "registrations-complete");
   traceRuntime("bootstrap", "workbench-ui-synced");

@@ -60,10 +60,7 @@ export function createProjectSymbolState() {
     indexKindOptionsRenderKey: "",
     indexQuery: "",
     indexKindFilter: "all",
-    projectConfigEpoch: 0,
-    projectConfigInFlight: false,
     projectSemanticSnapshotId: null,
-    semanticWorkerConfigInFlight: false,
   };
 }
 
