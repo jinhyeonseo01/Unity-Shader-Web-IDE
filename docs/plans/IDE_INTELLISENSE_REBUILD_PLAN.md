@@ -819,7 +819,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
         - [x] V3b-2a 대체 객체 정리: `preprocess-analysis-controller.ts`의 `taskQueue`·`preciseSync`와 호출부(작업 예약·취소·준비 요청)를 지웠다. 키워드·정밀 모드 변경은 `applyAnalysisProfileChange`를 직접 부른다. 확인: 비활성 54줄, hover 정상
         - [x] V3b-2b(1) provider의 v2 대체 경로 삭제(`0a520cae`): hover·completion·signature help·outline·semantic tokens는 새 코어 결과만 쓴다(`monaco-provider-registry.ts` 575→270줄). 확인: 비활성 54줄, hover 정상
         - [x] V3b-2b(2) 상호작용 조정 계층 삭제: `progressive-interaction-controller`·`interactive-request-executor`·`interactive-progressive-session`·`strict-navigation-readiness`·`interactive-status-overlay`(진행 표시 오버레이, CSS·문구 5개 포함)를 지웠다. `strict-navigation-controller.ts`는 새 코어(Index → 워크스페이스)만 묻는다(520→115줄). `accuracyRouter`와 `ensure*Ready`·`beginProgressiveInteractiveAccuracy`·`awaitVisibleSemanticTokensForCurrentFile` API와 타입도 지웠다. 확인: 비활성 54줄, F12 → `Lighting.hlsl:18`, hover 정상. 참조(Shift+F12)는 이 Monaco 빌드에 참조 검색 액션이 없어 UI로 확인할 수 없다(원래 그렇다)
-        - [ ] V3b-2 나머지(다음: V3b-2c v2 클라이언트): `ls/`, `worker-clients.ts`와 `lsClient`·`preciseAnalysisClient` 참조, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`의 v2 부분, `symbol-index-loader*`(src 루트), v2 전용 설정(정확도 향상·백그라운드 정밀 준비·캐시·디버그 우회)
+        - [x] V3b-2c(1) v2 화면 표시 파이프라인 삭제: `preprocess-presentation-controller.ts`는 새 코어 비활성 범위 장식만 맡는다(868→150줄). v2 시맨틱 토큰 요청·수렴 단계 팝업·작업 진행 이벤트와 `preprocess-presentation-state`·`visible-convergence-stage`·`semantic-token-encoding`을 지웠다. 읽히지 않던 상태 필드 16개와 타입 19개, 문구 20개도 지웠다. 확인: 비활성 54줄, hover 정상, 시맨틱 토큰 180개(Index v5)
+        - [ ] V3b-2 나머지(다음: V3b-2c(2) v2 클라이언트): `ls/`, `worker-clients.ts`와 `lsClient`·`preciseAnalysisClient` 참조, `semantic-environment.ts`, `project-symbol-hydration-controller.ts`의 v2 부분, `symbol-index-loader*`(src 루트), v2 전용 설정(정확도 향상·백그라운드 정밀 준비·캐시·디버그 우회)
     - [x] V4 생성기·생성물 삭제(`a6ba3ccf`, `dee7d06a`): v2 생성기·검증기, `tools/_lib`의 v2 모듈, `tools/check-intellisense-v2/**`, `tools/check-fixtures/**`, v2 전용 검사, `book/public/generated/urp-17.5.0/`, `predev`·`prebuild`의 v2 단계
         - V3b와 독립이라 먼저 했다. 지운 것: `generate-shader-viewer-index-v2`·`verify-*`·`generate-all`, `_lib`의 `hlsl-parse`·`viewer-v2-*`·`generated-pipeline-config`·`package-resolve`, `generated-pipeline.config.json`, `check-intellisense-v2`, `check-clean-deploy-generator`, `check-project-symbol-hydration`, `check-reference-graph-layout`·`-primary`(v2 manifest를 읽었다. v5 include 그래프로 다시 만들 수 있다), `urp-17.5.0/`(추적 파일 360개)
         - `tools/check-fixtures/`를 지웠다. v2 조정 계층 검사(`analysis-bridge-macros`·`symbol-index-loader`·`visible-convergence-stage`·`visible-semantic-request-state`)는 지우고, v2와 무관한 모듈 검사 3개(`model-lifecycle`·`workbench-recent-history`·`workspace-file-templates`)는 `tools/checks/fixtures/`로 옮겼다
@@ -981,7 +982,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - 그 밖의 키워드 섹션은 접어 둔다
   - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
 
-### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-2b(2) 커밋 시점)
+### 다음 작업 (인수인계, 2026-11-25 갱신, V3b-2c(1) 커밋 시점)
 - 현재 상태
   - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
   - Phase 5: 기능 전환 완료. v2 삭제는 V1·V2·V3a·V3b-1·V4 완료, **V3b-2 남음**. 그 뒤 Phase 5 마무리 점검

@@ -48,7 +48,6 @@ export type EditorDocumentControllerDeps = {
   applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
   highlight: {
     setPopoverOpen: (open: boolean) => void;
-    detachVisiblePresentationOwner: () => void;
     refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
     handleActiveFileChanged: (
       fileId: string,
@@ -268,7 +267,6 @@ export function createEditorDocumentController(
   function handleLiveModelContentChanged(fileId: string, version: number): void {
     markPreciseAnalysisState(state, fileId, "stale", null, version);
     state.inactiveBranchRangesByFileId.delete(fileId);
-    state.semanticTokenCacheByFileId.delete(fileId);
     debounceUpdateDocument(fileId);
   }
 
@@ -571,7 +569,6 @@ export function createEditorDocumentController(
     if (state.highlightSettingsPopoverOpen) {
       deps.highlight.setPopoverOpen(false);
     }
-    deps.highlight.detachVisiblePresentationOwner();
     const model = await deps.modelLifecycle.ensureModel(fileId);
     state.editor.setModel(model);
     state.documentState.currentFileId = fileId;

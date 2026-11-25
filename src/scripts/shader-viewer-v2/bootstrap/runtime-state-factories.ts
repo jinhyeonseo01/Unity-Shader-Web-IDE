@@ -89,13 +89,10 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     analysisBridgeResolvedStateByFileId: new Map(),
     highlightAnalysisBusy: false,
     highlightAnalysisPopupTimerId: null,
-    highlightAnalysisQueuedPopupTimerByTaskId: new Map(),
     highlightAnalysisPopupShownAt: 0,
     highlightAnalysisPopupVisible: false,
     highlightAnalysisProgressToken: null,
     highlightAnalysisPreloadStepCount: 0,
-    highlightAnalysisRecursiveVisitCount: 0,
-    highlightAnalysisProgressByToken: new Map(),
     highlightAnalysisPopupTitle: getViewerV2Text(
       args.locale,
       "loading.popup.preprocessAnalysisTitle",
@@ -104,29 +101,17 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
       args.locale,
       "loading.popup.preprocessAnalysisDetail",
     ),
-    initialStrictBackgroundWarmupScheduled: false,
   };
 }
 
 export function createPreprocessRuntimeState() {
   return {
-    preprocessTaskQueue: [],
-    preprocessTaskByKey: new Map(),
-    preprocessTaskRunner: null,
-    preprocessTaskSequence: 0,
     preciseAnalysisStateByFileId: new Map(),
     preciseOverlayMacroStateByFileId: new Map(),
     preciseActiveIncludeTargetsByFileId: new Map(),
     interactiveOverlayCoverageByFileId: new Map(),
     rootWarmupPlannerStateByFileId: new Map(),
     preciseDemandCompletenessByFileId: new Map(),
-    progressiveInteractiveSessionByKind: new Map(),
-    visiblePreprocessPresentationEpochSequence: 0,
-    visiblePreprocessPresentationState: null,
-    visibleConvergenceStageState: null,
-    visibleSemanticTokenRequestState: null,
-    backgroundSemanticTokenRequestStateByFileId: new Map(),
-    preparedVisiblePreprocessPresentation: null,
     inactiveBranchRangesByFileId: new Map(),
     inactiveBranchRangeDecorationIdsByFileId: new Map(),
   };

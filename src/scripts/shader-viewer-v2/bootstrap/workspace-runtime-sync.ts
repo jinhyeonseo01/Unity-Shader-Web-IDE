@@ -105,7 +105,6 @@ export function createWorkspaceRuntimeSyncController(
     state.filePayloadPromises.delete(fileId);
     state.documentState.filePayloadCache.delete(fileId);
     state.diagnosticsByFileId.delete(fileId);
-    state.semanticTokenCacheByFileId.delete(fileId);
     state.tabCursorByFileId.delete(fileId);
     state.virtualIncludeEdgesBySource.delete(fileId);
     state.indexedWorkerDocsByFileId.delete(fileId);

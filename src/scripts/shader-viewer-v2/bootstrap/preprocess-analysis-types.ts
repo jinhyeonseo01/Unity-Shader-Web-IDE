@@ -1,4 +1,5 @@
-import type { LSInactiveBranchRangesResponse, LSDocumentSnapshot } from "../ls/protocol";
+import type { LSDocumentSnapshot } from "../ls/protocol";
+import type { ViewerV2InactiveBranchRanges } from "../types";
 import type {
   ViewerV2AnalysisContextOverlay,
   ViewerV2FilePayload,
@@ -95,4 +96,4 @@ export type InactiveBranchRangeRefreshFn = (
 
 export type InactiveBranchRangesRequestFn = (
   fileId: string,
-) => Promise<LSInactiveBranchRangesResponse | null>;
+) => Promise<ViewerV2InactiveBranchRanges | null>;

@@ -439,6 +439,19 @@ export type ViewerV2SemanticToken = {
   tokenModifiers?: string[];
 };
 
+// A document's text at a model version.
+export type ViewerV2DocumentSnapshot = {
+  source: string;
+  version: number;
+};
+
+// Inactive preprocessor ranges for one document version (1-based lines).
+export type ViewerV2InactiveBranchRanges = {
+  fileId: string;
+  docVersion: number;
+  ranges: Array<{ startLine: number; endLine: number }>;
+};
+
 export type ViewerV2SemanticTokens = {
   tokenTypes: string[];
   tokenModifiers: string[];

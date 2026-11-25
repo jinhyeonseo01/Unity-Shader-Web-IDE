@@ -3,16 +3,12 @@ import type {
   ViewerV2Diagnostic,
   ViewerV2FilePayload,
   ViewerV2Manifest,
-  ViewerV2SemanticTokens,
+  ViewerV2InactiveBranchRanges,
 } from "../types";
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
 import { ShaderViewerV2LsClient } from "../ls/client";
-import type {
-  LSHighlightAnalysisProgressStageId,
-  LSInactiveBranchRangesResponse,
-} from "../ls/protocol";
 import { createDocumentState } from "../state/document-state";
 import { createInitialUiState } from "../state/ui-state";
 import {
@@ -105,14 +101,6 @@ export type PreciseDemandCompletenessState = {
   demandCompleteness: PreciseDemandCompletenessMode;
 };
 
-export type VisiblePreprocessPresentationStage = "fast" | "precise" | "strict";
-export type VisibleConvergenceStageId =
-  | "precise-root-ready"
-  | "strict-root-ready"
-  | "visible-presentation-commit"
-  | "semantic-tokens"
-  | "inactive-ranges"
-  | "semantic-ready";
 export type ProjectSnapshotId = string;
 export type SemanticEnvironmentFlavor = "provisional" | "stable";
 export type ViewerV2EmbedSurface = "none" | "code";
@@ -132,65 +120,6 @@ export type SemanticEnvironmentSignature = DocumentSignature & {
   projectSnapshotId: ProjectSnapshotId | null;
   flavor: SemanticEnvironmentFlavor;
   key: string;
-};
-
-export type VisiblePreprocessPresentationState = {
-  epoch: number;
-  fileId: string | null;
-  analysisKey: string | null;
-  docVersion: number;
-  committedStage: VisiblePreprocessPresentationStage;
-  deferredFollowup: boolean;
-};
-
-export type VisibleConvergenceStageState = {
-  fileId: string;
-  epoch: number;
-  stageId: VisibleConvergenceStageId;
-  updatedAt: number;
-};
-
-export type PreparedVisiblePreprocessPresentation = {
-  epoch: number;
-  fileId: string;
-  analysisKey: string;
-  docVersion: number;
-  semanticEnvironmentSignature: string;
-  encodedSemanticTokens: Uint32Array;
-  inactiveRangesPayload: LSInactiveBranchRangesResponse | null;
-  stage: Exclude<VisiblePreprocessPresentationStage, "fast">;
-};
-
-export type VisibleSemanticTokenRequestKind = "fast-visible" | "commit-visible";
-export type VisibleSemanticTokenRequestRole = "visible" | "background";
-export type VisibleSemanticTokenRequestLifecycle = "pending" | "settled";
-
-export type VisibleSemanticTokenRequestIdentity = {
-  epoch: number;
-  fileId: string;
-  analysisKey: string;
-  docVersion: number;
-  semanticEnvironmentSignature: string;
-};
-
-export type VisibleSemanticTokenRequestDescriptor = VisibleSemanticTokenRequestIdentity & {
-  requestFlavor: SemanticEnvironmentFlavor;
-  requestKind: VisibleSemanticTokenRequestKind;
-};
-
-export type VisibleSemanticTokenRequestState = VisibleSemanticTokenRequestDescriptor & {
-  promise: Promise<ViewerV2SemanticTokens | null>;
-  startedAt: number;
-  requestRole: VisibleSemanticTokenRequestRole;
-  upgradedToCommitVisible: boolean;
-  backgroundContinuation: boolean;
-  lifecycle: VisibleSemanticTokenRequestLifecycle;
-};
-
-export type HighlightAnalysisProgressState = {
-  recursiveVisitCount: number;
-  stageId: LSHighlightAnalysisProgressStageId | null;
-  updatedAt: number;
 };
 
 export type HighlightSettingsTabId = "general" | "analyzer";
@@ -233,63 +162,6 @@ export type AnalysisBridgeResolvedState = {
   derivedMacroNames: string[];
   bridgeIncludeChains: AnalysisBridgeIncludeChain[];
   dependencyFileIds: string[];
-};
-
-export type ProgressiveInteractiveKind = "hover" | "completion" | "signature";
-
-export type ProgressiveInteractivePhase =
-  | "pending-precise"
-  | "fast-settled"
-  | "precise-active";
-
-export type ProgressiveInteractiveSessionState = {
-  sessionId: string;
-  kind: ProgressiveInteractiveKind;
-  fileId: string;
-  requestUri: string;
-  requestVersion: number;
-  semanticEnvironmentSignature: string;
-  line: number;
-  col: number;
-  enforceCursorPosition: boolean;
-  phase: ProgressiveInteractivePhase;
-  lastPayloadKey: string | null;
-};
-
-export type PreprocessBackgroundTaskKind =
-  | "interactive-include-preload"
-  | "precise-include-source-prime"
-  | "precise-preprocess"
-  | "interactive-precise-overlay";
-
-export type PreprocessBackgroundTaskPopupPolicy = "none" | "auto" | "immediate";
-
-export type PreprocessTaskDependency = {
-  taskKey: string;
-  promise: Promise<void>;
-};
-
-export type PreprocessBackgroundTask = {
-  taskId: string;
-  taskKey: string;
-  kind: PreprocessBackgroundTaskKind;
-  fileId: string;
-  analysisKey: string | null;
-  targetFileId: string | null;
-  priority: number;
-  popupPolicy: PreprocessBackgroundTaskPopupPolicy;
-  dependsOn: PreprocessTaskDependency[];
-  progressToken: string | null;
-  demandCompleteness: PreciseDemandCompletenessMode;
-  createdAt: number;
-  enqueuedAt: number;
-  queueLengthAtEnqueue: number;
-  runSliceCount: number;
-  status: "pending" | "running";
-  run: () => Promise<void>;
-  promise: Promise<void>;
-  resolve: () => void;
-  reject: (error: unknown) => void;
 };
 
 export type StoredHighlightMacroSettings = {
@@ -353,7 +225,6 @@ export type RuntimeState = {
   projectConfigInFlight: boolean;
   projectSemanticSnapshotId: ProjectSnapshotId | null;
   semanticWorkerConfigInFlight: boolean;
-  semanticTokenCacheByFileId: Map<string, Uint32Array>;
   semanticTokensDidChange: MonacoEventEmitter<void>;
   runtimeTraceEnabled: boolean;
   disableSymbolCacheEnabled: boolean;
@@ -375,37 +246,19 @@ export type RuntimeState = {
   analysisBridgeResolvedStateByFileId: Map<string, AnalysisBridgeResolvedState>;
   highlightAnalysisBusy: boolean;
   highlightAnalysisPopupTimerId: number | null;
-  highlightAnalysisQueuedPopupTimerByTaskId: Map<string, number>;
   highlightAnalysisPopupShownAt: number;
   highlightAnalysisPopupVisible: boolean;
   highlightAnalysisProgressToken: string | null;
   highlightAnalysisPreloadStepCount: number;
-  highlightAnalysisRecursiveVisitCount: number;
-  highlightAnalysisProgressByToken: Map<string, HighlightAnalysisProgressState>;
   highlightAnalysisPopupTitle: string;
   highlightAnalysisPopupDetail: string;
-  initialStrictBackgroundWarmupScheduled: boolean;
-  preprocessTaskQueue: PreprocessBackgroundTask[];
-  preprocessTaskByKey: Map<string, PreprocessBackgroundTask>;
-  preprocessTaskRunner: Promise<void> | null;
-  preprocessTaskSequence: number;
   preciseAnalysisStateByFileId: Map<string, FilePreciseAnalysisState>;
   preciseOverlayMacroStateByFileId: Map<string, PreciseOverlayMacroState>;
   preciseActiveIncludeTargetsByFileId: Map<string, PreciseActiveIncludeTargetsState>;
   interactiveOverlayCoverageByFileId: Map<string, PreciseOverlayCoverageState>;
   rootWarmupPlannerStateByFileId: Map<string, RootWarmupPlannerState>;
   preciseDemandCompletenessByFileId: Map<string, PreciseDemandCompletenessState>;
-  progressiveInteractiveSessionByKind: Map<
-    ProgressiveInteractiveKind,
-    ProgressiveInteractiveSessionState
-  >;
-  visiblePreprocessPresentationEpochSequence: number;
-  visiblePreprocessPresentationState: VisiblePreprocessPresentationState | null;
-  visibleConvergenceStageState: VisibleConvergenceStageState | null;
-  visibleSemanticTokenRequestState: VisibleSemanticTokenRequestState | null;
-  backgroundSemanticTokenRequestStateByFileId: Map<string, VisibleSemanticTokenRequestState>;
-  preparedVisiblePreprocessPresentation: PreparedVisiblePreprocessPresentation | null;
-  inactiveBranchRangesByFileId: Map<string, LSInactiveBranchRangesResponse>;
+  inactiveBranchRangesByFileId: Map<string, ViewerV2InactiveBranchRanges>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;
   navBack: ViewerV2NavigationEntry[];

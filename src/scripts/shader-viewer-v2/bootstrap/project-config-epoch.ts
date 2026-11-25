@@ -18,7 +18,6 @@ export function bumpProjectConfigEpochWithTrace(
 ): void {
   const previousEpoch = state.projectConfigEpoch;
   state.projectConfigEpoch += 1;
-  const requestState = state.visibleSemanticTokenRequestState;
   traceRuntime("bootstrap", "project-config-epoch-bump", {
     phase,
     reason,
@@ -26,11 +25,6 @@ export function bumpProjectConfigEpochWithTrace(
     nextEpoch: state.projectConfigEpoch,
     projectConfigInFlight: state.projectConfigInFlight,
     currentFileId: state.documentState.currentFileId,
-    visibleSemanticRequestFileId: requestState?.fileId || null,
-    visibleSemanticRequestEpoch: requestState?.epoch ?? null,
-    visibleSemanticRequestSemanticEnvironmentSignature: requestState?.semanticEnvironmentSignature ?? null,
-    visibleSemanticRequestFlavor: requestState?.requestFlavor ?? null,
-    visibleSemanticRequestKind: requestState?.requestKind || null,
     ...details,
   });
 }

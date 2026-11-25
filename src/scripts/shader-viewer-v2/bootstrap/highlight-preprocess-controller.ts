@@ -57,7 +57,6 @@ export type HighlightPreprocessController = {
     options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
   ) => Promise<void>;
   handleDocumentUpdated: (fileId: string) => void;
-  detachVisiblePresentationOwner: () => void;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
 };
 
@@ -451,7 +450,6 @@ export function createHighlightPreprocessController(
     isPopoverTarget: (target) => ui.isPopoverTarget(target),
     handleActiveFileChanged: (fileId, options) => analysis.handleActiveFileChanged(fileId, options),
     handleDocumentUpdated: (fileId) => analysis.handleDocumentUpdated(fileId),
-    detachVisiblePresentationOwner: () => analysis.detachVisiblePresentationOwner(),
     refreshInactiveRangesForActiveFile: (options) => analysis.refreshInactiveRangesForActiveFile(options),
   };
 }
