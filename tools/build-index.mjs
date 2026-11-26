@@ -239,8 +239,12 @@ let profileAnalyses = 0;
 // shift every later declaration of the unit (a workspace file including it
 // loses its own symbols), so the count is printed on every build (plan §3.13).
 // Grouped by the first error's place: one place is one gap.
+// Pass units (.shader passes) have their full Unity context, so an error there
+// is always an analyzer gap and fails the build (plan §3.13.4 PA6). Standalone
+// files may lack the includes that define their names and only warn.
 const parseErrors = new Map(); // "message at file:line" -> analysis labels
-const analyzeUnit = (result, label) => {
+const passParseErrors = new Map(); // parseErrors key -> first pass unit label
+const analyzeUnit = (result, label, isPassUnit = false) => {
   const services = UnitServices.analyze(result, declarations);
   const errors = services.unit.ast.errors;
   if (errors.length > 0) {
@@ -248,6 +252,7 @@ const analyzeUnit = (result, label) => {
     const p = t ? result.files.get(t.fileId)?.positionOf(t.start) : null;
     const key = `${errors[0].message} at ${t?.fileId ?? "?"}:${p?.line ?? "?"}`;
     parseErrors.set(key, [...(parseErrors.get(key) ?? []), label]);
+    if (isPassUnit && !passParseErrors.has(key)) passParseErrors.set(key, label);
   }
   return services;
 };
@@ -256,13 +261,13 @@ for (const p of passList) {
   if (!files) continue;
   const analyzeWith = (keywords) => preprocessUnityPass({ file: load(p.shaderFileId), structure: p.structure, subShaderIndex: p.host.subShaderIndex, passIndex: p.host.passIndex, platform: "d3d", stage: "fragment", keywords, resolveInclude, loadFile: load });
   const unit = analyzeWith([]);
-  const services = analyzeUnit(unit.result, `${p.key} []`);
+  const services = analyzeUnit(unit.result, `${p.key} []`, true);
   analyzedUnits += 1;
   const toggles = [...unit.facts.declaredKeywords].filter((k) => !unit.facts.dynamicKeywords.has(k) && profileBit.has(k)).sort();
   const toggleBits = new Set(toggles.map((k) => profileBit.get(k)));
   for (const fileId of files) accumulate(fileId, services, 0, toggleBits);
   for (const keyword of toggles) {
-    const variant = analyzeUnit(analyzeWith([keyword]).result, `${p.key} [${keyword}]`);
+    const variant = analyzeUnit(analyzeWith([keyword]).result, `${p.key} [${keyword}]`, true);
     profileAnalyses += 1;
     for (const fileId of files) accumulate(fileId, variant, profileBit.get(keyword));
   }
@@ -436,6 +441,11 @@ if (parseErrors.size > 0) {
   const total = [...parseErrors.values()].reduce((n, labels) => n + labels.length, 0);
   const shown = listParseErrors ? [...parseErrors].map(([place, labels]) => `  ${place} (${labels.length} analyses, e.g. ${labels[0]})\n`).join("") : "";
   process.stderr.write(`[build-index] warning: parse errors in ${total} analyses, ${parseErrors.size} places${listParseErrors ? ":" : " (--parse-errors lists them)"}\n${shown}`);
+}
+if (passParseErrors.size > 0) {
+  const places = [...passParseErrors].map(([place, label]) => `  ${place} (e.g. ${label})\n`).join("");
+  process.stderr.write(`[build-index] error: parse errors in pass units (a .shader pass has its full Unity context, so each is an analyzer gap):\n${places}`);
+  process.exit(1);
 }
 process.stdout.write(`[build-index] files=${fileIds.length} passUnits=${passList.length} analyzedUnits=${analyzedUnits} profiles=${profileKeywords.length + 1} profileAnalyses=${profileAnalyses} variantRows=${variantRows} symbols=${manifestFiles.reduce((n, f) => n + f.symbols, 0)} occurrences=${manifestFiles.reduce((n, f) => n + f.occurrences, 0)} xrefSymbols=${xref.size} outFiles=${fileCount(outDir)} bytes=${totalBytes(outDir)} (${Date.now() - started}ms) -> ${path.relative(repoRoot, outDir)}\n`);
 

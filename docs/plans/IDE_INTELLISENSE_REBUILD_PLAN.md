@@ -928,7 +928,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 후속(§3.12.6, 사용자 질문 2026-11-26): NC4 다른 매크로를 거쳐 버려지는 인자 → NC5 평가하지 않은 조건의 이름 → NC6 버려진 인자 hover에 효력 있는 정의
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
-### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA5 완료, PA6 대기
+### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA6 완료
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 남은 순서: PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5·PA6 다시 측정. NC 다음, Phase 7보다 먼저 한다
 
@@ -1441,7 +1441,17 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 결과: 파싱 오류가 있는 분석 47개 → 42개. 패스 unit(`.shader` 패스)의 파싱 오류 0. `check:core-preprocess` 패스 unit 미해석 참조 7개(0.0004%, Phase 3 측정은 0.007%), 호출 미해석 0.002%(Phase 3 측정 0.014%), 모호 0.166%(Phase 3 측정과 같음)
   - 검사: `test:core` 69개, `check:oracle` 기준 통과, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 78,069 → 78,151, 버려진 인자 560 → 564), `check:index` 결정성(22,450,096바이트), `check:runtime`, `astro check` 0 errors, 빌드 2,946페이지
   - 브라우저 확인: `FallbackShader.shader` 17행 `UNITY_VERTEX_INPUT_INSTANCE_ID` hover → `<BUILTIN>/UnityInstancing.cginc:104` 매크로, 30행 `UnityObjectToClipPos(v.vertex)` → `float4 UnityObjectToClipPos(float4)` `<BUILTIN>/UnityShaderUtilities.cginc:53`, 진단 표시 0
-- [ ] PA6 다시 측정하고 문맥 부족 목록 확정. 패스 unit의 오류가 0이 되면 생성기가 패스 unit 오류를 실패로 처리
+- [x] PA6 다시 측정하고 문맥 부족 목록 확정. 패스 unit의 오류가 0이 되면 생성기가 패스 unit 오류를 실패로 처리
+  - 남은 42개 분석(37곳)은 모두 단독 분석 파일이다. 패스 unit(`.shader` 패스)과 그 호스트로 분석하는 헤더에는 오류가 없다
+  - 하나씩 확인한 결과 모두 그 파일이 쓰는 이름을 그 파일이 include하지 않는 문맥 부족이다. 파서 결함이 아니므로 고치지 않고, 워크스페이스 진단도 숨기지 않는다
+    - `real`·`real3` 등(Common.hlsl 미포함): `CommonLighting.hlsl:21`, `AreaLighting.hlsl:14`, `CommonShadow.hlsl:8`, `NormalSurfaceGradient.hlsl:33`, `PerPixelDisplacement.hlsl:27`, `Refraction.hlsl:26`, `SixWayLighting.hlsl:11`, `Tessellation.hlsl:7`, `Packing.hlsl:28`, `SampleUVMappingInternal.hlsl:7`, `SampleUVMappingNormalInternal.hlsl:1`
+    - `CBUFFER_START`·`TEXTURE2D`·`SAMPLER` 매크로(API 헤더 미포함): `*.cs.hlsl:9` 6곳, `STP.cs.hlsl:14`, `ShaderDebugPrint.hlsl:35`, `GlobalSamplers.hlsl:7`, `TerrainTextureNode.hlsl:3`
+    - 다른 헤더의 타입·매크로(`UnifiedRT::`, `SurfaceData`, `BvhNode`, `GroupBallot`, `STP_STATIC`, `UNIFIED_RT_DECLARE_ACCEL_STRUCT` 등): `TraceRayPathTracing.hlsl:11`, `ComputeRaygenShader.hlsl:13`, `HardwareRaygenShader.hlsl:6`, `TerrainRayMarching.hlsl:84`, `LightSampling.hlsl:1023`, `PathTracing.hlsl:19`, `Estimation.hlsl:30`, `PunctualLightSampling.hlsl:11`, `bvh2il.hlsl:215`, `RayQuerySoftware.hlsl:261`, `ThreadingEmuImpl.hlsl:271`, `ThreadingSM6Impl.hlsl:154`, `Stp.hlsl:988`, `VFXLitPixelOutput.hlsl:42`
+    - `IrradianceCompression.hlsl:21`: `UNITY_UNROLL`이 없다. 상대 include `"Common.hlsl"`이 `SurfaceCache/Common.hlsl`로 해석되기 때문이다(Unity도 같다)
+    - `GraniteShaderLibBase.hlsl:452`: `gra_Float2`가 플랫폼 조건(`GRA_HLSL_5` 등) 안에서만 정의된다
+  - 생성기(`tools/build-index.mjs`): 패스 unit 분석(키워드 프로파일 포함)의 파싱 오류는 빌드를 실패시킨다(종료 코드 1, 위치와 분석 이름 출력, `current.json`을 쓰지 않음). 단독 분석 파일은 지금처럼 경고만 낸다
+  - 확인: `FallbackShader.shader`에 일부러 구문 오류를 넣으면 `build:index`가 종료 코드 1과 위치를 낸다(확인 후 되돌림). 실제 패키지로는 통과
+  - 검사: `build:index` 종료 코드 0(경고: 단독 분석 42개·37곳), 색인 바이트 그대로(22,450,096), `check:index` 결정성, `check:runtime`, `astro check` 0 errors
 
 ### Phase 7. 검색 노출
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
