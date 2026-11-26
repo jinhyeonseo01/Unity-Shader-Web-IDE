@@ -17,6 +17,7 @@ export type IdeSymbolDefinition = {
 export type IdeSymbolSeo = {
   name: string;
   routePath: string;
+  description: string; // human-reviewed description (src/data/symbol-descriptions.json), empty when none
   kinds: string[];
   packages: string[];
   packageVersion: string;
@@ -49,7 +50,7 @@ export function getSymbolSeoDescription(symbol: IdeSymbolSeo): string {
   const overloads = count > 1
     ? ` ${count} ${symbol.kinds.length === 1 && symbol.kinds[0] === "function" ? "overloads" : "definitions"}.`
     : "";
-  return `${symbol.name} in Unity ${packageLabel(symbol)} shader source: ${first.detail}, defined in `
+  return `${symbol.description ? `${symbol.description} ` : ""}${symbol.name} in Unity ${packageLabel(symbol)} shader source: ${first.detail}, defined in `
     + `${fileNameOf(first.fileId)}:${first.line}.${overloads} Used ${symbol.useCount} times in `
     + `${symbol.usedInFiles} files. Open it in the Unity Shader Web IDE.`;
 }

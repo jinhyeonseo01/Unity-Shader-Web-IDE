@@ -43,6 +43,7 @@ const fileNameOf = (fileId: string) => fileId.split("/").at(-1) || fileId;
     </span>
   </summary>
   <div class="shader-file-source-panel__body">
+    {symbol.description && <p class="shader-symbol-panel__doc" data-ide-symbol-description>{symbol.description}</p>}
     <h2 class="sr-only">{symbol.name} {definitionLabel}s</h2>
     <ol class="shader-symbol-panel__definitions">
       {symbol.definitions.map((definition) => (

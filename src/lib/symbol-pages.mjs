@@ -14,6 +14,11 @@ import { hasIdeFileRoute, toIdeFileRoutePath, toIdeSymbolRoutePath } from "./ide
 import { DEFAULT_GENERATED_ROOT, readIndexV5 } from "./index-v5.mjs";
 import { rowInProfile } from "../analysis-core/index-client/chunk.ts";
 
+// Human-reviewed 1-3 sentence descriptions of core symbols (plan §3.10 4),
+// name -> text. Only reviewed text goes in; generated drafts stay out.
+const DESCRIPTIONS_PATH = path.resolve("src/data/symbol-descriptions.json"); // builds run from the repo root
+const readDescriptions = () => (fs.existsSync(DESCRIPTIONS_PATH) ? JSON.parse(fs.readFileSync(DESCRIPTIONS_PATH, "utf8")) : {});
+
 const PAGE_KINDS = new Set(["function", "struct", "macro"]);
 // Include guards: `FOO_INCLUDED`, `FOO_HLSL`, `__FOO_HLSL__`, `__ACES__`.
 const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)_*$|^__[A-Z0-9_]+__$/;
@@ -205,6 +210,7 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     byFoldedName.set(key, [...(byFoldedName.get(key) ?? []), name]);
   }
 
+  const descriptions = readDescriptions();
   const pages = [];
   for (const spellings of byFoldedName.values()) {
     const uses = spellings.reduce((n, s) => n + (useCount.get(s) ?? 0), 0);
@@ -220,6 +226,7 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     pages.push({
       name,
       routePath: toIdeSymbolRoutePath(name),
+      description: descriptions[name] ?? "",
       kinds: [...new Set(definitions.map((d) => d.kind))],
       packages: [...new Set(definitions.map((d) => d.package))],
       packageVersion: definitions.every((d) => d.package === "Built-in") ? editorVersion : packageVersion,
