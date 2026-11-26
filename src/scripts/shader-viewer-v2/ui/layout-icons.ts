@@ -1,10 +1,6 @@
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
   CodeXml,
   Download,
   ExternalLink,
@@ -12,7 +8,9 @@ import {
   FolderGit2,
   FolderOpen,
   FolderPlus,
+  FolderTree,
   ListFilter,
+  ListTree,
   Languages,
   Link,
   MoreVertical,
@@ -21,16 +19,8 @@ import {
 } from "lucide";
 
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
-export type LayoutChevronDirection = "left" | "right" | "up" | "down";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const PANEL_TOGGLE_ICONS: Record<LayoutChevronDirection, IconNode> = {
-  left: ChevronLeft as IconNode,
-  right: ChevronRight as IconNode,
-  up: ChevronUp as IconNode,
-  down: ChevronDown as IconNode,
-};
-
 export function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
   return document.createElementNS(SVG_NS, tagName);
 }
@@ -64,10 +54,15 @@ export function replaceLayoutIcon(host: HTMLElement | null, iconNode: IconNode, 
   host.replaceChildren(createLucideIcon(iconNode, className));
 }
 
-export function setPanelToggleIcon(host: HTMLElement | null, direction: LayoutChevronDirection): void {
+/** Side panel toggles show what the panel holds (file tree, outline) instead
+ *  of a direction arrow; the open state is the pressed look of the button
+ *  (aria-expanded) (2026-11-27). */
+export const SIDE_PANEL_ICONS = { files: FolderTree as IconNode, outline: ListTree as IconNode } as const;
+
+export function setSidePanelIcon(host: HTMLElement | null, panel: keyof typeof SIDE_PANEL_ICONS): void {
   replaceLayoutIcon(
     host,
-    PANEL_TOGGLE_ICONS[direction],
+    SIDE_PANEL_ICONS[panel],
     "shader-viewer-v2-action-icon shader-viewer-v2-panel-toggle-icon",
   );
 }
@@ -85,8 +80,8 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-highlight-settings]", SlidersHorizontal as IconNode],
     ["[data-svv2-icon-files-filter]", ListFilter as IconNode],
     ["[data-svv2-icon-highlight-settings-close]", X as IconNode],
-    ["[data-svv2-icon-files-toggle]", ChevronLeft as IconNode],
-    ["[data-svv2-icon-outline-toggle]", ChevronLeft as IconNode],
+    ["[data-svv2-icon-files-toggle]", SIDE_PANEL_ICONS.files],
+    ["[data-svv2-icon-outline-toggle]", SIDE_PANEL_ICONS.outline],
     ["[data-svv2-icon-nav-back]", ArrowLeft as IconNode],
     ["[data-svv2-icon-nav-forward]", ArrowRight as IconNode],
     ["[data-svv2-icon-export]", Download as IconNode],

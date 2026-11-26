@@ -1,3 +1,5 @@
+import { isNarrowLayout } from "../ui/narrow-layout";
+
 export type ViewerV2UiState = {
   filesCollapsed: boolean;
   outlineCollapsed: boolean;
@@ -14,8 +16,11 @@ export function parseCollapsedDataset(value: string | null | undefined, fallback
 }
 
 export function createInitialUiState(root: HTMLElement): ViewerV2UiState {
+  // Narrow screens start with the file panel collapsed: it stacks above the
+  // editor there and would take the whole screen (2026-11-27).
+  const narrow = isNarrowLayout();
   return {
-    filesCollapsed: parseCollapsedDataset(root.dataset.initialFilesCollapsed, false),
+    filesCollapsed: narrow || parseCollapsedDataset(root.dataset.initialFilesCollapsed, false),
     outlineCollapsed: parseCollapsedDataset(root.dataset.initialOutlineCollapsed, true),
     filesQuery: "",
     // Viewer V2 defaults to view mode; only Workspaces page can effectively apply this override.

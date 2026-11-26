@@ -2,6 +2,7 @@ import { outlineOf } from "./index-v5-bridge";
 import { applyDiagnosticMarkers } from "./file-view-controller";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import { renderOutlinePanel } from "../ui/outline-panel";
+import { closePanelAfterPickOnNarrowLayout } from "../ui/narrow-layout";
 import {
   normalizeTabCursor,
   safeSessionStorageSet,
@@ -214,6 +215,7 @@ export function createEditorDocumentController(
           state.editor.revealPositionInCenter({ lineNumber: nextLine, column: nextCol });
           state.editor.setPosition({ lineNumber: nextLine, column: nextCol });
           state.editor.focus();
+          closePanelAfterPickOnNarrowLayout(state.layout.outlineToggleButtonEl, state.uiState.outlineCollapsed);
         },
       });
     }, (error: unknown) => {

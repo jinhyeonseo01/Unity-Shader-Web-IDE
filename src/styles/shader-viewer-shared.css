@@ -32,6 +32,13 @@
     background: var(--svv2-bg);
   }
 
+  /* Closed source panel: the IDE and the strip fill the window exactly, so the
+     page does not scroll and no scrollbar covers the IDE's right edge
+     (sub-pixel rounding of rem heights could add one pixel). */
+  .shader-viewer-ide-page--source-route:not(:has(.shader-file-source-panel[open])) {
+    overflow-y: hidden;
+  }
+
   /* The page scrolls here (the source panel below the IDE), so the IDE takes
      the width left beside a scrollbar instead of 100vw, which put its right
      edge under the scrollbar (2026-11-27). */

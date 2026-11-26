@@ -3,6 +3,7 @@ import type { ViewerV2TextKey } from "../i18n-types";
 import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "../i18n";
 import { renderFeatureNav } from "../ui/feature-nav";
 import { renderFilesPanel } from "../ui/files-panel";
+import { closePanelAfterPickOnNarrowLayout } from "../ui/narrow-layout";
 import { renderTopTabs } from "../ui/top-tabs";
 import { renderDocsSitemap } from "../ui/docs-sitemap";
 import {
@@ -811,6 +812,7 @@ export function createWorkbenchPagesSurfaceController(
           return;
         }
         void deps.openFile(state, fileId);
+        closePanelAfterPickOnNarrowLayout(state.layout.filesToggleButtonEl, state.uiState.filesCollapsed);
       },
       onContextMenu: (fileId, point) => {
         deps.workspace.showViewerFileContextMenu(fileId, point);
@@ -824,10 +826,11 @@ export function createWorkbenchPagesSurfaceController(
       activePageId: state.workbenchState.activePageId,
       pageRoutes: state.workbenchPageRoutes,
       containerEl: state.layout.featureNavEl,
-      // Files tab: the static list of every source file (plan §9 R7).
+      // Files tab: the static list of every source file (plan §9 R7). It is a
+      // plain link to another page, so it sits last, after the IDE pages.
       extraLinks: [{
         id: "files",
-        afterPageId: "edit",
+        afterPageId: "docs",
         label: deps.text(state, "workbench.files.label"),
         description: deps.text(state, "workbench.files.description"),
         href: IDE_FILE_INDEX_ROUTE_PATH,

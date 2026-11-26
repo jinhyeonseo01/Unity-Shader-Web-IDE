@@ -1,6 +1,7 @@
 import { ScanSearch, SlidersHorizontal } from "lucide";
 import { getViewerV2Text } from "../i18n";
 import { replaceLayoutIcon } from "../ui/layout-icons";
+import { isNarrowLayout, NARROW_LAYOUT_QUERY } from "../ui/narrow-layout";
 import {
   isEffectiveInactiveBranchRangeDimmingEnabled,
   isEffectiveInactiveSemanticDimmingEnabled,
@@ -132,9 +133,11 @@ export function createHighlightPreprocessUi(
   const placeTools = () => {
     if (tools.length === 0) return;
     const { mainEl, analyzerBodyEl } = state.layout;
+    // Narrow screens have no tool panel (CSS): the parts stay in the dialog.
+    const panelAvailable = !isNarrowLayout();
     let shownInDialog = false;
     for (const tool of tools) {
-      const isActive = activeTool === tool.id;
+      const isActive = activeTool === tool.id && panelAvailable;
       const inDialog = state.highlightSettingsPopoverOpen && state.highlightSettingsActiveTab === tool.tab;
       if (isActive && !inDialog) {
         if (tool.contentEl.parentElement !== analyzerBodyEl) analyzerBodyEl.appendChild(tool.contentEl);
@@ -151,7 +154,7 @@ export function createHighlightPreprocessUi(
         tool.buttonEl.title = label;
       }
     }
-    const current = tools.find((tool) => tool.id === activeTool);
+    const current = panelAvailable ? tools.find((tool) => tool.id === activeTool) : undefined;
     mainEl.classList.toggle("is-tool-panel-collapsed", !current);
     state.layout.toolNoteEl.hidden = !shownInDialog;
     if (current) {
@@ -315,6 +318,7 @@ export function createHighlightPreprocessUi(
         refreshTool();
       });
     }
+    window.matchMedia(NARROW_LAYOUT_QUERY).addEventListener("change", () => syncUi());
     placeTools();
     refreshTool();
   };

@@ -16,7 +16,8 @@ import {
   resolveViewerV2WorkbenchPageMode,
 } from "./state/workbench-state";
 import { mountViewerV2Layout } from "./ui/layout";
-import { setPanelToggleIcon } from "./ui/layout-icons";
+import { setSidePanelIcon } from "./ui/layout-icons";
+import { NARROW_LAYOUT_QUERY } from "./ui/narrow-layout";
 import {
   registerDocsTocResizeObserver,
 } from "./docs/toc";
@@ -432,17 +433,12 @@ function scheduleActiveFileStatusRefresh(state: RuntimeState, delayMs: number): 
 }
 
 function applyPanelCollapseState(state: RuntimeState): void {
-  const isMobilePanelLayout = window.matchMedia("(max-width: 980px)").matches;
-  const filesDirection = isMobilePanelLayout
-    ? (state.uiState.filesCollapsed ? "down" : "up")
-    : (state.uiState.filesCollapsed ? "right" : "left");
-  const outlineDirection = isMobilePanelLayout
-    ? (state.uiState.outlineCollapsed ? "down" : "up")
-    : (state.uiState.outlineCollapsed ? "right" : "left");
   state.layout.shellEl.classList.toggle("is-files-collapsed", state.uiState.filesCollapsed);
   state.layout.shellEl.classList.toggle("is-outline-collapsed", state.uiState.outlineCollapsed);
-  setPanelToggleIcon(state.layout.filesToggleIconEl, filesDirection);
-  setPanelToggleIcon(state.layout.outlineToggleIconEl, outlineDirection);
+  setSidePanelIcon(state.layout.filesToggleIconEl, "files");
+  setSidePanelIcon(state.layout.outlineToggleIconEl, "outline");
+  state.layout.filesToggleButtonEl.setAttribute("aria-expanded", state.uiState.filesCollapsed ? "false" : "true");
+  state.layout.outlineToggleButtonEl.setAttribute("aria-expanded", state.uiState.outlineCollapsed ? "false" : "true");
   // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
   window.requestAnimationFrame(() => {
     state.editor.layout();
@@ -558,15 +554,18 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     dimInactiveSemanticTokens: settings.inactiveSemanticDimmingEnabled,
   });
   const layout = mountViewerV2Layout(root, routing.locale);
-  const mobilePanelLayoutMedia = window.matchMedia("(max-width: 980px)");
+  const mobilePanelLayoutMedia = window.matchMedia(NARROW_LAYOUT_QUERY);
+  // Narrow screens: no minimap, the code gets the width (2026-11-27).
+  const minimapEnabledForViewport = () => embedSurface !== "code" && !mobilePanelLayoutMedia.matches;
   const syncPanelToggleIconsForViewport = () => {
     applyPanelCollapseState(state);
+    state.editor.updateOptions({ minimap: { enabled: minimapEnabledForViewport() } });
   };
   const { dialogApi } = createWorkspaceDialogController(layout);
   const editor = monaco.editor.create(layout.editorEl, {
     language: "hlsl",
     theme: "shader-v2-dark",
-    minimap: { enabled: embedSurface !== "code" },
+    minimap: { enabled: minimapEnabledForViewport() },
     fontFamily: "IBM Plex Mono, Consolas, monospace",
     fontSize: editorFontSizeFromZoomPercent(settings.initialZoomPercent),
     scrollBeyondLastLine: false,
