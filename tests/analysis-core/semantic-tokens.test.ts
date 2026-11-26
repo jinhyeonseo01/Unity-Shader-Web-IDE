@@ -2,8 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
-import os from "node:os";
+import { ensureIndex } from "../../tools/_lib/index-build.mjs";
 import { encodeSemanticTokens, symbolKindFromId, tokenTypeFor } from "../../src/analysis-core/services/semantic-tokens";
 import { fileViewFromIndexUnit, inactiveRegionTokens, inactiveSpanAt, kindsOfResolvedNames, ROLE_CODE } from "../../src/analysis-core/services/file-view";
 
@@ -101,13 +100,11 @@ test("inactive-span tokens: only words wholly inside a dropped argument, other p
   assert.equal(inactiveSpanAt(view, 2, 19), null);
 });
 
+// Reads the current index: built from the current inputs, or built now when
+// they changed (tools/_lib/index-build.mjs), so it is what build-index writes.
 test("LitInput.hlsl tokens from the v5 index", () => {
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "v5-tokens-"));
-  const r = spawnSync(process.execPath, [
-    "--max-old-space-size=8192", "--disable-warning=ExperimentalWarning", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-    "--import", "./tools/_lib/ts-register.mjs", "tools/build-index.mjs", "--out", out,
-  ], { cwd: process.cwd(), encoding: "utf8" });
-  assert.equal(r.status, 0, r.stderr);
+  const out = ensureIndex({ quiet: true });
+  assert.ok(out, "no index");
   const unit = JSON.parse(fs.readFileSync(path.join(out, "units", `${Buffer.from("<URP>/Shaders/LitInput.hlsl").toString("base64url")}.json`), "utf8"));
   const tokens = fileViewFromIndexUnit("<URP>/Shaders/LitInput.hlsl", unit).tokens;
   const src = fs.readFileSync("Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl", "utf8").replace(/\r\n/g, "\n").split("\n");
@@ -119,5 +116,4 @@ test("LitInput.hlsl tokens from the v5 index", () => {
   assert.equal(tokenAt(250, "SampleAlbedoAlpha")?.type, "function");
   assert.equal(tokenAt(251, "albedoAlpha")?.type, "variable");
   assert.equal(tokenAt(248, "uv")?.type, "parameter");
-  fs.rmSync(out, { recursive: true, force: true });
 });

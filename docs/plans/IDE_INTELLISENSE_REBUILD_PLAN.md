@@ -1531,11 +1531,31 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 크기 한도는 문제가 아니다. Cloudflare Pages 정적 파일 한도는 파일당 25MiB, 파일 수 20,000개(무료)다. 색인은 이미 1,077개 파일로 나뉘어 있고 가장 큰 파일은 `search.json` 약 0.8MB다. 런타임은 필요한 파일만 받는다(`manifest.json` → 파일별 `units/<key>.json`, `sources/`, `xref/00~31.json`). 10MB 한도는 Worker(Pages Functions) 스크립트 크기 한도이고, `functions/`는 12KB다
   - 방법: 색인은 로컬(패키지 갱신·분석기 변경 때)에서만 만든다. 배포 빌드는 만들어 둔 색인을 쓰고 생성기를 돌리지 않는다. 후보는 (a) 로컬에서 빌드한 `dist`를 `wrangler pages deploy`로 올리기, (b) 색인을 git에 커밋하고 `prebuild`가 생성기 대신 색인 존재·버전만 확인하기. (b)는 분석기를 고칠 때마다 큰 diff가 생기므로 (a)를 먼저 검토한다
   - 확인: 배포 빌드 명령에서 `build-index`가 돌지 않는다. 색인이 없거나 `current.json`의 생성기 버전과 맞지 않으면 빌드가 분명한 메시지로 실패한다. `check:site`(Cloudflare 한도 포함) 통과
-- [x] Phase 7 마무리 점검(리팩터링·정리·규약) — 이 커밋
+- [x] Phase 7 마무리 점검(리팩터링·정리·규약) — `313a2564`
   - 패키지 파일 읽기 중복 제거: 도구 5개(`build-index`, `check-core-preprocess-all`, `check-host-bridge`, `check-keyword-presets`, `build-review-sample`)와 `macro-expansion.mjs`가 각자 갖던 `load`·`resolveInclude`를 `src/lib/package-source-files.mjs`(`createPackageSourceFiles`) 하나로 모았다
   - 단독 분석 predefine(`d3d` + fragment + `SHADER_TARGET 45`)을 `standaloneDefines(platform)`(unity-pass-unit.ts) 하나로 모았다. `WorkspaceAnalyzer`, `build-index`, `check-core-preprocess-all`, `check-host-bridge`, `macro-expansion.mjs`가 쓴다
   - 문서: 계획 Phase 7 상태·다음 순서 갱신, 패키지 갱신 절차에 공용 로더 위치 추가
   - 검사: `test:core` 70개, `check:file-view`(기본·`--profiles`), `check:index`(결정성, 520/520, 중복 0), `check:runtime`, `astro check` 0 errors, `pnpm build`(색인 재생성 후 같은 25,965,851바이트, 3,480페이지), `check:site` 모두 통과
+
+### 검증·빌드 속도 정리 (2026-11-26 추가, 사용자 요청)
+
+검증 범위와 정밀도는 그대로 두고 같은 일을 두 번 하는 부분을 없애고, 무거운 분석을 CPU 코어에 나눈다. 측정(i7-14700KF, 28 스레드): 한 단계씩 돌리면 약 17분이었다(`check:file-view --profiles` 371초, `check:index` 280초(색인 생성 2번), `test:core` 157초(색인 생성 2번), `pnpm build` 167초(색인 재생성 137초 포함), `check:site` 20초, `check:file-view` 16초, `astro check` 11초, `check:runtime` 4초).
+
+- [x] 색인 생성 병렬화 — 이 커밋. `build-index`의 pass 2(unit별 기본 분석 + 키워드별 분석 1,915개)를 자식 프로세스로 나눈다(`tools/_lib/parallel-tasks.mjs`). 자식은 분석마다 `accumulate`가 읽는 행만 돌려주고, 부모가 원래 순서(pass 순서 → 단독 파일, 기본 → 키워드)로 다시 쌓으므로 분석 순서·ref 번호·출력이 같다. 137초 → 34초. 확인: 이전 생성기(HEAD)와 새 생성기 출력의 digest가 같다(`3c1bb8c0…`, 1,076개 파일), `--parse-errors` 목록 42줄도 같다
+  - worker thread가 아니라 프로세스를 쓴다. 할당이 많은 분석이라 스레드끼리 느려졌고(16스레드에서 작업당 3배), 프로세스로 바꿔도 하드웨어(전 코어 터보, E코어, 메모리 대역폭) 때문에 작업당 시간은 늘어난다. 실측 이득은 4~5.5배다
+- [x] `check:file-view` 병렬화 — 이 커밋. 분석 그룹(pass unit, 단독 파일)별 기본 프로파일 검사, 그다음 (그룹, 키워드)별 프로파일 검사를 자식 프로세스에 나눈다. 비교는 그대로이고 결과는 그룹 순서로 모은다. 기본 16.1초 → 6.9초, `--profiles` 368.7초 → 약 77초. 같은 결과(tokens 92,836, profileChecks 6,721, 불일치 0), `--keywords` 음성 검사는 여전히 실패한다
+- [x] 색인 상태 공용화 — 이 커밋. 입력 지문·stamp·`build-index` 실행·`ensureIndex()`를 `tools/_lib/index-build.mjs` 하나로 모았다. `build-index`가 기본 출력에 쓸 때 시작 시점의 입력 지문을 stamp로 남긴다(`pnpm build:index`도 stamp를 갱신). 입력에 `src/lib/package-source-files.mjs`를 더했다(생성기가 읽는다)
+- [x] 중복 색인 생성 제거 — 이 커밋
+  - `test:core`: 테스트 두 파일(`index-client`, `semantic-tokens`)이 각자 임시 폴더에 전체 색인을 만들었다. 이제 `ensureIndex()`로 현재 색인을 읽는다(입력이 바뀌었으면 그때 만든다). stamp가 맞는 색인은 생성기가 지금 만들 출력과 같다(결정성은 `check:index`가 검사)
+  - `check:index`: 임시 폴더에 두 번 만들던 것을 "현재 색인(없거나 낡았으면 먼저 생성) vs 새 생성 1번" 비교로 바꿨다. 서로 다른 두 실행의 바이트 비교라 검사 강도는 같다. 끝나면 현재 색인이 남아 뒤의 `pnpm build`가 다시 만들지 않는다
+  - `pnpm dev`의 `predev`가 매번 전체 색인을 만들던 것을 `ensure-index`로 바꿨다
+- [x] 명령 정리 — 이 커밋
+  - `pnpm verify`(`tools/verify.mjs`): 전체 검증을 겹치지 않는 순서로 한 번에 돈다. `ensure-index` → `test:core` → `check:index` → `check:file-view --profiles`(기본 검사 포함) → `check:runtime` → `build` → `check:site`(`astro check` 포함). 단계별 시간을 찍는다(`run-command-suite`)
+  - 따로 돌리던 `astro check`는 `check:site`에 이미 들어 있고, `check:file-view`(기본)는 `--profiles`에 들어 있어 빼도 검증이 줄지 않는다
+  - `package.json`에 `"type": "module"`을 넣어 `.ts` 로드 때의 `MODULE_TYPELESS_PACKAGE_JSON` 경고와 스크립트마다 붙던 `--disable-warning` 두 개를 없앴다(Node 24.22는 타입 제거에 경고를 내지 않는다)
+  - `TASK_THREADS`(자식 수), `TASK_TIMING=1`(작업별 시간)로 병렬 실행을 조정·측정한다
+  - `"type": "module"` 때문에 `check:runtime`의 fixture 실행기가 내보낸 CommonJS `.js`를 ESM으로 읽었다. 출력 폴더에 `{"type":"commonjs"}`를 둔다(`run-ts-fixture-check.mjs`)
+- 결과: `pnpm verify` 전체 약 3.6분(색인 재생성 36.7초, `test:core` 0.9초, `check:index` 36.0초, `check:file-view --profiles` 77.8초, `check:runtime` 3.7초, `build` 40.1초, `check:site` 19.4초). 색인이 현재면 약 3분. 이전 약 17분. 검증 범위 밖의 검사(`check:host-bridge`, `check:keywords`, `check:core-preprocess`, `check:oracle`, `check:perf-core`, `review:sample`)도 `"type": "module"` 뒤 그대로 통과(각 1~14초)
 
 ### 점검: 워크스페이스·Index·Graph가 새 분석 기반으로 동작하는지 (2026-11-25 추가)
 

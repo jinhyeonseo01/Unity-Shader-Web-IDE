@@ -84,7 +84,7 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
     ```powershell
     (Get-ChildItem Packages\*\ShaderLibrary, Packages\*\Shaders -Recurse -File -Include *.hlsl,*.shader,*.compute,*.cginc,*.hlsli).Count
     ```
-15. 검증 스위트를 실행한다(골든 케이스, 커버리지, 결정성). 해석 성공률이 이전 버전보다 떨어졌다면 새 문법이나 매크로 패턴이 생겼다는 뜻이므로 원인을 확인한다.
+15. 검증 스위트를 실행한다: `pnpm verify`(색인 확인 → `test:core` → `check:index` 결정성 → `check:file-view --profiles` → `check:runtime` → `build` → `check:site`). 무거운 단계는 CPU 코어에 나눠 돈다(`TASK_THREADS`로 조정). 해석 성공률이 이전 버전보다 떨어졌다면 새 문법이나 매크로 패턴이 생겼다는 뜻이므로 원인을 확인한다.
 16. `pnpm build`로 사이트 빌드를 확인하고, Cloudflare Pages 한도를 점검한다(`pnpm check:cf-pages-limits`).
 
 ### 3.7 커밋

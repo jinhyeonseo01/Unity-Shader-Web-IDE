@@ -1,18 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { IndexClient, rowInProfile } from "../../src/analysis-core/index-client/index-client";
 import { unitKey } from "../../src/analysis-core/index-client/chunk";
 import { fileViewFromIndexUnit } from "../../src/analysis-core/services/file-view";
+import { ensureIndex } from "../../tools/_lib/index-build.mjs";
 
-const out = fs.mkdtempSync(path.join(os.tmpdir(), "v5-client-"));
-const built = spawnSync(process.execPath, [
-  "--max-old-space-size=8192", "--disable-warning=ExperimentalWarning", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-  "--import", "./tools/_lib/ts-register.mjs", "tools/build-index.mjs", "--out", out,
-], { cwd: process.cwd(), encoding: "utf8" });
+// The current index: built from the current inputs, or built now when they
+// changed (tools/_lib/index-build.mjs), so it is what build-index writes.
+const out = ensureIndex({ quiet: true }) ?? ""; // "" when there is no index (the next test fails)
 
 const client = new IndexClient(async (rel) => JSON.parse(fs.readFileSync(path.join(out, rel), "utf8")));
 const src = (fileId: string) => {
@@ -21,7 +18,7 @@ const src = (fileId: string) => {
 };
 const pos = (fileId: string, line: number, word: string) => ({ line, col: src(fileId)[line - 1].indexOf(word) + 2 }); // inside the word
 
-test("index builds", () => assert.equal(built.status, 0, built.stderr));
+test("index is current", () => assert.ok(out && fs.existsSync(path.join(out, "manifest.json"))));
 
 test("unitKey matches the generator's base64url keys", () => {
   assert.equal(unitKey("<URP>/Shaders/LitInput.hlsl"), Buffer.from("<URP>/Shaders/LitInput.hlsl").toString("base64url"));
@@ -84,4 +81,3 @@ test("keyword profiles: occurrences that only exist with a keyword", async () =>
   assert.ok((await where(lightmap)).includes(`${forward}:200`));
 });
 
-test.after(() => fs.rmSync(out, { recursive: true, force: true }));

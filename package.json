@@ -1,5 +1,6 @@
 {
   "name": "unity-shader-study2",
+  "type": "module",
   "private": true,
   "version": "0.1.0",
   "engines": {
@@ -8,7 +9,7 @@
   "scripts": {
     "gen:unity-language-catalog": "node tools/collect-unity-language-catalog.mjs --unity-project-root .",
     "astro": "node tools/show-manual-build-commands.mjs",
-    "predev": "node tools/ensure-supported-astro-runtime.mjs && node --max-old-space-size=8192 --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/build-index.mjs",
+    "predev": "node tools/ensure-supported-astro-runtime.mjs && node tools/ensure-index.mjs",
     "dev": "astro dev",
     "prebuild": "node tools/ensure-supported-astro-runtime.mjs && node tools/ensure-index.mjs && node tools/clean-build-output.mjs",
     "build": "astro build",
@@ -20,21 +21,22 @@
     "check:site": "node tools/checks/check-site-suite.mjs",
     "check:runtime": "node tools/checks/check-runtime-suite.mjs",
     "check:no-v1-runtime": "node tools/checks/check-no-v1-viewer-runtime.mjs",
-    "check:seo-indexability": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-seo-indexability.mjs",
+    "check:seo-indexability": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-seo-indexability.mjs",
     "check:ide-layout": "node tools/checks/check-ide-workbench-layout.mjs",
     "check:cf-pages-limits": "node tools/checks/check-cloudflare-pages-limits.mjs --dir dist --plan free",
     "check:cf-pages-limits:all": "node tools/checks/check-cloudflare-pages-limits.mjs --dir dist --plan free --all",
-    "test:core": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs --test \"tests/analysis-core/*.test.ts\"",
-    "check:oracle": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter core --filter platform=d3d,stage=fragment,profile=default --thresholds",
+    "test:core": "node --import ./tools/_lib/ts-register.mjs --test \"tests/analysis-core/*.test.ts\"",
+    "check:oracle": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter core --filter platform=d3d,stage=fragment,profile=default --thresholds",
     "oracle:build": "node tools/oracle/build-preprocess-oracle.mjs",
-    "check:core-preprocess": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-core-preprocess-all.mjs",
-    "review:sample": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/build-review-sample.mjs",
-    "check:host-bridge": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-host-bridge.mjs",
-    "build:index": "node --max-old-space-size=8192 --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/build-index.mjs",
+    "check:core-preprocess": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-core-preprocess-all.mjs",
+    "review:sample": "node --import ./tools/_lib/ts-register.mjs tools/checks/build-review-sample.mjs",
+    "check:host-bridge": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-host-bridge.mjs",
+    "build:index": "node --max-old-space-size=8192 --import ./tools/_lib/ts-register.mjs tools/build-index.mjs",
     "check:index": "node tools/checks/check-index.mjs",
-    "check:file-view": "node --max-old-space-size=8192 --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-file-view.mjs",
-    "check:keywords": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-keyword-presets.mjs",
-    "check:perf-core": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-perf-core.mjs"
+    "check:file-view": "node --max-old-space-size=8192 --import ./tools/_lib/ts-register.mjs tools/checks/check-file-view.mjs",
+    "check:keywords": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-keyword-presets.mjs",
+    "check:perf-core": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-perf-core.mjs",
+    "verify": "node tools/verify.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.2",

@@ -32,6 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isTaskWorker, runTasksInWorkers, serveTasks } from "./_lib/parallel-tasks.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
@@ -47,6 +48,10 @@ const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await cor
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
 const { ROLE_CODE, inactiveSpanOf, inactiveSpanRow } = await core("services/file-view.ts");
 const { scanMacroDeclarations, macroDeclarationTable, encodeMacroDeclarations } = await core("profile/macro-declarations.ts");
+
+// Fingerprint of the inputs as they are when the build starts.
+const { indexFingerprint, writeIndexStamp } = await import(pathToFileURL(path.join(repoRoot, "tools", "_lib", "index-build.mjs")).href);
+const inputFingerprint = isTaskWorker() ? null : indexFingerprint();
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
 const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipelines.universal").version;
@@ -76,6 +81,103 @@ const fileIndex = new Map(fileIds.map((id, i) => [id, i]));
 // are off in a profile resolve to them. Stored for the runtime analyses.
 const macroDeclarations = scanMacroDeclarations(fileIds.map((id) => load(id)).filter(Boolean));
 const declarations = macroDeclarationTable(macroDeclarations);
+// ---- child process: analyze one unit per task (pass 2 below) ----
+// Macro symbol row: [id, "macro" | "keyword", name, line, col, length, keyword directive, "(...)" if function-like, null].
+const macroSymbolRow = (def, p) => [def.id, def.directive ? "keyword" : "macro", def.name, p.line, p.col, def.location.end - def.location.start, def.directive, def.functionLike ? "(...)" : null, null];
+
+/** The rows `accumulate` reads for one file of one analysis (default: also its inactive ranges and spans). */
+function extractFile(fileId, services, isDefault) {
+  const file = load(fileId);
+  const { tokens, inactiveRanges, droppedArgs, files } = services.unit.result;
+  const { bound, macros } = services.unit;
+  const symbols = [];
+  for (const s of bound.symbols.values()) {
+    if (s.location.fileId !== fileId) continue;
+    const p = file.positionOf(s.location.start);
+    const sig = s.params ? `(${s.params.types.map(typeToString).join(", ")})` : null;
+    symbols.push([`${s.id}|${s.location.start}`, s.id, [s.id, s.kind, s.name, p.line, p.col, s.location.end - s.location.start, typeToString(s.type), sig, s.container]]);
+  }
+  const occurrences = [];
+  for (const o of bound.occurrences) {
+    const t = tokens[o.token];
+    if (t.fileId !== fileId) continue;
+    const p = file.positionOf(t.start);
+    occurrences.push([`${t.start}|${o.symbolId}`, t.start, p.line, p.col, t.end - t.start, o.symbolId, ROLE_CODE[o.role]]);
+  }
+  const macroOccurrences = [];
+  for (const o of macros.occurrences) {
+    if (o.location.fileId !== fileId || !o.symbolId) continue;
+    const p = file.positionOf(o.location.start);
+    const def = macros.symbols.get(o.symbolId);
+    // The role is part of the key: a keyword's use is `condition` where it is on and `off` elsewhere.
+    const entry = { key: `${o.location.start}|${o.symbolId}|${o.role}`, slot: o.location.start, row: [p.line, p.col, o.location.end - o.location.start], symbolId: o.symbolId, role: ROLE_CODE[o.role], decl: null, external: null };
+    if (o.role === "decl" && def) entry.decl = [`${def.id}|${o.location.start}`, def.id, macroSymbolRow(def, p)];
+    if (def?.external) {
+      const declaringFile = load(def.location.fileId);
+      if (declaringFile) entry.external = [def.location.fileId, `${def.id}|${def.location.start}`, def.id, macroSymbolRow(def, declaringFile.positionOf(def.location.start))];
+    }
+    macroOccurrences.push(entry);
+  }
+  return {
+    symbols,
+    occurrences,
+    macroOccurrences,
+    inactive: isDefault ? (inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine]) : [],
+    inactiveSpans: isDefault ? droppedArgs.filter((d) => d.fileId === fileId).map((d) => inactiveSpanRow(inactiveSpanOf(file, d, (id) => files.get(id)))) : [],
+  };
+}
+
+/** One analysis: its first parse error's place (or null) and the rows of each file it covers. */
+function extractAnalysis(result, label, fileIdsOfUnit, isDefault) {
+  const services = UnitServices.analyze(result, declarations);
+  const errors = services.unit.ast.errors;
+  let parseError = null;
+  if (errors.length > 0) {
+    const t = result.tokens[errors[0].token];
+    const p = t ? result.files.get(t.fileId)?.positionOf(t.start) : null;
+    parseError = `${errors[0].message} at ${t?.fileId ?? "?"}:${p?.line ?? "?"}`;
+  }
+  return { label, parseError, files: fileIdsOfUnit.map((fileId) => extractFile(fileId, services, isDefault)) };
+}
+
+/** One unit: the default analysis, then one per keyword it toggles (`toggles`, by name). */
+function analyzeUnitTask(task, { profileKeywords }) {
+  const toggleable = new Set(profileKeywords);
+  let analyzeWith;
+  let toggles;
+  let label;
+  if (task.kind === "pass") {
+    const file = load(task.shaderFileId);
+    const structure = scanShaderStructure(file);
+    analyzeWith = (keywords) => preprocessUnityPass({ file, structure, subShaderIndex: task.subShaderIndex, passIndex: task.passIndex, platform: "d3d", stage: "fragment", keywords, resolveInclude, loadFile: load });
+    label = task.key;
+    const unit = analyzeWith([]);
+    toggles = [...unit.facts.declaredKeywords].filter((k) => !unit.facts.dynamicKeywords.has(k) && toggleable.has(k)).sort();
+    const analyses = [extractAnalysis(unit.result, `${label} []`, task.files, true)];
+    for (const keyword of toggles) analyses.push(extractAnalysis(analyzeWith([keyword]).result, `${label} [${keyword}]`, task.files, false));
+    return { toggles, analyses };
+  }
+  analyzeWith = (keywords) => preprocess({
+    segments: standaloneSegments(load(task.fileId)),
+    predefined: { ...standaloneDefines(), ...Object.fromEntries(keywords.map((k) => [k, "1"])) },
+    resolveInclude,
+    loadFile: load,
+  });
+  label = task.fileId;
+  const result = analyzeWith([]);
+  toggles = [...new Set(parseKeywordGroups(result.pragmas)
+    .filter((g) => !g.directive.startsWith("dynamic_branch"))
+    .flatMap((g) => g.options.filter((o) => o !== "_" && toggleable.has(o))))].sort();
+  const analyses = [extractAnalysis(result, `${label} []`, task.files, true)];
+  for (const keyword of toggles) analyses.push(extractAnalysis(analyzeWith([keyword]), `${label} [${keyword}]`, task.files, false));
+  return { toggles, analyses };
+}
+
+if (isTaskWorker()) {
+  serveTasks(analyzeUnitTask);
+  await new Promise(() => {}); // serveTasks exits the process when the parent is done
+}
+
 const started = Date.now();
 
 // ---- pass 1: which pass units include which files (preprocess only) ----
@@ -137,6 +239,13 @@ for (const fileId of fileIds) {
 }
 
 // ---- pass 2: analyze each needed unit once, fold into per-file accumulators ----
+// The analyses run in child processes (tools/_lib/parallel-tasks.mjs), one
+// task per unit: its default analysis, then one per keyword it toggles. A
+// task returns, per analysis and per file of the unit, the rows `accumulate`
+// reads (`extractAnalysis`). The parent replays them in unit order (passes in
+// pass order, then standalone files by fileId), default before keywords, as
+// the serial loop did, so analysis order, ref numbering and the output are
+// unchanged.
 const acc = new Map(); // fileId -> accumulator
 const accFor = (fileId) => {
   if (!acc.has(fileId)) acc.set(fileId, { symbols: new Map(), refs: [], refIndex: new Map(), occurrences: new Map(), macroOccurrences: new Map(), inactive: null, inactiveSpans: [], analyzedBits: new Set() });
@@ -155,10 +264,10 @@ const mark = (map, key, slot, bit, base, makeRow) => {
   if (!entry.found.has(bit)) entry.found.set(bit, analysisOrder);
   if (bit === 0 && !entry.bases.some(([t]) => t === base)) entry.bases.push([base, analysisOrder]);
 };
-// `toggles`: the unit's toggled profile bits (default analysis, bit 0).
+// `toggles`: the unit's toggled profile bits (default analysis, bit 0). One
+// Set per unit: `mark` tells units apart by it.
 const NO_TOGGLES = new Set();
-const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
-  const file = load(fileId);
+const accumulate = (fileId, extract, bit = 0, toggles = NO_TOGGLES) => {
   const a = accFor(fileId);
   analysisOrder += 1;
   for (const b of toggles) a.analyzedBits.add(b);
@@ -169,48 +278,23 @@ const accumulate = (fileId, services, bit = 0, toggles = NO_TOGGLES) => {
     }
     return a.refIndex.get(id);
   };
-  const { tokens, inactiveRanges, droppedArgs, files } = services.unit.result;
-  const { bound, macros } = services.unit;
-  for (const s of bound.symbols.values()) {
-    if (s.location.fileId !== fileId) continue;
-    mark(a.symbols, `${s.id}|${s.location.start}`, s.id, bit, toggles, () => {
-      const p = file.positionOf(s.location.start);
-      const sig = s.params ? `(${s.params.types.map(typeToString).join(", ")})` : null;
-      return [s.id, s.kind, s.name, p.line, p.col, s.location.end - s.location.start, typeToString(s.type), sig, s.container];
-    });
+  for (const [key, slot, row] of extract.symbols) mark(a.symbols, key, slot, bit, toggles, () => row);
+  for (const [key, slot, line, col, length, symbolId, role] of extract.occurrences) {
+    mark(a.occurrences, key, slot, bit, toggles, () => [line, col, length, refOf(symbolId), role]);
   }
-  for (const o of bound.occurrences) {
-    const t = tokens[o.token];
-    if (t.fileId !== fileId) continue;
-    mark(a.occurrences, `${t.start}|${o.symbolId}`, t.start, bit, toggles, () => {
-      const p = file.positionOf(t.start);
-      return [p.line, p.col, t.end - t.start, refOf(o.symbolId), ROLE_CODE[o.role]];
-    });
-  }
-  // Macro symbol row: [id, "macro" | "keyword", name, line, col, length, keyword directive, "(...)" if function-like, null].
-  const macroSymbolRow = (def, p) => [def.id, def.directive ? "keyword" : "macro", def.name, p.line, p.col, def.location.end - def.location.start, def.directive, def.functionLike ? "(...)" : null, null];
-  for (const o of macros.occurrences) {
-    if (o.location.fileId !== fileId || !o.symbolId) continue;
-    const p = file.positionOf(o.location.start);
-    // The role is part of the key: a keyword's use is `condition` where it is on and `off` elsewhere.
-    mark(a.macroOccurrences, `${o.location.start}|${o.symbolId}|${o.role}`, o.location.start, bit, toggles, () => [p.line, p.col, o.location.end - o.location.start, refOf(o.symbolId), ROLE_CODE[o.role]]);
-    const def = macros.symbols.get(o.symbolId);
-    if (o.role === "decl" && def) mark(a.symbols, `${def.id}|${o.location.start}`, def.id, bit, toggles, () => macroSymbolRow(def, p));
+  for (const m of extract.macroOccurrences) {
+    mark(a.macroOccurrences, m.key, m.slot, bit, toggles, () => [...m.row, refOf(m.symbolId), m.role]);
+    if (m.decl) mark(a.symbols, m.decl[0], m.decl[1], bit, toggles, () => m.decl[2]);
     // A declaration site outside the analysis (package sources table): its
     // symbol row goes to the declaring file, present in every profile, so the
     // index answers definition and hover for it.
-    if (def?.external) {
-      const declaringFile = load(def.location.fileId);
-      if (declaringFile) mark(accFor(def.location.fileId).symbols, `${def.id}|${def.location.start}`, def.id, 0, NO_TOGGLES, () => macroSymbolRow(def, declaringFile.positionOf(def.location.start)));
-    }
+    if (m.external) mark(accFor(m.external[0]).symbols, m.external[1], m.external[2], 0, NO_TOGGLES, () => m.external[3]);
   }
   // Default profile only; a .shader gets the ranges of all its passes.
-  if (bit === 0) a.inactive = [...(a.inactive ?? []), ...(inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine])];
-  // Dropped macro arguments (plan §3.12.3 N1, §3.12.6), default profile only, like the ranges.
   if (bit === 0) {
-    for (const d of droppedArgs) {
-      if (d.fileId === fileId) a.inactiveSpans.push(inactiveSpanRow(inactiveSpanOf(file, d, (id) => files.get(id))));
-    }
+    a.inactive = [...(a.inactive ?? []), ...extract.inactive];
+    // Dropped macro arguments (plan §3.12.3 N1, §3.12.6), default profile only, like the ranges.
+    a.inactiveSpans.push(...extract.inactiveSpans);
   }
 };
 
@@ -230,55 +314,38 @@ let profileAnalyses = 0;
 // files may lack the includes that define their names and only warn.
 const parseErrors = new Map(); // "message at file:line" -> analysis labels
 const passParseErrors = new Map(); // parseErrors key -> first pass unit label
-const analyzeUnit = (result, label, isPassUnit = false) => {
-  const services = UnitServices.analyze(result, declarations);
-  const errors = services.unit.ast.errors;
-  if (errors.length > 0) {
-    const t = result.tokens[errors[0].token];
-    const p = t ? result.files.get(t.fileId)?.positionOf(t.start) : null;
-    const key = `${errors[0].message} at ${t?.fileId ?? "?"}:${p?.line ?? "?"}`;
-    parseErrors.set(key, [...(parseErrors.get(key) ?? []), label]);
-    if (isPassUnit && !passParseErrors.has(key)) passParseErrors.set(key, label);
-  }
-  return services;
+const recordParseError = (key, label, isPassUnit) => {
+  if (!key) return;
+  parseErrors.set(key, [...(parseErrors.get(key) ?? []), label]);
+  if (isPassUnit && !passParseErrors.has(key)) passParseErrors.set(key, label);
 };
-for (const p of passList) {
-  const files = filesByUnit.get(p.key);
-  if (!files) continue;
-  const analyzeWith = (keywords) => preprocessUnityPass({ file: load(p.shaderFileId), structure: p.structure, subShaderIndex: p.host.subShaderIndex, passIndex: p.host.passIndex, platform: "d3d", stage: "fragment", keywords, resolveInclude, loadFile: load });
-  const unit = analyzeWith([]);
-  const services = analyzeUnit(unit.result, `${p.key} []`, true);
-  analyzedUnits += 1;
-  const toggles = [...unit.facts.declaredKeywords].filter((k) => !unit.facts.dynamicKeywords.has(k) && profileBit.has(k)).sort();
-  const toggleBits = new Set(toggles.map((k) => profileBit.get(k)));
-  for (const fileId of files) accumulate(fileId, services, 0, toggleBits);
-  for (const keyword of toggles) {
-    const variant = analyzeUnit(analyzeWith([keyword]).result, `${p.key} [${keyword}]`, true);
-    profileAnalyses += 1;
-    for (const fileId of files) accumulate(fileId, variant, profileBit.get(keyword));
-  }
-}
-// Standalone files (.compute, .hlsl or .cginc no pass includes): no keywords, then once
-// per keyword the file's units declare (not dynamic_branch), each defined as
-// `#define K 1` like the runtime analyzer (WorkspaceAnalyzer).
-for (const fileId of fileIds) {
-  if (contextOf.get(fileId).kind !== "standalone") continue;
-  const analyzeWith = (keywords) => preprocess({
-    segments: standaloneSegments(load(fileId)),
-    predefined: { ...standaloneDefines(), ...Object.fromEntries(keywords.map((k) => [k, "1"])) },
-    resolveInclude,
-    loadFile: load,
-  });
-  const result = analyzeWith([]);
-  const toggles = [...new Set(parseKeywordGroups(result.pragmas)
-    .filter((g) => !g.directive.startsWith("dynamic_branch"))
-    .flatMap((g) => g.options.filter((o) => o !== "_" && profileBit.has(o))))].sort();
-  accumulate(fileId, analyzeUnit(result, `${fileId} []`), 0, new Set(toggles.map((k) => profileBit.get(k))));
-  for (const keyword of toggles) {
-    accumulate(fileId, analyzeUnit(analyzeWith([keyword]), `${fileId} [${keyword}]`), profileBit.get(keyword));
-    profileAnalyses += 1;
-  }
-}
+
+// Units in serial order: passes that analyze files, then standalone files
+// (.compute, .hlsl or .cginc no pass includes). A standalone file gets no
+// keywords, then each keyword its units declare (not dynamic_branch), defined
+// as `#define K 1` like the runtime analyzer (WorkspaceAnalyzer).
+const unitTasks = [
+  ...passList.filter((p) => filesByUnit.has(p.key)).map((p) => ({
+    kind: "pass", key: p.key, shaderFileId: p.shaderFileId, subShaderIndex: p.host.subShaderIndex, passIndex: p.host.passIndex, files: filesByUnit.get(p.key),
+  })),
+  ...fileIds.filter((id) => contextOf.get(id).kind === "standalone").map((fileId) => ({ kind: "standalone", fileId, files: [fileId] })),
+];
+await runTasksInWorkers(import.meta.url, unitTasks, {
+  shared: { profileKeywords },
+  onResult: ({ toggles, analyses: [base, ...variants] }, i) => {
+    const task = unitTasks[i];
+    const isPass = task.kind === "pass";
+    const toggleBits = new Set(toggles.map((k) => profileBit.get(k)));
+    recordParseError(base.parseError, base.label, isPass);
+    if (isPass) analyzedUnits += 1;
+    task.files.forEach((fileId, j) => accumulate(fileId, base.files[j], 0, toggleBits));
+    toggles.forEach((keyword, k) => {
+      recordParseError(variants[k].parseError, variants[k].label, isPass);
+      profileAnalyses += 1;
+      task.files.forEach((fileId, j) => accumulate(fileId, variants[k].files[j], profileBit.get(keyword)));
+    });
+  },
+});
 
 // ---- write ----
 // Unique [startLine, endLine] pairs in line order.
@@ -436,7 +503,9 @@ if (passParseErrors.size > 0) {
 process.stdout.write(`[build-index] files=${fileIds.length} passUnits=${passList.length} analyzedUnits=${analyzedUnits} profiles=${profileKeywords.length + 1} profileAnalyses=${profileAnalyses} variantRows=${variantRows} symbols=${manifestFiles.reduce((n, f) => n + f.symbols, 0)} occurrences=${manifestFiles.reduce((n, f) => n + f.occurrences, 0)} xrefSymbols=${xref.size} outFiles=${fileCount(outDir)} bytes=${totalBytes(outDir)} (${Date.now() - started}ms) -> ${path.relative(repoRoot, outDir)}\n`);
 
 // The IDE reads /generated/v5/current.json to find the active index (default output only).
+// The stamp records the inputs this index was built from (tools/_lib/index-build.mjs).
 const defaultOut = path.join(repoRoot, "book", "public", "generated", "v5", `urp-${urpVersion}`);
 if (path.resolve(outDir) === path.resolve(defaultOut)) {
   fs.writeFileSync(path.join(path.dirname(defaultOut), "current.json"), `${JSON.stringify({ schema: 5, root: `urp-${urpVersion}` })}\n`, "utf8");
+  writeIndexStamp(inputFingerprint);
 }

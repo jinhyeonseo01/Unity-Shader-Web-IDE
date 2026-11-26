@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // Index v5 checks (plan Phase 4 exit criteria):
-//   - determinism: two builds produce byte-identical output
+//   - determinism: two builds produce byte-identical output. One is the
+//     current index (built first when its stamp does not match the inputs,
+//     tools/_lib/index-build.mjs), the other a new build into a temp dir. So
+//     the check costs one build when the index is current, and leaves a
+//     current index behind for `pnpm build`
 //   - manifest file count == shader files in Packages/ (incl. link-only built-in CGIncludes)
 //   - no duplicate symbol ids inside a unit file within one profile (the same
 //     id may name another declaration in another profile, e.g. an #if branch)
@@ -12,20 +16,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
+import { ensureIndex, repoRoot, runBuildIndex } from "../_lib/index-build.mjs";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const errors = [];
-
-const build = (out) => {
-  const r = spawnSync(process.execPath, [
-    "--max-old-space-size=8192", "--disable-warning=ExperimentalWarning", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
-    "--import", "./tools/_lib/ts-register.mjs", "tools/build-index.mjs", "--out", out,
-  ], { cwd: repoRoot, encoding: "utf8" });
-  if (r.status !== 0) throw new Error(`build-index failed: ${r.stderr}`);
-  return r.stdout.trim();
-};
 const digest = (dir) => {
   const h = crypto.createHash("sha1");
   const walk = (d) => {
@@ -39,11 +33,10 @@ const digest = (dir) => {
   return h.digest("hex");
 };
 
+const a = ensureIndex({ quiet: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "index-v5-"));
-const a = path.join(tmp, "a");
 const b = path.join(tmp, "b");
-const log = build(a);
-build(b);
+const log = runBuildIndex({ out: b, quiet: true });
 const da = digest(a);
 const db = digest(b);
 if (da !== db) errors.push(`non-deterministic output: ${da} != ${db}`);
