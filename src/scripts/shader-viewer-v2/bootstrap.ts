@@ -616,7 +616,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   // "/" goes to the Index search on the Index page, else to the Files search.
   bindFilesSearchShortcut(() => (state.layout.indexSearchInputEl.offsetParent ? state.layout.indexSearchInputEl : state.layout.filesSearchInputEl));
   bindIndexKeyboard(state.layout.indexSearchInputEl, state.layout.indexListEl);
-  mountPanelResizers(state.layout.shellEl, { files: state.layout.filesPanelEl, outline: state.layout.outlinePanelEl }, {
+  mountPanelResizers(state.layout.shellEl, { files: state.layout.filesPanelEl, outline: state.layout.outlinePanelEl, analyzer: state.layout.analyzerPanelEl }, {
     resize: text(state, "layout.panel.resize"),
   });
   onIndexProblem((problem) => {

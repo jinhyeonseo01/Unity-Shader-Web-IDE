@@ -1,9 +1,11 @@
-// Width handles on the right edge of the file and outline panels (plan §9 R4
-// follow-up). Dragging sets --svv2-files-width / --svv2-outline-width on the
+// Width handles of the side panels (plan §9 R4 follow-up, R6). The file and
+// outline panels have theirs on the right edge, the analyzer panel (right side
+// of the editor) on its left edge. Dragging sets --svv2-<panel>-width on the
 // shell; double-click restores the default. Widths are kept per browser.
 // Collapsed panels hide their handle (CSS).
 
-const LIMITS = { files: [180, 640], outline: [160, 560] } as const;
+const LIMITS = { files: [180, 640], outline: [160, 560], analyzer: [256, 900] } as const;
+const LEFT_EDGE: ReadonlySet<string> = new Set(["analyzer"]);
 const STORAGE_KEY = "shader-viewer-v2.layout.panel-widths.v1";
 
 type PanelName = keyof typeof LIMITS;
@@ -26,15 +28,16 @@ function writeWidths(widths: Partial<Record<PanelName, number>>): void {
 
 const cssVar = (name: PanelName) => `--svv2-${name}-width`;
 
-export function mountPanelResizers(shellEl: HTMLElement, panels: Record<PanelName, HTMLElement>, labels: { resize: string }): void {
+export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<PanelName, HTMLElement>>, labels: { resize: string }): void {
   const widths = readWidths();
-  for (const name of Object.keys(LIMITS) as PanelName[]) {
+  for (const name of Object.keys(panels) as PanelName[]) {
     const saved = widths[name];
     if (saved) shellEl.style.setProperty(cssVar(name), `${saved}px`);
 
-    const panel = panels[name];
+    const panel = panels[name]!;
+    const leftEdge = LEFT_EDGE.has(name);
     const handle = document.createElement("div");
-    handle.className = "shader-viewer-v2-panel-resizer";
+    handle.className = `shader-viewer-v2-panel-resizer${leftEdge ? " shader-viewer-v2-panel-resizer--left" : ""}`;
     handle.setAttribute("role", "separator");
     handle.setAttribute("aria-orientation", "vertical");
     handle.setAttribute("aria-label", labels.resize);
@@ -53,9 +56,9 @@ export function mountPanelResizers(shellEl: HTMLElement, panels: Record<PanelNam
     handle.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       handle.setPointerCapture(event.pointerId);
-      const left = panel.getBoundingClientRect().left;
+      const rect = panel.getBoundingClientRect();
       shellEl.classList.add("is-resizing");
-      const move = (e: PointerEvent) => apply(e.clientX - left);
+      const move = (e: PointerEvent) => apply(leftEdge ? rect.right - e.clientX : e.clientX - rect.left);
       const up = () => {
         handle.removeEventListener("pointermove", move);
         handle.removeEventListener("pointerup", up);
@@ -77,7 +80,8 @@ export function mountPanelResizers(shellEl: HTMLElement, panels: Record<PanelNam
     handle.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      apply(panel.getBoundingClientRect().width + (event.key === "ArrowRight" ? 16 : -16));
+      const grow = (event.key === "ArrowRight") !== leftEdge;
+      apply(panel.getBoundingClientRect().width + (grow ? 16 : -16));
       writeWidths(widths);
       window.dispatchEvent(new Event("resize"));
     });

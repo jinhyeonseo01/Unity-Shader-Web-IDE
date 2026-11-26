@@ -1263,6 +1263,106 @@
     background: #ffffff;
   }
 
+  /* Keyword rows as a compact list (2026-11-27): one line per keyword with the
+     switch on the right; the description is in the tooltip. Used by the
+     analyzer panel and the settings dialog alike. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-sections {
+    max-height: min(70vh, 44rem);
+    overflow-x: hidden;
+    gap: 0.5rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-group {
+    gap: 0.36rem;
+    padding: 0.5rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-list {
+    gap: 0;
+    border: 1px solid #2f2f33;
+    border-radius: 0.28rem;
+    background: #202022;
+    overflow: hidden;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row {
+    gap: 0.5rem;
+    min-height: 1.6rem;
+    padding: 0.14rem 0.45rem 0.14rem 0.55rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row + .shader-viewer-v2-highlight-settings-macro-row {
+    border-top: 1px solid #2a2a2d;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row:hover {
+    background: #2a2d2e;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row > .shader-viewer-v2-highlight-settings-copy {
+    min-width: 0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row .shader-viewer-v2-highlight-settings-row-title {
+    overflow: hidden;
+    color: #b8b8b8;
+    font-family: var(--svv2-code-font, monospace);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row.is-on .shader-viewer-v2-highlight-settings-row-title {
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row .shader-viewer-v2-highlight-settings-row-description,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row .shader-viewer-v2-switch-label {
+    display: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row .shader-viewer-v2-switch-track {
+    width: 1.9rem;
+    height: 1rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row .shader-viewer-v2-switch-thumb {
+    width: 0.7rem;
+    height: 0.7rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row .shader-viewer-v2-switch.is-enabled .shader-viewer-v2-switch-thumb {
+    transform: translateX(0.86rem);
+  }
+
+  /* Analyzer panel: thinner boxes and a taller keyword list. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer {
+    position: relative;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer .shader-viewer-v2-highlight-settings-group {
+    padding: 0.5rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer .shader-viewer-v2-highlight-settings-macro-sections {
+    max-height: max(18rem, calc(100dvh - 17rem));
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-panel-resizer--left {
+    right: auto;
+    left: -3px;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-analyzer-collapsed .shader-viewer-v2-analyzer .shader-viewer-v2-panel-resizer {
+    display: none;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-enabled .shader-viewer-v2-switch-label {
     border-color: #0e639c;
     background: rgba(14, 99, 156, 0.2);
@@ -4369,9 +4469,6 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row {
-      grid-template-columns: minmax(0, 1fr);
-    }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-switch {
       justify-content: space-between;

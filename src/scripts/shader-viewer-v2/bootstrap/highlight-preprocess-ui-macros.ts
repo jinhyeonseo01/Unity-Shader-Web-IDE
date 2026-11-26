@@ -392,6 +392,14 @@ export function renderHighlightMacroControls(
         () => callbacks.onToggleHighlightMacro(macroName),
       );
 
+      // Compact list row (2026-11-27): the description is in the tooltip and
+      // a click anywhere on the row flips the switch.
+      rowEl.title = `${macroName}\n${rowDescriptionEl.textContent}`;
+      rowEl.classList.toggle("is-on", enabled);
+      rowEl.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("button")) return;
+        toggleEl.click();
+      });
       rowEl.appendChild(copyEl);
       rowEl.appendChild(toggleEl);
       listEl.appendChild(rowEl);
