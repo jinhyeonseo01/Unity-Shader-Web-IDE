@@ -952,7 +952,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 순서(완료): PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5 내장 `.cginc` 펼치기·CGPROGRAM 자동 include → PA6 다시 측정·생성기 실패 처리. 파싱 오류가 있는 분석 429개 → 42개(모두 단독 분석 문맥 부족), 패스 unit 0
 
-### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일·폴더·빌트인 페이지와 경로 URL·sitemap 분할 완료, 심볼 페이지 보강·Index 결과의 심볼 페이지 링크·배포 빌드에서 색인 생성 빼기 남음
+### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일·폴더·빌트인 페이지와 경로 URL·sitemap 분할·배포 빌드에서 색인 생성 빼기 완료, 심볼 페이지 보강·Index 결과의 심볼 페이지 링크 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
 - IDE 셸 정적 렌더링: 에디터 영역 `<pre><code>`(빌드 시 하이라이트), 보이는 심볼 정보 패널, Monaco 하이드레이션
 - `sr-only` + `aria-hidden` SEO 섹션 삭제(S2)
@@ -1503,7 +1503,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 조건: 심볼 페이지는 일부 이름에만 있다(함수·struct·매크로 가운데 사용처가 있는 이름, 지금 2,201개). 페이지가 없는 이름에 링크를 달면 404가 난다
   - 방법: 생성기가 심볼 페이지가 있는 이름을 `search.json` 행에 표시하고, Index 결과는 표시가 있는 이름에만 링크를 보인다. 페이지 기준은 `buildSymbolPages`와 한곳에서 정해 둘이 어긋나지 않게 한다
   - 확인: 링크가 모두 실제 페이지로 가는지(404 0), `check:site`·SEO 검사 통과
-- [x] sitemap을 심볼·파일·폴더로 분할하고 `lastmod`를 패키지 갱신일로(§3.10 5) — 이 커밋
+- [x] sitemap을 심볼·파일·폴더로 분할하고 `lastmod`를 패키지 갱신일로(§3.10 5) — `cc9e9f9f`
   - `@astrojs/sitemap`의 `chunks`(astro.config.mjs): `sitemap-symbols-0.xml` 2,865개, `sitemap-sources-0.xml` 520개, `sitemap-folders-0.xml` 68개, 나머지 `sitemap-pages-0.xml` 22개. `sitemap-index.xml`이 네 파일을 나열한다
   - 세 종류의 `lastmod`는 `Packages/UNITY_PACKAGE_SOURCE.json`의 `syncedAt`(패키지 동기화 시각). 패키지를 갱신해야 바뀐다
   - 심볼 페이지에서 include guard 5개를 더 뺐다(`__ACES__`, `__AMBIENTPROBE_HLSL__` 같은 `__…__` 형태). 심볼 페이지 2,896 → 2,865(대소문자 병합 포함)
@@ -1516,7 +1516,10 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 확인: `test:core` 70개(단독 `.cginc` 프롤로그 테스트 추가), `check:index`, `check:file-view`(519파일, `--profiles` 6,721 검사 불일치 0), `check:core-preprocess`·`check:host-bridge`·`check:keywords`, `check:runtime`, `check:site`(빌드 3,511페이지, 배포 파일 4,672개 / 20,000). 실제 확인: `/builtin/` 목록, `/symbol/UnityObjectToClipPos/` → `UnityShaderUtilities.cginc` 정의 줄, 시맨틱 하이라이트·비활성 구간·오버로드 2개·사용처 표시
   - 남은 확인: 빌트인 셰이더 소스의 라이선스 표기(배포 전에 사람이 확인)
 - [ ] 검색 운영(사람 작업, §3.10 8·9 G6): Search Console·Bing Webmaster에 sitemap 제출, 색인 커버리지 확인, 자체 도메인 검토, 외부 링크
-- [ ] 배포 빌드에서 색인 생성 빼기(2026-11-26 추가, 사용자 요청)
+- [x] 배포 빌드에서 색인 생성 빼기(2026-11-26 추가, 사용자 요청) — 이 커밋. 아래 "방법"의 (a)를 택했다
+  - `tools/ensure-index.mjs`: 입력(`Packages/`, `src/analysis-core/`, `tools/build-index.mjs`, `tools/_lib/`)의 지문(sha1, 줄바꿈 정규화)을 `.cache/index-v5-stamp.json`에 둔다. 색인이 있고 지문이 같으면 생성을 건너뛴다(0.1초). `prebuild`가 `build-index` 대신 이것을 부른다. 실측: 변경 없는 `pnpm build` 약 170초 → 30초
+  - `pnpm deploy:pages`(`tools/deploy-pages.mjs`): 로컬 빌드 뒤 `npx wrangler pages deploy dist --project-name=<CF_PAGES_PROJECT, 기본 clerin-learning-modern-unity-shaders>`. 실행하면 실제 배포되므로 이 작업에서는 돌리지 않았다
+  - 사람 작업: Cloudflare Pages의 git 연동 자동 빌드를 끄거나, 계속 쓴다면 그 빌드는 색인이 없어서 여전히 생성기를 돌린다(git에 색인 없음). `npx wrangler login` 후 `pnpm deploy:pages`로 배포한다
   - 문제: `prebuild`가 배포 빌드마다 `tools/build-index.mjs`를 돌린다. 로컬에서 약 140초, 힙 8GB(`--max-old-space-size=8192`)를 쓴다. 생성 색인(`book/public/generated/v5/`)은 git에 없어서 Cloudflare 빌드는 매번 처음부터 만든다. 분석기가 커질수록 빌드 시간과 메모리가 늘고, Cloudflare 빌드 환경의 메모리를 넘으면 배포가 실패한다
   - 검사(`check:file-view`·`check:index`·`check:oracle` 등)는 배포 빌드에 없다. 로컬에서 단계마다 돌린다
   - 크기 한도는 문제가 아니다. Cloudflare Pages 정적 파일 한도는 파일당 25MiB, 파일 수 20,000개(무료)다. 색인은 이미 1,077개 파일로 나뉘어 있고 가장 큰 파일은 `search.json` 약 0.8MB다. 런타임은 필요한 파일만 받는다(`manifest.json` → 파일별 `units/<key>.json`, `sources/`, `xref/00~31.json`). 10MB 한도는 Worker(Pages Functions) 스크립트 크기 한도이고, `functions/`는 12KB다
