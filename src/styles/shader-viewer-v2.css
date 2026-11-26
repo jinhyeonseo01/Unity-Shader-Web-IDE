@@ -1528,16 +1528,102 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-files > [data-svv2-files-empty] { grid-row: 5; }
 
   /* Package file panel (plan §9 R4): filter chips and search results. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-search .shader-viewer-v2-search-input {
+    padding-right: 2rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-toggle {
+    position: absolute;
+    right: 0.62rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.2rem;
+    background: transparent;
+    color: #8f8f8f;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-toggle[hidden] {
+    display: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-toggle .shader-viewer-v2-action-icon {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-toggle:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-toggle:focus-visible,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-toggle.is-open {
+    outline: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e0e0e0;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-toggle.is-active {
+    color: #4fa6ff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-badge {
+    position: absolute;
+    top: -0.2rem;
+    right: -0.25rem;
+    min-width: 0.8rem;
+    height: 0.8rem;
+    padding: 0 0.18rem;
+    border-radius: 999px;
+    background: #0e639c;
+    color: #ffffff;
+    font-size: 0.5rem;
+    line-height: 0.8rem;
+    text-align: center;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-badge[hidden] {
+    display: none;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-filters {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.4rem 0.5rem;
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.5rem 0.6rem 0.55rem;
     border-bottom: 1px solid var(--svv2-border);
+    background: #222224;
+    animation: svv2-filters-open 0.14s ease-out;
+  }
+
+  @keyframes svv2-filters-open {
+    from { opacity: 0; transform: translateY(-0.2rem); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shader-code-viewer-root--v2 .shader-viewer-v2-files-filters {
+      animation: none;
+    }
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-filters[hidden] {
     display: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-section {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-heading {
+    color: #8a8a8a;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-group {
@@ -1547,27 +1633,44 @@
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-chip {
-    padding: 0.08rem 0.45rem;
-    border: 1px solid var(--svv2-border);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--svv2-muted);
+    padding: 0.12rem 0.5rem;
+    border: 1px solid #3f3f46;
+    border-radius: 0.2rem;
+    background: #1f1f1f;
+    color: #b8b8b8;
     font: inherit;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     cursor: pointer;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-chip:hover,
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-chip:focus-visible {
-    color: var(--svv2-text);
     border-color: #5a5a5a;
+    color: #e0e0e0;
     outline: none;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-chip.is-on {
-    border-color: #2f6fb3;
-    background: rgba(55, 148, 255, 0.16);
+    border-color: #007fd4;
+    background: #094771;
     color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-reset {
+    justify-self: end;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #4fa6ff;
+    font: inherit;
+    font-size: 0.64rem;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-reset:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-reset:focus-visible {
+    text-decoration: underline;
+    outline: none;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-result-count {

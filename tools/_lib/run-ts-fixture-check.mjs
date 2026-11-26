@@ -18,6 +18,7 @@ function copyRuntimeHelpers(repoRoot, outDir, runtimeHelperRelPaths) {
   const helperRelPaths = [
     "src/lib/ide-route-config.mjs",
     "src/lib/ide-file-routes.mjs",
+    "src/lib/package-order.mjs",
     ...runtimeHelperRelPaths,
   ];
   for (const helperRelPath of helperRelPaths) {

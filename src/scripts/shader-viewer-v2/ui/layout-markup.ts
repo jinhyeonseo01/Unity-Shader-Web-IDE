@@ -127,8 +127,21 @@ export function renderViewerV2LayoutMarkup(
             spellcheck="false"
             autocomplete="off"
           />
+          <button
+            type="button"
+            class="shader-viewer-v2-files-filter-toggle"
+            data-svv2-files-filter-toggle
+            aria-expanded="false"
+            aria-controls="svv2-files-filters"
+            title="${text("files.filter.toggle")}"
+            aria-label="${text("files.filter.toggle")}"
+            hidden
+          >
+            <span class="shader-viewer-v2-icon-slot" data-svv2-icon-files-filter aria-hidden="true"></span>
+            <span class="shader-viewer-v2-files-filter-badge" data-svv2-files-filter-badge hidden></span>
+          </button>
         </div>
-        <div class="shader-viewer-v2-files-filters" data-svv2-files-filters hidden></div>
+        <div class="shader-viewer-v2-files-filters" id="svv2-files-filters" data-svv2-files-filters hidden></div>
         <div class="shader-viewer-v2-list" data-svv2-files-list></div>
         <p class="shader-viewer-v2-empty" data-svv2-files-empty hidden>${text("layout.files.empty.generated")}</p>
       </aside>

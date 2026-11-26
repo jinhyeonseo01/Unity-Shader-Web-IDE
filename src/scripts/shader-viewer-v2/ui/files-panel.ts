@@ -15,9 +15,11 @@ export type RenderFilesPanelOptions = {
   listEl: HTMLElement;
   emptyEl: HTMLElement;
   filtersEl?: HTMLElement | null;
+  /** Button in the search box that folds the filter panel open and closed. */
+  filterToggleEl?: HTMLButtonElement | null;
   /** "{count} files" in the UI language. */
   resultCountText: (count: number) => string;
-  filterLabels: { packages: string; types: string };
+  filterLabels: { packages: string; types: string; reset: string; active: (count: number) => string };
   onSelect: (fileId: string) => void;
   onContextMenu?: (fileId: string, point: { x: number; y: number }) => void;
   quickStart?: {
@@ -31,6 +33,7 @@ const FILE_TYPES = [".shader", ".hlsl", ".cginc", ".compute"];
 const SCOPE_LABELS: Record<string, string> = { URP: "URP", URP_CONFIG: "URP Config", CORE: "Core", BUILTIN: "Built-in" };
 const EXPANDED_KEY = "shader-viewer-v2.files.expanded.v1";
 const FILTERS_KEY = "shader-viewer-v2.files.filters.v1";
+const FILTERS_OPEN_KEY = "shader-viewer-v2.files.filters-open.v1";
 
 const readSession = <T>(key: string, fallback: T): T => {
   try {
@@ -50,6 +53,7 @@ const writeSession = (key: string, value: unknown): void => {
 
 const expanded = new Set<string>(readSession<string[]>(EXPANDED_KEY, []));
 const filters = readSession<{ scopes: string[]; types: string[] }>(FILTERS_KEY, { scopes: [], types: [] });
+let filtersOpen = readSession<boolean>(FILTERS_OPEN_KEY, false);
 let revealedFileId: string | null = null;
 let lastOptions: RenderFilesPanelOptions | null = null;
 
@@ -179,7 +183,7 @@ function toggleFolder(path: string, open?: boolean): void {
   if (next) expanded.add(path);
   else expanded.delete(path);
   writeSession(EXPANDED_KEY, [...expanded]);
-  if (lastOptions) renderFilesPanel(lastOptions);
+  rerender();
 }
 
 const countFiles = (folder: Folder): number =>
@@ -197,14 +201,50 @@ function appendFolder(target: HTMLElement, folder: Folder, depth: number, option
   }
 }
 
+const rerender = () => {
+  if (lastOptions) renderFilesPanel(lastOptions);
+};
+
+// Filters fold into a panel under the search box. The toggle button shows how
+// many filters are on, so a closed panel still tells that the tree is narrowed.
 function renderFilters(options: RenderFilesPanelOptions): void {
   const el = options.filtersEl;
+  const toggle = options.filterToggleEl;
   if (!el) return;
+  const activeCount = filters.scopes.length + filters.types.length;
+  if (toggle) {
+    if (!toggle.dataset.svv2Bound) {
+      toggle.dataset.svv2Bound = "1";
+      toggle.addEventListener("click", () => {
+        filtersOpen = !filtersOpen;
+        writeSession(FILTERS_OPEN_KEY, filtersOpen);
+        rerender();
+      });
+    }
+    toggle.setAttribute("aria-expanded", filtersOpen ? "true" : "false");
+    toggle.classList.toggle("is-open", filtersOpen);
+    toggle.classList.toggle("is-active", activeCount > 0);
+    const badge = toggle.querySelector<HTMLElement>("[data-svv2-files-filter-badge]");
+    if (badge) {
+      badge.hidden = activeCount === 0;
+      badge.textContent = String(activeCount);
+    }
+    if (activeCount > 0) toggle.title = options.filterLabels.active(activeCount);
+  }
+  el.hidden = !filtersOpen;
+  if (!filtersOpen) return;
+
   const group = (label: string, values: string[], selected: string[], text: (v: string) => string, key: "scopes" | "types") => {
+    const section = document.createElement("div");
+    section.className = "shader-viewer-v2-files-filter-section";
+    const heading = document.createElement("span");
+    heading.className = "shader-viewer-v2-files-filter-heading";
+    heading.textContent = label;
     const row = document.createElement("div");
     row.className = "shader-viewer-v2-files-filter-group";
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", label);
+    section.append(heading, row);
     for (const value of values) {
       const chip = document.createElement("button");
       chip.type = "button";
@@ -217,16 +257,30 @@ function renderFilters(options: RenderFilesPanelOptions): void {
         if (at >= 0) list.splice(at, 1);
         else list.push(value);
         writeSession(FILTERS_KEY, filters);
-        if (lastOptions) renderFilesPanel(lastOptions);
+        rerender();
       });
       row.appendChild(chip);
     }
-    return row;
+    return section;
   };
-  el.replaceChildren(
+  const sections: HTMLElement[] = [
     group(options.filterLabels.packages, PACKAGE_SCOPE_ORDER, filters.scopes, (v) => SCOPE_LABELS[v] ?? v, "scopes"),
     group(options.filterLabels.types, FILE_TYPES, filters.types, (v) => v, "types"),
-  );
+  ];
+  if (activeCount > 0) {
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.className = "shader-viewer-v2-files-filter-reset";
+    reset.textContent = options.filterLabels.reset;
+    reset.addEventListener("click", () => {
+      filters.scopes.length = 0;
+      filters.types.length = 0;
+      writeSession(FILTERS_KEY, filters);
+      rerender();
+    });
+    sections.push(reset);
+  }
+  el.replaceChildren(...sections);
 }
 
 export function renderFilesPanel(options: RenderFilesPanelOptions): void {
