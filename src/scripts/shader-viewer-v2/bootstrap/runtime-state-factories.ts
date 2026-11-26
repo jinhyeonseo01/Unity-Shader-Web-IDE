@@ -69,7 +69,7 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     inactiveSemanticDimmingEnabled: args.inactiveSemanticDimmingEnabled,
     inactiveBranchRangeDimmingEnabled: args.inactiveBranchRangeDimmingEnabled,
     highlightSettingsPopoverOpen: false,
-    highlightSettingsActiveTab: "general" as const,
+    highlightSettingsActiveTab: "analyzer" as const,
     highlightSettingsMacroActiveTab: "presets" as const,
     highlightMacroSearchQuery: "",
     highlightMacroPresetId: args.storedHighlightMacroSettings.presetId,

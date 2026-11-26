@@ -1,4 +1,4 @@
-import { ChevronRight, ScanSearch } from "lucide";
+import { ScanSearch, SlidersHorizontal } from "lucide";
 import { getViewerV2Text } from "../i18n";
 import { replaceLayoutIcon } from "../ui/layout-icons";
 import {
@@ -83,9 +83,13 @@ function syncHighlightSettingsTabs(state: RuntimeState): void {
   state.layout.highlightSettingsTabGeneralEl.setAttribute("aria-selected", !isAnalyzer ? "true" : "false");
   state.layout.highlightSettingsTabAnalyzerEl.classList.toggle("is-active", isAnalyzer);
   state.layout.highlightSettingsTabAnalyzerEl.setAttribute("aria-selected", isAnalyzer ? "true" : "false");
-  // The analyzer part lives in the right-side panel now (plan §9 R6): both stay visible.
-  state.layout.highlightSettingsPanelGeneralEl.hidden = false;
-  state.layout.highlightSettingsPanelAnalyzerEl.hidden = false;
+  // A part shown in the right tool panel (plan §9 R6) is always visible there;
+  // inside the dialog only the active tab's part shows.
+  const popover = state.layout.highlightSettingsPopoverEl;
+  const generalEl = state.layout.highlightSettingsPanelGeneralEl;
+  const analyzerEl = state.layout.highlightSettingsPanelAnalyzerEl;
+  generalEl.hidden = popover.contains(generalEl) ? isAnalyzer : false;
+  analyzerEl.hidden = popover.contains(analyzerEl) ? !isAnalyzer : false;
 }
 
 function syncHighlightSettingsMacroTabs(state: RuntimeState): void {
@@ -108,6 +112,54 @@ export function createHighlightPreprocessUi(
   isPopoverTarget: (target: EventTarget | null) => boolean;
   registerUiBindings: () => void;
 } {
+  // Right tool panel (plan §9 R6, 2026-11-27). Each tool is one part of the
+  // settings dialog; the part moves into the panel while its tool is open and
+  // back into the dialog while the dialog shows that tab (one DOM node, no copy).
+  type ToolId = "analyzer" | "display";
+  type ToolDef = {
+    id: ToolId;
+    tab: HighlightSettingsTabId;
+    contentEl: HTMLElement;
+    home: Comment;
+    buttonEl: HTMLButtonElement | null;
+    titleKey: Parameters<typeof getViewerV2Text>[1];
+    subtitleKey: Parameters<typeof getViewerV2Text>[1];
+  };
+  const TOOL_STORAGE_KEY = "shader-viewer-v2.layout.toolPanel.v1";
+  let tools: ToolDef[] = [];
+  let activeTool: ToolId | null = null;
+
+  const placeTools = () => {
+    if (tools.length === 0) return;
+    const { mainEl, analyzerBodyEl } = state.layout;
+    let shownInDialog = false;
+    for (const tool of tools) {
+      const isActive = activeTool === tool.id;
+      const inDialog = state.highlightSettingsPopoverOpen && state.highlightSettingsActiveTab === tool.tab;
+      if (isActive && !inDialog) {
+        if (tool.contentEl.parentElement !== analyzerBodyEl) analyzerBodyEl.appendChild(tool.contentEl);
+      } else if (tool.home.nextSibling !== tool.contentEl) {
+        tool.home.after(tool.contentEl);
+      }
+      if (isActive && inDialog) shownInDialog = true;
+      if (tool.buttonEl) {
+        const name = text(state, tool.titleKey);
+        const label = text(state, isActive ? "layout.toolPanel.close" : "layout.toolPanel.open", { tool: name });
+        tool.buttonEl.classList.toggle("is-active", isActive);
+        tool.buttonEl.setAttribute("aria-pressed", isActive ? "true" : "false");
+        tool.buttonEl.setAttribute("aria-label", label);
+        tool.buttonEl.title = label;
+      }
+    }
+    const current = tools.find((tool) => tool.id === activeTool);
+    mainEl.classList.toggle("is-tool-panel-collapsed", !current);
+    state.layout.toolNoteEl.hidden = !shownInDialog;
+    if (current) {
+      state.layout.toolTitleEl.textContent = text(state, current.titleKey);
+      state.layout.toolSubtitleEl.textContent = text(state, current.subtitleKey);
+    }
+  };
+
   const syncUi = () => {
     const isOpen = state.highlightSettingsPopoverOpen;
     const storedDimEnabled = state.inactiveSemanticDimmingEnabled;
@@ -166,6 +218,7 @@ export function createHighlightPreprocessUi(
     popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
+    placeTools();
     syncHighlightSettingsTabs(state);
     syncHighlightSettingsMacroTabs(state);
     renderHighlightMacroControls(state, text, callbacks);
@@ -210,52 +263,64 @@ export function createHighlightPreprocessUi(
   const isPopoverTarget = (target: EventTarget | null) =>
     target instanceof Node && state.layout.highlightSettingsPopoverEl.contains(target);
 
-  // Right-side analyzer panel (plan §9 R6, 2026-11-27). Collapsed by default to
-  // one icon; the open state is a per-viewer convenience in localStorage.
-  const ANALYZER_OPEN_STORAGE_KEY = "shader-viewer-v2.layout.analyzerOpen.v1";
-  const mountAnalyzerPanel = () => {
-    const { analyzerBodyEl, analyzerToggleEl, mainEl } = state.layout;
-    analyzerBodyEl.appendChild(state.layout.highlightSettingsPanelAnalyzerEl);
-    state.layout.highlightSettingsPanelAnalyzerEl.hidden = false;
-    state.layout.highlightSettingsTabAnalyzerEl.closest<HTMLElement>("[role=tablist]")?.setAttribute("hidden", "");
-    let open = false;
+  const mountToolPanel = () => {
+    const defs: Array<Omit<ToolDef, "home" | "buttonEl"> & { icon: Parameters<typeof replaceLayoutIcon>[1] }> = [
+      {
+        id: "analyzer",
+        tab: "analyzer",
+        contentEl: state.layout.highlightSettingsPanelAnalyzerEl,
+        titleKey: "layout.analyzerPanel.title",
+        subtitleKey: "layout.analyzerPanel.subtitle",
+        icon: ScanSearch as Parameters<typeof replaceLayoutIcon>[1],
+      },
+      {
+        id: "display",
+        tab: "general",
+        contentEl: state.layout.highlightSettingsPanelGeneralEl,
+        titleKey: "layout.toolPanel.display.title",
+        subtitleKey: "layout.toolPanel.display.subtitle",
+        icon: SlidersHorizontal as Parameters<typeof replaceLayoutIcon>[1],
+      },
+    ];
+    tools = defs.map(({ icon, ...def }) => {
+      const home = document.createComment(`svv2-tool-home:${def.id}`);
+      def.contentEl.before(home);
+      const buttonEl = state.layout.analyzerPanelEl.querySelector<HTMLButtonElement>(`[data-svv2-tool-button="${def.id}"]`);
+      replaceLayoutIcon(buttonEl?.querySelector<HTMLElement>(".shader-viewer-v2-icon-slot") ?? null, icon, "shader-viewer-v2-action-icon shader-viewer-v2-tool-rail-icon");
+      return { ...def, home, buttonEl };
+    });
     try {
-      open = window.localStorage.getItem(ANALYZER_OPEN_STORAGE_KEY) === "1";
+      const stored = window.localStorage.getItem(TOOL_STORAGE_KEY);
+      activeTool = tools.some((tool) => tool.id === stored) ? (stored as ToolId) : null;
     } catch {
       // Storage blocked: start collapsed.
     }
-    const iconHost = state.root.querySelector<HTMLElement>("[data-svv2-icon-analyzer-toggle]");
-    const apply = () => {
-      mainEl.classList.toggle("is-analyzer-collapsed", !open);
-      const label = text(state, open ? "layout.analyzerPanel.close" : "layout.analyzerPanel.open");
-      analyzerToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
-      analyzerToggleEl.setAttribute("aria-label", label);
-      analyzerToggleEl.title = label;
-      replaceLayoutIcon(iconHost, (open ? ChevronRight : ScanSearch) as Parameters<typeof replaceLayoutIcon>[1], "shader-viewer-v2-action-icon shader-viewer-v2-panel-toggle-icon");
-    };
-    analyzerToggleEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      open = !open;
-      try {
-        window.localStorage.setItem(ANALYZER_OPEN_STORAGE_KEY, open ? "1" : "0");
-      } catch {
-        // Ignore storage failures.
-      }
-      apply();
-      if (open) {
+    const refreshTool = () => {
+      if (activeTool === "analyzer") {
         callbacks.onRefreshContextCatalog();
         callbacks.onRefreshAnalyzer();
       }
-    });
-    apply();
-    if (open) {
-      callbacks.onRefreshContextCatalog();
-      callbacks.onRefreshAnalyzer();
+    };
+    for (const tool of tools) {
+      // While the settings dialog shows this tool's tab, the panel shows a note;
+      // the part comes back here when the dialog closes or switches tab.
+      tool.buttonEl?.addEventListener("click", () => {
+        activeTool = activeTool === tool.id ? null : tool.id;
+        try {
+          window.localStorage.setItem(TOOL_STORAGE_KEY, activeTool ?? "");
+        } catch {
+          // Ignore storage failures.
+        }
+        syncUi();
+        refreshTool();
+      });
     }
+    placeTools();
+    refreshTool();
   };
 
   const registerUiBindings = () => {
-    mountAnalyzerPanel();
+    mountToolPanel();
     state.layout.highlightSettingsButtonEl.addEventListener("click", (event) => {
       event.stopPropagation();
       setPopoverOpen(!state.highlightSettingsPopoverOpen);

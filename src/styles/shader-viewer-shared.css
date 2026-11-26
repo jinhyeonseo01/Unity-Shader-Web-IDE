@@ -32,7 +32,11 @@
     background: var(--svv2-bg);
   }
 
+  /* The page scrolls here (the source panel below the IDE), so the IDE takes
+     the width left beside a scrollbar instead of 100vw, which put its right
+     edge under the scrollbar (2026-11-27). */
   .shader-viewer-ide-page--source-route .shader-code-viewer-root--fullscreen {
+    width: 100%;
     height: calc(100dvh - var(--shader-file-source-strip-height));
     min-height: calc(100dvh - var(--shader-file-source-strip-height));
   }
@@ -90,7 +94,8 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 0.46rem;
     align-items: center;
-    min-height: var(--shader-file-source-strip-height, 3.5rem);
+    /* The panel border-top (1px) is part of the strip: IDE + strip = 100dvh. */
+    min-height: calc(var(--shader-file-source-strip-height, 3.5rem) - 1px);
     padding: 0.26rem 0.5rem;
     border-bottom: 1px solid transparent;
     background: var(--svv2-panel, #252526);

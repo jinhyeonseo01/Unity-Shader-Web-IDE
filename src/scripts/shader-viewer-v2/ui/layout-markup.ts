@@ -305,33 +305,29 @@ export function renderViewerV2LayoutMarkup(
             </section>
           </div>
         </div>
-        <!-- Analyzer panel (plan §9 R6, 2026-11-27): host shader, pass and keywords.
-             The analyzer part of the settings dialog moves in here at startup.
-             Collapsed by default to one icon button. -->
+        <!-- Right tool panel (plan §9 R6, 2026-11-27): a rail of tool buttons at the
+             right edge; a button opens its tool in the view beside it, pressing it
+             again collapses the view. The tools are parts of the settings dialog
+             (analyzer, display options) that move in here while open. -->
         <aside class="shader-viewer-v2-panel shader-viewer-v2-analyzer" data-svv2-analyzer-panel>
-          <div class="shader-viewer-v2-panel-head">
-            <div class="shader-viewer-v2-panel-head-left">
-              <span class="shader-viewer-v2-panel-title">${text("layout.analyzerPanel.title")}</span>
-              <span class="shader-viewer-v2-panel-subtitle">${text("layout.analyzerPanel.subtitle")}</span>
+          <div class="shader-viewer-v2-tool-view">
+            <div class="shader-viewer-v2-panel-head">
+              <div class="shader-viewer-v2-panel-head-left">
+                <span class="shader-viewer-v2-panel-title" data-svv2-tool-title>${text("layout.analyzerPanel.title")}</span>
+                <span class="shader-viewer-v2-panel-subtitle" data-svv2-tool-subtitle>${text("layout.analyzerPanel.subtitle")}</span>
+              </div>
             </div>
-            <div class="shader-viewer-v2-panel-head-right">
-              <button
-                type="button"
-                class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
-                data-svv2-analyzer-toggle
-                aria-expanded="false"
-                aria-label="${text("layout.analyzerPanel.open")}"
-                title="${text("layout.analyzerPanel.open")}"
-              >
-                <span
-                  class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
-                  data-svv2-icon-analyzer-toggle
-                  aria-hidden="true"
-                ></span>
-              </button>
-            </div>
+            <p class="shader-viewer-v2-tool-note" data-svv2-tool-note hidden>${text("layout.toolPanel.inDialog")}</p>
+            <div class="shader-viewer-v2-analyzer-body" data-svv2-analyzer-body></div>
           </div>
-          <div class="shader-viewer-v2-analyzer-body" data-svv2-analyzer-body></div>
+          <nav class="shader-viewer-v2-tool-rail" aria-label="${text("layout.toolPanel.aria")}">
+            <button type="button" class="shader-viewer-v2-tool-rail-btn" data-svv2-tool-button="analyzer" aria-pressed="false">
+              <span class="shader-viewer-v2-icon-slot" data-svv2-icon-tool-analyzer aria-hidden="true"></span>
+            </button>
+            <button type="button" class="shader-viewer-v2-tool-rail-btn" data-svv2-tool-button="display" aria-pressed="false">
+              <span class="shader-viewer-v2-icon-slot" data-svv2-icon-tool-display aria-hidden="true"></span>
+            </button>
+          </nav>
         </aside>
         <footer class="shader-viewer-v2-footer">
           <div class="shader-viewer-v2-zoom" role="group" aria-label="${text("layout.zoom.aria")}">
@@ -376,19 +372,19 @@ export function renderViewerV2LayoutMarkup(
       <div class="shader-viewer-v2-highlight-settings-tabs" role="tablist" aria-label="${text("layout.highlightSettings.tabs.aria")}">
         <button
           type="button"
-          class="shader-viewer-v2-highlight-settings-tab"
+          class="shader-viewer-v2-highlight-settings-tab is-active"
           data-svv2-highlight-settings-tab-analyzer
           role="tab"
-          aria-selected="false"
+          aria-selected="true"
         >
           ${text("layout.highlightSettings.tabs.analyzer")}
         </button>
         <button
           type="button"
-          class="shader-viewer-v2-highlight-settings-tab is-active"
+          class="shader-viewer-v2-highlight-settings-tab"
           data-svv2-highlight-settings-tab-general
           role="tab"
-          aria-selected="true"
+          aria-selected="false"
         >
           ${text("layout.highlightSettings.tabs.general")}
         </button>
