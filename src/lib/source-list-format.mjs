@@ -11,9 +11,10 @@ const PACKAGE_NAMES = {
   "<URP>": "com.unity.render-pipelines.universal",
   "<CORE>": "com.unity.render-pipelines.core",
   "<URP_CONFIG>": "com.unity.render-pipelines.universal-config",
+  "<BUILTIN>": "Unity built-in CGIncludes",
 };
 
-/** Unity package name of a package folder id (`<URP>/...`), or "". */
+/** Unity package (or built-in shader set) name of a file or folder id (`<URP>/...`), or "". */
 export function packageNameOf(folderId) {
   return PACKAGE_NAMES[String(folderId || "").split("/")[0]] ?? "";
 }
@@ -32,6 +33,7 @@ const PACKAGE_LABELS = {
   "<URP>": "URP",
   "<CORE>": "SRP Core",
   "<URP_CONFIG>": "URP Config",
+  "<BUILTIN>": "Built-in",
 };
 
 /** Short package label (URP, SRP Core) of a file or folder id. */

@@ -11,7 +11,7 @@ import { SourceFile } from "../text/source-file";
 import { preprocess, type PreprocessResult } from "../preprocess/preprocessor";
 import { createIncludeResolver, DEFAULT_PACKAGE_ALIASES, type PackageAlias } from "../preprocess/include-resolver";
 import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
-import { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES, type UnityPlatformId } from "./unity-pass-unit";
+import { preprocessUnityPass, standaloneSegments, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES, type UnityPlatformId } from "./unity-pass-unit";
 import { UnitServices } from "../services/services";
 
 export type WorkspaceAnalyzerOptions = {
@@ -117,7 +117,7 @@ export class WorkspaceAnalyzer {
         return unit ? { result: unit.result, passName: target.name } : null;
       }
       const result = preprocess({
-        segments: [{ file }],
+        segments: standaloneSegments(file),
         predefined: {
           ...UNITY_PLATFORM_DEFINES[platform], ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45",
           ...Object.fromEntries(keywords.map((k) => [k, "1"])),

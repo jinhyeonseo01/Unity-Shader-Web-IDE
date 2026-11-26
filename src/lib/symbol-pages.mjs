@@ -4,7 +4,7 @@
 //   manifest.json files (fileIndex -> fileId)
 //   xref/*.json  symbolId -> occurrences [fileIndex, line, col, role]
 //
-// One page per name (all definitions of the name, every package and file, on
+// One page per name, ignoring case (all definitions of the name, every package and file, on
 // one page). Thin pages are skipped (§3.10 6): only functions, structs and
 // macros, no include guards, and only names that are used somewhere.
 
@@ -32,7 +32,7 @@ function readSymbolIndex(generatedRoot) {
   return { root: index.root, manifest: index.manifest, search: index.readJson("search.json"), xrefChunks };
 }
 
-const PACKAGE_LABELS = { URP: "URP", CORE: "Core" };
+const PACKAGE_LABELS = { URP: "URP", CORE: "Core", BUILTIN: "Built-in" };
 const packageOfFileId = (fileId) => {
   const scope = /^<([^>]+)>/.exec(fileId)?.[1] ?? "";
   return PACKAGE_LABELS[scope] ?? scope;
@@ -42,7 +42,8 @@ let pagesCache = null;
 let pagesCacheRoot = null;
 
 /**
- * `line`/`col` are 1-based. `packageVersion` is the index's package version (e.g. "17.6").
+ * `line`/`col` are 1-based. `packageVersion`: the package version (e.g. "17.6"), or the
+ * editor version (e.g. "6000.6") when every definition is a built-in CGInclude.
  * `usedIn`: the files with the most uses (internal links to their file pages).
  * @returns {Array<{ name: string, routePath: string, kinds: string[], packages: string[], packageVersion: string,
  *   useCount: number, usedInFiles: number,
@@ -54,6 +55,7 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
   const index = readSymbolIndex(generatedRoot);
   if (!index) return []; // index not generated
   const packageVersion = /-(\d+\.\d+)(?:\.\d+)?$/.exec(index.root)?.[1] ?? "";
+  const editorVersion = /^(\d+\.\d+)/.exec(index.manifest.editorVersion ?? "")?.[1] ?? "";
   const files = index.manifest.files ?? [];
 
   // Uses per name (every non-declaration occurrence) and the files they are in.
@@ -83,20 +85,37 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     });
   }
 
+  // One page per name ignoring case: search ignores case, and two pages whose
+  // paths differ only in case collide on case-insensitive file systems
+  // (`perceptualRoughnessToMipmapLevel` in the built-ins, `PerceptualRoughness...`
+  // in Core). The most used spelling names the page; it lists every definition.
+  const byFoldedName = new Map();
+  for (const name of byName.keys()) {
+    const key = name.toLowerCase();
+    byFoldedName.set(key, [...(byFoldedName.get(key) ?? []), name]);
+  }
+
   const pages = [];
-  for (const [name, definitions] of byName) {
-    const uses = useCount.get(name) ?? 0;
+  for (const spellings of byFoldedName.values()) {
+    const uses = spellings.reduce((n, s) => n + (useCount.get(s) ?? 0), 0);
     if (uses === 0) continue;
+    spellings.sort((a, b) => (useCount.get(b) ?? 0) - (useCount.get(a) ?? 0) || a.localeCompare(b));
+    const name = spellings[0];
+    const definitions = spellings.flatMap((s) => byName.get(s));
     definitions.sort((a, b) => a.fileId.localeCompare(b.fileId) || a.line - b.line || a.col - b.col);
+    const perFile = new Map();
+    for (const s of spellings) {
+      for (const [fileIndex, count] of useFiles.get(s) ?? []) perFile.set(fileIndex, (perFile.get(fileIndex) ?? 0) + count);
+    }
     pages.push({
       name,
       routePath: toIdeSymbolRoutePath(name),
       kinds: [...new Set(definitions.map((d) => d.kind))],
       packages: [...new Set(definitions.map((d) => d.package))],
-      packageVersion,
+      packageVersion: definitions.every((d) => d.package === "Built-in") ? editorVersion : packageVersion,
       useCount: uses,
-      usedInFiles: useFiles.get(name)?.size ?? 0,
-      usedIn: [...(useFiles.get(name) ?? [])]
+      usedInFiles: perFile.size,
+      usedIn: [...perFile]
         .map(([fileIndex, count]) => ({ fileId: files[fileIndex]?.fileId, count }))
         .filter((u) => u.fileId && hasIdeFileRoute(u.fileId))
         .sort((a, b) => b.count - a.count || a.fileId.localeCompare(b.fileId))

@@ -5,12 +5,12 @@
 // /ide/files/ itself stays the list of every file page.
 export const IDE_FILE_INDEX_ROUTE_PATH = "/ide/files/";
 
-// File id scope -> first path segment. Built-in CGIncludes (`<BUILTIN>/...`) are
-// link-only reference files: openable in the IDE, but no entry pages.
+// File id scope -> first path segment (the editor's built-in CGIncludes too).
 export const PACKAGE_ROUTE_SEGMENTS = {
   "<URP>": "urp",
   "<CORE>": "core",
   "<URP_CONFIG>": "urp-config",
+  "<BUILTIN>": "builtin",
 };
 const SCOPE_OF_SEGMENT = new Map(Object.entries(PACKAGE_ROUTE_SEGMENTS).map(([scope, segment]) => [segment, scope]));
 // Source files end with a shader extension; folder names never contain a dot.

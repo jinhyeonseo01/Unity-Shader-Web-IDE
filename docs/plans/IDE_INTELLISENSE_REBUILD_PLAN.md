@@ -1481,7 +1481,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 심볼 페이지 `/symbol/<name>/` — `0ed2c838`. 2,201개. IDE가 첫 정의 파일을 정의 줄에서 연다(앱 루트의 `data-initial-line/col`, `?line=` 딥링크가 있으면 그쪽 우선). 아래 띠 패널에 보이는 H1(심볼 이름)·종류·패키지·첫 시그니처·사용 횟수, 펼치면 정의마다 시그니처와 정의 줄 링크(파일 페이지 `?line=&col=`). 구조화 데이터 `SoftwareSourceCode`(HLSL, Unity 6000.6) + `BreadcrumbList`(홈 → IDE → 정의 파일 → 심볼). 경로 정책 `ide-symbol`, 언어 대체 링크 없는 경로는 `singleLocale` 한 필드로 표시(sitemap 설정·SEO 검사에 흩어진 조건 정리). `check:site` 통과(sitemap URL 2,685개, 빌드 2,690페이지). 실제 확인: `GetMainLight` → `RealtimeLights.hlsl:100:7`, URL 유지, 4번째 오버로드 링크 → `:141:7`. `InputData`(struct) → `Input.hlsl:43`, `TRANSFORM_TEX`(매크로) → `Macros.hlsl`의 `#define` 줄. 1280px·375px에서 가로 넘침 없음
 - [x] `/symbols/` 허브와 내부 링크 — `b06ff2f5`. A–Z 목록(링크 2,201개, `CollectionPage`+`ItemList`, 경로 정책 `ide-symbol-index`, sitemap 포함). 심볼 패널에 사용이 많은 파일 상위 12개 링크와 `/symbols/` 링크, 파일 패널에 그 파일이 정의하는 심볼 페이지 링크, IDE 셸 지원 링크에 심볼 색인 추가. 목록 페이지 CSS를 `styles/source-index.css`로 분리해 `/ide/files/`와 공유, SEO 검사의 목록 페이지 규칙을 `checkHubPage` 하나로 통합. `check:site` 통과(빌드 2,691페이지, sitemap 2,686개), `check:runtime` 13개 통과. 실제 확인: `/symbols/` 링크 2,201개·가로 넘침 없음, `RealtimeLights.hlsl` 파일 페이지 심볼 링크 12개, `GetMainLight` 사용 파일 링크
 - [x] Phase 7 중간 정리 — `b0810b12`. v5 색인 읽기를 `src/lib/index-v5.mjs`의 `readIndexV5` 하나로 통합(사이트 페이지 2곳·SEO 검사의 중복 제거), 두 진입 패널이 공유하는 링크 목록 클래스를 `shader-entry-links`로 중립화, SEO 검사의 죽은 코드 제거. 앞서 같은 흐름으로 언어 대체 링크 조건을 `singleLocale` 한 필드로, 목록 페이지 검사를 `checkHubPage` 하나로, 패키지 경로 표를 `PACKAGE_SOURCE_DIRS` 하나로 합쳤다
-- [x] 새 파일 경로 `/urp/...`·`/core/...`, 폴더 목록 페이지(§3.10 3) — 이 커밋
+- [x] 새 파일 경로 `/urp/...`·`/core/...`, 폴더 목록 페이지(§3.10 3) — `09ff34f2`
   - 경로: `PACKAGE_ROUTE_SEGMENTS`(`<URP>`→`/urp/`, `<CORE>`→`/core/`, `<URP_CONFIG>`→`/urp-config/`) 한 표에서 파일·폴더 경로를 만든다. 파일 463개, 폴더 목록 페이지 66개. `/ide/files/`는 전체 파일 허브로 남는다
   - 301: 하위 호환은 깨도 된다(사용자 결정). 검색 결과에 이미 있는 URL만 잇는다. `book/public/_redirects`에 예전 코드 페이지 `/generated/:version/code/URP|CORE/*` 2개(§3.10 9 G1). 옛 `/ide/files/<패키지>/**`는 검색 결과에서 찾지 못해 301 없이 버린다. SEO 검사가 규칙 존재를 확인한다. 로컬 미리보기는 `_redirects`를 무시하므로 실제 301은 배포 뒤에 확인한다
   - BreadcrumbList와 파일 패널의 경로 표시: 패키지 → 폴더 → 파일(→ 심볼), 폴더마다 링크
@@ -1499,9 +1499,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 방법: 생성기가 심볼 페이지가 있는 이름을 `search.json` 행에 표시하고, Index 결과는 표시가 있는 이름에만 링크를 보인다. 페이지 기준은 `buildSymbolPages`와 한곳에서 정해 둘이 어긋나지 않게 한다
   - 확인: 링크가 모두 실제 페이지로 가는지(404 0), `check:site`·SEO 검사 통과
 - [ ] sitemap을 심볼·파일·폴더로 분할하고 `lastmod`를 패키지 갱신일로(§3.10 5)
-- [ ] 빌트인 CGIncludes 파일·심볼 페이지(§3.10 9 G5, 2026-11-26 추가). `<BUILTIN>` 57개(`UnityCG.cginc`, `UnityPBSLighting.cginc` 등)는 지금 색인에서 link-only라 단독 분석·페이지가 없다
-  - 할 일: 색인이 `<BUILTIN>` 파일도 단독 분석하고, `/builtin/<파일>/` 경로·폴더 페이지, `buildSymbolPages`에 빌트인 심볼 포함
-  - 확인할 것: 단독 분석의 파싱 오류(문맥 부족), 라이선스 표기, 심볼 페이지 수(Cloudflare 파일 수 한도)
+- [x] 빌트인 CGIncludes 파일·심볼 페이지(§3.10 9 G5, 2026-11-26 추가, 사용자 결정 ".cginc도 IDE에서 다루는 대상", "<BUILTIN>도 심볼 생성하고 다 하자") — 이 커밋
+  - 색인: link-only를 없앴다. `<BUILTIN>` 57개도 패키지 파일과 같은 규칙으로 문맥을 정한다(패스가 include하면 host, 아니면 단독). 단독 `.cginc`는 Unity가 CGPROGRAM 안에서만 컴파일하므로 CG 패스와 같은 자동 include 3개를 앞에 붙인다. 이 규칙은 `standaloneSegments`(unity-pass-unit.ts) 하나로 색인 생성기·`WorkspaceAnalyzer`·`check:core-preprocess`가 공유한다. `isLinkOnlyIncludeFileId`·`ANALYZED_PACKAGE_SOURCE_DIRS` 삭제
+  - 결과: 색인 파일 520개, 심볼 31,223개. 파싱 오류가 있는 분석 42 → 46. 늘어난 4곳은 모두 단독 문맥 부족이다(`UNITY_VERTEX_INPUT_INSTANCE_ID`가 정의된 `UnityInstancing.cginc`를 스스로 include하지 않는 SpeedTreeVertex·TerrainEngine·TerrainSplatmapCommon, includer가 정의하는 `gra_*` 매크로를 쓰는 GraniteShaderLib3). 패스 unit 오류 0
+  - 페이지: `PACKAGE_ROUTE_SEGMENTS`에 `<BUILTIN>` → `/builtin/`. 파일 페이지 57개, 폴더 페이지 2개. 버전 표기는 에디터 버전(`manifest.editorVersion`, 파일 `6000.6.8f1`, 심볼 `6000.6`)
+  - 심볼 페이지 2,896개(빌트인 정의가 있는 이름 593개, 빌트인에만 있는 이름 422개). 이름은 대소문자를 무시하고 한 페이지로 묶는다. 대소문자만 다른 경로는 대소문자를 구분하지 않는 파일 시스템(Windows 로컬 빌드·배포)에서 겹치고, 검색도 대소문자를 구분하지 않는다. 지금 2쌍(`perceptualRoughnessToMipmapLevel`/`PerceptualRoughnessToMipmapLevel`, `UnpackNormalmapRGorAG`/`UnpackNormalMapRGorAG`), 많이 쓰인 철자가 페이지 이름
+  - 확인: `test:core` 70개(단독 `.cginc` 프롤로그 테스트 추가), `check:index`, `check:file-view`(519파일, `--profiles` 6,721 검사 불일치 0), `check:core-preprocess`·`check:host-bridge`·`check:keywords`, `check:runtime`, `check:site`(빌드 3,511페이지, 배포 파일 4,672개 / 20,000). 실제 확인: `/builtin/` 목록, `/symbol/UnityObjectToClipPos/` → `UnityShaderUtilities.cginc` 정의 줄, 시맨틱 하이라이트·비활성 구간·오버로드 2개·사용처 표시
+  - 남은 확인: 빌트인 셰이더 소스의 라이선스 표기(배포 전에 사람이 확인)
 - [ ] 검색 운영(사람 작업, §3.10 8·9 G6): Search Console·Bing Webmaster에 sitemap 제출, 색인 커버리지 확인, 자체 도메인 검토, 외부 링크
 - [ ] 배포 빌드에서 색인 생성 빼기(2026-11-26 추가, 사용자 요청)
   - 문제: `prebuild`가 배포 빌드마다 `tools/build-index.mjs`를 돌린다. 로컬에서 약 140초, 힙 8GB(`--max-old-space-size=8192`)를 쓴다. 생성 색인(`book/public/generated/v5/`)은 git에 없어서 Cloudflare 빌드는 매번 처음부터 만든다. 분석기가 커질수록 빌드 시간과 메모리가 늘고, Cloudflare 빌드 환경의 메모리를 넘으면 배포가 실패한다

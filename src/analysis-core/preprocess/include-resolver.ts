@@ -14,14 +14,10 @@ export const DEFAULT_PACKAGE_ALIASES: PackageAlias[] = [
 // The editor's built-in CGIncludes (UnityCG.cginc, SpeedTreeWind.cginc, ...).
 // Unity searches them for includes not found elsewhere. The preprocessor
 // expands them like package files: units that include them need their macros
-// and types (plan §3.13.4 PA1, PA5). The index lists them with their source
-// but does not analyze them on their own and gives them no entry pages
-// ("link-only" in the index, plan Phase 3 decision).
+// and types (plan §3.13.4 PA1, PA5). The index analyzes them like package
+// files (a .cginc alone gets the CGPROGRAM prologue) and they have entry pages
+// under /builtin/ (plan Phase 7).
 export const BUILTIN_INCLUDE_ALIAS = "<BUILTIN>";
-
-export function isLinkOnlyIncludeFileId(fileId: string): boolean {
-  return fileId.startsWith(`${BUILTIN_INCLUDE_ALIAS}/`);
-}
 
 // Repo folder of each file id scope, as synced by tools/sync-unity-packages.mjs.
 export const PACKAGE_SOURCE_DIRS: Record<string, string> = {
@@ -30,11 +26,6 @@ export const PACKAGE_SOURCE_DIRS: Record<string, string> = {
   "<CORE>": "Packages/com.unity.render-pipelines.core",
   [BUILTIN_INCLUDE_ALIAS]: "Packages/unity-builtin-cgincludes",
 };
-
-/** Scopes whose files are analyzed (every scope except the link-only built-in includes). */
-export const ANALYZED_PACKAGE_SOURCE_DIRS: Record<string, string> = Object.fromEntries(
-  Object.entries(PACKAGE_SOURCE_DIRS).filter(([alias]) => alias !== BUILTIN_INCLUDE_ALIAS),
-);
 
 /** Repo-relative source path of a package file id, or null for other ids. */
 export function packageSourcePath(fileId: string): string | null {

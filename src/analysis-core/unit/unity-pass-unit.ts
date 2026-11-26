@@ -77,6 +77,16 @@ const CG_PROLOGUE = new SourceFile(CG_PROLOGUE_FILE_ID, [
   "",
 ].join("\n"));
 
+/**
+ * Segments of a file analyzed on its own (no .shader pass). A `.cginc` is CG
+ * code that Unity only compiles inside a CGPROGRAM, so it gets the same
+ * prologue as a CG pass; other files are analyzed alone. Shared by the index
+ * generator and WorkspaceAnalyzer so both see the same unit.
+ */
+export function standaloneSegments(file: SourceFile): Segment[] {
+  return file.fileId.toLowerCase().endsWith(".cginc") ? [{ file: CG_PROLOGUE }, { file }] : [{ file }];
+}
+
 export function passSegments(file: SourceFile, structure: ShaderStructure, subShaderIndex: number, passIndex: number): Segment[] | null {
   const sub = structure.subShaders[subShaderIndex];
   const pass = sub?.passes[passIndex];

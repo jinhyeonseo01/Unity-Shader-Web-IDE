@@ -1,0 +1,14 @@
+---
+// <BUILTIN> (editor built-in CGIncludes) source pages: /builtin/<path>/ is a file page or a folder list (plan §3.10 3).
+import ShaderFilePage from "../../components/ShaderFilePage.astro";
+import ShaderFolderPage from "../../components/ShaderFolderPage.astro";
+import { getPackageRouteStaticPaths } from "../../lib/ide-source-index.mjs";
+
+export function getStaticPaths() {
+  return getPackageRouteStaticPaths("<BUILTIN>");
+}
+
+const route = Astro.props;
+---
+
+{route.kind === "file" ? <ShaderFilePage file={route.file} /> : <ShaderFolderPage folder={route.folder} />}

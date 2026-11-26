@@ -80,7 +80,7 @@ export class PackageUnits {
    * Every unit the file is analyzed in under `keywords` (sorted, unique). With
    * `line`, a .shader gives only the pass containing it (else its first pass).
    * With `host`, a header is analyzed in that host's pass when one includes
-   * it. Empty for link-only files and unknown contexts.
+   * it. Empty for unknown contexts.
    */
   async unitsFor(fileId: string, context: PackageContext, keywords: readonly string[], line?: number, host?: AnalysisHost | null): Promise<UnitServices[]> {
     const done = (list: Array<UnitServices | null>) => list.filter((s): s is UnitServices => s !== null);

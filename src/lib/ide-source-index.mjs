@@ -38,8 +38,8 @@ function getCategoryLabel(displayPath) {
 
 let fileEntriesCache = null;
 
-// Shader files with entry pages: the Index v5 files except the link-only
-// built-in CGIncludes. `sourceFile` is the v5 plain-text source.
+// Shader files with entry pages: every Index v5 file with a route (packages and
+// built-in CGIncludes). `sourceFile` is the v5 plain-text source.
 export function getShaderFileEntries() {
   if (fileEntriesCache) {
     return fileEntriesCache;
@@ -160,6 +160,14 @@ export function getShaderSourceIndex() {
     totalSymbolCount: entries.reduce((sum, entry) => sum + entry.symbolCount, 0),
   };
   return sourceIndexCache;
+}
+
+// Version a file comes from: the editor version for built-in CGIncludes, else
+// the render pipeline package version (e.g. "6000.6.8f1", "17.6.0").
+export function versionOfFileId(fileId) {
+  const v5 = readIndexV5();
+  if (String(fileId).startsWith("<BUILTIN>/")) return v5?.manifest.editorVersion ?? "";
+  return v5?.manifest.packages?.[0]?.version ?? "";
 }
 
 export function getRepresentativeShaderSourceLinks(limit = 10) {

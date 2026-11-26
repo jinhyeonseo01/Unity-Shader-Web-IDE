@@ -663,7 +663,7 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
   if (sourceFileName && !(seoTitle.startsWith(`${sourceFileName} — `) && seoTitle.endsWith(" source | Unity Shader Web IDE"))) {
     errors.push(`IDE file title must be "<file> — <package> <version> <folder> source | Unity Shader Web IDE": ${pathname} -> ${seoTitle}`);
   }
-  for (const snippet of [sourceFileName, "Unity", "com.unity.", "shader source"]) {
+  for (const snippet of [sourceFileName, "Unity", "shader source"]) {
     if (snippet && !seoDescription.includes(snippet)) {
       errors.push(`IDE file description is missing SEO phrase ${snippet}: ${pathname} -> ${seoDescription}`);
     }

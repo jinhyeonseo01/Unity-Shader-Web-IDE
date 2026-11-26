@@ -1,7 +1,7 @@
 ---
 // Entry page of one package source file: the IDE opens the file (plan §3.10 3).
 import IdeLayout from "../layouts/IdeLayout.astro";
-import { getShaderSourceIndex } from "../lib/ide-source-index.mjs";
+import { versionOfFileId } from "../lib/ide-source-index.mjs";
 import { formatCount, packageLabelOf, packageNameOf } from "../lib/source-list-format.mjs";
 
 export type ShaderFilePageFile = {
@@ -23,7 +23,7 @@ const { file } = Astro.props;
 const fileName = file.displayPath.slice(file.displayPath.lastIndexOf("/") + 1);
 const languageLabel = file.language === "shaderlab" ? "ShaderLab / HLSL" : "HLSL";
 // Searches name the file with its package and folder ("URP Lighting.hlsl", "ShaderLibrary/Lighting.hlsl").
-const version = String(getShaderSourceIndex().indexRoot || "").replace(/^urp-/, "");
+const version = versionOfFileId(file.fileId);
 const segments = file.fileId.split("/");
 const folderName = segments.length > 2 ? segments.at(-2) : "";
 const seoTitle = `${fileName} — ${packageLabelOf(file.fileId)} ${version}${folderName ? ` ${folderName}` : ""} source | Unity Shader Web IDE`;

@@ -12,10 +12,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
 const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver, ANALYZED_PACKAGE_SOURCE_DIRS, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
+const { createIncludeResolver, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
-const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
+const { preprocessUnityPass, standaloneSegments, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
 const { parseHlsl } = await core("hlsl/parser.ts");
 const { bindUnit } = await core("bind/binder.ts");
 const bindStats = { units: 0, refs: 0, unresolved: 0, calls: 0, callsResolved: 0, intrinsic: 0, ambiguous: 0, callsUnresolved: 0, unresolvedNames: new Map() };
@@ -74,7 +74,7 @@ const load = (fileId) => {
 const resolveInclude = createIncludeResolver({ exists: (id) => load(id) !== null });
 
 const fileIds = [];
-for (const [alias, dir] of Object.entries(ANALYZED_PACKAGE_SOURCE_DIRS)) {
+for (const [alias, dir] of Object.entries(PACKAGE_SOURCE_DIRS)) {
   const walk = (abs, rel) => {
     for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
       const childAbs = path.join(abs, entry.name);
@@ -116,7 +116,7 @@ for (const fileId of fileIds.sort()) {
     continue;
   }
   const result = preprocess({
-    segments: [{ file }],
+    segments: standaloneSegments(file),
     predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45" },
     resolveInclude,
     loadFile: load,

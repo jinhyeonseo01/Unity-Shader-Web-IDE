@@ -28,11 +28,11 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 
 패키지를 추가하려면 `tools/sync-unity-packages.mjs`의 `PACKAGES`에 이름을 넣는다. 기본으로 가져오는 경로는 `SYNC_ENTRIES`이고, 패키지별로 `entries`를 지정할 수 있다. 새 패키지를 넣으면 IDE 별칭과 저장소 폴더를 `src/analysis-core/preprocess/include-resolver.ts`(`DEFAULT_PACKAGE_ALIASES`, `PACKAGE_SOURCE_DIRS`)에 추가한다. 생성기·검사 도구·테스트는 `PACKAGE_SOURCE_DIRS`를 읽는다. 정답 기준 도구(`tools/checks/check-oracle.mjs`, `tools/oracle/build-preprocess-oracle.mjs`)는 따로 목록을 갖고 있으니 함께 고친다.
 
-**`<BUILTIN>`은 색인에서 연결 전용이다**(재구축 계획 Phase 3 결정). 일부 패키지 셰이더(Core·URP 폴백 셰이더, SpeedTree 입력)가 `UnityCG.cginc`, `SpeedTreeWind.cginc` 등을 include하고, CGPROGRAM 패스는 Unity가 `HLSLSupport.cginc`·`UnityShaderVariables.cginc`·`UnityShaderUtilities.cginc`를 자동으로 include하므로 가져온다.
+**`<BUILTIN>`도 패키지 파일처럼 분석하고 페이지를 만든다**(재구축 계획 Phase 7, 2026-11-26. 그전에는 연결 전용이었다). 일부 패키지 셰이더(Core·URP 폴백 셰이더, SpeedTree 입력)가 `UnityCG.cginc`, `SpeedTreeWind.cginc` 등을 include하고, CGPROGRAM 패스는 Unity가 `HLSLSupport.cginc`·`UnityShaderVariables.cginc`·`UnityShaderUtilities.cginc`를 자동으로 include하므로 가져온다.
 - include 해석: 패키지·상대 경로에서 못 찾은 이름을 `<BUILTIN>`에서 찾는다(Unity의 CGIncludes 검색 경로와 같음)
 - 전처리기는 패키지 파일처럼 내용을 펼친다(계획 §3.13.4 PA1·PA5). 그래서 이를 include하는 unit의 이름이 `<BUILTIN>` 정의로 해석된다
-- 색인 생성기는 이 파일을 따로 분석하지 않는다(자기 심볼·검색 항목 없음, manifest의 `context`가 `link-only`)
-- IDE 파일 목록에서 읽기 전용으로 열 수 있지만, 검색 노출용 파일 페이지·심볼 페이지·sitemap에는 넣지 않는다
+- 색인 생성기는 패키지 파일과 같은 규칙으로 분석 문맥을 정한다. 패스가 include하면 그 패스(host), 아니면 단독. 단독 `.cginc`는 Unity가 CGPROGRAM 안에서만 컴파일하므로 CG 패스와 같은 자동 include 3개를 앞에 붙인다(`standaloneSegments`)
+- 파일 페이지 `/builtin/<경로>/`, 폴더 목록, 심볼 페이지, sitemap에 들어간다. 버전 표기는 패키지 버전이 아니라 에디터 버전(`manifest.editorVersion`)이다
 
 ## 3. 절차
 

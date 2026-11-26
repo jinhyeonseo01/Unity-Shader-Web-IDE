@@ -18,7 +18,7 @@ const foldersWithFiles = folders.filter((folder) => folder.files.length > 0);
 const files = foldersWithFiles.flatMap((folder) => folder.files);
 const title = "Unity Shader Source Files";
 const description =
-  `Browse ${files.length} Unity URP/Core shader source files (HLSL, ShaderLab, compute) by folder, with line and symbol counts. Each file opens in the Unity Shader Web IDE.`;
+  `Browse ${files.length} Unity URP/Core and built-in shader source files (HLSL, ShaderLab, compute, CGInclude) by folder, with line and symbol counts. Each file opens in the Unity Shader Web IDE.`;
 const canonicalUrl = toAbsoluteSeoUrl(IDE_FILE_INDEX_ROUTE_PATH, Astro.site, Astro.url, "route");
 const homeUrl = toAbsoluteSeoUrl("/", Astro.site, Astro.url, "route");
 const structuredData = [
@@ -64,7 +64,7 @@ const structuredData = [
     <p class="sx-kicker">Shader sources · {sourceIndex.indexRoot}</p>
     <h1 class="sx-title">{title}</h1>
     <p class="sx-lead">
-      The shader library of the Unity URP and Core render pipeline packages. Each file opens in the IDE with
+      The shader library of the Unity URP and Core render pipeline packages and the editor's built-in CGIncludes. Each file opens in the IDE with
       go-to-definition, references and hover info for every symbol.
     </p>
     <ul class="sx-meta">

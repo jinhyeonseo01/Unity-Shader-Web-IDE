@@ -10,7 +10,7 @@
 //   1. <에디터>/Editor/Data/Resources/PackageManager/BuiltInPackages/<패키지>에서 원본을 찾는다.
 //   2. Packages/<패키지>를 지우고, SYNC_ENTRIES에 적힌 경로만 복사한다(.meta 제외).
 //   3. 에디터 내장 CGIncludes(<에디터>/Editor/Data/Resources/CGIncludes)의 .cginc·.hlsl을
-//      Packages/unity-builtin-cgincludes로 복사한다. include 연결 전용(<BUILTIN>)이라 분석하지 않는다.
+//      Packages/unity-builtin-cgincludes로 복사한다(<BUILTIN>). 패키지 파일처럼 분석하고 /builtin/ 페이지를 만든다.
 //   4. Packages/UNITY_PACKAGE_SOURCE.json에 에디터 버전, 패키지 버전, sha1, 파일 수를 기록한다.
 
 import fs from "node:fs/promises";

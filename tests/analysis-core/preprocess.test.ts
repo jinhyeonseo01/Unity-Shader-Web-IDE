@@ -188,6 +188,29 @@ test("a CGPROGRAM pass gets Unity's implicit CGIncludes; an HLSLPROGRAM pass doe
   assert.match(outText(hlsl), /fixed4 c ;$/);
 });
 
+test("a .cginc analyzed alone gets the CGPROGRAM prologue; other files do not (plan Phase 7)", async () => {
+  const { standaloneSegments } = await import("../../src/analysis-core/unit/unity-pass-unit");
+  const sources: Record<string, string> = {
+    "<BUILTIN>/UnityCG.cginc": "fixed4 c;\n",
+    "<URP>/A.hlsl": "fixed4 c;\n",
+    "<BUILTIN>/HLSLSupport.cginc": "#define fixed4 half4\n",
+    "<BUILTIN>/UnityShaderVariables.cginc": "float4 _Time;\n",
+    "<BUILTIN>/UnityShaderUtilities.cginc": "",
+  };
+  const load = (id: string) => (id in sources ? new SourceFile(id, sources[id]) : null);
+  const run = (fileId: string) => preprocess({
+    segments: standaloneSegments(load(fileId)!),
+    resolveInclude: createIncludeResolver({ exists: (id) => id in sources }),
+    loadFile: load,
+  });
+  const cginc = run("<BUILTIN>/UnityCG.cginc");
+  assert.deepEqual(cginc.includes.map((i) => i.targetFileId), ["<BUILTIN>/HLSLSupport.cginc", "<BUILTIN>/UnityShaderVariables.cginc", "<BUILTIN>/UnityShaderUtilities.cginc"]);
+  assert.match(outText(cginc), /float4 _Time ; half4 c ;$/);
+  const hlsl = run("<URP>/A.hlsl");
+  assert.deepEqual(hlsl.includes, []);
+  assert.match(outText(hlsl), /^fixed4 c ;$/);
+});
+
 test("built-in .hlsl headers are expanded: ShaderApiReflectionSupport.hlsl (plan §3.13.4 PA1)", () => {
   const sources: Record<string, string> = {
     "<CORE>/ShaderLibrary/ParticlesInstancing.hlsl": '#include "ShaderApiReflectionSupport.hlsl"\nUNITY_EXPORT_REFLECTION\nvoid F() {}\n',

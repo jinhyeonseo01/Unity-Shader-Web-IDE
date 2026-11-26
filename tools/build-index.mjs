@@ -13,9 +13,8 @@
 //                              unless some pass declares the two in separate groups
 //
 // Analysis context per file: .shader -> its own pass units; header -> its
-// default host pass (host bridge); header without host -> standalone;
-// built-in CGIncludes (<BUILTIN>) -> link-only: listed with their source and
-// include edges, never analyzed (no symbols, occurrences or search rows).
+// default host pass (host bridge); header without host -> standalone (a
+// .cginc, e.g. the built-in CGIncludes <BUILTIN>, with the CGPROGRAM prologue).
 // Profiles (d3d, fragment): bit 0 = no keywords; bit k = keyword k alone
 // (manifest `profiles`, keywords in name order). Each pass unit is analyzed
 // with no keywords and once per keyword it declares (single toggles, plan
@@ -37,11 +36,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
 const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver, isLinkOnlyIncludeFileId, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
+const { createIncludeResolver, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { shaderStructureOutline } = await core("shaderlab/shaderlab-outline.ts");
-const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
+const { preprocessUnityPass, standaloneSegments, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
 const { defaultHost } = await core("unit/host-bridge.ts");
 const { UnitServices } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
@@ -130,10 +129,6 @@ for (const shaderFileId of fileIds.filter((id) => id.endsWith(".shader"))) {
 const filesByUnit = new Map(); // pass key -> fileIds analyzed in that unit
 const contextOf = new Map();
 for (const fileId of fileIds) {
-  if (isLinkOnlyIncludeFileId(fileId)) {
-    contextOf.set(fileId, { kind: "link-only" });
-    continue;
-  }
   if (fileId.endsWith(".shader")) {
     const own = passList.filter((p) => p.shaderFileId === fileId);
     for (const p of own) filesByUnit.set(p.key, [...(filesByUnit.get(p.key) ?? []), fileId]);
@@ -272,13 +267,13 @@ for (const p of passList) {
     for (const fileId of files) accumulate(fileId, variant, profileBit.get(keyword));
   }
 }
-// Standalone files (.compute, .hlsl no pass includes): no keywords, then once
+// Standalone files (.compute, .hlsl or .cginc no pass includes): no keywords, then once
 // per keyword the file's units declare (not dynamic_branch), each defined as
 // `#define K 1` like the runtime analyzer (WorkspaceAnalyzer).
 for (const fileId of fileIds) {
   if (contextOf.get(fileId).kind !== "standalone") continue;
   const analyzeWith = (keywords) => preprocess({
-    segments: [{ file: load(fileId) }],
+    segments: standaloneSegments(load(fileId)),
     predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45", ...Object.fromEntries(keywords.map((k) => [k, "1"])) },
     resolveInclude,
     loadFile: load,
