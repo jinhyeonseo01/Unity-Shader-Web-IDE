@@ -13,6 +13,7 @@ import path from "node:path";
 import { hasIdeFileRoute, toIdeFileRoutePath, toIdeSymbolRoutePath } from "./ide-file-routes.mjs";
 import { DEFAULT_GENERATED_ROOT, readIndexV5 } from "./index-v5.mjs";
 import { rowInProfile } from "../analysis-core/index-client/chunk.ts";
+import { expandMacrosOfFile } from "./macro-expansion.mjs";
 
 // Human-reviewed 1-3 sentence descriptions of core symbols (plan §3.10 4),
 // name -> text. Only reviewed text goes in; generated drafts stay out.
@@ -149,7 +150,7 @@ let pagesCacheRoot = null;
  *   useCount: number, usedInFiles: number,
  *   usedIn: Array<{ fileId: string, fileRoutePath: string, count: number }>,
  *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string, doc: string,
- *     fields: Array<{ type: string, name: string, semantic: string }> }> }>}
+ *     fields: Array<{ type: string, name: string, semantic: string }>, expansion: string }> }>}
  */
 export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
   if (pagesCache && pagesCacheRoot === generatedRoot) return pagesCache;
@@ -197,7 +198,23 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
       code,
       doc: definitionDocComment(sourceLinesOf(fileIndex), line),
       fields: kind === "struct" ? structFields(code) : [],
+      expansion: "",
     });
+  }
+
+  // Macro expansions, one preprocess per file that defines page macros.
+  const macroNamesByFile = new Map();
+  for (const [name, definitions] of byName) {
+    for (const d of definitions) {
+      if (d.kind === "macro") macroNamesByFile.set(d.fileId, [...(macroNamesByFile.get(d.fileId) ?? []), name]);
+    }
+  }
+  for (const [fileId, names] of macroNamesByFile) {
+    const expansions = expandMacrosOfFile(fileId, [...new Set(names)]);
+    for (const name of names) {
+      const expansion = expansions.get(name);
+      for (const d of byName.get(name)) if (d.fileId === fileId && d.line === expansion?.line) d.expansion = expansion.text;
+    }
   }
 
   // One page per name ignoring case: search ignores case, and two pages whose

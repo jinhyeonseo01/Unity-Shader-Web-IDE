@@ -20,7 +20,7 @@
     "check:site": "node tools/checks/check-site-suite.mjs",
     "check:runtime": "node tools/checks/check-runtime-suite.mjs",
     "check:no-v1-runtime": "node tools/checks/check-no-v1-viewer-runtime.mjs",
-    "check:seo-indexability": "node tools/checks/check-seo-indexability.mjs",
+    "check:seo-indexability": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tools/_lib/ts-register.mjs tools/checks/check-seo-indexability.mjs",
     "check:ide-layout": "node tools/checks/check-ide-workbench-layout.mjs",
     "check:cf-pages-limits": "node tools/checks/check-cloudflare-pages-limits.mjs --dir dist --plan free",
     "check:cf-pages-limits:all": "node tools/checks/check-cloudflare-pages-limits.mjs --dir dist --plan free --all",

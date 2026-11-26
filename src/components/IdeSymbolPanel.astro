@@ -68,6 +68,9 @@ const fileNameOf = (fileId: string) => fileId.split("/").at(-1) || fileId;
             </table>
           )}
           {definition.code && <pre class="shader-symbol-panel__code" data-ide-symbol-definition-code><code>{definition.code}</code></pre>}
+          {definition.expansion && (
+            <pre class="shader-symbol-panel__code" data-ide-symbol-definition-expansion><code>{`// Expands to (d3d, fragment, no keywords)\n${definition.expansion}`}</code></pre>
+          )}
         </li>
       ))}
     </ol>

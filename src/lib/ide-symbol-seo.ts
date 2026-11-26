@@ -12,6 +12,7 @@ export type IdeSymbolDefinition = {
   code: string; // definition source (body up to 60 lines), empty when unknown
   doc: string; // doc comment directly above the definition, empty when none
   fields: Array<{ type: string; name: string; semantic: string }>; // struct fields, empty otherwise
+  expansion: string; // macro use expanded with its parameter names, empty when it adds nothing to the body
 };
 
 export type IdeSymbolSeo = {
