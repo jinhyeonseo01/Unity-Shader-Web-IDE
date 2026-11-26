@@ -8,6 +8,7 @@
 // one page). Thin pages are skipped (§3.10 6): only functions, structs and
 // macros, no include guards, and only names that are used somewhere.
 
+import { comparePackageOrder } from "./package-order.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { hasIdeFileRoute, toIdeFileRoutePath, toIdeSymbolRoutePath } from "./ide-file-routes.mjs";
@@ -232,7 +233,7 @@ function collectSymbolPages(generatedRoot) {
     spellings.sort((a, b) => (useCount.get(b) ?? 0) - (useCount.get(a) ?? 0) || a.localeCompare(b));
     const name = spellings[0];
     const definitions = spellings.flatMap((s) => byName.get(s));
-    definitions.sort((a, b) => a.fileId.localeCompare(b.fileId) || a.line - b.line || a.col - b.col);
+    definitions.sort((a, b) => comparePackageOrder(a.fileId, b.fileId) || a.fileId.localeCompare(b.fileId) || a.line - b.line || a.col - b.col);
     const perFile = new Map();
     for (const s of spellings) {
       for (const [fileIndex, count] of useFiles.get(s) ?? []) perFile.set(fileIndex, (perFile.get(fileIndex) ?? 0) + count);

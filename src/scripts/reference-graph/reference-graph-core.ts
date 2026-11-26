@@ -1,3 +1,4 @@
+import { comparePackageOrder } from "../../lib/package-order.mjs";
 import type { ReferenceGraphFileEntry, ReferenceGraphManifest } from "./types";
 import {
   detectLocaleFromPathname,
@@ -372,7 +373,7 @@ export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
     list.sort((a, b) => a.source.localeCompare(b.source));
   }
 
-  const filesSorted = [...filesById.values()].sort((a, b) => a.fileId.localeCompare(b.fileId));
+  const filesSorted = [...filesById.values()].sort((a, b) => comparePackageOrder(a.fileId, b.fileId) || a.fileId.localeCompare(b.fileId));
   const filesByType: Record<GraphFileTypeFilter, GraphFileMeta[]> = {
     all: filesSorted,
     shader: [],

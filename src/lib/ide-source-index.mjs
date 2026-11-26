@@ -1,3 +1,4 @@
+import { comparePackageOrder } from "./package-order.mjs";
 import fs from "node:fs";
 import { folderTrailOf, hasIdeFileRoute, toIdeFileRoutePath, toIdeFolderRoutePath } from "./ide-file-routes.mjs";
 import { resolveViewerPageContext } from "./viewer-page";
@@ -101,7 +102,7 @@ export function getPackageFolders() {
     folder.files.sort((a, b) => collator.compare(a.fileName, b.fileName));
   }
   for (const folder of folders.filter((f) => f.depth === 0)) count(folder);
-  packageFoldersCache = folders.sort((a, b) => collator.compare(a.folderId, b.folderId));
+  packageFoldersCache = folders.sort((a, b) => comparePackageOrder(a.folderId, b.folderId) || collator.compare(a.folderId, b.folderId));
   return packageFoldersCache;
 }
 
@@ -148,7 +149,8 @@ export function getShaderSourceIndex() {
       includesCount: Number(entry.includesCount || 0),
     }))
     .sort((a, b) =>
-      collator.compare(a.scopeLabel, b.scopeLabel)
+      comparePackageOrder(a.fileId, b.fileId)
+      || collator.compare(a.scopeLabel, b.scopeLabel)
       || collator.compare(a.displayPath, b.displayPath)
       || collator.compare(a.fileId, b.fileId),
     );

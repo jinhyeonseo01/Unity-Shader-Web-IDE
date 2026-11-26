@@ -937,7 +937,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   4. 실패 표시: 색인·소스를 받지 못하면 상태 표시줄에 오류와 "다시 시도"를 보인다
   5. v2 프리셋(`project-symbols`, `legacy-default`)과 쓰이지 않는 상수를 지운다
   - 4개 언어 문구
-- 진행 (2026-11-26) — 이 커밋
+- 진행 (2026-11-26) — `98be1fce`
   - [x] 1 `viewer/activity.ts`: `trackActivity(label, promise)`, 200ms 안에 끝나면 보이지 않는다
   - [x] 2 도구줄 오른쪽에 문구, 도구줄 아래 가장자리에 2px 불확정 막대(`prefers-reduced-motion`이면 멈춘 막대). 바이트 진행률은 하지 않았다(압축 응답은 `Content-Length`가 원본 크기와 달라 믿을 수 없다)
   - [x] 3 색인 파일 fetch(파일 색인·심볼 목록·분석 결과·소스)와 워커 분석 요청을 모두 `index-v5-bridge` 한 곳에서 등록한다. 그래서 Index·Graph 화면에도 같이 나온다
@@ -957,6 +957,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - Index 검색의 도메인 필터와 같은 점수 결과의 순서, Graph 파일 선택, 심볼 페이지 정의 목록
   - 색인 `manifest`의 파일 순서(`fileIndex`)는 바꾸지 않는다. 색인 형식과 결정성에 영향을 주고, 표시만의 문제다
 - 확인: 좌측 목록·`/ide/files/`·폴더 페이지 첫 범주가 URP다. `check:site`
+- 진행 (2026-11-26) — 이 커밋: `src/lib/package-order.mjs`(`PACKAGE_SCOPE_ORDER`, `comparePackageOrder`). 좌측 목록(`indexFileEntries`), `/ide/files/`·폴더 목록, Index 검색의 같은 점수 순서(`indexSearchEntries`), Graph 파일 목록, 심볼 페이지 정의 목록이 쓴다
 
 #### R4. 좌측 파일 패널 정비
 - 현재(2026-11-26, 1400×900에서 확인)

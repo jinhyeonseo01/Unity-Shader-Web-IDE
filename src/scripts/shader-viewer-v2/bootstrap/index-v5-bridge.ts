@@ -16,6 +16,7 @@ import type { SemanticTokenType } from "../../../analysis-core/services/semantic
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
 import { toIdeSymbolRoutePath } from "../../../lib/ide-file-routes.mjs";
+import { comparePackageOrder } from "../../../lib/package-order.mjs";
 
 const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
 
@@ -340,12 +341,13 @@ export async function indexFileEntries(): Promise<Array<{ fileId: string; key: s
   if (!client) return null;
   try {
     const manifest = await client.manifest();
+    // Display order (plan §9 R3): package scope first, then the index's name order.
     return manifest.files.map((f) => ({
       fileId: f.fileId,
       key: f.key,
       language: f.language === "shaderlab" ? ("shaderlab" as const) : ("hlsl" as const),
       lineCount: f.lineCount,
-    }));
+    })).sort((a, b) => comparePackageOrder(a.fileId, b.fileId));
   } catch {
     return null;
   }
@@ -444,7 +446,8 @@ export async function indexSearchEntries(): Promise<ViewerV2IndexSymbolEntry[] |
         symbolPagePath: pagePaths.get(name.toLowerCase()) ?? "",
       });
     }
-    return entries;
+    // Equal search scores keep this order: package scope first (plan §9 R3).
+    return entries.sort((a, b) => comparePackageOrder(a.fileId, b.fileId));
   } catch {
     return null;
   }
