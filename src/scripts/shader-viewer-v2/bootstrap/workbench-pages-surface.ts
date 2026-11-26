@@ -22,6 +22,7 @@ import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
 import { listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import { resolveViewerV2WorkbenchPageMode } from "../state/workbench-state";
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
+import { IDE_FILE_INDEX_ROUTE_PATH } from "../../../lib/ide-file-routes.mjs";
 import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
 import { INDEX_PAGE_MAX_VISIBLE_RESULTS } from "./constants";
 import type { WorkspaceRuntimeController } from "./workspace-runtime-controller";
@@ -731,6 +732,14 @@ export function createWorkbenchPagesSurfaceController(
       activePageId: state.workbenchState.activePageId,
       pageRoutes: state.workbenchPageRoutes,
       containerEl: state.layout.featureNavEl,
+      // Files tab: the static list of every source file (plan §9 R7).
+      extraLinks: [{
+        id: "files",
+        afterPageId: "edit",
+        label: deps.text(state, "workbench.files.label"),
+        description: deps.text(state, "workbench.files.description"),
+        href: IDE_FILE_INDEX_ROUTE_PATH,
+      }],
     });
   }
 

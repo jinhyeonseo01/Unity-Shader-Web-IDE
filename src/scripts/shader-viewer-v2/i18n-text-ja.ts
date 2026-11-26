@@ -42,6 +42,8 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "workbench.code.description": "URP/Core の生成シェーダーソースを閲覧します。",
   "workbench.edit.label": "ワークスペース",
   "workbench.edit.description": "仮想ワークスペースでファイル/フォルダ編集と ZIP 操作を行います。",
+  "workbench.files.label": "ファイル",
+  "workbench.files.description": "すべてのシェーダーソースファイルをフォルダー別に表示します。",
   "workbench.index.label": "インデックス",
   "workbench.index.description": "URP/Core シンボルを検索し、ソース位置へ移動します。",
   "workbench.graph.label": "グラフ",

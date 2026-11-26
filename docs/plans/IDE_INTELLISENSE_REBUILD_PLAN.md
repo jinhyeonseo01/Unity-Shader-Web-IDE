@@ -1017,7 +1017,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   7. 편집기 도구줄 숨기기
 - 진행
   - [x] 1·2·7, 종류 이름 번역(`966e614e`, `2cbf4cd9`, `4d5d1e9c`)
-  - [ ] 상단 Files 탭
+  - [x] 상단 Files 탭: Workspaces 다음, `/ide/files/`로 가는 링크(`feature-nav.ts` `extraLinks`) — 이 커밋
   - [ ] 3 패키지·파일 종류 칩
   - [ ] 5 키보드
   - [ ] 6 주소 상태

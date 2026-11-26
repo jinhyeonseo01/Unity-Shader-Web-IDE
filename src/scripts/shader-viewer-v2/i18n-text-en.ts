@@ -12,6 +12,8 @@ export const EN_TEXT = {
   "workbench.code.description": "Browse URP/Core generated shader sources.",
   "workbench.edit.label": "Workspaces",
   "workbench.edit.description": "Edit virtual shader workspace with folder/file and zip tools.",
+  "workbench.files.label": "Files",
+  "workbench.files.description": "Every shader source file, listed by folder.",
   "workbench.index.label": "Index",
   "workbench.index.description": "Search schema 4.0 symbols and jump to source locations.",
   "workbench.graph.label": "Graph",

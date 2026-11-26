@@ -42,6 +42,8 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "workbench.code.description": "浏览 URP/Core 生成的着色器源码。",
   "workbench.edit.label": "工作区",
   "workbench.edit.description": "在虚拟工作区中编辑文件/文件夹并处理 ZIP。",
+  "workbench.files.label": "文件",
+  "workbench.files.description": "按文件夹浏览全部着色器源文件。",
   "workbench.index.label": "索引",
   "workbench.index.description": "搜索 URP/Core 符号并跳转到源码位置。",
   "workbench.graph.label": "图谱",

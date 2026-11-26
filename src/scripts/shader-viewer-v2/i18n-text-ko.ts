@@ -14,6 +14,8 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "workbench.code.description": "URP/Core 생성 셰이더 소스를 탐색합니다.",
   "workbench.edit.label": "Workspaces",
   "workbench.edit.description": "가상 셰이더 워크스페이스에서 파일/폴더 편집과 ZIP 작업을 수행합니다.",
+  "workbench.files.label": "Files",
+  "workbench.files.description": "셰이더 소스 파일 전체를 폴더별로 봅니다.",
   "workbench.index.label": "Index",
   "workbench.index.description": "URP/Core 심볼 인덱스를 검색하고 소스 위치로 이동합니다.",
   "workbench.graph.label": "Graph",
