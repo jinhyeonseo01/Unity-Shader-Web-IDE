@@ -87,6 +87,27 @@ test("function-like macros: args, stringify, paste, variadic", () => {
   assert.deepEqual(evidence(r, "m.hlsl"), [5, 6, 7, 8]);
 });
 
+test("operands of # and ## are expanded first, as FXC does (plan §3.13.4 PA3)", () => {
+  // Expected text is FXC's `-P` output for the same source.
+  const r = run({
+    "m.hlsl": [
+      "#define TWO 2",
+      "#define STR(x) #x",
+      "#define CAT(a, b) a ## b",
+      "#define CAT3(a, b, c) a ## b ## c",
+      "#define GBUFFER_IDX_AFTER(i) (i + 1)",
+      "#define NEXT_3 4",
+      "#define IDX(i) NEXT_##i",
+      "#define TARGET(idx) SV_Target##idx",
+      "STR(TWO)",
+      "CAT(TWO, TWO)",
+      "CAT3(p, TWO, q)",
+      "float depth : TARGET(IDX(3));",
+    ].join("\n"),
+  }, "m.hlsl");
+  assert.equal(outText(r), '"2" 22 p2q float depth : SV_Target4 ;');
+});
+
 test("recursive macros terminate (hide sets)", () => {
   const r = run({ "r.hlsl": "#define foo foo + 1\n#define A B\n#define B A\nfoo A\n" }, "r.hlsl");
   assert.equal(outText(r), "foo + 1 A");

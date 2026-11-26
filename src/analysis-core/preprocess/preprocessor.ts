@@ -390,16 +390,18 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       out.push(t);
       fromBody.push(isBody);
     };
-    // Arguments used as written (`#x`, `a ## b`) reach the output in another form.
-    const raw = (tokens: PPToken[]) => {
-      for (const t of tokens) markReached(originOf(t));
-      return tokens;
+    // Operands of `#` and `##` reach the output in another form. FXC (Unity's D3D default) expands
+    // them first, unlike standard C and DXC: `SV_Target##idx` with `idx` = `GBUFFER_IDX_AFTER(3)`
+    // pastes the expanded `4` (plan §3.13.4 PA3).
+    const operand = (index: number): PPToken[] => {
+      for (const t of argFor(index)) markReached(originOf(t));
+      return expandedArg(index);
     };
     for (let i = 0; i < body.length; i += 1) {
       const t = body[i];
       const next = body[i + 1];
       if (t.text === "#" && macro.params !== null && paramIndex(next) >= 0) {
-        const arg = raw(argFor(paramIndex(next)));
+        const arg = operand(paramIndex(next));
         push({ ...t, kind: "string", text: stringize(arg), leadingSpace: t.leadingSpace }, true);
         i += 1;
         continue;
@@ -407,7 +409,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       if (t.text === "##" && next) {
         const pi = paramIndex(next);
         const rightIsBody = pi < 0;
-        const rightTokens = rightIsBody ? [next] : raw(argFor(pi));
+        const rightTokens = rightIsBody ? [next] : operand(pi);
         i += 1;
         if (rightTokens.length === 0) continue;
         const left = out.pop();
@@ -424,7 +426,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       }
       const pi = paramIndex(t);
       if (pi >= 0) {
-        const tokens = next?.text === "##" ? raw(argFor(pi)) : expandedArg(pi);
+        const tokens = next?.text === "##" ? operand(pi) : expandedArg(pi);
         tokens.forEach((arg, k) => push(k === 0 ? { ...arg, leadingSpace: t.leadingSpace } : arg, false));
         continue;
       }

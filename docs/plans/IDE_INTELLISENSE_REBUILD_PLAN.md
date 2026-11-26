@@ -928,7 +928,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 후속(§3.12.6, 사용자 질문 2026-11-26): NC4 다른 매크로를 거쳐 버려지는 인자 → NC5 평가하지 않은 조건의 이름 → NC6 버려진 인자 hover에 효력 있는 정의
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
-### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA2 완료, PA3~PA6 대기
+### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA3 완료, PA4~PA6 대기
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 남은 순서: PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5·PA6 다시 측정. NC 다음, Phase 7보다 먼저 한다
 
@@ -1415,7 +1415,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 결과: 파싱 오류가 있는 분석 146개 → 122개. `SurfaceCache/Common.hlsl:144`, `PathTracingCommon.hlsl:191`, `PathTracingMaterials.hlsl:31`이 사라졌다. 색인 occurrence 85,734 → 86,991(앞 오류에 가려졌던 선언이 살아남)
   - 남은 `UnifiedRT::` 위치(`TraceRayPathTracing.hlsl:11`, `ComputeRaygenShader.hlsl:13`, `HardwareRaygenShader.hlsl:6` 등)와 새로 드러난 `Estimation.hlsl:30`, `PunctualLightSampling.hlsl:11`, `LightSampling.hlsl:1023` 등은 단독 분석 문맥 부족이다. 쓰는 매크로·타입을 그 파일이 include하지 않는다(PA6)
   - 검사: `test:core` 66개, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 76,798 → 78,055), `check:index` 결정성(22,432,626바이트), `check:runtime`, `astro check` 0 errors
-- [ ] PA3 `##`와 매크로 인자(`GBufferOutput.hlsl:11`, 63개 분석): FXC/DXC 결과 확인 후 맞춤
+- [x] PA3 `##`와 매크로 인자(`GBufferOutput.hlsl:11`, 69개 분석)
+  - FXC 확인(`fxc -P`): FXC는 `#`·`##` 피연산자 인자를 먼저 펼친다. `STR(TWO)` → `"2"`, `CAT(TWO,TWO)` → `22`, `DECL_SV_TARGET(GBUFFER_IDX_AFTER(3))` → `SV_Target4`. 표준 C와 DXC는 펼치지 않는다
+  - 결정: Unity D3D 기본인 FXC에 맞춘다. `substitute`가 `#`·`##` 피연산자로 펼친 인자를 쓴다(`operand`). 원래 인자 토큰은 출력에 닿은 것으로 표시한다(버려진 인자 판정 유지)
+  - 한계: `#pragma use_dxc` 패스도 FXC 방식으로 펼친다. 패키지에서 `#`·`##` 피연산자에 매크로가 들어가는 곳은 `GBufferOutput.hlsl`뿐이라 차이가 드러나지 않는다
+  - 테스트: FXC `-P` 출력과 같은 텍스트(수정 전 실패 확인)
+  - 결과: 파싱 오류가 있는 분석 122개 → 53개. `GBufferOutput.hlsl:11`이 사라졌다. occurrence 86,991 → 87,007
+  - 검사: `test:core` 67개, `check:oracle` 기준 통과, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 78,055 → 78,061), `check:index` 결정성(22,433,266바이트), `check:runtime`, `astro check` 0 errors
 - [ ] PA4 BOM 건너뛰기(`Vrs*.hlsl`)
 - [ ] PA5·PA6 다시 측정하고 문맥 부족 목록 확정. 패스 unit의 오류가 0이 되면 생성기가 패스 unit 오류를 실패로 처리
 
