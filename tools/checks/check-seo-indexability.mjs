@@ -72,6 +72,12 @@ function collectFiles(rootDir, predicate) {
   return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
+// One file per chunk (sitemap-symbols-0.xml, ..., sitemap-pages-0.xml for the rest; astro.config.mjs).
+const SITEMAP_FILE_RE = /^sitemap-(?:([a-z]+)-)?\d+\.xml$/i;
+// Route kinds with their own sitemap chunk; their lastmod is the package sync date.
+const SITEMAP_CHUNK_OF_KIND = { "ide-symbol": "symbols", "ide-file": "sources", "ide-folder": "folders" };
+const SITEMAP_DEFAULT_CHUNK = "pages"; // every other route
+
 function collectSitemapEntries() {
   if (!pathExists(distRoot)) {
     throw new Error("dist directory is missing. Run `pnpm build` first.");
@@ -79,7 +85,7 @@ function collectSitemapEntries() {
 
   const sitemapFiles = fs
     .readdirSync(distRoot, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /^sitemap-\d+\.xml$/i.test(entry.name))
+    .filter((entry) => entry.isFile() && SITEMAP_FILE_RE.test(entry.name))
     .map((entry) => path.join(distRoot, entry.name))
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 
@@ -106,7 +112,9 @@ function collectSitemapEntries() {
         if (!rel.includes("alternate") || !href || !hreflang) continue;
         links.push({ hreflang, href });
       }
-      entries.push({ url, links });
+      const chunk = SITEMAP_FILE_RE.exec(path.basename(sitemapPath))?.[1] ?? null;
+      const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]?.trim() || "";
+      entries.push({ url, links, chunk, lastmod });
     }
   }
   return entries;
@@ -884,6 +892,17 @@ function main() {
   const sitemapEntries = collectSitemapEntries();
   const sitemapUrls = sitemapEntries.map((entry) => entry.url);
   const sitemapEntryByUrl = new Map(sitemapEntries.map((entry) => [entry.url, entry]));
+  // Shader source routes sit in their kind's sitemap chunk with a lastmod (plan §3.10 5).
+  for (const entry of sitemapEntries) {
+    const kindChunk = SITEMAP_CHUNK_OF_KIND[getSeoRoutePolicy(new URL(entry.url).pathname).kind];
+    const expectedChunk = kindChunk ?? SITEMAP_DEFAULT_CHUNK;
+    if (entry.chunk !== expectedChunk) {
+      errors.push(`sitemap entry in the wrong file: ${entry.url} is in ${entry.chunk ?? "sitemap-<n>.xml"}, expected sitemap-${expectedChunk}-<n>.xml`);
+    }
+    if (kindChunk && !/^\d{4}-\d{2}-\d{2}/.test(entry.lastmod)) {
+      errors.push(`sitemap entry without lastmod: ${entry.url}`);
+    }
+  }
 
   const notFoundPath = path.join(distRoot, "404.html");
   if (!pathExists(notFoundPath)) {

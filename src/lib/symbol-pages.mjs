@@ -15,7 +15,8 @@ import { DEFAULT_GENERATED_ROOT, readIndexV5 } from "./index-v5.mjs";
 import { rowInProfile } from "../analysis-core/index-client/chunk.ts";
 
 const PAGE_KINDS = new Set(["function", "struct", "macro"]);
-const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)$/;
+// Include guards: `FOO_INCLUDED`, `FOO_HLSL`, `__FOO_HLSL__`, `__ACES__`.
+const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)_*$|^__[A-Z0-9_]+__$/;
 const ROLE_DECL = 0;
 const USED_IN_LIMIT = 12; // files listed on a symbol page (most uses first)
 

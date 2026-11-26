@@ -952,7 +952,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 순서(완료): PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5 내장 `.cginc` 펼치기·CGPROGRAM 자동 include → PA6 다시 측정·생성기 실패 처리. 파싱 오류가 있는 분석 429개 → 42개(모두 단독 분석 문맥 부족), 패스 unit 0
 
-### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일·폴더·빌트인 페이지와 경로 URL 완료, sitemap 분할·심볼 페이지 보강·Index 결과의 심볼 페이지 링크·배포 빌드에서 색인 생성 빼기 남음
+### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일·폴더·빌트인 페이지와 경로 URL·sitemap 분할 완료, 심볼 페이지 보강·Index 결과의 심볼 페이지 링크·배포 빌드에서 색인 생성 빼기 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
 - IDE 셸 정적 렌더링: 에디터 영역 `<pre><code>`(빌드 시 하이라이트), 보이는 심볼 정보 패널, Monaco 하이드레이션
 - `sr-only` + `aria-hidden` SEO 섹션 삭제(S2)
@@ -1488,7 +1488,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 목록 페이지 디자인(사용자 지적 "디자인 일관성"): 폴더 페이지·`/ide/files/`·`/symbols/`가 같은 셸(`SourceIndexLayout`)을 쓴다. IDE의 어두운 색, 상단 바(Files·Symbols·Open IDE), 경로 막대, 파일 브라우저 표(아이콘·이름·종류·줄 수·심볼 수, 행 전체가 링크). `/ide/files/`는 폴더별 묶음, `/symbols/`는 글자별 묶음에 종류·정의 파일·사용 횟수
   - 파일 페이지 제목·설명에 패키지·버전·폴더(§3.10 9 G2)
   - SEO 검사: 폴더 경로의 sitemap 포함, 폴더 페이지의 하위 폴더·파일 링크 수, 301 규칙. `check:site` 통과, 실제 확인: 폴더·허브 3종 1280px·375px 가로 넘침 없음, 파일 페이지가 새 경로에서 IDE로 열리고 URL·canonical 유지
-- [x] 시작 시 URL을 `/?file=` 쿼리로 바꾸는 동작 제거(§3.10 S4). 확인된 증상: 파일 페이지에서 다른 파일로 이동하면 URL이 `/?line=17&col=11&file=<다른 파일>`이 되어, 이전 파일의 줄·열이 남는다 — 이 커밋
+- [x] 시작 시 URL을 `/?file=` 쿼리로 바꾸는 동작 제거(§3.10 S4). 확인된 증상: 파일 페이지에서 다른 파일로 이동하면 URL이 `/?line=17&col=11&file=<다른 파일>`이 되어, 이전 파일의 줄·열이 남는다 — `cba4ad63`
   - 2026-11-26: 코드 페이지에서 패키지·빌트인 파일이 활성화되면 URL이 그 파일의 진입 페이지 경로(`/urp/ShaderLibrary/Lighting.hlsl/`)가 된다. `?file=`는 쓰지 않는다. 다시 열거나 공유해도 같은 파일 페이지(canonical)로 간다
   - 예외: 진입 페이지는 기본 로캘(ko)에만 있으므로 다른 로캘(`/en/` 등)과 워크스페이스 파일(페이지 없음)은 `<코드 페이지>?file=`를 유지한다. 예전 `/?file=` 딥링크는 계속 열리고, 열린 뒤 파일 경로로 바뀐다
   - `line`/`col`은 URL이 가리키던 파일(경로의 파일, `?file=`, 심볼 페이지의 정의 파일)과 활성 파일이 다를 때만 지운다. 다른 작업 페이지(Index 등)로 갔다가 돌아오면 다시 파일 경로가 된다(`syncActivePageRoutePath`가 활성 파일의 경로를 유지)
@@ -1503,7 +1503,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 조건: 심볼 페이지는 일부 이름에만 있다(함수·struct·매크로 가운데 사용처가 있는 이름, 지금 2,201개). 페이지가 없는 이름에 링크를 달면 404가 난다
   - 방법: 생성기가 심볼 페이지가 있는 이름을 `search.json` 행에 표시하고, Index 결과는 표시가 있는 이름에만 링크를 보인다. 페이지 기준은 `buildSymbolPages`와 한곳에서 정해 둘이 어긋나지 않게 한다
   - 확인: 링크가 모두 실제 페이지로 가는지(404 0), `check:site`·SEO 검사 통과
-- [ ] sitemap을 심볼·파일·폴더로 분할하고 `lastmod`를 패키지 갱신일로(§3.10 5)
+- [x] sitemap을 심볼·파일·폴더로 분할하고 `lastmod`를 패키지 갱신일로(§3.10 5) — 이 커밋
+  - `@astrojs/sitemap`의 `chunks`(astro.config.mjs): `sitemap-symbols-0.xml` 2,865개, `sitemap-sources-0.xml` 520개, `sitemap-folders-0.xml` 68개, 나머지 `sitemap-pages-0.xml` 22개. `sitemap-index.xml`이 네 파일을 나열한다
+  - 세 종류의 `lastmod`는 `Packages/UNITY_PACKAGE_SOURCE.json`의 `syncedAt`(패키지 동기화 시각). 패키지를 갱신해야 바뀐다
+  - 심볼 페이지에서 include guard 5개를 더 뺐다(`__ACES__`, `__AMBIENTPROBE_HLSL__` 같은 `__…__` 형태). 심볼 페이지 2,896 → 2,865(대소문자 병합 포함)
+  - SEO 검사: 각 URL이 자기 종류의 sitemap 파일에 있는지, 세 종류에 `lastmod`가 있는지. `check:site` 통과(빌드 3,480페이지)
 - [x] 빌트인 CGIncludes 파일·심볼 페이지(§3.10 9 G5, 2026-11-26 추가, 사용자 결정 ".cginc도 IDE에서 다루는 대상", "<BUILTIN>도 심볼 생성하고 다 하자") — `8fb6eb8b`
   - 색인: link-only를 없앴다. `<BUILTIN>` 57개도 패키지 파일과 같은 규칙으로 문맥을 정한다(패스가 include하면 host, 아니면 단독). 단독 `.cginc`는 Unity가 CGPROGRAM 안에서만 컴파일하므로 CG 패스와 같은 자동 include 3개를 앞에 붙인다. 이 규칙은 `standaloneSegments`(unity-pass-unit.ts) 하나로 색인 생성기·`WorkspaceAnalyzer`·`check:core-preprocess`가 공유한다. `isLinkOnlyIncludeFileId`·`ANALYZED_PACKAGE_SOURCE_DIRS` 삭제
   - 결과: 색인 파일 520개, 심볼 31,223개. 파싱 오류가 있는 분석 42 → 46. 늘어난 4곳은 모두 단독 문맥 부족이다(`UNITY_VERTEX_INPUT_INSTANCE_ID`가 정의된 `UnityInstancing.cginc`를 스스로 include하지 않는 SpeedTreeVertex·TerrainEngine·TerrainSplatmapCommon, includer가 정의하는 `gra_*` 매크로를 쓰는 GraniteShaderLib3). 패스 unit 오류 0

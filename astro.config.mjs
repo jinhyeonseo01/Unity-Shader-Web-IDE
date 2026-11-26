@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
@@ -67,13 +68,35 @@ function resolveSitemapAlternateLinks(pageUrl) {
   return links;
 }
 
+// Shader source pages change only when the Unity packages are synced, so their
+// lastmod is the sync date (plan §3.10 5, docs/guides/UNITY_PACKAGE_UPDATE.md).
+const PACKAGE_SYNCED_AT = (() => {
+  try {
+    const source = JSON.parse(fs.readFileSync(new URL("./Packages/UNITY_PACKAGE_SOURCE.json", import.meta.url), "utf8"));
+    return typeof source.syncedAt === "string" ? source.syncedAt : undefined;
+  } catch {
+    return undefined;
+  }
+})();
+// Route kinds with their own sitemap file (sitemap-<name>-0.xml); the rest
+// stays in sitemap-0.xml.
+const SITEMAP_CHUNK_KINDS = { symbols: "ide-symbol", sources: "ide-file", folders: "ide-folder" };
+const PACKAGE_SOURCE_KINDS = new Set(Object.values(SITEMAP_CHUNK_KINDS));
+const sitemapRouteKind = (url) => getSeoRoutePolicy(new URL(url).pathname).kind;
+
 function serializeSitemapItem(item) {
   const links = resolveSitemapAlternateLinks(item.url);
   if (links.length > 0) {
     item.links = links;
   }
+  if (PACKAGE_SYNCED_AT && PACKAGE_SOURCE_KINDS.has(sitemapRouteKind(item.url))) {
+    item.lastmod = PACKAGE_SYNCED_AT;
+  }
   return item;
 }
+
+const sitemapChunks = Object.fromEntries(Object.entries(SITEMAP_CHUNK_KINDS)
+  .map(([name, kind]) => [name, (item) => (sitemapRouteKind(item.url) === kind ? item : undefined)]));
 
 export default defineConfig({
   site: siteUrl,
@@ -82,6 +105,7 @@ export default defineConfig({
   integrations: [astroExpressiveCode(), mdx(), sitemap({
     filter: includeInSitemap,
     serialize: serializeSitemapItem,
+    chunks: sitemapChunks,
   })],
   markdown: {
     remarkPlugins: [
