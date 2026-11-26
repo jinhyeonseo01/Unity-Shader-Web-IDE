@@ -2410,113 +2410,156 @@
     filter: saturate(0.72);
   }
 
+  /* Start page (bootstrap/quick-start.ts): topic cards with file rows. */
   .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start {
     width: 100%;
     height: 100%;
     overflow: auto;
-    background: radial-gradient(circle at 6% 8%, rgba(59, 88, 123, 0.35), rgba(25, 30, 38, 0.95) 58%);
-    padding: clamp(1.1rem, 2.2vw, 1.8rem);
+    background: #1e1e1e;
+    padding: clamp(1rem, 2.4vw, 2rem);
     box-sizing: border-box;
     font-family: var(--svv2-ui-font);
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-card {
-    max-width: min(60rem, 100%);
-    border: 1px solid #3a4a5f;
-    background: linear-gradient(180deg, rgba(22, 29, 38, 0.96), rgba(18, 23, 31, 0.96));
-    border-radius: 0.56rem;
-    padding: clamp(1rem, 2vw, 1.4rem);
-    box-shadow: 0 16px 36px rgba(6, 10, 15, 0.34);
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-page {
+    max-width: 76rem;
+    margin: 0 auto;
     display: grid;
-    gap: 0.9rem;
+    gap: 1.1rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-header {
+    display: grid;
+    gap: 0.35rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #2b2b2b;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-title {
     margin: 0;
-    color: #f4f8ff;
-    font-size: clamp(1.2rem, 1.9vw, 1.45rem);
+    color: #f0f0f0;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    font-weight: 600;
     letter-spacing: -0.01em;
     font-family: var(--svv2-ui-font);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-description {
     margin: 0;
-    color: #b9c9e0;
-    font-size: 0.9rem;
+    color: #a3a3a3;
+    font-size: 0.84rem;
     line-height: 1.5;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-groups {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.72rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr));
+    gap: 0.8rem;
+    align-items: start;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-group {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic {
+    --svv2-topic-accent: #4fa6ff;
     display: grid;
-    gap: 0.5rem;
-    border: 1px solid rgba(86, 104, 131, 0.45);
-    border-radius: 0.46rem;
-    background: rgba(27, 34, 44, 0.88);
-    padding: 0.66rem 0.64rem 0.72rem;
+    gap: 0.35rem;
+    padding: 0.75rem 0.5rem 0.5rem;
+    border: 1px solid #2f2f33;
+    border-top: 2px solid var(--svv2-topic-accent);
+    border-radius: 0.4rem;
+    background: #252526;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-group-title {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-lighting { --svv2-topic-accent: #e5c07b; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-shadows { --svv2-topic-accent: #8b8fa8; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-foundations { --svv2-topic-accent: #4ec9b0; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-math { --svv2-topic-accent: #9cdcfe; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-screen { --svv2-topic-accent: #c586c0; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-post { --svv2-topic-accent: #f48771; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-deferred { --svv2-topic-accent: #b5cea8; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-special { --svv2-topic-accent: #d7ba7d; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-compute { --svv2-topic-accent: #6a9955; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic.is-legacy { --svv2-topic-accent: #6b6b6b; }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic-title {
     margin: 0;
-    color: #9db6db;
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
+    padding: 0 0.3rem;
+    color: #e8e8e8;
+    font-size: 0.86rem;
+    font-weight: 600;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.34rem;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-topic-note {
+    margin: 0 0 0.2rem;
+    padding: 0 0.3rem;
+    color: #9a9a9a;
+    font-size: 0.72rem;
+    line-height: 1.45;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-btn {
-    border: 1px solid #3c3c3c;
-    background: #2d2d30;
-    color: #d7d7d7;
-    border-radius: 0.3rem;
-    min-height: 2rem;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-rows {
+    display: grid;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-row {
+    display: grid;
+    grid-template-columns: 2.7rem minmax(0, max-content) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.26rem 0.3rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #d4d4d4;
+    font: inherit;
     text-align: left;
-    padding: 0.4rem 0.58rem;
-    font-family: var(--svv2-ui-font);
-    font-size: 0.76rem;
-    font-weight: 500;
-    line-height: 1.34;
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    flex: 0 1 auto;
-    max-width: min(19.5rem, 100%);
     cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-row:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-row:focus-visible {
+    outline: none;
+    background: #2a2d2e;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-row:focus-visible {
+    box-shadow: inset 0 0 0 1px #007fd4;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-ext {
+    justify-self: start;
+    padding: 0.02rem 0.3rem;
+    border-radius: 0.2rem;
+    background: #333337;
+    color: #9cdcfe;
+    font-family: var(--svv2-code-font, monospace);
+    font-size: 0.6rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-ext.is-shader { color: #c586c0; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-ext.is-compute { color: #b5cea8; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-ext.is-cginc { color: #9a9a9a; }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-name {
+    font-size: 0.78rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-    transition:
-      border-color 120ms ease,
-      background-color 120ms ease,
-      color 120ms ease,
-      box-shadow 120ms ease;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-btn:hover,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-btn:focus-visible {
-    outline: none;
-    border-color: #4b4b4b;
-    background: #37373d;
-    color: #ffffff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-folder {
+    min-width: 0;
+    color: #7a7a7a;
+    font-size: 0.66rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-quick-start-empty {
     margin: 0;
-    color: #a8b9d3;
+    color: #a3a3a3;
     font-size: 0.86rem;
   }
 

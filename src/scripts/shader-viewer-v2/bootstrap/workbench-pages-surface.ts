@@ -21,7 +21,7 @@ import { moveTabFileToEnd, reorderTabFiles } from "../state/tab-strip-state";
 import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
 import { listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import { resolveViewerV2WorkbenchPageMode } from "../state/workbench-state";
-import { isQuickStartTabId, QUICK_START_TAB_ID, type QuickStartGroup } from "./quick-start";
+import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
 import { INDEX_PAGE_MAX_VISIBLE_RESULTS } from "./constants";
 import type { WorkspaceRuntimeController } from "./workspace-runtime-controller";
@@ -69,12 +69,6 @@ export type WorkbenchPagesSurfaceController = {
   resolveHelpDocById: (docId: string | null) => ViewerHelpDoc | null;
 };
 
-function toFileLabel(fileId: string): string {
-  const normalized = String(fileId || "").replace(/\\/g, "/");
-  const segments = normalized.split("/");
-  return segments[segments.length - 1] || fileId;
-}
-
 export function createWorkbenchPagesSurfaceController(
   state: RuntimeState,
   deps: WorkbenchPagesSurfaceDeps,
@@ -86,13 +80,31 @@ export function createWorkbenchPagesSurfaceController(
     return !!fileId && state.documentState.filesById.has(fileId);
   }
 
-  function getQuickStartGroupTitle(kind: QuickStartGroup["kind"]): string {
-    if (kind === "shader") return deps.text(state, "quickstart.group.shader");
-    if (kind === "hlsl") return deps.text(state, "quickstart.group.hlsl");
-    if (kind === "fullscreen") return deps.text(state, "quickstart.group.fullscreen");
-    if (kind === "ui") return deps.text(state, "quickstart.group.ui");
-    if (kind === "cg") return deps.text(state, "quickstart.group.cg");
-    return deps.text(state, "quickstart.group.compute");
+  function quickStartRow(fileId: string): HTMLButtonElement {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "shader-viewer-v2-quick-start-row";
+    button.title = fileId;
+    const slash = fileId.lastIndexOf("/");
+    const name = fileId.slice(slash + 1);
+    const dot = name.lastIndexOf(".");
+    const ext = dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
+    const badge = document.createElement("span");
+    badge.className = `shader-viewer-v2-quick-start-ext is-${ext}`;
+    badge.textContent = ext;
+    badge.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.className = "shader-viewer-v2-quick-start-name";
+    label.textContent = name;
+    const folder = document.createElement("span");
+    folder.className = "shader-viewer-v2-quick-start-folder";
+    // "<URP>/ShaderLibrary" -> "URP · ShaderLibrary"
+    folder.textContent = fileId.slice(0, Math.max(0, slash)).replace(/^<([^>]+)>\/?/, "$1 · ").replace(/ · $/, "");
+    button.append(badge, label, folder);
+    button.addEventListener("click", () => {
+      void deps.openFile(state, fileId);
+    });
+    return button;
   }
 
   function renderEditorQuickStart(): void {
@@ -108,63 +120,49 @@ export function createWorkbenchPagesSurfaceController(
 
     const container = state.layout.quickStartEl;
     container.innerHTML = "";
-    const card = document.createElement("div");
-    card.className = "shader-viewer-v2-quick-start-card";
+    const page = document.createElement("div");
+    page.className = "shader-viewer-v2-quick-start-page";
 
+    const header = document.createElement("header");
+    header.className = "shader-viewer-v2-quick-start-header";
     const heading = document.createElement("h2");
     heading.className = "shader-viewer-v2-quick-start-title";
     heading.textContent = deps.text(state, "quickstart.heading");
-    card.appendChild(heading);
-
     const description = document.createElement("p");
     description.className = "shader-viewer-v2-quick-start-description";
     description.textContent = deps.text(state, "quickstart.description");
-    card.appendChild(description);
+    header.append(heading, description);
+    page.appendChild(header);
 
-    const groupsWrap = document.createElement("div");
-    groupsWrap.className = "shader-viewer-v2-quick-start-groups";
-
-    let renderedButtonCount = 0;
+    const grid = document.createElement("div");
+    grid.className = "shader-viewer-v2-quick-start-grid";
     for (const group of state.quickStartGroups) {
-      if (group.fileIds.length === 0) continue;
+      const fileIds = group.fileIds.filter((fileId) => state.documentState.filesById.has(fileId));
+      if (fileIds.length === 0) continue;
       const section = document.createElement("section");
-      section.className = "shader-viewer-v2-quick-start-group";
-
-      const label = document.createElement("h3");
-      label.className = "shader-viewer-v2-quick-start-group-title";
-      label.textContent = getQuickStartGroupTitle(group.kind);
-      section.appendChild(label);
-
-      const row = document.createElement("div");
-      row.className = "shader-viewer-v2-quick-start-actions";
-      for (const fileId of group.fileIds) {
-        if (!state.documentState.filesById.has(fileId)) continue;
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "shader-viewer-v2-quick-start-btn";
-        button.textContent = toFileLabel(fileId);
-        button.title = fileId;
-        button.addEventListener("click", () => {
-          void deps.openFile(state, fileId);
-        });
-        row.appendChild(button);
-        renderedButtonCount += 1;
-      }
-      if (row.childElementCount > 0) {
-        section.appendChild(row);
-        groupsWrap.appendChild(section);
-      }
+      section.className = `shader-viewer-v2-quick-start-topic is-${group.kind}`;
+      const title = document.createElement("h3");
+      title.className = "shader-viewer-v2-quick-start-topic-title";
+      title.textContent = deps.text(state, `quickstart.topic.${group.kind}.title` as ViewerV2TextKey);
+      const note = document.createElement("p");
+      note.className = "shader-viewer-v2-quick-start-topic-note";
+      note.textContent = deps.text(state, `quickstart.topic.${group.kind}.note` as ViewerV2TextKey);
+      const list = document.createElement("div");
+      list.className = "shader-viewer-v2-quick-start-rows";
+      for (const fileId of fileIds) list.appendChild(quickStartRow(fileId));
+      section.append(title, note, list);
+      grid.appendChild(section);
     }
 
-    if (renderedButtonCount === 0) {
+    if (grid.childElementCount === 0) {
       const empty = document.createElement("p");
       empty.className = "shader-viewer-v2-quick-start-empty";
       empty.textContent = deps.text(state, "quickstart.empty");
-      card.appendChild(empty);
+      page.appendChild(empty);
     } else {
-      card.appendChild(groupsWrap);
+      page.appendChild(grid);
     }
-    container.appendChild(card);
+    container.appendChild(page);
   }
 
   function updateSymbolLoadIndicator(): void {
