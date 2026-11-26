@@ -1,6 +1,6 @@
 ---
 title: IDE 개요
-summary: Shader Viewer/Workspaces/Index/Graph를 포함한 전체 사용 흐름
+summary: Shaders/Workspaces/Index/Graph를 포함한 전체 사용 흐름
 section: overview
 order: 10
 ---
@@ -9,7 +9,7 @@ order: 10
 
 이 IDE는 Unity 6 URP/Core 셰이더 소스를 **브라우저에서 탐색**하고, 같은 화면 구조에서 바로 **실험(Workspaces)** 까지 이어갈 수 있게 만든 도구입니다.
 
-- **Shader Viewer**: 기본 제공(읽기 전용) 레퍼런스 파일을 빠르게 읽고, 정의/참조 탐색으로 호출 흐름을 파악
+- **Shaders**: 기본 제공(읽기 전용) 레퍼런스 파일을 빠르게 읽고, 정의/참조 탐색으로 호출 흐름을 파악
 - **Workspaces**: 브라우저 안에 가상 `Assets/` 트리를 만들고 파일을 생성/수정하며 실험
 - **Index**: 프로젝트 전체 심볼을 검색해서 원하는 정의로 점프
 - **Graph**: `#include` 관계를 그래프로 보면서 의존성을 빠르게 파악
@@ -27,7 +27,7 @@ order: 10
 
 ## 페이지별 역할
 
-### Shader Viewer (코드 보기)
+### Shaders (코드 보기)
 
 - 기본 제공 파일을 읽기 전용으로 탐색합니다.
 - “읽는 데 필요한 네비게이션”에 집중합니다(정의/참조/호버/시그니처).
@@ -112,7 +112,7 @@ Graph는 “루트 파일을 기준으로 include 관계를 펼쳐 보는” 도
 
 ### 4) 노드에서 코드로 이동하기
 
-- 노드의 “Shader Viewer에서 열기” 동작은 해당 파일을 Code 페이지로 엽니다.
+- 노드의 “Shaders에서 열기” 동작은 해당 파일을 Code 페이지로 엽니다.
 - “의존성 확인 -> 바로 코드로 점프”가 가장 흔한 사용 패턴입니다.
 
 ### 5) 그래프가 복잡할 때

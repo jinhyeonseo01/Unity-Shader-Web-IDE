@@ -38,7 +38,7 @@ order: 20
 - `Ctrl(Cmd)+Z`：撤销（仅 Edit 模式）
 - `Ctrl(Cmd)+Shift+Z` 或 `Ctrl(Cmd)+Y`：重做（仅 Edit 模式）
 
-只读上下文（内置 Shader Viewer 文件）会忽略编辑类快捷键。
+只读上下文（内置 Shaders 文件）会忽略编辑类快捷键。
 
 ## Files 面板（Workspaces 树）快捷键
 

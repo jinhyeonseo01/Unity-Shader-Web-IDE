@@ -1957,6 +1957,12 @@
     color: #9cdcfe;
   }
 
+  /* Per source type, same colors as the /ide/files/ list (source-index.css). */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-icon--file-shader { color: #a074c4; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-icon--file-hlsl { color: #519aba; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-icon--file-compute { color: #e37933; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-icon--file-cginc { color: #8dc149; }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-tree-icon--folder-open,
   .shader-code-viewer-root--v2 .shader-viewer-v2-tree-icon--folder-root {
     color: #e6c16f;

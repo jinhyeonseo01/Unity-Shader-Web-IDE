@@ -107,7 +107,7 @@ Files 패널에서 파일/폴더를 선택한 다음:
 
 ## 읽기 전용 파일을 수정하고 싶을 때: Localize To Workspace
 
-Shader Viewer의 기본 제공 파일은 읽기 전용입니다. 편집하려면 Workspaces로 복사해야 합니다.
+Shaders의 기본 제공 파일은 읽기 전용입니다. 편집하려면 Workspaces로 복사해야 합니다.
 
 1. Code 페이지에서 원하는 파일 탭(또는 Files 목록)을 우클릭합니다.
 2. `Localize To Workspace`를 선택합니다.

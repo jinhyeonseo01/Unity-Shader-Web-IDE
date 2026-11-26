@@ -39,7 +39,7 @@ order: 20
 - `Ctrl(Cmd)+Z`: Undo(Edit 모드에서만)
 - `Ctrl(Cmd)+Shift+Z` 또는 `Ctrl(Cmd)+Y`: Redo(Edit 모드에서만)
 
-읽기 전용 문맥(Shader Viewer 기본 파일)에서는 편집 전용 단축키가 무시됩니다.
+읽기 전용 문맥(Shaders 기본 파일)에서는 편집 전용 단축키가 무시됩니다.
 
 ## Files 패널(Workspaces 트리) 전용
 

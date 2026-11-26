@@ -38,7 +38,7 @@ This IDE uses Monaco, so it follows VS Code-style shortcuts where possible.
 - `Ctrl(Cmd)+Z`: Undo (Edit mode only)
 - `Ctrl(Cmd)+Shift+Z` or `Ctrl(Cmd)+Y`: Redo (Edit mode only)
 
-In read-only context (built-in Shader Viewer files), edit-only shortcuts are intentionally ignored.
+In read-only context (built-in Shaders files), edit-only shortcuts are intentionally ignored.
 
 ## Files panel (Workspaces tree) shortcuts
 

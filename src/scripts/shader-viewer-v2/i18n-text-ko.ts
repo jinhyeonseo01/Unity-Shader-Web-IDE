@@ -10,7 +10,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "topbar.github.title": "GitHub 프로필 열기",
   "topbar.github.aria": "GitHub 프로필 열기 (외부 페이지)",
 
-  "workbench.code.label": "Shader Viewer",
+  "workbench.code.label": "Shaders",
   "workbench.code.description": "URP/Core 생성 셰이더 소스를 탐색합니다.",
   "workbench.edit.label": "Workspaces",
   "workbench.edit.description": "가상 셰이더 워크스페이스에서 파일/폴더 편집과 ZIP 작업을 수행합니다.",
@@ -360,7 +360,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "hover.droppedArgEmpty": "그 정의의 본문은 비어 있다.",
   "hover.droppedArgOthers": "같은 파일의 다른 정의({lines}행)는 이 호출에 쓰이지 않는다.",
   "index.title": "심볼 인덱스",
-  "index.description": "URP/Core 프로젝트 심볼을 검색하고 Shader Viewer 소스 위치로 바로 이동합니다.",
+  "index.description": "URP/Core 프로젝트 심볼을 검색하고 Shaders의 소스 위치로 바로 이동합니다.",
   "index.search.placeholder": "이름, 종류, 상세, 파일 경로 검색...",
   "index.kind.all": "모든 종류",
   "index.summary.loading": "프로젝트 심볼을 불러오는 중입니다...",
@@ -561,5 +561,5 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "editor.mode.switchToEdit": "편집 모드로 전환",
   "editor.mode.viewerReadOnlyHint": "기본 제공 파일은 읽기 전용입니다. 편집하려면 Workspaces로 로컬화하세요.",
   "editor.mode.docsReadOnly": "Documents 페이지는 읽기 전용입니다.",
-  "editor.mode.codeReadOnly": "Shader Viewer 페이지는 읽기 전용입니다.",
+  "editor.mode.codeReadOnly": "Shaders 페이지는 읽기 전용입니다.",
 };

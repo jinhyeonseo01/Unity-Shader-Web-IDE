@@ -8,7 +8,7 @@ export const EN_TEXT = {
   "topbar.github.title": "Open GitHub profile",
   "topbar.github.aria": "Open GitHub profile (external)",
 
-  "workbench.code.label": "Shader Viewer",
+  "workbench.code.label": "Shaders",
   "workbench.code.description": "Browse URP/Core generated shader sources.",
   "workbench.edit.label": "Workspaces",
   "workbench.edit.description": "Edit virtual shader workspace with folder/file and zip tools.",
@@ -364,7 +364,7 @@ export const EN_TEXT = {
   "hover.droppedArgOthers": "Other definitions in the same file (line {lines}) do not apply to this call.",
   "index.title": "Symbol Index",
   "index.description":
-    "Search symbols from schema 4.0 project chunks and jump to source locations in Shader Viewer.",
+    "Search symbols from schema 4.0 project chunks and jump to source locations in Shaders.",
   "index.search.placeholder": "Search name, kind, detail, file path...",
   "index.kind.all": "All Kinds",
   "index.summary.loading": "Loading project symbols...",
@@ -568,5 +568,5 @@ export const EN_TEXT = {
   "editor.mode.switchToEdit": "Switch to edit mode",
   "editor.mode.viewerReadOnlyHint": "Built-in viewer files are read-only. Localize to Workspaces to edit.",
   "editor.mode.docsReadOnly": "Documents page is read-only.",
-  "editor.mode.codeReadOnly": "Shader Viewer page is read-only.",
+  "editor.mode.codeReadOnly": "Shaders page is read-only.",
 } as const;

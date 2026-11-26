@@ -82,7 +82,7 @@ const EN_TEXT: Record<I18nTextKey, string> = {
   "sidebar.ideCta.badge": "MAIN",
   "sidebar.ideCta.title": "Unity Shader Web IDE",
   "sidebar.ideCta.description":
-    "Explore URP/Core shaders in the browser with go-to-definition, completion, and semantic highlighting powered by Shader Viewer V2.",
+    "Explore URP/Core shaders in the browser with go-to-definition, completion, and semantic highlighting.",
   "sidebar.ideCta.action": "Open Unity IDE",
   "toc.ariaLabel": "Table of contents",
   "toc.empty": "No table of contents.",
@@ -143,7 +143,7 @@ const TEXT_BY_LOCALE: Record<Locale, Record<I18nTextKey, string>> = {
     "sidebar.nav.aria": "文档导航",
     "sidebar.ideCta.title": "Unity Shader Web IDE",
     "sidebar.ideCta.description":
-      "可在浏览器中探索 URP/Core 着色器，并使用 Shader Viewer V2 的定义跳转、补全与语义高亮。",
+      "可在浏览器中探索 URP/Core 着色器，并使用定义跳转、补全与语义高亮。",
     "sidebar.ideCta.action": "打开 Unity IDE",
     "toc.ariaLabel": "目录",
     "toc.empty": "没有可显示的目录。",

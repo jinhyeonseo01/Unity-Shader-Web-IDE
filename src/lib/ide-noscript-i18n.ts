@@ -31,7 +31,7 @@ const IDE_NOSCRIPT_TEXTS: Record<IdeLocale, IdeNoscriptText> = {
     filesHeading: "대표 셰이더 코드 파일",
     routesHeading: "IDE 주요 페이지",
     routeLabels: {
-      code: "셰이더 뷰어",
+      code: "Shaders",
       edit: "워크스페이스",
       index: "인덱스",
       graph: "그래프",
@@ -46,7 +46,7 @@ const IDE_NOSCRIPT_TEXTS: Record<IdeLocale, IdeNoscriptText> = {
     filesHeading: "Representative Shader Files",
     routesHeading: "IDE Surfaces",
     routeLabels: {
-      code: "Shader Viewer",
+      code: "Shaders",
       edit: "Workspaces",
       index: "Index",
       graph: "Graph",
@@ -61,7 +61,7 @@ const IDE_NOSCRIPT_TEXTS: Record<IdeLocale, IdeNoscriptText> = {
     filesHeading: "代表性着色器文件",
     routesHeading: "IDE 页面入口",
     routeLabels: {
-      code: "着色器查看器",
+      code: "Shaders",
       edit: "工作区",
       index: "索引",
       graph: "图谱",
@@ -76,7 +76,7 @@ const IDE_NOSCRIPT_TEXTS: Record<IdeLocale, IdeNoscriptText> = {
     filesHeading: "代表的なシェーダーファイル",
     routesHeading: "IDE ページ",
     routeLabels: {
-      code: "シェーダービューア",
+      code: "Shaders",
       edit: "ワークスペース",
       index: "インデックス",
       graph: "グラフ",

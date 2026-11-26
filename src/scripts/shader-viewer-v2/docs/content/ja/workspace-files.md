@@ -107,7 +107,7 @@ Files パネルでファイル/フォルダを選択して:
 
 ## 組み込みファイルを編集したいとき: Localize To Workspace
 
-Shader Viewer の組み込みファイルは読み取り専用です。編集したい場合:
+Shaders の組み込みファイルは読み取り専用です。編集したい場合:
 
 1. Code ページでファイルタブ（または Files リストの項目）を右クリックします。
 2. `Localize To Workspace` を選びます。

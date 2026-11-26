@@ -1,6 +1,6 @@
 ---
 title: IDE 概要
-summary: Shader Viewer/Workspaces/Index/Graph を横断する利用フロー
+summary: Shaders/Workspaces/Index/Graph を横断する利用フロー
 section: overview
 order: 10
 ---
@@ -9,7 +9,7 @@ order: 10
 
 この IDE は Unity 6 URP/Core のシェーダーソースを **ブラウザで探索** し、そのまま同じ UI の中で **Workspaces で編集実験** まで繋げるためのツールです。
 
-- **Shader Viewer**: 参照用（読み取り専用）ファイルを素早く読み、定義/参照ナビゲーションで呼び出しの流れを追う
+- **Shaders**: 参照用（読み取り専用）ファイルを素早く読み、定義/参照ナビゲーションで呼び出しの流れを追う
 - **Workspaces**: ブラウザ内に仮想 `Assets/` ツリーを作り、ファイルを作成・編集して試す
 - **Index**: プロジェクト全体のシンボル検索（定義へ最短でジャンプ）
 - **Graph**: `#include` 関係をグラフで見て依存を把握
@@ -27,7 +27,7 @@ order: 10
 
 ## 各ページの役割
 
-### Shader Viewer（コード閲覧）
+### Shaders（コード閲覧）
 
 - 組み込みファイルを読み取り専用で探索します。
 - 読解に必要なナビゲーション（定義/参照/ホバー/シグネチャ）に集中します。
@@ -112,7 +112,7 @@ Graph は選択したルートファイルから include 関係を展開しま�
 
 ### 4) ノードからコードへジャンプする
 
-- `Open in Shader Viewer` はそのファイルを Code ページで開きます。
+- `Open in Shaders` はそのファイルを Code ページで開きます。
 - よくある流れ: Graph -> ノードを選ぶ -> そのままコードへ。
 
 ### 5) ノイズが多いとき

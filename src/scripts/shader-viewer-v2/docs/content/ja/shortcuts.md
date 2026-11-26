@@ -38,7 +38,7 @@ order: 20
 - `Ctrl(Cmd)+Z`: Undo（Edit モードのみ）
 - `Ctrl(Cmd)+Shift+Z` または `Ctrl(Cmd)+Y`: Redo（Edit モードのみ）
 
-読み取り専用コンテキスト（組み込み Shader Viewer ファイル）では、編集系ショートカットは意図的に無視されます。
+読み取り専用コンテキスト（組み込み Shaders ファイル）では、編集系ショートカットは意図的に無視されます。
 
 ## Files パネル（Workspaces ツリー）専用
 

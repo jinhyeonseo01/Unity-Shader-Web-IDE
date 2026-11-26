@@ -6,7 +6,7 @@ interface IdeSeoMeta {
 }
 
 const IDE_PAGE_TITLE_SUFFIX: Record<IdeWorkbenchPage, string> = {
-  code: "Shader Viewer & Intellisense",
+  code: "Shaders & Intellisense",
   edit: "Workspace Editor",
   index: "HLSL Symbol Index",
   graph: "Include Graph Explorer",

@@ -1,6 +1,6 @@
 ---
 title: IDE 概览
-summary: 覆盖 Shader Viewer/Workspaces/Index/Graph 的完整使用流程
+summary: 覆盖 Shaders/Workspaces/Index/Graph 的完整使用流程
 section: overview
 order: 10
 ---
@@ -9,7 +9,7 @@ order: 10
 
 这个 IDE 用于在浏览器中浏览 Unity 6 URP/Core 着色器源码，并通过 Workspaces 立即进行编辑实验。
 
-- **Shader Viewer**：只读参考浏览 + 定义/引用导航
+- **Shaders**：只读参考浏览 + 定义/引用导航
 - **Workspaces**：浏览器内的虚拟 `Assets/` 树，用于创建/编辑文件
 - **Index**：全项目符号搜索（快速跳到定义）
 - **Graph**：可视化 `#include` 关系，理解依赖链
@@ -27,7 +27,7 @@ order: 10
 
 ## 各页面用途
 
-### Shader Viewer（代码）
+### Shaders（代码）
 
 - 浏览内置文件（只读）。
 - 优化用于阅读与导航（定义/引用/悬停/签名）。
@@ -112,7 +112,7 @@ Graph 会从选定的根文件展开 include 关系。
 
 ### 4) 从节点跳到代码
 
-- `在 Shader Viewer 中打开` 会在 Code 页面打开对应文件。
+- `在 Shaders 中打开` 会在 Code 页面打开对应文件。
 - 常见流程：Graph → 选节点 → 直接跳到代码阅读。
 
 ### 5) 图太复杂时

@@ -107,7 +107,7 @@ Notes:
 
 ## Editing built-in files: Localize To Workspace
 
-Built-in Shader Viewer files are read-only. To edit them:
+Built-in Shaders files are read-only. To edit them:
 
 1. Right-click a file tab (or a file entry in the Files list) on the Code page.
 2. Select `Localize To Workspace`.

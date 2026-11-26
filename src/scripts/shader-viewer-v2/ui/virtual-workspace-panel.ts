@@ -1,7 +1,10 @@
 import {
   ChevronDown,
   ChevronRight,
+  FileBox,
   FileCode,
+  FileCog,
+  FileText,
   FolderClosed,
   FolderOpen,
 } from "lucide";
@@ -60,7 +63,9 @@ type TreeRow =
     depth: number;
   };
 
-export type TreeGlyphKind = "folder-closed" | "folder-open" | "folder-root" | "file";
+export type TreeGlyphKind =
+  | "folder-closed" | "folder-open" | "folder-root" | "file"
+  | "file-shader" | "file-hlsl" | "file-compute" | "file-cginc";
 type TreeIconNode = Parameters<typeof createLucideIcon>[0];
 
 const TREE_GLYPH_ICONS: Record<TreeGlyphKind, TreeIconNode> = {
@@ -68,7 +73,22 @@ const TREE_GLYPH_ICONS: Record<TreeGlyphKind, TreeIconNode> = {
   "folder-open": FolderOpen as TreeIconNode,
   "folder-root": FolderOpen as TreeIconNode,
   file: FileCode as TreeIconNode,
+  // One shape and color per source type, like the /ide/files/ list (user request, 2026-11-27).
+  "file-shader": FileBox as TreeIconNode,
+  "file-hlsl": FileCode as TreeIconNode,
+  "file-compute": FileCog as TreeIconNode,
+  "file-cginc": FileText as TreeIconNode,
 };
+
+/** Icon kind for a file name: .shader, .hlsl/.hlsli, .compute, .cginc/.cg; other files get the plain one. */
+export function fileGlyphKind(fileName: string): TreeGlyphKind {
+  const ext = /.([a-z]+)$/i.exec(fileName)?.[1]?.toLowerCase() ?? "";
+  if (ext === "shader") return "file-shader";
+  if (ext === "hlsl" || ext === "hlsli") return "file-hlsl";
+  if (ext === "compute") return "file-compute";
+  if (ext === "cginc" || ext === "cg") return "file-cginc";
+  return "file";
+}
 
 const TREE_TWISTY_ICONS: Record<"right" | "down", TreeIconNode> = {
   right: ChevronRight as TreeIconNode,
@@ -425,7 +445,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     button.replaceChildren(
       buildTreeItemContent(
         getVirtualFileDisplayName(row.file.path),
-        "file",
+        fileGlyphKind(row.file.path),
         resolveFileExtension(row.file.path),
       ),
     );

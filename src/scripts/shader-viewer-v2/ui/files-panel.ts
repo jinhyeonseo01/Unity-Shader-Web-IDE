@@ -6,7 +6,7 @@
 
 import type { ViewerV2FileEntry } from "../types";
 import { PACKAGE_SCOPE_ORDER } from "../../../lib/package-order.mjs";
-import { buildTreeItemContent, createTreeTwistyGlyph } from "./virtual-workspace-panel";
+import { buildTreeItemContent, createTreeTwistyGlyph, fileGlyphKind } from "./virtual-workspace-panel";
 
 export type RenderFilesPanelOptions = {
   files: ViewerV2FileEntry[];
@@ -133,7 +133,7 @@ function fileRow(file: ViewerV2FileEntry, depth: number, options: RenderFilesPan
   button.setAttribute("role", "treeitem");
   if (active) button.setAttribute("aria-current", "true");
   button.title = file.fileId;
-  const content = buildTreeItemContent(baseName(file.fileId), "file", "");
+  const content = buildTreeItemContent(baseName(file.fileId), fileGlyphKind(file.fileId), "");
   const label = content.querySelector(".shader-viewer-v2-tree-label");
   if (label) label.replaceChildren(highlighted(baseName(file.fileId), query));
   if (showPath) {
@@ -162,6 +162,8 @@ function folderRow(folder: Folder, depth: number, isOpen: boolean, fileCount: nu
   twisty.className = "shader-viewer-v2-tree-twisty";
   twisty.setAttribute("aria-hidden", "true");
   twisty.appendChild(createTreeTwistyGlyph(isOpen ? "down" : "right"));
+  // The arrow sits outside the folder button, so it needs its own click.
+  twisty.addEventListener("click", () => toggleFolder(folder.path));
   wrap.appendChild(twisty);
 
   const button = document.createElement("button");

@@ -9,7 +9,7 @@ order: 10
 
 This IDE helps you explore Unity 6 URP/Core shader sources in the browser, then immediately try edits in the same UI via Workspaces.
 
-- **Shader Viewer**: read-only reference browsing with definition/reference navigation
+- **Shaders**: read-only reference browsing with definition/reference navigation
 - **Workspaces**: a virtual `Assets/` tree for creating and editing files safely
 - **Index**: project-wide symbol search (jump to definitions fast)
 - **Graph**: visualize `#include` relationships to understand dependencies
@@ -27,7 +27,7 @@ This IDE helps you explore Unity 6 URP/Core shader sources in the browser, then 
 
 ## What Each Page Is For
 
-### Shader Viewer (Code)
+### Shaders (Code)
 
 - Browse built-in files in read-only mode.
 - Optimized for reading and navigation (definition/reference/hover/signature).
@@ -112,7 +112,7 @@ Graph expands include relationships from a selected root file.
 
 ### 4) Jump from nodes to code
 
-- `Open in Shader Viewer` opens that file on the Code page.
+- `Open in Shaders` opens that file on the Code page.
 - Common workflow: Graph -> pick a node -> jump into code.
 
 ### 5) When it gets noisy

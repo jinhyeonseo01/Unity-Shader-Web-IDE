@@ -107,7 +107,7 @@ Workspaces 只会保存/导入以下扩展名：
 
 ## 编辑内置文件：Localize To Workspace
 
-Shader Viewer 的内置文件是只读。要编辑它们：
+Shaders 的内置文件是只读。要编辑它们：
 
 1. 在 Code 页右键文件标签（或 Files 列表中的文件）。
 2. 选择 `Localize To Workspace`。
