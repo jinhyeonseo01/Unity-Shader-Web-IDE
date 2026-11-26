@@ -17,7 +17,7 @@
 | 옵션 | 저장 | 읽는 곳 | 새 코어 효과 | 결정 |
 |---|---|---|---|---|
 | Host `.shader` | `analysisBridgeSettings.v1:<versionDir>`(파일별) | `bootstrap.ts` `setProfileProvider` → `hostShader` | 있음 | 유지. R6 전처리 패널로 옮긴다 |
-| Pass / Program 범위 | 같음(`hostProgramBlockId`) | 같은 곳 → `hostLine` | 있음. "모든 프로그램"(`includeAllHostPrograms`)은 프로필에 넘어가지 않아 기본 Pass와 같다 | 유지. R6에서 "모든 프로그램" 항목을 뺄지 정한다 |
+| Pass / Program 범위 | 같음(`hostProgramBlockId`) | 같은 곳 → `hostLine` | 있음. "모든 프로그램"(`includeAllHostPrograms`)은 프로필에 넘어가지 않아 기본 Pass와 같았다 | 유지. "모든 프로그램" 항목은 뺐다(사용자 결정, 옛 저장값은 자동으로 읽음) |
 | 직접 HLSL 연결, 파일 추가 | 같음(`manualExtraFileIds`) | 다시 분석할지 판단하는 서명(`resolveAnalysisBridgeOverlaySignature`)에만 쓰인다. 이 값을 쓰던 `resolveAnalysisBridgeOverlay`는 부르는 곳이 없다 | 없음 | **숨김(이 커밋)**. 코드와 저장 필드는 R6에서 지운다 |
 | 프리셋, 개별 매크로, 직접 입력 | `highlight.externalMacros.v1` | 프로필 `keywords` | 있음 | 유지. R6 전처리 패널로 옮긴다 |
 | JSON 내보내기·가져오기 | 같음 | 같음 | 있음 | 유지. R6에서 자리를 정한다 |
@@ -27,8 +27,8 @@
 
 | 옵션 | 저장 | 기본값 | 읽는 곳 | 새 코어 효과 | 결정 |
 |---|---|---|---|---|---|
-| 비활성 전처리 및 동작 흐리게 표시 | `editor.dimInactiveSemantic.v1` | 끔 | `monaco-languages.ts`의 테마 규칙(`<종류>.inactive`, `macro.disabled`) | 있음. 비활성 코드의 심볼 색을 회색 계열로 바꾼다 | 유지. 아래 흐림과 합칠지는 사용자 결정 |
-| 비활성 브랜치 구간 흐리게 표시 | `editor.dimInactiveBranchRanges.v1` | 켬 | `file-view-controller.ts` 구간 장식 | 있음. 비활성 줄 전체를 흐리게 한다 | 유지 |
+| 비활성 전처리 및 동작 흐리게 표시 | `editor.dimInactiveSemantic.v1` | 끔 | `monaco-languages.ts`의 테마 규칙(`<종류>.inactive`, `macro.disabled`) | 있음. 비활성 코드의 심볼 색을 회색 계열로 바꾼다 | **합침**(사용자 결정): 아래 토글 하나가 둘 다 켜고 끈다 |
+| 비활성 브랜치 구간 흐리게 표시 | `editor.dimInactiveBranchRanges.v1` | 켬 | `file-view-controller.ts` 구간 장식 | 있음. 비활성 줄 전체를 흐리게 한다 | 유지. 이름을 "비활성 코드 흐리게 표시"로 바꿨다. 저장 키는 `editor.dimInactive.v1` 하나(기본 켬), 옛 키 두 개는 처음 읽을 때 옮기고 지운다 |
 | 기록 삭제 | 세션·최근 기록 키 | — | `recent-history-storage.ts` | 해당 없음(데이터) | 유지 |
 | 설정 초기화 | — | — | `highlight-preprocess-controller.ts`: 흐림 두 개를 기본값으로 | 있음 | 유지. 범위가 남은 옵션(흐림 두 개)과 맞다 |
 | 데이터 초기화 | 워크스페이스 키 | — | 워크스페이스 컨트롤러 | 해당 없음(데이터) | 유지 |
@@ -41,10 +41,7 @@
 | `editor.zoomPercent.v2` | 툴바 확대 비율 | 유지 |
 | `debug.definitionNavigation.v1` | `constants.ts`에 이름만 있었다 | 상수를 지웠다(이 커밋) |
 
-## 사용자 결정이 필요한 것
+## 사용자 결정 (2026-11-27)
 
-- 흐림 두 개를 하나로 합칠지
-  - 지금: 심볼 색(기본 끔) + 줄 흐림(기본 켬)
-  - 둘 다 비활성 코드를 흐리게 하는 같은 목적이다
-- Pass 선택의 "모든 프로그램" 항목을 남길지
-  - 새 코어는 프로필 하나만 분석하므로 지금은 기본 Pass와 같은 결과다
+- 흐림 두 개는 하나로 합친다
+- Pass 선택의 "모든 프로그램" 항목은 뺀다

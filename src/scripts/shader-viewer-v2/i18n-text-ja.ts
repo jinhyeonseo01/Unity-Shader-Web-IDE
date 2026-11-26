@@ -88,10 +88,9 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.inactiveDim.description":
     "現在選択されている分岐解析モードに基づき、非アクティブなプリプロセス分岐で解決された識別子や動作系トークンに semantic inactive の暗表示を適用します。",
   "layout.highlightSettings.inactiveDim.aria": "非アクティブなプリプロセスと動作の暗表示を切り替える",
-  "layout.highlightSettings.inactiveRange.title": "非アクティブ分岐区間を暗く表示",
-  "layout.highlightSettings.inactiveRange.description":
-    "非アクティブなプリプロセス行に Monaco の範囲装飾を重ね、lexical token、未解決の呼び出し、通常テキストもまとめて暗く表示します。",
-  "layout.highlightSettings.inactiveRange.aria": "非アクティブ分岐区間の暗表示を切り替える",
+  "layout.highlightSettings.inactiveRange.title": "非アクティブなコードを暗く表示",
+  "layout.highlightSettings.inactiveRange.description": "現在のキーワードでコンパイルされない #if 区間を暗くし、その中のシンボルも灰色にします。",
+  "layout.highlightSettings.inactiveRange.aria": "非アクティブなコードの暗表示を切り替える",
   "layout.highlightSettings.recentHistory.title": "最近の履歴保持",
   "layout.highlightSettings.recentHistory.description":
     "最後に開いていたタブと Workspaces、Graph、Documents、Index の状態を保持します。現在のランタイムデータと合わなくなった履歴は自動で削除されます。",
@@ -191,8 +190,8 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "loading.popup.highlightAnalysisProgress": "解析ステップ数: {count}",
   "status.highlightSettings.inactiveDim.enabled": "非アクティブなプリプロセスと動作の暗表示を有効にしました。",
   "status.highlightSettings.inactiveDim.disabled": "非アクティブなプリプロセスと動作の暗表示を無効にしました。",
-  "status.highlightSettings.inactiveRange.enabled": "非アクティブ分岐区間の暗表示を有効にしました。",
-  "status.highlightSettings.inactiveRange.disabled": "非アクティブ分岐区間の暗表示を無効にしました。",
+  "status.highlightSettings.inactiveRange.enabled": "非アクティブなコードの暗表示を有効にしました。",
+  "status.highlightSettings.inactiveRange.disabled": "非アクティブなコードの暗表示を無効にしました。",
   "status.highlightSettings.analysisSyncing": "ハイライト解析を更新しています...",
   "status.highlightSettings.recentHistory.cleared":
     "最近の履歴を削除しました。新しい履歴が保存されるまでは、最後に開いていたタブや画面状態は復元されません。",

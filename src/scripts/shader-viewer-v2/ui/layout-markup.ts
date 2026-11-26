@@ -361,7 +361,8 @@ export function renderViewerV2LayoutMarkup(
       <div class="shader-viewer-v2-highlight-settings-panel shader-viewer-v2-highlight-settings-panel--general" data-svv2-highlight-settings-panel-general>
       <section class="shader-viewer-v2-highlight-settings-group">
         <div class="shader-viewer-v2-highlight-settings-group-children">
-          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested">
+          <!-- Merged into the row below (plan §9 R5, 2026-11-27); kept for the UI sync code. -->
+          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested" hidden>
             <div class="shader-viewer-v2-highlight-settings-copy">
               <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveDim.title")}</p>
               <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveDim.description")}</p>

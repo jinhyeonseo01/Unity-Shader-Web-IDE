@@ -343,7 +343,11 @@ export function createHighlightPreprocessController(
     onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => analysis.setHighlightSettingsActiveTab(tabId),
     onSwitchHighlightSettingsMacroTab: (tabId) => analysis.setHighlightSettingsMacroActiveTab(tabId),
     onToggleInactiveSemanticDimming: () => analysis.applyInactiveSemanticDimmingSetting(!state.inactiveSemanticDimmingEnabled),
-    onToggleInactiveBranchRangeDimming: () => analysis.applyInactiveBranchRangeDimmingSetting(!state.inactiveBranchRangeDimmingEnabled),
+    onToggleInactiveBranchRangeDimming: async () => {
+      const next = !state.inactiveBranchRangeDimmingEnabled;
+      await analysis.applyInactiveSemanticDimmingSetting(next, { announce: false });
+      await analysis.applyInactiveBranchRangeDimmingSetting(next);
+    },
     onToggleRuntimeTrace: () => applyRuntimeTraceEnabledSetting(!state.runtimeTraceEnabled),
     onClearRecentHistory: () => clearRecentHistoryFromUi(),
     onResetDetailedSettings: () => resetDetailedSettingsToDefaults(),

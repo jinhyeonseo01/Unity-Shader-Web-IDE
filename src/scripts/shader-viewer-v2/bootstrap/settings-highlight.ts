@@ -1,8 +1,7 @@
 import {
-  DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
-  DEFAULT_INACTIVE_SEMANTIC_DIMMING,
-  INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY,
-  INACTIVE_SEMANTIC_DIM_STORAGE_KEY,
+  DEFAULT_INACTIVE_DIMMING,
+  INACTIVE_DIM_STORAGE_KEY,
+  LEGACY_INACTIVE_DIM_STORAGE_KEYS,
 } from "./constants";
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
@@ -81,51 +80,46 @@ export function readStoredHighlightMacroSettings(): StoredHighlightMacroSettings
   }
 }
 
-export function resolveInactiveSemanticDimmingEnabled(root: HTMLElement): boolean {
-  const datasetValue = root.dataset.semanticInactiveDimming;
-  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_SEMANTIC_DIMMING);
-  }
+function readInactiveDimmingEnabled(): boolean {
   try {
-    return parseCollapsedDataset(
-      window.localStorage.getItem(INACTIVE_SEMANTIC_DIM_STORAGE_KEY),
-      DEFAULT_INACTIVE_SEMANTIC_DIMMING,
-    );
+    const stored = window.localStorage.getItem(INACTIVE_DIM_STORAGE_KEY);
+    if (stored !== null) return parseCollapsedDataset(stored, DEFAULT_INACTIVE_DIMMING);
+    // Carry the old line-fade choice over (it was the visible default-on one).
+    const legacy = window.localStorage.getItem(LEGACY_INACTIVE_DIM_STORAGE_KEYS[0]);
+    const enabled = parseCollapsedDataset(legacy, DEFAULT_INACTIVE_DIMMING);
+    if (legacy !== null) window.localStorage.setItem(INACTIVE_DIM_STORAGE_KEY, enabled ? "true" : "false");
+    for (const key of LEGACY_INACTIVE_DIM_STORAGE_KEYS) window.localStorage.removeItem(key);
+    return enabled;
   } catch {
-    return DEFAULT_INACTIVE_SEMANTIC_DIMMING;
+    return DEFAULT_INACTIVE_DIMMING;
   }
 }
 
-export function persistInactiveSemanticDimmingEnabled(enabled: boolean): void {
+function persistInactiveDimmingEnabled(enabled: boolean): void {
   try {
-    window.localStorage.setItem(INACTIVE_SEMANTIC_DIM_STORAGE_KEY, enabled ? "true" : "false");
+    window.localStorage.setItem(INACTIVE_DIM_STORAGE_KEY, enabled ? "true" : "false");
   } catch {
     // Ignore storage failures; runtime state still updates for the current session.
   }
 }
+
+// Both dimming paths share the one "Dim inactive code" setting.
+export function resolveInactiveSemanticDimmingEnabled(root: HTMLElement): boolean {
+  const datasetValue = root.dataset.semanticInactiveDimming;
+  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
+    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_DIMMING);
+  }
+  return readInactiveDimmingEnabled();
+}
+
+export const persistInactiveSemanticDimmingEnabled = persistInactiveDimmingEnabled;
 
 export function resolveInactiveBranchRangeDimmingEnabled(root: HTMLElement): boolean {
   const datasetValue = root.dataset.inactiveBranchRangeDimming;
   if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING);
+    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_DIMMING);
   }
-  try {
-    return parseCollapsedDataset(
-      window.localStorage.getItem(INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY),
-      DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
-    );
-  } catch {
-    return DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING;
-  }
+  return readInactiveDimmingEnabled();
 }
 
-export function persistInactiveBranchRangeDimmingEnabled(enabled: boolean): void {
-  try {
-    window.localStorage.setItem(
-      INACTIVE_BRANCH_RANGE_DIM_STORAGE_KEY,
-      enabled ? "true" : "false",
-    );
-  } catch {
-    // Ignore storage failures; runtime state still updates for the current session.
-  }
-}
+export const persistInactiveBranchRangeDimmingEnabled = persistInactiveDimmingEnabled;

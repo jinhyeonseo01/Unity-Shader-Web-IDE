@@ -7,7 +7,7 @@ export function normalizeAnalysisBridgeSettings(
   return {
     hostShaderFileId: String(settings?.hostShaderFileId || "").trim() || null,
     hostProgramBlockId: String(settings?.hostProgramBlockId || "").trim() || null,
-    includeAllHostPrograms: !!settings?.includeAllHostPrograms,
+    includeAllHostPrograms: false, // option removed (plan §9 R5); old stored values read as auto
     manualExtraFileIds: [...new Set(
       (Array.isArray(settings?.manualExtraFileIds) ? settings?.manualExtraFileIds : [])
         .map((fileId) => String(fileId || "").trim())

@@ -86,9 +86,9 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.inactiveDim.title": "弱化非活动预处理与行为",
   "layout.highlightSettings.inactiveDim.description": "基于当前选择的分支分析模式，对位于非活动预处理分支中的已解析标识符和行为类 token 应用 semantic inactive 弱化显示。",
   "layout.highlightSettings.inactiveDim.aria": "切换非活动预处理与行为弱化显示",
-  "layout.highlightSettings.inactiveRange.title": "弱化非活动分支区间",
-  "layout.highlightSettings.inactiveRange.description": "为非活动预处理行叠加 Monaco 区间装饰，让词法 token、未解析调用与普通文本也一起变暗。",
-  "layout.highlightSettings.inactiveRange.aria": "切换非活动分支区间弱化显示",
+  "layout.highlightSettings.inactiveRange.title": "弱化非活动代码",
+  "layout.highlightSettings.inactiveRange.description": "将当前关键字下不会编译的 #if 区间变暗，并把其中的符号显示为灰色。",
+  "layout.highlightSettings.inactiveRange.aria": "切换非活动代码弱化显示",
   "layout.highlightSettings.recentHistory.title": "最近记录保留",
   "layout.highlightSettings.recentHistory.description":
     "保留最后打开的标签页以及 Workspaces、Graph、Documents、Index 状态。与当前运行时数据不再匹配的历史会自动清除。",
@@ -186,8 +186,8 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "loading.popup.highlightAnalysisProgress": "分析步骤数：{count}",
   "status.highlightSettings.inactiveDim.enabled": "已启用非活动分支弱化显示。",
   "status.highlightSettings.inactiveDim.disabled": "已关闭非活动分支弱化显示。",
-  "status.highlightSettings.inactiveRange.enabled": "已启用非活动分支区间弱化显示。",
-  "status.highlightSettings.inactiveRange.disabled": "已关闭非活动分支区间弱化显示。",
+  "status.highlightSettings.inactiveRange.enabled": "已启用非活动代码弱化显示。",
+  "status.highlightSettings.inactiveRange.disabled": "已关闭非活动代码弱化显示。",
   "status.highlightSettings.analysisSyncing": "正在更新高亮分析...",
   "status.highlightSettings.recentHistory.cleared":
     "最近记录已清除。在重新保存新的历史之前，最后打开的标签页和页面状态不会被恢复。",

@@ -50,10 +50,9 @@ export const EN_TEXT = {
   "layout.highlightSettings.inactiveDim.description":
     "Apply a muted semantic inactive overlay to identifiers and behavior-class tokens resolved inside inactive preprocessor branches, using the currently selected branch-analysis mode.",
   "layout.highlightSettings.inactiveDim.aria": "Toggle dim inactive preprocess and behavior",
-  "layout.highlightSettings.inactiveRange.title": "Dim inactive branch regions",
-  "layout.highlightSettings.inactiveRange.description":
-    "Overlay Monaco range decorations on inactive preprocessor lines so lexical tokens, unresolved calls, and plain text inside inactive branches also appear muted.",
-  "layout.highlightSettings.inactiveRange.aria": "Toggle dim inactive branch regions",
+  "layout.highlightSettings.inactiveRange.title": "Dim inactive code",
+  "layout.highlightSettings.inactiveRange.description": "Fades #if regions that the current keywords do not compile, and grays out the symbols inside them.",
+  "layout.highlightSettings.inactiveRange.aria": "Toggle dim inactive code",
   "layout.highlightSettings.recentHistory.title": "Recent history",
   "layout.highlightSettings.recentHistory.description":
     "Preserve the last opened tabs plus Workspaces, Graph, Documents, and Index state. Stored history is evicted automatically if it no longer matches the current runtime data.",
@@ -191,15 +190,12 @@ export const EN_TEXT = {
     "Choose the ShaderLab file that should own the current HLSL file's analysis context.",
   "layout.highlightSettings.analyzer.host.none": "No host shader",
   "layout.highlightSettings.analyzer.program.title": "Pass / Program Scope",
-  "layout.highlightSettings.analyzer.program.description":
-    "Auto infer is the default choice, but the same dropdown always lets you switch to a specific block or `Treat as include all`.",
+  "layout.highlightSettings.analyzer.program.description": "Auto picks the pass that includes this file. Pick a block to analyze the file in that pass instead.",
   "layout.highlightSettings.analyzer.program.selectHostFirst": "Select a host shader first",
   "layout.highlightSettings.analyzer.program.autoValue": "Auto inferred: {program}",
   "layout.highlightSettings.analyzer.program.autoValueShared": "Auto inferred shared context: {count} blocks",
-  "layout.highlightSettings.analyzer.program.allValue": "Treat as all matching blocks: {count}",
   "layout.highlightSettings.analyzer.program.none": "No matching HLSL block found",
   "layout.highlightSettings.analyzer.program.auto": "Auto infer",
-  "layout.highlightSettings.analyzer.program.all": "Use all matches",
   "layout.highlightSettings.analyzer.manual.title": "Direct HLSL Link",
   "layout.highlightSettings.analyzer.manual.description":
     "Add extra HLSL-family files when host-pass inference alone is not enough.",
@@ -463,8 +459,8 @@ export const EN_TEXT = {
   "status.symbol.retry.button.title": "Retry project symbol loading",
   "status.highlightSettings.inactiveDim.enabled": "Inactive branch dimming enabled.",
   "status.highlightSettings.inactiveDim.disabled": "Inactive branch dimming disabled.",
-  "status.highlightSettings.inactiveRange.enabled": "Inactive branch region dimming enabled.",
-  "status.highlightSettings.inactiveRange.disabled": "Inactive branch region dimming disabled.",
+  "status.highlightSettings.inactiveRange.enabled": "Inactive code dimming on.",
+  "status.highlightSettings.inactiveRange.disabled": "Inactive code dimming off.",
   "status.highlightSettings.analysisSyncing": "Updating highlight analysis...",
   "status.highlightSettings.macros.presetApplied": "Highlight preset applied · {preset}",
   "status.highlightSettings.macros.imported": "Highlight macro settings imported · {count} enabled",

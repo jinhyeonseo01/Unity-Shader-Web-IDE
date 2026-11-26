@@ -52,10 +52,9 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.inactiveDim.description":
     "현재 선택된 브랜치 분석 모드를 기준으로, 비활성 전처리 브랜치 안에서 해석된 식별자와 동작 계열 토큰에 semantic inactive 흐림을 적용합니다.",
   "layout.highlightSettings.inactiveDim.aria": "비활성 전처리 및 동작 흐리게 표시 토글",
-  "layout.highlightSettings.inactiveRange.title": "비활성 브랜치 구간 흐리게 표시",
-  "layout.highlightSettings.inactiveRange.description":
-    "비활성 전처리 줄 전체에 Monaco range decoration을 덧씌워 lexical 토큰, 미해결 호출, 일반 텍스트도 함께 흐리게 표시합니다.",
-  "layout.highlightSettings.inactiveRange.aria": "비활성 브랜치 구간 흐리게 표시 토글",
+  "layout.highlightSettings.inactiveRange.title": "비활성 코드 흐리게 표시",
+  "layout.highlightSettings.inactiveRange.description": "지금 키워드로 컴파일되지 않는 #if 구간을 흐리게 하고, 그 안의 심볼 색도 회색으로 바꿉니다.",
+  "layout.highlightSettings.inactiveRange.aria": "비활성 코드 흐리게 표시 토글",
   "layout.highlightSettings.recentHistory.title": "최근 기록 보존",
   "layout.highlightSettings.recentHistory.description":
     "마지막으로 열어 둔 탭과 Workspaces, Graph, Documents, Index 상태를 저장합니다. 현재 런타임 데이터와 맞지 않으면 저장된 기록은 자동으로 제거됩니다.",
@@ -192,15 +191,12 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "현재 HLSL 파일의 분석 문맥을 제공할 ShaderLab 파일을 선택합니다.",
   "layout.highlightSettings.analyzer.host.none": "Host 셰이더 없음",
   "layout.highlightSettings.analyzer.program.title": "Pass / Program 범위",
-  "layout.highlightSettings.analyzer.program.description":
-    "자동 추론을 기본값으로 사용하지만, 같은 셀렉트에서 특정 블록이나 `모두 포함으로 취급`을 언제든 직접 고를 수 있습니다.",
+  "layout.highlightSettings.analyzer.program.description": "기본은 이 파일을 include하는 Pass를 자동으로 고릅니다. 블록을 고르면 그 Pass 기준으로 분석합니다.",
   "layout.highlightSettings.analyzer.program.selectHostFirst": "먼저 host 셰이더를 선택하세요",
   "layout.highlightSettings.analyzer.program.autoValue": "자동 추론: {program}",
   "layout.highlightSettings.analyzer.program.autoValueShared": "자동 추론된 공통 문맥: {count}개 블록",
-  "layout.highlightSettings.analyzer.program.allValue": "모두 포함으로 취급: {count}개 블록",
   "layout.highlightSettings.analyzer.program.none": "일치하는 HLSL 블록이 없습니다",
   "layout.highlightSettings.analyzer.program.auto": "자동 추론",
-  "layout.highlightSettings.analyzer.program.all": "모두 포함으로 취급",
   "layout.highlightSettings.analyzer.manual.title": "직접 HLSL 연결",
   "layout.highlightSettings.analyzer.manual.description":
     "host/pass 추론만으로 부족할 때 별도 HLSL 계열 파일을 수동 패널에서 연결합니다.",
@@ -457,8 +453,8 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "status.symbol.retry.button.title": "프로젝트 심볼 로딩 다시 시도",
   "status.highlightSettings.inactiveDim.enabled": "비활성 전처리 및 동작 흐리기 표시를 켰습니다.",
   "status.highlightSettings.inactiveDim.disabled": "비활성 전처리 및 동작 흐리기 표시를 껐습니다.",
-  "status.highlightSettings.inactiveRange.enabled": "비활성 브랜치 구간 흐리기 표시를 켰습니다.",
-  "status.highlightSettings.inactiveRange.disabled": "비활성 브랜치 구간 흐리기 표시를 껐습니다.",
+  "status.highlightSettings.inactiveRange.enabled": "비활성 코드 흐리게 표시를 켰습니다.",
+  "status.highlightSettings.inactiveRange.disabled": "비활성 코드 흐리게 표시를 껐습니다.",
   "status.highlightSettings.analysisSyncing": "하이라이트 분석을 갱신하는 중...",
   "status.highlightSettings.macros.presetApplied": "하이라이트 프리셋 적용됨 · {preset}",
   "status.highlightSettings.macros.imported": "하이라이트 매크로 설정 가져오기 완료 · {count}개 활성",
