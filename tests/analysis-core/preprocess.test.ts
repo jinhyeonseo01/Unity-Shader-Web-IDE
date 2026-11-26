@@ -137,6 +137,21 @@ test("built-in CGIncludes are link-only: resolved through <BUILTIN>, never expan
   assert.equal(r.diagnostics.length, 0);
 });
 
+test("built-in .hlsl headers are expanded: ShaderApiReflectionSupport.hlsl (plan §3.13.4 PA1)", () => {
+  const sources: Record<string, string> = {
+    "<CORE>/ShaderLibrary/ParticlesInstancing.hlsl": '#include "ShaderApiReflectionSupport.hlsl"\nUNITY_EXPORT_REFLECTION\nvoid F() {}\n',
+    "<BUILTIN>/ShaderApiReflectionSupport.hlsl": "#ifndef SHADER_API_REFLECTION_SUPPORT_INCLUDED\n#define SHADER_API_REFLECTION_SUPPORT_INCLUDED\n#define UNITY_EXPORT_REFLECTION\n#endif\n",
+  };
+  const load = (id: string) => (id in sources ? new SourceFile(id, sources[id]) : null);
+  const r = preprocess({
+    segments: [{ file: load("<CORE>/ShaderLibrary/ParticlesInstancing.hlsl")! }],
+    resolveInclude: createIncludeResolver({ exists: (id) => id in sources }),
+    loadFile: load,
+  });
+  assert.deepEqual(r.includes.map((i) => [i.targetFileId, i.linkOnly]), [["<BUILTIN>/ShaderApiReflectionSupport.hlsl", false]]);
+  assert.equal(outText(r), "void F ( ) { }");
+});
+
 test("names of conditions that are not evaluated (plan §3.12.6 G2)", () => {
   const text = [
     "#define A 1",

@@ -14,7 +14,7 @@ import { lex } from "../lexer/lexer";
 import type { Token } from "../lexer/tokens";
 import { SourceFile } from "../text/source-file";
 import { evaluateExpression } from "./expr-eval";
-import { isLinkOnlyIncludeFileId } from "./include-resolver";
+import { isUnexpandedIncludeFileId } from "./include-resolver";
 
 export type Location = { fileId: string; start: number; end: number };
 
@@ -47,7 +47,7 @@ export type IncludeRecord = {
   angled: boolean;
   targetFileId: string | null;
   skippedByGuard: boolean;
-  linkOnly: boolean; // resolved to a link-only file (built-in CGIncludes): not expanded
+  linkOnly: boolean; // resolved to a file that is not expanded (built-in CGIncludes but their .hlsl headers)
 };
 
 // `honored`: the pragma is in a translation-unit segment or reached only through
@@ -70,7 +70,7 @@ export type PreprocessInput = {
   predefined?: Record<string, string>; // name -> replacement text ("" for empty)
   resolveInclude: (literal: string, fromFileId: string, angled: boolean) => string | null;
   loadFile: (fileId: string) => SourceFile | null;
-  /** Include targets that are linked but never expanded (default: the built-in CGIncludes). */
+  /** Include targets that are linked but never expanded (default: the built-in CGIncludes but their .hlsl headers). */
   isLinkOnlyInclude?: (fileId: string) => boolean;
   maxIncludeDepth?: number;
 };
@@ -146,7 +146,7 @@ function stringize(tokens: PPToken[]): string {
 
 export function preprocess(input: PreprocessInput): PreprocessResult {
   const maxDepth = input.maxIncludeDepth ?? 200;
-  const isLinkOnlyInclude = input.isLinkOnlyInclude ?? isLinkOnlyIncludeFileId;
+  const isLinkOnlyInclude = input.isLinkOnlyInclude ?? isUnexpandedIncludeFileId;
   const macros = new Map<string, MacroDefinition>();
   const result: PreprocessResult = {
     tokens: [],

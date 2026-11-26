@@ -928,7 +928,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 후속(§3.12.6, 사용자 질문 2026-11-26): NC4 다른 매크로를 거쳐 버려지는 인자 → NC5 평가하지 않은 조건의 이름 → NC6 버려진 인자 hover에 효력 있는 정의
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
-### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0 완료, PA1~PA6 대기
+### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0·PA1 완료, PA2~PA6 대기
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 남은 순서: PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5·PA6 다시 측정. NC 다음, Phase 7보다 먼저 한다
 
@@ -1401,7 +1401,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 템플릿 0번 .hlsl(`INSTANCING_ON`): 오류 606 → 0, 토큰 1 → 37. 브라우저에서 struct·파라미터·필드 하이라이트, `surface.` 필드 자동완성, 진단 0 확인
   - 패키지: 파싱 오류가 있는 분석 456개(45곳) → 429개(44곳)
   - `test:core` 57/57, `check:file-view --profiles` 6,637건 불일치 0, `check:index` 결정성, `check:oracle`, `check:runtime`, `astro check` 0 errors
-- [ ] PA1 패키지 패스 unit의 include 해석에 내장 CGIncludes 루트 추가(`ShaderApiReflectionSupport.hlsl`, 289개 분석)
+- [x] PA1 내장 `.hlsl` 헤더 펼치기(`ShaderApiReflectionSupport.hlsl`, 289개 분석)
+  - 원인 정정: 해석기는 이미 `<BUILTIN>`을 마지막 include 경로로 찾았다. 문제는 내장 파일이 모두 연결 전용이라 본문을 펼치지 않아 `UNITY_EXPORT_REFLECTION`이 정의되지 않은 것이다
+  - 수정: 전처리기가 펼치지 않는 대상을 `isUnexpandedIncludeFileId`(내장 파일 가운데 `.hlsl`이 아닌 것)로 좁혔다. 내장 `.cginc`는 그대로 연결 전용이다. 색인은 내장 `.hlsl`도 계속 분석하지 않는다(파일 목록·소스만). 런타임은 색인 `sources/`에서 그 소스를 받는다
+  - 결과: 파싱 오류가 있는 분석 429개(44곳) → 146개(43곳). `GBufferOutput.hlsl:11`은 63 → 69개가 됐다(앞 오류에 가려졌던 분석이 드러남)
+  - 테스트: 내장 `.hlsl` 헤더를 펼쳐 `UNITY_EXPORT_REFLECTION`이 사라진다(`.cginc` 연결 전용 테스트는 그대로)
+  - 검사: `test:core` 65개, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 76,748 → 76,798), `check:index` 결정성, `check:runtime`, `astro check` 0 errors
+  - 브라우저 확인: `ParticlesInstancing.hlsl` 74행 `UNITY_EXPORT_REFLECTION`이 매크로 색, 75행 `TransformParticleMesh`가 함수 색
 - [ ] PA2 네임스페이스로 한정된 타입의 지역 선언(`SphericalHarmonics::ScalarL2 x;`, 약 33개 분석)
 - [ ] PA3 `##`와 매크로 인자(`GBufferOutput.hlsl:11`, 63개 분석): FXC/DXC 결과 확인 후 맞춤
 - [ ] PA4 BOM 건너뛰기(`Vrs*.hlsl`)

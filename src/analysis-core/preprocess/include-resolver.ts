@@ -21,6 +21,17 @@ export function isLinkOnlyIncludeFileId(fileId: string): boolean {
   return fileId.startsWith(`${BUILTIN_INCLUDE_ALIAS}/`);
 }
 
+/**
+ * Includes the preprocessor does not expand: the built-in CGIncludes except
+ * their .hlsl support headers. Package code includes those for their macros
+ * (`ShaderApiReflectionSupport.hlsl` defines `UNITY_EXPORT_REFLECTION`), so
+ * they are expanded like package files, though the index still does not
+ * analyze them (plan §3.13.4 PA1).
+ */
+export function isUnexpandedIncludeFileId(fileId: string): boolean {
+  return isLinkOnlyIncludeFileId(fileId) && !/.hlsl$/i.test(fileId);
+}
+
 // Repo folder of each file id scope, as synced by tools/sync-unity-packages.mjs.
 export const PACKAGE_SOURCE_DIRS: Record<string, string> = {
   "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
