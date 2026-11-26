@@ -1,3 +1,5 @@
+import { EN_TEXT } from "../i18n-text-en";
+import type { ViewerV2TextKey } from "../i18n-types";
 import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "../i18n";
 import { renderFeatureNav } from "../ui/feature-nav";
 import { renderFilesPanel } from "../ui/files-panel";
@@ -551,9 +553,10 @@ export function createWorkbenchPagesSurfaceController(
       for (const optionValue of options) {
         const option = document.createElement("option");
         option.value = optionValue;
+        const kindKey = `index.kind.${optionValue}`;
         option.textContent = optionValue === "all"
           ? deps.text(state, "index.kind.all")
-          : optionValue;
+          : (kindKey in EN_TEXT ? deps.text(state, kindKey as ViewerV2TextKey) : optionValue);
         select.appendChild(option);
       }
       state.indexKindOptionsRenderKey = renderKey;
