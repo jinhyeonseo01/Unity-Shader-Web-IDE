@@ -1714,12 +1714,12 @@
     box-sizing: border-box;
     min-height: 1.75rem;
     padding: 0.18rem 0.6rem;
-    line-height: 1.35;
     border: 0;
     background: transparent;
     color: var(--svv2-text);
     font: inherit;
     font-size: 0.74rem;
+    line-height: 1.35;
     text-align: left;
     cursor: pointer;
   }
