@@ -14,7 +14,7 @@ scope: src/scripts/shader-viewer-v2/**, tools/generate-*, book/public/generated/
 
 ## 0. 결론 요약
 
-> 현재 상태(2026-11-25): 새 분석 코어(`src/analysis-core`)와 Index v5로 전환을 마쳤다. v2 생성기·워커·생성 데이터·조정 코드는 지웠다. 남은 것은 시맨틱 토큰 재설계(§3.11, ST3~ST7), Phase 5 마무리 점검, Phase 7 일부다. 진행 상황은 §9를 본다. §0~§1의 진단은 계획 작성 시점(v2 기준)의 기록이다.
+> 현재 상태(2026-11-26): 새 분석 코어(`src/analysis-core`)와 Index v5로 전환을 마쳤고 Phase 0~7을 끝냈다. v2 생성기·워커·생성 데이터·조정 코드는 지웠다. 남은 개발 작업은 §9 "남은 작업과 우선순위"(R1~R6)이고, 사람 작업이 따로 있다. §0~§1의 진단은 계획 작성 시점(v2 기준)의 기록이다.
 
 현재 IDE가 정의 이동·참조·타입 파악을 정확하게 할 수 없는 이유는 개별 버그가 아니라 **기반 설계** 때문이다.
 
@@ -1567,7 +1567,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 
 ### 버그: `#define` 본문 속 매크로 이름이 연결되지 않음 (2026-11-26, 사용자 보고)
 
-- [x] 본문 속 매크로 이름을 전개 여부와 상관없이 연결 — 이 커밋
+- [x] 본문 속 매크로 이름을 전개 여부와 상관없이 연결 — `e26a79e1`
   - 증상: `D3D11.hlsl:122` `SAMPLE_TEXTURE2D` 본문의 `PLATFORM_SAMPLE_TEXTURE2D`(105행 정의)가 함수 색(노랑)으로 보였다. 정의 이동·참조도 되지 않았다. 바로 아래 123행 `..._LOD`는 매크로 색이었다
   - 원인: 전처리기가 본문 속 이름을 그 본문이 전개될 때만 기록했다(`recordMacroUse`). URP `Core.hlsl:194`가 `SAMPLE_TEXTURE2D`·`_BIAS`·`_GRAD`를 `#undef` 후 다시 정의하므로, URP 패스에서는 D3D11 쪽 본문이 한 번도 전개되지 않는다. 기록이 없으니 Monaco 기본 토큰(식별자 + `(` = 함수)이 보였다. 활성 `#define` 본문의 매크로 이름 1,071곳 가운데 822곳(77%)이 연결되지 않았다(d3d가 아닌 플랫폼 API 헤더는 거의 전부)
   - 수정
@@ -1648,54 +1648,154 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 대신 같은 논리를 node 테스트로 덮었다(`tests/analysis-core/workspace-analyzer.test.ts`의 워크스페이스 include·`<BUILTIN>` 연결·include 문자열 정의, `index-client.test.ts`의 include 문자열 정의)
   - v2 요청 0건 확인은 브라우저가 있어야 한다
 
-### 후순위 작업 (2026-11-25 추가)
-Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정 점검이 먼저다.
-- [ ] 설정 옵션 점검·재정비 — 계획: `docs/plans/SETTINGS_OPTIONS_REVIEW_PLAN.md`
-  - 범위: 상세 설정의 모든 옵션. 동작, 새 코어 경로에 미치는 효과, 필요성, 저장 방식, 초기화 범위, 문구
-  - 가설
-    - 정확도 향상 모드, 백그라운드 정밀 준비, 캐시 두 개, 디버그 우회 두 개는 v2 전용이라 제거 후보다
-    - Host `.shader`·Pass 선택은 새 코어에 연결되지 않았다
-  - 순서: 동작 확인표(`docs/reviews/settings-options-<날짜>.md`) → 결정 → 숨김·합침·이전 → v2 삭제 때 코드 제거
-- [ ] 전처리(키워드) 우측 세로 패널 UI — 계획: `docs/plans/PREPROCESS_PANEL_UI_PLAN.md`
-  - 키워드·분석 문맥 조작을 상세 설정 팝오버에서 편집기 오른쪽 패널(접기·폭 조절, 아이콘 레일)로 옮긴다
-  - 패널 내용
-    - 현재 파일의 키워드는 그룹 단위로 보인다. 그룹당 하나만 고를 수 있는 UI다
-    - 그 밖의 키워드 섹션은 접어 둔다
-  - Phase 6 "프로파일 UI(§3.7)"와 같은 자리다. 따로 구현하지 않고 이 패널로 한다
+### 남은 작업과 우선순위 (2026-11-26 재정리)
 
-### 다음 작업 (인수인계, 2026-11-26 갱신, 우선 작업 NC·PA0 완료 시점)
+**판단 기준**
+1. 정확성: 틀린 결과를 보일 수 있는가
+2. 체감: 모든 사용자가 매번 겪는가
+3. 선행: 다른 작업의 전제인가
+4. 크기
+
+같은 화면을 고치는 작업은 묶어 한 번에 한다. 단계마다 커밋 하나, 마무리 점검은 따로 커밋한다(§9 머리말).
+
+| 순서 | 작업 | 이유 | 크기 |
+|---|---|---|---|
+| 1 | R1 색인 캐시와 버전 정합성 | 정확성. 배포 뒤 열려 있던 탭이 이전 manifest와 새 unit을 섞어 쓸 수 있다. 파일을 열 때마다 재검증 요청이 나간다 | 작음~중간 |
+| 2 | R2 진행 상태 표시 | 체감. 색인 첫 로드·파일 열기·분석 대기 중에 아무 표시가 없고, 색인을 못 받아도 조용히 실패한다 | 중간 |
+| 3 | R3 패키지 표시 순서(URP → CORE → BUILTIN)와 상단 "파일" 탭 | 작고 독립적이다. R4가 이 순서를 쓴다 | 작음 |
+| 4 | R4 좌측 파일 패널 정비(검색 필터 포함) | 체감이 가장 큰 화면 개선. R3 위에서 한다 | 중간~큼 |
+| 5 | R5 설정 옵션 점검·재정비 | R6의 전제(패널에 남길 옵션을 정한다) | 중간 |
+| 6 | R6 전처리(키워드) 우측 세로 패널 | R5 뒤. Phase 6 프로파일 UI 자리 | 큼 |
+| — | D1 브라우저 자동화 | 사람 결정 필요(Playwright 의존성) | — |
+
+#### R1. 색인 캐시와 버전 정합성
+- 현재(2026-11-26 확인)
+  - 색인 폴더 이름이 `generated/v5/urp-17.6.0/`으로 패키지 버전에만 묶여 있다. 분석기·생성기가 바뀌어 내용이 달라져도 URL이 같다
+  - 브라우저 영구 캐시(Cache Storage, IndexedDB, Service Worker)는 없다. 저장소에 `_headers`가 없어 Cloudflare Pages 기본 헤더(매 요청 재검증 + ETag)를 쓴다(배포본에서 확인할 것). 한 탭 안에서는 `IndexClient`와 워커가 받은 JSON을 메모리에 둔다
+  - 결과
+    - 갱신은 반영된다(재검증). 대신 unit·source를 열 때마다 왕복이 한 번 든다
+    - 배포 직후 열려 있던 탭은 메모리의 이전 `manifest`·`search`와 새 `units/*.json`을 섞을 수 있다. 파일 번호·ref 번호가 달라지면 엉뚱한 위치를 가리킨다
+    - 메인(`index-v5-bridge`)과 워커(`analysis-v5-worker`)가 `current.json`을 각자 읽어서 둘이 다른 버전을 볼 수도 있다
+- 계획
+  1. 생성기가 출력 폴더 이름에 내용 해시를 붙인다(`urp-17.6.0-<8자>`, 색인 입력 지문 또는 출력 digest). `current.json`이 그 이름을 가리키고, 이전 폴더는 지운다(D11 누적 금지 유지)
+  2. `book/public/_headers`
+     - `/generated/v5/<root>/*`: `Cache-Control: public, max-age=31536000, immutable`
+     - `current.json`, `symbol-pages.json`: `no-cache`
+  3. 탭 안 정합성: 메인이 처음 읽은 root를 워커에 넘기고 둘 다 끝까지 그 root만 쓴다. 그 root의 파일이 404이면(새 배포로 지워짐) "새 버전이 있습니다 — 새로 고침" 안내를 띄운다
+  4. 폴더 이름을 정규식으로 해석하는 곳을 고친다: `symbol-pages.mjs`의 `packageVersion`(이름 끝의 버전을 정규식으로 뽑음), `viewer-page.ts`의 버전 표시. 버전은 `manifest`에서 읽는다
+  5. 워크스페이스 저장 키 이름공간(`VIEWER_STORAGE_VERSION_DIR`)과는 별개다. 그대로 둔다
+- 확인: 배포본 응답 헤더, 두 번째 방문 때 unit 요청이 디스크 캐시로 응답(재검증 0건), 생성기 입력을 바꾸면 root 이름이 바뀌는지, `check:index` 결정성(같은 입력 → 같은 이름), `check:cf-pages-limits`(폴더 하나만)
+
+#### R2. 진행 상태 표시
+- 현재(2026-11-26 확인)
+  - 로딩 카드(`viewer/loading-status.ts`)는 키워드 재분석(`preprocess-analysis`)에만 쓴다. `project-symbols`·`legacy-default` 프리셋은 v2 흔적이다
+  - 표시가 없는 대기
+    - 색인 첫 로드: `current.json` → `manifest.json`(338KB) → `search.json`(985KB, Index 페이지), 워커의 `macro-declarations.json`(203KB)
+    - 파일 열기: `units/<key>.json`, `sources/<key>.txt`
+    - 워크스페이스 분석: Lit 수준 첫 분석 약 0.2초에 include 받기 시간이 더해진다
+  - 색인을 받지 못하면 `getClient()`가 `null`을 돌려주고 조용히 끝난다. 사용자는 이유를 알 수 없다
+- 계획
+  1. 진행 중 작업 레지스트리 하나(`begin(id, label)` → `end(id)`)를 둔다. 색인 fetch와 워커 요청이 여기에 등록한다. 200ms보다 짧게 끝난 작업은 표시하지 않는다(깜박임 방지)
+  2. 표시
+     - 편집기 위쪽 얇은 진행 막대(진행률을 모를 때는 불확정)
+     - 상태 표시줄 문구(예: "색인 불러오는 중 (2/4)", "분석 중: Lit.shader")
+     - 큰 JSON은 `Content-Length`와 스트림 리더로 바이트 진행률을 보인다
+  3. Index 페이지(검색 결과 영역)와 Graph에도 같은 표시를 쓴다
+  4. 실패 표시: 색인·소스를 받지 못하면 상태 표시줄에 오류와 "다시 시도"를 보인다
+  5. v2 프리셋(`project-symbols`, `legacy-default`)과 쓰이지 않는 상수를 지운다
+  - 4개 언어 문구
+- 확인: 느린 네트워크(DevTools 제한)에서 표시가 나오고, 빠를 때는 깜박이지 않는다. 색인 경로를 일부러 404로 만들면 오류가 보인다
+
+#### R3. 패키지 표시 순서와 상단 "파일" 탭
+- 패키지 순서
+  - 현재: 맨 앞 범주가 fileId 알파벳순이다(`<BUILTIN>` → `<CORE>` → `<URP>` → `<URP_CONFIG>`). 좌측 목록 맨 위가 내장 `.cginc`다
+  - 바꿀 것: 맨 앞 범주만 URP → URP_CONFIG → CORE → BUILTIN으로 둔다. 그 아래(폴더·파일)는 지금처럼 이름순이다. URP_CONFIG는 URP의 설정 파일 하나라 URP 바로 뒤에 둔다
+  - 방법: `src/lib/`에 순서 상수와 비교 함수를 하나 두고 표시하는 곳이 모두 쓴다
+    - 좌측 파일 목록(지금은 `manifest.files` 순서를 그대로 씀)
+    - `/ide/files/`와 폴더 페이지(`ide-source-index.mjs` `getPackageFolders`)
+    - Index 검색의 도메인 필터와 같은 점수 결과의 순서, Graph 파일 선택, 심볼 페이지 정의 목록
+  - 색인 `manifest`의 파일 순서(`fileIndex`)는 바꾸지 않는다. 색인 형식과 결정성에 영향을 주고, 표시만의 문제다
+- 상단 "파일" 탭
+  - 상단 기능 탭(Shader Viewer, Workspaces, Index, Graph, Documents)에 "Files"를 넣어 전체 파일 목록 페이지(`/ide/files/`)로 간다
+  - `getViewerV2WorkbenchPages`·`feature-nav.ts`·4개 언어 문구. IDE 내부 화면이 아니라 정적 목록 페이지로 가는 링크다
+  - 정적 페이지(`SourceIndexLayout`, 파일·폴더·심볼 페이지)의 상단 탭 줄도 같은 탭을 같은 순서로 보이게 맞춘다
+- 확인: 좌측 목록·`/ide/files/`·폴더 페이지 첫 범주가 URP다. 탭이 모든 페이지에 같은 위치로 있다. `check:site`
+
+#### R4. 좌측 파일 패널 정비
+- 현재(2026-11-26, 1400×900에서 확인)
+  - 코드 보기 화면의 목록은 전체 경로(`<CORE>/ShaderLibrary/API/D3D11.hlsl`) 521개를 한 줄씩 늘어놓은 평면 목록이다. 폴더 구조가 없다
+  - 패널 폭 346px에 경로는 최대 563px이다. 줄바꿈 없이 잘리고 말줄임표도 없다
+  - 지금 열린 파일이 목록에서 강조는 되지만 그 위치로 스크롤되지 않는다(D3D11.hlsl을 열어도 목록은 맨 위)
+  - 같은 패널이 화면마다 다른 목록을 그린다
+    - 코드 보기: 평면 목록
+    - 작업 공간: 트리(`workspace-tree`)
+    - 문서: 사이트맵(`docs-sitemap`)
+    - 그래서 줄 높이·들여쓰기·아이콘·강조 방식이 화면마다 다르다
+  - 제목 "Files"는 영어이고 부제 "생성 소스"·"퀵 스타트"는 한국어다. 글자 크기가 9.6~11px로 작은데 줄 높이는 37px로 성기다
+  - 검색은 fileId·표시 경로에 대한 부분 문자열 일치뿐이다. 필터·결과 수·일치 부분 강조가 없다
+- 계획
+  1. 코드 보기 목록을 패키지 → 폴더 → 파일 트리로 바꾼다. 패키지 순서는 R3을 쓴다. 작업 공간 트리와 같은 트리 컴포넌트(줄 높이, 들여쓰기, 펼침 아이콘, 파일 종류 아이콘, 강조)를 쓴다. 문서 사이트맵도 같은 줄 스타일을 쓴다
+  2. 열린 파일로 자동 펼침·스크롤한다. 긴 이름은 말줄임표 + 툴팁으로 처리한다
+  3. 검색 필터
+     - 패키지(URP / CORE / BUILTIN / URP_CONFIG) 칩
+     - 파일 종류(`.shader`, `.hlsl`, `.cginc`, `.compute`) 칩
+     - 검색어: 파일 이름 일치를 경로 일치보다 앞에 둔다. 일치 부분을 강조하고 결과 수를 보인다
+     - 검색 중에는 트리 대신 결과 목록(경로를 흐리게 함께 표시)을 보인다
+     - 필터 상태는 세션에 저장한다
+  4. 머리 영역: 제목·부제를 같은 언어로 맞춘다. 퀵 스타트 항목은 목록 맨 위 고정 항목 하나로 줄인다. 글자 크기를 편집기 UI 기준(12~13px)으로 맞추고 줄 높이를 24~28px로 줄인다
+  5. 키보드: ↑↓ 이동, Enter 열기, ←→ 접기·펼치기, `/`로 검색 포커스
+- 확인: 1400px·1024px·모바일 폭 스크린샷 비교, 521개 파일 렌더 시간(트리 가상화가 필요한지), `check:runtime`의 목록 관련 검사, `check:ide-layout`
+- R2의 상태 표시와 같은 시기에 하면 패널 머리의 상태 영역을 함께 정한다
+
+#### R5. 설정 옵션 점검·재정비
+- 계획 문서: `docs/plans/SETTINGS_OPTIONS_REVIEW_PLAN.md`
+- 범위: 상세 설정의 모든 옵션. 동작, 새 코어 경로에 미치는 효과, 필요성, 저장 방식, 초기화 범위, 문구
+- 가설
+  - 정확도 향상 모드, 백그라운드 정밀 준비, 캐시 두 개, 디버그 우회 두 개는 v2 전용이라 제거 후보다
+  - Host `.shader`·Pass 선택은 새 코어에 연결되지 않았다
+- 순서: 동작 확인표(`docs/reviews/settings-options-<날짜>.md`) → 결정 → 숨김·합침·이전 → 코드 제거
+
+#### R6. 전처리(키워드) 우측 세로 패널
+- 계획 문서: `docs/plans/PREPROCESS_PANEL_UI_PLAN.md`
+- 키워드·분석 문맥 조작을 상세 설정 팝오버에서 편집기 오른쪽 패널(접기·폭 조절, 아이콘 레일)로 옮긴다
+- 패널 내용
+  - 현재 파일의 키워드는 그룹 단위로 보인다. 그룹당 하나만 고를 수 있다
+  - 그 밖의 키워드 섹션은 접어 둔다
+- Phase 6 "프로파일 UI(§3.7)"의 자리다. 따로 만들지 않고 이 패널로 한다. 좌측 패널(R4)과 같은 패널 규칙(머리 영역, 접기, 폭 조절)을 쓴다
+
+#### 사람 작업
+- `src/data/symbol-descriptions.json`에 핵심 심볼 설명 쓰기(1~3문장, 검수한 글만)
+- Search Console·Bing 등록과 sitemap 제출
+- `npx wrangler login`, Cloudflare Pages의 git 자동 빌드 끄기(배포는 로컬 `pnpm deploy:pages`)
+- Unity 패키지 소스 게시 라이선스 확인(§8 7)
+- `docs/reviews/definition-sample-2026-11-21.md` 판정 열 채우기(§2.3.3)
+- D1 브라우저 자동화: Playwright 같은 의존성을 들일지 정하기
+
+### 인수인계 (2026-11-26 갱신)
 - 현재 상태
-  - Phase 0~4 완료. 남은 것은 Phase 3 수동 검토(사람)뿐이다
-  - Phase 5: 완료. 기능 전환, v2 삭제(V1~V4, V3c), 시맨틱 토큰 재설계(ST0~ST7), 마무리 점검
-    - 뷰어는 v2 워커·v2 데이터 없이 동작한다(페이지 로드 때 v2 요청 0건)
-    - 시맨틱 토큰 재설계(ST, §3.11): ST0 설계, ST1 코어 파일 뷰·`check:file-view`, ST2 워커 `fileView`, ST3 `FileViewController`, ST4 프로파일(키워드 + 호스트)·위치 질의 경로 통일 완료. 시맨틱 토큰이 선택 키워드를 따르지 않던 버그(S1)는 ST3에서 고쳤다
-    - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
-  - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
-  - 우선 작업 NC(§3.12): 완료(NC0~NC6). 후속 NC4~NC6은 다른 매크로를 거쳐 버려지는 인자, 평가하지 않은 `#elif` 이름, 버려진 인자 hover의 효력 있는 정의다. 우클릭 정리, 꺼진 매크로(`disabled`), 버려진 매크로 인자(`inactiveSpans`), 마무리 점검(고정 기준선 갱신: `lit-default` 254토큰, `baseline-none` 217토큰)
-  - Phase 7: 완료(마무리 점검 포함). 파일·폴더·심볼(2,865개)·빌트인 페이지, 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강(정의 코드·문서 주석·struct 필드·매크로 전개·설명 표시 장치), Index 결과의 심볼 페이지 링크, sitemap 분할, 배포 빌드에서 색인 생성 빼기. 사람 작업(설명 글, 검색 운영, 배포 설정)이 남았다
-  - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. D1이 남았다(B5는 Phase 7로 옮김)
-- 다음 순서
-  1. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 완료(2026-11-26). 파싱 오류가 있는 분석 429개 → 42개, 패스 unit 오류는 생성기가 실패로 처리
-  2. Phase 7: 완료(2026-11-26). 사람 작업만 남음
-  3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
-- ST 착수 메모
-  - 지금 경로(ST2 뒤)
-    - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`(`encodeSemanticTokens`·`tokenTypeFor`)
-    - 워커 `worker/analysis-v5-worker.ts`: `fileView`(패키지 `packageUnitsFor`, 워크스페이스 `allUnits`), `keywordContext`
-    - 브리지 `bootstrap/index-v5-bridge.ts`: 프로파일 `resolveProfile`·`profileKey`(계획의 `currentProfile()`·`route()`), 파일 뷰 `indexFileView`·`workerFileView`, 위치 질의 `definitionAt`·`referencesAt`·`hoverAt`·`outlineOf`
-    - 메인 `bootstrap/file-view-controller.ts`, provider `bootstrap/monaco-provider-registry.ts`, 키워드 변경 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`
-  - 색인 행 형식: occurrence `[line, col, length, refIndex, role, mask?]`, 역할 코드는 코어 `ROLE_CODE`(`decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7`). 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 키워드 없음, 비트 k = 단일 키워드 프로파일). 색인 `inactive`(줄 범위)와 `inactiveSpans`(버려진 매크로 인자, `[startLine, startCol, endLine, endCol, macro, defFileId, defLine, emptyBody, otherLines]`)는 기본 프로파일 것만 있고, `.shader`는 모든 패스의 합이다. 꺼진 매크로의 선언 위치 표는 `macro-declarations.json`이다(§3.12.3)
-  - 재분석 비용 측정법: 브라우저에서 `performance.getEntriesByType('resource')`로 `analysis-v5-worker` URL을 찾아 새 Worker를 만들고 `{id, method: "fileView", fileId, keywords}`를 보내 시간을 잰다
-  - 줄별 대조 방법: `monaco.editor.getEditors()[0].getModel()`에서 `tokenization.getLineTokens(n).getForeground(i)`(시맨틱 색이 섞인 결과)와 `inlineClassName === "shader-viewer-v2-inactive-branch-range"` 장식을 줄마다 비교한다
-  - 브라우저 확인은 `astro preview`(포트 4323, `dist`를 서빙)라서 코드를 바꾸면 `npx astro build` 뒤에 새로 고친다
+  - Phase 0~7 완료. 우선 작업 NC·PA, 점검 A~C 완료. 남은 개발 작업은 위 "남은 작업과 우선순위"(R1~R6)다
+  - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
+  - 검증은 `pnpm verify` 하나로 돈다(약 3분). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`
 - 작업 규칙과 주의
-  - 큰 Phase가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
+  - 큰 단계가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
   - 새 기능은 파일 뷰 항목이나 `route()`를 거치는 질의로만 넣는다(§3.11.2 P6)
   - 브라우저 확인 기준은 §3.11.7 고정 기준선이다. 참조 검색 액션은 이 Monaco 빌드에 없다
   - 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
   - 브라우저 저장 키 이름공간은 `urp-17.5.0`(`VIEWER_STORAGE_VERSION_DIR`)으로 유지한다. 저장된 워크스페이스·세션을 잃지 않기 위해서다
-  - v5 색인(`book/public/generated/v5/`)은 git에 없고 `pnpm build:index`로 만든다(`predev`·`prebuild`도 만든다, 약 118초)
-- 확인 명령: `pnpm check`, `pnpm test:core`, `pnpm check:runtime`, `pnpm check:keywords`, `pnpm check:index`, `pnpm check:file-view`, `pnpm check:oracle`, `pnpm check:core-preprocess`, `pnpm check:host-bridge`, `pnpm check:perf-core`, `pnpm build`, `pnpm check:site`
-- 사람 할 일
-  - `docs/reviews/definition-sample-2026-11-21.md`의 판정 열 채우기(§2.3.3)
-  - D1 브라우저 자동화: Playwright 같은 의존성을 들일지 정하기
+  - v5 색인(`book/public/generated/v5/`)은 git에 없다. `pnpm build`·`pnpm dev`가 입력이 바뀌었을 때만 만든다(약 36초, `tools/_lib/index-build.mjs`). 무조건 다시 만들려면 `node tools/ensure-index.mjs --force`
+  - `pnpm deploy:pages`는 실제로 배포한다. 검증 목적으로 돌리지 않는다
+- 코드 위치
+  - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`
+  - 워커 `worker/analysis-v5-worker.ts`: `fileView`(패키지 `packageUnitsFor`, 워크스페이스 `allUnits`), `keywordContext`
+  - 브리지 `bootstrap/index-v5-bridge.ts`: 프로파일 `resolveProfile`·`profileKey`, 파일 뷰 `indexFileView`·`workerFileView`, 위치 질의 `definitionAt`·`referencesAt`·`hoverAt`·`outlineOf`
+  - 메인 `bootstrap/file-view-controller.ts`, provider `bootstrap/monaco-provider-registry.ts`, 키워드 변경 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`
+  - 좌측 패널: `ui/files-panel.ts`(코드 보기 목록), `ui/docs-sitemap.ts`, 워크스페이스 트리(`bootstrap/workspace-runtime-*`), 그리는 곳 `bootstrap/workbench-pages-surface.ts` `renderFilesList`
+- 색인 행 형식
+  - occurrence `[line, col, length, refIndex, role, mask?]`. 역할 코드는 코어 `ROLE_CODE`(`decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7`)
+  - 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 키워드 없음, 비트 k = 단일 키워드 프로파일)
+  - 색인 `inactive`(줄 범위)와 `inactiveSpans`(버려진 매크로 인자, `[startLine, startCol, endLine, endCol, macro, defFileId, defLine, emptyBody, otherLines]`)는 기본 프로파일 것만 있고, `.shader`는 모든 패스의 합이다
+  - 꺼진 매크로의 선언 위치 표는 `macro-declarations.json`이다(§3.12.3)
+- 브라우저 확인 방법
+  - `astro preview`(포트 4323, `dist`를 서빙)라서 코드를 바꾸면 `pnpm build` 뒤에 새로 고친다
+  - 줄별 대조: `monaco.editor.getEditors()[0].getModel()`에서 `tokenization.getLineTokens(n)`(시맨틱 색이 섞인 결과)와 `inlineClassName` 장식을 줄마다 비교한다
+  - 재분석 비용: `performance.getEntriesByType('resource')`로 `analysis-v5-worker` URL을 찾아 새 Worker를 만들고 `{id, method: "fileView", fileId, keywords}`를 보내 시간을 잰다

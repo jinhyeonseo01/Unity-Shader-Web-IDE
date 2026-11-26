@@ -46,7 +46,7 @@ updated: 2026-11-26
 | `pnpm check:runtime` | 4초 | 뷰어 런타임 fixture 4개: 모델 수명, 최근 기록, 워크스페이스 템플릿, v1 런타임 잔재 |
 | `pnpm check:perf-core` | 3초 | 분석 코어 성능 표본(첫 분석, 편집 후 재분석, 정의·hover 조회) |
 | `pnpm check:oracle` | 2초 | 활성·비활성 줄 판단을 Unity 전처리 정답 데이터와 대조한다 |
-| `pnpm test:core` | 1초 | 분석 코어 단위·골든 테스트 71개. 색인이 낡았으면 처음에 36초가 붙는다 |
+| `pnpm test:core` | 1초 | 분석 코어 단위·골든 테스트. 색인이 낡았으면 처음에 36초가 붙는다(테스트 파일이 동시에 필요로 해도 한 번만 만든다) |
 | `pnpm review:sample` | 1초 | 사람이 검수할 정의·hover 표본표를 만든다. `docs/reviews/`에 파일이 생긴다 |
 | `pnpm check:cf-pages-limits` | 1초 | `dist/` 파일 수·크기를 Cloudflare Pages 한도와 비교한다 |
 | `pnpm check:ide-layout` | 1초 미만 | IDE 화면 레이아웃 구조 |
