@@ -41,6 +41,8 @@ import {
 } from "../state/workbench-state";
 import { tryGetModelFileId } from "./model-registry";
 import { normalizeRoutePath } from "./routing";
+import { hasIdeFileRoute, parsePackageRoutePath, toIdeFileRoutePath } from "../../../lib/ide-file-routes.mjs";
+import { IDE_DEFAULT_LOCALE } from "../../../lib/ide-route-config.mjs";
 import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
 import { QUICK_START_TAB_ID } from "./quick-start";
 
@@ -196,6 +198,9 @@ export function createWorkbenchPagesSessionController(
     if (isCurrentPreservedSourceRoute(currentPath)) {
       return;
     }
+    if (currentPath === fileRoutePathOf(state.documentState.currentFileId)) {
+      return;
+    }
     if (currentPath !== targetPath) {
       currentUrl.pathname = targetPath;
     }
@@ -204,26 +209,49 @@ export function createWorkbenchPagesSessionController(
     window.history.replaceState(window.history.state, "", next);
   }
 
+  // URL of the active file (plan §3.10 S4): on the code page a package file is
+  // shown at its own entry page path (`/urp/ShaderLibrary/Lighting.hlsl/`), the
+  // URL search engines index and people share. Entry pages exist only in the
+  // default locale, so other locales (and workspace files, which have no page)
+  // keep `<code page>?file=<id>`.
+  function fileRoutePathOf(fileId: string | null): string | null {
+    if (!fileId || state.workbenchState.activePageId !== "code") return null;
+    if ((state.root.dataset.locale || IDE_DEFAULT_LOCALE) !== IDE_DEFAULT_LOCALE) return null;
+    if (!state.documentState.filesById.has(fileId) || !hasIdeFileRoute(fileId)) return null;
+    return normalizeRoutePath(toIdeFileRoutePath(fileId));
+  }
+
+  // File the current URL shows: its `?file=`, its file page path, or the entry
+  // page's own file (a symbol page).
+  function urlFileIdOf(url: URL): string | null {
+    const path = normalizeRoutePath(url.pathname);
+    const parsed = parsePackageRoutePath(path);
+    if (parsed?.isFile) return [parsed.scope, ...parsed.segments].join("/");
+    if (isCurrentPreservedSourceRoute(path)) return getDatasetInitialFileId();
+    return url.searchParams.get("file");
+  }
+
   function syncActiveFileQueryParam(fileId: string | null): void {
     const before = window.location.href;
     const currentUrl = new URL(window.location.href);
-    const targetPath = normalizeRoutePath(getActiveWorkbenchRoutePath());
+    const fileRoutePath = fileRoutePathOf(fileId);
+    const targetPath = fileRoutePath ?? normalizeRoutePath(getActiveWorkbenchRoutePath());
     const currentPath = normalizeRoutePath(currentUrl.pathname);
     if (shouldPreserveInitialSourceRoute(currentPath, fileId)) {
       return;
     }
-    if (currentPath !== targetPath) {
-      currentUrl.pathname = targetPath;
-    }
-    // `line`/`col` belong to the file the URL was opened with (its `?file=`, or
-    // the file of the source route being left); once another file is active
-    // they are stale (e.g. `/?line=17&col=11&file=<other>` after F12).
-    const urlFileId = currentPath === targetPath ? currentUrl.searchParams.get("file") : null;
-    if (fileId !== urlFileId) {
+    // `line`/`col` belong to the file the URL was opened with; once another
+    // file is active they are stale (e.g. `?line=17&col=11` after F12).
+    if (fileId !== urlFileIdOf(currentUrl)) {
       currentUrl.searchParams.delete("line");
       currentUrl.searchParams.delete("col");
     }
-    if (!isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
+    if (currentPath !== targetPath) {
+      currentUrl.pathname = targetPath;
+    }
+    if (fileRoutePath) {
+      currentUrl.searchParams.delete("file");
+    } else if (!isEditorWorkbenchPageId(state.workbenchState.activePageId)) {
       currentUrl.searchParams.delete("file");
     } else if (
       fileId
