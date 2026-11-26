@@ -7,6 +7,8 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "files.results.count": "{count} 件のファイル",
   "files.filter.packages": "パッケージ",
   "files.filter.types": "ファイルの種類",
+  "outline.filter": "シンボルを絞り込む",
+  "layout.panel.resize": "ドラッグで幅を調整（ダブルクリックで既定に戻す）",
   "files.filter.toggle": "ファイルを絞り込む",
   "files.filter.reset": "絞り込みを解除",
   "files.filter.active": "絞り込み {count} 件",

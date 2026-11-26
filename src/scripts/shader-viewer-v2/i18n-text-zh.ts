@@ -7,6 +7,8 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "files.results.count": "{count} 个文件",
   "files.filter.packages": "包",
   "files.filter.types": "文件类型",
+  "outline.filter": "筛选符号",
+  "layout.panel.resize": "拖动调整宽度（双击恢复默认）",
   "files.filter.toggle": "筛选文件",
   "files.filter.reset": "清除筛选",
   "files.filter.active": "已启用 {count} 个筛选",

@@ -209,6 +209,7 @@ export function createEditorDocumentController(
         outline,
         listEl: state.layout.outlineListEl,
         emptyText: deps.text(state, "outline.empty"),
+        filterPlaceholder: deps.text(state, "outline.filter"),
         onSelect: (nextLine, nextCol) => {
           state.editor.revealPositionInCenter({ lineNumber: nextLine, column: nextCol });
           state.editor.setPosition({ lineNumber: nextLine, column: nextCol });

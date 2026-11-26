@@ -106,6 +106,7 @@ export function createWorkbenchPagesActionsController(
       outline: [],
       listEl: state.layout.outlineListEl,
       emptyText: getViewerV2Text(state.locale, "outline.empty"),
+      filterPlaceholder: getViewerV2Text(state.locale, "outline.filter"),
       onSelect: () => {},
     });
     deps.surface.renderTabStrip();

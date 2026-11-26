@@ -213,6 +213,8 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "files.results.count": "파일 {count}개",
   "files.filter.packages": "패키지",
   "files.filter.types": "파일 종류",
+  "outline.filter": "심볼 거르기",
+  "layout.panel.resize": "끌어서 너비 조절 (두 번 클릭하면 기본값)",
   "files.filter.toggle": "파일 필터",
   "files.filter.reset": "필터 지우기",
   "files.filter.active": "필터 {count}개 적용 중",

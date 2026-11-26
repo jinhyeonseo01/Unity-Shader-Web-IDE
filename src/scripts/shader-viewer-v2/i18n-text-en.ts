@@ -212,6 +212,8 @@ export const EN_TEXT = {
   "files.results.count": "{count} files",
   "files.filter.packages": "Packages",
   "files.filter.types": "File types",
+  "outline.filter": "Filter symbols",
+  "layout.panel.resize": "Drag to resize (double-click to reset)",
   "files.filter.toggle": "Filter files",
   "files.filter.reset": "Clear filters",
   "files.filter.active": "Filters on: {count}",
