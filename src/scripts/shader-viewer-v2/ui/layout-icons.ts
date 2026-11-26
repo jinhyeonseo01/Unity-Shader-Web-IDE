@@ -1,8 +1,11 @@
 import {
+  ArrowLeft,
+  ArrowRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  CodeXml,
   Download,
   ExternalLink,
   FilePlus,
@@ -11,6 +14,7 @@ import {
   FolderPlus,
   ListFilter,
   Languages,
+  Link,
   MoreVertical,
   SlidersHorizontal,
   X,
@@ -83,6 +87,11 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-highlight-settings-close]", X as IconNode],
     ["[data-svv2-icon-files-toggle]", ChevronLeft as IconNode],
     ["[data-svv2-icon-outline-toggle]", ChevronLeft as IconNode],
+    ["[data-svv2-icon-nav-back]", ArrowLeft as IconNode],
+    ["[data-svv2-icon-nav-forward]", ArrowRight as IconNode],
+    ["[data-svv2-icon-export]", Download as IconNode],
+    ["[data-svv2-icon-share]", Link as IconNode],
+    ["[data-svv2-icon-embed]", CodeXml as IconNode],
   ];
   for (const [selector, icon] of iconHosts) {
     const host = root.querySelector<HTMLElement>(selector);

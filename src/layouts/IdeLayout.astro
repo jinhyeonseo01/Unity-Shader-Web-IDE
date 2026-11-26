@@ -691,7 +691,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       shaderFileSeo && (
         <IdeFileSourcePanel
           file={shaderFileSeo}
-          mainIdeHref={`${getIdePageRoute(locale, "code")}?file=${encodeURIComponent(shaderFileSeo.fileId)}`}
+          mainIdeHref={shaderFileSeo.routePath}
           symbolLinks={symbolPagesByFile().get(shaderFileSeo.fileId) ?? []}
         />
       )

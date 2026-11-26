@@ -1431,6 +1431,22 @@
     flex: 0 0 auto;
   }
 
+  /* Toolbar icon buttons (back, forward, export, link, embed). */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn--toolbar-icon {
+    width: 1.82rem;
+    min-width: 1.82rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-btn--toolbar-icon:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-icon-slot--panel-toggle {
     width: 1rem;
     height: 1rem;
@@ -4345,9 +4361,9 @@
       font-size: 0.72rem;
     }
 
-    .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar-left > .shader-viewer-v2-btn,
+    /* Icon buttons keep their size; the mode select takes the rest of the row. */
     .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar-left > .shader-viewer-v2-mode-select {
-      flex: 1 1 calc(50% - 0.2rem);
+      flex: 1 1 4rem;
       min-width: 0;
     }
 

@@ -256,9 +256,9 @@ export function createWorkbenchPagesSurfaceController(
       : (isDocsPage
         ? getViewerV2Text(state.locale, "files.mode.docs.empty")
         : getViewerV2Text(state.locale, "layout.files.empty.generated"));
-    state.layout.exportButtonEl.textContent = isEditPage
+    state.layout.exportButtonEl.setAttribute("aria-label", isEditPage
       ? getViewerV2Text(state.locale, "files.mode.workspace.export")
-      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.export") : getViewerV2Text(state.locale, "layout.toolbar.export"));
+      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.export") : getViewerV2Text(state.locale, "layout.toolbar.export")));
     state.layout.exportButtonEl.title = isEditPage
       ? getViewerV2Text(state.locale, "files.mode.workspace.exportTitle")
       : (isDocsPage
@@ -268,11 +268,11 @@ export function createWorkbenchPagesSurfaceController(
           : getViewerV2Text(state.locale, "files.mode.file.exportTitle")));
     state.layout.exportButtonEl.disabled = isGraphPage;
     state.layout.exportButtonEl.setAttribute("aria-disabled", isGraphPage ? "true" : "false");
-    state.layout.shareButtonEl.textContent = getViewerV2Text(state.locale, "layout.toolbar.share");
+    state.layout.shareButtonEl.setAttribute("aria-label", getViewerV2Text(state.locale, "layout.toolbar.share"));
     state.layout.shareButtonEl.title = isEditPage
       ? getViewerV2Text(state.locale, "files.mode.workspace.shareTitle")
       : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.shareTitle") : getViewerV2Text(state.locale, "files.mode.code.shareTitle"));
-    state.layout.embedButtonEl.textContent = getViewerV2Text(state.locale, "layout.toolbar.embed");
+    state.layout.embedButtonEl.setAttribute("aria-label", getViewerV2Text(state.locale, "layout.toolbar.embed"));
     state.layout.embedButtonEl.title = deps.text(state, embedTitleKey);
     state.layout.embedButtonEl.disabled = !embedEnabled;
     state.layout.embedButtonEl.setAttribute("aria-disabled", embedEnabled ? "false" : "true");

@@ -172,8 +172,9 @@ export function renderViewerV2LayoutMarkup(
       <section class="shader-viewer-v2-main" data-svv2-main>
         <header class="shader-viewer-v2-toolbar">
           <div class="shader-viewer-v2-toolbar-left">
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-back title="${text("layout.toolbar.back.title")}">${text("layout.toolbar.back")}</button>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-nav-forward title="${text("layout.toolbar.forward.title")}">${text("layout.toolbar.forward")}</button>
+            <!-- Icon buttons; the name is in aria-label and the tooltip (title). -->
+            <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--toolbar-icon" data-svv2-nav-back title="${text("layout.toolbar.back.title")}" aria-label="${text("layout.toolbar.back")}"><span class="shader-viewer-v2-icon-slot" data-svv2-icon-nav-back aria-hidden="true"></span></button>
+            <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--toolbar-icon" data-svv2-nav-forward title="${text("layout.toolbar.forward.title")}" aria-label="${text("layout.toolbar.forward")}"><span class="shader-viewer-v2-icon-slot" data-svv2-icon-nav-forward aria-hidden="true"></span></button>
             <select
               class="shader-viewer-v2-mode-select"
               data-svv2-mode-select
@@ -182,9 +183,9 @@ export function renderViewerV2LayoutMarkup(
               <option value="view">${text("editor.mode.view")}</option>
               <option value="edit">${text("editor.mode.edit")}</option>
             </select>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-export>${text("layout.toolbar.export")}</button>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-share>${text("layout.toolbar.share")}</button>
-            <button type="button" class="shader-viewer-v2-btn" data-svv2-embed>${text("layout.toolbar.embed")}</button>
+            <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--toolbar-icon" data-svv2-export aria-label="${text("layout.toolbar.export")}"><span class="shader-viewer-v2-icon-slot" data-svv2-icon-export aria-hidden="true"></span></button>
+            <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--toolbar-icon" data-svv2-share aria-label="${text("layout.toolbar.share")}"><span class="shader-viewer-v2-icon-slot" data-svv2-icon-share aria-hidden="true"></span></button>
+            <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--toolbar-icon" data-svv2-embed aria-label="${text("layout.toolbar.embed")}"><span class="shader-viewer-v2-icon-slot" data-svv2-icon-embed aria-hidden="true"></span></button>
           </div>
           <div class="shader-viewer-v2-toolbar-right">
             <span class="shader-viewer-v2-symbol-load-indicator" data-svv2-symbol-load hidden>
