@@ -635,7 +635,9 @@ export function createWorkbenchPagesSurfaceController(
 
     const kindLabel = state.indexKindFilter === "all"
       ? deps.text(state, "index.kindLabel.all")
-      : state.indexKindFilter;
+      : (`index.kind.${state.indexKindFilter}` in EN_TEXT
+        ? deps.text(state, `index.kind.${state.indexKindFilter}` as ViewerV2TextKey)
+        : state.indexKindFilter);
     if (result.truncated) {
       state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.truncated", {
         visible: result.visible,
