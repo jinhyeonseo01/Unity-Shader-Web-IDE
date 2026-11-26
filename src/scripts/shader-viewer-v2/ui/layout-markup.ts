@@ -305,6 +305,34 @@ export function renderViewerV2LayoutMarkup(
             </section>
           </div>
         </div>
+        <!-- Analyzer panel (plan §9 R6, 2026-11-27): host shader, pass and keywords.
+             The analyzer part of the settings dialog moves in here at startup.
+             Collapsed by default to one icon button. -->
+        <aside class="shader-viewer-v2-panel shader-viewer-v2-analyzer" data-svv2-analyzer-panel>
+          <div class="shader-viewer-v2-panel-head">
+            <div class="shader-viewer-v2-panel-head-left">
+              <span class="shader-viewer-v2-panel-title">${text("layout.analyzerPanel.title")}</span>
+              <span class="shader-viewer-v2-panel-subtitle">${text("layout.analyzerPanel.subtitle")}</span>
+            </div>
+            <div class="shader-viewer-v2-panel-head-right">
+              <button
+                type="button"
+                class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
+                data-svv2-analyzer-toggle
+                aria-expanded="false"
+                aria-label="${text("layout.analyzerPanel.open")}"
+                title="${text("layout.analyzerPanel.open")}"
+              >
+                <span
+                  class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
+                  data-svv2-icon-analyzer-toggle
+                  aria-hidden="true"
+                ></span>
+              </button>
+            </div>
+          </div>
+          <div class="shader-viewer-v2-analyzer-body" data-svv2-analyzer-body></div>
+        </aside>
         <footer class="shader-viewer-v2-footer">
           <div class="shader-viewer-v2-zoom" role="group" aria-label="${text("layout.zoom.aria")}">
             <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-out aria-label="${text("layout.zoom.out.aria")}">-</button>

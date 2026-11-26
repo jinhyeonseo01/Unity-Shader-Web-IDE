@@ -30,6 +30,10 @@ export const EN_TEXT = {
   "layout.files.empty.generated": "No files matched.",
   "layout.outline.title": "Outline",
   "layout.outline.subtitle": "Symbols in this file",
+  "layout.analyzerPanel.title": "Analyzer",
+  "layout.analyzerPanel.subtitle": "Host shader, pass and keywords",
+  "layout.analyzerPanel.open": "Open the analyzer",
+  "layout.analyzerPanel.close": "Collapse the analyzer",
   "layout.outline.toggle.aria": "Toggle outline panel",
   "layout.toolbar.back": "Back",
   "layout.toolbar.back.title": "Navigate back (Alt+Left)",
@@ -45,8 +49,7 @@ export const EN_TEXT = {
   "layout.highlightSettings.title": "Detailed Settings",
   "layout.highlightSettings.close.title": "Close detailed settings",
   "layout.highlightSettings.close.aria": "Close detailed settings",
-  "layout.highlightSettings.description":
-      "Adjust general preprocess display options and analyzer bridge context for the current file.",
+  "layout.highlightSettings.description": "Display options for preprocessing. Pick keywords and the pass in the analyzer panel on the right of the editor.",
   "layout.highlightSettings.inactiveDim.title": "Dim inactive preprocess and behavior",
   "layout.highlightSettings.inactiveDim.description":
     "Apply a muted semantic inactive overlay to identifiers and behavior-class tokens resolved inside inactive preprocessor branches, using the currently selected branch-analysis mode.",

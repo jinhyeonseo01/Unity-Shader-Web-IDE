@@ -73,6 +73,9 @@ export type ViewerV2Layout = {
   highlightSettingsTabAnalyzerEl: HTMLButtonElement;
   highlightSettingsPanelGeneralEl: HTMLElement;
   highlightSettingsPanelAnalyzerEl: HTMLElement;
+  analyzerPanelEl: HTMLElement;
+  analyzerBodyEl: HTMLElement;
+  analyzerToggleEl: HTMLButtonElement;
   highlightSettingsToggleEl: HTMLButtonElement;
   highlightSettingsToggleStateEl: HTMLElement;
   highlightSettingsRangeToggleEl: HTMLButtonElement;

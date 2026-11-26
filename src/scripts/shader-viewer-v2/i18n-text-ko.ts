@@ -32,6 +32,10 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.files.empty.generated": "일치하는 파일이 없습니다.",
   "layout.outline.title": "아웃라인",
   "layout.outline.subtitle": "이 파일의 심볼",
+  "layout.analyzerPanel.title": "분석기",
+  "layout.analyzerPanel.subtitle": "호스트 셰이더, Pass, 키워드",
+  "layout.analyzerPanel.open": "분석기 열기",
+  "layout.analyzerPanel.close": "분석기 접기",
   "layout.outline.toggle.aria": "아웃라인 패널 접기/펼치기",
   "layout.toolbar.back": "뒤로",
   "layout.toolbar.back.title": "뒤로 이동 (Alt+Left)",
@@ -47,8 +51,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.title": "상세 설정",
   "layout.highlightSettings.close.title": "상세 설정 닫기",
   "layout.highlightSettings.close.aria": "상세 설정 닫기",
-  "layout.highlightSettings.description":
-      "현재 파일의 일반 전처리 표시 옵션과 분석기 브리지 문맥을 함께 조정합니다.",
+  "layout.highlightSettings.description": "전처리 표시 옵션입니다. 키워드와 Pass는 편집기 오른쪽 분석기 패널에서 고릅니다.",
   "layout.highlightSettings.inactiveDim.title": "비활성 전처리 및 동작 흐리게 표시",
   "layout.highlightSettings.inactiveDim.description":
     "현재 선택된 브랜치 분석 모드를 기준으로, 비활성 전처리 브랜치 안에서 해석된 식별자와 동작 계열 토큰에 semantic inactive 흐림을 적용합니다.",

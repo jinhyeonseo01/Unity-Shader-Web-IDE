@@ -157,6 +157,116 @@
     overflow: hidden;
   }
 
+  /* Analyzer panel on the right of the editor (plan §9 R6). Only on code pages;
+     collapsed it is a narrow column with one icon button. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "toolbar toolbar"
+      "tabs tabs"
+      "workbench analyzer"
+      "footer footer";
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer {
+    grid-area: analyzer;
+    display: none;
+    flex-direction: column;
+    width: var(--svv2-analyzer-width, 22rem);
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid var(--svv2-border);
+    overflow: hidden;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] .shader-viewer-v2-analyzer {
+    display: flex;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer .shader-viewer-v2-panel-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 0.38rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.5rem 0.6rem 0.8rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer-body > [data-svv2-highlight-settings-panel-analyzer] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer.is-busy .shader-viewer-v2-analyzer-body {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-analyzer-collapsed .shader-viewer-v2-analyzer {
+    width: 2.5rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-analyzer-collapsed .shader-viewer-v2-analyzer .shader-viewer-v2-panel-head {
+    grid-template-columns: auto;
+    justify-content: center;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-analyzer-collapsed .shader-viewer-v2-analyzer .shader-viewer-v2-panel-head-left,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-analyzer-collapsed .shader-viewer-v2-analyzer-body {
+    display: none;
+  }
+
+  /* Embedded code views have no analyzer panel. */
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(
+    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
+    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
+  ) .shader-viewer-v2-main .shader-viewer-v2-analyzer {
+    display: none;
+  }
+
+  @media (max-width: 980px) {
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "toolbar"
+        "tabs"
+        "workbench"
+        "analyzer"
+        "footer";
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer {
+      width: auto;
+      max-height: 45vh;
+      border-left: 0;
+      border-top: 1px solid var(--svv2-border);
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-analyzer-collapsed .shader-viewer-v2-analyzer {
+      width: auto;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-analyzer-collapsed .shader-viewer-v2-analyzer .shader-viewer-v2-panel-head {
+      justify-content: end;
+    }
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar {
     grid-area: toolbar;
   }

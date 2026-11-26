@@ -1,4 +1,6 @@
+import { ChevronRight, ScanSearch } from "lucide";
 import { getViewerV2Text } from "../i18n";
+import { replaceLayoutIcon } from "../ui/layout-icons";
 import {
   isEffectiveInactiveBranchRangeDimmingEnabled,
   isEffectiveInactiveSemanticDimmingEnabled,
@@ -81,8 +83,9 @@ function syncHighlightSettingsTabs(state: RuntimeState): void {
   state.layout.highlightSettingsTabGeneralEl.setAttribute("aria-selected", !isAnalyzer ? "true" : "false");
   state.layout.highlightSettingsTabAnalyzerEl.classList.toggle("is-active", isAnalyzer);
   state.layout.highlightSettingsTabAnalyzerEl.setAttribute("aria-selected", isAnalyzer ? "true" : "false");
-  state.layout.highlightSettingsPanelGeneralEl.hidden = isAnalyzer;
-  state.layout.highlightSettingsPanelAnalyzerEl.hidden = !isAnalyzer;
+  // The analyzer part lives in the right-side panel now (plan §9 R6): both stay visible.
+  state.layout.highlightSettingsPanelGeneralEl.hidden = false;
+  state.layout.highlightSettingsPanelAnalyzerEl.hidden = false;
 }
 
 function syncHighlightSettingsMacroTabs(state: RuntimeState): void {
@@ -159,6 +162,7 @@ export function createHighlightPreprocessUi(
     }
     macroSearchInput.disabled = state.highlightAnalysisBusy;
     popover.classList.toggle("is-busy", state.highlightAnalysisBusy);
+    state.layout.analyzerPanelEl.classList.toggle("is-busy", state.highlightAnalysisBusy);
     popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
@@ -206,7 +210,52 @@ export function createHighlightPreprocessUi(
   const isPopoverTarget = (target: EventTarget | null) =>
     target instanceof Node && state.layout.highlightSettingsPopoverEl.contains(target);
 
+  // Right-side analyzer panel (plan §9 R6, 2026-11-27). Collapsed by default to
+  // one icon; the open state is a per-viewer convenience in localStorage.
+  const ANALYZER_OPEN_STORAGE_KEY = "shader-viewer-v2.layout.analyzerOpen.v1";
+  const mountAnalyzerPanel = () => {
+    const { analyzerBodyEl, analyzerToggleEl, mainEl } = state.layout;
+    analyzerBodyEl.appendChild(state.layout.highlightSettingsPanelAnalyzerEl);
+    state.layout.highlightSettingsPanelAnalyzerEl.hidden = false;
+    state.layout.highlightSettingsTabAnalyzerEl.closest<HTMLElement>("[role=tablist]")?.setAttribute("hidden", "");
+    let open = false;
+    try {
+      open = window.localStorage.getItem(ANALYZER_OPEN_STORAGE_KEY) === "1";
+    } catch {
+      // Storage blocked: start collapsed.
+    }
+    const iconHost = state.root.querySelector<HTMLElement>("[data-svv2-icon-analyzer-toggle]");
+    const apply = () => {
+      mainEl.classList.toggle("is-analyzer-collapsed", !open);
+      const label = text(state, open ? "layout.analyzerPanel.close" : "layout.analyzerPanel.open");
+      analyzerToggleEl.setAttribute("aria-expanded", open ? "true" : "false");
+      analyzerToggleEl.setAttribute("aria-label", label);
+      analyzerToggleEl.title = label;
+      replaceLayoutIcon(iconHost, (open ? ChevronRight : ScanSearch) as Parameters<typeof replaceLayoutIcon>[1], "shader-viewer-v2-action-icon shader-viewer-v2-panel-toggle-icon");
+    };
+    analyzerToggleEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      open = !open;
+      try {
+        window.localStorage.setItem(ANALYZER_OPEN_STORAGE_KEY, open ? "1" : "0");
+      } catch {
+        // Ignore storage failures.
+      }
+      apply();
+      if (open) {
+        callbacks.onRefreshContextCatalog();
+        callbacks.onRefreshAnalyzer();
+      }
+    });
+    apply();
+    if (open) {
+      callbacks.onRefreshContextCatalog();
+      callbacks.onRefreshAnalyzer();
+    }
+  };
+
   const registerUiBindings = () => {
+    mountAnalyzerPanel();
     state.layout.highlightSettingsButtonEl.addEventListener("click", (event) => {
       event.stopPropagation();
       setPopoverOpen(!state.highlightSettingsPopoverOpen);
