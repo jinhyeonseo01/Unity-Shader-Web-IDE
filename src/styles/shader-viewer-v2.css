@@ -1694,6 +1694,94 @@
     border-radius: 2px;
   }
 
+  /* Index results (plan §9 R7 step 1): compact rows. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-rows {
+    display: block;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row {
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-open {
+    display: grid;
+    grid-template-columns: 1rem minmax(8rem, max-content) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 1.9rem;
+    padding: 0.2rem 0.6rem;
+    border: 0;
+    background: transparent;
+    color: var(--svv2-text);
+    font: inherit;
+    font-size: 0.74rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-open:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-open:focus-visible {
+    outline: none;
+    background: var(--svv2-hover);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-name {
+    font-family: var(--svv2-code-font, monospace);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-detail {
+    min-width: 0;
+    color: var(--svv2-muted);
+    font-family: var(--svv2-code-font, monospace);
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-where {
+    color: var(--svv2-muted);
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-page {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    padding: 0.1rem 0.45rem;
+    border: 1px solid #3f3f46;
+    border-radius: 0.2rem;
+    background: var(--svv2-panel-header);
+    color: #4fa6ff;
+    font-size: 0.64rem;
+    text-decoration: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row:hover .shader-viewer-v2-index-row-page,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row:focus-within .shader-viewer-v2-index-row-page {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-sentinel {
+    height: 1px;
+  }
+
+  /* The editor toolbar's file actions do nothing on the Index page. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="index"] .shader-viewer-v2-toolbar-left {
+    visibility: hidden;
+  }
+
   /* Panel width handles (ui/panel-resize.ts). */
   .shader-code-viewer-root--v2 .shader-viewer-v2-files,
   .shader-code-viewer-root--v2 .shader-viewer-v2-outline {

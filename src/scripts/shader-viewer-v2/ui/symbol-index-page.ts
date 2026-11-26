@@ -44,86 +44,75 @@ export type RenderSymbolIndexEntriesResult = {
   truncated: boolean;
 };
 
-export function renderSymbolIndexEntries(options: RenderSymbolIndexEntriesOptions): RenderSymbolIndexEntriesResult {
-  const maxItems = Math.max(40, Math.floor(Number(options.maxItems || 400)));
-  const visible = options.entries.slice(0, maxItems);
+// One compact row per result (plan §9 R7 step 1): kind badge, name, signature
+// or value, and file:line on the right. The whole row opens the definition;
+// the symbol page link shows on hover or focus. Rows are drawn in chunks as
+// the list scrolls, so every result is reachable (no fixed cap).
+const CHUNK = 200;
+let chunkObserver: IntersectionObserver | null = null;
 
-  options.listEl.innerHTML = "";
-  for (const entry of visible) {
-    const navigate = () => {
-      options.onNavigate(entry);
-    };
-
-    const row = document.createElement("article");
-    row.className = "shader-viewer-v2-index-item";
-
-    const head = document.createElement("div");
-    head.className = "shader-viewer-v2-index-item-head";
-
-    const kind = document.createElement("span");
-    kind.className = "shader-viewer-v2-index-kind";
-    kind.textContent = entry.kind;
-    head.appendChild(kind);
-
-    const name = document.createElement("button");
-    name.type = "button";
-    name.className = "shader-viewer-v2-index-name shader-viewer-v2-index-link";
-    name.textContent = entry.name;
-    name.title = `${options.goToLabel}: ${entry.name}`;
-    name.addEventListener("click", navigate);
-    head.appendChild(name);
-
-    const domain = document.createElement("span");
-    domain.className = "shader-viewer-v2-index-domain";
-    domain.textContent = entry.domain;
-    head.appendChild(domain);
-
-    row.appendChild(head);
-
-    if (entry.detail) {
-      const detail = document.createElement("p");
-      detail.className = "shader-viewer-v2-index-detail";
-      detail.textContent = entry.detail;
-      row.appendChild(detail);
-    }
-
-    const foot = document.createElement("div");
-    foot.className = "shader-viewer-v2-index-item-foot";
-
-    const pos = document.createElement("button");
-    pos.type = "button";
-    pos.className = "shader-viewer-v2-index-position shader-viewer-v2-index-link";
-    pos.textContent = options.getPositionLabel(entry);
-    pos.title = options.goToLabel;
-    pos.addEventListener("click", navigate);
-    foot.appendChild(pos);
-
-    const goTo = document.createElement("button");
-    goTo.type = "button";
-    goTo.className = "shader-viewer-v2-btn shader-viewer-v2-index-go";
-    goTo.textContent = options.goToLabel;
-    goTo.title = options.goToLabel;
-    goTo.addEventListener("click", navigate);
-    foot.appendChild(goTo);
-
-    if (entry.symbolPagePath && options.symbolPageLabel) {
-      const page = document.createElement("a");
-      page.className = "shader-viewer-v2-btn shader-viewer-v2-index-go";
-      page.href = entry.symbolPagePath;
-      page.textContent = options.symbolPageLabel;
-      page.dataset.ideIndexSymbolPageLink = "";
-      foot.appendChild(page);
-    }
-
-    row.appendChild(foot);
-    options.listEl.appendChild(row);
+function indexRow(entry: ViewerV2IndexSymbolEntry, options: RenderSymbolIndexEntriesOptions): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "shader-viewer-v2-index-row";
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "shader-viewer-v2-index-open";
+  open.title = `${options.goToLabel}: ${entry.name} — ${options.getPositionLabel(entry)}`;
+  const badge = document.createElement("span");
+  badge.className = `shader-viewer-v2-outline-badge is-${entry.kind}`;
+  badge.textContent = ({ function: "f", macro: "M", struct: "S", variable: "v", field: "·", cbuffer: "C" } as Record<string, string>)[entry.kind] ?? entry.kind.slice(0, 1);
+  badge.setAttribute("aria-hidden", "true");
+  const name = document.createElement("span");
+  name.className = "shader-viewer-v2-index-row-name";
+  name.textContent = entry.name;
+  const detail = document.createElement("span");
+  detail.className = "shader-viewer-v2-index-row-detail";
+  detail.textContent = entry.detail && entry.detail !== entry.name ? entry.detail : "";
+  const where = document.createElement("span");
+  where.className = "shader-viewer-v2-index-row-where";
+  where.textContent = `${entry.fileId.slice(entry.fileId.lastIndexOf("/") + 1)}:${entry.line}`;
+  open.append(badge, name, detail, where);
+  open.addEventListener("click", () => options.onNavigate(entry));
+  row.appendChild(open);
+  if (entry.symbolPagePath && options.symbolPageLabel) {
+    const page = document.createElement("a");
+    page.className = "shader-viewer-v2-index-row-page";
+    page.href = entry.symbolPagePath;
+    page.textContent = options.symbolPageLabel;
+    page.dataset.ideIndexSymbolPageLink = "";
+    row.appendChild(page);
   }
+  return row;
+}
 
-  options.emptyEl.hidden = visible.length > 0;
-  return {
-    visible: visible.length,
-    truncated: options.entries.length > visible.length,
+export function renderSymbolIndexEntries(options: RenderSymbolIndexEntriesOptions): RenderSymbolIndexEntriesResult {
+  chunkObserver?.disconnect();
+  chunkObserver = null;
+  options.listEl.replaceChildren();
+  options.listEl.classList.add("shader-viewer-v2-index-rows");
+  let drawn = 0;
+  const sentinel = document.createElement("div");
+  sentinel.className = "shader-viewer-v2-index-sentinel";
+  const drawChunk = () => {
+    const fragment = document.createDocumentFragment();
+    for (const entry of options.entries.slice(drawn, drawn + CHUNK)) fragment.appendChild(indexRow(entry, options));
+    drawn = Math.min(options.entries.length, drawn + CHUNK);
+    options.listEl.insertBefore(fragment, sentinel.isConnected ? sentinel : null);
+    if (drawn >= options.entries.length) {
+      sentinel.remove();
+      chunkObserver?.disconnect();
+    }
   };
+  options.listEl.appendChild(sentinel);
+  drawChunk();
+  if (drawn < options.entries.length && "IntersectionObserver" in window) {
+    chunkObserver = new IntersectionObserver((records) => {
+      if (records.some((r) => r.isIntersecting)) drawChunk();
+    }, { rootMargin: "600px" });
+    chunkObserver.observe(sentinel);
+  }
+  options.emptyEl.hidden = options.entries.length > 0;
+  return { visible: options.entries.length, truncated: false };
 }
 
 export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): RenderSymbolIndexPageResult {
