@@ -31,7 +31,6 @@ export const DEFINITION_NAV_COMMAND_IDS = [
 ] as const;
 export const PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS = 3000;
 export const PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS = 1200;
-export const LOADING_POPUP_OWNER_PROJECT_SYMBOLS: ViewerV2LoadingPopupOwner = "project-symbols";
 export const LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS: ViewerV2LoadingPopupOwner = "preprocess-analysis";
 export const PREPROCESS_TASK_PRIORITY_BACKGROUND = 10;
 export const PREPROCESS_TASK_PRIORITY_USER_VISIBLE = 20;

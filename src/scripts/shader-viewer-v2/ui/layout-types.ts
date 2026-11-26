@@ -56,6 +56,7 @@ export type ViewerV2Layout = {
   symbolLoadIndicatorEl: HTMLElement;
   symbolRetryButtonEl: HTMLButtonElement;
   toolbarStatusEl: HTMLElement;
+  activityEl: HTMLElement;
   navBackEl: HTMLButtonElement;
   navForwardEl: HTMLButtonElement;
   modeSelectEl: HTMLSelectElement;

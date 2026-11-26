@@ -6,25 +6,17 @@ export type ViewerSymbolSnapshot = {
   projectSymbolsFailed: boolean;
 };
 
-export type ViewerV2LoadingPopupPresetId =
-  | "project-symbols"
-  | "preprocess-analysis"
-  | "legacy-default";
+// Loading cards: only the keyword re-analysis (preprocess-analysis) uses them.
+// Index loads and worker analyses show in the toolbar activity (activity.ts).
+export type ViewerV2LoadingPopupPresetId = "preprocess-analysis";
 
-export type ViewerV2LoadingPopupOwner = Extract<
-  ViewerV2LoadingPopupPresetId,
-  "project-symbols" | "preprocess-analysis" | "legacy-default"
->;
+export type ViewerV2LoadingPopupOwner = ViewerV2LoadingPopupPresetId;
 
 export type ViewerV2LoadingPopupContent = {
   title: string;
   detail: string;
   meta?: string | null;
   background?: boolean;
-};
-
-export type ViewerV2LoadingPopupOptions = {
-  meta?: string | null;
 };
 
 type LoadingLayout = Pick<ViewerV2Layout, "loadingEl" | "loadingStackEl">;
@@ -36,10 +28,6 @@ const LOADING_CARD_BACKGROUND_ATTR = "data-svv2-loading-background";
 
 function escapeAttributeSelectorValue(value: string): string {
   return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-}
-
-function buildOwnerLoadingTaskId(owner: ViewerV2LoadingPopupOwner): string {
-  return `owner:${owner}`;
 }
 
 function createLoadingCard(taskId: string, presetId: ViewerV2LoadingPopupPresetId): HTMLElement {
@@ -96,38 +84,6 @@ function resortLoadingCards(layout: LoadingLayout): void {
   layout.loadingStackEl.replaceChildren(...cards);
 }
 
-export function listLoadingPopupTaskIds(
-  layout: LoadingLayout,
-  options?: {
-    presetId?: ViewerV2LoadingPopupPresetId;
-    taskIdPrefix?: string;
-  },
-): string[] {
-  const cards = [...layout.loadingStackEl.querySelectorAll<HTMLElement>(`[${LOADING_CARD_TASK_ID_ATTR}]`)];
-  return cards
-    .filter((card) => {
-      const presetId = card.getAttribute(LOADING_CARD_PRESET_ATTR) || "";
-      const taskId = card.getAttribute(LOADING_CARD_TASK_ID_ATTR) || "";
-      if (options?.presetId && presetId !== options.presetId) {
-        return false;
-      }
-      if (options?.taskIdPrefix && !taskId.startsWith(options.taskIdPrefix)) {
-        return false;
-      }
-      return true;
-    })
-    .map((card) => card.getAttribute(LOADING_CARD_TASK_ID_ATTR) || "")
-    .filter(Boolean);
-}
-
-export function hasLoadingPopupTask(layout: LoadingLayout, taskId: string): boolean {
-  return !!getLoadingCard(layout, taskId);
-}
-
-export function hasLoadingPopup(layout: LoadingLayout, owner: ViewerV2LoadingPopupOwner): boolean {
-  return hasLoadingPopupTask(layout, buildOwnerLoadingTaskId(owner));
-}
-
 export function upsertLoadingPopupTask(
   layout: LoadingLayout,
   taskId: string,
@@ -162,36 +118,12 @@ export function upsertLoadingPopupTask(
   syncLoadingContainerVisibility(layout);
 }
 
-export function upsertLoadingPopup(
-  layout: LoadingLayout,
-  owner: ViewerV2LoadingPopupOwner,
-  content: ViewerV2LoadingPopupContent,
-): void {
-  upsertLoadingPopupTask(layout, buildOwnerLoadingTaskId(owner), owner, content);
-}
-
 export function removeLoadingPopupTask(layout: LoadingLayout, taskId: string): void {
   const card = getLoadingCard(layout, taskId);
   if (card) {
     card.remove();
   }
   syncLoadingContainerVisibility(layout);
-}
-
-export function removeLoadingPopup(layout: LoadingLayout, owner: ViewerV2LoadingPopupOwner): void {
-  removeLoadingPopupTask(layout, buildOwnerLoadingTaskId(owner));
-}
-
-export function clearLoadingPopups(layout: LoadingLayout): void {
-  layout.loadingStackEl.replaceChildren();
-  syncLoadingContainerVisibility(layout);
-}
-
-export function formatCompactBytes(bytes: number): string {
-  const safe = Math.max(0, Number(bytes || 0));
-  if (safe < 1024) return `${safe} B`;
-  if (safe < 1024 * 1024) return `${(safe / 1024).toFixed(1)} KB`;
-  return `${(safe / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 // Keep viewer status-message rules centralized so code/workspace modes stay consistent.
@@ -209,22 +141,3 @@ export function buildFileStatusMessage(
   }
   return getViewerV2Text(locale, "status.file.symbolsLoading", { fileId, lineCount });
 }
-
-// Compatibility wrappers for any remaining legacy/single-owner call paths.
-export function setLoadingPopup(
-  layout: LoadingLayout,
-  title: string,
-  detail: string,
-  options?: ViewerV2LoadingPopupOptions,
-): void {
-  upsertLoadingPopup(layout, "legacy-default", {
-    title,
-    detail,
-    meta: options?.meta || null,
-  });
-}
-
-export function hideLoadingPopup(layout: LoadingLayout): void {
-  removeLoadingPopup(layout, "legacy-default");
-}
-

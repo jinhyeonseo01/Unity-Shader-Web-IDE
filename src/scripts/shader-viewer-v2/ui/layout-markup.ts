@@ -179,6 +179,11 @@ export function renderViewerV2LayoutMarkup(
             >
               ${text("status.symbol.retry.button.label")}
             </button>
+            <span class="shader-viewer-v2-activity" data-svv2-activity role="status" aria-live="polite" hidden>
+              <span class="shader-viewer-v2-activity-bar" data-svv2-activity-bar hidden></span>
+              <span class="shader-viewer-v2-activity-label" data-svv2-activity-label></span>
+              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-activity-action" data-svv2-activity-action hidden></button>
+            </span>
             <p class="shader-viewer-v2-status" data-svv2-status>${text("layout.status.ready")}</p>
             <button
               type="button"

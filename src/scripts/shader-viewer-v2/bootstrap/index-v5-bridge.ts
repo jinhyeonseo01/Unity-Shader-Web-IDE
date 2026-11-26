@@ -8,6 +8,7 @@
 // - Every query goes through it: file views (file-view-controller.ts) and
 //   the position queries below (definition, references, hover, outline).
 
+import { trackActivity, type ActivityLabel } from "../viewer/activity";
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
 import type { FileView, IndexUnitRows } from "../../../analysis-core/services/file-view";
@@ -19,25 +20,44 @@ import { toIdeSymbolRoutePath } from "../../../lib/ide-file-routes.mjs";
 const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
 
 let clientPromise: Promise<IndexClient | null> | null = null;
+let failedBefore = false;
+
+/** Loads the index again after a failure (notice action). */
+export function retryIndexLoad(): Promise<boolean> {
+  return getClient().then((client) => client !== null);
+}
 
 let indexBase: string | null = null;
 
-// Files under an index folder never change (the folder is named by a digest
-// of its contents, tools/build-index.mjs), so a 404 there means a newer
-// deployment removed the folder this tab started with. Reported once.
-let outdatedListener: (() => void) | null = null;
+// Index problems the viewer shows (plan §9 R1, R2):
+// - "unavailable": current.json or the manifest could not be loaded (retry clears it)
+// - "outdated": files under an index folder never change (the folder is named
+//   by a digest of its contents, tools/build-index.mjs), so a 404 there means a
+//   newer deployment removed the folder this tab started with. Reported once.
+// - null: the index loaded after a retry
+export type IndexProblem = "unavailable" | "outdated" | null;
+let problemListener: ((problem: IndexProblem) => void) | null = null;
 let outdatedReported = false;
-export function onIndexOutdated(listener: () => void): void {
-  outdatedListener = listener;
+export function onIndexProblem(listener: (problem: IndexProblem) => void): void {
+  problemListener = listener;
 }
 function reportIndexOutdated(): void {
   if (outdatedReported) return;
   outdatedReported = true;
-  outdatedListener?.();
+  problemListener?.("outdated");
+}
+
+// What the user waits for while an index file loads (activity bar label).
+function fetchLabel(url: string): ActivityLabel {
+  const rel = indexBase && url.startsWith(indexBase) ? url.slice(indexBase.length) : url;
+  if (rel.startsWith("sources/")) return { key: "activity.index.source" };
+  if (rel.startsWith("units/") || rel.startsWith("xref/")) return { key: "activity.index.unit" };
+  if (rel === "search.json") return { key: "activity.index.search" };
+  return { key: "activity.index.manifest" };
 }
 
 async function fetchIndexFile(url: string): Promise<Response> {
-  const response = await fetch(url);
+  const response = await trackActivity(fetchLabel(url), fetch(url));
   if (response.status === 404 && indexBase && url.startsWith(indexBase)) reportIndexOutdated();
   return response;
 }
@@ -52,12 +72,20 @@ function getClient(): Promise<IndexClient | null> {
   clientPromise ??= (async () => {
     try {
       const current = (await fetchJson("/generated/v5/current.json")) as { root?: string };
-      if (!current.root) return null;
-      const base = `/generated/v5/${current.root}/`;
+      if (!current.root) throw new Error("current.json names no index folder");
+      const base = indexBase ?? `/generated/v5/${current.root}/`; // keep the first folder for the life of the tab
       indexBase = base;
-      return new IndexClient((rel) => fetchJson(`${base}${rel}`));
+      const client = new IndexClient((rel) => fetchJson(`${base}${rel}`));
+      await client.manifest();
+      if (failedBefore) problemListener?.(null);
+      failedBefore = false;
+      return client;
     } catch {
-      return null; // index not generated
+      // Not cached: the next call (e.g. the retry button) tries again.
+      clientPromise = null;
+      failedBefore = true;
+      problemListener?.("unavailable");
+      return null;
     }
   })();
   return clientPromise;
@@ -467,7 +495,7 @@ function requestWorker<T>(method: string, fileId: string, text: string, line: nu
   const w = workspaceWorker();
   if (!w) return Promise.resolve(null);
   const id = nextRequestId++;
-  return new Promise<T | null>((resolve) => {
+  const result = new Promise<T | null>((resolve) => {
     const timer = setTimeout(() => {
       pending.delete(id);
       resolve(null);
@@ -479,6 +507,7 @@ function requestWorker<T>(method: string, fileId: string, text: string, line: nu
     const workspace = workspaceSources?.().filter(([id]) => WORKSPACE_FILE_RE.test(id));
     w.postMessage({ id, method, fileId, text, line, col, workspace, keywords: profile.keywords, host: profile.host });
   });
+  return trackActivity({ key: "activity.analyze", params: { file: fileId.replace(/^.*\//, "") } }, result);
 }
 
 // File view of a profile from the worker (plan §3.11): package files in their

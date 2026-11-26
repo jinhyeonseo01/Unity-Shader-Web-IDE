@@ -59,6 +59,7 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     symbolLoadIndicatorEl: root.querySelector<HTMLElement>("[data-svv2-symbol-load]")!,
     symbolRetryButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-symbol-retry]")!,
     toolbarStatusEl: root.querySelector<HTMLElement>("[data-svv2-status]")!,
+    activityEl: root.querySelector<HTMLElement>("[data-svv2-activity]")!,
     navBackEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-back]")!,
     navForwardEl: root.querySelector<HTMLButtonElement>("[data-svv2-nav-forward]")!,
     modeSelectEl: root.querySelector<HTMLSelectElement>("[data-svv2-mode-select]")!,

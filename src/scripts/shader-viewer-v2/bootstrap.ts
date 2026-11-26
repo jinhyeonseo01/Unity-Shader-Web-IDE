@@ -1,5 +1,6 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
-import { indexFileEntries, indexIncludeGraph, onIndexOutdated, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
+import { indexFileEntries, indexIncludeGraph, onIndexProblem, retryIndexLoad, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
+import { mountActivityView, setActivityNotice } from "./viewer/activity";
 import type { ViewerV2Manifest } from "./types";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
@@ -608,7 +609,16 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     quickStartGroups,
     initialZoomPercent: settings.initialZoomPercent,
   });
-  onIndexOutdated(() => setStatus(state, text(state, "layout.status.indexOutdated")));
+  mountActivityView(state.layout.activityEl, (key, params) => text(state, key, params));
+  onIndexProblem((problem) => {
+    if (problem === "outdated") {
+      setActivityNotice({ key: "layout.status.indexOutdated", actionKey: "activity.action.reload", action: () => window.location.reload() });
+    } else if (problem === "unavailable") {
+      setActivityNotice({ key: "activity.index.unavailable", actionKey: "activity.action.retry", error: true, action: () => void retryIndexLoad() });
+    } else {
+      setActivityNotice(null);
+    }
+  });
   setWorkspaceSourceProvider(() =>
     listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => [file.fileId, String(file.source || "")]));
   // A file's profile (plan §3.11.3): the selected keywords, and the host chosen

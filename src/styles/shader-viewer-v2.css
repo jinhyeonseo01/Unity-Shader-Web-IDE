@@ -567,6 +567,7 @@
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1960,6 +1961,68 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-page.is-active {
     display: block;
     height: 100%;
+  }
+
+  /* Activity (plan §9 R2): label + action in the toolbar, a thin indeterminate
+     bar along the toolbar's bottom edge. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-activity {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    color: var(--svv2-muted);
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-activity[hidden],
+  .shader-code-viewer-root--v2 .shader-viewer-v2-activity-bar[hidden],
+  .shader-code-viewer-root--v2 .shader-viewer-v2-activity-action[hidden] {
+    display: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-activity.is-error {
+    color: var(--svv2-loading-danger);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-activity-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: min(28rem, 36vw);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-activity-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-activity-bar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 30%;
+    background: var(--svv2-loading-accent);
+    animation: svv2-activity-slide 1.1s ease-in-out infinite;
+  }
+
+  @keyframes svv2-activity-slide {
+    from { left: -30%; }
+    to { left: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shader-code-viewer-root--v2 .shader-viewer-v2-activity-bar::before {
+      animation: none;
+      left: 0;
+      width: 100%;
+      opacity: 0.6;
+    }
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-status {

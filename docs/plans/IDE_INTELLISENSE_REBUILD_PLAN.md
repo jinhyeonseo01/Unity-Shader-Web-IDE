@@ -902,7 +902,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   5. 폴더 이름을 정규식으로 해석하는 곳을 지운다: `symbol-pages.mjs`의 `packageVersion`(이름 끝 버전을 정규식으로 뽑음), `viewer-page.ts`의 버전 표시. 둘 다 `manifest`에서 읽는다
   6. 워크스페이스 저장 키 이름공간(`VIEWER_STORAGE_VERSION_DIR`)과는 별개다. 그대로 둔다
   7. 문서: `docs/guides/UNITY_PACKAGE_UPDATE.md`(폴더 이름을 신경 쓸 필요 없음), `docs/guides/VERIFICATION_COMMANDS.md`(색인 위치), §3.4
-- 진행 (2026-11-26) — 이 커밋
+- 진행 (2026-11-26) — `0101bbd5`
   - [x] 1 생성기: `v5/.building/`에 만든 뒤 출력 digest로 `17.6.0-1d3e6756` 같은 이름으로 옮기고, `current.json`을 쓴 다음 다른 폴더를 지운다. 같은 입력으로 다시 만들어도 같은 이름이다(두 번 생성해 확인)
   - [x] 2 Node 쪽: `check-file-view`는 `currentIndexDir()`을 쓴다. 사이트 빌드는 `readIndexV5()`(`packageVersion` 추가)를 쓴다
   - [x] 3 `book/public/_headers`. `:root` 자리표시자로 `current.json`과 겹치지 않게 했다
@@ -937,6 +937,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   4. 실패 표시: 색인·소스를 받지 못하면 상태 표시줄에 오류와 "다시 시도"를 보인다
   5. v2 프리셋(`project-symbols`, `legacy-default`)과 쓰이지 않는 상수를 지운다
   - 4개 언어 문구
+- 진행 (2026-11-26) — 이 커밋
+  - [x] 1 `viewer/activity.ts`: `trackActivity(label, promise)`, 200ms 안에 끝나면 보이지 않는다
+  - [x] 2 도구줄 오른쪽에 문구, 도구줄 아래 가장자리에 2px 불확정 막대(`prefers-reduced-motion`이면 멈춘 막대). 바이트 진행률은 하지 않았다(압축 응답은 `Content-Length`가 원본 크기와 달라 믿을 수 없다)
+  - [x] 3 색인 파일 fetch(파일 색인·심볼 목록·분석 결과·소스)와 워커 분석 요청을 모두 `index-v5-bridge` 한 곳에서 등록한다. 그래서 Index·Graph 화면에도 같이 나온다
+  - [x] 4 색인을 못 받으면 "다시 시도" 버튼이 있는 오류 문구. 실패한 `getClient()`를 캐시하지 않아 다시 시도가 실제로 다시 받는다. R1의 "새 버전" 안내도 같은 자리에 "새로 고침" 버튼으로 낸다
+  - [x] 5 v2 프리셋(`project-symbols`, `legacy-default`)과 쓰이지 않는 로딩 카드 함수를 지웠다
+  - [x] 4개 언어 문구
 - 확인: 느린 네트워크(DevTools 제한)에서 표시가 나오고, 빠를 때는 깜박이지 않는다. 색인 경로를 일부러 404로 만들면 오류가 보인다
 
 #### R3. 패키지 표시 순서
