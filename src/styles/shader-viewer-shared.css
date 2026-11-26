@@ -425,6 +425,28 @@
     line-height: 1.45;
   }
 
+  /* Struct field table (full grid width). */
+  .shader-symbol-panel__fields {
+    grid-column: 1 / -1;
+    margin: 0.3rem 0 0.2rem;
+    border-collapse: collapse;
+    font-family: var(--font-mono, "IBM Plex Mono", Consolas, monospace);
+    font-size: 0.68rem;
+  }
+
+  .shader-symbol-panel__fields th,
+  .shader-symbol-panel__fields td {
+    padding: 0.15rem 0.9rem 0.15rem 0;
+    border-bottom: 1px solid var(--svv2-border, #3c3c3c);
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .shader-symbol-panel__fields th {
+    color: var(--svv2-muted, #a0a0a0);
+    font-weight: 600;
+  }
+
   /* Definition source under each definition row (full grid width). */
   .shader-symbol-panel__code {
     grid-column: 1 / -1;

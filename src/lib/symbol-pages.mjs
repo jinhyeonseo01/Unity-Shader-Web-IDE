@@ -92,6 +92,27 @@ export function definitionDocComment(lines, line) {
   return cleanCommentLines(out);
 }
 
+const STRUCT_FIELD_RE = /^\s*(?:(?:linear|nointerpolation|centroid|noperspective|sample|precise)\s+)*([A-Za-z_][\w]*(?:<[^>]*>)?)\s+([A-Za-z_]\w*)\s*(\[[^\]]*\])?\s*(?::\s*([A-Za-z_]\w*))?\s*;/;
+
+/**
+ * Field rows of a struct definition (plan §3.10 4): `type name[n] : SEMANTIC;`
+ * lines at the top level of its body. Macro lines (`UNITY_VERTEX_INPUT_INSTANCE_ID`)
+ * and `#if` lines are skipped; their fields still show in the definition code.
+ */
+export function structFields(code) {
+  const fields = [];
+  let depth = 0;
+  for (const raw of code.split("\n")) {
+    const line = raw.replace(/\/\/.*$/, "");
+    if (depth === 1 && !line.trim().startsWith("#")) {
+      const m = STRUCT_FIELD_RE.exec(line);
+      if (m && m[1] !== "return") fields.push({ type: m[1], name: m[2] + (m[3] ?? ""), semantic: m[4] ?? "" });
+    }
+    for (const ch of line) depth += ch === "{" ? 1 : ch === "}" ? -1 : 0;
+  }
+  return fields;
+}
+
 function cleanCommentLines(lines) {
   return lines
     .map((l) => l.trim())
@@ -122,7 +143,8 @@ let pagesCacheRoot = null;
  * @returns {Array<{ name: string, routePath: string, kinds: string[], packages: string[], packageVersion: string,
  *   useCount: number, usedInFiles: number,
  *   usedIn: Array<{ fileId: string, fileRoutePath: string, count: number }>,
- *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string, doc: string }> }>}
+ *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string, doc: string,
+ *     fields: Array<{ type: string, name: string, semantic: string }> }> }>}
  */
 export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
   if (pagesCache && pagesCacheRoot === generatedRoot) return pagesCache;
@@ -164,10 +186,12 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     const fileId = files[fileIndex]?.fileId;
     if (!fileId) continue;
     if (!byName.has(name)) byName.set(name, []);
+    const code = definitionCode(sourceLinesOf(fileIndex), line, kind);
     byName.get(name).push({
       kind, fileId, package: packageOfFileId(fileId), line, col, detail, fileRoutePath: toIdeFileRoutePath(fileId),
-      code: definitionCode(sourceLinesOf(fileIndex), line, kind),
+      code,
       doc: definitionDocComment(sourceLinesOf(fileIndex), line),
+      fields: kind === "struct" ? structFields(code) : [],
     });
   }
 

@@ -11,6 +11,7 @@ export type IdeSymbolDefinition = {
   fileRoutePath: string;
   code: string; // definition source (body up to 60 lines), empty when unknown
   doc: string; // doc comment directly above the definition, empty when none
+  fields: Array<{ type: string; name: string; semantic: string }>; // struct fields, empty otherwise
 };
 
 export type IdeSymbolSeo = {

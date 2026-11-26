@@ -1499,8 +1499,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - Graph 페이지의 `?file=`가 루트를 정한다(저장된 루트보다 우선)
 - [ ] 심볼 페이지 보강(§3.10 4): 정의 코드 정적 렌더링, 매크로 전개·struct 필드 표, 문서 주석 추출, 핵심 함수 설명(사람 검수)
   - [x] 정의 코드 정적 렌더링 — `34cdbbcc`. 정의마다 원문(`definitionCode`, symbol-pages.mjs): 매크로는 `\` 이어지는 줄까지, 함수·struct는 본문을 닫는 `}`까지(선언만 있으면 `;`까지), 최대 60줄(넘으면 `// ...`). 심볼 패널의 정의 줄 아래 `<pre><code>`(`data-ide-symbol-definition-code`). 크롤러와 사용자가 같은 코드를 본다. 실제 확인: `GetMainLight` 4개 정의 코드, `TRANSFORM_TEX` 매크로 2개, 패널 전체 폭. `check:site` 통과
-  - [x] 문서 주석 추출 — 이 커밋. 정의 바로 위의 `//` 줄들 또는 `/* */` 블록을 평문으로(`definitionDocComment`, symbol-pages.mjs). 구분선(`////`, `// ----`)과 빈 주석 줄은 버린다. 정의 코드 위에 `<p>`(`data-ide-symbol-definition-doc`). 실제 확인: `SafeNormalize` "Normalize that account for vectors with zero length", `UnpackNormal` Built-in 정의의 Deprecated 안내. `check:site` 통과
-  - [ ] 매크로 전개·struct 필드 표
+  - [x] 문서 주석 추출 — `03be4c60`. 정의 바로 위의 `//` 줄들 또는 `/* */` 블록을 평문으로(`definitionDocComment`, symbol-pages.mjs). 구분선(`////`, `// ----`)과 빈 주석 줄은 버린다. 정의 코드 위에 `<p>`(`data-ide-symbol-definition-doc`). 실제 확인: `SafeNormalize` "Normalize that account for vectors with zero length", `UnpackNormal` Built-in 정의의 Deprecated 안내. `check:site` 통과
+  - [x] struct 필드 표 — 이 커밋. 정의 코드 본문 최상위의 `type name[n] : SEMANTIC;` 줄(`structFields`, symbol-pages.mjs). 매크로 줄·`#if` 줄은 건너뛴다(정의 코드에는 남는다). Type·Field·Semantic 표(`data-ide-symbol-definition-fields`). struct 페이지 202개 중 200개에 필드 표. 실제 확인: `BRDFData` 10필드, 페이지 가로 넘침 없음. `check:site` 통과
+  - [ ] 매크로 전개(전처리기로 펼친 결과 표시)
   - [ ] 핵심 함수 설명(사람 검수. 초안만 자동)
 - [ ] Index 검색 결과에서 심볼 페이지로 가는 링크(점검 B5에서 옮김, 2026-11-26 결정) — 심볼 페이지 보강 뒤에 한다
   - 목적: 심볼 페이지로 들어오는 내부 링크를 늘린다. 사용자는 검색 결과에서 그 심볼의 정의·사용처 페이지로 바로 간다

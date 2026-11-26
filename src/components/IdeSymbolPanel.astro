@@ -60,6 +60,12 @@ const fileNameOf = (fileId: string) => fileId.split("/").at(-1) || fileId;
           </a>
           <span class="shader-symbol-panel__definition-path">{definition.fileId}</span>
           {definition.doc && <p class="shader-symbol-panel__doc" data-ide-symbol-definition-doc>{definition.doc}</p>}
+          {definition.fields.length > 0 && (
+            <table class="shader-symbol-panel__fields" data-ide-symbol-definition-fields>
+              <thead><tr><th scope="col">Type</th><th scope="col">Field</th><th scope="col">Semantic</th></tr></thead>
+              <tbody>{definition.fields.map((field) => <tr><td>{field.type}</td><td>{field.name}</td><td>{field.semantic}</td></tr>)}</tbody>
+            </table>
+          )}
           {definition.code && <pre class="shader-symbol-panel__code" data-ide-symbol-definition-code><code>{definition.code}</code></pre>}
         </li>
       ))}
