@@ -10,6 +10,7 @@ Unity URP/Core 셰이더 소스(HLSL, ShaderLab)를 브라우저에서 읽고 �
 | 문서 | 내용 |
 |---|---|
 | `docs/plans/IDE_INTELLISENSE_REBUILD_PLAN.md` | **재구축 계획과 진행 현황 (기준 문서)** |
+| `docs/plans/IDE_INTELLISENSE_REBUILD_LOG.md` | 재구축의 끝난 단계 기록(계획 시점 진단, 단계별 체크리스트·커밋·측정값) |
 | `docs/guides/UNITY_PACKAGE_UPDATE.md` | Unity 셰이더 패키지 갱신 절차 |
 | `docs/guides/VERIFICATION_COMMANDS.md` | 검증·빌드 명령 사용법(상황별 조합) |
 | `docs/specs/platform/SITE_COUNTER_SPEC.md` | Cloudflare Pages + D1 방문자 카운터 |

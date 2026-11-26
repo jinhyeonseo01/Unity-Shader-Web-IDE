@@ -1,6 +1,6 @@
 # 런타임 점검: 워크스페이스·Index·Graph (2026-11-25)
 
-계획 문서 §9 "점검: 워크스페이스·Index·Graph"의 결과 기록.
+재구축 기록 문서(`docs/plans/IDE_INTELLISENSE_REBUILD_LOG.md`) §9 "점검: 워크스페이스·Index·Graph"의 결과 기록.
 
 - 환경: `pnpm build` → preview(4323), `?svv2Trace=1`
 - 응답 경로 판정: 페이지에서 `Worker.prototype.postMessage`를 감싸 요청을 기록했다. `{ id, method, fileId }` 모양은 새 코어 워커(`analysis-v5-worker`)로 가는 요청이고, 나머지(`openDocument`, `getHover`, `getSemanticTokens`, `computePrecisePreprocessSnapshot` 등)는 v2 워커(`ls-worker`, `precise-analysis-worker`)로 가는 요청이다
