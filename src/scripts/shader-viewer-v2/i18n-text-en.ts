@@ -68,10 +68,10 @@ export const EN_TEXT = {
   "layout.highlightSettings.reset.button": "Reset Settings",
   "layout.highlightSettings.debug.title": "Debug",
   "layout.highlightSettings.debug.description":
-    "Internal toggles for runtime tracing and cache bypass. These settings persist separately from normal detailed-settings reset.",
+    "Developer toggle for runtime tracing. Reset Settings leaves it as it is.",
   "layout.highlightSettings.debug.runtimeTrace.title": "Runtime Trace",
   "layout.highlightSettings.debug.runtimeTrace.description":
-    "Enable high-signal runtime trace logging for the current page and both workers without reloading.",
+    "Log what the page and the analysis worker do to the browser console. No reload needed.",
   "layout.highlightSettings.debug.runtimeTrace.aria": "Toggle runtime trace",
   "layout.highlightSettings.state.on": "On",
   "layout.highlightSettings.state.off": "Off",

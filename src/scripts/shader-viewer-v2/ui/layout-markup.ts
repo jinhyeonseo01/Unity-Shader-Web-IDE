@@ -521,8 +521,10 @@ export function renderViewerV2LayoutMarkup(
         <p class="shader-viewer-v2-highlight-settings-bridge-summary" data-svv2-highlight-settings-bridge-summary>
           ${text("layout.highlightSettings.analyzer.summary.loading")}
         </p>
-        <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
-        <section class="shader-viewer-v2-highlight-settings-group shader-viewer-v2-highlight-settings-group--manual" data-svv2-highlight-settings-bridge-manual-group>
+        <!-- Hidden (plan §9 R5, 2026-11-27): the new core does not read the
+             manual extra files, so the control had no effect. -->
+        <div class="shader-viewer-v2-highlight-settings-divider" role="presentation" hidden></div>
+        <section class="shader-viewer-v2-highlight-settings-group shader-viewer-v2-highlight-settings-group--manual" data-svv2-highlight-settings-bridge-manual-group hidden>
           <div class="shader-viewer-v2-highlight-settings-group-head">
             <div class="shader-viewer-v2-highlight-settings-group-head-copy">
               <p class="shader-viewer-v2-highlight-settings-group-title">${text("layout.highlightSettings.analyzer.manual.title")}</p>

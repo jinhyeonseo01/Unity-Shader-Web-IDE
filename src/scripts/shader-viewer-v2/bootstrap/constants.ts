@@ -19,7 +19,6 @@ export const DEFAULT_INACTIVE_SEMANTIC_DIMMING = false;
 export const DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING = true;
 export const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 export const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
-export const DEFINITION_NAV_DEBUG_STORAGE_KEY = "shader-viewer-v2.debug.definitionNavigation.v1";
 export const DEFINITION_NAV_COMMAND_IDS = [
   "editor.action.revealDefinition",
   "editor.action.revealDefinitionAside",

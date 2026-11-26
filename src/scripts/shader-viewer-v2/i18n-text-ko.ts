@@ -70,10 +70,10 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.reset.button": "설정 초기화",
   "layout.highlightSettings.debug.title": "Debug",
   "layout.highlightSettings.debug.description":
-    "런타임 추적과 캐시 우회용 내부 토글입니다. 일반 상세 설정 초기화와는 별도로 유지됩니다.",
+    "개발용 런타임 추적 토글입니다. 설정 초기화를 해도 그대로 유지됩니다.",
   "layout.highlightSettings.debug.runtimeTrace.title": "Runtime Trace",
   "layout.highlightSettings.debug.runtimeTrace.description":
-    "페이지를 새로고침하지 않고 현재 페이지와 두 worker의 고신호 런타임 추적 로그를 켭니다.",
+    "페이지와 분석 worker가 하는 일을 브라우저 콘솔에 기록합니다. 새로고침하지 않아도 됩니다.",
   "layout.highlightSettings.debug.runtimeTrace.aria": "런타임 추적 토글",
   "layout.highlightSettings.state.on": "켜짐",
   "layout.highlightSettings.state.off": "꺼짐",

@@ -1610,6 +1610,8 @@
     }
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group[hidden],
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-divider[hidden],
   .shader-code-viewer-root--v2 .shader-viewer-v2-files-filters[hidden] {
     display: none;
   }
