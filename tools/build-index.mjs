@@ -25,6 +25,12 @@
 //
 //   node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs [--out <dir>] [--parse-errors]
 //
+// Default output: book/public/generated/v5/<URP version>-<digest>/, named by a
+// digest of the output itself (`publishIndex`). A URL there always serves the
+// same bytes, so the site can cache it as immutable (book/public/_headers);
+// `current.json` (revalidated) names the folder. `--out` writes to that
+// folder as is.
+//
 // `--parse-errors` lists where package analyses fail to parse (one line per
 // place of the first error); otherwise only their count is printed.
 
@@ -55,8 +61,16 @@ const inputFingerprint = isTaskWorker() ? null : indexFingerprint();
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
 const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipelines.universal").version;
-let outDir = path.join(repoRoot, "book", "public", "generated", "v5", `urp-${urpVersion}`);
-for (let i = 2; i < process.argv.length; i += 1) if (process.argv[i] === "--out") outDir = path.resolve(process.argv[++i]);
+const v5Root = path.join(repoRoot, "book", "public", "generated", "v5");
+const STAGING = ".building";
+let outDir = path.join(v5Root, STAGING);
+let defaultOutput = true;
+for (let i = 2; i < process.argv.length; i += 1) {
+  if (process.argv[i] === "--out") {
+    outDir = path.resolve(process.argv[++i]);
+    defaultOutput = false;
+  }
+}
 const listParseErrors = process.argv.includes("--parse-errors");
 
 const DIRS = PACKAGE_SOURCE_DIRS;
@@ -502,10 +516,38 @@ if (passParseErrors.size > 0) {
 }
 process.stdout.write(`[build-index] files=${fileIds.length} passUnits=${passList.length} analyzedUnits=${analyzedUnits} profiles=${profileKeywords.length + 1} profileAnalyses=${profileAnalyses} variantRows=${variantRows} symbols=${manifestFiles.reduce((n, f) => n + f.symbols, 0)} occurrences=${manifestFiles.reduce((n, f) => n + f.occurrences, 0)} xrefSymbols=${xref.size} outFiles=${fileCount(outDir)} bytes=${totalBytes(outDir)} (${Date.now() - started}ms) -> ${path.relative(repoRoot, outDir)}\n`);
 
-// The IDE reads /generated/v5/current.json to find the active index (default output only).
+// sha1 over the output's relative paths and bytes (the build is deterministic: `check:index`).
+function outputDigest(dir) {
+  const hash = crypto.createHash("sha1");
+  const walk = (abs, rel) => {
+    for (const e of fs.readdirSync(abs, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      const childRel = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(path.join(abs, e.name), childRel);
+      else hash.update(childRel).update("\0").update(fs.readFileSync(path.join(abs, e.name))).update("\0");
+    }
+  };
+  walk(dir, "");
+  return hash.digest("hex");
+}
+
+// Moves the staged output to its digest-named folder, points current.json at
+// it, then removes the other folders (one index per deployment). Until
+// current.json is written, the previous index stays the active one.
+function publishIndex() {
+  const root = `${urpVersion}-${outputDigest(outDir).slice(0, 8)}`;
+  const finalDir = path.join(v5Root, root);
+  if (fs.existsSync(finalDir)) fs.rmSync(outDir, { recursive: true, force: true }); // same bytes already there
+  else fs.renameSync(outDir, finalDir);
+  fs.writeFileSync(path.join(v5Root, "current.json"), `${JSON.stringify({ schema: 5, root })}\n`, "utf8");
+  for (const e of fs.readdirSync(v5Root, { withFileTypes: true })) {
+    if (e.isDirectory() && e.name !== root) fs.rmSync(path.join(v5Root, e.name), { recursive: true, force: true });
+  }
+  return root;
+}
+
 // The stamp records the inputs this index was built from (tools/_lib/index-build.mjs).
-const defaultOut = path.join(repoRoot, "book", "public", "generated", "v5", `urp-${urpVersion}`);
-if (path.resolve(outDir) === path.resolve(defaultOut)) {
-  fs.writeFileSync(path.join(path.dirname(defaultOut), "current.json"), `${JSON.stringify({ schema: 5, root: `urp-${urpVersion}` })}\n`, "utf8");
+if (defaultOutput) {
+  const root = publishIndex();
   writeIndexStamp(inputFingerprint);
+  process.stdout.write(`[build-index] published generated/v5/${root}\n`);
 }

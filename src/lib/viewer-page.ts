@@ -9,8 +9,8 @@ export const VIEWER_STORAGE_VERSION_DIR = "urp-17.5.0";
 export type ViewerPageContext = {
   /** Browser storage namespace (`VIEWER_STORAGE_VERSION_DIR`). */
   versionDir: string;
-  /** Index v5 output folder, e.g. `urp-17.6.0` (package version shown on pages). */
-  indexRoot: string;
+  /** URP package version of the index (manifest), e.g. `17.6.0`. */
+  packageVersion: string;
   defaultFileId: string | null;
 };
 
@@ -26,7 +26,7 @@ export function resolveViewerPageContext(): ViewerPageContext {
   const first = files.find((file) => typeof file.fileId === "string" && hasIdeFileRoute(file.fileId));
   cached = {
     versionDir: VIEWER_STORAGE_VERSION_DIR,
-    indexRoot: index.root,
+    packageVersion: index.packageVersion,
     defaultFileId: typeof first?.fileId === "string" ? first.fileId : null,
   };
   return cached;

@@ -209,7 +209,8 @@ tools/
 ### 3.4 Index v5 데이터 모델
 
 ```text
-viewer-v5/<packageVersion>/
+generated/v5/current.json             { schema:5, root }  # 현재 색인 폴더 이름. 항상 재검증(R1)
+generated/v5/<URP 버전>-<출력 digest 8자>/   # 예: 17.6.0-1d3e6756. 내용이 같으면 이름도 같다. immutable 캐시
   manifest.json      { schema:5, packages[], files[{fileId, path, hash, language, lineCount}],
                        includeGraph[{from, to, line}],
                        keywordGroups[], profiles[{bit, id, keywordSelection}], chunks{} }
@@ -223,6 +224,7 @@ viewer-v5/<packageVersion>/
   search/<chunk>.json                 # 이름 prefix → symbolId (workspace symbol, 완성용)
 ```
 
+- 폴더 이름은 주소일 뿐이다. 버전은 `manifest.json`의 `packages`에서 읽는다(R1, 2026-11-26).
 - 런타임은 열린 파일의 `units/*.json`을 바로 쓰지 않고 analysis-core로 **다시 분석**한다(같은 코드라 결과가 같다). `units`는 열리지 않은 파일의 hover, 정의, 참조 응답에 쓴다.
 - 결과가 프로파일에 의존하는 파일은 기본 프로파일로 생성하고, 다른 프로파일은 런타임에서 계산한다.
 
@@ -900,6 +902,14 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   5. 폴더 이름을 정규식으로 해석하는 곳을 지운다: `symbol-pages.mjs`의 `packageVersion`(이름 끝 버전을 정규식으로 뽑음), `viewer-page.ts`의 버전 표시. 둘 다 `manifest`에서 읽는다
   6. 워크스페이스 저장 키 이름공간(`VIEWER_STORAGE_VERSION_DIR`)과는 별개다. 그대로 둔다
   7. 문서: `docs/guides/UNITY_PACKAGE_UPDATE.md`(폴더 이름을 신경 쓸 필요 없음), `docs/guides/VERIFICATION_COMMANDS.md`(색인 위치), §3.4
+- 진행 (2026-11-26) — 이 커밋
+  - [x] 1 생성기: `v5/.building/`에 만든 뒤 출력 digest로 `17.6.0-1d3e6756` 같은 이름으로 옮기고, `current.json`을 쓴 다음 다른 폴더를 지운다. 같은 입력으로 다시 만들어도 같은 이름이다(두 번 생성해 확인)
+  - [x] 2 Node 쪽: `check-file-view`는 `currentIndexDir()`을 쓴다. 사이트 빌드는 `readIndexV5()`(`packageVersion` 추가)를 쓴다
+  - [x] 3 `book/public/_headers`. `:root` 자리표시자로 `current.json`과 겹치지 않게 했다
+  - [x] 4 워커는 `current.json`을 읽지 않고 메인이 보낸 `init`의 폴더를 쓴다. 메인·워커 어느 쪽이든 색인 파일이 404이면 상태 표시줄에 새로 고침 안내(`layout.status.indexOutdated`)를 낸다. 눈에 띄는 알림·버튼은 R2의 상태 영역에서 한다
+  - [x] 5 `symbol-pages`·`viewer-page`·`/ide/files/`는 버전을 manifest에서 읽는다
+  - [x] 7 §3.4 갱신
+  - [ ] 배포본 응답 헤더 확인(사람 작업: 배포 뒤)
 - 이후 확장: 여러 Unity 버전을 함께 지원하기로 하면(§8 3) `current.json`에 root를 여러 개 적는 형식으로 넓힌다. 지금은 하지 않는다
 - 확인
   - 배포 전: Cloudflare Pages 기본 헤더를 배포본 응답에서 실제로 확인한다(지금 가정은 매 요청 재검증 + ETag)

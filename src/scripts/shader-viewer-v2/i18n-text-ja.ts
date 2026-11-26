@@ -3,6 +3,7 @@ import type { ViewerV2TextKey } from "./i18n-types";
 
 export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
+  "layout.status.indexOutdated": "サイトの新しいバージョンが公開されました。ソースファイルを引き続き表示するにはページを再読み込みしてください。",
   "hover.macroOff": "現在のプロファイルでは無効(この位置では未定義)。",
   "hover.droppedArg": "現在のプロファイルではコンパイルされません: この引数は `{macro}` の展開結果に残りません(有効な定義: `{location}`)。",
   "hover.droppedArgPlain": "現在のプロファイルではコンパイルされません: この引数は `{macro}` の展開結果に残りません。",

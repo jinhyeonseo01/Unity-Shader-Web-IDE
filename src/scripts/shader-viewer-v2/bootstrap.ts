@@ -1,5 +1,5 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
-import { indexFileEntries, indexIncludeGraph, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
+import { indexFileEntries, indexIncludeGraph, onIndexOutdated, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
 import type { ViewerV2Manifest } from "./types";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
@@ -608,6 +608,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     quickStartGroups,
     initialZoomPercent: settings.initialZoomPercent,
   });
+  onIndexOutdated(() => setStatus(state, text(state, "layout.status.indexOutdated")));
   setWorkspaceSourceProvider(() =>
     listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => [file.fileId, String(file.source || "")]));
   // A file's profile (plan §3.11.3): the selected keywords, and the host chosen

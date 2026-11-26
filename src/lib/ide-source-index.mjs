@@ -154,7 +154,7 @@ export function getShaderSourceIndex() {
     );
 
   sourceIndexCache = {
-    indexRoot: context.indexRoot,
+    packageVersion: context.packageVersion,
     files: entries,
     totalLineCount: entries.reduce((sum, entry) => sum + entry.lineCount, 0),
     totalSymbolCount: entries.reduce((sum, entry) => sum + entry.symbolCount, 0),

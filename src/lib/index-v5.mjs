@@ -8,7 +8,9 @@ import path from "node:path";
 export const DEFAULT_GENERATED_ROOT = path.join(process.cwd(), "book", "public", "generated");
 
 /**
- * @returns {{ root: string, dir: string, manifest: any, readJson: (rel: string) => any,
+ * `packageVersion`: the URP package version from the manifest (e.g. "17.6.0"). The
+ * folder name (`root`) is only an address; nothing parses it.
+ * @returns {{ root: string, dir: string, manifest: any, packageVersion: string, readJson: (rel: string) => any,
  *   sourcePath: (key: string) => string } | null} null when the index is not generated
  */
 export function readIndexV5(generatedRoot = DEFAULT_GENERATED_ROOT) {
@@ -17,10 +19,12 @@ export function readIndexV5(generatedRoot = DEFAULT_GENERATED_ROOT) {
     const current = JSON.parse(fs.readFileSync(path.join(v5Root, "current.json"), "utf8"));
     const dir = path.join(v5Root, current.root);
     const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"));
+    const manifest = readJson("manifest.json");
     return {
       root: current.root,
       dir,
-      manifest: readJson("manifest.json"),
+      manifest,
+      packageVersion: manifest.packages?.find((p) => p.name === "com.unity.render-pipelines.universal")?.version ?? "",
       readJson,
       sourcePath: (key) => path.join(dir, "sources", `${key}.txt`),
     };

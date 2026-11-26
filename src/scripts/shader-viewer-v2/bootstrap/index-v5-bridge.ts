@@ -20,13 +20,33 @@ const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
 
 let clientPromise: Promise<IndexClient | null> | null = null;
 
-async function fetchJson(url: string): Promise<unknown> {
+let indexBase: string | null = null;
+
+// Files under an index folder never change (the folder is named by a digest
+// of its contents, tools/build-index.mjs), so a 404 there means a newer
+// deployment removed the folder this tab started with. Reported once.
+let outdatedListener: (() => void) | null = null;
+let outdatedReported = false;
+export function onIndexOutdated(listener: () => void): void {
+  outdatedListener = listener;
+}
+function reportIndexOutdated(): void {
+  if (outdatedReported) return;
+  outdatedReported = true;
+  outdatedListener?.();
+}
+
+async function fetchIndexFile(url: string): Promise<Response> {
   const response = await fetch(url);
+  if (response.status === 404 && indexBase && url.startsWith(indexBase)) reportIndexOutdated();
+  return response;
+}
+
+async function fetchJson(url: string): Promise<unknown> {
+  const response = await fetchIndexFile(url);
   if (!response.ok) throw new Error(`index v5: ${response.status} ${url}`);
   return response.json();
 }
-
-let indexBase: string | null = null;
 
 function getClient(): Promise<IndexClient | null> {
   clientPromise ??= (async () => {
@@ -309,7 +329,7 @@ export async function indexSourceText(fileId: string): Promise<string | null> {
   const manifest = await client.manifest();
   const entry = manifest.files.find((f) => f.fileId === fileId);
   if (!entry) return null;
-  const response = await fetch(`${indexBase}sources/${entry.key}.txt`);
+  const response = await fetchIndexFile(`${indexBase}sources/${entry.key}.txt`);
   return response.ok ? response.text() : null;
 }
 
@@ -411,8 +431,15 @@ const pending = new Map<number, (value: unknown) => void>();
 function workspaceWorker(): Worker | null {
   if (worker) return worker;
   try {
-    worker = new Worker(new URL("../worker/analysis-v5-worker.ts", import.meta.url), { type: "module" });
-    worker.addEventListener("message", (event: MessageEvent<{ id: number; ok: boolean; result?: unknown }>) => {
+    const created = new Worker(new URL("../worker/analysis-v5-worker.ts", import.meta.url), { type: "module" });
+    worker = created;
+    // The worker reads the same index folder as this thread (current.json is read once).
+    void getClient().then(() => created.postMessage({ type: "init", base: indexBase }));
+    created.addEventListener("message", (event: MessageEvent<{ id: number; ok: boolean; result?: unknown } | { type: "index-outdated" }>) => {
+      if ("type" in event.data) {
+        reportIndexOutdated();
+        return;
+      }
       const resolve = pending.get(event.data.id);
       pending.delete(event.data.id);
       resolve?.(event.data.ok ? event.data.result : null);

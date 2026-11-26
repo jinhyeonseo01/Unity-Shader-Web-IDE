@@ -209,6 +209,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.analyzer.manual.itemDescription": "수동으로 추가된 분석기 보조 파일입니다.",
   "layout.highlightSettings.analyzer.reset": "브리지 초기화",
   "layout.status.ready": "준비됨.",
+  "layout.status.indexOutdated": "사이트의 새 버전이 배포되었습니다. 소스 파일을 계속 보려면 페이지를 새로 고치세요.",
   "layout.symbols.loading": "심볼 로딩 중... 인텔리센스 제한됨",
   "layout.symbols.title": "프로젝트 심볼",
   "layout.symbols.summary.loading": "프로젝트 심볼을 백그라운드에서 불러오는 중입니다...",

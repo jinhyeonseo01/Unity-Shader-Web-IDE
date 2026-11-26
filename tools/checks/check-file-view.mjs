@@ -29,6 +29,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isTaskWorker, runTasksInWorkers, serveTasks } from "../_lib/parallel-tasks.mjs";
+import { currentIndexDir } from "../_lib/index-build.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
@@ -44,8 +45,8 @@ const arg = (name) => {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : null;
 };
-const v5 = path.join(repoRoot, "book", "public", "generated", "v5");
-const indexDir = arg("--index") ?? path.join(v5, JSON.parse(fs.readFileSync(path.join(v5, "current.json"), "utf8")).root);
+const indexDir = arg("--index") ?? currentIndexDir();
+if (!indexDir) throw new Error("no index under book/public/generated/v5 (run node tools/ensure-index.mjs)");
 const filter = arg("--filter");
 const keywords = (arg("--keywords") ?? "").split(",").filter(Boolean).sort();
 const checkProfiles = process.argv.includes("--profiles");

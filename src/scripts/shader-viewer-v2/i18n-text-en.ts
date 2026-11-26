@@ -208,6 +208,7 @@ export const EN_TEXT = {
   "layout.highlightSettings.analyzer.manual.itemDescription": "Manual analyzer supplement file.",
   "layout.highlightSettings.analyzer.reset": "Reset Bridge",
   "layout.status.ready": "Ready.",
+  "layout.status.indexOutdated": "A newer version of the site was deployed. Reload the page to keep reading source files.",
   "layout.symbols.loading": "Loading symbols... IntelliSense limited",
   "layout.symbols.title": "Project Symbols",
   "layout.symbols.summary.loading": "Project symbols are loading in background...",

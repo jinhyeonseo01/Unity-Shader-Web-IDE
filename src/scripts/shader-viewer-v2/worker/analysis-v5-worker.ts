@@ -41,13 +41,24 @@ type Request = {
   host?: AnalysisHost | null;
 };
 
-let basePromise: Promise<string | null> | null = null;
-const base = () => {
-  basePromise ??= fetch("/generated/v5/current.json")
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j: { root?: string } | null) => (j?.root ? `/generated/v5/${j.root}/` : null))
-    .catch(() => null);
-  return basePromise;
+// The index folder comes from the main thread ("init"), which read
+// current.json once: both sides use the same index for the life of the tab.
+let resolveBase: (base: string | null) => void = () => undefined;
+const basePromise = new Promise<string | null>((resolve) => {
+  resolveBase = resolve;
+});
+const base = () => basePromise;
+
+// Index files never change under a folder; a 404 means a newer deployment
+// removed this tab's folder. The main thread shows a reload notice.
+let outdatedReported = false;
+const fetchIndex = async (url: string): Promise<Response> => {
+  const response = await fetch(url);
+  if (response.status === 404 && !outdatedReported) {
+    outdatedReported = true;
+    self.postMessage({ type: "index-outdated" });
+  }
+  return response;
 };
 
 // Package files listed in the v5 manifest; null until loaded (or when it fails).
@@ -55,7 +66,7 @@ let packageFiles: Set<string> | null = null;
 let packageFilesPromise: Promise<void> | null = null;
 const loadPackageFiles = () => {
   packageFilesPromise ??= base()
-    .then((root) => (root ? fetch(`${root}manifest.json`) : null))
+    .then((root) => (root ? fetchIndex(`${root}manifest.json`) : null))
     .then((r) => (r?.ok ? r.json() : null))
     .then((m: { files?: Array<{ fileId: string }> } | null) => {
       if (m?.files) packageFiles = new Set(m.files.map((f) => f.fileId));
@@ -73,7 +84,7 @@ const declarationPositions = new Map<string, { line: number; col: number }>();
 let declarationsPromise: Promise<void> | null = null;
 const loadDeclarations = () => {
   declarationsPromise ??= base()
-    .then((root) => (root ? fetch(`${root}macro-declarations.json`) : null))
+    .then((root) => (root ? fetchIndex(`${root}macro-declarations.json`) : null))
     .then((r) => (r?.ok ? r.json() : null))
     .then((json: MacroDeclarationsJson | null) => {
       if (!json) return;
@@ -97,7 +108,7 @@ const analyzer = new WorkspaceAnalyzer({
     if (fileId.startsWith("virtual:")) return null; // workspace files arrive through setDocument
     const root = await base();
     if (!root) return null;
-    const response = await fetch(`${root}sources/${unitKey(fileId)}.txt`);
+    const response = await fetchIndex(`${root}sources/${unitKey(fileId)}.txt`);
     return response.ok ? response.text() : null;
   },
 });
@@ -234,7 +245,7 @@ const contextCache = new Map<string, Promise<PackageContext | null>>();
 function unitContextOf(fileId: string): Promise<PackageContext | null> {
   if (!contextCache.has(fileId)) {
     contextCache.set(fileId, base()
-      .then((root) => (root ? fetch(`${root}units/${unitKey(fileId)}.json`) : null))
+      .then((root) => (root ? fetchIndex(`${root}units/${unitKey(fileId)}.json`) : null))
       .then((r) => (r?.ok ? r.json() : null))
       .then((u: { context?: PackageContext } | null) => u?.context ?? null)
       .catch(() => null));
@@ -478,7 +489,11 @@ async function handle(req: Request): Promise<unknown> {
   return null;
 }
 
-self.addEventListener("message", (event: MessageEvent<Request>) => {
+self.addEventListener("message", (event: MessageEvent<Request | { type: "init"; base: string | null }>) => {
+  if ("type" in event.data) {
+    resolveBase(event.data.base);
+    return;
+  }
   const req = event.data;
   if (req.workspace) syncWorkspace(req.workspace, req.fileId);
   handle(req)

@@ -3,6 +3,7 @@ import type { ViewerV2TextKey } from "./i18n-types";
 
 export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
+  "layout.status.indexOutdated": "网站已部署新版本。请刷新页面以继续查看源文件。",
   "hover.macroOff": "在当前配置中关闭(此处未定义)。",
   "hover.droppedArg": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中(生效的定义: `{location}`)。",
   "hover.droppedArgPlain": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中。",

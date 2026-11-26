@@ -36,7 +36,7 @@ function readSymbolIndex(generatedRoot) {
   const xrefChunks = fs.existsSync(xrefDir)
     ? fs.readdirSync(xrefDir).filter((f) => f.endsWith(".json")).sort().map((f) => index.readJson(`xref/${f}`))
     : [];
-  return { root: index.root, manifest: index.manifest, search: index.readJson("search.json"), xrefChunks, sourcePath: index.sourcePath };
+  return { root: index.root, packageVersion: index.packageVersion, manifest: index.manifest, search: index.readJson("search.json"), xrefChunks, sourcePath: index.sourcePath };
 }
 
 const CODE_LINE_LIMIT = 60;
@@ -168,7 +168,7 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT, { expan
 function collectSymbolPages(generatedRoot) {
   const index = readSymbolIndex(generatedRoot);
   if (!index) return []; // index not generated
-  const packageVersion = /-(\d+\.\d+)(?:\.\d+)?$/.exec(index.root)?.[1] ?? "";
+  const packageVersion = /^(\d+\.\d+)/.exec(index.packageVersion)?.[1] ?? "";
   const editorVersion = /^(\d+\.\d+)/.exec(index.manifest.editorVersion ?? "")?.[1] ?? "";
   const files = index.manifest.files ?? [];
 
