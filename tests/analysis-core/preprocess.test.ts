@@ -5,6 +5,7 @@ import { lex } from "../../src/analysis-core/lexer/lexer";
 import { evaluateExpression } from "../../src/analysis-core/preprocess/expr-eval";
 import { preprocess, type PreprocessResult } from "../../src/analysis-core/preprocess/preprocessor";
 import { createIncludeResolver } from "../../src/analysis-core/preprocess/include-resolver";
+import { bindMacros } from "../../src/analysis-core/bind/binder";
 
 function run(files: Record<string, string>, root: string, predefined: Record<string, string> = {}): PreprocessResult {
   const sources = new Map(Object.entries(files).map(([id, text]) => [id, new SourceFile(id, text)]));
@@ -146,6 +147,42 @@ test("macro definitions and uses are recorded with locations", () => {
   const r = run({ "u.hlsl": "#define K 1\n#ifdef K\nK\n#endif\n" }, "u.hlsl");
   assert.equal(r.macroDefinitions.length, 1);
   assert.deepEqual(r.macroUses.map((u) => [u.name, u.inDirective, !!u.definition]), [["K", true, true], ["K", false, true]]);
+});
+
+// Names in a replacement list are linked whether or not the body is expanded
+// (D3D11.hlsl:122 `SAMPLE_TEXTURE2D` -> `PLATFORM_SAMPLE_TEXTURE2D`: URP's
+// Core.hlsl redefines `SAMPLE_TEXTURE2D`, so that body is never expanded in a
+// URP pass). An expansion still decides the link of a body it reaches.
+test("macro names in #define bodies are linked, expanded or not", () => {
+  const text = [
+    "#define PLATFORM_SAMPLE(t, s, uv) t.Sample(s, uv)", // 1
+    "#define SAMPLE(t, s, uv) PLATFORM_SAMPLE(t, s, uv)", // 2: never expanded (redefined below)
+    "#undef SAMPLE",
+    "#define SAMPLE(t, s, uv) PLATFORM_SAMPLE(t, s, uv * 2)", // 4
+    "#define USE_LATER(x) LATER(x) ## _suffix #x", // 5: LATER is defined on line 6
+    "#define LATER(x) (x)", // 6
+    "#define A 1", // 7
+    "#define B A", // 8: expanded below after A is redefined
+    "#undef A",
+    "#define A 2", // 10
+    "float4 f() { return SAMPLE(tex, smp, 0) + B; }",
+  ].join("\n");
+  const r = run({ "u.hlsl": text }, "u.hlsl");
+  const file = new SourceFile("u.hlsl", text);
+  const macros = bindMacros(r);
+  const at = (o: { location: { start: number } }) => file.positionOf(o.location.start);
+  const rows = macros.occurrences
+    .filter((o) => o.role === "use")
+    .map((o) => `${at(o).line}:${at(o).col} ${o.symbolId && file.positionOf(macros.symbols.get(o.symbolId)!.location.start).line}`)
+    .sort();
+  assert.deepEqual(rows, [
+    "11:21 4", // the SAMPLE call: the definition on line 4
+    "11:43 8", // the B use
+    "2:26 1", // a body never expanded: linked when its #define was read
+    "4:26 1",
+    "5:22 6", // a macro defined later in the unit (`_suffix` after `##` is not linked)
+    "8:11 10", // expanded after A was redefined: the expansion's link (line 10), not line 7
+  ].sort());
 });
 
 test("built-in CGIncludes resolve through <BUILTIN> and are expanded (plan §3.13.4 PA5)", () => {

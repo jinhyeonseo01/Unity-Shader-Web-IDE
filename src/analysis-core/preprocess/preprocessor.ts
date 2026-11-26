@@ -39,6 +39,13 @@ export type MacroDefinition = {
 
 export type MacroUse = { name: string; location: Location; definition: MacroDefinition | null; inDirective: boolean };
 
+// A macro name in another macro's replacement list, read when the #define is
+// processed (`definition`: the macro defined at that point, or null). Uses
+// recorded while expanding (`macroUses`) say what the name became in this
+// unit; these cover the bodies that are never expanded (or only after a
+// redefinition), so a body's names are linked either way.
+export type MacroBodyUse = { name: string; location: Location; definition: MacroDefinition | null };
+
 export type IncludeRecord = {
   fromFileId: string;
   line: number;
@@ -81,6 +88,7 @@ export type PreprocessResult = {
   includes: IncludeRecord[];
   macroDefinitions: MacroDefinition[];
   macroUses: MacroUse[];
+  macroBodyUses: MacroBodyUse[];
   pragmas: PragmaRecord[];
   droppedArgs: DroppedArg[];
   diagnostics: PPDiagnostic[];
@@ -151,6 +159,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     includes: [],
     macroDefinitions: [],
     macroUses: [],
+    macroBodyUses: [],
     pragmas: [],
     droppedArgs: [],
     diagnostics: [],
@@ -707,8 +716,25 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       location: { fileId: ctx.file.fileId, start: nameToken.start, end: nameToken.end },
       predefined: false,
     };
+    recordBodyUses(definition);
     macros.set(definition.name, definition);
     result.macroDefinitions.push(definition);
+  }
+
+  // Identifiers of a replacement list that can name a macro: not a parameter,
+  // not an operand of `#` or `##` (those are never expanded).
+  function recordBodyUses(definition: MacroDefinition): void {
+    const { body, params } = definition;
+    for (let i = 0; i < body.length; i += 1) {
+      const t = body[i];
+      if (t.kind !== "identifier" || params?.includes(t.text) || (definition.variadic && t.text === "__VA_ARGS__")) continue;
+      if (body[i - 1]?.text === "#" || body[i - 1]?.text === "##" || body[i + 1]?.text === "##") continue;
+      result.macroBodyUses.push({
+        name: t.text,
+        location: { fileId: t.fileId, start: t.start, end: t.end },
+        definition: macros.get(t.text) ?? null,
+      });
+    }
   }
 
   function includeFile(ctx: Context, hash: Token, args: Token[], line: number, withPragmas: boolean): void {

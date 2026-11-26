@@ -534,8 +534,10 @@ export function bindMacros(result: PreprocessResult, declarations?: MacroDeclara
     }
     return id;
   };
+  const firstDefinition = new Map<string, MacroDefinition>();
+  for (const def of result.macroDefinitions) if (!def.predefined && !firstDefinition.has(def.name)) firstDefinition.set(def.name, def);
   const definedInUnit = (name: string): string | null => {
-    const def = result.macroDefinitions.find((d) => d.name === name && !d.predefined);
+    const def = firstDefinition.get(name);
     return def ? register(def) : null;
   };
 
@@ -555,6 +557,24 @@ export function bindMacros(result: PreprocessResult, declarations?: MacroDeclara
       const id = keywordOf.get(use.name) ?? definedInUnit(use.name) ?? external(use.name);
       occurrences.push({ location: use.location, symbolId: id, role: id ? "off" : role });
     }
+  }
+
+  // Names in replacement lists not reached by an expansion above (expansions
+  // win: they say what the name became in this unit). Linked to the macro
+  // defined at the #define, else to one defined later in the unit; other
+  // identifiers (parameters of other macros, functions, fields) get no row.
+  for (const use of result.macroBodyUses) {
+    const key = `${use.location.fileId}:${use.location.start}`;
+    if (seen.has(key)) continue;
+    const def = use.definition;
+    const id = def && !def.predefined
+      ? register(def)
+      : def
+        ? keywordOf.get(use.name) ?? external(use.name, "keyword") ?? register(def)
+        : definedInUnit(use.name);
+    if (!id) continue;
+    seen.add(key);
+    occurrences.push({ location: use.location, symbolId: id, role: "use" });
   }
   return { symbols, occurrences };
 }

@@ -84,15 +84,51 @@ export function runBuildIndex({ out = null, quiet = false } = {}) {
   return (result.stdout ?? "").trim();
 }
 
+const LOCK_PATH = path.join(repoRoot, ".cache", "index-v5-build.lock");
+const LOCK_STALE_MS = 15 * 60_000; // a lock left behind by a killed build
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+/**
+ * Runs `fn` holding the build lock (a directory: creating one is atomic).
+ * Processes that need the index at the same time (`node --test` runs test
+ * files in parallel) wait instead of writing the same output together.
+ */
+function withBuildLock(fn) {
+  fs.mkdirSync(path.dirname(LOCK_PATH), { recursive: true });
+  for (;;) {
+    try {
+      fs.mkdirSync(LOCK_PATH);
+      break;
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      const age = Date.now() - (fs.statSync(LOCK_PATH, { throwIfNoEntry: false })?.mtimeMs ?? Date.now());
+      if (age > LOCK_STALE_MS) fs.rmSync(LOCK_PATH, { recursive: true, force: true });
+      else sleep(500);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    fs.rmSync(LOCK_PATH, { recursive: true, force: true });
+  }
+}
+
 /** Builds the default index unless it is current; returns its directory. */
 export function ensureIndex({ force = false, quiet = false } = {}) {
-  const fingerprint = indexFingerprint();
   const log = (line) => (quiet ? process.stderr : process.stdout).write(`[ensure-index] ${line}\n`);
+  const fingerprint = indexFingerprint();
   if (!force && isIndexCurrent(fingerprint)) {
     log(`up to date (${fingerprint.slice(0, 12)}), skipping build-index`);
-  } else {
+    return currentIndexDir();
+  }
+  withBuildLock(() => {
+    // Another process may have built it while this one waited for the lock.
+    if (!force && isIndexCurrent(fingerprint)) {
+      log("built by another process meanwhile, skipping build-index");
+      return;
+    }
     log("index missing or inputs changed, running build-index");
     runBuildIndex({ quiet });
-  }
+  });
   return currentIndexDir();
 }

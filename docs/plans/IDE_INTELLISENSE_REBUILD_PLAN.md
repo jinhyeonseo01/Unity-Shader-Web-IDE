@@ -1562,8 +1562,25 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - `pnpm astro`가 보여주는 안내(`show-manual-build-commands`)를 현재 명령(`pnpm build`, `pnpm verify`, `pnpm deploy:pages`)으로 고쳤다
   - `buildSymbolPages`의 JSDoc 반환 타입에 `description`이 빠져 있어 `astro check`가 페이지 두 곳의 타입 변환을 오류로 냈다. 타입에 넣었다
   - 쓰이지 않던 `tools/_lib/cli-args.mjs`, `date-format.mjs`와 다시 내보내기만 하던 `tools/_lib/seo-route-policy.mjs`를 지웠다(SEO 검사는 `src/lib/seo-route-policy.mjs`를 바로 읽는다)
-- [x] 검증·빌드 명령 사용법 문서 — 이 커밋. `docs/guides/VERIFICATION_COMMANDS.md`: 명령별 무게(무거움·중간·가벼움)와 잡는 문제, 고친 곳별 평소 검증 조합, 빌드·배포 순서, 증상별 버그 분석 조합, `TASK_THREADS`·`TASK_TIMING`. 예시 명령(`--filter`, `--keywords` 음성 검사, `check:oracle`)은 실제로 돌려 확인했다. README의 오래된 검증 목록은 이 문서 링크로 바꿨다. `check-file-view.mjs` 주석의 "worker threads"를 "child processes"로 고쳤다
+- [x] 검증·빌드 명령 사용법 문서 — `0c0a4164`. `docs/guides/VERIFICATION_COMMANDS.md`: 명령별 무게(무거움·중간·가벼움)와 잡는 문제, 고친 곳별 평소 검증 조합, 빌드·배포 순서, 증상별 버그 분석 조합, `TASK_THREADS`·`TASK_TIMING`. 예시 명령(`--filter`, `--keywords` 음성 검사, `check:oracle`)은 실제로 돌려 확인했다. README의 오래된 검증 목록은 이 문서 링크로 바꿨다. `check-file-view.mjs` 주석의 "worker threads"를 "child processes"로 고쳤다
 - 결과: `pnpm verify` 전체 약 3.6분(색인 재생성 36.7초, `test:core` 0.9초, `check:index` 36.0초, `check:file-view --profiles` 77.8초, `check:runtime` 3.7초, `build` 40.1초, `check:site` 19.4초). 색인이 현재면 약 3분. 이전 약 17분. 검증 범위 밖의 검사(`check:host-bridge`, `check:keywords`, `check:core-preprocess`, `check:oracle`, `check:perf-core`, `review:sample`)도 `"type": "module"` 뒤 그대로 통과(각 1~14초)
+
+### 버그: `#define` 본문 속 매크로 이름이 연결되지 않음 (2026-11-26, 사용자 보고)
+
+- [x] 본문 속 매크로 이름을 전개 여부와 상관없이 연결 — 이 커밋
+  - 증상: `D3D11.hlsl:122` `SAMPLE_TEXTURE2D` 본문의 `PLATFORM_SAMPLE_TEXTURE2D`(105행 정의)가 함수 색(노랑)으로 보였다. 정의 이동·참조도 되지 않았다. 바로 아래 123행 `..._LOD`는 매크로 색이었다
+  - 원인: 전처리기가 본문 속 이름을 그 본문이 전개될 때만 기록했다(`recordMacroUse`). URP `Core.hlsl:194`가 `SAMPLE_TEXTURE2D`·`_BIAS`·`_GRAD`를 `#undef` 후 다시 정의하므로, URP 패스에서는 D3D11 쪽 본문이 한 번도 전개되지 않는다. 기록이 없으니 Monaco 기본 토큰(식별자 + `(` = 함수)이 보였다. 활성 `#define` 본문의 매크로 이름 1,071곳 가운데 822곳(77%)이 연결되지 않았다(d3d가 아닌 플랫폼 API 헤더는 거의 전부)
+  - 수정
+    - `defineMacro`가 본문 식별자(매개변수, `#`·`##` 피연산자 제외)를 그 시점의 정의와 함께 `macroBodyUses`로 기록한다
+    - 바인더는 전개 기록을 먼저 쓴다(그 unit에서 실제로 된 것). 기록이 없는 위치만 정의 시점 정의 → unit 안의 나중 정의 순으로 채운다(역할 `use`). 다른 파일의 선언표로는 연결하지 않는다(`.x` 스위즐이 남의 매크로 `x`에 붙는 오연결 방지)
+    - `definedInUnit`의 정의 목록 선형 탐색을 이름별 Map으로 바꿨다
+  - 기존 결과 보존(이전 색인과 비교): 기존 매크로 행은 위치·심볼·역할이 모두 그대로다. 17개는 프로파일 마스크만 넓어졌다(그 본문을 전개하는 키워드 프로파일에만 있던 행이 모든 프로파일에 생김). 일반 occurrence는 520개 파일 모두 심볼 id 기준으로 같다. 매크로 행 742개 추가, 색인 25,965,851 → 25,993,831바이트
+  - 남은 133곳은 그 분석 문맥에 정의가 없는 이름이다. 단독 분석 파일이 쓰는 매크로를 include하는 쪽이 정의하는 경우(예: `SampleUVMapping.hlsl`의 `SAMPLE_TEXTURE2D`, PA6과 같은 문맥 부족)와 계산 스크립트의 오탐(`.x`)이다
+  - 심볼 페이지 2,865 → 2,954(다른 매크로 본문에서만 쓰이던 매크로 89개, 없어진 페이지 0)
+  - 속도: `check:perf-core` Lit 첫 분석 p50 189~206 → 187~190ms, 편집 후 재분석 63~65 → 62~66ms(차이 없음). 본문 훑기는 Lit unit에서 0.6ms
+  - 테스트: 전개되지 않는 본문, 나중에 정의되는 매크로, 재정의 뒤 전개는 전개 쪽 연결. 이전 분석기에서는 새 연결 두 줄이 없어 실패하고, 재정의 행은 둘 다 통과한다(기존 동작 유지 확인)
+  - 함께 고침: 색인이 낡았을 때 `test:core`의 두 테스트 파일이 동시에 `build-index`를 돌려 같은 출력에 썼다(테스트 파일 실패). `ensureIndex`가 잠금(`.cache/index-v5-build.lock`, 15분 넘으면 버림)을 잡고, 기다린 쪽은 다시 확인해 건너뛴다. 낡은 stamp로 재현해 한쪽만 생성하는 것을 확인했다
+  - 검사: `pnpm verify` 통과(172.9초). `test:core` 72개, `check:index` 결정성(25,993,831바이트), `check:file-view --profiles` 6,721건 불일치 0(기본 토큰 92,836 → 93,496), `check:runtime`, `build`, `check:site`(sitemap 3,564 URL)
 
 ### 점검: 워크스페이스·Index·Graph가 새 분석 기반으로 동작하는지 (2026-11-25 추가)
 
