@@ -174,7 +174,7 @@ function toPosition(services: UnitServices, loc: Location) {
     // A macro declaration site in a file the unit did not load.
     const site = declarationPositions.get(`${loc.fileId}:${loc.start}`);
     if (site) return { fileId: loc.fileId, line: site.line, col: site.col, length: Math.max(1, loc.end - loc.start) };
-    // Files outside the unit (link-only include targets) open at their top.
+    // Include targets the unit did not load open at their top.
     return loc.start === 0 && loc.end === 0 ? { fileId: loc.fileId, line: 1, col: 1, length: 1 } : null;
   }
   const start = file.positionOf(loc.start);

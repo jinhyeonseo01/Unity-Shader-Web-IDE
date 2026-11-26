@@ -930,7 +930,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 
 ### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA6 완료
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
-- 남은 순서: PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5·PA6 다시 측정. NC 다음, Phase 7보다 먼저 한다
+- 순서(완료): PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5 내장 `.cginc` 펼치기·CGPROGRAM 자동 include → PA6 다시 측정·생성기 실패 처리. 파싱 오류가 있는 분석 429개 → 42개(모두 단독 분석 문맥 부족), 패스 unit 0
 
 ### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일 페이지 완료, 새 경로·301·`?file=` 제거·sitemap 분할·심볼 페이지 보강·Index 결과의 심볼 페이지 링크·배포 빌드에서 색인 생성 빼기 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
@@ -1453,6 +1453,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 확인: `FallbackShader.shader`에 일부러 구문 오류를 넣으면 `build:index`가 종료 코드 1과 위치를 낸다(확인 후 되돌림). 실제 패키지로는 통과
   - 검사: `build:index` 종료 코드 0(경고: 단독 분석 42개·37곳), 색인 바이트 그대로(22,450,096), `check:index` 결정성, `check:runtime`, `astro check` 0 errors
 
+- [x] PA 마무리 점검: 내장 include 설명을 고친다(`docs/guides/UNITY_PACKAGE_UPDATE.md`의 `<BUILTIN>` 절, 워커 주석). 연결 전용 개념은 전처리기에서 지웠고(PA5) 색인의 `link-only` 문맥만 남는다. 합성 파일 `<unity>/CGProgramPrologue.hlsl`은 기존 `<unity>/DynamicBranchKeywords.hlsl`처럼 따로 다루는 곳이 없다
+
 ### Phase 7. 검색 노출
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
 - [x] 심볼 페이지 데이터(`src/lib/symbol-pages.mjs`의 `buildSymbolPages`) — `dac16ab8`. v5 출력(search 행·manifest·xref)만 읽어 이름당 한 페이지: 정의마다 시그니처·파일·줄·파일 페이지 경로, 사용 횟수·사용 파일 수. thin 페이지 제외(함수·struct·매크로만, include guard 제외, 사용처 1개 이상). 현재 2,201개(함수 1,115·매크로 941·struct 149), 62ms. 배포 파일 2,622 + 2,201 ≈ 4,800으로 Cloudflare 한도(20,000) 안
@@ -1572,7 +1574,7 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
   - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, Index 결과의 심볼 페이지 링크(B5에서 옮김), sitemap 분할, 배포 빌드에서 색인 생성 빼기가 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. D1이 남았다(B5는 Phase 7로 옮김)
 - 다음 순서
-  1. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 패키지 분석의 파싱 오류(`build:index --parse-errors`)를 줄인다
+  1. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 완료(2026-11-26). 파싱 오류가 있는 분석 429개 → 42개, 패스 unit 오류는 생성기가 실패로 처리
   2. Phase 7 남은 항목
   3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
 - ST 착수 메모
