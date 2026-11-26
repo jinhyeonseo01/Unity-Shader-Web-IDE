@@ -1,6 +1,7 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
 import { indexFileEntries, indexIncludeGraph, onIndexProblem, retryIndexLoad, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
 import { mountActivityView, setActivityNotice } from "./viewer/activity";
+import { bindFilesSearchShortcut } from "./ui/files-panel";
 import type { ViewerV2Manifest } from "./types";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderV2Languages } from "./language/monaco-languages";
@@ -610,6 +611,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     initialZoomPercent: settings.initialZoomPercent,
   });
   mountActivityView(state.layout.activityEl, (key, params) => text(state, key, params));
+  bindFilesSearchShortcut(state.layout.filesSearchInputEl);
   onIndexProblem((problem) => {
     if (problem === "outdated") {
       setActivityNotice({ key: "layout.status.indexOutdated", actionKey: "activity.action.reload", action: () => window.location.reload() });

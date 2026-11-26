@@ -52,6 +52,7 @@ export type ViewerV2Layout = {
   filesSearchInputEl: HTMLInputElement;
   filesListEl: HTMLElement;
   filesEmptyEl: HTMLElement;
+  filesFiltersEl: HTMLElement;
   outlineListEl: HTMLElement;
   symbolLoadIndicatorEl: HTMLElement;
   symbolRetryButtonEl: HTMLButtonElement;

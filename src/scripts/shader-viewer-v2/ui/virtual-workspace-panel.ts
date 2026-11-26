@@ -60,7 +60,7 @@ type TreeRow =
     depth: number;
   };
 
-type TreeGlyphKind = "folder-closed" | "folder-open" | "folder-root" | "file";
+export type TreeGlyphKind = "folder-closed" | "folder-open" | "folder-root" | "file";
 type TreeIconNode = Parameters<typeof createLucideIcon>[0];
 
 const TREE_GLYPH_ICONS: Record<TreeGlyphKind, TreeIconNode> = {
@@ -109,7 +109,7 @@ function createTreeGlyph(kind: TreeGlyphKind): HTMLElement {
   return wrap;
 }
 
-function buildTreeItemContent(
+export function buildTreeItemContent(
   labelText: string,
   iconKind: TreeGlyphKind,
   metaText: string,
@@ -133,7 +133,7 @@ function buildTreeItemContent(
   return content;
 }
 
-function createTreeTwistyGlyph(direction: "right" | "down"): SVGSVGElement {
+export function createTreeTwistyGlyph(direction: "right" | "down"): SVGSVGElement {
   return createLucideIcon(TREE_TWISTY_ICONS[direction], "shader-viewer-v2-tree-twisty-icon");
 }
 

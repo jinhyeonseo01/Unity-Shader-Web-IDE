@@ -653,6 +653,8 @@ export function createWorkbenchPagesSurfaceController(
     const resolvedActiveFileId = deps.session.isGraphPageActive()
       ? (resolveGraphRootDatasetFileId() || state.graphSelectedFileId || activeFileId)
       : activeFileId;
+    // Package filters belong to the code view's package tree only.
+    state.layout.filesFiltersEl.hidden = deps.session.isDocsPageActive() || deps.session.isEditWorkspacePageActive();
     if (deps.session.isDocsPageActive()) {
       state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
       state.layout.filesListEl.classList.add("shader-viewer-v2-list--docs-sitemap");
@@ -680,7 +682,7 @@ export function createWorkbenchPagesSurfaceController(
     }
 
     state.layout.filesListEl.classList.remove("shader-viewer-v2-list--docs-sitemap");
-    state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
+    state.layout.filesListEl.classList.add("shader-viewer-v2-list--workspace-tree");
     state.layout.filesListEl.oncontextmenu = null;
     deps.workspace.updateWorkspaceSelectionBadge();
     renderFilesPanel({
@@ -689,8 +691,10 @@ export function createWorkbenchPagesSurfaceController(
       activeFileId: resolvedActiveFileId,
       listEl: state.layout.filesListEl,
       emptyEl: state.layout.filesEmptyEl,
+      filtersEl: state.layout.filesFiltersEl,
+      resultCountText: (count) => deps.text(state, "files.results.count", { count }),
+      filterLabels: { packages: deps.text(state, "files.filter.packages"), types: deps.text(state, "files.filter.types") },
       quickStart: {
-        title: deps.text(state, "quickstart.files.title"),
         label: deps.text(state, "quickstart.tab.label"),
         active: isQuickStartTabId(state.workbenchState.activeTabFileId),
         onSelect: () => {

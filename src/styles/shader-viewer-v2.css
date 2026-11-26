@@ -1518,6 +1518,79 @@
     box-shadow: none;
   }
 
+  /* Rows: head, search, filters (hidden outside the code view), list, empty note. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files {
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files > [data-svv2-files-filters] { grid-row: 3; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files > [data-svv2-files-list] { grid-row: 4; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files > [data-svv2-files-empty] { grid-row: 5; }
+
+  /* Package file panel (plan §9 R4): filter chips and search results. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--svv2-border);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filters[hidden] {
+    display: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-chip {
+    padding: 0.08rem 0.45rem;
+    border: 1px solid var(--svv2-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--svv2-muted);
+    font: inherit;
+    font-size: 0.68rem;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-chip:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-chip:focus-visible {
+    color: var(--svv2-text);
+    border-color: #5a5a5a;
+    outline: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-chip.is-on {
+    border-color: #2f6fb3;
+    background: rgba(55, 148, 255, 0.16);
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-result-count {
+    margin: 0.1rem 0.5rem 0.3rem;
+    color: var(--svv2-muted);
+    font-size: 0.68rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files-result-path {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--svv2-muted);
+    font-size: 0.66rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-label mark {
+    background: rgba(234, 179, 8, 0.28);
+    color: inherit;
+    border-radius: 2px;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-tree-row {
     position: relative;
     display: grid;

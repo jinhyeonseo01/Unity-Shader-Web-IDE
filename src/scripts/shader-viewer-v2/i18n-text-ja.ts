@@ -4,6 +4,9 @@ import type { ViewerV2TextKey } from "./i18n-types";
 export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
   "layout.status.indexOutdated": "サイトの新しいバージョンが公開されました。ソースファイルを引き続き表示するにはページを再読み込みしてください。",
+  "files.results.count": "{count} 件のファイル",
+  "files.filter.packages": "パッケージ",
+  "files.filter.types": "ファイルの種類",
   "activity.index.manifest": "ファイル索引を読み込み中…",
   "activity.index.search": "シンボル一覧を読み込み中…",
   "activity.index.unit": "解析結果を読み込み中…",
@@ -182,7 +185,7 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
     "最近の履歴を削除しました。新しい履歴が保存されるまでは、最後に開いていたタブや画面状態は復元されません。",
   "status.highlightSettings.reset.completed": "詳細設定を既定値に戻しました。",
   "status.highlightSettings.reset.failed": "詳細設定の初期化に失敗しました · {reason}",
-  "layout.files.subtitle.generated": "生成ソース",
+  "layout.files.subtitle.generated": "Unity パッケージのソース",
   "files.mode.graph.exportDisabledTitle": "グラフページではエクスポートを利用できません",
   "files.mode.workspace.embedTitle": "圧縮したワークスペース スナップショットの iframe 埋め込みをコピー",
   "files.mode.workspace.embedDisabledTitle": "埋め込みをコピーするにはワークスペースファイルを作成または開いてください",

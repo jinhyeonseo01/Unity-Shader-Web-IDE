@@ -55,6 +55,7 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     filesSearchInputEl: root.querySelector<HTMLInputElement>("[data-svv2-files-search]")!,
     filesListEl: root.querySelector<HTMLElement>("[data-svv2-files-list]")!,
     filesEmptyEl: root.querySelector<HTMLElement>("[data-svv2-files-empty]")!,
+    filesFiltersEl: root.querySelector<HTMLElement>("[data-svv2-files-filters]")!,
     outlineListEl: root.querySelector<HTMLElement>("[data-svv2-outline-list]")!,
     symbolLoadIndicatorEl: root.querySelector<HTMLElement>("[data-svv2-symbol-load]")!,
     symbolRetryButtonEl: root.querySelector<HTMLButtonElement>("[data-svv2-symbol-retry]")!,

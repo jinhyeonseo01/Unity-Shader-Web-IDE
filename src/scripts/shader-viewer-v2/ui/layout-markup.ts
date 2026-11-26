@@ -128,6 +128,7 @@ export function renderViewerV2LayoutMarkup(
             autocomplete="off"
           />
         </div>
+        <div class="shader-viewer-v2-files-filters" data-svv2-files-filters hidden></div>
         <div class="shader-viewer-v2-list" data-svv2-files-list></div>
         <p class="shader-viewer-v2-empty" data-svv2-files-empty hidden>${text("layout.files.empty.generated")}</p>
       </aside>

@@ -21,7 +21,7 @@ export const EN_TEXT = {
 
   "layout.featureNav.aria": "Feature pages",
   "layout.files.title": "Files",
-  "layout.files.subtitle.generated": "Generated Source",
+  "layout.files.subtitle.generated": "Unity package sources",
   "layout.files.selection.default": "2 selected",
   "layout.files.toggle.aria": "Toggle files panel",
   "layout.files.search.generated": "Search files (.shader / .hlsl / .compute)",
@@ -209,6 +209,9 @@ export const EN_TEXT = {
   "layout.highlightSettings.analyzer.reset": "Reset Bridge",
   "layout.status.ready": "Ready.",
   "layout.status.indexOutdated": "A newer version of the site was deployed. Reload the page to keep reading source files.",
+  "files.results.count": "{count} files",
+  "files.filter.packages": "Packages",
+  "files.filter.types": "File types",
   "activity.index.manifest": "Loading the file index…",
   "activity.index.search": "Loading the symbol list…",
   "activity.index.unit": "Loading analysis results…",
