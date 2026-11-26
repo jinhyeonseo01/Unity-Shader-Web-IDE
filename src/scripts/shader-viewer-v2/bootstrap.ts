@@ -438,7 +438,7 @@ function applyPanelCollapseState(state: RuntimeState): void {
     : (state.uiState.filesCollapsed ? "right" : "left");
   const outlineDirection = isMobilePanelLayout
     ? (state.uiState.outlineCollapsed ? "down" : "up")
-    : (state.uiState.outlineCollapsed ? "left" : "right");
+    : (state.uiState.outlineCollapsed ? "right" : "left");
   state.layout.shellEl.classList.toggle("is-files-collapsed", state.uiState.filesCollapsed);
   state.layout.shellEl.classList.toggle("is-outline-collapsed", state.uiState.outlineCollapsed);
   setPanelToggleIcon(state.layout.filesToggleIconEl, filesDirection);

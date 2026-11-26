@@ -52,6 +52,7 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "workbench.docs.description": "Markdown で表示される IDE ヘルプドキュメントを読みます。",
   "layout.files.title": "ファイル",
   "layout.outline.title": "アウトライン",
+  "layout.outline.subtitle": "このファイルのシンボル",
   "layout.toolbar.back": "戻る",
   "layout.toolbar.forward": "進む",
   "layout.toolbar.export": "エクスポート",

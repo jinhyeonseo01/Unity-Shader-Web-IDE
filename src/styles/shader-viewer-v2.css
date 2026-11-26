@@ -340,7 +340,8 @@
     min-width: 0;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-files .shader-viewer-v2-panel-head {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files .shader-viewer-v2-panel-head,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-outline .shader-viewer-v2-panel-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -351,11 +352,13 @@
     column-gap: 0.38rem;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-files .shader-viewer-v2-panel-head-left {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files .shader-viewer-v2-panel-head-left,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-outline .shader-viewer-v2-panel-head-left {
     grid-area: left;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-files .shader-viewer-v2-panel-head-right {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-files .shader-viewer-v2-panel-head-right,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-outline .shader-viewer-v2-panel-head-right {
     grid-area: right;
     align-self: start;
     justify-self: end;
@@ -3983,7 +3986,8 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed .shader-viewer-v2-files .shader-viewer-v2-panel-title,
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed .shader-viewer-v2-files .shader-viewer-v2-panel-subtitle,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed .shader-viewer-v2-outline .shader-viewer-v2-panel-title {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed .shader-viewer-v2-outline .shader-viewer-v2-panel-title,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed .shader-viewer-v2-outline .shader-viewer-v2-panel-subtitle {
     display: none;
   }
 

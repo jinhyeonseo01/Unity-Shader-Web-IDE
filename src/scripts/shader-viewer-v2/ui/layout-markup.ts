@@ -146,20 +146,26 @@ export function renderViewerV2LayoutMarkup(
         <p class="shader-viewer-v2-empty" data-svv2-files-empty hidden>${text("layout.files.empty.generated")}</p>
       </aside>
       <aside class="shader-viewer-v2-panel shader-viewer-v2-outline" data-svv2-outline-panel>
+        <!-- Same head as the Files panel: title + subtitle on the left, toggle on the right. -->
         <div class="shader-viewer-v2-panel-head">
-          <span class="shader-viewer-v2-panel-title">${text("layout.outline.title")}</span>
-          <button
-            type="button"
-            class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
-            data-svv2-outline-toggle
-            aria-label="${text("layout.outline.toggle.aria")}"
-          >
-            <span
-              class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
-              data-svv2-icon-outline-toggle
-              aria-hidden="true"
-            ></span>
-          </button>
+          <div class="shader-viewer-v2-panel-head-left">
+            <span class="shader-viewer-v2-panel-title">${text("layout.outline.title")}</span>
+            <span class="shader-viewer-v2-panel-subtitle">${text("layout.outline.subtitle")}</span>
+          </div>
+          <div class="shader-viewer-v2-panel-head-right">
+            <button
+              type="button"
+              class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
+              data-svv2-outline-toggle
+              aria-label="${text("layout.outline.toggle.aria")}"
+            >
+              <span
+                class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
+                data-svv2-icon-outline-toggle
+                aria-hidden="true"
+              ></span>
+            </button>
+          </div>
         </div>
         <div class="shader-viewer-v2-list" data-svv2-outline-list></div>
       </aside>

@@ -82,7 +82,7 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-files-filter]", ListFilter as IconNode],
     ["[data-svv2-icon-highlight-settings-close]", X as IconNode],
     ["[data-svv2-icon-files-toggle]", ChevronLeft as IconNode],
-    ["[data-svv2-icon-outline-toggle]", ChevronRight as IconNode],
+    ["[data-svv2-icon-outline-toggle]", ChevronLeft as IconNode],
   ];
   for (const [selector, icon] of iconHosts) {
     const host = root.querySelector<HTMLElement>(selector);

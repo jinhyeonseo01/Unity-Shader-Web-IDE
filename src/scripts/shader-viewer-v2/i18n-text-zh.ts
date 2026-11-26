@@ -52,6 +52,7 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "workbench.docs.description": "阅读以 Markdown 渲染的 IDE 帮助文档。",
   "layout.files.title": "文件",
   "layout.outline.title": "大纲",
+  "layout.outline.subtitle": "当前文件的符号",
   "layout.toolbar.back": "后退",
   "layout.toolbar.forward": "前进",
   "layout.toolbar.export": "导出",

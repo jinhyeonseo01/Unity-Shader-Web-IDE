@@ -29,6 +29,7 @@ export const EN_TEXT = {
   "layout.files.search.generated": "Search files (.shader / .hlsl / .compute)",
   "layout.files.empty.generated": "No files matched.",
   "layout.outline.title": "Outline",
+  "layout.outline.subtitle": "Symbols in this file",
   "layout.outline.toggle.aria": "Toggle outline panel",
   "layout.toolbar.back": "Back",
   "layout.toolbar.back.title": "Navigate back (Alt+Left)",
