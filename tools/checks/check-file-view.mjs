@@ -19,7 +19,7 @@
 // It includes the default-profile check, so run either this or the plain one.
 //
 // Files are checked per analysis group (one pass unit, or one standalone
-// file) on worker threads (`tools/_lib/parallel-tasks.mjs`, `TASK_THREADS`);
+// file) in child processes (`tools/_lib/parallel-tasks.mjs`, `TASK_THREADS`);
 // groups are independent and the results are joined in group order.
 //
 // Reads the built index (default: book/public/generated/v5/<current root>);

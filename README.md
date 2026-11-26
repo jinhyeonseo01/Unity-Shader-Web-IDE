@@ -11,6 +11,7 @@ Unity URP/Core 셰이더 소스(HLSL, ShaderLab)를 브라우저에서 읽고 �
 |---|---|
 | `docs/plans/IDE_INTELLISENSE_REBUILD_PLAN.md` | **재구축 계획과 진행 현황 (기준 문서)** |
 | `docs/guides/UNITY_PACKAGE_UPDATE.md` | Unity 셰이더 패키지 갱신 절차 |
+| `docs/guides/VERIFICATION_COMMANDS.md` | 검증·빌드 명령 사용법(상황별 조합) |
 | `docs/specs/platform/SITE_COUNTER_SPEC.md` | Cloudflare Pages + D1 방문자 카운터 |
 | `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md` | include 그래프 화면(재구축 Phase 6에서 갱신 예정) |
 
@@ -31,22 +32,12 @@ Unity URP/Core 셰이더 소스(HLSL, ShaderLab)를 브라우저에서 읽고 �
 
 ```bash
 pnpm dev        # http://localhost:4321/
-pnpm build      # 정적 빌드 (셰이더 인덱스 생성 포함)
+pnpm build      # 정적 빌드 (셰이더 인덱스는 입력이 바뀌었을 때만 다시 생성)
 pnpm preview    # dist/ 미리보기
+pnpm verify     # 전체 검증 (약 3분)
 ```
 
-검증:
-
-```bash
-pnpm check                  # 타입 검사
-pnpm test:core              # 새 분석 코어 단위·골든 테스트
-pnpm check:oracle           # Unity 전처리 결과와 활성 줄 대조
-pnpm check:core-preprocess  # 패키지 전체 전처리·파싱·해석 통계
-pnpm check:host-bridge      # 헤더를 호스트 Pass 문맥에서 해석한 결과
-pnpm check:index            # Index v5 결정성·중복·파일 수 검사
-pnpm check:runtime          # 기존 v2 런타임 검사
-pnpm check:site             # 타입·SEO·레이아웃·Cloudflare 한도 검사 (build 후)
-```
+상황별 검증 조합(평소 검증, 빌드, 버그 분석)과 명령별 시간은 `docs/guides/VERIFICATION_COMMANDS.md`에 있습니다.
 
 ## 분석 구조 (재구축 진행 중)
 

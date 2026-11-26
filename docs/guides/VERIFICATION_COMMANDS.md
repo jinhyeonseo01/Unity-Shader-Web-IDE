@@ -1,0 +1,134 @@
+---
+title: 검증·빌드 명령 사용법
+status: active
+updated: 2026-11-26
+---
+
+# 검증·빌드 명령 사용법
+
+어떤 상황에서 어떤 명령을 어떤 순서로 돌리는지 정리한다. 시간은 i7-14700KF(28 스레드)에서 잰 값이다(2026-11-26, `pnpm verify` 실측). 무거운 검사는 CPU 코어에 나눠 돌기 때문에 코어 수가 적으면 더 오래 걸린다.
+
+## 1. 먼저 알아둘 것
+
+- **색인(Index v5)은 입력이 바뀔 때만 다시 만든다.** 입력은 `Packages/`, `src/analysis-core/`, `src/lib/package-source-files.mjs`, `tools/build-index.mjs`, 그리고 생성기가 불러오는 `tools/_lib` 파일 4개다(`INDEX_INPUTS`, `tools/_lib/index-build.mjs`). 다시 만들 때는 약 36초가 걸린다.
+  - `pnpm build`, `pnpm dev`, `pnpm test:core`, `pnpm check:index`는 색인이 낡았으면 알아서 먼저 만든다.
+  - `pnpm check:file-view`는 이미 만들어진 색인을 읽기만 한다. 분석기를 고쳤다면 `node tools/ensure-index.mjs`나 `pnpm test:core`를 먼저 돌린다.
+- **빌드가 필요한 검사가 있다.** `check:site`(SEO·레이아웃·Cloudflare 한도)는 `dist/`를 검사하므로 `pnpm build` 뒤에 돌린다.
+- **포함 관계.** `check:file-view --profiles`에는 기본 `check:file-view`가 들어 있고, `check:site`에는 `pnpm check`(astro check)가 들어 있다. 둘을 같이 돌릴 필요는 없다.
+- **`pnpm deploy:pages`는 실제로 배포한다.** 검증 목적으로 돌리지 않는다.
+
+## 2. 명령 목록
+
+### 무거움 (30초 이상)
+
+| 명령 | 시간 | 무엇을 잡나 |
+|---|---|---|
+| `pnpm check:file-view --profiles` | 77초 | 패키지 파일 519개의 색·어둡게 표시가 색인과 실시간 분석에서 같은지 확인한다. 키워드 프로파일 6,721개도 함께 본다 |
+| `pnpm check:index` | 34초 | 새로 만든 색인과 현재 색인이 바이트 단위로 같은지(결정성) 본다. 파일 수, 중복 심볼 id, 색인만으로 답하는 골든 조회도 검사한다 |
+| `pnpm build` | 31초 | 사이트 정적 빌드다. 색인이 낡았으면 36초가 더 걸린다 |
+| `pnpm build:index` | 36초 | 색인을 무조건 다시 만든다. `--parse-errors`를 주면 파싱이 실패한 위치를 모두 보여 준다 |
+
+### 중간 (5~20초)
+
+| 명령 | 시간 | 무엇을 잡나 |
+|---|---|---|
+| `pnpm check:site` | 19초 | 타입 검사(astro check), SEO(sitemap·canonical·noindex·페이지 누락), IDE 레이아웃, Cloudflare Pages 파일 수 한도. 빌드한 뒤에 돌린다 |
+| `pnpm check` | 12초 | astro check(타입)만 |
+| `pnpm check:host-bridge` | 14초 | 헤더를 혼자 해석할 때와 호스트 Pass 안에서 해석할 때의 미해석 비율을 비교한다 |
+| `pnpm check:core-preprocess` | 13초 | 패키지 전체를 전처리·파싱하고 진단 통계를 낸다 |
+| `pnpm check:file-view` | 7초 | `--profiles`에서 키워드 프로파일을 뺀 기본 검사 |
+| `pnpm check:keywords` | 7초 | 키워드 목록·프리셋이 패키지에 실제로 선언된 키워드와 맞는지 본다 |
+
+### 가벼움 (5초 미만)
+
+| 명령 | 시간 | 무엇을 잡나 |
+|---|---|---|
+| `pnpm check:runtime` | 4초 | 뷰어 런타임 fixture 4개: 모델 수명, 최근 기록, 워크스페이스 템플릿, v1 런타임 잔재 |
+| `pnpm check:perf-core` | 3초 | 분석 코어 성능 표본(첫 분석, 편집 후 재분석, 정의·hover 조회) |
+| `pnpm check:oracle` | 2초 | 활성·비활성 줄 판단을 Unity 전처리 정답 데이터와 대조한다 |
+| `pnpm test:core` | 1초 | 분석 코어 단위·골든 테스트 71개. 색인이 낡았으면 처음에 36초가 붙는다 |
+| `pnpm review:sample` | 1초 | 사람이 검수할 정의·hover 표본표를 만든다. `docs/reviews/`에 파일이 생긴다 |
+| `pnpm check:cf-pages-limits` | 1초 | `dist/` 파일 수·크기를 Cloudflare Pages 한도와 비교한다 |
+| `pnpm check:ide-layout` | 1초 미만 | IDE 화면 레이아웃 구조 |
+| `node tools/ensure-index.mjs` | 1초 미만 | 입력 지문만 확인한다. 색인이 낡았으면 다시 만든다(36초). `--force`를 주면 무조건 만든다 |
+
+## 3. 평소 검증 (작업 중, 커밋 전)
+
+고친 곳에 맞춰 가벼운 것부터 돌린다. 앞 단계가 실패하면 거기서 멈추고 고친다.
+
+| 고친 곳 | 돌릴 명령 | 시간 |
+|---|---|---|
+| 분석 코어(`src/analysis-core/`) | `pnpm test:core` → `pnpm check:file-view` | 약 45초(색인 재생성 포함) |
+| 전처리·키워드·`#if` 처리 | 위 명령 + `pnpm check:oracle` + `pnpm check:file-view --profiles` | 약 2분 |
+| 생성기(`tools/build-index.mjs`) | `pnpm test:core` → `pnpm check:index` | 약 1.2분 |
+| 뷰어·IDE 스크립트(`src/scripts/`) | `pnpm check:runtime` → `pnpm check` | 약 16초 |
+| 페이지·레이아웃·SEO(`src/pages/`, `src/components/`, `src/lib/`) | `pnpm build` → `pnpm check:site` | 약 50초 |
+| 검사 도구만(`tools/checks/`) | 고친 검사 자체 | 그 검사의 시간 |
+| 문서만 | 없음 | — |
+
+**전체 검증(`pnpm verify`, 약 3분).** 한 단계를 끝냈을 때, 여러 곳을 고쳤을 때, 브랜치를 마무리하거나 배포하기 전에 돌린다. 겹치는 일 없이 이 순서로 돌고 단계마다 시간을 찍는다.
+
+```powershell
+pnpm verify
+```
+
+1. `ensure-index`(낡았으면 생성, 36초)
+2. `test:core`
+3. `check:index`
+4. `check:file-view --profiles`
+5. `check:runtime`
+6. `build`
+7. `check:site`
+
+`verify`에 들어 있지 않은 `check:oracle`, `check:core-preprocess`, `check:host-bridge`, `check:keywords`, `check:perf-core`는 해당 영역을 고쳤을 때만 돌린다(§5).
+
+## 4. 빌드
+
+| 상황 | 명령 |
+|---|---|
+| 개발 서버 | `pnpm dev` (색인이 낡았으면 먼저 만든다) |
+| 사이트 빌드 | `pnpm build` (Node 버전 확인 → 색인 확인 → `dist/` 비우기 → astro build) |
+| 빌드 결과 미리 보기 | `pnpm preview` |
+| 배포 전 | `pnpm verify` 통과 확인 |
+| 배포 | `pnpm deploy:pages` (로컬에서 다시 빌드한 뒤 `wrangler pages deploy dist`. 사람이 직접 실행한다) |
+| 색인을 처음부터 다시 만들기 | `node tools/ensure-index.mjs --force` (또는 `pnpm build:index`) |
+| Unity 패키지 갱신 뒤 | `docs/guides/UNITY_PACKAGE_UPDATE.md` §3.6 |
+
+- Node 버전은 `package.json`의 `engines.node`를 따르고, 기본 버전은 `.nvmrc`에 고정되어 있다. 범위를 벗어나면 `dev`·`build`·`preview`·`check`가 시작 전에 멈춘다.
+- Cloudflare 쪽 빌드에서는 색인을 만들지 않는다. 배포하는 `dist/`는 항상 로컬에서 빌드한 것이다.
+- `pnpm astro`는 Astro CLI가 아니라 이 명령 안내를 보여 준다. Astro CLI를 직접 쓰려면 `pnpm exec astro <명령>`을 쓴다.
+
+## 5. 버그 분석
+
+먼저 증상에 맞는 검사를 **좁혀서** 돌리고, 원인을 찾아 고친 뒤 §3의 평소 검증으로 넓힌다.
+
+| 증상 | 명령 |
+|---|---|
+| 패키지 파일의 색·어둡게 표시가 틀리다 | `pnpm check:file-view --filter <경로 일부>` → 키워드를 켰을 때만 틀리면 `pnpm check:file-view --profiles --filter <경로 일부>` |
+| 비활성 영역(`#if`)이 틀리다 | `pnpm check:oracle` (Unity 정답과 줄 단위로 비교하고, 가장 많이 틀린 파일을 보여 준다) → `pnpm check:core-preprocess` |
+| 정의 이동·hover·참조가 틀리다 | 해당 테스트만: `node --import ./tools/_lib/ts-register.mjs --test --test-name-pattern="<이름>" tests/analysis-core/<파일>.test.ts` → 헤더 문맥 문제면 `pnpm check:host-bridge` → 표본 검수 `pnpm review:sample` |
+| 이름이 해석되지 않는다(미해석) | `pnpm check:host-bridge` → `pnpm build:index --parse-errors` (파싱 실패 위치) |
+| 색인 내용이 이상하다·빌드마다 다르다 | `pnpm check:index` → 따로 출력해서 비교: `pnpm build:index --out <임시 폴더>` |
+| 색인이 낡은 것 같다 | `node tools/ensure-index.mjs --force` |
+| 키워드 목록·프리셋이 틀리다 | `pnpm check:keywords` |
+| 뷰어 동작(탭, 최근 기록, 템플릿)이 틀리다 | `pnpm check:runtime` |
+| 페이지가 없다·SEO 오류 | `pnpm build` → `pnpm check:seo-indexability` |
+| 배포 파일 수 초과 | `pnpm build` → `pnpm check:cf-pages-limits:all` (모든 항목을 보여 준다) |
+| 분석이 느리다 | `pnpm check:perf-core`. 병렬 검사의 작업별 시간은 `TASK_TIMING=1`로 본다(아래) |
+
+### 병렬 실행 조정
+
+`build-index`와 `check:file-view`는 작업을 자식 프로세스에 나눈다(`tools/_lib/parallel-tasks.mjs`).
+
+| 환경 변수 | 뜻 |
+|---|---|
+| `TASK_THREADS=<n>` | 자식 프로세스 수(기본: 코어 수 − 2, 최대 16). 메모리가 부족하거나 다른 작업과 같이 돌릴 때 줄인다 |
+| `TASK_TIMING=1` | 전체 시간, 작업 시간 합, 가장 느린 작업들을 출력한다 |
+
+```powershell
+$env:TASK_TIMING = "1"; pnpm check:file-view; Remove-Item Env:TASK_TIMING
+```
+
+### 검사가 실제로 실패할 수 있는지 확인
+
+검사를 고쳤다면 일부러 틀린 입력을 넣어 실패하는지 본다. 예: `pnpm check:file-view --keywords _SHADOWS_SOFT`는 실시간 분석 쪽만 그 키워드로 분석하므로, 그 키워드가 영향을 주는 파일에서 불일치가 나야 한다(실패가 정상이다).
