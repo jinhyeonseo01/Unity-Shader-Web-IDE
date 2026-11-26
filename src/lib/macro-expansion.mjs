@@ -4,27 +4,14 @@
 // (`standaloneSegments`, d3d fragment, no keywords). The result shows what a
 // use of the macro turns into once the macros in its body are expanded too.
 
-import fs from "node:fs";
-import path from "node:path";
 import { SourceFile } from "../analysis-core/text/source-file.ts";
-import { createIncludeResolver, PACKAGE_SOURCE_DIRS } from "../analysis-core/preprocess/include-resolver.ts";
 import { preprocess } from "../analysis-core/preprocess/preprocessor.ts";
-import { standaloneSegments, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } from "../analysis-core/unit/unity-pass-unit.ts";
+import { standaloneDefines, standaloneSegments } from "../analysis-core/unit/unity-pass-unit.ts";
+import { createPackageSourceFiles } from "./package-source-files.mjs";
 
 const SYNTHETIC_ID = "<symbol-page>/macro-expansion.hlsl";
 const EXPANSION_CHAR_LIMIT = 1200;
-const repoRoot = path.resolve("."); // builds run from the repo root
-
-const files = new Map();
-function load(fileId) {
-  if (files.has(fileId)) return files.get(fileId);
-  const alias = Object.keys(PACKAGE_SOURCE_DIRS).find((a) => fileId.startsWith(`${a}/`));
-  const abs = alias ? path.join(repoRoot, PACKAGE_SOURCE_DIRS[alias], fileId.slice(alias.length + 1)) : "";
-  const file = alias && fs.existsSync(abs) ? new SourceFile(fileId, fs.readFileSync(abs, "utf8")) : null;
-  files.set(fileId, file);
-  return file;
-}
-const resolveInclude = createIncludeResolver({ exists: (id) => load(id) !== null });
+const { load, resolveInclude } = createPackageSourceFiles(); // builds run from the repo root
 
 const NO_SPACE_BEFORE = new Set([",", ";", ")", "]", ".", "##"]);
 const NO_SPACE_AFTER = new Set(["(", "[", ".", "!", "~", "##"]);
@@ -60,7 +47,7 @@ export function expandMacrosOfFile(fileId, names) {
   if (!file || names.length === 0) return new Map();
   const base = preprocess({
     segments: standaloneSegments(file),
-    predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45" },
+    predefined: standaloneDefines(),
     resolveInclude,
     loadFile: load,
   });
@@ -71,7 +58,7 @@ export function expandMacrosOfFile(fileId, names) {
   const synthetic = new SourceFile(SYNTHETIC_ID, invoked.map(invocationOf).join("\n") + "\n");
   const result = preprocess({
     segments: [...standaloneSegments(file), { file: synthetic }],
-    predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45" },
+    predefined: standaloneDefines(),
     resolveInclude,
     loadFile: load,
   });

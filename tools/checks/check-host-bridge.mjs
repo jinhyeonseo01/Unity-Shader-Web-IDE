@@ -11,25 +11,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
-const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
+const { PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
-const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
+const { preprocessUnityPass, standaloneDefines } = await core("unit/unity-pass-unit.ts");
 const { buildHostIndex, defaultHost } = await core("unit/host-bridge.ts");
 const { parseHlsl } = await core("hlsl/parser.ts");
 const { bindUnit } = await core("bind/binder.ts");
 
-const DIRS = PACKAGE_SOURCE_DIRS;
-const cache = new Map();
-const load = (id) => {
-  if (cache.has(id)) return cache.get(id);
-  const alias = Object.keys(DIRS).find((a) => id.startsWith(`${a}/`));
-  const abs = alias ? path.join(repoRoot, DIRS[alias], id.slice(alias.length + 1)) : "";
-  const file = alias && fs.existsSync(abs) ? new SourceFile(id, fs.readFileSync(abs, "utf8")) : null;
-  cache.set(id, file);
-  return file;
-};
-const resolveInclude = createIncludeResolver({ exists: (id) => load(id) !== null });
+const { createPackageSourceFiles } = await import(pathToFileURL(path.join(repoRoot, "src", "lib", "package-source-files.mjs")).href);
+const { load, resolveInclude } = createPackageSourceFiles(repoRoot);
 
 const shaders = [];
 const headers = [];
@@ -61,7 +51,7 @@ const hostCache = new Map();
 const totals = { headers: headers.length, withHost: 0, standaloneRefs: 0, standaloneUnresolved: 0, hostRefs: 0, hostUnresolved: 0 };
 for (const fileId of headers.sort()) {
   const file = load(fileId);
-  const pre = preprocess({ segments: [{ file }], predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45" }, resolveInclude, loadFile: load });
+  const pre = preprocess({ segments: [{ file }], predefined: standaloneDefines(), resolveInclude, loadFile: load });
   const sa = count(pre.tokens, bindUnit(parseHlsl(pre.tokens), pre.tokens), fileId);
   const host = defaultHost(index, fileId);
   if (!host) continue;

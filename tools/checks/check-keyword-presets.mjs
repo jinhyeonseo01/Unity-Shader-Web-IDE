@@ -18,8 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
-const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
+const { PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { preprocessUnityPass } = await core("unit/unity-pass-unit.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
@@ -35,16 +34,8 @@ const MAIN_SHADERS = [
   "<URP>/Shaders/Terrain/TerrainLit.shader",
 ];
 
-const cache = new Map();
-const load = (id) => {
-  if (cache.has(id)) return cache.get(id);
-  const alias = Object.keys(PACKAGE_SOURCE_DIRS).find((a) => id.startsWith(`${a}/`));
-  const abs = alias ? path.join(repoRoot, PACKAGE_SOURCE_DIRS[alias], id.slice(alias.length + 1)) : "";
-  const file = alias && fs.existsSync(abs) ? new SourceFile(id, fs.readFileSync(abs, "utf8")) : null;
-  cache.set(id, file);
-  return file;
-};
-const resolveInclude = createIncludeResolver({ exists: (id) => load(id) !== null });
+const { createPackageSourceFiles } = await import(pathToFileURL(path.join(repoRoot, "src", "lib", "package-source-files.mjs")).href);
+const { load, resolveInclude } = createPackageSourceFiles(repoRoot);
 
 const shaders = [];
 for (const [alias, dir] of Object.entries(PACKAGE_SOURCE_DIRS)) {

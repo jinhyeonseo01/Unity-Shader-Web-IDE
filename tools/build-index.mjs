@@ -35,12 +35,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
-const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
+const { PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { shaderStructureOutline } = await core("shaderlab/shaderlab-outline.ts");
-const { preprocessUnityPass, standaloneSegments, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
+const { preprocessUnityPass, standaloneSegments, standaloneDefines } = await core("unit/unity-pass-unit.ts");
 const { defaultHost } = await core("unit/host-bridge.ts");
 const { UnitServices } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
@@ -57,16 +56,8 @@ const listParseErrors = process.argv.includes("--parse-errors");
 
 const DIRS = PACKAGE_SOURCE_DIRS;
 const SHADER_RE = /\.(hlsl|hlsli|cginc|shader|compute)$/i;
-const cache = new Map();
-const load = (id) => {
-  if (cache.has(id)) return cache.get(id);
-  const alias = Object.keys(DIRS).find((a) => id.startsWith(`${a}/`));
-  const abs = alias ? path.join(repoRoot, DIRS[alias], id.slice(alias.length + 1)) : "";
-  const file = alias && fs.existsSync(abs) ? new SourceFile(id, fs.readFileSync(abs, "utf8")) : null;
-  cache.set(id, file);
-  return file;
-};
-const resolveInclude = createIncludeResolver({ exists: (id) => load(id) !== null });
+const { createPackageSourceFiles } = await import(pathToFileURL(path.join(repoRoot, "src", "lib", "package-source-files.mjs")).href);
+const { load, resolveInclude } = createPackageSourceFiles(repoRoot);
 
 const fileIds = [];
 for (const [alias, dir] of Object.entries(DIRS)) {
@@ -274,7 +265,7 @@ for (const fileId of fileIds) {
   if (contextOf.get(fileId).kind !== "standalone") continue;
   const analyzeWith = (keywords) => preprocess({
     segments: standaloneSegments(load(fileId)),
-    predefined: { ...UNITY_PLATFORM_DEFINES.d3d, ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45", ...Object.fromEntries(keywords.map((k) => [k, "1"])) },
+    predefined: { ...standaloneDefines(), ...Object.fromEntries(keywords.map((k) => [k, "1"])) },
     resolveInclude,
     loadFile: load,
   });

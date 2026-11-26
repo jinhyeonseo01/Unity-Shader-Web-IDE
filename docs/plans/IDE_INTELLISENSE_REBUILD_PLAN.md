@@ -952,7 +952,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 순서(완료): PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5 내장 `.cginc` 펼치기·CGPROGRAM 자동 include → PA6 다시 측정·생성기 실패 처리. 파싱 오류가 있는 분석 429개 → 42개(모두 단독 분석 문맥 부족), 패스 unit 0
 
-### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일·폴더·빌트인 페이지와 경로 URL·sitemap 분할·배포 빌드에서 색인 생성 빼기 완료, Index 결과의 심볼 페이지 링크 완료. 심볼 페이지 보강(매크로 전개·핵심 함수 설명)과 마무리 정리 남음
+### Phase 7. 검색 노출 (4~5일) — 완료(2026-11-26, 마무리 점검 포함). 사람 작업(핵심 함수 설명 글, Search Console 제출, wrangler 로그인·Cloudflare git 자동 빌드 끄기, 빌트인 소스 라이선스 확인)만 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
 - IDE 셸 정적 렌더링: 에디터 영역 `<pre><code>`(빌드 시 하이라이트), 보이는 심볼 정보 패널, Monaco 하이드레이션
 - `sr-only` + `aria-hidden` SEO 섹션 삭제(S2)
@@ -1497,11 +1497,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 2026-11-25: 확인된 증상 두 가지는 고쳤다(쿼리 방식 자체는 남음)
     - 다른 파일이 활성화되면 URL의 `line`/`col`을 지운다(`syncActiveFileQueryParam`). 실제 확인: `Lighting.hlsl` 파일 페이지 `?line=336`에서 F12 → `/?file=<URP>/ShaderLibrary/RealtimeLights.hlsl`, 줄·열 없음. `/?file=…&line=336` 딥링크는 그대로 유지된다
     - Graph 페이지의 `?file=`가 루트를 정한다(저장된 루트보다 우선)
-- [x] 심볼 페이지 보강(§3.10 4): 정의 코드 정적 렌더링, 매크로 전개·struct 필드 표, 문서 주석 추출, 핵심 함수 설명(사람 검수) — 이 커밋으로 자동 부분 완료. 설명 글 작성만 사람 작업으로 남았다(아래)
+- [x] 심볼 페이지 보강(§3.10 4): 정의 코드 정적 렌더링, 매크로 전개·struct 필드 표, 문서 주석 추출, 핵심 함수 설명(사람 검수) — `ccb09840`으로 자동 부분 완료. 설명 글 작성만 사람 작업으로 남았다(아래)
   - [x] 정의 코드 정적 렌더링 — `34cdbbcc`. 정의마다 원문(`definitionCode`, symbol-pages.mjs): 매크로는 `\` 이어지는 줄까지, 함수·struct는 본문을 닫는 `}`까지(선언만 있으면 `;`까지), 최대 60줄(넘으면 `// ...`). 심볼 패널의 정의 줄 아래 `<pre><code>`(`data-ide-symbol-definition-code`). 크롤러와 사용자가 같은 코드를 본다. 실제 확인: `GetMainLight` 4개 정의 코드, `TRANSFORM_TEX` 매크로 2개, 패널 전체 폭. `check:site` 통과
   - [x] 문서 주석 추출 — `03be4c60`. 정의 바로 위의 `//` 줄들 또는 `/* */` 블록을 평문으로(`definitionDocComment`, symbol-pages.mjs). 구분선(`////`, `// ----`)과 빈 주석 줄은 버린다. 정의 코드 위에 `<p>`(`data-ide-symbol-definition-doc`). 실제 확인: `SafeNormalize` "Normalize that account for vectors with zero length", `UnpackNormal` Built-in 정의의 Deprecated 안내. `check:site` 통과
   - [x] struct 필드 표 — `f184aa43`. 정의 코드 본문 최상위의 `type name[n] : SEMANTIC;` 줄(`structFields`, symbol-pages.mjs). 매크로 줄·`#if` 줄은 건너뛴다(정의 코드에는 남는다). Type·Field·Semantic 표(`data-ide-symbol-definition-fields`). struct 페이지 202개 중 200개에 필드 표. 실제 확인: `BRDFData` 10필드, 페이지 가로 넘침 없음. `check:site` 통과
-  - [x] 매크로 전개 — 이 커밋. 정의 파일을 색인과 같은 단독 문맥(`standaloneSegments`, d3d fragment, 키워드 없음)으로 전처리하고, 뒤에 매크로를 자기 매개변수 이름으로 부르는 줄을 붙여 펼친다(`src/lib/macro-expansion.mjs`, 파일당 전처리 2번, 전체 약 3초). 파일 끝에서 유효한 정의(같은 파일의 여러 `#define` 중 줄이 맞는 것)에만 붙이고, 펼친 결과가 본문과 같거나 이 문맥에서 정의되지 않으면 생략한다. 매크로 정의 2,228개 중 369개에 전개 결과. 정의 코드 아래 `<pre>`(`data-ide-symbol-definition-expansion`, 문맥을 주석으로 표시). `symbol-pages.mjs`가 분석 코어를 import하므로 `check:seo-indexability`도 `ts-register`로 실행한다. 실제 확인: `SAMPLE_TEXTURE2D` D3D11 정의 → `textureName.Sample(samplerName, coord2)`, `TRANSFORM_TEX` → `name_ST`(`##` 결합), 페이지 가로 넘침 없음. `check:site` 통과
+  - [x] 매크로 전개 — `ccb09840`. 정의 파일을 색인과 같은 단독 문맥(`standaloneSegments`, d3d fragment, 키워드 없음)으로 전처리하고, 뒤에 매크로를 자기 매개변수 이름으로 부르는 줄을 붙여 펼친다(`src/lib/macro-expansion.mjs`, 파일당 전처리 2번, 전체 약 3초). 파일 끝에서 유효한 정의(같은 파일의 여러 `#define` 중 줄이 맞는 것)에만 붙이고, 펼친 결과가 본문과 같거나 이 문맥에서 정의되지 않으면 생략한다. 매크로 정의 2,228개 중 369개에 전개 결과. 정의 코드 아래 `<pre>`(`data-ide-symbol-definition-expansion`, 문맥을 주석으로 표시). `symbol-pages.mjs`가 분석 코어를 import하므로 `check:seo-indexability`도 `ts-register`로 실행한다. 실제 확인: `SAMPLE_TEXTURE2D` D3D11 정의 → `textureName.Sample(samplerName, coord2)`, `TRANSFORM_TEX` → `name_ST`(`##` 결합), 페이지 가로 넘침 없음. `check:site` 통과
   - [x] 핵심 함수 설명 표시 장치 — `b79d0b11`. `src/data/symbol-descriptions.json`(이름 → 1~3문장, 사람이 검수한 글만)을 `buildSymbolPages`가 읽어 `description`으로 넘긴다. 심볼 패널 정의 목록 위 `<p>`(`data-ide-symbol-description`)와 meta description 앞부분에 쓴다. 비어 있으면 아무것도 바뀌지 않는다. 실제 확인: 임시 항목(`SafeNormalize`)으로 빌드해 본문·meta 둘 다 나오는 것을 보고 되돌렸다. `check:site` 통과
   - [ ] (사람) 핵심 함수 약 200개의 설명을 써서 `src/data/symbol-descriptions.json`에 넣는다. 자동 초안을 그대로 넣지 않는다
 - [x] Index 검색 결과에서 심볼 페이지로 가는 링크(점검 B5에서 옮김, 2026-11-26 결정) — `aacf946b`. 색인(`search.json`)에 표시하는 대신, 빌드 때 페이지와 같은 `buildSymbolPages`로 `/symbol-pages.json`(이름 2,865개, 62KB)을 만든다. 기준이 어긋날 수 없고 색인을 다시 만들지 않아도 된다. Index는 이름을 대소문자 무시로 맞춰 페이지가 있는 결과에만 "심볼 페이지" 링크(`data-ide-index-symbol-page-link`, 4개 언어)를 단다. 404 0: 목록의 이름마다 `dist/symbol/<이름>/index.html`이 있다(0개 누락), 브라우저 표본 40개 모두 200. 실제 확인: 결과 420개 중 112개에 링크. `check:site`·`check:runtime` 통과
@@ -1531,7 +1531,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 크기 한도는 문제가 아니다. Cloudflare Pages 정적 파일 한도는 파일당 25MiB, 파일 수 20,000개(무료)다. 색인은 이미 1,077개 파일로 나뉘어 있고 가장 큰 파일은 `search.json` 약 0.8MB다. 런타임은 필요한 파일만 받는다(`manifest.json` → 파일별 `units/<key>.json`, `sources/`, `xref/00~31.json`). 10MB 한도는 Worker(Pages Functions) 스크립트 크기 한도이고, `functions/`는 12KB다
   - 방법: 색인은 로컬(패키지 갱신·분석기 변경 때)에서만 만든다. 배포 빌드는 만들어 둔 색인을 쓰고 생성기를 돌리지 않는다. 후보는 (a) 로컬에서 빌드한 `dist`를 `wrangler pages deploy`로 올리기, (b) 색인을 git에 커밋하고 `prebuild`가 생성기 대신 색인 존재·버전만 확인하기. (b)는 분석기를 고칠 때마다 큰 diff가 생기므로 (a)를 먼저 검토한다
   - 확인: 배포 빌드 명령에서 `build-index`가 돌지 않는다. 색인이 없거나 `current.json`의 생성기 버전과 맞지 않으면 빌드가 분명한 메시지로 실패한다. `check:site`(Cloudflare 한도 포함) 통과
-- [ ] Phase 7 마무리 점검(리팩터링·정리·규약) — 위 항목이 끝난 뒤
+- [x] Phase 7 마무리 점검(리팩터링·정리·규약) — 이 커밋
+  - 패키지 파일 읽기 중복 제거: 도구 5개(`build-index`, `check-core-preprocess-all`, `check-host-bridge`, `check-keyword-presets`, `build-review-sample`)와 `macro-expansion.mjs`가 각자 갖던 `load`·`resolveInclude`를 `src/lib/package-source-files.mjs`(`createPackageSourceFiles`) 하나로 모았다
+  - 단독 분석 predefine(`d3d` + fragment + `SHADER_TARGET 45`)을 `standaloneDefines(platform)`(unity-pass-unit.ts) 하나로 모았다. `WorkspaceAnalyzer`, `build-index`, `check-core-preprocess-all`, `check-host-bridge`, `macro-expansion.mjs`가 쓴다
+  - 문서: 계획 Phase 7 상태·다음 순서 갱신, 패키지 갱신 절차에 공용 로더 위치 추가
+  - 검사: `test:core` 70개, `check:file-view`(기본·`--profiles`), `check:index`(결정성, 520/520, 중복 0), `check:runtime`, `astro check` 0 errors, `pnpm build`(색인 재생성 후 같은 25,965,851바이트, 3,480페이지), `check:site` 모두 통과
 
 ### 점검: 워크스페이스·Index·Graph가 새 분석 기반으로 동작하는지 (2026-11-25 추가)
 
@@ -1623,11 +1627,11 @@ Phase 6·7과 v2 삭제 뒤에 한다. 두 항목은 서로 이어진다. 설정
     - §3.11을 "한 프로파일, 한 출처 선택(`route`), 한 파일 뷰" 구조로 개정했다: 기능별 출처 표(§3.11.4), 비활성 구간 토큰 복원(§3.11.5), 진단 포함(§3.11.6), 정합성 보장(§3.11.7), 최종 완료 기준(§3.11.8)
   - Phase 6: 완료(색인 다중 프로파일, 마무리 점검 포함). 프로파일 UI는 후순위 "전처리 우측 패널"로 옮겼다
   - 우선 작업 NC(§3.12): 완료(NC0~NC6). 후속 NC4~NC6은 다른 매크로를 거쳐 버려지는 인자, 평가하지 않은 `#elif` 이름, 버려진 인자 hover의 효력 있는 정의다. 우클릭 정리, 꺼진 매크로(`disabled`), 버려진 매크로 인자(`inactiveSpans`), 마무리 점검(고정 기준선 갱신: `lit-default` 254토큰, `baseline-none` 217토큰)
-  - Phase 7: 파일 페이지·심볼 페이지(2,201개)·`/symbols/` 목록·내부 링크 완료. 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강, Index 결과의 심볼 페이지 링크(B5에서 옮김), sitemap 분할, 배포 빌드에서 색인 생성 빼기가 남았다
+  - Phase 7: 완료(마무리 점검 포함). 파일·폴더·심볼(2,865개)·빌트인 페이지, 새 파일 경로·301, `?file=` 제거, 심볼 페이지 보강(정의 코드·문서 주석·struct 필드·매크로 전개·설명 표시 장치), Index 결과의 심볼 페이지 링크, sitemap 분할, 배포 빌드에서 색인 생성 빼기. 사람 작업(설명 글, 검색 운영, 배포 설정)이 남았다
   - 점검 A~C(워크스페이스·Index·Graph) 완료: `docs/reviews/runtime-check-2026-11-25.md`. A9는 2026-11-26 통과. D1이 남았다(B5는 Phase 7로 옮김)
 - 다음 순서
   1. 우선 작업 PA(§3.13, §9 "우선 작업 PA") PA1~PA6: 완료(2026-11-26). 파싱 오류가 있는 분석 429개 → 42개, 패스 unit 오류는 생성기가 실패로 처리
-  2. Phase 7 남은 항목
+  2. Phase 7: 완료(2026-11-26). 사람 작업만 남음
   3. 후순위: 설정 옵션 점검·재정비 → 전처리 우측 세로 패널 UI(프로파일 UI·프리셋 이관·현재 프로파일 표시 포함)
 - ST 착수 메모
   - 지금 경로(ST2 뒤)

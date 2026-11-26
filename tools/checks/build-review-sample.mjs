@@ -12,8 +12,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
-const { SourceFile } = await core("text/source-file.ts");
-const { createIncludeResolver, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { preprocessUnityPass } = await core("unit/unity-pass-unit.ts");
 const { parseHlsl } = await core("hlsl/parser.ts");
@@ -28,17 +26,8 @@ for (let i = 2; i < process.argv.length; i += 1) {
   else if (t === "--out") args.out = process.argv[++i];
 }
 
-const DIRS = PACKAGE_SOURCE_DIRS;
-const cache = new Map();
-const load = (id) => {
-  if (cache.has(id)) return cache.get(id);
-  const alias = Object.keys(DIRS).find((a) => id.startsWith(`${a}/`));
-  const abs = alias ? path.join(repoRoot, DIRS[alias], id.slice(alias.length + 1)) : "";
-  const file = alias && fs.existsSync(abs) ? new SourceFile(id, fs.readFileSync(abs, "utf8")) : null;
-  cache.set(id, file);
-  return file;
-};
-const resolveInclude = createIncludeResolver({ exists: (id) => load(id) !== null });
+const { createPackageSourceFiles } = await import(pathToFileURL(path.join(repoRoot, "src", "lib", "package-source-files.mjs")).href);
+const { load, resolveInclude } = createPackageSourceFiles(repoRoot);
 
 // mulberry32: small deterministic PRNG
 let seed = args.seed >>> 0;

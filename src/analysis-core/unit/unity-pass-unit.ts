@@ -87,6 +87,11 @@ export function standaloneSegments(file: SourceFile): Segment[] {
   return file.fileId.toLowerCase().endsWith(".cginc") ? [{ file: CG_PROLOGUE }, { file }] : [{ file }];
 }
 
+/** Predefined macros for a file analyzed alone (no pass): the platform, the fragment stage, target 4.5. */
+export function standaloneDefines(platform: UnityPlatformId = "d3d"): Record<string, string> {
+  return { ...UNITY_PLATFORM_DEFINES[platform], ...UNITY_STAGE_DEFINES.fragment, SHADER_TARGET: "45" };
+}
+
 export function passSegments(file: SourceFile, structure: ShaderStructure, subShaderIndex: number, passIndex: number): Segment[] | null {
   const sub = structure.subShaders[subShaderIndex];
   const pass = sub?.passes[passIndex];
