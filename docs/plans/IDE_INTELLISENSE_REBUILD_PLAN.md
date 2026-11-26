@@ -1498,7 +1498,10 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 다른 파일이 활성화되면 URL의 `line`/`col`을 지운다(`syncActiveFileQueryParam`). 실제 확인: `Lighting.hlsl` 파일 페이지 `?line=336`에서 F12 → `/?file=<URP>/ShaderLibrary/RealtimeLights.hlsl`, 줄·열 없음. `/?file=…&line=336` 딥링크는 그대로 유지된다
     - Graph 페이지의 `?file=`가 루트를 정한다(저장된 루트보다 우선)
 - [ ] 심볼 페이지 보강(§3.10 4): 정의 코드 정적 렌더링, 매크로 전개·struct 필드 표, 문서 주석 추출, 핵심 함수 설명(사람 검수)
-  - [x] 정의 코드 정적 렌더링 — 이 커밋. 정의마다 원문(`definitionCode`, symbol-pages.mjs): 매크로는 `\` 이어지는 줄까지, 함수·struct는 본문을 닫는 `}`까지(선언만 있으면 `;`까지), 최대 60줄(넘으면 `// ...`). 심볼 패널의 정의 줄 아래 `<pre><code>`(`data-ide-symbol-definition-code`). 크롤러와 사용자가 같은 코드를 본다. 실제 확인: `GetMainLight` 4개 정의 코드, `TRANSFORM_TEX` 매크로 2개, 패널 전체 폭. `check:site` 통과
+  - [x] 정의 코드 정적 렌더링 — `34cdbbcc`. 정의마다 원문(`definitionCode`, symbol-pages.mjs): 매크로는 `\` 이어지는 줄까지, 함수·struct는 본문을 닫는 `}`까지(선언만 있으면 `;`까지), 최대 60줄(넘으면 `// ...`). 심볼 패널의 정의 줄 아래 `<pre><code>`(`data-ide-symbol-definition-code`). 크롤러와 사용자가 같은 코드를 본다. 실제 확인: `GetMainLight` 4개 정의 코드, `TRANSFORM_TEX` 매크로 2개, 패널 전체 폭. `check:site` 통과
+  - [x] 문서 주석 추출 — 이 커밋. 정의 바로 위의 `//` 줄들 또는 `/* */` 블록을 평문으로(`definitionDocComment`, symbol-pages.mjs). 구분선(`////`, `// ----`)과 빈 주석 줄은 버린다. 정의 코드 위에 `<p>`(`data-ide-symbol-definition-doc`). 실제 확인: `SafeNormalize` "Normalize that account for vectors with zero length", `UnpackNormal` Built-in 정의의 Deprecated 안내. `check:site` 통과
+  - [ ] 매크로 전개·struct 필드 표
+  - [ ] 핵심 함수 설명(사람 검수. 초안만 자동)
 - [ ] Index 검색 결과에서 심볼 페이지로 가는 링크(점검 B5에서 옮김, 2026-11-26 결정) — 심볼 페이지 보강 뒤에 한다
   - 목적: 심볼 페이지로 들어오는 내부 링크를 늘린다. 사용자는 검색 결과에서 그 심볼의 정의·사용처 페이지로 바로 간다
   - 조건: 심볼 페이지는 일부 이름에만 있다(함수·struct·매크로 가운데 사용처가 있는 이름, 지금 2,201개). 페이지가 없는 이름에 링크를 달면 404가 난다
@@ -1517,7 +1520,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 확인: `test:core` 70개(단독 `.cginc` 프롤로그 테스트 추가), `check:index`, `check:file-view`(519파일, `--profiles` 6,721 검사 불일치 0), `check:core-preprocess`·`check:host-bridge`·`check:keywords`, `check:runtime`, `check:site`(빌드 3,511페이지, 배포 파일 4,672개 / 20,000). 실제 확인: `/builtin/` 목록, `/symbol/UnityObjectToClipPos/` → `UnityShaderUtilities.cginc` 정의 줄, 시맨틱 하이라이트·비활성 구간·오버로드 2개·사용처 표시
   - 남은 확인: 빌트인 셰이더 소스의 라이선스 표기(배포 전에 사람이 확인)
 - [ ] 검색 운영(사람 작업, §3.10 8·9 G6): Search Console·Bing Webmaster에 sitemap 제출, 색인 커버리지 확인, 자체 도메인 검토, 외부 링크
-- [x] 배포 빌드에서 색인 생성 빼기(2026-11-26 추가, 사용자 요청) — 이 커밋. 아래 "방법"의 (a)를 택했다
+- [x] 배포 빌드에서 색인 생성 빼기(2026-11-26 추가, 사용자 요청) — `05e82cfc`. 아래 "방법"의 (a)를 택했다
   - `tools/ensure-index.mjs`: 입력(`Packages/`, `src/analysis-core/`, `tools/build-index.mjs`, `tools/_lib/`)의 지문(sha1, 줄바꿈 정규화)을 `.cache/index-v5-stamp.json`에 둔다. 색인이 있고 지문이 같으면 생성을 건너뛴다(0.1초). `prebuild`가 `build-index` 대신 이것을 부른다. 실측: 변경 없는 `pnpm build` 약 170초 → 30초
   - `pnpm deploy:pages`(`tools/deploy-pages.mjs`): 로컬 빌드 뒤 `npx wrangler pages deploy dist --project-name=<CF_PAGES_PROJECT, 기본 clerin-learning-modern-unity-shaders>`. 실행하면 실제 배포되므로 이 작업에서는 돌리지 않았다
   - 사람 작업: Cloudflare Pages의 git 연동 자동 빌드를 끄거나, 계속 쓴다면 그 빌드는 색인이 없어서 여전히 생성기를 돌린다(git에 색인 없음). `npx wrangler login` 후 `pnpm deploy:pages`로 배포한다

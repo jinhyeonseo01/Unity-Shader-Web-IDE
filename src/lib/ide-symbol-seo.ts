@@ -10,6 +10,7 @@ export type IdeSymbolDefinition = {
   detail: string;
   fileRoutePath: string;
   code: string; // definition source (body up to 60 lines), empty when unknown
+  doc: string; // doc comment directly above the definition, empty when none
 };
 
 export type IdeSymbolSeo = {

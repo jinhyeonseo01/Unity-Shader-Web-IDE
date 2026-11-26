@@ -416,6 +416,15 @@
     white-space: nowrap;
   }
 
+  /* Doc comment above the definition source (full grid width). */
+  .shader-symbol-panel__doc {
+    grid-column: 1 / -1;
+    margin: 0.15rem 0 0;
+    color: var(--svv2-muted, #a0a0a0);
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+
   /* Definition source under each definition row (full grid width). */
   .shader-symbol-panel__code {
     grid-column: 1 / -1;

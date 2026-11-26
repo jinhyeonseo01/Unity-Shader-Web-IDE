@@ -71,6 +71,36 @@ export function definitionCode(lines, line, kind) {
   return trimIndent(out);
 }
 
+/**
+ * Doc comment of a definition (plan §3.10 4): the `//` lines or the `/* *\/`
+ * block directly above its line, as plain text (markers removed). Separator
+ * rules (`////`, `// ----`) and blank comment lines are dropped. "" if none.
+ */
+export function definitionDocComment(lines, line) {
+  let i = line - 2;
+  const out = [];
+  if (i >= 0 && /\*\/\s*$/.test(lines[i])) {
+    for (; i >= 0; i -= 1) {
+      out.unshift(lines[i]);
+      if (/\/\*/.test(lines[i])) break;
+    }
+    if (i < 0) return "";
+    const text = out.join("\n").replace(/^\s*\/\*+/, "").replace(/\*+\/\s*$/, "");
+    return cleanCommentLines(text.split("\n").map((l) => l.replace(/^\s*\*+ ?/, "")));
+  }
+  for (; i >= 0 && /^\s*\/\//.test(lines[i]); i -= 1) out.unshift(lines[i].replace(/^\s*\/\/+ ?/, ""));
+  return cleanCommentLines(out);
+}
+
+function cleanCommentLines(lines) {
+  return lines
+    .map((l) => l.trim())
+    .filter((l) => l && !/^[-=*/#~_\s]+$/.test(l))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function trimIndent(lines) {
   const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => /^[ \t]*/.exec(l)[0].length));
   return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0).trimEnd()).join("\n");
@@ -92,7 +122,7 @@ let pagesCacheRoot = null;
  * @returns {Array<{ name: string, routePath: string, kinds: string[], packages: string[], packageVersion: string,
  *   useCount: number, usedInFiles: number,
  *   usedIn: Array<{ fileId: string, fileRoutePath: string, count: number }>,
- *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string }> }>}
+ *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string, doc: string }> }>}
  */
 export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
   if (pagesCache && pagesCacheRoot === generatedRoot) return pagesCache;
@@ -137,6 +167,7 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     byName.get(name).push({
       kind, fileId, package: packageOfFileId(fileId), line, col, detail, fileRoutePath: toIdeFileRoutePath(fileId),
       code: definitionCode(sourceLinesOf(fileIndex), line, kind),
+      doc: definitionDocComment(sourceLinesOf(fileIndex), line),
     });
   }
 
