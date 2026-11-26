@@ -12,24 +12,15 @@ export const DEFAULT_PACKAGE_ALIASES: PackageAlias[] = [
 ];
 
 // The editor's built-in CGIncludes (UnityCG.cginc, SpeedTreeWind.cginc, ...).
-// Unity searches them for includes not found elsewhere. They are link-only
-// (plan Phase 3 decision): includes resolve to them, but the preprocessor
-// never expands their text and the index never analyzes them.
+// Unity searches them for includes not found elsewhere. The preprocessor
+// expands them like package files: units that include them need their macros
+// and types (plan §3.13.4 PA1, PA5). The index lists them with their source
+// but does not analyze them on their own and gives them no entry pages
+// ("link-only" in the index, plan Phase 3 decision).
 export const BUILTIN_INCLUDE_ALIAS = "<BUILTIN>";
 
 export function isLinkOnlyIncludeFileId(fileId: string): boolean {
   return fileId.startsWith(`${BUILTIN_INCLUDE_ALIAS}/`);
-}
-
-/**
- * Includes the preprocessor does not expand: the built-in CGIncludes except
- * their .hlsl support headers. Package code includes those for their macros
- * (`ShaderApiReflectionSupport.hlsl` defines `UNITY_EXPORT_REFLECTION`), so
- * they are expanded like package files, though the index still does not
- * analyze them (plan §3.13.4 PA1).
- */
-export function isUnexpandedIncludeFileId(fileId: string): boolean {
-  return isLinkOnlyIncludeFileId(fileId) && !/.hlsl$/i.test(fileId);
 }
 
 // Repo folder of each file id scope, as synced by tools/sync-unity-packages.mjs.

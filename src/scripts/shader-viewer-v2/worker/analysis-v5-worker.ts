@@ -106,13 +106,13 @@ const analyzer = new WorkspaceAnalyzer({
 const cache = new Map<string, { text: string; services: UnitServices }>();
 
 // .shader pass programs (each is its own translation unit), by file text.
-type PassProgram = { startLine: number; endLine: number; cg: boolean };
+type PassProgram = { startLine: number; endLine: number };
 const passCache = new Map<string, { text: string; passes: PassProgram[] }>();
 function shaderPasses(fileId: string, text: string): PassProgram[] {
   const cached = passCache.get(fileId);
   if (cached?.text === text) return cached.passes;
   const passes = scanShaderStructure(new SourceFile(fileId, text)).subShaders
-    .flatMap((sub) => sub.passes.flatMap((pass) => (pass.program ? [{ startLine: pass.program.startLine, endLine: pass.program.endLine, cg: pass.program.language === "cg" }] : [])));
+    .flatMap((sub) => sub.passes.flatMap((pass) => (pass.program ? [{ startLine: pass.program.startLine, endLine: pass.program.endLine }] : [])));
   passCache.set(fileId, { text, passes });
   return passes;
 }
@@ -158,14 +158,12 @@ async function servicesFor(fileId: string, text: string | undefined, line: numbe
 }
 
 // Every unit of a file: one per .shader pass, else the file itself.
-// `cg`: a CGPROGRAM pass, which Unity compiles with HLSLSupport.cginc and
-// UnityShaderVariables.cginc included implicitly (built-in, link-only here).
-async function allUnits(fileId: string, text: string | undefined, line: number, keywords: string[] = []): Promise<Array<{ services: UnitServices; cg: boolean }>> {
-  const passes = fileId.endsWith(".shader") && text !== undefined ? shaderPasses(fileId, text) : [{ startLine: line, cg: false }];
-  const out: Array<{ services: UnitServices; cg: boolean }> = [];
+async function allUnits(fileId: string, text: string | undefined, line: number, keywords: string[] = []): Promise<UnitServices[]> {
+  const passes = fileId.endsWith(".shader") && text !== undefined ? shaderPasses(fileId, text) : [{ startLine: line }];
+  const out: UnitServices[] = [];
   for (const pass of passes) {
     const services = await servicesFor(fileId, text, pass.startLine, keywords);
-    if (services) out.push({ services, cg: pass.cg });
+    if (services) out.push(services);
   }
   return out;
 }
@@ -267,8 +265,8 @@ async function fileView(req: Request, keywords: string[]): Promise<(FileView & {
   const units = await allUnits(req.fileId, req.text, req.line ?? 1, keywords);
   const diagnostics: DiagnosticRow[] = [];
   const seen = new Set<string>();
-  for (const { services, cg } of units) collectDiagnostics(services, cg, req.fileId, diagnostics, seen);
-  return { ...fileViewFromUnits(units.map((u) => u.services), req.fileId), diagnostics };
+  for (const services of units) collectDiagnostics(services, req.fileId, diagnostics, seen);
+  return { ...fileViewFromUnits(units, req.fileId), diagnostics };
 }
 
 // Position queries and outline of a package file under a profile other than
@@ -311,7 +309,7 @@ async function packageQuery(req: Request, keywords: string[]): Promise<unknown> 
 async function keywordContext(req: Request, keywords: string[]): Promise<{ keywords: string[]; sourceFileIds: string[] }> {
   let units: UnitServices[] = [];
   if (req.fileId.startsWith("virtual:")) {
-    units = (await allUnits(req.fileId, req.text, req.line ?? 1, keywords)).map((u) => u.services);
+    units = await allUnits(req.fileId, req.text, req.line ?? 1, keywords);
   } else {
     units = (await packageUnitsFor(req.fileId, keywords, req.host ?? null)) ?? [];
   }
@@ -331,7 +329,7 @@ async function keywordContext(req: Request, keywords: string[]): Promise<{ keywo
 type DiagnosticRow = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
 
 // Same projection as the index (semantic-tokens.ts): [line, col, length, symbolId, role]
-function collectDiagnostics(services: UnitServices, cg: boolean, fileId: string, out: DiagnosticRow[], seen: Set<string>): void {
+function collectDiagnostics(services: UnitServices, fileId: string, out: DiagnosticRow[], seen: Set<string>): void {
   const file = services.unit.result.files.get(fileId);
   if (!file) return;
   const tokens = services.unit.result.tokens;
@@ -340,24 +338,17 @@ function collectDiagnostics(services: UnitServices, cg: boolean, fileId: string,
     seen.add(key);
     out.push(row);
   };
-  // Unresolved names and syntax errors are skipped when the unit uses the
-  // built-in CGIncludes (a link-only include, or a CGPROGRAM pass): their types
-  // and macros are unknown by design, so names like `fixed4` would be false
-  // warnings and the parser misreads code using them (check:core-preprocess
-  // "errors inside .shader text").
-  if (!cg && !services.unit.result.includes.some((inc) => inc.linkOnly)) {
-    for (const i of services.unit.bound.unresolved) {
-      const t = tokens[i];
-      if (t.fileId !== fileId) continue;
-      const p = file.positionOf(t.start);
-      add(`${t.start}`, { severity: "warning", code: "CORE_UNRESOLVED", message: `'${t.text}' is not declared in this unit.`, line: p.line, col: p.col, endLine: p.line, endCol: p.col + (t.end - t.start) });
-    }
-    for (const e of services.unit.ast.errors) {
-      const t = tokens[e.token];
-      if (!t || t.fileId !== fileId) continue;
-      const p = file.positionOf(t.start);
-      add(`${t.start}`, { severity: "warning", code: "CORE_PARSE", message: e.message, line: p.line, col: p.col, endLine: p.line, endCol: p.col + Math.max(1, t.end - t.start) });
-    }
+  for (const i of services.unit.bound.unresolved) {
+    const t = tokens[i];
+    if (t.fileId !== fileId) continue;
+    const p = file.positionOf(t.start);
+    add(`${t.start}`, { severity: "warning", code: "CORE_UNRESOLVED", message: `'${t.text}' is not declared in this unit.`, line: p.line, col: p.col, endLine: p.line, endCol: p.col + (t.end - t.start) });
+  }
+  for (const e of services.unit.ast.errors) {
+    const t = tokens[e.token];
+    if (!t || t.fileId !== fileId) continue;
+    const p = file.positionOf(t.start);
+    add(`${t.start}`, { severity: "warning", code: "CORE_PARSE", message: e.message, line: p.line, col: p.col, endLine: p.line, endCol: p.col + Math.max(1, t.end - t.start) });
   }
   for (const d of services.unit.result.diagnostics) {
     if (d.fileId !== fileId) continue;

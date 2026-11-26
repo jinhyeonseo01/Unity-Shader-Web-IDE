@@ -79,10 +79,10 @@ test("workspace includes: workspace file, then package/built-in roots when an ex
   const text = '#include "MyLib.hlsl"\n#include "UnityCG.cginc"\nhalf4 c = MyTint(half4(1, 1, 1, 1));\n';
   analyzer.setDocument("virtual:Assets/Main.hlsl", text);
   let a = await analyzer.analyze("virtual:Assets/Main.hlsl");
-  const includes = a!.services.unit.result.includes.map((inc) => [inc.targetFileId, inc.linkOnly]);
-  assert.deepEqual(includes, [["virtual:Assets/MyLib.hlsl", false], ["<BUILTIN>/UnityCG.cginc", true]]);
+  const includes = a!.services.unit.result.includes.map((inc) => inc.targetFileId);
+  assert.deepEqual(includes.slice(0, 2), ["virtual:Assets/MyLib.hlsl", "<BUILTIN>/UnityCG.cginc"]); // UnityCG.cginc is expanded: its own includes follow
   assert.deepEqual(a!.services.definition("virtual:Assets/Main.hlsl", text.indexOf("MyTint") + 1).map((l) => l.fileId), ["virtual:Assets/MyLib.hlsl"]);
-  // F12 on an include literal (quotes included) opens the target, link-only targets too.
+  // F12 on an include literal (quotes included) opens the target, built-in targets too.
   const def = (needle: string) => a!.services.definition("virtual:Assets/Main.hlsl", text.indexOf(needle)).map((l) => l.fileId);
   assert.deepEqual(def('"MyLib'), ["virtual:Assets/MyLib.hlsl"]);
   assert.deepEqual(def("cginc"), ["<BUILTIN>/UnityCG.cginc"]);

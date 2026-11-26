@@ -66,12 +66,24 @@ export type PassUnitInput = {
   loadFile: (fileId: string) => SourceFile | null;
 };
 
+// Unity compiles a CGPROGRAM pass with these built-in CGIncludes in front of it
+// (UnityShaderCompiler emits them; HLSLPROGRAM gets none). The defines it emits
+// between them for `#pragma instancing_options` are not modeled (plan §3.13.4 PA5).
+export const CG_PROLOGUE_FILE_ID = "<unity>/CGProgramPrologue.hlsl";
+const CG_PROLOGUE = new SourceFile(CG_PROLOGUE_FILE_ID, [
+  '#include "HLSLSupport.cginc"',
+  '#include "UnityShaderVariables.cginc"',
+  '#include "UnityShaderUtilities.cginc"',
+  "",
+].join("\n"));
+
 export function passSegments(file: SourceFile, structure: ShaderStructure, subShaderIndex: number, passIndex: number): Segment[] | null {
   const sub = structure.subShaders[subShaderIndex];
   const pass = sub?.passes[passIndex];
   if (!pass || !pass.program) return null;
   const blocks = [...structure.includes, ...sub.includes, ...pass.includes, pass.program];
-  return blocks.map((block) => ({ file, start: block.start, end: block.end }));
+  const segments: Segment[] = blocks.map((block) => ({ file, start: block.start, end: block.end }));
+  return pass.program.language === "cg" ? [{ file: CG_PROLOGUE }, ...segments] : segments;
 }
 
 // Unity shortcut pragmas and the keywords they declare.

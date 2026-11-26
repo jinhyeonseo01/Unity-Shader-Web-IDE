@@ -18,18 +18,13 @@ const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { preprocessUnityPass, UNITY_PLATFORM_DEFINES, UNITY_STAGE_DEFINES } = await core("unit/unity-pass-unit.ts");
 const { parseHlsl } = await core("hlsl/parser.ts");
 const { bindUnit } = await core("bind/binder.ts");
-// `linkOnly*`: units that include a link-only built-in CGInclude (not expanded), counted apart.
-const bindStats = { units: 0, refs: 0, unresolved: 0, calls: 0, callsResolved: 0, intrinsic: 0, ambiguous: 0, callsUnresolved: 0, unresolvedNames: new Map(), linkOnlyUnits: 0, linkOnlyUnresolved: 0 };
+const bindStats = { units: 0, refs: 0, unresolved: 0, calls: 0, callsResolved: 0, intrinsic: 0, ambiguous: 0, callsUnresolved: 0, unresolvedNames: new Map() };
 const parseStats = { units: 0, tokens: 0, skipped: 0, errors: 0, decls: 0, worst: [], passUnits: 0, passTokens: 0, passSkipped: 0, ownErrors: [] };
-const parseUnit = (label, tokens, isPassUnit = false, hasLinkOnlyInclude = false) => {
+const parseUnit = (label, tokens, isPassUnit = false) => {
   const ast = parseHlsl(tokens);
   parseStats.units += 1;
   if (isPassUnit) {
     const bound = bindUnit(ast, tokens);
-    if (hasLinkOnlyInclude) {
-      bindStats.linkOnlyUnits += 1;
-      bindStats.linkOnlyUnresolved += bound.unresolved.length;
-    }
     bindStats.units += 1;
     bindStats.refs += bound.occurrences.filter((o) => o.role !== "decl").length + bound.unresolved.length;
     bindStats.unresolved += bound.unresolved.length;
@@ -115,7 +110,7 @@ for (const fileId of fileIds.sort()) {
       units += 1;
       if (unit) {
         record(fileId, ` [s${sub.index} p${pass.index} ${pass.name ?? ""}]`, unit.result.diagnostics);
-        parseUnit(`${fileId} [s${sub.index} p${pass.index}]`, unit.result.tokens, true, unit.result.includes.some((i) => i.linkOnly));
+        parseUnit(`${fileId} [s${sub.index} p${pass.index}]`, unit.result.tokens, true);
       }
     }));
     continue;
@@ -152,8 +147,6 @@ process.stdout.write(`[bind] pass units=${bindStats.units} references=${bindStat
 process.stdout.write(`[bind] calls=${bindStats.calls} user=${bindStats.callsResolved} intrinsic/method=${bindStats.intrinsic} unresolved=${bindStats.callsUnresolved} (${pctOf(bindStats.callsUnresolved, bindStats.calls)}%) ambiguous=${bindStats.ambiguous} (${pctOf(bindStats.ambiguous, bindStats.calls)}%)
 `);
 const topUnresolved = [...bindStats.unresolvedNames].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([n, c]) => `${n}(${c})`).join(" ");
-process.stdout.write(`[bind] built-in include (link-only) units=${bindStats.linkOnlyUnits} unresolved=${bindStats.linkOnlyUnresolved}; other units unresolved=${bindStats.unresolved - bindStats.linkOnlyUnresolved} (${pctOf(bindStats.unresolved - bindStats.linkOnlyUnresolved, bindStats.refs)}%)
-`);
 process.stdout.write(`[bind] top unresolved: ${topUnresolved}
 `);
 if (problems.length > 0) process.exitCode = 1;

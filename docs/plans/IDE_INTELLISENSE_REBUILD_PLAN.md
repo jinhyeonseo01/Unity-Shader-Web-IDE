@@ -802,7 +802,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 | PA2 | 파서: 네임스페이스로 한정된 타입의 지역 선언 | `SurfaceCache/Common.hlsl:144` `SphericalHarmonics::ScalarL2 output;`, `PathTracingCommon.hlsl:191` `UnifiedRT::HitGeomAttributes`, `TraceRayPathTracing.hlsl:11` 등 | 약 33 | 문장 안에서 `A::B` 다음에 이름이 오면 선언으로 본다. 네임스페이스 안 struct를 한정 이름으로도 타입 이름에 등록한다 |
 | PA3 | 전처리기: `##`와 매크로 인자 | `GBufferOutput.hlsl:11` `SV_Target##idx`에 `GBUFFER_IDX_AFTER(idx)`가 인자로 들어간다 | 63 | FXC/DXC 전처리기의 실제 결과를 확인해 맞춘다. 표준 C는 `##` 피연산자 인자를 펼치지 않는다 |
 | PA4 | 렉서: 파일 앞 BOM | `Vrs/Shaders/Vrs*.hlsl:1` | 6 | 소스를 읽을 때 BOM(U+FEFF)을 건너뛴다 |
-| PA5 | 문맥 부족: 패키지 .shader의 CG 패스 | `FallbackShader.shader:18` 등 3개 셰이더 | 5 | 내장 CGIncludes 문맥을 확인한다(PA1 뒤에 다시 측정) |
+| PA5 | 문맥 부족: 패키지 .shader의 CG 패스 | `FallbackShader.shader:18` 등 3개 셰이더 | 5 | 내장 CGIncludes 문맥을 확인한다(PA1 뒤에 다시 측정). 2026-11-26: `.cginc`도 펼치고 CGPROGRAM의 자동 include를 넣는다(사용자 결정) |
 | PA6 | 문맥 부족: include 없이 쓰는 standalone 파일 | `*.cs.hlsl:9`(`CBUFFER_START`), `GlobalSamplers.hlsl:7`(`SAMPLER`), `CommonLighting.hlsl:21`(`real3`), `Stp.hlsl:988`, `ThreadingSM6Impl.hlsl:154` 등 | 1~2씩 | 파일마다 PA1~PA4 뒤에 다시 측정한다. 실제로 문맥이 없는 경우는 파서 결함이 아니므로 목록으로 남기고 오류 진단을 숨기지 않는다 |
 
 - **목표**: PA1~PA4를 고친 뒤 패스 unit(.shader 패스)의 파싱 오류 0. 그다음 생성기가 패스 unit의 오류를 실패로 처리하게 해 회귀를 막는다.
@@ -928,7 +928,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 후속(§3.12.6, 사용자 질문 2026-11-26): NC4 다른 매크로를 거쳐 버려지는 인자 → NC5 평가하지 않은 조건의 이름 → NC6 버려진 인자 hover에 효력 있는 정의
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
-### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA4 완료, PA5·PA6 대기
+### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA5 완료, PA6 대기
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 남은 순서: PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5·PA6 다시 측정. NC 다음, Phase 7보다 먼저 한다
 
@@ -1096,6 +1096,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 에디터 내장 `CGIncludes` 동기화 여부 결정(2026-11-25, 사용자 결정): **연결 전용으로 동기화**한다. 대상은 6000.6.8f1의 `Editor/Data/Resources/CGIncludes/`(`.cginc` 56·`.hlsl` 1, `.glslinc` 제외)이고, 이를 include하는 패키지 파일은 6개다(Core·URP 폴백 셰이더 4개의 `UnityCG.cginc`, SpeedTree 입력 2개의 `SpeedTreeWind.cginc`)
   - 동기화 스크립트가 `<BUILTIN>` 범위로 복사하고 `UNITY_PACKAGE_SOURCE.json`에 기록한다
   - include 해석: 패키지·상대 경로에서 못 찾은 이름을 `<BUILTIN>`에서 찾는다(Unity의 CGIncludes 검색 경로와 같음). include 문자열 이동·include 그래프가 연결된다
+  - 2026-11-26 바뀜(PA5, 사용자 결정): 전처리기가 `.cginc`도 펼친다. 아래 두 줄은 당시 결정 기록이다. 측정 결과 모호 비율은 그대로였다(0.166%)
   - **내부는 펼치지 않는다**: 전처리기는 `<BUILTIN>` 파일을 연결만 하는 include로 다루고, 내용을 분석 단위에 넣지 않는다. `.cginc` 전용 해석 규칙은 만들지 않는다. 내부까지 펼치면 `UnityCG.cginc` 계열 정의가 URP·Core 정의와 겹쳐 오히려 오해석·모호성이 생기기 때문이다
   - 결과: `UnityObjectToClipPos` 같은 이름은 미해석으로 남고, 측정에서는 "내장 include" 분류로 따로 센다
   - 노출: 파일 목록에서 읽기 전용으로 열 수 있다. 심볼 검색·심볼 페이지·검색 노출용 파일 페이지·sitemap에서는 뺀다
@@ -1427,7 +1428,20 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 테스트: BOM 뒤 `#define`이 지시문으로 처리된다(수정 전 실패 확인)
   - 결과: 파싱 오류가 있는 분석 53개 → 47개(`Vrs*.hlsl:1` 4곳 6개 사라짐). occurrence 87,007 → 87,015
   - 검사: `test:core` 68개, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 78,061 → 78,069), `check:index` 결정성(22,433,734바이트), `check:runtime`, `astro check` 0 errors
-- [ ] PA5·PA6 다시 측정하고 문맥 부족 목록 확정. 패스 unit의 오류가 0이 되면 생성기가 패스 unit 오류를 실패로 처리
+- [x] PA5 내장 `.cginc`를 펼치고 CGPROGRAM 패스에 Unity의 자동 include를 넣는다(`FallbackShader.shader:18` 등 3개 셰이더, 5개 분석. 사용자 결정 2026-11-26: 정확성과 동작 일관성)
+  - 원인: 내장 `.cginc`가 연결 전용이라 본문을 펼치지 않아 `UNITY_VERTEX_INPUT_INSTANCE_ID` 같은 매크로가 정의되지 않았다
+  - 확인: `UnityShaderCompiler.exe`가 CGPROGRAM 앞에 `HLSLSupport.cginc`·`UnityShaderVariables.cginc`·`UnityShaderUtilities.cginc` include를 넣는다(실행 파일의 문자열, 오라클의 `unknownPaths`에도 같은 세 파일). HLSLPROGRAM에는 넣지 않는다
+  - 수정
+    - 전처리기가 `<BUILTIN>` 파일을 모두 펼친다. `IncludeRecord.linkOnly`, `isLinkOnlyInclude` 옵션, `isUnexpandedIncludeFileId`를 지웠다. 색인은 `<BUILTIN>` 파일을 계속 단독 분석하지 않고 진입 페이지도 없다(`isLinkOnlyIncludeFileId`)
+    - `passSegments`: CGPROGRAM 패스 앞에 자동 include 세 줄짜리 가상 파일(`<unity>/CGProgramPrologue.hlsl`)을 둔다. `#pragma instancing_options`에 따라 Unity가 그 사이에 넣는 define은 다루지 않는다
+    - 워커 진단: CGPROGRAM 패스와 내장 include를 쓰는 unit도 `CORE_UNRESOLVED`·`CORE_PARSE`를 보인다(제외 조건 삭제)
+    - `check:core-preprocess`: 연결 전용 unit 분류 집계를 지웠다
+  - 패키지 CG 셰이더는 6개이고 CGINCLUDE·HLSLINCLUDE를 섞어 쓰는 곳은 없다. include 블록을 언어별로 나누는 규칙은 넣지 않았다
+  - 테스트: 내장 `.cginc`가 펼쳐진다(이전 연결 전용 테스트를 바꿈), CGPROGRAM 패스에만 자동 include가 들어간다
+  - 결과: 파싱 오류가 있는 분석 47개 → 42개. 패스 unit(`.shader` 패스)의 파싱 오류 0. `check:core-preprocess` 패스 unit 미해석 참조 7개(0.0004%, Phase 3 측정은 0.007%), 호출 미해석 0.002%(Phase 3 측정 0.014%), 모호 0.166%(Phase 3 측정과 같음)
+  - 검사: `test:core` 69개, `check:oracle` 기준 통과, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 78,069 → 78,151, 버려진 인자 560 → 564), `check:index` 결정성(22,450,096바이트), `check:runtime`, `astro check` 0 errors, 빌드 2,946페이지
+  - 브라우저 확인: `FallbackShader.shader` 17행 `UNITY_VERTEX_INPUT_INSTANCE_ID` hover → `<BUILTIN>/UnityInstancing.cginc:104` 매크로, 30행 `UnityObjectToClipPos(v.vertex)` → `float4 UnityObjectToClipPos(float4)` `<BUILTIN>/UnityShaderUtilities.cginc:53`, 진단 표시 0
+- [ ] PA6 다시 측정하고 문맥 부족 목록 확정. 패스 unit의 오류가 0이 되면 생성기가 패스 unit 오류를 실패로 처리
 
 ### Phase 7. 검색 노출
 - [x] 파일별 진입 페이지를 모든 패키지 파일로 확장(v5에만 있는 169개 추가, 원본은 v5 `sources/`) — `8462e28e`. 빌드 489 페이지, `check:site` 통과(sitemap URL 484개)
@@ -1469,7 +1483,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] A2 패키지 include 연동: `#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"`의 include 문자열 F12 → `<URP>/ShaderLibrary/Core.hlsl`. 본문의 `TransformObjectToHClip` F12 → `<CORE>/ShaderLibrary/SpaceTransforms.hlsl`의 정의 줄, hover에 시그니처, 참조 찾기에 패키지 쪽 사용처 포함
 - [x] A3 워크스페이스 안 include: `virtual:` 폴더에 `MyLib.hlsl`을 만들고 `.shader`에서 `#include "MyLib.hlsl"`(상대 경로). include 문자열 F12 → `MyLib.hlsl`, `MyLib`의 함수 F12·hover·completion 동작. `MyLib.hlsl`을 고치면 그 파일을 include한 `.shader`의 진단·정의가 갱신된다(워커 캐시 무효화)
 - [x] A4 없는 include: 오타 경로에 "include not found" 진단이 include 줄에 표시되고, 나머지 분석은 계속된다
-- [x] A5 `#include "UnityCG.cginc"`(워크스페이스): `<BUILTIN>/UnityCG.cginc`로 연결된다(위 Phase 3 후속 항목). 연결 전용이라 내부 이름은 미해석으로 남는 것이 정상
+- [x] A5 `#include "UnityCG.cginc"`(워크스페이스): `<BUILTIN>/UnityCG.cginc`로 연결된다(위 Phase 3 후속 항목). 연결 전용이라 내부 이름은 미해석으로 남는 것이 정상(2026-11-26 PA5부터 펼쳐서 해석된다)
 - [x] A6 `.shader`의 여러 Pass: 커서가 있는 Pass 기준으로 분석된다(Pass를 옮겨 다니며 hover 결과가 그 Pass의 include 문맥을 따르는지)
 - [x] A7 ZIP 가져오기/내보내기, 공유 링크 복원 뒤에도 A1~A3이 그대로 동작한다
 - [x] A8 성능: `check:perf-core` 기준 통과, Lit 수준 워크스페이스 셰이더의 첫 분석·편집 후 재분석 시간 기록
@@ -1484,7 +1498,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - include 존재 판정: 워크스페이스 목록과 v5 manifest로 한다
     - include 문자열 F12를 새 코어와 색인이 처리한다
     - `.shader` 진단·시맨틱 토큰을 모든 Pass에 대해 합친다
-    - 구문 오류를 `CORE_PARSE` 경고로 표시한다(연결 전용 문맥과 CGPROGRAM Pass는 제외)
+    - 구문 오류를 `CORE_PARSE` 경고로 표시한다(연결 전용 문맥과 CGPROGRAM Pass는 제외. 2026-11-26 PA5부터 제외 없음)
     - 결과 캐시를 Pass 단위로 바꿨다
   - 점검 때 찾은 v2 경로(워크스페이스 hover 대체, v2 워커 문서 동기화·시맨틱 토큰·precise 요청, 패키지 파일 v2 진단, 페이지 로드 때 `viewer-v2/` 요청)는 v2 삭제(V1·V2·V3b-1)로 모두 없어졌다
   - [x] 공유 링크 복원 순서: 같은 경로의 세션 초안(sessionStorage)이 공유 링크 내용을 덮어쓴다 — 복원 시 해당 파일 초안을 지우고, 적용한 `svws`를 URL에서 지운다(새로고침은 복원된 작업 공간과 이후 편집을 유지)

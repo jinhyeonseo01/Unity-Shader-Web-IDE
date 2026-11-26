@@ -148,7 +148,7 @@ test("macro definitions and uses are recorded with locations", () => {
   assert.deepEqual(r.macroUses.map((u) => [u.name, u.inDirective, !!u.definition]), [["K", true, true], ["K", false, true]]);
 });
 
-test("built-in CGIncludes are link-only: resolved through <BUILTIN>, never expanded", () => {
+test("built-in CGIncludes resolve through <BUILTIN> and are expanded (plan §3.13.4 PA5)", () => {
   const sources: Record<string, string> = {
     "<URP>/Shaders/Fallback.shader.hlsl": '#include "UnityCG.cginc"\nfloat4 f() { return UnityObjectToClipPos(0); }\n',
     "<BUILTIN>/UnityCG.cginc": "#define UNITY_CG_INCLUDED\nfloat4 UnityObjectToClipPos(float3 p) { return 0; }\n",
@@ -159,10 +159,33 @@ test("built-in CGIncludes are link-only: resolved through <BUILTIN>, never expan
     resolveInclude: createIncludeResolver({ exists: (id) => id in sources }),
     loadFile: load,
   });
-  assert.deepEqual(r.includes.map((i) => [i.targetFileId, i.linkOnly]), [["<BUILTIN>/UnityCG.cginc", true]]);
-  assert.equal(r.files.has("<BUILTIN>/UnityCG.cginc"), false);
-  assert.equal(r.finalMacros.has("UNITY_CG_INCLUDED"), false);
+  assert.deepEqual(r.includes.map((i) => i.targetFileId), ["<BUILTIN>/UnityCG.cginc"]);
+  assert.equal(r.files.has("<BUILTIN>/UnityCG.cginc"), true);
+  assert.equal(r.finalMacros.has("UNITY_CG_INCLUDED"), true);
   assert.equal(r.diagnostics.length, 0);
+});
+
+test("a CGPROGRAM pass gets Unity's implicit CGIncludes; an HLSLPROGRAM pass does not (plan §3.13.4 PA5)", async () => {
+  const { preprocessUnityPass } = await import("../../src/analysis-core/unit/unity-pass-unit");
+  const shader = (block: string) => `Shader "X" { SubShader { Pass {\n${block}PROGRAM\nfixed4 c;\nEND${block}\n} } }\n`;
+  const sources: Record<string, string> = {
+    "<URP>/Cg.shader": shader("CG"),
+    "<URP>/Hlsl.shader": shader("HLSL"),
+    "<BUILTIN>/HLSLSupport.cginc": "#define fixed4 half4\n",
+    "<BUILTIN>/UnityShaderVariables.cginc": "float4 _Time;\n",
+    "<BUILTIN>/UnityShaderUtilities.cginc": '#include "UnityShaderVariables.cginc"\n',
+  };
+  const load = (id: string) => (id in sources ? new SourceFile(id, sources[id]) : null);
+  const run = (fileId: string) => preprocessUnityPass({
+    file: load(fileId)!, subShaderIndex: 0, passIndex: 0, platform: "d3d", stage: "fragment", keywords: [],
+    resolveInclude: createIncludeResolver({ exists: (id) => id in sources }), loadFile: load,
+  })!.result;
+  const cg = run("<URP>/Cg.shader");
+  assert.deepEqual(cg.includes.map((i) => i.targetFileId), ["<BUILTIN>/HLSLSupport.cginc", "<BUILTIN>/UnityShaderVariables.cginc", "<BUILTIN>/UnityShaderUtilities.cginc", "<BUILTIN>/UnityShaderVariables.cginc"]);
+  assert.match(outText(cg), /float4 _Time ; half4 c ;$/);
+  const hlsl = run("<URP>/Hlsl.shader");
+  assert.deepEqual(hlsl.includes, []);
+  assert.match(outText(hlsl), /fixed4 c ;$/);
 });
 
 test("built-in .hlsl headers are expanded: ShaderApiReflectionSupport.hlsl (plan §3.13.4 PA1)", () => {
@@ -176,7 +199,7 @@ test("built-in .hlsl headers are expanded: ShaderApiReflectionSupport.hlsl (plan
     resolveInclude: createIncludeResolver({ exists: (id) => id in sources }),
     loadFile: load,
   });
-  assert.deepEqual(r.includes.map((i) => [i.targetFileId, i.linkOnly]), [["<BUILTIN>/ShaderApiReflectionSupport.hlsl", false]]);
+  assert.deepEqual(r.includes.map((i) => i.targetFileId), ["<BUILTIN>/ShaderApiReflectionSupport.hlsl"]);
   assert.equal(outText(r), "void F ( ) { }");
 });
 
