@@ -25,6 +25,13 @@ test("lexer: numbers, punctuators, comments, splices", () => {
   assert.equal(tokens[7].atLineStart, true);
 });
 
+test("a byte order mark at the start of the file is skipped (plan §3.13.4 PA4)", () => {
+  const file = new SourceFile("a", "﻿#define X 1\nint y = X;");
+  const tokens = lex(file);
+  assert.deepEqual(tokens.slice(0, 2).map((t) => [t.text, t.start, t.atLineStart]), [["#", 1, true], ["define", 2, false]]);
+  assert.equal(outText(run({ "a.hlsl": file.text }, "a.hlsl")), "int y = 1 ;"); // the directive still starts its line
+});
+
 test("expr: precedence, ternary, comparisons", () => {
   const ev = (src: string) => {
     const r = evaluateExpression(lex(new SourceFile("e", src)));

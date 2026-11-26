@@ -33,6 +33,8 @@ export function lex(file: SourceFile, options: LexOptions = {}): Token[] {
   const text = file.text;
   const end = options.end ?? text.length;
   let pos = options.start ?? 0;
+  // A byte order mark at the start of the file is not a token (plan §3.13.4 PA4).
+  if (pos === 0 && text.charCodeAt(0) === 0xfeff) pos = 1;
   const tokens: Token[] = [];
   let atLineStart = true;
   let leadingSpace = false;

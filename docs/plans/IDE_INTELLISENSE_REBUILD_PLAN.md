@@ -928,7 +928,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 후속(§3.12.6, 사용자 질문 2026-11-26): NC4 다른 매크로를 거쳐 버려지는 인자 → NC5 평가하지 않은 조건의 이름 → NC6 버려진 인자 hover에 효력 있는 정의
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
-### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA3 완료, PA4~PA6 대기
+### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA4 완료, PA5·PA6 대기
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 남은 순서: PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5·PA6 다시 측정. NC 다음, Phase 7보다 먼저 한다
 
@@ -1418,11 +1418,15 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] PA3 `##`와 매크로 인자(`GBufferOutput.hlsl:11`, 69개 분석)
   - FXC 확인(`fxc -P`): FXC는 `#`·`##` 피연산자 인자를 먼저 펼친다. `STR(TWO)` → `"2"`, `CAT(TWO,TWO)` → `22`, `DECL_SV_TARGET(GBUFFER_IDX_AFTER(3))` → `SV_Target4`. 표준 C와 DXC는 펼치지 않는다
   - 결정: Unity D3D 기본인 FXC에 맞춘다. `substitute`가 `#`·`##` 피연산자로 펼친 인자를 쓴다(`operand`). 원래 인자 토큰은 출력에 닿은 것으로 표시한다(버려진 인자 판정 유지)
-  - 한계: `#pragma use_dxc` 패스도 FXC 방식으로 펼친다. 패키지에서 `#`·`##` 피연산자에 매크로가 들어가는 곳은 `GBufferOutput.hlsl`뿐이라 차이가 드러나지 않는다
+  - 한계: `#pragma use_dxc` 패스도 FXC 방식으로 펼친다. 패키지에는 `use_dxc` 패스가 없다(`never_use_dxc metal` 2곳뿐). 워크스페이스 셰이더가 `use_dxc`를 쓰면 차이가 날 수 있다
   - 테스트: FXC `-P` 출력과 같은 텍스트(수정 전 실패 확인)
   - 결과: 파싱 오류가 있는 분석 122개 → 53개. `GBufferOutput.hlsl:11`이 사라졌다. occurrence 86,991 → 87,007
   - 검사: `test:core` 67개, `check:oracle` 기준 통과, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 78,055 → 78,061), `check:index` 결정성(22,433,266바이트), `check:runtime`, `astro check` 0 errors
-- [ ] PA4 BOM 건너뛰기(`Vrs*.hlsl`)
+- [x] PA4 BOM 건너뛰기(`Vrs*.hlsl`)
+  - 렉서가 파일 맨 앞의 U+FEFF를 토큰으로 만들지 않는다. 오프셋은 그대로라 위치 매핑이 바뀌지 않고, 첫 줄 지시문은 그대로 줄의 시작이다
+  - 테스트: BOM 뒤 `#define`이 지시문으로 처리된다(수정 전 실패 확인)
+  - 결과: 파싱 오류가 있는 분석 53개 → 47개(`Vrs*.hlsl:1` 4곳 6개 사라짐). occurrence 87,007 → 87,015
+  - 검사: `test:core` 68개, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 78,061 → 78,069), `check:index` 결정성(22,433,734바이트), `check:runtime`, `astro check` 0 errors
 - [ ] PA5·PA6 다시 측정하고 문맥 부족 목록 확정. 패스 unit의 오류가 0이 되면 생성기가 패스 unit 오류를 실패로 처리
 
 ### Phase 7. 검색 노출
