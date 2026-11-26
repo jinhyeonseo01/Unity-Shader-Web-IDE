@@ -20,6 +20,7 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     indexSummaryEl: root.querySelector<HTMLElement>("[data-svv2-index-summary]")!,
     indexListEl: root.querySelector<HTMLElement>("[data-svv2-index-list]")!,
     indexEmptyEl: root.querySelector<HTMLElement>("[data-svv2-index-empty]")!,
+    indexFiltersEl: root.querySelector<HTMLElement>("[data-svv2-index-filters]")!,
     graphPageEl: root.querySelector<HTMLElement>("[data-svv2-page-graph]")!,
     graphRootEl: root.querySelector<HTMLElement>("[data-svv2-graph-root]")!,
     docsPageEl: root.querySelector<HTMLElement>("[data-svv2-page-docs]")!,

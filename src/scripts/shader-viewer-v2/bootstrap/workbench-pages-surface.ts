@@ -580,10 +580,105 @@ export function createWorkbenchPagesSurfaceController(
     });
   }
 
+  // Package and file type chips (plan §9 R7). Both are multi-select; an empty
+  // list means no filter. Chips sit under the search box, always visible.
+  const INDEX_PACKAGES = ["URP", "URP_CONFIG", "CORE", "BUILTIN"];
+  const INDEX_PACKAGE_LABELS: Record<string, string> = { URP: "URP", URP_CONFIG: "URP Config", CORE: "Core", BUILTIN: "Built-in" };
+  const INDEX_TYPES = [".shader", ".hlsl", ".cginc", ".compute"];
+  const packageOfFileId = (fileId: string) => /^<([^>]+)>/.exec(fileId)?.[1] ?? "";
+  const typeOfFileId = (fileId: string) => {
+    const dot = fileId.lastIndexOf(".");
+    const ext = dot >= 0 ? fileId.slice(dot).toLowerCase() : "";
+    return ext === ".hlsli" ? ".hlsl" : ext === ".cg" ? ".cginc" : ext;
+  };
+
+  function renderIndexFilters(): void {
+    const el = state.layout.indexFiltersEl;
+    el.replaceChildren();
+    const group = (label: string, values: string[], selected: string[], text: (value: string) => string) => {
+      const section = document.createElement("div");
+      section.className = "shader-viewer-v2-index-filter-group";
+      section.setAttribute("role", "group");
+      section.setAttribute("aria-label", label);
+      const heading = document.createElement("span");
+      heading.className = "shader-viewer-v2-files-filter-heading";
+      heading.textContent = label;
+      section.appendChild(heading);
+      for (const value of values) {
+        const on = selected.includes(value);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `shader-viewer-v2-files-chip${on ? " is-on" : ""}`;
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+        chip.textContent = text(value);
+        chip.addEventListener("click", () => {
+          const at = selected.indexOf(value);
+          if (at >= 0) selected.splice(at, 1);
+          else selected.push(value);
+          deps.session.persistSessionSnapshot(undefined, { resume: true });
+          renderIndexPage();
+        });
+        section.appendChild(chip);
+      }
+      return section;
+    };
+    el.append(
+      group(deps.text(state, "files.filter.packages"), INDEX_PACKAGES, state.indexPackageFilter, (v) => INDEX_PACKAGE_LABELS[v] ?? v),
+      group(deps.text(state, "files.filter.types"), INDEX_TYPES, state.indexTypeFilter, (v) => v),
+    );
+    if (state.indexPackageFilter.length + state.indexTypeFilter.length > 0) {
+      const reset = document.createElement("button");
+      reset.type = "button";
+      reset.className = "shader-viewer-v2-files-filter-reset";
+      reset.textContent = deps.text(state, "files.filter.reset");
+      reset.addEventListener("click", () => {
+        state.indexPackageFilter.length = 0;
+        state.indexTypeFilter.length = 0;
+        deps.session.persistSessionSnapshot(undefined, { resume: true });
+        renderIndexPage();
+      });
+      el.appendChild(reset);
+    }
+  }
+
+  // Index search state in the address (plan §9 R7): ?q=&kind=&pkg=&type=.
+  // Read once on the first Index render (overrides the restored session), then
+  // kept in sync with replaceState so a search can be shared as a link.
+  let indexUrlStateRead = false;
+  function readIndexUrlState(): void {
+    if (indexUrlStateRead) return;
+    indexUrlStateRead = true;
+    const params = new URL(window.location.href).searchParams;
+    const list = (key: string, allowed: string[]) =>
+      (params.get(key) || "").split(",").map((v) => v.trim()).filter((v) => allowed.includes(v));
+    if (params.has("q")) state.indexQuery = params.get("q") || "";
+    if (params.has("kind")) state.indexKindFilter = (params.get("kind") || "all").toLowerCase();
+    if (params.has("pkg")) state.indexPackageFilter.splice(0, Infinity, ...list("pkg", INDEX_PACKAGES));
+    if (params.has("type")) state.indexTypeFilter.splice(0, Infinity, ...list("type", INDEX_TYPES));
+    if (state.layout.indexSearchInputEl.value !== state.indexQuery) state.layout.indexSearchInputEl.value = state.indexQuery;
+  }
+
+  function writeIndexUrlState(): void {
+    if (!deps.session.isIndexPageActive()) return;
+    const url = new URL(window.location.href);
+    const set = (key: string, value: string) => {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    };
+    set("q", state.indexQuery.trim());
+    set("kind", state.indexKindFilter === "all" ? "" : state.indexKindFilter);
+    set("pkg", state.indexPackageFilter.join(","));
+    set("type", state.indexTypeFilter.join(","));
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }
+
   function renderIndexPage(): void {
     state.layout.indexTitleEl.textContent = deps.text(state, "index.title");
     state.layout.indexDescriptionEl.textContent = deps.text(state, "index.description");
+    readIndexUrlState();
     syncIndexKindFilterOptions();
+    renderIndexFilters();
+    writeIndexUrlState();
 
     const isLoading = !state.projectSymbolsReady && !state.projectSymbolsFailed && state.projectIndexEntries.length === 0;
     const isFailed = state.projectSymbolsFailed && state.projectIndexEntries.length === 0;
@@ -610,8 +705,15 @@ export function createWorkbenchPagesSurfaceController(
       state.indexQuery,
       state.indexKindFilter,
     );
+    const packages = state.indexPackageFilter;
+    const types = state.indexTypeFilter;
+    const filteredEntries = packages.length + types.length === 0
+      ? queryResult.entries
+      : queryResult.entries.filter((entry) =>
+        (packages.length === 0 || packages.includes(packageOfFileId(entry.fileId)))
+        && (types.length === 0 || types.includes(typeOfFileId(entry.fileId))));
     const result = renderSymbolIndexEntries({
-      entries: queryResult.entries,
+      entries: filteredEntries,
       maxItems: INDEX_PAGE_MAX_VISIBLE_RESULTS,
       listEl: state.layout.indexListEl,
       emptyEl: state.layout.indexEmptyEl,

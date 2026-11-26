@@ -244,6 +244,7 @@ export function renderViewerV2LayoutMarkup(
                   </div>
                   <select class="shader-viewer-v2-mode-select shader-viewer-v2-index-kind-select" data-svv2-index-kind aria-label="${text("index.kind.all")}"></select>
                 </div>
+                <div class="shader-viewer-v2-index-filters" data-svv2-index-filters></div>
                 <p class="shader-viewer-v2-info-text shader-viewer-v2-index-summary" data-svv2-index-summary>${text("index.summary.loading")}</p>
                 <div class="shader-viewer-v2-index-list" data-svv2-index-list></div>
                 <p class="shader-viewer-v2-empty shader-viewer-v2-index-empty" data-svv2-index-empty hidden>${text("index.empty.loading")}</p>

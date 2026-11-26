@@ -1017,10 +1017,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   7. 편집기 도구줄 숨기기
 - 진행
   - [x] 1·2·7, 종류 이름 번역(`966e614e`, `2cbf4cd9`, `4d5d1e9c`)
-  - [x] 상단 Files 탭: Workspaces 다음, `/ide/files/`로 가는 링크(`feature-nav.ts` `extraLinks`) — 이 커밋
-  - [ ] 3 패키지·파일 종류 칩
-  - [ ] 5 키보드
-  - [ ] 6 주소 상태
+  - [x] 상단 Files 탭: Workspaces 다음, `/ide/files/`로 가는 링크(`feature-nav.ts` `extraLinks`) — `87105a6d`
+  - [x] 3 패키지·파일 종류 칩: 검색창 아래 한 줄, 여러 개 선택, 필터 지우기 링크 — 이 커밋
+  - [x] 5 키보드: Index 화면에서 `/`는 Index 검색으로, 검색창 ↓ → 첫 행, ↑↓ 행 이동, 첫 행 ↑ → 검색창 — 이 커밋
+  - [x] 6 주소 상태 `?q=&kind=&pkg=&type=`: 첫 렌더에 읽고(세션 복원보다 우선) replaceState로 맞춘다 — 이 커밋
+  - [x] 행 간격: 목록의 grid gap과 상속 줄 높이 때문에 45px이던 행 간격을 줄였다 — 이 커밋
 - 확인: 1400px·1024px·모바일 폭 스크린샷, 전체 스크롤 프레임 저하 없음, 예시 검색어(`TransformObjectToHClip`, `Lit`, `SAMPLE_TEXTURE2D`) 첫 결과, `check:site`·`check:runtime`·`check:ide-layout`
 
 #### R5. 설정 옵션 점검·재정비

@@ -2,6 +2,7 @@ import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
 import { indexFileEntries, indexIncludeGraph, onIndexProblem, retryIndexLoad, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
 import { mountActivityView, setActivityNotice } from "./viewer/activity";
 import { bindFilesSearchShortcut } from "./ui/files-panel";
+import { bindIndexKeyboard } from "./ui/symbol-index-page";
 import { mountPanelResizers } from "./ui/panel-resize";
 import type { ViewerV2Manifest } from "./types";
 import { loadUnityLanguageCatalog } from "./language/catalog";
@@ -612,7 +613,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     initialZoomPercent: settings.initialZoomPercent,
   });
   mountActivityView(state.layout.activityEl, (key, params) => text(state, key, params));
-  bindFilesSearchShortcut(state.layout.filesSearchInputEl);
+  // "/" goes to the Index search on the Index page, else to the Files search.
+  bindFilesSearchShortcut(() => (state.layout.indexSearchInputEl.offsetParent ? state.layout.indexSearchInputEl : state.layout.filesSearchInputEl));
+  bindIndexKeyboard(state.layout.indexSearchInputEl, state.layout.indexListEl);
   mountPanelResizers(state.layout.shellEl, { files: state.layout.filesPanelEl, outline: state.layout.outlinePanelEl }, {
     resize: text(state, "layout.panel.resize"),
   });

@@ -17,6 +17,7 @@ export type ViewerV2Layout = {
   indexSummaryEl: HTMLElement;
   indexListEl: HTMLElement;
   indexEmptyEl: HTMLElement;
+  indexFiltersEl: HTMLElement;
   graphPageEl: HTMLElement;
   graphRootEl: HTMLElement;
   docsPageEl: HTMLElement;

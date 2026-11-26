@@ -170,6 +170,9 @@ export type RuntimeState = {
   indexKindOptionsRenderKey: string;
   indexQuery: string;
   indexKindFilter: string;
+  /** Index package and file type chips (plan §9 R7); empty = all. */
+  indexPackageFilter: string[];
+  indexTypeFilter: string[];
   projectSemanticSnapshotId: ProjectSnapshotId | null;
   semanticTokensDidChange: MonacoEventEmitter<void>;
   runtimeTraceEnabled: boolean;

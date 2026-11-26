@@ -363,8 +363,9 @@ function bindKeyboard(listEl: HTMLElement): void {
   });
 }
 
-export function bindFilesSearchShortcut(searchInput: HTMLInputElement): void {
+export function bindFilesSearchShortcut(resolveInput: () => HTMLInputElement): void {
   document.addEventListener("keydown", (event) => {
+    const searchInput = resolveInput();
     if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
     const target = event.target as HTMLElement | null;
     if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;

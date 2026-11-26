@@ -1695,8 +1695,9 @@
   }
 
   /* Index results (plan §9 R7 step 1): compact rows. */
-  .shader-code-viewer-root--v2 .shader-viewer-v2-index-rows {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-list.shader-viewer-v2-index-rows {
     display: block;
+    gap: 0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-row {
@@ -1710,8 +1711,10 @@
     align-items: center;
     gap: 0.6rem;
     width: 100%;
-    min-height: 1.9rem;
-    padding: 0.2rem 0.6rem;
+    box-sizing: border-box;
+    min-height: 1.75rem;
+    padding: 0.18rem 0.6rem;
+    line-height: 1.35;
     border: 0;
     background: transparent;
     color: var(--svv2-text);
@@ -2646,6 +2649,28 @@
     border-radius: 0.32rem;
     padding-left: 0.58rem;
     padding-right: 0.58rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.1rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-filter-group .shader-viewer-v2-files-filter-heading {
+    margin-right: 0.2rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-open:focus-visible {
+    box-shadow: inset 2px 0 0 #007fd4;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-summary {

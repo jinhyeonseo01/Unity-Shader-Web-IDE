@@ -145,3 +145,30 @@ export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): Re
     truncated: rendered.truncated,
   };
 }
+
+// ↓ from the search box goes to the first row; ↑/↓ move between rows; ↑ on
+// the first row returns to the search box. Enter opens (native button).
+export function bindIndexKeyboard(searchInput: HTMLInputElement, listEl: HTMLElement): void {
+  const rows = () => Array.from(listEl.querySelectorAll<HTMLButtonElement>(".shader-viewer-v2-index-open"));
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown") return;
+    const first = rows()[0];
+    if (!first) return;
+    event.preventDefault();
+    first.focus();
+  });
+  listEl.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const list = rows();
+    const at = list.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0) return;
+    event.preventDefault();
+    if (event.key === "ArrowUp" && at === 0) {
+      searchInput.focus();
+      return;
+    }
+    const next = list[at + (event.key === "ArrowDown" ? 1 : -1)];
+    next?.focus();
+    next?.scrollIntoView({ block: "nearest" });
+  });
+}
