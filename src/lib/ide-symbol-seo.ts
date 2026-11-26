@@ -9,6 +9,7 @@ export type IdeSymbolDefinition = {
   col: number; // 1-based
   detail: string;
   fileRoutePath: string;
+  code: string; // definition source (body up to 60 lines), empty when unknown
 };
 
 export type IdeSymbolSeo = {

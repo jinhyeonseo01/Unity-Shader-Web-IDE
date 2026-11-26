@@ -59,6 +59,7 @@ const fileNameOf = (fileId: string) => fileId.split("/").at(-1) || fileId;
             {fileNameOf(definition.fileId)}:{definition.line}
           </a>
           <span class="shader-symbol-panel__definition-path">{definition.fileId}</span>
+          {definition.code && <pre class="shader-symbol-panel__code" data-ide-symbol-definition-code><code>{definition.code}</code></pre>}
         </li>
       ))}
     </ol>

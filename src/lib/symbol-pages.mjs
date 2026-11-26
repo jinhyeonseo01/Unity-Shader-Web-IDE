@@ -30,7 +30,50 @@ function readSymbolIndex(generatedRoot) {
   const xrefChunks = fs.existsSync(xrefDir)
     ? fs.readdirSync(xrefDir).filter((f) => f.endsWith(".json")).sort().map((f) => index.readJson(`xref/${f}`))
     : [];
-  return { root: index.root, manifest: index.manifest, search: index.readJson("search.json"), xrefChunks };
+  return { root: index.root, manifest: index.manifest, search: index.readJson("search.json"), xrefChunks, sourcePath: index.sourcePath };
+}
+
+const CODE_LINE_LIMIT = 60;
+
+/**
+ * Source text of one definition (plan §3.10 4, shown on the symbol page): a
+ * macro with its `\` continuation lines; a function or struct from its line to
+ * the brace closing its body (a prototype: to its `;`). At most
+ * CODE_LINE_LIMIT lines; a longer body ends with `// ...`.
+ */
+export function definitionCode(lines, line, kind) {
+  const start = line - 1;
+  if (start < 0 || start >= lines.length) return "";
+  const out = [];
+  if (kind === "macro") {
+    for (let i = start; i < lines.length && out.length < CODE_LINE_LIMIT; i += 1) {
+      out.push(lines[i]);
+      if (!/\\\s*$/.test(lines[i])) break;
+    }
+  } else {
+    let depth = 0;
+    let opened = false;
+    for (let i = start; i < lines.length; i += 1) {
+      if (out.length === CODE_LINE_LIMIT) {
+        out.push("// ...");
+        break;
+      }
+      out.push(lines[i]);
+      const code = lines[i].replace(/\/\/.*$/, "").replace(/"(?:[^"\\]|\\.)*"/g, "");
+      for (const ch of code) {
+        if (ch === "{") { depth += 1; opened = true; }
+        else if (ch === "}") depth -= 1;
+        else if (ch === ";" && !opened && depth === 0) return trimIndent(out);
+      }
+      if (opened && depth <= 0) break;
+    }
+  }
+  return trimIndent(out);
+}
+
+function trimIndent(lines) {
+  const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => /^[ \t]*/.exec(l)[0].length));
+  return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0).trimEnd()).join("\n");
 }
 
 const PACKAGE_LABELS = { URP: "URP", CORE: "Core", BUILTIN: "Built-in" };
@@ -49,7 +92,7 @@ let pagesCacheRoot = null;
  * @returns {Array<{ name: string, routePath: string, kinds: string[], packages: string[], packageVersion: string,
  *   useCount: number, usedInFiles: number,
  *   usedIn: Array<{ fileId: string, fileRoutePath: string, count: number }>,
- *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string }> }>}
+ *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string }> }>}
  */
 export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
   if (pagesCache && pagesCacheRoot === generatedRoot) return pagesCache;
@@ -75,6 +118,16 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     }
   }
 
+  const sourceLines = new Map(); // fileIndex -> source lines (v5 sources/)
+  const sourceLinesOf = (fileIndex) => {
+    if (!sourceLines.has(fileIndex)) {
+      const key = files[fileIndex]?.key;
+      const file = key ? index.sourcePath(key) : "";
+      sourceLines.set(fileIndex, file && fs.existsSync(file) ? fs.readFileSync(file, "utf8").split(/\r?\n/) : []);
+    }
+    return sourceLines.get(fileIndex);
+  };
+
   const byName = new Map();
   for (const [name, kind, fileIndex, line, col, detail] of index.search.rows ?? []) {
     if (!PAGE_KINDS.has(kind) || INCLUDE_GUARD_RE.test(name)) continue;
@@ -83,6 +136,7 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     if (!byName.has(name)) byName.set(name, []);
     byName.get(name).push({
       kind, fileId, package: packageOfFileId(fileId), line, col, detail, fileRoutePath: toIdeFileRoutePath(fileId),
+      code: definitionCode(sourceLinesOf(fileIndex), line, kind),
     });
   }
 
