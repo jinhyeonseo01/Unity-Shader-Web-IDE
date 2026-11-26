@@ -1,0 +1,136 @@
+---
+// List page of one package folder (plan §3.10 3): its subfolders and source
+// files as a file-browser table, with the folder trail as breadcrumb.
+import SourceIndexLayout from "../layouts/SourceIndexLayout.astro";
+import SourceIcon from "./SourceIcon.astro";
+import { toAbsoluteSeoUrl } from "../lib/seo";
+import { IDE_FILE_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
+import { countOf, formatCount, packageNameOf, sourceTypeLabel } from "../lib/source-list-format.mjs";
+
+type FolderLink = { folderId: string; name: string; routePath: string; fileCount: number };
+type FileLink = { fileId: string; fileName: string; routePath: string; lineCount: number; symbolCount: number };
+
+interface Props {
+  folder: {
+    folderId: string;
+    name: string;
+    routePath: string;
+    trail: Array<{ name: string; routePath: string }>;
+    folders: FolderLink[];
+    files: FileLink[];
+    fileCount: number;
+  };
+}
+
+const { folder } = Astro.props;
+const packageName = packageNameOf(folder.folderId);
+const title = `${folder.folderId}/ — ${packageName} shader sources`;
+const description =
+  `${formatCount(folder.fileCount)} Unity shader source files under ${folder.folderId} (${packageName}): `
+  + `${folder.folders.length} folders and ${folder.files.length} files, each opening in the Unity Shader Web IDE.`;
+const canonicalUrl = toAbsoluteSeoUrl(folder.routePath, Astro.site, Astro.url, "route");
+const items = [
+  ...folder.folders.map((f) => ({ name: `${f.folderId}/`, routePath: f.routePath })),
+  ...folder.files.map((f) => ({ name: f.fileId, routePath: f.routePath })),
+];
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl}#webpage`,
+    name: title,
+    url: canonicalUrl,
+    description,
+    inLanguage: "ko",
+    mainEntity: {
+      "@type": "ItemList",
+      "@id": `${canonicalUrl}#folder-list`,
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        url: toAbsoluteSeoUrl(item.routePath, Astro.site, Astro.url, "route"),
+      })),
+    },
+  },
+];
+const breadcrumb = [
+  { name: "Files", href: IDE_FILE_INDEX_ROUTE_PATH },
+  ...folder.trail.map((f) => ({ name: f.name, href: f.routePath })),
+  { name: folder.name },
+];
+const parent = folder.trail.at(-1) ?? { name: "Files", routePath: IDE_FILE_INDEX_ROUTE_PATH };
+const lineTotal = folder.files.reduce((n, f) => n + f.lineCount, 0);
+const symbolTotal = folder.files.reduce((n, f) => n + f.symbolCount, 0);
+---
+
+<SourceIndexLayout
+  title={title}
+  description={description}
+  canonicalPath={folder.routePath}
+  breadcrumb={breadcrumb}
+  structuredData={structuredData}
+  dataAttribute="data-ide-folder-index"
+>
+  <header class="sx-head">
+    <p class="sx-kicker">Folder · {packageName}</p>
+    <h1 class="sx-title sx-title--path">{folder.folderId}/</h1>
+    <ul class="sx-meta">
+      {folder.folders.length > 0 && <li>{countOf(folder.folders.length, "folder")}</li>}
+      {folder.files.length > 0 && <li>{countOf(folder.files.length, "file")}</li>}
+      {folder.fileCount !== folder.files.length && <li>{countOf(folder.fileCount, "file")} in total</li>}
+      {lineTotal > 0 && <li>{countOf(lineTotal, "line")}</li>}
+      {symbolTotal > 0 && <li>{countOf(symbolTotal, "symbol")}</li>}
+    </ul>
+  </header>
+
+  <div class="sx-table-wrap">
+    <table class="sx-table">
+      <caption class="sx-visually-hidden">Contents of {folder.folderId}/</caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col" class="sx-col-type">Type</th>
+          <th scope="col" class="sx-num">Lines</th>
+          <th scope="col" class="sx-num sx-col-symbols">Symbols</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="sx-row sx-row--parent">
+          <td colspan="4">
+            <a class="sx-name" href={parent.routePath} title={`Up to ${parent.name}`}>
+              <SourceIcon kind="parent" />
+              <span>..</span>
+            </a>
+          </td>
+        </tr>
+        {folder.folders.map((child) => (
+          <tr class="sx-row">
+            <td>
+              <a class="sx-name" href={child.routePath} data-ide-folder-link>
+                <SourceIcon kind="folder" />
+                <span>{child.name}</span>
+              </a>
+            </td>
+            <td class="sx-col-type">Folder</td>
+            <td class="sx-num sx-dim" colspan="2">{countOf(child.fileCount, "file")}</td>
+          </tr>
+        ))}
+        {folder.files.map((file) => (
+          <tr class="sx-row">
+            <td>
+              <a class="sx-name" href={file.routePath} data-ide-file-index-link>
+                <SourceIcon kind={file.fileName} />
+                <span>{file.fileName}</span>
+              </a>
+            </td>
+            <td class="sx-col-type">{sourceTypeLabel(file.fileName)}</td>
+            <td class="sx-num">{formatCount(file.lineCount)}</td>
+            <td class="sx-num sx-col-symbols">{formatCount(file.symbolCount)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</SourceIndexLayout>

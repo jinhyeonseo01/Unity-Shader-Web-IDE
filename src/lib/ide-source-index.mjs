@@ -1,4 +1,5 @@
-import { hasIdeFileRoute, toIdeFileRoutePath } from "./ide-file-routes.mjs";
+import fs from "node:fs";
+import { folderTrailOf, hasIdeFileRoute, toIdeFileRoutePath, toIdeFolderRoutePath } from "./ide-file-routes.mjs";
 import { resolveViewerPageContext } from "./viewer-page";
 import { readIndexV5 } from "./index-v5.mjs";
 
@@ -61,6 +62,63 @@ export function getShaderFileEntries() {
     }]
     : []));
   return fileEntriesCache;
+}
+
+let packageFoldersCache = null;
+
+// Folder list pages (plan §3.10 3): every package root and folder that holds
+// source files, with its direct subfolders and files, sorted by name.
+export function getPackageFolders() {
+  if (packageFoldersCache) return packageFoldersCache;
+  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const byId = new Map();
+  const folderOf = (folderId) => {
+    let folder = byId.get(folderId);
+    if (folder) return folder;
+    const slash = folderId.lastIndexOf("/");
+    folder = {
+      folderId,
+      name: slash < 0 ? folderId : folderId.slice(slash + 1),
+      depth: folderId.split("/").length - 1,
+      routePath: toIdeFolderRoutePath(folderId),
+      trail: folderTrailOf(`${folderId}/_`).slice(0, -1), // ancestors, outermost first
+      folders: [],
+      files: [],
+      fileCount: 0,
+    };
+    byId.set(folderId, folder);
+    if (slash >= 0) folderOf(folderId.slice(0, slash)).folders.push(folder);
+    return folder;
+  };
+  for (const entry of getShaderFileEntries()) {
+    const slash = entry.fileId.lastIndexOf("/");
+    folderOf(entry.fileId.slice(0, slash)).files.push({ ...entry, fileName: entry.fileId.slice(slash + 1), routePath: toIdeFileRoutePath(entry.fileId) });
+  }
+  const count = (folder) => (folder.fileCount = folder.files.length + folder.folders.reduce((n, f) => n + count(f), 0));
+  const folders = [...byId.values()];
+  for (const folder of folders) {
+    folder.folders.sort((a, b) => collator.compare(a.name, b.name));
+    folder.files.sort((a, b) => collator.compare(a.fileName, b.fileName));
+  }
+  for (const folder of folders.filter((f) => f.depth === 0)) count(folder);
+  packageFoldersCache = folders.sort((a, b) => collator.compare(a.folderId, b.folderId));
+  return packageFoldersCache;
+}
+
+// Static paths of one package's pages (`src/pages/<segment>/[...path].astro`):
+// a source file page per file and a list page per folder.
+export function getPackageRouteStaticPaths(scope) {
+  const inScope = (id) => id === scope || id.startsWith(`${scope}/`);
+  const pathParam = (id) => id.slice(scope.length + 1) || undefined;
+  const folders = getPackageFolders().filter((folder) => inScope(folder.folderId)).map((folder) => ({
+    params: { path: pathParam(folder.folderId) },
+    props: { kind: "folder", folder },
+  }));
+  const files = getShaderFileEntries().filter((entry) => inScope(entry.fileId)).map(({ sourceFile, ...entry }) => ({
+    params: { path: pathParam(entry.fileId) },
+    props: { kind: "file", file: { ...entry, routePath: toIdeFileRoutePath(entry.fileId), source: fs.readFileSync(sourceFile, "utf8") } },
+  }));
+  return [...folders, ...files];
 }
 
 export function getShaderSourceIndex() {

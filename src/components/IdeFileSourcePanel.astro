@@ -1,4 +1,6 @@
 ---
+import { folderTrailOf } from "../lib/ide-file-routes.mjs";
+
 interface ShaderFileSeo {
   fileId: string;
   displayPath: string;
@@ -28,6 +30,8 @@ const {
 const encodedFileId = encodeURIComponent(file.fileId);
 const pathParts = file.displayPath.split("/");
 const fileName = pathParts[pathParts.length - 1] || file.displayPath;
+// Folder list pages of the package and folders holding this file (plan §3.10 3).
+const folderTrail = folderTrailOf(file.fileId);
 const formattedLineCount = file.lineCount.toLocaleString("en-US");
 const formattedSymbolCount = file.symbolCount.toLocaleString("en-US");
 const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
@@ -61,7 +65,11 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
     <div class="shader-file-source-panel__toolbar">
       <div class="shader-file-source-panel__tab-row">
         <span class="shader-file-source-panel__tab" aria-current="true">{fileName}</span>
-        <span class="shader-file-source-panel__breadcrumb">{file.displayPath}</span>
+        <nav class="shader-file-source-panel__breadcrumb" aria-label={`Folders of ${fileName}`}>
+          {folderTrail.map((folder) => (
+            <><a href={folder.routePath} data-ide-folder-link>{folder.name}</a>/</>
+          ))}{fileName}
+        </nav>
       </div>
       <dl class="shader-file-source-panel__stats">
         <div>

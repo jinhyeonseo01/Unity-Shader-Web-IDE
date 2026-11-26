@@ -1,18 +1,11 @@
 ---
 // A–Z hub of the symbol entry pages (plan §3.10 3): every `/symbol/<name>/`
 // page as a plain link, grouped by first letter.
-import "../../styles/site.css";
-import "../../styles/source-index.css";
-import {
-  SITE_OG_IMAGE,
-  SITE_OG_IMAGE_HEIGHT,
-  SITE_OG_IMAGE_TYPE,
-  SITE_OG_IMAGE_WIDTH,
-  getSiteName,
-} from "../../lib/site-config";
+import SourceIndexLayout from "../../layouts/SourceIndexLayout.astro";
 import { toAbsoluteSeoUrl } from "../../lib/seo";
-import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH } from "../../lib/ide-file-routes.mjs";
+import { IDE_SYMBOL_INDEX_ROUTE_PATH } from "../../lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../lib/symbol-pages.mjs";
+import { formatCount } from "../../lib/source-list-format.mjs";
 import type { IdeSymbolSeo } from "../../lib/ide-symbol-seo";
 
 const symbols = buildSymbolPages() as IdeSymbolSeo[];
@@ -25,13 +18,17 @@ for (const symbol of symbols) {
 const groupKeys = [...groups.keys()].sort((a, b) => (a === "_" ? 1 : b === "_" ? -1 : a.localeCompare(b)));
 const kindCount = (kind: string) => symbols.filter((s) => s.kinds.includes(kind)).length;
 const packageVersion = symbols[0]?.packageVersion ?? "";
+const definedIn = (symbol: IdeSymbolSeo) => {
+  const fileIds = [...new Set(symbol.definitions.map((d) => d.fileId))];
+  const first = fileIds[0]?.split("/").at(-1) ?? "";
+  return fileIds.length > 1 ? `${first} +${fileIds.length - 1}` : first;
+};
 
 const title = "Unity Shader Symbol Index";
 const description =
   `Browse ${symbols.length} Unity URP/Core ${packageVersion} HLSL functions, macros and structs. Each symbol opens at its definition in the Unity Shader Web IDE.`;
 const canonicalUrl = toAbsoluteSeoUrl(IDE_SYMBOL_INDEX_ROUTE_PATH, Astro.site, Astro.url, "route");
 const homeUrl = toAbsoluteSeoUrl("/", Astro.site, Astro.url, "route");
-const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
 const structuredData = [
   {
     "@context": "https://schema.org",
@@ -53,98 +50,64 @@ const structuredData = [
       numberOfItems: symbols.length,
     },
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "@id": `${canonicalUrl}#breadcrumb`,
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Unity Web Shader IDE", item: homeUrl },
-      { "@type": "ListItem", position: 2, name: "Symbol index", item: canonicalUrl },
-    ],
-  },
 ];
-const structuredDataJson = JSON.stringify(structuredData)
-  .replace(/</g, "\\u003c")
-  .replace(/>/g, "\\u003e")
-  .replace(/&/g, "\\u0026")
-  .replace(/\u2028/g, "\\u2028")
-  .replace(/\u2029/g, "\\u2029");
-
-const formatNumber = (value: number) => value.toLocaleString("en-US");
 ---
 
-<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <title>{title}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="index,follow,max-image-preview:large" />
-    <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+<SourceIndexLayout
+  title={title}
+  description={description}
+  canonicalPath={IDE_SYMBOL_INDEX_ROUTE_PATH}
+  breadcrumb={[{ name: "Symbols" }]}
+  structuredData={structuredData}
+  dataAttribute="data-ide-symbol-index"
+  current="symbols"
+>
+  <header class="sx-head">
+    <p class="sx-kicker">HLSL symbols · URP/Core {packageVersion}</p>
+    <h1 class="sx-title">{title}</h1>
+    <p class="sx-lead">
+      Functions, macros and structs defined in the Unity URP/Core shader library. Each symbol page shows every
+      overload, where it is defined and where it is used, and opens the IDE at the definition.
+    </p>
+    <ul class="sx-meta">
+      <li>{formatCount(symbols.length)} symbols</li>
+      <li>{formatCount(kindCount("function"))} functions</li>
+      <li>{formatCount(kindCount("macro"))} macros</li>
+      <li>{formatCount(kindCount("struct"))} structs</li>
+    </ul>
+  </header>
 
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={getSiteName("ko")} />
-    <meta property="og:locale" content="ko_KR" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={seoImageUrl} />
-    <meta property="og:image:type" content={SITE_OG_IMAGE_TYPE} />
-    <meta property="og:image:width" content={String(SITE_OG_IMAGE_WIDTH)} />
-    <meta property="og:image:height" content={String(SITE_OG_IMAGE_HEIGHT)} />
-    <meta property="og:image:alt" content={title} />
+  <nav class="sx-jump" aria-label="Jump to letter">
+    {groupKeys.map((key) => <a href={`#symbols-${key}`}>{key}</a>)}
+  </nav>
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={seoImageUrl} />
-    <meta name="twitter:image:alt" content={title} />
-    <script type="application/ld+json" is:inline set:html={structuredDataJson}></script>
-  </head>
-  <body class="source-index-page">
-    <main class="source-index-shell" data-ide-symbol-index>
-      <nav class="source-index-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Unity Web Shader IDE</a>
-        <span aria-hidden="true">/</span>
-        <span>Symbol index</span>
-      </nav>
-
-      <header class="source-index-header">
-        <p class="source-index-kicker">HLSL symbols</p>
-        <h1>{title}</h1>
-        <p>
-          Functions, macros and structs defined in the Unity URP/Core shader library. Each link opens the
-          IDE at the symbol's definition, with every overload and where it is used.
-          See also the <a href={IDE_FILE_INDEX_ROUTE_PATH}>shader source index</a>.
-        </p>
-        <dl class="source-index-stats">
-          <div><dt>Symbols</dt><dd>{formatNumber(symbols.length)}</dd></div>
-          <div><dt>Functions</dt><dd>{formatNumber(kindCount("function"))}</dd></div>
-          <div><dt>Macros</dt><dd>{formatNumber(kindCount("macro"))}</dd></div>
-          <div><dt>Structs</dt><dd>{formatNumber(kindCount("struct"))}</dd></div>
-          <div><dt>Version</dt><dd>URP/Core {packageVersion}</dd></div>
-        </dl>
-        <nav class="symbol-index-jump" aria-label="Jump to letter">
-          {groupKeys.map((key) => <a href={`#symbols-${key}`}>{key}</a>)}
-        </nav>
-      </header>
-
+  <div class="sx-table-wrap">
+    <table class="sx-table">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col" class="sx-col-type">Kind</th>
+          <th scope="col" class="sx-col-file">Defined in</th>
+          <th scope="col" class="sx-num">Uses</th>
+        </tr>
+      </thead>
       {groupKeys.map((key) => (
-        <section class="symbol-index-group" id={`symbols-${key}`} aria-labelledby={`symbols-${key}-heading`}>
-          <h2 id={`symbols-${key}-heading`}>{key}</h2>
-          <ul>
-            {groups.get(key)!.map((symbol) => (
-              <li>
-                <a href={symbol.routePath} data-ide-symbol-index-link>{symbol.name}</a>
-                <span>{symbol.kinds.join("/")}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <tbody>
+          <tr class="sx-group" id={`symbols-${key}`}>
+            <th scope="colgroup" colspan="4">{key}</th>
+          </tr>
+          {groups.get(key)!.map((symbol) => (
+            <tr class="sx-row">
+              <td>
+                <a class="sx-name sx-name--code" href={symbol.routePath} data-ide-symbol-index-link>{symbol.name}</a>
+              </td>
+              <td class="sx-col-type"><span class="sx-kind">{symbol.kinds.join(" / ")}</span></td>
+              <td class="sx-col-file sx-dim">{definedIn(symbol)}</td>
+              <td class="sx-num">{formatCount(symbol.useCount)}</td>
+            </tr>
+          ))}
+        </tbody>
       ))}
-    </main>
-  </body>
-</html>
+    </table>
+  </div>
+</SourceIndexLayout>

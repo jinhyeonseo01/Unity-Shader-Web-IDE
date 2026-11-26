@@ -1,220 +1,425 @@
-/* Crawlable hub pages (/ide/files/, /symbols/). */
+/* Source list pages (/ide/files/, /symbols/, package folders): the IDE's dark
+   palette with a file-browser table, so every indexed page reads as part of the IDE. */
+
 .source-index-page {
+  --sx-bg: #1e1e1e;
+  --sx-panel: #252526;
+  --sx-bar: #2d2d30;
+  --sx-border: #3c3c3c;
+  --sx-rule: #2f2f33;
+  --sx-hover: #2a2d2e;
+  --sx-text: #cccccc;
+  --sx-strong: #e7e7e7;
+  --sx-muted: #8f8f8f;
+  --sx-link: #4fc1ff;
+  --sx-accent: #0e639c;
+  --sx-accent-hover: #1177bb;
+  --sx-focus: #007fd4;
+  --sx-mono: var(--font-mono, "IBM Plex Mono", Consolas, monospace);
+
+  margin: 0;
   min-height: 100vh;
-  margin: 0;
-  background: #f5f7fb;
-  color: #142033;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--sx-bg);
+  color: var(--sx-text);
+  color-scheme: dark;
+  font: 14px/1.5 "Noto Sans", "Noto Sans KR", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.source-index-shell {
-  width: min(118rem, calc(100vw - 2rem));
-  margin: 0 auto;
-  padding: 1.25rem 0 3rem;
+.source-index-page ::selection {
+  background: #264f78;
+  color: inherit;
 }
 
-.source-index-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  align-items: center;
-  margin-bottom: 1rem;
-  color: #5d6e83;
-  font-size: 0.86rem;
-  font-weight: 650;
-}
-
-.source-index-breadcrumb a {
-  color: #1a4f84;
-  text-decoration: none;
-}
-
-.source-index-breadcrumb a:hover {
-  text-decoration: underline;
-}
-
-.source-index-header {
-  display: grid;
-  gap: 1rem;
-  border: 1px solid #d9e2ec;
-  border-radius: 0.5rem;
-  background: #ffffff;
-  padding: clamp(1rem, 2vw, 1.5rem);
-  box-shadow: 0 22px 54px -44px rgba(15, 23, 42, 0.34);
-}
-
-.source-index-kicker {
-  margin: 0;
-  color: #265d91;
-  font-size: 0.76rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.source-index-header h1 {
-  margin: 0;
-  font-size: clamp(1.75rem, 3vw, 2.55rem);
-  line-height: 1.08;
-}
-
-.source-index-header p {
-  max-width: 60rem;
-  margin: 0;
-  color: #526175;
-  font-size: 1rem;
-  line-height: 1.75;
-}
-
-.source-index-stats,
-.source-index-card dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 0;
-}
-
-.source-index-stats div,
-.source-index-card dl div {
-  min-width: 6.4rem;
-  border: 1px solid #dce5ee;
-  border-radius: 0.45rem;
-  background: #f8fafc;
-  padding: 0.56rem 0.68rem;
-}
-
-.source-index-stats dt,
-.source-index-card dt {
-  color: #66788d;
-  font-size: 0.68rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.source-index-stats dd,
-.source-index-card dd {
-  margin: 0.18rem 0 0;
-  color: #17263b;
-  font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace);
-  font-size: 0.82rem;
-}
-
-.source-index-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.source-index-card {
-  display: grid;
-  gap: 0.85rem;
-  min-width: 0;
-  border: 1px solid #dbe4ee;
-  border-radius: 0.5rem;
-  background: #ffffff;
-  padding: 0.95rem;
-}
-
-.source-index-card a {
-  display: grid;
-  gap: 0.22rem;
-  min-width: 0;
+.source-index-page a {
   color: inherit;
   text-decoration: none;
 }
 
-.source-index-card a:hover .source-index-card__name {
-  color: #1f5b93;
-  text-decoration: underline;
+.source-index-page a:focus-visible {
+  outline: 1px solid var(--sx-focus);
+  outline-offset: 1px;
 }
 
-.source-index-card__name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: #16263a;
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.28;
-}
-
-.source-index-card__path {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: #5c6d83;
-  font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace);
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
-.source-index-header p a {
-  color: #1a4f84;
-}
-
-.symbol-index-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-}
-
-.symbol-index-jump a {
-  min-width: 1.9rem;
-  border: 1px solid #dce5ee;
-  border-radius: 0.35rem;
-  background: #f8fafc;
-  color: #1a4f84;
-  font-weight: 750;
-  line-height: 1.9rem;
-  text-align: center;
-  text-decoration: none;
-}
-
-.symbol-index-group {
-  margin-top: 1rem;
-  border: 1px solid #dbe4ee;
-  border-radius: 0.5rem;
-  background: #ffffff;
-  padding: 0.85rem 0.95rem;
-}
-
-.symbol-index-group h2 {
-  margin: 0 0 0.6rem;
-  font-size: 1.1rem;
-}
-
-.symbol-index-group ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 0.15rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.symbol-index-group li {
-  display: flex;
-  gap: 0.45rem;
-  align-items: baseline;
-  min-width: 0;
-}
-
-.symbol-index-group a {
-  min-width: 0;
+.sx-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  color: #16263a;
-  font-family: var(--font-mono, ui-monospace, "SFMono-Regular", Consolas, monospace);
-  font-size: 0.82rem;
-  text-decoration: none;
-  text-overflow: ellipsis;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-.symbol-index-group a:hover {
-  color: #1f5b93;
-  text-decoration: underline;
+/* Top bar and breadcrumb: the IDE title bar. */
+.sx-topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: 44px;
+  padding: 0 16px;
+  background: var(--sx-bar);
+  border-bottom: 1px solid var(--sx-border);
 }
 
-.symbol-index-group li span {
+.sx-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--sx-strong);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sx-brand__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--sx-accent);
+  color: #fff;
+  font: 600 11px/1 var(--sx-mono);
+}
+
+.sx-topnav {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: auto;
+}
+
+.sx-topnav a {
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  color: var(--sx-muted);
+}
+
+.sx-topnav a:hover {
+  color: var(--sx-strong);
+  background: var(--sx-hover);
+}
+
+.sx-topnav a[aria-current="page"] {
+  color: var(--sx-strong);
+  background: #37373d;
+}
+
+.sx-open-ide {
+  padding: 0.3rem 0.8rem;
+  border-radius: 2px;
+  background: var(--sx-accent);
+  color: #fff !important;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sx-open-ide:hover {
+  background: var(--sx-accent-hover);
+}
+
+.sx-breadcrumb {
+  padding: 0 16px;
+  background: var(--sx-panel);
+  border-bottom: 1px solid var(--sx-border);
+  font: 12.5px/32px var(--sx-mono);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.sx-breadcrumb ol {
+  display: flex;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 1120px;
+  list-style: none;
+}
+
+.sx-breadcrumb li + li::before {
+  content: "›";
+  margin: 0 0.5rem;
+  color: #6b6b6b;
+}
+
+.sx-breadcrumb a {
+  color: var(--sx-muted);
+}
+
+.sx-breadcrumb a:hover {
+  color: var(--sx-strong);
+}
+
+.sx-breadcrumb [aria-current="page"] {
+  color: var(--sx-strong);
+}
+
+/* Page body. */
+.sx-main {
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 16px 64px;
+}
+
+.sx-head {
+  margin-bottom: 20px;
+}
+
+.sx-kicker {
+  margin: 0 0 0.35rem;
+  color: var(--sx-muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sx-title {
+  margin: 0;
+  color: var(--sx-strong);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sx-title--path {
+  font-family: var(--sx-mono);
+  font-size: 1.35rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.sx-lead {
+  max-width: 72ch;
+  margin: 0.6rem 0 0;
+  color: var(--sx-text);
+}
+
+.sx-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sx-muted);
+  font-size: 13px;
+}
+
+.sx-meta li + li::before {
+  content: "·";
+  margin: 0 0.6rem;
+}
+
+.sx-section-title {
+  margin: 28px 0 8px;
+  color: var(--sx-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* File-browser table. */
+.sx-table-wrap {
+  border: 1px solid var(--sx-border);
+  border-radius: 6px;
+  background: var(--sx-panel);
+  overflow: hidden;
+}
+
+.sx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.sx-table thead th {
+  padding: 8px 14px;
+  background: var(--sx-bar);
+  border-bottom: 1px solid var(--sx-border);
+  color: var(--sx-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.sx-table td {
+  padding: 0 14px;
+  height: 34px;
+  border-top: 1px solid var(--sx-rule);
+  color: var(--sx-muted);
+  white-space: nowrap;
+}
+
+/* The name column takes the free width and truncates; the others fit their content. */
+.sx-table td:first-child {
+  width: 100%;
+  max-width: 0;
+}
+
+.sx-table tbody:first-of-type > tr:first-child > td {
+  border-top: 0;
+}
+
+.sx-row {
+  position: relative;
+}
+
+.sx-row:hover {
+  background: var(--sx-hover);
+}
+
+.sx-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 100%;
+  color: var(--sx-text) !important;
+}
+
+/* The whole row is the link's hit area. */
+.sx-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.sx-row:hover .sx-name > span,
+.sx-row:hover .sx-name--code {
+  color: var(--sx-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sx-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sx-name--code {
+  font-family: var(--sx-mono);
+  font-size: 13px;
+}
+
+.sx-row--parent .sx-name {
+  color: var(--sx-muted) !important;
+}
+
+.sx-num {
+  width: 1%;
+  text-align: right !important;
+  font-family: var(--sx-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sx-dim {
+  color: #6f6f6f !important;
+}
+
+.sx-col-type {
+  width: 1%;
+}
+
+.sx-col-file {
+  font-family: var(--sx-mono);
+  font-size: 12.5px;
+}
+
+.sx-kind {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 3px;
+  background: #37373d;
+  color: var(--sx-text);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* Group header rows (folder of the files below, symbol letter). */
+.sx-group th {
+  padding: 18px 14px 6px;
+  background: var(--sx-bg);
+  border-top: 1px solid var(--sx-border);
+  border-bottom: 1px solid var(--sx-rule);
+  color: var(--sx-strong);
+  font: 600 12.5px/1.4 var(--sx-mono);
+  text-align: left;
+  scroll-margin-top: 12px;
+}
+
+.sx-table tbody:first-of-type > .sx-group:first-child th {
+  border-top: 0;
+}
+
+.sx-group a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+/* Long folder paths wrap instead of widening the table. */
+.sx-group a span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sx-group a:hover span {
+  color: var(--sx-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Icons, colored like the explorer's file icons. */
+.sx-icon {
   flex: none;
-  color: #7a8a9d;
-  font-size: 0.68rem;
+  width: 16px;
+  height: 16px;
+}
+
+.sx-icon--folder { color: #dcb67a; }
+.sx-icon--parent { color: var(--sx-muted); }
+.sx-icon--hlsl { color: #519aba; }
+.sx-icon--shader { color: #a074c4; }
+.sx-icon--compute { color: #e37933; }
+.sx-icon--cginc { color: #8dc149; }
+
+/* Letter jump bar of /symbols/. */
+.sx-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 16px;
+}
+
+.sx-jump a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border: 1px solid var(--sx-border);
+  border-radius: 4px;
+  background: var(--sx-panel);
+  color: var(--sx-text);
+  font: 12.5px/1 var(--sx-mono);
+}
+
+.sx-jump a:hover {
+  border-color: var(--sx-focus);
+  color: var(--sx-strong);
+}
+
+@media (max-width: 720px) {
+  .sx-col-type,
+  .sx-col-symbols,
+  .sx-col-file {
+    display: none;
+  }
+
+  .sx-topbar {
+    gap: 0.75rem;
+  }
+
+  .sx-brand > span:last-child {
+    display: none;
+  }
 }

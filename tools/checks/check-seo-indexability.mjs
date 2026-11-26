@@ -12,7 +12,7 @@ import {
   normalizeExactRoutePath,
   normalizeRoutePath,
 } from "../_lib/seo-route-policy.mjs";
-import { IDE_SYMBOL_INDEX_ROUTE_PATH, hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
+import { IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
 import { readIndexV5 } from "../../src/lib/index-v5.mjs";
 
@@ -121,6 +121,38 @@ function collectExpectedIdeFileRoutePaths() {
     .map((entry) => toIdeFileRoutePath(entry.fileId))
     .filter((routePath) => routePath.length > 0)
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
+}
+
+// Folder list pages (plan §3.10 3): every folder holding an entry-page file,
+// mapped to the route paths of its direct subfolders and files.
+function collectExpectedIdeFolderChildren() {
+  const generatedRoot = path.join(repoRoot, "book", "public", "generated");
+  const children = new Map();
+  if (!pathExists(generatedRoot)) return children;
+  for (const entry of readIndexV5(generatedRoot)?.manifest.files ?? []) {
+    if (typeof entry.fileId !== "string" || !hasIdeFileRoute(entry.fileId)) continue;
+    const trail = folderTrailOf(entry.fileId);
+    trail.forEach((folder, index) => {
+      if (!children.has(folder.routePath)) children.set(folder.routePath, new Set());
+      children.get(folder.routePath).add(index + 1 < trail.length ? trail[index + 1].routePath : toIdeFileRoutePath(entry.fileId));
+    });
+  }
+  return new Map([...children].map(([routePath, set]) => [routePath, [...set]]));
+}
+
+// Old URLs already in search results move with a 301 (Cloudflare Pages _redirects).
+function checkLegacyRedirects(errors) {
+  const redirectsPath = path.join(distRoot, "_redirects");
+  if (!pathExists(redirectsPath)) {
+    errors.push("missing dist/_redirects (old code pages in search results need their 301)");
+    return;
+  }
+  const rules = new Set(fs.readFileSync(redirectsPath, "utf8").split(/\r?\n/).map((line) => line.trim().split(/\s+/).join(" ")));
+  // Only URLs already in search results keep a 301: the old book site's code pages.
+  const expected = ["/generated/:version/code/URP/* /urp/:splat 301", "/generated/:version/code/CORE/* /core/:splat 301"];
+  for (const rule of expected) {
+    if (!rules.has(rule)) errors.push(`missing 301 rule in dist/_redirects: ${rule}`);
+  }
 }
 
 function resolveBuiltHtmlPath(pathname) {
@@ -627,10 +659,11 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
   const seoTitle = readTitleText(htmlSource);
   const seoDescription = readMetaDescription(htmlSource);
   const sourceFileName = getIdeFileName(sourceSectionFileId);
-  if (sourceFileName && !seoTitle.includes(`${sourceFileName} | Unity Shader Web IDE Source`)) {
-    errors.push(`IDE file title is missing source filename and IDE source label: ${pathname} -> ${seoTitle}`);
+  // Title: file name first, then package, version and folder; site name last.
+  if (sourceFileName && !(seoTitle.startsWith(`${sourceFileName} — `) && seoTitle.endsWith(" source | Unity Shader Web IDE"))) {
+    errors.push(`IDE file title must be "<file> — <package> <version> <folder> source | Unity Shader Web IDE": ${pathname} -> ${seoTitle}`);
   }
-  for (const snippet of [sourceFileName, "Unity", "URP/Core", "shader source code", "View"]) {
+  for (const snippet of [sourceFileName, "Unity", "com.unity.", "shader source"]) {
     if (snippet && !seoDescription.includes(snippet)) {
       errors.push(`IDE file description is missing SEO phrase ${snippet}: ${pathname} -> ${seoDescription}`);
     }
@@ -870,6 +903,8 @@ function main() {
     sitemapUrls.map((sitemapUrl) => normalizeExactRoutePath(new URL(sitemapUrl).pathname)),
   );
   const expectedIdeFileRoutePaths = collectExpectedIdeFileRoutePaths();
+  const expectedIdeFolderChildren = collectExpectedIdeFolderChildren();
+  checkLegacyRedirects(errors);
   const expectedIdeSymbolRoutePaths = buildSymbolPages(path.join(repoRoot, "book", "public", "generated"))
     .map((symbol) => symbol.routePath);
 
@@ -891,6 +926,13 @@ function main() {
     const exactPath = normalizeExactRoutePath(routePath);
     if (!exactSitemapPaths.has(exactPath)) {
       errors.push(`shader symbol route missing from sitemap: ${exactPath}`);
+    }
+  }
+
+  for (const routePath of expectedIdeFolderChildren.keys()) {
+    const exactPath = normalizeExactRoutePath(routePath);
+    if (!exactSitemapPaths.has(exactPath)) {
+      errors.push(`shader folder route missing from sitemap: ${exactPath}`);
     }
   }
 
@@ -981,6 +1023,22 @@ function main() {
       checkHubPage(url.pathname, htmlSource, expectedIdeFileRoutePaths, {
         label: "IDE file index", marker: "data-ide-file-index", linkMarker: "data-ide-file-index-link",
       }, errors);
+    }
+
+    if (policy.kind === "ide-folder") {
+      const expectedChildren = expectedIdeFolderChildren.get(normalizeExactRoutePath(url.pathname));
+      if (!expectedChildren) {
+        errors.push(`sitemap includes a folder route with no entry-page files: ${url.pathname}`);
+      } else {
+        const childFolders = expectedChildren.filter((routePath) => getSeoRoutePolicy(routePath).kind === "ide-folder");
+        const childFiles = expectedChildren.filter((routePath) => getSeoRoutePolicy(routePath).kind === "ide-file");
+        checkHubPage(url.pathname, htmlSource, childFolders, {
+          label: "IDE folder index (folders)", marker: "data-ide-folder-index", linkMarker: "data-ide-folder-link",
+        }, errors);
+        checkHubPage(url.pathname, htmlSource, childFiles, {
+          label: "IDE folder index (files)", marker: "data-ide-folder-index", linkMarker: "data-ide-file-index-link",
+        }, errors);
+      }
     }
 
     if (policy.kind === "ide-symbol-index") {

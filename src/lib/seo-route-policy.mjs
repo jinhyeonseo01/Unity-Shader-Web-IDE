@@ -8,10 +8,10 @@ import {
 } from "./doc-source-path.mjs";
 import {
   IDE_FILE_INDEX_ROUTE_PATH,
-  IDE_FILE_ROUTE_PREFIX,
   IDE_SYMBOL_INDEX_ROUTE_PATH,
   IDE_SYMBOL_ROUTE_PREFIX,
   isIdeFileRoutePath,
+  isIdeFolderRoutePath,
   isIdeSymbolRoutePath,
 } from "./ide-file-routes.mjs";
 import {
@@ -259,7 +259,7 @@ export function getSeoRoutePolicy(pathname) {
     return {
       pathname: exactPath,
       locale: DEFAULT_SEO_LOCALE,
-      baseRoutePath: IDE_FILE_ROUTE_PREFIX,
+      baseRoutePath: exactPath,
       relativePath: null,
       kind: "ide-file",
       workbenchPage: "code",
@@ -268,6 +268,22 @@ export function getSeoRoutePolicy(pathname) {
       sitemapEligible: true,
       singleLocale: true,
       reason: "shader-file-ide-entry-route",
+    };
+  }
+
+  if (isIdeFolderRoutePath(exactPath)) {
+    return {
+      pathname: exactPath,
+      locale: DEFAULT_SEO_LOCALE,
+      baseRoutePath: exactPath,
+      relativePath: null,
+      kind: "ide-folder",
+      workbenchPage: null,
+      localizedContentAvailable: true,
+      indexable: true,
+      sitemapEligible: true,
+      singleLocale: true,
+      reason: "shader-folder-index-route",
     };
   }
 

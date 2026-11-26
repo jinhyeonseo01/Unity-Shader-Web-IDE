@@ -1,0 +1,112 @@
+---
+// Shell of the crawlable list pages (/ide/files/, /symbols/, package folders):
+// head metadata, structured data, breadcrumb and the list body (slot).
+import "../styles/site.css";
+import "../styles/source-index.css";
+import {
+  SITE_OG_IMAGE,
+  SITE_OG_IMAGE_HEIGHT,
+  SITE_OG_IMAGE_TYPE,
+  SITE_OG_IMAGE_WIDTH,
+  getSiteName,
+} from "../lib/site-config";
+import { toAbsoluteSeoUrl } from "../lib/seo";
+import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
+
+type Crumb = { name: string; href?: string };
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  /** Breadcrumb after the site home; the last item is this page (no href). */
+  breadcrumb: Crumb[];
+  /** Extra schema.org nodes (the CollectionPage etc.); the BreadcrumbList is added here. */
+  structuredData: Record<string, unknown>[];
+  /** data-* attribute marking the page kind on <main> (used by checks). */
+  dataAttribute: string;
+  /** Top bar entry of this page, if it is one of the hubs. */
+  current?: "files" | "symbols";
+}
+
+const { title, description, canonicalPath, breadcrumb, structuredData, dataAttribute, current } = Astro.props;
+const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");
+const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
+const crumbs: Crumb[] = [{ name: "Unity Web Shader IDE", href: "/" }, ...breadcrumb];
+const breadcrumbList = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${canonicalUrl}#breadcrumb`,
+  itemListElement: crumbs.map((crumb, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: crumb.name,
+    item: crumb.href ? toAbsoluteSeoUrl(crumb.href, Astro.site, Astro.url, "route") : canonicalUrl,
+  })),
+};
+const structuredDataJson = JSON.stringify([...structuredData, breadcrumbList])
+  .replace(/</g, "\\u003c")
+  .replace(/>/g, "\\u003e")
+  .replace(/&/g, "\\u0026")
+  .replace(/\u2028/g, "\\u2028")
+  .replace(/\u2029/g, "\\u2029");
+const mainAttributes = { [dataAttribute]: "" };
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1e1e1e" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={getSiteName("ko")} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={seoImageUrl} />
+    <meta property="og:image:type" content={SITE_OG_IMAGE_TYPE} />
+    <meta property="og:image:width" content={String(SITE_OG_IMAGE_WIDTH)} />
+    <meta property="og:image:height" content={String(SITE_OG_IMAGE_HEIGHT)} />
+    <meta property="og:image:alt" content={title} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={seoImageUrl} />
+    <meta name="twitter:image:alt" content={title} />
+    <script type="application/ld+json" is:inline set:html={structuredDataJson}></script>
+  </head>
+  <body class="source-index-page">
+    <header class="sx-topbar">
+      <a class="sx-brand" href="/">
+        <span class="sx-brand__mark" aria-hidden="true">{"{ }"}</span>
+        <span>Unity Web Shader IDE</span>
+      </a>
+      <nav class="sx-topnav" aria-label="Source indexes">
+        <a href={IDE_FILE_INDEX_ROUTE_PATH} aria-current={current === "files" ? "page" : undefined}>Files</a>
+        <a href={IDE_SYMBOL_INDEX_ROUTE_PATH} aria-current={current === "symbols" ? "page" : undefined}>Symbols</a>
+      </nav>
+      <a class="sx-open-ide" href="/">Open IDE</a>
+    </header>
+    <nav class="sx-breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        {crumbs.map((crumb) => (
+          <li>{crumb.href ? <a href={crumb.href}>{crumb.name}</a> : <span aria-current="page">{crumb.name}</span>}</li>
+        ))}
+      </ol>
+    </nav>
+    <main class="sx-main" {...mainAttributes}>
+      <slot />
+    </main>
+  </body>
+</html>

@@ -447,7 +447,7 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 | `/urp/ShaderLibrary/RealtimeLights.hlsl` | 파일 열기. 파일 개요 패널(포함 심볼, include 관계) | ○ |
 | `/urp/ShaderLibrary/` | 폴더 목록 허브 | ○ |
 | `/urp/ShaderLibrary/RealtimeLights.hlsl#L121` | 줄 이동 (fragment라 별도 색인 없음) | — |
-| `/ide/files/**` (기존) | 새 파일 경로로 301 리다이렉트(Cloudflare `_redirects`) | 이전 |
+| `/ide/files/**` (기존) | 버린다(검색 결과에 없어 301 없음, 2026-11-26 결정). 검색 결과에 있는 예전 코드 페이지만 301 | — |
 
 - 이름이 여러 패키지나 파일에 있으면 한 페이지(`/symbol/<name>`)에 모든 정의를 나열한다. 검색 의도("이 이름이 뭐지")와 맞기 때문이다.
 
@@ -481,6 +481,26 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 **8) 운영**
 - Google Search Console에 등록하고 sitemap을 제출한 뒤 색인 커버리지를 모니터링한다. Bing Webmaster / IndexNow는 선택이다
 - 패키지를 갱신하면 sitemap과 페이지를 재생성한다
+
+**9) 경쟁 분석: 지금 누가 검색에 뜨는가** (2026-11-26 조사, 사용자 요청 "유니티 쉐이더 깃허브의 검색 노출을 이기거나 거의 그 수준")
+- 조사 검색어: `GetMainLight`, `TransformObjectToHClip`, `UniversalFragmentPBR`, `SampleSH`, `"Unity-Technologies/Graphics" RealtimeLights.hlsl`, `InitializeStandardLitSurfaceData LitInput.hlsl`
+- 상위 결과의 종류
+  - Unity 공식 문서: docs.unity3d.com / docs.unity.com / docs.unity.cn의 "Use built-in shader methods" 페이지(lighting, transformations), SRP Core "built-in-shader-methods". 함수 이름, 시그니처 표, 1문장 설명, `#include` 경로를 산문으로 보여준다
+  - 원문 미러: plastichub.unity.cn(Unity 중국 Gitea 미러, ScriptableRenderPipeline·BoatAttack의 `raw`/`src`), tangled.org·gin.g-node.org(누군가의 `Library/PackageCache` 원문). 원문 텍스트만 있는 페이지도 함수 이름 검색에 걸린다. 오래된 LWRP 버전까지 수십 개 커밋별 URL이 뜬다
+  - gist(phi-lira 등), 블로그(qiita, juejin), 개인 저장소
+  - **github.com/Unity-Technologies/Graphics의 파일 페이지는 조사한 검색어에서 한 번도 뜨지 않았다.** GitHub blob 페이지는 검색 결과에서 약하다. 따라서 실제 경쟁 상대는 GitHub가 아니라 공식 문서와 원문 미러다
+  - **이 사이트의 예전 코드 페이지가 이미 색인되어 있다**: `clerin-learning-modern-unity-shaders.pages.dev/generated/urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl`("Shader Code Viewer: <URP>/ShaderLibrary/RealtimeLights.hlsl"). 이 경로는 지금 없으므로 404가 되어 쌓인 순위를 잃는다
+- 부족한 점과 조치
+
+| # | 부족한 점 | 조치 |
+|---|---|---|
+| G1 | 예전 코드 페이지 URL(`/generated/<버전>/code/URP|CORE/...`)이 404 | `_redirects` 301로 새 경로에 잇는다 — 새 경로 항목에서 함께 처리 |
+| G2 | 파일 페이지 제목이 `Lighting.hlsl | Unity Shader Web IDE Source`뿐이라 "URP Lighting.hlsl", "ShaderLibrary Lighting.hlsl" 같은 검색어와 덜 맞는다 | 제목에 패키지·버전·폴더(`Lighting.hlsl — URP 17.6.0 ShaderLibrary source`), 설명에 패키지 이름(`com.unity.render-pipelines.universal`)·줄 수·심볼 수 — 새 경로 항목에서 함께 처리 |
+| G3 | 공식 문서가 이기는 이유는 산문 설명과 시그니처 표다. 심볼 페이지는 아직 시그니처 한 줄과 사용 횟수뿐이다 | 심볼 페이지 보강(§3.10 4: 정의 코드 정적 렌더링, 문서 주석, 핵심 함수 설명). 문서가 다루지 않는 오버로드·사용처·정의 코드가 차별점이다 |
+| G4 | 원문 미러는 원문 텍스트가 본문이다. 이 사이트의 파일 페이지는 원문이 접힌 `<details>`에 있다(S3) | 에디터 자리에 원문을 정적 렌더링(§3.10 2-2). Monaco가 같은 자리를 대체한다 |
+| G5 | 빌트인 CGIncludes(`UnityCG.cginc` 등 57개)는 페이지가 없다. `UnityObjectToClipPos` 같은 빌트인 함수는 검색량이 많다 | 빌트인 파일·심볼 페이지(아래 Phase 7 항목). 색인의 link-only 처리를 바꿔야 한다 |
+| G6 | 도메인 신뢰도와 외부 링크: 공식 문서·Unity 미러의 도메인 권위는 이길 수 없다. 새 사이트는 외부 링크가 거의 없다 | 운영 작업(사람): Search Console·Bing에 sitemap 제출, 자체 도메인 검토, 저장소 README·포럼·블로그 글에서 링크. 코드로 할 수 있는 것은 아니므로 체크 항목으로만 둔다 |
+| G7 | 미러는 오래된 버전(LWRP)과 여러 커밋을 모두 노출한다 | 지금은 한 버전만 색인한다. 여러 버전은 색인 크기와 중복 콘텐츠 문제가 있어 보류한다 |
 
 ### 3.11 시맨틱 토큰 재설계: 한 프로파일, 한 출처 선택, 한 파일 뷰 (2026-11-25 추가, 같은 날 개정)
 
@@ -932,12 +952,12 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 순서(완료): PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5 내장 `.cginc` 펼치기·CGPROGRAM 자동 include → PA6 다시 측정·생성기 실패 처리. 파싱 오류가 있는 분석 429개 → 42개(모두 단독 분석 문맥 부족), 패스 unit 0
 
-### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일 페이지 완료, 새 경로·301·`?file=` 제거·sitemap 분할·심볼 페이지 보강·Index 결과의 심볼 페이지 링크·배포 빌드에서 색인 생성 빼기 남음
+### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일 페이지 완료, `?file=` 제거·sitemap 분할·심볼 페이지 보강·Index 결과의 심볼 페이지 링크·배포 빌드에서 색인 생성 빼기 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
 - IDE 셸 정적 렌더링: 에디터 영역 `<pre><code>`(빌드 시 하이라이트), 보이는 심볼 정보 패널, Monaco 하이드레이션
 - `sr-only` + `aria-hidden` SEO 섹션 삭제(S2)
 - 심볼 페이지, 파일 페이지, 폴더 허브, `/symbols/` A–Z 허브 생성. thin content 기준 적용
-- 메타데이터, `SoftwareSourceCode`/`BreadcrumbList` 구조화 데이터, 분할 sitemap, `/ide/files/**` → 새 경로 301 리다이렉트
+- 메타데이터, `SoftwareSourceCode`/`BreadcrumbList` 구조화 데이터, 분할 sitemap, 검색 결과에 있는 예전 URL만 새 경로로 301
 - 핵심 함수 약 200개의 설명문 작성·검수(별도 작업으로 계속 늘린다)
 - Search Console 등록, sitemap 제출
 - **완료 기준**: §2.3.6의 SEO 선행 지표 충족(JavaScript 없이 H1·시그니처·정의 코드·내부 링크가 보임, 숨긴 텍스트 0, Lighthouse SEO 100, 모바일 LCP < 2.5s). 생성 페이지 수가 Cloudflare 한도 이내다. 사후 관찰 항목은 출시 4~8주 뒤에 확인한다
@@ -1000,7 +1020,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 
 ## 8. 결정이 필요한 사항
 
-1. ~~`/ide/files/**` 검색 엔진용 소스 페이지를 유지할지 여부~~ → §3.10에 따라 새 파일 경로로 옮기고 301 리다이렉트한다
+1. ~~`/ide/files/**` 검색 엔진용 소스 페이지를 유지할지 여부~~ → §3.10에 따라 새 파일 경로로 옮긴다. 하위 호환은 깨도 되므로 검색 결과에 있는 예전 URL만 301 리다이렉트한다(2026-11-26)
 2. IDE 도움말 문서(`ideHelpDocs`, 4개 언어)를 유지할지, 축소할지
 3. 지원할 Unity/URP 버전 범위: 현재 17.6.0(Unity 6000.6.8f1) 하나. 여러 버전을 병행할지
 4. `PackageLoader/`(1.9GB) fallback을 계속 쓸지, `Packages/`만 쓸지
@@ -1461,7 +1481,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [x] 심볼 페이지 `/symbol/<name>/` — `0ed2c838`. 2,201개. IDE가 첫 정의 파일을 정의 줄에서 연다(앱 루트의 `data-initial-line/col`, `?line=` 딥링크가 있으면 그쪽 우선). 아래 띠 패널에 보이는 H1(심볼 이름)·종류·패키지·첫 시그니처·사용 횟수, 펼치면 정의마다 시그니처와 정의 줄 링크(파일 페이지 `?line=&col=`). 구조화 데이터 `SoftwareSourceCode`(HLSL, Unity 6000.6) + `BreadcrumbList`(홈 → IDE → 정의 파일 → 심볼). 경로 정책 `ide-symbol`, 언어 대체 링크 없는 경로는 `singleLocale` 한 필드로 표시(sitemap 설정·SEO 검사에 흩어진 조건 정리). `check:site` 통과(sitemap URL 2,685개, 빌드 2,690페이지). 실제 확인: `GetMainLight` → `RealtimeLights.hlsl:100:7`, URL 유지, 4번째 오버로드 링크 → `:141:7`. `InputData`(struct) → `Input.hlsl:43`, `TRANSFORM_TEX`(매크로) → `Macros.hlsl`의 `#define` 줄. 1280px·375px에서 가로 넘침 없음
 - [x] `/symbols/` 허브와 내부 링크 — `b06ff2f5`. A–Z 목록(링크 2,201개, `CollectionPage`+`ItemList`, 경로 정책 `ide-symbol-index`, sitemap 포함). 심볼 패널에 사용이 많은 파일 상위 12개 링크와 `/symbols/` 링크, 파일 패널에 그 파일이 정의하는 심볼 페이지 링크, IDE 셸 지원 링크에 심볼 색인 추가. 목록 페이지 CSS를 `styles/source-index.css`로 분리해 `/ide/files/`와 공유, SEO 검사의 목록 페이지 규칙을 `checkHubPage` 하나로 통합. `check:site` 통과(빌드 2,691페이지, sitemap 2,686개), `check:runtime` 13개 통과. 실제 확인: `/symbols/` 링크 2,201개·가로 넘침 없음, `RealtimeLights.hlsl` 파일 페이지 심볼 링크 12개, `GetMainLight` 사용 파일 링크
 - [x] Phase 7 중간 정리 — `b0810b12`. v5 색인 읽기를 `src/lib/index-v5.mjs`의 `readIndexV5` 하나로 통합(사이트 페이지 2곳·SEO 검사의 중복 제거), 두 진입 패널이 공유하는 링크 목록 클래스를 `shader-entry-links`로 중립화, SEO 검사의 죽은 코드 제거. 앞서 같은 흐름으로 언어 대체 링크 조건을 `singleLocale` 한 필드로, 목록 페이지 검사를 `checkHubPage` 하나로, 패키지 경로 표를 `PACKAGE_SOURCE_DIRS` 하나로 합쳤다
-- [ ] 새 파일 경로 `/urp/...`·`/core/...`와 기존 `/ide/files/**` 301 리다이렉트(Cloudflare `_redirects`), 폴더 목록 페이지(§3.10 3)
+- [x] 새 파일 경로 `/urp/...`·`/core/...`, 폴더 목록 페이지(§3.10 3) — 이 커밋
+  - 경로: `PACKAGE_ROUTE_SEGMENTS`(`<URP>`→`/urp/`, `<CORE>`→`/core/`, `<URP_CONFIG>`→`/urp-config/`) 한 표에서 파일·폴더 경로를 만든다. 파일 463개, 폴더 목록 페이지 66개. `/ide/files/`는 전체 파일 허브로 남는다
+  - 301: 하위 호환은 깨도 된다(사용자 결정). 검색 결과에 이미 있는 URL만 잇는다. `book/public/_redirects`에 예전 코드 페이지 `/generated/:version/code/URP|CORE/*` 2개(§3.10 9 G1). 옛 `/ide/files/<패키지>/**`는 검색 결과에서 찾지 못해 301 없이 버린다. SEO 검사가 규칙 존재를 확인한다. 로컬 미리보기는 `_redirects`를 무시하므로 실제 301은 배포 뒤에 확인한다
+  - BreadcrumbList와 파일 패널의 경로 표시: 패키지 → 폴더 → 파일(→ 심볼), 폴더마다 링크
+  - 목록 페이지 디자인(사용자 지적 "디자인 일관성"): 폴더 페이지·`/ide/files/`·`/symbols/`가 같은 셸(`SourceIndexLayout`)을 쓴다. IDE의 어두운 색, 상단 바(Files·Symbols·Open IDE), 경로 막대, 파일 브라우저 표(아이콘·이름·종류·줄 수·심볼 수, 행 전체가 링크). `/ide/files/`는 폴더별 묶음, `/symbols/`는 글자별 묶음에 종류·정의 파일·사용 횟수
+  - 파일 페이지 제목·설명에 패키지·버전·폴더(§3.10 9 G2)
+  - SEO 검사: 폴더 경로의 sitemap 포함, 폴더 페이지의 하위 폴더·파일 링크 수, 301 규칙. `check:site` 통과, 실제 확인: 폴더·허브 3종 1280px·375px 가로 넘침 없음, 파일 페이지가 새 경로에서 IDE로 열리고 URL·canonical 유지
 - [ ] 시작 시 URL을 `/?file=` 쿼리로 바꾸는 동작 제거(§3.10 S4). 확인된 증상: 파일 페이지에서 다른 파일로 이동하면 URL이 `/?line=17&col=11&file=<다른 파일>`이 되어, 이전 파일의 줄·열이 남는다
   - 2026-11-25: 확인된 증상 두 가지는 고쳤다(쿼리 방식 자체는 남음)
     - 다른 파일이 활성화되면 URL의 `line`/`col`을 지운다(`syncActiveFileQueryParam`). 실제 확인: `Lighting.hlsl` 파일 페이지 `?line=336`에서 F12 → `/?file=<URP>/ShaderLibrary/RealtimeLights.hlsl`, 줄·열 없음. `/?file=…&line=336` 딥링크는 그대로 유지된다
@@ -1473,6 +1499,10 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 방법: 생성기가 심볼 페이지가 있는 이름을 `search.json` 행에 표시하고, Index 결과는 표시가 있는 이름에만 링크를 보인다. 페이지 기준은 `buildSymbolPages`와 한곳에서 정해 둘이 어긋나지 않게 한다
   - 확인: 링크가 모두 실제 페이지로 가는지(404 0), `check:site`·SEO 검사 통과
 - [ ] sitemap을 심볼·파일·폴더로 분할하고 `lastmod`를 패키지 갱신일로(§3.10 5)
+- [ ] 빌트인 CGIncludes 파일·심볼 페이지(§3.10 9 G5, 2026-11-26 추가). `<BUILTIN>` 57개(`UnityCG.cginc`, `UnityPBSLighting.cginc` 등)는 지금 색인에서 link-only라 단독 분석·페이지가 없다
+  - 할 일: 색인이 `<BUILTIN>` 파일도 단독 분석하고, `/builtin/<파일>/` 경로·폴더 페이지, `buildSymbolPages`에 빌트인 심볼 포함
+  - 확인할 것: 단독 분석의 파싱 오류(문맥 부족), 라이선스 표기, 심볼 페이지 수(Cloudflare 파일 수 한도)
+- [ ] 검색 운영(사람 작업, §3.10 8·9 G6): Search Console·Bing Webmaster에 sitemap 제출, 색인 커버리지 확인, 자체 도메인 검토, 외부 링크
 - [ ] 배포 빌드에서 색인 생성 빼기(2026-11-26 추가, 사용자 요청)
   - 문제: `prebuild`가 배포 빌드마다 `tools/build-index.mjs`를 돌린다. 로컬에서 약 140초, 힙 8GB(`--max-old-space-size=8192`)를 쓴다. 생성 색인(`book/public/generated/v5/`)은 git에 없어서 Cloudflare 빌드는 매번 처음부터 만든다. 분석기가 커질수록 빌드 시간과 메모리가 늘고, Cloudflare 빌드 환경의 메모리를 넘으면 배포가 실패한다
   - 검사(`check:file-view`·`check:index`·`check:oracle` 등)는 배포 빌드에 없다. 로컬에서 단계마다 돌린다

@@ -1,43 +1,26 @@
 ---
-import "../../../styles/site.css";
-import "../../../styles/source-index.css";
-import {
-  SITE_OG_IMAGE,
-  SITE_OG_IMAGE_HEIGHT,
-  SITE_OG_IMAGE_TYPE,
-  SITE_OG_IMAGE_WIDTH,
-  getSiteName,
-} from "../../../lib/site-config";
+// Every package source page as a plain link (plan §3.10 3), grouped by folder;
+// the package folder lists (/urp/, /core/, ...) come first.
+import SourceIndexLayout from "../../../layouts/SourceIndexLayout.astro";
+import SourceIcon from "../../../components/SourceIcon.astro";
 import { toAbsoluteSeoUrl } from "../../../lib/seo";
 import { IDE_FILE_INDEX_ROUTE_PATH } from "../../../lib/ide-file-routes.mjs";
-import { getShaderSourceIndex } from "../../../lib/ide-source-index.mjs";
+import { getPackageFolders, getShaderSourceIndex } from "../../../lib/ide-source-index.mjs";
+import { formatCount, packageNameOf, sourceTypeLabel } from "../../../lib/source-list-format.mjs";
 
-type SourceIndexFile = {
-  fileName: string;
-  displayPath: string;
-  routePath: string;
-  scopeLabel: string;
-  categoryLabel: string;
-  language: string;
-  lineCount: number;
-  symbolCount: number;
-  includesCount: number;
-};
+type FileLink = { fileId: string; fileName: string; routePath: string; lineCount: number; symbolCount: number };
+type Folder = { folderId: string; name: string; depth: number; routePath: string; files: FileLink[]; fileCount: number };
 
 const sourceIndex = getShaderSourceIndex();
-const files = sourceIndex.files as SourceIndexFile[];
-const title = "Unity Shader Web IDE Source Index";
+const folders = getPackageFolders() as Folder[];
+const packageRoots = folders.filter((folder) => folder.depth === 0);
+const foldersWithFiles = folders.filter((folder) => folder.files.length > 0);
+const files = foldersWithFiles.flatMap((folder) => folder.files);
+const title = "Unity Shader Source Files";
 const description =
-  `Browse ${files.length} crawlable Unity URP/Core shader source pages with HLSL, ShaderLab, line counts, symbols, and IDE deep links.`;
+  `Browse ${files.length} Unity URP/Core shader source files (HLSL, ShaderLab, compute) by folder, with line and symbol counts. Each file opens in the Unity Shader Web IDE.`;
 const canonicalUrl = toAbsoluteSeoUrl(IDE_FILE_INDEX_ROUTE_PATH, Astro.site, Astro.url, "route");
 const homeUrl = toAbsoluteSeoUrl("/", Astro.site, Astro.url, "route");
-const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
-const itemList = files.map((file, index) => ({
-  "@type": "ListItem",
-  position: index + 1,
-  name: file.displayPath,
-  url: toAbsoluteSeoUrl(file.routePath, Astro.site, Astro.url, "route"),
-}));
 const structuredData = [
   {
     "@context": "https://schema.org",
@@ -57,142 +40,103 @@ const structuredData = [
       "@type": "ItemList",
       "@id": `${canonicalUrl}#source-list`,
       numberOfItems: files.length,
-      itemListElement: itemList,
+      itemListElement: files.map((file, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: file.fileId,
+        url: toAbsoluteSeoUrl(file.routePath, Astro.site, Astro.url, "route"),
+      })),
     },
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "@id": `${canonicalUrl}#breadcrumb`,
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Unity Web Shader IDE",
-        item: homeUrl,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Shader source index",
-        item: canonicalUrl,
-      },
-    ],
-  },
 ];
-const structuredDataJson = JSON.stringify(structuredData)
-  .replace(/</g, "\\u003c")
-  .replace(/>/g, "\\u003e")
-  .replace(/&/g, "\\u0026")
-  .replace(/\u2028/g, "\\u2028")
-  .replace(/\u2029/g, "\\u2029");
-
-const formatNumber = (value: number) => value.toLocaleString("en-US");
 ---
 
-<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <title>{title}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="index,follow,max-image-preview:large" />
-    <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
+<SourceIndexLayout
+  title={title}
+  description={description}
+  canonicalPath={IDE_FILE_INDEX_ROUTE_PATH}
+  breadcrumb={[{ name: "Files" }]}
+  structuredData={structuredData}
+  dataAttribute="data-ide-file-index"
+  current="files"
+>
+  <header class="sx-head">
+    <p class="sx-kicker">Shader sources · {sourceIndex.indexRoot}</p>
+    <h1 class="sx-title">{title}</h1>
+    <p class="sx-lead">
+      The shader library of the Unity URP and Core render pipeline packages. Each file opens in the IDE with
+      go-to-definition, references and hover info for every symbol.
+    </p>
+    <ul class="sx-meta">
+      <li>{formatCount(files.length)} files</li>
+      <li>{formatCount(sourceIndex.totalLineCount)} lines</li>
+      <li>{formatCount(sourceIndex.totalSymbolCount)} symbols</li>
+    </ul>
+  </header>
 
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={getSiteName("ko")} />
-    <meta property="og:locale" content="ko_KR" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={seoImageUrl} />
-    <meta property="og:image:type" content={SITE_OG_IMAGE_TYPE} />
-    <meta property="og:image:width" content={String(SITE_OG_IMAGE_WIDTH)} />
-    <meta property="og:image:height" content={String(SITE_OG_IMAGE_HEIGHT)} />
-    <meta property="og:image:alt" content={title} />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={seoImageUrl} />
-    <meta name="twitter:image:alt" content={title} />
-    <script type="application/ld+json" is:inline set:html={structuredDataJson}></script>
-  </head>
-  <body class="source-index-page">
-    <main class="source-index-shell" data-ide-file-index>
-      <nav class="source-index-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Unity Web Shader IDE</a>
-        <span aria-hidden="true">/</span>
-        <span>Shader source index</span>
-      </nav>
-
-      <header class="source-index-header">
-        <p class="source-index-kicker">Crawlable source routes</p>
-        <h1>{title}</h1>
-        <p>
-          These links expose each generated Unity URP/Core source page as server-rendered HTML.
-          Each file page keeps the IDE deep link and the full shader source available to search crawlers.
-        </p>
-        <dl class="source-index-stats">
-          <div>
-            <dt>Files</dt>
-            <dd>{formatNumber(files.length)}</dd>
-          </div>
-          <div>
-            <dt>Lines</dt>
-            <dd>{formatNumber(sourceIndex.totalLineCount)}</dd>
-          </div>
-          <div>
-            <dt>Symbols</dt>
-            <dd>{formatNumber(sourceIndex.totalSymbolCount)}</dd>
-          </div>
-          <div>
-            <dt>Version</dt>
-            <dd>{sourceIndex.indexRoot}</dd>
-          </div>
-        </dl>
-      </header>
-
-      <section class="source-index-list" aria-label="Unity shader source files">
-        {files.map((file) => (
-          <article class="source-index-card">
-            <a href={file.routePath} data-ide-file-index-link>
-              <span class="source-index-card__name">{file.fileName}</span>
-              <span class="source-index-card__path">{file.displayPath}</span>
-            </a>
-            <dl>
-              <div>
-                <dt>Scope</dt>
-                <dd>{file.scopeLabel}</dd>
-              </div>
-              <div>
-                <dt>Area</dt>
-                <dd>{file.categoryLabel}</dd>
-              </div>
-              <div>
-                <dt>Lang</dt>
-                <dd>{file.language}</dd>
-              </div>
-              <div>
-                <dt>Lines</dt>
-                <dd>{formatNumber(file.lineCount)}</dd>
-              </div>
-              <div>
-                <dt>Symbols</dt>
-                <dd>{formatNumber(file.symbolCount)}</dd>
-              </div>
-              <div>
-                <dt>Includes</dt>
-                <dd>{formatNumber(file.includesCount)}</dd>
-              </div>
-            </dl>
-          </article>
+  <h2 class="sx-section-title">Packages</h2>
+  <div class="sx-table-wrap">
+    <table class="sx-table">
+      <thead>
+        <tr>
+          <th scope="col">Package</th>
+          <th scope="col" class="sx-col-file">Unity package</th>
+          <th scope="col" class="sx-num">Files</th>
+        </tr>
+      </thead>
+      <tbody>
+        {packageRoots.map((folder) => (
+          <tr class="sx-row">
+            <td>
+              <a class="sx-name" href={folder.routePath} data-ide-folder-link>
+                <SourceIcon kind="folder" />
+                <span>{folder.name}</span>
+              </a>
+            </td>
+            <td class="sx-col-file sx-dim">{packageNameOf(folder.folderId)}</td>
+            <td class="sx-num">{formatCount(folder.fileCount)}</td>
+          </tr>
         ))}
-      </section>
-    </main>
+      </tbody>
+    </table>
+  </div>
 
-  </body>
-</html>
+  <h2 class="sx-section-title">All files</h2>
+  <div class="sx-table-wrap">
+    <table class="sx-table">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col" class="sx-col-type">Type</th>
+          <th scope="col" class="sx-num">Lines</th>
+          <th scope="col" class="sx-num sx-col-symbols">Symbols</th>
+        </tr>
+      </thead>
+      {foldersWithFiles.map((folder) => (
+        <tbody>
+          <tr class="sx-group">
+            <th scope="colgroup" colspan="4">
+              <a href={folder.routePath}>
+                <SourceIcon kind="folder" />
+                <span>{folder.folderId}/</span>
+              </a>
+            </th>
+          </tr>
+          {folder.files.map((file) => (
+            <tr class="sx-row">
+              <td>
+                <a class="sx-name" href={file.routePath} data-ide-file-index-link>
+                  <SourceIcon kind={file.fileName} />
+                  <span>{file.fileName}</span>
+                </a>
+              </td>
+              <td class="sx-col-type">{sourceTypeLabel(file.fileName)}</td>
+              <td class="sx-num">{formatCount(file.lineCount)}</td>
+              <td class="sx-num sx-col-symbols">{formatCount(file.symbolCount)}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  </div>
+</SourceIndexLayout>

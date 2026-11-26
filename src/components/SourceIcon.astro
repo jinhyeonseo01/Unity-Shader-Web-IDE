@@ -1,0 +1,26 @@
+---
+// File-type icon of the source list pages, colored like the IDE explorer.
+interface Props {
+  /** "folder", "parent" or a file name (its extension picks the color). */
+  kind: string;
+}
+
+const { kind } = Astro.props;
+const extension = /\.([a-z]+)$/i.exec(kind)?.[1]?.toLowerCase() ?? "";
+const variant = kind === "folder" || kind === "parent" ? kind : ["shader", "compute", "cginc", "hlsl"].includes(extension) ? extension : "hlsl";
+---
+
+{variant === "folder" ? (
+  <svg class="sx-icon sx-icon--folder" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M1.5 3.5h4.2l1.4 1.5h7.4v7.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" fill="currentColor" />
+  </svg>
+) : variant === "parent" ? (
+  <svg class="sx-icon sx-icon--parent" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M8 3.5 3.5 8h3v4.5h3V8h3z" fill="currentColor" />
+  </svg>
+) : (
+  <svg class={`sx-icon sx-icon--${variant}`} viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M3.5 1.5h6l3 3v10h-9z" fill="none" stroke="currentColor" stroke-width="1.2" />
+    <path d="M5.5 8.5h5M5.5 11h5" stroke="currentColor" stroke-width="1.2" />
+  </svg>
+)}

@@ -31,7 +31,7 @@ import {
   getViewerHelpCatalog,
 } from "../scripts/shader-viewer-v2/docs/help-docs";
 import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc-types";
-import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
+import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, toIdeFileRoutePath } from "../lib/ide-file-routes.mjs";
 import { symbolPagesByFile } from "../lib/symbol-pages.mjs";
 import { getRepresentativeShaderSourceLinks } from "../lib/ide-source-index.mjs";
 import IdeFileSourcePanel from "../components/IdeFileSourcePanel.astro";
@@ -253,6 +253,15 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
 const seoScaffoldText = seoScaffoldTextByLocale[locale];
 const localizedHomePath = withLocalePrefix("/", locale);
 const sourceIndexRoutePath = IDE_FILE_INDEX_ROUTE_PATH;
+// Entry pages: package → folders → file (→ symbol) after home and IDE (plan §3.10 5).
+const entryFileId = symbolSeo?.definitions[0]?.fileId ?? shaderFileSeo?.fileId ?? null;
+const entryBreadcrumb: Array<{ name: string; routePath: string }> = entryFileId
+  ? [
+      ...folderTrailOf(entryFileId),
+      { name: entryFileId.slice(entryFileId.lastIndexOf("/") + 1), routePath: toIdeFileRoutePath(entryFileId) },
+      ...(symbolSeo ? [{ name: symbolSeo.name, routePath: canonicalPath }] : []),
+    ]
+  : [];
 const representativeSourceLinks = getRepresentativeShaderSourceLinks(10);
 const seoSupportLinks: Array<{ href: string; label: string }> = [
   { href: localizedHomePath, label: seoScaffoldText.homeLabel },
@@ -341,21 +350,13 @@ const ideStructuredData = indexable
             name: seoScaffoldText.appLabel,
             item: ideCodeUrl,
           },
-          ...(symbolSeo
-            ? [
-                {
-                  "@type": "ListItem",
-                  position: 3,
-                  name: symbolSeo.definitions[0].fileId,
-                  item: toAbsoluteSeoUrl(symbolSeo.definitions[0].fileRoutePath, Astro.site, Astro.url, "route"),
-                },
-                {
-                  "@type": "ListItem",
-                  position: 4,
-                  name: symbolSeo.name,
-                  item: canonicalUrl,
-                },
-              ]
+          ...(entryBreadcrumb.length > 0
+            ? entryBreadcrumb.map((crumb, index) => ({
+                "@type": "ListItem",
+                position: 3 + index,
+                name: crumb.name,
+                item: toAbsoluteSeoUrl(crumb.routePath, Astro.site, Astro.url, "route"),
+              }))
             : workbenchPage === "code"
             ? []
             : [
