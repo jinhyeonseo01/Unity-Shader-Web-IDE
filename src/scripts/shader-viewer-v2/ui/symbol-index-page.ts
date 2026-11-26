@@ -13,11 +13,8 @@ export type ViewerV2IndexSymbolEntry = {
   symbolPagePath?: string; // `/symbol/<name>/` when the name has a symbol page
 };
 
-export type RenderSymbolIndexPageOptions = {
+export type RenderSymbolIndexEntriesOptions = {
   entries: ViewerV2IndexSymbolEntry[];
-  query: string;
-  kindFilter: string;
-  maxItems?: number;
   listEl: HTMLElement;
   emptyEl: HTMLElement;
   onNavigate: (entry: ViewerV2IndexSymbolEntry) => void;
@@ -26,22 +23,8 @@ export type RenderSymbolIndexPageOptions = {
   symbolPageLabel?: string;
 };
 
-export type RenderSymbolIndexPageResult = {
-  total: number;
-  matched: number;
-  visible: number;
-  truncated: boolean;
-};
-
-function normalize(value: string): string {
-  return String(value || "").trim().toLowerCase();
-}
-
-export type RenderSymbolIndexEntriesOptions = Omit<RenderSymbolIndexPageOptions, "query" | "kindFilter">;
-
 export type RenderSymbolIndexEntriesResult = {
   visible: number;
-  truncated: boolean;
 };
 
 // One compact row per result (plan §9 R7 step 1): kind badge, name, signature
@@ -112,38 +95,7 @@ export function renderSymbolIndexEntries(options: RenderSymbolIndexEntriesOption
     chunkObserver.observe(sentinel);
   }
   options.emptyEl.hidden = options.entries.length > 0;
-  return { visible: options.entries.length, truncated: false };
-}
-
-export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): RenderSymbolIndexPageResult {
-  const query = normalize(options.query);
-  const kindFilter = normalize(options.kindFilter);
-
-  const filtered = options.entries.filter((entry) => {
-    if (kindFilter && kindFilter !== "all" && normalize(entry.kind) !== kindFilter) {
-      return false;
-    }
-    if (!query) return true;
-    return entry.searchText.includes(query);
-  });
-
-  const rendered = renderSymbolIndexEntries({
-    entries: filtered,
-    maxItems: options.maxItems,
-    listEl: options.listEl,
-    emptyEl: options.emptyEl,
-    onNavigate: options.onNavigate,
-    getPositionLabel: options.getPositionLabel,
-    goToLabel: options.goToLabel,
-    symbolPageLabel: options.symbolPageLabel,
-  });
-
-  return {
-    total: options.entries.length,
-    matched: filtered.length,
-    visible: rendered.visible,
-    truncated: rendered.truncated,
-  };
+  return { visible: options.entries.length };
 }
 
 // ↓ from the search box goes to the first row; ↑/↓ move between rows; ↑ on

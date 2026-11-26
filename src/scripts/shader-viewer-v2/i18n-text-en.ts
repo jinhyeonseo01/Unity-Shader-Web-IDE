@@ -374,7 +374,6 @@ export const EN_TEXT = {
   "index.summary.loading": "Loading project symbols...",
   "index.summary.failed": "Project symbol loading failed. Symbol index is unavailable.",
   "index.summary.ready": "{visible} / {total} symbols · kind filter: {kind}",
-  "index.summary.truncated": "Showing first {visible} of {matched} matched symbols ({total} total).",
   "index.empty.loading": "Symbol index will appear after project symbol loading finishes.",
   "index.empty.failed": "Symbol index unavailable because project symbol loading failed.",
   "index.empty.filtered": "No symbols matched the current search/filter.",

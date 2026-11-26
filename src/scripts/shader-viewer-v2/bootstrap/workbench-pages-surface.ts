@@ -24,7 +24,6 @@ import { resolveViewerV2WorkbenchPageMode } from "../state/workbench-state";
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import { IDE_FILE_INDEX_ROUTE_PATH } from "../../../lib/ide-file-routes.mjs";
 import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
-import { INDEX_PAGE_MAX_VISIBLE_RESULTS } from "./constants";
 import type { WorkspaceRuntimeController } from "./workspace-runtime-controller";
 import { traceRuntime } from "../runtime-trace";
 import type { ViewerHelpDoc } from "../docs/help-doc-types";
@@ -714,7 +713,6 @@ export function createWorkbenchPagesSurfaceController(
         && (types.length === 0 || types.includes(typeOfFileId(entry.fileId))));
     const result = renderSymbolIndexEntries({
       entries: filteredEntries,
-      maxItems: INDEX_PAGE_MAX_VISIBLE_RESULTS,
       listEl: state.layout.indexListEl,
       emptyEl: state.layout.indexEmptyEl,
       onNavigate: (entry) => {
@@ -739,19 +737,11 @@ export function createWorkbenchPagesSurfaceController(
       : (`index.kind.${state.indexKindFilter}` in EN_TEXT
         ? deps.text(state, `index.kind.${state.indexKindFilter}` as ViewerV2TextKey)
         : state.indexKindFilter);
-    if (result.truncated) {
-      state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.truncated", {
-        visible: result.visible,
-        matched: queryResult.matched,
-        total: queryResult.total,
-      });
-    } else {
-      state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.ready", {
-        visible: result.visible,
-        total: queryResult.total,
-        kind: kindLabel,
-      });
-    }
+    state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.ready", {
+      visible: result.visible,
+      total: queryResult.total,
+      kind: kindLabel,
+    });
   }
 
   function renderFilesList(activeFileId: string | null): void {

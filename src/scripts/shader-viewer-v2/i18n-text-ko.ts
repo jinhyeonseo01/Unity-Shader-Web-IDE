@@ -370,7 +370,6 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "index.summary.loading": "프로젝트 심볼을 불러오는 중입니다...",
   "index.summary.failed": "프로젝트 심볼 로딩 실패로 심볼 인덱스를 사용할 수 없습니다.",
   "index.summary.ready": "{visible} / {total}개 심볼 · 종류 필터: {kind}",
-  "index.summary.truncated": "일치 {matched}개 중 상위 {visible}개 표시 (전체 {total}개).",
   "index.empty.loading": "프로젝트 심볼 로딩이 완료되면 인덱스가 표시됩니다.",
   "index.empty.failed": "프로젝트 심볼 로딩 실패로 인덱스를 표시할 수 없습니다.",
   "index.empty.filtered": "현재 검색/필터와 일치하는 심볼이 없습니다.",
