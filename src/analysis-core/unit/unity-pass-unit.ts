@@ -48,6 +48,30 @@ export const UNITY_PLATFORM_DEFINES: Record<UnityPlatformId, Record<string, stri
   },
 };
 
+// Defines Unity sets from project or player settings and from the target
+// device rather than from a #pragma (BuiltinShaderDefine and similar), limited
+// to the ones URP/Core sources test. A profile keyword with one of these names
+// is predefined as 1 even though no pass declares it (settings section
+// "Unity settings and device", 2026-11-27).
+export const UNITY_SETTING_DEFINES: readonly string[] = [
+  "UNITY_COLORSPACE_GAMMA",
+  "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+  "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+  "UNITY_NO_DXT5nm",
+  "UNITY_ASTC_NORMALMAP_ENCODING",
+  "UNITY_LIGHTMAP_DLDR_ENCODING",
+  "UNITY_LIGHTMAP_RGBM_ENCODING",
+  "UNITY_VIRTUAL_TEXTURING",
+  "UNITY_SINGLE_PASS_STEREO",
+  "UNITY_DEVICE_SUPPORTS_NATIVE_16BIT",
+  "UNITY_DEVICE_SUPPORTS_WAVE_ANY",
+  "UNITY_PLATFORM_SUPPORTS_WAVE_32",
+  "UNITY_PLATFORM_SUPPORTS_WAVE_64",
+  "UNITY_NEEDS_RENDERPASS_FBFETCH_FALLBACK",
+  "UNITY_NO_CUBEMAP_ARRAY",
+];
+const UNITY_SETTING_DEFINE_SET = new Set(UNITY_SETTING_DEFINES);
+
 export const UNITY_STAGE_DEFINES: Record<UnityStage, Record<string, string>> = {
   vertex: { SHADER_STAGE_VERTEX: "1" },
   fragment: { SHADER_STAGE_FRAGMENT: "1" },
@@ -149,6 +173,7 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
   const base = {
     ...UNITY_PLATFORM_DEFINES[input.platform],
     ...UNITY_STAGE_DEFINES[input.stage],
+    ...Object.fromEntries(input.keywords.filter((k) => UNITY_SETTING_DEFINE_SET.has(k)).map((k) => [k, "1"])),
     ...(input.extraDefines ?? {}),
   };
   let generated: Segment | null = null;

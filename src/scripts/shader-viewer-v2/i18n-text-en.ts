@@ -95,11 +95,9 @@ export const EN_TEXT = {
   "layout.highlightSettings.macros.search.emptyFiltered": "No macros matched the current search.",
   "layout.highlightSettings.macros.toggle.aria": "Toggle macro {macro}",
   "layout.highlightSettings.sections.currentContext.title": "Current Shader Context",
-  "layout.highlightSettings.sections.currentContext.description":
-    "Keywords declared by #pragma in the passes that analyze the current file (every pass of a shader file, the host pass of a header) and not in the lists below.",
+  "layout.highlightSettings.sections.currentContext.description": "Every keyword that the passes analyzing this file (all passes for a shader file, the host pass for a header) declare with #pragma. Keywords that are also in a list below say which one.",
   "layout.highlightSettings.sections.currentContext.sources": "Declared in ({count}): {files}",
-  "layout.highlightSettings.sections.currentContext.empty":
-    "The current file's passes declare no keywords outside the lists below.",
+  "layout.highlightSettings.sections.currentContext.empty": "The passes of this file declare no keywords.",
   "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
   "layout.highlightSettings.sections.urpLighting.description":
     "Common URP lighting, shadow, forward/deferred, decal, and clustered-light keywords.",
@@ -112,6 +110,16 @@ export const EN_TEXT = {
   "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
   "layout.highlightSettings.sections.enginePlatform.description":
     "Keywords the engine and render pipeline enable: instancing, XR, fog, LOD, debug display. Platform defines (SHADER_API_* etc.) are not keywords; the analysis platform sets them.",
+  "layout.highlightSettings.macroDescription.currentContextListed": "Declared by this file's passes. Also in {section}.",
+  "layout.highlightSettings.sections.unitySettings.title": "Unity settings and device",
+  "layout.highlightSettings.sections.unitySettings.description": "Not keywords: Unity defines these from Player and Graphics settings (color space, lightmap and normal map encoding, shader precision, virtual texturing) and from the target device (16-bit, wave ops, cubemap arrays). Only the ones URP and Core sources test.",
+  "layout.highlightSettings.macroDescription.unitySettings": "Set by a Unity setting or the device, not a #pragma.",
+  "layout.highlightSettings.sections.postProcessing.title": "Post-processing",
+  "layout.highlightSettings.sections.postProcessing.description": "Keywords of the post-processing, final blit, HDR output, upscaling and lens flare passes.",
+  "layout.highlightSettings.macroDescription.postProcessing": "Post-processing pass keyword.",
+  "layout.highlightSettings.sections.pipelineUtility.title": "2D / Nature / Utility",
+  "layout.highlightSettings.sections.pipelineUtility.description": "Keywords of 2D lights and sprites, SpeedTree, deferred lighting, SSAO, screen-space reflection and copy/blit utility passes.",
+  "layout.highlightSettings.macroDescription.pipelineUtility": "2D, SpeedTree or utility pass keyword.",
   "layout.highlightSettings.sections.savedCustom.title": "Saved Custom",
   "layout.highlightSettings.sections.savedCustom.description":
     "Directly added or imported custom macros that are not part of the built-in catalog.",
@@ -120,8 +128,7 @@ export const EN_TEXT = {
   "layout.highlightSettings.sections.savedCustom.addInputAria": "Enter a custom external macro token",
   "layout.highlightSettings.sections.savedCustom.addButton": "Add Macro",
   "layout.highlightSettings.sections.savedCustom.remove": "Remove",
-  "layout.highlightSettings.macroDescription.currentContext":
-    "Keyword declared by the current file's passes.",
+  "layout.highlightSettings.macroDescription.currentContext": "Declared by this file's passes.",
   "layout.highlightSettings.macroDescription.urpLighting": "Built-in URP lighting/shadow keyword.",
   "layout.highlightSettings.macroDescription.giProbe": "Built-in GI, probe, or screen-lighting keyword.",
   "layout.highlightSettings.macroDescription.materialSurface": "Built-in material or surface feature keyword.",

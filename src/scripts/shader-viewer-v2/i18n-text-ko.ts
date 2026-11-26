@@ -97,11 +97,9 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.search.emptyFiltered": "현재 검색과 일치하는 매크로가 없습니다.",
   "layout.highlightSettings.macros.toggle.aria": "매크로 {macro} 토글",
   "layout.highlightSettings.sections.currentContext.title": "현재 셰이더 컨텍스트",
-  "layout.highlightSettings.sections.currentContext.description":
-    "현재 파일을 분석하는 Pass(셰이더 파일은 모든 Pass, 헤더는 호스트 Pass)가 #pragma로 선언한 키워드 중 아래 목록에 없는 것입니다.",
+  "layout.highlightSettings.sections.currentContext.description": "현재 파일을 분석하는 Pass(셰이더 파일은 모든 Pass, 헤더는 호스트 Pass)가 #pragma로 선언한 키워드 전부입니다. 아래 목록에도 있는 키워드는 어느 목록인지 함께 적습니다.",
   "layout.highlightSettings.sections.currentContext.sources": "선언한 파일 ({count}개): {files}",
-  "layout.highlightSettings.sections.currentContext.empty":
-    "현재 파일의 Pass가 선언한 키워드 중 아래 목록에 없는 것이 없습니다.",
+  "layout.highlightSettings.sections.currentContext.empty": "현재 파일의 Pass가 선언한 키워드가 없습니다.",
   "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
   "layout.highlightSettings.sections.urpLighting.description":
     "대표적인 URP 조명, 그림자, forward/deferred, decal, clustered-light 키워드입니다.",
@@ -114,6 +112,16 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
   "layout.highlightSettings.sections.enginePlatform.description":
     "인스턴싱, XR, 포그, LOD, 디버그 표시처럼 엔진과 렌더 파이프라인이 켜는 키워드입니다. 플랫폼 define(SHADER_API_* 등)은 키워드가 아니라 분석 플랫폼이 정합니다.",
+  "layout.highlightSettings.macroDescription.currentContextListed": "현재 파일의 Pass가 선언한 키워드입니다. {section} 목록에도 있습니다.",
+  "layout.highlightSettings.sections.unitySettings.title": "Unity 설정 / 기기",
+  "layout.highlightSettings.sections.unitySettings.description": "키워드가 아닙니다. Unity가 Player·Graphics 설정(색 공간, 라이트맵·노멀맵 인코딩, 셰이더 정밀도, 가상 텍스처링)과 대상 기기(16비트, wave 연산, 큐브맵 배열)에 따라 정의합니다. URP·Core 소스가 검사하는 것만 넣었습니다.",
+  "layout.highlightSettings.macroDescription.unitySettings": "#pragma가 아니라 Unity 설정이나 기기가 정합니다.",
+  "layout.highlightSettings.sections.postProcessing.title": "포스트 프로세싱",
+  "layout.highlightSettings.sections.postProcessing.description": "포스트 프로세싱, 최종 블릿, HDR 출력, 업스케일, 렌즈 플레어 Pass의 키워드입니다.",
+  "layout.highlightSettings.macroDescription.postProcessing": "포스트 프로세싱 Pass 키워드입니다.",
+  "layout.highlightSettings.sections.pipelineUtility.title": "2D / Nature / 유틸리티",
+  "layout.highlightSettings.sections.pipelineUtility.description": "2D 라이트·스프라이트, SpeedTree, 디퍼드 라이팅, SSAO, 화면 공간 반사, 복사·블릿 유틸리티 Pass의 키워드입니다.",
+  "layout.highlightSettings.macroDescription.pipelineUtility": "2D, SpeedTree, 유틸리티 Pass 키워드입니다.",
   "layout.highlightSettings.sections.savedCustom.title": "저장된 사용자 정의",
   "layout.highlightSettings.sections.savedCustom.description":
     "직접 추가했거나 import한 사용자 정의 매크로로, 내장 catalog에는 없는 항목입니다.",
@@ -122,8 +130,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.sections.savedCustom.addInputAria": "직접 외부 매크로 토큰 입력",
   "layout.highlightSettings.sections.savedCustom.addButton": "매크로 추가",
   "layout.highlightSettings.sections.savedCustom.remove": "제거",
-  "layout.highlightSettings.macroDescription.currentContext":
-    "현재 파일의 Pass가 선언한 키워드입니다.",
+  "layout.highlightSettings.macroDescription.currentContext": "현재 파일의 Pass가 선언한 키워드입니다.",
   "layout.highlightSettings.macroDescription.urpLighting": "내장 URP lighting/shadow 키워드입니다.",
   "layout.highlightSettings.macroDescription.giProbe": "내장 GI, probe, screen-lighting 키워드입니다.",
   "layout.highlightSettings.macroDescription.materialSurface": "내장 material/surface feature 키워드입니다.",

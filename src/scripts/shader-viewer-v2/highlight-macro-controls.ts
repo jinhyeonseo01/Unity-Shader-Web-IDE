@@ -1,3 +1,4 @@
+import { UNITY_SETTING_DEFINES } from "../../analysis-core/unit/unity-pass-unit";
 export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-viewer-v2.highlight.externalMacros.v1";
 // 3: keyword lists hold `#pragma` keywords only (platform defines removed),
 // presets select one option per keyword group.
@@ -11,7 +12,10 @@ export type HighlightMacroBuiltinGroupId =
   | "urp-lighting"
   | "gi-probe"
   | "material-surface"
-  | "engine-platform";
+  | "engine-platform"
+  | "post-processing"
+  | "pipeline-utility"
+  | "unity-settings";
 
 export type HighlightMacroSectionId =
   | "current-context"
@@ -68,6 +72,9 @@ export const HIGHLIGHT_MACRO_SECTION_ORDER = [
   "gi-probe",
   "material-surface",
   "engine-platform",
+  "unity-settings",
+  "post-processing",
+  "pipeline-utility",
   "saved-custom",
 ] as const satisfies readonly HighlightMacroSectionId[];
 
@@ -183,6 +190,120 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "EDITOR_VISUALIZATION",
     ],
   },
+  {
+    // Not keywords: Unity defines these from project/player settings and the
+    // device. The analysis core predefines them when enabled (UNITY_SETTING_DEFINES).
+    groupId: "unity-settings",
+    macroNames: [...UNITY_SETTING_DEFINES],
+  },
+  {
+    // Post-processing, final blit and lens flare passes (2026-11-27 survey of
+    // the keywords the packages declare).
+    groupId: "post-processing",
+    macroNames: [
+      "_LINEAR_TO_SRGB_CONVERSION",
+      "HDR_ENCODING",
+      "_HDR_OVERLAY",
+      "_TONEMAP_ACES",
+      "_TONEMAP_NEUTRAL",
+      "_FILM_GRAIN",
+      "_DITHERING",
+      "_GAMMA_20",
+      "_USE_FAST_SRGB_LINEAR_CONVERSION",
+      "HDR_COLORSPACE_CONVERSION",
+      "HDR_COLORSPACE_CONVERSION_AND_ENCODING",
+      "_HDR_GRADING",
+      "_BLOOM_HQ",
+      "_POINT_SAMPLING",
+      "_FXAA",
+      "SCREEN_COORD_OVERRIDE",
+      "HDR_INPUT",
+      "_MSAA_2",
+      "_MSAA_4",
+      "_RCAS",
+      "_EASU_RCAS_AND_HDR_INPUT",
+      "_HIGH_QUALITY_SAMPLING",
+      "FLARE_INVERSE_SDF",
+      "FLARE_OPENGL3_OR_OPENGLCORE",
+      "FLARE_HAS_OCCLUSION",
+      "_GENERIC",
+      "_UNIT_DISTANCE",
+      "_GAMMA_20_AND_HDR_INPUT",
+      "_SMAA_PRESET_LOW",
+      "_SMAA_PRESET_MEDIUM",
+      "_SMAA_PRESET_HIGH",
+      "TAA_LOW_PRECISION_SOURCE",
+      "_DISTORTION",
+      "_CHROMATIC_ABERRATION",
+      "_BLOOM_LQ",
+      "_BLOOM_LQ_DIRT",
+      "_BLOOM_HQ_DIRT",
+    ],
+  },
+  {
+    // 2D, SpeedTree, deferred lights, SSAO and copy/blit utility passes.
+    groupId: "pipeline-utility",
+    macroNames: [
+      "SKINNED_SPRITE",
+      "DISABLE_TEXTURE2D_X_ARRAY",
+      "USE_SHAPE_LIGHT_TYPE_0",
+      "USE_SHAPE_LIGHT_TYPE_1",
+      "USE_SHAPE_LIGHT_TYPE_2",
+      "USE_SHAPE_LIGHT_TYPE_3",
+      "EFFECT_BUMP",
+      "EFFECT_HUE_VARIATION",
+      "LOD_FADE_PERCENTAGE",
+      "_DEFERRED_MIXED_LIGHTING",
+      "USE_NORMAL_MAP",
+      "USE_SHADOW_MAP",
+      "USE_ADDITIVE_BLENDING",
+      "USE_VOLUMETRIC",
+      "USE_POINT_LIGHT_COOKIES",
+      "LIGHT_QUALITY_FAST",
+      "NOT_TRANSFORMABLE",
+      "GEOM_TYPE_BRANCH",
+      "GEOM_TYPE_BRANCH_DETAIL",
+      "GEOM_TYPE_FROND",
+      "GEOM_TYPE_LEAF",
+      "GEOM_TYPE_MESH",
+      "BILLBOARD_FACE_CAMERA_POS",
+      "_WINDQUALITY_NONE",
+      "_WINDQUALITY_FAST",
+      "_WINDQUALITY_BETTER",
+      "_WINDQUALITY_BEST",
+      "_WINDQUALITY_PALM",
+      "EFFECT_BILLBOARD",
+      "EFFECT_SUBSURFACE",
+      "EFFECT_EXTRA_TEX",
+      "_HIZ_TRACE",
+      "_REFINE_DEPTH",
+      "_USE_MOTION_VECTORS",
+      "_DEPTH_MSAA_2",
+      "_DEPTH_MSAA_4",
+      "_DEPTH_MSAA_8",
+      "_OUTPUT_DEPTH",
+      "BLIT_DECODE_HDR",
+      "_MSAA_2X",
+      "_MSAA_4X",
+      "_MSAA_8X",
+      "_GTAO_MODE",
+      "_INTERLEAVED_GRADIENT",
+      "_BLUE_NOISE",
+      "_SOURCE_DEPTH_LOW",
+      "_SOURCE_DEPTH_MEDIUM",
+      "_SOURCE_DEPTH_HIGH",
+      "_SOURCE_DEPTH_NORMALS",
+      "_ORTHOGRAPHIC",
+      "_SAMPLE_COUNT_LOW",
+      "_SAMPLE_COUNT_MEDIUM",
+      "_SAMPLE_COUNT_HIGH",
+      "_SPOT",
+      "_POINT",
+      "_DEFERRED_MAIN_LIGHT",
+      "_DEFERRED_FIRST_LIGHT",
+      "XR_OCCLUSION_MESH_COMBINED",
+    ],
+  },
 ] as const satisfies ReadonlyArray<{
   groupId: HighlightMacroBuiltinGroupId;
   macroNames: readonly string[];
@@ -243,7 +364,7 @@ export const HIGHLIGHT_BUILTIN_MACRO_NAMES = HIGHLIGHT_BUILTIN_MACRO_GROUPS.flat
 export const LEGACY_NON_KEYWORD_MACROS: ReadonlySet<string> = new Set([
   "SHADER_API_D3D11", "SHADER_API_GLES30", "SHADER_API_GLES3", "SHADER_API_GLCORE", "SHADER_API_MOBILE",
   "SHADER_API_VULKAN", "SHADER_API_METAL", "SHADER_API_WEBGPU", "SHADER_API_SWITCH", "SHADER_API_SWITCH2",
-  "UNITY_UV_STARTS_AT_TOP", "UNITY_REVERSED_Z", "UNITY_COLORSPACE_GAMMA", "UNITY_SINGLE_PASS_STEREO",
+  "UNITY_UV_STARTS_AT_TOP", "UNITY_REVERSED_Z",
   "PROCEDURAL_INSTANCING_ON", "_DECAL_NORMAL_BLEND_LOW", "_DECAL_NORMAL_BLEND_MEDIUM", "_DECAL_NORMAL_BLEND_HIGH",
   "_DECAL_LAYERS",
 ]);

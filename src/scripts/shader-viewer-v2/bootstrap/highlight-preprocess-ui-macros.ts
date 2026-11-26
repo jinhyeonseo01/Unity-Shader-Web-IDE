@@ -2,7 +2,6 @@ import {
   HIGHLIGHT_BUILTIN_MACRO_GROUPS,
   HIGHLIGHT_MACRO_PRESETS,
   HIGHLIGHT_MACRO_SECTION_ORDER,
-  isBuiltInHighlightMacro,
   normalizeMacroTokenList,
   type HighlightMacroPresetId,
 } from "../highlight-macro-controls";
@@ -38,6 +37,9 @@ const HIGHLIGHT_SECTION_TITLE_KEY_BY_ID: Record<
   "gi-probe": "layout.highlightSettings.sections.giProbe.title",
   "material-surface": "layout.highlightSettings.sections.materialSurface.title",
   "engine-platform": "layout.highlightSettings.sections.enginePlatform.title",
+  "unity-settings": "layout.highlightSettings.sections.unitySettings.title",
+  "post-processing": "layout.highlightSettings.sections.postProcessing.title",
+  "pipeline-utility": "layout.highlightSettings.sections.pipelineUtility.title",
   "saved-custom": "layout.highlightSettings.sections.savedCustom.title",
 };
 
@@ -50,6 +52,9 @@ const HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID: Record<
   "gi-probe": "layout.highlightSettings.sections.giProbe.description",
   "material-surface": "layout.highlightSettings.sections.materialSurface.description",
   "engine-platform": "layout.highlightSettings.sections.enginePlatform.description",
+  "unity-settings": "layout.highlightSettings.sections.unitySettings.description",
+  "post-processing": "layout.highlightSettings.sections.postProcessing.description",
+  "pipeline-utility": "layout.highlightSettings.sections.pipelineUtility.description",
   "saved-custom": "layout.highlightSettings.sections.savedCustom.description",
 };
 
@@ -70,6 +75,9 @@ const HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID: Record<
   "gi-probe": "layout.highlightSettings.macroDescription.giProbe",
   "material-surface": "layout.highlightSettings.macroDescription.materialSurface",
   "engine-platform": "layout.highlightSettings.macroDescription.enginePlatform",
+  "unity-settings": "layout.highlightSettings.macroDescription.unitySettings",
+  "post-processing": "layout.highlightSettings.macroDescription.postProcessing",
+  "pipeline-utility": "layout.highlightSettings.macroDescription.pipelineUtility",
   "saved-custom": "layout.highlightSettings.macroDescription.savedCustom",
 };
 
@@ -301,7 +309,8 @@ export function renderHighlightMacroControls(
     }
     let macroNames: string[] = [];
     if (sectionId === "current-context") {
-      macroNames = normalizeMacroTokenList(state.highlightContextMacros.filter((name) => !isBuiltInHighlightMacro(name)));
+      // Every keyword the current passes declare, listed ones included (2026-11-27).
+      macroNames = normalizeMacroTokenList(state.highlightContextMacros);
     } else {
       macroNames = [...(HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => group.groupId === sectionId)?.macroNames || [])];
     }
@@ -363,7 +372,13 @@ export function renderHighlightMacroControls(
       rowTitleEl.textContent = macroName;
       const rowDescriptionEl = document.createElement("p");
       rowDescriptionEl.className = "shader-viewer-v2-highlight-settings-row-description";
-      rowDescriptionEl.textContent = rowDescription;
+      // A context keyword that is also in a list below says which one.
+      const listedIn = sectionId === "current-context"
+        ? HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => (group.macroNames as readonly string[]).includes(macroName))
+        : undefined;
+      rowDescriptionEl.textContent = listedIn
+        ? text(state, "layout.highlightSettings.macroDescription.currentContextListed", { section: text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID[listedIn.groupId]) })
+        : rowDescription;
       copyEl.appendChild(rowTitleEl);
       copyEl.appendChild(rowDescriptionEl);
 

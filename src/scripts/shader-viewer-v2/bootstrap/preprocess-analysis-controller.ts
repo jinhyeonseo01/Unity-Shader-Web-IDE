@@ -187,14 +187,14 @@ export function createPreprocessAnalysisController(
       : null;
     if (state.documentState.currentFileId !== currentFileId) return;
     state.highlightContextMacros = catalog
-      ? [...new Set(catalog.keywords.filter((name) => name && !isBuiltInHighlightMacro(name)))]
+      ? [...new Set(catalog.keywords.filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }))
       : [];
     state.highlightContextSourceFileIds = catalog ? [...catalog.sourceFileIds] : [];
     if (catalog) {
       rememberSavedCustomHighlightMacros(
         state,
-        state.highlightContextMacros.filter((name) => state.highlightEnabledMacros.has(name)),
+        state.highlightContextMacros.filter((name) => !isBuiltInHighlightMacro(name) && state.highlightEnabledMacros.has(name)),
       );
     }
     deps.syncUi();
