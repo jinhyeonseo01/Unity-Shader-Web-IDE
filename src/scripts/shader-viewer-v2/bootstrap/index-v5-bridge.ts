@@ -14,6 +14,7 @@ import type { FileView, IndexUnitRows } from "../../../analysis-core/services/fi
 import type { SemanticTokenType } from "../../../analysis-core/services/semantic-tokens";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
+import { toIdeSymbolRoutePath } from "../../../lib/ide-file-routes.mjs";
 
 const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
 
@@ -359,11 +360,23 @@ export function indexKeywordCatalog(): Promise<KeywordCatalog | null> {
   return keywordCatalogPromise;
 }
 
+/** Lower-cased name -> symbol page path, from `/symbol-pages.json` (empty when missing). */
+async function symbolPagePaths(): Promise<Map<string, string>> {
+  try {
+    const response = await fetch("/symbol-pages.json");
+    if (!response.ok) return new Map();
+    const { names } = (await response.json()) as { names: string[] };
+    return new Map(names.map((name) => [name.toLowerCase(), toIdeSymbolRoutePath(name)]));
+  } catch {
+    return new Map();
+  }
+}
+
 export async function indexSearchEntries(): Promise<ViewerV2IndexSymbolEntry[] | null> {
   const client = await getClient();
   if (!client) return null;
   try {
-    const [manifest, rows] = await Promise.all([client.manifest(), client.searchRows()]);
+    const [manifest, rows, pagePaths] = await Promise.all([client.manifest(), client.searchRows(), symbolPagePaths()]);
     const entries: ViewerV2IndexSymbolEntry[] = [];
     for (const [name, kind, fileIndex, line, col, detail] of rows) {
       const fileId = manifest.files[fileIndex]?.fileId;
@@ -380,6 +393,7 @@ export async function indexSearchEntries(): Promise<ViewerV2IndexSymbolEntry[] |
         domain,
         detail,
         searchText: [name, viewerKind, domain, fileId, detail].join("\n").toLowerCase(),
+        symbolPagePath: pagePaths.get(name.toLowerCase()) ?? "",
       });
     }
     return entries;

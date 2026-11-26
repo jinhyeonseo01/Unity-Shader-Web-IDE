@@ -952,7 +952,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 순서(완료): PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5 내장 `.cginc` 펼치기·CGPROGRAM 자동 include → PA6 다시 측정·생성기 실패 처리. 파싱 오류가 있는 분석 429개 → 42개(모두 단독 분석 문맥 부족), 패스 unit 0
 
-### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일·폴더·빌트인 페이지와 경로 URL·sitemap 분할·배포 빌드에서 색인 생성 빼기 완료, 심볼 페이지 보강·Index 결과의 심볼 페이지 링크 남음
+### Phase 7. 검색 노출 (4~5일) — 진행 중: 심볼·파일·폴더·빌트인 페이지와 경로 URL·sitemap 분할·배포 빌드에서 색인 생성 빼기 완료, Index 결과의 심볼 페이지 링크 완료. 심볼 페이지 보강(매크로 전개·핵심 함수 설명)과 마무리 정리 남음
 - 경로 기반 IDE 라우팅: `/symbol/<name>`, `/<package>/<path>`, 폴더 허브. 시작 시 `/?file=` 쿼리 URL로 바꾸는 동작을 제거한다(§3.10 S4)
 - IDE 셸 정적 렌더링: 에디터 영역 `<pre><code>`(빌드 시 하이라이트), 보이는 심볼 정보 패널, Monaco 하이드레이션
 - `sr-only` + `aria-hidden` SEO 섹션 삭제(S2)
@@ -1500,10 +1500,10 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - [ ] 심볼 페이지 보강(§3.10 4): 정의 코드 정적 렌더링, 매크로 전개·struct 필드 표, 문서 주석 추출, 핵심 함수 설명(사람 검수)
   - [x] 정의 코드 정적 렌더링 — `34cdbbcc`. 정의마다 원문(`definitionCode`, symbol-pages.mjs): 매크로는 `\` 이어지는 줄까지, 함수·struct는 본문을 닫는 `}`까지(선언만 있으면 `;`까지), 최대 60줄(넘으면 `// ...`). 심볼 패널의 정의 줄 아래 `<pre><code>`(`data-ide-symbol-definition-code`). 크롤러와 사용자가 같은 코드를 본다. 실제 확인: `GetMainLight` 4개 정의 코드, `TRANSFORM_TEX` 매크로 2개, 패널 전체 폭. `check:site` 통과
   - [x] 문서 주석 추출 — `03be4c60`. 정의 바로 위의 `//` 줄들 또는 `/* */` 블록을 평문으로(`definitionDocComment`, symbol-pages.mjs). 구분선(`////`, `// ----`)과 빈 주석 줄은 버린다. 정의 코드 위에 `<p>`(`data-ide-symbol-definition-doc`). 실제 확인: `SafeNormalize` "Normalize that account for vectors with zero length", `UnpackNormal` Built-in 정의의 Deprecated 안내. `check:site` 통과
-  - [x] struct 필드 표 — 이 커밋. 정의 코드 본문 최상위의 `type name[n] : SEMANTIC;` 줄(`structFields`, symbol-pages.mjs). 매크로 줄·`#if` 줄은 건너뛴다(정의 코드에는 남는다). Type·Field·Semantic 표(`data-ide-symbol-definition-fields`). struct 페이지 202개 중 200개에 필드 표. 실제 확인: `BRDFData` 10필드, 페이지 가로 넘침 없음. `check:site` 통과
+  - [x] struct 필드 표 — `f184aa43`. 정의 코드 본문 최상위의 `type name[n] : SEMANTIC;` 줄(`structFields`, symbol-pages.mjs). 매크로 줄·`#if` 줄은 건너뛴다(정의 코드에는 남는다). Type·Field·Semantic 표(`data-ide-symbol-definition-fields`). struct 페이지 202개 중 200개에 필드 표. 실제 확인: `BRDFData` 10필드, 페이지 가로 넘침 없음. `check:site` 통과
   - [ ] 매크로 전개(전처리기로 펼친 결과 표시)
   - [ ] 핵심 함수 설명(사람 검수. 초안만 자동)
-- [ ] Index 검색 결과에서 심볼 페이지로 가는 링크(점검 B5에서 옮김, 2026-11-26 결정) — 심볼 페이지 보강 뒤에 한다
+- [x] Index 검색 결과에서 심볼 페이지로 가는 링크(점검 B5에서 옮김, 2026-11-26 결정) — 이 커밋. 색인(`search.json`)에 표시하는 대신, 빌드 때 페이지와 같은 `buildSymbolPages`로 `/symbol-pages.json`(이름 2,865개, 62KB)을 만든다. 기준이 어긋날 수 없고 색인을 다시 만들지 않아도 된다. Index는 이름을 대소문자 무시로 맞춰 페이지가 있는 결과에만 "심볼 페이지" 링크(`data-ide-index-symbol-page-link`, 4개 언어)를 단다. 404 0: 목록의 이름마다 `dist/symbol/<이름>/index.html`이 있다(0개 누락), 브라우저 표본 40개 모두 200. 실제 확인: 결과 420개 중 112개에 링크. `check:site`·`check:runtime` 통과
   - 목적: 심볼 페이지로 들어오는 내부 링크를 늘린다. 사용자는 검색 결과에서 그 심볼의 정의·사용처 페이지로 바로 간다
   - 조건: 심볼 페이지는 일부 이름에만 있다(함수·struct·매크로 가운데 사용처가 있는 이름, 지금 2,201개). 페이지가 없는 이름에 링크를 달면 404가 난다
   - 방법: 생성기가 심볼 페이지가 있는 이름을 `search.json` 행에 표시하고, Index 결과는 표시가 있는 이름에만 링크를 보인다. 페이지 기준은 `buildSymbolPages`와 한곳에서 정해 둘이 어긋나지 않게 한다

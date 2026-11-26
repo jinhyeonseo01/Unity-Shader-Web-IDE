@@ -193,6 +193,7 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "index.search.placeholder": "搜索名称、类型、详情、文件路径...",
   "index.kind.all": "全部类型",
   "index.item.goTo": "跳转位置",
+  "index.item.symbolPage": "符号页面",
   "context.viewer.close-current-tab": "关闭当前标签页",
   "context.viewer.close-all-tabs": "关闭所有标签页",
 };

@@ -338,6 +338,7 @@ export const EN_TEXT = {
   "index.empty.failed": "Symbol index unavailable because project symbol loading failed.",
   "index.empty.filtered": "No symbols matched the current search/filter.",
   "index.item.goTo": "Go to location",
+  "index.item.symbolPage": "Symbol page",
   "index.item.position": "{fileId}:{line}:{col}",
   "index.kindLabel.all": "all",
 

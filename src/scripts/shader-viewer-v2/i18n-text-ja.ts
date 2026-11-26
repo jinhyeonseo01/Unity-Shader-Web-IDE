@@ -198,6 +198,7 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "index.search.placeholder": "名前、種類、詳細、ファイルパスを検索...",
   "index.kind.all": "すべての種類",
   "index.item.goTo": "位置へ移動",
+  "index.item.symbolPage": "シンボルページ",
   "context.viewer.close-current-tab": "現在のタブを閉じる",
   "context.viewer.close-all-tabs": "すべてのタブを閉じる",
 };

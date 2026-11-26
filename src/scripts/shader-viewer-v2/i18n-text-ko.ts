@@ -334,6 +334,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "index.empty.failed": "프로젝트 심볼 로딩 실패로 인덱스를 표시할 수 없습니다.",
   "index.empty.filtered": "현재 검색/필터와 일치하는 심볼이 없습니다.",
   "index.item.goTo": "위치로 이동",
+  "index.item.symbolPage": "심볼 페이지",
   "index.item.position": "{fileId}:{line}:{col}",
   "index.kindLabel.all": "전체",
 

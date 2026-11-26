@@ -622,6 +622,7 @@ export function createWorkbenchPagesSurfaceController(
         col: entry.col,
       }),
       goToLabel: deps.text(state, "index.item.goTo"),
+      symbolPageLabel: deps.text(state, "index.item.symbolPage"),
     });
 
     if (result.visible === 0) {

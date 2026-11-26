@@ -10,6 +10,7 @@ export type ViewerV2IndexSymbolEntry = {
   domain: string;
   detail: string;
   searchText: string;
+  symbolPagePath?: string; // `/symbol/<name>/` when the name has a symbol page
 };
 
 export type RenderSymbolIndexPageOptions = {
@@ -22,6 +23,7 @@ export type RenderSymbolIndexPageOptions = {
   onNavigate: (entry: ViewerV2IndexSymbolEntry) => void;
   getPositionLabel: (entry: ViewerV2IndexSymbolEntry) => string;
   goToLabel: string;
+  symbolPageLabel?: string;
 };
 
 export type RenderSymbolIndexPageResult = {
@@ -104,6 +106,15 @@ export function renderSymbolIndexEntries(options: RenderSymbolIndexEntriesOption
     goTo.addEventListener("click", navigate);
     foot.appendChild(goTo);
 
+    if (entry.symbolPagePath && options.symbolPageLabel) {
+      const page = document.createElement("a");
+      page.className = "shader-viewer-v2-btn shader-viewer-v2-index-go";
+      page.href = entry.symbolPagePath;
+      page.textContent = options.symbolPageLabel;
+      page.dataset.ideIndexSymbolPageLink = "";
+      foot.appendChild(page);
+    }
+
     row.appendChild(foot);
     options.listEl.appendChild(row);
   }
@@ -135,6 +146,7 @@ export function renderSymbolIndexPage(options: RenderSymbolIndexPageOptions): Re
     onNavigate: options.onNavigate,
     getPositionLabel: options.getPositionLabel,
     goToLabel: options.goToLabel,
+    symbolPageLabel: options.symbolPageLabel,
   });
 
   return {
