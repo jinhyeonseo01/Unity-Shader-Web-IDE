@@ -99,7 +99,10 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
     return symbol;
   };
 
-  const lookup = (name: string): BoundSymbol[] | null => {
+  // `N::x` (HLSL 2021) is looked up as `x`: the parser flattens namespaces into the unit.
+  const lookup = (qualifiedName: string): BoundSymbol[] | null => {
+    const separator = qualifiedName.lastIndexOf("::");
+    const name = separator >= 0 ? qualifiedName.slice(separator + 2) : qualifiedName;
     for (let i = scopes.length - 1; i >= 0; i -= 1) {
       const found = scopes[i].get(name);
       if (found && found.length > 0) return found;

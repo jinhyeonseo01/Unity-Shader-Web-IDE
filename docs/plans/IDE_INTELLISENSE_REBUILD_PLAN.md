@@ -928,7 +928,7 @@ package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 �
 - 후속(§3.12.6, 사용자 질문 2026-11-26): NC4 다른 매크로를 거쳐 버려지는 인자 → NC5 평가하지 않은 조건의 이름 → NC6 버려진 인자 hover에 효력 있는 정의
 - 사용자 보고(2026-11-26)라서 Phase 7보다 먼저 한다
 
-### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0·PA1 완료, PA2~PA6 대기
+### 우선 작업 PA. 분석 파싱 결함 (§3.13) — PA0~PA2 완료, PA3~PA6 대기
 - PA0 익명 struct cbuffer 멤버와 오류 복구(사용자 보고, 2026-11-26) 완료
 - 남은 순서: PA1 내장 CGIncludes include 해석 → PA2 네임스페이스 한정 타입 지역 선언 → PA3 `##`와 매크로 인자 → PA4 BOM → PA5·PA6 다시 측정. NC 다음, Phase 7보다 먼저 한다
 
@@ -1408,7 +1408,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 테스트: 내장 `.hlsl` 헤더를 펼쳐 `UNITY_EXPORT_REFLECTION`이 사라진다(`.cginc` 연결 전용 테스트는 그대로)
   - 검사: `test:core` 65개, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 76,748 → 76,798), `check:index` 결정성, `check:runtime`, `astro check` 0 errors
   - 브라우저 확인: `ParticlesInstancing.hlsl` 74행 `UNITY_EXPORT_REFLECTION`이 매크로 색, 75행 `TransformParticleMesh`가 함수 색
-- [ ] PA2 네임스페이스로 한정된 타입의 지역 선언(`SphericalHarmonics::ScalarL2 x;`, 약 33개 분석)
+- [x] PA2 네임스페이스로 한정된 타입의 지역 선언(`SphericalHarmonics::ScalarL2 x;`, 약 33개 분석)
+  - 파서 `startsType`: `N::T`에서 마지막 이름이 타입이면 타입으로 시작한다고 본다(지역 선언, 캐스트 `(N::T)0`). 네임스페이스는 unit에 펼쳐지므로 마지막 이름으로 판단한다
+  - 바인더 `lookup`: `N::x`를 `x`로 찾는다. 한정 이름의 타입·함수 호출·필드가 해석된다
+  - 테스트: 한정 타입 지역 선언과 캐스트, 한정 함수 호출, 필드 접근(수정 전 실패 확인)
+  - 결과: 파싱 오류가 있는 분석 146개 → 122개. `SurfaceCache/Common.hlsl:144`, `PathTracingCommon.hlsl:191`, `PathTracingMaterials.hlsl:31`이 사라졌다. 색인 occurrence 85,734 → 86,991(앞 오류에 가려졌던 선언이 살아남)
+  - 남은 `UnifiedRT::` 위치(`TraceRayPathTracing.hlsl:11`, `ComputeRaygenShader.hlsl:13`, `HardwareRaygenShader.hlsl:6` 등)와 새로 드러난 `Estimation.hlsl:30`, `PunctualLightSampling.hlsl:11`, `LightSampling.hlsl:1023` 등은 단독 분석 문맥 부족이다. 쓰는 매크로·타입을 그 파일이 include하지 않는다(PA6)
+  - 검사: `test:core` 66개, `check:file-view` 기본·`--profiles`(6,637건) 불일치 0(기본 토큰 76,798 → 78,055), `check:index` 결정성(22,432,626바이트), `check:runtime`, `astro check` 0 errors
 - [ ] PA3 `##`와 매크로 인자(`GBufferOutput.hlsl:11`, 63개 분석): FXC/DXC 결과 확인 후 맞춤
 - [ ] PA4 BOM 건너뛰기(`Vrs*.hlsl`)
 - [ ] PA5·PA6 다시 측정하고 문맥 부족 목록 확정. 패스 unit의 오류가 0이 되면 생성기가 패스 unit 오류를 실패로 처리

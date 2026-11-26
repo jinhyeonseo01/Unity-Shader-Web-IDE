@@ -148,7 +148,14 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
     const t = peek(i);
     if (!t || t.kind !== "identifier") return false;
     if (t.text === "struct") return true;
-    return isTypeName(t.text);
+    if (isTypeName(t.text)) return true;
+    // `N::T` (HLSL 2021): namespaces are flattened, so the last name decides (plan §3.13.4 PA2).
+    let last = t.text;
+    while (peek(i + 1)?.text === "::" && peek(i + 2)?.kind === "identifier") {
+      i += 2;
+      last = peek(i)!.text;
+    }
+    return last !== t.text && isTypeName(last);
   };
 
   // ---- declarators ----

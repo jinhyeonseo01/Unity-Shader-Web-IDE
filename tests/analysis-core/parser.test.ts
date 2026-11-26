@@ -72,6 +72,34 @@ test("namespaces and struct methods (HLSL 2021); recovery keeps going", () => {
   assert.ok(ast.errors.length >= 1);
 });
 
+test("namespace-qualified types in local declarations and casts (plan §3.13.4 PA2)", async () => {
+  const { bindUnit } = await import("../../src/analysis-core/bind/binder");
+  const file = new SourceFile("t.hlsl", [
+    "namespace SphericalHarmonics { struct ScalarL2 { float l0; }; }",
+    "namespace UnifiedRT { struct Hit { int instanceID; }; Hit Trace() { Hit h = (Hit)0; return h; } }",
+    "float F() {",
+    "  SphericalHarmonics::ScalarL2 output;", // 4
+    "  output.l0 = 1;",
+    "  UnifiedRT::Hit hit = (UnifiedRT::Hit)0;", // 6
+    "  hit = UnifiedRT::Trace();",
+    "  return output.l0 + hit.instanceID;",
+    "}",
+  ].join("\n"));
+  const pp = preprocess({ segments: [{ file }], resolveInclude: () => null, loadFile: () => null });
+  const ast = parseHlsl(pp.tokens);
+  assert.deepEqual(ast.errors, []);
+  const bound = bindUnit(ast, pp.tokens);
+  const roleAt = (line: number, word: string) => {
+    const start = file.offsetOf({ line, col: file.text.split("\n")[line - 1].indexOf(word) + 1 });
+    return bound.occurrences.filter((o) => pp.tokens[o.token].start === start).map((o) => `${o.role}:${o.symbolId.replace(/^.*#/, "")}`);
+  };
+  assert.deepEqual(roleAt(4, "ScalarL2"), ["type:struct:ScalarL2"]);
+  assert.deepEqual(roleAt(5, "l0"), ["write:field:ScalarL2.l0"]);
+  assert.deepEqual(roleAt(6, "Hit hit"), ["type:struct:Hit"]);
+  assert.deepEqual(roleAt(7, "Trace"), ["call:function:Trace()"]);
+  assert.deepEqual(roleAt(8, "instanceID"), ["read:field:Hit.instanceID"]);
+});
+
 test("anonymous struct members of a cbuffer (UnityInstancing.hlsl per-draw buffers)", () => {
   const ast = parse([
     "cbuffer PerDraw0 { struct { float4x4 a; float4x4 b; } arr0[2]; };",
