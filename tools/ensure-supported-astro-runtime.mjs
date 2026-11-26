@@ -1,68 +1,30 @@
-const PINNED_NODE_VERSION = "22.12.0";
-const SECONDARY_SUPPORTED_NODE_VERSION = "24.12.0";
-const SUPPORTED_NODE_RANGES = [
-  {
-    major: 22,
-    minimum: [22, 12, 0],
-    label: ">=22.12.0 <23",
-  },
-  {
-    major: 24,
-    minimum: [24, 12, 0],
-    label: ">=24.12.0 <25",
-  },
-];
-const currentNodeVersion = process.versions.node;
+// Runs before `pnpm dev|build|preview|check`: stops with a message when the
+// Node version is outside `engines.node` in package.json (the one place the
+// supported ranges are written, e.g. ">=22.12.0 <23 || >=24.12.0 <25").
+// `.nvmrc` / `.node-version` pin the default local version.
 
-function parseSemver(version) {
-  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(version);
-  if (!match) {
-    return null;
-  }
-  return match.slice(1).map((part) => Number(part));
-}
+import fs from "node:fs";
 
-function compareVersions(left, right) {
-  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
-    const leftPart = left[index] ?? 0;
-    const rightPart = right[index] ?? 0;
-    if (leftPart > rightPart) {
-      return 1;
-    }
-    if (leftPart < rightPart) {
-      return -1;
-    }
-  }
-  return 0;
-}
+const { engines } = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+const range = engines?.node ?? "";
 
-const parsedNodeVersion = parseSemver(currentNodeVersion);
-const isSupportedNode =
-  parsedNodeVersion !== null &&
-  SUPPORTED_NODE_RANGES.some(
-    ({ major, minimum }) =>
-      parsedNodeVersion[0] === major &&
-      compareVersions(parsedNodeVersion, minimum) >= 0,
-  );
+const parse = (version) => /^v?(\d+)\.(\d+)\.(\d+)/.exec(version)?.slice(1).map(Number) ?? null;
+const compare = (a, b) => a.reduce((result, part, i) => result || Math.sign(part - (b[i] ?? 0)), 0);
+const satisfies = (version, comparator) => {
+  const [, op, bound] = /^(>=|<=|>|<)?\s*(.+)$/.exec(comparator);
+  const target = parse(/^\d+$/.test(bound) ? `${bound}.0.0` : bound);
+  const c = compare(version, target);
+  return { ">=": c >= 0, "<=": c <= 0, ">": c > 0, "<": c < 0 }[op ?? ">="];
+};
 
-if (isSupportedNode) {
-  process.exit(0);
-}
+const current = parse(process.versions.node);
+const supported = range
+  .split("||")
+  .some((set) => set.trim().split(/\s+/).every((comparator) => satisfies(current, comparator)));
+if (supported) process.exit(0);
 
-const lifecycleEvent = process.env.npm_lifecycle_event ?? "astro";
-const targetCommand = lifecycleEvent.replace(/^pre/, "");
-
-console.error("[astro-runtime] Unsupported Node.js runtime for local Astro commands.");
-console.error(
-  `[astro-runtime] Current: ${currentNodeVersion}. Supported local Astro runtimes: Node ${PINNED_NODE_VERSION} (default target, ${SUPPORTED_NODE_RANGES[0].label}) or Node ${SECONDARY_SUPPORTED_NODE_VERSION} (${SUPPORTED_NODE_RANGES[1].label}).`,
-);
-console.error(
-  `[astro-runtime] \`pnpm ${targetCommand}\` is supported on Node 22.12.0+ <23 and Node 24.12.0+ <25 in this repo.`,
-);
-console.error(
-  "[astro-runtime] `.nvmrc` and `.node-version` still pin Node 22.12.0 as the default local target.",
-);
-console.error(
-  `[astro-runtime] Switch to Node ${PINNED_NODE_VERSION} or Node ${SECONDARY_SUPPORTED_NODE_VERSION} and retry.`,
-);
+const pinned = fs.readFileSync(new URL("../.nvmrc", import.meta.url), "utf8").trim();
+const command = (process.env.npm_lifecycle_event ?? "astro").replace(/^pre/, "");
+console.error(`[astro-runtime] Node ${process.versions.node} is not supported for \`pnpm ${command}\` (package.json engines: ${range}).`);
+console.error(`[astro-runtime] Switch to Node ${pinned} (.nvmrc) or another version in that range and retry.`);
 process.exit(1);

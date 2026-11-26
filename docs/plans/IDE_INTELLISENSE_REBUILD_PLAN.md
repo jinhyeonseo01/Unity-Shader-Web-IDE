@@ -1555,6 +1555,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - `package.json`에 `"type": "module"`을 넣어 `.ts` 로드 때의 `MODULE_TYPELESS_PACKAGE_JSON` 경고와 스크립트마다 붙던 `--disable-warning` 두 개를 없앴다(Node 24.22는 타입 제거에 경고를 내지 않는다)
   - `TASK_THREADS`(자식 수), `TASK_TIMING=1`(작업별 시간)로 병렬 실행을 조정·측정한다
   - `"type": "module"` 때문에 `check:runtime`의 fixture 실행기가 내보낸 CommonJS `.js`를 ESM으로 읽었다. 출력 폴더에 `{"type":"commonjs"}`를 둔다(`run-ts-fixture-check.mjs`)
+- [x] 남은 중복·잔여 정리 — 이 커밋
+  - `check:seo-indexability`는 심볼 페이지 경로 목록만 쓰는데 `buildSymbolPages`가 매크로 전개(파일당 전처리 1번)까지 해서 2.8초 걸렸다. 전개를 따로 캐시되는 단계로 떼고 `buildSymbolPages(root, { expansions: false })`로 부른다(0.17초, 검사 전체 9.3초 → 6.0초). 사이트 빌드는 전과 같이 전개를 채운다. 전개는 이제 실제 페이지가 되는 정의에만 돈다(전에는 사용처가 없어 빠질 매크로도 돌렸다). 확인: 이전·이후 페이지 데이터 JSON이 같다(2,865개, 전개 369개)
+  - 색인 입력(`INDEX_INPUTS`)을 `tools/_lib` 전체에서 생성기가 실제로 불러오는 파일(`index-build`, `parallel-tasks`, `ts-register`, `ts-resolve-hook`)로 좁혔다. 검사 도구나 suite 실행기를 고쳐도 색인을 다시 만들지 않는다. 목록이 빠지지 않도록 `test:core`에 "생성기가 불러오는 로컬 모듈은 모두 입력"이라는 테스트를 넣었다(처음 돌렸을 때 `index-build.mjs` 누락을 잡았다)
+  - Node 버전 검사(`ensure-supported-astro-runtime`)가 지원 범위를 따로 적어 두던 것을 `package.json`의 `engines.node`에서 읽는다(68줄 → 30줄). 22.11.9·23.1·24.11·25.0·20.0 거부, 22.12·22.20·24.12·24.22 통과 확인
+  - `pnpm astro`가 보여주는 안내(`show-manual-build-commands`)를 현재 명령(`pnpm build`, `pnpm verify`, `pnpm deploy:pages`)으로 고쳤다
+  - `buildSymbolPages`의 JSDoc 반환 타입에 `description`이 빠져 있어 `astro check`가 페이지 두 곳의 타입 변환을 오류로 냈다. 타입에 넣었다
+  - 쓰이지 않던 `tools/_lib/cli-args.mjs`, `date-format.mjs`와 다시 내보내기만 하던 `tools/_lib/seo-route-policy.mjs`를 지웠다(SEO 검사는 `src/lib/seo-route-policy.mjs`를 바로 읽는다)
 - 결과: `pnpm verify` 전체 약 3.6분(색인 재생성 36.7초, `test:core` 0.9초, `check:index` 36.0초, `check:file-view --profiles` 77.8초, `check:runtime` 3.7초, `build` 40.1초, `check:site` 19.4초). 색인이 현재면 약 3분. 이전 약 17분. 검증 범위 밖의 검사(`check:host-bridge`, `check:keywords`, `check:core-preprocess`, `check:oracle`, `check:perf-core`, `review:sample`)도 `"type": "module"` 뒤 그대로 통과(각 1~14초)
 
 ### 점검: 워크스페이스·Index·Graph가 새 분석 기반으로 동작하는지 (2026-11-25 추가)

@@ -139,21 +139,33 @@ const packageOfFileId = (fileId) => {
   return PACKAGE_LABELS[scope] ?? scope;
 };
 
-let pagesCache = null;
-let pagesCacheRoot = null;
+let pagesCache = null; // { root, pages, expanded }
 
 /**
  * `line`/`col` are 1-based. `packageVersion`: the package version (e.g. "17.6"), or the
  * editor version (e.g. "6000.6") when every definition is a built-in CGInclude.
  * `usedIn`: the files with the most uses (internal links to their file pages).
- * @returns {Array<{ name: string, routePath: string, kinds: string[], packages: string[], packageVersion: string,
+ * @returns {Array<{ name: string, routePath: string, description: string, kinds: string[], packages: string[], packageVersion: string,
  *   useCount: number, usedInFiles: number,
  *   usedIn: Array<{ fileId: string, fileRoutePath: string, count: number }>,
- *   definitions: Array<{ kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string, doc: string,
+ *   definitions: Array<{ name: string, kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string, doc: string,
  *     fields: Array<{ type: string, name: string, semantic: string }>, expansion: string }> }>}
+ *
+ * `expansions: false` leaves `expansion` empty: which pages exist does not
+ * depend on it, and the macro expansions take most of the time (one
+ * preprocess per file defining page macros). Checks that only need the page
+ * list pass it; the site build fills them in.
  */
-export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
-  if (pagesCache && pagesCacheRoot === generatedRoot) return pagesCache;
+export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT, { expansions = true } = {}) {
+  if (pagesCache?.root !== generatedRoot) pagesCache = { root: generatedRoot, pages: collectSymbolPages(generatedRoot), expanded: false };
+  if (expansions && !pagesCache.expanded) {
+    addMacroExpansions(pagesCache.pages);
+    pagesCache.expanded = true;
+  }
+  return pagesCache.pages;
+}
+
+function collectSymbolPages(generatedRoot) {
   const index = readSymbolIndex(generatedRoot);
   if (!index) return []; // index not generated
   const packageVersion = /-(\d+\.\d+)(?:\.\d+)?$/.exec(index.root)?.[1] ?? "";
@@ -194,27 +206,12 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
     if (!byName.has(name)) byName.set(name, []);
     const code = definitionCode(sourceLinesOf(fileIndex), line, kind);
     byName.get(name).push({
-      kind, fileId, package: packageOfFileId(fileId), line, col, detail, fileRoutePath: toIdeFileRoutePath(fileId),
+      name, kind, fileId, package: packageOfFileId(fileId), line, col, detail, fileRoutePath: toIdeFileRoutePath(fileId),
       code,
       doc: definitionDocComment(sourceLinesOf(fileIndex), line),
       fields: kind === "struct" ? structFields(code) : [],
       expansion: "",
     });
-  }
-
-  // Macro expansions, one preprocess per file that defines page macros.
-  const macroNamesByFile = new Map();
-  for (const [name, definitions] of byName) {
-    for (const d of definitions) {
-      if (d.kind === "macro") macroNamesByFile.set(d.fileId, [...(macroNamesByFile.get(d.fileId) ?? []), name]);
-    }
-  }
-  for (const [fileId, names] of macroNamesByFile) {
-    const expansions = expandMacrosOfFile(fileId, [...new Set(names)]);
-    for (const name of names) {
-      const expansion = expansions.get(name);
-      for (const d of byName.get(name)) if (d.fileId === fileId && d.line === expansion?.line) d.expansion = expansion.text;
-    }
   }
 
   // One page per name ignoring case: search ignores case, and two pages whose
@@ -258,9 +255,24 @@ export function buildSymbolPages(generatedRoot = DEFAULT_GENERATED_ROOT) {
       definitions,
     });
   }
-  pagesCache = pages.sort((a, b) => a.name.localeCompare(b.name));
-  pagesCacheRoot = generatedRoot;
-  return pagesCache;
+  return pages.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Fills `expansion` of the macro definitions: one preprocess per file that defines page macros. */
+function addMacroExpansions(pages) {
+  const macrosByFile = new Map(); // fileId -> macro definitions
+  for (const page of pages) {
+    for (const d of page.definitions) {
+      if (d.kind === "macro") macrosByFile.set(d.fileId, [...(macrosByFile.get(d.fileId) ?? []), d]);
+    }
+  }
+  for (const [fileId, definitions] of macrosByFile) {
+    const expansions = expandMacrosOfFile(fileId, [...new Set(definitions.map((d) => d.name))]);
+    for (const d of definitions) {
+      const expansion = expansions.get(d.name);
+      if (d.line === expansion?.line) d.expansion = expansion.text;
+    }
+  }
 }
 
 /** Symbol pages of the symbols defined in each file: fileId -> [{ name, kind, routePath }]. */

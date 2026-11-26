@@ -11,7 +11,7 @@ import {
   getSeoRoutePolicy,
   normalizeExactRoutePath,
   normalizeRoutePath,
-} from "../_lib/seo-route-policy.mjs";
+} from "../../src/lib/seo-route-policy.mjs";
 import { IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
 import { readIndexV5 } from "../../src/lib/index-v5.mjs";
@@ -924,7 +924,7 @@ function main() {
   const expectedIdeFileRoutePaths = collectExpectedIdeFileRoutePaths();
   const expectedIdeFolderChildren = collectExpectedIdeFolderChildren();
   checkLegacyRedirects(errors);
-  const expectedIdeSymbolRoutePaths = buildSymbolPages(path.join(repoRoot, "book", "public", "generated"))
+  const expectedIdeSymbolRoutePaths = buildSymbolPages(path.join(repoRoot, "book", "public", "generated"), { expansions: false })
     .map((symbol) => symbol.routePath);
 
   for (const requiredPath of getRequiredSitemapRoutePaths()) {

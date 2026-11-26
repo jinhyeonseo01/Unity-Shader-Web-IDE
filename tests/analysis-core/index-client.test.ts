@@ -5,7 +5,30 @@ import path from "node:path";
 import { IndexClient, rowInProfile } from "../../src/analysis-core/index-client/index-client";
 import { unitKey } from "../../src/analysis-core/index-client/chunk";
 import { fileViewFromIndexUnit } from "../../src/analysis-core/services/file-view";
-import { ensureIndex } from "../../tools/_lib/index-build.mjs";
+import { ensureIndex, INDEX_INPUTS } from "../../tools/_lib/index-build.mjs";
+
+// The stamp only covers INDEX_INPUTS, so every local module the generator
+// loads must be one of them (or under one): a missing one would leave a stale
+// index looking current.
+test("index inputs cover the generator's local modules", () => {
+  const covered = (rel: string) => INDEX_INPUTS.some((input: string) => rel === input || rel.startsWith(`${input}/`));
+  const seen = new Set<string>();
+  const visit = (rel: string) => {
+    if (seen.has(rel) || rel.startsWith("src/analysis-core/")) return;
+    seen.add(rel);
+    assert.ok(covered(rel), `${rel} is loaded by build-index but not in INDEX_INPUTS`);
+    const text = fs.readFileSync(rel, "utf8");
+    const specifiers = [
+      ...[...text.matchAll(/(?:from |import\(|register\()\s*"(\.{1,2}\/[^"]+\.m?[jt]s)"/g)].map((m) => path.join(path.dirname(rel), m[1])),
+      ...[...text.matchAll(/path\.join\(repoRoot, ((?:"[^"]+",? ?)+)\)/g)]
+        .map((m) => path.join(...[...m[1].matchAll(/"([^"]+)"/g)].map((p) => p[1])))
+        .filter((p) => /\.m?[jt]s$/.test(p)),
+    ];
+    for (const specifier of specifiers) visit(specifier.replace(/\\/g, "/"));
+  };
+  visit("tools/build-index.mjs");
+  assert.ok(seen.has("tools/_lib/parallel-tasks.mjs") && seen.has("src/lib/package-source-files.mjs"), [...seen].join(", "));
+});
 
 // The current index: built from the current inputs, or built now when they
 // changed (tools/_lib/index-build.mjs), so it is what build-index writes.
