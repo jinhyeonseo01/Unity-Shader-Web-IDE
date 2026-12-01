@@ -1109,7 +1109,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   7. @types/node는 실제 Node(.nvmrc)와 같은 메이저로 맞춘다(26으로 올리지 않는다)
 - 끝: `pnpm verify` 전 단계 통과, 배포본 크기·파일 수 한도 안
 
-#### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계 완료 2026-12-02, 6단계 "남은 일"과 단계 끝 정리가 남음)
+#### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계와 마무리 점검 완료 2026-12-02, "남은 일"만 남음)
 - 결정(사용자, 2026-12-01)
   - 플랫폼 선택과 품질 프리셋을 따로 둔다. "iOS 모바일"은 플랫폼 Metal + 모바일 품질 프리셋의 조합이다
   - 키워드를 직접 고르는 대신, Unity의 URP Asset 인스펙터처럼 **설정을 만지면 그 설정이 켜는 키워드·define이 바뀌는** 방식으로 바꾼다
@@ -1204,11 +1204,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - `src/scripts/shader-viewer-v2/rendering-environment.ts`: 설정(`RenderingEnvironmentSettings`) + 장면 가정(`SceneAssumptions`) + 플랫폼 + 패스 종류 → URP 키워드(`resolveRenderingKeywords`). 데칼 기법은 `resolveDecalTechnique`. 템플릿 값은 `PC_TEMPLATE_SETTINGS`·`MOBILE_TEMPLATE_SETTINGS`, 모델이 다루는 키워드는 `RENDERING_ENVIRONMENT_KEYWORDS`
     - 플랫폼 조건은 측정한 base define으로 본다(`unityPlatformDefines`, `SHADER_API_MOBILE` 등). Meta Quest(`vulkan-quest`)는 XR 모바일로 본다
     - 테스트: `tests/analysis-core/rendering-environment.test.ts`(PC·Mobile 템플릿 표, 아틀라스·디퍼드, 데칼 기법, XR 소프트 그림자·APV)
-  - 이어서 할 일(사용량 한도로 2026-12-01 여기서 멈춤. 순서대로)
+  - 구현 순서(2026-12-01 사용량 한도로 한 번 멈춘 뒤 2026-12-02에 마침)
     1. [x] 상태와 저장 — d93914b5. `state.renderingEnvironment`(플랫폼, 설정, 장면 가정, 엔진 설정, 덮어쓰기)는 따로 저장한다(`shader-viewer-v2.renderingEnvironment.v1`). 매크로 저장 스키마는 그대로다. 내보내기·가져오기 파일에는 아직 들어가지 않는다
     2. [x] 분석에 연결 — d93914b5
        - 프로필 토큰: 키워드 목록에 `@platform:<id>`, `@setting:<이름>=<값>`, `KEYWORD@<패스 종류>`를 넣는다(`splitProfileKeywords`). 캐시 키와 인덱스·분석 선택이 그대로 따라온다. 기본 환경은 토큰을 보내지 않는다
-       - 패스 종류는 Pass 이름에서 정한다(`unityPassKindOf`: Forward*·GBuffer*·DepthNormals*, 단독 파일은 forward)
+       - 패스 종류는 Pass 이름에서 정한다(`splitProfileKeywords` 안의 `unityPassKindOf`: Forward*·GBuffer*·DepthNormals*, 단독 파일은 forward)
        - `highlightEnabledMacros`는 UI가 읽는 실효 집합(forward 패스)이다. 개별 탭에서 환경 키워드를 바꾸면 덮어쓰기로 기록한다(`overridesFromEnabled`)
        - 지금까지 플랫폼은 분석기 기본값(d3d11)뿐이었다. 이제 환경의 플랫폼이 분석에 들어간다
     3. [x] 2단계 화면 — b5717d0f
@@ -1225,9 +1225,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     5. [x] i18n(ko·en)·도움말 갱신, 전체 검사 — b397bb63
        - i18n은 2·3단계 커밋에 이미 들어갔다. 도움말 `analyzer-keywords`(ko·en)에 "렌더링 환경" 절(플랫폼·추론 표시, 품질 프리셋, 섹션, 장면 가정, 패스별 키워드, 덮어쓰기)을 새로 쓰고, 프리셋 표를 16개로 고쳤다(프리셋이 환경을 함께 정한다). `display-settings`의 설정 초기화 설명에 렌더링 환경을 더했다
        - 검사: check, test:core, check:keywords(presets=16), check:unity-defines, check:oracle, check:core-preprocess, check:host-bridge, check:runtime, check:ide-layout, build 모두 통과
-    6. [x] 6단계: 아래 6 — 이 커밋
+    6. [x] 6단계: 아래 6 — 16a5bc53
 - 6. 확인: 플랫폼·프리셋·설정을 바꿔 LitForwardPass.hlsl·Lit.shader에서 흐려지는 `#if` 구간이 Unity 실측(0의 oracle)과 맞는지 본다
-  - [x] 완료(2026-12-02) — 이 커밋. 결과 `docs/reviews/rendering-environment-oracle-2026-12-02.md`
+  - [x] 완료(2026-12-02) — 16a5bc53. 결과 `docs/reviews/rendering-environment-oracle-2026-12-02.md`
     - 0단계 oracle은 d3d·gles3에서 키워드 하나씩만 켠 것이라, 환경 사례를 새로 쟀다: 프리셋 12 × 플랫폼 6(d3d11, vulkan-windows, vulkan-android, gles3-android, metal-ios, metal-macos) + 엔진 설정 5 × 2, Lit 4개 Pass, 프로그램 492개(Unity 6000.6.11f1, 실패 0)
     - 사례는 뷰어와 같은 경로로 만든다(프리셋 → 환경 → 프로필 토큰 → Pass별 키워드, `tools/oracle/environment-cases.mjs`). Unity 쪽은 `EnvironmentOracle.cs`
     - 결과(6.6.11 소스로 대조): 줄 일치 99.979%, 파일 완전 일치 99.731%. LitForwardPass·LitGBufferPass·LitDepthNormalsPass는 Lit+Probe L2를 뺀 모든 사례에서 Unity와 줄 단위로 같다. `Lit.shader`는 HLSL 블록에 지시문만 있어 비교할 줄이 없다
@@ -1239,6 +1239,18 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
       - Android(vulkan·gles3)의 Lit+DOTS: Unity는 `SHADER_TARGET >= 45` 분기, 코어는 `DOTS.hlsl`의 `#pragma target 3.5 DOTS_INSTANCING_ON`대로 3.5. DefineProbe로 DOTS 키워드의 타깃을 재서 정한다
       - vulkan-windows ForwardLit 버텍스에서만 `_SURFACE_TYPE_TRANSPARENT_KEYWORD_DECLARED`가 빠진다(한 줄, 규칙 모름)
       - 저장소 `Packages/`를 6000.6.11f1 소스로 다시 맞출지(R10과 함께 판단)
+- R11 마무리 점검(2026-12-02) — 이 커밋
+  - [x] 정리
+    - `check-oracle.mjs`의 손으로 적은 `PLATFORM_DEFINES`·`STAGE_DEFINES`를 지웠다. 0단계에서 코어가 실측 데이터로 바뀐 뒤 어댑터가 쓰지 않던 것이다
+    - 프리셋 적용과 설정 초기화가 같은 계산을 따로 하던 것을 `presetSelection`(환경 + 실효 키워드)으로 합쳤다. 초기화는 전에는 기본 플랫폼으로 프리셋 키워드를 풀었다가 환경 키워드를 다시 걸렀다. 이제 머티리얼 키워드에 환경 키워드를 바로 더한다
+    - 파일 안에서만 쓰는 export를 거뒀다(`RENDERING_ENVIRONMENT_STORAGE_KEY`, `RENDERING_PASS_KINDS`, `environmentBaseKeywords`, `unityPassKindOf`)
+  - [x] 확인
+    - 프로필 토큰 형식(`@platform:`, `@setting:`, `KEYWORD@kind`)은 뷰어(`profileKeywordTokens`), 분석기(`splitProfileKeywords`), oracle 사례(`environment-cases.mjs`), 코어 어댑터가 같은 함수를 쓴다
+    - Unity 도구 셋(DefineProbe, DefineProbeExtra, EnvironmentOracle)은 플랫폼 표·그래픽 API 전환·설정 변형을 DefineProbe 하나에서 가져온다. 스테이지 목록은 일부러 다르다(DefineProbe는 geometry·hull·domain까지 잰다)
+  - 남은 일(기능, 정리 밖)
+    - 2단계 화면 설계의 "현재 셰이더 컨텍스트 목록에 어느 설정이 그 키워드를 켰는지 보인다"는 만들지 않았다
+    - 키워드 JSON 내보내기·가져오기에 렌더링 환경이 들어가지 않는다
+    - zh·ja의 프리셋 이름·설명과 환경 화면 글 검수는 R9
 
 #### 사람 작업
 - `src/data/symbol-descriptions.json`에 핵심 심볼 설명 쓰기(1~3문장, 검수한 글만)
@@ -1262,7 +1274,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)은 계획만 있다. R11은 0~6단계를 마쳤다(2026-12-02). 다음은 R11 단계 끝 정리(따로 커밋)와 6단계 "남은 일"(Android DOTS 타깃 측정 등)이다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)은 계획만 있다. R11은 0~6단계와 마무리 점검을 마쳤다(2026-12-02). R11에 남은 것은 6단계·마무리 점검의 "남은 일"(Android DOTS 타깃 측정, 설정 출처 표시, 내보내기에 환경 넣기)이다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다

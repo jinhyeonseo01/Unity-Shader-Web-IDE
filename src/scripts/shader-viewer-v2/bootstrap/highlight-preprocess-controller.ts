@@ -1,4 +1,4 @@
-import { createDefaultRenderingEnvironment, enabledMacrosWithEnvironment, presetRenderingEnvironment, type RenderingEnvironmentState } from "./rendering-environment-state";
+import { createDefaultRenderingEnvironment, enabledMacrosWithEnvironment, presetSelection, type RenderingEnvironmentState } from "./rendering-environment-state";
 import { toggleKeyword } from "../../../analysis-core/profile/keyword-selection";
 import { indexKeywordCatalog } from "./index-v5-bridge";
 import {
@@ -7,7 +7,6 @@ import {
   isBuiltInHighlightMacro,
   isHighlightMacroToken,
   normalizeHighlightMacroTokenAlias,
-  resolveHighlightPresetMacros,
   type HighlightMacroPresetId,
   type PersistedHighlightMacroSettings,
 } from "../highlight-macro-controls";
@@ -103,8 +102,8 @@ export function createHighlightPreprocessController(
     presetId: Exclude<HighlightMacroPresetId, "custom">,
   ): Promise<void> {
     try {
-      const environment = presetRenderingEnvironment(state.renderingEnvironment, presetId);
-      await analysis.commitHighlightMacroSelection(enabledMacrosWithEnvironment(resolveHighlightPresetMacros(presetId), environment), {
+      const { environment, enabledMacros } = presetSelection(state.renderingEnvironment, presetId);
+      await analysis.commitHighlightMacroSelection(enabledMacros, {
         environment,
         statusText: deps.text(state, "status.highlightSettings.macros.presetApplied", {
           preset: getHighlightPresetLabel(state, deps.text, presetId),
@@ -329,11 +328,8 @@ export function createHighlightPreprocessController(
         persist: true,
         announce: false,
       });
-      const environment = presetRenderingEnvironment(createDefaultRenderingEnvironment(), DEFAULT_HIGHLIGHT_MACRO_PRESET_ID);
-      await analysis.commitHighlightMacroSelection(
-        enabledMacrosWithEnvironment(resolveHighlightPresetMacros(DEFAULT_HIGHLIGHT_MACRO_PRESET_ID), environment),
-        { nextSavedCustomMacros: [], statusText: null, environment },
-      );
+      const { environment, enabledMacros } = presetSelection(createDefaultRenderingEnvironment(), DEFAULT_HIGHLIGHT_MACRO_PRESET_ID);
+      await analysis.commitHighlightMacroSelection(enabledMacros, { nextSavedCustomMacros: [], statusText: null, environment });
       const currentFileId = state.documentState.currentFileId;
       if (currentFileId) {
         await analysis.applyAnalysisBridgeSettingsForFile(currentFileId, createDefaultAnalysisBridgeSettings());

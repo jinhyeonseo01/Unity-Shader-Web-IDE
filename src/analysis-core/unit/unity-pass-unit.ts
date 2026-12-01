@@ -125,7 +125,7 @@ export const settingToken = (name: keyof UnitySettings, value: string) => `@sett
 export const passKeywordToken = (keyword: string, kind: UnityPassKind) => `${keyword}@${kind}`;
 
 /** Pass kind from a URP pass name (ForwardLit, GBuffer, DepthNormals ...); a file analyzed alone counts as forward. */
-export function unityPassKindOf(passName: string | null): UnityPassKind {
+function unityPassKindOf(passName: string | null): UnityPassKind {
   if (passName === null) return "forward";
   const name = passName.replace(/\s+/g, "").toLowerCase();
   if (name.startsWith("forward") || name === "universalforward") return "forward";

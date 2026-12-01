@@ -49,16 +49,6 @@ function packageDirsIn(root) {
   }));
 }
 
-// Defines Unity sets for each platform/stage (names and values).
-export const PLATFORM_DEFINES = {
-  d3d: { SHADER_API_D3D11: "1", SHADER_TARGET: "45", UNITY_REVERSED_Z: "1", UNITY_NEAR_CLIP_VALUE: "(0.0)" },
-  gles3: { SHADER_API_GLES3: "1", SHADER_API_MOBILE: "1", SHADER_TARGET: "35", UNITY_NEAR_CLIP_VALUE: "(-1.0)" },
-};
-export const STAGE_DEFINES = {
-  vertex: { SHADER_STAGE_VERTEX: "1" },
-  fragment: { SHADER_STAGE_FRAGMENT: "1" },
-};
-
 function parseArgs(argv) {
   const args = { adapter: "core", write: null, thresholds: false, top: 15, filter: {}, oracle: defaultOraclePath, byProfile: [] };
   for (let i = 0; i < argv.length; i += 1) {
@@ -186,7 +176,9 @@ async function loadAdapter(name) {
   const modulePath = path.join(repoRoot, "tools", "checks", "oracle", "adapters", `${name}.mjs`);
   if (!fs.existsSync(modulePath)) throw new Error(`adapter not found: ${modulePath}`);
   const mod = await import(pathToFileURL(modulePath).href);
-  return mod.createAdapter({ repoRoot, readSource, PLATFORM_DEFINES, STAGE_DEFINES });
+  // Platform, stage and setting defines come from the core's measured data
+  // (unity-defines.generated.ts), not from this check.
+  return mod.createAdapter({ repoRoot, readSource });
 }
 
 async function main() {

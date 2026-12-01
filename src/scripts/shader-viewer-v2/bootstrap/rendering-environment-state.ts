@@ -24,7 +24,7 @@ import {
   type SceneAssumptions,
 } from "../rendering-environment";
 
-export const RENDERING_ENVIRONMENT_STORAGE_KEY = "shader-viewer-v2.renderingEnvironment.v1";
+const RENDERING_ENVIRONMENT_STORAGE_KEY = "shader-viewer-v2.renderingEnvironment.v1";
 
 /** Quality presets: URP template assets; any other value is "custom". */
 export const RENDERING_QUALITY_PRESETS = {
@@ -42,7 +42,7 @@ export type RenderingEnvironmentState = {
   overrides: Record<string, boolean>;
 };
 
-export const RENDERING_PASS_KINDS: readonly UnityPassKind[] = ["forward", "gbuffer", "depth-normals", "other"];
+const RENDERING_PASS_KINDS: readonly UnityPassKind[] = ["forward", "gbuffer", "depth-normals", "other"];
 
 export function createDefaultRenderingEnvironment(): RenderingEnvironmentState {
   return {
@@ -111,7 +111,7 @@ export function detectRenderingQualityPresetId(settings: RenderingEnvironmentSet
 }
 
 /** Keywords the environment enables in a pass kind, before overrides. */
-export function environmentBaseKeywords(environment: RenderingEnvironmentState, kind: UnityPassKind): Set<string> {
+function environmentBaseKeywords(environment: RenderingEnvironmentState, kind: UnityPassKind): Set<string> {
   return resolveRenderingKeywords(environment, environment.platform, kind);
 }
 
@@ -167,4 +167,14 @@ export function presetRenderingEnvironment(current: RenderingEnvironmentState, p
   const descriptor = getHighlightPresetDescriptor(presetId);
   if (!descriptor) return { ...current, overrides: {} };
   return { ...current, ...presetEnvironment(descriptor), overrides: {} };
+}
+
+/** Applying a preset: its environment (from `current`) and the effective keyword set (its material keywords plus that environment's). */
+export function presetSelection(
+  current: RenderingEnvironmentState,
+  presetId: HighlightMacroPresetId,
+): { environment: RenderingEnvironmentState; enabledMacros: Set<string> } {
+  const environment = presetRenderingEnvironment(current, presetId);
+  const materialMacros = getHighlightPresetDescriptor(presetId)?.macroNames ?? [];
+  return { environment, enabledMacros: enabledMacrosWithEnvironment(materialMacros, environment) };
 }
