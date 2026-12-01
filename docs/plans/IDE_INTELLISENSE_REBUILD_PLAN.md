@@ -1109,11 +1109,12 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   7. @types/node는 실제 Node(.nvmrc)와 같은 메이저로 맞춘다(26으로 올리지 않는다)
 - 끝: `pnpm verify` 전 단계 통과, 배포본 크기·파일 수 한도 안
 - 진행
-  1. [x] 마이너·패치 — 이 커밋
+  1. [x] 마이너·패치 — 5f4c68db
      - astro 5.17.2→5.18.2, @astrojs/check 0.9.12, @astrojs/sitemap 3.7.6, tailwindcss·@tailwindcss/vite 4.3.5, @tailwindcss/typography 0.5.20, sanitize-html 2.18.2, @types/sanitize-html 2.16.2, astro-expressive-code 0.41.7→0.44.4(astro 5를 지원한다. 지금 빌드에서 expressive-code 블록을 쓰는 페이지는 없다), fflate 0.8.3, @types/node 22.19.11(.nvmrc와 같은 22. 7단계는 이것으로 끝)
      - pnpm: `node_modules`는 pnpm 11.7.0이 만든 것이고(저장소 `D:/Files/.pnpm-store/v11`) 전역 pnpm은 10.28이라 `pnpm add`가 저장소 불일치로 멈춘다. 설치는 `npx pnpm@11.7.0`으로 했다. pnpm 11은 설치 스크립트 허용 여부를 `pnpm-workspace.yaml` `allowBuilds`에 적게 한다: esbuild·sharp 모두 false(전에도 건너뛰었다, `.modules.yaml` `ignoredBuilds`). `package.json`에 `packageManager`는 넣지 않았다(전역 pnpm 10이 다른 버전을 내려받으려 한다)
      - lockfile에 없던 `node_modules`의 pagefind가 정리되었다
      - 확인: `pnpm verify`(7개), `check`(0 errors), `check:cf-pages-limits` PASS, 브라우저(문서 탭, Lit.shader: 콘솔 오류는 로컬에 없는 `/api/site-counter`뿐)
+  - 남은 것(2026-12-02 멈춤, 5시간 사용량 81%·컨텍스트 90%에서 큰 단계를 시작하지 않았다): 2 Astro 7(+ mdx 8), 3 markdown 플러그인, 4 lucide 1.x, 5 Monaco, 6 TypeScript 7 판단. 7(@types/node)은 1에서 끝났다. 설치는 `npx pnpm@11.7.0 add ...`로 한다
 
 #### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
 - 결정(사용자, 2026-12-01)
@@ -1305,7 +1306,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 0~6단계와 마무리 점검을 마쳤고(2026-12-02), 남은 일은 위 "R11 남은 일"에서 하나씩 한다. 그다음 R10(의존성). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 1단계(마이너·패치)까지 했고 다음은 2단계 Astro 7이다(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
