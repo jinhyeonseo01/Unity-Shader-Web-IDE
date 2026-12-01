@@ -57,7 +57,9 @@ export type IncludeRecord = {
 
 // `honored`: the pragma is in a translation-unit segment or reached only through
 // #include_with_pragmas (Unity ignores pragmas in plainly #included files).
-export type PragmaRecord = { fileId: string; line: number; text: string; honored: boolean };
+// `otherPlatform`: the pragma sits in a branch skipped here but taken with
+// another platform's defines (PreprocessInput.otherPlatforms).
+export type PragmaRecord = { fileId: string; line: number; text: string; honored: boolean; otherPlatform?: boolean };
 
 // An argument of a function-like macro call written in source that does not
 // reach the output: the macro's body does not use it, or a macro the body
@@ -76,6 +78,11 @@ export type PreprocessInput = {
   resolveInclude: (literal: string, fromFileId: string, angled: boolean) => string | null;
   loadFile: (fileId: string) => SourceFile | null;
   maxIncludeDepth?: number;
+  // Pragmas are also collected from branches another platform would take:
+  // a condition that names a platform macro is evaluated again with each
+  // set swapped in for this platform's platform macros. Only pragmas are
+  // taken from such branches (marked `otherPlatform`).
+  otherPlatforms?: { isPlatformMacro: (name: string) => boolean; defineSets: readonly Readonly<Record<string, string>>[] };
 };
 
 export type LineRange = { startLine: number; endLine: number };
@@ -102,6 +109,11 @@ type Frame = {
   active: boolean;
   taken: boolean; // some branch of this #if chain has been taken
   sawElse: boolean;
+  // Per other platform (PreprocessInput.otherPlatforms): parent active, this
+  // branch active, some branch taken. null: the same as this platform.
+  parentAlt: boolean[] | null;
+  alt: boolean[] | null;
+  altTaken: boolean[] | null;
 };
 
 type Context = {
@@ -178,19 +190,22 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     return lex(file);
   };
 
-  for (const [name, value] of Object.entries(input.predefined ?? {})) {
-    const body = lexText(value, PREDEFINED_FILE).map(toPP);
-    macros.set(name, {
-      name,
-      params: null,
-      variadic: false,
-      body,
-      location: { fileId: PREDEFINED_FILE, start: 0, end: 0 },
-      predefined: true,
-    });
-  }
+  const predefinedMacro = (name: string, value: string): MacroDefinition => ({
+    name,
+    params: null,
+    variadic: false,
+    body: lexText(value, PREDEFINED_FILE).map(toPP),
+    location: { fileId: PREDEFINED_FILE, start: 0, end: 0 },
+    predefined: true,
+  });
+  for (const [name, value] of Object.entries(input.predefined ?? {})) macros.set(name, predefinedMacro(name, value));
+  const otherPlatforms = input.otherPlatforms;
+  const altMacroSets = (otherPlatforms?.defineSets ?? []).map((set) => Object.entries(set).map(([name, value]) => predefinedMacro(name, value)));
+  // While evaluating a condition for another platform nothing is recorded.
+  let quiet = false;
 
   const diag = (fileId: string, start: number, end: number, message: string, severity: "error" | "warning" = "warning") => {
+    if (quiet) return;
     result.diagnostics.push({ fileId, start, end, severity, message });
   };
 
@@ -272,7 +287,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
   };
 
   const recordMacroUse = (token: PPToken, definition: MacroDefinition | null, inDirective: boolean) => {
-    if (token.fileId === PREDEFINED_FILE) return;
+    if (token.fileId === PREDEFINED_FILE || quiet) return;
     result.macroUses.push({
       name: token.text,
       location: { fileId: token.fileId, start: token.start, end: token.end },
@@ -317,6 +332,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
   const reached = new Map<string, Map<number, boolean>>();
   const originOf = (t: PPToken): Origin => t.origin ?? t;
   const markReached = (o: Origin) => {
+    if (quiet) return;
     const starts = reached.get(o.fileId);
     if (starts?.has(o.start)) starts.set(o.start, true);
   };
@@ -579,7 +595,14 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
             }
           }
         }
-        ctx.frames.push({ parentActive: parentFrameActive, active: parentFrameActive && value, taken: value, sawElse: false });
+        const parentAlt = altStateOf(ctx.frames[ctx.frames.length - 1] ?? null);
+        const alt = parentAlt && (parentAlt.some((on) => on !== parentFrameActive) || mentionsPlatform(name === "if" ? args : args.slice(0, 1)))
+          ? parentAlt.map((on, p) => on && evalOnPlatform(p, name, args))
+          : null;
+        ctx.frames.push({
+          parentActive: parentFrameActive, active: parentFrameActive && value, taken: value, sawElse: false,
+          parentAlt: alt && parentAlt, alt, altTaken: alt && [...alt],
+        });
         if (parentFrameActive && !value) recordSkipStart(ctx, line);
         return;
       }
@@ -595,6 +618,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         if (frame.sawElse) diag(ctx.file.fileId, hash.start, hash.end, `#${name} after #else`);
         if (name === "else") frame.sawElse = true;
         const wasActive = frame.active;
+        const wasTaken = frame.taken;
         let value = false;
         if (frame.parentActive && !frame.taken) {
           if (name === "else") value = true;
@@ -615,6 +639,14 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         }
         frame.active = frame.parentActive && value;
         frame.taken = frame.taken || value;
+        if (otherPlatforms && (frame.alt || (name !== "else" && mentionsPlatform(name === "elif" ? args : args.slice(0, 1))))) {
+          const parentAlt = frame.parentAlt ?? altMacroSets.map(() => frame.parentActive);
+          const taken = frame.altTaken ?? altMacroSets.map(() => wasTaken);
+          const alt = parentAlt.map((on, p) => on && !taken[p] && (name === "else" || evalOnPlatform(p, name, args)));
+          frame.alt = alt;
+          frame.altTaken = taken.map((t, p) => t || alt[p]);
+          frame.parentAlt = parentAlt;
+        }
         if (wasActive && !frame.active) recordSkipStart(ctx, line);
         else if (!wasActive && frame.active) recordSkipEnd(ctx, line);
         else if (!wasActive && !frame.active && frame.parentActive) {
@@ -634,7 +666,13 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
       }
     }
 
-    if (!active) return;
+    if (!active) {
+      const frame = ctx.frames[ctx.frames.length - 1];
+      if (name === "pragma" && frame?.alt?.some(Boolean)) {
+        result.pragmas.push({ fileId: ctx.file.fileId, line, text: pragmaText(args), honored: ctx.pragmasHonored, otherPlatform: true });
+      }
+      return;
+    }
 
     switch (name) {
       case "define":
@@ -654,8 +692,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         includeFile(ctx, hash, args, line, name === "include_with_pragmas");
         return;
       case "pragma": {
-        const text = args.map((t) => (t.leadingSpace ? ` ${t.text}` : t.text)).join("").trim();
-        result.pragmas.push({ fileId: ctx.file.fileId, line, text, honored: ctx.pragmasHonored });
+        result.pragmas.push({ fileId: ctx.file.fileId, line, text: pragmaText(args), honored: ctx.pragmasHonored });
         if (args[0]?.text === "once") pragmaOnceFiles.add(ctx.file.fileId);
         return;
       }
@@ -668,6 +705,41 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         return;
       default:
         diag(ctx.file.fileId, hash.start, rest[0]?.end ?? hash.end, `unknown directive #${name}`);
+    }
+  }
+
+  function pragmaText(args: Token[]): string {
+    return args.map((t) => (t.leadingSpace ? ` ${t.text}` : t.text)).join("").trim();
+  }
+
+  // Per other platform, whether a branch is active there (null without otherPlatforms).
+  function altStateOf(frame: Frame | null): boolean[] | null {
+    if (!otherPlatforms) return null;
+    if (!frame) return altMacroSets.map(() => true);
+    return frame.alt ?? altMacroSets.map(() => frame.active);
+  }
+
+  function mentionsPlatform(args: Token[]): boolean {
+    return args.some((t) => t.kind === "identifier" && otherPlatforms!.isPlatformMacro(t.text));
+  }
+
+  // A condition (#if, #ifdef ... arguments) evaluated with platform `p`'s platform macros.
+  function evalOnPlatform(p: number, directive: string, args: Token[]): boolean {
+    const saved = [...macros.values()].filter((m) => otherPlatforms!.isPlatformMacro(m.name));
+    for (const m of saved) macros.delete(m.name);
+    for (const m of altMacroSets[p]) macros.set(m.name, m);
+    quiet = true;
+    try {
+      if (directive === "if" || directive === "elif") {
+        const evaluated = evaluateExpression(expandAll(args.map(toPP), true));
+        return evaluated.ok && evaluated.value !== 0;
+      }
+      const id = args[0];
+      return id?.kind === "identifier" && macros.has(id.text) === (directive === "ifdef" || directive === "elifdef");
+    } finally {
+      quiet = false;
+      for (const m of altMacroSets[p]) macros.delete(m.name);
+      for (const m of saved) macros.set(m.name, m);
     }
   }
 

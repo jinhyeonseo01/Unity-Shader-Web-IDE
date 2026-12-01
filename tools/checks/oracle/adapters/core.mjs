@@ -11,7 +11,7 @@ export async function createAdapter({ repoRoot, readSource }) {
   const { SourceFile } = await core("text/source-file.ts");
   const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
   const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
-  const { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, splitProfileKeywords } = await core("unit/unity-pass-unit.ts");
+  const { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, splitProfileKeywords, unityPlatformDefines } = await core("unit/unity-pass-unit.ts");
 
   const files = new Map();
   const loadFile = (fileId) => {
@@ -60,20 +60,30 @@ export async function createAdapter({ repoRoot, readSource }) {
       // them the way the workspace analyzer does (platform, settings, keywords
       // of this pass kind) instead of the keyword list Unity was given.
       const profile = entry.profileTokens ? splitProfileKeywords(entry.profileTokens, entry.passName) : null;
-      const unit = preprocessUnityPass({
-        file: shader.file,
-        structure: shader.structure,
-        subShaderIndex: target.index,
-        passIndex: entry.pass,
-        platform: profile ? profile.platform ?? DEFAULT_UNITY_PLATFORM : entry.platform,
-        settings: profile?.settings,
-        stage: entry.stage,
-        keywords: profile ? profile.keywords : entry.keywords || [],
-        resolveInclude,
-        loadFile,
-      });
-      if (!unit) return out;
-      for (const [fileId, lines] of unit.result.evidenceLines) out.set(fileId, lines);
+      const platform = profile ? profile.platform ?? DEFAULT_UNITY_PLATFORM : entry.platform;
+      // Unity's Vulkan output for a vertex program holds the fragment program
+      // too (two preprocessed copies, measured R11): compare with both stages.
+      const stages = entry.stage === "vertex" && unityPlatformDefines(platform, "SHADER_API_VULKAN") ? ["vertex", "fragment"] : [entry.stage];
+      for (const stage of stages) {
+        const unit = preprocessUnityPass({
+          file: shader.file,
+          structure: shader.structure,
+          subShaderIndex: target.index,
+          passIndex: entry.pass,
+          platform,
+          settings: profile?.settings,
+          stage,
+          keywords: profile ? profile.keywords : entry.keywords || [],
+          resolveInclude,
+          loadFile,
+        });
+        if (!unit) continue;
+        for (const [fileId, lines] of unit.result.evidenceLines) {
+          const known = out.get(fileId);
+          if (known) for (const line of lines) known.add(line);
+          else out.set(fileId, new Set(lines));
+        }
+      }
       return out;
     },
   };

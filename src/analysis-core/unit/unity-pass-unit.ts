@@ -283,12 +283,27 @@ export type PragmaFacts = {
   /**
    * Keywords declared only by stage-specific pragmas (`multi_compile_vertex`,
    * `shader_feature_local_fragment` ...): keyword -> those stages. Unity
-   * defines `<KEYWORD>_KEYWORD_DECLARED` only in those stages, except on
-   * Vulkan (measured, R11 step 6); the keyword itself is defined in every stage.
+   * defines `<KEYWORD>_KEYWORD_DECLARED` only in those stages (measured, R11
+   * step 6); the keyword itself is defined in every stage.
    */
   stageKeywords: Map<string, Set<UnityStage>>;
   /** Defines added (value) or removed (null) by use_dxc, enable_cbuffer, require and instancing_options. */
   pragmaDefines: Record<string, string | null>;
+};
+
+// Unity collects a pass's pragmas once for every platform: a pragma in a
+// branch that any measured platform takes counts (measured, DotsTargetProbe:
+// a keyword declared under `#if defined(UNITY_PLATFORM_ANDROID)` is declared
+// on d3d11; URP DOTS.hlsl's `#pragma target 3.5 DOTS_INSTANCING_ON` on
+// Android still gives 4.5 from the other branch). SHADER_API_MOBILE is not
+// visible to that scan (a pragma under it is never declared). Inferred
+// platforms are left out: their platform macros are not measured.
+const PLATFORM_MACRO = /^(SHADER_API_|UNITY_PLATFORM_)/;
+const PRAGMA_SCAN_PLATFORMS = {
+  isPlatformMacro: (name: string) => PLATFORM_MACRO.test(name),
+  defineSets: Object.values(MEASURED.platforms)
+    .filter((p) => p.source !== "inferred")
+    .map((p) => Object.fromEntries(Object.entries(p.base).filter(([name]) => PLATFORM_MACRO.test(name) && name !== "SHADER_API_MOBILE"))),
 };
 
 // Stage-specific keyword pragmas: `multi_compile_vertex`, `shader_feature_local_fragment` ...
@@ -317,7 +332,8 @@ function instancingOptionDefines(option: string, facts: PragmaFacts): void {
 
 // `enabled`: keywords enabled in this unit, for conditional targets such as
 // `#pragma target 4.5 DOTS_INSTANCING_ON` (applies only when the keyword is on).
-// The highest applicable target wins; no target pragma means 2.5.
+// The highest applicable target wins; no target pragma means 2.5. Pragmas from
+// other platforms' branches add targets and keyword declarations only.
 export function readPragmaFacts(result: PreprocessResult, enabled: ReadonlySet<string> = new Set(), platform?: UnityPlatformId): PragmaFacts {
   let shaderTarget = 0;
   const declaredKeywords = new Set<string>();
@@ -330,6 +346,7 @@ export function readPragmaFacts(result: PreprocessResult, enabled: ReadonlySet<s
     if (!pragma.honored) continue;
     const words = pragma.text.split(/\s+/).filter(Boolean);
     const directive = words[0] ?? "";
+    if (pragma.otherPlatform && directive !== "target" && !UNITY_SHORTCUT_PRAGMA_KEYWORDS[directive] && !/^(multi_compile|shader_feature|dynamic_branch)/.test(directive)) continue;
     if (directive === "target" && words[1]) {
       const m = /^(\d+)\.(\d+)$/.exec(words[1]);
       const required = words.slice(2);
@@ -394,13 +411,12 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
     predefined,
     resolveInclude: input.resolveInclude,
     loadFile: input.loadFile,
+    otherPlatforms: PRAGMA_SCAN_PLATFORMS,
   });
 
   // Pragmas (target, keyword declarations) can sit in conditional code and in
   // includes, so iterate until the derived defines stop changing (max 4 runs).
-  // Vulkan preprocesses the stages of a program together (measured: the
   // vertex output keeps fragment-only `_KEYWORD_DECLARED` defines).
-  const stageSuffixIgnored = unityPlatformDefines(input.platform, "SHADER_API_VULKAN");
   const derive = (facts: PragmaFacts): Record<string, string> => {
     const predefined: Record<string, string> = base(facts.shaderTarget);
     for (const [define, value] of Object.entries(facts.pragmaDefines)) {
@@ -409,7 +425,7 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
     }
     for (const keyword of [...facts.declaredKeywords, ...facts.dynamicKeywords]) {
       const stages = facts.stageKeywords.get(keyword);
-      if (stages && !stages.has(input.stage) && !stageSuffixIgnored) continue;
+      if (stages && !stages.has(input.stage)) continue;
       predefined[`${keyword}_KEYWORD_DECLARED`] = KEYWORD_DECLARED_VALUE;
     }
     for (const keyword of input.keywords) {

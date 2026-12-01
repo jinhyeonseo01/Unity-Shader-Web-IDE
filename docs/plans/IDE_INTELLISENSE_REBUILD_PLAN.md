@@ -1231,7 +1231,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 0단계 oracle은 d3d·gles3에서 키워드 하나씩만 켠 것이라, 환경 사례를 새로 쟀다: 프리셋 12 × 플랫폼 6(d3d11, vulkan-windows, vulkan-android, gles3-android, metal-ios, metal-macos) + 엔진 설정 5 × 2, Lit 4개 Pass, 프로그램 492개(Unity 6000.6.11f1, 실패 0)
     - 사례는 뷰어와 같은 경로로 만든다(프리셋 → 환경 → 프로필 토큰 → Pass별 키워드, `tools/oracle/environment-cases.mjs`). Unity 쪽은 `EnvironmentOracle.cs`
     - 결과(6.6.11 소스로 대조): 줄 일치 99.979%, 파일 완전 일치 99.731%. LitForwardPass·LitGBufferPass·LitDepthNormalsPass는 Lit+Probe L2를 뺀 모든 사례에서 Unity와 줄 단위로 같다. `Lit.shader`는 HLSL 블록에 지시문만 있어 비교할 줄이 없다
-    - 고침: 스테이지 접미사 키워드 선언(`*_fragment`, `*_vertex` …)은 그 스테이지에서만 `<KEYWORD>_KEYWORD_DECLARED`를 정의한다(Vulkan은 예외, 키워드 자체는 모든 스테이지). 0단계 oracle에도 있던 차이인데 `check:oracle`이 프래그먼트만 봐서 숨어 있었다
+    - 고침: 스테이지 접미사 키워드 선언(`*_fragment`, `*_vertex` …)은 그 스테이지에서만 `<KEYWORD>_KEYWORD_DECLARED`를 정의한다(키워드 자체는 모든 스테이지. 처음에 둔 "Vulkan은 예외"는 아래 "R11 남은 일" 1에서 바로잡았다). 0단계 oracle에도 있던 차이인데 `check:oracle`이 프래그먼트만 봐서 숨어 있었다
     - 코어 문제가 아닌 차이: Probe L2의 `SAMPLE_GI` 여러 줄 호출 뒤 Unity의 `#line`이 2줄 어긋난다. 저장소 소스(6.6.8)와 6.6.11의 `ProbeVolume.hlsl`이 다르다
     - 검사: `pnpm check:environment-oracle`(저장소 소스 기준 99.88%, 기준값 `thresholds.json` `environmentOracle`). `check-oracle.mjs`에 `--oracle`·`--sources`·`--by-profile`·`--thresholds <key>`를 더했다
     - 전체 검사 통과: check, test:core(84), check:keywords, check:unity-defines, check:oracle, check:environment-oracle, check:core-preprocess, check:host-bridge, check:runtime, check:ide-layout, build, check:index(결정적, 인덱스 변화 없음), check:file-view
@@ -1239,7 +1239,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
       - Android(vulkan·gles3)의 Lit+DOTS: Unity는 `SHADER_TARGET >= 45` 분기, 코어는 `DOTS.hlsl`의 `#pragma target 3.5 DOTS_INSTANCING_ON`대로 3.5. DefineProbe로 DOTS 키워드의 타깃을 재서 정한다
       - vulkan-windows ForwardLit 버텍스에서만 `_SURFACE_TYPE_TRANSPARENT_KEYWORD_DECLARED`가 빠진다(한 줄, 규칙 모름)
       - 저장소 `Packages/`를 6000.6.11f1 소스로 다시 맞출지(R10과 함께 판단)
-- R11 마무리 점검(2026-12-02) — 이 커밋
+- R11 마무리 점검(2026-12-02) — e0781133
   - [x] 정리
     - `check-oracle.mjs`의 손으로 적은 `PLATFORM_DEFINES`·`STAGE_DEFINES`를 지웠다. 0단계에서 코어가 실측 데이터로 바뀐 뒤 어댑터가 쓰지 않던 것이다
     - 프리셋 적용과 설정 초기화가 같은 계산을 따로 하던 것을 `presetSelection`(환경 + 실효 키워드)으로 합쳤다. 초기화는 전에는 기본 플랫폼으로 프리셋 키워드를 풀었다가 환경 키워드를 다시 걸렀다. 이제 머티리얼 키워드에 환경 키워드를 바로 더한다
@@ -1251,6 +1251,14 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 2단계 화면 설계의 "현재 셰이더 컨텍스트 목록에 어느 설정이 그 키워드를 켰는지 보인다"는 만들지 않았다
     - 키워드 JSON 내보내기·가져오기에 렌더링 환경이 들어가지 않는다
     - zh·ja의 프리셋 이름·설명과 환경 화면 글 검수는 R9
+- R11 남은 일(2026-12-02, 사용자 요청 "R11의 남은 일과 R10을 수행한다")
+  1. [x] Android DOTS 타깃과 Vulkan의 스테이지 선언 — 이 커밋
+     - 측정 도구 `Assets/Editor/DotsTargetProbe.cs`(합성 셰이더, 플랫폼 8개 × DOTS 켬·끔)
+     - Unity는 Pass의 pragma를 모든 플랫폼에 대해 한 번에 모은다. 어느 플랫폼이든 들어가는 분기의 pragma는 모든 플랫폼에서 유효하다: `#if defined(UNITY_PLATFORM_ANDROID)` 안의 키워드 선언이 d3d11에서도 선언되고, `DOTS.hlsl`의 Android용 `#pragma target 3.5 DOTS_INSTANCING_ON`이 있어도 다른 분기의 4.5가 이겨 Android에서도 4.5다. `SHADER_API_MOBILE`은 이 수집에서 안 보인다(그 안의 선언은 어디서도 선언되지 않는다)
+     - 고침: 전처리기 `otherPlatforms` — 플랫폼 매크로(`SHADER_API_*`, `UNITY_PLATFORM_*`)를 쓰는 조건을 실측 플랫폼(추론 제외)의 플랫폼 매크로로 다시 평가하고, 다른 플랫폼에서 들어가는 분기의 pragma를 `otherPlatform`으로 기록한다. `readPragmaFacts`는 그중 타깃과 키워드 선언만 쓴다
+     - 한계: 현재 플랫폼 자체의 평가는 `SHADER_API_MOBILE`을 숨기지 않는다(URP·Core에 그 안의 pragma는 없다). 추론 플랫폼(Quest 등)의 플랫폼 매크로는 합집합에 넣지 않았다(`UNITY_PLATFORM_META_QUEST` 아래 키워드는 측정이 없다)
+     - Vulkan: 6단계의 "Vulkan은 스테이지 접미사를 무시한다"는 틀렸다. Unity의 Vulkan 버텍스 출력에는 프로그램이 두 벌(프래그먼트 선언이 있는 것과 없는 것) 들어 있다. 코어는 이제 Vulkan도 다른 플랫폼처럼 스테이지별로 정의하고, 코어 어댑터가 Vulkan 버텍스 사례를 버텍스 + 프래그먼트 합으로 대조한다. 6단계 남은 일의 `SurfaceType.hlsl` 21줄이 이것이었다
+     - 결과(6.6.11 소스): 줄 일치 99.982%, 조건부 99.976%, 파일 완전 일치 99.915%(전 99.731%). 남은 차이는 Probe L2의 `#line` 어긋남과 저장소 소스 버전뿐. 저장소 소스 기준 `check:environment-oracle` 99.883%·파일 완전 일치 99.83%
 
 #### 사람 작업
 - `src/data/symbol-descriptions.json`에 핵심 심볼 설명 쓰기(1~3문장, 검수한 글만)
@@ -1274,7 +1282,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)은 계획만 있다. R11은 0~6단계와 마무리 점검을 마쳤다(2026-12-02). R11에 남은 것은 6단계·마무리 점검의 "남은 일"(Android DOTS 타깃 측정, 설정 출처 표시, 내보내기에 환경 넣기)이다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 0~6단계와 마무리 점검을 마쳤고(2026-12-02), 남은 일은 위 "R11 남은 일"에서 하나씩 한다. 그다음 R10(의존성). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다

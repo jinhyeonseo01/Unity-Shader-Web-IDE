@@ -14,7 +14,7 @@
   "environmentOracle": {
     "scope": "R11 rendering environments: tools/checks/oracle/preprocess/environment-oracle.json (Unity 6000.6.11f1) against the repo's 6000.6.8f1 sources; ProbeVolume.hlsl differs between the two (docs/reviews/rendering-environment-oracle-2026-12-02.md)",
     "lineAgreementPct": 99.85,
-    "conditionalLineAgreementPct": 99.9,
-    "fileExactPct": 99.6
+    "conditionalLineAgreementPct": 99.92,
+    "fileExactPct": 99.8
   }
 }

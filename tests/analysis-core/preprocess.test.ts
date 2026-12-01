@@ -353,7 +353,7 @@ test("dropped macro arguments: arguments a macro called by the body drops (plan 
   assert.equal(r.droppedArgs[0].definition.location.start, text.indexOf("OUTER(x)"));
 });
 
-test("stage-specific keyword pragmas declare `<KEYWORD>_KEYWORD_DECLARED` only in their stage, except on Vulkan (R11 step 6)", async () => {
+test("stage-specific keyword pragmas declare `<KEYWORD>_KEYWORD_DECLARED` only in their stage (R11 step 6)", async () => {
   const { preprocessUnityPass } = await import("../../src/analysis-core/unit/unity-pass-unit");
   const sources: Record<string, string> = {
     "<URP>/Stage.shader": `Shader "X" { SubShader { Pass {
@@ -386,5 +386,47 @@ ENDHLSL
   })!.result).split(" ").filter((w) => /^(frag|vert|both)_/.test(w)).join(" ");
   assert.equal(words("d3d11", "fragment"), "frag_declared both_declared frag_on");
   assert.equal(words("d3d11", "vertex"), "vert_declared both_declared frag_on");
-  assert.equal(words("vulkan-android", "vertex"), "frag_declared vert_declared both_declared frag_on");
+  // Vulkan too: Unity's Vulkan vertex output holds both stages' programs, each by this rule.
+  assert.equal(words("vulkan-android", "vertex"), "vert_declared both_declared frag_on");
+});
+
+test("pragmas in branches another platform takes count on every platform (R11, DotsTargetProbe)", async () => {
+  const { preprocessUnityPass } = await import("../../src/analysis-core/unit/unity-pass-unit");
+  const sources: Record<string, string> = {
+    "<URP>/Union.shader": `Shader "X" { SubShader { Pass {
+HLSLPROGRAM
+#pragma multi_compile _ DOTS_INSTANCING_ON
+#if UNITY_PLATFORM_ANDROID || UNITY_PLATFORM_UWP
+#pragma target 3.5 DOTS_INSTANCING_ON
+#else
+#pragma target 4.5 DOTS_INSTANCING_ON
+#endif
+#if defined(UNITY_PLATFORM_ANDROID)
+#pragma multi_compile _ KW_ANDROID
+#endif
+#if defined(SHADER_API_MOBILE)
+#pragma multi_compile _ KW_MOBILE
+#endif
+#if defined(UNITY_PLATFORM_ANDROID)
+#pragma use_dxc
+#endif
+ENDHLSL
+} } }
+`,
+  };
+  const load = (id: string) => (id in sources ? new SourceFile(id, sources[id]) : null);
+  const facts = (platform: string, keywords: string[]) => preprocessUnityPass({
+    file: load("<URP>/Union.shader")!, subShaderIndex: 0, passIndex: 0, platform, stage: "fragment", keywords,
+    resolveInclude: createIncludeResolver({ exists: (id) => id in sources }), loadFile: load,
+  })!.facts;
+  // The 4.5 branch is taken on other platforms, so DOTS gives 4.5 on Android too (measured).
+  assert.equal(facts("vulkan-android", ["DOTS_INSTANCING_ON"]).shaderTarget, 45);
+  assert.equal(facts("d3d11", ["DOTS_INSTANCING_ON"]).shaderTarget, 45);
+  assert.equal(facts("d3d11", []).shaderTarget, 25);
+  // A keyword declared under an Android-only branch is declared on d3d11; SHADER_API_MOBILE is hidden from the scan.
+  const d3d = facts("d3d11", []);
+  assert.ok(d3d.declaredKeywords.has("KW_ANDROID"));
+  assert.ok(!d3d.declaredKeywords.has("KW_MOBILE"));
+  // Only targets and keyword declarations come from other platforms' branches.
+  assert.deepEqual(d3d.pragmaDefines, {});
 });
