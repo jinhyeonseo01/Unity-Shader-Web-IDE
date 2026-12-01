@@ -12,6 +12,7 @@ import {
 } from "./highlight-preprocess-ui-analyzer";
 import { renderHighlightMacroControls } from "./highlight-preprocess-ui-macros";
 import type { RenderingEnvironmentState } from "./rendering-environment-state";
+import { renderRenderingEnvironmentControls } from "./highlight-preprocess-ui-environment";
 
 export type HighlightTextFn = (
   state: RuntimeState,
@@ -93,13 +94,17 @@ function syncHighlightSettingsTabs(state: RuntimeState): void {
 }
 
 function syncHighlightSettingsMacroTabs(state: RuntimeState): void {
-  const isPresets = state.highlightSettingsMacroActiveTab === "presets";
-  state.layout.highlightSettingsMacroTabPresetsEl.classList.toggle("is-active", isPresets);
-  state.layout.highlightSettingsMacroTabPresetsEl.setAttribute("aria-selected", isPresets ? "true" : "false");
-  state.layout.highlightSettingsMacroTabIndividualEl.classList.toggle("is-active", !isPresets);
-  state.layout.highlightSettingsMacroTabIndividualEl.setAttribute("aria-selected", !isPresets ? "true" : "false");
-  state.layout.highlightSettingsMacroPanelPresetsEl.hidden = !isPresets;
-  state.layout.highlightSettingsMacroPanelIndividualEl.hidden = isPresets;
+  const active = state.highlightSettingsMacroActiveTab;
+  const tabs: Array<[HighlightSettingsMacroTabId, HTMLElement, HTMLElement]> = [
+    ["presets", state.layout.highlightSettingsMacroTabPresetsEl, state.layout.highlightSettingsMacroPanelPresetsEl],
+    ["environment", state.layout.highlightSettingsMacroTabEnvironmentEl, state.layout.highlightSettingsMacroPanelEnvironmentEl],
+    ["individual", state.layout.highlightSettingsMacroTabIndividualEl, state.layout.highlightSettingsMacroPanelIndividualEl],
+  ];
+  for (const [id, tabEl, panelEl] of tabs) {
+    tabEl.classList.toggle("is-active", id === active);
+    tabEl.setAttribute("aria-selected", id === active ? "true" : "false");
+    panelEl.hidden = id !== active;
+  }
 }
 
 export function createHighlightPreprocessUi(
@@ -205,6 +210,7 @@ export function createHighlightPreprocessUi(
     syncHighlightSettingsTabs(state);
     syncHighlightSettingsMacroTabs(state);
     renderHighlightMacroControls(state, text, callbacks);
+    renderRenderingEnvironmentControls(state, text, callbacks);
     renderAnalysisBridgeControls(state, text, callbacks);
     popover.hidden = !isOpen;
     if (isOpen) {
@@ -321,6 +327,11 @@ export function createHighlightPreprocessUi(
     state.layout.highlightSettingsMacroTabPresetsEl.addEventListener("click", (event) => {
       event.stopPropagation();
       callbacks.onSwitchHighlightSettingsMacroTab("presets");
+    });
+
+    state.layout.highlightSettingsMacroTabEnvironmentEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      callbacks.onSwitchHighlightSettingsMacroTab("environment");
     });
 
     state.layout.highlightSettingsMacroTabIndividualEl.addEventListener("click", (event) => {

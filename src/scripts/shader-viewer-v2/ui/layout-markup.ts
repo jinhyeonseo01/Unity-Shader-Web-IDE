@@ -501,6 +501,15 @@ export function renderViewerV2LayoutMarkup(
             <button
               type="button"
               class="shader-viewer-v2-highlight-settings-subtab"
+              data-svv2-highlight-settings-macro-tab-environment
+              role="tab"
+              aria-selected="false"
+            >
+              ${text("layout.highlightSettings.macros.tabs.environment")}
+            </button>
+            <button
+              type="button"
+              class="shader-viewer-v2-highlight-settings-subtab"
               data-svv2-highlight-settings-macro-tab-individual
               role="tab"
               aria-selected="false"
@@ -539,6 +548,12 @@ export function renderViewerV2LayoutMarkup(
                 />
               </div>
             </div>
+          </div>
+          <div class="shader-viewer-v2-highlight-settings-subpanel" data-svv2-highlight-settings-macro-panel-environment hidden>
+            <div class="shader-viewer-v2-highlight-settings-reserved">
+              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.environment.description")}</p>
+            </div>
+            <div class="shader-viewer-v2-rendering-environment" data-svv2-rendering-environment></div>
           </div>
           <div class="shader-viewer-v2-highlight-settings-subpanel" data-svv2-highlight-settings-macro-panel-individual hidden>
             <div class="shader-viewer-v2-highlight-settings-reserved">

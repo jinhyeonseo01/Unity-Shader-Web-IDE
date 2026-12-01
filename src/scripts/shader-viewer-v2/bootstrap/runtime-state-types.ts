@@ -84,7 +84,7 @@ export type SemanticEnvironmentSignature = DocumentSignature & {
 };
 
 export type HighlightSettingsTabId = "general" | "analyzer";
-export type HighlightSettingsMacroTabId = "presets" | "individual";
+export type HighlightSettingsMacroTabId = "presets" | "environment" | "individual";
 
 export type AnalysisBridgeSettings = {
   hostShaderFileId: string | null;

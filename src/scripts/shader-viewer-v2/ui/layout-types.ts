@@ -97,6 +97,9 @@ export type ViewerV2Layout = {
   highlightSettingsMacroTabIndividualEl: HTMLButtonElement;
   highlightSettingsMacroPanelPresetsEl: HTMLElement;
   highlightSettingsMacroPanelIndividualEl: HTMLElement;
+  highlightSettingsMacroTabEnvironmentEl: HTMLButtonElement;
+  highlightSettingsMacroPanelEnvironmentEl: HTMLElement;
+  highlightSettingsEnvironmentEl: HTMLElement;
   highlightSettingsBridgeResetEl: HTMLButtonElement;
   editorEl: HTMLElement;
   quickStartEl: HTMLElement;

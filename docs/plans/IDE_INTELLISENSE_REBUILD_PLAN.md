@@ -1205,13 +1205,16 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 플랫폼 조건은 측정한 base define으로 본다(`unityPlatformDefines`, `SHADER_API_MOBILE` 등). Meta Quest(`vulkan-quest`)는 XR 모바일로 본다
     - 테스트: `tests/analysis-core/rendering-environment.test.ts`(PC·Mobile 템플릿 표, 아틀라스·디퍼드, 데칼 기법, XR 소프트 그림자·APV)
   - 이어서 할 일(사용량 한도로 2026-12-01 여기서 멈춤. 순서대로)
-    1. [x] 상태와 저장 — 이 커밋. `state.renderingEnvironment`(플랫폼, 설정, 장면 가정, 엔진 설정, 덮어쓰기)는 따로 저장한다(`shader-viewer-v2.renderingEnvironment.v1`). 매크로 저장 스키마는 그대로다. 내보내기·가져오기 파일에는 아직 들어가지 않는다
-    2. [x] 분석에 연결 — 이 커밋
+    1. [x] 상태와 저장 — d93914b5. `state.renderingEnvironment`(플랫폼, 설정, 장면 가정, 엔진 설정, 덮어쓰기)는 따로 저장한다(`shader-viewer-v2.renderingEnvironment.v1`). 매크로 저장 스키마는 그대로다. 내보내기·가져오기 파일에는 아직 들어가지 않는다
+    2. [x] 분석에 연결 — d93914b5
        - 프로필 토큰: 키워드 목록에 `@platform:<id>`, `@setting:<이름>=<값>`, `KEYWORD@<패스 종류>`를 넣는다(`splitProfileKeywords`). 캐시 키와 인덱스·분석 선택이 그대로 따라온다. 기본 환경은 토큰을 보내지 않는다
        - 패스 종류는 Pass 이름에서 정한다(`unityPassKindOf`: Forward*·GBuffer*·DepthNormals*, 단독 파일은 forward)
        - `highlightEnabledMacros`는 UI가 읽는 실효 집합(forward 패스)이다. 개별 탭에서 환경 키워드를 바꾸면 덮어쓰기로 기록한다(`overridesFromEnabled`)
        - 지금까지 플랫폼은 분석기 기본값(d3d11)뿐이었다. 이제 환경의 플랫폼이 분석에 들어간다
-    3. 2단계 화면: 분석기 도구에 "렌더링 환경" 탭(일반·프리셋·개별 매크로 옆). 맨 위 플랫폼·품질 프리셋(PC·Mobile·Custom), 접는 섹션 Rendering·Lighting·Shadows·Renderer Features·장면 가정. 컨트롤은 기존 스위치 행과 새 선택 행(6adf9ccb)을 다시 쓴다
+    3. [x] 2단계 화면 — 이 커밋
+       - 매크로 탭에 "렌더링 환경"(프리셋과 개별 매크로 사이). 맨 위 플랫폼(추론한 플랫폼은 "추론" 표시)·품질 프리셋(PC·Mobile, 값을 바꾸면 사용자 지정), 접는 섹션 Rendering·Lighting·Shadows·Renderer Features·Other·Player · Graphics·장면 가정, 맨 아래 이 환경이 켜는 키워드(Forward 패스)와 덮어쓰기(지우기 버튼)
+       - 설정 이름은 Unity 인스펙터 이름(영어) 그대로, 장면 가정과 화면 글은 4개 언어(zh·ja는 R9 검수)
+       - 선택 행은 공용 컴포넌트로 뺐다(`highlight-selector-row.ts`). 키워드 그룹과 환경 설정이 같이 쓴다
     4. 3·4단계: `HIGHLIGHT_MACRO_PRESETS`의 장면 키워드를 렌더링 환경 값으로 옮긴다(머티리얼·오브젝트 키워드만 남김). 판정대로 고친다. Deferred·Deferred+·Mobile·XR 조합 추가
     5. i18n(ko·en)·도움말 갱신, 전체 검사
     6. 6단계: LitForwardPass.hlsl·Lit.shader에서 흐려지는 `#if` 구간을 0단계 oracle과 대조
