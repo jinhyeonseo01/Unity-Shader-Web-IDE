@@ -1238,7 +1238,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 남은 일
       - Android(vulkan·gles3)의 Lit+DOTS: Unity는 `SHADER_TARGET >= 45` 분기, 코어는 `DOTS.hlsl`의 `#pragma target 3.5 DOTS_INSTANCING_ON`대로 3.5. DefineProbe로 DOTS 키워드의 타깃을 재서 정한다
       - vulkan-windows ForwardLit 버텍스에서만 `_SURFACE_TYPE_TRANSPARENT_KEYWORD_DECLARED`가 빠진다(한 줄, 규칙 모름)
-      - 저장소 `Packages/`를 6000.6.11f1 소스로 다시 맞출지(R10과 함께 판단)
+      - 저장소 `Packages/`를 6000.6.11f1 소스로 다시 맞출지(R10과 함께 판단)(→ "R11 남은 일" 4에서 맞췄다)
 - R11 마무리 점검(2026-12-02) — e0781133
   - [x] 정리
     - `check-oracle.mjs`의 손으로 적은 `PLATFORM_DEFINES`·`STAGE_DEFINES`를 지웠다. 0단계에서 코어가 실측 데이터로 바뀐 뒤 어댑터가 쓰지 않던 것이다
@@ -1266,10 +1266,16 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
      - 렌더링 환경 탭의 컨트롤 정의(`SECTIONS`, `valuesOf`, `withValue`)를 같은 새 모듈로 옮겼다(키워드 목록과 환경 탭이 함께 쓴다, 순환 import 없음)
      - 도움말 `analyzer-keywords`(ko·en), i18n 4개 언어(zh·ja는 R9 검수)
      - 1의 뒤처리: 합집합 규칙으로 `FoveatedRenderingKeywords.hlsl`의 `dynamic_branch _FOVEATED_RENDERING_NON_UNIFORM_RASTER`(visionOS Metal·PS5 분기, metal-visionos가 실측 플랫폼)가 모든 플랫폼에서 선언되어 `check:keywords`가 깨졌다(1 커밋 때 돌리지 않음). 키워드 목록 Engine / Platform에 넣었다
-  3. [x] 키워드 JSON 내보내기·가져오기에 렌더링 환경 — 이 커밋
+  3. [x] 키워드 JSON 내보내기·가져오기에 렌더링 환경 — 52b4f003
      - 내보내기 schemaVersion 3에 `renderingEnvironment`(플랫폼, 설정, 장면 가정, 엔진 설정, 덮어쓰기)를 넣는다
      - 가져오기: 환경이 있으면 `parseRenderingEnvironment`로 검사해(모르는 값은 기본값) 그 환경과 키워드를 함께 적용한다. 환경이 없는 예전 파일(schema 2)은 지금 환경을 두고, 환경과 다른 키워드는 덮어쓰기가 된다(전과 같다)
      - 도움말 `analyzer-keywords`(ko·en)의 "JSON 내보내기에는 아직 들어가지 않습니다"를 고쳤다
+  4. [x] 저장소 `Packages/`를 6000.6.11f1로 — eca607f0(패키지), 이 커밋(oracle·기준값)
+     - `node tools/sync-unity-packages.mjs --editor ".../6000.6.11f1"`(절차 `docs/guides/UNITY_PACKAGE_UPDATE.md`). 패키지 버전은 17.6.0 그대로, 내용이 바뀐 파일 8개와 새 파일 1개(Core `Runtime/Upscaling/AlphaUpscale.compute`)
+     - `UNITY_SOURCE_EDITOR_VERSION`(UNITY_VERSION define)을 6000.6.11f1로. `check:unity-defines`의 "package sources from 6000.6.8f1" 메모가 없어졌다
+     - 0단계 oracle을 6000.6.11f1로 다시 뽑았다(`OracleExport.Run`, 1092개, 실패 0, `pnpm oracle:build`). `check:oracle`: 줄 일치 99.96%, 조건부 100%, 파일 완전 일치 99.668%(전 95.289%). 오른 것은 Unity 출력 쪽이다: 6.6.8 출력과 대조할 때 나던 `EntityLighting.hlsl`·`AmbientProbe.hlsl`·`SphericalHarmonics.hlsl` 차이가 6.6.11 출력에는 없다(이 세 파일은 두 버전 소스가 같다. 6.6.11 출력을 6.6.8 소스와 대조해도 99.668%). `check:environment-oracle`: 99.982%, 99.976%, 99.915%
+     - 기준값을 올렸다(`thresholds.json`: preprocessOracle 99.9 / 99.9 / 99.5, environmentOracle 99.97 / 99.97 / 99.9)
+     - 언어 카탈로그(`gen:unity-language-catalog`)는 내용 변화가 없었다. 골든 테스트 줄 번호도 그대로 통과
 
 #### 사람 작업
 - `src/data/symbol-descriptions.json`에 핵심 심볼 설명 쓰기(1~3문장, 검수한 글만)
