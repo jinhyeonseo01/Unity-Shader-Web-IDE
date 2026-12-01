@@ -1,9 +1,9 @@
 ---
 title: Analyzer and keywords
-summary: Host shader and pass, presets and individual keywords, and dimmed code
+summary: Host shader and pass, rendering environment, presets and individual keywords, and dimmed code
 section: analysis
 order: 10
-updated: 2026-12-01
+updated: 2026-12-02
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -29,25 +29,43 @@ An `.hlsl` header does not know its keywords on its own: the shader pass that in
 - The blue box below sums up the context the file is analyzed in right now.
 - A `.shader` file has its own passes, so it needs no host.
 
+## Rendering environment
+
+The **Rendering Environment** tab of the **Direct Macro Link** box is where you pick settings the way the URP Asset inspector in Unity does. The IDE analyzes with the URP keywords and platform defines those settings turn on.
+
+- **Platform**: the graphics API you build for (D3D11, Vulkan Android, Metal iOS…). Each platform changes the defines Unity adds (`SHADER_API_*`, `UNITY_NO_DXT5nm` and so on). Platforms that could not be measured directly are marked **inferred**.
+- **Quality preset**: the URP template's **PC** (PC_RPAsset) and **Mobile** (Mobile_RPAsset). Change any value below and it becomes **Custom**.
+- **Rendering / Lighting / Shadows / Renderer Features / Other**: settings of the URP Asset and the renderer: rendering path (Forward, Forward+, Deferred, Deferred+), additional lights, shadow cascades, SSAO, decals and more.
+- **Player · Graphics**: engine settings that are not keywords, such as color space and normal map encoding.
+- **Scene assumptions**: what the settings alone do not decide: whether the main light casts shadows, whether a light has a cookie, the lighting mode of mixed lights, fog and so on.
+
+The summary below lists the keywords this environment turns on in the Forward pass. Other passes such as GBuffer and DepthNormals are analyzed with the keywords that fit them (Deferred turns on `_RENDER_PASS_ENABLED` only in the GBuffer pass, for example).
+
+Turn a keyword the environment decides on or off in the **Individual Macros** tab and it stays as an **override**; the summary lists the overridden keywords. **Clear overrides** goes back to the environment's values. The rendering environment is saved in this browser and is not part of the JSON export yet.
+
 ## Presets
 
-On the **Presets** tab of the **Direct Macro Link** box, pick a typical setup in one go.
+On the **Presets** tab, pick a typical setup in one go. A preset sets material keywords and a rendering environment together. Picking one changes the environment's settings and scene assumptions and clears the overrides; the platform and the Player · Graphics settings stay as they are.
 
 | Preset | Pass | What it turns on |
 |---|---|---|
 | None | — | No keywords at all |
-| Lit | Lit ForwardLit | Cascaded soft shadows, per-pixel additional lights and shadows, GPU instancing, normal, metallic, occlusion and emission maps |
+| Lit | Lit ForwardLit | The PC template (Forward+, four cascades of soft shadows, additional light shadows, SSAO, reflection probes) with GPU instancing, normal, metallic, occlusion and emission maps |
 | ComplexLit | ComplexLit ForwardLit | Lit plus clear coat (`_CLEARCOAT`) |
 | Terrain Lit | TerrainLit ForwardLit | Lightmaps, normal and mask maps, height blend, per-pixel terrain normals |
 | Lit + Lightmaps | Lit ForwardLit | Lit plus baked lighting in Shadowmask mode |
-| Lit + Forward+ | Lit ForwardLit | The cluster light loop instead of the additional-light keywords, light layers, cookies, SSAO |
-| Lit + Deferred Decals | Lit GBuffer | Deferred GBuffer, octahedron normals, DBuffer decals (MRT3), rendering layers |
-| Lit + Reflection Probes | Lit ForwardLit | Reflection probe blending, box projection, probe rotation |
+| Lit + Forward+ | Lit ForwardLit | Lit in a scene with a cookie light |
+| Lit + Deferred | Lit GBuffer | The Deferred rendering path, without decals |
+| Lit + Deferred+ | Lit GBuffer | The Deferred+ rendering path (GBuffer with the cluster light loop) |
+| Lit + Deferred Decals | Lit GBuffer | Deferred, accurate G-buffer normals, DBuffer decals (MRT3), decal layers |
+| Lit + Reflection Probes | Lit ForwardLit | Lit plus reflection probe rotation |
 | Lit + DOTS Instancing | Lit ForwardLit | DOTS instancing (Entities Graphics) instead of GPU instancing |
 | Lit + Motion Vectors | Lit MotionVectors | GPU instancing, LOD cross-fade, precomputed velocity |
-| Lit + Probe L1 / L2 | Lit ForwardLit | Probe volume lighting, L1 or L2 |
+| Lit + Probe L1 / L2 | Lit ForwardLit | Adaptive Probe Volumes, L1 or L2 |
+| Lit (Mobile) | Lit ForwardLit | The Mobile template (Forward, one cascade, no soft or additional light shadows). Pick a mobile platform yourself |
+| Lit + XR Single Pass | Lit ForwardLit | Lit plus XR Single Pass Instanced (`STEREO_INSTANCING_ON`) |
 
-Change a keyword after picking a preset and the preset name turns into **Custom**. **Export JSON** and **Import JSON** save the current combination to a file and load it back.
+Change a keyword or the environment after picking a preset and the preset name turns into **Custom**. **Export JSON** and **Import JSON** save the current keyword combination to a file and load it back.
 
 ## Individual keywords
 
@@ -75,4 +93,5 @@ The **Individual Macros** tab turns keywords on and off one at a time. Click a r
 ## Going back
 
 - **Reset Bridge** in the analyzer: puts the host and pass of the current file back to auto.
-- Everything, keywords and presets included, back to the start: **Reset Settings** in [Display settings](?doc=display-settings).
+- Only the overridden keywords back to the environment's values: **Clear overrides** on the **Rendering Environment** tab.
+- Everything, keywords, presets and the rendering environment included, back to the start: **Reset Settings** in [Display settings](?doc=display-settings).

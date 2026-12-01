@@ -21,7 +21,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 ## 설정 초기화
 
-표시 옵션, 지금 파일의 분석기 문맥(Host·Pass), 프리셋과 키워드 선택을 기본값으로 되돌립니다. Workspaces 파일은 건드리지 않습니다.
+표시 옵션, 지금 파일의 분석기 문맥(Host·Pass), 프리셋과 키워드 선택, 렌더링 환경(플랫폼 포함)을 기본값으로 되돌립니다. Workspaces 파일은 건드리지 않습니다.
 
 ## 워크스페이스 데이터 초기화
 

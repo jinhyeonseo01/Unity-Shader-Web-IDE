@@ -1,9 +1,9 @@
 ---
 title: 분석기와 키워드
-summary: Host 셰이더와 Pass, 프리셋과 개별 키워드, 흐려지는 코드
+summary: Host 셰이더와 Pass, 렌더링 환경, 프리셋과 개별 키워드, 흐려지는 코드
 section: analysis
 order: 10
-updated: 2026-12-01
+updated: 2026-12-02
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -29,25 +29,43 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 - 그 아래 파란 상자가 지금 어떤 문맥으로 분석 중인지 요약합니다.
 - `.shader` 파일은 자기 Pass가 있으므로 Host를 고를 필요가 없습니다.
 
+## 렌더링 환경
+
+**직접 매크로 연결** 상자의 **렌더링 환경** 탭은 Unity의 URP Asset 인스펙터처럼 설정을 고르는 곳입니다. 고른 설정이 켜는 URP 키워드와 플랫폼 define으로 분석합니다.
+
+- **플랫폼**: 빌드 대상 그래픽 API(D3D11, Vulkan Android, Metal iOS 등). 플랫폼마다 Unity가 넣는 define(`SHADER_API_*`, `UNITY_NO_DXT5nm` 등)이 바뀝니다. 직접 측정하지 못한 플랫폼은 **추론** 표시가 붙습니다.
+- **품질 프리셋**: URP 템플릿의 **PC**(PC_RPAsset), **Mobile**(Mobile_RPAsset). 아래 값을 하나라도 바꾸면 **사용자 지정**이 됩니다.
+- **Rendering / Lighting / Shadows / Renderer Features / Other**: URP Asset과 Renderer의 설정입니다. 렌더링 경로(Forward, Forward+, Deferred, Deferred+), 추가광, 그림자 캐스케이드, SSAO, 데칼 등.
+- **Player · Graphics**: 색 공간, 노멀맵 인코딩처럼 키워드가 아닌 엔진 설정.
+- **장면 가정**: 설정만으로는 정해지지 않는 것들입니다. 주광이 그림자를 드리우는지, 쿠키가 달린 광원이 있는지, Mixed 광원의 조명 모드, 포그 등.
+
+아래 요약에 이 환경이 Forward 패스에서 켜는 키워드가 보입니다. GBuffer·DepthNormals 같은 다른 패스는 그 패스에 맞는 키워드로 따로 분석합니다(예: Deferred는 GBuffer 패스에서만 `_RENDER_PASS_ENABLED`).
+
+**개별 매크로** 탭에서 환경이 정한 키워드를 켜거나 끄면 **덮어쓰기**로 남고, 요약에 덮어쓴 키워드가 보입니다. **덮어쓰기 지우기**를 누르면 환경 값으로 돌아갑니다. 렌더링 환경은 브라우저에 저장되며, JSON 내보내기에는 아직 들어가지 않습니다.
+
 ## 프리셋
 
-**직접 매크로 연결** 상자의 **프리셋** 탭에서 대표 설정을 한 번에 고릅니다.
+**프리셋** 탭에서 대표 설정을 한 번에 고릅니다. 프리셋은 머티리얼 키워드와 렌더링 환경을 함께 정합니다. 고르면 렌더링 환경의 설정과 장면 가정이 바뀌고 덮어쓰기는 지워지며, 플랫폼과 Player · Graphics 설정은 그대로입니다.
 
 | 프리셋 | 대상 Pass | 내용 |
 |---|---|---|
 | None | — | 키워드를 하나도 켜지 않습니다 |
-| Lit | Lit ForwardLit | 캐스케이드 소프트 그림자, 픽셀 추가광과 그림자, GPU 인스턴싱, 노멀·메탈릭·AO·이미션 맵 |
+| Lit | Lit ForwardLit | PC 템플릿(Forward+, 캐스케이드 4개 소프트 그림자, 추가광 그림자, SSAO, 반사 프로브)에 GPU 인스턴싱, 노멀·메탈릭·AO·이미션 맵 |
 | ComplexLit | ComplexLit ForwardLit | Lit에 clear coat(`_CLEARCOAT`) |
 | Terrain Lit | TerrainLit ForwardLit | 라이트맵, 노멀·마스크 맵, 높이 블렌드, 픽셀 단위 terrain 노멀 |
 | Lit + Lightmaps | Lit ForwardLit | Lit에 Shadowmask 모드 베이크 조명 |
-| Lit + Forward+ | Lit ForwardLit | 추가광 키워드 대신 cluster light loop, light layers, cookies, SSAO |
-| Lit + Deferred Decals | Lit GBuffer | 디퍼드 GBuffer, octahedron 노멀, DBuffer 데칼(MRT3), rendering layers |
-| Lit + Reflection Probes | Lit ForwardLit | 반사 프로브 블렌딩, 박스 투영, 프로브 회전 |
+| Lit + Forward+ | Lit ForwardLit | Lit에 쿠키가 달린 광원이 있는 장면 |
+| Lit + Deferred | Lit GBuffer | Deferred 렌더링 경로(데칼 없음) |
+| Lit + Deferred+ | Lit GBuffer | Deferred+ 렌더링 경로(GBuffer + cluster light loop) |
+| Lit + Deferred Decals | Lit GBuffer | Deferred, accurate G-buffer normals, DBuffer 데칼(MRT3), 데칼 레이어 |
+| Lit + Reflection Probes | Lit ForwardLit | Lit에 반사 프로브 회전 |
 | Lit + DOTS Instancing | Lit ForwardLit | GPU 인스턴싱 대신 DOTS 인스턴싱(Entities Graphics) |
 | Lit + Motion Vectors | Lit MotionVectors | GPU 인스턴싱, LOD cross-fade, precomputed velocity |
-| Lit + Probe L1 / L2 | Lit ForwardLit | 프로브 볼륨 조명 L1 / L2 |
+| Lit + Probe L1 / L2 | Lit ForwardLit | Adaptive Probe Volumes L1 / L2 |
+| Lit (Mobile) | Lit ForwardLit | Mobile 템플릿(Forward, 캐스케이드 1개, 소프트·추가광 그림자 없음). 플랫폼은 직접 모바일로 고릅니다 |
+| Lit + XR Single Pass | Lit ForwardLit | Lit에 XR Single Pass Instanced(`STEREO_INSTANCING_ON`) |
 
-프리셋을 고른 뒤 개별 키워드를 바꾸면 프리셋 이름이 **Custom**으로 바뀝니다. **JSON 내보내기 / 가져오기**로 지금 조합을 파일로 주고받을 수 있습니다.
+프리셋을 고른 뒤 키워드나 환경을 바꾸면 프리셋 이름이 **Custom**으로 바뀝니다. **JSON 내보내기 / 가져오기**로 지금 키워드 조합을 파일로 주고받을 수 있습니다.
 
 ## 개별 키워드
 
@@ -75,4 +93,5 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 ## 되돌리기
 
 - 분석기의 **브리지 초기화**: 지금 파일의 Host·Pass 선택을 자동으로 되돌립니다.
-- 키워드와 프리셋까지 모두 처음으로: [표시 설정](?doc=display-settings)의 **설정 초기화**.
+- 덮어쓴 키워드만 환경 값으로: **렌더링 환경** 탭의 **덮어쓰기 지우기**.
+- 키워드, 프리셋, 렌더링 환경까지 모두 처음으로: [표시 설정](?doc=display-settings)의 **설정 초기화**.

@@ -21,7 +21,7 @@ Saves the tabs you had open and the state of the Workspaces, Graph, Documents an
 
 ## Reset Settings
 
-Puts the display options, the analyzer context (host and pass) of the current file, and the preset and keyword choices back to their defaults. It does not touch Workspaces files.
+Puts the display options, the analyzer context (host and pass) of the current file, the preset and keyword choices, and the rendering environment (platform included) back to their defaults. It does not touch Workspaces files.
 
 ## Workspace data
 
