@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
+import { unified } from "@astrojs/markdown-remark";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import astroExpressiveCode from "astro-expressive-code";
@@ -108,18 +109,22 @@ export default defineConfig({
     chunks: sitemapChunks,
   })],
   markdown: {
-    remarkPlugins: [
-      remarkDirective,
-      remarkGithubAdmonitionsToDirectives,
-      remarkMath,
-      remarkDocsContent,
-      remarkDirectiveRehype,
-    ],
-    rehypePlugins: [
-      [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
-      rehypeKatex,
-      rehypeMarkdownPresentation,
-    ],
+    // Astro 7's default Markdown processor (Sätteri) does not run remark/rehype
+    // plugins; the unified processor does.
+    processor: unified({
+      remarkPlugins: [
+        remarkDirective,
+        remarkGithubAdmonitionsToDirectives,
+        remarkMath,
+        remarkDocsContent,
+        remarkDirectiveRehype,
+      ],
+      rehypePlugins: [
+        [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
+        rehypeKatex,
+        rehypeMarkdownPresentation,
+      ],
+    }),
   },
   vite: {
     plugins: [tailwindcss()],

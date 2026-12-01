@@ -1115,12 +1115,19 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
      - lockfile에 없던 `node_modules`의 pagefind가 정리되었다
      - 확인: `pnpm verify`(7개), `check`(0 errors), `check:cf-pages-limits` PASS, 브라우저(문서 탭, Lit.shader: 콘솔 오류는 로컬에 없는 `/api/site-counter`뿐)
      - 진행 상태 기록: acff6162
-  4. [x] lucide 0.575→1.84 — 이 커밋
+  4. [x] lucide 0.575→1.84 — 04d214b0
      - 가져오기 방식(`import { X } from "lucide"`, `IconNode` 배열)은 그대로다. 쓰는 아이콘 35개 중 둘이 1.x에서 다른 이름의 별칭이 되어 본래 이름으로 바꿨다: `MoreVertical`→`EllipsisVertical`(작업공간 메뉴), `Trash2`→`Trash`(그래프 노드 삭제. 1.x의 `Trash`가 예전 `Trash2`처럼 세로선 두 개가 있는 모양이다)
      - 1.85.0이 아니라 1.84.0: 1.85.0은 하루 전(2026-12-01)에 나와 pnpm 11의 최소 출시 기간에 걸리고, 그대로 받으면 `pnpm-workspace.yaml`에 `minimumReleaseAgeExclude`가 붙는다. 예외를 남기지 않으려고 기간을 넘긴 1.84.0을 썼다
      - 확인: `tsc --noEmit`, `pnpm verify`(7개), `check:cf-pages-limits` PASS, 브라우저(Lit.shader 툴바·메뉴 아이콘, 그래프 노드 삭제 아이콘 99개: 빈 SVG 없음, 실패한 요청은 `/api/site-counter`뿐)
-  - 남은 것(2026-12-02, 5시간 사용량 82%에서 작은 단계 4만 했다): 2 Astro 7(+ mdx 8), 3 markdown 플러그인, 5 Monaco, 6 TypeScript 7 판단.
-  - 2단계 사전 조사(2026-12-02, npm 메타데이터): astro 7.4.13은 Node >=22.23.4를 요구한다. `.nvmrc`(22.12.0)를 함께 올린다(Cloudflare Pages 빌드는 `.nvmrc`를 읽지만 대시보드에 `NODE_VERSION` 환경 변수가 있으면 그것이 이긴다: 사용자 확인). @astrojs/mdx 8.1.6은 astro ^7.2.10이 peer라 함께 올린다. Vite 8은 astro가 가져오고 @tailwindcss/vite 4.3.5·astro-expressive-code 0.44.4는 이미 Vite 8·Astro 7을 받는다. @astrojs/check 0.9.12는 TypeScript 5·6만 받으므로 TS는 5로 둔다. 콘텐츠 컬렉션은 이미 loader(`glob`) 방식이다. 올려 봐야 아는 것: `src/content.config.ts`의 `astro:content` `z`(Zod 4), markdown 플러그인이 Astro 7 markdown 처리와 맞는지(맞지 않으면 3단계를 함께 한다) 7(@types/node)은 1에서 끝났다. 설치는 `npx pnpm@11.7.0 add ...`로 한다
+  2. [x] Astro 5.18→7.4.13, @astrojs/mdx 4.3→8.1.6 — 이 커밋
+     - `.nvmrc` 22.12.0→22.23.5(astro 7은 Node >=22.23.4. Cloudflare Pages 대시보드에 `NODE_VERSION` 환경 변수가 있으면 그것이 `.nvmrc`보다 이긴다: 사용자 확인)
+     - Astro 7의 기본 Markdown 처리기는 Sätteri이고 remark·rehype 플러그인을 돌리지 않는다. `@astrojs/markdown-remark` 7.3.10을 설치하고 `markdown.processor: unified({ remarkPlugins, rehypePlugins })`로 옮겼다(`markdown.remarkPlugins`·`rehypePlugins`는 deprecated). 우리 플러그인(remark-docs-content, rehype-markdown-presentation 등)을 그대로 쓰려면 unified가 맞다
+     - `src/content.config.ts`: `z`를 `astro:content` 대신 `astro/zod`에서 가져온다(`astro:content`의 `z`는 Astro 8에서 빠진다)
+     - Markdown 결과 비교: 같은 소스로 Astro 5와 7에서 `dist/ide-help-docs/*.json`(Markdown을 거치는 것은 도움말 문서뿐)을 만들어 비교했다. 다른 것은 표 안 줄바꿈 위치뿐이고(문서마다 글자 수가 같다) 화면에는 차이가 없다
+     - Vite 8(rolldown)의 빌드 경고 두 개(큰 청크, file-view.ts 동적 가져오기)는 Astro 5 빌드에도 있던 것이다
+     - 확인: `pnpm verify`(7개, `check` 0 errors·0 warnings), `check:cf-pages-limits` PASS, 브라우저(Lit.shader, 도움말 JSON 200·표 7개, 실패한 요청은 `/api/site-counter`뿐)
+  - 남은 것(2026-12-02, 5시간 사용량 92%에서 멈춤): 3 markdown 플러그인, 5 Monaco, 6 TypeScript 7 판단.
+  - 3단계 전에 판단할 것(2026-12-02 조사): `mermaid`·`gray-matter`는 어디서도 가져오지 않는다(mermaid는 rehype-markdown-presentation이 ```mermaid 블록을 `div.mermaid`로 바꾸기만 하고 그리는 코드가 없다). 도움말 문서에 수식·코드 블록이 하나도 없어 remark-math·rehype-katex·katex(CSS를 사이트 전체 CSS에 넣는다)와 astro-expressive-code도 지금은 결과에 쓰이지 않는다. 올리기보다 빼는 것이 나을 수 있다(사용자 결정)
 
 #### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
 - 결정(사용자, 2026-12-01)
@@ -1312,7 +1319,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 1단계(마이너·패치)와 4단계(lucide 1.x)를 했고 다음은 2단계 Astro 7이다(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 1·2(Astro 7)·4단계를 했고 다음은 3단계 markdown 플러그인이다(쓰지 않는 의존성을 뺄지 먼저 판단)(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
