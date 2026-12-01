@@ -867,7 +867,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 | 8 | R8 Documents 탭 재디자인과 문서 재작성 | 사용자 요청(2026-11-27). 문서가 지금 화면(R4~R7, R6 패널)과 맞지 않다 | 큼 |
 | 9 | R9 지원 언어 10개로 확장과 i18n 검수 | 사용자 요청(2026-11-27). R8 문서를 다시 쓴 뒤에 번역한다 | 매우 큼 |
 | 10 | R10 의존성 업데이트(Astro 5→7 등) | 사용자 요청(2026-11-27). 메이저 업데이트가 여럿 밀렸다. R9 전에 해 두면 번역 작업을 새 버전 위에서 한다 | 큼 |
-| 11 | R11 전처리 프리셋 점검과 추가(Deferred+, 모바일, iOS 등) | 사용자 요청(2026-11-27). 프리셋 값이 실제 URP 설정과 맞는지 확인한 적이 없다 | 중간~큼 |
+| 11 | R11 렌더링 환경 설정(플랫폼·URP 에셋·엔진 설정)과 프리셋 점검. 먼저 Unity 주입 define 재검토 | 사용자 요청(2026-11-27, 설계 변경 2026-12-01). 프리셋 값이 실제 URP 설정과 맞는지, 주입 define이 다 모였는지 확인한 적이 없다 | 큼 |
 | — | D1 브라우저 자동화 | 사람 결정 필요(Playwright 의존성) | — |
 | 보류 | 완전한 ShaderLab 파서(Properties, Tags, render state) | Phase 2에서 남긴 항목. 지금 기능(패스·키워드 분석)에는 필요 없다. 필요해지면 한다 | — |
 
@@ -1109,21 +1109,54 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   7. @types/node는 실제 Node(.nvmrc)와 같은 메이저로 맞춘다(26으로 올리지 않는다)
 - 끝: `pnpm verify` 전 단계 통과, 배포본 크기·파일 수 한도 안
 
-#### R11. 전처리 매크로 프리셋 점검과 추가 (사용자 요청, 2026-11-27 — 계획만, 아직 시작 전)
-- 지금: `highlight-macro-controls.ts` `HIGHLIGHT_MACRO_PRESETS` 13개(None, Lit, ComplexLit, Terrain Lit, Lit+Lightmaps, Lit+Forward+, Lit+Deferred Decals, Lit+Reflection Probes, Lit+DOTS, Lit+Motion Vectors, Lit+Probe L1/L2). `check:keywords`는 대상 Pass가 키워드를 선언하는지, 키워드 그룹당 하나인지만 본다. URP가 실제로 그 설정에서 키워드를 켜는지는 확인하지 않았다
-- 1. 점검: 프리셋의 키워드마다 URP 런타임(C#, `Packages/com.unity.render-pipelines.universal/Runtime`: `ShaderKeywordStrings`, `ForwardLights`, `MainLightShadowCasterPass`, `AdditionalLightsShadowCasterPass`, `DeferredLights`, `UniversalRenderer` 등)에서 켜는 조건을 찾아 표로 남긴다(`docs/reviews/keyword-presets-<날짜>.md`: 프리셋, 키워드, 켜는 조건, 판정). 이미 의심스러운 것
+#### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 계획만, 아직 시작 전)
+- 결정(사용자, 2026-12-01)
+  - 플랫폼 선택과 품질 프리셋을 따로 둔다. "iOS 모바일"은 플랫폼 Metal + 모바일 품질 프리셋의 조합이다
+  - 키워드를 직접 고르는 대신, Unity의 URP Asset 인스펙터처럼 **설정을 만지면 그 설정이 켜는 키워드·define이 바뀌는** 방식으로 바꾼다
+  - Unity 엔진 설정(Player·Graphics·Quality·XR)도 같은 방식으로 조절한다
+  - 순서: **0(주입 define 재검토)을 먼저 한다**. 설정이 바꾸는 define이 정확하려면 Unity가 넣는 define부터 맞아야 한다
+- 지금
+  - 키워드 프리셋: `highlight-macro-controls.ts` `HIGHLIGHT_MACRO_PRESETS` 13개(None, Lit, ComplexLit, Terrain Lit, Lit+Lightmaps, Lit+Forward+, Lit+Deferred Decals, Lit+Reflection Probes, Lit+DOTS, Lit+Motion Vectors, Lit+Probe L1/L2). `check:keywords`는 대상 Pass가 키워드를 선언하는지, 그룹당 하나인지만 본다. URP가 그 설정에서 실제로 켜는지는 확인한 적이 없다
+  - Unity가 넣는 define: `src/analysis-core/unit/unity-pass-unit.ts`
+    - `UNITY_PLATFORM_DEFINES`: 플랫폼이 `d3d`·`gles3` 두 개뿐이다(Vulkan·Metal·WebGPU 없음). 값은 손으로 적은 "URP/Core 소스가 쓰는 일부"다
+    - `UNITY_STAGE_DEFINES`: `SHADER_STAGE_VERTEX`·`SHADER_STAGE_FRAGMENT`만 있다(compute·geometry·hull·domain·raytracing 없음)
+    - `UNITY_SETTING_DEFINES`: 설정·기기 define 17개(색 공간, 노멀맵 인코딩, 라이트맵 인코딩, 정밀도 모델, wave 등). 프로필 키워드로 켜면 1로 정의된다
+    - `SHADER_TARGET`은 `#pragma target`에서, `<KEYWORD>_KEYWORD_DECLARED`와 dynamic_branch 상수는 선언에서 만든다(2026-11 PreprocessVariant 출력으로 확인)
+  - 키워드 목록에서 빼는 이름: `highlight-macro-controls.ts` `LEGACY_NON_KEYWORD_MACROS`. 플랫폼 define(`SHADER_API_*`, `UNITY_REVERSED_Z` …)과 진짜 키워드(`PROCEDURAL_INSTANCING_ON`, `_DECAL_NORMAL_BLEND_*`, `_DECAL_LAYERS`)가 섞여 있다
+- 0. 선행: Unity가 주입하는 define 재검토 (사용자 요청, 2026-12-01)
+  1. 사용 목록 뽑기(스크립트): URP·URP Config·Core·Built-in 소스에서 `#if`·`#ifdef`·`#ifndef`·`#elif`·`defined()`가 검사하는 이름 중, 어디서도 `#define`되지 않고 어떤 `#pragma multi_compile*`·`shader_feature*`·`dynamic_branch*`로도 선언되지 않는 이름. 이것이 "밖에서 들어와야 하는" 후보다. 이름마다 쓰는 파일 수와 대표 위치를 함께 적는다
+  2. 분류: 플랫폼(`SHADER_API_*`, `UNITY_REVERSED_Z`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_NEAR_CLIP_VALUE` …), 단계(`SHADER_STAGE_*`), 컴파일러(`UNITY_COMPILER_*`, `SHADER_TARGET`, `UNITY_VERSION`, `SHADER_AVAILABLE_*`), 설정(`BuiltinShaderDefine` 열거형: `UNITY_NO_DXT5nm`, `UNITY_COLORSPACE_GAMMA`, `UNITY_LIGHTMAP_*_ENCODING` …), 기기 기능(`UNITY_DEVICE_SUPPORTS_*`, wave, `UNITY_FRAMEBUFFER_FETCH_AVAILABLE` …), 엔진 지시문이 펼치는 키워드(`multi_compile_instancing`, `multi_compile_fog` 같은 단축 지시문, `STEREO_*` 같은 XR 키워드), 그 밖(Shader Graph 생성 코드용, 죽은 분기, 오타)
+  3. 실측: `tools/oracle/unity-project`(Unity 6000.6.8f1 배치 모드)에서 후보 이름마다 `#if defined(X)` 표지와 값을 내보내는 탐침 셰이더를 만들고, `ShaderData.Pass.PreprocessVariant`를 플랫폼(D3D11, Vulkan, Metal, GLES3, WebGPU)·단계별로 돌려 실제로 정의되는 이름과 값을 뽑는다. 설정 define은 Player·Graphics 설정을 바꿔 가며 같은 방식으로 본다. 단축 지시문은 실제로 어떤 키워드로 펼쳐지는지 본다
+  4. 표로 남긴다: `docs/reviews/unity-injected-defines-<날짜>.md`(이름, 분류, 플랫폼별 값, 출처, 지금 코어에 있는지, 판정)
+  5. 고친다: `UNITY_PLATFORM_DEFINES`를 실측값으로 채우고 플랫폼을 늘린다. `LEGACY_NON_KEYWORD_MACROS`에서 define과 키워드를 가른다. 빠진 단계·설정 define을 넣는다. 실측 출력은 fixture로 두고 검사(`check:keywords` 확장 또는 새 검사)가 다시 어긋나지 않게 지킨다
+- 1. 설정 모델(URP Asset 인스펙터 방식)
+  - 설정 → 키워드의 근거는 URP 소스에서 찾는다. 이 저장소에 있다(`PackageLoader/Packages/com.unity.render-pipelines.universal`)
+    - `Editor/ShaderBuildPreprocessor.cs`: 에셋·렌더러 설정 → `ShaderFeatures` 플래그
+    - `Editor/ShaderScriptableStripper.cs`: 플래그 → 빌드에 남는 키워드
+    - `Runtime/`(`ForwardLights`, `MainLightShadowCasterPass`, `AdditionalLightsShadowCasterPass`, `DeferredLights`, `LightCookieManager`, `ScreenSpaceAmbientOcclusionPass`, Decal 패스 …): 런타임에 켜는 조건
+  - 설정 항목마다 켜는 키워드를 근거(파일:줄)와 함께 표로 만든다(`docs/reviews/urp-settings-keywords-<날짜>.md`)
+  - 묶음(인스펙터 순서를 따른다)
+    - Rendering: 렌더링 경로(Forward, Forward+, Deferred, Deferred+), Depth priming, Native RenderPass
+    - Lighting: 주광(per-pixel), 추가광(끔·정점·픽셀), 라이트 쿠키, 라이트 레이어, 반사 프로브(블렌딩, 박스 투영, atlas), Probe Volume(L1·L2)
+    - Shadows: 주광·추가광 그림자, 캐스케이드 수, 소프트 그림자 품질
+    - Renderer Features: SSAO, Decal(DBuffer·Screen Space, 노멀 블렌드), Screen Space Shadows
+    - Post-processing: 후처리·최종 블릿·HDR 출력 관련 키워드(지금 "포스트 프로세싱" 섹션의 것)
+  - 엔진 설정: Player(색 공간, Graphics API → 플랫폼과 연결), Graphics(라이트맵 인코딩, 노멀맵 인코딩, 셰이더 정밀도 모델), XR(Single Pass Instanced)
+  - 플랫폼: D3D11/12, Vulkan, Metal(iOS·macOS), GLES3, WebGPU. 고르면 0에서 실측한 define 묶음이 들어간다
+  - 머티리얼 키워드(`_NORMALMAP`, `_EMISSION` …)는 셰이더마다 다르므로 설정 모델 밖에 두고, 지금처럼 개별로 켠다
+- 2. 화면
+  - 분석기 도구에 "렌더링 환경" 영역: 인스펙터처럼 접는 섹션과 토글·드롭다운. 맨 위에 플랫폼과 품질 프리셋
+  - 품질 프리셋은 설정 값 묶음이다. 기준은 Unity URP 템플릿 에셋(`PackageLoader/Assets/Settings/PC_RPAsset.asset`·`Mobile_RPAsset.asset`, 렌더러는 `PC_Renderer`·`Mobile_Renderer`). 값을 하나 바꾸면 이름이 Custom이 된다
+  - 개별 키워드 탭은 고급으로 남긴다. 설정이 정한 값 위에 덮어쓰며, 덮어쓴 키워드는 표시한다
+  - 현재 셰이더 컨텍스트 목록에는 어느 설정이 그 키워드를 켰는지 보인다
+- 3. 기존 프리셋 점검: 새 모델로 옮기면서 판정한다. 이미 의심스러운 것
   - Lit+Reflection Probes의 `_REFLECTION_PROBE_ATLAS`: Forward+(cluster) 전용인지
-  - Lit+Forward+에 `_LIGHT_LAYERS`·`_LIGHT_COOKIES`·`_SCREEN_SPACE_OCCLUSION`를 함께 켜는 것이 "기본 Forward+"로 맞는지, 옵션 기능은 따로 떼야 하는지
-  - Lit 기본에 `INSTANCING_ON`(머티리얼 체크박스)과 추가광 그림자가 들어가는 것이 "기본"으로 맞는지
+  - Lit+Forward+에 `_LIGHT_LAYERS`·`_LIGHT_COOKIES`·`_SCREEN_SPACE_OCCLUSION`을 함께 켜는 것이 기본 Forward+로 맞는지
+  - Lit 기본에 `INSTANCING_ON`(머티리얼 체크박스)과 추가광 그림자가 들어가는 것이 기본으로 맞는지
   - Deferred Decals: 디퍼드에서 DBuffer와 `_DBUFFER_MRT3` 조합, `_GBUFFER_NORMALS_OCT`(Accurate G-buffer normals 옵션)
-- 2. 추가 후보(대상 Pass를 정하고 같은 방식으로 검사)
-  - Deferred(기본 GBuffer), Deferred+(Unity 6.1+, GBuffer + `_CLUSTER_LIGHT_LOOP`), Deferred + Native RenderPass(`_RENDER_PASS_ENABLED`, 타일 기반 모바일 GPU)
-  - 모바일 품질: 캐스케이드 없는 주광 그림자(`_MAIN_LIGHT_SHADOWS`), `_SHADOWS_SOFT_LOW`, 정점 추가광(`_ADDITIONAL_LIGHTS_VERTEX`) 또는 그림자 없는 픽셀 추가광, SSAO 없음. 기준은 URP 템플릿의 Mobile 품질 에셋 설정(출처를 확인해 적는다). Simple Lit 모바일 프리셋도 함께
-  - XR Single Pass Instanced(`STEREO_INSTANCING_ON` 등, 선언 여부 확인)
-  - Unlit·SimpleLit·BakedLit 기본 프리셋(주요 셰이더 중 프리셋이 없는 것)
-- 3. 결정 필요(사용자): iOS·Android 같은 플랫폼 설정은 키워드가 아니라 플랫폼 define(`SHADER_API_METAL`, `SHADER_API_VULKAN`, `SHADER_API_GLES3`, `SHADER_API_MOBILE`, `UNITY_REVERSED_Z`, `UNITY_UV_STARTS_AT_TOP` 등)이다. 지금은 키워드 목록에서 뺐다(`LEGACY_NON_KEYWORD_MACROS`). 제안: 프리셋과 따로 "플랫폼" 선택(D3D11/12, Vulkan, Metal(iOS·macOS), GLES3, WebGPU)을 두고 분석 코어 프로파일의 플랫폼 define으로 넘긴다. "iOS 모바일"은 플랫폼 Metal + 모바일 품질 프리셋의 조합으로 보인다
-- 4. 구현: 프리셋 정의, i18n 이름·설명(ko·en, 나머지는 R9), `check:keywords` 통과, 도움말 문서(analyzer-keywords)의 프리셋 표 갱신
-- 5. 확인: 각 프리셋을 LitForwardPass.hlsl·Lit.shader에서 골라 흐려지는 `#if` 구간이 설정과 맞는지 브라우저로 본다
+- 4. 추가 후보(품질 프리셋이나 설정 조합으로): Deferred, Deferred+(GBuffer + `_CLUSTER_LIGHT_LOOP`), Deferred + Native RenderPass(`_RENDER_PASS_ENABLED`), 모바일 품질(Mobile_RPAsset 기준), XR Single Pass Instanced, Unlit·SimpleLit·BakedLit 기본
+- 5. 구현: 설정 정의(설정 → 키워드·define 표를 데이터로), i18n(ko·en, 나머지는 R9), 검사 통과, 도움말(analyzer-keywords) 갱신
+- 6. 확인: 플랫폼·프리셋·설정을 바꿔 LitForwardPass.hlsl·Lit.shader에서 흐려지는 `#if` 구간이 Unity 실측(0의 oracle)과 맞는지 본다
 
 #### 사람 작업
 - `src/data/symbol-descriptions.json`에 핵심 심볼 설명 쓰기(1~3문장, 검수한 글만)
@@ -1147,7 +1180,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)·R11(프리셋)은 계획만 있다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)·R11(렌더링 환경 설정, 먼저 주입 define 재검토)은 계획만 있다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
