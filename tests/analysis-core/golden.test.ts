@@ -1,6 +1,6 @@
 // Golden cases for go-to-definition / hover / variant behaviour (plan §6.1).
 // All cases are real assertions now; the "other variant" notice is covered
-// in services.test.ts. Line numbers refer to Unity 6000.6.8f1 / URP·Core 17.6.0.
+// in services.test.ts. Line numbers refer to Unity 6000.6.11f1 / URP·Core 17.6.0.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

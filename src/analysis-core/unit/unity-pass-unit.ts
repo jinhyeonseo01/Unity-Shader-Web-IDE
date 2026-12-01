@@ -91,7 +91,7 @@ export type UnityStage = "vertex" | "fragment" | "hull" | "domain" | "geometry";
 // The analyzed package sources come from this editor (Packages/UNITY_PACKAGE_SOURCE.json,
 // `pnpm check:unity-defines` keeps them in step). UNITY_VERSION layout measured:
 // 6000.6.11 -> 60060011, i.e. (major + minor) * 10000 + patch.
-export const UNITY_SOURCE_EDITOR_VERSION = "6000.6.8f1";
+export const UNITY_SOURCE_EDITOR_VERSION = "6000.6.11f1";
 export function unityVersionDefine(editorVersion: string): string {
   const m = /^(\d+)\.(\d+)\.(\d+)/.exec(editorVersion);
   return m ? String((Number(m[1]) + Number(m[2])) * 10000 + Number(m[3])) : "0";

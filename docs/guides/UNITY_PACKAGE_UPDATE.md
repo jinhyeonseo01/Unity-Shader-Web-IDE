@@ -1,8 +1,8 @@
 ---
 title: Unity 셰이더 패키지 갱신 절차
 status: active
-updated: 2026-11-21
-current: Unity 6000.6.8f1 / URP·Core 17.6.0
+updated: 2026-12-02
+current: Unity 6000.6.11f1 / URP·Core 17.6.0
 ---
 
 # Unity 셰이더 패키지 갱신 절차
@@ -107,3 +107,4 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 |---|---|---|---|---|
 | 2026-11-21 | 6000.6.8f1 | 17.6.0 / 17.6.0 | 294 (`.hlsl` 218, `.shader` 75, `.compute` 2) | 17.5.0에서 갱신. 추가 파일: URP 10개, Core 3개, 삭제 없음. C# 런타임·에디터·테스트·샘플과 `.meta`는 저장소에서 제거 |
 | 2026-11-25 | 6000.6.8f1 | 17.6.0 / 17.6.0 | + `<BUILTIN>` 57 (`.cginc` 56, `.hlsl` 1) | 에디터 내장 CGIncludes를 연결 전용으로 추가. 패키지 내용 변화 없음 |
+| 2026-12-02 | 6000.6.11f1 | 17.6.0 / 17.6.0 | 295 (ShaderLibrary·Shaders 기준), Core 파일 235 | 같은 패키지 버전, 내용 변경 8개: Core `ProbeVolume.hlsl`(include 한 줄, `GetIndexData`), `PathTracing.hlsl`·`TraceRayPathTracing.hlsl`·`ProbeOcclusionLightIndexMapping.compute`, URP `Clustering.hlsl`(식 두 줄), `SpeedTree7Billboard.shader`·`TerrainDetailLit.shader`·`WavingGrassBillboard.shader`(GBuffer 패스에 `RenderingLayers.hlsl`·`GBufferOutputFormat.hlsl` include). 추가: Core `Runtime/Upscaling/AlphaUpscale.compute`. 0단계 oracle(`OracleExport`)도 같은 에디터로 다시 뽑았다 |

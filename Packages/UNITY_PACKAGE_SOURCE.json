@@ -1,6 +1,6 @@
 {
-  "syncedAt": "2026-11-24T17:47:42.000Z",
-  "editorVersion": "6000.6.8f1",
+  "syncedAt": "2026-12-01T18:11:38.923Z",
+  "editorVersion": "6000.6.11f1",
   "source": "Editor/Data/Resources/PackageManager/BuiltInPackages",
   "syncEntries": [
     "ShaderLibrary",
@@ -17,11 +17,11 @@
       "version": "17.6.0",
       "unity": null,
       "unityRelease": null,
-      "sha1": "74b1c5924895e12d7ffd090e906f0a468744fd4b",
-      "fileCount": 234,
+      "sha1": "8e1845564a470c27b472a5dc77295349573ccd5f",
+      "fileCount": 235,
       "filesByExtension": {
         ".asmdef": 1,
-        ".compute": 42,
+        ".compute": 43,
         ".cs": 1,
         ".hlsl": 171,
         ".json": 1,
@@ -34,7 +34,7 @@
       "version": "17.6.0",
       "unity": null,
       "unityRelease": null,
-      "sha1": "66a8e36658dac47d58ec71201e7935dd8c947aba",
+      "sha1": "dd3d9560a6c579cc65c62574da2241c166f18ea2",
       "fileCount": 256,
       "filesByExtension": {
         ".asmdef": 2,
