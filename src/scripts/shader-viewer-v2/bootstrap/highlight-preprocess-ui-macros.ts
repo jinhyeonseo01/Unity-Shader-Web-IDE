@@ -6,6 +6,7 @@ import {
   type HighlightMacroPresetId,
 } from "../highlight-macro-controls";
 import { syncHighlightMacroPresetId } from "./highlight-macro-state";
+import type { KeywordContextGroup } from "./index-v5-bridge";
 import type { RuntimeState } from "./runtime-state";
 import type {
   HighlightPreprocessUiCallbacks,
@@ -116,6 +117,125 @@ function createHighlightSettingsSwitch(
   return button;
 }
 
+type HighlightSectionId = typeof HIGHLIGHT_MACRO_SECTION_ORDER[number];
+
+// Sections fold (R6 step 2, 2026-12-01): "current context" starts open, the
+// others closed. What the user opens or closes lasts for the page; a search
+// opens every section with a match.
+const sectionOpenOverride = new Map<HighlightSectionId, boolean>();
+
+function createMacroSection(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  sectionId: HighlightSectionId,
+  count: number,
+  forceOpen: boolean,
+): { sectionEl: HTMLDetailsElement; bodyEl: HTMLElement } {
+  const sectionEl = document.createElement("details");
+  sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
+  sectionEl.dataset.sectionId = sectionId;
+  sectionEl.open = forceOpen || (sectionOpenOverride.get(sectionId) ?? sectionId === "current-context");
+  sectionEl.addEventListener("toggle", () => {
+    if (!forceOpen) sectionOpenOverride.set(sectionId, sectionEl.open);
+  });
+
+  const summaryEl = document.createElement("summary");
+  summaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-head";
+  const titleEl = document.createElement("span");
+  titleEl.className = "shader-viewer-v2-highlight-settings-macro-group-title";
+  titleEl.textContent = text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID[sectionId]);
+  const countEl = document.createElement("span");
+  countEl.className = "shader-viewer-v2-highlight-settings-macro-group-count";
+  countEl.textContent = String(count);
+  summaryEl.appendChild(titleEl);
+  summaryEl.appendChild(countEl);
+  sectionEl.appendChild(summaryEl);
+
+  const bodyEl = document.createElement("div");
+  bodyEl.className = "shader-viewer-v2-highlight-settings-macro-group-body";
+  const descriptionEl = document.createElement("p");
+  descriptionEl.className = "shader-viewer-v2-highlight-settings-macro-group-description";
+  descriptionEl.textContent = text(state, HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID[sectionId]);
+  bodyEl.appendChild(descriptionEl);
+  sectionEl.appendChild(bodyEl);
+  return { sectionEl, bodyEl };
+}
+
+// One row per keyword declaration of the current passes: a switch for
+// `_ X` (or a single keyword), a choice for two or more keywords. The form
+// itself allows one option per group.
+function createKeywordGroupRow(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  callbacks: HighlightPreprocessUiCallbacks,
+  group: KeywordContextGroup,
+): HTMLElement {
+  const keywords = group.options.filter((option) => option !== "_");
+  const location = text(state, "layout.highlightSettings.group.declaredAt", {
+    location: `${group.fileId.split("/").pop() ?? group.fileId}:${group.line}`,
+  });
+  const selected = keywords.find((keyword) => state.highlightEnabledMacros.has(keyword)) ?? "";
+  const rowEl = document.createElement("div");
+  rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
+  rowEl.classList.toggle("is-on", Boolean(selected));
+
+  if (keywords.length === 1) {
+    const keyword = keywords[0];
+    const copyEl = document.createElement("div");
+    copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+    const titleEl = document.createElement("p");
+    titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+    titleEl.textContent = keyword;
+    copyEl.appendChild(titleEl);
+    const toggleEl = createHighlightSettingsSwitch(
+      state,
+      text,
+      Boolean(selected),
+      state.highlightAnalysisBusy,
+      text(state, "layout.highlightSettings.macros.toggle.aria", { macro: keyword }),
+      () => callbacks.onSelectKeywordGroupOption(group.options, selected ? "_" : keyword),
+    );
+    rowEl.title = `${keyword}\n${group.directive}\n${location}`;
+    rowEl.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("button")) return;
+      toggleEl.click();
+    });
+    rowEl.appendChild(copyEl);
+    rowEl.appendChild(toggleEl);
+    return rowEl;
+  }
+
+  rowEl.classList.add("shader-viewer-v2-highlight-settings-macro-row--group");
+  rowEl.title = `${group.directive}\n${location}`;
+  const directiveEl = document.createElement("p");
+  directiveEl.className = "shader-viewer-v2-highlight-settings-group-directive";
+  directiveEl.textContent = group.directive;
+  const selectEl = document.createElement("select");
+  selectEl.className = "shader-viewer-v2-mode-select shader-viewer-v2-highlight-settings-group-select";
+  selectEl.disabled = state.highlightAnalysisBusy;
+  selectEl.setAttribute("aria-label", text(state, "layout.highlightSettings.group.select.aria", { directive: group.directive }));
+  // "_" is Unity's "no keyword"; a group without it still lets the analysis
+  // run with none of its keywords.
+  const offEl = document.createElement("option");
+  offEl.value = "_";
+  offEl.textContent = text(state, group.options.includes("_") ? "layout.highlightSettings.group.off" : "layout.highlightSettings.group.none");
+  selectEl.appendChild(offEl);
+  for (const keyword of keywords) {
+    const optionEl = document.createElement("option");
+    optionEl.value = keyword;
+    optionEl.textContent = keyword;
+    selectEl.appendChild(optionEl);
+  }
+  selectEl.value = selected || "_";
+  selectEl.addEventListener("click", (event) => event.stopPropagation());
+  selectEl.addEventListener("change", () => {
+    void callbacks.onSelectKeywordGroupOption(group.options, selectEl.value);
+  });
+  rowEl.appendChild(directiveEl);
+  rowEl.appendChild(selectEl);
+  return rowEl;
+}
+
 function getHighlightPresetLabel(
   state: RuntimeState,
   text: HighlightTextFn,
@@ -138,20 +258,7 @@ function renderSavedCustomHighlightMacroSection(
 
   container.replaceChildren();
 
-  const sectionEl = document.createElement("section");
-  sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
-
-  const headEl = document.createElement("div");
-  headEl.className = "shader-viewer-v2-highlight-settings-macro-group-head";
-  const titleEl = document.createElement("p");
-  titleEl.className = "shader-viewer-v2-highlight-settings-macro-group-title";
-  titleEl.textContent = text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID["saved-custom"]);
-  const descriptionEl = document.createElement("p");
-  descriptionEl.className = "shader-viewer-v2-highlight-settings-macro-group-description";
-  descriptionEl.textContent = text(state, HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID["saved-custom"]);
-  headEl.appendChild(titleEl);
-  headEl.appendChild(descriptionEl);
-  sectionEl.appendChild(headEl);
+  const { sectionEl: outerEl, bodyEl: sectionEl } = createMacroSection(state, text, "saved-custom", savedCustomMacros.length, false);
 
   const controlsEl = document.createElement("div");
   controlsEl.className = "shader-viewer-v2-highlight-settings-controls";
@@ -204,7 +311,7 @@ function renderSavedCustomHighlightMacroSection(
     emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
     emptyEl.textContent = text(state, HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID["saved-custom"]);
     sectionEl.appendChild(emptyEl);
-    container.appendChild(sectionEl);
+    container.appendChild(outerEl);
     return;
   }
 
@@ -255,7 +362,7 @@ function renderSavedCustomHighlightMacroSection(
     listEl.appendChild(rowEl);
   }
   sectionEl.appendChild(listEl);
-  container.appendChild(sectionEl);
+  container.appendChild(outerEl);
 }
 
 export function renderHighlightMacroControls(
@@ -307,56 +414,41 @@ export function renderHighlightMacroControls(
     if (sectionId === "saved-custom") {
       continue;
     }
-    let macroNames: string[] = [];
+    const matches = (name: string) => !hasActiveFilter || name.toLowerCase().includes(normalizedFilter);
+
     if (sectionId === "current-context") {
-      // Every keyword the current passes declare, listed ones included (2026-11-27).
-      macroNames = normalizeMacroTokenList(state.highlightContextMacros);
-    } else {
-      macroNames = [...(HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => group.groupId === sectionId)?.macroNames || [])];
-    }
-    const filteredMacroNames = hasActiveFilter
-      ? macroNames.filter((macroName) => macroName.toLowerCase().includes(normalizedFilter))
-      : macroNames;
-
-    const sectionEl = document.createElement("section");
-    sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
-
-    const headEl = document.createElement("div");
-    headEl.className = "shader-viewer-v2-highlight-settings-macro-group-head";
-    const titleEl = document.createElement("p");
-    titleEl.className = "shader-viewer-v2-highlight-settings-macro-group-title";
-    titleEl.textContent = text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID[sectionId]);
-    const descriptionEl = document.createElement("p");
-    descriptionEl.className = "shader-viewer-v2-highlight-settings-macro-group-description";
-    descriptionEl.textContent = text(state, HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID[sectionId]);
-    headEl.appendChild(titleEl);
-    headEl.appendChild(descriptionEl);
-    sectionEl.appendChild(headEl);
-
-    if (sectionId === "current-context" && state.highlightContextSourceFileIds.length > 0) {
-      const sourceSummaryEl = document.createElement("p");
-      sourceSummaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-meta";
-      sourceSummaryEl.textContent = text(state, "layout.highlightSettings.sections.currentContext.sources", {
-        count: state.highlightContextSourceFileIds.length,
-        files: state.highlightContextSourceFileIds.join(", "),
-      });
-      sectionEl.appendChild(sourceSummaryEl);
-    }
-
-    if (filteredMacroNames.length === 0) {
-      if (hasActiveFilter) {
-        continue;
+      const groups = state.highlightContextGroups.filter((group) => group.options.some((option) => option !== "_" && matches(option)));
+      if (hasActiveFilter && groups.length === 0) continue;
+      const { sectionEl, bodyEl } = createMacroSection(state, text, sectionId, groups.length, hasActiveFilter);
+      if (state.highlightContextSourceFileIds.length > 0) {
+        const sourceSummaryEl = document.createElement("p");
+        sourceSummaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-meta";
+        sourceSummaryEl.textContent = text(state, "layout.highlightSettings.sections.currentContext.sources", {
+          count: state.highlightContextSourceFileIds.length,
+          files: state.highlightContextSourceFileIds.join(", "),
+        });
+        bodyEl.appendChild(sourceSummaryEl);
       }
-      if (sectionId === "current-context") {
+      if (groups.length === 0) {
         const emptyEl = document.createElement("p");
         emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
         emptyEl.textContent = text(state, HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID[sectionId]);
-        sectionEl.appendChild(emptyEl);
+        bodyEl.appendChild(emptyEl);
+      } else {
+        const listEl = document.createElement("div");
+        listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
+        for (const group of groups) listEl.appendChild(createKeywordGroupRow(state, text, callbacks, group));
+        bodyEl.appendChild(listEl);
       }
       sectionsEl.appendChild(sectionEl);
       renderedSectionCount += 1;
       continue;
     }
+
+    const macroNames = [...(HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => group.groupId === sectionId)?.macroNames || [])];
+    const filteredMacroNames = macroNames.filter(matches);
+    if (filteredMacroNames.length === 0) continue;
+    const { sectionEl, bodyEl } = createMacroSection(state, text, sectionId, filteredMacroNames.length, hasActiveFilter);
 
     const listEl = document.createElement("div");
     listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
@@ -370,17 +462,7 @@ export function renderHighlightMacroControls(
       const rowTitleEl = document.createElement("p");
       rowTitleEl.className = "shader-viewer-v2-highlight-settings-row-title";
       rowTitleEl.textContent = macroName;
-      const rowDescriptionEl = document.createElement("p");
-      rowDescriptionEl.className = "shader-viewer-v2-highlight-settings-row-description";
-      // A context keyword that is also in a list below says which one.
-      const listedIn = sectionId === "current-context"
-        ? HIGHLIGHT_BUILTIN_MACRO_GROUPS.find((group) => (group.macroNames as readonly string[]).includes(macroName))
-        : undefined;
-      rowDescriptionEl.textContent = listedIn
-        ? text(state, "layout.highlightSettings.macroDescription.currentContextListed", { section: text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID[listedIn.groupId]) })
-        : rowDescription;
       copyEl.appendChild(rowTitleEl);
-      copyEl.appendChild(rowDescriptionEl);
 
       const enabled = state.highlightEnabledMacros.has(macroName);
       const toggleEl = createHighlightSettingsSwitch(
@@ -394,7 +476,7 @@ export function renderHighlightMacroControls(
 
       // Compact list row (2026-11-27): the description is in the tooltip and
       // a click anywhere on the row flips the switch.
-      rowEl.title = `${macroName}\n${rowDescriptionEl.textContent}`;
+      rowEl.title = `${macroName}\n${rowDescription}`;
       rowEl.classList.toggle("is-on", enabled);
       rowEl.addEventListener("click", (event) => {
         if (event.target instanceof Element && event.target.closest("button")) return;
@@ -404,7 +486,7 @@ export function renderHighlightMacroControls(
       rowEl.appendChild(toggleEl);
       listEl.appendChild(rowEl);
     }
-    sectionEl.appendChild(listEl);
+    bodyEl.appendChild(listEl);
     sectionsEl.appendChild(sectionEl);
     renderedSectionCount += 1;
   }

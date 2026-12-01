@@ -117,6 +117,7 @@ export function createWorkbenchPagesActionsController(
     if (state.highlightSettingsPopoverOpen) {
       state.highlightContextMacros = [];
       state.highlightContextSourceFileIds = [];
+      state.highlightContextGroups = [];
       deps.syncHighlightUi();
     }
     deps.updateNavigationButtons();

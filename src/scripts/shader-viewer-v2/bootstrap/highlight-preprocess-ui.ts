@@ -32,6 +32,7 @@ export type HighlightPreprocessUiCallbacks = {
   onResetWorkspaceData: () => void | Promise<void>;
   onApplyHighlightMacroPreset: (presetId: Exclude<import("../highlight-macro-controls").HighlightMacroPresetId, "custom">) => void | Promise<void>;
   onToggleHighlightMacro: (macroName: string) => void | Promise<void>;
+  onSelectKeywordGroupOption: (options: readonly string[], selected: string) => void | Promise<void>;
   onAddCustomHighlightMacro: (macroName: string) => void | Promise<void>;
   onRemoveCustomHighlightMacro: (macroName: string) => void | Promise<void>;
   onExportHighlightMacroSettings: () => void | Promise<void>;

@@ -191,6 +191,7 @@ export function createPreprocessAnalysisController(
         .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }))
       : [];
     state.highlightContextSourceFileIds = catalog ? [...catalog.sourceFileIds] : [];
+    state.highlightContextGroups = catalog?.groups ? [...catalog.groups] : [];
     if (catalog) {
       rememberSavedCustomHighlightMacros(
         state,

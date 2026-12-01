@@ -57,6 +57,10 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.analyzerPanel.subtitle": "ホストシェーダー、パス、キーワード",
   "layout.toolPanel.aria": "ツール",
   "layout.sideRail.aria": "サイドパネル",
+  "layout.highlightSettings.group.off": "オフ",
+  "layout.highlightSettings.group.none": "選択なし",
+  "layout.highlightSettings.group.select.aria": "{directive} から1つ選ぶ",
+  "layout.highlightSettings.group.declaredAt": "宣言場所: {location}",
   "layout.toolPanel.open": "{tool}を開く",
   "layout.toolPanel.close": "{tool}を閉じる",
   "layout.toolPanel.display.title": "表示設定",
@@ -128,7 +132,7 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.macros.description":
     "現在のアナライザーブリッジ文脈で使うマクロ構成を管理します。まずプリセットを選び、必要なら個別マクロを調整します。",
   "layout.highlightSettings.macros.individual.description":
-    "現在の IDE セッションで有効として扱う個別外部マクロを切り替えます。上部の保存済みカスタムパネルと下の検索可能な一覧を使い分けて調整できます。",
+    "このファイルを解析するときに定義済みとみなすキーワードです。現在のシェーダーコンテキストは Pass のキーワードグループ（グループごとに1つ）、その他のセクションは折りたたみ一覧、保存済みカスタムは最後にあります。",
   "layout.highlightSettings.macros.search.placeholder": "マクロ名で検索",
   "layout.highlightSettings.macros.search.aria": "名前で個別マクロを検索",
   "layout.highlightSettings.macros.search.emptyFiltered": "現在の検索に一致するマクロはありません。",

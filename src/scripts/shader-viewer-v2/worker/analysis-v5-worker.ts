@@ -25,7 +25,7 @@ import { BUFFER_METHODS, TEXTURE_METHODS, intrinsicNames } from "../../../analys
 import { SourceFile } from "../../../analysis-core/text/source-file";
 import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
 import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderlab-outline";
-import { parseKeywordGroups } from "../../../analysis-core/profile/build-profile";
+import { parseKeywordGroups, type KeywordGroup } from "../../../analysis-core/profile/build-profile";
 import { PackageUnits, type AnalysisHost, type PackageContext } from "../../../analysis-core/unit/package-units";
 import { fileViewFromUnits, type FileView } from "../../../analysis-core/services/file-view";
 import { decodeMacroDeclarations, type MacroDeclarationsJson, type MacroDeclarationTable } from "../../../analysis-core/profile/macro-declarations";
@@ -314,10 +314,12 @@ async function packageQuery(req: Request, keywords: string[]): Promise<unknown> 
 }
 
 // Keywords the file's units declare (`#pragma multi_compile*/shader_feature*/
-// dynamic_branch*`), and the files declaring them: the settings' "current
-// context" section. Package files use their index context, workspace files
-// every pass.
-async function keywordContext(req: Request, keywords: string[]): Promise<{ keywords: string[]; sourceFileIds: string[] }> {
+// dynamic_branch*`), and the files declaring them: the analyzer's "current
+// context" section. `groups` keeps each declaration (one choice per group);
+// passes that repeat a declaration give it once. Package files use their index
+// context, workspace files every pass.
+type KeywordContextGroup = Pick<KeywordGroup, "kind" | "directive" | "options" | "fileId" | "line">;
+async function keywordContext(req: Request, keywords: string[]): Promise<{ keywords: string[]; sourceFileIds: string[]; groups: KeywordContextGroup[] }> {
   let units: UnitServices[] = [];
   if (req.fileId.startsWith("virtual:")) {
     units = await allUnits(req.fileId, req.text, req.line ?? 1, keywords);
@@ -326,15 +328,20 @@ async function keywordContext(req: Request, keywords: string[]): Promise<{ keywo
   }
   const names = new Set<string>();
   const sources = new Set<string>();
+  const groups = new Map<string, KeywordContextGroup>();
   for (const services of units) {
     for (const group of parseKeywordGroups(services.unit.result.pragmas)) {
       const options = group.options.filter((o) => o !== "_");
       if (options.length === 0) continue;
       options.forEach((o) => names.add(o));
       sources.add(group.fileId);
+      const key = `${group.directive} ${group.options.join(" ")}`;
+      if (!groups.has(key)) {
+        groups.set(key, { kind: group.kind, directive: group.directive, options: group.options, fileId: group.fileId, line: group.line });
+      }
     }
   }
-  return { keywords: [...names].sort(), sourceFileIds: [...sources].sort() };
+  return { keywords: [...names].sort(), sourceFileIds: [...sources].sort(), groups: [...groups.values()] };
 }
 
 type DiagnosticRow = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };

@@ -4,6 +4,7 @@ import type {
   ViewerV2Manifest,
 } from "../types";
 import type { FileView } from "../../../analysis-core/services/file-view";
+import type { KeywordContextGroup } from "./index-v5-bridge";
 import type { SemanticToken } from "../../../analysis-core/services/semantic-tokens";
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
@@ -187,6 +188,7 @@ export type RuntimeState = {
   highlightSavedCustomMacros: Set<string>;
   highlightContextMacros: string[];
   highlightContextSourceFileIds: string[];
+  highlightContextGroups: KeywordContextGroup[];
   analysisBridgeSettingsByFileId: Map<string, AnalysisBridgeSettings>;
   analysisBridgeResolvedStateByFileId: Map<string, AnalysisBridgeResolvedState>;
   highlightAnalysisBusy: boolean;

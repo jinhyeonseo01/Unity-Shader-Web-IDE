@@ -12,6 +12,7 @@ import { trackActivity, type ActivityLabel } from "../viewer/activity";
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
 import type { FileView, IndexUnitRows } from "../../../analysis-core/services/file-view";
+import type { KeywordGroup } from "../../../analysis-core/profile/build-profile";
 import type { SemanticTokenType } from "../../../analysis-core/services/semantic-tokens";
 import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
 import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
@@ -520,8 +521,11 @@ export function workerFileView(fileId: string, text: string, profile: ResolvedPr
   return requestWorker<FileView & { diagnostics?: CoreDiagnostic[] }>("fileView", fileId, text, 1, 1, profile);
 }
 
-/** Keywords declared by the file's units and the files declaring them (package or workspace file). */
-export async function keywordContext(fileId: string, text: string): Promise<{ keywords: string[]; sourceFileIds: string[] } | null> {
+/** One keyword declaration of the file's units (`options` may hold "_", no keyword). */
+export type KeywordContextGroup = Pick<KeywordGroup, "kind" | "directive" | "options" | "fileId" | "line">;
+
+/** Keywords declared by the file's units, the files declaring them and the declarations (package or workspace file). */
+export async function keywordContext(fileId: string, text: string): Promise<{ keywords: string[]; sourceFileIds: string[]; groups: KeywordContextGroup[] } | null> {
   if (!answers(fileId)) return null;
   return requestWorker("keywordContext", fileId, text, 1, 1, await resolveProfile(fileId));
 }

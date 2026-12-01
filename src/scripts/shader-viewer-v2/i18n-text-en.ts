@@ -97,13 +97,17 @@ export const EN_TEXT = {
   "layout.highlightSettings.macros.description":
     "Manage the macro context for the current analyzer bridge. Use presets first, then tune individual macros if needed.",
   "layout.highlightSettings.macros.individual.description":
-    "Toggle individual external macros that should be treated as active for preprocessor branch evaluation in the current IDE session. Use the saved custom panel above the searchable list when you need to add or review user-defined macros.",
+    "Keywords that count as defined when this file is analyzed. The current shader context lists the passes' keyword groups (one option per group); the other sections are folded lists, and saved custom keywords are at the end.",
   "layout.highlightSettings.macros.search.placeholder": "Search macros by name",
   "layout.highlightSettings.macros.search.aria": "Search individual macros by name",
   "layout.highlightSettings.macros.search.emptyFiltered": "No macros matched the current search.",
   "layout.highlightSettings.macros.toggle.aria": "Toggle macro {macro}",
   "layout.highlightSettings.sections.currentContext.title": "Current Shader Context",
-  "layout.highlightSettings.sections.currentContext.description": "Every keyword that the passes analyzing this file (all passes for a shader file, the host pass for a header) declare with #pragma. Keywords that are also in a list below say which one.",
+  "layout.highlightSettings.sections.currentContext.description": "The keyword groups that the passes analyzing this file (all passes for a shader file, the host pass for a header) declare with #pragma. Each group takes one option.",
+  "layout.highlightSettings.group.off": "Off",
+  "layout.highlightSettings.group.none": "None",
+  "layout.highlightSettings.group.select.aria": "Choose an option of {directive}",
+  "layout.highlightSettings.group.declaredAt": "Declared at {location}",
   "layout.highlightSettings.sections.currentContext.sources": "Declared in ({count}): {files}",
   "layout.highlightSettings.sections.currentContext.empty": "The passes of this file declare no keywords.",
   "layout.highlightSettings.sections.urpLighting.title": "URP Lighting",
@@ -118,7 +122,6 @@ export const EN_TEXT = {
   "layout.highlightSettings.sections.enginePlatform.title": "Engine / Platform",
   "layout.highlightSettings.sections.enginePlatform.description":
     "Keywords the engine and render pipeline enable: instancing, XR, fog, LOD, debug display. Platform defines (SHADER_API_* etc.) are not keywords; the analysis platform sets them.",
-  "layout.highlightSettings.macroDescription.currentContextListed": "Declared by this file's passes. Also in {section}.",
   "layout.highlightSettings.sections.unitySettings.title": "Unity settings and device",
   "layout.highlightSettings.sections.unitySettings.description": "Not keywords: Unity defines these from Player and Graphics settings (color space, lightmap and normal map encoding, shader precision, virtual texturing) and from the target device (16-bit, wave ops, cubemap arrays). Only the ones URP and Core sources test.",
   "layout.highlightSettings.macroDescription.unitySettings": "Set by a Unity setting or the device, not a #pragma.",

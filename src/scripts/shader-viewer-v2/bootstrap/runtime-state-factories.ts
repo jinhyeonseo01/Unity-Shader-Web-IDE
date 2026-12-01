@@ -77,6 +77,7 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     highlightSavedCustomMacros: new Set(args.storedHighlightMacroSettings.savedCustomMacros),
     highlightContextMacros: [],
     highlightContextSourceFileIds: [],
+    highlightContextGroups: [],
     analysisBridgeSettingsByFileId: new Map(args.storedAnalysisBridgeSettings),
     analysisBridgeResolvedStateByFileId: new Map(),
     highlightAnalysisBusy: false,

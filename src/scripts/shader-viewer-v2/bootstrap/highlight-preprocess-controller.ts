@@ -128,6 +128,22 @@ export function createHighlightPreprocessController(
     }
   }
 
+  // A keyword group's choice: its other options go off, "_" (or "") leaves
+  // the group without a keyword.
+  async function selectKeywordGroupOption(options: readonly string[], selected: string): Promise<void> {
+    const next = new Set(state.highlightEnabledMacros);
+    for (const option of options) next.delete(option);
+    if (selected && selected !== "_") next.add(selected);
+    try {
+      await analysis.commitHighlightMacroSelection(next);
+    } catch (error) {
+      console.warn("[shader-viewer-v2] keyword group selection failed", { selected, error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
   async function addCustomHighlightMacro(rawMacroName: string): Promise<void> {
     const normalizedMacroName = normalizeHighlightMacroTokenAlias(String(rawMacroName || "").trim());
     if (!isHighlightMacroToken(normalizedMacroName)) {
@@ -354,6 +370,7 @@ export function createHighlightPreprocessController(
     onResetWorkspaceData: () => resetWorkspaceDataFromUi(),
     onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),
     onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),
+    onSelectKeywordGroupOption: (options, selected) => selectKeywordGroupOption(options, selected),
     onAddCustomHighlightMacro: (macroName) => addCustomHighlightMacro(macroName),
     onRemoveCustomHighlightMacro: (macroName) => removeCustomHighlightMacro(macroName),
     onExportHighlightMacroSettings: () => exportHighlightMacroSettings(),
