@@ -107,6 +107,8 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.environment.scene.msaa": "MSAA",
   "layout.highlightSettings.environment.keywords": "이 환경이 켜는 키워드 (Forward 패스)",
   "layout.highlightSettings.environment.keywords.none": "없음",
+  "layout.highlightSettings.environment.source": "켠 설정: {list}",
+  "layout.highlightSettings.environment.source.override": "개별 매크로 탭에서 켬",
   "layout.highlightSettings.environment.overrides": "개별 매크로 탭에서 덮어쓴 키워드: {list}",
   "layout.highlightSettings.environment.overrides.clear": "덮어쓰기 지우기",
   "layout.highlightSettings.actions.export": "JSON 내보내기",

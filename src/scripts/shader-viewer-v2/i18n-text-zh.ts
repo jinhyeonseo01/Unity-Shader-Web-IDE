@@ -141,6 +141,8 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.environment.scene.msaa": "MSAA",
   "layout.highlightSettings.environment.keywords": "此环境启用的关键字（Forward Pass）",
   "layout.highlightSettings.environment.keywords.none": "无",
+  "layout.highlightSettings.environment.source": "由以下设置开启: {list}",
+  "layout.highlightSettings.environment.source.override": "在单独宏标签页中开启",
   "layout.highlightSettings.environment.overrides": "在单个宏标签页中覆盖的关键字：{list}",
   "layout.highlightSettings.environment.overrides.clear": "清除覆盖",
   "layout.highlightSettings.actions.export": "导出 JSON",

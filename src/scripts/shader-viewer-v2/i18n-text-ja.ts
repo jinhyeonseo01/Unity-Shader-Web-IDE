@@ -141,6 +141,8 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.environment.scene.msaa": "MSAA",
   "layout.highlightSettings.environment.keywords": "この環境が有効にするキーワード（Forward パス）",
   "layout.highlightSettings.environment.keywords.none": "なし",
+  "layout.highlightSettings.environment.source": "有効にした設定: {list}",
+  "layout.highlightSettings.environment.source.override": "個別マクロタブで有効化",
   "layout.highlightSettings.environment.overrides": "個別マクロタブで上書きしたキーワード: {list}",
   "layout.highlightSettings.environment.overrides.clear": "上書きを消す",
   "layout.highlightSettings.actions.export": "JSON を書き出し",

@@ -39,7 +39,7 @@ The **Rendering Environment** tab of the **Direct Macro Link** box is where you 
 - **Player · Graphics**: engine settings that are not keywords, such as color space and normal map encoding.
 - **Scene assumptions**: what the settings alone do not decide: whether the main light casts shadows, whether a light has a cookie, the lighting mode of mixed lights, fog and so on.
 
-The summary below lists the keywords this environment turns on in the Forward pass. Other passes such as GBuffer and DepthNormals are analyzed with the keywords that fit them (Deferred turns on `_RENDER_PASS_ENABLED` only in the GBuffer pass, for example).
+The summary below lists the keywords this environment turns on in the Forward pass. Hover a keyword to see which settings turned it on. Other passes such as GBuffer and DepthNormals are analyzed with the keywords that fit them (Deferred turns on `_RENDER_PASS_ENABLED` only in the GBuffer pass, for example).
 
 Turn a keyword the environment decides on or off in the **Individual Macros** tab and it stays as an **override**; the summary lists the overridden keywords. **Clear overrides** goes back to the environment's values. The rendering environment is saved in this browser and is not part of the JSON export yet.
 
@@ -74,7 +74,7 @@ Change a keyword or the environment after picking a preset and the preset name t
 The **Individual Macros** tab turns keywords on and off one at a time. Click a row to toggle it; hover the row for its description. The search box at the top stays in place as you scroll the list.
 
 - Click a section title to fold or unfold it; the number beside it counts the section's entries. Only **Current Shader Context** starts unfolded, and a search unfolds the sections that have a match.
-- **Current Shader Context** lists keywords by `#pragma` line (keyword group). A group with one keyword (`multi_compile _ _FOG`) is a switch; a group with several is a list to pick one from (**Off** or **None** turns the whole group off). Hover a group to see where it is declared.
+- **Current Shader Context** lists keywords by `#pragma` line (keyword group). A group with one keyword (`multi_compile _ _FOG`) is a switch; a group with several is a list to pick one from (**Off** or **None** turns the whole group off). Hover a group to see where it is declared. A keyword the rendering environment turned on shows **Enabled by** under it (the settings, scene assumptions or platform that turned it on).
 
 | Section | What it holds |
 |---|---|

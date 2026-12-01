@@ -105,6 +105,8 @@ export const EN_TEXT = {
   "layout.highlightSettings.environment.scene.msaa": "MSAA",
   "layout.highlightSettings.environment.keywords": "Keywords this environment enables (Forward pass)",
   "layout.highlightSettings.environment.keywords.none": "None",
+  "layout.highlightSettings.environment.source": "Enabled by: {list}",
+  "layout.highlightSettings.environment.source.override": "turned on in the Individual Macros tab",
   "layout.highlightSettings.environment.overrides": "Overridden in the Individual Macros tab: {list}",
   "layout.highlightSettings.environment.overrides.clear": "Clear overrides",
   "layout.highlightSettings.actions.export": "Export JSON",

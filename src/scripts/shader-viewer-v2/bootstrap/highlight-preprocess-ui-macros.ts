@@ -1,4 +1,5 @@
 import { createSelectorRow } from "./highlight-selector-row";
+import { environmentKeywordSources, keywordSourceText, type KeywordSource } from "./rendering-environment-controls";
 import {
   HIGHLIGHT_BUILTIN_MACRO_GROUPS,
   HIGHLIGHT_MACRO_PRESETS,
@@ -177,13 +178,17 @@ function createKeywordGroupRow(
   text: HighlightTextFn,
   callbacks: HighlightPreprocessUiCallbacks,
   group: KeywordContextGroup,
+  sources: ReadonlyMap<string, KeywordSource[]>,
 ): HTMLElement {
   const keywords = group.options.filter((option) => option !== "_");
   const location = text(state, "layout.highlightSettings.group.declaredAt", {
     location: `${group.fileId.split("/").pop() ?? group.fileId}:${group.line}`,
   });
   const selected = keywords.find((keyword) => state.highlightEnabledMacros.has(keyword)) ?? "";
-  if (keywords.length > 1) return createKeywordChoiceRow(state, text, callbacks, group, keywords, selected, location);
+  // The rendering environment setting(s) that turned the selected keyword on.
+  const fromList = selected ? keywordSourceText(state, text, sources.get(selected)) : "";
+  const from = fromList ? text(state, "layout.highlightSettings.environment.source", { list: fromList }) : "";
+  if (keywords.length > 1) return createKeywordChoiceRow(state, text, callbacks, group, keywords, selected, location, from);
 
   const keyword = keywords[0];
   const rowEl = document.createElement("div");
@@ -195,6 +200,12 @@ function createKeywordGroupRow(
   titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
   titleEl.textContent = keyword;
   copyEl.appendChild(titleEl);
+  if (from) {
+    const fromEl = document.createElement("p");
+    fromEl.className = "shader-viewer-v2-highlight-settings-row-source";
+    fromEl.textContent = from;
+    copyEl.appendChild(fromEl);
+  }
   const toggleEl = createHighlightSettingsSwitch(
     state,
     text,
@@ -203,7 +214,7 @@ function createKeywordGroupRow(
     text(state, "layout.highlightSettings.macros.toggle.aria", { macro: keyword }),
     () => callbacks.onSelectKeywordGroupOption(group.options, selected ? "_" : keyword),
   );
-  rowEl.title = `${keyword}\n${group.directive}\n${location}`;
+  rowEl.title = [keyword, group.directive, location, from].filter(Boolean).join("\n");
   rowEl.addEventListener("click", (event) => {
     if (event.target instanceof Element && event.target.closest("button")) return;
     toggleEl.click();
@@ -222,6 +233,7 @@ function createKeywordChoiceRow(
   keywords: readonly string[],
   selected: string,
   location: string,
+  from: string,
 ): HTMLElement {
   // "_" is Unity's "no keyword"; a group without it still lets the analysis
   // run with none of its keywords.
@@ -230,6 +242,7 @@ function createKeywordChoiceRow(
   return createSelectorRow({
     key: `${group.fileId}:${group.line}:${group.options.join(" ")}`,
     title: selected || keywords.join(" · "),
+    subtitle: from || undefined,
     placeholder: !selected,
     chip: selected ? `${keywords.indexOf(selected) + 1}/${keywords.length}` : offLabel,
     on: Boolean(selected),
@@ -237,7 +250,7 @@ function createKeywordChoiceRow(
     selected: selected || "_",
     busy: state.highlightAnalysisBusy,
     ariaLabel: `${groupLabel}: ${selected || offLabel}`,
-    tooltip: [...keywords, group.directive, location].join("\n"),
+    tooltip: [...keywords, group.directive, location, from].filter(Boolean).join("\n"),
     meta: `${group.directive} · ${location}`,
     onSelect: (value) => callbacks.onSelectKeywordGroupOption(group.options, value),
   });
@@ -444,7 +457,8 @@ export function renderHighlightMacroControls(
       } else {
         const listEl = document.createElement("div");
         listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
-        for (const group of groups) listEl.appendChild(createKeywordGroupRow(state, text, callbacks, group));
+        const sources = environmentKeywordSources(state.renderingEnvironment);
+        for (const group of groups) listEl.appendChild(createKeywordGroupRow(state, text, callbacks, group, sources));
         bodyEl.appendChild(listEl);
       }
       sectionsEl.appendChild(sectionEl);

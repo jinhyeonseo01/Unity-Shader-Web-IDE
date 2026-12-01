@@ -116,3 +116,21 @@ test("presets follow the review verdicts (R11 step 3)", async () => {
   assert.ok(resolveHighlightPresetMacros("lit-mobile", "vulkan-android").includes("EVALUATE_SH_VERTEX"));
   assert.equal(detectHighlightMacroPresetId(resolveHighlightPresetMacros("lit-default")), "lit-default");
 });
+
+test("each environment keyword names the settings that turned it on (R11 leftovers)", async () => {
+  const { environmentKeywordSources } = await import("../../src/scripts/shader-viewer-v2/bootstrap/rendering-environment-controls");
+  const names = (sources: ReturnType<typeof environmentKeywordSources>, keyword: string) =>
+    (sources.get(keyword) ?? []).map((s) => (s.kind === "control" ? s.control.key : s.kind));
+  const pc = environmentKeywordSources(createDefaultRenderingEnvironment());
+  assert.deepEqual(names(pc, "_CLUSTER_LIGHT_LOOP"), ["renderingPath"]);
+  // Switches that are off (Screen Space Shadows, XR mobile) turned nothing on.
+  assert.deepEqual(names(pc, "_MAIN_LIGHT_SHADOWS_CASCADE"), ["mainLightPerPixel", "mainLightShadows", "cascadeCount", "mainLightCastsShadows"]);
+  const mobile = environmentKeywordSources({
+    ...createDefaultRenderingEnvironment(),
+    platform: "vulkan-android",
+    settings: { ...MOBILE_TEMPLATE_SETTINGS },
+    overrides: { _LIGHT_LAYERS: true },
+  });
+  assert.deepEqual(names(mobile, "EVALUATE_SH_VERTEX"), ["platform", "shEvaluation"]);
+  assert.deepEqual(names(mobile, "_LIGHT_LAYERS"), ["override"]);
+});

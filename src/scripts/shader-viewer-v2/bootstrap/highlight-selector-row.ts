@@ -9,6 +9,7 @@ export type SelectorOption = { value: string; label: string; muted?: boolean };
 export type SelectorRowInput = {
   key: string; // stable across re-renders
   title: string;
+  subtitle?: string; // a line under the title
   placeholder?: boolean; // title is a hint (nothing chosen), drawn muted
   chip: string;
   on: boolean; // chip drawn like an enabled switch
@@ -59,7 +60,17 @@ export function createSelectorRow(input: SelectorRowInput): HTMLElement {
   chevronEl.className = "shader-viewer-v2-choice-chip-chevron";
   chipEl.append(chipValueEl, chevronEl);
 
-  headEl.append(titleEl, chipEl);
+  if (input.subtitle) {
+    const copyEl = document.createElement("span");
+    copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+    const subtitleEl = document.createElement("span");
+    subtitleEl.className = "shader-viewer-v2-highlight-settings-row-source";
+    subtitleEl.textContent = input.subtitle;
+    copyEl.append(titleEl, subtitleEl);
+    headEl.append(copyEl, chipEl);
+  } else {
+    headEl.append(titleEl, chipEl);
+  }
   headEl.addEventListener("click", () => {
     openKey = isOpen ? null : key;
     focusKey = key;
