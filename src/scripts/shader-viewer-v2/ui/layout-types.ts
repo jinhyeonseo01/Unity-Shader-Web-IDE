@@ -47,10 +47,6 @@ export type ViewerV2Layout = {
   filesLoadZipEl: HTMLButtonElement;
   filesExportZipEl: HTMLButtonElement;
   filesZipInputEl: HTMLInputElement;
-  filesToggleButtonEl: HTMLButtonElement;
-  filesToggleIconEl: HTMLElement;
-  outlineToggleButtonEl: HTMLButtonElement;
-  outlineToggleIconEl: HTMLElement;
   filesSearchInputEl: HTMLInputElement;
   filesListEl: HTMLElement;
   filesEmptyEl: HTMLElement;
@@ -74,8 +70,9 @@ export type ViewerV2Layout = {
   highlightSettingsTabAnalyzerEl: HTMLButtonElement;
   highlightSettingsPanelGeneralEl: HTMLElement;
   highlightSettingsPanelAnalyzerEl: HTMLElement;
-  analyzerPanelEl: HTMLElement;
-  analyzerBodyEl: HTMLElement;
+  sideSlotEl: HTMLElement;
+  toolHostEl: HTMLElement;
+  toolBodyEl: HTMLElement;
   toolTitleEl: HTMLElement;
   toolSubtitleEl: HTMLElement;
   toolNoteEl: HTMLElement;

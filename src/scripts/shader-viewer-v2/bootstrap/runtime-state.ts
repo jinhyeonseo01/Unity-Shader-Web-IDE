@@ -1,5 +1,7 @@
 import { createDocumentState } from "../state/document-state";
-import { createInitialUiState } from "../state/ui-state";
+import { createInitialUiState, parseCollapsedDataset } from "../state/ui-state";
+import { createSideViewController } from "../ui/side-views";
+import { getViewerV2Text } from "../i18n";
 import { createInitialWorkbenchState } from "../state/workbench-state";
 import { createInitialVirtualWorkspaceState } from "../state/virtual-workspace-state";
 import {
@@ -67,6 +69,19 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     manifest: args.manifest,
     catalog: args.catalog,
     layout: args.layout,
+    // The left rail and its one panel slot (ui/side-views.ts). Files is the
+    // first view and shows by default.
+    sideViews: createSideViewController({
+      shellEl: args.layout.shellEl,
+      railEl: args.layout.sideRailEl,
+      slotEl: args.layout.sideSlotEl,
+      labels: {
+        open: (tool) => getViewerV2Text(args.locale, "layout.toolPanel.open", { tool }),
+        close: (tool) => getViewerV2Text(args.locale, "layout.toolPanel.close", { tool }),
+      },
+      storageKey: "shader-viewer-v2.layout.sideView.v1",
+      defaultId: parseCollapsedDataset(args.root.dataset.initialFilesCollapsed, false) ? null : "files",
+    }),
     documentState,
     uiState,
     workbenchState,

@@ -1,7 +1,6 @@
 import { ScanSearch, SlidersHorizontal } from "lucide";
 import { getViewerV2Text } from "../i18n";
 import { replaceLayoutIcon } from "../ui/layout-icons";
-import { isNarrowLayout, NARROW_LAYOUT_QUERY } from "../ui/narrow-layout";
 import {
   isEffectiveInactiveBranchRangeDimmingEnabled,
   isEffectiveInactiveSemanticDimmingEnabled,
@@ -85,7 +84,7 @@ function syncHighlightSettingsTabs(state: RuntimeState): void {
   state.layout.highlightSettingsTabGeneralEl.setAttribute("aria-selected", !isAnalyzer ? "true" : "false");
   state.layout.highlightSettingsTabAnalyzerEl.classList.toggle("is-active", isAnalyzer);
   state.layout.highlightSettingsTabAnalyzerEl.setAttribute("aria-selected", isAnalyzer ? "true" : "false");
-  // A part shown in the right tool panel (plan §9 R6) is always visible there;
+  // A part shown in its tool view (plan §9 R6) is always visible there;
   // inside the dialog only the active tab's part shows.
   const popover = state.layout.highlightSettingsPopoverEl;
   const generalEl = state.layout.highlightSettingsPanelGeneralEl;
@@ -114,50 +113,41 @@ export function createHighlightPreprocessUi(
   isPopoverTarget: (target: EventTarget | null) => boolean;
   registerUiBindings: () => void;
 } {
-  // Right tool panel (plan §9 R6, 2026-11-27). Each tool is one part of the
-  // settings dialog; the part moves into the panel while its tool is open and
-  // back into the dialog while the dialog shows that tab (one DOM node, no copy).
-  type ToolId = "analyzer" | "display";
+  // Tool views (plan §9 R6; on the left rail since 2026-12-01). Each tool is
+  // one part of the settings dialog and registers as a side view after the
+  // panels (ui/side-views.ts). The part moves into the shared tool host while
+  // its view shows and back into the dialog while the dialog shows that tab
+  // (one DOM node, no copy). A new tool is one more entry in `toolDefs`.
   type ToolDef = {
-    id: ToolId;
+    id: string;
     tab: HighlightSettingsTabId;
     contentEl: HTMLElement;
     home: Comment;
-    buttonEl: HTMLButtonElement | null;
     titleKey: Parameters<typeof getViewerV2Text>[1];
     subtitleKey: Parameters<typeof getViewerV2Text>[1];
+    onShow?: () => void;
   };
-  const TOOL_STORAGE_KEY = "shader-viewer-v2.layout.toolPanel.v1";
   let tools: ToolDef[] = [];
-  let activeTool: ToolId | null = null;
 
   const placeTools = () => {
     if (tools.length === 0) return;
-    const { mainEl, analyzerBodyEl } = state.layout;
-    // Narrow screens have no tool panel (CSS): the parts stay in the dialog.
-    const panelAvailable = !isNarrowLayout();
+    const { toolBodyEl } = state.layout;
+    const activeId = state.sideViews.activeId();
     let shownInDialog = false;
     for (const tool of tools) {
-      const isActive = activeTool === tool.id && panelAvailable;
+      const isActive = activeId === tool.id;
       const inDialog = state.highlightSettingsPopoverOpen && state.highlightSettingsActiveTab === tool.tab;
       if (isActive && !inDialog) {
-        if (tool.contentEl.parentElement !== analyzerBodyEl) analyzerBodyEl.appendChild(tool.contentEl);
+        if (tool.contentEl.parentElement !== toolBodyEl) toolBodyEl.appendChild(tool.contentEl);
       } else if (tool.home.nextSibling !== tool.contentEl) {
         tool.home.after(tool.contentEl);
       }
       if (isActive && inDialog) shownInDialog = true;
-      if (tool.buttonEl) {
-        const name = text(state, tool.titleKey);
-        const label = text(state, isActive ? "layout.toolPanel.close" : "layout.toolPanel.open", { tool: name });
-        tool.buttonEl.classList.toggle("is-active", isActive);
-        tool.buttonEl.setAttribute("aria-pressed", isActive ? "true" : "false");
-        tool.buttonEl.setAttribute("aria-label", label);
-        tool.buttonEl.title = label;
-      }
     }
-    const current = panelAvailable ? tools.find((tool) => tool.id === activeTool) : undefined;
-    mainEl.classList.toggle("is-tool-panel-collapsed", !current);
     state.layout.toolNoteEl.hidden = !shownInDialog;
+    // A part that just moved out of the dialog drops the dialog's tab hiding.
+    syncHighlightSettingsTabs(state);
+    const current = tools.find((tool) => tool.id === activeId);
     if (current) {
       state.layout.toolTitleEl.textContent = text(state, current.titleKey);
       state.layout.toolSubtitleEl.textContent = text(state, current.subtitleKey);
@@ -218,7 +208,7 @@ export function createHighlightPreprocessUi(
     }
     macroSearchInput.disabled = state.highlightAnalysisBusy;
     popover.classList.toggle("is-busy", state.highlightAnalysisBusy);
-    state.layout.analyzerPanelEl.classList.toggle("is-busy", state.highlightAnalysisBusy);
+    state.layout.toolHostEl.classList.toggle("is-busy", state.highlightAnalysisBusy);
     popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
@@ -267,8 +257,12 @@ export function createHighlightPreprocessUi(
   const isPopoverTarget = (target: EventTarget | null) =>
     target instanceof Node && state.layout.highlightSettingsPopoverEl.contains(target);
 
-  const mountToolPanel = () => {
-    const defs: Array<Omit<ToolDef, "home" | "buttonEl"> & { icon: Parameters<typeof replaceLayoutIcon>[1] }> = [
+  const mountToolViews = () => {
+    const refreshAnalyzer = () => {
+      callbacks.onRefreshContextCatalog();
+      callbacks.onRefreshAnalyzer();
+    };
+    const toolDefs: Array<Omit<ToolDef, "home"> & { icon: Parameters<typeof replaceLayoutIcon>[1] }> = [
       {
         id: "analyzer",
         tab: "analyzer",
@@ -276,6 +270,7 @@ export function createHighlightPreprocessUi(
         titleKey: "layout.analyzerPanel.title",
         subtitleKey: "layout.analyzerPanel.subtitle",
         icon: ScanSearch as Parameters<typeof replaceLayoutIcon>[1],
+        onShow: refreshAnalyzer,
       },
       {
         id: "display",
@@ -286,46 +281,33 @@ export function createHighlightPreprocessUi(
         icon: SlidersHorizontal as Parameters<typeof replaceLayoutIcon>[1],
       },
     ];
-    tools = defs.map(({ icon, ...def }) => {
+    tools = toolDefs.map(({ icon: _icon, ...def }) => {
       const home = document.createComment(`svv2-tool-home:${def.id}`);
       def.contentEl.before(home);
-      const buttonEl = state.layout.analyzerPanelEl.querySelector<HTMLButtonElement>(`[data-svv2-tool-button="${def.id}"]`);
-      replaceLayoutIcon(buttonEl?.querySelector<HTMLElement>(".shader-viewer-v2-icon-slot") ?? null, icon, "shader-viewer-v2-action-icon shader-viewer-v2-tool-rail-icon");
-      return { ...def, home, buttonEl };
+      return { ...def, home };
     });
-    try {
-      const stored = window.localStorage.getItem(TOOL_STORAGE_KEY);
-      activeTool = tools.some((tool) => tool.id === stored) ? (stored as ToolId) : null;
-    } catch {
-      // Storage blocked: start collapsed.
-    }
-    const refreshTool = () => {
-      if (activeTool === "analyzer") {
-        callbacks.onRefreshContextCatalog();
-        callbacks.onRefreshAnalyzer();
-      }
-    };
-    for (const tool of tools) {
-      // While the settings dialog shows this tool's tab, the panel shows a note;
-      // the part comes back here when the dialog closes or switches tab.
-      tool.buttonEl?.addEventListener("click", () => {
-        activeTool = activeTool === tool.id ? null : tool.id;
-        try {
-          window.localStorage.setItem(TOOL_STORAGE_KEY, activeTool ?? "");
-        } catch {
-          // Ignore storage failures.
-        }
-        syncUi();
-        refreshTool();
+    // Tools read the open file: only code pages have them.
+    const onCodePage = () => state.layout.mainEl.dataset.svv2PageMode === "code";
+    for (const def of toolDefs) {
+      state.sideViews.register({
+        id: def.id,
+        group: "tools",
+        icon: def.icon,
+        label: () => text(state, def.titleKey),
+        element: state.layout.toolHostEl,
+        isAvailable: onCodePage,
+        onShow: () => {
+          placeTools();
+          def.onShow?.();
+        },
       });
     }
-    window.matchMedia(NARROW_LAYOUT_QUERY).addEventListener("change", () => syncUi());
+    state.sideViews.onChange(() => placeTools());
     placeTools();
-    refreshTool();
   };
 
   const registerUiBindings = () => {
-    mountToolPanel();
+    mountToolViews();
     state.layout.highlightSettingsButtonEl.addEventListener("click", (event) => {
       event.stopPropagation();
       setPopoverOpen(!state.highlightSettingsPopoverOpen);

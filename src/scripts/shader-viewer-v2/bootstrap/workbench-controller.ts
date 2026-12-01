@@ -44,7 +44,6 @@ export type WorkbenchControllerDeps = {
   syncHighlightUi: () => void;
   refreshHighlightInactiveRanges: () => Promise<void>;
   updateNavigationButtons: () => void;
-  applyPanelCollapseState: (state: RuntimeState) => void;
 };
 
 export type WorkbenchController = {
@@ -118,7 +117,6 @@ export function createWorkbenchController(
     syncHighlightUi: deps.syncHighlightUi,
     refreshHighlightInactiveRanges: deps.refreshHighlightInactiveRanges,
     updateNavigationButtons: deps.updateNavigationButtons,
-    applyPanelCollapseState: deps.applyPanelCollapseState,
     workspace,
   });
 

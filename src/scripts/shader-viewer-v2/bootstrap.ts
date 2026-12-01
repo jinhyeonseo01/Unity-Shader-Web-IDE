@@ -16,8 +16,8 @@ import {
   resolveViewerV2WorkbenchPageMode,
 } from "./state/workbench-state";
 import { mountViewerV2Layout } from "./ui/layout";
-import { setSidePanelIcon } from "./ui/layout-icons";
-import { NARROW_LAYOUT_QUERY, isNarrowLayout } from "./ui/narrow-layout";
+import { SIDE_PANEL_ICONS } from "./ui/layout-icons";
+import { NARROW_LAYOUT_QUERY } from "./ui/narrow-layout";
 import {
   registerDocsTocResizeObserver,
 } from "./docs/toc";
@@ -432,25 +432,30 @@ function scheduleActiveFileStatusRefresh(state: RuntimeState, delayMs: number): 
   }, Math.max(0, delayMs));
 }
 
-function applyPanelCollapseState(state: RuntimeState): void {
-  state.layout.shellEl.classList.toggle("is-files-collapsed", state.uiState.filesCollapsed);
-  state.layout.shellEl.classList.toggle("is-outline-collapsed", state.uiState.outlineCollapsed);
-  setSidePanelIcon(state.layout.filesToggleIconEl, "files");
-  setSidePanelIcon(state.layout.outlineToggleIconEl, "outline");
-  // Left rail buttons (2026-12-01): pressed while their panel is open. The
-  // files button keeps the generic "Files" name on every page.
-  const syncRailButton = (button: HTMLButtonElement, collapsed: boolean, panelName: string) => {
-    const label = text(state, collapsed ? "layout.toolPanel.open" : "layout.toolPanel.close", { tool: panelName });
-    button.classList.toggle("is-active", !collapsed);
-    button.setAttribute("aria-expanded", collapsed ? "false" : "true");
-    button.setAttribute("aria-label", label);
-    button.title = label;
-  };
-  syncRailButton(state.layout.filesToggleButtonEl, state.uiState.filesCollapsed, text(state, "layout.files.title"));
-  syncRailButton(state.layout.outlineToggleButtonEl, state.uiState.outlineCollapsed, text(state, "layout.outline.title"));
+// The two panel views of the left rail (ui/side-views.ts); the tools register
+// after them (bootstrap/highlight-preprocess-ui.ts). The files button keeps
+// the generic "Files" name on every page.
+function registerSidePanelViews(state: RuntimeState): void {
+  const { sideViews, layout } = state;
+  sideViews.register({
+    id: "files",
+    group: "panels",
+    icon: SIDE_PANEL_ICONS.files,
+    label: () => text(state, "layout.files.title"),
+    element: layout.filesPanelEl,
+  });
+  sideViews.register({
+    id: "outline",
+    group: "panels",
+    icon: SIDE_PANEL_ICONS.outline,
+    label: () => text(state, "layout.outline.title"),
+    element: layout.outlinePanelEl,
+    // The graph page has no outline.
+    isAvailable: () => layout.shellEl.dataset.svv2PageMode !== "graph",
+  });
   // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
-  window.requestAnimationFrame(() => {
-    state.editor.layout();
+  sideViews.onChange(() => {
+    window.requestAnimationFrame(() => state.editor.layout());
   });
 }
 
@@ -567,13 +572,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   // Narrow screens: no minimap, the code gets the width (2026-11-27).
   const minimapEnabledForViewport = () => embedSurface !== "code" && !mobilePanelLayoutMedia.matches;
   const syncPanelToggleIconsForViewport = () => {
-    // Narrow screens are code first: the side panels become drawers over the
-    // editor, so entering that width closes both.
-    if (isNarrowLayout()) {
-      state.uiState.filesCollapsed = true;
-      state.uiState.outlineCollapsed = true;
-    }
-    applyPanelCollapseState(state);
     state.editor.updateOptions({ minimap: { enabled: minimapEnabledForViewport() } });
   };
   const { dialogApi } = createWorkspaceDialogController(layout);
@@ -630,7 +628,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   // "/" goes to the Index search on the Index page, else to the Files search.
   bindFilesSearchShortcut(() => (state.layout.indexSearchInputEl.offsetParent ? state.layout.indexSearchInputEl : state.layout.filesSearchInputEl));
   bindIndexKeyboard(state.layout.indexSearchInputEl, state.layout.indexListEl);
-  mountPanelResizers(state.layout.shellEl, { files: state.layout.filesPanelEl, outline: state.layout.outlinePanelEl, analyzer: state.layout.analyzerPanelEl }, {
+  registerSidePanelViews(state);
+  mountPanelResizers(state.layout.shellEl, { side: state.layout.sideSlotEl }, {
     resize: text(state, "layout.panel.resize"),
   });
   onIndexProblem((problem) => {
@@ -726,7 +725,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     syncHighlightUi: () => highlightController.syncUi(),
     refreshHighlightInactiveRanges: () => highlightController.refreshInactiveRangesForActiveFile(),
     updateNavigationButtons: () => requireMountedEditorDocumentController().updateNavigationButtons(),
-    applyPanelCollapseState,
   });
   workbenchControllerByState.set(state, workbenchController);
   traceRuntime("bootstrap", "controller-created", {
@@ -815,7 +813,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       monacoRegistrationController.registerEditorMetricsSync();
       monacoRegistrationController.registerEditorZoomControls();
       applyEditorModeState(state, false);
-      applyPanelCollapseState(state);
       workbenchController.syncUi();
     },
     resolveInitialFileId: (preferredFileId) => resolveInitialFileId(state, preferredFileId),

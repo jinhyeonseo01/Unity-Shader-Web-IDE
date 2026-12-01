@@ -3,7 +3,6 @@ import type { ViewerV2TextKey } from "../i18n-types";
 import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "../i18n";
 import { renderFeatureNav } from "../ui/feature-nav";
 import { renderFilesPanel } from "../ui/files-panel";
-import { closePanelAfterPickOnNarrowLayout } from "../ui/narrow-layout";
 import { renderTopTabs } from "../ui/top-tabs";
 import { renderDocsSitemap } from "../ui/docs-sitemap";
 import {
@@ -967,7 +966,7 @@ export function createWorkbenchPagesSurfaceController(
           return;
         }
         void deps.openFile(state, fileId);
-        closePanelAfterPickOnNarrowLayout(state.layout.filesToggleButtonEl, state.uiState.filesCollapsed);
+        state.sideViews.closeAfterPickOnNarrow("files");
       },
       onContextMenu: (fileId, point) => {
         deps.workspace.showViewerFileContextMenu(fileId, point);
@@ -1053,6 +1052,7 @@ export function createWorkbenchPagesSurfaceController(
     }
     state.layout.shellEl.classList.remove("is-graph-focus");
     state.layout.shellEl.classList.toggle("is-graph-layout", isGraphPage);
+    state.sideViews.sync(); // views depend on the page (no outline on the graph, tools on code pages)
     state.layout.codePageEl.classList.toggle("is-active", isCodePage);
     state.layout.codePageEl.hidden = !isCodePage;
     state.layout.indexPageEl.classList.toggle("is-active", isIndexPage);

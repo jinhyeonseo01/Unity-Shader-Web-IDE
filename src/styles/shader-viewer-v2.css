@@ -131,14 +131,14 @@
     font-family: var(--svv2-ui-font);
   }
 
-  /* Shell (2026-12-01): left rail | files | outline | editor. A closed panel's
-     track is 0 and the panel is hidden; the rail keeps the buttons. */
+  /* Shell (2026-12-01): left rail | side slot | editor. The slot shows one
+     view (files, outline, a tool; ui/side-views.ts); collapsed, its track is 0
+     and only the rail is left. */
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell {
-    --svv2-files-track: minmax(min(15rem, var(--svv2-files-width, 21rem)), var(--svv2-files-width, 21rem));
-    --svv2-outline-track: minmax(min(13rem, var(--svv2-outline-width, 18rem)), var(--svv2-outline-width, 18rem));
+    --svv2-side-track: minmax(min(15rem, var(--svv2-side-width, 21rem)), var(--svv2-side-width, 21rem));
     display: grid;
-    grid-template-areas: "rail files outline main";
-    grid-template-columns: 2.5rem var(--svv2-files-track) var(--svv2-outline-track) minmax(0, 1fr);
+    grid-template-areas: "rail side main";
+    grid-template-columns: 2.5rem var(--svv2-side-track) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     /* Keep the workbench strictly inside fullscreen root to prevent page-level Y overflow. */
     height: 100%;
@@ -150,29 +150,28 @@
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-side-rail { grid-area: rail; }
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell > .shader-viewer-v2-files { grid-area: files; }
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell > .shader-viewer-v2-outline { grid-area: outline; }
+  .shader-code-viewer-root--v2 .shader-viewer-v2-side-slot { grid-area: side; }
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell > .shader-viewer-v2-main { grid-area: main; }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed {
-    --svv2-files-track: 0px;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-side-collapsed {
+    --svv2-side-track: 0px;
   }
 
-  /* The graph page has no outline. */
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-graph-layout {
-    --svv2-outline-track: 0px;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-side-slot {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    background: var(--svv2-panel);
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed > .shader-viewer-v2-files,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed > .shader-viewer-v2-outline,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-graph-layout > .shader-viewer-v2-outline,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-graph-layout [data-svv2-outline-toggle] {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-side-collapsed > .shader-viewer-v2-side-slot,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-side-slot > [hidden] {
     display: none;
   }
 
-  /* Same look as the tool rail on the right; the active marker sits on the
-     outer (left) edge. */
+  /* Activity bar: the active marker sits on the outer (left) edge. */
   .shader-code-viewer-root--v2 .shader-viewer-v2-side-rail {
     display: flex;
     flex-direction: column;
@@ -189,6 +188,18 @@
     right: auto;
   }
 
+  .shader-code-viewer-root--v2 .shader-viewer-v2-side-rail-separator {
+    flex: none;
+    width: 1.1rem;
+    height: 1px;
+    margin: 0.2rem 0;
+    background: var(--svv2-border);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-side-rail-separator[hidden] {
+    display: none;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-main {
     display: grid;
     /* Keep workbench layout deterministic even when intermediate rows are hidden (e.g. tabs on graph page). */
@@ -203,39 +214,6 @@
     min-height: 0;
     border-left: 1px solid var(--svv2-border);
     overflow: hidden;
-  }
-
-  /* Right tool panel (plan §9 R6, 2026-11-27). Only on code pages. A rail of
-     tool buttons sits at the right edge; the open tool shows in the view beside
-     it. The panel spans the toolbar and tab rows like the left panels, so its
-     head and buttons line up with theirs. Collapsed, only the rail is left. */
-  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "toolbar analyzer"
-      "tabs analyzer"
-      "workbench analyzer"
-      "footer footer";
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer {
-    grid-area: analyzer;
-    position: relative;
-    display: none;
-    flex-direction: row;
-    width: var(--svv2-analyzer-width, 22rem);
-    min-width: 0;
-    min-height: 0;
-    border-left: 1px solid var(--svv2-border);
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] .shader-viewer-v2-analyzer {
-    display: flex;
-    border-right: 0;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-main:not([data-svv2-page-mode="code"]) .shader-viewer-v2-analyzer {
-    display: none;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-tool-view {
@@ -289,17 +267,6 @@
     pointer-events: none;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-tool-rail {
-    display: flex;
-    flex: 0 0 2.5rem;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.45rem 0;
-    border-left: 1px solid var(--svv2-border);
-    background: var(--svv2-panel-header);
-  }
-
   .shader-code-viewer-root--v2 .shader-viewer-v2-tool-rail-btn {
     position: relative;
     display: inline-flex;
@@ -345,89 +312,6 @@
     height: 1rem;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-tool-panel-collapsed .shader-viewer-v2-analyzer {
-    width: 2.5rem;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-tool-panel-collapsed .shader-viewer-v2-tool-view {
-    display: none;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-tool-panel-collapsed .shader-viewer-v2-tool-rail {
-    border-left: 0;
-  }
-
-  /* Embedded code views have no tool panel. */
-  :is(
-    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
-    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
-    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
-  ) .shader-viewer-v2-main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "toolbar"
-      "tabs"
-      "workbench"
-      "footer";
-  }
-
-  :is(
-    .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
-    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
-    html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
-  ) .shader-viewer-v2-main .shader-viewer-v2-analyzer {
-    display: none;
-  }
-
-  /* Narrow screens: the panel is a row under the editor, the rail a bar on top. */
-  @media (max-width: 980px) {
-    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "toolbar"
-        "tabs"
-        "workbench"
-        "analyzer"
-        "footer";
-      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    }
-
-    .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer,
-    .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-tool-panel-collapsed .shader-viewer-v2-analyzer {
-      width: auto;
-      max-height: 45vh;
-      flex-direction: column-reverse;
-      border-left: 0;
-      border-top: 1px solid var(--svv2-border);
-    }
-
-    .shader-code-viewer-root--v2 .shader-viewer-v2-tool-rail {
-      flex: 0 0 auto;
-      flex-direction: row;
-      justify-content: flex-end;
-      padding: 0.3rem 0.5rem;
-      border-left: 0;
-      border-bottom: 1px solid var(--svv2-border);
-    }
-
-    .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-tool-panel-collapsed .shader-viewer-v2-tool-rail {
-      border-bottom: 0;
-    }
-
-    .shader-code-viewer-root--v2 .shader-viewer-v2-tool-rail-btn.is-active::after {
-      top: auto;
-      bottom: calc(-0.3rem - 1px);
-      left: 0.3rem;
-      right: 0.3rem;
-      width: auto;
-      height: 2px;
-    }
-
-    .shader-code-viewer-root--v2 .shader-viewer-v2-analyzer .shader-viewer-v2-panel-resizer {
-      display: none;
-    }
-  }
-
   .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar {
     grid-area: toolbar;
   }
@@ -463,7 +347,7 @@
     .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
     html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
     html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="edit"]
-  ) .shader-viewer-v2-outline,
+  ) .shader-viewer-v2-side-slot,
   :is(
     .shader-code-viewer-root--v2[data-svv2-embed-surface="code"],
     html[data-svv2-auto-embed-surface="code"] .shader-code-viewer-root--v2[data-workbench-page="code"],
@@ -582,6 +466,11 @@
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-outline {
     grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* The tool host stacks head, note and the one scrolling body. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-panel.shader-viewer-v2-tool-view {
+    display: flex;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-panel-head {
@@ -1647,15 +1536,6 @@
     padding: 0.5rem;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-panel-resizer--left {
-    right: auto;
-    left: -3px;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-main.is-tool-panel-collapsed .shader-viewer-v2-analyzer .shader-viewer-v2-panel-resizer {
-    display: none;
-  }
-
   .shader-code-viewer-root--v2 .shader-viewer-v2-switch.is-enabled .shader-viewer-v2-switch-label {
     border-color: #0e639c;
     background: rgba(14, 99, 156, 0.2);
@@ -2289,11 +2169,7 @@
     visibility: hidden;
   }
 
-  /* Panel width handles (ui/panel-resize.ts). */
-  .shader-code-viewer-root--v2 .shader-viewer-v2-files,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-outline {
-    position: relative;
-  }
+  /* Panel width handle (ui/panel-resize.ts): on the side slot's right edge. */
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-panel-resizer {
     position: absolute;
@@ -2316,11 +2192,6 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-resizing {
     cursor: col-resize;
     user-select: none;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-files-collapsed .shader-viewer-v2-files .shader-viewer-v2-panel-resizer,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-outline-collapsed .shader-viewer-v2-outline .shader-viewer-v2-panel-resizer {
-    display: none;
   }
 
   @media (max-width: 980px) {
@@ -4845,9 +4716,9 @@
   }
   /* Narrow screens, code first (2026-11-27, drawers 2026-12-01). Everything
      around the editor gets as small as it can: the left rail's buttons sit at
-     the left end of the toolbar, an open side panel is a drawer over the editor
-     (one at a time), the toolbar is one row, the tool panel is left to the
-     settings dialog, and zoom floats over the editor. */
+     the left end of the toolbar, the side slot is a drawer over the editor
+     (one view at a time), the toolbar is one row, and zoom floats over the
+     editor. */
   @media (max-width: 980px) {
     .shader-code-viewer-root--v2 .shader-viewer-v2-shell {
       position: relative;
@@ -4878,7 +4749,7 @@
       height: 2px;
     }
 
-    .shader-code-viewer-root--v2 .shader-viewer-v2-shell > :is(.shader-viewer-v2-files, .shader-viewer-v2-outline) {
+    .shader-code-viewer-root--v2 .shader-viewer-v2-shell > .shader-viewer-v2-side-slot {
       grid-area: auto;
       position: absolute;
       top: var(--svv2-narrow-toolbar-height);
@@ -4899,15 +4770,22 @@
       border-top: 0;
     }
 
-    /* Room for the rail buttons: two, or one on the graph page. */
+    .shader-code-viewer-root--v2 .shader-viewer-v2-side-rail {
+      gap: 0.2rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-side-rail-separator {
+      width: 1px;
+      height: 1.1rem;
+      margin: 0 0.15rem;
+    }
+
+    /* Room for the rail buttons: the rail says how many show on this page
+       (--svv2-side-rail-count, ui/side-views.ts). */
     .shader-code-viewer-root--v2 .shader-viewer-v2-shell .shader-viewer-v2-toolbar {
       box-sizing: border-box;
       min-height: var(--svv2-narrow-toolbar-height);
-      padding-left: 4.4rem;
-    }
-
-    .shader-code-viewer-root--v2 .shader-viewer-v2-shell.is-graph-layout .shader-viewer-v2-toolbar {
-      padding-left: 2.6rem;
+      padding-left: calc(var(--svv2-side-rail-count, 2) * 1.76rem + 1.1rem);
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-toolbar {
@@ -4963,10 +4841,6 @@
     }
 
     .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-button > span:not(.shader-viewer-v2-icon-slot) {
-      display: none;
-    }
-
-    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] .shader-viewer-v2-analyzer {
       display: none;
     }
 

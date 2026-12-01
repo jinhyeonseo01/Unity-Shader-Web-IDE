@@ -1,18 +1,19 @@
-// Width handles of the side panels (plan §9 R4 follow-up, R6). The file and
-// outline panels have theirs on the right edge, the analyzer panel (right side
-// of the editor) on its left edge. Dragging sets --svv2-<panel>-width on the
-// shell; double-click restores the default. Widths are kept per browser.
-// Collapsed panels hide their handle (CSS).
+// Width handles of side panels (plan §9 R4 follow-up, R6). Since 2026-12-01
+// there is one: the side view slot (files, outline, tools) has it on its right
+// edge. Dragging sets --svv2-<panel>-width on the shell; double-click restores
+// the default. Widths are kept per browser. A collapsed slot hides its handle (CSS).
 
-const LIMITS = { files: [180, 640], outline: [160, 560], analyzer: [256, 900] } as const;
-const LEFT_EDGE: ReadonlySet<string> = new Set(["analyzer"]);
+const LIMITS = { side: [180, 900] } as const;
+const LEFT_EDGE: ReadonlySet<string> = new Set<string>();
 const STORAGE_KEY = "shader-viewer-v2.layout.panel-widths.v1";
 
 type PanelName = keyof typeof LIMITS;
 
 function readWidths(): Partial<Record<PanelName, number>> {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Record<PanelName, number>>;
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Record<PanelName | "files", number>>;
+    // Before the shared slot, the file panel had its own width.
+    return { side: stored.side ?? stored.files };
   } catch {
     return {};
   }

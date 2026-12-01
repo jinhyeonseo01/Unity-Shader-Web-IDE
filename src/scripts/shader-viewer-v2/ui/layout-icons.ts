@@ -54,18 +54,10 @@ export function replaceLayoutIcon(host: HTMLElement | null, iconNode: IconNode, 
   host.replaceChildren(createLucideIcon(iconNode, className));
 }
 
-/** Side panel toggles show what the panel holds (file tree, outline) instead
- *  of a direction arrow; the open state is the pressed look of the button
- *  (aria-expanded) (2026-11-27). */
+/** Rail buttons of the side panels show what the panel holds (file tree,
+ *  outline); the open state is the pressed look of the button (2026-11-27). */
 export const SIDE_PANEL_ICONS = { files: FolderTree as IconNode, outline: ListTree as IconNode } as const;
 
-export function setSidePanelIcon(host: HTMLElement | null, panel: keyof typeof SIDE_PANEL_ICONS): void {
-  replaceLayoutIcon(
-    host,
-    SIDE_PANEL_ICONS[panel],
-    "shader-viewer-v2-action-icon shader-viewer-v2-tool-rail-icon",
-  );
-}
 
 export function mountLayoutIcons(root: HTMLElement): void {
   const iconHosts: Array<[selector: string, icon: IconNode]> = [
@@ -80,8 +72,6 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-highlight-settings]", SlidersHorizontal as IconNode],
     ["[data-svv2-icon-files-filter]", ListFilter as IconNode],
     ["[data-svv2-icon-highlight-settings-close]", X as IconNode],
-    ["[data-svv2-icon-files-toggle]", SIDE_PANEL_ICONS.files],
-    ["[data-svv2-icon-outline-toggle]", SIDE_PANEL_ICONS.outline],
     ["[data-svv2-icon-nav-back]", ArrowLeft as IconNode],
     ["[data-svv2-icon-nav-forward]", ArrowRight as IconNode],
     ["[data-svv2-icon-export]", Download as IconNode],

@@ -35,33 +35,10 @@ export function renderViewerV2LayoutMarkup(
       </div>
     </header>
     <div class="shader-viewer-v2-shell" data-svv2-shell>
-      <!-- Left rail (2026-12-01): like the tool rail on the right, a button per
-           side panel; pressing it opens or closes that panel. Files comes first
-           and starts open. -->
-      <nav class="shader-viewer-v2-side-rail" data-svv2-side-rail aria-label="${text("layout.sideRail.aria")}">
-        <button
-          type="button"
-          class="shader-viewer-v2-tool-rail-btn shader-viewer-v2-side-rail-btn"
-          data-svv2-files-toggle
-          aria-controls="svv2-files-panel"
-          aria-expanded="true"
-          aria-label="${text("layout.files.toggle.aria")}"
-          title="${text("layout.files.toggle.aria")}"
-        >
-          <span class="shader-viewer-v2-icon-slot" data-svv2-icon-files-toggle aria-hidden="true"></span>
-        </button>
-        <button
-          type="button"
-          class="shader-viewer-v2-tool-rail-btn shader-viewer-v2-side-rail-btn"
-          data-svv2-outline-toggle
-          aria-controls="svv2-outline-panel"
-          aria-expanded="false"
-          aria-label="${text("layout.outline.toggle.aria")}"
-          title="${text("layout.outline.toggle.aria")}"
-        >
-          <span class="shader-viewer-v2-icon-slot" data-svv2-icon-outline-toggle aria-hidden="true"></span>
-        </button>
-      </nav>
+      <!-- Side rail and slot (2026-12-01, ui/side-views.ts): the views register
+           their buttons (panels first, then tools); one view shows in the slot. -->
+      <nav class="shader-viewer-v2-side-rail" data-svv2-side-rail aria-label="${text("layout.sideRail.aria")}"></nav>
+      <div class="shader-viewer-v2-side-slot" data-svv2-side-slot>
       <aside class="shader-viewer-v2-panel shader-viewer-v2-files" id="svv2-files-panel" data-svv2-files-panel>
         <div class="shader-viewer-v2-panel-head">
           <div class="shader-viewer-v2-panel-head-left">
@@ -170,6 +147,19 @@ export function renderViewerV2LayoutMarkup(
         </div>
         <div class="shader-viewer-v2-list" data-svv2-outline-list></div>
       </aside>
+        <!-- Tool views share this host: the open tool's part of the settings
+             dialog moves into the body (bootstrap/highlight-preprocess-ui.ts). -->
+        <aside class="shader-viewer-v2-panel shader-viewer-v2-tool-view shader-viewer-v2-analyzer" id="svv2-tool-panel" data-svv2-tool-host hidden>
+          <div class="shader-viewer-v2-panel-head">
+            <div class="shader-viewer-v2-panel-head-left">
+              <span class="shader-viewer-v2-panel-title" data-svv2-tool-title>${text("layout.analyzerPanel.title")}</span>
+              <span class="shader-viewer-v2-panel-subtitle" data-svv2-tool-subtitle>${text("layout.analyzerPanel.subtitle")}</span>
+            </div>
+          </div>
+          <p class="shader-viewer-v2-tool-note" data-svv2-tool-note hidden>${text("layout.toolPanel.inDialog")}</p>
+          <div class="shader-viewer-v2-analyzer-body" data-svv2-tool-body></div>
+        </aside>
+      </div>
       <section class="shader-viewer-v2-main" data-svv2-main>
         <header class="shader-viewer-v2-toolbar">
           <div class="shader-viewer-v2-toolbar-left">
@@ -306,30 +296,6 @@ export function renderViewerV2LayoutMarkup(
             </section>
           </div>
         </div>
-        <!-- Right tool panel (plan §9 R6, 2026-11-27): a rail of tool buttons at the
-             right edge; a button opens its tool in the view beside it, pressing it
-             again collapses the view. The tools are parts of the settings dialog
-             (analyzer, display options) that move in here while open. -->
-        <aside class="shader-viewer-v2-panel shader-viewer-v2-analyzer" data-svv2-analyzer-panel>
-          <div class="shader-viewer-v2-tool-view">
-            <div class="shader-viewer-v2-panel-head">
-              <div class="shader-viewer-v2-panel-head-left">
-                <span class="shader-viewer-v2-panel-title" data-svv2-tool-title>${text("layout.analyzerPanel.title")}</span>
-                <span class="shader-viewer-v2-panel-subtitle" data-svv2-tool-subtitle>${text("layout.analyzerPanel.subtitle")}</span>
-              </div>
-            </div>
-            <p class="shader-viewer-v2-tool-note" data-svv2-tool-note hidden>${text("layout.toolPanel.inDialog")}</p>
-            <div class="shader-viewer-v2-analyzer-body" data-svv2-analyzer-body></div>
-          </div>
-          <nav class="shader-viewer-v2-tool-rail" aria-label="${text("layout.toolPanel.aria")}">
-            <button type="button" class="shader-viewer-v2-tool-rail-btn" data-svv2-tool-button="analyzer" aria-pressed="false">
-              <span class="shader-viewer-v2-icon-slot" data-svv2-icon-tool-analyzer aria-hidden="true"></span>
-            </button>
-            <button type="button" class="shader-viewer-v2-tool-rail-btn" data-svv2-tool-button="display" aria-pressed="false">
-              <span class="shader-viewer-v2-icon-slot" data-svv2-icon-tool-display aria-hidden="true"></span>
-            </button>
-          </nav>
-        </aside>
         <footer class="shader-viewer-v2-footer">
           <div class="shader-viewer-v2-zoom" role="group" aria-label="${text("layout.zoom.aria")}">
             <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-out aria-label="${text("layout.zoom.out.aria")}">-</button>

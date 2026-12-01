@@ -5,6 +5,7 @@ import type {
 } from "../types";
 import type { FileView } from "../../../analysis-core/services/file-view";
 import type { KeywordContextGroup } from "./index-v5-bridge";
+import type { SideViewController } from "../ui/side-views";
 import type { SemanticToken } from "../../../analysis-core/services/semantic-tokens";
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
@@ -145,6 +146,7 @@ export type RuntimeState = {
   manifest: ViewerV2Manifest;
   catalog: UnityLanguageCatalog;
   layout: ReturnType<typeof mountViewerV2Layout>;
+  sideViews: SideViewController;
   documentState: ReturnType<typeof createDocumentState>;
   uiState: ReturnType<typeof createInitialUiState>;
   workbenchState: ReturnType<typeof createInitialWorkbenchState>;

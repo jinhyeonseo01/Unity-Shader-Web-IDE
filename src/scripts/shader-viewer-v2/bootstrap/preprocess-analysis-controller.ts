@@ -390,7 +390,8 @@ export function createPreprocessAnalysisController(
       return;
     }
     await refreshAnalysisBridgeStateForFile(fileId);
-    if (options?.refreshContextIfOpen !== false && state.highlightSettingsPopoverOpen) {
+    // The keyword list shows in the settings dialog or in the analyzer side view.
+    if (options?.refreshContextIfOpen !== false && (state.highlightSettingsPopoverOpen || state.sideViews.isShown("analyzer"))) {
       void refreshHighlightMacroContextCatalog();
     }
     if (state.documentState.currentFileId === fileId) {
