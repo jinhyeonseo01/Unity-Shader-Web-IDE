@@ -178,65 +178,178 @@ function createKeywordGroupRow(
     location: `${group.fileId.split("/").pop() ?? group.fileId}:${group.line}`,
   });
   const selected = keywords.find((keyword) => state.highlightEnabledMacros.has(keyword)) ?? "";
+  if (keywords.length > 1) return createKeywordChoiceRow(state, text, callbacks, group, keywords, selected, location);
+
+  const keyword = keywords[0];
   const rowEl = document.createElement("div");
   rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
   rowEl.classList.toggle("is-on", Boolean(selected));
+  const copyEl = document.createElement("div");
+  copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+  const titleEl = document.createElement("p");
+  titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+  titleEl.textContent = keyword;
+  copyEl.appendChild(titleEl);
+  const toggleEl = createHighlightSettingsSwitch(
+    state,
+    text,
+    Boolean(selected),
+    state.highlightAnalysisBusy,
+    text(state, "layout.highlightSettings.macros.toggle.aria", { macro: keyword }),
+    () => callbacks.onSelectKeywordGroupOption(group.options, selected ? "_" : keyword),
+  );
+  rowEl.title = `${keyword}\n${group.directive}\n${location}`;
+  rowEl.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("button")) return;
+    toggleEl.click();
+  });
+  rowEl.appendChild(copyEl);
+  rowEl.appendChild(toggleEl);
+  return rowEl;
+}
 
-  if (keywords.length === 1) {
-    const keyword = keywords[0];
-    const copyEl = document.createElement("div");
-    copyEl.className = "shader-viewer-v2-highlight-settings-copy";
-    const titleEl = document.createElement("p");
-    titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
-    titleEl.textContent = keyword;
-    copyEl.appendChild(titleEl);
-    const toggleEl = createHighlightSettingsSwitch(
-      state,
-      text,
-      Boolean(selected),
-      state.highlightAnalysisBusy,
-      text(state, "layout.highlightSettings.macros.toggle.aria", { macro: keyword }),
-      () => callbacks.onSelectKeywordGroupOption(group.options, selected ? "_" : keyword),
-    );
-    rowEl.title = `${keyword}\n${group.directive}\n${location}`;
-    rowEl.addEventListener("click", (event) => {
-      if (event.target instanceof Element && event.target.closest("button")) return;
-      toggleEl.click();
-    });
-    rowEl.appendChild(copyEl);
-    rowEl.appendChild(toggleEl);
-    return rowEl;
-  }
+// Choice rows (2026-12-01): a group of two or more keywords is one row like the
+// switch rows (name on the left, control on the right). The row shows the chosen
+// keyword, or every option dimmed while the group is off; the control is a
+// selector chip. Clicking the row opens the options under it as a radio list.
+// Which row is open survives re-renders (the analysis re-renders the panel).
+let openChoiceKey: string | null = null;
+let focusChoiceKey: string | null = null;
 
-  rowEl.classList.add("shader-viewer-v2-highlight-settings-macro-row--group");
-  rowEl.title = `${group.directive}\n${location}`;
-  const directiveEl = document.createElement("p");
-  directiveEl.className = "shader-viewer-v2-highlight-settings-group-directive";
-  directiveEl.textContent = group.directive;
-  const selectEl = document.createElement("select");
-  selectEl.className = "shader-viewer-v2-mode-select shader-viewer-v2-highlight-settings-group-select";
-  selectEl.disabled = state.highlightAnalysisBusy;
-  selectEl.setAttribute("aria-label", text(state, "layout.highlightSettings.group.select.aria", { directive: group.directive }));
+function createKeywordChoiceRow(
+  state: RuntimeState,
+  text: HighlightTextFn,
+  callbacks: HighlightPreprocessUiCallbacks,
+  group: KeywordContextGroup,
+  keywords: readonly string[],
+  selected: string,
+  location: string,
+): HTMLElement {
+  const key = `${group.fileId}:${group.line}:${group.options.join(" ")}`;
+  const isOpen = openChoiceKey === key;
+  const busy = state.highlightAnalysisBusy;
   // "_" is Unity's "no keyword"; a group without it still lets the analysis
   // run with none of its keywords.
-  const offEl = document.createElement("option");
-  offEl.value = "_";
-  offEl.textContent = text(state, group.options.includes("_") ? "layout.highlightSettings.group.off" : "layout.highlightSettings.group.none");
-  selectEl.appendChild(offEl);
-  for (const keyword of keywords) {
-    const optionEl = document.createElement("option");
-    optionEl.value = keyword;
-    optionEl.textContent = keyword;
-    selectEl.appendChild(optionEl);
+  const offLabel = text(state, group.options.includes("_") ? "layout.highlightSettings.group.off" : "layout.highlightSettings.group.none");
+  const panelId = `svv2-choice-${group.line}-${keywords.join("-").replace(/[^A-Za-z0-9_-]/g, "")}`;
+
+  const wrapEl = document.createElement("div");
+  wrapEl.className = "shader-viewer-v2-highlight-settings-macro-choice";
+  wrapEl.classList.toggle("is-open", isOpen);
+
+  const headEl = document.createElement("button");
+  headEl.type = "button";
+  headEl.className = "shader-viewer-v2-highlight-settings-macro-row shader-viewer-v2-highlight-settings-macro-row--choice";
+  headEl.classList.toggle("is-on", Boolean(selected));
+  headEl.disabled = busy;
+  headEl.title = `${keywords.join("\n")}\n${group.directive}\n${location}`;
+  headEl.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  headEl.setAttribute("aria-controls", panelId);
+  headEl.setAttribute("aria-label", `${text(state, "layout.highlightSettings.group.select.aria", { directive: group.directive })}: ${selected || offLabel}`);
+
+  const titleEl = document.createElement("span");
+  titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+  if (selected) {
+    titleEl.textContent = selected;
+  } else {
+    titleEl.classList.add("is-placeholder");
+    titleEl.textContent = keywords.join(" · ");
   }
-  selectEl.value = selected || "_";
-  selectEl.addEventListener("click", (event) => event.stopPropagation());
-  selectEl.addEventListener("change", () => {
-    void callbacks.onSelectKeywordGroupOption(group.options, selectEl.value);
+
+  const chipEl = document.createElement("span");
+  chipEl.className = "shader-viewer-v2-choice-chip";
+  chipEl.setAttribute("aria-hidden", "true");
+  const chipValueEl = document.createElement("span");
+  chipValueEl.className = "shader-viewer-v2-choice-chip-value";
+  chipValueEl.textContent = selected ? `${keywords.indexOf(selected) + 1}/${keywords.length}` : offLabel;
+  const chevronEl = document.createElement("span");
+  chevronEl.className = "shader-viewer-v2-choice-chip-chevron";
+  chipEl.appendChild(chipValueEl);
+  chipEl.appendChild(chevronEl);
+
+  headEl.appendChild(titleEl);
+  headEl.appendChild(chipEl);
+  headEl.addEventListener("click", () => {
+    openChoiceKey = isOpen ? null : key;
+    focusChoiceKey = key;
+    // Re-render this row only: the panel opens without re-running the analysis.
+    wrapEl.replaceWith(createKeywordChoiceRow(state, text, callbacks, group, keywords, selected, location));
   });
-  rowEl.appendChild(directiveEl);
-  rowEl.appendChild(selectEl);
-  return rowEl;
+  wrapEl.appendChild(headEl);
+
+  if (isOpen) {
+    const panelEl = document.createElement("div");
+    panelEl.className = "shader-viewer-v2-choice-panel";
+    panelEl.id = panelId;
+    panelEl.setAttribute("role", "radiogroup");
+    panelEl.setAttribute("aria-label", text(state, "layout.highlightSettings.group.select.aria", { directive: group.directive }));
+    const values = ["_", ...keywords];
+    const optionEls: HTMLButtonElement[] = [];
+    for (const value of values) {
+      const checked = value === (selected || "_");
+      const optionEl = document.createElement("button");
+      optionEl.type = "button";
+      optionEl.className = "shader-viewer-v2-choice-option";
+      optionEl.classList.toggle("is-checked", checked);
+      optionEl.classList.toggle("is-off", value === "_");
+      optionEl.disabled = busy;
+      optionEl.setAttribute("role", "radio");
+      optionEl.setAttribute("aria-checked", checked ? "true" : "false");
+      optionEl.tabIndex = checked ? 0 : -1;
+      const nameEl = document.createElement("span");
+      nameEl.className = "shader-viewer-v2-choice-option-name";
+      nameEl.textContent = value === "_" ? offLabel : value;
+      const radioEl = document.createElement("span");
+      radioEl.className = "shader-viewer-v2-choice-radio";
+      radioEl.setAttribute("aria-hidden", "true");
+      optionEl.appendChild(nameEl);
+      optionEl.appendChild(radioEl);
+      optionEl.addEventListener("click", () => {
+        openChoiceKey = null;
+        focusChoiceKey = key;
+        if (checked) {
+          wrapEl.replaceWith(createKeywordChoiceRow(state, text, callbacks, group, keywords, selected, location));
+          return;
+        }
+        void callbacks.onSelectKeywordGroupOption(group.options, value);
+      });
+      optionEls.push(optionEl);
+      panelEl.appendChild(optionEl);
+    }
+    // Arrow keys move between options (choosing re-runs the analysis, so it
+    // waits for Enter / Space); Escape closes the list.
+    panelEl.addEventListener("keydown", (event) => {
+      const index = optionEls.indexOf(document.activeElement as HTMLButtonElement);
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const next = optionEls[(index + (event.key === "ArrowDown" ? 1 : optionEls.length - 1)) % optionEls.length];
+        for (const el of optionEls) el.tabIndex = el === next ? 0 : -1;
+        next.focus();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        headEl.click();
+      }
+    });
+    const metaEl = document.createElement("p");
+    metaEl.className = "shader-viewer-v2-choice-meta";
+    metaEl.textContent = `${group.directive} · ${location}`;
+    panelEl.appendChild(metaEl);
+    wrapEl.appendChild(panelEl);
+  }
+
+  // Keep the keyboard focus on this row across re-renders. While the analysis
+  // runs the row is disabled and other renders replace it, so the key stays
+  // until a render that is still on the page takes the focus.
+  if (focusChoiceKey === key && !busy) {
+    requestAnimationFrame(() => {
+      if (focusChoiceKey !== key || !wrapEl.isConnected) return;
+      focusChoiceKey = null;
+      const target = wrapEl.querySelector<HTMLButtonElement>(".shader-viewer-v2-choice-option.is-checked") ?? headEl;
+      target.focus({ preventScroll: true });
+    });
+  }
+  return wrapEl;
 }
 
 function getHighlightPresetLabel(

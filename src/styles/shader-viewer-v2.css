@@ -1438,28 +1438,170 @@
     padding: 0 0.5rem 0.5rem;
   }
 
-  /* A keyword group with two or more keywords: directive above, choice below. */
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row--group {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.16rem;
-    padding-top: 0.3rem;
-    padding-bottom: 0.34rem;
+  /* A keyword group with two or more keywords (2026-12-01): a row like the
+     switch rows with a selector chip where the switch sits; the options open
+     under it as a radio list. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-list > .shader-viewer-v2-highlight-settings-macro-choice + *,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-list > * + .shader-viewer-v2-highlight-settings-macro-choice {
+    border-top: 1px solid #2a2a2d;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row--choice {
+    width: 100%;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row--choice:disabled {
     cursor: default;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-directive {
-    margin: 0;
-    color: #8a8a8a;
-    font-family: var(--svv2-code-font, monospace);
-    font-size: 0.62rem;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row--choice:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px #007acc;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-group-select {
-    width: 100%;
-    min-width: 0;
-    height: 1.5rem;
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row .shader-viewer-v2-highlight-settings-row-title.is-placeholder {
+    color: #8a8a8a;
+    font-weight: 400;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.26rem;
+    height: 1rem;
+    min-width: 1.9rem;
+    padding: 0 0.3rem 0 0.4rem;
+    border: 1px solid #4b4b4b;
+    border-radius: 999px;
+    background: #1f1f1f;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.24);
+    color: #9d9d9d;
+    font-size: 0.6rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-chip-value {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-chip-chevron {
+    width: 0.32rem;
+    height: 0.32rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.08rem) rotate(45deg);
+    transition: transform 140ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row--choice:hover .shader-viewer-v2-choice-chip {
+    border-color: #5a5a5a;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-row--choice.is-on .shader-viewer-v2-choice-chip {
+    border-color: #1177bb;
+    background: #0e639c;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-choice.is-open .shader-viewer-v2-choice-chip-chevron {
+    transform: translateY(0.08rem) rotate(-135deg);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-choice.is-open > .shader-viewer-v2-highlight-settings-macro-row--choice {
+    background: #2a2d2e;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-panel {
+    display: grid;
+    padding: 0.12rem 0 0.2rem;
+    border-top: 1px solid #2a2a2d;
+    background: #1b1b1d;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.45rem;
+    padding: 0.1rem 0.45rem 0.1rem 1.05rem;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: transparent;
+    color: #b8b8b8;
+    cursor: pointer;
     font-family: var(--svv2-code-font, monospace);
     font-size: 0.68rem;
+    text-align: left;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option:hover:not(:disabled) {
+    background: #2a2d2e;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px #007acc;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option:disabled {
+    cursor: default;
+    opacity: 0.56;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option.is-off .shader-viewer-v2-choice-option-name {
+    color: #8a8a8a;
+    font-family: var(--svv2-ui-font);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option.is-checked {
+    border-left-color: #1177bb;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-radio {
+    width: 0.78rem;
+    height: 0.78rem;
+    box-sizing: border-box;
+    border: 1px solid #5a5a5a;
+    border-radius: 999px;
+    background: #1f1f1f;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option:hover:not(:disabled) .shader-viewer-v2-choice-radio {
+    border-color: #7a7a7a;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-option.is-checked .shader-viewer-v2-choice-radio {
+    border-color: #1177bb;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 0.2rem #0e639c;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-choice-meta {
+    margin: 0.12rem 0 0;
+    padding: 0 0.45rem 0 1.05rem;
+    overflow: hidden;
+    color: #6f6f73;
+    font-family: var(--svv2-code-font, monospace);
+    font-size: 0.6rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-macro-list {
