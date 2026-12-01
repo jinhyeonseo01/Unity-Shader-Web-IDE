@@ -7,7 +7,7 @@ updated: 2026-12-01
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-오른쪽 도구 막대의 **표시 설정** 버튼(슬라이더 모양)이나 **상세 설정** → **일반** 탭에서 엽니다.
+왼쪽 세로 막대의 **표시 설정** 버튼(슬라이더 모양)이나 **상세 설정** → **일반** 탭에서 엽니다.
 
 [![표시 설정 패널](/images/ide-help/ko/display.webp)](/images/ide-help/ko/display.webp)
 

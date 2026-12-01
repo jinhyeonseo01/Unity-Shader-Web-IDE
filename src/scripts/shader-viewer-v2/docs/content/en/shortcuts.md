@@ -20,7 +20,7 @@ updated: 2026-12-01
 | `Ctrl(Cmd)+Space` | Completion |
 | `/`, `Ctrl(Cmd)+P` | Jump to the file search (on the Index page, `/` is the Index search) |
 | `Ctrl(Cmd)+W` | Close the current tab |
-| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+wheel | Zoom in / out / 100% |
+| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+wheel | Zoom in / out / default zoom (65% on narrow screens) |
 
 ## Saving and exporting
 

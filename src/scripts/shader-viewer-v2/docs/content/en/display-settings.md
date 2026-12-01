@@ -7,7 +7,7 @@ updated: 2026-12-01
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-Open it with the **Display settings** button (sliders) on the tool rail at the right, or from **Detailed Settings** → the **General** tab.
+Open it with the **Display settings** button (sliders) on the left rail, or from **Detailed Settings** → the **General** tab.
 
 [![Display settings panel](/images/ide-help/en/display.webp)](/images/ide-help/en/display.webp)
 

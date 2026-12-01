@@ -24,13 +24,13 @@ Hover a function, struct, macro or variable to see its signature (or the macro b
 
 ## Outline
 
-Open the panel with the outline button at the left of the toolbar. It lists the macros, structs and functions of the current file with their line numbers, and the box above filters them by name. Click an entry to jump to its line.
+Open it with the **Outline** button on the left rail (on narrow screens, at the left end of the editor toolbar). It lists the macros, structs and functions of the current file with their line numbers, and the box above filters them by name. Click an entry to jump to its line.
 
 ## More editor features
 
 - `Ctrl(Cmd)+F` find, `Ctrl(Cmd)+G` go to line, `F1` command list.
 - `Ctrl(Cmd)+Space`: open the completion list (handy in Workspaces).
-- Zoom: `-` / `100%` / `+` at the bottom right, or `Ctrl(Cmd)`+wheel, `Ctrl(Cmd)+=`, `-`, `0`.
+- Zoom: `−` / `100%` / `+` at the right of the status bar under the editor, or `Ctrl(Cmd)`+wheel, `Ctrl(Cmd)+=`, `-`, `0`. The zoom moves through fixed steps from 50% to 200%; the number and `Ctrl(Cmd)+0` go back to the default (100% on wide screens, 65% on narrow ones).
 - `#if` blocks that do not compile with the current keywords are faded. Choose the keywords in [Analyzer and keywords](?doc=analyzer-keywords).
 
 ## Copy link, copy embed, export

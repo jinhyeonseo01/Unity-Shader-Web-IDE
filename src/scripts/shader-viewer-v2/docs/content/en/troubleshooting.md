@@ -29,9 +29,9 @@ The current keywords do not compile those blocks.
 - Pick another preset, or turn on individual keywords.
 - If you do not want dimming at all, turn off **Dim inactive code** in [Display settings](?doc=display-settings).
 
-## The tool panel on the right is missing
+## The analyzer or display settings are missing
 
-At 980px wide or less, the tool panel is hidden. Open the analyzer and display settings from **Detailed Settings** (an icon) in the toolbar. On a wide screen where the panel is just collapsed, click a button on the rail at the right edge.
+Open them with the buttons below the divider on the left rail. They exist on the code pages (Shaders, Workspaces) only, not on Index, Graph or Documents. At 980px wide or less the buttons move to the left end of the editor toolbar and open as a drawer over the editor. **Detailed Settings** opens the same content too.
 
 ## I cannot edit
 

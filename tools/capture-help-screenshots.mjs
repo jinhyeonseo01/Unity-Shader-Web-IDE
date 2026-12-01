@@ -197,10 +197,8 @@ const SHOTS = [
     name: "layout",
     viewport: { width: 1680, height: 900 },
     async run(page, locale) {
+      // Fresh storage: the side panel shows Files (the default view).
       await openFile(page, locale, LIT_FORWARD, 60);
-      await page.evaluate(`document.querySelector('[data-svv2-outline-toggle]')?.click(); true`);
-      await page.evaluate(`document.querySelector('[data-svv2-tool-button=analyzer]').click(); true`);
-      await page.sleep(1500);
       await page.evaluate(`(() => {
         const links = [...document.querySelectorAll('[data-svv2-feature-nav] a, [data-svv2-feature-nav] button')];
         links.at(-1).setAttribute('data-shot-last-nav', '');
@@ -208,12 +206,12 @@ const SHOTS = [
       })()`);
       await page.evaluate(`__shots.mark([
         [1, '[data-shot-last-nav]', 1, 0.5, 22, 0],
-        [2, '[data-svv2-files-panel]', 0.6, 0.32],
-        [3, '[data-svv2-outline-panel]', 0.6, 0.32],
-        [4, '[data-svv2-mode-select]', 1, 0.5, 24, 0],
-        [5, '.monaco-editor', 0.62, 0.5],
-        [6, '.shader-viewer-v2-tool-view', 0.85, 0.045],
-        [7, '.shader-viewer-v2-tool-rail', 0.5, 0.2],
+        [2, '[data-svv2-side-view-button=files]', 1, 0.5, 14, 0],
+        [3, '[data-svv2-side-view-button=analyzer]', 1, 0.5, 14, 0],
+        [4, '[data-svv2-files-panel]', 0.6, 0.32],
+        [5, '[data-svv2-mode-select]', 1, 0.5, 24, 0],
+        [6, '.monaco-editor', 0.62, 0.5],
+        [7, '.shader-viewer-v2-zoom', 0, 0.5, -18, 0],
       ]); true`);
       return null;
     },
@@ -260,9 +258,9 @@ const SHOTS = [
     scale: 2,
     async run(page, locale) {
       await openFile(page, locale, LIT_FORWARD, 1);
-      await page.evaluate(`document.querySelector('[data-svv2-tool-button=analyzer]').click(); true`);
+      await page.evaluate(`document.querySelector('[data-svv2-side-view-button=analyzer]').click(); true`);
       await page.sleep(1500);
-      return page.evaluate(`__shots.rect('[data-svv2-analyzer-panel]')`);
+      return page.evaluate(`__shots.rect('[data-svv2-tool-host]')`);
     },
   },
   {
@@ -271,10 +269,10 @@ const SHOTS = [
     scale: 2,
     async run(page, locale) {
       await openFile(page, locale, LIT_FORWARD, 1);
-      await page.evaluate(`document.querySelector('[data-svv2-tool-button=analyzer]').click(); true`);
+      await page.evaluate(`document.querySelector('[data-svv2-side-view-button=analyzer]').click(); true`);
       await page.sleep(1200);
       await page.evaluate(`(() => {
-        const tab = [...document.querySelectorAll('[data-svv2-analyzer-panel] [role=tab], [data-svv2-analyzer-panel] button')]
+        const tab = [...document.querySelectorAll('[data-svv2-tool-host] [role=tab], [data-svv2-tool-host] button')]
           .find((b) => /개별 매크로|Individual Macros/.test(b.textContent));
         tab.click();
         return true;
@@ -282,7 +280,7 @@ const SHOTS = [
       await page.sleep(1000);
       // Scroll so the keyword search and the first sections fill the panel.
       await page.evaluate(`(() => {
-        const body = document.querySelector('[data-svv2-analyzer-body]');
+        const body = document.querySelector('[data-svv2-tool-body]');
         const heading = [...body.querySelectorAll('*')].find((el) =>
           el.children.length === 0 && /^(현재 셰이더 컨텍스트|Current Shader Context)$/.test(el.textContent.trim()));
         const search = body.querySelector('input[type=search], input[placeholder]');
@@ -291,7 +289,7 @@ const SHOTS = [
         return true;
       })()`);
       await page.sleep(500);
-      return page.evaluate(`__shots.rect('[data-svv2-analyzer-panel]')`);
+      return page.evaluate(`__shots.rect('[data-svv2-tool-host]')`);
     },
   },
   {
@@ -308,9 +306,9 @@ const SHOTS = [
     scale: 2,
     async run(page, locale) {
       await openFile(page, locale, LIT_FORWARD, 1);
-      await page.evaluate(`document.querySelector('[data-svv2-tool-button=display]').click(); true`);
+      await page.evaluate(`document.querySelector('[data-svv2-side-view-button=display]').click(); true`);
       await page.sleep(1200);
-      return page.evaluate(`(() => { const r = __shots.rect('[data-svv2-analyzer-panel]'); return { ...r, height: Math.min(r.height, 640) }; })()`);
+      return page.evaluate(`(() => { const r = __shots.rect('[data-svv2-tool-host]'); return { ...r, height: Math.min(r.height, 640) }; })()`);
     },
   },
   {

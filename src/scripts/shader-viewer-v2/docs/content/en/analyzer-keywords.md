@@ -15,8 +15,8 @@ The **Analyzer** is where you pick those keywords.
 
 ## Opening the analyzer
 
-- On a wide screen: the **Analyzer** button (a magnifier) on the tool rail at the right edge. Click it again to collapse the panel. Drag the panel's left edge to change its width.
-- On any screen: **Detailed Settings** in the editor toolbar → the **Analyzer** tab. While the dialog is open, the panel says it is open in the settings dialog, and it comes back when you close the dialog.
+- The **Analyzer** button (a magnifier) on the left rail. It opens in the side panel; click it again to collapse it. On narrow screens the button sits at the left end of the editor toolbar and the analyzer opens as a drawer over the editor.
+- **Detailed Settings** in the editor toolbar → the **Analyzer** tab. While the dialog is open, the side panel says it is open in the settings dialog, and it comes back when you close the dialog.
 
 [![Analyzer panel](/images/ide-help/en/analyzer.webp)](/images/ide-help/en/analyzer.webp)
 
@@ -55,6 +55,9 @@ Change a keyword after picking a preset and the preset name turns into **Custom*
 
 The **Individual Macros** tab turns keywords on and off one at a time. Click a row to toggle it; hover the row for its description. The search box at the top stays in place as you scroll the list.
 
+- Click a section title to fold or unfold it; the number beside it counts the section's entries. Only **Current Shader Context** starts unfolded, and a search unfolds the sections that have a match.
+- **Current Shader Context** lists keywords by `#pragma` line (keyword group). A group with one keyword (`multi_compile _ _FOG`) is a switch; a group with several is a list to pick one from (**Off** or **None** turns the whole group off). Hover a group to see where it is declared.
+
 | Section | What it holds |
 |---|---|
 | Current Shader Context | Every keyword the passes analyzing this file declare with `#pragma`. Keywords that are also in a section below say which one |
@@ -67,7 +70,7 @@ The **Individual Macros** tab turns keywords on and off one at a time. Click a r
 | 2D / Nature / Utility | Keywords of 2D lights, SpeedTree, deferred lighting, copy and blit passes |
 | Saved Custom | Names that are not in the lists, added by you (**Add Macro**). Saved in this browser |
 
-> Only one keyword of a group (`multi_compile _ A B C`) is ever on at a time. Turning on several keywords of the same group gives a combination Unity never compiles.
+> Only one keyword of a group (`multi_compile _ A B C`) is ever on at a time. The Current Shader Context list keeps to that rule. Turning on several keywords of the same group in the sections below gives a combination Unity never compiles.
 
 ## Going back
 
