@@ -30,7 +30,7 @@ using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public static class DefineProbe
+public static partial class DefineProbe
 {
     const string GeneratedDir = "Assets/DefineProbeGenerated";
     const string ShaderName = "Hidden/DefineProbe";
@@ -127,7 +127,7 @@ public static class DefineProbe
         ("gles3-web", "GLES3x", "WebGL", "OpenGLES3"),
         ("ps5", "PS5", "PS5", ""),
         ("switch", "Switch", "Switch", ""),
-        ("gamecore-series", "GameCoreXboxSeries", "GameCoreXboxSeries", "GameCoreXboxSeries"),
+        ("gamecore-xboxseries", "GameCoreXboxSeries", "GameCoreXboxSeries", "GameCoreXboxSeries"),
     };
 
     static Action UseGraphicsApi(BuildTarget target, string api)
@@ -223,7 +223,7 @@ public static class DefineProbe
                 cases.Add($"    {{\"variation\": {Q(variation.id)}, \"error\": \"setting could not be applied\"}}");
                 continue;
             }
-            foreach (var platform in Platforms.Where(p => p.api != "" && p.id != "gamecore-series" && p.id != "webgpu-web"))
+            foreach (var platform in Platforms.Where(p => p.api != "" && p.id != "gamecore-xboxseries" && p.id != "webgpu-web"))
                 ProbePlatform(data, platform, variation.id, cases, allPasses: false);
             try { variation.restore(); } catch (Exception e) { Debug.LogWarning($"[DefineProbe] restore {variation.id}: {e.Message}"); }
         }

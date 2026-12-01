@@ -54,13 +54,28 @@ export function dirnameOf(fileId: string): string {
   return index >= 0 ? fileId.slice(0, index) : "";
 }
 
+// Console graphics API headers ship in licensed platform packages
+// (`UnityPlatforms/<platform>/...`), not in the public sources. Core's
+// Common.hlsl includes one per console; without it TEXTURE2D, CBUFFER_START
+// and the rest are undefined. The analyzer reads Core's D3D11.hlsl in its
+// place: Core's own console header API/Switch.hlsl says it began as "a
+// straight copy from D3D11.hlsl", and GameCore also defines SHADER_API_D3D11
+// (plan §9 R11 step 0, docs/reviews/unity-injected-defines-2026-12-01.md).
+export const PLATFORM_API_HEADER_STAND_INS: Readonly<Record<string, string>> = {
+  "UnityPlatforms/GameCore/ShaderLibrary/API/GameCore.hlsl": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
+  "UnityPlatforms/PS4/ShaderLibrary/API/PSSL.hlsl": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
+  "UnityPlatforms/PS5/ShaderLibrary/API/PSSL.hlsl": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
+};
+
 export function createIncludeResolver(params: {
   aliases?: PackageAlias[];
   exists: (fileId: string) => boolean;
   extraRoots?: string[]; // searched for includes not found elsewhere (default: the built-in CGIncludes)
+  standIns?: Readonly<Record<string, string>>; // default: PLATFORM_API_HEADER_STAND_INS
 }) {
   const aliases = params.aliases ?? DEFAULT_PACKAGE_ALIASES;
   const extraRoots = params.extraRoots ?? [BUILTIN_INCLUDE_ALIAS];
+  const standIns = params.standIns ?? PLATFORM_API_HEADER_STAND_INS;
   return function resolveInclude(literal: string, fromFileId: string): string | null {
     const lit = literal.replace(/\\/g, "/").trim();
     for (const { packageName, alias } of aliases) {
@@ -83,6 +98,7 @@ export function createIncludeResolver(params: {
       const candidate = `${root}/${normalizePath(lit)}`;
       if (params.exists(candidate)) return candidate;
     }
-    return null;
+    const standIn = standIns[normalizePath(lit)];
+    return standIn && params.exists(standIn) ? standIn : null;
   };
 }

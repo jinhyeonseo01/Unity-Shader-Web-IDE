@@ -45,10 +45,153 @@ const INSTANCING_OPTION_PASSES = {
   "procedural:ProbeSetup": "InstOptProcedural",
 };
 
-function load(name) {
+// Platforms no probe could compile for: no player module (tvOS, visionOS, UWP,
+// Embedded Linux, QNX) or a compiler that needs a console license. Each is
+// built from the measured platform with the closest compiler:
+//   - BuiltinShaderDefine names (SHADER_API_DESKTOP/MOBILE, tier and setting
+//     defines, wave sizes ...) are the editor's own set for that target:
+//     GetShaderPlatformKeywordsForBuildTarget answers without the module
+//     (DefineProbeExtra.cs). These are measured, not guessed.
+//   - identity names (SHADER_API_* / UNITY_PLATFORM_*) follow the evidence given
+//   - stage, target and pragma tables are the template's (inferred)
+// `template` also supplies values ("" for UNITY_INSTANCED_* ...).
+export const INFERRED_PLATFORMS = {
+  "metal-tvos": {
+    template: "metal-ios",
+    identity: ["SHADER_API_METAL", "UNITY_PLATFORM_TVOS"],
+    evidence: ["Unity manual (shader-branching built-in macros): UNITY_PLATFORM_TVOS; SHADER_API_MOBILE covers tvOS", "same Metal compiler as metal-ios"],
+  },
+  "metal-visionos": {
+    template: "metal-ios",
+    identity: ["SHADER_API_METAL", "UNITY_PLATFORM_VISIONOS"],
+    evidence: ["Unity manual: UNITY_PLATFORM_VISIONOS", "Core API/FoveatedRendering_Metal.hlsl tests UNITY_PLATFORM_VISIONOS on Metal"],
+  },
+  "vulkan-quest": {
+    template: "vulkan-android",
+    identity: ["SHADER_API_VULKAN", "UNITY_PLATFORM_ANDROID", "UNITY_PLATFORM_META_QUEST"],
+    editorTarget: "vulkan-android",
+    evidence: ["Unity manual: UNITY_PLATFORM_META_QUEST; \"If you target Meta Quest, Unity also defines UNITY_PLATFORM_ANDROID\"", "Meta Quest is an Android build profile: the editor set is Android's", "URP BRDF.hlsl etc. test UNITY_PLATFORM_META_QUEST (32 uses)"],
+  },
+  "d3d11-uwp": {
+    template: "d3d11",
+    identity: ["SHADER_API_D3D11", "SHADER_API_DX11", "UNITY_PLATFORM_UWP"],
+    evidence: ["Unity manual: UNITY_PLATFORM_UWP", "same D3D compiler as d3d11; whether UNITY_PLATFORM_WINDOWS is also defined is unknown (not added)"],
+  },
+  "d3d12-uwp": {
+    template: "d3d12",
+    identity: ["SHADER_API_D3D11", "SHADER_API_DX12", "UNITY_PLATFORM_UWP"],
+    evidence: ["Unity manual: UNITY_PLATFORM_UWP", "same D3D12 compiler as d3d12"],
+  },
+  "vulkan-embedded-linux": {
+    template: "vulkan-linux",
+    identity: ["SHADER_API_VULKAN", "UNITY_PLATFORM_EMBEDDED_LINUX"],
+    evidence: ["Unity manual: UNITY_PLATFORM_EMBEDDED_LINUX"],
+  },
+  "gles3-embedded-linux": {
+    template: "gles3-windows",
+    identity: ["SHADER_API_GLES3", "UNITY_PLATFORM_EMBEDDED_LINUX"],
+    evidence: ["Unity manual: UNITY_PLATFORM_EMBEDDED_LINUX"],
+  },
+  "vulkan-qnx": {
+    template: "vulkan-linux",
+    identity: ["SHADER_API_VULKAN", "UNITY_PLATFORM_QNX"],
+    evidence: ["Unity manual: UNITY_PLATFORM_QNX"],
+  },
+  "gles3-qnx": {
+    template: "gles3-windows",
+    identity: ["SHADER_API_GLES3", "UNITY_PLATFORM_QNX"],
+    evidence: ["Unity manual: UNITY_PLATFORM_QNX"],
+  },
+  ps4: {
+    template: "d3d11",
+    identity: ["SHADER_API_PS4", "SHADER_API_PSSL", "UNITY_PLATFORM_PS4"],
+    evidence: ["Unity manual (2021): \"For PlayStation 4, SHADER_API_PS4 is defined, and SHADER_API_PSSL is also defined\"", "Unity manual: UNITY_PLATFORM_PS4", "Core Common.hlsl: SHADER_API_PS4 selects UnityPlatforms/PS4/ShaderLibrary/API/PSSL.hlsl"],
+  },
+  ps5: {
+    template: "d3d12",
+    identity: ["SHADER_API_PS5", "SHADER_API_PSSL", "UNITY_PLATFORM_PS5"],
+    evidence: ["Unity manual: UNITY_PLATFORM_PS5", "Core Common.hlsl: SHADER_API_PS5 selects UnityPlatforms/PS5/ShaderLibrary/API/PSSL.hlsl", "SHADER_API_PSSL by analogy with PS4: the sources treat PSSL as the PlayStation family (38 uses, none next to PS5 alone)"],
+  },
+  "gamecore-xboxone": {
+    template: "d3d12",
+    identity: ["SHADER_API_GAMECORE", "SHADER_API_D3D11", "UNITY_PLATFORM_GAMECORE_XBOXONE"],
+    evidence: ["Unity manual: UNITY_PLATFORM_GAMECORE_XBOXONE", "Core TextureXR.hlsl: `defined(SHADER_API_D3D11) && !defined(SHADER_API_GAMECORE)`, a guard that only matters if GameCore also defines SHADER_API_D3D11", "Core Common.hlsl tests SHADER_API_GAMECORE before SHADER_API_D3D11 when choosing the API header"],
+  },
+  "gamecore-xboxseries": {
+    template: "d3d12",
+    identity: ["SHADER_API_GAMECORE", "SHADER_API_D3D11"],
+    evidence: ["as gamecore-xboxone; the manual names no UNITY_PLATFORM_* for Xbox Series, so none is added"],
+  },
+  switch: {
+    template: "vulkan-windows",
+    identity: ["SHADER_API_SWITCH", "SHADER_API_GLCORE", "UNITY_PLATFORM_SWITCH"],
+    evidence: ["Unity manual: UNITY_PLATFORM_SWITCH", "Core Common.hlsl: \"switch defines GLCORE when it shouldn't\"; 19 guards of the form `SHADER_API_GLCORE && !SHADER_API_SWITCH && !SHADER_API_SWITCH2`", "Core API/Switch.hlsl exists; Common.hlsl tests SWITCH before GLCORE"],
+  },
+  switch2: {
+    template: "vulkan-windows",
+    identity: ["SHADER_API_SWITCH2", "SHADER_API_GLCORE", "UNITY_PLATFORM_SWITCH2"],
+    evidence: ["Unity manual: UNITY_PLATFORM_SWITCH2", "every GLCORE guard for Switch excludes SWITCH2 too", "Core API/Switch2.hlsl exists"],
+  },
+};
+
+// Probe ids renamed since an earlier probe run.
+const PROBE_ID_ALIASES = { "gamecore-series": "gamecore-xboxseries" };
+
+function load(name, optional = false) {
   const file = path.join(outDir, name);
-  if (!fs.existsSync(file)) throw new Error(`${file} missing; run the probe first`);
+  if (!fs.existsSync(file)) {
+    if (optional) return null;
+    throw new Error(`${file} missing; run the probe first`);
+  }
   return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+// Compiled programs of DefineProbeExtra.cs: every probed name owns one bit of
+// a constant 2^23 + (slot + 64 * isVertex) * 2^16 + mask the program writes out.
+// Text outputs (GLSL, MSL, WGSL) carry it as a literal; binary ones (DXBC,
+// SPIR-V) as a float32, where stray bytes can look like one too. A program's
+// constants sit together, so per file and stage only a group holding most
+// slots counts, and a slot found twice keeps the hit nearest the group.
+// Returns "platform|target|stage" -> names.
+function decodeCompiled(extra) {
+  const names = extra.compileNames;
+  const inRange = (v) => Number.isInteger(v) && v >= 2 ** 23 && v < 2 ** 24;
+  const result = new Map();
+  for (const c of extra.compile ?? []) {
+    if (!c.success || !c.bytes) continue;
+    const slice = Number(/_S(\d+)$/.exec(c.pass)?.[1]);
+    const target = /^T(\d+)_/.exec(c.pass)?.[1];
+    const buf = fs.readFileSync(path.join(outDir, "define-compile-raw", c.file));
+    let hits = [...buf.toString("latin1").matchAll(/(?<![\w.])(\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g)]
+      .map((m) => ({ v: Number(m[1]), at: m.index })).filter((h) => inRange(h.v));
+    if (hits.length === 0) {
+      for (let i = 0; i + 4 <= buf.length; i += 1) if (inRange(buf.readFloatLE(i))) hits.push({ v: buf.readFloatLE(i), at: i });
+    }
+    const groups = new Map(); // stage -> slot -> hits
+    for (const h of hits) {
+      const r = h.v - 2 ** 23;
+      const slot = (r >> 16) & 63;
+      if (Math.floor(slot / extra.slotsPerSlice) !== slice) continue;
+      const stage = r >> 16 >= 64 ? "vertex" : "fragment";
+      if (!groups.has(stage)) groups.set(stage, new Map());
+      const slots = groups.get(stage);
+      if (!slots.has(slot)) slots.set(slot, []);
+      slots.get(slot).push({ mask: r & 0xffff, at: h.at });
+    }
+    for (const [stage, slots] of groups) {
+      if (slots.size < extra.slotsPerSlice / 2) continue; // stray bytes, not a program
+      const single = [...slots.values()].filter((list) => new Set(list.map((x) => x.mask)).size === 1).map((list) => list[0].at).sort((a, b) => a - b);
+      const center = single[Math.floor(single.length / 2)] ?? 0;
+      const key = `${c.platform}|${target}|${stage}`;
+      if (!result.has(key)) result.set(key, new Set());
+      const set = result.get(key);
+      for (const [slot, list] of slots) {
+        const { mask } = list.reduce((best, x) => (Math.abs(x.at - center) < Math.abs(best.at - center) ? x : best));
+        for (let b = 0; b < extra.namesPerSlot; b += 1) if (mask & (1 << b)) set.add(names[slot * extra.namesPerSlot + b]);
+      }
+    }
+  }
+  return result;
 }
 
 const sorted = (obj) => Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)));
@@ -76,7 +219,7 @@ function main() {
 
   const platformIds = [...new Set(cases.filter((c) => c.variation === "baseline").map((c) => c.platform))];
   const platforms = {};
-  const unmeasured = [];
+  let unmeasured = [];
   for (const id of platformIds) {
     const vertex = program("baseline", id, "Default", "vertex");
     if (!vertex) {
@@ -135,6 +278,112 @@ function main() {
       pragmas,
     };
   }
+
+  // Compiled programs (DefineProbeExtra.cs). The decoding is checked against
+  // every preprocessed program; it then supplies what PreprocessVariant does not
+  // return (GLES3 / GLCore fragment, WebGPU) and the names only the compiler adds.
+  const extra = load("define-probe-extra.json", true);
+  const compiled = extra ? decodeCompiled(extra) : new Map();
+  const compileNames = new Set(extra?.compileNames ?? []);
+  const valueOf = (name) => {
+    for (const p of Object.values(platforms)) if (name in p.base) return p.base[name];
+    return "1";
+  };
+  const keepBase = (n) => !isTargetName(n) && !isStageName(n) && !SETTING_NAMES.has(n) && n !== "UNITY_VERSION";
+  const namesDiff = (a, b) => (a && b ? { onlyFirst: [...a].filter((n) => !b.has(n)).sort(), onlySecond: [...b].filter((n) => !a.has(n)).sort() } : null);
+  const compiledSamples = [];
+  const compileMismatches = [];
+  for (const [key, names] of [...compiled].sort(([a], [b]) => a.localeCompare(b))) {
+    const [id, target, stage] = key.split("|");
+    compiledSamples.push({ platform: PROBE_ID_ALIASES[id] ?? id, shaderTarget: Number(target), stage, names: [...names].sort() });
+    const pre = platforms[id] ? program("baseline", id, TARGET_PASSES[target], stage) : null;
+    const missing = pre ? Object.keys(pre).filter((n) => compileNames.has(n) && !names.has(n)) : [];
+    if (missing.length > 0) compileMismatches.push(`${key}: the compiled program lacks ${missing.join(", ")}`);
+  }
+  for (const [id, p] of Object.entries(platforms)) {
+    p.source = "preprocess";
+    const compiledVertex = compiled.get(`${id}|25|vertex`);
+    const pre = program("baseline", id, "Default", "vertex");
+    // GLES3 on desktop and web: the compiler adds UNITY_FRAMEBUFFER_FETCH_ENABLED.
+    p.compileOnly = compiledVertex && pre ? [...compiledVertex].filter((n) => keepBase(n) && !(n in pre)).sort() : [];
+    if (p.compileOnly.length > 0) p.base = sorted({ ...p.base, ...Object.fromEntries(p.compileOnly.map((n) => [n, "1"])) });
+    if (!p.fragmentMeasured && compiled.has(`${id}|25|fragment`)) {
+      p.fragmentMeasured = "compile";
+      p.vertexFragmentDiff = namesDiff(compiled.get(`${id}|25|vertex`), compiled.get(`${id}|25|fragment`));
+    } else if (p.fragmentMeasured) {
+      p.fragmentMeasured = "preprocess";
+    }
+  }
+
+  // WebGPU: PreprocessVariant returns only a header, the compiled WGSL has every name.
+  const webgpuVertex = compiled.get("webgpu-web|25|vertex");
+  const web = platforms["gles3-web"];
+  if (webgpuVertex && web) {
+    const targets = {};
+    for (const target of Object.keys(TARGET_PASSES)) {
+      const s = compiled.get(`webgpu-web|${target}|vertex`);
+      targets[target] = s ? sorted(Object.fromEntries([...s].filter(isTargetName).map((n) => [n, n === "SHADER_TARGET" ? target : valueOf(n)]))) : null;
+    }
+    platforms["webgpu-web"] = {
+      source: "compile",
+      targetSupported: true,
+      fragmentMeasured: "compile",
+      vertexFragmentDiff: namesDiff(webgpuVertex, compiled.get("webgpu-web|25|fragment")),
+      base: sorted(Object.fromEntries([...webgpuVertex].filter(keepBase).map((n) => [n, valueOf(n)]))),
+      // Same build target (WebGL) and the same editor set as gles3-web.
+      builtinConstants: web.builtinConstants,
+      targets,
+      settings: web.settings,
+      pragmas: Object.fromEntries(Object.keys(PRAGMA_PASSES).map((k) => [k, null])),
+      compileOnly: [],
+      notes: ["defined names measured from compiled WGSL; values follow the other platforms", "settings and built-in constants are gles3-web's (same build target and editor set)", "pragmas not measured"],
+    };
+  }
+
+  // Platforms no probe compiles for (INFERRED_PLATFORMS above).
+  const editor = extra?.platformKeywords ?? {};
+  const identityName = (n) => /^SHADER_API_|^UNITY_PLATFORM_/.test(n);
+  for (const [id, spec] of Object.entries(INFERRED_PLATFORMS)) {
+    const template = platforms[spec.template];
+    const editorSet = editor[spec.editorTarget ?? id];
+    const templateEditor = editor[spec.template];
+    if (!template || !Array.isArray(editorSet) || editorSet.some((n) => n.startsWith("!")) || !Array.isArray(templateEditor)) continue;
+    const tEditor = new Set(templateEditor);
+    const ownEditor = new Set(editorSet);
+    const base = {};
+    for (const [n, v] of Object.entries(template.base)) {
+      if (!tEditor.has(n) && !identityName(n) && !template.compileOnly.includes(n)) base[n] = v;
+    }
+    for (const n of ownEditor) if (!SETTING_NAMES.has(n)) base[n] = valueOf(n);
+    for (const n of spec.identity) base[n] = valueOf(n);
+    const constants = new Set(template.builtinConstants);
+    for (const n of tEditor) if (builtinEnum.has(n) && !ownEditor.has(n)) constants.add(n);
+    for (const n of ownEditor) if (!SETTING_NAMES.has(n)) constants.delete(n);
+    const settings = structuredClone(template.settings);
+    const lightmap = editorSet.find((n) => SETTING_GROUPS.lightmapEncoding.names.includes(n));
+    if (lightmap) {
+      settings.lightmapEncoding.normal = { [lightmap]: valueOf(lightmap) };
+      if (lightmap !== "UNITY_LIGHTMAP_RGBM_ENCODING") settings.lightmapEncoding.low = { [lightmap]: valueOf(lightmap) };
+    }
+    settings.normalMapEncoding = structuredClone(platforms[ownEditor.has("UNITY_NO_DXT5nm") ? "vulkan-android" : "d3d11"].settings.normalMapEncoding);
+    platforms[id] = {
+      source: "inferred",
+      template: spec.template,
+      identity: [...spec.identity].sort(),
+      editorDefines: [...editorSet].sort(),
+      evidence: spec.evidence,
+      targetSupported: false,
+      fragmentMeasured: null,
+      vertexFragmentDiff: null,
+      base: sorted(base),
+      builtinConstants: [...constants].sort(),
+      targets: template.targets,
+      settings,
+      pragmas: template.pragmas,
+      compileOnly: [],
+    };
+  }
+  unmeasured = unmeasured.map((id) => PROBE_ID_ALIASES[id] ?? id).filter((id) => !platforms[id]);
 
   const ref = "d3d11";
   const stageDefines = {};
@@ -197,7 +446,8 @@ function main() {
     unityVersion: probe.unityVersion,
     unityVersionDefine: defaultVertex?.UNITY_VERSION ?? null,
     exportedAt: probe.exportedAt,
-    note: "Measured with tools/oracle DefineProbe.cs (PreprocessVariant). base = Default pass, vertex program, shader target 2.5, without target, stage and setting defines.",
+    extraExportedAt: extra?.exportedAt ?? null,
+    note: "Measured with tools/oracle DefineProbe.cs (PreprocessVariant; source \"preprocess\") and DefineProbeExtra.cs (compiled programs, source \"compile\"; editor BuiltinShaderDefine sets for the \"inferred\" platforms). base = Default pass, vertex program, shader target 2.5, without target, stage and setting defines.",
     stageDefines,
     implicitKeywords,
     implicitKeywordsDeclaredDefine: implicitDeclared,
@@ -207,8 +457,11 @@ function main() {
     instancingOptions,
     settingDefaults: Object.fromEntries(Object.entries(SETTING_GROUPS).map(([g, s]) => [g, s.default])),
     unmeasuredPlatforms: unmeasured.sort(),
-    platforms,
+    platforms: sorted(platforms),
     samples,
+    compileNames: [...compileNames].sort(),
+    compiledSamples,
+    compileMismatches,
   };
   fs.mkdirSync(path.dirname(fixturePath), { recursive: true });
   fs.writeFileSync(fixturePath, `${JSON.stringify(fixture, null, 2)}\n`, "utf8");
@@ -228,7 +481,7 @@ function main() {
       shortcuts,
       instancingOptions,
       settingDefaults: fixture.settingDefaults,
-      platforms: Object.fromEntries(Object.entries(platforms).map(([id, p]) => [id, { base: p.base, builtinConstants: p.builtinConstants, targets: p.targets, settings: p.settings, pragmas: p.pragmas }])),
+      platforms: Object.fromEntries(Object.entries(platforms).sort(([a], [b]) => a.localeCompare(b)).map(([id, p]) => [id, { source: p.source, base: p.base, builtinConstants: p.builtinConstants, targets: p.targets, settings: p.settings, pragmas: p.pragmas }])),
     }, null, 2)} as const;`,
     "",
   ].join("\n");
@@ -238,12 +491,16 @@ function main() {
   const seen = new Map();
   for (const c of cases) for (const chunk of c.chunks ?? []) for (const n of Object.keys(chunk.defines)) if (!seen.has(n)) seen.set(n, `${c.platform}/${c.pass}`);
   const shortcutKeywords = new Set(Object.values(shortcuts).flat());
-  const platformKeywordNames = new Set(Object.values(probe.platformKeywords ?? {}).flat());
+  for (const [key, names] of compiled) for (const n of names) if (!seen.has(n)) seen.set(n, `${key} (compiled)`);
+  const editorNames = new Set(Object.values(extra?.platformKeywords ?? {}).flat().filter((n) => !n.startsWith("!")));
+  const inferredIdentity = new Set(Object.values(INFERRED_PLATFORMS).flatMap((p) => p.identity));
   const classify = (name, byPackage) => {
     if (implicitKeywords.includes(name)) return "engine-implicit-keyword";
     if (shortcutKeywords.has(name)) return "engine-shortcut-keyword";
     if (seen.has(name)) return "engine-define";
-    if (builtinEnum.has(name) || platformKeywordNames.has(name)) return "engine-setting-define-unseen";
+    if (editorNames.has(name)) return "engine-editor-define";
+    if (inferredIdentity.has(name)) return "engine-platform-inferred";
+    if (builtinEnum.has(name)) return "engine-setting-define-unseen";
     if (/^SHADER_API_|^SHADER_STAGE_|^UNITY_PLATFORM_|^UNITY_DEVICE_SUPPORTS_|^UNITY_COMPILER_|^SHADER_AVAILABLE_|^SHADER_TARGET/.test(name)) return "engine-unseen-platform";
     if (name.endsWith("_KEYWORD_DECLARED")) return "engine-keyword-declared";
     if (/^GL_/.test(name)) return "glsl-extension";

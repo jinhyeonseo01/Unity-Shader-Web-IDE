@@ -6,7 +6,10 @@
 - 결과물
   - 실측 fixture: `tools/checks/oracle/unity-defines.json`
   - 코어용 생성 데이터: `src/analysis-core/unit/unity-defines.generated.ts`(손으로 고치지 않는다)
-  - 검사: `pnpm check:unity-defines`(측정한 프로그램 87개를 코어가 이름·값까지 그대로 다시 만드는지)
+  - 검사: `pnpm check:unity-defines`
+    - 전처리 결과로 측정한 프로그램 87개를 코어가 이름·값까지 그대로 다시 만드는지
+    - 컴파일 결과로 측정한 프로그램 78개를 코어가 이름까지 그대로 다시 만드는지
+- 보강(같은 날): 측정하지 못했던 플랫폼을 컴파일 결과·에디터 응답·문서·소스 대조로 채웠다. 플랫폼은 12개에서 28개가 됐다. 아래 "보강: 측정하지 못했던 플랫폼"
 
 ## 먼저 알게 된 것
 
@@ -30,6 +33,7 @@
   - 켜면 이름만 define되고 `_KEYWORD_DECLARED`는 생기지 않는다.
   - `STEREO_INSTANCING_ON`·`STEREO_MULTIVIEW_ON`(그리고 `INSTANCING_ON`)은 셰이더 타깃을 3.5로 올린다.
 - 플랫폼이 D3D11·Metal만 나오던 원인은 이 PC에 플랫폼 모듈이 두 개만 깔려 있었기 때문이다. Android·iOS·Linux·macOS·WebGL 모듈을 추가한 뒤 12개 구성을 측정했다.
+- Built-in RP는 범위 밖이다(사용자 결정, 2026-12-01). Unity가 Built-in RP를 지원 중단할 예정이어서, Built-in RP 전용 키워드·옵션(아래 표의 `builtin-rp-keyword-or-option`)은 지원하지 않는다. CGPROGRAM 앞에 붙는 `HLSLSupport.cginc` 등은 URP 셰이더도 쓸 수 있어서 그대로 둔다.
 
 ## 방법
 
@@ -62,17 +66,21 @@
 
 ## 후보 300개 분류
 
+보강 뒤의 수다. 보강 전과 달라진 칸은 괄호에 보강 전 수를 적었다.
+
 | 분류 | 수 | 뜻 | 예 |
 |---|---|---|---|
-| engine-define | 48 | 측정에서 Unity가 정의했다 | `SHADER_API_*`, `UNITY_PLATFORM_*`, `UNITY_PBS_USE_BRDF1`, `UNITY_COMPILER_DXC`, `UNITY_INSTANCED_SH` |
-| engine-unseen-platform | 25 | 엔진 이름이지만 측정한 플랫폼에서 나오지 않았다 | `SHADER_API_PS5`, `SHADER_API_SWITCH`, `SHADER_API_WEBGPU`, `SHADER_API_D3D12`(D3D12는 `SHADER_API_DX12`를 쓴다), `SHADER_STAGE_COMPUTE`, `UNITY_PLATFORM_META_QUEST` |
+| engine-define | 50 (48) | 전처리 결과나 컴파일 결과에서 Unity가 정의했다 | `SHADER_API_*`, `UNITY_PLATFORM_*`, `UNITY_PBS_USE_BRDF1`, `UNITY_COMPILER_DXC`, `UNITY_INSTANCED_SH`, `SHADER_API_WEBGPU`, `UNITY_FRAMEBUFFER_FETCH_ENABLED` |
+| engine-editor-define | 3 (—) | 에디터가 빌드 타깃의 `BuiltinShaderDefine` 묶음으로 돌려줬다(모듈 없이 측정) | `UNITY_PLATFORM_SUPPORTS_WAVE_32/64`(콘솔), `UNITY_PBS_USE_BRDF2`(tvOS) |
+| engine-platform-inferred | 9 (—) | 추론한 플랫폼의 식별 이름. 근거는 아래 보강 절 | `SHADER_API_PS5`, `SHADER_API_PSSL`, `SHADER_API_SWITCH`, `SHADER_API_GAMECORE`, `UNITY_PLATFORM_META_QUEST`, `UNITY_PLATFORM_UWP`, `UNITY_PLATFORM_VISIONOS` |
+| engine-unseen-platform | 15 (25) | 엔진 이름이지만 어느 플랫폼에서도 정의되지 않는다. 판정은 아래 보강 절 | `SHADER_API_D3D12`(D3D12는 `SHADER_API_DX12`를 쓴다), `SHADER_API_GLES`, `SHADER_API_XBOXONE`, `SHADER_STAGE_COMPUTE`, `UNITY_DEVICE_SUPPORTS_WAVE_*` |
 | engine-keyword-declared | 13 | 선언된 키워드마다 Unity가 붙이는 `<KW>_KEYWORD_DECLARED` | `_SURFACE_TYPE_TRANSPARENT_KEYWORD_DECLARED` |
 | engine-shortcut-keyword | 12 | 단축 지시문(`multi_compile_fwdbase` 등)이 선언하는 키워드 | `POINT`, `SHADOWS_DEPTH`, `UNITY_HDR_ON` |
-| engine-setting-define-unseen | 7 | `BuiltinShaderDefine`에 있으나 측정한 설정에서 켜지지 않았다 | `UNITY_VIRTUAL_TEXTURING`, `UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION`, `UNITY_PLATFORM_SUPPORTS_WAVE_32/64` |
+| engine-setting-define-unseen | 4 (7) | `BuiltinShaderDefine`에 있으나 어느 설정·타깃에서도 켜지지 않았다 | `UNITY_VIRTUAL_TEXTURING`, `UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION`, `UNITY_HALF_PRECISION_FRAGMENT_SHADER_REGISTERS`·`UNITY_NO_FULL_STANDARD_SHADER`(Built-in Standard 셰이더 전용) |
 | engine-implicit-keyword | 2 | 모든 패스에 묵시적으로 선언되는 XR 키워드 | `STEREO_CUBEMAP_RENDER_ON`, `UNITY_SINGLE_PASS_STEREO` |
 | includer-option | 89 | include하는 쪽이 `#define`해서 고르는 옵션 | `A_HLSL_6_2`, `SMAA_PRESET_ULTRA`, `REQUIRE_DEPTH_TEXTURE`, `INTRINSIC_*` |
 | generated-code | 59 | Shader Graph·VFX 생성 코드가 정의하는 이름 | `SHADERPASS`, `VFX_VARYING_*`, `URP_USE_*` |
-| builtin-rp-keyword-or-option | 36 | Built-in RP 셰이더의 키워드·옵션(URP 분석과 무관) | `_ALPHABLEND_ON`, `UNITY_PASS_META`, `SPEEDTREE_Z_UP` |
+| builtin-rp-keyword-or-option | 35 (36) | Built-in RP 셰이더의 키워드·옵션. 범위 밖(위 결정) | `_ALPHABLEND_ON`, `UNITY_PASS_META`, `SPEEDTREE_Z_UP` |
 | glsl-extension | 3 | GLSL 확장 이름 | `GL_EXT_gpu_shader4` |
 | other | 6 | 개별 판정 | `PROCEDURAL_INSTANCING_ON`(`instancing_options procedural:`이 선언), `_FORWARD_PLUS`(URP 17에서 `_CLUSTER_LIGHT_LOOP`로 바뀐 옛 이름), `UNITY_PARTICLE_INSTANCE_DATA_NO_*`·`GEOM_TYPE_FACING_LEAF`(include하는 쪽의 옵션) |
 
@@ -121,7 +129,7 @@
 - `UNITY_VERSION`
 - 단계 define 하나: `SHADER_STAGE_VERTEX`, `SHADER_STAGE_FRAGMENT`, `SHADER_STAGE_HULL`, `SHADER_STAGE_DOMAIN`, `SHADER_STAGE_GEOMETRY`
 
-측정한 플랫폼에서 버텍스와 프래그먼트의 차이는 단계 define뿐이었다.
+모든 플랫폼에서 버텍스와 프래그먼트의 차이는 단계 define뿐이었다. GLCore·GLES3·WebGPU의 프래그먼트는 컴파일 결과로 확인했다(아래 보강 절).
 
 Unity는 꺼진 `BuiltinShaderDefine` 일부를 프로그램 앞에 `static const int NAME = 0;`으로 넣는다. oracle 프로젝트 설정의 d3d11에서는 18개다. 코어도 생성 구간에 같은 상수를 넣는다(`unityBuiltinConstants`). 목록은 플랫폼별로 17~24개다(아래 한계 참고).
 
@@ -252,16 +260,105 @@ Metal과 GLCore는 타깃 5.0 패스가 버텍스 프로그램을 돌려주지 �
 - 섹션 제목을 바꿨다: "URP Asset / Renderer", "GI / 프로브", "Renderer Feature", "오브젝트 / 엔진 상태", "머티리얼", "Unity Player 설정".
 - 섹션 순서는 인스펙터 순서를 따랐다: 에셋 → GI → Renderer Feature → 엔진 → 머티리얼 → Player 설정.
 
+## 보강: 측정하지 못했던 플랫폼
+
+0단계를 마칠 때 남은 것은 세 가지였다: 콘솔(모듈 라이선스), WebGPU(`PreprocessVariant`가 헤더만 돌려준다), GLCore·GLES3의 프래그먼트(버텍스 값에서 추론). 사용자 요청(2026-12-01)은 "Unity로 빌드할 수 있는 플랫폼은 모두 지원한다. 측정할 수 없으면 추론, 외부 자료, 기본 구조와의 대조로 채운다"였다. 다음 순서로 채웠다. 앞의 것일수록 강한 근거다.
+
+### 1. 컴파일 결과로 측정 (WebGPU, GL 프래그먼트)
+
+`tools/oracle/unity-project/Assets/Editor/DefineProbeExtra.cs`(`DefineProbe.RunExtra`)
+- 탐침 셰이더에서 이름 하나가 상수 하나의 비트 하나를 맡는다: 값 = 2^23 + (슬롯 + 64 × 버텍스 여부) × 2^16 + 마스크(슬롯당 이름 16개).
+- 값이 2^24보다 작은 정수라 float로 정확하다. 컴파일러가 상수로 접어 출력에 남는다. 텍스트 출력(GLSL·MSL·WGSL)은 리터럴로, 바이너리(DXBC·SPIR-V)는 float32로 찾는다.
+- `ShaderData.Pass.CompileVariant`로 측정한 13개 구성(12개 + WebGPU)을 타깃 2.5·3.5·4.5로 컴파일했다. GL 계열과 WebGPU는 버텍스 요청 하나에 두 단계 프로그램이 다 들어 있다.
+- 검증: 전처리 결과가 있는 프로그램 모두에서 컴파일 결과와 정의된 이름이 같았다(`compileMismatches` 0).
+- 하나 다른 것이 있다. 데스크톱·웹 GLES3(gles3-windows, gles3-web)는 실제 컴파일에서만 `UNITY_FRAMEBUFFER_FETCH_ENABLED`가 붙는다. 코어는 이것도 넣고(`compileOnly`), 검사는 전처리 비교에서만 이것을 뺀다.
+- 결과
+  - GLCore·GLES3 프래그먼트: 버텍스와의 차이는 `SHADER_STAGE_*`뿐이다. 추론이 아니라 측정이 됐다.
+  - WebGPU(`webgpu-web`): `SHADER_API_WEBGPU`, `SHADER_API_DESKTOP`, `UNITY_PLATFORM_WEBGL`. 타깃 2.5부터 compute·MSAA 텍스처·random write가 있고, geometry·테셀레이션은 없다. `UNITY_COMPILER_DXC`는 붙지 않는다.
+  - WebGPU에서 측정하지 못한 것: 값(정의 여부만 안다. 값은 다른 플랫폼의 같은 이름을 따른다), 설정 define(같은 WebGL 타깃이고 에디터 묶음도 같은 gles3-web의 표를 쓴다), pragma(측정하지 않았다).
+
+### 2. 에디터 응답 (BuiltinShaderDefine 묶음)
+
+`ShaderUtil.GetShaderPlatformKeywordsForBuildTarget`은 플랫폼 모듈이 없어도 답한다. 측정한 12개에서는 이 묶음이 전처리 결과의 `BuiltinShaderDefine` 이름과 같았다. 그래서 측정하지 못한 타깃의 다음 이름은 측정값으로 본다.
+- `SHADER_API_DESKTOP`·`SHADER_API_MOBILE`
+- 티어 define(`UNITY_PBS_USE_BRDF*` 등)
+- 기본 라이트맵 인코딩
+- `UNITY_PLATFORM_SUPPORTS_WAVE_32/64`
+- `UNITY_NO_DXT5nm` 등
+
+추측과 다른 결과가 많았다.
+- tvOS는 `UNITY_PBS_USE_BRDF2`다.
+- visionOS는 DESKTOP도 MOBILE도 아니다.
+- UWP는 DESKTOP인데 `UNITY_PBS_USE_BRDF3`이고 `UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH`가 없다.
+- Embedded Linux·QNX는 MOBILE이다.
+- 콘솔은 DESKTOP도 MOBILE도 아니다. wave 크기는 PlayStation·Xbox가 64, Switch가 32다.
+
+### 3. 문서와 소스 대조로 추론한 식별 이름
+
+`SHADER_API_*`·`UNITY_PLATFORM_*` 같은 식별 이름은 에디터가 알려 주지 않는다. Unity 매뉴얼(셰이더 분기 내장 매크로 페이지, 6000.6)과 패키지 소스의 분기 구조로 정했다. 나머지 표(타깃, pragma, 값)는 컴파일러가 가장 가까운 측정 플랫폼(template)의 것을 쓴다.
+
+| 플랫폼 | 출처 | template | 식별 이름 | DESKTOP/MOBILE | BRDF | 라이트맵 기본 | wave |
+|---|---|---|---|---|---|---|---|
+| webgpu-web | 컴파일 | — | `WEBGPU`, `PLATFORM_WEBGL` | DESKTOP | 1 | FULL_HDR | — |
+| vulkan-quest | 추론 | vulkan-android | `VULKAN`, `PLATFORM_ANDROID`, `PLATFORM_META_QUEST` | MOBILE | 3 | RGBM | — |
+| metal-tvos | 추론 | metal-ios | `METAL`, `PLATFORM_TVOS` | MOBILE | 2 | DLDR | — |
+| metal-visionos | 추론 | metal-ios | `METAL`, `PLATFORM_VISIONOS` | — | 1 | DLDR | — |
+| d3d11-uwp | 추론 | d3d11 | `D3D11`, `DX11`, `PLATFORM_UWP` | DESKTOP | 3 | FULL_HDR | — |
+| d3d12-uwp | 추론 | d3d12 | `D3D11`, `DX12`, `PLATFORM_UWP` | DESKTOP | 3 | FULL_HDR | — |
+| vulkan-embedded-linux, gles3-embedded-linux | 추론 | vulkan-linux, gles3-windows | API, `PLATFORM_EMBEDDED_LINUX` | MOBILE | 1 | DLDR | — |
+| vulkan-qnx, gles3-qnx | 추론 | vulkan-linux, gles3-windows | API, `PLATFORM_QNX` | MOBILE | 1 | DLDR | — |
+| ps4 | 추론 | d3d11 | `PS4`, `PSSL`, `PLATFORM_PS4` | — | 1 | FULL_HDR | 64 |
+| ps5 | 추론 | d3d12 | `PS5`, `PSSL`, `PLATFORM_PS5` | — | 1 | FULL_HDR | 64 |
+| gamecore-xboxone | 추론 | d3d12 | `GAMECORE`, `D3D11`, `PLATFORM_GAMECORE_XBOXONE` | — | 1 | FULL_HDR | 64 |
+| gamecore-xboxseries | 추론 | d3d12 | `GAMECORE`, `D3D11` | — | 1 | FULL_HDR | 64 |
+| switch | 추론 | vulkan-windows | `SWITCH`, `GLCORE`, `PLATFORM_SWITCH` | — | 1 | RGBM | 32 |
+| switch2 | 추론 | vulkan-windows | `SWITCH2`, `GLCORE`, `PLATFORM_SWITCH2` | — | 1 | FULL_HDR | 32 |
+
+이름 앞의 `SHADER_API_`·`UNITY_`는 줄였다. 근거(fixture의 `evidence`에 그대로 있다):
+- **Meta Quest**: 매뉴얼은 Meta Quest를 타깃으로 하면 `UNITY_PLATFORM_ANDROID`도 정의된다고 적는다. Meta Quest는 Android 빌드 프로필이므로 에디터 묶음은 Android의 것이다.
+- **PS4·PS5**: 2021 매뉴얼은 "PS4에서는 `SHADER_API_PS4`와 함께 `SHADER_API_PSSL`도 정의된다"고 적는다. PS5의 `SHADER_API_PSSL`은 같은 계열로 본 추론이다. 소스의 `SHADER_API_PSSL` 38곳은 PlayStation 계열 전체를 가리킨다.
+- **GameCore**: Core `TextureXR.hlsl`의 `defined(SHADER_API_D3D11) && !defined(SHADER_API_GAMECORE)`는 GameCore에서도 `SHADER_API_D3D11`이 정의될 때만 의미가 있다. Common.hlsl도 API 헤더를 고를 때 GAMECORE를 D3D11보다 먼저 검사한다. 매뉴얼에 Xbox Series용 `UNITY_PLATFORM_*`는 없어서 넣지 않았다.
+- **Switch·Switch 2**: Core Common.hlsl의 주석("switch defines GLCORE when it shouldn't")과, `SHADER_API_GLCORE && !SHADER_API_SWITCH && !SHADER_API_SWITCH2` 꼴의 가드 19곳 때문에 `SHADER_API_GLCORE`도 넣었다.
+- **UWP**: `UNITY_PLATFORM_WINDOWS`도 붙는지는 근거가 없어 넣지 않았다.
+
+### 콘솔 API 헤더
+
+Common.hlsl은 콘솔에서 `UnityPlatforms/<플랫폼>/ShaderLibrary/API/*.hlsl`을 include한다. 이 파일은 라이선스가 있어야 받는 플랫폼 패키지에 있고 공개 소스에는 없다. 그대로 두면 `TEXTURE2D`·`CBUFFER_START` 같은 매크로가 모두 정의되지 않는다.
+
+그래서 분석기는 Core의 `API/D3D11.hlsl`을 대신 읽는다(`include-resolver.ts`의 `PLATFORM_API_HEADER_STAND_INS`). 근거는 두 가지다.
+- 공개된 콘솔 헤더 `API/Switch.hlsl`이 스스로 "D3D11.hlsl을 그대로 복사해 시작했다"고 적는다.
+- GameCore는 `SHADER_API_D3D11`도 정의한다.
+
+콘솔 전용 매크로(예: PSSL 고유 문법)는 이 대역에 없다.
+
+### 어느 플랫폼에서도 정의되지 않는 이름 (15개)
+
+| 이름 | 판정 |
+|---|---|
+| `SHADER_API_D3D11_9X`, `SHADER_API_GLES`(GLES2), `SHADER_API_N3DS`, `SHADER_API_XBOXONE`(XDK) | Unity 6에서 빌드할 수 없는 옛 API·플랫폼. 소스의 분기는 죽은 분기다. 에디터도 UWP에 `D3D11_9X`를 주지 않았다 |
+| `SHADER_API_D3D12` | D3D12도 `SHADER_API_D3D11` + `SHADER_API_DX12`다(측정). Core Common.hlsl의 한 곳만 검사한다 |
+| `SHADER_STAGE_COMPUTE`, `SHADER_STAGE_RAY_TRACING` | `.compute`·`.raytrace` 파일의 단계. 셰이더 패스에는 없다. 분석기는 이 파일들을 아직 프래그먼트 단계로 읽는다(남은 일) |
+| `SHADER_TARGET_SURFACE_ANALYSIS`, `..._MOJOSHADER` | Built-in RP 서피스 셰이더 분석용. 범위 밖 |
+| `UNITY_DEVICE_SUPPORTS_WAVE_*`(6개) | Unity가 넣는 이름이 아니다. 셰이더가 `multi_compile`로 선언하는 장치 키워드다 |
+
+### 검증
+
+- `pnpm check:unity-defines`: 28개 플랫폼(전처리 12, 컴파일 1, 추론 15), 전처리 프로그램 87개, 컴파일 프로그램 78개
+- 코어 테스트: 28개 플랫폼 모두에서 URP Lit ForwardLit이 전처리 진단 0, 파싱 오류 0으로 읽힌다. PS5는 D3D11.hlsl 대역을 읽는다
+- Meta Quest 분기 테스트는 `UNITY_PLATFORM_META_QUEST`를 손으로 넣는 대신 `vulkan-quest` 플랫폼으로 바꿨다
+
 ## 한계
 
 - **측정 버전**: 6000.6.11f1에서 측정했고, 분석하는 소스는 6000.6.8f1이다.
   - `UNITY_VERSION`은 측정한 공식에 소스 버전(6.8)을 넣어 만든다.
   - 6.8과 6.11 사이에 플랫폼 define이 바뀌었는지는 확인하지 못했다.
-- **미측정 플랫폼**
-  - PS5·Switch·Xbox(GameCore): 플랫폼 모듈에 라이선스가 필요해 설치하지 못했다.
-  - WebGPU: 6.11의 `PreprocessVariant`가 20바이트 헤더만 돌려줘 측정할 수 없었다.
-  - 이 플랫폼들을 고르는 기능은 없다. `SHADER_API_PS5` 같은 분기는 언제나 꺼진 것으로 보인다.
-- **GLCore·GLES3의 프래그먼트**: 6.11이 버텍스 프로그램만 돌려준다(`#pragma use_dxc` 패스 제외). 측정한 다른 플랫폼에서 두 단계의 차이가 단계 define뿐이었으므로, 버텍스 값에 프래그먼트 단계 define을 더해 쓴다. 이것은 추론이다.
+- **추론한 플랫폼 15개**(위 보강 절)
+  - 식별 이름은 문서·소스 근거로 정했다.
+  - 타깃·pragma 표와 값은 template의 것이다.
+  - 라이트맵 인코딩은 에디터가 준 기본값만 측정값이다. Low·High는 패턴으로 채웠다.
+  - 콘솔 모듈이나 tvOS·visionOS·UWP·Embedded Linux·QNX 모듈을 설치하면 `DefineProbe.Run`이 실측으로 바꿀 수 있다.
+- **WebGPU**: 정의 여부만 측정했다. 값과 pragma는 측정하지 못했다.
+- **콘솔 API 헤더**: D3D11.hlsl이 대신한다. 콘솔 고유 매크로는 없다.
 - **Vulkan 출력**: 두 프로그램이 바이너리 헤더 뒤에 이어져 나온다. 탐침은 `SHADER_STAGE_*` 표지로 프로그램을 나눈다. 헤더에 걸려 깨진 상수 이름(`UNNO_DXT5nm` 등)은 `BuiltinShaderDefine` 열거형에 있는 이름만 남겨 걸렀다.
 - **꺼진 builtin 상수**: 꺼진 상수 목록은 oracle 프로젝트의 설정에서 읽었다(Gamma, RGBM).
   - 측정에서 꺼져 있던 설정 define은 모두 상수로 나왔다(DLDR, FULL_HDR, `UNITY_NO_DXT5nm`, ASTC, Unified).
@@ -286,7 +383,13 @@ Metal과 GLCore는 타깃 5.0 패스가 버텍스 프로그램을 돌려주지 �
    - 플랫폼 모듈이 설치되어 있어야 그 플랫폼을 측정한다.
    - 설정 변형은 색 공간 등을 바꾸기 때문에 셰이더를 다시 임포트한다. 수십 분 걸린다.
 
-3. 요약한다. fixture, 생성 TS, 후보 분류를 쓴다.
+   그 다음 보강 탐침을 돌린다(수 분). 에디터 응답과 컴파일 결과를 `define-probe-extra.json`에 쓴다.
+
+   ```
+   "<Unity>/Editor/Unity.exe" -batchmode -nographics -projectPath tools/oracle/unity-project -executeMethod DefineProbe.RunExtra -quit -logFile <log>
+   ```
+
+3. 요약한다. fixture, 생성 TS, 후보 분류를 쓴다. 추론 플랫폼의 근거는 `summarize-define-probe.mjs`의 `INFERRED_PLATFORMS`에 있다.
 
    ```
    node tools/oracle/summarize-define-probe.mjs

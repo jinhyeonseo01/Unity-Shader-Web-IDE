@@ -136,6 +136,7 @@ export const UNITY_MEASURED_DEFINES = {
   },
   "platforms": {
     "d3d11": {
+      "source": "preprocess",
       "base": {
         "SHADER_API_D3D11": "1",
         "SHADER_API_DESKTOP": "1",
@@ -285,7 +286,159 @@ export const UNITY_MEASURED_DEFINES = {
         "require WaveBasic": null
       }
     },
+    "d3d11-uwp": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_D3D11": "1",
+        "SHADER_API_DESKTOP": "1",
+        "SHADER_API_DX11": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_NO_SCREENSPACE_SHADOWS": "1",
+        "UNITY_PBS_USE_BRDF3": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_UWP": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_ENABLE_DETAIL_NORMALMAP",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_PBS_USE_BRDF1",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_SPECCUBE_BLENDING",
+        "UNITY_SPECCUBE_BOX_PROJECTION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {},
+        "enable_cbuffer": {},
+        "require Native16Bit": null,
+        "require WaveBasic": null
+      }
+    },
     "d3d12": {
+      "source": "preprocess",
       "base": {
         "SHADER_API_D3D11": "1",
         "SHADER_API_DESKTOP": "1",
@@ -459,749 +612,21 @@ export const UNITY_MEASURED_DEFINES = {
         }
       }
     },
-    "vulkan-windows": {
+    "d3d12-uwp": {
+      "source": "inferred",
       "base": {
+        "SHADER_API_D3D11": "1",
         "SHADER_API_DESKTOP": "1",
-        "SHADER_API_VULKAN": "1",
-        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "SHADER_API_DX12": "1",
         "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
         "UNITY_INSTANCED_LIGHTMAPSTS": "",
         "UNITY_INSTANCED_LOD_FADE": "",
         "UNITY_INSTANCED_RENDERER_BOUNDS": "",
         "UNITY_INSTANCED_SH": "",
-        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
-        "UNITY_PBS_USE_BRDF1": "1",
-        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
-        "UNITY_PLATFORM_WINDOWS": "1",
-        "UNITY_SPECCUBE_BLENDING": "1",
-        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
-        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
-      },
-      "builtinConstants": [
-        "SHADER_API_GLES30",
-        "SHADER_API_GLES31",
-        "SHADER_API_GLES32",
-        "UNITY_ASTC_NORMALMAP_ENCODING",
-        "UNITY_COLORSPACE_GAMMA",
-        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
-        "UNITY_HARDWARE_TIER1",
-        "UNITY_HARDWARE_TIER2",
-        "UNITY_HARDWARE_TIER3",
-        "UNITY_LIGHTMAP_DLDR_ENCODING",
-        "UNITY_LIGHTMAP_FULL_HDR",
-        "UNITY_LIGHTMAP_RGBM_ENCODING",
-        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
-        "UNITY_NO_DXT5nm",
-        "UNITY_NO_SCREENSPACE_SHADOWS",
-        "UNITY_PBS_USE_BRDF2",
-        "UNITY_PBS_USE_BRDF3",
-        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
-        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
-        "UNITY_VIRTUAL_TEXTURING"
-      ],
-      "targets": {
-        "25": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_TARGET": "25"
-        },
-        "35": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "35"
-        },
-        "45": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "45"
-        },
-        "50": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_GEOMETRY": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_AVAILABLE_TESSELLATION": "1",
-          "SHADER_AVAILABLE_TESSHW": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "50"
-        }
-      },
-      "settings": {
-        "colorSpace": {
-          "linear": {},
-          "gamma": {
-            "UNITY_COLORSPACE_GAMMA": "1"
-          }
-        },
-        "lightmapEncoding": {
-          "low": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "normal": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "high": {
-            "UNITY_LIGHTMAP_FULL_HDR": "1"
-          }
-        },
-        "normalMapEncoding": {
-          "xyz": {},
-          "dxt5nm": {}
-        },
-        "shaderPrecision": {
-          "platformDefault": {},
-          "unified": {
-            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
-          }
-        }
-      },
-      "pragmas": {
-        "use_dxc": {
-          "UNITY_COMPILER_DXC": "1"
-        },
-        "enable_cbuffer": {
-          "UNITY_ENABLE_CBUFFER": "1"
-        },
-        "require Native16Bit": {
-          "SHADER_AVAILABLE_NATIVE16BIT": "1",
-          "UNITY_COMPILER_DXC": "1"
-        },
-        "require WaveBasic": {
-          "SHADER_AVAILABLE_WAVEBASIC": "1",
-          "UNITY_COMPILER_DXC": "1"
-        }
-      }
-    },
-    "glcore-windows": {
-      "base": {
-        "SHADER_API_DESKTOP": "1",
-        "SHADER_API_GLCORE": "1",
-        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
-        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
-        "UNITY_INSTANCED_LIGHTMAPSTS": "",
-        "UNITY_INSTANCED_LOD_FADE": "",
-        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
-        "UNITY_INSTANCED_SH": "",
-        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
-        "UNITY_PBS_USE_BRDF1": "1",
-        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
-        "UNITY_PLATFORM_WINDOWS": "1",
-        "UNITY_SPECCUBE_BLENDING": "1",
-        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
-        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
-      },
-      "builtinConstants": [
-        "SHADER_API_GLES30",
-        "SHADER_API_GLES31",
-        "SHADER_API_GLES32",
-        "UNITY_ASTC_NORMALMAP_ENCODING",
-        "UNITY_COLORSPACE_GAMMA",
-        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
-        "UNITY_HARDWARE_TIER1",
-        "UNITY_HARDWARE_TIER2",
-        "UNITY_HARDWARE_TIER3",
-        "UNITY_LIGHTMAP_DLDR_ENCODING",
-        "UNITY_LIGHTMAP_FULL_HDR",
-        "UNITY_LIGHTMAP_RGBM_ENCODING",
-        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
-        "UNITY_NO_DXT5nm",
-        "UNITY_NO_SCREENSPACE_SHADOWS",
-        "UNITY_PBS_USE_BRDF2",
-        "UNITY_PBS_USE_BRDF3",
-        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
-        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
-        "UNITY_VIRTUAL_TEXTURING"
-      ],
-      "targets": {
-        "25": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_TARGET": "25"
-        },
-        "35": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "35"
-        },
-        "45": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "45"
-        },
-        "50": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_GEOMETRY": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_AVAILABLE_TESSELLATION": "1",
-          "SHADER_AVAILABLE_TESSHW": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "50"
-        }
-      },
-      "settings": {
-        "colorSpace": {
-          "linear": {},
-          "gamma": {
-            "UNITY_COLORSPACE_GAMMA": "1"
-          }
-        },
-        "lightmapEncoding": {
-          "low": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "normal": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "high": {
-            "UNITY_LIGHTMAP_FULL_HDR": "1"
-          }
-        },
-        "normalMapEncoding": {
-          "xyz": {},
-          "dxt5nm": {}
-        },
-        "shaderPrecision": {
-          "platformDefault": {},
-          "unified": {
-            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
-          }
-        }
-      },
-      "pragmas": {
-        "use_dxc": {},
-        "enable_cbuffer": {
-          "UNITY_ENABLE_CBUFFER": "1"
-        },
-        "require Native16Bit": null,
-        "require WaveBasic": null
-      }
-    },
-    "gles3-windows": {
-      "base": {
-        "SHADER_API_DESKTOP": "1",
-        "SHADER_API_GLES3": "1",
-        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
-        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
-        "UNITY_INSTANCED_LIGHTMAPSTS": "",
-        "UNITY_INSTANCED_LOD_FADE": "",
-        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
-        "UNITY_INSTANCED_SH": "",
-        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
-        "UNITY_PBS_USE_BRDF1": "1",
-        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
-        "UNITY_PLATFORM_WINDOWS": "1",
-        "UNITY_SPECCUBE_BLENDING": "1",
-        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
-        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
-      },
-      "builtinConstants": [
-        "SHADER_API_GLES30",
-        "SHADER_API_GLES31",
-        "SHADER_API_GLES32",
-        "UNITY_ASTC_NORMALMAP_ENCODING",
-        "UNITY_COLORSPACE_GAMMA",
-        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
-        "UNITY_HARDWARE_TIER1",
-        "UNITY_HARDWARE_TIER2",
-        "UNITY_HARDWARE_TIER3",
-        "UNITY_LIGHTMAP_DLDR_ENCODING",
-        "UNITY_LIGHTMAP_FULL_HDR",
-        "UNITY_LIGHTMAP_RGBM_ENCODING",
-        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
-        "UNITY_NO_DXT5nm",
-        "UNITY_NO_SCREENSPACE_SHADOWS",
-        "UNITY_PBS_USE_BRDF2",
-        "UNITY_PBS_USE_BRDF3",
-        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
-        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
-        "UNITY_VIRTUAL_TEXTURING"
-      ],
-      "targets": {
-        "25": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_TARGET": "25"
-        },
-        "35": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "35"
-        },
-        "45": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "45"
-        },
-        "50": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_GEOMETRY": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_AVAILABLE_TESSELLATION": "1",
-          "SHADER_AVAILABLE_TESSHW": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "50"
-        }
-      },
-      "settings": {
-        "colorSpace": {
-          "linear": {},
-          "gamma": {
-            "UNITY_COLORSPACE_GAMMA": "1"
-          }
-        },
-        "lightmapEncoding": {
-          "low": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "normal": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "high": {
-            "UNITY_LIGHTMAP_FULL_HDR": "1"
-          }
-        },
-        "normalMapEncoding": {
-          "xyz": {},
-          "dxt5nm": {}
-        },
-        "shaderPrecision": {
-          "platformDefault": {},
-          "unified": {
-            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
-          }
-        }
-      },
-      "pragmas": {
-        "use_dxc": null,
-        "enable_cbuffer": {
-          "UNITY_ENABLE_CBUFFER": "1"
-        },
-        "require Native16Bit": null,
-        "require WaveBasic": null
-      }
-    },
-    "vulkan-linux": {
-      "base": {
-        "SHADER_API_DESKTOP": "1",
-        "SHADER_API_VULKAN": "1",
-        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
-        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
-        "UNITY_INSTANCED_LIGHTMAPSTS": "",
-        "UNITY_INSTANCED_LOD_FADE": "",
-        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
-        "UNITY_INSTANCED_SH": "",
-        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
-        "UNITY_PBS_USE_BRDF1": "1",
-        "UNITY_PLATFORM_LINUX": "1",
-        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
-        "UNITY_SPECCUBE_BLENDING": "1",
-        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
-        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
-      },
-      "builtinConstants": [
-        "SHADER_API_GLES30",
-        "SHADER_API_GLES31",
-        "SHADER_API_GLES32",
-        "UNITY_ASTC_NORMALMAP_ENCODING",
-        "UNITY_COLORSPACE_GAMMA",
-        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
-        "UNITY_HARDWARE_TIER1",
-        "UNITY_HARDWARE_TIER2",
-        "UNITY_HARDWARE_TIER3",
-        "UNITY_LIGHTMAP_DLDR_ENCODING",
-        "UNITY_LIGHTMAP_FULL_HDR",
-        "UNITY_LIGHTMAP_RGBM_ENCODING",
-        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
-        "UNITY_NO_DXT5nm",
-        "UNITY_NO_SCREENSPACE_SHADOWS",
-        "UNITY_PBS_USE_BRDF2",
-        "UNITY_PBS_USE_BRDF3",
-        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
-        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
-        "UNITY_VIRTUAL_TEXTURING"
-      ],
-      "targets": {
-        "25": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_TARGET": "25"
-        },
-        "35": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "35"
-        },
-        "45": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "45"
-        },
-        "50": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_GEOMETRY": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_AVAILABLE_TESSELLATION": "1",
-          "SHADER_AVAILABLE_TESSHW": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "50"
-        }
-      },
-      "settings": {
-        "colorSpace": {
-          "linear": {},
-          "gamma": {
-            "UNITY_COLORSPACE_GAMMA": "1"
-          }
-        },
-        "lightmapEncoding": {
-          "low": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "normal": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "high": {
-            "UNITY_LIGHTMAP_FULL_HDR": "1"
-          }
-        },
-        "normalMapEncoding": {
-          "xyz": {},
-          "dxt5nm": {}
-        },
-        "shaderPrecision": {
-          "platformDefault": {},
-          "unified": {
-            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
-          }
-        }
-      },
-      "pragmas": {
-        "use_dxc": {
-          "UNITY_COMPILER_DXC": "1"
-        },
-        "enable_cbuffer": {
-          "UNITY_ENABLE_CBUFFER": "1"
-        },
-        "require Native16Bit": {
-          "SHADER_AVAILABLE_NATIVE16BIT": "1",
-          "UNITY_COMPILER_DXC": "1"
-        },
-        "require WaveBasic": {
-          "SHADER_AVAILABLE_WAVEBASIC": "1",
-          "UNITY_COMPILER_DXC": "1"
-        }
-      }
-    },
-    "glcore-linux": {
-      "base": {
-        "SHADER_API_DESKTOP": "1",
-        "SHADER_API_GLCORE": "1",
-        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
-        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
-        "UNITY_INSTANCED_LIGHTMAPSTS": "",
-        "UNITY_INSTANCED_LOD_FADE": "",
-        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
-        "UNITY_INSTANCED_SH": "",
-        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
-        "UNITY_PBS_USE_BRDF1": "1",
-        "UNITY_PLATFORM_LINUX": "1",
-        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
-        "UNITY_SPECCUBE_BLENDING": "1",
-        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
-        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
-      },
-      "builtinConstants": [
-        "SHADER_API_GLES30",
-        "SHADER_API_GLES31",
-        "SHADER_API_GLES32",
-        "UNITY_ASTC_NORMALMAP_ENCODING",
-        "UNITY_COLORSPACE_GAMMA",
-        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
-        "UNITY_HARDWARE_TIER1",
-        "UNITY_HARDWARE_TIER2",
-        "UNITY_HARDWARE_TIER3",
-        "UNITY_LIGHTMAP_DLDR_ENCODING",
-        "UNITY_LIGHTMAP_FULL_HDR",
-        "UNITY_LIGHTMAP_RGBM_ENCODING",
-        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
-        "UNITY_NO_DXT5nm",
-        "UNITY_NO_SCREENSPACE_SHADOWS",
-        "UNITY_PBS_USE_BRDF2",
-        "UNITY_PBS_USE_BRDF3",
-        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
-        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
-        "UNITY_VIRTUAL_TEXTURING"
-      ],
-      "targets": {
-        "25": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_TARGET": "25"
-        },
-        "35": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "35"
-        },
-        "45": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "45"
-        },
-        "50": {
-          "SHADER_AVAILABLE_2DARRAY": "1",
-          "SHADER_AVAILABLE_COMPUTE": "1",
-          "SHADER_AVAILABLE_DERIVATIVES": "1",
-          "SHADER_AVAILABLE_FRAGCOORD": "1",
-          "SHADER_AVAILABLE_GEOMETRY": "1",
-          "SHADER_AVAILABLE_INSTANCING": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
-          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
-          "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
-          "SHADER_AVAILABLE_SAMPLELOD": "1",
-          "SHADER_AVAILABLE_TESSELLATION": "1",
-          "SHADER_AVAILABLE_TESSHW": "1",
-          "SHADER_REQUIRE_DERIVATIVES": "1",
-          "SHADER_REQUIRE_INTERPOLATORS10": "1",
-          "SHADER_TARGET": "50"
-        }
-      },
-      "settings": {
-        "colorSpace": {
-          "linear": {},
-          "gamma": {
-            "UNITY_COLORSPACE_GAMMA": "1"
-          }
-        },
-        "lightmapEncoding": {
-          "low": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "normal": {
-            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
-          },
-          "high": {
-            "UNITY_LIGHTMAP_FULL_HDR": "1"
-          }
-        },
-        "normalMapEncoding": {
-          "xyz": {},
-          "dxt5nm": {}
-        },
-        "shaderPrecision": {
-          "platformDefault": {},
-          "unified": {
-            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
-          }
-        }
-      },
-      "pragmas": {
-        "use_dxc": {},
-        "enable_cbuffer": {
-          "UNITY_ENABLE_CBUFFER": "1"
-        },
-        "require Native16Bit": null,
-        "require WaveBasic": null
-      }
-    },
-    "vulkan-android": {
-      "base": {
-        "SHADER_API_MOBILE": "1",
-        "SHADER_API_VULKAN": "1",
-        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
-        "UNITY_INSTANCED_LIGHTMAPSTS": "",
-        "UNITY_INSTANCED_LOD_FADE": "",
-        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
-        "UNITY_INSTANCED_SH": "",
-        "UNITY_NO_CUBEMAP_ARRAY": "1",
-        "UNITY_NO_RGBM": "1",
         "UNITY_NO_SCREENSPACE_SHADOWS": "1",
         "UNITY_PBS_USE_BRDF3": "1",
-        "UNITY_PLATFORM_ANDROID": "1",
-        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1"
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_UWP": "1"
       },
       "builtinConstants": [
         "SHADER_API_GLES30",
@@ -1233,29 +658,548 @@ export const UNITY_MEASURED_DEFINES = {
         "25": {
           "SHADER_AVAILABLE_2DARRAY": "1",
           "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
           "SHADER_AVAILABLE_DERIVATIVES": "1",
           "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
           "SHADER_AVAILABLE_INSTANCING": "1",
           "SHADER_AVAILABLE_INTERPOLATORS10": "1",
           "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
           "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
           "SHADER_AVAILABLE_MSAATEX": "1",
           "SHADER_AVAILABLE_RANDOMWRITE": "1",
           "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
           "SHADER_REQUIRE_DERIVATIVES": "1",
           "SHADER_TARGET": "25"
         },
         "35": {
           "SHADER_AVAILABLE_2DARRAY": "1",
           "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {},
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "gamecore-xboxone": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_D3D11": "1",
+        "SHADER_API_GAMECORE": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_GAMECORE_XBOXONE": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_SUPPORTS_WAVE_64": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {},
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "gamecore-xboxseries": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_D3D11": "1",
+        "SHADER_API_GAMECORE": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_SUPPORTS_WAVE_64": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {},
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "glcore-linux": {
+      "source": "preprocess",
+      "base": {
+        "SHADER_API_DESKTOP": "1",
+        "SHADER_API_GLCORE": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_LINUX": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
           "SHADER_AVAILABLE_DERIVATIVES": "1",
           "SHADER_AVAILABLE_FRAGCOORD": "1",
           "SHADER_AVAILABLE_INSTANCING": "1",
           "SHADER_AVAILABLE_INTERPOLATORS10": "1",
           "SHADER_AVAILABLE_INTERPOLATORS15": "1",
           "SHADER_AVAILABLE_MRT4": "1",
-          "SHADER_AVAILABLE_MSAATEX": "1",
-          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
           "SHADER_AVAILABLE_SAMPLELOD": "1",
           "SHADER_REQUIRE_DERIVATIVES": "1",
           "SHADER_REQUIRE_INTERPOLATORS10": "1",
@@ -1306,7 +1250,7 @@ export const UNITY_MEASURED_DEFINES = {
         },
         "lightmapEncoding": {
           "low": {
-            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
           },
           "normal": {
             "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
@@ -1316,12 +1260,8 @@ export const UNITY_MEASURED_DEFINES = {
           }
         },
         "normalMapEncoding": {
-          "xyz": {
-            "UNITY_NO_DXT5nm": "1"
-          },
-          "dxt5nm": {
-            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
-          }
+          "xyz": {},
+          "dxt5nm": {}
         },
         "shaderPrecision": {
           "platformDefault": {},
@@ -1331,23 +1271,157 @@ export const UNITY_MEASURED_DEFINES = {
         }
       },
       "pragmas": {
-        "use_dxc": {
-          "UNITY_COMPILER_DXC": "1"
-        },
+        "use_dxc": {},
         "enable_cbuffer": {
           "UNITY_ENABLE_CBUFFER": "1"
         },
-        "require Native16Bit": {
-          "SHADER_AVAILABLE_NATIVE16BIT": "1",
-          "UNITY_COMPILER_DXC": "1"
+        "require Native16Bit": null,
+        "require WaveBasic": null
+      }
+    },
+    "glcore-windows": {
+      "source": "preprocess",
+      "base": {
+        "SHADER_API_DESKTOP": "1",
+        "SHADER_API_GLCORE": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_WINDOWS": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
         },
-        "require WaveBasic": {
-          "SHADER_AVAILABLE_WAVEBASIC": "1",
-          "UNITY_COMPILER_DXC": "1"
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
         }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {},
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": null,
+        "require WaveBasic": null
       }
     },
     "gles3-android": {
+      "source": "preprocess",
       "base": {
         "SHADER_API_GLES3": "1",
         "SHADER_API_GLES30": "1",
@@ -1493,7 +1567,587 @@ export const UNITY_MEASURED_DEFINES = {
         "require WaveBasic": null
       }
     },
+    "gles3-embedded-linux": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_GLES3": "1",
+        "SHADER_API_MOBILE": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_NO_RGBM": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_EMBEDDED_LINUX": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {
+            "UNITY_NO_DXT5nm": "1"
+          },
+          "dxt5nm": {
+            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
+          }
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": null,
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": null,
+        "require WaveBasic": null
+      }
+    },
+    "gles3-qnx": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_GLES3": "1",
+        "SHADER_API_MOBILE": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_NO_CUBEMAP_ARRAY": "1",
+        "UNITY_NO_RGBM": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_QNX": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {
+            "UNITY_NO_DXT5nm": "1"
+          },
+          "dxt5nm": {
+            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
+          }
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": null,
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": null,
+        "require WaveBasic": null
+      }
+    },
+    "gles3-web": {
+      "source": "preprocess",
+      "base": {
+        "SHADER_API_DESKTOP": "1",
+        "SHADER_API_GLES3": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_FRAMEBUFFER_FETCH_ENABLED": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_WEBGL": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": null,
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": null,
+        "require WaveBasic": null
+      }
+    },
+    "gles3-windows": {
+      "source": "preprocess",
+      "base": {
+        "SHADER_API_DESKTOP": "1",
+        "SHADER_API_GLES3": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_FRAMEBUFFER_FETCH_ENABLED": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_WINDOWS": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": null,
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": null,
+        "require WaveBasic": null
+      }
+    },
     "metal-ios": {
+      "source": "preprocess",
       "base": {
         "SHADER_API_METAL": "1",
         "SHADER_API_MOBILE": "1",
@@ -1634,6 +2288,7 @@ export const UNITY_MEASURED_DEFINES = {
       }
     },
     "metal-macos": {
+      "source": "preprocess",
       "base": {
         "SHADER_API_DESKTOP": "1",
         "SHADER_API_METAL": "1",
@@ -1769,10 +2424,293 @@ export const UNITY_MEASURED_DEFINES = {
         }
       }
     },
-    "gles3-web": {
+    "metal-tvos": {
+      "source": "inferred",
       "base": {
-        "SHADER_API_DESKTOP": "1",
-        "SHADER_API_GLES3": "1",
+        "SHADER_API_METAL": "1",
+        "SHADER_API_MOBILE": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_NO_RGBM": "1",
+        "UNITY_NO_SCREENSPACE_SHADOWS": "1",
+        "UNITY_PBS_USE_BRDF2": "1",
+        "UNITY_PLATFORM_TVOS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_ENABLE_DETAIL_NORMALMAP",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_PBS_USE_BRDF1",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_SPECCUBE_BLENDING",
+        "UNITY_SPECCUBE_BOX_PROJECTION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": null
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {
+            "UNITY_NO_DXT5nm": "1"
+          },
+          "dxt5nm": {
+            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
+          }
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "metal-visionos": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_METAL": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_VISIONOS": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "SHADER_API_MOBILE",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_RGBM",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": null
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {
+            "UNITY_NO_DXT5nm": "1"
+          },
+          "dxt5nm": {
+            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
+          }
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "ps4": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_PS4": "1",
+        "SHADER_API_PSSL": "1",
         "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
         "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
         "UNITY_INSTANCED_LIGHTMAPSTS": "",
@@ -1781,13 +2719,15 @@ export const UNITY_MEASURED_DEFINES = {
         "UNITY_INSTANCED_SH": "",
         "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
         "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_PS4": "1",
         "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
-        "UNITY_PLATFORM_WEBGL": "1",
+        "UNITY_PLATFORM_SUPPORTS_WAVE_64": "1",
         "UNITY_SPECCUBE_BLENDING": "1",
         "UNITY_SPECCUBE_BOX_PROJECTION": "1",
         "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
       },
       "builtinConstants": [
+        "SHADER_API_DESKTOP",
         "SHADER_API_GLES30",
         "SHADER_API_GLES31",
         "SHADER_API_GLES32",
@@ -1814,10 +2754,13 @@ export const UNITY_MEASURED_DEFINES = {
           "SHADER_AVAILABLE_2DARRAY": "1",
           "SHADER_AVAILABLE_DERIVATIVES": "1",
           "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
           "SHADER_AVAILABLE_INSTANCING": "1",
           "SHADER_AVAILABLE_INTERPOLATORS10": "1",
           "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
           "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
           "SHADER_AVAILABLE_SAMPLELOD": "1",
           "SHADER_REQUIRE_DERIVATIVES": "1",
           "SHADER_TARGET": "25"
@@ -1826,10 +2769,498 @@ export const UNITY_MEASURED_DEFINES = {
           "SHADER_AVAILABLE_2DARRAY": "1",
           "SHADER_AVAILABLE_DERIVATIVES": "1",
           "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {},
+        "enable_cbuffer": {},
+        "require Native16Bit": null,
+        "require WaveBasic": null
+      }
+    },
+    "ps5": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_PS5": "1",
+        "SHADER_API_PSSL": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_PS5": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_SUPPORTS_WAVE_64": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_CUBEARRAY": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS32": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MRT8": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {},
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "switch": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_GLCORE": "1",
+        "SHADER_API_SWITCH": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_SUPPORTS_WAVE_32": "1",
+        "UNITY_PLATFORM_SWITCH": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
           "SHADER_AVAILABLE_INSTANCING": "1",
           "SHADER_AVAILABLE_INTERPOLATORS10": "1",
           "SHADER_AVAILABLE_INTERPOLATORS15": "1",
           "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "switch2": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_GLCORE": "1",
+        "SHADER_API_SWITCH2": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_SUPPORTS_WAVE_32": "1",
+        "UNITY_PLATFORM_SWITCH2": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
           "SHADER_AVAILABLE_SAMPLELOD": "1",
           "SHADER_REQUIRE_DERIVATIVES": "1",
           "SHADER_REQUIRE_INTERPOLATORS10": "1",
@@ -1901,10 +3332,1101 @@ export const UNITY_MEASURED_DEFINES = {
         }
       },
       "pragmas": {
-        "use_dxc": null,
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
         "enable_cbuffer": {
           "UNITY_ENABLE_CBUFFER": "1"
         },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "vulkan-android": {
+      "source": "preprocess",
+      "base": {
+        "SHADER_API_MOBILE": "1",
+        "SHADER_API_VULKAN": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_NO_CUBEMAP_ARRAY": "1",
+        "UNITY_NO_RGBM": "1",
+        "UNITY_NO_SCREENSPACE_SHADOWS": "1",
+        "UNITY_PBS_USE_BRDF3": "1",
+        "UNITY_PLATFORM_ANDROID": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_ENABLE_DETAIL_NORMALMAP",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_PBS_USE_BRDF1",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_SPECCUBE_BLENDING",
+        "UNITY_SPECCUBE_BOX_PROJECTION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {
+            "UNITY_NO_DXT5nm": "1"
+          },
+          "dxt5nm": {
+            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
+          }
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "vulkan-embedded-linux": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_MOBILE": "1",
+        "SHADER_API_VULKAN": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_NO_RGBM": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_EMBEDDED_LINUX": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {
+            "UNITY_NO_DXT5nm": "1"
+          },
+          "dxt5nm": {
+            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
+          }
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "vulkan-linux": {
+      "source": "preprocess",
+      "base": {
+        "SHADER_API_DESKTOP": "1",
+        "SHADER_API_VULKAN": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_LINUX": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "vulkan-qnx": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_MOBILE": "1",
+        "SHADER_API_VULKAN": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_NO_CUBEMAP_ARRAY": "1",
+        "UNITY_NO_RGBM": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_QNX": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_DESKTOP",
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {
+            "UNITY_NO_DXT5nm": "1"
+          },
+          "dxt5nm": {
+            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
+          }
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "vulkan-quest": {
+      "source": "inferred",
+      "base": {
+        "SHADER_API_MOBILE": "1",
+        "SHADER_API_VULKAN": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_NO_CUBEMAP_ARRAY": "1",
+        "UNITY_NO_RGBM": "1",
+        "UNITY_NO_SCREENSPACE_SHADOWS": "1",
+        "UNITY_PBS_USE_BRDF3": "1",
+        "UNITY_PLATFORM_ANDROID": "1",
+        "UNITY_PLATFORM_META_QUEST": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_ENABLE_DETAIL_NORMALMAP",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_PBS_USE_BRDF1",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_SPECCUBE_BLENDING",
+        "UNITY_SPECCUBE_BOX_PROJECTION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_DLDR_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {
+            "UNITY_NO_DXT5nm": "1"
+          },
+          "dxt5nm": {
+            "UNITY_ASTC_NORMALMAP_ENCODING": "1"
+          }
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "vulkan-windows": {
+      "source": "preprocess",
+      "base": {
+        "SHADER_API_DESKTOP": "1",
+        "SHADER_API_VULKAN": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_WINDOWS": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_GEOMETRY": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_AVAILABLE_TESSELLATION": "1",
+          "SHADER_AVAILABLE_TESSHW": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "50"
+        }
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_RGBM_ENCODING": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": {
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "enable_cbuffer": {
+          "UNITY_ENABLE_CBUFFER": "1"
+        },
+        "require Native16Bit": {
+          "SHADER_AVAILABLE_NATIVE16BIT": "1",
+          "UNITY_COMPILER_DXC": "1"
+        },
+        "require WaveBasic": {
+          "SHADER_AVAILABLE_WAVEBASIC": "1",
+          "UNITY_COMPILER_DXC": "1"
+        }
+      }
+    },
+    "webgpu-web": {
+      "source": "compile",
+      "base": {
+        "SHADER_API_DESKTOP": "1",
+        "SHADER_API_WEBGPU": "1",
+        "UNITY_ENABLE_DETAIL_NORMALMAP": "1",
+        "UNITY_ENABLE_REFLECTION_BUFFERS": "1",
+        "UNITY_INSTANCED_LIGHTMAPSTS": "",
+        "UNITY_INSTANCED_LOD_FADE": "",
+        "UNITY_INSTANCED_RENDERER_BOUNDS": "",
+        "UNITY_INSTANCED_SH": "",
+        "UNITY_LIGHT_PROBE_PROXY_VOLUME": "1",
+        "UNITY_PBS_USE_BRDF1": "1",
+        "UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH": "1",
+        "UNITY_PLATFORM_WEBGL": "1",
+        "UNITY_SPECCUBE_BLENDING": "1",
+        "UNITY_SPECCUBE_BOX_PROJECTION": "1",
+        "UNITY_USE_DITHER_MASK_FOR_ALPHABLENDED_SHADOWS": "1"
+      },
+      "builtinConstants": [
+        "SHADER_API_GLES30",
+        "SHADER_API_GLES31",
+        "SHADER_API_GLES32",
+        "UNITY_ASTC_NORMALMAP_ENCODING",
+        "UNITY_COLORSPACE_GAMMA",
+        "UNITY_FRAMEBUFFER_FETCH_AVAILABLE",
+        "UNITY_HARDWARE_TIER1",
+        "UNITY_HARDWARE_TIER2",
+        "UNITY_HARDWARE_TIER3",
+        "UNITY_LIGHTMAP_DLDR_ENCODING",
+        "UNITY_LIGHTMAP_FULL_HDR",
+        "UNITY_LIGHTMAP_RGBM_ENCODING",
+        "UNITY_METAL_SHADOWS_USE_POINT_FILTERING",
+        "UNITY_NO_DXT5nm",
+        "UNITY_NO_SCREENSPACE_SHADOWS",
+        "UNITY_PBS_USE_BRDF2",
+        "UNITY_PBS_USE_BRDF3",
+        "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
+        "UNITY_UNIFIED_SHADER_PRECISION_MODEL",
+        "UNITY_VIRTUAL_TEXTURING"
+      ],
+      "targets": {
+        "25": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_TARGET": "25"
+        },
+        "35": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "35"
+        },
+        "45": {
+          "SHADER_AVAILABLE_2DARRAY": "1",
+          "SHADER_AVAILABLE_COMPUTE": "1",
+          "SHADER_AVAILABLE_DERIVATIVES": "1",
+          "SHADER_AVAILABLE_FRAGCOORD": "1",
+          "SHADER_AVAILABLE_INSTANCING": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS10": "1",
+          "SHADER_AVAILABLE_INTERPOLATORS15": "1",
+          "SHADER_AVAILABLE_MRT4": "1",
+          "SHADER_AVAILABLE_MSAATEX": "1",
+          "SHADER_AVAILABLE_RANDOMWRITE": "1",
+          "SHADER_AVAILABLE_SAMPLELOD": "1",
+          "SHADER_REQUIRE_DERIVATIVES": "1",
+          "SHADER_REQUIRE_INTERPOLATORS10": "1",
+          "SHADER_TARGET": "45"
+        },
+        "50": null
+      },
+      "settings": {
+        "colorSpace": {
+          "linear": {},
+          "gamma": {
+            "UNITY_COLORSPACE_GAMMA": "1"
+          }
+        },
+        "lightmapEncoding": {
+          "low": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "normal": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          },
+          "high": {
+            "UNITY_LIGHTMAP_FULL_HDR": "1"
+          }
+        },
+        "normalMapEncoding": {
+          "xyz": {},
+          "dxt5nm": {}
+        },
+        "shaderPrecision": {
+          "platformDefault": {},
+          "unified": {
+            "UNITY_UNIFIED_SHADER_PRECISION_MODEL": "1"
+          }
+        }
+      },
+      "pragmas": {
+        "use_dxc": null,
+        "enable_cbuffer": null,
         "require Native16Bit": null,
         "require WaveBasic": null
       }

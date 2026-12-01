@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SourceFile } from "../../src/analysis-core/text/source-file";
 import { createIncludeResolver, PACKAGE_SOURCE_DIRS } from "../../src/analysis-core/preprocess/include-resolver";
-import { preprocessUnityPass } from "../../src/analysis-core/unit/unity-pass-unit";
+import { preprocessUnityPass, UNITY_PLATFORM_IDS, unityPlatformSource } from "../../src/analysis-core/unit/unity-pass-unit";
 import { parseHlsl } from "../../src/analysis-core/hlsl/parser";
 import { bindMacros, bindUnit, tokenLocation } from "../../src/analysis-core/bind/binder";
 import { defaultSelection, enabledKeywords, parseKeywordGroups, withKeyword } from "../../src/analysis-core/profile/build-profile";
@@ -165,9 +165,21 @@ test("golden: inactive branch and overload by variant (DistanceAttenuation, UNIT
   assert.equal(isInactive(litForward, file, 181), true);
   assert.equal(target(litForward, 181), null);
   assert.equal(target(litForward, 184), `${file}:58`);
-  const quest = analyzeLitForward("d3d", { UNITY_PLATFORM_META_QUEST: "1" });
+  const quest = analyzeLitForward("vulkan-quest");
   assert.equal(target(quest, 181), `${file}:56`);
   assert.equal(target(quest, 184), null);
+});
+
+test("golden: every platform (measured and inferred) preprocesses and parses Lit ForwardLit cleanly", () => {
+  for (const platform of UNITY_PLATFORM_IDS) {
+    const unit = analyzeLitForward(platform);
+    assert.deepEqual(unit.result.diagnostics.map((d) => d.message), [], `${platform} (${unityPlatformSource(platform)}) preprocess`);
+    assert.equal(parseHlsl(unit.result.tokens).errors.length, 0, `${platform} parse`);
+  }
+  // Consoles: Core's Common.hlsl includes a licensed API header; Core's D3D11.hlsl stands in.
+  const ps5 = analyzeLitForward("ps5");
+  assert.ok(ps5.result.includes.some((i) => i.literal === "UnityPlatforms/PS5/ShaderLibrary/API/PSSL.hlsl" && i.targetFileId === "<CORE>/ShaderLibrary/API/D3D11.hlsl"), "ps5 reads the D3D11.hlsl stand-in");
+  assert.equal(isInactive(ps5, "<CORE>/ShaderLibrary/Common.hlsl", 225), true); // the SHADER_API_D3D11 branch is skipped
 });
 
 test("golden: keyword group exclusivity on real Lit pragmas", () => {

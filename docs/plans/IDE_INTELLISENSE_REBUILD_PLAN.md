@@ -1124,7 +1124,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - `SHADER_TARGET`은 `#pragma target`에서, `<KEYWORD>_KEYWORD_DECLARED`와 dynamic_branch 상수는 선언에서 만든다(2026-11 PreprocessVariant 출력으로 확인)
   - 키워드 목록에서 빼는 이름: `highlight-macro-controls.ts` `LEGACY_NON_KEYWORD_MACROS`. 플랫폼 define(`SHADER_API_*`, `UNITY_REVERSED_Z` …)과 진짜 키워드(`PROCEDURAL_INSTANCING_ON`, `_DECAL_NORMAL_BLEND_*`, `_DECAL_LAYERS`)가 섞여 있다
 - 0. 선행: Unity가 주입하는 define 재검토 (사용자 요청, 2026-12-01)
-  - [x] 완료(2026-12-01) — 이 커밋. 결과표 `docs/reviews/unity-injected-defines-2026-12-01.md`
+  - [x] 완료(2026-12-01) — 33d9eef8. 결과표 `docs/reviews/unity-injected-defines-2026-12-01.md`
     - 후보 300개 중 엔진 주입은 107개다. 나머지는 includer 옵션 89개, 생성 코드 59개, Built-in RP 36개 등이다
     - 측정: Unity 6000.6.11f1(6.8은 설치 해제됨). 12개 구성을 측정했다
       - D3D11·12
@@ -1147,6 +1147,17 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
       - "Engine / Platform"은 "오브젝트 / 엔진 상태"로 바꿨다
       - `_GBUFFER_NORMALS_OCT`·`_RENDER_PASS_ENABLED`·`_ENABLE_ALPHA_OUTPUT`을 머티리얼에서 URP Asset / Renderer로 옮겼다
       - 라이트맵 키워드를 GI에서 엔진 상태로 옮겼다
+  - [x] 보강(2026-12-01): 측정하지 못했던 플랫폼 — 이 커밋. 사용자 요청은 "Unity로 빌드할 수 있는 플랫폼은 모두 지원, 측정할 수 없으면 추론·외부 자료·구조 대조로". 결과는 같은 리뷰 문서의 "보강" 절
+    - 결정(사용자): Built-in RP 전용 키워드·옵션은 지원하지 않는다(Unity의 지원 중단 예정)
+    - 플랫폼 12개 → 28개(전처리 12, 컴파일 1, 추론 15)
+    - 컴파일 결과 탐침(`DefineProbeExtra.cs`, 이름마다 상수의 비트 하나): WebGPU를 측정했고, GL 프래그먼트 추론을 측정으로 바꿨다. 전처리 결과와 어긋난 곳은 0이다. 데스크톱·웹 GLES3에서는 컴파일 때만 `UNITY_FRAMEBUFFER_FETCH_ENABLED`가 붙는다
+    - 에디터 응답(`GetShaderPlatformKeywordsForBuildTarget`, 모듈 없이 답한다): 콘솔·tvOS·visionOS·UWP·Embedded Linux·QNX의 `BuiltinShaderDefine` 묶음을 실측했다
+    - 식별 이름(`SHADER_API_*`·`UNITY_PLATFORM_*`)은 Unity 매뉴얼과 소스 가드로 추론했다. 근거는 `summarize-define-probe.mjs` `INFERRED_PLATFORMS`와 fixture의 `evidence`에 있다
+    - 콘솔 API 헤더(`UnityPlatforms/...`, 비공개) 자리에 Core `API/D3D11.hlsl`을 읽는다(`PLATFORM_API_HEADER_STAND_INS`)
+    - 검사: `check:unity-defines`가 컴파일 프로그램 78개도 다시 만드는지 본다. 코어 테스트가 28개 플랫폼 모두에서 Lit ForwardLit을 진단 0으로 읽는지 본다
+    - 남은 일
+      - `.compute`·`.raytrace` 파일의 단계 define(`SHADER_STAGE_COMPUTE` 등): 지금은 프래그먼트로 읽는다
+      - 추론 플랫폼을 실측으로 바꾸는 일: 해당 모듈을 설치하고 `DefineProbe.Run`을 다시 돌린다
   1. 사용 목록 뽑기(스크립트): URP·URP Config·Core·Built-in 소스에서 `#if`·`#ifdef`·`#ifndef`·`#elif`·`defined()`가 검사하는 이름 중, 어디서도 `#define`되지 않고 어떤 `#pragma multi_compile*`·`shader_feature*`·`dynamic_branch*`로도 선언되지 않는 이름. 이것이 "밖에서 들어와야 하는" 후보다. 이름마다 쓰는 파일 수와 대표 위치를 함께 적는다
   2. 분류: 플랫폼(`SHADER_API_*`, `UNITY_REVERSED_Z`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_NEAR_CLIP_VALUE` …), 단계(`SHADER_STAGE_*`), 컴파일러(`UNITY_COMPILER_*`, `SHADER_TARGET`, `UNITY_VERSION`, `SHADER_AVAILABLE_*`), 설정(`BuiltinShaderDefine` 열거형: `UNITY_NO_DXT5nm`, `UNITY_COLORSPACE_GAMMA`, `UNITY_LIGHTMAP_*_ENCODING` …), 기기 기능(`UNITY_DEVICE_SUPPORTS_*`, wave, `UNITY_FRAMEBUFFER_FETCH_AVAILABLE` …), 엔진 지시문이 펼치는 키워드(`multi_compile_instancing`, `multi_compile_fog` 같은 단축 지시문, `STEREO_*` 같은 XR 키워드), 그 밖(Shader Graph 생성 코드용, 죽은 분기, 오타)
   3. 실측: `tools/oracle/unity-project`(Unity 6000.6.8f1 배치 모드)에서 후보 이름마다 `#if defined(X)` 표지와 값을 내보내는 탐침 셰이더를 만들고, `ShaderData.Pass.PreprocessVariant`를 플랫폼(D3D11, Vulkan, Metal, GLES3, WebGPU)·단계별로 돌려 실제로 정의되는 이름과 값을 뽑는다. 설정 define은 Player·Graphics 설정을 바꿔 가며 같은 방식으로 본다. 단축 지시문은 실제로 어떤 키워드로 펼쳐지는지 본다
@@ -1165,7 +1176,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - Renderer Features: SSAO, Decal(DBuffer·Screen Space, 노멀 블렌드), Screen Space Shadows
     - Post-processing: 후처리·최종 블릿·HDR 출력 관련 키워드(지금 "포스트 프로세싱" 섹션의 것)
   - 엔진 설정: Player(색 공간, Graphics API → 플랫폼과 연결), Graphics(라이트맵 인코딩, 노멀맵 인코딩, 셰이더 정밀도 모델), XR(Single Pass Instanced)
-  - 플랫폼: D3D11/12, Vulkan, Metal(iOS·macOS), GLES3, WebGPU. 고르면 0에서 실측한 define 묶음이 들어간다
+  - 플랫폼: 0단계의 28개(`UNITY_PLATFORM_IDS`). 고르면 그 define 묶음이 들어간다. 추론한 플랫폼은 화면에 "추론"으로 표시한다(`unityPlatformSource`)
   - 머티리얼 키워드(`_NORMALMAP`, `_EMISSION` …)는 셰이더마다 다르므로 설정 모델 밖에 두고, 지금처럼 개별로 켠다
 - 2. 화면
   - 분석기 도구에 "렌더링 환경" 영역: 인스펙터처럼 접는 섹션과 토글·드롭다운. 맨 위에 플랫폼과 품질 프리셋

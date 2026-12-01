@@ -35,11 +35,19 @@ function dynamicBranchSegment(builtinConstants: readonly string[], dynamicKeywor
 import { preprocess, type PreprocessResult, type Segment } from "../preprocess/preprocessor";
 import { scanShaderStructure, type ShaderStructure } from "../shaderlab/shaderlab-structure";
 
-// Defines Unity injects, measured from Unity's own preprocessor output
-// (tools/oracle DefineProbe.cs -> summarize-define-probe.mjs, plan §9 R11 step 0).
-// Nothing below is hand-written per platform: change the probe and regenerate.
+// Defines Unity injects, from tools/oracle (DefineProbe.cs, DefineProbeExtra.cs
+// -> summarize-define-probe.mjs, plan §9 R11 step 0). Nothing below is
+// hand-written per platform: change the probe or the summarizer and regenerate.
+// A platform's `source` says how its defines were obtained:
+//   preprocess  Unity's preprocessor output (PreprocessVariant)
+//   compile     read back from compiled programs (WebGPU)
+//   inferred    no module or console license: the editor's BuiltinShaderDefine
+//               set for the target, identity names from Unity's manual and the
+//               package sources, the rest from the closest measured platform
 type DefineMap = Readonly<Record<string, string>>;
+export type UnityPlatformSource = "preprocess" | "compile" | "inferred";
 type MeasuredPlatform = {
+  source: UnityPlatformSource;
   base: DefineMap;
   builtinConstants: readonly string[];
   targets: Readonly<Record<string, DefineMap | null>>;
@@ -59,8 +67,12 @@ type MeasuredData = {
 };
 const MEASURED = UNITY_MEASURED_DEFINES as unknown as MeasuredData;
 
-/** Compile platforms with measured defines (graphics API + build target). */
+/** Compile platforms (graphics API + build target), measured or inferred. */
 export const UNITY_PLATFORM_IDS = Object.keys(MEASURED.platforms).sort() as readonly string[];
+/** How a platform's defines were obtained (see above). */
+export function unityPlatformSource(id: UnityPlatformId | undefined): UnityPlatformSource {
+  return MEASURED.platforms[resolveUnityPlatform(id)].source;
+}
 // Old ids: "d3d" was D3D11 on Windows, "gles3" OpenGL ES 3 on Android.
 const PLATFORM_ALIASES: Record<string, string> = { d3d: "d3d11", gles3: "gles3-android" };
 export type UnityPlatformId = string;
@@ -166,7 +178,7 @@ export type PassUnitInput = {
   stage: UnityStage;
   keywords: string[];
   settings?: UnitySettings;
-  extraDefines?: Record<string, string>; // extra platform macros, e.g. UNITY_PLATFORM_META_QUEST
+  extraDefines?: Record<string, string>; // extra macros on top of the platform (tests, experiments)
   resolveInclude: (literal: string, fromFileId: string, angled: boolean) => string | null;
   loadFile: (fileId: string) => SourceFile | null;
 };
