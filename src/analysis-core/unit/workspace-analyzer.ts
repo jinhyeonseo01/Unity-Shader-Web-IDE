@@ -11,7 +11,7 @@ import { SourceFile } from "../text/source-file";
 import { preprocess, type PreprocessResult } from "../preprocess/preprocessor";
 import { createIncludeResolver, DEFAULT_PACKAGE_ALIASES, type PackageAlias } from "../preprocess/include-resolver";
 import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
-import { preprocessUnityPass, standaloneDefines, standaloneSegments, type UnityPlatformId } from "./unity-pass-unit";
+import { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, standaloneDefines, standaloneSegments, type UnityPlatformId } from "./unity-pass-unit";
 import { UnitServices } from "../services/services";
 
 export type WorkspaceAnalyzerOptions = {
@@ -91,7 +91,7 @@ export class WorkspaceAnalyzer {
     await this.sourceText(fileId);
     const file = this.load(fileId);
     if (!file) return null;
-    const platform = this.options.platform ?? "d3d";
+    const platform = this.options.platform ?? DEFAULT_UNITY_PLATFORM;
     const maxRounds = this.options.maxRounds ?? 32;
     const keywords = options.keywords ?? this.options.keywords ?? [];
 

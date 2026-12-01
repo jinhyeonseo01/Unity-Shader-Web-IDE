@@ -8,7 +8,7 @@
 
 import type { SourceFile } from "../text/source-file";
 import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
-import { preprocessUnityPass, type UnityPlatformId } from "./unity-pass-unit";
+import { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, type UnityPlatformId } from "./unity-pass-unit";
 
 export type HostPass = {
   shaderFileId: string;
@@ -36,7 +36,7 @@ export function buildHostIndex(params: {
         if (!pass.program) continue;
         const unit = preprocessUnityPass({
           file, structure, subShaderIndex: sub.index, passIndex: pass.index,
-          platform: params.platform ?? "d3d", stage: "fragment", keywords: [],
+          platform: params.platform ?? DEFAULT_UNITY_PLATFORM, stage: "fragment", keywords: [],
           resolveInclude: params.resolveInclude, loadFile: params.loadFile,
         });
         if (!unit) continue;

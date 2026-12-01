@@ -9,3 +9,5 @@
 *.csproj
 *.slnx
 *.sln
+/Assets/DefineProbeGenerated/
+/Assets/DefineProbeGenerated.meta

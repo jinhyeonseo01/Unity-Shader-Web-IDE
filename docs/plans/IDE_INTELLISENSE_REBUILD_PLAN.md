@@ -1083,7 +1083,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 본문의 `?doc=<id>` 링크는 새로 고침 없이 문서를 바꾼다(수정 키·새 탭은 그대로). 목록 기호(`ul`·`ol`)는 전역 초기화를 덮어 다시 보인다. 오른쪽 목차는 문서 영역 폭 1000px부터(전에는 1200px, 1440px 화면에서 안 보였다). 휴대폰 스크린샷(`mobile.webp`)은 15rem 폭으로 줄인다
     - 확인: 1440·1600 데스크톱, 375 모바일(가로 넘침 없음), ko·en·zh 경로, 옛 id 주소, 이전·다음, 목차, 이미지 확대. `check`(0 오류, 힌트 11 기준선), `check:runtime`, `check:ide-layout`, `check:keywords`, `check:seo-indexability` 통과
     - 본문 지연 로딩은 안전망이다: 상단 메뉴 이동은 페이지 전체를 새로 열어 Documents 페이지는 늘 본문을 심은 채 열린다. 다른 페이지 HTML은 약 15KB(목록만), Documents는 약 90KB
-  - [x] 도움말 갱신(2026-12-01) — 이 커밋: 왼쪽 막대·사이드 칸 하나(R6), 키워드 그룹·섹션 접기(R6 2단계), 배율(좁은 화면 65%), 모바일(상단 메뉴 버튼, 열린 탭 목록, 서랍) 변경을 ko·en 문서(getting-started, analyzer-keywords, display-settings, editor-navigation, shortcuts, troubleshooting)에 반영했다. 스크린샷 도구의 선택자를 새 구조(`data-svv2-side-view-button`, `data-svv2-tool-host`, `data-svv2-tool-body`)로 바꾸고, 화면 구성 번호를 레일 버튼·사이드 칸·배율 기준으로 다시 매겼다. ko·en 스크린샷을 다시 찍었다
+  - [x] 도움말 갱신(2026-12-01) — `31fc7c4f`: 왼쪽 막대·사이드 칸 하나(R6), 키워드 그룹·섹션 접기(R6 2단계), 배율(좁은 화면 65%), 모바일(상단 메뉴 버튼, 열린 탭 목록, 서랍) 변경을 ko·en 문서(getting-started, analyzer-keywords, display-settings, editor-navigation, shortcuts, troubleshooting)에 반영했다. 스크린샷 도구의 선택자를 새 구조(`data-svv2-side-view-button`, `data-svv2-tool-host`, `data-svv2-tool-body`)로 바꾸고, 화면 구성 번호를 레일 버튼·사이드 칸·배율 기준으로 다시 매겼다. ko·en 스크린샷을 다시 찍었다
 
 #### R9. 지원 언어 10개로 확장과 i18n 검수 (사용자 요청, 2026-11-27)
 - 목표 언어: 한국어, English, 简体中文, 繁體中文, 日本語, Русский, Français, Español, Português (Brasil), Deutsch
@@ -1109,13 +1109,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   7. @types/node는 실제 Node(.nvmrc)와 같은 메이저로 맞춘다(26으로 올리지 않는다)
 - 끝: `pnpm verify` 전 단계 통과, 배포본 크기·파일 수 한도 안
 
-#### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 계획만, 아직 시작 전)
+#### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0단계 완료, 1단계부터 남음)
 - 결정(사용자, 2026-12-01)
   - 플랫폼 선택과 품질 프리셋을 따로 둔다. "iOS 모바일"은 플랫폼 Metal + 모바일 품질 프리셋의 조합이다
   - 키워드를 직접 고르는 대신, Unity의 URP Asset 인스펙터처럼 **설정을 만지면 그 설정이 켜는 키워드·define이 바뀌는** 방식으로 바꾼다
   - Unity 엔진 설정(Player·Graphics·Quality·XR)도 같은 방식으로 조절한다
   - 순서: **0(주입 define 재검토)을 먼저 한다**. 설정이 바꾸는 define이 정확하려면 Unity가 넣는 define부터 맞아야 한다
-- 지금
+- 0단계 전 상태(2026-12-01)
   - 키워드 프리셋: `highlight-macro-controls.ts` `HIGHLIGHT_MACRO_PRESETS` 13개(None, Lit, ComplexLit, Terrain Lit, Lit+Lightmaps, Lit+Forward+, Lit+Deferred Decals, Lit+Reflection Probes, Lit+DOTS, Lit+Motion Vectors, Lit+Probe L1/L2). `check:keywords`는 대상 Pass가 키워드를 선언하는지, 그룹당 하나인지만 본다. URP가 그 설정에서 실제로 켜는지는 확인한 적이 없다
   - Unity가 넣는 define: `src/analysis-core/unit/unity-pass-unit.ts`
     - `UNITY_PLATFORM_DEFINES`: 플랫폼이 `d3d`·`gles3` 두 개뿐이다(Vulkan·Metal·WebGPU 없음). 값은 손으로 적은 "URP/Core 소스가 쓰는 일부"다
@@ -1124,6 +1124,29 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - `SHADER_TARGET`은 `#pragma target`에서, `<KEYWORD>_KEYWORD_DECLARED`와 dynamic_branch 상수는 선언에서 만든다(2026-11 PreprocessVariant 출력으로 확인)
   - 키워드 목록에서 빼는 이름: `highlight-macro-controls.ts` `LEGACY_NON_KEYWORD_MACROS`. 플랫폼 define(`SHADER_API_*`, `UNITY_REVERSED_Z` …)과 진짜 키워드(`PROCEDURAL_INSTANCING_ON`, `_DECAL_NORMAL_BLEND_*`, `_DECAL_LAYERS`)가 섞여 있다
 - 0. 선행: Unity가 주입하는 define 재검토 (사용자 요청, 2026-12-01)
+  - [x] 완료(2026-12-01) — 이 커밋. 결과표 `docs/reviews/unity-injected-defines-2026-12-01.md`
+    - 후보 300개 중 엔진 주입은 107개다. 나머지는 includer 옵션 89개, 생성 코드 59개, Built-in RP 36개 등이다
+    - 측정: Unity 6000.6.11f1(6.8은 설치 해제됨). 12개 구성을 측정했다
+      - D3D11·12
+      - Vulkan(Windows·Linux·Android)
+      - GLCore(Windows·Linux)
+      - GLES3(Windows·Android·WebGL)
+      - Metal(iOS·macOS)
+    - 측정하지 못한 것
+      - 콘솔: 모듈 라이선스가 필요하다
+      - WebGPU: `PreprocessVariant`가 헤더만 돌려준다
+      - GL 계열 프래그먼트: 버텍스 값에서 추론한다
+    - 코어의 플랫폼·타깃·단계·설정·pragma define을 실측 생성 데이터(`unity-defines.generated.ts`)로 바꿨다. 손으로 적은 표는 지웠다
+      - `UNITY_REVERSED_Z`·`UNITY_UV_STARTS_AT_TOP`·`UNITY_NEAR_CLIP_VALUE`는 Core API 헤더가 정의한다. 미리 정의하지 않는다
+      - `UNITY_VERSION`을 `60060008`로 고쳤다
+      - XR 키워드 4개는 묵시적으로 선언된 키워드로 다룬다
+    - `pnpm check:unity-defines`: 측정한 프로그램 87개를 코어가 그대로 다시 만드는지 지킨다
+    - 키워드 그룹 재평가 1차
+      - 켜는 곳(URP C#) 기준으로 다시 묶었다
+      - "Renderer Feature" 섹션을 새로 만들었다
+      - "Engine / Platform"은 "오브젝트 / 엔진 상태"로 바꿨다
+      - `_GBUFFER_NORMALS_OCT`·`_RENDER_PASS_ENABLED`·`_ENABLE_ALPHA_OUTPUT`을 머티리얼에서 URP Asset / Renderer로 옮겼다
+      - 라이트맵 키워드를 GI에서 엔진 상태로 옮겼다
   1. 사용 목록 뽑기(스크립트): URP·URP Config·Core·Built-in 소스에서 `#if`·`#ifdef`·`#ifndef`·`#elif`·`defined()`가 검사하는 이름 중, 어디서도 `#define`되지 않고 어떤 `#pragma multi_compile*`·`shader_feature*`·`dynamic_branch*`로도 선언되지 않는 이름. 이것이 "밖에서 들어와야 하는" 후보다. 이름마다 쓰는 파일 수와 대표 위치를 함께 적는다
   2. 분류: 플랫폼(`SHADER_API_*`, `UNITY_REVERSED_Z`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_NEAR_CLIP_VALUE` …), 단계(`SHADER_STAGE_*`), 컴파일러(`UNITY_COMPILER_*`, `SHADER_TARGET`, `UNITY_VERSION`, `SHADER_AVAILABLE_*`), 설정(`BuiltinShaderDefine` 열거형: `UNITY_NO_DXT5nm`, `UNITY_COLORSPACE_GAMMA`, `UNITY_LIGHTMAP_*_ENCODING` …), 기기 기능(`UNITY_DEVICE_SUPPORTS_*`, wave, `UNITY_FRAMEBUFFER_FETCH_AVAILABLE` …), 엔진 지시문이 펼치는 키워드(`multi_compile_instancing`, `multi_compile_fog` 같은 단축 지시문, `STEREO_*` 같은 XR 키워드), 그 밖(Shader Graph 생성 코드용, 죽은 분기, 오타)
   3. 실측: `tools/oracle/unity-project`(Unity 6000.6.8f1 배치 모드)에서 후보 이름마다 `#if defined(X)` 표지와 값을 내보내는 탐침 셰이더를 만들고, `ShaderData.Pass.PreprocessVariant`를 플랫폼(D3D11, Vulkan, Metal, GLES3, WebGPU)·단계별로 돌려 실제로 정의되는 이름과 값을 뽑는다. 설정 define은 Player·Graphics 설정을 바꿔 가며 같은 방식으로 본다. 단축 지시문은 실제로 어떤 키워드로 펼쳐지는지 본다
@@ -1180,7 +1203,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)·R11(렌더링 환경 설정, 먼저 주입 define 재검토)은 계획만 있다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)은 계획만 있다. R11은 0단계(주입 define 재검토)를 마쳤고 1단계(설정 모델)부터 남았다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다

@@ -11,6 +11,7 @@ export const HIGHLIGHT_MACRO_TOKEN_REGEX = /^[A-Za-z_][A-Za-z0-9_]*$/;
 export type HighlightMacroBuiltinGroupId =
   | "urp-lighting"
   | "gi-probe"
+  | "renderer-features"
   | "material-surface"
   | "engine-platform"
   | "post-processing"
@@ -70,26 +71,38 @@ export const HIGHLIGHT_MACRO_SECTION_ORDER = [
   "current-context",
   "urp-lighting",
   "gi-probe",
-  "material-surface",
+  "renderer-features",
   "engine-platform",
+  "material-surface",
   "unity-settings",
   "post-processing",
   "pipeline-utility",
   "saved-custom",
 ] as const satisfies readonly HighlightMacroSectionId[];
 
-// Curated keyword lists (the settings sections). Keywords only: every name is
-// declared by a `#pragma multi_compile*/shader_feature*` in the packages
-// (`pnpm check:keywords`); platform defines such as SHADER_API_* are set by the
-// analysis platform, not here. Keywords of the current file outside these
-// lists appear in the "current context" section.
+// Curated keyword lists (the settings sections), grouped by what turns the
+// keyword on (2026-12-01 review: URP C# controllers traced in
+// docs/reviews/unity-injected-defines-2026-12-01.md):
+//   urp-lighting       URP Asset / Renderer settings: lights, shadows, rendering path
+//   gi-probe           URP Asset and Lighting settings: probes, SH, lightmap sampling, mixed lighting
+//   renderer-features  Renderer Features: SSAO, decals, screen-space shadows and reflection
+//   engine-platform    per object or engine state: lightmaps baked, instancing, fog, XR, LOD, debug
+//   material-surface   the material inspector (per shader family)
+//   unity-settings     Unity Player settings (defines, not keywords)
+//   post-processing / pipeline-utility  keywords of specific passes
+// Keywords only (except unity-settings): every name is declared by a
+// `#pragma multi_compile*/shader_feature*` in the packages or by Unity on every
+// pass (`pnpm check:keywords`); platform defines such as SHADER_API_* come from
+// the analysis platform. Keywords of the current file outside these lists
+// appear in the "current context" section.
 export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
   {
+    // UniversalRenderPipelineAsset / UniversalRendererData -> ForwardLights,
+    // shadow caster passes, ScriptableRenderer, DeferredLights.
     groupId: "urp-lighting",
     macroNames: [
       "_MAIN_LIGHT_SHADOWS",
       "_MAIN_LIGHT_SHADOWS_CASCADE",
-      "_MAIN_LIGHT_SHADOWS_SCREEN",
       "_ADDITIONAL_LIGHTS",
       "_ADDITIONAL_LIGHTS_VERTEX",
       "_ADDITIONAL_LIGHT_SHADOWS",
@@ -100,7 +113,40 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_LIGHT_LAYERS",
       "_LIGHT_COOKIES",
       "_CLUSTER_LIGHT_LOOP",
-      "_CASTING_PUNCTUAL_LIGHT_SHADOW",
+      "_WRITE_RENDERING_LAYERS",
+      "_RENDER_PASS_ENABLED",
+      "_GBUFFER_NORMALS_OCT",
+      "LOD_FADE_CROSSFADE",
+      "_ENABLE_ALPHA_OUTPUT",
+    ],
+  },
+  {
+    // URP Asset (probes, SH evaluation, lightmap sampling) and the Lighting
+    // window's mixed lighting mode.
+    groupId: "gi-probe",
+    macroNames: [
+      "PROBE_VOLUMES_L1",
+      "PROBE_VOLUMES_L2",
+      "EVALUATE_SH_MIXED",
+      "EVALUATE_SH_VERTEX",
+      "LIGHTMAP_BICUBIC_SAMPLING",
+      "_REFLECTION_PROBE_BLENDING",
+      "_REFLECTION_PROBE_BOX_PROJECTION",
+      "_REFLECTION_PROBE_ATLAS",
+      "REFLECTION_PROBE_ROTATION",
+      "LIGHTMAP_SHADOW_MIXING",
+      "SHADOWS_SHADOWMASK",
+      "_MIXED_LIGHTING_SUBTRACTIVE",
+      "USE_LEGACY_LIGHTMAPS",
+    ],
+  },
+  {
+    // Renderer Features added to the Renderer asset.
+    groupId: "renderer-features",
+    macroNames: [
+      "_SCREEN_SPACE_OCCLUSION",
+      "_SCREEN_SPACE_IRRADIANCE",
+      "_MAIN_LIGHT_SHADOWS_SCREEN",
       "_DBUFFER_MRT1",
       "_DBUFFER_MRT2",
       "_DBUFFER_MRT3",
@@ -109,29 +155,31 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
     ],
   },
   {
-    groupId: "gi-probe",
+    // Set per draw by the engine or the frame, not by a setting: baked
+    // lightmaps on the object, instancing, fog mode, XR, shadow pass, debug views.
+    groupId: "engine-platform",
     macroNames: [
       "LIGHTMAP_ON",
       "DIRLIGHTMAP_COMBINED",
       "DYNAMICLIGHTMAP_ON",
-      "LIGHTMAP_SHADOW_MIXING",
-      "SHADOWS_SHADOWMASK",
-      "PROBE_VOLUMES_L1",
-      "PROBE_VOLUMES_L2",
-      "EVALUATE_SH_MIXED",
-      "EVALUATE_SH_VERTEX",
-      "LIGHTMAP_BICUBIC_SAMPLING",
-      "_MIXED_LIGHTING_SUBTRACTIVE",
-      "_SCREEN_SPACE_OCCLUSION",
-      "_SCREEN_SPACE_IRRADIANCE",
-      "_REFLECTION_PROBE_BLENDING",
-      "_REFLECTION_PROBE_BOX_PROJECTION",
-      "_REFLECTION_PROBE_ATLAS",
-      "REFLECTION_PROBE_ROTATION",
-      "USE_LEGACY_LIGHTMAPS",
+      "INSTANCING_ON",
+      "DOTS_INSTANCING_ON",
+      "FOG_LINEAR",
+      "FOG_EXP",
+      "FOG_EXP2",
+      "STEREO_INSTANCING_ON",
+      "STEREO_MULTIVIEW_ON",
+      "STEREO_CUBEMAP_RENDER_ON",
+      "UNITY_SINGLE_PASS_STEREO",
+      "APPLICATION_SPACE_WARP_MOTION_TRANSPARENT",
+      "_CASTING_PUNCTUAL_LIGHT_SHADOW",
+      "DEBUG_DISPLAY",
+      "EDITOR_VISUALIZATION",
     ],
   },
   {
+    // Material inspector keywords: Lit / SimpleLit / ComplexLit, then
+    // Terrain and Particles.
     groupId: "material-surface",
     macroNames: [
       "_SURFACE_TYPE_TRANSPARENT",
@@ -152,16 +200,13 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_RECEIVE_SHADOWS_OFF",
       "_DETAIL_MULX2",
       "_DETAIL_SCALED",
+      "_CLEARCOAT",
+      "_CLEARCOATMAP",
+      "_ADD_PRECOMPUTED_VELOCITY",
       "_SPECGLOSSMAP",
       "_SPECULAR_COLOR",
       "_GLOSSINESS_FROM_BASE_ALPHA",
-      "_CLEARCOAT",
-      "_CLEARCOATMAP",
-      "_GBUFFER_NORMALS_OCT",
       "_MASKMAP",
-      "_RENDER_PASS_ENABLED",
-      "_ADD_PRECOMPUTED_VELOCITY",
-      "_ENABLE_ALPHA_OUTPUT",
       "_TERRAIN_BLEND_HEIGHT",
       "_TERRAIN_INSTANCED_PERPIXEL_NORMAL",
       "_SOFTPARTICLES_ON",
@@ -174,25 +219,8 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
     ],
   },
   {
-    groupId: "engine-platform",
-    macroNames: [
-      "INSTANCING_ON",
-      "DOTS_INSTANCING_ON",
-      "STEREO_INSTANCING_ON",
-      "STEREO_MULTIVIEW_ON",
-      "FOG_LINEAR",
-      "FOG_EXP",
-      "FOG_EXP2",
-      "LOD_FADE_CROSSFADE",
-      "APPLICATION_SPACE_WARP_MOTION_TRANSPARENT",
-      "_WRITE_RENDERING_LAYERS",
-      "DEBUG_DISPLAY",
-      "EDITOR_VISUALIZATION",
-    ],
-  },
-  {
-    // Not keywords: Unity defines these from project/player settings and the
-    // device. The analysis core predefines them when enabled (UNITY_SETTING_DEFINES).
+    // Not keywords: Unity defines these from Player settings (measured with the
+    // define probe). The analysis core predefines them when enabled (UNITY_SETTING_DEFINES).
     groupId: "unity-settings",
     macroNames: [...UNITY_SETTING_DEFINES],
   },
@@ -359,15 +387,23 @@ export const HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS = [
 
 export const HIGHLIGHT_BUILTIN_MACRO_NAMES = HIGHLIGHT_BUILTIN_MACRO_GROUPS.flatMap((group) => [...group.macroNames]);
 
-// Names stored by schema 2 that are not keywords (platform defines) or are not
-// declared by any package shader; dropped when old settings are read.
-export const LEGACY_NON_KEYWORD_MACROS: ReadonlySet<string> = new Set([
+// Stored names dropped when old settings are read (2026-12-01 define review):
+// platform defines (the analysis platform sets them; UNITY_REVERSED_Z and
+// UNITY_UV_STARTS_AT_TOP come from Core's API headers, not from Unity), platform
+// and device defines formerly listed as settings, and keywords no package pass
+// declares (PROCEDURAL_INSTANCING_ON comes from `instancing_options procedural:`).
+export const LEGACY_PLATFORM_DEFINE_MACROS: ReadonlySet<string> = new Set([
   "SHADER_API_D3D11", "SHADER_API_GLES30", "SHADER_API_GLES3", "SHADER_API_GLCORE", "SHADER_API_MOBILE",
   "SHADER_API_VULKAN", "SHADER_API_METAL", "SHADER_API_WEBGPU", "SHADER_API_SWITCH", "SHADER_API_SWITCH2",
   "UNITY_UV_STARTS_AT_TOP", "UNITY_REVERSED_Z",
+  "UNITY_DEVICE_SUPPORTS_NATIVE_16BIT", "UNITY_DEVICE_SUPPORTS_WAVE_ANY", "UNITY_PLATFORM_SUPPORTS_WAVE_32",
+  "UNITY_PLATFORM_SUPPORTS_WAVE_64", "UNITY_NEEDS_RENDERPASS_FBFETCH_FALLBACK", "UNITY_NO_CUBEMAP_ARRAY",
+]);
+export const LEGACY_UNDECLARED_KEYWORDS: ReadonlySet<string> = new Set([
   "PROCEDURAL_INSTANCING_ON", "_DECAL_NORMAL_BLEND_LOW", "_DECAL_NORMAL_BLEND_MEDIUM", "_DECAL_NORMAL_BLEND_HIGH",
   "_DECAL_LAYERS",
 ]);
+export const LEGACY_NON_KEYWORD_MACROS: ReadonlySet<string> = new Set([...LEGACY_PLATFORM_DEFINE_MACROS, ...LEGACY_UNDECLARED_KEYWORDS]);
 
 const LIT_SHADER = "<URP>/Shaders/Lit.shader";
 

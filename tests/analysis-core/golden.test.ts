@@ -25,7 +25,7 @@ const load = (id: string): SourceFile | null => {
 };
 
 // Lit ForwardLit, fragment, default profile: preprocess + parse + bind.
-const analyzeLitForward = (platform: "d3d" | "gles3", extraDefines: Record<string, string> = {}) => {
+const analyzeLitForward = (platform: string, extraDefines: Record<string, string> = {}) => {
   const unit = preprocessUnityPass({
     file: load("<URP>/Shaders/Lit.shader")!, subShaderIndex: 0, passIndex: 0, platform, stage: "fragment", keywords: [], extraDefines,
     resolveInclude: createIncludeResolver({ exists: (id) => load(id) !== null }), loadFile: load,
@@ -144,11 +144,15 @@ test("golden: REAL_IS_HALF branch per platform (Common.hlsl:140)", () => {
 });
 
 test("golden: #if comparisons use macro values (Input.hlsl:29 MAX_VISIBLE_LIGHTS <= 16)", () => {
-  // desktop: MAX_VISIBLE_LIGHTS = 256; mobile (gles3): 32
+  // desktop: MAX_VISIBLE_LIGHTS = 256; Android GLES3 (SHADER_API_MOBILE + SHADER_API_GLES30, measured): 16;
+  // other mobile (Vulkan Android): 32
+  const vulkanAndroid = analyzeLitForward("vulkan-android");
   assert.equal(isInactive(litForward, "<URP>/ShaderLibrary/Input.hlsl", 30), true);
-  assert.equal(isInactive(litForwardMobile, "<URP>/ShaderLibrary/Input.hlsl", 30), true);
+  assert.equal(isInactive(litForwardMobile, "<URP>/ShaderLibrary/Input.hlsl", 30), false);
+  assert.equal(isInactive(vulkanAndroid, "<URP>/ShaderLibrary/Input.hlsl", 30), true);
   assert.equal(isInactive(litForward, "<URP>/ShaderLibrary/Input.hlsl", 34), true); // #elif <= 32
-  assert.equal(isInactive(litForwardMobile, "<URP>/ShaderLibrary/Input.hlsl", 34), false);
+  assert.equal(isInactive(litForwardMobile, "<URP>/ShaderLibrary/Input.hlsl", 34), true);
+  assert.equal(isInactive(vulkanAndroid, "<URP>/ShaderLibrary/Input.hlsl", 34), false);
 });
 
 test("golden: inactive branch and overload by variant (DistanceAttenuation, UNITY_PLATFORM_META_QUEST)", () => {
