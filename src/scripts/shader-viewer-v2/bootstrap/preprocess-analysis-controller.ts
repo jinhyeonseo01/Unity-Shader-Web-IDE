@@ -31,6 +31,7 @@ import { traceRuntime } from "../runtime-trace";
 import { createFileViewController } from "./file-view-controller";
 import { getLiveModelForFile } from "./model-registry";
 import { keywordContext } from "./index-v5-bridge";
+import { overridesFromEnabled, persistRenderingEnvironment, type RenderingEnvironmentState } from "./rendering-environment-state";
 import type {
   HighlightAnalysisBusyUiOptions,
   HighlightPreprocessAnalysisDeps,
@@ -97,7 +98,7 @@ export function createPreprocessAnalysisController(
   ) => Promise<void>;
   commitHighlightMacroSelection: (
     nextEnabledMacros: Iterable<unknown>,
-    options?: { nextSavedCustomMacros?: Iterable<unknown>; statusText?: string | null },
+    options?: { nextSavedCustomMacros?: Iterable<unknown>; statusText?: string | null; environment?: RenderingEnvironmentState },
   ) => Promise<void>;
   refreshAnalysisBridgeStateForFile: (fileId: string) => Promise<void>;
   applyAnalysisBridgeSettingsForFile: (
@@ -269,6 +270,7 @@ export function createPreprocessAnalysisController(
     options?: {
       nextSavedCustomMacros?: Iterable<unknown>;
       statusText?: string | null;
+      environment?: RenderingEnvironmentState; // a new rendering environment (overrides recomputed)
     },
   ): Promise<void> {
     traceRuntime("highlight", "commit-macro-selection", {
@@ -277,12 +279,19 @@ export function createPreprocessAnalysisController(
     const previousEnabled = new Set(state.highlightEnabledMacros);
     const previousSavedCustom = new Set(state.highlightSavedCustomMacros);
     const previousPresetId = state.highlightMacroPresetId;
+    const previousEnvironment = state.renderingEnvironment;
     const normalizedEnabled = normalizeHighlightMacroSet(nextEnabledMacros);
     const savedCustom = options?.nextSavedCustomMacros
       ? normalizeHighlightMacroSet(options.nextSavedCustomMacros)
       : new Set(previousSavedCustom);
 
     state.highlightEnabledMacros = normalizedEnabled;
+    // Keyword tab choices on the environment's keywords become overrides.
+    if (options?.environment) state.renderingEnvironment = options.environment;
+    state.renderingEnvironment = {
+      ...state.renderingEnvironment,
+      overrides: overridesFromEnabled(normalizedEnabled, state.renderingEnvironment),
+    };
     state.highlightSavedCustomMacros = new Set(
       [...savedCustom].filter((name) => !isBuiltInHighlightMacro(name)),
     );
@@ -300,6 +309,7 @@ export function createPreprocessAnalysisController(
         popupMode: "immediate",
       });
       persistHighlightMacroSettings(state);
+      persistRenderingEnvironment(state.renderingEnvironment);
       if (options?.statusText) {
         deps.setStatus(state, options.statusText);
       }
@@ -307,6 +317,7 @@ export function createPreprocessAnalysisController(
       state.highlightEnabledMacros = previousEnabled;
       state.highlightSavedCustomMacros = previousSavedCustom;
       state.highlightMacroPresetId = previousPresetId;
+      state.renderingEnvironment = previousEnvironment;
       deps.syncUi();
       throw error;
     }

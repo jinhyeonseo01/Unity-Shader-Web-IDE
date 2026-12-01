@@ -106,6 +106,59 @@ export type UnitySettings = {
 };
 export const UNITY_SETTING_DEFAULTS = MEASURED.settingDefaults as Required<UnitySettings>;
 
+// Profile tokens (R11 rendering environment): the viewer sends the platform,
+// the settings and pass-specific keywords inside the keyword list, so every
+// cache key and the index/analysis choice follow them. A default environment
+// sends no tokens.
+//   @platform:<id>            compile platform (UNITY_PLATFORM_IDS)
+//   @setting:<name>=<value>   a UnitySettings field
+//   KEYWORD@<pass kind>       the keyword only in passes of that kind
+export type UnityPassKind = "forward" | "gbuffer" | "depth-normals" | "other";
+const SETTING_VALUES: Readonly<Record<keyof UnitySettings, readonly string[]>> = {
+  colorSpace: ["linear", "gamma"],
+  lightmapEncoding: ["low", "normal", "high"],
+  normalMapEncoding: ["xyz", "dxt5nm"],
+  shaderPrecision: ["platformDefault", "unified"],
+};
+export const platformToken = (id: UnityPlatformId) => `@platform:${id}`;
+export const settingToken = (name: keyof UnitySettings, value: string) => `@setting:${name}=${value}`;
+export const passKeywordToken = (keyword: string, kind: UnityPassKind) => `${keyword}@${kind}`;
+
+/** Pass kind from a URP pass name (ForwardLit, GBuffer, DepthNormals ...); a file analyzed alone counts as forward. */
+export function unityPassKindOf(passName: string | null): UnityPassKind {
+  if (passName === null) return "forward";
+  const name = passName.replace(/\s+/g, "").toLowerCase();
+  if (name.startsWith("forward") || name === "universalforward") return "forward";
+  if (name.startsWith("gbuffer")) return "gbuffer";
+  if (name.startsWith("depthnormals")) return "depth-normals";
+  return "other";
+}
+
+/** Splits a profile's keyword list into platform, settings and the keywords of a pass. */
+export function splitProfileKeywords(
+  tokens: readonly string[],
+  passName: string | null,
+): { platform?: UnityPlatformId; settings: UnitySettings; keywords: string[] } {
+  const kind = unityPassKindOf(passName);
+  const settings: Record<string, string> = {};
+  const keywords: string[] = [];
+  let platform: UnityPlatformId | undefined;
+  for (const token of tokens) {
+    if (token.startsWith("@platform:")) {
+      platform = token.slice("@platform:".length);
+    } else if (token.startsWith("@setting:")) {
+      const [name, value] = token.slice("@setting:".length).split("=");
+      if (SETTING_VALUES[name as keyof UnitySettings]?.includes(value)) settings[name] = value;
+    } else if (token.includes("@")) {
+      const [keyword, tokenKind] = token.split("@");
+      if (tokenKind === kind) keywords.push(keyword);
+    } else {
+      keywords.push(token);
+    }
+  }
+  return { platform, settings: settings as UnitySettings, keywords: [...new Set(keywords)] };
+}
+
 // Built-in defines a profile may still switch on by name: the setting defines
 // above (until R11 gives them their own controls) plus two settings the probe
 // cannot switch in batch mode (virtual texturing, Vulkan pre-transform).

@@ -11,7 +11,7 @@ import { SourceFile } from "../text/source-file";
 import { preprocess, type PreprocessResult } from "../preprocess/preprocessor";
 import { createIncludeResolver, DEFAULT_PACKAGE_ALIASES, type PackageAlias } from "../preprocess/include-resolver";
 import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
-import { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, standaloneDefines, standaloneSegments, type UnityPlatformId } from "./unity-pass-unit";
+import { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, splitProfileKeywords, standaloneDefines, standaloneSegments, type UnityPlatformId } from "./unity-pass-unit";
 import { UnitServices } from "../services/services";
 
 export type WorkspaceAnalyzerOptions = {
@@ -91,9 +91,14 @@ export class WorkspaceAnalyzer {
     await this.sourceText(fileId);
     const file = this.load(fileId);
     if (!file) return null;
-    const platform = this.options.platform ?? DEFAULT_UNITY_PLATFORM;
     const maxRounds = this.options.maxRounds ?? 32;
-    const keywords = options.keywords ?? this.options.keywords ?? [];
+    // Keywords may carry the rendering environment (profile tokens): platform,
+    // settings and keywords of one pass kind.
+    const tokens = options.keywords ?? this.options.keywords ?? [];
+    const profileOf = (passName: string | null) => {
+      const split = splitProfileKeywords(tokens, passName);
+      return { ...split, platform: split.platform ?? this.options.platform ?? DEFAULT_UNITY_PLATFORM };
+    };
 
     const runOnce = (): { result: PreprocessResult; passName: string | null } | null => {
       if (fileId.endsWith(".shader")) {
@@ -110,16 +115,18 @@ export class WorkspaceAnalyzer {
           }
         }
         if (!target) return null;
+        const { platform, settings, keywords } = profileOf(target.name);
         const unit = preprocessUnityPass({
           file, structure, subShaderIndex: target.sub, passIndex: target.pass, platform, stage: "fragment",
-          keywords, resolveInclude: this.resolveInclude, loadFile: this.load,
+          keywords, settings, resolveInclude: this.resolveInclude, loadFile: this.load,
         });
         return unit ? { result: unit.result, passName: target.name } : null;
       }
+      const { platform, settings, keywords } = profileOf(null);
       const result = preprocess({
         segments: standaloneSegments(file),
         predefined: {
-          ...standaloneDefines(platform),
+          ...standaloneDefines(platform, settings),
           ...Object.fromEntries(keywords.map((k) => [k, "1"])),
         },
         resolveInclude: this.resolveInclude,

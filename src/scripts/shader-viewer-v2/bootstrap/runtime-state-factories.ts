@@ -1,4 +1,5 @@
 import { getViewerV2Text } from "../i18n";
+import { enabledMacrosWithEnvironment, readStoredRenderingEnvironment } from "./rendering-environment-state";
 import { createSymbolIndexQueryCache } from "../index/symbol-index-query";
 import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-state";
 import type {
@@ -64,6 +65,7 @@ export function createProjectSymbolState() {
 }
 
 export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
+  const renderingEnvironment = readStoredRenderingEnvironment();
   return {
     runtimeTraceEnabled: args.runtimeTraceEnabled,
     inactiveSemanticDimmingEnabled: args.inactiveSemanticDimmingEnabled,
@@ -73,7 +75,8 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     highlightSettingsMacroActiveTab: "presets" as const,
     highlightMacroSearchQuery: "",
     highlightMacroPresetId: args.storedHighlightMacroSettings.presetId,
-    highlightEnabledMacros: new Set(args.storedHighlightMacroSettings.enabledMacros),
+    highlightEnabledMacros: enabledMacrosWithEnvironment(args.storedHighlightMacroSettings.enabledMacros, renderingEnvironment),
+    renderingEnvironment,
     highlightSavedCustomMacros: new Set(args.storedHighlightMacroSettings.savedCustomMacros),
     highlightContextMacros: [],
     highlightContextSourceFileIds: [],

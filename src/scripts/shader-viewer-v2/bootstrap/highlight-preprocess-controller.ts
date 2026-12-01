@@ -1,3 +1,4 @@
+import { createDefaultRenderingEnvironment, enabledMacrosWithEnvironment, type RenderingEnvironmentState } from "./rendering-environment-state";
 import { toggleKeyword } from "../../../analysis-core/profile/keyword-selection";
 import { indexKeywordCatalog } from "./index-v5-bridge";
 import {
@@ -109,6 +110,19 @@ export function createHighlightPreprocessController(
       });
     } catch (error) {
       console.warn("[shader-viewer-v2] highlight preset apply failed", { presetId, error });
+      deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
+        reason: error instanceof Error ? error.message : String(error),
+      }));
+    }
+  }
+
+  // R11: a new rendering environment re-derives the environment's keywords;
+  // keyword tab overrides that still differ are kept.
+  async function applyRenderingEnvironment(next: RenderingEnvironmentState): Promise<void> {
+    try {
+      await analysis.commitHighlightMacroSelection(enabledMacrosWithEnvironment(state.highlightEnabledMacros, next), { environment: next });
+    } catch (error) {
+      console.warn("[shader-viewer-v2] rendering environment apply failed", { error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -313,10 +327,11 @@ export function createHighlightPreprocessController(
         persist: true,
         announce: false,
       });
-      await analysis.commitHighlightMacroSelection(resolveHighlightPresetMacros(DEFAULT_HIGHLIGHT_MACRO_PRESET_ID), {
-        nextSavedCustomMacros: [],
-        statusText: null,
-      });
+      const environment = createDefaultRenderingEnvironment();
+      await analysis.commitHighlightMacroSelection(
+        enabledMacrosWithEnvironment(resolveHighlightPresetMacros(DEFAULT_HIGHLIGHT_MACRO_PRESET_ID), environment),
+        { nextSavedCustomMacros: [], statusText: null, environment },
+      );
       const currentFileId = state.documentState.currentFileId;
       if (currentFileId) {
         await analysis.applyAnalysisBridgeSettingsForFile(currentFileId, createDefaultAnalysisBridgeSettings());
@@ -369,6 +384,7 @@ export function createHighlightPreprocessController(
     onResetWorkspaceData: () => resetWorkspaceDataFromUi(),
     onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),
     onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),
+    onChangeRenderingEnvironment: (next) => applyRenderingEnvironment(next),
     onSelectKeywordGroupOption: (options, selected) => selectKeywordGroupOption(options, selected),
     onAddCustomHighlightMacro: (macroName) => addCustomHighlightMacro(macroName),
     onRemoveCustomHighlightMacro: (macroName) => removeCustomHighlightMacro(macroName),

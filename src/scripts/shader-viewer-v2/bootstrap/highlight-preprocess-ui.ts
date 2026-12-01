@@ -11,6 +11,7 @@ import {
   renderAnalysisBridgeControls,
 } from "./highlight-preprocess-ui-analyzer";
 import { renderHighlightMacroControls } from "./highlight-preprocess-ui-macros";
+import type { RenderingEnvironmentState } from "./rendering-environment-state";
 
 export type HighlightTextFn = (
   state: RuntimeState,
@@ -31,6 +32,7 @@ export type HighlightPreprocessUiCallbacks = {
   onApplyHighlightMacroPreset: (presetId: Exclude<import("../highlight-macro-controls").HighlightMacroPresetId, "custom">) => void | Promise<void>;
   onToggleHighlightMacro: (macroName: string) => void | Promise<void>;
   onSelectKeywordGroupOption: (options: readonly string[], selected: string) => void | Promise<void>;
+  onChangeRenderingEnvironment: (next: RenderingEnvironmentState) => void | Promise<void>;
   onAddCustomHighlightMacro: (macroName: string) => void | Promise<void>;
   onRemoveCustomHighlightMacro: (macroName: string) => void | Promise<void>;
   onExportHighlightMacroSettings: () => void | Promise<void>;

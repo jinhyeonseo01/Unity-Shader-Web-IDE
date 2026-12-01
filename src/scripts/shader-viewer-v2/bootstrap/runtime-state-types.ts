@@ -10,6 +10,7 @@ import type { SemanticToken } from "../../../analysis-core/services/semantic-tok
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerV2Locale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
+import type { RenderingEnvironmentState } from "./rendering-environment-state";
 import { createDocumentState } from "../state/document-state";
 import { createInitialUiState } from "../state/ui-state";
 import {
@@ -185,6 +186,8 @@ export type RuntimeState = {
   highlightMacroSearchQuery: string;
   highlightMacroPresetId: HighlightMacroPresetId;
   highlightEnabledMacros: Set<string>;
+  // R11: platform, URP settings, scene assumptions, engine settings, overrides.
+  renderingEnvironment: RenderingEnvironmentState;
   highlightSavedCustomMacros: Set<string>;
   highlightContextMacros: string[];
   highlightContextSourceFileIds: string[];

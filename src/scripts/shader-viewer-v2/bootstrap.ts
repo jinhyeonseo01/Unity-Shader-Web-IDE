@@ -1,6 +1,7 @@
 import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
 import { indexFileEntries, indexIncludeGraph, onIndexProblem, retryIndexLoad, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
 import { mountActivityView, setActivityNotice } from "./viewer/activity";
+import { profileKeywordTokens } from "./bootstrap/rendering-environment-state";
 import { bindFilesSearchShortcut } from "./ui/files-panel";
 import { bindIndexKeyboard } from "./ui/symbol-index-page";
 import { mountPanelResizers } from "./ui/panel-resize";
@@ -651,13 +652,14 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
   setWorkspaceSourceProvider(() =>
     listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => [file.fileId, String(file.source || "")]));
-  // A file's profile (plan §3.11.3): the selected keywords, and the host chosen
-  // in its analysis settings (stored only when the user picked one).
+  // A file's profile (plan §3.11.3): the selected keywords with the rendering
+  // environment (R11 profile tokens), and the host chosen in its analysis
+  // settings (stored only when the user picked one).
   setProfileProvider((fileId) => {
     const settings = state.analysisBridgeSettingsByFileId.get(fileId);
     const blockLine = /:(\d+)$/.exec(settings?.hostProgramBlockId ?? "");
     return {
-      keywords: [...state.highlightEnabledMacros],
+      keywords: profileKeywordTokens(state.highlightEnabledMacros, state.renderingEnvironment),
       hostShader: settings?.hostShaderFileId ?? null,
       hostLine: blockLine ? Number(blockLine[1]) : null,
     };

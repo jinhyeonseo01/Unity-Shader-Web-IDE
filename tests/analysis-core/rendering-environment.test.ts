@@ -10,6 +10,14 @@ import {
   resolveRenderingKeywords,
   type RenderingEnvironmentSettings,
 } from "../../src/scripts/shader-viewer-v2/rendering-environment";
+import { splitProfileKeywords } from "../../src/analysis-core/unit/unity-pass-unit";
+import { WorkspaceAnalyzer } from "../../src/analysis-core/unit/workspace-analyzer";
+import {
+  createDefaultRenderingEnvironment,
+  enabledMacrosWithEnvironment,
+  overridesFromEnabled,
+  profileKeywordTokens,
+} from "../../src/scripts/shader-viewer-v2/bootstrap/rendering-environment-state";
 
 const keywords = (settings: RenderingEnvironmentSettings, platform: string, pass: "forward" | "gbuffer" | "depth-normals" = "forward") =>
   [...resolveRenderingKeywords({ settings, scene: DEFAULT_SCENE_ASSUMPTIONS }, platform, pass)].sort();
@@ -53,4 +61,47 @@ test("XR mobile uses soft shadow tiers; WebGL drops APV", () => {
   assert.ok(keywords(apv, "d3d11").includes("PROBE_VOLUMES_L2"));
   assert.ok(!keywords(apv, "gles3-web").includes("PROBE_VOLUMES_L2"));
   assert.ok(keywords(apv, "webgpu-web").includes("PROBE_VOLUMES_L2"));
+});
+
+// ---- profile tokens: the environment travels inside the keyword list ----
+
+test("profile tokens split into platform, settings and the keywords of a pass", () => {
+  const split = splitProfileKeywords(
+    ["@platform:vulkan-android", "@setting:lightmapEncoding=low", "@setting:colorSpace=bogus", "_A", "_W@depth-normals", "_F@forward"],
+    "DepthNormals",
+  );
+  assert.equal(split.platform, "vulkan-android");
+  assert.deepEqual(split.settings, { lightmapEncoding: "low" });
+  assert.deepEqual(split.keywords.sort(), ["_A", "_W"]);
+  assert.deepEqual(splitProfileKeywords(["_F@forward"], null).keywords, ["_F"]);
+});
+
+test("environment tokens: defaults send none, pass-specific keywords get a kind", () => {
+  const env = createDefaultRenderingEnvironment();
+  const tokens = profileKeywordTokens(["_NORMALMAP"], env);
+  assert.ok(tokens.includes("_NORMALMAP") && tokens.includes("_CLUSTER_LIGHT_LOOP"));
+  assert.ok(tokens.includes("_SCREEN_SPACE_OCCLUSION@forward"));
+  assert.ok(!tokens.some((t) => t.startsWith("@")));
+  const android = profileKeywordTokens([], { ...env, platform: "vulkan-android", engine: { ...env.engine, lightmapEncoding: "low" } });
+  assert.ok(android.includes("@platform:vulkan-android") && android.includes("@setting:lightmapEncoding=low"));
+});
+
+test("keyword tab choices on environment keywords become overrides", () => {
+  const env = createDefaultRenderingEnvironment();
+  const enabled = enabledMacrosWithEnvironment(["_NORMALMAP"], env);
+  enabled.delete("_SCREEN_SPACE_OCCLUSION");
+  enabled.add("_LIGHT_COOKIES");
+  const overrides = overridesFromEnabled(enabled, env);
+  assert.deepEqual(overrides, { _LIGHT_COOKIES: true, _SCREEN_SPACE_OCCLUSION: false });
+  const again = enabledMacrosWithEnvironment(enabled, { ...env, overrides });
+  assert.deepEqual([...again].sort(), [...enabled].sort());
+});
+
+test("the analyzer reads platform tokens", async () => {
+  const analyzer = new WorkspaceAnalyzer({ fetchSource: async () => null });
+  analyzer.setDocument("virtual:Assets/P.hlsl", "#if defined(SHADER_API_MOBILE)\nfloat mobile;\n#endif\n");
+  const inactive = async (keywords: string[]) =>
+    ((await analyzer.analyze("virtual:Assets/P.hlsl", 1, { keywords }))!.services.unit.result.inactiveRanges.get("virtual:Assets/P.hlsl") ?? []).length;
+  assert.equal(await inactive([]), 1);
+  assert.equal(await inactive(["@platform:vulkan-android"]), 0);
 });
