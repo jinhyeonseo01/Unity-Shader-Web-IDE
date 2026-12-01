@@ -3,6 +3,8 @@ import type { ViewerV2TextKey } from "./i18n-types";
 
 export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
+  "layout.featureNav.menu.title": "前往其他页面",
+  "tabs.list.title": "打开的标签页（{count}）",
   "layout.status.indexOutdated": "网站已部署新版本。请刷新页面以继续查看源文件。",
   "files.results.count": "{count} 个文件",
   "files.filter.packages": "包",

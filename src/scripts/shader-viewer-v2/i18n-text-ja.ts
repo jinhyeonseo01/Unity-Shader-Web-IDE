@@ -3,6 +3,8 @@ import type { ViewerV2TextKey } from "./i18n-types";
 
 export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   ...EN_TEXT,
+  "layout.featureNav.menu.title": "別のページへ移動",
+  "tabs.list.title": "開いているタブ（{count}）",
   "layout.status.indexOutdated": "サイトの新しいバージョンが公開されました。ソースファイルを引き続き表示するにはページを再読み込みしてください。",
   "files.results.count": "{count} 件のファイル",
   "files.filter.packages": "パッケージ",

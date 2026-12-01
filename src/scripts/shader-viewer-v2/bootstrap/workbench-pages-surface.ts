@@ -592,6 +592,7 @@ export function createWorkbenchPagesSurfaceController(
         emptyText: getViewerV2Text(state.locale, "tabs.empty"),
         closeTabTitle: getViewerV2Text(state.locale, "tabs.close.title"),
         closeTabAria: (tabLabel: string) => getViewerV2Text(state.locale, "tabs.close.aria", { label: tabLabel }),
+        listTitle: (count: number) => getViewerV2Text(state.locale, "tabs.list.title", { count }),
       },
       onContextMenu: (fileId, point) => {
         const hasViewerFile = state.documentState.filesById.has(fileId);
@@ -989,6 +990,7 @@ export function createWorkbenchPagesSurfaceController(
         description: deps.text(state, "workbench.files.description"),
         href: IDE_FILE_INDEX_ROUTE_PATH,
       }],
+      menuTitle: deps.text(state, "layout.featureNav.menu.title"),
     });
   }
 

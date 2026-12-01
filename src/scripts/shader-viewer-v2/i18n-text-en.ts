@@ -22,6 +22,7 @@ export const EN_TEXT = {
   "workbench.docs.description": "Read IDE help docs rendered from markdown.",
 
   "layout.featureNav.aria": "Feature pages",
+  "layout.featureNav.menu.title": "Go to another page",
   "layout.files.title": "Files",
   "layout.files.subtitle.generated": "Unity package sources",
   "layout.files.selection.default": "2 selected",
@@ -334,6 +335,7 @@ export const EN_TEXT = {
   "tabs.empty": "No file opened.",
   "tabs.close.title": "Close tab",
   "tabs.close.aria": "Close {label}",
+  "tabs.list.title": "Open tabs ({count})",
   "quickstart.heading": "Getting Started",
   "quickstart.description":
     "Start from representative Unity shader files below, or open any file from the left panel.",

@@ -4976,5 +4976,304 @@
       width: 1.56rem;
     }
   }
+
+  /* Mobile top bar and tabs (plan §9 R4, 2026-12-01). Wide screens keep the
+     page links in a row (the list is `display: contents`); phones show one
+     button with the current page that opens the links as a list. The tab strip
+     keeps scrolling sideways, and on narrow screens a button pinned at its end
+     lists every open tab (ui/top-tabs.ts). */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-feature-list {
+    display: contents;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-feature-menu-btn,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-btn {
+    display: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Zoom scales the editor only: pages without one drop the control. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode]:not([data-svv2-page-mode="code"]) .shader-viewer-v2-zoom {
+    display: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-menu {
+    position: fixed;
+    z-index: 80;
+    width: min(20rem, calc(100vw - 0.75rem));
+    max-height: min(26rem, 60vh);
+    overflow-y: auto;
+    padding: 0.25rem;
+    border: 1px solid #454545;
+    border-radius: 0.42rem;
+    background: #252526;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    font-family: var(--svv2-ui-font);
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-head {
+    margin: 0;
+    padding: 0.38rem 0.55rem 0.3rem;
+    color: var(--svv2-muted);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-row {
+    display: flex;
+    align-items: center;
+    border-radius: 0.3rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-row:hover {
+    background: #2a2d2e;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-row.is-active {
+    background: #04395e;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-select {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.04rem;
+    padding: 0.3rem 0.55rem;
+    border: 0;
+    background: transparent;
+    color: #e0e0e0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-name,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-detail {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-name {
+    font-size: 0.78rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-detail {
+    color: var(--svv2-muted);
+    font-size: 0.64rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-close {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    margin-right: 0.1rem;
+    border: 0;
+    border-radius: 0.3rem;
+    background: transparent;
+    color: #c5c5c5;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-close:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-close:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  @media (max-width: 980px) {
+    /* The footer holds only zoom here (the status text is hidden): pages
+       without an editor fold it away. It keeps the settings popover. */
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode]:not([data-svv2-page-mode="code"]) .shader-viewer-v2-footer {
+      min-height: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-btn {
+      position: sticky;
+      right: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      flex: 0 0 auto;
+      margin-left: auto;
+      min-width: 2.6rem;
+      padding: 0 0.5rem;
+      border: 0;
+      border-left: 1px solid #363c48;
+      background: #252526;
+      box-shadow: -8px 0 10px -6px rgba(0, 0, 0, 0.6);
+      color: #c8d0dd;
+      font-family: var(--svv2-ui-font);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-btn[aria-expanded="true"] {
+      background: #37373d;
+      color: #fff;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-tabs-list-chevron {
+      width: 0.8rem;
+      height: 0.8rem;
+      stroke-width: 2.2;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-tabs {
+      scrollbar-width: none;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-tab {
+      max-width: 12rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-tab-select {
+      max-width: 10rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .shader-code-viewer-root--v2 .shader-viewer-v2-topbar {
+      position: relative;
+      z-index: 45;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-nav--global {
+      overflow: visible;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      max-width: 100%;
+      min-height: var(--svv2-topnav-height);
+      padding: 0 0.75rem;
+      border: 0;
+      background: #1f232b;
+      box-shadow: inset 0 -2px 0 #0e639c;
+      color: #fff;
+      font-family: var(--svv2-ui-font);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-menu-label {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-menu-chevron {
+      flex: 0 0 auto;
+      width: 0.85rem;
+      height: 0.85rem;
+      stroke-width: 2.2;
+      color: #9eb9dd;
+      transition: transform 120ms ease;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-nav--global.is-menu-open .shader-viewer-v2-feature-menu-chevron {
+      transform: rotate(180deg);
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-list {
+      display: none;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-nav--global.is-menu-open .shader-viewer-v2-feature-list {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0.3rem;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      min-width: 13rem;
+      padding: 0.25rem;
+      border: 1px solid #454545;
+      border-radius: 0.42rem;
+      background: #252526;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-list .shader-viewer-v2-feature-btn {
+      justify-content: flex-start;
+      min-height: 2.5rem;
+      padding: 0 0.85rem;
+      border-radius: 0.3rem;
+      font-size: 0.8rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-list .shader-viewer-v2-feature-btn + .shader-viewer-v2-feature-btn {
+      border-left: 0;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-list .shader-viewer-v2-feature-btn::before {
+      top: 0.55rem;
+      bottom: 0.55rem;
+      left: 0;
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-feature-list .shader-viewer-v2-feature-btn.is-active {
+      background: #04395e;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-github-external-slot {
+      display: none;
+    }
+
+    /* Index rows: name on the first line, file under it. */
+    .shader-code-viewer-root--v2 .shader-viewer-v2-index-open {
+      grid-template-columns: 1rem minmax(0, 1fr);
+      grid-template-areas:
+        "badge name"
+        ". where";
+      row-gap: 0.06rem;
+      padding-top: 0.32rem;
+      padding-bottom: 0.32rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-index-open > .shader-viewer-v2-outline-badge {
+      grid-area: badge;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-name {
+      grid-area: name;
+      min-width: 0;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-detail {
+      display: none;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-where {
+      grid-area: where;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 

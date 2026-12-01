@@ -24,6 +24,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "workbench.docs.description": "마크다운으로 렌더링된 IDE 도움말 문서를 읽습니다.",
 
   "layout.featureNav.aria": "기능 페이지",
+  "layout.featureNav.menu.title": "다른 페이지로 이동",
   "layout.files.title": "파일",
   "layout.files.subtitle.generated": "Unity 패키지 소스",
   "layout.files.selection.default": "2개 선택됨",
@@ -332,6 +333,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "tabs.empty": "열린 파일이 없습니다.",
   "tabs.close.title": "탭 닫기",
   "tabs.close.aria": "{label} 닫기",
+  "tabs.list.title": "열린 탭 ({count})",
   "quickstart.heading": "시작하기",
   "quickstart.description": "자주 보는 파일을 주제별로 골랐습니다. 다른 파일은 왼쪽 Files 패널에서 검색하세요(/ 키).",
   "quickstart.topic.surface.title": "표면 셰이더",
