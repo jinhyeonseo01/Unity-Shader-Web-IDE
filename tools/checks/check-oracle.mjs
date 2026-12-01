@@ -7,8 +7,15 @@
 // Options:
 //   --adapter <core>         analyzer to evaluate (default: core; tools/checks/oracle/adapters)
 //   --write <path>           write the summary JSON (e.g. a baseline record)
-//   --thresholds             fail when metrics fall below tools/checks/thresholds.json
+//   --thresholds [key]       fail when metrics fall below tools/checks/thresholds.json
+//                            (key: preprocessOracle by default, environmentOracle for R11)
 //   --top <n>                number of worst files to print (default 15)
+//   --oracle <path>          oracle JSON (default: tools/checks/oracle/preprocess/oracle.json;
+//                            R11 environments: .../environment-oracle.json)
+//   --sources <dir>          read package sources from this folder instead of Packages/
+//                            (e.g. tools/oracle/unity-project/Library/PackageCache)
+//   --by-profile <files>     also print agreement per profile for files whose id
+//                            ends with one of these comma-separated names
 //
 // Comparison domain: per (case, file), source lines that carry code — not
 // blank, not comment-only, not a preprocessor directive (or its `\`
@@ -21,14 +28,26 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { fromRanges } from "../oracle/build-preprocess-oracle.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const oraclePath = path.join(repoRoot, "tools", "checks", "oracle", "preprocess", "oracle.json");
+const defaultOraclePath = path.join(repoRoot, "tools", "checks", "oracle", "preprocess", "oracle.json");
 const thresholdsPath = path.join(repoRoot, "tools", "checks", "thresholds.json");
 
-const PACKAGE_DIRS = {
-  "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
-  "<URP>": "Packages/com.unity.render-pipelines.universal",
-  "<CORE>": "Packages/com.unity.render-pipelines.core",
+const PACKAGE_NAMES = {
+  "<URP_CONFIG>": "com.unity.render-pipelines.universal-config",
+  "<URP>": "com.unity.render-pipelines.universal",
+  "<CORE>": "com.unity.render-pipelines.core",
 };
+// Package folders (absolute) the sources are read from: the repo's Packages/,
+// or with --sources <dir> another package folder whose entries may carry an
+// "@hash" suffix (a Unity project's Library/PackageCache), so an oracle can be
+// compared with the exact sources Unity preprocessed.
+let packageDirs = packageDirsIn(path.join(repoRoot, "Packages"));
+function packageDirsIn(root) {
+  const entries = fs.existsSync(root) ? fs.readdirSync(root) : [];
+  return Object.fromEntries(Object.entries(PACKAGE_NAMES).map(([alias, name]) => {
+    const found = entries.find((entry) => entry === name) ?? entries.find((entry) => entry.startsWith(`${name}@`));
+    return [alias, path.join(root, found ?? name)];
+  }));
+}
 
 // Defines Unity sets for each platform/stage (names and values).
 export const PLATFORM_DEFINES = {
@@ -41,7 +60,7 @@ export const STAGE_DEFINES = {
 };
 
 function parseArgs(argv) {
-  const args = { adapter: "core", write: null, thresholds: false, top: 15, filter: {} };
+  const args = { adapter: "core", write: null, thresholds: false, top: 15, filter: {}, oracle: defaultOraclePath, byProfile: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === "--adapter") args.adapter = argv[++i];
@@ -53,7 +72,13 @@ function parseArgs(argv) {
       }
     }
     else if (token === "--write") args.write = argv[++i];
-    else if (token === "--thresholds") args.thresholds = true;
+    else if (token === "--oracle") args.oracle = path.resolve(repoRoot, argv[++i]);
+    else if (token === "--sources") args.sources = path.resolve(repoRoot, argv[++i]);
+    else if (token === "--by-profile") args.byProfile = String(argv[++i] || "").split(",").filter(Boolean);
+    else if (token === "--thresholds") {
+      args.thresholds = true;
+      if (argv[i + 1] && !argv[i + 1].startsWith("--")) args.thresholdsKey = argv[++i];
+    }
     else if (token === "--top") args.top = Number(argv[++i]);
     else throw new Error(`unknown argument: ${token}`);
   }
@@ -63,10 +88,10 @@ function parseArgs(argv) {
 const sourceCache = new Map();
 export function readSource(fileId) {
   if (sourceCache.has(fileId)) return sourceCache.get(fileId);
-  const alias = Object.keys(PACKAGE_DIRS).find((key) => fileId.startsWith(`${key}/`));
+  const alias = Object.keys(packageDirs).find((key) => fileId.startsWith(`${key}/`));
   let text = null;
   if (alias) {
-    const abs = path.join(repoRoot, PACKAGE_DIRS[alias], fileId.slice(alias.length + 1));
+    const abs = path.join(packageDirs[alias], fileId.slice(alias.length + 1));
     if (fs.existsSync(abs)) text = fs.readFileSync(abs, "utf8").replace(/\r\n/g, "\n");
   }
   sourceCache.set(fileId, text);
@@ -166,13 +191,15 @@ async function loadAdapter(name) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const oracle = JSON.parse(fs.readFileSync(oraclePath, "utf8"));
+  if (args.sources) packageDirs = packageDirsIn(args.sources);
+  const oracle = JSON.parse(fs.readFileSync(args.oracle, "utf8"));
   const adapter = await loadAdapter(args.adapter);
   const startedAt = Date.now();
 
   const totals = { lines: 0, match: 0, falseActive: 0, falseInactive: 0, fileChecks: 0, fileExact: 0, cases: 0, missingSource: 0, condLines: 0, condMatch: 0 };
   const byFile = new Map();
   const byShader = new Map();
+  const byProfile = new Map(); // profile -> fileName -> { lines, falseActive, falseInactive, cases }
 
   const selected = oracle.cases.filter((entry) => (
     entry.success && Object.entries(args.filter).every(([key, value]) => String(entry[key]) === value)
@@ -207,6 +234,14 @@ async function main() {
       const fileStat = byFile.get(fileId) || { lines: 0, mismatch: 0, checks: 0 };
       fileStat.lines += domain.size; fileStat.mismatch += domain.size - match; fileStat.checks += 1;
       byFile.set(fileId, fileStat);
+      const focus = args.byProfile.find((name) => fileId.endsWith(`/${name}`));
+      if (focus) {
+        const perProfile = byProfile.get(entry.profile) || new Map();
+        const stat = perProfile.get(focus) || { lines: 0, falseActive: 0, falseInactive: 0, checks: 0 };
+        stat.lines += domain.size; stat.falseActive += falseActive; stat.falseInactive += falseInactive; stat.checks += 1;
+        perProfile.set(focus, stat);
+        byProfile.set(entry.profile, perProfile);
+      }
       const shaderStat = byShader.get(entry.shader) || { lines: 0, match: 0 };
       shaderStat.lines += domain.size; shaderStat.match += match;
       byShader.set(entry.shader, shaderStat);
@@ -236,12 +271,19 @@ async function main() {
       .filter((v) => v.mismatchPct > 0)
       .sort((a, b) => b.mismatchPct - a.mismatchPct)
       .slice(0, args.top),
+    ...(args.byProfile.length > 0 ? {
+      byProfile: Object.fromEntries([...byProfile.entries()].map(([profile, files]) => [profile, Object.fromEntries(files)])),
+    } : {}),
   };
 
   process.stdout.write(`[check-oracle] adapter=${summary.adapter} cases=${summary.cases} fileChecks=${summary.fileChecks}\n`);
   process.stdout.write(`  line agreement ${summary.lineAgreementPct}%  conditional lines ${summary.conditionalLineAgreementPct}% (${summary.conditionalLines})  file exact ${summary.fileExactPct}%  falseActive=${summary.falseActiveLines} falseInactive=${summary.falseInactiveLines}  (${summary.elapsedMs}ms)\n`);
   for (const [shader, value] of Object.entries(summary.byShader)) process.stdout.write(`  ${shader}: ${value}%\n`);
   for (const row of summary.worstFiles) process.stdout.write(`  worst ${row.mismatchPct}% ${row.fileId}\n`);
+  for (const [profile, files] of byProfile) {
+    const cells = [...files].map(([name, v]) => `${name} ${v.lines - v.falseActive - v.falseInactive}/${v.lines}${v.falseActive || v.falseInactive ? ` (+${v.falseActive} -${v.falseInactive})` : ""}`);
+    process.stdout.write(`  profile ${profile}: ${cells.join("  ")}\n`);
+  }
 
   if (args.write) {
     const out = path.resolve(repoRoot, args.write);
@@ -250,7 +292,7 @@ async function main() {
   }
 
   if (args.thresholds) {
-    const thresholds = JSON.parse(fs.readFileSync(thresholdsPath, "utf8")).preprocessOracle || {};
+    const thresholds = JSON.parse(fs.readFileSync(thresholdsPath, "utf8"))[args.thresholdsKey || "preprocessOracle"] || {};
     const failures = [];
     if (summary.lineAgreementPct < (thresholds.lineAgreementPct ?? 0)) failures.push(`line agreement ${summary.lineAgreementPct}% < ${thresholds.lineAgreementPct}%`);
     if (summary.conditionalLineAgreementPct < (thresholds.conditionalLineAgreementPct ?? 0)) failures.push(`conditional line agreement ${summary.conditionalLineAgreementPct}% < ${thresholds.conditionalLineAgreementPct}%`);

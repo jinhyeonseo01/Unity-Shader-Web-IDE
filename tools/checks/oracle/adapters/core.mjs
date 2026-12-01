@@ -11,7 +11,7 @@ export async function createAdapter({ repoRoot, readSource }) {
   const { SourceFile } = await core("text/source-file.ts");
   const { createIncludeResolver } = await core("preprocess/include-resolver.ts");
   const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
-  const { preprocessUnityPass } = await core("unit/unity-pass-unit.ts");
+  const { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, splitProfileKeywords } = await core("unit/unity-pass-unit.ts");
 
   const files = new Map();
   const loadFile = (fileId) => {
@@ -56,14 +56,19 @@ export async function createAdapter({ repoRoot, readSource }) {
       const target = subShaderChain(entry.shader)[entry.subshader];
       if (!target) return out;
       const shader = target.shader;
+      // Rendering-environment cases carry the viewer's profile tokens: read
+      // them the way the workspace analyzer does (platform, settings, keywords
+      // of this pass kind) instead of the keyword list Unity was given.
+      const profile = entry.profileTokens ? splitProfileKeywords(entry.profileTokens, entry.passName) : null;
       const unit = preprocessUnityPass({
         file: shader.file,
         structure: shader.structure,
         subShaderIndex: target.index,
         passIndex: entry.pass,
-        platform: entry.platform,
+        platform: profile ? profile.platform ?? DEFAULT_UNITY_PLATFORM : entry.platform,
+        settings: profile?.settings,
         stage: entry.stage,
-        keywords: entry.keywords || [],
+        keywords: profile ? profile.keywords : entry.keywords || [],
         resolveInclude,
         loadFile,
       });

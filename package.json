@@ -27,6 +27,7 @@
     "check:cf-pages-limits:all": "node tools/checks/check-cloudflare-pages-limits.mjs --dir dist --plan free --all",
     "test:core": "node --import ./tools/_lib/ts-register.mjs --test \"tests/analysis-core/*.test.ts\"",
     "check:oracle": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter core --filter platform=d3d,stage=fragment,profile=default --thresholds",
+    "check:environment-oracle": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-oracle.mjs --adapter core --oracle tools/checks/oracle/preprocess/environment-oracle.json --top 6 --thresholds environmentOracle",
     "oracle:build": "node tools/oracle/build-preprocess-oracle.mjs",
     "check:core-preprocess": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-core-preprocess-all.mjs",
     "review:sample": "node --import ./tools/_lib/ts-register.mjs tools/checks/build-review-sample.mjs",

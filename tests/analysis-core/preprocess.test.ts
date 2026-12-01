@@ -352,3 +352,39 @@ test("dropped macro arguments: arguments a macro called by the body drops (plan 
   assert.equal(outText(r), "p_kept \"q\" prepost 1");
   assert.equal(r.droppedArgs[0].definition.location.start, text.indexOf("OUTER(x)"));
 });
+
+test("stage-specific keyword pragmas declare `<KEYWORD>_KEYWORD_DECLARED` only in their stage, except on Vulkan (R11 step 6)", async () => {
+  const { preprocessUnityPass } = await import("../../src/analysis-core/unit/unity-pass-unit");
+  const sources: Record<string, string> = {
+    "<URP>/Stage.shader": `Shader "X" { SubShader { Pass {
+HLSLPROGRAM
+#pragma shader_feature_local_fragment _FRAG_ONLY
+#pragma multi_compile_vertex _ _VERT_ONLY
+#pragma multi_compile _ _BOTH
+#pragma shader_feature_local_fragment _BOTH
+#if _FRAG_ONLY_KEYWORD_DECLARED
+frag_declared
+#endif
+#if _VERT_ONLY_KEYWORD_DECLARED
+vert_declared
+#endif
+#if _BOTH_KEYWORD_DECLARED
+both_declared
+#endif
+#ifdef _FRAG_ONLY
+frag_on
+#endif
+ENDHLSL
+} } }
+`,
+  };
+  const load = (id: string) => (id in sources ? new SourceFile(id, sources[id]) : null);
+  // Only the marker words (the unit also starts with Unity's generated `static const` prologue).
+  const words = (platform: string, stage: "vertex" | "fragment") => outText(preprocessUnityPass({
+    file: load("<URP>/Stage.shader")!, subShaderIndex: 0, passIndex: 0, platform, stage, keywords: ["_FRAG_ONLY"],
+    resolveInclude: createIncludeResolver({ exists: (id) => id in sources }), loadFile: load,
+  })!.result).split(" ").filter((w) => /^(frag|vert|both)_/.test(w)).join(" ");
+  assert.equal(words("d3d11", "fragment"), "frag_declared both_declared frag_on");
+  assert.equal(words("d3d11", "vertex"), "vert_declared both_declared frag_on");
+  assert.equal(words("vulkan-android", "vertex"), "frag_declared vert_declared both_declared frag_on");
+});

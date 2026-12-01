@@ -110,7 +110,7 @@ public static partial class DefineProbe
     // graphics API in the target's API list, so the probe sets the list to that
     // one API while it measures (and restores it). Targets whose player module
     // is not installed return empty output; they are reported, not guessed.
-    static readonly (string id, string platform, string target, string api)[] Platforms =
+    internal static readonly (string id, string platform, string target, string api)[] Platforms =
     {
         ("d3d11", "D3D", "StandaloneWindows64", "Direct3D11"),
         ("d3d12", "D3D12", "StandaloneWindows64", "Direct3D12"),
@@ -134,7 +134,7 @@ public static partial class DefineProbe
         ("gamecore-xboxseries", "GameCoreXboxSeries", "GameCoreXboxSeries", "GameCoreXboxSeries"),
     };
 
-    static Action UseGraphicsApi(BuildTarget target, string api)
+    internal static Action UseGraphicsApi(BuildTarget target, string api)
     {
         if (string.IsNullOrEmpty(api) || !Enum.TryParse(api, out GraphicsDeviceType device)) return () => { };
         bool usedDefault = PlayerSettings.GetUseDefaultGraphicsAPIs(target);
@@ -387,7 +387,7 @@ public static partial class DefineProbe
         SetLightmapEncoding(1);
     }
 
-    static List<(string id, Func<bool> apply, Action restore)> SettingVariations()
+    internal static List<(string id, Func<bool> apply, Action restore)> SettingVariations()
     {
         var list = new List<(string, Func<bool>, Action)>();
 

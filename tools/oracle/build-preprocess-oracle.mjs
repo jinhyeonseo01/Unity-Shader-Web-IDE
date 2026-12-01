@@ -3,10 +3,12 @@
 // committed oracle data: for every case, the set of source lines that survive
 // preprocessing, per source file.
 //
-//   node tools/oracle/build-preprocess-oracle.mjs
+//   node tools/oracle/build-preprocess-oracle.mjs [--raw <dir under OracleOutput>] [--out <path>]
 //
 // Input : tools/oracle/unity-project/OracleOutput/raw/{index.json, **/*.hlsl}
 // Output: tools/checks/oracle/preprocess/oracle.json
+// R11 rendering environments (EnvironmentOracle.cs):
+//   --raw environment-raw --out tools/checks/oracle/preprocess/environment-oracle.json
 //
 // How active lines are recovered: with line directives kept, Unity emits
 // `#line N "path"` whenever the output jumps; each following output line maps
@@ -19,8 +21,13 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const rawRoot = path.join(repoRoot, "tools", "oracle", "unity-project", "OracleOutput", "raw");
-const outPath = path.join(repoRoot, "tools", "checks", "oracle", "preprocess", "oracle.json");
+const outputRoot = path.join(repoRoot, "tools", "oracle", "unity-project", "OracleOutput");
+function argValue(name, fallback) {
+  const index = process.argv.indexOf(name);
+  return index >= 0 && process.argv[index + 1] ? process.argv[index + 1] : fallback;
+}
+const rawRoot = path.join(outputRoot, argValue("--raw", "raw"));
+const outPath = path.resolve(repoRoot, argValue("--out", path.join("tools", "checks", "oracle", "preprocess", "oracle.json")));
 
 const PACKAGE_ALIASES = [
   ["com.unity.render-pipelines.universal-config", "<URP_CONFIG>"],
@@ -156,6 +163,7 @@ function pick(entry) {
     platform: entry.platform,
     profile: entry.profile,
     keywords: entry.keywords,
+    ...(entry.profileTokens ? { profileTokens: entry.profileTokens } : {}),
   };
 }
 

@@ -280,9 +280,19 @@ export type PragmaFacts = {
   shaderTarget: number;
   declaredKeywords: Set<string>;
   dynamicKeywords: Set<string>;
+  /**
+   * Keywords declared only by stage-specific pragmas (`multi_compile_vertex`,
+   * `shader_feature_local_fragment` ...): keyword -> those stages. Unity
+   * defines `<KEYWORD>_KEYWORD_DECLARED` only in those stages, except on
+   * Vulkan (measured, R11 step 6); the keyword itself is defined in every stage.
+   */
+  stageKeywords: Map<string, Set<UnityStage>>;
   /** Defines added (value) or removed (null) by use_dxc, enable_cbuffer, require and instancing_options. */
   pragmaDefines: Record<string, string | null>;
 };
+
+// Stage-specific keyword pragmas: `multi_compile_vertex`, `shader_feature_local_fragment` ...
+const STAGE_PRAGMA_SUFFIX = /_(vertex|fragment|hull|domain|geometry)$/;
 
 // `#pragma require` capabilities measured by the probe (other capabilities add nothing measured).
 const REQUIRE_PRAGMAS: Record<string, string> = { native16bit: "require Native16Bit", wavebasic: "require WaveBasic" };
@@ -312,7 +322,9 @@ export function readPragmaFacts(result: PreprocessResult, enabled: ReadonlySet<s
   let shaderTarget = 0;
   const declaredKeywords = new Set<string>();
   const dynamicKeywords = new Set<string>();
-  const facts: PragmaFacts = { shaderTarget: 0, declaredKeywords, dynamicKeywords, pragmaDefines: {} };
+  const stageKeywords = new Map<string, Set<UnityStage>>();
+  const allStageKeywords = new Set<string>();
+  const facts: PragmaFacts = { shaderTarget: 0, declaredKeywords, dynamicKeywords, stageKeywords, pragmaDefines: {} };
   const applyPragma = (key: string) => Object.assign(facts.pragmaDefines, pragmaDefines(platform, key) ?? {});
   for (const pragma of result.pragmas) {
     if (!pragma.honored) continue;
@@ -347,11 +359,17 @@ export function readPragmaFacts(result: PreprocessResult, enabled: ReadonlySet<s
     const isKeywordPragma = /^(multi_compile|shader_feature|dynamic_branch)/.test(directive);
     if (!isKeywordPragma) continue;
     const target = directive.startsWith("dynamic_branch") ? dynamicKeywords : declaredKeywords;
+    const stage = STAGE_PRAGMA_SUFFIX.exec(directive)?.[1] as UnityStage | undefined;
     for (const word of words.slice(1)) {
       if (/^_+$/.test(word)) continue;
-      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(word)) target.add(word);
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(word)) continue;
+      target.add(word);
+      if (!stage) allStageKeywords.add(word);
+      else if (!stageKeywords.has(word)) stageKeywords.set(word, new Set([stage]));
+      else stageKeywords.get(word)!.add(stage);
     }
   }
+  for (const keyword of allStageKeywords) stageKeywords.delete(keyword);
   // Enabling INSTANCING_ON or a stereo keyword raises the target (measured: 2.5 -> 3.5).
   for (const keyword of enabled) {
     const minimum = MEASURED.keywordTargetMinimum[keyword];
@@ -380,13 +398,20 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
 
   // Pragmas (target, keyword declarations) can sit in conditional code and in
   // includes, so iterate until the derived defines stop changing (max 4 runs).
+  // Vulkan preprocesses the stages of a program together (measured: the
+  // vertex output keeps fragment-only `_KEYWORD_DECLARED` defines).
+  const stageSuffixIgnored = unityPlatformDefines(input.platform, "SHADER_API_VULKAN");
   const derive = (facts: PragmaFacts): Record<string, string> => {
     const predefined: Record<string, string> = base(facts.shaderTarget);
     for (const [define, value] of Object.entries(facts.pragmaDefines)) {
       if (value === null) delete predefined[define];
       else predefined[define] = value;
     }
-    for (const keyword of [...facts.declaredKeywords, ...facts.dynamicKeywords]) predefined[`${keyword}_KEYWORD_DECLARED`] = KEYWORD_DECLARED_VALUE;
+    for (const keyword of [...facts.declaredKeywords, ...facts.dynamicKeywords]) {
+      const stages = facts.stageKeywords.get(keyword);
+      if (stages && !stages.has(input.stage) && !stageSuffixIgnored) continue;
+      predefined[`${keyword}_KEYWORD_DECLARED`] = KEYWORD_DECLARED_VALUE;
+    }
     for (const keyword of input.keywords) {
       const declared = facts.declaredKeywords.has(keyword) || IMPLICIT_KEYWORD_SET.has(keyword);
       if (declared && !facts.dynamicKeywords.has(keyword)) predefined[keyword] = "1";
