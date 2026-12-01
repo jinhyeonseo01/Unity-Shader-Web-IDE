@@ -1168,7 +1168,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   3. 실측: `tools/oracle/unity-project`(Unity 6000.6.8f1 배치 모드)에서 후보 이름마다 `#if defined(X)` 표지와 값을 내보내는 탐침 셰이더를 만들고, `ShaderData.Pass.PreprocessVariant`를 플랫폼(D3D11, Vulkan, Metal, GLES3, WebGPU)·단계별로 돌려 실제로 정의되는 이름과 값을 뽑는다. 설정 define은 Player·Graphics 설정을 바꿔 가며 같은 방식으로 본다. 단축 지시문은 실제로 어떤 키워드로 펼쳐지는지 본다
   4. 표로 남긴다: `docs/reviews/unity-injected-defines-<날짜>.md`(이름, 분류, 플랫폼별 값, 출처, 지금 코어에 있는지, 판정)
   5. 고친다: `UNITY_PLATFORM_DEFINES`를 실측값으로 채우고 플랫폼을 늘린다. `LEGACY_NON_KEYWORD_MACROS`에서 define과 키워드를 가른다. 빠진 단계·설정 define을 넣는다. 실측 출력은 fixture로 두고 검사(`check:keywords` 확장 또는 새 검사)가 다시 어긋나지 않게 지킨다
-- 1. 설정 모델(URP Asset 인스펙터 방식) — [x] 조사 완료(2026-12-01) — 이 커밋. 결과: `docs/reviews/urp-settings-keywords-2026-12-01.md`
+- 1. 설정 모델(URP Asset 인스펙터 방식) — [x] 조사 완료(2026-12-01) — dc91ae62. 결과: `docs/reviews/urp-settings-keywords-2026-12-01.md`
   - 결과 요약
     - 키워드는 세 층이 다 맞아야 켜진다: 빌드에 남는가(ShaderFeatures·prefiltering), 설정이 허락하는가, 장면이 그 상황인가. 장면 조건은 "장면 가정"으로 따로 둔다
     - 근거 소스는 6000.6.11f1 PackageCache의 URP 17.6.0이다. `PackageLoader/Packages/...universal`은 17.5.0이라 쓰지 않았다
@@ -1200,6 +1200,17 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - Deferred Decals: 디퍼드에서 DBuffer와 `_DBUFFER_MRT3` 조합, `_GBUFFER_NORMALS_OCT`(Accurate G-buffer normals 옵션)
 - 4. 추가 후보(품질 프리셋이나 설정 조합으로): Deferred, Deferred+(GBuffer + `_CLUSTER_LIGHT_LOOP`), 모바일 품질(Mobile_RPAsset 기준), XR Single Pass Instanced, Unlit·SimpleLit·BakedLit 기본
 - 5. 구현: 설정 정의(설정 → 키워드·define 표를 데이터로), i18n(ko·en, 나머지는 R9), 검사 통과, 도움말(analyzer-keywords) 갱신
+  - [x] 설정 → 키워드 규칙 모듈(2026-12-01) — 이 커밋. 2단계 화면보다 먼저 만들었다(화면이 이 데이터를 쓴다)
+    - `src/scripts/shader-viewer-v2/rendering-environment.ts`: 설정(`RenderingEnvironmentSettings`) + 장면 가정(`SceneAssumptions`) + 플랫폼 + 패스 종류 → URP 키워드(`resolveRenderingKeywords`). 데칼 기법은 `resolveDecalTechnique`. 템플릿 값은 `PC_TEMPLATE_SETTINGS`·`MOBILE_TEMPLATE_SETTINGS`, 모델이 다루는 키워드는 `RENDERING_ENVIRONMENT_KEYWORDS`
+    - 플랫폼 조건은 측정한 base define으로 본다(`unityPlatformDefines`, `SHADER_API_MOBILE` 등). Meta Quest(`vulkan-quest`)는 XR 모바일로 본다
+    - 테스트: `tests/analysis-core/rendering-environment.test.ts`(PC·Mobile 템플릿 표, 아틀라스·디퍼드, 데칼 기법, XR 소프트 그림자·APV)
+  - 이어서 할 일(사용량 한도로 2026-12-01 여기서 멈춤. 순서대로)
+    1. 상태와 저장: `RuntimeState`에 렌더링 환경(설정·장면 가정·품질 프리셋 id)을 넣고, 기존 매크로 설정 저장(`PersistedHighlightMacroSettings`, 스키마 버전 올림)에 함께 저장한다. 플랫폼은 이미 있는 플랫폼 선택을 쓴다
+    2. 분석에 연결: 분석기가 켤 키워드 = 개별 매크로 중 `RENDERING_ENVIRONMENT_KEYWORDS` 밖의 것 + `resolveRenderingKeywords` 결과 + 개별 탭에서 덮어쓴 것. 패스 종류는 분석 중인 Pass 이름(ForwardLit·GBuffer·DepthNormals)에서 정한다
+    3. 2단계 화면: 분석기 도구에 "렌더링 환경" 탭(일반·프리셋·개별 매크로 옆). 맨 위 플랫폼·품질 프리셋(PC·Mobile·Custom), 접는 섹션 Rendering·Lighting·Shadows·Renderer Features·장면 가정. 컨트롤은 기존 스위치 행과 새 선택 행(6adf9ccb)을 다시 쓴다
+    4. 3·4단계: `HIGHLIGHT_MACRO_PRESETS`의 장면 키워드를 렌더링 환경 값으로 옮긴다(머티리얼·오브젝트 키워드만 남김). 판정대로 고친다. Deferred·Deferred+·Mobile·XR 조합 추가
+    5. i18n(ko·en)·도움말 갱신, 전체 검사
+    6. 6단계: LitForwardPass.hlsl·Lit.shader에서 흐려지는 `#if` 구간을 0단계 oracle과 대조
 - 6. 확인: 플랫폼·프리셋·설정을 바꿔 LitForwardPass.hlsl·Lit.shader에서 흐려지는 `#if` 구간이 Unity 실측(0의 oracle)과 맞는지 본다
 
 #### 사람 작업
@@ -1224,7 +1235,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)은 계획만 있다. R11은 0단계(주입 define 재검토)와 1단계(설정 → 키워드 조사)를 마쳤고 2단계(화면)부터 남았다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)은 계획만 있다. R11은 0단계(주입 define 재검토)와 1단계(설정 → 키워드 조사)를 마쳤고 5단계의 설정 → 키워드 규칙 모듈을 먼저 만들었다. 다음은 5단계 "이어서 할 일" 1번(상태와 저장)이다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다

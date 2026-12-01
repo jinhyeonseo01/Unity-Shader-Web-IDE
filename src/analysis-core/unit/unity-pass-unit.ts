@@ -73,6 +73,10 @@ export const UNITY_PLATFORM_IDS = Object.keys(MEASURED.platforms).sort() as read
 export function unityPlatformSource(id: UnityPlatformId | undefined): UnityPlatformSource {
   return MEASURED.platforms[resolveUnityPlatform(id)].source;
 }
+/** Whether the platform's base set defines `name` (e.g. SHADER_API_MOBILE). */
+export function unityPlatformDefines(id: UnityPlatformId | undefined, name: string): boolean {
+  return name in MEASURED.platforms[resolveUnityPlatform(id)].base;
+}
 // Old ids: "d3d" was D3D11 on Windows, "gles3" OpenGL ES 3 on Android.
 const PLATFORM_ALIASES: Record<string, string> = { d3d: "d3d11", gles3: "gles3-android" };
 export type UnityPlatformId = string;
