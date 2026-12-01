@@ -2133,26 +2133,66 @@
     white-space: nowrap;
   }
 
+  /* Symbol page link: shown on row hover or focus as a chip at the right end,
+     on a fade of the row's hover color so the file:line below fades out. */
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-page {
     position: absolute;
-    top: 50%;
-    right: 0.5rem;
-    transform: translateY(-50%);
-    padding: 0.1rem 0.45rem;
-    border: 1px solid #3f3f46;
-    border-radius: 0.2rem;
-    background: var(--svv2-panel-header);
-    color: #4fa6ff;
-    font-size: 0.64rem;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 0.45rem 0 4rem;
+    background: linear-gradient(90deg, rgba(42, 45, 46, 0), rgba(42, 45, 46, 0.85) 2.4rem, var(--svv2-hover) 3.6rem);
+    color: #8cc4ff;
+    font-family: var(--svv2-ui-font);
+    font-size: 0.66rem;
+    font-weight: 600;
     text-decoration: none;
     opacity: 0;
     pointer-events: none;
+    transition: opacity 120ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-page-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    height: 1.3rem;
+    padding: 0 0.42rem 0 0.55rem;
+    border: 1px solid rgba(79, 166, 255, 0.38);
+    border-radius: 999px;
+    background: rgba(14, 99, 156, 0.28);
+    white-space: nowrap;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-page-icon {
+    width: 0.78rem;
+    height: 0.78rem;
+    stroke-width: 2.2;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row:hover > .shader-viewer-v2-index-open,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row:focus-within > .shader-viewer-v2-index-open {
+    background: var(--svv2-hover);
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-row:hover .shader-viewer-v2-index-row-page,
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-row:focus-within .shader-viewer-v2-index-row-page {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-page:hover .shader-viewer-v2-index-row-page-chip,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-page:focus-visible .shader-viewer-v2-index-row-page-chip {
+    border-color: #4fa6ff;
+    background: #0e639c;
+    color: #fff;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-index-row-page:focus-visible {
+    outline: none;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-index-sentinel {

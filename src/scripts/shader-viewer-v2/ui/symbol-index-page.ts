@@ -1,4 +1,6 @@
 import type { ViewerV2SymbolKind } from "../types";
+import { createLucideIcon } from "./layout-icons";
+import { ArrowUpRight } from "lucide";
 
 export type ViewerV2IndexSymbolEntry = {
   id: string;
@@ -61,8 +63,16 @@ function indexRow(entry: ViewerV2IndexSymbolEntry, options: RenderSymbolIndexEnt
     const page = document.createElement("a");
     page.className = "shader-viewer-v2-index-row-page";
     page.href = entry.symbolPagePath;
-    page.textContent = options.symbolPageLabel;
+    page.title = `${options.symbolPageLabel}: ${entry.name}`;
     page.dataset.ideIndexSymbolPageLink = "";
+    // A chip on a fade at the row's right end (2026-12-01): the fade covers
+    // the file:line under it instead of cutting the text off.
+    const chip = document.createElement("span");
+    chip.className = "shader-viewer-v2-index-row-page-chip";
+    const label = document.createElement("span");
+    label.textContent = options.symbolPageLabel;
+    chip.append(label, createLucideIcon(ArrowUpRight, "shader-viewer-v2-index-row-page-icon"));
+    page.appendChild(chip);
     row.appendChild(page);
   }
   return row;
