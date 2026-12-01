@@ -75,6 +75,8 @@ export type PersistedHighlightMacroSettings = {
   selectedPresetId: string;
   enabledMacros: string[];
   savedCustomMacros?: string[];
+  // Keyword JSON export (schema 3, R11): the rendering environment the keywords came from.
+  renderingEnvironment?: unknown;
 };
 
 const LEGACY_HIGHLIGHT_MACRO_ALIASES = new Map<string, string>([

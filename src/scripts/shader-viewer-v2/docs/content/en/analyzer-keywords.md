@@ -41,7 +41,7 @@ The **Rendering Environment** tab of the **Direct Macro Link** box is where you 
 
 The summary below lists the keywords this environment turns on in the Forward pass. Hover a keyword to see which settings turned it on. Other passes such as GBuffer and DepthNormals are analyzed with the keywords that fit them (Deferred turns on `_RENDER_PASS_ENABLED` only in the GBuffer pass, for example).
 
-Turn a keyword the environment decides on or off in the **Individual Macros** tab and it stays as an **override**; the summary lists the overridden keywords. **Clear overrides** goes back to the environment's values. The rendering environment is saved in this browser and is not part of the JSON export yet.
+Turn a keyword the environment decides on or off in the **Individual Macros** tab and it stays as an **override**; the summary lists the overridden keywords. **Clear overrides** goes back to the environment's values. The rendering environment is saved in this browser and is part of the JSON export.
 
 ## Presets
 
@@ -65,7 +65,7 @@ On the **Presets** tab, pick a typical setup in one go. A preset sets material k
 | Lit (Mobile) | Lit ForwardLit | The Mobile template (Forward, one cascade, no soft or additional light shadows). Pick a mobile platform yourself |
 | Lit + XR Single Pass | Lit ForwardLit | Lit plus XR Single Pass Instanced (`STEREO_INSTANCING_ON`) |
 
-Change a keyword or the environment after picking a preset and the preset name turns into **Custom**. **Export JSON** and **Import JSON** save the current keyword combination to a file and load it back.
+Change a keyword or the environment after picking a preset and the preset name turns into **Custom**. **Export JSON** and **Import JSON** save the current keyword combination and rendering environment (platform, settings, scene assumptions, overrides) to a file and load them back. Importing an older file without an environment keeps the current environment; keywords that differ from it become overrides.
 
 ## Individual keywords
 

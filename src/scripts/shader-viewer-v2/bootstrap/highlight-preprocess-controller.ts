@@ -1,4 +1,10 @@
-import { createDefaultRenderingEnvironment, enabledMacrosWithEnvironment, presetSelection, type RenderingEnvironmentState } from "./rendering-environment-state";
+import {
+  createDefaultRenderingEnvironment,
+  enabledMacrosWithEnvironment,
+  parseRenderingEnvironment,
+  presetSelection,
+  type RenderingEnvironmentState,
+} from "./rendering-environment-state";
 import { toggleKeyword } from "../../../analysis-core/profile/keyword-selection";
 import { indexKeywordCatalog } from "./index-v5-bridge";
 import {
@@ -217,10 +223,11 @@ export function createHighlightPreprocessController(
     deps.triggerFileDownload(
       HIGHLIGHT_MACRO_EXPORT_FILE_NAME,
       JSON.stringify({
-        schemaVersion: 2,
+        schemaVersion: 3,
         selectedPresetId: state.highlightMacroPresetId,
         enabledMacros: getEnabledHighlightMacroList(state),
         savedCustomMacros: [...state.highlightSavedCustomMacros],
+        renderingEnvironment: state.renderingEnvironment,
       } satisfies PersistedHighlightMacroSettings, null, 2),
       "application/json;charset=utf-8",
     );
@@ -239,7 +246,11 @@ export function createHighlightPreprocessController(
         ...(parsed?.savedCustomMacros || []),
         ...enabledMacros,
       ];
-      await analysis.commitHighlightMacroSelection(enabledMacros, {
+      // Schema 3 carries the rendering environment; older files keep the current
+      // one (their environment keywords become overrides).
+      const environment = parsed?.renderingEnvironment ? parseRenderingEnvironment(parsed.renderingEnvironment) : null;
+      await analysis.commitHighlightMacroSelection(environment ? enabledMacrosWithEnvironment(enabledMacros, environment) : enabledMacros, {
+        ...(environment ? { environment } : {}),
         nextSavedCustomMacros: savedCustomMacros,
         statusText: deps.text(state, "status.highlightSettings.macros.imported", {
           count: enabledMacros.length,

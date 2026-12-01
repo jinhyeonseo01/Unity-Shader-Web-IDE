@@ -1249,7 +1249,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - Unity 도구 셋(DefineProbe, DefineProbeExtra, EnvironmentOracle)은 플랫폼 표·그래픽 API 전환·설정 변형을 DefineProbe 하나에서 가져온다. 스테이지 목록은 일부러 다르다(DefineProbe는 geometry·hull·domain까지 잰다)
   - 남은 일(기능, 정리 밖)
     - 2단계 화면 설계의 "현재 셰이더 컨텍스트 목록에 어느 설정이 그 키워드를 켰는지 보인다"는 만들지 않았다(→ 아래 "R11 남은 일" 2)
-    - 키워드 JSON 내보내기·가져오기에 렌더링 환경이 들어가지 않는다
+    - 키워드 JSON 내보내기·가져오기에 렌더링 환경이 들어가지 않는다(→ 아래 "R11 남은 일" 3)
     - zh·ja의 프리셋 이름·설명과 환경 화면 글 검수는 R9
 - R11 남은 일(2026-12-02, 사용자 요청 "R11의 남은 일과 R10을 수행한다")
   1. [x] Android DOTS 타깃과 Vulkan의 스테이지 선언 — 477d73bf
@@ -1259,13 +1259,17 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
      - 한계: 현재 플랫폼 자체의 평가는 `SHADER_API_MOBILE`을 숨기지 않는다(URP·Core에 그 안의 pragma는 없다). 추론 플랫폼(Quest 등)의 플랫폼 매크로는 합집합에 넣지 않았다(`UNITY_PLATFORM_META_QUEST` 아래 키워드는 측정이 없다)
      - Vulkan: 6단계의 "Vulkan은 스테이지 접미사를 무시한다"는 틀렸다. Unity의 Vulkan 버텍스 출력에는 프로그램이 두 벌(프래그먼트 선언이 있는 것과 없는 것) 들어 있다. 코어는 이제 Vulkan도 다른 플랫폼처럼 스테이지별로 정의하고, 코어 어댑터가 Vulkan 버텍스 사례를 버텍스 + 프래그먼트 합으로 대조한다. 6단계 남은 일의 `SurfaceType.hlsl` 21줄이 이것이었다
      - 결과(6.6.11 소스): 줄 일치 99.982%, 조건부 99.976%, 파일 완전 일치 99.915%(전 99.731%). 남은 차이는 Probe L2의 `#line` 어긋남과 저장소 소스 버전뿐. 저장소 소스 기준 `check:environment-oracle` 99.883%·파일 완전 일치 99.83%
-  2. [x] 키워드를 켠 설정 보이기 — 이 커밋
+  2. [x] 키워드를 켠 설정 보이기 — 7ca0a8c9
      - 2단계 화면 설계의 "현재 셰이더 컨텍스트 목록에 어느 설정이 그 키워드를 켰는지 보인다"
      - 출처 계산(`bootstrap/rendering-environment-controls.ts` `environmentKeywordSources`): 켜진 스위치 하나씩 끄고, 선택 값은 다른 값으로 바꿔 보아 그 키워드가 꺼지면 출처다. 기본 플랫폼(d3d11)에서 꺼지면 플랫폼도 출처, 개별 매크로 탭의 덮어쓰기로 켠 것은 "개별 매크로 탭에서 켬". 엔진 설정은 키워드가 아니라 define을 바꾸므로 뺐다
      - 화면: 현재 셰이더 컨텍스트의 켜진 키워드 아래 "켠 설정: …" 한 줄(스위치 행, 선택 행 모두), 렌더링 환경 탭 아래 키워드 요약은 키워드마다 툴팁
      - 렌더링 환경 탭의 컨트롤 정의(`SECTIONS`, `valuesOf`, `withValue`)를 같은 새 모듈로 옮겼다(키워드 목록과 환경 탭이 함께 쓴다, 순환 import 없음)
      - 도움말 `analyzer-keywords`(ko·en), i18n 4개 언어(zh·ja는 R9 검수)
      - 1의 뒤처리: 합집합 규칙으로 `FoveatedRenderingKeywords.hlsl`의 `dynamic_branch _FOVEATED_RENDERING_NON_UNIFORM_RASTER`(visionOS Metal·PS5 분기, metal-visionos가 실측 플랫폼)가 모든 플랫폼에서 선언되어 `check:keywords`가 깨졌다(1 커밋 때 돌리지 않음). 키워드 목록 Engine / Platform에 넣었다
+  3. [x] 키워드 JSON 내보내기·가져오기에 렌더링 환경 — 이 커밋
+     - 내보내기 schemaVersion 3에 `renderingEnvironment`(플랫폼, 설정, 장면 가정, 엔진 설정, 덮어쓰기)를 넣는다
+     - 가져오기: 환경이 있으면 `parseRenderingEnvironment`로 검사해(모르는 값은 기본값) 그 환경과 키워드를 함께 적용한다. 환경이 없는 예전 파일(schema 2)은 지금 환경을 두고, 환경과 다른 키워드는 덮어쓰기가 된다(전과 같다)
+     - 도움말 `analyzer-keywords`(ko·en)의 "JSON 내보내기에는 아직 들어가지 않습니다"를 고쳤다
 
 #### 사람 작업
 - `src/data/symbol-descriptions.json`에 핵심 심볼 설명 쓰기(1~3문장, 검수한 글만)
