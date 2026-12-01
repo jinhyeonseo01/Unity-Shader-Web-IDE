@@ -2305,6 +2305,15 @@
     background: #2a2e35;
   }
 
+  /* Folder file counts: a plain muted number like the outline's line numbers. */
+  .shader-code-viewer-root--v2 .shader-viewer-v2-tree-count {
+    padding-right: 0.15rem;
+    color: var(--svv2-muted);
+    font-size: 0.6rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
   .shader-code-viewer-root--v2 .shader-viewer-v2-tree-icon {
     width: 0.82rem;
     height: 0.82rem;

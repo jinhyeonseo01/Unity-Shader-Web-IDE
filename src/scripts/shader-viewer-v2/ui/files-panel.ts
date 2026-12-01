@@ -174,7 +174,8 @@ function folderRow(folder: Folder, depth: number, isOpen: boolean, fileCount: nu
   button.setAttribute("aria-expanded", isOpen ? "true" : "false");
   button.title = folder.path;
   const name = depth === 0 ? SCOPE_LABELS[scopeOf(folder.path)] ?? folder.name : folder.name;
-  button.appendChild(buildTreeItemContent(name, depth === 0 ? "folder-root" : isOpen ? "folder-open" : "folder-closed", depth === 0 ? String(fileCount) : ""));
+  // Every folder shows how many files it holds, subfolders included.
+  button.appendChild(buildTreeItemContent(name, depth === 0 ? "folder-root" : isOpen ? "folder-open" : "folder-closed", String(fileCount), "count"));
   button.addEventListener("click", () => toggleFolder(folder.path));
   wrap.appendChild(button);
   return wrap;

@@ -133,6 +133,8 @@ export function buildTreeItemContent(
   labelText: string,
   iconKind: TreeGlyphKind,
   metaText: string,
+  /** "tag": a small label (file type, "workspace"); "count": a plain number at the right. */
+  metaKind: "tag" | "count" = "tag",
 ): HTMLElement {
   const content = document.createElement("span");
   content.className = "shader-viewer-v2-tree-item-content";
@@ -146,7 +148,7 @@ export function buildTreeItemContent(
   content.appendChild(label);
   if (metaText) {
     const meta = document.createElement("span");
-    meta.className = "shader-viewer-v2-tree-meta";
+    meta.className = metaKind === "count" ? "shader-viewer-v2-tree-count" : "shader-viewer-v2-tree-meta";
     meta.textContent = metaText;
     content.appendChild(meta);
   }
