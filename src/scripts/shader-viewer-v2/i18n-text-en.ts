@@ -268,7 +268,7 @@ export const EN_TEXT = {
   "layout.shortcuts.zoom": "Ctrl(Cmd)+Wheel / Ctrl(Cmd)+Plus/Minus zoom",
   "layout.zoom.aria": "Editor zoom controls",
   "layout.zoom.out.aria": "Zoom out",
-  "layout.zoom.reset.title": "Reset zoom to 100%",
+  "layout.zoom.reset.title": "Reset zoom to {percent}%",
   "layout.zoom.reset.aria": "Reset zoom",
   "layout.zoom.in.aria": "Zoom in",
   "layout.loading.title": "Loading...",

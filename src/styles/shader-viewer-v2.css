@@ -4071,32 +4071,84 @@
     color: var(--svv2-docs-heading);
   }
 
+  /* Footer: a thin status bar under the editor; zoom sits on its right
+     (2026-12-01). On narrow screens it floats over the editor instead. */
   .shader-code-viewer-root--v2 .shader-viewer-v2-footer {
     grid-area: footer;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: 0.3rem;
-    padding: 0.3rem 0.58rem 0.34rem;
-    border-top: 1px solid #323236;
+    padding: 0 0.4rem;
+    border-top: 1px solid #2b2b2e;
     background: #1b1b1d;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-    min-height: 2.05rem;
+    min-height: 1.7rem;
   }
 
+  /* Zoom: minus, percent (resets), plus, as one segmented control. */
   .shader-code-viewer-root--v2 .shader-viewer-v2-zoom {
     display: inline-flex;
     align-items: center;
-    gap: 0.22rem;
+    gap: 1px;
     min-width: 0;
-    padding: 0.18rem 0.24rem;
-    border: 1px solid #2a2a2d;
-    border-radius: 0.42rem;
-    background: #151619;
+    padding: 1px;
+    border: 1px solid #333337;
+    border-radius: 0.35rem;
+    background: #232326;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-icon-btn,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-btn,
   .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-value {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.3rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.26rem;
+    background: transparent;
+    color: #a8a8ad;
+    font-family: var(--svv2-ui-font);
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-btn {
+    width: 1.5rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-btn .shader-viewer-v2-icon-slot,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-btn .shader-viewer-v2-action-icon {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-value {
+    min-width: 2.9rem;
+    padding: 0 0.3rem;
+    color: #d4d4d4;
+    font-size: 0.68rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-btn:hover:not(:disabled),
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-value:hover,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-btn:focus-visible,
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-value:focus-visible {
+    background: #37373d;
+    color: #ffffff;
+    outline: none;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .shader-code-viewer-root--v2 .shader-viewer-v2-icon-btn {
     border: 1px solid #3c3c3c;
     background: #2d2d30;
     color: #cccccc;
@@ -4154,15 +4206,8 @@
     color: #ffffff;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-value {
-    min-width: 3.32rem;
-    padding: 0 0.46rem;
-  }
-
   .shader-code-viewer-root--v2 .shader-viewer-v2-icon-btn:hover,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-icon-btn:focus-visible,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-value:hover,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-zoom-value:focus-visible {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-icon-btn:focus-visible {
     border-color: #4b4b4b;
     background: #37373d;
     color: #ffffff;
@@ -4853,17 +4898,47 @@
       grid-template-rows: auto auto minmax(0, 1fr);
     }
 
+    /* Zoom floats over the editor as a pill with finger-sized buttons. */
     .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] .shader-viewer-v2-footer {
       position: absolute;
-      right: 1.2rem;
-      bottom: 0.7rem;
+      right: 0.9rem;
+      bottom: 0.9rem;
       z-index: 5;
       min-height: 0;
-      padding: 0.18rem;
-      border: 1px solid #3c3c3c;
-      border-radius: 0.4rem;
-      background: rgba(30, 30, 32, 0.9);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] .shader-viewer-v2-zoom {
+      padding: 0.16rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      background: rgba(37, 37, 40, 0.88);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] :is(.shader-viewer-v2-zoom-btn, .shader-viewer-v2-zoom-value) {
+      height: 2rem;
+      border-radius: 999px;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] .shader-viewer-v2-zoom-btn {
+      width: 2rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] .shader-viewer-v2-zoom-btn .shader-viewer-v2-action-icon {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+
+    .shader-code-viewer-root--v2 .shader-viewer-v2-main[data-svv2-page-mode="code"] .shader-viewer-v2-zoom-value {
+      min-width: 3rem;
+      font-size: 0.74rem;
     }
   }
 

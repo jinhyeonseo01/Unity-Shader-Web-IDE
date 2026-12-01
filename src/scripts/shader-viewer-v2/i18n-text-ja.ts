@@ -57,6 +57,7 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.analyzerPanel.subtitle": "ホストシェーダー、パス、キーワード",
   "layout.toolPanel.aria": "ツール",
   "layout.sideRail.aria": "サイドパネル",
+  "layout.zoom.reset.title": "倍率を {percent}% に戻す",
   "layout.highlightSettings.group.off": "オフ",
   "layout.highlightSettings.group.none": "選択なし",
   "layout.highlightSettings.group.select.aria": "{directive} から1つ選ぶ",

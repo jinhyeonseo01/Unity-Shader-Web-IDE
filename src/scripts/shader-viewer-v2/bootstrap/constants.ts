@@ -1,16 +1,21 @@
 import type { ViewerV2LoadingPopupOwner } from "../viewer/loading-status";
 import { listVirtualWorkspaceSupportedExtensions } from "../state/virtual-workspace-state";
 
+// Editor zoom (2026-12-01): phones start smaller so more of a line fits.
+// The buttons, Ctrl+wheel and the shortcuts step along the presets.
 export const DEFAULT_EDITOR_ZOOM_PERCENT = 100;
-export const MIN_EDITOR_ZOOM_PERCENT = 25;
-export const MAX_EDITOR_ZOOM_PERCENT = 200;
-export const EDITOR_ZOOM_STEP_PERCENT = 8;
+export const NARROW_DEFAULT_EDITOR_ZOOM_PERCENT = 65;
+export const EDITOR_ZOOM_PRESETS = [50, 65, 75, 85, 100, 110, 125, 150, 175, 200] as const;
+export const MIN_EDITOR_ZOOM_PERCENT = EDITOR_ZOOM_PRESETS[0];
+export const MAX_EDITOR_ZOOM_PERCENT = EDITOR_ZOOM_PRESETS[EDITOR_ZOOM_PRESETS.length - 1];
 export const DEFAULT_EDITOR_FONT_SIZE_PX = 13;
 export const MIN_EDITOR_FONT_SIZE_PX = 8;
 export const CODE_VIEWER_TAB_SIZE = 2;
 export const WORKSPACE_EDITOR_TAB_SIZE = 4;
 
 export const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
+// Narrow screens keep their own zoom, so a desktop choice does not follow to a phone.
+export const EDITOR_ZOOM_NARROW_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.narrow.v1";
 // "Dim inactive code" (plan §9 R5, 2026-11-27): one user setting drives both
 // the symbol colors (semantic `.inactive`) and the line fade (range decoration).
 export const INACTIVE_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactive.v1";

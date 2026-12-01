@@ -298,7 +298,7 @@ export function renderViewerV2LayoutMarkup(
         </div>
         <footer class="shader-viewer-v2-footer">
           <div class="shader-viewer-v2-zoom" role="group" aria-label="${text("layout.zoom.aria")}">
-            <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-out aria-label="${text("layout.zoom.out.aria")}">-</button>
+            <button type="button" class="shader-viewer-v2-zoom-btn" data-svv2-zoom-out aria-label="${text("layout.zoom.out.aria")}" title="${text("layout.zoom.out.aria")}"><span class="shader-viewer-v2-icon-slot" data-svv2-icon-zoom-out aria-hidden="true"></span></button>
             <button
               type="button"
               class="shader-viewer-v2-zoom-value"
@@ -308,7 +308,7 @@ export function renderViewerV2LayoutMarkup(
             >
               <span data-svv2-zoom-value>100%</span>
             </button>
-            <button type="button" class="shader-viewer-v2-icon-btn" data-svv2-zoom-in aria-label="${text("layout.zoom.in.aria")}">+</button>
+            <button type="button" class="shader-viewer-v2-zoom-btn" data-svv2-zoom-in aria-label="${text("layout.zoom.in.aria")}" title="${text("layout.zoom.in.aria")}"><span class="shader-viewer-v2-icon-slot" data-svv2-icon-zoom-in aria-hidden="true"></span></button>
           </div>
         </footer>
       </section>

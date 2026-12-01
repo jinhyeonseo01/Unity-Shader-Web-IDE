@@ -266,7 +266,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.shortcuts.zoom": "Ctrl(Cmd)+Wheel / Ctrl(Cmd)+Plus/Minus 배율 조절",
   "layout.zoom.aria": "에디터 배율 조절",
   "layout.zoom.out.aria": "축소",
-  "layout.zoom.reset.title": "배율 100%로 초기화",
+  "layout.zoom.reset.title": "배율 {percent}%로 초기화",
   "layout.zoom.reset.aria": "배율 초기화",
   "layout.zoom.in.aria": "확대",
   "layout.loading.title": "로딩 중...",

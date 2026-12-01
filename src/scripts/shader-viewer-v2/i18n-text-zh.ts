@@ -57,6 +57,7 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.analyzerPanel.subtitle": "宿主着色器、Pass 与关键字",
   "layout.toolPanel.aria": "工具",
   "layout.sideRail.aria": "侧边面板",
+  "layout.zoom.reset.title": "将缩放重置为 {percent}%",
   "layout.highlightSettings.group.off": "关闭",
   "layout.highlightSettings.group.none": "不选择",
   "layout.highlightSettings.group.select.aria": "在 {directive} 中选择一项",

@@ -11,6 +11,8 @@ import {
   FolderTree,
   ListFilter,
   ListTree,
+  Minus,
+  Plus,
   Languages,
   Link,
   MoreVertical,
@@ -77,6 +79,8 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-export]", Download as IconNode],
     ["[data-svv2-icon-share]", Link as IconNode],
     ["[data-svv2-icon-embed]", CodeXml as IconNode],
+    ["[data-svv2-icon-zoom-out]", Minus as IconNode],
+    ["[data-svv2-icon-zoom-in]", Plus as IconNode],
   ];
   for (const [selector, icon] of iconHosts) {
     const host = root.querySelector<HTMLElement>(selector);

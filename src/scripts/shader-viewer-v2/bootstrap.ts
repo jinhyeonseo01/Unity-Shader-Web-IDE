@@ -47,7 +47,9 @@ import {
   resolveBootstrapRouting,
 } from "./bootstrap/routing";
 import {
+  defaultEditorZoomPercent,
   editorFontSizeFromZoomPercent,
+  loadStoredEditorZoomPercent,
   normalizeEditorZoomPercent,
   resolveBootstrapSettings,
   storeEditorZoomPercent,
@@ -343,6 +345,9 @@ function refreshIncludeTargets(state: RuntimeState): void {
 
 function syncEditorZoomUi(state: RuntimeState): void {
   state.layout.zoomValueEl.textContent = `${state.codeZoomPercent}%`;
+  const resetTitle = text(state, "layout.zoom.reset.title", { percent: defaultEditorZoomPercent() });
+  state.layout.zoomResetEl.title = resetTitle;
+  state.layout.zoomResetEl.setAttribute("aria-label", `${text(state, "layout.zoom.reset.aria")} (${state.codeZoomPercent}%)`);
   state.layout.zoomOutEl.disabled = state.codeZoomPercent <= MIN_EDITOR_ZOOM_PERCENT;
   state.layout.zoomInEl.disabled = state.codeZoomPercent >= MAX_EDITOR_ZOOM_PERCENT;
 }
@@ -571,8 +576,11 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const mobilePanelLayoutMedia = window.matchMedia(NARROW_LAYOUT_QUERY);
   // Narrow screens: no minimap, the code gets the width (2026-11-27).
   const minimapEnabledForViewport = () => embedSurface !== "code" && !mobilePanelLayoutMedia.matches;
-  const syncPanelToggleIconsForViewport = () => {
+  // Crossing the narrow width: minimap on or off, and that screen's own zoom
+  // (phones start at 65%).
+  const syncEditorForViewport = () => {
     state.editor.updateOptions({ minimap: { enabled: minimapEnabledForViewport() } });
+    setEditorZoomPercent(state, loadStoredEditorZoomPercent(), { persist: false });
   };
   const { dialogApi } = createWorkspaceDialogController(layout);
   const editor = monaco.editor.create(layout.editorEl, {
@@ -655,9 +663,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     };
   });
   if (typeof mobilePanelLayoutMedia.addEventListener === "function") {
-    mobilePanelLayoutMedia.addEventListener("change", syncPanelToggleIconsForViewport);
+    mobilePanelLayoutMedia.addEventListener("change", syncEditorForViewport);
   } else if (typeof (mobilePanelLayoutMedia as any).addListener === "function") {
-    (mobilePanelLayoutMedia as any).addListener(syncPanelToggleIconsForViewport);
+    (mobilePanelLayoutMedia as any).addListener(syncEditorForViewport);
   }
   let editorDocumentController: EditorDocumentController | null = null;
   let modelLifecycleController: ModelLifecycleController | null = null;

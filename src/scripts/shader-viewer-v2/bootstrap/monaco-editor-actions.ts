@@ -1,8 +1,5 @@
-import {
-  DEFAULT_EDITOR_ZOOM_PERCENT,
-  DEFINITION_NAV_COMMAND_IDS,
-  EDITOR_ZOOM_STEP_PERCENT,
-} from "./constants";
+import { DEFINITION_NAV_COMMAND_IDS } from "./constants";
+import { defaultEditorZoomPercent, stepEditorZoomPercent } from "./settings-editor";
 import type {
   DefinitionNavigationSource,
   MonacoCommandService,
@@ -96,9 +93,9 @@ export function createMonacoEditorActions(
       if (!deps.workbench.isEditorEditableContext()) return;
       runEditorAction("editor.action.deleteLines");
     };
-    const runZoomIn = () => deps.setEditorZoomPercent(state.codeZoomPercent + EDITOR_ZOOM_STEP_PERCENT, { persist: true });
-    const runZoomOut = () => deps.setEditorZoomPercent(state.codeZoomPercent - EDITOR_ZOOM_STEP_PERCENT, { persist: true });
-    const runZoomReset = () => deps.setEditorZoomPercent(DEFAULT_EDITOR_ZOOM_PERCENT, { persist: true });
+    const runZoomIn = () => deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, 1), { persist: true });
+    const runZoomOut = () => deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, -1), { persist: true });
+    const runZoomReset = () => deps.setEditorZoomPercent(defaultEditorZoomPercent(), { persist: true });
     const runFocusFilesSearch = () => deps.workbench.focusFilesSearch();
     const runCloseCurrentTab = () => {
       const currentFileId = state.documentState.currentFileId;
@@ -339,15 +336,14 @@ export function createMonacoEditorActions(
   }
 
   function registerEditorZoomControls(): void {
-    const zoomStep = EDITOR_ZOOM_STEP_PERCENT;
     state.layout.zoomOutEl.addEventListener("click", () => {
-      deps.setEditorZoomPercent(state.codeZoomPercent - zoomStep, { persist: true });
+      deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, -1), { persist: true });
     });
     state.layout.zoomInEl.addEventListener("click", () => {
-      deps.setEditorZoomPercent(state.codeZoomPercent + zoomStep, { persist: true });
+      deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, 1), { persist: true });
     });
     state.layout.zoomResetEl.addEventListener("click", () => {
-      deps.setEditorZoomPercent(DEFAULT_EDITOR_ZOOM_PERCENT, { persist: true });
+      deps.setEditorZoomPercent(defaultEditorZoomPercent(), { persist: true });
     });
     const editorDomNode = state.editor.getDomNode?.() as HTMLElement | null;
     const wheelTarget = editorDomNode || state.layout.editorEl;
@@ -356,8 +352,8 @@ export function createMonacoEditorActions(
         if (!(event.ctrlKey || event.metaKey)) return;
         if (event.deltaY === 0) return;
         event.preventDefault();
-        const direction = event.deltaY < 0 ? 1 : -1;
-        deps.setEditorZoomPercent(state.codeZoomPercent + direction * zoomStep, { persist: true });
+        const direction: 1 | -1 = event.deltaY < 0 ? 1 : -1;
+        deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, direction), { persist: true });
       }, { passive: false });
     }
     deps.syncEditorZoomUi();
