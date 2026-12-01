@@ -19,7 +19,7 @@ type DocsTocRuntimeState = {
 };
 
 // Show TOC only when docs page has enough horizontal room for content + right sidebar.
-const DOCS_TOC_MIN_WIDTH_PX = 1200;
+const DOCS_TOC_MIN_WIDTH_PX = 1000;
 const DOCS_TOC_SCROLL_OFFSET_PX = 96;
 // Smooth-scroll landing can end at fractional pixels (e.g. 96.2px), so keep a tiny
 // tolerance to prevent TOC active marker drifting to the previous heading.
@@ -138,7 +138,7 @@ export function renderDocsToc(state: DocsTocRuntimeState): void {
   resetDocsTocState(state);
 
   const headings = Array.from(
-    state.layout.docsContentEl.querySelectorAll<HTMLHeadingElement>("h1, h2, h3, h4"),
+    state.layout.docsContentEl.querySelectorAll<HTMLHeadingElement>("[data-svv2-docs-body] :is(h2, h3, h4)"),
   );
   if (headings.length === 0) {
     hideDocsToc(state);

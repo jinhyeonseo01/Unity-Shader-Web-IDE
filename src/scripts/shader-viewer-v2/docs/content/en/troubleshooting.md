@@ -1,134 +1,47 @@
 ---
-title: Troubleshooting FAQ
-summary: Recover from symbol load, highlight, and link-state issues
-section: support
-order: 10
+title: Troubleshooting
+summary: Common problems and how to fix them
+section: reference
+order: 20
+updated: 2026-12-01
 ---
 
-# Troubleshooting FAQ
+## "A newer version of the site was deployed"
 
-This page follows a “symptom → checks → actions” format.
+The open tab is still using the source index of the previous version. Reload the page to open it again with the new index. Your open tabs and positions mostly come back.
 
-## 1) I see `Symbol load failed` or `Loading symbols...`
+## The source index or symbols fail to load
 
-Symptoms:
+A network problem kept the index files from loading. Click **Retry** in the notice, and if that does not help, **Reload**. Also check that a company network or a browser extension is not blocking files under `/generated/`.
 
-- Toolbar shows symbol loading badge (failed or in-progress)
-- Cross-file IntelliSense (including Index/Graph) feels limited
+## Go to definition (`F12`) does nothing or goes somewhere odd
 
-Actions:
+- The browser may take `F12` for its developer tools. Use `Ctrl(Cmd)+Enter` or `Ctrl(Cmd)`+click.
+- Check that the cursor is not inside a comment or a string.
+- A name inside a dimmed (not compiled) `#if` block may lead to the definition on another branch. Change the keywords in the [analyzer](?doc=analyzer-keywords) so that block is on.
+- Right after a file opens, results may be incomplete until analysis finishes. Try again once the status indicator is gone.
 
-1. Click toolbar `Retry`
-2. Wait a moment and verify Index/Graph visibility
-3. Reload the page and retry if needed
+## Too much code is dimmed
 
-Note:
+The current keywords do not compile those blocks.
 
-- The loader already uses bounded retries and cache fallback for transient failures.
+- For an `.hlsl` file, check that the analyzer picked the right **Host .shader** and **Pass**.
+- Pick another preset, or turn on individual keywords.
+- If you do not want dimming at all, turn off **Dim inactive code** in [Display settings](?doc=display-settings).
 
-## 2) Index results are empty or too small
+## The tool panel on the right is missing
 
-Checks:
+At 980px wide or less, the tool panel is hidden. Open the analyzer and display settings from **Detailed Settings** (an icon) in the toolbar. On a wide screen where the panel is just collapsed, click a button on the rail at the right edge.
 
-- Symbol hydration is still running (check the loading badge)
-- Kind filter is too narrow
+## I cannot edit
 
-Actions:
+- Package files on the Shaders page are read-only. Right-click → **Localize To Workspace** to copy one and change the copy.
+- In Workspaces, check that the toolbar mode is **Edit**.
 
-1. Wait for hydration to finish and retry the search
-2. Set kind filter to `all` and simplify the query
-3. Click `Retry` and re-check
+## A shared link does not open the same view
 
-## 3) Graph is empty or the root does not change
+Chat apps and mail often cut long addresses. Check that the whole address arrived, and send a big workspace as a ZIP.
 
-Checks:
+## I want to start over
 
-- Graph root is driven by the selected file from the left Files panel
-- Graph status shows `No graph data`
-
-Actions:
-
-1. Click a root file from the left Files panel first
-2. Use the Graph search panel (magnifier icon) and set a root from results
-3. Reload and retry
-
-Note:
-
-- Very large graphs can be truncated for performance. Reduce depth and choose a narrower root.
-
-## 4) Go to Definition (`F12`) does not work or jumps somewhere unexpected
-
-Checks:
-
-- Caret is on an identifier token (not inside comments/strings)
-- You are not in an inactive preprocessor branch
-- Symbol hydration is complete (or at least not failed)
-
-Actions:
-
-1. Use `Ctrl/Cmd+Enter` (alternative) or the context menu action
-2. Use Index to search the symbol and jump to its location
-3. Click `Retry` and try again
-
-Tip:
-
-- Some browsers intercept `F12` for DevTools. `Ctrl/Cmd+Enter` is the quickest alternative.
-
-## 5) I cannot edit in Workspaces
-
-Checks:
-
-- Mode selector is `Edit`
-- Current file is a workspace file (not a built-in read-only file)
-
-Action:
-
-- Use `Localize To Workspace` for built-in files before editing.
-
-## 6) Shared link does not reproduce expected state
-
-Possible causes:
-
-- URL got truncated or encoding was altered (messengers often shorten long URLs)
-- Browser policy limits for very long URLs
-
-Actions:
-
-1. Re-share the original full URL (no truncation)
-2. Use ZIP export/import when the workspace payload is too large
-
-## 7) ZIP import/export behaves differently than expected
-
-Checks:
-
-- Workspaces imports only supported extensions (`.hlsl/.hlsli/.cginc/.shader/.urtshader/.compute/.txt`)
-- Import prompts for extensions: make sure you selected the ones you expected
-
-Important:
-
-- Import overwrites existing files at the same path.
-- Export ZIP strips the `Assets/` prefix inside the archive (e.g. `Assets/Shaders/Foo.hlsl` becomes `Shaders/Foo.hlsl`).
-  - Import normalizes paths back under `Assets/`.
-
-## 8) `Copy relative path` doesn’t look like expected
-
-Explanation:
-
-- In Workspaces, path copy uses `Assets/...` (recommended for includes).
-- Built-in viewer files can copy a file-id style label like `<URP>/...` (reference identifier).
-
-Action:
-
-- If your goal is an include literal, Localize the file (or create it in Workspaces) and copy the path from the Workspaces tree.
-
-## 9) Graph/Index navigation opens a wrong or unexpected location
-
-Checks:
-
-- Target file exists in the current manifest
-- Locale route is consistent (`/ide` vs `/en/ide`, etc)
-
-Actions:
-
-1. Retry from the same locale route
-2. Open the target file first from the Files panel, then run the jump again
+In [Display settings](?doc=display-settings), pick **Reset Settings** (settings only), **Clear History** (recent history only) or **Reset Data** (Workspaces files too; cannot be undone).

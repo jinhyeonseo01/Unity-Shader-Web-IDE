@@ -577,4 +577,11 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "editor.mode.viewerReadOnlyHint": "기본 제공 파일은 읽기 전용입니다. 편집하려면 Workspaces로 로컬화하세요.",
   "editor.mode.docsReadOnly": "Documents 페이지는 읽기 전용입니다.",
   "editor.mode.codeReadOnly": "Shaders 페이지는 읽기 전용입니다.",
+  "docs.toc.title": "이 페이지",
+  "docs.meta.updated": "{date} 업데이트",
+  "docs.fallback.notice": "이 문서는 아직 번역되지 않아 영어로 표시합니다.",
+  "docs.pager.prev": "이전",
+  "docs.pager.next": "다음",
+  "docs.loading": "문서를 불러오는 중…",
+  "docs.loadFailed": "문서를 불러오지 못했습니다. 연결을 확인하고 다시 열어 주세요.",
 };

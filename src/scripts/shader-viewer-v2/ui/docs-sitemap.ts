@@ -1,4 +1,6 @@
+import { FileText } from "lucide";
 import type { ViewerHelpSection } from "../docs/help-doc-types";
+import { createLucideIcon } from "./layout-icons";
 
 export type RenderDocsSitemapOptions = {
   sections: ViewerHelpSection[];
@@ -13,13 +15,18 @@ function normalize(text: string): string {
   return String(text || "").trim().toLowerCase();
 }
 
+/**
+ * Documents sidebar: one compact row per doc under small section headings,
+ * like the file tree (R8). The summary is the row tooltip and also matches the
+ * search; an untranslated doc carries a small "EN" tag.
+ */
 export function renderDocsSitemap(options: RenderDocsSitemapOptions): void {
   const q = normalize(options.query);
   options.listEl.innerHTML = "";
 
   let renderedCount = 0;
   for (const section of options.sections) {
-    const docs = section.docs.filter((doc: ViewerHelpSection["docs"][number]) => {
+    const docs = section.docs.filter((doc) => {
       if (!q) return true;
       return normalize(doc.title).includes(q) || normalize(doc.summary).includes(q) || normalize(doc.docId).includes(q);
     });
@@ -36,21 +43,27 @@ export function renderDocsSitemap(options: RenderDocsSitemapOptions): void {
     const list = document.createElement("div");
     list.className = "shader-viewer-v2-docs-group-list";
     for (const doc of docs) {
+      const active = doc.docId === options.activeDocId;
       const button = document.createElement("button");
       button.type = "button";
-      button.className = `shader-viewer-v2-item shader-viewer-v2-docs-item${doc.docId === options.activeDocId ? " is-active" : ""}`;
+      button.className = `shader-viewer-v2-item shader-viewer-v2-docs-item${active ? " is-active" : ""}`;
       button.title = doc.summary || doc.title;
       button.setAttribute("data-svv2-doc-id", doc.docId);
+      if (active) button.setAttribute("aria-current", "page");
+
+      button.appendChild(createLucideIcon(FileText as unknown as Parameters<typeof createLucideIcon>[0], "shader-viewer-v2-docs-item-icon"));
 
       const title = document.createElement("span");
       title.className = "shader-viewer-v2-docs-item-title";
       title.textContent = doc.title;
       button.appendChild(title);
 
-      const summary = document.createElement("span");
-      summary.className = "shader-viewer-v2-docs-item-summary";
-      summary.textContent = doc.summary;
-      button.appendChild(summary);
+      if (doc.fallbackLocale) {
+        const tag = document.createElement("span");
+        tag.className = "shader-viewer-v2-docs-item-tag";
+        tag.textContent = doc.fallbackLocale.toUpperCase();
+        button.appendChild(tag);
+      }
 
       button.addEventListener("click", () => {
         options.onSelect(doc.docId);
@@ -64,4 +77,3 @@ export function renderDocsSitemap(options: RenderDocsSitemapOptions): void {
 
   options.emptyEl.hidden = renderedCount > 0;
 }
-

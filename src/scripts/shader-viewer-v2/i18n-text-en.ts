@@ -584,4 +584,11 @@ export const EN_TEXT = {
   "editor.mode.viewerReadOnlyHint": "Built-in viewer files are read-only. Localize to Workspaces to edit.",
   "editor.mode.docsReadOnly": "Documents page is read-only.",
   "editor.mode.codeReadOnly": "Shaders page is read-only.",
+  "docs.toc.title": "On this page",
+  "docs.meta.updated": "Updated {date}",
+  "docs.fallback.notice": "This page has not been translated yet, so it is shown in English.",
+  "docs.pager.prev": "Previous",
+  "docs.pager.next": "Next",
+  "docs.loading": "Loading document…",
+  "docs.loadFailed": "Could not load this document. Check the connection and open it again.",
 } as const;

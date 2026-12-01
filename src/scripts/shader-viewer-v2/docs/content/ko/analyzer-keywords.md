@@ -1,0 +1,75 @@
+---
+title: 분석기와 키워드
+summary: Host 셰이더와 Pass, 프리셋과 개별 키워드, 흐려지는 코드
+section: analysis
+order: 10
+updated: 2026-12-01
+aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
+---
+
+Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일됩니다. `#pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE`처럼 선언된 키워드가 켜졌는지에 따라 `#if` 구간이 들어가거나 빠집니다. IDE는 지금 고른 키워드로 `#if`를 계산해 **컴파일되지 않는 구간을 흐리게** 보이고, 정의 이동과 호버도 켜진 쪽을 기준으로 합니다.
+
+[![현재 키워드로 컴파일되지 않는 #if 구간이 흐리게 보인다](/images/ide-help/ko/inactive-code.webp)](/images/ide-help/ko/inactive-code.webp)
+
+이 키워드 설정을 고르는 곳이 **분석기**입니다.
+
+## 분석기 열기
+
+- 넓은 화면: 오른쪽 세로 도구 막대의 **분석기** 버튼(돋보기 모양). 다시 누르면 접힙니다. 패널 왼쪽 가장자리를 끌어 폭을 바꿉니다.
+- 어느 화면에서나: 편집기 도구 막대의 **상세 설정** → **분석기** 탭. 창이 열려 있는 동안 패널에는 "상세 설정 창에서 열려 있습니다"가 보이고, 창을 닫으면 패널로 돌아옵니다.
+
+[![분석기 패널](/images/ide-help/ko/analyzer.webp)](/images/ide-help/ko/analyzer.webp)
+
+## Host .shader와 Pass
+
+`.hlsl` 헤더는 혼자서는 키워드가 무엇인지 모릅니다. 그 헤더를 include하는 셰이더의 Pass가 키워드를 선언하기 때문입니다.
+
+- **Host .shader**: 이 헤더를 쓰는 셰이더. 파일을 열면 자동으로 고릅니다. 예를 들어 `LitForwardPass.hlsl`은 `Lit.shader`.
+- **Pass / Program 범위**: 기본은 **자동 추론**으로, 이 파일을 include하는 Pass를 찾아 씁니다(`자동 추론: HLSLPROGRAM 113-190`). 목록에서 다른 블록을 고르면 그 Pass 기준으로 분석합니다.
+- 그 아래 파란 상자가 지금 어떤 문맥으로 분석 중인지 요약합니다.
+- `.shader` 파일은 자기 Pass가 있으므로 Host를 고를 필요가 없습니다.
+
+## 프리셋
+
+**직접 매크로 연결** 상자의 **프리셋** 탭에서 대표 설정을 한 번에 고릅니다.
+
+| 프리셋 | 대상 Pass | 내용 |
+|---|---|---|
+| None | — | 키워드를 하나도 켜지 않습니다 |
+| Lit | Lit ForwardLit | 캐스케이드 소프트 그림자, 픽셀 추가광과 그림자, GPU 인스턴싱, 노멀·메탈릭·AO·이미션 맵 |
+| ComplexLit | ComplexLit ForwardLit | Lit에 clear coat(`_CLEARCOAT`) |
+| Terrain Lit | TerrainLit ForwardLit | 라이트맵, 노멀·마스크 맵, 높이 블렌드, 픽셀 단위 terrain 노멀 |
+| Lit + Lightmaps | Lit ForwardLit | Lit에 Shadowmask 모드 베이크 조명 |
+| Lit + Forward+ | Lit ForwardLit | 추가광 키워드 대신 cluster light loop, light layers, cookies, SSAO |
+| Lit + Deferred Decals | Lit GBuffer | 디퍼드 GBuffer, octahedron 노멀, DBuffer 데칼(MRT3), rendering layers |
+| Lit + Reflection Probes | Lit ForwardLit | 반사 프로브 블렌딩, 박스 투영, 프로브 회전 |
+| Lit + DOTS Instancing | Lit ForwardLit | GPU 인스턴싱 대신 DOTS 인스턴싱(Entities Graphics) |
+| Lit + Motion Vectors | Lit MotionVectors | GPU 인스턴싱, LOD cross-fade, precomputed velocity |
+| Lit + Probe L1 / L2 | Lit ForwardLit | 프로브 볼륨 조명 L1 / L2 |
+
+프리셋을 고른 뒤 개별 키워드를 바꾸면 프리셋 이름이 **Custom**으로 바뀝니다. **JSON 내보내기 / 가져오기**로 지금 조합을 파일로 주고받을 수 있습니다.
+
+## 개별 키워드
+
+[![개별 매크로 목록](/images/ide-help/ko/keywords.webp)](/images/ide-help/ko/keywords.webp)
+
+**개별 매크로** 탭에서는 키워드를 하나씩 켜고 끕니다. 행을 누르면 바뀌고, 설명은 행에 마우스를 올리면 보입니다. 위의 검색 칸은 목록을 스크롤해도 맨 위에 붙어 있습니다.
+
+| 섹션 | 담긴 것 |
+|---|---|
+| 현재 셰이더 컨텍스트 | 지금 파일을 분석하는 Pass가 `#pragma`로 선언한 키워드 전부. 아래 섹션에도 있는 키워드는 어느 섹션인지 함께 적습니다 |
+| URP Lighting | 주광·추가광, 그림자, forward·deferred, 데칼, cluster light loop |
+| GI / Probe / Screen | 라이트맵, 프로브 볼륨, 반사 프로브, 화면 공간 조명 |
+| Material / Surface | `_NORMALMAP`, `_EMISSION` 같은 Lit·ComplexLit·Terrain 머티리얼 기능 |
+| Engine / Platform | 인스턴싱, XR, 포그, LOD, 디버그 표시처럼 엔진과 파이프라인이 켜는 키워드 |
+| Unity 설정 / 기기 | 키워드가 아닌 Unity 설정·기기 define(색 공간, 노멀맵 인코딩, 셰이더 정밀도 등). 켜면 선언이 없어도 1로 정의됩니다 |
+| 포스트 프로세싱 | 포스트 프로세싱, 최종 블릿, HDR 출력, 업스케일 Pass의 키워드 |
+| 2D / Nature / 유틸리티 | 2D 라이트, SpeedTree, 디퍼드 라이팅, 복사·블릿 Pass 등의 키워드 |
+| 저장된 사용자 정의 | 목록에 없는 이름을 직접 추가합니다(**매크로 추가**). 브라우저에 저장됩니다 |
+
+> 한 키워드 그룹(`multi_compile _ A B C`)에서는 실제로 하나만 켜집니다. 같은 그룹의 키워드를 여러 개 켜면 Unity에서는 나올 수 없는 조합이 됩니다.
+
+## 되돌리기
+
+- 분석기의 **브리지 초기화**: 지금 파일의 Host·Pass 선택을 자동으로 되돌립니다.
+- 키워드와 프리셋까지 모두 처음으로: [표시 설정](?doc=display-settings)의 **설정 초기화**.

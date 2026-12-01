@@ -29,6 +29,7 @@ import {
 } from "../lib/ide-page-config";
 import {
   getViewerHelpCatalog,
+  getViewerHelpCatalogUrl,
 } from "../scripts/shader-viewer-v2/docs/help-docs";
 import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc-types";
 import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, toIdeFileRoutePath } from "../lib/ide-file-routes.mjs";
@@ -108,7 +109,9 @@ const rootDataset = buildIdeRootDataset(locale, workbenchPage, embedState);
 const effectiveInitialEditable = embedState.surface === "code"
   ? (workbenchPage === "edit" && embedState.mode === "editable")
   : initialEditable;
-const helpCatalog = await getViewerHelpCatalog(locale as ViewerHelpLocale);
+// Documents embeds every body; other pages only the index (bodies load on demand).
+const helpCatalog = await getViewerHelpCatalog(locale as ViewerHelpLocale, { content: workbenchPage === "docs" });
+const helpCatalogUrl = getViewerHelpCatalogUrl(locale as ViewerHelpLocale);
 const helpCatalogJson = serializeJsonForScript(helpCatalog);
 const canonicalPath = canonicalPathProp || getIdePageRoute(locale, workbenchPage);
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");
@@ -643,6 +646,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           data-viewer-version={viewerVersion}
           data-locale={rootDataset.locale}
           data-workbench-page={rootDataset.workbenchPage}
+          data-help-catalog-url={helpCatalogUrl}
           data-svv2-embed-surface={rootDataset.embedSurface}
           data-svv2-embed-mode={rootDataset.embedMode}
           data-route-ko-code={rootDataset.routeKoCode}

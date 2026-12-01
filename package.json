@@ -36,7 +36,8 @@
     "check:file-view": "node --max-old-space-size=8192 --import ./tools/_lib/ts-register.mjs tools/checks/check-file-view.mjs",
     "check:keywords": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-keyword-presets.mjs",
     "check:perf-core": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-perf-core.mjs",
-    "verify": "node tools/verify.mjs"
+    "verify": "node tools/verify.mjs",
+    "shots:help": "node tools/capture-help-screenshots.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.2",

@@ -442,9 +442,9 @@ export function createWorkbenchPagesActionsController(
     deps.triggerFileDownload(fileId.split("/").at(-1) || "shader.hlsl", content);
   }
 
-  function exportActiveHelpDoc(): void {
+  async function exportActiveHelpDoc(): Promise<void> {
     const active = deps.surface.resolveHelpDocById(state.activeHelpDocId);
-    if (!active) {
+    if (!active || !(await deps.surface.ensureHelpDocContent(active))) {
       deps.setStatus(state, deps.text(state, "status.export.doc.skipped"));
       return;
     }
@@ -634,7 +634,7 @@ export function createWorkbenchPagesActionsController(
         return;
       }
       if (deps.session.isDocsPageActive()) {
-        exportActiveHelpDoc();
+        void exportActiveHelpDoc();
         return;
       }
       exportCurrentFile();

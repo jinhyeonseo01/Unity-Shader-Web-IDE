@@ -1,0 +1,42 @@
+---
+title: Reading code and going to definitions
+summary: Hover, go to definition, outline, and link, embed and export
+section: reading
+order: 20
+updated: 2026-12-01
+aliases: [intellisense-basics]
+---
+
+Files on the Shaders page are read-only, but everything you need to read them works. Every symbol in the packages is indexed ahead of time, so definitions in other files and other packages are found right away.
+
+## Hover
+
+[![Signature and definition location on hover](/images/ide-help/en/editor-hover.webp)](/images/ide-help/en/editor-hover.webp)
+
+Hover a function, struct, macro or variable to see its signature (or the macro body), its kind, and the file and line where it is defined.
+
+## Go to definition
+
+- `F12`, `Ctrl(Cmd)`+click, `Ctrl(Cmd)+Enter`: go to the definition of the symbol at the cursor. A definition in another file opens in a new tab.
+- `Alt+←` / `Alt+→`: go back to where you were before the jump, and forward again. Same as the arrow buttons in the toolbar.
+
+> If the browser takes `F12` for its developer tools, use `Ctrl(Cmd)+Enter` or `Ctrl(Cmd)`+click.
+
+## Outline
+
+Open the panel with the outline button at the left of the toolbar. It lists the macros, structs and functions of the current file with their line numbers, and the box above filters them by name. Click an entry to jump to its line.
+
+## More editor features
+
+- `Ctrl(Cmd)+F` find, `Ctrl(Cmd)+G` go to line, `F1` command list.
+- `Ctrl(Cmd)+Space`: open the completion list (handy in Workspaces).
+- Zoom: `-` / `100%` / `+` at the bottom right, or `Ctrl(Cmd)`+wheel, `Ctrl(Cmd)+=`, `-`, `0`.
+- `#if` blocks that do not compile with the current keywords are faded. Choose the keywords in [Analyzer and keywords](?doc=analyzer-keywords).
+
+## Copy link, copy embed, export
+
+The three icons in the middle of the toolbar.
+
+- **Copy link**: copies an address with the current file and cursor line. Whoever opens it starts at the same place.
+- **Copy embed**: copies `<iframe>` code to put on another page. It shows only the code area, read-only. If you select several lines first, the embed shows just those lines and its height fits them.
+- **Export** (`Ctrl(Cmd)+Shift+S`): downloads the current file. In Workspaces it downloads the whole workspace as a ZIP, and in Documents the current document as `.md`.

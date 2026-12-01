@@ -866,6 +866,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 | 7 | R6 전처리(키워드) 우측 세로 패널 | R5 뒤. Phase 6 프로파일 UI 자리 | 큼 |
 | 8 | R8 Documents 탭 재디자인과 문서 재작성 | 사용자 요청(2026-11-27). 문서가 지금 화면(R4~R7, R6 패널)과 맞지 않다 | 큼 |
 | 9 | R9 지원 언어 10개로 확장과 i18n 검수 | 사용자 요청(2026-11-27). R8 문서를 다시 쓴 뒤에 번역한다 | 매우 큼 |
+| 10 | R10 의존성 업데이트(Astro 5→7 등) | 사용자 요청(2026-11-27). 메이저 업데이트가 여럿 밀렸다. R9 전에 해 두면 번역 작업을 새 버전 위에서 한다 | 큼 |
+| 11 | R11 전처리 프리셋 점검과 추가(Deferred+, 모바일, iOS 등) | 사용자 요청(2026-11-27). 프리셋 값이 실제 URP 설정과 맞는지 확인한 적이 없다 | 중간~큼 |
 | — | D1 브라우저 자동화 | 사람 결정 필요(Playwright 의존성) | — |
 | 보류 | 완전한 ShaderLab 파서(Properties, Tags, render state) | Phase 2에서 남긴 항목. 지금 기능(패스·키워드 분석)에는 필요 없다. 필요해지면 한다 | — |
 
@@ -1055,7 +1057,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - [x] 사용자 피드백 2(2026-11-27) — efe32caa: 오른쪽을 도구 막대로. 맨 오른쪽 세로 막대(2.5rem)에 도구 버튼(분석기 ScanSearch, 표시 설정 SlidersHorizontal)을 두고, 누르면 옆 보기에 그 도구가 열리고 다시 누르면 접힌다(localStorage `shader-viewer-v2.layout.toolPanel.v1`). 도구는 설정 대화상자의 한 부분이며 DOM째 오간다: 대화상자가 그 탭을 보이는 동안에는 대화상자에, 아니면 패널에 있다(패널에는 안내 문구). 대화상자는 분석기·일반 두 탭을 다시 갖고 기본 탭은 분석기. 패널은 도구 막대·탭 줄 높이부터 시작해 머리·버튼이 왼쪽 패널과 같은 선에 선다
   - [x] 이중 스크롤의 원인: 대화상자용 규칙이 패널로 옮긴 노드에 그대로 남았다. 분석기 본문(overflow auto) 안에 탭 패널(`.highlight-settings-panel` overflow auto, 내용이 4px 넘쳐 스크롤 막대가 생김)과 키워드 목록(`max-height` + overflow auto)이 각각 스크롤을 가져 세 겹이었다. 개별 매크로 탭을 열면 내용이 본문보다 길어져 바깥과 안쪽이 함께 보였다. 이제 패널은 본문 하나, 대화상자는 탭 패널 하나만 스크롤하고, 키워드 검색 칸은 스크롤 상단에 붙는다(sticky)
   - [x] 아이콘 버튼 정렬: 패널 접기·도구 막대·도구 버튼을 같은 정사각형(1.56rem)으로 맞추고, 접힌 패널 머리의 위 여백(0.34→0.45rem), 도구 막대 여백(0.42→0.45rem)·줄 높이(상태 문구 28.9px가 줄을 키웠다)·왼쪽 묶음의 아래 여백을 고쳐 윗줄 버튼이 모두 같은 y(49.7px)에 선다. 파일 페이지는 아래 Full source 띠의 1px 테두리 때문에 문서가 901px가 되어 페이지 스크롤 막대가 생기고, IDE가 100vw라 오른쪽 15px가 막대 밑에 가려졌다. 띠 높이에 테두리를 포함하고 IDE 폭을 100%로 바꿨다
-  - [x] 사용자 피드백 3(2026-11-27) — 이 커밋: 상단 Files 탭을 맨 오른쪽(Documents 뒤)으로. 파일 페이지에서 소스 패널이 닫혀 있으면 페이지 스크롤을 막아(`:has`) 소수점 반올림으로 생기던 스크롤 막대를 없앴다. 왼쪽 패널 접기 버튼은 화살표 대신 패널을 나타내는 아이콘(FolderTree, ListTree)이고 열린 상태는 눌린 모양(aria-expanded). 도구 막대는 자기 폭으로 맞춘다(container query: 600px 아래 상태 문구, 440px 아래 상세 설정 글자, 330px 아래 임베드 버튼을 숨김). 좁은 화면(≤980px, `ui/narrow-layout.ts`): 파일 패널은 접힌 채 시작하고 파일·심볼을 고르면 다시 접힌다. 두 패널이 접히면 버튼이 도구 막대 왼쪽 끝에 들어가 행을 차지하지 않는다. 도구 막대는 한 줄, 상세 설정은 아이콘, 오른쪽 도구 패널은 없고(내용은 상세 설정 창에), 미니맵을 끄고, 확대 버튼은 편집기 위에 떠 있다. 640px 이하는 상단 바도 한 줄이고 상태 문구와 임베드 버튼을 숨긴다. 375×812에서 코드 영역이 약 115~770px
+  - [x] 사용자 피드백 3(2026-11-27) — d980acaf: 상단 Files 탭을 맨 오른쪽(Documents 뒤)으로. 파일 페이지에서 소스 패널이 닫혀 있으면 페이지 스크롤을 막아(`:has`) 소수점 반올림으로 생기던 스크롤 막대를 없앴다. 왼쪽 패널 접기 버튼은 화살표 대신 패널을 나타내는 아이콘(FolderTree, ListTree)이고 열린 상태는 눌린 모양(aria-expanded). 도구 막대는 자기 폭으로 맞춘다(container query: 600px 아래 상태 문구, 440px 아래 상세 설정 글자, 330px 아래 임베드 버튼을 숨김). 좁은 화면(≤980px, `ui/narrow-layout.ts`): 파일 패널은 접힌 채 시작하고 파일·심볼을 고르면 다시 접힌다. 두 패널이 접히면 버튼이 도구 막대 왼쪽 끝에 들어가 행을 차지하지 않는다. 도구 막대는 한 줄, 상세 설정은 아이콘, 오른쪽 도구 패널은 없고(내용은 상세 설정 창에), 미니맵을 끄고, 확대 버튼은 편집기 위에 떠 있다. 640px 이하는 상단 바도 한 줄이고 상태 문구와 임베드 버튼을 숨긴다. 375×812에서 코드 영역이 약 115~770px
   - [ ] 2단계: 현재 파일 키워드를 그룹 단위로(그룹당 하나), 나머지 섹션 접기(`docs/plans/PREPROCESS_PANEL_UI_PLAN.md` §3.2)
   - [ ] 정리: 숨긴 의미 흐림 행, `manualExtraFileIds` 코드·저장 필드, 쓰지 않게 된 설정 탭 코드 삭제
 
@@ -1067,6 +1069,16 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   2. 화면 디자인: 왼쪽 목차·본문·오른쪽 섹션 목차, 코드·키보드 표기, 이미지 자리
   3. 파일 방식: 언어별 md 대신 문서 하나에 언어별 파일을 짝짓는 manifest(제목·순서·갱신일). 빠진 번역은 영어로 보이고 표시한다
   4. ko·en을 먼저 다시 쓰고, 다른 언어는 R9에서 옮긴다
+- 진행 (2026-11-27 시작, 2026-12-01 완료)
+  - [x] 파일 방식: `content/en/*.md`가 원본, 다른 언어 폴더는 같은 파일 이름의 번역. 번역이 없으면 영어 문서를 보이고 `fallbackLocale`로 표시(목록에 "EN" 태그, 본문 머리에 안내). frontmatter에 `updated`(갱신일)·`aliases`(옛 문서 id → 새 문서, 옛 `?doc=` 링크·저장된 세션용) 추가. 섹션은 start·reading·analysis·workspace·reference (`docs/help-doc-types.ts` `VIEWER_HELP_SECTION_IDS`, `content.config.ts`가 같은 목록을 쓴다)
+  - [x] 지연 로딩: Documents 페이지만 본문까지 넣은 카탈로그를 심고, 다른 IDE 페이지는 목록(제목·요약)만 심는다(전에는 모든 페이지에 약 100KB). 본문은 `/ide-help-docs/<locale>.json`(`src/pages/ide-help-docs/[locale].json.ts`)에서 처음 문서를 열 때 한 번 받는다(`routing-help-docs.ts` `createHelpDocContentLoader`, 루트 `data-help-catalog-url`). MD 내보내기도 같은 로더를 기다린다
+  - [x] 화면: 왼쪽 목록은 파일 트리처럼 한 줄 행(아이콘·제목, 요약은 툴팁, 섹션 머리는 작은 대문자). 본문은 가운데 47rem 열, 머리(섹션·갱신일, 제목, 요약, 번역 없음 안내), 본문, 이전·다음 링크. 오른쪽 "이 페이지" 목차(새 키 `docs.toc.title`, h2~h4만). 인라인 코드는 테두리 없는 옅은 바탕, kbd, 인용은 왼쪽 선 하나. 새 i18n 키 `docs.toc.title`·`docs.meta.updated`·`docs.fallback.notice`·`docs.pager.prev/next`·`docs.loading`·`docs.loadFailed`(4개 언어)
+  - [x] 스크린샷 도구: `pnpm shots:help` (`tools/capture-help-screenshots.mjs`, `tools/_lib/headless-chrome.mjs`). 설치된 Chrome/Edge를 DevTools 프로토콜로 직접 몰아 의존성 없이 찍는다. 장면마다 새 브라우저 문맥(빈 저장소), 결과는 `book/public/images/ide-help/<locale>/<name>.webp`. 장면: layout(번호 표시), files-filter, editor-hover, analyzer, keywords, inactive-code, display, index, graph(깊이 1), workspaces(예제 워크스페이스를 localStorage에 심음), mobile. ko는 찍었고 en은 아직
+  - [x] 문서와 마무리 — 이 커밋: 새 문서 10개(getting-started, files-and-search, editor-navigation, symbol-index, graph, analyzer-keywords, display-settings, workspaces, shortcuts, troubleshooting)를 ko·en으로 새로 썼다. 기능·단축키·UI 이름은 코드와 브라우저에서 확인한 것만 적었다(이 Monaco 빌드에 없는 Shift+F12, 숨긴 "Direct HLSL Link"는 적지 않는다). 옛 문서 id는 `aliases`로 새 문서에 이어진다(overview → getting-started, intellisense-* → editor-navigation·analyzer-keywords·display-settings, workspace-files → workspaces). 옛 ko·en·zh·ja 문서와 `book/public/images/ide-help/intellisense/`를 지웠다. zh·ja는 R9까지 영어 문서가 "EN" 태그와 안내로 보인다. ko·en 스크린샷 11장씩
+    - `index.md`는 glob loader가 폴더 id(`en`)로 바꿔 목록에서 빠지므로 Index 문서 파일은 `symbol-index.md`다
+    - 본문의 `?doc=<id>` 링크는 새로 고침 없이 문서를 바꾼다(수정 키·새 탭은 그대로). 목록 기호(`ul`·`ol`)는 전역 초기화를 덮어 다시 보인다. 오른쪽 목차는 문서 영역 폭 1000px부터(전에는 1200px, 1440px 화면에서 안 보였다). 휴대폰 스크린샷(`mobile.webp`)은 15rem 폭으로 줄인다
+    - 확인: 1440·1600 데스크톱, 375 모바일(가로 넘침 없음), ko·en·zh 경로, 옛 id 주소, 이전·다음, 목차, 이미지 확대. `check`(0 오류, 힌트 11 기준선), `check:runtime`, `check:ide-layout`, `check:keywords`, `check:seo-indexability` 통과
+    - 본문 지연 로딩은 안전망이다: 상단 메뉴 이동은 페이지 전체를 새로 열어 Documents 페이지는 늘 본문을 심은 채 열린다. 다른 페이지 HTML은 약 15KB(목록만), Documents는 약 90KB
 
 #### R9. 지원 언어 10개로 확장과 i18n 검수 (사용자 요청, 2026-11-27)
 - 목표 언어: 한국어, English, 简体中文, 繁體中文, 日本語, Русский, Français, Español, Português (Brasil), Deutsch
@@ -1077,6 +1089,36 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   3. 번역: 뷰어 507키 × 6개 언어와 zh·ja의 빠진 286키. 용어집(Pass, 키워드, 셰이더, 호스트 등)을 먼저 정해 일관되게
   4. 문서(R8)를 10개 언어로
   5. 검증: 언어마다 주요 화면을 브라우저로 열어 넘침·잘림을 확인한다
+
+#### R10. 의존성 업데이트 (사용자 요청, 2026-11-27 — 계획만, 아직 시작 전)
+- 지금(2026-11-27 `pnpm outdated`): Node 22.12(.nvmrc), Monaco 0.52.2(CDN, `src/scripts/shared/monaco/monaco-cdn.ts`)
+  - 메이저: astro 5.17.2→7.4.13, @astrojs/mdx 4.3.13→8.1.6, typescript 5.9.3→7.0.2, lucide 0.575→1.81, mermaid 11.12→12.3, katex 0.16→0.19, remark-directive 3→4, remark-directive-rehype 0.4→1.0, remark-github-admonitions-to-directives 1→2, @types/node 22→26
+  - 마이너·패치: @astrojs/sitemap 3.7.6, @astrojs/check 0.9.12, tailwindcss·@tailwindcss/vite 4.3.5, @tailwindcss/typography 0.5.20, astro-expressive-code 0.44.4, sanitize-html 2.18.2, @types/sanitize-html 2.16.2, fflate 0.8.3
+- 순서(단계마다 커밋 하나, 각 단계 뒤 `pnpm verify`·`check:cf-pages-limits`·브라우저 확인)
+  1. 마이너·패치 묶음. 위험이 작다
+  2. Astro 7(+ mdx 8, expressive-code): 6·7 이전 안내를 먼저 읽는다. 바뀔 곳: content collection(`src/content.config.ts` glob loader, `getCollection`), `import.meta.glob`로 md의 `compiledContent`·`rawContent`를 쓰는 곳(`docs/help-docs.ts`, 책 페이지), 정적 엔드포인트(`*.json.ts`), Node 엔진 요구(.nvmrc·engines·`ensure-supported-astro-runtime.mjs`). 결과 비교: 빌드한 페이지 수, sitemap, `check:seo-indexability`, 책 페이지 몇 개의 HTML 차이
+  3. markdown 플러그인(remark-directive 4, remark-directive-rehype 1, admonitions 2, katex 0.19, mermaid 12): 책 본문의 지시문·수식·다이어그램 렌더 결과를 전후 비교
+  4. lucide 1.x: 쓰는 아이콘(FolderTree, ListTree, ScanSearch, SlidersHorizontal, FileText 등)의 이름·가져오기 방식 변경 확인
+  5. Monaco 최신판(CDN 버전 상수): 호버·정의 이동·semantic token·미니맵·확대를 브라우저로 확인
+  6. TypeScript 7: `@astrojs/check`·`astro check`가 지원하는지 확인. 지원하지 않으면 5.x 최신에 머문다
+  7. @types/node는 실제 Node(.nvmrc)와 같은 메이저로 맞춘다(26으로 올리지 않는다)
+- 끝: `pnpm verify` 전 단계 통과, 배포본 크기·파일 수 한도 안
+
+#### R11. 전처리 매크로 프리셋 점검과 추가 (사용자 요청, 2026-11-27 — 계획만, 아직 시작 전)
+- 지금: `highlight-macro-controls.ts` `HIGHLIGHT_MACRO_PRESETS` 13개(None, Lit, ComplexLit, Terrain Lit, Lit+Lightmaps, Lit+Forward+, Lit+Deferred Decals, Lit+Reflection Probes, Lit+DOTS, Lit+Motion Vectors, Lit+Probe L1/L2). `check:keywords`는 대상 Pass가 키워드를 선언하는지, 키워드 그룹당 하나인지만 본다. URP가 실제로 그 설정에서 키워드를 켜는지는 확인하지 않았다
+- 1. 점검: 프리셋의 키워드마다 URP 런타임(C#, `Packages/com.unity.render-pipelines.universal/Runtime`: `ShaderKeywordStrings`, `ForwardLights`, `MainLightShadowCasterPass`, `AdditionalLightsShadowCasterPass`, `DeferredLights`, `UniversalRenderer` 등)에서 켜는 조건을 찾아 표로 남긴다(`docs/reviews/keyword-presets-<날짜>.md`: 프리셋, 키워드, 켜는 조건, 판정). 이미 의심스러운 것
+  - Lit+Reflection Probes의 `_REFLECTION_PROBE_ATLAS`: Forward+(cluster) 전용인지
+  - Lit+Forward+에 `_LIGHT_LAYERS`·`_LIGHT_COOKIES`·`_SCREEN_SPACE_OCCLUSION`를 함께 켜는 것이 "기본 Forward+"로 맞는지, 옵션 기능은 따로 떼야 하는지
+  - Lit 기본에 `INSTANCING_ON`(머티리얼 체크박스)과 추가광 그림자가 들어가는 것이 "기본"으로 맞는지
+  - Deferred Decals: 디퍼드에서 DBuffer와 `_DBUFFER_MRT3` 조합, `_GBUFFER_NORMALS_OCT`(Accurate G-buffer normals 옵션)
+- 2. 추가 후보(대상 Pass를 정하고 같은 방식으로 검사)
+  - Deferred(기본 GBuffer), Deferred+(Unity 6.1+, GBuffer + `_CLUSTER_LIGHT_LOOP`), Deferred + Native RenderPass(`_RENDER_PASS_ENABLED`, 타일 기반 모바일 GPU)
+  - 모바일 품질: 캐스케이드 없는 주광 그림자(`_MAIN_LIGHT_SHADOWS`), `_SHADOWS_SOFT_LOW`, 정점 추가광(`_ADDITIONAL_LIGHTS_VERTEX`) 또는 그림자 없는 픽셀 추가광, SSAO 없음. 기준은 URP 템플릿의 Mobile 품질 에셋 설정(출처를 확인해 적는다). Simple Lit 모바일 프리셋도 함께
+  - XR Single Pass Instanced(`STEREO_INSTANCING_ON` 등, 선언 여부 확인)
+  - Unlit·SimpleLit·BakedLit 기본 프리셋(주요 셰이더 중 프리셋이 없는 것)
+- 3. 결정 필요(사용자): iOS·Android 같은 플랫폼 설정은 키워드가 아니라 플랫폼 define(`SHADER_API_METAL`, `SHADER_API_VULKAN`, `SHADER_API_GLES3`, `SHADER_API_MOBILE`, `UNITY_REVERSED_Z`, `UNITY_UV_STARTS_AT_TOP` 등)이다. 지금은 키워드 목록에서 뺐다(`LEGACY_NON_KEYWORD_MACROS`). 제안: 프리셋과 따로 "플랫폼" 선택(D3D11/12, Vulkan, Metal(iOS·macOS), GLES3, WebGPU)을 두고 분석 코어 프로파일의 플랫폼 define으로 넘긴다. "iOS 모바일"은 플랫폼 Metal + 모바일 품질 프리셋의 조합으로 보인다
+- 4. 구현: 프리셋 정의, i18n 이름·설명(ko·en, 나머지는 R9), `check:keywords` 통과, 도움말 문서(analyzer-keywords)의 프리셋 표 갱신
+- 5. 확인: 각 프리셋을 LitForwardPass.hlsl·Lit.shader에서 골라 흐려지는 `#if` 구간이 설정과 맞는지 브라우저로 본다
 
 #### 사람 작업
 - `src/data/symbol-descriptions.json`에 핵심 심볼 설명 쓰기(1~3문장, 검수한 글만)
@@ -1099,7 +1141,8 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — ff52e71c: 사이트 아이콘을 사용자가 고른 C안(코드 괄호 안의 셀 셰이딩 구체, `book/public/favicon.svg`)으로
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
-  - 다음: R8(Documents 탭·문서) → R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. 주간 사용량 한도 때문에 2026-11-27에 멈췄다
+  - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 그 사이 틈에. R10(의존성)·R11(프리셋)은 계획만 있다. 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R4 1024px·모바일 폭, R1 배포본 응답 헤더(배포 뒤)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다

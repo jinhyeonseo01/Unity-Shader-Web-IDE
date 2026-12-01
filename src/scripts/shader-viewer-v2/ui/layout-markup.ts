@@ -264,11 +264,11 @@ export function renderViewerV2LayoutMarkup(
               <div class="shader-viewer-v2-docs-layout" data-svv2-docs-layout>
                 <article class="shader-viewer-v2-docs-content markdown-body" data-svv2-docs-content></article>
                 <aside class="shader-viewer-v2-docs-toc" data-svv2-docs-toc hidden>
-                  <p class="shader-viewer-v2-docs-toc-title">${text("layout.outline.title")}</p>
+                  <p class="shader-viewer-v2-docs-toc-title">${text("docs.toc.title")}</p>
                   <nav
                     class="shader-viewer-v2-docs-toc-list"
                     data-svv2-docs-toc-list
-                    aria-label="${text("layout.outline.title")}"
+                    aria-label="${text("docs.toc.title")}"
                   ></nav>
                 </aside>
               </div>

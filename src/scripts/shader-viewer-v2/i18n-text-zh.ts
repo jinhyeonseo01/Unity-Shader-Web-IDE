@@ -252,4 +252,12 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "index.item.symbolPage": "符号页面",
   "context.viewer.close-current-tab": "关闭当前标签页",
   "context.viewer.close-all-tabs": "关闭所有标签页",
+  "docs.empty.notFound": "未找到帮助文档。",
+  "docs.toc.title": "本页内容",
+  "docs.meta.updated": "更新于 {date}",
+  "docs.fallback.notice": "本页尚未翻译，暂以英文显示。",
+  "docs.pager.prev": "上一篇",
+  "docs.pager.next": "下一篇",
+  "docs.loading": "正在加载文档…",
+  "docs.loadFailed": "无法加载此文档。请检查网络后重新打开。",
 };

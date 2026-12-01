@@ -255,4 +255,12 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "index.item.symbolPage": "シンボルページ",
   "context.viewer.close-current-tab": "現在のタブを閉じる",
   "context.viewer.close-all-tabs": "すべてのタブを閉じる",
+  "docs.empty.notFound": "ヘルプドキュメントが見つかりません。",
+  "docs.toc.title": "このページ",
+  "docs.meta.updated": "{date} 更新",
+  "docs.fallback.notice": "このページはまだ翻訳されていないため、英語で表示しています。",
+  "docs.pager.prev": "前へ",
+  "docs.pager.next": "次へ",
+  "docs.loading": "ドキュメントを読み込み中…",
+  "docs.loadFailed": "ドキュメントを読み込めませんでした。接続を確認してもう一度開いてください。",
 };

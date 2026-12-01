@@ -30,6 +30,7 @@ import { traceRuntime } from "../runtime-trace";
 import type { ViewerHelpDoc } from "../docs/help-doc-types";
 import type { WorkbenchPagesSessionController } from "./workbench-pages-session";
 import { tryGetModelFileId } from "./model-registry";
+import { createHelpDocContentLoader } from "./routing-help-docs";
 
 type TextFn = (
   state: RuntimeState,
@@ -68,6 +69,8 @@ export type WorkbenchPagesSurfaceController = {
   syncToolbarTransferButtons: () => void;
   syncProjectSymbolUiState: () => void;
   resolveHelpDocById: (docId: string | null) => ViewerHelpDoc | null;
+  /** Loads the doc body when only the index was embedded; false on failure. */
+  ensureHelpDocContent: (doc: ViewerHelpDoc | null) => Promise<boolean>;
 };
 
 export function createWorkbenchPagesSurfaceController(
@@ -323,13 +326,34 @@ export function createWorkbenchPagesSurfaceController(
     }
   }
 
+  function resolveDocsLinkTarget(anchor: HTMLAnchorElement): ViewerHelpDoc | null {
+    if (anchor.target && anchor.target !== "_self") return null;
+    let url: URL;
+    try {
+      url = new URL(anchor.href, window.location.href);
+    } catch {
+      return null;
+    }
+    if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return null;
+    const docId = url.searchParams.get("doc");
+    return docId ? state.helpDocsById.get(docId) ?? null : null;
+  }
+
   function bindDocsImageLightbox(): void {
     state.layout.docsContentEl.addEventListener("click", (event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
       const anchor = target.closest<HTMLAnchorElement>("a[href]");
       if (!anchor || !state.layout.docsContentEl.contains(anchor)) return;
-      if (!isDocsImageHref(anchor.getAttribute("href"))) return;
+      if (!isDocsImageHref(anchor.getAttribute("href"))) {
+        // Links between docs (`?doc=<id>`) switch the article in place.
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const linkedDoc = resolveDocsLinkTarget(anchor);
+        if (!linkedDoc) return;
+        event.preventDefault();
+        selectHelpDoc(linkedDoc.docId);
+        return;
+      }
       const image = anchor.querySelector<HTMLImageElement>("img");
       if (!image) return;
       event.preventDefault();
@@ -353,34 +377,170 @@ export function createWorkbenchPagesSurfaceController(
     });
   }
 
+  // Pages other than Documents embed only the doc index; bodies are fetched
+  // once from the catalog JSON the first time a doc is shown (R8).
+  const loadHelpDocContent = createHelpDocContentLoader(
+    state.layout.shellEl.closest<HTMLElement>("[data-shader-viewer-v2-root]")?.dataset.helpCatalogUrl || "",
+    state.locale,
+    state.helpDocsById,
+  );
+  let renderedHelpDocId: string | null = null;
+
+  async function ensureHelpDocContent(doc: ViewerHelpDoc | null): Promise<boolean> {
+    if (!doc) return false;
+    if (doc.contentLoaded) return true;
+    return (await loadHelpDocContent()) && doc.contentLoaded;
+  }
+
+  function listHelpDocs(): Array<{ doc: ViewerHelpDoc; sectionLabel: string }> {
+    return state.helpCatalog.sections.flatMap((section) =>
+      section.docs.map((doc) => ({ doc, sectionLabel: section.label })));
+  }
+
+  function formatHelpDocDate(iso: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!match) return iso;
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    try {
+      return new Intl.DateTimeFormat(state.locale, { dateStyle: "medium" }).format(date);
+    } catch {
+      return iso;
+    }
+  }
+
+  function selectHelpDoc(docId: string): void {
+    state.activeHelpDocId = docId;
+    deps.session.persistSessionSnapshot(undefined, { resume: true });
+    renderFilesList(state.documentState.currentFileId);
+    renderActiveHelpDoc();
+  }
+
+  function buildHelpDocHeader(doc: ViewerHelpDoc, sectionLabel: string): HTMLElement {
+    const header = document.createElement("header");
+    header.className = "shader-viewer-v2-docs-header";
+    const eyebrow = document.createElement("p");
+    eyebrow.className = "shader-viewer-v2-docs-eyebrow";
+    const section = document.createElement("span");
+    section.textContent = sectionLabel;
+    eyebrow.append(section);
+    if (doc.updated) {
+      const updated = document.createElement("time");
+      updated.dateTime = doc.updated;
+      updated.textContent = deps.text(state, "docs.meta.updated", { date: formatHelpDocDate(doc.updated) });
+      eyebrow.append(updated);
+    }
+    const title = document.createElement("h1");
+    title.className = "shader-viewer-v2-docs-title";
+    title.textContent = doc.title;
+    header.append(eyebrow, title);
+    if (doc.summary) {
+      const lead = document.createElement("p");
+      lead.className = "shader-viewer-v2-docs-lead";
+      lead.textContent = doc.summary;
+      header.append(lead);
+    }
+    if (doc.fallbackLocale) {
+      const note = document.createElement("p");
+      note.className = "shader-viewer-v2-docs-fallback";
+      note.textContent = deps.text(state, "docs.fallback.notice");
+      header.append(note);
+    }
+    return header;
+  }
+
+  function buildHelpDocPager(index: number, docs: Array<{ doc: ViewerHelpDoc; sectionLabel: string }>): HTMLElement | null {
+    const prev = docs[index - 1]?.doc;
+    const next = docs[index + 1]?.doc;
+    if (!prev && !next) return null;
+    const nav = document.createElement("nav");
+    nav.className = "shader-viewer-v2-docs-pager";
+    const link = (doc: ViewerHelpDoc | undefined, kind: "prev" | "next"): HTMLElement => {
+      if (!doc) {
+        const spacer = document.createElement("span");
+        spacer.setAttribute("aria-hidden", "true");
+        return spacer;
+      }
+      const anchor = document.createElement("a");
+      anchor.className = `shader-viewer-v2-docs-pager-link is-${kind}`;
+      const url = new URL(window.location.href);
+      url.searchParams.set("doc", doc.docId);
+      anchor.href = url.toString();
+      const label = document.createElement("span");
+      label.className = "shader-viewer-v2-docs-pager-label";
+      label.textContent = deps.text(state, kind === "prev" ? "docs.pager.prev" : "docs.pager.next");
+      const title = document.createElement("span");
+      title.className = "shader-viewer-v2-docs-pager-title";
+      title.textContent = doc.title;
+      anchor.append(label, title);
+      anchor.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        selectHelpDoc(doc.docId);
+      });
+      return anchor;
+    };
+    nav.append(link(prev, "prev"), link(next, "next"));
+    return nav;
+  }
+
+  function renderHelpDocMessage(key: "docs.empty.notFound" | "docs.loading" | "docs.loadFailed"): void {
+    closeDocsImageLightbox();
+    const message = document.createElement("p");
+    message.className = "shader-viewer-v2-docs-message";
+    message.textContent = deps.text(state, key);
+    state.layout.docsContentEl.replaceChildren(message);
+    resetDocsTocState(state);
+    hideDocsToc(state);
+  }
+
   function renderActiveHelpDoc(): void {
-    const active = resolveHelpDocById(state.activeHelpDocId)
-      || state.helpCatalog.sections.flatMap((section) => section.docs)[0]
-      || null;
+    const docs = listHelpDocs();
+    const active = resolveHelpDocById(state.activeHelpDocId) || docs[0]?.doc || null;
     if (!active) {
-      closeDocsImageLightbox();
-      state.layout.docsContentEl.innerHTML = `<p>${deps.text(state, "docs.empty.notFound")}</p>`;
-      resetDocsTocState(state);
-      hideDocsToc(state);
+      renderHelpDocMessage("docs.empty.notFound");
       return;
     }
     state.activeHelpDocId = active.docId;
+    if (deps.session.isDocsPageActive()) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("doc") !== active.docId) {
+        url.searchParams.set("doc", active.docId);
+        window.history.replaceState(window.history.state, "", url.toString());
+      }
+    }
+    if (!active.contentLoaded) {
+      renderedHelpDocId = null;
+      renderHelpDocMessage("docs.loading");
+      void ensureHelpDocContent(active).then((ok) => {
+        if (state.activeHelpDocId !== active.docId) return;
+        if (ok) renderActiveHelpDoc();
+        else renderHelpDocMessage("docs.loadFailed");
+      });
+      return;
+    }
+
+    const index = docs.findIndex((entry) => entry.doc === active);
+    const body = document.createElement("div");
+    body.className = "shader-viewer-v2-docs-body";
+    body.setAttribute("data-svv2-docs-body", "");
     const html = String(active.html || "").trim();
     if (html) {
-      state.layout.docsContentEl.innerHTML = html;
+      body.innerHTML = html;
     } else {
-      state.layout.docsContentEl.innerHTML = "";
       const fallback = document.createElement("pre");
       fallback.textContent = active.markdown;
-      state.layout.docsContentEl.append(fallback);
+      body.append(fallback);
     }
+    const parts: HTMLElement[] = [buildHelpDocHeader(active, docs[index]?.sectionLabel || ""), body];
+    const pager = buildHelpDocPager(index, docs);
+    if (pager) parts.push(pager);
+    state.layout.docsContentEl.replaceChildren(...parts);
     closeDocsImageLightbox();
     decorateDocsMedia();
     renderDocsToc(state);
-    if (deps.session.isDocsPageActive()) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("doc", active.docId);
-      window.history.replaceState(window.history.state, "", url.toString());
+    if (renderedHelpDocId !== active.docId) {
+      renderedHelpDocId = active.docId;
+      state.layout.docsPageEl.scrollTop = 0;
     }
   }
 
@@ -764,12 +924,7 @@ export function createWorkbenchPagesSurfaceController(
         activeDocId: state.activeHelpDocId,
         listEl: state.layout.filesListEl,
         emptyEl: state.layout.filesEmptyEl,
-        onSelect: (docId) => {
-          state.activeHelpDocId = docId;
-          deps.session.persistSessionSnapshot(undefined, { resume: true });
-          renderFilesList(state.documentState.currentFileId);
-          renderActiveHelpDoc();
-        },
+        onSelect: (docId) => selectHelpDoc(docId),
       });
       deps.workspace.updateWorkspaceSelectionBadge();
       return;
@@ -963,5 +1118,6 @@ export function createWorkbenchPagesSurfaceController(
     syncToolbarTransferButtons: applyFilesPanelModeState,
     syncProjectSymbolUiState,
     resolveHelpDocById,
+    ensureHelpDocContent,
   };
 }
