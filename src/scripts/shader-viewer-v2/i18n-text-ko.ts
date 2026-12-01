@@ -173,7 +173,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "일반적인 엔진/플랫폼 baseline까지 포함해 외부 매크로를 전혀 주입하지 않습니다.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
   "layout.highlightSettings.presets.lit-default.description":
-    "Lit ForwardLit Pass 기준. cascade 소프트 주광 그림자, 픽셀 추가광과 그림자, GPU 인스턴싱, 노멀·메탈릭·오클루전·이미션 맵을 켭니다.",
+    "URP 3D 템플릿(PC_RPAsset) 기준 Lit ForwardLit Pass. Forward+, 캐스케이드 4개 소프트 그림자, 추가광 그림자, SSAO, 반사 프로브(블렌딩·박스·아틀라스)에 GPU 인스턴싱과 노멀·메탈릭·오클루전·이미션 맵을 켭니다.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
   "layout.highlightSettings.presets.complexlit-default.description":
     "ComplexLit ForwardLit Pass 기준. Lit 기본에 clear coat(`_CLEARCOAT`)를 더합니다.",
@@ -182,16 +182,16 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "TerrainLit ForwardLit Pass 기준. 기본 조명에 lightmap, 노멀·마스크 맵, 높이 블렌드, 픽셀 단위 terrain 노멀을 켭니다.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
   "layout.highlightSettings.presets.lit-lightmapped.description":
-    "Lit 기본에 baked lighting(Shadowmask 모드)을 더합니다: lightmap, directional lightmap, shadow mixing, shadowmask.",
+    "Lit 기본에 베이크 조명을 더합니다: 라이트맵, directional 라이트맵, Shadowmask 모드의 Mixed 광원(shadow mixing, shadowmask).",
   "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
   "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Forward+ 렌더링. 추가광 키워드 대신 cluster light loop를 쓰고 light layers, cookies, SSAO를 켭니다.",
+    "Lit 기본(Forward+)에 쿠키가 달린 광원이 있는 장면입니다. 라이트 레이어, 쿠키, SSAO, 반사 프로브 아틀라스가 켜집니다.",
   "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + Deferred Decals",
   "layout.highlightSettings.presets.lit-deferred-decals.description":
-    "Lit GBuffer Pass(디퍼드) 기준. 주광 그림자, 머티리얼 맵, octahedron 노멀, DBuffer 데칼(MRT3), rendering layers를 켭니다.",
+    "Lit GBuffer Pass(디퍼드) 기준. Accurate G-buffer normals, Automatic 데칼(DBuffer MRT3), 데칼 렌더링 레이어를 켭니다. 디퍼드는 _RENDER_PASS_ENABLED도 켭니다.",
   "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + Reflection Probes",
   "layout.highlightSettings.presets.lit-reflection-probes.description":
-    "Lit baseline에 reflection probe blending, box projection, probe rotation 키워드를 더합니다.",
+    "Lit 기본(Forward+)에 반사 프로브 회전을 더합니다. 아틀라스는 Forward+·Deferred+에서만 켜집니다.",
   "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS Instancing",
   "layout.highlightSettings.presets.lit-dots-instanced.description":
     "Entities Graphics(BatchRendererGroup)용. GPU 인스턴싱 대신 DOTS 인스턴싱을 켭니다.",
@@ -200,10 +200,18 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
     "Lit MotionVectors Pass 기준. GPU 인스턴싱, LOD cross-fade, precomputed velocity를 켭니다.",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
-    "Lit baseline에 probe volume L1 조명을 더합니다.",
+    "Lit 기본에 Adaptive Probe Volumes(L1)를 더합니다.",
   "layout.highlightSettings.presets.lit-probe-volumes-l2.label": "Lit + Probe L2",
   "layout.highlightSettings.presets.lit-probe-volumes-l2.description":
-    "Lit baseline에 probe volume L2 조명을 더합니다.",
+    "Lit 기본에 Adaptive Probe Volumes(L2)를 더합니다.",
+  "layout.highlightSettings.presets.lit-deferred.label": "Lit + Deferred",
+  "layout.highlightSettings.presets.lit-deferred.description": "Lit GBuffer Pass, Deferred 렌더링 경로(데칼 없음).",
+  "layout.highlightSettings.presets.lit-deferred-plus.label": "Lit + Deferred+",
+  "layout.highlightSettings.presets.lit-deferred-plus.description": "Lit GBuffer Pass, Deferred+ 렌더링 경로(G-버퍼 + 클러스터 라이트 루프).",
+  "layout.highlightSettings.presets.lit-mobile.label": "Lit (Mobile)",
+  "layout.highlightSettings.presets.lit-mobile.description": "URP 템플릿 Mobile_RPAsset 기준: Forward, 캐스케이드 1개, 소프트·추가광 그림자 없음. 렌더링 환경 탭에서 모바일 플랫폼도 고르세요.",
+  "layout.highlightSettings.presets.lit-xr-single-pass.label": "Lit + XR Single Pass",
+  "layout.highlightSettings.presets.lit-xr-single-pass.description": "Lit 기본에 XR Single Pass Instanced(STEREO_INSTANCING_ON)를 더합니다.",
   "layout.highlightSettings.presets.custom.label": "Custom",
   "layout.highlightSettings.presets.custom.description":
     "현재 활성 매크로 조합이 내장 프리셋과 정확히 일치하지 않습니다.",

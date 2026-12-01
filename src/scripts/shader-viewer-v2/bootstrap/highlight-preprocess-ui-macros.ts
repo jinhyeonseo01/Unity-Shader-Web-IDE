@@ -27,6 +27,10 @@ const HIGHLIGHT_PRESET_LABEL_KEY_BY_ID: Record<HighlightMacroPresetId, Parameter
   "lit-motion-vectors": "layout.highlightSettings.presets.lit-motion-vectors.label",
   "lit-probe-volumes-l1": "layout.highlightSettings.presets.lit-probe-volumes-l1.label",
   "lit-probe-volumes-l2": "layout.highlightSettings.presets.lit-probe-volumes-l2.label",
+  "lit-deferred": "layout.highlightSettings.presets.lit-deferred.label",
+  "lit-deferred-plus": "layout.highlightSettings.presets.lit-deferred-plus.label",
+  "lit-mobile": "layout.highlightSettings.presets.lit-mobile.label",
+  "lit-xr-single-pass": "layout.highlightSettings.presets.lit-xr-single-pass.label",
   custom: "layout.highlightSettings.presets.custom.label",
 };
 

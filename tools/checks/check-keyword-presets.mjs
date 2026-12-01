@@ -97,10 +97,15 @@ for (const preset of controls.HIGHLIGHT_MACRO_PRESETS) {
     continue;
   }
   for (const name of preset.macroNames) {
+    // Implicit keywords (XR stereo) are declared by Unity on every pass.
+    if (UNITY_IMPLICIT_KEYWORDS.includes(name)) continue;
     if (!pass.groups.some((g) => g.options.includes(name))) failures.push(`preset ${preset.presetId}: ${name} is not declared by ${preset.target.pass}`);
   }
+  // The effective set adds the preset's rendering environment (R11); its
+  // keywords may be undeclared by the pass (ignored there) but not conflict.
+  const effective = controls.resolveHighlightPresetMacros(preset.presetId);
   for (const group of pass.groups) {
-    const chosen = [...new Set(preset.macroNames.filter((name) => group.options.includes(name)))];
+    const chosen = [...new Set(effective.filter((name) => group.options.includes(name)))];
     if (chosen.length > 1) failures.push(`preset ${preset.presetId}: one group, several options: ${chosen.join(" + ")} (${group.directive})`);
   }
 }

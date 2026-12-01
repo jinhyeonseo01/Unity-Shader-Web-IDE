@@ -26,7 +26,7 @@ export function isEffectiveInactiveBranchRangeDimmingEnabled(state: RuntimeState
 }
 
 export function syncHighlightMacroPresetId(state: RuntimeState): HighlightMacroPresetId {
-  const presetId = detectHighlightMacroPresetId(state.highlightEnabledMacros);
+  const presetId = detectHighlightMacroPresetId(state.highlightEnabledMacros, state.renderingEnvironment.platform);
   state.highlightMacroPresetId = presetId;
   return presetId;
 }

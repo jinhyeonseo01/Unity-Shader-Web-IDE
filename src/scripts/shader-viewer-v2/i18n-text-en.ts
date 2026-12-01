@@ -171,7 +171,7 @@ export const EN_TEXT = {
     "Inject no external macros at all, including the normal engine/platform baseline.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
   "layout.highlightSettings.presets.lit-default.description":
-    "For the Lit ForwardLit pass: cascaded soft main-light shadows, per-pixel additional lights and shadows, GPU instancing, normal, metallic, occlusion and emission maps.",
+    "Lit ForwardLit pass with the URP 3D template (PC_RPAsset): Forward+, 4-cascade soft shadows, additional light shadows, SSAO, reflection probes (blending, box, atlas), GPU instancing and normal, metallic, occlusion and emission maps.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
   "layout.highlightSettings.presets.complexlit-default.description":
     "For the ComplexLit ForwardLit pass: the Lit default plus clear coat (`_CLEARCOAT`).",
@@ -180,16 +180,16 @@ export const EN_TEXT = {
     "For the TerrainLit ForwardLit pass: default lighting plus lightmaps, normal and mask maps, height blend, and per-pixel terrain normals.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
   "layout.highlightSettings.presets.lit-lightmapped.description":
-    "The Lit default plus baked lighting in Shadowmask mode: lightmap, directional lightmap, shadow mixing, shadowmask.",
+    "Lit default plus baked lighting: lightmaps, directional lightmaps and a Shadowmask mixed light (shadow mixing, shadowmask).",
   "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
   "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Forward+ rendering: the cluster light loop instead of the additional-lights keyword, plus light layers, cookies and SSAO.",
+    "Lit default (Forward+) in a scene with a cookie light: light layers, cookies, SSAO and the reflection probe atlas.",
   "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + Deferred Decals",
   "layout.highlightSettings.presets.lit-deferred-decals.description":
-    "For the Lit GBuffer pass (deferred): main-light shadows, material maps, octahedron normals, DBuffer decals (MRT3), rendering layers.",
+    "Lit GBuffer pass (deferred): accurate G-buffer normals, Automatic decals (DBuffer MRT3) and decal rendering layers. Deferred also enables _RENDER_PASS_ENABLED.",
   "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + Reflection Probes",
   "layout.highlightSettings.presets.lit-reflection-probes.description":
-    "Lit baseline with reflection-probe blending, box projection, and probe rotation keywords.",
+    "Lit default (Forward+) plus reflection probe rotation. The atlas only exists with Forward+ and Deferred+.",
   "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS Instancing",
   "layout.highlightSettings.presets.lit-dots-instanced.description":
     "For Entities Graphics (BatchRendererGroup): DOTS instancing instead of GPU instancing.",
@@ -198,10 +198,18 @@ export const EN_TEXT = {
     "For the Lit MotionVectors pass: GPU instancing, LOD cross-fade, precomputed velocity.",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
   "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
-    "Lit baseline with probe-volume lighting at L1.",
+    "Lit default plus Adaptive Probe Volumes (L1).",
   "layout.highlightSettings.presets.lit-probe-volumes-l2.label": "Lit + Probe L2",
   "layout.highlightSettings.presets.lit-probe-volumes-l2.description":
-    "Lit baseline with probe-volume lighting at L2.",
+    "Lit default plus Adaptive Probe Volumes (L2).",
+  "layout.highlightSettings.presets.lit-deferred.label": "Lit + Deferred",
+  "layout.highlightSettings.presets.lit-deferred.description": "Lit GBuffer pass with the Deferred rendering path (no decals).",
+  "layout.highlightSettings.presets.lit-deferred-plus.label": "Lit + Deferred+",
+  "layout.highlightSettings.presets.lit-deferred-plus.description": "Lit GBuffer pass with the Deferred+ rendering path (G-buffer + cluster light loop).",
+  "layout.highlightSettings.presets.lit-mobile.label": "Lit (Mobile)",
+  "layout.highlightSettings.presets.lit-mobile.description": "URP template Mobile_RPAsset: Forward, one cascade, no soft or additional light shadows. Also pick a mobile platform in the Rendering Environment tab.",
+  "layout.highlightSettings.presets.lit-xr-single-pass.label": "Lit + XR Single Pass",
+  "layout.highlightSettings.presets.lit-xr-single-pass.description": "Lit default plus XR Single Pass Instanced (STEREO_INSTANCING_ON).",
   "layout.highlightSettings.presets.custom.label": "Custom",
   "layout.highlightSettings.presets.custom.description":
     "The current enabled macro set no longer exactly matches a built-in preset.",

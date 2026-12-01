@@ -105,3 +105,14 @@ test("the analyzer reads platform tokens", async () => {
   assert.equal(await inactive([]), 1);
   assert.equal(await inactive(["@platform:vulkan-android"]), 0);
 });
+
+test("presets follow the review verdicts (R11 step 3)", async () => {
+  const { resolveHighlightPresetMacros, detectHighlightMacroPresetId } = await import("../../src/scripts/shader-viewer-v2/highlight-macro-controls");
+  const probes = resolveHighlightPresetMacros("lit-reflection-probes");
+  assert.ok(probes.includes("_REFLECTION_PROBE_ATLAS") && probes.includes("_CLUSTER_LIGHT_LOOP") && !probes.includes("_ADDITIONAL_LIGHTS"));
+  assert.ok(resolveHighlightPresetMacros("lit-deferred-decals").includes("_RENDER_PASS_ENABLED"));
+  assert.ok(resolveHighlightPresetMacros("lit-forwardplus").includes("_REFLECTION_PROBE_BLENDING"));
+  assert.deepEqual(resolveHighlightPresetMacros("baseline-none"), []);
+  assert.ok(resolveHighlightPresetMacros("lit-mobile", "vulkan-android").includes("EVALUATE_SH_VERTEX"));
+  assert.equal(detectHighlightMacroPresetId(resolveHighlightPresetMacros("lit-default")), "lit-default");
+});

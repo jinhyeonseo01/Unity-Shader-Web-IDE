@@ -1211,11 +1211,17 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
        - 패스 종류는 Pass 이름에서 정한다(`unityPassKindOf`: Forward*·GBuffer*·DepthNormals*, 단독 파일은 forward)
        - `highlightEnabledMacros`는 UI가 읽는 실효 집합(forward 패스)이다. 개별 탭에서 환경 키워드를 바꾸면 덮어쓰기로 기록한다(`overridesFromEnabled`)
        - 지금까지 플랫폼은 분석기 기본값(d3d11)뿐이었다. 이제 환경의 플랫폼이 분석에 들어간다
-    3. [x] 2단계 화면 — 이 커밋
+    3. [x] 2단계 화면 — b5717d0f
        - 매크로 탭에 "렌더링 환경"(프리셋과 개별 매크로 사이). 맨 위 플랫폼(추론한 플랫폼은 "추론" 표시)·품질 프리셋(PC·Mobile, 값을 바꾸면 사용자 지정), 접는 섹션 Rendering·Lighting·Shadows·Renderer Features·Other·Player · Graphics·장면 가정, 맨 아래 이 환경이 켜는 키워드(Forward 패스)와 덮어쓰기(지우기 버튼)
        - 설정 이름은 Unity 인스펙터 이름(영어) 그대로, 장면 가정과 화면 글은 4개 언어(zh·ja는 R9 검수)
        - 선택 행은 공용 컴포넌트로 뺐다(`highlight-selector-row.ts`). 키워드 그룹과 환경 설정이 같이 쓴다
-    4. 3·4단계: `HIGHLIGHT_MACRO_PRESETS`의 장면 키워드를 렌더링 환경 값으로 옮긴다(머티리얼·오브젝트 키워드만 남김). 판정대로 고친다. Deferred·Deferred+·Mobile·XR 조합 추가
+    4. [x] 3·4단계 — 이 커밋
+       - 프리셋 = 머티리얼·오브젝트 키워드(`macroNames`) + 렌더링 환경(`environment`: 품질 프리셋 + 다른 값). 프리셋을 고르면 환경도 바뀐다(플랫폼과 엔진 설정은 그대로, 덮어쓰기는 지운다)
+       - 판정대로 고침: `lit-default`는 PC 템플릿(Forward+), `lit-reflection-probes`는 Forward+ + 회전(아틀라스가 실제로 켜지는 경로), `lit-deferred-decals`는 Deferred + Accurate normals + Automatic 데칼(D3D11에서 DBuffer MRT3) + 데칼 레이어(`_RENDER_PASS_ENABLED`가 따라온다), `lit-forwardplus`는 PC 템플릿 + 쿠키 광원(반사 프로브 키워드가 따라온다), `lit-lightmapped`는 Shadowmask Mixed 광원(장면 가정)
+       - 추가: `lit-deferred`, `lit-deferred-plus`, `lit-mobile`(Mobile_RPAsset), `lit-xr-single-pass`(`STEREO_INSTANCING_ON`). Unlit·SimpleLit·BakedLit 기본은 넣지 않았다(조명 키워드가 거의 없어 Lit 프리셋과 차이가 머티리얼 키워드뿐)
+       - 프리셋 판별은 현재 플랫폼 기준이다(`detectHighlightMacroPresetId(values, platform)`)
+       - `check:keywords`: 머티리얼 키워드는 대상 Pass가 선언해야 하고(묵시적 XR 키워드 제외), 환경 키워드까지 합친 집합은 그룹당 하나여야 한다
+       - zh·ja 프리셋 이름·설명은 원래대로 영어 대체(R9)
     5. i18n(ko·en)·도움말 갱신, 전체 검사
     6. 6단계: LitForwardPass.hlsl·Lit.shader에서 흐려지는 `#if` 구간을 0단계 oracle과 대조
 - 6. 확인: 플랫폼·프리셋·설정을 바꿔 LitForwardPass.hlsl·Lit.shader에서 흐려지는 `#if` 구간이 Unity 실측(0의 oracle)과 맞는지 본다

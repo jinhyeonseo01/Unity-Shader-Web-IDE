@@ -1,4 +1,4 @@
-import { createDefaultRenderingEnvironment, enabledMacrosWithEnvironment, type RenderingEnvironmentState } from "./rendering-environment-state";
+import { createDefaultRenderingEnvironment, enabledMacrosWithEnvironment, presetRenderingEnvironment, type RenderingEnvironmentState } from "./rendering-environment-state";
 import { toggleKeyword } from "../../../analysis-core/profile/keyword-selection";
 import { indexKeywordCatalog } from "./index-v5-bridge";
 import {
@@ -103,7 +103,9 @@ export function createHighlightPreprocessController(
     presetId: Exclude<HighlightMacroPresetId, "custom">,
   ): Promise<void> {
     try {
-      await analysis.commitHighlightMacroSelection(resolveHighlightPresetMacros(presetId), {
+      const environment = presetRenderingEnvironment(state.renderingEnvironment, presetId);
+      await analysis.commitHighlightMacroSelection(enabledMacrosWithEnvironment(resolveHighlightPresetMacros(presetId), environment), {
+        environment,
         statusText: deps.text(state, "status.highlightSettings.macros.presetApplied", {
           preset: getHighlightPresetLabel(state, deps.text, presetId),
         }),
@@ -327,7 +329,7 @@ export function createHighlightPreprocessController(
         persist: true,
         announce: false,
       });
-      const environment = createDefaultRenderingEnvironment();
+      const environment = presetRenderingEnvironment(createDefaultRenderingEnvironment(), DEFAULT_HIGHLIGHT_MACRO_PRESET_ID);
       await analysis.commitHighlightMacroSelection(
         enabledMacrosWithEnvironment(resolveHighlightPresetMacros(DEFAULT_HIGHLIGHT_MACRO_PRESET_ID), environment),
         { nextSavedCustomMacros: [], statusText: null, environment },

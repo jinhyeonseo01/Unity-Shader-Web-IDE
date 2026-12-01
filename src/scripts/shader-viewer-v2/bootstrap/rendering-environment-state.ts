@@ -13,6 +13,7 @@ import {
   type UnityPassKind,
   type UnitySettings,
 } from "../../../analysis-core/unit/unity-pass-unit";
+import { getHighlightPresetDescriptor, presetEnvironment, type HighlightMacroPresetId } from "../highlight-macro-controls";
 import {
   DEFAULT_SCENE_ASSUMPTIONS,
   MOBILE_TEMPLATE_SETTINGS,
@@ -159,4 +160,11 @@ export function profileKeywordTokens(enabled: Iterable<string>, environment: Ren
     if (value !== UNITY_SETTING_DEFAULTS[name]) out.add(settingToken(name, value));
   }
   return [...out].sort();
+}
+
+/** The environment a keyword preset sets: its settings and scene; platform and engine settings are kept, overrides cleared. */
+export function presetRenderingEnvironment(current: RenderingEnvironmentState, presetId: HighlightMacroPresetId): RenderingEnvironmentState {
+  const descriptor = getHighlightPresetDescriptor(presetId);
+  if (!descriptor) return { ...current, overrides: {} };
+  return { ...current, ...presetEnvironment(descriptor), overrides: {} };
 }
