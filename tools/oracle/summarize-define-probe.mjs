@@ -45,13 +45,16 @@ const INSTANCING_OPTION_PASSES = {
   "procedural:ProbeSetup": "InstOptProcedural",
 };
 
-// Platforms no probe could compile for: no player module (tvOS, visionOS, UWP,
-// Embedded Linux, QNX) or a compiler that needs a console license. Each is
+// Platforms no probe could compile for: no player module (Embedded Linux, QNX;
+// tvOS, visionOS and UWP when their modules are missing) or a compiler that
+// needs a console license. An entry whose platform was measured is skipped. Each is
 // built from the measured platform with the closest compiler:
-//   - BuiltinShaderDefine names (SHADER_API_DESKTOP/MOBILE, tier and setting
-//     defines, wave sizes ...) are the editor's own set for that target:
+//   - BuiltinShaderDefine names (SHADER_API_DESKTOP/MOBILE, tier defines, wave
+//     sizes ...) are the editor's own set for that target:
 //     GetShaderPlatformKeywordsForBuildTarget answers without the module
-//     (DefineProbeExtra.cs). These are measured, not guessed.
+//     (DefineProbeExtra.cs). These are measured, not guessed. Setting defines
+//     in that set are the project's stored values and are not used
+//   - lightmap and normal map encodings follow the mobile or desktop pattern
 //   - identity names (SHADER_API_* / UNITY_PLATFORM_*) follow the evidence given
 //   - stage, target and pragma tables are the template's (inferred)
 // `template` also supplies values ("" for UNITY_INSTANCED_* ...).
@@ -75,7 +78,7 @@ export const INFERRED_PLATFORMS = {
   "d3d11-uwp": {
     template: "d3d11",
     identity: ["SHADER_API_D3D11", "SHADER_API_DX11", "UNITY_PLATFORM_UWP"],
-    evidence: ["Unity manual: UNITY_PLATFORM_UWP", "same D3D compiler as d3d11; whether UNITY_PLATFORM_WINDOWS is also defined is unknown (not added)"],
+    evidence: ["Unity manual: UNITY_PLATFORM_UWP", "same D3D compiler as d3d11", "measured 2026-12-01 with the module: UNITY_PLATFORM_WINDOWS is not defined"],
   },
   "d3d12-uwp": {
     template: "d3d12",
@@ -344,6 +347,7 @@ function main() {
   const editor = extra?.platformKeywords ?? {};
   const identityName = (n) => /^SHADER_API_|^UNITY_PLATFORM_/.test(n);
   for (const [id, spec] of Object.entries(INFERRED_PLATFORMS)) {
+    if (platforms[id]) continue; // measured: its module is installed
     const template = platforms[spec.template];
     const editorSet = editor[spec.editorTarget ?? id];
     const templateEditor = editor[spec.template];
@@ -359,13 +363,16 @@ function main() {
     const constants = new Set(template.builtinConstants);
     for (const n of tEditor) if (builtinEnum.has(n) && !ownEditor.has(n)) constants.add(n);
     for (const n of ownEditor) if (!SETTING_NAMES.has(n)) constants.delete(n);
+    // Encoding settings follow the mobile (vulkan-android) or desktop (d3d11)
+    // pattern. The editor set's lightmap name is the encoding stored for that
+    // build target in this project, not a platform constant: tvOS, visionOS and
+    // UWP answered DLDR / FULL_HDR before their modules were installed and RGBM
+    // once DefineProbe.Run had stored Normal for them (2026-12-01 re-measure).
+    // Every measured platform but the web ones follows the pattern.
+    const pattern = platforms[ownEditor.has("UNITY_NO_DXT5nm") ? "vulkan-android" : "d3d11"];
     const settings = structuredClone(template.settings);
-    const lightmap = editorSet.find((n) => SETTING_GROUPS.lightmapEncoding.names.includes(n));
-    if (lightmap) {
-      settings.lightmapEncoding.normal = { [lightmap]: valueOf(lightmap) };
-      if (lightmap !== "UNITY_LIGHTMAP_RGBM_ENCODING") settings.lightmapEncoding.low = { [lightmap]: valueOf(lightmap) };
-    }
-    settings.normalMapEncoding = structuredClone(platforms[ownEditor.has("UNITY_NO_DXT5nm") ? "vulkan-android" : "d3d11"].settings.normalMapEncoding);
+    settings.lightmapEncoding = structuredClone(pattern.settings.lightmapEncoding);
+    settings.normalMapEncoding = structuredClone(pattern.settings.normalMapEncoding);
     platforms[id] = {
       source: "inferred",
       template: spec.template,

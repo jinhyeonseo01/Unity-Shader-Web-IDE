@@ -76,6 +76,9 @@ public static partial class DefineProbe
         json.Append($"  \"unityVersion\": {Q(Application.unityVersion)},\n");
         json.Append($"  \"exportedAt\": {Q(DateTime.UtcNow.ToString("o"))},\n");
 
+        // Same settings as DefineProbe.Run's baseline.
+        ApplySettingDefaults();
+
         // 1. BuiltinShaderDefine sets, measured targets included for comparison.
         var targets = Platforms.Select(p => (p.id, p.platform, p.target)).Concat(KeywordOnlyTargets)
             .GroupBy(t => t.id).Select(g => g.First()).ToArray();

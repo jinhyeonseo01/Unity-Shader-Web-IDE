@@ -1147,7 +1147,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
       - "Engine / Platform"은 "오브젝트 / 엔진 상태"로 바꿨다
       - `_GBUFFER_NORMALS_OCT`·`_RENDER_PASS_ENABLED`·`_ENABLE_ALPHA_OUTPUT`을 머티리얼에서 URP Asset / Renderer로 옮겼다
       - 라이트맵 키워드를 GI에서 엔진 상태로 옮겼다
-  - [x] 보강(2026-12-01): 측정하지 못했던 플랫폼 — 이 커밋. 사용자 요청은 "Unity로 빌드할 수 있는 플랫폼은 모두 지원, 측정할 수 없으면 추론·외부 자료·구조 대조로". 결과는 같은 리뷰 문서의 "보강" 절
+  - [x] 보강(2026-12-01): 측정하지 못했던 플랫폼 — f1c50236. 사용자 요청은 "Unity로 빌드할 수 있는 플랫폼은 모두 지원, 측정할 수 없으면 추론·외부 자료·구조 대조로". 결과는 같은 리뷰 문서의 "보강" 절
     - 결정(사용자): Built-in RP 전용 키워드·옵션은 지원하지 않는다(Unity의 지원 중단 예정)
     - 플랫폼 12개 → 28개(전처리 12, 컴파일 1, 추론 15)
     - 컴파일 결과 탐침(`DefineProbeExtra.cs`, 이름마다 상수의 비트 하나): WebGPU를 측정했고, GL 프래그먼트 추론을 측정으로 바꿨다. 전처리 결과와 어긋난 곳은 0이다. 데스크톱·웹 GLES3에서는 컴파일 때만 `UNITY_FRAMEBUFFER_FETCH_ENABLED`가 붙는다
@@ -1158,6 +1158,11 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 남은 일
       - `.compute`·`.raytrace` 파일의 단계 define(`SHADER_STAGE_COMPUTE` 등): 지금은 프래그먼트로 읽는다
       - 추론 플랫폼을 실측으로 바꾸는 일: 해당 모듈을 설치하고 `DefineProbe.Run`을 다시 돌린다
+  - [x] 재측정(2026-12-01): tvOS·visionOS·UWP 모듈 설치(사용자) — 이 커밋. 결과는 같은 리뷰 문서의 "재측정" 절
+    - 플랫폼 28개: 전처리 16, 컴파일 1, 추론 11
+    - 추론했던 4개의 base·타깃·pragma는 실측과 같았다. 틀린 것은 라이트맵 인코딩 Low·Normal뿐이다
+    - 원인: 에디터 묶음의 라이트맵 이름은 플랫폼 상수가 아니라 그 빌드 타깃에 저장된 프로젝트 설정값이다. 추론 플랫폼의 인코딩 표는 이제 모바일·데스크톱 패턴(vulkan-android·d3d11)에서 가져온다
+    - 탐침은 기준 측정 전에 설정을 기본값(Linear, XYZ, Platform Default, Normal)으로 맞춘다(`ApplySettingDefaults`). 전에는 앞 실행이 남긴 값을 읽어 Run과 RunExtra가 어긋났다
   1. 사용 목록 뽑기(스크립트): URP·URP Config·Core·Built-in 소스에서 `#if`·`#ifdef`·`#ifndef`·`#elif`·`defined()`가 검사하는 이름 중, 어디서도 `#define`되지 않고 어떤 `#pragma multi_compile*`·`shader_feature*`·`dynamic_branch*`로도 선언되지 않는 이름. 이것이 "밖에서 들어와야 하는" 후보다. 이름마다 쓰는 파일 수와 대표 위치를 함께 적는다
   2. 분류: 플랫폼(`SHADER_API_*`, `UNITY_REVERSED_Z`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_NEAR_CLIP_VALUE` …), 단계(`SHADER_STAGE_*`), 컴파일러(`UNITY_COMPILER_*`, `SHADER_TARGET`, `UNITY_VERSION`, `SHADER_AVAILABLE_*`), 설정(`BuiltinShaderDefine` 열거형: `UNITY_NO_DXT5nm`, `UNITY_COLORSPACE_GAMMA`, `UNITY_LIGHTMAP_*_ENCODING` …), 기기 기능(`UNITY_DEVICE_SUPPORTS_*`, wave, `UNITY_FRAMEBUFFER_FETCH_AVAILABLE` …), 엔진 지시문이 펼치는 키워드(`multi_compile_instancing`, `multi_compile_fog` 같은 단축 지시문, `STEREO_*` 같은 XR 키워드), 그 밖(Shader Graph 생성 코드용, 죽은 분기, 오타)
   3. 실측: `tools/oracle/unity-project`(Unity 6000.6.8f1 배치 모드)에서 후보 이름마다 `#if defined(X)` 표지와 값을 내보내는 탐침 셰이더를 만들고, `ShaderData.Pass.PreprocessVariant`를 플랫폼(D3D11, Vulkan, Metal, GLES3, WebGPU)·단계별로 돌려 실제로 정의되는 이름과 값을 뽑는다. 설정 define은 Player·Graphics 설정을 바꿔 가며 같은 방식으로 본다. 단축 지시문은 실제로 어떤 키워드로 펼쳐지는지 본다

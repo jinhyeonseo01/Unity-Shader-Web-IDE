@@ -10,6 +10,7 @@
     - 전처리 결과로 측정한 프로그램 87개를 코어가 이름·값까지 그대로 다시 만드는지
     - 컴파일 결과로 측정한 프로그램 78개를 코어가 이름까지 그대로 다시 만드는지
 - 보강(같은 날): 측정하지 못했던 플랫폼을 컴파일 결과·에디터 응답·문서·소스 대조로 채웠다. 플랫폼은 12개에서 28개가 됐다. 아래 "보강: 측정하지 못했던 플랫폼"
+- 재측정(같은 날): tvOS·visionOS·UWP 모듈을 설치하고 다시 쟀다. 추론 15개 중 4개가 실측이 됐다(전처리 16, 컴파일 1, 추론 11). 아래 "재측정: tvOS·visionOS·UWP"
 
 ## 먼저 알게 된 것
 
@@ -66,13 +67,13 @@
 
 ## 후보 300개 분류
 
-보강 뒤의 수다. 보강 전과 달라진 칸은 괄호에 보강 전 수를 적었다.
+재측정 뒤의 수다. 보강 전과 달라진 칸은 괄호에 보강 전 수를 적었다.
 
 | 분류 | 수 | 뜻 | 예 |
 |---|---|---|---|
-| engine-define | 50 (48) | 전처리 결과나 컴파일 결과에서 Unity가 정의했다 | `SHADER_API_*`, `UNITY_PLATFORM_*`, `UNITY_PBS_USE_BRDF1`, `UNITY_COMPILER_DXC`, `UNITY_INSTANCED_SH`, `SHADER_API_WEBGPU`, `UNITY_FRAMEBUFFER_FETCH_ENABLED` |
-| engine-editor-define | 3 (—) | 에디터가 빌드 타깃의 `BuiltinShaderDefine` 묶음으로 돌려줬다(모듈 없이 측정) | `UNITY_PLATFORM_SUPPORTS_WAVE_32/64`(콘솔), `UNITY_PBS_USE_BRDF2`(tvOS) |
-| engine-platform-inferred | 9 (—) | 추론한 플랫폼의 식별 이름. 근거는 아래 보강 절 | `SHADER_API_PS5`, `SHADER_API_PSSL`, `SHADER_API_SWITCH`, `SHADER_API_GAMECORE`, `UNITY_PLATFORM_META_QUEST`, `UNITY_PLATFORM_UWP`, `UNITY_PLATFORM_VISIONOS` |
+| engine-define | 53 (48) | 전처리 결과나 컴파일 결과에서 Unity가 정의했다 | `SHADER_API_*`, `UNITY_PLATFORM_*`(UWP·visionOS 포함), `UNITY_PBS_USE_BRDF1/2`, `UNITY_COMPILER_DXC`, `UNITY_INSTANCED_SH`, `SHADER_API_WEBGPU`, `UNITY_FRAMEBUFFER_FETCH_ENABLED` |
+| engine-editor-define | 2 (—) | 에디터가 빌드 타깃의 `BuiltinShaderDefine` 묶음으로 돌려줬다(모듈 없이 측정) | `UNITY_PLATFORM_SUPPORTS_WAVE_32/64`(콘솔) |
+| engine-platform-inferred | 7 (—) | 추론한 플랫폼의 식별 이름. 근거는 아래 보강 절 | `SHADER_API_PS4/PS5`, `SHADER_API_PSSL`, `SHADER_API_SWITCH/SWITCH2`, `SHADER_API_GAMECORE`, `UNITY_PLATFORM_META_QUEST` |
 | engine-unseen-platform | 15 (25) | 엔진 이름이지만 어느 플랫폼에서도 정의되지 않는다. 판정은 아래 보강 절 | `SHADER_API_D3D12`(D3D12는 `SHADER_API_DX12`를 쓴다), `SHADER_API_GLES`, `SHADER_API_XBOXONE`, `SHADER_STAGE_COMPUTE`, `UNITY_DEVICE_SUPPORTS_WAVE_*` |
 | engine-keyword-declared | 13 | 선언된 키워드마다 Unity가 붙이는 `<KW>_KEYWORD_DECLARED` | `_SURFACE_TYPE_TRANSPARENT_KEYWORD_DECLARED` |
 | engine-shortcut-keyword | 12 | 단축 지시문(`multi_compile_fwdbase` 등)이 선언하는 키워드 | `POINT`, `SHADOWS_DEPTH`, `UNITY_HDR_ON` |
@@ -282,9 +283,10 @@ Metal과 GLCore는 타깃 5.0 패스가 버텍스 프로그램을 돌려주지 �
 `ShaderUtil.GetShaderPlatformKeywordsForBuildTarget`은 플랫폼 모듈이 없어도 답한다. 측정한 12개에서는 이 묶음이 전처리 결과의 `BuiltinShaderDefine` 이름과 같았다. 그래서 측정하지 못한 타깃의 다음 이름은 측정값으로 본다.
 - `SHADER_API_DESKTOP`·`SHADER_API_MOBILE`
 - 티어 define(`UNITY_PBS_USE_BRDF*` 등)
-- 기본 라이트맵 인코딩
 - `UNITY_PLATFORM_SUPPORTS_WAVE_32/64`
 - `UNITY_NO_DXT5nm` 등
+
+이 묶음의 라이트맵 인코딩 이름은 플랫폼 상수가 아니다. 그 빌드 타깃에 이 프로젝트가 저장해 둔 설정값이다(아래 재측정에서 확인). 그래서 쓰지 않는다.
 
 추측과 다른 결과가 많았다.
 - tvOS는 `UNITY_PBS_USE_BRDF2`다.
@@ -297,29 +299,31 @@ Metal과 GLCore는 타깃 5.0 패스가 버텍스 프로그램을 돌려주지 �
 
 `SHADER_API_*`·`UNITY_PLATFORM_*` 같은 식별 이름은 에디터가 알려 주지 않는다. Unity 매뉴얼(셰이더 분기 내장 매크로 페이지, 6000.6)과 패키지 소스의 분기 구조로 정했다. 나머지 표(타깃, pragma, 값)는 컴파일러가 가장 가까운 측정 플랫폼(template)의 것을 쓴다.
 
-| 플랫폼 | 출처 | template | 식별 이름 | DESKTOP/MOBILE | BRDF | 라이트맵 기본 | wave |
+| 플랫폼 | 출처 | template | 식별 이름 | DESKTOP/MOBILE | BRDF | 인코딩 패턴 | wave |
 |---|---|---|---|---|---|---|---|
-| webgpu-web | 컴파일 | — | `WEBGPU`, `PLATFORM_WEBGL` | DESKTOP | 1 | FULL_HDR | — |
-| vulkan-quest | 추론 | vulkan-android | `VULKAN`, `PLATFORM_ANDROID`, `PLATFORM_META_QUEST` | MOBILE | 3 | RGBM | — |
-| metal-tvos | 추론 | metal-ios | `METAL`, `PLATFORM_TVOS` | MOBILE | 2 | DLDR | — |
-| metal-visionos | 추론 | metal-ios | `METAL`, `PLATFORM_VISIONOS` | — | 1 | DLDR | — |
-| d3d11-uwp | 추론 | d3d11 | `D3D11`, `DX11`, `PLATFORM_UWP` | DESKTOP | 3 | FULL_HDR | — |
-| d3d12-uwp | 추론 | d3d12 | `D3D11`, `DX12`, `PLATFORM_UWP` | DESKTOP | 3 | FULL_HDR | — |
-| vulkan-embedded-linux, gles3-embedded-linux | 추론 | vulkan-linux, gles3-windows | API, `PLATFORM_EMBEDDED_LINUX` | MOBILE | 1 | DLDR | — |
-| vulkan-qnx, gles3-qnx | 추론 | vulkan-linux, gles3-windows | API, `PLATFORM_QNX` | MOBILE | 1 | DLDR | — |
-| ps4 | 추론 | d3d11 | `PS4`, `PSSL`, `PLATFORM_PS4` | — | 1 | FULL_HDR | 64 |
-| ps5 | 추론 | d3d12 | `PS5`, `PSSL`, `PLATFORM_PS5` | — | 1 | FULL_HDR | 64 |
-| gamecore-xboxone | 추론 | d3d12 | `GAMECORE`, `D3D11`, `PLATFORM_GAMECORE_XBOXONE` | — | 1 | FULL_HDR | 64 |
-| gamecore-xboxseries | 추론 | d3d12 | `GAMECORE`, `D3D11` | — | 1 | FULL_HDR | 64 |
-| switch | 추론 | vulkan-windows | `SWITCH`, `GLCORE`, `PLATFORM_SWITCH` | — | 1 | RGBM | 32 |
-| switch2 | 추론 | vulkan-windows | `SWITCH2`, `GLCORE`, `PLATFORM_SWITCH2` | — | 1 | FULL_HDR | 32 |
+| webgpu-web | 컴파일 | — | `WEBGPU`, `PLATFORM_WEBGL` | DESKTOP | 1 | gles3-web | — |
+| vulkan-quest | 추론 | vulkan-android | `VULKAN`, `PLATFORM_ANDROID`, `PLATFORM_META_QUEST` | MOBILE | 3 | 모바일 | — |
+| metal-tvos | 실측(재측정) | — | `METAL`, `PLATFORM_TVOS` | MOBILE | 2 | 모바일 | — |
+| metal-visionos | 실측(재측정) | — | `METAL`, `PLATFORM_VISIONOS` | — | 1 | 모바일(DXT5nm에 ASTC 없음) | — |
+| d3d11-uwp | 실측(재측정) | — | `D3D11`, `DX11`, `DESKTOP`, `PLATFORM_UWP` | DESKTOP | 3 | 데스크톱 | — |
+| d3d12-uwp | 실측(재측정) | — | `D3D11`, `DX12`, `DESKTOP`, `PLATFORM_UWP` | DESKTOP | 3 | 데스크톱 | — |
+| vulkan-embedded-linux, gles3-embedded-linux | 추론 | vulkan-linux, gles3-windows | API, `PLATFORM_EMBEDDED_LINUX` | MOBILE | 1 | 모바일 | — |
+| vulkan-qnx, gles3-qnx | 추론 | vulkan-linux, gles3-windows | API, `PLATFORM_QNX` | MOBILE | 1 | 모바일 | — |
+| ps4 | 추론 | d3d11 | `PS4`, `PSSL`, `PLATFORM_PS4` | — | 1 | 데스크톱 | 64 |
+| ps5 | 추론 | d3d12 | `PS5`, `PSSL`, `PLATFORM_PS5` | — | 1 | 데스크톱 | 64 |
+| gamecore-xboxone | 추론 | d3d12 | `GAMECORE`, `D3D11`, `PLATFORM_GAMECORE_XBOXONE` | — | 1 | 데스크톱 | 64 |
+| gamecore-xboxseries | 추론 | d3d12 | `GAMECORE`, `D3D11` | — | 1 | 데스크톱 | 64 |
+| switch | 추론 | vulkan-windows | `SWITCH`, `GLCORE`, `PLATFORM_SWITCH` | — | 1 | 데스크톱 | 32 |
+| switch2 | 추론 | vulkan-windows | `SWITCH2`, `GLCORE`, `PLATFORM_SWITCH2` | — | 1 | 데스크톱 | 32 |
+
+인코딩 패턴: 라이트맵·노멀맵 인코딩 설정 표를 어느 측정 플랫폼에서 가져오는가. 모바일은 vulkan-android(Low = DLDR, Normal = RGBM, High = FULL_HDR, DXT5nm = ASTC), 데스크톱은 d3d11(Low·Normal = RGBM, High = FULL_HDR). 웹만 셋 다 FULL_HDR이다. 에디터 묶음에 `UNITY_NO_DXT5nm`이 있으면 모바일로 본다.
 
 이름 앞의 `SHADER_API_`·`UNITY_`는 줄였다. 근거(fixture의 `evidence`에 그대로 있다):
 - **Meta Quest**: 매뉴얼은 Meta Quest를 타깃으로 하면 `UNITY_PLATFORM_ANDROID`도 정의된다고 적는다. Meta Quest는 Android 빌드 프로필이므로 에디터 묶음은 Android의 것이다.
 - **PS4·PS5**: 2021 매뉴얼은 "PS4에서는 `SHADER_API_PS4`와 함께 `SHADER_API_PSSL`도 정의된다"고 적는다. PS5의 `SHADER_API_PSSL`은 같은 계열로 본 추론이다. 소스의 `SHADER_API_PSSL` 38곳은 PlayStation 계열 전체를 가리킨다.
 - **GameCore**: Core `TextureXR.hlsl`의 `defined(SHADER_API_D3D11) && !defined(SHADER_API_GAMECORE)`는 GameCore에서도 `SHADER_API_D3D11`이 정의될 때만 의미가 있다. Common.hlsl도 API 헤더를 고를 때 GAMECORE를 D3D11보다 먼저 검사한다. 매뉴얼에 Xbox Series용 `UNITY_PLATFORM_*`는 없어서 넣지 않았다.
 - **Switch·Switch 2**: Core Common.hlsl의 주석("switch defines GLCORE when it shouldn't")과, `SHADER_API_GLCORE && !SHADER_API_SWITCH && !SHADER_API_SWITCH2` 꼴의 가드 19곳 때문에 `SHADER_API_GLCORE`도 넣었다.
-- **UWP**: `UNITY_PLATFORM_WINDOWS`도 붙는지는 근거가 없어 넣지 않았다.
+- **UWP**: `UNITY_PLATFORM_WINDOWS`도 붙는지는 근거가 없어 넣지 않았다. 재측정에서 붙지 않음을 확인했다.
 
 ### 콘솔 API 헤더
 
@@ -343,20 +347,37 @@ Common.hlsl은 콘솔에서 `UnityPlatforms/<플랫폼>/ShaderLibrary/API/*.hlsl
 
 ### 검증
 
-- `pnpm check:unity-defines`: 28개 플랫폼(전처리 12, 컴파일 1, 추론 15), 전처리 프로그램 87개, 컴파일 프로그램 78개
+- `pnpm check:unity-defines`: 28개 플랫폼(전처리 16, 컴파일 1, 추론 11), 전처리 프로그램 121개, 컴파일 프로그램 102개
 - 코어 테스트: 28개 플랫폼 모두에서 URP Lit ForwardLit이 전처리 진단 0, 파싱 오류 0으로 읽힌다. PS5는 D3D11.hlsl 대역을 읽는다
 - Meta Quest 분기 테스트는 `UNITY_PLATFORM_META_QUEST`를 손으로 넣는 대신 `vulkan-quest` 플랫폼으로 바꿨다
+
+## 재측정: tvOS·visionOS·UWP
+
+사용자가 tvOS·visionOS·UWP 모듈을 설치한 뒤 두 탐침을 다시 돌렸다(2156개 경우, 오류 0). metal-tvos, metal-visionos, d3d11-uwp, d3d12-uwp가 추론에서 실측이 됐다.
+
+- **추론과 맞은 것**: base define, 타깃 표, pragma 표가 네 플랫폼 모두 추론과 같았다.
+  - UWP는 `SHADER_API_D3D11`, `SHADER_API_DESKTOP`, `UNITY_PLATFORM_UWP`, `UNITY_PLATFORM_SUPPORTS_DEPTH_FETCH`에 D3D11은 `SHADER_API_DX11`, D3D12는 `SHADER_API_DX12`가 붙는다. `UNITY_PLATFORM_WINDOWS`는 없다.
+  - visionOS에는 `SHADER_API_MOBILE`이 없다(tvOS에는 있다).
+  - 실패하는 패스도 형제 플랫폼과 같다(Metal의 테셀레이션, D3D11의 Native16Bit·Wave).
+- **틀린 것: 라이트맵 인코딩 Low·Normal**
+  - 추론은 에디터 묶음의 라이트맵 이름을 그 플랫폼의 기본값으로 읽었다. 실제로는 이 프로젝트가 그 빌드 타깃에 저장해 둔 설정값이었다. tvOS·visionOS는 Low(DLDR), UWP는 High(FULL_HDR)가 저장되어 있었다.
+  - 측정해 보니 인코딩 표는 플랫폼 묶음마다 같다. 모바일(iOS·tvOS·visionOS·Android)은 Low = DLDR, Normal = RGBM, 데스크톱은 둘 다 RGBM이다. High는 모두 FULL_HDR이다.
+  - 그래서 추론 플랫폼은 인코딩 표를 측정한 패턴 플랫폼에서 가져온다(위 "인코딩 패턴"). 에디터 묶음의 라이트맵 이름은 쓰지 않는다.
+- **visionOS의 DXT5nm 설정**: `{}`로 측정됐다. iOS·Android와 달리 ASTC define이 붙지 않는다.
+- **탐침의 기준 설정**: 첫 재측정에서 `check:unity-defines`가 24개 프로그램에서 전처리와 컴파일 결과가 다르다고 했다.
+  - 원인: `DefineProbe.Run`의 기준 측정은 빌드 타깃별 저장 설정을 그대로 썼고, `RunExtra`는 `Run`이 Normal로 되돌린 뒤에 돌았다.
+  - 고침: 두 탐침이 측정 전에 `ApplySettingDefaults()`로 같은 기준 설정(Linear, XYZ, Platform default, 라이트맵 Normal)을 모든 대상 타깃에 넣는다. 다시 측정한 뒤 차이는 0이다.
 
 ## 한계
 
 - **측정 버전**: 6000.6.11f1에서 측정했고, 분석하는 소스는 6000.6.8f1이다.
   - `UNITY_VERSION`은 측정한 공식에 소스 버전(6.8)을 넣어 만든다.
   - 6.8과 6.11 사이에 플랫폼 define이 바뀌었는지는 확인하지 못했다.
-- **추론한 플랫폼 15개**(위 보강 절)
+- **추론한 플랫폼 11개**(위 보강 절)
   - 식별 이름은 문서·소스 근거로 정했다.
-  - 타깃·pragma 표와 값은 template의 것이다.
-  - 라이트맵 인코딩은 에디터가 준 기본값만 측정값이다. Low·High는 패턴으로 채웠다.
-  - 콘솔 모듈이나 tvOS·visionOS·UWP·Embedded Linux·QNX 모듈을 설치하면 `DefineProbe.Run`이 실측으로 바꿀 수 있다.
+  - 타깃·pragma 표와 값은 template의 것이다. 재측정한 4개 플랫폼에서는 이 방식이 맞았다.
+  - 라이트맵·노멀맵 인코딩 표는 모바일·데스크톱 패턴에서 가져왔다. 콘솔이 데스크톱 패턴을 따르는지는 측정하지 못했다.
+  - 콘솔 모듈이나 Embedded Linux·QNX 모듈을 설치하면 `DefineProbe.Run`이 실측으로 바꿀 수 있다.
 - **WebGPU**: 정의 여부만 측정했다. 값과 pragma는 측정하지 못했다.
 - **콘솔 API 헤더**: D3D11.hlsl이 대신한다. 콘솔 고유 매크로는 없다.
 - **Vulkan 출력**: 두 프로그램이 바이너리 헤더 뒤에 이어져 나온다. 탐침은 `SHADER_STAGE_*` 표지로 프로그램을 나눈다. 헤더에 걸려 깨진 상수 이름(`UNNO_DXT5nm` 등)은 `BuiltinShaderDefine` 열거형에 있는 이름만 남겨 걸렀다.

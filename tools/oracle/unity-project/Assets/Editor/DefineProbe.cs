@@ -123,6 +123,10 @@ public static partial class DefineProbe
         ("gles3-android", "GLES3x", "Android", "OpenGLES3"),
         ("metal-ios", "Metal", "iOS", "Metal"),
         ("metal-macos", "Metal", "StandaloneOSX", "Metal"),
+        ("metal-tvos", "Metal", "tvOS", "Metal"),
+        ("metal-visionos", "Metal", "VisionOS", "Metal"),
+        ("d3d11-uwp", "D3D", "WSAPlayer", "Direct3D11"),
+        ("d3d12-uwp", "D3D12", "WSAPlayer", "Direct3D12"),
         ("webgpu-web", "WebGPU", "WebGL", "WebGPU"),
         ("gles3-web", "GLES3x", "WebGL", "OpenGLES3"),
         ("ps5", "PS5", "PS5", ""),
@@ -207,7 +211,8 @@ public static partial class DefineProbe
         json.Append(string.Join(",\n", keywordRows));
         json.Append("\n  },\n");
 
-        // Baseline: every platform x stage x pass, current settings.
+        // Baseline: every platform x stage x pass, default settings.
+        ApplySettingDefaults();
         var cases = new List<string>();
         foreach (var platform in Platforms) ProbePlatform(data, platform, "baseline", cases, allPasses: true);
 
@@ -358,6 +363,30 @@ public static partial class DefineProbe
 
     // ---- player settings ---------------------------------------------------
 
+    // Targets whose player settings the variations change (those not in this
+    // editor's enums are skipped).
+    static BuildTargetGroup[] SettingGroups() =>
+        new[] { "Standalone", "Android", "iOS", "tvOS", "VisionOS", "WSA" }
+            .Select(n => Enum.TryParse(n, out BuildTargetGroup g) ? g : BuildTargetGroup.Unknown)
+            .Where(g => g != BuildTargetGroup.Unknown).ToArray();
+    static BuildTarget[] SettingTargets() =>
+        new[] { "StandaloneWindows64", "Android", "iOS", "tvOS", "VisionOS", "WSAPlayer" }
+            .Select(n => Enum.TryParse(n, out BuildTarget t) ? t : BuildTarget.NoTarget)
+            .Where(t => t != BuildTarget.NoTarget).ToArray();
+    static NamedBuildTarget[] SettingNamedTargets() => SettingGroups().Select(NamedBuildTarget.FromBuildTargetGroup).ToArray();
+
+    // The settings each run starts from (summarize-define-probe.mjs
+    // SETTING_GROUPS defaults). The project keeps one value per build target,
+    // so without this the baseline reads whatever an earlier run or the editor
+    // left there (tvOS was Low and UWP High before their modules were installed).
+    internal static void ApplySettingDefaults()
+    {
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        foreach (var t in SettingNamedTargets()) PlayerSettings.SetNormalMapEncoding(t, NormalMapEncoding.XYZ);
+        PlayerSettings.SetShaderPrecisionModel(ShaderPrecisionModel.PlatformDefault);
+        SetLightmapEncoding(1);
+    }
+
     static List<(string id, Func<bool> apply, Action restore)> SettingVariations()
     {
         var list = new List<(string, Func<bool>, Action)>();
@@ -368,7 +397,7 @@ public static partial class DefineProbe
 
         foreach (var encoding in new[] { NormalMapEncoding.XYZ, NormalMapEncoding.DXT5nm })
         {
-            var targets = new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS };
+            var targets = SettingNamedTargets();
             var saved = targets.Select(t => PlayerSettings.GetNormalMapEncoding(t)).ToArray();
             list.Add(($"normalmap-{encoding}".ToLowerInvariant(), () => { foreach (var t in targets) PlayerSettings.SetNormalMapEncoding(t, encoding); return true; },
                 () => { for (int i = 0; i < targets.Length; i++) PlayerSettings.SetNormalMapEncoding(targets[i], saved[i]); }));
@@ -391,7 +420,7 @@ public static partial class DefineProbe
 
     static bool SetLightmapEncoding(int quality)
     {
-        var groups = new[] { BuildTargetGroup.Standalone, BuildTargetGroup.Android, BuildTargetGroup.iOS };
+        var groups = SettingGroups();
         var methods = typeof(PlayerSettings).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
             .Where(m => m.Name.StartsWith("SetLightmapEncodingQualityForPlatform") && m.GetParameters().Length == 2).ToArray();
         foreach (var m in methods)
@@ -407,12 +436,12 @@ public static partial class DefineProbe
             }
             if (ps[0].ParameterType == typeof(BuildTarget))
             {
-                foreach (var t in new[] { BuildTarget.StandaloneWindows64, BuildTarget.Android, BuildTarget.iOS }) m.Invoke(null, new object[] { t, value });
+                foreach (var t in SettingTargets()) m.Invoke(null, new object[] { t, value });
                 return true;
             }
             if (ps[0].ParameterType == typeof(NamedBuildTarget))
             {
-                foreach (var t in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS }) m.Invoke(null, new object[] { t, value });
+                foreach (var t in SettingNamedTargets()) m.Invoke(null, new object[] { t, value });
                 return true;
             }
         }
