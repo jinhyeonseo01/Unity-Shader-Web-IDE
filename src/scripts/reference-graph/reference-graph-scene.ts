@@ -1,5 +1,5 @@
 import { NODE_HEIGHT, NODE_WIDTH, truncateMiddle, withLocalePrefix, type GraphFileMeta } from "./reference-graph-core";
-import { ArrowUpRight, CircleDot, Trash2 } from "lucide";
+import { ArrowUpRight, CircleDot, Trash } from "lucide";
 import { createLucideIcon, createSvgElement } from "./reference-graph-layout";
 import {
   formatReferenceGraphText,
@@ -189,7 +189,7 @@ function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGE
   hitEl.setAttribute("class", "shader-refgraph-node-remove-button-hit");
   removeButtonEl.appendChild(hitEl);
 
-  removeButtonEl.appendChild(createNodeActionIcon(Trash2, "shader-refgraph-node-remove-button-icon"));
+  removeButtonEl.appendChild(createNodeActionIcon(Trash, "shader-refgraph-node-remove-button-icon"));
 
   const removeNode = () => {
     callbacks.removeTransientNode(state, fileId);

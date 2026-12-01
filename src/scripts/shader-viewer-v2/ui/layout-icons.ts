@@ -15,7 +15,7 @@ import {
   Plus,
   Languages,
   Link,
-  MoreVertical,
+  EllipsisVertical,
   SlidersHorizontal,
   X,
 } from "lucide";
@@ -70,7 +70,7 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-svv2-icon-create-file]", FilePlus as IconNode],
     ["[data-svv2-icon-load-zip]", FolderOpen as IconNode],
     ["[data-svv2-icon-export-zip]", Download as IconNode],
-    ["[data-svv2-icon-workspace-menu]", MoreVertical as IconNode],
+    ["[data-svv2-icon-workspace-menu]", EllipsisVertical as IconNode],
     ["[data-svv2-icon-highlight-settings]", SlidersHorizontal as IconNode],
     ["[data-svv2-icon-files-filter]", ListFilter as IconNode],
     ["[data-svv2-icon-highlight-settings-close]", X as IconNode],
