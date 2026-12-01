@@ -1095,7 +1095,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   4. 문서(R8)를 10개 언어로
   5. 검증: 언어마다 주요 화면을 브라우저로 열어 넘침·잘림을 확인한다
 
-#### R10. 의존성 업데이트 (사용자 요청, 2026-11-27 — 계획만, 아직 시작 전)
+#### R10. 의존성 업데이트 (사용자 요청 2026-11-27, 시작 2026-12-02)
 - 지금(2026-11-27 `pnpm outdated`): Node 22.12(.nvmrc), Monaco 0.52.2(CDN, `src/scripts/shared/monaco/monaco-cdn.ts`)
   - 메이저: astro 5.17.2→7.4.13, @astrojs/mdx 4.3.13→8.1.6, typescript 5.9.3→7.0.2, lucide 0.575→1.81, mermaid 11.12→12.3, katex 0.16→0.19, remark-directive 3→4, remark-directive-rehype 0.4→1.0, remark-github-admonitions-to-directives 1→2, @types/node 22→26
   - 마이너·패치: @astrojs/sitemap 3.7.6, @astrojs/check 0.9.12, tailwindcss·@tailwindcss/vite 4.3.5, @tailwindcss/typography 0.5.20, astro-expressive-code 0.44.4, sanitize-html 2.18.2, @types/sanitize-html 2.16.2, fflate 0.8.3
@@ -1108,8 +1108,14 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   6. TypeScript 7: `@astrojs/check`·`astro check`가 지원하는지 확인. 지원하지 않으면 5.x 최신에 머문다
   7. @types/node는 실제 Node(.nvmrc)와 같은 메이저로 맞춘다(26으로 올리지 않는다)
 - 끝: `pnpm verify` 전 단계 통과, 배포본 크기·파일 수 한도 안
+- 진행
+  1. [x] 마이너·패치 — 이 커밋
+     - astro 5.17.2→5.18.2, @astrojs/check 0.9.12, @astrojs/sitemap 3.7.6, tailwindcss·@tailwindcss/vite 4.3.5, @tailwindcss/typography 0.5.20, sanitize-html 2.18.2, @types/sanitize-html 2.16.2, astro-expressive-code 0.41.7→0.44.4(astro 5를 지원한다. 지금 빌드에서 expressive-code 블록을 쓰는 페이지는 없다), fflate 0.8.3, @types/node 22.19.11(.nvmrc와 같은 22. 7단계는 이것으로 끝)
+     - pnpm: `node_modules`는 pnpm 11.7.0이 만든 것이고(저장소 `D:/Files/.pnpm-store/v11`) 전역 pnpm은 10.28이라 `pnpm add`가 저장소 불일치로 멈춘다. 설치는 `npx pnpm@11.7.0`으로 했다. pnpm 11은 설치 스크립트 허용 여부를 `pnpm-workspace.yaml` `allowBuilds`에 적게 한다: esbuild·sharp 모두 false(전에도 건너뛰었다, `.modules.yaml` `ignoredBuilds`). `package.json`에 `packageManager`는 넣지 않았다(전역 pnpm 10이 다른 버전을 내려받으려 한다)
+     - lockfile에 없던 `node_modules`의 pagefind가 정리되었다
+     - 확인: `pnpm verify`(7개), `check`(0 errors), `check:cf-pages-limits` PASS, 브라우저(문서 탭, Lit.shader: 콘솔 오류는 로컬에 없는 `/api/site-counter`뿐)
 
-#### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계와 마무리 점검 완료 2026-12-02, "남은 일"만 남음)
+#### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
 - 결정(사용자, 2026-12-01)
   - 플랫폼 선택과 품질 프리셋을 따로 둔다. "iOS 모바일"은 플랫폼 Metal + 모바일 품질 프리셋의 조합이다
   - 키워드를 직접 고르는 대신, Unity의 URP Asset 인스펙터처럼 **설정을 만지면 그 설정이 켜는 키워드·define이 바뀌는** 방식으로 바꾼다
@@ -1270,7 +1276,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
      - 내보내기 schemaVersion 3에 `renderingEnvironment`(플랫폼, 설정, 장면 가정, 엔진 설정, 덮어쓰기)를 넣는다
      - 가져오기: 환경이 있으면 `parseRenderingEnvironment`로 검사해(모르는 값은 기본값) 그 환경과 키워드를 함께 적용한다. 환경이 없는 예전 파일(schema 2)은 지금 환경을 두고, 환경과 다른 키워드는 덮어쓰기가 된다(전과 같다)
      - 도움말 `analyzer-keywords`(ko·en)의 "JSON 내보내기에는 아직 들어가지 않습니다"를 고쳤다
-  4. [x] 저장소 `Packages/`를 6000.6.11f1로 — eca607f0(패키지), 이 커밋(oracle·기준값)
+  4. [x] 저장소 `Packages/`를 6000.6.11f1로 — eca607f0(패키지), c0864657(oracle·기준값)
      - `node tools/sync-unity-packages.mjs --editor ".../6000.6.11f1"`(절차 `docs/guides/UNITY_PACKAGE_UPDATE.md`). 패키지 버전은 17.6.0 그대로, 내용이 바뀐 파일 8개와 새 파일 1개(Core `Runtime/Upscaling/AlphaUpscale.compute`)
      - `UNITY_SOURCE_EDITOR_VERSION`(UNITY_VERSION define)을 6000.6.11f1로. `check:unity-defines`의 "package sources from 6000.6.8f1" 메모가 없어졌다
      - 0단계 oracle을 6000.6.11f1로 다시 뽑았다(`OracleExport.Run`, 1092개, 실패 0, `pnpm oracle:build`). `check:oracle`: 줄 일치 99.96%, 조건부 100%, 파일 완전 일치 99.668%(전 95.289%). 오른 것은 Unity 출력 쪽이다: 6.6.8 출력과 대조할 때 나던 `EntityLighting.hlsl`·`AmbientProbe.hlsl`·`SphericalHarmonics.hlsl` 차이가 6.6.11 출력에는 없다(이 세 파일은 두 버전 소스가 같다. 6.6.11 출력을 6.6.8 소스와 대조해도 99.668%). `check:environment-oracle`: 99.982%, 99.976%, 99.915%
