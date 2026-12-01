@@ -17,7 +17,7 @@ import {
 } from "./state/workbench-state";
 import { mountViewerV2Layout } from "./ui/layout";
 import { setSidePanelIcon } from "./ui/layout-icons";
-import { NARROW_LAYOUT_QUERY } from "./ui/narrow-layout";
+import { NARROW_LAYOUT_QUERY, isNarrowLayout } from "./ui/narrow-layout";
 import {
   registerDocsTocResizeObserver,
 } from "./docs/toc";
@@ -437,8 +437,17 @@ function applyPanelCollapseState(state: RuntimeState): void {
   state.layout.shellEl.classList.toggle("is-outline-collapsed", state.uiState.outlineCollapsed);
   setSidePanelIcon(state.layout.filesToggleIconEl, "files");
   setSidePanelIcon(state.layout.outlineToggleIconEl, "outline");
-  state.layout.filesToggleButtonEl.setAttribute("aria-expanded", state.uiState.filesCollapsed ? "false" : "true");
-  state.layout.outlineToggleButtonEl.setAttribute("aria-expanded", state.uiState.outlineCollapsed ? "false" : "true");
+  // Left rail buttons (2026-12-01): pressed while their panel is open. The
+  // files button keeps the generic "Files" name on every page.
+  const syncRailButton = (button: HTMLButtonElement, collapsed: boolean, panelName: string) => {
+    const label = text(state, collapsed ? "layout.toolPanel.open" : "layout.toolPanel.close", { tool: panelName });
+    button.classList.toggle("is-active", !collapsed);
+    button.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  };
+  syncRailButton(state.layout.filesToggleButtonEl, state.uiState.filesCollapsed, text(state, "layout.files.title"));
+  syncRailButton(state.layout.outlineToggleButtonEl, state.uiState.outlineCollapsed, text(state, "layout.outline.title"));
   // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
   window.requestAnimationFrame(() => {
     state.editor.layout();
@@ -558,6 +567,12 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   // Narrow screens: no minimap, the code gets the width (2026-11-27).
   const minimapEnabledForViewport = () => embedSurface !== "code" && !mobilePanelLayoutMedia.matches;
   const syncPanelToggleIconsForViewport = () => {
+    // Narrow screens are code first: the side panels become drawers over the
+    // editor, so entering that width closes both.
+    if (isNarrowLayout()) {
+      state.uiState.filesCollapsed = true;
+      state.uiState.outlineCollapsed = true;
+    }
     applyPanelCollapseState(state);
     state.editor.updateOptions({ minimap: { enabled: minimapEnabledForViewport() } });
   };

@@ -63,7 +63,7 @@ export function setSidePanelIcon(host: HTMLElement | null, panel: keyof typeof S
   replaceLayoutIcon(
     host,
     SIDE_PANEL_ICONS[panel],
-    "shader-viewer-v2-action-icon shader-viewer-v2-panel-toggle-icon",
+    "shader-viewer-v2-action-icon shader-viewer-v2-tool-rail-icon",
   );
 }
 

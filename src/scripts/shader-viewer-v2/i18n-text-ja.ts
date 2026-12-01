@@ -56,6 +56,7 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.analyzerPanel.title": "アナライザー",
   "layout.analyzerPanel.subtitle": "ホストシェーダー、パス、キーワード",
   "layout.toolPanel.aria": "ツール",
+  "layout.sideRail.aria": "サイドパネル",
   "layout.toolPanel.open": "{tool}を開く",
   "layout.toolPanel.close": "{tool}を閉じる",
   "layout.toolPanel.display.title": "表示設定",

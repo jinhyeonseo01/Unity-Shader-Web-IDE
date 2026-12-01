@@ -13,6 +13,7 @@ import {
 } from "../workspace/share-link";
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import { traceRuntime } from "../runtime-trace";
+import { isNarrowLayout } from "../ui/narrow-layout";
 import { tryGetModelFileId } from "./model-registry";
 import { getVirtualFileById, listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import type { RuntimeState } from "./runtime-state";
@@ -526,8 +527,10 @@ export function createWorkbenchPagesActionsController(
     traceRuntime("workbench", "focus-files-search", {
       activePageId: state.workbenchState.activePageId,
     });
-    if (state.uiState.filesCollapsed) {
+    const closeOutline = isNarrowLayout() && !state.uiState.outlineCollapsed;
+    if (state.uiState.filesCollapsed || closeOutline) {
       state.uiState.filesCollapsed = false;
+      if (closeOutline) state.uiState.outlineCollapsed = true;
       deps.applyPanelCollapseState(state);
     }
     state.layout.filesSearchInputEl.focus();
@@ -595,11 +598,29 @@ export function createWorkbenchPagesActionsController(
     state.layout.filesToggleButtonEl.addEventListener("click", () => {
       deps.workspace.hideContextMenu();
       state.uiState.filesCollapsed = !state.uiState.filesCollapsed;
+      // Narrow screens show a side panel as a drawer over the editor, one at a time.
+      if (!state.uiState.filesCollapsed && isNarrowLayout()) state.uiState.outlineCollapsed = true;
       deps.applyPanelCollapseState(state);
     });
 
     state.layout.outlineToggleButtonEl.addEventListener("click", () => {
       state.uiState.outlineCollapsed = !state.uiState.outlineCollapsed;
+      if (!state.uiState.outlineCollapsed && isNarrowLayout()) state.uiState.filesCollapsed = true;
+      deps.applyPanelCollapseState(state);
+    });
+
+    // A tap outside an open drawer closes it (narrow screens only).
+    document.addEventListener("pointerdown", (event) => {
+      if (!isNarrowLayout()) return;
+      if (state.uiState.filesCollapsed && state.uiState.outlineCollapsed) return;
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      const { filesPanelEl, outlinePanelEl, sideRailEl } = state.layout;
+      if (filesPanelEl.contains(target) || outlinePanelEl.contains(target) || sideRailEl.contains(target)) return;
+      // Menus and dialogs opened from a panel stay usable.
+      if (target instanceof Element && target.closest("[data-svv2-workspace-context], [data-svv2-workspace-dialog]")) return;
+      state.uiState.filesCollapsed = true;
+      state.uiState.outlineCollapsed = true;
       deps.applyPanelCollapseState(state);
     });
 

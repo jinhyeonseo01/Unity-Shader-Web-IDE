@@ -56,6 +56,7 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.analyzerPanel.title": "分析器",
   "layout.analyzerPanel.subtitle": "宿主着色器、Pass 与关键字",
   "layout.toolPanel.aria": "工具",
+  "layout.sideRail.aria": "侧边面板",
   "layout.toolPanel.open": "打开{tool}",
   "layout.toolPanel.close": "收起{tool}",
   "layout.toolPanel.display.title": "显示设置",

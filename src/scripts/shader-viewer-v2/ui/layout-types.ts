@@ -3,6 +3,7 @@ export type ViewerV2Layout = {
   mainEl: HTMLElement;
   filesPanelEl: HTMLElement;
   outlinePanelEl: HTMLElement;
+  sideRailEl: HTMLElement;
   tabStripEl: HTMLElement;
   featureNavEl: HTMLElement;
   topbarCounterEl: HTMLElement;

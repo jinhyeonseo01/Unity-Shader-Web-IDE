@@ -33,6 +33,7 @@ export const EN_TEXT = {
   "layout.analyzerPanel.title": "Analyzer",
   "layout.analyzerPanel.subtitle": "Host shader, pass and keywords",
   "layout.toolPanel.aria": "Tools",
+  "layout.sideRail.aria": "Side panels",
   "layout.toolPanel.open": "Open {tool}",
   "layout.toolPanel.close": "Collapse {tool}",
   "layout.toolPanel.display.title": "Display settings",

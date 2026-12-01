@@ -35,6 +35,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.analyzerPanel.title": "분석기",
   "layout.analyzerPanel.subtitle": "호스트 셰이더, Pass, 키워드",
   "layout.toolPanel.aria": "도구",
+  "layout.sideRail.aria": "사이드 패널",
   "layout.toolPanel.open": "{tool} 열기",
   "layout.toolPanel.close": "{tool} 접기",
   "layout.toolPanel.display.title": "표시 설정",

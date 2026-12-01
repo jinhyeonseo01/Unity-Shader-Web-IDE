@@ -35,7 +35,34 @@ export function renderViewerV2LayoutMarkup(
       </div>
     </header>
     <div class="shader-viewer-v2-shell" data-svv2-shell>
-      <aside class="shader-viewer-v2-panel shader-viewer-v2-files" data-svv2-files-panel>
+      <!-- Left rail (2026-12-01): like the tool rail on the right, a button per
+           side panel; pressing it opens or closes that panel. Files comes first
+           and starts open. -->
+      <nav class="shader-viewer-v2-side-rail" data-svv2-side-rail aria-label="${text("layout.sideRail.aria")}">
+        <button
+          type="button"
+          class="shader-viewer-v2-tool-rail-btn shader-viewer-v2-side-rail-btn"
+          data-svv2-files-toggle
+          aria-controls="svv2-files-panel"
+          aria-expanded="true"
+          aria-label="${text("layout.files.toggle.aria")}"
+          title="${text("layout.files.toggle.aria")}"
+        >
+          <span class="shader-viewer-v2-icon-slot" data-svv2-icon-files-toggle aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="shader-viewer-v2-tool-rail-btn shader-viewer-v2-side-rail-btn"
+          data-svv2-outline-toggle
+          aria-controls="svv2-outline-panel"
+          aria-expanded="false"
+          aria-label="${text("layout.outline.toggle.aria")}"
+          title="${text("layout.outline.toggle.aria")}"
+        >
+          <span class="shader-viewer-v2-icon-slot" data-svv2-icon-outline-toggle aria-hidden="true"></span>
+        </button>
+      </nav>
+      <aside class="shader-viewer-v2-panel shader-viewer-v2-files" id="svv2-files-panel" data-svv2-files-panel>
         <div class="shader-viewer-v2-panel-head">
           <div class="shader-viewer-v2-panel-head-left">
             <span class="shader-viewer-v2-panel-title" data-svv2-files-title>${text("layout.files.title")}</span>
@@ -82,18 +109,6 @@ export function renderViewerV2LayoutMarkup(
               </button>
               <input type="file" accept=".zip,application/zip" hidden data-svv2-zip-input />
             </div>
-            <button
-              type="button"
-              class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
-              data-svv2-files-toggle
-              aria-label="${text("layout.files.toggle.aria")}"
-              >
-                <span
-                  class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
-                  data-svv2-icon-files-toggle
-                  aria-hidden="true"
-                ></span>
-            </button>
           </div>
           <div class="shader-viewer-v2-workspace-switcher" data-svv2-files-workspace-switcher hidden>
             <div class="shader-viewer-v2-workspace-switcher-row">
@@ -145,26 +160,12 @@ export function renderViewerV2LayoutMarkup(
         <div class="shader-viewer-v2-list" data-svv2-files-list></div>
         <p class="shader-viewer-v2-empty" data-svv2-files-empty hidden>${text("layout.files.empty.generated")}</p>
       </aside>
-      <aside class="shader-viewer-v2-panel shader-viewer-v2-outline" data-svv2-outline-panel>
-        <!-- Same head as the Files panel: title + subtitle on the left, toggle on the right. -->
+      <aside class="shader-viewer-v2-panel shader-viewer-v2-outline" id="svv2-outline-panel" data-svv2-outline-panel>
+        <!-- Same head as the Files panel: title + subtitle. The toggle is on the left rail. -->
         <div class="shader-viewer-v2-panel-head">
           <div class="shader-viewer-v2-panel-head-left">
             <span class="shader-viewer-v2-panel-title">${text("layout.outline.title")}</span>
             <span class="shader-viewer-v2-panel-subtitle">${text("layout.outline.subtitle")}</span>
-          </div>
-          <div class="shader-viewer-v2-panel-head-right">
-            <button
-              type="button"
-              class="shader-viewer-v2-btn shader-viewer-v2-btn--panel-toggle"
-              data-svv2-outline-toggle
-              aria-label="${text("layout.outline.toggle.aria")}"
-            >
-              <span
-                class="shader-viewer-v2-icon-slot shader-viewer-v2-icon-slot--panel-toggle"
-                data-svv2-icon-outline-toggle
-                aria-hidden="true"
-              ></span>
-            </button>
           </div>
         </div>
         <div class="shader-viewer-v2-list" data-svv2-outline-list></div>

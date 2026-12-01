@@ -6,6 +6,7 @@ export function queryViewerV2Layout(root: HTMLElement): ViewerV2Layout {
     mainEl: root.querySelector<HTMLElement>("[data-svv2-main]")!,
     filesPanelEl: root.querySelector<HTMLElement>("[data-svv2-files-panel]")!,
     outlinePanelEl: root.querySelector<HTMLElement>("[data-svv2-outline-panel]")!,
+    sideRailEl: root.querySelector<HTMLElement>("[data-svv2-side-rail]")!,
     tabStripEl: root.querySelector<HTMLElement>("[data-svv2-tab-strip]")!,
     featureNavEl: root.querySelector<HTMLElement>("[data-svv2-feature-nav]")!,
     topbarCounterEl: root.querySelector<HTMLElement>("[data-svv2-topbar-counter]")!,
