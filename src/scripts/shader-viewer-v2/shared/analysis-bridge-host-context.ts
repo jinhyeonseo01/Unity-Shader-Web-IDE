@@ -19,7 +19,6 @@ export type AnalysisBridgeHostContext = {
   hostProgramBlockIds: string[];
   hostProgramResolution: AnalysisBridgeHostProgramResolution;
   includeAllHostPrograms: boolean;
-  manualExtraFileIds: string[];
   bridgeIncludeChains: AnalysisBridgeIncludeChain[];
 };
 
@@ -109,7 +108,6 @@ export function normalizeAnalysisBridgeHostContext(value: unknown): AnalysisBrid
       || hostProgramResolution === "none"
     ) ? hostProgramResolution : "none",
     includeAllHostPrograms: (value as { includeAllHostPrograms?: unknown }).includeAllHostPrograms === true,
-    manualExtraFileIds: normalizeStringArray((value as { manualExtraFileIds?: unknown }).manualExtraFileIds),
     bridgeIncludeChains,
   };
 }

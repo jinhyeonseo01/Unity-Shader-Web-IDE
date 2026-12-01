@@ -358,7 +358,6 @@ export function createHighlightPreprocessController(
     },
     onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => analysis.setHighlightSettingsActiveTab(tabId),
     onSwitchHighlightSettingsMacroTab: (tabId) => analysis.setHighlightSettingsMacroActiveTab(tabId),
-    onToggleInactiveSemanticDimming: () => analysis.applyInactiveSemanticDimmingSetting(!state.inactiveSemanticDimmingEnabled),
     onToggleInactiveBranchRangeDimming: async () => {
       const next = !state.inactiveBranchRangeDimmingEnabled;
       await analysis.applyInactiveSemanticDimmingSetting(next, { announce: false });
@@ -380,14 +379,6 @@ export function createHighlightPreprocessController(
       ...current,
       hostProgramBlockId,
       includeAllHostPrograms,
-    })),
-    onAddBridgeManualFile: (manualFileId) => applyBridgeSettingsForCurrentFile((current) => ({
-      ...current,
-      manualExtraFileIds: [...current.manualExtraFileIds, manualFileId],
-    })),
-    onRemoveBridgeManualFile: (manualFileId) => applyBridgeSettingsForCurrentFile((current) => ({
-      ...current,
-      manualExtraFileIds: current.manualExtraFileIds.filter((candidate) => candidate !== manualFileId),
     })),
     onResetBridge: () => applyBridgeSettingsForCurrentFile(() => createDefaultAnalysisBridgeSettings()),
     getResolvedBridgeState: () => {

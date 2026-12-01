@@ -13,7 +13,6 @@ type PersistedAnalysisBridgeSettings = {
       hostShaderFileId?: string | null;
       hostProgramBlockId?: string | null;
       includeAllHostPrograms?: boolean;
-      manualExtraFileIds?: string[];
     }
   >;
 };

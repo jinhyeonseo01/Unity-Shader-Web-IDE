@@ -76,8 +76,6 @@ export type ViewerV2Layout = {
   toolTitleEl: HTMLElement;
   toolSubtitleEl: HTMLElement;
   toolNoteEl: HTMLElement;
-  highlightSettingsToggleEl: HTMLButtonElement;
-  highlightSettingsToggleStateEl: HTMLElement;
   highlightSettingsRangeToggleEl: HTMLButtonElement;
   highlightSettingsRangeToggleStateEl: HTMLElement;
   highlightSettingsClearRecentHistoryEl: HTMLButtonElement;
@@ -95,9 +93,6 @@ export type ViewerV2Layout = {
   highlightSettingsBridgeSummaryEl: HTMLElement;
   highlightSettingsBridgeHostSelectEl: HTMLSelectElement;
   highlightSettingsBridgeProgramSelectEl: HTMLSelectElement;
-  highlightSettingsBridgeManualSelectEl: HTMLSelectElement;
-  highlightSettingsBridgeManualAddEl: HTMLButtonElement;
-  highlightSettingsBridgeManualListEl: HTMLElement;
   highlightSettingsMacroTabPresetsEl: HTMLButtonElement;
   highlightSettingsMacroTabIndividualEl: HTMLButtonElement;
   highlightSettingsMacroPanelPresetsEl: HTMLElement;

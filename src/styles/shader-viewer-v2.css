@@ -1277,11 +1277,6 @@
     background: rgba(42, 54, 73, 0.44);
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-bridge-list {
-    display: grid;
-    gap: 0.36rem;
-  }
-
   .shader-code-viewer-root--v2 .shader-viewer-v2-highlight-settings-divider {
     height: 1px;
     background: #3c3c3c;

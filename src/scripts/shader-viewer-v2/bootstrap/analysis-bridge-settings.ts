@@ -8,11 +8,7 @@ export function normalizeAnalysisBridgeSettings(
     hostShaderFileId: String(settings?.hostShaderFileId || "").trim() || null,
     hostProgramBlockId: String(settings?.hostProgramBlockId || "").trim() || null,
     includeAllHostPrograms: false, // option removed (plan §9 R5); old stored values read as auto
-    manualExtraFileIds: [...new Set(
-      (Array.isArray(settings?.manualExtraFileIds) ? settings?.manualExtraFileIds : [])
-        .map((fileId) => String(fileId || "").trim())
-        .filter(Boolean),
-    )],
+    // Old stored `manualExtraFileIds` lists (removed in R6) are dropped here.
   };
 }
 
@@ -21,7 +17,6 @@ export function createDefaultAnalysisBridgeSettings(): AnalysisBridgeSettings {
     hostShaderFileId: DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID,
     hostProgramBlockId: null,
     includeAllHostPrograms: false,
-    manualExtraFileIds: [],
   };
 }
 
@@ -32,8 +27,7 @@ export function isAnalysisBridgeSettingsEmpty(
   const defaults = createDefaultAnalysisBridgeSettings();
   return normalized.hostShaderFileId === defaults.hostShaderFileId
     && normalized.hostProgramBlockId === defaults.hostProgramBlockId
-    && normalized.includeAllHostPrograms === defaults.includeAllHostPrograms
-    && JSON.stringify(normalized.manualExtraFileIds) === JSON.stringify(defaults.manualExtraFileIds);
+    && normalized.includeAllHostPrograms === defaults.includeAllHostPrograms;
 }
 
 export function resolveAnalysisBridgeSettings(

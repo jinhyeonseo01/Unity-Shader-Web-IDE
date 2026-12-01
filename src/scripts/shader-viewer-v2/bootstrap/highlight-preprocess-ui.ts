@@ -23,7 +23,6 @@ export type HighlightPreprocessUiCallbacks = {
   onRefreshAnalyzer: () => void;
   onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => void;
   onSwitchHighlightSettingsMacroTab: (tabId: HighlightSettingsMacroTabId) => void;
-  onToggleInactiveSemanticDimming: () => void | Promise<void>;
   onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
   onToggleRuntimeTrace: () => void | Promise<void>;
   onClearRecentHistory: () => void | Promise<void>;
@@ -41,8 +40,6 @@ export type HighlightPreprocessUiCallbacks = {
     hostProgramBlockId: string | null;
     includeAllHostPrograms: boolean;
   }) => void | Promise<void>;
-  onAddBridgeManualFile: (fileId: string) => void | Promise<void>;
-  onRemoveBridgeManualFile: (fileId: string) => void | Promise<void>;
   onResetBridge: () => void | Promise<void>;
   getResolvedBridgeState: () => AnalysisBridgeResolvedState | null;
 };
@@ -156,13 +153,10 @@ export function createHighlightPreprocessUi(
 
   const syncUi = () => {
     const isOpen = state.highlightSettingsPopoverOpen;
-    const storedDimEnabled = state.inactiveSemanticDimmingEnabled;
     const storedRangeDimEnabled = state.inactiveBranchRangeDimmingEnabled;
     const effectiveDimEnabled = isEffectiveInactiveSemanticDimmingEnabled(state);
     const effectiveRangeDimEnabled = isEffectiveInactiveBranchRangeDimmingEnabled(state);
     const button = state.layout.highlightSettingsButtonEl;
-    const toggle = state.layout.highlightSettingsToggleEl;
-    const toggleState = state.layout.highlightSettingsToggleStateEl;
     const rangeToggle = state.layout.highlightSettingsRangeToggleEl;
     const rangeToggleState = state.layout.highlightSettingsRangeToggleStateEl;
     const clearRecentHistoryButton = state.layout.highlightSettingsClearRecentHistoryEl;
@@ -175,13 +169,6 @@ export function createHighlightPreprocessUi(
 
     button.setAttribute("aria-expanded", isOpen ? "true" : "false");
     button.classList.toggle("is-active", isOpen);
-    toggle.setAttribute("aria-pressed", storedDimEnabled ? "true" : "false");
-    toggle.classList.toggle("is-enabled", storedDimEnabled);
-    toggle.disabled = state.highlightAnalysisBusy;
-    toggleState.textContent = text(
-      state,
-      storedDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-    );
     rangeToggle.setAttribute("aria-pressed", storedRangeDimEnabled ? "true" : "false");
     rangeToggle.classList.toggle("is-enabled", storedRangeDimEnabled);
     rangeToggle.disabled = state.highlightAnalysisBusy;
@@ -241,7 +228,7 @@ export function createHighlightPreprocessUi(
         if (state.highlightSettingsPopoverOpen) {
           const focusTarget = state.highlightSettingsActiveTab === "analyzer"
             ? state.layout.highlightSettingsBridgeHostSelectEl
-            : state.layout.highlightSettingsToggleEl;
+            : state.layout.highlightSettingsRangeToggleEl;
           focusTarget.focus({ preventScroll: true });
         }
       });
@@ -345,11 +332,6 @@ export function createHighlightPreprocessUi(
       syncUi();
     });
 
-    state.layout.highlightSettingsToggleEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onToggleInactiveSemanticDimming();
-    });
-
     state.layout.highlightSettingsRangeToggleEl.addEventListener("click", (event) => {
       event.stopPropagation();
       void callbacks.onToggleInactiveBranchRangeDimming();
@@ -420,18 +402,6 @@ export function createHighlightPreprocessUi(
       });
     });
 
-    state.layout.highlightSettingsBridgeManualSelectEl.addEventListener("change", () => {
-      syncUi();
-    });
-
-    state.layout.highlightSettingsBridgeManualAddEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const nextFileId = state.layout.highlightSettingsBridgeManualSelectEl.value || "";
-      if (!nextFileId) {
-        return;
-      }
-      void callbacks.onAddBridgeManualFile(nextFileId);
-    });
 
     state.layout.highlightSettingsBridgeResetEl.addEventListener("click", (event) => {
       event.stopPropagation();

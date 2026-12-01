@@ -353,11 +353,6 @@ export function createPreprocessAnalysisController(
       hostShaderFileId: String(nextSettings.hostShaderFileId || "").trim() || null,
       hostProgramBlockId: String(nextSettings.hostProgramBlockId || "").trim() || null,
       includeAllHostPrograms: !!nextSettings.includeAllHostPrograms,
-      manualExtraFileIds: [...new Set(
-        (Array.isArray(nextSettings.manualExtraFileIds) ? nextSettings.manualExtraFileIds : [])
-          .map((candidate) => String(candidate || "").trim())
-          .filter(Boolean),
-      )],
     } satisfies AnalysisBridgeSettings;
     const previousSettings = resolveAnalysisBridgeSettings(state, normalizedFileId);
     const previousSerialized = JSON.stringify(previousSettings);

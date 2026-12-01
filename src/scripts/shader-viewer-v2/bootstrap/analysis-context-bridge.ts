@@ -12,7 +12,6 @@ import {
   type AnalysisBridgeLoadFilePayload,
   buildBlockBridgeCandidate,
   collectHostCandidates,
-  collectManualCandidates,
   getAnalysisBridgeFileDisplayPath,
   isHlslFamilyFile,
 } from "./analysis-context-bridge-candidates";
@@ -39,7 +38,6 @@ function buildReadOnlyBridgeState(
   fileId: string,
   settings: AnalysisBridgeSettings,
   hostCandidates: AnalysisBridgeOption[],
-  manualCandidates: AnalysisBridgeOption[],
   readOnlyReason: AnalysisBridgeResolvedState["readOnlyReason"],
 ): AnalysisBridgeResolvedState {
   return {
@@ -48,7 +46,6 @@ function buildReadOnlyBridgeState(
     readOnlyReason,
     settings,
     hostCandidates,
-    manualCandidates,
     hostShaderFileId: null,
     hostShaderDisplayPath: null,
     hostProgramBlockId: null,
@@ -69,7 +66,6 @@ function buildApplicableBridgeState(params: {
   ownerFileId: string;
   settings: AnalysisBridgeSettings;
   hostCandidates: AnalysisBridgeOption[];
-  manualCandidates: AnalysisBridgeOption[];
   hostShaderFileId: string | null;
   hostShaderDisplayPath: string | null;
   hostProgramBlockId: string | null;
@@ -89,7 +85,6 @@ function buildApplicableBridgeState(params: {
     readOnlyReason: null,
     settings: params.settings,
     hostCandidates: params.hostCandidates,
-    manualCandidates: params.manualCandidates,
     hostShaderFileId: params.hostShaderFileId,
     hostShaderDisplayPath: params.hostShaderDisplayPath,
     hostProgramBlockId: params.hostProgramBlockId,
@@ -157,20 +152,19 @@ export async function refreshAnalysisBridgeState(
     || getVirtualFileById(state.virtualWorkspace, normalizedFileId);
   const settings = resolveAnalysisBridgeSettings(state, normalizedFileId);
   const hostCandidates = collectHostCandidates(state, normalizedFileId);
-  const manualCandidates = collectManualCandidates(state, normalizedFileId);
 
   if (!currentFile) {
-    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, manualCandidates, "missing");
+    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, "missing");
     state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
     return resolved;
   }
   if ((currentFile as { language?: string }).language === "shaderlab") {
-    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, manualCandidates, "shaderlab");
+    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, "shaderlab");
     state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
     return resolved;
   }
   if (!isHlslFamilyFile(normalizedFileId, getAnalysisBridgeFileDisplayPath(state, normalizedFileId))) {
-    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, manualCandidates, "unsupported");
+    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, "unsupported");
     state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
     return resolved;
   }
@@ -179,17 +173,14 @@ export async function refreshAnalysisBridgeState(
     ? settings.hostShaderFileId
     : null;
   const selectedHostDisplayPath = selectedHostShaderFileId ? getAnalysisBridgeFileDisplayPath(state, selectedHostShaderFileId) : null;
-  const manualExtraFileIds = settings.manualExtraFileIds
-    .filter((candidate) => candidate !== normalizedFileId)
-    .filter((candidate) => manualCandidates.some((item) => item.fileId === candidate));
   const programOptions: AnalysisBridgeProgramOption[] = [];
   let hostProgramResolution: AnalysisBridgeHostProgramResolution = "none";
   let selectedProgramBlockId: string | null = null;
   let selectedProgramBlockIds: string[] = [];
-  let derivedReachableFileIds = [...manualExtraFileIds];
+  let derivedReachableFileIds: string[] = [];
   let derivedMacroNames: string[] = [];
   let strictReady = true;
-  const dependencyFileIds = new Set<string>(manualExtraFileIds);
+  const dependencyFileIds = new Set<string>();
 
   if (selectedHostShaderFileId) {
     dependencyFileIds.add(selectedHostShaderFileId);
@@ -253,7 +244,7 @@ export async function refreshAnalysisBridgeState(
         : [];
       if (selectedBlocks.length > 0) {
         const useSharedAutoContext = hostProgramResolution === "auto" && selectedBlocks.length > 1;
-        const derivedTargets = new Set<string>(manualExtraFileIds);
+        const derivedTargets = new Set<string>();
         const bridgeIncludeChains: AnalysisBridgeIncludeChain[] = useSharedAutoContext
           ? buildCollapsedCommonBridgeIncludeChains(selectedBlocks)
           : [];
@@ -301,7 +292,6 @@ export async function refreshAnalysisBridgeState(
           hostProgramBlockIds: selectedProgramBlockIds,
           hostProgramResolution,
           includeAllHostPrograms: hostProgramResolution === "all",
-          manualExtraFileIds,
           bridgeIncludeChains,
         });
         const overlay: ViewerV2AnalysisContextOverlay = {
@@ -315,10 +305,8 @@ export async function refreshAnalysisBridgeState(
             hostShaderFileId: selectedHostShaderFileId,
             hostProgramBlockId: selectedProgramBlockId && hostProgramResolution === "manual" ? selectedProgramBlockId : null,
             includeAllHostPrograms: hostProgramResolution === "all",
-            manualExtraFileIds,
           },
           hostCandidates,
-          manualCandidates,
           hostShaderFileId: selectedHostShaderFileId,
           hostShaderDisplayPath: selectedHostDisplayPath,
           hostProgramBlockId: selectedProgramBlockId,
@@ -344,7 +332,6 @@ export async function refreshAnalysisBridgeState(
     derivedReachableFileIds.length > 0
     || derivedMacroNames.length > 0
     || selectedHostShaderFileId
-    || manualExtraFileIds.length > 0
   )
     ? {
         hostContext: normalizeAnalysisBridgeHostContext({
@@ -355,7 +342,6 @@ export async function refreshAnalysisBridgeState(
           hostProgramBlockIds: selectedProgramBlockIds,
           hostProgramResolution,
           includeAllHostPrograms: hostProgramResolution === "all",
-          manualExtraFileIds,
           bridgeIncludeChains: [],
         }),
         extraReachableFileIds: derivedReachableFileIds,
@@ -369,10 +355,8 @@ export async function refreshAnalysisBridgeState(
       hostShaderFileId: selectedHostShaderFileId,
       hostProgramBlockId: selectedProgramBlockId && hostProgramResolution === "manual" ? selectedProgramBlockId : null,
       includeAllHostPrograms: hostProgramResolution === "all",
-      manualExtraFileIds,
     },
     hostCandidates,
-    manualCandidates,
     hostShaderFileId: selectedHostShaderFileId,
     hostShaderDisplayPath: selectedHostDisplayPath,
     hostProgramBlockId: selectedProgramBlockId,

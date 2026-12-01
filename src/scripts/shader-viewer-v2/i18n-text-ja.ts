@@ -98,10 +98,6 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.description": "前処理の分析と表示オプションです。右側のツールバーからも同じ項目を開けます。",
   "layout.highlightSettings.close.title": "詳細設定を閉じる",
   "layout.highlightSettings.close.aria": "詳細設定を閉じる",
-  "layout.highlightSettings.inactiveDim.title": "非アクティブなプリプロセスと動作を暗く表示",
-  "layout.highlightSettings.inactiveDim.description":
-    "現在選択されている分岐解析モードに基づき、非アクティブなプリプロセス分岐で解決された識別子や動作系トークンに semantic inactive の暗表示を適用します。",
-  "layout.highlightSettings.inactiveDim.aria": "非アクティブなプリプロセスと動作の暗表示を切り替える",
   "layout.highlightSettings.inactiveRange.title": "非アクティブなコードを暗く表示",
   "layout.highlightSettings.inactiveRange.description": "現在のキーワードでコンパイルされない #if 区間を暗くし、その中のシンボルも灰色にします。",
   "layout.highlightSettings.inactiveRange.aria": "非アクティブなコードの暗表示を切り替える",
@@ -129,7 +125,6 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.actions.export": "JSON を書き出し",
   "layout.highlightSettings.actions.import": "JSON を読み込み",
   "layout.highlightSettings.macros.title": "直接マクロ接続",
-  "layout.highlightSettings.analyzer.manual.title": "直接 HLSL 接続",
   "layout.highlightSettings.macros.description":
     "現在のアナライザーブリッジ文脈で使うマクロ構成を管理します。まずプリセットを選び、必要なら個別マクロを調整します。",
   "layout.highlightSettings.macros.individual.description":

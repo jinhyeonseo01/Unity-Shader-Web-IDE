@@ -58,20 +58,6 @@ export function collectHostCandidates(state: RuntimeState, ownerFileId: string):
   return [...out.values()].sort((left, right) => left.displayPath.localeCompare(right.displayPath, "en", { sensitivity: "base" }));
 }
 
-export function collectManualCandidates(state: RuntimeState, ownerFileId: string): AnalysisBridgeOption[] {
-  const out = new Map<string, AnalysisBridgeOption>();
-  for (const entry of state.documentState.filesById.values()) {
-    if (!isHlslFamilyFile(entry.fileId, entry.displayPath)) continue;
-    out.set(entry.fileId, { fileId: entry.fileId, displayPath: entry.displayPath });
-  }
-  for (const file of listVirtualWorkspaceFiles(state.virtualWorkspace)) {
-    if (!isHlslFamilyFile(file.fileId, file.path)) continue;
-    out.set(file.fileId, { fileId: file.fileId, displayPath: file.path });
-  }
-  out.delete(ownerFileId);
-  return [...out.values()].sort((left, right) => left.displayPath.localeCompare(right.displayPath, "en", { sensitivity: "base" }));
-}
-
 function extractDirectIncludeEdgesFromSource(
   state: RuntimeState,
   sourceFileId: string,

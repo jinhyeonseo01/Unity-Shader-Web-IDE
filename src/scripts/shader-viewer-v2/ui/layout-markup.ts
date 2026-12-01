@@ -359,25 +359,6 @@ export function renderViewerV2LayoutMarkup(
       <div class="shader-viewer-v2-highlight-settings-panel shader-viewer-v2-highlight-settings-panel--general" data-svv2-highlight-settings-panel-general>
       <section class="shader-viewer-v2-highlight-settings-group">
         <div class="shader-viewer-v2-highlight-settings-group-children">
-          <!-- Merged into the row below (plan §9 R5, 2026-11-27); kept for the UI sync code. -->
-          <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested" hidden>
-            <div class="shader-viewer-v2-highlight-settings-copy">
-              <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveDim.title")}</p>
-              <p class="shader-viewer-v2-highlight-settings-row-description">${text("layout.highlightSettings.inactiveDim.description")}</p>
-            </div>
-            <button
-              type="button"
-              class="shader-viewer-v2-switch"
-              data-svv2-highlight-settings-toggle
-              aria-label="${text("layout.highlightSettings.inactiveDim.aria")}"
-              aria-pressed="false"
-            >
-              <span class="shader-viewer-v2-switch-track">
-                <span class="shader-viewer-v2-switch-thumb"></span>
-              </span>
-              <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-            </button>
-          </div>
           <div class="shader-viewer-v2-highlight-settings-row shader-viewer-v2-highlight-settings-row--nested">
             <div class="shader-viewer-v2-highlight-settings-copy">
               <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
@@ -464,29 +445,8 @@ export function renderViewerV2LayoutMarkup(
             <span class="shader-viewer-v2-switch-label" data-svv2-highlight-settings-runtime-trace-toggle-state>${text("layout.highlightSettings.state.off")}</span>
           </button>
         </div>
-          </div>
-          <div class="shader-viewer-v2-workspace-switcher" data-svv2-files-workspace-switcher hidden>
-            <div class="shader-viewer-v2-workspace-switcher-row">
-              <select
-                class="shader-viewer-v2-mode-select shader-viewer-v2-workspace-select"
-                data-svv2-files-workspace-select
-                aria-label="${text("layout.workspaceSwitcher.aria")}"
-              ></select>
-              <div class="shader-viewer-v2-workspace-switcher-actions" data-svv2-files-workspace-actions>
-                <button
-                  type="button"
-                  class="shader-viewer-v2-icon-btn shader-viewer-v2-icon-btn--workspace"
-                  data-svv2-workspace-menu
-                  title="${text("layout.workspaceSwitcher.menu.title")}"
-                  aria-label="${text("layout.workspaceSwitcher.menu.title")}"
-                  aria-haspopup="menu"
-                >
-                  <span class="shader-viewer-v2-icon-slot" data-svv2-icon-workspace-menu></span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      </div>
+      </div>
       <div class="shader-viewer-v2-highlight-settings-panel" data-svv2-highlight-settings-panel-analyzer hidden>
         <div class="shader-viewer-v2-highlight-settings-reserved">
           <p class="shader-viewer-v2-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.title")}</p>
@@ -520,30 +480,6 @@ export function renderViewerV2LayoutMarkup(
         <p class="shader-viewer-v2-highlight-settings-bridge-summary" data-svv2-highlight-settings-bridge-summary>
           ${text("layout.highlightSettings.analyzer.summary.loading")}
         </p>
-        <!-- Hidden (plan §9 R5, 2026-11-27): the new core does not read the
-             manual extra files, so the control had no effect. -->
-        <div class="shader-viewer-v2-highlight-settings-divider" role="presentation" hidden></div>
-        <section class="shader-viewer-v2-highlight-settings-group shader-viewer-v2-highlight-settings-group--manual" data-svv2-highlight-settings-bridge-manual-group hidden>
-          <div class="shader-viewer-v2-highlight-settings-group-head">
-            <div class="shader-viewer-v2-highlight-settings-group-head-copy">
-              <p class="shader-viewer-v2-highlight-settings-group-title">${text("layout.highlightSettings.analyzer.manual.title")}</p>
-              <p class="shader-viewer-v2-highlight-settings-group-description">${text("layout.highlightSettings.analyzer.manual.description")}</p>
-            </div>
-          </div>
-          <div class="shader-viewer-v2-highlight-settings-controls">
-            <div class="shader-viewer-v2-highlight-settings-action-row shader-viewer-v2-highlight-settings-action-row--stacked">
-              <select
-                class="shader-viewer-v2-mode-select shader-viewer-v2-highlight-settings-preset-select"
-                data-svv2-highlight-settings-bridge-manual-select
-                aria-label="${text("layout.highlightSettings.analyzer.manual.title")}"
-              ></select>
-              <button type="button" class="shader-viewer-v2-btn shader-viewer-v2-btn--subtle" data-svv2-highlight-settings-bridge-manual-add>
-                ${text("layout.highlightSettings.analyzer.manual.add")}
-              </button>
-            </div>
-          </div>
-          <div class="shader-viewer-v2-highlight-settings-bridge-list" data-svv2-highlight-settings-bridge-manual-list></div>
-        </section>
         <div class="shader-viewer-v2-highlight-settings-divider" role="presentation"></div>
         <section class="shader-viewer-v2-highlight-settings-group shader-viewer-v2-highlight-settings-group--macro">
           <div class="shader-viewer-v2-highlight-settings-group-head">

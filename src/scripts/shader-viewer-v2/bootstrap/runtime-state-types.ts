@@ -89,7 +89,6 @@ export type AnalysisBridgeSettings = {
   hostShaderFileId: string | null;
   hostProgramBlockId: string | null;
   includeAllHostPrograms: boolean;
-  manualExtraFileIds: string[];
 };
 
 export type AnalysisBridgeOption = {
@@ -108,7 +107,6 @@ export type AnalysisBridgeResolvedState = {
   readOnlyReason: "missing" | "shaderlab" | "unsupported" | null;
   settings: AnalysisBridgeSettings;
   hostCandidates: AnalysisBridgeOption[];
-  manualCandidates: AnalysisBridgeOption[];
   hostShaderFileId: string | null;
   hostShaderDisplayPath: string | null;
   hostProgramBlockId: string | null;
