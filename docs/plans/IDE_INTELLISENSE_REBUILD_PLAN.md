@@ -774,9 +774,9 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 - [x] 7e 작은 UI 요청(2026-12-03) — `db750486`. ① 파일 페이지 하단 "Full source" 띠의 "Open in IDE"를 접힌 본문 안에서 "Show source" 오른쪽(요약 줄)으로 옮겨 소스를 숨겨도 보이게 했다(`IdeFileSourcePanel.astro`). ② "JSON 내보내기/가져오기"를 "매크로 설정 내보내기/가져오기"로 바꾸고(7개 언어, 도움말 ko·en·ja·zh-cn), 두 탭 모두의 설정을 담으므로 "매크로 연결" 머리 바로 아래, 탭 위로 옮겼다. 확인: `tsc`, `check:runtime`, `build`, 브라우저(소스 접힘 상태에서 버튼이 토글 오른쪽 8px, 버튼이 탭보다 위)
 
 7f~7j 워크스페이스 탐색기·템플릿·통합 탐색기(사용자 요청 2026-12-03, 검토: `docs/reviews/workspace-explorer-2026-12-03.md`):
-- [x] 7f 검토 문서 — 이 커밋. VS Code 탐색기·Unity Project 창·Rider를 기준으로 탐색기 머리, 우클릭 메뉴, 워크스페이스 선택, 템플릿 11종, Shaders·워크스페이스·Graph 통합 방향을 정리했다. 목표 모델은 한 탐색기에 `Assets`(편집 가능)와 `Packages`(읽기 전용)를 함께 두는 Unity Project 창 방식
-- [ ] 7g 우클릭 메뉴 그룹·구분선, 템플릿 수정(forward 키워드 보강, fullscreen을 `Blit.hlsl` `Vert`로, particles의 근거 없는 `never_use_dxc` 제거)
-- [ ] 7h 탐색기 머리 정리: 새 파일·새 폴더·모두 접기만 아이콘으로, ZIP 불러오기·내보내기는 ⋯ 메뉴로. 도구줄 "내보내기"와 ZIP 내보내기 중복 제거. URP Unlit 최소 템플릿 추가
+- [x] 7f 검토 문서 — `81fa7c56`. VS Code 탐색기·Unity Project 창·Rider를 기준으로 탐색기 머리, 우클릭 메뉴, 워크스페이스 선택, 템플릿 11종, Shaders·워크스페이스·Graph 통합 방향을 정리했다. 목표 모델은 한 탐색기에 `Assets`(편집 가능)와 `Packages`(읽기 전용)를 함께 두는 Unity Project 창 방식
+- [x] 7g 우클릭 메뉴 그룹·구분선과 템플릿의 URP 17.6 부합 수정 — 이 커밋. 메뉴: 공용 `showContextMenu`에 `group`(바뀌면 구분선)을 더하고 워크스페이스 메뉴를 만들기 | 열기 | 잘라내기·복사·붙여넣기·복제 | 경로 | 이름 바꾸기·삭제 | 접기·펼치기 순으로. 템플릿(검토 §4.1): forward는 APV(`ProbeVolumeVariants.hlsl` + `SampleProbeVolumePixel`), `shadowMask`, 소프트 섀도 단계, SSAO, 라이트 레이어, Meta의 `EDITOR_VISUALIZATION`. fullscreen은 Core `Blit.hlsl`의 `Vert`. particles는 17.6 원본에 없는 `never_use_dxc` 제거. 확인: `check-workspace-file-templates`, `tsc`, `check:runtime`, 브라우저(Assets 우클릭: 새 파일·새 폴더 | 붙여넣기 | 상대 경로 복사 | 모두 접기·펼치기)
+- [ ] 7h 템플릿 종류 정리(검토 §4.2): URP Unlit 최소 템플릿을 더해 `.shader` 기본값으로, forward는 "Simple Lit (Blinn-Phong)"으로 이름을 밝히고 PBR 전환 안내, particles를 패키지 사본에서 템플릿 안에 직접 쓴 짧은 셰이더로, hlsli `SafeNormalize`, cginc 정리, 목록 순서. 그다음 탐색기 머리 정리(새 파일·새 폴더·모두 접기만 아이콘, ZIP은 ⋯ 메뉴, 도구줄 "내보내기"와 ZIP 내보내기 중복 제거)
 - [ ] 7i 인라인 이름 입력(새 파일·이름 바꾸기), 단축키(F2·Delete·Ctrl+C/X/V)와 메뉴 표시, 우클릭 "새 셰이더 ▸" 하위 메뉴, `Assets` 루트 줄을 워크스페이스 전환기로
 - [ ] 7j (R9 이후) 트리 모델 통합(`Assets` + `Packages`)과 Graph 워크스페이스 overlay(워크스페이스 include 간선을 `ReferenceGraphManifest`로 합치기, "그래프에서 보기"·"탐색기에서 보기")
 

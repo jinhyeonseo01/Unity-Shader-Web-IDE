@@ -2484,6 +2484,12 @@
     background: #6e3636;
   }
 
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item-separator {
+    height: 1px;
+    margin: 0.16rem 0.3rem;
+    background: #45494f;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-context-menu-item:disabled {
     opacity: 0.45;
     cursor: default;

@@ -72,24 +72,62 @@ JetBrains Rider(Unity 지원):
 
 ## 4. 템플릿 검토
 
-URP 17.6 패키지 원본(`Packages/`)과 맞춰 본 결과.
+기준 셋(사용자 2026-12-03): ① 새 셰이더를 시작할 뼈대로 좋은가(읽기 쉽고, 고칠 곳이 템플릿 안에 있고, 확장 방향이 보이는가) ② 제공 종류가 적절하고 좋은 예시인가 ③ 초기 코드가 최신 URP(17.6) 코드와 맞는가. 원본은 `Packages/`의 URP·Core 17.6.
 
-| 템플릿 | 판단 | 할 일 |
-| --- | --- | --- |
-| `shader-urp-forward` | 구조는 맞다(ForwardOnly + ShadowCaster·DepthOnly·DepthNormalsOnly·Meta, BlinnPhong). 빠진 키워드가 있다 | 소프트 섀도 단계(`_SHADOWS_SOFT_LOW/MEDIUM/HIGH`, `Shadows.hlsl`이 단계별로 분기), `_SCREEN_SPACE_OCCLUSION`, `_LIGHT_LAYERS`, `DOTS.hlsl`(GPU Resident Drawer) 추가. 라이트맵·LOD 크로스페이드는 주석으로 안내 |
-| `shader-urp-fullscreen-blit` | 동작은 하지만 정점 셰이더와 `_BlitTexture`·`_BlitScaleBias`를 직접 선언한다. `Core.hlsl` 뒤에 `Common.hlsl`을 또 넣는다 | URP 표준인 `core/Runtime/Utilities/Blit.hlsl` + `#pragma vertex Vert`로 바꾼다(Bloom·CameraMotionBlur 등 패키지 셰이더와 같은 방식) |
-| `shader-urp-particles-unlit` | 패키지 ParticlesUnlit 구조와 같다. 다만 `HLSLINCLUDE #pragma never_use_dxc`와 "패키지 지침을 따른다"는 주석은 17.6 원본에 없다(패키지 안에서는 `XR/XRMirrorView.shader`만 씀) | 그 블록을 지운다 |
-| `shader-urp-ugui-image` | uGUI 기본 계약(스텐실, RectMask2D, 알파 클립) 맞음 | 없음 |
-| `hlsl-urp-include`, `hlsli-shared-include`, `cginc-legacy-include` | include guard, 현행 URP 조명 함수 사용 | 없음 |
-| `hlsl-shadergraph-custom-function` | `_float`/`_half` 진입점, `SHADERGRAPH_PREVIEW` 분기 맞음 | 없음 |
-| `compute-rwtexture-kernel` | 최소 커널, 범위 검사 있음 | 없음 |
-| `urtshader-unified-rt` | Core `UnifiedRayTracing/Bindings.hlsl`의 `UNIFIED_RT_*` 매크로 계약과 맞음 | 없음 |
-| `txt-empty` | — | 없음 |
+### 4.1 템플릿별
 
-빠진 종류:
+**`shader-urp-forward` (`.shader` 기본값, BlinnPhong 조명)**
 
-- **URP Unlit 최소 셰이더.** 학습용으로 가장 먼저 찾는 출발점인데, 지금은 조명·그림자를 다 갖춘 forward 템플릿뿐이다. Unlit.shader처럼 `Unlit`(UniversalForward) + DepthOnly·DepthNormalsOnly만 있는 짧은 템플릿을 더한다.
-- Lit(PBR) 템플릿은 `UniversalFragmentPBR`을 쓰는 변형으로 forward 템플릿의 옵션 정도로 충분하다. 별도 종류로 늘리지 않는다.
+- ① 뼈대: 좋다. `Starter*` 이름으로 패키지 구조체와 겹치지 않고, `UnityPerMaterial` CBUFFER(SRP Batcher), 표면·입력 데이터 초기화 함수가 나뉘어 있어 고칠 곳이 분명하다. ShadowCaster·DepthOnly·DepthNormalsOnly·Meta는 패키지 패스 파일을 재사용해 짧다. 끝의 확장 안내 주석(GBuffer, MotionVectors, Universal2D)도 쓸모 있다.
+- ③ URP 부합(7g에서 고침):
+  - GI가 `SampleSH`뿐이었다. Unity 6의 적응형 프로브 볼륨(APV)을 켠 프로젝트에서는 앰비언트 프로브만 받는다. SimpleLit처럼 `ProbeVolumeVariants.hlsl`을 넣고 `PROBE_VOLUMES_L1/L2`일 때 `SampleProbeVolumePixel`로 바꿨다.
+  - `inputData.shadowMask`가 0이었다. UnlitForwardPass처럼 `half4(1,1,1,1)`.
+  - 소프트 섀도 단계(`_SHADOWS_SOFT_LOW/MEDIUM/HIGH`, Lit과 같은 한 줄 형태), `_SCREEN_SPACE_OCCLUSION`, `_LIGHT_LAYERS` 추가(BlinnPhong 경로가 이미 처리하는 키워드).
+  - Meta 패스에 `EDITOR_VISUALIZATION`(Lit·SimpleLit Meta와 같음).
+  - 라이트맵·LOD 크로스페이드·`DOTS.hlsl`(GPU Resident Drawer)은 모든 패스에 손대야 해서 주석 안내로 남긴다.
+- 남은 것: `"IgnoreProjector"` 태그와 `LOD 200`은 URP에서 뜻이 없다(7h에서 정리).
+
+**`shader-urp-fullscreen-blit`**
+
+- ③ 자체 정점 셰이더와 `_BlitTexture`·`_BlitScaleBias`를 직접 선언하고 `Core.hlsl` 뒤에 `Common.hlsl`을 또 넣었다. URP 패키지 셰이더(Bloom, CameraMotionBlur, HDRDebugView)는 Core `Runtime/Utilities/Blit.hlsl`의 `Vert`를 쓴다. 7g에서 그 방식으로 바꿨다(동적 해상도 스케일도 `Vert`가 처리).
+- ① 뼈대로 좋다(색 보정 한 가지 예). Full Screen Pass Renderer Feature에서 쓰려면 Requirements에 Color가 필요하다는 안내가 있으면 더 좋다(7h).
+
+**`shader-urp-particles-unlit`**
+
+- ③ `HLSLINCLUDE #pragma never_use_dxc`와 "패키지 지침"이라는 주석은 17.6 ParticlesUnlit.shader에 없다(패키지 안에서는 `XR/XRMirrorView.shader`만 쓴다). 7g에서 지웠다.
+- ① 뼈대로는 약하다. 패스 본문이 전부 패키지의 `ParticlesUnlitForwardPass.hlsl` 등을 include하고 `CustomEditor`도 패키지 GUI라서, 사용자가 이 파일에서 바꿀 수 있는 것이 거의 없다. 사실상 패키지 셰이더 사본이다. 7h에서 정점 색, 블렌드 모드, 플립북 UV, 소프트 파티클(`DeclareDepthTexture.hlsl`)을 템플릿 안에 직접 쓴 짧은 셰이더로 바꾼다.
+
+**`shader-urp-ugui-image`**
+
+- ③ 스텐실·RectMask2D(`_ClipRect`, 소프트니스)·알파 클립 계약은 맞다. Unity 기본 UI 셰이더의 `_TextureSampleAdd`(Alpha8 글꼴 텍스처용)가 없는데, Image 전용이라 괜찮다. 주석 한 줄로 밝힌다(7h).
+- ① 좋은 뼈대.
+
+**`hlsl-urp-include` (`.hlsl` 기본값)**
+
+- ① include guard, 구조체 + 함수 하나로 "헬퍼 include" 예로 충분하다. ③ `SampleSH`만 쓰는 점은 forward와 같은 한계지만 헬퍼 예시라 주석으로만 밝힌다.
+
+**`hlsl-shadergraph-custom-function`**
+
+- ① ③ 좋다. `_float`/`_half` 두 진입점, `SHADERGRAPH_PREVIEW` 분기, 노드 Name과 함수 이름을 맞추라는 안내가 Shader Graph 17.6 규칙과 맞다.
+
+**`hlsli-shared-include`**
+
+- `SafeNormal`이 `normalize(n + half3(0,0,1e-5))`로 +Z 쪽으로 치우친다. Core `Common.hlsl`의 `SafeNormalize`를 쓰면 된다(7h). Unity 문서가 셰이더 include 확장자로 드는 것은 `.hlsl`·`.cginc`이므로 이 종류는 우선순위가 낮다.
+
+**`cginc-legacy-include`**
+
+- Built-in 렌더 파이프라인용 예시다. `fixed`와 `0.5h` 접미사를 섞어 쓴다(7h에서 정리). URP 학습 흐름에서는 목록 끝으로 내린다.
+
+**`compute-rwtexture-kernel`, `urtshader-unified-rt`, `txt-empty`**
+
+- 컴퓨트는 범위 검사가 있는 최소 커널로 좋다. Unified RT는 Core `UnifiedRayTracing/Bindings.hlsl`의 `UNIFIED_RT_*` 계약과 맞는다.
+
+### 4.2 종류가 적절한가
+
+- **빠진 것: URP Unlit 최소 셰이더.** Unity의 Create > Shader > Unlit Shader에 해당하는, 학습자가 가장 먼저 찾는 출발점이다. 지금 `.shader` 기본값이 조명·그림자·패스 다섯 개를 갖춘 forward 템플릿이라 첫 파일로는 무겁다. 7h에서 `shader-urp-unlit`(UnlitForwardPass 방식: `UniversalForward` 패스 하나 + DepthOnly·DepthNormalsOnly, 텍스처·색·포그·알파 클립)을 더하고 `.shader` 기본값으로 삼는다. 지금 forward 템플릿은 "Simple Lit (Blinn-Phong)"으로 이름을 밝힌다.
+- **PBR Lit**은 forward 템플릿의 `UniversalFragmentBlinnPhong`을 `UniversalFragmentPBR`로 바꾸는 주석 안내로 충분하다. 종류를 늘리지 않는다.
+- **파티클**은 위처럼 패키지 사본에서 직접 쓴 짧은 셰이더로.
+- 목록 순서: Unlit → Simple Lit → Fullscreen → UI → Particles → Shader Graph Custom Function → HLSL include → Compute → Unified RT → HLSLI → CGINC → TXT.
 
 ## 5. Shaders·워크스페이스·Graph를 하나의 탐색기 체계로
 
@@ -99,4 +137,4 @@ URP 17.6 패키지 원본(`Packages/`)과 맞춰 본 결과.
 2. **Graph는 같은 모델을 입력으로.** `ReferenceGraphManifest`(파일 + include 간선)를 패키지 manifest와 워크스페이스 overlay를 합쳐 만든다. 워크스페이스 파일의 include 간선은 이미 분석 워커가 해석하므로(가상 파일 → 패키지 파일 경로 해석), 그 결과를 manifest 모양으로 내보내면 된다. 워크스페이스 노드는 다른 색으로 표시하고, 노드를 누르면 워크스페이스 페이지의 그 파일을 연다.
 3. **탐색기에서 그래프로.** 트리 우클릭에 "그래프에서 보기"를 두고 그 파일을 루트로 Graph를 연다. 반대로 Graph 노드에서 "탐색기에서 보기".
 
-순서: 3.2(메뉴) → 4(템플릿 수정과 Unlit 추가) → 3.1(머리 정리) → 3.3·3.4(인라인 입력, 루트 전환기) → 5-1(트리 모델 통합) → 5-2·5-3(Graph overlay). 5는 R9 이후 별도 단계로 계획에 올린다.
+순서: 3.2(메뉴)와 4의 URP 부합 수정(7g) → 4.2 종류 정리(7h) → 3.1(머리 정리) → 3.3·3.4(인라인 입력, 루트 전환기) → 5-1(트리 모델 통합) → 5-2·5-3(Graph overlay). 5는 R9 이후 별도 단계로 계획에 올린다.

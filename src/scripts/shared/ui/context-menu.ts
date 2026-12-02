@@ -3,6 +3,8 @@ export type ContextMenuAction<TActionId extends string = string> = {
   label: string;
   enabled: boolean;
   danger?: boolean;
+  // Actions with different groups get a separator between them.
+  group?: string;
 };
 
 export function showContextMenu<TActionId extends string>(options: {
@@ -21,7 +23,15 @@ export function showContextMenu<TActionId extends string>(options: {
   } = options;
 
   menuEl.innerHTML = "";
-  for (const action of actions) {
+  let previousGroup: string | undefined;
+  actions.forEach((action, index) => {
+    if (index > 0 && action.group !== previousGroup) {
+      const separator = document.createElement("div");
+      separator.className = `${itemClassName}-separator`;
+      separator.setAttribute("role", "separator");
+      menuEl.appendChild(separator);
+    }
+    previousGroup = action.group;
     const button = document.createElement("button");
     button.type = "button";
     button.className = `${itemClassName}${action.danger ? " is-danger" : ""}`;
@@ -34,7 +44,7 @@ export function showContextMenu<TActionId extends string>(options: {
       onAction(action.id);
     });
     menuEl.appendChild(button);
-  }
+  });
 
   menuEl.hidden = false;
   menuEl.style.left = `${Math.max(6, Math.floor(point.x))}px`;

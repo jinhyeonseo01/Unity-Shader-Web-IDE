@@ -95,6 +95,9 @@ async function main() {
       '"LightMode" = "UniversalForwardOnly"',
       '"LightMode" = "DepthNormalsOnly"',
       "#pragma multi_compile _ _CLUSTER_LIGHT_LOOP",
+      "#pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH",
+      "#pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION",
+      "#pragma multi_compile _ _LIGHT_LAYERS",
       "UniversalFragmentBlinnPhong(inputData, surfaceData)",
       "GetShadowCoord(positionInputs)",
       "VertexLighting(positionInputs.positionWS, normalInputs.normalWS)",
@@ -185,15 +188,17 @@ async function main() {
     fullscreenShaderTemplate,
     [
       'Shader "Hidden/Custom/Fullscreen/FullscreenBlit"',
-      "GetFullScreenTriangleVertexPosition",
-      "GetFullScreenTriangleTexCoord",
-      "TEXTURE2D_X(_BlitTexture);",
-      "float4 _BlitScaleBias;",
-      "SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_BlitTexture, uv)",
+      '#include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"',
+      "#pragma vertex Vert",
+      "SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, input.texcoord)",
       'Name "Fullscreen Blit"',
       "ZTest Always",
     ],
     "fullscreen blit shader template should follow the URP full-screen pass / blit texture contract",
+  );
+  assert(
+    !fullscreenShaderTemplate.includes("TEXTURE2D_X(_BlitTexture);"),
+    "fullscreen blit shader template should take _BlitTexture from Blit.hlsl instead of redeclaring it",
   );
 
   const particlesShaderTemplate = buildWorkspaceFileTemplate("ParticlesUnlit.shader", "shader-urp-particles-unlit");
@@ -201,7 +206,6 @@ async function main() {
     particlesShaderTemplate,
     [
       'Shader "Custom/Particles/ParticlesUnlit"',
-      "#pragma never_use_dxc",
       "ParticlesUnlitInput.hlsl",
       "ParticlesUnlitForwardPass.hlsl",
       "ParticlesDepthOnlyPass.hlsl",
@@ -209,6 +213,10 @@ async function main() {
       'CustomEditor "UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader"',
     ],
     "URP particles template should align with the package Particles Unlit shader structure",
+  );
+  assert(
+    !particlesShaderTemplate.includes("never_use_dxc"),
+    "URP 17.6 ParticlesUnlit.shader has no never_use_dxc, so the template should not add it",
   );
 
   const hlsliTemplate = buildWorkspaceFileTemplate("Starter.hlsli");

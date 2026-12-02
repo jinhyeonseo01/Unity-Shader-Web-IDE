@@ -29,6 +29,7 @@ export type WorkspaceContextAction = {
   label: string;
   enabled: boolean;
   danger?: boolean;
+  group?: string;
 };
 
 export function hideWorkspaceContextMenu(menuEl: HTMLElement): void {
@@ -61,37 +62,40 @@ export function getWorkspaceContextActions(
   const canDelete = target.kind !== "empty" && !isRootFolder;
   const canCopyCut = target.kind !== "empty" && !isRootFolder;
   const actions: WorkspaceContextAction[] = [];
+  const add = (id: WorkspaceContextActionId, group: string, enabled = true, danger = false) => {
+    actions.push({ id, label: getViewerText(locale, `context.workspace.${id}`), enabled, group, ...(danger ? { danger } : {}) });
+  };
 
-  if (target.kind === "file") {
-    actions.push({ id: "open-file", label: getViewerText(locale, "context.workspace.open-file"), enabled: true });
-  }
+  // VS Code explorer order: create | open | clipboard | paths | rename & delete | tree view.
+  // Delete stays last of the edit actions so it is never next to Copy.
   if (target.kind !== "file") {
-    actions.push({ id: "new-file", label: getViewerText(locale, "context.workspace.new-file"), enabled: true });
-    actions.push({ id: "new-folder", label: getViewerText(locale, "context.workspace.new-folder"), enabled: true });
-    actions.push({ id: "collapse-all", label: getViewerText(locale, "context.workspace.collapse-all"), enabled: true });
-    actions.push({ id: "expand-all", label: getViewerText(locale, "context.workspace.expand-all"), enabled: true });
+    add("new-file", "create");
+    add("new-folder", "create");
   }
-  if (canDuplicate) {
-    actions.push({ id: "duplicate", label: getViewerText(locale, "context.workspace.duplicate"), enabled: true });
-  }
-  if (target.kind !== "empty") {
-    actions.push({
-      id: "copy-relative-path",
-      label: getViewerText(locale, "context.workspace.copy-relative-path"),
-      enabled: true,
-    });
-  }
-  if (canRename) {
-    actions.push({ id: "rename", label: getViewerText(locale, "context.workspace.rename"), enabled: true });
-  }
-  if (canDelete) {
-    actions.push({ id: "delete", label: getViewerText(locale, "context.workspace.delete"), enabled: true, danger: true });
+  if (target.kind === "file") {
+    add("open-file", "open");
   }
   if (canCopyCut) {
-    actions.push({ id: "copy", label: getViewerText(locale, "context.workspace.copy"), enabled: true });
-    actions.push({ id: "cut", label: getViewerText(locale, "context.workspace.cut"), enabled: true });
+    add("cut", "clipboard");
+    add("copy", "clipboard");
   }
-  actions.push({ id: "paste", label: getViewerText(locale, "context.workspace.paste"), enabled: hasClipboard });
+  add("paste", "clipboard", hasClipboard);
+  if (canDuplicate) {
+    add("duplicate", "clipboard");
+  }
+  if (target.kind !== "empty") {
+    add("copy-relative-path", "path");
+  }
+  if (canRename) {
+    add("rename", "modify");
+  }
+  if (canDelete) {
+    add("delete", "modify", true, true);
+  }
+  if (target.kind !== "file") {
+    add("collapse-all", "tree");
+    add("expand-all", "tree");
+  }
   return actions;
 }
 

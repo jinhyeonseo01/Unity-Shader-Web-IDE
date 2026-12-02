@@ -228,7 +228,14 @@ ${INDENT}${INDENT}${INDENT}inputData.vertexLighting = half3(0.0h, 0.0h, 0.0h);
 ${INDENT}${INDENT}${INDENT}inputData.fogCoord = InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactor);
 ${INDENT}${INDENT}#endif
 ${INDENT}${INDENT}${INDENT}inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+${INDENT}${INDENT}${INDENT}inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
+${INDENT}${INDENT}#if !defined(LIGHTMAP_ON) && (defined(PROBE_VOLUMES_L1) || defined(PROBE_VOLUMES_L2))
+${INDENT}${INDENT}${INDENT}// Adaptive Probe Volumes (ProbeVolumeVariants.hlsl below), per pixel like SimpleLit.
+${INDENT}${INDENT}${INDENT}inputData.bakedGI = SampleProbeVolumePixel(half3(0.0h, 0.0h, 0.0h), GetAbsolutePositionWS(inputData.positionWS),
+${INDENT}${INDENT}${INDENT}${INDENT}inputData.normalWS, inputData.viewDirectionWS, input.positionCS.xy);
+${INDENT}${INDENT}#else
 ${INDENT}${INDENT}${INDENT}inputData.bakedGI = SampleSH(inputData.normalWS);
+${INDENT}${INDENT}#endif
 ${INDENT}${INDENT}}
 
 ${INDENT}${INDENT}StarterVaryings ForwardVertex(StarterAttributes input)
@@ -290,8 +297,11 @@ ${INDENT}${INDENT}${INDENT}#pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIG
 ${INDENT}${INDENT}${INDENT}#pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
 ${INDENT}${INDENT}${INDENT}#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 ${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _SHADOWS_SOFT
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+${INDENT}${INDENT}${INDENT}#pragma multi_compile _ _LIGHT_LAYERS
 ${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 ${INDENT}${INDENT}${INDENT}ENDHLSL
 ${INDENT}${INDENT}}
 
@@ -361,6 +371,7 @@ ${INDENT}${INDENT}${INDENT}HLSLPROGRAM
 ${INDENT}${INDENT}${INDENT}#pragma target 3.0
 ${INDENT}${INDENT}${INDENT}#pragma vertex UniversalVertexMeta
 ${INDENT}${INDENT}${INDENT}#pragma fragment StarterMetaFragment
+${INDENT}${INDENT}${INDENT}#pragma shader_feature EDITOR_VISUALIZATION
 ${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ALPHATEST_ON
 ${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
 ${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/UniversalMetaPass.hlsl"
@@ -379,6 +390,7 @@ ${INDENT}${INDENT}// Optional Unity 6 / URP 17 extensions per project feature:
 ${INDENT}${INDENT}// - Add a UniversalGBuffer pass and switch this forward pass to UniversalForward if you need a real deferred path.
 ${INDENT}${INDENT}// - Add MotionVectors / XRMotionVectors only when TAA, XR, or motion-vector consumers matter.
 ${INDENT}${INDENT}// - Add Universal2D only for the 2D Renderer.
+${INDENT}${INDENT}// - Lightmaps (LIGHTMAP_ON, DIRLIGHTMAP_COMBINED, ...), LOD_FADE_CROSSFADE and DOTS.hlsl (GPU Resident Drawer): copy the pragmas from URP Lit.shader into every pass when you need them.
 ${INDENT}}
 
 ${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
@@ -536,48 +548,23 @@ ${INDENT}${INDENT}${INDENT}ZTest Always
 
 ${INDENT}${INDENT}${INDENT}HLSLPROGRAM
 ${INDENT}${INDENT}${INDENT}#pragma target 2.0
-${INDENT}${INDENT}${INDENT}#pragma vertex FullscreenVertex
+${INDENT}${INDENT}${INDENT}#pragma vertex Vert
 ${INDENT}${INDENT}${INDENT}#pragma fragment FullscreenFragment
 
 ${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
-
-${INDENT}${INDENT}${INDENT}TEXTURE2D_X(_BlitTexture);
-${INDENT}${INDENT}${INDENT}SAMPLER(sampler_BlitTexture);
+${INDENT}${INDENT}${INDENT}// Blit.hlsl declares _BlitTexture, _BlitScaleBias, Attributes/Varyings and the Vert
+${INDENT}${INDENT}${INDENT}// full-screen triangle vertex shader that Blitter and the Full Screen Pass Renderer Feature use.
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
 ${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
 ${INDENT}${INDENT}${INDENT}${INDENT}half4 _Tint;
 ${INDENT}${INDENT}${INDENT}${INDENT}half _EffectStrength;
 ${INDENT}${INDENT}${INDENT}CBUFFER_END
 
-${INDENT}${INDENT}${INDENT}float4 _BlitScaleBias;
-
-${INDENT}${INDENT}${INDENT}struct Attributes
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}uint vertexID : SV_VertexID;
-${INDENT}${INDENT}${INDENT}};
-
-${INDENT}${INDENT}${INDENT}struct Varyings
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
-${INDENT}${INDENT}${INDENT}${INDENT}float2 texcoord : TEXCOORD0;
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_OUTPUT_STEREO
-${INDENT}${INDENT}${INDENT}};
-
-${INDENT}${INDENT}${INDENT}Varyings FullscreenVertex(Attributes input)
-${INDENT}${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}${INDENT}Varyings output = (Varyings)0;
-${INDENT}${INDENT}${INDENT}${INDENT}UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = GetFullScreenTriangleVertexPosition(input.vertexID);
-${INDENT}${INDENT}${INDENT}${INDENT}output.texcoord = GetFullScreenTriangleTexCoord(input.vertexID);
-${INDENT}${INDENT}${INDENT}${INDENT}return output;
-${INDENT}${INDENT}${INDENT}}
-
 ${INDENT}${INDENT}${INDENT}half4 FullscreenFragment(Varyings input) : SV_Target
 ${INDENT}${INDENT}${INDENT}{
 ${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-${INDENT}${INDENT}${INDENT}${INDENT}float2 uv = input.texcoord * _BlitScaleBias.xy + _BlitScaleBias.zw;
-${INDENT}${INDENT}${INDENT}${INDENT}half4 source = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_BlitTexture, uv);
+${INDENT}${INDENT}${INDENT}${INDENT}half4 source = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, input.texcoord);
 ${INDENT}${INDENT}${INDENT}${INDENT}half luminance = dot(source.rgb, half3(0.2126h, 0.7152h, 0.0722h));
 ${INDENT}${INDENT}${INDENT}${INDENT}half3 effect = lerp(source.rgb, luminance.xxx * _Tint.rgb, _EffectStrength);
 ${INDENT}${INDENT}${INDENT}${INDENT}return half4(effect, source.a);
@@ -639,11 +626,6 @@ ${INDENT}${INDENT}[HideInInspector] _FlipbookMode("flipbook", Float) = 0
 ${INDENT}${INDENT}[HideInInspector] _Mode("mode", Float) = 0
 ${INDENT}${INDENT}[HideInInspector] _Color("color", Color) = (1,1,1,1)
 ${INDENT}}
-
-${INDENT}HLSLINCLUDE
-${INDENT}// Particle shaders rely on "write" to CB syntax, so keep the URP package guidance.
-${INDENT}#pragma never_use_dxc
-${INDENT}ENDHLSL
 
 ${INDENT}SubShader
 ${INDENT}{
