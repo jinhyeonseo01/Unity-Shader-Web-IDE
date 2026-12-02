@@ -1,0 +1,32 @@
+---
+title: Configurações de exibição e redefinições
+summary: Esmaecimento do código inativo, histórico recente, redefinir configurações e dados, depuração
+section: analysis
+order: 20
+updated: 2026-12-03
+aliases: [intellisense-general-tab, intellisense-cache-and-reset]
+---
+
+Abra com o botão **Configurações de exibição** (controles deslizantes) na barra à esquerda.
+
+[![Painel de configurações de exibição](/images/ide-help/display.webp)](/images/ide-help/display.webp)
+
+## Esmaecer código inativo
+
+Ativado por padrão. Esmaece os blocos `#if` que as palavras-chave atuais não compilam e deixa em cinza os símbolos dentro deles. Desative para ver todos os blocos nas mesmas cores. Quais blocos compilam depende das configurações em [Analisador e palavras-chave](?doc=analyzer-keywords).
+
+## Histórico recente
+
+Salva as abas que você tinha abertas e o estado das páginas Espaços de trabalho, Grafo, Documentos e Índice, e as abre de novo na próxima vez. Um histórico salvo que não corresponde mais aos dados do site (depois de uma publicação que mudou arquivos, por exemplo) é descartado sozinho. **Limpar histórico** limpa só esse histórico.
+
+## Redefinir configurações
+
+Volta ao padrão as opções de exibição, o contexto do analisador (host e passe) do arquivo atual, a escolha de predefinição e de palavras-chave, e o ambiente de renderização (incluindo a plataforma). Não mexe nos arquivos dos espaços de trabalho.
+
+## Dados dos espaços de trabalho
+
+**Redefinir dados** exclui todos os arquivos dos espaços de trabalho, os vínculos do analisador, as abas dos espaços de trabalho e as sessões de edição. Não dá para desfazer, então exporte antes como ZIP os arquivos de que precisa.
+
+## Depuração — Rastreamento em tempo de execução
+
+Para desenvolvedores. Ativado, registra no console do navegador o que a página e o worker de análise fazem. Vale na hora, sem recarregar, e Redefinir configurações não mexe nele. Ao relatar um problema, um log do console facilita muito achar a causa.

@@ -1,0 +1,42 @@
+---
+title: Ler código e ir para definições
+summary: Informações ao passar o ponteiro, ir para a definição, estrutura, e link, incorporação e exportação
+section: reading
+order: 20
+updated: 2026-12-03
+aliases: [intellisense-basics]
+---
+
+Os arquivos da página Shaders são somente leitura, mas tudo o que você precisa para lê-los funciona. Todos os símbolos dos pacotes são indexados com antecedência, então definições em outros arquivos e outros pacotes aparecem na hora.
+
+## Informações ao passar o ponteiro
+
+[![Assinatura e local da definição ao passar o ponteiro](/images/ide-help/editor-hover.webp)](/images/ide-help/editor-hover.webp)
+
+Passe o ponteiro sobre uma função, struct, macro ou variável para ver a assinatura (ou o corpo da macro), o tipo e o arquivo e a linha onde ela é definida.
+
+## Ir para a definição
+
+- `F12`, `Ctrl(Cmd)`+clique, `Ctrl(Cmd)+Enter`: ir para a definição do símbolo sob o cursor. Uma definição em outro arquivo abre em uma nova aba.
+- `Alt+←` / `Alt+→`: voltar para onde você estava antes do salto, e avançar de novo. O mesmo que os botões de seta da barra de ferramentas.
+
+> Se o navegador usa `F12` para as ferramentas de desenvolvedor, use `Ctrl(Cmd)+Enter` ou `Ctrl(Cmd)`+clique.
+
+## Estrutura
+
+Abra com o botão **Estrutura** na barra à esquerda (em telas estreitas, na ponta esquerda da barra de ferramentas do editor). Ela lista as macros, structs e funções do arquivo atual com os números de linha, e a caixa acima filtra por nome. Clique em um item para ir até a linha dele.
+
+## Mais recursos do editor
+
+- `Ctrl(Cmd)+F` localizar, `Ctrl(Cmd)+G` ir para a linha, `F1` lista de comandos.
+- `Ctrl(Cmd)+Space`: abrir a lista de autocompletar (útil nos espaços de trabalho).
+- Zoom: `−` / `100%` / `+` à direita da barra de status abaixo do editor, ou `Ctrl(Cmd)`+roda, `Ctrl(Cmd)+=`, `-`, `0`. O zoom anda em passos fixos de 50% a 200%; o número e `Ctrl(Cmd)+0` voltam ao padrão (100% em telas largas, 65% em telas estreitas).
+- Blocos `#if` que não compilam com as palavras-chave atuais ficam esmaecidos. Escolha as palavras-chave em [Analisador e palavras-chave](?doc=analyzer-keywords).
+
+## Copiar link, copiar incorporação, exportar
+
+Os três ícones no meio da barra de ferramentas.
+
+- **Copiar link**: copia um endereço com o arquivo atual e a linha do cursor. Quem abrir começa no mesmo lugar.
+- **Copiar incorporação**: copia um código `<iframe>` para colocar em outra página. Ele mostra só a área de código, somente leitura. Se você selecionar várias linhas antes, a incorporação mostra só essas linhas e a altura se ajusta a elas.
+- **Exportar** (`Ctrl(Cmd)+Shift+S`): baixa o arquivo atual (em Documentos, o documento atual como `.md`). O espaço de trabalho inteiro como ZIP fica no menu **⋯** do explorador dos espaços de trabalho.
