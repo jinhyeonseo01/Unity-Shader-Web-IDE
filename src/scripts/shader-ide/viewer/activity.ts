@@ -67,9 +67,10 @@ function startTask(label: ActivityLabel, unit: ActivityUnit): { task: Task; fini
   };
   const finish = () => {
     clearTimeout(timer);
-    // A known total ends at 100% (it is an upper bound and may end early):
-    // show the full bar for a moment instead of vanishing at "48%".
-    if (task.visible && task.total !== null && task.done < task.total) {
+    // A known total ends at 100% (it may be an upper bound that ends early, or
+    // the last amount may still wait for its repaint): show the full bar for a
+    // moment instead of vanishing at "48%" or "99%".
+    if (task.visible && task.total !== null) {
       task.done = task.total;
       render();
       setTimeout(remove, FINISH_HOLD_MS);

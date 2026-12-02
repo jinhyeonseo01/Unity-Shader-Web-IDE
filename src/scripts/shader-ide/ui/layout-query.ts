@@ -56,8 +56,6 @@ export function queryViewerLayout(root: HTMLElement): ViewerLayout {
     filesFiltersEl: root.querySelector<HTMLElement>("[data-ide-files-filters]")!,
     filesFilterToggleEl: root.querySelector<HTMLButtonElement>("[data-ide-files-filter-toggle]")!,
     outlineListEl: root.querySelector<HTMLElement>("[data-ide-outline-list]")!,
-    symbolLoadIndicatorEl: root.querySelector<HTMLElement>("[data-ide-symbol-load]")!,
-    symbolRetryButtonEl: root.querySelector<HTMLButtonElement>("[data-ide-symbol-retry]")!,
     toolbarStatusEl: root.querySelector<HTMLElement>("[data-ide-status]")!,
     activityEl: root.querySelector<HTMLElement>("[data-ide-activity]")!,
     navBackEl: root.querySelector<HTMLButtonElement>("[data-ide-nav-back]")!,

@@ -24,6 +24,11 @@ const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
 let clientPromise: Promise<IndexClient | null> | null = null;
 let failedBefore = false;
 
+/** Whether the last index load failed (its notice is shown until a retry loads it). */
+export function isIndexUnavailable(): boolean {
+  return failedBefore;
+}
+
 /** Loads the index again after a failure (notice action). */
 export function retryIndexLoad(): Promise<boolean> {
   return getClient().then((client) => client !== null);
@@ -64,18 +69,52 @@ async function fetchIndexFile(url: string): Promise<Response> {
   return response;
 }
 
+// Byte sizes of the index folder's top-level files (current.json `sizes`):
+// a response may be compressed, so its length header does not give them.
+let indexSizes: Record<string, number> = {};
+
 async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetchIndexFile(url);
-  if (!response.ok) throw new Error(`index v5: ${response.status} ${url}`);
-  return response.json();
+  const rel = indexBase && url.startsWith(indexBase) ? url.slice(indexBase.length) : null;
+  const size = rel !== null ? indexSizes[rel] : undefined;
+  if (!size) {
+    const response = await fetchIndexFile(url);
+    if (!response.ok) throw new Error(`index v5: ${response.status} ${url}`);
+    return response.json();
+  }
+  // A large file with a known size: show the bytes read so far ("0.4/1.0 MB · 40%").
+  return trackProgress(fetchLabel(url), "bytes", async (report) => {
+    const response = await fetch(url);
+    if (response.status === 404) reportIndexOutdated();
+    if (!response.ok) throw new Error(`index v5: ${response.status} ${url}`);
+    if (!response.body) return response.json();
+    report(0, size);
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let received = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      report(received, size);
+    }
+    const bytes = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  });
 }
 
 function getClient(): Promise<IndexClient | null> {
   clientPromise ??= (async () => {
     try {
-      const current = (await fetchJson("/generated/v5/current.json")) as { root?: string };
+      const current = (await fetchJson("/generated/v5/current.json")) as { root?: string; sizes?: Record<string, number> };
       if (!current.root) throw new Error("current.json names no index folder");
       const base = indexBase ?? `/generated/v5/${current.root}/`; // keep the first folder for the life of the tab
+      if (!indexBase && current.sizes) indexSizes = current.sizes;
       indexBase = base;
       const client = new IndexClient((rel) => fetchJson(`${base}${rel}`));
       await client.manifest();

@@ -169,61 +169,6 @@ export function createWorkbenchPagesSurfaceController(
     container.appendChild(page);
   }
 
-  function updateSymbolLoadIndicator(): void {
-    const indicator = state.layout.symbolLoadIndicatorEl;
-    const retryButton = state.layout.symbolRetryButtonEl;
-    if (state.projectSymbolHydrationInFlight) {
-      indicator.hidden = false;
-      indicator.classList.remove("is-error");
-      indicator.textContent = state.projectSymbolsReady
-        ? getViewerText(state.locale, "status.symbol.refreshing.text")
-        : getViewerText(state.locale, "status.symbol.loading.text");
-      indicator.title = state.projectSymbolsReady
-        ? getViewerText(state.locale, "status.symbol.refreshing.title")
-        : getViewerText(state.locale, "status.symbol.loading.title");
-      retryButton.hidden = true;
-      retryButton.disabled = true;
-      return;
-    }
-    if (state.projectSymbolsReady && !state.projectSymbolRefreshFailed) {
-      indicator.hidden = true;
-      indicator.classList.remove("is-error");
-      retryButton.hidden = true;
-      retryButton.disabled = false;
-      return;
-    }
-    indicator.hidden = false;
-    retryButton.hidden = false;
-    retryButton.disabled = false;
-    if (state.projectSymbolsFailed && !state.projectSymbolHydrationInFlight) {
-      indicator.classList.add("is-error");
-      indicator.textContent = getViewerText(state.locale, "status.symbol.failed.text");
-      indicator.title = getViewerText(
-        state.locale,
-        "status.symbol.failed.title",
-      );
-      retryButton.textContent = getViewerText(state.locale, "status.symbol.retry.button.label");
-      retryButton.title = getViewerText(state.locale, "status.symbol.retry.button.title");
-      return;
-    }
-    if (state.projectSymbolsReady && state.projectSymbolRefreshFailed) {
-      indicator.classList.remove("is-error");
-      indicator.textContent = getViewerText(state.locale, "status.symbol.refreshFailed.text");
-      indicator.title = getViewerText(
-        state.locale,
-        "status.symbol.refreshFailed.title",
-      );
-      retryButton.textContent = getViewerText(state.locale, "status.symbol.retry.button.label");
-      retryButton.title = getViewerText(state.locale, "status.symbol.retry.button.title");
-      return;
-    }
-    indicator.classList.remove("is-error");
-    indicator.textContent = getViewerText(state.locale, "status.symbol.loading.text");
-    indicator.title = getViewerText(state.locale, "status.symbol.loading.title");
-    retryButton.hidden = true;
-    retryButton.disabled = true;
-  }
-
   function applyFilesPanelModeState(): void {
     const isEditPage = deps.session.isEditWorkspacePageActive();
     const isDocsPage = deps.session.isDocsPageActive();
@@ -680,14 +625,11 @@ export function createWorkbenchPagesSurfaceController(
   }
 
   function updateSymbolsPageState(): void {
-    updateSymbolLoadIndicator();
     if (state.projectSymbolsReady) {
       state.layout.symbolsSummaryEl.textContent = deps.text(state, "layout.symbols.summary.ready", {
         symbolCount: state.projectSymbolCount,
       });
-      state.layout.symbolsDetailEl.textContent = state.projectSymbolRefreshFailed
-        ? deps.text(state, "layout.symbols.detail.refreshFailed")
-        : deps.text(state, "layout.symbols.detail.ready");
+      state.layout.symbolsDetailEl.textContent = deps.text(state, "layout.symbols.detail.ready");
       return;
     }
     if (state.projectSymbolsFailed) {

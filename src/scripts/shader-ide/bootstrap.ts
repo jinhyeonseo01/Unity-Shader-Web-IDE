@@ -657,7 +657,15 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     if (problem === "outdated") {
       setActivityNotice({ key: "layout.status.indexOutdated", actionKey: "activity.action.reload", action: () => window.location.reload() });
     } else if (problem === "unavailable") {
-      setActivityNotice({ key: "activity.index.unavailable", actionKey: "activity.action.retry", error: true, action: () => void retryIndexLoad() });
+      // The retry also loads the Index page's symbols when they failed with the index.
+      setActivityNotice({
+        key: "activity.index.unavailable",
+        actionKey: "activity.action.retry",
+        error: true,
+        action: () => void retryIndexLoad().then((loaded) => {
+          if (loaded && state.projectSymbolsFailed) void projectSymbolHydrationController?.requestProjectSymbolHydration();
+        }),
+      });
     } else {
       setActivityNotice(null);
     }
@@ -739,9 +747,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       rebuildAllVirtualIncludeEdges(nextState);
       refreshIncludeTargets(nextState);
     },
-    requestProjectSymbolHydration: () => projectSymbolHydrationController
-      ? projectSymbolHydrationController.requestProjectSymbolHydration()
-      : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
     triggerFileDownload,
     registerHighlightUiBindings: () => highlightController.registerUiBindings(),
     syncHighlightUi: () => highlightController.syncUi(),

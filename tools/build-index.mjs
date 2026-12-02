@@ -28,8 +28,10 @@
 // Default output: public/generated/v5/<URP version>-<digest>/, named by a
 // digest of the output itself (`publishIndex`). A URL there always serves the
 // same bytes, so the site can cache it as immutable (public/_headers);
-// `current.json` (revalidated) names the folder. `--out` writes to that
-// folder as is.
+// `current.json` (revalidated) names the folder and the byte sizes of its
+// top-level files (`sizes`: the viewer shows how much of a large one, e.g.
+// search.json, has loaded; a compressed response has no usable length).
+// `--out` writes to that folder as is.
 //
 // `--parse-errors` lists where package analyses fail to parse (one line per
 // place of the first error); otherwise only their count is printed.
@@ -538,7 +540,11 @@ function publishIndex() {
   const finalDir = path.join(v5Root, root);
   if (fs.existsSync(finalDir)) fs.rmSync(outDir, { recursive: true, force: true }); // same bytes already there
   else fs.renameSync(outDir, finalDir);
-  fs.writeFileSync(path.join(v5Root, "current.json"), `${JSON.stringify({ schema: 5, root })}\n`, "utf8");
+  const sizes = {};
+  for (const e of fs.readdirSync(finalDir, { withFileTypes: true }).sort((x, y) => x.name.localeCompare(y.name))) {
+    if (e.isFile()) sizes[e.name] = fs.statSync(path.join(finalDir, e.name)).size;
+  }
+  fs.writeFileSync(path.join(v5Root, "current.json"), `${JSON.stringify({ schema: 5, root, sizes })}\n`, "utf8");
   for (const e of fs.readdirSync(v5Root, { withFileTypes: true })) {
     if (e.isDirectory() && e.name !== root) fs.rmSync(path.join(v5Root, e.name), { recursive: true, force: true });
   }

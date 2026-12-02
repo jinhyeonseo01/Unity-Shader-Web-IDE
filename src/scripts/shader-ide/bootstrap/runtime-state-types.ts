@@ -165,9 +165,6 @@ export type RuntimeState = {
   projectSymbolsReady: boolean;
   projectSymbolsFailed: boolean;
   projectSymbolHydrationInFlight: boolean;
-  projectSymbolRefreshFailed: boolean;
-  projectSymbolLastFailurePhase: "load" | "configure" | null;
-  projectSymbolLastFailureMessage: string | null;
   projectSymbolCount: number;
   projectIndexEntries: ViewerIndexSymbolEntry[];
   indexQueryCache: SymbolIndexQueryCache;

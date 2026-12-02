@@ -1,4 +1,5 @@
-import { indexSearchEntries } from "./index-v5-bridge";
+import { indexSearchEntries, isIndexUnavailable } from "./index-v5-bridge";
+import { clearActivityNotice, setActivityNotice, type ActivityNotice } from "../viewer/activity";
 import { collectIndexKindOptions } from "../index/symbol-index-model";
 import { resetSymbolIndexQueryCache } from "../index/symbol-index-query";
 import type { getViewerText } from "../i18n";
@@ -39,17 +40,25 @@ export function createProjectSymbolHydrationController(
   state: RuntimeState,
   deps: ProjectSymbolHydrationControllerDeps,
 ): ProjectSymbolHydrationController {
+  // A failed load shows in the toolbar with a retry (the bytes of search.json
+  // show there while it loads). When the index itself is unavailable, its own
+  // notice is shown and its retry loads the symbols too (bootstrap.ts).
+  const failedNotice: ActivityNotice = {
+    key: "status.symbol.failed.text",
+    actionKey: "activity.action.retry",
+    error: true,
+    action: () => void requestProjectSymbolHydration(),
+  };
+
   async function requestProjectSymbolHydration(): Promise<void> {
     if (state.projectSymbolHydrationInFlight) return;
-    const isRetry = state.projectSymbolsFailed || state.projectSymbolRefreshFailed;
+    const isRetry = state.projectSymbolsFailed;
     const hadInstalledSymbols = state.projectSymbolsReady;
     state.projectSymbolHydrationInFlight = true;
-    state.projectSymbolLastFailurePhase = null;
-    state.projectSymbolLastFailureMessage = null;
-    state.projectSymbolRefreshFailed = false;
     if (!hadInstalledSymbols) {
       state.projectSymbolsFailed = false;
     }
+    clearActivityNotice(failedNotice);
     deps.syncProjectSymbolUiState(state);
     if (hadInstalledSymbols) {
       deps.setStatus(state, deps.text(state, "status.symbol.refreshing"));
@@ -60,6 +69,7 @@ export function createProjectSymbolHydrationController(
       await installIndexV5Entries();
     } finally {
       state.projectSymbolHydrationInFlight = false;
+      if (state.projectSymbolsFailed && !isIndexUnavailable()) setActivityNotice(failedNotice);
       deps.syncProjectSymbolUiState(state);
     }
   }

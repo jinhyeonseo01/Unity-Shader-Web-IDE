@@ -37,7 +37,6 @@ export type WorkbenchControllerDeps = {
   applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
   applyAllKnownDiagnostics: (state: RuntimeState) => void;
   refreshWorkspaceIncludeGraph: (state: RuntimeState) => Promise<void>;
-  requestProjectSymbolHydration: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   registerHighlightUiBindings: () => void;
   syncHighlightUi: () => void;
@@ -110,7 +109,6 @@ export function createWorkbenchController(
     navigateToEntry: deps.navigateToEntry,
     applyEditorModeState: deps.applyEditorModeState,
     applyAllKnownDiagnostics: deps.applyAllKnownDiagnostics,
-    requestProjectSymbolHydration: deps.requestProjectSymbolHydration,
     triggerFileDownload: deps.triggerFileDownload,
     syncHighlightUi: deps.syncHighlightUi,
     refreshHighlightInactiveRanges: deps.refreshHighlightInactiveRanges,

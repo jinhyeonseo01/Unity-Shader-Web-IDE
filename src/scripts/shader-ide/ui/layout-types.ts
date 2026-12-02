@@ -53,8 +53,6 @@ export type ViewerLayout = {
   filesFiltersEl: HTMLElement;
   filesFilterToggleEl: HTMLButtonElement;
   outlineListEl: HTMLElement;
-  symbolLoadIndicatorEl: HTMLElement;
-  symbolRetryButtonEl: HTMLButtonElement;
   toolbarStatusEl: HTMLElement;
   activityEl: HTMLElement;
   navBackEl: HTMLButtonElement;

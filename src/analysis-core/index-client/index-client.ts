@@ -47,34 +47,42 @@ const inSelection = (mask: string | undefined, selection: RowSelection) => selec
 
 export { rowInProfile };
 
+// Index files are cached per client; a load that failed is not kept, so the
+// next call (e.g. a retry in the viewer) fetches it again.
 export class IndexClient {
   private readonly fetchJson: (relPath: string) => Promise<unknown>;
-  private manifestPromise: Promise<Manifest> | null = null;
-  private searchPromise: Promise<Array<[string, string, number, number, number, string]>> | null = null;
-  private keywordsPromise: Promise<KeywordCatalogRow[]> | null = null;
+  private readonly files = new Map<string, Promise<unknown>>();
   private readonly units = new Map<string, Promise<UnitFile | null>>();
   private readonly views = new Map<string, Promise<UnitFile | null>>();
-  private readonly chunks = new Map<number, Promise<Record<string, XrefEntry[]>>>();
 
   constructor(fetchJson: (relPath: string) => Promise<unknown>) {
     this.fetchJson = fetchJson;
   }
 
+  private file<T>(relPath: string): Promise<T> {
+    let loading = this.files.get(relPath);
+    if (!loading) {
+      loading = this.fetchJson(relPath);
+      this.files.set(relPath, loading);
+      loading.catch(() => {
+        if (this.files.get(relPath) === loading) this.files.delete(relPath);
+      });
+    }
+    return loading as Promise<T>;
+  }
+
   // Declared keywords: [name, directives, shaderCount, exclusive keywords].
   keywordRows(): Promise<KeywordCatalogRow[]> {
-    this.keywordsPromise ??= (this.fetchJson("keywords.json") as Promise<{ keywords?: KeywordCatalogRow[] }>).then((j) => j.keywords ?? []);
-    return this.keywordsPromise;
+    return this.file<{ keywords?: KeywordCatalogRow[] }>("keywords.json").then((j) => j.keywords ?? []);
   }
 
   // Symbol search rows: [name, kind, fileIndex (manifest order), line, col, detail].
   searchRows(): Promise<Array<[string, string, number, number, number, string]>> {
-    this.searchPromise ??= (this.fetchJson("search.json") as Promise<{ rows: Array<[string, string, number, number, number, string]> }>).then((j) => j.rows ?? []);
-    return this.searchPromise;
+    return this.file<{ rows?: Array<[string, string, number, number, number, string]> }>("search.json").then((j) => j.rows ?? []);
   }
 
   manifest(): Promise<Manifest> {
-    this.manifestPromise ??= this.fetchJson("manifest.json") as Promise<Manifest>;
-    return this.manifestPromise;
+    return this.file<Manifest>("manifest.json");
   }
 
   /** Profile bits of the keywords that have a profile in the index. */
@@ -86,7 +94,11 @@ export class IndexClient {
 
   private rawUnit(fileId: string): Promise<UnitFile | null> {
     if (!this.units.has(fileId)) {
-      this.units.set(fileId, (this.fetchJson(`units/${unitKey(fileId)}.json`) as Promise<UnitFile>).catch(() => null));
+      this.units.set(fileId, this.file<UnitFile>(`units/${unitKey(fileId)}.json`).catch(() => {
+        this.units.delete(fileId);
+        this.views.forEach((_, key) => key.startsWith(`${fileId}|`) && this.views.delete(key));
+        return null;
+      }));
     }
     return this.units.get(fileId)!;
   }
@@ -107,8 +119,7 @@ export class IndexClient {
   }
 
   private chunk(n: number) {
-    if (!this.chunks.has(n)) this.chunks.set(n, this.fetchJson(xrefChunkPath(n)) as Promise<Record<string, XrefEntry[]>>);
-    return this.chunks.get(n)!;
+    return this.file<Record<string, XrefEntry[]>>(xrefChunkPath(n));
   }
 
   // Occurrence covering a 1-based position (identifiers and macro names).

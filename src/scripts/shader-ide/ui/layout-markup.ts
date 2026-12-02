@@ -179,18 +179,6 @@ export function renderViewerLayoutMarkup(
             <button type="button" class="shader-ide-btn shader-ide-btn--toolbar-icon" data-ide-embed aria-label="${text("layout.toolbar.embed")}"><span class="shader-ide-icon-slot" data-ide-icon-embed aria-hidden="true"></span></button>
           </div>
           <div class="shader-ide-toolbar-right">
-            <span class="shader-ide-symbol-load-indicator" data-ide-symbol-load hidden>
-              ${text("layout.symbols.loading")}
-            </span>
-            <button
-              type="button"
-              class="shader-ide-btn shader-ide-symbol-retry"
-              data-ide-symbol-retry
-              title="${text("status.symbol.retry.button.title")}"
-              hidden
-            >
-              ${text("status.symbol.retry.button.label")}
-            </button>
             <span class="shader-ide-activity" data-ide-activity role="status" aria-live="polite" hidden>
               <span class="shader-ide-activity-bar" data-ide-activity-bar role="progressbar" aria-valuemin="0" hidden></span>
               <span class="shader-ide-activity-label" data-ide-activity-label></span>

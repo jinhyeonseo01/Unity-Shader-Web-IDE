@@ -31,7 +31,6 @@ export type WorkbenchPagesActionsDeps = {
   text: TextFn;
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
-  requestProjectSymbolHydration: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   syncHighlightUi: () => void;
   refreshHighlightInactiveRanges: () => Promise<void>;
@@ -615,10 +614,6 @@ export function createWorkbenchPagesActionsController(
     state.layout.embedButtonEl.addEventListener("click", () => {
       deps.workspace.hideContextMenu();
       void copyEmbedSnippet();
-    });
-
-    state.layout.symbolRetryButtonEl.addEventListener("click", () => {
-      void deps.requestProjectSymbolHydration(state);
     });
 
     // Leaving the page (or hiding it, which on mobile may be the last chance):
