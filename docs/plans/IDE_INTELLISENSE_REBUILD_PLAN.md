@@ -335,16 +335,7 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 
 **목표**: `GetMainLight`, `TransformObjectToHClip`, `SampleSH`, `UniversalFragmentPBR`처럼 HLSL 함수나 셰이더 파일 이름으로 구글에서 검색하면 이 사이트가 뜨게 한다. **사이트에 들어오면 어느 URL이든 IDE 화면으로 열린다**(요구사항).
 
-**1) 현재 상태 진단**
-
-| # | 현재 | 문제 |
-|---|---|---|
-| S1 | 색인 대상은 `/`(IDE)와 `/ide/files/**` 파일 페이지(manifest 기준 279개)뿐이다 | 사용자는 파일명보다 **함수명**으로 검색한다. 함수·매크로·구조체 단위 페이지가 없어서 그런 검색어에 맞는 페이지가 없다 |
-| S2 | 페이지의 H1과 설명이 `class="sr-only"` + `aria-hidden="true"` 섹션에 있다 (`src/layouts/IdeLayout.astro:473`) | 사용자에게는 안 보이고 크롤러에게만 주는 텍스트다. 숨긴 텍스트로 취급될 위험이 있고 가중치도 낮다 |
-| S3 | 소스 전문은 접힌 `<details>` 패널에 있다 (`src/components/IdeFileSourcePanel.astro`) | 색인은 되지만 페이지의 주제가 "파일 전체"라 특정 함수 검색어에 약하다 |
-| S4 | 클라이언트가 시작할 때 URL을 `/?file=<fileId>` 형태로 바꾼다 | 공유·북마크되는 URL이 쿼리 형태가 되어 canonical 경로와 어긋난다 |
-| S5 | 인덱스 데이터의 중복·누락(기록 문서 §1.1) | SEO 페이지의 내용 품질이 분석 정확도에 그대로 묶인다. 재구축(Phase 1~4)이 선행 조건이다 |
-| S6 | 같은 소스가 Unity 공개 GitHub 저장소에도 있다 | 원문만 보여주는 페이지는 경쟁력이 약하다. 차별점은 **해석 데이터**(타입, 오버로드, 사용처, variant 조건)다 |
+> 계획 시점의 현재 상태 진단(1)과 경쟁 분석(9, 2026-11-26 조사)은 기록 문서로 옮겼다(2026-12-02).
 
 **2) 원칙**
 1. **모든 색인 URL은 IDE 화면이다.** 문서형 랜딩 페이지를 따로 만들지 않는다. 같은 IDE 셸이 URL에 따라 다른 파일과 심볼을 열고 있을 뿐이다.
@@ -396,26 +387,6 @@ KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fr
 **8) 운영**
 - Google Search Console에 등록하고 sitemap을 제출한 뒤 색인 커버리지를 모니터링한다. Bing Webmaster / IndexNow는 선택이다
 - 패키지를 갱신하면 sitemap과 페이지를 재생성한다
-
-**9) 경쟁 분석: 지금 누가 검색에 뜨는가** (2026-11-26 조사, 사용자 요청 "유니티 쉐이더 깃허브의 검색 노출을 이기거나 거의 그 수준")
-- 조사 검색어: `GetMainLight`, `TransformObjectToHClip`, `UniversalFragmentPBR`, `SampleSH`, `"Unity-Technologies/Graphics" RealtimeLights.hlsl`, `InitializeStandardLitSurfaceData LitInput.hlsl`
-- 상위 결과의 종류
-  - Unity 공식 문서: docs.unity3d.com / docs.unity.com / docs.unity.cn의 "Use built-in shader methods" 페이지(lighting, transformations), SRP Core "built-in-shader-methods". 함수 이름, 시그니처 표, 1문장 설명, `#include` 경로를 산문으로 보여준다
-  - 원문 미러: plastichub.unity.cn(Unity 중국 Gitea 미러, ScriptableRenderPipeline·BoatAttack의 `raw`/`src`), tangled.org·gin.g-node.org(누군가의 `Library/PackageCache` 원문). 원문 텍스트만 있는 페이지도 함수 이름 검색에 걸린다. 오래된 LWRP 버전까지 수십 개 커밋별 URL이 뜬다
-  - gist(phi-lira 등), 블로그(qiita, juejin), 개인 저장소
-  - **github.com/Unity-Technologies/Graphics의 파일 페이지는 조사한 검색어에서 한 번도 뜨지 않았다.** GitHub blob 페이지는 검색 결과에서 약하다. 따라서 실제 경쟁 상대는 GitHub가 아니라 공식 문서와 원문 미러다
-  - **이 사이트의 예전 코드 페이지가 이미 색인되어 있다**: `clerin-learning-modern-unity-shaders.pages.dev/generated/urp-17.3.0/code/URP/ShaderLibrary/RealtimeLights.hlsl`("Shader Code Viewer: <URP>/ShaderLibrary/RealtimeLights.hlsl"). 이 경로는 지금 없으므로 404가 되어 쌓인 순위를 잃는다
-- 부족한 점과 조치
-
-| # | 부족한 점 | 조치 |
-|---|---|---|
-| G1 | 예전 코드 페이지 URL(`/generated/<버전>/code/URP|CORE/...`)이 404 | `_redirects` 301로 새 경로에 잇는다 — 새 경로 항목에서 함께 처리 |
-| G2 | 파일 페이지 제목이 `Lighting.hlsl | Unity Shader Web IDE Source`뿐이라 "URP Lighting.hlsl", "ShaderLibrary Lighting.hlsl" 같은 검색어와 덜 맞는다 | 제목에 패키지·버전·폴더(`Lighting.hlsl — URP 17.6.0 ShaderLibrary source`), 설명에 패키지 이름(`com.unity.render-pipelines.universal`)·줄 수·심볼 수 — 새 경로 항목에서 함께 처리 |
-| G3 | 공식 문서가 이기는 이유는 산문 설명과 시그니처 표다. 심볼 페이지는 아직 시그니처 한 줄과 사용 횟수뿐이다 | 심볼 페이지 보강(§3.10 4: 정의 코드 정적 렌더링, 문서 주석, 핵심 함수 설명). 문서가 다루지 않는 오버로드·사용처·정의 코드가 차별점이다 |
-| G4 | 원문 미러는 원문 텍스트가 본문이다. 이 사이트의 파일 페이지는 원문이 접힌 `<details>`에 있다(S3) | 에디터 자리에 원문을 정적 렌더링(§3.10 2-2). Monaco가 같은 자리를 대체한다 |
-| G5 | 빌트인 CGIncludes(`UnityCG.cginc` 등 57개)는 페이지가 없다. `UnityObjectToClipPos` 같은 빌트인 함수는 검색량이 많다 | 빌트인 파일·심볼 페이지(기록 문서 §9 Phase 7). 색인의 link-only 처리를 바꿔야 한다 |
-| G6 | 도메인 신뢰도와 외부 링크: 공식 문서·Unity 미러의 도메인 권위는 이길 수 없다. 새 사이트는 외부 링크가 거의 없다 | 운영 작업(사람): Search Console·Bing에 sitemap 제출, 자체 도메인 검토, 저장소 README·포럼·블로그 글에서 링크. 코드로 할 수 있는 것은 아니므로 체크 항목으로만 둔다 |
-| G7 | 미러는 오래된 버전(LWRP)과 여러 커밋을 모두 노출한다 | 지금은 한 버전만 색인한다. 여러 버전은 색인 크기와 중복 콘텐츠 문제가 있어 보류한다 |
 
 ### 3.11 시맨틱 토큰 재설계: 한 프로파일, 한 출처 선택, 한 파일 뷰 (2026-11-25 추가, 같은 날 개정)
 
@@ -770,7 +741,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 | 순서 | 작업 | 내용 |
 |---|---|---|
-| 1 | 계획 문서 압축 | 진행 중(2026-12-02). §9 기록 이동 `d6853676`, §3.11~3.13 진단·완료 기준 이동 `f831d4c5`, §0 요약 갱신 `15d55f19`, §2.3.2 Playwright 문구 `5a33d048`, §6.5·§7 — 이 커밋. 다음: §2.3·§3.1~3.10·§6·§7에서 끝난 Phase 전용 내용(측정값, Phase별 완료 조건)을 기록으로. 끝난 기록은 기록 문서로 옮기고, 이 문서에는 지금 코드가 따르는 설계 규칙과 남은 일만 둔다 |
+| 1 | 계획 문서 압축 | 진행 중(2026-12-02). §9 기록 이동 `d6853676`, §3.11~3.13 진단·완료 기준 이동 `f831d4c5`, §0 요약 갱신 `15d55f19`, §2.3.2 Playwright 문구 `5a33d048`, §6.5·§7 `7328af5f`, §3.10 진단·경쟁 분석 이동 — 이 커밋. 다음: §2.3·§3.1~3.10·§6·§7에서 끝난 Phase 전용 내용(측정값, Phase별 완료 조건)을 기록으로. 끝난 기록은 기록 문서로 옮기고, 이 문서에는 지금 코드가 따르는 설계 규칙과 남은 일만 둔다 |
 | 2 | S3·S2·S4·S5 | §8 결정의 작은 반영(아래) |
 | 3 | V2 이름 정리와 Monaco 객체 타입 | 함께 한다(사용자 요청 2026-12-02, 아래) |
 | 4 | S6 브랜딩 | "Unity Shader Web IDE" |
