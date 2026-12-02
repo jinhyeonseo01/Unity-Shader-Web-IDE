@@ -56,6 +56,6 @@
     "astro": "^7.4.13",
     "sanitize-html": "2.18.2",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.8.2"
+    "typescript": "^6.0.3"
   }
 }

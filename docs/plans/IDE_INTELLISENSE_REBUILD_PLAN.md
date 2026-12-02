@@ -1095,7 +1095,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   4. 문서(R8)를 10개 언어로
   5. 검증: 언어마다 주요 화면을 브라우저로 열어 넘침·잘림을 확인한다
 
-#### R10. 의존성 업데이트 (사용자 요청 2026-11-27, 시작 2026-12-02)
+#### R10. 의존성 업데이트 (사용자 요청 2026-11-27, 시작·완료 2026-12-02)
 - 지금(2026-11-27 `pnpm outdated`): Node 22.12(.nvmrc), Monaco 0.52.2(CDN, `src/scripts/shared/monaco/monaco-cdn.ts`)
   - 메이저: astro 5.17.2→7.4.13, @astrojs/mdx 4.3.13→8.1.6, typescript 5.9.3→7.0.2, lucide 0.575→1.81, mermaid 11.12→12.3, katex 0.16→0.19, remark-directive 3→4, remark-directive-rehype 0.4→1.0, remark-github-admonitions-to-directives 1→2, @types/node 22→26
   - 마이너·패치: @astrojs/sitemap 3.7.6, @astrojs/check 0.9.12, tailwindcss·@tailwindcss/vite 4.3.5, @tailwindcss/typography 0.5.20, astro-expressive-code 0.44.4, sanitize-html 2.18.2, @types/sanitize-html 2.16.2, fflate 0.8.3
@@ -1137,14 +1137,25 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
        - 결과 비교: 도움말 JSON(4개 언어)이 unified 결과와 다른 것은 각 문서 HTML 끝의 줄바꿈 하나뿐이다(heading id, 표, 이미지, 문장부호가 같다). 사이트 CSS 200KB→177KB
        - 확인: `check` 0 errors·0 warnings, 브라우저(도움말 단축키 문서: 표 4개가 모두 `.md-table-wrap` 안, overflow-x auto, 시작하기 문서: 이미지 2개 로드, heading id 정상), `pnpm verify`(7개), `check:cf-pages-limits` PASS
        - 남은 정리: `src/lib/doc-routes-core.mjs`의 `rewriteMarkdownHref`는 이제 쓰는 곳이 없다(예전 `book` 문서 경로 라이브러리. SEO 정책이 같은 파일의 다른 함수를 쓰므로 R10 밖에서 정리)
-  5. [x] Monaco 0.52.2(jsDelivr AMD)→0.58.0(npm ESM, Vite 번들) — 이 커밋
+  5. [x] Monaco 0.52.2(jsDelivr AMD)→0.58.0(npm ESM, Vite 번들) — 70750e27
      - 이유: Monaco 0.53부터 AMD 빌드는 deprecated·지원 없음이고 워커 진입 파일(`base/worker/workerMain.js`)이 없어졌다. 그래서 CDN 상수만 올리는 방식은 쓸 수 없다
      - `src/scripts/shared/monaco/monaco-loader.ts`(monaco-cdn.ts 대체): `import("monaco-editor")`를 필요할 때 불러오고, 워커는 `monaco-editor/editor/editor.worker?worker` 하나. jsDelivr 요청이 없어졌다
      - 진입점: 0.56의 `features/register.all`은 문서 시맨틱 토큰(`documentSemanticTokens`)이 빠져 있어 분석기 색과 비활성 코드 흐리게 처리가 사라졌다(브라우저에서 발견). AMD `editor.main`과 같은 묶음인 공식 전체 진입점 `monaco-editor`를 쓴다. TS·CSS·HTML·JSON 언어 서비스 워커 파일도 배포물에 들어가지만(파일 4730→4826개, 가장 큰 ts.worker 7MB) 그 언어 모델을 만들 때만 받으므로 이 사이트에서는 내려받지 않는다
      - Cloudflare Pages 무료 플랜: 배포는 로컬 빌드 후 `wrangler pages deploy dist`(직접 업로드)라 Cloudflare는 빌드하지 않는다. 한도는 파일 2만 개·파일당 25MiB이고 `check:cf-pages-limits --plan free` 통과
      - 하이라이트 비교: 0.52 빌드와 0.58 빌드에서 Lit.shader·Lighting.hlsl의 보이는 줄마다 토큰 글자·색·기울임·굵기·투명도를 재어 비교했다. 84개 줄이 모두 같다(시맨틱 토큰 색, 비활성 `#if` 흐리게 처리 포함). 호버(LightingLambert)·찾기 창·codicon 폰트도 확인
      - 확인: `tsc`, `pnpm verify`(7개), `check:cf-pages-limits` PASS
-  - 남은 것: 6 TypeScript 판단.
+  6. [x] TypeScript 5.9.3→6.0.3 — 이 커밋
+     - TS 7(7.0.2)은 하지 않는다: `@astrojs/check` 0.9.12(최신)의 peer가 `typescript ^5 || ^6`이다. TS 6은 TS 7로 가는 중간 판으로, 7에서 오류가 될 설정을 미리 알린다
+     - `tsconfig.json`: TS 6에서 deprecated인 `baseUrl`(TS5101 오류)과 짝인 `paths`(`@/*`, 쓰는 곳 없음)를 지웠다
+     - 확인: `tsc` 0 errors, `check` 0 errors·0 warnings, `pnpm verify`(7개, `run-ts-fixture-check`의 TS 컴파일 포함), `check:cf-pages-limits` PASS
+     - 그대로 둔 것: `@types/node`는 22(.nvmrc 22와 맞춘다, 1단계)
+  - R10 뒤에 할 만한 구조 개선(2026-12-02, 5단계에서 드러남. 사용자 결정 전)
+    1. 편집기 브라우저 검사: Monaco를 `register.all`로 불렀을 때 시맨틱 토큰·흐리게 처리가 사라졌는데 `pnpm verify`는 통과했다. 줄마다 토큰 글자·색·투명도를 재는 비교를 헤드리스 브라우저 검사로 만들어 verify에 넣는다(`tools/capture-help-screenshots.mjs`의 브라우저 구동을 재사용)
+    2. Monaco 타입: `MonacoApi = any`를 `typeof import("monaco-editor")`로. API 변경을 컴파일에서 잡는다
+    3. Monaco 진입점 줄이기(1 뒤에): 지금은 전체 진입점이라 쓰지 않는 언어 서비스 워커가 배포물에 들어간다. `getWorker`는 예상하지 못한 워커 요청에 오류를 내게 한다
+    4. 쓰지 않는 의존성 검사(knip 등)를 verify에: 이번에 13개가 모르게 남아 있었다
+    5. 예전 `book` 사이트 잔재 정리: `doc-routes-core.mjs`의 `rewriteMarkdownHref`, `seo-route-policy.mjs`의 `book` 경로 처리, `site.css`의 남은 규칙
+    6. pnpm 고정: `package.json` `packageManager`로 pnpm 11을 고정해 `npx pnpm@11.7.0` 없이 설치한다
 
 #### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
 - 결정(사용자, 2026-12-01)
@@ -1336,7 +1347,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 1~5단계를 했고(5: Monaco ESM 0.58) 남은 것은 6단계 TypeScript 판단이다(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 끝났다(2026-12-02, 1~6단계. TS 7은 `@astrojs/check`가 지원하지 않아 6에 머문다). R10 뒤 구조 개선 후보는 R10 "R10 뒤에 할 만한 구조 개선"(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
