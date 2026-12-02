@@ -4,6 +4,7 @@ import { VIEWER_TEXT as JA_TEXT } from "../../i18n/ja/ui";
 import { VIEWER_TEXT as KO_TEXT } from "../../i18n/ko/ui";
 import { VIEWER_TEXT as ZH_CN_TEXT } from "../../i18n/zh-cn/ui";
 import type { ViewerTextTable } from "../../i18n/types";
+import { fillTextParams } from "../../i18n/text";
 import type { ViewerLocale, ViewerTextKey, ViewerTextParams } from "./i18n-types";
 
 export type { ViewerLocale } from "./i18n-types";
@@ -20,12 +21,7 @@ export function getViewerText(
   key: ViewerTextKey,
   params?: ViewerTextParams,
 ): string {
-  const template = TEXT_BY_LOCALE[locale]?.[key] || EN_TEXT[key];
-  if (!params) return template;
-  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, token: string) => {
-    const value = params[token];
-    return value === undefined || value === null ? "" : String(value);
-  });
+  return fillTextParams(TEXT_BY_LOCALE[locale]?.[key] || EN_TEXT[key], params);
 }
 
 export function getViewerWorkbenchPages(locale: ViewerLocale): ViewerWorkbenchPage[] {

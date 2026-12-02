@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { sanitizeRenderedMarkdownHtml } from "../../../lib/rendered-html-sanitizer";
 import { SUPPORTED_LOCALE_CODES } from "../../../lib/locale-core";
+import { getSiteText } from "../../../i18n/site";
 import {
   VIEWER_HELP_SECTION_IDS,
   type ViewerHelpCatalog,
@@ -31,37 +32,6 @@ type HelpMarkdownModule = {
 export const VIEWER_HELP_SOURCE_LOCALE: ViewerHelpLocale = "en";
 /** Every supported locale gets a catalog; a doc without a translation falls back to `VIEWER_HELP_SOURCE_LOCALE`. */
 export const VIEWER_HELP_LOCALES: readonly ViewerHelpLocale[] = SUPPORTED_LOCALE_CODES;
-
-const VIEWER_HELP_SECTION_LABELS: Record<ViewerHelpLocale, Record<ViewerHelpSectionId, string>> = {
-  ko: {
-    start: "시작하기",
-    reading: "코드 읽기",
-    analysis: "분석과 설정",
-    workspace: "워크스페이스",
-    reference: "참고",
-  },
-  en: {
-    start: "Getting started",
-    reading: "Reading code",
-    analysis: "Analysis & settings",
-    workspace: "Workspaces",
-    reference: "Reference",
-  },
-  "zh-cn": {
-    start: "入门",
-    reading: "阅读代码",
-    analysis: "分析与设置",
-    workspace: "工作区",
-    reference: "参考",
-  },
-  ja: {
-    start: "はじめに",
-    reading: "コードを読む",
-    analysis: "解析と設定",
-    workspace: "ワークスペース",
-    reference: "リファレンス",
-  },
-};
 
 const helpMarkdownModules = import.meta.glob<HelpMarkdownModule>("./content/*/*.md");
 
@@ -111,7 +81,7 @@ export async function getViewerHelpCatalog(
     if (sectionDocs.length === 0) return null;
     return {
       sectionId,
-      label: VIEWER_HELP_SECTION_LABELS[locale][sectionId],
+      label: getSiteText(locale).helpSections[sectionId],
       docs: sectionDocs,
     } satisfies ViewerHelpSection;
   }).filter((section): section is ViewerHelpSection => !!section);

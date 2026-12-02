@@ -803,14 +803,14 @@ V2 이름 정리와 Monaco 객체 타입:
   - [x] R9-0b 페이지 `[locale]` 동적 경로 — `5e6af2fa`. `src/pages/{en,zh,ja}/` 사본 18개 → `src/pages/[locale]/` 6개, `getStaticPaths = prefixedLocalePaths`(`src/lib/locale-pages.ts`, 접두어가 있는 언어마다 한 장. 경로 인자는 접두어, 페이지는 코드를 받는다). 확인: `build`(en 출력 목록 그대로), `check:site`
   - [x] 중국어 코드를 지역 기준으로(사용자 결정 2026-12-02) — `a05890af`. 간체 `zh` → `zh-cn`(`/zh-cn/`, lang `zh-CN`, og `zh_CN`), 번체는 R9-2에서 `zh-tw`(`/zh-tw/`, lang `zh-TW`, og `zh_TW`). 도움말 폴더 `content/zh` → `content/zh-cn`. 호환 유지 없이 바꾼다(사용자 결정): 옛 `/zh/*` 리다이렉트를 두지 않고, 옛 값을 받던 레지스트리 `aliases` 칸도 지웠다(언어 값은 빌드가 넣는 `data-locale`·`<html lang>`뿐이고, 소문자로 바꾸면 코드와 같다). 주소 접두어를 코드로 짐작하던 곳(`seo-route-policy`, sitemap, SEO 검사, 도움말 스크린샷 도구)도 레지스트리의 `prefix`로, hreflang은 코드 대신 `htmlLang`(`zh-CN`)으로 바꿨다(페이지·sitemap·검사). 확인: `tsc`, `build` + `check:site`, `check:runtime`, `test:core`
   - [ ] R9-0c 번역 파일(`src/i18n/<code>/ui.ts`·`site.ts`)과 언어별 로딩. 세 커밋으로 나눈다
-    - [x] 뷰어 문구 — 이 커밋. `src/scripts/shader-ide/i18n-text-<언어>.ts` → `src/i18n/<code>/ui.ts`의 `VIEWER_TEXT`. 영어만 완전한 표(키를 정한다), 나머지는 `ViewerTextTable`(`Partial`, `src/i18n/types.ts`)이고 zh-cn·ja가 영어를 펼쳐 넣던 것을 지웠다(빠진 키는 `getViewerText`가 영어로). 확인: `tsc`, `build` + `check:site`, `check:runtime`, `test:core`
-    - [ ] 그래프 문구·도움말 절 이름을 `ui.ts`로, SEO 설명·noscript·레이아웃 스캐폴드를 `site.ts`로
+    - [x] 뷰어 문구 — `cdd9efe6`. `src/scripts/shader-ide/i18n-text-<언어>.ts` → `src/i18n/<code>/ui.ts`의 `VIEWER_TEXT`. 영어만 완전한 표(키를 정한다), 나머지는 `ViewerTextTable`(`Partial`, `src/i18n/types.ts`)이고 zh-cn·ja가 영어를 펼쳐 넣던 것을 지웠다(빠진 키는 `getViewerText`가 영어로). 확인: `tsc`, `build` + `check:site`, `check:runtime`, `test:core`
+    - [x] 그래프와 빌드 때 문구 — 이 커밋. 그래프 문구 → `ui.ts`의 `GRAPH_TEXT`. 빌드 때만 쓰는 네 표(SEO 설명 `ide-seo.ts`, noscript `ide-noscript-i18n.ts`, 크롤러 스캐폴드 `IdeLayout.astro`, 도움말 절 이름 `help-docs.ts`) → `site.ts`의 `SITE_TEXT`(묶음 4개: `seoDescriptions`·`noscript`·`scaffold`·`helpSections`). 도움말 절 이름은 빌드 때 카탈로그 JSON에 들어가므로 설계의 ui가 아니라 site에 뒀다. 영어 대체는 `getSiteText`(`src/i18n/site.ts`, 항목 단위) 하나, 자리표시자 채우기는 `fillTextParams`(`src/i18n/text.ts`, 뷰어·그래프 공용). noscript 대표 파일 목록만 `src/lib/ide-noscript.ts`에 남겼다. 확인: `tsc`, `build`(zh-cn 문서·ja 홈 HTML과 ja 도움말 JSON이 바꾸기 전과 같음), `check:site`, `check:runtime`, `test:core`
     - [ ] 클라이언트는 영어 ui만 번들하고 자기 언어 ui를 마운트 전에 동적 import
   - [ ] R9-1 `check:i18n`
   - [ ] R9-2 언어 6개. 레지스트리에 `hreflang` 목록 칸을 더한다(사용자 질문 2026-12-02: Google은 지역 코드와 ISO 15924 문자 코드를 모두 인식한다). 기준 값은 지역 코드(사용자 결정: `zh-CN`·`zh-TW`). hreflang에는 같은 주소로 `zh-Hans`·`zh-SG`(간체), `zh-Hant`·`zh-HK`(번체)를 더한다
   - [ ] R9-3 용어집과 번역(언어마다 커밋), R9-4 도움말 문서, R9-5 브라우저 확인
 - 할 일
-  1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. 사이트 공용 텍스트(noscript `src/lib/ide-noscript-i18n.ts`, SEO `src/lib/ide-seo.ts`, 그래프)도 포함
+  1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. `src/i18n/<code>/ui.ts`(뷰어·그래프)와 `site.ts`(SEO·noscript·스캐폴드·도움말 절 이름) 모두
   2. 언어 코드와 주소: zh-tw·ru·fr·es·pt-BR·de 추가. 주소 접두어(`/zh-tw/` 등)와 hreflang, sitemap, 언어 선택 목록. 파일 페이지(3,500여 개)는 언어별로 늘리지 않는다(Cloudflare 파일 수 한도, `check:cf-pages-limits`)
   3. 번역: 뷰어 507키 × 6개 언어와 zh·ja의 빠진 286키. 용어집(Pass, 키워드, 셰이더, 호스트 등)을 먼저 정해 일관되게
   4. 문서(R8)를 10개 언어로. 번역이 없는 언어는 이미 영어 문서를 보인다(`help-docs.ts`)
