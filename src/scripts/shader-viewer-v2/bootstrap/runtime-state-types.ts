@@ -34,7 +34,7 @@ import type {
 } from "../shared/analysis-bridge-host-context";
 import type { QuickStartGroup } from "./quick-start";
 
-export type MonacoLike = any;
+export type MonacoLike = typeof import("monaco-editor");
 
 export type MonacoEventEmitter<T> = {
   event: (

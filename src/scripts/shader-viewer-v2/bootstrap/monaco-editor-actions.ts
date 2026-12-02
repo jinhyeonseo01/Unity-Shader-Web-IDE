@@ -231,18 +231,14 @@ export function createMonacoEditorActions(
     state.editor.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.F12, () => runFindReferences());
     state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.F12, () => runPeekDefinition());
     state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyK, () => runDeleteLine());
-    const plusKeyCode = typeof monaco.KeyCode.Equal === "number" ? monaco.KeyCode.Equal : (typeof monaco.KeyCode.US_EQUAL === "number" ? monaco.KeyCode.US_EQUAL : null);
-    const minusKeyCode = typeof monaco.KeyCode.Minus === "number" ? monaco.KeyCode.Minus : (typeof monaco.KeyCode.US_MINUS === "number" ? monaco.KeyCode.US_MINUS : null);
-    const zeroKeyCode = typeof monaco.KeyCode.Digit0 === "number" ? monaco.KeyCode.Digit0 : monaco.KeyCode.KEY_0;
-    if (typeof plusKeyCode === "number") state.editor.addCommand(monaco.KeyMod.CtrlCmd | plusKeyCode, () => runZoomIn());
-    if (typeof minusKeyCode === "number") state.editor.addCommand(monaco.KeyMod.CtrlCmd | minusKeyCode, () => runZoomOut());
-    if (typeof zeroKeyCode === "number") state.editor.addCommand(monaco.KeyMod.CtrlCmd | zeroKeyCode, () => runZoomReset());
+    state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Equal, () => runZoomIn());
+    state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Minus, () => runZoomOut());
+    state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Digit0, () => runZoomReset());
     state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.UpArrow, () => runMoveLineUp());
     state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.DownArrow, () => runMoveLineDown());
     state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyMod.Shift | monaco.KeyCode.UpArrow, () => runCopyLineUp());
     state.editor.addCommand(monaco.KeyMod.Alt | monaco.KeyMod.Shift | monaco.KeyCode.DownArrow, () => runCopyLineDown());
-    const slashKeyCode = typeof monaco.KeyCode.US_SLASH === "number" ? monaco.KeyCode.US_SLASH : monaco.KeyCode.Slash;
-    if (typeof slashKeyCode === "number") state.editor.addCommand(monaco.KeyMod.CtrlCmd | slashKeyCode, () => runToggleComment());
+    state.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Slash, () => runToggleComment());
 
     // Ctrl/Cmd+click: go to definition. Right-click (focus, cursor, keeping a
     // selection the click is inside) is Monaco's own context-menu handling.

@@ -1,18 +1,8 @@
+import type { languages } from "monaco-editor";
 import type { UnityLanguageCatalog } from "./catalog";
 import { HLSL_INTRINSIC_NAMES } from "./hlsl-intrinsics";
 
-type MonacoLike = {
-  languages: {
-    getLanguages: () => Array<{ id: string }>;
-    register: (def: { id: string }) => void;
-    setMonarchTokensProvider: (id: string, provider: unknown) => void;
-    registerCompletionItemProvider: (id: string, provider: unknown) => { dispose: () => void };
-  };
-  editor: {
-    defineTheme: (name: string, data: unknown) => void;
-    setTheme: (name: string) => void;
-  };
-};
+type MonacoLike = typeof import("monaco-editor");
 
 export const SHADER_VIEWER_V2_THEME = "shader-v2-dark";
 export type ShaderV2ThemeOptions = {
@@ -33,26 +23,6 @@ const VSC_DARK_PLUS = {
 const DEFAULT_THEME_OPTIONS: Required<ShaderV2ThemeOptions> = {
   dimInactiveSemanticTokens: false,
 };
-
-function createSemanticTokenColors(
-  options: Required<ShaderV2ThemeOptions>,
-): Record<string, string | { foreground: string }> {
-  const colors: Record<string, string | { foreground: string }> = {
-    type: `#${VSC_DARK_PLUS.type}`,
-    struct: `#${VSC_DARK_PLUS.type}`,
-    function: `#${VSC_DARK_PLUS.function}`,
-    method: `#${VSC_DARK_PLUS.function}`,
-    variable: `#${VSC_DARK_PLUS.variable}`,
-    parameter: `#${VSC_DARK_PLUS.variable}`,
-    property: `#${VSC_DARK_PLUS.variable}`,
-    macro: `#${VSC_DARK_PLUS.keyword}`,
-  };
-  if (options.dimInactiveSemanticTokens) {
-    for (const [type, color] of Object.entries(INACTIVE_SEMANTIC_COLORS)) colors[`${type}.inactive`] = { foreground: `#${color}` };
-    colors["macro.disabled"] = { foreground: `#${DISABLED_MACRO_COLOR}` };
-  }
-  return colors;
-}
 
 // Inactive preprocessor code (plan §3.11.5): gray, with a hint of the kind's hue.
 const INACTIVE_SEMANTIC_COLORS: Record<string, string> = {
@@ -107,7 +77,7 @@ function unique(values: ReadonlyArray<string>): string[] {
   return out;
 }
 
-function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" | "shaderlab") {
+function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" | "shaderlab"): languages.IMonarchLanguage {
   const hlslKeywords = unique([
     ...catalog.keywords.hlsl.core,
     ...catalog.keywords.hlsl.qualifiers,
@@ -271,8 +241,9 @@ export function registerShaderV2Languages(
       { token: "number", foreground: VSC_DARK_PLUS.number },
       { token: "number.float", foreground: VSC_DARK_PLUS.number },
       { token: "number.hex", foreground: VSC_DARK_PLUS.number },
-      // Semantic token types (analysis-core SEMANTIC_LEGEND):
-      // keep explicit rules so semantic overlay does not fall back to default text color.
+      // Semantic token types (analysis-core SEMANTIC_LEGEND). Monaco's standalone
+      // theme styles semantic tokens from these rules alone ("type.modifier"
+      // matching); it does not read VS Code's `semanticTokenColors`.
       { token: "type", foreground: VSC_DARK_PLUS.type },
       { token: "struct", foreground: VSC_DARK_PLUS.type },
       { token: "function", foreground: VSC_DARK_PLUS.function },
@@ -289,8 +260,6 @@ export function registerShaderV2Languages(
         : []),
     ],
     colors: {},
-    semanticHighlighting: true,
-    semanticTokenColors: createSemanticTokenColors(resolvedThemeOptions),
-  } as unknown as Record<string, unknown>);
+  });
   monaco.editor.setTheme(SHADER_VIEWER_V2_THEME);
 }

@@ -1150,12 +1150,15 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
      - 확인: `tsc` 0 errors, `check` 0 errors·0 warnings, `pnpm verify`(7개, `run-ts-fixture-check`의 TS 컴파일 포함), `check:cf-pages-limits` PASS
      - 그대로 둔 것: `@types/node`는 22(.nvmrc 22와 맞춘다, 1단계)
   - R10 뒤에 할 만한 구조 개선(2026-12-02, 5단계에서 드러남. 결정: 사용자 2026-12-02 — 1은 가벼운 검사로, 2 진행, 3은 `getWorker` 경고만, 5 진행)
-    1. [x] 편집기 기능 검사 — 이 커밋. Monaco를 `register.all`로 불렀을 때 시맨틱 토큰·흐리게 처리가 사라졌는데 `pnpm verify`는 통과했다. 브라우저 비교 대신 가벼운 정적 검사를 넣었다
+    1. [x] 편집기 기능 검사 — ec35a697. Monaco를 `register.all`로 불렀을 때 시맨틱 토큰·흐리게 처리가 사라졌는데 `pnpm verify`는 통과했다. 브라우저 비교 대신 가벼운 정적 검사를 넣었다
        - `tools/checks/check-monaco-features.mjs`(`check:runtime`에 들어감, 0.1초): `monaco-loader.ts`의 `import("…")` 진입점과 `?worker` 지정자를 읽어 `node_modules`에서 푼다. 진입점의 정적 상대 import를 따라가며, 뷰어가 등록하는 provider·쓰는 동작의 편집기 기여 모듈 9개(시맨틱 토큰, 호버, 자동 완성, 시그니처 도움말, 정의·참조, 문서 기호, 다시 토큰화, 찾기, 접기)가 닿는지 본다
        - 확인: 지금 진입점(`monaco-editor`, 모듈 1057개) 통과. `--entry monaco-editor/features/register.all`이면 `documentSemanticTokens.js`가 빠졌다며 실패한다(5단계의 회귀 그대로)
        - 브라우저 렌더 비교(토큰 색·투명도)는 verify에 넣지 않는다. Monaco를 올릴 때 수동으로 한다(5단계 "하이라이트 비교")
-    2. Monaco 타입: `MonacoApi = any`를 `typeof import("monaco-editor")`로. API 변경을 컴파일에서 잡는다
-    3. Monaco 진입점 줄이기: 하지 않는다. 줄이려면 Monaco가 권장하지 않는 내부 경로를 직접 가져와야 하고, 5단계의 회귀가 바로 그 방식에서 생겼다. 쓰지 않는 언어 서비스 워커(ts.worker 7 MB 등)는 배포물에 남지만 요청되지 않는다. 대신 `getWorker`가 예상하지 못한 워커 요청에 콘솔 경고를 남긴다
+    2. [x] Monaco 타입 — 이 커밋. `MonacoLike`(`runtime-state-types.ts`)·`MonacoApi`(`monaco-loader.ts`)·`monaco-languages.ts`의 자체 구조 타입을 `typeof import("monaco-editor")`로 바꿨다. 편집기·모델 객체(`state.editor`, `byFileId`의 모델)는 아직 `any`다
+       - 타입이 드러낸 것: 문서 기호에 Monaco가 요구하는 `tags`가 빠져 있었다(넣음). 확대·주석 단축키의 옛 KeyCode 이름(`US_EQUAL`·`US_MINUS`·`KEY_0`·`US_SLASH`) 대체 경로는 버전이 고정된 지금 죽은 코드라 지웠다(동작은 같다: 전에도 `Equal`·`Minus`·`Digit0`·`Slash`를 골랐다). 테마의 `semanticHighlighting`·`semanticTokenColors`는 Monaco standalone 테마가 읽지 않는다(시맨틱 토큰 색은 `rules`의 `type.modifier` 규칙에서만 찾는다). 같은 색이 `rules`에 모두 있어 지웠고, `as unknown as` 캐스트가 없어졌다. Monarch 정의는 `languages.IMonarchLanguage`로 타입을 붙였다
+       - `monaco-loader.ts`: Monaco 0.58 타입이 `MonacoEnvironment`를 전역으로 선언하므로 자체 `declare global`을 지웠다
+       - 확인: `tsc` 0 errors, `pnpm verify`(7개). 브라우저(빌드 미리보기): Lighting.hlsl 첫 42줄의 토큰 글자·색·기울임·굵기·투명도가 0.52·0.58 기준과 모두 같다(흐리게 처리 84개 토큰). 요청된 워커는 편집기 워커 하나, 경고 없음. Ctrl+=·Ctrl+-·Ctrl+0(좁은 화면 기본 65%) 동작
+    3. [x] Monaco 진입점 줄이기: 하지 않는다 — 이 커밋(`getWorker` 경고만). 줄이려면 Monaco가 권장하지 않는 내부 경로를 직접 가져와야 하고, 5단계의 회귀가 바로 그 방식에서 생겼다. 쓰지 않는 언어 서비스 워커(ts.worker 7 MB 등)는 배포물에 남지만 요청되지 않는다. `getWorker`는 편집기 워커가 아닌 요청(`editorWorkerService` 밖의 label)에 콘솔 경고를 남기고 편집기 워커를 준다
     4. 쓰지 않는 의존성 검사(knip 등)를 verify에: 이번에 13개가 모르게 남아 있었다
     5. 예전 `book` 사이트 잔재 정리: `doc-routes-core.mjs`의 `rewriteMarkdownHref`, `seo-route-policy.mjs`의 `book` 경로 처리, `site.css`의 남은 규칙
     6. pnpm 고정: `package.json` `packageManager`로 pnpm 11을 고정해 `npx pnpm@11.7.0` 없이 설치한다

@@ -105,7 +105,7 @@ function pushNavBack(state: RuntimeState, entry: ViewerV2NavigationEntry): void 
 }
 
 function clampEditorPositionForModel(
-  model: MonacoLike["editor"]["ITextModel"],
+  model: import("monaco-editor").editor.ITextModel,
   line: number,
   col: number,
 ): { lineNumber: number; column: number } {
@@ -355,7 +355,7 @@ export function createEditorDocumentController(
   }
 
   function resolveEmbedLineRangeForModel(
-    model: MonacoLike["editor"]["ITextModel"],
+    model: import("monaco-editor").editor.ITextModel,
   ): { startLine: number; endLine: number } | null {
     if (state.embedSurface !== "code" || !state.embedLineRange) {
       return null;
@@ -367,7 +367,7 @@ export function createEditorDocumentController(
   }
 
   function applyEmbedLineRangeForModel(
-    model: MonacoLike["editor"]["ITextModel"],
+    model: import("monaco-editor").editor.ITextModel,
   ): { startLine: number; endLine: number } | null {
     const range = resolveEmbedLineRangeForModel(model);
     if (!range) {
@@ -402,7 +402,7 @@ export function createEditorDocumentController(
   }
 
   function focusEditorPosition(
-    model: MonacoLike["editor"]["ITextModel"],
+    model: import("monaco-editor").editor.ITextModel,
     line: number,
     col: number,
   ): { line: number; col: number } {

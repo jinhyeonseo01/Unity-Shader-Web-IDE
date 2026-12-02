@@ -176,6 +176,7 @@ export function createMonacoProviderRegistry(
                           : state.monaco.languages.SymbolKind.Namespace,
             range: toMonacoRange(state.monaco, item.range),
             selectionRange: toMonacoRange(state.monaco, item.range),
+            tags: [],
             children: [],
           }));
         },
