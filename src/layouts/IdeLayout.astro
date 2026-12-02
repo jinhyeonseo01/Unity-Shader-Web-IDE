@@ -12,6 +12,7 @@ import {
 } from "../lib/site-config";
 import { IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS } from "../lib/ide-noscript";
 import { getSiteText } from "../i18n/site";
+import { getLocaleInfo } from "../lib/locale-core";
 import {
   IDE_DEFAULT_LOCALE,
   IDE_LOCALE_ORDER,
@@ -324,7 +325,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
     <meta name="description" content={seoDescription} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonicalUrl} />
-    {alternateUrls.map((alt) => <link rel="alternate" hreflang={getIdeHtmlLang(alt.locale)} href={alt.href} />)}
+    {alternateUrls.flatMap((alt) => getLocaleInfo(alt.locale).hreflang.map((tag) => <link rel="alternate" hreflang={tag} href={alt.href} />))}
     <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
 
     <meta property="og:type" content="website" />

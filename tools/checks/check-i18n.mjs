@@ -2,7 +2,7 @@
 // other locale may leave entries out (they fall back to English), so missing
 // entries are counted, not failed. Fails on:
 //   - a locale folder (src/i18n/<code>/, help docs content/<code>/) that the
-//     registry does not list, or a registry locale without one
+//     registry does not list, or a registry locale without src/i18n/<code>/
 //   - a key or doc that English does not have
 //   - an empty value
 //   - {placeholder} names that differ from English
@@ -28,9 +28,9 @@ function listDirs(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 }
 
-function checkFolders(label, dir) {
+function checkFolders(label, dir, { required }) {
   const folders = new Set(listDirs(dir));
-  for (const code of CODES) if (!folders.has(code)) errors.push(`${label}: no folder for ${code}`);
+  if (required) for (const code of CODES) if (!folders.has(code)) errors.push(`${label}: no folder for ${code}`);
   for (const folder of folders) if (!CODES.includes(folder)) errors.push(`${label}: folder ${folder} is not a registry locale`);
 }
 
@@ -70,7 +70,7 @@ async function loadModule(code, name) {
 }
 
 async function checkTextFiles() {
-  checkFolders("src/i18n", I18N_DIR);
+  checkFolders("src/i18n", I18N_DIR, { required: true });
   const enUi = await loadModule(FALLBACK_LOCALE_CODE, "ui");
   const enSite = await loadModule(FALLBACK_LOCALE_CODE, "site");
   for (const code of CODES) {
@@ -101,7 +101,8 @@ function readFrontMatter(file) {
 }
 
 function checkHelpDocs() {
-  checkFolders("help docs", DOCS_DIR);
+  // A locale without a docs folder shows every doc in English (git keeps no empty folder).
+  checkFolders("help docs", DOCS_DIR, { required: false });
   const docsOf = (code) =>
     fs.existsSync(path.join(DOCS_DIR, code))
       ? fs.readdirSync(path.join(DOCS_DIR, code)).filter((name) => name.endsWith(".md"))

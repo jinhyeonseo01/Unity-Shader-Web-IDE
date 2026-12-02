@@ -410,7 +410,7 @@ function getExpectedAlternateRoutePaths(policy) {
     const routePath = withLocalePrefix(policy.baseRoutePath, locale);
     const alternatePolicy = getSeoRoutePolicy(routePath);
     if (!alternatePolicy.indexable) continue;
-    expected.set(getLocaleInfo(locale).htmlLang, routePath);
+    for (const tag of getLocaleInfo(locale).hreflang) expected.set(tag, routePath);
   }
   return expected;
 }

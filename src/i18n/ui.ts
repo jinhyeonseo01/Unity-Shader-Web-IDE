@@ -12,7 +12,13 @@ const UI_LOADERS: Record<LocaleCode, () => Promise<UiText>> = {
   ko: () => import("./ko/ui"),
   en: async () => EN_UI,
   "zh-cn": () => import("./zh-cn/ui"),
+  "zh-tw": () => import("./zh-tw/ui"),
   ja: () => import("./ja/ui"),
+  ru: () => import("./ru/ui"),
+  fr: () => import("./fr/ui"),
+  es: () => import("./es/ui"),
+  "pt-br": () => import("./pt-br/ui"),
+  de: () => import("./de/ui"),
 };
 
 const loadedUiText = new Map<LocaleCode, UiText>([["en", EN_UI]]);

@@ -21,7 +21,7 @@ Unity URP/Core 셰이더 소스(HLSL, ShaderLab)를 브라우저에서 읽고 �
 
 ## 화면
 
-기본 언어는 한국어이고, 다른 언어는 `/en/`, `/zh-cn/`, `/ja/` 접두어가 붙습니다(언어 목록은 `src/lib/locale-codes.mjs` 한 곳).
+기본 언어는 한국어이고, 다른 9개 언어(en, zh-cn, zh-tw, ja, ru, fr, es, pt-br, de)는 같은 이름의 주소 접두어가 붙습니다. 언어 목록은 `src/lib/locale-codes.mjs` 한 곳, 번역은 `src/i18n/<code>/`(`ui.ts` 화면 문구, `site.ts` 빌드 때 문구)와 도움말 `src/scripts/shader-ide/docs/content/<code>/`. 빠진 번역은 영어로 보입니다(`pnpm check:i18n`).
 
 | 경로 | 내용 |
 |---|---|

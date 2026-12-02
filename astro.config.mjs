@@ -34,19 +34,15 @@ function resolveSitemapAlternateLinks(pageUrl) {
     return [];
   }
 
-  const links = SUPPORTED_SEO_LOCALES
-    .map((locale) => {
-      const routePath = withSitemapLocalePrefix(policy.baseRoutePath, locale);
-      const alternatePolicy = getSeoRoutePolicy(routePath);
-      if (!alternatePolicy.indexable || !alternatePolicy.sitemapEligible) {
-        return null;
-      }
-      return {
-        lang: getLocaleInfo(locale).htmlLang,
-        url: new URL(routePath, siteUrl).toString(),
-      };
-    })
-    .filter(Boolean);
+  const links = SUPPORTED_SEO_LOCALES.flatMap((locale) => {
+    const routePath = withSitemapLocalePrefix(policy.baseRoutePath, locale);
+    const alternatePolicy = getSeoRoutePolicy(routePath);
+    if (!alternatePolicy.indexable || !alternatePolicy.sitemapEligible) {
+      return [];
+    }
+    const url = new URL(routePath, siteUrl).toString();
+    return getLocaleInfo(locale).hreflang.map((lang) => ({ lang, url }));
+  });
 
   if (links.length <= 1) {
     return [];
