@@ -1,6 +1,6 @@
-import type { ViewerTextKey } from "./i18n-types";
+import type { ViewerTextTable } from "../types";
 
-export const KO_TEXT: Record<ViewerTextKey, string> = {
+export const VIEWER_TEXT: ViewerTextTable = {
   "language.label": "언어",
   "topbar.github.label": "GitHub",
   "topbar.github.title": "GitHub 프로필 열기",

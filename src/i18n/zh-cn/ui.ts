@@ -1,8 +1,6 @@
-import { EN_TEXT } from "./i18n-text-en";
-import type { ViewerTextKey } from "./i18n-types";
+import type { ViewerTextTable } from "../types";
 
-export const ZH_TEXT: Record<ViewerTextKey, string> = {
-  ...EN_TEXT,
+export const VIEWER_TEXT: ViewerTextTable = {
   "layout.featureNav.menu.title": "前往其他页面",
   "tabs.list.title": "打开的标签页（{count}）",
   "layout.status.indexOutdated": "网站已部署新版本。请刷新页面以继续查看源文件。",

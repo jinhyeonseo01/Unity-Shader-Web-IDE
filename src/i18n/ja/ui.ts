@@ -1,8 +1,6 @@
-import { EN_TEXT } from "./i18n-text-en";
-import type { ViewerTextKey } from "./i18n-types";
+import type { ViewerTextTable } from "../types";
 
-export const JA_TEXT: Record<ViewerTextKey, string> = {
-  ...EN_TEXT,
+export const VIEWER_TEXT: ViewerTextTable = {
   "layout.featureNav.menu.title": "別のページへ移動",
   "tabs.list.title": "開いているタブ（{count}）",
   "layout.status.indexOutdated": "サイトの新しいバージョンが公開されました。ソースファイルを引き続き表示するにはページを再読み込みしてください。",

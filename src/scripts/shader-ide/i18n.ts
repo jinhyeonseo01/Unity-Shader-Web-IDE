@@ -1,16 +1,17 @@
 import type { ViewerWorkbenchPage } from "./state/workbench-state";
-import { EN_TEXT } from "./i18n-text-en";
-import { JA_TEXT } from "./i18n-text-ja";
-import { KO_TEXT } from "./i18n-text-ko";
+import { VIEWER_TEXT as EN_TEXT } from "../../i18n/en/ui";
+import { VIEWER_TEXT as JA_TEXT } from "../../i18n/ja/ui";
+import { VIEWER_TEXT as KO_TEXT } from "../../i18n/ko/ui";
+import { VIEWER_TEXT as ZH_CN_TEXT } from "../../i18n/zh-cn/ui";
+import type { ViewerTextTable } from "../../i18n/types";
 import type { ViewerLocale, ViewerTextKey, ViewerTextParams } from "./i18n-types";
-import { ZH_TEXT } from "./i18n-text-zh";
 
 export type { ViewerLocale } from "./i18n-types";
 
-const TEXT_BY_LOCALE: Record<ViewerLocale, Record<ViewerTextKey, string>> = {
-  en: EN_TEXT,
+const TEXT_BY_LOCALE: Record<ViewerLocale, ViewerTextTable> = {
   ko: KO_TEXT,
-  "zh-cn": ZH_TEXT,
+  en: EN_TEXT,
+  "zh-cn": ZH_CN_TEXT,
   ja: JA_TEXT,
 };
 

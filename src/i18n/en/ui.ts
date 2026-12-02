@@ -1,4 +1,5 @@
-export const EN_TEXT = {
+// English runtime text: the complete table every other locale falls back to.
+export const VIEWER_TEXT = {
   "language.label": "Language",
   "topbar.github.label": "GitHub",
   "topbar.github.title": "Open GitHub profile",

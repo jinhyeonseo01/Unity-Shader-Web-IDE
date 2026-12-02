@@ -73,7 +73,7 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 ### 3.5 버전에 묶인 값 갱신
 11. 다음 항목을 새 버전 기준으로 고친다.
     - 색인 폴더 이름은 생성기가 URP `package.json`의 버전과 내용 해시로 정한다(고칠 것 없음)
-    - 워크스페이스 템플릿 문구는 "Unity 6 / URP 17"처럼 주 버전만 적는다. 주 버전이 바뀔 때만 고친다(`src/scripts/shader-ide/i18n-text-*.ts`, `workspace/file-templates.ts`)
+    - 워크스페이스 템플릿 문구는 "Unity 6 / URP 17"처럼 주 버전만 적는다. 주 버전이 바뀔 때만 고친다(`src/i18n/*/ui.ts`, `workspace/file-templates.ts`)
     - 키워드 목록·프리셋(`highlight-macro-controls.ts`): 새로 생긴 키워드나 없어진 키워드를 반영한다. `pnpm check:keywords`가 어긋난 곳을 알려 준다
     - 골든 테스트(`tests/analysis-core/golden.test.ts`)의 파일 줄 번호. `pnpm test:core`가 실패한 곳을 알려 준다
 12. builtin 데이터(intrinsic, 객체 메서드)는 Unity 버전이 아니라 HLSL/DXC 버전에 묶여 있으므로 보통 바꾸지 않는다.
