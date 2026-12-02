@@ -1173,11 +1173,12 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - W1(높음, 작업 유실) 공유 링크(`?svws=`)를 열면 확인 없이 **지금 활성 워크스페이스를 비우고** 공유 내용으로 덮어쓴 뒤 저장한다(`share-link.ts` `applyWorkspaceSharePayload`의 `resetVirtualWorkspaceState`, `startup-flow.ts`). 고침: 공유 내용은 새 워크스페이스로 연다(`createNamedVirtualWorkspace`). 서드파티 페이지의 임베드는 브라우저가 저장소를 분리하므로 사용자 본인 워크스페이스에는 닿지 않는다
     - [x] W2 — 3b25c7ea. `bootstrap/pending-workspace-edits.ts` `commitPendingWorkspaceEdits`: 열린 가상 파일의 편집기 내용을 동기로 워크스페이스에 넣고 한 번 저장한다. 워크스페이스 전환·생성·삭제, ZIP 내보내기, 공유 링크 만들기, `pagehide`·`beforeunload`·탭 숨김(`visibilitychange`, 모바일에서는 이것이 마지막 기회일 수 있다)에서 먼저 부른다
     - W2(높음) 남은 편집 유실: 디바운스(160ms) 중인 편집을 워크스페이스 전환·새로 만들기가 반영하지 않고 버린다(`dropRuntimeFile`이 타이머를 지움). `pagehide`·`beforeunload`는 탭·커서만 저장하고 편집은 반영하지 않는다. ZIP 내보내기도 워크스페이스 상태를 읽어 마지막 160ms가 빠질 수 있다. 고침: 남은 편집을 동기로 반영하는 함수 하나(`model.getValue()`는 동기)를 전환·생성·내보내기·`pagehide` 앞에서 부른다
-    - [x] W3 — 이 커밋. 저장할 때마다 결과(`persistVirtualWorkspaceState` → `boolean`, `onVirtualWorkspaceSaveResult`)를 알린다. 실패하면 활동 표시줄에 오류 알림과 "ZIP 내보내기" 버튼이 남고, 다음 저장이 성공하면 사라진다(`clearActivityNotice`는 자기 알림일 때만 지운다). 검사: `check-workspace-persistence`의 용량 초과 경우
+    - [x] W3 — 4d9174c3. 저장할 때마다 결과(`persistVirtualWorkspaceState` → `boolean`, `onVirtualWorkspaceSaveResult`)를 알린다. 실패하면 활동 표시줄에 오류 알림과 "ZIP 내보내기" 버튼이 남고, 다음 저장이 성공하면 사라진다(`clearActivityNotice`는 자기 알림일 때만 지운다). 검사: `check-workspace-persistence`의 용량 초과 경우
     - W3(높음) 저장 실패를 알리지 않는다: `safeLocalStorageSet`이 용량 초과(브라우저마다 약 5 MB)를 삼킨다. 사용자는 저장된 줄 알고 계속 편집한다. 고침: 실패를 돌려주고 상태 표시줄에 경고하며 ZIP 내보내기를 권한다
     - W4(중간) 여러 탭: 탭마다 모든 워크스페이스를 메모리에 들고 통째로 쓴다. `storage` 이벤트를 듣지 않아, 오래 열린 탭이 저장하면 다른 탭에서 만든 워크스페이스·편집을 지운다. 고침: `storage` 이벤트로 다른 워크스페이스를 다시 읽고, 활성 워크스페이스만 쓴다(워크스페이스별 키)
     - W5(중간) 저장된 JSON을 읽지 못하면 빈 상태로 시작하고, 첫 저장이 원래 데이터를 덮어쓴다(`createInitialVirtualWorkspaceState`의 `catch`). 고침: 읽지 못한 원문을 백업 키에 옮긴 뒤 시작한다
     - W6(낮음, 구조) 편집마다 모든 워크스페이스의 원문을 직렬화하고, 원문을 sessionStorage에도 둔다(진실의 원천이 둘). W2가 고쳐지면 가상 파일의 sessionStorage 사본은 필요 없다. 장기적으로는 IndexedDB(워크스페이스·파일 단위 저장, 용량 여유)
+    - [x] W7 — 이 커밋. ZIP 내보내기도 단일 파일 다운로드(`triggerFileDownload`)처럼 다음 틱에 해제한다
     - W7(낮음) ZIP 내보내기가 `a.click()` 직후 `URL.revokeObjectURL`을 불러, 일부 브라우저에서 다운로드가 끊길 수 있다. 다음 틱에 해제한다
     - 권하는 순서: W1 → W2 → W3 → W5 → W4 → W6·W7
 
