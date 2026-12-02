@@ -9,7 +9,7 @@ aliases: [workspace-files]
 
 **Workspaces** gives you a virtual `Assets/` folder in the browser to write shaders in. Include the package shaders and go to definition, hover, completion and keyword analysis work just like on the Shaders page. Nothing touches a real Unity project.
 
-[![Editing a shader in Workspaces](/images/ide-help/en/workspaces.webp)](/images/ide-help/en/workspaces.webp)
+[![Editing a shader in Workspaces](/images/ide-help/workspaces.webp)](/images/ide-help/workspaces.webp)
 
 ## Getting started
 

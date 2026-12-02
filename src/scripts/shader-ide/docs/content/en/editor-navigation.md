@@ -11,7 +11,7 @@ Files on the Shaders page are read-only, but everything you need to read them wo
 
 ## Hover
 
-[![Signature and definition location on hover](/images/ide-help/en/editor-hover.webp)](/images/ide-help/en/editor-hover.webp)
+[![Signature and definition location on hover](/images/ide-help/editor-hover.webp)](/images/ide-help/editor-hover.webp)
 
 Hover a function, struct, macro or variable to see its signature (or the macro body), its kind, and the file and line where it is defined.
 

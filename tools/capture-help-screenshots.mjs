@@ -1,10 +1,11 @@
 // Captures the IDE help-doc screenshots (R8, 2026-11-27).
 //
 //   pnpm build && pnpm preview          (or any running site)
-//   pnpm shots:help                      all shots, ko + en
-//   pnpm shots:help -- --only layout,analyzer --locale en --base http://localhost:4323
+//   pnpm shots:help                      all shots
+//   pnpm shots:help -- --only layout,analyzer --base http://localhost:4323
 //
-// Writes book/public/images/ide-help/<locale>/<name>.webp. Each shot runs in a
+// Writes book/public/images/ide-help/<name>.webp. One English set serves the
+// docs in every language (plan §8 1). Each shot runs in a
 // fresh browser context (empty storage), so the IDE starts from defaults.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,14 +13,14 @@ import { launchChrome } from "./_lib/headless-chrome.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = path.join(ROOT, "book/public/images/ide-help");
+const SHOT_LOCALE = "en";
 
 function parseArgs(argv) {
-  const args = { base: "http://localhost:4323", only: null, locales: ["ko", "en"] };
+  const args = { base: "http://localhost:4323", only: null };
   for (let i = 0; i < argv.length; i += 1) {
     const value = argv[i + 1];
     if (argv[i] === "--base") args.base = value.replace(/\/+$/, "");
     if (argv[i] === "--only") args.only = new Set(value.split(","));
-    if (argv[i] === "--locale") args.locales = value.split(",");
   }
   return args;
 }
@@ -381,39 +382,38 @@ const args = parseArgs(process.argv.slice(2));
 const chrome = await launchChrome();
 let failures = 0;
 try {
-  for (const locale of args.locales) {
-    for (const shot of SHOTS) {
-      if (args.only && !args.only.has(shot.name)) continue;
-      const file = path.join(OUT_DIR, locale, `${shot.name}.webp`);
-      const page = await chrome.newPage({
-        width: shot.viewport.width,
-        height: shot.viewport.height,
-        mobile: !!shot.viewport.mobile,
-        deviceScaleFactor: shot.scale ?? 1,
-      });
-      try {
-        const urlBase = args.base;
-        const proxy = {
-          ...page,
-          goto: (url) => page.goto(url.startsWith("http") ? url : `${urlBase}${url}`),
-        };
-        const clip = await shot.run(proxy, locale);
-        const rounded = clip
-          ? {
-              x: Math.round(clip.x),
-              y: Math.round(clip.y),
-              width: Math.round(clip.width),
-              height: Math.round(clip.height),
-            }
-          : null;
-        await page.screenshot(file, { clip: rounded, format: "webp", quality: 86 });
-        console.log(`ok   ${locale}/${shot.name}`);
-      } catch (error) {
-        failures += 1;
-        console.error(`FAIL ${locale}/${shot.name}: ${error.message}`);
-      } finally {
-        await page.close();
-      }
+  const locale = SHOT_LOCALE;
+  for (const shot of SHOTS) {
+    if (args.only && !args.only.has(shot.name)) continue;
+    const file = path.join(OUT_DIR, `${shot.name}.webp`);
+    const page = await chrome.newPage({
+      width: shot.viewport.width,
+      height: shot.viewport.height,
+      mobile: !!shot.viewport.mobile,
+      deviceScaleFactor: shot.scale ?? 1,
+    });
+    try {
+      const urlBase = args.base;
+      const proxy = {
+        ...page,
+        goto: (url) => page.goto(url.startsWith("http") ? url : `${urlBase}${url}`),
+      };
+      const clip = await shot.run(proxy, locale);
+      const rounded = clip
+        ? {
+            x: Math.round(clip.x),
+            y: Math.round(clip.y),
+            width: Math.round(clip.width),
+            height: Math.round(clip.height),
+          }
+        : null;
+      await page.screenshot(file, { clip: rounded, format: "webp", quality: 86 });
+      console.log(`ok   ${shot.name}`);
+    } catch (error) {
+      failures += 1;
+      console.error(`FAIL ${shot.name}: ${error.message}`);
+    } finally {
+      await page.close();
     }
   }
 } finally {

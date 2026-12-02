@@ -9,7 +9,7 @@ aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros,
 
 A Unity shader compiles differently for each combination of keywords. Whether a keyword declared like `#pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE` is on decides which `#if` blocks go in and which drop out. The IDE evaluates `#if` with the keywords you picked and **dims the blocks that do not compile**. Go to definition and hover follow the branch that is on, too.
 
-[![#if blocks that do not compile with the current keywords are dimmed](/images/ide-help/en/inactive-code.webp)](/images/ide-help/en/inactive-code.webp)
+[![#if blocks that do not compile with the current keywords are dimmed](/images/ide-help/inactive-code.webp)](/images/ide-help/inactive-code.webp)
 
 The **Analyzer** is where you pick those keywords.
 
@@ -18,7 +18,7 @@ The **Analyzer** is where you pick those keywords.
 - The **Analyzer** button (a magnifier) on the left rail. It opens in the side panel; click it again to collapse it. On narrow screens the button sits at the left end of the editor toolbar and the analyzer opens as a drawer over the editor.
 - **Detailed Settings** in the editor toolbar → the **Analyzer** tab. While the dialog is open, the side panel says it is open in the settings dialog, and it comes back when you close the dialog.
 
-[![Analyzer panel](/images/ide-help/en/analyzer.webp)](/images/ide-help/en/analyzer.webp)
+[![Analyzer panel](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
 ## Host .shader and pass
 
@@ -69,7 +69,7 @@ Change a keyword or the environment after picking a preset and the preset name t
 
 ## Individual keywords
 
-[![Individual macro list](/images/ide-help/en/keywords.webp)](/images/ide-help/en/keywords.webp)
+[![Individual macro list](/images/ide-help/keywords.webp)](/images/ide-help/keywords.webp)
 
 The **Individual Macros** tab turns keywords on and off one at a time. Click a row to toggle it; hover the row for its description. The search box at the top stays in place as you scroll the list.
 

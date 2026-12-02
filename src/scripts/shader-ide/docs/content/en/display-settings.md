@@ -9,7 +9,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 Open it with the **Display settings** button (sliders) on the left rail, or from **Detailed Settings** → the **General** tab.
 
-[![Display settings panel](/images/ide-help/en/display.webp)](/images/ide-help/en/display.webp)
+[![Display settings panel](/images/ide-help/display.webp)](/images/ide-help/display.webp)
 
 ## Dim inactive code
 

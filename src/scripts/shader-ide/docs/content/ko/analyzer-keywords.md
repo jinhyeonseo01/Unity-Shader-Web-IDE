@@ -9,7 +9,7 @@ aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros,
 
 Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일됩니다. `#pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE`처럼 선언된 키워드가 켜졌는지에 따라 `#if` 구간이 들어가거나 빠집니다. IDE는 지금 고른 키워드로 `#if`를 계산해 **컴파일되지 않는 구간을 흐리게** 보이고, 정의 이동과 호버도 켜진 쪽을 기준으로 합니다.
 
-[![현재 키워드로 컴파일되지 않는 #if 구간이 흐리게 보인다](/images/ide-help/ko/inactive-code.webp)](/images/ide-help/ko/inactive-code.webp)
+[![현재 키워드로 컴파일되지 않는 #if 구간이 흐리게 보인다](/images/ide-help/inactive-code.webp)](/images/ide-help/inactive-code.webp)
 
 이 키워드 설정을 고르는 곳이 **분석기**입니다.
 
@@ -18,7 +18,7 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 - 왼쪽 세로 막대의 **분석기** 버튼(돋보기 모양). 사이드 칸에 열리고, 다시 누르면 접힙니다. 좁은 화면에서는 이 버튼이 편집기 도구 막대 왼쪽 끝에 있고, 분석기가 편집기 위에 서랍처럼 열립니다.
 - 편집기 도구 막대의 **상세 설정** → **분석기** 탭. 창이 열려 있는 동안 사이드 칸에는 "상세 설정 창에서 열려 있습니다"가 보이고, 창을 닫으면 칸으로 돌아옵니다.
 
-[![분석기 패널](/images/ide-help/ko/analyzer.webp)](/images/ide-help/ko/analyzer.webp)
+[![분석기 패널](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
 ## Host .shader와 Pass
 
@@ -69,7 +69,7 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 
 ## 개별 키워드
 
-[![개별 매크로 목록](/images/ide-help/ko/keywords.webp)](/images/ide-help/ko/keywords.webp)
+[![개별 매크로 목록](/images/ide-help/keywords.webp)](/images/ide-help/keywords.webp)
 
 **개별 매크로** 탭에서는 키워드를 하나씩 켜고 끕니다. 행을 누르면 바뀌고, 설명은 행에 마우스를 올리면 보입니다. 위의 검색 칸은 목록을 스크롤해도 맨 위에 붙어 있습니다.
 

@@ -1,6 +1,6 @@
-import { normalizeLocaleCode } from "../../lib/locale-core";
+import { normalizeLocaleCode, type LocaleCode } from "../../lib/locale-core";
 
-export type ReferenceGraphLocale = "ko" | "en" | "zh" | "ja";
+export type ReferenceGraphLocale = LocaleCode;
 
 export type RefGraphTextParams = Record<string, string | number>;
 

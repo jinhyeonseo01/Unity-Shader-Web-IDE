@@ -16,6 +16,7 @@ function formatTypescriptDiagnostics(repoRoot, diagnostics) {
 
 function copyRuntimeHelpers(repoRoot, outDir, runtimeHelperRelPaths) {
   const helperRelPaths = [
+    "src/lib/locale-codes.mjs",
     "src/lib/ide-route-config.mjs",
     "src/lib/ide-file-routes.mjs",
     "src/lib/package-order.mjs",

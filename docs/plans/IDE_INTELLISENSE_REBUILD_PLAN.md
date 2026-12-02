@@ -752,13 +752,17 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 2 | ~~S2·S3·S4·S5~~ | 끝(2026-12-02) | §8 결정의 작은 반영(아래) |
 | 3 | ~~V2 이름 정리와 Monaco 객체 타입~~ | 끝(2026-12-02, 아래) |
 | 4 | ~~S6 브랜딩~~ | 끝(2026-12-02, 아래) |
-| 5 | S1 도움말 zh·ja | |
+| 5 | ~~S1 도움말 zh·ja~~ | 끝(2026-12-02, 아래) |
 | 6 | R9 지원 언어 10개와 i18n 검수 | 아래 |
 | 7 | S7 동작 확인 도구 | |
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
 
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
-- S1 도움말 문서 zh·ja 판 작성(ko·en 10편 기준). 스크린샷은 영어판 한 벌로 통일. R9의 나머지 언어는 문서를 영어로 보인다
+- [x] S1 도움말 문서 zh·ja 판 — 이 커밋
+  - `docs/content/zh/`, `ja/`에 10편씩(영어 원문 기준). 버튼·메뉴 이름은 그 언어의 화면 표기를 따른다. 화면이 아직 영어인 항목(뷰어 텍스트에 zh·ja 키가 없는 것: `Host .shader`, `Auto infer`, `Localize To Workspace`, `Create file`, 분석기 구역 이름 등)은 영어로 쓴다. R9에서 그 키를 번역하면 문서 표기도 함께 맞춘다
+  - 스크린샷은 영어판 한 벌: `book/public/images/ide-help/<이름>.webp`(언어 폴더 없음). ko 사본 11장을 지우고 ko·en 문서가 같은 파일을 가리킨다. `pnpm shots:help`는 영어 화면만 찍는다
+  - 언어 목록을 한 곳으로: `src/lib/locale-codes.mjs` `SUPPORTED_LOCALE_CODES`(빌드 도구·fixture 실행기도 읽도록 순수 JS. `locale-core.ts`가 타입 `LocaleCode`와 함께 다시 내보낸다). `ide-route-config.mjs`의 `IDE_LOCALE_ORDER`·`IDE_PAGE_ROUTES`(기본 언어는 접두어 없음, 나머지 `/<code>/`)와 도움말 `VIEWER_HELP_LOCALES`가 이것을 이어받고, `IdeLocale`·`ViewerLocale`·`ViewerHelpLocale`·`ReferenceGraphLocale`은 모두 `LocaleCode`다. 번역이 없는 문서는 영어로 보이는 규칙은 `help-docs.ts` 한 곳(`VIEWER_HELP_SOURCE_LOCALE`)
+  - 언어 추가 때 아직 손으로 하는 곳(R9에서 처리): `normalizeLocaleCode`의 별칭, `getHtmlLangByLocale`·`getOgLocaleByLocale` 같은 언어별 표, 뷰어·그래프·SEO 텍스트의 언어별 객체(`Record<LocaleCode, …>`라 빠지면 tsc가 알려 준다)
 - [x] S2 명세의 Unity/URP 버전 표기를 최신(6000.6.11f1)으로. 버전 하나만 두는 방침을 명세에 적는다 — `9d7bb784`. `UNITY_PACKAGE_UPDATE.md` 원칙에 "버전은 하나만 둔다"를 넣고 예시 버전을, `README.md`의 에디터 버전을 고쳤다. 이 문서의 17.6.0·6000.6.8f1 표기는 그 시점의 측정값이라 그대로 둔다
 - [x] S3 문서에서 `PackageLoader/` fallback 언급 제거 — `5fb17ecc`. 확인해 보니 현행 문서(명세·가이드)에는 이미 없다. 남은 언급은 이력(기록 문서, `docs/reviews/urp-settings-keywords-2026-12-01.md`)과 `rendering-environment.ts`의 값 출처 주석, `.gitignore`뿐이라 그대로 둔다
 - [x] S4 기본 프로파일을 "그룹마다 첫 키워드"로 — `857a564f`
@@ -780,12 +784,12 @@ V2 이름 정리와 Monaco 객체 타입:
 #### R9. 지원 언어 10개로 확장과 i18n 검수 (사용자 요청, 2026-11-27)
 - **구조 원칙(사용자 요청 2026-12-02)**: R9와 그 전의 i18n 작업(S1 등)은 나중에 10개 언어 모두를 동등하게(UI와 문서 모두) 지원하도록 넓힐 수 있는 구조로 한다. 언어 목록은 한 곳에서 정하고, 언어별 콘텐츠가 없으면 영어로 돌아가는 규칙을 코드 한 곳에 두며, 언어 추가가 "목록에 코드 넣기 + 번역 파일 추가"로 끝나야 한다. ko·en을 특별 취급하는 분기를 새로 만들지 않는다
 - 목표 언어: 한국어, English, 简体中文, 繁體中文, 日本語, Русский, Français, Español, Português (Brasil), Deutsch
-- 지금: `SUPPORTED_LOCALE_CODES = ["ko", "en", "zh", "ja"]`. 뷰어 텍스트는 ko·en 507키, zh·ja 221키(나머지는 영어로 보인다)
+- 지금: `SUPPORTED_LOCALE_CODES = ["ko", "en", "zh", "ja"]`(언어 목록은 이 한 곳, S1). 뷰어 텍스트는 ko·en 507키, zh·ja 221키(나머지는 영어로 보인다). 도움말 문서는 4개 언어 모두 10편(S1)
 - 할 일
   1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. 사이트 공용 텍스트(`src/lib/i18n-text.ts`, noscript, SEO, 그래프)도 포함
   2. 언어 코드와 주소: zh-Hant·ru·fr·es·pt-BR·de 추가. 주소 접두어(`/zh-hant/` 등)와 hreflang, sitemap, 언어 선택 목록. 파일 페이지(3,500여 개)는 언어별로 늘리지 않는다(Cloudflare 파일 수 한도, `check:cf-pages-limits`)
   3. 번역: 뷰어 507키 × 6개 언어와 zh·ja의 빠진 286키. 용어집(Pass, 키워드, 셰이더, 호스트 등)을 먼저 정해 일관되게
-  4. 문서(R8)를 10개 언어로
+  4. 문서(R8)를 10개 언어로. 번역이 없는 언어는 이미 영어 문서를 보인다(`help-docs.ts`)
   5. 검증: 언어마다 주요 화면을 브라우저로 열어 넘침·잘림을 확인한다
 
 #### 사람 작업

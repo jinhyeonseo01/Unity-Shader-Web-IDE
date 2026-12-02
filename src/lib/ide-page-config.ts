@@ -10,8 +10,9 @@ import {
   IDE_LOCALE_ORDER as IDE_LOCALE_ORDER_BASE,
   IDE_PAGE_ROUTES as IDE_PAGE_ROUTES_BASE,
 } from "./ide-route-config.mjs";
+import type { LocaleCode } from "./locale-core";
 
-export type IdeLocale = "ko" | "en" | "zh" | "ja";
+export type IdeLocale = LocaleCode;
 export type IdeWorkbenchPage = "code" | "edit" | "index" | "graph" | "docs";
 export type IdeEmbedSurface = "none" | "code";
 export type IdeEmbedMode = "readonly" | "editable";

@@ -9,7 +9,7 @@ aliases: [workspace-files]
 
 **Workspaces**는 브라우저 안에 가상 `Assets/` 폴더를 만들어 셰이더를 직접 써 보는 곳입니다. 패키지 셰이더를 include하면 정의 이동, 호버, 자동완성, 키워드 분석이 Shaders 페이지와 똑같이 동작합니다. 실제 Unity 프로젝트에는 아무 영향이 없습니다.
 
-[![Workspaces에서 셰이더를 편집하는 화면](/images/ide-help/ko/workspaces.webp)](/images/ide-help/ko/workspaces.webp)
+[![Workspaces에서 셰이더를 편집하는 화면](/images/ide-help/workspaces.webp)](/images/ide-help/workspaces.webp)
 
 ## 시작하기
 

@@ -8,7 +8,7 @@ updated: 2026-12-01
 
 When you do not know which file a symbol lives in, **Index** is the fastest way to find it. It searches about 12,000 symbols from the URP, Core and Built-in packages.
 
-[![Index search results](/images/ide-help/en/index.webp)](/images/ide-help/en/index.webp)
+[![Index search results](/images/ide-help/index.webp)](/images/ide-help/index.webp)
 
 ## Searching
 

@@ -11,7 +11,7 @@ This IDE reads the shader sources of the Unity 6 URP and Core packages in the br
 
 ## Screen layout
 
-[![IDE screen layout](/images/ide-help/en/layout.webp)](/images/ide-help/en/layout.webp)
+[![IDE screen layout](/images/ide-help/layout.webp)](/images/ide-help/layout.webp)
 
 1. **Top menu**: Shaders (read code), Workspaces (edit your own files), Index (symbol search), Graph (include relations), Documents (these docs), Files (every source file). The language picker is at the far right.
 2. **Panel buttons** (top of the left rail): **Files** (the file tree by package, with search; see [Finding files](?doc=files-and-search)) and **Outline** (the functions, structs and macros of the current file).
@@ -38,7 +38,7 @@ Drag the right edge of the side panel to resize it (double-click for the default
 
 ## Phones and narrow screens
 
-[![Phone layout](/images/ide-help/en/mobile.webp)](/images/ide-help/en/mobile.webp)
+[![Phone layout](/images/ide-help/mobile.webp)](/images/ide-help/mobile.webp)
 
 At 980px wide or less, the code area gets as much room as possible.
 

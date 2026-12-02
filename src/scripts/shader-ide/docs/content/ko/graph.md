@@ -8,7 +8,7 @@ updated: 2026-12-01
 
 **Graph**는 파일 하나(루트)를 기준으로 `#include` 관계를 노드와 선으로 보여 줍니다. 셰이더가 어떤 헤더를 끌어오는지, 거꾸로 이 헤더를 누가 쓰는지 볼 때 씁니다.
 
-[![Lit.shader를 루트로 한 그래프와 컨트롤](/images/ide-help/ko/graph.webp)](/images/ide-help/ko/graph.webp)
+[![Lit.shader를 루트로 한 그래프와 컨트롤](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
 
 ## 루트 고르기
 

@@ -8,7 +8,7 @@ updated: 2026-12-01
 
 **Graph** draws the `#include` relations around one file (the root) as nodes and lines. Use it to see which headers a shader pulls in, or the other way round, who uses a header.
 
-[![Graph with Lit.shader as the root, and the graph controls](/images/ide-help/en/graph.webp)](/images/ide-help/en/graph.webp)
+[![Graph with Lit.shader as the root, and the graph controls](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
 
 ## Choosing the root
 

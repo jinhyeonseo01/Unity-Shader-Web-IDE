@@ -11,7 +11,7 @@ aliases: [overview]
 
 ## 화면 구성
 
-[![IDE 화면 구성](/images/ide-help/ko/layout.webp)](/images/ide-help/ko/layout.webp)
+[![IDE 화면 구성](/images/ide-help/layout.webp)](/images/ide-help/layout.webp)
 
 1. **상단 메뉴**: Shaders(코드 읽기), Workspaces(직접 편집), Index(심볼 검색), Graph(include 관계), Documents(이 문서), Files(전체 파일 목록). 오른쪽 끝에서 언어를 바꿉니다.
 2. **패널 버튼**(왼쪽 세로 막대 위쪽): **파일**(패키지별 파일 트리와 검색, [파일 찾기](?doc=files-and-search))과 **아웃라인**(지금 파일의 함수·구조체·매크로 목록).
@@ -38,7 +38,7 @@ aliases: [overview]
 
 ## 휴대폰·좁은 화면
 
-[![휴대폰 화면](/images/ide-help/ko/mobile.webp)](/images/ide-help/ko/mobile.webp)
+[![휴대폰 화면](/images/ide-help/mobile.webp)](/images/ide-help/mobile.webp)
 
 화면 폭이 980px 이하이면 코드 영역을 가장 크게 씁니다.
 

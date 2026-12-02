@@ -12,7 +12,7 @@ The Files panel on the left is a tree by package: **URP**, **URP Config**, **Cor
 
 ## Search and filters
 
-[![File search and filters](/images/ide-help/en/files-filter.webp)](/images/ide-help/en/files-filter.webp)
+[![File search and filters](/images/ide-help/files-filter.webp)](/images/ide-help/files-filter.webp)
 
 - Type part of a file name or path in the search box and the tree turns into a result list. Search ignores case, and the matching part is highlighted.
 - The filter button at the right of the search box narrows the search by **package** and **file type** (`.shader`, `.hlsl`, `.cginc`, `.compute`). The button shows how many filters are on.

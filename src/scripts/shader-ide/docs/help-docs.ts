@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { sanitizeRenderedMarkdownHtml } from "../../../lib/rendered-html-sanitizer";
+import { SUPPORTED_LOCALE_CODES } from "../../../lib/locale-core";
 import {
   VIEWER_HELP_SECTION_IDS,
   type ViewerHelpCatalog,
@@ -28,7 +29,8 @@ type HelpMarkdownModule = {
 };
 
 export const VIEWER_HELP_SOURCE_LOCALE: ViewerHelpLocale = "en";
-export const VIEWER_HELP_LOCALES: readonly ViewerHelpLocale[] = ["ko", "en", "zh", "ja"];
+/** Every supported locale gets a catalog; a doc without a translation falls back to `VIEWER_HELP_SOURCE_LOCALE`. */
+export const VIEWER_HELP_LOCALES: readonly ViewerHelpLocale[] = SUPPORTED_LOCALE_CODES;
 
 const VIEWER_HELP_SECTION_LABELS: Record<ViewerHelpLocale, Record<ViewerHelpSectionId, string>> = {
   ko: {

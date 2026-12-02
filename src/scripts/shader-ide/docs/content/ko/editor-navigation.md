@@ -11,7 +11,7 @@ Shaders 페이지의 파일은 읽기 전용입니다. 대신 읽는 데 필요�
 
 ## 호버
 
-[![호버로 보는 시그니처와 정의 위치](/images/ide-help/ko/editor-hover.webp)](/images/ide-help/ko/editor-hover.webp)
+[![호버로 보는 시그니처와 정의 위치](/images/ide-help/editor-hover.webp)](/images/ide-help/editor-hover.webp)
 
 함수·구조체·매크로·변수 위에 마우스를 올리면 시그니처(또는 매크로 본문)와 종류, 정의된 파일과 줄이 보입니다.
 

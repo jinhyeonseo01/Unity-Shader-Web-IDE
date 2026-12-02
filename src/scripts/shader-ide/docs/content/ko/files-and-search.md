@@ -12,7 +12,7 @@ updated: 2026-12-01
 
 ## 검색과 필터
 
-[![파일 검색과 필터](/images/ide-help/ko/files-filter.webp)](/images/ide-help/ko/files-filter.webp)
+[![파일 검색과 필터](/images/ide-help/files-filter.webp)](/images/ide-help/files-filter.webp)
 
 - 검색 칸에 파일 이름이나 경로의 일부를 넣으면 트리 대신 결과 목록이 보입니다. 대소문자는 구분하지 않고, 일치한 부분이 강조됩니다.
 - 검색 칸 오른쪽 필터 버튼을 누르면 **패키지**와 **파일 종류**(`.shader`, `.hlsl`, `.cginc`, `.compute`)로 범위를 좁힐 수 있습니다. 필터가 걸려 있으면 버튼에 개수가 표시됩니다.

@@ -8,7 +8,7 @@ updated: 2026-12-01
 
 어느 파일에 있는지 모르는 심볼은 **Index**에서 찾는 것이 가장 빠릅니다. URP·Core·Built-in 패키지의 심볼 약 1만 2천 개를 검색합니다.
 
-[![Index 검색 결과](/images/ide-help/ko/index.webp)](/images/ide-help/ko/index.webp)
+[![Index 검색 결과](/images/ide-help/index.webp)](/images/ide-help/index.webp)
 
 ## 검색
 
