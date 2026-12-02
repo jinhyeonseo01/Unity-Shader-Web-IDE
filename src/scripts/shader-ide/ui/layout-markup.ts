@@ -300,28 +300,24 @@ export function renderViewerLayoutMarkup(
     </div>
     <div class="shader-ide-tool-parking" data-ide-tool-parking hidden>
       <div class="shader-ide-highlight-settings-panel shader-ide-highlight-settings-panel--general" data-ide-highlight-settings-panel-general>
-      <section class="shader-ide-highlight-settings-group">
-        <div class="shader-ide-highlight-settings-group-children">
-          <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--nested">
-            <div class="shader-ide-highlight-settings-copy">
-              <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
-              <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.inactiveRange.description")}</p>
-            </div>
-            <button
-              type="button"
-              class="shader-ide-switch"
-              data-ide-highlight-settings-range-toggle
-              aria-label="${text("layout.highlightSettings.inactiveRange.aria")}"
-              aria-pressed="false"
-            >
-              <span class="shader-ide-switch-track">
-                <span class="shader-ide-switch-thumb"></span>
-              </span>
-              <span class="shader-ide-switch-label" data-ide-highlight-settings-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-            </button>
-          </div>
+      <div class="shader-ide-highlight-settings-row">
+        <div class="shader-ide-highlight-settings-copy">
+          <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
+          <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.inactiveRange.description")}</p>
         </div>
-      </section>
+        <button
+          type="button"
+          class="shader-ide-switch"
+          data-ide-highlight-settings-range-toggle
+          aria-label="${text("layout.highlightSettings.inactiveRange.aria")}"
+          aria-pressed="false"
+        >
+          <span class="shader-ide-switch-track">
+            <span class="shader-ide-switch-thumb"></span>
+          </span>
+          <span class="shader-ide-switch-label" data-ide-highlight-settings-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+        </button>
+      </div>
       <div class="shader-ide-highlight-settings-maintenance">
         <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action">
           <div class="shader-ide-highlight-settings-copy">
