@@ -1166,7 +1166,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
        - `seo-route-policy.mjs`: `book/` 문서 색인(`getDocsRouteIndex`, 늘 비어 있었다)과 `doc`·`imported` 경로 분기, `getDocsRouteEntries`, `isLocalizedContentAvailable`, 정책의 `relativePath` 필드. `check-seo-indexability.mjs`: `doc` 경로 구조화 데이터 검사와 `data-docs-main` noindex 수집(그 표식은 어디에도 없다)
        - `i18n.ts`는 `Locale`·`withLocalePrefix`만, `seo.ts`는 문서 페이지 SEO 메타(`buildDocsSeoMetadata`)를, `site-config.ts`는 쓰지 않는 홈 SEO 문구·GitHub 링크·기술 블로그 버튼·`QUICK_LINKS`(역시 `/00-getting-started`)를 뺐다. `path-utils.ts`는 `trimSlashes`만
        - `site.css`: 문서 사이드바 폭 변수, 홈 셸 글꼴(`.home-shell`·`.home-display`·`--font-home-*`), `.toc-link`, 사이드바 크기 조절 핸들 규칙. Google Fonts에서 그 규칙만 쓰던 IBM Plex Sans(KR)·Source Serif 4를 뺐다
-    6. [x] pnpm 고정 — 이 커밋. `package.json` `packageManager: "pnpm@11.7.0"`(지금 `node_modules`를 만든 판). 전역 pnpm 10.28로 `pnpm`을 불러도 11.7.0으로 바뀌어 돈다(`pnpm -v` → 11.7.0). `pnpm install --frozen-lockfile --offline`은 "Already up to date"
+    6. [x] pnpm 고정 — 83d6c2de. `package.json` `packageManager: "pnpm@11.7.0"`(지금 `node_modules`를 만든 판). 전역 pnpm 10.28로 `pnpm`을 불러도 11.7.0으로 바뀌어 돈다(`pnpm -v` → 11.7.0). `pnpm install --frozen-lockfile --offline`은 "Already up to date"
   - 작업 저장·워크스페이스 검토(사용자 요청 2026-12-02. W1~W7 진행 결정: 사용자 2026-12-02)
     - 저장 구조: 모든 워크스페이스(파일 원문 포함)가 localStorage 키 하나(`shader-viewer-v2.virtual-workspace:<versionDir>`)의 JSON이다. 편집하면 160ms 뒤 그 JSON 전체를 다시 쓰고(`editor-document-controller.ts` `sendDocumentUpdate`), 파일 원문을 탭별 sessionStorage에도 따로 쓴다. 가상 파일을 열 때는 sessionStorage 사본이 워크스페이스보다 먼저다
     - [x] W1 — d82084e9. 공유 내용은 새 워크스페이스("공유 <날짜 시각>")로 연다. 지금 워크스페이스가 비었으면 그것을 쓰고, 같은 파일을 가진 워크스페이스가 있으면 그리로 전환한다(같은 링크를 다시 열 때). `openVirtualWorkspaceForSharedFiles`, 검사 `check-workspace-persistence`(`check:runtime`)
@@ -1361,7 +1361,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - `docs/reviews/definition-sample-2026-11-21.md` 판정 열 채우기(§2.3.3)
 - D1 브라우저 자동화: Playwright 같은 의존성을 들일지 정하기
 
-### 인수인계 (2026-11-26 갱신)
+### 인수인계 (2026-12-02 갱신)
 - 현재 상태
   - Phase 0~7 완료. 우선 작업 NC·PA, 점검 A~C 완료. 남은 개발 작업은 위 "남은 작업과 우선순위"(R1~R7)다
   - 2026-11-26 진행: R1(`0101bbd5`), R2(`98be1fce`), R3(`0e431cbe`), R4(`b6e9cc0a`, `cc17fbf3`, `a688e83b`) 완료. 묶음 검증(`pnpm verify`)은 `check:runtime` 수정 뒤 전 단계 통과
@@ -1376,6 +1376,15 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
   - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 끝났다(2026-12-02, 1~6단계. TS 7은 `@astrojs/check`가 지원하지 않아 6에 머문다). R10 뒤 구조 개선 후보는 R10 "R10 뒤에 할 만한 구조 개선"(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 2026-12-02 추가 진행
+    - 작업 저장·워크스페이스 W1~W7 완료(R10 "작업 저장·워크스페이스 검토"). 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 전처럼 메모리 상태를 동기로 읽는다
+    - 폴더 이름 `src/scripts/shader-viewer-v2` → `src/scripts/shader-ide`(f48cc200). 저장 키·CSS 클래스·`ViewerV2*` 타입 이름은 그대로다
+    - R10 남은 것 중 쓰지 않는 의존성 검사(2c0318ac)와 pnpm 11.7.0 고정(83d6c2de) 완료
+  - 남은 작은 정리(R9 전에 해도 되고 따로 해도 된다)
+    - 이름에 남은 V2: CSS 클래스 `.shader-viewer-v2-*`(약 1,300곳)와 `src/styles/shader-viewer-v2.css`, `ViewerV2*` 타입, 로그 접두사 `[shader-viewer-v2]`, Monaco owner 문자열. 저장 키(`shader-viewer-v2.virtual-workspace:…`, `shader-viewer-v2:…`)와 IndexedDB 이름(`shader-viewer-v2-preprocess-cache` 포함)은 사용자 데이터라 바꾸지 않는다. CSS 클래스를 일괄로 바꿀 때 `-preprocess-cache`가 같은 모양이라 함께 바뀌지 않게 주의
+    - 편집기·모델 객체 타입(`state.editor`, `byFileId`의 모델)이 아직 `any`다(R10 "Monaco 타입")
+    - W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 검사 fixture로만 확인했다. 브라우저에서는 두 탭을 번갈아 고치는 경우만 확인
+    - `navigator.storage.persist()`: Firefox가 권한 창을 띄워 넣지 않았다. 넣는다면 사용자가 무언가 저장할 때 한 번
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
@@ -1385,7 +1394,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 새 기능은 파일 뷰 항목이나 `route()`를 거치는 질의로만 넣는다(§3.11.2 P6)
   - 브라우저 확인 기준은 §3.11.7 고정 기준선이다. 참조 검색 액션은 이 Monaco 빌드에 없다
   - 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
-  - 브라우저 저장 키 이름공간은 `urp-17.5.0`(`VIEWER_STORAGE_VERSION_DIR`)으로 유지한다. 저장된 워크스페이스·세션을 잃지 않기 위해서다
+  - 브라우저 저장 키 이름공간은 `urp-17.5.0`(`VIEWER_STORAGE_VERSION_DIR`)으로 유지한다. 저장된 워크스페이스·세션을 잃지 않기 위해서다. 워크스페이스는 IndexedDB `shader-viewer-v2.virtual-workspace:urp-17.5.0`에 있다(옛 localStorage 키는 처음 열 때 옮기고 지운다)
   - v5 색인(`book/public/generated/v5/`)은 git에 없다. `pnpm build`·`pnpm dev`가 입력이 바뀌었을 때만 만든다(약 36초, `tools/_lib/index-build.mjs`). 무조건 다시 만들려면 `node tools/ensure-index.mjs --force`
   - `pnpm deploy:pages`는 실제로 배포한다. 검증 목적으로 돌리지 않는다
 - 코드 위치
