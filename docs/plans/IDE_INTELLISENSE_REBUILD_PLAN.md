@@ -600,23 +600,30 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
 
 ### 3.13 분석 파싱 결함 (2026-11-26 추가)
 
-> 발견 경위·원인·수정(3.13.1~3.13.3, PA0)은 기록 문서로 옮겼다(2026-12-02). 남은 오류 목록(3.13.4)은 코드 주석이 가리키므로 여기 둔다.
+> 발견 경위·원인·수정(3.13.1~3.13.3, PA0)은 기록 문서로 옮겼다(2026-12-02). 오류 현황(3.13.4)은 코드 주석이 가리키므로 여기 둔다.
 
-#### 3.13.4 남은 파싱 오류 (2026-11-26 측정, 429개 분석, 44곳)
+#### 3.13.4 파싱 오류 현황 (PA1~PA6 해결, 2026-12-02 재측정)
 
-package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 분석 쪽 빈틈이다. 한 곳의 오류가 뒤의 선언을 밀어낼 수 있으므로(§3.13.2) 차례로 줄인다.
+package code는 Unity에서 컴파일된다. 따라서 남은 오류는 모두 분석 쪽 빈틈이다. PA1~PA5는 분석기 결함이라 고쳤고, PA6은 고칠 대상이 아닌 문맥 부족으로 확정했다(기록 문서 "우선 작업 PA"). 코드 주석이 ID로 이 표를 가리킨다.
 
-| ID | 종류 | 대표 위치 | 영향 분석 수 | 방향 |
-|---|---|---|---|---|
-| PA1 | include 해석: 패키지 패스 unit이 Unity 내장 CGIncludes를 찾지 못한다 | `ParticlesInstancing.hlsl:50`이 include하는 `ShaderApiReflectionSupport.hlsl`(내장 CGIncludes에만 있다)이 해석되지 않는다. 그래서 75행 `UNITY_EXPORT_REFLECTION void ...`가 깨진다 | 289(파티클 셰이더 전 프로파일) | Unity처럼 include 경로 끝에 내장 CGIncludes 루트를 둔다. 워크스페이스 해석기의 대체 경로와 맞춘다 |
-| PA2 | 파서: 네임스페이스로 한정된 타입의 지역 선언 | `SurfaceCache/Common.hlsl:144` `SphericalHarmonics::ScalarL2 output;`, `PathTracingCommon.hlsl:191` `UnifiedRT::HitGeomAttributes`, `TraceRayPathTracing.hlsl:11` 등 | 약 33 | 문장 안에서 `A::B` 다음에 이름이 오면 선언으로 본다. 네임스페이스 안 struct를 한정 이름으로도 타입 이름에 등록한다 |
-| PA3 | 전처리기: `##`와 매크로 인자 | `GBufferOutput.hlsl:11` `SV_Target##idx`에 `GBUFFER_IDX_AFTER(idx)`가 인자로 들어간다 | 63 | FXC/DXC 전처리기의 실제 결과를 확인해 맞춘다. 표준 C는 `##` 피연산자 인자를 펼치지 않는다 |
-| PA4 | 렉서: 파일 앞 BOM | `Vrs/Shaders/Vrs*.hlsl:1` | 6 | 소스를 읽을 때 BOM(U+FEFF)을 건너뛴다 |
-| PA5 | 문맥 부족: 패키지 .shader의 CG 패스 | `FallbackShader.shader:18` 등 3개 셰이더 | 5 | 내장 CGIncludes 문맥을 확인한다(PA1 뒤에 다시 측정). 2026-11-26: `.cginc`도 펼치고 CGPROGRAM의 자동 include를 넣는다(사용자 결정) |
-| PA6 | 문맥 부족: include 없이 쓰는 standalone 파일 | `*.cs.hlsl:9`(`CBUFFER_START`), `GlobalSamplers.hlsl:7`(`SAMPLER`), `CommonLighting.hlsl:21`(`real3`), `Stp.hlsl:988`, `ThreadingSM6Impl.hlsl:154` 등 | 1~2씩 | 파일마다 PA1~PA4 뒤에 다시 측정한다. 실제로 문맥이 없는 경우는 파서 결함이 아니므로 목록으로 남기고 오류 진단을 숨기지 않는다 |
+| ID | 종류 | 상태 |
+|---|---|---|
+| PA1 | include 해석: 패키지 패스 unit이 Unity 내장 CGIncludes를 찾지 못함(`ShaderApiReflectionSupport.hlsl`, 289개 분석) | 해결. 내장 `.hlsl` 헤더를 펼친다 |
+| PA2 | 파서: 네임스페이스로 한정된 타입의 지역 선언(`SphericalHarmonics::ScalarL2 output;`) | 해결. `N::T`는 마지막 이름으로 판단한다(`parser.ts` `startsType`, 바인더 `lookup`) |
+| PA3 | 전처리기: `##` 피연산자인 매크로 인자(`GBufferOutput.hlsl:11` `SV_Target##idx`) | 해결. FXC처럼 `#`·`##` 피연산자 인자를 먼저 펼친다. 한계: `#pragma use_dxc` 패스도 FXC 방식(패키지에는 없다) |
+| PA4 | 렉서: 파일 앞 BOM(`Vrs*.hlsl:1`) | 해결. U+FEFF를 토큰으로 만들지 않는다(`lexer.ts`) |
+| PA5 | 패키지 `.shader`의 CGPROGRAM 패스(`FallbackShader.shader:18` 등) | 해결. 내장 `.cginc`를 펼치고 CGPROGRAM 앞에 Unity의 자동 include(`<unity>/CGProgramPrologue.hlsl`)를 둔다 |
+| PA6 | 문맥 부족: include 없이 쓰는 단독 분석 파일 | 고치지 않는다(파서 결함이 아니다). 워크스페이스 진단도 숨기지 않는다 |
 
-- **목표**: PA1~PA4를 고친 뒤 패스 unit(.shader 패스)의 파싱 오류 0. 그다음 생성기가 패스 unit의 오류를 실패로 처리하게 해 회귀를 막는다.
-- **검증**: `build:index --parse-errors`, `check:file-view` 기본·`--profiles`, `test:core`에 위치별 단위 테스트, 고정 기준선
+- **회귀 방지**: 패스 unit(`.shader` 패스, 키워드 프로파일 포함)에 파싱 오류가 있으면 `build:index`가 실패한다(종료 코드 1, `current.json`을 쓰지 않음). 단독 분석 파일은 경고만 낸다
+- **2026-12-02 재측정**(`Packages/` 6000.6.11f1, `build:index --parse-errors`): 패스 unit 오류 0. 경고는 단독 분석 46개·41곳(PA6 확정 때 42개·37곳). 늘어난 4곳은 단독으로 분석되는 내장 `.cginc`(`TerrainEngine.cginc:38`, `SpeedTreeVertex.cginc:28`, `TerrainSplatmapCommon.cginc:23`의 `UNITY_VERTEX_INPUT_INSTANCE_ID`·`UNITY_FOG_COORDS`, `GraniteShaderLib3.cginc:2439`의 `gra_Float2`)이고, 모두 같은 문맥 부족이다. 남은 41곳의 분류:
+  - `real`·`real3` 등(Common.hlsl 미포함): `CommonLighting.hlsl:21`, `AreaLighting.hlsl:14`, `CommonShadow.hlsl:8`, `NormalSurfaceGradient.hlsl:33`, `PerPixelDisplacement.hlsl:27`, `Refraction.hlsl:26`, `SixWayLighting.hlsl:11`, `Tessellation.hlsl:7`, `Packing.hlsl:28`, `SampleUVMappingInternal.hlsl:7`, `SampleUVMappingNormalInternal.hlsl:1`
+  - `CBUFFER_START`·`TEXTURE2D`·`SAMPLER` 매크로(API 헤더 미포함): `*.cs.hlsl:9` 6곳, `STP.cs.hlsl:14`, `ShaderDebugPrint.hlsl:35`, `GlobalSamplers.hlsl:7`, `TerrainTextureNode.hlsl:3`
+  - 다른 헤더의 타입·매크로(`UnifiedRT::`, `SurfaceData`, `BvhNode`, `TriangleData`, `GroupBallot`, `STP_STATIC` 등): `TraceRayPathTracing.hlsl:11`, `ComputeRaygenShader.hlsl:13`, `HardwareRaygenShader.hlsl:6`, `TerrainRayMarching.hlsl:84`, `LightSampling.hlsl:1023`, `PathTracing.hlsl:19`, `Estimation.hlsl:30`, `PunctualLightSampling.hlsl:11`, `bvh2il.hlsl:215`, `RayQuerySoftware.hlsl:261`, `ThreadingEmuImpl.hlsl:271`, `ThreadingSM6Impl.hlsl:154`, `Stp.hlsl:988`, `VFXLitPixelOutput.hlsl:42`
+  - 내장 `.cginc`(UnityCG·UnityInstancing 미포함): 위 4곳
+  - `IrradianceCompression.hlsl:21`: 상대 include `"Common.hlsl"`이 `SurfaceCache/Common.hlsl`로 해석된다(Unity도 같다)
+  - `GraniteShaderLibBase.hlsl:452`·`GraniteShaderLib3.cginc:2439`: `gra_Float2`가 플랫폼 조건(`GRA_HLSL_5` 등) 안에서만 정의된다
+- **다시 잴 때**: `node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs --out <임시 폴더> --parse-errors`. 위 분류에 없는 곳이 나오면 분석기 결함인지 먼저 본다
 
 ---
 
