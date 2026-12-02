@@ -237,6 +237,28 @@ export function createWorkspaceRuntimeController(
     state.layout.filesWorkspaceMenuEl.setAttribute("aria-label", deps.text(state, "layout.workspaceSwitcher.menu.title"));
   }
 
+  // Explorer "More" menu: actions too rare for their own icon (VS Code keeps these in "...").
+  function showWorkspaceMoreMenu(anchorEl: HTMLElement): void {
+    const rect = anchorEl.getBoundingClientRect();
+    selection.hideContextMenu();
+    showContextMenu<"load-zip" | "export-zip">({
+      menuEl: state.layout.workspaceContextMenuEl,
+      actions: [
+        { id: "load-zip", label: deps.text(state, "layout.workspaceAction.loadZip.title"), enabled: true },
+        { id: "export-zip", label: deps.text(state, "layout.workspaceAction.exportZip.title"), enabled: true },
+      ],
+      point: { x: rect.right, y: rect.bottom + 4 },
+      onAction: (actionId) => {
+        if (actionId === "load-zip") {
+          state.layout.filesZipInputEl.value = "";
+          state.layout.filesZipInputEl.click();
+          return;
+        }
+        transfer.exportWorkspaceZip();
+      },
+    });
+  }
+
   function showWorkspaceSwitcherMenu(anchorEl: HTMLElement): void {
     const rect = anchorEl.getBoundingClientRect();
     const canDeleteWorkspace = listVirtualWorkspaceSummaries(state.virtualWorkspace).length > 1;
@@ -612,10 +634,18 @@ export function createWorkspaceRuntimeController(
       void mutations.createWorkspaceFileAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
     });
 
-    state.layout.filesLoadZipEl.addEventListener("click", () => {
+    state.layout.filesCollapseAllEl.addEventListener("click", () => {
       selection.hideContextMenu();
-      state.layout.filesZipInputEl.value = "";
-      state.layout.filesZipInputEl.click();
+      void mutations.runWorkspaceContextAction("collapse-all", {
+        kind: "empty",
+        folderPath: state.virtualWorkspace.rootPath,
+      });
+    });
+
+    state.layout.filesMoreEl.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      showWorkspaceMoreMenu(event.currentTarget as HTMLElement);
     });
 
     state.layout.filesWorkspaceMenuEl.addEventListener("click", (event) => {
@@ -633,11 +663,6 @@ export function createWorkspaceRuntimeController(
         const message = error instanceof Error ? error.message : String(error);
         deps.setStatus(state, deps.text(state, "status.workspace.import.failed", { message }));
       });
-    });
-
-    state.layout.filesExportZipEl.addEventListener("click", () => {
-      selection.hideContextMenu();
-      transfer.exportWorkspaceZip();
     });
 
     state.layout.filesWorkspaceSelectEl.addEventListener("change", () => {

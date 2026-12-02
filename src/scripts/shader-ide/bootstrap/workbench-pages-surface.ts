@@ -260,16 +260,15 @@ export function createWorkbenchPagesSurfaceController(
       : (isDocsPage
         ? getViewerText(state.locale, "files.mode.docs.empty")
         : getViewerText(state.locale, "layout.files.empty.generated"));
-    state.layout.exportButtonEl.setAttribute("aria-label", isEditPage
-      ? getViewerText(state.locale, "files.mode.workspace.export")
-      : (isDocsPage ? getViewerText(state.locale, "files.mode.docs.export") : getViewerText(state.locale, "layout.toolbar.export")));
-    state.layout.exportButtonEl.title = isEditPage
-      ? getViewerText(state.locale, "files.mode.workspace.exportTitle")
-      : (isDocsPage
-        ? getViewerText(state.locale, "files.mode.docs.exportTitle")
-        : (isGraphPage
-          ? getViewerText(state.locale, "files.mode.graph.exportDisabledTitle")
-          : getViewerText(state.locale, "files.mode.file.exportTitle")));
+    state.layout.exportButtonEl.setAttribute("aria-label", isDocsPage
+      ? getViewerText(state.locale, "files.mode.docs.export")
+      : getViewerText(state.locale, "layout.toolbar.export"));
+    // Export means the current document on every page; the workspace ZIP lives in the explorer's More menu.
+    state.layout.exportButtonEl.title = isDocsPage
+      ? getViewerText(state.locale, "files.mode.docs.exportTitle")
+      : (isGraphPage
+        ? getViewerText(state.locale, "files.mode.graph.exportDisabledTitle")
+        : getViewerText(state.locale, "files.mode.file.exportTitle"));
     state.layout.exportButtonEl.disabled = isGraphPage;
     state.layout.exportButtonEl.setAttribute("aria-disabled", isGraphPage ? "true" : "false");
     state.layout.shareButtonEl.setAttribute("aria-label", getViewerText(state.locale, "layout.toolbar.share"));

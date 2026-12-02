@@ -5,6 +5,8 @@ export type ContextMenuAction<TActionId extends string = string> = {
   danger?: boolean;
   // Actions with different groups get a separator between them.
   group?: string;
+  // Shown dimmed on the right, e.g. "F2" or "Ctrl+C".
+  shortcut?: string;
 };
 
 export function showContextMenu<TActionId extends string>(options: {
@@ -35,7 +37,15 @@ export function showContextMenu<TActionId extends string>(options: {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `${itemClassName}${action.danger ? " is-danger" : ""}`;
-    button.textContent = action.label;
+    const label = document.createElement("span");
+    label.textContent = action.label;
+    button.appendChild(label);
+    if (action.shortcut) {
+      const shortcut = document.createElement("span");
+      shortcut.className = `${itemClassName}-shortcut`;
+      shortcut.textContent = action.shortcut;
+      button.appendChild(shortcut);
+    }
     button.disabled = !action.enabled;
     button.dataset.actionId = action.id;
     button.addEventListener("click", () => {

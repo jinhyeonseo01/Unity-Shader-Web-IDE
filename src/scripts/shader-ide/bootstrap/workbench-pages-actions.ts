@@ -47,7 +47,6 @@ export type WorkbenchPagesActionsDeps = {
       rawBytes: number;
       compressedBytes: number;
     };
-    exportWorkspaceZip: () => void;
     isEditorEditableContext: () => boolean;
   };
   session: WorkbenchPagesSessionController;
@@ -599,10 +598,6 @@ export function createWorkbenchPagesActionsController(
     state.layout.exportButtonEl.addEventListener("click", () => {
       deps.workspace.hideContextMenu();
       if (deps.session.isGraphPageActive()) {
-        return;
-      }
-      if (deps.session.isEditWorkspacePageActive()) {
-        deps.workspace.exportWorkspaceZip();
         return;
       }
       if (deps.session.isDocsPageActive()) {

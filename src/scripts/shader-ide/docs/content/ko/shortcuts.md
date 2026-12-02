@@ -3,7 +3,7 @@ title: 단축키
 summary: 편집기, 파일 패널, 페이지 전체에서 쓰는 키
 section: reference
 order: 10
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 `Ctrl(Cmd)`는 Windows·Linux에서 `Ctrl`, macOS에서 `Cmd`입니다. 브라우저나 운영체제가 먼저 가져가는 키(예: `F12`)는 동작하지 않을 수 있습니다.
@@ -27,7 +27,7 @@ updated: 2026-12-01
 | 키 | 동작 |
 |---|---|
 | `Ctrl(Cmd)+S` | 지금 상태 저장 |
-| `Ctrl(Cmd)+Shift+S` | 내보내기(Shaders: 지금 파일, Workspaces: ZIP, Documents: `.md`) |
+| `Ctrl(Cmd)+Shift+S` | 내보내기(지금 파일, Documents: `.md`) |
 
 ## 편집(Workspaces, 편집 모드)
 

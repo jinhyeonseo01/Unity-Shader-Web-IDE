@@ -47,15 +47,7 @@ export function renderViewerLayoutMarkup(
           <div class="shader-ide-panel-head-right">
             <span class="shader-ide-files-selection-summary" data-ide-files-selection hidden>${text("layout.files.selection.default")}</span>
             <div class="shader-ide-panel-actions" data-ide-files-actions hidden>
-              <button
-                type="button"
-                class="shader-ide-icon-btn shader-ide-icon-btn--workspace"
-                data-ide-create-folder
-                title="${text("layout.workspaceAction.createFolder.title")}"
-                aria-label="${text("layout.workspaceAction.createFolder.aria")}"
-              >
-                <span class="shader-ide-icon-slot" data-ide-icon-create-folder></span>
-              </button>
+              <!-- VS Code explorer order: create, then tree view; ZIP import/export sit in the More menu. -->
               <button
                 type="button"
                 class="shader-ide-icon-btn shader-ide-icon-btn--workspace"
@@ -68,20 +60,30 @@ export function renderViewerLayoutMarkup(
               <button
                 type="button"
                 class="shader-ide-icon-btn shader-ide-icon-btn--workspace"
-                data-ide-load-zip
-                title="${text("layout.workspaceAction.loadZip.title")}"
-                aria-label="${text("layout.workspaceAction.loadZip.aria")}"
+                data-ide-create-folder
+                title="${text("layout.workspaceAction.createFolder.title")}"
+                aria-label="${text("layout.workspaceAction.createFolder.aria")}"
               >
-                <span class="shader-ide-icon-slot" data-ide-icon-load-zip></span>
+                <span class="shader-ide-icon-slot" data-ide-icon-create-folder></span>
               </button>
               <button
                 type="button"
                 class="shader-ide-icon-btn shader-ide-icon-btn--workspace"
-                data-ide-export-zip
-                title="${text("layout.workspaceAction.exportZip.title")}"
-                aria-label="${text("layout.workspaceAction.exportZip.aria")}"
+                data-ide-collapse-all
+                title="${text("context.workspace.collapse-all")}"
+                aria-label="${text("context.workspace.collapse-all")}"
               >
-                <span class="shader-ide-icon-slot" data-ide-icon-export-zip></span>
+                <span class="shader-ide-icon-slot" data-ide-icon-collapse-all></span>
+              </button>
+              <button
+                type="button"
+                class="shader-ide-icon-btn shader-ide-icon-btn--workspace"
+                data-ide-workspace-more
+                title="${text("layout.workspaceAction.more.title")}"
+                aria-label="${text("layout.workspaceAction.more.title")}"
+                aria-haspopup="menu"
+              >
+                <span class="shader-ide-icon-slot" data-ide-icon-workspace-more></span>
               </button>
               <input type="file" accept=".zip,application/zip" hidden data-ide-zip-input />
             </div>

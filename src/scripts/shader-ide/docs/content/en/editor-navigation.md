@@ -3,7 +3,7 @@ title: Reading code and going to definitions
 summary: Hover, go to definition, outline, and link, embed and export
 section: reading
 order: 20
-updated: 2026-12-01
+updated: 2026-12-03
 aliases: [intellisense-basics]
 ---
 
@@ -39,4 +39,4 @@ The three icons in the middle of the toolbar.
 
 - **Copy link**: copies an address with the current file and cursor line. Whoever opens it starts at the same place.
 - **Copy embed**: copies `<iframe>` code to put on another page. It shows only the code area, read-only. If you select several lines first, the embed shows just those lines and its height fits them.
-- **Export** (`Ctrl(Cmd)+Shift+S`): downloads the current file. In Workspaces it downloads the whole workspace as a ZIP, and in Documents the current document as `.md`.
+- **Export** (`Ctrl(Cmd)+Shift+S`): downloads the current file (in Documents, the current document as `.md`). The whole workspace as a ZIP is in the Workspaces explorer's **⋯** menu.

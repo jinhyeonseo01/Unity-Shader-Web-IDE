@@ -3,7 +3,7 @@ title: Keyboard shortcuts
 summary: Keys for the editor, the Files panel and the whole page
 section: reference
 order: 10
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 `Ctrl(Cmd)` is `Ctrl` on Windows and Linux and `Cmd` on macOS. Keys the browser or the operating system takes first (such as `F12`) may not work.
@@ -27,7 +27,7 @@ updated: 2026-12-01
 | Key | Action |
 |---|---|
 | `Ctrl(Cmd)+S` | Save the current state |
-| `Ctrl(Cmd)+Shift+S` | Export (Shaders: the current file, Workspaces: a ZIP, Documents: `.md`) |
+| `Ctrl(Cmd)+Shift+S` | Export (the current file; Documents: `.md`) |
 
 ## Editing (Workspaces, Edit mode)
 

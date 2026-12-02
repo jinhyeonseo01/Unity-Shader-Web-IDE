@@ -3,7 +3,7 @@ title: 键盘快捷键
 summary: 编辑器、Files 面板和整个页面使用的按键
 section: reference
 order: 10
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 `Ctrl(Cmd)` 在 Windows 和 Linux 上是 `Ctrl`，在 macOS 上是 `Cmd`。被浏览器或操作系统优先占用的按键（如 `F12`）可能无效。
@@ -27,7 +27,7 @@ updated: 2026-12-02
 | 按键 | 操作 |
 |---|---|
 | `Ctrl(Cmd)+S` | 保存当前状态 |
-| `Ctrl(Cmd)+Shift+S` | 导出（Shaders：当前文件，工作区：ZIP，文档：`.md`） |
+| `Ctrl(Cmd)+Shift+S` | 导出（当前文件，文档：`.md`） |
 
 ## 编辑（工作区，编辑模式）
 

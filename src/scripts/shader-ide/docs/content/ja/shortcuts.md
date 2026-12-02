@@ -3,7 +3,7 @@ title: キーボードショートカット
 summary: エディター、Files パネル、ページ全体で使うキー
 section: reference
 order: 10
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 `Ctrl(Cmd)` は Windows と Linux では `Ctrl`、macOS では `Cmd` です。ブラウザや OS が先に使うキー（`F12` など）は効かないことがあります。
@@ -27,7 +27,7 @@ updated: 2026-12-02
 | キー | 操作 |
 |---|---|
 | `Ctrl(Cmd)+S` | 今の状態を保存 |
-| `Ctrl(Cmd)+Shift+S` | エクスポート（Shaders：今のファイル、ワークスペース：ZIP、ドキュメント：`.md`） |
+| `Ctrl(Cmd)+Shift+S` | エクスポート（今のファイル、ドキュメント：`.md`） |
 
 ## 編集（ワークスペース、編集モード）
 

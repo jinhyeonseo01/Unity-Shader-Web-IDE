@@ -2484,6 +2484,19 @@
     background: #6e3636;
   }
 
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item-shortcut {
+    color: #8b8b8b;
+    font-size: 0.62rem;
+    white-space: nowrap;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-context-menu-item-separator {
     height: 1px;
     margin: 0.16rem 0.3rem;

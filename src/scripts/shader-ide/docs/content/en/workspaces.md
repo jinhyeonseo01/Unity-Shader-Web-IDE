@@ -63,8 +63,8 @@ Files on the Shaders page are read-only. Right-click a tab or a file in the list
 
 ## Exporting and loading a ZIP
 
-- **Export ZIP** (or the toolbar export, `Ctrl(Cmd)+Shift+S`): downloads the whole workspace as a ZIP. Paths in the ZIP leave out `Assets/`.
-- **Load ZIP**: pick a ZIP, then the file types to import. Files at the same path are overwritten.
+- **Export ZIP** (explorer **⋯** menu): downloads the whole workspace as a ZIP. Paths in the ZIP leave out `Assets/`.
+- **Load ZIP** (explorer **⋯** menu): pick a ZIP, then the file types to import. Files at the same path are overwritten.
 
 ## Sharing with a link or an embed
 

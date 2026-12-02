@@ -30,6 +30,7 @@ export type WorkspaceContextAction = {
   enabled: boolean;
   danger?: boolean;
   group?: string;
+  shortcut?: string;
 };
 
 export function hideWorkspaceContextMenu(menuEl: HTMLElement): void {
@@ -50,6 +51,22 @@ export function getWorkspaceContextTargetFolderPath(
   return getVirtualFileParentPath(target.filePath);
 }
 
+// The explorer keydown handler in workspace-runtime-controller binds these same keys.
+const WORKSPACE_ACTION_SHORTCUTS: Partial<Record<WorkspaceContextActionId, string>> = {
+  cut: "Mod+X",
+  copy: "Mod+C",
+  paste: "Mod+V",
+  duplicate: "Mod+D",
+  "copy-relative-path": "Mod+Shift+C",
+  rename: "F2",
+  delete: "Delete",
+};
+
+function formatShortcut(shortcut: string): string {
+  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
+  return shortcut.replace("Mod", isMac ? "⌘" : "Ctrl");
+}
+
 export function getWorkspaceContextActions(
   rootPath: string,
   target: VirtualWorkspaceContextTarget,
@@ -63,7 +80,15 @@ export function getWorkspaceContextActions(
   const canCopyCut = target.kind !== "empty" && !isRootFolder;
   const actions: WorkspaceContextAction[] = [];
   const add = (id: WorkspaceContextActionId, group: string, enabled = true, danger = false) => {
-    actions.push({ id, label: getViewerText(locale, `context.workspace.${id}`), enabled, group, ...(danger ? { danger } : {}) });
+    const shortcut = WORKSPACE_ACTION_SHORTCUTS[id];
+    actions.push({
+      id,
+      label: getViewerText(locale, `context.workspace.${id}`),
+      enabled,
+      group,
+      ...(danger ? { danger } : {}),
+      ...(shortcut ? { shortcut: formatShortcut(shortcut) } : {}),
+    });
   };
 
   // VS Code explorer order: create | open | clipboard | paths | rename & delete | tree view.

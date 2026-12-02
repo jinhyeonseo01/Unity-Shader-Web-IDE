@@ -109,7 +109,6 @@ export function createWorkbenchPagesController(
     workspace: {
       hideContextMenu: () => deps.workspace.hideContextMenu(),
       buildWorkspaceShareSnapshot: () => deps.workspace.buildWorkspaceShareSnapshot(),
-      exportWorkspaceZip: () => deps.workspace.exportWorkspaceZip(),
       isEditorEditableContext: () => deps.workspace.isEditorEditableContext(),
     },
     session,

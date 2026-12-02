@@ -57,7 +57,7 @@ JetBrains Rider(Unity 지원):
   4. 경로 복사, 상대 경로 복사
   5. 이름 바꾸기, 삭제 (삭제는 맨 끝, 위험 표시)
   6. 모두 접기, 모두 펼치기 (폴더·빈 곳)
-- 단축키를 오른쪽에 회색으로 표시(F2, Delete, Ctrl+C/X/V)하고, 트리에 포커스가 있을 때 실제로 동작하게 한다.
+- 단축키를 오른쪽에 회색으로 표시한다(F2, Delete, Ctrl+X/C/V/D, Ctrl+Shift+C). 이 키들은 트리에 포커스가 있을 때 이미 동작한다(`workspace-runtime-controller.ts`의 keydown 처리). 메뉴에 보이지 않았을 뿐이다.
 - `shared/ui/context-menu.ts`에 구분선(`{ separator: true }`)과 단축키 문자열을 더한다.
 
 ### 3.3 새 파일 만들기 흐름 (다음 단계)

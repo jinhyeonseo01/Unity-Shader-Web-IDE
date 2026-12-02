@@ -44,8 +44,8 @@ export type ViewerLayout = {
   filesActionsEl: HTMLElement;
   filesCreateFolderEl: HTMLButtonElement;
   filesCreateFileEl: HTMLButtonElement;
-  filesLoadZipEl: HTMLButtonElement;
-  filesExportZipEl: HTMLButtonElement;
+  filesCollapseAllEl: HTMLButtonElement;
+  filesMoreEl: HTMLButtonElement;
   filesZipInputEl: HTMLInputElement;
   filesSearchInputEl: HTMLInputElement;
   filesListEl: HTMLElement;
