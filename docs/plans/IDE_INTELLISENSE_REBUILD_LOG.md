@@ -1405,3 +1405,107 @@ created: 2026-11-26
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
   - 검증은 `pnpm verify` 하나로 돈다(약 3분). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`
+
+### 계획 문서 §3.11~3.13에서 옮긴 진단·완료 기준 (2026-12-02)
+
+#### 3.11.1 현황 진단 (실측)
+
+| ID | 문제 | 근거 | 영향 |
+|---|---|---|---|
+| S1 | 결과마다 프로파일을 고르는 경로가 다르다. 시맨틱 토큰은 색인의 기본 프로파일(키워드 없음)만 읽는다. 비활성 범위·hover·정의는 선택 키워드로 워커가 다시 분석한다. 참조는 색인의 단일 키워드 근사(`rowInProfile`)를 쓴다 | `index-v5-bridge.ts`의 `indexSemanticTokens`(`client.unit(fileId)`, 선택 없음), `packageInactiveRanges`, `indexHover`·`indexDefinition`의 `hasSelectedKeywords()` 분기 | `LitForwardPass` + 프리셋 `lit-default`: 93·95행(`#if defined(_NORMALMAP)` 안)은 활성인데 색이 없고, 97행(`#else`)은 흐린데 색이 있다. 106·108행, 111·112·114행도 같은 식으로 어긋난다. 브라우저에서 줄별 토큰 색과 장식을 대조해 확인했다 |
+| S2 | 토큰과 비활성 범위를 따로 요청하고 따로 적용한다. provider는 Monaco가 부를 때마다 묻고, 장식은 `preprocess-presentation-controller`가 따로 단다. §3.6 2("같은 unit 버전에서 한 번에")를 지키지 않는다 | `monaco-provider-registry.ts`, `preprocess-presentation-controller.ts` | 키워드를 바꾸면 둘이 서로 다른 시점에 바뀐다. 둘이 같은 프로파일인지 검사할 지점이 없어서 S1이 드러나지 않았다 |
+| S3 | 토큰 행을 만드는 곳이 두 군데다. 생성기 `accumulate`는 역할 7종을 저장하고, 워커 `collectSemanticRows`는 역할을 0/1/5로 뭉갠다. 브리지는 워커 행을 가짜 `IndexUnit`으로 바꾼 뒤 다시 투영한다 | `tools/build-index.mjs`, `worker/analysis-v5-worker.ts`, `index-v5-bridge.ts` `encodeForLegend` | 같은 코드가 출처에 따라 다르게 칠해질 수 있다. 투영 규칙(D12)이 한 곳에 있지 않다. **ST1·ST2에서 해결** |
+| S4 | 범례가 두 벌이다. 코어 `SEMANTIC_TOKEN_TYPES`에는 `method`가 있고, 뷰어 `SEMANTIC_TOKEN_LEGEND`에는 없는 대신 `namespace`·`keyword`·`string`·`number`가 있다. 브리지가 `method`를 `function`으로 바꾼다 | `services/semantic-tokens.ts`, `bootstrap/constants.ts` | 뷰어 범례의 종류 11개 중 실제로 나오는 것은 7개, modifier 5개 중 나오는 것은 `declaration` 하나다 |
+| S5 | `inactive` modifier를 만드는 곳이 없다. "비활성 전처리 및 동작 흐리게 표시" 토글은 테마 규칙(`*.inactive`)만 바꾸므로 지금은 효과가 없다. v2는 비활성 구간의 식별자도 이름으로 해석해 종류별 색 + `inactive`로 칠했지만, 새 코어는 비활성 구간을 파싱하지 않아 그 안에 시맨틱 토큰이 없다 | `language/monaco-languages.ts` `createSemanticTokenColors`, `encodeForLegend`(declaration 비트만 씀) | 새 인텔리센스 전환으로 사라진 기능이다(회귀). §3.11.5에서 새 구조로 되살린다 |
+| S6 | 호스트 선택(분석기 브리지 설정의 `hostShaderFileId`)이 새 코어에 전달되지 않는다. 워커는 색인에 적힌 기본 호스트만 쓴다 | `requestWorkspace` 페이로드(키워드만 실음), `PackageUnits.unitsFor`(색인 `context`만 씀) | 설정 화면의 호스트와 실제 분석 문맥이 다를 수 있다 |
+| S7 | 함수형 매크로가 빈 전개로 바뀌면 인자의 토큰이 사라진다. 예: 255행 `SETUP_DEBUG_TEXTURE_DATA(inputData, …)`는 `DEBUG_DISPLAY`가 꺼지면 빈 정의(`Debugging3D.hlsl:389`)다 | 전개 결과에 인자가 없다 | clangd와 같은 동작이다. 결함으로 보지 않는다(§3.11.9 선택 개선) |
+| S8 | 아웃라인·진단도 출처와 시점이 따로다. 패키지 아웃라인은 늘 색인의 기본 프로파일이고, 워크스페이스 진단은 별도 요청과 캐시(`lastDiagnostics`)로 토큰과 다른 시점에 바뀐다 | `monaco-provider-registry.ts` 문서 심볼, `editor-document-controller.applyDiagnosticsForFile` | 키워드를 바꿔도 `#if` 안 선언이 아웃라인에 그대로 남고, 편집 중 진단과 색이 잠깐 다른 버전일 수 있다 |
+
+실측 비용(워커 재분석, 브라우저 캐시 있음): `LitForwardPass` 첫 요청 259ms(포함 소스 약 90개 로드 포함), 이후 다른 키워드 조합 약 50ms, 같은 조합 0ms(캐시). `Lit.shader` 전체 패스 463ms. 선택 프로파일의 정확한 결과를 런타임에 만들어도 §2.3.5 예산(패키지 파일 ≤ 500ms) 안이다. 그래서 색인에 프로파일별 결과를 더 쌓을 필요가 없다.
+
+#### 3.11.8 완료 기준 (최종 완성도)
+
+- **한 프로파일**: 어떤 키워드 조합·문맥을 골라도 색, 흐리기, 비활성 구간의 회색 토큰, 아웃라인, hover, 정의, 참조가 모두 같은 프로파일을 따른다. 기능마다 출처를 고르는 코드는 `resolveProfile().source` 하나뿐이다
+- **한 번에 바뀐다**: 키워드를 바꾸면 이전 화면이 유지되다가 새 뷰로 한 번에 바뀐다. 토큰과 장식이 다른 프로파일인 순간이 없다(`file-view-applied` 이벤트 순서로 확인)
+- **출처와 무관하다**: `check:file-view`(기본, `--profiles`)가 통과한다. 색인에서 그리든 재분석하든 같은 파일은 같은 색이다
+- **회귀 없음**: v2에 있던 비활성 구간 색(`inactive`)과 그 토글이 다시 동작한다. 키워드 없음 상태의 `LitForwardPass` 93·95행 `inputData`가 `inactive` 파라미터 색으로 칠해진다. 비활성 범위 밖 `inactive` 토큰 0개. 토글을 끄면 회색이 사라지고 켜면 돌아온다
+- **패키지와 워크스페이스가 같은 경로**: 차이는 편집 가능 여부와 진단뿐이다. 워크스페이스 파일은 편집 중 토큰·비활성 범위·진단이 같은 문서 버전에서 온다
+- **범례 하나**: provider의 legend가 코어 `SEMANTIC_LEGEND`와 같다(재매핑 없음)
+- **성능**: 패키지 파일 + 키워드 선택에서 첫 뷰 ≤ 500ms, 키워드 전환 ≤ 150ms(`.hlsl`), ≤ 600ms(`.shader` 전체 패스)
+- **고정 기준선**(§3.11.7)이 모두 맞는다
+
+#### 3.11.10 지우는 것 (파괴적 수정 허용)
+
+- [x] 워커: `semanticTokens`·`inactive`·`packageInactive` 메서드, `collectSemanticRows`, `packageInactiveCache`(ST2)
+- [x] 코어: `IndexClient.semanticTokens`·`inactiveRanges`, `semanticTokensFromIndexUnit`(ST1)
+- [x] 브리지(`index-v5-bridge.ts`): `indexSemanticTokens`, `indexInactiveRanges`, `packageInactiveRanges`, `workspaceSemanticTokens`, `workspaceInactiveRanges`, `encodeForLegend`(ST3)
+- [x] 브리지: `hasSelectedKeywords`·`selectedKeywords` 분기(ST4)
+- [x] 뷰어: `SEMANTIC_TOKEN_LEGEND`(`bootstrap/constants.ts`), `ViewerV2InactiveBranchRanges`, `preprocess-presentation-controller.ts`(FileViewController로 합침)(ST3)
+- [x] 뷰어: 정확도 향상 모드(V3b-2e(2)를 흡수, ST5c에서 삭제)
+- [x] 뷰어: 진단 별도 요청과 `lastDiagnostics`(ST6)
+- `inactive` modifier와 "비활성 전처리 및 동작 흐리게 표시" 토글은 지우지 않고 §3.11.5로 되살린다
+
+#### 3.12.1 현황 진단 (실측)
+
+| ID | 문제 | 근거 | 영향 |
+|---|---|---|---|
+| N1 | 함수형 매크로가 쓰지 않는 인자가 흰 글자로 남는다(§3.11.1 S7) | `LitForwardPass.hlsl:204` `OUTPUT_SH4(…, output.vertexSH, output.probeOcclusion)`. `OUTPUT_SH4`는 `USE_APV_PROBE_OCCLUSION`이 정의됐을 때만 5번째 인자를 쓴다(`Lighting.hlsl:19-22`). 받는 필드 `probeOcclusion`도 같은 조건에서만 선언된다(`LitForwardPass.hlsl:64-66`). `USE_APV_PROBE_OCCLUSION`은 `PROBE_VOLUMES_L1/L2` 키워드와 `LIGHTMAP_SHADOW_MIXING/SHADOWS_SHADOWMASK` 키워드가 함께 켜져야 정의된다(`ProbeVolume.hlsl:91-95`). 브라우저 확인: 1~4번째 인자는 색이 있고, 5번째 인자 `output`·`probeOcclusion`은 흰색이다 | 활성 줄 안에서는 오타·오류와 구별되지 않는다. 단일 키워드 프로파일에는 이 키워드 조합이 없어서 색인 행(ST5b 출처 1)으로도 칠할 수 없다 |
+| N2 | 꺼진 매크로 이름이 흰 글자다 | `#if defined(_NORMALMAP)`에서 `_NORMALMAP` 키워드가 꺼져 있으면 정의가 없다. 바인더는 이 사용을 `symbolId: null`, 역할 `condition`으로 기록한다(`bind/binder.ts:469`). 그런데 파일 뷰(`services/file-view.ts:71`)와 생성기(`tools/build-index.mjs`의 `macroOccurrences` 루프)가 `symbolId` 없는 행을 버린다 | 키워드를 켜면 매크로 색이고 끄면 흰색이다. "꺼져 있다"가 아니라 "모르는 이름"처럼 보인다. 꺼진 키워드에는 hover와 F12도 없다 |
+| N3 | 우클릭하면 선택이 지워진다 | `bootstrap/monaco-editor-actions.ts:261-281`: 오른쪽 버튼 mousedown과 `onContextMenu`에서 `syncCursorToPosition`을 부른다. 이 함수는 선택을 커서 한 점으로 줄이고 `editor.focus()`를 부른다. Monaco의 `ContextMenuController._onContextMenu`가 이미 포커스를 주고, 클릭이 선택 밖일 때만 커서를 옮긴다 | 텍스트를 선택하고 우클릭하면 메뉴의 "Copy"가 빈 선택을 복사한다 |
+| N4 | 호버가 떠 있을 때 우클릭 메뉴가 바로 사라진다(사용자 보고) | 앱 내 브라우저에서는 재현하지 못했다. 시도한 방법: 호버가 뜬 뒤 실제 마우스로 우클릭, 150ms 누른 뒤 떼기, 호버 로딩 중 우클릭. 세 경우 모두 메뉴가 유지됐다. Monaco 메뉴는 포커스를 잃으면 닫힌다. 우리 `onContextMenu`의 `editor.focus()`는 메뉴가 열리는 순간 실행된다. 측정에서는 우리 포커스가 먼저 실행되고 메뉴 포커스가 8ms 뒤에 실행돼 문제가 없었다. 순서가 뒤집히면 메뉴가 바로 닫힌다. 호버가 떠 있으면 Monaco가 메뉴를 열면서 `updateOptions({hover:{enabled:false}})`를 불러 실행 순서가 달라질 수 있다(추정) | 가장 유력한 원인은 N3와 같은 코드다 |
+
+#### 3.12.4 완료 기준
+
+- **우클릭**
+  - 텍스트를 선택하고 우클릭해도 선택이 남고, 메뉴의 "Copy"가 그 텍스트를 복사한다.
+  - 선택 밖을 우클릭하면 커서가 그 위치로 간다.
+  - 호버가 떠 있을 때 우클릭해도 메뉴가 유지된다(사용자가 보고한 환경에서 사람이 확인).
+- **`LitForwardPass` `lit-default`**
+  - 204행 `output.probeOcclusion`이 흐리게 보이고, `output`·`probeOcclusion`에 `inactive` 토큰이 붙는다.
+  - 흐리기 토글을 끄면 일반 색으로 돌아온다.
+- **`baseline-none`**
+  - `#if defined(_NORMALMAP)`의 `_NORMALMAP`이 `macro`+`disabled`로 칠해진다. hover는 "꺼짐"이고, F12는 `Lit.shader`의 pragma 줄로 간다.
+  - `#ifdef USE_APV_PROBE_OCCLUSION`(64행)도 `macro`+`disabled`이고, F12는 `ProbeVolume.hlsl:93`으로 간다.
+  - 어디에도 정의가 없는 이름은 흰색 그대로다.
+- **검사**
+  - `check:file-view` 기본·`--profiles` 불일치 0(새 행과 `inactiveSpans` 포함)
+  - `check:index` 결정성
+  - `test:core`에 N1·N2 단위 테스트
+- **기준선**: 고정 기준선(§3.11.7)의 토큰 수가 바뀌므로 새 값을 기록한다. 비활성 줄 수(54/67)는 바뀌지 않는다. 성능 예산(§3.11.8)을 넘지 않는다.
+
+#### 3.13.1 발견 경위
+
+사용자 보고(2026-11-26): 워크스페이스에서 템플릿 0번(.hlsl, Core·Lighting include)으로 만든 파일에서 문제가 났다.
+- 선언한 struct, 그 struct를 쓰는 파라미터, 필드에 하이라이트가 없었다.
+- `surface.` 필드 자동완성이 나오지 않았다.
+- 24행 `}`에만 `CORE_PARSE expected '}'` 경고가 떴다.
+
+#### 3.13.2 원인
+
+- **조건**: standalone .hlsl은 `SHADER_TARGET 45`로 분석되고, 선택한 키워드를 모두 정의한다. 기본 매크로 프리셋에 `INSTANCING_ON`이 있으므로 `UnityInstancing.hlsl`이 인스턴싱 경로를 켠다.
+- **확장 결과**: 그 경로가 cbuffer 안에 익명 struct 멤버를 펼친다.
+  ```hlsl
+  cbuffer UnityInstancing_PerDraw0 { struct { float4x4 unity_ObjectToWorldArray; ... } unity_Builtins0Array[2]; };
+  ```
+- **파서 동작**: `parseCBuffer`는 멤버가 null이면 `recover()`를 부른다.
+  1. `parseVarDecl`은 익명 struct를 정상으로 다 읽고도 null을 돌려준다.
+  2. 그래서 오류가 없는데도 `recover()`가 실행된다.
+  3. `recover()`는 `}` 앞에서 멈췄을 때 진전이 없으면 그 `}`를 삼킨다. 그 결과 cbuffer가 닫히지 않는다.
+  4. unit의 나머지 선언(사용자 파일 포함)이 모두 cbuffer 멤버로 읽혔다.
+- **측정**: 템플릿 파일의 파싱 오류가 606개였고, 파일 뷰 토큰은 37개에서 1개로 줄었다.
+- **같은 원인의 다른 경우**:
+  - `#pragma target` 3.5 이상이고 `multi_compile_instancing`이 있는 패스도 `INSTANCING_ON`에서 같다. 예: Lit.shader GBuffer 패스
+  - 패키지 색인에서는 `INSTANCING_ON` 프로파일 분석 29개가 깨져 있었다
+  - 런타임과 색인이 같은 파서를 쓰므로 `check:file-view`는 이를 잡지 못했다
+
+#### 3.13.3 수정 (PA0)
+
+- **파서**: cbuffer 멤버 자리의 `struct { ... } name;`를 `StructDecl`로 받는다(`CBufferDecl.members: Array<VarDecl | StructDecl>`). 멤버 파싱이 null을 돌려줄 때는 오류가 기록된 경우에만 `recover()`를 부른다.
+- **`recover()`**: 감싸는 블록의 `}`에서 멈추면 그 `}`를 남긴다. 블록을 닫는 일은 그 블록의 파서가 한다.
+- **바인더**: 익명 struct의 필드는 첫 선언자 이름으로 묶는다(`fileId#field:unity_Builtins0Array.unity_ObjectToWorldArray`).
+  - 선언자의 타입은 그 struct다. 따라서 `unity_Builtins0Array[i].unity_ObjectToWorldArray`가 해석된다.
+  - struct 뒤 선언자의 배열 차원도 타입에 넣는다.
+- **생성기**: 분석마다 파싱 오류를 첫 오류 위치별로 모은다. 빌드마다 개수를 경고로 출력하고, `--parse-errors`로 위치 목록을 출력한다.
+- **결과**:
+  - 템플릿 파일: 오류 606 → 0, 토큰 1 → 37. 브라우저에서 하이라이트, `surface.` 필드 자동완성, 진단 0을 확인했다
+  - 패키지 전체: 파싱 오류가 있는 분석이 456개(45곳)에서 429개(44곳)로 줄었다
