@@ -694,7 +694,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 4. ~~`PackageLoader/` fallback을 계속 쓸지~~ → 쓰지 않는다. 색인은 `Packages/`만 읽는다(이미 그렇다). 문서에서 fallback을 지우고, `rendering-environment.ts`의 주석은 값의 출처 기록으로만 둔다. 1.9GB 폴더 삭제는 사람 작업(2026-12-02, 작업 S3)
 5. ~~사용자가 만든 `.shader`의 기본 프로파일 규칙~~ → 그룹마다 첫 키워드(Unity 기본 변형, 패키지 색인 D4와 같은 규칙). 첫 키워드가 `_`면 꺼진 상태다. 지금 구현을 확인하고 다르면 맞춘다(2026-12-02, 작업 S4)
 6. ~~검색 색인 언어~~ → 파일·심볼 페이지는 영어 하나로 색인한다. 언어별 페이지는 IDE 주요 화면과 도움말 문서만 두고 hreflang으로 잇는다. 화면 UI 언어는 사용자가 고른 언어를 따른다(2026-12-02, 작업 S5)
-7. 라이선스: Unity 패키지 소스 전문을 공개 웹에 게시하는 것이 Unity Companion License 조건에 맞는지 확인한다(현재도 게시 중인 기존 리스크). 내장 CGIncludes(`<BUILTIN>`) 소스도 포함한다. 사람 작업(§9)
+7. 라이선스: Unity 패키지 소스 전문을 공개 웹에 게시하는 것이 Unity Companion License 조건에 맞는지 확인한다(현재도 게시 중인 기존 리스크). 내장 CGIncludes(`<BUILTIN>`) 소스도 포함한다. — 확인함(사용자 2026-12-02: 게시가 허용된다, 오픈소스)
 8. ~~사이트 이름과 도메인 브랜딩~~ → 정식 이름은 "Unity Shader Web IDE" 하나. `site-config.ts`의 책 시절 이름을 바꾸고, 사이트 설명·제목 접미사·구조화 데이터·OG 카드를 이 이름에 맞게 다시 쓴다. 미리보기(OG) 이미지도 새로 만들어도 된다. 저장소 이름·도메인은 그대로(2026-12-02, 작업 S6)
 9. ~~브라우저 자동화 도구(Playwright) 도입~~ → 들이지 않는다. 필요한 동작 확인은 기존 `tools/_lib/headless-chrome.mjs`를 넓혀 수동 실행 도구로 만들고 `pnpm verify`에는 넣지 않는다. Firefox·Safari 확인이 필요해지면 다시 본다(2026-12-02, 작업 S7)
 10. 완전한 ShaderLab 파서: 나중에 고려한다. Properties 블록 호버·자동완성, 머티리얼 속성과 HLSL 변수 연결, render state 검사 같은 기능을 넣기로 할 때 시작한다(2026-12-02)
@@ -755,7 +755,8 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 5 | ~~S1 도움말 zh·ja~~ | 끝(2026-12-02, 아래) |
 | 6 | ~~정리: 구조·정크 코드·검사·정크 파일·문서 싱크~~ | 끝(2026-12-02, 아래 "정리 단계") |
 | 7 | R9 지원 언어 10개와 i18n 검수 | 아래 |
-| 8 | S7 동작 확인 도구 | |
+| 8 | 심볼 설명 | `src/data/symbol-descriptions.json`(지금 비어 있음)에 핵심 심볼 설명을 1~3문장씩. 사용자 요청(2026-12-02): 목록과 근거는 외부 자료(Unity 매뉴얼·스크립팅 레퍼런스, URP 문서, HLSL 문서)에서 직접 모은다. 문장은 옮기지 않고 새로 쓴다. 설명이 생긴 심볼 페이지에 들어간다(`symbol-pages.mjs`) |
+| 9 | S7 동작 확인 도구 | |
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
 
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
@@ -818,10 +819,8 @@ V2 이름 정리와 Monaco 객체 타입:
   5. 검증: 언어마다 주요 화면을 브라우저로 열어 넘침·잘림을 확인한다
 
 #### 사람 작업
-- `src/data/symbol-descriptions.json`에 핵심 심볼 설명 쓰기(1~3문장, 검수한 글만)
 - Search Console·Bing 등록과 sitemap 제출
 - `npx wrangler login`, Cloudflare Pages의 git 자동 빌드 끄기(배포는 로컬 `pnpm deploy:pages`)
-- Unity 패키지 소스 게시 라이선스 확인(§8 7)
 - (선택) 로컬 `PackageLoader/`(1.9GB, git 제외) 삭제. 쓰는 곳이 없다(§8 4)
 - `docs/reviews/definition-sample-2026-11-21.md` 판정 열 채우기(§2.3.3)
 
