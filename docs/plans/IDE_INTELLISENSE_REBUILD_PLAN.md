@@ -742,7 +742,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 순서 | 작업 | 내용 |
 |---|---|---|
 | 1 | ~~계획 문서 압축~~ | 끝(2026-12-02, 1,431 → 816줄). 끝난 기록·계획 시점 진단·조사 메모를 기록 문서로 옮겼다 — `d6853676`, `f831d4c5`, `15d55f19`, `5a33d048`, `7328af5f`, `2acb358e`. §2.3(완료 조건·성능 예산)과 §3의 설계 규칙은 지금 코드가 따르므로 남겼다. 코드 주석이 가리키는 §3.12.6·§3.13.4도 남겼다 — 이 커밋 |
-| 2 | S3·S2·S4·S5 | §8 결정의 작은 반영(아래) |
+| 2 | S2·S4·S5 (S3 끝) | §8 결정의 작은 반영(아래) |
 | 3 | V2 이름 정리와 Monaco 객체 타입 | 함께 한다(사용자 요청 2026-12-02, 아래) |
 | 4 | S6 브랜딩 | "Unity Shader Web IDE" |
 | 5 | S1 도움말 zh·ja | |
@@ -753,7 +753,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
 - S1 도움말 문서 zh·ja 판 작성(ko·en 10편 기준). 스크린샷은 영어판 한 벌로 통일. R9의 나머지 언어는 문서를 영어로 보인다
 - S2 명세의 Unity/URP 버전 표기를 최신(6000.6.11f1)으로. 버전 하나만 두는 방침을 명세에 적는다
-- S3 문서에서 `PackageLoader/` fallback 언급 제거
+- [x] S3 문서에서 `PackageLoader/` fallback 언급 제거 — 이 커밋. 확인해 보니 현행 문서(명세·가이드)에는 이미 없다. 남은 언급은 이력(기록 문서, `docs/reviews/urp-settings-keywords-2026-12-01.md`)과 `rendering-environment.ts`의 값 출처 주석, `.gitignore`뿐이라 그대로 둔다
 - S4 워크스페이스 `.shader` 기본 프로파일이 "그룹마다 첫 키워드"인지 확인하고 아니면 맞춘다(fixture 포함)
 - S5 hreflang·sitemap이 파일·심볼 페이지를 영어 하나로, IDE 주요 화면·문서만 언어별로 내는지 확인하고 맞춘다
 - S6 브랜딩 "Unity Shader Web IDE": `site-config.ts`, 설명, 제목 접미사, 구조화 데이터, OG 카드, 새 OG 이미지
@@ -778,6 +778,7 @@ V2 이름 정리와 Monaco 객체 타입:
 - Search Console·Bing 등록과 sitemap 제출
 - `npx wrangler login`, Cloudflare Pages의 git 자동 빌드 끄기(배포는 로컬 `pnpm deploy:pages`)
 - Unity 패키지 소스 게시 라이선스 확인(§8 7)
+- (선택) 로컬 `PackageLoader/`(1.9GB, git 제외) 삭제. 쓰는 곳이 없다(§8 4)
 - `docs/reviews/definition-sample-2026-11-21.md` 판정 열 채우기(§2.3.3)
 
 ### 인수인계 (2026-12-02 갱신)
