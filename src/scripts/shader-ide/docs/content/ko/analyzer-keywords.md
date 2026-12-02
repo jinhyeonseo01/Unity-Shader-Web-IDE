@@ -57,6 +57,12 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 | Lit + DOTS Instancing | Lit ForwardLit | GPU 인스턴싱 대신 DOTS 인스턴싱(Entities Graphics) |
 | Lit + Motion Vectors | Lit MotionVectors | GPU 인스턴싱, LOD cross-fade, precomputed velocity |
 | Lit + XR Single Pass | Lit ForwardLit | Lit에 XR Single Pass Instanced(`STEREO_INSTANCING_ON`) |
+| Unlit | Unlit Unlit | GPU 인스턴싱 |
+| SimpleLit | SimpleLit ForwardLit | GPU 인스턴싱, 노멀·스페큘러·이미션 맵 |
+| BakedLit | BakedLit BakedLit | GPU 인스턴싱, 노멀 맵, 라이트맵(`LIGHTMAP_ON`, 방향 라이트맵) |
+| Particles Unlit | ParticlesUnlit ForwardLit | 반투명 표면, 소프트 파티클 |
+| Particles Lit | ParticlesLit ForwardLit | 반투명 표면, 노멀 맵, 소프트 파티클 |
+| SpeedTree8 | SpeedTree8 ForwardLit | GPU 인스턴싱, 가장 높은 바람 품질, 노멀 맵, 색조 변화 |
 
 그 밖의 구성은 환경 프리셋과 설정으로 만듭니다. Deferred·Deferred+는 환경 프리셋, 데칼은 **Renderer Features**, 반사 프로브 회전은 **Other**, Adaptive Probe Volumes는 **Lighting**, 쿠키가 달린 광원은 장면 가정에 있습니다.
 
@@ -78,6 +84,7 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 | GI / Probe / Screen | 라이트맵, 프로브 볼륨, 반사 프로브, 화면 공간 조명 |
 | Material / Surface | `_NORMALMAP`, `_EMISSION` 같은 Lit·ComplexLit·Terrain 머티리얼 기능 |
 | Engine / Platform | 인스턴싱, XR, 포그, LOD, 디버그 표시처럼 엔진과 파이프라인이 켜는 키워드 |
+| Shader Graph | Shader Graph가 생성하는 셰이더에 넣는 define: `SHADERGRAPH_PREVIEW`(그래프 편집기의 모든 미리보기)와 `SHADERGRAPH_PREVIEW_MAIN`(메인 미리보기). Custom Function 파일을 미리보기가 컴파일하는 그대로 읽을 때 켭니다. Unity 설정처럼 선언이 없어도 정의됩니다 |
 | Unity 설정 / 기기 | 키워드가 아닌 Unity 설정·기기 define(색 공간, 노멀맵 인코딩, 셰이더 정밀도 등). 켜면 선언이 없어도 1로 정의됩니다 |
 | 포스트 프로세싱 | 포스트 프로세싱, 최종 블릿, HDR 출력, 업스케일 Pass의 키워드 |
 | 2D / Nature / 유틸리티 | 2D 라이트, SpeedTree, 디퍼드 라이팅, 복사·블릿 Pass 등의 키워드 |

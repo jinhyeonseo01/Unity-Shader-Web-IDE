@@ -57,6 +57,12 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 | Lit + DOTS Instancing | Lit ForwardLit | 用 DOTS 实例化（Entities Graphics）代替 GPU 实例化 |
 | Lit + Motion Vectors | Lit MotionVectors | GPU 实例化、LOD 交叉淡化、预计算速度 |
 | Lit + XR Single Pass | Lit ForwardLit | Lit 加 XR Single Pass Instanced（`STEREO_INSTANCING_ON`） |
+| Unlit | Unlit Unlit | GPU 实例化 |
+| SimpleLit | SimpleLit ForwardLit | GPU 实例化，法线、高光和自发光贴图 |
+| BakedLit | BakedLit BakedLit | GPU 实例化，法线贴图，光照贴图（`LIGHTMAP_ON`、定向光照贴图） |
+| Particles Unlit | ParticlesUnlit ForwardLit | 透明表面，软粒子 |
+| Particles Lit | ParticlesLit ForwardLit | 透明表面，法线贴图，软粒子 |
+| SpeedTree8 | SpeedTree8 ForwardLit | GPU 实例化，最高风质量，法线贴图，色调变化 |
 
 其他配置由环境预设加设置组成：Deferred 和 Deferred+ 是环境预设，贴花在 **Renderer Features**，反射探针旋转在 **Other**，Adaptive Probe Volumes 在 **Lighting**，带 cookie 的光源是场景假设。
 
@@ -78,6 +84,7 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 | GI / Probe / Screen | 光照贴图、探针体积、反射探针、屏幕空间光照 |
 | Material / Surface | Lit、ComplexLit、Terrain 材质的功能，例如 `_NORMALMAP`、`_EMISSION` |
 | Engine / Platform | 由引擎和管线开启的关键字：实例化、XR、雾、LOD、调试显示 |
+| Shader Graph | Shader Graph 写入其生成着色器的 define：`SHADERGRAPH_PREVIEW`（图编辑器的所有预览）和 `SHADERGRAPH_PREVIEW_MAIN`（主预览）。打开后可按预览的编译方式阅读 Custom Function 文件。与 Unity 设置一样，即使没有声明也会被定义 |
 | Unity settings and device | 不是关键字的 Unity 设置与设备 define（颜色空间、法线贴图编码、着色器精度……）。开启后即使没有声明也会被定义为 1 |
 | Post-processing | 后处理、最终 blit、HDR 输出与超分辨率 Pass 的关键字 |
 | 2D / Nature / Utility | 2D 光源、SpeedTree、延迟光照、复制与 blit Pass 的关键字 |

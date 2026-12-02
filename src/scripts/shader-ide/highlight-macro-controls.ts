@@ -1,4 +1,4 @@
-import { DEFAULT_UNITY_PLATFORM, UNITY_SETTING_DEFINES } from "../../analysis-core/unit/unity-pass-unit";
+import { DEFAULT_UNITY_PLATFORM, SHADER_GRAPH_DEFINES, UNITY_SETTING_DEFINES } from "../../analysis-core/unit/unity-pass-unit";
 import { RENDERING_ENVIRONMENT_KEYWORDS } from "./rendering-environment";
 export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-ide.highlight.externalMacros.v1";
 // 3: keyword lists hold `#pragma` keywords only (platform defines removed),
@@ -14,6 +14,7 @@ export type HighlightMacroBuiltinGroupId =
   | "gi-probe"
   | "renderer-features"
   | "material-surface"
+  | "shader-graph"
   | "engine-platform"
   | "post-processing"
   | "pipeline-utility"
@@ -33,6 +34,12 @@ export type HighlightMacroPresetId =
   | "lit-dots-instanced"
   | "lit-motion-vectors"
   | "lit-xr-single-pass"
+  | "unlit-default"
+  | "simplelit-default"
+  | "bakedlit-default"
+  | "particles-unlit"
+  | "particles-lit"
+  | "speedtree8-default"
   | "custom";
 
 // A material & shader preset: the keywords of the material, the object and
@@ -76,6 +83,7 @@ export const HIGHLIGHT_MACRO_SECTION_ORDER = [
   "renderer-features",
   "engine-platform",
   "material-surface",
+  "shader-graph",
   "unity-settings",
   "post-processing",
   "pipeline-utility",
@@ -90,9 +98,10 @@ export const HIGHLIGHT_MACRO_SECTION_ORDER = [
 //   renderer-features  Renderer Features: SSAO, decals, screen-space shadows and reflection
 //   engine-platform    per object or engine state: lightmaps baked, instancing, fog, XR, LOD, debug
 //   material-surface   the material inspector (per shader family)
+//   shader-graph       defines of Shader Graph's generated code (not keywords)
 //   unity-settings     Unity Player settings (defines, not keywords)
 //   post-processing / pipeline-utility  keywords of specific passes
-// Keywords only (except unity-settings): every name is declared by a
+// Keywords only (except unity-settings and shader-graph): every name is declared by a
 // `#pragma multi_compile*/shader_feature*` in the packages or by Unity on every
 // pass (`pnpm check:keywords`); platform defines such as SHADER_API_* come from
 // the analysis platform. Keywords of the current file outside these lists
@@ -220,6 +229,12 @@ export const HIGHLIGHT_BUILTIN_MACRO_GROUPS = [
       "_COLORCOLOR_ON",
       "_COLORADDSUBDIFF_ON",
     ],
+  },
+  {
+    // Not keywords: Shader Graph writes these into the shaders it generates
+    // (SHADER_GRAPH_DEFINES); the analysis core defines them when enabled.
+    groupId: "shader-graph",
+    macroNames: [...SHADER_GRAPH_DEFINES],
   },
   {
     // Not keywords: Unity defines these from Player settings (measured with the
@@ -476,6 +491,39 @@ export const HIGHLIGHT_MACRO_PRESETS = [
     presetId: "lit-xr-single-pass",
     macroNames: [...LIT_MATERIAL_MACROS, "STEREO_INSTANCING_ON"],
     target: { shader: LIT_SHADER, pass: "ForwardLit" },
+  },
+  {
+    // Unlit: no maps; GPU instancing like the Lit presets.
+    presetId: "unlit-default",
+    macroNames: ["INSTANCING_ON"],
+    target: { shader: "<URP>/Shaders/Unlit.shader", pass: "Unlit" },
+  },
+  {
+    presetId: "simplelit-default",
+    macroNames: ["INSTANCING_ON", "_NORMALMAP", "_EMISSION", "_SPECGLOSSMAP"],
+    target: { shader: "<URP>/Shaders/SimpleLit.shader", pass: "ForwardLit" },
+  },
+  {
+    // BakedLit is for lightmapped objects.
+    presetId: "bakedlit-default",
+    macroNames: ["INSTANCING_ON", "_NORMALMAP", "LIGHTMAP_ON", "DIRLIGHTMAP_COMBINED"],
+    target: { shader: "<URP>/Shaders/BakedLit.shader", pass: "BakedLit" },
+  },
+  {
+    // Particles are transparent with soft particles by default.
+    presetId: "particles-unlit",
+    macroNames: ["_SURFACE_TYPE_TRANSPARENT", "_SOFTPARTICLES_ON"],
+    target: { shader: "<URP>/Shaders/Particles/ParticlesUnlit.shader", pass: "ForwardLit" },
+  },
+  {
+    presetId: "particles-lit",
+    macroNames: ["_SURFACE_TYPE_TRANSPARENT", "_NORMALMAP", "_SOFTPARTICLES_ON"],
+    target: { shader: "<URP>/Shaders/Particles/ParticlesLit.shader", pass: "ForwardLit" },
+  },
+  {
+    presetId: "speedtree8-default",
+    macroNames: ["INSTANCING_ON", "_WINDQUALITY_BEST", "EFFECT_BUMP", "EFFECT_HUE_VARIATION"],
+    target: { shader: "<URP>/Shaders/Nature/SpeedTree8.shader", pass: "ForwardLit" },
   },
 ] as const satisfies readonly HighlightMacroPresetDescriptor[];
 

@@ -67,10 +67,10 @@ const declared = new Set(passes.flatMap((p) => p.groups.flatMap((g) => g.options
 const listed = new Set(controls.HIGHLIGHT_BUILTIN_MACRO_NAMES);
 
 const failures = [];
-// Listed without a declaring pass: Unity settings defines (not keywords) and
+// Listed without a declaring pass: Unity settings and Shader Graph defines (not keywords) and
 // the keywords Unity declares on every pass without a pragma (XR).
-const { UNITY_SETTING_DEFINES, UNITY_IMPLICIT_KEYWORDS } = await core("unit/unity-pass-unit.ts");
-const settingDefines = new Set([...UNITY_SETTING_DEFINES, ...UNITY_IMPLICIT_KEYWORDS]);
+const { UNITY_SETTING_DEFINES, UNITY_IMPLICIT_KEYWORDS, SHADER_GRAPH_DEFINES } = await core("unit/unity-pass-unit.ts");
+const settingDefines = new Set([...UNITY_SETTING_DEFINES, ...UNITY_IMPLICIT_KEYWORDS, ...SHADER_GRAPH_DEFINES]);
 for (const name of listed) {
   if (settingDefines.has(name)) continue;
   if (!declared.has(name)) failures.push(`listed but declared by no package pass: ${name}`);

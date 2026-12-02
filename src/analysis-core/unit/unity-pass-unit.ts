@@ -173,7 +173,13 @@ export const UNITY_SETTING_DEFINES: readonly string[] = [
     "UNITY_PRETRANSFORM_TO_DISPLAY_ORIENTATION",
   ]),
 ].sort();
-const UNITY_SETTING_DEFINE_SET = new Set(UNITY_SETTING_DEFINES);
+// Defines Shader Graph puts in the code it generates (Shader Graph 17.6):
+// SHADERGRAPH_PREVIEW in every graph editor preview (Fields.IsPreview,
+// Generator.cs), SHADERGRAPH_PREVIEW_MAIN in the main preview only. No package
+// pass has them; switched on, they show how a Custom Function file reads
+// inside a preview, so they are defined by name like the setting defines.
+export const SHADER_GRAPH_DEFINES: readonly string[] = ["SHADERGRAPH_PREVIEW", "SHADERGRAPH_PREVIEW_MAIN"];
+const NAMED_DEFINE_SET = new Set([...UNITY_SETTING_DEFINES, ...SHADER_GRAPH_DEFINES]);
 
 /** Keywords Unity declares on every pass without a pragma (XR); enabling one defines it. */
 export const UNITY_IMPLICIT_KEYWORDS: readonly string[] = MEASURED.implicitKeywords;
@@ -428,7 +434,7 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
   if (!segments) return null;
   const base = (shaderTarget: number): Record<string, string> => ({
     ...unityPredefines({ platform: input.platform, stage: input.stage, shaderTarget, settings: input.settings }),
-    ...Object.fromEntries(input.keywords.filter((k) => UNITY_SETTING_DEFINE_SET.has(k)).map((k) => [k, "1"])),
+    ...Object.fromEntries(input.keywords.filter((k) => NAMED_DEFINE_SET.has(k)).map((k) => [k, "1"])),
     ...(input.extraDefines ?? {}),
   });
   let generated: Segment | null = null;

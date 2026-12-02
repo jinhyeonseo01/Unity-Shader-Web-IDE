@@ -480,3 +480,32 @@ ENDHLSL
   // A requested keyword replaces the first option of its group only.
   assert.equal(words(["_SPOT", "GEOM_B", "FEATURE"]), "spot always feature geom_b");
 });
+
+test("Shader Graph preview defines apply in any pass when enabled, declared or not (7c)", async () => {
+  const { preprocessUnityPass } = await import("../../src/analysis-core/unit/unity-pass-unit");
+  const sources: Record<string, string> = {
+    "<URP>/Graph.shader": `Shader "X" { SubShader { Pass {
+HLSLPROGRAM
+#ifdef SHADERGRAPH_PREVIEW
+preview
+#endif
+#ifdef SHADERGRAPH_PREVIEW_MAIN
+main
+#endif
+#ifdef UNDECLARED_KEYWORD
+undeclared
+#endif
+ENDHLSL
+} } }
+`,
+  };
+  const load = (id: string) => (id in sources ? new SourceFile(id, sources[id]) : null);
+  const words = (keywords: string[]) => outText(preprocessUnityPass({
+    file: load("<URP>/Graph.shader")!, subShaderIndex: 0, passIndex: 0, platform: "d3d11", stage: "fragment", keywords,
+    resolveInclude: createIncludeResolver({ exists: (id) => id in sources }), loadFile: load,
+  })!.result).split(" ").filter((w) => /^[a-z_]+$/.test(w) && !/^(static|const|int)$/.test(w)).join(" ");
+  assert.equal(words([]), "");
+  // An undeclared keyword stays off; the Shader Graph defines are defined by name.
+  assert.equal(words(["SHADERGRAPH_PREVIEW", "UNDECLARED_KEYWORD"]), "preview");
+  assert.equal(words(["SHADERGRAPH_PREVIEW", "SHADERGRAPH_PREVIEW_MAIN"]), "preview main");
+});

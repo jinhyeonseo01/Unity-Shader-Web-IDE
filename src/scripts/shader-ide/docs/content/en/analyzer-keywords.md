@@ -57,6 +57,12 @@ The **Material & Shader** preset at the top of the same tab picks the keywords t
 | Lit + DOTS Instancing | Lit ForwardLit | DOTS instancing (Entities Graphics) instead of GPU instancing |
 | Lit + Motion Vectors | Lit MotionVectors | GPU instancing, LOD cross-fade, precomputed velocity |
 | Lit + XR Single Pass | Lit ForwardLit | Lit plus XR Single Pass Instanced (`STEREO_INSTANCING_ON`) |
+| Unlit | Unlit Unlit | GPU instancing |
+| SimpleLit | SimpleLit ForwardLit | GPU instancing, normal, specular and emission maps |
+| BakedLit | BakedLit BakedLit | GPU instancing, normal map, lightmaps (`LIGHTMAP_ON`, directional lightmaps) |
+| Particles Unlit | ParticlesUnlit ForwardLit | Transparent surface, soft particles |
+| Particles Lit | ParticlesLit ForwardLit | Transparent surface, normal map, soft particles |
+| SpeedTree8 | SpeedTree8 ForwardLit | GPU instancing, best wind quality, normal map, hue variation |
 
 Other setups are an environment preset plus a setting: Deferred and Deferred+ are environment presets, decals are under **Renderer Features**, reflection probe rotation under **Other**, Adaptive Probe Volumes under **Lighting**, and a cookie light is a scene assumption.
 
@@ -78,6 +84,7 @@ The **Individual Macros** tab turns keywords on and off one at a time. Click a r
 | GI / Probe / Screen | Lightmaps, probe volumes, reflection probes, screen-space lighting |
 | Material / Surface | Lit, ComplexLit and Terrain material features such as `_NORMALMAP` and `_EMISSION` |
 | Engine / Platform | Keywords the engine and pipeline turn on: instancing, XR, fog, LOD, debug display |
+| Shader Graph | Defines Shader Graph writes into the shaders it generates: `SHADERGRAPH_PREVIEW` (every preview in the graph editor) and `SHADERGRAPH_PREVIEW_MAIN` (the main preview). Turn them on to read a Custom Function file the way a preview compiles it. Like the Unity settings, they are defined even without a declaration |
 | Unity settings and device | Unity setting and device defines that are not keywords (color space, normal map encoding, shader precision…). Turned on, they are defined as 1 even without a declaration |
 | Post-processing | Keywords of the post-processing, final blit, HDR output and upscaling passes |
 | 2D / Nature / Utility | Keywords of 2D lights, SpeedTree, deferred lighting, copy and blit passes |

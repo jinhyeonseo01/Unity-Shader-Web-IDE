@@ -57,6 +57,12 @@ Unity のシェーダーは、キーワードの組み合わせごとに別々�
 | Lit + DOTS Instancing | Lit ForwardLit | GPU インスタンシングの代わりに DOTS インスタンシング（Entities Graphics） |
 | Lit + Motion Vectors | Lit MotionVectors | GPU インスタンシング、LOD クロスフェード、事前計算された速度 |
 | Lit + XR Single Pass | Lit ForwardLit | Lit に XR Single Pass Instanced（`STEREO_INSTANCING_ON`） |
+| Unlit | Unlit Unlit | GPU インスタンシング |
+| SimpleLit | SimpleLit ForwardLit | GPU インスタンシング、法線・スペキュラー・エミッションマップ |
+| BakedLit | BakedLit BakedLit | GPU インスタンシング、法線マップ、ライトマップ（`LIGHTMAP_ON`、指向性ライトマップ） |
+| Particles Unlit | ParticlesUnlit ForwardLit | 半透明サーフェス、ソフトパーティクル |
+| Particles Lit | ParticlesLit ForwardLit | 半透明サーフェス、法線マップ、ソフトパーティクル |
+| SpeedTree8 | SpeedTree8 ForwardLit | GPU インスタンシング、最高の風の品質、法線マップ、色相の変化 |
 
 それ以外の構成は環境プリセットと設定で作ります。Deferred と Deferred+ は環境プリセット、デカールは **Renderer Features**、リフレクションプローブの回転は **Other**、Adaptive Probe Volumes は **Lighting**、クッキー付きライトはシーンの前提にあります。
 
@@ -78,6 +84,7 @@ Unity のシェーダーは、キーワードの組み合わせごとに別々�
 | GI / Probe / Screen | ライトマップ、プローブボリューム、リフレクションプローブ、スクリーンスペースライティング |
 | Material / Surface | `_NORMALMAP` や `_EMISSION` など、Lit・ComplexLit・Terrain マテリアルの機能 |
 | Engine / Platform | エンジンとパイプラインがオンにするキーワード：インスタンシング、XR、フォグ、LOD、デバッグ表示 |
+| Shader Graph | Shader Graph が生成するシェーダーに書き込む define：`SHADERGRAPH_PREVIEW`（グラフエディターのすべてのプレビュー）と `SHADERGRAPH_PREVIEW_MAIN`（メインプレビュー）。Custom Function のファイルをプレビューがコンパイルするとおりに読むときにオンにします。Unity の設定と同じく、宣言がなくても定義されます |
 | Unity settings and device | キーワードではない Unity の設定とデバイスの define（カラースペース、法線マップのエンコード、シェーダーの精度……）。オンにすると宣言がなくても 1 として定義されます |
 | Post-processing | ポストプロセス、最終 blit、HDR 出力、アップスケーリングの Pass のキーワード |
 | 2D / Nature / Utility | 2D ライト、SpeedTree、Deferred ライティング、コピーと blit の Pass のキーワード |
