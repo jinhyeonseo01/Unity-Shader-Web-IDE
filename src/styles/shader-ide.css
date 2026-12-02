@@ -777,6 +777,17 @@
     .shader-code-viewer-root--ide .shader-ide-toolbar .shader-ide-status {
       display: none;
     }
+
+    /* With an amount to show, the task name gives way (7k): it stays in the
+       accessibility tree as the live region's text, visually hidden. */
+    .shader-code-viewer-root--ide .shader-ide-activity.has-amount .shader-ide-activity-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   @container ide-toolbar (max-width: 330px) {

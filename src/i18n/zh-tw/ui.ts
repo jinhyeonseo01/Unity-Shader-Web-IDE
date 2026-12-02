@@ -23,6 +23,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.index.unit": "正在載入分析結果…",
   "activity.index.source": "正在載入原始檔…",
   "activity.analyze": "正在分析 {file}…",
+  "activity.analyze.includes": "正在載入 {file} 的 include…",
   "activity.index.unavailable": "無法載入原始碼索引。無法開啟套件檔案。",
   "activity.action.retry": "重試",
   "activity.workspace.saveFailed": "無法在此瀏覽器中儲存你的工作（儲存空間不足或遭封鎖）。請匯出為 ZIP 保存。",

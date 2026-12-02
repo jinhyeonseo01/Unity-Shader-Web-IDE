@@ -223,6 +223,7 @@ export const VIEWER_TEXT = {
   "activity.index.unit": "Loading analysis results…",
   "activity.index.source": "Loading the source file…",
   "activity.analyze": "Analyzing {file}…",
+  "activity.analyze.includes": "Loading includes of {file}…",
   "activity.index.unavailable": "Could not load the source index. Package files cannot be opened.",
   "activity.action.retry": "Retry",
   "activity.workspace.saveFailed": "Your work could not be saved in this browser (storage full or blocked). Export it as a ZIP to keep it.",

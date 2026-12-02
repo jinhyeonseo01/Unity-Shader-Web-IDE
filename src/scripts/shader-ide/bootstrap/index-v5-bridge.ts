@@ -8,7 +8,7 @@
 // - Every query goes through it: file views (file-view-controller.ts) and
 //   the position queries below (definition, references, hover, outline).
 
-import { trackActivity, type ActivityLabel } from "../viewer/activity";
+import { trackActivity, trackProgress, type ActivityLabel } from "../viewer/activity";
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
 import type { FileView, IndexUnitRows } from "../../../analysis-core/services/file-view";
@@ -459,6 +459,15 @@ const WORKSPACE_FILE_RE = /^virtual:.*\.(hlsl|hlsli|cginc|shader|compute)$/i;
 let worker: Worker | null = null;
 let nextRequestId = 1;
 const pending = new Map<number, (value: unknown) => void>();
+// Source loading progress of requests in flight (plan §9 7k).
+const progressListeners = new Map<number, (done: number, total: number | null) => void>();
+type WorkerReply =
+  | { id: number; ok: boolean; result?: unknown }
+  | { type: "index-outdated" }
+  | { type: "progress"; id: number; done: number; total: number | null };
+// A request gives up after this long without an answer or progress (a slow
+// network may need many include rounds, each of which reports progress).
+const WORKER_IDLE_TIMEOUT_MS = 15000;
 
 function workspaceWorker(): Worker | null {
   if (worker) return worker;
@@ -467,9 +476,10 @@ function workspaceWorker(): Worker | null {
     worker = created;
     // The worker reads the same index folder as this thread (current.json is read once).
     void getClient().then(() => created.postMessage({ type: "init", base: indexBase }));
-    created.addEventListener("message", (event: MessageEvent<{ id: number; ok: boolean; result?: unknown } | { type: "index-outdated" }>) => {
+    created.addEventListener("message", (event: MessageEvent<WorkerReply>) => {
       if ("type" in event.data) {
-        reportIndexOutdated();
+        if (event.data.type === "progress") progressListeners.get(event.data.id)?.(event.data.done, event.data.total);
+        else reportIndexOutdated();
         return;
       }
       const resolve = pending.get(event.data.id);
@@ -499,19 +509,35 @@ function requestWorker<T>(method: string, fileId: string, text: string, line: nu
   const w = workspaceWorker();
   if (!w) return Promise.resolve(null);
   const id = nextRequestId++;
-  const result = new Promise<T | null>((resolve) => {
-    const timer = setTimeout(() => {
+  const params = { file: fileId.replace(/^.*\//, "") };
+  // "Loading includes of X… 23/125 · 18%" while sources arrive, then "Analyzing X…".
+  return trackProgress({ key: "activity.analyze", params }, "count", (report, relabel) => new Promise<T | null>((resolve) => {
+    let timer: ReturnType<typeof setTimeout>;
+    const giveUp = () => {
       pending.delete(id);
+      progressListeners.delete(id);
       resolve(null);
-    }, 15000);
+    };
+    timer = setTimeout(giveUp, WORKER_IDLE_TIMEOUT_MS);
+    let loading = false;
+    progressListeners.set(id, (done, total) => {
+      clearTimeout(timer);
+      timer = setTimeout(giveUp, WORKER_IDLE_TIMEOUT_MS);
+      if (!loading) {
+        loading = true;
+        relabel({ key: "activity.analyze.includes", params });
+      }
+      report(done, total);
+      if (total !== null && done >= total) relabel({ key: "activity.analyze", params });
+    });
     pending.set(id, (value) => {
       clearTimeout(timer);
+      progressListeners.delete(id);
       resolve((value ?? null) as T | null);
     });
     const workspace = workspaceSources?.().filter(([id]) => WORKSPACE_FILE_RE.test(id));
     w.postMessage({ id, method, fileId, text, line, col, workspace, keywords: profile.keywords, host: profile.host });
-  });
-  return trackActivity({ key: "activity.analyze", params: { file: fileId.replace(/^.*\//, "") } }, result);
+  }));
 }
 
 // File view of a profile from the worker (plan §3.11): package files in their

@@ -23,6 +23,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.index.unit": "解析結果を読み込み中…",
   "activity.index.source": "ソースファイルを読み込み中…",
   "activity.analyze": "{file} を解析中…",
+  "activity.analyze.includes": "{file} の include を読み込み中…",
   "activity.index.unavailable": "ソース索引を読み込めませんでした。パッケージファイルを開けません。",
   "activity.action.retry": "再試行",
   "activity.workspace.saveFailed": "作業をこのブラウザに保存できませんでした（容量不足またはブロック）。ZIP でエクスポートして保管してください。",

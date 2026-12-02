@@ -224,6 +224,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.index.unit": "Загрузка результатов анализа…",
   "activity.index.source": "Загрузка исходного файла…",
   "activity.analyze": "Анализ {file}…",
+  "activity.analyze.includes": "Загрузка include для {file}…",
   "activity.index.unavailable": "Не удалось загрузить индекс исходников. Файлы пакетов открыть нельзя.",
   "activity.action.retry": "Повторить",
   "activity.workspace.saveFailed": "Не удалось сохранить работу в этом браузере (хранилище заполнено или заблокировано). Экспортируйте её в ZIP, чтобы не потерять.",

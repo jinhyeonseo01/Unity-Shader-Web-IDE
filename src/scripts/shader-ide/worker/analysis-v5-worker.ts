@@ -15,6 +15,8 @@
 //           `keywords` is the selected keyword profile (default: none); `host` the host pass a
 //           package header is analyzed in, when it is not the index's own (plan §3.11.3).
 // Response: { id, ok, result } — positions are 1-based lines/columns.
+// While a request runs: { type: "progress", id, done, total } — package sources
+// loaded for it so far (total null when unknown, plan §9 7k).
 
 import { WorkspaceAnalyzer } from "../../../analysis-core/unit/workspace-analyzer";
 import { unitKey } from "../../../analysis-core/index-client/chunk";
@@ -63,17 +65,78 @@ const fetchIndex = async (url: string): Promise<Response> => {
 
 // Package files listed in the v5 manifest; null until loaded (or when it fails).
 let packageFiles: Set<string> | null = null;
+// Static include targets of each package file (manifest `includeGraph`).
+const includeTargets = new Map<string, string[]>();
 let packageFilesPromise: Promise<void> | null = null;
 const loadPackageFiles = () => {
   packageFilesPromise ??= base()
     .then((root) => (root ? fetchIndex(`${root}manifest.json`) : null))
     .then((r) => (r?.ok ? r.json() : null))
-    .then((m: { files?: Array<{ fileId: string }> } | null) => {
-      if (m?.files) packageFiles = new Set(m.files.map((f) => f.fileId));
+    .then((m: { files?: Array<{ fileId: string }>; includeGraph?: Array<[number, number, string]> } | null) => {
+      if (!m?.files) return;
+      packageFiles = new Set(m.files.map((f) => f.fileId));
+      for (const [from, , target] of m.includeGraph ?? []) {
+        const fileId = m.files[from]?.fileId;
+        if (!fileId) continue;
+        const list = includeTargets.get(fileId);
+        if (list) list.push(target);
+        else includeTargets.set(fileId, [target]);
+      }
     })
     .catch(() => undefined);
   return packageFilesPromise;
 };
+
+// ---- progress of source loading (plan §9 7k) ----
+// A request waits mostly for package sources, fetched one include round after
+// another. Each request in flight counts the sources it still needs; for a
+// package file the total is the static include closure of the file and its
+// host (an upper bound: keywords switch some includes off, so it may end
+// early). Workspace files report a count only (their package includes are
+// not in the manifest).
+const fetchedSources = new Set<string>();
+type SourceProgress = { done: number; pending: Set<string> | null; total: number | null };
+const progressByRequest = new Map<number, SourceProgress>();
+
+function postProgress(id: number, progress: SourceProgress): void {
+  self.postMessage({ type: "progress", id, done: progress.done, total: progress.total });
+}
+
+function noteSourceFetched(fileId: string): void {
+  fetchedSources.add(fileId);
+  for (const [id, progress] of progressByRequest) {
+    if (progress.pending ? !progress.pending.delete(fileId) : false) continue;
+    progress.done += 1;
+    postProgress(id, progress);
+  }
+}
+
+function includeClosure(roots: string[]): Set<string> {
+  const seen = new Set<string>();
+  const stack = [...roots];
+  while (stack.length) {
+    const fileId = stack.pop()!;
+    if (seen.has(fileId)) continue;
+    seen.add(fileId);
+    for (const target of includeTargets.get(fileId) ?? []) if (!seen.has(target)) stack.push(target);
+  }
+  return seen;
+}
+
+async function startSourceProgress(req: Request): Promise<void> {
+  const progress: SourceProgress = { done: 0, pending: null, total: null };
+  progressByRequest.set(req.id, progress);
+  if (req.fileId.startsWith("virtual:")) return;
+  await loadPackageFiles();
+  const context = await unitContextOf(req.fileId);
+  if (!progressByRequest.has(req.id)) return; // already answered
+  const roots = [req.fileId, context?.shader, req.host?.shader].filter((id): id is string => !!id);
+  const pending = new Set([...includeClosure(roots)].filter((fileId) => !fetchedSources.has(fileId)));
+  progress.pending = pending;
+  if (pending.size === 0) return;
+  progress.total = progress.done + pending.size;
+  postProgress(req.id, progress);
+}
 
 // Macro declaration sites of the package sources (plan §3.12.3), the table the
 // index was built with; loaded before the first analysis so every analysis
@@ -108,8 +171,12 @@ const analyzer = new WorkspaceAnalyzer({
     if (fileId.startsWith("virtual:")) return null; // workspace files arrive through setDocument
     const root = await base();
     if (!root) return null;
-    const response = await fetchIndex(`${root}sources/${unitKey(fileId)}.txt`);
-    return response.ok ? response.text() : null;
+    try {
+      const response = await fetchIndex(`${root}sources/${unitKey(fileId)}.txt`);
+      return response.ok ? await response.text() : null;
+    } finally {
+      noteSourceFetched(fileId);
+    }
   },
 });
 
@@ -503,7 +570,9 @@ self.addEventListener("message", (event: MessageEvent<Request | { type: "init"; 
   }
   const req = event.data;
   if (req.workspace) syncWorkspace(req.workspace, req.fileId);
+  void startSourceProgress(req).catch(() => undefined);
   handle(req)
     .then((result) => self.postMessage({ id: req.id, ok: true, result }))
-    .catch((error: unknown) => self.postMessage({ id: req.id, ok: false, error: String(error) }));
+    .catch((error: unknown) => self.postMessage({ id: req.id, ok: false, error: String(error) }))
+    .finally(() => progressByRequest.delete(req.id));
 });

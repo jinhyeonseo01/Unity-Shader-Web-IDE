@@ -28,6 +28,8 @@ export type ActivityReport = (done: number, total?: number | null) => void;
 const SHOW_DELAY_MS = 200;
 /** Progress repaints at most this often (10 per second). */
 const PROGRESS_FRAME_MS = 100;
+/** How long a finished task stays at 100% before it goes. */
+const FINISH_HOLD_MS = 150;
 
 type Task = {
   id: number;
@@ -58,11 +60,22 @@ function startTask(label: ActivityLabel, unit: ActivityUnit): { task: Task; fini
     task.visible = true;
     render();
   }, SHOW_DELAY_MS);
-  const finish = () => {
-    clearTimeout(timer);
+  const remove = () => {
     const i = tasks.indexOf(task);
     if (i >= 0) tasks.splice(i, 1);
     if (task.visible) render();
+  };
+  const finish = () => {
+    clearTimeout(timer);
+    // A known total ends at 100% (it is an upper bound and may end early):
+    // show the full bar for a moment instead of vanishing at "48%".
+    if (task.visible && task.total !== null && task.done < task.total) {
+      task.done = task.total;
+      render();
+      setTimeout(remove, FINISH_HOLD_MS);
+      return;
+    }
+    remove();
   };
   return { task, finish };
 }
@@ -73,12 +86,20 @@ export function trackActivity<T>(label: ActivityLabel, work: Promise<T>): Promis
   return work;
 }
 
+/** Moves a task to its next step: a new label, and its amount starts over (unknown). */
+export type ActivityRelabel = (label: ActivityLabel) => void;
+
 /**
  * Runs `run` as a task whose amount it reports. Amounts only grow (a smaller
  * `done` is ignored) and never pass the total; a total that turns out to be an
- * upper bound simply ends early when the work resolves.
+ * upper bound simply ends early when the work resolves. `relabel` starts the
+ * task's next step (e.g. "loading includes 23/125" → "analyzing").
  */
-export function trackProgress<T>(label: ActivityLabel, unit: ActivityUnit, run: (report: ActivityReport) => Promise<T>): Promise<T> {
+export function trackProgress<T>(
+  label: ActivityLabel,
+  unit: ActivityUnit,
+  run: (report: ActivityReport, relabel: ActivityRelabel) => Promise<T>,
+): Promise<T> {
   const { task, finish } = startTask(label, unit);
   const report: ActivityReport = (done, total) => {
     if (typeof total === "number" && Number.isFinite(total) && total > 0) task.total = Math.max(task.total ?? 0, total);
@@ -87,9 +108,15 @@ export function trackProgress<T>(label: ActivityLabel, unit: ActivityUnit, run: 
     task.done = next;
     if (task.visible) scheduleProgressRender();
   };
+  const relabel: ActivityRelabel = (next) => {
+    task.label = next;
+    task.done = 0;
+    task.total = null;
+    if (task.visible) render();
+  };
   let work: Promise<T>;
   try {
-    work = run(report);
+    work = run(report, relabel);
   } catch (error) {
     work = Promise.reject(error);
   }
@@ -166,6 +193,9 @@ export function mountActivityView(root: HTMLElement, text: (key: ViewerTextKey, 
     }
     const showAmount = !notice && !!newest && (newest.total !== null || newest.done > 0);
     amount.hidden = !showAmount;
+    root.classList.toggle("has-amount", showAmount);
+    // Narrow toolbars hide the name next to an amount; it stays on hover.
+    amount.title = showAmount ? label.textContent ?? "" : "";
     amount.textContent = showAmount ? formatActivityAmount(newest.done, newest.total, newest.unit) : "";
     const others = notice ? [] : shown.slice(0, -1);
     more.hidden = others.length === 0;

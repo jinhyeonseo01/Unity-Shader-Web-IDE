@@ -7,6 +7,7 @@ import {
   mountActivityView,
   trackActivity,
   trackProgress,
+  type ActivityRelabel,
   type ActivityReport,
 } from "../../../src/scripts/shader-ide/viewer/activity";
 
@@ -92,9 +93,11 @@ async function main(): Promise<void> {
 
   // A progress task: shows after the delay with its amount and a filled bar.
   let report!: ActivityReport;
+  let relabel!: ActivityRelabel;
   let finish!: () => void;
-  const work = trackProgress({ key: "activity.analyze", params: { file: "Lit.shader" } }, "count", (r) => {
+  const work = trackProgress({ key: "activity.analyze", params: { file: "Lit.shader" } }, "count", (r, l) => {
     report = r;
+    relabel = l;
     return new Promise<void>((resolve) => (finish = resolve));
   });
   report(3, 125);
@@ -126,10 +129,26 @@ async function main(): Promise<void> {
   await sleep(10);
   assert(view.more.hidden, "badge hidden with one task");
 
+  // The next step: a new label, the amount starts over (unknown).
+  relabel({ key: "activity.index.unit" });
+  await sleep(10);
+  assert(view.label.textContent === "activity.index.unit", `relabel: ${view.label.textContent}`);
+  assert(view.amount.hidden && !view.bar.classes.has("is-determinate"), "relabel clears the amount");
+
   finish();
   await work;
   await sleep(10);
   assert(view.root.hidden, "hidden after the last task");
+
+  // A total that was an upper bound: the task ends at 100% for a moment.
+  const early = trackProgress({ key: "activity.index.source" }, "count", async (r) => {
+    r(2, 10);
+    await sleep(320);
+  });
+  await early;
+  assert(textOf(view.amount) === "10/10 · 100%" && !view.root.hidden, `ends at 100%: ${view.amount.textContent}`);
+  await sleep(200);
+  assert(view.root.hidden, "hidden after the 100% moment");
 
   // A count without a total shows the count only.
   const counting = trackProgress({ key: "activity.index.source" }, "count", async (r) => {

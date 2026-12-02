@@ -205,6 +205,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.index.unit": "Cargando los resultados del análisis…",
   "activity.index.source": "Cargando el archivo fuente…",
   "activity.analyze": "Analizando {file}…",
+  "activity.analyze.includes": "Cargando los include de {file}…",
   "activity.index.unavailable": "No se pudo cargar el índice de fuentes. No se pueden abrir archivos de paquetes.",
   "activity.action.retry": "Reintentar",
   "activity.workspace.saveFailed": "Tu trabajo no se pudo guardar en este navegador (almacenamiento lleno o bloqueado). Expórtalo como ZIP para conservarlo.",
