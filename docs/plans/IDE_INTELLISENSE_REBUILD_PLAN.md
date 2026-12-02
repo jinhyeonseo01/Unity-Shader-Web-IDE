@@ -1160,13 +1160,23 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
        - 확인: `tsc` 0 errors, `pnpm verify`(7개). 브라우저(빌드 미리보기): Lighting.hlsl 첫 42줄의 토큰 글자·색·기울임·굵기·투명도가 0.52·0.58 기준과 모두 같다(흐리게 처리 84개 토큰). 요청된 워커는 편집기 워커 하나, 경고 없음. Ctrl+=·Ctrl+-·Ctrl+0(좁은 화면 기본 65%) 동작
     3. [x] Monaco 진입점 줄이기: 하지 않는다 — ba2df04e(`getWorker` 경고만). 줄이려면 Monaco가 권장하지 않는 내부 경로를 직접 가져와야 하고, 5단계의 회귀가 바로 그 방식에서 생겼다. 쓰지 않는 언어 서비스 워커(ts.worker 7 MB 등)는 배포물에 남지만 요청되지 않는다. `getWorker`는 편집기 워커가 아닌 요청(`editorWorkerService` 밖의 label)에 콘솔 경고를 남기고 편집기 워커를 준다
     4. 쓰지 않는 의존성 검사(knip 등)를 verify에: 이번에 13개가 모르게 남아 있었다
-    5. [x] 예전 `book` 사이트 잔재 정리 — 이 커밋. `book/public`(지금의 publicDir), 옛 코드 페이지 301 리다이렉트, 홈 경로 정책은 그대로 둔다
+    5. [x] 예전 `book` 사이트 잔재 정리 — 43a79fe8. `book/public`(지금의 publicDir), 옛 코드 페이지 301 리다이렉트, 홈 경로 정책은 그대로 둔다
        - 깨진 링크: 모든 IDE 페이지의 SEO 보조 링크(`IdeLayout.astro` `seoSupportLinks`)에 "빠른 시작" → `/00-getting-started`(book 첫 장, 지금 404)가 있었다. 지웠다
        - 지운 모듈: `doc-routes-core.mjs`(가져다 쓰는 곳 없음), `doc-source-path.mjs`, `docs-locale-config.mjs`, `i18n-text.ts`(키 45개 중 39개가 book 문서 사이트 문구였고 남은 것은 사이트 이름뿐이라 `site-config.ts`로 옮김)
        - `seo-route-policy.mjs`: `book/` 문서 색인(`getDocsRouteIndex`, 늘 비어 있었다)과 `doc`·`imported` 경로 분기, `getDocsRouteEntries`, `isLocalizedContentAvailable`, 정책의 `relativePath` 필드. `check-seo-indexability.mjs`: `doc` 경로 구조화 데이터 검사와 `data-docs-main` noindex 수집(그 표식은 어디에도 없다)
        - `i18n.ts`는 `Locale`·`withLocalePrefix`만, `seo.ts`는 문서 페이지 SEO 메타(`buildDocsSeoMetadata`)를, `site-config.ts`는 쓰지 않는 홈 SEO 문구·GitHub 링크·기술 블로그 버튼·`QUICK_LINKS`(역시 `/00-getting-started`)를 뺐다. `path-utils.ts`는 `trimSlashes`만
        - `site.css`: 문서 사이드바 폭 변수, 홈 셸 글꼴(`.home-shell`·`.home-display`·`--font-home-*`), `.toc-link`, 사이드바 크기 조절 핸들 규칙. Google Fonts에서 그 규칙만 쓰던 IBM Plex Sans(KR)·Source Serif 4를 뺐다
     6. pnpm 고정: `package.json` `packageManager`로 pnpm 11을 고정해 `npx pnpm@11.7.0` 없이 설치한다
+  - 작업 저장·워크스페이스 검토(사용자 요청 2026-12-02, 코드 읽기만. 고치기 전 사용자 결정)
+    - 저장 구조: 모든 워크스페이스(파일 원문 포함)가 localStorage 키 하나(`shader-viewer-v2.virtual-workspace:<versionDir>`)의 JSON이다. 편집하면 160ms 뒤 그 JSON 전체를 다시 쓰고(`editor-document-controller.ts` `sendDocumentUpdate`), 파일 원문을 탭별 sessionStorage에도 따로 쓴다. 가상 파일을 열 때는 sessionStorage 사본이 워크스페이스보다 먼저다
+    - W1(높음, 작업 유실) 공유 링크(`?svws=`)를 열면 확인 없이 **지금 활성 워크스페이스를 비우고** 공유 내용으로 덮어쓴 뒤 저장한다(`share-link.ts` `applyWorkspaceSharePayload`의 `resetVirtualWorkspaceState`, `startup-flow.ts`). 고침: 공유 내용은 새 워크스페이스로 연다(`createNamedVirtualWorkspace`). 서드파티 페이지의 임베드는 브라우저가 저장소를 분리하므로 사용자 본인 워크스페이스에는 닿지 않는다
+    - W2(높음) 남은 편집 유실: 디바운스(160ms) 중인 편집을 워크스페이스 전환·새로 만들기가 반영하지 않고 버린다(`dropRuntimeFile`이 타이머를 지움). `pagehide`·`beforeunload`는 탭·커서만 저장하고 편집은 반영하지 않는다. ZIP 내보내기도 워크스페이스 상태를 읽어 마지막 160ms가 빠질 수 있다. 고침: 남은 편집을 동기로 반영하는 함수 하나(`model.getValue()`는 동기)를 전환·생성·내보내기·`pagehide` 앞에서 부른다
+    - W3(높음) 저장 실패를 알리지 않는다: `safeLocalStorageSet`이 용량 초과(브라우저마다 약 5 MB)를 삼킨다. 사용자는 저장된 줄 알고 계속 편집한다. 고침: 실패를 돌려주고 상태 표시줄에 경고하며 ZIP 내보내기를 권한다
+    - W4(중간) 여러 탭: 탭마다 모든 워크스페이스를 메모리에 들고 통째로 쓴다. `storage` 이벤트를 듣지 않아, 오래 열린 탭이 저장하면 다른 탭에서 만든 워크스페이스·편집을 지운다. 고침: `storage` 이벤트로 다른 워크스페이스를 다시 읽고, 활성 워크스페이스만 쓴다(워크스페이스별 키)
+    - W5(중간) 저장된 JSON을 읽지 못하면 빈 상태로 시작하고, 첫 저장이 원래 데이터를 덮어쓴다(`createInitialVirtualWorkspaceState`의 `catch`). 고침: 읽지 못한 원문을 백업 키에 옮긴 뒤 시작한다
+    - W6(낮음, 구조) 편집마다 모든 워크스페이스의 원문을 직렬화하고, 원문을 sessionStorage에도 둔다(진실의 원천이 둘). W2가 고쳐지면 가상 파일의 sessionStorage 사본은 필요 없다. 장기적으로는 IndexedDB(워크스페이스·파일 단위 저장, 용량 여유)
+    - W7(낮음) ZIP 내보내기가 `a.click()` 직후 `URL.revokeObjectURL`을 불러, 일부 브라우저에서 다운로드가 끊길 수 있다. 다음 틱에 해제한다
+    - 권하는 순서: W1 → W2 → W3 → W5 → W4 → W6·W7
 
 #### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
 - 결정(사용자, 2026-12-01)
