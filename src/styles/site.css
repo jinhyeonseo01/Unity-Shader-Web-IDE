@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap");
 @import "tailwindcss";
 @import "./shader-viewer-shared.css";
-@import "./shader-viewer-v2.css";
+@import "./shader-ide.css";
 @import "./reference-graph.css";
 
 @theme {

@@ -559,7 +559,7 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
   if (!htmlSource.includes("data-ide-seo-shell")) {
     errors.push(`missing IDE SEO shell marker: ${pathname}`);
   }
-  if (!htmlSource.includes("data-shader-viewer-v2-root")) {
+  if (!htmlSource.includes("data-shader-ide-root")) {
     errors.push(`missing IDE app root marker: ${pathname}`);
   }
   if (!hasJsonLdType(htmlSource, "BreadcrumbList")) {
@@ -657,7 +657,7 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
     }
   }
 
-  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-viewer-v2-root");
+  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-ide-root");
   const initialFileId = decodeFileIdAttribute(appRootAttrs.get("data-file-id") || "");
   const preserveSourceRoutePath = appRootAttrs.get("data-preserve-source-route-path") || "";
   if (preserveSourceRoutePath !== pathname) {
@@ -721,7 +721,7 @@ function checkIdeSymbolSeoShell(pathname, htmlSource, errors) {
     }
   }
 
-  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-viewer-v2-root");
+  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-ide-root");
   if (!/data-initial-auto-open=["']true["']/i.test(htmlSource)) {
     errors.push(`IDE symbol route must auto-open its definition file: ${pathname}`);
   }

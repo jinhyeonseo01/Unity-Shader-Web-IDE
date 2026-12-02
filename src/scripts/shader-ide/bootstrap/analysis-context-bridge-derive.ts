@@ -1,5 +1,5 @@
 import { HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS } from "../highlight-macro-controls";
-import type { ViewerV2AnalysisContextOverlay, ViewerV2BlockMapEntry } from "../types";
+import type { ViewerAnalysisContextOverlay, ViewerBlockMapEntry } from "../types";
 import { normalizeIncludeLiteral } from "../viewer/include-graph-utils";
 import type { AnalysisBridgeIncludeChain } from "../shared/analysis-bridge-host-context";
 import type { BlockBridgeCandidate } from "./analysis-context-bridge-candidates";
@@ -149,7 +149,7 @@ export function buildCollapsedCommonBridgeIncludeChains(
     .filter((chain) => chain.edges.length > 0);
 }
 
-export function buildBridgeProgramLabel(block: ViewerV2BlockMapEntry): string {
+export function buildBridgeProgramLabel(block: ViewerBlockMapEntry): string {
   return `${block.startKeyword} ${block.hostStartLine}-${block.hostEndLine}`;
 }
 
@@ -161,7 +161,7 @@ export function normalizeAnalysisBridgeMacroNames(values: Iterable<string>): str
   )].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
 }
 
-function extractBlockSourceLines(source: string, block: ViewerV2BlockMapEntry): string[] {
+function extractBlockSourceLines(source: string, block: ViewerBlockMapEntry): string[] {
   const lines = String(source || "").replace(/\r\n/g, "\n").split("\n");
   return lines.slice(Math.max(0, block.contentStartLine - 1), Math.max(block.contentStartLine - 1, block.contentEndLine));
 }
@@ -172,7 +172,7 @@ export type AnalysisBridgeBlockMacroBuckets = {
   helperDerivedMacros: string[];
 };
 
-export function extractBlockMacroBuckets(source: string, block: ViewerV2BlockMapEntry): AnalysisBridgeBlockMacroBuckets {
+export function extractBlockMacroBuckets(source: string, block: ViewerBlockMapEntry): AnalysisBridgeBlockMacroBuckets {
   const definedMacros = new Set<string>();
   const variantKeywordMacros = new Set<string>();
   const helperDerivedMacros = new Set<string>();
@@ -212,7 +212,7 @@ export function extractBlockMacroBuckets(source: string, block: ViewerV2BlockMap
   };
 }
 
-export function extractBlockMacros(source: string, block: ViewerV2BlockMapEntry): string[] {
+export function extractBlockMacros(source: string, block: ViewerBlockMapEntry): string[] {
   const macroBuckets = extractBlockMacroBuckets(source, block);
   return normalizeAnalysisBridgeMacroNames([
     ...macroBuckets.definedMacros,
@@ -220,7 +220,7 @@ export function extractBlockMacros(source: string, block: ViewerV2BlockMapEntry)
   ]);
 }
 
-export function buildAnalysisBridgeOverlaySignature(overlay: ViewerV2AnalysisContextOverlay | null): string {
+export function buildAnalysisBridgeOverlaySignature(overlay: ViewerAnalysisContextOverlay | null): string {
   if (!overlay) {
     return "none";
   }

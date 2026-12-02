@@ -1,4 +1,4 @@
-import type { ViewerV2FilePayload } from "../types";
+import type { ViewerFilePayload } from "../types";
 import type { ViewerContextActionId } from "../viewer/context-menu";
 import {
   getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
@@ -57,7 +57,7 @@ type TextFn = (
 ) => string;
 
 type OpenFileFn = (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
-type LoadFilePayloadFn = (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
+type LoadFilePayloadFn = (state: RuntimeState, fileId: string) => Promise<ViewerFilePayload>;
 type PersistSessionFn = (
   pageId?: RuntimeState["workbenchState"]["activePageId"],
   options?: { resume?: boolean },
@@ -628,7 +628,7 @@ export function createWorkspaceRuntimeController(
       state.layout.filesZipInputEl.value = "";
       if (!file) return;
       void transfer.importWorkspaceZip(file).catch((error) => {
-        console.warn("[shader-viewer-v2] workspace zip import failed", error);
+        console.warn("[shader-ide] workspace zip import failed", error);
         const message = error instanceof Error ? error.message : String(error);
         deps.setStatus(state, deps.text(state, "status.workspace.import.failed", { message }));
       });
@@ -652,7 +652,7 @@ export function createWorkspaceRuntimeController(
 
     state.layout.filesPanelEl.addEventListener("keydown", (event) => {
       if (!deps.isEditWorkspacePageActive()) return;
-      if (!state.layout.filesListEl.classList.contains("shader-viewer-v2-list--workspace-tree")) return;
+      if (!state.layout.filesListEl.classList.contains("shader-ide-list--workspace-tree")) return;
       const targetEl = event.target as HTMLElement | null;
       const isTextInput = !!targetEl
         && (targetEl.tagName === "INPUT" || targetEl.tagName === "TEXTAREA" || targetEl.isContentEditable);

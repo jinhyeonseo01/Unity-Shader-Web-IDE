@@ -4,12 +4,12 @@
 // while a query is typed, the active file revealed, and keyboard navigation.
 // Expanded folders and filters are kept for the browser session.
 
-import type { ViewerV2FileEntry } from "../types";
+import type { ViewerFileEntry } from "../types";
 import { PACKAGE_SCOPE_ORDER } from "../../../lib/package-order.mjs";
 import { buildTreeItemContent, createTreeTwistyGlyph, fileGlyphKind } from "./virtual-workspace-panel";
 
 export type RenderFilesPanelOptions = {
-  files: ViewerV2FileEntry[];
+  files: ViewerFileEntry[];
   query: string;
   activeFileId: string | null;
   listEl: HTMLElement;
@@ -71,9 +71,9 @@ function passesFilters(fileId: string): boolean {
     && (filters.types.length === 0 || filters.types.includes(typeOf(fileId)));
 }
 
-type Folder = { path: string; name: string; folders: Map<string, Folder>; files: ViewerV2FileEntry[] };
+type Folder = { path: string; name: string; folders: Map<string, Folder>; files: ViewerFileEntry[] };
 
-function buildTree(files: ViewerV2FileEntry[]): Folder[] {
+function buildTree(files: ViewerFileEntry[]): Folder[] {
   const roots = new Map<string, Folder>();
   for (const file of files) {
     const parts = file.fileId.split("/");
@@ -96,7 +96,7 @@ function buildTree(files: ViewerV2FileEntry[]): Folder[] {
 }
 
 // Higher is better: name equals, name starts with, name contains, path contains.
-function matchScore(file: ViewerV2FileEntry, query: string): number {
+function matchScore(file: ViewerFileEntry, query: string): number {
   const name = baseName(file.fileId).toLowerCase();
   if (name === query || name.replace(/\.[a-z]+$/, "") === query) return 4;
   if (name.startsWith(query)) return 3;
@@ -117,28 +117,28 @@ function highlighted(text: string, query: string): DocumentFragment {
   return fragment;
 }
 
-function fileRow(file: ViewerV2FileEntry, depth: number, options: RenderFilesPanelOptions, query: string, showPath: boolean): HTMLElement {
+function fileRow(file: ViewerFileEntry, depth: number, options: RenderFilesPanelOptions, query: string, showPath: boolean): HTMLElement {
   const wrap = document.createElement("div");
-  wrap.className = "shader-viewer-v2-tree-row shader-viewer-v2-tree-row--file";
-  wrap.style.setProperty("--svv2-tree-depth", String(depth));
+  wrap.className = "shader-ide-tree-row shader-ide-tree-row--file";
+  wrap.style.setProperty("--ide-tree-depth", String(depth));
   const spacer = document.createElement("span");
-  spacer.className = "shader-viewer-v2-tree-twisty shader-viewer-v2-tree-twisty--spacer";
+  spacer.className = "shader-ide-tree-twisty shader-ide-tree-twisty--spacer";
   wrap.appendChild(spacer);
 
   const button = document.createElement("button");
   button.type = "button";
   const active = file.fileId === options.activeFileId;
-  button.className = `shader-viewer-v2-item shader-viewer-v2-tree-item shader-viewer-v2-tree-file${active ? " is-active" : ""}`;
+  button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-file${active ? " is-active" : ""}`;
   button.dataset.fileId = file.fileId;
   button.setAttribute("role", "treeitem");
   if (active) button.setAttribute("aria-current", "true");
   button.title = file.fileId;
   const content = buildTreeItemContent(baseName(file.fileId), fileGlyphKind(file.fileId), "");
-  const label = content.querySelector(".shader-viewer-v2-tree-label");
+  const label = content.querySelector(".shader-ide-tree-label");
   if (label) label.replaceChildren(highlighted(baseName(file.fileId), query));
   if (showPath) {
     const path = document.createElement("span");
-    path.className = "shader-viewer-v2-files-result-path";
+    path.className = "shader-ide-files-result-path";
     path.textContent = parentOf(file.fileId);
     content.appendChild(path);
   }
@@ -156,10 +156,10 @@ function fileRow(file: ViewerV2FileEntry, depth: number, options: RenderFilesPan
 
 function folderRow(folder: Folder, depth: number, isOpen: boolean, fileCount: number): HTMLElement {
   const wrap = document.createElement("div");
-  wrap.className = "shader-viewer-v2-tree-row shader-viewer-v2-tree-row--folder";
-  wrap.style.setProperty("--svv2-tree-depth", String(depth));
+  wrap.className = "shader-ide-tree-row shader-ide-tree-row--folder";
+  wrap.style.setProperty("--ide-tree-depth", String(depth));
   const twisty = document.createElement("span");
-  twisty.className = "shader-viewer-v2-tree-twisty";
+  twisty.className = "shader-ide-tree-twisty";
   twisty.setAttribute("aria-hidden", "true");
   twisty.appendChild(createTreeTwistyGlyph(isOpen ? "down" : "right"));
   // The arrow sits outside the folder button, so it needs its own click.
@@ -168,7 +168,7 @@ function folderRow(folder: Folder, depth: number, isOpen: boolean, fileCount: nu
 
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "shader-viewer-v2-item shader-viewer-v2-tree-item shader-viewer-v2-tree-folder";
+  button.className = "shader-ide-item shader-ide-tree-item shader-ide-tree-folder";
   button.dataset.folderPath = folder.path;
   button.setAttribute("role", "treeitem");
   button.setAttribute("aria-expanded", isOpen ? "true" : "false");
@@ -216,8 +216,8 @@ function renderFilters(options: RenderFilesPanelOptions): void {
   if (!el) return;
   const activeCount = filters.scopes.length + filters.types.length;
   if (toggle) {
-    if (!toggle.dataset.svv2Bound) {
-      toggle.dataset.svv2Bound = "1";
+    if (!toggle.dataset.ideBound) {
+      toggle.dataset.ideBound = "1";
       toggle.addEventListener("click", () => {
         filtersOpen = !filtersOpen;
         writeSession(FILTERS_OPEN_KEY, filtersOpen);
@@ -227,7 +227,7 @@ function renderFilters(options: RenderFilesPanelOptions): void {
     toggle.setAttribute("aria-expanded", filtersOpen ? "true" : "false");
     toggle.classList.toggle("is-open", filtersOpen);
     toggle.classList.toggle("is-active", activeCount > 0);
-    const badge = toggle.querySelector<HTMLElement>("[data-svv2-files-filter-badge]");
+    const badge = toggle.querySelector<HTMLElement>("[data-ide-files-filter-badge]");
     if (badge) {
       badge.hidden = activeCount === 0;
       badge.textContent = String(activeCount);
@@ -239,19 +239,19 @@ function renderFilters(options: RenderFilesPanelOptions): void {
 
   const group = (label: string, values: string[], selected: string[], text: (v: string) => string, key: "scopes" | "types") => {
     const section = document.createElement("div");
-    section.className = "shader-viewer-v2-files-filter-section";
+    section.className = "shader-ide-files-filter-section";
     const heading = document.createElement("span");
-    heading.className = "shader-viewer-v2-files-filter-heading";
+    heading.className = "shader-ide-files-filter-heading";
     heading.textContent = label;
     const row = document.createElement("div");
-    row.className = "shader-viewer-v2-files-filter-group";
+    row.className = "shader-ide-files-filter-group";
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", label);
     section.append(heading, row);
     for (const value of values) {
       const chip = document.createElement("button");
       chip.type = "button";
-      chip.className = `shader-viewer-v2-files-chip${selected.includes(value) ? " is-on" : ""}`;
+      chip.className = `shader-ide-files-chip${selected.includes(value) ? " is-on" : ""}`;
       chip.setAttribute("aria-pressed", selected.includes(value) ? "true" : "false");
       chip.textContent = text(value);
       chip.addEventListener("click", () => {
@@ -273,7 +273,7 @@ function renderFilters(options: RenderFilesPanelOptions): void {
   if (activeCount > 0) {
     const reset = document.createElement("button");
     reset.type = "button";
-    reset.className = "shader-viewer-v2-files-filter-reset";
+    reset.className = "shader-ide-files-filter-reset";
     reset.textContent = options.filterLabels.reset;
     reset.addEventListener("click", () => {
       filters.scopes.length = 0;
@@ -306,7 +306,7 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
   if (options.quickStart && !query) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `shader-viewer-v2-item shader-viewer-v2-tree-item shader-viewer-v2-item--quickstart${options.quickStart.active ? " is-active" : ""}`;
+    button.className = `shader-ide-item shader-ide-tree-item shader-ide-item--quickstart${options.quickStart.active ? " is-active" : ""}`;
     button.textContent = options.quickStart.label;
     button.title = options.quickStart.label;
     button.addEventListener("click", () => options.quickStart?.onSelect());
@@ -321,7 +321,7 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
       .sort((a, b) => b.score - a.score || a.order - b.order);
     shown = ranked.length;
     const count = document.createElement("p");
-    count.className = "shader-viewer-v2-files-result-count";
+    count.className = "shader-ide-files-result-count";
     count.textContent = options.resultCountText(ranked.length);
     options.listEl.appendChild(count);
     for (const { file } of ranked) options.listEl.appendChild(fileRow(file, 0, options, query, true));
@@ -331,7 +331,7 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
   options.emptyEl.hidden = shown > 0;
 
   if (reveal) {
-    const active = options.listEl.querySelector<HTMLElement>(".shader-viewer-v2-tree-file.is-active");
+    const active = options.listEl.querySelector<HTMLElement>(".shader-ide-tree-file.is-active");
     active?.scrollIntoView({ block: "nearest" });
   }
 }
@@ -340,11 +340,11 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
 // Enter/Space activate (native button). "/" anywhere outside a text field
 // focuses the search box.
 function bindKeyboard(listEl: HTMLElement): void {
-  if (listEl.dataset.svv2KeysBound) return;
-  listEl.dataset.svv2KeysBound = "1";
+  if (listEl.dataset.ideKeysBound) return;
+  listEl.dataset.ideKeysBound = "1";
   listEl.addEventListener("keydown", (event) => {
     if (!lastOptions || lastOptions.listEl !== listEl) return;
-    const rows = [...listEl.querySelectorAll<HTMLButtonElement>("button.shader-viewer-v2-tree-item")];
+    const rows = [...listEl.querySelectorAll<HTMLButtonElement>("button.shader-ide-tree-item")];
     const current = document.activeElement instanceof HTMLButtonElement ? rows.indexOf(document.activeElement) : -1;
     if (current < 0) return;
     const row = rows[current];

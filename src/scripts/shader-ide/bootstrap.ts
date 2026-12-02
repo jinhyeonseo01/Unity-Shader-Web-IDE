@@ -5,18 +5,18 @@ import { profileKeywordTokens } from "./bootstrap/rendering-environment-state";
 import { bindFilesSearchShortcut } from "./ui/files-panel";
 import { bindIndexKeyboard } from "./ui/symbol-index-page";
 import { mountPanelResizers } from "./ui/panel-resize";
-import type { ViewerV2Manifest } from "./types";
+import type { ViewerManifest } from "./types";
 import { loadUnityLanguageCatalog } from "./language/catalog";
-import { registerShaderV2Languages } from "./language/monaco-languages";
+import { registerShaderLanguages } from "./language/monaco-languages";
 import {
   buildFileStatusMessage,
 } from "./viewer/loading-status";
-import { getViewerV2Text } from "./i18n";
-import type { ViewerV2TextParams } from "./i18n-types";
+import { getViewerText } from "./i18n";
+import type { ViewerTextParams } from "./i18n-types";
 import {
-  resolveViewerV2WorkbenchPageMode,
+  resolveViewerWorkbenchPageMode,
 } from "./state/workbench-state";
-import { mountViewerV2Layout } from "./ui/layout";
+import { mountViewerLayout } from "./ui/layout";
 import { SIDE_PANEL_ICONS } from "./ui/layout-icons";
 import { NARROW_LAYOUT_QUERY } from "./ui/narrow-layout";
 import {
@@ -112,7 +112,7 @@ function renderBootstrapError(root: HTMLElement, reason: string): void {
   traceRuntimeError("bootstrap", "render-error", reason);
   root.innerHTML = `
     <main class="shader-viewer-ide-error-wrap">
-      <p class="shader-viewer-error">Shader Viewer V2 bootstrap failed: ${escapeHtml(reason)}</p>
+      <p class="shader-viewer-error">Shader IDE bootstrap failed: ${escapeHtml(reason)}</p>
     </main>
   `;
 }
@@ -145,7 +145,7 @@ function text(
   key: string,
   params?: Record<string, unknown>,
 ): string {
-  const normalizedParams: ViewerV2TextParams | undefined = params
+  const normalizedParams: ViewerTextParams | undefined = params
     ? Object.fromEntries(
         Object.entries(params)
           .filter(([, value]) => value !== undefined && value !== null)
@@ -153,11 +153,11 @@ function text(
             token,
             typeof value === "number" || typeof value === "string" ? value : String(value),
           ]),
-      ) as ViewerV2TextParams
+      ) as ViewerTextParams
     : undefined;
-  return getViewerV2Text(
+  return getViewerText(
     state.locale,
-    key as Parameters<typeof getViewerV2Text>[1],
+    key as Parameters<typeof getViewerText>[1],
     normalizedParams,
   );
 }
@@ -166,7 +166,7 @@ function normalizeIncludeLiteral(value: string): string {
   return String(value || "").trim().replace(/\\/g, "/");
 }
 
-function composeIncludeGraph(state: RuntimeState): ViewerV2Manifest["includeGraph"] {
+function composeIncludeGraph(state: RuntimeState): ViewerManifest["includeGraph"] {
   const merged = [...state.baseIncludeGraph];
   for (const edges of state.virtualIncludeEdgesBySource.values()) {
     merged.push(...edges);
@@ -175,7 +175,7 @@ function composeIncludeGraph(state: RuntimeState): ViewerV2Manifest["includeGrap
 }
 
 function buildIncludeTargetsMap(
-  includeGraph: ViewerV2Manifest["includeGraph"],
+  includeGraph: ViewerManifest["includeGraph"],
 ): Map<string, Set<string>> {
   const map = new Map<string, Set<string>>();
   for (const edge of includeGraph) {
@@ -292,8 +292,8 @@ function collectVirtualIncludeEdgesFromSource(
   state: RuntimeState,
   sourceFileId: string,
   source: string,
-): ViewerV2Manifest["includeGraph"] {
-  const out: ViewerV2Manifest["includeGraph"] = [];
+): ViewerManifest["includeGraph"] {
+  const out: ViewerManifest["includeGraph"] = [];
   const lines = String(source || "").replace(/\r\n/g, "\n").split("\n");
   for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
     const line = lines[lineNo - 1] || "";
@@ -381,7 +381,7 @@ function applyEditorModeState(state: RuntimeState, announce = false): void {
   const wantsEditMode = canToggleMode && state.uiState.isEditable;
   const editable = wantsEditMode;
   const diagnosticsEnabled = isEditWorkspacePage && state.uiState.isEditable;
-  const isDocsMode = resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId).isDocsSurface;
+  const isDocsMode = resolveViewerWorkbenchPageMode(state.workbenchState.activePageId).isDocsSurface;
   const tabSize = isEditWorkspacePage ? WORKSPACE_EDITOR_TAB_SIZE : CODE_VIEWER_TAB_SIZE;
   state.editor.updateOptions({
     readOnly: !editable,
@@ -458,7 +458,7 @@ function registerSidePanelViews(state: RuntimeState): void {
     label: () => text(state, "layout.outline.title"),
     element: layout.outlinePanelEl,
     // The graph page has no outline.
-    isAvailable: () => layout.shellEl.dataset.svv2PageMode !== "graph",
+    isAvailable: () => layout.shellEl.dataset.idePageMode !== "graph",
   });
   // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
   sideViews.onChange(() => {
@@ -468,7 +468,7 @@ function registerSidePanelViews(state: RuntimeState): void {
 
 // The viewer's file list and include graph, from Index v5. `versionDir` is the
 // browser storage namespace (the page's data-viewer-version).
-async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
+async function loadManifest(versionDir: string): Promise<ViewerManifest> {
   const [files, includeGraph] = await Promise.all([indexFileEntries(), indexIncludeGraph()]);
   if (!files) throw new Error("Index v5 is not available (/generated/v5/current.json)");
   const known = new Set(files.map((file) => file.fileId));
@@ -476,7 +476,7 @@ async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
     schemaVersion: "4.0",
     generatedAt: "",
     versionDir,
-    kind: "shader-viewer-index-v2",
+    kind: "shader-ide-index",
     files: files
       .map((file) => ({
         fileId: file.fileId,
@@ -492,7 +492,7 @@ async function loadManifest(versionDir: string): Promise<ViewerV2Manifest> {
       .sort((a, b) => a.fileId.localeCompare(b.fileId)),
     includeGraph: (includeGraph ?? []).filter((edge) => known.has(edge.sourceFileId ?? "") && known.has(edge.target)),
     languageCatalogPath: "",
-    domainIndexPaths: {} as ViewerV2Manifest["domainIndexPaths"],
+    domainIndexPaths: {} as ViewerManifest["domainIndexPaths"],
     typeTablePaths: [],
     bindingTablePaths: [],
     initialFileId: files.find((file) => !file.fileId.startsWith("<BUILTIN>/"))?.fileId ?? null,
@@ -508,7 +508,7 @@ function resolveInitialFileId(state: RuntimeState, preferredFileId: string | nul
   }
   const first = state.manifest.files[0]?.fileId;
   if (!first) {
-    throw new Error("No files found in viewer-v2 manifest");
+    throw new Error("No files found in the index manifest");
   }
   return first;
 }
@@ -537,11 +537,11 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "mount-start");
   const versionDir = root.dataset.viewerVersion;
   if (!versionDir) {
-    throw new Error("Missing data-viewer-version for viewer-v2 root.");
+    throw new Error("Missing data-viewer-version on the IDE root.");
   }
   const routing = await resolveBootstrapRouting(root);
-  const embedSurface = parseEmbedSurfaceDataset(root.dataset.svv2EmbedSurface);
-  const embedMode = parseEmbedModeDataset(root.dataset.svv2EmbedMode);
+  const embedSurface = parseEmbedSurfaceDataset(root.dataset.ideEmbedSurface);
+  const embedMode = parseEmbedModeDataset(root.dataset.ideEmbedMode);
   traceRuntime("bootstrap", "routing-resolved", {
     locale: routing.locale,
     routePageId: routing.routePageId,
@@ -552,8 +552,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     embedMode,
     embedLineRange: routing.deepLink.embedLineRange,
   });
-  root.setAttribute("data-svv2-locale", routing.locale);
-  root.setAttribute("data-svv2-version-dir", versionDir);
+  root.setAttribute("data-ide-locale", routing.locale);
+  root.setAttribute("data-ide-version-dir", versionDir);
   const settings = resolveBootstrapSettings(root);
   traceRuntime("bootstrap", "settings-resolved", {
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
@@ -577,10 +577,10 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     quickStartGroupCount: quickStartGroups.length,
   });
 
-  registerShaderV2Languages(monaco, catalog, {
+  registerShaderLanguages(monaco, catalog, {
     dimInactiveSemanticTokens: settings.inactiveSemanticDimmingEnabled,
   });
-  const layout = mountViewerV2Layout(root, routing.locale);
+  const layout = mountViewerLayout(root, routing.locale);
   const mobilePanelLayoutMedia = window.matchMedia(NARROW_LAYOUT_QUERY);
   // Narrow screens: no minimap, the code gets the width (2026-11-27).
   const minimapEnabledForViewport = () => embedSurface !== "code" && !mobilePanelLayoutMedia.matches;
@@ -593,7 +593,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const { dialogApi } = createWorkspaceDialogController(layout);
   const editor = monaco.editor.create(layout.editorEl, {
     language: "hlsl",
-    theme: "shader-v2-dark",
+    theme: "shader-ide-dark",
     minimap: { enabled: minimapEnabledForViewport() },
     fontFamily: "IBM Plex Mono, Consolas, monospace",
     fontSize: editorFontSizeFromZoomPercent(settings.initialZoomPercent),
@@ -700,7 +700,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     flushPendingDocumentUpdate: (_state, fileId) => requireMountedEditorDocumentController().flushPendingDocumentUpdate(fileId),
     loadFilePayload: (_state, fileId) => documentSourceController.loadFilePayload(fileId),
     refreshSemanticTokensForActiveModel: () => requireMountedEditorDocumentController().refreshSemanticTokensForActiveModel(),
-    registerShaderV2Languages,
+    registerShaderLanguages,
     triggerFileDownload,
     requestProjectSymbolHydration: () => projectSymbolHydrationController
       ? projectSymbolHydrationController.requestProjectSymbolHydration()
@@ -846,7 +846,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
 }
 
-export async function mountShaderCodeViewersV2(roots: HTMLElement[]): Promise<void> {
+export async function mountShaderIde(roots: HTMLElement[]): Promise<void> {
   for (const root of roots) {
     // Keep each viewer isolated so one failing root doesn't block others.
     try {
@@ -856,7 +856,7 @@ export async function mountShaderCodeViewersV2(roots: HTMLElement[]): Promise<vo
       const reason = error instanceof Error ? error.message : String(error);
       traceRuntimeError("bootstrap", "mount-failed", error);
       renderBootstrapError(root, reason);
-      console.error("[shader-viewer-v2]", error);
+      console.error("[shader-ide]", error);
     }
   }
 }

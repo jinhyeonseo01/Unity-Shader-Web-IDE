@@ -11,7 +11,7 @@ import {
   type IdeEmbedMode,
   type IdeEmbedSurface,
 } from "../../../lib/ide-page-config";
-import { parseViewerV2WorkbenchPageId, type ViewerV2WorkbenchPageId } from "../state/workbench-state";
+import { parseViewerWorkbenchPageId, type ViewerWorkbenchPageId } from "../state/workbench-state";
 import { resolveConfiguredSiteOrigin as resolveConfiguredSiteOriginCore } from "../../shared/url/site-origin";
 import {
   createVirtualFile,
@@ -49,7 +49,7 @@ export type WorkspaceSharePayloadV1 = {
 };
 
 export type ParsedDeepLinkState = {
-  pageId: ViewerV2WorkbenchPageId | null;
+  pageId: ViewerWorkbenchPageId | null;
   fileId: string | null;
   line: number | null;
   col: number | null;
@@ -181,7 +181,7 @@ export function decodeWorkspaceSharePayload(encoded: string): WorkspaceSharePayl
 export function parseDeepLinkStateFromUrl(url: URL = new URL(window.location.href)): ParsedDeepLinkState {
   const workspaceEncoded = url.searchParams.get(SHARE_WORKSPACE_QUERY_PARAM) || "";
   return {
-    pageId: parseViewerV2WorkbenchPageId(url.searchParams.get(SHARE_PAGE_QUERY_PARAM)),
+    pageId: parseViewerWorkbenchPageId(url.searchParams.get(SHARE_PAGE_QUERY_PARAM)),
     fileId: (url.searchParams.get("file") || "").trim() || null,
     line: parsePositiveInt(url.searchParams.get("line")),
     col: parsePositiveInt(url.searchParams.get("col")),

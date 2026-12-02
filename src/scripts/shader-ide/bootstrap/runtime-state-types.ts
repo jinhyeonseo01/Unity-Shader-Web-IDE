@@ -1,32 +1,32 @@
 import type {
-  ViewerV2AnalysisContextOverlay,
-  ViewerV2FilePayload,
-  ViewerV2Manifest,
+  ViewerAnalysisContextOverlay,
+  ViewerFilePayload,
+  ViewerManifest,
 } from "../types";
 import type { FileView } from "../../../analysis-core/services/file-view";
 import type { KeywordContextGroup } from "./index-v5-bridge";
 import type { SideViewController } from "../ui/side-views";
 import type { SemanticToken } from "../../../analysis-core/services/semantic-tokens";
 import type { UnityLanguageCatalog } from "../language/catalog";
-import type { ViewerV2Locale } from "../i18n";
+import type { ViewerLocale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
 import type { RenderingEnvironmentState } from "./rendering-environment-state";
 import { createDocumentState } from "../state/document-state";
 import { createInitialUiState } from "../state/ui-state";
 import {
   createInitialWorkbenchState,
-  type ViewerV2WorkbenchPageId,
+  type ViewerWorkbenchPageId,
 } from "../state/workbench-state";
-import type { ViewerV2TabCursor } from "../state/session-storage";
+import type { ViewerTabCursor } from "../state/session-storage";
 import {
   type VirtualWorkspaceState,
 } from "../state/virtual-workspace-state";
 import type { VirtualWorkspaceEntryKey } from "../state/workspace-selection-state";
 import type { SymbolIndexQueryCache } from "../index/symbol-index-query";
-import { mountViewerV2Layout } from "../ui/layout";
-import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
+import { mountViewerLayout } from "../ui/layout";
+import type { ViewerIndexSymbolEntry } from "../ui/symbol-index-page";
 import type { ViewerHelpCatalog, ViewerHelpDoc } from "../docs/help-doc-types";
-import type { ViewerV2DocsTocEntry } from "../docs/toc";
+import type { ViewerDocsTocEntry } from "../docs/toc";
 import type { WorkspaceClipboard } from "../workspace/context-menu";
 import type {
   AnalysisBridgeHostProgramResolution,
@@ -51,22 +51,22 @@ export type RuntimeModelState = {
   versionByFileId: Map<string, number>;
 };
 
-export type ViewerV2NavigationEntry = {
+export type ViewerNavigationEntry = {
   fileId: string;
   line: number;
   col: number;
 };
 
-export type ViewerV2LocaleRouteMap = Record<
-  ViewerV2Locale,
-  Record<ViewerV2WorkbenchPageId, string>
+export type ViewerLocaleRouteMap = Record<
+  ViewerLocale,
+  Record<ViewerWorkbenchPageId, string>
 >;
 
 export type ProjectSnapshotId = string;
 export type SemanticEnvironmentFlavor = "provisional" | "stable";
-export type ViewerV2EmbedSurface = "none" | "code";
-export type ViewerV2EmbedMode = "readonly" | "editable";
-export type ViewerV2EmbedLineRange = {
+export type ViewerEmbedSurface = "none" | "code";
+export type ViewerEmbedMode = "readonly" | "editable";
+export type ViewerEmbedLineRange = {
   startLine: number;
   endLine: number;
 };
@@ -115,7 +115,7 @@ export type AnalysisBridgeResolvedState = {
   hostProgramOptions: AnalysisBridgeProgramOption[];
   hostProgramResolution: AnalysisBridgeHostProgramResolution;
   strictReady: boolean;
-  overlay: ViewerV2AnalysisContextOverlay | null;
+  overlay: ViewerAnalysisContextOverlay | null;
   overlaySignature: string;
   derivedReachableFileIds: string[];
   derivedMacroNames: string[];
@@ -133,31 +133,31 @@ export type RuntimeState = {
   root: HTMLElement;
   monaco: MonacoLike;
   editor: any;
-  locale: ViewerV2Locale;
-  embedSurface: ViewerV2EmbedSurface;
-  embedMode: ViewerV2EmbedMode;
-  embedLineRange: ViewerV2EmbedLineRange | null;
-  localeRoutes: ViewerV2LocaleRouteMap;
-  workbenchPageRoutes: Record<ViewerV2WorkbenchPageId, string>;
+  locale: ViewerLocale;
+  embedSurface: ViewerEmbedSurface;
+  embedMode: ViewerEmbedMode;
+  embedLineRange: ViewerEmbedLineRange | null;
+  localeRoutes: ViewerLocaleRouteMap;
+  workbenchPageRoutes: Record<ViewerWorkbenchPageId, string>;
   helpCatalog: ViewerHelpCatalog;
   helpDocsById: Map<string, ViewerHelpDoc>;
   activeHelpDocId: string | null;
-  manifest: ViewerV2Manifest;
+  manifest: ViewerManifest;
   catalog: UnityLanguageCatalog;
-  layout: ReturnType<typeof mountViewerV2Layout>;
+  layout: ReturnType<typeof mountViewerLayout>;
   sideViews: SideViewController;
   documentState: ReturnType<typeof createDocumentState>;
   uiState: ReturnType<typeof createInitialUiState>;
   workbenchState: ReturnType<typeof createInitialWorkbenchState>;
   modelState: RuntimeModelState;
-  filePayloadPromises: Map<string, Promise<ViewerV2FilePayload>>;
+  filePayloadPromises: Map<string, Promise<ViewerFilePayload>>;
   updateTimers: Map<string, number>;
   updateInFlightByFileId: Map<string, Promise<void>>;
   includeTargetsBySource: Map<string, Set<string>>;
-  baseIncludeGraph: ViewerV2Manifest["includeGraph"];
+  baseIncludeGraph: ViewerManifest["includeGraph"];
   includeLiteralToTargets: Map<string, string[]>;
   virtualWorkspace: VirtualWorkspaceState;
-  virtualIncludeEdgesBySource: Map<string, ViewerV2Manifest["includeGraph"]>;
+  virtualIncludeEdgesBySource: Map<string, ViewerManifest["includeGraph"]>;
   projectSymbolsReady: boolean;
   projectSymbolsFailed: boolean;
   projectSymbolHydrationInFlight: boolean;
@@ -165,7 +165,7 @@ export type RuntimeState = {
   projectSymbolLastFailurePhase: "load" | "configure" | null;
   projectSymbolLastFailureMessage: string | null;
   projectSymbolCount: number;
-  projectIndexEntries: ViewerV2IndexSymbolEntry[];
+  projectIndexEntries: ViewerIndexSymbolEntry[];
   projectIndexSource: "v2" | "v5"; // v5 entries are never replaced by v2 hydration
   indexQueryCache: SymbolIndexQueryCache;
   indexKindOptions: string[];
@@ -202,13 +202,13 @@ export type RuntimeState = {
   highlightAnalysisPreloadStepCount: number;
   highlightAnalysisPopupTitle: string;
   highlightAnalysisPopupDetail: string;
-  fileViewByFileId: Map<string, ViewerV2AppliedFileView>;
+  fileViewByFileId: Map<string, ViewerAppliedFileView>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;
-  navBack: ViewerV2NavigationEntry[];
-  navForward: ViewerV2NavigationEntry[];
-  currentNav: ViewerV2NavigationEntry | null;
-  tabCursorByFileId: Map<string, ViewerV2TabCursor>;
+  navBack: ViewerNavigationEntry[];
+  navForward: ViewerNavigationEntry[];
+  currentNav: ViewerNavigationEntry | null;
+  tabCursorByFileId: Map<string, ViewerTabCursor>;
   workspaceClipboard: WorkspaceClipboard | null;
   workspaceSelectedEntryKeys: Set<VirtualWorkspaceEntryKey>;
   workspaceSelectionAnchorKey: VirtualWorkspaceEntryKey | null;
@@ -217,14 +217,14 @@ export type RuntimeState = {
   graphSelectedFileId: string | null;
   graphBootstrapped: boolean;
   graphBootstrapPromise: Promise<void> | null;
-  docsTocEntries: ViewerV2DocsTocEntry[];
+  docsTocEntries: ViewerDocsTocEntry[];
   docsTocActiveId: string | null;
   docsTocResizeObserver: ResizeObserver | null;
 };
 
 export type MonacoCommandService = {
   executeCommand: (commandId: string, ...args: unknown[]) => Promise<unknown>;
-  __svv2DefinitionBridgeInstalled?: boolean;
+  __shaderIdeDefinitionBridgeInstalled?: boolean;
 };
 
 export type DefinitionNavigationSource =
@@ -239,19 +239,19 @@ export type CreateRuntimeStateArgs = {
   virtualWorkspace: VirtualWorkspaceState;
   monaco: MonacoLike;
   editor: any;
-  locale: ViewerV2Locale;
-  embedSurface: ViewerV2EmbedSurface;
-  embedMode: ViewerV2EmbedMode;
-  embedLineRange: ViewerV2EmbedLineRange | null;
-  localeRoutes: ViewerV2LocaleRouteMap;
-  workbenchPageRoutes: Record<ViewerV2WorkbenchPageId, string>;
+  locale: ViewerLocale;
+  embedSurface: ViewerEmbedSurface;
+  embedMode: ViewerEmbedMode;
+  embedLineRange: ViewerEmbedLineRange | null;
+  localeRoutes: ViewerLocaleRouteMap;
+  workbenchPageRoutes: Record<ViewerWorkbenchPageId, string>;
   helpCatalog: ViewerHelpCatalog;
   helpDocsById: Map<string, ViewerHelpDoc>;
   activeHelpDocId: string | null;
-  manifest: ViewerV2Manifest;
+  manifest: ViewerManifest;
   catalog: UnityLanguageCatalog;
-  layout: ReturnType<typeof mountViewerV2Layout>;
-  routePageId: ViewerV2WorkbenchPageId;
+  layout: ReturnType<typeof mountViewerLayout>;
+  routePageId: ViewerWorkbenchPageId;
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   runtimeTraceEnabled: boolean;
@@ -262,14 +262,14 @@ export type CreateRuntimeStateArgs = {
 };
 
 // A file's current view (plan §3.11) and the document version and profile it was made for.
-export type ViewerV2AppliedFileView = {
+export type ViewerAppliedFileView = {
   view: FileView;
   inactiveTokens: SemanticToken[]; // tokens of the view's inactive ranges, `inactive` modifier (plan §3.11.5)
   docVersion: number;
   profileKey: string; // index-v5-bridge profileKey(fileId): keywords and host
   source: "index" | "analysis";
   // Workspace files: diagnostics of the same analysis (plan §3.11.6); package files: none.
-  diagnostics: ViewerV2FileViewDiagnostic[];
+  diagnostics: ViewerFileViewDiagnostic[];
 };
 
-export type ViewerV2FileViewDiagnostic = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };
+export type ViewerFileViewDiagnostic = { severity: string; code: string; message: string; line: number; col: number; endLine: number; endCol: number };

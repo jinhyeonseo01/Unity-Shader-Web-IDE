@@ -12,10 +12,10 @@
 
 - 화면 구성(데스크톱 1440px)
   - 셸 그리드는 3열이다: 파일 패널(약 347px), 아웃라인 레일(41px, 접힘), 편집기
-  - 클래스: `shader-viewer-v2-shell`, `-files`, `-outline`, `-main`
+  - 클래스: `shader-ide-shell`, `-files`, `-outline`, `-main`
   - 좁은 화면(약 780px 이하)에서는 세로로 쌓인다
 - 키워드 조작 위치
-  - 툴바 오른쪽 "상세 설정" 버튼으로 연다. 편집기 위에 겹치는 팝오버다(`shader-viewer-v2-highlight-settings-popover`)
+  - 툴바 오른쪽 "상세 설정" 버튼으로 연다. 편집기 위에 겹치는 팝오버다(`shader-ide-highlight-settings-popover`)
   - "분석기" 탭 안에 다음이 섞여 있다
     - Host `.shader` 선택, Pass / Program 범위
     - 직접 HLSL 연결

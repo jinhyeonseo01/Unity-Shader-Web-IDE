@@ -1,4 +1,4 @@
-import type { ViewerV2WorkbenchPageId } from "./workbench-state";
+import type { ViewerWorkbenchPageId } from "./workbench-state";
 import type { WorkbenchSessionSnapshotV1 } from "./session-storage";
 import { parseWorkbenchSessionSnapshotValue } from "./workbench-session";
 import {
@@ -6,7 +6,7 @@ import {
   type ReferenceGraphOverlaySettingsSnapshot,
 } from "../../reference-graph/reference-graph-persisted-state";
 
-type EditorWorkbenchPageId = Extract<ViewerV2WorkbenchPageId, "code" | "edit">;
+type EditorWorkbenchPageId = Extract<ViewerWorkbenchPageId, "code" | "edit">;
 
 export type WorkbenchRecentHistorySnapshotV1 = {
   schemaVersion: "1";

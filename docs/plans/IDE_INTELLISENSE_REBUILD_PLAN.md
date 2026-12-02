@@ -549,7 +549,7 @@ v2에서는 비활성 분기 안의 식별자도 종류별 색에 `inactive`(회
   - **전처리기**: `substitute`는 매크로 본문이 어떤 파라미터 번호를 쓰는지 안다. 호출 이름 토큰이 그 파일의 원본에 있는 호출만 본다. 본문에 없는 파라미터에 해당하는 인자의 범위를 `droppedArgs`로 기록한다. 범위는 첫 토큰 시작부터 마지막 토큰 끝까지이며, 둘이 같은 파일에 있을 때만 기록한다. 비활성 `#if` 안의 호출과 다른 매크로 전개 결과 안의 호출은 제외한다.
   - **파일 뷰**: `FileView.inactiveSpans`(글자 범위, 정렬·중복 제거)를 추가한다. 색인 unit에도 기본 프로파일의 `inactiveSpans`를 저장한다.
   - **표시**:
-    - 글자 범위에 비활성 구간과 같은 장식 클래스(`shader-viewer-v2-inactive-branch-range`)를 단다. 흐리기 토글을 따른다.
+    - 글자 범위에 비활성 구간과 같은 장식 클래스(`shader-ide-inactive-branch-range`)를 단다. 흐리기 토글을 따른다.
     - 범위 안 식별자에는 비활성 구간 토큰(§3.11.5)과 같은 순서로 `inactive` 토큰을 만든다. 먼저 다른 프로파일의 색인 행을 보고, 그다음 이름으로 찾는다(파일 안에서 해석된 이름, 그다음 패키지 전역).
     - 예: `output`은 지역 변수, `probeOcclusion`은 패키지 필드로 칠한다.
   - **hover**: 범위 안에서는 "현재 프로파일에서 `OUTPUT_SH4`가 이 인자를 쓰지 않는다"를 보여 준다(NC6에서 효력 있는 정의 위치, 빈 본문, 같은 파일의 다른 정의를 덧붙였다, §3.12.6). 정의 이동은 이름으로 찾은 결과가 있을 때만 된다.
@@ -738,7 +738,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | R10 의존성 업데이트 | Astro 7, Monaco 0.58(npm ESM), TS 6, lucide 1.x, 쓰지 않는 의존성 제거·검사, pnpm 11.7.0 고정. TS 7은 `@astrojs/check`가 지원하지 않아 보류 | R10 |
 | R11 렌더링 환경 | Unity 주입 define 재검토, URP 에셋 방식 설정 모델, 프리셋 점검, `Packages/` 6000.6.11f1 | R11 |
 | 워크스페이스 W1~W7 | 공유 링크가 덮어쓰지 않음, 남은 편집 반영, 저장 실패 알림, IndexedDB 저장소, 여러 탭 3방향 합치기 — `d82084e9` … `e73f9e8c` | R10 "작업 저장·워크스페이스 검토" |
-| 폴더 이름 | `src/scripts/shader-viewer-v2` → `src/scripts/shader-ide` — `f48cc200` | R10 끝 |
+| 폴더 이름 | `src/scripts/shader-ide` → `src/scripts/shader-ide` — `f48cc200` | R10 끝 |
 
 "기록" 열은 기록 문서 §9의 절 이름이다. R1~R11·W1~W7은 기록 문서 "남은 작업 R1~R11과 워크스페이스 W1~W7" 아래에 있다.
 
@@ -770,7 +770,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 - S7 `tools/_lib/headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장). `pnpm verify`에는 넣지 않는다
 
 V2 이름 정리와 Monaco 객체 타입:
-- 이름에 남은 V2: CSS 클래스 `.shader-viewer-v2-*`(약 1,300곳)와 `src/styles/shader-viewer-v2.css`, `ViewerV2*` 타입, 로그 접두사 `[shader-viewer-v2]`, Monaco owner 문자열. 저장 키(`shader-viewer-v2.virtual-workspace:…`, `shader-viewer-v2:…`)와 IndexedDB 이름(`shader-viewer-v2-preprocess-cache` 포함)은 사용자 데이터라 바꾸지 않는다. CSS 클래스를 일괄로 바꿀 때 `-preprocess-cache`가 같은 모양이라 함께 바뀌지 않게 주의
+- [x] 이름 정리 — 이 커밋. `ViewerV2*` 타입·함수 → `Viewer*`, CSS 클래스 `.shader-viewer-v2-*` → `.shader-ide-*`, `src/styles/shader-viewer-v2.css` → `shader-ide.css`, CSS 변수 `--svv2-*` → `--ide-*`, data 속성 `data-svv2-*`·`data-shader-viewer-v2-root` → `data-ide-*`·`data-shader-ide-root`, 루트 수식 클래스 `--v2` → `--ide`, 로그 접두사·Monaco owner `shader-viewer-v2` → `shader-ide`, 테마 `shader-v2-dark` → `shader-ide-dark`, 모델 URI `inmemory://shader-ide/`, 디버그 전역 `__SHADER_IDE_RUNTIME_TRACE__`와 `?ideTrace=1`, 빠른 시작 탭 id `__quick_start__`, 새 헤더 템플릿의 include guard 접두사 `SVV2_` 제거. 쓰이지 않던 옛 v2 데이터 모델 타입 17개를 `types.ts`에서 지웠다(373 → 192줄). 저장 키(`shader-viewer-v2.*`, `shader-viewer-v2:`)와 IndexedDB 이름은 사용자 데이터라 그대로다. 확인: `tsc`, `pnpm verify` 7개, 브라우저(Lit.shader·StencilDeferred.shader: 옛 이름 요소 0, CSS 변수 적용, 분석기 패널)
 - 편집기·모델 `any` 37곳(10개 파일)을 monaco-editor 0.58 타입(`editor.IStandaloneCodeEditor`, `editor.ITextModel`, `Position`, `Uri`)으로. 예외: `routing-help-docs.ts` JSON은 `unknown`으로 좁혀 읽고, `_commandService`(비공개 필드)는 좁은 캐스트에 주석, `(document as any).fonts`는 캐스트 제거
 
 #### R9. 지원 언어 10개로 확장과 i18n 검수 (사용자 요청, 2026-11-27)
@@ -797,7 +797,7 @@ V2 이름 정리와 Monaco 객체 타입:
   - Phase 0~7, 우선 작업 NC·PA, 점검 A~C, R1~R8·R10·R11, 워크스페이스 W1~W7이 끝났다(위 "끝낸 단계"). 남은 개발 작업은 위 "남은 작업"이다
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
   - 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 메모리 상태를 동기로 읽는다
-  - 소스 폴더는 `src/scripts/shader-ide`. 이름표의 V2는 아직 남아 있다(남은 작업 3)
+  - 소스 폴더는 `src/scripts/shader-ide`. 이름표의 V2도 정리했다. 남은 것은 사용자 데이터인 저장 키(`shader-viewer-v2.*`)와 그래프의 레이아웃 버전 이름(`layoutVersion "v2"`, 그래프 알고리즘의 판 번호)뿐이다
   - 검증은 `pnpm verify` 하나로 돈다(약 3분, 7개 검사). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 fixture로만 확인했고, 브라우저에서는 번갈아 고치는 경우만 봤다
   - 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9)
@@ -807,7 +807,7 @@ V2 이름 정리와 Monaco 객체 타입:
   - 큰 단계가 끝나면 마무리 점검(리팩터링·정리·규약)을 별도 커밋으로 한다(§9 머리말)
   - 새 기능은 파일 뷰 항목이나 `route()`를 거치는 질의로만 넣는다(§3.11.2 P6)
   - 브라우저 확인 기준은 §3.11.7 고정 기준선이다. 참조 검색 액션은 이 Monaco 빌드에 없다
-  - 비활성 범위 장식은 `inlineClassName`(`shader-viewer-v2-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
+  - 비활성 범위 장식은 `inlineClassName`(`shader-ide-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
   - 브라우저 저장 키 이름공간은 `urp-17.5.0`(`VIEWER_STORAGE_VERSION_DIR`)으로 유지한다. 저장된 워크스페이스·세션을 잃지 않기 위해서다. 워크스페이스는 IndexedDB `shader-viewer-v2.virtual-workspace:urp-17.5.0`에 있다(옛 localStorage 키는 처음 열 때 옮기고 지운다)
   - v5 색인(`book/public/generated/v5/`)은 git에 없다. `pnpm build`·`pnpm dev`가 입력이 바뀌었을 때만 만든다(약 36초, `tools/_lib/index-build.mjs`). 무조건 다시 만들려면 `node tools/ensure-index.mjs --force`
   - `pnpm deploy:pages`는 실제로 배포한다. 검증 목적으로 돌리지 않는다

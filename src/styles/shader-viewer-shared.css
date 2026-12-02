@@ -14,22 +14,22 @@
   }
 
   .shader-viewer-ide-page--source-route {
-    --svv2-bg: #1e1e1e;
-    --svv2-panel: #252526;
-    --svv2-panel-header: #2d2d30;
-    --svv2-border: #3c3c3c;
-    --svv2-text: #cccccc;
-    --svv2-muted: #8f8f8f;
-    --svv2-hover: #2a2d2e;
-    --svv2-active: #37373d;
-    --svv2-btn: #0e639c;
-    --svv2-btn-hover: #1177bb;
-    --svv2-ui-font: "Noto Sans", "Noto Sans KR", sans-serif;
+    --ide-bg: #1e1e1e;
+    --ide-panel: #252526;
+    --ide-panel-header: #2d2d30;
+    --ide-border: #3c3c3c;
+    --ide-text: #cccccc;
+    --ide-muted: #8f8f8f;
+    --ide-hover: #2a2d2e;
+    --ide-active: #37373d;
+    --ide-btn: #0e639c;
+    --ide-btn-hover: #1177bb;
+    --ide-ui-font: "Noto Sans", "Noto Sans KR", sans-serif;
     --shader-file-source-strip-height: 2.25rem;
     overflow-x: hidden;
     overflow-y: auto;
     scroll-behavior: smooth;
-    background: var(--svv2-bg);
+    background: var(--ide-bg);
   }
 
   /* Closed source panel: the IDE and the strip fill the window exactly, so the
@@ -66,10 +66,10 @@
 
   .shader-file-source-panel {
     margin: 0;
-    border-top: 1px solid var(--svv2-border, #3c3c3c);
-    background: var(--svv2-bg, #1e1e1e);
-    color: var(--svv2-text, #cccccc);
-    font-family: var(--svv2-ui-font, "Noto Sans", "Noto Sans KR", sans-serif);
+    border-top: 1px solid var(--ide-border, #3c3c3c);
+    background: var(--ide-bg, #1e1e1e);
+    color: var(--ide-text, #cccccc);
+    font-family: var(--ide-ui-font, "Noto Sans", "Noto Sans KR", sans-serif);
   }
 
   .shader-file-source-panel,
@@ -105,14 +105,14 @@
     min-height: calc(var(--shader-file-source-strip-height, 3.5rem) - 1px);
     padding: 0.26rem 0.5rem;
     border-bottom: 1px solid transparent;
-    background: var(--svv2-panel, #252526);
+    background: var(--ide-panel, #252526);
     cursor: pointer;
     list-style: none;
   }
 
   .shader-file-source-panel[open] .shader-file-source-panel__summary {
-    border-bottom-color: var(--svv2-border, #3c3c3c);
-    background: var(--svv2-panel-header, #2d2d30);
+    border-bottom-color: var(--ide-border, #3c3c3c);
+    background: var(--ide-panel-header, #2d2d30);
   }
 
   .shader-file-source-panel__summary::-webkit-details-marker {
@@ -140,7 +140,7 @@
     top: 0.12rem;
     bottom: 0.12rem;
     width: 2px;
-    background: var(--svv2-btn, #0e639c);
+    background: var(--ide-btn, #0e639c);
   }
 
   .shader-file-source-panel__label {
@@ -170,13 +170,13 @@
     justify-content: flex-end;
     gap: 0.32rem;
     min-width: 0;
-    color: var(--svv2-muted, #8f8f8f);
+    color: var(--ide-muted, #8f8f8f);
     font-size: 0.61rem;
     line-height: 1.2;
   }
 
   .shader-file-source-panel__summary-meta span {
-    border: 1px solid var(--svv2-border, #3c3c3c);
+    border: 1px solid var(--ide-border, #3c3c3c);
     border-radius: 0.2rem;
     background: rgba(30, 30, 30, 0.72);
     padding: 0.16rem 0.32rem;
@@ -189,10 +189,10 @@
     align-items: center;
     justify-content: center;
     min-height: 1.5rem;
-    border: 1px solid var(--svv2-border, #3c3c3c);
+    border: 1px solid var(--ide-border, #3c3c3c);
     border-radius: 0.24rem;
-    background: var(--svv2-panel-header, #2d2d30);
-    color: var(--svv2-text, #cccccc);
+    background: var(--ide-panel-header, #2d2d30);
+    color: var(--ide-text, #cccccc);
     font-size: 0.64rem;
     font-weight: 600;
     line-height: 1;
@@ -206,8 +206,8 @@
   }
 
   .shader-file-source-panel[open] .shader-file-source-panel__toggle {
-    border-color: var(--svv2-btn-hover, #1177bb);
-    background: var(--svv2-btn, #0e639c);
+    border-color: var(--ide-btn-hover, #1177bb);
+    background: var(--ide-btn, #0e639c);
     color: #ffffff;
   }
 
@@ -224,7 +224,7 @@
   }
 
   .shader-file-source-panel__body {
-    background: var(--svv2-bg, #1e1e1e);
+    background: var(--ide-bg, #1e1e1e);
   }
 
   .shader-file-source-panel__toolbar {
@@ -234,8 +234,8 @@
     align-items: center;
     min-height: 2.32rem;
     padding: 0.42rem 0.58rem;
-    border-bottom: 1px solid var(--svv2-border, #3c3c3c);
-    background: var(--svv2-panel, #252526);
+    border-bottom: 1px solid var(--ide-border, #3c3c3c);
+    background: var(--ide-panel, #252526);
   }
 
   .shader-file-source-panel__tab-row {
@@ -252,8 +252,8 @@
     min-height: 1.9rem;
     overflow: hidden;
     border-right: 1px solid #363c48;
-    border-top: 2px solid var(--svv2-btn, #0e639c);
-    background: var(--svv2-bg, #1e1e1e);
+    border-top: 2px solid var(--ide-btn, #0e639c);
+    background: var(--ide-bg, #1e1e1e);
     color: #ffffff;
     padding: 0 0.72rem;
     font-size: 0.7rem;
@@ -268,7 +268,7 @@
     min-width: 0;
     overflow: hidden;
     padding: 0 0.7rem;
-    color: var(--svv2-muted, #8f8f8f);
+    color: var(--ide-muted, #8f8f8f);
     font-size: 0.68rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -281,7 +281,7 @@
 
   .shader-file-source-panel__breadcrumb a:hover,
   .shader-file-source-panel__breadcrumb a:focus-visible {
-    color: var(--svv2-text, #e5e5e5);
+    color: var(--ide-text, #e5e5e5);
     text-decoration: underline;
   }
 
@@ -297,14 +297,14 @@
     display: grid;
     gap: 0.06rem;
     min-width: 4.4rem;
-    border: 1px solid var(--svv2-border, #3c3c3c);
+    border: 1px solid var(--ide-border, #3c3c3c);
     border-radius: 0.2rem;
-    background: var(--svv2-panel-header, #2d2d30);
+    background: var(--ide-panel-header, #2d2d30);
     padding: 0.3rem 0.44rem;
   }
 
   .shader-file-source-panel__stats dt {
-    color: var(--svv2-muted, #8f8f8f);
+    color: var(--ide-muted, #8f8f8f);
     font-size: 0.58rem;
     font-weight: 700;
     line-height: 1.15;
@@ -313,7 +313,7 @@
 
   .shader-file-source-panel__stats dd {
     margin: 0;
-    color: var(--svv2-text, #cccccc);
+    color: var(--ide-text, #cccccc);
     font-family: var(--font-mono, "IBM Plex Mono", Consolas, monospace);
     font-size: 0.68rem;
     line-height: 1.2;
@@ -326,14 +326,14 @@
   .shader-file-source-panel__main-link:hover,
   .shader-file-source-panel__main-link:focus-visible,
   .shader-file-source-panel__summary:hover .shader-file-source-panel__toggle {
-    border-color: var(--svv2-btn-hover, #1177bb);
-    background: var(--svv2-active, #37373d);
+    border-color: var(--ide-btn-hover, #1177bb);
+    background: var(--ide-active, #37373d);
     color: #ffffff;
     outline: none;
   }
 
   .shader-file-source-panel[open] .shader-file-source-panel__summary:hover .shader-file-source-panel__toggle {
-    background: var(--svv2-btn-hover, #1177bb);
+    background: var(--ide-btn-hover, #1177bb);
   }
 
   .shader-file-source-panel pre {
@@ -342,7 +342,7 @@
     overflow-x: auto;
     overflow-y: visible;
     border-top: 1px solid rgba(255, 255, 255, 0.035);
-    background: var(--svv2-bg, #1e1e1e);
+    background: var(--ide-bg, #1e1e1e);
     color: #d4d4d4;
     font: 0.78rem/1.58 var(--font-mono, "IBM Plex Mono", Consolas, monospace);
     padding: 0.82rem 1rem 1.2rem;
@@ -404,7 +404,7 @@
   }
 
   .shader-symbol-panel__definitions li:hover {
-    background: var(--svv2-hover, #2a2d2e);
+    background: var(--ide-hover, #2a2d2e);
   }
 
   .shader-symbol-panel__definition-link {
@@ -422,7 +422,7 @@
 
   .shader-symbol-panel__definition-path {
     overflow: hidden;
-    color: var(--svv2-muted, #8f8f8f);
+    color: var(--ide-muted, #8f8f8f);
     font-size: 0.64rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -432,7 +432,7 @@
   .shader-symbol-panel__doc {
     grid-column: 1 / -1;
     margin: 0.15rem 0 0;
-    color: var(--svv2-muted, #a0a0a0);
+    color: var(--ide-muted, #a0a0a0);
     font-size: 0.72rem;
     line-height: 1.45;
   }
@@ -449,13 +449,13 @@
   .shader-symbol-panel__fields th,
   .shader-symbol-panel__fields td {
     padding: 0.15rem 0.9rem 0.15rem 0;
-    border-bottom: 1px solid var(--svv2-border, #3c3c3c);
+    border-bottom: 1px solid var(--ide-border, #3c3c3c);
     text-align: left;
     overflow-wrap: anywhere;
   }
 
   .shader-symbol-panel__fields th {
-    color: var(--svv2-muted, #a0a0a0);
+    color: var(--ide-muted, #a0a0a0);
     font-weight: 600;
   }
 
@@ -466,7 +466,7 @@
     margin: 0.1rem 0 0.5rem;
     padding: 0.45rem 0.6rem;
     overflow: auto;
-    border: 1px solid var(--svv2-border, #3c3c3c);
+    border: 1px solid var(--ide-border, #3c3c3c);
     border-radius: 0.2rem;
     background: #1e1e1e;
     color: #d4d4d4;
@@ -484,13 +484,13 @@
   .shader-file-source-panel__symbols {
     max-height: 30vh;
     overflow-y: auto;
-    border-bottom: 1px solid var(--svv2-border, #3c3c3c);
+    border-bottom: 1px solid var(--ide-border, #3c3c3c);
     padding-top: 0.6rem;
   }
 
   .shader-entry-links__heading {
     margin: 0 0 0.35rem;
-    color: var(--svv2-muted, #8f8f8f);
+    color: var(--ide-muted, #8f8f8f);
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.03em;
@@ -526,7 +526,7 @@
   }
 
   .shader-entry-links span {
-    color: var(--svv2-muted, #8f8f8f);
+    color: var(--ide-muted, #8f8f8f);
     font-size: 0.6rem;
   }
 

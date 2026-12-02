@@ -47,7 +47,7 @@ export {
 };
 
 export function resolveBootstrapSettings(root: HTMLElement): BootstrapSettings {
-  const versionDir = String(root.dataset.svv2VersionDir || "").trim();
+  const versionDir = String(root.dataset.ideVersionDir || "").trim();
   return {
     runtimeTraceEnabled: resolveRuntimeTraceEnabled(),
       inactiveSemanticDimmingEnabled: resolveInactiveSemanticDimmingEnabled(root),

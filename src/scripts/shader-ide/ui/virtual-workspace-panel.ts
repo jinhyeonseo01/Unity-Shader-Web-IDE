@@ -124,8 +124,8 @@ function resolveFileExtension(path: string): string {
 
 function createTreeGlyph(kind: TreeGlyphKind): HTMLElement {
   const wrap = document.createElement("span");
-  wrap.className = `shader-viewer-v2-tree-icon shader-viewer-v2-tree-icon--${kind}`;
-  wrap.appendChild(createLucideIcon(TREE_GLYPH_ICONS[kind], "shader-viewer-v2-tree-glyph-svg"));
+  wrap.className = `shader-ide-tree-icon shader-ide-tree-icon--${kind}`;
+  wrap.appendChild(createLucideIcon(TREE_GLYPH_ICONS[kind], "shader-ide-tree-glyph-svg"));
   return wrap;
 }
 
@@ -137,18 +137,18 @@ export function buildTreeItemContent(
   metaKind: "tag" | "count" = "tag",
 ): HTMLElement {
   const content = document.createElement("span");
-  content.className = "shader-viewer-v2-tree-item-content";
+  content.className = "shader-ide-tree-item-content";
 
   const icon = createTreeGlyph(iconKind);
   const label = document.createElement("span");
-  label.className = "shader-viewer-v2-tree-label";
+  label.className = "shader-ide-tree-label";
   label.textContent = labelText;
 
   content.appendChild(icon);
   content.appendChild(label);
   if (metaText) {
     const meta = document.createElement("span");
-    meta.className = metaKind === "count" ? "shader-viewer-v2-tree-count" : "shader-viewer-v2-tree-meta";
+    meta.className = metaKind === "count" ? "shader-ide-tree-count" : "shader-ide-tree-meta";
     meta.textContent = metaText;
     content.appendChild(meta);
   }
@@ -156,7 +156,7 @@ export function buildTreeItemContent(
 }
 
 export function createTreeTwistyGlyph(direction: "right" | "down"): SVGSVGElement {
-  return createLucideIcon(TREE_TWISTY_ICONS[direction], "shader-viewer-v2-tree-twisty-icon");
+  return createLucideIcon(TREE_TWISTY_ICONS[direction], "shader-ide-tree-twisty-icon");
 }
 
 export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanelOptions): void {
@@ -243,7 +243,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   ));
 
   const applySelectionClasses = (selection: ReadonlySet<VirtualWorkspaceEntryKey>) => {
-    const items = options.listEl.querySelectorAll<HTMLElement>(".shader-viewer-v2-tree-item[data-entry-key]");
+    const items = options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-item[data-entry-key]");
     for (const item of items) {
       const key = item.dataset.entryKey as VirtualWorkspaceEntryKey | undefined;
       item.classList.toggle("is-selected", !!key && selection.has(key));
@@ -282,11 +282,11 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
 
   const clearDropHints = () => {
     options.listEl.classList.remove("is-drop-target", "is-drop-forbidden");
-    const rowsEls = options.listEl.querySelectorAll<HTMLElement>(".shader-viewer-v2-tree-row");
+    const rowsEls = options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-row");
     for (const rowEl of rowsEls) {
       rowEl.classList.remove("is-drop-target", "is-drop-forbidden", "is-dragging");
     }
-    const dragItems = options.listEl.querySelectorAll<HTMLElement>(".shader-viewer-v2-tree-item.is-dragging");
+    const dragItems = options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-item.is-dragging");
     for (const item of dragItems) {
       item.classList.remove("is-dragging");
     }
@@ -335,8 +335,8 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   for (const row of rows) {
     if (row.kind === "folder") {
       const wrap = document.createElement("div");
-      wrap.className = "shader-viewer-v2-tree-row shader-viewer-v2-tree-row--folder";
-      wrap.style.setProperty("--svv2-tree-depth", String(row.depth));
+      wrap.className = "shader-ide-tree-row shader-ide-tree-row--folder";
+      wrap.style.setProperty("--ide-tree-depth", String(row.depth));
       const isRootRow = row.path === rootPath;
       if (isRootRow) {
         wrap.classList.add("is-root");
@@ -345,7 +345,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
 
       const twisty = document.createElement("button");
       twisty.type = "button";
-      twisty.className = "shader-viewer-v2-tree-twisty";
+      twisty.className = "shader-ide-tree-twisty";
       twisty.title = canToggle ? (row.isCollapsed ? "Expand folder" : "Collapse folder") : "Folder";
       twisty.replaceChildren(
         row.hasChildren ? createTreeTwistyGlyph(row.isCollapsed ? "right" : "down") : document.createTextNode(" "),
@@ -364,7 +364,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       const button = document.createElement("button");
       button.type = "button";
       const folderEntryKey = toWorkspaceFolderSelectionKey(row.path);
-      button.className = `shader-viewer-v2-item shader-viewer-v2-tree-item shader-viewer-v2-tree-folder${
+      button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-folder${
         options.selectedEntryKeys.has(folderEntryKey) ? " is-selected" : ""
       }`;
       button.dataset.entryKey = folderEntryKey;
@@ -424,11 +424,11 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     }
 
     const wrap = document.createElement("div");
-    wrap.className = "shader-viewer-v2-tree-row shader-viewer-v2-tree-row--file";
-    wrap.style.setProperty("--svv2-tree-depth", String(row.depth));
+    wrap.className = "shader-ide-tree-row shader-ide-tree-row--file";
+    wrap.style.setProperty("--ide-tree-depth", String(row.depth));
 
     const spacer = document.createElement("span");
-    spacer.className = "shader-viewer-v2-tree-twisty shader-viewer-v2-tree-twisty--spacer";
+    spacer.className = "shader-ide-tree-twisty shader-ide-tree-twisty--spacer";
     spacer.textContent = " ";
     wrap.appendChild(spacer);
 
@@ -436,7 +436,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     button.type = "button";
     const fileEntryKey = toWorkspaceFileSelectionKey(row.file.fileId);
     const isSelected = options.selectedEntryKeys.has(fileEntryKey);
-    button.className = `shader-viewer-v2-item shader-viewer-v2-tree-item shader-viewer-v2-tree-file${
+    button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-file${
       isSelected ? " is-selected" : ""
     }${
       row.file.fileId === options.activeFileId ? " is-active" : ""
@@ -486,7 +486,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     options.listEl.appendChild(wrap);
   }
 
-  options.listEl.classList.add("shader-viewer-v2-list--workspace-tree");
+  options.listEl.classList.add("shader-ide-list--workspace-tree");
   options.listEl.oncontextmenu = (event) => {
     if (event.target !== options.listEl) return;
     event.preventDefault();
@@ -496,7 +496,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   options.listEl.ondragover = (event) => {
     if (!draggingEntry) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest(".shader-viewer-v2-tree-row")) return;
+    if (target?.closest(".shader-ide-tree-row")) return;
     const fallbackFolder = options.selectedFolderPath || rootPath;
     const allowed = canDropEntryToFolder(draggingEntry, fallbackFolder);
     if (allowed) {
@@ -514,7 +514,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   options.listEl.ondrop = (event) => {
     if (!draggingEntry) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest(".shader-viewer-v2-tree-row")) return;
+    if (target?.closest(".shader-ide-tree-row")) return;
     const fallbackFolder = options.selectedFolderPath || rootPath;
     const entry = draggingEntry;
     const allowed = canDropEntryToFolder(entry, fallbackFolder);

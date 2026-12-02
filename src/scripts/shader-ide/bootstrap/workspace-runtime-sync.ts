@@ -1,4 +1,4 @@
-import type { ViewerV2Manifest } from "../types";
+import type { ViewerManifest } from "../types";
 import {
   isVirtualFileId,
   listVirtualWorkspaceFiles,
@@ -10,7 +10,7 @@ import {
   removeWorkspaceSelectionFileId,
   remapWorkspaceSelectionFileIds,
 } from "../state/workspace-selection-state";
-import { safeSessionStorageRemove, type ViewerV2TabCursor } from "../state/session-storage";
+import { safeSessionStorageRemove, type ViewerTabCursor } from "../state/session-storage";
 import { isQuickStartTabId } from "./quick-start";
 import type { RuntimeState } from "./runtime-state";
 import { traceRuntime } from "../runtime-trace";
@@ -41,14 +41,14 @@ type WorkspaceRuntimeSyncDeps = {
   setStatus: (text: string) => void;
 };
 
-function toVirtualFileEntry(file: VirtualWorkspaceFile): ViewerV2Manifest["files"][number] {
+function toVirtualFileEntry(file: VirtualWorkspaceFile): ViewerManifest["files"][number] {
   return {
     fileId: file.fileId,
     filePath: file.path,
     displayPath: file.path,
     language: file.language,
     lineCount: Math.max(1, String(file.source || "").split(/\r?\n/).length),
-  } as ViewerV2Manifest["files"][number];
+  } as ViewerManifest["files"][number];
 }
 
 export function createWorkspaceRuntimeSyncController(
@@ -78,7 +78,7 @@ export function createWorkspaceRuntimeSyncController(
       };
     }
     if (state.tabCursorByFileId.size > 0) {
-      const next = new Map<string, ViewerV2TabCursor>();
+      const next = new Map<string, ViewerTabCursor>();
       for (const [fileId, cursor] of state.tabCursorByFileId.entries()) {
         next.set(remapMap.get(fileId) || fileId, cursor);
       }
@@ -226,7 +226,7 @@ export function createWorkspaceRuntimeSyncController(
         if (!options?.ignoreOpenFileFailure) {
           throw error;
         }
-        console.warn("[shader-viewer-v2] workspace runtime fallback open failed", { fileId: fallback, error });
+        console.warn("[shader-ide] workspace runtime fallback open failed", { fileId: fallback, error });
         deps.syncActiveFileQueryParam(state.documentState.currentFileId);
         deps.persistSessionSnapshot(undefined, { resume: true });
       }

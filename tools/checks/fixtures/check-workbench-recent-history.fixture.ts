@@ -7,7 +7,7 @@ import {
 import { toWorkbenchSessionStorageKey } from "../../../src/scripts/shader-ide/state/session-storage";
 import { createWorkbenchPagesSessionController } from "../../../src/scripts/shader-ide/bootstrap/workbench-pages-session";
 import type { RuntimeState } from "../../../src/scripts/shader-ide/bootstrap/runtime-state";
-import type { ViewerV2WorkbenchPageId } from "../../../src/scripts/shader-ide/state/workbench-state";
+import type { ViewerWorkbenchPageId } from "../../../src/scripts/shader-ide/state/workbench-state";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -53,7 +53,7 @@ function installWindowMocks(): {
   return { localStorage, sessionStorage };
 }
 
-function createState(pageId: ViewerV2WorkbenchPageId): RuntimeState {
+function createState(pageId: ViewerWorkbenchPageId): RuntimeState {
   return {
     root: {
       dataset: {},

@@ -215,7 +215,7 @@ async function main() {
   assertIncludesAll(
     hlsliTemplate,
     [
-      "#ifndef SVV2_STARTER_HLSLI",
+      "#ifndef STARTER_HLSLI",
       "struct StarterSurfaceData",
       "inline half3 StarterSafeNormal",
       "inline half StarterHalfLambert",
@@ -227,7 +227,7 @@ async function main() {
   assertIncludesAll(
     cgincTemplate,
     [
-      "#ifndef SVV2_STARTER_CGINC",
+      "#ifndef STARTER_CGINC",
       "struct StarterCgSurface",
       "inline fixed StarterLambert",
       "inline fixed3 StarterApplyRamp",

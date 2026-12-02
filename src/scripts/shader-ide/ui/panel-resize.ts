@@ -1,6 +1,6 @@
 // Width handles of side panels (plan §9 R4 follow-up, R6). Since 2026-12-01
 // there is one: the side view slot (files, outline, tools) has it on its right
-// edge. Dragging sets --svv2-<panel>-width on the shell; double-click restores
+// edge. Dragging sets --ide-<panel>-width on the shell; double-click restores
 // the default. Widths are kept per browser. A collapsed slot hides its handle (CSS).
 
 const LIMITS = { side: [180, 900] } as const;
@@ -27,7 +27,7 @@ function writeWidths(widths: Partial<Record<PanelName, number>>): void {
   }
 }
 
-const cssVar = (name: PanelName) => `--svv2-${name}-width`;
+const cssVar = (name: PanelName) => `--ide-${name}-width`;
 
 export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<PanelName, HTMLElement>>, labels: { resize: string }): void {
   const widths = readWidths();
@@ -38,7 +38,7 @@ export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<
     const panel = panels[name]!;
     const leftEdge = LEFT_EDGE.has(name);
     const handle = document.createElement("div");
-    handle.className = `shader-viewer-v2-panel-resizer${leftEdge ? " shader-viewer-v2-panel-resizer--left" : ""}`;
+    handle.className = `shader-ide-panel-resizer${leftEdge ? " shader-ide-panel-resizer--left" : ""}`;
     handle.setAttribute("role", "separator");
     handle.setAttribute("aria-orientation", "vertical");
     handle.setAttribute("aria-label", labels.resize);

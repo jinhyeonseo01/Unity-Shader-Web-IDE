@@ -1,11 +1,11 @@
-import type { ViewerV2SymbolKind } from "../types";
+import type { ViewerSymbolKind } from "../types";
 import { createLucideIcon } from "./layout-icons";
 import { ArrowUpRight } from "lucide";
 
-export type ViewerV2IndexSymbolEntry = {
+export type ViewerIndexSymbolEntry = {
   id: string;
   name: string;
-  kind: ViewerV2SymbolKind;
+  kind: ViewerSymbolKind;
   fileId: string;
   line: number;
   col: number;
@@ -16,11 +16,11 @@ export type ViewerV2IndexSymbolEntry = {
 };
 
 export type RenderSymbolIndexEntriesOptions = {
-  entries: ViewerV2IndexSymbolEntry[];
+  entries: ViewerIndexSymbolEntry[];
   listEl: HTMLElement;
   emptyEl: HTMLElement;
-  onNavigate: (entry: ViewerV2IndexSymbolEntry) => void;
-  getPositionLabel: (entry: ViewerV2IndexSymbolEntry) => string;
+  onNavigate: (entry: ViewerIndexSymbolEntry) => void;
+  getPositionLabel: (entry: ViewerIndexSymbolEntry) => string;
   goToLabel: string;
   symbolPageLabel?: string;
 };
@@ -36,42 +36,42 @@ export type RenderSymbolIndexEntriesResult = {
 const CHUNK = 200;
 let chunkObserver: IntersectionObserver | null = null;
 
-function indexRow(entry: ViewerV2IndexSymbolEntry, options: RenderSymbolIndexEntriesOptions): HTMLElement {
+function indexRow(entry: ViewerIndexSymbolEntry, options: RenderSymbolIndexEntriesOptions): HTMLElement {
   const row = document.createElement("div");
-  row.className = "shader-viewer-v2-index-row";
+  row.className = "shader-ide-index-row";
   const open = document.createElement("button");
   open.type = "button";
-  open.className = "shader-viewer-v2-index-open";
+  open.className = "shader-ide-index-open";
   open.title = `${options.goToLabel}: ${entry.name} — ${options.getPositionLabel(entry)}`;
   const badge = document.createElement("span");
-  badge.className = `shader-viewer-v2-outline-badge is-${entry.kind}`;
+  badge.className = `shader-ide-outline-badge is-${entry.kind}`;
   badge.textContent = ({ function: "f", macro: "M", struct: "S", variable: "v", field: "·", cbuffer: "C" } as Record<string, string>)[entry.kind] ?? entry.kind.slice(0, 1);
   badge.setAttribute("aria-hidden", "true");
   const name = document.createElement("span");
-  name.className = "shader-viewer-v2-index-row-name";
+  name.className = "shader-ide-index-row-name";
   name.textContent = entry.name;
   const detail = document.createElement("span");
-  detail.className = "shader-viewer-v2-index-row-detail";
+  detail.className = "shader-ide-index-row-detail";
   detail.textContent = entry.detail && entry.detail !== entry.name ? entry.detail : "";
   const where = document.createElement("span");
-  where.className = "shader-viewer-v2-index-row-where";
+  where.className = "shader-ide-index-row-where";
   where.textContent = `${entry.fileId.slice(entry.fileId.lastIndexOf("/") + 1)}:${entry.line}`;
   open.append(badge, name, detail, where);
   open.addEventListener("click", () => options.onNavigate(entry));
   row.appendChild(open);
   if (entry.symbolPagePath && options.symbolPageLabel) {
     const page = document.createElement("a");
-    page.className = "shader-viewer-v2-index-row-page";
+    page.className = "shader-ide-index-row-page";
     page.href = entry.symbolPagePath;
     page.title = `${options.symbolPageLabel}: ${entry.name}`;
     page.dataset.ideIndexSymbolPageLink = "";
     // A chip on a fade at the row's right end (2026-12-01): the fade covers
     // the file:line under it instead of cutting the text off.
     const chip = document.createElement("span");
-    chip.className = "shader-viewer-v2-index-row-page-chip";
+    chip.className = "shader-ide-index-row-page-chip";
     const label = document.createElement("span");
     label.textContent = options.symbolPageLabel;
-    chip.append(label, createLucideIcon(ArrowUpRight, "shader-viewer-v2-index-row-page-icon"));
+    chip.append(label, createLucideIcon(ArrowUpRight, "shader-ide-index-row-page-icon"));
     page.appendChild(chip);
     row.appendChild(page);
   }
@@ -82,10 +82,10 @@ export function renderSymbolIndexEntries(options: RenderSymbolIndexEntriesOption
   chunkObserver?.disconnect();
   chunkObserver = null;
   options.listEl.replaceChildren();
-  options.listEl.classList.add("shader-viewer-v2-index-rows");
+  options.listEl.classList.add("shader-ide-index-rows");
   let drawn = 0;
   const sentinel = document.createElement("div");
-  sentinel.className = "shader-viewer-v2-index-sentinel";
+  sentinel.className = "shader-ide-index-sentinel";
   const drawChunk = () => {
     const fragment = document.createDocumentFragment();
     for (const entry of options.entries.slice(drawn, drawn + CHUNK)) fragment.appendChild(indexRow(entry, options));
@@ -111,7 +111,7 @@ export function renderSymbolIndexEntries(options: RenderSymbolIndexEntriesOption
 // ↓ from the search box goes to the first row; ↑/↓ move between rows; ↑ on
 // the first row returns to the search box. Enter opens (native button).
 export function bindIndexKeyboard(searchInput: HTMLInputElement, listEl: HTMLElement): void {
-  const rows = () => Array.from(listEl.querySelectorAll<HTMLButtonElement>(".shader-viewer-v2-index-open"));
+  const rows = () => Array.from(listEl.querySelectorAll<HTMLButtonElement>(".shader-ide-index-open"));
   searchInput.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowDown") return;
     const first = rows()[0];

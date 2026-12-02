@@ -1,5 +1,5 @@
-import type { ViewerV2FilePayload } from "../types";
-import type { ViewerV2DocumentSnapshot } from "../types";
+import type { ViewerFilePayload } from "../types";
+import type { ViewerDocumentSnapshot } from "../types";
 import {
   getVirtualFileById,
   isVirtualFileId,
@@ -12,8 +12,8 @@ import { getLiveModelForFile, hasTrackedModelEntry } from "./model-registry";
 import { parseShaderLabScopeRouter } from "../viewer/shaderlab-router";
 
 export type DocumentSourceController = {
-  loadFilePayload: (fileId: string) => Promise<ViewerV2FilePayload>;
-  captureStaticDocumentSnapshot: (fileId: string) => Promise<ViewerV2DocumentSnapshot>;
+  loadFilePayload: (fileId: string) => Promise<ViewerFilePayload>;
+  captureStaticDocumentSnapshot: (fileId: string) => Promise<ViewerDocumentSnapshot>;
 };
 
 function resolveVirtualFilePayloadSource(
@@ -33,7 +33,7 @@ function resolveVirtualFilePayloadSource(
   };
 }
 
-function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFile): ViewerV2FilePayload {
+function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFile): ViewerFilePayload {
   const { source, reason } = resolveVirtualFilePayloadSource(state, file);
   traceRuntime("document", "virtual-payload-source", {
     fileId: file.fileId,
@@ -52,9 +52,9 @@ function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFil
 // package files that only Index v5 knows.
 function buildSourceOnlyPayload(
   state: RuntimeState,
-  file: Pick<ViewerV2FilePayload, "fileId" | "fileKey" | "displayPath" | "language">,
+  file: Pick<ViewerFilePayload, "fileId" | "fileKey" | "displayPath" | "language">,
   source: string,
-): ViewerV2FilePayload {
+): ViewerFilePayload {
   const lineCount = Math.max(1, source.split(/\r?\n/).length);
   const shaderlabRouter = file.language === "shaderlab"
     ? parseShaderLabScopeRouter(file.fileId, source)
@@ -119,7 +119,7 @@ function resolveStaticSnapshotFallbackReason(state: RuntimeState, fileId: string
 }
 
 export function createDocumentSourceController(state: RuntimeState): DocumentSourceController {
-  async function loadFilePayload(fileId: string): Promise<ViewerV2FilePayload> {
+  async function loadFilePayload(fileId: string): Promise<ViewerFilePayload> {
     if (isVirtualFileId(fileId)) {
       const virtual = getVirtualFileById(state.virtualWorkspace, fileId);
       if (!virtual) {
@@ -155,7 +155,7 @@ export function createDocumentSourceController(state: RuntimeState): DocumentSou
     return promise;
   }
 
-  async function captureStaticDocumentSnapshot(fileId: string): Promise<ViewerV2DocumentSnapshot> {
+  async function captureStaticDocumentSnapshot(fileId: string): Promise<ViewerDocumentSnapshot> {
     const payload = await loadFilePayload(fileId);
     const snapshot = {
       source: String(payload.source || ""),

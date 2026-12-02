@@ -1,4 +1,4 @@
-import type { ViewerV2LoadingPopupOwner } from "../viewer/loading-status";
+import type { ViewerLoadingPopupOwner } from "../viewer/loading-status";
 import { listVirtualWorkspaceSupportedExtensions } from "../state/virtual-workspace-state";
 
 // Editor zoom (2026-12-01): phones start smaller so more of a line fits.
@@ -41,7 +41,7 @@ export const DEFINITION_NAV_COMMAND_IDS = [
 ] as const;
 export const PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS = 3000;
 export const PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS = 1200;
-export const LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS: ViewerV2LoadingPopupOwner = "preprocess-analysis";
+export const LOADING_POPUP_OWNER_PREPROCESS_ANALYSIS: ViewerLoadingPopupOwner = "preprocess-analysis";
 export const PREPROCESS_TASK_PRIORITY_BACKGROUND = 10;
 export const PREPROCESS_TASK_PRIORITY_USER_VISIBLE = 20;
 export const PREPROCESS_TASK_PRIORITY_USER_BLOCKING = 30;

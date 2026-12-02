@@ -5,11 +5,11 @@ import {
   type ParsedDeepLinkState,
 } from "../workspace/share-link";
 import {
-  parseViewerV2WorkbenchPageId,
-  type ViewerV2WorkbenchPageId,
+  parseViewerWorkbenchPageId,
+  type ViewerWorkbenchPageId,
 } from "../state/workbench-state";
-import type { ViewerV2Locale } from "../i18n";
-import type { ViewerV2LocaleRouteMap } from "./runtime-state";
+import type { ViewerLocale } from "../i18n";
+import type { ViewerLocaleRouteMap } from "./runtime-state";
 import {
   buildHelpDocsById,
   loadHelpCatalogFallback,
@@ -24,10 +24,10 @@ import {
 } from "./routing-locale";
 
 export type BootstrapRouting = {
-  locale: ViewerV2Locale;
-  localeRoutes: ViewerV2LocaleRouteMap;
-  routePageId: ViewerV2WorkbenchPageId;
-  workbenchPageRoutes: Record<ViewerV2WorkbenchPageId, string>;
+  locale: ViewerLocale;
+  localeRoutes: ViewerLocaleRouteMap;
+  routePageId: ViewerWorkbenchPageId;
+  workbenchPageRoutes: Record<ViewerWorkbenchPageId, string>;
   deepLink: ParsedDeepLinkState;
   deepLinkHelpDocId: string | null;
   helpCatalog: ViewerHelpCatalog;
@@ -54,7 +54,7 @@ export function resolveConfiguredSiteOrigin(): string {
 export async function resolveBootstrapRouting(root: HTMLElement): Promise<BootstrapRouting> {
   const locale = parseViewerLocale(root.dataset.locale);
   const localeRoutes = resolveLocaleRouteMap(root);
-  const routePageId = parseViewerV2WorkbenchPageId(root.dataset.workbenchPage) || "code";
+  const routePageId = parseViewerWorkbenchPageId(root.dataset.workbenchPage) || "code";
   const deepLink = parseDeepLinkStateFromUrl();
   const deepLinkHelpDocId = parseHelpDocIdFromUrl();
   const helpCatalog =

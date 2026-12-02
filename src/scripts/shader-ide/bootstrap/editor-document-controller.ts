@@ -15,7 +15,7 @@ import { traceRuntime } from "../runtime-trace";
 import {
   type MonacoLike,
   type RuntimeState,
-  type ViewerV2NavigationEntry,
+  type ViewerNavigationEntry,
 } from "./runtime-state";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import {
@@ -61,7 +61,7 @@ export type EditorDocumentController = {
   refreshSemanticTokensForActiveModel: () => void;
   openFile: (fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
   navigateToEntry: (
-    entry: ViewerV2NavigationEntry,
+    entry: ViewerNavigationEntry,
     options?: { trackHistory?: boolean; clearForward?: boolean },
   ) => Promise<void>;
   navigateHistory: (direction: "back" | "forward") => Promise<void>;
@@ -83,7 +83,7 @@ function setFileStatus(
   );
 }
 
-function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2NavigationEntry {
+function normalizeNavEntry(fileId: string, line: number, col: number): ViewerNavigationEntry {
   return {
     fileId,
     line: Math.max(1, Math.floor(Number(line || 1))),
@@ -91,12 +91,12 @@ function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2N
   };
 }
 
-function isSameNavEntry(a: ViewerV2NavigationEntry | null, b: ViewerV2NavigationEntry | null): boolean {
+function isSameNavEntry(a: ViewerNavigationEntry | null, b: ViewerNavigationEntry | null): boolean {
   if (!a || !b) return false;
   return a.fileId === b.fileId && a.line === b.line && a.col === b.col;
 }
 
-function pushNavBack(state: RuntimeState, entry: ViewerV2NavigationEntry): void {
+function pushNavBack(state: RuntimeState, entry: ViewerNavigationEntry): void {
   const MAX_NAV_STACK = 240;
   state.navBack.push(entry);
   if (state.navBack.length > MAX_NAV_STACK) {
@@ -179,7 +179,7 @@ export function createEditorDocumentController(
     const timer = window.setTimeout(() => {
       state.updateTimers.delete(fileId);
       void sendDocumentUpdate(fileId).catch((error) => {
-        console.warn("[shader-viewer-v2] updateDocument failed", { fileId, error });
+        console.warn("[shader-ide] updateDocument failed", { fileId, error });
       });
     }, 160);
     state.updateTimers.set(fileId, timer);
@@ -254,12 +254,12 @@ export function createEditorDocumentController(
       traceRuntime("document", "semantic-tokens-provider-invalidate", {
         fileId: currentFileId,
       });
-      state.editor.trigger("shader-viewer-v2", "editor.action.forceRetokenize", null);
+      state.editor.trigger("shader-ide", "editor.action.forceRetokenize", null);
       traceRuntime("document", "semantic-tokens-force-retokenize", {
         fileId: currentFileId,
       });
     } catch (error) {
-      console.warn("[shader-viewer-v2] semantic token retokenize failed", { fileId: currentFileId, error });
+      console.warn("[shader-ide] semantic token retokenize failed", { fileId: currentFileId, error });
     }
     refreshOutlineForCurrentFile();
     state.editor.focus();
@@ -270,7 +270,7 @@ export function createEditorDocumentController(
     state.layout.navForwardEl.disabled = state.navForward.length === 0;
   }
 
-  function captureCurrentNavigationEntry(): ViewerV2NavigationEntry | null {
+  function captureCurrentNavigationEntry(): ViewerNavigationEntry | null {
     const model = state.editor.getModel();
     const position = state.editor.getPosition();
     if (!model || !position) {
@@ -285,7 +285,7 @@ export function createEditorDocumentController(
   }
 
   async function navigateToEntry(
-    entry: ViewerV2NavigationEntry,
+    entry: ViewerNavigationEntry,
     options?: {
       trackHistory?: boolean;
       clearForward?: boolean;
@@ -355,7 +355,7 @@ export function createEditorDocumentController(
     if (typeof state.editor.setHiddenAreas !== "function") {
       return;
     }
-    state.editor.setHiddenAreas(ranges, "svv2-embed-line-range");
+    state.editor.setHiddenAreas(ranges, "ide-embed-line-range");
   }
 
   function resolveEmbedLineRangeForModel(

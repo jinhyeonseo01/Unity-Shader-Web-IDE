@@ -8,13 +8,13 @@ export type Range = {
   end: Position;
 };
 
-export type ViewerV2FileLanguage = "hlsl" | "shaderlab";
+export type ViewerFileLanguage = "hlsl" | "shaderlab";
 
-export type ViewerV2FileEntry = {
+export type ViewerFileEntry = {
   fileId: string;
   fileKey: string;
   displayPath: string;
-  language: ViewerV2FileLanguage;
+  language: ViewerFileLanguage;
   lineCount: number;
   symbolCount: number;
   outlineCount: number;
@@ -22,7 +22,7 @@ export type ViewerV2FileEntry = {
   filePath: string;
 };
 
-export type ViewerV2SymbolKind =
+export type ViewerSymbolKind =
   | "function"
   | "macro"
   | "struct"
@@ -41,62 +41,17 @@ export type ViewerV2SymbolKind =
   | "unity-macro"
   | "unity-shader-variable";
 
-export type ViewerV2ReferenceKind = "definition" | "read" | "write" | "call" | "include" | "attribute";
+export type ViewerReferenceKind = "definition" | "read" | "write" | "call" | "include" | "attribute";
 
-export type ViewerV2SourceKind = "user" | "builtin" | "generated";
-export type ViewerV2BranchState = "active" | "inactive" | "unknown";
+export type ViewerSourceKind = "user" | "builtin" | "generated";
 
-export type ViewerV2TypeRefKind =
-  | "primitive"
-  | "vector"
-  | "matrix"
-  | "struct"
-  | "array"
-  | "alias"
-  | "functionReturn"
-  | "unknown";
+export type ViewerBranchState = "active" | "inactive" | "unknown";
 
-export type ViewerV2TypeRef = {
-  typeRefId: string;
-  kind: ViewerV2TypeRefKind;
-  name: string;
-  elementTypeId?: string | null;
-  rows?: number | null;
-  cols?: number | null;
-  arraySize?: number | null;
-  targetTypeId?: string | null;
-  qualifiedKey?: string;
-  sourceFileId?: string | null;
-  sourceScopeId?: string | null;
-};
-
-export type ViewerV2BindingDeclKind =
-  | "local"
-  | "param"
-  | "global"
-  | "field"
-  | "function"
-  | "macro"
-  | "include"
-  | "type";
-
-export type ViewerV2Binding = {
-  bindingId: string;
-  fileId: string;
-  name: string;
-  scopeId: string;
-  declKind: ViewerV2BindingDeclKind;
-  typeRefId: string;
-  declRange: Range;
-  symbolId?: string | null;
-  containerBindingId?: string | null;
-};
-
-export type ViewerV2Symbol = {
+export type ViewerSymbol = {
   symbolId: string;
   symbolKey?: string;
   fileId: string;
-  kind: ViewerV2SymbolKind;
+  kind: ViewerSymbolKind;
   name: string;
   range: Range;
   detail?: string;
@@ -107,37 +62,37 @@ export type ViewerV2Symbol = {
   overloadGroupId?: string | null;
   signatureHash?: string | null;
   stageMask?: string[];
-  sourceKind?: ViewerV2SourceKind;
+  sourceKind?: ViewerSourceKind;
   typeRefId?: string | null;
   builtin?: boolean;
   guardExpr?: string | null;
-  branchState?: ViewerV2BranchState;
+  branchState?: ViewerBranchState;
   declContext?: {
     phase: "declaration" | "definition" | "unknown";
     scopePath?: string[];
   } | null;
 };
 
-export type ViewerV2Reference = {
+export type ViewerReference = {
   refId: string;
   symbolId: string;
   fileId: string;
   name: string;
   range: Range;
-  refKind: ViewerV2ReferenceKind;
+  refKind: ViewerReferenceKind;
   accessMode: "read" | "write" | "call" | "definition" | "include" | "attribute";
   contextScopeId?: string | null;
   callsiteId?: string | null;
   resolvedSymbolId?: string | null;
   resolvedOverloadKey?: string | null;
-  branchState?: ViewerV2BranchState;
+  branchState?: ViewerBranchState;
 };
 
-export type ViewerV2BlockKind = "embedded-hlsl";
+export type ViewerBlockKind = "embedded-hlsl";
 
-export type ViewerV2BlockMapEntry = {
+export type ViewerBlockMapEntry = {
   blockId: string;
-  kind: ViewerV2BlockKind;
+  kind: ViewerBlockKind;
   hostStartLine: number;
   hostEndLine: number;
   contentStartLine: number;
@@ -146,13 +101,13 @@ export type ViewerV2BlockMapEntry = {
   endKeyword: string;
 };
 
-export type ViewerV2SourceMapEntry = {
+export type ViewerSourceMapEntry = {
   blockId: string;
   embeddedStartLine: number;
   hostStartLine: number;
 };
 
-export type ViewerV2LocalScope = {
+export type ViewerLocalScope = {
   scopeId: string;
   fileId: string;
   parentScopeId?: string | null;
@@ -161,161 +116,39 @@ export type ViewerV2LocalScope = {
   kind: "file" | "function" | "struct" | "cbuffer" | "block";
 };
 
-export type ViewerV2TokenContext = {
+export type ViewerTokenContext = {
   startLine: number;
   endLine: number;
   languageContext: "shaderlab" | "hlsl" | "embedded-hlsl";
   blockId?: string | null;
 };
 
-export type ViewerV2FilePayload = {
+export type ViewerFilePayload = {
   schemaVersion: string;
   generatedAt: string;
   versionDir: string;
   fileId: string;
   fileKey: string;
   displayPath: string;
-  language: ViewerV2FileLanguage;
+  language: ViewerFileLanguage;
   lineCount: number;
   source: string;
-  blockMap: ViewerV2BlockMapEntry[];
-  sourceMap: ViewerV2SourceMapEntry[];
-  localScopes: ViewerV2LocalScope[];
-  tokenContexts: ViewerV2TokenContext[];
+  blockMap: ViewerBlockMapEntry[];
+  sourceMap: ViewerSourceMapEntry[];
+  localScopes: ViewerLocalScope[];
+  tokenContexts: ViewerTokenContext[];
   symbolIds: string[];
 };
 
-export type ViewerV2SymbolTable = {
-  schemaVersion: string;
-  generatedAt: string;
-  versionDir: string;
-  kind: "shader-viewer-symbol-table-v2";
-  symbolCount: number;
-  referenceCount: number;
-  symbols: ViewerV2Symbol[];
-  references: ViewerV2Reference[];
-};
+export type ViewerDomainKind = "macro" | "include" | "type" | "value";
 
-export type ViewerV2SymbolChunkEntry = {
-  chunkKey: string;
-  path: string;
-  symbolCount: number;
-  referenceCount: number;
-  byteSize?: number;
-};
-
-export type ViewerV2SymbolsIndex = {
-  schemaVersion: string;
-  generatedAt: string;
-  versionDir: string;
-  buildVersion?: string;
-  kind: "shader-viewer-symbol-index-v2";
-  symbolCount: number;
-  referenceCount: number;
-  chunkTargetBytes?: number;
-  chunks: ViewerV2SymbolChunkEntry[];
-};
-
-export type ViewerV2DomainKind = "macro" | "include" | "type" | "value";
-
-export type ViewerV2ChunkEntry = {
-  chunkKey: string;
-  path: string;
-  entryCount: number;
-  byteSize?: number;
-};
-
-export type ViewerV2TypeTableIndex = {
+export type ViewerManifest = {
   schemaVersion: "4.0";
   generatedAt: string;
   versionDir: string;
+  kind: "shader-ide-index";
   buildVersion?: string;
-  kind: "shader-viewer-type-table-index-v4";
-  typeCount: number;
-  chunkTargetBytes?: number;
-  chunks: ViewerV2ChunkEntry[];
-};
-
-export type ViewerV2BindingTableIndex = {
-  schemaVersion: "4.0";
-  generatedAt: string;
-  versionDir: string;
-  buildVersion?: string;
-  kind: "shader-viewer-binding-table-index-v4";
-  bindingCount: number;
-  chunkTargetBytes?: number;
-  chunks: ViewerV2ChunkEntry[];
-};
-
-export type ViewerV2DomainIndex = {
-  schemaVersion: "4.0";
-  generatedAt: string;
-  versionDir: string;
-  buildVersion?: string;
-  kind: "shader-viewer-domain-index-v4";
-  domain: ViewerV2DomainKind;
-  symbolCount: number;
-  referenceCount: number;
-  chunkTargetBytes?: number;
-  chunks: ViewerV2ChunkEntry[];
-};
-
-export type ViewerV2TypeTableChunk = {
-  schemaVersion: "4.0";
-  generatedAt: string;
-  versionDir: string;
-  buildVersion?: string;
-  kind: "shader-viewer-type-table-chunk-v4";
-  chunkKey: string;
-  typeCount: number;
-  types: ViewerV2TypeRef[];
-};
-
-export type ViewerV2BindingTableChunk = {
-  schemaVersion: "4.0";
-  generatedAt: string;
-  versionDir: string;
-  buildVersion?: string;
-  kind: "shader-viewer-binding-table-chunk-v4";
-  chunkKey: string;
-  bindingCount: number;
-  bindings: ViewerV2Binding[];
-};
-
-export type ViewerV2DomainChunk = {
-  schemaVersion: "4.0";
-  generatedAt: string;
-  versionDir: string;
-  buildVersion?: string;
-  kind: "shader-viewer-domain-chunk-v4";
-  domain: ViewerV2DomainKind;
-  chunkKey: string;
-  symbolCount: number;
-  referenceCount: number;
-  symbols: ViewerV2Symbol[];
-  references: ViewerV2Reference[];
-};
-
-export type ViewerV2SymbolsChunk = {
-  schemaVersion: string;
-  generatedAt: string;
-  versionDir: string;
-  buildVersion?: string;
-  kind: "shader-viewer-symbol-chunk-v2";
-  chunkKey: string;
-  symbolCount: number;
-  referenceCount: number;
-  symbols: ViewerV2Symbol[];
-  references: ViewerV2Reference[];
-};
-
-export type ViewerV2Manifest = {
-  schemaVersion: "4.0";
-  generatedAt: string;
-  versionDir: string;
-  kind: "shader-viewer-index-v2";
-  buildVersion?: string;
-  files: ViewerV2FileEntry[];
+  files: ViewerFileEntry[];
   includeGraph: Array<{
     sourceFileId?: string;
     fileId?: string;
@@ -326,48 +159,34 @@ export type ViewerV2Manifest = {
     range: Range;
   }>;
   languageCatalogPath: string;
-  domainIndexPaths: Record<ViewerV2DomainKind, string>;
+  domainIndexPaths: Record<ViewerDomainKind, string>;
   typeTablePaths: string[];
   bindingTablePaths: string[];
   initialFileId?: string | null;
 };
 
-export type ViewerV2OutlineItem = {
+export type ViewerOutlineItem = {
   symbolId: string;
-  kind: ViewerV2SymbolKind;
+  kind: ViewerSymbolKind;
   name: string;
   range: Range;
 };
 
-export type ViewerV2Location = {
+export type ViewerLocation = {
   fileId: string;
   range: Range;
   score?: number;
   reason?: string;
 };
 
-export type ViewerV2AnalysisContextOverlay = {
+export type ViewerAnalysisContextOverlay = {
   hostContext?: Record<string, unknown> | null;
   extraReachableFileIds?: string[];
   extraMacros?: string[];
 };
 
-export type ViewerV2SemanticToken = {
-  line: number;
-  startCol: number;
-  length: number;
-  tokenType: string;
-  tokenModifiers?: string[];
-};
-
 // A document's text at a model version.
-export type ViewerV2DocumentSnapshot = {
+export type ViewerDocumentSnapshot = {
   source: string;
   version: number;
-};
-
-export type ViewerV2SemanticTokens = {
-  tokenTypes: string[];
-  tokenModifiers: string[];
-  tokens: ViewerV2SemanticToken[];
 };

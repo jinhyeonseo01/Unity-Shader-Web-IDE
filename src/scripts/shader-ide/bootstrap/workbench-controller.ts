@@ -1,4 +1,4 @@
-import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
+import type { RuntimeState, ViewerNavigationEntry } from "./runtime-state";
 import {
   createWorkbenchPagesController,
   type WorkbenchPagesController,
@@ -8,10 +8,10 @@ import {
   type WorkspaceRuntimeController,
   type WorkspaceRuntimeSyncOptions,
 } from "./workspace-runtime-controller";
-import type { ViewerV2WorkbenchPageId } from "../state/workbench-state";
+import type { ViewerWorkbenchPageId } from "../state/workbench-state";
 import type { WorkbenchSessionSnapshotV1 } from "../state/session-storage";
 import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
-import type { ViewerV2FilePayload } from "../types";
+import type { ViewerFilePayload } from "../types";
 import type { WorkspaceDialogApi } from "../workspace/file-prompts";
 import type { ViewerContextActionId } from "../viewer/context-menu";
 
@@ -23,7 +23,7 @@ type TextFn = (
 
 type NavigateToEntryFn = (
   state: RuntimeState,
-  entry: ViewerV2NavigationEntry,
+  entry: ViewerNavigationEntry,
   options?: { trackHistory?: boolean; clearForward?: boolean },
 ) => Promise<void>;
 
@@ -32,7 +32,7 @@ export type WorkbenchControllerDeps = {
   dialogApi: WorkspaceDialogApi;
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
-  loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
+  loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerFilePayload>;
   navigateToEntry: NavigateToEntryFn;
   applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
   applyAllKnownDiagnostics: (state: RuntimeState) => void;
@@ -54,12 +54,12 @@ export type WorkbenchController = {
   captureActiveEditorCursor: () => void;
   primeRecentHistoryState: () => boolean;
   persistSessionSnapshot: (
-    pageId?: ViewerV2WorkbenchPageId,
+    pageId?: ViewerWorkbenchPageId,
     options?: { resume?: boolean },
   ) => void;
   clearEditWorkspaceRestoreState: () => void;
-  readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
-  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
+  readSessionSnapshot: (pageId: ViewerWorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId> | null;
+  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId>) => boolean;
   restoreRecentHistoryForCurrentPage: () => boolean;
   clearRecentHistory: () => void;
   applyWorkspaceSharePayload: (

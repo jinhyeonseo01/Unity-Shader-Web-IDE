@@ -1,11 +1,11 @@
-import type { ViewerV2Location, ViewerV2OutlineItem } from "../types";
+import type { ViewerLocation, ViewerOutlineItem } from "../types";
 import type { MonacoLike, RuntimeState } from "./runtime-state";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import { getModelFileId, getTrackedModelVersion } from "./model-registry";
 import type { StrictNavigationController } from "./strict-navigation-controller";
 import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
-import { getViewerV2Text } from "../i18n";
+import { getViewerText } from "../i18n";
 import { inactiveSpanAt, SEMANTIC_LEGEND, type InactiveSpan } from "../../../analysis-core/services/file-view";
 import { hoverAt, outlineOf, workspaceCompletions, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
@@ -24,7 +24,7 @@ export function createMonacoProviderRegistry(
     fileViews: { semanticTokensFor: (fileId: string) => Promise<Uint32Array> };
   },
 ) {
-  async function resolveMonacoLocations(locations: ViewerV2Location[]) {
+  async function resolveMonacoLocations(locations: ViewerLocation[]) {
     const resolved: Array<{ uri: any; range: any }> = [];
     for (const item of locations) {
       try {
@@ -35,7 +35,7 @@ export function createMonacoProviderRegistry(
           range: toMonacoRange(state.monaco, item.range),
         });
       } catch (error) {
-        console.warn("[shader-viewer-v2] skipped unresolved navigation target", { fileId: item.fileId, error });
+        console.warn("[shader-ide] skipped unresolved navigation target", { fileId: item.fileId, error });
       }
     }
     return resolved;
@@ -74,7 +74,7 @@ export function createMonacoProviderRegistry(
       });
 
       const droppedArgText = (span: InactiveSpan): string => {
-        const text = (key: Parameters<typeof getViewerV2Text>[1], params?: Record<string, string>) => getViewerV2Text(state.locale, key, params);
+        const text = (key: Parameters<typeof getViewerText>[1], params?: Record<string, string>) => getViewerText(state.locale, key, params);
         const parts = [span.definition
           ? text("hover.droppedArg", { macro: span.macro, location: `${span.definition.fileId}:${span.definition.line}` })
           : text("hover.droppedArgPlain", { macro: span.macro })];
@@ -101,7 +101,7 @@ export function createMonacoProviderRegistry(
               contents: [
                 { value: `\`\`\`hlsl\n${indexedHover.title}\n\`\`\`` },
                 { value: `${indexedHover.kind} · \`${defined}\`` },
-                ...(indexedHover.off ? [{ value: `*${getViewerV2Text(state.locale, "hover.macroOff")}*` }] : []),
+                ...(indexedHover.off ? [{ value: `*${getViewerText(state.locale, "hover.macroOff")}*` }] : []),
                 ...droppedNote,
               ],
             };
@@ -157,7 +157,7 @@ export function createMonacoProviderRegistry(
           // The file's profile, from its one source (Index v5 or the worker).
           const core = await outlineOf(fileId, String(model?.getValue?.() ?? ""));
           const symbols = core ?? [];
-          return symbols.map((item: ViewerV2OutlineItem) => ({
+          return symbols.map((item: ViewerOutlineItem) => ({
             name: item.name,
             detail: item.kind,
             kind:

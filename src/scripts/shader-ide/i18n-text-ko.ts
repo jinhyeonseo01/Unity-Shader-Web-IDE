@@ -1,6 +1,6 @@
-import type { ViewerV2TextKey } from "./i18n-types";
+import type { ViewerTextKey } from "./i18n-types";
 
-export const KO_TEXT: Record<ViewerV2TextKey, string> = {
+export const KO_TEXT: Record<ViewerTextKey, string> = {
   "language.label": "언어",
   "language.ko": "한국어",
   "language.en": "English",

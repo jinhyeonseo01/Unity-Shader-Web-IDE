@@ -1,4 +1,4 @@
-import { getViewerV2Text } from "../i18n";
+import { getViewerText } from "../i18n";
 import { enabledMacrosWithEnvironment, readStoredRenderingEnvironment } from "./rendering-environment-state";
 import { createSymbolIndexQueryCache } from "../index/symbol-index-query";
 import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-state";
@@ -89,11 +89,11 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     highlightAnalysisPopupVisible: false,
     highlightAnalysisProgressToken: null,
     highlightAnalysisPreloadStepCount: 0,
-    highlightAnalysisPopupTitle: getViewerV2Text(
+    highlightAnalysisPopupTitle: getViewerText(
       args.locale,
       "loading.popup.preprocessAnalysisTitle",
     ),
-    highlightAnalysisPopupDetail: getViewerV2Text(
+    highlightAnalysisPopupDetail: getViewerText(
       args.locale,
       "loading.popup.preprocessAnalysisDetail",
     ),

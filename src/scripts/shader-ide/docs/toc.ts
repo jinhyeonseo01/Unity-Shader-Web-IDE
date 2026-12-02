@@ -1,4 +1,4 @@
-export type ViewerV2DocsTocEntry = {
+export type ViewerDocsTocEntry = {
   id: string;
   level: number;
   text: string;
@@ -7,7 +7,7 @@ export type ViewerV2DocsTocEntry = {
 };
 
 type DocsTocRuntimeState = {
-  docsTocEntries: ViewerV2DocsTocEntry[];
+  docsTocEntries: ViewerDocsTocEntry[];
   docsTocActiveId: string | null;
   docsTocResizeObserver: ResizeObserver | null;
   layout: {
@@ -123,7 +123,7 @@ export function syncDocsTocActiveFromScroll(state: DocsTocRuntimeState): void {
   setDocsTocActiveEntry(state, activeId);
 }
 
-export function scrollDocsHeadingIntoView(state: DocsTocRuntimeState, entry: ViewerV2DocsTocEntry): void {
+export function scrollDocsHeadingIntoView(state: DocsTocRuntimeState, entry: ViewerDocsTocEntry): void {
   const pageTop = state.layout.docsPageEl.getBoundingClientRect().top;
   const headingTop = entry.headingEl.getBoundingClientRect().top;
   const nextScrollTop = state.layout.docsPageEl.scrollTop + (headingTop - pageTop) - DOCS_TOC_SCROLL_OFFSET_PX;
@@ -138,7 +138,7 @@ export function renderDocsToc(state: DocsTocRuntimeState): void {
   resetDocsTocState(state);
 
   const headings = Array.from(
-    state.layout.docsContentEl.querySelectorAll<HTMLHeadingElement>("[data-svv2-docs-body] :is(h2, h3, h4)"),
+    state.layout.docsContentEl.querySelectorAll<HTMLHeadingElement>("[data-ide-docs-body] :is(h2, h3, h4)"),
   );
   if (headings.length === 0) {
     hideDocsToc(state);
@@ -172,11 +172,11 @@ export function renderDocsToc(state: DocsTocRuntimeState): void {
     const normalizedLevel = Math.max(1, Math.min(4, entry.level - baseLevel + 1));
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `shader-viewer-v2-docs-toc-link is-level-${normalizedLevel}`;
-    button.dataset.svv2DocsTocId = entry.id;
+    button.className = `shader-ide-docs-toc-link is-level-${normalizedLevel}`;
+    button.dataset.ideDocsTocId = entry.id;
     button.textContent = entry.text;
     button.title = entry.text;
-    const tocEntry: ViewerV2DocsTocEntry = {
+    const tocEntry: ViewerDocsTocEntry = {
       ...entry,
       level: normalizedLevel,
       linkEl: button,

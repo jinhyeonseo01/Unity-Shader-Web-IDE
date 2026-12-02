@@ -1,6 +1,6 @@
 import { EN_TEXT } from "../i18n-text-en";
-import type { ViewerV2TextKey } from "../i18n-types";
-import { getViewerV2Text, getViewerV2WorkbenchPages, type ViewerV2Locale } from "../i18n";
+import type { ViewerTextKey } from "../i18n-types";
+import { getViewerText, getViewerWorkbenchPages, type ViewerLocale } from "../i18n";
 import { renderFeatureNav } from "../ui/feature-nav";
 import { renderFilesPanel } from "../ui/files-panel";
 import { renderTopTabs } from "../ui/top-tabs";
@@ -12,7 +12,7 @@ import {
 } from "../viewer/context-menu";
 import {
   renderSymbolIndexEntries,
-  type ViewerV2IndexSymbolEntry,
+  type ViewerIndexSymbolEntry,
 } from "../ui/symbol-index-page";
 import { querySymbolIndex } from "../index/symbol-index-query";
 import { hideDocsToc, renderDocsToc, resetDocsTocState } from "../docs/toc";
@@ -20,10 +20,10 @@ import { dispatchShaderRefGraphSetRoot } from "../graph/events";
 import { moveTabFileToEnd, reorderTabFiles } from "../state/tab-strip-state";
 import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
 import { listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
-import { resolveViewerV2WorkbenchPageMode } from "../state/workbench-state";
+import { resolveViewerWorkbenchPageMode } from "../state/workbench-state";
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import { IDE_FILE_INDEX_ROUTE_PATH } from "../../../lib/ide-file-routes.mjs";
-import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
+import type { RuntimeState, ViewerNavigationEntry } from "./runtime-state";
 import type { WorkspaceRuntimeController } from "./workspace-runtime-controller";
 import { traceRuntime } from "../runtime-trace";
 import type { ViewerHelpDoc } from "../docs/help-doc-types";
@@ -39,7 +39,7 @@ type TextFn = (
 
 type NavigateToEntryFn = (
   state: RuntimeState,
-  entry: ViewerV2NavigationEntry,
+  entry: ViewerNavigationEntry,
   options?: { trackHistory?: boolean; clearForward?: boolean },
 ) => Promise<void>;
 
@@ -63,7 +63,7 @@ export type WorkbenchPagesSurfaceController = {
   renderIndexPage: () => void;
   renderFeatureNavigation: () => void;
   syncLanguageSelector: () => void;
-  buildLanguageSwitchUrl: (targetLocale: ViewerV2Locale) => string;
+  buildLanguageSwitchUrl: (targetLocale: ViewerLocale) => string;
   applyWorkbenchPageState: () => void;
   syncToolbarTransferButtons: () => void;
   syncProjectSymbolUiState: () => void;
@@ -86,21 +86,21 @@ export function createWorkbenchPagesSurfaceController(
   function quickStartRow(fileId: string): HTMLButtonElement {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "shader-viewer-v2-quick-start-row";
+    button.className = "shader-ide-quick-start-row";
     button.title = fileId;
     const slash = fileId.lastIndexOf("/");
     const name = fileId.slice(slash + 1);
     const dot = name.lastIndexOf(".");
     const ext = dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
     const badge = document.createElement("span");
-    badge.className = `shader-viewer-v2-quick-start-ext is-${ext}`;
+    badge.className = `shader-ide-quick-start-ext is-${ext}`;
     badge.textContent = ext;
     badge.setAttribute("aria-hidden", "true");
     const label = document.createElement("span");
-    label.className = "shader-viewer-v2-quick-start-name";
+    label.className = "shader-ide-quick-start-name";
     label.textContent = name;
     const folder = document.createElement("span");
-    folder.className = "shader-viewer-v2-quick-start-folder";
+    folder.className = "shader-ide-quick-start-folder";
     // "<URP>/ShaderLibrary" -> "URP · ShaderLibrary"
     folder.textContent = fileId.slice(0, Math.max(0, slash)).replace(/^<([^>]+)>\/?/, "$1 · ").replace(/ · $/, "");
     button.append(badge, label, folder);
@@ -124,34 +124,34 @@ export function createWorkbenchPagesSurfaceController(
     const container = state.layout.quickStartEl;
     container.innerHTML = "";
     const page = document.createElement("div");
-    page.className = "shader-viewer-v2-quick-start-page";
+    page.className = "shader-ide-quick-start-page";
 
     const header = document.createElement("header");
-    header.className = "shader-viewer-v2-quick-start-header";
+    header.className = "shader-ide-quick-start-header";
     const heading = document.createElement("h2");
-    heading.className = "shader-viewer-v2-quick-start-title";
+    heading.className = "shader-ide-quick-start-title";
     heading.textContent = deps.text(state, "quickstart.heading");
     const description = document.createElement("p");
-    description.className = "shader-viewer-v2-quick-start-description";
+    description.className = "shader-ide-quick-start-description";
     description.textContent = deps.text(state, "quickstart.description");
     header.append(heading, description);
     page.appendChild(header);
 
     const grid = document.createElement("div");
-    grid.className = "shader-viewer-v2-quick-start-grid";
+    grid.className = "shader-ide-quick-start-grid";
     for (const group of state.quickStartGroups) {
       const fileIds = group.fileIds.filter((fileId) => state.documentState.filesById.has(fileId));
       if (fileIds.length === 0) continue;
       const section = document.createElement("section");
-      section.className = `shader-viewer-v2-quick-start-topic is-${group.kind}`;
+      section.className = `shader-ide-quick-start-topic is-${group.kind}`;
       const title = document.createElement("h3");
-      title.className = "shader-viewer-v2-quick-start-topic-title";
-      title.textContent = deps.text(state, `quickstart.topic.${group.kind}.title` as ViewerV2TextKey);
+      title.className = "shader-ide-quick-start-topic-title";
+      title.textContent = deps.text(state, `quickstart.topic.${group.kind}.title` as ViewerTextKey);
       const note = document.createElement("p");
-      note.className = "shader-viewer-v2-quick-start-topic-note";
-      note.textContent = deps.text(state, `quickstart.topic.${group.kind}.note` as ViewerV2TextKey);
+      note.className = "shader-ide-quick-start-topic-note";
+      note.textContent = deps.text(state, `quickstart.topic.${group.kind}.note` as ViewerTextKey);
       const list = document.createElement("div");
-      list.className = "shader-viewer-v2-quick-start-rows";
+      list.className = "shader-ide-quick-start-rows";
       for (const fileId of fileIds) list.appendChild(quickStartRow(fileId));
       section.append(title, note, list);
       grid.appendChild(section);
@@ -159,7 +159,7 @@ export function createWorkbenchPagesSurfaceController(
 
     if (grid.childElementCount === 0) {
       const empty = document.createElement("p");
-      empty.className = "shader-viewer-v2-quick-start-empty";
+      empty.className = "shader-ide-quick-start-empty";
       empty.textContent = deps.text(state, "quickstart.empty");
       page.appendChild(empty);
     } else {
@@ -175,11 +175,11 @@ export function createWorkbenchPagesSurfaceController(
       indicator.hidden = false;
       indicator.classList.remove("is-error");
       indicator.textContent = state.projectSymbolsReady
-        ? getViewerV2Text(state.locale, "status.symbol.refreshing.text")
-        : getViewerV2Text(state.locale, "status.symbol.loading.text");
+        ? getViewerText(state.locale, "status.symbol.refreshing.text")
+        : getViewerText(state.locale, "status.symbol.loading.text");
       indicator.title = state.projectSymbolsReady
-        ? getViewerV2Text(state.locale, "status.symbol.refreshing.title")
-        : getViewerV2Text(state.locale, "status.symbol.loading.title");
+        ? getViewerText(state.locale, "status.symbol.refreshing.title")
+        : getViewerText(state.locale, "status.symbol.loading.title");
       retryButton.hidden = true;
       retryButton.disabled = true;
       return;
@@ -196,29 +196,29 @@ export function createWorkbenchPagesSurfaceController(
     retryButton.disabled = false;
     if (state.projectSymbolsFailed && !state.projectSymbolHydrationInFlight) {
       indicator.classList.add("is-error");
-      indicator.textContent = getViewerV2Text(state.locale, "status.symbol.failed.text");
-      indicator.title = getViewerV2Text(
+      indicator.textContent = getViewerText(state.locale, "status.symbol.failed.text");
+      indicator.title = getViewerText(
         state.locale,
         "status.symbol.failed.title",
       );
-      retryButton.textContent = getViewerV2Text(state.locale, "status.symbol.retry.button.label");
-      retryButton.title = getViewerV2Text(state.locale, "status.symbol.retry.button.title");
+      retryButton.textContent = getViewerText(state.locale, "status.symbol.retry.button.label");
+      retryButton.title = getViewerText(state.locale, "status.symbol.retry.button.title");
       return;
     }
     if (state.projectSymbolsReady && state.projectSymbolRefreshFailed) {
       indicator.classList.remove("is-error");
-      indicator.textContent = getViewerV2Text(state.locale, "status.symbol.refreshFailed.text");
-      indicator.title = getViewerV2Text(
+      indicator.textContent = getViewerText(state.locale, "status.symbol.refreshFailed.text");
+      indicator.title = getViewerText(
         state.locale,
         "status.symbol.refreshFailed.title",
       );
-      retryButton.textContent = getViewerV2Text(state.locale, "status.symbol.retry.button.label");
-      retryButton.title = getViewerV2Text(state.locale, "status.symbol.retry.button.title");
+      retryButton.textContent = getViewerText(state.locale, "status.symbol.retry.button.label");
+      retryButton.title = getViewerText(state.locale, "status.symbol.retry.button.title");
       return;
     }
     indicator.classList.remove("is-error");
-    indicator.textContent = getViewerV2Text(state.locale, "status.symbol.loading.text");
-    indicator.title = getViewerV2Text(state.locale, "status.symbol.loading.title");
+    indicator.textContent = getViewerText(state.locale, "status.symbol.loading.text");
+    indicator.title = getViewerText(state.locale, "status.symbol.loading.title");
     retryButton.hidden = true;
     retryButton.disabled = true;
   }
@@ -238,11 +238,11 @@ export function createWorkbenchPagesSurfaceController(
         ? "files.mode.nonCode.embedDisabledTitle"
         : (embedEnabled ? "files.mode.code.embedTitle" : "files.mode.code.embedDisabledTitle"));
     state.layout.filesTitleEl.textContent = isEditPage
-      ? getViewerV2Text(state.locale, "files.mode.explorer.title")
-      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.sitemap.title") : getViewerV2Text(state.locale, "layout.files.title"));
+      ? getViewerText(state.locale, "files.mode.explorer.title")
+      : (isDocsPage ? getViewerText(state.locale, "files.mode.sitemap.title") : getViewerText(state.locale, "layout.files.title"));
     state.layout.filesSubtitleEl.textContent = isEditPage
       ? state.virtualWorkspace.rootPath
-      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.help.subtitle") : getViewerV2Text(state.locale, "layout.files.subtitle.generated"));
+      : (isDocsPage ? getViewerText(state.locale, "files.mode.help.subtitle") : getViewerText(state.locale, "layout.files.subtitle.generated"));
     state.layout.filesSubtitleEl.hidden = isEditPage;
     state.layout.filesWorkspaceSwitcherEl.hidden = !isEditPage;
     state.layout.filesActionsEl.hidden = !isEditPage;
@@ -250,32 +250,32 @@ export function createWorkbenchPagesSurfaceController(
       deps.workspace.renderWorkspaceSwitcher();
     }
     state.layout.filesSearchInputEl.placeholder = isEditPage
-      ? getViewerV2Text(state.locale, "files.mode.workspace.search")
+      ? getViewerText(state.locale, "files.mode.workspace.search")
       : (isDocsPage
-        ? getViewerV2Text(state.locale, "files.mode.docs.search")
-        : getViewerV2Text(state.locale, "layout.files.search.generated"));
+        ? getViewerText(state.locale, "files.mode.docs.search")
+        : getViewerText(state.locale, "layout.files.search.generated"));
     state.layout.filesEmptyEl.textContent = isEditPage
-      ? getViewerV2Text(state.locale, "files.mode.workspace.empty")
+      ? getViewerText(state.locale, "files.mode.workspace.empty")
       : (isDocsPage
-        ? getViewerV2Text(state.locale, "files.mode.docs.empty")
-        : getViewerV2Text(state.locale, "layout.files.empty.generated"));
+        ? getViewerText(state.locale, "files.mode.docs.empty")
+        : getViewerText(state.locale, "layout.files.empty.generated"));
     state.layout.exportButtonEl.setAttribute("aria-label", isEditPage
-      ? getViewerV2Text(state.locale, "files.mode.workspace.export")
-      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.export") : getViewerV2Text(state.locale, "layout.toolbar.export")));
+      ? getViewerText(state.locale, "files.mode.workspace.export")
+      : (isDocsPage ? getViewerText(state.locale, "files.mode.docs.export") : getViewerText(state.locale, "layout.toolbar.export")));
     state.layout.exportButtonEl.title = isEditPage
-      ? getViewerV2Text(state.locale, "files.mode.workspace.exportTitle")
+      ? getViewerText(state.locale, "files.mode.workspace.exportTitle")
       : (isDocsPage
-        ? getViewerV2Text(state.locale, "files.mode.docs.exportTitle")
+        ? getViewerText(state.locale, "files.mode.docs.exportTitle")
         : (isGraphPage
-          ? getViewerV2Text(state.locale, "files.mode.graph.exportDisabledTitle")
-          : getViewerV2Text(state.locale, "files.mode.file.exportTitle")));
+          ? getViewerText(state.locale, "files.mode.graph.exportDisabledTitle")
+          : getViewerText(state.locale, "files.mode.file.exportTitle")));
     state.layout.exportButtonEl.disabled = isGraphPage;
     state.layout.exportButtonEl.setAttribute("aria-disabled", isGraphPage ? "true" : "false");
-    state.layout.shareButtonEl.setAttribute("aria-label", getViewerV2Text(state.locale, "layout.toolbar.share"));
+    state.layout.shareButtonEl.setAttribute("aria-label", getViewerText(state.locale, "layout.toolbar.share"));
     state.layout.shareButtonEl.title = isEditPage
-      ? getViewerV2Text(state.locale, "files.mode.workspace.shareTitle")
-      : (isDocsPage ? getViewerV2Text(state.locale, "files.mode.docs.shareTitle") : getViewerV2Text(state.locale, "files.mode.code.shareTitle"));
-    state.layout.embedButtonEl.setAttribute("aria-label", getViewerV2Text(state.locale, "layout.toolbar.embed"));
+      ? getViewerText(state.locale, "files.mode.workspace.shareTitle")
+      : (isDocsPage ? getViewerText(state.locale, "files.mode.docs.shareTitle") : getViewerText(state.locale, "files.mode.code.shareTitle"));
+    state.layout.embedButtonEl.setAttribute("aria-label", getViewerText(state.locale, "layout.toolbar.embed"));
     state.layout.embedButtonEl.title = deps.text(state, embedTitleKey);
     state.layout.embedButtonEl.disabled = !embedEnabled;
     state.layout.embedButtonEl.setAttribute("aria-disabled", embedEnabled ? "false" : "true");
@@ -321,7 +321,7 @@ export function createWorkbenchPagesSurfaceController(
     for (const anchor of anchors) {
       if (!isDocsImageHref(anchor.getAttribute("href"))) continue;
       if (!anchor.querySelector("img")) continue;
-      anchor.classList.add("shader-viewer-v2-docs-image-link");
+      anchor.classList.add("shader-ide-docs-image-link");
     }
   }
 
@@ -379,7 +379,7 @@ export function createWorkbenchPagesSurfaceController(
   // Pages other than Documents embed only the doc index; bodies are fetched
   // once from the catalog JSON the first time a doc is shown (R8).
   const loadHelpDocContent = createHelpDocContentLoader(
-    state.layout.shellEl.closest<HTMLElement>("[data-shader-viewer-v2-root]")?.dataset.helpCatalogUrl || "",
+    state.layout.shellEl.closest<HTMLElement>("[data-shader-ide-root]")?.dataset.helpCatalogUrl || "",
     state.locale,
     state.helpDocsById,
   );
@@ -416,9 +416,9 @@ export function createWorkbenchPagesSurfaceController(
 
   function buildHelpDocHeader(doc: ViewerHelpDoc, sectionLabel: string): HTMLElement {
     const header = document.createElement("header");
-    header.className = "shader-viewer-v2-docs-header";
+    header.className = "shader-ide-docs-header";
     const eyebrow = document.createElement("p");
-    eyebrow.className = "shader-viewer-v2-docs-eyebrow";
+    eyebrow.className = "shader-ide-docs-eyebrow";
     const section = document.createElement("span");
     section.textContent = sectionLabel;
     eyebrow.append(section);
@@ -429,18 +429,18 @@ export function createWorkbenchPagesSurfaceController(
       eyebrow.append(updated);
     }
     const title = document.createElement("h1");
-    title.className = "shader-viewer-v2-docs-title";
+    title.className = "shader-ide-docs-title";
     title.textContent = doc.title;
     header.append(eyebrow, title);
     if (doc.summary) {
       const lead = document.createElement("p");
-      lead.className = "shader-viewer-v2-docs-lead";
+      lead.className = "shader-ide-docs-lead";
       lead.textContent = doc.summary;
       header.append(lead);
     }
     if (doc.fallbackLocale) {
       const note = document.createElement("p");
-      note.className = "shader-viewer-v2-docs-fallback";
+      note.className = "shader-ide-docs-fallback";
       note.textContent = deps.text(state, "docs.fallback.notice");
       header.append(note);
     }
@@ -452,7 +452,7 @@ export function createWorkbenchPagesSurfaceController(
     const next = docs[index + 1]?.doc;
     if (!prev && !next) return null;
     const nav = document.createElement("nav");
-    nav.className = "shader-viewer-v2-docs-pager";
+    nav.className = "shader-ide-docs-pager";
     const link = (doc: ViewerHelpDoc | undefined, kind: "prev" | "next"): HTMLElement => {
       if (!doc) {
         const spacer = document.createElement("span");
@@ -460,15 +460,15 @@ export function createWorkbenchPagesSurfaceController(
         return spacer;
       }
       const anchor = document.createElement("a");
-      anchor.className = `shader-viewer-v2-docs-pager-link is-${kind}`;
+      anchor.className = `shader-ide-docs-pager-link is-${kind}`;
       const url = new URL(window.location.href);
       url.searchParams.set("doc", doc.docId);
       anchor.href = url.toString();
       const label = document.createElement("span");
-      label.className = "shader-viewer-v2-docs-pager-label";
+      label.className = "shader-ide-docs-pager-label";
       label.textContent = deps.text(state, kind === "prev" ? "docs.pager.prev" : "docs.pager.next");
       const title = document.createElement("span");
-      title.className = "shader-viewer-v2-docs-pager-title";
+      title.className = "shader-ide-docs-pager-title";
       title.textContent = doc.title;
       anchor.append(label, title);
       anchor.addEventListener("click", (event) => {
@@ -485,7 +485,7 @@ export function createWorkbenchPagesSurfaceController(
   function renderHelpDocMessage(key: "docs.empty.notFound" | "docs.loading" | "docs.loadFailed"): void {
     closeDocsImageLightbox();
     const message = document.createElement("p");
-    message.className = "shader-viewer-v2-docs-message";
+    message.className = "shader-ide-docs-message";
     message.textContent = deps.text(state, key);
     state.layout.docsContentEl.replaceChildren(message);
     resetDocsTocState(state);
@@ -520,8 +520,8 @@ export function createWorkbenchPagesSurfaceController(
 
     const index = docs.findIndex((entry) => entry.doc === active);
     const body = document.createElement("div");
-    body.className = "shader-viewer-v2-docs-body";
-    body.setAttribute("data-svv2-docs-body", "");
+    body.className = "shader-ide-docs-body";
+    body.setAttribute("data-ide-docs-body", "");
     const html = String(active.html || "").trim();
     if (html) {
       body.innerHTML = html;
@@ -589,10 +589,10 @@ export function createWorkbenchPagesSurfaceController(
         reorderOpenTabsToEnd(draggedFileId);
       },
       labels: {
-        emptyText: getViewerV2Text(state.locale, "tabs.empty"),
-        closeTabTitle: getViewerV2Text(state.locale, "tabs.close.title"),
-        closeTabAria: (tabLabel: string) => getViewerV2Text(state.locale, "tabs.close.aria", { label: tabLabel }),
-        listTitle: (count: number) => getViewerV2Text(state.locale, "tabs.list.title", { count }),
+        emptyText: getViewerText(state.locale, "tabs.empty"),
+        closeTabTitle: getViewerText(state.locale, "tabs.close.title"),
+        closeTabAria: (tabLabel: string) => getViewerText(state.locale, "tabs.close.aria", { label: tabLabel }),
+        listTitle: (count: number) => getViewerText(state.locale, "tabs.list.title", { count }),
       },
       onContextMenu: (fileId, point) => {
         const hasViewerFile = state.documentState.filesById.has(fileId);
@@ -691,15 +691,15 @@ export function createWorkbenchPagesSurfaceController(
       return;
     }
     if (state.projectSymbolsFailed) {
-      state.layout.symbolsSummaryEl.textContent = getViewerV2Text(state.locale, "status.symbol.failed.text");
-      state.layout.symbolsDetailEl.textContent = getViewerV2Text(
+      state.layout.symbolsSummaryEl.textContent = getViewerText(state.locale, "status.symbol.failed.text");
+      state.layout.symbolsDetailEl.textContent = getViewerText(
         state.locale,
         "status.symbol.failed.title",
       );
       return;
     }
-    state.layout.symbolsSummaryEl.textContent = getViewerV2Text(state.locale, "layout.symbols.summary.loading");
-    state.layout.symbolsDetailEl.textContent = getViewerV2Text(state.locale, "layout.symbols.detail.loading");
+    state.layout.symbolsSummaryEl.textContent = getViewerText(state.locale, "layout.symbols.summary.loading");
+    state.layout.symbolsDetailEl.textContent = getViewerText(state.locale, "layout.symbols.detail.loading");
   }
 
   function syncIndexKindFilterOptions(): void {
@@ -715,7 +715,7 @@ export function createWorkbenchPagesSurfaceController(
         const kindKey = `index.kind.${optionValue}`;
         option.textContent = optionValue === "all"
           ? deps.text(state, "index.kind.all")
-          : (kindKey in EN_TEXT ? deps.text(state, kindKey as ViewerV2TextKey) : optionValue);
+          : (kindKey in EN_TEXT ? deps.text(state, kindKey as ViewerTextKey) : optionValue);
         select.appendChild(option);
       }
       state.indexKindOptionsRenderKey = renderKey;
@@ -724,7 +724,7 @@ export function createWorkbenchPagesSurfaceController(
     select.value = state.indexKindFilter;
   }
 
-  async function openIndexEntryInViewer(entry: ViewerV2IndexSymbolEntry): Promise<void> {
+  async function openIndexEntryInViewer(entry: ViewerIndexSymbolEntry): Promise<void> {
     if (!state.documentState.filesById.has(entry.fileId)) return;
     state.workbenchState.activePageId = "code";
     applyWorkbenchPageState();
@@ -757,18 +757,18 @@ export function createWorkbenchPagesSurfaceController(
     el.replaceChildren();
     const group = (label: string, values: string[], selected: string[], text: (value: string) => string) => {
       const section = document.createElement("div");
-      section.className = "shader-viewer-v2-index-filter-group";
+      section.className = "shader-ide-index-filter-group";
       section.setAttribute("role", "group");
       section.setAttribute("aria-label", label);
       const heading = document.createElement("span");
-      heading.className = "shader-viewer-v2-files-filter-heading";
+      heading.className = "shader-ide-files-filter-heading";
       heading.textContent = label;
       section.appendChild(heading);
       for (const value of values) {
         const on = selected.includes(value);
         const chip = document.createElement("button");
         chip.type = "button";
-        chip.className = `shader-viewer-v2-files-chip${on ? " is-on" : ""}`;
+        chip.className = `shader-ide-files-chip${on ? " is-on" : ""}`;
         chip.setAttribute("aria-pressed", on ? "true" : "false");
         chip.textContent = text(value);
         chip.addEventListener("click", () => {
@@ -789,7 +789,7 @@ export function createWorkbenchPagesSurfaceController(
     if (state.indexPackageFilter.length + state.indexTypeFilter.length > 0) {
       const reset = document.createElement("button");
       reset.type = "button";
-      reset.className = "shader-viewer-v2-files-filter-reset";
+      reset.className = "shader-ide-files-filter-reset";
       reset.textContent = deps.text(state, "files.filter.reset");
       reset.addEventListener("click", () => {
         state.indexPackageFilter.length = 0;
@@ -896,7 +896,7 @@ export function createWorkbenchPagesSurfaceController(
     const kindLabel = state.indexKindFilter === "all"
       ? deps.text(state, "index.kindLabel.all")
       : (`index.kind.${state.indexKindFilter}` in EN_TEXT
-        ? deps.text(state, `index.kind.${state.indexKindFilter}` as ViewerV2TextKey)
+        ? deps.text(state, `index.kind.${state.indexKindFilter}` as ViewerTextKey)
         : state.indexKindFilter);
     state.layout.indexSummaryEl.textContent = deps.text(state, "index.summary.ready", {
       visible: result.visible,
@@ -915,8 +915,8 @@ export function createWorkbenchPagesSurfaceController(
     state.layout.filesFilterToggleEl.hidden = !packageTree;
     if (!packageTree) state.layout.filesFiltersEl.hidden = true;
     if (deps.session.isDocsPageActive()) {
-      state.layout.filesListEl.classList.remove("shader-viewer-v2-list--workspace-tree");
-      state.layout.filesListEl.classList.add("shader-viewer-v2-list--docs-sitemap");
+      state.layout.filesListEl.classList.remove("shader-ide-list--workspace-tree");
+      state.layout.filesListEl.classList.add("shader-ide-list--docs-sitemap");
       state.layout.filesListEl.oncontextmenu = null;
       renderDocsSitemap({
         sections: state.helpCatalog.sections,
@@ -935,8 +935,8 @@ export function createWorkbenchPagesSurfaceController(
       return;
     }
 
-    state.layout.filesListEl.classList.remove("shader-viewer-v2-list--docs-sitemap");
-    state.layout.filesListEl.classList.add("shader-viewer-v2-list--workspace-tree");
+    state.layout.filesListEl.classList.remove("shader-ide-list--docs-sitemap");
+    state.layout.filesListEl.classList.add("shader-ide-list--workspace-tree");
     state.layout.filesListEl.oncontextmenu = null;
     deps.workspace.updateWorkspaceSelectionBadge();
     renderFilesPanel({
@@ -977,7 +977,7 @@ export function createWorkbenchPagesSurfaceController(
 
   function renderFeatureNavigation(): void {
     renderFeatureNav({
-      pages: getViewerV2WorkbenchPages(state.locale),
+      pages: getViewerWorkbenchPages(state.locale),
       activePageId: state.workbenchState.activePageId,
       pageRoutes: state.workbenchPageRoutes,
       containerEl: state.layout.featureNavEl,
@@ -994,7 +994,7 @@ export function createWorkbenchPagesSurfaceController(
     });
   }
 
-  function buildLanguageSwitchUrl(targetLocale: ViewerV2Locale): string {
+  function buildLanguageSwitchUrl(targetLocale: ViewerLocale): string {
     const targetPath = state.localeRoutes[targetLocale][state.workbenchState.activePageId];
     const currentUrl = new URL(window.location.href);
     const nextParams = new URLSearchParams();
@@ -1010,10 +1010,10 @@ export function createWorkbenchPagesSurfaceController(
   function syncLanguageSelector(): void {
     const selectEl = state.layout.languageSelectEl;
     selectEl.innerHTML = "";
-    const localeOrder: ViewerV2Locale[] = ["ko", "en", "zh", "ja"];
-    const availableLocales = (Object.keys(state.localeRoutes) as ViewerV2Locale[])
+    const localeOrder: ViewerLocale[] = ["ko", "en", "zh", "ja"];
+    const availableLocales = (Object.keys(state.localeRoutes) as ViewerLocale[])
       .sort((a, b) => localeOrder.indexOf(a) - localeOrder.indexOf(b));
-    const nativeLocaleLabel: Record<ViewerV2Locale, string> = {
+    const nativeLocaleLabel: Record<ViewerLocale, string> = {
       ko: "한국어",
       en: "English",
       zh: "简体中文",
@@ -1029,9 +1029,9 @@ export function createWorkbenchPagesSurfaceController(
       selectEl.appendChild(optionEl);
     }
     selectEl.value = state.locale;
-    const labelTextEl = state.layout.languageLabelEl.querySelector<HTMLElement>(".shader-viewer-v2-language-label-text");
+    const labelTextEl = state.layout.languageLabelEl.querySelector<HTMLElement>(".shader-ide-language-label-text");
     if (labelTextEl) {
-      labelTextEl.textContent = getViewerV2Text(state.locale, "language.label");
+      labelTextEl.textContent = getViewerText(state.locale, "language.label");
     }
   }
 
@@ -1041,13 +1041,13 @@ export function createWorkbenchPagesSurfaceController(
       currentFileId: state.documentState.currentFileId,
     });
     deps.workspace.hideContextMenu();
-    const resolvedMode = resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId);
+    const resolvedMode = resolveViewerWorkbenchPageMode(state.workbenchState.activePageId);
     const isIndexPage = resolvedMode.isIndexSurface;
     const isGraphPage = resolvedMode.isGraphSurface;
     const isDocsPage = resolvedMode.isDocsSurface;
     const isCodePage = resolvedMode.isCodeSurface;
-    state.layout.mainEl.dataset.svv2PageMode = resolvedMode.surfaceMode;
-    state.layout.shellEl.dataset.svv2PageMode = resolvedMode.surfaceMode;
+    state.layout.mainEl.dataset.idePageMode = resolvedMode.surfaceMode;
+    state.layout.shellEl.dataset.idePageMode = resolvedMode.surfaceMode;
     if (isGraphPage) {
       ensureGraphRootDataset();
       state.graphSelectedFileId = resolveGraphRootDatasetFileId();
@@ -1084,7 +1084,7 @@ export function createWorkbenchPagesSurfaceController(
       renderIndexPage();
     } else if (isGraphPage) {
       void ensureGraphPageMounted().catch((error) => {
-        console.error("[shader-viewer-v2] graph bootstrap failed", error);
+        console.error("[shader-ide] graph bootstrap failed", error);
         deps.setStatus(state, String(error instanceof Error ? error.message : error));
       });
     } else {

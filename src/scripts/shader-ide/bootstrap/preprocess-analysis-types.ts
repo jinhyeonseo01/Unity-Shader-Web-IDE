@@ -1,4 +1,4 @@
-import type { ViewerV2FilePayload } from "../types";
+import type { ViewerFilePayload } from "../types";
 import type { RuntimeState } from "./runtime-state";
 import type { HighlightTextFn } from "./highlight-preprocess-ui";
 
@@ -18,9 +18,9 @@ export type HighlightPreprocessAnalysisDeps = {
   text: HighlightTextFn;
   setStatus: (state: RuntimeState, text: string) => void;
   flushPendingDocumentUpdate: (state: RuntimeState, fileId: string) => Promise<void>;
-  loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
+  loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerFilePayload>;
   refreshSemanticTokensForActiveModel: (state: RuntimeState) => void;
-  registerShaderV2Languages: (
+  registerShaderLanguages: (
     monaco: RuntimeState["monaco"],
     catalog: RuntimeState["catalog"],
     options: { dimInactiveSemanticTokens: boolean },

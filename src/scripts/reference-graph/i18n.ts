@@ -244,9 +244,9 @@ export function parseReferenceGraphLocale(value: unknown): ReferenceGraphLocale 
 export function resolveReferenceGraphLocale(root: HTMLElement): ReferenceGraphLocale {
   const explicit = parseReferenceGraphLocale(root.dataset.locale);
   if (root.dataset.locale) return explicit;
-  const ideRoot = root.closest<HTMLElement>("[data-svv2-locale]");
-  if (ideRoot?.dataset.svv2Locale) {
-    return parseReferenceGraphLocale(ideRoot.dataset.svv2Locale);
+  const ideRoot = root.closest<HTMLElement>("[data-ide-locale]");
+  if (ideRoot?.dataset.ideLocale) {
+    return parseReferenceGraphLocale(ideRoot.dataset.ideLocale);
   }
   return parseReferenceGraphLocale(document.documentElement.lang || "");
 }

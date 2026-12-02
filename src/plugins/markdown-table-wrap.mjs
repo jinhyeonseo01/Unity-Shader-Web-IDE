@@ -1,6 +1,6 @@
 // Sätteri hast plugin for the help docs: wraps each table in
 // `div.md-table-wrap` so a wide table scrolls inside the docs panel
-// instead of widening it (styles in shader-viewer-v2.css).
+// instead of widening it (styles in shader-ide.css).
 export default {
   name: "markdown-table-wrap",
   element: {

@@ -206,7 +206,7 @@ export function createWorkspaceRuntimeSelectionContextController(
       activeFileId,
       selectedFolderPath: state.virtualWorkspace.selectedFolderPath,
     });
-    state.layout.filesListEl.classList.remove("shader-viewer-v2-list--docs-sitemap");
+    state.layout.filesListEl.classList.remove("shader-ide-list--docs-sitemap");
     normalizeRuntimeWorkspaceSelection();
     renderVirtualWorkspacePanel({
       folders: listVirtualWorkspaceFolders(state.virtualWorkspace),

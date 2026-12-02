@@ -1,4 +1,4 @@
-import type { ViewerV2FilePayload } from "../types";
+import type { ViewerFilePayload } from "../types";
 import { copyText } from "../../shared/clipboard";
 import {
   applyWorkspaceSharePayload as applyWorkspaceSharePayloadCore,
@@ -56,7 +56,7 @@ type WorkspaceRuntimeTransferDeps = {
   dialogApi: WorkspaceDialogApi;
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
-  loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerV2FilePayload>;
+  loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerFilePayload>;
   refreshWorkspaceIncludeGraph: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   activateWorkspacePageForEditing: (fileId?: string) => boolean;

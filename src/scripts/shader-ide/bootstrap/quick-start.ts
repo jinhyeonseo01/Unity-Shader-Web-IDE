@@ -1,4 +1,4 @@
-import type { ViewerV2Manifest } from "../types";
+import type { ViewerManifest } from "../types";
 
 // Start page (Quick start tab): hand-picked files grouped by topic, the ones
 // people read most when learning URP shaders. Paths that a URP version lacks
@@ -21,7 +21,7 @@ export type QuickStartGroup = {
   fileIds: string[];
 };
 
-export const QUICK_START_TAB_ID = "__svv2_quick_start__";
+export const QUICK_START_TAB_ID = "__quick_start__";
 
 const TOPICS: ReadonlyArray<readonly [QuickStartGroupKind, readonly string[]]> = [
   ["surface", [
@@ -109,7 +109,7 @@ const TOPICS: ReadonlyArray<readonly [QuickStartGroupKind, readonly string[]]> =
   ]],
 ];
 
-export function buildQuickStartGroups(files: ViewerV2Manifest["files"]): QuickStartGroup[] {
+export function buildQuickStartGroups(files: ViewerManifest["files"]): QuickStartGroup[] {
   const known = new Set(files.map((file) => file.fileId));
   return TOPICS
     .map(([kind, ids]) => ({ kind, fileIds: ids.filter((id) => known.has(id)) }))

@@ -4,7 +4,7 @@ import type {
   ViewerHelpLocale,
   ViewerHelpSection,
 } from "../docs/help-doc-types";
-import type { ViewerV2Locale } from "../i18n";
+import type { ViewerLocale } from "../i18n";
 
 export function parseHelpDocIdFromUrl(url: URL = new URL(window.location.href)): string | null {
   const raw = String(url.searchParams.get("doc") || "").trim();
@@ -32,7 +32,7 @@ function parseHelpDoc(raw: any): ViewerHelpDoc | null {
 }
 
 /** Parses a catalog payload (the embedded script tag or the catalog JSON). */
-export function parseHelpCatalogPayload(parsed: unknown, locale: ViewerV2Locale): ViewerHelpCatalog | null {
+export function parseHelpCatalogPayload(parsed: unknown, locale: ViewerLocale): ViewerHelpCatalog | null {
   const catalog = parsed as Partial<ViewerHelpCatalog> | null;
   if (!catalog || catalog.locale !== locale || !Array.isArray(catalog.sections)) return null;
   return {
@@ -53,15 +53,15 @@ export function parseHelpCatalogPayload(parsed: unknown, locale: ViewerV2Locale)
 
 export function parsePreloadedHelpCatalog(
   root: HTMLElement,
-  locale: ViewerV2Locale,
+  locale: ViewerLocale,
 ): ViewerHelpCatalog | null {
-  const payloadEl = root.querySelector<HTMLScriptElement>("[data-svv2-help-catalog]");
+  const payloadEl = root.querySelector<HTMLScriptElement>("[data-ide-help-catalog]");
   const raw = String(payloadEl?.textContent || "").trim();
   if (!raw) return null;
   try {
     return parseHelpCatalogPayload(JSON.parse(raw), locale);
   } catch (error) {
-    console.warn("[shader-viewer-v2] failed to parse preloaded help catalog", error);
+    console.warn("[shader-ide] failed to parse preloaded help catalog", error);
     return null;
   }
 }
@@ -81,7 +81,7 @@ export async function loadHelpCatalogFallback(locale: ViewerHelpLocale): Promise
  */
 export function createHelpDocContentLoader(
   catalogUrl: string,
-  locale: ViewerV2Locale,
+  locale: ViewerLocale,
   helpDocsById: Map<string, ViewerHelpDoc>,
 ): () => Promise<boolean> {
   let pending: Promise<boolean> | null = null;
@@ -105,7 +105,7 @@ export function createHelpDocContentLoader(
         return true;
       })
       .catch((error) => {
-        console.warn("[shader-viewer-v2] failed to load help docs", error);
+        console.warn("[shader-ide] failed to load help docs", error);
         return false;
       })
       .then((ok) => {

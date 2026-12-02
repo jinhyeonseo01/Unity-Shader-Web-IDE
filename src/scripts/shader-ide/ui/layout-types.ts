@@ -1,4 +1,4 @@
-export type ViewerV2Layout = {
+export type ViewerLayout = {
   shellEl: HTMLElement;
   mainEl: HTMLElement;
   filesPanelEl: HTMLElement;

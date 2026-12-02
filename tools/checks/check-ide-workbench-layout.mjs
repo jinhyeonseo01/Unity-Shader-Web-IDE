@@ -15,7 +15,7 @@ async function readUtf8(filePath) {
 async function main() {
   const repoRoot = resolveRepoRootFromTool(import.meta.url);
 
-  const cssPath = path.join(repoRoot, "src", "styles", "shader-viewer-v2.css");
+  const cssPath = path.join(repoRoot, "src", "styles", "shader-ide.css");
   const ideLayoutPath = path.join(repoRoot, "src", "layouts", "IdeLayout.astro");
   const idePageConfigPath = path.join(repoRoot, "src", "lib", "ide-page-config.ts");
   const layoutFacadePath = path.join(repoRoot, "src", "scripts", "shader-ide", "ui", "layout.ts");
@@ -83,48 +83,48 @@ async function main() {
 
   assert(
     /grid-template-areas:\s*"toolbar"\s*"tabs"\s*"workbench"\s*"footer"/m.test(cssSource),
-    "missing fixed main-grid area contract in shader-viewer-v2.css",
+    "missing fixed main-grid area contract in shader-ide.css",
   );
   assert(
-    /shader-viewer-v2-main\[data-svv2-page-mode="graph"\]/m.test(cssSource)
-      && /shader-viewer-v2-main\[data-svv2-page-mode="index"\]/m.test(cssSource)
-      && /shader-viewer-v2-main\[data-svv2-page-mode="docs"\]/m.test(cssSource),
-    "missing non-code page row-collapse selectors on .shader-viewer-v2-main",
+    /shader-ide-main\[data-ide-page-mode="graph"\]/m.test(cssSource)
+      && /shader-ide-main\[data-ide-page-mode="index"\]/m.test(cssSource)
+      && /shader-ide-main\[data-ide-page-mode="docs"\]/m.test(cssSource),
+    "missing non-code page row-collapse selectors on .shader-ide-main",
   );
   assert(
     /grid-template-rows:\s*auto\s+0\s+minmax\(0,\s*1fr\)\s+auto/m.test(cssSource),
     "missing non-code page row-collapse grid-template-rows contract",
   );
-  assert(/\.shader-viewer-v2-toolbar\s*{\s*grid-area:\s*toolbar;/m.test(cssSource), "toolbar grid-area is missing");
-  assert(/\.shader-viewer-v2-workbench\s*{[\s\S]*grid-area:\s*workbench;/m.test(cssSource), "workbench grid-area is missing");
-  assert(/\.shader-viewer-v2-footer\s*{[\s\S]*grid-area:\s*footer;/m.test(cssSource), "footer grid-area is missing");
+  assert(/\.shader-ide-toolbar\s*{\s*grid-area:\s*toolbar;/m.test(cssSource), "toolbar grid-area is missing");
+  assert(/\.shader-ide-workbench\s*{[\s\S]*grid-area:\s*workbench;/m.test(cssSource), "workbench grid-area is missing");
+  assert(/\.shader-ide-footer\s*{[\s\S]*grid-area:\s*footer;/m.test(cssSource), "footer grid-area is missing");
 
   assert(
-    /<section class="shader-viewer-v2-main" data-svv2-main>/m.test(layoutMarkupSource),
-    "layout-markup.ts must expose data-svv2-main on workbench main section",
+    /<section class="shader-ide-main" data-ide-main>/m.test(layoutMarkupSource),
+    "layout-markup.ts must expose data-ide-main on workbench main section",
   );
   assert(
-    /mainEl:\s*root\.querySelector<HTMLElement>\("\[data-svv2-main\]"\)!/m.test(layoutQuerySource),
+    /mainEl:\s*root\.querySelector<HTMLElement>\("\[data-ide-main\]"\)!/m.test(layoutQuerySource),
     "layout-query.ts must bind mainEl",
   );
   assert(
-    /data-svv2-embed/m.test(layoutMarkupSource)
-      && /embedButtonEl:\s*root\.querySelector<HTMLButtonElement>\("\[data-svv2-embed\]"\)!/m.test(layoutQuerySource)
+    /data-ide-embed/m.test(layoutMarkupSource)
+      && /embedButtonEl:\s*root\.querySelector<HTMLButtonElement>\("\[data-ide-embed\]"\)!/m.test(layoutQuerySource)
       && /embedButtonEl:\s*HTMLButtonElement;/m.test(layoutTypesSource),
     "layout embed button contract must exist across markup, query, and layout types",
   );
   assert(
-    /renderViewerV2LayoutMarkup\(/m.test(layoutFacadeSource) && /queryViewerV2Layout\(/m.test(layoutFacadeSource),
+    /renderViewerLayoutMarkup\(/m.test(layoutFacadeSource) && /queryViewerLayout\(/m.test(layoutFacadeSource),
     "layout.ts must remain a thin facade over layout-markup/layout-query",
   );
   assert(
-    /data-svv2-embed-surface=/m.test(ideLayoutSource)
-      && /data-svv2-embed-mode=/m.test(ideLayoutSource)
+    /data-ide-embed-surface=/m.test(ideLayoutSource)
+      && /data-ide-embed-mode=/m.test(ideLayoutSource)
       && /data-initial-editable=\{effectiveInitialEditable \? "true" : "false"\}/m.test(ideLayoutSource)
       && /new URLSearchParams\(window\.location\.search\)/m.test(ideLayoutSource)
-      && /document\.documentElement\.dataset\.svv2ResolvedEmbedSurface = "code"/m.test(ideLayoutSource)
-      && /document\.documentElement\.dataset\.svv2AutoEmbedSurface = "code"/m.test(ideLayoutSource)
-      && /root\.dataset\.svv2EmbedSurface = "code"/m.test(ideLayoutSource),
+      && /document\.documentElement\.dataset\.ideResolvedEmbedSurface = "code"/m.test(ideLayoutSource)
+      && /document\.documentElement\.dataset\.ideAutoEmbedSurface = "code"/m.test(ideLayoutSource)
+      && /root\.dataset\.ideEmbedSurface = "code"/m.test(ideLayoutSource),
     "IdeLayout.astro must normalize explicit/embed query datasets, effective initial editability, and iframe auto-embed fallback before bootstrap",
   );
   assert(
@@ -138,14 +138,14 @@ async function main() {
     "ide-page-config.ts must define and normalize embed line-range query params",
   );
   assert(
-    /data-svv2-embed-surface="code"/m.test(cssSource)
-      && /html\[data-svv2-auto-embed-surface="code"\]/m.test(cssSource)
-      && /\.shader-viewer-v2-topbar,\s*[\s\S]*\.shader-viewer-v2-quick-start\s*{\s*display:\s*none !important;/m.test(cssSource),
+    /data-ide-embed-surface="code"/m.test(cssSource)
+      && /html\[data-ide-auto-embed-surface="code"\]/m.test(cssSource)
+      && /\.shader-ide-topbar,\s*[\s\S]*\.shader-ide-quick-start\s*{\s*display:\s*none !important;/m.test(cssSource),
     "embed shell CSS must hide non-code chrome for both explicit embed mode and iframe auto-embed fallback",
   );
   assert(
-    /@media \(max-width: 980px\)[\s\S]*data-svv2-embed-surface="code"[\s\S]*\.shader-viewer-v2-shell\s*{\s*grid-template-columns:\s*minmax\(0,\s*1fr\);\s*grid-template-rows:\s*minmax\(0,\s*1fr\);/m.test(cssSource)
-      && /@media \(max-width: 980px\)[\s\S]*data-svv2-embed-surface="code"[\s\S]*\.shader-viewer-v2-workbench\s*{\s*display:\s*grid;\s*grid-template-rows:\s*minmax\(0,\s*1fr\);/m.test(cssSource),
+    /@media \(max-width: 980px\)[\s\S]*data-ide-embed-surface="code"[\s\S]*\.shader-ide-shell\s*{\s*grid-template-columns:\s*minmax\(0,\s*1fr\);\s*grid-template-rows:\s*minmax\(0,\s*1fr\);/m.test(cssSource)
+      && /@media \(max-width: 980px\)[\s\S]*data-ide-embed-surface="code"[\s\S]*\.shader-ide-workbench\s*{\s*display:\s*grid;\s*grid-template-rows:\s*minmax\(0,\s*1fr\);/m.test(cssSource),
     "mobile embed CSS must keep the code-only shell/workbench in a single filling row instead of the generic stacked mobile layout",
   );
   assert(
@@ -164,15 +164,15 @@ async function main() {
   );
 
   assert(
-    /resolveViewerV2WorkbenchPageMode/m.test(workbenchStateSource),
-    "workbench-state.ts must define resolveViewerV2WorkbenchPageMode",
+    /resolveViewerWorkbenchPageMode/m.test(workbenchStateSource),
+    "workbench-state.ts must define resolveViewerWorkbenchPageMode",
   );
   assert(
-    /state\.layout\.mainEl\.dataset\.svv2PageMode\s*=\s*resolvedMode\.surfaceMode/m.test(workbenchPagesSurfaceSource),
+    /state\.layout\.mainEl\.dataset\.idePageMode\s*=\s*resolvedMode\.surfaceMode/m.test(workbenchPagesSurfaceSource),
     "workbench-pages-surface.ts must set main workbench page mode dataset",
   );
   assert(
-    /state\.layout\.shellEl\.dataset\.svv2PageMode\s*=\s*resolvedMode\.surfaceMode/m.test(workbenchPagesSurfaceSource),
+    /state\.layout\.shellEl\.dataset\.idePageMode\s*=\s*resolvedMode\.surfaceMode/m.test(workbenchPagesSurfaceSource),
     "workbench-pages-surface.ts must set shell page mode dataset",
   );
 

@@ -35,26 +35,26 @@ import {
 } from "../workspace/share-link";
 import {
   isEditorWorkbenchPageId,
-  resolveViewerV2WorkbenchPageMode,
-  type ViewerV2WorkbenchPageId,
-  type ViewerV2WorkbenchSurfaceMode,
+  resolveViewerWorkbenchPageMode,
+  type ViewerWorkbenchPageId,
+  type ViewerWorkbenchSurfaceMode,
 } from "../state/workbench-state";
 import { tryGetModelFileId } from "./model-registry";
 import { normalizeRoutePath } from "./routing";
 import { hasIdeFileRoute, parsePackageRoutePath, toIdeFileRoutePath } from "../../../lib/ide-file-routes.mjs";
 import { IDE_DEFAULT_LOCALE } from "../../../lib/ide-route-config.mjs";
-import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
+import type { RuntimeState, ViewerNavigationEntry } from "./runtime-state";
 import { QUICK_START_TAB_ID } from "./quick-start";
 
 export type WorkbenchPagesSessionController = {
   primeRecentHistoryState: () => boolean;
   persistSessionSnapshot: (
-    pageId?: ViewerV2WorkbenchPageId,
+    pageId?: ViewerWorkbenchPageId,
     options?: { resume?: boolean },
   ) => void;
   clearEditWorkspaceRestoreState: () => void;
-  readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
-  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
+  readSessionSnapshot: (pageId: ViewerWorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId> | null;
+  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId>) => boolean;
   restoreRecentHistoryForCurrentPage: () => boolean;
   clearRecentHistory: () => void;
   isEditWorkspacePageActive: () => boolean;
@@ -62,7 +62,7 @@ export type WorkbenchPagesSessionController = {
   isGraphPageActive: () => boolean;
   isDocsPageActive: () => boolean;
   buildWorkbenchNavigationUrl: (
-    pageId: ViewerV2WorkbenchPageId,
+    pageId: ViewerWorkbenchPageId,
     options?: { fileId?: string | null; line?: number | null; col?: number | null },
   ) => URL;
   syncActivePageRoutePath: () => void;
@@ -71,9 +71,9 @@ export type WorkbenchPagesSessionController = {
   captureActiveEditorCursor: () => void;
 };
 
-type EditorWorkbenchPageId = Extract<ViewerV2WorkbenchPageId, "code" | "edit">;
+type EditorWorkbenchPageId = Extract<ViewerWorkbenchPageId, "code" | "edit">;
 
-function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2NavigationEntry {
+function normalizeNavEntry(fileId: string, line: number, col: number): ViewerNavigationEntry {
   return {
     fileId,
     line: Math.max(1, Math.floor(Number(line || 1))),
@@ -83,7 +83,7 @@ function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2N
 
 function isWorkbenchTabFileRestorable(
   state: RuntimeState,
-  pageId: ViewerV2WorkbenchPageId,
+  pageId: ViewerWorkbenchPageId,
   fileId: string,
 ): boolean {
   if (fileId === QUICK_START_TAB_ID) {
@@ -132,8 +132,8 @@ export function createWorkbenchPagesSessionController(
     return !!datasetInitialFileId && fileId === datasetInitialFileId;
   }
 
-  function getWorkbenchSurfaceMode(): ViewerV2WorkbenchSurfaceMode {
-    return resolveViewerV2WorkbenchPageMode(state.workbenchState.activePageId).surfaceMode;
+  function getWorkbenchSurfaceMode(): ViewerWorkbenchSurfaceMode {
+    return resolveViewerWorkbenchPageMode(state.workbenchState.activePageId).surfaceMode;
   }
 
   function isEditWorkspacePageActive(): boolean {
@@ -153,7 +153,7 @@ export function createWorkbenchPagesSessionController(
   }
 
   function buildWorkbenchNavigationUrl(
-    pageId: ViewerV2WorkbenchPageId,
+    pageId: ViewerWorkbenchPageId,
     options?: { fileId?: string | null; line?: number | null; col?: number | null },
   ): URL {
     const url = new URL(state.workbenchPageRoutes[pageId], window.location.origin);
@@ -303,8 +303,8 @@ export function createWorkbenchPagesSessionController(
   }
 
   function isWorkbenchSessionSnapshotMismatched(
-    pageId: ViewerV2WorkbenchPageId,
-    snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>,
+    pageId: ViewerWorkbenchPageId,
+    snapshot: WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId>,
   ): boolean {
     for (const fileId of snapshot.openTabFileIds) {
       if (!isWorkbenchTabFileRestorable(state, pageId, fileId)) {
@@ -322,7 +322,7 @@ export function createWorkbenchPagesSessionController(
     return false;
   }
 
-  function removeSessionSnapshot(pageId: ViewerV2WorkbenchPageId): void {
+  function removeSessionSnapshot(pageId: ViewerWorkbenchPageId): void {
     if (!isEditorWorkbenchPageId(pageId)) return;
     safeSessionStorageRemove(toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId));
   }
@@ -436,7 +436,7 @@ export function createWorkbenchPagesSessionController(
   }
 
   function persistSessionSnapshot(
-    pageId: ViewerV2WorkbenchPageId = state.workbenchState.activePageId,
+    pageId: ViewerWorkbenchPageId = state.workbenchState.activePageId,
     options?: { resume?: boolean },
   ): void {
     if (options?.resume) {
@@ -454,8 +454,8 @@ export function createWorkbenchPagesSessionController(
   }
 
   function readSessionSnapshot(
-    pageId: ViewerV2WorkbenchPageId,
-  ): WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null {
+    pageId: ViewerWorkbenchPageId,
+  ): WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId> | null {
     if (!isEditorWorkbenchPageId(pageId)) return null;
     const key = toWorkbenchSessionStorageKey(state.manifest.versionDir, pageId);
     const raw = safeSessionStorageGet(key);
@@ -468,7 +468,7 @@ export function createWorkbenchPagesSessionController(
     return parsed;
   }
 
-  function restoreSessionSnapshot(snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>): boolean {
+  function restoreSessionSnapshot(snapshot: WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId>): boolean {
     if (!snapshot || !isEditorWorkbenchPageId(snapshot.pageId)) return false;
     const restored = restoreWorkbenchSessionSnapshotCore(
       snapshot,

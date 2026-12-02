@@ -101,20 +101,20 @@ export function createHighlightSettingsSwitch(
 ): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "shader-viewer-v2-switch";
+  button.className = "shader-ide-switch";
   button.disabled = disabled;
   button.setAttribute("aria-label", ariaLabel);
   button.setAttribute("aria-pressed", enabled ? "true" : "false");
   button.classList.toggle("is-enabled", enabled);
 
   const track = document.createElement("span");
-  track.className = "shader-viewer-v2-switch-track";
+  track.className = "shader-ide-switch-track";
   const thumb = document.createElement("span");
-  thumb.className = "shader-viewer-v2-switch-thumb";
+  thumb.className = "shader-ide-switch-thumb";
   track.appendChild(thumb);
 
   const label = document.createElement("span");
-  label.className = "shader-viewer-v2-switch-label";
+  label.className = "shader-ide-switch-label";
   label.textContent = text(state, enabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off");
 
   button.appendChild(track);
@@ -141,7 +141,7 @@ function createMacroSection(
   forceOpen: boolean,
 ): { sectionEl: HTMLDetailsElement; bodyEl: HTMLElement } {
   const sectionEl = document.createElement("details");
-  sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
+  sectionEl.className = "shader-ide-highlight-settings-macro-group";
   sectionEl.dataset.sectionId = sectionId;
   sectionEl.open = forceOpen || (sectionOpenOverride.get(sectionId) ?? sectionId === "current-context");
   sectionEl.addEventListener("toggle", () => {
@@ -149,21 +149,21 @@ function createMacroSection(
   });
 
   const summaryEl = document.createElement("summary");
-  summaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-head";
+  summaryEl.className = "shader-ide-highlight-settings-macro-group-head";
   const titleEl = document.createElement("span");
-  titleEl.className = "shader-viewer-v2-highlight-settings-macro-group-title";
+  titleEl.className = "shader-ide-highlight-settings-macro-group-title";
   titleEl.textContent = text(state, HIGHLIGHT_SECTION_TITLE_KEY_BY_ID[sectionId]);
   const countEl = document.createElement("span");
-  countEl.className = "shader-viewer-v2-highlight-settings-macro-group-count";
+  countEl.className = "shader-ide-highlight-settings-macro-group-count";
   countEl.textContent = String(count);
   summaryEl.appendChild(titleEl);
   summaryEl.appendChild(countEl);
   sectionEl.appendChild(summaryEl);
 
   const bodyEl = document.createElement("div");
-  bodyEl.className = "shader-viewer-v2-highlight-settings-macro-group-body";
+  bodyEl.className = "shader-ide-highlight-settings-macro-group-body";
   const descriptionEl = document.createElement("p");
-  descriptionEl.className = "shader-viewer-v2-highlight-settings-macro-group-description";
+  descriptionEl.className = "shader-ide-highlight-settings-macro-group-description";
   descriptionEl.textContent = text(state, HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID[sectionId]);
   bodyEl.appendChild(descriptionEl);
   sectionEl.appendChild(bodyEl);
@@ -198,17 +198,17 @@ function createKeywordGroupRow(
 
   const keyword = keywords[0];
   const rowEl = document.createElement("div");
-  rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
+  rowEl.className = "shader-ide-highlight-settings-macro-row";
   rowEl.classList.toggle("is-on", Boolean(selected));
   const copyEl = document.createElement("div");
-  copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+  copyEl.className = "shader-ide-highlight-settings-copy";
   const titleEl = document.createElement("p");
-  titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+  titleEl.className = "shader-ide-highlight-settings-row-title";
   titleEl.textContent = keyword;
   copyEl.appendChild(titleEl);
   if (from) {
     const fromEl = document.createElement("p");
-    fromEl.className = "shader-viewer-v2-highlight-settings-row-source";
+    fromEl.className = "shader-ide-highlight-settings-row-source";
     fromEl.textContent = from;
     copyEl.appendChild(fromEl);
   }
@@ -290,13 +290,13 @@ function renderSavedCustomHighlightMacroSection(
   const { sectionEl: outerEl, bodyEl: sectionEl } = createMacroSection(state, text, "saved-custom", savedCustomMacros.length, false);
 
   const controlsEl = document.createElement("div");
-  controlsEl.className = "shader-viewer-v2-highlight-settings-controls";
+  controlsEl.className = "shader-ide-highlight-settings-controls";
   const inputRowEl = document.createElement("div");
-  inputRowEl.className = "shader-viewer-v2-highlight-settings-action-row shader-viewer-v2-highlight-settings-action-row--macro-input";
+  inputRowEl.className = "shader-ide-highlight-settings-action-row shader-ide-highlight-settings-action-row--macro-input";
 
   const inputEl = document.createElement("input");
   inputEl.type = "text";
-  inputEl.className = "shader-viewer-v2-search-input shader-viewer-v2-highlight-settings-text-input";
+  inputEl.className = "shader-ide-search-input shader-ide-highlight-settings-text-input";
   inputEl.placeholder = text(state, "layout.highlightSettings.sections.savedCustom.addPlaceholder");
   inputEl.setAttribute("aria-label", text(state, "layout.highlightSettings.sections.savedCustom.addInputAria"));
   inputEl.autocomplete = "off";
@@ -322,7 +322,7 @@ function renderSavedCustomHighlightMacroSection(
 
   const addEl = document.createElement("button");
   addEl.type = "button";
-  addEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
+  addEl.className = "shader-ide-btn shader-ide-btn--subtle";
   addEl.textContent = text(state, "layout.highlightSettings.sections.savedCustom.addButton");
   addEl.disabled = state.highlightAnalysisBusy;
   addEl.addEventListener("click", (event) => {
@@ -337,7 +337,7 @@ function renderSavedCustomHighlightMacroSection(
 
   if (savedCustomMacros.length === 0) {
     const emptyEl = document.createElement("p");
-    emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
+    emptyEl.className = "shader-ide-highlight-settings-empty";
     emptyEl.textContent = text(state, HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID["saved-custom"]);
     sectionEl.appendChild(emptyEl);
     container.appendChild(outerEl);
@@ -345,19 +345,19 @@ function renderSavedCustomHighlightMacroSection(
   }
 
   const listEl = document.createElement("div");
-  listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
+  listEl.className = "shader-ide-highlight-settings-macro-list";
   const rowDescription = text(state, HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID["saved-custom"]);
   for (const macroName of savedCustomMacros) {
     const rowEl = document.createElement("div");
-    rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
+    rowEl.className = "shader-ide-highlight-settings-macro-row";
 
     const copyEl = document.createElement("div");
-    copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+    copyEl.className = "shader-ide-highlight-settings-copy";
     const rowTitleEl = document.createElement("p");
-    rowTitleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+    rowTitleEl.className = "shader-ide-highlight-settings-row-title";
     rowTitleEl.textContent = macroName;
     const rowDescriptionEl = document.createElement("p");
-    rowDescriptionEl.className = "shader-viewer-v2-highlight-settings-row-description";
+    rowDescriptionEl.className = "shader-ide-highlight-settings-row-description";
     rowDescriptionEl.textContent = rowDescription;
     copyEl.appendChild(rowTitleEl);
     copyEl.appendChild(rowDescriptionEl);
@@ -373,10 +373,10 @@ function renderSavedCustomHighlightMacroSection(
     );
 
     const actionsEl = document.createElement("div");
-    actionsEl.className = "shader-viewer-v2-highlight-settings-macro-row-actions";
+    actionsEl.className = "shader-ide-highlight-settings-macro-row-actions";
     const removeEl = document.createElement("button");
     removeEl.type = "button";
-    removeEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
+    removeEl.className = "shader-ide-btn shader-ide-btn--subtle";
     removeEl.textContent = text(state, "layout.highlightSettings.sections.savedCustom.remove");
     removeEl.disabled = state.highlightAnalysisBusy;
     removeEl.addEventListener("click", (event) => {
@@ -451,7 +451,7 @@ export function renderHighlightMacroControls(
       const { sectionEl, bodyEl } = createMacroSection(state, text, sectionId, groups.length, hasActiveFilter);
       if (state.highlightContextSourceFileIds.length > 0) {
         const sourceSummaryEl = document.createElement("p");
-        sourceSummaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-meta";
+        sourceSummaryEl.className = "shader-ide-highlight-settings-macro-group-meta";
         sourceSummaryEl.textContent = text(state, "layout.highlightSettings.sections.currentContext.sources", {
           count: state.highlightContextSourceFileIds.length,
           files: state.highlightContextSourceFileIds.join(", "),
@@ -460,12 +460,12 @@ export function renderHighlightMacroControls(
       }
       if (groups.length === 0) {
         const emptyEl = document.createElement("p");
-        emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
+        emptyEl.className = "shader-ide-highlight-settings-empty";
         emptyEl.textContent = text(state, HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID[sectionId]);
         bodyEl.appendChild(emptyEl);
       } else {
         const listEl = document.createElement("div");
-        listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
+        listEl.className = "shader-ide-highlight-settings-macro-list";
         const sources = environmentKeywordSources(state.renderingEnvironment);
         for (const group of groups) listEl.appendChild(createKeywordGroupRow(state, text, callbacks, group, sources));
         bodyEl.appendChild(listEl);
@@ -481,16 +481,16 @@ export function renderHighlightMacroControls(
     const { sectionEl, bodyEl } = createMacroSection(state, text, sectionId, filteredMacroNames.length, hasActiveFilter);
 
     const listEl = document.createElement("div");
-    listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
+    listEl.className = "shader-ide-highlight-settings-macro-list";
     const rowDescription = text(state, HIGHLIGHT_MACRO_ROW_DESCRIPTION_KEY_BY_SECTION_ID[sectionId]);
     for (const macroName of filteredMacroNames) {
       const rowEl = document.createElement("div");
-      rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
+      rowEl.className = "shader-ide-highlight-settings-macro-row";
 
       const copyEl = document.createElement("div");
-      copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+      copyEl.className = "shader-ide-highlight-settings-copy";
       const rowTitleEl = document.createElement("p");
-      rowTitleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+      rowTitleEl.className = "shader-ide-highlight-settings-row-title";
       rowTitleEl.textContent = macroName;
       copyEl.appendChild(rowTitleEl);
 
@@ -523,7 +523,7 @@ export function renderHighlightMacroControls(
 
   if (hasActiveFilter && renderedSectionCount === 0) {
     const emptyEl = document.createElement("p");
-    emptyEl.className = "shader-viewer-v2-highlight-settings-empty";
+    emptyEl.className = "shader-ide-highlight-settings-empty";
     emptyEl.textContent = text(state, "layout.highlightSettings.macros.search.emptyFiltered");
     sectionsEl.appendChild(emptyEl);
   }

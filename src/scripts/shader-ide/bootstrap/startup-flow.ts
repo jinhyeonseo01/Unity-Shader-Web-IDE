@@ -65,7 +65,7 @@ export async function runBootstrapStartupFlow(
         preferredFileId: restored.preferredFileId,
       });
     } else {
-      console.warn("[shader-viewer-v2] workspace share payload decode failed");
+      console.warn("[shader-ide] workspace share payload decode failed");
     }
   } else if (routing.deepLink.pageId) {
     state.workbenchState.activePageId = routing.deepLink.pageId;

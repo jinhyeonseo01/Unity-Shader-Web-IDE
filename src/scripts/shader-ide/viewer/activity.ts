@@ -6,13 +6,13 @@
 // `setActivityNotice` shows one persistent message with an action button
 // (index unavailable → retry, index outdated → reload).
 
-import type { ViewerV2TextKey } from "../i18n-types";
+import type { ViewerTextKey } from "../i18n-types";
 
-export type ActivityLabel = { key: ViewerV2TextKey; params?: Record<string, string | number> };
+export type ActivityLabel = { key: ViewerTextKey; params?: Record<string, string | number> };
 export type ActivityNotice = {
-  key: ViewerV2TextKey;
+  key: ViewerTextKey;
   params?: Record<string, string | number>;
-  actionKey: ViewerV2TextKey;
+  actionKey: ViewerTextKey;
   action: () => void;
   error?: boolean;
 };
@@ -54,11 +54,11 @@ export function clearActivityNotice(owned: ActivityNotice): void {
   render();
 }
 
-/** Binds the toolbar element (`[data-svv2-activity]`); `text` translates labels in the current locale. */
-export function mountActivityView(root: HTMLElement, text: (key: ViewerV2TextKey, params?: Record<string, string | number>) => string): void {
-  const bar = root.querySelector<HTMLElement>("[data-svv2-activity-bar]");
-  const label = root.querySelector<HTMLElement>("[data-svv2-activity-label]");
-  const button = root.querySelector<HTMLButtonElement>("[data-svv2-activity-action]");
+/** Binds the toolbar element (`[data-ide-activity]`); `text` translates labels in the current locale. */
+export function mountActivityView(root: HTMLElement, text: (key: ViewerTextKey, params?: Record<string, string | number>) => string): void {
+  const bar = root.querySelector<HTMLElement>("[data-ide-activity-bar]");
+  const label = root.querySelector<HTMLElement>("[data-ide-activity-label]");
+  const button = root.querySelector<HTMLButtonElement>("[data-ide-activity-action]");
   if (!bar || !label || !button) return;
   button.addEventListener("click", () => notice?.action());
   render = () => {

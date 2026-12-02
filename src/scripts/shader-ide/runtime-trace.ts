@@ -1,17 +1,17 @@
 export const RUNTIME_TRACE_STORAGE_KEY = "shader-viewer-v2.debug.runtimeTrace.v1";
-export const RUNTIME_TRACE_QUERY_PARAM = "svv2Trace";
+export const RUNTIME_TRACE_QUERY_PARAM = "ideTrace";
 export const DEFAULT_RUNTIME_TRACE_ENABLED = false;
 
 type TraceHost = typeof globalThis & {
-  __SVV2_RUNTIME_TRACE__?: boolean;
-  __SVV2_RUNTIME_TRACE_EVENTS__?: Array<Record<string, unknown>>;
+  __SHADER_IDE_RUNTIME_TRACE__?: boolean;
+  __SHADER_IDE_RUNTIME_TRACE_EVENTS__?: Array<Record<string, unknown>>;
   location?: { href?: string };
 };
 
 declare global {
   interface Window {
-    __SVV2_RUNTIME_TRACE__?: boolean;
-    __SVV2_RUNTIME_TRACE_EVENTS__?: Array<Record<string, unknown>>;
+    __SHADER_IDE_RUNTIME_TRACE__?: boolean;
+    __SHADER_IDE_RUNTIME_TRACE_EVENTS__?: Array<Record<string, unknown>>;
   }
 }
 
@@ -116,8 +116,8 @@ function parseTraceToggle(raw: string | null | undefined): boolean | null {
 
 export function isRuntimeTraceEnabled(): boolean {
   const host = globalThis as TraceHost;
-  if (typeof host.__SVV2_RUNTIME_TRACE__ === "boolean") {
-    runtimeTraceEnabledCache = host.__SVV2_RUNTIME_TRACE__;
+  if (typeof host.__SHADER_IDE_RUNTIME_TRACE__ === "boolean") {
+    runtimeTraceEnabledCache = host.__SHADER_IDE_RUNTIME_TRACE__;
     return runtimeTraceEnabledCache;
   }
   if (runtimeTraceEnabledCache !== null) {
@@ -150,7 +150,7 @@ export function isRuntimeTraceEnabled(): boolean {
 export function setRuntimeTraceEnabled(enabled: boolean): void {
   runtimeTraceEnabledCache = !!enabled;
   const host = globalThis as TraceHost;
-  host.__SVV2_RUNTIME_TRACE__ = runtimeTraceEnabledCache;
+  host.__SHADER_IDE_RUNTIME_TRACE__ = runtimeTraceEnabledCache;
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(RUNTIME_TRACE_STORAGE_KEY, runtimeTraceEnabledCache ? "1" : "0");
@@ -178,19 +178,19 @@ export function traceRuntime(
     payload.detail = summarizeForTrace(detail, 0, { maxObjectKeys: Number.POSITIVE_INFINITY });
   }
   const host = globalThis as TraceHost;
-  const traceEvents = host.__SVV2_RUNTIME_TRACE_EVENTS__ || [];
+  const traceEvents = host.__SHADER_IDE_RUNTIME_TRACE_EVENTS__ || [];
   traceEvents.push(payload);
   if (traceEvents.length > MAX_RUNTIME_TRACE_EVENTS) {
     traceEvents.splice(0, traceEvents.length - MAX_RUNTIME_TRACE_EVENTS);
   }
-  host.__SVV2_RUNTIME_TRACE_EVENTS__ = traceEvents;
+  host.__SHADER_IDE_RUNTIME_TRACE_EVENTS__ = traceEvents;
   const consolePayload: Record<string, unknown> = {
     ...payload,
     detail: detail && Object.keys(detail).length > 0
       ? summarizeForTrace(detail, 0, { maxObjectKeys: 12 })
       : undefined,
   };
-  console.log("[shader-viewer-v2][trace]", consolePayload);
+  console.log("[shader-ide][trace]", consolePayload);
 }
 
 export function traceRuntimeError(

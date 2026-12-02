@@ -51,7 +51,7 @@ export function createLucideIcon(iconNode: IconNode, className: string): SVGSVGE
   return iconEl;
 }
 
-export function replaceLayoutIcon(host: HTMLElement | null, iconNode: IconNode, className = "shader-viewer-v2-action-icon"): void {
+export function replaceLayoutIcon(host: HTMLElement | null, iconNode: IconNode, className = "shader-ide-action-icon"): void {
   if (!host) return;
   host.replaceChildren(createLucideIcon(iconNode, className));
 }
@@ -63,28 +63,28 @@ export const SIDE_PANEL_ICONS = { files: FolderTree as IconNode, outline: ListTr
 
 export function mountLayoutIcons(root: HTMLElement): void {
   const iconHosts: Array<[selector: string, icon: IconNode]> = [
-    ["[data-svv2-icon-language]", Languages as IconNode],
-    ["[data-svv2-icon-github]", FolderGit2 as IconNode],
-    ["[data-svv2-icon-external]", ExternalLink as IconNode],
-    ["[data-svv2-icon-create-folder]", FolderPlus as IconNode],
-    ["[data-svv2-icon-create-file]", FilePlus as IconNode],
-    ["[data-svv2-icon-load-zip]", FolderOpen as IconNode],
-    ["[data-svv2-icon-export-zip]", Download as IconNode],
-    ["[data-svv2-icon-workspace-menu]", EllipsisVertical as IconNode],
-    ["[data-svv2-icon-highlight-settings]", SlidersHorizontal as IconNode],
-    ["[data-svv2-icon-files-filter]", ListFilter as IconNode],
-    ["[data-svv2-icon-highlight-settings-close]", X as IconNode],
-    ["[data-svv2-icon-nav-back]", ArrowLeft as IconNode],
-    ["[data-svv2-icon-nav-forward]", ArrowRight as IconNode],
-    ["[data-svv2-icon-export]", Download as IconNode],
-    ["[data-svv2-icon-share]", Link as IconNode],
-    ["[data-svv2-icon-embed]", CodeXml as IconNode],
-    ["[data-svv2-icon-zoom-out]", Minus as IconNode],
-    ["[data-svv2-icon-zoom-in]", Plus as IconNode],
+    ["[data-ide-icon-language]", Languages as IconNode],
+    ["[data-ide-icon-github]", FolderGit2 as IconNode],
+    ["[data-ide-icon-external]", ExternalLink as IconNode],
+    ["[data-ide-icon-create-folder]", FolderPlus as IconNode],
+    ["[data-ide-icon-create-file]", FilePlus as IconNode],
+    ["[data-ide-icon-load-zip]", FolderOpen as IconNode],
+    ["[data-ide-icon-export-zip]", Download as IconNode],
+    ["[data-ide-icon-workspace-menu]", EllipsisVertical as IconNode],
+    ["[data-ide-icon-highlight-settings]", SlidersHorizontal as IconNode],
+    ["[data-ide-icon-files-filter]", ListFilter as IconNode],
+    ["[data-ide-icon-highlight-settings-close]", X as IconNode],
+    ["[data-ide-icon-nav-back]", ArrowLeft as IconNode],
+    ["[data-ide-icon-nav-forward]", ArrowRight as IconNode],
+    ["[data-ide-icon-export]", Download as IconNode],
+    ["[data-ide-icon-share]", Link as IconNode],
+    ["[data-ide-icon-embed]", CodeXml as IconNode],
+    ["[data-ide-icon-zoom-out]", Minus as IconNode],
+    ["[data-ide-icon-zoom-in]", Plus as IconNode],
   ];
   for (const [selector, icon] of iconHosts) {
     const host = root.querySelector<HTMLElement>(selector);
     if (!host) continue;
-    host.replaceChildren(createLucideIcon(icon, "shader-viewer-v2-action-icon"));
+    host.replaceChildren(createLucideIcon(icon, "shader-ide-action-icon"));
   }
 }

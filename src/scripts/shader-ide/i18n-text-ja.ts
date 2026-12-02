@@ -1,7 +1,7 @@
 import { EN_TEXT } from "./i18n-text-en";
-import type { ViewerV2TextKey } from "./i18n-types";
+import type { ViewerTextKey } from "./i18n-types";
 
-export const JA_TEXT: Record<ViewerV2TextKey, string> = {
+export const JA_TEXT: Record<ViewerTextKey, string> = {
   ...EN_TEXT,
   "layout.featureNav.menu.title": "別のページへ移動",
   "tabs.list.title": "開いているタブ（{count}）",

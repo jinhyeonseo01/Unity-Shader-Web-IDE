@@ -1,4 +1,4 @@
-import type { ViewerV2Manifest } from "../types";
+import type { ViewerManifest } from "../types";
 import unityLanguageCatalog from "./unity-language-catalog.json";
 
 export type UnityLanguageCatalog = {
@@ -429,6 +429,6 @@ export function normalizeCatalog(input: Partial<UnityLanguageCatalog>, versionDi
 
 // Keywords and definitions for highlighting (`unity-language-catalog.json`,
 // scanned once from the URP/Core packages and the Unity / HLSL references).
-export function loadUnityLanguageCatalog(manifest: ViewerV2Manifest): UnityLanguageCatalog {
+export function loadUnityLanguageCatalog(manifest: ViewerManifest): UnityLanguageCatalog {
   return normalizeCatalog(unityLanguageCatalog as Partial<UnityLanguageCatalog>, manifest.versionDir);
 }

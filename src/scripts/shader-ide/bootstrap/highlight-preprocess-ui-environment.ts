@@ -26,12 +26,12 @@ const sectionOpen = new Map<string, boolean>([["rendering", true]]);
 
 function createSwitchRow(state: RuntimeState, text: HighlightTextFn, label: string, on: boolean, onToggle: () => void): HTMLElement {
   const rowEl = document.createElement("div");
-  rowEl.className = "shader-viewer-v2-highlight-settings-macro-row";
+  rowEl.className = "shader-ide-highlight-settings-macro-row";
   rowEl.classList.toggle("is-on", on);
   const copyEl = document.createElement("div");
-  copyEl.className = "shader-viewer-v2-highlight-settings-copy";
+  copyEl.className = "shader-ide-highlight-settings-copy";
   const titleEl = document.createElement("p");
-  titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+  titleEl.className = "shader-ide-highlight-settings-row-title";
   titleEl.textContent = label;
   copyEl.appendChild(titleEl);
   const toggleEl = createHighlightSettingsSwitch(state, text, on, state.highlightAnalysisBusy, label, onToggle);
@@ -66,17 +66,17 @@ function createControlRow(state: RuntimeState, text: HighlightTextFn, callbacks:
 
 function createSection(state: RuntimeState, text: HighlightTextFn, section: Section): { sectionEl: HTMLElement; bodyEl: HTMLElement } {
   const sectionEl = document.createElement("details");
-  sectionEl.className = "shader-viewer-v2-highlight-settings-macro-group";
+  sectionEl.className = "shader-ide-highlight-settings-macro-group";
   sectionEl.open = sectionOpen.get(section.id) ?? false;
   sectionEl.addEventListener("toggle", () => sectionOpen.set(section.id, sectionEl.open));
   const summaryEl = document.createElement("summary");
-  summaryEl.className = "shader-viewer-v2-highlight-settings-macro-group-head";
+  summaryEl.className = "shader-ide-highlight-settings-macro-group-head";
   const titleEl = document.createElement("span");
-  titleEl.className = "shader-viewer-v2-highlight-settings-macro-group-title";
+  titleEl.className = "shader-ide-highlight-settings-macro-group-title";
   titleEl.textContent = section.titleKey ? text(state, section.title as never) : section.title;
   summaryEl.appendChild(titleEl);
   const bodyEl = document.createElement("div");
-  bodyEl.className = "shader-viewer-v2-highlight-settings-macro-group-body";
+  bodyEl.className = "shader-ide-highlight-settings-macro-group-body";
   sectionEl.append(summaryEl, bodyEl);
   return { sectionEl, bodyEl };
 }
@@ -84,14 +84,14 @@ function createSection(state: RuntimeState, text: HighlightTextFn, section: Sect
 function createKeywordSummary(state: RuntimeState, text: HighlightTextFn, callbacks: HighlightPreprocessUiCallbacks): HTMLElement {
   const env = state.renderingEnvironment;
   const wrapEl = document.createElement("div");
-  wrapEl.className = "shader-viewer-v2-rendering-environment-summary";
+  wrapEl.className = "shader-ide-rendering-environment-summary";
   const sources = environmentKeywordSources(env);
   const keywords = [...sources.keys()].sort();
   const titleEl = document.createElement("p");
-  titleEl.className = "shader-viewer-v2-highlight-settings-row-title";
+  titleEl.className = "shader-ide-highlight-settings-row-title";
   titleEl.textContent = text(state, "layout.highlightSettings.environment.keywords");
   const listEl = document.createElement("p");
-  listEl.className = "shader-viewer-v2-rendering-environment-keywords";
+  listEl.className = "shader-ide-rendering-environment-keywords";
   if (keywords.length === 0) listEl.textContent = text(state, "layout.highlightSettings.environment.keywords.none");
   keywords.forEach((keyword, index) => {
     // Each keyword names what turned it on in its tooltip.
@@ -106,13 +106,13 @@ function createKeywordSummary(state: RuntimeState, text: HighlightTextFn, callba
   const overrides = Object.entries(env.overrides);
   if (overrides.length > 0) {
     const overrideEl = document.createElement("p");
-    overrideEl.className = "shader-viewer-v2-highlight-settings-row-description";
+    overrideEl.className = "shader-ide-highlight-settings-row-description";
     overrideEl.textContent = text(state, "layout.highlightSettings.environment.overrides", {
       list: overrides.map(([name, on]) => `${on ? "+" : "−"}${name}`).join(" "),
     });
     const clearEl = document.createElement("button");
     clearEl.type = "button";
-    clearEl.className = "shader-viewer-v2-btn shader-viewer-v2-btn--subtle";
+    clearEl.className = "shader-ide-btn shader-ide-btn--subtle";
     clearEl.disabled = state.highlightAnalysisBusy;
     clearEl.textContent = text(state, "layout.highlightSettings.environment.overrides.clear");
     // Clearing goes through the keyword set: the environment's own keywords come back.
@@ -132,7 +132,7 @@ export function renderRenderingEnvironmentControls(
   hostEl.replaceChildren();
 
   const topEl = document.createElement("div");
-  topEl.className = "shader-viewer-v2-highlight-settings-macro-list";
+  topEl.className = "shader-ide-highlight-settings-macro-list";
   const inferred = (id: string) => unityPlatformSource(id) === "inferred";
   const platformLabel = (id: string) => (inferred(id) ? text(state, "layout.highlightSettings.environment.platform.inferred", { id }) : id);
   const platformTitle = text(state, "layout.highlightSettings.environment.platform");
@@ -169,7 +169,7 @@ export function renderRenderingEnvironmentControls(
   for (const section of SECTIONS) {
     const { sectionEl, bodyEl } = createSection(state, text, section);
     const listEl = document.createElement("div");
-    listEl.className = "shader-viewer-v2-highlight-settings-macro-list";
+    listEl.className = "shader-ide-highlight-settings-macro-list";
     for (const control of section.controls) {
       if (control.visible && !control.visible(env)) continue;
       listEl.appendChild(createControlRow(state, text, callbacks, control));

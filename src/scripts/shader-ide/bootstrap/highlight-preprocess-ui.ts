@@ -1,5 +1,5 @@
 import { ScanSearch, SlidersHorizontal } from "lucide";
-import { getViewerV2Text } from "../i18n";
+import { getViewerText } from "../i18n";
 import { replaceLayoutIcon } from "../ui/layout-icons";
 import {
   isEffectiveInactiveBranchRangeDimmingEnabled,
@@ -16,7 +16,7 @@ import { renderRenderingEnvironmentControls } from "./highlight-preprocess-ui-en
 
 export type HighlightTextFn = (
   state: RuntimeState,
-  key: Parameters<typeof getViewerV2Text>[1],
+  key: Parameters<typeof getViewerText>[1],
   params?: Record<string, unknown>,
 ) => string;
 
@@ -127,8 +127,8 @@ export function createHighlightPreprocessUi(
     tab: HighlightSettingsTabId;
     contentEl: HTMLElement;
     home: Comment;
-    titleKey: Parameters<typeof getViewerV2Text>[1];
-    subtitleKey: Parameters<typeof getViewerV2Text>[1];
+    titleKey: Parameters<typeof getViewerText>[1];
+    subtitleKey: Parameters<typeof getViewerText>[1];
     onShow?: () => void;
   };
   let tools: ToolDef[] = [];
@@ -277,12 +277,12 @@ export function createHighlightPreprocessUi(
       },
     ];
     tools = toolDefs.map(({ icon: _icon, ...def }) => {
-      const home = document.createComment(`svv2-tool-home:${def.id}`);
+      const home = document.createComment(`ide-tool-home:${def.id}`);
       def.contentEl.before(home);
       return { ...def, home };
     });
     // Tools read the open file: only code pages have them.
-    const onCodePage = () => state.layout.mainEl.dataset.svv2PageMode === "code";
+    const onCodePage = () => state.layout.mainEl.dataset.idePageMode === "code";
     for (const def of toolDefs) {
       state.sideViews.register({
         id: def.id,

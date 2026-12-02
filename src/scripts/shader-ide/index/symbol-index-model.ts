@@ -1,14 +1,14 @@
 import type {
-  ViewerV2DomainKind,
-  ViewerV2Reference,
-  ViewerV2Symbol,
-  ViewerV2SymbolKind,
+  ViewerDomainKind,
+  ViewerReference,
+  ViewerSymbol,
+  ViewerSymbolKind,
 } from "../types";
-import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
+import type { ViewerIndexSymbolEntry } from "../ui/symbol-index-page";
 
 export type SymbolIndexDomainsPayload = Record<
-  ViewerV2DomainKind,
-  { symbols: ViewerV2Symbol[]; references: ViewerV2Reference[] }
+  ViewerDomainKind,
+  { symbols: ViewerSymbol[]; references: ViewerReference[] }
 >;
 
 export function buildProjectIndexEntries(
@@ -16,11 +16,11 @@ export function buildProjectIndexEntries(
   options: {
     isFileVisible: (fileId: string) => boolean;
   },
-): ViewerV2IndexSymbolEntry[] {
-  const out: ViewerV2IndexSymbolEntry[] = [];
+): ViewerIndexSymbolEntry[] {
+  const out: ViewerIndexSymbolEntry[] = [];
   const seen = new Set<string>();
 
-  const push = (domain: ViewerV2DomainKind, symbol: ViewerV2Symbol) => {
+  const push = (domain: ViewerDomainKind, symbol: ViewerSymbol) => {
     const fileId = String(symbol.fileId || "").trim();
     const name = String(symbol.name || "").trim();
     if (!fileId || !name) return;
@@ -28,7 +28,7 @@ export function buildProjectIndexEntries(
 
     const line = Math.max(1, Math.floor(Number(symbol.range?.start?.line || 1)));
     const col = Math.max(1, Math.floor(Number(symbol.range?.start?.col || 1)));
-    const kind = String(symbol.kind || "").trim() as ViewerV2SymbolKind;
+    const kind = String(symbol.kind || "").trim() as ViewerSymbolKind;
     if (!kind) return;
 
     const stableId = symbol.symbolId || `${domain}:${fileId}:${kind}:${name}:${line}:${col}`;
@@ -52,7 +52,7 @@ export function buildProjectIndexEntries(
     });
   };
 
-  for (const [domainKey, bucket] of Object.entries(domains) as Array<[ViewerV2DomainKind, { symbols: ViewerV2Symbol[]; references: ViewerV2Reference[] }]>) {
+  for (const [domainKey, bucket] of Object.entries(domains) as Array<[ViewerDomainKind, { symbols: ViewerSymbol[]; references: ViewerReference[] }]>) {
     for (const symbol of bucket.symbols || []) {
       push(domainKey, symbol);
     }
@@ -69,7 +69,7 @@ export function buildProjectIndexEntries(
   return out;
 }
 
-export function collectIndexKindOptions(entries: ViewerV2IndexSymbolEntry[]): string[] {
+export function collectIndexKindOptions(entries: ViewerIndexSymbolEntry[]): string[] {
   return [
     "all",
     ...new Set(

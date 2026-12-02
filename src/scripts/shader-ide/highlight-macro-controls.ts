@@ -11,7 +11,7 @@ export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-viewer-v2.highlight.
 // 3: keyword lists hold `#pragma` keywords only (platform defines removed),
 // presets select one option per keyword group.
 export const HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION = 3;
-export const HIGHLIGHT_MACRO_EXPORT_FILE_NAME = "shader-viewer-v2-highlight-macros.json";
+export const HIGHLIGHT_MACRO_EXPORT_FILE_NAME = "shader-ide-highlight-macros.json";
 export const DEFAULT_HIGHLIGHT_MACRO_PRESET_ID = "lit-default";
 
 export const HIGHLIGHT_MACRO_TOKEN_REGEX = /^[A-Za-z_][A-Za-z0-9_]*$/;

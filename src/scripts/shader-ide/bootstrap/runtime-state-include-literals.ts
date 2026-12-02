@@ -1,11 +1,11 @@
-import type { ViewerV2Manifest } from "../types";
+import type { ViewerManifest } from "../types";
 
 export function normalizeIncludeLiteral(value: string): string {
   return String(value || "").trim().replace(/\\/g, "/");
 }
 
 export function buildIncludeLiteralTargetIndex(
-  includeGraph: ViewerV2Manifest["includeGraph"],
+  includeGraph: ViewerManifest["includeGraph"],
 ): Map<string, string[]> {
   const map = new Map<string, string[]>();
   for (const edge of includeGraph || []) {

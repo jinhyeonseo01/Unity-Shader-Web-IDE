@@ -124,7 +124,7 @@ function sanitizeWorkspaceStem(raw: string): string {
 
 function toIncludeGuard(fileName: string, suffix = "HLSLI"): string {
   const stem = sanitizeSymbolName(trimExtension(fileName));
-  return `SVV2_${stem.toUpperCase()}_${suffix}`;
+  return `${stem.toUpperCase()}_${suffix}`;
 }
 
 function toShaderPathName(fileName: string, prefix: string): string {

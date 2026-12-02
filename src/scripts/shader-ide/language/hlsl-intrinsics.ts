@@ -1,4 +1,4 @@
-// Canonical intrinsic fallback set for Viewer V2 runtime (tokenizer/completion/diagnostics).
+// Canonical intrinsic fallback set for the IDE runtime (tokenizer/completion/diagnostics).
 // Keep this aligned with tools/_lib/hlsl-intrinsics.mjs.
 export const HLSL_INTRINSIC_NAMES: readonly string[] = Object.freeze([
   "abort",

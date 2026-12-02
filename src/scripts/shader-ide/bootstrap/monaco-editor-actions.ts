@@ -117,7 +117,7 @@ export function createMonacoEditorActions(
       if (!commandService || typeof commandService.executeCommand !== "function") {
         return;
       }
-      if (commandService.__svv2DefinitionBridgeInstalled) return;
+      if (commandService.__shaderIdeDefinitionBridgeInstalled) return;
       const originalExecuteCommand = commandService.executeCommand.bind(commandService);
       commandService.executeCommand = (commandId: string, ...args: unknown[]) => {
         if (definitionCommandIds.has(String(commandId || ""))) {
@@ -126,7 +126,7 @@ export function createMonacoEditorActions(
         }
         return originalExecuteCommand(commandId, ...args);
       };
-      commandService.__svv2DefinitionBridgeInstalled = true;
+      commandService.__shaderIdeDefinitionBridgeInstalled = true;
     };
     installDefinitionCommandBridge();
 

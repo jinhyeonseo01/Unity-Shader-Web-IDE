@@ -14,8 +14,8 @@ import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-cor
 import type { FileView, IndexUnitRows } from "../../../analysis-core/services/file-view";
 import type { KeywordGroup } from "../../../analysis-core/profile/build-profile";
 import type { SemanticTokenType } from "../../../analysis-core/services/semantic-tokens";
-import type { ViewerV2Location, ViewerV2Manifest, ViewerV2OutlineItem, ViewerV2SymbolKind } from "../types";
-import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
+import type { ViewerLocation, ViewerManifest, ViewerOutlineItem, ViewerSymbolKind } from "../types";
+import type { ViewerIndexSymbolEntry } from "../ui/symbol-index-page";
 import { toIdeSymbolRoutePath } from "../../../lib/ide-file-routes.mjs";
 import { comparePackageOrder } from "../../../lib/package-order.mjs";
 
@@ -97,14 +97,14 @@ export function isIndexedPackageFile(fileId: string): boolean {
   return PACKAGE_FILE_RE.test(fileId);
 }
 
-function toViewerLocation(location: IndexLocation): ViewerV2Location {
+function toViewerLocation(location: IndexLocation): ViewerLocation {
   return {
     fileId: location.fileId,
     range: {
       start: { line: location.line, col: location.col },
       end: { line: location.line, col: location.col + Math.max(1, location.length) },
     },
-  } as ViewerV2Location;
+  } as ViewerLocation;
 }
 
 // ---- profile and source (plan §3.11.3, D16, D18) ----
@@ -166,7 +166,7 @@ function answers(fileId: string): boolean {
   return isIndexedPackageFile(fileId) || isWorkspaceAnalyzableFile(fileId);
 }
 
-export async function definitionAt(fileId: string, text: string, line: number, col: number): Promise<ViewerV2Location[]> {
+export async function definitionAt(fileId: string, text: string, line: number, col: number): Promise<ViewerLocation[]> {
   if (!answers(fileId)) return [];
   const profile = await resolveProfile(fileId);
   if (profile.source === "index") {
@@ -205,7 +205,7 @@ export async function hoverAt(fileId: string, text: string, line: number, col: n
     ?? (isIndexedPackageFile(fileId) ? inactiveCodeAnswer(fileId, (client) => client.hover(fileId, { line, col }, "all")) : null);
 }
 
-const locationKey = (l: ViewerV2Location) => `${l.fileId}:${l.range.start.line}:${l.range.start.col}`;
+const locationKey = (l: ViewerLocation) => `${l.fileId}:${l.range.start.line}:${l.range.start.col}`;
 
 /**
  * References. Index route: the cross-file index. Workspace files: the
@@ -214,7 +214,7 @@ const locationKey = (l: ViewerV2Location) => `${l.fileId}:${l.range.start.line}:
  * keywords' profiles for files outside them (several keywords approximate,
  * plan §3.11.9).
  */
-export async function referencesAt(fileId: string, text: string, line: number, col: number): Promise<ViewerV2Location[]> {
+export async function referencesAt(fileId: string, text: string, line: number, col: number): Promise<ViewerLocation[]> {
   if (!answers(fileId)) return [];
   const profile = await resolveProfile(fileId);
   const client = isIndexedPackageFile(fileId) ? await getClient() : null;
@@ -230,7 +230,7 @@ export async function referencesAt(fileId: string, text: string, line: number, c
     ? (await client.references(fileId, { line, col }, await client.profileSelection(profile.keywords)).catch(() => []))
       .filter((l) => !inUnits.has(l.fileId))
     : [];
-  const out = new Map<string, ViewerV2Location>();
+  const out = new Map<string, ViewerLocation>();
   for (const l of [...(analyzed?.locations ?? []), ...outside].map(toViewerLocation)) out.set(locationKey(l), l);
   return [...out.values()];
 }
@@ -288,7 +288,7 @@ export function indexGlobalNameKinds(): Promise<Map<string, SemanticTokenType>> 
 
 // ---- outline (top-level declarations), shared by both sources ----
 type CoreOutlineRow = { symbolId: string; kind: string; name: string; line: number; col: number; length: number };
-const OUTLINE_KIND: Record<string, ViewerV2SymbolKind> = {
+const OUTLINE_KIND: Record<string, ViewerSymbolKind> = {
   function: "function",
   macro: "macro",
   struct: "struct",
@@ -299,7 +299,7 @@ const OUTLINE_KIND: Record<string, ViewerV2SymbolKind> = {
   pass: "pass",
 };
 
-function toOutlineItems(rows: CoreOutlineRow[]): ViewerV2OutlineItem[] {
+function toOutlineItems(rows: CoreOutlineRow[]): ViewerOutlineItem[] {
   return rows
     .filter((r) => OUTLINE_KIND[r.kind])
     .map((r) => ({
@@ -311,7 +311,7 @@ function toOutlineItems(rows: CoreOutlineRow[]): ViewerV2OutlineItem[] {
 }
 
 // Outline for package files from the index unit (symbols without a container).
-async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[] | null> {
+async function indexOutline(fileId: string): Promise<ViewerOutlineItem[] | null> {
   const client = await getClient();
   if (!client) return null;
   try {
@@ -327,7 +327,7 @@ async function indexOutline(fileId: string): Promise<ViewerV2OutlineItem[] | nul
 }
 
 /** Outline (top-level declarations; .shader: SubShader/Pass too) of the file's profile. */
-export async function outlineOf(fileId: string, text: string): Promise<ViewerV2OutlineItem[] | null> {
+export async function outlineOf(fileId: string, text: string): Promise<ViewerOutlineItem[] | null> {
   if (!answers(fileId)) return null;
   const profile = await resolveProfile(fileId);
   if (profile.source === "index") return indexOutline(fileId);
@@ -367,13 +367,13 @@ export async function indexSourceText(fileId: string): Promise<string | null> {
 // ---- include graph (graph page, include literal navigation) from Index v5 ----
 // Static graph of every #include line, resolved with the preprocessor's rules,
 // in the legacy manifest edge shape.
-export async function indexIncludeGraph(): Promise<ViewerV2Manifest["includeGraph"] | null> {
+export async function indexIncludeGraph(): Promise<ViewerManifest["includeGraph"] | null> {
   const client = await getClient();
   if (!client) return null;
   try {
     const manifest = await client.manifest();
     if (!manifest.includeGraph) return null;
-    const out: ViewerV2Manifest["includeGraph"] = [];
+    const out: ViewerManifest["includeGraph"] = [];
     for (const [fromIndex, line, target, literal, col, withPragmas] of manifest.includeGraph) {
       const sourceFileId = manifest.files[fromIndex]?.fileId;
       if (!sourceFileId || typeof literal !== "string") continue;
@@ -393,7 +393,7 @@ export async function indexIncludeGraph(): Promise<ViewerV2Manifest["includeGrap
 }
 
 // ---- symbol search (Index page) from Index v5 search rows ----
-const SEARCH_KIND: Record<string, ViewerV2SymbolKind> = { ...OUTLINE_KIND, field: "field" };
+const SEARCH_KIND: Record<string, ViewerSymbolKind> = { ...OUTLINE_KIND, field: "field" };
 const SEARCH_DOMAIN: Record<string, string> = { macro: "macro", struct: "type", typedef: "type" };
 
 let keywordCatalogPromise: Promise<KeywordCatalog | null> | null = null;
@@ -423,12 +423,12 @@ async function symbolPagePaths(): Promise<Map<string, string>> {
   }
 }
 
-export async function indexSearchEntries(): Promise<ViewerV2IndexSymbolEntry[] | null> {
+export async function indexSearchEntries(): Promise<ViewerIndexSymbolEntry[] | null> {
   const client = await getClient();
   if (!client) return null;
   try {
     const [manifest, rows, pagePaths] = await Promise.all([client.manifest(), client.searchRows(), symbolPagePaths()]);
-    const entries: ViewerV2IndexSymbolEntry[] = [];
+    const entries: ViewerIndexSymbolEntry[] = [];
     for (const [name, kind, fileIndex, line, col, detail] of rows) {
       const fileId = manifest.files[fileIndex]?.fileId;
       const viewerKind = SEARCH_KIND[kind];

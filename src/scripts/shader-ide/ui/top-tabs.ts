@@ -1,11 +1,11 @@
-import type { ViewerV2FileEntry } from "../types";
+import type { ViewerFileEntry } from "../types";
 import { createLucideIcon } from "./layout-icons";
 import { ChevronDown } from "lucide";
 
 export type RenderTopTabsOptions = {
   tabFileIds: string[];
   activeFileId: string | null;
-  filesById: Map<string, ViewerV2FileEntry>;
+  filesById: Map<string, ViewerFileEntry>;
   containerEl: HTMLElement;
   tabLabelById?: Record<string, string>;
   isTabClosable?: (fileId: string, tabCount: number) => boolean;
@@ -48,7 +48,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
   let draggedFileId: string | null = null;
 
   function clearDropClasses(): void {
-    const nodes = containerEl.querySelectorAll<HTMLElement>(".shader-viewer-v2-tab");
+    const nodes = containerEl.querySelectorAll<HTMLElement>(".shader-ide-tab");
     for (const node of nodes) {
       node.classList.remove("is-drop-before", "is-drop-after", "is-dragging");
     }
@@ -62,7 +62,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
 
   if (tabFileIds.length === 0) {
     const empty = document.createElement("p");
-    empty.className = "shader-viewer-v2-tabs-empty";
+    empty.className = "shader-ide-tabs-empty";
     empty.textContent = labels.emptyText;
     containerEl.appendChild(empty);
     closeTabListMenu();
@@ -73,21 +73,21 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
   containerEl.addEventListener("dragover", (event) => {
     if (!draggedFileId) return;
     const target = event.target as HTMLElement | null;
-    const tabTarget = target?.closest?.(".shader-viewer-v2-tab");
+    const tabTarget = target?.closest?.(".shader-ide-tab");
     if (tabTarget) return;
     event.preventDefault();
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = "move";
     }
     clearDropClasses();
-    const allTabs = containerEl.querySelectorAll<HTMLElement>(".shader-viewer-v2-tab");
+    const allTabs = containerEl.querySelectorAll<HTMLElement>(".shader-ide-tab");
     allTabs[allTabs.length - 1]?.classList.add("is-drop-after");
   });
 
   containerEl.addEventListener("drop", (event) => {
     if (!draggedFileId) return;
     const target = event.target as HTMLElement | null;
-    const tabTarget = target?.closest?.(".shader-viewer-v2-tab");
+    const tabTarget = target?.closest?.(".shader-ide-tab");
     if (tabTarget) return;
     event.preventDefault();
     options.onReorderToEnd(draggedFileId);
@@ -100,13 +100,13 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     const tabLabel = options.tabLabelById?.[fileId] || toTabLabel(fileId);
     const canClose = options.isTabClosable ? options.isTabClosable(fileId, tabFileIds.length) : true;
     const item = document.createElement("div");
-    item.className = `shader-viewer-v2-tab${fileId === activeFileId ? " is-active" : ""}`;
+    item.className = `shader-ide-tab${fileId === activeFileId ? " is-active" : ""}`;
     item.draggable = true;
     item.dataset.fileId = fileId;
 
     const selectButton = document.createElement("button");
     selectButton.type = "button";
-    selectButton.className = "shader-viewer-v2-tab-select";
+    selectButton.className = "shader-ide-tab-select";
     selectButton.textContent = tabLabel;
     selectButton.draggable = false;
     selectButton.title = fileEntry?.fileId || tabLabel;
@@ -117,7 +117,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
 
     const closeButton = document.createElement("button");
     closeButton.type = "button";
-    closeButton.className = "shader-viewer-v2-tab-close";
+    closeButton.className = "shader-ide-tab-close";
     closeButton.textContent = "×";
     closeButton.ariaLabel = labels.closeTabAria(selectButton.textContent || "");
     closeButton.title = labels.closeTabTitle;
@@ -190,15 +190,15 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
   const listTitle = labels.listTitle?.(tabFileIds.length) || String(tabFileIds.length);
   const listButton = document.createElement("button");
   listButton.type = "button";
-  listButton.className = "shader-viewer-v2-tabs-list-btn";
+  listButton.className = "shader-ide-tabs-list-btn";
   listButton.title = listTitle;
   listButton.setAttribute("aria-label", listTitle);
   listButton.setAttribute("aria-haspopup", "true");
   const countEl = document.createElement("span");
-  countEl.className = "shader-viewer-v2-tabs-list-count";
+  countEl.className = "shader-ide-tabs-list-count";
   countEl.textContent = String(tabFileIds.length);
   listButton.appendChild(countEl);
-  listButton.appendChild(createLucideIcon(ChevronDown, "shader-viewer-v2-tabs-list-chevron"));
+  listButton.appendChild(createLucideIcon(ChevronDown, "shader-ide-tabs-list-chevron"));
   const menuOptions: TabListMenuOptions = {
     anchorEl: listButton,
     title: listTitle,
@@ -230,7 +230,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
 // Scroll the strip just enough that the active tab is fully visible, left of
 // the pinned list button.
 function revealActiveTab(containerEl: HTMLElement, listButton: HTMLElement): void {
-  const activeEl = containerEl.querySelector<HTMLElement>(".shader-viewer-v2-tab.is-active");
+  const activeEl = containerEl.querySelector<HTMLElement>(".shader-ide-tab.is-active");
   if (!activeEl || containerEl.scrollWidth <= containerEl.clientWidth) return;
   const stripRect = containerEl.getBoundingClientRect();
   const tabRect = activeEl.getBoundingClientRect();
@@ -274,31 +274,31 @@ function closeTabListMenu(): void {
 function showTabListMenu(containerEl: HTMLElement, options: TabListMenuOptions): void {
   // Fixed to the viewport so the strip's horizontal scrolling does not clip
   // it; it lives in the viewer root to keep the viewer's styles.
-  const hostEl = containerEl.closest<HTMLElement>(".shader-code-viewer-root--v2") || document.body;
+  const hostEl = containerEl.closest<HTMLElement>(".shader-code-viewer-root--ide") || document.body;
   const menuEl = openTabListMenu?.menuEl || document.createElement("div");
-  menuEl.className = "shader-viewer-v2-tabs-list-menu";
+  menuEl.className = "shader-ide-tabs-list-menu";
   menuEl.setAttribute("role", "menu");
   menuEl.setAttribute("aria-label", options.title);
   menuEl.replaceChildren();
   const headEl = document.createElement("p");
-  headEl.className = "shader-viewer-v2-tabs-list-head";
+  headEl.className = "shader-ide-tabs-list-head";
   headEl.textContent = options.title;
   menuEl.appendChild(headEl);
   for (const entry of options.entries) {
     const rowEl = document.createElement("div");
-    rowEl.className = `shader-viewer-v2-tabs-list-row${entry.isActive ? " is-active" : ""}`;
+    rowEl.className = `shader-ide-tabs-list-row${entry.isActive ? " is-active" : ""}`;
     const selectEl = document.createElement("button");
     selectEl.type = "button";
-    selectEl.className = "shader-viewer-v2-tabs-list-select";
+    selectEl.className = "shader-ide-tabs-list-select";
     selectEl.setAttribute("role", "menuitem");
     if (entry.isActive) selectEl.setAttribute("aria-current", "true");
     const nameEl = document.createElement("span");
-    nameEl.className = "shader-viewer-v2-tabs-list-name";
+    nameEl.className = "shader-ide-tabs-list-name";
     nameEl.textContent = entry.label;
     selectEl.appendChild(nameEl);
     if (entry.detail && entry.detail !== entry.label) {
       const detailEl = document.createElement("span");
-      detailEl.className = "shader-viewer-v2-tabs-list-detail";
+      detailEl.className = "shader-ide-tabs-list-detail";
       detailEl.textContent = entry.detail;
       selectEl.appendChild(detailEl);
     }
@@ -309,7 +309,7 @@ function showTabListMenu(containerEl: HTMLElement, options: TabListMenuOptions):
     rowEl.appendChild(selectEl);
     const closeEl = document.createElement("button");
     closeEl.type = "button";
-    closeEl.className = "shader-viewer-v2-tabs-list-close";
+    closeEl.className = "shader-ide-tabs-list-close";
     closeEl.textContent = "×";
     closeEl.title = options.closeTabTitle;
     closeEl.setAttribute("aria-label", options.closeTabAria(entry.label));

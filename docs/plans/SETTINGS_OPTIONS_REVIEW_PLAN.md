@@ -36,7 +36,7 @@
 | 최근 기록 보존(기록 삭제) | 세션·기록 키 | — | 유지. 설명 문구만 점검한다 |
 | 설정 초기화 | — | — | 유지. 남는 옵션만 되돌리도록 범위를 다시 정한다 |
 | 워크스페이스 데이터 초기화 | 워크스페이스 키 | — | 유지. Workspaces 페이지에도 둘지 정한다 |
-| Debug: Runtime Trace | `?svv2Trace=1`/토글 | 끔 | 유지(개발용). "두 worker" 문구를 새 구조에 맞게 고친다 |
+| Debug: Runtime Trace | `?ideTrace=1`/토글 | 끔 | 유지(개발용). "두 worker" 문구를 새 구조에 맞게 고친다 |
 | Debug: 심볼 캐시 우회 | `debug.disableSymbolCache.v1` | 끔 | v2와 함께 제거 후보 |
 | Debug: 하이라이트 캐시 우회 | `debug.disablePersistedPreprocessCache.v1` | 끔 | v2와 함께 제거 후보 |
 

@@ -1,4 +1,4 @@
-import type { ViewerV2Layout } from "../ui/layout";
+import type { ViewerLayout } from "../ui/layout";
 import type {
   WorkspaceDialogAlertRequest,
   WorkspaceDialogApi,
@@ -8,7 +8,7 @@ import type {
 } from "../workspace/file-prompts";
 
 type WorkspaceDialogLayout = Pick<
-  ViewerV2Layout,
+  ViewerLayout,
   | "workspaceDialogEl"
   | "workspaceDialogSurfaceEl"
   | "workspaceDialogTitleEl"

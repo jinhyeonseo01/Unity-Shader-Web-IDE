@@ -1,4 +1,4 @@
-export type ViewerV2TabCursor = {
+export type ViewerTabCursor = {
   line: number;
   col: number;
 };
@@ -8,7 +8,7 @@ export type WorkbenchSessionSnapshotV1<TPageId extends string = string> = {
   pageId: TPageId;
   openTabFileIds: string[];
   activeTabFileId: string | null;
-  tabCursorByFileId: Record<string, ViewerV2TabCursor>;
+  tabCursorByFileId: Record<string, ViewerTabCursor>;
   updatedAt: string;
 };
 
@@ -42,7 +42,7 @@ export function toWorkbenchSessionStorageKey(versionDir: string, pageId: string)
   return `${WORKBENCH_SESSION_STORAGE_KEY_PREFIX}:${String(versionDir || "")}:${pageId}`;
 }
 
-export function normalizeTabCursor(line: number, col: number): ViewerV2TabCursor {
+export function normalizeTabCursor(line: number, col: number): ViewerTabCursor {
   return {
     line: Math.max(1, Math.floor(Number(line || 1))),
     col: Math.max(1, Math.floor(Number(col || 1))),

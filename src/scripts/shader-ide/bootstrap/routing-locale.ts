@@ -1,6 +1,6 @@
-import type { ViewerV2Locale } from "../i18n";
+import type { ViewerLocale } from "../i18n";
 import { normalizeLocaleCode } from "../../../lib/locale-core";
-import type { ViewerV2LocaleRouteMap } from "./runtime-state";
+import type { ViewerLocaleRouteMap } from "./runtime-state";
 
 export function normalizeRoutePath(pathname: string): string {
   const normalized = String(pathname || "").trim().replace(/\\/g, "/");
@@ -11,11 +11,11 @@ export function normalizeRoutePath(pathname: string): string {
   return `${noTrailingSlash}/`;
 }
 
-export function parseViewerLocale(value: unknown): ViewerV2Locale {
+export function parseViewerLocale(value: unknown): ViewerLocale {
   return normalizeLocaleCode(value);
 }
 
-export function resolveLocaleRouteMap(root: HTMLElement): ViewerV2LocaleRouteMap {
+export function resolveLocaleRouteMap(root: HTMLElement): ViewerLocaleRouteMap {
   const koCode = normalizeRoutePath(root.dataset.routeKoCode || "/ide/");
   const koEdit = normalizeRoutePath(root.dataset.routeKoEdit || "/ide/workspaces/");
   const koIndex = normalizeRoutePath(root.dataset.routeKoIndex || "/ide/index/");

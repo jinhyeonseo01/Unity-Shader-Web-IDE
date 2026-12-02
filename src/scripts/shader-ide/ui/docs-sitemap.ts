@@ -33,34 +33,34 @@ export function renderDocsSitemap(options: RenderDocsSitemapOptions): void {
     if (docs.length === 0) continue;
 
     const sectionWrap = document.createElement("section");
-    sectionWrap.className = "shader-viewer-v2-docs-group";
+    sectionWrap.className = "shader-ide-docs-group";
 
     const heading = document.createElement("h3");
-    heading.className = "shader-viewer-v2-docs-group-title";
+    heading.className = "shader-ide-docs-group-title";
     heading.textContent = section.label;
     sectionWrap.appendChild(heading);
 
     const list = document.createElement("div");
-    list.className = "shader-viewer-v2-docs-group-list";
+    list.className = "shader-ide-docs-group-list";
     for (const doc of docs) {
       const active = doc.docId === options.activeDocId;
       const button = document.createElement("button");
       button.type = "button";
-      button.className = `shader-viewer-v2-item shader-viewer-v2-docs-item${active ? " is-active" : ""}`;
+      button.className = `shader-ide-item shader-ide-docs-item${active ? " is-active" : ""}`;
       button.title = doc.summary || doc.title;
-      button.setAttribute("data-svv2-doc-id", doc.docId);
+      button.setAttribute("data-ide-doc-id", doc.docId);
       if (active) button.setAttribute("aria-current", "page");
 
-      button.appendChild(createLucideIcon(FileText as unknown as Parameters<typeof createLucideIcon>[0], "shader-viewer-v2-docs-item-icon"));
+      button.appendChild(createLucideIcon(FileText as unknown as Parameters<typeof createLucideIcon>[0], "shader-ide-docs-item-icon"));
 
       const title = document.createElement("span");
-      title.className = "shader-viewer-v2-docs-item-title";
+      title.className = "shader-ide-docs-item-title";
       title.textContent = doc.title;
       button.appendChild(title);
 
       if (doc.fallbackLocale) {
         const tag = document.createElement("span");
-        tag.className = "shader-viewer-v2-docs-item-tag";
+        tag.className = "shader-ide-docs-item-tag";
         tag.textContent = doc.fallbackLocale.toUpperCase();
         button.appendChild(tag);
       }

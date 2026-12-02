@@ -4,8 +4,8 @@ import { HLSL_INTRINSIC_NAMES } from "./hlsl-intrinsics";
 
 type MonacoLike = typeof import("monaco-editor");
 
-export const SHADER_VIEWER_V2_THEME = "shader-v2-dark";
-export type ShaderV2ThemeOptions = {
+export const SHADER_IDE_THEME = "shader-ide-dark";
+export type ShaderThemeOptions = {
   dimInactiveSemanticTokens?: boolean;
 };
 
@@ -20,7 +20,7 @@ const VSC_DARK_PLUS = {
   comment: "6A9955",
 };
 
-const DEFAULT_THEME_OPTIONS: Required<ShaderV2ThemeOptions> = {
+const DEFAULT_THEME_OPTIONS: Required<ShaderThemeOptions> = {
   dimInactiveSemanticTokens: false,
 };
 
@@ -204,12 +204,12 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
   };
 }
 
-export function registerShaderV2Languages(
+export function registerShaderLanguages(
   monaco: MonacoLike,
   catalog: UnityLanguageCatalog,
-  options?: ShaderV2ThemeOptions,
+  options?: ShaderThemeOptions,
 ): void {
-  const resolvedThemeOptions: Required<ShaderV2ThemeOptions> = {
+  const resolvedThemeOptions: Required<ShaderThemeOptions> = {
     ...DEFAULT_THEME_OPTIONS,
     ...(options || {}),
   };
@@ -219,7 +219,7 @@ export function registerShaderV2Languages(
   monaco.languages.setMonarchTokensProvider("hlsl", createTokenProvider(catalog, "hlsl"));
   monaco.languages.setMonarchTokensProvider("shaderlab", createTokenProvider(catalog, "shaderlab"));
 
-  monaco.editor.defineTheme(SHADER_VIEWER_V2_THEME, {
+  monaco.editor.defineTheme(SHADER_IDE_THEME, {
     base: "vs-dark",
     inherit: true,
     rules: [
@@ -261,5 +261,5 @@ export function registerShaderV2Languages(
     ],
     colors: {},
   });
-  monaco.editor.setTheme(SHADER_VIEWER_V2_THEME);
+  monaco.editor.setTheme(SHADER_IDE_THEME);
 }

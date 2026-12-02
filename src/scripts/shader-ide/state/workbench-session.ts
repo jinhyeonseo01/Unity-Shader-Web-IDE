@@ -1,4 +1,4 @@
-import { normalizeTabCursor, type ViewerV2TabCursor, type WorkbenchSessionSnapshotV1 } from "./session-storage";
+import { normalizeTabCursor, type ViewerTabCursor, type WorkbenchSessionSnapshotV1 } from "./session-storage";
 
 type CanRestoreFileId = (fileId: string) => boolean;
 
@@ -6,7 +6,7 @@ export function buildWorkbenchSessionSnapshot<TPageId extends string>(
   pageId: TPageId,
   openTabFileIds: string[],
   activeTabFileId: string | null,
-  tabCursorByFileId: Map<string, ViewerV2TabCursor>,
+  tabCursorByFileId: Map<string, ViewerTabCursor>,
   canRestoreFileId: CanRestoreFileId,
 ): WorkbenchSessionSnapshotV1<TPageId> {
   const dedupedOpenTabFileIds: string[] = [];
@@ -22,7 +22,7 @@ export function buildWorkbenchSessionSnapshot<TPageId extends string>(
     ? activeTabFileId
     : (dedupedOpenTabFileIds[0] || null);
 
-  const serializedCursorByFileId: Record<string, ViewerV2TabCursor> = {};
+  const serializedCursorByFileId: Record<string, ViewerTabCursor> = {};
   for (const [fileId, cursor] of tabCursorByFileId.entries()) {
     if (!canRestoreFileId(fileId)) continue;
     serializedCursorByFileId[fileId] = normalizeTabCursor(cursor.line, cursor.col);
@@ -38,7 +38,7 @@ export function buildWorkbenchSessionSnapshot<TPageId extends string>(
   };
 }
 
-function parseTabCursor(value: unknown): ViewerV2TabCursor | null {
+function parseTabCursor(value: unknown): ViewerTabCursor | null {
   if (!value || typeof value !== "object") return null;
   const line = Number((value as { line?: unknown }).line);
   const col = Number((value as { col?: unknown }).col);
@@ -56,7 +56,7 @@ export function parseWorkbenchSessionSnapshotValue<TPageId extends string>(
     ? parsed.openTabFileIds.filter((fileId) => typeof fileId === "string")
     : [];
   const activeTabFileId = typeof parsed.activeTabFileId === "string" ? parsed.activeTabFileId : null;
-  const tabCursorByFileId: Record<string, ViewerV2TabCursor> = {};
+  const tabCursorByFileId: Record<string, ViewerTabCursor> = {};
   if (parsed.tabCursorByFileId && typeof parsed.tabCursorByFileId === "object") {
     for (const [fileId, cursorValue] of Object.entries(parsed.tabCursorByFileId)) {
       if (typeof fileId !== "string") continue;
@@ -92,7 +92,7 @@ export function restoreWorkbenchSessionSnapshot<TPageId extends string>(
 ): {
   openTabFileIds: string[];
   activeTabFileId: string | null;
-  tabCursorByFileId: Map<string, ViewerV2TabCursor>;
+  tabCursorByFileId: Map<string, ViewerTabCursor>;
 } {
   const openTabFileIds: string[] = [];
   const seen = new Set<string>();
@@ -108,7 +108,7 @@ export function restoreWorkbenchSessionSnapshot<TPageId extends string>(
     ? snapshot.activeTabFileId
     : (openTabFileIds[0] || null);
 
-  const tabCursorByFileId = new Map<string, ViewerV2TabCursor>();
+  const tabCursorByFileId = new Map<string, ViewerTabCursor>();
   for (const [fileId, rawCursor] of Object.entries(snapshot.tabCursorByFileId || {})) {
     if (!canRestoreFileId(fileId)) continue;
     const cursor = parseTabCursor(rawCursor);

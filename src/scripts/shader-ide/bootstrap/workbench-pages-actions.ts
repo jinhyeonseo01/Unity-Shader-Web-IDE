@@ -1,4 +1,4 @@
-import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
+import { getViewerText, type ViewerLocale } from "../i18n";
 import { renderOutlinePanel } from "../ui/outline-panel";
 import { syncDocsTocActiveFromScroll } from "../docs/toc";
 import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
@@ -105,8 +105,8 @@ export function createWorkbenchPagesActionsController(
     renderOutlinePanel({
       outline: [],
       listEl: state.layout.outlineListEl,
-      emptyText: getViewerV2Text(state.locale, "outline.empty"),
-      filterPlaceholder: getViewerV2Text(state.locale, "outline.filter"),
+      emptyText: getViewerText(state.locale, "outline.empty"),
+      filterPlaceholder: getViewerText(state.locale, "outline.filter"),
       onSelect: () => {},
     });
     deps.surface.renderTabStrip();
@@ -548,7 +548,7 @@ export function createWorkbenchPagesActionsController(
     traceRuntime("workbench", "register-ui-bindings");
     state.layout.languageSelectEl.addEventListener("change", () => {
       deps.setHighlightPopoverOpen(false);
-      const nextLocale = state.layout.languageSelectEl.value as ViewerV2Locale;
+      const nextLocale = state.layout.languageSelectEl.value as ViewerLocale;
       if (nextLocale === state.locale) return;
       deps.session.persistSessionSnapshot();
       const url = deps.surface.buildLanguageSwitchUrl(nextLocale);
@@ -558,7 +558,7 @@ export function createWorkbenchPagesActionsController(
     state.layout.featureNavEl.addEventListener("click", (event) => {
       deps.setHighlightPopoverOpen(false);
       const target = event.target as HTMLElement | null;
-      const link = target?.closest?.("a[data-svv2-feature]") as HTMLAnchorElement | null;
+      const link = target?.closest?.("a[data-ide-feature]") as HTMLAnchorElement | null;
       if (!link) return;
       deps.session.persistSessionSnapshot();
     });

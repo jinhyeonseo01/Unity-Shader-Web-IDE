@@ -1,26 +1,26 @@
-export type ViewerV2WorkbenchPageId = "code" | "edit" | "index" | "graph" | "docs";
+export type ViewerWorkbenchPageId = "code" | "edit" | "index" | "graph" | "docs";
 
-export type ViewerV2WorkbenchSurfaceMode = "code" | "index" | "graph" | "docs";
+export type ViewerWorkbenchSurfaceMode = "code" | "index" | "graph" | "docs";
 
-export type ViewerV2WorkbenchPageMode = {
+export type ViewerWorkbenchPageMode = {
   isEditPage: boolean;
   isCodeSurface: boolean;
   isIndexSurface: boolean;
   isGraphSurface: boolean;
   isDocsSurface: boolean;
-  surfaceMode: ViewerV2WorkbenchSurfaceMode;
+  surfaceMode: ViewerWorkbenchSurfaceMode;
 };
 
-export type ViewerV2WorkbenchPage = {
-  pageId: ViewerV2WorkbenchPageId;
+export type ViewerWorkbenchPage = {
+  pageId: ViewerWorkbenchPageId;
   label: string;
   description: string;
 };
 
-export const VIEWER_V2_WORKBENCH_PAGE_IDS: ViewerV2WorkbenchPageId[] = ["code", "edit", "index", "graph", "docs"];
-const WORKBENCH_PAGE_ID_SET = new Set<ViewerV2WorkbenchPageId>(VIEWER_V2_WORKBENCH_PAGE_IDS);
+export const VIEWER_WORKBENCH_PAGE_IDS: ViewerWorkbenchPageId[] = ["code", "edit", "index", "graph", "docs"];
+const WORKBENCH_PAGE_ID_SET = new Set<ViewerWorkbenchPageId>(VIEWER_WORKBENCH_PAGE_IDS);
 
-const WORKBENCH_PAGE_ALIAS_MAP: Record<string, ViewerV2WorkbenchPageId> = {
+const WORKBENCH_PAGE_ALIAS_MAP: Record<string, ViewerWorkbenchPageId> = {
   code: "code",
   viewer: "code",
   "shader-viewer": "code",
@@ -39,29 +39,29 @@ const WORKBENCH_PAGE_ALIAS_MAP: Record<string, ViewerV2WorkbenchPageId> = {
   documents: "docs",
 };
 
-export type ViewerV2WorkbenchState = {
+export type ViewerWorkbenchState = {
   openTabFileIds: string[];
   activeTabFileId: string | null;
-  activePageId: ViewerV2WorkbenchPageId;
+  activePageId: ViewerWorkbenchPageId;
 };
 
-export function parseViewerV2WorkbenchPageId(value: unknown): ViewerV2WorkbenchPageId | null {
+export function parseViewerWorkbenchPageId(value: unknown): ViewerWorkbenchPageId | null {
   const normalized = String(value || "").trim().toLowerCase();
   if (!normalized) return null;
   const aliased = WORKBENCH_PAGE_ALIAS_MAP[normalized];
   if (aliased) return aliased;
-  return WORKBENCH_PAGE_ID_SET.has(normalized as ViewerV2WorkbenchPageId)
-    ? (normalized as ViewerV2WorkbenchPageId)
+  return WORKBENCH_PAGE_ID_SET.has(normalized as ViewerWorkbenchPageId)
+    ? (normalized as ViewerWorkbenchPageId)
     : null;
 }
 
 export function isEditorWorkbenchPageId(
-  pageId: ViewerV2WorkbenchPageId,
-): pageId is Extract<ViewerV2WorkbenchPageId, "code" | "edit"> {
+  pageId: ViewerWorkbenchPageId,
+): pageId is Extract<ViewerWorkbenchPageId, "code" | "edit"> {
   return pageId === "code" || pageId === "edit";
 }
 
-export function resolveViewerV2WorkbenchPageMode(pageId: ViewerV2WorkbenchPageId): ViewerV2WorkbenchPageMode {
+export function resolveViewerWorkbenchPageMode(pageId: ViewerWorkbenchPageId): ViewerWorkbenchPageMode {
   if (pageId === "index") {
     return {
       isEditPage: false,
@@ -102,7 +102,7 @@ export function resolveViewerV2WorkbenchPageMode(pageId: ViewerV2WorkbenchPageId
   };
 }
 
-export function createInitialWorkbenchState(): ViewerV2WorkbenchState {
+export function createInitialWorkbenchState(): ViewerWorkbenchState {
   return {
     openTabFileIds: [],
     activeTabFileId: null,

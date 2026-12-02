@@ -2,10 +2,10 @@
 // the name and its line, on the same row metrics as the file tree. A filter
 // box narrows long outlines; it keeps its text while files change.
 
-import type { ViewerV2OutlineItem } from "../types";
+import type { ViewerOutlineItem } from "../types";
 
 export type RenderOutlineOptions = {
-  outline: ViewerV2OutlineItem[];
+  outline: ViewerOutlineItem[];
   listEl: HTMLElement;
   emptyText?: string;
   /** Placeholder of the filter box. */
@@ -29,17 +29,17 @@ function drawRows(options: RenderOutlineOptions, rowsEl: HTMLElement): void {
   for (const item of items) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "shader-viewer-v2-item shader-viewer-v2-outline-row";
+    button.className = "shader-ide-item shader-ide-outline-row";
     button.title = `${item.kind} ${item.name} (${item.range.start.line})`;
     const badge = document.createElement("span");
-    badge.className = `shader-viewer-v2-outline-badge is-${item.kind}`;
+    badge.className = `shader-ide-outline-badge is-${item.kind}`;
     badge.textContent = KIND_BADGE[item.kind] ?? item.kind.slice(0, 1);
     badge.setAttribute("aria-hidden", "true");
     const name = document.createElement("span");
-    name.className = "shader-viewer-v2-outline-name";
+    name.className = "shader-ide-outline-name";
     name.textContent = item.name;
     const line = document.createElement("span");
-    line.className = "shader-viewer-v2-outline-line";
+    line.className = "shader-ide-outline-line";
     line.textContent = String(item.range.start.line);
     button.append(badge, name, line);
     button.addEventListener("click", () => options.onSelect(item.range.start.line, item.range.start.col));
@@ -47,7 +47,7 @@ function drawRows(options: RenderOutlineOptions, rowsEl: HTMLElement): void {
   }
   if (items.length === 0) {
     const empty = document.createElement("p");
-    empty.className = "shader-viewer-v2-empty";
+    empty.className = "shader-ide-empty";
     empty.textContent = options.emptyText || "No symbols in this file.";
     rowsEl.appendChild(empty);
   }
@@ -55,18 +55,18 @@ function drawRows(options: RenderOutlineOptions, rowsEl: HTMLElement): void {
 
 export function renderOutlinePanel(options: RenderOutlineOptions): void {
   lastOptions = options;
-  let filter = options.listEl.querySelector<HTMLInputElement>(":scope > .shader-viewer-v2-outline-filter");
-  let rowsEl = options.listEl.querySelector<HTMLElement>(":scope > .shader-viewer-v2-outline-rows");
+  let filter = options.listEl.querySelector<HTMLInputElement>(":scope > .shader-ide-outline-filter");
+  let rowsEl = options.listEl.querySelector<HTMLElement>(":scope > .shader-ide-outline-rows");
   if (!filter || !rowsEl) {
     options.listEl.replaceChildren();
     filter = document.createElement("input");
     filter.type = "search";
-    filter.className = "shader-viewer-v2-search-input shader-viewer-v2-outline-filter";
+    filter.className = "shader-ide-search-input shader-ide-outline-filter";
     filter.spellcheck = false;
     filter.autocomplete = "off";
     filter.value = filterText;
     rowsEl = document.createElement("div");
-    rowsEl.className = "shader-viewer-v2-outline-rows";
+    rowsEl.className = "shader-ide-outline-rows";
     const rows = rowsEl;
     filter.addEventListener("input", () => {
       filterText = filter?.value ?? "";

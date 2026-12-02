@@ -484,22 +484,22 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           const requestedSurface = params.get("embed") === "code" ? "code" : "none";
           const requestedMode = params.get("embedMode") === "editable" ? "editable" : "readonly";
           if (requestedSurface === "code") {
-            document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
-            document.documentElement.dataset.svv2ResolvedEmbedMode =
+            document.documentElement.dataset.ideResolvedEmbedSurface = "code";
+            document.documentElement.dataset.ideResolvedEmbedMode =
               runtimeWorkbenchPage === "edit" ? requestedMode : "readonly";
           } else {
             try {
               if (window.self !== window.top) {
-                document.documentElement.dataset.svv2AutoEmbedSurface = "code";
-                document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
-                document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
-                document.documentElement.dataset.svv2ResolvedEmbedMode = "readonly";
+                document.documentElement.dataset.ideAutoEmbedSurface = "code";
+                document.documentElement.dataset.ideAutoEmbedMode = "readonly";
+                document.documentElement.dataset.ideResolvedEmbedSurface = "code";
+                document.documentElement.dataset.ideResolvedEmbedMode = "readonly";
               }
             } catch {
-              document.documentElement.dataset.svv2AutoEmbedSurface = "code";
-              document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
-              document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
-              document.documentElement.dataset.svv2ResolvedEmbedMode = "readonly";
+              document.documentElement.dataset.ideAutoEmbedSurface = "code";
+              document.documentElement.dataset.ideAutoEmbedMode = "readonly";
+              document.documentElement.dataset.ideResolvedEmbedSurface = "code";
+              document.documentElement.dataset.ideResolvedEmbedMode = "readonly";
             }
           }
         </script>
@@ -636,13 +636,13 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       viewerVersion ? (
         <div
           id="ide-app-root"
-          data-shader-viewer-v2-root
+          data-shader-ide-root
           data-viewer-version={viewerVersion}
           data-locale={rootDataset.locale}
           data-workbench-page={rootDataset.workbenchPage}
           data-help-catalog-url={helpCatalogUrl}
-          data-svv2-embed-surface={rootDataset.embedSurface}
-          data-svv2-embed-mode={rootDataset.embedMode}
+          data-ide-embed-surface={rootDataset.embedSurface}
+          data-ide-embed-mode={rootDataset.embedMode}
           data-route-ko-code={rootDataset.routeKoCode}
           data-route-ko-edit={rootDataset.routeKoEdit}
           data-route-ko-index={rootDataset.routeKoIndex}
@@ -672,9 +672,9 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           data-initial-outline-collapsed="true"
           data-initial-editable={effectiveInitialEditable ? "true" : "false"}
           data-semantic-inactive-dimming="false"
-          class="shader-code-viewer-root shader-code-viewer-root--fullscreen shader-code-viewer-root--v2"
+          class="shader-code-viewer-root shader-code-viewer-root--fullscreen shader-code-viewer-root--ide"
         >
-          <script type="application/json" data-svv2-help-catalog is:inline set:html={helpCatalogJson}></script>
+          <script type="application/json" data-ide-help-catalog is:inline set:html={helpCatalogJson}></script>
         </div>
       ) : (
         <main class="shader-viewer-ide-error-wrap">
@@ -698,23 +698,23 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
     {
       viewerVersion && (
         <script>
-          const resolvedEmbedSurface = document.documentElement.dataset.svv2ResolvedEmbedSurface;
-          const resolvedEmbedMode = document.documentElement.dataset.svv2ResolvedEmbedMode;
+          const resolvedEmbedSurface = document.documentElement.dataset.ideResolvedEmbedSurface;
+          const resolvedEmbedMode = document.documentElement.dataset.ideResolvedEmbedMode;
           if (resolvedEmbedSurface === "code") {
             const root = document.getElementById("ide-app-root");
             if (root instanceof HTMLElement) {
               const nextEmbedMode = root.dataset.workbenchPage === "edit" && resolvedEmbedMode === "editable"
                 ? "editable"
                 : "readonly";
-              root.dataset.svv2EmbedSurface = "code";
-              root.dataset.svv2EmbedMode = nextEmbedMode;
+              root.dataset.ideEmbedSurface = "code";
+              root.dataset.ideEmbedMode = nextEmbedMode;
               root.dataset.initialEditable =
                 root.dataset.workbenchPage === "edit" && nextEmbedMode === "editable" ? "true" : "false";
             }
           }
 
           void import("../scripts/shader-ide/entry-mount").catch((error: unknown) => {
-            console.error("[shader-viewer-v2] entry mount failed", error);
+            console.error("[shader-ide] entry mount failed", error);
           });
         </script>
       )

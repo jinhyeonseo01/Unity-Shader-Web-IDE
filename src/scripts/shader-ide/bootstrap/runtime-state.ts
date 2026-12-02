@@ -1,7 +1,7 @@
 import { createDocumentState } from "../state/document-state";
 import { createInitialUiState, parseCollapsedDataset } from "../state/ui-state";
 import { createSideViewController } from "../ui/side-views";
-import { getViewerV2Text } from "../i18n";
+import { getViewerText } from "../i18n";
 import { createInitialWorkbenchState } from "../state/workbench-state";
 import {
   buildIncludeLiteralTargetIndex,
@@ -38,11 +38,11 @@ export type {
   ProjectSnapshotId,
   SemanticEnvironmentFlavor,
   SemanticEnvironmentSignature,
-  ViewerV2EmbedLineRange,
-  ViewerV2LocaleRouteMap,
-  ViewerV2AppliedFileView,
-  ViewerV2FileViewDiagnostic,
-  ViewerV2NavigationEntry,
+  ViewerEmbedLineRange,
+  ViewerLocaleRouteMap,
+  ViewerAppliedFileView,
+  ViewerFileViewDiagnostic,
+  ViewerNavigationEntry,
 } from "./runtime-state-types";
 
 export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
@@ -75,8 +75,8 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
       railEl: args.layout.sideRailEl,
       slotEl: args.layout.sideSlotEl,
       labels: {
-        open: (tool) => getViewerV2Text(args.locale, "layout.toolPanel.open", { tool }),
-        close: (tool) => getViewerV2Text(args.locale, "layout.toolPanel.close", { tool }),
+        open: (tool) => getViewerText(args.locale, "layout.toolPanel.open", { tool }),
+        close: (tool) => getViewerText(args.locale, "layout.toolPanel.close", { tool }),
       },
       storageKey: "shader-viewer-v2.layout.sideView.v1",
       defaultId: parseCollapsedDataset(args.root.dataset.initialFilesCollapsed, false) ? null : "files",

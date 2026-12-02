@@ -181,8 +181,8 @@ function seedWorkspace(key, files) {
 async function openIde(page, url) {
   await page.goto(url);
   await page.evaluate(HELPERS);
-  await page.waitFor(`document.querySelector('[data-svv2-page-docs]')`);
-  await page.waitFor(`!document.querySelector('.shader-viewer-v2-loading:not([hidden])')`, 30000).catch(() => {});
+  await page.waitFor(`document.querySelector('[data-ide-page-docs]')`);
+  await page.waitFor(`!document.querySelector('.shader-ide-loading:not([hidden])')`, 30000).catch(() => {});
   await page.sleep(1200);
 }
 
@@ -200,18 +200,18 @@ const SHOTS = [
       // Fresh storage: the side panel shows Files (the default view).
       await openFile(page, locale, LIT_FORWARD, 60);
       await page.evaluate(`(() => {
-        const links = [...document.querySelectorAll('[data-svv2-feature-nav] a, [data-svv2-feature-nav] button')];
+        const links = [...document.querySelectorAll('[data-ide-feature-nav] a, [data-ide-feature-nav] button')];
         links.at(-1).setAttribute('data-shot-last-nav', '');
         return true;
       })()`);
       await page.evaluate(`__shots.mark([
         [1, '[data-shot-last-nav]', 1, 0.5, 22, 0],
-        [2, '[data-svv2-side-view-button=files]', 1, 0.5, 14, 0],
-        [3, '[data-svv2-side-view-button=analyzer]', 1, 0.5, 14, 0],
-        [4, '[data-svv2-files-panel]', 0.6, 0.32],
-        [5, '[data-svv2-mode-select]', 1, 0.5, 24, 0],
+        [2, '[data-ide-side-view-button=files]', 1, 0.5, 14, 0],
+        [3, '[data-ide-side-view-button=analyzer]', 1, 0.5, 14, 0],
+        [4, '[data-ide-files-panel]', 0.6, 0.32],
+        [5, '[data-ide-mode-select]', 1, 0.5, 24, 0],
         [6, '.monaco-editor', 0.62, 0.5],
-        [7, '.shader-viewer-v2-zoom', 0, 0.5, -18, 0],
+        [7, '.shader-ide-zoom', 0, 0.5, -18, 0],
       ]); true`);
       return null;
     },
@@ -222,11 +222,11 @@ const SHOTS = [
     scale: 2,
     async run(page, locale) {
       await openIde(page, ideUrl(locale));
-      await page.evaluate(`document.querySelector('[data-svv2-files-filter-toggle]')?.click(); true`);
+      await page.evaluate(`document.querySelector('[data-ide-files-filter-toggle]')?.click(); true`);
       await page.sleep(400);
-      await page.evaluate(`__shots.setInput('[data-svv2-files-search]', 'Lighting'); true`);
+      await page.evaluate(`__shots.setInput('[data-ide-files-search]', 'Lighting'); true`);
       await page.sleep(900);
-      return page.evaluate(`(() => { const r = __shots.rect('.shader-viewer-v2-files-panel, [data-svv2-files-panel]'); return { ...r, height: Math.min(r.height, 560) }; })()`);
+      return page.evaluate(`(() => { const r = __shots.rect('.shader-ide-files-panel, [data-ide-files-panel]'); return { ...r, height: Math.min(r.height, 560) }; })()`);
     },
   },
   {
@@ -258,9 +258,9 @@ const SHOTS = [
     scale: 2,
     async run(page, locale) {
       await openFile(page, locale, LIT_FORWARD, 1);
-      await page.evaluate(`document.querySelector('[data-svv2-side-view-button=analyzer]').click(); true`);
+      await page.evaluate(`document.querySelector('[data-ide-side-view-button=analyzer]').click(); true`);
       await page.sleep(1500);
-      return page.evaluate(`__shots.rect('[data-svv2-tool-host]')`);
+      return page.evaluate(`__shots.rect('[data-ide-tool-host]')`);
     },
   },
   {
@@ -269,10 +269,10 @@ const SHOTS = [
     scale: 2,
     async run(page, locale) {
       await openFile(page, locale, LIT_FORWARD, 1);
-      await page.evaluate(`document.querySelector('[data-svv2-side-view-button=analyzer]').click(); true`);
+      await page.evaluate(`document.querySelector('[data-ide-side-view-button=analyzer]').click(); true`);
       await page.sleep(1200);
       await page.evaluate(`(() => {
-        const tab = [...document.querySelectorAll('[data-svv2-tool-host] [role=tab], [data-svv2-tool-host] button')]
+        const tab = [...document.querySelectorAll('[data-ide-tool-host] [role=tab], [data-ide-tool-host] button')]
           .find((b) => /개별 매크로|Individual Macros/.test(b.textContent));
         tab.click();
         return true;
@@ -280,7 +280,7 @@ const SHOTS = [
       await page.sleep(1000);
       // Scroll so the keyword search and the first sections fill the panel.
       await page.evaluate(`(() => {
-        const body = document.querySelector('[data-svv2-tool-body]');
+        const body = document.querySelector('[data-ide-tool-body]');
         const heading = [...body.querySelectorAll('*')].find((el) =>
           el.children.length === 0 && /^(현재 셰이더 컨텍스트|Current Shader Context)$/.test(el.textContent.trim()));
         const search = body.querySelector('input[type=search], input[placeholder]');
@@ -289,7 +289,7 @@ const SHOTS = [
         return true;
       })()`);
       await page.sleep(500);
-      return page.evaluate(`__shots.rect('[data-svv2-tool-host]')`);
+      return page.evaluate(`__shots.rect('[data-ide-tool-host]')`);
     },
   },
   {
@@ -306,9 +306,9 @@ const SHOTS = [
     scale: 2,
     async run(page, locale) {
       await openFile(page, locale, LIT_FORWARD, 1);
-      await page.evaluate(`document.querySelector('[data-svv2-side-view-button=display]').click(); true`);
+      await page.evaluate(`document.querySelector('[data-ide-side-view-button=display]').click(); true`);
       await page.sleep(1200);
-      return page.evaluate(`(() => { const r = __shots.rect('[data-svv2-tool-host]'); return { ...r, height: Math.min(r.height, 640) }; })()`);
+      return page.evaluate(`(() => { const r = __shots.rect('[data-ide-tool-host]'); return { ...r, height: Math.min(r.height, 640) }; })()`);
     },
   },
   {
@@ -316,11 +316,11 @@ const SHOTS = [
     viewport: { width: 1440, height: 860 },
     async run(page, locale) {
       await openIde(page, ideUrl(locale, "index/"));
-      await page.waitFor(`document.querySelector('[data-svv2-index-search]')`);
+      await page.waitFor(`document.querySelector('[data-ide-index-search]')`);
       await page.sleep(2500);
-      await page.evaluate(`__shots.setInput('[data-svv2-index-search]', 'GetMainLight'); true`);
+      await page.evaluate(`__shots.setInput('[data-ide-index-search]', 'GetMainLight'); true`);
       await page.sleep(2000);
-      return page.evaluate(`(() => { const r = __shots.rect('[data-svv2-page-index]'); return { ...r, height: 520 }; })()`);
+      return page.evaluate(`(() => { const r = __shots.rect('[data-ide-page-index]'); return { ...r, height: 520 }; })()`);
     },
   },
   {
@@ -330,7 +330,7 @@ const SHOTS = [
       await openIde(page, ideUrl(locale, "graph/", fileQuery("<URP>/Shaders/Lit.shader")));
       await page.sleep(3000);
       await page.evaluate(`(() => {
-        const root = document.querySelector('[data-svv2-graph-root]');
+        const root = document.querySelector('[data-ide-graph-root]');
         const toggle = [...root.querySelectorAll('button')].find((b) => /컨트롤|Controls/i.test(b.textContent));
         toggle.click();
         const depth = root.querySelector('input.shader-refgraph-range');
@@ -340,7 +340,7 @@ const SHOTS = [
         return true;
       })()`);
       await page.sleep(6000);
-      return page.evaluate(`__shots.rect('[data-svv2-page-graph]')`);
+      return page.evaluate(`__shots.rect('[data-ide-page-graph]')`);
     },
   },
   {
@@ -357,7 +357,7 @@ const SHOTS = [
       await openIde(page, ideUrl(locale, "workspaces/"));
       await page.waitFor(`document.querySelector('.monaco-editor .view-line')`);
       await page.evaluate(`(() => {
-        const row = [...document.querySelectorAll('[data-svv2-files-panel] button, [data-svv2-files-panel] [role=treeitem]')]
+        const row = [...document.querySelectorAll('[data-ide-files-panel] button, [data-ide-files-panel] [role=treeitem]')]
           .find((el) => el.textContent.trim().startsWith('MyToon.shader'));
         row?.click();
         return true;

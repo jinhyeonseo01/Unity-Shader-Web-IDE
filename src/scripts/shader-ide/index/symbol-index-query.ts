@@ -1,16 +1,16 @@
-import type { ViewerV2IndexSymbolEntry } from "../ui/symbol-index-page";
+import type { ViewerIndexSymbolEntry } from "../ui/symbol-index-page";
 
 export type SymbolIndexQueryCache = {
-  sourceEntries: ViewerV2IndexSymbolEntry[] | null;
-  byKind: Map<string, ViewerV2IndexSymbolEntry[]>;
-  exact: Map<string, ViewerV2IndexSymbolEntry[]>;
-  lastByKind: Map<string, { query: string; matches: ViewerV2IndexSymbolEntry[] }>;
+  sourceEntries: ViewerIndexSymbolEntry[] | null;
+  byKind: Map<string, ViewerIndexSymbolEntry[]>;
+  exact: Map<string, ViewerIndexSymbolEntry[]>;
+  lastByKind: Map<string, { query: string; matches: ViewerIndexSymbolEntry[] }>;
 };
 
 export type SymbolIndexQueryResult = {
   total: number;
   matched: number;
-  entries: ViewerV2IndexSymbolEntry[];
+  entries: ViewerIndexSymbolEntry[];
 };
 
 const MAX_EXACT_CACHE_KEYS = 120;
@@ -22,7 +22,7 @@ function normalize(value: string): string {
 function cacheExact(
   cache: SymbolIndexQueryCache,
   key: string,
-  entries: ViewerV2IndexSymbolEntry[],
+  entries: ViewerIndexSymbolEntry[],
 ): void {
   if (cache.exact.has(key)) {
     cache.exact.delete(key);
@@ -36,9 +36,9 @@ function cacheExact(
 }
 
 function rebuildKindBuckets(
-  entries: ViewerV2IndexSymbolEntry[],
-): Map<string, ViewerV2IndexSymbolEntry[]> {
-  const byKind = new Map<string, ViewerV2IndexSymbolEntry[]>();
+  entries: ViewerIndexSymbolEntry[],
+): Map<string, ViewerIndexSymbolEntry[]> {
+  const byKind = new Map<string, ViewerIndexSymbolEntry[]>();
   for (const entry of entries) {
     const kind = normalize(entry.kind);
     if (!kind) continue;
@@ -54,7 +54,7 @@ function rebuildKindBuckets(
 
 function ensureSourceSynced(
   cache: SymbolIndexQueryCache,
-  entries: ViewerV2IndexSymbolEntry[],
+  entries: ViewerIndexSymbolEntry[],
 ): void {
   if (cache.sourceEntries === entries) {
     return;
@@ -68,15 +68,15 @@ function ensureSourceSynced(
 export function createSymbolIndexQueryCache(): SymbolIndexQueryCache {
   return {
     sourceEntries: null,
-    byKind: new Map<string, ViewerV2IndexSymbolEntry[]>(),
-    exact: new Map<string, ViewerV2IndexSymbolEntry[]>(),
-    lastByKind: new Map<string, { query: string; matches: ViewerV2IndexSymbolEntry[] }>(),
+    byKind: new Map<string, ViewerIndexSymbolEntry[]>(),
+    exact: new Map<string, ViewerIndexSymbolEntry[]>(),
+    lastByKind: new Map<string, { query: string; matches: ViewerIndexSymbolEntry[] }>(),
   };
 }
 
 export function resetSymbolIndexQueryCache(
   cache: SymbolIndexQueryCache,
-  entries: ViewerV2IndexSymbolEntry[],
+  entries: ViewerIndexSymbolEntry[],
 ): void {
   cache.sourceEntries = null;
   ensureSourceSynced(cache, entries);
@@ -99,7 +99,7 @@ function rankByName<T extends { name: string }>(matches: T[], query: string): T[
 
 export function querySymbolIndex(
   cache: SymbolIndexQueryCache,
-  entries: ViewerV2IndexSymbolEntry[],
+  entries: ViewerIndexSymbolEntry[],
   query: string,
   kindFilter: string,
 ): SymbolIndexQueryResult {

@@ -9,7 +9,7 @@ type TrackModelOptions = {
 function parseModelFileIdFromUri(uriLike: unknown): string | null {
   const uri = String(uriLike || "").trim();
   if (!uri) return null;
-  const match = /^inmemory:\/\/shader-v2\/([^?#]+)$/.exec(uri);
+  const match = /^inmemory:\/\/shader-ide\/([^?#]+)$/.exec(uri);
   if (!match) return null;
   try {
     return decodeURIComponent(match[1]);
@@ -33,7 +33,7 @@ function getTrackedVersionFromState(state: RuntimeState, fileId: string): number
 }
 
 export function toModelUri(monaco: MonacoLike, fileId: string): any {
-  return monaco.Uri.parse(`inmemory://shader-v2/${encodeURIComponent(fileId)}`);
+  return monaco.Uri.parse(`inmemory://shader-ide/${encodeURIComponent(fileId)}`);
 }
 
 export function getModelDocumentVersion(model: any): number {

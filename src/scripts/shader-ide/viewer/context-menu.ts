@@ -1,4 +1,4 @@
-import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
+import { getViewerText, type ViewerLocale } from "../i18n";
 import { showContextMenu } from "../../shared/ui/context-menu";
 
 export type ViewerContextActionId =
@@ -15,7 +15,7 @@ export type ViewerContextAction = {
 };
 
 export function getViewerContextActions(
-  locale: ViewerV2Locale,
+  locale: ViewerLocale,
   canLocalize: boolean,
   options?: {
     fileActionsEnabled?: boolean;
@@ -31,12 +31,12 @@ export function getViewerContextActions(
     actions.push(
       {
         id: "close-current-tab",
-        label: getViewerV2Text(locale, "context.viewer.close-current-tab"),
+        label: getViewerText(locale, "context.viewer.close-current-tab"),
         enabled: options.tabActions.canCloseCurrentTab,
       },
       {
         id: "close-all-tabs",
-        label: getViewerV2Text(locale, "context.viewer.close-all-tabs"),
+        label: getViewerText(locale, "context.viewer.close-all-tabs"),
         enabled: options.tabActions.canCloseAllTabs,
       },
     );
@@ -45,17 +45,17 @@ export function getViewerContextActions(
     actions.push(
       {
         id: "copy-relative-path",
-        label: getViewerV2Text(locale, "context.viewer.copy-relative-path"),
+        label: getViewerText(locale, "context.viewer.copy-relative-path"),
         enabled: true,
       },
       {
         id: "export-file",
-        label: getViewerV2Text(locale, "context.viewer.export-file"),
+        label: getViewerText(locale, "context.viewer.export-file"),
         enabled: true,
       },
       {
         id: "localize-to-workspace",
-        label: getViewerV2Text(locale, "context.viewer.localize-to-workspace"),
+        label: getViewerText(locale, "context.viewer.localize-to-workspace"),
         enabled: canLocalize,
       },
     );

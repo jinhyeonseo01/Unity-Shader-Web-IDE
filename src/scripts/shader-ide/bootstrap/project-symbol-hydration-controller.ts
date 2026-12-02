@@ -1,14 +1,14 @@
 import { indexSearchEntries } from "./index-v5-bridge";
 import { collectIndexKindOptions } from "../index/symbol-index-model";
 import { resetSymbolIndexQueryCache } from "../index/symbol-index-query";
-import type { getViewerV2Text } from "../i18n";
+import type { getViewerText } from "../i18n";
 import { PROJECT_SYMBOL_HYDRATION_DELAY_FALLBACK_MS, PROJECT_SYMBOL_HYDRATION_IDLE_TIMEOUT_MS } from "./constants";
 import type { RuntimeState } from "./runtime-state";
 import { traceRuntime } from "../runtime-trace";
 
 type TextFn = (
   state: RuntimeState,
-  key: Parameters<typeof getViewerV2Text>[1],
+  key: Parameters<typeof getViewerText>[1],
   params?: Record<string, string | number>,
 ) => string;
 

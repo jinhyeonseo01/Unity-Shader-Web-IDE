@@ -1,6 +1,6 @@
 import { definitionAt, referencesAt } from "./index-v5-bridge";
 import { traceRuntime } from "../runtime-trace";
-import type { ViewerV2Location } from "../types";
+import type { ViewerLocation } from "../types";
 import { getModelFileId } from "./model-registry";
 import type {
   DefinitionNavigationSource,
@@ -25,7 +25,7 @@ export function createStrictNavigationController(
     fileId: string,
     position: { lineNumber: number; column: number },
     options?: { source?: DefinitionNavigationSource },
-  ): Promise<ViewerV2Location[]> {
+  ): Promise<ViewerLocation[]> {
     const locations = await definitionAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
     traceRuntime("monaco", "definition-resolved", {
       source: options?.source || "provider-definition",
@@ -41,7 +41,7 @@ export function createStrictNavigationController(
     model: any,
     fileId: string,
     position: { lineNumber: number; column: number },
-  ): Promise<ViewerV2Location[]> {
+  ): Promise<ViewerLocation[]> {
     const locations = await referencesAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
     traceRuntime("monaco", "references-resolved", {
       fileId,
@@ -53,7 +53,7 @@ export function createStrictNavigationController(
   }
 
   async function maybeNavigateToLocation(
-    locations: ViewerV2Location[],
+    locations: ViewerLocation[],
     options?: { trackHistory?: boolean },
   ): Promise<void> {
     if (locations.length === 0) {
@@ -95,7 +95,7 @@ export function createStrictNavigationController(
       const locations = await resolveDefinitionLocationsAtPosition(model, fileId, position, { source });
       await maybeNavigateToLocation(locations, { trackHistory: true });
     } catch (error) {
-      console.warn("[shader-viewer-v2] go-to-definition failed", { source, fileId, error });
+      console.warn("[shader-ide] go-to-definition failed", { source, fileId, error });
     }
   }
 

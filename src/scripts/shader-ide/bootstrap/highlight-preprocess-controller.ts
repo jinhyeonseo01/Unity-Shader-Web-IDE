@@ -116,7 +116,7 @@ export function createHighlightPreprocessController(
         }),
       });
     } catch (error) {
-      console.warn("[shader-viewer-v2] highlight preset apply failed", { presetId, error });
+      console.warn("[shader-ide] highlight preset apply failed", { presetId, error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -129,7 +129,7 @@ export function createHighlightPreprocessController(
     try {
       await analysis.commitHighlightMacroSelection(enabledMacrosWithEnvironment(state.highlightEnabledMacros, next), { environment: next });
     } catch (error) {
-      console.warn("[shader-viewer-v2] rendering environment apply failed", { error });
+      console.warn("[shader-ide] rendering environment apply failed", { error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -142,7 +142,7 @@ export function createHighlightPreprocessController(
     try {
       await analysis.commitHighlightMacroSelection(next);
     } catch (error) {
-      console.warn("[shader-viewer-v2] highlight macro toggle failed", { macroName, error });
+      console.warn("[shader-ide] highlight macro toggle failed", { macroName, error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -158,7 +158,7 @@ export function createHighlightPreprocessController(
     try {
       await analysis.commitHighlightMacroSelection(next);
     } catch (error) {
-      console.warn("[shader-viewer-v2] keyword group selection failed", { selected, error });
+      console.warn("[shader-ide] keyword group selection failed", { selected, error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -191,7 +191,7 @@ export function createHighlightPreprocessController(
         }),
       });
     } catch (error) {
-      console.warn("[shader-viewer-v2] custom highlight macro add failed", { macroName: normalizedMacroName, error });
+      console.warn("[shader-ide] custom highlight macro add failed", { macroName: normalizedMacroName, error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -212,7 +212,7 @@ export function createHighlightPreprocessController(
         }),
       });
     } catch (error) {
-      console.warn("[shader-viewer-v2] custom highlight macro remove failed", { macroName: normalizedMacroName, error });
+      console.warn("[shader-ide] custom highlight macro remove failed", { macroName: normalizedMacroName, error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.updateFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -257,7 +257,7 @@ export function createHighlightPreprocessController(
         }),
       });
     } catch (error) {
-      console.warn("[shader-viewer-v2] highlight macro import failed", { error });
+      console.warn("[shader-ide] highlight macro import failed", { error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.macros.importFailed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -322,7 +322,7 @@ export function createHighlightPreprocessController(
       state.runtimeTraceEnabled = previousEnabled;
       setRuntimeTraceEnabled(previousEnabled);
       syncUi();
-      console.warn("[shader-viewer-v2] runtime trace toggle failed", { error });
+      console.warn("[shader-ide] runtime trace toggle failed", { error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.debug.runtimeTrace.failed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -350,7 +350,7 @@ export function createHighlightPreprocessController(
       analysis.setHighlightSettingsMacroActiveTab("presets");
       deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.completed"));
     } catch (error) {
-      console.warn("[shader-viewer-v2] detailed settings reset failed", { error });
+      console.warn("[shader-ide] detailed settings reset failed", { error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.failed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -366,7 +366,7 @@ export function createHighlightPreprocessController(
     try {
       await deps.resetWorkspaceData();
     } catch (error) {
-      console.warn("[shader-viewer-v2] workspace reset failed", { error });
+      console.warn("[shader-ide] workspace reset failed", { error });
       deps.setStatus(state, deps.text(state, "status.workspace.reset.failed", {
         reason: error instanceof Error ? error.message : String(error),
       }));

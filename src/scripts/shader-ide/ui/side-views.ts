@@ -88,7 +88,7 @@ export function createSideViewController(options: Options): SideViewController {
       if (groupEntries.length === 0) continue;
       if (nodes.length > 0) {
         const separator = document.createElement("span");
-        separator.className = "shader-viewer-v2-side-rail-separator";
+        separator.className = "shader-ide-side-rail-separator";
         separator.setAttribute("role", "separator");
         nodes.push(separator);
       }
@@ -113,7 +113,7 @@ export function createSideViewController(options: Options): SideViewController {
       entry.buttonEl.title = label;
     }
     // Separators only between groups that still have a visible button.
-    for (const separator of railEl.querySelectorAll<HTMLElement>(".shader-viewer-v2-side-rail-separator")) {
+    for (const separator of railEl.querySelectorAll<HTMLElement>(".shader-ide-side-rail-separator")) {
       const before = previousButton(separator);
       const after = nextButton(separator);
       separator.hidden = !before || !after;
@@ -122,7 +122,7 @@ export function createSideViewController(options: Options): SideViewController {
     for (const element of shownElements) element.hidden = element !== visible?.element;
     slotEl.dataset.sideView = visible?.id ?? "";
     shellEl.classList.toggle("is-side-collapsed", !visible);
-    shellEl.style.setProperty("--svv2-side-rail-count", String(buttonCount));
+    shellEl.style.setProperty("--ide-side-rail-count", String(buttonCount));
     const shownId = visible?.id ?? null;
     if (visible && shownId !== lastShownId) visible.onShow?.();
     lastShownId = shownId;
@@ -155,13 +155,13 @@ export function createSideViewController(options: Options): SideViewController {
     register: (def) => {
       const buttonEl = document.createElement("button");
       buttonEl.type = "button";
-      buttonEl.className = "shader-viewer-v2-tool-rail-btn shader-viewer-v2-side-rail-btn";
-      buttonEl.dataset.svv2SideViewButton = def.id;
+      buttonEl.className = "shader-ide-tool-rail-btn shader-ide-side-rail-btn";
+      buttonEl.dataset.ideSideViewButton = def.id;
       if (def.element.id) buttonEl.setAttribute("aria-controls", def.element.id);
       const iconSlot = document.createElement("span");
-      iconSlot.className = "shader-viewer-v2-icon-slot";
+      iconSlot.className = "shader-ide-icon-slot";
       iconSlot.setAttribute("aria-hidden", "true");
-      iconSlot.appendChild(createLucideIcon(def.icon, "shader-viewer-v2-action-icon shader-viewer-v2-tool-rail-icon"));
+      iconSlot.appendChild(createLucideIcon(def.icon, "shader-ide-action-icon shader-ide-tool-rail-icon"));
       buttonEl.appendChild(iconSlot);
       buttonEl.addEventListener("click", () => controller.toggle(def.id));
       entries.push({ ...def, buttonEl });
@@ -203,7 +203,7 @@ export function createSideViewController(options: Options): SideViewController {
     const target = event.target;
     if (!(target instanceof Node)) return;
     if (slotEl.contains(target) || railEl.contains(target)) return;
-    if (target instanceof Element && target.closest("[data-svv2-workspace-context], [data-svv2-workspace-dialog], [role='dialog']")) return;
+    if (target instanceof Element && target.closest("[data-ide-workspace-context], [data-ide-workspace-dialog], [role='dialog']")) return;
     hide();
   });
 

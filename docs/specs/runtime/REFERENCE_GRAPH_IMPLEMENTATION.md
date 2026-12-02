@@ -66,7 +66,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - Node file-link action always navigates to the canonical IDE code route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `?file=<fileId>`.
 - Host workbench export remains intentionally disabled while the graph page is active; graph exploration state is shareable through page URL/history, but it does not participate in file/ZIP export flows.
 - Manifest file metadata uses `displayPath` for search/filter/display text only; it is not a public-route contract.
-- Graph control/search button labels and aria texts are locale-aware (`ko/en/zh/ja`) and resolve from host locale (`data-svv2-locale` first, then `document.documentElement.lang`).
+- Graph control/search button labels and aria texts are locale-aware (`ko/en/zh/ja`) and resolve from host locale (`data-ide-locale` first, then `document.documentElement.lang`).
 - Graph overlay controls (search/settings/history panels and buttons) use Noto Sans UI typography and compact density tuned for readability in both desktop and mobile viewports.
 - Search/settings overlay panels should follow the same restrained VS-dark panel grammar as IDE detailed settings:
   - accent top rule

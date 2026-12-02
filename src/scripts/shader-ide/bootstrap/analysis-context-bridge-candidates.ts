@@ -1,4 +1,4 @@
-import type { ViewerV2BlockMapEntry, ViewerV2FilePayload } from "../types";
+import type { ViewerBlockMapEntry, ViewerFilePayload } from "../types";
 import {
   getVirtualFileById,
   getVirtualFileByPath,
@@ -16,12 +16,12 @@ import type {
   RuntimeState,
 } from "./runtime-state";
 
-export type AnalysisBridgeLoadFilePayload = (fileId: string) => Promise<ViewerV2FilePayload>;
+export type AnalysisBridgeLoadFilePayload = (fileId: string) => Promise<ViewerFilePayload>;
 
 type DirectIncludeEdge = AnalysisBridgeIncludeChainEdge;
 
 export type BlockBridgeCandidate = {
-  block: ViewerV2BlockMapEntry;
+  block: ViewerBlockMapEntry;
   directTargets: string[];
   closure: string[];
   includeChains: AnalysisBridgeIncludeChain[];
@@ -253,7 +253,7 @@ function resolveIncludeTargetForLiteral(
   return null;
 }
 
-function extractBlockSourceLines(source: string, block: ViewerV2BlockMapEntry): string[] {
+function extractBlockSourceLines(source: string, block: ViewerBlockMapEntry): string[] {
   const lines = String(source || "").replace(/\r\n/g, "\n").split("\n");
   return lines.slice(Math.max(0, block.contentStartLine - 1), Math.max(block.contentStartLine - 1, block.contentEndLine));
 }
@@ -262,7 +262,7 @@ function extractBlockDirectIncludeEdges(
   state: RuntimeState,
   hostFileId: string,
   source: string,
-  block: ViewerV2BlockMapEntry,
+  block: ViewerBlockMapEntry,
 ): DirectIncludeEdge[] {
   const blockSource = extractBlockSourceLines(source, block).join("\n");
   return extractDirectIncludeEdgesFromSource(
@@ -334,7 +334,7 @@ export async function buildBlockBridgeCandidate(
   hostFileId: string,
   ownerFileId: string,
   source: string,
-  block: ViewerV2BlockMapEntry,
+  block: ViewerBlockMapEntry,
   loadFilePayload: AnalysisBridgeLoadFilePayload,
 ): Promise<BlockBridgeCandidate> {
   const directEdges = extractBlockDirectIncludeEdges(state, hostFileId, source, block);

@@ -3,7 +3,7 @@ import { inactiveRegionTokens, kindsOfResolvedNames } from "../../../analysis-co
 import { indexFileView, indexGlobalNameKinds, indexRowsOfAllProfiles, isIndexedPackageFile, profileKey, resolveProfile, workerFileView } from "./index-v5-bridge";
 import { isEffectiveInactiveBranchRangeDimmingEnabled } from "./highlight-macro-state";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
-import type { RuntimeState, ViewerV2AppliedFileView, ViewerV2FileViewDiagnostic } from "./runtime-state";
+import type { RuntimeState, ViewerAppliedFileView, ViewerFileViewDiagnostic } from "./runtime-state";
 import { traceRuntime } from "../runtime-trace";
 
 function clamp(value: number, min: number, max: number): number {
@@ -20,10 +20,10 @@ function clamp(value: number, min: number, max: number): number {
 // profile (no keywords), where the index is exact; the worker's analysis for
 // everything else (selected keywords, workspace files).
 export function createFileViewController(state: RuntimeState) {
-  const inFlight = new Map<string, Promise<ViewerV2AppliedFileView | null>>();
+  const inFlight = new Map<string, Promise<ViewerAppliedFileView | null>>();
 
 
-  async function load(fileId: string, docVersion: number, key: string): Promise<ViewerV2AppliedFileView | null> {
+  async function load(fileId: string, docVersion: number, key: string): Promise<ViewerAppliedFileView | null> {
     const model = getLiveModelForFile(state, fileId);
     if (!model) return null;
     const started = performance.now();
@@ -33,7 +33,7 @@ export function createFileViewController(state: RuntimeState) {
       ? await indexFileView(fileId)
       : await workerFileView(fileId, isIndexedPackageFile(fileId) ? "" : String(model.getValue?.() ?? ""), profile);
     if (!view) return null;
-    const diagnostics = (view as { diagnostics?: ViewerV2FileViewDiagnostic[] }).diagnostics ?? [];
+    const diagnostics = (view as { diagnostics?: ViewerFileViewDiagnostic[] }).diagnostics ?? [];
     // Inactive-region tokens (plan §3.11.5): other profiles' index rows, then
     // names (the file's own resolved names, then the package's globals).
     const text = String(model.getValue?.() ?? "");
@@ -54,12 +54,12 @@ export function createFileViewController(state: RuntimeState) {
     return { view, inactiveTokens, docVersion, profileKey: key, source, diagnostics };
   }
 
-  function isCurrent(fileId: string, applied: ViewerV2AppliedFileView): boolean {
+  function isCurrent(fileId: string, applied: ViewerAppliedFileView): boolean {
     return applied.docVersion === getTrackedModelVersion(state, fileId) && applied.profileKey === profileKey(fileId);
   }
 
   /** The view of (file, its current version, the current profile): stored, in flight, or requested. */
-  function ensure(fileId: string): Promise<ViewerV2AppliedFileView | null> {
+  function ensure(fileId: string): Promise<ViewerAppliedFileView | null> {
     const stored = state.fileViewByFileId.get(fileId);
     if (stored && isCurrent(fileId, stored)) return Promise.resolve(stored);
     const docVersion = getTrackedModelVersion(state, fileId);
@@ -69,7 +69,7 @@ export function createFileViewController(state: RuntimeState) {
     if (!pending) {
       pending = load(fileId, docVersion, key)
         .catch((error: unknown) => {
-          console.warn("[shader-viewer-v2] file view failed", { fileId, error });
+          console.warn("[shader-ide] file view failed", { fileId, error });
           return null;
         })
         .then((applied) => {
@@ -98,7 +98,7 @@ export function createFileViewController(state: RuntimeState) {
 
   // Dimming of a view's inactive ranges and spans (dropped macro arguments,
   // plan §3.12.3); none when dimming is off.
-  function applyDecorations(fileId: string, applied: ViewerV2AppliedFileView | null): void {
+  function applyDecorations(fileId: string, applied: ViewerAppliedFileView | null): void {
     const model = getLiveModelForFile(state, fileId);
     if (!model || typeof model.deltaDecorations !== "function") {
       state.inactiveBranchRangeDecorationIdsByFileId.delete(fileId);
@@ -109,7 +109,7 @@ export function createFileViewController(state: RuntimeState) {
     const stickiness = state.monaco.editor?.TrackedRangeStickiness?.NeverGrowsWhenTypingAtEdges;
     const decoration = (startLine: number, startColumn: number, endLine: number, endColumn: number) => ({
       range: new state.monaco.Range(startLine, startColumn, endLine, endColumn),
-      options: { inlineClassName: "shader-viewer-v2-inactive-branch-range", stickiness },
+      options: { inlineClassName: "shader-ide-inactive-branch-range", stickiness },
     });
     const decorations = !isEffectiveInactiveBranchRangeDimmingEnabled(state) || !applied
       ? []
@@ -136,7 +136,7 @@ export function createFileViewController(state: RuntimeState) {
    * loading (edit, profile change) is followed by the newer one.
    */
   async function semanticTokensFor(fileId: string): Promise<Uint32Array> {
-    let applied: ViewerV2AppliedFileView | null = null;
+    let applied: ViewerAppliedFileView | null = null;
     for (let attempt = 0; attempt < 3; attempt += 1) {
       applied = await ensure(fileId);
       if (!applied || isCurrent(fileId, applied)) break;
@@ -201,13 +201,13 @@ export function applyDiagnosticMarkers(state: RuntimeState, fileId: string): voi
   const model = getLiveModelForFile(state, fileId);
   if (!model) return;
   if (!diagnosticsShown(state)) {
-    state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", []);
+    state.monaco.editor.setModelMarkers(model, "shader-ide", []);
     return;
   }
   const applied = state.fileViewByFileId.get(fileId);
   if (!applied || applied.docVersion !== getTrackedModelVersion(state, fileId)) return;
   const severityOf = (s: string) => (s === "error" ? state.monaco.MarkerSeverity.Error : s === "warning" ? state.monaco.MarkerSeverity.Warning : state.monaco.MarkerSeverity.Info);
-  state.monaco.editor.setModelMarkers(model, "shader-viewer-v2", applied.diagnostics.map((d) => ({
+  state.monaco.editor.setModelMarkers(model, "shader-ide", applied.diagnostics.map((d) => ({
     severity: severityOf(d.severity), code: d.code, message: d.message,
     startLineNumber: d.line, startColumn: d.col, endLineNumber: d.endLine, endColumn: d.endCol,
   })));

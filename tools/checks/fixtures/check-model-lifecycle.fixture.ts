@@ -26,7 +26,7 @@ type FakeModel = {
 
 function createFakeModel(fileId: string, source: string, version: number, options?: { disposed?: boolean }): FakeModel {
   let disposed = options?.disposed === true;
-  const uri = `inmemory://shader-v2/${encodeURIComponent(fileId)}`;
+  const uri = `inmemory://shader-ide/${encodeURIComponent(fileId)}`;
   return {
     uri,
     getValue: () => source,
@@ -85,7 +85,7 @@ function createState(params?: {
       filesById,
       currentFileId: null,
       filePayloadCache: new Map(),
-      sessionStoragePrefix: "svv2:",
+      sessionStoragePrefix: "ide:",
     },
     modelState: {
       byFileId: new Map<string, FakeModel>(),

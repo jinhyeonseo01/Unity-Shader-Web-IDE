@@ -224,7 +224,7 @@ export function createPreprocessAnalysisController(
       persistInactiveSemanticDimmingEnabled(nextEnabled);
     }
     if (previousEffective !== nextEffective) {
-      deps.registerShaderV2Languages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
+      deps.registerShaderLanguages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
     }
     deps.syncUi();
     if (changed && options?.announce !== false) {
@@ -423,7 +423,7 @@ export function createPreprocessAnalysisController(
           await invalidateAnalysisBridgeOwnerFile(currentFileId, PREPROCESS_TASK_PRIORITY_BACKGROUND);
         }
       }).catch((error) => {
-        console.warn("[shader-viewer-v2] analysis bridge refresh after document update failed", {
+        console.warn("[shader-ide] analysis bridge refresh after document update failed", {
           currentFileId,
           dependencyFileId: fileId,
           error,

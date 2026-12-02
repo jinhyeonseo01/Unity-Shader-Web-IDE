@@ -17,7 +17,7 @@ export function showContextMenu<TActionId extends string>(options: {
     actions,
     point,
     onAction,
-    itemClassName = "shader-viewer-v2-context-menu-item",
+    itemClassName = "shader-ide-context-menu-item",
   } = options;
 
   menuEl.innerHTML = "";

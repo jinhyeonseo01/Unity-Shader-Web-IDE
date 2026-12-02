@@ -1,4 +1,4 @@
-import type { ViewerV2AnalysisContextOverlay } from "../types";
+import type { ViewerAnalysisContextOverlay } from "../types";
 import { getVirtualFileById } from "../state/virtual-workspace-state";
 import type {
   AnalysisBridgeHostProgramResolution,
@@ -73,7 +73,7 @@ function buildApplicableBridgeState(params: {
   hostProgramOptions: AnalysisBridgeProgramOption[];
   hostProgramResolution: AnalysisBridgeHostProgramResolution;
   strictReady: boolean;
-  overlay: ViewerV2AnalysisContextOverlay | null;
+  overlay: ViewerAnalysisContextOverlay | null;
   derivedReachableFileIds: string[];
   derivedMacroNames: string[];
   bridgeIncludeChains: AnalysisBridgeIncludeChain[];
@@ -111,7 +111,7 @@ export function getResolvedAnalysisBridgeState(
 export function resolveAnalysisBridgeOverlay(
   state: RuntimeState,
   fileId: string,
-): ViewerV2AnalysisContextOverlay | null {
+): ViewerAnalysisContextOverlay | null {
   return getResolvedAnalysisBridgeState(state, fileId)?.overlay || null;
 }
 
@@ -294,7 +294,7 @@ export async function refreshAnalysisBridgeState(
           includeAllHostPrograms: hostProgramResolution === "all",
           bridgeIncludeChains,
         });
-        const overlay: ViewerV2AnalysisContextOverlay = {
+        const overlay: ViewerAnalysisContextOverlay = {
           hostContext,
           extraReachableFileIds: derivedReachableFileIds,
           extraMacros: derivedMacroNames,
@@ -328,7 +328,7 @@ export async function refreshAnalysisBridgeState(
     }
   }
 
-  const overlay: ViewerV2AnalysisContextOverlay | null = (
+  const overlay: ViewerAnalysisContextOverlay | null = (
     derivedReachableFileIds.length > 0
     || derivedMacroNames.length > 0
     || selectedHostShaderFileId

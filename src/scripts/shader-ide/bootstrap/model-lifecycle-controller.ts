@@ -1,4 +1,4 @@
-import type { ViewerV2DocumentSnapshot } from "../types";
+import type { ViewerDocumentSnapshot } from "../types";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import {
   normalizeTabCursor,
@@ -8,7 +8,7 @@ import { isVirtualFileId } from "../state/virtual-workspace-state";
 import { traceRuntime } from "../runtime-trace";
 import {
   type RuntimeState,
-  type ViewerV2NavigationEntry,
+  type ViewerNavigationEntry,
 } from "./runtime-state";
 import type { DocumentSourceController } from "./document-source-controller";
 import {
@@ -30,11 +30,11 @@ export type ModelLifecycleControllerDeps = {
 
 export type ModelLifecycleController = {
   ensureModel: (fileId: string) => Promise<any>;
-  captureLiveModelSnapshot: (fileId: string) => Promise<ViewerV2DocumentSnapshot>;
+  captureLiveModelSnapshot: (fileId: string) => Promise<ViewerDocumentSnapshot>;
   registerEditorModelListeners: () => void;
 };
 
-function normalizeNavEntry(fileId: string, line: number, col: number): ViewerV2NavigationEntry {
+function normalizeNavEntry(fileId: string, line: number, col: number): ViewerNavigationEntry {
   return {
     fileId,
     line: Math.max(1, Math.floor(Number(line || 1))),
@@ -63,7 +63,7 @@ export function createModelLifecycleController(
 ): ModelLifecycleController {
   let listenersRegistered = false;
 
-  async function captureLiveModelSnapshot(fileId: string): Promise<ViewerV2DocumentSnapshot> {
+  async function captureLiveModelSnapshot(fileId: string): Promise<ViewerDocumentSnapshot> {
     const model = getLiveModelForFile(state, fileId);
     if (!model) {
       throw new Error(`No live model for fileId: ${fileId}`);

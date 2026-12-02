@@ -1,8 +1,8 @@
 import type { ViewerHelpDoc } from "../docs/help-doc-types";
-import type { ViewerV2Locale } from "../i18n";
-import type { ViewerV2WorkbenchPageId } from "../state/workbench-state";
+import type { ViewerLocale } from "../i18n";
+import type { ViewerWorkbenchPageId } from "../state/workbench-state";
 import type { WorkbenchSessionSnapshotV1 } from "../state/session-storage";
-import type { RuntimeState, ViewerV2NavigationEntry } from "./runtime-state";
+import type { RuntimeState, ViewerNavigationEntry } from "./runtime-state";
 import type {
   WorkspaceRuntimeController,
 } from "./workspace-runtime-controller";
@@ -25,7 +25,7 @@ type TextFn = (
 
 type NavigateToEntryFn = (
   state: RuntimeState,
-  entry: ViewerV2NavigationEntry,
+  entry: ViewerNavigationEntry,
   options?: { trackHistory?: boolean; clearForward?: boolean },
 ) => Promise<void>;
 
@@ -55,12 +55,12 @@ export type WorkbenchPagesController = {
   captureActiveEditorCursor: () => void;
   primeRecentHistoryState: () => boolean;
   persistSessionSnapshot: (
-    pageId?: ViewerV2WorkbenchPageId,
+    pageId?: ViewerWorkbenchPageId,
     options?: { resume?: boolean },
   ) => void;
   clearEditWorkspaceRestoreState: () => void;
-  readSessionSnapshot: (pageId: ViewerV2WorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId> | null;
-  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerV2WorkbenchPageId>) => boolean;
+  readSessionSnapshot: (pageId: ViewerWorkbenchPageId) => WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId> | null;
+  restoreSessionSnapshot: (snapshot: WorkbenchSessionSnapshotV1<ViewerWorkbenchPageId>) => boolean;
   restoreRecentHistoryForCurrentPage: () => boolean;
   clearRecentHistory: () => void;
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
@@ -74,7 +74,7 @@ export type WorkbenchPagesController = {
   activateWorkspacePageForEditing: (fileId?: string) => boolean;
   isEditWorkspacePageActive: () => boolean;
   resolveHelpDocById?: (docId: string | null) => ViewerHelpDoc | null;
-  buildLanguageSwitchUrl?: (targetLocale: ViewerV2Locale) => string;
+  buildLanguageSwitchUrl?: (targetLocale: ViewerLocale) => string;
 };
 
 export function createWorkbenchPagesController(

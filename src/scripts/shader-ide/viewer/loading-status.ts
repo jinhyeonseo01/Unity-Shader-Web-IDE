@@ -1,5 +1,5 @@
-import type { ViewerV2Layout } from "../ui/layout";
-import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
+import type { ViewerLayout } from "../ui/layout";
+import { getViewerText, type ViewerLocale } from "../i18n";
 
 export type ViewerSymbolSnapshot = {
   projectSymbolsReady: boolean;
@@ -8,55 +8,55 @@ export type ViewerSymbolSnapshot = {
 
 // Loading cards: only the keyword re-analysis (preprocess-analysis) uses them.
 // Index loads and worker analyses show in the toolbar activity (activity.ts).
-export type ViewerV2LoadingPopupPresetId = "preprocess-analysis";
+export type ViewerLoadingPopupPresetId = "preprocess-analysis";
 
-export type ViewerV2LoadingPopupOwner = ViewerV2LoadingPopupPresetId;
+export type ViewerLoadingPopupOwner = ViewerLoadingPopupPresetId;
 
-export type ViewerV2LoadingPopupContent = {
+export type ViewerLoadingPopupContent = {
   title: string;
   detail: string;
   meta?: string | null;
   background?: boolean;
 };
 
-type LoadingLayout = Pick<ViewerV2Layout, "loadingEl" | "loadingStackEl">;
+type LoadingLayout = Pick<ViewerLayout, "loadingEl" | "loadingStackEl">;
 
-const LOADING_CARD_TASK_ID_ATTR = "data-svv2-loading-task-id";
-const LOADING_CARD_PRESET_ATTR = "data-svv2-loading-preset";
-const LOADING_CARD_UPDATED_AT_ATTR = "data-svv2-loading-updated-at";
-const LOADING_CARD_BACKGROUND_ATTR = "data-svv2-loading-background";
+const LOADING_CARD_TASK_ID_ATTR = "data-ide-loading-task-id";
+const LOADING_CARD_PRESET_ATTR = "data-ide-loading-preset";
+const LOADING_CARD_UPDATED_AT_ATTR = "data-ide-loading-updated-at";
+const LOADING_CARD_BACKGROUND_ATTR = "data-ide-loading-background";
 
 function escapeAttributeSelectorValue(value: string): string {
   return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
 
-function createLoadingCard(taskId: string, presetId: ViewerV2LoadingPopupPresetId): HTMLElement {
+function createLoadingCard(taskId: string, presetId: ViewerLoadingPopupPresetId): HTMLElement {
   const card = document.createElement("div");
-  card.className = "shader-viewer-v2-loading-card";
+  card.className = "shader-ide-loading-card";
   card.setAttribute(LOADING_CARD_TASK_ID_ATTR, taskId);
   card.setAttribute(LOADING_CARD_PRESET_ATTR, presetId);
 
   const header = document.createElement("div");
-  header.className = "shader-viewer-v2-loading-header";
+  header.className = "shader-ide-loading-header";
 
   const indicator = document.createElement("div");
-  indicator.className = "shader-viewer-v2-loading-indicator";
+  indicator.className = "shader-ide-loading-indicator";
   indicator.setAttribute("aria-hidden", "true");
   const spinner = document.createElement("span");
-  spinner.className = "shader-viewer-v2-loading-spinner";
+  spinner.className = "shader-ide-loading-spinner";
   indicator.appendChild(spinner);
 
   const title = document.createElement("p");
-  title.className = "shader-viewer-v2-loading-title";
-  title.setAttribute("data-svv2-loading-card-title", "");
+  title.className = "shader-ide-loading-title";
+  title.setAttribute("data-ide-loading-card-title", "");
 
   const detail = document.createElement("p");
-  detail.className = "shader-viewer-v2-loading-detail";
-  detail.setAttribute("data-svv2-loading-card-detail", "");
+  detail.className = "shader-ide-loading-detail";
+  detail.setAttribute("data-ide-loading-card-detail", "");
 
   const meta = document.createElement("p");
-  meta.className = "shader-viewer-v2-loading-meta";
-  meta.setAttribute("data-svv2-loading-card-meta", "");
+  meta.className = "shader-ide-loading-meta";
+  meta.setAttribute("data-ide-loading-card-meta", "");
   meta.hidden = true;
 
   header.append(indicator, title);
@@ -87,14 +87,14 @@ function resortLoadingCards(layout: LoadingLayout): void {
 export function upsertLoadingPopupTask(
   layout: LoadingLayout,
   taskId: string,
-  presetId: ViewerV2LoadingPopupPresetId,
-  content: ViewerV2LoadingPopupContent,
+  presetId: ViewerLoadingPopupPresetId,
+  content: ViewerLoadingPopupContent,
 ): void {
   const card = getLoadingCard(layout, taskId) || createLoadingCard(taskId, presetId);
   card.setAttribute(LOADING_CARD_PRESET_ATTR, presetId);
-  const titleEl = card.querySelector<HTMLElement>("[data-svv2-loading-card-title]");
-  const detailEl = card.querySelector<HTMLElement>("[data-svv2-loading-card-detail]");
-  const metaEl = card.querySelector<HTMLElement>("[data-svv2-loading-card-meta]");
+  const titleEl = card.querySelector<HTMLElement>("[data-ide-loading-card-title]");
+  const detailEl = card.querySelector<HTMLElement>("[data-ide-loading-card-detail]");
+  const metaEl = card.querySelector<HTMLElement>("[data-ide-loading-card-meta]");
   if (!titleEl || !detailEl || !metaEl) {
     throw new Error(`Loading card markup is incomplete for task: ${taskId}`);
   }
@@ -131,13 +131,13 @@ export function buildFileStatusMessage(
   fileId: string,
   lineCount: number,
   symbolSnapshot: ViewerSymbolSnapshot,
-  locale: ViewerV2Locale,
+  locale: ViewerLocale,
 ): string {
   if (symbolSnapshot.projectSymbolsReady) {
-    return getViewerV2Text(locale, "status.file.symbolsReady", { fileId, lineCount });
+    return getViewerText(locale, "status.file.symbolsReady", { fileId, lineCount });
   }
   if (symbolSnapshot.projectSymbolsFailed) {
-    return getViewerV2Text(locale, "status.file.symbolsUnavailable", { fileId, lineCount });
+    return getViewerText(locale, "status.file.symbolsUnavailable", { fileId, lineCount });
   }
-  return getViewerV2Text(locale, "status.file.symbolsLoading", { fileId, lineCount });
+  return getViewerText(locale, "status.file.symbolsLoading", { fileId, lineCount });
 }

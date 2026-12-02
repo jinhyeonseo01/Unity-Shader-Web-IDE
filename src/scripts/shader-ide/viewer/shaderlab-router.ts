@@ -1,9 +1,9 @@
 import type {
-  ViewerV2BlockMapEntry,
-  ViewerV2LocalScope,
-  ViewerV2OutlineItem,
-  ViewerV2SourceMapEntry,
-  ViewerV2Symbol,
+  ViewerBlockMapEntry,
+  ViewerLocalScope,
+  ViewerOutlineItem,
+  ViewerSourceMapEntry,
+  ViewerSymbol,
 } from "../types";
 
 function makeRange(startLine: number, startCol: number, endLine: number, endCol: number) {
@@ -39,7 +39,7 @@ function findBlockEnd(lines: string[], startLine: number): number {
 }
 
 function toId(prefix: string, fileId: string, line: number, col: number): string {
-  return `symv2:${prefix}:${fileId}:${line}:${col}`;
+  return `sym:${prefix}:${fileId}:${line}:${col}`;
 }
 
 function extractShaderPropertyName(line: string): { name: string; startCol: number; endCol: number } | null {
@@ -65,8 +65,8 @@ function collectPropertySymbols(
   endLine: number,
   scopeId: string,
   containerSymbolId: string,
-): ViewerV2Symbol[] {
-  const symbols: ViewerV2Symbol[] = [];
+): ViewerSymbol[] {
+  const symbols: ViewerSymbol[] = [];
   for (let lineNo = Math.max(1, startLine + 1); lineNo <= Math.max(startLine + 1, endLine - 1); lineNo += 1) {
     const lineRaw = lines[lineNo - 1] || "";
     const line = trimLineComment(lineRaw);
@@ -94,20 +94,20 @@ function collectPropertySymbols(
 }
 
 export type ShaderLabRouterResult = {
-  blockMap: ViewerV2BlockMapEntry[];
-  sourceMap: ViewerV2SourceMapEntry[];
-  shaderlabSymbols: ViewerV2Symbol[];
-  shaderlabOutline: ViewerV2OutlineItem[];
-  localScopes: ViewerV2LocalScope[];
+  blockMap: ViewerBlockMapEntry[];
+  sourceMap: ViewerSourceMapEntry[];
+  shaderlabSymbols: ViewerSymbol[];
+  shaderlabOutline: ViewerOutlineItem[];
+  localScopes: ViewerLocalScope[];
 };
 
 export function parseShaderLabScopeRouter(fileId: string, source: string): ShaderLabRouterResult {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
-  const blockMap: ViewerV2BlockMapEntry[] = [];
-  const sourceMap: ViewerV2SourceMapEntry[] = [];
-  const shaderlabSymbols: ViewerV2Symbol[] = [];
-  const shaderlabOutline: ViewerV2OutlineItem[] = [];
-  const localScopes: ViewerV2LocalScope[] = [
+  const blockMap: ViewerBlockMapEntry[] = [];
+  const sourceMap: ViewerSourceMapEntry[] = [];
+  const shaderlabSymbols: ViewerSymbol[] = [];
+  const shaderlabOutline: ViewerOutlineItem[] = [];
+  const localScopes: ViewerLocalScope[] = [
     {
       scopeId: `scope:file:${fileId}`,
       fileId,
@@ -175,7 +175,7 @@ export function parseShaderLabScopeRouter(fileId: string, source: string): Shade
       const firstNonWhitespace = line.search(/\S|$/) + 1;
       const endLine = findBlockEnd(lines, lineNo);
       const symbolId = toId(candidate.kind, fileId, lineNo, firstNonWhitespace);
-      const symbol: ViewerV2Symbol = {
+      const symbol: ViewerSymbol = {
         symbolId,
         fileId,
         kind: candidate.kind,
