@@ -9,7 +9,7 @@ import {
   resolveDecalTechnique,
   resolveRenderingKeywords,
   type RenderingEnvironmentSettings,
-} from "../../src/scripts/shader-viewer-v2/rendering-environment";
+} from "../../src/scripts/shader-ide/rendering-environment";
 import { splitProfileKeywords } from "../../src/analysis-core/unit/unity-pass-unit";
 import { WorkspaceAnalyzer } from "../../src/analysis-core/unit/workspace-analyzer";
 import {
@@ -17,7 +17,7 @@ import {
   enabledMacrosWithEnvironment,
   overridesFromEnabled,
   profileKeywordTokens,
-} from "../../src/scripts/shader-viewer-v2/bootstrap/rendering-environment-state";
+} from "../../src/scripts/shader-ide/bootstrap/rendering-environment-state";
 
 const keywords = (settings: RenderingEnvironmentSettings, platform: string, pass: "forward" | "gbuffer" | "depth-normals" = "forward") =>
   [...resolveRenderingKeywords({ settings, scene: DEFAULT_SCENE_ASSUMPTIONS }, platform, pass)].sort();
@@ -107,7 +107,7 @@ test("the analyzer reads platform tokens", async () => {
 });
 
 test("presets follow the review verdicts (R11 step 3)", async () => {
-  const { resolveHighlightPresetMacros, detectHighlightMacroPresetId } = await import("../../src/scripts/shader-viewer-v2/highlight-macro-controls");
+  const { resolveHighlightPresetMacros, detectHighlightMacroPresetId } = await import("../../src/scripts/shader-ide/highlight-macro-controls");
   const probes = resolveHighlightPresetMacros("lit-reflection-probes");
   assert.ok(probes.includes("_REFLECTION_PROBE_ATLAS") && probes.includes("_CLUSTER_LIGHT_LOOP") && !probes.includes("_ADDITIONAL_LIGHTS"));
   assert.ok(resolveHighlightPresetMacros("lit-deferred-decals").includes("_RENDER_PASS_ENABLED"));
@@ -118,7 +118,7 @@ test("presets follow the review verdicts (R11 step 3)", async () => {
 });
 
 test("each environment keyword names the settings that turned it on (R11 leftovers)", async () => {
-  const { environmentKeywordSources } = await import("../../src/scripts/shader-viewer-v2/bootstrap/rendering-environment-controls");
+  const { environmentKeywordSources } = await import("../../src/scripts/shader-ide/bootstrap/rendering-environment-controls");
   const names = (sources: ReturnType<typeof environmentKeywordSources>, keyword: string) =>
     (sources.get(keyword) ?? []).map((s) => (s.kind === "control" ? s.control.key : s.kind));
   const pc = environmentKeywordSources(createDefaultRenderingEnvironment());

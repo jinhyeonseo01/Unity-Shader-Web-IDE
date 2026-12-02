@@ -22,7 +22,7 @@ const { PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { preprocessUnityPass } = await core("unit/unity-pass-unit.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
-const controls = await import(pathToFileURL(path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "highlight-macro-controls.ts")).href);
+const controls = await import(pathToFileURL(path.join(repoRoot, "src", "scripts", "shader-ide", "highlight-macro-controls.ts")).href);
 
 // Shaders whose every pass keyword must be in the lists.
 const MAIN_SHADERS = [

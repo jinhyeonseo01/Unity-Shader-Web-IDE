@@ -2,11 +2,11 @@ import {
   createInitialVirtualWorkspaceState,
   createVirtualFile,
   listVirtualWorkspaceSupportedExtensions,
-} from "../../../src/scripts/shader-viewer-v2/state/virtual-workspace-state";
+} from "../../../src/scripts/shader-ide/state/virtual-workspace-state";
 import {
   buildWorkspaceFileTemplate,
   listWorkspaceFileTemplates,
-} from "../../../src/scripts/shader-viewer-v2/workspace/file-templates";
+} from "../../../src/scripts/shader-ide/workspace/file-templates";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {

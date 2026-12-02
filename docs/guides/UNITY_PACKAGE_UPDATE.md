@@ -72,7 +72,7 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 ### 3.5 버전에 묶인 값 갱신
 11. 다음 항목을 새 버전 기준으로 고친다.
     - 생성 설정의 버전 디렉터리 이름(v5 생성기에서는 `package.json`의 버전을 그대로 쓴다)
-    - 워크스페이스 템플릿 문구의 "Unity 6.x / URP 17.x" (`src/scripts/shader-viewer-v2/i18n-text-*.ts`, `workspace/file-templates.ts`)
+    - 워크스페이스 템플릿 문구의 "Unity 6.x / URP 17.x" (`src/scripts/shader-ide/i18n-text-*.ts`, `workspace/file-templates.ts`)
     - 매크로·키워드 프리셋(`highlight-macro-controls.ts`, 재구축 후에는 키워드 선택 프리셋): 새로 생긴 키워드나 없어진 키워드를 반영한다
     - 골든 케이스(`docs/plans/IDE_INTELLISENSE_REBUILD_PLAN.md` §6.1)의 파일 줄 번호
 12. builtin 데이터(intrinsic, 객체 메서드)는 Unity 버전이 아니라 HLSL/DXC 버전에 묶여 있으므로 보통 바꾸지 않는다.

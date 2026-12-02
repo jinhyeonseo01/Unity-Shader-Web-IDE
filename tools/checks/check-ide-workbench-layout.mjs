@@ -18,15 +18,15 @@ async function main() {
   const cssPath = path.join(repoRoot, "src", "styles", "shader-viewer-v2.css");
   const ideLayoutPath = path.join(repoRoot, "src", "layouts", "IdeLayout.astro");
   const idePageConfigPath = path.join(repoRoot, "src", "lib", "ide-page-config.ts");
-  const layoutFacadePath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout.ts");
-  const layoutMarkupPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout-markup.ts");
-  const layoutQueryPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout-query.ts");
-  const layoutTypesPath = path.join(repoRoot, "src", "scripts", "shader-viewer-v2", "ui", "layout-types.ts");
+  const layoutFacadePath = path.join(repoRoot, "src", "scripts", "shader-ide", "ui", "layout.ts");
+  const layoutMarkupPath = path.join(repoRoot, "src", "scripts", "shader-ide", "ui", "layout-markup.ts");
+  const layoutQueryPath = path.join(repoRoot, "src", "scripts", "shader-ide", "ui", "layout-query.ts");
+  const layoutTypesPath = path.join(repoRoot, "src", "scripts", "shader-ide", "ui", "layout-types.ts");
   const editorDocumentControllerPath = path.join(
     repoRoot,
     "src",
     "scripts",
-    "shader-viewer-v2",
+    "shader-ide",
     "bootstrap",
     "editor-document-controller.ts",
   );
@@ -34,7 +34,7 @@ async function main() {
     repoRoot,
     "src",
     "scripts",
-    "shader-viewer-v2",
+    "shader-ide",
     "bootstrap",
     "workbench-pages-actions.ts",
   );
@@ -42,7 +42,7 @@ async function main() {
     repoRoot,
     "src",
     "scripts",
-    "shader-viewer-v2",
+    "shader-ide",
     "bootstrap",
     "workbench-pages-surface.ts",
   );
@@ -50,7 +50,7 @@ async function main() {
     repoRoot,
     "src",
     "scripts",
-    "shader-viewer-v2",
+    "shader-ide",
     "state",
     "workbench-state.ts",
   );
@@ -128,7 +128,7 @@ async function main() {
     "IdeLayout.astro must normalize explicit/embed query datasets, effective initial editability, and iframe auto-embed fallback before bootstrap",
   );
   assert(
-    /import\("\.\.\/scripts\/shader-viewer-v2\/entry-mount"\)/m.test(ideLayoutSource),
+    /import\("\.\.\/scripts\/shader-ide\/entry-mount"\)/m.test(ideLayoutSource),
     "IdeLayout.astro must always emit the shared IDE mount entry script",
   );
   assert(

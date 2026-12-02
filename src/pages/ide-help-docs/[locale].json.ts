@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { getViewerHelpCatalog, VIEWER_HELP_LOCALES } from "../../scripts/shader-viewer-v2/docs/help-docs";
-import type { ViewerHelpLocale } from "../../scripts/shader-viewer-v2/docs/help-doc-types";
+import { getViewerHelpCatalog, VIEWER_HELP_LOCALES } from "../../scripts/shader-ide/docs/help-docs";
+import type { ViewerHelpLocale } from "../../scripts/shader-ide/docs/help-doc-types";
 
 // Full help catalog (bodies included) per locale. Pages other than Documents
 // embed only the index and fetch this the first time a doc is opened (R8).

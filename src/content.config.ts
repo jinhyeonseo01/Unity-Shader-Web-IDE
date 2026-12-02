@@ -1,13 +1,13 @@
 import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
-import { VIEWER_HELP_SECTION_IDS } from "./scripts/shader-viewer-v2/docs/help-doc-types";
+import { VIEWER_HELP_SECTION_IDS } from "./scripts/shader-ide/docs/help-doc-types";
 
 // IDE help docs: `en/` is the source set, other locale folders hold
 // translations of the same file names (missing ones fall back to English).
 const ideHelpDocs = defineCollection({
   loader: glob({
-    base: "./src/scripts/shader-viewer-v2/docs/content",
+    base: "./src/scripts/shader-ide/docs/content",
     pattern: "*/*.md",
   }),
   schema: z.object({

@@ -42,7 +42,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
   - helper composition
   - mount error boundary
 - `../shared/http/fetch-json.ts`: shared no-store JSON fetch helper.
-- `../shader-viewer-v2/graph/events.ts`: shared host/runtime event contract (`set-root`).
+- `../shader-ide/graph/events.ts`: shared host/runtime event contract (`set-root`).
 
 ## 4. Runtime Pipeline
 

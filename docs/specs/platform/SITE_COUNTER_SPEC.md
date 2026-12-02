@@ -14,10 +14,10 @@ spec_version: 5
 - DB schema: `tools/sql/cloudflare-d1-site-counter.sql`
 - UI/runtime surfaces:
   - `src/layouts/DocsLayout.astro` (sidebar counter UI + fetch)
-  - `src/scripts/shader-viewer-v2/ui/layout.ts` (IDE topbar counter text mount point)
-  - `src/scripts/shader-viewer-v2/ui/topbar-counter.ts` (IDE topbar counter fetch + formatting + failure fallback)
-  - `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts` (IDE boot-time refresh trigger)
-  - `src/scripts/shader-viewer-v2/bootstrap.ts` (composition-root wiring of the refresh helper into startup flow)
+  - `src/scripts/shader-ide/ui/layout.ts` (IDE topbar counter text mount point)
+  - `src/scripts/shader-ide/ui/topbar-counter.ts` (IDE topbar counter fetch + formatting + failure fallback)
+  - `src/scripts/shader-ide/bootstrap/startup-flow.ts` (IDE boot-time refresh trigger)
+  - `src/scripts/shader-ide/bootstrap.ts` (composition-root wiring of the refresh helper into startup flow)
   - `src/styles/shader-viewer-v2.css` (IDE topbar counter style)
 
 ## 2. Behavior Contract
@@ -82,9 +82,9 @@ When policy changes, update these together:
 1. `functions/api/site-counter.js`
 2. `tools/sql/cloudflare-d1-site-counter.sql`
 3. `src/layouts/DocsLayout.astro`
-4. `src/scripts/shader-viewer-v2/ui/layout.ts`
-5. `src/scripts/shader-viewer-v2/ui/topbar-counter.ts`
-6. `src/scripts/shader-viewer-v2/bootstrap/startup-flow.ts`
+4. `src/scripts/shader-ide/ui/layout.ts`
+5. `src/scripts/shader-ide/ui/topbar-counter.ts`
+6. `src/scripts/shader-ide/bootstrap/startup-flow.ts`
 7. `src/styles/shader-viewer-v2.css`
 8. `src/lib/i18n-text.ts`
 9. `README.md`

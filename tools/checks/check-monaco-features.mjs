@@ -23,7 +23,7 @@ const LOADER_PATH = "src/scripts/shared/monaco/monaco-loader.ts";
 const PACKAGE_NAME = "monaco-editor";
 
 // Editor contributions, relative to monaco-editor/esm/vs, that carry what the
-// viewer registers or calls (see src/scripts/shader-viewer-v2).
+// viewer registers or calls (see src/scripts/shader-ide).
 const REQUIRED_MODULES = [
   ["editor/contrib/semanticTokens/browser/documentSemanticTokens.js", "registerDocumentSemanticTokensProvider"],
   ["editor/contrib/hover/browser/hoverContribution.js", "registerHoverProvider"],

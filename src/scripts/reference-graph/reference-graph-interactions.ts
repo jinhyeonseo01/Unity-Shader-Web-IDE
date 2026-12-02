@@ -1,4 +1,4 @@
-import { SHADER_REFGRAPH_SET_ROOT_EVENT, type ShaderRefGraphSetRootDetail } from "../shader-viewer-v2/graph/events";
+import { SHADER_REFGRAPH_SET_ROOT_EVENT, type ShaderRefGraphSetRootDetail } from "../shader-ide/graph/events";
 import { clamp } from "./reference-graph-core";
 import {
   DEFAULT_MAX_DEPTH,

@@ -30,8 +30,8 @@ import {
 import {
   getViewerHelpCatalog,
   getViewerHelpCatalogUrl,
-} from "../scripts/shader-viewer-v2/docs/help-docs";
-import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc-types";
+} from "../scripts/shader-ide/docs/help-docs";
+import type { ViewerHelpLocale } from "../scripts/shader-ide/docs/help-doc-types";
 import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, toIdeFileRoutePath } from "../lib/ide-file-routes.mjs";
 import { symbolPagesByFile } from "../lib/symbol-pages.mjs";
 import { getRepresentativeShaderSourceLinks } from "../lib/ide-source-index.mjs";
@@ -713,7 +713,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
             }
           }
 
-          void import("../scripts/shader-viewer-v2/entry-mount").catch((error: unknown) => {
+          void import("../scripts/shader-ide/entry-mount").catch((error: unknown) => {
             console.error("[shader-viewer-v2] entry mount failed", error);
           });
         </script>

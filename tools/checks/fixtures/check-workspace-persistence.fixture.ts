@@ -13,18 +13,18 @@ import {
   persistVirtualWorkspaceState,
   updateVirtualFileSource,
   type VirtualWorkspaceState,
-} from "../../../src/scripts/shader-viewer-v2/state/virtual-workspace-state";
+} from "../../../src/scripts/shader-ide/state/virtual-workspace-state";
 import {
   createMemoryWorkspaceStore,
   parseLegacyWorkspaceCollection,
   type WorkspaceStore,
   type WorkspaceStoreChange,
   type WorkspaceStoreContents,
-} from "../../../src/scripts/shader-viewer-v2/state/workspace-store";
+} from "../../../src/scripts/shader-ide/state/workspace-store";
 import {
   applyWorkspaceSharePayload,
   buildWorkspaceSharePayload,
-} from "../../../src/scripts/shader-viewer-v2/workspace/share-link";
+} from "../../../src/scripts/shader-ide/workspace/share-link";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);

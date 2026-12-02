@@ -48,8 +48,8 @@ const SETTING_VARIATIONS = [
 const SETTING_PLATFORMS = ["d3d11", "vulkan-android"];
 
 export async function buildEnvironmentCases() {
-  const controls = await load("scripts/shader-viewer-v2/highlight-macro-controls.ts");
-  const envState = await load("scripts/shader-viewer-v2/bootstrap/rendering-environment-state.ts");
+  const controls = await load("scripts/shader-ide/highlight-macro-controls.ts");
+  const envState = await load("scripts/shader-ide/bootstrap/rendering-environment-state.ts");
   const { splitProfileKeywords } = await load("analysis-core/unit/unity-pass-unit.ts");
 
   const makeCase = (presetId, platform, variation, engine) => {

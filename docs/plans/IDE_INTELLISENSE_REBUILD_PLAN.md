@@ -3,7 +3,7 @@ title: Shader IDE 인텔리센스·하이라이트 재구축 계획
 status: in-progress
 created: 2026-11-21
 updated: 2026-11-26
-scope: src/analysis-core/**, src/scripts/shader-viewer-v2/**, src/pages/**, tools/build-index.mjs, tools/checks/**, book/public/generated/v5/**, docs/**
+scope: src/analysis-core/**, src/scripts/shader-ide/**, src/pages/**, tools/build-index.mjs, tools/checks/**, book/public/generated/v5/**, docs/**
 ---
 
 # Shader IDE 인텔리센스·하이라이트 재구축 계획
@@ -1067,7 +1067,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 
 #### R8. Documents 탭 재디자인과 문서 재작성 (사용자 요청, 2026-11-27)
 - 요청: 상단 Documents 탭을 사이트 기조(어두운 IDE 톤, Files·Index와 같은 머리·목록 규칙)에 맞게 개선한다. 내용을 지금 기능에 맞게 고치고 문서를 모두 다시 만든다. 문서 파일 방식도 필요하면 바꾼다
-- 지금: `src/scripts/shader-viewer-v2/docs/content/<언어>/*.md` 10개씩(ko·en·zh·ja). 내용이 R4~R7·R6 이전 화면(옛 분석기 탭, 흐림 두 개, "모든 프로그램")을 설명한다
+- 지금: `src/scripts/shader-ide/docs/content/<언어>/*.md` 10개씩(ko·en·zh·ja). 내용이 R4~R7·R6 이전 화면(옛 분석기 탭, 흐림 두 개, "모든 프로그램")을 설명한다
 - 할 일
   1. 문서 목록을 다시 정한다(시작하기, 파일·검색, 편집기와 정의 이동, 분석기 패널과 키워드, Index, Graph, Workspaces, 단축키, 문제 해결)
   2. 화면 디자인: 왼쪽 목차·본문·오른쪽 섹션 목차, 코드·키보드 표기, 이미지 자리
@@ -1176,12 +1176,13 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - [x] W3 — 4d9174c3. 저장할 때마다 결과(`persistVirtualWorkspaceState` → `boolean`, `onVirtualWorkspaceSaveResult`)를 알린다. 실패하면 활동 표시줄에 오류 알림과 "ZIP 내보내기" 버튼이 남고, 다음 저장이 성공하면 사라진다(`clearActivityNotice`는 자기 알림일 때만 지운다). 검사: `check-workspace-persistence`의 용량 초과 경우
     - W3(높음) 저장 실패를 알리지 않는다: `safeLocalStorageSet`이 용량 초과(브라우저마다 약 5 MB)를 삼킨다. 사용자는 저장된 줄 알고 계속 편집한다. 고침: 실패를 돌려주고 상태 표시줄에 경고하며 ZIP 내보내기를 권한다
     - W4(중간) 여러 탭: 탭마다 모든 워크스페이스를 메모리에 들고 통째로 쓴다. `storage` 이벤트를 듣지 않아, 오래 열린 탭이 저장하면 다른 탭에서 만든 워크스페이스·편집을 지운다. 고침: `storage` 이벤트로 다른 워크스페이스를 다시 읽고, 활성 워크스페이스만 쓴다(워크스페이스별 키)
-    - [x] W5·W6 — 이 커밋. 저장소를 `state/workspace-store.ts`의 `WorkspaceStore`(워크스페이스별 경로→원문, `load`·`commit`·`listBackups`) 뒤로 옮겼다. 구현은 IndexedDB(파일 하나가 레코드 하나, `commit`은 트랜잭션 하나라 반쯤 저장되는 일이 없다, 스키마는 DB 버전과 `upgradeDatabase` 단계), 열 수 없으면 localStorage(이전 형식), 그것도 없으면 메모리. 이전 localStorage 데이터는 IndexedDB가 비어 있을 때 한 번 옮기고, 옮긴 뒤에만 지운다. IndexedDB에 이미 워크스페이스가 있는데 옛 키가 다시 생기면(이전 버전 탭이 쓴 경우) 더 오래된 데이터이므로 덮어쓰지 않고 백업으로만 둔다. 저장은 마지막 저장과 비교해 바뀐 파일·설정만 보낸다(`buildStoreChange`). 실패한 뒤에는 다음 저장이 전부 다시 쓴다. 읽지 못한 데이터(깨진 JSON, 더 새 형식, 모양이 틀린 레코드)는 백업으로 옮기고 지우지 않으며, 알림의 "백업 내려받기"로 JSON을 받을 수 있다. 저장소를 아예 읽지 못하면 그 위에 쓰지 않고 "저장되지 않음" 알림을 띄운다. 시작할 때 Monaco·매니페스트와 함께 불러와(`loadVirtualWorkspaceState`) 첫 분석 전에 메모리에 있다. 분석기는 전처럼 메모리 상태를 동기로 읽는다(`setWorkspaceSourceProvider`). 가상 파일의 sessionStorage 초안은 없앴다(패키지 파일 편집만 탭별로 남긴다). `navigator.storage.persist()`는 Firefox가 권한 창을 띄워 넣지 않았다. 검사: `check-workspace-persistence`(바뀐 것만 쓰기, 실패 후 전체 쓰기, 못 읽은 데이터 보존). 브라우저 확인(빌드 미리보기): 기존 localStorage 워크스페이스 3파일이 IndexedDB로 옮겨지고 옛 키가 지워짐, 편집이 IndexedDB에 저장되고 sessionStorage 초안이 없음, 워크스페이스 include(`MyTint` → `virtual:Assets/MyLib.hlsl:4`)와 패키지 include(`TransformObjectToHClip` → `<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108`) 호버 정상, 깨진 JSON은 백업되고 알림·"백업 내려받기"가 보임
+    - [x] W5·W6 — 2fd8129e. 저장소를 `state/workspace-store.ts`의 `WorkspaceStore`(워크스페이스별 경로→원문, `load`·`commit`·`listBackups`) 뒤로 옮겼다. 구현은 IndexedDB(파일 하나가 레코드 하나, `commit`은 트랜잭션 하나라 반쯤 저장되는 일이 없다, 스키마는 DB 버전과 `upgradeDatabase` 단계), 열 수 없으면 localStorage(이전 형식), 그것도 없으면 메모리. 이전 localStorage 데이터는 IndexedDB가 비어 있을 때 한 번 옮기고, 옮긴 뒤에만 지운다. IndexedDB에 이미 워크스페이스가 있는데 옛 키가 다시 생기면(이전 버전 탭이 쓴 경우) 더 오래된 데이터이므로 덮어쓰지 않고 백업으로만 둔다. 저장은 마지막 저장과 비교해 바뀐 파일·설정만 보낸다(`buildStoreChange`). 실패한 뒤에는 다음 저장이 전부 다시 쓴다. 읽지 못한 데이터(깨진 JSON, 더 새 형식, 모양이 틀린 레코드)는 백업으로 옮기고 지우지 않으며, 알림의 "백업 내려받기"로 JSON을 받을 수 있다. 저장소를 아예 읽지 못하면 그 위에 쓰지 않고 "저장되지 않음" 알림을 띄운다. 시작할 때 Monaco·매니페스트와 함께 불러와(`loadVirtualWorkspaceState`) 첫 분석 전에 메모리에 있다. 분석기는 전처럼 메모리 상태를 동기로 읽는다(`setWorkspaceSourceProvider`). 가상 파일의 sessionStorage 초안은 없앴다(패키지 파일 편집만 탭별로 남긴다). `navigator.storage.persist()`는 Firefox가 권한 창을 띄워 넣지 않았다. 검사: `check-workspace-persistence`(바뀐 것만 쓰기, 실패 후 전체 쓰기, 못 읽은 데이터 보존). 브라우저 확인(빌드 미리보기): 기존 localStorage 워크스페이스 3파일이 IndexedDB로 옮겨지고 옛 키가 지워짐, 편집이 IndexedDB에 저장되고 sessionStorage 초안이 없음, 워크스페이스 include(`MyTint` → `virtual:Assets/MyLib.hlsl:4`)와 패키지 include(`TransformObjectToHClip` → `<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108`) 호버 정상, 깨진 JSON은 백업되고 알림·"백업 내려받기"가 보임
     - W5(중간) 저장된 JSON을 읽지 못하면 빈 상태로 시작하고, 첫 저장이 원래 데이터를 덮어쓴다(`createInitialVirtualWorkspaceState`의 `catch`). 고침: 읽지 못한 원문을 백업 키에 옮긴 뒤 시작한다
     - W6(낮음, 구조) 편집마다 모든 워크스페이스의 원문을 직렬화하고, 원문을 sessionStorage에도 둔다(진실의 원천이 둘). W2가 고쳐지면 가상 파일의 sessionStorage 사본은 필요 없다. 장기적으로는 IndexedDB(워크스페이스·파일 단위 저장, 용량 여유)
     - [x] W7 — 1e94d047. ZIP 내보내기도 단일 파일 다운로드(`triggerFileDownload`)처럼 다음 틱에 해제한다
     - W7(낮음) ZIP 내보내기가 `a.click()` 직후 `URL.revokeObjectURL`을 불러, 일부 브라우저에서 다운로드가 끊길 수 있다. 다음 틱에 해제한다
     - 권하는 순서: W1 → W2 → W3 → W5 → W4 → W6·W7
+  - [x] 폴더 이름 `src/scripts/shader-viewer-v2` → `src/scripts/shader-ide` — 이 커밋(사용자 요청 2026-12-02: 이름 끝의 V2를 없앤다). `shader-viewer`는 v1 재유입을 막는 `check-no-v1-viewer-runtime`이 `shader-viewer/bootstrap` 경로를 금지해 쓸 수 없고, 사이트가 이미 IDE라는 이름을 쓴다(`IdeLayout.astro`, `ide-help-docs`). 바꾼 것은 폴더를 가리키는 경로(import, 검사·도구·테스트, 계획·명세·가이드 문서)뿐이다. 이름표는 그대로 둔다: 저장소 키 `shader-viewer-v2.virtual-workspace:…`(바꾸면 사용자 워크스페이스를 못 읽는다), CSS 클래스 `.shader-viewer-v2-*`와 `src/styles/shader-viewer-v2.css`, Monaco owner·로그 접두사, `ViewerV2*` 타입 이름. 작업 로그와 날짜가 붙은 리뷰는 당시 경로를 남긴다
 
 #### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
 - 결정(사용자, 2026-12-01)
@@ -1275,7 +1276,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 - 4. 추가 후보(품질 프리셋이나 설정 조합으로): Deferred, Deferred+(GBuffer + `_CLUSTER_LIGHT_LOOP`), 모바일 품질(Mobile_RPAsset 기준), XR Single Pass Instanced, Unlit·SimpleLit·BakedLit 기본
 - 5. 구현: 설정 정의(설정 → 키워드·define 표를 데이터로), i18n(ko·en, 나머지는 R9), 검사 통과, 도움말(analyzer-keywords) 갱신
   - [x] 설정 → 키워드 규칙 모듈(2026-12-01) — 436f0c95. 2단계 화면보다 먼저 만들었다(화면이 이 데이터를 쓴다)
-    - `src/scripts/shader-viewer-v2/rendering-environment.ts`: 설정(`RenderingEnvironmentSettings`) + 장면 가정(`SceneAssumptions`) + 플랫폼 + 패스 종류 → URP 키워드(`resolveRenderingKeywords`). 데칼 기법은 `resolveDecalTechnique`. 템플릿 값은 `PC_TEMPLATE_SETTINGS`·`MOBILE_TEMPLATE_SETTINGS`, 모델이 다루는 키워드는 `RENDERING_ENVIRONMENT_KEYWORDS`
+    - `src/scripts/shader-ide/rendering-environment.ts`: 설정(`RenderingEnvironmentSettings`) + 장면 가정(`SceneAssumptions`) + 플랫폼 + 패스 종류 → URP 키워드(`resolveRenderingKeywords`). 데칼 기법은 `resolveDecalTechnique`. 템플릿 값은 `PC_TEMPLATE_SETTINGS`·`MOBILE_TEMPLATE_SETTINGS`, 모델이 다루는 키워드는 `RENDERING_ENVIRONMENT_KEYWORDS`
     - 플랫폼 조건은 측정한 base define으로 본다(`unityPlatformDefines`, `SHADER_API_MOBILE` 등). Meta Quest(`vulkan-quest`)는 XR 모바일로 본다
     - 테스트: `tests/analysis-core/rendering-environment.test.ts`(PC·Mobile 템플릿 표, 아틀라스·디퍼드, 데칼 기법, XR 소프트 그림자·APV)
   - 구현 순서(2026-12-01 사용량 한도로 한 번 멈춘 뒤 2026-12-02에 마침)
