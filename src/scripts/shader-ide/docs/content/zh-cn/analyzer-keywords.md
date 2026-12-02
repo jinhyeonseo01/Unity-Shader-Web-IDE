@@ -3,7 +3,7 @@ title: 分析器与关键字
 summary: 宿主着色器与 Pass、渲染环境、预设与单个关键字，以及变淡的代码
 section: analysis
 order: 10
-updated: 2026-12-02
+updated: 2026-12-03
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -16,7 +16,6 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 ## 打开分析器
 
 - 左侧栏的 **分析器** 按钮（放大镜）。它在侧面板中打开，再点一次可以收起。窄屏时按钮在编辑器工具栏左端，分析器以抽屉形式盖在编辑器上打开。
-- 编辑器工具栏的 **详细设置** → **分析器** 标签页。对话框打开期间，侧面板会提示它正在设置对话框中打开，关闭对话框后会回来。
 
 [![分析器面板](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
@@ -74,26 +73,27 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 
 **单独宏** 标签页逐个开启或关闭关键字。点击一行即可切换；悬停可以看到说明。顶部的搜索框在滚动列表时保持不动。
 
-- 点击分区标题可以折叠或展开，旁边的数字是分区中的条目数。最初只展开 **Current Shader Context**，搜索时会展开有匹配项的分区。
-- **Current Shader Context** 按 `#pragma` 行（关键字组）列出关键字。只有一个关键字的组（`multi_compile _ _FOG`）是开关；有多个关键字的组是单选列表（**关闭** 或 **无** 会关闭整组）。悬停在组上可以看到它声明在哪里。由渲染环境开启的关键字下方会显示 **Enabled by**（开启它的设置、场景假设或平台）。
+- 点击分区标题可以折叠或展开，旁边的数字是分区中的条目数。最初只展开 **当前着色器上下文**，搜索时会展开有匹配项的分区。
+- **当前着色器上下文** 按 `#pragma` 行（关键字组）列出关键字。只有一个关键字的组（`multi_compile _ _FOG`）是开关；有多个关键字的组是单选列表（**关闭** 或 **无** 会关闭整组）。悬停在组上可以看到它声明在哪里。由渲染环境开启的关键字下方会显示 **由以下设置开启**（开启它的设置、场景假设或平台）。
 
 | 分区 | 内容 |
 |---|---|
-| Current Shader Context | 分析这个文件的 Pass 用 `#pragma` 声明的所有关键字。同时出现在下面分区中的关键字会注明所属分区 |
-| URP Lighting | 主光源与附加光源、阴影、Forward 与 Deferred、贴花、簇光源循环 |
-| GI / Probe / Screen | 光照贴图、探针体积、反射探针、屏幕空间光照 |
-| Material / Surface | Lit、ComplexLit、Terrain 材质的功能，例如 `_NORMALMAP`、`_EMISSION` |
-| Engine / Platform | 由引擎和管线开启的关键字：实例化、XR、雾、LOD、调试显示 |
+| 当前着色器上下文 | 分析这个文件的 Pass 用 `#pragma` 声明的所有关键字。同时出现在下面分区中的关键字会注明所属分区 |
+| URP Asset / Renderer | 主光源与附加光源、阴影与软阴影、光照层与 Cookie、渲染路径（簇光源循环、原生渲染通道、G-buffer 法线）、渲染层、LOD 交叉淡化、Alpha 输出 |
+| GI / 探针 | 探针体积、SH 求值、反射探针的混合/盒体投影/图集、光照贴图双三次采样、Shadowmask 与 Subtractive 混合 |
+| Renderer Feature | Renderer Feature 开启的关键字：屏幕空间环境光遮蔽与辐照度、屏幕空间阴影、DBuffer 贴花、屏幕空间反射 |
+| 对象 / 引擎状态 | 引擎按每次绘制设置的关键字：对象上的光照贴图、实例化、雾模式、XR 立体、点光源阴影 Pass、调试视图 |
+| 材质 | 材质检视器设置的关键字（Lit、SimpleLit、ComplexLit、Terrain、Particles），例如 `_NORMALMAP`、`_EMISSION` |
 | Shader Graph | Shader Graph 写入其生成着色器的 define：`SHADERGRAPH_PREVIEW`（图编辑器的所有预览）和 `SHADERGRAPH_PREVIEW_MAIN`（主预览）。打开后可按预览的编译方式阅读 Custom Function 文件。与 Unity 设置一样，即使没有声明也会被定义 |
-| Unity settings and device | 不是关键字的 Unity 设置与设备 define（颜色空间、法线贴图编码、着色器精度……）。开启后即使没有声明也会被定义为 1 |
-| Post-processing | 后处理、最终 blit、HDR 输出与超分辨率 Pass 的关键字 |
-| 2D / Nature / Utility | 2D 光源、SpeedTree、延迟光照、复制与 blit Pass 的关键字 |
-| Saved Custom | 列表中没有、由你自己添加的名称（**Add Macro**）。保存在这个浏览器中 |
+| Unity Player 设置 | 不是关键字，而是 Unity 根据 Player 设置定义的 define（颜色空间、光照贴图与法线贴图编码、着色器精度、虚拟纹理、Vulkan pre-transform）。开启后即使没有声明也会被定义为 1 |
+| 后处理 | 后处理、最终 blit、HDR 输出、超分辨率与镜头光晕 Pass 的关键字 |
+| 2D / 自然 / 工具 | 2D 光源与精灵、SpeedTree、延迟光照、SSAO、屏幕空间反射、复制与 blit Pass 的关键字 |
+| 已保存的自定义 | 列表中没有、由你自己添加的名称（**添加宏**）。保存在这个浏览器中 |
 
-> 一个组（`multi_compile _ A B C`）中同一时间只会有一个关键字开启。Current Shader Context 列表遵守这条规则。如果在下面的分区中开启同一组的多个关键字，得到的是 Unity 永远不会编译的组合。
+> 一个组（`multi_compile _ A B C`）中同一时间只会有一个关键字开启。当前着色器上下文列表遵守这条规则。如果在下面的分区中开启同一组的多个关键字，得到的是 Unity 永远不会编译的组合。
 
 ## 恢复
 
-- 分析器中的 **Reset Bridge**：把当前文件的宿主和 Pass 恢复为自动。
-- 只把被覆盖的关键字恢复为环境的值：**渲染环境** 标签页中的 **清除覆盖**。
+- 分析器中的 **重置桥接**：把当前文件的宿主和 Pass 恢复为自动。
+- 只把被覆盖的关键字恢复为环境的值：**预设 · 渲染环境** 标签页中 **渲染环境** 下方的 **清除覆盖**。
 - 把关键字、预设和渲染环境在内的一切恢复到初始状态：[显示设置](?doc=display-settings) 中的 **重置设置**。

@@ -3,11 +3,11 @@ title: 表示設定とリセット
 summary: 非アクティブなコードの表示、最近の履歴、設定とデータの初期化、デバッグ
 section: analysis
 order: 20
-updated: 2026-12-02
+updated: 2026-12-03
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-左レールの **表示設定** ボタン（スライダー）か、**詳細設定** → **General** タブで開きます。
+左レールの **表示設定** ボタン（スライダー）で開きます。
 
 [![表示設定パネル](/images/ide-help/display.webp)](/images/ide-help/display.webp)
 

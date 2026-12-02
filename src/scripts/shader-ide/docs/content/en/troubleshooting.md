@@ -3,7 +3,7 @@ title: Troubleshooting
 summary: Common problems and how to fix them
 section: reference
 order: 20
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 ## "A newer version of the site was deployed"
@@ -31,7 +31,7 @@ The current keywords do not compile those blocks.
 
 ## The analyzer or display settings are missing
 
-Open them with the buttons below the divider on the left rail. They exist on the code pages (Shaders, Workspaces) only, not on Index, Graph or Documents. At 980px wide or less the buttons move to the left end of the editor toolbar and open as a drawer over the editor. **Detailed Settings** opens the same content too.
+Open them with the buttons below the divider on the left rail. They exist on the code pages (Shaders, Workspaces) only, not on Index, Graph or Documents. At 980px wide or less the buttons move to the left end of the editor toolbar and open as a drawer over the editor.
 
 ## I cannot edit
 

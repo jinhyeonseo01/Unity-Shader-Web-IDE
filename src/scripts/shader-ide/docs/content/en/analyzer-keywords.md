@@ -3,7 +3,7 @@ title: Analyzer and keywords
 summary: Host shader and pass, rendering environment, presets and individual keywords, and dimmed code
 section: analysis
 order: 10
-updated: 2026-12-02
+updated: 2026-12-03
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -16,7 +16,6 @@ The **Analyzer** is where you pick those keywords.
 ## Opening the analyzer
 
 - The **Analyzer** button (a magnifier) on the left rail. It opens in the side panel; click it again to collapse it. On narrow screens the button sits at the left end of the editor toolbar and the analyzer opens as a drawer over the editor.
-- **Detailed Settings** in the editor toolbar → the **Analyzer** tab. While the dialog is open, the side panel says it is open in the settings dialog, and it comes back when you close the dialog.
 
 [![Analyzer panel](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
@@ -80,14 +79,15 @@ The **Individual Macros** tab turns keywords on and off one at a time. Click a r
 | Section | What it holds |
 |---|---|
 | Current Shader Context | Every keyword the passes analyzing this file declare with `#pragma`. Keywords that are also in a section below say which one |
-| URP Lighting | Main and additional lights, shadows, forward and deferred, decals, the cluster light loop |
-| GI / Probe / Screen | Lightmaps, probe volumes, reflection probes, screen-space lighting |
-| Material / Surface | Lit, ComplexLit and Terrain material features such as `_NORMALMAP` and `_EMISSION` |
-| Engine / Platform | Keywords the engine and pipeline turn on: instancing, XR, fog, LOD, debug display |
+| URP Asset / Renderer | Main and additional lights, shadows and soft shadows, light layers and cookies, the rendering path (cluster light loop, native render pass, G-buffer normals), rendering layers, LOD cross-fade, alpha output |
+| GI / Probes | Probe volumes, SH evaluation, reflection probe blending, box projection and atlas, bicubic lightmap sampling, shadowmask and subtractive mixing |
+| Renderer Features | Keywords a Renderer Feature turns on: screen-space ambient occlusion and irradiance, screen-space shadows, DBuffer decals, screen-space reflection |
+| Object / engine state | Keywords the engine sets per draw: lightmaps on the object, instancing, fog mode, XR stereo, the punctual shadow pass, debug views |
+| Material | Keywords the material inspector sets (Lit, SimpleLit, ComplexLit, Terrain, Particles), such as `_NORMALMAP` and `_EMISSION` |
 | Shader Graph | Defines Shader Graph writes into the shaders it generates: `SHADERGRAPH_PREVIEW` (every preview in the graph editor) and `SHADERGRAPH_PREVIEW_MAIN` (the main preview). Turn them on to read a Custom Function file the way a preview compiles it. Like the Unity settings, they are defined even without a declaration |
-| Unity settings and device | Unity setting and device defines that are not keywords (color space, normal map encoding, shader precision…). Turned on, they are defined as 1 even without a declaration |
-| Post-processing | Keywords of the post-processing, final blit, HDR output and upscaling passes |
-| 2D / Nature / Utility | Keywords of 2D lights, SpeedTree, deferred lighting, copy and blit passes |
+| Unity Player settings | Defines Unity sets from the Player settings, not keywords (color space, lightmap and normal map encoding, shader precision, virtual texturing, Vulkan pre-transform). Turned on, they are defined as 1 even without a declaration |
+| Post-processing | Keywords of the post-processing, final blit, HDR output, upscaling and lens flare passes |
+| 2D / Nature / Utility | Keywords of 2D lights and sprites, SpeedTree, deferred lighting, SSAO, screen-space reflection, copy and blit passes |
 | Saved Custom | Names that are not in the lists, added by you (**Add Macro**). Saved in this browser |
 
 > Only one keyword of a group (`multi_compile _ A B C`) is ever on at a time. The Current Shader Context list keeps to that rule. Turning on several keywords of the same group in the sections below gives a combination Unity never compiles.
@@ -95,5 +95,5 @@ The **Individual Macros** tab turns keywords on and off one at a time. Click a r
 ## Going back
 
 - **Reset Bridge** in the analyzer: puts the host and pass of the current file back to auto.
-- Only the overridden keywords back to the environment's values: **Clear overrides** on the **Rendering Environment** tab.
+- Only the overridden keywords back to the environment's values: **Clear overrides** under **Rendering Environment** on the **Presets · Rendering Environment** tab.
 - Everything, keywords, presets and the rendering environment included, back to the start: **Reset Settings** in [Display settings](?doc=display-settings).

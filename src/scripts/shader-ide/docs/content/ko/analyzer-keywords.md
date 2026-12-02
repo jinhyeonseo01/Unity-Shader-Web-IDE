@@ -3,7 +3,7 @@ title: 분석기와 키워드
 summary: Host 셰이더와 Pass, 렌더링 환경, 프리셋과 개별 키워드, 흐려지는 코드
 section: analysis
 order: 10
-updated: 2026-12-02
+updated: 2026-12-03
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -16,7 +16,6 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 ## 분석기 열기
 
 - 왼쪽 세로 막대의 **분석기** 버튼(돋보기 모양). 사이드 칸에 열리고, 다시 누르면 접힙니다. 좁은 화면에서는 이 버튼이 편집기 도구 막대 왼쪽 끝에 있고, 분석기가 편집기 위에 서랍처럼 열립니다.
-- 편집기 도구 막대의 **상세 설정** → **분석기** 탭. 창이 열려 있는 동안 사이드 칸에는 "상세 설정 창에서 열려 있습니다"가 보이고, 창을 닫으면 칸으로 돌아옵니다.
 
 [![분석기 패널](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
@@ -80,14 +79,15 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 | 섹션 | 담긴 것 |
 |---|---|
 | 현재 셰이더 컨텍스트 | 지금 파일을 분석하는 Pass가 `#pragma`로 선언한 키워드 전부. 아래 섹션에도 있는 키워드는 어느 섹션인지 함께 적습니다 |
-| URP Lighting | 주광·추가광, 그림자, forward·deferred, 데칼, cluster light loop |
-| GI / Probe / Screen | 라이트맵, 프로브 볼륨, 반사 프로브, 화면 공간 조명 |
-| Material / Surface | `_NORMALMAP`, `_EMISSION` 같은 Lit·ComplexLit·Terrain 머티리얼 기능 |
-| Engine / Platform | 인스턴싱, XR, 포그, LOD, 디버그 표시처럼 엔진과 파이프라인이 켜는 키워드 |
+| URP Asset / Renderer | 주광·추가광, 그림자와 소프트 섀도, 라이트 레이어와 쿠키, 렌더링 경로(cluster light loop, native render pass, G-buffer 노멀), 렌더링 레이어, LOD 크로스페이드, 알파 출력 |
+| GI / 프로브 | 프로브 볼륨, SH 평가, 반사 프로브 블렌딩·박스 투영·아틀라스, 라이트맵 바이큐빅 샘플링, 섀도마스크와 subtractive 혼합 |
+| Renderer Feature | Renderer Feature가 켜는 키워드: 화면 공간 앰비언트 오클루전과 조도, 화면 공간 그림자, DBuffer 데칼, 화면 공간 반사 |
+| 오브젝트 / 엔진 상태 | 엔진이 그리기마다 정하는 키워드: 오브젝트의 라이트맵, 인스턴싱, 포그 모드, XR 스테레오, 점광원 그림자 Pass, 디버그 보기 |
+| 머티리얼 | 머티리얼 인스펙터가 정하는 키워드(Lit, SimpleLit, ComplexLit, Terrain, Particles). `_NORMALMAP`, `_EMISSION` 등 |
 | Shader Graph | Shader Graph가 생성하는 셰이더에 넣는 define: `SHADERGRAPH_PREVIEW`(그래프 편집기의 모든 미리보기)와 `SHADERGRAPH_PREVIEW_MAIN`(메인 미리보기). Custom Function 파일을 미리보기가 컴파일하는 그대로 읽을 때 켭니다. Unity 설정처럼 선언이 없어도 정의됩니다 |
-| Unity 설정 / 기기 | 키워드가 아닌 Unity 설정·기기 define(색 공간, 노멀맵 인코딩, 셰이더 정밀도 등). 켜면 선언이 없어도 1로 정의됩니다 |
-| 포스트 프로세싱 | 포스트 프로세싱, 최종 블릿, HDR 출력, 업스케일 Pass의 키워드 |
-| 2D / Nature / 유틸리티 | 2D 라이트, SpeedTree, 디퍼드 라이팅, 복사·블릿 Pass 등의 키워드 |
+| Unity Player 설정 | 키워드가 아니라 Unity가 Player 설정에서 정하는 define(색 공간, 라이트맵·노멀맵 인코딩, 셰이더 정밀도, 가상 텍스처링, Vulkan pre-transform). 켜면 선언이 없어도 1로 정의됩니다 |
+| 포스트 프로세싱 | 포스트 프로세싱, 최종 블릿, HDR 출력, 업스케일, 렌즈 플레어 Pass의 키워드 |
+| 2D / Nature / 유틸리티 | 2D 라이트와 스프라이트, SpeedTree, 디퍼드 라이팅, SSAO, 화면 공간 반사, 복사·블릿 Pass의 키워드 |
 | 저장된 사용자 정의 | 목록에 없는 이름을 직접 추가합니다(**매크로 추가**). 브라우저에 저장됩니다 |
 
 > 한 키워드 그룹(`multi_compile _ A B C`)에서는 실제로 하나만 켜집니다. 현재 셰이더 컨텍스트의 목록은 이 규칙을 지킵니다. 아래 섹션에서 같은 그룹의 키워드를 여러 개 켜면 Unity에서는 나올 수 없는 조합이 됩니다.
@@ -95,5 +95,5 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 ## 되돌리기
 
 - 분석기의 **브리지 초기화**: 지금 파일의 Host·Pass 선택을 자동으로 되돌립니다.
-- 덮어쓴 키워드만 환경 값으로: **렌더링 환경** 탭의 **덮어쓰기 지우기**.
+- 덮어쓴 키워드만 환경 값으로: **프리셋 · 렌더링 환경** 탭의 **렌더링 환경** 아래 **덮어쓰기 지우기**.
 - 키워드, 프리셋, 렌더링 환경까지 모두 처음으로: [표시 설정](?doc=display-settings)의 **설정 초기화**.

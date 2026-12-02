@@ -3,11 +3,11 @@ title: 显示设置与重置
 summary: 非活动代码变淡、最近记录、重置设置与数据、调试
 section: analysis
 order: 20
-updated: 2026-12-02
+updated: 2026-12-03
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-用左侧栏的 **显示设置** 按钮（滑块图标）打开，或在 **详细设置** → **General** 标签页中打开。
+用左侧栏的 **显示设置** 按钮（滑块图标）打开。
 
 [![显示设置面板](/images/ide-help/display.webp)](/images/ide-help/display.webp)
 

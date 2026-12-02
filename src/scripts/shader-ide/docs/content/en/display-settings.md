@@ -3,11 +3,11 @@ title: Display settings and resets
 summary: Inactive code dimming, recent history, resetting settings and data, debug
 section: analysis
 order: 20
-updated: 2026-12-01
+updated: 2026-12-03
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-Open it with the **Display settings** button (sliders) on the left rail, or from **Detailed Settings** → the **General** tab.
+Open it with the **Display settings** button (sliders) on the left rail.
 
 [![Display settings panel](/images/ide-help/display.webp)](/images/ide-help/display.webp)
 

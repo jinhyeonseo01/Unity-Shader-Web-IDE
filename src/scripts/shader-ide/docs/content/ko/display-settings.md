@@ -3,11 +3,11 @@ title: 표시 설정과 초기화
 summary: 비활성 코드 흐림, 최근 기록, 설정·데이터 초기화, 디버그
 section: analysis
 order: 20
-updated: 2026-12-01
+updated: 2026-12-03
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-왼쪽 세로 막대의 **표시 설정** 버튼(슬라이더 모양)이나 **상세 설정** → **일반** 탭에서 엽니다.
+왼쪽 세로 막대의 **표시 설정** 버튼(슬라이더 모양)으로 엽니다.
 
 [![표시 설정 패널](/images/ide-help/display.webp)](/images/ide-help/display.webp)
 

@@ -3,7 +3,7 @@ title: Getting started
 summary: What this IDE does and how the screen is laid out
 section: start
 order: 10
-updated: 2026-12-01
+updated: 2026-12-03
 aliases: [overview]
 ---
 
@@ -17,7 +17,7 @@ This IDE reads the shader sources of the Unity 6 URP and Core packages in the br
 2. **Panel buttons** (top of the left rail): **Files** (the file tree by package, with search; see [Finding files](?doc=files-and-search)) and **Outline** (the functions, structs and macros of the current file).
 3. **Tool buttons** (below the divider): the **Analyzer** (host shader, pass, keywords) and the **Display settings**.
 4. **Side panel**: where the chosen panel or tool opens. One shows at a time, and the Files panel is open at first. Click the active button again to collapse it.
-5. **Editor toolbar**: back and forward, view/edit mode, export, copy link, copy embed, and **Detailed Settings**.
+5. **Editor toolbar**: back and forward, view/edit mode, export, copy link and copy embed.
 6. **Editor**: where you read code. Hover, go to definition and completion work here.
 7. **Zoom**: at the right of the status bar under the editor. `−` and `+` step the zoom; click the number to go back to the default.
 
@@ -25,7 +25,7 @@ Drag the right edge of the side panel to resize it (double-click for the default
 
 ## Your first five minutes
 
-1. On the **Start** tab, open a file from one of the topic cards (surface shaders, lighting and BRDF, shadows…). For other files, press `/` to jump to the file search.
+1. On the **Getting Started** tab, open a file from one of the topic cards (surface shaders, lighting and BRDF, shadows…). For other files, press `/` to jump to the file search.
 2. Hover a function name to see its signature and where it is defined. Press `F12` (or `Ctrl`+click) to go there, and `Alt+←` to come back.
 3. With an `.hlsl` file open, open the **Analyzer** (a magnifier) on the left rail. The shader and pass that include the file are picked for you, and changing the preset changes which blocks fade out.
 4. To share your current position, click **Copy link** in the toolbar. The file and line go into the address.
