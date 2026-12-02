@@ -8,6 +8,7 @@ runCommandSuite({
   suiteName: "check-runtime-suite",
   commands: [
     nodeCheck("tools/checks/check-model-lifecycle.mjs"),
+    nodeCheck("tools/checks/check-activity-progress.mjs"),
     nodeCheck("tools/checks/check-workbench-recent-history.mjs"),
     nodeCheck("tools/checks/check-workspace-file-templates.mjs"),
     nodeCheck("tools/checks/check-workspace-persistence.mjs"),

@@ -192,8 +192,10 @@ export function renderViewerLayoutMarkup(
               ${text("status.symbol.retry.button.label")}
             </button>
             <span class="shader-ide-activity" data-ide-activity role="status" aria-live="polite" hidden>
-              <span class="shader-ide-activity-bar" data-ide-activity-bar hidden></span>
+              <span class="shader-ide-activity-bar" data-ide-activity-bar role="progressbar" aria-valuemin="0" hidden></span>
               <span class="shader-ide-activity-label" data-ide-activity-label></span>
+              <span class="shader-ide-activity-amount" data-ide-activity-amount aria-hidden="true" hidden></span>
+              <span class="shader-ide-activity-more" data-ide-activity-more hidden></span>
               <button type="button" class="shader-ide-btn shader-ide-activity-action" data-ide-activity-action hidden></button>
             </span>
             <p class="shader-ide-status" data-ide-status>${text("layout.status.ready")}</p>

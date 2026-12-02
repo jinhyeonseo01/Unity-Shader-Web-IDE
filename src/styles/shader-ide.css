@@ -2735,8 +2735,27 @@
 
   .shader-code-viewer-root--ide .shader-ide-activity[hidden],
   .shader-code-viewer-root--ide .shader-ide-activity-bar[hidden],
+  .shader-code-viewer-root--ide .shader-ide-activity-amount[hidden],
+  .shader-code-viewer-root--ide .shader-ide-activity-more[hidden],
   .shader-code-viewer-root--ide .shader-ide-activity-action[hidden] {
     display: none;
+  }
+
+  /* Amount (7k): "23/125 · 18%"; tabular digits so the text does not jitter. */
+  .shader-code-viewer-root--ide .shader-ide-activity-amount {
+    flex-shrink: 0;
+    color: var(--ide-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Other tasks running at the same time; their names are in the title. */
+  .shader-code-viewer-root--ide .shader-ide-activity-more {
+    flex-shrink: 0;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--ide-hover);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
   }
 
   .shader-code-viewer-root--ide .shader-ide-activity.is-error {
@@ -2767,6 +2786,16 @@
     width: 30%;
     background: var(--ide-loading-accent);
     animation: ide-activity-slide 1.1s ease-in-out infinite;
+  }
+
+  /* Known total: the bar fills to the share done instead of sliding. */
+  .shader-code-viewer-root--ide .shader-ide-activity-bar.is-determinate::before {
+    left: 0;
+    width: 100%;
+    transform: scaleX(var(--ide-activity-share, 0));
+    transform-origin: left center;
+    transition: transform 0.1s linear;
+    animation: none;
   }
 
   @keyframes ide-activity-slide {
