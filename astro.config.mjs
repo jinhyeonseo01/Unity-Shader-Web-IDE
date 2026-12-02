@@ -1,20 +1,15 @@
 import fs from "node:fs";
 import { defineConfig } from "astro/config";
-import { unified } from "@astrojs/markdown-remark";
+import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
-import rehypeExternalLinks from "rehype-external-links";
-import remarkDirective from "remark-directive";
-import remarkDirectiveRehype from "remark-directive-rehype";
-import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
 import {
   DEFAULT_SEO_LOCALE,
   SUPPORTED_SEO_LOCALES,
   getSeoRoutePolicy,
   isSitemapEligiblePath,
 } from "./src/lib/seo-route-policy.mjs";
-import remarkDocsContent from "./src/plugins/remark-docs-content.mjs";
-import rehypeMarkdownPresentation from "./src/plugins/rehype-markdown-presentation.mjs";
+import markdownTableWrap from "./src/plugins/markdown-table-wrap.mjs";
 
 const siteUrl = (process.env.SITE_URL || "https://uslearn.clerindev.com").replace(/\/+$/, "");
 const viteCacheDir = process.env.VITE_CACHE_DIR || ".cache/vite-site-seo";
@@ -105,20 +100,9 @@ export default defineConfig({
     chunks: sitemapChunks,
   })],
   markdown: {
-    // Astro 7's default Markdown processor (Sätteri) does not run remark/rehype
-    // plugins; the unified processor does.
-    processor: unified({
-      remarkPlugins: [
-        remarkDirective,
-        remarkGithubAdmonitionsToDirectives,
-        remarkDocsContent,
-        remarkDirectiveRehype,
-      ],
-      rehypePlugins: [
-        [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
-        rehypeMarkdownPresentation,
-      ],
-    }),
+    // Sätteri (Astro 7's default processor) with one hast plugin; the help
+    // docs need GFM tables, images and heading ids, which it does itself.
+    processor: satteri({ hastPlugins: [markdownTableWrap] }),
   },
   vite: {
     plugins: [tailwindcss()],

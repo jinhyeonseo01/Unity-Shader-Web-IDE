@@ -3,7 +3,6 @@
 @import "./shader-viewer-shared.css";
 @import "./shader-viewer-v2.css";
 @import "./reference-graph.css";
-@plugin "@tailwindcss/typography";
 
 @theme {
   --color-shell: #f4f7fd;
@@ -78,126 +77,6 @@
 }
 
 @layer components {
-  .doc-prose {
-    @apply prose prose-slate max-w-none text-[1.01rem] leading-8;
-  }
-
-  .doc-prose :where(h1, h2, h3, h4) {
-    @apply font-sans font-semibold tracking-tight text-ink;
-    scroll-margin-top: 5.5rem;
-  }
-
-  .doc-prose :where(h2) {
-    @apply mt-12 text-[1.75rem] leading-tight;
-  }
-
-  .doc-prose :where(h3) {
-    @apply mt-10 text-[1.36rem] leading-tight;
-  }
-
-  .doc-prose :where(h4) {
-    @apply mt-8 text-[1.14rem] leading-tight;
-  }
-
-  .doc-prose :where(p, li) {
-    @apply text-[1.01rem] leading-8 text-ink/90;
-  }
-
-  .doc-prose :where(a) {
-    @apply font-medium text-accent decoration-accent/35 decoration-2 underline-offset-4 hover:text-accent-ink;
-  }
-
-  .doc-prose :where(blockquote) {
-    @apply border-l-4 border-accent/35 bg-accent-soft/35 px-5 py-2 text-ink;
-  }
-
-  .doc-prose :where(code):not(pre code) {
-    @apply rounded-md bg-accent-soft/70 px-1.5 py-0.5 font-mono text-[0.86em] text-accent-ink;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  .doc-prose :where(pre) {
-    @apply overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-slate-100 shadow-lg;
-  }
-
-  .doc-prose :where(pre code) {
-    @apply bg-transparent p-0 text-[0.86rem] leading-7 text-slate-100;
-  }
-
-  .doc-prose .md-admonition {
-    @apply my-6 rounded-xl border px-5 py-4 shadow-sm;
-    background: color-mix(in oklab, white 92%, var(--color-accent-soft) 8%);
-    border-color: color-mix(in oklab, var(--color-accent) 28%, white 72%);
-  }
-
-  .doc-prose .md-admonition__label {
-    @apply mb-2 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em];
-    color: color-mix(in oklab, var(--color-accent-ink) 78%, black 22%);
-  }
-
-  .doc-prose .md-admonition > :last-child {
-    margin-bottom: 0;
-  }
-
-  .doc-prose .md-admonition--tip {
-    background: linear-gradient(180deg, rgba(219, 251, 232, 0.78), rgba(255, 255, 255, 0.96));
-    border-color: rgba(52, 211, 153, 0.34);
-  }
-
-  .doc-prose .md-admonition--tip .md-admonition__label {
-    color: #0f766e;
-  }
-
-  .doc-prose .md-admonition--important {
-    background: linear-gradient(180deg, rgba(224, 231, 255, 0.86), rgba(255, 255, 255, 0.96));
-    border-color: rgba(99, 102, 241, 0.34);
-  }
-
-  .doc-prose .md-admonition--important .md-admonition__label {
-    color: #4338ca;
-  }
-
-  .doc-prose .md-admonition--warning,
-  .doc-prose .md-admonition--caution {
-    background: linear-gradient(180deg, rgba(254, 243, 199, 0.88), rgba(255, 255, 255, 0.96));
-    border-color: rgba(245, 158, 11, 0.34);
-  }
-
-  .doc-prose .md-admonition--warning .md-admonition__label,
-  .doc-prose .md-admonition--caution .md-admonition__label {
-    color: #b45309;
-  }
-
-  .doc-prose :where(ul > li)::marker {
-    color: color-mix(in oklab, var(--color-accent) 75%, transparent);
-  }
-
-  .doc-prose .md-table-wrap {
-    @apply my-6 overflow-x-auto rounded-xl border border-line bg-white;
-  }
-
-  .doc-prose .md-table-wrap :where(table) {
-    @apply my-0 min-w-full border-collapse;
-  }
-
-  .doc-prose :where(table) {
-    @apply w-full;
-  }
-
-  .doc-prose :where(table tbody tr:nth-child(even)) {
-    @apply bg-slate-50/55;
-  }
-
-  .doc-prose :where(th) {
-    @apply bg-accent-soft/70 px-3 py-2 font-semibold text-accent-ink;
-  }
-
-  .doc-prose :where(td) {
-    @apply px-3 py-2 text-[0.96rem] leading-7;
-  }
-
   .markdown-body img {
     @apply max-w-full rounded-lg border border-line/70 shadow-sm;
   }
@@ -279,31 +158,4 @@
   details > summary::-webkit-details-marker {
     display: none;
   }
-
-  @media (max-width: 768px) {
-    .doc-prose {
-      @apply text-[0.95rem] leading-7;
-    }
-
-    .doc-prose :where(h2) {
-      @apply mt-10 text-[1.5rem];
-    }
-
-    .doc-prose :where(h3) {
-      @apply mt-8 text-[1.24rem];
-    }
-
-    .doc-prose :where(h4) {
-      @apply mt-7 text-[1.08rem];
-    }
-
-    .doc-prose :where(p, li) {
-      @apply text-[0.95rem] leading-7;
-    }
-
-    .doc-prose :where(td) {
-      @apply text-[0.9rem] leading-6;
-    }
-  }
-
 }

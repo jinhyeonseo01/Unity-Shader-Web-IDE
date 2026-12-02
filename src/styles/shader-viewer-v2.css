@@ -3735,7 +3735,7 @@
     color: #dcdcdc;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content :is(p, ul, ol, dl, blockquote, pre, .md-table-wrap, .md-admonition) {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content :is(p, ul, ol, dl, blockquote, pre, .md-table-wrap) {
     margin: 0 0 0.95rem;
   }
 
@@ -3893,37 +3893,6 @@
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-pager-title {
     font-size: 0.86rem;
     font-weight: 600;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-admonition {
-    border: 1px solid var(--svv2-docs-border);
-    border-left: 4px solid var(--svv2-docs-accent);
-    border-radius: 0.58rem;
-    background: linear-gradient(180deg, rgba(44, 44, 49, 0.98), rgba(31, 31, 35, 0.96));
-    padding: 0.78rem 0.9rem 0.84rem;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-admonition__label {
-    margin: 0 0 0.34rem;
-    color: #d2d4d7;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-admonition--tip {
-    border-left-color: #4ec9b0;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-admonition--important {
-    border-left-color: #569cd6;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-admonition--warning,
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-admonition--caution {
-    border-left-color: #d7ba7d;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-table-wrap {
