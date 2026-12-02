@@ -99,8 +99,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.environment.source.override": "개별 매크로 탭에서 켬",
   "layout.highlightSettings.environment.overrides": "개별 매크로 탭에서 덮어쓴 키워드: {list}",
   "layout.highlightSettings.environment.overrides.clear": "덮어쓰기 지우기",
-  "layout.highlightSettings.actions.export": "JSON 내보내기",
-  "layout.highlightSettings.actions.import": "JSON 가져오기",
+  "layout.highlightSettings.actions.export": "매크로 설정 내보내기",
+  "layout.highlightSettings.actions.import": "매크로 설정 가져오기",
   "layout.highlightSettings.macros.title": "매크로 연결",
   "layout.highlightSettings.macros.description":
     "현재 분석기 브리지 문맥에서 사용할 매크로 구성을 관리합니다. 먼저 프리셋을 고르고, 필요하면 개별 매크로를 세부 조정합니다.",

@@ -427,6 +427,21 @@ export function renderViewerLayoutMarkup(
               <p class="shader-ide-highlight-settings-group-description">${text("layout.highlightSettings.macros.description")}</p>
             </div>
           </div>
+          <!-- Export/import cover both tabs (presets, environment, individual macros). -->
+          <div class="shader-ide-highlight-settings-action-row">
+            <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-export>
+              ${text("layout.highlightSettings.actions.export")}
+            </button>
+            <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-import>
+              ${text("layout.highlightSettings.actions.import")}
+            </button>
+            <input
+              type="file"
+              accept="application/json,.json"
+              hidden
+              data-ide-highlight-settings-import-input
+            />
+          </div>
           <div class="shader-ide-highlight-settings-subtabs" role="tablist" aria-label="${text("layout.highlightSettings.macros.tabs.aria")}">
             <button
               type="button"
@@ -462,20 +477,6 @@ export function renderViewerLayoutMarkup(
                 >
                   <option value="lit-default">${text("layout.highlightSettings.presets.currentValue.loading")}</option>
                 </select>
-              </div>
-              <div class="shader-ide-highlight-settings-action-row">
-                <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-export>
-                  ${text("layout.highlightSettings.actions.export")}
-                </button>
-                <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-import>
-                  ${text("layout.highlightSettings.actions.import")}
-                </button>
-                <input
-                  type="file"
-                  accept="application/json,.json"
-                  hidden
-                  data-ide-highlight-settings-import-input
-                />
               </div>
             </div>
             <div class="shader-ide-highlight-settings-reserved">

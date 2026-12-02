@@ -41,7 +41,7 @@ Under **Rendering Environment** on the **Presets · Rendering Environment** tab 
 
 The summary below lists the keywords this environment turns on in the Forward pass. Hover a keyword to see which settings turned it on. Other passes such as GBuffer and DepthNormals are analyzed with the keywords that fit them (Deferred turns on `_RENDER_PASS_ENABLED` only in the GBuffer pass, for example).
 
-Turn a keyword the environment decides on or off in the **Individual Macros** tab and it stays as an **override**; the summary lists the overridden keywords. **Clear overrides** goes back to the environment's values. The rendering environment is saved in this browser and is part of the JSON export.
+Turn a keyword the environment decides on or off in the **Individual Macros** tab and it stays as an **override**; the summary lists the overridden keywords. **Clear overrides** goes back to the environment's values. The rendering environment is saved in this browser and is part of the macro settings export.
 
 ## Material & shader presets
 
@@ -66,7 +66,7 @@ The **Material & Shader** preset at the top of the same tab picks the keywords t
 
 Other setups are an environment preset plus a setting: Deferred and Deferred+ are environment presets, decals are under **Renderer Features**, reflection probe rotation under **Other**, Adaptive Probe Volumes under **Lighting**, and a cookie light is a scene assumption.
 
-Change a keyword after picking a preset and the preset name turns into **Custom**. **Export JSON** and **Import JSON** save the current keyword combination and rendering environment (platform, settings, scene assumptions, overrides) to a file and load them back. Importing an older file without an environment keeps the current environment; keywords that differ from it become overrides.
+Change a keyword after picking a preset and the preset name turns into **Custom**. **Export macro settings** and **Import macro settings** (at the top of the **Macro Connection** box) save the current keyword combination and rendering environment (platform, settings, scene assumptions, overrides) to a file and load them back. Importing an older file without an environment keeps the current environment; keywords that differ from it become overrides.
 
 ## Individual keywords
 

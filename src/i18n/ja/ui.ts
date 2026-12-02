@@ -138,8 +138,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.environment.source.override": "個別マクロタブで有効化",
   "layout.highlightSettings.environment.overrides": "個別マクロタブで上書きしたキーワード: {list}",
   "layout.highlightSettings.environment.overrides.clear": "上書きを消す",
-  "layout.highlightSettings.actions.export": "JSON を書き出し",
-  "layout.highlightSettings.actions.import": "JSON を読み込み",
+  "layout.highlightSettings.actions.export": "マクロ設定を書き出し",
+  "layout.highlightSettings.actions.import": "マクロ設定を読み込み",
   "layout.highlightSettings.macros.title": "マクロ接続",
   "layout.highlightSettings.macros.description":
     "現在のアナライザーブリッジ文脈で使うマクロ構成を管理します。まずプリセットを選び、必要なら個別マクロを調整します。",

@@ -99,8 +99,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.environment.source.override": "включено на вкладке «Отдельные макросы»",
   "layout.highlightSettings.environment.overrides": "Переопределено на вкладке «Отдельные макросы»: {list}",
   "layout.highlightSettings.environment.overrides.clear": "Сбросить переопределения",
-  "layout.highlightSettings.actions.export": "Экспорт JSON",
-  "layout.highlightSettings.actions.import": "Импорт JSON",
+  "layout.highlightSettings.actions.export": "Экспорт настроек макросов",
+  "layout.highlightSettings.actions.import": "Импорт настроек макросов",
   "layout.highlightSettings.macros.title": "Подключение макросов",
   "layout.highlightSettings.macros.description":
     "Набор макросов для текущего моста анализатора. Сначала выберите пресет, затем при необходимости настройте отдельные макросы.",

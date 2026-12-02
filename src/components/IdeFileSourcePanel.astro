@@ -60,6 +60,8 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
       <span class="shader-file-source-panel__toggle-open">Hide source</span>
       <span class="shader-file-source-panel__toggle-closed">Show source</span>
     </span>
+    <!-- Beside the toggle so it shows with the source hidden too. -->
+    <a class="shader-file-source-panel__main-link" href={mainIdeHref}>Open in IDE</a>
   </summary>
   <div class="shader-file-source-panel__body">
     <div class="shader-file-source-panel__toolbar">
@@ -89,9 +91,6 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
           <dd>{formattedIncludesCount}</dd>
         </div>
       </dl>
-      <a class="shader-file-source-panel__main-link" href={mainIdeHref}>
-        Open in IDE
-      </a>
     </div>
     {symbolLinks.length > 0 && (
       <nav class="shader-entry-links shader-file-source-panel__symbols" aria-label={`Symbols defined in ${fileName}`}>

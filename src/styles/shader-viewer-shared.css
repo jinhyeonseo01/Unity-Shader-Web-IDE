@@ -98,7 +98,7 @@
 
   .shader-file-source-panel__summary {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
     gap: 0.46rem;
     align-items: center;
     /* The panel border-top (1px) is part of the strip: IDE + strip = 100dvh. */
@@ -229,7 +229,7 @@
 
   .shader-file-source-panel__toolbar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.6rem;
     align-items: center;
     min-height: 2.32rem;
@@ -541,7 +541,7 @@
     }
 
     .shader-file-source-panel__summary {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto auto;
     }
 
     .shader-file-source-panel__summary-meta {
@@ -577,9 +577,6 @@
       justify-content: flex-start;
     }
 
-    .shader-file-source-panel__main-link {
-      width: fit-content;
-    }
   }
 
   @media (max-width: 520px) {

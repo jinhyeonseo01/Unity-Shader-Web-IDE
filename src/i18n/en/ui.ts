@@ -98,8 +98,8 @@ export const VIEWER_TEXT = {
   "layout.highlightSettings.environment.source.override": "turned on in the Individual Macros tab",
   "layout.highlightSettings.environment.overrides": "Overridden in the Individual Macros tab: {list}",
   "layout.highlightSettings.environment.overrides.clear": "Clear overrides",
-  "layout.highlightSettings.actions.export": "Export JSON",
-  "layout.highlightSettings.actions.import": "Import JSON",
+  "layout.highlightSettings.actions.export": "Export macro settings",
+  "layout.highlightSettings.actions.import": "Import macro settings",
   "layout.highlightSettings.macros.title": "Macro Connection",
   "layout.highlightSettings.macros.description":
     "Manage the macro context for the current analyzer bridge. Use presets first, then tune individual macros if needed.",
