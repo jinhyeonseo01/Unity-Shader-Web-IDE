@@ -749,7 +749,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 순서 | 작업 | 내용 |
 |---|---|---|
 | 1 | ~~계획 문서 압축~~ | 끝(2026-12-02, 1,431 → 816줄). 끝난 기록·계획 시점 진단·조사 메모를 기록 문서로 옮겼다 — `d6853676`, `f831d4c5`, `15d55f19`, `5a33d048`, `7328af5f`, `2acb358e`. §2.3(완료 조건·성능 예산)과 §3의 설계 규칙은 지금 코드가 따르므로 남겼다. 코드 주석이 가리키는 §3.12.6·§3.13.4도 남겼다 — 이 커밋 |
-| 2 | S5 (S2·S3·S4 끝) | §8 결정의 작은 반영(아래) |
+| 2 | ~~S2·S3·S4·S5~~ | 끝(2026-12-02) | §8 결정의 작은 반영(아래) |
 | 3 | V2 이름 정리와 Monaco 객체 타입 | 함께 한다(사용자 요청 2026-12-02, 아래) |
 | 4 | S6 브랜딩 | "Unity Shader Web IDE" |
 | 5 | S1 도움말 zh·ja | |
@@ -765,7 +765,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
   - 확인 결과: 코어 `defaultSelection`은 이 규칙이었지만 아무도 쓰지 않았고, 실제 분석(패스 unit)은 요청한 키워드만 정의했다. 그래서 `multi_compile _POINT _SPOT`, SpeedTree `GEOM_TYPE_*`, `multi_compile LOD_FADE_PERCENTAGE` 같은 패키지 그룹 약 25개가 Unity가 만들지 않는 "아무것도 켜지지 않은" 상태로 분석되었다
   - 고침: `preprocessUnityPass`가 요청 키워드가 없는 그룹의 첫 옵션을 정의한다(`effectiveKeywords`, `PragmaFacts.keywordGroups`). 패키지 색인과 워크스페이스가 같은 경로다. 키워드 패널은 `_`가 없는 그룹에서 "선택 안 함"을 없애고 첫 키워드를 "기본 변형"으로 켜진 상태로 보인다(단일 키워드 `multi_compile`은 끌 수 없다)
   - 검사: `test:core` 87개(새 테스트: 첫 옵션, `_` 우선, `shader_feature` 단일, `dynamic_branch` 제외, 요청 키워드가 그룹 기본을 대체), `check:oracle`·`check:environment-oracle` 수치 그대로(99.96%, 99.982%), `pnpm verify` 7개 통과
-- S5 hreflang·sitemap이 파일·심볼 페이지를 영어 하나로, IDE 주요 화면·문서만 언어별로 내는지 확인하고 맞춘다
+- [x] S5 hreflang·sitemap 확인 — 이 커밋. 이미 결정대로다: 파일·심볼 진입 페이지는 언어 대체 링크 없이 자기 주소를 x-default로 낸다(`IdeLayout.astro` `isSingleLocaleEntryRoute`, `SourceIndexLayout.astro`). IDE 주요 화면(code·edit·index·graph·docs)만 `IDE_LOCALE_ORDER`의 언어마다 hreflang을 낸다. `check:seo-indexability`가 페이지와 sitemap 양쪽에서 이를 검사한다(파일 페이지가 다른 언어를 광고하면 실패). 코드 변경 없음
 - S6 브랜딩 "Unity Shader Web IDE": `site-config.ts`, 설명, 제목 접미사, 구조화 데이터, OG 카드, 새 OG 이미지
 - S7 `tools/_lib/headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장). `pnpm verify`에는 넣지 않는다
 
