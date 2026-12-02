@@ -753,12 +753,13 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 3 | ~~V2 이름 정리와 Monaco 객체 타입~~ | 끝(2026-12-02, 아래) |
 | 4 | ~~S6 브랜딩~~ | 끝(2026-12-02, 아래) |
 | 5 | ~~S1 도움말 zh·ja~~ | 끝(2026-12-02, 아래) |
-| 6 | R9 지원 언어 10개와 i18n 검수 | 아래 |
-| 7 | S7 동작 확인 도구 | |
+| 6 | 정리: 구조·정크 코드·정크 파일·문서 싱크 | 사용자 요청(2026-12-02). 아래 "정리 단계" |
+| 7 | R9 지원 언어 10개와 i18n 검수 | 아래 |
+| 8 | S7 동작 확인 도구 | |
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
 
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
-- [x] S1 도움말 문서 zh·ja 판 — 이 커밋
+- [x] S1 도움말 문서 zh·ja 판 — `5c11703c`
   - `docs/content/zh/`, `ja/`에 10편씩(영어 원문 기준). 버튼·메뉴 이름은 그 언어의 화면 표기를 따른다. 화면이 아직 영어인 항목(뷰어 텍스트에 zh·ja 키가 없는 것: `Host .shader`, `Auto infer`, `Localize To Workspace`, `Create file`, 분석기 구역 이름 등)은 영어로 쓴다. R9에서 그 키를 번역하면 문서 표기도 함께 맞춘다
   - 스크린샷은 영어판 한 벌: `book/public/images/ide-help/<이름>.webp`(언어 폴더 없음). ko 사본 11장을 지우고 ko·en 문서가 같은 파일을 가리킨다. `pnpm shots:help`는 영어 화면만 찍는다
   - 언어 목록을 한 곳으로: `src/lib/locale-codes.mjs` `SUPPORTED_LOCALE_CODES`(빌드 도구·fixture 실행기도 읽도록 순수 JS. `locale-core.ts`가 타입 `LocaleCode`와 함께 다시 내보낸다). `ide-route-config.mjs`의 `IDE_LOCALE_ORDER`·`IDE_PAGE_ROUTES`(기본 언어는 접두어 없음, 나머지 `/<code>/`)와 도움말 `VIEWER_HELP_LOCALES`가 이것을 이어받고, `IdeLocale`·`ViewerLocale`·`ViewerHelpLocale`·`ReferenceGraphLocale`은 모두 `LocaleCode`다. 번역이 없는 문서는 영어로 보이는 규칙은 `help-docs.ts` 한 곳(`VIEWER_HELP_SOURCE_LOCALE`)
@@ -770,16 +771,22 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
   - 고침: `preprocessUnityPass`가 요청 키워드가 없는 그룹의 첫 옵션을 정의한다(`effectiveKeywords`, `PragmaFacts.keywordGroups`). 패키지 색인과 워크스페이스가 같은 경로다. 키워드 패널은 `_`가 없는 그룹에서 "선택 안 함"을 없애고 첫 키워드를 "기본 변형"으로 켜진 상태로 보인다(단일 키워드 `multi_compile`은 끌 수 없다)
   - 검사: `test:core` 87개(새 테스트: 첫 옵션, `_` 우선, `shader_feature` 단일, `dynamic_branch` 제외, 요청 키워드가 그룹 기본을 대체), `check:oracle`·`check:environment-oracle` 수치 그대로(99.96%, 99.982%), `pnpm verify` 7개 통과
 - [x] S5 hreflang·sitemap 확인 — `b2e6780c`. 이미 결정대로다: 파일·심볼 진입 페이지는 언어 대체 링크 없이 자기 주소를 x-default로 낸다(`IdeLayout.astro` `isSingleLocaleEntryRoute`, `SourceIndexLayout.astro`). IDE 주요 화면(code·edit·index·graph·docs)만 `IDE_LOCALE_ORDER`의 언어마다 hreflang을 낸다. `check:seo-indexability`가 페이지와 sitemap 양쪽에서 이를 검사한다(파일 페이지가 다른 언어를 광고하면 실패). 코드 변경 없음
-- [x] S6 브랜딩 "Unity Shader Web IDE" — 이 커밋
+- [x] S6 브랜딩 "Unity Shader Web IDE" — `d9ca8cc9`
   - 이름은 `site-config.ts` `SITE_NAME` 한 곳에 둔다. 고유 이름이라 언어마다 같다(옛 책 이름 `SITE_NAME_BY_LOCALE`·`getSiteName`과 "Unity Web Shader IDE" 표기를 모두 이것으로 바꿨다: IDE·목록·파일·폴더·심볼·404 페이지, 빵부스러기, 구조화 데이터, `og:site_name`, 임베드 iframe 제목)
   - IDE 페이지 제목은 영어로 통일하고 홈은 이름을 앞에(`Unity Shader Web IDE — Unity 6 URP Shader Source & IntelliSense`), 나머지는 뒤에 둔다(`HLSL Symbol Index | Unity Shader Web IDE`). 설명(ko·en·zh·ja)은 지금 기능 기준으로 새로 썼다("schema 4.0", "브리지 설정" 같은 옛 표현 제거). 상단 메뉴 설명의 같은 옛 표현도 고쳤다
   - 새 OG 카드 `book/public/images/og-card.jpg`(1200×630): 실제 IDE 화면(호버가 열린 편집기)을 카드에 넣는다. `pnpm shots:og`(`tools/capture-og-card.mjs`)로 다시 만든다. Unity 로고는 쓰지 않고, 부 버전을 적지 않아 패키지 갱신으로 낡지 않는다. 옛 `ogImage.jpg/.webp`(1536×1024, 옛 이름) 삭제
   - 구조화 데이터의 게시자 로고 상수는 `SITE_PUBLISHER_LOGO`로 이름만 바꿨다
 - S7 `tools/_lib/headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장). `pnpm verify`에는 넣지 않는다
 
+정리 단계(사용자 요청 2026-12-02, S1 다음·R9 전). 항목마다 커밋 하나:
+- 저장 키 이름 바꾸기 — 사용자가 파괴적 변경을 허락했다(2026-12-02: 옛 데이터를 옮기지 않아도 된다). `shader-viewer-v2.*`·`shader-viewer-v2:` localStorage 키, IndexedDB `shader-viewer-v2.virtual-workspace:urp-17.5.0`·`shader-viewer-v2-preprocess-cache`를 `shader-ide.*` 이름으로, 버전 이름공간 `urp-17.5.0`(`VIEWER_STORAGE_VERSION_DIR`)도 없앤다. 옛 키·DB는 처음 열 때 지워서(옮기지 않음) 브라우저에 찌꺼기를 남기지 않는다. 기존 사용자는 저장된 워크스페이스·탭·설정을 한 번 잃는다
+- 정크 코드 후보(조사해서 쓰는 곳이 없으면 지운다): `build-profile.ts` `defaultSelection`·`singleToggleProfiles`(테스트만 씀), `projectIndexSource "v2"` 하이드레이션, `ViewerManifest`·`ViewerFilePayload`의 옛 필드(blockMap 등), 그래프 `layoutVersion "v2"`·`enableRepresentativeV2` 이름, `seo-route-policy`의 `/viewer-v2/` 옛 경로(리다이렉트용이면 둔다), i18n 텍스트의 쓰이지 않는 키(예: ko `layout.symbols.detail.loading`의 "청크 로딩")
+- 정크 파일·폴더 후보: `publicDir: "book/public"`(책 시절 이름. `public/`으로 옮길지), `PackageLoader/` 흔적, 쓰이지 않는 도구·fixture, `.tmp-*` 잔여물
+- 문서 싱크: 현행 문서(`docs/guides`, `docs/specs`, README)가 지금 코드와 맞는지 확인하고, 필요 없어진 문서(`docs/reviews` 등 끝난 검토, 옛 계획 문서)는 지운다. 기록 문서는 남긴다
+
 V2 이름 정리와 Monaco 객체 타입:
 - [x] 이름 정리 — `99b44a41`. `ViewerV2*` 타입·함수 → `Viewer*`, CSS 클래스 `.shader-viewer-v2-*` → `.shader-ide-*`, `src/styles/shader-viewer-v2.css` → `shader-ide.css`, CSS 변수 `--svv2-*` → `--ide-*`, data 속성 `data-svv2-*`·`data-shader-viewer-v2-root` → `data-ide-*`·`data-shader-ide-root`, 루트 수식 클래스 `--v2` → `--ide`, 로그 접두사·Monaco owner `shader-viewer-v2` → `shader-ide`, 테마 `shader-v2-dark` → `shader-ide-dark`, 모델 URI `inmemory://shader-ide/`, 디버그 전역 `__SHADER_IDE_RUNTIME_TRACE__`와 `?ideTrace=1`, 빠른 시작 탭 id `__quick_start__`, 새 헤더 템플릿의 include guard 접두사 `SVV2_` 제거. 쓰이지 않던 옛 v2 데이터 모델 타입 17개를 `types.ts`에서 지웠다(373 → 192줄). 저장 키(`shader-viewer-v2.*`, `shader-viewer-v2:`)와 IndexedDB 이름은 사용자 데이터라 그대로다. 확인: `tsc`, `pnpm verify` 7개, 브라우저(Lit.shader·StencilDeferred.shader: 옛 이름 요소 0, CSS 변수 적용, 분석기 패널)
-- [x] 편집기·모델 `any`를 monaco-editor 0.58 타입으로 — 이 커밋. `runtime-state-types.ts`에 `MonacoEditor`·`MonacoModel`·`MonacoPosition`·`MonacoUri`를 두고 `state.editor`, `modelState.byFileId`, `model-registry.ts`, `model-lifecycle-controller.ts`, `strict-navigation-controller.ts`, `workspace-runtime-controller.ts`에 썼다. 언어 provider 콜백은 `monaco.languages.register*`의 문맥 타입을 그대로 받는다(주석 제거). 남은 캐스트는 Monaco 비공개 API 두 곳(`_commandService`, `setHiddenAreas`)뿐이고, 둘 다 좁은 타입과 주석이 있다. `routing-help-docs.ts` JSON은 `unknown`으로 받아 좁혀 읽고, `document.fonts`·`MediaQueryList.addListener`는 캐스트 없이 쓴다. `bootstrap/` 아래 `any` 0곳. 확인: `tsc`, `pnpm verify` 7개, 브라우저(Lit.shader 열기·의미 토큰, 콘솔 오류 없음)
+- [x] 편집기·모델 `any`를 monaco-editor 0.58 타입으로 — `dc6e875d`. `runtime-state-types.ts`에 `MonacoEditor`·`MonacoModel`·`MonacoPosition`·`MonacoUri`를 두고 `state.editor`, `modelState.byFileId`, `model-registry.ts`, `model-lifecycle-controller.ts`, `strict-navigation-controller.ts`, `workspace-runtime-controller.ts`에 썼다. 언어 provider 콜백은 `monaco.languages.register*`의 문맥 타입을 그대로 받는다(주석 제거). 남은 캐스트는 Monaco 비공개 API 두 곳(`_commandService`, `setHiddenAreas`)뿐이고, 둘 다 좁은 타입과 주석이 있다. `routing-help-docs.ts` JSON은 `unknown`으로 받아 좁혀 읽고, `document.fonts`·`MediaQueryList.addListener`는 캐스트 없이 쓴다. `bootstrap/` 아래 `any` 0곳. 확인: `tsc`, `pnpm verify` 7개, 브라우저(Lit.shader 열기·의미 토큰, 콘솔 오류 없음)
 
 #### R9. 지원 언어 10개로 확장과 i18n 검수 (사용자 요청, 2026-11-27)
 - **구조 원칙(사용자 요청 2026-12-02)**: R9와 그 전의 i18n 작업(S1 등)은 나중에 10개 언어 모두를 동등하게(UI와 문서 모두) 지원하도록 넓힐 수 있는 구조로 한다. 언어 목록은 한 곳에서 정하고, 언어별 콘텐츠가 없으면 영어로 돌아가는 규칙을 코드 한 곳에 두며, 언어 추가가 "목록에 코드 넣기 + 번역 파일 추가"로 끝나야 한다. ko·en을 특별 취급하는 분기를 새로 만들지 않는다
