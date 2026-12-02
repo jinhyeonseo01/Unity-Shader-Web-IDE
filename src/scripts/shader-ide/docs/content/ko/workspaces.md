@@ -3,7 +3,7 @@ title: Workspaces
 summary: 브라우저 안의 가상 Assets 폴더에서 셰이더를 직접 만들고 고치기
 section: workspace
 order: 10
-updated: 2026-12-01
+updated: 2026-12-03
 aliases: [workspace-files]
 ---
 
@@ -26,9 +26,10 @@ aliases: [workspace-files]
 
 | 템플릿 | 시작 내용 |
 |---|---|
-| `.shader` (URP forward starter) | UniversalForwardOnly·ShadowCaster·DepthOnly·DepthNormalsOnly·Meta Pass를 갖춘 Unity 6 URP 셰이더 |
+| `.shader` (URP Unlit) | `.shader`의 기본값. URP Unlit.shader 구조를 따른 언릿 셰이더(텍스처, 색, 알파 클립, 포그, DepthOnly·DepthNormalsOnly Pass) |
+| `.shader` (URP Simple Lit, Blinn-Phong) | 그림자·추가 라이트·프로브 GI를 받는 조명 셰이더와 ShadowCaster·DepthOnly·DepthNormalsOnly·Meta Pass |
 | `.shader` (uGUI Image / Canvas UI) | Mask 스텐실, `UNITY_UI_CLIP_RECT`, `UNITY_UI_ALPHACLIP`을 처리하는 UI 셰이더 |
-| `.shader` (URP Fullscreen Blit / PostFX) | `_BlitTexture`와 풀스크린 삼각형을 쓰는 풀스크린 효과 |
+| `.shader` (URP Fullscreen Blit / PostFX) | Core `Blit.hlsl`(`Vert`, `_BlitTexture`)을 쓰는 풀스크린 효과 |
 | `.shader` (URP Particles Unlit) | 패키지 ParticlesUnlit 구조를 따른 파티클 셰이더 |
 | `.urtshader` (Unified RT wrapper) | Unified Ray Tracing 진입점과 옆 `.hlsl` include |
 | `.hlsl` (URP helper include) | `Core.hlsl`·`Lighting.hlsl`을 쓰는 주광 도우미 |

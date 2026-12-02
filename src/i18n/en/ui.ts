@@ -409,9 +409,10 @@ export const VIEWER_TEXT = {
   "workspace.template.hlsli-shared-include.label": ".hlsli (shared include)",
   "workspace.template.hlsli-shared-include.description":
     "Reusable include-guarded helper skeleton for shared structs and small lighting utilities.",
-  "workspace.template.shader-urp-forward.label": ".shader (URP forward starter)",
-  "workspace.template.shader-urp-forward.description":
-    "Unity 6 / URP 17 forward-only shader starter with common built-in passes.",
+  "workspace.template.shader-urp-unlit.label": ".shader (URP Unlit)",
+  "workspace.template.shader-urp-unlit.description": "Unity 6 / URP 17 unlit starter shaped like URP Unlit.shader: texture, color, alpha clip, fog and depth passes.",
+  "workspace.template.shader-urp-simplelit.label": ".shader (URP Simple Lit, Blinn-Phong)",
+  "workspace.template.shader-urp-simplelit.description": "Unity 6 / URP 17 forward-only Blinn-Phong starter with shadows, additional lights, probe GI and the common built-in passes.",
   "workspace.template.shader-urp-ugui-image.label": ".shader (uGUI Image / Canvas UI)",
   "workspace.template.shader-urp-ugui-image.description":
     "Unity 6 CanvasRenderer-oriented UI shader starter with stencil, RectMask2D clip-rect, and UI alpha-clip handling.",

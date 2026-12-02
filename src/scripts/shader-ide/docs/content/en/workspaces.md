@@ -3,7 +3,7 @@ title: Workspaces
 summary: Write and change shaders in a virtual Assets folder inside the browser
 section: workspace
 order: 10
-updated: 2026-12-01
+updated: 2026-12-03
 aliases: [workspace-files]
 ---
 
@@ -26,9 +26,10 @@ Switch workspaces with the list above the Files panel. The `⋮` menu next to it
 
 | Template | Starts with |
 |---|---|
-| `.shader` (URP forward starter) | A Unity 6 URP shader with UniversalForwardOnly, ShadowCaster, DepthOnly, DepthNormalsOnly and Meta passes |
+| `.shader` (URP Unlit) | The default for `.shader`. An unlit shader shaped like URP Unlit.shader: texture, color, alpha clip, fog, and DepthOnly and DepthNormalsOnly passes |
+| `.shader` (URP Simple Lit, Blinn-Phong) | A lit shader with shadows, additional lights and probe GI, plus ShadowCaster, DepthOnly, DepthNormalsOnly and Meta passes |
 | `.shader` (uGUI Image / Canvas UI) | A UI shader that handles the Mask stencil, `UNITY_UI_CLIP_RECT` and `UNITY_UI_ALPHACLIP` |
-| `.shader` (URP Fullscreen Blit / PostFX) | A fullscreen effect with `_BlitTexture` and a fullscreen triangle |
+| `.shader` (URP Fullscreen Blit / PostFX) | A fullscreen effect on Core `Blit.hlsl` (`Vert`, `_BlitTexture`) |
 | `.shader` (URP Particles Unlit) | A particle shader following the package's ParticlesUnlit |
 | `.urtshader` (Unified RT wrapper) | A Unified Ray Tracing entry point and an `.hlsl` include next to it |
 | `.hlsl` (URP helper include) | A main light helper using `Core.hlsl` and `Lighting.hlsl` |

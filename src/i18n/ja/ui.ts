@@ -179,9 +179,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.hlsli-shared-include.label": ".hlsli（共有 include）",
   "workspace.template.hlsli-shared-include.description":
     "共有 struct や小さなライティングユーティリティ向けの include guard テンプレートです。",
-  "workspace.template.shader-urp-forward.label": ".shader（URP forward starter）",
-  "workspace.template.shader-urp-forward.description":
-    "Unity 6 / URP 17 の forward-only 基本 Pass を含むシェーダースターターテンプレートです。",
+  "workspace.template.shader-urp-unlit.label": ".shader（URP Unlit）",
+  "workspace.template.shader-urp-unlit.description": "URP Unlit.shader の構成に沿った Unity 6 / URP 17 のアンリットスターターです（テクスチャ、カラー、アルファクリップ、フォグ、深度 Pass）。",
+  "workspace.template.shader-urp-simplelit.label": ".shader（URP Simple Lit・Blinn-Phong）",
+  "workspace.template.shader-urp-simplelit.description": "影、追加ライト、プローブ GI と基本 Pass を備えた Unity 6 / URP 17 の forward-only Blinn-Phong スターターです。",
   "workspace.template.shader-urp-ugui-image.label": ".shader（uGUI Image / Canvas UI）",
   "workspace.template.shader-urp-ugui-image.description":
     "Unity 6 の CanvasRenderer 向け UI シェーダースターターです。stencil、RectMask2D clip rect、UI alpha clip を含みます。",

@@ -4,7 +4,8 @@ export type WorkspaceFileTemplateId =
   | "hlsl-urp-include"
   | "hlsl-shadergraph-custom-function"
   | "hlsli-shared-include"
-  | "shader-urp-forward"
+  | "shader-urp-unlit"
+  | "shader-urp-simplelit"
   | "shader-urp-ugui-image"
   | "shader-urp-fullscreen-blit"
   | "shader-urp-particles-unlit"
@@ -21,29 +22,14 @@ export type WorkspaceFileTemplateDefinition = {
 
 const WORKSPACE_FILE_TEMPLATE_DEFINITIONS: readonly WorkspaceFileTemplateDefinition[] = [
   {
-    id: "hlsl-urp-include",
-    extension: "hlsl",
-    defaultFileName: "LightingHelpers.hlsl",
-  },
-  {
-    id: "hlsl-shadergraph-custom-function",
-    extension: "hlsl",
-    defaultFileName: "ShaderGraphCustomFunction.hlsl",
-  },
-  {
-    id: "hlsli-shared-include",
-    extension: "hlsli",
-    defaultFileName: "SharedLighting.hlsli",
-  },
-  {
-    id: "shader-urp-forward",
+    id: "shader-urp-unlit",
     extension: "shader",
-    defaultFileName: "NewSurface.shader",
+    defaultFileName: "NewUnlit.shader",
   },
   {
-    id: "shader-urp-ugui-image",
+    id: "shader-urp-simplelit",
     extension: "shader",
-    defaultFileName: "CanvasImage.shader",
+    defaultFileName: "NewSimpleLit.shader",
   },
   {
     id: "shader-urp-fullscreen-blit",
@@ -51,9 +37,29 @@ const WORKSPACE_FILE_TEMPLATE_DEFINITIONS: readonly WorkspaceFileTemplateDefinit
     defaultFileName: "FullscreenBlit.shader",
   },
   {
+    id: "shader-urp-ugui-image",
+    extension: "shader",
+    defaultFileName: "CanvasImage.shader",
+  },
+  {
     id: "shader-urp-particles-unlit",
     extension: "shader",
     defaultFileName: "ParticlesUnlit.shader",
+  },
+  {
+    id: "hlsl-shadergraph-custom-function",
+    extension: "hlsl",
+    defaultFileName: "ShaderGraphCustomFunction.hlsl",
+  },
+  {
+    id: "hlsl-urp-include",
+    extension: "hlsl",
+    defaultFileName: "LightingHelpers.hlsl",
+  },
+  {
+    id: "compute-rwtexture-kernel",
+    extension: "compute",
+    defaultFileName: "NewComputeKernel.compute",
   },
   {
     id: "urtshader-unified-rt",
@@ -61,9 +67,9 @@ const WORKSPACE_FILE_TEMPLATE_DEFINITIONS: readonly WorkspaceFileTemplateDefinit
     defaultFileName: "NewRayTracingShader.urtshader",
   },
   {
-    id: "compute-rwtexture-kernel",
-    extension: "compute",
-    defaultFileName: "NewComputeKernel.compute",
+    id: "hlsli-shared-include",
+    extension: "hlsli",
+    defaultFileName: "SharedLighting.hlsli",
   },
   {
     id: "cginc-legacy-include",
@@ -78,7 +84,7 @@ const WORKSPACE_FILE_TEMPLATE_DEFINITIONS: readonly WorkspaceFileTemplateDefinit
 ] as const;
 
 const DEFAULT_TEMPLATE_BY_EXTENSION = new Map<string, WorkspaceFileTemplateId>([
-  ["shader", "shader-urp-forward"],
+  ["shader", "shader-urp-unlit"],
   ["urtshader", "urtshader-unified-rt"],
   ["hlsl", "hlsl-urp-include"],
   ["hlsli", "hlsli-shared-include"],
@@ -132,11 +138,142 @@ function toShaderPathName(fileName: string, prefix: string): string {
   return `${prefix}/${stem}`;
 }
 
-// Unity 6 / URP 17 forward-only baseline:
+// Unity 6 / URP 17 unlit baseline, shaped like URP Unlit.shader:
+// - one color pass with texture, tint, alpha clip and fog written out in this file
+// - DepthOnly / DepthNormalsOnly reuse the package passes so depth prepass, SSAO and decals see the object
+function buildUnlitShaderTemplate(fileName: string): string {
+  const shaderName = toShaderPathName(fileName, "Custom");
+  return `Shader "${shaderName}"
+{
+${INDENT}Properties
+${INDENT}{
+${INDENT}${INDENT}[MainTexture] _BaseMap("Base Map", 2D) = "white" {}
+${INDENT}${INDENT}[MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+${INDENT}${INDENT}[Toggle(_ALPHATEST_ON)] _AlphaClip("Alpha Clip", Float) = 0
+${INDENT}${INDENT}_Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
+${INDENT}}
+
+${INDENT}SubShader
+${INDENT}{
+${INDENT}${INDENT}Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Unlit" }
+
+${INDENT}${INDENT}HLSLINCLUDE
+${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+
+${INDENT}${INDENT}// Every material property except textures goes in UnityPerMaterial (SRP Batcher).
+${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}float4 _BaseMap_ST;
+${INDENT}${INDENT}${INDENT}half4 _BaseColor;
+${INDENT}${INDENT}${INDENT}half _Cutoff;
+${INDENT}${INDENT}CBUFFER_END
+${INDENT}${INDENT}ENDHLSL
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "Unlit"
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex UnlitVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment UnlitFragment
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ALPHATEST_ON
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}float3 positionWS : TEXCOORD1;
+${INDENT}${INDENT}${INDENT}${INDENT}half fogFactor : TEXCOORD2;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_OUTPUT_STEREO
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings UnlitVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output = (Varyings)0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_TRANSFER_INSTANCE_ID(input, output);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+${INDENT}${INDENT}${INDENT}${INDENT}VertexPositionInputs positionInputs = GetVertexPositionInputs(input.positionOS.xyz);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = positionInputs.positionCS;
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionWS = positionInputs.positionWS;
+${INDENT}${INDENT}${INDENT}${INDENT}output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+${INDENT}${INDENT}${INDENT}${INDENT}output.fogFactor = ComputeFogFactor(positionInputs.positionCS.z);
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 UnlitFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+${INDENT}${INDENT}${INDENT}${INDENT}half4 texColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
+${INDENT}${INDENT}${INDENT}${INDENT}half3 color = texColor.rgb * _BaseColor.rgb;
+${INDENT}${INDENT}${INDENT}${INDENT}half alpha = AlphaDiscard(texColor.a * _BaseColor.a, _Cutoff);
+${INDENT}${INDENT}${INDENT}${INDENT}color = MixFog(color, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactor));
+${INDENT}${INDENT}${INDENT}${INDENT}return half4(color, alpha);
+${INDENT}${INDENT}${INDENT}}
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "DepthOnly"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "DepthOnly" }
+${INDENT}${INDENT}${INDENT}ZWrite On
+${INDENT}${INDENT}${INDENT}ColorMask R
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex DepthOnlyVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment DepthOnlyFragment
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ALPHATEST_ON
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Pass
+${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}Name "DepthNormalsOnly"
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "DepthNormalsOnly" }
+${INDENT}${INDENT}${INDENT}ZWrite On
+
+${INDENT}${INDENT}${INDENT}HLSLPROGRAM
+${INDENT}${INDENT}${INDENT}#pragma target 2.0
+${INDENT}${INDENT}${INDENT}#pragma vertex DepthNormalsVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment DepthNormalsFragment
+${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ALPHATEST_ON
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/Shaders/UnlitDepthNormalsPass.hlsl"
+${INDENT}${INDENT}${INDENT}ENDHLSL
+${INDENT}${INDENT}}
+${INDENT}${INDENT}// Next steps:
+${INDENT}${INDENT}// - Transparent: Tags "RenderType" = "Transparent" "Queue" = "Transparent", Blend SrcAlpha OneMinusSrcAlpha, ZWrite Off, drop DepthOnly / DepthNormalsOnly.
+${INDENT}${INDENT}// - Lighting: start from the "Simple Lit" template instead (shadows, additional lights, GI).
+${INDENT}${INDENT}// - LOD_FADE_CROSSFADE, DOTS.hlsl (GPU Resident Drawer) and a UniversalGBuffer pass: copy the pragmas and pass from URP Unlit.shader.
+${INDENT}}
+
+${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
+}
+`;
+}
+
+// Unity 6 / URP 17 Simple Lit (Blinn-Phong) forward-only baseline:
 // - `UniversalForwardOnly` + `DepthNormalsOnly` so the starter works in both Forward and Deferred renderers
 // - `_CLUSTER_LIGHT_LOOP` instead of the older `_FORWARD_PLUS` keyword
 // - built-in Shadow/Depth/DepthNormals/Meta helper passes so alpha clipping and pass parity stay aligned
-function buildShaderTemplate(fileName: string): string {
+function buildSimpleLitShaderTemplate(fileName: string): string {
   const shaderName = toShaderPathName(fileName, "Custom");
   return `Shader "${shaderName}"
 {
@@ -1001,8 +1138,10 @@ function resolveWorkspaceFileTemplateDefinition(
 export function buildWorkspaceFileTemplate(fileName: string, templateId?: WorkspaceFileTemplateId): string {
   const template = resolveWorkspaceFileTemplateDefinition(fileName, templateId);
   switch (template?.id) {
-    case "shader-urp-forward":
-      return buildShaderTemplate(fileName);
+    case "shader-urp-unlit":
+      return buildUnlitShaderTemplate(fileName);
+    case "shader-urp-simplelit":
+      return buildSimpleLitShaderTemplate(fileName);
     case "shader-urp-ugui-image":
       return buildUguiImageShaderTemplate(fileName);
     case "shader-urp-fullscreen-blit":

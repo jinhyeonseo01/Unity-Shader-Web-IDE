@@ -410,9 +410,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.hlsli-shared-include.label": ".hlsli (общий include)",
   "workspace.template.hlsli-shared-include.description":
     "Заготовка с include guard для общих структур и небольших функций освещения.",
-  "workspace.template.shader-urp-forward.label": ".shader (URP forward starter)",
-  "workspace.template.shader-urp-forward.description":
-    "Начальный forward-only шейдер для Unity 6 / URP 17 с обычными встроенными проходами.",
+  "workspace.template.shader-urp-unlit.label": ".shader (URP Unlit)",
+  "workspace.template.shader-urp-unlit.description": "Начальный неосвещённый шейдер Unity 6 / URP 17 по образцу URP Unlit.shader: текстура, цвет, альфа-отсечение, туман, проходы глубины.",
+  "workspace.template.shader-urp-simplelit.label": ".shader (URP Simple Lit, Blinn-Phong)",
+  "workspace.template.shader-urp-simplelit.description": "Начальный forward-only шейдер Blinn-Phong для Unity 6 / URP 17 с тенями, дополнительными источниками света, GI от проб и обычными встроенными проходами.",
   "workspace.template.shader-urp-ugui-image.label": ".shader (uGUI Image / Canvas UI)",
   "workspace.template.shader-urp-ugui-image.description":
     "Начальный UI-шейдер для CanvasRenderer в Unity 6 со stencil, clip rect RectMask2D и UI alpha clip.",

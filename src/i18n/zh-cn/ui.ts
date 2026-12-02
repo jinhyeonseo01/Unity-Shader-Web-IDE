@@ -177,9 +177,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.hlsli-shared-include.label": ".hlsli（共享 include）",
   "workspace.template.hlsli-shared-include.description":
     "适合放共享 struct 与小型光照工具函数的 include guard 模板。",
-  "workspace.template.shader-urp-forward.label": ".shader（URP forward starter）",
-  "workspace.template.shader-urp-forward.description":
-    "包含 Unity 6 / URP 17 forward-only 基础 Pass 的着色器起始模板。",
+  "workspace.template.shader-urp-unlit.label": ".shader（URP Unlit）",
+  "workspace.template.shader-urp-unlit.description": "按 URP Unlit.shader 结构编写的 Unity 6 / URP 17 无光照起始模板（纹理、颜色、Alpha 裁剪、雾效、深度 Pass）。",
+  "workspace.template.shader-urp-simplelit.label": ".shader（URP Simple Lit，Blinn-Phong）",
+  "workspace.template.shader-urp-simplelit.description": "带阴影、附加光源、探针 GI 与常用基础 Pass 的 Unity 6 / URP 17 forward-only Blinn-Phong 起始模板。",
   "workspace.template.shader-urp-ugui-image.label": ".shader（uGUI Image / Canvas UI）",
   "workspace.template.shader-urp-ugui-image.description":
     "面向 Unity 6 CanvasRenderer 的 UI 着色器起始模板，包含 stencil、RectMask2D clip rect 与 UI alpha clip 处理。",

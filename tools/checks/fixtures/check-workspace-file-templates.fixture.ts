@@ -46,19 +46,20 @@ async function main() {
   const workspaceTemplates = listWorkspaceFileTemplates();
   assert(
     JSON.stringify(workspaceTemplates.map((template) => template.id)) === JSON.stringify([
-      "hlsl-urp-include",
-      "hlsl-shadergraph-custom-function",
-      "hlsli-shared-include",
-      "shader-urp-forward",
-      "shader-urp-ugui-image",
+      "shader-urp-unlit",
+      "shader-urp-simplelit",
       "shader-urp-fullscreen-blit",
+      "shader-urp-ugui-image",
       "shader-urp-particles-unlit",
-      "urtshader-unified-rt",
+      "hlsl-shadergraph-custom-function",
+      "hlsl-urp-include",
       "compute-rwtexture-kernel",
+      "urtshader-unified-rt",
+      "hlsli-shared-include",
       "cginc-legacy-include",
       "txt-empty",
     ]),
-    "workspace create-file picker should expose the reviewed starter template set, including dedicated UI/fullscreen/particles shader starters",
+    "workspace create-file picker should list the reviewed starters, Unlit first as the plain .shader default",
   );
 
   const first = expectOk(
@@ -88,7 +89,21 @@ async function main() {
   assert(shaderPeer.file.path === "Assets/Starter.shader", "same stem with a different extension should stay distinct");
   assert(urtWrapper.file.language === "hlsl", "urtshader wrappers should use the HLSL workspace language");
 
-  const shaderTemplate = buildWorkspaceFileTemplate("Starter.shader");
+  const unlitTemplate = buildWorkspaceFileTemplate("Starter.shader");
+  assertIncludesAll(
+    unlitTemplate,
+    [
+      'Name "Unlit"',
+      "CBUFFER_START(UnityPerMaterial)",
+      "AlphaDiscard(texColor.a * _BaseColor.a, _Cutoff)",
+      "MixFog(color, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactor))",
+      '"LightMode" = "DepthOnly"',
+      '"LightMode" = "DepthNormalsOnly"',
+      "UnlitDepthNormalsPass.hlsl",
+    ],
+    "plain .shader files should start from the URP Unlit-shaped template",
+  );
+  const shaderTemplate = buildWorkspaceFileTemplate("Starter.shader", "shader-urp-simplelit");
   assertIncludesAll(
     shaderTemplate,
     [

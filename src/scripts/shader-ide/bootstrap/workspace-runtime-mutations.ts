@@ -113,7 +113,7 @@ export function createWorkspaceRuntimeMutationsController(
   }
 
   async function promptWorkspaceFileWithTemplate(
-    defaultTemplateId: WorkspaceFileTemplateId = "hlsl-urp-include",
+    defaultTemplateId: WorkspaceFileTemplateId = "shader-urp-unlit",
   ): Promise<{ fileName: string; templateId: WorkspaceFileTemplateId } | null> {
     const selection = await promptWorkspaceFileNameWithTemplateCore({
       defaultTemplateId,

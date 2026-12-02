@@ -3,7 +3,7 @@ title: 工作区
 summary: 在浏览器中的虚拟 Assets 文件夹里编写和修改着色器
 section: workspace
 order: 10
-updated: 2026-12-02
+updated: 2026-12-03
 aliases: [workspace-files]
 ---
 
@@ -26,9 +26,10 @@ aliases: [workspace-files]
 
 | 模板 | 起始内容 |
 |---|---|
-| `.shader`（URP forward starter） | 带有 UniversalForwardOnly、ShadowCaster、DepthOnly、DepthNormalsOnly 和 Meta Pass 的 Unity 6 URP 着色器 |
+| `.shader`（URP Unlit） | `.shader` 的默认模板。按 URP Unlit.shader 结构编写的无光照着色器（纹理、颜色、Alpha 裁剪、雾效、DepthOnly 与 DepthNormalsOnly Pass） |
+| `.shader`（URP Simple Lit，Blinn-Phong） | 接收阴影、附加光源和探针 GI 的光照着色器，带 ShadowCaster、DepthOnly、DepthNormalsOnly 和 Meta Pass |
 | `.shader`（uGUI Image / Canvas UI） | 处理 Mask 模板、`UNITY_UI_CLIP_RECT` 和 `UNITY_UI_ALPHACLIP` 的 UI 着色器 |
-| `.shader`（URP Fullscreen Blit / PostFX） | 使用 `_BlitTexture` 和全屏三角形的全屏效果 |
+| `.shader`（URP Fullscreen Blit / PostFX） | 使用 Core `Blit.hlsl`（`Vert`、`_BlitTexture`）的全屏效果 |
 | `.shader`（URP Particles Unlit） | 参照包中 ParticlesUnlit 的粒子着色器 |
 | `.urtshader`（Unified RT wrapper） | Unified Ray Tracing 入口，以及旁边的一个 `.hlsl` include |
 | `.hlsl`（URP helper include） | 使用 `Core.hlsl` 和 `Lighting.hlsl` 的主光源辅助函数 |

@@ -3,7 +3,7 @@ title: ワークスペース
 summary: ブラウザ内の仮想 Assets フォルダーでシェーダーを書いて変更する
 section: workspace
 order: 10
-updated: 2026-12-02
+updated: 2026-12-03
 aliases: [workspace-files]
 ---
 
@@ -26,9 +26,10 @@ Files パネルの上の一覧でワークスペースを切り替えます。�
 
 | テンプレート | 最初の内容 |
 |---|---|
-| `.shader`（URP forward starter） | UniversalForwardOnly、ShadowCaster、DepthOnly、DepthNormalsOnly、Meta の Pass を持つ Unity 6 URP シェーダー |
+| `.shader`（URP Unlit） | `.shader` の既定値。URP Unlit.shader の構成に沿ったアンリットシェーダー（テクスチャ、カラー、アルファクリップ、フォグ、DepthOnly と DepthNormalsOnly の Pass） |
+| `.shader`（URP Simple Lit・Blinn-Phong） | 影、追加ライト、プローブ GI を受けるライティングシェーダーと、ShadowCaster、DepthOnly、DepthNormalsOnly、Meta の Pass |
 | `.shader`（uGUI Image / Canvas UI） | Mask のステンシル、`UNITY_UI_CLIP_RECT`、`UNITY_UI_ALPHACLIP` を扱う UI シェーダー |
-| `.shader`（URP Fullscreen Blit / PostFX） | `_BlitTexture` とフルスクリーン三角形を使うフルスクリーンエフェクト |
+| `.shader`（URP Fullscreen Blit / PostFX） | Core の `Blit.hlsl`（`Vert`、`_BlitTexture`）を使うフルスクリーンエフェクト |
 | `.shader`（URP Particles Unlit） | パッケージの ParticlesUnlit にならったパーティクルシェーダー |
 | `.urtshader`（Unified RT wrapper） | Unified Ray Tracing のエントリーポイントと、その横の `.hlsl` include |
 | `.hlsl`（URP helper include） | `Core.hlsl` と `Lighting.hlsl` を使うメインライトのヘルパー |

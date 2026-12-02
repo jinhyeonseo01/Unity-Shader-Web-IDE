@@ -404,9 +404,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.hlsli-shared-include.label": ".hlsli (공유 include)",
   "workspace.template.hlsli-shared-include.description":
     "공용 struct와 작은 조명 유틸리티를 넣기 좋은 include guard 기반 공유 템플릿입니다.",
-  "workspace.template.shader-urp-forward.label": ".shader (URP forward starter)",
-  "workspace.template.shader-urp-forward.description":
-    "Unity 6 / URP 17 forward-only 기본 패스가 포함된 셰이더 시작 템플릿입니다.",
+  "workspace.template.shader-urp-unlit.label": ".shader (URP Unlit)",
+  "workspace.template.shader-urp-unlit.description": "URP Unlit.shader 구조를 따른 Unity 6 / URP 17 언릿 시작 템플릿입니다(텍스처, 색, 알파 클립, 포그, 깊이 패스).",
+  "workspace.template.shader-urp-simplelit.label": ".shader (URP Simple Lit, Blinn-Phong)",
+  "workspace.template.shader-urp-simplelit.description": "그림자, 추가 라이트, 프로브 GI와 기본 패스를 갖춘 Unity 6 / URP 17 forward-only Blinn-Phong 시작 템플릿입니다.",
   "workspace.template.shader-urp-ugui-image.label": ".shader (uGUI Image / Canvas UI)",
   "workspace.template.shader-urp-ugui-image.description":
     "Unity 6 CanvasRenderer 기준의 UI 셰이더 시작 템플릿입니다. 스텐실, RectMask2D clip rect, UI alpha clip 처리를 포함합니다.",
