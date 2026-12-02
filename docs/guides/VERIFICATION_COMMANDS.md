@@ -44,7 +44,8 @@ updated: 2026-12-02
 
 | 명령 | 시간 | 무엇을 잡나 |
 |---|---|---|
-| `pnpm check:runtime` | 5초 | 뷰어 런타임 검사 6개: 모델 수명, 최근 기록, 워크스페이스 템플릿, 워크스페이스 저장(여러 탭 포함), Monaco 기능 포함 여부, 쓰지 않는 의존성 |
+| `pnpm check:runtime` | 6초 | 뷰어 런타임 검사 7개: 모델 수명, 최근 기록, 워크스페이스 템플릿, 워크스페이스 저장(여러 탭 포함), Monaco 기능 포함 여부, 쓰지 않는 의존성, 번역(`check:i18n`) |
+| `pnpm check:i18n` | 1초 | 번역 검사: 레지스트리와 언어 폴더(`src/i18n/<code>/`, 도움말 `content/<code>/`)가 맞는지, 영어에 없는 키·문서, 빈 값, `{자리표시자}` 불일치, 도움말의 section·order·이미지. 빠진 항목(영어로 보이는 것)은 실패가 아니라 언어별 개수로 알린다 |
 | `pnpm check:perf-core` | 3초 | 분석 코어 성능 표본(첫 분석, 편집 후 재분석, 정의·hover 조회) |
 | `pnpm check:oracle` | 2초 | 활성·비활성 줄 판단을 Unity 전처리 정답 데이터와 대조한다 |
 | `pnpm check:unity-defines` | 1초 | 분석 코어가 넣는 Unity 주입 define을 Unity 실측(`tools/checks/oracle/unity-defines.json`)과 대조한다 |
@@ -118,6 +119,7 @@ pnpm verify
 | 색인이 낡은 것 같다 | `node tools/ensure-index.mjs --force` |
 | 키워드 목록·프리셋이 틀리다 | `pnpm check:keywords` |
 | 뷰어 동작(탭, 최근 기록, 템플릿)이 틀리다 | `pnpm check:runtime` |
+| 번역을 고쳤거나 언어를 더했다 | `pnpm check:i18n` |
 | 페이지가 없다·SEO 오류 | `pnpm build` → `pnpm check:seo-indexability` |
 | 배포 파일 수 초과 | `pnpm build` → `pnpm check:cf-pages-limits:all` (모든 항목을 보여 준다) |
 | 분석이 느리다 | `pnpm check:perf-core`. 병렬 검사의 작업별 시간은 `TASK_TIMING=1`로 본다(아래) |
