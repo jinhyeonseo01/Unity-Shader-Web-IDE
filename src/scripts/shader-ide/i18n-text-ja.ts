@@ -67,7 +67,7 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.sideRail.aria": "サイドパネル",
   "layout.zoom.reset.title": "倍率を {percent}% に戻す",
   "layout.highlightSettings.group.off": "オフ",
-  "layout.highlightSettings.group.none": "選択なし",
+  "layout.highlightSettings.group.defaultVariant": "デフォルトのバリアント：グループの最初のキーワード",
   "layout.highlightSettings.group.select.aria": "{directive} から1つ選ぶ",
   "layout.highlightSettings.group.declaredAt": "宣言場所: {location}",
   "layout.toolPanel.open": "{tool}を開く",

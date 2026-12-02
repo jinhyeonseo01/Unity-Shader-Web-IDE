@@ -125,7 +125,7 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.highlightSettings.sections.currentContext.title": "현재 셰이더 컨텍스트",
   "layout.highlightSettings.sections.currentContext.description": "현재 파일을 분석하는 Pass(셰이더 파일은 모든 Pass, 헤더는 호스트 Pass)가 #pragma로 선언한 키워드 그룹입니다. 그룹마다 하나만 고를 수 있습니다.",
   "layout.highlightSettings.group.off": "끔",
-  "layout.highlightSettings.group.none": "선택 안 함",
+  "layout.highlightSettings.group.defaultVariant": "기본 변형: 그룹의 첫 키워드",
   "layout.highlightSettings.group.select.aria": "{directive}에서 하나 고르기",
   "layout.highlightSettings.group.declaredAt": "선언 위치: {location}",
   "layout.highlightSettings.sections.currentContext.sources": "선언한 파일 ({count}개): {files}",

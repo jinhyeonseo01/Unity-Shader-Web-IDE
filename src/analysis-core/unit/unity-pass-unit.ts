@@ -10,6 +10,10 @@
 //     multi_compile* / shader_feature*, or when Unity declares it on every pass
 //     (the XR keywords); dynamic_branch* keywords are runtime branches (Unity
 //     emits `static const int`), so they are never #defined
+//   - a keyword group none of whose keywords is requested gets its first
+//     option, as Unity picks a variant (`multi_compile A B` -> A,
+//     `multi_compile A` -> A, `shader_feature A` = `_ A` -> off): the default
+//     variant is one Unity builds (plan §8 5)
 //   - every pragma-declared keyword (including dynamic_branch) gets
 //     <KEYWORD>_KEYWORD_DECLARED; `use_dxc`, `enable_cbuffer`, `require` and
 //     `instancing_options` add the defines Unity adds for them
@@ -287,6 +291,8 @@ export type PragmaFacts = {
    * step 6); the keyword itself is defined in every stage.
    */
   stageKeywords: Map<string, Set<UnityStage>>;
+  /** multi_compile* / shader_feature* groups (not shortcuts): options in order, "_" for "no keyword". */
+  keywordGroups: Array<{ options: string[] }>;
   /** Defines added (value) or removed (null) by use_dxc, enable_cbuffer, require and instancing_options. */
   pragmaDefines: Record<string, string | null>;
 };
@@ -340,7 +346,7 @@ export function readPragmaFacts(result: PreprocessResult, enabled: ReadonlySet<s
   const dynamicKeywords = new Set<string>();
   const stageKeywords = new Map<string, Set<UnityStage>>();
   const allStageKeywords = new Set<string>();
-  const facts: PragmaFacts = { shaderTarget: 0, declaredKeywords, dynamicKeywords, stageKeywords, pragmaDefines: {} };
+  const facts: PragmaFacts = { shaderTarget: 0, declaredKeywords, dynamicKeywords, stageKeywords, keywordGroups: [], pragmaDefines: {} };
   const applyPragma = (key: string) => Object.assign(facts.pragmaDefines, pragmaDefines(platform, key) ?? {});
   for (const pragma of result.pragmas) {
     if (!pragma.honored) continue;
@@ -377,6 +383,12 @@ export function readPragmaFacts(result: PreprocessResult, enabled: ReadonlySet<s
     if (!isKeywordPragma) continue;
     const target = directive.startsWith("dynamic_branch") ? dynamicKeywords : declaredKeywords;
     const stage = STAGE_PRAGMA_SUFFIX.exec(directive)?.[1] as UnityStage | undefined;
+    if (target === declaredKeywords) {
+      const options = words.slice(1).map((w) => (/^_+$/.test(w) ? "_" : w)).filter((w) => w === "_" || /^[A-Za-z_][A-Za-z0-9_]*$/.test(w));
+      // `shader_feature X` is `shader_feature _ X`; `multi_compile X` has no off variant.
+      if (directive.startsWith("shader_feature") && options.length === 1 && options[0] !== "_") options.unshift("_");
+      if (options.length > 0) facts.keywordGroups.push({ options });
+    }
     for (const word of words.slice(1)) {
       if (/^_+$/.test(word)) continue;
       if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(word)) continue;
@@ -394,6 +406,20 @@ export function readPragmaFacts(result: PreprocessResult, enabled: ReadonlySet<s
   }
   facts.shaderTarget = shaderTarget || 25;
   return facts;
+}
+
+/**
+ * Keywords enabled in the unit: the requested ones, plus the first option of
+ * every group none of whose keywords is requested (Unity's variant choice).
+ */
+export function effectiveKeywords(facts: Pick<PragmaFacts, "keywordGroups">, requested: readonly string[]): Set<string> {
+  const asked = new Set(requested);
+  const enabled = new Set(requested);
+  for (const group of facts.keywordGroups) {
+    const first = group.options[0];
+    if (first !== "_" && !group.options.some((option) => asked.has(option))) enabled.add(first);
+  }
+  return enabled;
 }
 
 export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessResult; facts: PragmaFacts } | null {
@@ -428,7 +454,7 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
       if (stages && !stages.has(input.stage)) continue;
       predefined[`${keyword}_KEYWORD_DECLARED`] = KEYWORD_DECLARED_VALUE;
     }
-    for (const keyword of input.keywords) {
+    for (const keyword of effectiveKeywords(facts, input.keywords)) {
       const declared = facts.declaredKeywords.has(keyword) || IMPLICIT_KEYWORD_SET.has(keyword);
       if (declared && !facts.dynamicKeywords.has(keyword)) predefined[keyword] = "1";
     }
@@ -436,13 +462,14 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
   };
   const signature = (defines: Record<string, string>) => Object.entries(defines).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join(";");
 
-  const enabledIn = (defines: Record<string, string>) => new Set(input.keywords.filter((k) => defines[k] === "1"));
+  const enabledIn = (defines: Record<string, string>, wanted: Iterable<string>) => new Set([...wanted].filter((k) => defines[k] === "1"));
   let predefined: Record<string, string> = base(25);
   let result = run(predefined);
-  let facts = readPragmaFacts(result, enabledIn(predefined), input.platform);
+  let facts = readPragmaFacts(result, enabledIn(predefined, input.keywords), input.platform);
   for (let iteration = 0; iteration < 3; iteration += 1) {
     const next = derive(facts);
-    const definedKeywords = new Set(Object.keys(next).filter((k) => input.keywords.includes(k)));
+    const wanted = effectiveKeywords(facts, input.keywords);
+    const definedKeywords = new Set(Object.keys(next).filter((k) => wanted.has(k)));
     const constantKeywords = [...facts.declaredKeywords, ...facts.dynamicKeywords].filter((k) => !definedKeywords.has(k));
     const nextGenerated = dynamicBranchSegment(unityBuiltinConstants(input.platform, next), new Set(constantKeywords), new Set(input.keywords));
     const generatedChanged = (nextGenerated?.file.text ?? "") !== (generated?.file.text ?? "");
@@ -450,7 +477,7 @@ export function preprocessUnityPass(input: PassUnitInput): { result: PreprocessR
     generated = nextGenerated;
     predefined = next;
     result = run(predefined);
-    facts = readPragmaFacts(result, enabledIn(predefined), input.platform);
+    facts = readPragmaFacts(result, enabledIn(predefined, effectiveKeywords(facts, input.keywords)), input.platform);
   }
   return { result, facts };
 }

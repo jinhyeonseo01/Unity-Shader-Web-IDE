@@ -184,10 +184,16 @@ function createKeywordGroupRow(
   const location = text(state, "layout.highlightSettings.group.declaredAt", {
     location: `${group.fileId.split("/").pop() ?? group.fileId}:${group.line}`,
   });
-  const selected = keywords.find((keyword) => state.highlightEnabledMacros.has(keyword)) ?? "";
+  const picked = keywords.find((keyword) => state.highlightEnabledMacros.has(keyword)) ?? "";
+  // A group without "_" has no "none" variant: with nothing picked, Unity (and
+  // the analysis, `effectiveKeywords`) uses its first keyword.
+  const canTurnOff = group.options.includes("_");
+  const selected = picked || (canTurnOff ? "" : keywords[0]);
   // The rendering environment setting(s) that turned the selected keyword on.
-  const fromList = selected ? keywordSourceText(state, text, sources.get(selected)) : "";
-  const from = fromList ? text(state, "layout.highlightSettings.environment.source", { list: fromList }) : "";
+  const fromList = picked ? keywordSourceText(state, text, sources.get(picked)) : "";
+  const from = fromList
+    ? text(state, "layout.highlightSettings.environment.source", { list: fromList })
+    : (selected && !picked ? text(state, "layout.highlightSettings.group.defaultVariant") : "");
   if (keywords.length > 1) return createKeywordChoiceRow(state, text, callbacks, group, keywords, selected, location, from);
 
   const keyword = keywords[0];
@@ -210,7 +216,7 @@ function createKeywordGroupRow(
     state,
     text,
     Boolean(selected),
-    state.highlightAnalysisBusy,
+    state.highlightAnalysisBusy || !canTurnOff,
     text(state, "layout.highlightSettings.macros.toggle.aria", { macro: keyword }),
     () => callbacks.onSelectKeywordGroupOption(group.options, selected ? "_" : keyword),
   );
@@ -235,9 +241,9 @@ function createKeywordChoiceRow(
   location: string,
   from: string,
 ): HTMLElement {
-  // "_" is Unity's "no keyword"; a group without it still lets the analysis
-  // run with none of its keywords.
-  const offLabel = text(state, group.options.includes("_") ? "layout.highlightSettings.group.off" : "layout.highlightSettings.group.none");
+  // "_" is Unity's "no keyword"; a group without it always has one keyword on.
+  const canTurnOff = group.options.includes("_");
+  const offLabel = text(state, "layout.highlightSettings.group.off");
   const groupLabel = text(state, "layout.highlightSettings.group.select.aria", { directive: group.directive });
   return createSelectorRow({
     key: `${group.fileId}:${group.line}:${group.options.join(" ")}`,
@@ -246,7 +252,10 @@ function createKeywordChoiceRow(
     placeholder: !selected,
     chip: selected ? `${keywords.indexOf(selected) + 1}/${keywords.length}` : offLabel,
     on: Boolean(selected),
-    options: [{ value: "_", label: offLabel, muted: true }, ...keywords.map((keyword) => ({ value: keyword, label: keyword }))],
+    options: [
+      ...(canTurnOff ? [{ value: "_", label: offLabel, muted: true }] : []),
+      ...keywords.map((keyword) => ({ value: keyword, label: keyword })),
+    ],
     selected: selected || "_",
     busy: state.highlightAnalysisBusy,
     ariaLabel: `${groupLabel}: ${selected || offLabel}`,

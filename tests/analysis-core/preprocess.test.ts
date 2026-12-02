@@ -430,3 +430,53 @@ ENDHLSL
   // Only targets and keyword declarations come from other platforms' branches.
   assert.deepEqual(d3d.pragmaDefines, {});
 });
+
+test("a group with no requested keyword gets its first option, as Unity picks a variant (plan §8 5)", async () => {
+  const { preprocessUnityPass } = await import("../../src/analysis-core/unit/unity-pass-unit");
+  const sources: Record<string, string> = {
+    "<URP>/Default.shader": `Shader "X" { SubShader { Pass {
+HLSLPROGRAM
+#pragma multi_compile _POINT _SPOT
+#pragma multi_compile _ _OFF_FIRST
+#pragma multi_compile ALWAYS_ON
+#pragma shader_feature_local FEATURE
+#pragma shader_feature_local GEOM_A GEOM_B
+#pragma dynamic_branch DYN_A DYN_B
+#ifdef _POINT
+point
+#endif
+#ifdef _SPOT
+spot
+#endif
+#ifdef _OFF_FIRST
+off_first
+#endif
+#ifdef ALWAYS_ON
+always
+#endif
+#ifdef FEATURE
+feature
+#endif
+#ifdef GEOM_A
+geom_a
+#endif
+#ifdef GEOM_B
+geom_b
+#endif
+#ifdef DYN_A
+dyn_a
+#endif
+ENDHLSL
+} } }
+`,
+  };
+  const load = (id: string) => (id in sources ? new SourceFile(id, sources[id]) : null);
+  const words = (keywords: string[]) => outText(preprocessUnityPass({
+    file: load("<URP>/Default.shader")!, subShaderIndex: 0, passIndex: 0, platform: "d3d11", stage: "fragment", keywords,
+    resolveInclude: createIncludeResolver({ exists: (id) => id in sources }), loadFile: load,
+  })!.result).split(" ").filter((w) => /^[a-z_]+$/.test(w) && !/^(static|const|int)$/.test(w)).join(" ");
+  // `_` first: off. `shader_feature X` is `_ X`: off. dynamic_branch never #defines.
+  assert.equal(words([]), "point always geom_a");
+  // A requested keyword replaces the first option of its group only.
+  assert.equal(words(["_SPOT", "GEOM_B", "FEATURE"]), "spot always feature geom_b");
+});

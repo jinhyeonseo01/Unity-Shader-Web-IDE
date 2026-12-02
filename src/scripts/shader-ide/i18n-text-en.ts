@@ -123,7 +123,7 @@ export const EN_TEXT = {
   "layout.highlightSettings.sections.currentContext.title": "Current Shader Context",
   "layout.highlightSettings.sections.currentContext.description": "The keyword groups that the passes analyzing this file (all passes for a shader file, the host pass for a header) declare with #pragma. Each group takes one option.",
   "layout.highlightSettings.group.off": "Off",
-  "layout.highlightSettings.group.none": "None",
+  "layout.highlightSettings.group.defaultVariant": "Default variant: the group's first keyword",
   "layout.highlightSettings.group.select.aria": "Choose an option of {directive}",
   "layout.highlightSettings.group.declaredAt": "Declared at {location}",
   "layout.highlightSettings.sections.currentContext.sources": "Declared in ({count}): {files}",

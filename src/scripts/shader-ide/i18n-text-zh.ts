@@ -67,7 +67,7 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "layout.sideRail.aria": "侧边面板",
   "layout.zoom.reset.title": "将缩放重置为 {percent}%",
   "layout.highlightSettings.group.off": "关闭",
-  "layout.highlightSettings.group.none": "不选择",
+  "layout.highlightSettings.group.defaultVariant": "默认变体：该组的第一个关键字",
   "layout.highlightSettings.group.select.aria": "在 {directive} 中选择一项",
   "layout.highlightSettings.group.declaredAt": "声明位置：{location}",
   "layout.toolPanel.open": "打开{tool}",

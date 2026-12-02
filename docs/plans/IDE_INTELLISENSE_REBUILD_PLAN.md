@@ -309,7 +309,7 @@ BuildProfile {
 KeywordGroup { id, kind: multi_compile | shader_feature | *_local | *_vertex/_fragment, options[], sourceRange }
 ```
 - 키워드 그룹은 `#pragma` 한 줄이 그룹 하나다. `_`/`__`는 "전부 끔" 선택지로 보존한다.
-- 기본 선택은 Unity 규칙을 따른다: `multi_compile`은 첫 옵션, `shader_feature`는 끔(`_`). 플랫폼 기본값은 D3D11 데스크톱이다.
+- 기본 선택은 Unity 규칙을 따른다: 요청한 키워드가 하나도 없는 그룹은 첫 옵션(`multi_compile A B` → A, `multi_compile A` → A). `shader_feature A`는 `_ A`라 끔. 구현은 `unity-pass-unit.ts` `effectiveKeywords` 한 곳이고 패키지 색인과 워크스페이스가 함께 쓴다(2026-12-02, §8 5). 플랫폼 기본값은 D3D11 데스크톱이다.
 - 기존 매크로 프리셋 13종은 **"키워드 선택 프리셋"** 으로 옮긴다. 전역 설정이 아니라 셰이더·Pass별로 저장한다(V4 해결).
 
 **2) 분석 (IDE)**
@@ -749,7 +749,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 순서 | 작업 | 내용 |
 |---|---|---|
 | 1 | ~~계획 문서 압축~~ | 끝(2026-12-02, 1,431 → 816줄). 끝난 기록·계획 시점 진단·조사 메모를 기록 문서로 옮겼다 — `d6853676`, `f831d4c5`, `15d55f19`, `5a33d048`, `7328af5f`, `2acb358e`. §2.3(완료 조건·성능 예산)과 §3의 설계 규칙은 지금 코드가 따르므로 남겼다. 코드 주석이 가리키는 §3.12.6·§3.13.4도 남겼다 — 이 커밋 |
-| 2 | S4·S5 (S2·S3 끝) | §8 결정의 작은 반영(아래) |
+| 2 | S5 (S2·S3·S4 끝) | §8 결정의 작은 반영(아래) |
 | 3 | V2 이름 정리와 Monaco 객체 타입 | 함께 한다(사용자 요청 2026-12-02, 아래) |
 | 4 | S6 브랜딩 | "Unity Shader Web IDE" |
 | 5 | S1 도움말 zh·ja | |
@@ -761,7 +761,10 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 - S1 도움말 문서 zh·ja 판 작성(ko·en 10편 기준). 스크린샷은 영어판 한 벌로 통일. R9의 나머지 언어는 문서를 영어로 보인다
 - [x] S2 명세의 Unity/URP 버전 표기를 최신(6000.6.11f1)으로. 버전 하나만 두는 방침을 명세에 적는다 — 이 커밋. `UNITY_PACKAGE_UPDATE.md` 원칙에 "버전은 하나만 둔다"를 넣고 예시 버전을, `README.md`의 에디터 버전을 고쳤다. 이 문서의 17.6.0·6000.6.8f1 표기는 그 시점의 측정값이라 그대로 둔다
 - [x] S3 문서에서 `PackageLoader/` fallback 언급 제거 — 이 커밋. 확인해 보니 현행 문서(명세·가이드)에는 이미 없다. 남은 언급은 이력(기록 문서, `docs/reviews/urp-settings-keywords-2026-12-01.md`)과 `rendering-environment.ts`의 값 출처 주석, `.gitignore`뿐이라 그대로 둔다
-- S4 워크스페이스 `.shader` 기본 프로파일이 "그룹마다 첫 키워드"인지 확인하고 아니면 맞춘다(fixture 포함)
+- [x] S4 기본 프로파일을 "그룹마다 첫 키워드"로 — 이 커밋
+  - 확인 결과: 코어 `defaultSelection`은 이 규칙이었지만 아무도 쓰지 않았고, 실제 분석(패스 unit)은 요청한 키워드만 정의했다. 그래서 `multi_compile _POINT _SPOT`, SpeedTree `GEOM_TYPE_*`, `multi_compile LOD_FADE_PERCENTAGE` 같은 패키지 그룹 약 25개가 Unity가 만들지 않는 "아무것도 켜지지 않은" 상태로 분석되었다
+  - 고침: `preprocessUnityPass`가 요청 키워드가 없는 그룹의 첫 옵션을 정의한다(`effectiveKeywords`, `PragmaFacts.keywordGroups`). 패키지 색인과 워크스페이스가 같은 경로다. 키워드 패널은 `_`가 없는 그룹에서 "선택 안 함"을 없애고 첫 키워드를 "기본 변형"으로 켜진 상태로 보인다(단일 키워드 `multi_compile`은 끌 수 없다)
+  - 검사: `test:core` 87개(새 테스트: 첫 옵션, `_` 우선, `shader_feature` 단일, `dynamic_branch` 제외, 요청 키워드가 그룹 기본을 대체), `check:oracle`·`check:environment-oracle` 수치 그대로(99.96%, 99.982%), `pnpm verify` 7개 통과
 - S5 hreflang·sitemap이 파일·심볼 페이지를 영어 하나로, IDE 주요 화면·문서만 언어별로 내는지 확인하고 맞춘다
 - S6 브랜딩 "Unity Shader Web IDE": `site-config.ts`, 설명, 제목 접미사, 구조화 데이터, OG 카드, 새 OG 이미지
 - S7 `tools/_lib/headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장). `pnpm verify`에는 넣지 않는다
@@ -816,7 +819,7 @@ V2 이름 정리와 Monaco 객체 타입:
   - 좌측 패널: `ui/files-panel.ts`(코드 보기 목록), `ui/docs-sitemap.ts`, 워크스페이스 트리(`bootstrap/workspace-runtime-*`), 그리는 곳 `bootstrap/workbench-pages-surface.ts` `renderFilesList`
 - 색인 행 형식
   - occurrence `[line, col, length, refIndex, role, mask?]`. 역할 코드는 코어 `ROLE_CODE`(`decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7`)
-  - 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 키워드 없음, 비트 k = 단일 키워드 프로파일)
+  - 마스크는 `encodeProfileMask`/`rowInProfile`(비트 0 = 기본 변형: 요청 키워드 없음, 그룹마다 첫 옵션. 비트 k = 단일 키워드 프로파일)
   - 색인 `inactive`(줄 범위)와 `inactiveSpans`(버려진 매크로 인자, `[startLine, startCol, endLine, endCol, macro, defFileId, defLine, emptyBody, otherLines]`)는 기본 프로파일 것만 있고, `.shader`는 모든 패스의 합이다
   - 꺼진 매크로의 선언 위치 표는 `macro-declarations.json`이다(§3.12.3)
 - 브라우저 확인 방법
