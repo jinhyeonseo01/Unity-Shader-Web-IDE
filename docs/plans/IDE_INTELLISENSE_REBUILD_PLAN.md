@@ -748,9 +748,9 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 | 순서 | 작업 | 내용 |
 |---|---|---|
-| 1 | ~~계획 문서 압축~~ | 끝(2026-12-02, 1,431 → 816줄). 끝난 기록·계획 시점 진단·조사 메모를 기록 문서로 옮겼다 — `d6853676`, `f831d4c5`, `15d55f19`, `5a33d048`, `7328af5f`, `2acb358e`. §2.3(완료 조건·성능 예산)과 §3의 설계 규칙은 지금 코드가 따르므로 남겼다. 코드 주석이 가리키는 §3.12.6·§3.13.4도 남겼다 — 이 커밋 |
+| 1 | ~~계획 문서 압축~~ | 끝(2026-12-02, 1,431 → 816줄). 끝난 기록·계획 시점 진단·조사 메모를 기록 문서로 옮겼다 — `d6853676`, `f831d4c5`, `15d55f19`, `5a33d048`, `7328af5f`, `2acb358e`. §2.3(완료 조건·성능 예산)과 §3의 설계 규칙은 지금 코드가 따르므로 남겼다. 코드 주석이 가리키는 §3.12.6·§3.13.4도 남겼다 — `1bfd16f9` |
 | 2 | ~~S2·S3·S4·S5~~ | 끝(2026-12-02) | §8 결정의 작은 반영(아래) |
-| 3 | V2 이름 정리와 Monaco 객체 타입 | 함께 한다(사용자 요청 2026-12-02, 아래) |
+| 3 | ~~V2 이름 정리와 Monaco 객체 타입~~ | 끝(2026-12-02, 아래) |
 | 4 | S6 브랜딩 | "Unity Shader Web IDE" |
 | 5 | S1 도움말 zh·ja | |
 | 6 | R9 지원 언어 10개와 i18n 검수 | 아래 |
@@ -759,19 +759,19 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
 - S1 도움말 문서 zh·ja 판 작성(ko·en 10편 기준). 스크린샷은 영어판 한 벌로 통일. R9의 나머지 언어는 문서를 영어로 보인다
-- [x] S2 명세의 Unity/URP 버전 표기를 최신(6000.6.11f1)으로. 버전 하나만 두는 방침을 명세에 적는다 — 이 커밋. `UNITY_PACKAGE_UPDATE.md` 원칙에 "버전은 하나만 둔다"를 넣고 예시 버전을, `README.md`의 에디터 버전을 고쳤다. 이 문서의 17.6.0·6000.6.8f1 표기는 그 시점의 측정값이라 그대로 둔다
-- [x] S3 문서에서 `PackageLoader/` fallback 언급 제거 — 이 커밋. 확인해 보니 현행 문서(명세·가이드)에는 이미 없다. 남은 언급은 이력(기록 문서, `docs/reviews/urp-settings-keywords-2026-12-01.md`)과 `rendering-environment.ts`의 값 출처 주석, `.gitignore`뿐이라 그대로 둔다
-- [x] S4 기본 프로파일을 "그룹마다 첫 키워드"로 — 이 커밋
+- [x] S2 명세의 Unity/URP 버전 표기를 최신(6000.6.11f1)으로. 버전 하나만 두는 방침을 명세에 적는다 — `9d7bb784`. `UNITY_PACKAGE_UPDATE.md` 원칙에 "버전은 하나만 둔다"를 넣고 예시 버전을, `README.md`의 에디터 버전을 고쳤다. 이 문서의 17.6.0·6000.6.8f1 표기는 그 시점의 측정값이라 그대로 둔다
+- [x] S3 문서에서 `PackageLoader/` fallback 언급 제거 — `5fb17ecc`. 확인해 보니 현행 문서(명세·가이드)에는 이미 없다. 남은 언급은 이력(기록 문서, `docs/reviews/urp-settings-keywords-2026-12-01.md`)과 `rendering-environment.ts`의 값 출처 주석, `.gitignore`뿐이라 그대로 둔다
+- [x] S4 기본 프로파일을 "그룹마다 첫 키워드"로 — `857a564f`
   - 확인 결과: 코어 `defaultSelection`은 이 규칙이었지만 아무도 쓰지 않았고, 실제 분석(패스 unit)은 요청한 키워드만 정의했다. 그래서 `multi_compile _POINT _SPOT`, SpeedTree `GEOM_TYPE_*`, `multi_compile LOD_FADE_PERCENTAGE` 같은 패키지 그룹 약 25개가 Unity가 만들지 않는 "아무것도 켜지지 않은" 상태로 분석되었다
   - 고침: `preprocessUnityPass`가 요청 키워드가 없는 그룹의 첫 옵션을 정의한다(`effectiveKeywords`, `PragmaFacts.keywordGroups`). 패키지 색인과 워크스페이스가 같은 경로다. 키워드 패널은 `_`가 없는 그룹에서 "선택 안 함"을 없애고 첫 키워드를 "기본 변형"으로 켜진 상태로 보인다(단일 키워드 `multi_compile`은 끌 수 없다)
   - 검사: `test:core` 87개(새 테스트: 첫 옵션, `_` 우선, `shader_feature` 단일, `dynamic_branch` 제외, 요청 키워드가 그룹 기본을 대체), `check:oracle`·`check:environment-oracle` 수치 그대로(99.96%, 99.982%), `pnpm verify` 7개 통과
-- [x] S5 hreflang·sitemap 확인 — 이 커밋. 이미 결정대로다: 파일·심볼 진입 페이지는 언어 대체 링크 없이 자기 주소를 x-default로 낸다(`IdeLayout.astro` `isSingleLocaleEntryRoute`, `SourceIndexLayout.astro`). IDE 주요 화면(code·edit·index·graph·docs)만 `IDE_LOCALE_ORDER`의 언어마다 hreflang을 낸다. `check:seo-indexability`가 페이지와 sitemap 양쪽에서 이를 검사한다(파일 페이지가 다른 언어를 광고하면 실패). 코드 변경 없음
+- [x] S5 hreflang·sitemap 확인 — `b2e6780c`. 이미 결정대로다: 파일·심볼 진입 페이지는 언어 대체 링크 없이 자기 주소를 x-default로 낸다(`IdeLayout.astro` `isSingleLocaleEntryRoute`, `SourceIndexLayout.astro`). IDE 주요 화면(code·edit·index·graph·docs)만 `IDE_LOCALE_ORDER`의 언어마다 hreflang을 낸다. `check:seo-indexability`가 페이지와 sitemap 양쪽에서 이를 검사한다(파일 페이지가 다른 언어를 광고하면 실패). 코드 변경 없음
 - S6 브랜딩 "Unity Shader Web IDE": `site-config.ts`, 설명, 제목 접미사, 구조화 데이터, OG 카드, 새 OG 이미지
 - S7 `tools/_lib/headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장). `pnpm verify`에는 넣지 않는다
 
 V2 이름 정리와 Monaco 객체 타입:
-- [x] 이름 정리 — 이 커밋. `ViewerV2*` 타입·함수 → `Viewer*`, CSS 클래스 `.shader-viewer-v2-*` → `.shader-ide-*`, `src/styles/shader-viewer-v2.css` → `shader-ide.css`, CSS 변수 `--svv2-*` → `--ide-*`, data 속성 `data-svv2-*`·`data-shader-viewer-v2-root` → `data-ide-*`·`data-shader-ide-root`, 루트 수식 클래스 `--v2` → `--ide`, 로그 접두사·Monaco owner `shader-viewer-v2` → `shader-ide`, 테마 `shader-v2-dark` → `shader-ide-dark`, 모델 URI `inmemory://shader-ide/`, 디버그 전역 `__SHADER_IDE_RUNTIME_TRACE__`와 `?ideTrace=1`, 빠른 시작 탭 id `__quick_start__`, 새 헤더 템플릿의 include guard 접두사 `SVV2_` 제거. 쓰이지 않던 옛 v2 데이터 모델 타입 17개를 `types.ts`에서 지웠다(373 → 192줄). 저장 키(`shader-viewer-v2.*`, `shader-viewer-v2:`)와 IndexedDB 이름은 사용자 데이터라 그대로다. 확인: `tsc`, `pnpm verify` 7개, 브라우저(Lit.shader·StencilDeferred.shader: 옛 이름 요소 0, CSS 변수 적용, 분석기 패널)
-- 편집기·모델 `any` 37곳(10개 파일)을 monaco-editor 0.58 타입(`editor.IStandaloneCodeEditor`, `editor.ITextModel`, `Position`, `Uri`)으로. 예외: `routing-help-docs.ts` JSON은 `unknown`으로 좁혀 읽고, `_commandService`(비공개 필드)는 좁은 캐스트에 주석, `(document as any).fonts`는 캐스트 제거
+- [x] 이름 정리 — `99b44a41`. `ViewerV2*` 타입·함수 → `Viewer*`, CSS 클래스 `.shader-viewer-v2-*` → `.shader-ide-*`, `src/styles/shader-viewer-v2.css` → `shader-ide.css`, CSS 변수 `--svv2-*` → `--ide-*`, data 속성 `data-svv2-*`·`data-shader-viewer-v2-root` → `data-ide-*`·`data-shader-ide-root`, 루트 수식 클래스 `--v2` → `--ide`, 로그 접두사·Monaco owner `shader-viewer-v2` → `shader-ide`, 테마 `shader-v2-dark` → `shader-ide-dark`, 모델 URI `inmemory://shader-ide/`, 디버그 전역 `__SHADER_IDE_RUNTIME_TRACE__`와 `?ideTrace=1`, 빠른 시작 탭 id `__quick_start__`, 새 헤더 템플릿의 include guard 접두사 `SVV2_` 제거. 쓰이지 않던 옛 v2 데이터 모델 타입 17개를 `types.ts`에서 지웠다(373 → 192줄). 저장 키(`shader-viewer-v2.*`, `shader-viewer-v2:`)와 IndexedDB 이름은 사용자 데이터라 그대로다. 확인: `tsc`, `pnpm verify` 7개, 브라우저(Lit.shader·StencilDeferred.shader: 옛 이름 요소 0, CSS 변수 적용, 분석기 패널)
+- [x] 편집기·모델 `any`를 monaco-editor 0.58 타입으로 — 이 커밋. `runtime-state-types.ts`에 `MonacoEditor`·`MonacoModel`·`MonacoPosition`·`MonacoUri`를 두고 `state.editor`, `modelState.byFileId`, `model-registry.ts`, `model-lifecycle-controller.ts`, `strict-navigation-controller.ts`, `workspace-runtime-controller.ts`에 썼다. 언어 provider 콜백은 `monaco.languages.register*`의 문맥 타입을 그대로 받는다(주석 제거). 남은 캐스트는 Monaco 비공개 API 두 곳(`_commandService`, `setHiddenAreas`)뿐이고, 둘 다 좁은 타입과 주석이 있다. `routing-help-docs.ts` JSON은 `unknown`으로 받아 좁혀 읽고, `document.fonts`·`MediaQueryList.addListener`는 캐스트 없이 쓴다. `bootstrap/` 아래 `any` 0곳. 확인: `tsc`, `pnpm verify` 7개, 브라우저(Lit.shader 열기·의미 토큰, 콘솔 오류 없음)
 
 #### R9. 지원 언어 10개로 확장과 i18n 검수 (사용자 요청, 2026-11-27)
 - **구조 원칙(사용자 요청 2026-12-02)**: R9와 그 전의 i18n 작업(S1 등)은 나중에 10개 언어 모두를 동등하게(UI와 문서 모두) 지원하도록 넓힐 수 있는 구조로 한다. 언어 목록은 한 곳에서 정하고, 언어별 콘텐츠가 없으면 영어로 돌아가는 규칙을 코드 한 곳에 두며, 언어 추가가 "목록에 코드 넣기 + 번역 파일 추가"로 끝나야 한다. ko·en을 특별 취급하는 분기를 새로 만들지 않는다

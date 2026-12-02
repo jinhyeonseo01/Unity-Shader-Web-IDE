@@ -674,8 +674,9 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
   if (typeof mobilePanelLayoutMedia.addEventListener === "function") {
     mobilePanelLayoutMedia.addEventListener("change", syncEditorForViewport);
-  } else if (typeof (mobilePanelLayoutMedia as any).addListener === "function") {
-    (mobilePanelLayoutMedia as any).addListener(syncEditorForViewport);
+  } else {
+    // Safari < 14 has only the deprecated listener API.
+    mobilePanelLayoutMedia.addListener(syncEditorForViewport);
   }
   let editorDocumentController: EditorDocumentController | null = null;
   let modelLifecycleController: ModelLifecycleController | null = null;

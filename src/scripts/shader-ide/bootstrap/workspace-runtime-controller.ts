@@ -1,3 +1,4 @@
+import type { MonacoModel } from "./runtime-state-types";
 import type { ViewerFilePayload } from "../types";
 import type { ViewerContextActionId } from "../viewer/context-menu";
 import {
@@ -80,7 +81,7 @@ export type WorkspaceShareSnapshot = {
 // as one undoable edit; the cursor outside that span keeps its place.
 function replaceChangedModelText(
   state: RuntimeState,
-  model: { getValue(): string; getPositionAt(offset: number): { lineNumber: number; column: number }; pushEditOperations: (...args: any[]) => unknown },
+  model: Pick<MonacoModel, "getValue" | "getPositionAt" | "pushEditOperations">,
   text: string,
 ): void {
   const current = model.getValue();

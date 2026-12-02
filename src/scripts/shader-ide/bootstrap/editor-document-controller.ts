@@ -207,7 +207,7 @@ export function createEditorDocumentController(
     const fileId = state.documentState.currentFileId;
     const model = fileId ? getLiveModelForFile(state, fileId) : null;
     if (!fileId || !model) return;
-    void outlineOf(fileId, String(model.getValue?.() ?? "")).then((outline) => outline ?? []).then((outline: any) => {
+    void outlineOf(fileId, String(model.getValue?.() ?? "")).then((outline) => outline ?? []).then((outline) => {
       if (state.documentState.currentFileId !== fileId) return;
       renderOutlinePanel({
         outline,
@@ -352,10 +352,13 @@ export function createEditorDocumentController(
       endColumn: number;
     }>,
   ): void {
-    if (typeof state.editor.setHiddenAreas !== "function") {
+    // `setHiddenAreas` is internal to Monaco (not in its public types); the
+    // embed line range is the only user, and it is skipped if it goes away.
+    const editor = state.editor as typeof state.editor & { setHiddenAreas?: (ranges: unknown[], source: string) => void };
+    if (typeof editor.setHiddenAreas !== "function") {
       return;
     }
-    state.editor.setHiddenAreas(ranges, "ide-embed-line-range");
+    editor.setHiddenAreas(ranges, "ide-embed-line-range");
   }
 
   function resolveEmbedLineRangeForModel(

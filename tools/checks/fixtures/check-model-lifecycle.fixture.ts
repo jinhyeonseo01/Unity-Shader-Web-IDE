@@ -8,6 +8,7 @@ import {
   tryGetModelFileId,
 } from "../../../src/scripts/shader-ide/bootstrap/model-registry";
 import type { RuntimeState } from "../../../src/scripts/shader-ide/bootstrap/runtime-state";
+import type { MonacoModel } from "../../../src/scripts/shader-ide/bootstrap/runtime-state-types";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -15,14 +16,8 @@ function assert(condition: unknown, message: string): asserts condition {
   }
 }
 
-type FakeModel = {
-  uri: string;
-  getValue: () => string;
-  getVersionId: () => number;
-  getAlternativeVersionId: () => number;
-  isDisposed: () => boolean;
-  dispose: () => void;
-};
+// Only what the registry reads; the uri is a string (the registry compares it as one).
+type FakeModel = MonacoModel;
 
 function createFakeModel(fileId: string, source: string, version: number, options?: { disposed?: boolean }): FakeModel {
   let disposed = options?.disposed === true;
@@ -36,7 +31,7 @@ function createFakeModel(fileId: string, source: string, version: number, option
     dispose: () => {
       disposed = true;
     },
-  };
+  } as unknown as FakeModel;
 }
 
 function createState(params?: {

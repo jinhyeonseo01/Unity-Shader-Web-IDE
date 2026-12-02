@@ -113,7 +113,9 @@ export function createMonacoEditorActions(
 
     const installDefinitionCommandBridge = (): void => {
       const definitionCommandIds = new Set<string>(DEFINITION_NAV_COMMAND_IDS);
-      const commandService = ((state.editor as any)?._commandService || null) as MonacoCommandService | null;
+      // `_commandService` is private to Monaco; it is the only way to route
+      // the built-in "Go to Definition" commands through the IDE's navigation.
+      const commandService = (state.editor as unknown as { _commandService?: MonacoCommandService })._commandService ?? null;
       if (!commandService || typeof commandService.executeCommand !== "function") {
         return;
       }
@@ -242,7 +244,7 @@ export function createMonacoEditorActions(
 
     // Ctrl/Cmd+click: go to definition. Right-click (focus, cursor, keeping a
     // selection the click is inside) is Monaco's own context-menu handling.
-    state.editor.onMouseDown((event: any) => {
+    state.editor.onMouseDown((event) => {
       const browserEvent = event.event?.browserEvent as MouseEvent | undefined;
       const position = event.target?.position;
       const targetType = event.target?.type;
@@ -315,7 +317,7 @@ export function createMonacoEditorActions(
       state.editor.layout();
     };
     window.requestAnimationFrame(remeasure);
-    const fontSet = (document as any).fonts;
+    const fontSet = document.fonts;
     if (!fontSet) return;
     if (typeof fontSet.ready?.then === "function") {
       fontSet.ready.then(() => {

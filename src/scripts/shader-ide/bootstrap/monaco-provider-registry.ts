@@ -1,9 +1,10 @@
 import type { ViewerLocation, ViewerOutlineItem } from "../types";
+import type { languages } from "monaco-editor";
 import type { MonacoLike, RuntimeState } from "./runtime-state";
+import type { MonacoModel } from "./runtime-state-types";
 import type { ModelLifecycleController } from "./model-lifecycle-controller";
 import { getModelFileId, getTrackedModelVersion } from "./model-registry";
 import type { StrictNavigationController } from "./strict-navigation-controller";
-import type { MonacoCancellationTokenLike } from "./preprocess-analysis-types";
 import { traceRuntime } from "../runtime-trace";
 import { getViewerText } from "../i18n";
 import { inactiveSpanAt, SEMANTIC_LEGEND, type InactiveSpan } from "../../../analysis-core/services/file-view";
@@ -25,7 +26,7 @@ export function createMonacoProviderRegistry(
   },
 ) {
   async function resolveMonacoLocations(locations: ViewerLocation[]) {
-    const resolved: Array<{ uri: any; range: any }> = [];
+    const resolved: languages.Location[] = [];
     for (const item of locations) {
       try {
         // eslint-disable-next-line no-await-in-loop
@@ -41,7 +42,7 @@ export function createMonacoProviderRegistry(
     return resolved;
   }
 
-  function tryGetModelFileId(model: any): string | null {
+  function tryGetModelFileId(model: MonacoModel): string | null {
     try {
       return getModelFileId(state, model);
     } catch {
@@ -54,7 +55,7 @@ export function createMonacoProviderRegistry(
     const languageIds = ["hlsl", "shaderlab"];
     for (const languageId of languageIds) {
       state.monaco.languages.registerDefinitionProvider(languageId, {
-        provideDefinition: async (model: any, position: any) => {
+        provideDefinition: async (model, position) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
           const locations = await deps.strictNavigation.resolveDefinitionLocationsAtPosition(model, fileId, position, {
@@ -65,7 +66,7 @@ export function createMonacoProviderRegistry(
       });
 
       state.monaco.languages.registerReferenceProvider(languageId, {
-        provideReferences: async (model: any, position: any) => {
+        provideReferences: async (model, position) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
           const locations = await deps.strictNavigation.resolveReferenceLocationsAtPosition(model, fileId, position);
@@ -84,7 +85,7 @@ export function createMonacoProviderRegistry(
       };
 
       state.monaco.languages.registerHoverProvider(languageId, {
-        provideHover: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
+        provideHover: async (model, position, token) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
           const indexedHover = await hoverAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
@@ -112,7 +113,7 @@ export function createMonacoProviderRegistry(
 
       state.monaco.languages.registerCompletionItemProvider(languageId, {
         triggerCharacters: [".", ":", "[", "#", "_"],
-        provideCompletionItems: async (model: any, position: any, _context: any, token: MonacoCancellationTokenLike) => {
+        provideCompletionItems: async (model, position, _context, token) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return { suggestions: [] };
           // Workspace files: scope- and type-aware completion from the new core.
@@ -131,7 +132,7 @@ export function createMonacoProviderRegistry(
       state.monaco.languages.registerSignatureHelpProvider(languageId, {
         signatureHelpTriggerCharacters: ["(", ","],
         signatureHelpRetriggerCharacters: [","],
-        provideSignatureHelp: async (model: any, position: any, token: MonacoCancellationTokenLike) => {
+        provideSignatureHelp: async (model, position, token) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
           // Workspace files: overloads of the enclosing call from the new core.
@@ -151,7 +152,7 @@ export function createMonacoProviderRegistry(
       });
 
       state.monaco.languages.registerDocumentSymbolProvider(languageId, {
-        provideDocumentSymbols: async (model: any) => {
+        provideDocumentSymbols: async (model) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return [];
           // The file's profile, from its one source (Index v5 or the worker).
@@ -188,7 +189,7 @@ export function createMonacoProviderRegistry(
           tokenModifiers: [...SEMANTIC_LEGEND.tokenModifiers],
         }),
         onDidChange: state.semanticTokensDidChange.event,
-        provideDocumentSemanticTokens: async (model: any, _lastResultId: any, token: MonacoCancellationTokenLike) => {
+        provideDocumentSemanticTokens: async (model, _lastResultId, token) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) {
             return { data: new Uint32Array() };

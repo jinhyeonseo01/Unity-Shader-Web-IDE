@@ -1,3 +1,4 @@
+import type { MonacoModel } from "./runtime-state-types";
 import type { ViewerDocumentSnapshot } from "../types";
 import { buildFileStatusMessage } from "../viewer/loading-status";
 import {
@@ -29,7 +30,7 @@ export type ModelLifecycleControllerDeps = {
 };
 
 export type ModelLifecycleController = {
-  ensureModel: (fileId: string) => Promise<any>;
+  ensureModel: (fileId: string) => Promise<MonacoModel>;
   captureLiveModelSnapshot: (fileId: string) => Promise<ViewerDocumentSnapshot>;
   registerEditorModelListeners: () => void;
 };
@@ -77,7 +78,7 @@ export function createModelLifecycleController(
     };
   }
 
-  async function ensureModel(fileId: string): Promise<any> {
+  async function ensureModel(fileId: string): Promise<MonacoModel> {
     traceRuntime("document", "ensure-model", {
       fileId,
       hasExistingModel: !!getLiveModelForFile(state, fileId),
@@ -132,7 +133,7 @@ export function createModelLifecycleController(
       setFileStatus(state, deps, fileId, model.getLineCount());
     });
 
-    state.editor.onDidChangeCursorPosition((event: any) => {
+    state.editor.onDidChangeCursorPosition((event) => {
       const model = state.editor.getModel();
       if (!model) return;
       let fileId = "";

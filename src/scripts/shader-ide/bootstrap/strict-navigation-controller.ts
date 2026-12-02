@@ -1,3 +1,4 @@
+import type { MonacoModel } from "./runtime-state-types";
 import { definitionAt, referencesAt } from "./index-v5-bridge";
 import { traceRuntime } from "../runtime-trace";
 import type { ViewerLocation } from "../types";
@@ -21,7 +22,7 @@ export function createStrictNavigationController(
   },
 ) {
   async function resolveDefinitionLocationsAtPosition(
-    model: any,
+    model: MonacoModel,
     fileId: string,
     position: { lineNumber: number; column: number },
     options?: { source?: DefinitionNavigationSource },
@@ -38,7 +39,7 @@ export function createStrictNavigationController(
   }
 
   async function resolveReferenceLocationsAtPosition(
-    model: any,
+    model: MonacoModel,
     fileId: string,
     position: { lineNumber: number; column: number },
   ): Promise<ViewerLocation[]> {

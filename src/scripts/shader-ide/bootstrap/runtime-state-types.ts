@@ -35,6 +35,12 @@ import type {
 import type { QuickStartGroup } from "./quick-start";
 
 export type MonacoLike = typeof import("monaco-editor");
+/** The IDE's one code editor. */
+export type MonacoEditor = import("monaco-editor").editor.IStandaloneCodeEditor;
+/** A text model the editor shows (one per open file). */
+export type MonacoModel = import("monaco-editor").editor.ITextModel;
+export type MonacoPosition = import("monaco-editor").Position;
+export type MonacoUri = import("monaco-editor").Uri;
 
 export type MonacoEventEmitter<T> = {
   event: (
@@ -46,7 +52,7 @@ export type MonacoEventEmitter<T> = {
 };
 
 export type RuntimeModelState = {
-  byFileId: Map<string, any>;
+  byFileId: Map<string, MonacoModel>;
   fileIdByUri: Map<string, string>;
   versionByFileId: Map<string, number>;
 };
@@ -132,7 +138,7 @@ export type StoredHighlightMacroSettings = {
 export type RuntimeState = {
   root: HTMLElement;
   monaco: MonacoLike;
-  editor: any;
+  editor: MonacoEditor;
   locale: ViewerLocale;
   embedSurface: ViewerEmbedSurface;
   embedMode: ViewerEmbedMode;
@@ -238,7 +244,7 @@ export type CreateRuntimeStateArgs = {
   /** Loaded from browser storage before the runtime starts (`loadVirtualWorkspaceState`). */
   virtualWorkspace: VirtualWorkspaceState;
   monaco: MonacoLike;
-  editor: any;
+  editor: MonacoEditor;
   locale: ViewerLocale;
   embedSurface: ViewerEmbedSurface;
   embedMode: ViewerEmbedMode;

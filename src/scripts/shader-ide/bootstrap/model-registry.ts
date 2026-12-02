@@ -1,6 +1,7 @@
 import { isVirtualFileId } from "../state/virtual-workspace-state";
 import { traceRuntime } from "../runtime-trace";
 import type { MonacoLike, RuntimeState } from "./runtime-state";
+import type { MonacoModel, MonacoUri } from "./runtime-state-types";
 
 type TrackModelOptions = {
   reason?: string;
@@ -32,11 +33,11 @@ function getTrackedVersionFromState(state: RuntimeState, fileId: string): number
   return Math.max(1, Math.floor(Number(version)));
 }
 
-export function toModelUri(monaco: MonacoLike, fileId: string): any {
+export function toModelUri(monaco: MonacoLike, fileId: string): MonacoUri {
   return monaco.Uri.parse(`inmemory://shader-ide/${encodeURIComponent(fileId)}`);
 }
 
-export function getModelDocumentVersion(model: any): number {
+export function getModelDocumentVersion(model: MonacoModel): number {
   const version = Number(model?.getVersionId?.() || model?.getAlternativeVersionId?.() || 1);
   return Number.isFinite(version) && version > 0 ? Math.floor(version) : 1;
 }
@@ -65,7 +66,7 @@ export function getTrackedModelVersionEntries(state: RuntimeState): Array<[strin
     if (!model && version === null) {
       continue;
     }
-    entries.push([fileId, version || getModelDocumentVersion(model)]);
+    entries.push([fileId, version ?? (model ? getModelDocumentVersion(model) : 1)]);
   }
   return entries;
 }
@@ -73,9 +74,9 @@ export function getTrackedModelVersionEntries(state: RuntimeState): Array<[strin
 export function trackModelForFile(
   state: RuntimeState,
   fileId: string,
-  model: any,
+  model: MonacoModel,
   options?: TrackModelOptions,
-): any {
+): MonacoModel {
   const previousModel = state.modelState.byFileId.get(fileId) || null;
   const previousUri = previousModel ? String(previousModel.uri || "") : "";
   const nextUri = String(model?.uri || "");
@@ -102,7 +103,7 @@ export function resolveModelFileIdFromUri(
   state: RuntimeState,
   uriLike: unknown,
   options?: {
-    model?: any;
+    model?: MonacoModel;
   },
 ): string | null {
   const uri = String(uriLike || "").trim();
@@ -145,11 +146,11 @@ export function resolveModelFileIdFromUri(
   return parsed;
 }
 
-export function tryGetModelFileId(state: RuntimeState, model: any): string | null {
+export function tryGetModelFileId(state: RuntimeState, model: MonacoModel): string | null {
   return resolveModelFileIdFromUri(state, model?.uri, { model });
 }
 
-export function getModelFileId(state: RuntimeState, model: any): string {
+export function getModelFileId(state: RuntimeState, model: MonacoModel): string {
   const fileId = tryGetModelFileId(state, model);
   if (!fileId) {
     throw new Error(`Unmapped model uri: ${String(model?.uri || "")}`);
@@ -157,7 +158,7 @@ export function getModelFileId(state: RuntimeState, model: any): string {
   return fileId;
 }
 
-export function getLiveModelForFile(state: RuntimeState, fileId: string): any | null {
+export function getLiveModelForFile(state: RuntimeState, fileId: string): MonacoModel | null {
   const tracked = state.modelState.byFileId.get(fileId) || null;
   const canonical = state.monaco.editor.getModel(toModelUri(state.monaco, fileId));
   if (canonical) {
@@ -194,7 +195,7 @@ export function getLiveModelForFile(state: RuntimeState, fileId: string): any | 
   return tracked;
 }
 
-function previousUriMatchesFile(state: RuntimeState, model: any, fileId: string): boolean {
+function previousUriMatchesFile(state: RuntimeState, model: MonacoModel, fileId: string): boolean {
   const uri = String(model?.uri || "");
   return !!uri && state.modelState.fileIdByUri.get(uri) === fileId;
 }
@@ -216,7 +217,7 @@ export function getTrackedModelFileIds(state: RuntimeState): string[] {
   return [...out];
 }
 
-export function disposeModelForFile(state: RuntimeState, fileId: string): any | null {
+export function disposeModelForFile(state: RuntimeState, fileId: string): MonacoModel | null {
   const model = getLiveModelForFile(state, fileId) || state.modelState.byFileId.get(fileId) || null;
   state.modelState.byFileId.delete(fileId);
   state.modelState.versionByFileId.delete(fileId);

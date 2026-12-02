@@ -11,7 +11,10 @@ export function parseHelpDocIdFromUrl(url: URL = new URL(window.location.href)):
   return raw || null;
 }
 
-function parseHelpDoc(raw: any): ViewerHelpDoc | null {
+type Loose = Record<string, unknown> | null | undefined;
+
+function parseHelpDoc(value: unknown): ViewerHelpDoc | null {
+  const raw = value as Loose;
   const docId = String(raw?.docId || "").trim();
   const title = String(raw?.title || "").trim();
   if (!docId || !title) return null;
@@ -23,7 +26,7 @@ function parseHelpDoc(raw: any): ViewerHelpDoc | null {
     title,
     summary: String(raw?.summary || "").trim(),
     updated: String(raw?.updated || "").trim(),
-    aliases: Array.isArray(raw?.aliases) ? raw.aliases.map((alias: unknown) => String(alias || "").trim()).filter(Boolean) : [],
+    aliases: Array.isArray(raw?.aliases) ? (raw.aliases as unknown[]).map((alias: unknown) => String(alias || "").trim()).filter(Boolean) : [],
     fallbackLocale: (fallbackLocale || null) as ViewerHelpLocale | null,
     contentLoaded: raw?.contentLoaded === true || !!markdown || !!html,
     markdown,
@@ -39,10 +42,11 @@ export function parseHelpCatalogPayload(parsed: unknown, locale: ViewerLocale): 
     locale,
     sections: catalog.sections
       .map((section): ViewerHelpSection | null => {
-        const sectionId = String((section as any)?.sectionId || "").trim();
-        const label = String((section as any)?.label || "").trim();
+        const raw = section as Loose;
+        const sectionId = String(raw?.sectionId || "").trim();
+        const label = String(raw?.label || "").trim();
         if (!sectionId || !label) return null;
-        const docsRaw: unknown[] = Array.isArray((section as any)?.docs) ? (section as any).docs : [];
+        const docsRaw: unknown[] = Array.isArray(raw?.docs) ? raw.docs : [];
         const docs = docsRaw.map(parseHelpDoc).filter((doc): doc is ViewerHelpDoc => !!doc);
         if (docs.length === 0) return null;
         return { sectionId: sectionId as ViewerHelpSection["sectionId"], label, docs };
