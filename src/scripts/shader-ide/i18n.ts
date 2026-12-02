@@ -1,27 +1,17 @@
 import type { ViewerWorkbenchPage } from "./state/workbench-state";
-import { VIEWER_TEXT as EN_TEXT } from "../../i18n/en/ui";
-import { VIEWER_TEXT as JA_TEXT } from "../../i18n/ja/ui";
-import { VIEWER_TEXT as KO_TEXT } from "../../i18n/ko/ui";
-import { VIEWER_TEXT as ZH_CN_TEXT } from "../../i18n/zh-cn/ui";
-import type { ViewerTextTable } from "../../i18n/types";
+import { EN_VIEWER_TEXT, getLoadedUiText } from "../../i18n/ui";
 import { fillTextParams } from "../../i18n/text";
 import type { ViewerLocale, ViewerTextKey, ViewerTextParams } from "./i18n-types";
 
 export type { ViewerLocale } from "./i18n-types";
 
-const TEXT_BY_LOCALE: Record<ViewerLocale, ViewerTextTable> = {
-  ko: KO_TEXT,
-  en: EN_TEXT,
-  "zh-cn": ZH_CN_TEXT,
-  ja: JA_TEXT,
-};
-
+/** Needs `loadUiText(locale)` first (mountShaderIde does it); until then English. */
 export function getViewerText(
   locale: ViewerLocale,
   key: ViewerTextKey,
   params?: ViewerTextParams,
 ): string {
-  return fillTextParams(TEXT_BY_LOCALE[locale]?.[key] || EN_TEXT[key], params);
+  return fillTextParams(getLoadedUiText(locale)?.VIEWER_TEXT[key] || EN_VIEWER_TEXT[key], params);
 }
 
 export function getViewerWorkbenchPages(locale: ViewerLocale): ViewerWorkbenchPage[] {

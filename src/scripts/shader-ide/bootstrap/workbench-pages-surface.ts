@@ -1,5 +1,5 @@
 import { LOCALES } from "../../../lib/locale-core";
-import { VIEWER_TEXT as EN_TEXT } from "../../../i18n/en/ui";
+import { EN_VIEWER_TEXT as EN_TEXT } from "../../../i18n/ui";
 import type { ViewerTextKey } from "../i18n-types";
 import { getViewerText, getViewerWorkbenchPages, type ViewerLocale } from "../i18n";
 import { renderFeatureNav } from "../ui/feature-nav";

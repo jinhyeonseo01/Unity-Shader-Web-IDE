@@ -1,5 +1,6 @@
 import { buildGraphModel, type GraphModel, type RootRelevanceScore, type TraverseGraphMode } from "./reference-graph-core";
 import { formatReferenceGraphText, resolveReferenceGraphLocale, type ReferenceGraphLocale } from "./i18n";
+import { loadUiText } from "../../i18n/ui";
 import { resolveTraversalModeFromUrl } from "./url-state";
 import type { ReferenceGraphManifest } from "./types";
 import { mountLayout, renderError } from "./reference-graph-layout";
@@ -116,6 +117,7 @@ function createRuntimeState(
 // `manifest`: the viewer's manifest (files and include graph from Index v5).
 async function bootstrapRoot(root: HTMLElement, manifest: ReferenceGraphManifest): Promise<void> {
   const locale = resolveReferenceGraphLocale(root);
+  await loadUiText(locale);
   const model = buildGraphModel(manifest);
   if (model.filesSorted.length === 0) {
     throw new Error(formatReferenceGraphText(locale, "error.noFiles"));

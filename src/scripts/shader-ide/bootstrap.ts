@@ -12,6 +12,8 @@ import {
   buildFileStatusMessage,
 } from "./viewer/loading-status";
 import { getViewerText } from "./i18n";
+import { loadUiText } from "../../i18n/ui";
+import { parseViewerLocale } from "./bootstrap/routing-locale";
 import type { ViewerTextParams } from "./i18n-types";
 import {
   resolveViewerWorkbenchPageMode,
@@ -850,6 +852,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 }
 
 export async function mountShaderIde(roots: HTMLElement[]): Promise<void> {
+  // Each root's locale text (English is bundled; others are one chunk each).
+  await Promise.all(roots.map((root) => loadUiText(parseViewerLocale(root.dataset.locale))));
   for (const root of roots) {
     // Keep each viewer isolated so one failing root doesn't block others.
     try {
