@@ -812,8 +812,8 @@ V2 이름 정리와 Monaco 객체 타입:
   - [ ] R9-3 용어집과 번역(언어마다 커밋), R9-4 도움말 문서, R9-5 브라우저 확인
     - [x] 용어집 `docs/guides/I18N_GLOSSARY.md` — `e59afedf`. 그대로 두는 말(제품·Unity 고유 이름, 코드 토큰, 자리표시자), 용어 21개 × 10개 언어, 문체(번체는 대만 표기, pt는 브라질 표기)
     - [x] ja 빠진 286키 — `9838ba6d`. 화면 문구 빠진 키 0
-    - [x] zh-cn 빠진 286키 — 이 커밋. 화면 문구 빠진 키 0
-  - 멈춘 지점(2026-12-02, 5시간 사용량 89%에서 사용량 규칙으로 멈춤): 구조(R9-0a~c, R9-1, R9-2)는 끝났다. 남은 일은 번역뿐이다. 순서: ① `docs/guides/I18N_GLOSSARY.md`(Pass, 키워드, 셰이더, 호스트, 워크스페이스, include 등을 10개 언어로. 제품 이름·Unity 용어는 그대로) ② 언어마다 한 커밋으로 `src/i18n/<code>/ui.ts`(`VIEWER_TEXT` 507키 + `GRAPH_TEXT`)와 `site.ts`를 채운다. 새 6개 언어는 645항목씩, zh-cn·ja는 빠진 286항목 ③ 도움말 10편을 `content/<code>/`에 언어마다(`section`·`order`는 영어와 같게) ④ 언어별 브라우저 확인. 매 커밋 `pnpm check:i18n`의 빠진 개수가 줄어드는지 본다
+    - [x] zh-cn 빠진 286키 — `94d35fd4`. 화면 문구 빠진 키 0
+  - 멈춘 지점(2026-12-02, 5시간 사용량 97%에서 멈춤): 구조(R9-0a~c, R9-1, R9-2), 용어집, ja·zh-cn 빠진 키는 끝났다(`check:i18n` 빠진 수: ko·zh-cn·ja 0). 남은 순서: ② 새 6개 언어(zh-tw, ru, fr, es, pt-br, de)마다 한 커밋으로 `src/i18n/<code>/ui.ts`(`VIEWER_TEXT` + `GRAPH_TEXT`)와 `site.ts`를 채운다(645항목씩. 용어는 용어집, zh-tw는 zh-cn 번역을 대만 표기로 옮기면 빠르다. 영어 원문은 `src/i18n/en/`) ③ 도움말 10편을 `content/<code>/`에 언어마다(`section`·`order`는 영어와 같게) ④ 언어별 브라우저 확인. 매 커밋 `pnpm check:i18n`의 빠진 개수가 줄어드는지 본다
 - 할 일
   1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. `src/i18n/<code>/ui.ts`(뷰어·그래프)와 `site.ts`(SEO·noscript·스캐폴드·도움말 절 이름) 모두
   2. 언어 코드와 주소: zh-tw·ru·fr·es·pt-BR·de 추가. 주소 접두어(`/zh-tw/` 등)와 hreflang, sitemap, 언어 선택 목록. 파일 페이지(3,500여 개)는 언어별로 늘리지 않는다(Cloudflare 파일 수 한도, `check:cf-pages-limits`)
