@@ -4,6 +4,7 @@ import {
   normalizeTabCursor,
   safeSessionStorageGet,
 } from "../state/session-storage";
+import { isVirtualFileId } from "../state/virtual-workspace-state";
 import { traceRuntime } from "../runtime-trace";
 import {
   type RuntimeState,
@@ -89,8 +90,11 @@ export function createModelLifecycleController(
       throw new Error(`Unknown file entry: ${fileId}`);
     }
     const payload = await deps.documentSource.loadFilePayload(fileId);
-    const sessionKey = state.documentState.sessionStoragePrefix + fileId;
-    const sessionValue = safeSessionStorageGet(sessionKey);
+    // A package file edited in this tab reopens with that edit. Workspace
+    // files always open from the workspace store, which every tab shares.
+    const sessionValue = isVirtualFileId(fileId)
+      ? null
+      : safeSessionStorageGet(state.documentState.sessionStoragePrefix + fileId);
     const source = typeof sessionValue === "string" ? sessionValue : payload.source;
     const uri = toModelUri(state.monaco, fileId);
     const model = state.monaco.editor.getModel(uri) || state.monaco.editor.createModel(source, entry.language, uri);

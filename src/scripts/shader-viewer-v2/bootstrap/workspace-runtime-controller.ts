@@ -14,6 +14,8 @@ import {
   isVirtualFileId,
   listVirtualWorkspaceSummaries,
   onVirtualWorkspaceSaveResult,
+  countVirtualWorkspaceBackupsFromLoad,
+  listVirtualWorkspaceBackups,
   listVirtualWorkspaceFolders,
   listVirtualWorkspaceFiles,
   persistVirtualWorkspaceState,
@@ -328,6 +330,30 @@ export function createWorkspaceRuntimeController(
       clearActivityNotice(saveFailedNotice);
     }
   });
+
+  // W5: saved data that could not be read was copied to a backup instead of
+  // being overwritten; say so once, and let the user download that backup.
+  if (countVirtualWorkspaceBackupsFromLoad(state.virtualWorkspace) > 0) {
+    setActivityNotice({
+      key: "activity.workspace.backedUp",
+      actionKey: "activity.action.downloadBackup",
+      error: true,
+      action: () => void downloadWorkspaceBackups(),
+    });
+  }
+
+  async function downloadWorkspaceBackups(): Promise<void> {
+    const backups = await listVirtualWorkspaceBackups(state.virtualWorkspace);
+    const blob = new Blob([JSON.stringify(backups, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${state.manifest.versionDir}-workspace-backup.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
 
   async function switchWorkspaceById(workspaceId: string): Promise<void> {
     const nextWorkspaceId = String(workspaceId || "").trim();

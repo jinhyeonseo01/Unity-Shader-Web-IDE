@@ -5,7 +5,6 @@ import {
   isVirtualFileId,
   type VirtualWorkspaceFile,
 } from "../state/virtual-workspace-state";
-import { safeSessionStorageGet } from "../state/session-storage";
 import { traceRuntime } from "../runtime-trace";
 import { indexSourceText } from "./index-v5-bridge";
 import type { RuntimeState } from "./runtime-state";
@@ -20,19 +19,12 @@ export type DocumentSourceController = {
 function resolveVirtualFilePayloadSource(
   state: RuntimeState,
   file: VirtualWorkspaceFile,
-): { source: string; reason: "live-model" | "session" | "workspace-state" } {
+): { source: string; reason: "live-model" | "workspace-state" } {
   const liveModel = getLiveModelForFile(state, file.fileId);
   if (liveModel) {
     return {
       source: String(liveModel.getValue?.() || ""),
       reason: "live-model",
-    };
-  }
-  const sessionValue = safeSessionStorageGet(state.documentState.sessionStoragePrefix + file.fileId);
-  if (typeof sessionValue === "string") {
-    return {
-      source: sessionValue,
-      reason: "session",
     };
   }
   return {

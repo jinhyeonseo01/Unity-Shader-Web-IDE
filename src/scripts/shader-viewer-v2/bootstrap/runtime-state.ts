@@ -3,7 +3,6 @@ import { createInitialUiState, parseCollapsedDataset } from "../state/ui-state";
 import { createSideViewController } from "../ui/side-views";
 import { getViewerV2Text } from "../i18n";
 import { createInitialWorkbenchState } from "../state/workbench-state";
-import { createInitialVirtualWorkspaceState } from "../state/virtual-workspace-state";
 import {
   buildIncludeLiteralTargetIndex,
 } from "./runtime-state-include-literals";
@@ -51,7 +50,7 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
   const workbenchState = createInitialWorkbenchState();
   workbenchState.activePageId = args.routePageId;
   const uiState = createInitialUiState(args.root);
-  const virtualWorkspace = createInitialVirtualWorkspaceState(args.manifest.versionDir);
+  const virtualWorkspace = args.virtualWorkspace;
 
   return {
     root: args.root,

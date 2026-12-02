@@ -3,12 +3,24 @@
 import {
   createInitialVirtualWorkspaceState,
   createVirtualFile,
+  deleteVirtualWorkspace,
+  flushVirtualWorkspaceSaves,
+  getVirtualFileByPath,
   listVirtualWorkspaceFiles,
   listVirtualWorkspaceSummaries,
+  loadVirtualWorkspaceState,
   onVirtualWorkspaceSaveResult,
   persistVirtualWorkspaceState,
+  updateVirtualFileSource,
   type VirtualWorkspaceState,
 } from "../../../src/scripts/shader-viewer-v2/state/virtual-workspace-state";
+import {
+  createMemoryWorkspaceStore,
+  parseLegacyWorkspaceCollection,
+  type WorkspaceStore,
+  type WorkspaceStoreChange,
+  type WorkspaceStoreContents,
+} from "../../../src/scripts/shader-viewer-v2/state/workspace-store";
 import {
   applyWorkspaceSharePayload,
   buildWorkspaceSharePayload,
@@ -50,41 +62,146 @@ function checkSharedLinkKeepsUserWork(): void {
   assert(listVirtualWorkspaceSummaries(user).length === 2, "still two workspaces");
 }
 
-// A Storage stand-in: `quotaLeft` characters, then setItem throws as browsers do.
-function installFakeLocalStorage(quotaLeft: number): Map<string, string> {
-  const items = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      if (value.length > quotaLeft) throw new DOMException("quota", "QuotaExceededError");
-      items.set(key, value);
+// A store that records each change and refuses commits while `failing` is set.
+function createSpyStore(initial?: WorkspaceStoreContents) {
+  const changes: WorkspaceStoreChange[] = [];
+  const control = { failing: false };
+  const memory = createMemoryWorkspaceStore(initial, { failCommit: () => control.failing });
+  const store: WorkspaceStore = {
+    kind: "memory",
+    load: () => memory.load(),
+    commit: (change) => {
+      changes.push(change);
+      return memory.commit(change);
     },
-    removeItem: (key: string) => void items.delete(key),
+    listBackups: () => memory.listBackups(),
   };
-  (globalThis as { window?: unknown }).window = { localStorage: storage };
-  return items;
+  return { store, changes, control, contents: () => memory.contents() };
 }
 
-function checkSaveFailureIsReported(): void {
+const SAVED: WorkspaceStoreContents = {
+  activeWorkspaceId: "w-a",
+  workspaces: [
+    {
+      id: "w-a", name: "A", updatedAt: "2026-12-01T00:00:00.000Z", lastOpenFileId: null,
+      rootPath: "Assets", selectedFolderPath: "Assets", folders: ["Assets"], collapsedFolderPaths: [],
+      files: [
+        { path: "Assets/Common.hlsl", source: "float common;" },
+        { path: "Assets/Main.hlsl", source: "#include \"Common.hlsl\"" },
+      ],
+    },
+    {
+      id: "w-b", name: "B", updatedAt: "2026-12-01T00:00:00.000Z", lastOpenFileId: null,
+      rootPath: "Assets", selectedFolderPath: "Assets", folders: ["Assets"], collapsedFolderPaths: [],
+      files: [{ path: "Assets/Other.hlsl", source: "float other;" }],
+    },
+  ],
+};
+
+async function save(workspace: VirtualWorkspaceState): Promise<void> {
+  persistVirtualWorkspaceState(workspace);
+  await flushVirtualWorkspaceSaves(workspace);
+}
+
+// W6: loading restores every workspace before anything else runs; an edit
+// sends only that file; deleting a workspace deletes its files.
+async function checkSavesSendOnlyChanges(): Promise<void> {
+  const spy = createSpyStore(SAVED);
+  const workspace = await loadVirtualWorkspaceState("fixture-diff", async () => spy.store);
+  assert(workspace.activeWorkspaceId === "w-a", "active workspace restored");
+  assert(filesOf(workspace).length === 2, "files restored");
+  assert(listVirtualWorkspaceSummaries(workspace).length === 2, "both workspaces restored");
+
+  const main = getVirtualFileByPath(workspace, "Assets/Main.hlsl");
+  assert(main, "Main.hlsl loaded");
+  updateVirtualFileSource(workspace, main.fileId, "#include \"Common.hlsl\"\nfloat edited;");
+  await save(workspace);
+  const edit = spy.changes.at(-1)!;
+  assert(!edit.replaceAll, "an edit is not a full rewrite");
+  const written = edit.putFiles.map((file) => file.path).join();
+  assert(written === "Assets/Main.hlsl", `edit wrote ${written}`);
+  assert(edit.deleteFiles.length === 0 && edit.deleteWorkspaceIds.length === 0, "an edit deletes nothing");
+
+  // Saving again sends at most the workspace settings (its time stamp).
+  const before = spy.changes.length;
+  await save(workspace);
+  assert(spy.changes.slice(before).every((change) => change.putFiles.length === 0), "saving again writes no file");
+
+  assert(deleteVirtualWorkspace(workspace, "w-b").ok, "delete B");
+  await save(workspace);
+  assert(spy.changes.at(-1)!.deleteWorkspaceIds.join() === "w-b", "B deleted from the store");
+  const stored = spy.contents();
+  const ids = stored.workspaces.map((entry) => entry.id).join();
+  assert(ids === "w-a", `store keeps ${ids}`);
+  const storedMain = stored.workspaces[0].files.find((file) => file.path === "Assets/Main.hlsl");
+  assert(storedMain?.source.endsWith("float edited;"), "edit stored");
+}
+
+// W3·W6: a refused save is reported, and the next one rewrites everything,
+// since what the store holds after a failure is unknown.
+async function checkSaveFailureIsReported(): Promise<void> {
   const results: boolean[] = [];
   const stop = onVirtualWorkspaceSaveResult((saved) => results.push(saved));
-  installFakeLocalStorage(1_000_000);
-  const workspace = createInitialVirtualWorkspaceState("fixture-save");
-  assert(createVirtualFile(workspace, "Assets", "Big.hlsl", "x".repeat(10)).ok, "file");
-  assert(persistVirtualWorkspaceState(workspace) === true, "save with room succeeds");
-  installFakeLocalStorage(10);
-  assert(persistVirtualWorkspaceState(workspace) === false, "save over quota reports failure");
-  installFakeLocalStorage(1_000_000);
-  assert(persistVirtualWorkspaceState(workspace) === true, "save succeeds again");
+  const spy = createSpyStore(SAVED);
+  const workspace = await loadVirtualWorkspaceState("fixture-save", async () => spy.store);
+  const common = getVirtualFileByPath(workspace, "Assets/Common.hlsl")!;
+  updateVirtualFileSource(workspace, common.fileId, "float one;");
+  await save(workspace);
+  spy.control.failing = true;
+  updateVirtualFileSource(workspace, common.fileId, "float two;");
+  await save(workspace);
+  spy.control.failing = false;
+  updateVirtualFileSource(workspace, common.fileId, "float three;");
+  await save(workspace);
   stop();
   assert(results.join() === "true,false,true", `listener saw ${results.join()}`);
-  delete (globalThis as { window?: unknown }).window;
+  assert(spy.changes.at(-1)!.replaceAll, "the save after a failure rewrites everything");
+  const stored = spy.contents();
+  assert(stored.workspaces.length === 2, "full rewrite keeps every workspace");
+  const storedCommon = stored.workspaces.find((entry) => entry.id === "w-a")!
+    .files.find((file) => file.path === "Assets/Common.hlsl");
+  assert(storedCommon?.source === "float three;", "latest text stored");
 }
 
-function main(): void {
+// W5: data that cannot be read is never written over.
+async function checkUnreadableDataIsNeverOverwritten(): Promise<void> {
+  assert(parseLegacyWorkspaceCollection("{not json") === null, "broken JSON is unreadable");
+  assert(parseLegacyWorkspaceCollection(JSON.stringify({ version: 99, workspaces: [] })) === null, "a newer format is unreadable");
+  const tree = parseLegacyWorkspaceCollection(JSON.stringify({
+    version: 1, rootPath: "Assets", folders: ["Assets"], files: [{ path: "Assets/Old.hlsl", source: "float old;" }],
+  }));
+  assert(tree?.workspaces.length === 1 && tree.workspaces[0].files[0].source === "float old;", "the format before workspaces still reads");
+
+  const results: boolean[] = [];
+  const stop = onVirtualWorkspaceSaveResult((saved) => results.push(saved));
+  let commits = 0;
+  const broken: WorkspaceStore = {
+    kind: "memory",
+    load: async () => {
+      throw new Error("cannot read");
+    },
+    commit: async () => {
+      commits += 1;
+    },
+    listBackups: async () => [],
+  };
+  const workspace = await loadVirtualWorkspaceState("fixture-broken", async () => broken);
+  assert(createVirtualFile(workspace, "Assets", "New.hlsl", "float n;").ok, "still editable in memory");
+  await save(workspace);
+  stop();
+  assert(commits === 0, "nothing written over data that could not be read");
+  assert(results.join() === "false", `the user is told it is not saved, got ${results.join()}`);
+}
+
+async function main(): Promise<void> {
   checkSharedLinkKeepsUserWork();
-  checkSaveFailureIsReported();
+  await checkSavesSendOnlyChanges();
+  await checkSaveFailureIsReported();
+  await checkUnreadableDataIsNeverOverwritten();
   process.stdout.write("[check-workspace-persistence] ok\n");
 }
 
-main();
+main().catch((error) => {
+  process.stderr.write(`[check-workspace-persistence] ${error instanceof Error ? error.stack : String(error)}\n`);
+  process.exitCode = 1;
+});

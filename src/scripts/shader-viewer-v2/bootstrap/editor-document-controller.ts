@@ -136,7 +136,11 @@ export function createEditorDocumentController(
       state.fileViewByFileId.delete(fileId);
       const snapshot = await deps.modelLifecycle.captureLiveModelSnapshot(fileId);
       const source = snapshot.source;
-      safeSessionStorageSet(state.documentState.sessionStoragePrefix + fileId, source);
+      // Workspace files are saved in the workspace store (W5·W6); only
+      // edits to package files are kept per tab.
+      if (!isVirtualFileId(fileId)) {
+        safeSessionStorageSet(state.documentState.sessionStoragePrefix + fileId, source);
+      }
       if (isVirtualFileId(fileId)) {
         updateVirtualFileSource(state.virtualWorkspace, fileId, source);
         persistVirtualWorkspaceState(state.virtualWorkspace);

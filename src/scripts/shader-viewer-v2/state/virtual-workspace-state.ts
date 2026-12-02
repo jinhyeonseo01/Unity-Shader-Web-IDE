@@ -1,6 +1,16 @@
+import {
+  createMemoryWorkspaceStore,
+  openWorkspaceStore,
+  storedWorkspaceMetaKey,
+  type StoredWorkspaceMeta,
+  type WorkspaceStore,
+  type WorkspaceStoreBackup,
+  type WorkspaceStoreChange,
+  type WorkspaceStoreContents,
+} from "./workspace-store";
+
 export const VIRTUAL_WORKSPACE_ROOT_PATH = "Assets";
 const VIRTUAL_FILE_ID_PREFIX = "virtual:";
-const VIRTUAL_WORKSPACE_STORAGE_VERSION = 3;
 const DEFAULT_VIRTUAL_WORKSPACE_NAME = "Workspace 1";
 const VIRTUAL_WORKSPACE_ALLOWED_EXTENSIONS = new Set<string>([
   "hlsl",
@@ -60,52 +70,10 @@ export type VirtualWorkspaceState = {
   fileIdByPath: Map<string, string>;
 };
 
-type PersistedVirtualWorkspaceLegacy = {
-  version: number;
-  rootPath: string;
-  selectedFolderPath?: string;
-  folders: string[];
-  collapsedFolderPaths?: string[];
-  files: Array<{ path: string; source: string }>;
-};
-
-type PersistedVirtualWorkspaceCollection = {
-  version: number;
-  activeWorkspaceId?: string;
-  workspaces: Array<{
-    id: string;
-    name?: string;
-    updatedAt?: string;
-    lastOpenFileId?: string | null;
-    rootPath?: string;
-    selectedFolderPath?: string;
-    folders?: string[];
-    collapsedFolderPaths?: string[];
-    files?: Array<{ path: string; source: string }>;
-  }>;
-};
-
-function safeLocalStorageGet(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-// False when the browser refused the write: storage full (quota) or blocked.
-function safeLocalStorageSet(key: string, value: string): boolean {
-  try {
-    window.localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 // W3 (2026-12-02): every save reports whether it reached browser storage, so
 // the UI can tell the user their work is not being kept instead of failing
-// silently.
+// silently. W5·W6: saves are asynchronous (IndexedDB), so this listener is the
+// only place the result arrives.
 type VirtualWorkspaceSaveListener = (saved: boolean) => void;
 const saveListeners = new Set<VirtualWorkspaceSaveListener>();
 
@@ -117,14 +85,6 @@ export function onVirtualWorkspaceSaveResult(listener: VirtualWorkspaceSaveListe
 function reportSaveResult(saved: boolean): boolean {
   for (const listener of saveListeners) listener(saved);
   return saved;
-}
-
-function safeLocalStorageRemove(key: string): void {
-  try {
-    window.localStorage.removeItem(key);
-  } catch {
-    // Ignore restricted browser storage failures.
-  }
 }
 
 function createWorkspaceId(): string {
@@ -581,72 +541,150 @@ export function getVirtualFilePathFromId(fileId: string): string | null {
   return normalizeFilePath(raw);
 }
 
+/** An empty workspace collection, not connected to any storage (see `loadVirtualWorkspaceState`). */
 export function createInitialVirtualWorkspaceState(versionDir: string): VirtualWorkspaceState {
-  const storageKey = `shader-viewer-v2.virtual-workspace:${String(versionDir || "")}`;
-  const state = buildEmptyState(storageKey);
-  const raw = safeLocalStorageGet(storageKey);
-  if (!raw) return state;
-  try {
-    const parsed = JSON.parse(raw) as PersistedVirtualWorkspaceCollection | PersistedVirtualWorkspaceLegacy;
-    if (!parsed || typeof parsed !== "object") return state;
+  return buildEmptyState(`shader-viewer-v2.virtual-workspace:${String(versionDir || "")}`);
+}
 
-    let snapshots: VirtualWorkspaceSnapshot[] = [];
-    let activeWorkspaceId = state.activeWorkspaceId;
-
-    if (Array.isArray((parsed as PersistedVirtualWorkspaceCollection).workspaces)) {
-      const collection = parsed as PersistedVirtualWorkspaceCollection;
-      for (const rawWorkspace of collection.workspaces || []) {
-        const workspaceId = String(rawWorkspace.id || "").trim() || createWorkspaceId();
-        snapshots.push(normalizeWorkspaceSnapshot({
-          workspaceId,
-          name: normalizeWorkspaceName(rawWorkspace.name),
-          updatedAt: buildWorkspaceUpdatedAt(rawWorkspace.updatedAt),
-          lastOpenFileId: rawWorkspace.lastOpenFileId || null,
-          rootPath: rawWorkspace.rootPath || VIRTUAL_WORKSPACE_ROOT_PATH,
-          selectedFolderPath: rawWorkspace.selectedFolderPath || VIRTUAL_WORKSPACE_ROOT_PATH,
-          folders: rawWorkspace.folders || [VIRTUAL_WORKSPACE_ROOT_PATH],
-          collapsedFolderPaths: rawWorkspace.collapsedFolderPaths || [],
-          files: rawWorkspace.files || [],
-        }));
-      }
-      activeWorkspaceId = String(collection.activeWorkspaceId || "").trim() || activeWorkspaceId;
-    } else {
-      const legacy = parsed as PersistedVirtualWorkspaceLegacy;
-      if (legacy.version < 1 || legacy.version > VIRTUAL_WORKSPACE_STORAGE_VERSION) return state;
-      const workspaceId = state.activeWorkspaceId;
-      snapshots = [normalizeWorkspaceSnapshot({
-        workspaceId,
-        name: DEFAULT_VIRTUAL_WORKSPACE_NAME,
-        updatedAt: new Date().toISOString(),
-        lastOpenFileId: null,
-        rootPath: legacy.rootPath || VIRTUAL_WORKSPACE_ROOT_PATH,
-        selectedFolderPath: legacy.selectedFolderPath || VIRTUAL_WORKSPACE_ROOT_PATH,
-        folders: legacy.folders || [VIRTUAL_WORKSPACE_ROOT_PATH],
-        collapsedFolderPaths: legacy.collapsedFolderPaths || [],
-        files: legacy.files || [],
-      })];
-      activeWorkspaceId = workspaceId;
-    }
-
-    if (snapshots.length === 0) {
-      snapshots = [buildEmptyWorkspaceSnapshot(state.activeWorkspaceId, state.activeWorkspaceName)];
-    }
-
-    state.workspaceSnapshotsById = new Map<string, VirtualWorkspaceSnapshot>();
-    const seen = new Set<string>();
-    for (const snapshot of snapshots) {
-      if (seen.has(snapshot.workspaceId)) continue;
-      seen.add(snapshot.workspaceId);
-      state.workspaceSnapshotsById.set(snapshot.workspaceId, snapshot);
-    }
-    const activeSnapshot = state.workspaceSnapshotsById.get(activeWorkspaceId)
-      || state.workspaceSnapshotsById.values().next().value
-      || buildEmptyWorkspaceSnapshot(state.activeWorkspaceId, state.activeWorkspaceName);
-    hydrateStateFromWorkspaceSnapshot(state, activeSnapshot);
-    return state;
-  } catch {
-    return state;
+function hydrateStateFromStoreContents(state: VirtualWorkspaceState, contents: WorkspaceStoreContents): void {
+  const snapshots = new Map<string, VirtualWorkspaceSnapshot>();
+  for (const stored of contents.workspaces) {
+    if (snapshots.has(stored.id)) continue;
+    snapshots.set(stored.id, normalizeWorkspaceSnapshot({
+      workspaceId: stored.id,
+      name: normalizeWorkspaceName(stored.name),
+      updatedAt: buildWorkspaceUpdatedAt(stored.updatedAt),
+      lastOpenFileId: stored.lastOpenFileId,
+      rootPath: stored.rootPath,
+      selectedFolderPath: stored.selectedFolderPath,
+      folders: stored.folders,
+      collapsedFolderPaths: stored.collapsedFolderPaths,
+      files: stored.files,
+    }));
   }
+  const active = snapshots.get(String(contents.activeWorkspaceId || "")) || snapshots.values().next().value;
+  if (!active) return;
+  state.workspaceSnapshotsById = snapshots;
+  hydrateStateFromWorkspaceSnapshot(state, active);
+}
+
+// W5·W6 (2026-12-02): the store connected to a loaded workspace state, and
+// what that store holds as far as this tab knows, so a save sends only what
+// changed. Kept beside the state rather than in it: the state is plain data
+// that tests and the analyzer handle without any storage.
+type SavedWorkspace = { meta: string; files: Map<string, string> };
+type WorkspacePersistence = {
+  store: WorkspaceStore;
+  /** Load failed: nothing was read, so nothing may be written over it. */
+  readOnly: boolean;
+  saved: Map<string, SavedWorkspace>;
+  savedActiveWorkspaceId: string | null;
+  /** The last save failed, so what the store holds is unknown: write it all again. */
+  needsFullWrite: boolean;
+  backedUp: number;
+  queue: Promise<unknown>;
+};
+const persistenceByState = new WeakMap<VirtualWorkspaceState, WorkspacePersistence>();
+
+function toStoredWorkspaceMeta(snapshot: VirtualWorkspaceSnapshot): StoredWorkspaceMeta {
+  return {
+    id: snapshot.workspaceId,
+    name: snapshot.name,
+    updatedAt: snapshot.updatedAt,
+    lastOpenFileId: snapshot.lastOpenFileId,
+    rootPath: snapshot.rootPath,
+    selectedFolderPath: snapshot.selectedFolderPath,
+    folders: snapshot.folders,
+    collapsedFolderPaths: snapshot.collapsedFolderPaths,
+  };
+}
+
+function savedFromStoreContents(contents: WorkspaceStoreContents): Map<string, SavedWorkspace> {
+  const saved = new Map<string, SavedWorkspace>();
+  for (const { files, ...meta } of contents.workspaces) {
+    saved.set(meta.id, {
+      meta: storedWorkspaceMetaKey(meta),
+      files: new Map(files.map((file) => [file.path, file.source])),
+    });
+  }
+  return saved;
+}
+
+/**
+ * Reads the saved workspaces into a new state and connects it to its store;
+ * later `persistVirtualWorkspaceState` calls save there. Runs before the first
+ * analysis, so includes between workspace files resolve from the start.
+ */
+export async function loadVirtualWorkspaceState(
+  versionDir: string,
+  openStore: (storageKey: string) => Promise<WorkspaceStore> = openWorkspaceStore,
+): Promise<VirtualWorkspaceState> {
+  const state = createInitialVirtualWorkspaceState(versionDir);
+  const persistence: WorkspacePersistence = {
+    store: createMemoryWorkspaceStore(),
+    readOnly: false,
+    saved: new Map(),
+    savedActiveWorkspaceId: null,
+    needsFullWrite: false,
+    backedUp: 0,
+    queue: Promise.resolve(),
+  };
+  try {
+    persistence.store = await openStore(state.storageKey);
+    const loaded = await persistence.store.load();
+    hydrateStateFromStoreContents(state, loaded);
+    persistence.saved = savedFromStoreContents(loaded);
+    persistence.savedActiveWorkspaceId = loaded.activeWorkspaceId;
+    persistence.backedUp = loaded.backedUp;
+  } catch {
+    persistence.readOnly = true;
+  }
+  persistenceByState.set(state, persistence);
+  return state;
+}
+
+function buildStoreChange(persistence: WorkspacePersistence, state: VirtualWorkspaceState): WorkspaceStoreChange | null {
+  const full = persistence.needsFullWrite;
+  const change: WorkspaceStoreChange = {
+    replaceAll: full,
+    activeWorkspaceId: state.activeWorkspaceId,
+    putWorkspaces: [],
+    deleteWorkspaceIds: [],
+    putFiles: [],
+    deleteFiles: [],
+  };
+  const next = new Map<string, SavedWorkspace>();
+  for (const snapshot of state.workspaceSnapshotsById.values()) {
+    const workspaceId = snapshot.workspaceId;
+    const meta = toStoredWorkspaceMeta(snapshot);
+    const saved = full ? undefined : persistence.saved.get(workspaceId);
+    const metaKey = storedWorkspaceMetaKey(meta);
+    if (saved?.meta !== metaKey) change.putWorkspaces.push(meta);
+    const files = new Map<string, string>();
+    for (const { path, source } of snapshot.files) {
+      files.set(path, source);
+      if (saved?.files.get(path) !== source) change.putFiles.push({ workspaceId, path, source });
+    }
+    for (const path of saved?.files.keys() ?? []) {
+      if (!files.has(path)) change.deleteFiles.push({ workspaceId, path });
+    }
+    next.set(workspaceId, { meta: metaKey, files });
+  }
+  if (!full) {
+    for (const workspaceId of persistence.saved.keys()) {
+      if (!next.has(workspaceId)) change.deleteWorkspaceIds.push(workspaceId);
+    }
+  }
+  const unchanged = !full
+    && persistence.savedActiveWorkspaceId === state.activeWorkspaceId
+    && change.putWorkspaces.length === 0
+    && change.deleteWorkspaceIds.length === 0
+    && change.putFiles.length === 0
+    && change.deleteFiles.length === 0;
+  persistence.saved = next;
+  persistence.savedActiveWorkspaceId = state.activeWorkspaceId;
+  persistence.needsFullWrite = false;
+  return unchanged ? null : change;
 }
 
 export function resetVirtualWorkspaceState(state: VirtualWorkspaceState): void {
@@ -654,31 +692,45 @@ export function resetVirtualWorkspaceState(state: VirtualWorkspaceState): void {
   hydrateStateFromWorkspaceSnapshot(state, next);
 }
 
-export function clearPersistedVirtualWorkspaceState(storageKey: string): void {
-  safeLocalStorageRemove(String(storageKey || ""));
-}
-
-export function persistVirtualWorkspaceState(state: VirtualWorkspaceState): boolean {
+/**
+ * Saves what changed since the last save, in the background and in order.
+ * The result reaches `onVirtualWorkspaceSaveResult`. A state that was not
+ * loaded from a store (tests, embeds) is only updated in memory.
+ */
+export function persistVirtualWorkspaceState(state: VirtualWorkspaceState): void {
   const activeSnapshot = serializeActiveWorkspaceSnapshot(state);
   state.workspaceSnapshotsById.set(activeSnapshot.workspaceId, activeSnapshot);
-  const payload: PersistedVirtualWorkspaceCollection = {
-    version: VIRTUAL_WORKSPACE_STORAGE_VERSION,
-    activeWorkspaceId: activeSnapshot.workspaceId,
-    workspaces: [...state.workspaceSnapshotsById.values()]
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((snapshot) => ({
-        id: snapshot.workspaceId,
-        name: snapshot.name,
-        updatedAt: snapshot.updatedAt,
-        lastOpenFileId: snapshot.lastOpenFileId,
-        rootPath: snapshot.rootPath,
-        selectedFolderPath: snapshot.selectedFolderPath,
-        folders: snapshot.folders,
-        collapsedFolderPaths: snapshot.collapsedFolderPaths,
-        files: snapshot.files,
-      })),
-  };
-  return reportSaveResult(safeLocalStorageSet(state.storageKey, JSON.stringify(payload)));
+  const persistence = persistenceByState.get(state);
+  if (!persistence) return;
+  if (persistence.readOnly) {
+    reportSaveResult(false);
+    return;
+  }
+  const change = buildStoreChange(persistence, state);
+  if (!change) return;
+  persistence.queue = persistence.queue
+    .then(() => persistence.store.commit(change))
+    .then(
+      () => reportSaveResult(true),
+      () => {
+        persistence.needsFullWrite = true;
+        return reportSaveResult(false);
+      },
+    );
+}
+
+/** Resolves when every save started so far has finished. */
+export async function flushVirtualWorkspaceSaves(state: VirtualWorkspaceState): Promise<void> {
+  await persistenceByState.get(state)?.queue;
+}
+
+/** Entries the last load could not read and copied to a backup instead. */
+export function countVirtualWorkspaceBackupsFromLoad(state: VirtualWorkspaceState): number {
+  return persistenceByState.get(state)?.backedUp ?? 0;
+}
+
+export async function listVirtualWorkspaceBackups(state: VirtualWorkspaceState): Promise<WorkspaceStoreBackup[]> {
+  return (await persistenceByState.get(state)?.store.listBackups()) ?? [];
 }
 
 export function listVirtualWorkspaceSummaries(state: VirtualWorkspaceState): VirtualWorkspaceSummary[] {

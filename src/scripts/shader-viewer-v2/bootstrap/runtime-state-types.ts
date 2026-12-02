@@ -235,6 +235,8 @@ export type DefinitionNavigationSource =
 
 export type CreateRuntimeStateArgs = {
   root: HTMLElement;
+  /** Loaded from browser storage before the runtime starts (`loadVirtualWorkspaceState`). */
+  virtualWorkspace: VirtualWorkspaceState;
   monaco: MonacoLike;
   editor: any;
   locale: ViewerV2Locale;

@@ -29,6 +29,7 @@ import {
   getVirtualFilePathFromId,
   isVirtualFileId,
   listVirtualWorkspaceFiles,
+  loadVirtualWorkspaceState,
 } from "./state/virtual-workspace-state";
 import { traceRuntime, traceRuntimeError } from "./runtime-trace";
 import {
@@ -561,7 +562,13 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     initialZoomPercent: settings.initialZoomPercent,
   });
 
-  const [monaco, manifest] = await Promise.all([loadMonaco(), loadManifest(versionDir)]);
+  // The saved workspaces load with the rest, so the first analysis already
+  // sees them (includes between workspace files resolve from the start).
+  const [monaco, manifest, virtualWorkspace] = await Promise.all([
+    loadMonaco(),
+    loadManifest(versionDir),
+    loadVirtualWorkspaceState(versionDir),
+  ]);
   const catalog = await loadUnityLanguageCatalog(manifest);
   const quickStartGroups = buildQuickStartGroups(manifest.files);
   traceRuntime("bootstrap", "assets-loaded", {
@@ -610,6 +617,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
 
   const state = createRuntimeState({
     root,
+    virtualWorkspace,
     monaco,
     editor,
     locale: routing.locale,

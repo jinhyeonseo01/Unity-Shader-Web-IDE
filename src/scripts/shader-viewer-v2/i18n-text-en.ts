@@ -270,6 +270,8 @@ export const EN_TEXT = {
   "activity.action.retry": "Retry",
   "activity.workspace.saveFailed": "Your work could not be saved in this browser (storage full or blocked). Export it as a ZIP to keep it.",
   "activity.action.exportZip": "Export ZIP",
+  "activity.workspace.backedUp": "Some saved workspace data could not be read; it was backed up instead of overwritten.",
+  "activity.action.downloadBackup": "Download backup",
   "activity.action.reload": "Reload",
   "layout.symbols.loading": "Loading symbols... IntelliSense limited",
   "layout.symbols.title": "Project Symbols",

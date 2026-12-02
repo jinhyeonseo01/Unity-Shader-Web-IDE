@@ -29,6 +29,8 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "activity.action.retry": "重试",
   "activity.workspace.saveFailed": "无法在此浏览器中保存你的工作（存储空间不足或被阻止）。请导出为 ZIP 保存。",
   "activity.action.exportZip": "导出 ZIP",
+  "activity.workspace.backedUp": "部分已保存的工作区数据无法读取，已备份而未被覆盖。",
+  "activity.action.downloadBackup": "下载备份",
   "activity.action.reload": "刷新",
   "hover.macroOff": "在当前配置中关闭(此处未定义)。",
   "hover.droppedArg": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中(生效的定义: `{location}`)。",
