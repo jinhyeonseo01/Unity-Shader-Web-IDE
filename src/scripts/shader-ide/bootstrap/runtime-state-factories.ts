@@ -1,4 +1,3 @@
-import { getViewerText } from "../i18n";
 import { enabledMacrosWithEnvironment, readStoredRenderingEnvironment } from "./rendering-environment-state";
 import { createSymbolIndexQueryCache } from "../index/symbol-index-query";
 import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-state";
@@ -78,19 +77,6 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     analysisBridgeSettingsByFileId: new Map(args.storedAnalysisBridgeSettings),
     analysisBridgeResolvedStateByFileId: new Map(),
     highlightAnalysisBusy: false,
-    highlightAnalysisPopupTimerId: null,
-    highlightAnalysisPopupShownAt: 0,
-    highlightAnalysisPopupVisible: false,
-    highlightAnalysisProgressToken: null,
-    highlightAnalysisPreloadStepCount: 0,
-    highlightAnalysisPopupTitle: getViewerText(
-      args.locale,
-      "loading.popup.preprocessAnalysisTitle",
-    ),
-    highlightAnalysisPopupDetail: getViewerText(
-      args.locale,
-      "loading.popup.preprocessAnalysisDetail",
-    ),
   };
 }
 

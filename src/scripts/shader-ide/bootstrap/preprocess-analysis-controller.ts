@@ -20,6 +20,7 @@ import {
   syncHighlightMacroPresetId,
 } from "./highlight-macro-state";
 import { removeLoadingPopupTask, upsertLoadingPopupTask } from "../viewer/loading-status";
+import { formatActivityAmount } from "../viewer/activity";
 import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import type { RuntimeState } from "./runtime-state";
 import {
@@ -30,47 +31,23 @@ import {
 import { traceRuntime } from "../runtime-trace";
 import { createFileViewController } from "./file-view-controller";
 import { getLiveModelForFile } from "./model-registry";
-import { keywordContext } from "./index-v5-bridge";
+import { keywordContext, onFileViewProgress } from "./index-v5-bridge";
 import { overridesFromEnabled, persistRenderingEnvironment, type RenderingEnvironmentState } from "./rendering-environment-state";
 import type {
   HighlightAnalysisBusyUiOptions,
   HighlightPreprocessAnalysisDeps,
 } from "./preprocess-analysis-types";
 
-let highlightAnalysisProgressSequence = 0;
-const HIGHLIGHT_ANALYSIS_BUSY_POPUP_TASK_ID = "highlight-analysis:busy";
+const REANALYSIS_CARD_TASK_ID = "highlight-analysis:reanalysis";
+/** Same as the toolbar activity: shorter analyses never show the card. */
+const REANALYSIS_CARD_DELAY_MS = 200;
+/** A finished analysis shows its full bar this long before the card goes. */
+const REANALYSIS_CARD_HOLD_MS = 150;
+
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
     window.setTimeout(resolve, Math.max(0, Math.floor(ms)));
   });
-}
-
-function createHighlightAnalysisProgressToken(): string {
-  highlightAnalysisProgressSequence += 1;
-  return `highlight-analysis-${Date.now()}-${highlightAnalysisProgressSequence}`;
-}
-
-function formatHighlightAnalysisProgressMeta(
-  state: RuntimeState,
-  deps: HighlightPreprocessAnalysisDeps,
-  recursiveVisitCount: number,
-): string {
-  return deps.text(state, "loading.popup.highlightAnalysisProgress", {
-    count: recursiveVisitCount,
-  });
-}
-
-function syncHighlightAnalysisLoadingPopup(state: RuntimeState, deps: HighlightPreprocessAnalysisDeps): void {
-  upsertLoadingPopupTask(
-    state.layout,
-    HIGHLIGHT_ANALYSIS_BUSY_POPUP_TASK_ID,
-    "preprocess-analysis",
-    {
-      title: state.highlightAnalysisPopupTitle || deps.text(state, "loading.popup.preprocessAnalysisTitle"),
-      detail: state.highlightAnalysisPopupDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail"),
-      meta: formatHighlightAnalysisProgressMeta(state, deps, Math.max(0, state.highlightAnalysisPreloadStepCount)),
-    },
-  );
 }
 
 export function createPreprocessAnalysisController(
@@ -86,8 +63,8 @@ export function createPreprocessAnalysisController(
   handleDocumentUpdated: (fileId: string) => void;
   refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
   semanticTokensFor: (fileId: string) => Promise<Uint32Array>;
-  syncHighlightAnalysisModeToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
-  syncExternalHighlightMacrosToWorker: (options?: { progressToken?: string | null }) => Promise<void>;
+  syncHighlightAnalysisModeToWorker: () => Promise<void>;
+  syncExternalHighlightMacrosToWorker: () => Promise<void>;
   applyInactiveSemanticDimmingSetting: (
     enabled: boolean,
     options?: { persist?: boolean; announce?: boolean },
@@ -107,77 +84,89 @@ export function createPreprocessAnalysisController(
   ) => Promise<void>;
   setHighlightSettingsMacroActiveTab: (tabId: HighlightSettingsMacroTabId) => void;
 } {
+  // The settings controls are disabled only while a selection is applied;
+  // the analysis it starts runs on (its card follows it, `trackReanalysis`).
   async function runWithBusyUi<T>(
     task: () => Promise<T>,
     options?: HighlightAnalysisBusyUiOptions,
   ): Promise<T> {
-    const popupDelayMs = 120;
-    const minVisibleMs = 180;
-    const popupMode = options?.popupMode || "auto";
     const previousStatus = state.layout.toolbarStatusEl.textContent || "";
     const syncingStatus = options?.statusText || deps.text(state, "status.highlightSettings.analysisSyncing");
-    const progressToken = options?.trackProgress ? createHighlightAnalysisProgressToken() : null;
-    const showHighlightAnalysisPopup = () => {
-      state.highlightAnalysisPopupTimerId = null;
-      state.highlightAnalysisPopupShownAt = performance.now();
-      state.highlightAnalysisPopupVisible = true;
-      syncHighlightAnalysisLoadingPopup(state, deps);
-    };
-
     state.highlightAnalysisBusy = true;
-    state.highlightAnalysisProgressToken = progressToken;
-    state.highlightAnalysisPreloadStepCount = 0;
-    state.highlightAnalysisPopupTitle = options?.popupTitle || deps.text(state, "loading.popup.preprocessAnalysisTitle");
-    state.highlightAnalysisPopupDetail = options?.popupDetail || deps.text(state, "loading.popup.preprocessAnalysisDetail");
-    state.highlightAnalysisPopupVisible = false;
     deps.setStatus(state, syncingStatus);
     deps.syncUi();
-
-    if (popupMode === "immediate") {
-      showHighlightAnalysisPopup();
-    } else {
-      state.highlightAnalysisPopupTimerId = window.setTimeout(showHighlightAnalysisPopup, popupDelayMs);
-    }
-    traceRuntime("highlight", "busy-ui-start", {
-      popupMode,
-      trackProgress: options?.trackProgress === true,
-      progressToken,
-      title: state.highlightAnalysisPopupTitle,
-    });
-
     try {
       return await task();
     } finally {
-      if (state.highlightAnalysisPopupTimerId !== null) {
-        window.clearTimeout(state.highlightAnalysisPopupTimerId);
-        state.highlightAnalysisPopupTimerId = null;
-      }
-      if (state.highlightAnalysisPopupVisible) {
-        const visibleForMs = performance.now() - state.highlightAnalysisPopupShownAt;
-        if (visibleForMs < minVisibleMs) {
-          await delay(minVisibleMs - visibleForMs);
-        }
-        removeLoadingPopupTask(state.layout, HIGHLIGHT_ANALYSIS_BUSY_POPUP_TASK_ID);
-        state.highlightAnalysisPopupVisible = false;
-        state.highlightAnalysisPopupShownAt = 0;
-      }
       if (state.layout.toolbarStatusEl.textContent === syncingStatus) {
         deps.setStatus(state, previousStatus);
       }
-      state.highlightAnalysisProgressToken = null;
-      state.highlightAnalysisPreloadStepCount = 0;
-      state.highlightAnalysisPopupTitle = deps.text(state, "loading.popup.preprocessAnalysisTitle");
-      state.highlightAnalysisPopupDetail = deps.text(state, "loading.popup.preprocessAnalysisDetail");
       state.highlightAnalysisBusy = false;
       deps.syncUi();
-      traceRuntime("highlight", "busy-ui-complete", {
-        progressToken,
-      });
     }
   }
 
   // File views of the current profile (plan §3.11): tokens, dimming and markers together.
   const fileViews = createFileViewController(state);
+
+  // Re-analysis card (plan §9 7k): after a keyword change, the current file's
+  // view of the new profile: "include 16/33 · 48%" while the worker loads its
+  // sources, then "analyzing", until the view arrives. A newer change takes
+  // over the card; an index view (default profile) is usually too quick to show.
+  let reanalysisRun = 0;
+  let reanalysisCardShown = false;
+  function trackReanalysis(fileId: string): void {
+    const run = ++reanalysisRun;
+    const file = fileId.replace(/^.*\//, "");
+    let progress: { done: number; total: number | null } | null = null;
+    let shown = reanalysisCardShown;
+    const render = () => {
+      if (!shown || run !== reanalysisRun) return;
+      const loading = !!progress && (progress.total === null || progress.done < progress.total);
+      const amount = progress ? formatActivityAmount(progress.done, progress.total, "count") : "";
+      upsertLoadingPopupTask(state.layout, REANALYSIS_CARD_TASK_ID, "preprocess-analysis", {
+        title: deps.text(state, "loading.reanalyze.title", { file }),
+        detail: deps.text(state, "loading.reanalyze.detail"),
+        meta: loading ? deps.text(state, "loading.reanalyze.includes", { amount }) : deps.text(state, "loading.reanalyze.analyzing"),
+        progress: {
+          done: progress?.done ?? 0,
+          total: loading ? progress!.total : null,
+          label: deps.text(state, "loading.reanalyze.title", { file }),
+        },
+      });
+      reanalysisCardShown = true;
+    };
+    const timer = window.setTimeout(() => {
+      shown = true;
+      render();
+    }, REANALYSIS_CARD_DELAY_MS);
+    const stopProgress = onFileViewProgress(fileId, (done, total) => {
+      progress = { done: Math.max(progress?.done ?? 0, done), total };
+      render();
+    });
+    if (shown) render();
+    void fileViews.viewFor(fileId).finally(async () => {
+      window.clearTimeout(timer);
+      stopProgress();
+      if (run !== reanalysisRun) return;
+      if (shown) {
+        // End on a full bar (the include total is an upper bound).
+        if (progress?.total) {
+          progress = { done: progress.total, total: progress.total };
+          upsertLoadingPopupTask(state.layout, REANALYSIS_CARD_TASK_ID, "preprocess-analysis", {
+            title: deps.text(state, "loading.reanalyze.title", { file }),
+            detail: deps.text(state, "loading.reanalyze.detail"),
+            meta: deps.text(state, "loading.reanalyze.includes", { amount: formatActivityAmount(progress.done, progress.total, "count") }),
+            progress: { ...progress, label: deps.text(state, "loading.reanalyze.title", { file }) },
+          });
+        }
+        await delay(REANALYSIS_CARD_HOLD_MS);
+        if (run !== reanalysisRun) return;
+      }
+      removeLoadingPopupTask(state.layout, REANALYSIS_CARD_TASK_ID);
+      reanalysisCardShown = false;
+    });
+  }
 
   // Keywords declared by the current file's units (new analysis core).
   async function refreshHighlightMacroContextCatalog(): Promise<void> {
@@ -205,7 +194,7 @@ export function createPreprocessAnalysisController(
   // current file's semantic tokens (and outline) again. The provider brings
   // the new profile's file view (tokens and dimming together); the old view
   // stays on screen until then (plan §3.11 P5).
-  async function applyAnalysisProfileChange(_options?: { progressToken?: string | null }): Promise<void> {
+  async function applyAnalysisProfileChange(): Promise<void> {
     deps.refreshSemanticTokensForActiveModel(state);
   }
 
@@ -299,14 +288,9 @@ export function createPreprocessAnalysisController(
     deps.syncUi();
 
     try {
-      await runWithBusyUi(async () => {
-        await applyAnalysisProfileChange({
-          progressToken: state.highlightAnalysisProgressToken,
-        });
-      }, {
-        trackProgress: true,
-        popupMode: "immediate",
-      });
+      await runWithBusyUi(() => applyAnalysisProfileChange());
+      const currentFileId = state.documentState.currentFileId;
+      if (currentFileId && getLiveModelForFile(state, currentFileId)) trackReanalysis(currentFileId);
       persistHighlightMacroSettings(state);
       persistRenderingEnvironment(state.renderingEnvironment);
       if (options?.statusText) {

@@ -193,13 +193,6 @@ export type RuntimeState = {
   analysisBridgeSettingsByFileId: Map<string, AnalysisBridgeSettings>;
   analysisBridgeResolvedStateByFileId: Map<string, AnalysisBridgeResolvedState>;
   highlightAnalysisBusy: boolean;
-  highlightAnalysisPopupTimerId: number | null;
-  highlightAnalysisPopupShownAt: number;
-  highlightAnalysisPopupVisible: boolean;
-  highlightAnalysisProgressToken: string | null;
-  highlightAnalysisPreloadStepCount: number;
-  highlightAnalysisPopupTitle: string;
-  highlightAnalysisPopupDetail: string;
   fileViewByFileId: Map<string, ViewerAppliedFileView>;
   inactiveBranchRangeDecorationIdsByFileId: Map<string, string[]>;
   codeZoomPercent: number;

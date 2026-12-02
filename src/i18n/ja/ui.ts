@@ -200,9 +200,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "prompt.workspace.fileTemplate.invalid": "テンプレート選択が無効です。1 から {max} の番号を入力してください。",
   "prompt.workspace.reset.confirm":
     "ワークスペースデータを初期化しますか？仮想ファイル、ブリッジ接続、ワークスペースタブ、ナビゲーション、および関連する編集セッション状態が削除されます。",
-  "loading.popup.preprocessAnalysisTitle": "高精度プリプロセス解析を準備中",
-  "loading.popup.preprocessAnalysisDetail": "include-aware なプリプロセス状態をバックグラウンドで更新しています...",
-  "loading.popup.highlightAnalysisProgress": "解析ステップ数: {count}",
+  "loading.reanalyze.title": "{file} を再解析中",
+  "loading.reanalyze.detail": "選択したキーワードを適用しています。完了するまで現在のハイライトはそのままです。",
+  "loading.reanalyze.includes": "include を読み込み中 {amount}",
+  "loading.reanalyze.analyzing": "解析中…",
   "status.highlightSettings.inactiveDim.enabled": "非アクティブなプリプロセスと動作の暗表示を有効にしました。",
   "status.highlightSettings.inactiveDim.disabled": "非アクティブなプリプロセスと動作の暗表示を無効にしました。",
   "status.highlightSettings.inactiveRange.enabled": "非アクティブなコードの暗表示を有効にしました。",

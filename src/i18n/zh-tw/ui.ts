@@ -198,9 +198,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "prompt.workspace.fileTemplate.invalid": "範本選擇無效。請輸入 1 到 {max} 之間的編號。",
   "prompt.workspace.reset.confirm":
     "要重設工作區資料嗎？虛擬檔案、橋接連線、工作區分頁、導覽以及相關的編輯工作階段狀態將被刪除。",
-  "loading.popup.preprocessAnalysisTitle": "正在準備精確的前置處理分析",
-  "loading.popup.preprocessAnalysisDetail": "正在背景重新整理 include-aware 前置處理狀態...",
-  "loading.popup.highlightAnalysisProgress": "分析步驟數：{count}",
+  "loading.reanalyze.title": "正在重新分析 {file}",
+  "loading.reanalyze.detail": "正在套用所選關鍵字。完成前保留目前的醒目提示。",
+  "loading.reanalyze.includes": "正在載入 include {amount}",
+  "loading.reanalyze.analyzing": "正在分析…",
   "status.highlightSettings.inactiveDim.enabled": "已啟用未啟用分支淡化。",
   "status.highlightSettings.inactiveDim.disabled": "已關閉未啟用分支淡化。",
   "status.highlightSettings.inactiveRange.enabled": "已啟用未啟用程式碼淡化。",

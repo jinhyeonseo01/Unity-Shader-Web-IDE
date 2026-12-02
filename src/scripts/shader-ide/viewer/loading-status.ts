@@ -15,6 +15,8 @@ export type ViewerLoadingPopupContent = {
   detail: string;
   meta?: string | null;
   background?: boolean;
+  /** A bar under the text: filled to done/total, sliding when the total is unknown. `label` names it for assistive tech. */
+  progress?: { done: number; total: number | null; label: string } | null;
 };
 
 type LoadingLayout = Pick<ViewerLayout, "loadingEl" | "loadingStackEl">;
@@ -37,13 +39,6 @@ function createLoadingCard(taskId: string, presetId: ViewerLoadingPopupPresetId)
   const header = document.createElement("div");
   header.className = "shader-ide-loading-header";
 
-  const indicator = document.createElement("div");
-  indicator.className = "shader-ide-loading-indicator";
-  indicator.setAttribute("aria-hidden", "true");
-  const spinner = document.createElement("span");
-  spinner.className = "shader-ide-loading-spinner";
-  indicator.appendChild(spinner);
-
   const title = document.createElement("p");
   title.className = "shader-ide-loading-title";
   title.setAttribute("data-ide-loading-card-title", "");
@@ -57,8 +52,15 @@ function createLoadingCard(taskId: string, presetId: ViewerLoadingPopupPresetId)
   meta.setAttribute("data-ide-loading-card-meta", "");
   meta.hidden = true;
 
-  header.append(indicator, title);
-  card.append(header, detail, meta);
+  const bar = document.createElement("span");
+  bar.className = "shader-ide-loading-bar";
+  bar.setAttribute("data-ide-loading-card-bar", "");
+  bar.setAttribute("role", "progressbar");
+  bar.setAttribute("aria-valuemin", "0");
+  bar.hidden = true;
+
+  header.append(title);
+  card.append(header, detail, meta, bar);
   return card;
 }
 
@@ -93,7 +95,8 @@ export function upsertLoadingPopupTask(
   const titleEl = card.querySelector<HTMLElement>("[data-ide-loading-card-title]");
   const detailEl = card.querySelector<HTMLElement>("[data-ide-loading-card-detail]");
   const metaEl = card.querySelector<HTMLElement>("[data-ide-loading-card-meta]");
-  if (!titleEl || !detailEl || !metaEl) {
+  const barEl = card.querySelector<HTMLElement>("[data-ide-loading-card-bar]");
+  if (!titleEl || !detailEl || !metaEl || !barEl) {
     throw new Error(`Loading card markup is incomplete for task: ${taskId}`);
   }
 
@@ -102,6 +105,20 @@ export function upsertLoadingPopupTask(
   const meta = String(content.meta || "").trim();
   metaEl.textContent = meta;
   metaEl.hidden = !meta;
+  const progress = content.progress ?? null;
+  barEl.hidden = !progress;
+  const determinate = !!progress && progress.total !== null && progress.total > 0;
+  barEl.classList.toggle("is-determinate", determinate);
+  if (progress) barEl.setAttribute("aria-label", progress.label);
+  if (determinate) {
+    barEl.style.setProperty("--ide-loading-share", Math.min(1, progress.done / (progress.total as number)).toFixed(3));
+    barEl.setAttribute("aria-valuemax", String(progress.total));
+    barEl.setAttribute("aria-valuenow", String(progress.done));
+  } else {
+    barEl.style.removeProperty("--ide-loading-share");
+    barEl.removeAttribute("aria-valuemax");
+    barEl.removeAttribute("aria-valuenow");
+  }
   if (content.background) {
     card.setAttribute(LOADING_CARD_BACKGROUND_ATTR, "true");
   } else {

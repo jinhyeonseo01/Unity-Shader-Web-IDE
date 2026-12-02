@@ -1514,17 +1514,6 @@
     text-align: center;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-loading-spinner {
-    display: inline-block;
-    border-radius: 999px;
-    border: 2px solid rgba(255, 255, 255, 0.14);
-    border-right-color: #3794ff;
-    border-top-color: #3794ff;
-    animation: shader-ide-spinner-rotate 0.72s linear infinite;
-    box-sizing: border-box;
-    flex: 0 0 auto;
-  }
-
   .shader-code-viewer-root--ide .shader-ide-feature-nav {
     display: inline-flex;
     align-items: center;
@@ -4248,26 +4237,10 @@
     min-width: 0;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-loading-indicator {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.16rem;
-    height: 1.16rem;
-    flex: 0 0 auto;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-loading-spinner {
-    width: 1.02rem;
-    height: 1.02rem;
-  }
-
   .shader-code-viewer-root--ide .shader-ide-loading-title {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: #f0f0f0;
     line-height: 1.2;
     min-width: 0;
@@ -4288,6 +4261,49 @@
     font-size: 0.69rem;
     color: #9da5b4;
     letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Card progress (7k): same behavior as the toolbar activity bar. */
+  .shader-code-viewer-root--ide .shader-ide-loading-bar {
+    display: block;
+    position: relative;
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--ide-hover);
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-loading-bar[hidden] {
+    display: none;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-loading-bar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 30%;
+    background: var(--ide-loading-accent);
+    animation: ide-activity-slide 1.1s ease-in-out infinite;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-loading-bar.is-determinate::before {
+    left: 0;
+    width: 100%;
+    transform: scaleX(var(--ide-loading-share, 0));
+    transform-origin: left center;
+    transition: transform 0.1s linear;
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shader-code-viewer-root--ide .shader-ide-loading-bar::before {
+      animation: none;
+      left: 0;
+      width: 100%;
+      opacity: 0.6;
+    }
   }
 
   .shader-code-viewer-root--ide .shader-ide-workspace-dialog {
@@ -4413,16 +4429,6 @@
     border-color: #9d4747;
     background: #702424;
     color: #fff1f1;
-  }
-
-  @keyframes shader-ide-spinner-rotate {
-    from {
-      transform: rotate(0deg);
-    }
-
-    to {
-      transform: rotate(360deg);
-    }
   }
 
   @media (max-width: 980px) {

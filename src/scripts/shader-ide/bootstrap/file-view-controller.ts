@@ -182,6 +182,8 @@ export function createFileViewController(state: RuntimeState) {
     clearDecorationsForFile,
     refreshCurrentFile,
     semanticTokensFor,
+    /** The view of the file's current version and profile (shared with the editor's request). */
+    viewFor: ensure,
   };
 }
 

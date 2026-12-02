@@ -3,10 +3,6 @@ import type { RuntimeState } from "./runtime-state";
 import type { HighlightTextFn } from "./highlight-preprocess-ui";
 
 export type HighlightAnalysisBusyUiOptions = {
-  trackProgress?: boolean;
-  popupMode?: "auto" | "immediate";
-  popupTitle?: string;
-  popupDetail?: string;
   statusText?: string;
 };
 

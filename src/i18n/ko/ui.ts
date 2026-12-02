@@ -432,9 +432,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
     "읽을 수 있는 항목: {entries}\n확장자: {summary}\n가져올 확장자를 쉼표로 입력하세요.\n예: hlsl,hlsli 또는 all",
   "prompt.workspace.folderName": "폴더 이름",
 
-  "loading.popup.preprocessAnalysisTitle": "정밀 전처리 분석 준비 중",
-  "loading.popup.preprocessAnalysisDetail": "include-aware 전처리 상태를 백그라운드에서 갱신하는 중...",
-  "loading.popup.highlightAnalysisProgress": "분석 진행 단계: {count}",
+  "loading.reanalyze.title": "{file} 다시 분석 중",
+  "loading.reanalyze.detail": "고른 키워드를 적용합니다. 끝날 때까지 지금 강조가 그대로 있습니다.",
+  "loading.reanalyze.includes": "include 불러오는 중 {amount}",
+  "loading.reanalyze.analyzing": "분석 중…",
   "status.file.symbolsUnavailable": "{fileId} ({lineCount}줄) · 심볼 사용 불가",
   "status.file.symbolsLoading": "{fileId} ({lineCount}줄) · 심볼 로딩 중...",
   "status.file.symbolsReady": "{fileId} ({lineCount}줄)",

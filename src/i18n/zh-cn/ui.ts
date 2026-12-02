@@ -198,9 +198,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "prompt.workspace.fileTemplate.invalid": "模板选择无效。请输入 1 到 {max} 之间的编号。",
   "prompt.workspace.reset.confirm":
     "要重置工作区数据吗？虚拟文件、桥接连接、工作区标签、导航以及相关编辑会话状态将被删除。",
-  "loading.popup.preprocessAnalysisTitle": "正在准备精确预处理分析",
-  "loading.popup.preprocessAnalysisDetail": "正在后台刷新 include-aware 预处理状态...",
-  "loading.popup.highlightAnalysisProgress": "分析步骤数：{count}",
+  "loading.reanalyze.title": "正在重新分析 {file}",
+  "loading.reanalyze.detail": "正在应用所选关键字。完成前保留当前高亮。",
+  "loading.reanalyze.includes": "正在加载 include {amount}",
+  "loading.reanalyze.analyzing": "正在分析…",
   "status.highlightSettings.inactiveDim.enabled": "已启用非活动分支弱化显示。",
   "status.highlightSettings.inactiveDim.disabled": "已关闭非活动分支弱化显示。",
   "status.highlightSettings.inactiveRange.enabled": "已启用非活动代码弱化显示。",

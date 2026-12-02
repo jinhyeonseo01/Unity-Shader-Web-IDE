@@ -439,9 +439,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
     "Читаемые записи: {entries}\nРасширения: {summary}\nВведите расширения для импорта (через запятую).\nПримеры: hlsl,hlsli или all",
   "prompt.workspace.folderName": "Имя папки",
 
-  "loading.popup.preprocessAnalysisTitle": "Подготовка точного анализа препроцессора",
-  "loading.popup.preprocessAnalysisDetail": "Обновление состояния препроцессора с учётом include в фоне...",
-  "loading.popup.highlightAnalysisProgress": "Шагов анализа: {count}",
+  "loading.reanalyze.title": "Повторный анализ {file}",
+  "loading.reanalyze.detail": "Применяются выбранные ключевые слова. До завершения остаётся текущая подсветка.",
+  "loading.reanalyze.includes": "Загрузка include {amount}",
+  "loading.reanalyze.analyzing": "Анализ…",
   "status.file.symbolsUnavailable": "{fileId} (строк: {lineCount}) · символы недоступны",
   "status.file.symbolsLoading": "{fileId} (строк: {lineCount}) · загрузка символов...",
   "status.file.symbolsReady": "{fileId} (строк: {lineCount})",

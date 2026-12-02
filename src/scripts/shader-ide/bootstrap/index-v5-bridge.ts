@@ -508,6 +508,19 @@ type WorkerReply =
 // network may need many include rounds, each of which reports progress).
 const WORKER_IDLE_TIMEOUT_MS = 15000;
 
+/** Include loading progress of a file's view in the worker (the re-analysis card follows it). */
+export type FileViewProgress = (done: number, total: number | null) => void;
+const fileViewProgress = new Map<string, Set<FileViewProgress>>();
+export function onFileViewProgress(fileId: string, listener: FileViewProgress): () => void {
+  const listeners = fileViewProgress.get(fileId) ?? new Set<FileViewProgress>();
+  fileViewProgress.set(fileId, listeners);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) fileViewProgress.delete(fileId);
+  };
+}
+
 function workspaceWorker(): Worker | null {
   if (worker) return worker;
   try {
@@ -568,6 +581,7 @@ function requestWorker<T>(method: string, fileId: string, text: string, line: nu
       }
       report(done, total);
       if (total !== null && done >= total) relabel({ key: "activity.analyze", params });
+      if (method === "fileView") fileViewProgress.get(fileId)?.forEach((listener) => listener(done, total));
     });
     pending.set(id, (value) => {
       clearTimeout(timer);

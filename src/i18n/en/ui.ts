@@ -438,9 +438,10 @@ export const VIEWER_TEXT = {
     "Readable entries: {entries}\nExtensions: {summary}\nEnter extensions to import (comma).\nExamples: hlsl,hlsli or all",
   "prompt.workspace.folderName": "Folder name",
 
-  "loading.popup.preprocessAnalysisTitle": "Preparing Accurate Preprocess Analysis",
-  "loading.popup.preprocessAnalysisDetail": "Refreshing include-aware preprocess state in background...",
-  "loading.popup.highlightAnalysisProgress": "Analysis steps: {count}",
+  "loading.reanalyze.title": "Re-analyzing {file}",
+  "loading.reanalyze.detail": "Applying the selected keywords. The current highlighting stays until it finishes.",
+  "loading.reanalyze.includes": "Loading includes {amount}",
+  "loading.reanalyze.analyzing": "Analyzing…",
   "status.file.symbolsUnavailable": "{fileId} ({lineCount} lines) · symbols unavailable",
   "status.file.symbolsLoading": "{fileId} ({lineCount} lines) · symbols loading...",
   "status.file.symbolsReady": "{fileId} ({lineCount} lines)",
