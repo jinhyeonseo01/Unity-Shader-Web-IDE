@@ -37,7 +37,6 @@ export type EditorDocumentControllerDeps = {
   rebuildVirtualIncludeEdgesForFile: (state: RuntimeState, fileId: string) => void;
   applyEditorModeState: (state: RuntimeState, announce?: boolean) => void;
   highlight: {
-    setPopoverOpen: (open: boolean) => void;
     refreshInactiveRangesForActiveFile: (options?: { forceRequest?: boolean }) => Promise<void>;
     handleActiveFileChanged: (
       fileId: string,
@@ -476,9 +475,6 @@ export function createEditorDocumentController(
       previousFileId: state.documentState.currentFileId,
     });
     deps.workbench.captureActiveEditorCursor();
-    if (state.highlightSettingsPopoverOpen) {
-      deps.highlight.setPopoverOpen(false);
-    }
     const model = await deps.modelLifecycle.ensureModel(fileId);
     state.editor.setModel(model);
     state.documentState.currentFileId = fileId;

@@ -744,7 +744,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
     triggerFileDownload,
     registerHighlightUiBindings: () => highlightController.registerUiBindings(),
-    setHighlightPopoverOpen: (open) => highlightController.setPopoverOpen(open),
     syncHighlightUi: () => highlightController.syncUi(),
     refreshHighlightInactiveRanges: () => highlightController.refreshInactiveRangesForActiveFile(),
     updateNavigationButtons: () => requireMountedEditorDocumentController().updateNavigationButtons(),
@@ -772,7 +771,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     rebuildVirtualIncludeEdgesForFile,
     applyEditorModeState,
     highlight: {
-      setPopoverOpen: (open) => highlightController.setPopoverOpen(open),
       refreshInactiveRangesForActiveFile: (options) => highlightController.refreshInactiveRangesForActiveFile(options),
       handleActiveFileChanged: (fileId, options) => highlightController.handleActiveFileChanged(fileId, options),
       handleDocumentUpdated: (fileId) => highlightController.handleDocumentUpdated(fileId),
@@ -791,9 +789,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     setStatus,
     editorDocument: editorDocumentController,
     modelLifecycle: modelLifecycleController,
-    highlight: {
-      setPopoverOpen: (open) => highlightController.setPopoverOpen(open),
-    },
     fileViews: {
       semanticTokensFor: (fileId) => highlightController.semanticTokensFor(fileId),
     },

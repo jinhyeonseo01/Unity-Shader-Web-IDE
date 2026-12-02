@@ -23,7 +23,6 @@ import {
   createDefaultAnalysisBridgeSettings,
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
-import type { HighlightSettingsTabId } from "./runtime-state";
 import {
   DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
   DEFAULT_INACTIVE_SEMANTIC_DIMMING,
@@ -50,8 +49,6 @@ export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysis
 export type HighlightPreprocessController = {
   syncUi: () => void;
   registerUiBindings: () => void;
-  setPopoverOpen: (open: boolean) => void;
-  isPopoverTarget: (target: EventTarget | null) => boolean;
   handleActiveFileChanged: (
     fileId: string,
     options?: { awaitDecorations?: boolean; refreshContextIfOpen?: boolean },
@@ -346,7 +343,6 @@ export function createHighlightPreprocessController(
         await analysis.applyAnalysisBridgeSettingsForFile(currentFileId, createDefaultAnalysisBridgeSettings());
       }
       state.highlightMacroSearchQuery = "";
-      analysis.setHighlightSettingsActiveTab("analyzer");
       analysis.setHighlightSettingsMacroActiveTab("presets");
       deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.completed"));
     } catch (error) {
@@ -380,7 +376,6 @@ export function createHighlightPreprocessController(
     onRefreshAnalyzer: () => {
       void refreshBridgeStateForCurrentFile();
     },
-    onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => analysis.setHighlightSettingsActiveTab(tabId),
     onSwitchHighlightSettingsMacroTab: (tabId) => analysis.setHighlightSettingsMacroActiveTab(tabId),
     onToggleInactiveBranchRangeDimming: async () => {
       const next = !state.inactiveBranchRangeDimmingEnabled;
@@ -416,8 +411,6 @@ export function createHighlightPreprocessController(
   return {
     syncUi: () => ui.syncUi(),
     registerUiBindings: () => ui.registerUiBindings(),
-    setPopoverOpen: (open) => ui.setPopoverOpen(open),
-    isPopoverTarget: (target) => ui.isPopoverTarget(target),
     handleActiveFileChanged: (fileId, options) => analysis.handleActiveFileChanged(fileId, options),
     handleDocumentUpdated: (fileId) => analysis.handleDocumentUpdated(fileId),
     refreshInactiveRangesForActiveFile: (options) => analysis.refreshInactiveRangesForActiveFile(options),

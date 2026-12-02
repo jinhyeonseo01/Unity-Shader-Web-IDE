@@ -8,7 +8,6 @@ import {
   type ViewerHelpDoc,
   type ViewerHelpLocale,
   type ViewerHelpSection,
-  type ViewerHelpSectionId,
 } from "./help-doc-types";
 
 /**

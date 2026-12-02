@@ -23,9 +23,6 @@ export type MonacoRegistrationControllerDeps = {
     "flushPendingDocumentUpdate" | "navigateHistory" | "navigateToEntry" | "updateNavigationButtons"
   >;
   modelLifecycle: Pick<ModelLifecycleController, "captureLiveModelSnapshot" | "ensureModel">;
-  highlight: {
-    setPopoverOpen: (open: boolean) => void;
-  };
   // File views (plan §3.11): the semantic tokens provider's only source.
   fileViews: {
     semanticTokensFor: (fileId: string) => Promise<Uint32Array>;
@@ -64,7 +61,6 @@ export function createMonacoRegistrationController(
   const actions = createMonacoEditorActions(state, {
     editorDocument: deps.editorDocument,
     workbench: deps.workbench,
-    highlight: deps.highlight,
     strictNavigation,
     text: deps.text,
     setStatus: deps.setStatus,

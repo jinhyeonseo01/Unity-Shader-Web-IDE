@@ -4,7 +4,6 @@ type LayoutText = (key: ViewerTextKey, params?: ViewerTextParams) => string;
 
 export function renderViewerLayoutMarkup(
   text: LayoutText,
-  highlightSettingsPopoverId: string,
 ): string {
   return `
     <header class="shader-ide-topbar">
@@ -147,8 +146,8 @@ export function renderViewerLayoutMarkup(
         </div>
         <div class="shader-ide-list" data-ide-outline-list></div>
       </aside>
-        <!-- Tool views share this host: the open tool's part of the settings
-             dialog moves into the body (bootstrap/highlight-preprocess-ui.ts). -->
+        <!-- Tool views share this host: the open tool's panel moves from the
+             hidden parking area into the body (bootstrap/highlight-preprocess-ui.ts). -->
         <aside class="shader-ide-panel shader-ide-tool-view shader-ide-analyzer" id="ide-tool-panel" data-ide-tool-host hidden>
           <div class="shader-ide-panel-head">
             <div class="shader-ide-panel-head-left">
@@ -156,7 +155,6 @@ export function renderViewerLayoutMarkup(
               <span class="shader-ide-panel-subtitle" data-ide-tool-subtitle>${text("layout.analyzerPanel.subtitle")}</span>
             </div>
           </div>
-          <p class="shader-ide-tool-note" data-ide-tool-note hidden>${text("layout.toolPanel.inDialog")}</p>
           <div class="shader-ide-analyzer-body" data-ide-tool-body></div>
         </aside>
       </div>
@@ -197,19 +195,6 @@ export function renderViewerLayoutMarkup(
               <button type="button" class="shader-ide-btn shader-ide-activity-action" data-ide-activity-action hidden></button>
             </span>
             <p class="shader-ide-status" data-ide-status>${text("layout.status.ready")}</p>
-            <button
-              type="button"
-              class="shader-ide-btn shader-ide-btn--subtle shader-ide-highlight-settings-button"
-              data-ide-highlight-settings-button
-              title="${text("layout.highlightSettings.button.title")}"
-              aria-label="${text("layout.highlightSettings.button.aria")}"
-              aria-haspopup="dialog"
-              aria-controls="${highlightSettingsPopoverId}"
-              aria-expanded="false"
-            >
-              <span class="shader-ide-icon-slot shader-ide-icon-slot--inline" data-ide-icon-highlight-settings></span>
-              <span>${text("layout.highlightSettings.button.label")}</span>
-            </button>
           </div>
         </header>
         <div class="shader-ide-tabs" data-ide-tab-strip></div>
@@ -269,7 +254,7 @@ export function renderViewerLayoutMarkup(
                 type="button"
                 class="shader-ide-docs-lightbox-close"
                 data-ide-docs-lightbox-close
-                aria-label="${text("layout.highlightSettings.close.aria")}"
+                aria-label="${text("docs.lightbox.close")}"
               >
                 ×
               </button>
@@ -313,49 +298,7 @@ export function renderViewerLayoutMarkup(
         </footer>
       </section>
     </div>
-    <section
-      class="shader-ide-highlight-settings-popover"
-      id="${highlightSettingsPopoverId}"
-      data-ide-highlight-settings-popover
-      role="dialog"
-      aria-label="${text("layout.highlightSettings.title")}"
-      hidden
-    >
-      <div class="shader-ide-highlight-settings-popover-head">
-        <div class="shader-ide-highlight-settings-popover-head-copy">
-          <p class="shader-ide-highlight-settings-title">${text("layout.highlightSettings.title")}</p>
-          <p class="shader-ide-highlight-settings-description">${text("layout.highlightSettings.description")}</p>
-        </div>
-        <button
-          type="button"
-          class="shader-ide-icon-btn shader-ide-highlight-settings-close"
-          data-ide-highlight-settings-close
-          title="${text("layout.highlightSettings.close.title")}"
-          aria-label="${text("layout.highlightSettings.close.aria")}"
-        >
-          <span class="shader-ide-icon-slot shader-ide-icon-slot--inline" data-ide-icon-highlight-settings-close></span>
-        </button>
-      </div>
-      <div class="shader-ide-highlight-settings-tabs" role="tablist" aria-label="${text("layout.highlightSettings.tabs.aria")}">
-        <button
-          type="button"
-          class="shader-ide-highlight-settings-tab is-active"
-          data-ide-highlight-settings-tab-analyzer
-          role="tab"
-          aria-selected="true"
-        >
-          ${text("layout.highlightSettings.tabs.analyzer")}
-        </button>
-        <button
-          type="button"
-          class="shader-ide-highlight-settings-tab"
-          data-ide-highlight-settings-tab-general
-          role="tab"
-          aria-selected="false"
-        >
-          ${text("layout.highlightSettings.tabs.general")}
-        </button>
-      </div>
+    <div class="shader-ide-tool-parking" data-ide-tool-parking hidden>
       <div class="shader-ide-highlight-settings-panel shader-ide-highlight-settings-panel--general" data-ide-highlight-settings-panel-general>
       <section class="shader-ide-highlight-settings-group">
         <div class="shader-ide-highlight-settings-group-children">
@@ -447,7 +390,7 @@ export function renderViewerLayoutMarkup(
         </div>
       </div>
       </div>
-      <div class="shader-ide-highlight-settings-panel" data-ide-highlight-settings-panel-analyzer hidden>
+      <div class="shader-ide-highlight-settings-panel" data-ide-highlight-settings-panel-analyzer>
         <div class="shader-ide-highlight-settings-reserved">
           <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.title")}</p>
           <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.analyzer.description")}</p>
@@ -583,7 +526,7 @@ export function renderViewerLayoutMarkup(
           </button>
         </div>
       </div>
-    </section>
+    </div>
     <div
       class="shader-ide-workspace-dialog"
       data-ide-workspace-dialog

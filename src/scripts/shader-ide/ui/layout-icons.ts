@@ -16,8 +16,6 @@ import {
   Languages,
   Link,
   EllipsisVertical,
-  SlidersHorizontal,
-  X,
 } from "lucide";
 
 type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
@@ -71,9 +69,7 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-ide-icon-load-zip]", FolderOpen as IconNode],
     ["[data-ide-icon-export-zip]", Download as IconNode],
     ["[data-ide-icon-workspace-menu]", EllipsisVertical as IconNode],
-    ["[data-ide-icon-highlight-settings]", SlidersHorizontal as IconNode],
     ["[data-ide-icon-files-filter]", ListFilter as IconNode],
-    ["[data-ide-icon-highlight-settings-close]", X as IconNode],
     ["[data-ide-icon-nav-back]", ArrowLeft as IconNode],
     ["[data-ide-icon-nav-forward]", ArrowRight as IconNode],
     ["[data-ide-icon-export]", Download as IconNode],

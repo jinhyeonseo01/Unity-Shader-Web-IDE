@@ -7,7 +7,7 @@ import {
   isAnalysisBridgeSettingsEmpty,
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
-import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId, HighlightSettingsTabId } from "./runtime-state";
+import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId } from "./runtime-state";
 import {
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
@@ -105,7 +105,6 @@ export function createPreprocessAnalysisController(
     fileId: string,
     nextSettings: AnalysisBridgeSettings,
   ) => Promise<void>;
-  setHighlightSettingsActiveTab: (tabId: HighlightSettingsTabId) => void;
   setHighlightSettingsMacroActiveTab: (tabId: HighlightSettingsMacroTabId) => void;
 } {
   async function runWithBusyUi<T>(
@@ -323,11 +322,6 @@ export function createPreprocessAnalysisController(
     }
   }
 
-  function setHighlightSettingsActiveTab(tabId: HighlightSettingsTabId): void {
-    state.highlightSettingsActiveTab = tabId;
-    deps.syncUi();
-  }
-
   function setHighlightSettingsMacroActiveTab(tabId: HighlightSettingsMacroTabId): void {
     state.highlightSettingsMacroActiveTab = tabId;
     deps.syncUi();
@@ -396,8 +390,8 @@ export function createPreprocessAnalysisController(
       return;
     }
     await refreshAnalysisBridgeStateForFile(fileId);
-    // The keyword list shows in the settings dialog or in the analyzer side view.
-    if (options?.refreshContextIfOpen !== false && (state.highlightSettingsPopoverOpen || state.sideViews.isShown("analyzer"))) {
+    // The keyword list shows in the analyzer side view.
+    if (options?.refreshContextIfOpen !== false && state.sideViews.isShown("analyzer")) {
       void refreshHighlightMacroContextCatalog();
     }
     if (state.documentState.currentFileId === fileId) {
@@ -430,7 +424,7 @@ export function createPreprocessAnalysisController(
         });
       });
     }
-    if (state.highlightSettingsPopoverOpen && currentFileId === fileId) {
+    if (state.sideViews.isShown("analyzer") && currentFileId === fileId) {
       void refreshHighlightMacroContextCatalog();
     }
   }
@@ -449,7 +443,6 @@ export function createPreprocessAnalysisController(
     commitHighlightMacroSelection,
     refreshAnalysisBridgeStateForFile,
     applyAnalysisBridgeSettingsForFile,
-    setHighlightSettingsActiveTab,
     setHighlightSettingsMacroActiveTab,
   };
 }

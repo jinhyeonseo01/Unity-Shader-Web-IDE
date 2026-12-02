@@ -33,7 +33,6 @@ export type WorkbenchPagesActionsDeps = {
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
   requestProjectSymbolHydration: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
-  setHighlightPopoverOpen: (open: boolean) => void;
   syncHighlightUi: () => void;
   refreshHighlightInactiveRanges: () => Promise<void>;
   updateNavigationButtons: () => void;
@@ -91,9 +90,6 @@ export function createWorkbenchPagesActionsController(
   deps: WorkbenchPagesActionsDeps,
 ): WorkbenchPagesActionsController {
   function activateQuickStartTab(options?: { ensureTab?: boolean; focusEditor?: boolean }): void {
-    if (state.highlightSettingsPopoverOpen) {
-      deps.setHighlightPopoverOpen(false);
-    }
     deps.session.captureActiveEditorCursor();
     if (options?.ensureTab !== false) {
       deps.session.ensureFileTabOpen(QUICK_START_TAB_ID);
@@ -114,7 +110,7 @@ export function createWorkbenchPagesActionsController(
     deps.surface.renderFilesList(null);
     deps.surface.syncToolbarTransferButtons();
     deps.session.syncActiveFileQueryParam(null);
-    if (state.highlightSettingsPopoverOpen) {
+    if (state.sideViews.isShown("analyzer")) {
       state.highlightContextMacros = [];
       state.highlightContextSourceFileIds = [];
       state.highlightContextGroups = [];
@@ -476,9 +472,6 @@ export function createWorkbenchPagesActionsController(
       openTabCount: state.workbenchState.openTabFileIds.length,
     });
     deps.session.captureActiveEditorCursor();
-    if (state.highlightSettingsPopoverOpen) {
-      deps.setHighlightPopoverOpen(false);
-    }
     const tabs = state.workbenchState.openTabFileIds;
     const index = tabs.indexOf(fileId);
     if (index < 0) return;
@@ -516,9 +509,6 @@ export function createWorkbenchPagesActionsController(
       openTabCount: state.workbenchState.openTabFileIds.length,
     });
     deps.session.captureActiveEditorCursor();
-    if (state.highlightSettingsPopoverOpen) {
-      deps.setHighlightPopoverOpen(false);
-    }
     state.workbenchState.openTabFileIds.splice(0, state.workbenchState.openTabFileIds.length);
     activateQuickStartTab({ ensureTab: true, focusEditor: true });
     deps.session.persistSessionSnapshot(undefined, { resume: true });
@@ -548,7 +538,6 @@ export function createWorkbenchPagesActionsController(
   function registerUiBindings(): void {
     traceRuntime("workbench", "register-ui-bindings");
     state.layout.languageSelectEl.addEventListener("change", () => {
-      deps.setHighlightPopoverOpen(false);
       const nextLocale = state.layout.languageSelectEl.value as ViewerLocale;
       if (nextLocale === state.locale) return;
       deps.session.persistSessionSnapshot();
@@ -557,7 +546,6 @@ export function createWorkbenchPagesActionsController(
     });
 
     state.layout.featureNavEl.addEventListener("click", (event) => {
-      deps.setHighlightPopoverOpen(false);
       const target = event.target as HTMLElement | null;
       const link = target?.closest?.("a[data-ide-feature]") as HTMLAnchorElement | null;
       if (!link) return;
@@ -571,7 +559,6 @@ export function createWorkbenchPagesActionsController(
     });
 
     state.layout.indexSearchInputEl.addEventListener("input", () => {
-      deps.setHighlightPopoverOpen(false);
       state.indexQuery = state.layout.indexSearchInputEl.value || "";
       deps.session.persistSessionSnapshot(undefined, { resume: true });
       if (!deps.session.isIndexPageActive()) return;
@@ -579,7 +566,6 @@ export function createWorkbenchPagesActionsController(
     });
 
     state.layout.indexKindSelectEl.addEventListener("change", () => {
-      deps.setHighlightPopoverOpen(false);
       state.indexKindFilter = state.layout.indexKindSelectEl.value || "all";
       deps.session.persistSessionSnapshot(undefined, { resume: true });
       if (!deps.session.isIndexPageActive()) return;
@@ -592,7 +578,6 @@ export function createWorkbenchPagesActionsController(
     }, { passive: true });
 
     state.layout.modeSelectEl.addEventListener("change", () => {
-      deps.setHighlightPopoverOpen(false);
       if (!deps.session.isEditWorkspacePageActive()) {
         state.uiState.isEditable = false;
         deps.applyEditorModeState(state, false);
@@ -613,7 +598,6 @@ export function createWorkbenchPagesActionsController(
 
     state.layout.exportButtonEl.addEventListener("click", () => {
       deps.workspace.hideContextMenu();
-      deps.setHighlightPopoverOpen(false);
       if (deps.session.isGraphPageActive()) {
         return;
       }
@@ -630,13 +614,11 @@ export function createWorkbenchPagesActionsController(
 
     state.layout.shareButtonEl.addEventListener("click", () => {
       deps.workspace.hideContextMenu();
-      deps.setHighlightPopoverOpen(false);
       void copyShareLink();
     });
 
     state.layout.embedButtonEl.addEventListener("click", () => {
       deps.workspace.hideContextMenu();
-      deps.setHighlightPopoverOpen(false);
       void copyEmbedSnippet();
     });
 

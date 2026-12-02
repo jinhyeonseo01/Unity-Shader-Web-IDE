@@ -19,9 +19,6 @@ export function createMonacoEditorActions(
       focusFilesSearch: () => void;
       closeFileTab: (fileId: string) => Promise<void>;
     };
-    highlight: {
-      setPopoverOpen: (open: boolean) => void;
-    };
     strictNavigation: {
       runGoToDefinitionFromEditor: (source: DefinitionNavigationSource) => Promise<void>;
     };
@@ -279,7 +276,6 @@ export function createMonacoEditorActions(
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      deps.highlight.setPopoverOpen(false);
       if (isGoDef) runGoToDefinition("editor-keyboard");
       else if (isHistoryBack) void deps.editorDocument.navigateHistory("back");
       else if (isHistoryForward) void deps.editorDocument.navigateHistory("forward");
@@ -297,11 +293,9 @@ export function createMonacoEditorActions(
     }, true);
 
     state.layout.navBackEl.addEventListener("click", () => {
-      deps.highlight.setPopoverOpen(false);
       void deps.editorDocument.navigateHistory("back");
     });
     state.layout.navForwardEl.addEventListener("click", () => {
-      deps.highlight.setPopoverOpen(false);
       void deps.editorDocument.navigateHistory("forward");
     });
     deps.editorDocument.updateNavigationButtons();

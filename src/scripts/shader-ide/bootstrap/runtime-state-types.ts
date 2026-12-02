@@ -88,7 +88,6 @@ export type SemanticEnvironmentSignature = DocumentSignature & {
   key: string;
 };
 
-export type HighlightSettingsTabId = "general" | "analyzer";
 export type HighlightSettingsMacroTabId = "presets" | "environment" | "individual";
 
 export type AnalysisBridgeSettings = {
@@ -184,8 +183,6 @@ export type RuntimeState = {
   runtimeTraceEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
-  highlightSettingsPopoverOpen: boolean;
-  highlightSettingsActiveTab: HighlightSettingsTabId;
   highlightSettingsMacroActiveTab: HighlightSettingsMacroTabId;
   highlightMacroSearchQuery: string;
   highlightMacroPresetId: HighlightMacroPresetId;

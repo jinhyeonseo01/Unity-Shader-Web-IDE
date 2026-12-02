@@ -760,6 +760,10 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 9 | S7 동작 확인 도구 | |
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
 
+7a 분석기 설정 UI 정리(사용자 요청 2026-12-02):
+- [x] 상세 설정 버튼과 팝오버 제거 — 이 커밋. 버튼은 분석기·표시 설정을 팝오버로 한 번 더 여는 길이었다(같은 패널이 왼쪽 레일의 도구로도 열린다). 버튼을 지우면 팝오버를 열 길이 없어 함께 지웠다: 팝오버 머리·닫기·탭, 열림 상태(`highlightSettingsPopoverOpen`, `highlightSettingsActiveTab`), 위치 계산, 여닫기 호출 20여 곳, CSS 규칙 25개, 문구 키 11개(10개 언어). 패널은 도구가 닫혀 있을 때 숨은 보관 영역(`data-ide-tool-parking`)에 있다. 문서 이미지 확대 창의 닫기 버튼이 상세 설정 닫기 문구를 빌려 쓰던 것을 `docs.lightbox.close`로 바꿨다. 확인: `tsc`(`--noUnusedLocals` 포함), `check:runtime`, `build`, 브라우저(헤더에 버튼 없음, 분석기·표시 설정 도구가 열림, 콘솔 오류 없음)
+- [ ] "직접 매크로 연결" → "매크로 연결", 프리셋과 렌더링 환경 탭 합치기
+
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
 - [x] S1 도움말 문서 zh·ja 판 — `5c11703c`
   - `docs/content/zh/`, `ja/`에 10편씩(영어 원문 기준). 버튼·메뉴 이름은 그 언어의 화면 표기를 따른다. 화면이 아직 영어인 항목(뷰어 텍스트에 zh·ja 키가 없는 것: `Host .shader`, `Auto infer`, `Localize To Workspace`, `Create file`, 분석기 구역 이름 등)은 영어로 쓴다. R9에서 그 키를 번역하면 문서 표기도 함께 맞춘다

@@ -38,7 +38,6 @@ export type WorkbenchPagesControllerDeps = {
   applyAllKnownDiagnostics: (state: RuntimeState) => void;
   requestProjectSymbolHydration: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
-  setHighlightPopoverOpen: (open: boolean) => void;
   syncHighlightUi: () => void;
   refreshHighlightInactiveRanges: () => Promise<void>;
   updateNavigationButtons: () => void;
@@ -102,7 +101,6 @@ export function createWorkbenchPagesController(
     openFile: deps.openFile,
     requestProjectSymbolHydration: deps.requestProjectSymbolHydration,
     triggerFileDownload: deps.triggerFileDownload,
-    setHighlightPopoverOpen: deps.setHighlightPopoverOpen,
     syncHighlightUi: deps.syncHighlightUi,
     refreshHighlightInactiveRanges: deps.refreshHighlightInactiveRanges,
     updateNavigationButtons: deps.updateNavigationButtons,

@@ -231,18 +231,6 @@
     min-width: 0;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-tool-note {
-    margin: 0.5rem 0.6rem 0;
-    padding: 0.42rem 0.55rem;
-    border: 1px solid #2f2f33;
-    border-radius: 0.28rem;
-    background: #252526;
-    color: #c8c8c8;
-    font-family: var(--ide-ui-font);
-    font-size: 0.72rem;
-    line-height: 1.45;
-  }
-
   /* The body is the only scroller of the panel: the parts moved in from the
      settings dialog give up their own scroll boxes here. */
   .shader-code-viewer-root--ide .shader-ide-analyzer-body {
@@ -791,64 +779,10 @@
     }
   }
 
-  @container ide-toolbar (max-width: 440px) {
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-button {
-      width: 1.56rem;
-      min-width: 1.56rem;
-      padding: 0;
-      justify-content: center;
-    }
-
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-button > span:not(.shader-ide-icon-slot) {
-      display: none;
-    }
-  }
-
   @container ide-toolbar (max-width: 330px) {
     .shader-code-viewer-root--ide .shader-ide-toolbar [data-ide-embed] {
       display: none;
     }
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.38rem;
-    flex: 0 0 auto;
-    min-width: auto;
-    height: 1.56rem;
-    padding: 0 0.62rem 0 0.56rem;
-    border-color: #3c3c3c;
-    background: #2d2d30;
-    color: #cccccc;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    text-transform: none;
-    transition:
-      border-color 120ms ease,
-      background-color 120ms ease,
-      color 120ms ease,
-      box-shadow 120ms ease;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-button:hover,
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-button:focus-visible {
-    border-color: #4b4b4b;
-    background: #37373d;
-    color: #ffffff;
-    outline: none;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-button.is-active {
-    border-color: #007acc;
-    background: #094771;
-    color: #ffffff;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
   }
 
   .shader-code-viewer-root--ide .shader-ide-icon-slot--inline {
@@ -863,121 +797,11 @@
     stroke-width: 2;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-popover {
-    position: absolute;
-    z-index: 22;
-    width: min(34rem, calc(100% - 1.25rem));
-    display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    gap: 0.72rem;
-    padding: 0.76rem;
-    max-height: calc(100dvh - var(--ide-topnav-height) - 1rem);
-    border: 1px solid #454545;
-    border-radius: 0.34rem;
-    background: #252526;
-    box-shadow:
-      0 16px 34px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(0, 0, 0, 0.18);
-    font-family: var(--ide-ui-font);
-    overflow-x: hidden;
-    overflow-y: hidden;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-popover::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 1px;
-    border-radius: inherit;
-    background: linear-gradient(90deg, rgba(0, 122, 204, 0.8), rgba(0, 122, 204, 0));
-    pointer-events: none;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-popover > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-popover.is-busy .shader-ide-highlight-settings-controls,
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-popover.is-busy .shader-ide-highlight-settings-macro-sections {
-    opacity: 0.72;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-popover-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0.56rem;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-popover-head-copy {
-    display: grid;
-    gap: 0.24rem;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-title {
-    margin: 0;
-    color: #f3f3f3;
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    text-transform: none;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-description,
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-row-description {
     margin: 0;
     color: #9d9d9d;
     font-size: 0.69rem;
     line-height: 1.45;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-close {
-    width: 1.56rem;
-    height: 1.56rem;
-    margin-top: -0.06rem;
-    flex: 0 0 auto;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-tabs {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.32rem;
-    padding: 0.16rem;
-    border: 1px solid #3d3d41;
-    border-radius: 999px;
-    background: #1f1f22;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-tab {
-    border: 0;
-    background: transparent;
-    color: #adadad;
-    min-height: 1.9rem;
-    padding: 0.24rem 0.72rem;
-    border-radius: 999px;
-    font-family: var(--ide-ui-font);
-    font-size: 0.71rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    cursor: pointer;
-    transition:
-      background-color 120ms ease,
-      color 120ms ease;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-tab:hover,
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-tab:focus-visible {
-    outline: none;
-    color: #f2f2f2;
-    background: #2c2c31;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-tab.is-active {
-    color: #ffffff;
-    background: rgba(0, 122, 204, 0.28);
   }
 
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-panel {
@@ -4694,12 +4518,6 @@
       line-height: 1.45;
     }
 
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-button {
-      margin-left: 0;
-      min-height: 1.7rem;
-      padding: 0 0.7rem 0 0.62rem;
-    }
-
     .shader-code-viewer-root--ide .shader-ide-tabs {
       min-height: 2.05rem;
     }
@@ -4837,15 +4655,9 @@
       font-size: 0.73rem;
     }
 
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-popover {
-      width: min(30rem, calc(100% - 1rem));
-      padding: 0.84rem 0.82rem 0.88rem;
-    }
-
     .shader-code-viewer-root--ide .shader-ide-highlight-settings-row {
       grid-template-columns: minmax(0, 1fr);
     }
-
 
     .shader-code-viewer-root--ide .shader-ide-switch {
       justify-content: space-between;
@@ -4905,11 +4717,6 @@
     .shader-code-viewer-root--ide .shader-ide-toolbar-left > .shader-ide-mode-select {
       flex: 1 1 4rem;
       min-width: 0;
-    }
-
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-button {
-      width: 100%;
-      justify-content: center;
     }
   }
   /* Narrow screens, code first (2026-11-27, drawers 2026-12-01). Everything
@@ -5029,19 +4836,6 @@
       line-height: inherit;
     }
 
-    /* Settings is an icon button here; its name stays in aria-label/title. */
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-button {
-      width: 1.56rem;
-      min-width: 1.56rem;
-      min-height: 0;
-      padding: 0;
-      justify-content: center;
-    }
-
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-button > span:not(.shader-ide-icon-slot) {
-      display: none;
-    }
-
     .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="code"] {
       position: relative;
       grid-template-areas:
@@ -5128,10 +4922,6 @@
     .shader-code-viewer-root--ide .shader-ide-status,
     .shader-code-viewer-root--ide .shader-ide-toolbar [data-ide-embed] {
       display: none;
-    }
-
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-button {
-      width: 1.56rem;
     }
   }
 

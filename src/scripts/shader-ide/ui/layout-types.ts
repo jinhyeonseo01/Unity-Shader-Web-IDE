@@ -63,11 +63,6 @@ export type ViewerLayout = {
   exportButtonEl: HTMLButtonElement;
   shareButtonEl: HTMLButtonElement;
   embedButtonEl: HTMLButtonElement;
-  highlightSettingsButtonEl: HTMLButtonElement;
-  highlightSettingsPopoverEl: HTMLElement;
-  highlightSettingsCloseEl: HTMLButtonElement;
-  highlightSettingsTabGeneralEl: HTMLButtonElement;
-  highlightSettingsTabAnalyzerEl: HTMLButtonElement;
   highlightSettingsPanelGeneralEl: HTMLElement;
   highlightSettingsPanelAnalyzerEl: HTMLElement;
   sideSlotEl: HTMLElement;
@@ -75,7 +70,6 @@ export type ViewerLayout = {
   toolBodyEl: HTMLElement;
   toolTitleEl: HTMLElement;
   toolSubtitleEl: HTMLElement;
-  toolNoteEl: HTMLElement;
   highlightSettingsRangeToggleEl: HTMLButtonElement;
   highlightSettingsRangeToggleStateEl: HTMLElement;
   highlightSettingsClearRecentHistoryEl: HTMLButtonElement;

@@ -5,7 +5,7 @@ import {
   isEffectiveInactiveBranchRangeDimmingEnabled,
   isEffectiveInactiveSemanticDimmingEnabled,
 } from "./highlight-macro-state";
-import type { AnalysisBridgeResolvedState, HighlightSettingsMacroTabId, HighlightSettingsTabId, RuntimeState } from "./runtime-state";
+import type { AnalysisBridgeResolvedState, HighlightSettingsMacroTabId, RuntimeState } from "./runtime-state";
 import {
   ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE,
   renderAnalysisBridgeControls,
@@ -23,7 +23,6 @@ export type HighlightTextFn = (
 export type HighlightPreprocessUiCallbacks = {
   onRefreshContextCatalog: () => void;
   onRefreshAnalyzer: () => void;
-  onSwitchHighlightSettingsTab: (tabId: HighlightSettingsTabId) => void;
   onSwitchHighlightSettingsMacroTab: (tabId: HighlightSettingsMacroTabId) => void;
   onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
   onToggleRuntimeTrace: () => void | Promise<void>;
@@ -47,52 +46,6 @@ export type HighlightPreprocessUiCallbacks = {
   getResolvedBridgeState: () => AnalysisBridgeResolvedState | null;
 };
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
-
-function positionHighlightSettingsPopover(state: RuntimeState): void {
-  const popover = state.layout.highlightSettingsPopoverEl;
-  const anchor = state.layout.highlightSettingsButtonEl;
-  if (popover.hidden || !anchor.isConnected || !state.root.isConnected) {
-    return;
-  }
-
-  const margin = 12;
-  const gap = 10;
-  popover.style.left = "0px";
-  popover.style.top = "0px";
-  const rootRect = state.root.getBoundingClientRect();
-  const anchorRect = anchor.getBoundingClientRect();
-  const popoverRect = popover.getBoundingClientRect();
-  const preferredLeft = anchorRect.right - rootRect.left - popoverRect.width;
-  const maxLeft = Math.max(margin, state.root.clientWidth - popover.offsetWidth - margin);
-  const fallbackTop = anchorRect.top - rootRect.top - popover.offsetHeight - gap;
-  const preferredTop = anchorRect.bottom - rootRect.top + gap;
-  const maxTop = Math.max(margin, state.root.clientHeight - popover.offsetHeight - margin);
-
-  const left = clamp(preferredLeft, margin, maxLeft);
-  const top = preferredTop <= maxTop ? preferredTop : Math.max(margin, fallbackTop);
-
-  popover.style.left = `${Math.round(left)}px`;
-  popover.style.top = `${Math.round(top)}px`;
-}
-
-function syncHighlightSettingsTabs(state: RuntimeState): void {
-  const isAnalyzer = state.highlightSettingsActiveTab === "analyzer";
-  state.layout.highlightSettingsTabGeneralEl.classList.toggle("is-active", !isAnalyzer);
-  state.layout.highlightSettingsTabGeneralEl.setAttribute("aria-selected", !isAnalyzer ? "true" : "false");
-  state.layout.highlightSettingsTabAnalyzerEl.classList.toggle("is-active", isAnalyzer);
-  state.layout.highlightSettingsTabAnalyzerEl.setAttribute("aria-selected", isAnalyzer ? "true" : "false");
-  // A part shown in its tool view (plan §9 R6) is always visible there;
-  // inside the dialog only the active tab's part shows.
-  const popover = state.layout.highlightSettingsPopoverEl;
-  const generalEl = state.layout.highlightSettingsPanelGeneralEl;
-  const analyzerEl = state.layout.highlightSettingsPanelAnalyzerEl;
-  generalEl.hidden = popover.contains(generalEl) ? isAnalyzer : false;
-  analyzerEl.hidden = popover.contains(analyzerEl) ? !isAnalyzer : false;
-}
-
 function syncHighlightSettingsMacroTabs(state: RuntimeState): void {
   const active = state.highlightSettingsMacroActiveTab;
   const tabs: Array<[HighlightSettingsMacroTabId, HTMLElement, HTMLElement]> = [
@@ -113,8 +66,6 @@ export function createHighlightPreprocessUi(
   callbacks: HighlightPreprocessUiCallbacks,
 ): {
   syncUi: () => void;
-  setPopoverOpen: (open: boolean) => void;
-  isPopoverTarget: (target: EventTarget | null) => boolean;
   registerUiBindings: () => void;
 } {
   // Tool views (plan §9 R6; on the left rail since 2026-12-01). Each tool is
@@ -124,7 +75,6 @@ export function createHighlightPreprocessUi(
   // (one DOM node, no copy). A new tool is one more entry in `toolDefs`.
   type ToolDef = {
     id: string;
-    tab: HighlightSettingsTabId;
     contentEl: HTMLElement;
     home: Comment;
     titleKey: Parameters<typeof getViewerText>[1];
@@ -137,20 +87,13 @@ export function createHighlightPreprocessUi(
     if (tools.length === 0) return;
     const { toolBodyEl } = state.layout;
     const activeId = state.sideViews.activeId();
-    let shownInDialog = false;
     for (const tool of tools) {
-      const isActive = activeId === tool.id;
-      const inDialog = state.highlightSettingsPopoverOpen && state.highlightSettingsActiveTab === tool.tab;
-      if (isActive && !inDialog) {
+      if (activeId === tool.id) {
         if (tool.contentEl.parentElement !== toolBodyEl) toolBodyEl.appendChild(tool.contentEl);
       } else if (tool.home.nextSibling !== tool.contentEl) {
         tool.home.after(tool.contentEl);
       }
-      if (isActive && inDialog) shownInDialog = true;
     }
-    state.layout.toolNoteEl.hidden = !shownInDialog;
-    // A part that just moved out of the dialog drops the dialog's tab hiding.
-    syncHighlightSettingsTabs(state);
     const current = tools.find((tool) => tool.id === activeId);
     if (current) {
       state.layout.toolTitleEl.textContent = text(state, current.titleKey);
@@ -159,11 +102,9 @@ export function createHighlightPreprocessUi(
   };
 
   const syncUi = () => {
-    const isOpen = state.highlightSettingsPopoverOpen;
     const storedRangeDimEnabled = state.inactiveBranchRangeDimmingEnabled;
     const effectiveDimEnabled = isEffectiveInactiveSemanticDimmingEnabled(state);
     const effectiveRangeDimEnabled = isEffectiveInactiveBranchRangeDimmingEnabled(state);
-    const button = state.layout.highlightSettingsButtonEl;
     const rangeToggle = state.layout.highlightSettingsRangeToggleEl;
     const rangeToggleState = state.layout.highlightSettingsRangeToggleStateEl;
     const clearRecentHistoryButton = state.layout.highlightSettingsClearRecentHistoryEl;
@@ -171,11 +112,8 @@ export function createHighlightPreprocessUi(
     const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
     const runtimeTraceToggle = state.layout.highlightSettingsRuntimeTraceToggleEl;
     const runtimeTraceToggleState = state.layout.highlightSettingsRuntimeTraceToggleStateEl;
-    const popover = state.layout.highlightSettingsPopoverEl;
     const macroSearchInput = state.layout.highlightSettingsMacroSearchInputEl;
 
-    button.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    button.classList.toggle("is-active", isOpen);
     rangeToggle.setAttribute("aria-pressed", storedRangeDimEnabled ? "true" : "false");
     rangeToggle.classList.toggle("is-enabled", storedRangeDimEnabled);
     rangeToggle.disabled = state.highlightAnalysisBusy;
@@ -201,56 +139,15 @@ export function createHighlightPreprocessUi(
       macroSearchInput.value = state.highlightMacroSearchQuery;
     }
     macroSearchInput.disabled = state.highlightAnalysisBusy;
-    popover.classList.toggle("is-busy", state.highlightAnalysisBusy);
     state.layout.toolHostEl.classList.toggle("is-busy", state.highlightAnalysisBusy);
-    popover.setAttribute("aria-busy", state.highlightAnalysisBusy ? "true" : "false");
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
     placeTools();
-    syncHighlightSettingsTabs(state);
     syncHighlightSettingsMacroTabs(state);
     renderHighlightMacroControls(state, text, callbacks);
     renderRenderingEnvironmentControls(state, text, callbacks);
     renderAnalysisBridgeControls(state, text, callbacks);
-    popover.hidden = !isOpen;
-    if (isOpen) {
-      positionHighlightSettingsPopover(state);
-    } else {
-      popover.style.removeProperty("left");
-      popover.style.removeProperty("top");
-    }
   };
-
-  const setPopoverOpen = (open: boolean) => {
-    const nextOpen = !!open;
-    const wasOpen = state.highlightSettingsPopoverOpen;
-    if (!nextOpen && wasOpen) {
-      state.highlightMacroSearchQuery = "";
-    }
-    state.highlightSettingsPopoverOpen = nextOpen;
-    syncUi();
-    if (nextOpen) {
-      callbacks.onRefreshContextCatalog();
-      callbacks.onRefreshAnalyzer();
-      window.requestAnimationFrame(() => {
-        if (state.highlightSettingsPopoverOpen) {
-          const focusTarget = state.highlightSettingsActiveTab === "analyzer"
-            ? state.layout.highlightSettingsBridgeHostSelectEl
-            : state.layout.highlightSettingsRangeToggleEl;
-          focusTarget.focus({ preventScroll: true });
-        }
-      });
-      return;
-    }
-    if (!wasOpen) return;
-    const activeEl = document.activeElement;
-    if (activeEl instanceof HTMLElement && state.layout.highlightSettingsPopoverEl.contains(activeEl)) {
-      state.layout.highlightSettingsButtonEl.focus({ preventScroll: true });
-    }
-  };
-
-  const isPopoverTarget = (target: EventTarget | null) =>
-    target instanceof Node && state.layout.highlightSettingsPopoverEl.contains(target);
 
   const mountToolViews = () => {
     const refreshAnalyzer = () => {
@@ -260,7 +157,6 @@ export function createHighlightPreprocessUi(
     const toolDefs: Array<Omit<ToolDef, "home"> & { icon: Parameters<typeof replaceLayoutIcon>[1] }> = [
       {
         id: "analyzer",
-        tab: "analyzer",
         contentEl: state.layout.highlightSettingsPanelAnalyzerEl,
         titleKey: "layout.analyzerPanel.title",
         subtitleKey: "layout.analyzerPanel.subtitle",
@@ -269,7 +165,6 @@ export function createHighlightPreprocessUi(
       },
       {
         id: "display",
-        tab: "general",
         contentEl: state.layout.highlightSettingsPanelGeneralEl,
         titleKey: "layout.toolPanel.display.title",
         subtitleKey: "layout.toolPanel.display.subtitle",
@@ -303,27 +198,6 @@ export function createHighlightPreprocessUi(
 
   const registerUiBindings = () => {
     mountToolViews();
-    state.layout.highlightSettingsButtonEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      setPopoverOpen(!state.highlightSettingsPopoverOpen);
-    });
-
-    state.layout.highlightSettingsCloseEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      setPopoverOpen(false);
-    });
-
-    state.layout.highlightSettingsTabGeneralEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      callbacks.onSwitchHighlightSettingsTab("general");
-    });
-
-    state.layout.highlightSettingsTabAnalyzerEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      callbacks.onSwitchHighlightSettingsTab("analyzer");
-      callbacks.onRefreshAnalyzer();
-    });
-
     state.layout.highlightSettingsMacroTabPresetsEl.addEventListener("click", (event) => {
       event.stopPropagation();
       callbacks.onSwitchHighlightSettingsMacroTab("presets");
@@ -421,39 +295,10 @@ export function createHighlightPreprocessUi(
       void callbacks.onResetBridge();
     });
 
-    state.layout.highlightSettingsPopoverEl.addEventListener("pointerdown", (event) => {
-      event.stopPropagation();
-    });
-    state.layout.highlightSettingsPopoverEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-    });
-    state.layout.highlightSettingsPopoverEl.addEventListener("wheel", (event) => {
-      event.stopPropagation();
-    }, { passive: true });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (!state.layout.highlightSettingsPopoverEl.hidden) {
-        setPopoverOpen(false);
-      }
-    });
-
-    window.addEventListener("resize", () => {
-      if (!state.layout.highlightSettingsPopoverEl.hidden) {
-        positionHighlightSettingsPopover(state);
-      }
-    });
-    window.addEventListener("scroll", (event) => {
-      if (!state.layout.highlightSettingsPopoverEl.hidden && !isPopoverTarget(event.target)) {
-        positionHighlightSettingsPopover(state);
-      }
-    }, true);
   };
 
   return {
     syncUi,
-    setPopoverOpen,
-    isPopoverTarget,
     registerUiBindings,
   };
 }

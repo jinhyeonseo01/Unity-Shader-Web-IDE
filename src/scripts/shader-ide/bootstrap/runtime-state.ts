@@ -28,7 +28,6 @@ export type {
   DocumentSignature,
   DefinitionNavigationSource,
   HighlightSettingsMacroTabId,
-  HighlightSettingsTabId,
   MonacoCommandService,
   MonacoEventEmitter,
   MonacoLike,
