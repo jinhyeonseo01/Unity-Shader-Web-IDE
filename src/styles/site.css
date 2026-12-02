@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap");
 @import "tailwindcss";
 @import "./shader-viewer-shared.css";
 @import "./shader-viewer-v2.css";
@@ -20,34 +20,6 @@
 }
 
 @layer base {
-  :root {
-    --docs-sidebar-width-min: 20rem;
-    --docs-sidebar-width-base: 24rem;
-    --docs-sidebar-width-max: 27.6rem;
-    --docs-sidebar-width: clamp(
-      var(--docs-sidebar-width-min),
-      calc(var(--docs-sidebar-width-base) + (100vw - 96rem) * 0.12),
-      var(--docs-sidebar-width-max)
-    );
-    --font-home-body: "Noto Sans KR", "IBM Plex Sans KR", "Noto Sans", "IBM Plex Sans", "Malgun Gothic", sans-serif;
-    --font-home-display: "Noto Sans KR", "IBM Plex Sans KR", "Noto Sans", "IBM Plex Sans", "Malgun Gothic", sans-serif;
-  }
-
-  html[lang^="en"] {
-    --font-home-body: "IBM Plex Sans", "Noto Sans", "Segoe UI", sans-serif;
-    --font-home-display: "Source Serif 4", "IBM Plex Sans", "Noto Sans", Georgia, serif;
-  }
-
-  html[lang^="zh"] {
-    --font-home-body: "PingFang SC", "Microsoft YaHei", "Noto Sans", "Malgun Gothic", sans-serif;
-    --font-home-display: "PingFang SC", "Microsoft YaHei", "Noto Sans", "Malgun Gothic", sans-serif;
-  }
-
-  html[lang^="ja"] {
-    --font-home-body: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans", sans-serif;
-    --font-home-display: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans", sans-serif;
-  }
-
   html {
     font-size: 16.5px;
     scroll-behavior: smooth;
@@ -64,91 +36,11 @@
   ::selection {
     @apply bg-accent-soft text-ink;
   }
-
-  .home-shell {
-    font-family: var(--font-home-body);
-    letter-spacing: -0.012em;
-  }
-
-  .home-shell .home-display {
-    font-family: var(--font-home-display);
-    letter-spacing: -0.022em;
-  }
 }
 
 @layer components {
   .markdown-body img {
     @apply max-w-full rounded-lg border border-line/70 shadow-sm;
-  }
-
-  .toc-link.is-active {
-    @apply border-accent/30 bg-accent-soft text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.16)];
-  }
-
-  .sidebar-resize-handle {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 1rem;
-    height: 100%;
-    transform: translateX(50%);
-    cursor: col-resize;
-    touch-action: none;
-    z-index: 30;
-  }
-
-  .sidebar-resize-handle::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 3px;
-    transform: translateX(-50%);
-    border-radius: 999px;
-    background: rgba(63, 115, 200, 0.35);
-    opacity: 0.34;
-    transition: opacity 140ms ease, background-color 140ms ease;
-  }
-
-  .sidebar-resize-handle::after {
-    content: attr(data-resize-hint);
-    position: absolute;
-    top: 1.15rem;
-    left: calc(100% + 0.36rem);
-    border-radius: 999px;
-    border: 1px solid rgba(63, 115, 200, 0.34);
-    background: rgba(255, 255, 255, 0.94);
-    color: #476590;
-    font-family: var(--font-mono);
-    font-size: 0.56rem;
-    letter-spacing: 0.06em;
-    line-height: 1;
-    padding: 0.24rem 0.42rem;
-    white-space: nowrap;
-    box-shadow: 0 8px 20px -16px rgba(20, 40, 80, 0.65);
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(-2px);
-    transition: opacity 170ms ease, transform 170ms ease;
-  }
-
-  .sidebar-resize-handle:hover::before,
-  .is-sidebar-resizing .sidebar-resize-handle::before {
-    opacity: 1;
-    background: rgba(63, 115, 200, 0.72);
-  }
-
-  .sidebar-resize-handle:hover::after,
-  .show-sidebar-resize-hint .sidebar-resize-handle::after,
-  .is-sidebar-resizing .sidebar-resize-handle::after {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .is-sidebar-resizing {
-    user-select: none;
-    cursor: col-resize;
   }
 
   details > summary {

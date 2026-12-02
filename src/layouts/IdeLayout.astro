@@ -69,7 +69,6 @@ type IdeSeoScaffoldText = {
   appLabel: string;
   internalLinksLabel: string;
   homeLabel: string;
-  quickStartLabel: string;
   browserRequirements: string;
   summaryLead: string;
   featuresHeading: string;
@@ -152,7 +151,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     appLabel: "Unity Web Shader IDE",
     internalLinksLabel: "IDE 관련 링크",
     homeLabel: "홈",
-    quickStartLabel: "빠른 시작",
     browserRequirements: "JavaScript와 최신 브라우저가 필요합니다.",
     summaryLead:
       "Unity 6 URP/Core 기본 셰이더 소스를 브라우저에서 읽고, 정의/참조 이동과 인텔리센스, 워크스페이스 편집 흐름까지 함께 탐색할 수 있는 웹 IDE입니다.",
@@ -178,7 +176,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     appLabel: "Unity Web Shader IDE",
     internalLinksLabel: "Related IDE links",
     homeLabel: "Home",
-    quickStartLabel: "Quick Start",
     browserRequirements: "Requires JavaScript and a modern browser.",
     summaryLead:
       "This web IDE is built for reading shipped Unity 6 URP/Core shader sources in the browser while moving through definitions, references, IntelliSense, and workspace editing flows.",
@@ -204,7 +201,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     appLabel: "Unity Web Shader IDE",
     internalLinksLabel: "IDE 相关链接",
     homeLabel: "首页",
-    quickStartLabel: "快速开始",
     browserRequirements: "需要 JavaScript 与现代浏览器。",
     summaryLead:
       "这是一个面向 Unity 6 URP/Core 内置着色器源码阅读的 Web IDE，可在浏览器中结合定义/引用跳转、自动补全与工作区编辑流程一起使用。",
@@ -230,7 +226,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     appLabel: "Unity Web Shader IDE",
     internalLinksLabel: "IDE 関連リンク",
     homeLabel: "ホーム",
-    quickStartLabel: "クイックスタート",
     browserRequirements: "JavaScript と最新ブラウザが必要です。",
     summaryLead:
       "この Web IDE は Unity 6 URP/Core の同梱シェーダーソースをブラウザで読み進めながら、定義/参照ジャンプ、補完、ワークスペース編集まで一緒に辿れるように作られています。",
@@ -268,7 +263,6 @@ const entryBreadcrumb: Array<{ name: string; routePath: string }> = entryFileId
 const representativeSourceLinks = getRepresentativeShaderSourceLinks(10);
 const seoSupportLinks: Array<{ href: string; label: string }> = [
   { href: localizedHomePath, label: seoScaffoldText.homeLabel },
-  { href: withLocalePrefix("/00-getting-started", locale), label: seoScaffoldText.quickStartLabel },
   { href: sourceIndexRoutePath, label: seoScaffoldText.sourceIndexLabel },
   { href: IDE_SYMBOL_INDEX_ROUTE_PATH, label: seoScaffoldText.symbolIndexLabel },
 ];

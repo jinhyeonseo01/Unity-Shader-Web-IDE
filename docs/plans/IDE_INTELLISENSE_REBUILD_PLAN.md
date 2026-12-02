@@ -1154,13 +1154,18 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
        - `tools/checks/check-monaco-features.mjs`(`check:runtime`에 들어감, 0.1초): `monaco-loader.ts`의 `import("…")` 진입점과 `?worker` 지정자를 읽어 `node_modules`에서 푼다. 진입점의 정적 상대 import를 따라가며, 뷰어가 등록하는 provider·쓰는 동작의 편집기 기여 모듈 9개(시맨틱 토큰, 호버, 자동 완성, 시그니처 도움말, 정의·참조, 문서 기호, 다시 토큰화, 찾기, 접기)가 닿는지 본다
        - 확인: 지금 진입점(`monaco-editor`, 모듈 1057개) 통과. `--entry monaco-editor/features/register.all`이면 `documentSemanticTokens.js`가 빠졌다며 실패한다(5단계의 회귀 그대로)
        - 브라우저 렌더 비교(토큰 색·투명도)는 verify에 넣지 않는다. Monaco를 올릴 때 수동으로 한다(5단계 "하이라이트 비교")
-    2. [x] Monaco 타입 — 이 커밋. `MonacoLike`(`runtime-state-types.ts`)·`MonacoApi`(`monaco-loader.ts`)·`monaco-languages.ts`의 자체 구조 타입을 `typeof import("monaco-editor")`로 바꿨다. 편집기·모델 객체(`state.editor`, `byFileId`의 모델)는 아직 `any`다
+    2. [x] Monaco 타입 — ba2df04e. `MonacoLike`(`runtime-state-types.ts`)·`MonacoApi`(`monaco-loader.ts`)·`monaco-languages.ts`의 자체 구조 타입을 `typeof import("monaco-editor")`로 바꿨다. 편집기·모델 객체(`state.editor`, `byFileId`의 모델)는 아직 `any`다
        - 타입이 드러낸 것: 문서 기호에 Monaco가 요구하는 `tags`가 빠져 있었다(넣음). 확대·주석 단축키의 옛 KeyCode 이름(`US_EQUAL`·`US_MINUS`·`KEY_0`·`US_SLASH`) 대체 경로는 버전이 고정된 지금 죽은 코드라 지웠다(동작은 같다: 전에도 `Equal`·`Minus`·`Digit0`·`Slash`를 골랐다). 테마의 `semanticHighlighting`·`semanticTokenColors`는 Monaco standalone 테마가 읽지 않는다(시맨틱 토큰 색은 `rules`의 `type.modifier` 규칙에서만 찾는다). 같은 색이 `rules`에 모두 있어 지웠고, `as unknown as` 캐스트가 없어졌다. Monarch 정의는 `languages.IMonarchLanguage`로 타입을 붙였다
        - `monaco-loader.ts`: Monaco 0.58 타입이 `MonacoEnvironment`를 전역으로 선언하므로 자체 `declare global`을 지웠다
        - 확인: `tsc` 0 errors, `pnpm verify`(7개). 브라우저(빌드 미리보기): Lighting.hlsl 첫 42줄의 토큰 글자·색·기울임·굵기·투명도가 0.52·0.58 기준과 모두 같다(흐리게 처리 84개 토큰). 요청된 워커는 편집기 워커 하나, 경고 없음. Ctrl+=·Ctrl+-·Ctrl+0(좁은 화면 기본 65%) 동작
-    3. [x] Monaco 진입점 줄이기: 하지 않는다 — 이 커밋(`getWorker` 경고만). 줄이려면 Monaco가 권장하지 않는 내부 경로를 직접 가져와야 하고, 5단계의 회귀가 바로 그 방식에서 생겼다. 쓰지 않는 언어 서비스 워커(ts.worker 7 MB 등)는 배포물에 남지만 요청되지 않는다. `getWorker`는 편집기 워커가 아닌 요청(`editorWorkerService` 밖의 label)에 콘솔 경고를 남기고 편집기 워커를 준다
+    3. [x] Monaco 진입점 줄이기: 하지 않는다 — ba2df04e(`getWorker` 경고만). 줄이려면 Monaco가 권장하지 않는 내부 경로를 직접 가져와야 하고, 5단계의 회귀가 바로 그 방식에서 생겼다. 쓰지 않는 언어 서비스 워커(ts.worker 7 MB 등)는 배포물에 남지만 요청되지 않는다. `getWorker`는 편집기 워커가 아닌 요청(`editorWorkerService` 밖의 label)에 콘솔 경고를 남기고 편집기 워커를 준다
     4. 쓰지 않는 의존성 검사(knip 등)를 verify에: 이번에 13개가 모르게 남아 있었다
-    5. 예전 `book` 사이트 잔재 정리: `doc-routes-core.mjs`의 `rewriteMarkdownHref`, `seo-route-policy.mjs`의 `book` 경로 처리, `site.css`의 남은 규칙
+    5. [x] 예전 `book` 사이트 잔재 정리 — 이 커밋. `book/public`(지금의 publicDir), 옛 코드 페이지 301 리다이렉트, 홈 경로 정책은 그대로 둔다
+       - 깨진 링크: 모든 IDE 페이지의 SEO 보조 링크(`IdeLayout.astro` `seoSupportLinks`)에 "빠른 시작" → `/00-getting-started`(book 첫 장, 지금 404)가 있었다. 지웠다
+       - 지운 모듈: `doc-routes-core.mjs`(가져다 쓰는 곳 없음), `doc-source-path.mjs`, `docs-locale-config.mjs`, `i18n-text.ts`(키 45개 중 39개가 book 문서 사이트 문구였고 남은 것은 사이트 이름뿐이라 `site-config.ts`로 옮김)
+       - `seo-route-policy.mjs`: `book/` 문서 색인(`getDocsRouteIndex`, 늘 비어 있었다)과 `doc`·`imported` 경로 분기, `getDocsRouteEntries`, `isLocalizedContentAvailable`, 정책의 `relativePath` 필드. `check-seo-indexability.mjs`: `doc` 경로 구조화 데이터 검사와 `data-docs-main` noindex 수집(그 표식은 어디에도 없다)
+       - `i18n.ts`는 `Locale`·`withLocalePrefix`만, `seo.ts`는 문서 페이지 SEO 메타(`buildDocsSeoMetadata`)를, `site-config.ts`는 쓰지 않는 홈 SEO 문구·GitHub 링크·기술 블로그 버튼·`QUICK_LINKS`(역시 `/00-getting-started`)를 뺐다. `path-utils.ts`는 `trimSlashes`만
+       - `site.css`: 문서 사이드바 폭 변수, 홈 셸 글꼴(`.home-shell`·`.home-display`·`--font-home-*`), `.toc-link`, 사이드바 크기 조절 핸들 규칙. Google Fonts에서 그 규칙만 쓰던 IBM Plex Sans(KR)·Source Serif 4를 뺐다
     6. pnpm 고정: `package.json` `packageManager`로 pnpm 11을 고정해 `npx pnpm@11.7.0` 없이 설치한다
 
 #### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)

@@ -1,39 +1,6 @@
 export type SeoLocale = "ko" | "en" | "zh" | "ja";
 export type SeoPathKind = "route" | "asset";
 
-export type SeoLocaleEntry = {
-  locale: SeoLocale;
-  href: string;
-  available: boolean;
-};
-
-export type SeoAlternateUrl = {
-  locale: SeoLocale;
-  href: string;
-};
-
-export type DocsSeoMetadata = {
-  htmlLang: string;
-  ogLocale: string;
-  canonicalPath: string;
-  canonicalUrl: string;
-  xDefaultUrl: string;
-  alternateLocaleUrls: SeoAlternateUrl[];
-  ogLocaleAlternates: string[];
-  robots: string;
-};
-
-type BuildDocsSeoMetadataOptions = {
-  locale: SeoLocale;
-  localizedContentAvailable: boolean;
-  indexable?: boolean;
-  localeEntries: SeoLocaleEntry[];
-  astroPathname: string;
-  astroSite: URL | undefined;
-  astroUrl: URL;
-  defaultLocale?: SeoLocale;
-};
-
 const HTML_LANG_BY_LOCALE: Record<SeoLocale, string> = {
   ko: "ko",
   en: "en",
@@ -104,47 +71,3 @@ export function toAbsoluteSeoUrl(
     ? new URL(normalizedPath, astroSite).toString()
     : new URL(normalizedPath, astroUrl).toString();
 }
-
-export function buildDocsSeoMetadata(options: BuildDocsSeoMetadataOptions): DocsSeoMetadata {
-  const {
-    locale,
-    localizedContentAvailable,
-    indexable = true,
-    localeEntries,
-    astroPathname,
-    astroSite,
-    astroUrl,
-    defaultLocale = "ko",
-  } = options;
-  const isFallbackToDefaultLocale = locale !== defaultLocale && !localizedContentAvailable;
-  const seoLocale = isFallbackToDefaultLocale ? defaultLocale : locale;
-  const defaultLocaleHref =
-    localeEntries.find((item) => item.locale === defaultLocale)?.href || "/";
-  const canonicalPath =
-    isFallbackToDefaultLocale ? defaultLocaleHref : astroPathname;
-  const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, astroSite, astroUrl, "route");
-  const xDefaultUrl = toAbsoluteSeoUrl(defaultLocaleHref, astroSite, astroUrl, "route");
-  const alternateLocaleUrls: SeoAlternateUrl[] = localeEntries
-    .filter((item) => item.available)
-    .map((item) => ({
-      locale: item.locale,
-      href: toAbsoluteSeoUrl(item.href, astroSite, astroUrl, "route"),
-    }));
-  const ogLocaleAlternates = alternateLocaleUrls
-    .filter((item) => item.locale !== seoLocale)
-    .map((item) => getOgLocaleByLocale(item.locale));
-  const robots = isFallbackToDefaultLocale || !indexable
-    ? "noindex,follow,max-image-preview:large"
-    : "index,follow,max-image-preview:large";
-  return {
-    htmlLang: getHtmlLangByLocale(seoLocale),
-    ogLocale: getOgLocaleByLocale(seoLocale),
-    canonicalPath,
-    canonicalUrl,
-    xDefaultUrl,
-    alternateLocaleUrls,
-    ogLocaleAlternates,
-    robots,
-  };
-}
-

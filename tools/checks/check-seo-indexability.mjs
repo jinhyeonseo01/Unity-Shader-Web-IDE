@@ -178,26 +178,6 @@ function resolveBuiltHtmlPath(pathname) {
   return path.join(distRoot, `${trimmedPath}.html`);
 }
 
-function builtHtmlPathToRoutePath(htmlPath) {
-  const relativePath = path.relative(distRoot, htmlPath).replace(/\\/g, "/");
-  if (relativePath === "index.html") {
-    return "/";
-  }
-  if (relativePath.endsWith("/index.html")) {
-    return `/${relativePath.slice(0, -"/index.html".length)}/`;
-  }
-  return `/${relativePath.replace(/\.html$/i, "")}`;
-}
-
-function collectBuiltHtmlRoutePaths() {
-  return collectFiles(
-    distRoot,
-    (filePath) => filePath.endsWith(".html"),
-  )
-    .map((filePath) => builtHtmlPathToRoutePath(filePath))
-    .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
-}
-
 function readRobotsMeta(htmlSource) {
   const match = htmlSource.match(/<meta[^>]+name=["']robots["'][^>]+content=["']([^"']+)["'][^>]*>/i);
   return match?.[1]?.trim() || "";
@@ -840,15 +820,6 @@ function checkHomeStructuredData(pathname, htmlSource, errors) {
   }
 }
 
-function checkDocStructuredData(pathname, htmlSource, errors) {
-  if (!hasJsonLdType(htmlSource, "WebPage")) {
-    errors.push(`missing WebPage structured data on docs route: ${pathname}`);
-  }
-  if (!hasJsonLdType(htmlSource, "BreadcrumbList")) {
-    errors.push(`missing BreadcrumbList structured data on docs route: ${pathname}`);
-  }
-}
-
 function collectLegacyRouteMentions() {
   const markdownFiles = publicSurfaceRoots.flatMap((rootDir) =>
     collectFiles(rootDir, (absolutePath) => absolutePath.toLowerCase().endsWith(".md")),
@@ -1075,23 +1046,13 @@ function main() {
       checkHomeSeoCopy(url.pathname, htmlSource, errors);
       checkHomeStructuredData(url.pathname, htmlSource, errors);
     }
-
-    if (policy.kind === "doc") {
-      checkDocStructuredData(url.pathname, htmlSource, errors);
-    }
   }
 
-  const builtDocNoindexPaths = collectBuiltHtmlRoutePaths().filter((routePath) => {
-    const htmlPath = resolveBuiltHtmlPath(routePath);
-    if (!pathExists(htmlPath)) return false;
-    return fs.readFileSync(htmlPath, "utf8").includes("data-docs-main");
-  });
   const explicitNoindexPaths = [...new Set([
     ...IDE_CODE_COMPATIBILITY_ROUTES.keys(),
     ...SUPPORTED_SEO_LOCALES.filter((locale) => !INDEXABLE_HOME_LOCALES.has(locale)).map((locale) =>
       locale === "ko" ? "/" : `/${locale}/`,
     ),
-    ...builtDocNoindexPaths,
   ])];
 
   for (const locale of SUPPORTED_SEO_LOCALES) {
