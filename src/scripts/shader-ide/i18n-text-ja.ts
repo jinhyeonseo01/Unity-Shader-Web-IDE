@@ -31,6 +31,8 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "activity.action.exportZip": "ZIP エクスポート",
   "activity.workspace.backedUp": "保存済みのワークスペースデータの一部を読み込めなかったため、上書きせずにバックアップしました。",
   "activity.action.downloadBackup": "バックアップをダウンロード",
+  "activity.workspace.conflictCopy": "「{name}」の同じファイルが別のタブでも変更されたため、このタブの内容を「{copyName}」として保存しました。",
+  "activity.action.dismiss": "閉じる",
   "activity.action.reload": "再読み込み",
   "hover.macroOff": "現在のプロファイルでは無効(この位置では未定義)。",
   "hover.droppedArg": "現在のプロファイルではコンパイルされません: この引数は `{macro}` の展開結果に残りません(有効な定義: `{location}`)。",

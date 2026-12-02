@@ -8,6 +8,9 @@
 // - `commit` writes only what changed and is all-or-nothing, so a workspace
 //   never ends up half saved.
 // - Data a store cannot read is copied to a backup, never overwritten.
+// - W4: every workspace has a revision. A commit names the revision it was
+//   based on; when another tab saved in between, the store refuses the commit
+//   (`WorkspaceConflictError`) instead of overwriting that tab's work.
 //
 // IndexedDB is the browser store: one record per file, no 5 MB limit, and
 // transactions. localStorage (the format used before) is the fallback when
@@ -23,6 +26,8 @@ export type StoredWorkspaceMeta = {
   selectedFolderPath: string;
   folders: string[];
   collapsedFolderPaths: string[];
+  /** Raised by one on every commit that touches the workspace. */
+  revision: number;
 };
 
 export type StoredWorkspaceFile = { path: string; source: string };
@@ -39,8 +44,11 @@ export type WorkspaceStoreLoadResult = WorkspaceStoreContents & {
 };
 
 export type WorkspaceStoreChange = {
-  /** Clear everything first (used after a failed save, when the store's contents are unknown). */
-  replaceAll: boolean;
+  /**
+   * The revision each touched workspace has in the store now, as this tab last
+   * saw it (null: it must not exist yet). Any difference refuses the commit.
+   */
+  expectedRevisions: Record<string, number | null>;
   activeWorkspaceId: string;
   putWorkspaces: StoredWorkspaceMeta[];
   deleteWorkspaceIds: string[];
@@ -50,10 +58,24 @@ export type WorkspaceStoreChange = {
 
 export type WorkspaceStoreBackup = { savedAt: string; reason: string; data: unknown };
 
+export class WorkspaceConflictError extends Error {
+  constructor(readonly workspaceIds: string[]) {
+    super(`workspace changed elsewhere: ${workspaceIds.join(", ")}`);
+    this.name = "WorkspaceConflictError";
+  }
+}
+
+export function isWorkspaceConflictError(error: unknown): error is WorkspaceConflictError {
+  return error instanceof Error && error.name === "WorkspaceConflictError";
+}
+
 export interface WorkspaceStore {
   readonly kind: "indexeddb" | "local-storage" | "memory";
   load(): Promise<WorkspaceStoreLoadResult>;
-  /** Resolves once the change is stored; rejects and stores nothing when it cannot be. */
+  /**
+   * Resolves once the change is stored; rejects and stores nothing when it
+   * cannot be (`WorkspaceConflictError` when another tab saved first).
+   */
   commit(change: WorkspaceStoreChange): Promise<void>;
   listBackups(): Promise<WorkspaceStoreBackup[]>;
 }
@@ -88,6 +110,7 @@ export function readStoredWorkspaceMeta(raw: unknown): StoredWorkspaceMeta | nul
       : ROOT_PATH,
     folders: folders.length > 0 ? folders : [ROOT_PATH],
     collapsedFolderPaths,
+    revision: Number.isInteger(record.revision) && Number(record.revision) >= 0 ? Number(record.revision) : 0,
   };
 }
 
@@ -98,10 +121,13 @@ function readStoredFile(raw: unknown): StoredWorkspaceFile | null {
   return { path: record.path, source: record.source };
 }
 
-/** Field order fixed, so two equal settings give the same text. */
+/**
+ * The settings as text, field order fixed, so equal settings give equal text.
+ * The time stamp and the revision are left out: they change on every save.
+ */
 export function storedWorkspaceMetaKey(meta: StoredWorkspaceMeta): string {
   return JSON.stringify([
-    meta.id, meta.name, meta.updatedAt, meta.lastOpenFileId, meta.rootPath,
+    meta.id, meta.name, meta.lastOpenFileId, meta.rootPath,
     meta.selectedFolderPath, meta.folders, meta.collapsedFolderPaths,
   ]);
 }
@@ -162,15 +188,27 @@ function cloneContents(contents: WorkspaceStoreContents): WorkspaceStoreContents
   };
 }
 
-/** The contents after `change`; `contents` itself is left as it was. */
+function findRevisionConflicts(
+  expected: Record<string, number | null>,
+  currentRevision: (workspaceId: string) => number | null,
+): string[] {
+  return Object.entries(expected)
+    .filter(([workspaceId, revision]) => currentRevision(workspaceId) !== revision)
+    .map(([workspaceId]) => workspaceId);
+}
+
+/**
+ * The contents after `change`; `contents` itself is left as it was. Throws
+ * `WorkspaceConflictError` when a revision does not match.
+ */
 export function applyWorkspaceStoreChange(
   contents: WorkspaceStoreContents,
   change: WorkspaceStoreChange,
 ): WorkspaceStoreContents {
   const byId = new Map<string, StoredWorkspace>();
-  if (!change.replaceAll) {
-    for (const workspace of cloneContents(contents).workspaces) byId.set(workspace.id, workspace);
-  }
+  for (const workspace of cloneContents(contents).workspaces) byId.set(workspace.id, workspace);
+  const conflicts = findRevisionConflicts(change.expectedRevisions, (id) => byId.get(id)?.revision ?? null);
+  if (conflicts.length > 0) throw new WorkspaceConflictError(conflicts);
   for (const id of change.deleteWorkspaceIds) byId.delete(id);
   for (const meta of change.putWorkspaces) {
     byId.set(meta.id, { ...meta, files: byId.get(meta.id)?.files ?? [] });
@@ -247,7 +285,11 @@ function createLocalStorageWorkspaceStore(storageKey: string): WorkspaceStore {
     async commit(change) {
       const storage = localStorageOrNull();
       if (!storage) throw new Error("local-storage store: unavailable");
-      const next = applyWorkspaceStoreChange(contents, change);
+      // Another tab may have saved since: start from what the key holds now.
+      const raw = storage.getItem(storageKey);
+      const current = raw === null ? { activeWorkspaceId: null, workspaces: [] } : parseLegacyWorkspaceCollection(raw);
+      if (!current) throw new Error("local-storage store: saved data became unreadable");
+      const next = applyWorkspaceStoreChange(current, change);
       storage.setItem(storageKey, serializeLegacyWorkspaceCollection(next));
       contents = next;
     },
@@ -320,14 +362,21 @@ function openDatabase(name: string): Promise<IDBDatabase> {
   });
 }
 
-function writeChange(db: IDBDatabase, change: WorkspaceStoreChange): Promise<void> {
+async function writeChange(db: IDBDatabase, change: WorkspaceStoreChange): Promise<void> {
   const transaction = db.transaction([WORKSPACES, FILES, SETTINGS], "readwrite");
   const done = transactionDone(transaction);
+  done.catch(() => undefined); // awaited below; a refused check aborts it on purpose
   const workspaces = transaction.objectStore(WORKSPACES);
   const files = transaction.objectStore(FILES);
-  if (change.replaceAll) {
-    workspaces.clear();
-    files.clear();
+  // The revision check and the writes share one transaction, so no other tab
+  // can save between them.
+  const ids = Object.keys(change.expectedRevisions);
+  const records = await Promise.all(ids.map((id) => requestResult(workspaces.get(id))));
+  const current = new Map(ids.map((id, index) => [id, readStoredWorkspaceMeta(records[index])?.revision ?? null]));
+  const conflicts = findRevisionConflicts(change.expectedRevisions, (id) => current.get(id) ?? null);
+  if (conflicts.length > 0) {
+    transaction.abort();
+    throw new WorkspaceConflictError(conflicts);
   }
   for (const id of change.deleteWorkspaceIds) {
     workspaces.delete(id);
@@ -338,7 +387,7 @@ function writeChange(db: IDBDatabase, change: WorkspaceStoreChange): Promise<voi
   for (const { workspaceId, path } of change.deleteFiles) files.delete([workspaceId, path]);
   for (const file of change.putFiles) files.put(file);
   transaction.objectStore(SETTINGS).put(change.activeWorkspaceId, ACTIVE_WORKSPACE_KEY);
-  return done;
+  await done;
 }
 
 async function readDatabase(db: IDBDatabase): Promise<WorkspaceStoreLoadResult> {
@@ -400,7 +449,7 @@ async function migrateFromLocalStorage(db: IDBDatabase, legacyKey: string, datab
   const parsed = databaseIsEmpty ? parseLegacyWorkspaceCollection(raw) : null;
   if (parsed) {
     await writeChange(db, {
-      replaceAll: true,
+      expectedRevisions: Object.fromEntries(parsed.workspaces.map((workspace) => [workspace.id, null])),
       activeWorkspaceId: parsed.activeWorkspaceId ?? parsed.workspaces[0]?.id ?? "",
       putWorkspaces: parsed.workspaces.map(({ files: _files, ...meta }) => meta),
       deleteWorkspaceIds: [],

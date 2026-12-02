@@ -272,6 +272,8 @@ export const EN_TEXT = {
   "activity.action.exportZip": "Export ZIP",
   "activity.workspace.backedUp": "Some saved workspace data could not be read; it was backed up instead of overwritten.",
   "activity.action.downloadBackup": "Download backup",
+  "activity.workspace.conflictCopy": "The same file in \"{name}\" was also changed in another tab; this tab's version was saved as \"{copyName}\".",
+  "activity.action.dismiss": "Dismiss",
   "activity.action.reload": "Reload",
   "layout.symbols.loading": "Loading symbols... IntelliSense limited",
   "layout.symbols.title": "Project Symbols",

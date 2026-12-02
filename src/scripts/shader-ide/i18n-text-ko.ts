@@ -273,6 +273,8 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "activity.action.exportZip": "ZIP 내보내기",
   "activity.workspace.backedUp": "작업 공간 데이터 일부를 읽지 못해 덮어쓰지 않고 백업해 두었습니다.",
   "activity.action.downloadBackup": "백업 내려받기",
+  "activity.workspace.conflictCopy": "\"{name}\"의 같은 파일을 다른 탭에서도 바꿔, 이 탭의 내용은 \"{copyName}\"(으)로 따로 저장했습니다.",
+  "activity.action.dismiss": "닫기",
   "activity.action.reload": "새로 고침",
   "layout.symbols.loading": "심볼 로딩 중... 인텔리센스 제한됨",
   "layout.symbols.title": "프로젝트 심볼",

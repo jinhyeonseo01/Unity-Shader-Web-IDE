@@ -9,7 +9,13 @@
 import type { ViewerV2TextKey } from "../i18n-types";
 
 export type ActivityLabel = { key: ViewerV2TextKey; params?: Record<string, string | number> };
-export type ActivityNotice = { key: ViewerV2TextKey; actionKey: ViewerV2TextKey; action: () => void; error?: boolean };
+export type ActivityNotice = {
+  key: ViewerV2TextKey;
+  params?: Record<string, string | number>;
+  actionKey: ViewerV2TextKey;
+  action: () => void;
+  error?: boolean;
+};
 
 const SHOW_DELAY_MS = 200;
 
@@ -61,7 +67,7 @@ export function mountActivityView(root: HTMLElement, text: (key: ViewerV2TextKey
     bar.hidden = !newest;
     root.classList.toggle("is-error", !!notice?.error);
     if (notice) {
-      label.textContent = text(notice.key);
+      label.textContent = text(notice.key, notice.params);
       button.textContent = text(notice.actionKey);
       button.hidden = false;
     } else {

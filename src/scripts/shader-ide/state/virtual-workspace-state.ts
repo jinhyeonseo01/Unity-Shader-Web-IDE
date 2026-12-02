@@ -1,7 +1,9 @@
 import {
   createMemoryWorkspaceStore,
+  isWorkspaceConflictError,
   openWorkspaceStore,
   storedWorkspaceMetaKey,
+  type StoredWorkspace,
   type StoredWorkspaceMeta,
   type WorkspaceStore,
   type WorkspaceStoreBackup,
@@ -549,18 +551,7 @@ export function createInitialVirtualWorkspaceState(versionDir: string): VirtualW
 function hydrateStateFromStoreContents(state: VirtualWorkspaceState, contents: WorkspaceStoreContents): void {
   const snapshots = new Map<string, VirtualWorkspaceSnapshot>();
   for (const stored of contents.workspaces) {
-    if (snapshots.has(stored.id)) continue;
-    snapshots.set(stored.id, normalizeWorkspaceSnapshot({
-      workspaceId: stored.id,
-      name: normalizeWorkspaceName(stored.name),
-      updatedAt: buildWorkspaceUpdatedAt(stored.updatedAt),
-      lastOpenFileId: stored.lastOpenFileId,
-      rootPath: stored.rootPath,
-      selectedFolderPath: stored.selectedFolderPath,
-      folders: stored.folders,
-      collapsedFolderPaths: stored.collapsedFolderPaths,
-      files: stored.files,
-    }));
+    if (!snapshots.has(stored.id)) snapshots.set(stored.id, snapshotFromStored(stored));
   }
   const active = snapshots.get(String(contents.activeWorkspaceId || "")) || snapshots.values().next().value;
   if (!active) return;
@@ -568,25 +559,31 @@ function hydrateStateFromStoreContents(state: VirtualWorkspaceState, contents: W
   hydrateStateFromWorkspaceSnapshot(state, active);
 }
 
-// W5·W6 (2026-12-02): the store connected to a loaded workspace state, and
-// what that store holds as far as this tab knows, so a save sends only what
-// changed. Kept beside the state rather than in it: the state is plain data
-// that tests and the analyzer handle without any storage.
-type SavedWorkspace = { meta: string; files: Map<string, string> };
+// W5·W6·W4 (2026-12-02): the store connected to a loaded workspace state, and
+// what that store holds as far as this tab knows (`saved`). A save sends only
+// what changed since, and names the revision each workspace had (W4): when
+// another tab saved first, the store refuses it, this tab reads the store
+// again and merges (`syncVirtualWorkspaceFromStore`), then saves the result.
+// Kept beside the state rather than in it: the state is plain data that tests
+// and the analyzer handle without any storage.
+type SavedWorkspace = { meta: StoredWorkspaceMeta; metaKey: string; files: Map<string, string> };
+type WorkspaceChannel = { postMessage(message: unknown): void; onmessage: ((event: MessageEvent) => void) | null };
 type WorkspacePersistence = {
   store: WorkspaceStore;
   /** Load failed: nothing was read, so nothing may be written over it. */
   readOnly: boolean;
   saved: Map<string, SavedWorkspace>;
   savedActiveWorkspaceId: string | null;
-  /** The last save failed, so what the store holds is unknown: write it all again. */
-  needsFullWrite: boolean;
   backedUp: number;
+  /** Saves and reads, one at a time and in order. */
   queue: Promise<unknown>;
+  storeChangedListeners: Set<() => void>;
+  /** Tells the other tabs of this site that the store changed. */
+  channel: WorkspaceChannel | null;
 };
 const persistenceByState = new WeakMap<VirtualWorkspaceState, WorkspacePersistence>();
 
-function toStoredWorkspaceMeta(snapshot: VirtualWorkspaceSnapshot): StoredWorkspaceMeta {
+function toStoredWorkspaceMeta(snapshot: VirtualWorkspaceSnapshot, revision: number): StoredWorkspaceMeta {
   return {
     id: snapshot.workspaceId,
     name: snapshot.name,
@@ -596,18 +593,67 @@ function toStoredWorkspaceMeta(snapshot: VirtualWorkspaceSnapshot): StoredWorksp
     selectedFolderPath: snapshot.selectedFolderPath,
     folders: snapshot.folders,
     collapsedFolderPaths: snapshot.collapsedFolderPaths,
+    revision,
   };
+}
+
+function snapshotFromStored(stored: StoredWorkspace): VirtualWorkspaceSnapshot {
+  return normalizeWorkspaceSnapshot({
+    workspaceId: stored.id,
+    name: normalizeWorkspaceName(stored.name),
+    updatedAt: buildWorkspaceUpdatedAt(stored.updatedAt),
+    lastOpenFileId: stored.lastOpenFileId,
+    rootPath: stored.rootPath,
+    selectedFolderPath: stored.selectedFolderPath,
+    folders: stored.folders,
+    collapsedFolderPaths: stored.collapsedFolderPaths,
+    files: stored.files,
+  });
 }
 
 function savedFromStoreContents(contents: WorkspaceStoreContents): Map<string, SavedWorkspace> {
   const saved = new Map<string, SavedWorkspace>();
   for (const { files, ...meta } of contents.workspaces) {
     saved.set(meta.id, {
-      meta: storedWorkspaceMetaKey(meta),
+      meta,
+      metaKey: storedWorkspaceMetaKey(meta),
       files: new Map(files.map((file) => [file.path, file.source])),
     });
   }
   return saved;
+}
+
+function snapshotFiles(snapshot: VirtualWorkspaceSnapshot): Map<string, string> {
+  return new Map(snapshot.files.map((file) => [file.path, file.source]));
+}
+
+function sameFiles(a: Map<string, string>, b: Map<string, string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [path, source] of a) if (b.get(path) !== source) return false;
+  return true;
+}
+
+function sortedJson(values: string[]): string {
+  return JSON.stringify([...values].sort());
+}
+
+/** The user's content (name, folders, files) differs; view settings such as the selected folder do not count. */
+function contentDiffersFromSaved(snapshot: VirtualWorkspaceSnapshot, saved: SavedWorkspace): boolean {
+  return snapshot.name !== saved.meta.name
+    || sortedJson(snapshot.folders) !== sortedJson(saved.meta.folders)
+    || !sameFiles(snapshotFiles(snapshot), saved.files);
+}
+
+function uniqueWorkspaceName(state: VirtualWorkspaceState, baseName: string): string {
+  const taken = new Set([...state.workspaceSnapshotsById.values()].map((snapshot) => snapshot.name.trim().toLowerCase()));
+  const base = normalizeWorkspaceName(baseName);
+  let name = base;
+  for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${base} (${n})`;
+  return name;
+}
+
+function defaultWorkspaceChannel(name: string): WorkspaceChannel | null {
+  return typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(name);
 }
 
 /**
@@ -618,6 +664,7 @@ function savedFromStoreContents(contents: WorkspaceStoreContents): Map<string, S
 export async function loadVirtualWorkspaceState(
   versionDir: string,
   openStore: (storageKey: string) => Promise<WorkspaceStore> = openWorkspaceStore,
+  openChannel: (name: string) => WorkspaceChannel | null = defaultWorkspaceChannel,
 ): Promise<VirtualWorkspaceState> {
   const state = createInitialVirtualWorkspaceState(versionDir);
   const persistence: WorkspacePersistence = {
@@ -625,9 +672,10 @@ export async function loadVirtualWorkspaceState(
     readOnly: false,
     saved: new Map(),
     savedActiveWorkspaceId: null,
-    needsFullWrite: false,
     backedUp: 0,
     queue: Promise.resolve(),
+    storeChangedListeners: new Set(),
+    channel: null,
   };
   try {
     persistence.store = await openStore(state.storageKey);
@@ -636,6 +684,8 @@ export async function loadVirtualWorkspaceState(
     persistence.saved = savedFromStoreContents(loaded);
     persistence.savedActiveWorkspaceId = loaded.activeWorkspaceId;
     persistence.backedUp = loaded.backedUp;
+    persistence.channel = openChannel(state.storageKey);
+    if (persistence.channel) persistence.channel.onmessage = () => notifyStoreChanged(persistence);
   } catch {
     persistence.readOnly = true;
   }
@@ -643,10 +693,28 @@ export async function loadVirtualWorkspaceState(
   return state;
 }
 
-function buildStoreChange(persistence: WorkspacePersistence, state: VirtualWorkspaceState): WorkspaceStoreChange | null {
-  const full = persistence.needsFullWrite;
+function notifyStoreChanged(persistence: WorkspacePersistence): void {
+  for (const listener of persistence.storeChangedListeners) listener();
+}
+
+/**
+ * Called when the store changed under this tab: another tab saved, or this
+ * tab's save was refused because another tab saved first. The listener is
+ * expected to call `syncVirtualWorkspaceFromStore` and refresh what it shows.
+ */
+export function onVirtualWorkspaceStoreChanged(state: VirtualWorkspaceState, listener: () => void): () => void {
+  const persistence = persistenceByState.get(state);
+  if (!persistence) return () => undefined;
+  persistence.storeChangedListeners.add(listener);
+  return () => persistence.storeChangedListeners.delete(listener);
+}
+
+function buildStoreChange(
+  persistence: WorkspacePersistence,
+  state: VirtualWorkspaceState,
+): { change: WorkspaceStoreChange; next: Map<string, SavedWorkspace> } | null {
   const change: WorkspaceStoreChange = {
-    replaceAll: full,
+    expectedRevisions: {},
     activeWorkspaceId: state.activeWorkspaceId,
     putWorkspaces: [],
     deleteWorkspaceIds: [],
@@ -656,35 +724,56 @@ function buildStoreChange(persistence: WorkspacePersistence, state: VirtualWorks
   const next = new Map<string, SavedWorkspace>();
   for (const snapshot of state.workspaceSnapshotsById.values()) {
     const workspaceId = snapshot.workspaceId;
-    const meta = toStoredWorkspaceMeta(snapshot);
-    const saved = full ? undefined : persistence.saved.get(workspaceId);
+    const saved = persistence.saved.get(workspaceId);
+    const files = snapshotFiles(snapshot);
+    const putFiles = [...files]
+      .filter(([path, source]) => saved?.files.get(path) !== source)
+      .map(([path, source]) => ({ workspaceId, path, source }));
+    const deleteFiles = [...(saved?.files.keys() ?? [])]
+      .filter((path) => !files.has(path))
+      .map((path) => ({ workspaceId, path }));
+    const revision = saved ? saved.meta.revision : null;
+    const meta = toStoredWorkspaceMeta(snapshot, (revision ?? 0) + 1);
     const metaKey = storedWorkspaceMetaKey(meta);
-    if (saved?.meta !== metaKey) change.putWorkspaces.push(meta);
-    const files = new Map<string, string>();
-    for (const { path, source } of snapshot.files) {
-      files.set(path, source);
-      if (saved?.files.get(path) !== source) change.putFiles.push({ workspaceId, path, source });
+    if (saved && saved.metaKey === metaKey && putFiles.length === 0 && deleteFiles.length === 0) {
+      next.set(workspaceId, saved);
+      continue;
     }
-    for (const path of saved?.files.keys() ?? []) {
-      if (!files.has(path)) change.deleteFiles.push({ workspaceId, path });
-    }
-    next.set(workspaceId, { meta: metaKey, files });
+    change.expectedRevisions[workspaceId] = revision;
+    change.putWorkspaces.push(meta);
+    change.putFiles.push(...putFiles);
+    change.deleteFiles.push(...deleteFiles);
+    next.set(workspaceId, { meta, metaKey, files });
   }
-  if (!full) {
-    for (const workspaceId of persistence.saved.keys()) {
-      if (!next.has(workspaceId)) change.deleteWorkspaceIds.push(workspaceId);
-    }
+  for (const [workspaceId, saved] of persistence.saved) {
+    if (next.has(workspaceId)) continue;
+    change.expectedRevisions[workspaceId] = saved.meta.revision;
+    change.deleteWorkspaceIds.push(workspaceId);
   }
-  const unchanged = !full
-    && persistence.savedActiveWorkspaceId === state.activeWorkspaceId
-    && change.putWorkspaces.length === 0
-    && change.deleteWorkspaceIds.length === 0
-    && change.putFiles.length === 0
-    && change.deleteFiles.length === 0;
-  persistence.saved = next;
-  persistence.savedActiveWorkspaceId = state.activeWorkspaceId;
-  persistence.needsFullWrite = false;
-  return unchanged ? null : change;
+  const unchanged = persistence.savedActiveWorkspaceId === state.activeWorkspaceId
+    && Object.keys(change.expectedRevisions).length === 0;
+  return unchanged ? null : { change, next };
+}
+
+async function saveNow(persistence: WorkspacePersistence, state: VirtualWorkspaceState): Promise<void> {
+  // Built when its turn comes, from the state as it is then: a save waiting
+  // behind another one sends everything changed up to that moment.
+  const activeSnapshot = serializeActiveWorkspaceSnapshot(state);
+  state.workspaceSnapshotsById.set(activeSnapshot.workspaceId, activeSnapshot);
+  const built = buildStoreChange(persistence, state);
+  if (!built) return;
+  try {
+    await persistence.store.commit(built.change);
+  } catch (error) {
+    // Another tab saved first: nothing was written. This tab merges and saves again.
+    if (isWorkspaceConflictError(error)) notifyStoreChanged(persistence);
+    else reportSaveResult(false);
+    return;
+  }
+  persistence.saved = built.next;
+  persistence.savedActiveWorkspaceId = built.change.activeWorkspaceId;
+  reportSaveResult(true);
+  persistence.channel?.postMessage({ type: "workspace-saved" });
 }
 
 export function resetVirtualWorkspaceState(state: VirtualWorkspaceState): void {
@@ -706,22 +795,142 @@ export function persistVirtualWorkspaceState(state: VirtualWorkspaceState): void
     reportSaveResult(false);
     return;
   }
-  const change = buildStoreChange(persistence, state);
-  if (!change) return;
-  persistence.queue = persistence.queue
-    .then(() => persistence.store.commit(change))
-    .then(
-      () => reportSaveResult(true),
-      () => {
-        persistence.needsFullWrite = true;
-        return reportSaveResult(false);
-      },
-    );
+  persistence.queue = persistence.queue.then(() => saveNow(persistence, state)).catch(() => undefined);
 }
 
-/** Resolves when every save started so far has finished. */
+/** Resolves when every save and read started so far has finished. */
 export async function flushVirtualWorkspaceSaves(state: VirtualWorkspaceState): Promise<void> {
   await persistenceByState.get(state)?.queue;
+}
+
+export type VirtualWorkspaceSyncResult = {
+  /** Active workspace files whose text changed, that are new, or that are gone. */
+  changedFileIds: string[];
+  /** The active workspace was deleted in another tab; another one is active now. */
+  activeReplaced: boolean;
+  /** Both tabs changed the same file: this tab's version was kept as a new workspace. */
+  conflictCopies: Array<{ name: string; copyName: string }>;
+};
+
+type MergeOutcome = { snapshot: VirtualWorkspaceSnapshot | null; conflict: boolean };
+
+// Three-way: `saved` is what both tabs started from. A file changed on one
+// side only takes that side; changed on both sides to different text is a
+// conflict. View settings (selected folder, collapsed folders) stay this tab's.
+function mergeWorkspace(
+  saved: SavedWorkspace | null,
+  mine: VirtualWorkspaceSnapshot | null,
+  theirs: VirtualWorkspaceSnapshot | null,
+): MergeOutcome {
+  const mineChanged = mine ? !saved || contentDiffersFromSaved(mine, saved) : !!saved;
+  const keepView = (snapshot: VirtualWorkspaceSnapshot): VirtualWorkspaceSnapshot => (mine
+    ? {
+      ...snapshot,
+      selectedFolderPath: mine.selectedFolderPath,
+      collapsedFolderPaths: mine.collapsedFolderPaths,
+      lastOpenFileId: mine.lastOpenFileId,
+    }
+    : snapshot);
+  if (!mineChanged) return { snapshot: theirs && keepView(theirs), conflict: false };
+  if (!theirs) return { snapshot: mine, conflict: false }; // deleted there, changed here: keep it
+  if (!mine) return { snapshot: theirs, conflict: false }; // deleted here, changed there: their work stays
+  if (!saved) return { snapshot: theirs, conflict: true };
+
+  const base = saved.files;
+  const mineFiles = snapshotFiles(mine);
+  const theirFiles = snapshotFiles(theirs);
+  const files: Array<{ path: string; source: string }> = [];
+  let conflict = false;
+  for (const path of new Set([...base.keys(), ...mineFiles.keys(), ...theirFiles.keys()])) {
+    const b = base.get(path);
+    const m = mineFiles.get(path);
+    const t = theirFiles.get(path);
+    const source = m === b ? t : t === b || m === t ? m : undefined;
+    if (m !== b && t !== b && m !== t) conflict = true;
+    if (source !== undefined) files.push({ path, source });
+  }
+  const merged = normalizeWorkspaceSnapshot({
+    ...theirs,
+    name: mine.name !== saved.meta.name ? mine.name : theirs.name,
+    folders: [...new Set([...theirs.folders, ...mine.folders])],
+    files,
+  });
+  return { snapshot: keepView(merged), conflict };
+}
+
+/**
+ * Reads the store again and merges what other tabs saved into this state.
+ * Runs in the save queue, so it never interleaves with a save.
+ */
+export function syncVirtualWorkspaceFromStore(state: VirtualWorkspaceState): Promise<VirtualWorkspaceSyncResult> {
+  const empty: VirtualWorkspaceSyncResult = { changedFileIds: [], activeReplaced: false, conflictCopies: [] };
+  const persistence = persistenceByState.get(state);
+  if (!persistence || persistence.readOnly) return Promise.resolve(empty);
+  const run = persistence.queue.then(async () => mergeStoreContents(state, persistence, await persistence.store.load()));
+  persistence.queue = run.catch(() => undefined);
+  return run.catch(() => empty);
+}
+
+function mergeStoreContents(
+  state: VirtualWorkspaceState,
+  persistence: WorkspacePersistence,
+  loaded: WorkspaceStoreContents,
+): VirtualWorkspaceSyncResult {
+  const result: VirtualWorkspaceSyncResult = { changedFileIds: [], activeReplaced: false, conflictCopies: [] };
+  const activeSnapshot = serializeActiveWorkspaceSnapshot(state);
+  state.workspaceSnapshotsById.set(activeSnapshot.workspaceId, activeSnapshot);
+  const activeId = activeSnapshot.workspaceId;
+  const activeFilesBefore = snapshotFiles(activeSnapshot);
+  const storedById = new Map(loaded.workspaces.map((workspace) => [workspace.id, workspace]));
+  let nextActiveId = activeId;
+  let activeTouched = false;
+
+  const ids = new Set([...state.workspaceSnapshotsById.keys(), ...storedById.keys(), ...persistence.saved.keys()]);
+  for (const workspaceId of ids) {
+    const stored = storedById.get(workspaceId) ?? null;
+    const saved = persistence.saved.get(workspaceId) ?? null;
+    // Nobody else saved this workspace since this tab last did.
+    if ((stored?.revision ?? null) === (saved?.meta.revision ?? null)) continue;
+    const mine = state.workspaceSnapshotsById.get(workspaceId) ?? null;
+    const theirs = stored ? snapshotFromStored(stored) : null;
+    const merged = mergeWorkspace(saved, mine, theirs);
+    if (workspaceId === activeId) activeTouched = true;
+    if (merged.conflict && mine && workspaceId === activeId) {
+      // Keep this tab's version whole, as a new workspace the user stays in;
+      // the original takes the other tab's version.
+      const copyName = uniqueWorkspaceName(state, mine.name);
+      const copyId = createWorkspaceId();
+      state.workspaceSnapshotsById.set(copyId, { ...mine, workspaceId: copyId, name: copyName });
+      result.conflictCopies.push({ name: mine.name, copyName });
+      nextActiveId = copyId;
+    }
+    const snapshot = merged.conflict ? theirs : merged.snapshot;
+    if (snapshot) state.workspaceSnapshotsById.set(workspaceId, snapshot);
+    else state.workspaceSnapshotsById.delete(workspaceId);
+  }
+
+  persistence.saved = savedFromStoreContents(loaded);
+  persistence.savedActiveWorkspaceId = loaded.activeWorkspaceId;
+  if (!activeTouched) return result;
+
+  let next = state.workspaceSnapshotsById.get(nextActiveId);
+  if (!next) {
+    // Deleted in another tab, and nothing of it changed here.
+    result.activeReplaced = true;
+    next = state.workspaceSnapshotsById.values().next().value;
+    if (!next) {
+      next = buildEmptyWorkspaceSnapshot(createWorkspaceId(), DEFAULT_VIRTUAL_WORKSPACE_NAME);
+      state.workspaceSnapshotsById.set(next.workspaceId, next);
+    }
+  }
+  hydrateStateFromWorkspaceSnapshot(state, next);
+  if (!result.activeReplaced) {
+    const filesAfter = snapshotFiles(next);
+    for (const path of new Set([...activeFilesBefore.keys(), ...filesAfter.keys()])) {
+      if (filesAfter.get(path) !== activeFilesBefore.get(path)) result.changedFileIds.push(toVirtualFileId(path));
+    }
+  }
+  return result;
 }
 
 /** Entries the last load could not read and copied to a backup instead. */
@@ -778,11 +987,7 @@ export function openVirtualWorkspaceForSharedFiles(
     hydrateStateFromWorkspaceSnapshot(state, snapshot);
     return { workspaceId: snapshot.workspaceId, name: snapshot.name, outcome: "same-content" };
   }
-  const taken = new Set([...state.workspaceSnapshotsById.values()].map((snapshot) => snapshot.name.trim().toLowerCase()));
-  const base = normalizeWorkspaceName(baseName);
-  let name = base;
-  for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${base} (${n})`;
-  const created = createNamedVirtualWorkspace(state, name);
+  const created = createNamedVirtualWorkspace(state, uniqueWorkspaceName(state, baseName));
   return { workspaceId: created.workspaceId, name: created.name, outcome: "created" };
 }
 

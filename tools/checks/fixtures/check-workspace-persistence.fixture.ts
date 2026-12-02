@@ -10,7 +10,10 @@ import {
   listVirtualWorkspaceSummaries,
   loadVirtualWorkspaceState,
   onVirtualWorkspaceSaveResult,
+  onVirtualWorkspaceStoreChanged,
   persistVirtualWorkspaceState,
+  switchVirtualWorkspace,
+  syncVirtualWorkspaceFromStore,
   updateVirtualFileSource,
   type VirtualWorkspaceState,
 } from "../../../src/scripts/shader-ide/state/virtual-workspace-state";
@@ -62,6 +65,9 @@ function checkSharedLinkKeepsUserWork(): void {
   assert(listVirtualWorkspaceSummaries(user).length === 2, "still two workspaces");
 }
 
+// No BroadcastChannel: a real one keeps Node running.
+const noChannel = () => null;
+
 // A store that records each change and refuses commits while `failing` is set.
 function createSpyStore(initial?: WorkspaceStoreContents) {
   const changes: WorkspaceStoreChange[] = [];
@@ -84,7 +90,7 @@ const SAVED: WorkspaceStoreContents = {
   workspaces: [
     {
       id: "w-a", name: "A", updatedAt: "2026-12-01T00:00:00.000Z", lastOpenFileId: null,
-      rootPath: "Assets", selectedFolderPath: "Assets", folders: ["Assets"], collapsedFolderPaths: [],
+      rootPath: "Assets", selectedFolderPath: "Assets", folders: ["Assets"], collapsedFolderPaths: [], revision: 1,
       files: [
         { path: "Assets/Common.hlsl", source: "float common;" },
         { path: "Assets/Main.hlsl", source: "#include \"Common.hlsl\"" },
@@ -92,7 +98,7 @@ const SAVED: WorkspaceStoreContents = {
     },
     {
       id: "w-b", name: "B", updatedAt: "2026-12-01T00:00:00.000Z", lastOpenFileId: null,
-      rootPath: "Assets", selectedFolderPath: "Assets", folders: ["Assets"], collapsedFolderPaths: [],
+      rootPath: "Assets", selectedFolderPath: "Assets", folders: ["Assets"], collapsedFolderPaths: [], revision: 1,
       files: [{ path: "Assets/Other.hlsl", source: "float other;" }],
     },
   ],
@@ -107,7 +113,7 @@ async function save(workspace: VirtualWorkspaceState): Promise<void> {
 // sends only that file; deleting a workspace deletes its files.
 async function checkSavesSendOnlyChanges(): Promise<void> {
   const spy = createSpyStore(SAVED);
-  const workspace = await loadVirtualWorkspaceState("fixture-diff", async () => spy.store);
+  const workspace = await loadVirtualWorkspaceState("fixture-diff", async () => spy.store, noChannel);
   assert(workspace.activeWorkspaceId === "w-a", "active workspace restored");
   assert(filesOf(workspace).length === 2, "files restored");
   assert(listVirtualWorkspaceSummaries(workspace).length === 2, "both workspaces restored");
@@ -117,7 +123,7 @@ async function checkSavesSendOnlyChanges(): Promise<void> {
   updateVirtualFileSource(workspace, main.fileId, "#include \"Common.hlsl\"\nfloat edited;");
   await save(workspace);
   const edit = spy.changes.at(-1)!;
-  assert(!edit.replaceAll, "an edit is not a full rewrite");
+  assert(edit.expectedRevisions["w-a"] === 1 && Object.keys(edit.expectedRevisions).join() === "w-a", "an edit names the revision it is based on");
   const written = edit.putFiles.map((file) => file.path).join();
   assert(written === "Assets/Main.hlsl", `edit wrote ${written}`);
   assert(edit.deleteFiles.length === 0 && edit.deleteWorkspaceIds.length === 0, "an edit deletes nothing");
@@ -137,13 +143,13 @@ async function checkSavesSendOnlyChanges(): Promise<void> {
   assert(storedMain?.source.endsWith("float edited;"), "edit stored");
 }
 
-// W3·W6: a refused save is reported, and the next one rewrites everything,
-// since what the store holds after a failure is unknown.
+// W3·W6: a refused save is reported, and the next save sends what is still
+// unsaved (a failed commit stores nothing, so the store is as it was).
 async function checkSaveFailureIsReported(): Promise<void> {
   const results: boolean[] = [];
   const stop = onVirtualWorkspaceSaveResult((saved) => results.push(saved));
   const spy = createSpyStore(SAVED);
-  const workspace = await loadVirtualWorkspaceState("fixture-save", async () => spy.store);
+  const workspace = await loadVirtualWorkspaceState("fixture-save", async () => spy.store, noChannel);
   const common = getVirtualFileByPath(workspace, "Assets/Common.hlsl")!;
   updateVirtualFileSource(workspace, common.fileId, "float one;");
   await save(workspace);
@@ -155,7 +161,7 @@ async function checkSaveFailureIsReported(): Promise<void> {
   await save(workspace);
   stop();
   assert(results.join() === "true,false,true", `listener saw ${results.join()}`);
-  assert(spy.changes.at(-1)!.replaceAll, "the save after a failure rewrites everything");
+  assert(spy.changes.at(-1)!.putFiles.some((file) => file.source === "float three;"), "the save after a failure sends the change");
   const stored = spy.contents();
   assert(stored.workspaces.length === 2, "full rewrite keeps every workspace");
   const storedCommon = stored.workspaces.find((entry) => entry.id === "w-a")!
@@ -193,11 +199,100 @@ async function checkUnreadableDataIsNeverOverwritten(): Promise<void> {
   assert(results.join() === "false", `the user is told it is not saved, got ${results.join()}`);
 }
 
+// Two tabs on one store. `hub` stands in for BroadcastChannel between them.
+async function openTwoTabs() {
+  const spy = createSpyStore(SAVED);
+  const tabs: Array<{ onmessage: ((event: MessageEvent) => void) | null }> = [];
+  const openChannel = () => {
+    const channel = {
+      onmessage: null as ((event: MessageEvent) => void) | null,
+      postMessage: (message: unknown) => {
+        for (const other of tabs) if (other !== channel) other.onmessage?.({ data: message } as MessageEvent);
+      },
+    };
+    tabs.push(channel);
+    return channel;
+  };
+  const a = await loadVirtualWorkspaceState("fixture-tabs", async () => spy.store, openChannel);
+  const b = await loadVirtualWorkspaceState("fixture-tabs", async () => spy.store, openChannel);
+  return { spy, a, b };
+}
+
+function sourceIn(contents: WorkspaceStoreContents, workspaceId: string, path: string): string | undefined {
+  return contents.workspaces.find((entry) => entry.id === workspaceId)?.files.find((file) => file.path === path)?.source;
+}
+
+// W4: a save made from an outdated view never overwrites another tab's work.
+async function checkTabsNeverOverwriteEachOther(): Promise<void> {
+  // A tab is told when another one saved.
+  {
+    const { a, b } = await openTwoTabs();
+    let told = 0;
+    onVirtualWorkspaceStoreChanged(b, () => { told += 1; });
+    updateVirtualFileSource(a, getVirtualFileByPath(a, "Assets/Main.hlsl")!.fileId, "float fromA;");
+    await save(a);
+    assert(told === 1, `the other tab is told, got ${told}`);
+  }
+
+  // Different files: the second save is refused, then both edits merge.
+  {
+    const { spy, a, b } = await openTwoTabs();
+    let refused = 0;
+    onVirtualWorkspaceStoreChanged(b, () => { refused += 1; });
+    updateVirtualFileSource(a, getVirtualFileByPath(a, "Assets/Main.hlsl")!.fileId, "float mainFromA;");
+    await save(a);
+    refused = 0;
+    updateVirtualFileSource(b, getVirtualFileByPath(b, "Assets/Common.hlsl")!.fileId, "float commonFromB;");
+    await save(b);
+    assert(refused === 1, "the outdated save is refused, not written");
+    assert(sourceIn(spy.contents(), "w-a", "Assets/Common.hlsl") === "float common;", "store unchanged by the refused save");
+    const result = await syncVirtualWorkspaceFromStore(b);
+    assert(result.conflictCopies.length === 0, "different files are no conflict");
+    assert(result.changedFileIds.join() === "virtual:Assets/Main.hlsl", `Main.hlsl reloads in B, got ${result.changedFileIds.join()}`);
+    await save(b);
+    const stored = spy.contents();
+    assert(sourceIn(stored, "w-a", "Assets/Main.hlsl") === "float mainFromA;", "A's edit kept");
+    assert(sourceIn(stored, "w-a", "Assets/Common.hlsl") === "float commonFromB;", "B's edit saved");
+  }
+
+  // The same file: B keeps its text in a copy; the original keeps A's.
+  {
+    const { spy, a, b } = await openTwoTabs();
+    updateVirtualFileSource(a, getVirtualFileByPath(a, "Assets/Common.hlsl")!.fileId, "float fromA;");
+    await save(a);
+    updateVirtualFileSource(b, getVirtualFileByPath(b, "Assets/Common.hlsl")!.fileId, "float fromB;");
+    await save(b);
+    const result = await syncVirtualWorkspaceFromStore(b);
+    assert(result.conflictCopies.length === 1 && result.conflictCopies[0].copyName === "A (2)", `copy made, got ${JSON.stringify(result.conflictCopies)}`);
+    assert(result.changedFileIds.length === 0, "B's editors keep B's text");
+    assert(b.activeWorkspaceName === "A (2)", "B continues in the copy");
+    await save(b);
+    const stored = spy.contents();
+    const copy = stored.workspaces.find((entry) => entry.name === "A (2)");
+    assert(copy && sourceIn(stored, copy.id, "Assets/Common.hlsl") === "float fromB;", "B's text saved in the copy");
+    assert(sourceIn(stored, "w-a", "Assets/Common.hlsl") === "float fromA;", "A's text kept in the original");
+  }
+
+  // Deleted here, edited there: the other tab's work stays.
+  {
+    const { spy, a, b } = await openTwoTabs();
+    assert(switchVirtualWorkspace(a, "w-b"), "A opens B");
+    updateVirtualFileSource(a, getVirtualFileByPath(a, "Assets/Other.hlsl")!.fileId, "float editedInA;");
+    await save(a);
+    assert(deleteVirtualWorkspace(b, "w-b").ok, "B deletes w-b");
+    await save(b);
+    await syncVirtualWorkspaceFromStore(b);
+    await save(b);
+    assert(sourceIn(spy.contents(), "w-b", "Assets/Other.hlsl") === "float editedInA;", "the edited workspace is not deleted");
+  }
+}
+
 async function main(): Promise<void> {
   checkSharedLinkKeepsUserWork();
   await checkSavesSendOnlyChanges();
   await checkSaveFailureIsReported();
   await checkUnreadableDataIsNeverOverwritten();
+  await checkTabsNeverOverwriteEachOther();
   process.stdout.write("[check-workspace-persistence] ok\n");
 }
 

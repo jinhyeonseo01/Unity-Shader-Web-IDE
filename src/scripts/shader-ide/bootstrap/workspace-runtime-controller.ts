@@ -14,6 +14,8 @@ import {
   isVirtualFileId,
   listVirtualWorkspaceSummaries,
   onVirtualWorkspaceSaveResult,
+  onVirtualWorkspaceStoreChanged,
+  syncVirtualWorkspaceFromStore,
   countVirtualWorkspaceBackupsFromLoad,
   listVirtualWorkspaceBackups,
   listVirtualWorkspaceFolders,
@@ -45,6 +47,7 @@ import { createWorkspaceRuntimeTransferController } from "./workspace-runtime-tr
 import { createWorkspaceRuntimeMutationsController } from "./workspace-runtime-mutations";
 import type { RuntimeState } from "./runtime-state";
 import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
+import { getLiveModelForFile } from "./model-registry";
 import { clearActivityNotice, setActivityNotice, type ActivityNotice } from "../viewer/activity";
 
 type TextFn = (
@@ -72,6 +75,27 @@ export type WorkspaceShareSnapshot = {
   rawBytes: number;
   compressedBytes: number;
 };
+
+// Replaces only the span between the common start and end of the two texts,
+// as one undoable edit; the cursor outside that span keeps its place.
+function replaceChangedModelText(
+  state: RuntimeState,
+  model: { getValue(): string; getPositionAt(offset: number): { lineNumber: number; column: number }; pushEditOperations: (...args: any[]) => unknown },
+  text: string,
+): void {
+  const current = model.getValue();
+  if (current === text) return;
+  let start = 0;
+  while (start < current.length && start < text.length && current[start] === text[start]) start += 1;
+  let endCurrent = current.length;
+  let endText = text.length;
+  while (endCurrent > start && endText > start && current[endCurrent - 1] === text[endText - 1]) {
+    endCurrent -= 1;
+    endText -= 1;
+  }
+  const range = state.monaco.Range.fromPositions(model.getPositionAt(start), model.getPositionAt(endCurrent));
+  model.pushEditOperations([], [{ range, text: text.slice(start, endText) }], () => null);
+}
 
 export type WorkspaceRuntimeSyncOptions = {
   preferredOpenFileId?: string | null;
@@ -340,6 +364,73 @@ export function createWorkspaceRuntimeController(
       error: true,
       action: () => void downloadWorkspaceBackups(),
     });
+  }
+
+  // W4: another tab saved, or this tab's save was refused because another tab
+  // saved first. Read the store again, merge, refresh what changed, and save
+  // the merged result. Runs one at a time; a change during a run runs again.
+  let storeSyncRunning = false;
+  let storeSyncAgain = false;
+  onVirtualWorkspaceStoreChanged(state.virtualWorkspace, () => void syncFromOtherTabs());
+
+  async function syncFromOtherTabs(): Promise<void> {
+    if (storeSyncRunning) {
+      storeSyncAgain = true;
+      return;
+    }
+    storeSyncRunning = true;
+    try {
+      do {
+        storeSyncAgain = false;
+        commitPendingWorkspaceEdits(state);
+        const previousVirtualFileIds = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => file.fileId);
+        const result = await syncVirtualWorkspaceFromStore(state.virtualWorkspace);
+        if (result.activeReplaced) {
+          resetWorkspaceSelectionState();
+          clearVirtualWorkspaceBridgeState();
+        }
+        if (result.activeReplaced || result.changedFileIds.length > 0) {
+          // An open file whose text changed gets only the changed part
+          // replaced, so its tab, cursor and undo history stay. Files gone
+          // from the workspace close; new ones appear in the list.
+          const goneFileIds: string[] = [];
+          for (const fileId of result.activeReplaced ? [] : result.changedFileIds) {
+            const file = getVirtualFileById(state.virtualWorkspace, fileId);
+            if (!file) {
+              goneFileIds.push(fileId);
+              continue;
+            }
+            state.filePayloadPromises.delete(fileId);
+            state.documentState.filePayloadCache.delete(fileId);
+            state.fileViewByFileId.delete(fileId);
+            const model = getLiveModelForFile(state, fileId);
+            if (model) replaceChangedModelText(state, model, file.source);
+          }
+          await deps.refreshWorkspaceIncludeGraph(state);
+          await sync.syncVirtualWorkspaceRuntime({
+            removedFileIds: result.activeReplaced ? previousVirtualFileIds : goneFileIds,
+            preferredOpenFileId: result.activeReplaced ? state.virtualWorkspace.lastOpenFileId : null,
+            suppressGeneratedFallback: true,
+            ignoreOpenFileFailure: true,
+          });
+        } else {
+          deps.renderFilesList(state.documentState.currentFileId);
+        }
+        renderWorkspaceSwitcher();
+        for (const copy of result.conflictCopies) {
+          const notice: ActivityNotice = {
+            key: "activity.workspace.conflictCopy",
+            params: copy,
+            actionKey: "activity.action.dismiss",
+            action: () => clearActivityNotice(notice),
+          };
+          setActivityNotice(notice);
+        }
+        persistVirtualWorkspaceState(state.virtualWorkspace);
+      } while (storeSyncAgain);
+    } finally {
+      storeSyncRunning = false;
+    }
   }
 
   async function downloadWorkspaceBackups(): Promise<void> {
