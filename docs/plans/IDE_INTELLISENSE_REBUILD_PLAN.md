@@ -22,7 +22,7 @@ scope: src/analysis-core/**, src/scripts/shader-ide/**, src/pages/**, tools/buil
   - v2 생성기·워커·생성 데이터·조정 코드를 지웠다
   - 파일·폴더·심볼 진입 페이지와 sitemap(§3.10)
   - 검증은 `pnpm verify` 하나(약 3분)
-- **남은 것**: §9 "남은 작업"(R9, S7)과 사람 작업
+- **남은 것**: §9 "남은 작업"(7i~7n, 심볼 설명 목록, S7)과 사람 작업. R9(지원 언어 10개)는 2026-12-03에 끝냈다
 
 ## 1. 현황 진단
 
@@ -689,7 +689,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 ## 8. 결정이 필요한 사항
 
 1. ~~`/ide/files/**` 검색 엔진용 소스 페이지를 유지할지 여부~~ → §3.10에 따라 새 파일 경로로 옮긴다. 하위 호환은 깨도 되므로 검색 결과에 있는 예전 URL만 301 리다이렉트한다(2026-11-26)
-2. ~~IDE 도움말 문서를 유지할지, 축소할지~~ → 유지한다. 문서는 en·ko·zh·ja 4개 언어로 쓰고, 그 밖의 언어(R9)는 UI만 번역하고 문서는 영어를 보인다. 스크린샷은 언어마다 찍지 않고 영어판 한 벌을 모든 언어가 함께 쓴다(2026-12-02, 작업 S1)
+2. ~~IDE 도움말 문서를 유지할지, 축소할지~~ → 유지한다. 문서는 en·ko·zh·ja 4개 언어로 쓰고, 그 밖의 언어(R9)는 UI만 번역하고 문서는 영어를 보인다(→ 2026-12-03 R9-4에서 나머지 6개 언어도 문서를 옮겨 10개 언어 모두 문서가 있다. 번역이 없는 문서는 여전히 영어로 보인다). 스크린샷은 언어마다 찍지 않고 영어판 한 벌을 모든 언어가 함께 쓴다(2026-12-02, 작업 S1)
 3. ~~지원할 Unity/URP 버전 범위~~ → 최신 버전 하나만 둔다. 새 LTS가 나오면 `UNITY_PACKAGE_UPDATE.md` 절차로 갈아타고, 여러 버전을 함께 두지 않는다. 지금은 Unity 6000.6.11f1. 명세에 남은 옛 버전 표기(17.6.0, 6000.6.8f1 등)를 최신으로 고친다(2026-12-02, 작업 S2)
 4. ~~`PackageLoader/` fallback을 계속 쓸지~~ → 쓰지 않는다. 색인은 `Packages/`만 읽는다(이미 그렇다). 문서에서 fallback을 지우고, `rendering-environment.ts`의 주석은 값의 출처 기록으로만 둔다. 1.9GB 폴더 삭제는 사람 작업(2026-12-02, 작업 S3)
 5. ~~사용자가 만든 `.shader`의 기본 프로파일 규칙~~ → 그룹마다 첫 키워드(Unity 기본 변형, 패키지 색인 D4와 같은 규칙). 첫 키워드가 `_`면 꺼진 상태다. 지금 구현을 확인하고 다르면 맞춘다(2026-12-02, 작업 S4)
@@ -754,7 +754,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 4 | ~~S6 브랜딩~~ | 끝(2026-12-02, 아래) |
 | 5 | ~~S1 도움말 zh·ja~~ | 끝(2026-12-02, 아래) |
 | 6 | ~~정리: 구조·정크 코드·검사·정크 파일·문서 싱크~~ | 끝(2026-12-02, 아래 "정리 단계") |
-| 7 | R9 지원 언어 10개와 i18n 검수 | 아래 |
+| 7 | ~~R9 지원 언어 10개와 i18n 검수~~ | 끝(2026-12-03, 아래) |
 | 7a | 분석기 설정 UI 정리 | 사용자 요청(2026-12-02, 스크린샷): ① 우측 상단 "상세 설정" 버튼(`layout.highlightSettings.button`) 제거 ② "직접 매크로 연결"(`layout.highlightSettings.macros.title`) → "매크로 연결" ③ 탭 "프리셋"(머티리얼·셰이더 설정)과 "렌더링 환경"은 같은 위계라 한 탭으로 합치고 이름도 함께 보이게 ④ "개별 매크로"(사용자 지정)는 지금처럼 따로. 10개 언어 문구 함께. 위치: 버튼 `ui/layout-markup.ts` 200~212줄(`data-ide-highlight-settings-button`, 버튼을 누르는 코드와 `button.*` 키도 함께 지운다), 탭 491~520줄(`data-ide-highlight-settings-macro-tab-presets/-environment/-individual`), 패널 521~550줄(`…-macro-panel-presets`·`-environment`를 한 패널로). 탭 전환 코드는 이 data 속성으로 찾는다. R9 번역보다 먼저 해도 된다(작은 작업) |
 | 7b | 프리셋을 재질·셰이더와 환경으로 나누기 | 사용자 요청(2026-12-03): 렌더링 환경이 생겼으니 "Lit + Forward+" 같은 섞인 프리셋 대신 셰이더 자체 설정과 환경 설정으로 나눈다 |
 | 7c | 셰이더 프리셋 추가와 Shader Graph 매크로 | 사용자 요청(2026-12-03): Unlit 같은 빠진 셰이더 프리셋, Shader Graph 미리보기(`SHADERGRAPH_PREVIEW`) 같은 매크로를 켜고 끄는 항목 |
@@ -825,10 +825,10 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
 - [x] S1 도움말 문서 zh·ja 판 — `5c11703c`
-  - `docs/content/zh/`, `ja/`에 10편씩(영어 원문 기준). 버튼·메뉴 이름은 그 언어의 화면 표기를 따른다. 화면이 아직 영어인 항목(뷰어 텍스트에 zh·ja 키가 없는 것: `Host .shader`, `Auto infer`, `Localize To Workspace`, `Create file`, 분석기 구역 이름 등)은 영어로 쓴다. R9에서 그 키를 번역하면 문서 표기도 함께 맞춘다
+  - `docs/content/zh/`, `ja/`에 10편씩(영어 원문 기준). 버튼·메뉴 이름은 그 언어의 화면 표기를 따른다. 화면이 아직 영어인 항목(뷰어 텍스트에 zh·ja 키가 없는 것: `Host .shader`, `Auto infer`, `Localize To Workspace`, `Create file`, 분석기 구역 이름 등)은 영어로 쓴다. R9에서 그 키를 번역하면 문서 표기도 함께 맞춘다(맞췄다 — `70e02c3c`)
   - 스크린샷은 영어판 한 벌: `book/public/images/ide-help/<이름>.webp`(언어 폴더 없음). ko 사본 11장을 지우고 ko·en 문서가 같은 파일을 가리킨다. `pnpm shots:help`는 영어 화면만 찍는다
   - 언어 목록을 한 곳으로: `src/lib/locale-codes.mjs` `SUPPORTED_LOCALE_CODES`(빌드 도구·fixture 실행기도 읽도록 순수 JS. `locale-core.ts`가 타입 `LocaleCode`와 함께 다시 내보낸다). `ide-route-config.mjs`의 `IDE_LOCALE_ORDER`·`IDE_PAGE_ROUTES`(기본 언어는 접두어 없음, 나머지 `/<code>/`)와 도움말 `VIEWER_HELP_LOCALES`가 이것을 이어받고, `IdeLocale`·`ViewerLocale`·`ViewerHelpLocale`·`ReferenceGraphLocale`은 모두 `LocaleCode`다. 번역이 없는 문서는 영어로 보이는 규칙은 `help-docs.ts` 한 곳(`VIEWER_HELP_SOURCE_LOCALE`)
-  - 언어 추가 때 아직 손으로 하는 곳(R9에서 처리): `normalizeLocaleCode`의 별칭, `getHtmlLangByLocale`·`getOgLocaleByLocale` 같은 언어별 표, 뷰어·그래프·SEO 텍스트의 언어별 객체(`Record<LocaleCode, …>`라 빠지면 tsc가 알려 준다)
+  - 언어 추가 때 아직 손으로 하는 곳(R9에서 처리): `normalizeLocaleCode`의 별칭, `getHtmlLangByLocale`·`getOgLocaleByLocale` 같은 언어별 표, 뷰어·그래프·SEO 텍스트의 언어별 객체(`Record<LocaleCode, …>`라 빠지면 tsc가 알려 준다)(R9-0에서 레지스트리와 `src/i18n/<code>/`로 옮겼다)
 - [x] S2 명세의 Unity/URP 버전 표기를 최신(6000.6.11f1)으로. 버전 하나만 두는 방침을 명세에 적는다 — `9d7bb784`. `UNITY_PACKAGE_UPDATE.md` 원칙에 "버전은 하나만 둔다"를 넣고 예시 버전을, `README.md`의 에디터 버전을 고쳤다. 이 문서의 17.6.0·6000.6.8f1 표기는 그 시점의 측정값이라 그대로 둔다
 - [x] S3 문서에서 `PackageLoader/` fallback 언급 제거 — `5fb17ecc`. 확인해 보니 현행 문서(명세·가이드)에는 이미 없다. 남은 언급은 이력(기록 문서, `docs/reviews/urp-settings-keywords-2026-12-01.md`)과 `rendering-environment.ts`의 값 출처 주석, `.gitignore`뿐이라 그대로 둔다
 - [x] S4 기본 프로파일을 "그룹마다 첫 키워드"로 — `857a564f`
@@ -857,7 +857,7 @@ V2 이름 정리와 Monaco 객체 타입:
 #### R9. 지원 언어 10개로 확장과 i18n 검수 (사용자 요청, 2026-11-27)
 - **구조 원칙(사용자 요청 2026-12-02)**: R9와 그 전의 i18n 작업(S1 등)은 나중에 10개 언어 모두를 동등하게(UI와 문서 모두) 지원하도록 넓힐 수 있는 구조로 한다. 언어 목록은 한 곳에서 정하고, 언어별 콘텐츠가 없으면 영어로 돌아가는 규칙을 코드 한 곳에 두며, 언어 추가가 "목록에 코드 넣기 + 번역 파일 추가"로 끝나야 한다. ko·en을 특별 취급하는 분기를 새로 만들지 않는다
 - 목표 언어: 한국어, English, 简体中文, 繁體中文, 日本語, Русский, Français, Español, Português (Brasil), Deutsch
-- 지금: `SUPPORTED_LOCALE_CODES = ["ko", "en", "zh", "ja"]`(언어 목록은 이 한 곳, S1). 뷰어 텍스트는 ko·en 507키, zh·ja 221키(나머지는 영어로 보인다). 도움말 문서는 4개 언어 모두 10편(S1)
+- 시작 시점(2026-12-02): `SUPPORTED_LOCALE_CODES = ["ko", "en", "zh", "ja"]`(언어 목록은 이 한 곳, S1). 뷰어 텍스트는 ko·en 507키, zh·ja 221키(나머지는 영어로 보인다). 도움말 문서는 4개 언어 모두 10편(S1)
 - 조사(2026-12-02, R9 시작): 언어를 나열하는 곳이 `locale-codes.mjs` 말고도 10곳 넘게 흩어져 있다. 경로 접두어(`locale-routing.ts` `LOCALE_PREFIX`), 별칭(`locale-core.ts` `normalizeLocaleCode`), html lang·og locale(`seo.ts`, `check-seo-indexability.mjs`), 언어 선택 목록(`workbench-pages-surface.ts` `syncLanguageSelector`), 언어별 경로 dataset 20개(`IdeLayout.astro` `data-route-<언어>-<페이지>` ↔ `bootstrap/routing-locale.ts`), 언어별 페이지 사본(`src/pages/{en,zh,ja}/` 6개씩), 언어별 문구 표(`i18n-text-<언어>.ts`, 그래프 `reference-graph/i18n.ts`, `ide-noscript-i18n.ts`, `ide-seo.ts`, `IdeLayout.astro` `seoScaffoldTextByLocale`, `help-docs.ts` 절 이름). 클라이언트는 뷰어 문구 4개 언어를 모두 번들한다(R9-0c에서 언어마다 청크로)
 - 구조 먼저(R9-0, 번역 전에 한다. 언어 추가 = 레지스트리 항목 + 번역 폴더 + 도움말 폴더)
   - a. 언어 레지스트리: `src/lib/locale-codes.mjs`의 `LOCALES` 한 표에 code·경로 접두어·htmlLang(hreflang)·ogLocale·자기 이름·별칭. 위의 접두어·별칭·seo·검사·선택 목록은 여기서 만든다. 경로 맵은 dataset 하나(`data-locale-routes`, JSON)
@@ -873,7 +873,7 @@ V2 이름 정리와 Monaco 객체 타입:
     - [x] 언어별 로딩 — `5c9c493c`. `src/i18n/ui.ts`: 영어 ui는 본 번들, 나머지는 `UI_LOADERS`(`Record<LocaleCode, …>`라 폴더가 빠지면 타입 오류)의 동적 import로 언어마다 청크 하나. `mountShaderIde`와 그래프 `bootstrapRoot`가 마운트 전에 `loadUiText`를 기다리고, 청크를 못 받으면 영어로 보인다. 빌드 결과: ko 52KB·ja 29KB·zh-cn 23KB 청크가 따로, 본 번들에는 영어만. 확인: `tsc`, `build`, `check:site`, `check:runtime`, `test:core`, 브라우저(ko 홈·zh-cn 워크스페이스·ja 그래프가 자기 언어 청크만 받아 자기 언어로, en은 청크 없음, 콘솔 오류는 예상된 `/api/site-counter` 404뿐)
   - [x] R9-1 `check:i18n` — `2a4c6c1b`. `tools/checks/check-i18n.mjs`(`check:runtime` 묶음에도 넣었다). 실패: 레지스트리와 언어 폴더 불일치(`src/i18n/<code>/`, 도움말 `content/<code>/`), 영어에 없는 키·묶음·문서, 빈 값, `{자리표시자}` 이름 불일치, 도움말의 `section`·`order`가 영어와 다름·빈 `title`/`summary`·없는 `/images/` 경로. 빠진 항목은 실패가 아니라 개수로 알린다(지금 ko 0, zh-cn 286, ja 286). 같은 키를 두 번 쓰는 실수는 `tsc`(TS1117)가 잡는다. 확인: 일부러 틀린 값 6종을 넣어 모두 잡히는지 본 뒤 되돌림, `check:runtime`
   - [x] R9-2 언어 6개 — `8af57572`. 레지스트리에 zh-tw(`/zh-tw/`, `zh-TW`, `zh_TW`)·ru·fr·es·pt-br(`/pt-br/`, `pt-BR`, `pt_BR`)·de를 더하고 `hreflang` 목록 칸을 만들었다(사용자 질문 2026-12-02: Google은 지역 코드와 ISO 15924 문자 코드를 모두 인식한다. 기준 값은 지역 코드). 같은 주소에 zh-cn은 `zh-CN`·`zh-Hans`·`zh-SG`, zh-tw는 `zh-TW`·`zh-Hant`·`zh-HK`(페이지·sitemap·SEO 검사). 새 언어의 `src/i18n/<code>/`는 빈 표(전부 영어로 보인다)이고, 도움말 폴더는 번역할 때 만든다(`check:i18n`은 도움말 폴더가 없어도 통과, 전부 영어로 센다). 페이지(언어마다 6장)와 도움말 카탈로그는 레지스트리에서 저절로 나온다. 확인: `tsc`, `build`, `check:site`(Cloudflare 한도 포함), `check:runtime`, `test:core`, `check:i18n`(빠진 항목 zh-cn·ja 286, 새 언어 645), 브라우저(언어 메뉴 10개, `/de/ide/docs/` 오류 없음)
-  - [ ] R9-3 용어집과 번역(언어마다 커밋), R9-4 도움말 문서, R9-5 브라우저 확인
+  - [x] R9-3 용어집과 번역(언어마다 커밋), R9-4 도움말 문서, R9-5 브라우저 확인
     - [x] 용어집 `docs/guides/I18N_GLOSSARY.md` — `e59afedf`. 그대로 두는 말(제품·Unity 고유 이름, 코드 토큰, 자리표시자), 용어 21개 × 10개 언어, 문체(번체는 대만 표기, pt는 브라질 표기)
     - [x] ja 빠진 286키 — `9838ba6d`. 화면 문구 빠진 키 0
     - [x] zh-cn 빠진 286키 — `94d35fd4`. 화면 문구 빠진 키 0
@@ -889,8 +889,8 @@ V2 이름 정리와 Monaco 객체 타입:
     - [x] R9-4 fr 도움말 10편 `13727c2a`. 화면 이름은 fr UI 문구(Analyseur, Affichage, Copier dans l'espace de travail, Réinitialiser le pont, Contexte du shader actuel 등)와 맞추고, 콜론 앞 공백 등 프랑스어 표기를 따른다. 확인: `check:i18n`(fr=0)
     - [x] R9-4 es 도움말 10편 `69bb4c75`. tú 말투, «» 따옴표, 화면 이름은 es UI 문구(Analizador, Ajustes de visualización, Copiar al espacio de trabajo, Restablecer puente, Contexto del shader actual 등). 확인: `check:i18n`(es=0)
     - [x] R9-4 pt-br 도움말 10편 `86df870d`. você 말투, “ ” 따옴표, 화면 이름은 pt-br UI 문구(Analisador, Configurações de exibição, Copiar para o espaço de trabalho, Redefinir ponte, Contexto do shader atual 등). 확인: `check:i18n`(pt-br=0)
-    - [x] R9-4 de 도움말 10편 — 이 커밋. Sie 존칭, „ “ 따옴표, 화면 이름은 de UI 문구(Analyzer, Anzeigeeinstellungen, In Arbeitsbereich kopieren, Brücke zurücksetzen, Aktueller Shader-Kontext 등). 확인: `check:i18n`(모든 언어 0)
-  - 멈춘 지점(2026-12-02, 5시간 사용량 97%에서 멈춤): 구조(R9-0a~c, R9-1, R9-2), 용어집, ja·zh-cn 빠진 키는 끝났다(`check:i18n` 빠진 수: ko·zh-cn·ja 0). 남은 순서: ② 새 6개 언어(zh-tw, ru, fr, es, pt-br, de)마다 한 커밋으로 `src/i18n/<code>/ui.ts`(`VIEWER_TEXT` + `GRAPH_TEXT`)와 `site.ts`를 채운다(645항목씩. 용어는 용어집, zh-tw는 zh-cn 번역을 대만 표기로 옮기면 빠르다. 영어 원문은 `src/i18n/en/`) ③ 도움말 10편을 `content/<code>/`에 언어마다(`section`·`order`는 영어와 같게) ④ 언어별 브라우저 확인. 매 커밋 `pnpm check:i18n`의 빠진 개수가 줄어드는지 본다
+    - [x] R9-4 de 도움말 10편 `5a9b450e`. Sie 존칭, „ “ 따옴표, 화면 이름은 de UI 문구(Analyzer, Anzeigeeinstellungen, In Arbeitsbereich kopieren, Brücke zurücksetzen, Aktueller Shader-Kontext 등). 확인: `check:i18n`(모든 언어 0)
+    - [x] R9-5 언어별 확인과 마무리 점검 — 이 커밋. 확인: `tsc`, `check:runtime`, `build`(3,680쪽), `check:site`(Cloudflare 한도 포함), `check:seo-indexability`, 도움말 10편 × 9개 언어가 영어와 같은 front matter(`section`·`order`·`aliases`)·링크·제목 수·표 줄 수인지 스크립트로 대조, 브라우저(`/ru/`·`/fr/`·`/zh-tw/` 홈과 `/<언어>/ide/docs/`를 ru·fr·es·pt-br·de·zh-tw로 열어 `lang` 속성·번역 제목·가로 넘침 없음, 375px 폭 de 분석기 문서의 표는 자기 상자 안에서만 가로로 밀림, 콘솔 오류는 예상된 `/api/site-counter` 404뿐). 정리: fr·es·pt-br·de `ui.ts`에만 있던 단계 번호 머리 주석을 지웠다(규칙은 용어집에 있다). 용어집에 말투·따옴표와 도움말 규칙(front matter는 영어와 같게, 화면 이름은 그 언어 `ui.ts` 문구, 그대로 두는 URP 검사기 묶음·프리셋·템플릿 이름)을 적었다. 인수인계의 "문서 사이드바 머리는 zh·ja에서 영어" 줄은 이미 번역돼 지웠다. 페이지 `<title>`은 일부러 모든 언어에서 영어다(`ide-seo.ts`)
 - 할 일
   1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. `src/i18n/<code>/ui.ts`(뷰어·그래프)와 `site.ts`(SEO·noscript·스캐폴드·도움말 절 이름) 모두
   2. 언어 코드와 주소: zh-tw·ru·fr·es·pt-BR·de 추가. 주소 접두어(`/zh-tw/` 등)와 hreflang, sitemap, 언어 선택 목록. 파일 페이지(3,500여 개)는 언어별로 늘리지 않는다(Cloudflare 파일 수 한도, `check:cf-pages-limits`)
@@ -912,7 +912,6 @@ V2 이름 정리와 Monaco 객체 타입:
   - 소스 폴더는 `src/scripts/shader-ide`. 이름표, 저장 키, 그래프 실험 경로의 V2도 정리했다
   - 검증은 `pnpm verify` 하나로 돈다(약 3분, 7개 검사). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 fixture로만 확인했고, 브라우저에서는 번갈아 고치는 경우만 봤다
-  - 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9)
   - `navigator.storage.persist()`는 넣지 않았다(Firefox가 권한 창을 띄운다). 넣는다면 사용자가 무언가 저장할 때 한 번
   - 시작하기 화면의 주제 카드 목록은 `bootstrap/quick-start.ts` `TOPICS`(없는 경로는 빠진다)
 - 작업 규칙과 주의

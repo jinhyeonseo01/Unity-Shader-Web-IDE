@@ -1,6 +1,5 @@
 import type { GraphTextTable, ViewerTextTable } from "../types";
 
-// German runtime text (R9-3). Unity setting, shader and package names stay in English.
 export const VIEWER_TEXT: ViewerTextTable = {
   "language.label": "Sprache",
   "topbar.github.label": "GitHub",

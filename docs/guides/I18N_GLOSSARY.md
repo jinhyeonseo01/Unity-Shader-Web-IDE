@@ -44,3 +44,10 @@
 - 繁體中文은 대만 표기(程式碼, 檔案, 資料夾, 設定)를 씁니다. 简体中文은 대륙 표기(代码, 文件, 文件夹, 设置)입니다.
 - Português는 브라질 표기(arquivo, salvar), Español은 중립 표기, Français는 공백 규칙(`:` 앞 공백)을 따릅니다.
 - 독일어 명사는 대문자, 합성어는 붙이거나 하이픈(`Rendering-Umgebung`)으로 씁니다.
+- 말투: Español은 tú, Português는 você, Deutsch는 Sie로 씁니다. 따옴표는 Русский·Español «», Français « », Português “ ”, Deutsch „ “입니다.
+
+## 도움말 문서
+
+- 영어 원문(`content/en/`)을 옮깁니다. `section`·`order`·`aliases`, 이미지 경로(`/images/ide-help/*.webp`), 문서 링크(`?doc=<id>`)는 영어와 같게 두고 `title`·`summary`만 옮깁니다.
+- 버튼·메뉴·구역 이름은 그 언어의 `ui.ts` 문구를 그대로 씁니다(예: 분석기 구역 제목, 우클릭 메뉴 항목). 화면 문구를 바꾸면 그 언어의 도움말도 함께 고칩니다.
+- 그대로 두는 것: URP Asset 검사기 묶음 이름(Rendering, Lighting, Shadows, Renderer Features, Other, Player · Graphics), 머티리얼 프리셋 이름(Lit, Lit + Lightmaps 등), 파일 템플릿 이름(`URP Unlit` 등), 파일 페이지의 `Full source` 띠.
