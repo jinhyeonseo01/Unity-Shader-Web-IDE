@@ -4216,15 +4216,6 @@
     background: #4fc1ff;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-loading-card[data-ide-loading-background="true"] {
-    opacity: 0.82;
-    box-shadow: 0 12px 22px rgba(0, 0, 0, 0.32);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-loading-card[data-ide-loading-background="true"]::before {
-    opacity: 0.58;
-  }
-
   .shader-code-viewer-root--ide .shader-ide-loading-card > * {
     position: relative;
     z-index: 1;

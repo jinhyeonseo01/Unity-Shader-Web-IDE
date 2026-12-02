@@ -19,7 +19,7 @@ Un problème de réseau a empêché le chargement des fichiers d'index. Cliquez 
 - Le navigateur peut réserver `F12` à ses outils de développement. Utilisez `Ctrl(Cmd)+Enter` ou `Ctrl(Cmd)`+clic.
 - Vérifiez que le curseur n'est pas dans un commentaire ou une chaîne.
 - Un nom à l'intérieur d'un bloc `#if` estompé (non compilé) peut mener à la définition d'une autre branche. Changez les mots-clés dans l'[analyseur](?doc=analyzer-keywords) pour que ce bloc soit actif.
-- Juste après l'ouverture d'un fichier, les résultats peuvent être incomplets tant que l'analyse n'est pas terminée. Réessayez quand l'indicateur d'état a disparu.
+- Juste après l'ouverture d'un fichier, les résultats peuvent être incomplets tant que l'analyse n'est pas terminée. La barre d'outils indique ce qui se charge et où en est le chargement (par exemple `16/33 · 48%`). Réessayez quand l'indicateur a disparu.
 
 ## Trop de code est estompé
 

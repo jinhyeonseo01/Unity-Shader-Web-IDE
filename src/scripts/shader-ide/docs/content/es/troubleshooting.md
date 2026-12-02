@@ -19,7 +19,7 @@ Un problema de red impidió cargar los archivos del índice. Haz clic en **Reint
 - Puede que el navegador use `F12` para sus herramientas de desarrollo. Usa `Ctrl(Cmd)+Enter` o `Ctrl(Cmd)`+clic.
 - Comprueba que el cursor no esté dentro de un comentario o una cadena.
 - Un nombre dentro de un bloque `#if` atenuado (que no se compila) puede llevar a la definición de otra rama. Cambia las palabras clave en el [analizador](?doc=analyzer-keywords) para que ese bloque quede activo.
-- Justo después de abrir un archivo, los resultados pueden estar incompletos hasta que termine el análisis. Vuelve a probar cuando desaparezca el indicador de estado.
+- Justo después de abrir un archivo, los resultados pueden estar incompletos hasta que termine el análisis. La barra de herramientas muestra qué se está cargando y cuánto falta (por ejemplo `16/33 · 48%`). Vuelve a probar cuando desaparezca el indicador.
 
 ## Hay demasiado código atenuado
 

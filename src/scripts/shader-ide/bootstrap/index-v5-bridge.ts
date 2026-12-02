@@ -54,18 +54,27 @@ function reportIndexOutdated(): void {
   problemListener?.("outdated");
 }
 
+/** The path inside the index folder, or null for another URL (current.json). */
+function indexRel(url: string): string | null {
+  return indexBase && url.startsWith(indexBase) ? url.slice(indexBase.length) : null;
+}
+
 // What the user waits for while an index file loads (activity bar label).
 function fetchLabel(url: string): ActivityLabel {
-  const rel = indexBase && url.startsWith(indexBase) ? url.slice(indexBase.length) : url;
+  const rel = indexRel(url) ?? url;
   if (rel.startsWith("sources/")) return { key: "activity.index.source" };
   if (rel.startsWith("units/") || rel.startsWith("xref/")) return { key: "activity.index.unit" };
   if (rel === "search.json") return { key: "activity.index.search" };
   return { key: "activity.index.manifest" };
 }
 
+function noteIndexStatus(url: string, response: Response): void {
+  if (response.status === 404 && indexRel(url) !== null) reportIndexOutdated();
+}
+
 async function fetchIndexFile(url: string): Promise<Response> {
   const response = await trackActivity(fetchLabel(url), fetch(url));
-  if (response.status === 404 && indexBase && url.startsWith(indexBase)) reportIndexOutdated();
+  noteIndexStatus(url, response);
   return response;
 }
 
@@ -74,7 +83,7 @@ async function fetchIndexFile(url: string): Promise<Response> {
 let indexSizes: Record<string, number> = {};
 
 async function fetchJson(url: string): Promise<unknown> {
-  const rel = indexBase && url.startsWith(indexBase) ? url.slice(indexBase.length) : null;
+  const rel = indexRel(url);
   const size = rel !== null ? indexSizes[rel] : undefined;
   if (!size) {
     const response = await fetchIndexFile(url);
@@ -84,7 +93,7 @@ async function fetchJson(url: string): Promise<unknown> {
   // A large file with a known size: show the bytes read so far ("0.4/1.0 MB · 40%").
   return trackProgress(fetchLabel(url), "bytes", async (report) => {
     const response = await fetch(url);
-    if (response.status === 404) reportIndexOutdated();
+    noteIndexStatus(url, response);
     if (!response.ok) throw new Error(`index v5: ${response.status} ${url}`);
     if (!response.body) return response.json();
     report(0, size);

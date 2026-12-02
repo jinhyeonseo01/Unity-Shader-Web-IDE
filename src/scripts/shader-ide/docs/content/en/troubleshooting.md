@@ -19,7 +19,7 @@ A network problem kept the index files from loading. Click **Retry** in the noti
 - The browser may take `F12` for its developer tools. Use `Ctrl(Cmd)+Enter` or `Ctrl(Cmd)`+click.
 - Check that the cursor is not inside a comment or a string.
 - A name inside a dimmed (not compiled) `#if` block may lead to the definition on another branch. Change the keywords in the [analyzer](?doc=analyzer-keywords) so that block is on.
-- Right after a file opens, results may be incomplete until analysis finishes. Try again once the status indicator is gone.
+- Right after a file opens, results may be incomplete until analysis finishes. The toolbar shows what is loading and how much (for example `16/33 · 48%`). Try again once it is gone.
 
 ## Too much code is dimmed
 

@@ -14,7 +14,6 @@ export type ViewerLoadingPopupContent = {
   title: string;
   detail: string;
   meta?: string | null;
-  background?: boolean;
   /** A bar under the text: filled to done/total, sliding when the total is unknown. `label` names it for assistive tech. */
   progress?: { done: number; total: number | null; label: string } | null;
 };
@@ -24,7 +23,6 @@ type LoadingLayout = Pick<ViewerLayout, "loadingEl" | "loadingStackEl">;
 const LOADING_CARD_TASK_ID_ATTR = "data-ide-loading-task-id";
 const LOADING_CARD_PRESET_ATTR = "data-ide-loading-preset";
 const LOADING_CARD_UPDATED_AT_ATTR = "data-ide-loading-updated-at";
-const LOADING_CARD_BACKGROUND_ATTR = "data-ide-loading-background";
 
 function escapeAttributeSelectorValue(value: string): string {
   return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
@@ -118,11 +116,6 @@ export function upsertLoadingPopupTask(
     barEl.style.removeProperty("--ide-loading-share");
     barEl.removeAttribute("aria-valuemax");
     barEl.removeAttribute("aria-valuenow");
-  }
-  if (content.background) {
-    card.setAttribute(LOADING_CARD_BACKGROUND_ATTR, "true");
-  } else {
-    card.removeAttribute(LOADING_CARD_BACKGROUND_ATTR);
   }
   card.setAttribute(LOADING_CARD_UPDATED_AT_ATTR, String(Date.now()));
 

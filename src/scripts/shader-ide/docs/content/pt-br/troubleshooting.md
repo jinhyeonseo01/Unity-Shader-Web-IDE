@@ -19,7 +19,7 @@ Um problema de rede impediu o carregamento dos arquivos do índice. Clique em **
 - O navegador pode usar `F12` para as ferramentas de desenvolvedor. Use `Ctrl(Cmd)+Enter` ou `Ctrl(Cmd)`+clique.
 - Verifique se o cursor não está dentro de um comentário ou de uma string.
 - Um nome dentro de um bloco `#if` esmaecido (que não compila) pode levar à definição de outro ramo. Mude as palavras-chave no [analisador](?doc=analyzer-keywords) para que esse bloco fique ativo.
-- Logo depois que um arquivo abre, os resultados podem ficar incompletos até a análise terminar. Tente de novo quando o indicador de status sumir.
+- Logo depois que um arquivo abre, os resultados podem ficar incompletos até a análise terminar. A barra de ferramentas mostra o que está carregando e quanto já carregou (por exemplo `16/33 · 48%`). Tente de novo quando o indicador sumir.
 
 ## Código demais está esmaecido
 

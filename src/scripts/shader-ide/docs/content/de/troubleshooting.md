@@ -19,7 +19,7 @@ Ein Netzwerkproblem hat das Laden der Indexdateien verhindert. Klicken Sie im Hi
 - Der Browser verwendet `F12` womöglich für seine Entwicklertools. Nutzen Sie `Ctrl(Cmd)+Enter` oder `Ctrl(Cmd)`+Klick.
 - Prüfen Sie, ob der Cursor nicht in einem Kommentar oder einem String steht.
 - Ein Name in einem abgeblendeten (nicht kompilierten) `#if`-Block kann zur Definition in einem anderen Zweig führen. Ändern Sie die Schlüsselwörter im [Analyzer](?doc=analyzer-keywords), damit dieser Block eingeschaltet ist.
-- Direkt nach dem Öffnen einer Datei können die Ergebnisse unvollständig sein, bis die Analyse fertig ist. Versuchen Sie es erneut, sobald die Statusanzeige verschwunden ist.
+- Direkt nach dem Öffnen einer Datei können die Ergebnisse unvollständig sein, bis die Analyse fertig ist. Die Werkzeugleiste zeigt, was gerade geladen wird und wie weit (zum Beispiel `16/33 · 48%`). Versuchen Sie es erneut, sobald die Anzeige verschwunden ist.
 
 ## Zu viel Code ist abgeblendet
 

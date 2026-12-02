@@ -120,19 +120,20 @@ export function createPreprocessAnalysisController(
     const file = fileId.replace(/^.*\//, "");
     let progress: { done: number; total: number | null } | null = null;
     let shown = reanalysisCardShown;
-    const render = () => {
+    // `finished`: the full bar for a moment (the include total is an upper bound).
+    const render = (finished = false) => {
       if (!shown || run !== reanalysisRun) return;
-      const loading = !!progress && (progress.total === null || progress.done < progress.total);
-      const amount = progress ? formatActivityAmount(progress.done, progress.total, "count") : "";
+      const title = deps.text(state, "loading.reanalyze.title", { file });
+      const total = progress?.total ?? null;
+      const done = finished && total !== null ? total : progress?.done ?? 0;
+      const loading = progress !== null && (finished || total === null || done < total);
       upsertLoadingPopupTask(state.layout, REANALYSIS_CARD_TASK_ID, "preprocess-analysis", {
-        title: deps.text(state, "loading.reanalyze.title", { file }),
+        title,
         detail: deps.text(state, "loading.reanalyze.detail"),
-        meta: loading ? deps.text(state, "loading.reanalyze.includes", { amount }) : deps.text(state, "loading.reanalyze.analyzing"),
-        progress: {
-          done: progress?.done ?? 0,
-          total: loading ? progress!.total : null,
-          label: deps.text(state, "loading.reanalyze.title", { file }),
-        },
+        meta: loading
+          ? deps.text(state, "loading.reanalyze.includes", { amount: formatActivityAmount(done, total, "count") })
+          : deps.text(state, "loading.reanalyze.analyzing"),
+        progress: { done, total: loading ? total : null, label: title },
       });
       reanalysisCardShown = true;
     };
@@ -150,16 +151,7 @@ export function createPreprocessAnalysisController(
       stopProgress();
       if (run !== reanalysisRun) return;
       if (shown) {
-        // End on a full bar (the include total is an upper bound).
-        if (progress?.total) {
-          progress = { done: progress.total, total: progress.total };
-          upsertLoadingPopupTask(state.layout, REANALYSIS_CARD_TASK_ID, "preprocess-analysis", {
-            title: deps.text(state, "loading.reanalyze.title", { file }),
-            detail: deps.text(state, "loading.reanalyze.detail"),
-            meta: deps.text(state, "loading.reanalyze.includes", { amount: formatActivityAmount(progress.done, progress.total, "count") }),
-            progress: { ...progress, label: deps.text(state, "loading.reanalyze.title", { file }) },
-          });
-        }
+        if (progress?.total) render(true);
         await delay(REANALYSIS_CARD_HOLD_MS);
         if (run !== reanalysisRun) return;
       }
