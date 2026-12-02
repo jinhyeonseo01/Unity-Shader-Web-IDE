@@ -41,6 +41,7 @@ import { createWorkspaceRuntimeSyncController } from "./workspace-runtime-sync";
 import { createWorkspaceRuntimeTransferController } from "./workspace-runtime-transfer";
 import { createWorkspaceRuntimeMutationsController } from "./workspace-runtime-mutations";
 import type { RuntimeState } from "./runtime-state";
+import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
 
 type TextFn = (
   state: RuntimeState,
@@ -314,6 +315,7 @@ export function createWorkspaceRuntimeController(
       return;
     }
 
+    commitPendingWorkspaceEdits(state);
     setVirtualWorkspaceLastOpenFileId(
       state.virtualWorkspace,
       state.documentState.currentFileId && isVirtualFileId(state.documentState.currentFileId)
@@ -344,6 +346,7 @@ export function createWorkspaceRuntimeController(
   }
 
   async function createWorkspaceFromSwitcher(): Promise<void> {
+    commitPendingWorkspaceEdits(state);
     const name = await promptWorkspaceTextInput({
       title: deps.text(state, "workspace.switcher.prompt.title"),
       description: deps.text(state, "workspace.switcher.prompt.description"),
@@ -405,6 +408,7 @@ export function createWorkspaceRuntimeController(
   }
 
   async function deleteWorkspaceFromSwitcher(): Promise<void> {
+    commitPendingWorkspaceEdits(state);
     const activeWorkspaceId = state.virtualWorkspace.activeWorkspaceId;
     const activeWorkspaceSummary = listVirtualWorkspaceSummaries(state.virtualWorkspace)
       .find((summary) => summary.workspaceId === activeWorkspaceId);

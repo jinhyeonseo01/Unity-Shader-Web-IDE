@@ -40,6 +40,7 @@ import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-stat
 import { safeSessionStorageRemove } from "../state/session-storage";
 import { WORKSPACE_IMPORT_EXTENSIONS } from "./constants";
 import type { RuntimeState } from "./runtime-state";
+import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
 import { traceRuntime } from "../runtime-trace";
 import { getLiveModelForFile } from "./model-registry";
 import type { WorkspaceShareSnapshot } from "./workspace-runtime-controller";
@@ -233,6 +234,7 @@ export function createWorkspaceRuntimeTransferController(
   }
 
   function exportWorkspaceZip(): void {
+    commitPendingWorkspaceEdits(state);
     const files = listVirtualWorkspaceFiles(state.virtualWorkspace);
     if (files.length === 0) {
       deps.setStatus(state, deps.text(state, "status.workspace.export.skipped"));
@@ -328,6 +330,7 @@ export function createWorkspaceRuntimeTransferController(
   }
 
   function buildWorkspaceShareSnapshot(): WorkspaceShareSnapshot {
+    commitPendingWorkspaceEdits(state);
     traceRuntime("workspace", "build-share-snapshot", {
       virtualFileCount: listVirtualWorkspaceFiles(state.virtualWorkspace).length,
     });

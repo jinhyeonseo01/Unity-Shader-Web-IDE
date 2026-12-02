@@ -1,6 +1,7 @@
 import { getViewerV2Text, type ViewerV2Locale } from "../i18n";
 import { renderOutlinePanel } from "../ui/outline-panel";
 import { syncDocsTocActiveFromScroll } from "../docs/toc";
+import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
 import { copyText } from "../../shared/clipboard";
 import {
   IDE_EMBED_END_LINE_QUERY_PARAM,
@@ -642,11 +643,16 @@ export function createWorkbenchPagesActionsController(
       void deps.requestProjectSymbolHydration(state);
     });
 
-    window.addEventListener("pagehide", () => {
+    // Leaving the page (or hiding it, which on mobile may be the last chance):
+    // the workspace takes the editor text first (W2), then the session.
+    const persistBeforeLeaving = () => {
+      commitPendingWorkspaceEdits(state);
       deps.session.persistSessionSnapshot();
-    });
-    window.addEventListener("beforeunload", () => {
-      deps.session.persistSessionSnapshot();
+    };
+    window.addEventListener("pagehide", persistBeforeLeaving);
+    window.addEventListener("beforeunload", persistBeforeLeaving);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") persistBeforeLeaving();
     });
   }
 
