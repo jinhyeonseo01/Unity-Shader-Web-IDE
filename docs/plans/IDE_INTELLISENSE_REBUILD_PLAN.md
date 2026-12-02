@@ -1144,15 +1144,18 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
      - Cloudflare Pages 무료 플랜: 배포는 로컬 빌드 후 `wrangler pages deploy dist`(직접 업로드)라 Cloudflare는 빌드하지 않는다. 한도는 파일 2만 개·파일당 25MiB이고 `check:cf-pages-limits --plan free` 통과
      - 하이라이트 비교: 0.52 빌드와 0.58 빌드에서 Lit.shader·Lighting.hlsl의 보이는 줄마다 토큰 글자·색·기울임·굵기·투명도를 재어 비교했다. 84개 줄이 모두 같다(시맨틱 토큰 색, 비활성 `#if` 흐리게 처리 포함). 호버(LightingLambert)·찾기 창·codicon 폰트도 확인
      - 확인: `tsc`, `pnpm verify`(7개), `check:cf-pages-limits` PASS
-  6. [x] TypeScript 5.9.3→6.0.3 — 이 커밋
+  6. [x] TypeScript 5.9.3→6.0.3 — 3e3ebc48
      - TS 7(7.0.2)은 하지 않는다: `@astrojs/check` 0.9.12(최신)의 peer가 `typescript ^5 || ^6`이다. TS 6은 TS 7로 가는 중간 판으로, 7에서 오류가 될 설정을 미리 알린다
      - `tsconfig.json`: TS 6에서 deprecated인 `baseUrl`(TS5101 오류)과 짝인 `paths`(`@/*`, 쓰는 곳 없음)를 지웠다
      - 확인: `tsc` 0 errors, `check` 0 errors·0 warnings, `pnpm verify`(7개, `run-ts-fixture-check`의 TS 컴파일 포함), `check:cf-pages-limits` PASS
      - 그대로 둔 것: `@types/node`는 22(.nvmrc 22와 맞춘다, 1단계)
-  - R10 뒤에 할 만한 구조 개선(2026-12-02, 5단계에서 드러남. 사용자 결정 전)
-    1. 편집기 브라우저 검사: Monaco를 `register.all`로 불렀을 때 시맨틱 토큰·흐리게 처리가 사라졌는데 `pnpm verify`는 통과했다. 줄마다 토큰 글자·색·투명도를 재는 비교를 헤드리스 브라우저 검사로 만들어 verify에 넣는다(`tools/capture-help-screenshots.mjs`의 브라우저 구동을 재사용)
+  - R10 뒤에 할 만한 구조 개선(2026-12-02, 5단계에서 드러남. 결정: 사용자 2026-12-02 — 1은 가벼운 검사로, 2 진행, 3은 `getWorker` 경고만, 5 진행)
+    1. [x] 편집기 기능 검사 — 이 커밋. Monaco를 `register.all`로 불렀을 때 시맨틱 토큰·흐리게 처리가 사라졌는데 `pnpm verify`는 통과했다. 브라우저 비교 대신 가벼운 정적 검사를 넣었다
+       - `tools/checks/check-monaco-features.mjs`(`check:runtime`에 들어감, 0.1초): `monaco-loader.ts`의 `import("…")` 진입점과 `?worker` 지정자를 읽어 `node_modules`에서 푼다. 진입점의 정적 상대 import를 따라가며, 뷰어가 등록하는 provider·쓰는 동작의 편집기 기여 모듈 9개(시맨틱 토큰, 호버, 자동 완성, 시그니처 도움말, 정의·참조, 문서 기호, 다시 토큰화, 찾기, 접기)가 닿는지 본다
+       - 확인: 지금 진입점(`monaco-editor`, 모듈 1057개) 통과. `--entry monaco-editor/features/register.all`이면 `documentSemanticTokens.js`가 빠졌다며 실패한다(5단계의 회귀 그대로)
+       - 브라우저 렌더 비교(토큰 색·투명도)는 verify에 넣지 않는다. Monaco를 올릴 때 수동으로 한다(5단계 "하이라이트 비교")
     2. Monaco 타입: `MonacoApi = any`를 `typeof import("monaco-editor")`로. API 변경을 컴파일에서 잡는다
-    3. Monaco 진입점 줄이기(1 뒤에): 지금은 전체 진입점이라 쓰지 않는 언어 서비스 워커가 배포물에 들어간다. `getWorker`는 예상하지 못한 워커 요청에 오류를 내게 한다
+    3. Monaco 진입점 줄이기: 하지 않는다. 줄이려면 Monaco가 권장하지 않는 내부 경로를 직접 가져와야 하고, 5단계의 회귀가 바로 그 방식에서 생겼다. 쓰지 않는 언어 서비스 워커(ts.worker 7 MB 등)는 배포물에 남지만 요청되지 않는다. 대신 `getWorker`가 예상하지 못한 워커 요청에 콘솔 경고를 남긴다
     4. 쓰지 않는 의존성 검사(knip 등)를 verify에: 이번에 13개가 모르게 남아 있었다
     5. 예전 `book` 사이트 잔재 정리: `doc-routes-core.mjs`의 `rewriteMarkdownHref`, `seo-route-policy.mjs`의 `book` 경로 처리, `site.css`의 남은 규칙
     6. pnpm 고정: `package.json` `packageManager`로 pnpm 11을 고정해 `npx pnpm@11.7.0` 없이 설치한다
