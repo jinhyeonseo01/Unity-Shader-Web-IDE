@@ -860,3 +860,548 @@ created: 2026-11-26
   - 2026-11-25 상태: 저장소에 브라우저 자동화 도구(Playwright 등)가 없다. 의존성 추가 여부를 사람이 정해야 해서 보류한다
   - 대신 같은 논리를 node 테스트로 덮었다(`tests/analysis-core/workspace-analyzer.test.ts`의 워크스페이스 include·`<BUILTIN>` 연결·include 문자열 정의, `index-client.test.ts`의 include 문자열 정의)
   - v2 요청 0건 확인은 브라우저가 있어야 한다
+
+### 남은 작업 R1~R11과 워크스페이스 W1~W7 (계획 문서 §9에서 옮김, 2026-12-02)
+
+옮길 때의 우선순위 기준과 순서표(2026-11-26 재정리):
+
+
+**판단 기준**
+1. 정확성: 틀린 결과를 보일 수 있는가
+2. 체감: 모든 사용자가 매번 겪는가
+3. 선행: 다른 작업의 전제인가
+4. 크기
+
+같은 화면을 고치는 작업은 묶어 한 번에 한다. 단계마다 커밋 하나, 마무리 점검은 따로 커밋한다(§9 머리말).
+
+| 순서 | 작업 | 이유 | 크기 |
+|---|---|---|---|
+| 1 | R1 색인 캐시와 버전 정합성(폴더 이름 = 내용 해시) | 정확성. 배포 뒤 열려 있던 탭이 이전 manifest와 새 unit을 섞어 쓸 수 있다. 파일을 열 때마다 재검증 요청이 나간다 | 중간 |
+| 2 | R2 진행 상태 표시 | 체감. 색인 첫 로드·파일 열기·분석 대기 중에 아무 표시가 없고, 색인을 못 받아도 조용히 실패한다 | 중간 |
+| 3 | R3 패키지 표시 순서(URP → CORE → BUILTIN) | 작고 독립적이다. R4·R7이 이 순서를 쓴다 | 작음 |
+| 4 | R4 좌측 파일 패널 정비(검색 필터 포함) | 체감이 가장 큰 화면 개선. R3 위에서 한다 | 중간~큼 |
+| 5 | R7 상단 "파일" 탭(`/ide/files/` 링크)과 Index 재디자인 | 체감. Index는 따로 둔다(2026-11-27 결정) | 중간 |
+| 6 | R5 설정 옵션 점검·재정비 | R6의 전제(패널에 남길 옵션을 정한다) | 중간 |
+| 7 | R6 전처리(키워드) 우측 세로 패널 | R5 뒤. Phase 6 프로파일 UI 자리 | 큼 |
+| 8 | R8 Documents 탭 재디자인과 문서 재작성 | 사용자 요청(2026-11-27). 문서가 지금 화면(R4~R7, R6 패널)과 맞지 않다 | 큼 |
+| 9 | R9 지원 언어 10개로 확장과 i18n 검수 | 사용자 요청(2026-11-27). R8 문서를 다시 쓴 뒤에 번역한다 | 매우 큼 |
+| 10 | R10 의존성 업데이트(Astro 5→7 등) | 사용자 요청(2026-11-27). 메이저 업데이트가 여럿 밀렸다. R9 전에 해 두면 번역 작업을 새 버전 위에서 한다 | 큼 |
+| 11 | R11 렌더링 환경 설정(플랫폼·URP 에셋·엔진 설정)과 프리셋 점검. 먼저 Unity 주입 define 재검토 | 사용자 요청(2026-11-27, 설계 변경 2026-12-01). 프리셋 값이 실제 URP 설정과 맞는지, 주입 define이 다 모였는지 확인한 적이 없다 | 큼 |
+| — | D1 브라우저 자동화 | 사람 결정 필요(Playwright 의존성) | — |
+| 보류 | 완전한 ShaderLab 파서(Properties, Tags, render state) | Phase 2에서 남긴 항목. 지금 기능(패스·키워드 분석)에는 필요 없다. 필요해지면 한다 | — |
+
+#### R1. 색인 캐시와 버전 정합성
+- 현재(2026-11-26 확인)
+  - 색인 폴더 이름이 `generated/v5/urp-17.6.0/`으로 패키지 버전에만 묶여 있다. 분석기·생성기가 바뀌어 내용이 달라져도 URL이 같다
+  - 브라우저 영구 캐시(Cache Storage, IndexedDB, Service Worker)는 없다. 저장소에 `_headers`가 없어 Cloudflare Pages 기본 헤더(매 요청 재검증 + ETag)를 쓴다(배포본에서 확인할 것). 한 탭 안에서는 `IndexClient`와 워커가 받은 JSON을 메모리에 둔다
+  - 결과
+    - 갱신은 반영된다(재검증). 대신 unit·source를 열 때마다 왕복이 한 번 든다
+    - 배포 직후 열려 있던 탭은 메모리의 이전 `manifest`·`search`와 새 `units/*.json`을 섞을 수 있다. 파일 번호·ref 번호가 달라지면 엉뚱한 위치를 가리킨다
+    - 메인(`index-v5-bridge`)과 워커(`analysis-v5-worker`)가 `current.json`을 각자 읽어서 둘이 다른 버전을 볼 수도 있다
+- 검토한 방식(2026-11-26)
+  - 지금 그대로 + `no-cache`: 바꿀 것이 가장 적지만, 열 때마다 재검증 왕복이 들고 섞임 문제가 남는다
+  - 파일마다 해시: 바뀐 파일만 다시 받지만, 파일 → 해시 표가 manifest를 키운다. 분석기나 패키지가 바뀌면 거의 모든 unit이 함께 바뀌어 이득이 작다
+  - **폴더 이름을 내용 해시로 짓기(채택)**: 같은 URL은 늘 같은 내용이라 오래 캐시할 수 있다. 버전을 올릴 때 사람이 할 일이 없다
+- 원칙
+  - 버전 정보는 `manifest.json`(패키지 이름·버전·sha1, 에디터 버전) 한 곳에만 둔다. 폴더 이름은 주소일 뿐이고 코드가 해석하지 않는다
+  - `v5`(`schema`)는 데이터 형식이 호환되지 않게 바뀔 때만 올린다. 패키지 갱신이나 분석기 수정과 무관하다
+  - 배포본에는 현재 폴더 하나만 둔다(D11 누적 금지 유지)
+- 계획
+  1. 생성기 출력
+     - 폴더 이름: `<URP 버전>-<해시 8자>`(예: `17.6.0-1a2b3c4d`). 앞의 버전은 사람이 알아보기 위한 것이다
+     - 해시: **출력 내용**의 digest. 색인 입력 지문이 아니다. `check:index`가 바이트 결정성을 보장하므로, 결과가 같은 재생성은 같은 이름이 되어 사용자 캐시가 그대로 유효하다
+     - 순서: 임시 폴더(`v5/.building/`)에 만들고 → digest 계산 → 이름 변경 → `current.json` 갱신 → 이전 폴더 삭제. 중간에 실패하면 이전 폴더와 `current.json`이 그대로 남는다
+     - `--out`으로 따로 출력할 때는 지금처럼 그 폴더에 그대로 쓴다(이름 변경 없음)
+  2. `current.json`
+     - 형식: `{ "schema": 5, "root": "17.6.0-1a2b3c4d" }` 유지
+     - 읽는 곳을 한 함수로 모은다. Node 쪽은 `src/lib/index-v5.mjs`, `tools/_lib/index-build.mjs`, `tools/checks/check-file-view.mjs`가 각자 파싱한다
+  3. `book/public/_headers`
+     - `/generated/v5/<root>/*`: `Cache-Control: public, max-age=31536000, immutable`
+     - `/generated/v5/current.json`, `/symbol-pages.json`: `no-cache`
+     - HTML 페이지는 Cloudflare 기본값을 둔다
+  4. 탭 안 정합성
+     - 메인(`index-v5-bridge`)이 처음 읽은 root를 워커(`analysis-v5-worker`)에 넘긴다. 워커는 `current.json`을 읽지 않는다. 둘 다 탭이 닫힐 때까지 그 root만 쓴다
+     - 그 root의 파일이 404이면(새 배포로 지워짐) "새 버전이 배포되었습니다 — 새로 고침" 안내를 띄운다. 직전 폴더를 남겨 두는 방식은 파일 수가 두 배가 되므로 쓰지 않는다
+  5. 폴더 이름을 정규식으로 해석하는 곳을 지운다: `symbol-pages.mjs`의 `packageVersion`(이름 끝 버전을 정규식으로 뽑음), `viewer-page.ts`의 버전 표시. 둘 다 `manifest`에서 읽는다
+  6. 워크스페이스 저장 키 이름공간(`VIEWER_STORAGE_VERSION_DIR`)과는 별개다. 그대로 둔다
+  7. 문서: `docs/guides/UNITY_PACKAGE_UPDATE.md`(폴더 이름을 신경 쓸 필요 없음), `docs/guides/VERIFICATION_COMMANDS.md`(색인 위치), §3.4
+- 진행 (2026-11-26) — `0101bbd5`
+  - [x] 1 생성기: `v5/.building/`에 만든 뒤 출력 digest로 `17.6.0-1d3e6756` 같은 이름으로 옮기고, `current.json`을 쓴 다음 다른 폴더를 지운다. 같은 입력으로 다시 만들어도 같은 이름이다(두 번 생성해 확인)
+  - [x] 2 Node 쪽: `check-file-view`는 `currentIndexDir()`을 쓴다. 사이트 빌드는 `readIndexV5()`(`packageVersion` 추가)를 쓴다
+  - [x] 3 `book/public/_headers`. `:root` 자리표시자로 `current.json`과 겹치지 않게 했다
+  - [x] 4 워커는 `current.json`을 읽지 않고 메인이 보낸 `init`의 폴더를 쓴다. 메인·워커 어느 쪽이든 색인 파일이 404이면 상태 표시줄에 새로 고침 안내(`layout.status.indexOutdated`)를 낸다. 눈에 띄는 알림·버튼은 R2의 상태 영역에서 한다
+  - [x] 5 `symbol-pages`·`viewer-page`·`/ide/files/`는 버전을 manifest에서 읽는다
+  - [x] 7 §3.4 갱신
+  - [ ] 배포본 응답 헤더 확인(사람 작업: 배포 뒤)
+- 이후 확장: 여러 Unity 버전을 함께 지원하기로 하면(§8 3) `current.json`에 root를 여러 개 적는 형식으로 넓힌다. 지금은 하지 않는다
+- 확인
+  - 배포 전: Cloudflare Pages 기본 헤더를 배포본 응답에서 실제로 확인한다(지금 가정은 매 요청 재검증 + ETag)
+  - 같은 입력으로 두 번 생성 → 같은 root 이름(`check:index`)
+  - 분석기를 고쳐 출력이 바뀌면 → root 이름이 바뀐다
+  - 배포본 두 번째 방문: unit·source 요청이 디스크 캐시로 응답(재검증 0건)
+  - 열린 탭에서 root를 지우면 → 안내가 뜬다
+  - `check:cf-pages-limits`: v5 폴더가 하나뿐이다
+
+#### R2. 진행 상태 표시
+- 현재(2026-11-26 확인)
+  - 로딩 카드(`viewer/loading-status.ts`)는 키워드 재분석(`preprocess-analysis`)에만 쓴다. `project-symbols`·`legacy-default` 프리셋은 v2 흔적이다
+  - 표시가 없는 대기
+    - 색인 첫 로드: `current.json` → `manifest.json`(338KB) → `search.json`(985KB, Index 페이지), 워커의 `macro-declarations.json`(203KB)
+    - 파일 열기: `units/<key>.json`, `sources/<key>.txt`
+    - 워크스페이스 분석: Lit 수준 첫 분석 약 0.2초에 include 받기 시간이 더해진다
+  - 색인을 받지 못하면 `getClient()`가 `null`을 돌려주고 조용히 끝난다. 사용자는 이유를 알 수 없다
+- 계획
+  1. 진행 중 작업 레지스트리 하나(`begin(id, label)` → `end(id)`)를 둔다. 색인 fetch와 워커 요청이 여기에 등록한다. 200ms보다 짧게 끝난 작업은 표시하지 않는다(깜박임 방지)
+  2. 표시
+     - 편집기 위쪽 얇은 진행 막대(진행률을 모를 때는 불확정)
+     - 상태 표시줄 문구(예: "색인 불러오는 중 (2/4)", "분석 중: Lit.shader")
+     - 큰 JSON은 `Content-Length`와 스트림 리더로 바이트 진행률을 보인다
+  3. Index 페이지(검색 결과 영역)와 Graph에도 같은 표시를 쓴다
+  4. 실패 표시: 색인·소스를 받지 못하면 상태 표시줄에 오류와 "다시 시도"를 보인다
+  5. v2 프리셋(`project-symbols`, `legacy-default`)과 쓰이지 않는 상수를 지운다
+  - 4개 언어 문구
+- 진행 (2026-11-26) — `98be1fce`
+  - [x] 1 `viewer/activity.ts`: `trackActivity(label, promise)`, 200ms 안에 끝나면 보이지 않는다
+  - [x] 2 도구줄 오른쪽에 문구, 도구줄 아래 가장자리에 2px 불확정 막대(`prefers-reduced-motion`이면 멈춘 막대). 바이트 진행률은 하지 않았다(압축 응답은 `Content-Length`가 원본 크기와 달라 믿을 수 없다)
+  - [x] 3 색인 파일 fetch(파일 색인·심볼 목록·분석 결과·소스)와 워커 분석 요청을 모두 `index-v5-bridge` 한 곳에서 등록한다. 그래서 Index·Graph 화면에도 같이 나온다
+  - [x] 4 색인을 못 받으면 "다시 시도" 버튼이 있는 오류 문구. 실패한 `getClient()`를 캐시하지 않아 다시 시도가 실제로 다시 받는다. R1의 "새 버전" 안내도 같은 자리에 "새로 고침" 버튼으로 낸다
+  - [x] 5 v2 프리셋(`project-symbols`, `legacy-default`)과 쓰이지 않는 로딩 카드 함수를 지웠다
+  - [x] 4개 언어 문구
+- 확인: 느린 네트워크(DevTools 제한)에서 표시가 나오고, 빠를 때는 깜박이지 않는다. 색인 경로를 일부러 404로 만들면 오류가 보인다
+
+#### R3. 패키지 표시 순서
+- 상단 "파일" 탭은 R7로 옮겼다(2026-11-26). `/ide/files/`로 가는 링크다(2026-11-27 결정)
+- 패키지 순서
+  - 현재: 맨 앞 범주가 fileId 알파벳순이다(`<BUILTIN>` → `<CORE>` → `<URP>` → `<URP_CONFIG>`). 좌측 목록 맨 위가 내장 `.cginc`다
+  - 바꿀 것: 맨 앞 범주만 URP → URP_CONFIG → CORE → BUILTIN으로 둔다. 그 아래(폴더·파일)는 지금처럼 이름순이다. URP_CONFIG는 URP의 설정 파일 하나라 URP 바로 뒤에 둔다
+  - 방법: `src/lib/`에 순서 상수와 비교 함수를 하나 두고 표시하는 곳이 모두 쓴다
+    - 좌측 파일 목록(지금은 `manifest.files` 순서를 그대로 씀)
+    - `/ide/files/`와 폴더 페이지(`ide-source-index.mjs` `getPackageFolders`)
+    - Index 검색의 도메인 필터와 같은 점수 결과의 순서, Graph 파일 선택, 심볼 페이지 정의 목록
+  - 색인 `manifest`의 파일 순서(`fileIndex`)는 바꾸지 않는다. 색인 형식과 결정성에 영향을 주고, 표시만의 문제다
+- 확인: 좌측 목록·`/ide/files/`·폴더 페이지 첫 범주가 URP다. `check:site`
+- 진행 (2026-11-26) — `0e431cbe`: `src/lib/package-order.mjs`(`PACKAGE_SCOPE_ORDER`, `comparePackageOrder`). 좌측 목록(`indexFileEntries`), `/ide/files/`·폴더 목록, Index 검색의 같은 점수 순서(`indexSearchEntries`), Graph 파일 목록, 심볼 페이지 정의 목록이 쓴다
+
+#### R4. 좌측 파일 패널 정비
+- 현재(2026-11-26, 1400×900에서 확인)
+  - 코드 보기 화면의 목록은 전체 경로(`<CORE>/ShaderLibrary/API/D3D11.hlsl`) 521개를 한 줄씩 늘어놓은 평면 목록이다. 폴더 구조가 없다
+  - 패널 폭 346px에 경로는 최대 563px이다. 줄바꿈 없이 잘리고 말줄임표도 없다
+  - 지금 열린 파일이 목록에서 강조는 되지만 그 위치로 스크롤되지 않는다(D3D11.hlsl을 열어도 목록은 맨 위)
+  - 같은 패널이 화면마다 다른 목록을 그린다
+    - 코드 보기: 평면 목록
+    - 작업 공간: 트리(`workspace-tree`)
+    - 문서: 사이트맵(`docs-sitemap`)
+    - 그래서 줄 높이·들여쓰기·아이콘·강조 방식이 화면마다 다르다
+  - 제목 "Files"는 영어이고 부제 "생성 소스"·"퀵 스타트"는 한국어다. 글자 크기가 9.6~11px로 작은데 줄 높이는 37px로 성기다
+  - 검색은 fileId·표시 경로에 대한 부분 문자열 일치뿐이다. 필터·결과 수·일치 부분 강조가 없다
+- 계획
+  1. 코드 보기 목록을 패키지 → 폴더 → 파일 트리로 바꾼다. 패키지 순서는 R3을 쓴다. 작업 공간 트리와 같은 트리 컴포넌트(줄 높이, 들여쓰기, 펼침 아이콘, 파일 종류 아이콘, 강조)를 쓴다. 문서 사이트맵도 같은 줄 스타일을 쓴다
+  2. 열린 파일로 자동 펼침·스크롤한다. 긴 이름은 말줄임표 + 툴팁으로 처리한다
+  3. 검색 필터
+     - 패키지(URP / CORE / BUILTIN / URP_CONFIG) 칩
+     - 파일 종류(`.shader`, `.hlsl`, `.cginc`, `.compute`) 칩
+     - 검색어: 파일 이름 일치를 경로 일치보다 앞에 둔다. 일치 부분을 강조하고 결과 수를 보인다
+     - 검색 중에는 트리 대신 결과 목록(경로를 흐리게 함께 표시)을 보인다
+     - 필터 상태는 세션에 저장한다
+  4. 머리 영역: 제목·부제를 같은 언어로 맞춘다. 퀵 스타트 항목은 목록 맨 위 고정 항목 하나로 줄인다. 글자 크기를 편집기 UI 기준(12~13px)으로 맞추고 줄 높이를 24~28px로 줄인다
+  5. 키보드: ↑↓ 이동, Enter 열기, ←→ 접기·펼치기, `/`로 검색 포커스
+- 확인: 1400px·1024px·모바일 폭 스크린샷 비교, 521개 파일 렌더 시간(트리 가상화가 필요한지), `check:runtime`의 목록 관련 검사, `check:ide-layout`
+- R2의 상태 표시와 같은 시기에 하면 패널 머리의 상태 영역을 함께 정한다
+- 진행 (2026-11-26) — `b6e9cc0a`, `cc17fbf3`(필터 접기·`check:runtime` 수정), `a688e83b`(아웃라인·폭 조절)
+  - [x] 1 패키지 → 폴더 → 파일 트리(`ui/files-panel.ts`). 작업 공간 트리의 줄 요소(`buildTreeItemContent`, 펼침 아이콘)와 CSS를 그대로 써서 줄 높이·들여쓰기·아이콘·강조가 같다. 폴더가 파일보다 먼저, 이름순. 패키지 줄에 파일 수
+  - [x] 2 열린 파일의 폴더를 펼치고 그 줄로 스크롤한다(파일이 바뀔 때만). 긴 이름은 말줄임표 + 툴팁
+  - [x] 3 필터 칩(패키지 4개, 파일 종류 4개), 검색 순위(이름 일치 > 이름 앞부분 > 이름 포함 > 경로 포함), 일치 부분 강조, 결과 수, 결과 줄에 흐린 폴더 경로. 펼친 폴더·필터는 sessionStorage
+  - [x] 4 제목·부제를 언어별로 맞췄다(ko "파일 / Unity 패키지 소스"). 퀵 스타트는 제목 없이 맨 위 항목 하나
+  - [x] 5 키보드: ↑↓ 이동, ←→ 접기·펼치기(파일에서 ←는 상위 폴더), Enter 열기, 입력란 밖에서 `/`는 검색으로
+  - [x] 필터 정리(사용자 의견: 그냥 얹어 놓은 느낌): 검색창 안 필터 버튼(켜진 필터 수 배지)으로 접고 펴는 패널. 제목 붙은 두 묶음, 필터 지우기. 열림 상태도 sessionStorage
+  - [x] 묶음 검증: `pnpm verify`에서 `check:runtime`이 실패했다(TS fixture 실행기가 `package-order.mjs`를 복사하지 않음). 복사 목록에 넣어 통과. 나머지 단계(test:core, check:index 결정성, file-view --profiles, build, check:site) 통과
+  - [x] 아웃라인 정리(사용자 요청): 종류 배지(f, M, S, v …, 종류별 색) + 이름 + 줄 번호, 파일 트리와 같은 줄 높이, 위쪽에 심볼 거르기 입력(파일을 바꿔도 글자 유지). 접기는 기존 버튼 그대로
+  - [x] 가로 폭 조절(사용자 요청): 파일·아웃라인 패널 오른쪽 끝 핸들(`ui/panel-resize.ts`). 끌기, ←→ 키(16px), 두 번 클릭은 기본값. 폭은 localStorage. 접힌 패널과 980px 이하에서는 핸들을 숨긴다
+  - [x] 사용자 요청(2026-12-01) 모바일 폭 — `3647d515`: 좁은 폭에서 상단 메뉴와 파일 탭이 잘렸다. 640px 이하는 상단 링크 줄 대신 현재 페이지 이름 버튼 하나(▾)를 두고, 누르면 모든 페이지가 목록으로 내려온다(밖을 누르거나 Esc, 링크를 고르면 닫힘). 넓은 화면은 링크 줄 그대로다(목록이 `display: contents`). GitHub 버튼은 외부 링크 아이콘을 뺐다. 파일 탭은 옆으로 스크롤하되 다시 그려도 스크롤 위치를 지키고, 활성 탭이 보이게 맞춘다. 980px 이하는 탭 줄 오른쪽 끝에 열린 탭 수 버튼을 고정하고, 누르면 열린 탭 목록(이름 + 폴더, 고르기·닫기)이 뜬다. 목록에서 탭을 닫아도 목록은 열려 있다. 인덱스 페이지는 그리드 열이 가장 긴 줄 폭(418px)으로 늘어나 390px 화면에서 잘렸다. 열을 `minmax(0, 1fr)`로 고정하고, 640px 이하에서 줄을 두 줄(이름 / 파일:줄)로 바꿨다. 편집기 배율은 코드 화면에서만 보이고, 좁은 화면의 다른 페이지는 빈 아래 줄을 접는다. 1440·768·390·375px에서 코드, 작업 공간, 그래프, 문서, 인덱스, 파일 페이지의 가로 넘침이 없음을 확인했다
+  - [x] 1024px·모바일 폭 확인 — `3647d515`(1440·1024·768·390·375px)
+
+#### R7. 상단 "파일" 탭과 Index 재디자인 (2026-11-26 추가, 2026-11-27 결정 반영)
+- 결정(2026-11-27, 사용자)
+  - 상단 "파일" 탭은 정적 목록 `/ide/files/`로 간다. IDE 안의 새 화면(`/ide/browse/`)은 만들지 않는다
+  - Index를 파일 탭에 합치는 안은 취소한다. Index와 Files는 따로 둔다. `/ide/index/` 주소는 그대로다
+  - Index 화면 디자인 개선은 그대로 한다
+- 상단 탭: Shader Viewer, Workspaces, **Files**(`/ide/files/`로 가는 링크), Index, Graph, Documents
+- Index 개선 전 상태(2026-11-26, 1400×900 `/ide/index/`)
+  - 결과 하나가 129px 카드라 한 화면에 6개 남짓이다. 상위 420개만 그린다
+  - 카드 하나에 같은 위치로 가는 컨트롤이 셋, 종류 배지가 둘이다
+  - 종류 필터는 소문자 영어 원문 select 하나다. 패키지·파일 종류 필터가 없다
+  - 편집기 전용 도구줄이 그대로 보이고 대부분 비활성이다
+- Index 개선 항목
+  1. 한 줄 행: 종류 배지 + 이름 + 시그니처·값(흐리게) + `파일:줄`. 행 전체가 정의로 이동, 심볼 페이지 링크는 hover·포커스 때만
+  2. 상한 없이 스크롤에 따라 그리기
+  3. 필터 칩: 패키지(URP, URP_CONFIG, CORE, BUILTIN, R3 순서), 파일 종류(`.shader`, `.hlsl`, `.cginc`, `.compute`), 심볼 종류(4개 언어)
+  4. 순위: 정확히 일치 > 앞부분 일치 > 부분 일치, 같으면 원래 순서(패키지 순)
+  5. 키보드: `/` 검색 포커스, ↑↓ 이동, Enter 열기
+  6. 주소 상태 `?q=&kind=&pkg=&type=`. 검색을 링크로 공유할 수 있다
+  7. 편집기 도구줄 숨기기
+- 진행
+  - [x] 1·2·7, 종류 이름 번역(`966e614e`, `2cbf4cd9`, `4d5d1e9c`)
+  - [x] 상단 Files 탭: Workspaces 다음, `/ide/files/`로 가는 링크(`feature-nav.ts` `extraLinks`) — `87105a6d`
+  - [x] 3 패키지·파일 종류 칩: 검색창 아래 한 줄, 여러 개 선택, 필터 지우기 링크 — `13a646f2`
+  - [x] 5 키보드: Index 화면에서 `/`는 Index 검색으로, 검색창 ↓ → 첫 행, ↑↓ 행 이동, 첫 행 ↑ → 검색창 — `13a646f2`
+  - [x] 6 주소 상태 `?q=&kind=&pkg=&type=`: 첫 렌더에 읽고(세션 복원보다 우선) replaceState로 맞춘다 — `13a646f2`
+  - [x] 행 간격: 목록의 grid gap과 상속 줄 높이 때문에 45px이던 행 간격을 30px로 줄였다(`font: inherit`가 뒤에서 `line-height`를 덮던 것도 고침) — `13a646f2`, `ae46f49b`
+- 확인: 1400px·1024px·모바일 폭 스크린샷, 전체 스크롤 프레임 저하 없음, 예시 검색어(`TransformObjectToHClip`, `Lit`, `SAMPLE_TEXTURE2D`) 첫 결과, `check:site`·`check:runtime`·`check:ide-layout`
+  - 2026-11-27: `pnpm verify` 7단계 통과(`13a646f2` 기준). 1400·1024px 확인, 가로 넘침 없음. `TransformObjectToHClip`·`SAMPLE_TEXTURE2D` 첫 결과 정상. 모바일 폭은 아직
+  - [x] 마무리 정리 — `ad7346de`: 쓰이지 않는 `renderSymbolIndexPage`, 420개 상한 상수, `maxItems`·`truncated`, `index.summary.truncated` 문구, 예전 카드용 CSS 9개 클래스(161줄)를 지웠다. 정리 뒤 `pnpm verify` 7단계 통과
+
+#### R5. 설정 옵션 점검·재정비
+- 계획 문서: `docs/plans/SETTINGS_OPTIONS_REVIEW_PLAN.md`
+- 범위: 상세 설정의 모든 옵션. 동작, 새 코어 경로에 미치는 효과, 필요성, 저장 방식, 초기화 범위, 문구
+- 가설
+  - 정확도 향상 모드, 백그라운드 정밀 준비, 캐시 두 개, 디버그 우회 두 개는 v2 전용이라 제거 후보다
+  - Host `.shader`·Pass 선택은 새 코어에 연결되지 않았다
+- 순서: 동작 확인표(`docs/reviews/settings-options-<날짜>.md`) → 결정 → 숨김·합침·이전 → 코드 제거
+- 진행 (2026-11-27)
+  - [x] 동작 확인표 `docs/reviews/settings-options-2026-11-27.md` — `72e49f8c`. v2 전용 옵션은 v2 삭제 때 이미 사라졌다. Host·Pass는 새 코어에 연결되어 있다(가설이 틀렸다). 흐림 두 개 모두 효과 있음
+  - [x] 효과 없는 "직접 HLSL 연결" 숨김, 디버그 문구("캐시 우회", "두 worker") 수정, 쓰이지 않는 `DEFINITION_NAV_DEBUG_STORAGE_KEY` 삭제 — `72e49f8c`
+  - [x] 사용자 결정 반영 — `18f31318`: 흐림 두 개를 "비활성 코드 흐리게 표시" 하나로 합쳤다(키 `editor.dimInactive.v1`, 기본 켬, 옛 키 이전). Pass 선택의 "모든 프로그램" 항목을 뺐다
+  - [x] 나머지(분석기 탭 옮기기, `manualExtraFileIds` 코드 삭제)는 R6에서 했다 — `e00168a8`(분석기 도구 보기), R6 정리 커밋(코드 삭제)
+
+#### R6. 전처리(키워드) 우측 세로 패널
+- 계획 문서: `docs/plans/PREPROCESS_PANEL_UI_PLAN.md`
+- 키워드·분석 문맥 조작을 상세 설정 팝오버에서 편집기 오른쪽 패널(접기·폭 조절, 아이콘 레일)로 옮긴다
+- 패널 내용
+  - 현재 파일의 키워드는 그룹 단위로 보인다. 그룹당 하나만 고를 수 있다
+  - 그 밖의 키워드 섹션은 접어 둔다
+- Phase 6 "프로파일 UI(§3.7)"의 자리다. 따로 만들지 않고 이 패널로 한다. 좌측 패널(R4)과 같은 패널 규칙(머리 영역, 접기, 폭 조절)을 쓴다
+- 사용자 요청(2026-11-27): 상세 설정의 분석기 기능을 IDE 오른쪽 패널로. 기본은 접어서 아이콘 하나로 두고, 누르면 열린다
+- 진행
+  - [x] 1단계 — 17e2f6d6: 편집 영역(main) 오른쪽 열에 분석기 패널(`data-svv2-analyzer-panel`). 시작할 때 설정 대화상자의 분석기 부분(Host·Pass·프리셋·키워드 목록·브리지 초기화)을 DOM째 옮긴다. 대화상자는 일반 옵션만 남고 탭 줄은 숨긴다. 접힘(기본) 2.5rem 아이콘(ScanSearch), 펼침 22rem. 열림 상태는 localStorage `shader-viewer-v2.layout.analyzerOpen.v1`. 코드 페이지에서만 보이고, 임베드에서는 없다. 980px 이하에서는 편집기 아래 행
+  - [x] 사용자 피드백(2026-11-27) — 016dd24d: 키워드 목록을 한 줄 행(26px, 설명은 툴팁, 행 클릭으로 토글, 긴 이름은 말줄임)으로. 목록 높이를 화면에 맞춰 키우고(분석기 패널은 화면 높이 - 17rem, 대화상자는 70vh까지) 가로 넘침을 없앴다. 왼쪽 끝을 끌어 폭 조절(256~900px, 두 번 누르면 기본값, panel-resize.ts에 왼쪽 손잡이 추가)
+  - [x] 사용자 피드백 2(2026-11-27) — efe32caa: 오른쪽을 도구 막대로. 맨 오른쪽 세로 막대(2.5rem)에 도구 버튼(분석기 ScanSearch, 표시 설정 SlidersHorizontal)을 두고, 누르면 옆 보기에 그 도구가 열리고 다시 누르면 접힌다(localStorage `shader-viewer-v2.layout.toolPanel.v1`). 도구는 설정 대화상자의 한 부분이며 DOM째 오간다: 대화상자가 그 탭을 보이는 동안에는 대화상자에, 아니면 패널에 있다(패널에는 안내 문구). 대화상자는 분석기·일반 두 탭을 다시 갖고 기본 탭은 분석기. 패널은 도구 막대·탭 줄 높이부터 시작해 머리·버튼이 왼쪽 패널과 같은 선에 선다
+  - [x] 이중 스크롤의 원인: 대화상자용 규칙이 패널로 옮긴 노드에 그대로 남았다. 분석기 본문(overflow auto) 안에 탭 패널(`.highlight-settings-panel` overflow auto, 내용이 4px 넘쳐 스크롤 막대가 생김)과 키워드 목록(`max-height` + overflow auto)이 각각 스크롤을 가져 세 겹이었다. 개별 매크로 탭을 열면 내용이 본문보다 길어져 바깥과 안쪽이 함께 보였다. 이제 패널은 본문 하나, 대화상자는 탭 패널 하나만 스크롤하고, 키워드 검색 칸은 스크롤 상단에 붙는다(sticky)
+  - [x] 아이콘 버튼 정렬: 패널 접기·도구 막대·도구 버튼을 같은 정사각형(1.56rem)으로 맞추고, 접힌 패널 머리의 위 여백(0.34→0.45rem), 도구 막대 여백(0.42→0.45rem)·줄 높이(상태 문구 28.9px가 줄을 키웠다)·왼쪽 묶음의 아래 여백을 고쳐 윗줄 버튼이 모두 같은 y(49.7px)에 선다. 파일 페이지는 아래 Full source 띠의 1px 테두리 때문에 문서가 901px가 되어 페이지 스크롤 막대가 생기고, IDE가 100vw라 오른쪽 15px가 막대 밑에 가려졌다. 띠 높이에 테두리를 포함하고 IDE 폭을 100%로 바꿨다
+  - [x] 사용자 피드백 3(2026-11-27) — d980acaf: 상단 Files 탭을 맨 오른쪽(Documents 뒤)으로. 파일 페이지에서 소스 패널이 닫혀 있으면 페이지 스크롤을 막아(`:has`) 소수점 반올림으로 생기던 스크롤 막대를 없앴다. 왼쪽 패널 접기 버튼은 화살표 대신 패널을 나타내는 아이콘(FolderTree, ListTree)이고 열린 상태는 눌린 모양(aria-expanded). 도구 막대는 자기 폭으로 맞춘다(container query: 600px 아래 상태 문구, 440px 아래 상세 설정 글자, 330px 아래 임베드 버튼을 숨김). 좁은 화면(≤980px, `ui/narrow-layout.ts`): 파일 패널은 접힌 채 시작하고 파일·심볼을 고르면 다시 접힌다. 두 패널이 접히면 버튼이 도구 막대 왼쪽 끝에 들어가 행을 차지하지 않는다. 도구 막대는 한 줄, 상세 설정은 아이콘, 오른쪽 도구 패널은 없고(내용은 상세 설정 창에), 미니맵을 끄고, 확대 버튼은 편집기 위에 떠 있다. 640px 이하는 상단 바도 한 줄이고 상태 문구와 임베드 버튼을 숨긴다. 375×812에서 코드 영역이 약 115~770px
+  - [x] 사용자 요청(2026-12-01) 왼쪽 아이콘 레일 — 62acddf0: 오른쪽 도구 막대처럼 왼쪽 끝 세로 막대(2.5rem, `data-svv2-side-rail`)에 파일(FolderTree, 첫째, 기본 열림)·아웃라인(ListTree) 버튼을 두고 누르면 패널이 열리고 다시 누르면 접힌다. 열린 패널의 버튼은 눌린 모양(`is-active`, 왼쪽 표시선, aria-expanded). 패널 머리의 접기 버튼과 2.5rem 접힌 띠 규칙은 지웠다. 셸은 `grid-template-areas: "rail files outline main"`이고 접힌 패널은 0 폭 트랙. Graph 페이지는 아웃라인 버튼을 숨긴다. 버튼 이름은 "파일 열기/닫기"처럼 페이지와 관계없이 같다. 좁은 화면(≤980px): 레일 버튼이 도구 막대 왼쪽 끝에 가로로 서고, 패널은 편집기 위에 겹치는 서랍(도구 막대 아래, 폭 `min(22rem, 100% - 2.5rem)`)이다. 서랍은 한 번에 하나, 서랍 밖을 누르면 닫히고, 좁은 폭으로 들어서면 둘 다 닫힌다. 임베드에는 레일이 없다
+  - [x] 2단계 — 276e382f: 현재 파일 키워드를 그룹 단위로(`docs/plans/PREPROCESS_PANEL_UI_PLAN.md` §3.2). 워커 `keywordContext`가 `groups`(지시문·선택지·선언 파일·줄, 지시문+선택지가 같은 선언은 한 번)를 함께 돌려주고 `state.highlightContextGroups`에 둔다. "현재 셰이더 컨텍스트"는 그룹 하나가 한 줄: 키워드 하나(`_ X` 또는 X)는 스위치, 둘 이상은 선택 상자(맨 앞 "끔", `_`가 없는 그룹은 "선택 안 함")와 그 위 작은 지시문 이름. 선언 위치는 툴팁("선언 위치: Lit.shader:120"). 고르면 그룹의 다른 선택지를 끄고 고른 것만 켠다(`onSelectKeywordGroupOption`). 섹션은 `<details>`로 접히고(현재 컨텍스트만 펼침, 머리에 개수) 연 상태는 페이지 동안 기억, 검색 중에는 맞는 섹션을 모두 펼친다. 저장된 사용자 정의는 맨 아래로. 새 i18n 키 `layout.highlightSettings.group.*`(4개 언어), 쓰지 않게 된 `currentContextListed` 삭제
+  - [x] 사용자 요청(2026-12-01) 사이드 뷰 하나로 — e00168a8: 파일·아웃라인이 한 패널 칸을 나눠 쓰고(한 번에 하나), 오른쪽 도구 막대(분석기·표시 설정)는 왼쪽 레일 뒤쪽에 붙었다(구분선 뒤). `ui/side-views.ts`가 뷰 등록부다: 뷰마다 `register({ id, group: "panels"|"tools", icon, label, element, isAvailable?, onShow? })` 하나로 레일 버튼이 생기고, 패널 묶음 뒤에 도구 묶음이 등록 순서대로 선다. 누르면 그 뷰, 다시 누르면 칸을 접는다. 고른 뷰는 localStorage `shader-viewer-v2.layout.sideView.v1`(기본 files, 좁은 화면에서는 저장하지 않는다). 아웃라인은 Graph 페이지에서, 도구는 코드 페이지가 아니면 버튼이 숨는다. 도구는 설정 대화상자의 한 부분을 도구 칸(`data-svv2-tool-host`) 본문으로 옮기는 방식 그대로이고, 새 도구는 `highlight-preprocess-ui.ts`의 `toolDefs`에 한 항목을 더하면 된다. 폭 손잡이는 칸에 하나(`--svv2-side-width`, 180~900px, 옛 파일 패널 폭을 이어받음). 셸은 `"rail side main"`, 편집 영역(main)의 오른쪽 열은 없앴다. 좁은 화면: 레일 버튼 4개가 도구 막대 왼쪽에 서고(도구 막대 왼쪽 여백은 보이는 버튼 수 `--svv2-side-rail-count`로 계산), 도구도 서랍으로 열린다(전에는 좁은 화면에서 도구 패널이 없었다). 분석기 뷰가 열려 있으면 파일을 바꿀 때 키워드 목록도 새로 받는다(전에는 대화상자가 열렸을 때만)
+  - [x] 사용자 요청(2026-12-01) 편집기 배율 — `d2151efb`: 배율 조절을 아이콘(−, +) 세그먼트 하나로 다시 그렸다. 데스크톱은 편집기 아래 얇은 상태 줄(1.7rem) 오른쪽, 좁은 화면은 편집기 위에 뜬 둥근 알약(버튼 2rem). 좁은 화면의 기본 배율은 65%(데스크톱 100%), 배율은 화면 종류별로 따로 저장한다(`shader-viewer-v2.editor.zoomPercent.narrow.v1`). 폭 경계를 넘으면 그 화면의 배율로 바뀐다. 퍼센트 버튼은 그 화면의 기본값으로 되돌리고 툴팁이 값을 말한다("배율 65%로 초기화"). 단계는 8%씩이 아니라 50·65·75·85·100·110·125·150·175·200 목록을 따른다(버튼, Ctrl+휠, 단축키). 글꼴은 0.5px 단위
+  - [x] 정리 — `d19ba8c7`: 숨긴 의미 흐림 행(마크업, 동기화, 콜백, 문구 키)을 지웠다. 범위 흐림 스위치가 두 설정을 함께 바꾸므로 대화 상자를 열 때 초점도 그 스위치로 간다. `manualExtraFileIds`는 화면(숨긴 그룹, 선택·추가·목록), 콜백, 설정 타입, 저장 형식, 호스트 문맥(`AnalysisBridgeHostContext`), 후보 수집(`collectManualCandidates`), 요약 문구의 "수동 보조 파일: N개"까지 모두 지웠다. 옛 저장값의 이 필드는 읽을 때 버린다. 일반 패널 안에 남아 있던 작업 공간 전환기 사본(같은 data 속성이 두 번 있었다)도 지웠다. 설정 대화 상자의 일반·분석기 탭은 툴바 버튼으로 계속 쓰므로 남긴다
+
+#### R8. Documents 탭 재디자인과 문서 재작성 (사용자 요청, 2026-11-27)
+- 요청: 상단 Documents 탭을 사이트 기조(어두운 IDE 톤, Files·Index와 같은 머리·목록 규칙)에 맞게 개선한다. 내용을 지금 기능에 맞게 고치고 문서를 모두 다시 만든다. 문서 파일 방식도 필요하면 바꾼다
+- 지금: `src/scripts/shader-ide/docs/content/<언어>/*.md` 10개씩(ko·en·zh·ja). 내용이 R4~R7·R6 이전 화면(옛 분석기 탭, 흐림 두 개, "모든 프로그램")을 설명한다
+- 할 일
+  1. 문서 목록을 다시 정한다(시작하기, 파일·검색, 편집기와 정의 이동, 분석기 패널과 키워드, Index, Graph, Workspaces, 단축키, 문제 해결)
+  2. 화면 디자인: 왼쪽 목차·본문·오른쪽 섹션 목차, 코드·키보드 표기, 이미지 자리
+  3. 파일 방식: 언어별 md 대신 문서 하나에 언어별 파일을 짝짓는 manifest(제목·순서·갱신일). 빠진 번역은 영어로 보이고 표시한다
+  4. ko·en을 먼저 다시 쓰고, 다른 언어는 R9에서 옮긴다
+- 진행 (2026-11-27 시작, 2026-12-01 완료)
+  - [x] 파일 방식: `content/en/*.md`가 원본, 다른 언어 폴더는 같은 파일 이름의 번역. 번역이 없으면 영어 문서를 보이고 `fallbackLocale`로 표시(목록에 "EN" 태그, 본문 머리에 안내). frontmatter에 `updated`(갱신일)·`aliases`(옛 문서 id → 새 문서, 옛 `?doc=` 링크·저장된 세션용) 추가. 섹션은 start·reading·analysis·workspace·reference (`docs/help-doc-types.ts` `VIEWER_HELP_SECTION_IDS`, `content.config.ts`가 같은 목록을 쓴다)
+  - [x] 지연 로딩: Documents 페이지만 본문까지 넣은 카탈로그를 심고, 다른 IDE 페이지는 목록(제목·요약)만 심는다(전에는 모든 페이지에 약 100KB). 본문은 `/ide-help-docs/<locale>.json`(`src/pages/ide-help-docs/[locale].json.ts`)에서 처음 문서를 열 때 한 번 받는다(`routing-help-docs.ts` `createHelpDocContentLoader`, 루트 `data-help-catalog-url`). MD 내보내기도 같은 로더를 기다린다
+  - [x] 화면: 왼쪽 목록은 파일 트리처럼 한 줄 행(아이콘·제목, 요약은 툴팁, 섹션 머리는 작은 대문자). 본문은 가운데 47rem 열, 머리(섹션·갱신일, 제목, 요약, 번역 없음 안내), 본문, 이전·다음 링크. 오른쪽 "이 페이지" 목차(새 키 `docs.toc.title`, h2~h4만). 인라인 코드는 테두리 없는 옅은 바탕, kbd, 인용은 왼쪽 선 하나. 새 i18n 키 `docs.toc.title`·`docs.meta.updated`·`docs.fallback.notice`·`docs.pager.prev/next`·`docs.loading`·`docs.loadFailed`(4개 언어)
+  - [x] 스크린샷 도구: `pnpm shots:help` (`tools/capture-help-screenshots.mjs`, `tools/_lib/headless-chrome.mjs`). 설치된 Chrome/Edge를 DevTools 프로토콜로 직접 몰아 의존성 없이 찍는다. 장면마다 새 브라우저 문맥(빈 저장소), 결과는 `book/public/images/ide-help/<locale>/<name>.webp`. 장면: layout(번호 표시), files-filter, editor-hover, analyzer, keywords, inactive-code, display, index, graph(깊이 1), workspaces(예제 워크스페이스를 localStorage에 심음), mobile. ko는 찍었고 en은 아직
+  - [x] 문서와 마무리 — 79e922cf: 새 문서 10개(getting-started, files-and-search, editor-navigation, symbol-index, graph, analyzer-keywords, display-settings, workspaces, shortcuts, troubleshooting)를 ko·en으로 새로 썼다. 기능·단축키·UI 이름은 코드와 브라우저에서 확인한 것만 적었다(이 Monaco 빌드에 없는 Shift+F12, 숨긴 "Direct HLSL Link"는 적지 않는다). 옛 문서 id는 `aliases`로 새 문서에 이어진다(overview → getting-started, intellisense-* → editor-navigation·analyzer-keywords·display-settings, workspace-files → workspaces). 옛 ko·en·zh·ja 문서와 `book/public/images/ide-help/intellisense/`를 지웠다. zh·ja는 R9까지 영어 문서가 "EN" 태그와 안내로 보인다. ko·en 스크린샷 11장씩
+    - `index.md`는 glob loader가 폴더 id(`en`)로 바꿔 목록에서 빠지므로 Index 문서 파일은 `symbol-index.md`다
+    - 본문의 `?doc=<id>` 링크는 새로 고침 없이 문서를 바꾼다(수정 키·새 탭은 그대로). 목록 기호(`ul`·`ol`)는 전역 초기화를 덮어 다시 보인다. 오른쪽 목차는 문서 영역 폭 1000px부터(전에는 1200px, 1440px 화면에서 안 보였다). 휴대폰 스크린샷(`mobile.webp`)은 15rem 폭으로 줄인다
+    - 확인: 1440·1600 데스크톱, 375 모바일(가로 넘침 없음), ko·en·zh 경로, 옛 id 주소, 이전·다음, 목차, 이미지 확대. `check`(0 오류, 힌트 11 기준선), `check:runtime`, `check:ide-layout`, `check:keywords`, `check:seo-indexability` 통과
+    - 본문 지연 로딩은 안전망이다: 상단 메뉴 이동은 페이지 전체를 새로 열어 Documents 페이지는 늘 본문을 심은 채 열린다. 다른 페이지 HTML은 약 15KB(목록만), Documents는 약 90KB
+  - [x] 도움말 갱신(2026-12-01) — `31fc7c4f`: 왼쪽 막대·사이드 칸 하나(R6), 키워드 그룹·섹션 접기(R6 2단계), 배율(좁은 화면 65%), 모바일(상단 메뉴 버튼, 열린 탭 목록, 서랍) 변경을 ko·en 문서(getting-started, analyzer-keywords, display-settings, editor-navigation, shortcuts, troubleshooting)에 반영했다. 스크린샷 도구의 선택자를 새 구조(`data-svv2-side-view-button`, `data-svv2-tool-host`, `data-svv2-tool-body`)로 바꾸고, 화면 구성 번호를 레일 버튼·사이드 칸·배율 기준으로 다시 매겼다. ko·en 스크린샷을 다시 찍었다
+
+#### R10. 의존성 업데이트 (사용자 요청 2026-11-27, 시작·완료 2026-12-02)
+- 지금(2026-11-27 `pnpm outdated`): Node 22.12(.nvmrc), Monaco 0.52.2(CDN, `src/scripts/shared/monaco/monaco-cdn.ts`)
+  - 메이저: astro 5.17.2→7.4.13, @astrojs/mdx 4.3.13→8.1.6, typescript 5.9.3→7.0.2, lucide 0.575→1.81, mermaid 11.12→12.3, katex 0.16→0.19, remark-directive 3→4, remark-directive-rehype 0.4→1.0, remark-github-admonitions-to-directives 1→2, @types/node 22→26
+  - 마이너·패치: @astrojs/sitemap 3.7.6, @astrojs/check 0.9.12, tailwindcss·@tailwindcss/vite 4.3.5, @tailwindcss/typography 0.5.20, astro-expressive-code 0.44.4, sanitize-html 2.18.2, @types/sanitize-html 2.16.2, fflate 0.8.3
+- 순서(단계마다 커밋 하나, 각 단계 뒤 `pnpm verify`·`check:cf-pages-limits`·브라우저 확인)
+  1. 마이너·패치 묶음. 위험이 작다
+  2. Astro 7(+ mdx 8, expressive-code): 6·7 이전 안내를 먼저 읽는다. 바뀔 곳: content collection(`src/content.config.ts` glob loader, `getCollection`), `import.meta.glob`로 md의 `compiledContent`·`rawContent`를 쓰는 곳(`docs/help-docs.ts`, 책 페이지), 정적 엔드포인트(`*.json.ts`), Node 엔진 요구(.nvmrc·engines·`ensure-supported-astro-runtime.mjs`). 결과 비교: 빌드한 페이지 수, sitemap, `check:seo-indexability`, 책 페이지 몇 개의 HTML 차이
+  3. markdown 플러그인(remark-directive 4, remark-directive-rehype 1, admonitions 2, katex 0.19, mermaid 12): 책 본문의 지시문·수식·다이어그램 렌더 결과를 전후 비교
+  4. lucide 1.x: 쓰는 아이콘(FolderTree, ListTree, ScanSearch, SlidersHorizontal, FileText 등)의 이름·가져오기 방식 변경 확인
+  5. Monaco 최신판(CDN 버전 상수): 호버·정의 이동·semantic token·미니맵·확대를 브라우저로 확인
+  6. TypeScript 7: `@astrojs/check`·`astro check`가 지원하는지 확인. 지원하지 않으면 5.x 최신에 머문다
+  7. @types/node는 실제 Node(.nvmrc)와 같은 메이저로 맞춘다(26으로 올리지 않는다)
+- 끝: `pnpm verify` 전 단계 통과, 배포본 크기·파일 수 한도 안
+- 진행
+  1. [x] 마이너·패치 — 5f4c68db
+     - astro 5.17.2→5.18.2, @astrojs/check 0.9.12, @astrojs/sitemap 3.7.6, tailwindcss·@tailwindcss/vite 4.3.5, @tailwindcss/typography 0.5.20, sanitize-html 2.18.2, @types/sanitize-html 2.16.2, astro-expressive-code 0.41.7→0.44.4(astro 5를 지원한다. 지금 빌드에서 expressive-code 블록을 쓰는 페이지는 없다), fflate 0.8.3, @types/node 22.19.11(.nvmrc와 같은 22. 7단계는 이것으로 끝)
+     - pnpm: `node_modules`는 pnpm 11.7.0이 만든 것이고(저장소 `D:/Files/.pnpm-store/v11`) 전역 pnpm은 10.28이라 `pnpm add`가 저장소 불일치로 멈춘다. 설치는 `npx pnpm@11.7.0`으로 했다. pnpm 11은 설치 스크립트 허용 여부를 `pnpm-workspace.yaml` `allowBuilds`에 적게 한다: esbuild·sharp 모두 false(전에도 건너뛰었다, `.modules.yaml` `ignoredBuilds`). `package.json`에 `packageManager`는 넣지 않았다(전역 pnpm 10이 다른 버전을 내려받으려 한다)
+     - lockfile에 없던 `node_modules`의 pagefind가 정리되었다
+     - 확인: `pnpm verify`(7개), `check`(0 errors), `check:cf-pages-limits` PASS, 브라우저(문서 탭, Lit.shader: 콘솔 오류는 로컬에 없는 `/api/site-counter`뿐)
+     - 진행 상태 기록: acff6162
+  4. [x] lucide 0.575→1.84 — 04d214b0
+     - 가져오기 방식(`import { X } from "lucide"`, `IconNode` 배열)은 그대로다. 쓰는 아이콘 35개 중 둘이 1.x에서 다른 이름의 별칭이 되어 본래 이름으로 바꿨다: `MoreVertical`→`EllipsisVertical`(작업공간 메뉴), `Trash2`→`Trash`(그래프 노드 삭제. 1.x의 `Trash`가 예전 `Trash2`처럼 세로선 두 개가 있는 모양이다)
+     - 1.85.0이 아니라 1.84.0: 1.85.0은 하루 전(2026-12-01)에 나와 pnpm 11의 최소 출시 기간에 걸리고, 그대로 받으면 `pnpm-workspace.yaml`에 `minimumReleaseAgeExclude`가 붙는다. 예외를 남기지 않으려고 기간을 넘긴 1.84.0을 썼다
+     - 확인: `tsc --noEmit`, `pnpm verify`(7개), `check:cf-pages-limits` PASS, 브라우저(Lit.shader 툴바·메뉴 아이콘, 그래프 노드 삭제 아이콘 99개: 빈 SVG 없음, 실패한 요청은 `/api/site-counter`뿐)
+  2. [x] Astro 5.18→7.4.13, @astrojs/mdx 4.3→8.1.6 — 156d8269
+     - `.nvmrc` 22.12.0→22.23.5(astro 7은 Node >=22.23.4. Cloudflare Pages 대시보드에 `NODE_VERSION` 환경 변수가 있으면 그것이 `.nvmrc`보다 이긴다: 사용자 확인)
+     - Astro 7의 기본 Markdown 처리기는 Sätteri이고 remark·rehype 플러그인을 돌리지 않는다. `@astrojs/markdown-remark` 7.3.10을 설치하고 `markdown.processor: unified({ remarkPlugins, rehypePlugins })`로 옮겼다(`markdown.remarkPlugins`·`rehypePlugins`는 deprecated). 우리 플러그인(remark-docs-content, rehype-markdown-presentation 등)을 그대로 쓰려면 unified가 맞다
+     - `src/content.config.ts`: `z`를 `astro:content` 대신 `astro/zod`에서 가져온다(`astro:content`의 `z`는 Astro 8에서 빠진다)
+     - Markdown 결과 비교: 같은 소스로 Astro 5와 7에서 `dist/ide-help-docs/*.json`(Markdown을 거치는 것은 도움말 문서뿐)을 만들어 비교했다. 다른 것은 표 안 줄바꿈 위치뿐이고(문서마다 글자 수가 같다) 화면에는 차이가 없다
+     - Vite 8(rolldown)의 빌드 경고 두 개(큰 청크, file-view.ts 동적 가져오기)는 Astro 5 빌드에도 있던 것이다
+     - 확인: `pnpm verify`(7개, `check` 0 errors·0 warnings), `check:cf-pages-limits` PASS, 브라우저(Lit.shader, 도움말 JSON 200·표 7개, 실패한 요청은 `/api/site-counter`뿐)
+  3. markdown 플러그인 — 올리기 전에 쓰지 않는 것을 뺐다(사용자 결정 2026-12-02 "빼고 진행")
+     - a. [x] 쓰지 않는 의존성 제거 — 6929f452: `mermaid`·`gray-matter`(어디서도 가져오지 않는다. mermaid는 ```mermaid 블록을 `div.mermaid`로 바꾸기만 하고 그리는 코드가 없었다), `remark-math`·`rehype-katex`·`katex`(도움말 문서에 수식이 없는데 KaTeX CSS·폰트가 사이트 전체에 들어갔다), `astro-expressive-code`(+ `ec.config.mjs`, 코드 블록이 없다), `@astrojs/mdx`(`.mdx` 파일이 없다). 이것들에만 걸린 CSS(`.mermaid`, `.katex-display`, `.expressive-code`)와 rehype-markdown-presentation의 mermaid 처리도 뺐다
+       - 결과: 도움말 JSON은 바이트까지 같다. 사이트 CSS 232KB→200KB, 배포 파일 4791→4730개
+       - 확인: `pnpm verify`(7개), `check` 0 errors·0 warnings, `check:cf-pages-limits` PASS
+     - b. [x] Markdown 처리기를 unified에서 Sätteri로 — 59deaf9c
+       - 판단: a 뒤에 unified 쪽에서 결과에 쓰이던 것은 표를 `div.md-table-wrap`으로 감싸는 일뿐이었다. remark-docs-content는 `/book/` 아래 파일에만 작동하는데 그런 Markdown이 없다(죽은 코드). 지시문·GitHub 알림 상자(`> [!NOTE]`)·외부 링크는 도움말 문서에 하나도 없다. Sätteri는 Astro 7의 기본 처리기이고(astro가 이미 의존한다, Linux 바이너리 포함), unified는 이제 따로 설치하는 선택 사항이다. 그래서 Sätteri로 옮기고 3단계의 플러그인 올리기(remark-directive 4 등)는 할 일이 없어졌다
+       - 바꾼 것: `@astrojs/markdown-satteri` 0.4.10을 넣고 `markdown.processor: satteri({ hastPlugins: [markdownTableWrap] })`. 표 감싸기는 `src/plugins/markdown-table-wrap.mjs`(hast 플러그인, `ctx.wrapNode`)로 옮겼다. 뺀 것: `@astrojs/markdown-remark`, remark-directive, remark-directive-rehype, remark-github-admonitions-to-directives, rehype-external-links, remark-docs-content.mjs, rehype-markdown-presentation.mjs, 알림 상자 CSS(`.md-admonition*`)
+       - 같은 이유로 뺀 것: `@tailwindcss/typography`와 `.doc-prose` CSS 전부(마크업 어디에도 `doc-prose`가 없다. typography는 이 클래스에만 쓰였다)
+       - 결과 비교: 도움말 JSON(4개 언어)이 unified 결과와 다른 것은 각 문서 HTML 끝의 줄바꿈 하나뿐이다(heading id, 표, 이미지, 문장부호가 같다). 사이트 CSS 200KB→177KB
+       - 확인: `check` 0 errors·0 warnings, 브라우저(도움말 단축키 문서: 표 4개가 모두 `.md-table-wrap` 안, overflow-x auto, 시작하기 문서: 이미지 2개 로드, heading id 정상), `pnpm verify`(7개), `check:cf-pages-limits` PASS
+       - 남은 정리: `src/lib/doc-routes-core.mjs`의 `rewriteMarkdownHref`는 이제 쓰는 곳이 없다(예전 `book` 문서 경로 라이브러리. SEO 정책이 같은 파일의 다른 함수를 쓰므로 R10 밖에서 정리)
+  5. [x] Monaco 0.52.2(jsDelivr AMD)→0.58.0(npm ESM, Vite 번들) — 70750e27
+     - 이유: Monaco 0.53부터 AMD 빌드는 deprecated·지원 없음이고 워커 진입 파일(`base/worker/workerMain.js`)이 없어졌다. 그래서 CDN 상수만 올리는 방식은 쓸 수 없다
+     - `src/scripts/shared/monaco/monaco-loader.ts`(monaco-cdn.ts 대체): `import("monaco-editor")`를 필요할 때 불러오고, 워커는 `monaco-editor/editor/editor.worker?worker` 하나. jsDelivr 요청이 없어졌다
+     - 진입점: 0.56의 `features/register.all`은 문서 시맨틱 토큰(`documentSemanticTokens`)이 빠져 있어 분석기 색과 비활성 코드 흐리게 처리가 사라졌다(브라우저에서 발견). AMD `editor.main`과 같은 묶음인 공식 전체 진입점 `monaco-editor`를 쓴다. TS·CSS·HTML·JSON 언어 서비스 워커 파일도 배포물에 들어가지만(파일 4730→4826개, 가장 큰 ts.worker 7MB) 그 언어 모델을 만들 때만 받으므로 이 사이트에서는 내려받지 않는다
+     - Cloudflare Pages 무료 플랜: 배포는 로컬 빌드 후 `wrangler pages deploy dist`(직접 업로드)라 Cloudflare는 빌드하지 않는다. 한도는 파일 2만 개·파일당 25MiB이고 `check:cf-pages-limits --plan free` 통과
+     - 하이라이트 비교: 0.52 빌드와 0.58 빌드에서 Lit.shader·Lighting.hlsl의 보이는 줄마다 토큰 글자·색·기울임·굵기·투명도를 재어 비교했다. 84개 줄이 모두 같다(시맨틱 토큰 색, 비활성 `#if` 흐리게 처리 포함). 호버(LightingLambert)·찾기 창·codicon 폰트도 확인
+     - 확인: `tsc`, `pnpm verify`(7개), `check:cf-pages-limits` PASS
+  6. [x] TypeScript 5.9.3→6.0.3 — 3e3ebc48
+     - TS 7(7.0.2)은 하지 않는다: `@astrojs/check` 0.9.12(최신)의 peer가 `typescript ^5 || ^6`이다. TS 6은 TS 7로 가는 중간 판으로, 7에서 오류가 될 설정을 미리 알린다
+     - `tsconfig.json`: TS 6에서 deprecated인 `baseUrl`(TS5101 오류)과 짝인 `paths`(`@/*`, 쓰는 곳 없음)를 지웠다
+     - 확인: `tsc` 0 errors, `check` 0 errors·0 warnings, `pnpm verify`(7개, `run-ts-fixture-check`의 TS 컴파일 포함), `check:cf-pages-limits` PASS
+     - 그대로 둔 것: `@types/node`는 22(.nvmrc 22와 맞춘다, 1단계)
+  - R10 뒤에 할 만한 구조 개선(2026-12-02, 5단계에서 드러남. 결정: 사용자 2026-12-02 — 1은 가벼운 검사로, 2 진행, 3은 `getWorker` 경고만, 5 진행)
+    1. [x] 편집기 기능 검사 — ec35a697. Monaco를 `register.all`로 불렀을 때 시맨틱 토큰·흐리게 처리가 사라졌는데 `pnpm verify`는 통과했다. 브라우저 비교 대신 가벼운 정적 검사를 넣었다
+       - `tools/checks/check-monaco-features.mjs`(`check:runtime`에 들어감, 0.1초): `monaco-loader.ts`의 `import("…")` 진입점과 `?worker` 지정자를 읽어 `node_modules`에서 푼다. 진입점의 정적 상대 import를 따라가며, 뷰어가 등록하는 provider·쓰는 동작의 편집기 기여 모듈 9개(시맨틱 토큰, 호버, 자동 완성, 시그니처 도움말, 정의·참조, 문서 기호, 다시 토큰화, 찾기, 접기)가 닿는지 본다
+       - 확인: 지금 진입점(`monaco-editor`, 모듈 1057개) 통과. `--entry monaco-editor/features/register.all`이면 `documentSemanticTokens.js`가 빠졌다며 실패한다(5단계의 회귀 그대로)
+       - 브라우저 렌더 비교(토큰 색·투명도)는 verify에 넣지 않는다. Monaco를 올릴 때 수동으로 한다(5단계 "하이라이트 비교")
+    2. [x] Monaco 타입 — ba2df04e. `MonacoLike`(`runtime-state-types.ts`)·`MonacoApi`(`monaco-loader.ts`)·`monaco-languages.ts`의 자체 구조 타입을 `typeof import("monaco-editor")`로 바꿨다. 편집기·모델 객체(`state.editor`, `byFileId`의 모델)는 아직 `any`다
+       - 타입이 드러낸 것: 문서 기호에 Monaco가 요구하는 `tags`가 빠져 있었다(넣음). 확대·주석 단축키의 옛 KeyCode 이름(`US_EQUAL`·`US_MINUS`·`KEY_0`·`US_SLASH`) 대체 경로는 버전이 고정된 지금 죽은 코드라 지웠다(동작은 같다: 전에도 `Equal`·`Minus`·`Digit0`·`Slash`를 골랐다). 테마의 `semanticHighlighting`·`semanticTokenColors`는 Monaco standalone 테마가 읽지 않는다(시맨틱 토큰 색은 `rules`의 `type.modifier` 규칙에서만 찾는다). 같은 색이 `rules`에 모두 있어 지웠고, `as unknown as` 캐스트가 없어졌다. Monarch 정의는 `languages.IMonarchLanguage`로 타입을 붙였다
+       - `monaco-loader.ts`: Monaco 0.58 타입이 `MonacoEnvironment`를 전역으로 선언하므로 자체 `declare global`을 지웠다
+       - 확인: `tsc` 0 errors, `pnpm verify`(7개). 브라우저(빌드 미리보기): Lighting.hlsl 첫 42줄의 토큰 글자·색·기울임·굵기·투명도가 0.52·0.58 기준과 모두 같다(흐리게 처리 84개 토큰). 요청된 워커는 편집기 워커 하나, 경고 없음. Ctrl+=·Ctrl+-·Ctrl+0(좁은 화면 기본 65%) 동작
+    3. [x] Monaco 진입점 줄이기: 하지 않는다 — ba2df04e(`getWorker` 경고만). 줄이려면 Monaco가 권장하지 않는 내부 경로를 직접 가져와야 하고, 5단계의 회귀가 바로 그 방식에서 생겼다. 쓰지 않는 언어 서비스 워커(ts.worker 7 MB 등)는 배포물에 남지만 요청되지 않는다. `getWorker`는 편집기 워커가 아닌 요청(`editorWorkerService` 밖의 label)에 콘솔 경고를 남기고 편집기 워커를 준다
+    4. [x] 쓰지 않는 의존성 검사 — 2c0318ac. 이번에 13개가 모르게 남아 있었다. knip 같은 새 의존성 대신 `tools/checks/check-unused-dependencies.mjs`(`check:runtime`): `package.json`의 패키지마다 `src`·`tools`·`tests`·`astro.config.mjs`에서 import(CSS `@import` 포함)되는지 본다. import 없이 쓰는 것(`astro check`, `tsc`, `@types/*`)은 이유와 함께 목록에 둔다
+    5. [x] 예전 `book` 사이트 잔재 정리 — 43a79fe8. `book/public`(지금의 publicDir), 옛 코드 페이지 301 리다이렉트, 홈 경로 정책은 그대로 둔다
+       - 깨진 링크: 모든 IDE 페이지의 SEO 보조 링크(`IdeLayout.astro` `seoSupportLinks`)에 "빠른 시작" → `/00-getting-started`(book 첫 장, 지금 404)가 있었다. 지웠다
+       - 지운 모듈: `doc-routes-core.mjs`(가져다 쓰는 곳 없음), `doc-source-path.mjs`, `docs-locale-config.mjs`, `i18n-text.ts`(키 45개 중 39개가 book 문서 사이트 문구였고 남은 것은 사이트 이름뿐이라 `site-config.ts`로 옮김)
+       - `seo-route-policy.mjs`: `book/` 문서 색인(`getDocsRouteIndex`, 늘 비어 있었다)과 `doc`·`imported` 경로 분기, `getDocsRouteEntries`, `isLocalizedContentAvailable`, 정책의 `relativePath` 필드. `check-seo-indexability.mjs`: `doc` 경로 구조화 데이터 검사와 `data-docs-main` noindex 수집(그 표식은 어디에도 없다)
+       - `i18n.ts`는 `Locale`·`withLocalePrefix`만, `seo.ts`는 문서 페이지 SEO 메타(`buildDocsSeoMetadata`)를, `site-config.ts`는 쓰지 않는 홈 SEO 문구·GitHub 링크·기술 블로그 버튼·`QUICK_LINKS`(역시 `/00-getting-started`)를 뺐다. `path-utils.ts`는 `trimSlashes`만
+       - `site.css`: 문서 사이드바 폭 변수, 홈 셸 글꼴(`.home-shell`·`.home-display`·`--font-home-*`), `.toc-link`, 사이드바 크기 조절 핸들 규칙. Google Fonts에서 그 규칙만 쓰던 IBM Plex Sans(KR)·Source Serif 4를 뺐다
+    6. [x] pnpm 고정 — 83d6c2de. `package.json` `packageManager: "pnpm@11.7.0"`(지금 `node_modules`를 만든 판). 전역 pnpm 10.28로 `pnpm`을 불러도 11.7.0으로 바뀌어 돈다(`pnpm -v` → 11.7.0). `pnpm install --frozen-lockfile --offline`은 "Already up to date"
+  - 작업 저장·워크스페이스 검토(사용자 요청 2026-12-02. W1~W7 진행 결정: 사용자 2026-12-02)
+    - 저장 구조: 모든 워크스페이스(파일 원문 포함)가 localStorage 키 하나(`shader-viewer-v2.virtual-workspace:<versionDir>`)의 JSON이다. 편집하면 160ms 뒤 그 JSON 전체를 다시 쓰고(`editor-document-controller.ts` `sendDocumentUpdate`), 파일 원문을 탭별 sessionStorage에도 따로 쓴다. 가상 파일을 열 때는 sessionStorage 사본이 워크스페이스보다 먼저다
+    - [x] W1 — d82084e9. 공유 내용은 새 워크스페이스("공유 <날짜 시각>")로 연다. 지금 워크스페이스가 비었으면 그것을 쓰고, 같은 파일을 가진 워크스페이스가 있으면 그리로 전환한다(같은 링크를 다시 열 때). `openVirtualWorkspaceForSharedFiles`, 검사 `check-workspace-persistence`(`check:runtime`)
+    - W1(높음, 작업 유실) 공유 링크(`?svws=`)를 열면 확인 없이 **지금 활성 워크스페이스를 비우고** 공유 내용으로 덮어쓴 뒤 저장한다(`share-link.ts` `applyWorkspaceSharePayload`의 `resetVirtualWorkspaceState`, `startup-flow.ts`). 고침: 공유 내용은 새 워크스페이스로 연다(`createNamedVirtualWorkspace`). 서드파티 페이지의 임베드는 브라우저가 저장소를 분리하므로 사용자 본인 워크스페이스에는 닿지 않는다
+    - [x] W2 — 3b25c7ea. `bootstrap/pending-workspace-edits.ts` `commitPendingWorkspaceEdits`: 열린 가상 파일의 편집기 내용을 동기로 워크스페이스에 넣고 한 번 저장한다. 워크스페이스 전환·생성·삭제, ZIP 내보내기, 공유 링크 만들기, `pagehide`·`beforeunload`·탭 숨김(`visibilitychange`, 모바일에서는 이것이 마지막 기회일 수 있다)에서 먼저 부른다
+    - W2(높음) 남은 편집 유실: 디바운스(160ms) 중인 편집을 워크스페이스 전환·새로 만들기가 반영하지 않고 버린다(`dropRuntimeFile`이 타이머를 지움). `pagehide`·`beforeunload`는 탭·커서만 저장하고 편집은 반영하지 않는다. ZIP 내보내기도 워크스페이스 상태를 읽어 마지막 160ms가 빠질 수 있다. 고침: 남은 편집을 동기로 반영하는 함수 하나(`model.getValue()`는 동기)를 전환·생성·내보내기·`pagehide` 앞에서 부른다
+    - [x] W3 — 4d9174c3. 저장할 때마다 결과(`persistVirtualWorkspaceState` → `boolean`, `onVirtualWorkspaceSaveResult`)를 알린다. 실패하면 활동 표시줄에 오류 알림과 "ZIP 내보내기" 버튼이 남고, 다음 저장이 성공하면 사라진다(`clearActivityNotice`는 자기 알림일 때만 지운다). 검사: `check-workspace-persistence`의 용량 초과 경우
+    - W3(높음) 저장 실패를 알리지 않는다: `safeLocalStorageSet`이 용량 초과(브라우저마다 약 5 MB)를 삼킨다. 사용자는 저장된 줄 알고 계속 편집한다. 고침: 실패를 돌려주고 상태 표시줄에 경고하며 ZIP 내보내기를 권한다
+    - [x] W4 — e73f9e8c. 워크스페이스마다 `revision`을 두고, 저장(`commit`)은 자기가 마지막으로 본 revision을 적어 보낸다. 그사이 다른 탭이 저장했으면 저장소가 거절하고(`WorkspaceConflictError`, IndexedDB는 확인과 쓰기가 한 트랜잭션) 아무것도 쓰지 않는다. 저장에 성공하면 `BroadcastChannel`로 다른 탭에 알리고, 알림을 받거나 거절당한 탭은 저장소를 다시 읽어 합친다(`syncVirtualWorkspaceFromStore`, 저장 큐 안에서 돌아 저장과 섞이지 않는다). 합치기는 3방향이다: 마지막으로 함께 본 내용을 기준으로 한쪽만 바꾼 파일은 그쪽을 따르고, 같은 파일을 양쪽이 다르게 바꿨을 때만 충돌이다. 충돌이면 이 탭의 내용을 통째로 새 워크스페이스("이름 (2)")에 두고 사용자는 거기서 계속하며, 원래 워크스페이스는 다른 탭의 내용을 가진다. 알림으로 알린다. 한쪽이 지우고 다른 쪽이 고쳤으면 고친 쪽이 남는다. 선택 폴더·접힌 폴더 같은 보기 설정은 충돌로 치지 않는다. 열린 파일은 바뀐 구간만 고쳐 넣어(`replaceChangedModelText`) 탭·커서·되돌리기 기록이 남는다. 저장할 내용은 저장 차례가 왔을 때 그때 상태로 만든다(실패하면 저장소는 그대로라 다음 저장이 다시 보낸다. W5·W6의 "실패 후 전체 쓰기"는 없앴다). 검사: `check-workspace-persistence`(다른 탭 알림, 다른 파일은 합침, 같은 파일은 사본, 지움과 고침). 브라우저 확인: 두 탭에서 같은 파일을 번갈아 고치면 다른 탭 편집기에 바로 반영되고 거절·알림 없이 저장됨(revision 3)
+    - W4(중간) 여러 탭: 탭마다 모든 워크스페이스를 메모리에 들고 통째로 쓴다. `storage` 이벤트를 듣지 않아, 오래 열린 탭이 저장하면 다른 탭에서 만든 워크스페이스·편집을 지운다. 고침: `storage` 이벤트로 다른 워크스페이스를 다시 읽고, 활성 워크스페이스만 쓴다(워크스페이스별 키)
+    - [x] W5·W6 — 2fd8129e. 저장소를 `state/workspace-store.ts`의 `WorkspaceStore`(워크스페이스별 경로→원문, `load`·`commit`·`listBackups`) 뒤로 옮겼다. 구현은 IndexedDB(파일 하나가 레코드 하나, `commit`은 트랜잭션 하나라 반쯤 저장되는 일이 없다, 스키마는 DB 버전과 `upgradeDatabase` 단계), 열 수 없으면 localStorage(이전 형식), 그것도 없으면 메모리. 이전 localStorage 데이터는 IndexedDB가 비어 있을 때 한 번 옮기고, 옮긴 뒤에만 지운다. IndexedDB에 이미 워크스페이스가 있는데 옛 키가 다시 생기면(이전 버전 탭이 쓴 경우) 더 오래된 데이터이므로 덮어쓰지 않고 백업으로만 둔다. 저장은 마지막 저장과 비교해 바뀐 파일·설정만 보낸다(`buildStoreChange`). 실패한 뒤에는 다음 저장이 전부 다시 쓴다(W4에서 바뀜: 실패한 저장은 아무것도 쓰지 않으므로 다음 저장이 남은 변경을 다시 보낸다). 읽지 못한 데이터(깨진 JSON, 더 새 형식, 모양이 틀린 레코드)는 백업으로 옮기고 지우지 않으며, 알림의 "백업 내려받기"로 JSON을 받을 수 있다. 저장소를 아예 읽지 못하면 그 위에 쓰지 않고 "저장되지 않음" 알림을 띄운다. 시작할 때 Monaco·매니페스트와 함께 불러와(`loadVirtualWorkspaceState`) 첫 분석 전에 메모리에 있다. 분석기는 전처럼 메모리 상태를 동기로 읽는다(`setWorkspaceSourceProvider`). 가상 파일의 sessionStorage 초안은 없앴다(패키지 파일 편집만 탭별로 남긴다). `navigator.storage.persist()`는 Firefox가 권한 창을 띄워 넣지 않았다. 검사: `check-workspace-persistence`(바뀐 것만 쓰기, 실패 후 전체 쓰기, 못 읽은 데이터 보존). 브라우저 확인(빌드 미리보기): 기존 localStorage 워크스페이스 3파일이 IndexedDB로 옮겨지고 옛 키가 지워짐, 편집이 IndexedDB에 저장되고 sessionStorage 초안이 없음, 워크스페이스 include(`MyTint` → `virtual:Assets/MyLib.hlsl:4`)와 패키지 include(`TransformObjectToHClip` → `<CORE>/ShaderLibrary/SpaceTransforms.hlsl:108`) 호버 정상, 깨진 JSON은 백업되고 알림·"백업 내려받기"가 보임
+    - W5(중간) 저장된 JSON을 읽지 못하면 빈 상태로 시작하고, 첫 저장이 원래 데이터를 덮어쓴다(`createInitialVirtualWorkspaceState`의 `catch`). 고침: 읽지 못한 원문을 백업 키에 옮긴 뒤 시작한다
+    - W6(낮음, 구조) 편집마다 모든 워크스페이스의 원문을 직렬화하고, 원문을 sessionStorage에도 둔다(진실의 원천이 둘). W2가 고쳐지면 가상 파일의 sessionStorage 사본은 필요 없다. 장기적으로는 IndexedDB(워크스페이스·파일 단위 저장, 용량 여유)
+    - [x] W7 — 1e94d047. ZIP 내보내기도 단일 파일 다운로드(`triggerFileDownload`)처럼 다음 틱에 해제한다
+    - W7(낮음) ZIP 내보내기가 `a.click()` 직후 `URL.revokeObjectURL`을 불러, 일부 브라우저에서 다운로드가 끊길 수 있다. 다음 틱에 해제한다
+    - 권하는 순서: W1 → W2 → W3 → W5 → W4 → W6·W7
+  - [x] 폴더 이름 `src/scripts/shader-viewer-v2` → `src/scripts/shader-ide` — f48cc200(사용자 요청 2026-12-02: 이름 끝의 V2를 없앤다). `shader-viewer`는 v1 재유입을 막는 `check-no-v1-viewer-runtime`이 `shader-viewer/bootstrap` 경로를 금지해 쓸 수 없고, 사이트가 이미 IDE라는 이름을 쓴다(`IdeLayout.astro`, `ide-help-docs`). 바꾼 것은 폴더를 가리키는 경로(import, 검사·도구·테스트, 계획·명세·가이드 문서)뿐이다. 이름표는 그대로 둔다: 저장소 키 `shader-viewer-v2.virtual-workspace:…`(바꾸면 사용자 워크스페이스를 못 읽는다), CSS 클래스 `.shader-viewer-v2-*`와 `src/styles/shader-viewer-v2.css`, Monaco owner·로그 접두사, `ViewerV2*` 타입 이름. 작업 로그와 날짜가 붙은 리뷰는 당시 경로를 남긴다
+
+#### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
+- 결정(사용자, 2026-12-01)
+  - 플랫폼 선택과 품질 프리셋을 따로 둔다. "iOS 모바일"은 플랫폼 Metal + 모바일 품질 프리셋의 조합이다
+  - 키워드를 직접 고르는 대신, Unity의 URP Asset 인스펙터처럼 **설정을 만지면 그 설정이 켜는 키워드·define이 바뀌는** 방식으로 바꾼다
+  - Unity 엔진 설정(Player·Graphics·Quality·XR)도 같은 방식으로 조절한다
+  - 순서: **0(주입 define 재검토)을 먼저 한다**. 설정이 바꾸는 define이 정확하려면 Unity가 넣는 define부터 맞아야 한다
+- 0단계 전 상태(2026-12-01)
+  - 키워드 프리셋: `highlight-macro-controls.ts` `HIGHLIGHT_MACRO_PRESETS` 13개(None, Lit, ComplexLit, Terrain Lit, Lit+Lightmaps, Lit+Forward+, Lit+Deferred Decals, Lit+Reflection Probes, Lit+DOTS, Lit+Motion Vectors, Lit+Probe L1/L2). `check:keywords`는 대상 Pass가 키워드를 선언하는지, 그룹당 하나인지만 본다. URP가 그 설정에서 실제로 켜는지는 확인한 적이 없다
+  - Unity가 넣는 define: `src/analysis-core/unit/unity-pass-unit.ts`
+    - `UNITY_PLATFORM_DEFINES`: 플랫폼이 `d3d`·`gles3` 두 개뿐이다(Vulkan·Metal·WebGPU 없음). 값은 손으로 적은 "URP/Core 소스가 쓰는 일부"다
+    - `UNITY_STAGE_DEFINES`: `SHADER_STAGE_VERTEX`·`SHADER_STAGE_FRAGMENT`만 있다(compute·geometry·hull·domain·raytracing 없음)
+    - `UNITY_SETTING_DEFINES`: 설정·기기 define 17개(색 공간, 노멀맵 인코딩, 라이트맵 인코딩, 정밀도 모델, wave 등). 프로필 키워드로 켜면 1로 정의된다
+    - `SHADER_TARGET`은 `#pragma target`에서, `<KEYWORD>_KEYWORD_DECLARED`와 dynamic_branch 상수는 선언에서 만든다(2026-11 PreprocessVariant 출력으로 확인)
+  - 키워드 목록에서 빼는 이름: `highlight-macro-controls.ts` `LEGACY_NON_KEYWORD_MACROS`. 플랫폼 define(`SHADER_API_*`, `UNITY_REVERSED_Z` …)과 진짜 키워드(`PROCEDURAL_INSTANCING_ON`, `_DECAL_NORMAL_BLEND_*`, `_DECAL_LAYERS`)가 섞여 있다
+- 0. 선행: Unity가 주입하는 define 재검토 (사용자 요청, 2026-12-01)
+  - [x] 완료(2026-12-01) — 33d9eef8. 결과표 `docs/reviews/unity-injected-defines-2026-12-01.md`
+    - 후보 300개 중 엔진 주입은 107개다. 나머지는 includer 옵션 89개, 생성 코드 59개, Built-in RP 36개 등이다
+    - 측정: Unity 6000.6.11f1(6.8은 설치 해제됨). 12개 구성을 측정했다
+      - D3D11·12
+      - Vulkan(Windows·Linux·Android)
+      - GLCore(Windows·Linux)
+      - GLES3(Windows·Android·WebGL)
+      - Metal(iOS·macOS)
+    - 측정하지 못한 것
+      - 콘솔: 모듈 라이선스가 필요하다
+      - WebGPU: `PreprocessVariant`가 헤더만 돌려준다
+      - GL 계열 프래그먼트: 버텍스 값에서 추론한다
+    - 코어의 플랫폼·타깃·단계·설정·pragma define을 실측 생성 데이터(`unity-defines.generated.ts`)로 바꿨다. 손으로 적은 표는 지웠다
+      - `UNITY_REVERSED_Z`·`UNITY_UV_STARTS_AT_TOP`·`UNITY_NEAR_CLIP_VALUE`는 Core API 헤더가 정의한다. 미리 정의하지 않는다
+      - `UNITY_VERSION`을 `60060008`로 고쳤다
+      - XR 키워드 4개는 묵시적으로 선언된 키워드로 다룬다
+    - `pnpm check:unity-defines`: 측정한 프로그램 87개를 코어가 그대로 다시 만드는지 지킨다
+    - 키워드 그룹 재평가 1차
+      - 켜는 곳(URP C#) 기준으로 다시 묶었다
+      - "Renderer Feature" 섹션을 새로 만들었다
+      - "Engine / Platform"은 "오브젝트 / 엔진 상태"로 바꿨다
+      - `_GBUFFER_NORMALS_OCT`·`_RENDER_PASS_ENABLED`·`_ENABLE_ALPHA_OUTPUT`을 머티리얼에서 URP Asset / Renderer로 옮겼다
+      - 라이트맵 키워드를 GI에서 엔진 상태로 옮겼다
+  - [x] 보강(2026-12-01): 측정하지 못했던 플랫폼 — f1c50236. 사용자 요청은 "Unity로 빌드할 수 있는 플랫폼은 모두 지원, 측정할 수 없으면 추론·외부 자료·구조 대조로". 결과는 같은 리뷰 문서의 "보강" 절
+    - 결정(사용자): Built-in RP 전용 키워드·옵션은 지원하지 않는다(Unity의 지원 중단 예정)
+    - 플랫폼 12개 → 28개(전처리 12, 컴파일 1, 추론 15)
+    - 컴파일 결과 탐침(`DefineProbeExtra.cs`, 이름마다 상수의 비트 하나): WebGPU를 측정했고, GL 프래그먼트 추론을 측정으로 바꿨다. 전처리 결과와 어긋난 곳은 0이다. 데스크톱·웹 GLES3에서는 컴파일 때만 `UNITY_FRAMEBUFFER_FETCH_ENABLED`가 붙는다
+    - 에디터 응답(`GetShaderPlatformKeywordsForBuildTarget`, 모듈 없이 답한다): 콘솔·tvOS·visionOS·UWP·Embedded Linux·QNX의 `BuiltinShaderDefine` 묶음을 실측했다
+    - 식별 이름(`SHADER_API_*`·`UNITY_PLATFORM_*`)은 Unity 매뉴얼과 소스 가드로 추론했다. 근거는 `summarize-define-probe.mjs` `INFERRED_PLATFORMS`와 fixture의 `evidence`에 있다
+    - 콘솔 API 헤더(`UnityPlatforms/...`, 비공개) 자리에 Core `API/D3D11.hlsl`을 읽는다(`PLATFORM_API_HEADER_STAND_INS`)
+    - 검사: `check:unity-defines`가 컴파일 프로그램 78개도 다시 만드는지 본다. 코어 테스트가 28개 플랫폼 모두에서 Lit ForwardLit을 진단 0으로 읽는지 본다
+    - 남은 일
+      - `.compute`·`.raytrace` 파일의 단계 define(`SHADER_STAGE_COMPUTE` 등): 지금은 프래그먼트로 읽는다
+      - 추론 플랫폼을 실측으로 바꾸는 일: 해당 모듈을 설치하고 `DefineProbe.Run`을 다시 돌린다
+  - [x] 재측정(2026-12-01): tvOS·visionOS·UWP 모듈 설치(사용자) — 23b371f2. 결과는 같은 리뷰 문서의 "재측정" 절
+    - 플랫폼 28개: 전처리 16, 컴파일 1, 추론 11
+    - 추론했던 4개의 base·타깃·pragma는 실측과 같았다. 틀린 것은 라이트맵 인코딩 Low·Normal뿐이다
+    - 원인: 에디터 묶음의 라이트맵 이름은 플랫폼 상수가 아니라 그 빌드 타깃에 저장된 프로젝트 설정값이다. 추론 플랫폼의 인코딩 표는 이제 모바일·데스크톱 패턴(vulkan-android·d3d11)에서 가져온다
+    - 탐침은 기준 측정 전에 설정을 기본값(Linear, XYZ, Platform Default, Normal)으로 맞춘다(`ApplySettingDefaults`). 전에는 앞 실행이 남긴 값을 읽어 Run과 RunExtra가 어긋났다
+  1. 사용 목록 뽑기(스크립트): URP·URP Config·Core·Built-in 소스에서 `#if`·`#ifdef`·`#ifndef`·`#elif`·`defined()`가 검사하는 이름 중, 어디서도 `#define`되지 않고 어떤 `#pragma multi_compile*`·`shader_feature*`·`dynamic_branch*`로도 선언되지 않는 이름. 이것이 "밖에서 들어와야 하는" 후보다. 이름마다 쓰는 파일 수와 대표 위치를 함께 적는다
+  2. 분류: 플랫폼(`SHADER_API_*`, `UNITY_REVERSED_Z`, `UNITY_UV_STARTS_AT_TOP`, `UNITY_NEAR_CLIP_VALUE` …), 단계(`SHADER_STAGE_*`), 컴파일러(`UNITY_COMPILER_*`, `SHADER_TARGET`, `UNITY_VERSION`, `SHADER_AVAILABLE_*`), 설정(`BuiltinShaderDefine` 열거형: `UNITY_NO_DXT5nm`, `UNITY_COLORSPACE_GAMMA`, `UNITY_LIGHTMAP_*_ENCODING` …), 기기 기능(`UNITY_DEVICE_SUPPORTS_*`, wave, `UNITY_FRAMEBUFFER_FETCH_AVAILABLE` …), 엔진 지시문이 펼치는 키워드(`multi_compile_instancing`, `multi_compile_fog` 같은 단축 지시문, `STEREO_*` 같은 XR 키워드), 그 밖(Shader Graph 생성 코드용, 죽은 분기, 오타)
+  3. 실측: `tools/oracle/unity-project`(Unity 6000.6.8f1 배치 모드)에서 후보 이름마다 `#if defined(X)` 표지와 값을 내보내는 탐침 셰이더를 만들고, `ShaderData.Pass.PreprocessVariant`를 플랫폼(D3D11, Vulkan, Metal, GLES3, WebGPU)·단계별로 돌려 실제로 정의되는 이름과 값을 뽑는다. 설정 define은 Player·Graphics 설정을 바꿔 가며 같은 방식으로 본다. 단축 지시문은 실제로 어떤 키워드로 펼쳐지는지 본다
+  4. 표로 남긴다: `docs/reviews/unity-injected-defines-<날짜>.md`(이름, 분류, 플랫폼별 값, 출처, 지금 코어에 있는지, 판정)
+  5. 고친다: `UNITY_PLATFORM_DEFINES`를 실측값으로 채우고 플랫폼을 늘린다. `LEGACY_NON_KEYWORD_MACROS`에서 define과 키워드를 가른다. 빠진 단계·설정 define을 넣는다. 실측 출력은 fixture로 두고 검사(`check:keywords` 확장 또는 새 검사)가 다시 어긋나지 않게 지킨다
+- 1. 설정 모델(URP Asset 인스펙터 방식) — [x] 조사 완료(2026-12-01) — dc91ae62. 결과: `docs/reviews/urp-settings-keywords-2026-12-01.md`
+  - 결과 요약
+    - 키워드는 세 층이 다 맞아야 켜진다: 빌드에 남는가(ShaderFeatures·prefiltering), 설정이 허락하는가, 장면이 그 상황인가. 장면 조건은 "장면 가정"으로 따로 둔다
+    - 근거 소스는 6000.6.11f1 PackageCache의 URP 17.6.0이다. `PackageLoader/Packages/...universal`은 17.5.0이라 쓰지 않았다
+    - 6.x에는 Native RenderPass 설정이 없다. Deferred면 `_RENDER_PASS_ENABLED`가 항상 켜진다
+    - 기존 프리셋: `lit-reflection-probes`는 틀림(Forward에서 `_REFLECTION_PROBE_ATLAS`), `lit-deferred-decals`는 `_RENDER_PASS_ENABLED` 빠짐, `lit-forwardplus`는 반사 프로브 키워드 빠짐. 고치는 것은 3단계
+  - 설정 → 키워드의 근거는 URP 소스에서 찾는다(위 요약의 버전)
+    - `Editor/ShaderBuildPreprocessor.cs`: 에셋·렌더러 설정 → `ShaderFeatures` 플래그
+    - `Editor/ShaderScriptableStripper.cs`: 플래그 → 빌드에 남는 키워드
+    - `Runtime/`(`ForwardLights`, `MainLightShadowCasterPass`, `AdditionalLightsShadowCasterPass`, `DeferredLights`, `LightCookieManager`, `ScreenSpaceAmbientOcclusionPass`, Decal 패스 …): 런타임에 켜는 조건
+  - 설정 항목마다 켜는 키워드를 근거(파일:줄)와 함께 표로 만든다(`docs/reviews/urp-settings-keywords-<날짜>.md`)
+  - 묶음(인스펙터 순서를 따른다)
+    - Rendering: 렌더링 경로(Forward, Forward+, Deferred, Deferred+), Depth priming(Native RenderPass는 6.x에 설정이 없다)
+    - Lighting: 주광(per-pixel), 추가광(끔·정점·픽셀), 라이트 쿠키, 라이트 레이어, 반사 프로브(블렌딩, 박스 투영, atlas), Probe Volume(L1·L2)
+    - Shadows: 주광·추가광 그림자, 캐스케이드 수, 소프트 그림자 품질
+    - Renderer Features: SSAO, Decal(DBuffer·Screen Space, 노멀 블렌드), Screen Space Shadows
+    - Post-processing: 후처리·최종 블릿·HDR 출력 관련 키워드(지금 "포스트 프로세싱" 섹션의 것)
+  - 엔진 설정: Player(색 공간, Graphics API → 플랫폼과 연결), Graphics(라이트맵 인코딩, 노멀맵 인코딩, 셰이더 정밀도 모델), XR(Single Pass Instanced)
+  - 플랫폼: 0단계의 28개(`UNITY_PLATFORM_IDS`). 고르면 그 define 묶음이 들어간다. 추론한 플랫폼은 화면에 "추론"으로 표시한다(`unityPlatformSource`)
+  - 머티리얼 키워드(`_NORMALMAP`, `_EMISSION` …)는 셰이더마다 다르므로 설정 모델 밖에 두고, 지금처럼 개별로 켠다
+- 2. 화면
+  - 분석기 도구에 "렌더링 환경" 영역: 인스펙터처럼 접는 섹션과 토글·드롭다운. 맨 위에 플랫폼과 품질 프리셋
+  - 품질 프리셋은 설정 값 묶음이다. 기준은 Unity URP 템플릿 에셋(`PackageLoader/Assets/Settings/PC_RPAsset.asset`·`Mobile_RPAsset.asset`, 렌더러는 `PC_Renderer`·`Mobile_Renderer`). 값을 하나 바꾸면 이름이 Custom이 된다
+  - 개별 키워드 탭은 고급으로 남긴다. 설정이 정한 값 위에 덮어쓰며, 덮어쓴 키워드는 표시한다
+  - 현재 셰이더 컨텍스트 목록에는 어느 설정이 그 키워드를 켰는지 보인다
+- 3. 기존 프리셋 점검: 새 모델로 옮기면서 판정한다. 이미 의심스러운 것
+  - Lit+Reflection Probes의 `_REFLECTION_PROBE_ATLAS`: Forward+(cluster) 전용인지
+  - Lit+Forward+에 `_LIGHT_LAYERS`·`_LIGHT_COOKIES`·`_SCREEN_SPACE_OCCLUSION`을 함께 켜는 것이 기본 Forward+로 맞는지
+  - Lit 기본에 `INSTANCING_ON`(머티리얼 체크박스)과 추가광 그림자가 들어가는 것이 기본으로 맞는지
+  - Deferred Decals: 디퍼드에서 DBuffer와 `_DBUFFER_MRT3` 조합, `_GBUFFER_NORMALS_OCT`(Accurate G-buffer normals 옵션)
+- 4. 추가 후보(품질 프리셋이나 설정 조합으로): Deferred, Deferred+(GBuffer + `_CLUSTER_LIGHT_LOOP`), 모바일 품질(Mobile_RPAsset 기준), XR Single Pass Instanced, Unlit·SimpleLit·BakedLit 기본
+- 5. 구현: 설정 정의(설정 → 키워드·define 표를 데이터로), i18n(ko·en, 나머지는 R9), 검사 통과, 도움말(analyzer-keywords) 갱신
+  - [x] 설정 → 키워드 규칙 모듈(2026-12-01) — 436f0c95. 2단계 화면보다 먼저 만들었다(화면이 이 데이터를 쓴다)
+    - `src/scripts/shader-ide/rendering-environment.ts`: 설정(`RenderingEnvironmentSettings`) + 장면 가정(`SceneAssumptions`) + 플랫폼 + 패스 종류 → URP 키워드(`resolveRenderingKeywords`). 데칼 기법은 `resolveDecalTechnique`. 템플릿 값은 `PC_TEMPLATE_SETTINGS`·`MOBILE_TEMPLATE_SETTINGS`, 모델이 다루는 키워드는 `RENDERING_ENVIRONMENT_KEYWORDS`
+    - 플랫폼 조건은 측정한 base define으로 본다(`unityPlatformDefines`, `SHADER_API_MOBILE` 등). Meta Quest(`vulkan-quest`)는 XR 모바일로 본다
+    - 테스트: `tests/analysis-core/rendering-environment.test.ts`(PC·Mobile 템플릿 표, 아틀라스·디퍼드, 데칼 기법, XR 소프트 그림자·APV)
+  - 구현 순서(2026-12-01 사용량 한도로 한 번 멈춘 뒤 2026-12-02에 마침)
+    1. [x] 상태와 저장 — d93914b5. `state.renderingEnvironment`(플랫폼, 설정, 장면 가정, 엔진 설정, 덮어쓰기)는 따로 저장한다(`shader-viewer-v2.renderingEnvironment.v1`). 매크로 저장 스키마는 그대로다. 내보내기·가져오기 파일에는 아직 들어가지 않는다
+    2. [x] 분석에 연결 — d93914b5
+       - 프로필 토큰: 키워드 목록에 `@platform:<id>`, `@setting:<이름>=<값>`, `KEYWORD@<패스 종류>`를 넣는다(`splitProfileKeywords`). 캐시 키와 인덱스·분석 선택이 그대로 따라온다. 기본 환경은 토큰을 보내지 않는다
+       - 패스 종류는 Pass 이름에서 정한다(`splitProfileKeywords` 안의 `unityPassKindOf`: Forward*·GBuffer*·DepthNormals*, 단독 파일은 forward)
+       - `highlightEnabledMacros`는 UI가 읽는 실효 집합(forward 패스)이다. 개별 탭에서 환경 키워드를 바꾸면 덮어쓰기로 기록한다(`overridesFromEnabled`)
+       - 지금까지 플랫폼은 분석기 기본값(d3d11)뿐이었다. 이제 환경의 플랫폼이 분석에 들어간다
+    3. [x] 2단계 화면 — b5717d0f
+       - 매크로 탭에 "렌더링 환경"(프리셋과 개별 매크로 사이). 맨 위 플랫폼(추론한 플랫폼은 "추론" 표시)·품질 프리셋(PC·Mobile, 값을 바꾸면 사용자 지정), 접는 섹션 Rendering·Lighting·Shadows·Renderer Features·Other·Player · Graphics·장면 가정, 맨 아래 이 환경이 켜는 키워드(Forward 패스)와 덮어쓰기(지우기 버튼)
+       - 설정 이름은 Unity 인스펙터 이름(영어) 그대로, 장면 가정과 화면 글은 4개 언어(zh·ja는 R9 검수)
+       - 선택 행은 공용 컴포넌트로 뺐다(`highlight-selector-row.ts`). 키워드 그룹과 환경 설정이 같이 쓴다
+    4. [x] 3·4단계 — e47fab94
+       - 프리셋 = 머티리얼·오브젝트 키워드(`macroNames`) + 렌더링 환경(`environment`: 품질 프리셋 + 다른 값). 프리셋을 고르면 환경도 바뀐다(플랫폼과 엔진 설정은 그대로, 덮어쓰기는 지운다)
+       - 판정대로 고침: `lit-default`는 PC 템플릿(Forward+), `lit-reflection-probes`는 Forward+ + 회전(아틀라스가 실제로 켜지는 경로), `lit-deferred-decals`는 Deferred + Accurate normals + Automatic 데칼(D3D11에서 DBuffer MRT3) + 데칼 레이어(`_RENDER_PASS_ENABLED`가 따라온다), `lit-forwardplus`는 PC 템플릿 + 쿠키 광원(반사 프로브 키워드가 따라온다), `lit-lightmapped`는 Shadowmask Mixed 광원(장면 가정)
+       - 추가: `lit-deferred`, `lit-deferred-plus`, `lit-mobile`(Mobile_RPAsset), `lit-xr-single-pass`(`STEREO_INSTANCING_ON`). Unlit·SimpleLit·BakedLit 기본은 넣지 않았다(조명 키워드가 거의 없어 Lit 프리셋과 차이가 머티리얼 키워드뿐)
+       - 프리셋 판별은 현재 플랫폼 기준이다(`detectHighlightMacroPresetId(values, platform)`)
+       - `check:keywords`: 머티리얼 키워드는 대상 Pass가 선언해야 하고(묵시적 XR 키워드 제외), 환경 키워드까지 합친 집합은 그룹당 하나여야 한다
+       - zh·ja 프리셋 이름·설명은 원래대로 영어 대체(R9)
+    5. [x] i18n(ko·en)·도움말 갱신, 전체 검사 — b397bb63
+       - i18n은 2·3단계 커밋에 이미 들어갔다. 도움말 `analyzer-keywords`(ko·en)에 "렌더링 환경" 절(플랫폼·추론 표시, 품질 프리셋, 섹션, 장면 가정, 패스별 키워드, 덮어쓰기)을 새로 쓰고, 프리셋 표를 16개로 고쳤다(프리셋이 환경을 함께 정한다). `display-settings`의 설정 초기화 설명에 렌더링 환경을 더했다
+       - 검사: check, test:core, check:keywords(presets=16), check:unity-defines, check:oracle, check:core-preprocess, check:host-bridge, check:runtime, check:ide-layout, build 모두 통과
+    6. [x] 6단계: 아래 6 — 16a5bc53
+- 6. 확인: 플랫폼·프리셋·설정을 바꿔 LitForwardPass.hlsl·Lit.shader에서 흐려지는 `#if` 구간이 Unity 실측(0의 oracle)과 맞는지 본다
+  - [x] 완료(2026-12-02) — 16a5bc53. 결과 `docs/reviews/rendering-environment-oracle-2026-12-02.md`
+    - 0단계 oracle은 d3d·gles3에서 키워드 하나씩만 켠 것이라, 환경 사례를 새로 쟀다: 프리셋 12 × 플랫폼 6(d3d11, vulkan-windows, vulkan-android, gles3-android, metal-ios, metal-macos) + 엔진 설정 5 × 2, Lit 4개 Pass, 프로그램 492개(Unity 6000.6.11f1, 실패 0)
+    - 사례는 뷰어와 같은 경로로 만든다(프리셋 → 환경 → 프로필 토큰 → Pass별 키워드, `tools/oracle/environment-cases.mjs`). Unity 쪽은 `EnvironmentOracle.cs`
+    - 결과(6.6.11 소스로 대조): 줄 일치 99.979%, 파일 완전 일치 99.731%. LitForwardPass·LitGBufferPass·LitDepthNormalsPass는 Lit+Probe L2를 뺀 모든 사례에서 Unity와 줄 단위로 같다. `Lit.shader`는 HLSL 블록에 지시문만 있어 비교할 줄이 없다
+    - 고침: 스테이지 접미사 키워드 선언(`*_fragment`, `*_vertex` …)은 그 스테이지에서만 `<KEYWORD>_KEYWORD_DECLARED`를 정의한다(키워드 자체는 모든 스테이지. 처음에 둔 "Vulkan은 예외"는 아래 "R11 남은 일" 1에서 바로잡았다). 0단계 oracle에도 있던 차이인데 `check:oracle`이 프래그먼트만 봐서 숨어 있었다
+    - 코어 문제가 아닌 차이: Probe L2의 `SAMPLE_GI` 여러 줄 호출 뒤 Unity의 `#line`이 2줄 어긋난다. 저장소 소스(6.6.8)와 6.6.11의 `ProbeVolume.hlsl`이 다르다
+    - 검사: `pnpm check:environment-oracle`(저장소 소스 기준 99.88%, 기준값 `thresholds.json` `environmentOracle`). `check-oracle.mjs`에 `--oracle`·`--sources`·`--by-profile`·`--thresholds <key>`를 더했다
+    - 전체 검사 통과: check, test:core(84), check:keywords, check:unity-defines, check:oracle, check:environment-oracle, check:core-preprocess, check:host-bridge, check:runtime, check:ide-layout, build, check:index(결정적, 인덱스 변화 없음), check:file-view
+    - 남은 일
+      - Android(vulkan·gles3)의 Lit+DOTS: Unity는 `SHADER_TARGET >= 45` 분기, 코어는 `DOTS.hlsl`의 `#pragma target 3.5 DOTS_INSTANCING_ON`대로 3.5. DefineProbe로 DOTS 키워드의 타깃을 재서 정한다
+      - vulkan-windows ForwardLit 버텍스에서만 `_SURFACE_TYPE_TRANSPARENT_KEYWORD_DECLARED`가 빠진다(한 줄, 규칙 모름)
+      - 저장소 `Packages/`를 6000.6.11f1 소스로 다시 맞출지(R10과 함께 판단)(→ "R11 남은 일" 4에서 맞췄다)
+- R11 마무리 점검(2026-12-02) — e0781133
+  - [x] 정리
+    - `check-oracle.mjs`의 손으로 적은 `PLATFORM_DEFINES`·`STAGE_DEFINES`를 지웠다. 0단계에서 코어가 실측 데이터로 바뀐 뒤 어댑터가 쓰지 않던 것이다
+    - 프리셋 적용과 설정 초기화가 같은 계산을 따로 하던 것을 `presetSelection`(환경 + 실효 키워드)으로 합쳤다. 초기화는 전에는 기본 플랫폼으로 프리셋 키워드를 풀었다가 환경 키워드를 다시 걸렀다. 이제 머티리얼 키워드에 환경 키워드를 바로 더한다
+    - 파일 안에서만 쓰는 export를 거뒀다(`RENDERING_ENVIRONMENT_STORAGE_KEY`, `RENDERING_PASS_KINDS`, `environmentBaseKeywords`, `unityPassKindOf`)
+  - [x] 확인
+    - 프로필 토큰 형식(`@platform:`, `@setting:`, `KEYWORD@kind`)은 뷰어(`profileKeywordTokens`), 분석기(`splitProfileKeywords`), oracle 사례(`environment-cases.mjs`), 코어 어댑터가 같은 함수를 쓴다
+    - Unity 도구 셋(DefineProbe, DefineProbeExtra, EnvironmentOracle)은 플랫폼 표·그래픽 API 전환·설정 변형을 DefineProbe 하나에서 가져온다. 스테이지 목록은 일부러 다르다(DefineProbe는 geometry·hull·domain까지 잰다)
+  - 남은 일(기능, 정리 밖)
+    - 2단계 화면 설계의 "현재 셰이더 컨텍스트 목록에 어느 설정이 그 키워드를 켰는지 보인다"는 만들지 않았다(→ 아래 "R11 남은 일" 2)
+    - 키워드 JSON 내보내기·가져오기에 렌더링 환경이 들어가지 않는다(→ 아래 "R11 남은 일" 3)
+    - zh·ja의 프리셋 이름·설명과 환경 화면 글 검수는 R9
+- R11 남은 일(2026-12-02, 사용자 요청 "R11의 남은 일과 R10을 수행한다")
+  1. [x] Android DOTS 타깃과 Vulkan의 스테이지 선언 — 477d73bf
+     - 측정 도구 `Assets/Editor/DotsTargetProbe.cs`(합성 셰이더, 플랫폼 8개 × DOTS 켬·끔)
+     - Unity는 Pass의 pragma를 모든 플랫폼에 대해 한 번에 모은다. 어느 플랫폼이든 들어가는 분기의 pragma는 모든 플랫폼에서 유효하다: `#if defined(UNITY_PLATFORM_ANDROID)` 안의 키워드 선언이 d3d11에서도 선언되고, `DOTS.hlsl`의 Android용 `#pragma target 3.5 DOTS_INSTANCING_ON`이 있어도 다른 분기의 4.5가 이겨 Android에서도 4.5다. `SHADER_API_MOBILE`은 이 수집에서 안 보인다(그 안의 선언은 어디서도 선언되지 않는다)
+     - 고침: 전처리기 `otherPlatforms` — 플랫폼 매크로(`SHADER_API_*`, `UNITY_PLATFORM_*`)를 쓰는 조건을 실측 플랫폼(추론 제외)의 플랫폼 매크로로 다시 평가하고, 다른 플랫폼에서 들어가는 분기의 pragma를 `otherPlatform`으로 기록한다. `readPragmaFacts`는 그중 타깃과 키워드 선언만 쓴다
+     - 한계: 현재 플랫폼 자체의 평가는 `SHADER_API_MOBILE`을 숨기지 않는다(URP·Core에 그 안의 pragma는 없다). 추론 플랫폼(Quest 등)의 플랫폼 매크로는 합집합에 넣지 않았다(`UNITY_PLATFORM_META_QUEST` 아래 키워드는 측정이 없다)
+     - Vulkan: 6단계의 "Vulkan은 스테이지 접미사를 무시한다"는 틀렸다. Unity의 Vulkan 버텍스 출력에는 프로그램이 두 벌(프래그먼트 선언이 있는 것과 없는 것) 들어 있다. 코어는 이제 Vulkan도 다른 플랫폼처럼 스테이지별로 정의하고, 코어 어댑터가 Vulkan 버텍스 사례를 버텍스 + 프래그먼트 합으로 대조한다. 6단계 남은 일의 `SurfaceType.hlsl` 21줄이 이것이었다
+     - 결과(6.6.11 소스): 줄 일치 99.982%, 조건부 99.976%, 파일 완전 일치 99.915%(전 99.731%). 남은 차이는 Probe L2의 `#line` 어긋남과 저장소 소스 버전뿐. 저장소 소스 기준 `check:environment-oracle` 99.883%·파일 완전 일치 99.83%
+  2. [x] 키워드를 켠 설정 보이기 — 7ca0a8c9
+     - 2단계 화면 설계의 "현재 셰이더 컨텍스트 목록에 어느 설정이 그 키워드를 켰는지 보인다"
+     - 출처 계산(`bootstrap/rendering-environment-controls.ts` `environmentKeywordSources`): 켜진 스위치 하나씩 끄고, 선택 값은 다른 값으로 바꿔 보아 그 키워드가 꺼지면 출처다. 기본 플랫폼(d3d11)에서 꺼지면 플랫폼도 출처, 개별 매크로 탭의 덮어쓰기로 켠 것은 "개별 매크로 탭에서 켬". 엔진 설정은 키워드가 아니라 define을 바꾸므로 뺐다
+     - 화면: 현재 셰이더 컨텍스트의 켜진 키워드 아래 "켠 설정: …" 한 줄(스위치 행, 선택 행 모두), 렌더링 환경 탭 아래 키워드 요약은 키워드마다 툴팁
+     - 렌더링 환경 탭의 컨트롤 정의(`SECTIONS`, `valuesOf`, `withValue`)를 같은 새 모듈로 옮겼다(키워드 목록과 환경 탭이 함께 쓴다, 순환 import 없음)
+     - 도움말 `analyzer-keywords`(ko·en), i18n 4개 언어(zh·ja는 R9 검수)
+     - 1의 뒤처리: 합집합 규칙으로 `FoveatedRenderingKeywords.hlsl`의 `dynamic_branch _FOVEATED_RENDERING_NON_UNIFORM_RASTER`(visionOS Metal·PS5 분기, metal-visionos가 실측 플랫폼)가 모든 플랫폼에서 선언되어 `check:keywords`가 깨졌다(1 커밋 때 돌리지 않음). 키워드 목록 Engine / Platform에 넣었다
+  3. [x] 키워드 JSON 내보내기·가져오기에 렌더링 환경 — 52b4f003
+     - 내보내기 schemaVersion 3에 `renderingEnvironment`(플랫폼, 설정, 장면 가정, 엔진 설정, 덮어쓰기)를 넣는다
+     - 가져오기: 환경이 있으면 `parseRenderingEnvironment`로 검사해(모르는 값은 기본값) 그 환경과 키워드를 함께 적용한다. 환경이 없는 예전 파일(schema 2)은 지금 환경을 두고, 환경과 다른 키워드는 덮어쓰기가 된다(전과 같다)
+     - 도움말 `analyzer-keywords`(ko·en)의 "JSON 내보내기에는 아직 들어가지 않습니다"를 고쳤다
+  4. [x] 저장소 `Packages/`를 6000.6.11f1로 — eca607f0(패키지), c0864657(oracle·기준값)
+     - `node tools/sync-unity-packages.mjs --editor ".../6000.6.11f1"`(절차 `docs/guides/UNITY_PACKAGE_UPDATE.md`). 패키지 버전은 17.6.0 그대로, 내용이 바뀐 파일 8개와 새 파일 1개(Core `Runtime/Upscaling/AlphaUpscale.compute`)
+     - `UNITY_SOURCE_EDITOR_VERSION`(UNITY_VERSION define)을 6000.6.11f1로. `check:unity-defines`의 "package sources from 6000.6.8f1" 메모가 없어졌다
+     - 0단계 oracle을 6000.6.11f1로 다시 뽑았다(`OracleExport.Run`, 1092개, 실패 0, `pnpm oracle:build`). `check:oracle`: 줄 일치 99.96%, 조건부 100%, 파일 완전 일치 99.668%(전 95.289%). 오른 것은 Unity 출력 쪽이다: 6.6.8 출력과 대조할 때 나던 `EntityLighting.hlsl`·`AmbientProbe.hlsl`·`SphericalHarmonics.hlsl` 차이가 6.6.11 출력에는 없다(이 세 파일은 두 버전 소스가 같다. 6.6.11 출력을 6.6.8 소스와 대조해도 99.668%). `check:environment-oracle`: 99.982%, 99.976%, 99.915%
+     - 기준값을 올렸다(`thresholds.json`: preprocessOracle 99.9 / 99.9 / 99.5, environmentOracle 99.97 / 99.97 / 99.9)
+     - 언어 카탈로그(`gen:unity-language-catalog`)는 내용 변화가 없었다. 골든 테스트 줄 번호도 그대로 통과
+
+### 인수인계 "현재 상태" (계획 문서에서 옮김, 2026-12-02 기준)
+
+- 현재 상태
+  - Phase 0~7 완료. 우선 작업 NC·PA, 점검 A~C 완료. 남은 개발 작업은 위 "남은 작업과 우선순위"(R1~R7)다
+  - 2026-11-26 진행: R1(`0101bbd5`), R2(`98be1fce`), R3(`0e431cbe`), R4(`b6e9cc0a`, `cc17fbf3`, `a688e83b`) 완료. 묶음 검증(`pnpm verify`)은 `check:runtime` 수정 뒤 전 단계 통과
+  - R7 1단계 일부 완료: 한 줄 행·종류 배지 하나·200개씩 점진 렌더·편집기 도구줄 숨기기(`966e614e`), 종류 이름 번역(`2cbf4cd9`, `4d5d1e9c`)
+  - R7 완료(2026-11-27): 상단 Files 탭(`/ide/files/` 링크), Index 칩·키보드·주소 상태·행 간격. 모바일 폭 확인만 남았다
+  - R5 점검 완료(2026-11-27): 확인표와 효과 없는 옵션 숨김. 흐림 합치기·"모든 프로그램" 제거까지 반영
+  - 사용자 요청(2026-11-27) — a92499f8: 상단 탭 "Shader Viewer"를 4개 언어 모두 "Shaders"로(탭, noscript, SEO 제목, 그래프 열기 문구, 도움말 문서). 좌측 파일 트리의 펼침 화살표 클릭 수정(화살표가 버튼 밖이라 클릭 처리가 없었다). 파일 아이콘을 확장자별 모양·색으로(.shader FileBox 보라, .hlsl FileCode 파랑, .compute FileCog 주황, .cginc FileText 초록, 워크스페이스 트리도 같다)
+  - 사용자 요청(2026-11-27) — d7b4cfde: 파일·아웃라인 패널 머리를 하나로 맞췄다. 아웃라인도 제목+부제("이 파일의 심볼")와 오른쪽 접기 버튼, 같은 grid CSS를 쓴다. 두 패널 모두 왼쪽에 있으니 접기 화살표도 같게(펼침 ←, 접힘 →; 전에는 아웃라인만 오른쪽 패널처럼 반대였다). ko 제목 "Outline"을 "아웃라인"으로
+  - 사용자 요청(2026-11-27) — b359c69a: 편집기 툴바의 뒤로·앞으로·내보내기·링크 복사·임베드 복사를 아이콘 버튼으로(이름은 aria-label과 툴팁). 모바일에서 보기 선택이 남은 폭만 써서 한 줄에 들어간다. 파일 페이지 하단 Full source의 "Open IDE root"(`/?file=` 링크)를 "Open in IDE"(그 파일의 정식 주소)로: `/?file=`도 맞는 파일을 열었지만, 루트 페이지 제목이 남고 정식 주소가 아닌 링크였다. 접힌 채 시작하는 패널은 내용이 HTML에 그대로 있어 색인에 문제없다(check:seo-indexability 통과)
+  - 사용자 요청(2026-11-27) — ff52e71c: 사이트 아이콘을 사용자가 고른 C안(코드 괄호 안의 셀 셰이딩 구체, `book/public/favicon.svg`)으로
+  - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
+  - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
+  - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 끝났다(2026-12-02, 1~6단계. TS 7은 `@astrojs/check`가 지원하지 않아 6에 머문다). R10 뒤 구조 개선 후보는 R10 "R10 뒤에 할 만한 구조 개선"(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 2026-12-02 추가 진행
+    - 작업 저장·워크스페이스 W1~W7 완료(R10 "작업 저장·워크스페이스 검토"). 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 전처럼 메모리 상태를 동기로 읽는다
+    - 폴더 이름 `src/scripts/shader-viewer-v2` → `src/scripts/shader-ide`(f48cc200). 저장 키·CSS 클래스·`ViewerV2*` 타입 이름은 그대로다
+    - R10 남은 것 중 쓰지 않는 의존성 검사(2c0318ac)와 pnpm 11.7.0 고정(83d6c2de) 완료
+  - 다음 첫 작업: 이 문서 압축(사용자 요청 2026-12-02, 아직 시작 안 함). 약 1,400줄 중 §9 "남은 작업과 우선순위"(약 520줄)와 §3.11~3.13(약 330줄)이 대부분이다
+    - 남길 것: §0 요약, §2 목표·완료 조건, §3 중 지금 코드가 따르는 설계 결정(레이어, 핵심 결정, Index v5 모델, 프로파일·마스크 규칙, SEO 규칙), §6 검증 전략, §7 리스크, §8 결정, 남은 작업 목록, 인수인계(현재 상태·작업 규칙·코드 위치·색인 행 형식·브라우저 확인 방법)
+    - 옮길 것: 끝난 단계·R 항목의 진행 기록, 날짜별 사용자 요청 기록, 개정 이력, 조사 메모는 `docs/plans/IDE_INTELLISENSE_REBUILD_LOG.md`(이력)로 옮기고 계획 문서에는 한 줄 요약과 커밋 해시만 둔다
+    - 끝난 항목의 상세 설계(§3.11~3.13 중 구현이 끝난 부분)는 코드 위치와 규칙만 남기고 나머지는 이력으로
+    - 옮긴 뒤 다른 문서·코드 주석이 이 문서의 절 번호(§3.10, §3.11.2 P6, §3.11.7 등)를 가리키는 곳을 찾아 맞춘다(`rg "§3\.|§9|§8" docs src tools`)
+  - §8 결정에 따른 작업(2026-12-02 결정, 아직 시작 안 함) — c0d22bb2에 기록
+    - D1 도움말 문서 zh·ja 판 작성(ko·en 10편 기준). 스크린샷은 영어판 한 벌로 통일. R9의 나머지 언어는 문서를 영어로 보인다
+    - D2 명세의 Unity/URP 버전 표기를 최신(6000.6.11f1)으로. 버전 하나만 두는 방침을 명세에 적는다
+    - D3 문서에서 `PackageLoader/` fallback 언급 제거
+    - D4 워크스페이스 `.shader` 기본 프로파일이 "그룹마다 첫 키워드"인지 확인하고 아니면 맞춘다(fixture 포함)
+    - D5 hreflang·sitemap이 파일·심볼 페이지를 영어 하나로, IDE 주요 화면·문서만 언어별로 내는지 확인하고 맞춘다
+    - D6 브랜딩 "Unity Shader Web IDE": `site-config.ts`, 설명, 제목 접미사, 구조화 데이터, OG 카드, 새 OG 이미지
+    - D7 `headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장)
+    - V2 이름 정리와 편집기·모델 `any` 타입은 한 단계로 함께 한다(사용자 요청). `any` 37곳(10개 파일)은 monaco-editor 0.58 타입(`editor.IStandaloneCodeEditor`, `editor.ITextModel`, `Position`, `Uri`)으로 바꾼다. 예외: `routing-help-docs.ts` JSON은 `unknown`으로 좁혀 읽고, `_commandService`(비공개 필드)는 좁은 캐스트에 주석, `(document as any).fonts`는 캐스트 제거
+  - 남은 작은 정리(R9 전에 해도 되고 따로 해도 된다)
+    - 이름에 남은 V2: CSS 클래스 `.shader-viewer-v2-*`(약 1,300곳)와 `src/styles/shader-viewer-v2.css`, `ViewerV2*` 타입, 로그 접두사 `[shader-viewer-v2]`, Monaco owner 문자열. 저장 키(`shader-viewer-v2.virtual-workspace:…`, `shader-viewer-v2:…`)와 IndexedDB 이름(`shader-viewer-v2-preprocess-cache` 포함)은 사용자 데이터라 바꾸지 않는다. CSS 클래스를 일괄로 바꿀 때 `-preprocess-cache`가 같은 모양이라 함께 바뀌지 않게 주의
+    - 편집기·모델 객체 타입(`state.editor`, `byFileId`의 모델)이 아직 `any`다(R10 "Monaco 타입")
+    - W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 검사 fixture로만 확인했다. 브라우저에서는 두 탭을 번갈아 고치는 경우만 확인
+    - `navigator.storage.persist()`: Firefox가 권한 창을 띄워 넣지 않았다. 넣는다면 사용자가 무언가 저장할 때 한 번
+  - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
+  - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
+  - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
+  - 검증은 `pnpm verify` 하나로 돈다(약 3분). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`
