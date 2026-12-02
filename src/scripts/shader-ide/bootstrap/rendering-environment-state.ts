@@ -24,7 +24,7 @@ import {
   type SceneAssumptions,
 } from "../rendering-environment";
 
-const RENDERING_ENVIRONMENT_STORAGE_KEY = "shader-viewer-v2.renderingEnvironment.v1";
+const RENDERING_ENVIRONMENT_STORAGE_KEY = "shader-ide.renderingEnvironment.v1";
 
 /** Quality presets: URP template assets; any other value is "custom". */
 export const RENDERING_QUALITY_PRESETS = {

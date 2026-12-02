@@ -31,9 +31,9 @@ export type RenderFilesPanelOptions = {
 
 const FILE_TYPES = [".shader", ".hlsl", ".cginc", ".compute"];
 const SCOPE_LABELS: Record<string, string> = { URP: "URP", URP_CONFIG: "URP Config", CORE: "Core", BUILTIN: "Built-in" };
-const EXPANDED_KEY = "shader-viewer-v2.files.expanded.v1";
-const FILTERS_KEY = "shader-viewer-v2.files.filters.v1";
-const FILTERS_OPEN_KEY = "shader-viewer-v2.files.filters-open.v1";
+const EXPANDED_KEY = "shader-ide.files.expanded.v1";
+const FILTERS_KEY = "shader-ide.files.filters.v1";
+const FILTERS_OPEN_KEY = "shader-ide.files.filters-open.v1";
 
 const readSession = <T>(key: string, fallback: T): T => {
   try {

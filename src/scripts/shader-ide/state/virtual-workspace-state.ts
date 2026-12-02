@@ -545,7 +545,7 @@ export function getVirtualFilePathFromId(fileId: string): string | null {
 
 /** An empty workspace collection, not connected to any storage (see `loadVirtualWorkspaceState`). */
 export function createInitialVirtualWorkspaceState(versionDir: string): VirtualWorkspaceState {
-  return buildEmptyState(`shader-viewer-v2.virtual-workspace:${String(versionDir || "")}`);
+  return buildEmptyState(`shader-ide.virtual-workspace:${String(versionDir || "")}`);
 }
 
 function hydrateStateFromStoreContents(state: VirtualWorkspaceState, contents: WorkspaceStoreContents): void {

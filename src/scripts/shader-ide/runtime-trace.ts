@@ -1,4 +1,4 @@
-export const RUNTIME_TRACE_STORAGE_KEY = "shader-viewer-v2.debug.runtimeTrace.v1";
+export const RUNTIME_TRACE_STORAGE_KEY = "shader-ide.debug.runtimeTrace.v1";
 export const RUNTIME_TRACE_QUERY_PARAM = "ideTrace";
 export const DEFAULT_RUNTIME_TRACE_ENABLED = false;
 

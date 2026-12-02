@@ -16,7 +16,7 @@ export function createDocumentState(manifest: ViewerManifest): ViewerDocumentSta
     filePayloadCache: new Map(),
     fileLoadPromises: new Map(),
     currentFileId: null,
-    sessionStoragePrefix: `shader-viewer-v2:${manifest.versionDir}:`,
+    sessionStoragePrefix: `shader-ide:${manifest.versionDir}:`,
   };
 }
 

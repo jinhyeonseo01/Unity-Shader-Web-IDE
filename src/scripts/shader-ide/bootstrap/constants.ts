@@ -13,18 +13,18 @@ export const MIN_EDITOR_FONT_SIZE_PX = 8;
 export const CODE_VIEWER_TAB_SIZE = 2;
 export const WORKSPACE_EDITOR_TAB_SIZE = 4;
 
-export const EDITOR_ZOOM_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.v2";
+export const EDITOR_ZOOM_STORAGE_KEY = "shader-ide.editor.zoomPercent.v2";
 // Narrow screens keep their own zoom, so a desktop choice does not follow to a phone.
-export const EDITOR_ZOOM_NARROW_STORAGE_KEY = "shader-viewer-v2.editor.zoomPercent.narrow.v1";
+export const EDITOR_ZOOM_NARROW_STORAGE_KEY = "shader-ide.editor.zoomPercent.narrow.v1";
 // "Dim inactive code" (plan §9 R5, 2026-11-27): one user setting drives both
 // the symbol colors (semantic `.inactive`) and the line fade (range decoration).
-export const INACTIVE_DIM_STORAGE_KEY = "shader-viewer-v2.editor.dimInactive.v1";
+export const INACTIVE_DIM_STORAGE_KEY = "shader-ide.editor.dimInactive.v1";
 // Keys before the merge; read once to carry the choice over, then removed.
 export const LEGACY_INACTIVE_DIM_STORAGE_KEYS = [
-  "shader-viewer-v2.editor.dimInactiveBranchRanges.v1",
-  "shader-viewer-v2.editor.dimInactiveSemantic.v1",
+  "shader-ide.editor.dimInactiveBranchRanges.v1",
+  "shader-ide.editor.dimInactiveSemantic.v1",
 ] as const;
-export const ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX = "shader-viewer-v2.analysisBridgeSettings.v1:";
+export const ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX = "shader-ide.analysisBridgeSettings.v1:";
 export const DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID = "<URP>/Shaders/Lit.shader";
 export const DEFAULT_INACTIVE_DIMMING = true;
 export const DEFAULT_INACTIVE_SEMANTIC_DIMMING = DEFAULT_INACTIVE_DIMMING;

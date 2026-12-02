@@ -351,7 +351,7 @@ const SHOTS = [
       // Learn the storage key, then seed it from a page that does not run the
       // IDE (the IDE could write its own state back while unloading).
       await openIde(page, ideUrl(locale, "workspaces/"));
-      const key = await page.evaluate(`"shader-viewer-v2.virtual-workspace:" + (document.querySelector("[data-viewer-version]")?.dataset.viewerVersion || "")`);
+      const key = await page.evaluate(`"shader-ide.virtual-workspace:" + (document.querySelector("[data-viewer-version]")?.dataset.viewerVersion || "")`);
       if (key.endsWith(":")) throw new Error("viewer version not found");
       await page.goto("/robots.txt");
       await page.evaluate(`(${seedWorkspace.toString()})(${JSON.stringify(key)}, ${JSON.stringify(SAMPLE_WORKSPACE_FILES)})`);

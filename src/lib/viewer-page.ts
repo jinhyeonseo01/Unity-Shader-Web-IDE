@@ -1,10 +1,10 @@
 import { hasIdeFileRoute } from "./ide-file-routes.mjs";
 import { readIndexV5 } from "./index-v5.mjs";
 
-// Namespace of the viewer's browser storage keys (workspaces, sessions,
-// recent history). It was the v2 data folder name; kept so that stored user
-// data stays reachable now that the viewer reads Index v5.
-export const VIEWER_STORAGE_VERSION_DIR = "urp-17.5.0";
+// Namespace of the IDE's browser storage keys (workspaces, sessions, analyzer
+// links). Not a package version: with one Unity version replaced in place,
+// stored work stays across package updates. Tests pass their own namespace.
+export const VIEWER_STORAGE_VERSION_DIR = "main";
 
 export type ViewerPageContext = {
   /** Browser storage namespace (`VIEWER_STORAGE_VERSION_DIR`). */

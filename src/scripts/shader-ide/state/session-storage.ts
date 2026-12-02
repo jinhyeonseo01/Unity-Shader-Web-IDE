@@ -12,7 +12,7 @@ export type WorkbenchSessionSnapshotV1<TPageId extends string = string> = {
   updatedAt: string;
 };
 
-const WORKBENCH_SESSION_STORAGE_KEY_PREFIX = "shader-viewer-v2.workbench-session.v1";
+const WORKBENCH_SESSION_STORAGE_KEY_PREFIX = "shader-ide.workbench-session.v1";
 
 export function safeSessionStorageGet(key: string): string | null {
   try {

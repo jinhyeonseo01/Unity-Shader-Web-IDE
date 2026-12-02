@@ -19,7 +19,7 @@ export type WorkbenchRecentHistorySnapshotV1 = {
   updatedAt: string;
 };
 
-const WORKBENCH_RECENT_HISTORY_STORAGE_KEY_PREFIX = "shader-viewer-v2.workbench-recent-history.v1";
+const WORKBENCH_RECENT_HISTORY_STORAGE_KEY_PREFIX = "shader-ide.workbench-recent-history.v1";
 
 function safeLocalStorageGet(key: string): string | null {
   try {

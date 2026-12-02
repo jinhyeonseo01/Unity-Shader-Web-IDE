@@ -78,7 +78,7 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
         open: (tool) => getViewerText(args.locale, "layout.toolPanel.open", { tool }),
         close: (tool) => getViewerText(args.locale, "layout.toolPanel.close", { tool }),
       },
-      storageKey: "shader-viewer-v2.layout.sideView.v1",
+      storageKey: "shader-ide.layout.sideView.v1",
       defaultId: parseCollapsedDataset(args.root.dataset.initialFilesCollapsed, false) ? null : "files",
     }),
     documentState,

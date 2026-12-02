@@ -32,6 +32,7 @@ import {
   loadVirtualWorkspaceState,
 } from "./state/virtual-workspace-state";
 import { traceRuntime, traceRuntimeError } from "./runtime-trace";
+import { clearLegacyStorage } from "./state/legacy-storage-cleanup";
 import {
   buildQuickStartGroups,
 } from "./bootstrap/quick-start";
@@ -535,6 +536,7 @@ function parseEmbedModeDataset(value: string | undefined): "readonly" | "editabl
 
 async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "mount-start");
+  clearLegacyStorage();
   const versionDir = root.dataset.viewerVersion;
   if (!versionDir) {
     throw new Error("Missing data-viewer-version on the IDE root.");

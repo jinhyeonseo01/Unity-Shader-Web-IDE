@@ -5,7 +5,7 @@
 
 const LIMITS = { side: [180, 900] } as const;
 const LEFT_EDGE: ReadonlySet<string> = new Set<string>();
-const STORAGE_KEY = "shader-viewer-v2.layout.panel-widths.v1";
+const STORAGE_KEY = "shader-ide.layout.panel-widths.v1";
 
 type PanelName = keyof typeof LIMITS;
 

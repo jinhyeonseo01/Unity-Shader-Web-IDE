@@ -7,7 +7,7 @@ import {
   type RenderingEnvironmentSettings,
   type SceneAssumptions,
 } from "./rendering-environment";
-export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-viewer-v2.highlight.externalMacros.v1";
+export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-ide.highlight.externalMacros.v1";
 // 3: keyword lists hold `#pragma` keywords only (platform defines removed),
 // presets select one option per keyword group.
 export const HIGHLIGHT_EXTERNAL_MACRO_SCHEMA_VERSION = 3;
