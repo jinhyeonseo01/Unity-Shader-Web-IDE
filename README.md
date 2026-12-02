@@ -2,7 +2,7 @@
 
 Unity URP/Core 셰이더 소스(HLSL, ShaderLab)를 브라우저에서 읽고 탐색하는 웹 IDE입니다. 정의로 이동, 참조 찾기, 타입 hover, 키워드(variant)별 활성/비활성 블록 표시를 목표로 합니다.
 
-- 셰이더 원본: Unity 6000.6.8f1 내장 패키지, URP·Core·universal-config 17.6.0 (`Packages/`, 출처 기록은 `Packages/UNITY_PACKAGE_SOURCE.json`)
+- 셰이더 원본: Unity 6000.6.11f1 내장 패키지, URP·Core·universal-config 17.6.0 (`Packages/`, 출처 기록은 `Packages/UNITY_PACKAGE_SOURCE.json`)
 - 사이트: Astro 정적 빌드 + Monaco 에디터 + Web Worker 분석기, Cloudflare Pages 배포
 
 ## 기준 문서

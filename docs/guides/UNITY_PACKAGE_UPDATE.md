@@ -13,6 +13,7 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 
 - **원본은 Unity 에디터에 내장된 패키지다.** Unity 6부터 URP와 Core는 에디터 설치본에 같이 들어 있다(`Editor/Data/Resources/PackageManager/BuiltInPackages/`). 패키지 레지스트리나 GitHub에서 따로 받지 않는다.
 - **셰이더 소스만 가져온다.** 가져오는 경로는 `ShaderLibrary/`, `Shaders/`, `package.json`, 라이선스, CHANGELOG이다. C# 런타임·에디터 코드, 테스트, 샘플, `.meta` 파일은 가져오지 않는다.
+- **버전은 하나만 둔다.** 사이트는 최신 Unity 버전 하나의 소스만 보이고 색인한다. 새 버전(LTS)이 나오면 이 절차로 갈아타며, 이전 버전 페이지를 따로 남기지 않는다. 버전마다 거의 같은 페이지가 생기면 Cloudflare Pages 무료 플랜의 파일 수 한도(2만 개)와 검색엔진 중복 콘텐츠 문제가 함께 생긴다(재구축 계획 §8 3, 2026-12-02 결정)
 - **덮어쓰지 않고 교체한다.** 패키지 폴더를 지우고 다시 복사한다. 삭제된 파일이 남지 않게 하기 위해서다.
 - **출처를 기록한다.** 에디터 버전, 패키지 버전, sha1, 파일 수를 `Packages/UNITY_PACKAGE_SOURCE.json`에 남긴다.
 - **생성 데이터는 원본에서만 만든다.** 패키지를 교체한 뒤에는 이전 생성 결과를 입력으로 쓰지 않고 `Packages/`에서 처음부터 다시 생성한다(재구축 계획 D11).
@@ -37,7 +38,7 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 ## 3. 절차
 
 ### 3.1 새 에디터 설치
-1. Unity Hub로 대상 버전을 설치한다(예: `6000.6.8f1`). 모듈은 추가하지 않아도 된다.
+1. Unity Hub로 대상 버전을 설치한다(예: `6000.6.11f1`). 모듈은 추가하지 않아도 된다.
 2. 설치 경로를 확인한다. 현재 PC의 Hub 설치 경로는 `D:\Files\Unity\Unity Editor\`이다(`%APPDATA%\UnityHub\secondaryInstallPath.json`에 적혀 있다).
 3. 내장 패키지 버전을 확인한다.
    ```powershell
