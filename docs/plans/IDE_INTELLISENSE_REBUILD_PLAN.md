@@ -751,7 +751,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 1 | ~~계획 문서 압축~~ | 끝(2026-12-02, 1,431 → 816줄). 끝난 기록·계획 시점 진단·조사 메모를 기록 문서로 옮겼다 — `d6853676`, `f831d4c5`, `15d55f19`, `5a33d048`, `7328af5f`, `2acb358e`. §2.3(완료 조건·성능 예산)과 §3의 설계 규칙은 지금 코드가 따르므로 남겼다. 코드 주석이 가리키는 §3.12.6·§3.13.4도 남겼다 — `1bfd16f9` |
 | 2 | ~~S2·S3·S4·S5~~ | 끝(2026-12-02) | §8 결정의 작은 반영(아래) |
 | 3 | ~~V2 이름 정리와 Monaco 객체 타입~~ | 끝(2026-12-02, 아래) |
-| 4 | S6 브랜딩 | "Unity Shader Web IDE" |
+| 4 | ~~S6 브랜딩~~ | 끝(2026-12-02, 아래) |
 | 5 | S1 도움말 zh·ja | |
 | 6 | R9 지원 언어 10개와 i18n 검수 | 아래 |
 | 7 | S7 동작 확인 도구 | |
@@ -766,7 +766,11 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
   - 고침: `preprocessUnityPass`가 요청 키워드가 없는 그룹의 첫 옵션을 정의한다(`effectiveKeywords`, `PragmaFacts.keywordGroups`). 패키지 색인과 워크스페이스가 같은 경로다. 키워드 패널은 `_`가 없는 그룹에서 "선택 안 함"을 없애고 첫 키워드를 "기본 변형"으로 켜진 상태로 보인다(단일 키워드 `multi_compile`은 끌 수 없다)
   - 검사: `test:core` 87개(새 테스트: 첫 옵션, `_` 우선, `shader_feature` 단일, `dynamic_branch` 제외, 요청 키워드가 그룹 기본을 대체), `check:oracle`·`check:environment-oracle` 수치 그대로(99.96%, 99.982%), `pnpm verify` 7개 통과
 - [x] S5 hreflang·sitemap 확인 — `b2e6780c`. 이미 결정대로다: 파일·심볼 진입 페이지는 언어 대체 링크 없이 자기 주소를 x-default로 낸다(`IdeLayout.astro` `isSingleLocaleEntryRoute`, `SourceIndexLayout.astro`). IDE 주요 화면(code·edit·index·graph·docs)만 `IDE_LOCALE_ORDER`의 언어마다 hreflang을 낸다. `check:seo-indexability`가 페이지와 sitemap 양쪽에서 이를 검사한다(파일 페이지가 다른 언어를 광고하면 실패). 코드 변경 없음
-- S6 브랜딩 "Unity Shader Web IDE": `site-config.ts`, 설명, 제목 접미사, 구조화 데이터, OG 카드, 새 OG 이미지
+- [x] S6 브랜딩 "Unity Shader Web IDE" — 이 커밋
+  - 이름은 `site-config.ts` `SITE_NAME` 한 곳에 둔다. 고유 이름이라 언어마다 같다(옛 책 이름 `SITE_NAME_BY_LOCALE`·`getSiteName`과 "Unity Web Shader IDE" 표기를 모두 이것으로 바꿨다: IDE·목록·파일·폴더·심볼·404 페이지, 빵부스러기, 구조화 데이터, `og:site_name`, 임베드 iframe 제목)
+  - IDE 페이지 제목은 영어로 통일하고 홈은 이름을 앞에(`Unity Shader Web IDE — Unity 6 URP Shader Source & IntelliSense`), 나머지는 뒤에 둔다(`HLSL Symbol Index | Unity Shader Web IDE`). 설명(ko·en·zh·ja)은 지금 기능 기준으로 새로 썼다("schema 4.0", "브리지 설정" 같은 옛 표현 제거). 상단 메뉴 설명의 같은 옛 표현도 고쳤다
+  - 새 OG 카드 `book/public/images/og-card.jpg`(1200×630): 실제 IDE 화면(호버가 열린 편집기)을 카드에 넣는다. `pnpm shots:og`(`tools/capture-og-card.mjs`)로 다시 만든다. Unity 로고는 쓰지 않고, 부 버전을 적지 않아 패키지 갱신으로 낡지 않는다. 옛 `ogImage.jpg/.webp`(1536×1024, 옛 이름) 삭제
+  - 구조화 데이터의 게시자 로고 상수는 `SITE_PUBLISHER_LOGO`로 이름만 바꿨다
 - S7 `tools/_lib/headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장). `pnpm verify`에는 넣지 않는다
 
 V2 이름 정리와 Monaco 객체 타입:

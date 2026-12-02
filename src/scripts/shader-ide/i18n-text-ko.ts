@@ -11,7 +11,7 @@ export const KO_TEXT: Record<ViewerTextKey, string> = {
   "topbar.github.aria": "GitHub 프로필 열기 (외부 페이지)",
 
   "workbench.code.label": "Shaders",
-  "workbench.code.description": "URP/Core 생성 셰이더 소스를 탐색합니다.",
+  "workbench.code.description": "Unity URP·Core·Built-in 셰이더 소스를 읽습니다.",
   "workbench.edit.label": "Workspaces",
   "workbench.edit.description": "가상 셰이더 워크스페이스에서 파일/폴더 편집과 ZIP 작업을 수행합니다.",
   "workbench.files.label": "Files",
@@ -21,7 +21,7 @@ export const KO_TEXT: Record<ViewerTextKey, string> = {
   "workbench.graph.label": "Graph",
   "workbench.graph.description": "URP/Core 레퍼런스 그래프로 include 관계를 탐색합니다.",
   "workbench.docs.label": "Documents",
-  "workbench.docs.description": "마크다운으로 렌더링된 IDE 도움말 문서를 읽습니다.",
+  "workbench.docs.description": "IDE 사용 안내 문서를 읽습니다.",
 
   "layout.featureNav.aria": "기능 페이지",
   "layout.featureNav.menu.title": "다른 페이지로 이동",

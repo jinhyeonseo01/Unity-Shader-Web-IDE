@@ -1,18 +1,10 @@
-import type { Locale } from "./i18n";
+/** The product name. It is a name, so it is the same in every language (plan §8 6). */
+export const SITE_NAME = "Unity Shader Web IDE";
 
-const SITE_NAME_BY_LOCALE: Record<Locale, string> = {
-  ko: "Unity 최신 셰이더 공부",
-  en: "Learning Modern Unity Shaders",
-  zh: "学习现代 Unity 着色器",
-  ja: "最新 Unity シェーダー学習",
-};
-
-export const TECH_BLOG_OG_PROFILE_IMAGE = "/images/clerindev-profile.webp";
-export const SITE_OG_IMAGE = "/images/ogImage.jpg";
+/** Publisher logo in structured data (the author's profile picture). */
+export const SITE_PUBLISHER_LOGO = "/images/clerindev-profile.webp";
+/** Social preview card; regenerate with `pnpm shots:og` (tools/capture-og-card.mjs). */
+export const SITE_OG_IMAGE = "/images/og-card.jpg";
 export const SITE_OG_IMAGE_TYPE = "image/jpeg";
-export const SITE_OG_IMAGE_WIDTH = 1536;
-export const SITE_OG_IMAGE_HEIGHT = 1024;
-
-export function getSiteName(locale: Locale): string {
-  return SITE_NAME_BY_LOCALE[locale] ?? SITE_NAME_BY_LOCALE.ko;
-}
+export const SITE_OG_IMAGE_WIDTH = 1200;
+export const SITE_OG_IMAGE_HEIGHT = 630;

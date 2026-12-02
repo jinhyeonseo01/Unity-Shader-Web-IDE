@@ -3,12 +3,12 @@ import "../styles/site.css";
 import { withLocalePrefix } from "../lib/i18n";
 import { resolveViewerPageContext } from "../lib/viewer-page";
 import {
-  getSiteName,
+  SITE_NAME,
   SITE_OG_IMAGE,
   SITE_OG_IMAGE_HEIGHT,
   SITE_OG_IMAGE_TYPE,
   SITE_OG_IMAGE_WIDTH,
-  TECH_BLOG_OG_PROFILE_IMAGE,
+  SITE_PUBLISHER_LOGO,
 } from "../lib/site-config";
 import {
   IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS,
@@ -66,7 +66,6 @@ interface Props {
 }
 
 type IdeSeoScaffoldText = {
-  appLabel: string;
   internalLinksLabel: string;
   homeLabel: string;
   browserRequirements: string;
@@ -129,7 +128,7 @@ const xDefaultUrl = toAbsoluteSeoUrl(
   "route",
 );
 const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
-const seoLogoUrl = toAbsoluteSeoUrl(TECH_BLOG_OG_PROFILE_IMAGE, Astro.site, Astro.url, "asset");
+const seoLogoUrl = toAbsoluteSeoUrl(SITE_PUBLISHER_LOGO, Astro.site, Astro.url, "asset");
 const htmlLang = getIdeHtmlLang(locale);
 const ogLocale = getIdeOgLocale(locale);
 const ogLocaleAlternates = !indexable || isSingleLocaleEntryRoute
@@ -148,7 +147,6 @@ const noscriptRoutes: Array<{ href: string; label: string }> = [
 ];
 const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
   ko: {
-    appLabel: "Unity Web Shader IDE",
     internalLinksLabel: "IDE 관련 링크",
     homeLabel: "홈",
     browserRequirements: "JavaScript와 최신 브라우저가 필요합니다.",
@@ -173,7 +171,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     ],
   },
   en: {
-    appLabel: "Unity Web Shader IDE",
     internalLinksLabel: "Related IDE links",
     homeLabel: "Home",
     browserRequirements: "Requires JavaScript and a modern browser.",
@@ -198,7 +195,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     ],
   },
   zh: {
-    appLabel: "Unity Web Shader IDE",
     internalLinksLabel: "IDE 相关链接",
     homeLabel: "首页",
     browserRequirements: "需要 JavaScript 与现代浏览器。",
@@ -223,7 +219,6 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
     ],
   },
   ja: {
-    appLabel: "Unity Web Shader IDE",
     internalLinksLabel: "IDE 関連リンク",
     homeLabel: "ホーム",
     browserRequirements: "JavaScript と最新ブラウザが必要です。",
@@ -278,7 +273,7 @@ const ideStructuredData = indexable
             "@context": "https://schema.org",
             "@type": "WebApplication",
             "@id": `${canonicalUrl}#webapp`,
-            name: seoScaffoldText.appLabel,
+            name: SITE_NAME,
             alternateName: seoTitle,
             url: canonicalUrl,
             description: seoDescription,
@@ -295,7 +290,7 @@ const ideStructuredData = indexable
             },
             publisher: {
               "@type": "Organization",
-              name: getSiteName(locale),
+              name: SITE_NAME,
               url: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
               logo: {
                 "@type": "ImageObject",
@@ -326,7 +321,7 @@ const ideStructuredData = indexable
             isPartOf: {
               "@type": "WebApplication",
               "@id": `${ideCodeUrl}#webapp`,
-              name: seoScaffoldText.appLabel,
+              name: SITE_NAME,
               url: ideCodeUrl,
             },
           },
@@ -344,7 +339,7 @@ const ideStructuredData = indexable
           {
             "@type": "ListItem",
             position: 2,
-            name: seoScaffoldText.appLabel,
+            name: SITE_NAME,
             item: ideCodeUrl,
           },
           ...(entryBreadcrumb.length > 0
@@ -382,7 +377,7 @@ const ideStructuredData = indexable
               isPartOf: {
                 "@type": "WebApplication",
                 "@id": `${ideCodeUrl}#webapp`,
-                name: seoScaffoldText.appLabel,
+                name: SITE_NAME,
                 url: ideCodeUrl,
               },
             },
@@ -402,7 +397,7 @@ const ideStructuredData = indexable
               isPartOf: {
                 "@type": "WebApplication",
                 "@id": `${ideCodeUrl}#webapp`,
-                name: seoScaffoldText.appLabel,
+                name: SITE_NAME,
                 url: ideCodeUrl,
               },
             },
@@ -448,7 +443,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
     <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={getSiteName(locale)} />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content={ogLocale} />
     {
       ogLocaleAlternates.map((item) => (
@@ -516,7 +511,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       href="#ide-app-root"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"
     >
-      {seoScaffoldText.appLabel}
+      {SITE_NAME}
     </a>
 
     {/* Keep a crawlable summary scaffold outside the fullscreen JS app shell without duplicating AT reading order. */}

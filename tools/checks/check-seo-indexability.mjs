@@ -800,10 +800,10 @@ function checkHomeSeoCopy(pathname, htmlSource, errors) {
   const headingText = readFirstTagText(htmlSource, "h1");
   const descriptionText = readMetaDescription(htmlSource);
 
-  if (!/Unity Web Shader IDE/i.test(titleText)) {
+  if (!/Unity Shader Web IDE/.test(titleText)) {
     errors.push(`homepage title is not IDE-first enough: ${pathname} -> ${titleText}`);
   }
-  if (!/Unity Web Shader IDE/i.test(headingText)) {
+  if (!/Unity Shader Web IDE/.test(headingText)) {
     errors.push(`homepage h1 is not IDE-first enough: ${pathname} -> ${headingText}`);
   }
   if (!/URP\/Core/i.test(descriptionText) || !/intellisense/i.test(descriptionText)) {

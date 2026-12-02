@@ -3,6 +3,7 @@
 // page as a plain link, grouped by first letter.
 import SourceIndexLayout from "../../layouts/SourceIndexLayout.astro";
 import { toAbsoluteSeoUrl } from "../../lib/seo";
+import { SITE_NAME } from "../../lib/site-config";
 import { IDE_SYMBOL_INDEX_ROUTE_PATH } from "../../lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../lib/symbol-pages.mjs";
 import { formatCount } from "../../lib/source-list-format.mjs";
@@ -41,7 +42,7 @@ const structuredData = [
     isPartOf: {
       "@type": "WebApplication",
       "@id": `${homeUrl}#webapp`,
-      name: "Unity Web Shader IDE",
+      name: SITE_NAME,
       url: homeUrl,
     },
     mainEntity: {

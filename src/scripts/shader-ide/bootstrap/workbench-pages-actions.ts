@@ -15,6 +15,7 @@ import {
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import { traceRuntime } from "../runtime-trace";
 import { tryGetModelFileId } from "./model-registry";
+import { SITE_NAME } from "../../../lib/site-config";
 import { getVirtualFileById, listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import type { RuntimeState } from "./runtime-state";
 import type { WorkbenchPagesSessionController } from "./workbench-pages-session";
@@ -345,7 +346,7 @@ export function createWorkbenchPagesActionsController(
   }
 
   function buildEmbedSnippet(url: string, heightPx: number): string {
-    return `<iframe src="${escapeHtmlAttribute(url)}" title="Unity Web Shader IDE Embed" style="width:100%;height:${heightPx}px;max-height:${EMBED_IFRAME_MAX_HEIGHT_PX}px;border:0;display:block;"></iframe>`;
+    return `<iframe src="${escapeHtmlAttribute(url)}" title="${SITE_NAME} embed" style="width:100%;height:${heightPx}px;max-height:${EMBED_IFRAME_MAX_HEIGHT_PX}px;border:0;display:block;"></iframe>`;
   }
 
   function applyEmbedParams(url: URL, options?: BuildShareUrlOptions): void {

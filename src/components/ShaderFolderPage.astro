@@ -4,6 +4,7 @@
 import SourceIndexLayout from "../layouts/SourceIndexLayout.astro";
 import SourceIcon from "./SourceIcon.astro";
 import { toAbsoluteSeoUrl } from "../lib/seo";
+import { SITE_NAME } from "../lib/site-config";
 import { IDE_FILE_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
 import { countOf, formatCount, packageNameOf, sourceTypeLabel } from "../lib/source-list-format.mjs";
 
@@ -27,7 +28,7 @@ const packageName = packageNameOf(folder.folderId);
 const title = `${folder.folderId}/ — ${packageName} shader sources`;
 const description =
   `${formatCount(folder.fileCount)} Unity shader source files under ${folder.folderId} (${packageName}): `
-  + `${folder.folders.length} folders and ${folder.files.length} files, each opening in the Unity Shader Web IDE.`;
+  + `${folder.folders.length} folders and ${folder.files.length} files, each opening in the ${SITE_NAME}.`;
 const canonicalUrl = toAbsoluteSeoUrl(folder.routePath, Astro.site, Astro.url, "route");
 const items = [
   ...folder.folders.map((f) => ({ name: `${f.folderId}/`, routePath: f.routePath })),

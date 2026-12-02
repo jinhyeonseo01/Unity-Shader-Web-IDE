@@ -1,6 +1,7 @@
 ---
 // Entry page of one package source file: the IDE opens the file (plan §3.10 3).
 import IdeLayout from "../layouts/IdeLayout.astro";
+import { SITE_NAME } from "../lib/site-config";
 import { versionOfFileId } from "../lib/ide-source-index.mjs";
 import { formatCount, packageLabelOf, packageNameOf } from "../lib/source-list-format.mjs";
 
@@ -26,10 +27,10 @@ const languageLabel = file.language === "shaderlab" ? "ShaderLab / HLSL" : "HLSL
 const version = versionOfFileId(file.fileId);
 const segments = file.fileId.split("/");
 const folderName = segments.length > 2 ? segments.at(-2) : "";
-const seoTitle = `${fileName} — ${packageLabelOf(file.fileId)} ${version}${folderName ? ` ${folderName}` : ""} source | Unity Shader Web IDE`;
+const seoTitle = `${fileName} — ${packageLabelOf(file.fileId)} ${version}${folderName ? ` ${folderName}` : ""} source | ${SITE_NAME}`;
 const seoDescription = `${fileName} from ${packageNameOf(file.fileId)} ${version} (${file.displayPath}): `
   + `${formatCount(file.lineCount)} lines of ${languageLabel} shader source with ${formatCount(file.symbolCount)} symbols. `
-  + "Read it in the Unity Shader Web IDE with go-to-definition, references and hover info.";
+  + `Read it in the ${SITE_NAME} with go-to-definition, references and hover info.`;
 ---
 
 <IdeLayout

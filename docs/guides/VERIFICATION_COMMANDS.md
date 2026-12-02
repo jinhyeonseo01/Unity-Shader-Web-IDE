@@ -93,6 +93,8 @@ pnpm verify
 | 배포 | `pnpm deploy:pages` (로컬에서 다시 빌드한 뒤 `wrangler pages deploy dist`. 사람이 직접 실행한다) |
 | 색인을 처음부터 다시 만들기 | `node tools/ensure-index.mjs --force` (또는 `pnpm build:index`) |
 | Unity 패키지 갱신 뒤 | `docs/guides/UNITY_PACKAGE_UPDATE.md` §3.6 |
+| 도움말 스크린샷 다시 찍기 | `pnpm shots:help` (`pnpm preview` 실행 중. `book/public/images/ide-help/`) |
+| 공유 미리보기 카드(og:image) 다시 만들기 | `pnpm shots:og` (`pnpm preview` 실행 중. 실제 IDE 화면으로 `book/public/images/og-card.jpg` 1200×630을 만든다) |
 
 - Node 버전은 `package.json`의 `engines.node`를 따르고, 기본 버전은 `.nvmrc`에 고정되어 있다. 범위를 벗어나면 `dev`·`build`·`preview`·`check`가 시작 전에 멈춘다.
 - Cloudflare 쪽 빌드에서는 색인을 만들지 않는다. 배포하는 `dist/`는 항상 로컬에서 빌드한 것이다.

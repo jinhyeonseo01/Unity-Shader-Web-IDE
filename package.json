@@ -40,7 +40,8 @@
     "check:unity-defines": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-unity-defines.mjs",
     "check:perf-core": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-perf-core.mjs",
     "verify": "node tools/verify.mjs",
-    "shots:help": "node tools/capture-help-screenshots.mjs"
+    "shots:help": "node tools/capture-help-screenshots.mjs",
+    "shots:og": "node tools/capture-og-card.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.3",

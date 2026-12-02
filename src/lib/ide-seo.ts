@@ -1,69 +1,55 @@
 import type { IdeLocale, IdeWorkbenchPage } from "./ide-page-config";
+import { SITE_NAME } from "./site-config";
 
 interface IdeSeoMeta {
   title: string;
   description: string;
 }
 
-const IDE_PAGE_TITLE_SUFFIX: Record<IdeWorkbenchPage, string> = {
-  code: "Shaders & Intellisense",
-  edit: "Workspace Editor",
-  index: "HLSL Symbol Index",
-  graph: "Include Graph Explorer",
-  docs: "IDE Help & Guides",
+// Titles stay English in every locale (search results show the product name
+// and the page's role); the descriptions are per locale.
+const IDE_PAGE_TITLES: Record<IdeWorkbenchPage, string> = {
+  code: `${SITE_NAME} — Unity 6 URP Shader Source & IntelliSense`,
+  edit: `Shader Workspace Editor | ${SITE_NAME}`,
+  index: `HLSL Symbol Index | ${SITE_NAME}`,
+  graph: `Include Graph | ${SITE_NAME}`,
+  docs: `Help & Guides | ${SITE_NAME}`,
 };
 
 const IDE_SEO_DESCRIPTIONS: Record<IdeLocale, Record<IdeWorkbenchPage, string>> = {
   ko: {
-    code: "Unity Shader Web IDE Intellisense: 최신 Unity 6 URP/Core/HLSL 셰이더를 읽고, 정의/참조 이동, 자동완성, 시맨틱 하이라이트, Index/Graph/Documents 흐름까지 한 페이지에서 이어지는 대표 IDE 진입점입니다.",
-    edit:
-      "Unity Shader Web IDE Intellisense의 Workspaces 편집 페이지입니다. 가상 Assets 트리에서 셰이더/HLSL 파일을 만들고 수정하며, ZIP 워크스페이스를 가져오고 내보내고, 브리지 설정까지 함께 점검할 수 있습니다.",
-    index:
-      "Unity Shader Web IDE Intellisense의 HLSL Symbol Index 검색 페이지입니다. 심볼, 타입, 매크로를 필터링하고 정의 위치를 IDE 코드 탭으로 바로 열 수 있습니다.",
-    graph:
-      "Unity Shader Web IDE Intellisense의 Include Graph 탐색 페이지입니다. URP/Core include/reference 관계를 루트 중심으로 추적하고 파일 의존 흐름을 시각적으로 확인할 수 있습니다.",
-    docs:
-      "Unity Shader Web IDE Intellisense의 IDE Help & Guides 페이지입니다. Workspaces 사용법, 상세 설정, 단축키, 트러블슈팅 문서를 빠르게 탐색할 수 있습니다.",
+    code: "Unity 6 URP/Core 셰이더 소스를 브라우저에서 IntelliSense와 함께 읽습니다. 정의·참조 이동, 호버 정보, 키워드 변형을 Unity가 컴파일하는 방식대로 보여줍니다.",
+    edit: "내 .shader·.hlsl 파일을 Unity 6 URP/Core 기준으로 브라우저에서 편집합니다. 같은 IntelliSense와 폴더, ZIP 가져오기·내보내기, 공유 링크를 지원합니다.",
+    index: "Unity 6 URP/Core 셰이더의 HLSL 함수·구조체·매크로·변수를 검색하고 정의 위치로 바로 이동합니다.",
+    graph: "Unity 6 URP/Core 셰이더 파일 사이의 #include 관계를 그래프로 따라갑니다.",
+    docs: `${SITE_NAME} 사용 안내: 화면 구성, 키워드 변형, 분석기, 표시 설정, 워크스페이스, 단축키.`,
   },
   en: {
-    code: "Unity Shader Web IDE Intellisense: the primary IDE entry for studying the latest Unity 6 URP/Core/HLSL shaders with code reading, go-to-definition/references, completion, semantic highlighting, and connected Index/Graph/Documents flows.",
-    edit:
-      "Workspace editor of Unity Shader Web IDE Intellisense for creating and editing virtual Assets tree shader/HLSL files, checking bridge settings, and moving full ZIP workspace snapshots in and out.",
-    index:
-      "HLSL symbol index search page of Unity Shader Web IDE Intellisense for filtering symbols, types, and macros, then jumping straight back to IDE source locations.",
-    graph:
-      "Include graph explorer of Unity Shader Web IDE Intellisense for tracing schema 4.0 include and reference relationships and inspecting root-centric file flow.",
-    docs:
-      "IDE help and guides page of Unity Shader Web IDE Intellisense for workspace setup, detailed settings, shortcuts, and troubleshooting docs.",
+    code: "Read Unity 6 URP/Core shader source in the browser with IntelliSense: go to definition, references, hover info and keyword variants, resolved the way Unity compiles them.",
+    edit: "Edit your own .shader and .hlsl files against Unity 6 URP/Core in the browser, with the same IntelliSense, folders, ZIP import and export, and share links.",
+    index: "Search every HLSL function, struct, macro and variable in the Unity 6 URP/Core shaders and jump to where it is defined.",
+    graph: "Follow the #include relationships between Unity 6 URP/Core shader files as an interactive graph.",
+    docs: `Guides for the ${SITE_NAME}: the layout, keyword variants, the analyzer, display settings, workspaces and shortcuts.`,
   },
   zh: {
-    code: "Unity Shader Web IDE Intellisense：这是学习最新 Unity 6 URP/Core/HLSL 着色器的主 IDE 入口，支持代码阅读、定义/引用跳转、自动补全、语义高亮，以及 Index/Graph/Documents 联动流程。",
-    edit:
-      "Unity Shader Web IDE Intellisense 的 Workspaces 编辑页面，可在虚拟 Assets 树中创建和修改着色器/HLSL 文件，检查桥接设置，并进行 ZIP 工作区导入导出。",
-    index:
-      "Unity Shader Web IDE Intellisense 的 HLSL Symbol Index 搜索页面，可筛选符号、类型与宏，并直接跳回 IDE 源码位置。",
-    graph:
-      "Unity Shader Web IDE Intellisense 的 Include Graph 浏览页面，可追踪 URP/Core 的 include/reference 关系并查看根文件驱动的依赖流。",
-    docs:
-      "Unity Shader Web IDE Intellisense 的 IDE Help & Guides 页面，集中提供 Workspaces、详细设置、快捷键与故障排查文档。",
+    code: "在浏览器中借助 IntelliSense 阅读 Unity 6 URP/Core 着色器源码：跳转到定义、查找引用、悬停信息，并按 Unity 的编译方式解析关键字变体。",
+    edit: "在浏览器中基于 Unity 6 URP/Core 编辑你自己的 .shader 与 .hlsl 文件，提供同样的 IntelliSense、文件夹、ZIP 导入导出与分享链接。",
+    index: "搜索 Unity 6 URP/Core 着色器中的 HLSL 函数、结构体、宏与变量，并直接跳转到定义位置。",
+    graph: "以交互式图谱追踪 Unity 6 URP/Core 着色器文件之间的 #include 关系。",
+    docs: `${SITE_NAME} 使用指南：界面布局、关键字变体、分析器、显示设置、工作区与快捷键。`,
   },
   ja: {
-    code: "Unity Shader Web IDE Intellisense: 最新 Unity 6 の URP/Core/HLSL シェーダー学習向けの代表 IDE 入口であり、コード読解・定義/参照ジャンプ・補完・セマンティックハイライトと Index/Graph/Documents 導線を提供します。",
-    edit:
-      "Unity Shader Web IDE Intellisense の Workspaces 編集ページです。仮想 Assets ツリーでシェーダー/HLSL ファイルを作成・編集し、ブリッジ設定の確認や ZIP ワークスペースの入出力を行えます。",
-    index:
-      "Unity Shader Web IDE Intellisense の HLSL Symbol Index 検索ページです。シンボル、型、マクロを絞り込み、IDE のソース位置へ直接移動できます。",
-    graph:
-      "Unity Shader Web IDE Intellisense の Include Graph ページです。URP/Core の include/reference 関係を追跡し、ルート中心の依存フローを確認できます。",
-    docs:
-      "Unity Shader Web IDE Intellisense の IDE Help & Guides ページです。Workspaces 手順、詳細設定、ショートカット、トラブルシュートを確認できます。",
+    code: "Unity 6 URP/Core のシェーダーソースを IntelliSense 付きでブラウザで読めます。定義・参照へのジャンプ、ホバー情報、キーワードバリアントを Unity のコンパイルどおりに表示します。",
+    edit: "自分の .shader・.hlsl ファイルを Unity 6 URP/Core に対してブラウザで編集できます。同じ IntelliSense、フォルダー、ZIP の入出力、共有リンクに対応します。",
+    index: "Unity 6 URP/Core シェーダーの HLSL 関数・構造体・マクロ・変数を検索し、定義位置へ直接ジャンプします。",
+    graph: "Unity 6 URP/Core シェーダーファイル間の #include 関係をインタラクティブなグラフでたどります。",
+    docs: `${SITE_NAME} の使い方：画面構成、キーワードバリアント、アナライザー、表示設定、ワークスペース、ショートカット。`,
   },
 };
 
 export function getIdeSeo(locale: IdeLocale, workbenchPage: IdeWorkbenchPage): IdeSeoMeta {
-  const titleSuffix = IDE_PAGE_TITLE_SUFFIX[workbenchPage];
   return {
-    title: `Unity Shader Web IDE | ${titleSuffix}`,
+    title: IDE_PAGE_TITLES[workbenchPage],
     description: IDE_SEO_DESCRIPTIONS[locale][workbenchPage],
   };
 }

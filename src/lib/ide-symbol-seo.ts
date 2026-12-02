@@ -1,5 +1,6 @@
 // Page model and text for the `/symbol/<name>/` entry pages (plan §3.10).
 // Data comes from `buildSymbolPages()` (src/lib/symbol-pages.mjs).
+import { SITE_NAME } from "./site-config";
 
 export type IdeSymbolDefinition = {
   kind: string;
@@ -41,7 +42,7 @@ function packageLabel(symbol: IdeSymbolSeo): string {
 
 /** `GetMainLight — URP 17.6 HLSL function | Unity Shader Web IDE` */
 export function getSymbolSeoTitle(symbol: IdeSymbolSeo): string {
-  return `${symbol.name} — ${packageLabel(symbol)} HLSL ${symbol.kinds.join("/")} | Unity Shader Web IDE`;
+  return `${symbol.name} — ${packageLabel(symbol)} HLSL ${symbol.kinds.join("/")} | ${SITE_NAME}`;
 }
 
 /** Representative signature, definition file, overload and use counts. */
@@ -53,5 +54,5 @@ export function getSymbolSeoDescription(symbol: IdeSymbolSeo): string {
     : "";
   return `${symbol.description ? `${symbol.description} ` : ""}${symbol.name} in Unity ${packageLabel(symbol)} shader source: ${first.detail}, defined in `
     + `${fileNameOf(first.fileId)}:${first.line}.${overloads} Used ${symbol.useCount} times in `
-    + `${symbol.usedInFiles} files. Open it in the Unity Shader Web IDE.`;
+    + `${symbol.usedInFiles} files. Open it in the ${SITE_NAME}.`;
 }

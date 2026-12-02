@@ -4,6 +4,7 @@
 import SourceIndexLayout from "../../../layouts/SourceIndexLayout.astro";
 import SourceIcon from "../../../components/SourceIcon.astro";
 import { toAbsoluteSeoUrl } from "../../../lib/seo";
+import { SITE_NAME } from "../../../lib/site-config";
 import { IDE_FILE_INDEX_ROUTE_PATH } from "../../../lib/ide-file-routes.mjs";
 import { getPackageFolders, getShaderSourceIndex } from "../../../lib/ide-source-index.mjs";
 import { formatCount, packageNameOf, sourceTypeLabel } from "../../../lib/source-list-format.mjs";
@@ -33,7 +34,7 @@ const structuredData = [
     isPartOf: {
       "@type": "WebApplication",
       "@id": `${homeUrl}#webapp`,
-      name: "Unity Web Shader IDE",
+      name: SITE_NAME,
       url: homeUrl,
     },
     mainEntity: {

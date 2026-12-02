@@ -8,7 +8,7 @@ import {
   SITE_OG_IMAGE_HEIGHT,
   SITE_OG_IMAGE_TYPE,
   SITE_OG_IMAGE_WIDTH,
-  getSiteName,
+  SITE_NAME,
 } from "../lib/site-config";
 import { toAbsoluteSeoUrl } from "../lib/seo";
 import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
@@ -32,7 +32,7 @@ interface Props {
 const { title, description, canonicalPath, breadcrumb, structuredData, dataAttribute, current } = Astro.props;
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");
 const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
-const crumbs: Crumb[] = [{ name: "Unity Web Shader IDE", href: "/" }, ...breadcrumb];
+const crumbs: Crumb[] = [{ name: SITE_NAME, href: "/" }, ...breadcrumb];
 const breadcrumbList = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -68,7 +68,7 @@ const mainAttributes = { [dataAttribute]: "" };
     <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={getSiteName("ko")} />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -90,7 +90,7 @@ const mainAttributes = { [dataAttribute]: "" };
     <header class="sx-topbar">
       <a class="sx-brand" href="/">
         <span class="sx-brand__mark" aria-hidden="true">{"{ }"}</span>
-        <span>Unity Web Shader IDE</span>
+        <span>{SITE_NAME}</span>
       </a>
       <nav class="sx-topnav" aria-label="Source indexes">
         <a href={IDE_FILE_INDEX_ROUTE_PATH} aria-current={current === "files" ? "page" : undefined}>Files</a>
