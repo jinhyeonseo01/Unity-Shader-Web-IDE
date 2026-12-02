@@ -444,15 +444,6 @@ export function renderViewerLayoutMarkup(
             <button
               type="button"
               class="shader-ide-highlight-settings-subtab"
-              data-ide-highlight-settings-macro-tab-environment
-              role="tab"
-              aria-selected="false"
-            >
-              ${text("layout.highlightSettings.macros.tabs.environment")}
-            </button>
-            <button
-              type="button"
-              class="shader-ide-highlight-settings-subtab"
               data-ide-highlight-settings-macro-tab-individual
               role="tab"
               aria-selected="false"
@@ -491,16 +482,14 @@ export function renderViewerLayoutMarkup(
                 />
               </div>
             </div>
-          </div>
-          <div class="shader-ide-highlight-settings-subpanel" data-ide-highlight-settings-macro-panel-environment hidden>
             <div class="shader-ide-highlight-settings-reserved">
+              <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.environment.title")}</p>
               <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.environment.description")}</p>
             </div>
             <div class="shader-ide-rendering-environment" data-ide-rendering-environment></div>
           </div>
           <div class="shader-ide-highlight-settings-subpanel" data-ide-highlight-settings-macro-panel-individual hidden>
             <div class="shader-ide-highlight-settings-reserved">
-              <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.macros.title")}</p>
               <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.macros.individual.description")}</p>
             </div>
             <div class="shader-ide-files-search shader-ide-highlight-settings-macro-search">

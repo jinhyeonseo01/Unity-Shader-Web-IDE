@@ -94,8 +94,6 @@ export function queryViewerLayout(root: HTMLElement): ViewerLayout {
     highlightSettingsMacroTabIndividualEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-macro-tab-individual]")!,
     highlightSettingsMacroPanelPresetsEl: root.querySelector<HTMLElement>("[data-ide-highlight-settings-macro-panel-presets]")!,
     highlightSettingsMacroPanelIndividualEl: root.querySelector<HTMLElement>("[data-ide-highlight-settings-macro-panel-individual]")!,
-    highlightSettingsMacroTabEnvironmentEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-macro-tab-environment]")!,
-    highlightSettingsMacroPanelEnvironmentEl: root.querySelector<HTMLElement>("[data-ide-highlight-settings-macro-panel-environment]")!,
     highlightSettingsEnvironmentEl: root.querySelector<HTMLElement>("[data-ide-rendering-environment]")!,
     highlightSettingsBridgeResetEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-bridge-reset]")!,
     editorEl: root.querySelector<HTMLElement>("[data-ide-editor]")!,

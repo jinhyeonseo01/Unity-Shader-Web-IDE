@@ -50,7 +50,6 @@ function syncHighlightSettingsMacroTabs(state: RuntimeState): void {
   const active = state.highlightSettingsMacroActiveTab;
   const tabs: Array<[HighlightSettingsMacroTabId, HTMLElement, HTMLElement]> = [
     ["presets", state.layout.highlightSettingsMacroTabPresetsEl, state.layout.highlightSettingsMacroPanelPresetsEl],
-    ["environment", state.layout.highlightSettingsMacroTabEnvironmentEl, state.layout.highlightSettingsMacroPanelEnvironmentEl],
     ["individual", state.layout.highlightSettingsMacroTabIndividualEl, state.layout.highlightSettingsMacroPanelIndividualEl],
   ];
   for (const [id, tabEl, panelEl] of tabs) {
@@ -201,11 +200,6 @@ export function createHighlightPreprocessUi(
     state.layout.highlightSettingsMacroTabPresetsEl.addEventListener("click", (event) => {
       event.stopPropagation();
       callbacks.onSwitchHighlightSettingsMacroTab("presets");
-    });
-
-    state.layout.highlightSettingsMacroTabEnvironmentEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      callbacks.onSwitchHighlightSettingsMacroTab("environment");
     });
 
     state.layout.highlightSettingsMacroTabIndividualEl.addEventListener("click", (event) => {

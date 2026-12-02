@@ -761,8 +761,8 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
 
 7a 분석기 설정 UI 정리(사용자 요청 2026-12-02):
-- [x] 상세 설정 버튼과 팝오버 제거 — 이 커밋. 버튼은 분석기·표시 설정을 팝오버로 한 번 더 여는 길이었다(같은 패널이 왼쪽 레일의 도구로도 열린다). 버튼을 지우면 팝오버를 열 길이 없어 함께 지웠다: 팝오버 머리·닫기·탭, 열림 상태(`highlightSettingsPopoverOpen`, `highlightSettingsActiveTab`), 위치 계산, 여닫기 호출 20여 곳, CSS 규칙 25개, 문구 키 11개(10개 언어). 패널은 도구가 닫혀 있을 때 숨은 보관 영역(`data-ide-tool-parking`)에 있다. 문서 이미지 확대 창의 닫기 버튼이 상세 설정 닫기 문구를 빌려 쓰던 것을 `docs.lightbox.close`로 바꿨다. 확인: `tsc`(`--noUnusedLocals` 포함), `check:runtime`, `build`, 브라우저(헤더에 버튼 없음, 분석기·표시 설정 도구가 열림, 콘솔 오류 없음)
-- [ ] "직접 매크로 연결" → "매크로 연결", 프리셋과 렌더링 환경 탭 합치기
+- [x] 상세 설정 버튼과 팝오버 제거 — `a577b86a`. 버튼은 분석기·표시 설정을 팝오버로 한 번 더 여는 길이었다(같은 패널이 왼쪽 레일의 도구로도 열린다). 버튼을 지우면 팝오버를 열 길이 없어 함께 지웠다: 팝오버 머리·닫기·탭, 열림 상태(`highlightSettingsPopoverOpen`, `highlightSettingsActiveTab`), 위치 계산, 여닫기 호출 20여 곳, CSS 규칙 25개, 문구 키 11개(10개 언어). 패널은 도구가 닫혀 있을 때 숨은 보관 영역(`data-ide-tool-parking`)에 있다. 문서 이미지 확대 창의 닫기 버튼이 상세 설정 닫기 문구를 빌려 쓰던 것을 `docs.lightbox.close`로 바꿨다. 확인: `tsc`(`--noUnusedLocals` 포함), `check:runtime`, `build`, 브라우저(헤더에 버튼 없음, 분석기·표시 설정 도구가 열림, 콘솔 오류 없음)
+- [x] "직접 매크로 연결" → "매크로 연결", 프리셋과 렌더링 환경 탭 합치기 — 이 커밋. 탭은 "프리셋 · 렌더링 환경"과 "개별 매크로" 둘이다(`HighlightSettingsMacroTabId = "presets" | "individual"`). 합친 패널은 프리셋 선택·JSON 내보내기/가져오기 다음에 "렌더링 환경" 소제목과 설정을 잇는다. 문구 키 `macros.tabs.environment`는 패널 소제목 `environment.title`로 옮겼고, 개별 매크로 패널 안에서 그룹 제목을 되풀이하던 줄은 뺐다. zh-cn의 "单个宏/单独宏" 표기를 "单独宏"으로 맞췄다. 확인: `tsc`, `check:i18n`, `check:runtime`, `build`, 브라우저(탭 둘 전환, 합친 패널 안에 환경 설정 9개 항목)
 
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
 - [x] S1 도움말 문서 zh·ja 판 — `5c11703c`
