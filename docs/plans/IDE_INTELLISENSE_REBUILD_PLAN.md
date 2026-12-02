@@ -1130,14 +1130,21 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
      - a. [x] 쓰지 않는 의존성 제거 — 6929f452: `mermaid`·`gray-matter`(어디서도 가져오지 않는다. mermaid는 ```mermaid 블록을 `div.mermaid`로 바꾸기만 하고 그리는 코드가 없었다), `remark-math`·`rehype-katex`·`katex`(도움말 문서에 수식이 없는데 KaTeX CSS·폰트가 사이트 전체에 들어갔다), `astro-expressive-code`(+ `ec.config.mjs`, 코드 블록이 없다), `@astrojs/mdx`(`.mdx` 파일이 없다). 이것들에만 걸린 CSS(`.mermaid`, `.katex-display`, `.expressive-code`)와 rehype-markdown-presentation의 mermaid 처리도 뺐다
        - 결과: 도움말 JSON은 바이트까지 같다. 사이트 CSS 232KB→200KB, 배포 파일 4791→4730개
        - 확인: `pnpm verify`(7개), `check` 0 errors·0 warnings, `check:cf-pages-limits` PASS
-     - b. [x] Markdown 처리기를 unified에서 Sätteri로 — 이 커밋
+     - b. [x] Markdown 처리기를 unified에서 Sätteri로 — 59deaf9c
        - 판단: a 뒤에 unified 쪽에서 결과에 쓰이던 것은 표를 `div.md-table-wrap`으로 감싸는 일뿐이었다. remark-docs-content는 `/book/` 아래 파일에만 작동하는데 그런 Markdown이 없다(죽은 코드). 지시문·GitHub 알림 상자(`> [!NOTE]`)·외부 링크는 도움말 문서에 하나도 없다. Sätteri는 Astro 7의 기본 처리기이고(astro가 이미 의존한다, Linux 바이너리 포함), unified는 이제 따로 설치하는 선택 사항이다. 그래서 Sätteri로 옮기고 3단계의 플러그인 올리기(remark-directive 4 등)는 할 일이 없어졌다
        - 바꾼 것: `@astrojs/markdown-satteri` 0.4.10을 넣고 `markdown.processor: satteri({ hastPlugins: [markdownTableWrap] })`. 표 감싸기는 `src/plugins/markdown-table-wrap.mjs`(hast 플러그인, `ctx.wrapNode`)로 옮겼다. 뺀 것: `@astrojs/markdown-remark`, remark-directive, remark-directive-rehype, remark-github-admonitions-to-directives, rehype-external-links, remark-docs-content.mjs, rehype-markdown-presentation.mjs, 알림 상자 CSS(`.md-admonition*`)
        - 같은 이유로 뺀 것: `@tailwindcss/typography`와 `.doc-prose` CSS 전부(마크업 어디에도 `doc-prose`가 없다. typography는 이 클래스에만 쓰였다)
        - 결과 비교: 도움말 JSON(4개 언어)이 unified 결과와 다른 것은 각 문서 HTML 끝의 줄바꿈 하나뿐이다(heading id, 표, 이미지, 문장부호가 같다). 사이트 CSS 200KB→177KB
        - 확인: `check` 0 errors·0 warnings, 브라우저(도움말 단축키 문서: 표 4개가 모두 `.md-table-wrap` 안, overflow-x auto, 시작하기 문서: 이미지 2개 로드, heading id 정상), `pnpm verify`(7개), `check:cf-pages-limits` PASS
        - 남은 정리: `src/lib/doc-routes-core.mjs`의 `rewriteMarkdownHref`는 이제 쓰는 곳이 없다(예전 `book` 문서 경로 라이브러리. SEO 정책이 같은 파일의 다른 함수를 쓰므로 R10 밖에서 정리)
-  - 남은 것: 5 Monaco, 6 TypeScript 7 판단.
+  5. [x] Monaco 0.52.2(jsDelivr AMD)→0.58.0(npm ESM, Vite 번들) — 이 커밋
+     - 이유: Monaco 0.53부터 AMD 빌드는 deprecated·지원 없음이고 워커 진입 파일(`base/worker/workerMain.js`)이 없어졌다. 그래서 CDN 상수만 올리는 방식은 쓸 수 없다
+     - `src/scripts/shared/monaco/monaco-loader.ts`(monaco-cdn.ts 대체): `import("monaco-editor")`를 필요할 때 불러오고, 워커는 `monaco-editor/editor/editor.worker?worker` 하나. jsDelivr 요청이 없어졌다
+     - 진입점: 0.56의 `features/register.all`은 문서 시맨틱 토큰(`documentSemanticTokens`)이 빠져 있어 분석기 색과 비활성 코드 흐리게 처리가 사라졌다(브라우저에서 발견). AMD `editor.main`과 같은 묶음인 공식 전체 진입점 `monaco-editor`를 쓴다. TS·CSS·HTML·JSON 언어 서비스 워커 파일도 배포물에 들어가지만(파일 4730→4826개, 가장 큰 ts.worker 7MB) 그 언어 모델을 만들 때만 받으므로 이 사이트에서는 내려받지 않는다
+     - Cloudflare Pages 무료 플랜: 배포는 로컬 빌드 후 `wrangler pages deploy dist`(직접 업로드)라 Cloudflare는 빌드하지 않는다. 한도는 파일 2만 개·파일당 25MiB이고 `check:cf-pages-limits --plan free` 통과
+     - 하이라이트 비교: 0.52 빌드와 0.58 빌드에서 Lit.shader·Lighting.hlsl의 보이는 줄마다 토큰 글자·색·기울임·굵기·투명도를 재어 비교했다. 84개 줄이 모두 같다(시맨틱 토큰 색, 비활성 `#if` 흐리게 처리 포함). 호버(LightingLambert)·찾기 창·codicon 폰트도 확인
+     - 확인: `tsc`, `pnpm verify`(7개), `check:cf-pages-limits` PASS
+  - 남은 것: 6 TypeScript 판단.
 
 #### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
 - 결정(사용자, 2026-12-01)
@@ -1329,7 +1336,7 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
   - 사용자 요청(2026-11-27) — 4536915a: 매크로 연결의 "현재 셰이더 컨텍스트"가 Pass가 선언한 키워드 전부를 보인다(아래 목록에도 있으면 어느 목록인지 적는다). 패키지가 선언하는데 목록에 없던 키워드 95개를 "포스트 프로세싱"(37)과 "2D / Nature / 유틸리티"(58) 섹션으로. 키워드가 아닌 Unity 설정·기기 define 15개(UNITY_COLORSPACE_GAMMA, UNITY_NO_DXT5nm, 라이트맵 인코딩, 셰이더 정밀도, wave·16비트 등, URP/Core 소스가 검사하는 것만)를 "Unity 설정 / 기기" 섹션으로: 분석 코어 `UNITY_SETTING_DEFINES`, 켜면 선언 없이도 1로 정의된다. check:keywords는 이 define들을 선언 검사에서 뺀다
   - R6 1단계 완료(2026-11-27): 분석기 오른쪽 패널(기본 접힘, 아이콘)
   - R8 완료(2026-12-01): Documents 탭 재디자인, ko·en 문서 10개 재작성, 스크린샷 도구(`pnpm shots:help`)
-  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 1·2(Astro 7)·3(쓰지 않는 의존성 제거, Sätteri)·4단계를 했고 다음은 5단계 Monaco다(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
+  - 다음: R9(언어 10개·i18n 검수). R6 2단계는 끝났다(276e382f). R11은 남은 일까지 모두 마쳤다(2026-12-02, 저장소 `Packages/`도 6000.6.11f1). R10은 1~5단계를 했고(5: Monaco ESM 0.58) 남은 것은 6단계 TypeScript 판단이다(R10 "진행"·"남은 것"). 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9 검수 대상)
   - 시작하기 화면 개편(요청, 2026-11-26) — `ba2e6ced`: 자주 보는 파일을 주제 11개(표면 셰이더, 조명·BRDF, 그림자, 좌표 변환, 수학·색, 깊이·화면 텍스처, 후처리, 디퍼드, 파티클·지형·2D, 컴퓨트, 레거시)로 골라 카드로 보인다. 목록은 `bootstrap/quick-start.ts`의 `TOPICS`이고, 없는 경로는 빠진다
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). R4 모바일 폭은 2026-12-01에 확인·수정했다(R4 진행 항목)
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다

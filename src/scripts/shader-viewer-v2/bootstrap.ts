@@ -1,4 +1,4 @@
-import { loadMonacoFromCdn } from "../shared/monaco/monaco-cdn";
+import { loadMonaco } from "../shared/monaco/monaco-loader";
 import { indexFileEntries, indexIncludeGraph, onIndexProblem, retryIndexLoad, setProfileProvider, setWorkspaceSourceProvider } from "./bootstrap/index-v5-bridge";
 import { mountActivityView, setActivityNotice } from "./viewer/activity";
 import { profileKeywordTokens } from "./bootstrap/rendering-environment-state";
@@ -561,7 +561,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     initialZoomPercent: settings.initialZoomPercent,
   });
 
-  const [monaco, manifest] = await Promise.all([loadMonacoFromCdn(), loadManifest(versionDir)]);
+  const [monaco, manifest] = await Promise.all([loadMonaco(), loadManifest(versionDir)]);
   const catalog = await loadUnityLanguageCatalog(manifest);
   const quickStartGroups = buildQuickStartGroups(manifest.files);
   traceRuntime("bootstrap", "assets-loaded", {
