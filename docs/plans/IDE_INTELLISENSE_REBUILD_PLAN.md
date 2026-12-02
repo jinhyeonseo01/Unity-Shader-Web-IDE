@@ -755,6 +755,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 5 | ~~S1 도움말 zh·ja~~ | 끝(2026-12-02, 아래) |
 | 6 | ~~정리: 구조·정크 코드·검사·정크 파일·문서 싱크~~ | 끝(2026-12-02, 아래 "정리 단계") |
 | 7 | R9 지원 언어 10개와 i18n 검수 | 아래 |
+| 7a | 분석기 설정 UI 정리 | 사용자 요청(2026-12-02, 스크린샷): ① 우측 상단 "상세 설정" 버튼(`layout.highlightSettings.button`) 제거 ② "직접 매크로 연결"(`layout.highlightSettings.macros.title`) → "매크로 연결" ③ 탭 "프리셋"(머티리얼·셰이더 설정)과 "렌더링 환경"은 같은 위계라 한 탭으로 합치고 이름도 함께 보이게 ④ "개별 매크로"(사용자 지정)는 지금처럼 따로. 10개 언어 문구 함께. 위치: 버튼 `ui/layout-markup.ts` 200~212줄(`data-ide-highlight-settings-button`, 버튼을 누르는 코드와 `button.*` 키도 함께 지운다), 탭 491~520줄(`data-ide-highlight-settings-macro-tab-presets/-environment/-individual`), 패널 521~550줄(`…-macro-panel-presets`·`-environment`를 한 패널로). 탭 전환 코드는 이 data 속성으로 찾는다. R9 번역보다 먼저 해도 된다(작은 작업) |
 | 8 | 심볼 설명 목록 | 사용자 요청(2026-12-02, 사용량이 부족해 R9 다음으로 미룸): 외부 자료(Unity 매뉴얼·스크립팅 레퍼런스, URP 문서, HLSL 문서)에서 주요 심볼 **목록만** 모은다(이름과 근거 주소). 설명 본문은 나중 작업이다. 그때 문장은 옮기지 않고 새로 써서 `src/data/symbol-descriptions.json`(지금 비어 있음)에 1~3문장씩 넣는다(심볼 페이지에 들어감, `symbol-pages.mjs`) |
 | 9 | S7 동작 확인 도구 | |
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
