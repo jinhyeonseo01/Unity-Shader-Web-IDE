@@ -830,6 +830,7 @@
 
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.56rem;
   }
 
@@ -882,8 +883,9 @@
     font-family: var(--ide-ui-font);
     font-size: 0.68rem;
     font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
     cursor: pointer;
-    white-space: nowrap;
   }
 
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-subtab:hover,
