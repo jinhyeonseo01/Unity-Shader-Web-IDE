@@ -1,5 +1,5 @@
 import type { ViewerSymbolKind } from "../types";
-import { createLucideIcon } from "./layout-icons";
+import { createLucideIcon } from "../../shared/ui/lucide-icon";
 import { ArrowUpRight } from "lucide";
 
 export type ViewerIndexSymbolEntry = {

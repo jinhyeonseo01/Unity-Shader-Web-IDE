@@ -16,7 +16,7 @@ import {
   toWorkspaceFolderSelectionKey,
   type VirtualWorkspaceEntryKey,
 } from "../state/workspace-selection-state";
-import { createLucideIcon } from "./layout-icons";
+import { createLucideIcon } from "../../shared/ui/lucide-icon";
 
 export type VirtualWorkspaceContextTarget =
   | { kind: "empty"; folderPath: string }

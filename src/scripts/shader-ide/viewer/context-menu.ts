@@ -1,5 +1,7 @@
 import { getViewerText, type ViewerLocale } from "../i18n";
-import { showContextMenu } from "../../shared/ui/context-menu";
+import { Download, FolderInput, Link, SquareX, X } from "lucide";
+import type { ContextMenuAction } from "../../shared/ui/context-menu";
+import type { IconNode } from "../../shared/ui/lucide-icon";
 
 export type ViewerContextActionId =
   | "close-current-tab"
@@ -8,11 +10,7 @@ export type ViewerContextActionId =
   | "export-file"
   | "localize-to-workspace";
 
-export type ViewerContextAction = {
-  id: ViewerContextActionId;
-  label: string;
-  enabled: boolean;
-};
+export type ViewerContextAction = ContextMenuAction<ViewerContextActionId>;
 
 export function getViewerContextActions(
   locale: ViewerLocale,
@@ -32,11 +30,15 @@ export function getViewerContextActions(
       {
         id: "close-current-tab",
         label: getViewerText(locale, "context.viewer.close-current-tab"),
+        group: "tabs",
+        icon: X as IconNode,
         enabled: options.tabActions.canCloseCurrentTab,
       },
       {
         id: "close-all-tabs",
         label: getViewerText(locale, "context.viewer.close-all-tabs"),
+        group: "tabs",
+        icon: SquareX as IconNode,
         enabled: options.tabActions.canCloseAllTabs,
       },
     );
@@ -46,29 +48,25 @@ export function getViewerContextActions(
       {
         id: "copy-relative-path",
         label: getViewerText(locale, "context.viewer.copy-relative-path"),
+        group: "file",
+        icon: Link as IconNode,
         enabled: true,
       },
       {
         id: "export-file",
         label: getViewerText(locale, "context.viewer.export-file"),
+        group: "file",
+        icon: Download as IconNode,
         enabled: true,
       },
       {
         id: "localize-to-workspace",
         label: getViewerText(locale, "context.viewer.localize-to-workspace"),
+        group: "file",
+        icon: FolderInput as IconNode,
         enabled: canLocalize,
       },
     );
   }
   return actions;
-}
-
-// Reuse the same popup shell styling as workspace context menus.
-export function showViewerContextMenu(options: {
-  menuEl: HTMLElement;
-  actions: ReadonlyArray<ViewerContextAction>;
-  point: { x: number; y: number };
-  onAction: (actionId: ViewerContextActionId) => void;
-}): void {
-  showContextMenu<ViewerContextActionId>(options);
 }

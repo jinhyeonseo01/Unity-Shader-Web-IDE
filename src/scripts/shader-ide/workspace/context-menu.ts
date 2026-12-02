@@ -1,7 +1,22 @@
 import { getVirtualFileParentPath } from "../state/virtual-workspace-state";
 import type { VirtualWorkspaceContextTarget } from "../ui/virtual-workspace-panel";
 import { getViewerText, type ViewerLocale } from "../i18n";
-import { showContextMenu } from "../../shared/ui/context-menu";
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  ClipboardPaste,
+  Copy,
+  CopyPlus,
+  FileCode,
+  FilePlus,
+  FolderPlus,
+  Link,
+  PencilLine,
+  Scissors,
+  Trash2,
+} from "lucide";
+import type { ContextMenuAction } from "../../shared/ui/context-menu";
+import type { IconNode } from "../../shared/ui/lucide-icon";
 
 export type WorkspaceClipboard = {
   mode: "copy" | "cut";
@@ -24,19 +39,7 @@ export type WorkspaceContextActionId =
   | "expand-all"
   | "paste";
 
-export type WorkspaceContextAction = {
-  id: WorkspaceContextActionId;
-  label: string;
-  enabled: boolean;
-  danger?: boolean;
-  group?: string;
-  shortcut?: string;
-};
-
-export function hideWorkspaceContextMenu(menuEl: HTMLElement): void {
-  menuEl.hidden = true;
-  menuEl.innerHTML = "";
-}
+export type WorkspaceContextAction = ContextMenuAction<WorkspaceContextActionId>;
 
 export function isWorkspaceRootFolder(rootPath: string, folderPath: string): boolean {
   return folderPath === rootPath;
@@ -60,6 +63,21 @@ const WORKSPACE_ACTION_SHORTCUTS: Partial<Record<WorkspaceContextActionId, strin
   "copy-relative-path": "Mod+Shift+C",
   rename: "F2",
   delete: "Delete",
+};
+
+const WORKSPACE_ACTION_ICONS: Record<WorkspaceContextActionId, IconNode> = {
+  "open-file": FileCode as IconNode,
+  "new-file": FilePlus as IconNode,
+  "new-folder": FolderPlus as IconNode,
+  duplicate: CopyPlus as IconNode,
+  "copy-relative-path": Link as IconNode,
+  rename: PencilLine as IconNode,
+  delete: Trash2 as IconNode,
+  copy: Copy as IconNode,
+  cut: Scissors as IconNode,
+  "collapse-all": ChevronsDownUp as IconNode,
+  "expand-all": ChevronsUpDown as IconNode,
+  paste: ClipboardPaste as IconNode,
 };
 
 function formatShortcut(shortcut: string): string {
@@ -86,6 +104,7 @@ export function getWorkspaceContextActions(
       label: getViewerText(locale, `context.workspace.${id}`),
       enabled,
       group,
+      icon: WORKSPACE_ACTION_ICONS[id],
       ...(danger ? { danger } : {}),
       ...(shortcut ? { shortcut: formatShortcut(shortcut) } : {}),
     });
@@ -122,17 +141,6 @@ export function getWorkspaceContextActions(
     add("expand-all", "tree");
   }
   return actions;
-}
-
-// Keep menu rendering in one place so action ordering/style can evolve
-// without touching workspace business logic in bootstrap.
-export function showWorkspaceContextMenu(options: {
-  menuEl: HTMLElement;
-  actions: ReadonlyArray<WorkspaceContextAction>;
-  point: { x: number; y: number };
-  onAction: (actionId: WorkspaceContextActionId) => void;
-}): void {
-  showContextMenu<WorkspaceContextActionId>(options);
 }
 
 export function createWorkspaceClipboard(

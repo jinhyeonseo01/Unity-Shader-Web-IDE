@@ -6,11 +6,8 @@ import { renderFeatureNav } from "../ui/feature-nav";
 import { renderFilesPanel } from "../ui/files-panel";
 import { renderTopTabs } from "../ui/top-tabs";
 import { renderDocsSitemap } from "../ui/docs-sitemap";
-import {
-  getViewerContextActions,
-  showViewerContextMenu,
-  type ViewerContextActionId,
-} from "../viewer/context-menu";
+import { getViewerContextActions, type ViewerContextActionId } from "../viewer/context-menu";
+import { showContextMenu } from "../../shared/ui/context-menu";
 import {
   renderSymbolIndexEntries,
   type ViewerIndexSymbolEntry,
@@ -544,7 +541,7 @@ export function createWorkbenchPagesSurfaceController(
         const canLocalize = hasViewerFile && !fileId.startsWith("virtual:");
         const canCloseCurrentTab = !isQuickStartTabId(fileId) || state.workbenchState.openTabFileIds.length > 1;
         const canCloseAllTabs = state.workbenchState.openTabFileIds.some((tabFileId) => !isQuickStartTabId(tabFileId));
-        showViewerContextMenu({
+        showContextMenu<ViewerContextActionId>({
           menuEl: state.layout.workspaceContextMenuEl,
           actions: getViewerContextActions(state.locale, canLocalize, {
             fileActionsEnabled: hasViewerFile,

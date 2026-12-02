@@ -1,14 +1,9 @@
-import {
-  getViewerContextActions,
-  showViewerContextMenu,
-  type ViewerContextActionId,
-} from "../viewer/context-menu";
+import { getViewerContextActions, type ViewerContextActionId } from "../viewer/context-menu";
 import {
   getWorkspaceContextActions as getWorkspaceContextActionsCore,
-  hideWorkspaceContextMenu as hideWorkspaceContextMenuCore,
-  showWorkspaceContextMenu as showWorkspaceContextMenuCore,
   type WorkspaceContextActionId,
 } from "../workspace/context-menu";
+import { hideContextMenu as hideSharedContextMenu, showContextMenu } from "../../shared/ui/context-menu";
 import {
   getVirtualFileById,
   isVirtualFileId,
@@ -64,7 +59,7 @@ export function createWorkspaceRuntimeSelectionContextController(
   deps: WorkspaceRuntimeSelectionContextDeps,
 ): WorkspaceRuntimeSelectionContextController {
   function hideContextMenu(): void {
-    hideWorkspaceContextMenuCore(state.layout.workspaceContextMenuEl);
+    hideSharedContextMenu(state.layout.workspaceContextMenuEl);
   }
 
   function isCurrentFileLocalizableVirtual(): boolean {
@@ -141,7 +136,7 @@ export function createWorkspaceRuntimeSelectionContextController(
     point: { x: number; y: number },
   ): void {
     if (!deps.isEditWorkspacePageActive()) return;
-    showWorkspaceContextMenuCore({
+    showContextMenu<WorkspaceContextActionId>({
       menuEl: state.layout.workspaceContextMenuEl,
       actions: getWorkspaceContextActions(target),
       point,
@@ -160,7 +155,7 @@ export function createWorkspaceRuntimeSelectionContextController(
     const entry = state.documentState.filesById.get(fileId);
     if (!entry) return;
     const canLocalize = !isVirtualFileId(fileId);
-    showViewerContextMenu({
+    showContextMenu<ViewerContextActionId>({
       menuEl: state.layout.workspaceContextMenuEl,
       actions: getViewerContextActions(state.locale, canLocalize),
       point,

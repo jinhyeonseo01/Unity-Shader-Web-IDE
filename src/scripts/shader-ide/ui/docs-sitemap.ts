@@ -1,6 +1,6 @@
 import { FileText } from "lucide";
 import type { ViewerHelpSection } from "../docs/help-doc-types";
-import { createLucideIcon } from "./layout-icons";
+import { createLucideIcon } from "../../shared/ui/lucide-icon";
 
 export type RenderDocsSitemapOptions = {
   sections: ViewerHelpSection[];

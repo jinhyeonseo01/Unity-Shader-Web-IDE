@@ -18,37 +18,7 @@ import {
   EllipsisVertical,
   ListCollapse,
 } from "lucide";
-
-type IconNode = Array<[tag: string, attrs: Record<string, string | number | undefined>]>;
-
-const SVG_NS = "http://www.w3.org/2000/svg";
-export function createSvgElement<K extends keyof SVGElementTagNameMap>(tagName: K): SVGElementTagNameMap[K] {
-  return document.createElementNS(SVG_NS, tagName);
-}
-
-export function createLucideIcon(iconNode: IconNode, className: string): SVGSVGElement {
-  const iconEl = createSvgElement("svg");
-  iconEl.setAttribute("viewBox", "0 0 24 24");
-  iconEl.setAttribute("fill", "none");
-  iconEl.setAttribute("stroke", "currentColor");
-  iconEl.setAttribute("stroke-width", "2");
-  iconEl.setAttribute("stroke-linecap", "round");
-  iconEl.setAttribute("stroke-linejoin", "round");
-  iconEl.setAttribute("aria-hidden", "true");
-  iconEl.setAttribute("focusable", "false");
-  iconEl.setAttribute("class", className);
-
-  for (const [tagName, attrs] of iconNode) {
-    const child = document.createElementNS(SVG_NS, tagName);
-    for (const [name, value] of Object.entries(attrs)) {
-      if (value === undefined) continue;
-      child.setAttribute(name, String(value));
-    }
-    iconEl.appendChild(child);
-  }
-
-  return iconEl;
-}
+import { createLucideIcon, type IconNode } from "../../shared/ui/lucide-icon";
 
 export function replaceLayoutIcon(host: HTMLElement | null, iconNode: IconNode, className = "shader-ide-action-icon"): void {
   if (!host) return;

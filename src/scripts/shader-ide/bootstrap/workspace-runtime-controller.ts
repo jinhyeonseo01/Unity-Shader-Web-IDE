@@ -5,7 +5,9 @@ import {
   getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
   type WorkspaceContextActionId,
 } from "../workspace/context-menu";
+import { Download, PencilLine, Plus, Trash2, Upload } from "lucide";
 import { showContextMenu } from "../../shared/ui/context-menu";
+import type { IconNode } from "../../shared/ui/lucide-icon";
 import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
 import {
   createNamedVirtualWorkspace,
@@ -244,8 +246,8 @@ export function createWorkspaceRuntimeController(
     showContextMenu<"load-zip" | "export-zip">({
       menuEl: state.layout.workspaceContextMenuEl,
       actions: [
-        { id: "load-zip", label: deps.text(state, "layout.workspaceAction.loadZip.title"), enabled: true },
-        { id: "export-zip", label: deps.text(state, "layout.workspaceAction.exportZip.title"), enabled: true },
+        { id: "load-zip", label: deps.text(state, "layout.workspaceAction.loadZip.title"), enabled: true, icon: Upload as IconNode },
+        { id: "export-zip", label: deps.text(state, "layout.workspaceAction.exportZip.title"), enabled: true, icon: Download as IconNode },
       ],
       point: { x: rect.right, y: rect.bottom + 4 },
       onAction: (actionId) => {
@@ -270,17 +272,21 @@ export function createWorkspaceRuntimeController(
           id: "create-workspace",
           label: deps.text(state, "layout.workspaceSwitcher.create.title"),
           enabled: true,
+          icon: Plus as IconNode,
         },
         {
           id: "rename-workspace",
           label: deps.text(state, "layout.workspaceSwitcher.rename.title"),
           enabled: true,
+          icon: PencilLine as IconNode,
         },
         {
           id: "delete-workspace",
           label: deps.text(state, "layout.workspaceSwitcher.delete.title"),
           enabled: canDeleteWorkspace,
           danger: true,
+          group: "danger",
+          icon: Trash2 as IconNode,
         },
       ],
       point: {
@@ -729,13 +735,6 @@ export function createWorkspaceRuntimeController(
       const target = event.target as Node | null;
       if (!state.layout.workspaceContextMenuEl.hidden) {
         if (target && state.layout.workspaceContextMenuEl.contains(target)) return;
-        selection.hideContextMenu();
-      }
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      if (!state.layout.workspaceContextMenuEl.hidden) {
         selection.hideContextMenu();
       }
     });

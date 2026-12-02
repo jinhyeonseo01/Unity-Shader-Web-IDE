@@ -1,6 +1,6 @@
 import type { ViewerWorkbenchPage } from "../state/workbench-state";
 import type { ViewerWorkbenchPageId } from "../state/workbench-state";
-import { createLucideIcon } from "./layout-icons";
+import { createLucideIcon } from "../../shared/ui/lucide-icon";
 import { ChevronDown } from "lucide";
 
 export type ViewerWorkbenchPageRoutes = Record<ViewerWorkbenchPageId, string>;

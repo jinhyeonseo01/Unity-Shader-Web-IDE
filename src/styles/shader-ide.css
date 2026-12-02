@@ -2403,71 +2403,141 @@
     background: rgba(177, 69, 69, 0.15);
   }
 
+  /* Context menus follow VS Code's: an icon column, the label, then the
+     shortcut or a submenu chevron. Pointer and keyboard share one highlight,
+     the focused row (shared/ui/context-menu.ts). */
   .shader-code-viewer-root--ide .shader-ide-context-menu {
+    --ide-menu-row-height: 1.42rem;
+    --ide-menu-highlight: var(--ide-btn);
     position: fixed;
     z-index: 60;
-    min-width: 12.5rem;
+    min-width: 11rem;
     max-width: min(20rem, calc(100vw - 1rem));
     display: grid;
-    gap: 0.12rem;
-    border: 1px solid #45494f;
-    border-radius: 0.28rem;
-    padding: 0.16rem;
-    background: #252526;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    border: 1px solid #454545;
+    border-radius: 0.3rem;
+    padding: 0.24rem;
+    background: var(--ide-panel);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36), 0 8px 24px rgba(0, 0, 0, 0.32);
+    outline: none;
+    animation: shader-ide-menu-fade 90ms ease-out;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu.is-submenu {
+    z-index: 61;
+  }
+
+  @keyframes shader-ide-menu-fade {
+    from {
+      opacity: 0;
+    }
   }
 
   .shader-code-viewer-root--ide .shader-ide-context-menu-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1.6rem;
     border: 0;
-    height: 1.8rem;
-    padding: 0 0.54rem;
+    height: var(--ide-menu-row-height);
+    padding: 0 0.6rem;
     border-radius: 0.2rem;
     text-align: left;
     font-family: var(--ide-ui-font);
-    font-size: 0.66rem;
-    color: #d8d8d8;
+    font-size: 0.64rem;
+    color: var(--ide-text);
     background: transparent;
     cursor: pointer;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-context-menu-item:hover,
-  .shader-code-viewer-root--ide .shader-ide-context-menu-item:focus-visible {
+  .shader-code-viewer-root--ide .shader-ide-context-menu.has-icons > .shader-ide-context-menu-item {
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    column-gap: 0.4rem;
+    padding-left: 0.36rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu.has-icons > .shader-ide-context-menu-item > :last-child:not(.shader-ide-context-menu-item-label) {
+    margin-left: 1.2rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item:focus,
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item.is-expanded {
     outline: none;
-    background: #04395e;
+    background: var(--ide-menu-highlight);
     color: #ffffff;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-context-menu-item.is-danger {
-    color: #ffc3c3;
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item.is-expanded:not(:focus) {
+    background: var(--ide-active);
   }
 
-  .shader-code-viewer-root--ide .shader-ide-context-menu-item.is-danger:hover,
-  .shader-code-viewer-root--ide .shader-ide-context-menu-item.is-danger:focus-visible {
-    background: #6e3636;
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-context-menu-item {
-    display: flex;
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item-icon {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.2rem;
+    justify-content: center;
+    color: var(--ide-muted);
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item-icon-svg {
+    width: 0.78rem;
+    height: 0.78rem;
   }
 
   .shader-code-viewer-root--ide .shader-ide-context-menu-item-shortcut {
-    color: #8b8b8b;
-    font-size: 0.62rem;
+    color: var(--ide-muted);
+    font-size: 0.6rem;
     white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item-chevron {
+    width: 0.74rem;
+    height: 0.74rem;
+    color: var(--ide-muted);
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item:focus :is(.shader-ide-context-menu-item-icon, .shader-ide-context-menu-item-shortcut, .shader-ide-context-menu-item-chevron) {
+    color: inherit;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item.is-danger {
+    color: #f48771;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item.is-danger .shader-ide-context-menu-item-icon {
+    color: inherit;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item.is-danger:focus {
+    background: #a1260d;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item:disabled {
+    color: #6b6b6b;
+    cursor: default;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item:disabled :is(.shader-ide-context-menu-item-icon, .shader-ide-context-menu-item-shortcut) {
+    color: inherit;
   }
 
   .shader-code-viewer-root--ide .shader-ide-context-menu-item-separator {
     height: 1px;
-    margin: 0.16rem 0.3rem;
-    background: #45494f;
+    margin: 0.22rem 0.36rem;
+    background: #454545;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-context-menu-item:disabled {
-    opacity: 0.45;
-    cursor: default;
+  @media (prefers-reduced-motion: reduce) {
+    .shader-code-viewer-root--ide .shader-ide-context-menu {
+      animation: none;
+    }
   }
 
   .shader-code-viewer-root--ide .shader-ide-tabs {
