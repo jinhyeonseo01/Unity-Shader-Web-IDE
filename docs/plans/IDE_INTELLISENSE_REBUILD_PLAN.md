@@ -888,7 +888,8 @@ V2 이름 정리와 Monaco 객체 타입:
     - [x] R9-4 ru 도움말 10편 `72adb96a`. en을 옮기고, 화면 이름은 ru UI 문구(Анализатор, Копировать в рабочую область, Сбросить мост, Текущий контекст шейдера 등)와 맞췄다. Rendering / Lighting 같은 URP 검사기 이름과 프리셋·템플릿 이름은 Unity 화면과 같게 영어로 둔다. 확인: `check:i18n`(ru=0)
     - [x] R9-4 fr 도움말 10편 `13727c2a`. 화면 이름은 fr UI 문구(Analyseur, Affichage, Copier dans l'espace de travail, Réinitialiser le pont, Contexte du shader actuel 등)와 맞추고, 콜론 앞 공백 등 프랑스어 표기를 따른다. 확인: `check:i18n`(fr=0)
     - [x] R9-4 es 도움말 10편 `69bb4c75`. tú 말투, «» 따옴표, 화면 이름은 es UI 문구(Analizador, Ajustes de visualización, Copiar al espacio de trabajo, Restablecer puente, Contexto del shader actual 등). 확인: `check:i18n`(es=0)
-    - [x] R9-4 pt-br 도움말 10편 — 이 커밋. você 말투, “ ” 따옴표, 화면 이름은 pt-br UI 문구(Analisador, Configurações de exibição, Copiar para o espaço de trabalho, Redefinir ponte, Contexto do shader atual 등). 확인: `check:i18n`(pt-br=0)
+    - [x] R9-4 pt-br 도움말 10편 `86df870d`. você 말투, “ ” 따옴표, 화면 이름은 pt-br UI 문구(Analisador, Configurações de exibição, Copiar para o espaço de trabalho, Redefinir ponte, Contexto do shader atual 등). 확인: `check:i18n`(pt-br=0)
+    - [x] R9-4 de 도움말 10편 — 이 커밋. Sie 존칭, „ “ 따옴표, 화면 이름은 de UI 문구(Analyzer, Anzeigeeinstellungen, In Arbeitsbereich kopieren, Brücke zurücksetzen, Aktueller Shader-Kontext 등). 확인: `check:i18n`(모든 언어 0)
   - 멈춘 지점(2026-12-02, 5시간 사용량 97%에서 멈춤): 구조(R9-0a~c, R9-1, R9-2), 용어집, ja·zh-cn 빠진 키는 끝났다(`check:i18n` 빠진 수: ko·zh-cn·ja 0). 남은 순서: ② 새 6개 언어(zh-tw, ru, fr, es, pt-br, de)마다 한 커밋으로 `src/i18n/<code>/ui.ts`(`VIEWER_TEXT` + `GRAPH_TEXT`)와 `site.ts`를 채운다(645항목씩. 용어는 용어집, zh-tw는 zh-cn 번역을 대만 표기로 옮기면 빠르다. 영어 원문은 `src/i18n/en/`) ③ 도움말 10편을 `content/<code>/`에 언어마다(`section`·`order`는 영어와 같게) ④ 언어별 브라우저 확인. 매 커밋 `pnpm check:i18n`의 빠진 개수가 줄어드는지 본다
 - 할 일
   1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. `src/i18n/<code>/ui.ts`(뷰어·그래프)와 `site.ts`(SEO·noscript·스캐폴드·도움말 절 이름) 모두
