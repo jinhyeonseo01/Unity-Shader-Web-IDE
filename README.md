@@ -16,7 +16,7 @@ Unity URP/Core 셰이더 소스(HLSL, ShaderLab)를 브라우저에서 읽고 �
 | `docs/specs/platform/SITE_COUNTER_SPEC.md` | Cloudflare Pages + D1 방문자 카운터 |
 | `docs/specs/runtime/REFERENCE_GRAPH_IMPLEMENTATION.md` | include 그래프 화면(재구축 Phase 6에서 갱신 예정) |
 
-`book/public/generated/**`, `dist/**`는 생성 결과물이라 직접 고치지 않습니다.
+`public/generated/**`, `dist/**`는 생성 결과물이라 직접 고치지 않습니다.
 
 ## 화면
 

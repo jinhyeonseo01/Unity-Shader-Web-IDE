@@ -20,7 +20,7 @@ export function resolveViewerPageContext(): ViewerPageContext {
   if (cached) return cached;
   const index = readIndexV5();
   if (!index) {
-    throw new Error("Index v5 not found under book/public/generated/v5. Run `pnpm build:index` first.");
+    throw new Error("Index v5 not found under public/generated/v5. Run `pnpm build:index` first.");
   }
   const files: Array<{ fileId?: unknown }> = index.manifest.files ?? [];
   const first = files.find((file) => typeof file.fileId === "string" && hasIdeFileRoute(file.fileId));

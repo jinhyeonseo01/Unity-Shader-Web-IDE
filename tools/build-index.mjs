@@ -25,9 +25,9 @@
 //
 //   node --import ./tools/_lib/ts-register.mjs tools/build-index.mjs [--out <dir>] [--parse-errors]
 //
-// Default output: book/public/generated/v5/<URP version>-<digest>/, named by a
+// Default output: public/generated/v5/<URP version>-<digest>/, named by a
 // digest of the output itself (`publishIndex`). A URL there always serves the
-// same bytes, so the site can cache it as immutable (book/public/_headers);
+// same bytes, so the site can cache it as immutable (public/_headers);
 // `current.json` (revalidated) names the folder. `--out` writes to that
 // folder as is.
 //
@@ -61,7 +61,7 @@ const inputFingerprint = isTaskWorker() ? null : indexFingerprint();
 
 const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "Packages", "UNITY_PACKAGE_SOURCE.json"), "utf8"));
 const urpVersion = source.packages.find((p) => p.name === "com.unity.render-pipelines.universal").version;
-const v5Root = path.join(repoRoot, "book", "public", "generated", "v5");
+const v5Root = path.join(repoRoot, "public", "generated", "v5");
 const STAGING = ".building";
 let outDir = path.join(v5Root, STAGING);
 let defaultOutput = true;

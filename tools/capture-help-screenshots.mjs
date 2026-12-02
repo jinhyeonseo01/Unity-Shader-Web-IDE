@@ -4,7 +4,7 @@
 //   pnpm shots:help                      all shots
 //   pnpm shots:help -- --only layout,analyzer --base http://localhost:4323
 //
-// Writes book/public/images/ide-help/<name>.webp. One English set serves the
+// Writes public/images/ide-help/<name>.webp. One English set serves the
 // docs in every language (plan §8 1). Each shot runs in a
 // fresh browser context (empty storage), so the IDE starts from defaults.
 import path from "node:path";
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { launchChrome } from "./_lib/headless-chrome.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const OUT_DIR = path.join(ROOT, "book/public/images/ide-help");
+const OUT_DIR = path.join(ROOT, "public/images/ide-help");
 const SHOT_LOCALE = "en";
 
 function parseArgs(argv) {

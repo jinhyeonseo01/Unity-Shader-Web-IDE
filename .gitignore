@@ -38,12 +38,11 @@ tmp-delete-test.txt
 *.out
 *.err
 
-# Browser automation artifacts
+# Browser automation and local server logs
 .playwright-cli/
-output/playwright/
-output/chrome-profile/
+/output/
 
 PackageLoader/
 
-# Index v5 output (regenerate with `pnpm build:index`; served once Phase 5 wires it in)
-book/public/generated/v5/
+# Index v5 output (rebuilt by `pnpm build`/`pnpm dev` when its inputs change)
+/public/generated/v5/

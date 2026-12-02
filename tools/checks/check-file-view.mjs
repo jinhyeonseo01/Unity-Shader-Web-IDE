@@ -22,7 +22,7 @@
 // file) in child processes (`tools/_lib/parallel-tasks.mjs`, `TASK_THREADS`);
 // groups are independent and the results are joined in group order.
 //
-// Reads the built index (default: book/public/generated/v5/<current root>);
+// Reads the built index (default: public/generated/v5/<current root>);
 // run `node tools/ensure-index.mjs` first after changing the analysis core.
 
 import fs from "node:fs";
@@ -46,7 +46,7 @@ const arg = (name) => {
   return i >= 0 ? process.argv[i + 1] : null;
 };
 const indexDir = arg("--index") ?? currentIndexDir();
-if (!indexDir) throw new Error("no index under book/public/generated/v5 (run node tools/ensure-index.mjs)");
+if (!indexDir) throw new Error("no index under public/generated/v5 (run node tools/ensure-index.mjs)");
 const filter = arg("--filter");
 const keywords = (arg("--keywords") ?? "").split(",").filter(Boolean).sort();
 const checkProfiles = process.argv.includes("--profiles");

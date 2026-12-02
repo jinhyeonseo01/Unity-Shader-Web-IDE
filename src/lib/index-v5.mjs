@@ -1,11 +1,11 @@
-// Build-time reader for the active Index v5 output (book/public/generated/v5):
+// Build-time reader for the active Index v5 output (public/generated/v5):
 // `current.json` names the output folder; files are read from there.
 // Shared by the site pages (ide-source-index, symbol-pages) and the SEO check.
 
 import fs from "node:fs";
 import path from "node:path";
 
-export const DEFAULT_GENERATED_ROOT = path.join(process.cwd(), "book", "public", "generated");
+export const DEFAULT_GENERATED_ROOT = path.join(process.cwd(), "public", "generated");
 
 /**
  * `packageVersion`: the URP package version from the manifest (e.g. "17.6.0"). The

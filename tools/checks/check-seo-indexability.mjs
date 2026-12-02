@@ -23,7 +23,7 @@ const publicSurfaceFiles = [
 ];
 const publicSurfaceRoots = [
   path.join(repoRoot, "docs", "specs"),
-  path.join(repoRoot, "docs", "runbooks"),
+  path.join(repoRoot, "docs", "guides"),
 ];
 const LEGACY_ROUTE_PATTERN = /(^|[\s`(,:])\/(?:en\/)?viewer(?:-v2)?\/?(?=[\s`),.:]|$)/m;
 const TRANSLATION_PLACEHOLDER_PATTERN = /@@TOK_[A-Za-z0-9_]+@@/;
@@ -122,7 +122,7 @@ function collectSitemapEntries() {
 
 // Every Index v5 file with an entry page (src/lib/ide-source-index.mjs).
 function collectExpectedIdeFileRoutePaths() {
-  const generatedRoot = path.join(repoRoot, "book", "public", "generated");
+  const generatedRoot = path.join(repoRoot, "public", "generated");
   if (!pathExists(generatedRoot)) return [];
   return (readIndexV5(generatedRoot)?.manifest.files ?? [])
     .filter((entry) => typeof entry.fileId === "string" && hasIdeFileRoute(entry.fileId))
@@ -134,7 +134,7 @@ function collectExpectedIdeFileRoutePaths() {
 // Folder list pages (plan §3.10 3): every folder holding an entry-page file,
 // mapped to the route paths of its direct subfolders and files.
 function collectExpectedIdeFolderChildren() {
-  const generatedRoot = path.join(repoRoot, "book", "public", "generated");
+  const generatedRoot = path.join(repoRoot, "public", "generated");
   const children = new Map();
   if (!pathExists(generatedRoot)) return children;
   for (const entry of readIndexV5(generatedRoot)?.manifest.files ?? []) {
@@ -895,7 +895,7 @@ function main() {
   const expectedIdeFileRoutePaths = collectExpectedIdeFileRoutePaths();
   const expectedIdeFolderChildren = collectExpectedIdeFolderChildren();
   checkLegacyRedirects(errors);
-  const expectedIdeSymbolRoutePaths = buildSymbolPages(path.join(repoRoot, "book", "public", "generated"), { expansions: false })
+  const expectedIdeSymbolRoutePaths = buildSymbolPages(path.join(repoRoot, "public", "generated"), { expansions: false })
     .map((symbol) => symbol.routePath);
 
   for (const requiredPath of getRequiredSitemapRoutePaths()) {

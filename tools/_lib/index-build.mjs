@@ -21,7 +21,7 @@ export const INDEX_INPUTS = [
   "Packages", "src/analysis-core", "src/lib/package-source-files.mjs", "tools/build-index.mjs",
   "tools/_lib/index-build.mjs", "tools/_lib/parallel-tasks.mjs", "tools/_lib/ts-register.mjs", "tools/_lib/ts-resolve-hook.mjs",
 ];
-export const INDEX_ROOT = path.join(repoRoot, "book", "public", "generated", "v5");
+export const INDEX_ROOT = path.join(repoRoot, "public", "generated", "v5");
 const STAMP_PATH = path.join(repoRoot, ".cache", "index-v5-stamp.json");
 
 function listFiles(target) {

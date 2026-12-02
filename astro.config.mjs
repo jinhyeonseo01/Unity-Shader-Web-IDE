@@ -93,7 +93,6 @@ const sitemapChunks = Object.fromEntries(Object.entries(SITEMAP_CHUNK_KINDS)
 export default defineConfig({
   site: siteUrl,
   output: "static",
-  publicDir: "book/public",
   integrations: [sitemap({
     filter: includeInSitemap,
     serialize: serializeSitemapItem,
