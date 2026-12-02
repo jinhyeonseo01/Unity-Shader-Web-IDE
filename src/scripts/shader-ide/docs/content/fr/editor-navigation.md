@@ -1,0 +1,42 @@
+---
+title: Lire le code et aller aux définitions
+summary: Survol, aller à la définition, structure, ainsi que lien, intégration et export
+section: reading
+order: 20
+updated: 2026-12-03
+aliases: [intellisense-basics]
+---
+
+Les fichiers de la page Shaders sont en lecture seule, mais tout ce qu'il faut pour les lire fonctionne. Chaque symbole des paquets est indexé à l'avance, si bien que les définitions situées dans d'autres fichiers et d'autres paquets sont trouvées tout de suite.
+
+## Survol
+
+[![Signature et emplacement de la définition au survol](/images/ide-help/editor-hover.webp)](/images/ide-help/editor-hover.webp)
+
+Survolez une fonction, une structure, une macro ou une variable pour voir sa signature (ou le corps de la macro), son type, ainsi que le fichier et la ligne où elle est définie.
+
+## Aller à la définition
+
+- `F12`, `Ctrl(Cmd)`+clic, `Ctrl(Cmd)+Enter` : aller à la définition du symbole sous le curseur. Une définition située dans un autre fichier s'ouvre dans un nouvel onglet.
+- `Alt+←` / `Alt+→` : revenir là où vous étiez avant le saut, puis repartir en avant. Identique aux boutons fléchés de la barre d'outils.
+
+> Si le navigateur réserve `F12` à ses outils de développement, utilisez `Ctrl(Cmd)+Enter` ou `Ctrl(Cmd)`+clic.
+
+## Structure
+
+Ouvrez-la avec le bouton **Structure** de la barre de gauche (sur écran étroit, à l'extrémité gauche de la barre d'outils de l'éditeur). Elle liste les macros, structures et fonctions du fichier courant avec leurs numéros de ligne, et le champ au-dessus les filtre par nom. Cliquez sur une entrée pour aller à sa ligne.
+
+## Autres fonctions de l'éditeur
+
+- `Ctrl(Cmd)+F` rechercher, `Ctrl(Cmd)+G` aller à la ligne, `F1` liste des commandes.
+- `Ctrl(Cmd)+Space` : ouvrir la liste de complétion (pratique dans les espaces de travail).
+- Zoom : `−` / `100%` / `+` à droite de la barre d'état sous l'éditeur, ou `Ctrl(Cmd)`+molette, `Ctrl(Cmd)+=`, `-`, `0`. Le zoom avance par paliers fixes de 50 % à 200 % ; le nombre et `Ctrl(Cmd)+0` reviennent à la valeur par défaut (100 % sur écran large, 65 % sur écran étroit).
+- Les blocs `#if` qui ne se compilent pas avec les mots-clés actuels sont estompés. Choisissez les mots-clés dans [Analyseur et mots-clés](?doc=analyzer-keywords).
+
+## Copier le lien, copier l'intégration, exporter
+
+Les trois icônes au milieu de la barre d'outils.
+
+- **Copier le lien** : copie une adresse contenant le fichier courant et la ligne du curseur. Qui l'ouvre arrive au même endroit.
+- **Copier l'intégration** : copie un code `<iframe>` à placer sur une autre page. Il n'affiche que la zone de code, en lecture seule. Si vous sélectionnez d'abord plusieurs lignes, l'intégration n'affiche que ces lignes et sa hauteur s'y ajuste.
+- **Exporter** (`Ctrl(Cmd)+Shift+S`) : télécharge le fichier courant (dans Documents, le document courant en `.md`). L'espace de travail entier en ZIP se trouve dans le menu **⋯** de l'explorateur des espaces de travail.
