@@ -808,13 +808,15 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
 ## 8. 결정이 필요한 사항
 
 1. ~~`/ide/files/**` 검색 엔진용 소스 페이지를 유지할지 여부~~ → §3.10에 따라 새 파일 경로로 옮긴다. 하위 호환은 깨도 되므로 검색 결과에 있는 예전 URL만 301 리다이렉트한다(2026-11-26)
-2. IDE 도움말 문서(`ideHelpDocs`, 4개 언어)를 유지할지, 축소할지
-3. 지원할 Unity/URP 버전 범위: 현재 17.6.0(Unity 6000.6.8f1) 하나. 여러 버전을 병행할지
-4. `PackageLoader/`(1.9GB) fallback을 계속 쓸지, `Packages/`만 쓸지
-5. 워크스페이스에서 사용자가 만든 `.shader`의 기본 프로파일 규칙(첫 키워드 대 전부 비활성)
-6. 검색 색인 언어: 심볼·파일 페이지를 영어 하나로 색인할지(권장), 한국어 UI를 기본으로 둘지
+2. ~~IDE 도움말 문서를 유지할지, 축소할지~~ → 유지한다. 문서는 en·ko·zh·ja 4개 언어로 쓰고, 그 밖의 언어(R9)는 UI만 번역하고 문서는 영어를 보인다. 스크린샷은 언어마다 찍지 않고 영어판 한 벌을 모든 언어가 함께 쓴다(2026-12-02, 작업 D1)
+3. ~~지원할 Unity/URP 버전 범위~~ → 최신 버전 하나만 둔다. 새 LTS가 나오면 `UNITY_PACKAGE_UPDATE.md` 절차로 갈아타고, 여러 버전을 함께 두지 않는다. 지금은 Unity 6000.6.11f1. 명세에 남은 옛 버전 표기(17.6.0, 6000.6.8f1 등)를 최신으로 고친다(2026-12-02, 작업 D2)
+4. ~~`PackageLoader/` fallback을 계속 쓸지~~ → 쓰지 않는다. 색인은 `Packages/`만 읽는다(이미 그렇다). 문서에서 fallback을 지우고, `rendering-environment.ts`의 주석은 값의 출처 기록으로만 둔다. 1.9GB 폴더 삭제는 사람 작업(2026-12-02, 작업 D3)
+5. ~~사용자가 만든 `.shader`의 기본 프로파일 규칙~~ → 그룹마다 첫 키워드(Unity 기본 변형, 패키지 색인 D4와 같은 규칙). 첫 키워드가 `_`면 꺼진 상태다. 지금 구현을 확인하고 다르면 맞춘다(2026-12-02, 작업 D4)
+6. ~~검색 색인 언어~~ → 파일·심볼 페이지는 영어 하나로 색인한다. 언어별 페이지는 IDE 주요 화면과 도움말 문서만 두고 hreflang으로 잇는다. 화면 UI 언어는 사용자가 고른 언어를 따른다(2026-12-02, 작업 D5)
 7. 라이선스: Unity 패키지 소스 전문을 공개 웹에 게시하는 것이 Unity Companion License 조건에 맞는지 확인한다(현재도 게시 중인 기존 리스크). 내장 CGIncludes(`<BUILTIN>`) 소스도 포함한다. 사람 작업(§9)
-8. 사이트 이름과 도메인 브랜딩(`title` 접미사, 구조화 데이터의 publisher)
+8. ~~사이트 이름과 도메인 브랜딩~~ → 정식 이름은 "Unity Shader Web IDE" 하나. `site-config.ts`의 책 시절 이름을 바꾸고, 사이트 설명·제목 접미사·구조화 데이터·OG 카드를 이 이름에 맞게 다시 쓴다. 미리보기(OG) 이미지도 새로 만들어도 된다. 저장소 이름·도메인은 그대로(2026-12-02, 작업 D6)
+9. ~~브라우저 자동화 도구(Playwright) 도입~~ → 들이지 않는다. 필요한 동작 확인은 기존 `tools/_lib/headless-chrome.mjs`를 넓혀 수동 실행 도구로 만들고 `pnpm verify`에는 넣지 않는다. Firefox·Safari 확인이 필요해지면 다시 본다(2026-12-02, 작업 D7)
+10. 완전한 ShaderLab 파서: 나중에 고려한다. Properties 블록 호버·자동완성, 머티리얼 속성과 HLSL 변수 연결, render state 검사 같은 기능을 넣기로 할 때 시작한다(2026-12-02)
 
 ---
 
@@ -1380,6 +1382,15 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
     - 작업 저장·워크스페이스 W1~W7 완료(R10 "작업 저장·워크스페이스 검토"). 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 전처럼 메모리 상태를 동기로 읽는다
     - 폴더 이름 `src/scripts/shader-viewer-v2` → `src/scripts/shader-ide`(f48cc200). 저장 키·CSS 클래스·`ViewerV2*` 타입 이름은 그대로다
     - R10 남은 것 중 쓰지 않는 의존성 검사(2c0318ac)와 pnpm 11.7.0 고정(83d6c2de) 완료
+  - §8 결정에 따른 작업(2026-12-02 결정, 아직 시작 안 함) — 이 커밋에 기록
+    - D1 도움말 문서 zh·ja 판 작성(ko·en 10편 기준). 스크린샷은 영어판 한 벌로 통일. R9의 나머지 언어는 문서를 영어로 보인다
+    - D2 명세의 Unity/URP 버전 표기를 최신(6000.6.11f1)으로. 버전 하나만 두는 방침을 명세에 적는다
+    - D3 문서에서 `PackageLoader/` fallback 언급 제거
+    - D4 워크스페이스 `.shader` 기본 프로파일이 "그룹마다 첫 키워드"인지 확인하고 아니면 맞춘다(fixture 포함)
+    - D5 hreflang·sitemap이 파일·심볼 페이지를 영어 하나로, IDE 주요 화면·문서만 언어별로 내는지 확인하고 맞춘다
+    - D6 브랜딩 "Unity Shader Web IDE": `site-config.ts`, 설명, 제목 접미사, 구조화 데이터, OG 카드, 새 OG 이미지
+    - D7 `headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장)
+    - V2 이름 정리와 편집기·모델 `any` 타입은 한 단계로 함께 한다(사용자 요청). `any` 37곳(10개 파일)은 monaco-editor 0.58 타입(`editor.IStandaloneCodeEditor`, `editor.ITextModel`, `Position`, `Uri`)으로 바꾼다. 예외: `routing-help-docs.ts` JSON은 `unknown`으로 좁혀 읽고, `_commandService`(비공개 필드)는 좁은 캐스트에 주석, `(document as any).fonts`는 캐스트 제거
   - 남은 작은 정리(R9 전에 해도 되고 따로 해도 된다)
     - 이름에 남은 V2: CSS 클래스 `.shader-viewer-v2-*`(약 1,300곳)와 `src/styles/shader-viewer-v2.css`, `ViewerV2*` 타입, 로그 접두사 `[shader-viewer-v2]`, Monaco owner 문자열. 저장 키(`shader-viewer-v2.virtual-workspace:…`, `shader-viewer-v2:…`)와 IndexedDB 이름(`shader-viewer-v2-preprocess-cache` 포함)은 사용자 데이터라 바꾸지 않는다. CSS 클래스를 일괄로 바꿀 때 `-preprocess-cache`가 같은 모양이라 함께 바뀌지 않게 주의
     - 편집기·모델 객체 타입(`state.editor`, `byFileId`의 모델)이 아직 `any`다(R10 "Monaco 타입")
