@@ -759,6 +759,10 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 7b | 프리셋을 재질·셰이더와 환경으로 나누기 | 사용자 요청(2026-12-03): 렌더링 환경이 생겼으니 "Lit + Forward+" 같은 섞인 프리셋 대신 셰이더 자체 설정과 환경 설정으로 나눈다 |
 | 7c | 셰이더 프리셋 추가와 Shader Graph 매크로 | 사용자 요청(2026-12-03): Unlit 같은 빠진 셰이더 프리셋, Shader Graph 미리보기(`SHADERGRAPH_PREVIEW`) 같은 매크로를 켜고 끄는 항목 |
 | 7d | 설정·분석기 탭 패널 겹침 정리 | 사용자 요청(2026-12-03): 상자 안의 상자를 걷어 낸다. 구분선과 소제목으로 나누고 상자는 한 겹까지 |
+| 7k | 로딩 진행률 숫자 표시 | 사용자 요청(2026-12-03): 남은 양을 숫자와 %로. R9 다음 첫 작업. 아래 "7k~7n" |
+| 7l | 시그니처 도움말 보강 | 사용자 요청(2026-12-03): 편집 중 매개변수 정보와 오버로드 보기. 아래 |
+| 7m | 탐색기 드래그 앤 드롭과 워크스페이스 조작 UX | 사용자 요청(2026-12-03, VS Code 기준). 7i와 함께 한다. 아래 |
+| 7n | 우클릭 메뉴 디자인 | 사용자 요청(2026-12-03). 7i의 "새 셰이더 ▸" 하위 메뉴가 이 작업의 하위 메뉴 지원을 쓴다. 아래 |
 | 8 | 심볼 설명 목록 | 사용자 요청(2026-12-02, 사용량이 부족해 R9 다음으로 미룸): 외부 자료(Unity 매뉴얼·스크립팅 레퍼런스, URP 문서, HLSL 문서)에서 주요 심볼 **목록만** 모은다(이름과 근거 주소). 설명 본문은 나중 작업이다. 그때 문장은 옮기지 않고 새로 써서 `src/data/symbol-descriptions.json`(지금 비어 있음)에 1~3문장씩 넣는다(심볼 페이지에 들어감, `symbol-pages.mjs`) |
 | 9 | S7 동작 확인 도구 | |
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
@@ -781,6 +785,43 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 - [x] 7h-3 탐색기 머리 정리 — `d805a35e`. 아이콘을 VS Code 순서로 새 파일·새 폴더·모두 접기·⋯(더 보기)로, ZIP 불러오기·내보내기는 ⋯ 메뉴로 옮겼다. 도구줄 "내보내기"(`Ctrl(Cmd)+Shift+S`)는 모든 페이지에서 지금 파일(Documents는 `.md`)을 내보내고 워크스페이스 ZIP과의 중복을 없앴다(`files.mode.workspace.export*` 키 삭제). 우클릭 메뉴 항목 오른쪽에 이미 동작하던 단축키를 표시한다(`ContextMenuAction.shortcut`, Mac은 ⌘). 도움말(editor-navigation·shortcuts·workspaces, 4개 언어)과 단축키 안내 문구 7개 언어. 확인: `tsc`, `check:runtime`, 브라우저(머리 아이콘 4개, ⋯ 메뉴 ZIP 두 항목, Assets 우클릭의 `Ctrl+V`·`Ctrl+Shift+C` 표시, 도구줄 내보내기 제목 "현재 파일 내보내기")
 - [ ] 7i 인라인 이름 입력(새 파일·이름 바꾸기), 우클릭 "새 셰이더 ▸" 하위 메뉴, `Assets` 루트 줄을 워크스페이스 전환기로
 - [ ] 7j (R9 이후) 트리 모델 통합(`Assets` + `Packages`)과 Graph 워크스페이스 overlay(워크스페이스 include 간선을 `ReferenceGraphManifest`로 합치기, "그래프에서 보기"·"탐색기에서 보기")
+
+7k~7n 진행률·시그니처 도움말·탐색기 조작·우클릭 메뉴(사용자 요청 2026-12-03). 순서: R9(de, 도움말 6개 언어, 언어별 확인과 정리) → 7k → 7i·7m·7n(탐색기 묶음) → 7l → 7j.
+
+- [ ] 7k 로딩 진행률 숫자 표시. 배포 사이트에서는 인덱스를 Cloudflare에서 인터넷으로 받으므로 localhost보다 훨씬 오래 걸린다. 확인은 브라우저 네트워크 제한(느린 4G 등)으로 한다.
+  - 지금: 툴바 activity는 끝을 모르는 바와 최신 작업 이름 하나(`viewer/activity.ts`). "심볼 불러오는 중"은 따로 뜬다. 키워드 재분석 카드의 "분석 단계: {count}"는 카운터(`highlightAnalysisPreloadStepCount`)를 올리는 코드가 없어 늘 0이다(버그).
+  - 측정: 파일을 열면 워커가 include 소스를 찾을 때마다 하나씩 받는다(`Lit.shader`는 include 그래프상 최대 125개, 기본 키워드에서 약 60개). 찾아야 다음을 요청하는 직렬 체인이라 가장 긴 대기다. 첫 진입은 `search.json`(원본 1MB, gzip 160KB)과 `manifest.json`(330KB).
+  - 원칙: 전체 양을 알 때만 %와 끝이 정해진 바, 모르면 개수만. 남은 시간(ETA)은 넣지 않는다. 200ms 지연 유지, 갱신은 초당 10번 이하, 숫자는 늘기만 하고 끝나면 100%. `role="progressbar"`와 `aria-valuenow`/`aria-valuemax`, 낭독은 작업이 바뀔 때만.
+  - ① `trackActivity`에 `total`·`advance`를 더하고, 툴바에 `[바] Lit.shader 분석 중 · include 23/125 · 18%`. 작업이 여럿이면 "+2" 배지와 마우스 올림 목록.
+  - ② 워커가 `{type:"progress", id, done, total}`을 보낸다. `total`은 manifest `includeGraph`로 구한 상한이라 일찍 끝나며 100%로 뛸 수 있다. 단계는 "include 불러오기 n/N" → "분석 중".
+  - ③ 첫 진입: 빌드 때 `current.json`에 원본 바이트 크기를 적고(압축 전송이라 `Content-Length`가 없다) `response.body` 리더로 센다. "심볼 불러오는 중" 표시는 activity로 합친다.
+  - ④ 재분석 카드: 늘 0인 "분석 단계"를 지우고 ②의 진행을 카드 안 바와 "파일 n/N"으로.
+  - ⑤ ZIP 가져오기·내보내기: 파일 수 n/N.
+  - 넣지 않음: 문서(작다), 그래프(이미 시뮬레이션 %), 200ms 안에 끝나는 작업.
+- [ ] 7l 시그니처 도움말 보강. 이미 있는 것: 편집 모드의 워크스페이스 파일에서 `(`·`,`를 치면 Monaco 시그니처 도움말이 뜬다(`monaco-provider-registry.ts` `registerSignatureHelpProvider` → 워커 `signature`). 같은 이름의 함수 오버로드를 모두 보여 주고(인자 타입 키로 중복 제거), 이미 친 인자가 단순 변수 이름이면 그 타입으로 맞는 오버로드를 고르며, 쉼표 수로 현재 매개변수를 정한다. 비어 있는 것:
+  - ① 매개변수 이름이 없다. `BoundSymbol.params`가 타입만 가져서 `half3 F(half3, half)`처럼 보인다. 바인더가 이름(가능하면 `in`/`out`/`inout`, 기본값)도 담게 한다.
+  - ② 현재 매개변수 강조가 틀릴 수 있다. 매개변수 라벨을 문자열로 넘겨서 Monaco가 라벨 안의 첫 일치를 칠한다(`float, float`면 늘 첫째). `[start, end]` 오프셋 라벨로 넘긴다.
+  - ③ 함수형 매크로가 빠졌다. URP API는 매크로가 많다(`SAMPLE_TEXTURE2D(tex, sampler, uv)`, `TRANSFORM_TEX`, `UNITY_SETUP_INSTANCE_ID` 등). 전처리기의 `macro.params`로 `SAMPLE_TEXTURE2D(textureName, samplerName, coord2)`를 보여 주고, 같은 이름의 정의가 여럿(플랫폼·키워드별)이면 오버로드처럼 넘겨 보게 하며 현재 프로파일에서 쓰이는 것을 활성으로.
+  - ④ HLSL 내장 함수(`lerp`, `saturate`, `mul`, `tex.Sample` 메서드 등)는 반환 타입 규칙만 있고(`types/builtins.ts`) 시그니처 목록이 없다. 이름 있는 시그니처 표를 데이터로 둔다(근거: Microsoft HLSL intrinsic 문서, 문장은 옮기지 않는다).
+  - ⑤ 활성 오버로드 고르기는 인자가 변수 이름일 때만 타입을 안다. 바인더의 식 타입(`tokenTypes`)을 써서 `a.xyz * 2` 같은 식도 판단.
+  - ⑥ 뒤로 훑는 스캔이 문자열·주석 안의 괄호와 쉼표를 센다. 렉서 토큰으로 바꾼다.
+  - ⑦ 각 시그니처 위 주석을 문서로 보여 준다(호버와 같은 출처).
+  - ⑧ 단축키: Monaco 기본 `Ctrl+Shift+Space`(매개변수 힌트 다시 열기)와 위젯이 열렸을 때 `↑`/`↓`·`Alt+↑`/`Alt+↓`(오버로드 넘기기)가 이 IDE에서 동작하는지 확인하고, 단축키 목록(`layout.shortcuts.*`)과 도움말 shortcuts·editor-navigation에 적는다. 호버에도 "오버로드 n개"와 넘겨 보기를 더한다.
+- [ ] 7m 탐색기 드래그 앤 드롭과 워크스페이스 조작(VS Code 기준). 이미 있는 것: 파일·폴더 하나를 폴더로 끌어 옮긴다(`virtual-workspace-panel.ts`, 자기 하위 폴더로는 금지, 표시 `is-drop-target`/`is-drop-forbidden`).
+  - ① 여러 개 선택한 채 끌기(지금은 잡은 하나만 옮긴다). 끄는 모양에 "항목 3개".
+  - ② `Ctrl`(Mac은 `Alt`)을 누른 채 놓으면 복사(복제).
+  - ③ 접힌 폴더 위에 0.5초 머무르면 펼침, 목록 위아래 끝에서 자동 스크롤.
+  - ④ 놓을 곳 표시를 VS Code처럼 대상 폴더 영역 전체로(파일 줄에 놓으면 그 부모 폴더 전체를 칠한다). 빈 곳에 놓으면 선택된 폴더가 아니라 루트로.
+  - ⑤ 이름 충돌: 바꾸기·둘 다 두기·취소를 묻는다(지금은 실패 문구).
+  - ⑥ 바깥(바탕화면) 파일·폴더·ZIP을 탐색기에 놓으면 가져오기(`.shader`·`.hlsl` 등 읽을 수 있는 것만, 폴더 구조 유지). 탐색기 파일을 편집기·탭 줄로 끌면 열기.
+  - ⑦ 이동·이름 바꾸기·삭제 실행 취소(`Ctrl+Z`, 탐색기에 초점이 있을 때)와 삭제 뒤 "실행 취소" 알림. 삭제 확인 창은 실행 취소가 생기면 여러 개일 때만.
+  - ⑧ 워크스페이스 만들기·전환: 7i의 `Assets` 루트 줄 전환기를 목록 + 검색 + 파일 수·마지막 수정 시각으로. 만들기는 빈 것 / 시작 셰이더(Unlit) / ZIP에서 고른다. 루트에서 `F2`로 인라인 이름 바꾸기, 워크스페이스 복제, 비었을 때 안내 화면(새 셰이더·ZIP 가져오기·Shaders에서 복사하는 법).
+- [ ] 7n 우클릭 메뉴 디자인. 지금(`shared/ui/context-menu.ts`, 75줄): 버튼 목록, 그룹 구분선, 단축키 표시, 화면 밖이면 안으로 밀기. 빠진 것:
+  - ① 키보드: 열 때 첫 항목에 초점, `↑`/`↓`/`Home`/`End`, `Enter`, `Esc` 후 원래 줄로 초점 복귀, 글자로 항목 찾기. `role="menu"`/`menuitem`/`separator`.
+  - ② 하위 메뉴(▸): 7i "새 셰이더 ▸ Unlit / Simple Lit / …", 마우스 경로를 고려한 지연 닫힘.
+  - ③ 모양: VS Code 메뉴 기준 줄 높이·여백·글자 크기(지금 항목 약 30px, 글자 16.5px로 패널 글자보다 크다), 둥근 모서리, 왼쪽 아이콘 칸(새 파일·새 폴더·복사·삭제 등 Lucide 아이콘, 없는 항목은 빈 칸으로 정렬), 마우스 올림 색을 IDE 강조색과 맞추기, 비활성 항목 대비, 위험 항목은 빨간 글자와 마우스 올림만.
+  - ④ 위치: 마우스 오른쪽 아래가 기본이고 넘치면 반대쪽으로 뒤집기(지금은 밀어 넣어 커서를 덮을 수 있다). 짧은 페이드.
+  - 공용 함수라 Shaders 탭 메뉴(`context.viewer.*`)도 함께 바뀐다.
 
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
 - [x] S1 도움말 문서 zh·ja 판 — `5c11703c`
@@ -840,7 +881,7 @@ V2 이름 정리와 Monaco 객체 타입:
     - [x] ru 화면 문구 — `a6c05992`. 영어 원문에서 옮겼다(용어집: шейдер, ключевое слово, проход, рабочая область). 따옴표는 «», 개수 문구는 "файлов: {count}"처럼 써서 복수형 문제를 피했다. 빠진 항목은 도움말 10편뿐
     - [x] fr 화면 문구 — `88f51267`. 영어 원문에서 옮겼다(용어: shader, mot-clé, passe, espace de travail, préréglage. Unity 설정·셰이더 이름은 영어 그대로). 따옴표는 « », 개수 문구는 "Fichiers : {count}"처럼 써서 단수·복수 문제를 피했다. 분석기 탭 이름이 길어 패널 밖으로 넘치던 것을 고쳤다(탭 이름 줄바꿈 허용, 매크로 연결 칸을 패널 너비에 고정). 빠진 항목은 도움말 10편뿐. 확인: `tsc`, `check:i18n`(fr=10), `check:runtime`, `check:cf-pages-limits`, `build`, 브라우저(`/fr/` 화면 문구, 분석기 가로 넘침 없음)
     - [x] es 화면 문구 — `cf646a62`. 영어 원문에서 옮겼다(용어: shader, palabra clave, pase, espacio de trabajo, preajuste. Unity 설정·셰이더 이름은 영어 그대로). 따옴표는 «», 개수 문구는 "Archivos: {count}"처럼 썼다. 빠진 항목은 도움말 10편뿐. 확인: `tsc`, `check:i18n`(es=10), `build`, 브라우저(`/es/` 화면 문구, 분석기 가로 넘침 없음)
-    - [x] pt-br 화면 문구 — 이 커밋. 영어 원문에서 브라질 표기로 옮겼다(용어: shader, palavra-chave, passe, espaço de trabalho, predefinição, arquivo, salvar. Unity 설정·셰이더 이름은 영어 그대로). 따옴표는 “ ”, 개수 문구는 "Arquivos: {count}"처럼 썼다. 빠진 항목은 도움말 10편뿐. 확인: `tsc`, `check:i18n`(pt-br=10), `build`, 브라우저(`/pt-br/` 화면 문구, 분석기 가로 넘침 없음)
+    - [x] pt-br 화면 문구 — `1f377bb8`. 영어 원문에서 브라질 표기로 옮겼다(용어: shader, palavra-chave, passe, espaço de trabalho, predefinição, arquivo, salvar. Unity 설정·셰이더 이름은 영어 그대로). 따옴표는 “ ”, 개수 문구는 "Arquivos: {count}"처럼 썼다. 빠진 항목은 도움말 10편뿐. 확인: `tsc`, `check:i18n`(pt-br=10), `build`, 브라우저(`/pt-br/` 화면 문구, 분석기 가로 넘침 없음)
   - 멈춘 지점(2026-12-02, 5시간 사용량 97%에서 멈춤): 구조(R9-0a~c, R9-1, R9-2), 용어집, ja·zh-cn 빠진 키는 끝났다(`check:i18n` 빠진 수: ko·zh-cn·ja 0). 남은 순서: ② 새 6개 언어(zh-tw, ru, fr, es, pt-br, de)마다 한 커밋으로 `src/i18n/<code>/ui.ts`(`VIEWER_TEXT` + `GRAPH_TEXT`)와 `site.ts`를 채운다(645항목씩. 용어는 용어집, zh-tw는 zh-cn 번역을 대만 표기로 옮기면 빠르다. 영어 원문은 `src/i18n/en/`) ③ 도움말 10편을 `content/<code>/`에 언어마다(`section`·`order`는 영어와 같게) ④ 언어별 브라우저 확인. 매 커밋 `pnpm check:i18n`의 빠진 개수가 줄어드는지 본다
 - 할 일
   1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. `src/i18n/<code>/ui.ts`(뷰어·그래프)와 `site.ts`(SEO·noscript·스캐폴드·도움말 절 이름) 모두
