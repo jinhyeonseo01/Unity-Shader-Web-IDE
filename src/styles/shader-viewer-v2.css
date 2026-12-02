@@ -3735,7 +3735,7 @@
     color: #dcdcdc;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content :is(p, ul, ol, dl, blockquote, pre, .md-table-wrap, .mermaid, .expressive-code, .md-admonition) {
+  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content :is(p, ul, ol, dl, blockquote, pre, .md-table-wrap, .md-admonition) {
     margin: 0 0 0.95rem;
   }
 
@@ -3895,32 +3895,6 @@
     font-weight: 600;
   }
 
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .expressive-code {
-    border-radius: 0.62rem;
-    border: 1px solid var(--svv2-docs-border);
-    background: var(--svv2-docs-pre-bg);
-    overflow: hidden;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .expressive-code figcaption {
-    border-bottom: 1px solid var(--svv2-docs-border);
-    background: var(--svv2-docs-panel-strong);
-    color: var(--svv2-docs-muted);
-    font-family: var(--font-mono);
-    font-size: 0.69rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.3rem 0.72rem;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .expressive-code pre {
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .md-admonition {
     border: 1px solid var(--svv2-docs-border);
     border-left: 4px solid var(--svv2-docs-accent);
@@ -3958,21 +3932,6 @@
     border: 1px solid var(--svv2-docs-border);
     border-radius: 0.4rem;
     background: transparent;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .mermaid {
-    width: 100%;
-    overflow: auto;
-    border: 1px solid var(--svv2-docs-border);
-    border-radius: 0.58rem;
-    background: var(--svv2-docs-panel);
-    padding: 0.82rem 0.9rem;
-  }
-
-  .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content .katex-display {
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0.2rem 0;
   }
 
   .shader-code-viewer-root--v2 .shader-viewer-v2-docs-content table {

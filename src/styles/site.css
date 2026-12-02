@@ -1,5 +1,4 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@600;700&display=swap");
-@import "katex/dist/katex.min.css";
 @import "tailwindcss";
 @import "./shader-viewer-shared.css";
 @import "./shader-viewer-v2.css";
@@ -127,22 +126,6 @@
     @apply bg-transparent p-0 text-[0.86rem] leading-7 text-slate-100;
   }
 
-  .doc-prose :where(.expressive-code) {
-    @apply my-6 overflow-hidden rounded-xl border border-slate-800 shadow-lg;
-  }
-
-  .doc-prose :where(.expressive-code pre) {
-    @apply my-0 rounded-none border-0 bg-transparent px-0 py-0 shadow-none;
-  }
-
-  .doc-prose :where(.expressive-code code) {
-    @apply bg-transparent p-0;
-  }
-
-  .doc-prose :where(.expressive-code figcaption) {
-    @apply border-b border-slate-700/60 bg-slate-900/90 px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-slate-300;
-  }
-
   .doc-prose .md-admonition {
     @apply my-6 rounded-xl border px-5 py-4 shadow-sm;
     background: color-mix(in oklab, white 92%, var(--color-accent-soft) 8%);
@@ -217,14 +200,6 @@
 
   .markdown-body img {
     @apply max-w-full rounded-lg border border-line/70 shadow-sm;
-  }
-
-  .markdown-body .mermaid {
-    @apply my-7 overflow-auto rounded-xl border border-line bg-white px-3 py-3 shadow-sm;
-  }
-
-  .markdown-body .katex-display {
-    @apply my-6 overflow-x-auto overflow-y-hidden py-2;
   }
 
   .toc-link.is-active {

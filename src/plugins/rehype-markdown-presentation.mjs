@@ -15,71 +15,6 @@ function getClassNames(node) {
   return [];
 }
 
-function getPropertyValue(node, propertyName) {
-  if (!node?.properties) {
-    return "";
-  }
-  const exact = node.properties[propertyName];
-  if (typeof exact === "string" && exact.trim()) {
-    return exact.trim();
-  }
-  const camel = propertyName.replace(/-([a-z])/g, (_match, letter) => letter.toUpperCase());
-  const camelValue = node.properties[camel];
-  if (typeof camelValue === "string" && camelValue.trim()) {
-    return camelValue.trim();
-  }
-  return "";
-}
-
-function normalizeFenceLanguage(language) {
-  const normalized = String(language || "").trim().toLowerCase();
-  if (!normalized) {
-    return "";
-  }
-  if (normalized === "c#" || normalized === "cs" || normalized === "csharp") {
-    return "csharp";
-  }
-  if (normalized === "shader" || normalized === "shaderlab") {
-    return "shaderlab";
-  }
-  return normalized;
-}
-
-function resolveCodeFenceLanguage(preNode, codeNode) {
-  const candidates = [
-    getPropertyValue(preNode, "data-language"),
-    getPropertyValue(codeNode, "data-language"),
-  ];
-
-  for (const className of [...getClassNames(preNode), ...getClassNames(codeNode)]) {
-    const match = className.match(/(?:lang|language)-([a-z0-9#+-]+)/iu);
-    if (match?.[1]) {
-      candidates.push(match[1]);
-    }
-  }
-
-  for (const candidate of candidates) {
-    const normalized = normalizeFenceLanguage(candidate);
-    if (normalized) {
-      return normalized;
-    }
-  }
-  return "";
-}
-
-function getTextContent(node) {
-  if (!node) {
-    return "";
-  }
-  if (node.type === "text") {
-    return String(node.value || "");
-  }
-  if (!Array.isArray(node.children)) {
-    return "";
-  }
-  return node.children.map((child) => getTextContent(child)).join("");
-}
-
 function createElement(tagName, properties, children = []) {
   return {
     type: "element",
@@ -146,22 +81,6 @@ function visitTree(parent) {
       }
       visitTree(node);
       continue;
-    }
-
-    if (node.tagName === "pre") {
-      const codeNode = node.children.find(
-        (child) => isElement(child) && child.tagName === "code",
-      );
-      const language = resolveCodeFenceLanguage(node, codeNode);
-
-      if (language === "mermaid" && codeNode) {
-        parent.children[index] = createElement(
-          "div",
-          { className: ["mermaid"] },
-          [{ type: "text", value: getTextContent(codeNode).replace(/\n$/, "") }],
-        );
-        continue;
-      }
     }
 
     visitTree(node);

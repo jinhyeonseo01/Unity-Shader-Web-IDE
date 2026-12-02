@@ -1,16 +1,12 @@
 import fs from "node:fs";
 import { defineConfig } from "astro/config";
-import mdx from "@astrojs/mdx";
 import { unified } from "@astrojs/markdown-remark";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
-import astroExpressiveCode from "astro-expressive-code";
 import rehypeExternalLinks from "rehype-external-links";
-import rehypeKatex from "rehype-katex";
 import remarkDirective from "remark-directive";
 import remarkDirectiveRehype from "remark-directive-rehype";
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
-import remarkMath from "remark-math";
 import {
   DEFAULT_SEO_LOCALE,
   SUPPORTED_SEO_LOCALES,
@@ -103,7 +99,7 @@ export default defineConfig({
   site: siteUrl,
   output: "static",
   publicDir: "book/public",
-  integrations: [astroExpressiveCode(), mdx(), sitemap({
+  integrations: [sitemap({
     filter: includeInSitemap,
     serialize: serializeSitemapItem,
     chunks: sitemapChunks,
@@ -115,13 +111,11 @@ export default defineConfig({
       remarkPlugins: [
         remarkDirective,
         remarkGithubAdmonitionsToDirectives,
-        remarkMath,
         remarkDocsContent,
         remarkDirectiveRehype,
       ],
       rehypePlugins: [
         [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
-        rehypeKatex,
         rehypeMarkdownPresentation,
       ],
     }),

@@ -1119,15 +1119,18 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
      - 가져오기 방식(`import { X } from "lucide"`, `IconNode` 배열)은 그대로다. 쓰는 아이콘 35개 중 둘이 1.x에서 다른 이름의 별칭이 되어 본래 이름으로 바꿨다: `MoreVertical`→`EllipsisVertical`(작업공간 메뉴), `Trash2`→`Trash`(그래프 노드 삭제. 1.x의 `Trash`가 예전 `Trash2`처럼 세로선 두 개가 있는 모양이다)
      - 1.85.0이 아니라 1.84.0: 1.85.0은 하루 전(2026-12-01)에 나와 pnpm 11의 최소 출시 기간에 걸리고, 그대로 받으면 `pnpm-workspace.yaml`에 `minimumReleaseAgeExclude`가 붙는다. 예외를 남기지 않으려고 기간을 넘긴 1.84.0을 썼다
      - 확인: `tsc --noEmit`, `pnpm verify`(7개), `check:cf-pages-limits` PASS, 브라우저(Lit.shader 툴바·메뉴 아이콘, 그래프 노드 삭제 아이콘 99개: 빈 SVG 없음, 실패한 요청은 `/api/site-counter`뿐)
-  2. [x] Astro 5.18→7.4.13, @astrojs/mdx 4.3→8.1.6 — 이 커밋
+  2. [x] Astro 5.18→7.4.13, @astrojs/mdx 4.3→8.1.6 — 156d8269
      - `.nvmrc` 22.12.0→22.23.5(astro 7은 Node >=22.23.4. Cloudflare Pages 대시보드에 `NODE_VERSION` 환경 변수가 있으면 그것이 `.nvmrc`보다 이긴다: 사용자 확인)
      - Astro 7의 기본 Markdown 처리기는 Sätteri이고 remark·rehype 플러그인을 돌리지 않는다. `@astrojs/markdown-remark` 7.3.10을 설치하고 `markdown.processor: unified({ remarkPlugins, rehypePlugins })`로 옮겼다(`markdown.remarkPlugins`·`rehypePlugins`는 deprecated). 우리 플러그인(remark-docs-content, rehype-markdown-presentation 등)을 그대로 쓰려면 unified가 맞다
      - `src/content.config.ts`: `z`를 `astro:content` 대신 `astro/zod`에서 가져온다(`astro:content`의 `z`는 Astro 8에서 빠진다)
      - Markdown 결과 비교: 같은 소스로 Astro 5와 7에서 `dist/ide-help-docs/*.json`(Markdown을 거치는 것은 도움말 문서뿐)을 만들어 비교했다. 다른 것은 표 안 줄바꿈 위치뿐이고(문서마다 글자 수가 같다) 화면에는 차이가 없다
      - Vite 8(rolldown)의 빌드 경고 두 개(큰 청크, file-view.ts 동적 가져오기)는 Astro 5 빌드에도 있던 것이다
      - 확인: `pnpm verify`(7개, `check` 0 errors·0 warnings), `check:cf-pages-limits` PASS, 브라우저(Lit.shader, 도움말 JSON 200·표 7개, 실패한 요청은 `/api/site-counter`뿐)
-  - 남은 것(2026-12-02, 5시간 사용량 92%에서 멈춤): 3 markdown 플러그인, 5 Monaco, 6 TypeScript 7 판단.
-  - 3단계 전에 판단할 것(2026-12-02 조사): `mermaid`·`gray-matter`는 어디서도 가져오지 않는다(mermaid는 rehype-markdown-presentation이 ```mermaid 블록을 `div.mermaid`로 바꾸기만 하고 그리는 코드가 없다). 도움말 문서에 수식·코드 블록이 하나도 없어 remark-math·rehype-katex·katex(CSS를 사이트 전체 CSS에 넣는다)와 astro-expressive-code도 지금은 결과에 쓰이지 않는다. 올리기보다 빼는 것이 나을 수 있다(사용자 결정)
+  3. markdown 플러그인 — 올리기 전에 쓰지 않는 것을 뺐다(사용자 결정 2026-12-02 "빼고 진행")
+     - a. [x] 쓰지 않는 의존성 제거 — 이 커밋: `mermaid`·`gray-matter`(어디서도 가져오지 않는다. mermaid는 ```mermaid 블록을 `div.mermaid`로 바꾸기만 하고 그리는 코드가 없었다), `remark-math`·`rehype-katex`·`katex`(도움말 문서에 수식이 없는데 KaTeX CSS·폰트가 사이트 전체에 들어갔다), `astro-expressive-code`(+ `ec.config.mjs`, 코드 블록이 없다), `@astrojs/mdx`(`.mdx` 파일이 없다). 이것들에만 걸린 CSS(`.mermaid`, `.katex-display`, `.expressive-code`)와 rehype-markdown-presentation의 mermaid 처리도 뺐다
+       - 결과: 도움말 JSON은 바이트까지 같다. 사이트 CSS 232KB→200KB, 배포 파일 4791→4730개
+       - 확인: `pnpm verify`(7개), `check` 0 errors·0 warnings, `check:cf-pages-limits` PASS
+  - 남은 것: 3b Markdown 처리기 판단(unified 유지 또는 Sätteri), 5 Monaco, 6 TypeScript 7 판단.
 
 #### R11. 렌더링 환경 설정(플랫폼 · URP 에셋 · 엔진 설정)과 프리셋 점검 (사용자 요청 2026-11-27, 설계 변경 2026-12-01 — 0~6단계, 마무리 점검, 남은 일 1~4 완료 2026-12-02)
 - 결정(사용자, 2026-12-01)
