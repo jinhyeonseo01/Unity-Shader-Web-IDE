@@ -119,7 +119,7 @@ const REFERENCE_GRAPH_TEXT = {
     "error.initialRoot": "초기 루트 파일을 결정할 수 없습니다",
     "error.bootstrap": "Shader reference graph 초기화 실패: {reason}",
   },
-  zh: {
+  "zh-cn": {
     "search.toggle.open": "打开文件搜索",
     "search.toggle.close": "关闭文件搜索",
     "search.title": "文件搜索",

@@ -21,7 +21,7 @@ Unity URP/Core 셰이더 소스(HLSL, ShaderLab)를 브라우저에서 읽고 �
 
 ## 화면
 
-기본 언어는 한국어이고, 다른 언어는 `/en/`, `/zh/`, `/ja/` 접두어가 붙습니다(언어 목록은 `src/lib/locale-codes.mjs` 한 곳).
+기본 언어는 한국어이고, 다른 언어는 `/en/`, `/zh-cn/`, `/ja/` 접두어가 붙습니다(언어 목록은 `src/lib/locale-codes.mjs` 한 곳).
 
 | 경로 | 내용 |
 |---|---|

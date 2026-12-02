@@ -10,6 +10,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchChrome } from "./_lib/headless-chrome.mjs";
+import { getLocaleInfo } from "../src/lib/locale-codes.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_DIR = path.join(ROOT, "public/images/ide-help");
@@ -26,7 +27,10 @@ function parseArgs(argv) {
 }
 
 const LIT_FORWARD = "<URP>/Shaders/LitForwardPass.hlsl";
-const prefix = (locale) => (locale === "ko" ? "" : `/${locale}`);
+const prefix = (locale) => {
+  const { prefix: localePrefix } = getLocaleInfo(locale);
+  return localePrefix ? `/${localePrefix}` : "";
+};
 const ideUrl = (locale, page = "", query = "") => `${prefix(locale)}/ide/${page}${query ? `?${query}` : ""}`;
 const fileQuery = (fileId, line) => `file=${encodeURIComponent(fileId)}${line ? `&line=${line}` : ""}`;
 

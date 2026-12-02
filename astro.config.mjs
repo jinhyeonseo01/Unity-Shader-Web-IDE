@@ -9,6 +9,7 @@ import {
   getSeoRoutePolicy,
   isSitemapEligiblePath,
 } from "./src/lib/seo-route-policy.mjs";
+import { getLocaleInfo } from "./src/lib/locale-codes.mjs";
 import markdownTableWrap from "./src/plugins/markdown-table-wrap.mjs";
 
 const siteUrl = (process.env.SITE_URL || "https://uslearn.clerindev.com").replace(/\/+$/, "");
@@ -19,13 +20,11 @@ function includeInSitemap(page) {
 }
 
 function withSitemapLocalePrefix(routePath, locale) {
-  if (locale === DEFAULT_SEO_LOCALE) {
+  const { prefix } = getLocaleInfo(locale);
+  if (!prefix) {
     return routePath;
   }
-  if (routePath === "/") {
-    return `/${locale}/`;
-  }
-  return `/${locale}${routePath}`;
+  return routePath === "/" ? `/${prefix}/` : `/${prefix}${routePath}`;
 }
 
 function resolveSitemapAlternateLinks(pageUrl) {
@@ -43,7 +42,7 @@ function resolveSitemapAlternateLinks(pageUrl) {
         return null;
       }
       return {
-        lang: locale,
+        lang: getLocaleInfo(locale).htmlLang,
         url: new URL(routePath, siteUrl).toString(),
       };
     })

@@ -194,7 +194,7 @@ const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
       "Symbol index and include graph exploration",
     ],
   },
-  zh: {
+  "zh-cn": {
     internalLinksLabel: "IDE 相关链接",
     homeLabel: "首页",
     browserRequirements: "需要 JavaScript 与现代浏览器。",
@@ -439,7 +439,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
     <meta name="description" content={seoDescription} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonicalUrl} />
-    {alternateUrls.map((alt) => <link rel="alternate" hreflang={alt.locale} href={alt.href} />)}
+    {alternateUrls.map((alt) => <link rel="alternate" hreflang={getIdeHtmlLang(alt.locale)} href={alt.href} />)}
     <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
 
     <meta property="og:type" content="website" />

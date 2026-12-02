@@ -47,7 +47,7 @@ const VIEWER_HELP_SECTION_LABELS: Record<ViewerHelpLocale, Record<ViewerHelpSect
     workspace: "Workspaces",
     reference: "Reference",
   },
-  zh: {
+  "zh-cn": {
     start: "入门",
     reading: "阅读代码",
     analysis: "分析与设置",

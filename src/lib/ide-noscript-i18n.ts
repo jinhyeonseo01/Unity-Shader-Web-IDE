@@ -53,7 +53,7 @@ const IDE_NOSCRIPT_TEXTS: Record<IdeLocale, IdeNoscriptText> = {
       docs: "Documents",
     },
   },
-  zh: {
+  "zh-cn": {
     heading: "Unity URP/Core Shader IntelliSense",
     description:
       "该 IDE 提供 Unity 6 URP/Core 着色器代码浏览、定义/引用跳转、工作区编辑，以及符号索引与关系图浏览。",

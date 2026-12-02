@@ -31,7 +31,7 @@ const IDE_SEO_DESCRIPTIONS: Record<IdeLocale, Record<IdeWorkbenchPage, string>> 
     graph: "Follow the #include relationships between Unity 6 URP/Core shader files as an interactive graph.",
     docs: `Guides for the ${SITE_NAME}: the layout, keyword variants, the analyzer, display settings, workspaces and shortcuts.`,
   },
-  zh: {
+  "zh-cn": {
     code: "在浏览器中借助 IntelliSense 阅读 Unity 6 URP/Core 着色器源码：跳转到定义、查找引用、悬停信息，并按 Unity 的编译方式解析关键字变体。",
     edit: "在浏览器中基于 Unity 6 URP/Core 编辑你自己的 .shader 与 .hlsl 文件，提供同样的 IntelliSense、文件夹、ZIP 导入导出与分享链接。",
     index: "搜索 Unity 6 URP/Core 着色器中的 HLSL 函数、结构体、宏与变量，并直接跳转到定义位置。",

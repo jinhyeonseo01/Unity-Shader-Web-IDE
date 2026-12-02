@@ -10,7 +10,7 @@ export type { ViewerLocale } from "./i18n-types";
 const TEXT_BY_LOCALE: Record<ViewerLocale, Record<ViewerTextKey, string>> = {
   en: EN_TEXT,
   ko: KO_TEXT,
-  zh: ZH_TEXT,
+  "zh-cn": ZH_TEXT,
   ja: JA_TEXT,
 };
 

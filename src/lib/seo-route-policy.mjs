@@ -11,6 +11,7 @@ import {
   IDE_LOCALE_ORDER,
   IDE_PAGE_ROUTES,
 } from "./ide-route-config.mjs";
+import { getLocaleInfo } from "./locale-codes.mjs";
 
 export { IDE_FILE_INDEX_ROUTE_PATH } from "./ide-file-routes.mjs";
 export { IDE_PAGE_ROUTES } from "./ide-route-config.mjs";
@@ -27,7 +28,7 @@ const REMOVED_LEGACY_ROUTE_PATHS = new Set([
 ]);
 const REQUIRED_SITEMAP_ROUTE_PATHS = [
   ...SUPPORTED_SEO_LOCALES.filter((locale) => INDEXABLE_HOME_LOCALES.has(locale)).map((locale) =>
-    locale === DEFAULT_SEO_LOCALE ? "/" : `/${locale}/`,
+    locale === DEFAULT_SEO_LOCALE ? "/" : `/${getLocaleInfo(locale).prefix}/`,
   ),
   ...SUPPORTED_SEO_LOCALES.flatMap((locale) => Object.values(IDE_PAGE_ROUTES[locale])),
   IDE_FILE_INDEX_ROUTE_PATH,
@@ -78,7 +79,7 @@ function stripLocalePrefix(pathname) {
   const normalized = normalizeRoutePath(pathname);
   for (const locale of SUPPORTED_SEO_LOCALES) {
     if (locale === DEFAULT_SEO_LOCALE) continue;
-    const prefix = `/${locale}`;
+    const prefix = `/${getLocaleInfo(locale).prefix}`;
     if (normalized === prefix || normalized === `${prefix}/`) {
       return { locale, baseRoutePath: "/" };
     }

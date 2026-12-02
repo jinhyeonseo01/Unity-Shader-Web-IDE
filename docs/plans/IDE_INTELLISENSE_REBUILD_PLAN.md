@@ -800,15 +800,15 @@ V2 이름 정리와 Monaco 객체 타입:
   - c. 번역 파일: `src/i18n/<code>/ui.ts`(런타임: 뷰어·그래프·도움말 절 이름)와 `site.ts`(빌드 때만: SEO 설명, noscript, 레이아웃 스캐폴드). 영어만 완전하고 나머지는 부분. 영어로 돌아가는 규칙은 함수 하나. 클라이언트는 영어와 자기 언어 ui만 불러온다(10개 언어를 모두 번들하지 않게)
 - 진행(사용자 승인 2026-12-02: 위 설계, 단계마다 커밋)
   - [x] R9-0a 언어 레지스트리 — `b0edc7a9`. `LOCALES`(code·prefix·htmlLang·ogLocale·nativeName·aliases), `getLocaleInfo`, `FALLBACK_LOCALE_CODE = "en"`. 여기서 만든다: `normalizeLocaleCode`(별칭), 경로 접두어(`locale-routing.ts`, `ide-route-config.mjs`), html lang·og(`seo.ts`), SEO 검사의 기대값, 언어 메뉴(문구 키 `language.ko/en/zh/ja` 삭제). 경로 dataset 20개 → `data-locale-routes` JSON 하나. 확인: `tsc`, `check:runtime`, `build` + `check:site`, 브라우저 언어 메뉴(en → ja 이동)
-  - [x] R9-0b 페이지 `[locale]` 동적 경로 — 이 커밋. `src/pages/{en,zh,ja}/` 사본 18개 → `src/pages/[locale]/` 6개, `getStaticPaths = prefixedLocalePaths`(`src/lib/locale-pages.ts`, 접두어가 있는 언어마다 한 장. 경로 인자는 접두어, 페이지는 코드를 받는다). 확인: `build`(en 출력 목록 그대로), `check:site`
-  - [ ] 중국어 코드를 지역 기준으로(사용자 결정 2026-12-02): 간체 `zh` → `zh-cn`(`/zh-cn/`, lang `zh-CN`, og `zh_CN`), 번체는 `zh-tw`(`/zh-tw/`, lang `zh-TW`, og `zh_TW`). 옛 `/zh/*`는 `/zh-cn/`으로 301, 옛 값 `zh`·`zh-hans`는 별칭
+  - [x] R9-0b 페이지 `[locale]` 동적 경로 — `5e6af2fa`. `src/pages/{en,zh,ja}/` 사본 18개 → `src/pages/[locale]/` 6개, `getStaticPaths = prefixedLocalePaths`(`src/lib/locale-pages.ts`, 접두어가 있는 언어마다 한 장. 경로 인자는 접두어, 페이지는 코드를 받는다). 확인: `build`(en 출력 목록 그대로), `check:site`
+  - [x] 중국어 코드를 지역 기준으로(사용자 결정 2026-12-02) — 이 커밋. 간체 `zh` → `zh-cn`(`/zh-cn/`, lang `zh-CN`, og `zh_CN`), 번체는 R9-2에서 `zh-tw`(`/zh-tw/`, lang `zh-TW`, og `zh_TW`). 도움말 폴더 `content/zh` → `content/zh-cn`. 호환 유지 없이 바꾼다(사용자 결정): 옛 `/zh/*` 리다이렉트를 두지 않고, 옛 값을 받던 레지스트리 `aliases` 칸도 지웠다(언어 값은 빌드가 넣는 `data-locale`·`<html lang>`뿐이고, 소문자로 바꾸면 코드와 같다). 주소 접두어를 코드로 짐작하던 곳(`seo-route-policy`, sitemap, SEO 검사, 도움말 스크린샷 도구)도 레지스트리의 `prefix`로, hreflang은 코드 대신 `htmlLang`(`zh-CN`)으로 바꿨다(페이지·sitemap·검사). 확인: `tsc`, `build` + `check:site`, `check:runtime`, `test:core`
   - [ ] R9-0c 번역 파일(`src/i18n/<code>/ui.ts`·`site.ts`)과 언어별 로딩
   - [ ] R9-1 `check:i18n`
   - [ ] R9-2 언어 6개. 레지스트리에 `hreflang` 목록 칸을 더한다(사용자 질문 2026-12-02: Google은 지역 코드와 ISO 15924 문자 코드를 모두 인식한다). 기준 값은 지역 코드(사용자 결정: `zh-CN`·`zh-TW`). hreflang에는 같은 주소로 `zh-Hans`·`zh-SG`(간체), `zh-Hant`·`zh-HK`(번체)를 더한다
   - [ ] R9-3 용어집과 번역(언어마다 커밋), R9-4 도움말 문서, R9-5 브라우저 확인
 - 할 일
   1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. 사이트 공용 텍스트(noscript `src/lib/ide-noscript-i18n.ts`, SEO `src/lib/ide-seo.ts`, 그래프)도 포함
-  2. 언어 코드와 주소: zh-Hant·ru·fr·es·pt-BR·de 추가. 주소 접두어(`/zh-hant/` 등)와 hreflang, sitemap, 언어 선택 목록. 파일 페이지(3,500여 개)는 언어별로 늘리지 않는다(Cloudflare 파일 수 한도, `check:cf-pages-limits`)
+  2. 언어 코드와 주소: zh-tw·ru·fr·es·pt-BR·de 추가. 주소 접두어(`/zh-tw/` 등)와 hreflang, sitemap, 언어 선택 목록. 파일 페이지(3,500여 개)는 언어별로 늘리지 않는다(Cloudflare 파일 수 한도, `check:cf-pages-limits`)
   3. 번역: 뷰어 507키 × 6개 언어와 zh·ja의 빠진 286키. 용어집(Pass, 키워드, 셰이더, 호스트 등)을 먼저 정해 일관되게
   4. 문서(R8)를 10개 언어로. 번역이 없는 언어는 이미 영어 문서를 보인다(`help-docs.ts`)
   5. 검증: 언어마다 주요 화면을 브라우저로 열어 넘침·잘림을 확인한다

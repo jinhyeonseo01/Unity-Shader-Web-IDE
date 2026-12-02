@@ -15,7 +15,7 @@ import {
 import { IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
 import { readIndexV5 } from "../../src/lib/index-v5.mjs";
-import { LOCALES } from "../../src/lib/locale-codes.mjs";
+import { LOCALES, getLocaleInfo } from "../../src/lib/locale-codes.mjs";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");
@@ -32,7 +32,7 @@ const EXPECTED_HTML_LANG_BY_LOCALE = Object.fromEntries(LOCALES.map((locale) => 
 const EXPECTED_OG_LOCALE_BY_LOCALE = Object.fromEntries(LOCALES.map((locale) => [locale.code, locale.ogLocale]));
 const IDE_CODE_COMPATIBILITY_ROUTES = new Map(
   SUPPORTED_SEO_LOCALES.map((locale) => [
-    normalizeExactRoutePath(locale === DEFAULT_SEO_LOCALE ? "/ide/" : `/${locale}/ide/`),
+    normalizeExactRoutePath(withLocalePrefix("/ide/", locale)),
     IDE_PAGE_ROUTES[locale].code,
   ]),
 );
@@ -410,7 +410,7 @@ function getExpectedAlternateRoutePaths(policy) {
     const routePath = withLocalePrefix(policy.baseRoutePath, locale);
     const alternatePolicy = getSeoRoutePolicy(routePath);
     if (!alternatePolicy.indexable) continue;
-    expected.set(locale, routePath);
+    expected.set(getLocaleInfo(locale).htmlLang, routePath);
   }
   return expected;
 }
@@ -840,13 +840,11 @@ function formatFilePath(filePath) {
 }
 
 function withLocalePrefix(routePath, locale) {
-  if (locale === "ko") {
+  const { prefix } = getLocaleInfo(locale);
+  if (!prefix) {
     return routePath;
   }
-  if (routePath === "/") {
-    return `/${locale}/`;
-  }
-  return `/${locale}${routePath}`;
+  return routePath === "/" ? `/${prefix}/` : `/${prefix}${routePath}`;
 }
 
 function main() {
@@ -1042,7 +1040,7 @@ function main() {
   const explicitNoindexPaths = [...new Set([
     ...IDE_CODE_COMPATIBILITY_ROUTES.keys(),
     ...SUPPORTED_SEO_LOCALES.filter((locale) => !INDEXABLE_HOME_LOCALES.has(locale)).map((locale) =>
-      locale === "ko" ? "/" : `/${locale}/`,
+      withLocalePrefix("/", locale),
     ),
   ])];
 
