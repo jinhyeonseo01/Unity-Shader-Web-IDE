@@ -189,28 +189,28 @@ export const ZH_TEXT: Record<ViewerTextKey, string> = {
   "status.workspace.reset.failed": "工作区重置失败 · {reason}",
   "workspace.template.hlsl-urp-include.label": ".hlsl（URP helper include）",
   "workspace.template.hlsl-urp-include.description":
-    "包含 Unity 6.5 / URP 17.5 的 Core/Lighting 引入与主光照计算示例的 helper 模板。",
+    "包含 Unity 6 / URP 17 的 Core/Lighting 引入与主光照计算示例的 helper 模板。",
   "workspace.template.hlsl-shadergraph-custom-function.label": ".hlsl（Shader Graph Custom Function）",
   "workspace.template.hlsl-shadergraph-custom-function.description":
-    "面向 Unity 6.5 Shader Graph File 模式的模板，包含 SHADERGRAPH_PREVIEW 与 _float/_half 入口。",
+    "面向 Unity 6 Shader Graph File 模式的模板，包含 SHADERGRAPH_PREVIEW 与 _float/_half 入口。",
   "workspace.template.hlsli-shared-include.label": ".hlsli（共享 include）",
   "workspace.template.hlsli-shared-include.description":
     "适合放共享 struct 与小型光照工具函数的 include guard 模板。",
   "workspace.template.shader-urp-forward.label": ".shader（URP forward starter）",
   "workspace.template.shader-urp-forward.description":
-    "包含 Unity 6.5 / URP 17.5 forward-only 基础 Pass 的着色器起始模板。",
+    "包含 Unity 6 / URP 17 forward-only 基础 Pass 的着色器起始模板。",
   "workspace.template.shader-urp-ugui-image.label": ".shader（uGUI Image / Canvas UI）",
   "workspace.template.shader-urp-ugui-image.description":
-    "面向 Unity 6.5 CanvasRenderer 的 UI 着色器起始模板，包含 stencil、RectMask2D clip rect 与 UI alpha clip 处理。",
+    "面向 Unity 6 CanvasRenderer 的 UI 着色器起始模板，包含 stencil、RectMask2D clip rect 与 UI alpha clip 处理。",
   "workspace.template.shader-urp-fullscreen-blit.label": ".shader（URP Fullscreen Blit / PostFX）",
   "workspace.template.shader-urp-fullscreen-blit.description":
-    "面向 Unity 6.5 / URP 17.5 Full Screen Pass Renderer Feature 或 AddBlitPass 效果的全屏 blit 模板。",
+    "面向 Unity 6 / URP 17 Full Screen Pass Renderer Feature 或 AddBlitPass 效果的全屏 blit 模板。",
   "workspace.template.shader-urp-particles-unlit.label": ".shader（URP Particles Unlit）",
   "workspace.template.shader-urp-particles-unlit.description":
-    "遵循 Unity 6.5 / URP 17.5 包内粒子属性、关键词与 pass 结构的 Particles Unlit 模板。",
+    "遵循 Unity 6 / URP 17 包内粒子属性、关键词与 pass 结构的 Particles Unlit 模板。",
   "workspace.template.urtshader-unified-rt.label": ".urtshader（Unified RT wrapper）",
   "workspace.template.urtshader-unified-rt.description":
-    "与同目录 .hlsl 文件配套使用的 Unity 6.5 / URP 17.5 Unified RT 包装模板。",
+    "与同目录 .hlsl 文件配套使用的 Unity 6 / URP 17 Unified RT 包装模板。",
   "workspace.template.compute-rwtexture-kernel.label": ".compute（RWTexture kernel）",
   "workspace.template.compute-rwtexture-kernel.description":
     "带有可直接试用的 RWTexture CSMain 示例的 compute 模板。",

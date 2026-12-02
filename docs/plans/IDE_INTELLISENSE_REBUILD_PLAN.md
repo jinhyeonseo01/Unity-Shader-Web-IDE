@@ -3,7 +3,7 @@ title: Shader IDE 인텔리센스·하이라이트 재구축 계획
 status: in-progress
 created: 2026-11-21
 updated: 2026-12-02
-scope: src/analysis-core/**, src/scripts/shader-ide/**, src/pages/**, tools/build-index.mjs, tools/checks/**, book/public/generated/v5/**, docs/**
+scope: src/analysis-core/**, src/scripts/shader-ide/**, src/pages/**, tools/build-index.mjs, tools/checks/**, public/generated/v5/**, docs/**
 ---
 
 # Shader IDE 인텔리센스·하이라이트 재구축 계획
@@ -18,11 +18,11 @@ scope: src/analysis-core/**, src/scripts/shader-ide/**, src/pages/**, tools/buil
 - **문제(2026-11-21, v2)**: 정규식 줄 스캐너, 생성기와 워커의 서로 다른 파서, 자기 출력을 다시 읽는 생성기, 문자열 타입, 이름 기반 후보 병합, 매크로 미전개, 매크로 값을 보지 않는 분기 판정, 메인 스레드 조정 코드 약 9,400줄. 상세는 기록 문서 §0·§1
 - **방향**: Node(생성기)와 브라우저(워커)가 같은 TypeScript 분석 코어를 쓴다. 전처리기(매크로 전개, 원본 위치 추적), 오류 허용 재귀 하강 HLSL 파서, 바인더, 타입 체커로 "빌드 프로파일"(활성 define 집합) 단위의 결정적 분석을 한다. 메인 스레드는 Monaco 어댑터 수준으로 줄인다
 - **결과(2026-12-02)**: Phase 0~7, 우선 작업 NC·PA, R1~R8·R10·R11, 워크스페이스 W1~W7을 끝냈다(§9 "끝낸 단계")
-  - 분석 코어 `src/analysis-core`, 생성기 `tools/build-index.mjs` → Index v5(`book/public/generated/v5/`), 워크스페이스 분석 워커 `analysis-v5-worker`
+  - 분석 코어 `src/analysis-core`, 생성기 `tools/build-index.mjs` → Index v5(`public/generated/v5/`), 워크스페이스 분석 워커 `analysis-v5-worker`
   - v2 생성기·워커·생성 데이터·조정 코드를 지웠다
   - 파일·폴더·심볼 진입 페이지와 sitemap(§3.10)
   - 검증은 `pnpm verify` 하나(약 3분)
-- **남은 것**: §9 "남은 작업"(문서 압축, §8 결정 반영 S1~S7, V2 이름 정리, R9)과 사람 작업
+- **남은 것**: §9 "남은 작업"(R9, S7)과 사람 작업
 
 ## 1. 현황 진단
 
@@ -723,7 +723,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 우선 작업 NC | 컴파일되지 않는 코드 표시, 우클릭 정리(NC0~NC6, §3.12) | 우선 작업 NC |
 | 우선 작업 PA | 분석 파싱 결함(PA0~PA6, §3.13). 파싱 오류가 있는 분석 456 → 42개, 패스 unit 오류는 생성 실패로 처리 | 우선 작업 PA |
 | Phase 7 검색 노출 | 파일·폴더·심볼·빌트인 페이지, sitemap 분할, 301, 배포 빌드에서 색인 생성 빼기. 사람 작업이 남음 | Phase 7 |
-| 점검 A~C | 워크스페이스·Index·Graph가 새 분석 기반으로 동작(`docs/reviews/runtime-check-2026-11-25.md`). 브라우저 자동화는 §8 9에서 결정 | 점검 |
+| 점검 A~C | 워크스페이스·Index·Graph가 새 분석 기반으로 동작(결과는 기록 문서 §9 점검 A). 브라우저 자동화는 §8 9에서 결정 | 점검 |
 | 검증·빌드 속도 정리 | 전체 검증 약 17분 → 약 3분(`pnpm verify`) — `a3c0ebcb`, `34ec2f84`, `0c0a4164` | 검증·빌드 속도 정리 |
 | `#define` 본문 속 매크로 이름 연결 | 전개되지 않는 본문의 매크로 이름 822곳 연결 — `e26a79e1` | 버그 |
 | 계획 문서 정리 | 끝난 단계의 기록을 기록 문서로 옮김(1,802 → 998줄) — `6ff05a34` | — |
@@ -732,8 +732,8 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | R3 패키지 순서 | URP → CORE → BUILTIN(`src/lib/package-order.mjs`) — `0e431cbe` | R3 |
 | R4 좌측 파일 패널 | 필터·아웃라인·폭 조절 — `b6e9cc0a`, `cc17fbf3`, `a688e83b` | R4 |
 | R7 Files 탭·Index | 상단 Files 탭(`/ide/files/`), Index 재디자인 | R7 |
-| R5 설정 옵션 점검 | 확인표, 효과 없는 옵션 숨김(`SETTINGS_OPTIONS_REVIEW_PLAN.md`) | R5 |
-| R6 전처리 우측 패널 | 키워드·분석 문맥 패널(`PREPROCESS_PANEL_UI_PLAN.md`) — 2단계 `276e382f` | R6 |
+| R5 설정 옵션 점검 | 확인표, 효과 없는 옵션 숨김(기록 문서 §9 R5) | R5 |
+| R6 전처리 우측 패널 | 키워드·분석 문맥 패널(기록 문서 §9 R6) — 2단계 `276e382f` | R6 |
 | R8 Documents 탭 | 재디자인, ko·en 문서 10편 재작성, `pnpm shots:help` | R8 |
 | R10 의존성 업데이트 | Astro 7, Monaco 0.58(npm ESM), TS 6, lucide 1.x, 쓰지 않는 의존성 제거·검사, pnpm 11.7.0 고정. TS 7은 `@astrojs/check`가 지원하지 않아 보류 | R10 |
 | R11 렌더링 환경 | Unity 주입 define 재검토, URP 에셋 방식 설정 모델, 프리셋 점검, `Packages/` 6000.6.11f1 | R11 |
@@ -753,7 +753,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 3 | ~~V2 이름 정리와 Monaco 객체 타입~~ | 끝(2026-12-02, 아래) |
 | 4 | ~~S6 브랜딩~~ | 끝(2026-12-02, 아래) |
 | 5 | ~~S1 도움말 zh·ja~~ | 끝(2026-12-02, 아래) |
-| 6 | 정리: 구조·정크 코드·정크 파일·문서 싱크 | 사용자 요청(2026-12-02). 아래 "정리 단계" |
+| 6 | ~~정리: 구조·정크 코드·검사·정크 파일·문서 싱크~~ | 끝(2026-12-02, 아래 "정리 단계") |
 | 7 | R9 지원 언어 10개와 i18n 검수 | 아래 |
 | 8 | S7 동작 확인 도구 | |
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
@@ -782,8 +782,8 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 - [x] 저장 키 이름 바꾸기 — `7890aaea`. 사용자가 파괴적 변경을 허락했다(2026-12-02: 옛 데이터를 옮기지 않아도 된다). localStorage·sessionStorage 키 접두어 `shader-viewer-v2.`·`shader-viewer-v2:` → `shader-ide.`·`shader-ide:`, 이름공간 `VIEWER_STORAGE_VERSION_DIR` `urp-17.5.0` → `main`(패키지 버전이 아니다. 테스트는 자기 이름공간을 넘긴다). 워크스페이스 IndexedDB는 `shader-ide.virtual-workspace:main`. 옛 키·세션 키와 옛 DB 두 개(`shader-viewer-v2.virtual-workspace:urp-17.5.0`, `shader-viewer-v2-preprocess-cache`)는 `state/legacy-storage-cleanup.ts`가 브라우저마다 한 번 지운다(옮기지 않음). 확인: `pnpm verify`, 브라우저(옛 키·세션·DB를 넣고 열면 모두 사라지고 새 이름으로 저장)
 - [x] 정크 코드 — `34993e9b`. 그래프의 옛 실험 경로를 지웠다: `?rg-layout=v1`(`RadialLayoutVersion`, `layoutVersion`)과 `?rg-primary=legacy`(`enableRepresentativeV2`, `selectPrimaryEdgeIndexesLegacy`, `representativeEdgeScoreLegacy`). 섹터 정보가 없을 때의 단순 배치는 `sectored` 플래그로 그대로 둔다(`buildEvenLayerAngles`). 상태 줄의 "대표 v2"도 뺐다. `?rg-traversal=dfs`는 남긴다(상태 줄에 BFS/DFS로 보이는 탐색 순서). `build-profile.ts`의 `defaultSelection`·`enabledKeywords`·`withKeyword`·`singleToggleProfiles`(앱은 `keyword-selection.ts`를 쓴다. 테스트는 그룹 파싱만 확인하도록 고쳤다), 읽히지 않던 `projectIndexSource`, 다른 파일이 쓰지 않던 export 24개와 그 때문에 남은 지역 선언(`tsc --noUnusedLocals`로 src 0건)을 지웠다. 사용자 텍스트의 내부 용어("청크 로딩", "Index v5")를 바꿨다. 남긴 것: `seo-route-policy`의 `/viewer-v2/`(지운 옛 주소를 sitemap·색인에서 막는 목록), `blockMap`(ShaderLab 블록 경계로 쓰임). 확인: `pnpm verify`, `test:core` 86개, 브라우저 그래프 페이지
 - [x] 검사·검증 로직 정리(사용자 요청 2026-12-02) — `68b82adf`. 지운 것: `check:no-v1-runtime`(옛 v1 뷰어 잔재 검사, `check:runtime`에서도 뺐다. 6개 검사), 어느 도구도 불러오지 않던 `tools/_lib/hlsl-intrinsics.mjs`(뷰어의 `language/hlsl-intrinsics.ts`와 겹친 목록), 옛 기록 `tools/checks/oracle/baseline-v2.json`·`result-core-all.json`과 `thresholds.json`의 `baselineV2`(수치는 LOG에 남아 있다). 남긴 것: verify 밖 단독 검사(`check:keywords`·`unity-defines`·`host-bridge`·`perf-core`·`core-preprocess`·`oracle`·`environment-oracle`)는 모두 돌려 보니 지금 코드에서 통과하고 각자 다른 것을 잡는다. `review:sample`은 사람 작업(판정 열 채우기)이 남아 있어 둔다. SEO 검사의 옛 주소 301·잔재 검사는 검색 결과에 남은 주소를 지키므로 둔다. 확인: `check:runtime`, `check:oracle`, `check:environment-oracle`
-- [x] 정크 파일·폴더 — 이 커밋. `book/public` → `public/`(책 사이트 시절 이름. Astro 기본값이라 `publicDir` 설정을 뺐다. 색인은 `public/generated/v5/`). git에 잘못 올라가 있던 `.npm-cache/`(16개)와 `output/`(서버 로그·pid·크래시 덤프·옛 스크린샷 9개)를 빼고 `/output/`을 무시 목록에 넣었다. 로컬에서도 지웠다: `output/`, `.npm-cache/`, `.cache/npm`, 남은 vite 캐시 5개(`.cache/vite-site-seo-*`), 빈 `.agents/`, `.playwright-cli/`, 라우트 빈 폴더 `ide/files/[package]`(4개 언어). SEO 검사가 보던 없는 폴더 `docs/runbooks`를 `docs/guides`로. 남긴 것: `PackageLoader/`(사람 작업 목록에 선택 삭제로 있다), `.pnpm-store`, `.astro`, `.node-version`·`.nvmrc`(Cloudflare와 nvm이 각자 읽는다). `.tmp-*` 잔여물은 없었다. 확인: `pnpm verify`(색인 재생성 포함), `dist/`에 `_headers`·`_redirects`·이미지가 들어간다
-- 문서 싱크: 현행 문서(`docs/guides`, `docs/specs`, README)가 지금 코드와 맞는지 확인하고, 필요 없어진 문서(`docs/reviews` 등 끝난 검토, 옛 계획 문서)는 지운다. 기록 문서는 남긴다
+- [x] 정크 파일·폴더 — `7bcbffc3`. `book/public` → `public/`(책 사이트 시절 이름. Astro 기본값이라 `publicDir` 설정을 뺐다. 색인은 `public/generated/v5/`). git에 잘못 올라가 있던 `.npm-cache/`(16개)와 `output/`(서버 로그·pid·크래시 덤프·옛 스크린샷 9개)를 빼고 `/output/`을 무시 목록에 넣었다. 로컬에서도 지웠다: `output/`, `.npm-cache/`, `.cache/npm`, 남은 vite 캐시 5개(`.cache/vite-site-seo-*`), 빈 `.agents/`, `.playwright-cli/`, 라우트 빈 폴더 `ide/files/[package]`(4개 언어). SEO 검사가 보던 없는 폴더 `docs/runbooks`를 `docs/guides`로. 남긴 것: `PackageLoader/`(사람 작업 목록에 선택 삭제로 있다), `.pnpm-store`, `.astro`, `.node-version`·`.nvmrc`(Cloudflare와 nvm이 각자 읽는다). `.tmp-*` 잔여물은 없었다. 확인: `pnpm verify`(색인 재생성 포함), `dist/`에 `_headers`·`_redirects`·이미지가 들어간다
+- [x] 문서 싱크 — 이 커밋. 지운 문서: 끝난 보조 계획 `PREPROCESS_PANEL_UI_PLAN.md`(R6)·`SETTINGS_OPTIONS_REVIEW_PLAN.md`(R5), 끝난 검토 `keyword-presets-2026-11-25`·`runtime-check-2026-11-25`·`settings-options-2026-11-27`(내용은 기록 문서 §9에 있다). 남긴 검토: `unity-injected-defines`·`urp-settings-keywords`(코드 주석이 근거로 가리킨다), `rendering-environment-oracle`(기준값과 다시 돌리는 명령), `definition-sample`(사람 작업이 남음). 고친 문서: README(화면 경로 표, 분석 구조에서 v2 워커 설명 제거), 그래프 명세(데이터 출처는 Index v5 manifest, 없는 runbook 링크·URL 옵션 정리), 사이트 카운터 명세(없는 `DocsLayout.astro`·`src/lib/i18n-text.ts`·`ui/layout.ts` 대신 실제 파일), 패키지 갱신 가이드(옛 생성기 문제 해결 행 제거, Unity 실측 3종 다시 뽑기, 버전에 묶인 값 목록), 검증 명령 안내(`check:unity-defines`·`check:environment-oracle` 추가), 기록 문서 머리에 지운 파일 목록. 워크스페이스 템플릿 문구 "Unity 6.5 / URP 17.5"(패키지는 17.6)를 "Unity 6 / URP 17"로 바꿔 패키지를 올릴 때 고칠 곳에서 뺐다. 확인: `tsc`, `check:runtime`, `check:seo-indexability`
 
 V2 이름 정리와 Monaco 객체 타입:
 - [x] 이름 정리 — `99b44a41`. `ViewerV2*` 타입·함수 → `Viewer*`, CSS 클래스 `.shader-viewer-v2-*` → `.shader-ide-*`, `src/styles/shader-viewer-v2.css` → `shader-ide.css`, CSS 변수 `--svv2-*` → `--ide-*`, data 속성 `data-svv2-*`·`data-shader-viewer-v2-root` → `data-ide-*`·`data-shader-ide-root`, 루트 수식 클래스 `--v2` → `--ide`, 로그 접두사·Monaco owner `shader-viewer-v2` → `shader-ide`, 테마 `shader-v2-dark` → `shader-ide-dark`, 모델 URI `inmemory://shader-ide/`, 디버그 전역 `__SHADER_IDE_RUNTIME_TRACE__`와 `?ideTrace=1`, 빠른 시작 탭 id `__quick_start__`, 새 헤더 템플릿의 include guard 접두사 `SVV2_` 제거. 쓰이지 않던 옛 v2 데이터 모델 타입 17개를 `types.ts`에서 지웠다(373 → 192줄). 저장 키(`shader-viewer-v2.*`, `shader-viewer-v2:`)와 IndexedDB 이름은 사용자 데이터라 그대로다. 확인: `tsc`, `pnpm verify` 7개, 브라우저(Lit.shader·StencilDeferred.shader: 옛 이름 요소 0, CSS 변수 적용, 분석기 패널)
@@ -794,7 +794,7 @@ V2 이름 정리와 Monaco 객체 타입:
 - 목표 언어: 한국어, English, 简体中文, 繁體中文, 日本語, Русский, Français, Español, Português (Brasil), Deutsch
 - 지금: `SUPPORTED_LOCALE_CODES = ["ko", "en", "zh", "ja"]`(언어 목록은 이 한 곳, S1). 뷰어 텍스트는 ko·en 507키, zh·ja 221키(나머지는 영어로 보인다). 도움말 문서는 4개 언어 모두 10편(S1)
 - 할 일
-  1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. 사이트 공용 텍스트(`src/lib/i18n-text.ts`, noscript, SEO, 그래프)도 포함
+  1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. 사이트 공용 텍스트(noscript `src/lib/ide-noscript-i18n.ts`, SEO `src/lib/ide-seo.ts`, 그래프)도 포함
   2. 언어 코드와 주소: zh-Hant·ru·fr·es·pt-BR·de 추가. 주소 접두어(`/zh-hant/` 등)와 hreflang, sitemap, 언어 선택 목록. 파일 페이지(3,500여 개)는 언어별로 늘리지 않는다(Cloudflare 파일 수 한도, `check:cf-pages-limits`)
   3. 번역: 뷰어 507키 × 6개 언어와 zh·ja의 빠진 286키. 용어집(Pass, 키워드, 셰이더, 호스트 등)을 먼저 정해 일관되게
   4. 문서(R8)를 10개 언어로. 번역이 없는 언어는 이미 영어 문서를 보인다(`help-docs.ts`)

@@ -1,8 +1,8 @@
 ---
 title: Site Counter Spec
 description: Cloudflare Pages + D1 site-wide counter contract.
-updated: 2026-03-12
-spec_version: 5
+updated: 2026-12-02
+spec_version: 6
 ---
 
 # Site Counter Spec
@@ -12,9 +12,9 @@ spec_version: 5
 - API route: `GET /api/site-counter`
 - Runtime file: `functions/api/site-counter.js`
 - DB schema: `tools/sql/cloudflare-d1-site-counter.sql`
-- UI/runtime surfaces:
-  - `src/layouts/DocsLayout.astro` (sidebar counter UI + fetch)
-  - `src/scripts/shader-ide/ui/layout.ts` (IDE topbar counter text mount point)
+- UI/runtime surfaces (the IDE topbar is the only counter UI):
+  - `src/scripts/shader-ide/ui/layout-markup.ts` (IDE topbar counter element `data-ide-topbar-counter`)
+  - `src/scripts/shader-ide/ui/layout-query.ts` (`topbarCounterEl`)
   - `src/scripts/shader-ide/ui/topbar-counter.ts` (IDE topbar counter fetch + formatting + failure fallback)
   - `src/scripts/shader-ide/bootstrap/startup-flow.ts` (IDE boot-time refresh trigger)
   - `src/scripts/shader-ide/bootstrap.ts` (composition-root wiring of the refresh helper into startup flow)
@@ -66,11 +66,8 @@ HTTP behavior:
 
 ## 6. UI Contract
 
-- Sidebar displays `Total / Today` values.
-- Initial placeholders render before API completion.
-- Labels are localized via `src/lib/i18n-text.ts`.
-- IDE routes (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) call the same API in background to count visits.
-- IDE topbar right group shows plain text in English format: `total: <n> today: <n>`.
+- Every IDE page (code, workspaces, index, graph, docs, in every locale) calls the API once at startup to count the visit.
+- IDE topbar right group shows plain text in English format for every locale: `total: <n> today: <n>` (numbers formatted `en-US`).
 - IDE helper behavior is intentionally soft-fail:
   - it first renders placeholder text `total: - today: -`
   - on fetch failure it keeps that placeholder and does not surface an error popup because the counter is non-critical UX
@@ -81,10 +78,7 @@ When policy changes, update these together:
 
 1. `functions/api/site-counter.js`
 2. `tools/sql/cloudflare-d1-site-counter.sql`
-3. `src/layouts/DocsLayout.astro`
-4. `src/scripts/shader-ide/ui/layout.ts`
-5. `src/scripts/shader-ide/ui/topbar-counter.ts`
-6. `src/scripts/shader-ide/bootstrap/startup-flow.ts`
-7. `src/styles/shader-ide.css`
-8. `src/lib/i18n-text.ts`
-9. `README.md`
+3. `src/scripts/shader-ide/ui/layout-markup.ts`
+4. `src/scripts/shader-ide/ui/topbar-counter.ts`
+5. `src/scripts/shader-ide/bootstrap/startup-flow.ts`
+6. `src/styles/shader-ide.css`

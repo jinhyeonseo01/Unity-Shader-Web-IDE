@@ -72,14 +72,17 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 
 ### 3.5 버전에 묶인 값 갱신
 11. 다음 항목을 새 버전 기준으로 고친다.
-    - 생성 설정의 버전 디렉터리 이름(v5 생성기에서는 `package.json`의 버전을 그대로 쓴다)
-    - 워크스페이스 템플릿 문구의 "Unity 6.x / URP 17.x" (`src/scripts/shader-ide/i18n-text-*.ts`, `workspace/file-templates.ts`)
-    - 매크로·키워드 프리셋(`highlight-macro-controls.ts`, 재구축 후에는 키워드 선택 프리셋): 새로 생긴 키워드나 없어진 키워드를 반영한다
-    - 골든 케이스(`docs/plans/IDE_INTELLISENSE_REBUILD_PLAN.md` §6.1)의 파일 줄 번호
+    - 색인 폴더 이름은 생성기가 URP `package.json`의 버전과 내용 해시로 정한다(고칠 것 없음)
+    - 워크스페이스 템플릿 문구는 "Unity 6 / URP 17"처럼 주 버전만 적는다. 주 버전이 바뀔 때만 고친다(`src/scripts/shader-ide/i18n-text-*.ts`, `workspace/file-templates.ts`)
+    - 키워드 목록·프리셋(`highlight-macro-controls.ts`): 새로 생긴 키워드나 없어진 키워드를 반영한다. `pnpm check:keywords`가 어긋난 곳을 알려 준다
+    - 골든 테스트(`tests/analysis-core/golden.test.ts`)의 파일 줄 번호. `pnpm test:core`가 실패한 곳을 알려 준다
 12. builtin 데이터(intrinsic, 객체 메서드)는 Unity 버전이 아니라 HLSL/DXC 버전에 묶여 있으므로 보통 바꾸지 않는다.
 
 ### 3.6 재생성과 검증
-- 전처리 정답 데이터를 새 버전으로 다시 뽑는다: `tools/oracle/unity-project`를 새 에디터로 배치 실행(`-executeMethod OracleExport.Run`)한 뒤 `pnpm oracle:build`, 이어서 `pnpm check:oracle`
+- Unity 실측 데이터를 새 에디터로 다시 뽑는다. 모두 `tools/oracle/unity-project`를 배치 실행하고, 실행 뒤에는 `git checkout -- tools/oracle/unity-project/Assets/UniversalRenderPipelineGlobalSettings.asset`으로 Unity가 고친 설정 파일을 되돌린다
+  - 전처리 정답: `-executeMethod OracleExport.Run` → `pnpm oracle:build` → `pnpm check:oracle`
+  - 주입 define: `DefineProbe.Run`·`DefineProbe.RunExtra` → `node tools/oracle/summarize-define-probe.mjs` → `pnpm check:unity-defines`(절차와 근거: `docs/reviews/unity-injected-defines-2026-12-01.md`)
+  - 렌더링 환경 정답: `environment-cases.mjs` → `EnvironmentOracle.Run` → `pnpm check:environment-oracle`(명령 전체: `docs/reviews/rendering-environment-oracle-2026-12-02.md` "다시 돌리기")
 13. 인덱스를 처음부터 다시 생성한다(`pnpm build:index`). 언어 카탈로그(키워드 목록)는 `pnpm gen:unity-language-catalog`로 다시 모은다. `pnpm build`는 `tools/ensure-index.mjs`로 `Packages/`·분석기의 지문이 바뀌었을 때만 색인을 다시 만든다. 배포는 로컬에서 `pnpm deploy:pages`(로컬 빌드 + `wrangler pages deploy dist`)로 하고, Cloudflare 빌드에서는 색인을 만들지 않는다.
 14. 생성된 manifest의 파일 수가 실제 셰이더 파일 수와 같은지 확인한다.
     ```powershell
@@ -98,7 +101,6 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 | 증상 | 원인과 대처 |
 |---|---|
 | `BuiltInPackages 폴더가 없습니다` | `--editor`에 에디터 루트(버전 폴더)를 넘겨야 한다. `.../Editor/Data`가 아니다 |
-| 새로 생긴 파일이 IDE에 나오지 않는다 | 재구축 전 생성기(`generate-shader-viewer-index-v2.mjs`)는 이전 출력의 파일 목록만 갱신하고 새 파일을 찾지 못한다(재구축 계획 B4). 2026-11-21 갱신 직후에도 셰이더 파일 294개 중 15개가 manifest에 없었다(새로 추가된 `SSAOCommon.hlsl`, `GTAO.compute`, `CoreCopy.shader` 등 포함). v5 생성기로 전환한 뒤에 해결된다 |
 | 줄바꿈 경고(LF→CRLF)가 많이 나온다 | 에디터 원본은 LF이고 저장소는 `* text=auto`다. 커밋 시 정규화되므로 무시해도 된다 |
 | 패키지 버전이 같은데 내용이 바뀌었다 | 같은 패키지 버전이라도 에디터 패치 버전마다 sha1이 다를 수 있다. `UNITY_PACKAGE_SOURCE.json`의 sha1로 구분한다 |
 

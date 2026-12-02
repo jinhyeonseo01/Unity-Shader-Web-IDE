@@ -1,8 +1,8 @@
 ---
 title: Reference Graph Implementation Spec
 description: Canonical runtime contract for Shader Reference Graph modules.
-updated: 2026-03-14
-spec_version: 6
+updated: 2026-12-02
+spec_version: 7
 ---
 
 # Reference Graph Implementation
@@ -16,10 +16,13 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 
 ## 2. Canonical Data Source
 
-- Canonical source: `book/public/generated/<version>/viewer-v2/manifest.json`
+- Canonical source: the IDE's viewer manifest (`state.manifest`), built from Index v5
+  (`public/generated/v5/<version>-<digest>/manifest.json`, include edges via
+  `indexIncludeGraph()` in `shader-ide/bootstrap/index-v5-bridge.ts`)
   - `files[]`
   - `includeGraph[]`
-- Does not use symbol chunk indexes.
+- The host passes it to `mountShaderReferenceGraphs(roots, manifest)`; the graph fetches nothing itself.
+- Does not use symbol indexes.
 
 ## 3. Module Ownership
 
@@ -27,7 +30,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 - `reference-graph-core.ts`: pure graph model/traversal/layout scoring.
 - `reference-graph-force.ts`: pure force simulation and geometry update helpers.
 - `i18n.ts`: graph locale/text catalog and formatting helpers (`ko/en/zh/ja`).
-- `url-state.ts`: URL option parsing for layout/traversal/representative modes.
+- `url-state.ts`: URL option parsing for the traversal order (`?rg-traversal=dfs`, default BFS).
 - `reference-graph-runtime-types.ts`: runtime-only graph UI state, viewport/pointer types, render callback contracts, and graph runtime constants.
 - `reference-graph-layout.ts`: root markup mount/query, control icon mount, and error rendering.
 - `reference-graph-controls.ts`: control/search/status/settings/history UI sync, root-selection/history actions, overlay open-close/reset, and search-result rendering.
@@ -46,7 +49,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 
 ## 4. Runtime Pipeline
 
-1. Load manifest.
+1. Receive the manifest from the host.
 2. Build graph model (nodes/edges/indexes).
 3. Resolve initial root (`query > dataset > fallback`).
 4. Traverse from root (direction/depth/filter aware).
@@ -83,7 +86,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 
 ## 6. Layout/Scoring Policy (Minimal)
 
-- Topology-first layout with force-based stabilization.
+- Topology-first layout with force-based stabilization. Rings are ordered by sector (pass/package/folder) when sector data exists, otherwise by parent angle only.
 - Representative edge selection supports:
   - primary
   - auxiliary-primary (near tie)
@@ -103,6 +106,5 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 ## 8. Validation Commands
 
 - `pnpm check:ide-layout`
-- The layout checks `check:refgraph-layout`/`check:refgraph-primary` read the removed v2 manifest and were deleted with it (2026-11-25); they could be rebuilt on the Index v5 include graph.
-
-Details are operational and kept in workflow docs (`docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`).
+- `pnpm check` (types)
+- No automated layout check: the old `check:refgraph-layout`/`check:refgraph-primary` read the removed v2 manifest and were deleted with it (2026-11-25). Check layout changes in the browser (`/ide/graph/`).

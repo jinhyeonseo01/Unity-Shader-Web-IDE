@@ -1,7 +1,7 @@
 ---
 title: 검증·빌드 명령 사용법
 status: active
-updated: 2026-11-26
+updated: 2026-12-02
 ---
 
 # 검증·빌드 명령 사용법
@@ -27,6 +27,7 @@ updated: 2026-11-26
 | `pnpm check:index` | 34초 | 새로 만든 색인과 현재 색인이 바이트 단위로 같은지(결정성) 본다. 파일 수, 중복 심볼 id, 색인만으로 답하는 골든 조회도 검사한다 |
 | `pnpm build` | 31초 | 사이트 정적 빌드다. 색인이 낡았으면 36초가 더 걸린다 |
 | `pnpm build:index` | 36초 | 색인을 무조건 다시 만든다. `--parse-errors`를 주면 파싱이 실패한 위치를 모두 보여 준다 |
+| `pnpm check:environment-oracle` | 42초 | 렌더링 환경(플랫폼·URP 설정·엔진 설정)별 활성·비활성 줄 판단을 Unity 실측과 대조한다 |
 
 ### 중간 (5~20초)
 
@@ -46,6 +47,7 @@ updated: 2026-11-26
 | `pnpm check:runtime` | 5초 | 뷰어 런타임 검사 6개: 모델 수명, 최근 기록, 워크스페이스 템플릿, 워크스페이스 저장(여러 탭 포함), Monaco 기능 포함 여부, 쓰지 않는 의존성 |
 | `pnpm check:perf-core` | 3초 | 분석 코어 성능 표본(첫 분석, 편집 후 재분석, 정의·hover 조회) |
 | `pnpm check:oracle` | 2초 | 활성·비활성 줄 판단을 Unity 전처리 정답 데이터와 대조한다 |
+| `pnpm check:unity-defines` | 1초 | 분석 코어가 넣는 Unity 주입 define을 Unity 실측(`tools/checks/oracle/unity-defines.json`)과 대조한다 |
 | `pnpm test:core` | 1초 | 분석 코어 단위·골든 테스트. 색인이 낡았으면 처음에 36초가 붙는다(테스트 파일이 동시에 필요로 해도 한 번만 만든다) |
 | `pnpm review:sample` | 1초 | 사람이 검수할 정의·hover 표본표를 만든다. `docs/reviews/`에 파일이 생긴다 |
 | `pnpm check:cf-pages-limits` | 1초 | `dist/` 파일 수·크기를 Cloudflare Pages 한도와 비교한다 |
@@ -60,6 +62,7 @@ updated: 2026-11-26
 |---|---|---|
 | 분석 코어(`src/analysis-core/`) | `pnpm test:core` → `pnpm check:file-view` | 약 45초(색인 재생성 포함) |
 | 전처리·키워드·`#if` 처리 | 위 명령 + `pnpm check:oracle` + `pnpm check:file-view --profiles` | 약 2분 |
+| 렌더링 환경·주입 define(`rendering-environment.ts`, `unity-pass-unit.ts`) | 위 명령 + `pnpm check:unity-defines` + `pnpm check:environment-oracle` | 약 3분 |
 | 생성기(`tools/build-index.mjs`) | `pnpm test:core` → `pnpm check:index` | 약 1.2분 |
 | 뷰어·IDE 스크립트(`src/scripts/`) | `pnpm check:runtime` → `pnpm check` | 약 16초 |
 | 페이지·레이아웃·SEO(`src/pages/`, `src/components/`, `src/lib/`) | `pnpm build` → `pnpm check:site` | 약 50초 |
@@ -80,7 +83,7 @@ pnpm verify
 6. `build`
 7. `check:site`
 
-`verify`에 들어 있지 않은 `check:oracle`, `check:core-preprocess`, `check:host-bridge`, `check:keywords`, `check:perf-core`는 해당 영역을 고쳤을 때만 돌린다(§5).
+`verify`에 들어 있지 않은 `check:oracle`, `check:environment-oracle`, `check:unity-defines`, `check:core-preprocess`, `check:host-bridge`, `check:keywords`, `check:perf-core`는 해당 영역을 고쳤을 때만 돌린다(§5).
 
 ## 4. 빌드
 
@@ -108,6 +111,7 @@ pnpm verify
 |---|---|
 | 패키지 파일의 색·어둡게 표시가 틀리다 | `pnpm check:file-view --filter <경로 일부>` → 키워드를 켰을 때만 틀리면 `pnpm check:file-view --profiles --filter <경로 일부>` |
 | 비활성 영역(`#if`)이 틀리다 | `pnpm check:oracle` (Unity 정답과 줄 단위로 비교하고, 가장 많이 틀린 파일을 보여 준다) → `pnpm check:core-preprocess` |
+| 특정 플랫폼·설정에서만 비활성 영역이 틀리다 | `pnpm check:unity-defines` → `pnpm check:environment-oracle` |
 | 정의 이동·hover·참조가 틀리다 | 해당 테스트만: `node --import ./tools/_lib/ts-register.mjs --test --test-name-pattern="<이름>" tests/analysis-core/<파일>.test.ts` → 헤더 문맥 문제면 `pnpm check:host-bridge` → 표본 검수 `pnpm review:sample` |
 | 이름이 해석되지 않는다(미해석) | `pnpm check:host-bridge` → `pnpm build:index --parse-errors` (파싱 실패 위치) |
 | 색인 내용이 이상하다·빌드마다 다르다 | `pnpm check:index` → 따로 출력해서 비교: `pnpm build:index --out <임시 폴더>` |

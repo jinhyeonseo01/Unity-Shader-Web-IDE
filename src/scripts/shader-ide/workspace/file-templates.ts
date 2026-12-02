@@ -132,7 +132,7 @@ function toShaderPathName(fileName: string, prefix: string): string {
   return `${prefix}/${stem}`;
 }
 
-// Unity 6.5 / URP 17.5 forward-only baseline:
+// Unity 6 / URP 17 forward-only baseline:
 // - `UniversalForwardOnly` + `DepthNormalsOnly` so the starter works in both Forward and Deferred renderers
 // - `_CLUSTER_LIGHT_LOOP` instead of the older `_FORWARD_PLUS` keyword
 // - built-in Shadow/Depth/DepthNormals/Meta helper passes so alpha clipping and pass parity stay aligned
@@ -375,7 +375,7 @@ ${INDENT}${INDENT}${INDENT}${INDENT}return UniversalFragmentMeta(input, metaInpu
 ${INDENT}${INDENT}${INDENT}}
 ${INDENT}${INDENT}${INDENT}ENDHLSL
 ${INDENT}${INDENT}}
-${INDENT}${INDENT}// Optional Unity 6.5 / URP 17.5 extensions per project feature:
+${INDENT}${INDENT}// Optional Unity 6 / URP 17 extensions per project feature:
 ${INDENT}${INDENT}// - Add a UniversalGBuffer pass and switch this forward pass to UniversalForward if you need a real deferred path.
 ${INDENT}${INDENT}// - Add MotionVectors / XRMotionVectors only when TAA, XR, or motion-vector consumers matter.
 ${INDENT}${INDENT}// - Add Universal2D only for the 2D Renderer.
@@ -792,13 +792,13 @@ ${INDENT}CustomEditor "UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitS
 `;
 }
 
-// Keep `.urtshader` aligned with the vendored Unity 6.5 / URP 17.5 Unified RT wrapper shape.
+// Keep `.urtshader` aligned with the vendored Unity 6 / URP 17 Unified RT wrapper shape.
 function buildUrtShaderTemplate(fileName: string): string {
   const includeStem = sanitizeWorkspaceStem(trimExtension(fileName));
   const rayGenName = `${sanitizeSymbolName(trimExtension(fileName))}RayGen`;
   return `#pragma only_renderers d3d11 playstation xboxone xboxseries vulkan metal glcore ps5
 
-// Unity 6.5 / URP 17.5 Unified RT wrapper.
+// Unity 6 / URP 17 Unified RT wrapper.
 // Pair this file with "${includeStem}.hlsl" and implement ${rayGenName} there.
 #define UNIFIED_RT_GROUP_SIZE_X 64
 #define UNIFIED_RT_GROUP_SIZE_Y 1
@@ -816,7 +816,7 @@ function buildHlslTemplate(fileName: string): string {
 #define ${guard}
 
 // ${fileName}
-// Unity 6.5 / URP 17.5 helper include for forward-only custom shaders.
+// Unity 6 / URP 17 helper include for forward-only custom shaders.
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -848,7 +848,7 @@ function buildShaderGraphCustomFunctionTemplate(fileName: string): string {
 #define ${guard}
 
 // ${fileName}
-// Unity 6.5 Shader Graph Custom Function (File mode) starter.
+// Unity 6 Shader Graph Custom Function (File mode) starter.
 // Shader Graph setup:
 // - Source: File
 // - File: this .hlsl

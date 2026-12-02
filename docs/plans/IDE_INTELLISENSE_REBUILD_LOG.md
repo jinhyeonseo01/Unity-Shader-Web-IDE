@@ -7,6 +7,7 @@ created: 2026-11-26
 # Shader IDE 인텔리센스·하이라이트 재구축 기록
 
 > `IDE_INTELLISENSE_REBUILD_PLAN.md`(계획 문서)에서 옮긴 끝난 작업의 기록이다(2026-11-26). 내용은 옮긴 그대로이고 고치지 않는다.
+> 2026-12-02 정리 때 끝난 보조 문서 5개를 지웠다(git 기록에 있다): `docs/plans/PREPROCESS_PANEL_UI_PLAN.md`(R6), `docs/plans/SETTINGS_OPTIONS_REVIEW_PLAN.md`(R5), `docs/reviews/keyword-presets-2026-11-25.md`, `docs/reviews/runtime-check-2026-11-25.md`, `docs/reviews/settings-options-2026-11-27.md`. 같은 때 `book/public/`은 `public/`으로, `tools/checks/oracle/baseline-v2.json`·`result-core-all.json`은 지웠다(수치는 아래에 있다). 아래 본문의 옛 경로는 그때의 기록이다.
 > 절 번호(§)는 계획 문서와 같다. 본문의 §2·§3·§6·§7·§8은 계획 문서, §0·§1·§4·§5·§9는 이 문서의 절이다. 남은 작업과 현재 상태는 계획 문서 §9를 본다.
 
 ## 0. 결론 요약 (계획 작성 시점, 2026-11-21)
