@@ -107,7 +107,7 @@ export type WorkspaceRuntimeController = {
   buildWorkspaceShareSnapshot: () => WorkspaceShareSnapshot;
   applyWorkspaceSharePayload: (
     payload: WorkspaceSharePayloadV1,
-  ) => { restored: boolean; preferredFileId: string | null; fileCount: number };
+  ) => { restored: boolean; preferredFileId: string | null; fileCount: number; workspaceName: string };
   syncVirtualWorkspaceRuntime: (options?: WorkspaceRuntimeSyncOptions) => Promise<void>;
   resetWorkspaceData: () => Promise<void>;
   createWorkspaceFolderAt: (parentPath: string) => Promise<void>;

@@ -21,6 +21,7 @@ import {
   isVirtualFileId,
   listVirtualWorkspaceFiles,
   listVirtualWorkspaceFolders,
+  openVirtualWorkspaceForSharedFiles,
   selectVirtualWorkspaceFolder,
   updateVirtualFileSource,
   VIRTUAL_WORKSPACE_ROOT_PATH,
@@ -72,6 +73,9 @@ export type WorkspaceShareBuildInput = {
 
 export type WorkspaceShareApplyResult = {
   restored: boolean;
+  /** The workspace the shared contents went into, and how it was chosen. */
+  workspaceName: string;
+  workspaceOutcome: "empty-active" | "same-content" | "created" | null;
   fileCount: number;
   preferredFileId: string | null;
   openTabFileIds: string[];
@@ -281,11 +285,26 @@ export function resolveSharedWorkspaceFileId(workspace: VirtualWorkspaceState, p
 export function applyWorkspaceSharePayload(
   workspace: VirtualWorkspaceState,
   payload: WorkspaceSharePayloadV1,
+  sharedWorkspaceBaseName: string,
 ): WorkspaceShareApplyResult {
   if (!payload || payload.v !== 1 || !Array.isArray(payload.f) || payload.f.length === 0) {
-    return { restored: false, fileCount: 0, preferredFileId: null, openTabFileIds: [], activeTabFileId: null };
+    return {
+      restored: false,
+      workspaceName: workspace.activeWorkspaceName,
+      workspaceOutcome: null,
+      fileCount: 0,
+      preferredFileId: null,
+      openTabFileIds: [],
+      activeTabFileId: null,
+    };
   }
 
+  // The shared contents get their own workspace; the user's stays as it was.
+  const target = openVirtualWorkspaceForSharedFiles(
+    workspace,
+    payload.f.map(([path, source]) => ({ path: toWorkspaceAbsolutePath(String(path || "")), source: String(source || "") })),
+    sharedWorkspaceBaseName,
+  );
   resetVirtualWorkspaceState(workspace);
 
   const folderPaths = dedupeSorted((payload.d || []).map((path) => toWorkspaceAbsolutePath(path)));
@@ -341,6 +360,8 @@ export function applyWorkspaceSharePayload(
 
   return {
     restored: restoredFileIds.size > 0,
+    workspaceName: target.name,
+    workspaceOutcome: target.outcome,
     fileCount: restoredFileIds.size,
     preferredFileId,
     openTabFileIds,

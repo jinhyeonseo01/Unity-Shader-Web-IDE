@@ -59,7 +59,7 @@ export async function runBootstrapStartupFlow(
       const url = new URL(window.location.href);
       url.searchParams.delete(SHARE_WORKSPACE_QUERY_PARAM);
       window.history.replaceState(window.history.state, "", url.toString());
-      setStatus(text("status.workspace.sharedRestored", { count: restored.fileCount }));
+      setStatus(text("status.workspace.sharedRestored", { count: restored.fileCount, name: restored.workspaceName }));
       traceRuntime("bootstrap", "workspace-share-restored", {
         fileCount: restored.fileCount,
         preferredFileId: restored.preferredFileId,

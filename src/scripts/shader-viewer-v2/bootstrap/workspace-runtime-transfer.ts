@@ -82,7 +82,7 @@ export type WorkspaceRuntimeTransferController = {
   resolveSharedWorkspaceFileId: (pathOrId: string) => string | null;
   applyWorkspaceSharePayload: (
     payload: WorkspaceSharePayloadV1,
-  ) => { restored: boolean; preferredFileId: string | null; fileCount: number };
+  ) => { restored: boolean; preferredFileId: string | null; fileCount: number; workspaceName: string };
 };
 
 export function createWorkspaceRuntimeTransferController(
@@ -363,12 +363,20 @@ export function createWorkspaceRuntimeTransferController(
     restored: boolean;
     preferredFileId: string | null;
     fileCount: number;
+    workspaceName: string;
   } {
     traceRuntime("workspace", "apply-share-payload", {
       fileCount: payload.f.length,
       version: payload.v,
     });
-    const restored = applyWorkspaceSharePayloadCore(state.virtualWorkspace, payload);
+    const now = new Date();
+    const pad = (value: number) => String(value).padStart(2, "0");
+    const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const restored = applyWorkspaceSharePayloadCore(
+      state.virtualWorkspace,
+      payload,
+      deps.text(state, "workspace.sharedName", { date }),
+    );
     state.workbenchState.openTabFileIds = [...restored.openTabFileIds];
     state.workbenchState.activeTabFileId = restored.activeTabFileId;
     state.documentState.currentFileId = restored.preferredFileId;
@@ -390,6 +398,7 @@ export function createWorkspaceRuntimeTransferController(
       restored: restored.restored,
       preferredFileId: restored.preferredFileId,
       fileCount: restored.fileCount,
+      workspaceName: restored.workspaceName,
     };
   }
 

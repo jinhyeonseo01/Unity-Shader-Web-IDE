@@ -169,6 +169,8 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "status.symbol.refreshFailed.title": "最新项目符号刷新失败，但上一版跨文件 IntelliSense 快照仍在使用。",
   "status.symbol.refreshing": "正在刷新项目符号...",
   "status.symbol.retry.button.label": "重试",
+  "status.workspace.sharedRestored": "已将共享工作区打开为“{name}” · {count} 个文件",
+  "workspace.sharedName": "共享 {date}",
   "status.workspace.switch.done": "已切换工作区 · {name}",
   "status.workspace.createWorkspace.done": "已创建工作区 · {name}",
   "status.workspace.renameWorkspace.done": "工作区已重命名 · {name}",

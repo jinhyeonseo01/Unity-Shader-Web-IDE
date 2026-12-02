@@ -64,7 +64,7 @@ export type WorkbenchController = {
   clearRecentHistory: () => void;
   applyWorkspaceSharePayload: (
     payload: WorkspaceSharePayloadV1,
-  ) => { restored: boolean; preferredFileId: string | null; fileCount: number };
+  ) => { restored: boolean; preferredFileId: string | null; fileCount: number; workspaceName: string };
   syncVirtualWorkspaceRuntime: (options?: WorkspaceRuntimeSyncOptions) => Promise<void>;
   resetWorkspaceData: () => Promise<void>;
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;

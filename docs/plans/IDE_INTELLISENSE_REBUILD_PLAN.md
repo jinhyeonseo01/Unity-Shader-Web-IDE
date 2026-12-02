@@ -1167,8 +1167,9 @@ Playwright로 주요 사용자 흐름을 시나리오로 고정한다: 파일 �
        - `i18n.ts`는 `Locale`·`withLocalePrefix`만, `seo.ts`는 문서 페이지 SEO 메타(`buildDocsSeoMetadata`)를, `site-config.ts`는 쓰지 않는 홈 SEO 문구·GitHub 링크·기술 블로그 버튼·`QUICK_LINKS`(역시 `/00-getting-started`)를 뺐다. `path-utils.ts`는 `trimSlashes`만
        - `site.css`: 문서 사이드바 폭 변수, 홈 셸 글꼴(`.home-shell`·`.home-display`·`--font-home-*`), `.toc-link`, 사이드바 크기 조절 핸들 규칙. Google Fonts에서 그 규칙만 쓰던 IBM Plex Sans(KR)·Source Serif 4를 뺐다
     6. pnpm 고정: `package.json` `packageManager`로 pnpm 11을 고정해 `npx pnpm@11.7.0` 없이 설치한다
-  - 작업 저장·워크스페이스 검토(사용자 요청 2026-12-02, 코드 읽기만. 고치기 전 사용자 결정)
+  - 작업 저장·워크스페이스 검토(사용자 요청 2026-12-02. W1~W7 진행 결정: 사용자 2026-12-02)
     - 저장 구조: 모든 워크스페이스(파일 원문 포함)가 localStorage 키 하나(`shader-viewer-v2.virtual-workspace:<versionDir>`)의 JSON이다. 편집하면 160ms 뒤 그 JSON 전체를 다시 쓰고(`editor-document-controller.ts` `sendDocumentUpdate`), 파일 원문을 탭별 sessionStorage에도 따로 쓴다. 가상 파일을 열 때는 sessionStorage 사본이 워크스페이스보다 먼저다
+    - [x] W1 — 이 커밋. 공유 내용은 새 워크스페이스("공유 <날짜 시각>")로 연다. 지금 워크스페이스가 비었으면 그것을 쓰고, 같은 파일을 가진 워크스페이스가 있으면 그리로 전환한다(같은 링크를 다시 열 때). `openVirtualWorkspaceForSharedFiles`, 검사 `check-workspace-persistence`(`check:runtime`)
     - W1(높음, 작업 유실) 공유 링크(`?svws=`)를 열면 확인 없이 **지금 활성 워크스페이스를 비우고** 공유 내용으로 덮어쓴 뒤 저장한다(`share-link.ts` `applyWorkspaceSharePayload`의 `resetVirtualWorkspaceState`, `startup-flow.ts`). 고침: 공유 내용은 새 워크스페이스로 연다(`createNamedVirtualWorkspace`). 서드파티 페이지의 임베드는 브라우저가 저장소를 분리하므로 사용자 본인 워크스페이스에는 닿지 않는다
     - W2(높음) 남은 편집 유실: 디바운스(160ms) 중인 편집을 워크스페이스 전환·새로 만들기가 반영하지 않고 버린다(`dropRuntimeFile`이 타이머를 지움). `pagehide`·`beforeunload`는 탭·커서만 저장하고 편집은 반영하지 않는다. ZIP 내보내기도 워크스페이스 상태를 읽어 마지막 160ms가 빠질 수 있다. 고침: 남은 편집을 동기로 반영하는 함수 하나(`model.getValue()`는 동기)를 전환·생성·내보내기·`pagehide` 앞에서 부른다
     - W3(높음) 저장 실패를 알리지 않는다: `safeLocalStorageSet`이 용량 초과(브라우저마다 약 5 MB)를 삼킨다. 사용자는 저장된 줄 알고 계속 편집한다. 고침: 실패를 돌려주고 상태 표시줄에 경고하며 ZIP 내보내기를 권한다

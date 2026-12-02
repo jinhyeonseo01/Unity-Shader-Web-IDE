@@ -687,6 +687,35 @@ export function createNamedVirtualWorkspace(state: VirtualWorkspaceState, name: 
   return buildWorkspaceSummary(snapshot);
 }
 
+// Where shared contents open (W1, 2026-12-02): never over the user's work. An
+// empty active workspace takes them; a workspace with exactly these files is
+// switched to (the same link opened again); otherwise a new workspace is made.
+export function openVirtualWorkspaceForSharedFiles(
+  state: VirtualWorkspaceState,
+  files: Array<{ path: string; source: string }>,
+  baseName: string,
+): { workspaceId: string; name: string; outcome: "empty-active" | "same-content" | "created" } {
+  state.workspaceSnapshotsById.set(state.activeWorkspaceId, serializeActiveWorkspaceSnapshot(state));
+  if (state.filesById.size === 0) {
+    return { workspaceId: state.activeWorkspaceId, name: state.activeWorkspaceName, outcome: "empty-active" };
+  }
+  const key = (list: Array<{ path: string; source: string }>) => JSON.stringify(
+    list.map((file) => [normalizeFilePath(file.path), String(file.source ?? "")]).sort((a, b) => a[0].localeCompare(b[0])),
+  );
+  const wanted = key(files);
+  for (const snapshot of state.workspaceSnapshotsById.values()) {
+    if (key(snapshot.files) !== wanted) continue;
+    hydrateStateFromWorkspaceSnapshot(state, snapshot);
+    return { workspaceId: snapshot.workspaceId, name: snapshot.name, outcome: "same-content" };
+  }
+  const taken = new Set([...state.workspaceSnapshotsById.values()].map((snapshot) => snapshot.name.trim().toLowerCase()));
+  const base = normalizeWorkspaceName(baseName);
+  let name = base;
+  for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${base} (${n})`;
+  const created = createNamedVirtualWorkspace(state, name);
+  return { workspaceId: created.workspaceId, name: created.name, outcome: "created" };
+}
+
 export function renameVirtualWorkspace(
   state: VirtualWorkspaceState,
   workspaceId: string,

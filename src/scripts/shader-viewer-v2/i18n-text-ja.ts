@@ -171,6 +171,8 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "status.symbol.refreshFailed.title": "最新のプロジェクトシンボル更新は失敗しましたが、前回のクロスファイル IntelliSense スナップショットは維持されています。",
   "status.symbol.refreshing": "プロジェクトシンボルを更新中...",
   "status.symbol.retry.button.label": "再試行",
+  "status.workspace.sharedRestored": "共有ワークスペースを「{name}」として開きました · {count} ファイル",
+  "workspace.sharedName": "共有 {date}",
   "status.workspace.switch.done": "ワークスペースを切り替えました · {name}",
   "status.workspace.createWorkspace.done": "ワークスペースを作成しました · {name}",
   "status.workspace.renameWorkspace.done": "ワークスペース名を変更しました · {name}",
