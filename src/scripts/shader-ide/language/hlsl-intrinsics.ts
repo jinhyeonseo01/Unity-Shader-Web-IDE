@@ -1,5 +1,5 @@
 // Canonical intrinsic fallback set for the IDE runtime (tokenizer/completion/diagnostics).
-// Keep this aligned with tools/_lib/hlsl-intrinsics.mjs.
+// Source: Microsoft HLSL intrinsic function list (dx-graphics-hlsl-intrinsic-functions).
 export const HLSL_INTRINSIC_NAMES: readonly string[] = Object.freeze([
   "abort",
   "abs",
