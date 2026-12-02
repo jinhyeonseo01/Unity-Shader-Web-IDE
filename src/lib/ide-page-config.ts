@@ -45,26 +45,8 @@ export type IdeRootDataset = {
   workbenchPage: IdeWorkbenchPage;
   embedSurface: IdeEmbedSurface;
   embedMode: IdeEmbedMode;
-  routeKoCode: string;
-  routeKoEdit: string;
-  routeKoIndex: string;
-  routeKoGraph: string;
-  routeKoDocs: string;
-  routeEnCode: string;
-  routeEnEdit: string;
-  routeEnIndex: string;
-  routeEnGraph: string;
-  routeEnDocs: string;
-  routeZhCode: string;
-  routeZhEdit: string;
-  routeZhIndex: string;
-  routeZhGraph: string;
-  routeZhDocs: string;
-  routeJaCode: string;
-  routeJaEdit: string;
-  routeJaIndex: string;
-  routeJaGraph: string;
-  routeJaDocs: string;
+  /** `IDE_PAGE_ROUTES` as JSON: locale -> workbench page -> path. */
+  localeRoutes: string;
 };
 
 export function getIdePageRoute(locale: IdeLocale, page: IdeWorkbenchPage): string {
@@ -138,26 +120,7 @@ export function buildIdeRootDataset(
     workbenchPage,
     embedSurface: embedState.surface,
     embedMode: embedState.mode,
-    routeKoCode: IDE_PAGE_ROUTES.ko.code,
-    routeKoEdit: IDE_PAGE_ROUTES.ko.edit,
-    routeKoIndex: IDE_PAGE_ROUTES.ko.index,
-    routeKoGraph: IDE_PAGE_ROUTES.ko.graph,
-    routeKoDocs: IDE_PAGE_ROUTES.ko.docs,
-    routeEnCode: IDE_PAGE_ROUTES.en.code,
-    routeEnEdit: IDE_PAGE_ROUTES.en.edit,
-    routeEnIndex: IDE_PAGE_ROUTES.en.index,
-    routeEnGraph: IDE_PAGE_ROUTES.en.graph,
-    routeEnDocs: IDE_PAGE_ROUTES.en.docs,
-    routeZhCode: IDE_PAGE_ROUTES.zh.code,
-    routeZhEdit: IDE_PAGE_ROUTES.zh.edit,
-    routeZhIndex: IDE_PAGE_ROUTES.zh.index,
-    routeZhGraph: IDE_PAGE_ROUTES.zh.graph,
-    routeZhDocs: IDE_PAGE_ROUTES.zh.docs,
-    routeJaCode: IDE_PAGE_ROUTES.ja.code,
-    routeJaEdit: IDE_PAGE_ROUTES.ja.edit,
-    routeJaIndex: IDE_PAGE_ROUTES.ja.index,
-    routeJaGraph: IDE_PAGE_ROUTES.ja.graph,
-    routeJaDocs: IDE_PAGE_ROUTES.ja.docs,
+    localeRoutes: JSON.stringify(IDE_PAGE_ROUTES),
   };
 }
 

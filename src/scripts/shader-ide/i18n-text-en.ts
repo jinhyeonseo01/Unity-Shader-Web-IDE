@@ -1,9 +1,5 @@
 export const EN_TEXT = {
   "language.label": "Language",
-  "language.ko": "한국어",
-  "language.en": "English",
-  "language.zh": "简体中文",
-  "language.ja": "日本語",
   "topbar.github.label": "GitHub",
   "topbar.github.title": "Open GitHub profile",
   "topbar.github.aria": "Open GitHub profile (external)",

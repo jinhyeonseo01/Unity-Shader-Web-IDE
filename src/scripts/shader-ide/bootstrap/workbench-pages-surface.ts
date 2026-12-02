@@ -1,3 +1,4 @@
+import { LOCALES } from "../../../lib/locale-core";
 import { EN_TEXT } from "../i18n-text-en";
 import type { ViewerTextKey } from "../i18n-types";
 import { getViewerText, getViewerWorkbenchPages, type ViewerLocale } from "../i18n";
@@ -1010,19 +1011,12 @@ export function createWorkbenchPagesSurfaceController(
   function syncLanguageSelector(): void {
     const selectEl = state.layout.languageSelectEl;
     selectEl.innerHTML = "";
-    const localeOrder: ViewerLocale[] = ["ko", "en", "zh", "ja"];
-    const availableLocales = (Object.keys(state.localeRoutes) as ViewerLocale[])
-      .sort((a, b) => localeOrder.indexOf(a) - localeOrder.indexOf(b));
-    const nativeLocaleLabel: Record<ViewerLocale, string> = {
-      ko: "한국어",
-      en: "English",
-      zh: "简体中文",
-      ja: "日本語",
-    };
-    for (const locale of availableLocales) {
+    // Registry order and native names (src/lib/locale-codes.mjs).
+    for (const { code: locale, nativeName } of LOCALES) {
+      if (!state.localeRoutes[locale]) continue;
       const optionEl = document.createElement("option");
       optionEl.value = locale;
-      optionEl.textContent = nativeLocaleLabel[locale];
+      optionEl.textContent = nativeName;
       if (locale === state.locale) {
         optionEl.selected = true;
       }

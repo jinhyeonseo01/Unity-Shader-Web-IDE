@@ -15,6 +15,7 @@ import {
 import { IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
 import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
 import { readIndexV5 } from "../../src/lib/index-v5.mjs";
+import { LOCALES } from "../../src/lib/locale-codes.mjs";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");
@@ -27,18 +28,8 @@ const publicSurfaceRoots = [
 ];
 const LEGACY_ROUTE_PATTERN = /(^|[\s`(,:])\/(?:en\/)?viewer(?:-v2)?\/?(?=[\s`),.:]|$)/m;
 const TRANSLATION_PLACEHOLDER_PATTERN = /@@TOK_[A-Za-z0-9_]+@@/;
-const EXPECTED_HTML_LANG_BY_LOCALE = {
-  ko: "ko",
-  en: "en",
-  zh: "zh-CN",
-  ja: "ja",
-};
-const EXPECTED_OG_LOCALE_BY_LOCALE = {
-  ko: "ko_KR",
-  en: "en_US",
-  zh: "zh_CN",
-  ja: "ja_JP",
-};
+const EXPECTED_HTML_LANG_BY_LOCALE = Object.fromEntries(LOCALES.map((locale) => [locale.code, locale.htmlLang]));
+const EXPECTED_OG_LOCALE_BY_LOCALE = Object.fromEntries(LOCALES.map((locale) => [locale.code, locale.ogLocale]));
 const IDE_CODE_COMPATIBILITY_ROUTES = new Map(
   SUPPORTED_SEO_LOCALES.map((locale) => [
     normalizeExactRoutePath(locale === DEFAULT_SEO_LOCALE ? "/ide/" : `/${locale}/ide/`),

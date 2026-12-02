@@ -2,10 +2,6 @@ import type { ViewerTextKey } from "./i18n-types";
 
 export const KO_TEXT: Record<ViewerTextKey, string> = {
   "language.label": "언어",
-  "language.ko": "한국어",
-  "language.en": "English",
-  "language.zh": "简体中文",
-  "language.ja": "日本語",
   "topbar.github.label": "GitHub",
   "topbar.github.title": "GitHub 프로필 열기",
   "topbar.github.aria": "GitHub 프로필 열기 (외부 페이지)",

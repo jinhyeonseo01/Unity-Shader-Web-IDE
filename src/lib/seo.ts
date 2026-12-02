@@ -1,26 +1,14 @@
-export type SeoLocale = "ko" | "en" | "zh" | "ja";
+import { getLocaleInfo, type LocaleCode } from "./locale-core";
+
+export type SeoLocale = LocaleCode;
 export type SeoPathKind = "route" | "asset";
 
-const HTML_LANG_BY_LOCALE: Record<SeoLocale, string> = {
-  ko: "ko",
-  en: "en",
-  zh: "zh-CN",
-  ja: "ja",
-};
-
-const OG_LOCALE_BY_LOCALE: Record<SeoLocale, string> = {
-  ko: "ko_KR",
-  en: "en_US",
-  zh: "zh_CN",
-  ja: "ja_JP",
-};
-
 export function getHtmlLangByLocale(locale: SeoLocale): string {
-  return HTML_LANG_BY_LOCALE[locale];
+  return getLocaleInfo(locale).htmlLang;
 }
 
 export function getOgLocaleByLocale(locale: SeoLocale): string {
-  return OG_LOCALE_BY_LOCALE[locale];
+  return getLocaleInfo(locale).ogLocale;
 }
 
 type SeoPathParts = {

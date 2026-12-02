@@ -798,6 +798,13 @@ V2 이름 정리와 Monaco 객체 타입:
   - a. 언어 레지스트리: `src/lib/locale-codes.mjs`의 `LOCALES` 한 표에 code·경로 접두어·htmlLang(hreflang)·ogLocale·자기 이름·별칭. 위의 접두어·별칭·seo·검사·선택 목록은 여기서 만든다. 경로 맵은 dataset 하나(`data-locale-routes`, JSON)
   - b. 페이지: `src/pages/{en,zh,ja}/…` 사본을 `src/pages/[locale]/…`(기본 언어를 뺀 `getStaticPaths`)로
   - c. 번역 파일: `src/i18n/<code>/ui.ts`(런타임: 뷰어·그래프·도움말 절 이름)와 `site.ts`(빌드 때만: SEO 설명, noscript, 레이아웃 스캐폴드). 영어만 완전하고 나머지는 부분. 영어로 돌아가는 규칙은 함수 하나. 클라이언트는 영어와 자기 언어 ui만 불러온다(10개 언어를 모두 번들하지 않게)
+- 진행(사용자 승인 2026-12-02: 위 설계, 단계마다 커밋)
+  - [x] R9-0a 언어 레지스트리 — 이 커밋. `LOCALES`(code·prefix·htmlLang·ogLocale·nativeName·aliases), `getLocaleInfo`, `FALLBACK_LOCALE_CODE = "en"`. 여기서 만든다: `normalizeLocaleCode`(별칭), 경로 접두어(`locale-routing.ts`, `ide-route-config.mjs`), html lang·og(`seo.ts`), SEO 검사의 기대값, 언어 메뉴(문구 키 `language.ko/en/zh/ja` 삭제). 경로 dataset 20개 → `data-locale-routes` JSON 하나. 확인: `tsc`, `check:runtime`, `build` + `check:site`, 브라우저 언어 메뉴(en → ja 이동)
+  - [ ] R9-0b 페이지 `[locale]` 동적 경로
+  - [ ] R9-0c 번역 파일(`src/i18n/<code>/ui.ts`·`site.ts`)과 언어별 로딩
+  - [ ] R9-1 `check:i18n`
+  - [ ] R9-2 언어 6개. 레지스트리에 `hreflang` 목록 칸을 더한다(사용자 질문 2026-12-02: Google은 지역 코드와 ISO 15924 문자 코드를 모두 인식한다). 번체: html lang `zh-Hant`, hreflang `zh-Hant`·`zh-TW`·`zh-HK`, og `zh_TW`. 간체도 같은 기준으로: html lang `zh-CN` → `zh-Hans`, hreflang `zh-Hans`·`zh-CN`·`zh-SG`, og `zh_CN`. 간체 주소·코드(`/zh/` 유지 또는 `/zh-hans/`)는 사용자 결정 대기
+  - [ ] R9-3 용어집과 번역(언어마다 커밋), R9-4 도움말 문서, R9-5 브라우저 확인
 - 할 일
   1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. 사이트 공용 텍스트(noscript `src/lib/ide-noscript-i18n.ts`, SEO `src/lib/ide-seo.ts`, 그래프)도 포함
   2. 언어 코드와 주소: zh-Hant·ru·fr·es·pt-BR·de 추가. 주소 접두어(`/zh-hant/` 등)와 hreflang, sitemap, 언어 선택 목록. 파일 페이지(3,500여 개)는 언어별로 늘리지 않는다(Cloudflare 파일 수 한도, `check:cf-pages-limits`)
