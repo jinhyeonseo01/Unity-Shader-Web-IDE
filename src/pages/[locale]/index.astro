@@ -1,0 +1,9 @@
+---
+import IdePage from "../../components/IdePage.astro";
+import { prefixedLocalePaths } from "../../lib/locale-pages";
+
+export const getStaticPaths = prefixedLocalePaths;
+const { locale } = Astro.props;
+---
+
+<IdePage locale={locale} workbenchPage="code" />
