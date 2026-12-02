@@ -756,13 +756,21 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 6 | ~~정리: 구조·정크 코드·검사·정크 파일·문서 싱크~~ | 끝(2026-12-02, 아래 "정리 단계") |
 | 7 | R9 지원 언어 10개와 i18n 검수 | 아래 |
 | 7a | 분석기 설정 UI 정리 | 사용자 요청(2026-12-02, 스크린샷): ① 우측 상단 "상세 설정" 버튼(`layout.highlightSettings.button`) 제거 ② "직접 매크로 연결"(`layout.highlightSettings.macros.title`) → "매크로 연결" ③ 탭 "프리셋"(머티리얼·셰이더 설정)과 "렌더링 환경"은 같은 위계라 한 탭으로 합치고 이름도 함께 보이게 ④ "개별 매크로"(사용자 지정)는 지금처럼 따로. 10개 언어 문구 함께. 위치: 버튼 `ui/layout-markup.ts` 200~212줄(`data-ide-highlight-settings-button`, 버튼을 누르는 코드와 `button.*` 키도 함께 지운다), 탭 491~520줄(`data-ide-highlight-settings-macro-tab-presets/-environment/-individual`), 패널 521~550줄(`…-macro-panel-presets`·`-environment`를 한 패널로). 탭 전환 코드는 이 data 속성으로 찾는다. R9 번역보다 먼저 해도 된다(작은 작업) |
+| 7b | 프리셋을 재질·셰이더와 환경으로 나누기 | 사용자 요청(2026-12-03): 렌더링 환경이 생겼으니 "Lit + Forward+" 같은 섞인 프리셋 대신 셰이더 자체 설정과 환경 설정으로 나눈다 |
+| 7c | 셰이더 프리셋 추가와 Shader Graph 매크로 | 사용자 요청(2026-12-03): Unlit 같은 빠진 셰이더 프리셋, Shader Graph 미리보기(`SHADERGRAPH_PREVIEW`) 같은 매크로를 켜고 끄는 항목 |
+| 7d | 설정·분석기 탭 패널 겹침 정리 | 사용자 요청(2026-12-03): 상자 안의 상자를 걷어 낸다. 구분선과 소제목으로 나누고 상자는 한 겹까지 |
 | 8 | 심볼 설명 목록 | 사용자 요청(2026-12-02, 사용량이 부족해 R9 다음으로 미룸): 외부 자료(Unity 매뉴얼·스크립팅 레퍼런스, URP 문서, HLSL 문서)에서 주요 심볼 **목록만** 모은다(이름과 근거 주소). 설명 본문은 나중 작업이다. 그때 문장은 옮기지 않고 새로 써서 `src/data/symbol-descriptions.json`(지금 비어 있음)에 1~3문장씩 넣는다(심볼 페이지에 들어감, `symbol-pages.mjs`) |
 | 9 | S7 동작 확인 도구 | |
 | 보류 | 완전한 ShaderLab 파서 | §8 10 |
 
 7a 분석기 설정 UI 정리(사용자 요청 2026-12-02):
 - [x] 상세 설정 버튼과 팝오버 제거 — `a577b86a`. 버튼은 분석기·표시 설정을 팝오버로 한 번 더 여는 길이었다(같은 패널이 왼쪽 레일의 도구로도 열린다). 버튼을 지우면 팝오버를 열 길이 없어 함께 지웠다: 팝오버 머리·닫기·탭, 열림 상태(`highlightSettingsPopoverOpen`, `highlightSettingsActiveTab`), 위치 계산, 여닫기 호출 20여 곳, CSS 규칙 25개, 문구 키 11개(10개 언어). 패널은 도구가 닫혀 있을 때 숨은 보관 영역(`data-ide-tool-parking`)에 있다. 문서 이미지 확대 창의 닫기 버튼이 상세 설정 닫기 문구를 빌려 쓰던 것을 `docs.lightbox.close`로 바꿨다. 확인: `tsc`(`--noUnusedLocals` 포함), `check:runtime`, `build`, 브라우저(헤더에 버튼 없음, 분석기·표시 설정 도구가 열림, 콘솔 오류 없음)
-- [x] "직접 매크로 연결" → "매크로 연결", 프리셋과 렌더링 환경 탭 합치기 — 이 커밋. 탭은 "프리셋 · 렌더링 환경"과 "개별 매크로" 둘이다(`HighlightSettingsMacroTabId = "presets" | "individual"`). 합친 패널은 프리셋 선택·JSON 내보내기/가져오기 다음에 "렌더링 환경" 소제목과 설정을 잇는다. 문구 키 `macros.tabs.environment`는 패널 소제목 `environment.title`로 옮겼고, 개별 매크로 패널 안에서 그룹 제목을 되풀이하던 줄은 뺐다. zh-cn의 "单个宏/单独宏" 표기를 "单独宏"으로 맞췄다. 확인: `tsc`, `check:i18n`, `check:runtime`, `build`, 브라우저(탭 둘 전환, 합친 패널 안에 환경 설정 9개 항목)
+- [x] "직접 매크로 연결" → "매크로 연결", 프리셋과 렌더링 환경 탭 합치기 — `1888bdf1`. 탭은 "프리셋 · 렌더링 환경"과 "개별 매크로" 둘이다(`HighlightSettingsMacroTabId = "presets" | "individual"`). 합친 패널은 프리셋 선택·JSON 내보내기/가져오기 다음에 "렌더링 환경" 소제목과 설정을 잇는다. 문구 키 `macros.tabs.environment`는 패널 소제목 `environment.title`로 옮겼고, 개별 매크로 패널 안에서 그룹 제목을 되풀이하던 줄은 뺐다. zh-cn의 "单个宏/单独宏" 표기를 "单独宏"으로 맞췄다. 확인: `tsc`, `check:i18n`, `check:runtime`, `build`, 브라우저(탭 둘 전환, 합친 패널 안에 환경 설정 9개 항목)
+
+7b~7d 프리셋과 패널 정리(사용자 요청 2026-12-03):
+- [x] 7b 프리셋을 재질·셰이더 프리셋과 환경 프리셋으로 나누기 — 이 커밋. 셰이더 프리셋(`HIGHLIGHT_MACRO_PRESETS`)은 재질·오브젝트 키워드(`macroNames`)와 대상 Pass만 가진다: 없음, Lit, ComplexLit, Terrain Lit, Lit + Lightmaps, Lit + DOTS Instancing, Lit + Motion Vectors, Lit + XR Single Pass(8개). 환경이 섞였던 8개(Forward+, Deferred, Deferred+, 데칼, 반사 프로브, APV L1/L2, Mobile)는 지웠다. 그중 렌더링 경로와 Mobile은 환경 프리셋(`RENDERING_QUALITY_PRESETS`: PC Forward+, PC Forward, PC Deferred, PC Deferred+, Mobile Forward, 끔)으로 옮겼고, 나머지는 환경 설정 하나로 만든다. 셰이더 프리셋을 골라도 환경은 그대로다(`presetSelection(environment, presetId)`), 프리셋 판별은 환경 키워드를 빼고 비교한다. 오라클 사례 생성기(`environment-cases.mjs`)는 사례마다 셰이더 프리셋과 환경 프리셋을 함께 적고, 다시 만든 결과가 예전과 바이트 단위로 같다(82건). 쓰지 않던 프리셋 설명 키 17개를 지우고 ko의 "None/Custom"을 "없음/사용자 지정"으로 옮겼다. 도움말(en·ko·ja·zh-cn) "재질 · 셰이더 프리셋" 절을 새 표로. 확인: `tsc`, `test:core`, `check:runtime`, `check:keywords`(프리셋 8), `check:environment-oracle`, `check:i18n`, `build`, 브라우저(셰이더 프리셋 8개 + 사용자 지정, 환경 프리셋 6개, 서로 바꿔도 다른 쪽이 그대로)
+- [ ] 7c 셰이더 프리셋 추가(Unlit 등)와 Shader Graph 매크로 항목. 근거: Shader Graph 17.6 `PreviewTarget.cs`(`SHADERGRAPH_PREVIEW`는 미리보기 대상의 multi_compile 키워드), `Generator.cs`(메인 미리보기에만 `#define SHADERGRAPH_PREVIEW_MAIN`, 모든 Pass에 `#define SHADERPASS`)
+- [ ] 7d 설정·분석기 탭 패널 겹침 정리
 
 §8 결정에 따른 작업(2026-12-02 결정, `c0d22bb2`에 기록):
 - [x] S1 도움말 문서 zh·ja 판 — `5c11703c`
@@ -819,7 +827,7 @@ V2 이름 정리와 Monaco 객체 타입:
     - [x] ja 빠진 286키 — `9838ba6d`. 화면 문구 빠진 키 0
     - [x] zh-cn 빠진 286키 — `94d35fd4`. 화면 문구 빠진 키 0
     - [x] zh-tw 화면 문구 — `534a5836`. zh-cn을 대만 표기로 옮겼다(檔案·資料夾·程式碼·設定·載入·巨集·分頁·匯出/匯入·快速鍵·執行階段). 빠진 항목은 도움말 10편뿐
-    - [x] ru 화면 문구 — 이 커밋. 영어 원문에서 옮겼다(용어집: шейдер, ключевое слово, проход, рабочая область). 따옴표는 «», 개수 문구는 "файлов: {count}"처럼 써서 복수형 문제를 피했다. 빠진 항목은 도움말 10편뿐
+    - [x] ru 화면 문구 — `a6c05992`. 영어 원문에서 옮겼다(용어집: шейдер, ключевое слово, проход, рабочая область). 따옴표는 «», 개수 문구는 "файлов: {count}"처럼 써서 복수형 문제를 피했다. 빠진 항목은 도움말 10편뿐
   - 멈춘 지점(2026-12-02, 5시간 사용량 97%에서 멈춤): 구조(R9-0a~c, R9-1, R9-2), 용어집, ja·zh-cn 빠진 키는 끝났다(`check:i18n` 빠진 수: ko·zh-cn·ja 0). 남은 순서: ② 새 6개 언어(zh-tw, ru, fr, es, pt-br, de)마다 한 커밋으로 `src/i18n/<code>/ui.ts`(`VIEWER_TEXT` + `GRAPH_TEXT`)와 `site.ts`를 채운다(645항목씩. 용어는 용어집, zh-tw는 zh-cn 번역을 대만 표기로 옮기면 빠르다. 영어 원문은 `src/i18n/en/`) ③ 도움말 10편을 `content/<code>/`에 언어마다(`section`·`order`는 영어와 같게) ④ 언어별 브라우저 확인. 매 커밋 `pnpm check:i18n`의 빠진 개수가 줄어드는지 본다
 - 할 일
   1. 검수 먼저: 키 누락·빈 값·자리표시자(`{name}`) 불일치를 찾는 `check:i18n` 검사를 만든다. `src/i18n/<code>/ui.ts`(뷰어·그래프)와 `site.ts`(SEO·noscript·스캐폴드·도움말 절 이름) 모두

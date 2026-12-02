@@ -70,10 +70,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.debug.runtimeTrace.aria": "Переключить трассировку выполнения",
   "layout.highlightSettings.state.on": "Вкл",
   "layout.highlightSettings.state.off": "Выкл",
-  "layout.highlightSettings.presets.title": "Пресеты",
-  "layout.highlightSettings.presets.description":
-    "Сначала примените готовый набор внешних макросов, затем при необходимости настройте отдельные макросы ниже.",
-  "layout.highlightSettings.presets.currentLabel": "Текущий пресет",
+  "layout.highlightSettings.presets.title": "Материал и шейдер",
+  "layout.highlightSettings.presets.description": "Ключевые слова, которые включают материал и объект (карта нормалей, инстансинг, лайтмапы и т. п.). Настройки URP и сцену выберите ниже в разделе «Среда рендеринга».",
+  "layout.highlightSettings.presets.currentLabel": "Пресет шейдера",
   "layout.highlightSettings.presets.currentValue.loading": "Загрузка",
   "layout.highlightSettings.macros.tabs.aria": "Вкладки управления макросами",
   "layout.highlightSettings.macros.tabs.presets": "Пресеты · Среда рендеринга",
@@ -82,8 +81,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.environment.description": "Выберите настройки, как в инспекторе URP Asset в Unity: анализ использует ключевые слова, которые они включают, и define платформы. Ключевые слова, изменённые на вкладке «Отдельные макросы», остаются переопределениями.",
   "layout.highlightSettings.environment.platform": "Платформа",
   "layout.highlightSettings.environment.platform.inferred": "{id} · определено автоматически",
-  "layout.highlightSettings.environment.quality": "Пресет качества",
+  "layout.highlightSettings.environment.quality": "Пресет среды",
   "layout.highlightSettings.environment.quality.custom": "Свой",
+  "layout.highlightSettings.environment.quality.off": "Выкл (без ключевых слов URP)",
   "layout.highlightSettings.environment.section.scene": "Допущения о сцене",
   "layout.highlightSettings.environment.scene.mainLightCastsShadows": "Основной свет отбрасывает тени",
   "layout.highlightSettings.environment.scene.mainLightSoftShadows": "Тип теней основного света: Soft",
@@ -159,52 +159,14 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.macroDescription.savedCustom":
     "Пользовательский внешний макрос, добавленный вручную или импортированный.",
   "layout.highlightSettings.presets.baseline-none.label": "Нет",
-  "layout.highlightSettings.presets.baseline-none.description":
-    "Не подставлять никаких внешних макросов, даже обычную базу движка/платформы.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
-  "layout.highlightSettings.presets.lit-default.description":
-    "Проход Lit ForwardLit с 3D-шаблоном URP (PC_RPAsset): Forward+, мягкие тени с 4 каскадами, тени дополнительного света, SSAO, reflection probe (смешивание, box, атлас), GPU-инстансинг и карты нормалей, металличности, затенения и эмиссии.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
-  "layout.highlightSettings.presets.complexlit-default.description":
-    "Для прохода ComplexLit ForwardLit: Lit по умолчанию плюс clear coat (`_CLEARCOAT`).",
   "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
-  "layout.highlightSettings.presets.terrain-lit-default.description":
-    "Для прохода TerrainLit ForwardLit: освещение по умолчанию плюс лайтмапы, карты нормалей и масок, смешивание по высоте и нормали ландшафта на пиксель.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + лайтмапы",
-  "layout.highlightSettings.presets.lit-lightmapped.description":
-    "Lit по умолчанию плюс запечённое освещение: лайтмапы, направленные лайтмапы и Mixed-свет в режиме Shadowmask (смешивание теней, shadowmask).",
-  "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
-  "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Lit по умолчанию (Forward+) в сцене со светом с cookie: слои света, cookie, SSAO и атлас reflection probe.",
-  "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + декали Deferred",
-  "layout.highlightSettings.presets.lit-deferred-decals.description":
-    "Проход Lit GBuffer (Deferred): точные нормали G-buffer, декали Automatic (DBuffer MRT3) и слои рендеринга декалей. Deferred также включает _RENDER_PASS_ENABLED.",
-  "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + reflection probe",
-  "layout.highlightSettings.presets.lit-reflection-probes.description":
-    "Lit по умолчанию (Forward+) плюс вращение reflection probe. Атлас есть только в Forward+ и Deferred+.",
   "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS-инстансинг",
-  "layout.highlightSettings.presets.lit-dots-instanced.description":
-    "Для Entities Graphics (BatchRendererGroup): DOTS-инстансинг вместо GPU-инстансинга.",
   "layout.highlightSettings.presets.lit-motion-vectors.label": "Lit + векторы движения",
-  "layout.highlightSettings.presets.lit-motion-vectors.description":
-    "Для прохода Lit MotionVectors: GPU-инстансинг, LOD cross-fade, предвычисленная скорость.",
-  "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + пробы L1",
-  "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
-    "Lit по умолчанию плюс Adaptive Probe Volumes (L1).",
-  "layout.highlightSettings.presets.lit-probe-volumes-l2.label": "Lit + пробы L2",
-  "layout.highlightSettings.presets.lit-probe-volumes-l2.description":
-    "Lit по умолчанию плюс Adaptive Probe Volumes (L2).",
-  "layout.highlightSettings.presets.lit-deferred.label": "Lit + Deferred",
-  "layout.highlightSettings.presets.lit-deferred.description": "Проход Lit GBuffer с путём рендеринга Deferred (без декалей).",
-  "layout.highlightSettings.presets.lit-deferred-plus.label": "Lit + Deferred+",
-  "layout.highlightSettings.presets.lit-deferred-plus.description": "Проход Lit GBuffer с путём рендеринга Deferred+ (G-buffer + кластерный цикл освещения).",
-  "layout.highlightSettings.presets.lit-mobile.label": "Lit (мобильный)",
-  "layout.highlightSettings.presets.lit-mobile.description": "Шаблон URP Mobile_RPAsset: Forward, один каскад, без мягких теней и теней дополнительного света. Также выберите мобильную платформу в разделе «Среда рендеринга» ниже.",
   "layout.highlightSettings.presets.lit-xr-single-pass.label": "Lit + XR Single Pass",
-  "layout.highlightSettings.presets.lit-xr-single-pass.description": "Lit по умолчанию плюс XR Single Pass Instanced (STEREO_INSTANCING_ON).",
   "layout.highlightSettings.presets.custom.label": "Свой",
-  "layout.highlightSettings.presets.custom.description":
-    "Текущий набор включённых макросов больше не совпадает ни с одним встроенным пресетом.",
   "layout.highlightSettings.analyzer.title": "Мост контекста анализатора",
   "layout.highlightSettings.analyzer.description":
     "Анализировать текущий отдельный файл HLSL так, как будто он подключён в выбранном контексте хоста/прохода шейдера.",

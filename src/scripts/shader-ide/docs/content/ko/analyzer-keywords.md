@@ -31,10 +31,10 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 
 ## 렌더링 환경
 
-**직접 매크로 연결** 상자의 **렌더링 환경** 탭은 Unity의 URP Asset 인스펙터처럼 설정을 고르는 곳입니다. 고른 설정이 켜는 URP 키워드와 플랫폼 define으로 분석합니다.
+**매크로 연결** 상자의 **프리셋 · 렌더링 환경** 탭 아래쪽 **렌더링 환경**은 Unity의 URP Asset 인스펙터처럼 설정을 고르는 곳입니다. 고른 설정이 켜는 URP 키워드와 플랫폼 define으로 분석합니다.
 
 - **플랫폼**: 빌드 대상 그래픽 API(D3D11, Vulkan Android, Metal iOS 등). 플랫폼마다 Unity가 넣는 define(`SHADER_API_*`, `UNITY_NO_DXT5nm` 등)이 바뀝니다. 직접 측정하지 못한 플랫폼은 **추론** 표시가 붙습니다.
-- **품질 프리셋**: URP 템플릿의 **PC**(PC_RPAsset), **Mobile**(Mobile_RPAsset). 아래 값을 하나라도 바꾸면 **사용자 지정**이 됩니다.
+- **환경 프리셋**: URP 템플릿의 **PC Forward+**(PC_RPAsset), 같은 Asset의 렌더링 경로만 바꾼 **PC Forward**·**PC Deferred**·**PC Deferred+**, **Mobile Forward**(Mobile_RPAsset), URP 키워드를 모두 끄는 **끔**. 아래 값을 하나라도 바꾸면 **사용자 지정**이 됩니다. 장면 가정, 플랫폼, Player · Graphics 설정은 그대로 둡니다.
 - **Rendering / Lighting / Shadows / Renderer Features / Other**: URP Asset과 Renderer의 설정입니다. 렌더링 경로(Forward, Forward+, Deferred, Deferred+), 추가광, 그림자 캐스케이드, SSAO, 데칼 등.
 - **Player · Graphics**: 색 공간, 노멀맵 인코딩처럼 키워드가 아닌 엔진 설정.
 - **장면 가정**: 설정만으로는 정해지지 않는 것들입니다. 주광이 그림자를 드리우는지, 쿠키가 달린 광원이 있는지, Mixed 광원의 조명 모드, 포그 등.
@@ -43,29 +43,24 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 
 **개별 매크로** 탭에서 환경이 정한 키워드를 켜거나 끄면 **덮어쓰기**로 남고, 요약에 덮어쓴 키워드가 보입니다. **덮어쓰기 지우기**를 누르면 환경 값으로 돌아갑니다. 렌더링 환경은 브라우저에 저장되고, JSON 내보내기에도 함께 들어갑니다.
 
-## 프리셋
+## 재질 · 셰이더 프리셋
 
-**프리셋** 탭에서 대표 설정을 한 번에 고릅니다. 프리셋은 머티리얼 키워드와 렌더링 환경을 함께 정합니다. 고르면 렌더링 환경의 설정과 장면 가정이 바뀌고 덮어쓰기는 지워지며, 플랫폼과 Player · Graphics 설정은 그대로입니다.
+같은 탭 위쪽의 **재질 · 셰이더** 프리셋은 재질과 오브젝트가 켜는 키워드를 고릅니다. 렌더링 환경은 건드리지 않으므로 어떤 프리셋이든 어떤 환경 프리셋과도 함께 쓸 수 있습니다.
 
 | 프리셋 | 대상 Pass | 내용 |
 |---|---|---|
-| None | — | 키워드를 하나도 켜지 않습니다 |
-| Lit | Lit ForwardLit | PC 템플릿(Forward+, 캐스케이드 4개 소프트 그림자, 추가광 그림자, SSAO, 반사 프로브)에 GPU 인스턴싱, 노멀·메탈릭·AO·이미션 맵 |
+| 없음 | — | 재질 키워드를 하나도 켜지 않습니다 |
+| Lit | Lit ForwardLit | GPU 인스턴싱, 노멀·메탈릭·AO·이미션 맵 |
 | ComplexLit | ComplexLit ForwardLit | Lit에 clear coat(`_CLEARCOAT`) |
 | Terrain Lit | TerrainLit ForwardLit | 라이트맵, 노멀·마스크 맵, 높이 블렌드, 픽셀 단위 terrain 노멀 |
-| Lit + Lightmaps | Lit ForwardLit | Lit에 Shadowmask 모드 베이크 조명 |
-| Lit + Forward+ | Lit ForwardLit | Lit에 쿠키가 달린 광원이 있는 장면 |
-| Lit + Deferred | Lit GBuffer | Deferred 렌더링 경로(데칼 없음) |
-| Lit + Deferred+ | Lit GBuffer | Deferred+ 렌더링 경로(GBuffer + cluster light loop) |
-| Lit + Deferred Decals | Lit GBuffer | Deferred, accurate G-buffer normals, DBuffer 데칼(MRT3), 데칼 레이어 |
-| Lit + Reflection Probes | Lit ForwardLit | Lit에 반사 프로브 회전 |
+| Lit + Lightmaps | Lit ForwardLit | 라이트맵을 쓰는 오브젝트의 Lit(`LIGHTMAP_ON`, 방향 라이트맵). Shadowmask는 장면 가정의 **Mixed 광원의 조명 모드**에서 고릅니다 |
 | Lit + DOTS Instancing | Lit ForwardLit | GPU 인스턴싱 대신 DOTS 인스턴싱(Entities Graphics) |
 | Lit + Motion Vectors | Lit MotionVectors | GPU 인스턴싱, LOD cross-fade, precomputed velocity |
-| Lit + Probe L1 / L2 | Lit ForwardLit | Adaptive Probe Volumes L1 / L2 |
-| Lit (Mobile) | Lit ForwardLit | Mobile 템플릿(Forward, 캐스케이드 1개, 소프트·추가광 그림자 없음). 플랫폼은 직접 모바일로 고릅니다 |
 | Lit + XR Single Pass | Lit ForwardLit | Lit에 XR Single Pass Instanced(`STEREO_INSTANCING_ON`) |
 
-프리셋을 고른 뒤 키워드나 환경을 바꾸면 프리셋 이름이 **Custom**으로 바뀝니다. **JSON 내보내기 / 가져오기**로 지금 키워드 조합과 렌더링 환경(플랫폼, 설정, 장면 가정, 덮어쓰기)을 파일로 주고받을 수 있습니다. 렌더링 환경이 없는 예전 파일을 가져오면 지금 환경은 그대로 두고, 환경과 다른 키워드는 덮어쓰기가 됩니다.
+그 밖의 구성은 환경 프리셋과 설정으로 만듭니다. Deferred·Deferred+는 환경 프리셋, 데칼은 **Renderer Features**, 반사 프로브 회전은 **Other**, Adaptive Probe Volumes는 **Lighting**, 쿠키가 달린 광원은 장면 가정에 있습니다.
+
+프리셋을 고른 뒤 키워드를 바꾸면 프리셋 이름이 **사용자 지정**으로 바뀝니다. **JSON 내보내기 / 가져오기**로 지금 키워드 조합과 렌더링 환경(플랫폼, 설정, 장면 가정, 덮어쓰기)을 파일로 주고받을 수 있습니다. 렌더링 환경이 없는 예전 파일을 가져오면 지금 환경은 그대로 두고, 환경과 다른 키워드는 덮어쓰기가 됩니다.
 
 ## 개별 키워드
 

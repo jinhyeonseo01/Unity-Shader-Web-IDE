@@ -106,15 +106,25 @@ test("the analyzer reads platform tokens", async () => {
   assert.equal(await inactive(["@platform:vulkan-android"]), 0);
 });
 
-test("presets follow the review verdicts (R11 step 3)", async () => {
+test("keyword presets hold material keywords; environment presets hold URP settings", async () => {
   const { resolveHighlightPresetMacros, detectHighlightMacroPresetId } = await import("../../src/scripts/shader-ide/highlight-macro-controls");
-  const probes = resolveHighlightPresetMacros("lit-reflection-probes");
-  assert.ok(probes.includes("_REFLECTION_PROBE_ATLAS") && probes.includes("_CLUSTER_LIGHT_LOOP") && !probes.includes("_ADDITIONAL_LIGHTS"));
-  assert.ok(resolveHighlightPresetMacros("lit-deferred-decals").includes("_RENDER_PASS_ENABLED"));
-  assert.ok(resolveHighlightPresetMacros("lit-forwardplus").includes("_REFLECTION_PROBE_BLENDING"));
+  const { RENDERING_QUALITY_PRESETS, environmentKeywords, presetSelection } = await import("../../src/scripts/shader-ide/bootstrap/rendering-environment-state");
+  const env = (settings: RenderingEnvironmentSettings, platform?: string) => {
+    const base = createDefaultRenderingEnvironment();
+    return { ...base, platform: platform ?? base.platform, settings: { ...settings } };
+  };
+  const pc = environmentKeywords(env(RENDERING_QUALITY_PRESETS.pc), "forward");
+  assert.ok(pc.has("_REFLECTION_PROBE_ATLAS") && pc.has("_CLUSTER_LIGHT_LOOP") && !pc.has("_ADDITIONAL_LIGHTS"));
+  assert.ok(environmentKeywords(env(RENDERING_QUALITY_PRESETS["pc-deferred"]), "gbuffer").has("_RENDER_PASS_ENABLED"));
+  assert.ok(!environmentKeywords(env(RENDERING_QUALITY_PRESETS["pc-forward"]), "forward").has("_CLUSTER_LIGHT_LOOP"));
+  assert.equal(environmentKeywords(env(RENDERING_QUALITY_PRESETS.off), "forward").size, 0);
+  assert.ok(environmentKeywords(env(RENDERING_QUALITY_PRESETS.mobile, "vulkan-android"), "forward").has("EVALUATE_SH_VERTEX"));
   assert.deepEqual(resolveHighlightPresetMacros("baseline-none"), []);
-  assert.ok(resolveHighlightPresetMacros("lit-mobile", "vulkan-android").includes("EVALUATE_SH_VERTEX"));
-  assert.equal(detectHighlightMacroPresetId(resolveHighlightPresetMacros("lit-default")), "lit-default");
+  // A keyword preset leaves the environment alone and is found again under any environment.
+  const deferred = env(RENDERING_QUALITY_PRESETS["pc-deferred"]);
+  const applied = presetSelection(deferred, "lit-default");
+  assert.equal(applied.environment, deferred);
+  assert.equal(detectHighlightMacroPresetId(applied.enabledMacros), "lit-default");
 });
 
 test("each environment keyword names the settings that turned it on (R11 leftovers)", async () => {

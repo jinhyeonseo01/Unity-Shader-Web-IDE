@@ -31,10 +31,10 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 
 ## 渲染环境
 
-**直接宏连接** 框中的 **渲染环境** 标签页，按 Unity 中 URP Asset 检查器的方式选择设置。IDE 用这些设置开启的 URP 关键字和平台 define 进行分析。
+**宏连接** 框中 **预设 · 渲染环境** 标签页下方的 **渲染环境**，按 Unity 中 URP Asset 检查器的方式选择设置。IDE 用这些设置开启的 URP 关键字和平台 define 进行分析。
 
 - **平台**：构建目标的图形 API（D3D11、Vulkan Android、Metal iOS……）。不同平台会改变 Unity 添加的 define（`SHADER_API_*`、`UNITY_NO_DXT5nm` 等）。无法直接测量的平台会标记为 **推断**。
-- **质量预设**：URP 模板中的 **PC**（PC_RPAsset）和 **Mobile**（Mobile_RPAsset）。修改下面任意一个值都会变成 **自定义**。
+- **环境预设**：URP 模板中的 **PC Forward+**（PC_RPAsset），只换了渲染路径的同一资源 **PC Forward**、**PC Deferred**、**PC Deferred+**，**Mobile Forward**（Mobile_RPAsset），以及关闭所有 URP 关键字的 **关闭**。修改下面任意一个值都会变成 **自定义**。场景假设、平台和 Player · Graphics 设置保持不变。
 - **Rendering / Lighting / Shadows / Renderer Features / Other**：URP Asset 和渲染器的设置，包括渲染路径（Forward、Forward+、Deferred、Deferred+）、附加光源、阴影级联、SSAO、贴花等。
 - **Player · Graphics**：不是关键字的引擎设置，例如颜色空间和法线贴图编码。
 - **场景假设**：仅凭设置无法决定的内容：主光源是否投射阴影、光源是否带 cookie、混合光照的光照模式、雾等。
@@ -43,29 +43,24 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 
 在 **单独宏** 标签页中开启或关闭由环境决定的关键字，它就会作为 **覆盖** 保留下来；摘要会列出被覆盖的关键字。**清除覆盖** 会回到环境的值。渲染环境保存在这个浏览器中，也包含在 JSON 导出中。
 
-## 预设
+## 材质与着色器预设
 
-在 **预设** 标签页中一次性选择一种典型配置。预设会同时设置材质关键字和渲染环境。选择后，环境的设置和场景假设会改变，覆盖会被清除；平台和 Player · Graphics 设置保持不变。
+同一标签页上方的 **材质与着色器** 预设选择材质和对象开启的关键字。它不会改动渲染环境，因此任何预设都可以和任何环境预设搭配。
 
 | 预设 | Pass | 开启的内容 |
 |---|---|---|
-| None | — | 不开启任何关键字 |
-| Lit | Lit ForwardLit | PC 模板（Forward+、四级软阴影、附加光源阴影、SSAO、反射探针），加上 GPU 实例化、法线、金属度、遮蔽与自发光贴图 |
+| 无 | — | 不开启任何材质关键字 |
+| Lit | Lit ForwardLit | GPU 实例化，法线、金属度、遮蔽和自发光贴图 |
 | ComplexLit | ComplexLit ForwardLit | Lit 加清漆（`_CLEARCOAT`） |
 | Terrain Lit | TerrainLit ForwardLit | 光照贴图、法线与遮罩贴图、高度混合、逐像素地形法线 |
-| Lit + Lightmaps | Lit ForwardLit | Lit 加 Shadowmask 模式的烘焙光照 |
-| Lit + Forward+ | Lit ForwardLit | 场景中有 cookie 光源的 Lit |
-| Lit + Deferred | Lit GBuffer | Deferred 渲染路径，不含贴花 |
-| Lit + Deferred+ | Lit GBuffer | Deferred+ 渲染路径（带簇光源循环的 GBuffer） |
-| Lit + Deferred Decals | Lit GBuffer | Deferred、精确 G-buffer 法线、DBuffer 贴花（MRT3）、贴花层 |
-| Lit + Reflection Probes | Lit ForwardLit | Lit 加反射探针旋转 |
+| Lit + Lightmaps | Lit ForwardLit | 使用光照贴图的对象上的 Lit（`LIGHTMAP_ON`、定向光照贴图）。Shadowmask 在场景假设的 **混合光照的光照模式** 中选择 |
 | Lit + DOTS Instancing | Lit ForwardLit | 用 DOTS 实例化（Entities Graphics）代替 GPU 实例化 |
 | Lit + Motion Vectors | Lit MotionVectors | GPU 实例化、LOD 交叉淡化、预计算速度 |
-| Lit + Probe L1 / L2 | Lit ForwardLit | 自适应探针体积（Adaptive Probe Volumes），L1 或 L2 |
-| Lit (Mobile) | Lit ForwardLit | Mobile 模板（Forward、一级级联、无软阴影和附加光源阴影）。移动平台请自行选择 |
 | Lit + XR Single Pass | Lit ForwardLit | Lit 加 XR Single Pass Instanced（`STEREO_INSTANCING_ON`） |
 
-选择预设后再修改关键字或环境，预设名会变成 **自定义**。**导出 JSON** 和 **导入 JSON** 把当前的关键字组合与渲染环境（平台、设置、场景假设、覆盖）保存到文件并重新读取。导入不含环境的旧文件时会保留当前环境，与之不同的关键字会成为覆盖。
+其他配置由环境预设加设置组成：Deferred 和 Deferred+ 是环境预设，贴花在 **Renderer Features**，反射探针旋转在 **Other**，Adaptive Probe Volumes 在 **Lighting**，带 cookie 的光源是场景假设。
+
+选择预设后再修改关键字，预设名会变成 **自定义**。**导出 JSON** 和 **导入 JSON** 把当前的关键字组合与渲染环境（平台、设置、场景假设、覆盖）保存到文件并重新读取。导入不含环境的旧文件时会保留当前环境，与之不同的关键字会成为覆盖。
 
 ## 单个关键字
 

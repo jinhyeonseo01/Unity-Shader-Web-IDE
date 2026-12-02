@@ -69,10 +69,9 @@ export const VIEWER_TEXT = {
   "layout.highlightSettings.debug.runtimeTrace.aria": "Toggle runtime trace",
   "layout.highlightSettings.state.on": "On",
   "layout.highlightSettings.state.off": "Off",
-  "layout.highlightSettings.presets.title": "Presets",
-  "layout.highlightSettings.presets.description":
-    "Apply a known external-macro bundle first, then fine-tune individual macros below if needed.",
-  "layout.highlightSettings.presets.currentLabel": "Current preset",
+  "layout.highlightSettings.presets.title": "Material & Shader",
+  "layout.highlightSettings.presets.description": "Keywords the material and the object turn on (normal map, instancing, lightmaps and so on). URP settings and the scene are chosen under Rendering Environment below.",
+  "layout.highlightSettings.presets.currentLabel": "Shader preset",
   "layout.highlightSettings.presets.currentValue.loading": "Loading",
   "layout.highlightSettings.macros.tabs.aria": "Macro controls tabs",
   "layout.highlightSettings.macros.tabs.presets": "Presets · Rendering Environment",
@@ -81,8 +80,9 @@ export const VIEWER_TEXT = {
   "layout.highlightSettings.environment.description": "Pick settings as in Unity's URP Asset inspector; the analysis uses the keywords they enable and the platform's defines. Keywords changed in the Individual Macros tab stay as overrides.",
   "layout.highlightSettings.environment.platform": "Platform",
   "layout.highlightSettings.environment.platform.inferred": "{id} · inferred",
-  "layout.highlightSettings.environment.quality": "Quality preset",
+  "layout.highlightSettings.environment.quality": "Environment preset",
   "layout.highlightSettings.environment.quality.custom": "Custom",
+  "layout.highlightSettings.environment.quality.off": "Off (no URP keywords)",
   "layout.highlightSettings.environment.section.scene": "Scene assumptions",
   "layout.highlightSettings.environment.scene.mainLightCastsShadows": "Main light casts shadows",
   "layout.highlightSettings.environment.scene.mainLightSoftShadows": "Main light shadow type: Soft",
@@ -158,52 +158,14 @@ export const VIEWER_TEXT = {
   "layout.highlightSettings.macroDescription.savedCustom":
     "Directly added or imported custom external macro.",
   "layout.highlightSettings.presets.baseline-none.label": "None",
-  "layout.highlightSettings.presets.baseline-none.description":
-    "Inject no external macros at all, including the normal engine/platform baseline.",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
-  "layout.highlightSettings.presets.lit-default.description":
-    "Lit ForwardLit pass with the URP 3D template (PC_RPAsset): Forward+, 4-cascade soft shadows, additional light shadows, SSAO, reflection probes (blending, box, atlas), GPU instancing and normal, metallic, occlusion and emission maps.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
-  "layout.highlightSettings.presets.complexlit-default.description":
-    "For the ComplexLit ForwardLit pass: the Lit default plus clear coat (`_CLEARCOAT`).",
   "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
-  "layout.highlightSettings.presets.terrain-lit-default.description":
-    "For the TerrainLit ForwardLit pass: default lighting plus lightmaps, normal and mask maps, height blend, and per-pixel terrain normals.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
-  "layout.highlightSettings.presets.lit-lightmapped.description":
-    "Lit default plus baked lighting: lightmaps, directional lightmaps and a Shadowmask mixed light (shadow mixing, shadowmask).",
-  "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
-  "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Lit default (Forward+) in a scene with a cookie light: light layers, cookies, SSAO and the reflection probe atlas.",
-  "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + Deferred Decals",
-  "layout.highlightSettings.presets.lit-deferred-decals.description":
-    "Lit GBuffer pass (deferred): accurate G-buffer normals, Automatic decals (DBuffer MRT3) and decal rendering layers. Deferred also enables _RENDER_PASS_ENABLED.",
-  "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + Reflection Probes",
-  "layout.highlightSettings.presets.lit-reflection-probes.description":
-    "Lit default (Forward+) plus reflection probe rotation. The atlas only exists with Forward+ and Deferred+.",
   "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS Instancing",
-  "layout.highlightSettings.presets.lit-dots-instanced.description":
-    "For Entities Graphics (BatchRendererGroup): DOTS instancing instead of GPU instancing.",
   "layout.highlightSettings.presets.lit-motion-vectors.label": "Lit + Motion Vectors",
-  "layout.highlightSettings.presets.lit-motion-vectors.description":
-    "For the Lit MotionVectors pass: GPU instancing, LOD cross-fade, precomputed velocity.",
-  "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
-  "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
-    "Lit default plus Adaptive Probe Volumes (L1).",
-  "layout.highlightSettings.presets.lit-probe-volumes-l2.label": "Lit + Probe L2",
-  "layout.highlightSettings.presets.lit-probe-volumes-l2.description":
-    "Lit default plus Adaptive Probe Volumes (L2).",
-  "layout.highlightSettings.presets.lit-deferred.label": "Lit + Deferred",
-  "layout.highlightSettings.presets.lit-deferred.description": "Lit GBuffer pass with the Deferred rendering path (no decals).",
-  "layout.highlightSettings.presets.lit-deferred-plus.label": "Lit + Deferred+",
-  "layout.highlightSettings.presets.lit-deferred-plus.description": "Lit GBuffer pass with the Deferred+ rendering path (G-buffer + cluster light loop).",
-  "layout.highlightSettings.presets.lit-mobile.label": "Lit (Mobile)",
-  "layout.highlightSettings.presets.lit-mobile.description": "URP template Mobile_RPAsset: Forward, one cascade, no soft or additional light shadows. Also pick a mobile platform under Rendering Environment below.",
   "layout.highlightSettings.presets.lit-xr-single-pass.label": "Lit + XR Single Pass",
-  "layout.highlightSettings.presets.lit-xr-single-pass.description": "Lit default plus XR Single Pass Instanced (STEREO_INSTANCING_ON).",
   "layout.highlightSettings.presets.custom.label": "Custom",
-  "layout.highlightSettings.presets.custom.description":
-    "The current enabled macro set no longer exactly matches a built-in preset.",
   "layout.highlightSettings.analyzer.title": "Analyzer Context Bridge",
   "layout.highlightSettings.analyzer.description":
     "Treat the current standalone HLSL file as if it were interpreted from a selected shader host/pass context.",

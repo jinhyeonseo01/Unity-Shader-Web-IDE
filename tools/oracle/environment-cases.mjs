@@ -22,20 +22,27 @@ const SHADER = "Universal Render Pipeline/Lit";
 const PASSES = ["ForwardLit", "GBuffer", "DepthNormals", "ShadowCaster"];
 // Measured platforms (DefineProbe.Platforms ids): desktop, mobile, Apple, GL.
 const PLATFORMS = ["d3d11", "vulkan-windows", "vulkan-android", "gles3-android", "metal-ios", "metal-macos"];
-const PRESETS = [
-  "baseline-none",
-  "lit-default",
-  "lit-forwardplus",
-  "lit-lightmapped",
-  "lit-deferred",
-  "lit-deferred-plus",
-  "lit-deferred-decals",
-  "lit-reflection-probes",
-  "lit-dots-instanced",
-  "lit-probe-volumes-l2",
-  "lit-mobile",
-  "lit-xr-single-pass",
-];
+// Case id -> keyword preset (material keywords) + environment preset
+// (RENDERING_QUALITY_PRESETS) + extra settings / scene assumptions. The ids
+// are the ones measured before the presets were split (2026-12-03).
+const CASES = {
+  "baseline-none": { keywords: "baseline-none", environment: "off" },
+  "lit-default": { keywords: "lit-default", environment: "pc" },
+  "lit-forwardplus": { keywords: "lit-default", environment: "pc", scene: { cookieLights: true } },
+  "lit-lightmapped": { keywords: "lit-lightmapped", environment: "pc", scene: { mixedLighting: "shadowmask" } },
+  "lit-deferred": { keywords: "lit-default", environment: "pc-deferred" },
+  "lit-deferred-plus": { keywords: "lit-default", environment: "pc-deferred-plus" },
+  "lit-deferred-decals": {
+    keywords: "lit-default",
+    environment: "pc-deferred",
+    settings: { accurateGbufferNormals: true, decal: "automatic", decalSurfaceData: "albedo-normal-maos", decalLayers: true },
+  },
+  "lit-reflection-probes": { keywords: "lit-default", environment: "pc", settings: { reflectionProbeRotation: true } },
+  "lit-dots-instanced": { keywords: "lit-dots-instanced", environment: "pc" },
+  "lit-probe-volumes-l2": { keywords: "lit-default", environment: "pc", settings: { adaptiveProbeVolumes: true, probeVolumeShBands: 2 } },
+  "lit-mobile": { keywords: "lit-default", environment: "mobile" },
+  "lit-xr-single-pass": { keywords: "lit-xr-single-pass", environment: "pc" },
+};
 // Engine settings (DefineProbe.SettingVariations id -> UnitySettings value),
 // measured with lit-default on one desktop and one mobile platform.
 const SETTING_VARIATIONS = [
@@ -52,14 +59,21 @@ export async function buildEnvironmentCases() {
   const envState = await load("scripts/shader-ide/bootstrap/rendering-environment-state.ts");
   const { splitProfileKeywords } = await load("analysis-core/unit/unity-pass-unit.ts");
 
-  const makeCase = (presetId, platform, variation, engine) => {
-    const descriptor = controls.getHighlightPresetDescriptor(presetId);
-    if (!descriptor) throw new Error(`unknown preset: ${presetId}`);
+  const makeCase = (caseId, platform, variation, engine) => {
+    const spec = CASES[caseId];
+    const settings = envState.RENDERING_QUALITY_PRESETS[spec.environment];
+    if (!settings) throw new Error(`unknown environment preset: ${spec.environment}`);
     const base = envState.createDefaultRenderingEnvironment();
-    const environment = { ...envState.presetRenderingEnvironment({ ...base, platform }, presetId), engine: { ...base.engine, ...engine } };
-    const profileTokens = envState.profileKeywordTokens(descriptor.macroNames, environment);
+    const environment = {
+      ...base,
+      platform,
+      settings: { ...settings, ...(spec.settings ?? {}) },
+      scene: { ...base.scene, ...(spec.scene ?? {}) },
+      engine: { ...base.engine, ...engine },
+    };
+    const profileTokens = envState.profileKeywordTokens(controls.resolveHighlightPresetMacros(spec.keywords), environment);
     return {
-      id: [presetId, platform, variation || "default"].join("|"),
+      id: [caseId, platform, variation || "default"].join("|"),
       shader: SHADER,
       platform,
       variation,
@@ -69,7 +83,7 @@ export async function buildEnvironmentCases() {
   };
 
   const cases = [];
-  for (const platform of PLATFORMS) for (const presetId of PRESETS) cases.push(makeCase(presetId, platform, "", {}));
+  for (const platform of PLATFORMS) for (const caseId of Object.keys(CASES)) cases.push(makeCase(caseId, platform, "", {}));
   for (const platform of SETTING_PLATFORMS) {
     for (const [variation, engine] of SETTING_VARIATIONS) cases.push(makeCase("lit-default", platform, variation, engine));
   }

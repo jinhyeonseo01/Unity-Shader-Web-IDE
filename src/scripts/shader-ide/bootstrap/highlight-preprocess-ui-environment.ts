@@ -148,12 +148,23 @@ export function renderRenderingEnvironmentControls(
     onSelect: (platform) => callbacks.onChangeRenderingEnvironment({ ...env, platform }),
   }));
   const presetId = detectRenderingQualityPresetId(env.settings);
-  const presetLabel = (id: string) => (id === "pc" ? "PC (PC_RPAsset)" : id === "mobile" ? "Mobile (Mobile_RPAsset)" : text(state, "layout.highlightSettings.environment.quality.custom"));
+  // URP asset and rendering path names stay in English (Unity's own names).
+  const presetChips: Record<string, string> = {
+    pc: "PC Forward+",
+    "pc-forward": "PC Forward",
+    "pc-deferred": "PC Deferred",
+    "pc-deferred-plus": "PC Deferred+",
+    mobile: "Mobile Forward",
+  };
+  const presetLabel = (id: string) =>
+    id === "pc" ? "PC Forward+ (PC_RPAsset)"
+      : id === "mobile" ? "Mobile Forward (Mobile_RPAsset)"
+        : presetChips[id] ?? text(state, id === "off" ? "layout.highlightSettings.environment.quality.off" : "layout.highlightSettings.environment.quality.custom");
   const qualityTitle = text(state, "layout.highlightSettings.environment.quality");
   topEl.appendChild(createSelectorRow({
     key: "env:quality",
     title: qualityTitle,
-    chip: presetId === "custom" ? presetLabel("custom") : presetId === "pc" ? "PC" : "Mobile",
+    chip: presetChips[presetId] ?? presetLabel(presetId),
     on: true,
     options: [...Object.keys(RENDERING_QUALITY_PRESETS), ...(presetId === "custom" ? ["custom"] : [])].map((id) => ({ value: id, label: presetLabel(id) })),
     selected: presetId,

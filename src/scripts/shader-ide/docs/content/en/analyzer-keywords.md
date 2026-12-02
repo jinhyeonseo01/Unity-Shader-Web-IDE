@@ -31,10 +31,10 @@ An `.hlsl` header does not know its keywords on its own: the shader pass that in
 
 ## Rendering environment
 
-The **Rendering Environment** tab of the **Direct Macro Link** box is where you pick settings the way the URP Asset inspector in Unity does. The IDE analyzes with the URP keywords and platform defines those settings turn on.
+Under **Rendering Environment** on the **Presets · Rendering Environment** tab of the **Macro Connection** box, you pick settings the way the URP Asset inspector in Unity does. The IDE analyzes with the URP keywords and platform defines those settings turn on.
 
 - **Platform**: the graphics API you build for (D3D11, Vulkan Android, Metal iOS…). Each platform changes the defines Unity adds (`SHADER_API_*`, `UNITY_NO_DXT5nm` and so on). Platforms that could not be measured directly are marked **inferred**.
-- **Quality preset**: the URP template's **PC** (PC_RPAsset) and **Mobile** (Mobile_RPAsset). Change any value below and it becomes **Custom**.
+- **Environment preset**: **PC Forward+** (the URP template's PC_RPAsset), the same asset on another rendering path (**PC Forward**, **PC Deferred**, **PC Deferred+**), **Mobile Forward** (Mobile_RPAsset) and **Off** (no URP keywords). Change any value below and it becomes **Custom**. The scene assumptions, the platform and the Player · Graphics settings stay as they are.
 - **Rendering / Lighting / Shadows / Renderer Features / Other**: settings of the URP Asset and the renderer: rendering path (Forward, Forward+, Deferred, Deferred+), additional lights, shadow cascades, SSAO, decals and more.
 - **Player · Graphics**: engine settings that are not keywords, such as color space and normal map encoding.
 - **Scene assumptions**: what the settings alone do not decide: whether the main light casts shadows, whether a light has a cookie, the lighting mode of mixed lights, fog and so on.
@@ -43,29 +43,24 @@ The summary below lists the keywords this environment turns on in the Forward pa
 
 Turn a keyword the environment decides on or off in the **Individual Macros** tab and it stays as an **override**; the summary lists the overridden keywords. **Clear overrides** goes back to the environment's values. The rendering environment is saved in this browser and is part of the JSON export.
 
-## Presets
+## Material & shader presets
 
-On the **Presets** tab, pick a typical setup in one go. A preset sets material keywords and a rendering environment together. Picking one changes the environment's settings and scene assumptions and clears the overrides; the platform and the Player · Graphics settings stay as they are.
+The **Material & Shader** preset at the top of the same tab picks the keywords the material and the object turn on. It leaves the rendering environment alone, so any preset goes with any environment preset.
 
 | Preset | Pass | What it turns on |
 |---|---|---|
-| None | — | No keywords at all |
-| Lit | Lit ForwardLit | The PC template (Forward+, four cascades of soft shadows, additional light shadows, SSAO, reflection probes) with GPU instancing, normal, metallic, occlusion and emission maps |
+| None | — | No material keywords |
+| Lit | Lit ForwardLit | GPU instancing, normal, metallic, occlusion and emission maps |
 | ComplexLit | ComplexLit ForwardLit | Lit plus clear coat (`_CLEARCOAT`) |
 | Terrain Lit | TerrainLit ForwardLit | Lightmaps, normal and mask maps, height blend, per-pixel terrain normals |
-| Lit + Lightmaps | Lit ForwardLit | Lit plus baked lighting in Shadowmask mode |
-| Lit + Forward+ | Lit ForwardLit | Lit in a scene with a cookie light |
-| Lit + Deferred | Lit GBuffer | The Deferred rendering path, without decals |
-| Lit + Deferred+ | Lit GBuffer | The Deferred+ rendering path (GBuffer with the cluster light loop) |
-| Lit + Deferred Decals | Lit GBuffer | Deferred, accurate G-buffer normals, DBuffer decals (MRT3), decal layers |
-| Lit + Reflection Probes | Lit ForwardLit | Lit plus reflection probe rotation |
+| Lit + Lightmaps | Lit ForwardLit | Lit on a lightmapped object (`LIGHTMAP_ON`, directional lightmaps). For Shadowmask, set **Mixed light lighting mode** in the scene assumptions |
 | Lit + DOTS Instancing | Lit ForwardLit | DOTS instancing (Entities Graphics) instead of GPU instancing |
 | Lit + Motion Vectors | Lit MotionVectors | GPU instancing, LOD cross-fade, precomputed velocity |
-| Lit + Probe L1 / L2 | Lit ForwardLit | Adaptive Probe Volumes, L1 or L2 |
-| Lit (Mobile) | Lit ForwardLit | The Mobile template (Forward, one cascade, no soft or additional light shadows). Pick a mobile platform yourself |
 | Lit + XR Single Pass | Lit ForwardLit | Lit plus XR Single Pass Instanced (`STEREO_INSTANCING_ON`) |
 
-Change a keyword or the environment after picking a preset and the preset name turns into **Custom**. **Export JSON** and **Import JSON** save the current keyword combination and rendering environment (platform, settings, scene assumptions, overrides) to a file and load them back. Importing an older file without an environment keeps the current environment; keywords that differ from it become overrides.
+Other setups are an environment preset plus a setting: Deferred and Deferred+ are environment presets, decals are under **Renderer Features**, reflection probe rotation under **Other**, Adaptive Probe Volumes under **Lighting**, and a cookie light is a scene assumption.
+
+Change a keyword after picking a preset and the preset name turns into **Custom**. **Export JSON** and **Import JSON** save the current keyword combination and rendering environment (platform, settings, scene assumptions, overrides) to a file and load them back. Importing an older file without an environment keeps the current environment; keywords that differ from it become overrides.
 
 ## Individual keywords
 

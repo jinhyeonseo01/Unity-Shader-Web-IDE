@@ -70,10 +70,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.debug.runtimeTrace.aria": "런타임 추적 토글",
   "layout.highlightSettings.state.on": "켜짐",
   "layout.highlightSettings.state.off": "꺼짐",
-  "layout.highlightSettings.presets.title": "프리셋",
-  "layout.highlightSettings.presets.description":
-    "대표 외부 매크로 묶음을 먼저 적용한 뒤, 아래에서 개별 매크로를 세부 조정할 수 있습니다.",
-  "layout.highlightSettings.presets.currentLabel": "현재 프리셋",
+  "layout.highlightSettings.presets.title": "재질 · 셰이더",
+  "layout.highlightSettings.presets.description": "재질과 오브젝트가 켜는 키워드(노멀 맵, 인스턴싱, 라이트맵 등)를 고릅니다. URP 설정과 장면은 아래 렌더링 환경에서 고릅니다.",
+  "layout.highlightSettings.presets.currentLabel": "셰이더 프리셋",
   "layout.highlightSettings.presets.currentValue.loading": "불러오는 중",
   "layout.highlightSettings.macros.tabs.aria": "매크로 제어 탭",
   "layout.highlightSettings.macros.tabs.presets": "프리셋 · 렌더링 환경",
@@ -82,8 +81,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.environment.description": "Unity의 URP Asset 인스펙터처럼 설정을 고르면, 그 설정이 켜는 키워드와 플랫폼 define으로 분석합니다. 개별 매크로 탭에서 바꾼 키워드는 덮어쓰기로 남습니다.",
   "layout.highlightSettings.environment.platform": "플랫폼",
   "layout.highlightSettings.environment.platform.inferred": "{id} · 추론",
-  "layout.highlightSettings.environment.quality": "품질 프리셋",
+  "layout.highlightSettings.environment.quality": "환경 프리셋",
   "layout.highlightSettings.environment.quality.custom": "사용자 지정",
+  "layout.highlightSettings.environment.quality.off": "끔 (URP 키워드 없음)",
   "layout.highlightSettings.environment.section.scene": "장면 가정",
   "layout.highlightSettings.environment.scene.mainLightCastsShadows": "주광이 그림자를 드리움",
   "layout.highlightSettings.environment.scene.mainLightSoftShadows": "주광 그림자 종류: Soft",
@@ -158,53 +158,15 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.macroDescription.enginePlatform": "엔진이 오브젝트나 드로우마다 켭니다.",
   "layout.highlightSettings.macroDescription.savedCustom":
     "직접 추가했거나 가져온 사용자 정의 외부 매크로입니다.",
-  "layout.highlightSettings.presets.baseline-none.label": "None",
-  "layout.highlightSettings.presets.baseline-none.description":
-    "일반적인 엔진/플랫폼 baseline까지 포함해 외부 매크로를 전혀 주입하지 않습니다.",
+  "layout.highlightSettings.presets.baseline-none.label": "없음",
   "layout.highlightSettings.presets.lit-default.label": "Lit",
-  "layout.highlightSettings.presets.lit-default.description":
-    "URP 3D 템플릿(PC_RPAsset) 기준 Lit ForwardLit Pass. Forward+, 캐스케이드 4개 소프트 그림자, 추가광 그림자, SSAO, 반사 프로브(블렌딩·박스·아틀라스)에 GPU 인스턴싱과 노멀·메탈릭·오클루전·이미션 맵을 켭니다.",
   "layout.highlightSettings.presets.complexlit-default.label": "ComplexLit",
-  "layout.highlightSettings.presets.complexlit-default.description":
-    "ComplexLit ForwardLit Pass 기준. Lit 기본에 clear coat(`_CLEARCOAT`)를 더합니다.",
   "layout.highlightSettings.presets.terrain-lit-default.label": "Terrain Lit",
-  "layout.highlightSettings.presets.terrain-lit-default.description":
-    "TerrainLit ForwardLit Pass 기준. 기본 조명에 lightmap, 노멀·마스크 맵, 높이 블렌드, 픽셀 단위 terrain 노멀을 켭니다.",
   "layout.highlightSettings.presets.lit-lightmapped.label": "Lit + Lightmaps",
-  "layout.highlightSettings.presets.lit-lightmapped.description":
-    "Lit 기본에 베이크 조명을 더합니다: 라이트맵, directional 라이트맵, Shadowmask 모드의 Mixed 광원(shadow mixing, shadowmask).",
-  "layout.highlightSettings.presets.lit-forwardplus.label": "Lit + Forward+",
-  "layout.highlightSettings.presets.lit-forwardplus.description":
-    "Lit 기본(Forward+)에 쿠키가 달린 광원이 있는 장면입니다. 라이트 레이어, 쿠키, SSAO, 반사 프로브 아틀라스가 켜집니다.",
-  "layout.highlightSettings.presets.lit-deferred-decals.label": "Lit + Deferred Decals",
-  "layout.highlightSettings.presets.lit-deferred-decals.description":
-    "Lit GBuffer Pass(디퍼드) 기준. Accurate G-buffer normals, Automatic 데칼(DBuffer MRT3), 데칼 렌더링 레이어를 켭니다. 디퍼드는 _RENDER_PASS_ENABLED도 켭니다.",
-  "layout.highlightSettings.presets.lit-reflection-probes.label": "Lit + Reflection Probes",
-  "layout.highlightSettings.presets.lit-reflection-probes.description":
-    "Lit 기본(Forward+)에 반사 프로브 회전을 더합니다. 아틀라스는 Forward+·Deferred+에서만 켜집니다.",
   "layout.highlightSettings.presets.lit-dots-instanced.label": "Lit + DOTS Instancing",
-  "layout.highlightSettings.presets.lit-dots-instanced.description":
-    "Entities Graphics(BatchRendererGroup)용. GPU 인스턴싱 대신 DOTS 인스턴싱을 켭니다.",
   "layout.highlightSettings.presets.lit-motion-vectors.label": "Lit + Motion Vectors",
-  "layout.highlightSettings.presets.lit-motion-vectors.description":
-    "Lit MotionVectors Pass 기준. GPU 인스턴싱, LOD cross-fade, precomputed velocity를 켭니다.",
-  "layout.highlightSettings.presets.lit-probe-volumes-l1.label": "Lit + Probe L1",
-  "layout.highlightSettings.presets.lit-probe-volumes-l1.description":
-    "Lit 기본에 Adaptive Probe Volumes(L1)를 더합니다.",
-  "layout.highlightSettings.presets.lit-probe-volumes-l2.label": "Lit + Probe L2",
-  "layout.highlightSettings.presets.lit-probe-volumes-l2.description":
-    "Lit 기본에 Adaptive Probe Volumes(L2)를 더합니다.",
-  "layout.highlightSettings.presets.lit-deferred.label": "Lit + Deferred",
-  "layout.highlightSettings.presets.lit-deferred.description": "Lit GBuffer Pass, Deferred 렌더링 경로(데칼 없음).",
-  "layout.highlightSettings.presets.lit-deferred-plus.label": "Lit + Deferred+",
-  "layout.highlightSettings.presets.lit-deferred-plus.description": "Lit GBuffer Pass, Deferred+ 렌더링 경로(G-버퍼 + 클러스터 라이트 루프).",
-  "layout.highlightSettings.presets.lit-mobile.label": "Lit (Mobile)",
-  "layout.highlightSettings.presets.lit-mobile.description": "URP 템플릿 Mobile_RPAsset 기준: Forward, 캐스케이드 1개, 소프트·추가광 그림자 없음. 아래 렌더링 환경에서 모바일 플랫폼도 고르세요.",
   "layout.highlightSettings.presets.lit-xr-single-pass.label": "Lit + XR Single Pass",
-  "layout.highlightSettings.presets.lit-xr-single-pass.description": "Lit 기본에 XR Single Pass Instanced(STEREO_INSTANCING_ON)를 더합니다.",
-  "layout.highlightSettings.presets.custom.label": "Custom",
-  "layout.highlightSettings.presets.custom.description":
-    "현재 활성 매크로 조합이 내장 프리셋과 정확히 일치하지 않습니다.",
+  "layout.highlightSettings.presets.custom.label": "사용자 지정",
   "layout.highlightSettings.analyzer.title": "분석기 문맥 브리지",
   "layout.highlightSettings.analyzer.description":
     "현재 standalone HLSL 파일을 선택한 셰이더 host/pass 문맥에서 해석하도록 연결합니다.",

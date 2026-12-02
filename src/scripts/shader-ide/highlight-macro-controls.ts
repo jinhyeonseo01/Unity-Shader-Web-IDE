@@ -1,12 +1,5 @@
 import { DEFAULT_UNITY_PLATFORM, UNITY_SETTING_DEFINES } from "../../analysis-core/unit/unity-pass-unit";
-import {
-  DEFAULT_SCENE_ASSUMPTIONS,
-  MOBILE_TEMPLATE_SETTINGS,
-  PC_TEMPLATE_SETTINGS,
-  resolveRenderingKeywords,
-  type RenderingEnvironmentSettings,
-  type SceneAssumptions,
-} from "./rendering-environment";
+import { RENDERING_ENVIRONMENT_KEYWORDS } from "./rendering-environment";
 export const HIGHLIGHT_EXTERNAL_MACRO_STORAGE_KEY = "shader-ide.highlight.externalMacros.v1";
 // 3: keyword lists hold `#pragma` keywords only (platform defines removed),
 // presets select one option per keyword group.
@@ -37,32 +30,20 @@ export type HighlightMacroPresetId =
   | "complexlit-default"
   | "terrain-lit-default"
   | "lit-lightmapped"
-  | "lit-forwardplus"
-  | "lit-deferred-decals"
-  | "lit-reflection-probes"
   | "lit-dots-instanced"
   | "lit-motion-vectors"
-  | "lit-probe-volumes-l1"
-  | "lit-probe-volumes-l2"
-  | "lit-deferred"
-  | "lit-deferred-plus"
-  | "lit-mobile"
   | "lit-xr-single-pass"
   | "custom";
 
+// A material & shader preset: the keywords of the material, the object and
+// the draw. URP settings and the scene are the rendering environment's
+// (its own presets, bootstrap/rendering-environment-state.ts).
 export type HighlightMacroPresetDescriptor = {
   presetId: Exclude<HighlightMacroPresetId, "custom">;
   macroNames: readonly string[];
-  // Scene keywords: a rendering environment (R11).
-  environment: HighlightPresetEnvironment;
   // The pass this preset describes: every material keyword is declared there,
   // at most one keyword per group (`pnpm check:keywords`).
   target: { shader: string; pass: string } | null;
-};
-export type HighlightPresetEnvironment = {
-  quality: "pc" | "mobile";
-  settings?: Partial<RenderingEnvironmentSettings>;
-  scene?: Partial<SceneAssumptions>;
 };
 
 export type HighlightMacroHelperDescriptor = {
@@ -444,34 +425,20 @@ const LIT_MATERIAL_MACROS = [
   "_OCCLUSIONMAP",
 ] as const;
 const without = (names: readonly string[], ...removed: string[]) => names.filter((name) => !removed.includes(name));
-const PC: HighlightPresetEnvironment = { quality: "pc" };
-
-// Everything the environment can turn on is off: no URP keyword at all.
-const ALL_OFF: Partial<RenderingEnvironmentSettings> = {
-  renderingPath: "forward", mainLightPerPixel: false, additionalLights: "disabled", renderingLayers: false,
-  lightCookies: false, mixedLighting: false, reflectionProbeBlending: false, reflectionProbeBoxProjection: false,
-  reflectionProbeAtlas: false, shEvaluation: "per-pixel", mainLightShadows: false, additionalLightShadows: false,
-  softShadows: false, ssao: false,
-};
-
 export const HIGHLIGHT_MACRO_PRESETS = [
   {
     presetId: "baseline-none",
     macroNames: [],
-    environment: { quality: "pc", settings: ALL_OFF },
     target: null,
   },
   {
-    // URP 3D template (PC_RPAsset: Forward+, 4 cascades, soft shadows, SSAO, probe atlas).
     presetId: "lit-default",
     macroNames: [...LIT_MATERIAL_MACROS],
-    environment: PC,
     target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
     presetId: "complexlit-default",
     macroNames: [...LIT_MATERIAL_MACROS, "_CLEARCOAT"],
-    environment: PC,
     target: { shader: "<URP>/Shaders/ComplexLit.shader", pass: "ForwardLit" },
   },
   {
@@ -485,101 +452,32 @@ export const HIGHLIGHT_MACRO_PRESETS = [
       "_TERRAIN_BLEND_HEIGHT",
       "_TERRAIN_INSTANCED_PERPIXEL_NORMAL",
     ],
-    environment: PC,
     target: { shader: "<URP>/Shaders/Terrain/TerrainLit.shader", pass: "ForwardLit" },
   },
   {
-    // Baked lighting with a Shadowmask mixed light.
+    // A lightmapped object; the mixed lighting mode is a scene assumption.
     presetId: "lit-lightmapped",
     macroNames: [...LIT_MATERIAL_MACROS, "LIGHTMAP_ON", "DIRLIGHTMAP_COMBINED"],
-    environment: { quality: "pc", scene: { mixedLighting: "shadowmask" } },
-    target: { shader: LIT_SHADER, pass: "ForwardLit" },
-  },
-  {
-    // The PC template with a cookie light in the scene.
-    presetId: "lit-forwardplus",
-    macroNames: [...LIT_MATERIAL_MACROS],
-    environment: { quality: "pc", scene: { cookieLights: true } },
-    target: { shader: LIT_SHADER, pass: "ForwardLit" },
-  },
-  {
-    // Deferred GBuffer pass, accurate normals, DBuffer decals with layers.
-    presetId: "lit-deferred-decals",
-    macroNames: [...LIT_MATERIAL_MACROS],
-    environment: {
-      quality: "pc",
-      settings: { renderingPath: "deferred", accurateGbufferNormals: true, decal: "automatic", decalSurfaceData: "albedo-normal-maos", decalLayers: true },
-    },
-    target: { shader: LIT_SHADER, pass: "GBuffer" },
-  },
-  {
-    // Atlas needs a clustered path: Forward+ (the old preset mixed it with Forward).
-    presetId: "lit-reflection-probes",
-    macroNames: [...LIT_MATERIAL_MACROS],
-    environment: { quality: "pc", settings: { reflectionProbeRotation: true } },
     target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
     // Entities Graphics / BatchRendererGroup: DOTS instancing instead of GPU instancing.
     presetId: "lit-dots-instanced",
     macroNames: [...without(LIT_MATERIAL_MACROS, "INSTANCING_ON"), "DOTS_INSTANCING_ON"],
-    environment: PC,
     target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
     presetId: "lit-motion-vectors",
     macroNames: ["INSTANCING_ON", "LOD_FADE_CROSSFADE", "_ADD_PRECOMPUTED_VELOCITY"],
-    environment: PC,
     target: { shader: LIT_SHADER, pass: "MotionVectors" },
-  },
-  {
-    presetId: "lit-probe-volumes-l1",
-    macroNames: [...LIT_MATERIAL_MACROS],
-    environment: { quality: "pc", settings: { adaptiveProbeVolumes: true, probeVolumeShBands: 1 } },
-    target: { shader: LIT_SHADER, pass: "ForwardLit" },
-  },
-  {
-    presetId: "lit-probe-volumes-l2",
-    macroNames: [...LIT_MATERIAL_MACROS],
-    environment: { quality: "pc", settings: { adaptiveProbeVolumes: true, probeVolumeShBands: 2 } },
-    target: { shader: LIT_SHADER, pass: "ForwardLit" },
-  },
-  {
-    // R11 step 4: Deferred without decals.
-    presetId: "lit-deferred",
-    macroNames: [...LIT_MATERIAL_MACROS],
-    environment: { quality: "pc", settings: { renderingPath: "deferred" } },
-    target: { shader: LIT_SHADER, pass: "GBuffer" },
-  },
-  {
-    // Deferred+: GBuffer with the cluster light loop.
-    presetId: "lit-deferred-plus",
-    macroNames: [...LIT_MATERIAL_MACROS],
-    environment: { quality: "pc", settings: { renderingPath: "deferred-plus" } },
-    target: { shader: LIT_SHADER, pass: "GBuffer" },
-  },
-  {
-    // Mobile_RPAsset (Forward, 1 cascade, no soft or additional shadows). Pick a mobile platform too.
-    presetId: "lit-mobile",
-    macroNames: [...LIT_MATERIAL_MACROS],
-    environment: { quality: "mobile" },
-    target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
   {
     // XR Single Pass Instanced (Unity declares the stereo keywords on every pass).
     presetId: "lit-xr-single-pass",
     macroNames: [...LIT_MATERIAL_MACROS, "STEREO_INSTANCING_ON"],
-    environment: PC,
     target: { shader: LIT_SHADER, pass: "ForwardLit" },
   },
 ] as const satisfies readonly HighlightMacroPresetDescriptor[];
-
-/** A preset's rendering environment settings and scene assumptions. */
-export function presetEnvironment(descriptor: HighlightMacroPresetDescriptor): { settings: RenderingEnvironmentSettings; scene: SceneAssumptions } {
-  const env = descriptor.environment;
-  const base = env.quality === "mobile" ? MOBILE_TEMPLATE_SETTINGS : PC_TEMPLATE_SETTINGS;
-  return { settings: { ...base, ...(env.settings ?? {}) }, scene: { ...DEFAULT_SCENE_ASSUMPTIONS, ...(env.scene ?? {}) } };
-}
 
 const builtinMacroNameSet: Set<string> = new Set(HIGHLIGHT_BUILTIN_MACRO_NAMES);
 const builtinMacroOrder: Map<string, number> = new Map(HIGHLIGHT_BUILTIN_MACRO_NAMES.map((name, index) => [name, index]));
@@ -631,17 +529,17 @@ export function getHighlightPresetDescriptor(
   return presetDescriptorById.get(presetId) || null;
 }
 
-/** A preset's keywords as the UI shows them: its own plus its environment's (Forward pass) on `platform`. */
-export function resolveHighlightPresetMacros(presetId: HighlightMacroPresetId, platform: string = DEFAULT_UNITY_PLATFORM): string[] {
-  const descriptor = getHighlightPresetDescriptor(presetId);
-  if (!descriptor) return [];
-  return normalizeMacroTokenList([...descriptor.macroNames, ...resolveRenderingKeywords(presetEnvironment(descriptor), platform, "forward")]);
+/** A preset's own keywords (material, object, draw); the rendering environment adds its own. */
+export function resolveHighlightPresetMacros(presetId: HighlightMacroPresetId): string[] {
+  return normalizeMacroTokenList(getHighlightPresetDescriptor(presetId)?.macroNames ?? []);
 }
 
-export function detectHighlightMacroPresetId(values: Iterable<unknown> | null | undefined, platform: string = DEFAULT_UNITY_PLATFORM): HighlightMacroPresetId {
-  const key = normalizeMacroTokenList(values).join("\u0000");
+/** The preset whose keywords are the enabled set minus the rendering environment's keywords. */
+export function detectHighlightMacroPresetId(values: Iterable<unknown> | null | undefined): HighlightMacroPresetId {
+  const own = normalizeMacroTokenList(values).filter((name) => !RENDERING_ENVIRONMENT_KEYWORDS.has(name));
+  const key = own.join("\u0000");
   for (const preset of HIGHLIGHT_MACRO_PRESETS) {
-    if (resolveHighlightPresetMacros(preset.presetId, platform).join("\u0000") === key) {
+    if (resolveHighlightPresetMacros(preset.presetId).join("\u0000") === key) {
       return preset.presetId;
     }
   }

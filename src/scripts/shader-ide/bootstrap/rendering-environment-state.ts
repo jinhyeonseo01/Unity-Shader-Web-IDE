@@ -13,7 +13,7 @@ import {
   type UnityPassKind,
   type UnitySettings,
 } from "../../../analysis-core/unit/unity-pass-unit";
-import { getHighlightPresetDescriptor, presetEnvironment, type HighlightMacroPresetId } from "../highlight-macro-controls";
+import { resolveHighlightPresetMacros, type HighlightMacroPresetId } from "../highlight-macro-controls";
 import {
   DEFAULT_SCENE_ASSUMPTIONS,
   MOBILE_TEMPLATE_SETTINGS,
@@ -26,10 +26,27 @@ import {
 
 const RENDERING_ENVIRONMENT_STORAGE_KEY = "shader-ide.renderingEnvironment.v1";
 
-/** Quality presets: URP template assets; any other value is "custom". */
+// Everything the environment can turn on is off: no URP keyword at all.
+const ALL_OFF_SETTINGS: RenderingEnvironmentSettings = {
+  ...PC_TEMPLATE_SETTINGS,
+  renderingPath: "forward", mainLightPerPixel: false, additionalLights: "disabled", renderingLayers: false,
+  lightCookies: false, mixedLighting: false, reflectionProbeBlending: false, reflectionProbeBoxProjection: false,
+  reflectionProbeAtlas: false, shEvaluation: "per-pixel", mainLightShadows: false, additionalLightShadows: false,
+  softShadows: false, ssao: false,
+};
+
+/**
+ * Environment presets: the URP template assets (PC_RPAsset, Mobile_RPAsset),
+ * the PC asset on each rendering path, and everything off. Any other value
+ * is "custom". Material and object keywords are the keyword presets'.
+ */
 export const RENDERING_QUALITY_PRESETS = {
   pc: PC_TEMPLATE_SETTINGS,
+  "pc-forward": { ...PC_TEMPLATE_SETTINGS, renderingPath: "forward" },
+  "pc-deferred": { ...PC_TEMPLATE_SETTINGS, renderingPath: "deferred" },
+  "pc-deferred-plus": { ...PC_TEMPLATE_SETTINGS, renderingPath: "deferred-plus" },
   mobile: MOBILE_TEMPLATE_SETTINGS,
+  off: ALL_OFF_SETTINGS,
 } as const satisfies Record<string, RenderingEnvironmentSettings>;
 export type RenderingQualityPresetId = keyof typeof RENDERING_QUALITY_PRESETS | "custom";
 
@@ -162,19 +179,10 @@ export function profileKeywordTokens(enabled: Iterable<string>, environment: Ren
   return [...out].sort();
 }
 
-/** The environment a keyword preset sets: its settings and scene; platform and engine settings are kept, overrides cleared. */
-export function presetRenderingEnvironment(current: RenderingEnvironmentState, presetId: HighlightMacroPresetId): RenderingEnvironmentState {
-  const descriptor = getHighlightPresetDescriptor(presetId);
-  if (!descriptor) return { ...current, overrides: {} };
-  return { ...current, ...presetEnvironment(descriptor), overrides: {} };
-}
-
-/** Applying a preset: its environment (from `current`) and the effective keyword set (its material keywords plus that environment's). */
+/** Applying a keyword preset: its own keywords plus the environment's; the environment stays as it is. */
 export function presetSelection(
-  current: RenderingEnvironmentState,
+  environment: RenderingEnvironmentState,
   presetId: HighlightMacroPresetId,
 ): { environment: RenderingEnvironmentState; enabledMacros: Set<string> } {
-  const environment = presetRenderingEnvironment(current, presetId);
-  const materialMacros = getHighlightPresetDescriptor(presetId)?.macroNames ?? [];
-  return { environment, enabledMacros: enabledMacrosWithEnvironment(materialMacros, environment) };
+  return { environment, enabledMacros: enabledMacrosWithEnvironment(resolveHighlightPresetMacros(presetId), environment) };
 }

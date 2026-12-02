@@ -23,6 +23,7 @@ const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { preprocessUnityPass } = await core("unit/unity-pass-unit.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
 const controls = await import(pathToFileURL(path.join(repoRoot, "src", "scripts", "shader-ide", "highlight-macro-controls.ts")).href);
+const envState = await import(pathToFileURL(path.join(repoRoot, "src", "scripts", "shader-ide", "bootstrap", "rendering-environment-state.ts")).href);
 
 // Shaders whose every pass keyword must be in the lists.
 const MAIN_SHADERS = [
@@ -101,9 +102,9 @@ for (const preset of controls.HIGHLIGHT_MACRO_PRESETS) {
     if (UNITY_IMPLICIT_KEYWORDS.includes(name)) continue;
     if (!pass.groups.some((g) => g.options.includes(name))) failures.push(`preset ${preset.presetId}: ${name} is not declared by ${preset.target.pass}`);
   }
-  // The effective set adds the preset's rendering environment (R11); its
+  // The effective set adds the default rendering environment (R11); its
   // keywords may be undeclared by the pass (ignored there) but not conflict.
-  const effective = controls.resolveHighlightPresetMacros(preset.presetId);
+  const effective = [...envState.presetSelection(envState.createDefaultRenderingEnvironment(), preset.presetId).enabledMacros];
   for (const group of pass.groups) {
     const chosen = [...new Set(effective.filter((name) => group.options.includes(name)))];
     if (chosen.length > 1) failures.push(`preset ${preset.presetId}: one group, several options: ${chosen.join(" + ")} (${group.directive})`);
