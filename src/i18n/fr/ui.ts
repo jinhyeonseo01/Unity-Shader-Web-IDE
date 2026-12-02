@@ -387,7 +387,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.shader-urp-fullscreen-blit.label": ".shader (blit plein écran URP / PostFX)",
   "workspace.template.shader-urp-fullscreen-blit.description": "Blit plein écran de départ Unity 6 / URP 17 pour une Full Screen Pass Renderer Feature ou des effets basés sur AddBlitPass.",
   "workspace.template.shader-urp-particles-unlit.label": ".shader (URP Particles Unlit)",
-  "workspace.template.shader-urp-particles-unlit.description": "Base Particles Unlit Unity 6 / URP 17, alignée sur les propriétés, mots-clés et passes des particules du paquet.",
+  "workspace.template.shader-urp-particles-unlit.description": "Shader de particules Unity 6 / URP 17 écrit dans le fichier : couleur de sommet, propriétés de mode de fusion, brouillard et particules douces.",
   "workspace.template.urtshader-unified-rt.label": ".urtshader (enveloppe Unified RT)",
   "workspace.template.urtshader-unified-rt.description": "Enveloppe Unified RT Unity 6 / URP 17 associée à un include .hlsl voisin.",
   "workspace.template.compute-rwtexture-kernel.label": ".compute (kernel RWTexture)",

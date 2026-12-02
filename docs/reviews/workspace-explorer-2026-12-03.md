@@ -85,7 +85,7 @@ JetBrains Rider(Unity 지원):
   - 소프트 섀도 단계(`_SHADOWS_SOFT_LOW/MEDIUM/HIGH`, Lit과 같은 한 줄 형태), `_SCREEN_SPACE_OCCLUSION`, `_LIGHT_LAYERS` 추가(BlinnPhong 경로가 이미 처리하는 키워드).
   - Meta 패스에 `EDITOR_VISUALIZATION`(Lit·SimpleLit Meta와 같음).
   - 라이트맵·LOD 크로스페이드·`DOTS.hlsl`(GPU Resident Drawer)은 모든 패스에 손대야 해서 주석 안내로 남긴다.
-- 남은 것: `"IgnoreProjector"` 태그와 `LOD 200`은 URP에서 뜻이 없다(7h에서 정리).
+- PBR로 바꾸는 자리(`UniversalFragmentPBR`)를 주석으로 안내한다(7h-2).
 
 **`shader-urp-fullscreen-blit`**
 
@@ -95,7 +95,7 @@ JetBrains Rider(Unity 지원):
 **`shader-urp-particles-unlit`**
 
 - ③ `HLSLINCLUDE #pragma never_use_dxc`와 "패키지 지침"이라는 주석은 17.6 ParticlesUnlit.shader에 없다(패키지 안에서는 `XR/XRMirrorView.shader`만 쓴다). 7g에서 지웠다.
-- ① 뼈대로는 약하다. 패스 본문이 전부 패키지의 `ParticlesUnlitForwardPass.hlsl` 등을 include하고 `CustomEditor`도 패키지 GUI라서, 사용자가 이 파일에서 바꿀 수 있는 것이 거의 없다. 사실상 패키지 셰이더 사본이다. 7h에서 정점 색, 블렌드 모드, 플립북 UV, 소프트 파티클(`DeclareDepthTexture.hlsl`)을 템플릿 안에 직접 쓴 짧은 셰이더로 바꾼다.
+- ① 뼈대로는 약하다. 패스 본문이 전부 패키지의 `ParticlesUnlitForwardPass.hlsl` 등을 include하고 `CustomEditor`도 패키지 GUI라서, 사용자가 이 파일에서 바꿀 수 있는 것이 거의 없다. 사실상 패키지 셰이더 사본이다. 7h-2에서 정점 색, 블렌드 모드, 포그, 소프트 파티클(`DeclareDepthTexture.hlsl`)을 템플릿 안에 직접 쓴 짧은 셰이더로 바꿨다. 플립북과 메시 파티클 인스턴싱은 다음 단계 주석으로 안내한다.
 
 **`shader-urp-ugui-image`**
 

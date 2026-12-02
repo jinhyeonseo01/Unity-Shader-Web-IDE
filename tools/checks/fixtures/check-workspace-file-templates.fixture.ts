@@ -221,19 +221,19 @@ async function main() {
     particlesShaderTemplate,
     [
       'Shader "Custom/Particles/ParticlesUnlit"',
-      "ParticlesUnlitInput.hlsl",
-      "ParticlesUnlitForwardPass.hlsl",
-      "ParticlesDepthOnlyPass.hlsl",
-      "ParticlesDepthNormalsPass.hlsl",
-      'CustomEditor "UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader"',
+      '"LightMode" = "UniversalForward"',
+      "Blend [_SrcBlend] [_DstBlend]",
+      "half4 color : COLOR;",
+      "DeclareDepthTexture.hlsl",
+      "LinearEyeDepth(positionNDC.z / positionNDC.w, _ZBufferParams)",
+      "#pragma shader_feature_local _SOFTPARTICLES_ON",
     ],
-    "URP particles template should align with the package Particles Unlit shader structure",
+    "URP particles template should be a self-contained vertex-color particle shader with soft particles",
   );
   assert(
-    !particlesShaderTemplate.includes("never_use_dxc"),
-    "URP 17.6 ParticlesUnlit.shader has no never_use_dxc, so the template should not add it",
+    !particlesShaderTemplate.includes("never_use_dxc") && !particlesShaderTemplate.includes("ParticlesUnlitForwardPass.hlsl"),
+    "URP particles template should keep its pass in the file instead of including the package particle passes",
   );
-
   const hlsliTemplate = buildWorkspaceFileTemplate("Starter.hlsli");
   assertIncludesAll(
     hlsliTemplate,

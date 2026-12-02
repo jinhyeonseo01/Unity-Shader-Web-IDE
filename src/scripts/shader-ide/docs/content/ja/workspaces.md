@@ -30,7 +30,7 @@ Files パネルの上の一覧でワークスペースを切り替えます。�
 | `.shader`（URP Simple Lit・Blinn-Phong） | 影、追加ライト、プローブ GI を受けるライティングシェーダーと、ShadowCaster、DepthOnly、DepthNormalsOnly、Meta の Pass |
 | `.shader`（uGUI Image / Canvas UI） | Mask のステンシル、`UNITY_UI_CLIP_RECT`、`UNITY_UI_ALPHACLIP` を扱う UI シェーダー |
 | `.shader`（URP Fullscreen Blit / PostFX） | Core の `Blit.hlsl`（`Vert`、`_BlitTexture`）を使うフルスクリーンエフェクト |
-| `.shader`（URP Particles Unlit） | パッケージの ParticlesUnlit にならったパーティクルシェーダー |
+| `.shader`（URP Particles Unlit） | 頂点カラー、ブレンドモード、フォグ、ソフトパーティクルをファイル内に直接書いたパーティクルシェーダー |
 | `.urtshader`（Unified RT wrapper） | Unified Ray Tracing のエントリーポイントと、その横の `.hlsl` include |
 | `.hlsl`（URP helper include） | `Core.hlsl` と `Lighting.hlsl` を使うメインライトのヘルパー |
 | `.hlsl`（Shader Graph Custom Function） | Shader Graph の File モードのカスタム関数（`_float` と `_half`） |

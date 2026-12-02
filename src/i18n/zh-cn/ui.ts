@@ -188,8 +188,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.shader-urp-fullscreen-blit.description":
     "面向 Unity 6 / URP 17 Full Screen Pass Renderer Feature 或 AddBlitPass 效果的全屏 blit 模板。",
   "workspace.template.shader-urp-particles-unlit.label": ".shader（URP Particles Unlit）",
-  "workspace.template.shader-urp-particles-unlit.description":
-    "遵循 Unity 6 / URP 17 包内粒子属性、关键词与 pass 结构的 Particles Unlit 模板。",
+  "workspace.template.shader-urp-particles-unlit.description": "在文件内直接写出顶点颜色、混合模式属性、雾效与软粒子的 Unity 6 / URP 17 粒子着色器。",
   "workspace.template.urtshader-unified-rt.label": ".urtshader（Unified RT wrapper）",
   "workspace.template.urtshader-unified-rt.description":
     "与同目录 .hlsl 文件配套使用的 Unity 6 / URP 17 Unified RT 包装模板。",

@@ -420,8 +420,7 @@ export const VIEWER_TEXT = {
   "workspace.template.shader-urp-fullscreen-blit.description":
     "Unity 6 / URP 17 full-screen blit starter for Full Screen Pass Renderer Feature or AddBlitPass-based effects.",
   "workspace.template.shader-urp-particles-unlit.label": ".shader (URP Particles Unlit)",
-  "workspace.template.shader-urp-particles-unlit.description":
-    "Unity 6 / URP 17 Particles Unlit starter aligned with the package particle property, keyword, and pass layout.",
+  "workspace.template.shader-urp-particles-unlit.description": "Self-contained Unity 6 / URP 17 particle shader: vertex color, blend mode properties, fog and soft particles.",
   "workspace.template.urtshader-unified-rt.label": ".urtshader (Unified RT wrapper)",
   "workspace.template.urtshader-unified-rt.description":
     "Unity 6 / URP 17 Unified RT wrapper that pairs with a sibling .hlsl include.",

@@ -30,7 +30,7 @@ aliases: [workspace-files]
 | `.shader` (URP Simple Lit, Blinn-Phong) | 그림자·추가 라이트·프로브 GI를 받는 조명 셰이더와 ShadowCaster·DepthOnly·DepthNormalsOnly·Meta Pass |
 | `.shader` (uGUI Image / Canvas UI) | Mask 스텐실, `UNITY_UI_CLIP_RECT`, `UNITY_UI_ALPHACLIP`을 처리하는 UI 셰이더 |
 | `.shader` (URP Fullscreen Blit / PostFX) | Core `Blit.hlsl`(`Vert`, `_BlitTexture`)을 쓰는 풀스크린 효과 |
-| `.shader` (URP Particles Unlit) | 패키지 ParticlesUnlit 구조를 따른 파티클 셰이더 |
+| `.shader` (URP Particles Unlit) | 정점 색, 블렌드 모드, 포그, 소프트 파티클을 파일 안에 직접 쓴 파티클 셰이더 |
 | `.urtshader` (Unified RT wrapper) | Unified Ray Tracing 진입점과 옆 `.hlsl` include |
 | `.hlsl` (URP helper include) | `Core.hlsl`·`Lighting.hlsl`을 쓰는 주광 도우미 |
 | `.hlsl` (Shader Graph Custom Function) | Shader Graph File 모드 사용자 함수(`_float`·`_half`) |

@@ -421,8 +421,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.shader-urp-fullscreen-blit.description":
     "Полноэкранный blit для Unity 6 / URP 17 для эффектов на Full Screen Pass Renderer Feature или AddBlitPass.",
   "workspace.template.shader-urp-particles-unlit.label": ".shader (URP Particles Unlit)",
-  "workspace.template.shader-urp-particles-unlit.description":
-    "Шаблон Particles Unlit для Unity 6 / URP 17 по свойствам частиц, ключевым словам и проходам пакета.",
+  "workspace.template.shader-urp-particles-unlit.description": "Самостоятельный шейдер частиц Unity 6 / URP 17: цвет вершин, свойства режима смешивания, туман и мягкие частицы.",
   "workspace.template.urtshader-unified-rt.label": ".urtshader (Unified RT wrapper)",
   "workspace.template.urtshader-unified-rt.description":
     "Обёртка Unified RT для Unity 6 / URP 17, работающая в паре с соседним include .hlsl.",

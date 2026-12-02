@@ -415,8 +415,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.shader-urp-fullscreen-blit.description":
     "Unity 6 / URP 17의 Full Screen Pass Renderer Feature 또는 AddBlitPass 효과에 맞춘 풀스크린 블릿 템플릿입니다.",
   "workspace.template.shader-urp-particles-unlit.label": ".shader (URP Particles Unlit)",
-  "workspace.template.shader-urp-particles-unlit.description":
-    "Unity 6 / URP 17 패키지의 파티클 프로퍼티, 키워드, 패스 구조를 따른 Particles Unlit 템플릿입니다.",
+  "workspace.template.shader-urp-particles-unlit.description": "정점 색, 블렌드 모드 프로퍼티, 포그, 소프트 파티클을 파일 안에 직접 쓴 Unity 6 / URP 17 파티클 셰이더입니다.",
   "workspace.template.urtshader-unified-rt.label": ".urtshader (Unified RT wrapper)",
   "workspace.template.urtshader-unified-rt.description":
     "같은 폴더의 .hlsl 파일과 짝을 이루는 Unity 6 / URP 17 Unified RT 래퍼 템플릿입니다.",

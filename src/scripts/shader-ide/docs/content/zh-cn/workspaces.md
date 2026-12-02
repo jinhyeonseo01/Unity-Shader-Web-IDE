@@ -30,7 +30,7 @@ aliases: [workspace-files]
 | `.shader`（URP Simple Lit，Blinn-Phong） | 接收阴影、附加光源和探针 GI 的光照着色器，带 ShadowCaster、DepthOnly、DepthNormalsOnly 和 Meta Pass |
 | `.shader`（uGUI Image / Canvas UI） | 处理 Mask 模板、`UNITY_UI_CLIP_RECT` 和 `UNITY_UI_ALPHACLIP` 的 UI 着色器 |
 | `.shader`（URP Fullscreen Blit / PostFX） | 使用 Core `Blit.hlsl`（`Vert`、`_BlitTexture`）的全屏效果 |
-| `.shader`（URP Particles Unlit） | 参照包中 ParticlesUnlit 的粒子着色器 |
+| `.shader`（URP Particles Unlit） | 在文件内直接写出顶点颜色、混合模式、雾效与软粒子的粒子着色器 |
 | `.urtshader`（Unified RT wrapper） | Unified Ray Tracing 入口，以及旁边的一个 `.hlsl` include |
 | `.hlsl`（URP helper include） | 使用 `Core.hlsl` 和 `Lighting.hlsl` 的主光源辅助函数 |
 | `.hlsl`（Shader Graph Custom Function） | Shader Graph File 模式的自定义函数（`_float` 与 `_half`） |

@@ -409,6 +409,7 @@ ${INDENT}${INDENT}${INDENT}SurfaceData surfaceData;
 ${INDENT}${INDENT}${INDENT}InitializeStarterSurfaceData(input.uv, surfaceData);
 ${INDENT}${INDENT}${INDENT}InputData inputData;
 ${INDENT}${INDENT}${INDENT}InitializeStarterInputData(input, inputData);
+${INDENT}${INDENT}${INDENT}// For PBR (like URP Lit) call UniversalFragmentPBR(inputData, surfaceData) and fill metallic / smoothness / occlusion.
 ${INDENT}${INDENT}${INDENT}half4 color = UniversalFragmentBlinnPhong(inputData, surfaceData);
 ${INDENT}${INDENT}${INDENT}color.rgb = MixFog(color.rgb, inputData.fogCoord);
 ${INDENT}${INDENT}${INDENT}return color;
@@ -593,6 +594,7 @@ ${INDENT}${INDENT}${INDENT}#pragma multi_compile_local _ UNITY_UI_ALPHACLIP
 
 ${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+${INDENT}${INDENT}${INDENT}// Image / RawImage starter. Unity's UI-Default also adds _TextureSampleAdd for Alpha8 font textures (legacy Text).
 ${INDENT}${INDENT}${INDENT}TEXTURE2D(_MainTex);
 ${INDENT}${INDENT}${INDENT}SAMPLER(sampler_MainTex);
 
@@ -680,6 +682,7 @@ ${INDENT}${INDENT}Cull Off
 
 ${INDENT}${INDENT}Pass
 ${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}// Full Screen Pass Renderer Feature: set Requirements to Color so _BlitTexture holds the camera color.
 ${INDENT}${INDENT}${INDENT}Name "Fullscreen Blit"
 ${INDENT}${INDENT}${INDENT}ZTest Always
 
@@ -713,6 +716,10 @@ ${INDENT}}
 `;
 }
 
+// Unity 6 / URP 17 particle starter written out in one file (URP ParticlesUnlit.shader keeps
+// its passes in package includes, so a copy of it leaves nothing to edit here).
+// Vertex color from the Particle System, blend mode from material properties, soft particles
+// with the same depth math as URP ShaderLibrary/Particles.hlsl SoftParticles().
 function buildParticlesUnlitShaderTemplate(fileName: string): string {
   const shaderName = toShaderPathName(fileName, "Custom/Particles");
   return `Shader "${shaderName}"
@@ -720,198 +727,120 @@ function buildParticlesUnlitShaderTemplate(fileName: string): string {
 ${INDENT}Properties
 ${INDENT}{
 ${INDENT}${INDENT}[MainTexture] _BaseMap("Base Map", 2D) = "white" {}
-${INDENT}${INDENT}[MainColor] _BaseColor("Base Color", Color) = (1,1,1,1)
-${INDENT}${INDENT}_Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
-${INDENT}${INDENT}_BumpMap("Normal Map", 2D) = "bump" {}
-${INDENT}${INDENT}[HDR] _EmissionColor("Color", Color) = (0,0,0)
-${INDENT}${INDENT}_EmissionMap("Emission", 2D) = "white" {}
-
-${INDENT}${INDENT}// Particle-specific runtime controls
-${INDENT}${INDENT}_SoftParticlesNearFadeDistance("Soft Particles Near Fade", Float) = 0.0
-${INDENT}${INDENT}_SoftParticlesFarFadeDistance("Soft Particles Far Fade", Float) = 1.0
-${INDENT}${INDENT}_CameraNearFadeDistance("Camera Near Fade", Float) = 1.0
-${INDENT}${INDENT}_CameraFarFadeDistance("Camera Far Fade", Float) = 2.0
-${INDENT}${INDENT}_DistortionBlend("Distortion Blend", Range(0.0, 1.0)) = 0.5
-${INDENT}${INDENT}_DistortionStrength("Distortion Strength", Float) = 1.0
-
-${INDENT}${INDENT}// Hidden URP particle material state
-${INDENT}${INDENT}_Surface("__surface", Float) = 0.0
-${INDENT}${INDENT}_Blend("__mode", Float) = 0.0
-${INDENT}${INDENT}_Cull("__cull", Float) = 2.0
-${INDENT}${INDENT}[ToggleUI] _AlphaClip("__clip", Float) = 0.0
-${INDENT}${INDENT}[HideInInspector] _BlendOp("__blendop", Float) = 0.0
-${INDENT}${INDENT}[HideInInspector] _SrcBlend("__src", Float) = 1.0
-${INDENT}${INDENT}[HideInInspector] _DstBlend("__dst", Float) = 0.0
-${INDENT}${INDENT}[HideInInspector] _SrcBlendAlpha("__srcA", Float) = 1.0
-${INDENT}${INDENT}[HideInInspector] _DstBlendAlpha("__dstA", Float) = 0.0
-${INDENT}${INDENT}[HideInInspector] _ZWrite("__zw", Float) = 1.0
-${INDENT}${INDENT}[HideInInspector] _AlphaToMask("__alphaToMask", Float) = 0.0
-
-${INDENT}${INDENT}_ColorMode("_ColorMode", Float) = 0.0
-${INDENT}${INDENT}[HideInInspector] _BaseColorAddSubDiff("_ColorMode", Vector) = (0,0,0,0)
-${INDENT}${INDENT}[ToggleOff] _FlipbookBlending("__flipbookblending", Float) = 0.0
-${INDENT}${INDENT}[ToggleUI] _SoftParticlesEnabled("__softparticlesenabled", Float) = 0.0
-${INDENT}${INDENT}[ToggleUI] _CameraFadingEnabled("__camerafadingenabled", Float) = 0.0
-${INDENT}${INDENT}[ToggleUI] _DistortionEnabled("__distortionenabled", Float) = 0.0
-${INDENT}${INDENT}[HideInInspector] _SoftParticleFadeParams("__softparticlefadeparams", Vector) = (0,0,0,0)
-${INDENT}${INDENT}[HideInInspector] _CameraFadeParams("__camerafadeparams", Vector) = (0,0,0,0)
-${INDENT}${INDENT}[HideInInspector] _DistortionStrengthScaled("Distortion Strength Scaled", Float) = 0.1
-${INDENT}${INDENT}_QueueOffset("Queue offset", Float) = 0.0
-
-${INDENT}${INDENT}// Obsolete properties kept for URP particle GUI compatibility
-${INDENT}${INDENT}[HideInInspector] _FlipbookMode("flipbook", Float) = 0
-${INDENT}${INDENT}[HideInInspector] _Mode("mode", Float) = 0
-${INDENT}${INDENT}[HideInInspector] _Color("color", Color) = (1,1,1,1)
+${INDENT}${INDENT}[MainColor][HDR] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+${INDENT}${INDENT}// Alpha blend: SrcAlpha / OneMinusSrcAlpha. Additive: SrcAlpha / One.
+${INDENT}${INDENT}[Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend("Src Blend", Float) = 5
+${INDENT}${INDENT}[Enum(UnityEngine.Rendering.BlendMode)] _DstBlend("Dst Blend", Float) = 10
+${INDENT}${INDENT}[Toggle(_SOFTPARTICLES_ON)] _SoftParticles("Soft Particles", Float) = 0
+${INDENT}${INDENT}_SoftParticleFade("Soft Particle Fade Distance", Float) = 1.0
 ${INDENT}}
 
 ${INDENT}SubShader
 ${INDENT}{
 ${INDENT}${INDENT}Tags
 ${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}"RenderType" = "Opaque"
-${INDENT}${INDENT}${INDENT}"IgnoreProjector" = "True"
+${INDENT}${INDENT}${INDENT}"RenderType" = "Transparent"
+${INDENT}${INDENT}${INDENT}"Queue" = "Transparent"
 ${INDENT}${INDENT}${INDENT}"PreviewType" = "Plane"
-${INDENT}${INDENT}${INDENT}"PerformanceChecks" = "False"
 ${INDENT}${INDENT}${INDENT}"RenderPipeline" = "UniversalPipeline"
 ${INDENT}${INDENT}}
+
+${INDENT}${INDENT}Blend [_SrcBlend] [_DstBlend]
+${INDENT}${INDENT}ZWrite Off
+${INDENT}${INDENT}Cull Off
 
 ${INDENT}${INDENT}Pass
 ${INDENT}${INDENT}{
 ${INDENT}${INDENT}${INDENT}Name "ForwardLit"
-${INDENT}${INDENT}${INDENT}BlendOp[_BlendOp]
-${INDENT}${INDENT}${INDENT}Blend[_SrcBlend][_DstBlend], [_SrcBlendAlpha][_DstBlendAlpha]
-${INDENT}${INDENT}${INDENT}ZWrite[_ZWrite]
-${INDENT}${INDENT}${INDENT}Cull[_Cull]
-${INDENT}${INDENT}${INDENT}AlphaToMask[_AlphaToMask]
+${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "UniversalForward" }
 
 ${INDENT}${INDENT}${INDENT}HLSLPROGRAM
 ${INDENT}${INDENT}${INDENT}#pragma target 2.0
-${INDENT}${INDENT}${INDENT}#pragma vertex vertParticleUnlit
-${INDENT}${INDENT}${INDENT}#pragma fragment fragParticleUnlit
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _NORMALMAP
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _EMISSION
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _FLIPBOOKBLENDING_ON
+${INDENT}${INDENT}${INDENT}#pragma vertex ParticleVertex
+${INDENT}${INDENT}${INDENT}#pragma fragment ParticleFragment
 ${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _SOFTPARTICLES_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _FADING_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _DISTORTION_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ALPHATEST_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _SURFACE_TYPE_TRANSPARENT
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ _ALPHAPREMULTIPLY_ON _ALPHAMODULATE_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ DEBUG_DISPLAY
 ${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
-${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitForwardPass.hlsl"
+
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+${INDENT}${INDENT}${INDENT}// _CameraDepthTexture: turn on Depth Texture in the URP Asset (or on the camera) for soft particles.
+${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+
+${INDENT}${INDENT}${INDENT}TEXTURE2D(_BaseMap);
+${INDENT}${INDENT}${INDENT}SAMPLER(sampler_BaseMap);
+
+${INDENT}${INDENT}${INDENT}CBUFFER_START(UnityPerMaterial)
+${INDENT}${INDENT}${INDENT}${INDENT}float4 _BaseMap_ST;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 _BaseColor;
+${INDENT}${INDENT}${INDENT}${INDENT}float _SoftParticleFade;
+${INDENT}${INDENT}${INDENT}CBUFFER_END
+
+${INDENT}${INDENT}${INDENT}struct Attributes
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionOS : POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 color : COLOR;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_INPUT_INSTANCE_ID
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}struct Varyings
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionCS : SV_POSITION;
+${INDENT}${INDENT}${INDENT}${INDENT}half4 color : COLOR;
+${INDENT}${INDENT}${INDENT}${INDENT}float2 uv : TEXCOORD0;
+${INDENT}${INDENT}${INDENT}${INDENT}float4 positionNDC : TEXCOORD1;
+${INDENT}${INDENT}${INDENT}${INDENT}half fogFactor : TEXCOORD2;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_VERTEX_OUTPUT_STEREO
+${INDENT}${INDENT}${INDENT}};
+
+${INDENT}${INDENT}${INDENT}Varyings ParticleVertex(Attributes input)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}Varyings output = (Varyings)0;
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_INSTANCE_ID(input);
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+${INDENT}${INDENT}${INDENT}${INDENT}VertexPositionInputs positionInputs = GetVertexPositionInputs(input.positionOS.xyz);
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionCS = positionInputs.positionCS;
+${INDENT}${INDENT}${INDENT}${INDENT}output.positionNDC = positionInputs.positionNDC;
+${INDENT}${INDENT}${INDENT}${INDENT}output.color = input.color;
+${INDENT}${INDENT}${INDENT}${INDENT}output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+${INDENT}${INDENT}${INDENT}${INDENT}output.fogFactor = ComputeFogFactor(positionInputs.positionCS.z);
+${INDENT}${INDENT}${INDENT}${INDENT}return output;
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half SoftParticleFade(float4 positionNDC)
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}#if defined(_SOFTPARTICLES_ON)
+${INDENT}${INDENT}${INDENT}${INDENT}float2 screenUV = UnityStereoTransformScreenSpaceTex(positionNDC.xy / positionNDC.w);
+${INDENT}${INDENT}${INDENT}${INDENT}float rawDepth = SampleSceneDepth(screenUV);
+${INDENT}${INDENT}${INDENT}${INDENT}float sceneZ = (unity_OrthoParams.w == 0) ? LinearEyeDepth(rawDepth, _ZBufferParams) : LinearDepthToEyeDepth(rawDepth);
+${INDENT}${INDENT}${INDENT}${INDENT}float particleZ = LinearEyeDepth(positionNDC.z / positionNDC.w, _ZBufferParams);
+${INDENT}${INDENT}${INDENT}${INDENT}return saturate((sceneZ - particleZ) / max(_SoftParticleFade, 1e-4));
+${INDENT}${INDENT}#else
+${INDENT}${INDENT}${INDENT}${INDENT}return 1.0h;
+${INDENT}${INDENT}#endif
+${INDENT}${INDENT}${INDENT}}
+
+${INDENT}${INDENT}${INDENT}half4 ParticleFragment(Varyings input) : SV_Target
+${INDENT}${INDENT}${INDENT}{
+${INDENT}${INDENT}${INDENT}${INDENT}UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+${INDENT}${INDENT}${INDENT}${INDENT}half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor * input.color;
+${INDENT}${INDENT}${INDENT}${INDENT}color.a *= SoftParticleFade(input.positionNDC);
+${INDENT}${INDENT}${INDENT}${INDENT}// Fog toward the fog color suits alpha blending; for additive particles fade toward black instead.
+${INDENT}${INDENT}${INDENT}${INDENT}color.rgb = MixFog(color.rgb, input.fogFactor);
+${INDENT}${INDENT}${INDENT}${INDENT}return color;
+${INDENT}${INDENT}${INDENT}}
 ${INDENT}${INDENT}${INDENT}ENDHLSL
 ${INDENT}${INDENT}}
-
-${INDENT}${INDENT}Pass
-${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}Name "DepthOnly"
-${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "DepthOnly" }
-${INDENT}${INDENT}${INDENT}ZWrite On
-${INDENT}${INDENT}${INDENT}ColorMask R
-${INDENT}${INDENT}${INDENT}Cull[_Cull]
-
-${INDENT}${INDENT}${INDENT}HLSLPROGRAM
-${INDENT}${INDENT}${INDENT}#pragma target 2.0
-${INDENT}${INDENT}${INDENT}#pragma vertex DepthOnlyVertex
-${INDENT}${INDENT}${INDENT}#pragma fragment DepthOnlyFragment
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ _ALPHATEST_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ _FLIPBOOKBLENDING_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
-${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
-${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthOnlyPass.hlsl"
-${INDENT}${INDENT}${INDENT}ENDHLSL
-${INDENT}${INDENT}}
-
-${INDENT}${INDENT}Pass
-${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}Name "DepthNormalsOnly"
-${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "DepthNormalsOnly" }
-${INDENT}${INDENT}${INDENT}ZWrite On
-${INDENT}${INDENT}${INDENT}Cull[_Cull]
-
-${INDENT}${INDENT}${INDENT}HLSLPROGRAM
-${INDENT}${INDENT}${INDENT}#pragma target 2.0
-${INDENT}${INDENT}${INDENT}#pragma vertex DepthNormalsVertex
-${INDENT}${INDENT}${INDENT}#pragma fragment DepthNormalsFragment
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ _NORMALMAP
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _ _ALPHATEST_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ _COLOROVERLAY_ON _COLORCOLOR_ON _COLORADDSUBDIFF_ON
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
-${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
-${INDENT}${INDENT}${INDENT}#include "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesDepthNormalsPass.hlsl"
-${INDENT}${INDENT}${INDENT}ENDHLSL
-${INDENT}${INDENT}}
-
-${INDENT}${INDENT}Pass
-${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}Name "SceneSelectionPass"
-${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "SceneSelectionPass" }
-${INDENT}${INDENT}${INDENT}BlendOp Add
-${INDENT}${INDENT}${INDENT}Blend One Zero
-${INDENT}${INDENT}${INDENT}ZWrite On
-${INDENT}${INDENT}${INDENT}Cull Off
-
-${INDENT}${INDENT}${INDENT}HLSLPROGRAM
-${INDENT}${INDENT}${INDENT}#define PARTICLES_EDITOR_META_PASS
-${INDENT}${INDENT}${INDENT}#pragma target 2.0
-${INDENT}${INDENT}${INDENT}#pragma vertex vertParticleEditor
-${INDENT}${INDENT}${INDENT}#pragma fragment fragParticleSceneHighlight
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ALPHATEST_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _FLIPBOOKBLENDING_ON
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
-${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl"
-${INDENT}${INDENT}${INDENT}ENDHLSL
-${INDENT}${INDENT}}
-
-${INDENT}${INDENT}Pass
-${INDENT}${INDENT}{
-${INDENT}${INDENT}${INDENT}Name "ScenePickingPass"
-${INDENT}${INDENT}${INDENT}Tags { "LightMode" = "Picking" }
-${INDENT}${INDENT}${INDENT}BlendOp Add
-${INDENT}${INDENT}${INDENT}Blend One Zero
-${INDENT}${INDENT}${INDENT}ZWrite On
-${INDENT}${INDENT}${INDENT}Cull Off
-
-${INDENT}${INDENT}${INDENT}HLSLPROGRAM
-${INDENT}${INDENT}${INDENT}#define PARTICLES_EDITOR_META_PASS
-${INDENT}${INDENT}${INDENT}#pragma target 2.0
-${INDENT}${INDENT}${INDENT}#pragma vertex vertParticleEditor
-${INDENT}${INDENT}${INDENT}#pragma fragment fragParticleScenePicking
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local_fragment _ALPHATEST_ON
-${INDENT}${INDENT}${INDENT}#pragma shader_feature_local _FLIPBOOKBLENDING_ON
-${INDENT}${INDENT}${INDENT}#pragma multi_compile_instancing
-${INDENT}${INDENT}${INDENT}#pragma instancing_options procedural:ParticleInstancingSetup
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.hlsl"
-${INDENT}${INDENT}${INDENT}#include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesEditorPass.hlsl"
-${INDENT}${INDENT}${INDENT}ENDHLSL
-${INDENT}${INDENT}}
+${INDENT}${INDENT}// Next steps:
+${INDENT}${INDENT}// - Flipbook blending: add the AnimBlend and UV2 vertex streams in the Particle System Renderer, then lerp two samples.
+${INDENT}${INDENT}// - Mesh particles with GPU instancing: #pragma instancing_options procedural:ParticleInstancingSetup and URP ShaderLibrary/ParticlesInstancing.hlsl.
+${INDENT}${INDENT}// - Lit particles: see URP ParticlesSimpleLit.shader / ParticlesLit.shader.
 ${INDENT}}
 
 ${INDENT}Fallback "Hidden/Universal Render Pipeline/FallbackError"
-${INDENT}CustomEditor "UnityEditor.Rendering.Universal.ShaderGUI.ParticlesUnlitShader"
 }
 `;
 }
 
-// Keep `.urtshader` aligned with the vendored Unity 6 / URP 17 Unified RT wrapper shape.
 function buildUrtShaderTemplate(fileName: string): string {
   const includeStem = sanitizeWorkspaceStem(trimExtension(fileName));
   const rayGenName = `${sanitizeSymbolName(trimExtension(fileName))}RayGen`;
@@ -1049,7 +978,8 @@ ${INDENT}half alpha;
 
 inline half3 ${stem}SafeNormal(half3 normalWS)
 {
-${INDENT}return normalize(normalWS + half3(0.0h, 0.0h, 1e-5h));
+${INDENT}half lengthSq = dot(normalWS, normalWS);
+${INDENT}return lengthSq > 1e-8h ? normalWS * rsqrt(lengthSq) : half3(0.0h, 0.0h, 1.0h);
 }
 
 inline half ${stem}HalfLambert(half3 normalWS, half3 lightDirWS)
@@ -1081,8 +1011,8 @@ ${INDENT}return saturate(dot(normalize(normalWS), normalize(lightDirWS)));
 
 inline fixed3 ${stem}ApplyRamp(${stem}CgSurface surface, fixed3 lightDirWS, fixed3 shadowTint)
 {
-${INDENT}fixed ramp = step(0.5h, ${stem}Lambert(surface.normalWS, lightDirWS));
-${INDENT}return surface.albedo * lerp(shadowTint, fixed3(1.0h, 1.0h, 1.0h), ramp);
+${INDENT}fixed ramp = step(0.5, ${stem}Lambert(surface.normalWS, lightDirWS));
+${INDENT}return surface.albedo * lerp(shadowTint, fixed3(1.0, 1.0, 1.0), ramp);
 }
 
 #endif // ${guard}
