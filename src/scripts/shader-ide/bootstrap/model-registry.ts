@@ -54,23 +54,6 @@ export function getTrackedModelVersion(state: RuntimeState, fileId: string): num
   return getTrackedVersionFromState(state, fileId) || 1;
 }
 
-export function getTrackedModelVersionEntries(state: RuntimeState): Array<[string, number]> {
-  const fileIds = new Set<string>([
-    ...state.modelState.byFileId.keys(),
-    ...state.modelState.versionByFileId.keys(),
-  ]);
-  const entries: Array<[string, number]> = [];
-  for (const fileId of fileIds) {
-    const model = getLiveModelForFile(state, fileId);
-    const version = getTrackedVersionFromState(state, fileId);
-    if (!model && version === null) {
-      continue;
-    }
-    entries.push([fileId, version ?? (model ? getModelDocumentVersion(model) : 1)]);
-  }
-  return entries;
-}
-
 export function trackModelForFile(
   state: RuntimeState,
   fileId: string,

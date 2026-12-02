@@ -61,10 +61,6 @@ export function intrinsicReturnType(name: string, args: Type[]): Type | null {
   return rule ? rule(args) : null;
 }
 
-export function isIntrinsic(name: string): boolean {
-  return name in RULES;
-}
-
 // ---- object methods ----
 function elementType(object: Extract<Type, { k: "object" }>): Type {
   return object.args[0] ?? T.vector("float", 4);

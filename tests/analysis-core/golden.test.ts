@@ -11,7 +11,7 @@ import { createIncludeResolver, PACKAGE_SOURCE_DIRS } from "../../src/analysis-c
 import { preprocessUnityPass, UNITY_PLATFORM_IDS, unityPlatformSource } from "../../src/analysis-core/unit/unity-pass-unit";
 import { parseHlsl } from "../../src/analysis-core/hlsl/parser";
 import { bindMacros, bindUnit, tokenLocation } from "../../src/analysis-core/bind/binder";
-import { defaultSelection, enabledKeywords, parseKeywordGroups, withKeyword } from "../../src/analysis-core/profile/build-profile";
+import { parseKeywordGroups } from "../../src/analysis-core/profile/build-profile";
 
 const DIRS = PACKAGE_SOURCE_DIRS;
 const files = new Map<string, SourceFile | null>();
@@ -184,17 +184,6 @@ test("golden: every platform (measured and inferred) preprocesses and parses Lit
 
 test("golden: keyword group exclusivity on real Lit pragmas", () => {
   const groups = parseKeywordGroups(litForward.result.pragmas);
-  let selection = defaultSelection(groups);
-  selection = withKeyword(groups, selection, "_MAIN_LIGHT_SHADOWS");
-  selection = withKeyword(groups, selection, "_MAIN_LIGHT_SHADOWS_CASCADE");
-  const enabled = enabledKeywords(groups, selection);
-  assert.ok(enabled.includes("_MAIN_LIGHT_SHADOWS_CASCADE"));
-  assert.ok(!enabled.includes("_MAIN_LIGHT_SHADOWS"));
+  const shadows = groups.find((g) => g.options.includes("_MAIN_LIGHT_SHADOWS"));
+  assert.ok(shadows?.options.includes("_MAIN_LIGHT_SHADOWS_CASCADE"), "both main-light shadow modes are options of one group");
 });
-
-const GOLDEN: Array<{ name: string; input: string; expected: string }> = [
-];
-
-for (const g of GOLDEN) {
-  test.todo(`golden: ${g.name} — ${g.input} => ${g.expected}`);
-}

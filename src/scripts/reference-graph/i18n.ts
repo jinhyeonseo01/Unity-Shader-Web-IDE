@@ -47,7 +47,7 @@ const REFERENCE_GRAPH_TEXT = {
     "status.direction.downstream": "Downstream",
     "status.direction.upstream": "Upstream",
     "status.summary":
-      "{direction} · {traversal} · rep {representative} · depth {depth} · nodes {nodes}/{maxNodes} · edges {edges} · sim {heat}%{truncatedSuffix}",
+      "{direction} · {traversal} · depth {depth} · nodes {nodes}/{maxNodes} · edges {edges} · sim {heat}%{truncatedSuffix}",
     "status.truncatedSuffix": " · truncated at {maxNodes}",
     "search.meta.prompt": "Root {root} · Type to search",
     "search.meta.results": "Search results {total} · Root {root} · Depth {depth}",
@@ -104,7 +104,7 @@ const REFERENCE_GRAPH_TEXT = {
     "status.direction.downstream": "다운스트림",
     "status.direction.upstream": "업스트림",
     "status.summary":
-      "{direction} · {traversal} · 대표 {representative} · 깊이 {depth} · 노드 {nodes}/{maxNodes} · 엣지 {edges} · 시뮬 {heat}%{truncatedSuffix}",
+      "{direction} · {traversal} · 깊이 {depth} · 노드 {nodes}/{maxNodes} · 엣지 {edges} · 시뮬 {heat}%{truncatedSuffix}",
     "status.truncatedSuffix": " · {maxNodes}개에서 절단",
     "search.meta.prompt": "루트 {root} · 검색어를 입력하세요",
     "search.meta.results": "검색 결과 {total}개 · 루트 {root} · 깊이 {depth}",
@@ -161,7 +161,7 @@ const REFERENCE_GRAPH_TEXT = {
     "status.direction.downstream": "下游",
     "status.direction.upstream": "上游",
     "status.summary":
-      "{direction} · {traversal} · 代表 {representative} · 深度 {depth} · 节点 {nodes}/{maxNodes} · 边 {edges} · 模拟 {heat}%{truncatedSuffix}",
+      "{direction} · {traversal} · 深度 {depth} · 节点 {nodes}/{maxNodes} · 边 {edges} · 模拟 {heat}%{truncatedSuffix}",
     "status.truncatedSuffix": " · 在 {maxNodes} 处截断",
     "search.meta.prompt": "根节点 {root} · 输入关键词开始搜索",
     "search.meta.results": "搜索结果 {total} · 根节点 {root} · 深度 {depth}",
@@ -218,7 +218,7 @@ const REFERENCE_GRAPH_TEXT = {
     "status.direction.downstream": "下流",
     "status.direction.upstream": "上流",
     "status.summary":
-      "{direction} · {traversal} · 代表 {representative} · 深度 {depth} · ノード {nodes}/{maxNodes} · エッジ {edges} · シミュ {heat}%{truncatedSuffix}",
+      "{direction} · {traversal} · 深度 {depth} · ノード {nodes}/{maxNodes} · エッジ {edges} · シミュ {heat}%{truncatedSuffix}",
     "status.truncatedSuffix": " · {maxNodes} で打ち切り",
     "search.meta.prompt": "ルート {root} · 入力して検索",
     "search.meta.results": "検索結果 {total} · ルート {root} · 深度 {depth}",

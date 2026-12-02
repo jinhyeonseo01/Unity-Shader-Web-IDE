@@ -7,7 +7,7 @@ export type ReferenceGraphFileEntry = {
   language: ReferenceGraphFileLanguage;
 };
 
-// V2 hint: keep include range payload explicit so layout/sector inference can reuse manifest only.
+// Keep include range payload explicit so layout/sector inference can reuse manifest only.
 export type ReferenceGraphRangePoint = {
   line: number;
   col: number;
@@ -22,13 +22,13 @@ export type ReferenceGraphIncludeEdge = {
   sourceFileId?: string;
   fileId?: string;
   target: string;
-  // V2 hint: include kind/context/range are optional for backward-compatible manifest reads.
+  // Include kind/context/range are optional for backward-compatible manifest reads.
   kind?: "include" | "include_with_pragmas";
   languageContext?: "hlsl" | "embedded-hlsl" | "shaderlab";
   range?: ReferenceGraphRange;
 };
 
-// V2 hint: per-shader pass ranges are used as deterministic sector seeds for .shader roots.
+// Per-shader pass ranges are used as deterministic sector seeds for .shader roots.
 export type ReferenceGraphShaderPassRange = {
   name: string;
   startLine: number;
@@ -38,6 +38,6 @@ export type ReferenceGraphShaderPassRange = {
 export type ReferenceGraphManifest = {
   files: ReferenceGraphFileEntry[];
   includeGraph: ReferenceGraphIncludeEdge[];
-  // V2 hint: optional for old generated data; runtime has include-line fallback inference.
+  // Optional for old generated data; runtime has include-line fallback inference.
   shaderPassRanges?: Record<string, ReferenceGraphShaderPassRange[]>;
 };

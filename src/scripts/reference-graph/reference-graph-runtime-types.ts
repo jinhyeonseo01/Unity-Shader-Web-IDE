@@ -5,14 +5,13 @@ import type {
   GraphLayout,
   GraphModel,
   GraphTraversalResult,
-  RadialLayoutVersion,
   RootRelevanceScore,
   TraverseGraphMode,
   TraversedEdge,
 } from "./reference-graph-core";
 import { NODE_WIDTH } from "./reference-graph-core";
 import type { ForceSimulation, ForceTuning } from "./reference-graph-force";
-import type { RefGraphTextParams, ReferenceGraphLocale, ReferenceGraphTextKey } from "./i18n";
+import type { ReferenceGraphLocale } from "./i18n";
 import type { ReferenceGraphManifest } from "./types";
 
 export type MountedRefGraphLayout = {
@@ -131,9 +130,7 @@ export type GraphRuntimeState = {
   manifest: ReferenceGraphManifest;
   model: GraphModel;
   layout: MountedRefGraphLayout;
-  layoutVersion: RadialLayoutVersion;
   traversalMode: TraverseGraphMode;
-  representativeMode: "v2" | "legacy";
   selectedRootId: string;
   direction: GraphDirection;
   showCycleReferences: boolean;
@@ -189,12 +186,6 @@ export type SelectRootFromInteractionOptions = {
   syncUrl?: boolean;
   freezeMotion?: boolean;
 };
-
-export type ReferenceGraphTextFormatter = (
-  state: Pick<GraphRuntimeState, "locale">,
-  key: ReferenceGraphTextKey,
-  params?: RefGraphTextParams,
-) => string;
 
 export type GraphRenderCallbacks = {
   renderGraph: (

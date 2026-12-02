@@ -108,26 +108,11 @@ export function getResolvedAnalysisBridgeState(
   return state.analysisBridgeResolvedStateByFileId.get(fileId) || null;
 }
 
-export function resolveAnalysisBridgeOverlay(
-  state: RuntimeState,
-  fileId: string,
-): ViewerAnalysisContextOverlay | null {
-  return getResolvedAnalysisBridgeState(state, fileId)?.overlay || null;
-}
-
 export function resolveAnalysisBridgeOverlaySignature(
   state: RuntimeState,
   fileId: string,
 ): string {
   return getResolvedAnalysisBridgeState(state, fileId)?.overlaySignature || "none";
-}
-
-export function isStrictAnalysisBridgeReady(
-  state: RuntimeState,
-  fileId: string,
-): boolean {
-  const resolved = getResolvedAnalysisBridgeState(state, fileId);
-  return !resolved || resolved.strictReady;
 }
 
 export function doesAnalysisBridgeDependOnFile(

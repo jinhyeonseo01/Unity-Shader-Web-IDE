@@ -10,8 +10,6 @@ export type ViewerSymbolSnapshot = {
 // Index loads and worker analyses show in the toolbar activity (activity.ts).
 export type ViewerLoadingPopupPresetId = "preprocess-analysis";
 
-export type ViewerLoadingPopupOwner = ViewerLoadingPopupPresetId;
-
 export type ViewerLoadingPopupContent = {
   title: string;
   detail: string;

@@ -121,27 +121,6 @@ function normalizeTrimmedValue(value: string): string {
   return String(value || "").trim();
 }
 
-export async function showWorkspaceAlert(
-  options: {
-    title: string;
-    description?: string;
-    submitLabel?: string;
-    tone?: WorkspaceDialogTone;
-    allowBackdropCancel?: boolean;
-    dialog?: WorkspaceDialogApi;
-    texts?: PartialWorkspacePromptTexts;
-  },
-): Promise<void> {
-  const texts = resolvePromptTexts(options.texts);
-  await requireDialogApi(options.dialog).openAlert({
-    title: options.title,
-    description: options.description,
-    submitLabel: options.submitLabel || texts.actionOk,
-    tone: options.tone || "default",
-    allowBackdropCancel: options.allowBackdropCancel,
-  });
-}
-
 export async function confirmWorkspaceDanger(
   options: {
     title: string;

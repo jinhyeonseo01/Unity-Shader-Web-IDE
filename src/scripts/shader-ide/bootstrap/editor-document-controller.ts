@@ -13,7 +13,6 @@ import {
 } from "../state/virtual-workspace-state";
 import { traceRuntime } from "../runtime-trace";
 import {
-  type MonacoLike,
   type RuntimeState,
   type ViewerNavigationEntry,
 } from "./runtime-state";

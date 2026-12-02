@@ -185,8 +185,6 @@ export function createFileViewController(state: RuntimeState) {
   };
 }
 
-export type FileViewController = ReturnType<typeof createFileViewController>;
-
 // Markers show only while editing a workspace (edit page, editable editor).
 function diagnosticsShown(state: RuntimeState): boolean {
   return state.workbenchState.activePageId === "edit" && state.uiState.isEditable;

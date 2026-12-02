@@ -137,7 +137,3 @@ export const HLSL_INTRINSIC_NAMES: readonly string[] = Object.freeze([
   "transpose",
   "trunc",
 ]);
-
-export const HLSL_INTRINSIC_NAMES_LOWER: readonly string[] = Object.freeze(
-  HLSL_INTRINSIC_NAMES.map((item) => item.toLowerCase()),
-);

@@ -39,7 +39,6 @@ export type MonacoLike = typeof import("monaco-editor");
 export type MonacoEditor = import("monaco-editor").editor.IStandaloneCodeEditor;
 /** A text model the editor shows (one per open file). */
 export type MonacoModel = import("monaco-editor").editor.ITextModel;
-export type MonacoPosition = import("monaco-editor").Position;
 export type MonacoUri = import("monaco-editor").Uri;
 
 export type MonacoEventEmitter<T> = {
@@ -172,7 +171,6 @@ export type RuntimeState = {
   projectSymbolLastFailureMessage: string | null;
   projectSymbolCount: number;
   projectIndexEntries: ViewerIndexSymbolEntry[];
-  projectIndexSource: "v2" | "v5"; // v5 entries are never replaced by v2 hydration
   indexQueryCache: SymbolIndexQueryCache;
   indexKindOptions: string[];
   indexKindOptionsRenderKey: string;

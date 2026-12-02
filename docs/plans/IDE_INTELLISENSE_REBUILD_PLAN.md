@@ -779,8 +779,9 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 - S7 `tools/_lib/headless-chrome.mjs` 기반 수동 동작 확인 도구(페이지 열기·편집기·호버·워크스페이스 저장). `pnpm verify`에는 넣지 않는다
 
 정리 단계(사용자 요청 2026-12-02, S1 다음·R9 전). 항목마다 커밋 하나:
-- [x] 저장 키 이름 바꾸기 — 이 커밋. 사용자가 파괴적 변경을 허락했다(2026-12-02: 옛 데이터를 옮기지 않아도 된다). localStorage·sessionStorage 키 접두어 `shader-viewer-v2.`·`shader-viewer-v2:` → `shader-ide.`·`shader-ide:`, 이름공간 `VIEWER_STORAGE_VERSION_DIR` `urp-17.5.0` → `main`(패키지 버전이 아니다. 테스트는 자기 이름공간을 넘긴다). 워크스페이스 IndexedDB는 `shader-ide.virtual-workspace:main`. 옛 키·세션 키와 옛 DB 두 개(`shader-viewer-v2.virtual-workspace:urp-17.5.0`, `shader-viewer-v2-preprocess-cache`)는 `state/legacy-storage-cleanup.ts`가 브라우저마다 한 번 지운다(옮기지 않음). 확인: `pnpm verify`, 브라우저(옛 키·세션·DB를 넣고 열면 모두 사라지고 새 이름으로 저장)
-- 정크 코드 후보(조사해서 쓰는 곳이 없으면 지운다): `build-profile.ts` `defaultSelection`·`singleToggleProfiles`(테스트만 씀), `projectIndexSource "v2"` 하이드레이션, `ViewerManifest`·`ViewerFilePayload`의 옛 필드(blockMap 등), 그래프 `layoutVersion "v2"`·`enableRepresentativeV2` 이름, `seo-route-policy`의 `/viewer-v2/` 옛 경로(리다이렉트용이면 둔다), i18n 텍스트의 쓰이지 않는 키(예: ko `layout.symbols.detail.loading`의 "청크 로딩")
+- [x] 저장 키 이름 바꾸기 — `7890aaea`. 사용자가 파괴적 변경을 허락했다(2026-12-02: 옛 데이터를 옮기지 않아도 된다). localStorage·sessionStorage 키 접두어 `shader-viewer-v2.`·`shader-viewer-v2:` → `shader-ide.`·`shader-ide:`, 이름공간 `VIEWER_STORAGE_VERSION_DIR` `urp-17.5.0` → `main`(패키지 버전이 아니다. 테스트는 자기 이름공간을 넘긴다). 워크스페이스 IndexedDB는 `shader-ide.virtual-workspace:main`. 옛 키·세션 키와 옛 DB 두 개(`shader-viewer-v2.virtual-workspace:urp-17.5.0`, `shader-viewer-v2-preprocess-cache`)는 `state/legacy-storage-cleanup.ts`가 브라우저마다 한 번 지운다(옮기지 않음). 확인: `pnpm verify`, 브라우저(옛 키·세션·DB를 넣고 열면 모두 사라지고 새 이름으로 저장)
+- [x] 정크 코드 — 이 커밋. 그래프의 옛 실험 경로를 지웠다: `?rg-layout=v1`(`RadialLayoutVersion`, `layoutVersion`)과 `?rg-primary=legacy`(`enableRepresentativeV2`, `selectPrimaryEdgeIndexesLegacy`, `representativeEdgeScoreLegacy`). 섹터 정보가 없을 때의 단순 배치는 `sectored` 플래그로 그대로 둔다(`buildEvenLayerAngles`). 상태 줄의 "대표 v2"도 뺐다. `?rg-traversal=dfs`는 남긴다(상태 줄에 BFS/DFS로 보이는 탐색 순서). `build-profile.ts`의 `defaultSelection`·`enabledKeywords`·`withKeyword`·`singleToggleProfiles`(앱은 `keyword-selection.ts`를 쓴다. 테스트는 그룹 파싱만 확인하도록 고쳤다), 읽히지 않던 `projectIndexSource`, 다른 파일이 쓰지 않던 export 24개와 그 때문에 남은 지역 선언(`tsc --noUnusedLocals`로 src 0건)을 지웠다. 사용자 텍스트의 내부 용어("청크 로딩", "Index v5")를 바꿨다. 남긴 것: `seo-route-policy`의 `/viewer-v2/`(지운 옛 주소를 sitemap·색인에서 막는 목록), `blockMap`(ShaderLab 블록 경계로 쓰임). 확인: `pnpm verify`, `test:core` 86개, 브라우저 그래프 페이지
+- 검사·검증 로직 정리(사용자 요청 2026-12-02): `tools/checks`와 `verify`·`check:*` 스크립트 중 지금 코드에 더 필요 없는 검사(지운 기능을 검사하거나 다른 검사와 겹치는 것)를 지운다
 - 정크 파일·폴더 후보: `publicDir: "book/public"`(책 시절 이름. `public/`으로 옮길지), `PackageLoader/` 흔적, 쓰이지 않는 도구·fixture, `.tmp-*` 잔여물
 - 문서 싱크: 현행 문서(`docs/guides`, `docs/specs`, README)가 지금 코드와 맞는지 확인하고, 필요 없어진 문서(`docs/reviews` 등 끝난 검토, 옛 계획 문서)는 지운다. 기록 문서는 남긴다
 
@@ -812,7 +813,7 @@ V2 이름 정리와 Monaco 객체 타입:
   - Phase 0~7, 우선 작업 NC·PA, 점검 A~C, R1~R8·R10·R11, 워크스페이스 W1~W7이 끝났다(위 "끝낸 단계"). 남은 개발 작업은 위 "남은 작업"이다
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
   - 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 메모리 상태를 동기로 읽는다
-  - 소스 폴더는 `src/scripts/shader-ide`. 이름표와 저장 키의 V2도 정리했다. 남은 것은 그래프의 레이아웃 버전 이름(`layoutVersion "v2"`, 그래프 알고리즘의 판 번호)뿐이다
+  - 소스 폴더는 `src/scripts/shader-ide`. 이름표, 저장 키, 그래프 실험 경로의 V2도 정리했다
   - 검증은 `pnpm verify` 하나로 돈다(약 3분, 7개 검사). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`
   - 남은 확인: R1 배포본 응답 헤더(배포 뒤). W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 fixture로만 확인했고, 브라우저에서는 번갈아 고치는 경우만 봤다
   - 문서 사이드바 머리("SITEMAP", "Help Documents", 검색 칸)는 zh·ja에서 아직 영어다(R9)

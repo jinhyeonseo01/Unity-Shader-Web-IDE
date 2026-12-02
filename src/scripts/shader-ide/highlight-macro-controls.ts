@@ -583,9 +583,6 @@ export function presetEnvironment(descriptor: HighlightMacroPresetDescriptor): {
 
 const builtinMacroNameSet: Set<string> = new Set(HIGHLIGHT_BUILTIN_MACRO_NAMES);
 const builtinMacroOrder: Map<string, number> = new Map(HIGHLIGHT_BUILTIN_MACRO_NAMES.map((name, index) => [name, index]));
-const builtinMacroGroupByName: Map<string, HighlightMacroBuiltinGroupId> = new Map(
-  HIGHLIGHT_BUILTIN_MACRO_GROUPS.flatMap((group) => group.macroNames.map((name) => [name, group.groupId] as const)),
-);
 const presetDescriptorById: Map<string, HighlightMacroPresetDescriptor> = new Map(
   HIGHLIGHT_MACRO_PRESETS.map((preset) => [preset.presetId, preset] as const),
 );
@@ -625,10 +622,6 @@ export function compareHighlightMacroNames(a: string, b: string): number {
 
 export function isBuiltInHighlightMacro(name: string): boolean {
   return builtinMacroNameSet.has(String(name || "").trim());
-}
-
-export function getHighlightMacroBuiltinGroup(name: string): HighlightMacroBuiltinGroupId | null {
-  return builtinMacroGroupByName.get(String(name || "").trim()) || null;
 }
 
 export function getHighlightPresetDescriptor(

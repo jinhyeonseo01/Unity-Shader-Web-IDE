@@ -71,7 +71,6 @@ export function createProjectSymbolHydrationController(
       state.projectSymbolsFailed = !state.projectSymbolsReady;
       return;
     }
-    state.projectIndexSource = "v5";
     applyProjectIndexEntries(state, entries.filter((entry) => state.documentState.filesById.has(entry.fileId)));
     state.projectSymbolsReady = true;
     state.projectSymbolsFailed = false;

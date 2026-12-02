@@ -27,14 +27,6 @@ export const PACKAGE_SOURCE_DIRS: Record<string, string> = {
   [BUILTIN_INCLUDE_ALIAS]: "Packages/unity-builtin-cgincludes",
 };
 
-/** Repo-relative source path of a package file id, or null for other ids. */
-export function packageSourcePath(fileId: string): string | null {
-  for (const [alias, dir] of Object.entries(PACKAGE_SOURCE_DIRS)) {
-    if (fileId.startsWith(`${alias}/`)) return `${dir}/${fileId.slice(alias.length + 1)}`;
-  }
-  return null;
-}
-
 export function normalizePath(value: string): string {
   const parts: string[] = [];
   for (const part of value.replace(/\\/g, "/").split("/")) {

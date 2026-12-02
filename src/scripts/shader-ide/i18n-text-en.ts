@@ -279,10 +279,10 @@ export const EN_TEXT = {
   "layout.symbols.title": "Project Symbols",
   "layout.symbols.summary.loading": "Project symbols are loading in background...",
   "layout.symbols.detail.loading":
-    "Language service merges macro/include/type/value domains after chunk hydration.",
-  "layout.symbols.summary.ready": "{symbolCount} package symbols loaded (Index v5).",
+    "Loading package symbols…",
+  "layout.symbols.summary.ready": "{symbolCount} package symbols loaded.",
   "layout.symbols.detail.ready":
-    "Package symbols from Index v5 are used for completion and go to definition.",
+    "Package symbols are used for completion and go to definition.",
   "layout.symbols.detail.refreshFailed":
     "Using the previously loaded symbol snapshot. Latest refresh failed; retry is available.",
   "layout.shortcuts.title": "Shortcuts",

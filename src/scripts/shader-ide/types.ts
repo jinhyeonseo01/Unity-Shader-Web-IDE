@@ -41,8 +41,6 @@ export type ViewerSymbolKind =
   | "unity-macro"
   | "unity-shader-variable";
 
-export type ViewerReferenceKind = "definition" | "read" | "write" | "call" | "include" | "attribute";
-
 export type ViewerSourceKind = "user" | "builtin" | "generated";
 
 export type ViewerBranchState = "active" | "inactive" | "unknown";
@@ -71,21 +69,6 @@ export type ViewerSymbol = {
     phase: "declaration" | "definition" | "unknown";
     scopePath?: string[];
   } | null;
-};
-
-export type ViewerReference = {
-  refId: string;
-  symbolId: string;
-  fileId: string;
-  name: string;
-  range: Range;
-  refKind: ViewerReferenceKind;
-  accessMode: "read" | "write" | "call" | "definition" | "include" | "attribute";
-  contextScopeId?: string | null;
-  callsiteId?: string | null;
-  resolvedSymbolId?: string | null;
-  resolvedOverloadKey?: string | null;
-  branchState?: ViewerBranchState;
 };
 
 export type ViewerBlockKind = "embedded-hlsl";

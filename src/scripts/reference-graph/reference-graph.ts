@@ -1,6 +1,6 @@
-import { buildGraphModel, type GraphModel, type RadialLayoutVersion, type RootRelevanceScore, type TraverseGraphMode } from "./reference-graph-core";
+import { buildGraphModel, type GraphModel, type RootRelevanceScore, type TraverseGraphMode } from "./reference-graph-core";
 import { formatReferenceGraphText, resolveReferenceGraphLocale, type ReferenceGraphLocale } from "./i18n";
-import { resolveLayoutVersionFromUrl, resolveRepresentativeModeFromUrl, resolveTraversalModeFromUrl } from "./url-state";
+import { resolveTraversalModeFromUrl } from "./url-state";
 import type { ReferenceGraphManifest } from "./types";
 import { mountLayout, renderError } from "./reference-graph-layout";
 import {
@@ -61,9 +61,7 @@ function createRuntimeState(
   manifest: ReferenceGraphManifest,
   model: GraphModel,
   layout: GraphRuntimeState["layout"],
-  layoutVersion: RadialLayoutVersion,
   traversalMode: TraverseGraphMode,
-  representativeMode: "v2" | "legacy",
   overlaySettings: ReferenceGraphOverlaySettingsSnapshot,
 ): GraphRuntimeState {
   return {
@@ -72,9 +70,7 @@ function createRuntimeState(
     manifest,
     model,
     layout,
-    layoutVersion,
     traversalMode,
-    representativeMode,
     selectedRootId: "",
     direction: overlaySettings.direction,
     showCycleReferences: overlaySettings.showCycleReferences,
@@ -134,9 +130,7 @@ async function bootstrapRoot(root: HTMLElement, manifest: ReferenceGraphManifest
     manifest,
     model,
     layout,
-    resolveLayoutVersionFromUrl(),
     resolveTraversalModeFromUrl(),
-    resolveRepresentativeModeFromUrl(),
     overlaySettings,
   );
   state.renderCallbacks = {

@@ -1,9 +1,8 @@
-// Build profiles: which keyword of each keyword group is enabled.
+// Keyword groups of a shader file.
 //
 // A `#pragma multi_compile*/shader_feature*/dynamic_branch*` line is one
-// KeywordGroup. Exactly one option per group is selected ("_" = all off), so
-// mutually exclusive keywords can never be enabled together.
-// Unity defaults: multi_compile -> first option; shader_feature -> off.
+// KeywordGroup. Exactly one option per group is enabled at a time ("_" = all
+// off), so mutually exclusive keywords can never be enabled together.
 
 import type { PragmaRecord } from "../preprocess/preprocessor";
 
@@ -19,8 +18,6 @@ export type KeywordGroup = {
   fileId: string;
   line: number;
 };
-
-export type KeywordSelection = Record<string, string>; // group id -> selected option
 
 const SHORTCUTS: Record<string, string[]> = {
   multi_compile_fog: ["_", "FOG_LINEAR", "FOG_EXP", "FOG_EXP2"],
@@ -50,52 +47,4 @@ export function parseKeywordGroups(pragmas: PragmaRecord[]): KeywordGroup[] {
     groups.push({ ...base, kind, local: suffixes.includes("local"), stage, options: [...new Set(options)] });
   }
   return groups;
-}
-
-export function defaultSelection(groups: KeywordGroup[]): KeywordSelection {
-  const selection: KeywordSelection = {};
-  for (const group of groups) {
-    selection[group.id] = group.kind === "multi_compile" ? group.options[0] : (group.options.includes("_") ? "_" : group.options[0]);
-  }
-  return selection;
-}
-
-// Keywords to #define for a selection. dynamic_branch groups are runtime
-// branches and never produce #defines. Stage-specific groups apply only to
-// their stage.
-export function enabledKeywords(groups: KeywordGroup[], selection: KeywordSelection, stage: KeywordGroup["stage"] = "all"): string[] {
-  const out = new Set<string>();
-  for (const group of groups) {
-    if (group.kind === "dynamic_branch") continue;
-    if (group.stage !== "all" && stage !== "all" && group.stage !== stage) continue;
-    const option = selection[group.id] ?? defaultSelection([group])[group.id];
-    if (option && option !== "_" && group.options.includes(option)) out.add(option);
-  }
-  return [...out].sort();
-}
-
-// Selects `keyword` in its group (replacing the group's previous option).
-export function withKeyword(groups: KeywordGroup[], selection: KeywordSelection, keyword: string): KeywordSelection {
-  const next = { ...selection };
-  for (const group of groups) {
-    if (group.options.includes(keyword)) next[group.id] = keyword;
-  }
-  return next;
-}
-
-// The default profile plus one profile per non-default option of each group
-// (single toggles, not the 2^n cartesian product).
-export function singleToggleProfiles(groups: KeywordGroup[]): Array<{ id: string; selection: KeywordSelection }> {
-  const base = defaultSelection(groups);
-  const profiles = [{ id: "default", selection: base }];
-  const seen = new Set<string>();
-  for (const group of groups) {
-    if (group.kind === "dynamic_branch") continue;
-    for (const option of group.options) {
-      if (option === base[group.id] || seen.has(option)) continue;
-      seen.add(option);
-      profiles.push({ id: option === "_" ? `${group.id}:off` : option, selection: { ...base, [group.id]: option } });
-    }
-  }
-  return profiles;
 }

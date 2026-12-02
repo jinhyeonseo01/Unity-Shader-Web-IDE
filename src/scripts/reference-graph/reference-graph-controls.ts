@@ -250,7 +250,6 @@ export function syncStatusText(state: GraphRuntimeState): void {
     ? graphText(state, "status.direction.downstream")
     : graphText(state, "status.direction.upstream");
   const traversalLabel = state.traversalMode.toUpperCase();
-  const representativeLabel = state.representativeMode === "legacy" ? "legacy" : "v2";
   const truncatedSuffix = traversal.truncated
     ? graphText(state, "status.truncatedSuffix", { maxNodes: MAX_GRAPH_NODES })
     : "";
@@ -258,7 +257,6 @@ export function syncStatusText(state: GraphRuntimeState): void {
   state.layout.statusEl.textContent = graphText(state, "status.summary", {
     direction: directionLabel,
     traversal: traversalLabel,
-    representative: representativeLabel,
     depth: state.maxDepth,
     nodes: traversal.nodes.length,
     maxNodes: MAX_GRAPH_NODES,

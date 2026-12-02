@@ -18,7 +18,6 @@ export const SEMANTIC_LEGEND = { tokenTypes: SEMANTIC_TOKEN_TYPES, tokenModifier
  * in a conditional directive that the profile does not define (§3.12.3).
  */
 export const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6, off: 7 } as const;
-export type RoleName = keyof typeof ROLE_CODE;
 
 const DECLARATION = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("declaration");
 const INACTIVE = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("inactive");

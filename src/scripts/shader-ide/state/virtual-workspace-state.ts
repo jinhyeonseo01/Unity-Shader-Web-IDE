@@ -1105,12 +1105,6 @@ export function toggleVirtualWorkspaceFolderCollapsed(state: VirtualWorkspaceSta
   return true;
 }
 
-export function isVirtualWorkspaceFolderCollapsed(state: VirtualWorkspaceState, path: string): boolean {
-  const normalized = normalizeFolderPath(path);
-  if (normalized === state.rootPath) return false;
-  return state.collapsedFolderPaths.has(normalized);
-}
-
 export function createVirtualFolder(
   state: VirtualWorkspaceState,
   parentPath: string,
@@ -1339,10 +1333,6 @@ export function getVirtualFolderDisplayName(path: string): string {
   if (normalized === VIRTUAL_WORKSPACE_ROOT_PATH) return VIRTUAL_WORKSPACE_ROOT_PATH;
   const index = normalized.lastIndexOf("/");
   return index >= 0 ? normalized.slice(index + 1) : normalized;
-}
-
-export function getVirtualFolderParentPath(path: string): string | null {
-  return folderParentPath(path);
 }
 
 export function listVirtualWorkspaceSupportedExtensions(): string[] {

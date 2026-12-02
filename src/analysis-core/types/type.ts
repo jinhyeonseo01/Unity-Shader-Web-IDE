@@ -90,10 +90,6 @@ export function typeToString(t: Type): string {
 const FLOAT_RANK: Partial<Record<ScalarBase, number>> = { min10float: 0, min16float: 1, half: 2, float16_t: 2, float: 3, double: 4, float64_t: 4 };
 const INT_BASES = new Set<ScalarBase>(["int", "uint", "min16int", "min12int", "min16uint", "int16_t", "uint16_t", "int64_t", "uint64_t"]);
 
-export function isFloatBase(base: ScalarBase): boolean {
-  return FLOAT_RANK[base] !== undefined;
-}
-
 function baseCost(from: ScalarBase, to: ScalarBase): number {
   if (from === to) return 0;
   const f = FLOAT_RANK[from];

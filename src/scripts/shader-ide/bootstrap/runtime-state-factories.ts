@@ -52,7 +52,6 @@ export function createProjectSymbolState() {
     projectSymbolLastFailureMessage: null,
     projectSymbolCount: 0,
     projectIndexEntries: [],
-    projectIndexSource: "v2" as const,
     indexQueryCache: createSymbolIndexQueryCache(),
     indexKindOptions: ["all"],
     indexKindOptionsRenderKey: "",

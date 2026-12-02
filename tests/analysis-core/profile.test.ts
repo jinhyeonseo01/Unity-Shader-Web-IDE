@@ -6,13 +6,7 @@ import { SourceFile } from "../../src/analysis-core/text/source-file";
 import { createIncludeResolver, PACKAGE_SOURCE_DIRS } from "../../src/analysis-core/preprocess/include-resolver";
 import { preprocessUnityPass } from "../../src/analysis-core/unit/unity-pass-unit";
 import { scanShaderStructure } from "../../src/analysis-core/shaderlab/shaderlab-structure";
-import {
-  defaultSelection,
-  enabledKeywords,
-  parseKeywordGroups,
-  singleToggleProfiles,
-  withKeyword,
-} from "../../src/analysis-core/profile/build-profile";
+import { parseKeywordGroups } from "../../src/analysis-core/profile/build-profile";
 
 const pragma = (text: string, line: number) => ({ fileId: "a.shader", line, text, honored: true });
 
@@ -33,24 +27,6 @@ test("keyword groups: options, implicit off, stage, shortcuts", () => {
     ["dynamic_branch", false, "all", "_ FOG_LINEAR FOG_EXP"],
     ["multi_compile", false, "all", "_ FOG_LINEAR FOG_EXP FOG_EXP2"],
   ]);
-});
-
-test("selection is one option per group; dynamic_branch never defines", () => {
-  const groups = parseKeywordGroups([
-    pragma("multi_compile _ A B", 1),
-    pragma("multi_compile_fragment _ SOFT", 2),
-    pragma("dynamic_branch _ DYN", 3),
-    pragma("multi_compile ALWAYS", 4),
-  ]);
-  let selection = defaultSelection(groups);
-  assert.deepEqual(enabledKeywords(groups, selection), ["ALWAYS"]);
-  selection = withKeyword(groups, selection, "A");
-  selection = withKeyword(groups, selection, "B"); // replaces A: same group
-  selection = withKeyword(groups, selection, "SOFT");
-  selection = withKeyword(groups, selection, "DYN");
-  assert.deepEqual(enabledKeywords(groups, selection), ["ALWAYS", "B", "SOFT"]);
-  assert.deepEqual(enabledKeywords(groups, selection, "vertex"), ["ALWAYS", "B"]);
-  assert.deepEqual(singleToggleProfiles(groups).map((p) => p.id), ["default", "A", "B", "SOFT"]);
 });
 
 test("Lit ForwardLit pass: real keyword groups from URP 17.6.0", () => {
@@ -77,5 +53,5 @@ test("Lit ForwardLit pass: real keyword groups from URP 17.6.0", () => {
   }
   const normalmap = groups.find((g) => g.options.includes("_NORMALMAP"))!;
   assert.equal(normalmap.kind, "shader_feature");
-  assert.equal(defaultSelection(groups)[normalmap.id], "_");
+  assert.deepEqual(normalmap.options, ["_", "_NORMALMAP"]); // shader_feature: implicit off
 });
