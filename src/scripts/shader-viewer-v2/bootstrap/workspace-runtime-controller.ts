@@ -13,6 +13,7 @@ import {
   getVirtualFileByPath,
   isVirtualFileId,
   listVirtualWorkspaceSummaries,
+  onVirtualWorkspaceSaveResult,
   listVirtualWorkspaceFolders,
   listVirtualWorkspaceFiles,
   persistVirtualWorkspaceState,
@@ -42,6 +43,7 @@ import { createWorkspaceRuntimeTransferController } from "./workspace-runtime-tr
 import { createWorkspaceRuntimeMutationsController } from "./workspace-runtime-mutations";
 import type { RuntimeState } from "./runtime-state";
 import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
+import { clearActivityNotice, setActivityNotice, type ActivityNotice } from "../viewer/activity";
 
 type TextFn = (
   state: RuntimeState,
@@ -306,6 +308,25 @@ export function createWorkspaceRuntimeController(
     renderFilesList: deps.renderFilesList,
     finalizeWorkspaceMutation: (options) => sync.finalizeWorkspaceMutation(options),
     resolveWorkspaceClipboardFileSource,
+  });
+
+  // W3: a save that does not reach browser storage shows a lasting notice
+  // with ZIP export; the next save that does clears it.
+  const saveFailedNotice: ActivityNotice = {
+    key: "activity.workspace.saveFailed",
+    actionKey: "activity.action.exportZip",
+    error: true,
+    action: () => transfer.exportWorkspaceZip(),
+  };
+  let saveFailedShown = false;
+  onVirtualWorkspaceSaveResult((saved) => {
+    if (!saved && !saveFailedShown) {
+      saveFailedShown = true;
+      setActivityNotice(saveFailedNotice);
+    } else if (saved && saveFailedShown) {
+      saveFailedShown = false;
+      clearActivityNotice(saveFailedNotice);
+    }
   });
 
   async function switchWorkspaceById(workspaceId: string): Promise<void> {

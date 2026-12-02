@@ -93,12 +93,30 @@ function safeLocalStorageGet(key: string): string | null {
   }
 }
 
-function safeLocalStorageSet(key: string, value: string): void {
+// False when the browser refused the write: storage full (quota) or blocked.
+function safeLocalStorageSet(key: string, value: string): boolean {
   try {
     window.localStorage.setItem(key, value);
+    return true;
   } catch {
-    // Ignore restricted browser storage failures.
+    return false;
   }
+}
+
+// W3 (2026-12-02): every save reports whether it reached browser storage, so
+// the UI can tell the user their work is not being kept instead of failing
+// silently.
+type VirtualWorkspaceSaveListener = (saved: boolean) => void;
+const saveListeners = new Set<VirtualWorkspaceSaveListener>();
+
+export function onVirtualWorkspaceSaveResult(listener: VirtualWorkspaceSaveListener): () => void {
+  saveListeners.add(listener);
+  return () => saveListeners.delete(listener);
+}
+
+function reportSaveResult(saved: boolean): boolean {
+  for (const listener of saveListeners) listener(saved);
+  return saved;
 }
 
 function safeLocalStorageRemove(key: string): void {
@@ -640,7 +658,7 @@ export function clearPersistedVirtualWorkspaceState(storageKey: string): void {
   safeLocalStorageRemove(String(storageKey || ""));
 }
 
-export function persistVirtualWorkspaceState(state: VirtualWorkspaceState): void {
+export function persistVirtualWorkspaceState(state: VirtualWorkspaceState): boolean {
   const activeSnapshot = serializeActiveWorkspaceSnapshot(state);
   state.workspaceSnapshotsById.set(activeSnapshot.workspaceId, activeSnapshot);
   const payload: PersistedVirtualWorkspaceCollection = {
@@ -660,7 +678,7 @@ export function persistVirtualWorkspaceState(state: VirtualWorkspaceState): void
         files: snapshot.files,
       })),
   };
-  safeLocalStorageSet(state.storageKey, JSON.stringify(payload));
+  return reportSaveResult(safeLocalStorageSet(state.storageKey, JSON.stringify(payload)));
 }
 
 export function listVirtualWorkspaceSummaries(state: VirtualWorkspaceState): VirtualWorkspaceSummary[] {

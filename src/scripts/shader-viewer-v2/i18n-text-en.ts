@@ -268,6 +268,8 @@ export const EN_TEXT = {
   "activity.analyze": "Analyzing {file}…",
   "activity.index.unavailable": "Could not load the source index. Package files cannot be opened.",
   "activity.action.retry": "Retry",
+  "activity.workspace.saveFailed": "Your work could not be saved in this browser (storage full or blocked). Export it as a ZIP to keep it.",
+  "activity.action.exportZip": "Export ZIP",
   "activity.action.reload": "Reload",
   "layout.symbols.loading": "Loading symbols... IntelliSense limited",
   "layout.symbols.title": "Project Symbols",

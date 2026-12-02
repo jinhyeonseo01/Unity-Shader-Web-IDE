@@ -27,6 +27,8 @@ export const ZH_TEXT: Record<ViewerV2TextKey, string> = {
   "activity.analyze": "正在分析 {file}…",
   "activity.index.unavailable": "无法加载源索引。无法打开包文件。",
   "activity.action.retry": "重试",
+  "activity.workspace.saveFailed": "无法在此浏览器中保存你的工作（存储空间不足或被阻止）。请导出为 ZIP 保存。",
+  "activity.action.exportZip": "导出 ZIP",
   "activity.action.reload": "刷新",
   "hover.macroOff": "在当前配置中关闭(此处未定义)。",
   "hover.droppedArg": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中(生效的定义: `{location}`)。",

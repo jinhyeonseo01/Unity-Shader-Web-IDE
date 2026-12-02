@@ -27,6 +27,8 @@ export const JA_TEXT: Record<ViewerV2TextKey, string> = {
   "activity.analyze": "{file} を解析中…",
   "activity.index.unavailable": "ソース索引を読み込めませんでした。パッケージファイルを開けません。",
   "activity.action.retry": "再試行",
+  "activity.workspace.saveFailed": "作業をこのブラウザに保存できませんでした（容量不足またはブロック）。ZIP でエクスポートして保管してください。",
+  "activity.action.exportZip": "ZIP エクスポート",
   "activity.action.reload": "再読み込み",
   "hover.macroOff": "現在のプロファイルでは無効(この位置では未定義)。",
   "hover.droppedArg": "現在のプロファイルではコンパイルされません: この引数は `{macro}` の展開結果に残りません(有効な定義: `{location}`)。",

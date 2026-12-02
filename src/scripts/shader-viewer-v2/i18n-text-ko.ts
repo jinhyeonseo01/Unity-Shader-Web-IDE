@@ -269,6 +269,8 @@ export const KO_TEXT: Record<ViewerV2TextKey, string> = {
   "activity.analyze": "{file} 분석 중…",
   "activity.index.unavailable": "소스 색인을 불러오지 못했습니다. 패키지 파일을 열 수 없습니다.",
   "activity.action.retry": "다시 시도",
+  "activity.workspace.saveFailed": "작업을 이 브라우저에 저장하지 못했습니다(저장 공간이 부족하거나 브라우저가 막음). ZIP으로 내보내 보관하세요.",
+  "activity.action.exportZip": "ZIP 내보내기",
   "activity.action.reload": "새로 고침",
   "layout.symbols.loading": "심볼 로딩 중... 인텔리센스 제한됨",
   "layout.symbols.title": "프로젝트 심볼",

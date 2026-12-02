@@ -5,6 +5,8 @@ import {
   createVirtualFile,
   listVirtualWorkspaceFiles,
   listVirtualWorkspaceSummaries,
+  onVirtualWorkspaceSaveResult,
+  persistVirtualWorkspaceState,
   type VirtualWorkspaceState,
 } from "../../../src/scripts/shader-viewer-v2/state/virtual-workspace-state";
 import {
@@ -48,8 +50,40 @@ function checkSharedLinkKeepsUserWork(): void {
   assert(listVirtualWorkspaceSummaries(user).length === 2, "still two workspaces");
 }
 
+// A Storage stand-in: `quotaLeft` characters, then setItem throws as browsers do.
+function installFakeLocalStorage(quotaLeft: number): Map<string, string> {
+  const items = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (value.length > quotaLeft) throw new DOMException("quota", "QuotaExceededError");
+      items.set(key, value);
+    },
+    removeItem: (key: string) => void items.delete(key),
+  };
+  (globalThis as { window?: unknown }).window = { localStorage: storage };
+  return items;
+}
+
+function checkSaveFailureIsReported(): void {
+  const results: boolean[] = [];
+  const stop = onVirtualWorkspaceSaveResult((saved) => results.push(saved));
+  installFakeLocalStorage(1_000_000);
+  const workspace = createInitialVirtualWorkspaceState("fixture-save");
+  assert(createVirtualFile(workspace, "Assets", "Big.hlsl", "x".repeat(10)).ok, "file");
+  assert(persistVirtualWorkspaceState(workspace) === true, "save with room succeeds");
+  installFakeLocalStorage(10);
+  assert(persistVirtualWorkspaceState(workspace) === false, "save over quota reports failure");
+  installFakeLocalStorage(1_000_000);
+  assert(persistVirtualWorkspaceState(workspace) === true, "save succeeds again");
+  stop();
+  assert(results.join() === "true,false,true", `listener saw ${results.join()}`);
+  delete (globalThis as { window?: unknown }).window;
+}
+
 function main(): void {
   checkSharedLinkKeepsUserWork();
+  checkSaveFailureIsReported();
   process.stdout.write("[check-workspace-persistence] ok\n");
 }
 

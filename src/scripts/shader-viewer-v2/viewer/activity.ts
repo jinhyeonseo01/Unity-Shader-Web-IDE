@@ -41,6 +41,13 @@ export function setActivityNotice(next: ActivityNotice | null): void {
   render();
 }
 
+/** Clears `owned` if it is still the notice shown (another may have replaced it). */
+export function clearActivityNotice(owned: ActivityNotice): void {
+  if (notice !== owned) return;
+  notice = null;
+  render();
+}
+
 /** Binds the toolbar element (`[data-svv2-activity]`); `text` translates labels in the current locale. */
 export function mountActivityView(root: HTMLElement, text: (key: ViewerV2TextKey, params?: Record<string, string | number>) => string): void {
   const bar = root.querySelector<HTMLElement>("[data-svv2-activity-bar]");
