@@ -57,7 +57,6 @@ type WorkspaceRuntimeTransferDeps = {
   setStatus: (state: RuntimeState, text: string) => void;
   openFile: (state: RuntimeState, fileId: string, focusLine?: number, focusCol?: number) => Promise<void>;
   loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerFilePayload>;
-  refreshWorkspaceIncludeGraph: (state: RuntimeState) => Promise<void>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   activateWorkspacePageForEditing: (fileId?: string) => boolean;
   finalizeWorkspaceMutation: (
@@ -71,7 +70,6 @@ type WorkspaceRuntimeTransferDeps = {
       refreshFilesListOnly?: boolean;
     },
   ) => Promise<void>;
-  renderFilesList: (activeFileId: string | null) => void;
 };
 
 export type WorkspaceRuntimeTransferController = {
@@ -320,14 +318,14 @@ export function createWorkspaceRuntimeTransferController(
       return;
     }
 
-    persistVirtualWorkspaceState(state.virtualWorkspace);
-    await deps.refreshWorkspaceIncludeGraph(state);
-    deps.renderFilesList(importedIds[0] || state.documentState.currentFileId);
-    await deps.openFile(state, importedIds[0]);
-    deps.setStatus(state, deps.text(state, "status.workspace.import.done", {
-      count: importedIds.length,
-      name: file.name,
-    }));
+    // Registers the new files with the viewer (file entries, tabs) before opening one.
+    await deps.finalizeWorkspaceMutation({
+      syncOptions: { preferredOpenFileId: importedIds[0] },
+      statusText: deps.text(state, "status.workspace.import.done", {
+        count: importedIds.length,
+        name: file.name,
+      }),
+    });
   }
 
   function buildWorkspaceShareSnapshot(): WorkspaceShareSnapshot {

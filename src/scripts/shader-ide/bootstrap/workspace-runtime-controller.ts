@@ -341,11 +341,9 @@ export function createWorkspaceRuntimeController(
     setStatus: deps.setStatus,
     openFile: deps.openFile,
     loadFilePayload: deps.loadFilePayload,
-    refreshWorkspaceIncludeGraph: deps.refreshWorkspaceIncludeGraph,
     triggerFileDownload: deps.triggerFileDownload,
     activateWorkspacePageForEditing: deps.activateWorkspacePageForEditing,
     finalizeWorkspaceMutation: (options) => sync.finalizeWorkspaceMutation(options),
-    renderFilesList: deps.renderFilesList,
   });
   mutations = createWorkspaceRuntimeMutationsController(state, {
     text: deps.text,
