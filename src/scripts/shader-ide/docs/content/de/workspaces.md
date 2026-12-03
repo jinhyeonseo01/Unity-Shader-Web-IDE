@@ -14,13 +14,13 @@ aliases: [workspace-files]
 ## Loslegen
 
 1. Öffnen Sie **Arbeitsbereiche** im Hauptmenü.
-2. Verwenden Sie die Schaltflächen im Kopf des Dateien-Panels für **Neuer Ordner** und **Neue Datei**. Beim Anlegen einer Datei wird nach einer Startvorlage gefragt.
+2. Verwenden Sie **Neue Datei** und **Neuer Ordner** im Kopf des Dateien-Panels oder einen Rechtsklick auf einen Ordner. Geben Sie den Namen direkt im Baum ein und drücken Sie `Enter`; `Esc` bricht ab.
 3. Steht der Modus in der Werkzeugleiste auf **Bearbeiten**, können Sie die Datei sofort ändern. **Ansicht** macht sie schreibgeschützt.
 4. Änderungen werden beim Tippen im Browser gespeichert. `Ctrl(Cmd)+S` speichert den aktuellen Zustand sofort.
 
 ## Mehrere Arbeitsbereiche
 
-Wechseln Sie den Arbeitsbereich mit der Liste über dem Dateien-Panel. Das Menü `⋮` daneben legt Arbeitsbereiche an, benennt sie um und löscht sie. Mindestens ein Arbeitsbereich bleibt immer bestehen.
+Der Name des Arbeitsbereichs rechts in der Zeile `Assets` öffnet das Arbeitsbereichsmenü: Wählen Sie einen Arbeitsbereich, um zu ihm zu wechseln (der geöffnete ist abgehakt), oder legen Sie einen an, benennen Sie ihn um oder löschen Sie ihn. Mindestens ein Arbeitsbereich bleibt immer bestehen.
 
 ## Dateivorlagen
 
@@ -38,16 +38,16 @@ Wechseln Sie den Arbeitsbereich mit der Liste über dem Dateien-Panel. Das Menü
 | `.compute` (RWTexture kernel) | Ein Beispiel-Kernel `CSMain` |
 | `.txt` | Eine leere Datei |
 
-Speichern können Sie Dateien vom Typ `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` und `.txt`.
+Speichern können Sie Dateien vom Typ `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` und `.txt`; ein Name ohne eine dieser Endungen erhält `.hlsl`. **Neue Datei** beginnt mit der Standardvorlage der eingegebenen Endung. **Neu aus Vorlage** im Kontextmenü beginnt mit einer beliebigen Vorlage von oben, deren Dateiname zum Ändern markiert ist.
 
 ## Mit dem Dateibaum arbeiten
 
 Mit dem Fokus im Dateien-Panel:
 
-- `F2` benennt um, `Delete` oder `Backspace` löscht (nach einer Bestätigung).
+- `F2` benennt direkt im Baum um (der Name ohne Endung ist markiert), `Delete` oder `Backspace` löscht (nach einer Bestätigung).
 - `Ctrl(Cmd)+C` / `X` / `V` kopieren, ausschneiden und einfügen; `Ctrl(Cmd)+D` dupliziert.
 - `Ctrl(Cmd)+Shift+C` kopiert den relativen Pfad (`Assets/...`).
-- Per Drag & Drop verschieben. Das Kontextmenü enthält Neue Datei, Neuer Ordner, Duplizieren, Umbenennen, Löschen, Alle einklappen und Alle ausklappen.
+- Per Drag & Drop verschieben. Das Kontextmenü enthält Neue Datei, Neu aus Vorlage, Neuer Ordner, Ausschneiden, Kopieren, Einfügen, Duplizieren, Relativen Pfad kopieren, Umbenennen, Löschen, Alle einklappen und Alle ausklappen.
 - `Ctrl(Cmd)` und `Shift` wählen mehrere Einträge aus. Tastenkürzel und Menübefehle gelten für den zuletzt ausgewählten.
 
 Die Wurzel `Assets` lässt sich weder umbenennen noch löschen.

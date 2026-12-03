@@ -44,6 +44,7 @@ type WorkspaceRuntimeSelectionContextDeps = {
   onMoveWorkspaceEntryByDrag: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => Promise<void>;
   onInlineEditCommit: (name: string, refocus: boolean) => Promise<void>;
   onInlineEditCancel: (refocus: boolean) => void;
+  onOpenWorkspaceMenu: (anchorEl: HTMLElement) => void;
   persistVirtualWorkspaceState: () => void;
 };
 
@@ -277,6 +278,11 @@ export function createWorkspaceRuntimeSelectionContextController(
         void deps.onInlineEditCommit(name, refocus);
       },
       onInlineEditCancel: (refocus) => deps.onInlineEditCancel(refocus),
+      workspace: {
+        name: state.virtualWorkspace.activeWorkspaceName,
+        label: deps.text(state, "layout.workspaceSwitcher.aria"),
+        onOpenMenu: deps.onOpenWorkspaceMenu,
+      },
     });
     updateWorkspaceSelectionBadge();
   }

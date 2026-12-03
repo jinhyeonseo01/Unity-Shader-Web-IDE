@@ -76,6 +76,8 @@ export type RenderVirtualWorkspacePanelOptions = {
   // to the tree; a blur ended it because focus already moved elsewhere.
   onInlineEditCommit: (name: string, refocus: boolean) => void;
   onInlineEditCancel: (refocus: boolean) => void;
+  // The open workspace, drawn on the root row; the button opens the workspace menu.
+  workspace: { name: string; label: string; onOpenMenu: (anchorEl: HTMLElement) => void };
 };
 
 type TreeRow =
@@ -182,6 +184,29 @@ export function buildTreeItemContent(
     content.appendChild(meta);
   }
   return content;
+}
+
+function createWorkspaceButton(workspace: RenderVirtualWorkspacePanelOptions["workspace"]): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "shader-ide-tree-workspace";
+  // Found again after a re-render, so closing the menu returns focus here.
+  button.dataset.workspaceSwitcher = "";
+  button.setAttribute("aria-haspopup", "menu");
+  button.setAttribute("aria-label", `${workspace.name}, ${workspace.label}`);
+  button.title = workspace.label;
+  const name = document.createElement("span");
+  name.className = "shader-ide-tree-workspace-name";
+  name.textContent = workspace.name;
+  button.append(name, createLucideIcon(ChevronDown as TreeIconNode, "shader-ide-tree-workspace-chevron"));
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    workspace.onOpenMenu(button);
+  });
+  for (const type of ["dblclick", "contextmenu"] as const) {
+    button.addEventListener(type, (event) => event.stopPropagation());
+  }
+  return button;
 }
 
 export function createTreeTwistyGlyph(direction: "right" | "down"): SVGSVGElement {
@@ -601,11 +626,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
           ? "folder-closed"
           : "folder-open";
       button.replaceChildren(
-        buildTreeItemContent(
-          folderLabel,
-          folderIconKind,
-          isRootRow ? "workspace" : "",
-        ),
+        buildTreeItemContent(folderLabel, folderIconKind, ""),
       );
       button.title = row.path;
       if (isRenaming({ kind: "folder", folderPath: row.path })) {
@@ -654,6 +675,10 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
 
       bindDropTarget(wrap, row.path);
       wrap.appendChild(button);
+      if (isRootRow) {
+        wrap.classList.add("has-workspace");
+        wrap.appendChild(createWorkspaceButton(options.workspace));
+      }
       options.listEl.appendChild(wrap);
       if (creatingIn === row.path) {
         insertCreateRow(row.path, row.depth + 1, null);

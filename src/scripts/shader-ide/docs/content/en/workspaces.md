@@ -14,13 +14,13 @@ aliases: [workspace-files]
 ## Getting started
 
 1. Open **Workspaces** from the top menu.
-2. Use the buttons in the Files panel header to **Create folder** and **Create file**. Creating a file asks for a starting template.
+2. Use **Create file** and **Create folder** in the Files panel header, or right-click a folder. Type the name in the tree and press `Enter`; `Esc` cancels.
 3. With the toolbar mode on **Edit** you can change the file right away. **View** makes it read-only.
 4. Changes are saved in the browser as you type. `Ctrl(Cmd)+S` saves the current state at once.
 
 ## Several workspaces
 
-Switch workspaces with the list above the Files panel. The `⋮` menu next to it creates, renames and deletes them. At least one workspace always stays.
+The workspace name at the right of the `Assets` row opens the workspace menu: pick a workspace to switch to it (the open one is checked), or create, rename or delete one. At least one workspace always stays.
 
 ## File templates
 
@@ -38,16 +38,16 @@ Switch workspaces with the list above the Files panel. The `⋮` menu next to it
 | `.compute` (RWTexture kernel) | A `CSMain` kernel example |
 | `.txt` | An empty file |
 
-You can save `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` and `.txt` files.
+You can save `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` and `.txt` files; a name without one of these gets `.hlsl`. **New File** starts with the default template of the extension you type. **New from Template** in the right-click menu starts from any template above, its file name selected so you can change it.
 
 ## Working with the file tree
 
 With focus in the Files panel:
 
-- `F2` renames, `Delete` or `Backspace` deletes (after a confirmation).
+- `F2` renames in place (the name without its extension is selected), `Delete` or `Backspace` deletes (after a confirmation).
 - `Ctrl(Cmd)+C` / `X` / `V` copy, cut and paste; `Ctrl(Cmd)+D` duplicates.
 - `Ctrl(Cmd)+Shift+C` copies the relative path (`Assets/...`).
-- Drag and drop to move. The context menu has New File, New Folder, Duplicate, Rename, Delete, Collapse All and Expand All.
+- Drag and drop to move. The context menu has New File, New from Template, New Folder, Cut, Copy, Paste, Duplicate, Copy Relative Path, Rename, Delete, Collapse All and Expand All.
 - `Ctrl(Cmd)` and `Shift` select several entries. Shortcuts and menu commands apply to the last one you selected.
 
 The `Assets` root cannot be renamed or deleted.

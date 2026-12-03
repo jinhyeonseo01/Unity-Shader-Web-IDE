@@ -36,10 +36,6 @@ export type ViewerLayout = {
   symbolsDetailEl: HTMLElement;
   filesTitleEl: HTMLElement;
   filesSubtitleEl: HTMLElement;
-  filesWorkspaceSwitcherEl: HTMLElement;
-  filesWorkspaceSelectEl: HTMLSelectElement;
-  filesWorkspaceActionsEl: HTMLElement;
-  filesWorkspaceMenuEl: HTMLButtonElement;
   filesSelectionSummaryEl: HTMLElement;
   filesActionsEl: HTMLElement;
   filesCreateFolderEl: HTMLButtonElement;

@@ -14,13 +14,13 @@ Los **Espacios de trabajo** te dan una carpeta `Assets/` virtual en el navegador
 ## Para empezar
 
 1. Abre **Espacios de trabajo** en el menú superior.
-2. Usa los botones de la cabecera del panel Archivos para **Crear carpeta** y **Crear archivo**. Al crear un archivo se te pide una plantilla inicial.
+2. Usa **Crear archivo** y **Crear carpeta** en la cabecera del panel Archivos, o haz clic derecho en una carpeta. Escribe el nombre en el árbol y pulsa `Enter`; `Esc` cancela.
 3. Con el modo de la barra de herramientas en **Edición** puedes modificar el archivo enseguida. **Lectura** lo deja en solo lectura.
 4. Los cambios se guardan en el navegador mientras escribes. `Ctrl(Cmd)+S` guarda el estado actual al instante.
 
 ## Varios espacios de trabajo
 
-Cambia de espacio de trabajo con la lista que hay sobre el panel Archivos. El menú `⋮` de al lado los crea, renombra y elimina. Siempre queda al menos un espacio de trabajo.
+El nombre del espacio de trabajo, a la derecha de la fila `Assets`, abre el menú de espacios de trabajo: elige uno para cambiar a él (el abierto lleva una marca), o crea, renombra o elimina uno. Siempre queda al menos un espacio de trabajo.
 
 ## Plantillas de archivo
 
@@ -38,16 +38,16 @@ Cambia de espacio de trabajo con la lista que hay sobre el panel Archivos. El me
 | `.compute` (RWTexture kernel) | Un ejemplo de kernel `CSMain` |
 | `.txt` | Un archivo vacío |
 
-Puedes guardar archivos `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` y `.txt`.
+Puedes guardar archivos `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` y `.txt`; a un nombre sin una de estas extensiones se le añade `.hlsl`. **Nuevo archivo** empieza con la plantilla predeterminada de la extensión que escribas. **Nuevo desde plantilla**, en el menú contextual, empieza desde cualquier plantilla de arriba, con su nombre de archivo seleccionado para cambiarlo.
 
 ## Trabajar con el árbol de archivos
 
 Con el foco en el panel Archivos:
 
-- `F2` renombra, `Delete` o `Backspace` elimina (tras una confirmación).
+- `F2` renombra en el sitio (queda seleccionado el nombre sin la extensión), `Delete` o `Backspace` elimina (tras una confirmación).
 - `Ctrl(Cmd)+C` / `X` / `V` copian, cortan y pegan; `Ctrl(Cmd)+D` duplica.
 - `Ctrl(Cmd)+Shift+C` copia la ruta relativa (`Assets/...`).
-- Arrastra y suelta para mover. El menú contextual tiene Nuevo archivo, Nueva carpeta, Duplicar, Renombrar, Eliminar, Contraer todo y Expandir todo.
+- Arrastra y suelta para mover. El menú contextual tiene Nuevo archivo, Nuevo desde plantilla, Nueva carpeta, Cortar, Copiar, Pegar, Duplicar, Copiar ruta relativa, Renombrar, Eliminar, Contraer todo y Expandir todo.
 - `Ctrl(Cmd)` y `Shift` seleccionan varias entradas. Los atajos y los comandos del menú se aplican a la última seleccionada.
 
 La raíz `Assets` no se puede renombrar ni eliminar.

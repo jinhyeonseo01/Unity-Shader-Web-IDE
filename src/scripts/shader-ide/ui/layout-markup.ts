@@ -88,27 +88,6 @@ export function renderViewerLayoutMarkup(
               <input type="file" accept=".zip,application/zip" hidden data-ide-zip-input />
             </div>
           </div>
-          <div class="shader-ide-workspace-switcher" data-ide-files-workspace-switcher hidden>
-            <div class="shader-ide-workspace-switcher-row">
-              <select
-                class="shader-ide-mode-select shader-ide-workspace-select"
-                data-ide-files-workspace-select
-                aria-label="${text("layout.workspaceSwitcher.aria")}"
-              ></select>
-              <div class="shader-ide-workspace-switcher-actions" data-ide-files-workspace-actions>
-                <button
-                  type="button"
-                  class="shader-ide-icon-btn shader-ide-icon-btn--workspace"
-                  data-ide-workspace-menu
-                  title="${text("layout.workspaceSwitcher.menu.title")}"
-                  aria-label="${text("layout.workspaceSwitcher.menu.title")}"
-                  aria-haspopup="menu"
-                >
-                  <span class="shader-ide-icon-slot" data-ide-icon-workspace-menu></span>
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
         <div class="shader-ide-files-search">
           <span class="shader-ide-search-icon" aria-hidden="true">⌕</span>

@@ -14,13 +14,13 @@ Les **Espaces de travail** vous donnent un dossier `Assets/` virtuel dans le nav
 ## Premiers pas
 
 1. Ouvrez **Espaces de travail** depuis le menu du haut.
-2. Utilisez les boutons de l'en-tête du panneau Fichiers pour **Créer un dossier** et **Créer un fichier**. La création d'un fichier demande un modèle de départ.
+2. Utilisez **Créer un fichier** et **Créer un dossier** dans l'en-tête du panneau Fichiers, ou faites un clic droit sur un dossier. Saisissez le nom dans l'arborescence et appuyez sur `Enter` ; `Esc` annule.
 3. Avec le mode de la barre d'outils sur **Édition**, vous pouvez modifier le fichier tout de suite. **Lecture** le met en lecture seule.
 4. Les modifications sont enregistrées dans le navigateur au fil de la saisie. `Ctrl(Cmd)+S` enregistre l'état actuel immédiatement.
 
 ## Plusieurs espaces de travail
 
-Changez d'espace de travail avec la liste au-dessus du panneau Fichiers. Le menu `⋮` à côté les crée, les renomme et les supprime. Il reste toujours au moins un espace de travail.
+Le nom de l'espace de travail, à droite de la ligne `Assets`, ouvre le menu des espaces de travail : choisissez-en un pour y passer (celui qui est ouvert est coché), ou créez, renommez ou supprimez-en un. Il reste toujours au moins un espace de travail.
 
 ## Modèles de fichier
 
@@ -38,16 +38,16 @@ Changez d'espace de travail avec la liste au-dessus du panneau Fichiers. Le menu
 | `.compute` (RWTexture kernel) | Un exemple de kernel `CSMain` |
 | `.txt` | Un fichier vide |
 
-Vous pouvez enregistrer des fichiers `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` et `.txt`.
+Vous pouvez enregistrer des fichiers `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` et `.txt` ; un nom sans l'une de ces extensions reçoit `.hlsl`. **Nouveau fichier** part du modèle par défaut de l'extension saisie. **Nouveau à partir d’un modèle**, dans le menu contextuel, part de n'importe quel modèle ci-dessus, avec son nom de fichier sélectionné pour le modifier.
 
 ## Travailler avec l'arborescence
 
 Avec le focus dans le panneau Fichiers :
 
-- `F2` renomme, `Delete` ou `Backspace` supprime (après confirmation).
+- `F2` renomme sur place (le nom sans l'extension est sélectionné), `Delete` ou `Backspace` supprime (après confirmation).
 - `Ctrl(Cmd)+C` / `X` / `V` copient, coupent et collent ; `Ctrl(Cmd)+D` duplique.
 - `Ctrl(Cmd)+Shift+C` copie le chemin relatif (`Assets/...`).
-- Glisser-déposer pour déplacer. Le menu contextuel propose Nouveau fichier, Nouveau dossier, Dupliquer, Renommer, Supprimer, Tout replier et Tout déplier.
+- Glisser-déposer pour déplacer. Le menu contextuel propose Nouveau fichier, Nouveau à partir d’un modèle, Nouveau dossier, Couper, Copier, Coller, Dupliquer, Copier le chemin relatif, Renommer, Supprimer, Tout replier et Tout déplier.
 - `Ctrl(Cmd)` et `Shift` sélectionnent plusieurs entrées. Les raccourcis et commandes de menu s'appliquent à la dernière sélectionnée.
 
 La racine `Assets` ne peut être ni renommée ni supprimée.

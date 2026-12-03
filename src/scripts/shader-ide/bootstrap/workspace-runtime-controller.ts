@@ -5,7 +5,7 @@ import {
   getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
   type WorkspaceContextActionId,
 } from "../workspace/context-menu";
-import { Download, PencilLine, Plus, Trash2, Upload } from "lucide";
+import { Check, Download, PencilLine, Plus, Trash2, Upload } from "lucide";
 import { showContextMenu } from "../../shared/ui/context-menu";
 import type { IconNode } from "../../shared/ui/lucide-icon";
 import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
@@ -67,6 +67,7 @@ type PersistSessionFn = (
 ) => void;
 
 type WorkspaceSwitcherMenuActionId =
+  | `switch:${string}`
   | "create-workspace"
   | "rename-workspace"
   | "delete-workspace";
@@ -128,7 +129,6 @@ export type WorkspaceRuntimeControllerDeps = {
 
 export type WorkspaceRuntimeController = {
   registerUiBindings: () => void;
-  renderWorkspaceSwitcher: () => void;
   hideContextMenu: () => void;
   isCurrentFileLocalizableVirtual: () => boolean;
   isEditorEditableContext: () => boolean;
@@ -221,24 +221,6 @@ export function createWorkspaceRuntimeController(
     return conflict ? deps.text(state, "workspace.switcher.validation.duplicate") : null;
   }
 
-  function renderWorkspaceSwitcher(): void {
-    const selectEl = state.layout.filesWorkspaceSelectEl;
-    const summaries = listVirtualWorkspaceSummaries(state.virtualWorkspace);
-    selectEl.replaceChildren();
-    for (const summary of summaries) {
-      const optionEl = document.createElement("option");
-      optionEl.value = summary.workspaceId;
-      optionEl.textContent = summary.name;
-      selectEl.appendChild(optionEl);
-    }
-    selectEl.value = summaries.some((summary) => summary.workspaceId === state.virtualWorkspace.activeWorkspaceId)
-      ? state.virtualWorkspace.activeWorkspaceId
-      : (summaries[0]?.workspaceId || "");
-    selectEl.title = state.virtualWorkspace.activeWorkspaceName;
-    state.layout.filesWorkspaceMenuEl.title = deps.text(state, "layout.workspaceSwitcher.menu.title");
-    state.layout.filesWorkspaceMenuEl.setAttribute("aria-label", deps.text(state, "layout.workspaceSwitcher.menu.title"));
-  }
-
   // Explorer "More" menu: actions too rare for their own icon (VS Code keeps these in "...").
   function showWorkspaceMoreMenu(anchorEl: HTMLElement): void {
     const rect = anchorEl.getBoundingClientRect();
@@ -261,53 +243,61 @@ export function createWorkspaceRuntimeController(
     });
   }
 
+  // Opened from the workspace button on the Assets row: switch to another
+  // workspace (the open one is checked), or create, rename or delete one.
   function showWorkspaceSwitcherMenu(anchorEl: HTMLElement): void {
     const rect = anchorEl.getBoundingClientRect();
-    const canDeleteWorkspace = listVirtualWorkspaceSummaries(state.virtualWorkspace).length > 1;
+    const summaries = listVirtualWorkspaceSummaries(state.virtualWorkspace);
+    const activeWorkspaceId = state.virtualWorkspace.activeWorkspaceId;
     selection.hideContextMenu();
     showContextMenu<WorkspaceSwitcherMenuActionId>({
       menuEl: state.layout.workspaceContextMenuEl,
       actions: [
+        ...summaries.map((summary) => ({
+          id: `switch:${summary.workspaceId}` as const,
+          label: summary.name,
+          enabled: true,
+          group: "workspaces",
+          ...(summary.workspaceId === activeWorkspaceId ? { icon: Check as IconNode } : {}),
+        })),
         {
           id: "create-workspace",
           label: deps.text(state, "layout.workspaceSwitcher.create.title"),
           enabled: true,
+          group: "manage",
           icon: Plus as IconNode,
         },
         {
           id: "rename-workspace",
           label: deps.text(state, "layout.workspaceSwitcher.rename.title"),
           enabled: true,
+          group: "manage",
           icon: PencilLine as IconNode,
         },
         {
           id: "delete-workspace",
           label: deps.text(state, "layout.workspaceSwitcher.delete.title"),
-          enabled: canDeleteWorkspace,
+          enabled: summaries.length > 1,
           danger: true,
           group: "danger",
           icon: Trash2 as IconNode,
         },
       ],
-      point: {
-        x: rect.right,
-        y: rect.bottom + 4,
-      },
+      point: { x: rect.left, y: rect.bottom + 2 },
       onAction: (actionId) => {
-        if (actionId === "create-workspace") {
-          void createWorkspaceFromSwitcher();
-          return;
-        }
-        if (actionId === "rename-workspace") {
-          void renameWorkspaceFromSwitcher();
-          return;
-        }
-        if (actionId === "delete-workspace") {
-          void deleteWorkspaceFromSwitcher();
-        }
+        const task = actionId === "create-workspace" ? createWorkspaceFromSwitcher()
+          : actionId === "rename-workspace" ? renameWorkspaceFromSwitcher()
+            : actionId === "delete-workspace" ? deleteWorkspaceFromSwitcher()
+              : switchWorkspaceById(actionId.slice("switch:".length));
+        // The dialog or the re-render took focus with it: give it back to the button.
+        void task.finally(() => {
+          if (document.activeElement && document.activeElement !== document.body) return;
+          state.layout.filesListEl.querySelector<HTMLElement>("[data-workspace-switcher]")?.focus({ preventScroll: true });
+        });
       },
     });
   }
+
 
   function focusWorkspaceEntry(key: VirtualWorkspaceEntryKey): void {
     const row = state.layout.filesListEl.querySelector<HTMLElement>(`[data-entry-key="${CSS.escape(key)}"]`);
@@ -336,6 +326,7 @@ export function createWorkspaceRuntimeController(
     onMoveWorkspaceEntryByDrag: (entry, targetFolderPath) => mutations.moveWorkspaceEntryByDrag(entry, targetFolderPath),
     onInlineEditCommit: (name, refocus) => mutations.commitInlineEdit(name, refocus),
     onInlineEditCancel: (refocus) => mutations.cancelInlineEdit(refocus),
+    onOpenWorkspaceMenu: (anchorEl) => showWorkspaceSwitcherMenu(anchorEl),
     persistVirtualWorkspaceState: () => persistVirtualWorkspaceState(state.virtualWorkspace),
   });
   const sync = createWorkspaceRuntimeSyncController(state, {
@@ -452,7 +443,6 @@ export function createWorkspaceRuntimeController(
         } else {
           deps.renderFilesList(state.documentState.currentFileId);
         }
-        renderWorkspaceSwitcher();
         for (const copy of result.conflictCopies) {
           const notice: ActivityNotice = {
             key: "activity.workspace.conflictCopy",
@@ -484,10 +474,7 @@ export function createWorkspaceRuntimeController(
 
   async function switchWorkspaceById(workspaceId: string): Promise<void> {
     const nextWorkspaceId = String(workspaceId || "").trim();
-    if (!nextWorkspaceId || nextWorkspaceId === state.virtualWorkspace.activeWorkspaceId) {
-      renderWorkspaceSwitcher();
-      return;
-    }
+    if (!nextWorkspaceId || nextWorkspaceId === state.virtualWorkspace.activeWorkspaceId) return;
 
     commitPendingWorkspaceEdits(state);
     setVirtualWorkspaceLastOpenFileId(
@@ -498,10 +485,7 @@ export function createWorkspaceRuntimeController(
     );
     const previousVirtualFileIds = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => file.fileId);
     const summary = switchVirtualWorkspace(state.virtualWorkspace, nextWorkspaceId);
-    if (!summary) {
-      renderWorkspaceSwitcher();
-      return;
-    }
+    if (!summary) return;
 
     resetWorkspaceSelectionState();
     clearVirtualWorkspaceBridgeState();
@@ -515,7 +499,6 @@ export function createWorkspaceRuntimeController(
       ignoreOpenFileFailure: true,
     });
     selection.updateWorkspaceSelectionBadge();
-    renderWorkspaceSwitcher();
     deps.setStatus(state, deps.text(state, "status.workspace.switch.done", { name: summary.name }));
   }
 
@@ -530,7 +513,6 @@ export function createWorkspaceRuntimeController(
       dialog: deps.dialogApi,
       validate: (value) => validateWorkspaceName(value),
     });
-    renderWorkspaceSwitcher();
     if (name === null) return;
     setVirtualWorkspaceLastOpenFileId(
       state.virtualWorkspace,
@@ -552,7 +534,6 @@ export function createWorkspaceRuntimeController(
       ignoreOpenFileFailure: true,
     });
     selection.updateWorkspaceSelectionBadge();
-    renderWorkspaceSwitcher();
     deps.setStatus(state, deps.text(state, "status.workspace.createWorkspace.done", { name: summary.name }));
   }
 
@@ -568,7 +549,6 @@ export function createWorkspaceRuntimeController(
       dialog: deps.dialogApi,
       validate: (value) => validateWorkspaceName(value, activeWorkspaceId),
     });
-    renderWorkspaceSwitcher();
     if (name === null) return;
 
     const renamed = renameVirtualWorkspace(state.virtualWorkspace, activeWorkspaceId, name);
@@ -577,7 +557,7 @@ export function createWorkspaceRuntimeController(
       return;
     }
     persistVirtualWorkspaceState(state.virtualWorkspace);
-    renderWorkspaceSwitcher();
+    deps.renderFilesList(state.documentState.currentFileId);
     deps.setStatus(state, deps.text(state, "status.workspace.renameWorkspace.done", { name: renamed.workspace.name }));
   }
 
@@ -586,10 +566,7 @@ export function createWorkspaceRuntimeController(
     const activeWorkspaceId = state.virtualWorkspace.activeWorkspaceId;
     const activeWorkspaceSummary = listVirtualWorkspaceSummaries(state.virtualWorkspace)
       .find((summary) => summary.workspaceId === activeWorkspaceId);
-    if (!activeWorkspaceSummary) {
-      renderWorkspaceSwitcher();
-      return;
-    }
+    if (!activeWorkspaceSummary) return;
 
     const confirmed = await confirmWorkspaceDanger({
       title: deps.text(state, "workspace.switcher.delete.prompt.title"),
@@ -602,7 +579,6 @@ export function createWorkspaceRuntimeController(
         actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel"),
       },
     });
-    renderWorkspaceSwitcher();
     if (!confirmed) return;
 
     const removedVirtualFileIds = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => file.fileId);
@@ -629,7 +605,7 @@ export function createWorkspaceRuntimeController(
       });
     }
     selection.updateWorkspaceSelectionBadge();
-    renderWorkspaceSwitcher();
+    deps.renderFilesList(state.documentState.currentFileId);
     deps.setStatus(
       state,
       deps.text(state, "status.workspace.deleteWorkspace.done", { name: removed.removedWorkspace.name }),
@@ -638,7 +614,6 @@ export function createWorkspaceRuntimeController(
 
   function registerUiBindings(): void {
     traceRuntime("workspace", "register-ui-bindings");
-    renderWorkspaceSwitcher();
     state.layout.filesCreateFolderEl.addEventListener("click", () => {
       mutations.createWorkspaceFolderAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
     });
@@ -661,12 +636,6 @@ export function createWorkspaceRuntimeController(
       showWorkspaceMoreMenu(event.currentTarget as HTMLElement);
     });
 
-    state.layout.filesWorkspaceMenuEl.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      void showWorkspaceSwitcherMenu(event.currentTarget as HTMLElement);
-    });
-
     state.layout.filesZipInputEl.addEventListener("change", () => {
       const file = state.layout.filesZipInputEl.files?.[0];
       state.layout.filesZipInputEl.value = "";
@@ -676,13 +645,6 @@ export function createWorkspaceRuntimeController(
         const message = error instanceof Error ? error.message : String(error);
         deps.setStatus(state, deps.text(state, "status.workspace.import.failed", { message }));
       });
-    });
-
-    state.layout.filesWorkspaceSelectEl.addEventListener("change", () => {
-      selection.hideContextMenu();
-      const value = state.layout.filesWorkspaceSelectEl.value;
-      state.layout.filesWorkspaceSelectEl.value = state.virtualWorkspace.activeWorkspaceId;
-      void switchWorkspaceById(value);
     });
 
     state.layout.filesListEl.addEventListener("click", () => {
@@ -811,7 +773,6 @@ export function createWorkspaceRuntimeController(
       suppressGeneratedFallback: true,
     });
     selection.updateWorkspaceSelectionBadge();
-    renderWorkspaceSwitcher();
     deps.setStatus(state, deps.text(state, "status.workspace.reset.completed"));
     traceRuntime("workspace", "reset-data-complete", {
       removedVirtualFileCount: removedVirtualFileIds.length,
@@ -820,7 +781,6 @@ export function createWorkspaceRuntimeController(
 
   return {
     registerUiBindings,
-    renderWorkspaceSwitcher,
     hideContextMenu: () => selection.hideContextMenu(),
     isCurrentFileLocalizableVirtual: () => selection.isCurrentFileLocalizableVirtual(),
     isEditorEditableContext: () => selection.isEditorEditableContext(),

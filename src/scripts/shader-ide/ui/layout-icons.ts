@@ -15,7 +15,6 @@ import {
   Languages,
   Link,
   Ellipsis,
-  EllipsisVertical,
   ListCollapse,
 } from "lucide";
 import { createLucideIcon, type IconNode } from "../../shared/ui/lucide-icon";
@@ -39,7 +38,6 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-ide-icon-create-file]", FilePlus as IconNode],
     ["[data-ide-icon-collapse-all]", ListCollapse as IconNode],
     ["[data-ide-icon-workspace-more]", Ellipsis as IconNode],
-    ["[data-ide-icon-workspace-menu]", EllipsisVertical as IconNode],
     ["[data-ide-icon-files-filter]", ListFilter as IconNode],
     ["[data-ide-icon-nav-back]", ArrowLeft as IconNode],
     ["[data-ide-icon-nav-forward]", ArrowRight as IconNode],

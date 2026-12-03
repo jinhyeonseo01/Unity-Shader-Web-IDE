@@ -14,13 +14,13 @@ aliases: [workspace-files]
 ## 开始使用
 
 1. 从顶部菜单打开 **工作区**。
-2. 用 Files 面板标题栏中的按钮 **Create folder** 和 **Create file**。新建文件时会让你选择一个起始模板。
+2. 用 Files 面板标题栏中的 **新建文件**、**新建文件夹** 按钮，或右键点击文件夹。在树中输入名称后按 `Enter`，按 `Esc` 取消。
 3. 工具栏模式为 **编辑** 时可以直接修改文件。**查看** 则为只读。
 4. 修改会在输入时保存到浏览器。`Ctrl(Cmd)+S` 会立即保存当前状态。
 
 ## 多个工作区
 
-用 Files 面板上方的列表切换工作区。旁边的 `⋮` 菜单可以新建、重命名和删除工作区。至少会保留一个工作区。
+点击 `Assets` 行右侧的工作区名称会打开工作区菜单：选择一个工作区即可切换（当前打开的带勾），也可以在这里创建、重命名和删除工作区。至少会保留一个工作区。
 
 ## 文件模板
 
@@ -38,16 +38,16 @@ aliases: [workspace-files]
 | `.compute`（RWTexture kernel） | `CSMain` kernel 示例 |
 | `.txt` | 空文件 |
 
-可以保存 `.shader`、`.urtshader`、`.hlsl`、`.hlsli`、`.cginc`、`.compute` 和 `.txt` 文件。
+可以保存 `.shader`、`.urtshader`、`.hlsl`、`.hlsli`、`.cginc`、`.compute` 和 `.txt` 文件，名称中没有这些扩展名时会加上 `.hlsl`。**新建文件** 使用你输入的扩展名的默认模板。右键菜单中的 **从模板新建** 可以从上面任一模板开始，模板的文件名会被选中，方便直接修改。
 
 ## 操作文件树
 
 焦点在 Files 面板中时：
 
-- `F2` 重命名，`Delete` 或 `Backspace` 删除（会先确认）。
+- `F2` 就地重命名（选中扩展名之前的部分），`Delete` 或 `Backspace` 删除（会先确认）。
 - `Ctrl(Cmd)+C` / `X` / `V` 复制、剪切、粘贴；`Ctrl(Cmd)+D` 创建副本。
 - `Ctrl(Cmd)+Shift+C` 复制相对路径（`Assets/...`）。
-- 拖放即可移动。右键菜单中有 New File、New Folder、Duplicate、Rename、Delete、Collapse All 和 Expand All。
+- 拖放即可移动。右键菜单中有新建文件、从模板新建、新建文件夹、剪切、复制、粘贴、创建副本、复制相对路径、重命名、删除、全部折叠和全部展开。
 - 用 `Ctrl(Cmd)` 和 `Shift` 可以选择多个条目。快捷键和菜单命令作用于最后选中的条目。
 
 `Assets` 根目录不能重命名或删除。

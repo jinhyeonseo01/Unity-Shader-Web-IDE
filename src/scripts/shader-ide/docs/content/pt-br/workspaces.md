@@ -14,13 +14,13 @@ Os **Espaços de trabalho** dão a você uma pasta `Assets/` virtual no navegado
 ## Para começar
 
 1. Abra **Espaços de trabalho** no menu superior.
-2. Use os botões do cabeçalho do painel Arquivos para **Nova pasta** e **Novo arquivo**. Ao criar um arquivo, é pedido um modelo inicial.
+2. Use **Novo arquivo** e **Nova pasta** no cabeçalho do painel Arquivos, ou clique com o botão direito em uma pasta. Digite o nome na árvore e pressione `Enter`; `Esc` cancela.
 3. Com o modo da barra de ferramentas em **Edição**, você pode alterar o arquivo na hora. **Leitura** o deixa somente leitura.
 4. As alterações são salvas no navegador enquanto você digita. `Ctrl(Cmd)+S` salva o estado atual imediatamente.
 
 ## Vários espaços de trabalho
 
-Troque de espaço de trabalho com a lista acima do painel Arquivos. O menu `⋮` ao lado cria, renomeia e exclui espaços. Sempre sobra pelo menos um espaço de trabalho.
+O nome do espaço de trabalho, à direita da linha `Assets`, abre o menu de espaços de trabalho: escolha um para trocar para ele (o aberto fica marcado), ou crie, renomeie ou exclua um. Sempre sobra pelo menos um espaço de trabalho.
 
 ## Modelos de arquivo
 
@@ -38,16 +38,16 @@ Troque de espaço de trabalho com a lista acima do painel Arquivos. O menu `⋮`
 | `.compute` (RWTexture kernel) | Um exemplo de kernel `CSMain` |
 | `.txt` | Um arquivo vazio |
 
-Você pode salvar arquivos `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` e `.txt`.
+Você pode salvar arquivos `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` e `.txt`; um nome sem uma dessas extensões recebe `.hlsl`. **Novo arquivo** começa com o modelo padrão da extensão digitada. **Novo a partir de modelo**, no menu de contexto, começa de qualquer modelo acima, com o nome do arquivo selecionado para você mudar.
 
 ## Trabalhar com a árvore de arquivos
 
 Com o foco no painel Arquivos:
 
-- `F2` renomeia, `Delete` ou `Backspace` exclui (após uma confirmação).
+- `F2` renomeia no lugar (o nome sem a extensão fica selecionado), `Delete` ou `Backspace` exclui (após uma confirmação).
 - `Ctrl(Cmd)+C` / `X` / `V` copiam, recortam e colam; `Ctrl(Cmd)+D` duplica.
 - `Ctrl(Cmd)+Shift+C` copia o caminho relativo (`Assets/...`).
-- Arraste e solte para mover. O menu de contexto tem Novo arquivo, Nova pasta, Duplicar, Renomear, Excluir, Recolher tudo e Expandir tudo.
+- Arraste e solte para mover. O menu de contexto tem Novo arquivo, Novo a partir de modelo, Nova pasta, Recortar, Copiar, Colar, Duplicar, Copiar caminho relativo, Renomear, Excluir, Recolher tudo e Expandir tudo.
 - `Ctrl(Cmd)` e `Shift` selecionam vários itens. Atalhos e comandos de menu valem para o último selecionado.
 
 A raiz `Assets` não pode ser renomeada nem excluída.
