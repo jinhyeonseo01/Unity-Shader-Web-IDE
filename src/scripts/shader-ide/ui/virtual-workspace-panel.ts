@@ -9,7 +9,11 @@ import {
   FolderOpen,
 } from "lucide";
 import type { VirtualWorkspaceFile } from "../state/virtual-workspace-state";
-import { getVirtualFileDisplayName, getVirtualFolderDisplayName } from "../state/virtual-workspace-state";
+import {
+  getVirtualFileDisplayName,
+  getVirtualFolderDisplayName,
+  resolveVirtualEntryName,
+} from "../state/virtual-workspace-state";
 import {
   resolveWorkspaceSelectionGesture,
   toWorkspaceFileSelectionKey,
@@ -26,6 +30,19 @@ export type VirtualWorkspaceContextTarget =
 export type VirtualWorkspaceDragEntry =
   | { kind: "folder"; folderPath: string }
   | { kind: "file"; fileId: string; filePath: string };
+
+/** A name being typed in the tree (VS Code style) instead of a dialog. `draft`
+ *  survives re-renders so a refresh while typing keeps the text. */
+export type WorkspaceInlineEdit =
+  | { kind: "create-folder"; parentPath: string; draft: string }
+  | { kind: "rename"; target: Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>; draft: string };
+
+export type WorkspaceInlineEditTexts = {
+  inputLabel: string;
+  required: string;
+  exists: (name: string) => string;
+  savedAs: (name: string) => string;
+};
 
 export type RenderVirtualWorkspacePanelOptions = {
   folders: string[];
@@ -47,6 +64,13 @@ export type RenderVirtualWorkspacePanelOptions = {
   onSelectFile: (fileId: string) => void;
   onContextMenu: (target: VirtualWorkspaceContextTarget, point: { x: number; y: number }) => void;
   onDropEntry: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => void;
+  inlineEdit: WorkspaceInlineEdit | null;
+  inlineEditTexts: WorkspaceInlineEditTexts;
+  onInlineEditInput: (draft: string) => void;
+  // refocus: the edit ended from the keyboard (Enter, Escape), so focus goes back
+  // to the tree; a blur ended it because focus already moved elsewhere.
+  onInlineEditCommit: (name: string, refocus: boolean) => void;
+  onInlineEditCancel: (refocus: boolean) => void;
 };
 
 type TreeRow =
@@ -159,7 +183,137 @@ export function createTreeTwistyGlyph(direction: "right" | "down"): SVGSVGElemen
   return createLucideIcon(TREE_TWISTY_ICONS[direction], "shader-ide-tree-twisty-icon");
 }
 
+// Detaches the previous render's inline editor so the blur of an input that a
+// re-render removes does not commit or cancel the edit.
+const inlineEditorDisposers = new WeakMap<HTMLElement, () => void>();
+let inlineMessageSerial = 0;
+
+type InlineEditorArgs = {
+  entryKind: "file" | "folder";
+  iconKind: TreeGlyphKind;
+  draft: string;
+  // The entry's current name when renaming; null when creating.
+  currentName: string | null;
+  siblingNames: ReadonlySet<string>;
+  texts: WorkspaceInlineEditTexts;
+  onInput: (draft: string) => void;
+  onCommit: (name: string, refocus: boolean) => void;
+  onCancel: (refocus: boolean) => void;
+};
+
+type InlineValidation = { ok: boolean; unchanged?: boolean; message?: string; tone?: "error" | "info" };
+
+function createInlineEditor(args: InlineEditorArgs): { element: HTMLElement; focus: () => void; dispose: () => void } {
+  const element = document.createElement("div");
+  element.className = "shader-ide-item shader-ide-tree-item is-editing";
+  const content = document.createElement("span");
+  content.className = "shader-ide-tree-item-content";
+  content.appendChild(createTreeGlyph(args.iconKind));
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "shader-ide-tree-input";
+  input.value = args.draft;
+  input.spellcheck = false;
+  input.autocomplete = "off";
+  input.setAttribute("aria-label", args.texts.inputLabel);
+  content.appendChild(input);
+  element.appendChild(content);
+  const message = document.createElement("div");
+  message.className = "shader-ide-tree-input-message";
+  inlineMessageSerial += 1;
+  message.id = `shader-ide-tree-input-message-${inlineMessageSerial}`;
+  message.hidden = true;
+  element.appendChild(message);
+
+  let active = true;
+  // Messages wait for the first keystroke, so an empty new-name box is not an error yet.
+  let touched = args.draft !== (args.currentName ?? "");
+
+  const validate = (raw: string): InlineValidation => {
+    if (!raw.trim()) return { ok: false, message: args.texts.required, tone: "error" };
+    const finalName = resolveVirtualEntryName(args.entryKind, raw);
+    if (args.currentName !== null && finalName === args.currentName) return { ok: true, unchanged: true };
+    if (args.siblingNames.has(finalName)) return { ok: false, message: args.texts.exists(finalName), tone: "error" };
+    if (finalName !== raw.trim()) return { ok: true, message: args.texts.savedAs(finalName), tone: "info" };
+    return { ok: true };
+  };
+
+  const showValidation = (): void => {
+    const result = validate(input.value);
+    const visible = touched && !!result.message;
+    const isError = visible && result.tone === "error";
+    message.hidden = !visible;
+    message.textContent = visible ? result.message ?? "" : "";
+    message.classList.toggle("is-error", isError);
+    element.classList.toggle("is-invalid", isError);
+    input.setAttribute("aria-invalid", isError ? "true" : "false");
+    if (visible) input.setAttribute("aria-describedby", message.id);
+    else input.removeAttribute("aria-describedby");
+  };
+
+  const finish = (commit: boolean, refocus: boolean): void => {
+    if (!active) return;
+    const result = validate(input.value);
+    if (commit && !result.ok) {
+      touched = true;
+      showValidation();
+      return;
+    }
+    active = false;
+    if (commit && !result.unchanged) args.onCommit(input.value.trim(), refocus);
+    else args.onCancel(refocus);
+  };
+
+  input.addEventListener("input", () => {
+    touched = true;
+    args.onInput(input.value);
+    showValidation();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finish(true, true);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      finish(false, true);
+    }
+    // Tree shortcuts (F2, Delete, Ctrl+C, ...) never see keys typed into the name.
+    event.stopPropagation();
+  });
+  // Leaving the input saves a valid name and drops an invalid or empty one, as in VS Code.
+  input.addEventListener("blur", () => {
+    if (!active) return;
+    const result = validate(input.value);
+    finish(result.ok && !result.unchanged, false);
+  });
+  for (const type of ["click", "dblclick", "contextmenu", "pointerdown"] as const) {
+    element.addEventListener(type, (event) => event.stopPropagation());
+  }
+  showValidation();
+
+  return {
+    element,
+    focus: () => {
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: "nearest" });
+      if (!touched && args.currentName !== null) {
+        // Like VS Code: select the name without its extension.
+        const dot = args.entryKind === "file" ? input.value.lastIndexOf(".") : -1;
+        input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+      } else {
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    },
+    dispose: () => {
+      active = false;
+    },
+  };
+}
+
 export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanelOptions): void {
+  inlineEditorDisposers.get(options.listEl)?.();
+  inlineEditorDisposers.delete(options.listEl);
   const query = normalize(options.query);
   const folderSet = new Set(options.folders);
   const filesByParent = new Map<string, VirtualWorkspaceFile[]>();
@@ -232,6 +386,58 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   }
 
   const rows = collectRows(rootPath);
+
+  const siblingNamesOf = (folderPath: string): Set<string> => {
+    const names = new Set<string>();
+    for (const childFolder of folderChildren.get(folderPath) || []) names.add(getVirtualFolderDisplayName(childFolder));
+    for (const childFile of filesByParent.get(folderPath) || []) names.add(getVirtualFileDisplayName(childFile.path));
+    return names;
+  };
+  const inlineEdit = options.inlineEdit;
+  let focusInlineEditor: (() => void) | null = null;
+  const mountInlineEditor = (
+    args: Pick<InlineEditorArgs, "entryKind" | "iconKind" | "currentName" | "siblingNames">,
+  ): HTMLElement => {
+    const editor = createInlineEditor({
+      ...args,
+      draft: inlineEdit?.draft ?? "",
+      texts: options.inlineEditTexts,
+      onInput: options.onInlineEditInput,
+      onCommit: options.onInlineEditCommit,
+      onCancel: options.onInlineEditCancel,
+    });
+    focusInlineEditor = editor.focus;
+    inlineEditorDisposers.set(options.listEl, editor.dispose);
+    return editor.element;
+  };
+  const isRenaming = (target: Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>): boolean => {
+    if (inlineEdit?.kind !== "rename") return false;
+    const editing = inlineEdit.target;
+    if (editing.kind === "file") return target.kind === "file" && target.fileId === editing.fileId;
+    return target.kind === "folder" && target.folderPath === editing.folderPath;
+  };
+  const insertCreateFolderRow = (parentFolderPath: string, depth: number, beforeEl: Element | null): void => {
+    const wrap = document.createElement("div");
+    wrap.className = "shader-ide-tree-row shader-ide-tree-row--folder is-editing";
+    wrap.style.setProperty("--ide-tree-depth", String(depth));
+    const spacer = document.createElement("span");
+    spacer.className = "shader-ide-tree-twisty shader-ide-tree-twisty--spacer";
+    spacer.textContent = " ";
+    wrap.appendChild(spacer);
+    wrap.appendChild(mountInlineEditor({
+      entryKind: "folder",
+      iconKind: "folder-closed",
+      currentName: null,
+      siblingNames: siblingNamesOf(parentFolderPath),
+    }));
+    options.listEl.insertBefore(wrap, beforeEl);
+  };
+
+  // A re-render (a click selects, a sync redraws) replaces the rows; the row
+  // that had focus gets it back, so keys like F2 still reach the tree.
+  const focusedEntryKey = options.listEl.contains(document.activeElement)
+    ? (document.activeElement as HTMLElement).closest<HTMLElement>("[data-entry-key]")?.dataset.entryKey ?? null
+    : null;
   options.listEl.innerHTML = "";
   options.listEl.setAttribute("role", "tree");
   options.listEl.classList.remove("is-drop-target", "is-drop-forbidden");
@@ -385,6 +591,17 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         ),
       );
       button.title = row.path;
+      if (isRenaming({ kind: "folder", folderPath: row.path })) {
+        wrap.classList.add("is-editing");
+        wrap.appendChild(mountInlineEditor({
+          entryKind: "folder",
+          iconKind: folderIconKind,
+          currentName: folderLabel,
+          siblingNames: siblingNamesOf(parentPath(row.path) || rootPath),
+        }));
+        options.listEl.appendChild(wrap);
+        continue;
+      }
       button.addEventListener("click", (event) => {
         selectWithGesture(folderEntryKey, event);
         options.onSelectFolder(row.path);
@@ -420,6 +637,9 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       bindDropTarget(wrap, row.path);
       wrap.appendChild(button);
       options.listEl.appendChild(wrap);
+      if (inlineEdit?.kind === "create-folder" && inlineEdit.parentPath === row.path) {
+        insertCreateFolderRow(row.path, row.depth + 1, null);
+      }
       continue;
     }
 
@@ -452,6 +672,17 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       ),
     );
     button.title = row.file.path;
+    if (isRenaming({ kind: "file", fileId: row.file.fileId, filePath: row.file.path })) {
+      wrap.classList.add("is-editing");
+      wrap.appendChild(mountInlineEditor({
+        entryKind: "file",
+        iconKind: fileGlyphKind(row.file.path),
+        currentName: getVirtualFileDisplayName(row.file.path),
+        siblingNames: siblingNamesOf(parentPath(row.file.path) || rootPath),
+      }));
+      options.listEl.appendChild(wrap);
+      continue;
+    }
     button.addEventListener("click", (event) => {
       const selection = selectWithGesture(fileEntryKey, event);
       const hasModifiers = !!(event.ctrlKey || event.metaKey || event.shiftKey);
@@ -525,5 +756,15 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     options.onDropEntry(entry, fallbackFolder);
   };
 
+  // The search filtered out the new folder's parent: type the name at the top.
+  if (inlineEdit?.kind === "create-folder" && !focusInlineEditor) {
+    insertCreateFolderRow(inlineEdit.parentPath, folderDepth(inlineEdit.parentPath) + 1, options.listEl.firstElementChild);
+  }
+
   options.emptyEl.hidden = rows.length > 0;
+  if (focusInlineEditor) {
+    (focusInlineEditor as () => void)();
+  } else if (focusedEntryKey) {
+    options.listEl.querySelector<HTMLElement>(`[data-entry-key="${CSS.escape(focusedEntryKey)}"]`)?.focus({ preventScroll: true });
+  }
 }

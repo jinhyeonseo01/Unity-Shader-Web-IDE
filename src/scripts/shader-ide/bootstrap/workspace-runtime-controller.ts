@@ -35,7 +35,7 @@ import {
   safeSessionStorageRemove,
   toWorkbenchSessionStorageKey,
 } from "../state/session-storage";
-import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-state";
+import { toWorkspaceFolderSelectionKey, type VirtualWorkspaceEntryKey } from "../state/workspace-selection-state";
 import { persistAnalysisBridgeSettings } from "./settings";
 import type { VirtualWorkspaceContextTarget } from "../ui/virtual-workspace-panel";
 import { traceRuntime } from "../runtime-trace";
@@ -142,7 +142,7 @@ export type WorkspaceRuntimeController = {
   ) => { restored: boolean; preferredFileId: string | null; fileCount: number; workspaceName: string };
   syncVirtualWorkspaceRuntime: (options?: WorkspaceRuntimeSyncOptions) => Promise<void>;
   resetWorkspaceData: () => Promise<void>;
-  createWorkspaceFolderAt: (parentPath: string) => Promise<void>;
+  createWorkspaceFolderAt: (parentPath: string) => void;
   createWorkspaceFileAt: (parentPath: string) => Promise<void>;
   importWorkspaceZip: (file: File) => Promise<void>;
   exportWorkspaceZip: () => void;
@@ -309,6 +309,12 @@ export function createWorkspaceRuntimeController(
     });
   }
 
+  function focusWorkspaceEntry(key: VirtualWorkspaceEntryKey): void {
+    const row = state.layout.filesListEl.querySelector<HTMLElement>(`[data-entry-key="${CSS.escape(key)}"]`);
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: "nearest" });
+  }
+
   function resolveWorkspaceClipboardFileSource(): VirtualWorkspaceFile | null {
     const clipboard = state.workspaceClipboard;
     if (!clipboard || clipboard.kind !== "file") return null;
@@ -328,6 +334,8 @@ export function createWorkspaceRuntimeController(
     onRunWorkspaceContextAction: (actionId, target) => mutations.runWorkspaceContextAction(actionId, target),
     onRunViewerContextAction: (actionId, fileId) => transfer.runViewerContextAction(actionId, fileId),
     onMoveWorkspaceEntryByDrag: (entry, targetFolderPath) => mutations.moveWorkspaceEntryByDrag(entry, targetFolderPath),
+    onInlineEditCommit: (name, refocus) => mutations.commitInlineEdit(name, refocus),
+    onInlineEditCancel: (refocus) => mutations.cancelInlineEdit(refocus),
     persistVirtualWorkspaceState: () => persistVirtualWorkspaceState(state.virtualWorkspace),
   });
   const sync = createWorkspaceRuntimeSyncController(state, {
@@ -361,6 +369,7 @@ export function createWorkspaceRuntimeController(
     renderFilesList: deps.renderFilesList,
     finalizeWorkspaceMutation: (options) => sync.finalizeWorkspaceMutation(options),
     resolveWorkspaceClipboardFileSource,
+    focusWorkspaceEntry,
   });
 
   // W3: a save that does not reach browser storage shows a lasting notice
@@ -631,7 +640,7 @@ export function createWorkspaceRuntimeController(
     traceRuntime("workspace", "register-ui-bindings");
     renderWorkspaceSwitcher();
     state.layout.filesCreateFolderEl.addEventListener("click", () => {
-      void mutations.createWorkspaceFolderAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
+      mutations.createWorkspaceFolderAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
     });
 
     state.layout.filesCreateFileEl.addEventListener("click", () => {

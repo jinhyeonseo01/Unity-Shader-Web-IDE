@@ -171,6 +171,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.hlsli-shared-include.label": ".hlsli（共用 include）",
   "workspace.template.hlsli-shared-include.description":
     "適合放置共用 struct 與小型光照工具函式的 include guard 範本。",
+  "workspace.inline.required": "請輸入名稱。",
+  "workspace.inline.exists": "此資料夾中已有 {name}。",
+  "workspace.inline.savedAs": "將儲存為 {name}（名稱只保留英文字母、數字和 . _ -）。",
   "workspace.template.shader-urp-unlit.label": ".shader（URP Unlit）",
   "workspace.template.shader-urp-unlit.description": "依 URP Unlit.shader 結構撰寫的 Unity 6 / URP 17 無光照起始範本（紋理、顏色、Alpha 裁切、霧效、深度 Pass）。",
   "workspace.template.shader-urp-simplelit.label": ".shader（URP Simple Lit，Blinn-Phong）",

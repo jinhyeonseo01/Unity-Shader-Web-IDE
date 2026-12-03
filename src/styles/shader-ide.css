@@ -2246,6 +2246,53 @@
     white-space: nowrap;
   }
 
+  /* Inline name input (new folder, rename) in place of the row's button, with
+     its message box under it like VS Code's explorer. */
+  .shader-code-viewer-root--ide .shader-ide-tree-item.is-editing {
+    position: relative;
+    overflow: visible;
+    padding-top: 0;
+    padding-bottom: 0;
+    cursor: default;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-input {
+    min-width: 0;
+    width: 100%;
+    height: 1.14rem;
+    padding: 0 0.22rem;
+    border: 1px solid var(--ide-loading-accent);
+    border-radius: 0;
+    background: var(--ide-bg);
+    color: var(--ide-text);
+    font: inherit;
+    outline: none;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-item.is-invalid .shader-ide-tree-input {
+    border-color: #be1100;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-input-message {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 1.2rem;
+    right: 0.3rem;
+    z-index: 3;
+    padding: 0.22rem 0.36rem;
+    border: 1px solid var(--ide-loading-accent);
+    background: #063b49;
+    color: var(--ide-text);
+    font-size: 0.6rem;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-input-message.is-error {
+    border-color: #be1100;
+    background: #5a1d1d;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-tree-meta {
     color: #7f8791;
     font-size: 0.52rem;

@@ -400,6 +400,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.hlsli-shared-include.label": ".hlsli (공유 include)",
   "workspace.template.hlsli-shared-include.description":
     "공용 struct와 작은 조명 유틸리티를 넣기 좋은 include guard 기반 공유 템플릿입니다.",
+  "workspace.inline.required": "이름을 입력하세요.",
+  "workspace.inline.exists": "이 폴더에 같은 이름({name})이 이미 있습니다.",
+  "workspace.inline.savedAs": "{name}(으)로 저장됩니다. 이름에는 영문자·숫자와 . _ -만 남습니다.",
   "workspace.template.shader-urp-unlit.label": ".shader (URP Unlit)",
   "workspace.template.shader-urp-unlit.description": "URP Unlit.shader 구조를 따른 Unity 6 / URP 17 언릿 시작 템플릿입니다(텍스처, 색, 알파 클립, 포그, 깊이 패스).",
   "workspace.template.shader-urp-simplelit.label": ".shader (URP Simple Lit, Blinn-Phong)",

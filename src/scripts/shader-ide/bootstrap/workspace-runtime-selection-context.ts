@@ -23,6 +23,7 @@ import {
   renderVirtualWorkspacePanel,
   type VirtualWorkspaceContextTarget,
   type VirtualWorkspaceDragEntry,
+  type WorkspaceInlineEditTexts,
 } from "../ui/virtual-workspace-panel";
 import type { RuntimeState } from "./runtime-state";
 import { traceRuntime } from "../runtime-trace";
@@ -41,6 +42,8 @@ type WorkspaceRuntimeSelectionContextDeps = {
   onRunWorkspaceContextAction: (actionId: WorkspaceContextActionId, target: VirtualWorkspaceContextTarget) => Promise<void>;
   onRunViewerContextAction: (actionId: ViewerContextActionId, fileId: string) => Promise<void>;
   onMoveWorkspaceEntryByDrag: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => Promise<void>;
+  onInlineEditCommit: (name: string, refocus: boolean) => Promise<void>;
+  onInlineEditCancel: (refocus: boolean) => void;
   persistVirtualWorkspaceState: () => void;
 };
 
@@ -196,6 +199,19 @@ export function createWorkspaceRuntimeSelectionContextController(
     return null;
   }
 
+  function inlineEditTexts(): WorkspaceInlineEditTexts {
+    const edit = state.workspaceInlineEdit;
+    const labelKey = edit?.kind === "rename"
+      ? (edit.target.kind === "file" ? "prompt.workspace.renameFile" : "prompt.workspace.renameFolder")
+      : "prompt.workspace.folderName";
+    return {
+      inputLabel: deps.text(state, labelKey),
+      required: deps.text(state, "workspace.inline.required"),
+      exists: (name) => deps.text(state, "workspace.inline.exists", { name }),
+      savedAs: (name) => deps.text(state, "workspace.inline.savedAs", { name }),
+    };
+  }
+
   function renderWorkspaceFilesPanel(activeFileId: string | null): void {
     traceRuntime("workspace", "render-files-panel", {
       activeFileId,
@@ -251,6 +267,15 @@ export function createWorkspaceRuntimeSelectionContextController(
       onDropEntry: (entry, targetFolderPath) => {
         void deps.onMoveWorkspaceEntryByDrag(entry, targetFolderPath);
       },
+      inlineEdit: state.workspaceInlineEdit,
+      inlineEditTexts: inlineEditTexts(),
+      onInlineEditInput: (draft) => {
+        if (state.workspaceInlineEdit) state.workspaceInlineEdit.draft = draft;
+      },
+      onInlineEditCommit: (name, refocus) => {
+        void deps.onInlineEditCommit(name, refocus);
+      },
+      onInlineEditCancel: (refocus) => deps.onInlineEditCancel(refocus),
     });
     updateWorkspaceSelectionBadge();
   }

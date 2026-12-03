@@ -257,7 +257,10 @@ export function createMonacoEditorActions(
     window.addEventListener("keydown", (event) => {
       const inViewerContext = state.editor.hasTextFocus() || state.root.contains(document.activeElement);
       if (!inViewerContext) return;
-      const isGoDef = !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && (event.key === "F12" || event.key === "F2");
+      // Go to definition only from the editor: elsewhere F2 belongs to the
+      // explorer (rename), which this capture listener would otherwise swallow.
+      const isGoDef = state.editor.hasTextFocus()
+        && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && (event.key === "F12" || event.key === "F2");
       const isHistoryBack = event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.key === "ArrowLeft";
       const isHistoryForward = event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.key === "ArrowRight";
       const lower = event.key.toLowerCase();

@@ -405,6 +405,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.hlsli-shared-include.label": ".hlsli (общий include)",
   "workspace.template.hlsli-shared-include.description":
     "Заготовка с include guard для общих структур и небольших функций освещения.",
+  "workspace.inline.required": "Введите имя.",
+  "workspace.inline.exists": "В этой папке уже есть {name}.",
+  "workspace.inline.savedAs": "Будет сохранено как {name}: в именах остаются только латинские буквы, цифры и . _ -",
   "workspace.template.shader-urp-unlit.label": ".shader (URP Unlit)",
   "workspace.template.shader-urp-unlit.description": "Начальный неосвещённый шейдер Unity 6 / URP 17 по образцу URP Unlit.shader: текстура, цвет, альфа-отсечение, туман, проходы глубины.",
   "workspace.template.shader-urp-simplelit.label": ".shader (URP Simple Lit, Blinn-Phong)",

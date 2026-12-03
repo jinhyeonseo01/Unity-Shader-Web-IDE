@@ -404,6 +404,9 @@ export const VIEWER_TEXT = {
   "workspace.template.hlsli-shared-include.label": ".hlsli (shared include)",
   "workspace.template.hlsli-shared-include.description":
     "Reusable include-guarded helper skeleton for shared structs and small lighting utilities.",
+  "workspace.inline.required": "Enter a name.",
+  "workspace.inline.exists": "{name} already exists in this folder.",
+  "workspace.inline.savedAs": "Saved as {name}: names keep only Latin letters, digits and . _ -",
   "workspace.template.shader-urp-unlit.label": ".shader (URP Unlit)",
   "workspace.template.shader-urp-unlit.description": "Unity 6 / URP 17 unlit starter shaped like URP Unlit.shader: texture, color, alpha clip, fog and depth passes.",
   "workspace.template.shader-urp-simplelit.label": ".shader (URP Simple Lit, Blinn-Phong)",

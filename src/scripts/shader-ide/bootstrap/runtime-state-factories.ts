@@ -96,6 +96,7 @@ export function createWorkspaceUiState(args: CreateRuntimeStateArgs, rootPath: s
     currentNav: null,
     tabCursorByFileId: new Map(),
     workspaceClipboard: null,
+    workspaceInlineEdit: null,
     workspaceSelectedEntryKeys: new Set([selectedFolderKey]),
     workspaceSelectionAnchorKey: selectedFolderKey,
     workspaceEditModeInitialized: false,

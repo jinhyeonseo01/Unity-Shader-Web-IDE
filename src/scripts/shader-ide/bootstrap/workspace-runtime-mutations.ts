@@ -19,7 +19,6 @@ import { toWorkspaceRelativePath } from "../workspace/share-link";
 import {
   confirmWorkspaceDanger,
   promptWorkspaceFileNameWithTemplate as promptWorkspaceFileNameWithTemplateCore,
-  promptWorkspaceTextInput,
   type PartialWorkspacePromptTexts,
   type WorkspaceDialogApi,
 } from "../workspace/file-prompts";
@@ -31,7 +30,13 @@ import {
 import {
   type VirtualWorkspaceContextTarget,
   type VirtualWorkspaceDragEntry,
+  type WorkspaceInlineEdit,
 } from "../ui/virtual-workspace-panel";
+import {
+  toWorkspaceFileSelectionKey,
+  toWorkspaceFolderSelectionKey,
+  type VirtualWorkspaceEntryKey,
+} from "../state/workspace-selection-state";
 import {
   createWorkspaceClipboard,
   type WorkspaceContextActionId,
@@ -64,13 +69,16 @@ type WorkspaceRuntimeMutationsDeps = {
     },
   ) => Promise<void>;
   resolveWorkspaceClipboardFileSource: () => VirtualWorkspaceFile | null;
+  focusWorkspaceEntry: (key: VirtualWorkspaceEntryKey) => void;
 };
 
 export type WorkspaceRuntimeMutationsController = {
-  createWorkspaceFolderAt: (parentPath: string) => Promise<void>;
+  createWorkspaceFolderAt: (parentPath: string) => void;
   createWorkspaceFileAt: (parentPath: string) => Promise<void>;
   moveWorkspaceEntryByDrag: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => Promise<void>;
   runWorkspaceContextAction: (actionId: WorkspaceContextActionId, target: VirtualWorkspaceContextTarget) => Promise<void>;
+  commitInlineEdit: (name: string, refocus: boolean) => Promise<void>;
+  cancelInlineEdit: (refocus: boolean) => void;
 };
 
 function toSingleFileRemap(
@@ -105,13 +113,6 @@ export function createWorkspaceRuntimeMutationsController(
     };
   }
 
-  function buildFolderNamePromptTexts(): PartialWorkspacePromptTexts {
-    return {
-      ...buildWorkspacePromptTexts(),
-      validationRequired: deps.text(state, "layout.workspaceDialog.validation.required"),
-    };
-  }
-
   async function promptWorkspaceFileWithTemplate(
     defaultTemplateId: WorkspaceFileTemplateId = "shader-urp-unlit",
   ): Promise<{ fileName: string; templateId: WorkspaceFileTemplateId } | null> {
@@ -134,26 +135,89 @@ export function createWorkspaceRuntimeMutationsController(
     };
   }
 
-  async function createWorkspaceFolderAt(parentPath: string): Promise<void> {
-    const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
-    const input = await promptWorkspaceTextInput({
-      title: deps.text(state, "prompt.workspace.folderName"),
-      defaultValue: "new-folder",
-      submitLabel: deps.text(state, "layout.workspaceDialog.action.create"),
-      dialog: deps.dialogApi,
-      texts: buildFolderNamePromptTexts(),
-      validate: (value) => String(value || "").trim() ? null : deps.text(state, "layout.workspaceDialog.validation.required"),
-    });
-    if (input === null) return;
-    const created = createVirtualFolder(state.virtualWorkspace, parent, input);
-    if (!created.ok) {
-      deps.setStatus(state, deps.text(state, "status.workspace.createFolder.failed", { reason: created.reason }));
+  // New folder and rename are typed in the tree (VS Code style): the edit is
+  // state the explorer render draws as an input; Enter or leaving it commits.
+  function startInlineEdit(edit: WorkspaceInlineEdit): void {
+    deps.hideContextMenu();
+    state.workspaceInlineEdit = edit;
+    if (edit.kind === "create-folder") state.virtualWorkspace.collapsedFolderPaths.delete(edit.parentPath);
+    deps.renderFilesList(state.documentState.currentFileId);
+  }
+
+  function selectEntry(key: VirtualWorkspaceEntryKey): void {
+    state.workspaceSelectedEntryKeys = new Set([key]);
+    state.workspaceSelectionAnchorKey = key;
+  }
+
+  function inlineEditEntryKey(edit: WorkspaceInlineEdit): VirtualWorkspaceEntryKey {
+    if (edit.kind === "create-folder") return toWorkspaceFolderSelectionKey(edit.parentPath);
+    return edit.target.kind === "file"
+      ? toWorkspaceFileSelectionKey(edit.target.fileId)
+      : toWorkspaceFolderSelectionKey(edit.target.folderPath);
+  }
+
+  function cancelInlineEdit(refocus: boolean): void {
+    const edit = state.workspaceInlineEdit;
+    if (!edit) return;
+    state.workspaceInlineEdit = null;
+    deps.renderFilesList(state.documentState.currentFileId);
+    if (refocus) deps.focusWorkspaceEntry(inlineEditEntryKey(edit));
+  }
+
+  async function commitInlineEdit(name: string, refocus: boolean): Promise<void> {
+    const edit = state.workspaceInlineEdit;
+    if (!edit) return;
+    state.workspaceInlineEdit = null;
+    const failed = (key: string, reason: string): void => {
+      deps.renderFilesList(state.documentState.currentFileId);
+      deps.setStatus(state, deps.text(state, key, { reason }));
+      if (refocus) deps.focusWorkspaceEntry(inlineEditEntryKey(edit));
+    };
+
+    if (edit.kind === "create-folder") {
+      const created = createVirtualFolder(state.virtualWorkspace, edit.parentPath, name);
+      if (!created.ok) return failed("status.workspace.createFolder.failed", created.reason);
+      const key = toWorkspaceFolderSelectionKey(created.folderPath);
+      selectEntry(key);
+      await deps.finalizeWorkspaceMutation({
+        refreshFilesListOnly: true,
+        statusText: deps.text(state, "status.workspace.createFolder.created", { path: created.folderPath }),
+      });
+      if (refocus) deps.focusWorkspaceEntry(key);
       return;
     }
+
+    const target = edit.target;
+    if (target.kind === "file") {
+      const renamed = renameVirtualFile(state.virtualWorkspace, target.fileId, name);
+      if (!renamed.ok) return failed("status.workspace.rename.failed", renamed.reason);
+      const key = toWorkspaceFileSelectionKey(renamed.file.fileId);
+      selectEntry(key);
+      await deps.finalizeWorkspaceMutation({
+        syncOptions: {
+          preferredOpenFileId: renamed.file.fileId,
+          fileRemaps: toSingleFileRemap(target.fileId, target.filePath, renamed.file),
+        },
+        statusText: deps.text(state, "status.workspace.renamedFile", { path: renamed.file.path }),
+      });
+      if (refocus) deps.focusWorkspaceEntry(key);
+      return;
+    }
+
+    const renamed = renameVirtualFolder(state.virtualWorkspace, target.folderPath, name);
+    if (!renamed.ok) return failed("status.workspace.rename.failed", renamed.reason);
+    const key = toWorkspaceFolderSelectionKey(renamed.folderPath);
+    selectEntry(key);
     await deps.finalizeWorkspaceMutation({
-      refreshFilesListOnly: true,
-      statusText: deps.text(state, "status.workspace.createFolder.created", { path: created.folderPath }),
+      syncOptions: {},
+      statusText: deps.text(state, "status.workspace.renamedFolder", { path: renamed.folderPath }),
     });
+    if (refocus) deps.focusWorkspaceEntry(key);
+  }
+
+  function createWorkspaceFolderAt(parentPath: string): void {
+    const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
+    startInlineEdit({ kind: "create-folder", parentPath: parent, draft: "" });
   }
 
   async function createWorkspaceFileAt(parentPath: string): Promise<void> {
@@ -212,8 +276,7 @@ export function createWorkspaceRuntimeMutationsController(
   ): Promise<void> {
     const targetFolderPath = deps.getTargetFolderPath(target);
     if (actionId === "new-folder") {
-      deps.hideContextMenu();
-      await createWorkspaceFolderAt(targetFolderPath);
+      createWorkspaceFolderAt(targetFolderPath);
       return;
     }
     if (actionId === "new-file") {
@@ -261,51 +324,9 @@ export function createWorkspaceRuntimeMutationsController(
       return;
     }
     if (actionId === "rename") {
-      if (target.kind === "file") {
-        const filename = target.filePath.split("/").pop() || "file.hlsl";
-        const input = await promptWorkspaceTextInput({
-          title: deps.text(state, "prompt.workspace.renameFile"),
-          defaultValue: filename,
-          submitLabel: deps.text(state, "layout.workspaceDialog.action.ok"),
-          dialog: deps.dialogApi,
-          texts: buildWorkspacePromptTexts(),
-          validate: (value) => String(value || "").trim() ? null : deps.text(state, "layout.workspaceDialog.validation.required"),
-        });
-        if (input === null) return;
-        const renamed = renameVirtualFile(state.virtualWorkspace, target.fileId, input);
-        if (!renamed.ok) {
-          deps.setStatus(state, deps.text(state, "status.workspace.rename.failed", { reason: renamed.reason }));
-          return;
-        }
-        await deps.finalizeWorkspaceMutation({
-          syncOptions: {
-            preferredOpenFileId: renamed.file.fileId,
-            fileRemaps: toSingleFileRemap(target.fileId, target.filePath, renamed.file),
-          },
-          statusText: deps.text(state, "status.workspace.renamedFile", { path: renamed.file.path }),
-        });
-        return;
-      }
-      if (target.kind !== "folder") return;
-      const name = target.folderPath.split("/").pop() || "folder";
-      const input = await promptWorkspaceTextInput({
-        title: deps.text(state, "prompt.workspace.renameFolder"),
-        defaultValue: name,
-        submitLabel: deps.text(state, "layout.workspaceDialog.action.ok"),
-        dialog: deps.dialogApi,
-        texts: buildWorkspacePromptTexts(),
-        validate: (value) => String(value || "").trim() ? null : deps.text(state, "layout.workspaceDialog.validation.required"),
-      });
-      if (input === null) return;
-      const renamed = renameVirtualFolder(state.virtualWorkspace, target.folderPath, input);
-      if (!renamed.ok) {
-        deps.setStatus(state, deps.text(state, "status.workspace.rename.failed", { reason: renamed.reason }));
-        return;
-      }
-      await deps.finalizeWorkspaceMutation({
-        syncOptions: {},
-        statusText: deps.text(state, "status.workspace.renamedFolder", { path: renamed.folderPath }),
-      });
+      if (target.kind === "empty") return;
+      const currentName = (target.kind === "file" ? target.filePath : target.folderPath).split("/").pop() || "";
+      startInlineEdit({ kind: "rename", target, draft: currentName });
       return;
     }
     if (actionId === "delete") {
@@ -441,5 +462,7 @@ export function createWorkspaceRuntimeMutationsController(
     createWorkspaceFileAt,
     moveWorkspaceEntryByDrag,
     runWorkspaceContextAction,
+    commitInlineEdit,
+    cancelInlineEdit,
   };
 }

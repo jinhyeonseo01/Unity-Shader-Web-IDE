@@ -1338,6 +1338,16 @@ export function updateVirtualFileSource(state: VirtualWorkspaceState, fileId: st
   file.source = String(source || "");
 }
 
+/** The name an entry is saved under: only the characters the workspace keeps,
+ *  and for a file the default extension when none was typed. The explorer's
+ *  inline input shows it and checks it against the siblings before saving. */
+export function resolveVirtualEntryName(kind: "file" | "folder", rawName: string): string {
+  const normalized = normalizeSegment(rawName);
+  if (kind === "folder" || !normalized) return normalized;
+  const { stem, ext } = splitFilename(normalized);
+  return `${stem}${ext || ".hlsl"}`;
+}
+
 export function getVirtualFileDisplayName(path: string): string {
   const normalized = normalizeFilePath(path);
   const index = normalized.lastIndexOf("/");

@@ -28,6 +28,7 @@ import type { ViewerIndexSymbolEntry } from "../ui/symbol-index-page";
 import type { ViewerHelpCatalog, ViewerHelpDoc } from "../docs/help-doc-types";
 import type { ViewerDocsTocEntry } from "../docs/toc";
 import type { WorkspaceClipboard } from "../workspace/context-menu";
+import type { WorkspaceInlineEdit } from "../ui/virtual-workspace-panel";
 import type {
   AnalysisBridgeHostProgramResolution,
   AnalysisBridgeIncludeChain,
@@ -201,6 +202,7 @@ export type RuntimeState = {
   currentNav: ViewerNavigationEntry | null;
   tabCursorByFileId: Map<string, ViewerTabCursor>;
   workspaceClipboard: WorkspaceClipboard | null;
+  workspaceInlineEdit: WorkspaceInlineEdit | null;
   workspaceSelectedEntryKeys: Set<VirtualWorkspaceEntryKey>;
   workspaceSelectionAnchorKey: VirtualWorkspaceEntryKey | null;
   workspaceEditModeInitialized: boolean;

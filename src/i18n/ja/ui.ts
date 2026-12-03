@@ -173,6 +173,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.hlsli-shared-include.label": ".hlsli（共有 include）",
   "workspace.template.hlsli-shared-include.description":
     "共有 struct や小さなライティングユーティリティ向けの include guard テンプレートです。",
+  "workspace.inline.required": "名前を入力してください。",
+  "workspace.inline.exists": "このフォルダーには {name} がすでにあります。",
+  "workspace.inline.savedAs": "{name} として保存されます（名前に残るのは英字・数字と . _ - だけです）。",
   "workspace.template.shader-urp-unlit.label": ".shader（URP Unlit）",
   "workspace.template.shader-urp-unlit.description": "URP Unlit.shader の構成に沿った Unity 6 / URP 17 のアンリットスターターです（テクスチャ、カラー、アルファクリップ、フォグ、深度 Pass）。",
   "workspace.template.shader-urp-simplelit.label": ".shader（URP Simple Lit・Blinn-Phong）",
