@@ -46,6 +46,9 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
   const previousScrollLeft = containerEl.scrollLeft;
   containerEl.innerHTML = "";
   let draggedFileId: string | null = null;
+  // Properties, not listeners: every render replaces the last one's.
+  containerEl.ondragover = null;
+  containerEl.ondrop = null;
 
   function clearDropClasses(): void {
     const nodes = containerEl.querySelectorAll<HTMLElement>(".shader-ide-tab");
@@ -70,7 +73,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
   }
 
   // Allow dropping on the blank tail area to move a tab to the very end.
-  containerEl.addEventListener("dragover", (event) => {
+  containerEl.ondragover = (event) => {
     if (!draggedFileId) return;
     const target = event.target as HTMLElement | null;
     const tabTarget = target?.closest?.(".shader-ide-tab");
@@ -82,9 +85,9 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     clearDropClasses();
     const allTabs = containerEl.querySelectorAll<HTMLElement>(".shader-ide-tab");
     allTabs[allTabs.length - 1]?.classList.add("is-drop-after");
-  });
+  };
 
-  containerEl.addEventListener("drop", (event) => {
+  containerEl.ondrop = (event) => {
     if (!draggedFileId) return;
     const target = event.target as HTMLElement | null;
     const tabTarget = target?.closest?.(".shader-ide-tab");
@@ -93,7 +96,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     options.onReorderToEnd(draggedFileId);
     clearDropClasses();
     draggedFileId = null;
-  });
+  };
 
   for (const fileId of tabFileIds) {
     const fileEntry = filesById.get(fileId);

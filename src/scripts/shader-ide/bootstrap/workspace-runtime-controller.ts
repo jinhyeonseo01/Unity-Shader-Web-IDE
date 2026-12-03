@@ -52,6 +52,7 @@ import type { RuntimeState } from "./runtime-state";
 import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
 import { getLiveModelForFile } from "./model-registry";
 import { clearActivityNotice, setActivityNotice, type ActivityNotice } from "../viewer/activity";
+import { isExternalFileDrag, isTreeFilesDrag, readTreeFilesDrag } from "../workspace/dropped-files";
 
 type TextFn = (
   state: RuntimeState,
@@ -324,6 +325,11 @@ export function createWorkspaceRuntimeController(
     onRunWorkspaceContextAction: (actionId, target) => mutations.runWorkspaceContextAction(actionId, target),
     onRunViewerContextAction: (actionId, fileId) => transfer.runViewerContextAction(actionId, fileId),
     onDropWorkspaceEntries: (entries, targetFolderPath, mode) => mutations.dropWorkspaceEntries(entries, targetFolderPath, mode),
+    onImportDroppedFiles: (items, targetFolderPath) => transfer.importDroppedFiles(items, targetFolderPath).catch((error) => {
+      console.warn("[shader-ide] dropped files import failed", error);
+      const message = error instanceof Error ? error.message : String(error);
+      deps.setStatus(state, deps.text(state, "status.workspace.import.failed", { message }));
+    }),
     onInlineEditCommit: (name, refocus) => mutations.commitInlineEdit(name, refocus),
     onInlineEditCancel: (refocus) => mutations.cancelInlineEdit(refocus),
     onOpenWorkspaceMenu: (anchorEl) => showWorkspaceSwitcherMenu(anchorEl),
@@ -612,8 +618,58 @@ export function createWorkspaceRuntimeController(
     );
   }
 
+  // Tree files dropped on the editor or the tab strip open, each in a tab, the
+  // last one in front (VS Code).
+  async function openDroppedTreeFiles(fileIds: readonly string[]): Promise<void> {
+    for (const fileId of fileIds) {
+      if (!state.documentState.filesById.has(fileId)) continue;
+      // eslint-disable-next-line no-await-in-loop
+      await deps.openFile(state, fileId);
+    }
+  }
+
+  function registerFileDropTargets(): void {
+    const targets = [state.layout.editorEl, state.layout.tabStripEl];
+    const clear = (): void => {
+      for (const targetEl of targets) targetEl.classList.remove("is-file-drop-target");
+    };
+    for (const targetEl of targets) {
+      // Capture: ahead of Monaco's own drop of the dragged text.
+      targetEl.addEventListener("dragover", (event) => {
+        if (!isTreeFilesDrag(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        targetEl.classList.add("is-file-drop-target");
+      }, true);
+      targetEl.addEventListener("dragleave", (event) => {
+        if (event.relatedTarget instanceof Node && targetEl.contains(event.relatedTarget)) return;
+        targetEl.classList.remove("is-file-drop-target");
+      }, true);
+      targetEl.addEventListener("drop", (event) => {
+        if (!isTreeFilesDrag(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        clear();
+        void openDroppedTreeFiles(readTreeFilesDrag(event));
+      }, true);
+    }
+    document.addEventListener("dragend", clear);
+    // An outside file dropped where nothing takes it must not open in place of
+    // the IDE: the drop is refused instead.
+    window.addEventListener("dragover", (event) => {
+      if (event.defaultPrevented || !isExternalFileDrag(event)) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "none";
+    });
+    window.addEventListener("drop", (event) => {
+      if (isExternalFileDrag(event)) event.preventDefault();
+    });
+  }
+
   function registerUiBindings(): void {
     traceRuntime("workspace", "register-ui-bindings");
+    registerFileDropTargets();
     state.layout.filesCreateFolderEl.addEventListener("click", () => {
       mutations.createWorkspaceFolderAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
     });

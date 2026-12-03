@@ -19,6 +19,7 @@ import {
 import { toWorkspaceRelativePath } from "../workspace/share-link";
 import {
   confirmWorkspaceDanger,
+  promptWorkspaceReplace,
   type PartialWorkspacePromptTexts,
   type WorkspaceDialogApi,
 } from "../workspace/file-prompts";
@@ -231,25 +232,16 @@ export function createWorkspaceRuntimeMutationsController(
     return { kind: "folder", path: destination };
   }
 
-  // VS Code asks once for all of a move's name clashes: replace them, keep both
-  // (the moved entry gets a numbered name), or cancel the move.
-  async function askMoveConflict(
+  function askMoveConflict(
     conflicts: readonly MoveEntry[],
     targetFolderPath: string,
   ): Promise<"replace" | "keep-both" | null> {
-    if (conflicts.length === 0) return "keep-both";
-    const folder = getVirtualFolderDisplayName(targetFolderPath);
-    const answer = await deps.dialogApi.openChoice({
-      title: deps.text(state, "prompt.workspace.moveConflict.title"),
-      description: conflicts.length === 1
-        ? deps.text(state, "prompt.workspace.moveConflict.one", { name: conflicts[0].path.split("/").pop() || "", folder })
-        : deps.text(state, "prompt.workspace.moveConflict.many", { count: conflicts.length, folder }),
-      submitLabel: deps.text(state, "prompt.workspace.moveConflict.replace"),
-      alternateLabel: deps.text(state, "prompt.workspace.moveConflict.keepBoth"),
-      cancelLabel: deps.text(state, "layout.workspaceDialog.action.cancel"),
-      tone: "danger",
+    return promptWorkspaceReplace({
+      dialog: deps.dialogApi,
+      names: conflicts.map((conflict) => conflict.path.split("/").pop() || ""),
+      folderName: getVirtualFolderDisplayName(targetFolderPath),
+      text: (key, params) => deps.text(state, key, params),
     });
-    return answer === "submit" ? "replace" : answer === "alternate" ? "keep-both" : null;
   }
 
   // Deletes the entry a move replaces, if it is still there; returns the removed file ids.

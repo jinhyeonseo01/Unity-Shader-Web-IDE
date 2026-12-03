@@ -8,6 +8,12 @@ import {
   FolderClosed,
   FolderOpen,
 } from "lucide";
+import {
+  captureDroppedItems,
+  isExternalFileDrag,
+  TREE_FILES_DRAG_TYPE,
+  type DroppedItems,
+} from "../workspace/dropped-files";
 import type { VirtualWorkspaceFile } from "../state/virtual-workspace-state";
 import {
   getVirtualFileDisplayName,
@@ -70,6 +76,8 @@ export type RenderVirtualWorkspacePanelOptions = {
   onContextMenu: (target: VirtualWorkspaceContextTarget, point: { x: number; y: number }) => void;
   // Every dragged entry goes into the folder; "copy" when the copy key was held (Ctrl, or Alt on a Mac).
   onDropEntries: (entries: VirtualWorkspaceDragEntry[], targetFolderPath: string, mode: "move" | "copy") => void;
+  // Files and folders dropped from outside the page, to import into the folder.
+  onDropExternal: (items: DroppedItems, targetFolderPath: string) => void;
   inlineEdit: WorkspaceInlineEdit | null;
   inlineEditTexts: WorkspaceInlineEditTexts;
   onInlineEditInput: (draft: string) => void;
@@ -283,12 +291,13 @@ function scrollTreeAtEdge(listEl: HTMLElement, clientY: number): void {
   else if (fromBottom < DRAG_SCROLL_EDGE_PX) scroller.scrollTop += step(fromBottom);
 }
 
-function showDragCountImage(event: DragEvent, count: number, label: string): void {
+function showDragCountImage(event: DragEvent, count: number, label: string, listEl: HTMLElement): void {
   if (!event.dataTransfer) return;
   const ghost = document.createElement("div");
   ghost.className = "shader-ide-tree-drag-image";
   ghost.textContent = label.replace("{count}", String(count));
-  document.body.appendChild(ghost);
+  // Inside the viewer root, where its style applies.
+  (listEl.closest<HTMLElement>(".shader-code-viewer-root--ide") || document.body).appendChild(ghost);
   event.dataTransfer.setDragImage(ghost, -12, -8);
   // The browser copies the image at dragstart.
   window.setTimeout(() => ghost.remove(), 0);
@@ -639,7 +648,10 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     if (event.dataTransfer) {
       event.dataTransfer.effectAllowed = "copyMove";
       event.dataTransfer.setData("text/plain", entries.map(entryPath).join("\n"));
-      if (entries.length > 1) showDragCountImage(event, entries.length, options.dragCountLabel);
+      // The editor and the tab strip open dragged files.
+      const fileIds = entries.flatMap((entry) => (entry.kind === "file" ? [entry.fileId] : []));
+      if (fileIds.length > 0) event.dataTransfer.setData(TREE_FILES_DRAG_TYPE, JSON.stringify(fileIds));
+      if (entries.length > 1) showDragCountImage(event, entries.length, options.dragCountLabel, options.listEl);
     }
   };
 
@@ -838,10 +850,11 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   };
   options.listEl.ondragover = (event) => {
     const drag = activeTreeDrag;
-    if (!drag) return;
+    // Outside files are imported into any folder.
+    if (!drag && !isExternalFileDrag(event)) return;
     const folder = dropFolderOf(event);
-    const mode = isCopyDrop(event) ? "copy" : "move";
-    const allowed = canDropTreeEntries(drag.entries, folder, mode, rootPath);
+    const mode = drag && !isCopyDrop(event) ? "move" : "copy";
+    const allowed = !drag || canDropTreeEntries(drag.entries, folder, mode, rootPath);
     if (allowed) event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = allowed ? mode : "none";
     paintDropRegion(allowed ? folder : null);
@@ -855,7 +868,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
           folder: collapsedFolder,
           handle: window.setTimeout(() => {
             dragExpandTimer = null;
-            if (activeTreeDrag) onToggleFolder(collapsedFolder);
+            onToggleFolder(collapsedFolder);
           }, DRAG_EXPAND_DELAY_MS),
         };
       }
@@ -870,7 +883,15 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   };
   options.listEl.ondrop = (event) => {
     const drag = activeTreeDrag;
-    if (!drag) return;
+    if (!drag) {
+      if (!isExternalFileDrag(event) || !event.dataTransfer) return;
+      event.preventDefault();
+      const folder = dropFolderOf(event);
+      const items = captureDroppedItems(event.dataTransfer);
+      endDrag();
+      options.onDropExternal(items, folder);
+      return;
+    }
     event.preventDefault();
     const folder = dropFolderOf(event);
     const mode = isCopyDrop(event) ? "copy" : "move";

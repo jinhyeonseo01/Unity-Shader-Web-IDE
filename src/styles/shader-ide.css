@@ -2433,6 +2433,24 @@
     white-space: nowrap;
   }
 
+  /* Tree files dragged over the editor or the tab strip open there. */
+  .shader-code-viewer-root--ide .shader-ide-editor.is-file-drop-target {
+    position: relative;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-editor.is-file-drop-target::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(83, 89, 93, 0.5);
+    pointer-events: none;
+  }
+
+  .shader-code-viewer-root--ide [data-ide-tab-strip].is-file-drop-target {
+    background-color: rgba(83, 89, 93, 0.5);
+  }
+
   .shader-code-viewer-root--ide .shader-ide-list.shader-ide-list--workspace-tree {
     display: block;
     padding: 0.16rem 0.18rem 0.24rem;

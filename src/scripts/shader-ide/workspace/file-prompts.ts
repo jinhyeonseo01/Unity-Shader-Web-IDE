@@ -160,6 +160,32 @@ export async function promptWorkspaceTextInput(
   return normalized ? normalized : null;
 }
 
+// VS Code asks once for all of an operation's name clashes (a move, a drop of
+// outside files): replace them, keep both (the new entry gets a numbered name),
+// or cancel. No clash: keep both, without asking.
+export async function promptWorkspaceReplace(
+  options: {
+    dialog: WorkspaceDialogApi;
+    names: readonly string[];
+    folderName: string;
+    text: (key: string, params?: Record<string, string | number>) => string;
+  },
+): Promise<"replace" | "keep-both" | null> {
+  const { names, folderName: folder, text } = options;
+  if (names.length === 0) return "keep-both";
+  const answer = await options.dialog.openChoice({
+    title: text("prompt.workspace.replace.title"),
+    description: names.length === 1
+      ? text("prompt.workspace.replace.one", { name: names[0], folder })
+      : text("prompt.workspace.replace.many", { count: names.length, folder }),
+    submitLabel: text("prompt.workspace.replace.replace"),
+    alternateLabel: text("prompt.workspace.replace.keepBoth"),
+    cancelLabel: text("layout.workspaceDialog.action.cancel"),
+    tone: "danger",
+  });
+  return answer === "submit" ? "replace" : answer === "alternate" ? "keep-both" : null;
+}
+
 // Prompt is intentionally centralized so future UX replacement (modal/select UI)
 // only changes this module and not workspace import flow.
 export async function promptWorkspaceImportExtensions(

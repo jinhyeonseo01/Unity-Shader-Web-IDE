@@ -1,3 +1,4 @@
+import type { DroppedItems } from "../workspace/dropped-files";
 import { getViewerContextActions, type ViewerContextActionId } from "../viewer/context-menu";
 import {
   getWorkspaceContextActions as getWorkspaceContextActionsCore,
@@ -42,6 +43,7 @@ type WorkspaceRuntimeSelectionContextDeps = {
   onRunWorkspaceContextAction: (actionId: WorkspaceContextActionId, target: VirtualWorkspaceContextTarget) => Promise<void>;
   onRunViewerContextAction: (actionId: ViewerContextActionId, fileId: string) => Promise<void>;
   onDropWorkspaceEntries: (entries: VirtualWorkspaceDragEntry[], targetFolderPath: string, mode: "move" | "copy") => Promise<void>;
+  onImportDroppedFiles: (items: DroppedItems, targetFolderPath: string) => Promise<void>;
   onInlineEditCommit: (name: string, refocus: boolean) => Promise<void>;
   onInlineEditCancel: (refocus: boolean) => void;
   onOpenWorkspaceMenu: (anchorEl: HTMLElement) => void;
@@ -268,6 +270,9 @@ export function createWorkspaceRuntimeSelectionContextController(
       },
       onDropEntries: (entries, targetFolderPath, mode) => {
         void deps.onDropWorkspaceEntries(entries, targetFolderPath, mode);
+      },
+      onDropExternal: (items, targetFolderPath) => {
+        void deps.onImportDroppedFiles(items, targetFolderPath);
       },
       dragCountLabel: deps.text(state, "workspace.drag.count"),
       inlineEdit: state.workspaceInlineEdit,

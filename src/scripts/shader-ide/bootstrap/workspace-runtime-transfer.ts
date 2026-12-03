@@ -16,6 +16,7 @@ import {
 } from "../workspace/zip-paths";
 import {
   promptWorkspaceImportExtensions as promptWorkspaceImportExtensionsCore,
+  promptWorkspaceReplace,
   type PartialWorkspacePromptTexts,
   type WorkspaceDialogApi,
 } from "../workspace/file-prompts";
@@ -24,10 +25,13 @@ import {
   collectWorkspaceZipCandidates,
   tryReadWorkspaceZipArchive,
 } from "../workspace/zip-transfer";
+import { collectDroppedFiles, type DroppedFile, type DroppedItems } from "../workspace/dropped-files";
 import {
   createVirtualFolder,
   createVirtualFile,
+  deleteVirtualFile,
   getVirtualFileByPath,
+  getVirtualFolderDisplayName,
   getVirtualFilePathFromId,
   getVirtualFileParentPath,
   isVirtualFileId,
@@ -36,7 +40,11 @@ import {
   type VirtualWorkspaceFileRemap,
   updateVirtualFileSource,
 } from "../state/virtual-workspace-state";
-import { toWorkspaceFolderSelectionKey } from "../state/workspace-selection-state";
+import {
+  toWorkspaceFileSelectionKey,
+  toWorkspaceFolderSelectionKey,
+  type VirtualWorkspaceEntryKey,
+} from "../state/workspace-selection-state";
 import { WORKSPACE_IMPORT_EXTENSIONS } from "./constants";
 import type { RuntimeState } from "./runtime-state";
 import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
@@ -76,6 +84,7 @@ export type WorkspaceRuntimeTransferController = {
   runViewerContextAction: (actionId: ViewerContextActionId, fileId: string) => Promise<void>;
   exportWorkspaceZip: () => void;
   importWorkspaceZip: (file: File) => Promise<void>;
+  importDroppedFiles: (items: DroppedItems, targetFolderPath: string) => Promise<void>;
   buildWorkspaceShareSnapshot: () => WorkspaceShareSnapshot;
   resolveSharedWorkspaceFileId: (pathOrId: string) => string | null;
   applyWorkspaceSharePayload: (
@@ -323,6 +332,93 @@ export function createWorkspaceRuntimeTransferController(
     });
   }
 
+  // Outside files and folders dropped on the tree land in the drop folder, their
+  // folder structure kept. Only the workspace's file types come in (a dropped
+  // folder of other files is left out); a ZIP goes through the ZIP import.
+  async function importDroppedFiles(items: DroppedItems, targetFolderPath: string): Promise<void> {
+    const { files, folders } = await collectDroppedFiles(items);
+    const isZip = (dropped: DroppedFile): boolean =>
+      !dropped.relativePath.includes("/") && getPathExtension(dropped.relativePath) === "zip";
+    const zips = files.filter(isZip);
+    const others = files.filter((dropped) => !isZip(dropped));
+    const readable = others.filter((dropped) => WORKSPACE_IMPORT_EXTENSIONS.has(getPathExtension(dropped.relativePath)));
+    // A folder comes along when it holds something readable or was empty.
+    const keptFolders = folders.filter((folder) => {
+      const inside = (dropped: DroppedFile): boolean => dropped.relativePath.startsWith(`${folder}/`);
+      return readable.some(inside) || !others.some(inside);
+    });
+    if (readable.length > 0 || keptFolders.length > 0) {
+      const imported = await importDroppedIntoFolder(readable, keptFolders, targetFolderPath, others.length - readable.length);
+      if (!imported) return;
+    } else if (zips.length === 0) {
+      deps.setStatus(state, deps.text(state, "status.workspace.drop.unsupported", { count: files.length }));
+      return;
+    }
+    for (const zip of zips) {
+      // eslint-disable-next-line no-await-in-loop
+      await importWorkspaceZip(zip.file);
+    }
+  }
+
+  // False when the name-clash question was cancelled.
+  async function importDroppedIntoFolder(
+    readable: readonly DroppedFile[],
+    folders: readonly string[],
+    targetFolderPath: string,
+    skipped: number,
+  ): Promise<boolean> {
+    const destinationOf = (relativePath: string): string => `${targetFolderPath}/${relativePath}`;
+    const clashes = readable.filter((dropped) => getVirtualFileByPath(state.virtualWorkspace, destinationOf(dropped.relativePath)));
+    const resolution = await promptWorkspaceReplace({
+      dialog: deps.dialogApi,
+      names: clashes.map((dropped) => dropped.relativePath.split("/").pop() || ""),
+      folderName: getVirtualFolderDisplayName(targetFolderPath),
+      text: (key, params) => deps.text(state, key, params),
+    });
+    if (!resolution) return false;
+
+    // The dropped top-level entries end up selected.
+    const topKeys = new Set<VirtualWorkspaceEntryKey>();
+    const topFolderKey = (relativePath: string): VirtualWorkspaceEntryKey =>
+      toWorkspaceFolderSelectionKey(destinationOf(relativePath.split("/")[0]));
+    for (const folder of folders) {
+      if (ensureVirtualFolderPath(destinationOf(folder))) topKeys.add(topFolderKey(folder));
+    }
+    const removedFileIds: string[] = [];
+    const createdIds: string[] = [];
+    for (const dropped of readable) {
+      const destination = destinationOf(dropped.relativePath);
+      const folderPath = getVirtualFileParentPath(destination);
+      if (!ensureVirtualFolderPath(folderPath)) continue;
+      const existing = resolution === "replace" ? getVirtualFileByPath(state.virtualWorkspace, destination) : null;
+      if (existing && deleteVirtualFile(state.virtualWorkspace, existing.fileId).ok) removedFileIds.push(existing.fileId);
+      // eslint-disable-next-line no-await-in-loop
+      const source = await dropped.file.text();
+      const created = createVirtualFile(state.virtualWorkspace, folderPath, destination.split("/").pop() || "", source);
+      if (!created.ok) continue;
+      createdIds.push(created.file.fileId);
+      topKeys.add(dropped.relativePath.includes("/")
+        ? topFolderKey(dropped.relativePath)
+        : toWorkspaceFileSelectionKey(created.file.fileId));
+    }
+
+    if (topKeys.size > 0) {
+      state.workspaceSelectedEntryKeys = topKeys;
+      state.workspaceSelectionAnchorKey = [...topKeys][topKeys.size - 1];
+    }
+    state.virtualWorkspace.collapsedFolderPaths.delete(targetFolderPath);
+    const params = { count: createdIds.length, path: targetFolderPath, skipped };
+    await deps.finalizeWorkspaceMutation({
+      syncOptions: {
+        // One dropped file opens; more stay in the tree, selected.
+        preferredOpenFileId: createdIds.length === 1 ? createdIds[0] : null,
+        removedFileIds,
+      },
+      statusText: deps.text(state, skipped > 0 ? "status.workspace.drop.importedSkipped" : "status.workspace.drop.imported", params),
+    });
+    return true;
+  }
+
   function buildWorkspaceShareSnapshot(): WorkspaceShareSnapshot {
     commitPendingWorkspaceEdits(state);
     traceRuntime("workspace", "build-share-snapshot", {
@@ -396,6 +492,7 @@ export function createWorkspaceRuntimeTransferController(
     runViewerContextAction,
     exportWorkspaceZip,
     importWorkspaceZip,
+    importDroppedFiles,
     buildWorkspaceShareSnapshot,
     resolveSharedWorkspaceFileId,
     applyWorkspaceSharePayload,
