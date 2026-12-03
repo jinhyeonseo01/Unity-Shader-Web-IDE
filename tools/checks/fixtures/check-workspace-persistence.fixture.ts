@@ -14,6 +14,7 @@ import {
   persistVirtualWorkspaceState,
   switchVirtualWorkspace,
   syncVirtualWorkspaceFromStore,
+  setVirtualWorkspaceLastOpenFileId,
   updateVirtualFileSource,
   type VirtualWorkspaceState,
 } from "../../../src/scripts/shader-ide/state/virtual-workspace-state";
@@ -271,6 +272,27 @@ async function checkTabsNeverOverwriteEachOther(): Promise<void> {
     const copy = stored.workspaces.find((entry) => entry.name === "A (2)");
     assert(copy && sourceIn(stored, copy.id, "Assets/Common.hlsl") === "float fromB;", "B's text saved in the copy");
     assert(sourceIn(stored, "w-a", "Assets/Common.hlsl") === "float fromA;", "A's text kept in the original");
+  }
+
+  // Tabs with different views (here the last open file) do not keep saving each other's revision:
+  // after a sync, a difference in the view alone is not saved.
+  {
+    const { spy, a, b } = await openTwoTabs();
+    let toldA = 0;
+    onVirtualWorkspaceStoreChanged(a, () => { toldA += 1; });
+    setVirtualWorkspaceLastOpenFileId(b, getVirtualFileByPath(b, "Assets/Common.hlsl")!.fileId);
+    updateVirtualFileSource(a, getVirtualFileByPath(a, "Assets/Main.hlsl")!.fileId, "float mainFromA;");
+    await save(a);
+    const commitsBefore = spy.changes.length;
+    await syncVirtualWorkspaceFromStore(b);
+    await save(b);
+    assert(spy.changes.length === commitsBefore, `a sync alone saves nothing, got ${spy.changes.length - commitsBefore} saves`);
+    assert(toldA === 0, "the first tab is not told again");
+    assert(b.lastOpenFileId === "virtual:Assets/Common.hlsl", `the second tab keeps its view, got ${b.lastOpenFileId}`);
+    assert(getVirtualFileByPath(b, "Assets/Main.hlsl")?.source === "float mainFromA;", "the second tab has the first tab's edit");
+    setVirtualWorkspaceLastOpenFileId(b, getVirtualFileByPath(b, "Assets/Main.hlsl")!.fileId);
+    await save(b);
+    assert(spy.changes.length === commitsBefore + 1, "a view change made afterwards is saved");
   }
 
   // Deleted here, edited there: the other tab's work stays.

@@ -911,7 +911,10 @@ function mergeStoreContents(
 
   persistence.saved = savedFromStoreContents(loaded);
   persistence.savedActiveWorkspaceId = loaded.activeWorkspaceId;
-  if (!activeTouched) return result;
+  if (!activeTouched) {
+    treatViewAsSaved(state, persistence);
+    return result;
+  }
 
   let next = state.workspaceSnapshotsById.get(nextActiveId);
   if (!next) {
@@ -930,7 +933,24 @@ function mergeStoreContents(
       if (filesAfter.get(path) !== activeFilesBefore.get(path)) result.changedFileIds.push(toVirtualFileId(path));
     }
   }
+  treatViewAsSaved(state, persistence);
   return result;
+}
+
+// After a sync, a workspace that differs from the store only in this tab's
+// view (selected and collapsed folders, last open file) and which workspace is
+// open counts as saved. The view is still written with the next real change.
+// Saving it right away made two tabs with different views save in turn, each
+// save telling the other tab, without end (found 2026-12-03).
+function treatViewAsSaved(state: VirtualWorkspaceState, persistence: WorkspacePersistence): void {
+  for (const [workspaceId, saved] of persistence.saved) {
+    const snapshot = workspaceId === state.activeWorkspaceId
+      ? serializeActiveWorkspaceSnapshot(state)
+      : state.workspaceSnapshotsById.get(workspaceId);
+    if (!snapshot || contentDiffersFromSaved(snapshot, saved)) continue;
+    saved.metaKey = storedWorkspaceMetaKey(toStoredWorkspaceMeta(snapshot, saved.meta.revision));
+  }
+  persistence.savedActiveWorkspaceId = state.activeWorkspaceId;
 }
 
 /** Entries the last load could not read and copied to a backup instead. */
