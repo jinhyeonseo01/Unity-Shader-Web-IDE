@@ -89,16 +89,11 @@ export function createWorkspaceRuntimeTransferController(
 ): WorkspaceRuntimeTransferController {
   function buildWorkspacePromptTexts(): PartialWorkspacePromptTexts {
     return {
-      fileNamePrompt: deps.text(state, "prompt.workspace.fileName"),
       importExtensionTitle: deps.text(state, "layout.workspaceDialog.importExtensions.title"),
       importExtensionPrompt: (summary: string, total: number) =>
         deps.text(state, "prompt.workspace.importExtensions", { summary, entries: total }),
-      actionCreate: deps.text(state, "layout.workspaceDialog.action.create"),
-      actionChoose: deps.text(state, "layout.workspaceDialog.action.choose"),
       actionImport: deps.text(state, "layout.workspaceDialog.action.import"),
       actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel"),
-      actionOk: deps.text(state, "layout.workspaceDialog.action.ok"),
-      validationRequired: deps.text(state, "layout.workspaceDialog.validation.required"),
       importSelectionRequired: deps.text(state, "layout.workspaceDialog.validation.importSelectionRequired"),
     };
   }

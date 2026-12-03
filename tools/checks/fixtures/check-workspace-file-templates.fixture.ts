@@ -286,7 +286,17 @@ async function main() {
   const textTemplate = buildWorkspaceFileTemplate("Notes.txt");
   assert(textTemplate === "", "txt template should start empty");
 
-  process.stdout.write("[check-workspace-file-templates] ok scenarios=12\n");
+  // A template chosen from "New from Template" applies only while the typed name keeps its extension.
+  assert(
+    buildWorkspaceFileTemplate("Renamed.hlsl", "shader-urp-simplelit") === buildWorkspaceFileTemplate("Renamed.hlsl"),
+    "a .shader template given an .hlsl name falls back to the .hlsl default",
+  );
+  assert(
+    buildWorkspaceFileTemplate("Notes.txt", "shader-urp-unlit") === "",
+    "a .shader template given a .txt name falls back to the empty .txt",
+  );
+
+  process.stdout.write("[check-workspace-file-templates] ok scenarios=13\n");
 }
 
 void main();

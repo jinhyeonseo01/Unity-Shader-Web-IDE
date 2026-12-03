@@ -21,6 +21,7 @@ import {
   type VirtualWorkspaceEntryKey,
 } from "../state/workspace-selection-state";
 import { createLucideIcon } from "../../shared/ui/lucide-icon";
+import type { WorkspaceFileTemplateId } from "../workspace/file-templates";
 
 export type VirtualWorkspaceContextTarget =
   | { kind: "empty"; folderPath: string }
@@ -35,6 +36,8 @@ export type VirtualWorkspaceDragEntry =
  *  survives re-renders so a refresh while typing keeps the text. */
 export type WorkspaceInlineEdit =
   | { kind: "create-folder"; parentPath: string; draft: string }
+  // initialName: the template's file name, preselected without its extension; "" for a plain file.
+  | { kind: "create-file"; parentPath: string; draft: string; initialName: string; templateId: WorkspaceFileTemplateId | null }
   | { kind: "rename"; target: Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>; draft: string };
 
 export type WorkspaceInlineEditTexts = {
@@ -42,6 +45,8 @@ export type WorkspaceInlineEditTexts = {
   required: string;
   exists: (name: string) => string;
   savedAs: (name: string) => string;
+  // Only an extension was added (none given, or not one the workspace keeps).
+  savedAsExtension: (name: string) => string;
 };
 
 export type RenderVirtualWorkspacePanelOptions = {
@@ -192,6 +197,8 @@ type InlineEditorArgs = {
   entryKind: "file" | "folder";
   iconKind: TreeGlyphKind;
   draft: string;
+  // The text the input starts with; until the first keystroke it is selected without its extension.
+  initialDraft: string;
   // The entry's current name when renaming; null when creating.
   currentName: string | null;
   siblingNames: ReadonlySet<string>;
@@ -227,14 +234,17 @@ function createInlineEditor(args: InlineEditorArgs): { element: HTMLElement; foc
 
   let active = true;
   // Messages wait for the first keystroke, so an empty new-name box is not an error yet.
-  let touched = args.draft !== (args.currentName ?? "");
+  let touched = args.draft !== args.initialDraft;
 
   const validate = (raw: string): InlineValidation => {
     if (!raw.trim()) return { ok: false, message: args.texts.required, tone: "error" };
     const finalName = resolveVirtualEntryName(args.entryKind, raw);
     if (args.currentName !== null && finalName === args.currentName) return { ok: true, unchanged: true };
     if (args.siblingNames.has(finalName)) return { ok: false, message: args.texts.exists(finalName), tone: "error" };
-    if (finalName !== raw.trim()) return { ok: true, message: args.texts.savedAs(finalName), tone: "info" };
+    if (finalName !== raw.trim()) {
+      const message = finalName.startsWith(raw.trim()) ? args.texts.savedAsExtension(finalName) : args.texts.savedAs(finalName);
+      return { ok: true, message, tone: "info" };
+    }
     return { ok: true };
   };
 
@@ -297,7 +307,7 @@ function createInlineEditor(args: InlineEditorArgs): { element: HTMLElement; foc
     focus: () => {
       input.focus({ preventScroll: true });
       input.scrollIntoView({ block: "nearest" });
-      if (!touched && args.currentName !== null) {
+      if (!touched && args.initialDraft) {
         // Like VS Code: select the name without its extension.
         const dot = args.entryKind === "file" ? input.value.lastIndexOf(".") : -1;
         input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
@@ -396,7 +406,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   const inlineEdit = options.inlineEdit;
   let focusInlineEditor: (() => void) | null = null;
   const mountInlineEditor = (
-    args: Pick<InlineEditorArgs, "entryKind" | "iconKind" | "currentName" | "siblingNames">,
+    args: Pick<InlineEditorArgs, "entryKind" | "iconKind" | "initialDraft" | "currentName" | "siblingNames">,
   ): HTMLElement => {
     const editor = createInlineEditor({
       ...args,
@@ -416,17 +426,24 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     if (editing.kind === "file") return target.kind === "file" && target.fileId === editing.fileId;
     return target.kind === "folder" && target.folderPath === editing.folderPath;
   };
-  const insertCreateFolderRow = (parentFolderPath: string, depth: number, beforeEl: Element | null): void => {
+  const creatingIn = inlineEdit?.kind === "create-folder" || inlineEdit?.kind === "create-file"
+    ? inlineEdit.parentPath
+    : null;
+  // The new entry's input goes right under its folder's row, above the folder's children.
+  const insertCreateRow = (parentFolderPath: string, depth: number, beforeEl: Element | null): void => {
+    const isFile = inlineEdit?.kind === "create-file";
     const wrap = document.createElement("div");
-    wrap.className = "shader-ide-tree-row shader-ide-tree-row--folder is-editing";
+    wrap.className = `shader-ide-tree-row shader-ide-tree-row--${isFile ? "file" : "folder"} is-editing`;
     wrap.style.setProperty("--ide-tree-depth", String(depth));
     const spacer = document.createElement("span");
     spacer.className = "shader-ide-tree-twisty shader-ide-tree-twisty--spacer";
     spacer.textContent = " ";
     wrap.appendChild(spacer);
+    const initialDraft = inlineEdit?.kind === "create-file" ? inlineEdit.initialName : "";
     wrap.appendChild(mountInlineEditor({
-      entryKind: "folder",
-      iconKind: "folder-closed",
+      entryKind: isFile ? "file" : "folder",
+      iconKind: isFile ? fileGlyphKind(initialDraft) : "folder-closed",
+      initialDraft,
       currentName: null,
       siblingNames: siblingNamesOf(parentFolderPath),
     }));
@@ -596,6 +613,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         wrap.appendChild(mountInlineEditor({
           entryKind: "folder",
           iconKind: folderIconKind,
+          initialDraft: folderLabel,
           currentName: folderLabel,
           siblingNames: siblingNamesOf(parentPath(row.path) || rootPath),
         }));
@@ -637,8 +655,8 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       bindDropTarget(wrap, row.path);
       wrap.appendChild(button);
       options.listEl.appendChild(wrap);
-      if (inlineEdit?.kind === "create-folder" && inlineEdit.parentPath === row.path) {
-        insertCreateFolderRow(row.path, row.depth + 1, null);
+      if (creatingIn === row.path) {
+        insertCreateRow(row.path, row.depth + 1, null);
       }
       continue;
     }
@@ -677,6 +695,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       wrap.appendChild(mountInlineEditor({
         entryKind: "file",
         iconKind: fileGlyphKind(row.file.path),
+        initialDraft: getVirtualFileDisplayName(row.file.path),
         currentName: getVirtualFileDisplayName(row.file.path),
         siblingNames: siblingNamesOf(parentPath(row.file.path) || rootPath),
       }));
@@ -756,9 +775,9 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     options.onDropEntry(entry, fallbackFolder);
   };
 
-  // The search filtered out the new folder's parent: type the name at the top.
-  if (inlineEdit?.kind === "create-folder" && !focusInlineEditor) {
-    insertCreateFolderRow(inlineEdit.parentPath, folderDepth(inlineEdit.parentPath) + 1, options.listEl.firstElementChild);
+  // The search filtered out the new entry's folder: type the name at the top.
+  if (creatingIn !== null && !focusInlineEditor) {
+    insertCreateRow(creatingIn, folderDepth(creatingIn) + 1, options.listEl.firstElementChild);
   }
 
   options.emptyEl.hidden = rows.length > 0;

@@ -12,6 +12,8 @@ export type ContextMenuAction<TActionId extends string = string> = {
   shortcut?: string;
   // Drawn in the left column; a menu with any icon keeps that column for every row.
   icon?: IconNode;
+  // Tooltip, e.g. what a template contains.
+  title?: string;
   // Opens a nested menu (▸); the item itself never reaches onAction.
   submenu?: ReadonlyArray<ContextMenuAction<TActionId>>;
 };
@@ -157,6 +159,7 @@ function createItem(action: ContextMenuAction, hasIcons: boolean, session: MenuS
   item.tabIndex = -1;
   item.disabled = !action.enabled;
   item.dataset.actionId = action.id;
+  if (action.title) item.title = action.title;
 
   if (hasIcons) {
     const iconSlot = document.createElement("span");

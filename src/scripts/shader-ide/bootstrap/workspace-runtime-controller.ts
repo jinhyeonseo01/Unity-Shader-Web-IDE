@@ -143,7 +143,7 @@ export type WorkspaceRuntimeController = {
   syncVirtualWorkspaceRuntime: (options?: WorkspaceRuntimeSyncOptions) => Promise<void>;
   resetWorkspaceData: () => Promise<void>;
   createWorkspaceFolderAt: (parentPath: string) => void;
-  createWorkspaceFileAt: (parentPath: string) => Promise<void>;
+  createWorkspaceFileAt: (parentPath: string) => void;
   importWorkspaceZip: (file: File) => Promise<void>;
   exportWorkspaceZip: () => void;
   showViewerFileContextMenu: (fileId: string, point: { x: number; y: number }) => void;
@@ -644,7 +644,7 @@ export function createWorkspaceRuntimeController(
     });
 
     state.layout.filesCreateFileEl.addEventListener("click", () => {
-      void mutations.createWorkspaceFileAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
+      mutations.createWorkspaceFileAt(state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath);
     });
 
     state.layout.filesCollapseAllEl.addEventListener("click", () => {

@@ -18,7 +18,6 @@ import {
 import { toWorkspaceRelativePath } from "../workspace/share-link";
 import {
   confirmWorkspaceDanger,
-  promptWorkspaceFileNameWithTemplate as promptWorkspaceFileNameWithTemplateCore,
   type PartialWorkspacePromptTexts,
   type WorkspaceDialogApi,
 } from "../workspace/file-prompts";
@@ -27,6 +26,7 @@ import {
   listWorkspaceFileTemplates,
   type WorkspaceFileTemplateId,
 } from "../workspace/file-templates";
+import { resolveVirtualEntryName } from "../state/virtual-workspace-state";
 import {
   type VirtualWorkspaceContextTarget,
   type VirtualWorkspaceDragEntry,
@@ -39,6 +39,7 @@ import {
 } from "../state/workspace-selection-state";
 import {
   createWorkspaceClipboard,
+  templateIdOfAction,
   type WorkspaceContextActionId,
 } from "../workspace/context-menu";
 import type { RuntimeState } from "./runtime-state";
@@ -74,7 +75,7 @@ type WorkspaceRuntimeMutationsDeps = {
 
 export type WorkspaceRuntimeMutationsController = {
   createWorkspaceFolderAt: (parentPath: string) => void;
-  createWorkspaceFileAt: (parentPath: string) => Promise<void>;
+  createWorkspaceFileAt: (parentPath: string, templateId?: WorkspaceFileTemplateId) => void;
   moveWorkspaceEntryByDrag: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => Promise<void>;
   runWorkspaceContextAction: (actionId: WorkspaceContextActionId, target: VirtualWorkspaceContextTarget) => Promise<void>;
   commitInlineEdit: (name: string, refocus: boolean) => Promise<void>;
@@ -95,43 +96,12 @@ export function createWorkspaceRuntimeMutationsController(
 ): WorkspaceRuntimeMutationsController {
   function buildWorkspacePromptTexts(): PartialWorkspacePromptTexts {
     return {
-      fileNamePrompt: deps.text(state, "prompt.workspace.fileName"),
-      fileTemplateSelectTitle: deps.text(state, "layout.workspaceDialog.fileTemplate.title"),
-      fileTemplateSelectDescription: deps.text(state, "layout.workspaceDialog.fileTemplate.description"),
       importExtensionTitle: deps.text(state, "layout.workspaceDialog.importExtensions.title"),
       importExtensionPrompt: (summary: string, total: number) =>
         deps.text(state, "prompt.workspace.importExtensions", { summary, entries: total }),
-      invalidFileTemplateSelection: (max: number) =>
-        deps.text(state, "prompt.workspace.fileTemplate.invalid", { max }),
-      actionCreate: deps.text(state, "layout.workspaceDialog.action.create"),
-      actionChoose: deps.text(state, "layout.workspaceDialog.action.choose"),
       actionImport: deps.text(state, "layout.workspaceDialog.action.import"),
       actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel"),
-      actionOk: deps.text(state, "layout.workspaceDialog.action.ok"),
-      validationRequired: deps.text(state, "layout.workspaceDialog.validation.required"),
       importSelectionRequired: deps.text(state, "layout.workspaceDialog.validation.importSelectionRequired"),
-    };
-  }
-
-  async function promptWorkspaceFileWithTemplate(
-    defaultTemplateId: WorkspaceFileTemplateId = "shader-urp-unlit",
-  ): Promise<{ fileName: string; templateId: WorkspaceFileTemplateId } | null> {
-    const selection = await promptWorkspaceFileNameWithTemplateCore({
-      defaultTemplateId,
-      templates: listWorkspaceFileTemplates().map((template) => ({
-        templateId: template.id,
-        extension: template.extension,
-        defaultFilename: template.defaultFileName,
-        label: deps.text(state, `workspace.template.${template.id}.label`),
-        description: deps.text(state, `workspace.template.${template.id}.description`),
-      })),
-      dialog: deps.dialogApi,
-      texts: buildWorkspacePromptTexts(),
-    });
-    if (!selection) return null;
-    return {
-      fileName: selection.fileName,
-      templateId: selection.templateId as WorkspaceFileTemplateId,
     };
   }
 
@@ -140,7 +110,7 @@ export function createWorkspaceRuntimeMutationsController(
   function startInlineEdit(edit: WorkspaceInlineEdit): void {
     deps.hideContextMenu();
     state.workspaceInlineEdit = edit;
-    if (edit.kind === "create-folder") state.virtualWorkspace.collapsedFolderPaths.delete(edit.parentPath);
+    if (edit.kind !== "rename") state.virtualWorkspace.collapsedFolderPaths.delete(edit.parentPath);
     deps.renderFilesList(state.documentState.currentFileId);
   }
 
@@ -150,7 +120,7 @@ export function createWorkspaceRuntimeMutationsController(
   }
 
   function inlineEditEntryKey(edit: WorkspaceInlineEdit): VirtualWorkspaceEntryKey {
-    if (edit.kind === "create-folder") return toWorkspaceFolderSelectionKey(edit.parentPath);
+    if (edit.kind !== "rename") return toWorkspaceFolderSelectionKey(edit.parentPath);
     return edit.target.kind === "file"
       ? toWorkspaceFileSelectionKey(edit.target.fileId)
       : toWorkspaceFolderSelectionKey(edit.target.folderPath);
@@ -182,6 +152,21 @@ export function createWorkspaceRuntimeMutationsController(
       await deps.finalizeWorkspaceMutation({
         refreshFilesListOnly: true,
         statusText: deps.text(state, "status.workspace.createFolder.created", { path: created.folderPath }),
+      });
+      if (refocus) deps.focusWorkspaceEntry(key);
+      return;
+    }
+
+    if (edit.kind === "create-file") {
+      const fileName = resolveVirtualEntryName("file", name);
+      const source = buildWorkspaceFileTemplate(fileName, edit.templateId ?? undefined);
+      const created = createVirtualFile(state.virtualWorkspace, edit.parentPath, fileName, source);
+      if (!created.ok) return failed("status.workspace.createFile.failed", created.reason);
+      const key = toWorkspaceFileSelectionKey(created.file.fileId);
+      selectEntry(key);
+      await deps.finalizeWorkspaceMutation({
+        syncOptions: { preferredOpenFileId: created.file.fileId },
+        statusText: deps.text(state, "status.workspace.createFile.created", { path: created.file.path }),
       });
       if (refocus) deps.focusWorkspaceEntry(key);
       return;
@@ -220,20 +205,13 @@ export function createWorkspaceRuntimeMutationsController(
     startInlineEdit({ kind: "create-folder", parentPath: parent, draft: "" });
   }
 
-  async function createWorkspaceFileAt(parentPath: string): Promise<void> {
+  // "New File..." starts empty; a template from "New from Template ▸" starts
+  // with its file name, the part before the extension selected.
+  function createWorkspaceFileAt(parentPath: string, templateId?: WorkspaceFileTemplateId): void {
     const parent = parentPath || state.virtualWorkspace.selectedFolderPath || state.virtualWorkspace.rootPath;
-    const input = await promptWorkspaceFileWithTemplate();
-    if (input === null) return;
-    const initialSource = buildWorkspaceFileTemplate(input.fileName, input.templateId);
-    const created = createVirtualFile(state.virtualWorkspace, parent, input.fileName, initialSource);
-    if (!created.ok) {
-      deps.setStatus(state, deps.text(state, "status.workspace.createFile.failed", { reason: created.reason }));
-      return;
-    }
-    await deps.finalizeWorkspaceMutation({
-      syncOptions: { preferredOpenFileId: created.file.fileId },
-      statusText: deps.text(state, "status.workspace.createFile.created", { path: created.file.path }),
-    });
+    const template = templateId ? listWorkspaceFileTemplates().find((item) => item.id === templateId) : undefined;
+    const initialName = template?.defaultFileName ?? "";
+    startInlineEdit({ kind: "create-file", parentPath: parent, draft: initialName, initialName, templateId: template?.id ?? null });
   }
 
   async function moveWorkspaceEntryByDrag(
@@ -279,9 +257,9 @@ export function createWorkspaceRuntimeMutationsController(
       createWorkspaceFolderAt(targetFolderPath);
       return;
     }
-    if (actionId === "new-file") {
-      deps.hideContextMenu();
-      await createWorkspaceFileAt(targetFolderPath);
+    const templateId = templateIdOfAction(actionId);
+    if (actionId === "new-file" || templateId) {
+      createWorkspaceFileAt(targetFolderPath, templateId ?? undefined);
       return;
     }
     if (actionId === "copy-relative-path") {

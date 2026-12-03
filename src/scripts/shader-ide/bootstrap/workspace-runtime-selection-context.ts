@@ -203,12 +203,13 @@ export function createWorkspaceRuntimeSelectionContextController(
     const edit = state.workspaceInlineEdit;
     const labelKey = edit?.kind === "rename"
       ? (edit.target.kind === "file" ? "prompt.workspace.renameFile" : "prompt.workspace.renameFolder")
-      : "prompt.workspace.folderName";
+      : edit?.kind === "create-file" ? "prompt.workspace.fileName" : "prompt.workspace.folderName";
     return {
       inputLabel: deps.text(state, labelKey),
       required: deps.text(state, "workspace.inline.required"),
       exists: (name) => deps.text(state, "workspace.inline.exists", { name }),
       savedAs: (name) => deps.text(state, "workspace.inline.savedAs", { name }),
+      savedAsExtension: (name) => deps.text(state, "workspace.inline.savedAsExtension", { name }),
     };
   }
 

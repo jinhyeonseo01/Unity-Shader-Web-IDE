@@ -261,14 +261,9 @@ export const VIEWER_TEXT = {
   "layout.workspaceDialog.close.aria": "Close workspace dialog",
   "layout.workspaceDialog.action.create": "Create",
   "layout.workspaceDialog.action.rename": "Rename",
-  "layout.workspaceDialog.action.choose": "Choose",
   "layout.workspaceDialog.action.import": "Import",
   "layout.workspaceDialog.action.cancel": "Cancel",
   "layout.workspaceDialog.action.ok": "OK",
-  "layout.workspaceDialog.fileTemplate.title": "Choose file template",
-  "layout.workspaceDialog.fileTemplate.description": "Select the starter template for the new workspace file.",
-  "layout.workspaceDialog.extension.title": "Choose file extension",
-  "layout.workspaceDialog.extension.description": "Select the extension to append to the new workspace file.",
   "layout.workspaceDialog.importExtensions.title": "Choose extensions to import",
   "layout.workspaceDialog.validation.required": "Enter a value to continue.",
   "layout.workspaceDialog.validation.importSelectionRequired": "Select at least one extension to import.",
@@ -379,6 +374,7 @@ export const VIEWER_TEXT = {
 
   "context.workspace.open-file": "Open",
   "context.workspace.new-file": "New File...",
+  "context.workspace.new-from-template": "New from Template",
   "context.workspace.new-folder": "New Folder...",
   "context.workspace.duplicate": "Duplicate",
   "context.workspace.copy-relative-path": "Copy Relative Path",
@@ -407,6 +403,7 @@ export const VIEWER_TEXT = {
   "workspace.inline.required": "Enter a name.",
   "workspace.inline.exists": "{name} already exists in this folder.",
   "workspace.inline.savedAs": "Saved as {name}: names keep only Latin letters, digits and . _ -",
+  "workspace.inline.savedAsExtension": "Saved as {name}: a file name needs one of .shader .hlsl .hlsli .cginc .compute .urtshader .txt, otherwise .hlsl is added.",
   "workspace.template.shader-urp-unlit.label": ".shader (URP Unlit)",
   "workspace.template.shader-urp-unlit.description": "Unity 6 / URP 17 unlit starter shaped like URP Unlit.shader: texture, color, alpha clip, fog and depth passes.",
   "workspace.template.shader-urp-simplelit.label": ".shader (URP Simple Lit, Blinn-Phong)",
@@ -431,14 +428,9 @@ export const VIEWER_TEXT = {
   "workspace.template.txt-empty.label": ".txt (empty)",
   "workspace.template.txt-empty.description": "Empty text file with no starter source.",
 
-  "prompt.workspace.fileName": "File name (without extension)",
-  "prompt.workspace.fileTemplate.invalid":
-    "Invalid file template selection. Enter a number between 1 and {max}.",
-  "prompt.workspace.extension.select": "Select extension by number:\n{options}",
-  "prompt.workspace.extension.invalid":
-    "Invalid extension selection. Enter a number between 1 and {max}.",
   "prompt.workspace.importExtensions":
     "Readable entries: {entries}\nExtensions: {summary}\nEnter extensions to import (comma).\nExamples: hlsl,hlsli or all",
+  "prompt.workspace.fileName": "File name",
   "prompt.workspace.folderName": "Folder name",
 
   "loading.reanalyze.title": "Re-analyzing {file}",

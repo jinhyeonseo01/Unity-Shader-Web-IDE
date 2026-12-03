@@ -262,14 +262,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.workspaceDialog.close.aria": "Закрыть диалог рабочей области",
   "layout.workspaceDialog.action.create": "Создать",
   "layout.workspaceDialog.action.rename": "Переименовать",
-  "layout.workspaceDialog.action.choose": "Выбрать",
   "layout.workspaceDialog.action.import": "Импорт",
   "layout.workspaceDialog.action.cancel": "Отмена",
   "layout.workspaceDialog.action.ok": "ОК",
-  "layout.workspaceDialog.fileTemplate.title": "Выберите шаблон файла",
-  "layout.workspaceDialog.fileTemplate.description": "Выберите начальный шаблон для нового файла рабочей области.",
-  "layout.workspaceDialog.extension.title": "Выберите расширение",
-  "layout.workspaceDialog.extension.description": "Выберите расширение для нового файла рабочей области.",
   "layout.workspaceDialog.importExtensions.title": "Выберите расширения для импорта",
   "layout.workspaceDialog.validation.required": "Введите значение, чтобы продолжить.",
   "layout.workspaceDialog.validation.importSelectionRequired": "Выберите хотя бы одно расширение для импорта.",
@@ -380,6 +375,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
 
   "context.workspace.open-file": "Открыть",
   "context.workspace.new-file": "Новый файл...",
+  "context.workspace.new-from-template": "Создать из шаблона",
   "context.workspace.new-folder": "Новая папка...",
   "context.workspace.duplicate": "Дублировать",
   "context.workspace.copy-relative-path": "Копировать относительный путь",
@@ -408,6 +404,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.inline.required": "Введите имя.",
   "workspace.inline.exists": "В этой папке уже есть {name}.",
   "workspace.inline.savedAs": "Будет сохранено как {name}: в именах остаются только латинские буквы, цифры и . _ -",
+  "workspace.inline.savedAsExtension": "Будет сохранено как {name}: имени файла нужно одно из расширений .shader .hlsl .hlsli .cginc .compute .urtshader .txt, иначе добавляется .hlsl.",
   "workspace.template.shader-urp-unlit.label": ".shader (URP Unlit)",
   "workspace.template.shader-urp-unlit.description": "Начальный неосвещённый шейдер Unity 6 / URP 17 по образцу URP Unlit.shader: текстура, цвет, альфа-отсечение, туман, проходы глубины.",
   "workspace.template.shader-urp-simplelit.label": ".shader (URP Simple Lit, Blinn-Phong)",
@@ -432,14 +429,9 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "workspace.template.txt-empty.label": ".txt (пустой)",
   "workspace.template.txt-empty.description": "Пустой текстовый файл без начального кода.",
 
-  "prompt.workspace.fileName": "Имя файла (без расширения)",
-  "prompt.workspace.fileTemplate.invalid":
-    "Неверный выбор шаблона. Введите число от 1 до {max}.",
-  "prompt.workspace.extension.select": "Выберите расширение по номеру:\n{options}",
-  "prompt.workspace.extension.invalid":
-    "Неверный выбор расширения. Введите число от 1 до {max}.",
   "prompt.workspace.importExtensions":
     "Читаемые записи: {entries}\nРасширения: {summary}\nВведите расширения для импорта (через запятую).\nПримеры: hlsl,hlsli или all",
+  "prompt.workspace.fileName": "Имя файла",
   "prompt.workspace.folderName": "Имя папки",
 
   "loading.reanalyze.title": "Повторный анализ {file}",

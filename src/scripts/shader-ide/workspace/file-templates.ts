@@ -1055,10 +1055,11 @@ function resolveWorkspaceFileTemplateDefinition(
   fileName: string,
   templateId?: WorkspaceFileTemplateId,
 ): WorkspaceFileTemplateDefinition | null {
-  if (templateId) {
-    return WORKSPACE_FILE_TEMPLATE_BY_ID.get(templateId) || null;
-  }
   const extension = resolveExtension(fileName);
+  // A template picked from the menu applies while the typed name keeps its
+  // extension; a name typed with another extension gets that extension's default.
+  const chosen = templateId ? WORKSPACE_FILE_TEMPLATE_BY_ID.get(templateId) : undefined;
+  if (chosen && chosen.extension === extension) return chosen;
   const defaultTemplateId = DEFAULT_TEMPLATE_BY_EXTENSION.get(extension);
   return defaultTemplateId ? (WORKSPACE_FILE_TEMPLATE_BY_ID.get(defaultTemplateId) || null) : null;
 }

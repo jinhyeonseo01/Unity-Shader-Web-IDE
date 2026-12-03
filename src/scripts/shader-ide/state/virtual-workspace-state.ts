@@ -1344,8 +1344,9 @@ export function updateVirtualFileSource(state: VirtualWorkspaceState, fileId: st
 export function resolveVirtualEntryName(kind: "file" | "folder", rawName: string): string {
   const normalized = normalizeSegment(rawName);
   if (kind === "folder" || !normalized) return normalized;
+  // The same steps as resolveUniqueFilePath: no extension or an unsupported one gets .hlsl.
   const { stem, ext } = splitFilename(normalized);
-  return `${stem}${ext || ".hlsl"}`;
+  return normalizeFilePath(`${VIRTUAL_WORKSPACE_ROOT_PATH}/${stem || "untitled"}${ext || ".hlsl"}`).split("/").pop() || normalized;
 }
 
 export function getVirtualFileDisplayName(path: string): string {
