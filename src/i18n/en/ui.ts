@@ -233,6 +233,7 @@ export const VIEWER_TEXT = {
   "activity.workspace.conflictCopy": "The same file in \"{name}\" was also changed in another tab; this tab's version was saved as \"{copyName}\".",
   "activity.action.dismiss": "Dismiss",
   "activity.action.reload": "Reload",
+  "activity.action.undo": "Undo",
   "layout.symbols.title": "Project Symbols",
   "layout.symbols.summary.loading": "Project symbols are loading in background...",
   "layout.symbols.detail.loading":
@@ -503,6 +504,10 @@ export const VIEWER_TEXT = {
   "status.workspace.delete.failed": "Delete failed · {reason}",
   "status.workspace.deletedFile": "Deleted file · {path}",
   "status.workspace.deletedFolder": "Deleted folder · {path}",
+  "status.workspace.deletedEntries": "Deleted {count} items",
+  "status.workspace.deleted.undoable": "Deleted {label}",
+  "status.workspace.undo.done": "Undone: {action}",
+  "status.workspace.undo.nothing": "Nothing to undo in the explorer",
   "status.workspace.paste.failedSourceMissing": "Paste failed · source file not found.",
   "status.workspace.paste.failedReason": "Paste failed · {reason}",
   "status.workspace.pastedFile": "Pasted file · {path}",
@@ -554,7 +559,7 @@ export const VIEWER_TEXT = {
 
   "prompt.workspace.renameFile": "Rename file",
   "prompt.workspace.renameFolder": "Rename folder",
-  "prompt.workspace.deleteConfirm": "Delete \"{label}\"?",
+  "prompt.workspace.deleteConfirmMany": "Delete {count} items?\n{names}",
   "prompt.workspace.replace.title": "Replace existing items?",
   "prompt.workspace.replace.one": "\"{name}\" already exists in \"{folder}\". Replace it?",
   "prompt.workspace.replace.many": "{count} items already exist in \"{folder}\". Replace them?",

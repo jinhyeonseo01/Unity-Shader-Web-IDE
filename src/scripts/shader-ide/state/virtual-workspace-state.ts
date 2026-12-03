@@ -461,6 +461,24 @@ function resolveUniqueFolderPath(
   return normalizeFolderPath(`${parent}/${base}_${Date.now()}`);
 }
 
+// Gives a file a new path (and so a new id), keeping its text.
+function setVirtualFilePath(
+  state: VirtualWorkspaceState,
+  file: VirtualWorkspaceFile,
+  targetPath: string,
+): { ok: true; file: VirtualWorkspaceFile; previousFileId: string; previousPath: string } {
+  const previousFileId = file.fileId;
+  const previousPath = file.path;
+  state.filesById.delete(previousFileId);
+  state.fileIdByPath.delete(previousPath);
+  file.path = targetPath;
+  file.fileId = toVirtualFileId(targetPath);
+  file.language = resolveVirtualLanguage(targetPath);
+  state.filesById.set(file.fileId, file);
+  state.fileIdByPath.set(file.path, file.fileId);
+  return { ok: true, file, previousFileId, previousPath };
+}
+
 function createFileRecord(state: VirtualWorkspaceState, path: string, source: string): VirtualWorkspaceFile {
   const normalizedPath = normalizeFilePath(path);
   const file: VirtualWorkspaceFile = {
@@ -1266,19 +1284,7 @@ export function renameVirtualFile(
   const file = state.filesById.get(fileId);
   if (!file) return { ok: false, reason: "File does not exist." };
   const parent = fileParentPath(file.path);
-  const targetPath = resolveUniqueFilePath(state, parent, rawFileName, "rename", file.fileId);
-  const previousFileId = file.fileId;
-  const previousPath = file.path;
-
-  state.filesById.delete(previousFileId);
-  state.fileIdByPath.delete(previousPath);
-
-  file.path = targetPath;
-  file.fileId = toVirtualFileId(targetPath);
-  file.language = resolveVirtualLanguage(targetPath);
-  state.filesById.set(file.fileId, file);
-  state.fileIdByPath.set(file.path, file.fileId);
-  return { ok: true, file, previousFileId, previousPath };
+  return setVirtualFilePath(state, file, resolveUniqueFilePath(state, parent, rawFileName, "rename", file.fileId));
 }
 
 export function moveVirtualFile(
@@ -1291,19 +1297,46 @@ export function moveVirtualFile(
   const targetParent = normalizeFolderPath(targetParentPath || state.rootPath);
   if (!state.folders.has(targetParent)) return { ok: false, reason: "Target folder does not exist." };
   const filename = getVirtualFileDisplayName(file.path);
-  const targetPath = resolveUniqueFilePath(state, targetParent, filename, "move", file.fileId);
-  const previousFileId = file.fileId;
-  const previousPath = file.path;
+  return setVirtualFilePath(state, file, resolveUniqueFilePath(state, targetParent, filename, "move", file.fileId));
+}
 
-  state.filesById.delete(previousFileId);
-  state.fileIdByPath.delete(previousPath);
+/** Puts a file back at a path (undo of a move or rename), making the path's
+ *  folders. When another file took the path meanwhile, this one gets a numbered name. */
+export function relocateVirtualFile(
+  state: VirtualWorkspaceState,
+  fileId: string,
+  targetPath: string,
+): { ok: true; file: VirtualWorkspaceFile; previousFileId: string; previousPath: string } | { ok: false; reason: string } {
+  const file = state.filesById.get(fileId);
+  if (!file) return { ok: false, reason: "File does not exist." };
+  const parent = fileParentPath(targetPath);
+  ensureFolderAncestors(state, parent);
+  return setVirtualFilePath(
+    state,
+    file,
+    resolveUniqueFilePath(state, parent, getVirtualFileDisplayName(targetPath), "move", file.fileId),
+  );
+}
 
-  file.path = targetPath;
-  file.fileId = toVirtualFileId(targetPath);
-  file.language = resolveVirtualLanguage(targetPath);
-  state.filesById.set(file.fileId, file);
-  state.fileIdByPath.set(file.path, file.fileId);
-  return { ok: true, file, previousFileId, previousPath };
+/** The folder counterpart of relocateVirtualFile. */
+export function relocateVirtualFolder(
+  state: VirtualWorkspaceState,
+  folderPath: string,
+  targetPath: string,
+): { ok: true; folderPath: string; fileRemaps: VirtualWorkspaceFileRemap[] } | { ok: false; reason: string } {
+  const source = normalizeFolderPath(folderPath);
+  if (source === state.rootPath || !state.folders.has(source)) return { ok: false, reason: "Folder does not exist." };
+  const parent = folderParentPath(targetPath) || state.rootPath;
+  if (isFolderPathWithin(parent, source)) return { ok: false, reason: "Cannot move folder into itself." };
+  ensureFolderAncestors(state, parent);
+  const target = resolveUniqueFolderPath(state, parent, getVirtualFolderDisplayName(targetPath), "move", source);
+  const fileRemaps = remapFolderTree(state, source, target);
+  return { ok: true, folderPath: target, fileRemaps };
+}
+
+/** Makes a folder and the folders above it (restoring a deleted folder). */
+export function ensureVirtualFolder(state: VirtualWorkspaceState, folderPath: string): void {
+  ensureFolderAncestors(state, folderPath);
 }
 
 export function copyVirtualFile(

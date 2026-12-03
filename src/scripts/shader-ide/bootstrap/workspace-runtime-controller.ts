@@ -367,6 +367,7 @@ export function createWorkspaceRuntimeController(
     finalizeWorkspaceMutation: (options) => sync.finalizeWorkspaceMutation(options),
     resolveWorkspaceClipboardFileSource,
     focusWorkspaceEntry,
+    resolveSelectedTargets: () => selection.resolveWorkspaceSelectionTargets(),
   });
 
   // W3: a save that does not reach browser storage shows a lasting notice
@@ -725,6 +726,14 @@ export function createWorkspaceRuntimeController(
       const isPaste = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "v";
       const isDuplicate = hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "d";
       const isCopyRelativePath = hasPrimaryModifier && !event.altKey && event.shiftKey && lower === "c";
+      // Undo of the explorer's own moves, renames and deletes (the editor keeps its Ctrl+Z).
+      if (hasPrimaryModifier && !event.altKey && !event.shiftKey && lower === "z") {
+        event.preventDefault();
+        event.stopPropagation();
+        selection.hideContextMenu();
+        void mutations.undoWorkspaceChange();
+        return;
+      }
       if (
         !isRename
         && !isDelete

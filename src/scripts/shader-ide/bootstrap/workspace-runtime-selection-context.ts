@@ -56,6 +56,7 @@ export type WorkspaceRuntimeSelectionContextController = {
   isEditorEditableContext: () => boolean;
   updateWorkspaceSelectionBadge: () => void;
   resolvePrimaryWorkspaceSelectionTarget: () => Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }> | null;
+  resolveWorkspaceSelectionTargets: () => Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>[];
   renderWorkspaceFilesPanel: (activeFileId: string | null) => void;
   showViewerFileContextMenu: (fileId: string, point: { x: number; y: number }) => void;
 };
@@ -188,6 +189,20 @@ export function createWorkspaceRuntimeSelectionContextController(
     return null;
   }
 
+  // Everything selected, except the root and what a selected folder already holds.
+  function resolveWorkspaceSelectionTargets(): Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>[] {
+    normalizeRuntimeWorkspaceSelection();
+    const targets = [...state.workspaceSelectedEntryKeys]
+      .map((key) => resolveWorkspaceTargetFromSelectionKey(key))
+      .filter((target): target is Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }> => !!target)
+      .filter((target) => target.kind === "file" || target.folderPath !== state.virtualWorkspace.rootPath);
+    const folders = targets.flatMap((target) => (target.kind === "folder" ? [target.folderPath] : []));
+    return targets.filter((target) => {
+      const path = target.kind === "file" ? target.filePath : target.folderPath;
+      return !folders.some((folder) => path.startsWith(`${folder}/`));
+    });
+  }
+
   function resolvePrimaryWorkspaceSelectionTarget(): Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }> | null {
     normalizeRuntimeWorkspaceSelection();
     const anchorKey = state.workspaceSelectionAnchorKey;
@@ -299,6 +314,7 @@ export function createWorkspaceRuntimeSelectionContextController(
     isEditorEditableContext,
     updateWorkspaceSelectionBadge,
     resolvePrimaryWorkspaceSelectionTarget,
+    resolveWorkspaceSelectionTargets,
     renderWorkspaceFilesPanel,
     showViewerFileContextMenu,
   };

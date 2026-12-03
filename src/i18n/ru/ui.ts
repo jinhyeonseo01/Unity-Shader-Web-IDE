@@ -234,6 +234,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.workspace.conflictCopy": "Тот же файл в «{name}» был изменён и в другой вкладке; версия этой вкладки сохранена как «{copyName}».",
   "activity.action.dismiss": "Закрыть",
   "activity.action.reload": "Перезагрузить",
+  "activity.action.undo": "Отменить",
   "layout.symbols.title": "Символы проекта",
   "layout.symbols.summary.loading": "Символы проекта загружаются в фоне...",
   "layout.symbols.detail.loading":
@@ -504,6 +505,10 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "status.workspace.delete.failed": "Ошибка удаления · {reason}",
   "status.workspace.deletedFile": "Файл удалён · {path}",
   "status.workspace.deletedFolder": "Папка удалена · {path}",
+  "status.workspace.deletedEntries": "Удалено элементов: {count}",
+  "status.workspace.deleted.undoable": "Удалено: {label}",
+  "status.workspace.undo.done": "Отменено: {action}",
+  "status.workspace.undo.nothing": "В проводнике нечего отменять",
   "status.workspace.paste.failedSourceMissing": "Ошибка вставки · исходный файл не найден.",
   "status.workspace.paste.failedReason": "Ошибка вставки · {reason}",
   "status.workspace.pastedFile": "Файл вставлен · {path}",
@@ -555,7 +560,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
 
   "prompt.workspace.renameFile": "Переименовать файл",
   "prompt.workspace.renameFolder": "Переименовать папку",
-  "prompt.workspace.deleteConfirm": "Удалить «{label}»?",
+  "prompt.workspace.deleteConfirmMany": "Удалить элементы ({count})?\n{names}",
   "prompt.workspace.replace.title": "Заменить существующие элементы?",
   "prompt.workspace.replace.one": "\"{name}\" уже есть в \"{folder}\". Заменить?",
   "prompt.workspace.replace.many": "В \"{folder}\" уже есть элементы с такими именами: {count}. Заменить их?",

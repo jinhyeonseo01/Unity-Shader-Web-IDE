@@ -6,6 +6,7 @@ import {
   createVirtualFolder,
   deleteVirtualFile,
   deleteVirtualFolder,
+  getVirtualFileById,
   getVirtualFileByPath,
   getVirtualFileParentPath,
   getVirtualFolderDisplayName,
@@ -45,6 +46,14 @@ import {
   type WorkspaceContextActionId,
 } from "../workspace/context-menu";
 import type { RuntimeState } from "./runtime-state";
+import { commitPendingWorkspaceEdits } from "./pending-workspace-edits";
+import {
+  captureDeletedFolder,
+  undoExplorerChanges,
+  type ExplorerChange,
+  type ExplorerUndoStep,
+} from "../workspace/explorer-undo";
+import { clearActivityNotice, setActivityNotice, type ActivityNotice } from "../viewer/activity";
 
 type TextFn = (
   state: RuntimeState,
@@ -73,6 +82,8 @@ type WorkspaceRuntimeMutationsDeps = {
   ) => Promise<void>;
   resolveWorkspaceClipboardFileSource: () => VirtualWorkspaceFile | null;
   focusWorkspaceEntry: (key: VirtualWorkspaceEntryKey) => void;
+  // Everything selected (no root, nothing inside a selected folder).
+  resolveSelectedTargets: () => Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>[];
 };
 
 export type WorkspaceRuntimeMutationsController = {
@@ -82,6 +93,7 @@ export type WorkspaceRuntimeMutationsController = {
   runWorkspaceContextAction: (actionId: WorkspaceContextActionId, target: VirtualWorkspaceContextTarget) => Promise<void>;
   commitInlineEdit: (name: string, refocus: boolean) => Promise<void>;
   cancelInlineEdit: (refocus: boolean) => void;
+  undoWorkspaceChange: () => Promise<void>;
 };
 
 // An entry a move takes along, or the entry already at the place it would land.
@@ -108,6 +120,82 @@ export function createWorkspaceRuntimeMutationsController(
       actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel"),
       importSelectionRequired: deps.text(state, "layout.workspaceDialog.validation.importSelectionRequired"),
     };
+  }
+
+  // Explorer undo: one step per move, rename or delete, newest last.
+  const UNDO_LIMIT = 50;
+  const UNDO_NOTICE_MS = 10_000;
+  const undoStack: ExplorerUndoStep[] = [];
+  let undoNotice: ActivityNotice | null = null;
+
+  function dismissUndoNotice(): void {
+    if (undoNotice) clearActivityNotice(undoNotice);
+    undoNotice = null;
+  }
+
+  function recordUndo(changes: ExplorerChange[], label: string): void {
+    // A newer step makes a shown "Undo" point at something else.
+    dismissUndoNotice();
+    if (changes.length === 0) return;
+    undoStack.push({ workspaceId: state.virtualWorkspace.activeWorkspaceId, label, changes });
+    if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  }
+
+  // After a delete (it no longer asks first for one item): the toolbar offers Undo for a while.
+  function offerUndo(label: string): void {
+    const notice: ActivityNotice = {
+      key: "status.workspace.deleted.undoable",
+      params: { label },
+      actionKey: "activity.action.undo",
+      action: () => {
+        void undoWorkspaceChange();
+      },
+    };
+    undoNotice = notice;
+    setActivityNotice(notice);
+    window.setTimeout(() => {
+      if (undoNotice === notice) dismissUndoNotice();
+    }, UNDO_NOTICE_MS);
+  }
+
+  async function undoWorkspaceChange(): Promise<void> {
+    dismissUndoNotice();
+    // Steps of another workspace (switched since) are dropped.
+    while (undoStack.length > 0 && undoStack[undoStack.length - 1].workspaceId !== state.virtualWorkspace.activeWorkspaceId) {
+      undoStack.pop();
+    }
+    const step = undoStack.pop();
+    if (!step) {
+      deps.setStatus(state, deps.text(state, "status.workspace.undo.nothing"));
+      return;
+    }
+    deps.hideContextMenu();
+    commitPendingWorkspaceEdits(state);
+    const { fileRemaps, restoredKeys } = undoExplorerChanges(state.virtualWorkspace, step.changes);
+    if (restoredKeys.length > 0) {
+      state.workspaceSelectedEntryKeys = new Set(restoredKeys);
+      state.workspaceSelectionAnchorKey = restoredKeys[restoredKeys.length - 1];
+    }
+    await deps.finalizeWorkspaceMutation({
+      syncOptions: { fileRemaps },
+      statusText: deps.text(state, "status.workspace.undo.done", { action: step.label }),
+    });
+    if (restoredKeys.length > 0) deps.focusWorkspaceEntry(restoredKeys[restoredKeys.length - 1]);
+  }
+
+  // Deletes an entry and records it for undo (its text included); returns the removed file ids.
+  function deleteEntryRecorded(entry: MoveEntry, changes: ExplorerChange[]): string[] {
+    if (entry.kind === "file") {
+      const file = getVirtualFileById(state.virtualWorkspace, entry.fileId);
+      if (!file || !deleteVirtualFile(state.virtualWorkspace, entry.fileId).ok) return [];
+      changes.push({ kind: "file-deleted", path: file.path, source: file.source });
+      return [entry.fileId];
+    }
+    const captured = captureDeletedFolder(state.virtualWorkspace, entry.path);
+    const removed = deleteVirtualFolder(state.virtualWorkspace, entry.path);
+    if (!removed.ok) return [];
+    changes.push(captured);
+    return removed.removedFileIds;
   }
 
   // New folder and rename are typed in the tree (VS Code style): the edit is
@@ -183,12 +271,16 @@ export function createWorkspaceRuntimeMutationsController(
       if (!renamed.ok) return failed("status.workspace.rename.failed", renamed.reason);
       const key = toWorkspaceFileSelectionKey(renamed.file.fileId);
       selectEntry(key);
+      const statusText = deps.text(state, "status.workspace.renamedFile", { path: renamed.file.path });
+      if (renamed.file.path !== target.filePath) {
+        recordUndo([{ kind: "file-moved", from: target.filePath, to: renamed.file.path }], statusText);
+      }
       await deps.finalizeWorkspaceMutation({
         syncOptions: {
           preferredOpenFileId: renamed.file.fileId,
           fileRemaps: toSingleFileRemap(target.fileId, target.filePath, renamed.file),
         },
-        statusText: deps.text(state, "status.workspace.renamedFile", { path: renamed.file.path }),
+        statusText,
       });
       if (refocus) deps.focusWorkspaceEntry(key);
       return;
@@ -198,9 +290,13 @@ export function createWorkspaceRuntimeMutationsController(
     if (!renamed.ok) return failed("status.workspace.rename.failed", renamed.reason);
     const key = toWorkspaceFolderSelectionKey(renamed.folderPath);
     selectEntry(key);
+    const statusText = deps.text(state, "status.workspace.renamedFolder", { path: renamed.folderPath });
+    if (renamed.folderPath !== target.folderPath) {
+      recordUndo([{ kind: "folder-moved", from: target.folderPath, to: renamed.folderPath }], statusText);
+    }
     await deps.finalizeWorkspaceMutation({
       syncOptions: { fileRemaps: renamed.fileRemaps },
-      statusText: deps.text(state, "status.workspace.renamedFolder", { path: renamed.folderPath }),
+      statusText,
     });
     if (refocus) deps.focusWorkspaceEntry(key);
   }
@@ -244,21 +340,15 @@ export function createWorkspaceRuntimeMutationsController(
     });
   }
 
-  // Deletes the entry a move replaces, if it is still there; returns the removed file ids.
-  function removeReplacedEntry(existing: MoveEntry): string[] {
-    if (existing.kind === "file") {
-      return deleteVirtualFile(state.virtualWorkspace, existing.fileId).ok ? [existing.fileId] : [];
-    }
-    const removed = deleteVirtualFolder(state.virtualWorkspace, existing.path);
-    return removed.ok ? removed.removedFileIds : [];
-  }
-
-  // Cut-paste asks like a drop. Null when cancelled, else the ids of replaced files.
-  async function replaceOnPaste(entry: MoveEntry, targetFolderPath: string): Promise<string[] | null> {
+  // Cut-paste asks like a drop. Null when cancelled, else the ids of replaced
+  // files (the replacement is recorded in `changes`).
+  async function replaceOnPaste(entry: MoveEntry, targetFolderPath: string, changes: ExplorerChange[]): Promise<string[] | null> {
     const conflict = moveConflictOf(entry, targetFolderPath);
     const resolution = await askMoveConflict(conflict ? [conflict] : [], targetFolderPath);
     if (!resolution) return null;
-    return resolution === "replace" && conflict ? removeReplacedEntry(conflict) : [];
+    if (resolution !== "replace" || !conflict) return [];
+    commitPendingWorkspaceEdits(state);
+    return deleteEntryRecorded(conflict, changes);
   }
 
   function toMoveEntry(entry: VirtualWorkspaceDragEntry): MoveEntry {
@@ -288,6 +378,8 @@ export function createWorkspaceRuntimeMutationsController(
     }
     const resolution = await askMoveConflict([...conflictByEntry.values()], targetFolderPath);
     if (!resolution) return;
+    if (resolution === "replace") commitPendingWorkspaceEdits(state);
+    const changes: ExplorerChange[] = [];
     const fileRemaps: VirtualWorkspaceFileRemap[] = [];
     const removedFileIds: string[] = [];
     const replacedPaths = new Set<string>();
@@ -300,14 +392,17 @@ export function createWorkspaceRuntimeMutationsController(
       // Each clash is replaced once: two dragged entries of one name keep both.
       if (resolution === "replace" && conflict && !replacedPaths.has(conflict.path)) {
         replacedPaths.add(conflict.path);
-        removedFileIds.push(...removeReplacedEntry(conflict));
+        removedFileIds.push(...deleteEntryRecorded(conflict, changes));
       }
       if (entry.kind === "file") {
         const done = mode === "move"
           ? moveVirtualFile(state.virtualWorkspace, entry.fileId, targetFolderPath)
           : copyVirtualFile(state.virtualWorkspace, entry.fileId, targetFolderPath);
         if (!done.ok) { failure = done.reason; continue; }
-        if (mode === "move") fileRemaps.push(...toSingleFileRemap(entry.fileId, sourcePath, done.file));
+        if (mode === "move") {
+          fileRemaps.push(...toSingleFileRemap(entry.fileId, sourcePath, done.file));
+          changes.push({ kind: "file-moved", from: sourcePath, to: done.file.path });
+        }
         resultKeys.push(toWorkspaceFileSelectionKey(done.file.fileId));
         resultPaths.push(done.file.path);
         continue;
@@ -316,6 +411,7 @@ export function createWorkspaceRuntimeMutationsController(
         const moved = moveVirtualFolder(state.virtualWorkspace, entry.folderPath, targetFolderPath);
         if (!moved.ok) { failure = moved.reason; continue; }
         fileRemaps.push(...moved.fileRemaps);
+        changes.push({ kind: "folder-moved", from: sourcePath, to: moved.folderPath });
         resultKeys.push(toWorkspaceFolderSelectionKey(moved.folderPath));
         resultPaths.push(moved.folderPath);
       } else {
@@ -342,6 +438,7 @@ export function createWorkspaceRuntimeMutationsController(
       : mode === "move"
         ? deps.text(state, isFile ? "status.workspace.movedFile" : "status.workspace.movedFolder", { path: resultPaths[0] })
         : deps.text(state, isFile ? "status.workspace.copiedFile" : "status.workspace.copiedFolder", { path: resultPaths[0] });
+    recordUndo(changes, statusText);
     await deps.finalizeWorkspaceMutation({ syncOptions: { fileRemaps, removedFileIds }, statusText });
   }
 
@@ -405,39 +502,57 @@ export function createWorkspaceRuntimeMutationsController(
       return;
     }
     if (actionId === "delete") {
-      const label = target.kind === "file"
-        ? (toWorkspaceRelativePath(target.filePath) || target.filePath)
-        : (toWorkspaceRelativePath(target.folderPath) || target.folderPath);
-      const yes = await confirmWorkspaceDanger({
-        title: deps.text(state, "context.workspace.delete"),
-        description: deps.text(state, "prompt.workspace.deleteConfirm", { label }),
-        submitLabel: deps.text(state, "context.workspace.delete"),
-        dialog: deps.dialogApi,
-        texts: buildWorkspacePromptTexts(),
-      });
-      if (!yes) return;
-      if (target.kind === "file") {
-        const removed = deleteVirtualFile(state.virtualWorkspace, target.fileId);
-        if (!removed.ok) {
-          deps.setStatus(state, deps.text(state, "status.workspace.delete.failed", { reason: removed.reason }));
-          return;
-        }
-        await deps.finalizeWorkspaceMutation({
-          syncOptions: { removedFileIds: [target.fileId] },
-          statusText: deps.text(state, "status.workspace.deletedFile", { path: label }),
+      if (target.kind === "empty") return;
+      deps.hideContextMenu();
+      // The whole selection when the target is part of it (VS Code).
+      const targetKey = target.kind === "file"
+        ? toWorkspaceFileSelectionKey(target.fileId)
+        : toWorkspaceFolderSelectionKey(target.folderPath);
+      const targets = state.workspaceSelectedEntryKeys.has(targetKey) ? deps.resolveSelectedTargets() : [target];
+      if (targets.length === 0) return;
+      const labelOf = (entry: (typeof targets)[number]): string => {
+        const path = entry.kind === "file" ? entry.filePath : entry.folderPath;
+        return toWorkspaceRelativePath(path) || path;
+      };
+      // One item goes at once (Undo brings it back); several ask first.
+      if (targets.length > 1) {
+        const yes = await confirmWorkspaceDanger({
+          title: deps.text(state, "context.workspace.delete"),
+          description: deps.text(state, "prompt.workspace.deleteConfirmMany", {
+            count: targets.length,
+            names: targets.slice(0, 5).map(labelOf).join(", ") + (targets.length > 5 ? ", …" : ""),
+          }),
+          submitLabel: deps.text(state, "context.workspace.delete"),
+          dialog: deps.dialogApi,
+          texts: buildWorkspacePromptTexts(),
         });
+        if (!yes) return;
+      }
+      commitPendingWorkspaceEdits(state);
+      const changes: ExplorerChange[] = [];
+      const removedFileIds: string[] = [];
+      let failure: string | null = null;
+      for (const entry of targets) {
+        const recorded = changes.length;
+        const removed = deleteEntryRecorded(
+          entry.kind === "file" ? { kind: "file", fileId: entry.fileId, path: entry.filePath } : { kind: "folder", path: entry.folderPath },
+          changes,
+        );
+        if (changes.length === recorded) failure = labelOf(entry);
+        removedFileIds.push(...removed);
+      }
+      if (changes.length === 0) {
+        deps.setStatus(state, deps.text(state, "status.workspace.delete.failed", { reason: failure || "" }));
         return;
       }
-      if (target.kind !== "folder") return;
-      const removed = deleteVirtualFolder(state.virtualWorkspace, target.folderPath);
-      if (!removed.ok) {
-        deps.setStatus(state, deps.text(state, "status.workspace.delete.failed", { reason: removed.reason }));
-        return;
-      }
-      await deps.finalizeWorkspaceMutation({
-        syncOptions: { removedFileIds: removed.removedFileIds },
-        statusText: deps.text(state, "status.workspace.deletedFolder", { path: label }),
-      });
+      const single = targets.length === 1;
+      const label = single ? labelOf(targets[0]) : String(targets.length);
+      const statusText = single
+        ? deps.text(state, targets[0].kind === "file" ? "status.workspace.deletedFile" : "status.workspace.deletedFolder", { path: label })
+        : deps.text(state, "status.workspace.deletedEntries", { count: targets.length });
+      recordUndo(changes, statusText);
+      await deps.finalizeWorkspaceMutation({ syncOptions: { removedFileIds }, statusText });
+      offerUndo(single ? label : deps.text(state, "workspace.drag.count", { count: targets.length }));
       return;
     }
     if (actionId === "paste") {
@@ -462,7 +577,8 @@ export function createWorkspaceRuntimeMutationsController(
           });
           return;
         }
-        const removedFileIds = await replaceOnPaste({ kind: "file", fileId: sourceFile.fileId, path: sourceFile.path }, targetFolderPath);
+        const changes: ExplorerChange[] = [];
+        const removedFileIds = await replaceOnPaste({ kind: "file", fileId: sourceFile.fileId, path: sourceFile.path }, targetFolderPath, changes);
         if (!removedFileIds) return;
         const moved = moveVirtualFile(state.virtualWorkspace, sourceFile.fileId, targetFolderPath);
         if (!moved.ok) {
@@ -470,13 +586,16 @@ export function createWorkspaceRuntimeMutationsController(
           return;
         }
         state.workspaceClipboard = null;
+        const statusText = deps.text(state, "status.workspace.movedFile", { path: moved.file.path });
+        changes.push({ kind: "file-moved", from: sourceFile.path, to: moved.file.path });
+        recordUndo(changes, statusText);
         await deps.finalizeWorkspaceMutation({
           syncOptions: {
             preferredOpenFileId: moved.file.fileId,
             fileRemaps: toSingleFileRemap(sourceFile.fileId, sourceFile.path, moved.file),
             removedFileIds,
           },
-          statusText: deps.text(state, "status.workspace.movedFile", { path: moved.file.path }),
+          statusText,
         });
         return;
       }
@@ -493,7 +612,8 @@ export function createWorkspaceRuntimeMutationsController(
         });
         return;
       }
-      const removedFileIds = await replaceOnPaste({ kind: "folder", path: clipboard.path }, targetFolderPath);
+      const changes: ExplorerChange[] = [];
+      const removedFileIds = await replaceOnPaste({ kind: "folder", path: clipboard.path }, targetFolderPath, changes);
       if (!removedFileIds) return;
       const moved = moveVirtualFolder(state.virtualWorkspace, clipboard.path, targetFolderPath);
       if (!moved.ok) {
@@ -501,9 +621,12 @@ export function createWorkspaceRuntimeMutationsController(
         return;
       }
       state.workspaceClipboard = null;
+      const statusText = deps.text(state, "status.workspace.movedFolder", { path: moved.folderPath });
+      changes.push({ kind: "folder-moved", from: clipboard.path, to: moved.folderPath });
+      recordUndo(changes, statusText);
       await deps.finalizeWorkspaceMutation({
         syncOptions: { fileRemaps: moved.fileRemaps, removedFileIds },
-        statusText: deps.text(state, "status.workspace.movedFolder", { path: moved.folderPath }),
+        statusText,
       });
       return;
     }
@@ -544,5 +667,6 @@ export function createWorkspaceRuntimeMutationsController(
     runWorkspaceContextAction,
     commitInlineEdit,
     cancelInlineEdit,
+    undoWorkspaceChange,
   };
 }
