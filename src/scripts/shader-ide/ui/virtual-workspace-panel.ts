@@ -68,7 +68,8 @@ export type RenderVirtualWorkspacePanelOptions = {
   onSelectFolder: (folderPath: string) => void;
   onSelectFile: (fileId: string) => void;
   onContextMenu: (target: VirtualWorkspaceContextTarget, point: { x: number; y: number }) => void;
-  onDropEntry: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => void;
+  // Every dragged entry goes into the folder; "copy" when the copy key was held (Ctrl, or Alt on a Mac).
+  onDropEntries: (entries: VirtualWorkspaceDragEntry[], targetFolderPath: string, mode: "move" | "copy") => void;
   inlineEdit: WorkspaceInlineEdit | null;
   inlineEditTexts: WorkspaceInlineEditTexts;
   onInlineEditInput: (draft: string) => void;
@@ -78,6 +79,8 @@ export type RenderVirtualWorkspacePanelOptions = {
   onInlineEditCancel: (refocus: boolean) => void;
   // The open workspace, drawn on the root row; the button opens the workspace menu.
   workspace: { name: string; label: string; onOpenMenu: (anchorEl: HTMLElement) => void };
+  // Drag image text when several entries are dragged, e.g. "{count} items".
+  dragCountLabel: string;
 };
 
 type TreeRow =
@@ -211,6 +214,49 @@ function createWorkspaceButton(workspace: RenderVirtualWorkspacePanelOptions["wo
 
 export function createTreeTwistyGlyph(direction: "right" | "down"): SVGSVGElement {
   return createLucideIcon(TREE_TWISTY_ICONS[direction], "shader-ide-tree-twisty-icon");
+}
+
+// The entries being dragged out of the tree. Module state, so a re-render
+// during the drag (a sync from another tab) does not drop it.
+let activeTreeDrag: { listEl: HTMLElement; entries: VirtualWorkspaceDragEntry[]; keys: Set<VirtualWorkspaceEntryKey> } | null = null;
+
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
+
+/** VS Code's copy-on-drop key: Ctrl, or Alt (Option) on a Mac. */
+function isCopyDrop(event: DragEvent): boolean {
+  return IS_MAC ? event.altKey : event.ctrlKey;
+}
+
+function entryPath(entry: VirtualWorkspaceDragEntry): string {
+  return entry.kind === "file" ? entry.filePath : entry.folderPath;
+}
+
+/** Whether the dragged entries can go into the folder. A folder never goes into
+ *  itself or below itself. A move needs at least one entry that is not already
+ *  there; a copy into the same folder makes a copy next to the original. */
+function canDropTreeEntries(
+  entries: readonly VirtualWorkspaceDragEntry[],
+  targetFolderPath: string,
+  mode: "move" | "copy",
+  rootPath: string,
+): boolean {
+  if (entries.length === 0) return false;
+  for (const entry of entries) {
+    if (entry.kind === "folder" && isFolderDescendantOrSelf(targetFolderPath, entry.folderPath)) return false;
+  }
+  if (mode === "copy") return true;
+  return entries.some((entry) => (parentPath(entryPath(entry)) || rootPath) !== targetFolderPath);
+}
+
+function showDragCountImage(event: DragEvent, count: number, label: string): void {
+  if (!event.dataTransfer) return;
+  const ghost = document.createElement("div");
+  ghost.className = "shader-ide-tree-drag-image";
+  ghost.textContent = label.replace("{count}", String(count));
+  document.body.appendChild(ghost);
+  event.dataTransfer.setDragImage(ghost, -12, -8);
+  // The browser copies the image at dragstart.
+  window.setTimeout(() => ghost.remove(), 0);
 }
 
 // Detaches the previous render's inline editor so the blur of an input that a
@@ -482,10 +528,11 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     : null;
   options.listEl.innerHTML = "";
   options.listEl.setAttribute("role", "tree");
-  options.listEl.classList.remove("is-drop-target", "is-drop-forbidden");
+  options.listEl.classList.remove("is-drop-target");
   let liveSelection = new Set<VirtualWorkspaceEntryKey>(options.selectedEntryKeys);
   let liveAnchor = options.selectionAnchorKey;
-  let draggingEntry: VirtualWorkspaceDragEntry | null = null;
+  // Each entry by its selection key, to drag everything that is selected.
+  const dragEntryByKey = new Map<VirtualWorkspaceEntryKey, VirtualWorkspaceDragEntry>();
   const orderedEntryKeys: VirtualWorkspaceEntryKey[] = rows.map((row) => (
     row.kind === "folder" ? toWorkspaceFolderSelectionKey(row.path) : toWorkspaceFileSelectionKey(row.file.fileId)
   ));
@@ -528,56 +575,62 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     applySelectionClasses(next);
   };
 
-  const clearDropHints = () => {
-    options.listEl.classList.remove("is-drop-target", "is-drop-forbidden");
-    const rowsEls = options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-row");
-    for (const rowEl of rowsEls) {
-      rowEl.classList.remove("is-drop-target", "is-drop-forbidden", "is-dragging");
+  // Dragging a selected row drags the whole selection (not the root, and not
+  // what a selected folder already carries); another row drags alone.
+  const dragEntriesFor = (key: VirtualWorkspaceEntryKey): VirtualWorkspaceDragEntry[] => {
+    const own = dragEntryByKey.get(key);
+    if (!own) return [];
+    if (!liveSelection.has(key) || liveSelection.size < 2) return [own];
+    const picked = [...liveSelection]
+      .map((selectedKey) => dragEntryByKey.get(selectedKey))
+      .filter((entry): entry is VirtualWorkspaceDragEntry => !!entry);
+    const folders = picked.filter((entry) => entry.kind === "folder").map((entry) => entry.folderPath);
+    return picked.filter((entry) => !folders.some((folder) => entryPath(entry) !== folder && isFolderDescendantOrSelf(entryPath(entry), folder)));
+  };
+
+  const startDrag = (event: DragEvent, key: VirtualWorkspaceEntryKey): void => {
+    const entries = dragEntriesFor(key);
+    if (entries.length === 0) {
+      event.preventDefault();
+      return;
     }
-    const dragItems = options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-item.is-dragging");
-    for (const item of dragItems) {
+    const keys = new Set<VirtualWorkspaceEntryKey>(entries.map((entry) => (
+      entry.kind === "file" ? toWorkspaceFileSelectionKey(entry.fileId) : toWorkspaceFolderSelectionKey(entry.folderPath)
+    )));
+    activeTreeDrag = { listEl: options.listEl, entries, keys };
+    for (const item of options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-item[data-entry-key]")) {
+      item.classList.toggle("is-dragging", keys.has(item.dataset.entryKey as VirtualWorkspaceEntryKey));
+    }
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = "copyMove";
+      event.dataTransfer.setData("text/plain", entries.map(entryPath).join("\n"));
+      if (entries.length > 1) showDragCountImage(event, entries.length, options.dragCountLabel);
+    }
+  };
+
+  // The folder a drop lands in: a folder row is itself, a file row its folder,
+  // empty space the root (VS Code). The whole folder, its rows below included, lights up.
+  const dropFolderOf = (event: DragEvent): string => {
+    const rowEl = (event.target as Element | null)?.closest<HTMLElement>(".shader-ide-tree-row[data-drop-folder]");
+    return rowEl?.dataset.dropFolder || rootPath;
+  };
+  let paintedDropFolder: string | null = null;
+  const paintDropRegion = (folder: string | null): void => {
+    if (folder === paintedDropFolder) return;
+    paintedDropFolder = folder;
+    options.listEl.classList.toggle("is-drop-target", folder === rootPath);
+    for (const rowEl of options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-row[data-drop-folder]")) {
+      const rowFolder = rowEl.dataset.dropFolder || "";
+      const inside = folder !== null && folder !== rootPath && isFolderDescendantOrSelf(rowFolder, folder);
+      rowEl.classList.toggle("is-drop-target", inside);
+    }
+  };
+  const endDrag = (): void => {
+    activeTreeDrag = null;
+    paintDropRegion(null);
+    for (const item of options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-item.is-dragging")) {
       item.classList.remove("is-dragging");
     }
-  };
-
-  const canDropEntryToFolder = (entry: VirtualWorkspaceDragEntry, targetFolderPath: string): boolean => {
-    if (entry.kind === "file") {
-      const sourceParent = parentPath(entry.filePath) || rootPath;
-      return sourceParent !== targetFolderPath;
-    }
-    const sourceParent = parentPath(entry.folderPath) || rootPath;
-    if (sourceParent === targetFolderPath) return false;
-    if (isFolderDescendantOrSelf(targetFolderPath, entry.folderPath)) return false;
-    return true;
-  };
-
-  const bindDropTarget = (targetEl: HTMLElement, targetFolderPath: string) => {
-    targetEl.addEventListener("dragover", (event) => {
-      if (!draggingEntry) return;
-      const allowed = canDropEntryToFolder(draggingEntry, targetFolderPath);
-      if (allowed) {
-        event.preventDefault();
-        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-      } else if (event.dataTransfer) {
-        event.dataTransfer.dropEffect = "none";
-      }
-      targetEl.classList.toggle("is-drop-target", allowed);
-      targetEl.classList.toggle("is-drop-forbidden", !allowed);
-    });
-    targetEl.addEventListener("dragleave", () => {
-      targetEl.classList.remove("is-drop-target", "is-drop-forbidden");
-    });
-    targetEl.addEventListener("drop", (event) => {
-      if (!draggingEntry) return;
-      const entry = draggingEntry;
-      const allowed = canDropEntryToFolder(entry, targetFolderPath);
-      event.preventDefault();
-      event.stopPropagation();
-      clearDropHints();
-      draggingEntry = null;
-      if (!allowed) return;
-      options.onDropEntry(entry, targetFolderPath);
-    });
   };
 
   for (const row of rows) {
@@ -612,6 +665,8 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       const button = document.createElement("button");
       button.type = "button";
       const folderEntryKey = toWorkspaceFolderSelectionKey(row.path);
+      wrap.dataset.dropFolder = row.path;
+      if (!isRootRow) dragEntryByKey.set(folderEntryKey, { kind: "folder", folderPath: row.path });
       button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-folder${
         options.selectedEntryKeys.has(folderEntryKey) ? " is-selected" : ""
       }`;
@@ -658,22 +713,9 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
 
       if (!isRootRow) {
         button.draggable = true;
-        button.addEventListener("dragstart", (event) => {
-          draggingEntry = { kind: "folder", folderPath: row.path };
-          button.classList.add("is-dragging");
-          wrap.classList.add("is-dragging");
-          if (event.dataTransfer) {
-            event.dataTransfer.effectAllowed = "move";
-            event.dataTransfer.setData("text/plain", row.path);
-          }
-        });
-        button.addEventListener("dragend", () => {
-          draggingEntry = null;
-          clearDropHints();
-        });
+        button.addEventListener("dragstart", (event) => startDrag(event, folderEntryKey));
       }
 
-      bindDropTarget(wrap, row.path);
       wrap.appendChild(button);
       if (isRootRow) {
         wrap.classList.add("has-workspace");
@@ -698,6 +740,8 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     const button = document.createElement("button");
     button.type = "button";
     const fileEntryKey = toWorkspaceFileSelectionKey(row.file.fileId);
+    wrap.dataset.dropFolder = parentPath(row.file.path) || rootPath;
+    dragEntryByKey.set(fileEntryKey, { kind: "file", fileId: row.file.fileId, filePath: row.file.path });
     const isSelected = options.selectedEntryKeys.has(fileEntryKey);
     button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-file${
       isSelected ? " is-selected" : ""
@@ -743,20 +787,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       );
     });
     button.draggable = true;
-    button.addEventListener("dragstart", (event) => {
-      draggingEntry = { kind: "file", fileId: row.file.fileId, filePath: row.file.path };
-      button.classList.add("is-dragging");
-      wrap.classList.add("is-dragging");
-      if (event.dataTransfer) {
-        event.dataTransfer.effectAllowed = "move";
-        event.dataTransfer.setData("text/plain", row.file.path);
-      }
-    });
-    button.addEventListener("dragend", () => {
-      draggingEntry = null;
-      clearDropHints();
-    });
-    bindDropTarget(wrap, parentPath(row.file.path) || rootPath);
+    button.addEventListener("dragstart", (event) => startDrag(event, fileEntryKey));
     wrap.appendChild(button);
     options.listEl.appendChild(wrap);
   }
@@ -769,36 +800,38 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     options.onContextMenu({ kind: "empty", folderPath: fallbackFolder }, { x: event.clientX, y: event.clientY });
   };
   options.listEl.ondragover = (event) => {
-    if (!draggingEntry) return;
-    const target = event.target as HTMLElement | null;
-    if (target?.closest(".shader-ide-tree-row")) return;
-    const fallbackFolder = options.selectedFolderPath || rootPath;
-    const allowed = canDropEntryToFolder(draggingEntry, fallbackFolder);
-    if (allowed) {
-      event.preventDefault();
-      if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-    } else if (event.dataTransfer) {
-      event.dataTransfer.dropEffect = "none";
-    }
-    options.listEl.classList.toggle("is-drop-target", allowed);
-    options.listEl.classList.toggle("is-drop-forbidden", !allowed);
+    const drag = activeTreeDrag;
+    if (!drag) return;
+    const folder = dropFolderOf(event);
+    const mode = isCopyDrop(event) ? "copy" : "move";
+    const allowed = canDropTreeEntries(drag.entries, folder, mode, rootPath);
+    if (allowed) event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = allowed ? mode : "none";
+    paintDropRegion(allowed ? folder : null);
   };
-  options.listEl.ondragleave = () => {
-    options.listEl.classList.remove("is-drop-target", "is-drop-forbidden");
+  options.listEl.ondragleave = (event) => {
+    // Leaving a row for another row is not leaving the tree.
+    if (event.relatedTarget instanceof Node && options.listEl.contains(event.relatedTarget)) return;
+    paintDropRegion(null);
   };
   options.listEl.ondrop = (event) => {
-    if (!draggingEntry) return;
-    const target = event.target as HTMLElement | null;
-    if (target?.closest(".shader-ide-tree-row")) return;
-    const fallbackFolder = options.selectedFolderPath || rootPath;
-    const entry = draggingEntry;
-    const allowed = canDropEntryToFolder(entry, fallbackFolder);
+    const drag = activeTreeDrag;
+    if (!drag) return;
     event.preventDefault();
-    clearDropHints();
-    draggingEntry = null;
-    if (!allowed) return;
-    options.onDropEntry(entry, fallbackFolder);
+    const folder = dropFolderOf(event);
+    const mode = isCopyDrop(event) ? "copy" : "move";
+    const allowed = canDropTreeEntries(drag.entries, folder, mode, rootPath);
+    endDrag();
+    if (allowed) options.onDropEntries(drag.entries, folder, mode);
   };
+  // Fires on the dragged row (or the list it was in) however the drag ended.
+  options.listEl.ondragend = () => endDrag();
+  if (activeTreeDrag?.listEl === options.listEl) {
+    // Re-rendered mid-drag: mark the dragged rows again.
+    for (const item of options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-item[data-entry-key]")) {
+      item.classList.toggle("is-dragging", activeTreeDrag.keys.has(item.dataset.entryKey as VirtualWorkspaceEntryKey));
+    }
+  }
 
   // The search filtered out the new entry's folder: type the name at the top.
   if (creatingIn !== null && !focusInlineEditor) {

@@ -6,7 +6,6 @@ import {
   createVirtualFolder,
   deleteVirtualFile,
   deleteVirtualFolder,
-  getVirtualFileById,
   getVirtualFileParentPath,
   moveVirtualFile,
   moveVirtualFolder,
@@ -76,7 +75,7 @@ type WorkspaceRuntimeMutationsDeps = {
 export type WorkspaceRuntimeMutationsController = {
   createWorkspaceFolderAt: (parentPath: string) => void;
   createWorkspaceFileAt: (parentPath: string, templateId?: WorkspaceFileTemplateId) => void;
-  moveWorkspaceEntryByDrag: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => Promise<void>;
+  dropWorkspaceEntries: (entries: VirtualWorkspaceDragEntry[], targetFolderPath: string, mode: "move" | "copy") => Promise<void>;
   runWorkspaceContextAction: (actionId: WorkspaceContextActionId, target: VirtualWorkspaceContextTarget) => Promise<void>;
   commitInlineEdit: (name: string, refocus: boolean) => Promise<void>;
   cancelInlineEdit: (refocus: boolean) => void;
@@ -194,7 +193,7 @@ export function createWorkspaceRuntimeMutationsController(
     const key = toWorkspaceFolderSelectionKey(renamed.folderPath);
     selectEntry(key);
     await deps.finalizeWorkspaceMutation({
-      syncOptions: {},
+      syncOptions: { fileRemaps: renamed.fileRemaps },
       statusText: deps.text(state, "status.workspace.renamedFolder", { path: renamed.folderPath }),
     });
     if (refocus) deps.focusWorkspaceEntry(key);
@@ -214,38 +213,61 @@ export function createWorkspaceRuntimeMutationsController(
     startInlineEdit({ kind: "create-file", parentPath: parent, draft: initialName, initialName, templateId: template?.id ?? null });
   }
 
-  async function moveWorkspaceEntryByDrag(
-    entry: VirtualWorkspaceDragEntry,
+  // Drop from the tree: every entry moves (or, with the copy key, is copied)
+  // into the folder. Open tabs follow moved files; the dropped entries end up selected.
+  async function dropWorkspaceEntries(
+    entries: VirtualWorkspaceDragEntry[],
     targetFolderPath: string,
+    mode: "move" | "copy",
   ): Promise<void> {
-    if (entry.kind === "file") {
-      const file = getVirtualFileById(state.virtualWorkspace, entry.fileId);
-      if (!file) return;
-      const previousPath = file.path;
-      const moved = moveVirtualFile(state.virtualWorkspace, entry.fileId, targetFolderPath);
-      if (!moved.ok) {
-        deps.setStatus(state, deps.text(state, "status.workspace.move.failed", { reason: moved.reason }));
-        return;
+    const fileRemaps: VirtualWorkspaceFileRemap[] = [];
+    const resultKeys: VirtualWorkspaceEntryKey[] = [];
+    const resultPaths: string[] = [];
+    let failure: string | null = null;
+    for (const entry of entries) {
+      const sourcePath = entry.kind === "file" ? entry.filePath : entry.folderPath;
+      if (mode === "move" && (getVirtualFileParentPath(sourcePath) || state.virtualWorkspace.rootPath) === targetFolderPath) continue;
+      if (entry.kind === "file") {
+        const done = mode === "move"
+          ? moveVirtualFile(state.virtualWorkspace, entry.fileId, targetFolderPath)
+          : copyVirtualFile(state.virtualWorkspace, entry.fileId, targetFolderPath);
+        if (!done.ok) { failure = done.reason; continue; }
+        if (mode === "move") fileRemaps.push(...toSingleFileRemap(entry.fileId, sourcePath, done.file));
+        resultKeys.push(toWorkspaceFileSelectionKey(done.file.fileId));
+        resultPaths.push(done.file.path);
+        continue;
       }
-      await deps.finalizeWorkspaceMutation({
-        syncOptions: {
-          preferredOpenFileId: moved.file.fileId,
-          fileRemaps: toSingleFileRemap(entry.fileId, previousPath, moved.file),
-        },
-        statusText: deps.text(state, "status.workspace.movedFile", { path: moved.file.path }),
-      });
+      if (mode === "move") {
+        const moved = moveVirtualFolder(state.virtualWorkspace, entry.folderPath, targetFolderPath);
+        if (!moved.ok) { failure = moved.reason; continue; }
+        fileRemaps.push(...moved.fileRemaps);
+        resultKeys.push(toWorkspaceFolderSelectionKey(moved.folderPath));
+        resultPaths.push(moved.folderPath);
+      } else {
+        const copied = copyVirtualFolder(state.virtualWorkspace, entry.folderPath, targetFolderPath);
+        if (!copied.ok) { failure = copied.reason; continue; }
+        resultKeys.push(toWorkspaceFolderSelectionKey(copied.folderPath));
+        resultPaths.push(copied.folderPath);
+      }
+    }
+    if (resultKeys.length === 0) {
+      if (failure) deps.setStatus(state, deps.text(state, "status.workspace.move.failed", { reason: failure }));
       return;
     }
-
-    const moved = moveVirtualFolder(state.virtualWorkspace, entry.folderPath, targetFolderPath);
-    if (!moved.ok) {
-      deps.setStatus(state, deps.text(state, "status.workspace.move.failed", { reason: moved.reason }));
-      return;
-    }
-    await deps.finalizeWorkspaceMutation({
-      syncOptions: {},
-      statusText: deps.text(state, "status.workspace.movedFolder", { path: moved.folderPath }),
-    });
+    state.workspaceSelectedEntryKeys = new Set(resultKeys);
+    state.workspaceSelectionAnchorKey = resultKeys[resultKeys.length - 1];
+    state.virtualWorkspace.collapsedFolderPaths.delete(targetFolderPath);
+    const single = resultKeys.length === 1;
+    const isFile = single && resultKeys[0].startsWith("file:");
+    const statusText = !single
+      ? deps.text(state, mode === "move" ? "status.workspace.movedEntries" : "status.workspace.copiedEntries", {
+        count: resultKeys.length,
+        path: targetFolderPath,
+      })
+      : mode === "move"
+        ? deps.text(state, isFile ? "status.workspace.movedFile" : "status.workspace.movedFolder", { path: resultPaths[0] })
+        : deps.text(state, isFile ? "status.workspace.copiedFile" : "status.workspace.copiedFolder", { path: resultPaths[0] });
+    await deps.finalizeWorkspaceMutation({ syncOptions: { fileRemaps }, statusText });
   }
 
   async function runWorkspaceContextAction(
@@ -400,7 +422,7 @@ export function createWorkspaceRuntimeMutationsController(
       }
       state.workspaceClipboard = null;
       await deps.finalizeWorkspaceMutation({
-        syncOptions: {},
+        syncOptions: { fileRemaps: moved.fileRemaps },
         statusText: deps.text(state, "status.workspace.movedFolder", { path: moved.folderPath }),
       });
       return;
@@ -438,7 +460,7 @@ export function createWorkspaceRuntimeMutationsController(
   return {
     createWorkspaceFolderAt,
     createWorkspaceFileAt,
-    moveWorkspaceEntryByDrag,
+    dropWorkspaceEntries,
     runWorkspaceContextAction,
     commitInlineEdit,
     cancelInlineEdit,

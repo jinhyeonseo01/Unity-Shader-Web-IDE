@@ -41,7 +41,7 @@ type WorkspaceRuntimeSelectionContextDeps = {
   isEditWorkspacePageActive: () => boolean;
   onRunWorkspaceContextAction: (actionId: WorkspaceContextActionId, target: VirtualWorkspaceContextTarget) => Promise<void>;
   onRunViewerContextAction: (actionId: ViewerContextActionId, fileId: string) => Promise<void>;
-  onMoveWorkspaceEntryByDrag: (entry: VirtualWorkspaceDragEntry, targetFolderPath: string) => Promise<void>;
+  onDropWorkspaceEntries: (entries: VirtualWorkspaceDragEntry[], targetFolderPath: string, mode: "move" | "copy") => Promise<void>;
   onInlineEditCommit: (name: string, refocus: boolean) => Promise<void>;
   onInlineEditCancel: (refocus: boolean) => void;
   onOpenWorkspaceMenu: (anchorEl: HTMLElement) => void;
@@ -266,9 +266,10 @@ export function createWorkspaceRuntimeSelectionContextController(
       onContextMenu: (target, point) => {
         showWorkspaceContextMenu(target, point);
       },
-      onDropEntry: (entry, targetFolderPath) => {
-        void deps.onMoveWorkspaceEntryByDrag(entry, targetFolderPath);
+      onDropEntries: (entries, targetFolderPath, mode) => {
+        void deps.onDropWorkspaceEntries(entries, targetFolderPath, mode);
       },
+      dragCountLabel: deps.text(state, "workspace.drag.count"),
       inlineEdit: state.workspaceInlineEdit,
       inlineEditTexts: inlineEditTexts(),
       onInlineEditInput: (draft) => {

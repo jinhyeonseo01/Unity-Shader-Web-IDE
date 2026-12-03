@@ -323,7 +323,7 @@ export function createWorkspaceRuntimeController(
     isEditWorkspacePageActive: () => deps.isEditWorkspacePageActive(),
     onRunWorkspaceContextAction: (actionId, target) => mutations.runWorkspaceContextAction(actionId, target),
     onRunViewerContextAction: (actionId, fileId) => transfer.runViewerContextAction(actionId, fileId),
-    onMoveWorkspaceEntryByDrag: (entry, targetFolderPath) => mutations.moveWorkspaceEntryByDrag(entry, targetFolderPath),
+    onDropWorkspaceEntries: (entries, targetFolderPath, mode) => mutations.dropWorkspaceEntries(entries, targetFolderPath, mode),
     onInlineEditCommit: (name, refocus) => mutations.commitInlineEdit(name, refocus),
     onInlineEditCancel: (refocus) => mutations.cancelInlineEdit(refocus),
     onOpenWorkspaceMenu: (anchorEl) => showWorkspaceSwitcherMenu(anchorEl),
