@@ -248,6 +248,41 @@ function canDropTreeEntries(
   return entries.some((entry) => (parentPath(entryPath(entry)) || rootPath) !== targetFolderPath);
 }
 
+// Hovering a collapsed folder during a drag opens it (VS Code waits 500 ms).
+const DRAG_EXPAND_DELAY_MS = 500;
+let dragExpandTimer: { folder: string; handle: number } | null = null;
+
+function clearDragExpand(): void {
+  if (!dragExpandTimer) return;
+  window.clearTimeout(dragExpandTimer.handle);
+  dragExpandTimer = null;
+}
+
+// Near the top or bottom edge the tree scrolls, faster the closer the pointer.
+// dragover repeats while the pointer rests, so each event scrolls one step.
+const DRAG_SCROLL_EDGE_PX = 28;
+const DRAG_SCROLL_MAX_STEP_PX = 14;
+
+function scrollContainerOf(el: HTMLElement): HTMLElement | null {
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    const overflowY = window.getComputedStyle(node).overflowY;
+    if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight) return node;
+  }
+  return null;
+}
+
+function scrollTreeAtEdge(listEl: HTMLElement, clientY: number): void {
+  const scroller = scrollContainerOf(listEl);
+  if (!scroller) return;
+  const rect = scroller.getBoundingClientRect();
+  const fromTop = clientY - rect.top;
+  const fromBottom = rect.bottom - clientY;
+  const step = (distance: number): number =>
+    Math.ceil(DRAG_SCROLL_MAX_STEP_PX * (1 - Math.max(0, distance) / DRAG_SCROLL_EDGE_PX));
+  if (fromTop < DRAG_SCROLL_EDGE_PX) scroller.scrollTop -= step(fromTop);
+  else if (fromBottom < DRAG_SCROLL_EDGE_PX) scroller.scrollTop += step(fromBottom);
+}
+
 function showDragCountImage(event: DragEvent, count: number, label: string): void {
   if (!event.dataTransfer) return;
   const ghost = document.createElement("div");
@@ -627,6 +662,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   };
   const endDrag = (): void => {
     activeTreeDrag = null;
+    clearDragExpand();
     paintDropRegion(null);
     for (const item of options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-item.is-dragging")) {
       item.classList.remove("is-dragging");
@@ -666,6 +702,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       button.type = "button";
       const folderEntryKey = toWorkspaceFolderSelectionKey(row.path);
       wrap.dataset.dropFolder = row.path;
+      if (canToggle && row.isCollapsed) wrap.dataset.collapsedFolder = row.path;
       if (!isRootRow) dragEntryByKey.set(folderEntryKey, { kind: "folder", folderPath: row.path });
       button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-folder${
         options.selectedEntryKeys.has(folderEntryKey) ? " is-selected" : ""
@@ -808,11 +845,28 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     if (allowed) event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = allowed ? mode : "none";
     paintDropRegion(allowed ? folder : null);
+    const collapsedFolder = (event.target as Element | null)
+      ?.closest<HTMLElement>(".shader-ide-tree-row[data-collapsed-folder]")?.dataset.collapsedFolder || null;
+    if (collapsedFolder !== (dragExpandTimer?.folder ?? null)) {
+      clearDragExpand();
+      if (collapsedFolder) {
+        const onToggleFolder = options.onToggleFolder;
+        dragExpandTimer = {
+          folder: collapsedFolder,
+          handle: window.setTimeout(() => {
+            dragExpandTimer = null;
+            if (activeTreeDrag) onToggleFolder(collapsedFolder);
+          }, DRAG_EXPAND_DELAY_MS),
+        };
+      }
+    }
+    scrollTreeAtEdge(options.listEl, event.clientY);
   };
   options.listEl.ondragleave = (event) => {
     // Leaving a row for another row is not leaving the tree.
     if (event.relatedTarget instanceof Node && options.listEl.contains(event.relatedTarget)) return;
     paintDropRegion(null);
+    clearDragExpand();
   };
   options.listEl.ondrop = (event) => {
     const drag = activeTreeDrag;

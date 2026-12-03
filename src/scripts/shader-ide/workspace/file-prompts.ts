@@ -44,6 +44,17 @@ export type WorkspaceDialogConfirmRequest = {
   allowBackdropCancel?: boolean;
 };
 
+// Two answers and Cancel, e.g. Replace / Keep Both / Cancel.
+export type WorkspaceDialogChoiceRequest = {
+  title: string;
+  description?: string;
+  submitLabel: string;
+  alternateLabel: string;
+  cancelLabel: string;
+  tone?: WorkspaceDialogTone;
+  allowBackdropCancel?: boolean;
+};
+
 export type WorkspaceDialogAlertRequest = {
   title: string;
   description?: string;
@@ -56,6 +67,7 @@ export type WorkspaceDialogApi = {
   openInput: (request: WorkspaceDialogInputRequest) => Promise<string | null>;
   openSelect: (request: WorkspaceDialogSelectRequest) => Promise<string | string[] | null>;
   openConfirm: (request: WorkspaceDialogConfirmRequest) => Promise<boolean>;
+  openChoice: (request: WorkspaceDialogChoiceRequest) => Promise<"submit" | "alternate" | null>;
   openAlert: (request: WorkspaceDialogAlertRequest) => Promise<void>;
 };
 

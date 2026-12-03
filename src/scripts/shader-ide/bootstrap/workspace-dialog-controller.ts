@@ -2,6 +2,7 @@ import type { ViewerLayout } from "../ui/layout";
 import type {
   WorkspaceDialogAlertRequest,
   WorkspaceDialogApi,
+  WorkspaceDialogChoiceRequest,
   WorkspaceDialogConfirmRequest,
   WorkspaceDialogInputRequest,
   WorkspaceDialogSelectRequest,
@@ -17,6 +18,7 @@ type WorkspaceDialogLayout = Pick<
   | "workspaceDialogInputEl"
   | "workspaceDialogSelectEl"
   | "workspaceDialogCancelEl"
+  | "workspaceDialogAlternateEl"
   | "workspaceDialogSubmitEl"
   | "workspaceDialogCloseEl"
 >;
@@ -24,7 +26,7 @@ type WorkspaceDialogLayout = Pick<
 type WorkspaceDialogSubmitValue = string | string[] | boolean | null;
 
 type WorkspaceDialogSession = {
-  mode: "input" | "select" | "confirm" | "alert";
+  mode: "input" | "select" | "confirm" | "choice" | "alert";
   cancelValue: WorkspaceDialogSubmitValue;
   allowBackdropCancel: boolean;
   validate: (() => string | null) | null;
@@ -76,6 +78,8 @@ export function createWorkspaceDialogController(layout: WorkspaceDialogLayout): 
     layout.workspaceDialogSelectEl.size = 1;
     layout.workspaceDialogSelectEl.replaceChildren();
     layout.workspaceDialogCancelEl.hidden = false;
+    layout.workspaceDialogAlternateEl.hidden = true;
+    layout.workspaceDialogAlternateEl.textContent = "";
     layout.workspaceDialogSubmitEl.disabled = false;
     layout.workspaceDialogEl.dataset.mode = "";
     layout.workspaceDialogEl.dataset.tone = "default";
@@ -253,6 +257,34 @@ export function createWorkspaceDialogController(layout: WorkspaceDialogLayout): 
     });
   }
 
+  function openChoice(request: WorkspaceDialogChoiceRequest): Promise<"submit" | "alternate" | null> {
+    return new Promise<"submit" | "alternate" | null>((resolve) => {
+      replaceSession({
+        mode: "choice",
+        cancelValue: null,
+        allowBackdropCancel: request.allowBackdropCancel ?? true,
+        validate: null,
+        resolve: (value) => {
+          resolve(value === "submit" || value === "alternate" ? value : null);
+        },
+        submit: () => {
+          closeDialog("submit");
+        },
+      });
+      layout.workspaceDialogEl.dataset.mode = "choice";
+      layout.workspaceDialogEl.dataset.tone = request.tone || "default";
+      setDialogCopy(request.title, request.description);
+      layout.workspaceDialogCancelEl.textContent = request.cancelLabel;
+      layout.workspaceDialogAlternateEl.textContent = request.alternateLabel;
+      layout.workspaceDialogAlternateEl.hidden = false;
+      layout.workspaceDialogSubmitEl.textContent = request.submitLabel;
+      setDialogError(null);
+      window.requestAnimationFrame(() => {
+        layout.workspaceDialogSubmitEl.focus();
+      });
+    });
+  }
+
   function openAlert(request: WorkspaceDialogAlertRequest): Promise<void> {
     return new Promise<void>((resolve) => {
       replaceSession({
@@ -292,6 +324,9 @@ export function createWorkspaceDialogController(layout: WorkspaceDialogLayout): 
   layout.workspaceDialogCancelEl.addEventListener("click", () => {
     cancelDialog();
   });
+  layout.workspaceDialogAlternateEl.addEventListener("click", () => {
+    if (session?.mode === "choice") closeDialog("alternate");
+  });
   layout.workspaceDialogSubmitEl.addEventListener("click", () => {
     submitDialog();
   });
@@ -321,9 +356,8 @@ export function createWorkspaceDialogController(layout: WorkspaceDialogLayout): 
       return;
     }
     if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
-      if (event.target === layout.workspaceDialogSelectEl && layout.workspaceDialogSelectEl.multiple) {
-        // Allow Enter to confirm multi-select directly.
-      }
+      // Enter on a focused button presses that button (Keep Both, Cancel).
+      if (event.target instanceof HTMLButtonElement && event.target !== layout.workspaceDialogSubmitEl) return;
       event.preventDefault();
       event.stopPropagation();
       submitDialog();
@@ -338,6 +372,7 @@ export function createWorkspaceDialogController(layout: WorkspaceDialogLayout): 
       openInput,
       openSelect,
       openConfirm,
+      openChoice,
       openAlert,
     },
   };

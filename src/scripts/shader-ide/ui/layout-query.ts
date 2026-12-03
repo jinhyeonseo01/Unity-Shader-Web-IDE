@@ -106,6 +106,7 @@ export function queryViewerLayout(root: HTMLElement): ViewerLayout {
     workspaceDialogInputEl: root.querySelector<HTMLInputElement>("[data-ide-workspace-dialog-input]")!,
     workspaceDialogSelectEl: root.querySelector<HTMLSelectElement>("[data-ide-workspace-dialog-select]")!,
     workspaceDialogCancelEl: root.querySelector<HTMLButtonElement>("[data-ide-workspace-dialog-cancel]")!,
+    workspaceDialogAlternateEl: root.querySelector<HTMLButtonElement>("[data-ide-workspace-dialog-alternate]")!,
     workspaceDialogSubmitEl: root.querySelector<HTMLButtonElement>("[data-ide-workspace-dialog-submit]")!,
     workspaceDialogCloseEl: root.querySelector<HTMLButtonElement>("[data-ide-workspace-dialog-close]")!,
     workspaceContextMenuEl: root.querySelector<HTMLElement>("[data-ide-workspace-context]")!,

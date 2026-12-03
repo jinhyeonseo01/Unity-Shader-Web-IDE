@@ -547,6 +547,11 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "prompt.workspace.renameFile": "파일 이름 바꾸기",
   "prompt.workspace.renameFolder": "폴더 이름 바꾸기",
   "prompt.workspace.deleteConfirm": "\"{label}\"을(를) 삭제할까요?",
+  "prompt.workspace.moveConflict.title": "기존 항목을 바꿀까요?",
+  "prompt.workspace.moveConflict.one": "\"{folder}\"에 \"{name}\"이(가) 이미 있습니다. 옮기는 항목으로 바꿀까요?",
+  "prompt.workspace.moveConflict.many": "\"{folder}\"에 같은 이름의 항목 {count}개가 이미 있습니다. 옮기는 항목으로 바꿀까요?",
+  "prompt.workspace.moveConflict.replace": "바꾸기",
+  "prompt.workspace.moveConflict.keepBoth": "모두 유지",
 
   "editor.mode.view": "보기",
   "editor.mode.edit": "편집",

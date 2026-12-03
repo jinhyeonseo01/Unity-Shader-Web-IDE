@@ -553,6 +553,11 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "prompt.workspace.renameFile": "Переименовать файл",
   "prompt.workspace.renameFolder": "Переименовать папку",
   "prompt.workspace.deleteConfirm": "Удалить «{label}»?",
+  "prompt.workspace.moveConflict.title": "Заменить существующие элементы?",
+  "prompt.workspace.moveConflict.one": "\"{name}\" уже есть в \"{folder}\". Заменить его перемещаемым?",
+  "prompt.workspace.moveConflict.many": "В \"{folder}\" уже есть элементы с такими именами: {count}. Заменить их перемещаемыми?",
+  "prompt.workspace.moveConflict.replace": "Заменить",
+  "prompt.workspace.moveConflict.keepBoth": "Оставить оба",
 
   "editor.mode.view": "Просмотр",
   "editor.mode.edit": "Правка",

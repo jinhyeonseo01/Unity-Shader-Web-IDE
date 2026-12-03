@@ -535,6 +535,12 @@ export function renderViewerLayoutMarkup(
           </button>
           <button
             type="button"
+            class="shader-ide-btn shader-ide-btn--subtle"
+            data-ide-workspace-dialog-alternate
+            hidden
+          ></button>
+          <button
+            type="button"
             class="shader-ide-btn"
             data-ide-workspace-dialog-submit
           >

@@ -103,6 +103,7 @@ export type ViewerLayout = {
   workspaceDialogInputEl: HTMLInputElement;
   workspaceDialogSelectEl: HTMLSelectElement;
   workspaceDialogCancelEl: HTMLButtonElement;
+  workspaceDialogAlternateEl: HTMLButtonElement;
   workspaceDialogSubmitEl: HTMLButtonElement;
   workspaceDialogCloseEl: HTMLButtonElement;
   workspaceContextMenuEl: HTMLElement;

@@ -552,6 +552,11 @@ export const VIEWER_TEXT = {
   "prompt.workspace.renameFile": "Rename file",
   "prompt.workspace.renameFolder": "Rename folder",
   "prompt.workspace.deleteConfirm": "Delete \"{label}\"?",
+  "prompt.workspace.moveConflict.title": "Replace existing items?",
+  "prompt.workspace.moveConflict.one": "\"{name}\" already exists in \"{folder}\". Replace it with the one you are moving?",
+  "prompt.workspace.moveConflict.many": "{count} items already exist in \"{folder}\". Replace them with the ones you are moving?",
+  "prompt.workspace.moveConflict.replace": "Replace",
+  "prompt.workspace.moveConflict.keepBoth": "Keep Both",
 
   "editor.mode.view": "View",
   "editor.mode.edit": "Edit",

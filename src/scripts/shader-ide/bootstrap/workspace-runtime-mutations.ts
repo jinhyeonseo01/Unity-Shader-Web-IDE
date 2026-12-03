@@ -6,7 +6,9 @@ import {
   createVirtualFolder,
   deleteVirtualFile,
   deleteVirtualFolder,
+  getVirtualFileByPath,
   getVirtualFileParentPath,
+  getVirtualFolderDisplayName,
   moveVirtualFile,
   moveVirtualFolder,
   renameVirtualFile,
@@ -80,6 +82,9 @@ export type WorkspaceRuntimeMutationsController = {
   commitInlineEdit: (name: string, refocus: boolean) => Promise<void>;
   cancelInlineEdit: (refocus: boolean) => void;
 };
+
+// An entry a move takes along, or the entry already at the place it would land.
+type MoveEntry = { kind: "file"; fileId: string; path: string } | { kind: "folder"; path: string };
 
 function toSingleFileRemap(
   previousFileId: string,
@@ -213,6 +218,63 @@ export function createWorkspaceRuntimeMutationsController(
     startInlineEdit({ kind: "create-file", parentPath: parent, draft: initialName, initialName, templateId: template?.id ?? null });
   }
 
+  // The entry already where a move of `entry` into the folder would land.
+  // A folder that holds the moved entry is never one to replace.
+  function moveConflictOf(entry: MoveEntry, targetFolderPath: string): MoveEntry | null {
+    const destination = `${targetFolderPath}/${entry.path.split("/").pop() || ""}`;
+    if (entry.kind === "file") {
+      const existing = getVirtualFileByPath(state.virtualWorkspace, destination);
+      return existing && existing.fileId !== entry.fileId ? { kind: "file", fileId: existing.fileId, path: existing.path } : null;
+    }
+    if (destination === entry.path || !state.virtualWorkspace.folders.has(destination)) return null;
+    if (entry.path.startsWith(`${destination}/`)) return null;
+    return { kind: "folder", path: destination };
+  }
+
+  // VS Code asks once for all of a move's name clashes: replace them, keep both
+  // (the moved entry gets a numbered name), or cancel the move.
+  async function askMoveConflict(
+    conflicts: readonly MoveEntry[],
+    targetFolderPath: string,
+  ): Promise<"replace" | "keep-both" | null> {
+    if (conflicts.length === 0) return "keep-both";
+    const folder = getVirtualFolderDisplayName(targetFolderPath);
+    const answer = await deps.dialogApi.openChoice({
+      title: deps.text(state, "prompt.workspace.moveConflict.title"),
+      description: conflicts.length === 1
+        ? deps.text(state, "prompt.workspace.moveConflict.one", { name: conflicts[0].path.split("/").pop() || "", folder })
+        : deps.text(state, "prompt.workspace.moveConflict.many", { count: conflicts.length, folder }),
+      submitLabel: deps.text(state, "prompt.workspace.moveConflict.replace"),
+      alternateLabel: deps.text(state, "prompt.workspace.moveConflict.keepBoth"),
+      cancelLabel: deps.text(state, "layout.workspaceDialog.action.cancel"),
+      tone: "danger",
+    });
+    return answer === "submit" ? "replace" : answer === "alternate" ? "keep-both" : null;
+  }
+
+  // Deletes the entry a move replaces, if it is still there; returns the removed file ids.
+  function removeReplacedEntry(existing: MoveEntry): string[] {
+    if (existing.kind === "file") {
+      return deleteVirtualFile(state.virtualWorkspace, existing.fileId).ok ? [existing.fileId] : [];
+    }
+    const removed = deleteVirtualFolder(state.virtualWorkspace, existing.path);
+    return removed.ok ? removed.removedFileIds : [];
+  }
+
+  // Cut-paste asks like a drop. Null when cancelled, else the ids of replaced files.
+  async function replaceOnPaste(entry: MoveEntry, targetFolderPath: string): Promise<string[] | null> {
+    const conflict = moveConflictOf(entry, targetFolderPath);
+    const resolution = await askMoveConflict(conflict ? [conflict] : [], targetFolderPath);
+    if (!resolution) return null;
+    return resolution === "replace" && conflict ? removeReplacedEntry(conflict) : [];
+  }
+
+  function toMoveEntry(entry: VirtualWorkspaceDragEntry): MoveEntry {
+    return entry.kind === "file"
+      ? { kind: "file", fileId: entry.fileId, path: entry.filePath }
+      : { kind: "folder", path: entry.folderPath };
+  }
+
   // Drop from the tree: every entry moves (or, with the copy key, is copied)
   // into the folder. Open tabs follow moved files; the dropped entries end up selected.
   async function dropWorkspaceEntries(
@@ -220,13 +282,34 @@ export function createWorkspaceRuntimeMutationsController(
     targetFolderPath: string,
     mode: "move" | "copy",
   ): Promise<void> {
+    const rootPath = state.virtualWorkspace.rootPath;
+    const moving = mode === "move"
+      ? entries.filter((entry) => (getVirtualFileParentPath(toMoveEntry(entry).path) || rootPath) !== targetFolderPath)
+      : entries;
+    // Name clashes are a move's question; a copy always gets a free name.
+    const conflictByEntry = new Map<VirtualWorkspaceDragEntry, MoveEntry>();
+    if (mode === "move") {
+      for (const entry of moving) {
+        const conflict = moveConflictOf(toMoveEntry(entry), targetFolderPath);
+        if (conflict) conflictByEntry.set(entry, conflict);
+      }
+    }
+    const resolution = await askMoveConflict([...conflictByEntry.values()], targetFolderPath);
+    if (!resolution) return;
     const fileRemaps: VirtualWorkspaceFileRemap[] = [];
+    const removedFileIds: string[] = [];
+    const replacedPaths = new Set<string>();
     const resultKeys: VirtualWorkspaceEntryKey[] = [];
     const resultPaths: string[] = [];
     let failure: string | null = null;
-    for (const entry of entries) {
-      const sourcePath = entry.kind === "file" ? entry.filePath : entry.folderPath;
-      if (mode === "move" && (getVirtualFileParentPath(sourcePath) || state.virtualWorkspace.rootPath) === targetFolderPath) continue;
+    for (const entry of moving) {
+      const sourcePath = toMoveEntry(entry).path;
+      const conflict = conflictByEntry.get(entry);
+      // Each clash is replaced once: two dragged entries of one name keep both.
+      if (resolution === "replace" && conflict && !replacedPaths.has(conflict.path)) {
+        replacedPaths.add(conflict.path);
+        removedFileIds.push(...removeReplacedEntry(conflict));
+      }
       if (entry.kind === "file") {
         const done = mode === "move"
           ? moveVirtualFile(state.virtualWorkspace, entry.fileId, targetFolderPath)
@@ -267,7 +350,7 @@ export function createWorkspaceRuntimeMutationsController(
       : mode === "move"
         ? deps.text(state, isFile ? "status.workspace.movedFile" : "status.workspace.movedFolder", { path: resultPaths[0] })
         : deps.text(state, isFile ? "status.workspace.copiedFile" : "status.workspace.copiedFolder", { path: resultPaths[0] });
-    await deps.finalizeWorkspaceMutation({ syncOptions: { fileRemaps }, statusText });
+    await deps.finalizeWorkspaceMutation({ syncOptions: { fileRemaps, removedFileIds }, statusText });
   }
 
   async function runWorkspaceContextAction(
@@ -360,7 +443,7 @@ export function createWorkspaceRuntimeMutationsController(
         return;
       }
       await deps.finalizeWorkspaceMutation({
-        syncOptions: {},
+        syncOptions: { removedFileIds: removed.removedFileIds },
         statusText: deps.text(state, "status.workspace.deletedFolder", { path: label }),
       });
       return;
@@ -387,6 +470,8 @@ export function createWorkspaceRuntimeMutationsController(
           });
           return;
         }
+        const removedFileIds = await replaceOnPaste({ kind: "file", fileId: sourceFile.fileId, path: sourceFile.path }, targetFolderPath);
+        if (!removedFileIds) return;
         const moved = moveVirtualFile(state.virtualWorkspace, sourceFile.fileId, targetFolderPath);
         if (!moved.ok) {
           deps.setStatus(state, deps.text(state, "status.workspace.paste.failedReason", { reason: moved.reason }));
@@ -397,6 +482,7 @@ export function createWorkspaceRuntimeMutationsController(
           syncOptions: {
             preferredOpenFileId: moved.file.fileId,
             fileRemaps: toSingleFileRemap(sourceFile.fileId, sourceFile.path, moved.file),
+            removedFileIds,
           },
           statusText: deps.text(state, "status.workspace.movedFile", { path: moved.file.path }),
         });
@@ -415,6 +501,8 @@ export function createWorkspaceRuntimeMutationsController(
         });
         return;
       }
+      const removedFileIds = await replaceOnPaste({ kind: "folder", path: clipboard.path }, targetFolderPath);
+      if (!removedFileIds) return;
       const moved = moveVirtualFolder(state.virtualWorkspace, clipboard.path, targetFolderPath);
       if (!moved.ok) {
         deps.setStatus(state, deps.text(state, "status.workspace.paste.failedReason", { reason: moved.reason }));
@@ -422,7 +510,7 @@ export function createWorkspaceRuntimeMutationsController(
       }
       state.workspaceClipboard = null;
       await deps.finalizeWorkspaceMutation({
-        syncOptions: { fileRemaps: moved.fileRemaps },
+        syncOptions: { fileRemaps: moved.fileRemaps, removedFileIds },
         statusText: deps.text(state, "status.workspace.movedFolder", { path: moved.folderPath }),
       });
       return;

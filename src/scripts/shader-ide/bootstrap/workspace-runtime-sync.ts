@@ -1,5 +1,6 @@
 import type { ViewerManifest } from "../types";
 import {
+  getVirtualFileById,
   isVirtualFileId,
   listVirtualWorkspaceFiles,
   persistVirtualWorkspaceState,
@@ -130,6 +131,8 @@ export function createWorkspaceRuntimeSyncController(
     if (state.currentNav?.fileId === fileId) {
       state.currentNav = null;
     }
+    // A file that replaced this one under the same id keeps its selection.
+    if (getVirtualFileById(state.virtualWorkspace, fileId)) return;
     const selectionState = {
       selectedEntryKeys: state.workspaceSelectedEntryKeys,
       anchorKey: state.workspaceSelectionAnchorKey,
@@ -145,12 +148,18 @@ export function createWorkspaceRuntimeSyncController(
       fileRemapCount: options?.fileRemaps?.length || 0,
       removedFileCount: options?.removedFileIds?.length || 0,
     });
+    // Deleted files go before the remaps: a moved file can take a replaced file's
+    // id (Replace on a name clash), and must not inherit its tab state or model.
+    for (const fileId of options?.removedFileIds || []) {
+      // eslint-disable-next-line no-await-in-loop
+      await dropRuntimeFile(fileId);
+    }
     const remaps = options?.fileRemaps || [];
     applyFileRemapsToState(remaps);
 
     const virtualFiles = listVirtualWorkspaceFiles(state.virtualWorkspace);
     const liveVirtualIds = new Set(virtualFiles.map((file) => file.fileId));
-    const removed = new Set(options?.removedFileIds || []);
+    const removed = new Set<string>();
     for (const remap of remaps) {
       if (remap.previousFileId !== remap.file.fileId) {
         removed.add(remap.previousFileId);
