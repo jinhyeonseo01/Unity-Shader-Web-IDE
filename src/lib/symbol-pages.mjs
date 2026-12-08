@@ -16,8 +16,8 @@ import { DEFAULT_GENERATED_ROOT, readIndexV5 } from "./index-v5.mjs";
 import { rowInProfile } from "../analysis-core/index-client/chunk.ts";
 import { expandMacrosOfFile } from "./macro-expansion.mjs";
 
-// Human-reviewed 1-3 sentence descriptions of core symbols (plan §3.10 4),
-// name -> text. Only reviewed text goes in; generated drafts stay out.
+// 1-3 sentence descriptions of core symbols (plan §3.10 4), name -> text. Only
+// text checked against the definition code goes in (docs/reviews/symbol-descriptions-*).
 const DESCRIPTIONS_PATH = path.resolve("src/data/symbol-descriptions.json"); // builds run from the repo root
 const readDescriptions = () => (fs.existsSync(DESCRIPTIONS_PATH) ? JSON.parse(fs.readFileSync(DESCRIPTIONS_PATH, "utf8")) : {});
 

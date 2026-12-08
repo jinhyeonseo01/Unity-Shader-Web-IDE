@@ -19,7 +19,7 @@ export type IdeSymbolDefinition = {
 export type IdeSymbolSeo = {
   name: string;
   routePath: string;
-  description: string; // human-reviewed description (src/data/symbol-descriptions.json), empty when none
+  description: string; // reviewed description (src/data/symbol-descriptions.json), empty when none
   kinds: string[];
   packages: string[];
   packageVersion: string;

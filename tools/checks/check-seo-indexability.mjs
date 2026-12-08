@@ -225,8 +225,8 @@ function readTitleText(htmlSource) {
 }
 
 function readMetaDescription(htmlSource) {
-  const match = htmlSource.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["'][^>]*>/i);
-  return stripHtmlToText(match?.[1] || "");
+  const match = htmlSource.match(/<meta[^>]+name=["']description["'][^>]+content=(["'])((?:(?!\1)[\s\S])+)\1[^>]*>/i);
+  return stripHtmlToText(match?.[2] || "");
 }
 
 function hasMetaNameContent(htmlSource, metaName) {
