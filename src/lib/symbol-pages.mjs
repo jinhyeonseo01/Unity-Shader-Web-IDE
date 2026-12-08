@@ -24,6 +24,13 @@ const readDescriptions = () => (fs.existsSync(DESCRIPTIONS_PATH) ? JSON.parse(fs
 const PAGE_KINDS = new Set(["function", "struct", "macro"]);
 // Include guards: `FOO_INCLUDED`, `FOO_HLSL`, `__FOO_HLSL__`, `__ACES__`.
 const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)_*$|^__[A-Z0-9_]+__$/;
+// Built-in headers are the API of CG shaders (UI, TextMesh Pro, Built-in
+// pipeline), whose users are not in the index: their names get a page without
+// any indexed use (plan §9 10), except library internals.
+const INTERNAL_NAME_RE = /^_|Private|^DEFAULT_|INTERNAL/i;
+const VENDOR_LIBRARY_RE = /\/GraniteShaderLib\w*\.cginc$/;
+const isBuiltinApi = (definition) => definition.package === "Built-in"
+  && !INTERNAL_NAME_RE.test(definition.name) && !VENDOR_LIBRARY_RE.test(definition.fileId);
 const ROLE_DECL = 0;
 const USED_IN_LIMIT = 12; // files listed on a symbol page (most uses first)
 
@@ -229,7 +236,7 @@ function collectSymbolPages(generatedRoot) {
   const pages = [];
   for (const spellings of byFoldedName.values()) {
     const uses = spellings.reduce((n, s) => n + (useCount.get(s) ?? 0), 0);
-    if (uses === 0) continue;
+    if (uses === 0 && !spellings.some((s) => byName.get(s).some(isBuiltinApi))) continue;
     spellings.sort((a, b) => (useCount.get(b) ?? 0) - (useCount.get(a) ?? 0) || a.localeCompare(b));
     const name = spellings[0];
     const definitions = spellings.flatMap((s) => byName.get(s));

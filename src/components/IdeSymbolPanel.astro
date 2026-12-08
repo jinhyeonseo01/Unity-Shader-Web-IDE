@@ -14,7 +14,9 @@ const { symbol } = Astro.props as Props;
 const definitionLabel = symbol.kinds.length === 1 && symbol.kinds[0] === "function" ? "overload" : "definition";
 const definitionCount = symbol.definitions.length;
 const definitionCountText = `${definitionCount} ${definitionLabel}${definitionCount === 1 ? "" : "s"}`;
-const useText = `used ${symbol.useCount.toLocaleString("en-US")}× in ${symbol.usedInFiles.toLocaleString("en-US")} file${symbol.usedInFiles === 1 ? "" : "s"}`;
+const useText = symbol.useCount > 0
+  ? `used ${symbol.useCount.toLocaleString("en-US")}× in ${symbol.usedInFiles.toLocaleString("en-US")} file${symbol.usedInFiles === 1 ? "" : "s"}`
+  : "no use in the indexed package shaders";
 const packageText = `${symbol.packages.join(" · ")}${symbol.packageVersion ? ` ${symbol.packageVersion}` : ""}`;
 const fileNameOf = (fileId: string) => fileId.split("/").at(-1) || fileId;
 ---

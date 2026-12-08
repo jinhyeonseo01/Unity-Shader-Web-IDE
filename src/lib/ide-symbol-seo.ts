@@ -52,7 +52,7 @@ export function getSymbolSeoDescription(symbol: IdeSymbolSeo): string {
   const overloads = count > 1
     ? ` ${count} ${symbol.kinds.length === 1 && symbol.kinds[0] === "function" ? "overloads" : "definitions"}.`
     : "";
+  const uses = symbol.useCount > 0 ? ` Used ${symbol.useCount} times in ${symbol.usedInFiles} files.` : "";
   return `${symbol.description ? `${symbol.description} ` : ""}${symbol.name} in Unity ${packageLabel(symbol)} shader source: ${first.detail}, defined in `
-    + `${fileNameOf(first.fileId)}:${first.line}.${overloads} Used ${symbol.useCount} times in `
-    + `${symbol.usedInFiles} files. Open it in the ${SITE_NAME}.`;
+    + `${fileNameOf(first.fileId)}:${first.line}.${overloads}${uses} Open it in the ${SITE_NAME}.`;
 }
