@@ -33,6 +33,15 @@ function writeWidths(widths: Partial<Record<PanelName, number>>): void {
 
 const cssVar = (name: PanelName) => `--ide-${name}-width`;
 
+/** Saved panel widths onto the shell as soon as it is drawn (no width jump when the handles mount). */
+export function applyStoredPanelWidths(shellEl: HTMLElement): void {
+  const widths = readWidths();
+  for (const name of Object.keys(LIMITS) as PanelName[]) {
+    const saved = widths[name];
+    if (saved) shellEl.style.setProperty(cssVar(name), `${saved}px`);
+  }
+}
+
 export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<PanelName, HTMLElement>>, labels: { resize: string }): void {
   const widths = readWidths();
   for (const name of Object.keys(panels) as PanelName[]) {

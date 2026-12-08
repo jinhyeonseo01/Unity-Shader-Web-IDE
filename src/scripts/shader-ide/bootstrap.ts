@@ -4,7 +4,8 @@ import { mountActivityView, setActivityNotice } from "./viewer/activity";
 import { profileKeywordTokens } from "./bootstrap/rendering-environment-state";
 import { bindFilesSearchShortcut } from "./ui/files-panel";
 import { bindIndexKeyboard } from "./ui/symbol-index-page";
-import { mountPanelResizers } from "./ui/panel-resize";
+import { applyStoredPanelWidths, mountPanelResizers } from "./ui/panel-resize";
+import { applyInitialSideCollapse, defaultSideViewId } from "./ui/side-views";
 import type { ViewerManifest } from "./types";
 import { loadUnityLanguageCatalog } from "./language/catalog";
 import { registerShaderLanguages } from "./language/monaco-languages";
@@ -430,6 +431,24 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     initialZoomPercent: settings.initialZoomPercent,
   });
 
+  // The shell (toolbar, panels, tab strip) needs only the locale: draw it
+  // before waiting for Monaco and the manifest, so the page shows the IDE at
+  // once instead of an empty root (LCP). The routing step above has already
+  // read the help catalog this replaces. Controls are wired further down.
+  const layout = mountViewerLayout(root, routing.locale);
+  applyInitialSideCollapse(layout.shellEl, defaultSideViewId(root));
+  applyStoredPanelWidths(layout.shellEl);
+  // The page mode drives the toolbar and footer layout (narrow screens);
+  // the workbench sets the same value once it is wired.
+  const initialSurfaceMode = resolveViewerWorkbenchPageMode(routing.routePageId).surfaceMode;
+  layout.mainEl.dataset.idePageMode = initialSurfaceMode;
+  layout.shellEl.dataset.idePageMode = initialSurfaceMode;
+  // Rail buttons on this page before the views register (narrow toolbars
+  // leave room for them): Files everywhere, Outline off the graph, and the
+  // two code tools on the code page (registerSidePanelViews, highlight-preprocess-ui).
+  const initialRailCount = initialSurfaceMode === "code" ? 4 : initialSurfaceMode === "graph" ? 1 : 2;
+  layout.shellEl.style.setProperty("--ide-side-rail-count", String(initialRailCount));
+
   // The saved workspaces load with the rest, so the first analysis already
   // sees them (includes between workspace files resolve from the start).
   const [monaco, manifest, virtualWorkspace] = await Promise.all([
@@ -448,7 +467,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   registerShaderLanguages(monaco, catalog, {
     dimInactiveSemanticTokens: settings.inactiveSemanticDimmingEnabled,
   });
-  const layout = mountViewerLayout(root, routing.locale);
   const mobilePanelLayoutMedia = window.matchMedia(NARROW_LAYOUT_QUERY);
   // Narrow screens: no minimap, the code gets the width (2026-11-27).
   const minimapEnabledForViewport = () => embedSurface !== "code" && !mobilePanelLayoutMedia.matches;
