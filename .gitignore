@@ -5,7 +5,6 @@ node_modules/
 .cache/
 .astro/
 dist/
-dist-viewer-check/
 
 # Unity local-generated artifacts
 [Ll]ibrary/
@@ -29,7 +28,6 @@ Thumbs.db
 _tmp_*
 /.tmp-*/
 zzz_*/
-tmp-delete-test.txt
 /.pnpm-home/
 /.npm-cache/
 /.tmp/
@@ -42,7 +40,6 @@ tmp-delete-test.txt
 .playwright-cli/
 /output/
 
-PackageLoader/
 
 # Index v5 output (rebuilt by `pnpm build`/`pnpm dev` when its inputs change)
 /public/generated/v5/

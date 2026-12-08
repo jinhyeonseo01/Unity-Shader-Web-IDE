@@ -54,6 +54,19 @@ pnpm verify     # 전체 검증 (약 3분)
 
 배포 URL은 `SITE_URL` 환경 변수로 지정합니다. `sitemap`과 `robots.txt`는 빌드할 때 생성됩니다.
 
+## 배포
+
+`main`에 push하면 Cloudflare Pages가 사이트를 빌드해서 배포합니다. 셰이더 인덱스는 Cloudflare에서 만들지 않고, 개발 PC에서 만든 배포용 사본(`release/index-v5/`)을 씁니다.
+
+```bash
+pnpm verify          # 전체 검증
+pnpm release:index   # 배포용 인덱스 갱신 (입력이 그대로면 바뀌는 것 없음)
+git add release/index-v5 && git commit
+git push             # main
+```
+
+배포용 인덱스가 코드와 맞지 않으면 Cloudflare 빌드가 실패하고 직전 배포가 유지됩니다. 자세한 내용은 `docs/plans/IDE_INTELLISENSE_REBUILD_PLAN.md` §9 "배포"에 있습니다.
+
 ## 셰이더 패키지 갱신
 
 ```bash

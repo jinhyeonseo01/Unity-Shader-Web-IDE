@@ -764,8 +764,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 #### 사람 작업
 - Search Console·Bing 등록과 sitemap 제출
-- 첫 Cloudflare 빌드 확인: 이 브랜치를 `main`에 합쳐 push한 뒤 빌드 성공과 걸린 시간, Node 22.23.5에서의 동작을 본다(아래 "배포")
-- (선택) 로컬 `PackageLoader/`(1.9GB, git 제외) 삭제. 쓰는 곳이 없다(§8 4)
+- 첫 Cloudflare 빌드 확인: 이 브랜치는 2026-12-09 로컬 `main`에 머지했다. `main`을 push한 뒤 빌드 성공과 걸린 시간, Node 22.23.5에서의 동작을 본다(아래 "배포")
 - `docs/reviews/definition-sample-2026-11-21.md` 판정 열 채우기(§2.3.3)
 
 ### 배포 (2026-12-09 결정)
@@ -788,7 +787,8 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
 
 ### 인수인계 (2026-12-09 갱신)
 - 현재 상태
-  - Phase 0~7, 우선 작업 NC·PA, 점검 A~C, R1~R11, 워크스페이스 W1~W7, 남은 작업 1~8이 끝났다(위 "끝낸 단계"). 남은 개발 작업은 위 "남은 작업"이다
+  - Phase 0~7, 우선 작업 NC·PA, 점검 A~C, R1~R11, 워크스페이스 W1~W7, 남은 작업 1~8과 10, 배포 방식 B가 끝났다(위 "끝낸 단계"). 남은 개발 작업은 위 "남은 작업"이다
+  - 배포: `main` push → Cloudflare Pages가 사이트만 빌드. 색인은 `pnpm release:index`로 `release/index-v5/`에 커밋한다(위 "배포")
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
   - 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 메모리 상태를 동기로 읽는다
   - 소스 폴더는 `src/scripts/shader-ide`. 이름표, 저장 키, 그래프 실험 경로의 V2도 정리했다

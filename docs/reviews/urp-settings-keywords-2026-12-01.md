@@ -185,7 +185,7 @@ URP가 아니라 엔진이 정한다. 대부분 키워드가 아니라 define이
 
 ## 기존 프리셋 판정 (3단계 미리 보기)
 
-`src/scripts/shader-viewer-v2/highlight-macro-controls.ts` `HIGHLIGHT_MACRO_PRESETS`를 위 규칙에 대 보았다. 고치는 것은 3단계(새 모델로 옮길 때)다.
+`src/scripts/shader-ide/highlight-macro-controls.ts` `HIGHLIGHT_MACRO_PRESETS`를 위 규칙에 대 보았다. 고치는 것은 3단계(새 모델로 옮길 때)다.
 
 | 프리셋 | 판정 | 이유 |
 |---|---|---|
