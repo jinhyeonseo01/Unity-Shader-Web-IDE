@@ -728,7 +728,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 검증·빌드 속도 정리 | 전체 검증 약 17분 → 약 3분(`pnpm verify`) — `a3c0ebcb`, `34ec2f84`, `0c0a4164` | 검증·빌드 속도 정리 |
 | `#define` 본문 속 매크로 이름 연결 | 전개되지 않는 본문의 매크로 이름 822곳 연결 — `e26a79e1` | 버그 |
 | 계획 문서 정리 | 끝난 단계의 기록을 기록 문서로 옮김(1,802 → 998줄) — `6ff05a34` | — |
-| R1 색인 캐시 | 색인 폴더 이름 = 내용 해시, 버전 정합성 — `0101bbd5`. 배포본 응답 헤더 확인이 남음(사람) | R1 |
+| R1 색인 캐시 | 색인 폴더 이름 = 내용 해시, 버전 정합성 — `0101bbd5`. 배포본 응답 헤더 확인(2026-12-09): `current.json` `no-cache`, 색인 폴더 파일 `max-age=31536000, immutable` | R1 |
 | R2 진행 상태 표시 | 색인 로드·파일 열기·분석 대기 표시 — `98be1fce` | R2 |
 | R3 패키지 순서 | URP → CORE → BUILTIN(`src/lib/package-order.mjs`) — `0e431cbe` | R3 |
 | R4 좌측 파일 패널 | 필터·아웃라인·폭 조절 — `b6e9cc0a`, `cc17fbf3`, `a688e83b` | R4 |
@@ -764,7 +764,6 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 #### 사람 작업
 - Search Console·Bing 등록과 sitemap 제출
-- 첫 Cloudflare 빌드 확인: 이 브랜치는 2026-12-09 로컬 `main`에 머지했다. `main`을 push한 뒤 빌드 성공과 걸린 시간, Node 22.23.5에서의 동작을 본다(아래 "배포")
 - `docs/reviews/definition-sample-2026-11-21.md` 판정 열 채우기(§2.3.3)
 
 ### 배포 (2026-12-09 결정)
@@ -780,6 +779,7 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
 - Cloudflare 설정(2026-12-09 읽어 확인, 바꿀 것 없음): 운영 브랜치 `main`, 자동 배포 켜짐, 미리보기 배포 꺼짐, 빌드 명령 `pnpm run build`, 출력 `dist`, 빌드 이미지 v3, 환경 변수 없음
 - Node는 `.node-version`·`.nvmrc`의 22.23.5. 색인 생성기에는 22.18 이상이 필요하다(`package.json` `engines`)
 - Cloudflare 빌드는 검사를 돌리지 않는다. push 전에 `pnpm verify`를 통과시킨다
+- 첫 빌드(2026-12-09, `main` `04432c07`): 성공. Cloudflare가 `.node-version`과 `packageManager`에서 Node 22.23.5·pnpm 11.7.0을 골랐다. 빌드 단계 2분 47초(의존성 설치 포함), 배포 37초. 운영 사이트에서 IDE가 새 색인(`17.6.0-921266f9`)을 읽는 것을 확인했다
 - 방식 B를 고른 근거(2026-12-09 측정): 색인 생성의 최대 메모리가 작업 프로세스 1개 3.95GB, 4개 5.18GB, 16개 10.97GB(시간 175초 / 70초 / 41초). 프로세스 수는 CPU 수로 정해지고 Pages 빌드의 메모리 한도는 확인하지 못했다. 사이트 빌드만은 22초·1.42GB(CPU 2개 제한)
 - 저장소 크기: 색인 1,078개 파일 26MB, git 압축 약 4MB. `.cginc` 작업 전후의 갱신분은 약 0.2MB였다. Unity 패키지 갱신이나 색인 형식 변경 때는 4MB 가까이 늘 수 있다
 
@@ -793,7 +793,7 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
   - 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 메모리 상태를 동기로 읽는다
   - 소스 폴더는 `src/scripts/shader-ide`. 이름표, 저장 키, 그래프 실험 경로의 V2도 정리했다
   - 검증은 `pnpm verify` 하나로 돈다(약 3분, 7개 검사). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`
-  - 남은 확인: R1 배포본 응답 헤더(배포 뒤). W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 fixture로만 확인했고, 브라우저에서는 번갈아 고치는 경우만 봤다
+  - 남은 확인: W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 fixture로만 확인했고, 브라우저에서는 번갈아 고치는 경우만 봤다
   - `navigator.storage.persist()`는 넣지 않았다(Firefox가 권한 창을 띄운다). 넣는다면 사용자가 무언가 저장할 때 한 번
   - 시작하기 화면의 주제 카드 목록은 `bootstrap/quick-start.ts` `TOPICS`(없는 경로는 빠진다)
 - 작업 규칙과 주의
