@@ -3,7 +3,7 @@ title: Analyzer und Schlüsselwörter
 summary: Host-Shader und Pass, Rendering-Umgebung, Voreinstellungen und einzelne Schlüsselwörter sowie abgeblendeter Code
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ Der Tab **Einzelne Makros** schaltet Schlüsselwörter einzeln ein und aus. Klic
 
 - **Brücke zurücksetzen** im Analyzer: setzt Host und Pass der aktuellen Datei auf automatisch zurück.
 - Nur die überschriebenen Schlüsselwörter auf die Werte der Umgebung: **Überschreibungen entfernen** unter **Rendering-Umgebung** auf dem Tab **Voreinstellungen · Rendering-Umgebung**.
-- Alles, einschließlich Schlüsselwörtern, Voreinstellungen und Rendering-Umgebung, auf den Anfangszustand: **Einstellungen zurücksetzen** in den [Anzeigeeinstellungen](?doc=display-settings).
+- Alles, einschließlich Schlüsselwörtern, Voreinstellungen und Rendering-Umgebung, auf den Anfangszustand: **Alles zurücksetzen** in den [Anzeigeeinstellungen](?doc=display-settings).

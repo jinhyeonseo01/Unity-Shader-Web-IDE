@@ -38,12 +38,15 @@ import {
 } from "./highlight-preprocess-ui";
 import { getEnabledHighlightMacroList } from "./highlight-macro-state";
 import type { RuntimeState } from "./runtime-state";
+import type { SettingsResetScope } from "../state/settings-reset";
 
 export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysisDeps, "syncUi"> & {
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   requestProjectSymbolHydration: () => Promise<void>;
   clearRecentHistory: () => void;
   resetWorkspaceData: () => Promise<void>;
+  /** Code zoom (both widths) and side panel width back to their defaults. */
+  resetScreenLayout: () => void;
 };
 
 export type HighlightPreprocessController = {
@@ -326,8 +329,9 @@ export function createHighlightPreprocessController(
     }
   }
 
-  async function resetDetailedSettingsToDefaults(): Promise<void> {
-    try {
+  // One function per group of the settings reset (state/settings-reset.ts).
+  const resetSettingsScope: Record<SettingsResetScope, () => Promise<void>> = {
+    display: async () => {
       await analysis.applyInactiveSemanticDimmingSetting(DEFAULT_INACTIVE_SEMANTIC_DIMMING, {
         persist: true,
         announce: false,
@@ -336,17 +340,32 @@ export function createHighlightPreprocessController(
         persist: true,
         announce: false,
       });
+    },
+    keywords: async () => {
       const { environment, enabledMacros } = presetSelection(createDefaultRenderingEnvironment(), DEFAULT_HIGHLIGHT_MACRO_PRESET_ID);
       await analysis.commitHighlightMacroSelection(enabledMacros, { nextSavedCustomMacros: [], statusText: null, environment });
-      const currentFileId = state.documentState.currentFileId;
-      if (currentFileId) {
-        await analysis.applyAnalysisBridgeSettingsForFile(currentFileId, createDefaultAnalysisBridgeSettings());
-      }
       state.highlightMacroSearchQuery = "";
       analysis.setHighlightSettingsMacroActiveTab("presets");
-      deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.completed"));
+    },
+    // Every file with a saved host, not only the open one.
+    bridges: async () => {
+      for (const fileId of [...state.analysisBridgeSettingsByFileId.keys()]) {
+        await analysis.applyAnalysisBridgeSettingsForFile(fileId, createDefaultAnalysisBridgeSettings());
+      }
+    },
+    screen: async () => deps.resetScreenLayout(),
+  };
+
+  async function resetSettings(scopes: SettingsResetScope[]): Promise<void> {
+    try {
+      for (const scope of scopes) await resetSettingsScope[scope]();
+      deps.setStatus(state, scopes.length === 1
+        ? deps.text(state, "status.highlightSettings.reset.scopeCompleted", {
+          scope: deps.text(state, `layout.highlightSettings.reset.${scopes[0]}.title`),
+        })
+        : deps.text(state, "status.highlightSettings.reset.completed"));
     } catch (error) {
-      console.warn("[shader-ide] detailed settings reset failed", { error });
+      console.warn("[shader-ide] settings reset failed", { scopes, error });
       deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.failed", {
         reason: error instanceof Error ? error.message : String(error),
       }));
@@ -384,7 +403,7 @@ export function createHighlightPreprocessController(
     },
     onToggleRuntimeTrace: () => applyRuntimeTraceEnabledSetting(!state.runtimeTraceEnabled),
     onClearRecentHistory: () => clearRecentHistoryFromUi(),
-    onResetDetailedSettings: () => resetDetailedSettingsToDefaults(),
+    onResetSettings: (scopes) => resetSettings(scopes),
     onResetWorkspaceData: () => resetWorkspaceDataFromUi(),
     onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),
     onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),

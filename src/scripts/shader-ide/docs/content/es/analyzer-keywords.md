@@ -3,7 +3,7 @@ title: Analizador y palabras clave
 summary: Shader anfitrión y pase, entorno de renderizado, preajustes y palabras clave individuales, y código atenuado
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ La pestaña **Macros individuales** activa y desactiva palabras clave de una en 
 
 - **Restablecer puente** en el analizador: devuelve a automático el anfitrión y el pase del archivo actual.
 - Solo las palabras clave anuladas, a los valores del entorno: **Quitar anulaciones** en **Entorno de renderizado**, en la pestaña **Preajustes · Entorno de renderizado**.
-- Todo, incluidas las palabras clave, los preajustes y el entorno de renderizado, al estado inicial: **Restablecer ajustes** en [Ajustes de visualización](?doc=display-settings).
+- Todo, incluidas las palabras clave, los preajustes y el entorno de renderizado, al estado inicial: **Restablecer todo** en [Ajustes de visualización](?doc=display-settings).

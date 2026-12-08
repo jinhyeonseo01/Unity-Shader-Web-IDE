@@ -1,4 +1,5 @@
 import type { ViewerTextKey, ViewerTextParams } from "../i18n-types";
+import { SETTINGS_RESET_SCOPES } from "../state/settings-reset";
 
 type LayoutText = (key: ViewerTextKey, params?: ViewerTextParams) => string;
 
@@ -305,19 +306,35 @@ export function renderViewerLayoutMarkup(
             ${text("layout.highlightSettings.recentHistory.button")}
           </button>
         </div>
-        <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action">
-          <div class="shader-ide-highlight-settings-copy">
-            <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.reset.title")}</p>
-            <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.reset.description")}</p>
+        <div class="shader-ide-settings-reset" role="group" aria-label="${text("layout.highlightSettings.reset.title")}">
+          <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action">
+            <div class="shader-ide-highlight-settings-copy">
+              <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.reset.title")}</p>
+              <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.reset.description")}</p>
+            </div>
+            <button
+              type="button"
+              class="shader-ide-btn shader-ide-btn--subtle shader-ide-btn--danger-subtle"
+              data-ide-highlight-settings-reset="all"
+            >
+              ${text("layout.highlightSettings.reset.button")}
+            </button>
           </div>
-          <button
-            type="button"
-            class="shader-ide-btn shader-ide-btn--subtle shader-ide-btn--danger-subtle"
-            data-ide-highlight-settings-reset-settings
-            title="${text("layout.highlightSettings.reset.description")}"
-          >
-            ${text("layout.highlightSettings.reset.button")}
-          </button>
+          ${SETTINGS_RESET_SCOPES.map((scope) => `
+          <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action shader-ide-settings-reset-scope">
+            <div class="shader-ide-highlight-settings-copy">
+              <p class="shader-ide-highlight-settings-row-title">${text(`layout.highlightSettings.reset.${scope}.title`)}</p>
+              <p class="shader-ide-highlight-settings-row-description">${text(`layout.highlightSettings.reset.${scope}.description`)}</p>
+            </div>
+            <button
+              type="button"
+              class="shader-ide-btn shader-ide-btn--subtle"
+              data-ide-highlight-settings-reset="${scope}"
+              aria-label="${text("layout.highlightSettings.reset.scopeAria", { scope: text(`layout.highlightSettings.reset.${scope}.title`) })}"
+            >
+              ${text("layout.highlightSettings.reset.scopeButton")}
+            </button>
+          </div>`).join("")}
         </div>
         <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action">
           <div class="shader-ide-highlight-settings-copy">

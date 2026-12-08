@@ -3,7 +3,7 @@ title: Analyzer and keywords
 summary: Host shader and pass, rendering environment, presets and individual keywords, and dimmed code
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ The **Individual Macros** tab turns keywords on and off one at a time. Click a r
 
 - **Reset Bridge** in the analyzer: puts the host and pass of the current file back to auto.
 - Only the overridden keywords back to the environment's values: **Clear overrides** under **Rendering Environment** on the **Presets · Rendering Environment** tab.
-- Everything, keywords, presets and the rendering environment included, back to the start: **Reset Settings** in [Display settings](?doc=display-settings).
+- Everything, keywords, presets and the rendering environment included, back to the start: **Reset All** in [Display settings](?doc=display-settings).

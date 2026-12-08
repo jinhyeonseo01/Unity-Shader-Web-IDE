@@ -3,7 +3,7 @@ title: Analyseur et mots-clés
 summary: Shader hôte et passe, environnement de rendu, préréglages et mots-clés individuels, code estompé
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ L'onglet **Macros individuelles** active et désactive les mots-clés un par un.
 
 - **Réinitialiser le pont** dans l'analyseur : remet l'hôte et la passe du fichier courant en automatique.
 - Seulement les mots-clés remplacés, aux valeurs de l'environnement : **Effacer les remplacements** sous **Environnement de rendu** dans l'onglet **Préréglages · Environnement de rendu**.
-- Tout, mots-clés, préréglages et environnement de rendu compris, à l'état de départ : **Réinitialiser les réglages** dans [Affichage](?doc=display-settings).
+- Tout, mots-clés, préréglages et environnement de rendu compris, à l'état de départ : **Tout réinitialiser** dans [Affichage](?doc=display-settings).

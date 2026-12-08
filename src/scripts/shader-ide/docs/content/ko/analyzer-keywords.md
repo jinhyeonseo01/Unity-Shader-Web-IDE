@@ -3,7 +3,7 @@ title: 분석기와 키워드
 summary: Host 셰이더와 Pass, 렌더링 환경, 프리셋과 개별 키워드, 흐려지는 코드
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 
 - 분석기의 **브리지 초기화**: 지금 파일의 Host·Pass 선택을 자동으로 되돌립니다.
 - 덮어쓴 키워드만 환경 값으로: **프리셋 · 렌더링 환경** 탭의 **렌더링 환경** 아래 **덮어쓰기 지우기**.
-- 키워드, 프리셋, 렌더링 환경까지 모두 처음으로: [표시 설정](?doc=display-settings)의 **설정 초기화**.
+- 키워드, 프리셋, 렌더링 환경까지 모두 처음으로: [표시 설정](?doc=display-settings)의 **모두 초기화**.

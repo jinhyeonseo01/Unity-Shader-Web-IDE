@@ -67,7 +67,8 @@ export type ViewerLayout = {
   highlightSettingsRangeToggleEl: HTMLButtonElement;
   highlightSettingsRangeToggleStateEl: HTMLElement;
   highlightSettingsClearRecentHistoryEl: HTMLButtonElement;
-  highlightSettingsResetSettingsEl: HTMLButtonElement;
+  /** "Reset all" and one button per group (state/settings-reset.ts). */
+  highlightSettingsResetButtonEls: HTMLButtonElement[];
   highlightSettingsResetWorkspaceEl: HTMLButtonElement;
   highlightSettingsRuntimeTraceToggleEl: HTMLButtonElement;
   highlightSettingsRuntimeTraceToggleStateEl: HTMLElement;

@@ -3,7 +3,7 @@ title: アナライザーとキーワード
 summary: ホストシェーダーと Pass、レンダリング環境、プリセットと個別キーワード、薄く表示されるコード
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ Unity のシェーダーは、キーワードの組み合わせごとに別々�
 
 - アナライザーの **ブリッジをリセット**：今のファイルのホストと Pass を自動に戻します。
 - 上書きしたキーワードだけを環境の値に戻す：**プリセット · レンダリング環境** タブの **レンダリング環境** の下にある **上書きを消す**。
-- キーワード、プリセット、レンダリング環境を含めてすべてを最初に戻す：[表示設定](?doc=display-settings) の **設定を初期化**。
+- キーワード、プリセット、レンダリング環境を含めてすべてを最初に戻す：[表示設定](?doc=display-settings) の **すべて初期化**。

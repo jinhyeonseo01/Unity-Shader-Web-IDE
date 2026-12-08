@@ -33,8 +33,23 @@ function writeWidths(widths: Partial<Record<PanelName, number>>): void {
 
 const cssVar = (name: PanelName) => `--ide-${name}-width`;
 
-export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<PanelName, HTMLElement>>, labels: { resize: string }): void {
+/** Saved panel widths onto the shell as soon as it is drawn (no width jump when the handles mount). */
+export function applyStoredPanelWidths(shellEl: HTMLElement): void {
   const widths = readWidths();
+  for (const name of Object.keys(LIMITS) as PanelName[]) {
+    const saved = widths[name];
+    if (saved) shellEl.style.setProperty(cssVar(name), `${saved}px`);
+  }
+}
+
+export type PanelResizers = {
+  /** Every panel back to its default width (as a double-click on each handle). */
+  reset: () => void;
+};
+
+export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<PanelName, HTMLElement>>, labels: { resize: string }): PanelResizers {
+  const widths = readWidths();
+  const resets: Array<() => void> = [];
   for (const name of Object.keys(panels) as PanelName[]) {
     const saved = widths[name];
     if (saved) shellEl.style.setProperty(cssVar(name), `${saved}px`);
@@ -82,10 +97,14 @@ export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<
       handle.addEventListener("pointerup", up);
       handle.addEventListener("pointercancel", up);
     });
-    handle.addEventListener("dblclick", () => {
+    const reset = () => {
       shellEl.style.removeProperty(cssVar(name));
       delete widths[name];
       showWidth(defaultWidthPx(name));
+    };
+    resets.push(reset);
+    handle.addEventListener("dblclick", () => {
+      reset();
       writeWidths(widths);
       window.dispatchEvent(new Event("resize"));
     });
@@ -98,4 +117,11 @@ export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<
       window.dispatchEvent(new Event("resize"));
     });
   }
+  return {
+    reset: () => {
+      for (const reset of resets) reset();
+      writeWidths(widths);
+      window.dispatchEvent(new Event("resize"));
+    },
+  };
 }

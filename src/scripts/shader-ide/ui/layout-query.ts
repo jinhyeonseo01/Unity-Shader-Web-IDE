@@ -70,7 +70,7 @@ export function queryViewerLayout(root: HTMLElement): ViewerLayout {
     highlightSettingsRangeToggleEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-range-toggle]")!,
     highlightSettingsRangeToggleStateEl: root.querySelector<HTMLElement>("[data-ide-highlight-settings-range-toggle-state]")!,
     highlightSettingsClearRecentHistoryEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-clear-recent-history]")!,
-    highlightSettingsResetSettingsEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-reset-settings]")!,
+    highlightSettingsResetButtonEls: [...root.querySelectorAll<HTMLButtonElement>("[data-ide-highlight-settings-reset]")],
     highlightSettingsResetWorkspaceEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-reset-workspace]")!,
     highlightSettingsRuntimeTraceToggleEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-runtime-trace-toggle]")!,
     highlightSettingsRuntimeTraceToggleStateEl: root.querySelector<HTMLElement>("[data-ide-highlight-settings-runtime-trace-toggle-state]")!,

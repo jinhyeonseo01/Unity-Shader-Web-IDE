@@ -3,7 +3,7 @@ title: Dépannage
 summary: Problèmes courants et comment les résoudre
 section: reference
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## « Une nouvelle version du site a été déployée »
@@ -44,4 +44,4 @@ Les messageries et les e-mails coupent souvent les adresses longues. Vérifiez q
 
 ## Je veux repartir de zéro
 
-Dans [Affichage](?doc=display-settings), choisissez **Réinitialiser les réglages** (réglages seulement), **Effacer l'historique** (historique récent seulement) ou **Réinitialiser les données** (fichiers des espaces de travail compris ; irréversible).
+Dans [Affichage](?doc=display-settings), choisissez **Tout réinitialiser** (réglages seulement ; chaque groupe a aussi son propre **Réinitialiser**), **Effacer l'historique** (historique récent seulement) ou **Réinitialiser les données** (fichiers des espaces de travail compris ; irréversible).
