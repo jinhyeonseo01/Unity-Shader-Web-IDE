@@ -3,7 +3,7 @@ title: 分析器与关键字
 summary: 宿主着色器与 Pass、渲染环境、预设与单个关键字，以及变淡的代码
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 
 - 分析器中的 **重置桥接**：把当前文件的宿主和 Pass 恢复为自动。
 - 只把被覆盖的关键字恢复为环境的值：**预设 · 渲染环境** 标签页中 **渲染环境** 下方的 **清除覆盖**。
-- 把关键字、预设和渲染环境在内的一切恢复到初始状态：[显示设置](?doc=display-settings) 中的 **重置设置**。
+- 把关键字、预设和渲染环境在内的一切恢复到初始状态：[显示设置](?doc=display-settings) 中的 **全部重置**。

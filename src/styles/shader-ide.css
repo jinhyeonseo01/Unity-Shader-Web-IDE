@@ -881,6 +881,19 @@
     min-width: 7.4rem;
   }
 
+  /* Settings reset: "reset all" on the heading row, then one row per group
+     (state/settings-reset.ts), set in under the heading. */
+  .shader-code-viewer-root--ide .shader-ide-settings-reset {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-settings-reset-scope {
+    margin-left: 0.2rem;
+    padding: 0.1rem 0 0.1rem 0.7rem;
+    border-left: 1px solid rgba(116, 116, 116, 0.28);
+  }
+
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-copy,
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-reserved {
     display: grid;

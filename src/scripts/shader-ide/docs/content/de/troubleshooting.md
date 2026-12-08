@@ -3,7 +3,7 @@ title: Fehlerbehebung
 summary: Häufige Probleme und wie Sie sie lösen
 section: reference
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## „Eine neuere Version der Website wurde veröffentlicht“
@@ -44,4 +44,4 @@ Chat-Apps und E-Mail schneiden lange Adressen oft ab. Prüfen Sie, ob die ganze 
 
 ## Ich möchte von vorn anfangen
 
-Wählen Sie in den [Anzeigeeinstellungen](?doc=display-settings) **Einstellungen zurücksetzen** (nur Einstellungen), **Verlauf löschen** (nur der Verlauf) oder **Daten zurücksetzen** (auch die Dateien der Arbeitsbereiche; nicht rückgängig zu machen).
+Wählen Sie in den [Anzeigeeinstellungen](?doc=display-settings) **Alles zurücksetzen** (nur Einstellungen; jede Gruppe hat auch ein eigenes **Zurücksetzen**), **Verlauf löschen** (nur der Verlauf) oder **Daten zurücksetzen** (auch die Dateien der Arbeitsbereiche; nicht rückgängig zu machen).

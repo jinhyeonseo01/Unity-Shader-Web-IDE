@@ -52,6 +52,7 @@ import {
   resolveBootstrapRouting,
 } from "./bootstrap/routing";
 import {
+  clearStoredEditorZoomPercents,
   defaultEditorZoomPercent,
   editorFontSizeFromZoomPercent,
   loadStoredEditorZoomPercent,
@@ -532,7 +533,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   bindFilesSearchShortcut(() => (state.layout.indexSearchInputEl.offsetParent ? state.layout.indexSearchInputEl : state.layout.filesSearchInputEl));
   bindIndexKeyboard(state.layout.indexSearchInputEl, state.layout.indexListEl);
   registerSidePanelViews(state);
-  mountPanelResizers(state.layout.shellEl, { side: state.layout.sideSlotEl }, {
+  const panelResizers = mountPanelResizers(state.layout.shellEl, { side: state.layout.sideSlotEl }, {
     resize: text(state, "layout.panel.resize"),
   });
   onIndexProblem((problem) => {
@@ -602,6 +603,11 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
     clearRecentHistory: () => requireMountedWorkbenchController().clearRecentHistory(),
     resetWorkspaceData: () => requireMountedWorkbenchController().resetWorkspaceData(),
+    resetScreenLayout: () => {
+      clearStoredEditorZoomPercents();
+      setEditorZoomPercent(state, defaultEditorZoomPercent(), { persist: false });
+      panelResizers.reset();
+    },
   });
   traceRuntime("bootstrap", "controller-created", {
     controller: "highlight-preprocess",

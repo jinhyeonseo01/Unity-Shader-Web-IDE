@@ -3,7 +3,7 @@ title: Analisador e palavras-chave
 summary: Shader host e passe, ambiente de renderização, predefinições e palavras-chave individuais, e código esmaecido
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ A aba **Macros individuais** ativa e desativa palavras-chave uma a uma. Clique e
 
 - **Redefinir ponte** no analisador: volta o host e o passe do arquivo atual para o automático.
 - Só as palavras-chave substituídas, para os valores do ambiente: **Limpar substituições** em **Ambiente de renderização**, na aba **Predefinições · Ambiente de renderização**.
-- Tudo, incluindo palavras-chave, predefinições e ambiente de renderização, para o estado inicial: **Redefinir configurações** em [Configurações de exibição](?doc=display-settings).
+- Tudo, incluindo palavras-chave, predefinições e ambiente de renderização, para o estado inicial: **Redefinir tudo** em [Configurações de exibição](?doc=display-settings).

@@ -52,6 +52,16 @@ export function loadStoredEditorZoomPercent(): number {
   }
 }
 
+/** Forget the zoom of both widths (settings reset): each starts at its default again. */
+export function clearStoredEditorZoomPercents(): void {
+  try {
+    window.localStorage.removeItem(EDITOR_ZOOM_STORAGE_KEY);
+    window.localStorage.removeItem(EDITOR_ZOOM_NARROW_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors in private mode/restricted environments.
+  }
+}
+
 export function storeEditorZoomPercent(percent: number): void {
   try {
     window.localStorage.setItem(zoomStorageKey(), String(normalizeEditorZoomPercent(percent)));

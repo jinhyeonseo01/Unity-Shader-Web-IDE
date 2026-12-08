@@ -3,7 +3,7 @@ title: 分析器與關鍵字
 summary: 宿主著色器與 Pass、渲染環境、預設與個別關鍵字，以及淡化的程式碼
 section: analysis
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -96,4 +96,4 @@ Unity 著色器會針對每一種關鍵字組合分別編譯。像 `#pragma mult
 
 - 分析器中的 **重設橋接**：把目前檔案的宿主和 Pass 還原為自動。
 - 只把被覆寫的關鍵字還原為環境的值：**預設 · 渲染環境** 分頁中 **渲染環境** 下方的 **清除覆寫**。
-- 把關鍵字、預設和渲染環境在內的一切還原到初始狀態：[顯示設定](?doc=display-settings) 中的 **重設設定**。
+- 把關鍵字、預設和渲染環境在內的一切還原到初始狀態：[顯示設定](?doc=display-settings) 中的 **全部重設**。

@@ -3,7 +3,7 @@ title: Solución de problemas
 summary: Problemas habituales y cómo resolverlos
 section: reference
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## «Se ha publicado una versión más reciente del sitio»
@@ -44,4 +44,4 @@ Las apps de chat y el correo suelen cortar las direcciones largas. Comprueba que
 
 ## Quiero empezar de cero
 
-En [Ajustes de visualización](?doc=display-settings), elige **Restablecer ajustes** (solo los ajustes), **Borrar historial** (solo el historial reciente) o **Restablecer datos** (también los archivos de los espacios de trabajo; no se puede deshacer).
+En [Ajustes de visualización](?doc=display-settings), elige **Restablecer todo** (solo los ajustes; cada grupo tiene también su propio **Restablecer**), **Borrar historial** (solo el historial reciente) o **Restablecer datos** (también los archivos de los espacios de trabajo; no se puede deshacer).
