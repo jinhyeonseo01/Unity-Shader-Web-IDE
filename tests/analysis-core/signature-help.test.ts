@@ -5,6 +5,8 @@ import path from "node:path";
 import { WorkspaceAnalyzer } from "../../src/analysis-core/unit/workspace-analyzer";
 import { PACKAGE_SOURCE_DIRS as DIRS } from "../../src/analysis-core/preprocess/include-resolver";
 import { signatureHelp, type SignatureHelp } from "../../src/analysis-core/services/signature-help";
+import { intrinsicNames } from "../../src/analysis-core/types/builtins";
+import { intrinsicSignatures } from "../../src/analysis-core/types/builtin-signatures";
 
 const fetchSource = async (fileId: string) => {
   const alias = Object.keys(DIRS).find((a) => fileId.startsWith(`${a}/`));
@@ -79,8 +81,9 @@ test("signature help: nested calls and the overload that fits the typed argument
     "float3 Tone(float3 x, float k) { return x; }",
     "void F() { float3 v; Tone(v, max(1, |)) }",
   ].join("\n"));
-  // Inside max(...): max is an intrinsic with no declared overloads here.
-  assert.equal(second, null);
+  // Inside max(...): the intrinsic's signature.
+  assert.deepEqual(shown(second!), { label: "T max(T x, T y)", params: ["T x", "T y"] });
+  assert.equal(second!.activeParameter, 1);
   const third = await helpAt([
     "float Tone(float x, float k) { return x; }",
     "float3 Tone(float3 x, float k) { return x; }",
@@ -133,4 +136,52 @@ test("signature help: URP API macros from the included package sources", async (
   assert.equal(active.source!.fileId, "<URP>/ShaderLibrary/Core.hlsl");
   assert.ok(help!.signatures.some((s) => /^<CORE>\/ShaderLibrary\/API\//.test(s.source!.fileId) && !s.source!.inEffect));
   assert.equal(help!.activeParameter, 1);
+  // A texture declared through URP's macro has its methods.
+  const level = await helpAt([
+    '#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"',
+    "TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);",
+    "half4 F(float2 uv) { return _BaseMap.SampleLevel(sampler_BaseMap, uv, |); }",
+  ].join("\n"));
+  assert.equal(level!.signatures[level!.activeSignature].label, "float4 SampleLevel(SamplerState s, float2 location, float lod)");
+});
+
+test("signature help: every intrinsic with a return-type rule has a named signature", () => {
+  const missing = intrinsicNames().filter((n) => intrinsicSignatures(n).length === 0);
+  assert.deepEqual(missing, []);
+});
+
+test("signature help: intrinsics, the overload picked by the shape of the typed arguments", async () => {
+  const lerp = await helpAt("void F() { float3 a; float3 b; lerp(a, b, |) }");
+  assert.deepEqual(shown(lerp!), { label: "T lerp(T x, T y, T s)", params: ["T x", "T y", "T s"] });
+  assert.deepEqual(lerp!.signatures[0].builtin, { object: null });
+  assert.equal(lerp!.activeParameter, 2);
+  const byShape = async (decl: string) => {
+    const help = await helpAt(`void F() { ${decl} mul(x, |) }`);
+    return help!.signatures[help!.activeSignature].label;
+  };
+  assert.equal(await byShape("float s; float x = s;"), "T mul(float x, T y)");
+  assert.equal(await byShape("float3 x;"), "float mul(floatN x, floatN y)");
+  assert.equal(await byShape("float4x4 x;"), "floatN mul(floatNxM x, floatM y)");
+});
+
+test("signature help: texture methods, overloads by how many arguments are typed", async () => {
+  const source = (call: string) => [
+    "Texture2D _T; SamplerState s;",
+    `float4 F(float2 uv) { return _T.${call}; }`,
+  ].join("\n");
+  const sample = await helpAt(source("Sample(s, |)"));
+  assert.deepEqual(sample!.signatures.map((x) => x.label), [
+    "float4 Sample(SamplerState s, float2 location)",
+    "float4 Sample(SamplerState s, float2 location, int2 offset)",
+    "float4 Sample(SamplerState s, float2 location, int2 offset, float clamp)",
+    "float4 Sample(SamplerState s, float2 location, int2 offset, float clamp, out uint status)",
+  ]);
+  assert.deepEqual(sample!.signatures[0].builtin, { object: "Texture2D" });
+  assert.equal(sample!.activeSignature, 0);
+  const third = await helpAt(source("Sample(s, uv, int2(0, 0), |)"));
+  assert.equal(third!.activeSignature, 2);
+  assert.equal(third!.activeParameter, 3);
+  // Not a method of the type, or a receiver of no known type: nothing.
+  assert.equal(await helpAt(source("Append(|)")), null);
+  assert.equal(await helpAt("float4 F() { return _Nope.Sample(|); }"), null);
 });

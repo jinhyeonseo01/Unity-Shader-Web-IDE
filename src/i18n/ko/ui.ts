@@ -355,6 +355,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "outline.empty": "이 파일에는 심볼이 없습니다.",
   "hover.macroOff": "현재 프로파일에서 꺼짐(이 위치에서 정의되지 않음).",
   "signature.notInEffect": "현재 프로필에서 쓰이는 정의가 아닙니다.",
+  "signature.intrinsic": "HLSL 내장 함수. `T`는 스칼라·벡터·행렬 타입으로 나오는 곳마다 같은 타입이고, `floatN`은 벡터, `floatNxM`은 행렬입니다.",
+  "signature.method": "`{type}`의 메서드.",
   "hover.droppedArg": "현재 프로파일에서 컴파일되지 않음: 이 인자는 `{macro}`를 펼친 결과에 남지 않는다(효력 있는 정의: `{location}`).",
   "hover.droppedArgPlain": "현재 프로파일에서 컴파일되지 않음: 이 인자는 `{macro}`를 펼친 결과에 남지 않는다.",
   "hover.droppedArgEmpty": "그 정의의 본문은 비어 있다.",

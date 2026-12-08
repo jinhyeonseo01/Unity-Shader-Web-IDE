@@ -144,6 +144,16 @@ export function createMonacoProviderRegistry(
                   label: sig.label,
                   parameters: sig.parameters.map((p) => ({ label: p })),
                   // Where it is declared; a macro definition the profile skips says so.
+                  // A builtin says what it is (and how to read `T`/`floatN`).
+                  ...(sig.builtin
+                    ? {
+                      documentation: {
+                        value: sig.builtin.object
+                          ? getViewerText(state.locale, "signature.method", { type: sig.builtin.object })
+                          : getViewerText(state.locale, "signature.intrinsic"),
+                      },
+                    }
+                    : {}),
                   ...(sig.source
                     ? {
                       documentation: {

@@ -36,6 +36,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.action.undo": "撤销",
   "hover.macroOff": "在当前配置中关闭(此处未定义)。",
   "signature.notInEffect": "不是当前配置下生效的定义。",
+  "signature.intrinsic": "HLSL 内置函数。`T` 是标量、向量或矩阵类型，出现的每处都是同一类型；`floatN` 为向量，`floatNxM` 为矩阵。",
+  "signature.method": "`{type}` 的方法。",
   "hover.droppedArg": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中(生效的定义: `{location}`)。",
   "hover.droppedArgPlain": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中。",
   "hover.droppedArgEmpty": "该定义的主体为空。",

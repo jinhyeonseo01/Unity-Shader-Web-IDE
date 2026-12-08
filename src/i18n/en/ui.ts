@@ -358,6 +358,8 @@ export const VIEWER_TEXT = {
   "outline.empty": "No symbols in this file.",
   "hover.macroOff": "Off in the current profile (not defined at this line).",
   "signature.notInEffect": "Not the definition in effect in the current profile.",
+  "signature.intrinsic": "HLSL intrinsic. `T` is a scalar, vector or matrix type, the same one wherever it appears; `floatN` is a vector and `floatNxM` a matrix.",
+  "signature.method": "Method of `{type}`.",
   "hover.droppedArg": "Not compiled in the current profile: this argument does not survive the expansion of `{macro}` (definition in effect: `{location}`).",
   "hover.droppedArgPlain": "Not compiled in the current profile: this argument does not survive the expansion of `{macro}`.",
   "hover.droppedArgEmpty": "That definition's body is empty.",

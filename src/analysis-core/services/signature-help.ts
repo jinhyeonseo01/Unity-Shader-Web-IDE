@@ -10,22 +10,27 @@ import { lex } from "../lexer/lexer";
 import type { Token } from "../lexer/tokens";
 import type { SourceFile } from "../text/source-file";
 import type { BoundSymbol } from "../bind/binder";
-import { conversionCost, typeToString } from "../types/type";
+import { conversionCost, isNumeric, parseNumericTypeName, typeToString, type Type } from "../types/type";
+import { intrinsicSignatures, methodSignatures, type BuiltinSignature } from "../types/builtin-signatures";
 import type { UnitServices } from "./services";
 
 /** `parameters`: [start, end) of each parameter in `label`, so the editor
  *  highlights the right one even when two read the same (`float, float`).
  *  `source`: where it is declared; `inEffect: false` for a macro definition
- *  that the current profile skips (another platform's or keyword's branch). */
+ *  that the current profile skips (another platform's or keyword's branch).
+ *  `builtin`: an HLSL intrinsic (`object: null`) or a method of that object type. */
 export type SignatureInfo = {
   label: string;
   parameters: Array<[number, number]>;
   source?: { fileId: string; line: number; inEffect: boolean };
+  builtin?: { object: string | null };
 };
 export type SignatureHelp = { signatures: SignatureInfo[]; activeSignature: number; activeParameter: number };
 
-/** The call around `offset`: its name and the arguments typed so far (the last one is being typed). */
-export type EnclosingCall = { name: string; nameStart: number; args: Token[][] };
+/** The call around `offset`: its name and the arguments typed so far (the last one is being typed).
+ *  `receiver`: for `x.Name(`, the tokens of `x` when it is a plain name (`null` otherwise);
+ *  `method` tells a method call from a plain one either way. */
+export type EnclosingCall = { name: string; nameStart: number; args: Token[][]; method: boolean; receiver: Token | null };
 
 const STATEMENT_END = new Set([";", "{", "}"]);
 
@@ -57,7 +62,11 @@ export function enclosingCall(file: SourceFile, offset: number): EnclosingCall |
     if (depth === 0 && t.kind === "punct" && t.text === ",") args.push([]);
     else args[args.length - 1].push(t);
   }
-  return { name: nameToken.text, nameStart: nameToken.start, args };
+  const dot = tokens[open - 2];
+  const method = dot?.kind === "punct" && dot.text === ".";
+  const before = method ? tokens[open - 3] : undefined;
+  const receiver = before?.kind === "identifier" && !(tokens[open - 4]?.kind === "punct" && tokens[open - 4].text === ".") ? before : null;
+  return { name: nameToken.text, nameStart: nameToken.start, args, method, receiver };
 }
 
 function joinSignature(head: string, params: readonly string[]): Pick<SignatureInfo, "label" | "parameters"> {
@@ -105,12 +114,58 @@ function macroSignatures(services: UnitServices, name: string): { signatures: Si
   return { signatures, active: Math.max(0, active), variadic };
 }
 
+// Whether an argument of type `arg` fits a builtin parameter written in the
+// table's notation (`T`, `floatN`, `floatNxM`, a concrete type). Only the
+// shape decides: HLSL converts between scalar bases freely.
+function fitsBuiltinParam(arg: Type, param: string): boolean {
+  const type = param.replace(/^(?:in|out|inout)\s+/, "").split(/\s+/)[0];
+  if (type === "T") return isNumeric(arg);
+  if (/^[a-z]+[NM]x[NMP]$/.test(type)) return arg.k === "matrix";
+  if (/^[a-z]+[NM]$/.test(type)) return arg.k === "scalar" || arg.k === "vector";
+  const concrete = parseNumericTypeName(type);
+  if (!concrete) return true; // objects, strings: not judged here
+  if (concrete.k === "scalar") return arg.k === "scalar";
+  return isNumeric(arg) && arg.k !== "matrix";
+}
+
+function builtinHelp(list: BuiltinSignature[], object: string | null, argTypes: Array<Type | null>, activeParameter: number): SignatureHelp | null {
+  if (list.length === 0) return null;
+  const fits = (b: BuiltinSignature) => (b.params.length > activeParameter || b.params[b.params.length - 1] === "...")
+    && argTypes.every((t, k) => !t || !b.params[k] || fitsBuiltinParam(t, b.params[k]));
+  const variadic = (b: BuiltinSignature) => b.params[b.params.length - 1] === "...";
+  const active = Math.max(0, list.findIndex(fits));
+  const parameter = variadic(list[active]) ? Math.min(activeParameter, list[active].params.length - 1) : activeParameter;
+  return {
+    signatures: list.map((b) => ({ ...joinSignature(b.head, b.params), builtin: { object } })),
+    activeSignature: active,
+    activeParameter: parameter,
+  };
+}
+
 export function signatureHelp(services: UnitServices, fileId: string, offset: number): SignatureHelp | null {
   const file = services.unit.result.files.get(fileId);
   if (!file) return null;
   const call = enclosingCall(file, offset);
   if (!call) return null;
   const symbols = [...services.unit.bound.symbols.values()];
+  const activeParameter = call.args.length - 1;
+
+  // The type of a plain name declared before the cursor.
+  const typeOfName = (name: string) => {
+    const decls = symbols.filter((s) => s.name === name && (s.kind === "variable" || s.kind === "parameter")
+      && (s.location.fileId !== fileId || s.location.start < offset));
+    return decls.length ? decls[decls.length - 1].type : null;
+  };
+  // Types of the arguments already typed: a plain name of a variable declared before the cursor.
+  const typeOfArg = (arg: Token[]) => (arg.length === 1 && arg[0].kind === "identifier" ? typeOfName(arg[0].text) : null);
+  const argTypes = call.args.slice(0, -1).map(typeOfArg);
+
+  if (call.method) {
+    // `tex.Sample(`: the methods of the receiver's object type.
+    const object = call.receiver ? typeOfName(call.receiver.text) : null;
+    if (!object || object.k !== "object") return null;
+    return builtinHelp(methodSignatures(object, call.name), typeToString(object), argTypes, activeParameter);
+  }
   // One entry per parameter list (a function declared and then defined is one).
   const seen = new Set<string>();
   const overloads = symbols.filter((s) => {
@@ -120,25 +175,17 @@ export function signatureHelp(services: UnitServices, fileId: string, offset: nu
     seen.add(key);
     return true;
   });
-  const activeParameter = call.args.length - 1;
   if (overloads.length === 0) {
-    // No function by that name: a function-like macro (`SAMPLE_TEXTURE2D(tex, sampler, uv)`).
+    // No function by that name: a function-like macro (`SAMPLE_TEXTURE2D(tex, sampler, uv)`),
+    // else an intrinsic (`lerp(`).
     const macros = macroSignatures(services, call.name);
-    if (macros.signatures.length === 0) return null;
+    if (macros.signatures.length === 0) return builtinHelp(intrinsicSignatures(call.name), null, argTypes, activeParameter);
     // Past the last parameter of a variadic macro, `...` stays the current one.
     const last = macros.signatures[macros.active].parameters.length - 1;
     const parameter = macros.variadic[macros.active] ? Math.min(activeParameter, last) : activeParameter;
     return { signatures: macros.signatures, activeSignature: macros.active, activeParameter: parameter };
   }
 
-  // Types of the arguments already typed: a plain name of a variable declared before the cursor.
-  const typeOfArg = (arg: Token[]) => {
-    if (arg.length !== 1 || arg[0].kind !== "identifier") return null;
-    const decls = symbols.filter((s) => s.name === arg[0].text && (s.kind === "variable" || s.kind === "parameter")
-      && (s.location.fileId !== fileId || s.location.start < offset));
-    return decls.length ? decls[decls.length - 1].type : null;
-  };
-  const argTypes = call.args.slice(0, -1).map(typeOfArg);
   const fits = (s: BoundSymbol) => s.params!.types.length > activeParameter
     && argTypes.every((t, k) => !t || conversionCost(t, s.params!.types[k]) < Infinity);
   const exact = overloads.findIndex((s) => fits(s) && argTypes.every((t, k) => !t || conversionCost(t, s.params!.types[k]) === 0));

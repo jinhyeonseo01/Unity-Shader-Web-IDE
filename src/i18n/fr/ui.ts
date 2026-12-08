@@ -333,6 +333,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "outline.empty": "Aucun symbole dans ce fichier.",
   "hover.macroOff": "Désactivé dans le profil actuel (non défini à cette ligne).",
   "signature.notInEffect": "Ce n'est pas la définition en vigueur dans le profil actuel.",
+  "signature.intrinsic": "Fonction intrinsèque HLSL. `T` est un type scalaire, vecteur ou matrice, le même partout où il apparaît ; `floatN` est un vecteur et `floatNxM` une matrice.",
+  "signature.method": "Méthode de `{type}`.",
   "hover.droppedArg": "Non compilé dans le profil actuel : cet argument ne survit pas à l'expansion de `{macro}` (définition en vigueur : `{location}`).",
   "hover.droppedArgPlain": "Non compilé dans le profil actuel : cet argument ne survit pas à l'expansion de `{macro}`.",
   "hover.droppedArgEmpty": "Le corps de cette définition est vide.",

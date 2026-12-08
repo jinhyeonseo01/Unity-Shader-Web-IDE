@@ -1,0 +1,239 @@
+// Named signatures of the HLSL intrinsics and object methods, for signature
+// help (plan §9 7l ④). `builtins.ts` keeps the return-type rules; this is
+// what the editor shows while the arguments are typed.
+//
+// Facts (names, parameter names, overloads) follow Microsoft's HLSL
+// intrinsic and object method reference; no text is taken from it.
+// Notation in the type of a parameter or result:
+//   T          a scalar, vector or matrix type, the same one wherever it appears
+//   floatN     a vector of N (1–4) components; floatNxM a matrix
+//   other      the type itself (`float2`, `SamplerState`, ...)
+
+import { typeToString, type Type } from "./type";
+
+export type BuiltinSignature = { head: string; params: string[] };
+
+function parse(text: string): BuiltinSignature {
+  const open = text.indexOf("(");
+  const inner = text.slice(open + 1, text.lastIndexOf(")")).trim();
+  return { head: text.slice(0, open), params: inner ? inner.split(/\s*,\s*/) : [] };
+}
+
+const INTRINSICS = new Map<string, BuiltinSignature[]>();
+
+// One signature written once for every name in `names` (`$` stands for the name).
+function define(names: string, ...signatures: string[]) {
+  for (const name of names.split(/\s+/).filter(Boolean)) {
+    const list = INTRINSICS.get(name) ?? [];
+    for (const s of signatures) list.push(parse(s.replace("$", name)));
+    INTRINSICS.set(name, list);
+  }
+}
+
+// ---- math ----
+define("abs saturate sin cos tan asin acos atan sinh cosh tanh exp exp2 log log2 log10 sqrt rsqrt rcp frac floor ceil round trunc radians degrees", "T $(T x)");
+define("ddx ddy ddx_coarse ddy_coarse ddx_fine ddy_fine fwidth", "T $(T x)");
+define("min max", "T $(T x, T y)");
+define("pow", "T pow(T x, T y)");
+define("fmod", "T fmod(T x, T y)");
+define("atan2", "T atan2(T y, T x)");
+define("step", "T step(T y, T x)");
+define("lerp", "T lerp(T x, T y, T s)");
+define("clamp", "T clamp(T x, T min, T max)");
+define("smoothstep", "T smoothstep(T min, T max, T x)");
+define("mad", "T mad(T mvalue, T avalue, T bvalue)");
+define("fma", "T fma(T a, T b, T c)");
+define("ldexp", "T ldexp(T x, T exp)");
+define("frexp", "T frexp(T x, out T exp)");
+define("modf", "T modf(T x, out T ip)");
+define("sincos", "void sincos(T x, out T s, out T c)");
+define("sign", "int sign(T x)");
+define("select", "T select(bool cond, T a, T b)");
+define("clip", "void clip(T x)");
+define("any all", "bool $(T x)");
+define("isnan isinf isfinite", "bool $(T x)");
+define("noise", "float noise(floatN x)");
+
+// ---- vectors and matrices ----
+define("dot", "float dot(floatN x, floatN y)");
+define("cross", "float3 cross(float3 x, float3 y)");
+define("length", "float length(floatN x)");
+define("distance", "float distance(floatN x, floatN y)");
+define("normalize", "floatN normalize(floatN x)");
+define("reflect", "floatN reflect(floatN i, floatN n)");
+define("refract", "floatN refract(floatN i, floatN n, float eta)");
+define("faceforward", "floatN faceforward(floatN n, floatN i, floatN ng)");
+define("determinant", "float determinant(floatNxN m)");
+define("transpose", "floatMxN transpose(floatNxM x)");
+// In the order an overload is picked by the arguments typed so far: a scalar
+// first argument, then by the shape of the first, the scalar second last.
+define("mul",
+  "T mul(float x, T y)",
+  "float mul(floatN x, floatN y)",
+  "floatM mul(floatN x, floatNxM y)",
+  "floatN mul(floatNxM x, floatM y)",
+  "floatNxP mul(floatNxM x, floatMxP y)",
+  "T mul(T x, float y)");
+define("dst", "float4 dst(float4 src0, float4 src1)");
+define("lit", "float4 lit(float n_dot_l, float n_dot_h, float m)");
+
+// ---- bits and reinterpretation ----
+define("countbits reversebits", "uint $(uint value)");
+define("firstbithigh firstbitlow", "int $(int value)");
+define("asfloat", "float asfloat(T x)");
+define("asint", "int asint(T x)");
+define("asuint", "uint asuint(T x)", "void asuint(double value, out uint lowbits, out uint highbits)");
+define("f16tof32", "float f16tof32(uint value)");
+define("f32tof16", "uint f32tof16(float value)");
+define("msad4", "uint4 msad4(uint reference, uint2 source, uint4 accum)");
+
+// ---- legacy samplers (sampler2D and friends) ----
+define("tex2D", "float4 tex2D(sampler2D s, float2 t)", "float4 tex2D(sampler2D s, float2 t, float2 ddx, float2 ddy)");
+define("tex2Dlod tex2Dbias tex2Dproj", "float4 $(sampler2D s, float4 t)");
+define("tex2Dgrad", "float4 tex2Dgrad(sampler2D s, float2 t, float2 ddx, float2 ddy)");
+define("tex3D", "float4 tex3D(sampler3D s, float3 t)");
+define("texCUBE", "float4 texCUBE(samplerCUBE s, float3 t)");
+define("texCUBElod", "float4 texCUBElod(samplerCUBE s, float4 t)");
+
+// ---- synchronization and atomics ----
+define("GroupMemoryBarrier GroupMemoryBarrierWithGroupSync DeviceMemoryBarrier DeviceMemoryBarrierWithGroupSync AllMemoryBarrier AllMemoryBarrierWithGroupSync abort", "void $()");
+define("InterlockedAdd InterlockedMin InterlockedMax InterlockedOr InterlockedAnd InterlockedXor",
+  "void $(inout T dest, T value)",
+  "void $(inout T dest, T value, out T original_value)");
+define("InterlockedExchange", "void InterlockedExchange(inout T dest, T value, out T original_value)");
+define("InterlockedCompareExchange", "void InterlockedCompareExchange(inout T dest, T compare_value, T value, out T original_value)");
+define("InterlockedCompareStore", "void InterlockedCompareStore(inout T dest, T compare_value, T value)");
+define("errorf printf", "void $(string format, ...)");
+
+// ---- wave and quad operations ----
+define("WaveGetLaneCount WaveGetLaneIndex", "uint $()");
+define("WaveIsFirstLane", "bool WaveIsFirstLane()");
+define("WaveActiveAnyTrue WaveActiveAllTrue", "bool $(bool expr)");
+define("WaveActiveBallot", "uint4 WaveActiveBallot(bool expr)");
+define("WaveActiveCountBits WavePrefixCountBits", "uint $(bool bit)");
+define("WaveActiveSum WaveActiveProduct WaveActiveMin WaveActiveMax WaveActiveBitAnd WaveActiveBitOr WaveActiveBitXor WavePrefixSum WavePrefixProduct", "T $(T value)");
+define("WaveReadLaneFirst", "T WaveReadLaneFirst(T expr)");
+define("WaveReadLaneAt", "T WaveReadLaneAt(T expr, uint laneIndex)");
+define("QuadReadAcrossX QuadReadAcrossY QuadReadAcrossDiagonal", "T $(T localValue)");
+define("QuadReadLaneAt", "T QuadReadLaneAt(T sourceValue, uint quadLaneID)");
+
+export function intrinsicSignatures(name: string): BuiltinSignature[] {
+  return INTRINSICS.get(name) ?? [];
+}
+
+// ---- object methods ----
+
+type TextureShape = {
+  location: string; // Sample*/Gather coordinate
+  gradient: string; // SampleGrad ddx/ddy, CalculateLevelOfDetail coordinate
+  offset: string | null; // texel offset (cube maps have none)
+  load: string | null; // Load: texel coordinate with the mip level (or array slice) last
+  sizes: string[]; // GetDimensions outputs before numberOfLevels
+  gather: boolean;
+};
+
+const SHAPES: Record<string, TextureShape> = {
+  Texture1D: { location: "float", gradient: "float", offset: "int", load: "int2", sizes: ["width"], gather: false },
+  Texture1DArray: { location: "float2", gradient: "float", offset: "int", load: "int3", sizes: ["width", "elements"], gather: false },
+  Texture2D: { location: "float2", gradient: "float2", offset: "int2", load: "int3", sizes: ["width", "height"], gather: true },
+  Texture2DArray: { location: "float3", gradient: "float2", offset: "int2", load: "int4", sizes: ["width", "height", "elements"], gather: true },
+  Texture3D: { location: "float3", gradient: "float3", offset: "int3", load: "int4", sizes: ["width", "height", "depth"], gather: false },
+  TextureCube: { location: "float3", gradient: "float3", offset: null, load: null, sizes: ["width", "height"], gather: true },
+  TextureCubeArray: { location: "float4", gradient: "float3", offset: null, load: null, sizes: ["width", "height", "elements"], gather: true },
+};
+
+// RW textures: no sampling; Load takes the texel coordinate without a mip level.
+const RW_LOAD: Record<string, string> = {
+  Texture1D: "int", Texture1DArray: "int2", Texture2D: "int2", Texture2DArray: "int3", Texture3D: "int3",
+};
+
+// Every prefix of the optional parameters gives one overload: (a), (a, b), (a, b, c).
+function withOptional(head: string, required: string[], optional: string[]): BuiltinSignature[] {
+  return Array.from({ length: optional.length + 1 }, (_, k) => ({ head, params: [...required, ...optional.slice(0, k)] }));
+}
+
+function textureMethods(shape: TextureShape, elem: string, base: string, method: string): BuiltinSignature[] {
+  const offset = shape.offset ? [`${shape.offset} offset`] : [];
+  const clampStatus = ["float clamp", "out uint status"];
+  switch (method) {
+    case "Sample":
+      return withOptional(`${elem} Sample`, ["SamplerState s", `${shape.location} location`], [...offset, ...clampStatus]);
+    case "SampleBias":
+      return withOptional(`${elem} SampleBias`, ["SamplerState s", `${shape.location} location`, "float bias"], [...offset, ...clampStatus]);
+    case "SampleLevel":
+      return withOptional(`${elem} SampleLevel`, ["SamplerState s", `${shape.location} location`, "float lod"], [...offset, "out uint status"]);
+    case "SampleGrad":
+      return withOptional(`${elem} SampleGrad`, ["SamplerState s", `${shape.location} location`, `${shape.gradient} ddx`, `${shape.gradient} ddy`], [...offset, ...clampStatus]);
+    case "SampleCmp":
+      return withOptional("float SampleCmp", ["SamplerComparisonState s", `${shape.location} location`, "float compareValue"], [...offset, ...clampStatus]);
+    case "SampleCmpLevelZero":
+      return withOptional("float SampleCmpLevelZero", ["SamplerComparisonState s", `${shape.location} location`, "float compareValue"], [...offset, "out uint status"]);
+    case "Load":
+      return shape.load ? withOptional(`${elem} Load`, [`${shape.load} location`], [...offset, "out uint status"]) : [];
+    case "CalculateLevelOfDetail": case "CalculateLevelOfDetailUnclamped":
+      return [{ head: `float ${method}`, params: ["SamplerState s", `${shape.gradient} location`] }];
+    case "Gather": case "GatherRed": case "GatherGreen": case "GatherBlue": case "GatherAlpha":
+      return shape.gather ? withOptional(`${base}4 ${method}`, ["SamplerState s", `${shape.location} location`], [...offset, "out uint status"]) : [];
+    case "GetDimensions": {
+      const sizes = shape.sizes.map((n) => `out uint ${n}`);
+      return [
+        { head: "void GetDimensions", params: sizes },
+        { head: "void GetDimensions", params: ["uint mipLevel", ...sizes, "out uint numberOfLevels"] },
+      ];
+    }
+  }
+  return [];
+}
+
+function bufferMethods(name: string, elem: string, method: string): BuiltinSignature[] {
+  const rw = /^(RW|RasterizerOrdered)/.test(name);
+  if (/ByteAddressBuffer$/.test(name)) {
+    const load = /^Load([234]?)$/.exec(method);
+    if (load) return withOptional(`uint${load[1]} ${method}`, ["uint address"], ["out uint status"]);
+    const store = /^Store([234]?)$/.exec(method);
+    if (store && rw) return [{ head: `void ${method}`, params: ["uint address", `uint${store[1]} values`] }];
+    if (method === "GetDimensions") return [{ head: "void GetDimensions", params: ["out uint dim"] }];
+    if (rw && /^Interlocked(Add|Min|Max|Or|And|Xor|Exchange)$/.test(method)) {
+      return [{ head: `void ${method}`, params: ["uint dest", "uint value", "out uint original_value"] }];
+    }
+    return [];
+  }
+  switch (method) {
+    case "Load": return /Append|Consume/.test(name) ? [] : withOptional(`${elem} Load`, ["int location"], ["out uint status"]);
+    case "GetDimensions":
+      return /StructuredBuffer$/.test(name)
+        ? [{ head: "void GetDimensions", params: ["out uint numStructs", "out uint stride"] }]
+        : [{ head: "void GetDimensions", params: ["out uint dim"] }];
+    case "Append": return name === "AppendStructuredBuffer" ? [{ head: "void Append", params: [`${elem} value`] }] : [];
+    case "Consume": return name === "ConsumeStructuredBuffer" ? [{ head: `${elem} Consume`, params: [] }] : [];
+    case "IncrementCounter": case "DecrementCounter":
+      return /^RWStructuredBuffer$/.test(name) ? [{ head: `uint ${method}`, params: [] }] : [];
+  }
+  return [];
+}
+
+/** Overloads of `object.method(...)`, the head without the object (`float4 Sample`). */
+export function methodSignatures(object: Type, method: string): BuiltinSignature[] {
+  if (object.k !== "object") return [];
+  const elemType = object.args[0];
+  const elem = elemType ? typeToString(elemType) : "float4";
+  const base = elemType && (elemType.k === "scalar" || elemType.k === "vector") ? elemType.base : "float";
+  const plain = object.name.replace(/^(RW|RasterizerOrdered)/, "");
+  if (/Buffer$/.test(object.name)) return bufferMethods(object.name, elem, method);
+  if (object.name !== plain) {
+    // RW textures: Load and GetDimensions (no mip levels).
+    const load = RW_LOAD[plain];
+    if (method === "Load" && load) return withOptional(`${elem} Load`, [`${load} location`], ["out uint status"]);
+    if (method === "GetDimensions" && SHAPES[plain]) return [{ head: "void GetDimensions", params: SHAPES[plain].sizes.map((n) => `out uint ${n}`) }];
+    return [];
+  }
+  if (/^Texture2DMS(Array)?$/.test(object.name)) {
+    const array = object.name.endsWith("Array");
+    if (method === "Load") return withOptional(`${elem} Load`, [`${array ? "int3" : "int2"} location`, "int sampleIndex"], ["int2 offset", "out uint status"]);
+    if (method === "GetDimensions") return [{ head: "void GetDimensions", params: ["out uint width", "out uint height", ...(array ? ["out uint elements"] : []), "out uint numberOfSamples"] }];
+    if (method === "GetSamplePosition") return [{ head: "float2 GetSamplePosition", params: ["int sampleIndex"] }];
+    return [];
+  }
+  const shape = SHAPES[object.name];
+  return shape ? textureMethods(shape, elem, base, method) : [];
+}
