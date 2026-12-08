@@ -140,7 +140,21 @@ export function createMonacoProviderRegistry(
           if (core) {
             return {
               value: {
-                signatures: core.signatures.map((sig) => ({ label: sig.label, parameters: sig.parameters.map((p) => ({ label: p })) })),
+                signatures: core.signatures.map((sig) => ({
+                  label: sig.label,
+                  parameters: sig.parameters.map((p) => ({ label: p })),
+                  // Where it is declared; a macro definition the profile skips says so.
+                  ...(sig.source
+                    ? {
+                      documentation: {
+                        value: [
+                          `\`${sig.source.fileId.replace(/^virtual:/, "")}:${sig.source.line}\``,
+                          ...(sig.source.inEffect ? [] : [getViewerText(state.locale, "signature.notInEffect")]),
+                        ].join("\n\n"),
+                      },
+                    }
+                    : {}),
+                })),
                 activeSignature: core.activeSignature,
                 activeParameter: core.activeParameter,
               },

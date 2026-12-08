@@ -332,6 +332,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "quickstart.empty": "Aucun fichier de démarrage rapide.",
   "outline.empty": "Aucun symbole dans ce fichier.",
   "hover.macroOff": "Désactivé dans le profil actuel (non défini à cette ligne).",
+  "signature.notInEffect": "Ce n'est pas la définition en vigueur dans le profil actuel.",
   "hover.droppedArg": "Non compilé dans le profil actuel : cet argument ne survit pas à l'expansion de `{macro}` (définition en vigueur : `{location}`).",
   "hover.droppedArgPlain": "Non compilé dans le profil actuel : cet argument ne survit pas à l'expansion de `{macro}`.",
   "hover.droppedArgEmpty": "Le corps de cette définition est vide.",

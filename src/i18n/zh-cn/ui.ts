@@ -35,6 +35,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.action.reload": "刷新",
   "activity.action.undo": "撤销",
   "hover.macroOff": "在当前配置中关闭(此处未定义)。",
+  "signature.notInEffect": "不是当前配置下生效的定义。",
   "hover.droppedArg": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中(生效的定义: `{location}`)。",
   "hover.droppedArgPlain": "在当前配置中不编译: 此参数不会保留在 `{macro}` 的展开结果中。",
   "hover.droppedArgEmpty": "该定义的主体为空。",

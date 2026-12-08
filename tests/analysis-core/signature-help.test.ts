@@ -94,3 +94,43 @@ test("signature help: nothing outside a call, in an index, or on a directive lin
   assert.equal(await helpAt("float G(float a) { return a; }\nvoid F() { float w[4]; G(w[|]) }"), null);
   assert.equal(await helpAt("float G(float a) { return a; }\n#if defined(G|\n#endif"), null);
 });
+
+test("signature help: a function-like macro, every definition, the one in effect active", async () => {
+  const help = await helpAt([
+    "#if defined(FOO)",
+    "#define PICK(a, b) a",
+    "#else",
+    "#define PICK(value) value",
+    "#endif",
+    "float F() { return PICK(1|); }",
+  ].join("\n"));
+  assert.equal(help!.signatures.length, 2);
+  assert.deepEqual(help!.signatures.map((s) => [s.label, s.source?.line, s.source?.inEffect]), [
+    ["PICK(a, b)", 2, false],
+    ["PICK(value)", 4, true],
+  ]);
+  assert.equal(help!.activeSignature, 1);
+  assert.equal(help!.activeParameter, 0);
+});
+
+test("signature help: a variadic macro keeps `...` current past its last parameter", async () => {
+  const help = await helpAt("#define LOG(fmt, ...) fmt\nvoid F() { LOG(1, 2, 3|); }");
+  assert.deepEqual(shown(help!), { label: "LOG(fmt, ...)", params: ["fmt", "..."] });
+  assert.equal(help!.activeParameter, 1);
+});
+
+test("signature help: URP API macros from the included package sources", async () => {
+  const help = await helpAt([
+    '#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"',
+    "TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);",
+    "half4 F(float2 uv) { return SAMPLE_TEXTURE2D(_BaseMap, |); }",
+  ].join("\n"));
+  assert.ok(help, "no help for SAMPLE_TEXTURE2D");
+  const active = help!.signatures[help!.activeSignature];
+  assert.equal(active.label, "SAMPLE_TEXTURE2D(textureName, samplerName, coord2)");
+  // URP's Core.hlsl redefines it (global mip bias) after the platform API header: that one is in effect.
+  assert.deepEqual(help!.signatures.filter((s) => s.source?.inEffect).map((s) => s.source!.fileId), ["<URP>/ShaderLibrary/Core.hlsl"]);
+  assert.equal(active.source!.fileId, "<URP>/ShaderLibrary/Core.hlsl");
+  assert.ok(help!.signatures.some((s) => /^<CORE>\/ShaderLibrary\/API\//.test(s.source!.fileId) && !s.source!.inEffect));
+  assert.equal(help!.activeParameter, 1);
+});

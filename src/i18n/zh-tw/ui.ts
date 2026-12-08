@@ -35,6 +35,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.action.reload": "重新整理",
   "activity.action.undo": "復原",
   "hover.macroOff": "在目前設定中關閉（此處未定義）。",
+  "signature.notInEffect": "不是目前設定下生效的定義。",
   "hover.droppedArg": "在目前設定中不編譯：此引數不會保留在 `{macro}` 的展開結果中（生效的定義：`{location}`）。",
   "hover.droppedArgPlain": "在目前設定中不編譯：此引數不會保留在 `{macro}` 的展開結果中。",
   "hover.droppedArgEmpty": "此定義的主體為空。",

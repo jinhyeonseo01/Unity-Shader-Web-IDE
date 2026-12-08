@@ -14,8 +14,14 @@ import { conversionCost, typeToString } from "../types/type";
 import type { UnitServices } from "./services";
 
 /** `parameters`: [start, end) of each parameter in `label`, so the editor
- *  highlights the right one even when two read the same (`float, float`). */
-export type SignatureInfo = { label: string; parameters: Array<[number, number]> };
+ *  highlights the right one even when two read the same (`float, float`).
+ *  `source`: where it is declared; `inEffect: false` for a macro definition
+ *  that the current profile skips (another platform's or keyword's branch). */
+export type SignatureInfo = {
+  label: string;
+  parameters: Array<[number, number]>;
+  source?: { fileId: string; line: number; inEffect: boolean };
+};
 export type SignatureHelp = { signatures: SignatureInfo[]; activeSignature: number; activeParameter: number };
 
 /** The call around `offset`: its name and the arguments typed so far (the last one is being typed). */
@@ -54,15 +60,49 @@ export function enclosingCall(file: SourceFile, offset: number): EnclosingCall |
   return { name: nameToken.text, nameStart: nameToken.start, args };
 }
 
-function functionSignature(s: BoundSymbol): SignatureInfo {
-  let label = `${typeToString(s.type)} ${s.name}(`;
+function joinSignature(head: string, params: readonly string[]): Pick<SignatureInfo, "label" | "parameters"> {
+  let label = `${head}(`;
   const parameters: Array<[number, number]> = [];
-  s.params!.labels.forEach((p, k) => {
+  params.forEach((p, k) => {
     if (k > 0) label += ", ";
     parameters.push([label.length, label.length + p.length]);
     label += p;
   });
   return { label: `${label})`, parameters };
+}
+
+function functionSignature(s: BoundSymbol): SignatureInfo {
+  return joinSignature(`${typeToString(s.type)} ${s.name}`, s.params!.labels);
+}
+
+// Every `#define NAME(params)` of a function-like macro in the unit's files,
+// skipped branches included: URP defines many API macros once per platform
+// (`SAMPLE_TEXTURE2D` in D3D11.hlsl, Metal.hlsl, ...) and per keyword, and
+// some get redefined (URP's Core.hlsl replaces `SAMPLE_TEXTURE2D` to add the
+// global mip bias). The one in effect, and active, is the definition the
+// preprocessor ended with.
+function macroSignatures(services: UnitServices, name: string): { signatures: SignatureInfo[]; active: number; variadic: boolean[] } {
+  const result = services.unit.result;
+  const current = result.finalMacros.get(name);
+  const currentFile = current && !current.predefined && current.params !== null ? result.files.get(current.location.fileId) : undefined;
+  const inEffectAt = current && currentFile ? `${current.location.fileId}:${currentFile.lineOf(current.location.start)}` : null;
+  // `name` is an identifier: nothing in it needs escaping.
+  const pattern = new RegExp(`^[ \\t]*#[ \\t]*define[ \\t]+${name}\\(([^)]*)\\)`, "gm");
+  const signatures: SignatureInfo[] = [];
+  const variadic: boolean[] = [];
+  let active = -1;
+  for (const [fileId, file] of result.files) {
+    for (const match of file.text.matchAll(pattern)) {
+      const line = file.lineOf(match.index ?? 0);
+      // A parameter list continued over lines (a \ at the end) reads as one line.
+      const params = match[1].replace(/\\\r?\n/g, " ").split(",").map((p) => p.trim()).filter(Boolean);
+      const inEffect = `${fileId}:${line}` === inEffectAt;
+      if (inEffect) active = signatures.length;
+      signatures.push({ ...joinSignature(name, params), source: { fileId, line, inEffect } });
+      variadic.push(params[params.length - 1] === "...");
+    }
+  }
+  return { signatures, active: Math.max(0, active), variadic };
 }
 
 export function signatureHelp(services: UnitServices, fileId: string, offset: number): SignatureHelp | null {
@@ -80,8 +120,16 @@ export function signatureHelp(services: UnitServices, fileId: string, offset: nu
     seen.add(key);
     return true;
   });
-  if (overloads.length === 0) return null;
   const activeParameter = call.args.length - 1;
+  if (overloads.length === 0) {
+    // No function by that name: a function-like macro (`SAMPLE_TEXTURE2D(tex, sampler, uv)`).
+    const macros = macroSignatures(services, call.name);
+    if (macros.signatures.length === 0) return null;
+    // Past the last parameter of a variadic macro, `...` stays the current one.
+    const last = macros.signatures[macros.active].parameters.length - 1;
+    const parameter = macros.variadic[macros.active] ? Math.min(activeParameter, last) : activeParameter;
+    return { signatures: macros.signatures, activeSignature: macros.active, activeParameter: parameter };
+  }
 
   // Types of the arguments already typed: a plain name of a variable declared before the cursor.
   const typeOfArg = (arg: Token[]) => {

@@ -35,6 +35,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.action.reload": "再読み込み",
   "activity.action.undo": "元に戻す",
   "hover.macroOff": "現在のプロファイルでは無効(この位置では未定義)。",
+  "signature.notInEffect": "現在のプロファイルで有効な定義ではありません。",
   "hover.droppedArg": "現在のプロファイルではコンパイルされません: この引数は `{macro}` の展開結果に残りません(有効な定義: `{location}`)。",
   "hover.droppedArgPlain": "現在のプロファイルではコンパイルされません: この引数は `{macro}` の展開結果に残りません。",
   "hover.droppedArgEmpty": "その定義の本体は空です。",

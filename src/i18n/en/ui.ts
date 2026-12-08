@@ -357,6 +357,7 @@ export const VIEWER_TEXT = {
   "quickstart.empty": "No quick-start files available.",
   "outline.empty": "No symbols in this file.",
   "hover.macroOff": "Off in the current profile (not defined at this line).",
+  "signature.notInEffect": "Not the definition in effect in the current profile.",
   "hover.droppedArg": "Not compiled in the current profile: this argument does not survive the expansion of `{macro}` (definition in effect: `{location}`).",
   "hover.droppedArgPlain": "Not compiled in the current profile: this argument does not survive the expansion of `{macro}`.",
   "hover.droppedArgEmpty": "That definition's body is empty.",
