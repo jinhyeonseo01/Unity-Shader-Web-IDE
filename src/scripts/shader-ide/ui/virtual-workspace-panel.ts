@@ -7,6 +7,7 @@ import {
   FileText,
   FolderClosed,
   FolderOpen,
+  Upload,
 } from "lucide";
 import {
   captureDroppedItems,
@@ -44,7 +45,9 @@ export type WorkspaceInlineEdit =
   | { kind: "create-folder"; parentPath: string; draft: string }
   // initialName: the template's file name, preselected without its extension; "" for a plain file.
   | { kind: "create-file"; parentPath: string; draft: string; initialName: string; templateId: WorkspaceFileTemplateId | null }
-  | { kind: "rename"; target: Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>; draft: string };
+  | { kind: "rename"; target: Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>; draft: string }
+  // The open workspace's name, typed on the root row in place of its button.
+  | { kind: "rename-workspace"; draft: string };
 
 export type WorkspaceInlineEditTexts = {
   inputLabel: string;
@@ -86,10 +89,60 @@ export type RenderVirtualWorkspacePanelOptions = {
   onInlineEditCommit: (name: string, refocus: boolean) => void;
   onInlineEditCancel: (refocus: boolean) => void;
   // The open workspace, drawn on the root row; the button opens the workspace menu.
-  workspace: { name: string; label: string; onOpenMenu: (anchorEl: HTMLElement) => void };
+  // validateName: why a typed name cannot be used (empty, taken), or null.
+  workspace: {
+    name: string;
+    label: string;
+    onOpenMenu: (anchorEl: HTMLElement) => void;
+    validateName: (name: string) => string | null;
+  };
   // Drag image text when several entries are dragged, e.g. "{count} items".
   dragCountLabel: string;
+  // Shown under the root row while the workspace holds nothing.
+  emptyGuide: WorkspaceEmptyGuide;
 };
+
+export type WorkspaceEmptyGuide = {
+  title: string;
+  hint: string;
+  newShaderLabel: string;
+  importZipLabel: string;
+  onNewShader: () => void;
+  onImportZip: () => void;
+};
+
+// What to do in an empty workspace: start a shader, load a ZIP, or copy one in
+// from the package sources (and dropping files works too).
+function createEmptyGuide(guide: WorkspaceEmptyGuide): HTMLElement {
+  const element = document.createElement("div");
+  element.className = "shader-ide-tree-empty-guide";
+  element.setAttribute("role", "note");
+  const title = document.createElement("p");
+  title.className = "shader-ide-tree-empty-guide-title";
+  title.textContent = guide.title;
+  const actions = document.createElement("div");
+  actions.className = "shader-ide-tree-empty-guide-actions";
+  const addButton = (label: string, icon: TreeIconNode, onClick: () => void): void => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "shader-ide-tree-empty-guide-button";
+    const text = document.createElement("span");
+    text.textContent = label;
+    button.append(createLucideIcon(icon, "shader-ide-tree-empty-guide-icon"), text);
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      onClick();
+    });
+    actions.appendChild(button);
+  };
+  addButton(guide.newShaderLabel, FileCode as TreeIconNode, guide.onNewShader);
+  addButton(guide.importZipLabel, Upload as TreeIconNode, guide.onImportZip);
+  const hint = document.createElement("p");
+  hint.className = "shader-ide-tree-empty-guide-hint";
+  hint.textContent = guide.hint;
+  element.append(title, actions, hint);
+  return element;
+}
 
 type TreeRow =
   | {
@@ -310,13 +363,16 @@ let inlineMessageSerial = 0;
 
 type InlineEditorArgs = {
   entryKind: "file" | "folder";
-  iconKind: TreeGlyphKind;
+  // null: no icon (the workspace name on the root row).
+  iconKind: TreeGlyphKind | null;
   draft: string;
   // The text the input starts with; until the first keystroke it is selected without its extension.
   initialDraft: string;
   // The entry's current name when renaming; null when creating.
   currentName: string | null;
   siblingNames: ReadonlySet<string>;
+  // In place of the file/folder name rules (the workspace name has its own).
+  validate?: (raw: string) => InlineValidation;
   texts: WorkspaceInlineEditTexts;
   onInput: (draft: string) => void;
   onCommit: (name: string, refocus: boolean) => void;
@@ -330,7 +386,7 @@ function createInlineEditor(args: InlineEditorArgs): { element: HTMLElement; foc
   element.className = "shader-ide-item shader-ide-tree-item is-editing";
   const content = document.createElement("span");
   content.className = "shader-ide-tree-item-content";
-  content.appendChild(createTreeGlyph(args.iconKind));
+  if (args.iconKind) content.appendChild(createTreeGlyph(args.iconKind));
   const input = document.createElement("input");
   input.type = "text";
   input.className = "shader-ide-tree-input";
@@ -352,6 +408,7 @@ function createInlineEditor(args: InlineEditorArgs): { element: HTMLElement; foc
   let touched = args.draft !== args.initialDraft;
 
   const validate = (raw: string): InlineValidation => {
+    if (args.validate) return args.validate(raw);
     if (!raw.trim()) return { ok: false, message: args.texts.required, tone: "error" };
     const finalName = resolveVirtualEntryName(args.entryKind, raw);
     if (args.currentName !== null && finalName === args.currentName) return { ok: true, unchanged: true };
@@ -521,7 +578,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   const inlineEdit = options.inlineEdit;
   let focusInlineEditor: (() => void) | null = null;
   const mountInlineEditor = (
-    args: Pick<InlineEditorArgs, "entryKind" | "iconKind" | "initialDraft" | "currentName" | "siblingNames">,
+    args: Pick<InlineEditorArgs, "entryKind" | "iconKind" | "initialDraft" | "currentName" | "siblingNames" | "validate">,
   ): HTMLElement => {
     const editor = createInlineEditor({
       ...args,
@@ -766,7 +823,26 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       }
 
       wrap.appendChild(button);
-      if (isRootRow) {
+      if (isRootRow && inlineEdit?.kind === "rename-workspace") {
+        // The workspace name is typed where its button was.
+        const workspace = options.workspace;
+        const editor = mountInlineEditor({
+          entryKind: "folder",
+          iconKind: null,
+          initialDraft: workspace.name,
+          currentName: workspace.name,
+          siblingNames: new Set(),
+          validate: (raw) => {
+            const trimmed = raw.trim().replace(/\s+/g, " ");
+            if (trimmed === workspace.name) return { ok: true, unchanged: true };
+            const message = workspace.validateName(raw);
+            return message ? { ok: false, message, tone: "error" } : { ok: true };
+          },
+        });
+        editor.classList.add("shader-ide-tree-workspace-edit");
+        wrap.classList.add("has-workspace", "is-editing-workspace");
+        wrap.appendChild(editor);
+      } else if (isRootRow) {
         wrap.classList.add("has-workspace");
         wrap.appendChild(createWorkspaceButton(options.workspace));
       }
@@ -906,6 +982,11 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     for (const item of options.listEl.querySelectorAll<HTMLElement>(".shader-ide-tree-item[data-entry-key]")) {
       item.classList.toggle("is-dragging", activeTreeDrag.keys.has(item.dataset.entryKey as VirtualWorkspaceEntryKey));
     }
+  }
+
+  // Nothing but the root, and no name being typed: say how to fill it.
+  if (!query && options.files.length === 0 && options.folders.length <= 1 && !inlineEdit) {
+    options.listEl.appendChild(createEmptyGuide(options.emptyGuide));
   }
 
   // The search filtered out the new entry's folder: type the name at the top.

@@ -12,8 +12,10 @@ import {
   getVirtualFolderDisplayName,
   moveVirtualFile,
   moveVirtualFolder,
+  persistVirtualWorkspaceState,
   renameVirtualFile,
   renameVirtualFolder,
+  renameVirtualWorkspace,
   type VirtualWorkspaceFile,
   type VirtualWorkspaceFileRemap,
 } from "../state/virtual-workspace-state";
@@ -93,6 +95,8 @@ export type WorkspaceRuntimeMutationsController = {
   runWorkspaceContextAction: (actionId: WorkspaceContextActionId, target: VirtualWorkspaceContextTarget) => Promise<void>;
   commitInlineEdit: (name: string, refocus: boolean) => Promise<void>;
   cancelInlineEdit: (refocus: boolean) => void;
+  // Types the open workspace's name on the root row (F2 on the root, or the switcher).
+  renameWorkspaceInline: () => void;
   undoWorkspaceChange: () => Promise<void>;
 };
 
@@ -203,8 +207,14 @@ export function createWorkspaceRuntimeMutationsController(
   function startInlineEdit(edit: WorkspaceInlineEdit): void {
     deps.hideContextMenu();
     state.workspaceInlineEdit = edit;
-    if (edit.kind !== "rename") state.virtualWorkspace.collapsedFolderPaths.delete(edit.parentPath);
+    if (edit.kind === "create-folder" || edit.kind === "create-file") {
+      state.virtualWorkspace.collapsedFolderPaths.delete(edit.parentPath);
+    }
     deps.renderFilesList(state.documentState.currentFileId);
+  }
+
+  function renameWorkspaceInline(): void {
+    startInlineEdit({ kind: "rename-workspace", draft: state.virtualWorkspace.activeWorkspaceName });
   }
 
   function selectEntry(key: VirtualWorkspaceEntryKey): void {
@@ -213,6 +223,7 @@ export function createWorkspaceRuntimeMutationsController(
   }
 
   function inlineEditEntryKey(edit: WorkspaceInlineEdit): VirtualWorkspaceEntryKey {
+    if (edit.kind === "rename-workspace") return toWorkspaceFolderSelectionKey(state.virtualWorkspace.rootPath);
     if (edit.kind !== "rename") return toWorkspaceFolderSelectionKey(edit.parentPath);
     return edit.target.kind === "file"
       ? toWorkspaceFileSelectionKey(edit.target.fileId)
@@ -262,6 +273,16 @@ export function createWorkspaceRuntimeMutationsController(
         statusText: deps.text(state, "status.workspace.createFile.created", { path: created.file.path }),
       });
       if (refocus) deps.focusWorkspaceEntry(key);
+      return;
+    }
+
+    if (edit.kind === "rename-workspace") {
+      const renamed = renameVirtualWorkspace(state.virtualWorkspace, state.virtualWorkspace.activeWorkspaceId, name);
+      if (!renamed.ok) return failed("status.workspace.renameWorkspace.failed", renamed.reason);
+      persistVirtualWorkspaceState(state.virtualWorkspace);
+      deps.renderFilesList(state.documentState.currentFileId);
+      deps.setStatus(state, deps.text(state, "status.workspace.renameWorkspace.done", { name: renamed.workspace.name }));
+      if (refocus) deps.focusWorkspaceEntry(inlineEditEntryKey(edit));
       return;
     }
 
@@ -497,6 +518,11 @@ export function createWorkspaceRuntimeMutationsController(
     }
     if (actionId === "rename") {
       if (target.kind === "empty") return;
+      // The root folder keeps its name: renaming it names the workspace.
+      if (target.kind === "folder" && target.folderPath === state.virtualWorkspace.rootPath) {
+        renameWorkspaceInline();
+        return;
+      }
       const currentName = (target.kind === "file" ? target.filePath : target.folderPath).split("/").pop() || "";
       startInlineEdit({ kind: "rename", target, draft: currentName });
       return;
@@ -667,6 +693,7 @@ export function createWorkspaceRuntimeMutationsController(
     runWorkspaceContextAction,
     commitInlineEdit,
     cancelInlineEdit,
+    renameWorkspaceInline,
     undoWorkspaceChange,
   };
 }

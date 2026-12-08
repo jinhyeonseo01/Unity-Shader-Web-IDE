@@ -109,7 +109,8 @@ export function getWorkspaceContextActions(
 ): WorkspaceContextAction[] {
   const isRootFolder = target.kind === "folder" && isWorkspaceRootFolder(rootPath, target.folderPath);
   const canDuplicate = target.kind !== "empty" && !isRootFolder;
-  const canRename = target.kind !== "empty" && !isRootFolder;
+  // On the root it renames the workspace.
+  const canRename = target.kind !== "empty";
   const canDelete = target.kind !== "empty" && !isRootFolder;
   const canCopyCut = target.kind !== "empty" && !isRootFolder;
   const actions: WorkspaceContextAction[] = [];

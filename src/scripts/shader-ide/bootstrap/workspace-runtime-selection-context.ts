@@ -47,6 +47,9 @@ type WorkspaceRuntimeSelectionContextDeps = {
   onInlineEditCommit: (name: string, refocus: boolean) => Promise<void>;
   onInlineEditCancel: (refocus: boolean) => void;
   onOpenWorkspaceMenu: (anchorEl: HTMLElement) => void;
+  validateWorkspaceName: (name: string) => string | null;
+  onNewStarterShader: () => void;
+  onImportZip: () => void;
   persistVirtualWorkspaceState: () => void;
 };
 
@@ -221,7 +224,8 @@ export function createWorkspaceRuntimeSelectionContextController(
     const edit = state.workspaceInlineEdit;
     const labelKey = edit?.kind === "rename"
       ? (edit.target.kind === "file" ? "prompt.workspace.renameFile" : "prompt.workspace.renameFolder")
-      : edit?.kind === "create-file" ? "prompt.workspace.fileName" : "prompt.workspace.folderName";
+      : edit?.kind === "rename-workspace" ? "layout.workspaceSwitcher.rename.title"
+        : edit?.kind === "create-file" ? "prompt.workspace.fileName" : "prompt.workspace.folderName";
     return {
       inputLabel: deps.text(state, labelKey),
       required: deps.text(state, "workspace.inline.required"),
@@ -290,6 +294,14 @@ export function createWorkspaceRuntimeSelectionContextController(
         void deps.onImportDroppedFiles(items, targetFolderPath);
       },
       dragCountLabel: deps.text(state, "workspace.drag.count"),
+      emptyGuide: {
+        title: deps.text(state, "workspace.empty.title"),
+        hint: deps.text(state, "workspace.empty.hint", { action: deps.text(state, "context.viewer.localize-to-workspace") }),
+        newShaderLabel: deps.text(state, "workspace.empty.newShader"),
+        importZipLabel: deps.text(state, "workspace.empty.importZip"),
+        onNewShader: deps.onNewStarterShader,
+        onImportZip: deps.onImportZip,
+      },
       inlineEdit: state.workspaceInlineEdit,
       inlineEditTexts: inlineEditTexts(),
       onInlineEditInput: (draft) => {
@@ -303,6 +315,7 @@ export function createWorkspaceRuntimeSelectionContextController(
         name: state.virtualWorkspace.activeWorkspaceName,
         label: deps.text(state, "layout.workspaceSwitcher.aria"),
         onOpenMenu: deps.onOpenWorkspaceMenu,
+        validateName: deps.validateWorkspaceName,
       },
     });
     updateWorkspaceSelectionBadge();

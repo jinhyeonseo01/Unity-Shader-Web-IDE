@@ -241,6 +241,13 @@ export function createWorkspaceRuntimeController(
   // Set when the ZIP picker was opened for a new workspace (not the open one).
   let zipIntoNewWorkspace = false;
 
+  // intoNewWorkspace: the picked ZIP fills a new workspace named after it (see the input's change).
+  function openZipPicker(intoNewWorkspace: boolean): void {
+    zipIntoNewWorkspace = intoNewWorkspace;
+    state.layout.filesZipInputEl.value = "";
+    state.layout.filesZipInputEl.click();
+  }
+
   // Explorer "More" menu: actions too rare for their own icon (VS Code keeps these in "...").
   function showWorkspaceMoreMenu(anchorEl: HTMLElement): void {
     const rect = anchorEl.getBoundingClientRect();
@@ -254,9 +261,7 @@ export function createWorkspaceRuntimeController(
       point: { x: rect.right, y: rect.bottom + 4 },
       onAction: (actionId) => {
         if (actionId === "load-zip") {
-          zipIntoNewWorkspace = false;
-          state.layout.filesZipInputEl.value = "";
-          state.layout.filesZipInputEl.click();
+          openZipPicker(false);
           return;
         }
         transfer.exportWorkspaceZip();
@@ -348,16 +353,13 @@ export function createWorkspaceRuntimeController(
       point: { x: rect.left, y: rect.bottom + 2 },
       onAction: (actionId) => {
         if (actionId === "new-zip-workspace") {
-          // The picked ZIP fills a new workspace named after it (see the input's change).
-          zipIntoNewWorkspace = true;
-          state.layout.filesZipInputEl.value = "";
-          state.layout.filesZipInputEl.click();
+          openZipPicker(true);
           return;
         }
         const task = actionId === "new-empty-workspace" ? createWorkspaceFromSwitcher(null)
           : actionId === "new-starter-workspace" ? createWorkspaceFromSwitcher(STARTER_TEMPLATE_ID)
             : actionId === "duplicate-workspace" ? duplicateActiveWorkspace()
-              : actionId === "rename-workspace" ? renameWorkspaceFromSwitcher()
+              : actionId === "rename-workspace" ? Promise.resolve(mutations.renameWorkspaceInline())
                 : actionId === "delete-workspace" ? deleteWorkspaceFromSwitcher()
                   : actionId.startsWith("switch:") ? switchWorkspaceById(actionId.slice("switch:".length))
                     : Promise.resolve();
@@ -403,6 +405,9 @@ export function createWorkspaceRuntimeController(
     onInlineEditCommit: (name, refocus) => mutations.commitInlineEdit(name, refocus),
     onInlineEditCancel: (refocus) => mutations.cancelInlineEdit(refocus),
     onOpenWorkspaceMenu: (anchorEl) => showWorkspaceSwitcherMenu(anchorEl),
+    validateWorkspaceName: (name) => validateWorkspaceName(name, state.virtualWorkspace.activeWorkspaceId),
+    onNewStarterShader: () => mutations.createWorkspaceFileAt(state.virtualWorkspace.rootPath, STARTER_TEMPLATE_ID),
+    onImportZip: () => openZipPicker(false),
     persistVirtualWorkspaceState: () => persistVirtualWorkspaceState(state.virtualWorkspace),
   });
   const sync = createWorkspaceRuntimeSyncController(state, {
@@ -666,30 +671,6 @@ export function createWorkspaceRuntimeController(
     const name = uniqueWorkspaceName(state.virtualWorkspace, baseName);
     await enterNewWorkspace(() => createNamedVirtualWorkspace(state.virtualWorkspace, name));
     await transfer.importWorkspaceZip(file);
-  }
-
-  async function renameWorkspaceFromSwitcher(): Promise<void> {
-    const activeWorkspaceId = state.virtualWorkspace.activeWorkspaceId;
-    const activeWorkspaceName = state.virtualWorkspace.activeWorkspaceName;
-    const name = await promptWorkspaceTextInput({
-      title: deps.text(state, "workspace.switcher.rename.prompt.title"),
-      description: deps.text(state, "workspace.switcher.rename.prompt.description"),
-      defaultValue: activeWorkspaceName,
-      submitLabel: deps.text(state, "layout.workspaceDialog.action.rename"),
-      cancelLabel: deps.text(state, "layout.workspaceDialog.action.cancel"),
-      dialog: deps.dialogApi,
-      validate: (value) => validateWorkspaceName(value, activeWorkspaceId),
-    });
-    if (name === null) return;
-
-    const renamed = renameVirtualWorkspace(state.virtualWorkspace, activeWorkspaceId, name);
-    if (!renamed.ok) {
-      deps.setStatus(state, deps.text(state, "status.workspace.renameWorkspace.failed", { reason: renamed.reason }));
-      return;
-    }
-    persistVirtualWorkspaceState(state.virtualWorkspace);
-    deps.renderFilesList(state.documentState.currentFileId);
-    deps.setStatus(state, deps.text(state, "status.workspace.renameWorkspace.done", { name: renamed.workspace.name }));
   }
 
   async function deleteWorkspaceFromSwitcher(): Promise<void> {

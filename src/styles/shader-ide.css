@@ -2172,6 +2172,65 @@
     grid-template-columns: 0.9rem minmax(0, 1fr) auto;
   }
 
+  /* The workspace name typed in place of its button (F2 on the root). */
+  .shader-code-viewer-root--ide .shader-ide-tree-workspace-edit {
+    width: 9rem;
+    margin-right: 0.2rem;
+    font-size: 0.6rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-empty-guide {
+    display: grid;
+    gap: 0.36rem;
+    padding: 0.5rem 0.7rem 0.6rem 1.1rem;
+    color: var(--ide-muted);
+    font-family: var(--ide-ui-font);
+    font-size: 0.62rem;
+    line-height: 1.45;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-empty-guide p {
+    margin: 0;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-empty-guide-title {
+    color: var(--ide-text);
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-empty-guide-actions {
+    display: grid;
+    gap: 0.24rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-empty-guide-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 1.4rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: 0.15rem;
+    background: #0e639c;
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-empty-guide-button:hover {
+    background: #1177bb;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-empty-guide-button:focus-visible {
+    outline: 1px solid #007fd4;
+    outline-offset: 1px;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-tree-empty-guide-icon {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
   /* The open workspace on the Assets row; opens the switch / create / rename / delete menu. */
   .shader-code-viewer-root--ide .shader-ide-tree-workspace {
     display: inline-flex;
