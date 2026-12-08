@@ -185,3 +185,52 @@ test("signature help: texture methods, overloads by how many arguments are typed
   assert.equal(await helpAt(source("Append(|)")), null);
   assert.equal(await helpAt("float4 F() { return _Nope.Sample(|); }"), null);
 });
+
+test("signature help: the overload is picked by the type of whole argument expressions", async () => {
+  const tone = async (arg: string) => {
+    const help = await helpAt([
+      "float Tone(float x, float k) { return x; }",
+      "float3 Tone(float3 x, float k) { return x; }",
+      "struct S { float3 n; };",
+      `void F() { float4 c; S s; Tone(${arg}, |) }`,
+    ].join("\n"));
+    return help!.signatures[help!.activeSignature].label;
+  };
+  assert.equal(await tone("c.xyz * 2"), "float3 Tone(float3 x, float k)");
+  assert.equal(await tone("c.x + 1"), "float Tone(float x, float k)");
+  assert.equal(await tone("float3(0, 1, 0)"), "float3 Tone(float3 x, float k)");
+  assert.equal(await tone("normalize(s.n)"), "float3 Tone(float3 x, float k)");
+  assert.equal(await tone("dot(c, c) > 0 ? c.w : 1"), "float Tone(float x, float k)");
+  assert.equal(await tone("(float)c"), "float Tone(float x, float k)");
+  const mul = async (arg: string) => {
+    const help = await helpAt(`void F() { float4x4 m; float3 p; mul(${arg}, |) }`);
+    return help!.signatures[help!.activeSignature].label;
+  };
+  assert.equal(await mul("transpose(m)"), "floatN mul(floatNxM x, floatM y)");
+  assert.equal(await mul("float4(p, 1)"), "float mul(floatN x, floatN y)");
+  assert.equal(await mul("m[0]"), "float mul(floatN x, floatN y)");
+});
+
+test("signature help: argument types inside a call the parser could not close", async () => {
+  // The open call runs into the next statement: no binder types for its arguments.
+  const help = await helpAt([
+    "float Tone(float x, float k) { return x; }",
+    "float3 Tone(float3 x, float k) { return x; }",
+    "struct V { float3 positionWS; };",
+    "float4 F(V input) {",
+    "  float3 f = Tone(input.positionWS.xy * 2, |",
+    "  return 0;",
+    "}",
+  ].join("\n"));
+  assert.equal(help!.signatures[help!.activeSignature].label, "float Tone(float x, float k)");
+  const vector = await helpAt([
+    "float Tone(float x, float k) { return x; }",
+    "float3 Tone(float3 x, float k) { return x; }",
+    "struct V { float3 positionWS; };",
+    "float4 F(V input) {",
+    "  float3 f = Tone(input.positionWS * 2, |",
+    "  return 0;",
+    "}",
+  ].join("\n"));
+  assert.equal(vector!.signatures[vector!.activeSignature].label, "float3 Tone(float3 x, float k)");
+});

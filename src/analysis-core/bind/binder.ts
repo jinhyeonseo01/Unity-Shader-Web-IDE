@@ -76,7 +76,7 @@ function paramLabel(p: Param, type: Type, tokens: PPToken[]): string {
 
 const COMPARISON = new Set(["==", "!=", "<", ">", "<=", ">="]);
 
-function literalType(text: string, literalKind: string): Type {
+export function literalType(text: string, literalKind: string): Type {
   if (literalKind === "bool") return T.scalar("bool");
   if (literalKind === "string") return T.string;
   if (/^0[xX]/.test(text)) return /[uU]/.test(text) ? T.scalar("uint") : T.scalar("int");

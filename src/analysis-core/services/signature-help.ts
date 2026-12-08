@@ -12,6 +12,7 @@ import type { SourceFile } from "../text/source-file";
 import type { BoundSymbol } from "../bind/binder";
 import { conversionCost, isNumeric, parseNumericTypeName, typeToString, type Type } from "../types/type";
 import { intrinsicSignatures, methodSignatures, type BuiltinSignature } from "../types/builtin-signatures";
+import { argumentType } from "./argument-type";
 import type { UnitServices } from "./services";
 
 /** `parameters`: [start, end) of each parameter in `label`, so the editor
@@ -156,9 +157,15 @@ export function signatureHelp(services: UnitServices, fileId: string, offset: nu
       && (s.location.fileId !== fileId || s.location.start < offset));
     return decls.length ? decls[decls.length - 1].type : null;
   };
-  // Types of the arguments already typed: a plain name of a variable declared before the cursor.
-  const typeOfArg = (arg: Token[]) => (arg.length === 1 && arg[0].kind === "identifier" ? typeOfName(arg[0].text) : null);
-  const argTypes = call.args.slice(0, -1).map(typeOfArg);
+  // Types of the arguments already typed (`a.xyz * 2`, `float3(0, 1, 0)`, ...).
+  const context = {
+    valueTypeAt: (t: Token) => services.valueTypeAt(t.fileId, t.start),
+    typeOfName,
+    fieldType: (struct: Type, name: string) => (struct.k === "struct"
+      ? symbols.find((s) => s.kind === "field" && s.container === struct.symbolId && s.name === name)?.type ?? null
+      : null),
+  };
+  const argTypes = call.args.slice(0, -1).map((arg) => argumentType(arg, context));
 
   if (call.method) {
     // `tex.Sample(`: the methods of the receiver's object type.

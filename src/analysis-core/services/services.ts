@@ -8,7 +8,7 @@ import type { SourceFile } from "../text/source-file";
 import { bindMacros, bindUnit, type BindResult, type BoundSymbol, type MacroSymbol } from "../bind/binder";
 import type { MacroDeclarationTable } from "../profile/macro-declarations";
 import { parseHlsl } from "../hlsl/parser";
-import { typeToString } from "../types/type";
+import { typeToString, type Type } from "../types/type";
 
 export type AnalyzedUnit = {
   result: PreprocessResult;
@@ -83,6 +83,12 @@ export class UnitServices {
     }
     const id = e.token !== undefined ? this.occurrenceByToken.get(e.token) : undefined;
     return { symbol: id ? this.unit.bound.symbols.get(id) : undefined, token: e.token };
+  }
+
+  /** The value type the binder gave the identifier written at `offset` (a variable, a member, a call's result). */
+  valueTypeAt(fileId: string, offset: number): Type | null {
+    const e = this.entryAt(fileId, offset);
+    return e?.token !== undefined ? this.unit.bound.tokenTypes.get(e.token) ?? null : null;
   }
 
   definition(fileId: string, offset: number): Location[] {
