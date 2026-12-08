@@ -19,7 +19,7 @@
     --ide-panel-header: #2d2d30;
     --ide-border: #3c3c3c;
     --ide-text: #cccccc;
-    --ide-muted: #8f8f8f;
+    --ide-muted: #9d9d9d;
     --ide-hover: #2a2d2e;
     --ide-active: #37373d;
     --ide-btn: #0e639c;
@@ -170,7 +170,7 @@
     justify-content: flex-end;
     gap: 0.32rem;
     min-width: 0;
-    color: var(--ide-muted, #8f8f8f);
+    color: var(--ide-muted, #9d9d9d);
     font-size: 0.61rem;
     line-height: 1.2;
   }
@@ -268,7 +268,7 @@
     min-width: 0;
     overflow: hidden;
     padding: 0 0.7rem;
-    color: var(--ide-muted, #8f8f8f);
+    color: var(--ide-muted, #9d9d9d);
     font-size: 0.68rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -304,7 +304,7 @@
   }
 
   .shader-file-source-panel__stats dt {
-    color: var(--ide-muted, #8f8f8f);
+    color: var(--ide-muted, #9d9d9d);
     font-size: 0.58rem;
     font-weight: 700;
     line-height: 1.15;
@@ -422,7 +422,7 @@
 
   .shader-symbol-panel__definition-path {
     overflow: hidden;
-    color: var(--ide-muted, #8f8f8f);
+    color: var(--ide-muted, #9d9d9d);
     font-size: 0.64rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -490,7 +490,7 @@
 
   .shader-entry-links__heading {
     margin: 0 0 0.35rem;
-    color: var(--ide-muted, #8f8f8f);
+    color: var(--ide-muted, #9d9d9d);
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.03em;
@@ -526,7 +526,7 @@
   }
 
   .shader-entry-links span {
-    color: var(--ide-muted, #8f8f8f);
+    color: var(--ide-muted, #9d9d9d);
     font-size: 0.6rem;
   }
 

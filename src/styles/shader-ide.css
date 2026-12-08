@@ -5,7 +5,7 @@
     --ide-panel-header: #2d2d30;
     --ide-border: #3c3c3c;
     --ide-text: #cccccc;
-    --ide-muted: #8f8f8f;
+    --ide-muted: #9d9d9d;
     --ide-hover: #2a2d2e;
     --ide-active: #37373d;
     --ide-btn: #0e639c;
@@ -548,7 +548,7 @@
 
   .shader-code-viewer-root--ide .shader-ide-panel-subtitle {
     white-space: nowrap;
-    color: #8f8f8f;
+    color: #9d9d9d;
     font-size: 0.6rem;
     letter-spacing: 0.03em;
     text-transform: none;
@@ -1778,13 +1778,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.35rem;
-    height: 1.35rem;
+    /* 24px: the minimum pointer target (WCAG 2.5.8). */
+    width: 1.5rem;
+    height: 1.5rem;
     padding: 0;
     border: 0;
     border-radius: 0.2rem;
     background: transparent;
-    color: #8f8f8f;
+    color: #9d9d9d;
     cursor: pointer;
   }
 
@@ -2783,9 +2784,10 @@
   }
 
   .shader-code-viewer-root--ide .shader-ide-tab-close {
-    width: 1.2rem;
-    height: 1.2rem;
-    margin-right: 0.34rem;
+    /* 24px: the minimum pointer target (WCAG 2.5.8). */
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-right: 0.2rem;
     border-radius: 0.2rem;
     font-size: 0.78rem;
     display: inline-flex;

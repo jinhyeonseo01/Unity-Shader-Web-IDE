@@ -100,8 +100,8 @@ async function main() {
   assert(/\.shader-ide-footer\s*{[\s\S]*grid-area:\s*footer;/m.test(cssSource), "footer grid-area is missing");
 
   assert(
-    /<section class="shader-ide-main" data-ide-main>/m.test(layoutMarkupSource),
-    "layout-markup.ts must expose data-ide-main on workbench main section",
+    /<main class="shader-ide-main" data-ide-main>/m.test(layoutMarkupSource),
+    "layout-markup.ts must expose data-ide-main on the workbench <main> landmark",
   );
   assert(
     /mainEl:\s*root\.querySelector<HTMLElement>\("\[data-ide-main\]"\)!/m.test(layoutQuerySource),
