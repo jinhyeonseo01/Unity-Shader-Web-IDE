@@ -103,7 +103,6 @@ function createRuntimeState(
     lastInteractionAt: performance.now(),
     renderedEdges: [],
     nodeElements: new Map(),
-    lastDraggedNode: null,
     lastNodePress: null,
     interactionTimer: null,
     rootHistoryBackStack: [],

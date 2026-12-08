@@ -1080,6 +1080,11 @@
     cursor: pointer;
   }
 
+  .shader-refgraph-node-remove-button.is-current-root {
+    cursor: default;
+    opacity: 0.4;
+  }
+
   .shader-refgraph-node-remove-button-hit {
     fill: rgba(241, 76, 76, 0.14);
     stroke: rgba(241, 76, 76, 0.36);

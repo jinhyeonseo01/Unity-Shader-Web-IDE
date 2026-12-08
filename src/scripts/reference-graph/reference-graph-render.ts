@@ -1175,12 +1175,6 @@ export function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boo
     state.layout.canvasWrapEl.releasePointerCapture(event.pointerId);
   }
 
-  if (drag.moved) {
-    state.lastDraggedNode = {
-      fileId: drag.fileId,
-      timestamp: performance.now(),
-    };
-  }
   drag.nodeEl.classList.remove("is-dragging");
   state.nodeDragState = null;
   setInteractionModeClass(state);

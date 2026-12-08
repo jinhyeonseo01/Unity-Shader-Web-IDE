@@ -13,8 +13,6 @@ import {
   NODE_ACTION_RIGHT_SLOT_X,
   NODE_ACTION_SLOT_STEP,
   NODE_ACTION_SLOT_Y,
-  NODE_DRAG_CLICK_SUPPRESS_MS,
-  TOUCH_CONTEXT_CLICK_SUPPRESS_MS,
 } from "./reference-graph-runtime-types";
 
 function graphText(
@@ -175,8 +173,13 @@ function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: Gr
 
 function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGElement {
   const callbacks = requireRenderCallbacks(state);
+  // The root stays: its trash button says so and does nothing.
+  const isCurrentRoot = fileId === state.selectedRootId;
   const removeButtonEl = createSvgElement("g");
-  removeButtonEl.setAttribute("class", "shader-refgraph-node-remove-button");
+  removeButtonEl.setAttribute(
+    "class",
+    isCurrentRoot ? "shader-refgraph-node-remove-button is-current-root" : "shader-refgraph-node-remove-button",
+  );
   removeButtonEl.setAttribute(
     "transform",
     `translate(${resolveNodeActionSlotX(2)} ${NODE_ACTION_SLOT_Y})`,
@@ -184,7 +187,15 @@ function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGE
   removeButtonEl.setAttribute("role", "button");
   removeButtonEl.setAttribute("tabindex", "0");
   removeButtonEl.setAttribute("focusable", "true");
-  removeButtonEl.setAttribute("aria-label", graphText(state, "node.remove.action", { fileId }));
+  removeButtonEl.setAttribute(
+    "aria-label",
+    isCurrentRoot
+      ? graphText(state, "node.remove.current", { fileId })
+      : graphText(state, "node.remove.action", { fileId }),
+  );
+  if (isCurrentRoot) {
+    removeButtonEl.setAttribute("aria-disabled", "true");
+  }
 
   const hitEl = createSvgElement("rect");
   hitEl.setAttribute("x", "0");
@@ -362,31 +373,8 @@ export function renderTraversalScene(state: GraphRuntimeState): void {
       callbacks.setHoveredNode(state, null);
     });
 
-    nodeEl.addEventListener("click", (event: MouseEvent) => {
-      const target = event.target as Element | null;
-      if (isNodeActionTarget(target)) {
-        return;
-      }
-
-      if (performance.now() - state.lastTouchSecondaryActionAt < TOUCH_CONTEXT_CLICK_SUPPRESS_MS) {
-        event.preventDefault();
-        return;
-      }
-
-      const lastDraggedNode = state.lastDraggedNode;
-      if (
-        lastDraggedNode &&
-        lastDraggedNode.fileId === meta.fileId &&
-        performance.now() - lastDraggedNode.timestamp < NODE_DRAG_CLICK_SUPPRESS_MS
-      ) {
-        return;
-      }
-
-      callbacks.freezeSimulationMotion(state);
-      pinHoverToNode(state, meta.fileId);
-      callbacks.markInteracting(state);
-    });
-
+    // A press on the node is handled where it ends (`stopNodeDrag`): the canvas holds the
+    // pointer capture, so the browser fires no click on the node.
     nodeEl.addEventListener("keydown", (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();

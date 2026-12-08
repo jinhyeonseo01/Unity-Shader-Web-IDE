@@ -167,7 +167,6 @@ export type GraphRuntimeState = {
   lastInteractionAt: number;
   renderedEdges: RenderedEdgeBinding[];
   nodeElements: Map<string, SVGGElement>;
-  lastDraggedNode: { fileId: string; timestamp: number } | null;
   // The last press on a node that was not a drag: a second one soon after is a double press.
   lastNodePress: { fileId: string; timestamp: number } | null;
   interactionTimer: number | null;
@@ -229,7 +228,6 @@ export const FAR_VIEW_SCALE = 0.55;
 export const ZOOM_BUTTON_FACTOR = 1.25;
 export const NODE_DRAG_MOVE_THRESHOLD_PX = 12;
 export const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
-export const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
 // Two presses on one node within this many ms make it the root (plan §9 7o ⑤).
 export const NODE_DOUBLE_PRESS_MS = 400;
 export const TOUCH_LONG_PRESS_MS = 480;

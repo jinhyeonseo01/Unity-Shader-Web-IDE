@@ -354,7 +354,6 @@ export function removeTransientNode(state: GraphRuntimeState, fileId: string): v
   state.transientRemovedNodeIds.add(fileId);
   state.nodeOffsets.delete(fileId);
   state.previousPrimaryByChild.clear();
-  state.lastDraggedNode = null;
 
   if (state.hoveredFileId === fileId) {
     callbacks.setHoveredNode(state, null);
@@ -427,7 +426,6 @@ export function selectRootFile(
   state.selectedRootId = fileId;
   syncReferenceGraphPersistedDatasetState(state);
   state.previousPrimaryByChild.clear();
-  state.lastDraggedNode = null;
   state.lastNodePress = null;
   if (options.interactionBoost) {
     state.lastInteractionAt = performance.now();
