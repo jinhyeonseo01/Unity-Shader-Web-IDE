@@ -4,7 +4,7 @@ import { SourceFile } from "../../src/analysis-core/text/source-file";
 import { lex } from "../../src/analysis-core/lexer/lexer";
 import { evaluateExpression } from "../../src/analysis-core/preprocess/expr-eval";
 import { preprocess, type PreprocessResult } from "../../src/analysis-core/preprocess/preprocessor";
-import { createIncludeResolver } from "../../src/analysis-core/preprocess/include-resolver";
+import { createIncludeResolver, isPackageFileId } from "../../src/analysis-core/preprocess/include-resolver";
 import { bindMacros } from "../../src/analysis-core/bind/binder";
 
 function run(files: Record<string, string>, root: string, predefined: Record<string, string> = {}): PreprocessResult {
@@ -508,4 +508,9 @@ ENDHLSL
   // An undeclared keyword stays off; the Shader Graph defines are defined by name.
   assert.equal(words(["SHADERGRAPH_PREVIEW", "UNDECLARED_KEYWORD"]), "preview");
   assert.equal(words(["SHADERGRAPH_PREVIEW", "SHADERGRAPH_PREVIEW_MAIN"]), "preview main");
+});
+
+test("every synced source scope is a package file, built-ins included", () => {
+  for (const scope of ["<URP>", "<CORE>", "<URP_CONFIG>", "<BUILTIN>"]) assert.ok(isPackageFileId(`${scope}/a.hlsl`), scope);
+  for (const other of ["virtual:Assets/a.shader", "<unity>/CGProgramPrologue.hlsl", "<URP>"]) assert.ok(!isPackageFileId(other), other);
 });

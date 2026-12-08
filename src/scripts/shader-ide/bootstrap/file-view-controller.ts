@@ -1,6 +1,7 @@
+import { isPackageFileId } from "../../../analysis-core/preprocess/include-resolver";
 import { encodeSemanticTokens } from "../../../analysis-core/services/semantic-tokens";
 import { inactiveRegionTokens, kindsOfResolvedNames } from "../../../analysis-core/services/file-view";
-import { indexFileView, indexGlobalNameKinds, indexRowsOfAllProfiles, isIndexedPackageFile, profileKey, resolveProfile, workerFileView } from "./index-v5-bridge";
+import { indexFileView, indexGlobalNameKinds, indexRowsOfAllProfiles, profileKey, resolveProfile, workerFileView } from "./index-v5-bridge";
 import { isEffectiveInactiveBranchRangeDimmingEnabled } from "./highlight-macro-state";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
 import type { RuntimeState, ViewerAppliedFileView, ViewerFileViewDiagnostic } from "./runtime-state";
@@ -31,7 +32,7 @@ export function createFileViewController(state: RuntimeState) {
     const source = profile.source;
     const view = source === "index"
       ? await indexFileView(fileId)
-      : await workerFileView(fileId, isIndexedPackageFile(fileId) ? "" : String(model.getValue?.() ?? ""), profile);
+      : await workerFileView(fileId, isPackageFileId(fileId) ? "" : String(model.getValue?.() ?? ""), profile);
     if (!view) return null;
     const diagnostics = (view as { diagnostics?: ViewerFileViewDiagnostic[] }).diagnostics ?? [];
     // Inactive-region tokens (plan §3.11.5): other profiles' index rows, then

@@ -32,6 +32,10 @@ export const PACKAGE_SOURCE_DIRS: Record<string, string> = {
   [BUILTIN_INCLUDE_ALIAS]: "Packages/unity-builtin-cgincludes",
 };
 
+/** Whether a file id is one of the synced package sources (any scope above). */
+export const isPackageFileId = (fileId: string): boolean =>
+  Object.keys(PACKAGE_SOURCE_DIRS).some((alias) => fileId.startsWith(`${alias}/`));
+
 export function normalizePath(value: string): string {
   const parts: string[] = [];
   for (const part of value.replace(/\\/g, "/").split("/")) {

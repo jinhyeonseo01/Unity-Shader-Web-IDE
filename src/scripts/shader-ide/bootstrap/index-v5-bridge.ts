@@ -9,6 +9,7 @@
 //   the position queries below (definition, references, hover, outline).
 
 import type { SignatureHelp } from "../../../analysis-core/services/signature-help";
+import { isPackageFileId } from "../../../analysis-core/preprocess/include-resolver";
 import { docCommentAbove } from "../../../analysis-core/text/doc-comment";
 import { trackActivity, trackProgress, type ActivityLabel } from "../viewer/activity";
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
@@ -20,8 +21,6 @@ import type { ViewerLocation, ViewerManifest, ViewerOutlineItem, ViewerSymbolKin
 import type { ViewerIndexSymbolEntry } from "../ui/symbol-index-page";
 import { toIdeSymbolRoutePath } from "../../../lib/ide-file-routes.mjs";
 import { comparePackageOrder } from "../../../lib/package-order.mjs";
-
-const PACKAGE_FILE_RE = /^<(URP|CORE|URP_CONFIG)>\//;
 
 let clientPromise: Promise<IndexClient | null> | null = null;
 let failedBefore = false;
@@ -143,10 +142,6 @@ function getClient(): Promise<IndexClient | null> {
   return clientPromise;
 }
 
-export function isIndexedPackageFile(fileId: string): boolean {
-  return PACKAGE_FILE_RE.test(fileId);
-}
-
 function toViewerLocation(location: IndexLocation): ViewerLocation {
   return {
     fileId: location.fileId,
@@ -198,7 +193,7 @@ const ANALYZED_CONTEXTS = new Set(["host", "own-passes", "standalone"]);
 export async function resolveProfile(fileId: string): Promise<ResolvedProfile> {
   const input = profileInput(fileId);
   const key = profileKey(fileId);
-  if (!isIndexedPackageFile(fileId)) return { key, keywords: input.keywords, host: null, source: "analysis" };
+  if (!isPackageFileId(fileId)) return { key, keywords: input.keywords, host: null, source: "analysis" };
   const client = await getClient();
   const context = client ? ((await client.unit(fileId).catch(() => null))?.context as { kind?: string; shader?: string } | undefined) : undefined;
   if (!context?.kind || !ANALYZED_CONTEXTS.has(context.kind)) return { key, keywords: input.keywords, host: null, source: "index" };
@@ -213,7 +208,7 @@ export async function resolveProfile(fileId: string): Promise<ResolvedProfile> {
 // the index sources).
 
 function answers(fileId: string): boolean {
-  return isIndexedPackageFile(fileId) || isWorkspaceAnalyzableFile(fileId);
+  return isPackageFileId(fileId) || isWorkspaceAnalyzableFile(fileId);
 }
 
 export async function definitionAt(fileId: string, text: string, line: number, col: number): Promise<ViewerLocation[]> {
@@ -225,16 +220,16 @@ export async function definitionAt(fileId: string, text: string, line: number, c
     const found = await client.definition(fileId, { line, col }).catch(() => []);
     return (found.length > 0 ? found : await client.definition(fileId, { line, col }, "all").catch(() => [])).map(toViewerLocation);
   }
-  const method = isIndexedPackageFile(fileId) ? "packageDefinition" : "definition";
+  const method = isPackageFileId(fileId) ? "packageDefinition" : "definition";
   const found = (await requestWorker<IndexLocation[]>(method, fileId, text, line, col, profile)) ?? [];
-  if (found.length > 0 || !isIndexedPackageFile(fileId)) return found.map(toViewerLocation);
+  if (found.length > 0 || !isPackageFileId(fileId)) return found.map(toViewerLocation);
   return ((await inactiveCodeAnswer(fileId, (client) => client.definition(fileId, { line, col }, "all"))) ?? []).map(toViewerLocation);
 }
 
 // Code inactive under the file's profile: the index rows of the profiles where
 // it is active answer (plan §3.11.5, same source order as its tokens).
 async function inactiveCodeAnswer<T>(fileId: string, ask: (client: IndexClient) => Promise<T>): Promise<T | null> {
-  const client = isIndexedPackageFile(fileId) ? await getClient() : null;
+  const client = isPackageFileId(fileId) ? await getClient() : null;
   return client ? ask(client).catch(() => null) : null;
 }
 
@@ -255,9 +250,9 @@ export async function hoverAt(fileId: string, text: string, line: number, col: n
     const doc = source && hover ? docCommentAbove(source, hover.location.line) : null;
     return hover && doc ? { ...hover, doc } : hover;
   }
-  const method = isIndexedPackageFile(fileId) ? "packageHover" : "hover";
+  const method = isPackageFileId(fileId) ? "packageHover" : "hover";
   return (await requestWorker<CoreHover>(method, fileId, text, line, col, profile))
-    ?? (isIndexedPackageFile(fileId) ? inactiveCodeAnswer(fileId, (client) => client.hover(fileId, { line, col }, "all")) : null);
+    ?? (isPackageFileId(fileId) ? inactiveCodeAnswer(fileId, (client) => client.hover(fileId, { line, col }, "all")) : null);
 }
 
 const locationKey = (l: ViewerLocation) => `${l.fileId}:${l.range.start.line}:${l.range.start.col}`;
@@ -272,11 +267,11 @@ const locationKey = (l: ViewerLocation) => `${l.fileId}:${l.range.start.line}:${
 export async function referencesAt(fileId: string, text: string, line: number, col: number): Promise<ViewerLocation[]> {
   if (!answers(fileId)) return [];
   const profile = await resolveProfile(fileId);
-  const client = isIndexedPackageFile(fileId) ? await getClient() : null;
+  const client = isPackageFileId(fileId) ? await getClient() : null;
   if (profile.source === "index") {
     return client ? (await client.references(fileId, { line, col }).catch(() => [])).map(toViewerLocation) : [];
   }
-  if (!isIndexedPackageFile(fileId)) {
+  if (!isPackageFileId(fileId)) {
     return ((await requestWorker<IndexLocation[]>("references", fileId, text, line, col, profile)) ?? []).map(toViewerLocation);
   }
   const analyzed = await requestWorker<{ locations: IndexLocation[]; unitFiles: string[] }>("packageReferences", fileId, text, line, col, profile);
@@ -293,7 +288,7 @@ export async function referencesAt(fileId: string, text: string, line: number, c
 // File view of a package file from its Index v5 unit: exact for the default
 // profile only (no keywords), the one the index holds (plan §3.11, D16).
 export async function indexFileView(fileId: string): Promise<FileView | null> {
-  if (!isIndexedPackageFile(fileId)) return null;
+  if (!isPackageFileId(fileId)) return null;
   const client = await getClient();
   if (!client) return null;
   try {
@@ -308,7 +303,7 @@ export async function indexFileView(fileId: string): Promise<FileView | null> {
 
 /** A package file's Index v5 rows of every profile (inactive-region tokens, plan §3.11.5). */
 export async function indexRowsOfAllProfiles(fileId: string): Promise<IndexUnitRows | null> {
-  if (!isIndexedPackageFile(fileId)) return null;
+  if (!isPackageFileId(fileId)) return null;
   const client = await getClient();
   return client ? client.unit(fileId, "all").catch(() => null) : null;
 }
@@ -386,7 +381,7 @@ export async function outlineOf(fileId: string, text: string): Promise<ViewerOut
   if (!answers(fileId)) return null;
   const profile = await resolveProfile(fileId);
   if (profile.source === "index") return indexOutline(fileId);
-  const method = isIndexedPackageFile(fileId) ? "packageOutline" : "outline";
+  const method = isPackageFileId(fileId) ? "packageOutline" : "outline";
   const rows = await requestWorker<CoreOutlineRow[]>(method, fileId, text, 1, 1, profile);
   return rows ? toOutlineItems(rows) : null;
 }
