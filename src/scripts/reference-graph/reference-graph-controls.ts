@@ -232,22 +232,18 @@ export function syncStatusText(state: GraphRuntimeState): void {
     return;
   }
 
+  // In words: the root, which way, how many files how deep.
   const directionLabel = state.direction === "downstream"
-    ? graphText(state, "status.direction.downstream")
-    : graphText(state, "status.direction.upstream");
-  const traversalLabel = state.traversalMode.toUpperCase();
+    ? graphText(state, "controls.direction.downstream")
+    : graphText(state, "controls.direction.upstream");
   const truncatedSuffix = traversal.truncated
     ? graphText(state, "status.truncatedSuffix", { maxNodes: MAX_GRAPH_NODES })
     : "";
-  const heat = state.simulation ? Math.round(state.simulation.alpha * 100) : 0;
   state.layout.statusEl.textContent = graphText(state, "status.summary", {
+    root: state.model.filesById.get(state.selectedRootId)?.basename ?? state.selectedRootId,
     direction: directionLabel,
-    traversal: traversalLabel,
     depth: state.maxDepth,
     nodes: traversal.nodes.length,
-    maxNodes: MAX_GRAPH_NODES,
-    edges: traversal.edges.length,
-    heat,
     truncatedSuffix,
   });
 }
@@ -261,9 +257,6 @@ export function syncTabState(state: GraphRuntimeState): void {
   const showCycleReferences = state.showCycleReferences;
   state.layout.cycleReferenceToggleButton.classList.toggle("is-active", showCycleReferences);
   state.layout.cycleReferenceToggleButton.setAttribute("aria-pressed", String(showCycleReferences));
-  state.layout.cycleReferenceToggleButton.textContent = showCycleReferences
-    ? graphText(state, "controls.reference.on")
-    : graphText(state, "controls.reference.off");
   for (const button of state.layout.typeButtons) {
     const active = button.dataset.rgFileType === state.fileTypeFilter;
     button.classList.toggle("is-active", active);

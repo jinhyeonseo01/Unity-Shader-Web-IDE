@@ -204,11 +204,11 @@ export function createWorkbenchPagesSurfaceController(
     // Export means the current document on every page; the workspace ZIP lives in the explorer's More menu.
     state.layout.exportButtonEl.title = isDocsPage
       ? getViewerText(state.locale, "files.mode.docs.exportTitle")
-      : (isGraphPage
-        ? getViewerText(state.locale, "files.mode.graph.exportDisabledTitle")
-        : getViewerText(state.locale, "files.mode.file.exportTitle"));
-    state.layout.exportButtonEl.disabled = isGraphPage;
-    state.layout.exportButtonEl.setAttribute("aria-disabled", isGraphPage ? "true" : "false");
+      : getViewerText(state.locale, "files.mode.file.exportTitle");
+    // The graph page has no document to view, edit, export or embed: those controls leave.
+    state.layout.modeSelectEl.hidden = isGraphPage;
+    state.layout.exportButtonEl.hidden = isGraphPage;
+    state.layout.embedButtonEl.hidden = isGraphPage;
     state.layout.shareButtonEl.setAttribute("aria-label", getViewerText(state.locale, "layout.toolbar.share"));
     state.layout.shareButtonEl.title = isEditPage
       ? getViewerText(state.locale, "files.mode.workspace.shareTitle")

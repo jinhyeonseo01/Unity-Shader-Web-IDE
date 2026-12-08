@@ -1034,8 +1034,6 @@ export function refreshGraphGeometry(state: GraphRuntimeState): void {
       binding.labelEl.setAttribute("y", geometry.labelY.toFixed(2));
     }
   }
-
-  syncStatusText(state);
 }
 
 export function buildDragInfluenceFor(state: GraphRuntimeState, fileId: string): Map<string, number> {

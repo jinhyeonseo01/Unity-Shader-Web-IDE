@@ -477,13 +477,138 @@
     color: #9d9d9d;
   }
 
+  /* What the graph shows, in words: bottom-left of the canvas, beside the zoom buttons. */
   .shader-refgraph-status {
+    position: absolute;
+    left: 0.55rem;
+    bottom: 0.55rem;
+    z-index: 8;
+    max-width: calc(100% - 17rem);
     margin: 0;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--srg-border);
+    border-radius: 0.4rem;
+    background: var(--srg-overlay-bg);
+    backdrop-filter: blur(8px);
     font-family: var(--srg-ui-font);
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 500;
     line-height: 1.45;
-    color: #9d9d9d;
+    color: #c8c8c8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+
+  /* The legend: the same colors as the cards and lines on the canvas. */
+  .shader-refgraph-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.38rem 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--srg-ui-font);
+    font-size: 0.7rem;
+    color: #c8c8c8;
+  }
+
+  .shader-refgraph-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .shader-refgraph-legend li.is-wide {
+    grid-column: 1 / -1;
+  }
+
+  .shader-refgraph-legend-card {
+    flex: 0 0 auto;
+    width: 1.3rem;
+    height: 0.8rem;
+    border: 1.25px solid var(--srg-node-stroke);
+    border-radius: 0.22rem;
+    background: var(--srg-node);
+  }
+
+  .shader-refgraph-legend-card.is-root {
+    border: 1.9px solid #d7ba7d;
+  }
+
+  .shader-refgraph-legend-card.is-shader {
+    border-color: #a07fdc;
+    background: var(--srg-node-shader);
+  }
+
+  .shader-refgraph-legend-card.is-compute {
+    border-color: #4ec9b0;
+    background: var(--srg-node-compute);
+  }
+
+  .shader-refgraph-legend-line {
+    flex: 0 0 auto;
+    width: 1.3rem;
+    height: 0;
+    border-top: 1.6px solid var(--srg-edge);
+  }
+
+  .shader-refgraph-legend-line.is-extra {
+    border-top-color: var(--srg-edge-cycle);
+  }
+
+  /* Layout tuning and animation speed: folded away under Advanced. */
+  .shader-refgraph-advanced {
+    display: grid;
+    gap: 0.56rem;
+  }
+
+  .shader-refgraph-advanced[open] {
+    padding-bottom: 0.1rem;
+  }
+
+  .shader-refgraph-advanced-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    list-style: none;
+    cursor: pointer;
+    padding: 0.3rem 0.2rem;
+    color: #c8c8c8;
+    font-family: var(--srg-ui-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .shader-refgraph-advanced-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A chevron: right when folded, down when open. */
+  .shader-refgraph-advanced-summary::before {
+    content: "";
+    width: 0.38rem;
+    height: 0.38rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 120ms ease;
+  }
+
+  .shader-refgraph-advanced[open] > .shader-refgraph-advanced-summary::before {
+    transform: rotate(45deg);
+  }
+
+  .shader-refgraph-advanced-summary:hover,
+  .shader-refgraph-advanced-summary:focus-visible {
+    color: #ffffff;
+  }
+
+  .shader-refgraph-advanced[open] > .shader-refgraph-advanced-summary {
+    margin-bottom: 0.56rem;
   }
 
   .shader-refgraph-search-results {

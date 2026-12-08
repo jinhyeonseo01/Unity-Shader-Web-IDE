@@ -1720,6 +1720,10 @@
     color: #fff2f4;
   }
 
+  .shader-code-viewer-root--ide .shader-ide-toolbar-left > [hidden] {
+    display: none;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-mode-select {
     border: 1px solid #3c3c3c;
     background: #2d2d30;

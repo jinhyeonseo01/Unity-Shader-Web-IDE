@@ -345,6 +345,8 @@ const SHOTS = [
         return true;
       })()`);
       await page.sleep(6000);
+      await page.evaluate(`document.querySelector('[data-rg-zoom-fit]').click(); true`);
+      await page.sleep(1500);
       return page.evaluate(`__shots.rect('[data-ide-page-graph]')`);
     },
   },

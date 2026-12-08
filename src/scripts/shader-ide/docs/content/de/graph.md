@@ -3,32 +3,39 @@ title: Graph — Include-Beziehungen
 summary: Die Include-Beziehungen rund um eine Datei aufklappen
 section: reading
 order: 40
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 Der **Graph** zeichnet die `#include`-Beziehungen rund um eine Datei (die Wurzel) als Knoten und Linien. Damit sehen Sie, welche Header ein Shader einbindet, oder umgekehrt, wer einen Header verwendet.
 
 [![Graph mit Lit.shader als Wurzel und die Graph-Steuerung](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
 
-## Wurzel wählen
+## Die Wurzel wählen
 
-- Klicken Sie im Dateien-Panel links auf eine Datei, und sie wird zur Wurzel.
-- Oder suchen Sie einen Pfad über die **Dateisuche** oben links (Tabs Alle, Shader, HLSL und Compute).
-- Die Zielscheiben-Schaltfläche eines Knotens macht diesen Knoten zur neuen Wurzel. Die Schaltflächen `‹` `›` oben rechts blättern durch die besuchten Wurzeln.
+- Klicken Sie links im Dateibereich auf eine Datei, und sie wird zur Wurzel.
+- Oder suchen Sie mit **Dateisuche** oben links nach einem Pfad (Tabs Alle, Shader, HLSL und Compute).
+- Ein Doppelklick auf einen Knoten macht ihn zur neuen Wurzel; seine Zielscheiben-Schaltfläche tut dasselbe. Die Schaltflächen `‹` `›` oben rechts gehen durch die besuchten Wurzeln.
+
+## Ansicht bewegen
+
+- Ziehen Sie eine leere Stelle, um die Ansicht zu verschieben; zoomen Sie mit dem Mausrad oder dem Trackpad.
+- Schaltflächen unten rechts: `−` `+` verkleinern und vergrößern, der Prozentwert in der Mitte führt zurück zu 100 %, die Einpassen-Schaltfläche zeigt den ganzen Graphen und die Zielscheibe zentriert die Wurzel. Ein Doppelklick auf eine leere Stelle passt ebenfalls den ganzen Graphen ein.
+- Wenn Sie Wurzel oder Richtung wechseln, wird der ganze Graph gezeigt, sofern er in lesbarer Größe passt; sonst wird die Wurzel zentriert.
+- Weit herausgezoomt zeigt ein Knoten nur noch seinen Dateinamen, groß.
+- Das Band unten links sagt, was Sie sehen: die Wurzel, die Richtung die Tiefe und die Zahl der Dateien.
 
 ## Knoten
 
-- Ein Knoten zeigt seine Art (SHADER, HLSL…), den Dateinamen und den Paketpfad. Der Wurzelknoten hat eine eigene Farbe.
-- Die Pfeil-Schaltfläche öffnet die Datei auf der Seite „Shaders“. Die Papierkorb-Schaltfläche entfernt den Knoten vorerst aus dem Graphen (die Wurzel lässt sich nicht entfernen).
-- `x2` oder `x6` an einer Linie bedeutet, dass dasselbe Include mehrfach vorkommt.
+- Ein Knoten zeigt seine Art (SHADER, HLSL…), den Dateinamen und den Paketpfad. Ein Klick auf einen Knoten hält ihn und seine Linien hervorgehoben; ein Klick auf eine leere Stelle löst das.
+- Die Pfeil-Schaltfläche öffnet die Datei auf der Shaders-Seite. Die Papierkorb-Schaltfläche nimmt den Knoten vorübergehend aus dem Graphen (die Wurzel kann nicht entfernt werden).
+- `x2` oder `x6` auf einer Linie bedeutet, dass dasselbe Include mehrmals vorkommt.
 
 ## Graph-Steuerung
 
-Öffnen Sie das Panel mit der Schaltfläche **Graph-Steuerung** oben rechts.
+Öffnen Sie das Panel mit der Schaltfläche **Graph-Steuerung** oben rechts; `Esc` schließt es.
 
-- **Downstream**: zu den Dateien aufklappen, die die Wurzel einbindet. **Upstream**: zu den Dateien aufklappen, die die Wurzel einbinden.
-- **Referenzen**: zusätzlich die übrigen Include-Linien zwischen den aufgeklappten Knoten zeichnen.
-- **Tiefe**: wie viele Stufen aufgeklappt werden. Wird der Graph zu groß, senken Sie sie auf 1 oder 2. Graphen mit mehr als 1000 Knoten werden abgeschnitten.
-- **Layout** (Zentrum, Abstoßung, Verbindung, Radial, Verb.-Abstand) und **FPS** stellen die Layout-Simulation ein. Die Aktualisieren-Schaltfläche setzt Layout und Einstellungen zurück.
-
-Zoomen Sie mit dem Mausrad und ziehen Sie eine freie Stelle, um die Ansicht zu verschieben.
+- **Bindet ein**: zu den Dateien hin ausklappen, die die Wurzel einbindet. **Eingebunden von**: zu den Dateien hin ausklappen, die die Wurzel einbinden.
+- **Alle Include-Kanten**: zeichnet auch die Includes außerhalb des Baums in Orange (Linien zu einer Datei, die an mehreren Stellen eingebunden wird).
+- **Tiefe**: wie viele Stufen ausgeklappt werden. Wird der Graph zu groß, senken Sie sie auf 1 oder 2. Graphen über 1000 Knoten werden abgeschnitten.
+- **Legende**: was Wurzel, Dateiarten und Linienfarben bedeuten.
+- **Erweitert: Anordnung und Bewegung** (anfangs eingeklappt): Zentrum, Abstoßung, Verbindung, Radial und Verbindungsabstand der Layout-Simulation sowie FPS. Die Aktualisieren-Schaltfläche setzt Anordnung und Einstellungen zurück.

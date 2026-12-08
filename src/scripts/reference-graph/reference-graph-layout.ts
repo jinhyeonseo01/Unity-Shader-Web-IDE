@@ -247,14 +247,10 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
                 class="shader-refgraph-tab shader-refgraph-cycle-toggle is-active"
                 data-rg-toggle-cycle-references
                 aria-pressed="true"
+                title="${t("controls.reference.title")}"
               >
-                ${t("controls.reference.on")}
+                ${t("controls.reference")}
               </button>
-            </div>
-          </section>
-          <section class="shader-refgraph-overlay-section">
-            <div class="shader-refgraph-section-head">
-              <p class="shader-refgraph-section-title">${t("controls.section.layout")}</p>
             </div>
             <div class="shader-refgraph-force-grid">
               <label class="shader-refgraph-range-label" for="${depthRangeId}">
@@ -270,7 +266,28 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
                 value="${DEFAULT_MAX_DEPTH}"
                 data-rg-depth-range
               />
-
+            </div>
+          </section>
+          <section class="shader-refgraph-overlay-section">
+            <div class="shader-refgraph-section-head">
+              <p class="shader-refgraph-section-title">${t("legend.title")}</p>
+            </div>
+            <ul class="shader-refgraph-legend">
+              <li><span class="shader-refgraph-legend-card is-root" aria-hidden="true"></span>${t("legend.root")}</li>
+              <li><span class="shader-refgraph-legend-card is-shader" aria-hidden="true"></span>.shader</li>
+              <li><span class="shader-refgraph-legend-card is-hlsl" aria-hidden="true"></span>.hlsl</li>
+              <li><span class="shader-refgraph-legend-card is-compute" aria-hidden="true"></span>.compute</li>
+              <li><span class="shader-refgraph-legend-line" aria-hidden="true"></span>${t("legend.edge")}</li>
+              <li class="is-wide"><span class="shader-refgraph-legend-line is-extra" aria-hidden="true"></span>${t("legend.extraEdge")}</li>
+            </ul>
+          </section>
+          <details class="shader-refgraph-advanced" data-rg-advanced>
+            <summary class="shader-refgraph-advanced-summary">${t("controls.section.advanced")}</summary>
+          <section class="shader-refgraph-overlay-section">
+            <div class="shader-refgraph-section-head">
+              <p class="shader-refgraph-section-title">${t("controls.section.layout")}</p>
+            </div>
+            <div class="shader-refgraph-force-grid">
               <label class="shader-refgraph-range-label" for="${centerRangeId}">
                 ${t("controls.center")} <span data-rg-center-value>${defaultCenterPct}%</span>
               </label>
@@ -361,8 +378,8 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
                 data-rg-framerate-range
               />
             </div>
-            <p class="shader-refgraph-status" data-rg-status></p>
           </section>
+          </details>
         </section>
       </div>
 
@@ -462,6 +479,7 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
             <g data-rg-edge-arrows></g>
           </g>
         </svg>
+        <p class="shader-refgraph-status" data-rg-status></p>
         <div class="shader-refgraph-zoom-controls" data-rg-zoom-controls role="group" aria-label="${t("zoom.aria")}">
           <button type="button" class="shader-refgraph-icon-button" data-rg-zoom-out aria-label="${t("zoom.out")}" title="${t("zoom.out")}"></button>
           <button type="button" class="shader-refgraph-zoom-value" data-rg-zoom-reset aria-label="${t("zoom.reset")}" title="${t("zoom.reset")}">100%</button>
