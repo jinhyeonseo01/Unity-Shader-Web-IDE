@@ -66,159 +66,169 @@
 | `UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO` | Call in the vertex shader to fill the stereo eye data of the output struct. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/xr/graphics/stereo-rendering/single-pass-instancing) |  | |
 | `UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX` | Call at the start of a later stage, such as the fragment shader, to set the current stereo eye index from its input. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/xr/graphics/stereo-rendering/single-pass-instancing) |  | |
 
-## 남은 대상 (152개, 설명 미작성)
+## 2차 묶음 (51개)
 
-| 이름 | 종류 | 패키지 | 사용 파일 | 근거 |
+| 이름 | 설명 초안 | 근거 | 확인할 점 | 판정 |
 |---|---|---|---|---|
-| `UNITY_UV_STARTS_AT_TOP` | macro | Core, Built-in | 16 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-platform-differences) |
-| `UnityObjectToClipPos` | function | Built-in | 14 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |
-| `Luminance` | function | Core, Built-in | 11 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `UNITY_BRANCH` | macro | Core, Built-in | 11 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |
-| `UNITY_INITIALIZE_OUTPUT` | macro | Built-in | 9 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-platform-differences) |
-| `LinearEyeDepth` | function | Core, Built-in | 8 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `UnityGI` | struct | Built-in | 6 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-lighting) |
-| `DecodeHDR` | function | URP, Built-in | 5 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/writing-shader-change-properties/material-properties-texture-properties) |
-| `UnityGIInput` | struct | Built-in | 5 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-lighting) |
-| `UNITY_FLATTEN` | macro | Core, Built-in | 4 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |
-| `UNITY_LOOP` | macro | Core, Built-in | 4 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |
-| `UnityGlobalIllumination` | function | Built-in | 4 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-lighting) |
-| `DecodeLightmap` | function | Core, Built-in | 3 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `SHADOW_COORDS` | macro | URP, Built-in | 3 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/receive-shadows) |
-| `SurfaceOutputStandard` | struct | Built-in | 3 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shaders-output) |
-| `UNITY_APPLY_FOG` | macro | Built-in | 3 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/fog) |
-| `UNITY_APPLY_FOG_COLOR` | macro | Built-in | 3 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/fog) |
-| `UNITY_HW_SUPPORTS_WAVE` | macro | Core | 3 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/writing-shader-tags/sl-shader-compile-targets) |
-| `UNITY_TRANSFER_FOG` | macro | Built-in | 3 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/fog) |
-| `UnityObjectToWorldNormal` | function | Built-in | 3 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/environment-reflections) |
-| `SHADOW_ATTENUATION` | macro | Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/receive-shadows) |
-| `SHADOW_CASTER_FRAGMENT` | macro | Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/shadow-casting) |
-| `ShadeSH9` | function | Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/receive-shadows) |
-| `TRANSFER_SHADOW` | macro | Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/receive-shadows) |
-| `UNITY_DECLARE_TEX2D` | macro | Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |
-| `UNITY_DEFINE_INSTANCED_PROP` | macro | Core, Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/birp/gpu-instancing-shader/birp-shader-modifications) |
-| `UNITY_FOG_COORDS` | macro | Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/fog) |
-| `UNITY_INSTANCING_BUFFER_END` | macro | Core, Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/birp/gpu-instancing-shader/birp-shader-modifications) |
-| `UNITY_INSTANCING_BUFFER_START` | macro | Core, Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/birp/gpu-instancing-shader/birp-shader-modifications) |
-| `UnityObjectToViewPos` | function | Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `UnpackNormal` | function | URP, Core, Built-in | 2 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/environment-reflections) |
-| `ComputeScreenPos` | function | URP, Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `DecodeFloatRG` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `DecodeViewNormalStereo` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `EncodeFloatRG` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `EncodeViewNormalStereo` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `LightingStandard` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-examples/global-illumination) |
-| `LightingStandard_GI` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-examples/global-illumination) |
-| `Linear01Depth` | function | Core, Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `SurfaceOutput` | struct | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface) |
-| `SurfaceOutputStandardSpecular` | struct | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shaders-output) |
-| `UNITY_ACCESS_INSTANCED_PROP` | macro | Core, Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/birp/gpu-instancing-shader/birp-shader-modifications) |
-| `UNITY_CAN_COMPILE_TESSELLATION` | macro | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |
-| `UNITY_COMPILER_CG` | macro | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |
-| `UNITY_DECLARE_TEX2D_NOSAMPLER` | macro | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |
-| `UNITY_MATRIX_MV` | macro | URP, Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `UNITY_NO_LINEAR_COLORSPACE` | macro | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |
-| `UNITY_PROJ_COORD` | macro | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |
-| `UNITY_SAMPLE_TEX2D` | macro | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |
-| `UNITY_SAMPLE_TEX2D_SAMPLER` | macro | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |
-| `UNITY_USE_RGBA_FOR_POINT_SHADOWS` | macro | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |
-| `UnityGI_Base` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-lighting) |
-| `UnityWorldSpaceViewDir` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/environment-reflections) |
-| `WorldSpaceLightDir` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `WorldSpaceViewDir` | function | Built-in | 1 | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |
-| `Varyings` | struct | URP, Core | 87 | 소스 코드 |
-| `Attributes` | struct | URP, Core | 58 | 소스 코드 |
-| `SurfaceData` | struct | URP | 29 | 소스 코드 |
-| `TEXTURE2D_X` | macro | URP, Core | 28 | 소스 코드 |
-| `SAMPLE_TEXTURE2D_X` | macro | URP, Core | 23 | 소스 코드 |
-| `NormalizeNormalPerPixel` | function | URP | 22 | 소스 코드 |
-| `UnityStereoTransformScreenSpaceTex` | macro | URP, Built-in | 22 | 소스 코드 |
-| `InitializeInputData` | function | URP | 20 | 소스 코드 |
-| `USE_APV_PROBE_OCCLUSION` | macro | Core | 19 | 소스 코드 |
-| `SAMPLE_TEXTURE2D_LOD` | macro | Core | 18 | 소스 코드 |
-| `TEXTURE2D_ARGS` | macro | Core | 17 | 소스 코드 |
-| `MAIN_LIGHT_CALCULATE_SHADOWS` | macro | URP | 16 | 소스 코드 |
-| `OUTPUT_SH4` | macro | URP | 16 | 소스 코드 |
-| `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR` | macro | URP | 16 | 소스 코드 |
-| `SafeNormalize` | function | Core | 16 | 소스 코드 |
-| `AlphaDiscard` | function | URP | 15 | 소스 코드 |
-| `Max3` | function | Core | 15 | 소스 코드 |
-| `LOAD_TEXTURE2D_X` | macro | URP, Core | 14 | 소스 코드 |
-| `UNITY_STEREO_INSTANCING_ENABLED` | macro | Core, Built-in | 14 | 소스 코드 |
-| `SAMPLE_TEXTURE2D_X_LOD` | macro | URP, Core | 13 | 소스 코드 |
-| `TEXTURE2D_ARRAY` | macro | Core | 13 | 소스 코드 |
-| `MixFog` | function | URP | 12 | 소스 코드 |
-| `PositivePow` | function | Core | 12 | 소스 코드 |
-| `SAMPLE_GI` | macro | URP | 12 | 소스 코드 |
-| `TEXTURECUBE` | macro | Core | 12 | 소스 코드 |
-| `UNITY_STEREO_MULTIVIEW_ENABLED` | macro | URP, Built-in | 12 | 소스 코드 |
-| `DECLARE_LIGHTMAP_OR_SH` | macro | URP | 11 | 소스 코드 |
-| `Light` | struct | URP | 11 | 소스 코드 |
-| `UNITY_MATRIX_M` | macro | URP, Core, Built-in | 11 | 소스 코드 |
-| `USING_STEREO_MATRICES` | macro | URP, Core, Built-in | 11 | 소스 코드 |
-| `BRDFData` | struct | URP | 10 | 소스 코드 |
-| `GBufferFragOutput` | struct | URP | 10 | 소스 코드 |
-| `GetFullScreenTriangleVertexPosition` | function | Core | 10 | 소스 코드 |
-| `OutputAlpha` | function | URP | 10 | 소스 코드 |
-| `SAMPLER_CMP` | macro | Core | 10 | 소스 코드 |
-| `TEXTURE2D_PARAM` | macro | Core | 10 | 소스 코드 |
-| `TEXTURE3D` | macro | Core | 10 | 소스 코드 |
-| `TEXTURECUBE_ARRAY` | macro | Core | 10 | 소스 코드 |
-| `UNITY_DOTS_INSTANCING_ENABLED` | macro | Core | 10 | 소스 코드 |
-| `AlphaModulate` | function | URP | 9 | 소스 코드 |
-| `FLT_MAX` | macro | Core | 9 | 소스 코드 |
-| `GetParticleVertexPositionInputs` | function | URP | 9 | 소스 코드 |
-| `InitializeInputDataFog` | function | URP | 9 | 소스 코드 |
-| `IsSurfaceTypeTransparent` | function | URP | 9 | 소스 코드 |
-| `OUTPUT_LIGHTMAP_UV` | macro | URP | 9 | 소스 코드 |
-| `SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER` | macro | Core | 9 | 소스 코드 |
-| `UNITY_PARTICLE_INSTANCING_ENABLED` | macro | Core, Built-in | 9 | 소스 코드 |
-| `UNITY_UNROLL` | macro | Core, Built-in | 9 | 소스 코드 |
-| `GetFullScreenTriangleTexCoord` | function | Core | 8 | 소스 코드 |
-| `GetParticleVertexNormalInputs` | function | URP | 8 | 소스 코드 |
-| `ParticleParams` | struct | URP | 8 | 소스 코드 |
-| `SampleAlbedoAlpha` | function | URP | 8 | 소스 코드 |
-| `TWO_PI` | macro | Core | 8 | 소스 코드 |
-| `ZERO_INITIALIZE` | macro | Core | 8 | 소스 코드 |
-| `COORD_TEXTURE2D_X` | macro | Core | 7 | 소스 코드 |
-| `GetParticleTexcoords` | function | Core | 7 | 소스 코드 |
-| `InitializeBakedGIData` | function | URP | 7 | 소스 코드 |
-| `Min3` | function | Core | 7 | 소스 코드 |
-| `PARTICLES_EDITOR_META_PASS` | macro | URP | 7 | 소스 코드 |
-| `PackGBuffersSurfaceData` | function | URP | 7 | 소스 코드 |
-| `RW_TEXTURE2D_X` | macro | Core | 7 | 소스 코드 |
-| `SAMPLE_SHADOWMASK` | macro | URP | 7 | 소스 코드 |
-| `UNITY_INSTANCING_ENABLED` | macro | Core, Built-in | 7 | 소스 코드 |
-| `UNITY_MATRIX_VP` | macro | URP, Core, Built-in | 7 | 소스 코드 |
-| `VaryingsParticle` | struct | URP | 7 | 소스 코드 |
-| `VertexLighting` | function | URP | 7 | 소스 코드 |
-| `AttributesParticle` | struct | URP | 6 | 소스 코드 |
-| `COMMON_2D_INPUTS` | macro | URP | 6 | 소스 코드 |
-| `COMMON_2D_OUTPUTS` | macro | URP | 6 | 소스 코드 |
-| `ClampAndScaleUVForBilinear` | function | Core | 6 | 소스 코드 |
-| `GBUFFER_FEATURE_RENDERING_LAYERS` | macro | URP | 6 | 소스 코드 |
-| `GBUFFER_FEATURE_SHADOWMASK` | macro | URP | 6 | 소스 코드 |
-| `GetParticleColor` | function | Core | 6 | 소스 코드 |
-| `GetRank` | function | Core | 6 | 소스 코드 |
-| `HALF_MIN` | macro | Core | 6 | 소스 코드 |
-| `LOAD_TEXTURE2D_X_LOD` | macro | URP, Core | 6 | 소스 코드 |
-| `LowBiasHash32` | function | Core | 6 | 소스 코드 |
-| `PatchGeometry` | struct | Core | 6 | 소스 코드 |
-| `PerceptualRoughnessToRoughness` | function | Core, Built-in | 6 | 소스 코드 |
-| `SCENESELECTIONPASS` | macro | URP | 6 | 소스 코드 |
-| `SampleSHPixel` | function | URP | 6 | 소스 코드 |
-| `TEXTURE2D_X_HALF` | macro | URP, Core | 6 | 소스 코드 |
-| `TYPED_TEXTURE2D_X` | macro | URP, Core | 6 | 소스 코드 |
-| `TransformWorldToHClip` | function | Core | 6 | 소스 코드 |
-| `UNITY_MATRIX_I_V` | macro | URP, Core, Built-in | 6 | 소스 코드 |
-| `UNITY_MATRIX_V` | macro | URP, Core, Built-in | 6 | 소스 코드 |
-| `USE_CLUSTER_LIGHT_LOOP` | macro | URP | 6 | 소스 코드 |
-| `UnityFlipSprite` | function | URP, Built-in | 6 | 소스 코드 |
-| `Aabb` | struct | Core | 5 | 소스 코드 |
-| `GrowAabb` | function | Core | 5 | 소스 코드 |
-| `MaterialEntry` | struct | Core | 5 | 소스 코드 |
-| `STP_16BIT` | macro | Core | 5 | 소스 코드 |
-| `STP_32BIT` | macro | Core | 5 | 소스 코드 |
-| `UINT_MAX` | macro | Core | 5 | 소스 코드 |
-| `UNITY_RAW_FAR_CLIP_VALUE` | macro | Core | 5 | 소스 코드 |
-| `UnityBuildTexture2DStructNoScaleNoTexelSize` | macro | Core | 5 | 소스 코드 |
-| `UnityTexture2D` | struct | Core | 5 | 소스 코드 |
+| `UNITY_UV_STARTS_AT_TOP` | Defined on graphics APIs where texture coordinates start at the top of the image, such as Direct3D. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-platform-differences) |  | |
+| `UnityObjectToClipPos` | Built-in pipeline function that transforms an object-space position to homogeneous clip space. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |  | |
+| `Luminance` | Returns the perceived brightness of a linear RGB color using Rec. 709 weights. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `UNITY_BRANCH` | Asks the compiler to use real dynamic branching for the following if statement, on platforms that support the attribute. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |  | |
+| `UNITY_INITIALIZE_OUTPUT` | Zero-initializes a struct variable of the given type. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-platform-differences) | Built-in 정의만 있음 | |
+| `LinearEyeDepth` | Converts a perspective depth buffer value to linear eye-space depth. It does not work with orthographic projection. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `UnityGI` | Built-in pipeline struct that holds the direct light and the indirect lighting passed to lighting functions. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-lighting) |  | |
+| `DecodeHDR` | Decodes an HDR value stored in a texture. The Built-in version handles dLDR and RGBM using decode instructions. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/writing-shader-change-properties/material-properties-texture-properties) | Bloom.shader에 같은 이름의 지역 함수가 있어 페이지에 함께 나옴 | |
+| `UnityGIInput` | Built-in pipeline struct with the inputs for global illumination, such as the pixel light, world position, view direction, attenuation, ambient and lightmap UVs. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-lighting) |  | |
+| `UNITY_FLATTEN` | Asks the compiler to evaluate both sides of the following if statement instead of branching, on platforms that support the attribute. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |  | |
+| `UNITY_LOOP` | Asks the compiler to keep the following loop as a real loop rather than unrolling it, on platforms that support the attribute. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |  | |
+| `UnityGlobalIllumination` | Built-in pipeline function that computes indirect lighting into a UnityGI. The overload with glossy environment data also computes indirect specular. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-lighting) |  | |
+| `DecodeLightmap` | Decodes a lightmap texel according to the platform's lightmap encoding (RGBM, double LDR or full HDR). | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `SHADOW_COORDS` | Declares the shadow coordinate member of an interpolator struct. It expands to nothing when shadows are not used. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/receive-shadows) | URP의 같은 이름 매크로(2D 라이팅)는 다른 용도 | |
+| `SurfaceOutputStandard` | Output struct of a Built-in surface shader that uses the Standard (metallic) lighting model. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shaders-output) |  | |
+| `UNITY_APPLY_FOG` | Built-in macro that blends a color toward the scene fog color using the fog coordinate. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/fog) |  | |
+| `UNITY_APPLY_FOG_COLOR` | Built-in macro that blends a color toward a given fog color using the fog coordinate. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/fog) | 색인에 보이는 정의는 fog가 꺼진 빈 정의 | |
+| `UNITY_HW_SUPPORTS_WAVE` | Defined when the target platform or device supports wave intrinsics. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/writing-shader-tags/sl-shader-compile-targets) |  | |
+| `UNITY_TRANSFER_FOG` | Built-in macro that computes the fog coordinate in the vertex shader and stores it in the output struct. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/fog) | 색인에 보이는 정의는 빈 정의 | |
+| `UnityObjectToWorldNormal` | Built-in pipeline function that transforms an object-space normal to world space, accounting for non-uniform scale. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/environment-reflections) |  | |
+| `SHADOW_ATTENUATION` | Built-in macro that returns the shadow attenuation in the fragment shader. It is 1 when shadows are not used. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/receive-shadows) |  | |
+| `SHADOW_CASTER_FRAGMENT` | Built-in macro that writes the output of a shadow caster fragment shader. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/shadow-casting) |  | |
+| `ShadeSH9` | Built-in function that evaluates spherical harmonics ambient lighting for a normalized world-space normal, in the active color space. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/receive-shadows) |  | |
+| `TRANSFER_SHADOW` | Built-in macro that computes the shadow coordinate in the vertex shader. It expands to nothing when shadows are not used. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/receive-shadows) |  | |
+| `UNITY_DECLARE_TEX2D` | Built-in macro that declares a 2D texture together with its sampler. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |  | |
+| `UNITY_DEFINE_INSTANCED_PROP` | Declares a per-instance property inside an instancing buffer. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/birp/gpu-instancing-shader/birp-shader-modifications) |  | |
+| `UNITY_FOG_COORDS` | Built-in macro that declares the fog coordinate member of an interpolator struct. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/fog) | 색인에 보이는 정의는 빈 정의 | |
+| `UNITY_INSTANCING_BUFFER_END` | Closes the per-instance property block opened with UNITY_INSTANCING_BUFFER_START. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/birp/gpu-instancing-shader/birp-shader-modifications) |  | |
+| `UNITY_INSTANCING_BUFFER_START` | Opens a named constant buffer for per-instance properties; declare each one with UNITY_DEFINE_INSTANCED_PROP. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/birp/gpu-instancing-shader/birp-shader-modifications) |  | |
+| `UnityObjectToViewPos` | Built-in pipeline function that transforms an object-space position to view space. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `UnpackNormal` | Decodes a normal sampled from a normal map into a vector, according to the platform's normal map encoding. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/environment-reflections) | URP의 deprecated GBuffer용 UnpackNormal도 같은 페이지에 있음 | |
+| `ComputeScreenPos` | Converts a clip-space position to screen-space coordinates that still need the divide by w. In URP it is deprecated; use the normalized device coordinates from GetVertexPositionInputs. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `DecodeFloatRG` | Reconstructs a float in the 0–1 range from two 8-bit channels written by EncodeFloatRG. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `DecodeViewNormalStereo` | Reconstructs a view-space normal from its two-component stereographic encoding. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `EncodeFloatRG` | Packs a float in the 0 to just under 1 range into two 8-bit channels. A value of exactly 1 is not encoded correctly. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `EncodeViewNormalStereo` | Encodes a view-space normal into two components with a stereographic projection. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `LightingStandard` | Built-in surface shader lighting function for the Standard (metallic) model. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-examples/global-illumination) |  | |
+| `LightingStandard_GI` | Built-in function that fills the global illumination terms for the Standard surface shader lighting model. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-examples/global-illumination) |  | |
+| `Linear01Depth` | Converts a perspective depth buffer value to linear depth from 0 at the camera to 1 at the far plane. It does not work with orthographic projection. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `SurfaceOutput` | Output struct of a Built-in surface shader that uses the Lambert or Blinn-Phong lighting models. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface) |  | |
+| `SurfaceOutputStandardSpecular` | Output struct of a Built-in surface shader that uses the Standard specular lighting model. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shaders-output) |  | |
+| `UNITY_ACCESS_INSTANCED_PROP` | Reads a per-instance property for the current instance. Without instancing it reads the plain variable. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/analysis/graphics-performance-profiling/birp/gpu-instancing-shader/birp-shader-modifications) |  | |
+| `UNITY_CAN_COMPILE_TESSELLATION` | Defined when the target can compile hull and domain shaders. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |  | |
+| `UNITY_COMPILER_CG` | Marks that the shader is being processed by the Cg compiler path used for surface shader analysis. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) | 정의 위치 주석이 길어 해석 확인 필요 | |
+| `UNITY_DECLARE_TEX2D_NOSAMPLER` | Built-in macro that declares a 2D texture without a sampler of its own, to be sampled with another texture's sampler. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |  | |
+| `UNITY_MATRIX_MV` | The model-view matrix, transforming object space to view space. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `UNITY_NO_LINEAR_COLORSPACE` | Defined on platforms that do not support the linear color space. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |  | |
+| `UNITY_PROJ_COORD` | Built-in macro that passes a coordinate in the form projective texture sampling expects on the platform. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |  | |
+| `UNITY_SAMPLE_TEX2D` | Built-in macro that samples a texture declared with UNITY_DECLARE_TEX2D using its own sampler. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |  | |
+| `UNITY_SAMPLE_TEX2D_SAMPLER` | Built-in macro that samples a 2D texture with the sampler of another texture. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-sampler-states) |  | |
+| `UNITY_USE_RGBA_FOR_POINT_SHADOWS` | Defined when point light shadow maps are stored in an RGBA color format. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-custom/shader-writing/shader-branching-built-in-macros/platform) |  | |
+
+## 3차 묶음 (51개)
+
+| 이름 | 설명 초안 | 근거 | 확인할 점 | 판정 |
+|---|---|---|---|---|
+| `UnityGI_Base` | Built-in function that computes the direct light and indirect diffuse part of global illumination, including baked lighting. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/writing-surface/sl-surface-shader-lighting) | 긴 함수라 앞부분만 확인 | |
+| `UnityWorldSpaceViewDir` | Built-in function returning the world-space vector from a position toward the camera. The result is not normalized. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/built-in-shader-examples/environment-reflections) |  | |
+| `WorldSpaceLightDir` | Legacy Built-in function that returns the world-space light direction for an object-space position. Prefer UnityWorldSpaceLightDir. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `WorldSpaceViewDir` | Legacy Built-in function that returns the world-space view direction for an object-space position. Prefer UnityWorldSpaceViewDir. | [매뉴얼](https://docs.unity.com/en-us/engine/6000.6/manual/materials-and-shaders/shaders/writing-shaders-birp/use-built-in-shader-methods-birp/sl-builtin-functions) |  | |
+| `Varyings` | Conventional name for the struct passed from the vertex shader to the next stage. Each pass declares its own members. | 소스 코드 |  | |
+| `Attributes` | Conventional name for the vertex shader input struct. Each pass declares its own members. | 소스 코드 |  | |
+| `SurfaceData` | URP struct describing a surface's material: albedo, specular, metallic, smoothness, tangent-space normal, emission, occlusion, alpha and clear coat values. | 소스 코드 | clear coat 필드는 코드 앞부분 밖 | |
+| `TEXTURE2D_X` | Declares a screen-space texture that may be a texture array in single-pass stereo rendering, and a plain 2D texture otherwise. | 소스 코드 |  | |
+| `SAMPLE_TEXTURE2D_X` | Samples a texture declared with TEXTURE2D_X, selecting the slice for the current eye when it is an array. | 소스 코드 |  | |
+| `NormalizeNormalPerPixel` | Renormalizes an interpolated world-space normal in the fragment shader. | 소스 코드 |  | |
+| `UnityStereoTransformScreenSpaceTex` | Adjusts a screen-space UV for stereo rendering. In URP it returns the UV unchanged. | 소스 코드 |  | |
+| `InitializeInputData` | Fills the InputData struct of a pass from its interpolators before lighting. Each pass has its own version. | 소스 코드 |  | |
+| `USE_APV_PROBE_OCCLUSION` | Enables probe occlusion data in Adaptive Probe Volume sampling. | 소스 코드 |  | |
+| `SAMPLE_TEXTURE2D_LOD` | Samples a 2D texture at an explicit mip level. | 소스 코드 |  | |
+| `TEXTURE2D_ARGS` | Passes a texture and its sampler as two arguments to a function declared with TEXTURE2D_PARAM. | 소스 코드 |  | |
+| `MAIN_LIGHT_CALCULATE_SHADOWS` | Defined when the current keywords require main light shadows to be calculated. | 소스 코드 |  | |
+| `OUTPUT_SH4` | Writes the per-vertex spherical harmonics or probe lighting data to the vertex output. It does nothing for lightmapped variants. | 소스 코드 |  | |
+| `REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR` | Defined when the shadow coordinate is computed in the vertex shader and passed as an interpolator. | 소스 코드 |  | |
+| `SafeNormalize` | Normalizes a vector without producing invalid values when its length is zero. | 소스 코드 |  | |
+| `AlphaDiscard` | With alpha testing on, discards the pixel when alpha is below the cutoff plus offset; returns the alpha value. | 소스 코드 |  | |
+| `Max3` | Returns the largest of three values; one overload takes the components of a float3. | 소스 코드 |  | |
+| `LOAD_TEXTURE2D_X` | Reads a texel by integer pixel coordinate from a texture declared with TEXTURE2D_X. | 소스 코드 |  | |
+| `UNITY_STEREO_INSTANCING_ENABLED` | Defined when single-pass instanced stereo rendering is active. | 소스 코드 |  | |
+| `SAMPLE_TEXTURE2D_X_LOD` | Samples a texture declared with TEXTURE2D_X at an explicit mip level. | 소스 코드 |  | |
+| `TEXTURE2D_ARRAY` | Declares a 2D texture array in a platform-independent way. | 소스 코드 |  | |
+| `MixFog` | Blends a fragment color toward the scene fog color by the fog factor. | 소스 코드 |  | |
+| `PositivePow` | Raises the absolute value of the base to a power, avoiding warnings and invalid results for negative bases. | 소스 코드 |  | |
+| `SAMPLE_GI` | Samples baked or screen-space indirect diffuse lighting. Which source and arguments it uses depends on the lightmap and probe keywords. | 소스 코드 |  | |
+| `TEXTURECUBE` | Declares a cube map texture in a platform-independent way. | 소스 코드 |  | |
+| `UNITY_STEREO_MULTIVIEW_ENABLED` | Defined when multiview stereo rendering is active. | 소스 코드 |  | |
+| `DECLARE_LIGHTMAP_OR_SH` | Declares an interpolator holding either a lightmap UV or per-vertex spherical harmonics, depending on whether lightmaps are on. | 소스 코드 |  | |
+| `Light` | URP struct describing one light at a surface point: direction, color, distance attenuation, shadow attenuation and layer mask. | 소스 코드 |  | |
+| `UNITY_MATRIX_M` | The model matrix, transforming object space to world space. Instancing variants redefine it per instance. | 소스 코드 |  | |
+| `USING_STEREO_MATRICES` | Defined when the shader reads per-eye view and projection matrices. | 소스 코드 |  | |
+| `BRDFData` | URP struct with the precomputed material terms used by its BRDF, such as diffuse and specular color, reflectivity and roughness values. | 소스 코드 |  | |
+| `GBufferFragOutput` | Fragment output struct of URP's G-buffer pass, one member per render target. | 소스 코드 |  | |
+| `GetFullScreenTriangleVertexPosition` | Returns the clip-space position of a full-screen triangle vertex from its vertex ID. | 소스 코드 |  | |
+| `OutputAlpha` | Returns the alpha to write: the given alpha for transparent surfaces, otherwise 1, except that alpha-tested surfaces keep it when alpha-to-mask is available. | 소스 코드 |  | |
+| `SAMPLER_CMP` | Declares a comparison sampler, used for example for shadow map sampling. | 소스 코드 |  | |
+| `TEXTURE2D_PARAM` | Declares a texture and sampler pair as function parameters; pass them with TEXTURE2D_ARGS. | 소스 코드 |  | |
+| `TEXTURE3D` | Declares a 3D texture in a platform-independent way. | 소스 코드 |  | |
+| `TEXTURECUBE_ARRAY` | Declares a cube map array in a platform-independent way. | 소스 코드 |  | |
+| `UNITY_DOTS_INSTANCING_ENABLED` | Defined when DOTS instancing is active for the variant. | 소스 코드 |  | |
+| `AlphaModulate` | With the alpha modulate blend mode, fades the albedo toward white as alpha decreases; otherwise returns it unchanged. | 소스 코드 |  | |
+| `FLT_MAX` | Largest finite 32-bit floating-point value. | 소스 코드 |  | |
+| `GetParticleVertexPositionInputs` | Like GetVertexPositionInputs, but applies the per-particle transform when particle instancing is on. | 소스 코드 |  | |
+| `InitializeInputDataFog` | Returns the fog factor for InputData, computing it per pixel from the world position or using the value from the vertex shader. | 소스 코드 | 함수 앞부분만 확인 | |
+| `IsSurfaceTypeTransparent` | Returns true for a transparent surface, either from a surface type value or from the material's keyword. | 소스 코드 |  | |
+| `OUTPUT_LIGHTMAP_UV` | Applies the lightmap scale and offset to the lightmap UV. It does nothing when lightmaps are off. | 소스 코드 |  | |
+| `SUPPORTS_FOVEATED_RENDERING_NON_UNIFORM_RASTER` | Marks that the variant supports foveated rendering with non-uniform rasterization. | 소스 코드 |  | |
+| `UNITY_PARTICLE_INSTANCING_ENABLED` | Defined when particle system GPU instancing is active. | 소스 코드 |  | |
+
+## 4차 묶음 (50개)
+
+| 이름 | 설명 초안 | 근거 | 확인할 점 | 판정 |
+|---|---|---|---|---|
+| `UNITY_UNROLL` | Asks the compiler to unroll the following loop, on platforms that support the attribute. | 소스 코드 |  | |
+| `GetFullScreenTriangleTexCoord` | Returns the UV of a full-screen triangle vertex from its vertex ID, respecting the platform's UV origin. | 소스 코드 |  | |
+| `GetParticleVertexNormalInputs` | Like GetVertexNormalInputs, but applies the per-particle transform when particle instancing is on. | 소스 코드 |  | |
+| `ParticleParams` | URP particle shaders' struct that gathers per-pixel particle values such as position, vertex color, base color and UVs. | 소스 코드 |  | |
+| `SampleAlbedoAlpha` | Samples a base map and returns its color and alpha. | 소스 코드 |  | |
+| `TWO_PI` | The constant 2π. | 소스 코드 |  | |
+| `ZERO_INITIALIZE` | Zero-initializes a variable of an arbitrary type in a platform-independent way. | 소스 코드 |  | |
+| `COORD_TEXTURE2D_X` | Builds the integer coordinate for a TEXTURE2D_X texture, adding the slice index when it is an array. | 소스 코드 |  | |
+| `GetParticleTexcoords` | Computes particle UVs, including flipbook animation frames and blending when particle instancing is on. | 소스 코드 | 긴 함수라 앞부분만 확인 | |
+| `InitializeBakedGIData` | Fills the baked lighting and shadow mask fields of InputData from lightmaps, probes or screen-space irradiance. Each pass has its own version. | 소스 코드 |  | |
+| `Min3` | Returns the smallest of three values; one overload takes the components of a float3. | 소스 코드 | float3 오버로드는 Max3 기준으로 추정 | |
+| `PARTICLES_EDITOR_META_PASS` | Marks particle passes used only by the editor, such as scene selection and picking, which need fewer interpolators. | 소스 코드 | 용도는 정의 위치로 추정 | |
+| `PackGBuffersSurfaceData` | Packs SurfaceData, InputData and the global illumination color into URP's G-buffer outputs. | 소스 코드 |  | |
+| `RW_TEXTURE2D_X` | Declares a read-write screen-space texture that may be an array in single-pass stereo rendering. | 소스 코드 |  | |
+| `SAMPLE_SHADOWMASK` | Returns the baked shadow mask value, from the lightmap shadow mask or probe occlusion, or fully lit when there is none. | 소스 코드 |  | |
+| `UNITY_INSTANCING_ENABLED` | Defined when GPU instancing is active for the variant. | 소스 코드 |  | |
+| `UNITY_MATRIX_VP` | The view-projection matrix, transforming world space to clip space. | 소스 코드 |  | |
+| `VaryingsParticle` | Struct passed from the vertex to the fragment shader in URP particle shaders. | 소스 코드 |  | |
+| `VertexLighting` | Accumulates diffuse lighting from additional lights per vertex when per-vertex additional lights are enabled; otherwise returns black. | 소스 코드 |  | |
+| `AttributesParticle` | Vertex input struct of URP particle shaders. | 소스 코드 |  | |
+| `COMMON_2D_INPUTS` | Declares the common vertex input members of URP 2D shaders: position, UV, normal and instance ID. | 소스 코드 |  | |
+| `COMMON_2D_OUTPUTS` | Declares the common vertex output members of URP 2D shaders. | 소스 코드 |  | |
+| `ClampAndScaleUVForBilinear` | Clamps a UV so bilinear filtering stays inside the rendered area and scales it for dynamic resolution. | 소스 코드 |  | |
+| `GBUFFER_FEATURE_RENDERING_LAYERS` | Defined when the G-buffer layout includes a rendering layers target. | 소스 코드 |  | |
+| `GBUFFER_FEATURE_SHADOWMASK` | Defined when the G-buffer layout includes a shadow mask target. | 소스 코드 |  | |
+| `GetParticleColor` | Returns the particle color, combined with per-instance particle color when particle instancing is on. | 소스 코드 |  | |
+| `GetRank` | Returns the rank stored in bits 8 to 15 of a patch counter set. | 소스 코드 |  | |
+| `HALF_MIN` | Smallest positive normal value of the half type, 2^-14. | 소스 코드 |  | |
+| `LOAD_TEXTURE2D_X_LOD` | Reads a texel at an explicit mip level from a texture declared with TEXTURE2D_X. | 소스 코드 |  | |
+| `LowBiasHash32` | Hashes a 32-bit unsigned integer, with an optional seed, using a low-bias integer hash. | 소스 코드 |  | |
+| `PatchGeometry` | Struct holding a position and a normal, used by the patch utilities. | 소스 코드 | 용도 확인 필요 | |
+| `PerceptualRoughnessToRoughness` | Squares perceptual roughness to get the roughness used by the BRDF. | 소스 코드 |  | |
+| `SCENESELECTIONPASS` | Marks the pass that renders objects for selection highlighting in the editor. | 소스 코드 | 용도는 정의 위치로 추정 | |
+| `SampleSHPixel` | Completes spherical harmonics ambient lighting in the fragment shader; how much is computed there depends on the SH evaluation mode. | 소스 코드 |  | |
+| `TEXTURE2D_X_HALF` | Half-precision variant of TEXTURE2D_X. | 소스 코드 |  | |
+| `TYPED_TEXTURE2D_X` | Variant of TEXTURE2D_X with an explicit element type. | 소스 코드 |  | |
+| `TransformWorldToHClip` | Transforms a world-space position to homogeneous clip space. | 소스 코드 |  | |
+| `UNITY_MATRIX_I_V` | The inverse view matrix, transforming view space to world space. | 소스 코드 |  | |
+| `UNITY_MATRIX_V` | The view matrix, transforming world space to view space. | 소스 코드 |  | |
+| `USE_CLUSTER_LIGHT_LOOP` | 1 when additional lights are iterated through the light cluster, 0 when they are iterated per object. | 소스 코드 |  | |
+| `UnityFlipSprite` | Flips a sprite vertex position horizontally or vertically by the given signs. | 소스 코드 |  | |
+| `Aabb` | Axis-aligned bounding box defined by its minimum and maximum corners. | 소스 코드 |  | |
+| `GrowAabb` | Expands a bounding box so that it contains a point or another box. | 소스 코드 |  | |
+| `MaterialEntry` | Struct describing one material in a material pool: texture indices, flags and UV scales and offsets. | 소스 코드 |  | |
+| `STP_16BIT` | Selects the 16-bit precision path of Spatial-Temporal Post-processing (STP). | 소스 코드 |  | |
+| `STP_32BIT` | Selects the 32-bit precision path of Spatial-Temporal Post-processing (STP). | 소스 코드 |  | |
+| `UINT_MAX` | Largest 32-bit unsigned integer value. | 소스 코드 |  | |
+| `UNITY_RAW_FAR_CLIP_VALUE` | Device depth of the far plane on the target graphics API, for values that skip projection matrix conversion. | 소스 코드 |  | |
+| `UnityBuildTexture2DStructNoScaleNoTexelSize` | Builds a UnityTexture2D from a texture and its sampler, with identity scale and offset and no texel size. | 소스 코드 |  | |
+| `UnityTexture2D` | Struct bundling a 2D texture, sampler state, texel size, scale and offset and HDR decode values, with sampling methods. | 소스 코드 |  | |
