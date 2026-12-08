@@ -1,6 +1,6 @@
 ---
 title: Graph 페이지 재설계 — include 관계를 읽히게
-status: proposal
+status: accepted
 created: 2026-12-09
 updated: 2026-12-09
 scope: src/scripts/reference-graph/**, src/scripts/shader-ide/bootstrap/workbench-pages-*.ts, src/scripts/shader-ide/graph/**, src/styles/reference-graph.css, src/styles/shader-ide.css(graph 부분), src/i18n/*/ui.ts, src/scripts/shader-ide/docs/content/*/graph.md
@@ -8,7 +8,7 @@ scope: src/scripts/reference-graph/**, src/scripts/shader-ide/bootstrap/workbenc
 
 # Graph 페이지 재설계 — include 관계를 읽히게
 
-> 제안 문서다. §6의 결정이 나면 §5의 단계로 진행한다. 파괴적 변경을 허용한다(호환 계층 없음, 대체만).
+> 계획 문서다. §6의 결정(2026-12-09)대로 §5의 단계를 진행한다. 파괴적 변경을 허용한다(호환 계층 없음, 대체만).
 > 목업: [`graph-redesign-mockup.svg`](graph-redesign-mockup.svg) — 실제 데이터(`Lighting.hlsl` 주변)로 그렸다.
 
 ## 0. 요약
@@ -17,7 +17,7 @@ scope: src/scripts/reference-graph/**, src/scripts/shader-ide/bootstrap/workbenc
 - **데이터의 성질**: include 그래프는 **사이클이 없는 DAG**(패키지 521개 파일, 1,198개 고유 선, 강연결요소 0개)이고 **깊다**(Lit.shader의 최장 include 체인 17단). 허브가 강하다(`Core.hlsl`를 90개, `Common.hlsl`을 69개 파일이 include).
 - **조사 결론**: 참조 구조는 (1) 방향이 있으면 **레이어드(Sugiyama) 배치**가 표준이고, (2) 큰 그래프는 전체를 그리지 않고 **초점 파일 주변만 보여 준 뒤 필요할 때 펼치는** 방식(Search → Show Context → Expand on Demand)이 정석이며, (3) IDE들은 include 관계를 그래프보다 **계층 트리**(Includes / Included by)로 먼저 보여 준다.
 - **제안**:
-  1. 기본 보기 = **이웃 보기**: 가운데에 고른 파일, 왼쪽에 이 파일을 include하는 곳, 오른쪽에 이 파일이 include하는 파일(소스 줄 순서). `+N` 배지로 한 열씩 펼친다. 들어오는 쪽은 폴더로 묶어 접는다.
+  1. 기본 보기 = **이웃 보기**: 가운데에 고른 파일, 왼쪽에 이 파일을 include하는 곳, 오른쪽에 이 파일이 include하는 파일(소스 줄 순서). 처음에는 양쪽 2단계까지, `+N` 배지로 한 열씩 더 펼친다. 파일이 많은 열은 폴더로 묶어 접는다.
   2. **전체 구조 보기**: 폐포 전체를 레이어드로. 간접 선(이행적으로 함의되는 선)을 기본으로 숨긴다(Lit.shader: 175 → 137개 선, 가상 노드 293 → 129개).
   3. 사이드바에 **Include 계층** 트리 뷰: 전처리 순서대로 펼치고, include guard 때문에 다시 들어오지 않는 파일은 "이미 포함"으로 흐리게. 그래프와 선택을 맞춘다.
   4. 스타일은 IDE 토큰(`--ide-*`)만 쓴다. 노드는 파일 트리 한 줄처럼(아이콘 + 이름 + 줄 번호), 컨트롤은 편집기 제목줄 도구 막대로.
@@ -158,7 +158,16 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
 
 **A. 이웃 보기(기본)**
 - 열 0 = 초점 파일. 열 +1 = 직접 include(소스 줄 순서, 오른쪽 끝에 `:4` 같은 줄 번호). 열 −1 = 직접 include하는 곳.
-- include하는 곳은 **폴더별로 묶어 접는다**(`<URP>/Shaders · 9`). 하나를 펼치면 파일들이 나온다. 9개 넘으면 처음 몇 개 + "N개 더 보기".
+- **기본 표시량**(결정 1, 처음 제안보다 크게):
+
+  | 값 | 기본 | 근거(2026-12-09 데이터) |
+  |---|---|---|
+  | 펼치는 깊이 | 양쪽 **2단계**(도구 막대에서 0~6) | include 쪽 2단계: Lit 31, Unlit 25, TerrainLit 19, Lighting 23, Shadows 24개. 전체 파일의 2+2단계 합: 중앙값 11, 90% 32 |
+  | 열을 폴더로 묶는 기준 | 한 열에 파일 **20개 초과** | include 쪽 열은 거의 20 이하(Lit 2단계 열 16개). 묶이는 건 허브의 include하는 곳 쪽: Lighting 28, Color 28, Core 90, Common 69 |
+  | 묶음을 펼쳤을 때 | 처음 **12개** + "N개 더 보기" | 가장 큰 폴더 묶음도 한 화면 높이 안 |
+
+- 묶음은 폴더 단위(`<URP>/Shaders · 9`). 하나를 펼치면 파일들이 나온다.
+- **`.shader` 초점의 Pass 선택**: `.shader`의 Pass는 따로 전처리된다(Lit.shader: 9개 Pass가 각자 `LitInput.hlsl` + 자기 Pass 파일을 include). 도구 막대에 `모든 Pass | ForwardLit | ShadowCaster | …` 선택을 두고, 하나를 고르면 그 Pass의 include만 보인다. Pass 범위는 Index v5 unit의 `structure`(Pass 시작 줄)에서 얻는다.
 - 노드 오른쪽 `+N` 배지 = 아직 안 보인 include 수. 누르면 그 노드의 include가 다음 열에 열린다(이미 화면에 있는 파일은 새로 만들지 않고 그 노드로 선만 잇는다). 왼쪽 쪽도 같다.
 - 같은 열 안의 include(예: Debugging3D → BRDF)는 열 오른쪽의 작은 고리로 그린다. "간접 선 숨김"이 켜져 있으면 초점→BRDF 선은 점선으로 흐리게(직접 필요 없음).
 - 열 배치 규칙: 열 = 초점에서의 홉 수(BFS). 펼쳐도 이미 있는 노드의 열은 바뀌지 않는다(머릿속 지도 유지). 열 +1은 줄 순서를 지키고, 그보다 먼 열은 무게중심으로 정렬해 교차를 줄인다.
@@ -171,6 +180,7 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
 
 **C. Include 계층(사이드바 트리)**
 - `include하는 파일`: 초점 파일을 전처리하듯 펼친다. 각 include 줄을 순서대로, 처음 들어오는 파일만 펼칠 수 있고, 다시 나오면 "이미 포함(어디서)"로 흐리게. include guard가 있다고 가정한다(Unity 헤더는 `#ifndef` guard를 쓴다). 실제 비활성 분기까지 반영하는 건 범위 밖(정적 그래프).
+- `.shader`는 Pass마다 따로 전처리되므로 트리의 첫 단계가 Pass다(`ForwardLit` 아래에 그 Pass의 include). "이미 포함"은 같은 Pass 안에서만 따진다. SubShader 머리(첫 Pass 앞)의 include는 그 SubShader의 모든 Pass 앞에 붙는다.
 - `include하는 곳`: 역방향 트리. 허브 파일에서도 한 줄씩이라 90개도 읽힌다.
 - 트리 줄을 고르면 캔버스에서 같은 노드를 선택·화면 안으로, 캔버스 노드를 고르면 트리 줄을 선택(양방향 동기화). 줄 번호를 누르면 편집기에서 그 include 줄을 연다.
 - 접근성: 워크스페이스 트리와 같은 `tree`/`treeitem` 구조와 키보드.
@@ -187,7 +197,7 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
 | 노드 오른쪽 클릭 | 열기(Shaders/Workspaces 페이지), 경로 보기, 이 노드를 초점으로, 경로 복사 |
 | 마우스 휠 / 끌기 | 줌 / 팬. 빈 곳 두 번 누름 = 맞춤 |
 
-- URL: `?file=…&view=neighbors|structure&up=1&down=1`. 펼친 노드 목록은 URL에 넣지 않는다(공유 링크는 초점·보기·깊이까지).
+- URL: `?file=…&view=neighbors|structure&up=2&down=2&pass=…`(기본값은 URL에서 뺀다). 펼친 노드 목록은 URL에 넣지 않는다(공유 링크는 초점·보기·깊이까지).
 - 기본 초점은 지금처럼 `?file=` > 사이드바에서 고른 파일 > `Lit.shader`.
 
 ### 4.4 시각 스타일
@@ -208,7 +218,7 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
 
 **전체 구조 보기(`@dagrejs/dagre`)**
 1. 폐포 추출 → 이행 축약(DAG에서 각 선 u→v에 대해 다른 자식 w에서 v에 닿으면 제거. 노드 100개대는 비트셋 도달성으로 충분)[^tr] → 사이클 안전장치(워크스페이스 선이 만든 역방향 선만 뒤집음).
-2. dagre: `rankdir: LR`, 레이어 배정 network-simplex, 교차 최소화(무게중심 층 훑기), 좌표 BK. 노드 크기는 이름 길이로.
+2. dagre: `rankdir: LR`(도구 막대의 방향 전환으로 `TB`, 결정 5), 레이어 배정 network-simplex, 교차 최소화(무게중심 층 훑기), 좌표 BK. 노드 크기는 이름 길이로.
 3. 결과 좌표를 우리 SVG 렌더러에 넣는다. 선은 dagre의 점 목록을 베지어로.
 4. 측정 기준: Lit.shader(99노드·137선) 배치가 16ms를 넘으면 기존 분석 워커와 별개의 작은 워커로 옮긴다. 넘지 않으면 메인 스레드.
 
@@ -237,22 +247,33 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
 
 | 단계 | 내용 | 완료 기준 |
 |---|---|---|
-| **G1 모델** | 순수 함수 모듈: 이웃 추출(방향별 N홉), 이행 축약, 폴더 묶음, 전처리 순서 트리(처음 포함 / 이미 포함), 경로 질의(초점→X 모든 경로). Node 검사 스크립트 | 검사: Lit 폐포 99/175/137, Lighting 직접 6·축약 2·include하는 곳 28(폴더 7), 같은 입력 = 같은 출력 |
-| **G2 이웃 보기 + IDE 스타일** | 새 SVG 렌더러(트리 한 줄 노드, 열 배치), 도구 막대, 상태 줄, 폴더 묶음, `+N` 펼치기. 힘·방사형·대표 점수·오버레이·`--srg-*` 삭제. i18n 10개 언어 | Lit·Lighting·Core.hlsl(허브)에서 겹치는 노드 0, 처음 화면 노드 ≤ 30, 그래프 청크 gzip ≤ 지금(19.5KB) |
+| **G1 모델** | 순수 함수 모듈: 이웃 추출(방향별 N단계, 펼친 노드), 이행 축약, 폴더 묶음(20개 초과), Pass 단위 나누기, 전처리 순서 트리(처음 포함 / 이미 포함, Pass별), 경로 질의(초점→X 모든 경로). Node 검사 스크립트 | 검사: Lit 폐포 99/175/137, Lighting 직접 6·축약 2·include하는 곳 28(폴더 7), Lit 2단계 31, Lit ForwardLit Pass의 include, 같은 입력 = 같은 출력 |
+| **G2 이웃 보기 + IDE 스타일** | 새 SVG 렌더러(트리 한 줄 노드, 열 배치), 도구 막대, 상태 줄, 폴더 묶음, `+N` 펼치기. 힘·방사형·대표 점수·오버레이·`--srg-*` 삭제. i18n 10개 언어 | Lit·Lighting·Core.hlsl(허브)에서 겹치는 노드 0, 처음 화면 칸(노드 + 묶음) ≤ 60, 그래프 청크 gzip ≤ 지금(19.5KB) |
 | **G3 상호작용** | 선택 강조, 재루트 이동 애니메이션, 키보드 이동, 오른쪽 클릭 메뉴, URL 상태 | 키보드만으로 초점 바꾸기·펼치기·열기 가능, reduced-motion 존중 |
-| **G4 Include 계층 뷰** | 사이드바 트리(두 방향, 이미 포함 표시, 줄로 이동), 캔버스와 선택 동기화 | `Lighting.hlsl`에서 GI·RealtimeLights·AO가 "이미 포함"(Debugging3D 경유), 트리 키보드 a11y가 워크스페이스 트리와 같음 |
-| **G5 전체 구조 보기** | dagre 지연 로드, 이행 축약 기본, 패키지 색, 폴더 상자, 경로 보기 | Lit 배치 시간 측정(16ms 넘으면 워커), 축약 끄기/켜기, 17단 체인 경로 강조 |
+| **G4 Include 계층 뷰** | 사이드바 트리(Graph 페이지 사이드바에서 파일 트리 아래 칸, 두 방향, `.shader`는 Pass별, 이미 포함 표시, 줄로 이동), 캔버스와 선택 동기화 | `Lighting.hlsl`에서 GI·RealtimeLights·AO가 "이미 포함"(Debugging3D 경유), 트리 키보드 a11y가 워크스페이스 트리와 같음 |
+| **G5 전체 구조 보기** | dagre 지연 로드, 이행 축약 기본, 패키지 색, 폴더 상자, 경로 보기, 방향 전환(왼→오 / 위→아래) | Lit 배치 시간 측정(16ms 넘으면 워커), 축약 끄기/켜기, 17단 체인 경로 강조 |
 | **G6 정리** | 단계 끝 점검(이름·규약·안 쓰는 코드), `graph.md` 10개 언어와 스크린샷 다시, `preview` 병합 | `pnpm verify` 통과, 문서 이미지 갱신 |
 
 - 작은 즉시 수정은 따로 하지 않는다. 대부분의 문제(팔레트, 컨트롤, 털뭉치)가 G2에서 통째로 바뀌기 때문이다.
 
-## 6. 결정이 필요한 것
+### 진행
 
-1. **방향 승인**: 기본 = 이웃 보기, 힘 시뮬레이션·방사형 배치 삭제. (추천)
-2. **전체 구조 보기의 배치 라이브러리**: `@dagrejs/dagre`(추천, 17KB) / 직접 구현(의존성 0, 품질 위험) / ELK(476KB, 최고 품질).
-3. **Include 계층 트리의 자리**: Graph 페이지 사이드바의 새 뷰(파일 패널과 탭 전환, 추천) / 캔버스 오른쪽 패널.
-4. **그래프 안 파일 검색 오버레이 삭제**: 사이드바 파일 검색으로 대신(추천) / 유지.
-5. **열 방향**: 왼→오(추천 — 파일 이름이 길어 위→아래면 층이 매우 넓어진다) / 위→아래(Doxygen 방식).
+- [x] **G1 모델**(2026-12-09): `src/scripts/reference-graph/include-graph-model.ts`. 검사 `tools/checks/check-include-graph-model.mjs`(`check:runtime`에 포함)는 커밋된 Index v5로 §1.3의 수치를 다시 잰다.
+  - 그래프 만들기 + 전체 이행 축약: 파일 521개에 약 4ms. 축약은 강연결요소 단위 도달 비트셋이라 워크스페이스 파일이 서로 include해도 맞다(서로 include하는 둘을 거쳐 가는 선은 간접으로 치지 않는다).
+  - 이웃: 단계별 BFS 열, 펼친 노드는 다음 열만 더 연다(이미 보이는 파일의 열은 그대로), `+N` 수(보이지 않는 include / include하는 곳), Pass 줄 거르기.
+  - 열 순서: 열 +1은 초점의 include 줄 순서, 나머지는 패키지 → 폴더 → 이름. 무게중심 재정렬은 G2 배치에서 한다.
+  - Pass: Index v5 unit `structure`의 Pass·SubShader 시작 줄로 나눈다. 셰이더 머리·SubShader 머리의 include는 그 Pass들 앞에 붙는다. Lit.shader의 Pass 9개 모두에서 `LitInput.hlsl`이 "처음 포함"이다.
+  - 전처리 트리: include guard 가정, 줄 순서 깊이 우선. `Lighting.hlsl`의 6·7·8줄(GI, RealtimeLights, AO)이 "이미 포함"(Debugging3D.hlsl 아래에서 먼저 들어옴).
+  - 경로: `pathsBetween`(앞으로 닿는 파일 ∩ 뒤로 닿는 파일). Lit.shader → Random.hlsl의 17단 체인이 축약 전후 모두 들어 있다.
+  - 지금은 화면이 쓰지 않는다. G2가 이 모듈로 옛 `reference-graph-core.ts`를 대체한다.
+
+## 6. 결정 (2026-12-09)
+
+1. **기본 = 이웃 보기**, 힘 시뮬레이션·방사형 배치 삭제. 단, 처음 보이는 양은 처음 제안(1단계)보다 크게: 양쪽 2단계, 열 20개 초과일 때만 폴더 묶음, 묶음은 12개씩(§4.2 A).
+2. **전체 구조 보기 배치 = `@dagrejs/dagre`**. 좌표 계산은 함수 하나에 가둬, 필요하면 그 함수만 ELK로 바꾼다.
+3. **Include 계층 트리 = Graph 페이지 사이드바**, 파일 트리 아래 접히는 칸(코드 페이지의 Outline 칸과 같은 장치).
+4. **그래프 안 파일 검색 오버레이 삭제**. 사이드바 파일 검색으로 대신한다. 좁은 화면에서 사이드바를 여는 길이 부족하면 도구 막대 경로를 누를 때 사이드바 검색으로 가게 한다(G2에서 확인).
+5. **열 방향 = 왼→오 기본, 전체 구조 보기에만 위→아래 전환**. 처음 제안의 근거("위→아래면 층이 매우 넓어진다")는 틀렸다: Lit.shader 전체(18열, 최대 폭 12, 노드 200×30px)를 1100×800 화면에 맞추면 왼→오는 약 5,000×550px로 22%, 위→아래는 약 2,700×1,600px로 41%다. 이웃 보기는 열이 세로 목록이 되는 왼→오가 읽기 좋고, 전체 구조는 위→아래가 크게 보이므로 전환을 둔다(dagre 옵션 하나).
 
 ## 7. 출처
 
