@@ -801,7 +801,8 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
 |---|---|
 | 셰이더 소스 페이지(파일·폴더·심볼과 두 목록)의 언어 표시 | 본문은 영어인데 `ko`였다. `SOURCE_CONTENT_LOCALE`(`en`)로 `lang`·`og:locale`·`inLanguage`·안내 문구를 바꿨다. IDE 화면 언어는 기본 로케일 그대로 — `6172fcea` |
 | 번역 페이지 제목 | 5종 × 10개 언어가 같은 영어 제목이었다. `site.ts` `seoTitles`로 로케일마다 번역했다(제품명은 영어) — `6172fcea` |
-| 심볼·파일·폴더 페이지의 제목·설명 길이 | 설명 중간값이 심볼 190자, 파일 250자였다. 제목은 60자, 설명은 160자 안에 맞춘다(`src/lib/seo.ts` `withSiteName`·`shortenSeoText`·`appendWhileFits`). 사이트 이름은 들어갈 때만 붙인다. 심볼 설명은 이름으로 시작하고 정의 위치와 패키지를 늘 담는다. 검사(`check:seo-indexability`)가 160자를 넘는 설명을 잡는다 — 이 커밋 |
+| 심볼·파일·폴더 페이지의 제목·설명 길이 | 설명 중간값이 심볼 190자, 파일 250자였다. 제목은 60자, 설명은 160자 안에 맞춘다(`src/lib/seo.ts` `withSiteName`·`shortenSeoText`·`appendWhileFits`). 사이트 이름은 들어갈 때만 붙인다. 심볼 설명은 이름으로 시작하고 정의 위치와 패키지를 늘 담는다. 검사(`check:seo-indexability`)가 160자를 넘는 설명을 잡는다 — `b757af16` |
+| 워크스페이스·인덱스·그래프·문서 페이지 | 색인에 열어 둔다("브라우저 셰이더 편집기" 같은 검색의 입구). 본문이 홈과 거의 같았다(30줄 중 28줄). 페이지마다 소개(`site.ts` `pageIntros`: 제목·설명·요점, 10개 언어)를 넣었고, 문서 페이지는 안내 문서 제목과 요약을 나열한다. 공유 링크(`?` 뒤)는 canonical이 페이지 주소로 모은다 — 이 커밋 |
 | `*.pages.dev` 기본 주소 | 열어 둔다(사용자 결정). canonical이 운영 도메인을 가리킨다 |
 | 검색엔진 등록 | 사람 작업. Google Search Console·Bing·네이버에 `sitemap-index.xml` 제출 |
 

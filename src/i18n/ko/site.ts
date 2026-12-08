@@ -16,6 +16,32 @@ export const SITE_TEXT: SiteTextTable = {
     graph: "Unity 6 URP/Core 셰이더 파일 사이의 #include 관계를 그래프로 따라갑니다.",
     docs: `${SITE_NAME} 사용 안내: 화면 구성, 키워드 변형, 분석기, 표시 설정, 워크스페이스, 단축키.`,
   },
+  pageIntros: {
+    code: {
+      heading: "Unity 셰이더 라이브러리를 IDE처럼 읽기",
+      body: "URP·Core·Built-in 셰이더 파일을 열고 Unity가 컴파일하는 방식대로 따라갑니다. 정의로 이동하고, 참조를 찾고, 호버 정보를 읽고, 키워드를 바꿔 어떤 #if 분기가 살아 있는지 확인합니다.",
+      points: ["URP·Core·Built-in 전체에서 정의·참조 이동", "타입·시그니처·문서 주석을 보여 주는 호버 정보", "키워드 변형과 흐리게 표시되는 비활성 #if 분기", "아웃라인, 파일 검색, 줄 단위 링크"],
+    },
+    edit: {
+      heading: "브라우저 워크스페이스에서 셰이더 작성",
+      body: "워크스페이스는 .shader·.hlsl 파일을 담는 가상 Assets 폴더입니다. URP·Core 라이브러리를 include하면 패키지 소스와 같은 정의 이동, 호버, 자동 완성, 키워드 분석이 동작합니다. 작업은 브라우저에 저장됩니다.",
+      points: ["URP Unlit·Simple Lit·UI·전체 화면 블릿·파티클·컴퓨트 템플릿", "여러 워크스페이스와 ZIP 가져오기·내보내기", "워크스페이스를 링크로 공유", "워크스페이스로 로컬화로 패키지 셰이더 복사"],
+    },
+    index: {
+      heading: "모든 HLSL 심볼 검색",
+      body: "인덱스는 URP·Core·Built-in 패키지의 함수·매크로·변수·구조체·상수 버퍼 약 12,000개를 검색합니다. 종류·패키지·파일 형식으로 좁힌 뒤 정의 위치를 바로 엽니다.",
+      points: ["이름 일부로 대소문자 구분 없이 검색", "종류·패키지·파일 형식 필터", "결과마다 시그니처와 파일·줄 표시", "주요 심볼의 심볼 페이지"],
+    },
+    graph: {
+      heading: "#include 관계 따라가기",
+      body: "그래프는 셰이더나 헤더 하나를 중심으로 #include 관계를 그립니다. 그 파일이 불러오는 파일이나 그 파일을 쓰는 파일을 보여 줍니다. 루트와 방향·깊이를 정하고 노드의 파일을 편집기에서 엽니다.",
+      points: ["include하는 파일·include하는 곳 두 방향", "깊이 조절과 반복 include 횟수 표시", "편집기와 같은 규칙으로 해석하는 워크스페이스 파일", "노드의 파일을 Shaders 페이지에서 열기"],
+    },
+    docs: {
+      heading: "IDE 기능별 안내",
+      body: "화면 구성, 코드 읽기와 검색, 키워드 변형과 분석기, 표시 설정, 워크스페이스, 단축키를 짧은 문서로 안내합니다.",
+    },
+  },
   noscript: {
     heading: "Unity URP/Core Shader IntelliSense",
     description:

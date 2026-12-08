@@ -134,6 +134,13 @@ const noscriptRoutes: Array<{ href: string; label: string }> = [
   })),
 ];
 const seoScaffoldText = siteText.scaffold;
+// Workbench pages describe themselves (Documents lists its guides); entry pages keep the shared feature list.
+const pageIntro = isSingleLocaleEntryRoute ? null : siteText.pageIntros[workbenchPage];
+const pageIntroPoints = !pageIntro
+  ? seoScaffoldText.featureList
+  : workbenchPage === "docs"
+  ? helpCatalog.sections.flatMap((section) => section.docs.map((doc) => `${doc.title}: ${doc.summary}`))
+  : pageIntro.points ?? [];
 const localizedHomePath = withLocalePrefix("/", locale);
 const sourceIndexRoutePath = IDE_FILE_INDEX_ROUTE_PATH;
 // Entry pages: package → folders → file (→ symbol) after home and IDE (plan §3.10 5).
@@ -412,11 +419,12 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       <p>{seoScaffoldText.browserRequirements}</p>
 
       <section data-ide-seo-features>
-        <h2>{seoScaffoldText.featuresHeading}</h2>
+        <h2>{pageIntro ? pageIntro.heading : seoScaffoldText.featuresHeading}</h2>
+        {pageIntro && <p>{pageIntro.body}</p>}
         <ul>
-          {seoScaffoldText.featureList.map((feature) => (
+          {pageIntroPoints.map((point) => (
             <li>
-              {feature}
+              {point}
             </li>
           ))}
         </ul>
