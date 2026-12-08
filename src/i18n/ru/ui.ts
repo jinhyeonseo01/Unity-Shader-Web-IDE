@@ -657,6 +657,8 @@ export const GRAPH_TEXT: GraphTextTable = {
   "node.openViewer": "Открыть в Shaders: {fileId}",
   "node.remove.current": "Текущий корень нельзя удалить: {fileId}",
   "node.remove.action": "Удалить узел из графа: {fileId}",
+  "node.aria": "{fileId}, релевантность {score}",
+  "node.doubleClickHint": "Двойной щелчок: сделать корнем",
   "error.noFiles": "В манифесте shader viewer нет файлов",
   "error.initialRoot": "Не удалось определить начальный корневой файл",
   "error.bootstrap": "Не удалось запустить граф ссылок шейдеров: {reason}",

@@ -657,6 +657,8 @@ export const GRAPH_TEXT = {
   "node.openViewer": "Open in Shaders: {fileId}",
   "node.remove.current": "Current root cannot be removed: {fileId}",
   "node.remove.action": "Remove node from graph: {fileId}",
+  "node.aria": "{fileId}, relevance {score}",
+  "node.doubleClickHint": "Double-click: make it the root",
   "error.noFiles": "No files found in shader viewer manifest",
   "error.initialRoot": "Unable to resolve initial root file",
   "error.bootstrap": "Shader reference graph bootstrap failed: {reason}",

@@ -28,6 +28,8 @@ import type {
 import {
   MAX_VIEW_SCALE,
   MIN_VIEW_SCALE,
+  FAR_VIEW_SCALE,
+  NODE_DOUBLE_PRESS_MS,
   READABLE_VIEW_SCALE,
   type GraphRuntimeState,
   type GraphSectorContext,
@@ -38,6 +40,7 @@ import {
 import {
   applyCycleReferenceVisibility,
   closeSearchOverlay,
+  selectRootFromInteraction,
   syncStatusText,
 } from "./reference-graph-controls";
 import { renderTraversalScene } from "./reference-graph-scene";
@@ -762,6 +765,7 @@ export function applyViewportTransform(state: GraphRuntimeState): void {
   state.layout.zoomResetButton.textContent = `${Math.round(scale * 100)}%`;
   state.layout.zoomOutButton.disabled = scale <= MIN_VIEW_SCALE;
   state.layout.zoomInButton.disabled = scale >= MAX_VIEW_SCALE;
+  state.root.classList.toggle("is-zoomed-out", scale < FAR_VIEW_SCALE);
 }
 
 /** Zoom by `factor` keeping the canvas point (`canvasX`, `canvasY`) still; the canvas center by default. */
@@ -789,9 +793,17 @@ export function resetViewportZoom(state: GraphRuntimeState): void {
   setViewportScale(state, 1, rect.width / 2, rect.height / 2);
 }
 
+// Where nodes are drawn now, or where the layout is taking them: a new graph animates
+// from the old positions, so its first view aims at the targets.
+type ViewTargets = "rendered" | "layout";
+
+function viewPosition(state: GraphRuntimeState, fileId: string, targets: ViewTargets): PositionedNode | null {
+  return targets === "layout" ? getNodeTargetPosition(state, fileId) : getRenderedPosition(state, fileId);
+}
+
 /** The root in the middle of the canvas, at least readable. */
-export function centerViewportOnRoot(state: GraphRuntimeState): void {
-  const pos = getRenderedPosition(state, state.selectedRootId);
+export function centerViewportOnRoot(state: GraphRuntimeState, targets: ViewTargets = "rendered"): void {
+  const pos = viewPosition(state, state.selectedRootId, targets);
   const rect = state.layout.canvasWrapEl.getBoundingClientRect();
   if (!pos || rect.width <= 0 || rect.height <= 0) return;
   const scale = clamp(Math.max(state.viewport.scale, READABLE_VIEW_SCALE), MIN_VIEW_SCALE, MAX_VIEW_SCALE);
@@ -803,8 +815,8 @@ export function centerViewportOnRoot(state: GraphRuntimeState): void {
 
 // A new graph: everything when it fits at a readable scale, else the root.
 function showNewGraph(state: GraphRuntimeState): void {
-  fitViewportToBounds(state);
-  if (state.viewport.scale < READABLE_VIEW_SCALE) centerViewportOnRoot(state);
+  fitViewportToBounds(state, "layout");
+  if (state.viewport.scale < READABLE_VIEW_SCALE) centerViewportOnRoot(state, "layout");
 }
 
 export function toWorldPointFromClient(
@@ -821,7 +833,7 @@ export function toWorldPointFromClient(
   };
 }
 
-function computeVisibleBounds(state: GraphRuntimeState): {
+function computeVisibleBounds(state: GraphRuntimeState, targets: ViewTargets): {
   minX: number;
   minY: number;
   maxX: number;
@@ -838,7 +850,7 @@ function computeVisibleBounds(state: GraphRuntimeState): {
   let maxY = Number.NEGATIVE_INFINITY;
 
   for (const fileId of layout.positions.keys()) {
-    const pos = getRenderedPosition(state, fileId);
+    const pos = viewPosition(state, fileId, targets);
     if (!pos) continue;
     minX = Math.min(minX, pos.x - NODE_WIDTH / 2);
     minY = Math.min(minY, pos.y - NODE_HEIGHT / 2);
@@ -860,8 +872,8 @@ function computeVisibleBounds(state: GraphRuntimeState): {
   };
 }
 
-export function fitViewportToBounds(state: GraphRuntimeState): void {
-  const bounds = computeVisibleBounds(state);
+export function fitViewportToBounds(state: GraphRuntimeState, targets: ViewTargets = "rendered"): void {
+  const bounds = computeVisibleBounds(state, targets);
   if (!bounds) {
     return;
   }
@@ -1179,8 +1191,23 @@ export function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boo
     setHoveredNode(state, null);
     reheatSimulation(state, 0.32);
   } else {
-    // Treat pointer up below drag threshold as a click-like activation for focus lock.
-    pinHoverToNode(state, drag.fileId);
+    // A pointer up below the drag threshold is the node's click (the canvas holds the
+    // pointer capture, so the browser fires no click or dblclick on the node itself):
+    // the first pins its neighbourhood, a second soon after makes it the root.
+    const now = performance.now();
+    const previous = state.lastNodePress;
+    if (
+      previous &&
+      previous.fileId === drag.fileId &&
+      now - previous.timestamp < NODE_DOUBLE_PRESS_MS &&
+      drag.fileId !== state.selectedRootId
+    ) {
+      state.lastNodePress = null;
+      selectRootFromInteraction(state, drag.fileId, { resetViewport: true, freezeMotion: true, syncUrl: true });
+    } else {
+      state.lastNodePress = { fileId: drag.fileId, timestamp: now };
+      pinHoverToNode(state, drag.fileId);
+    }
   }
   event.preventDefault();
   return true;

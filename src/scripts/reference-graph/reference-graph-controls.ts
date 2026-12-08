@@ -435,6 +435,7 @@ export function selectRootFile(
   syncReferenceGraphPersistedDatasetState(state);
   state.previousPrimaryByChild.clear();
   state.lastDraggedNode = null;
+  state.lastNodePress = null;
   if (options.interactionBoost) {
     state.lastInteractionAt = performance.now();
     state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;

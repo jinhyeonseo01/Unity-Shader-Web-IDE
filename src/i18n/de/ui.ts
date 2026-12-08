@@ -606,6 +606,8 @@ export const GRAPH_TEXT: GraphTextTable = {
   "node.openViewer": "In Shaders öffnen: {fileId}",
   "node.remove.current": "Die aktuelle Wurzel kann nicht entfernt werden: {fileId}",
   "node.remove.action": "Knoten aus dem Graphen entfernen: {fileId}",
+  "node.aria": "{fileId}, Relevanz {score}",
+  "node.doubleClickHint": "Doppelklick: als Wurzel festlegen",
   "error.noFiles": "Keine Dateien im Manifest des Shader-Viewers",
   "error.initialRoot": "Die anfängliche Wurzeldatei konnte nicht bestimmt werden",
   "error.bootstrap": "Start des Shader-Referenzgraphen fehlgeschlagen: {reason}",

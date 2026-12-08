@@ -624,6 +624,8 @@ export const GRAPH_TEXT: GraphTextTable = {
   "node.openViewer": "Shaders で開く: {fileId}",
   "node.remove.current": "現在のルートは削除できません: {fileId}",
   "node.remove.action": "グラフからノードを削除: {fileId}",
+  "node.aria": "{fileId}、関連度 {score}",
+  "node.doubleClickHint": "ダブルクリック: ルートにする",
   "error.noFiles": "shader viewer manifest にファイルがありません",
   "error.initialRoot": "初期ルートファイルを解決できません",
   "error.bootstrap": "Shader reference graph の初期化に失敗: {reason}",

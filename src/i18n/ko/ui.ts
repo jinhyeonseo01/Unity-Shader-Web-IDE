@@ -651,6 +651,8 @@ export const GRAPH_TEXT: GraphTextTable = {
   "node.openViewer": "Shaders에서 열기: {fileId}",
   "node.remove.current": "현재 루트는 제거할 수 없습니다: {fileId}",
   "node.remove.action": "그래프에서 노드 제거: {fileId}",
+  "node.aria": "{fileId}, 관련도 {score}",
+  "node.doubleClickHint": "더블클릭: 루트로 삼기",
   "error.noFiles": "셰이더 목록(manifest)에 파일이 없습니다",
   "error.initialRoot": "초기 루트 파일을 결정할 수 없습니다",
   "error.bootstrap": "Shader reference graph 초기화 실패: {reason}",

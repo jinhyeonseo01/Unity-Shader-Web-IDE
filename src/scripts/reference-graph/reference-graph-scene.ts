@@ -25,6 +25,13 @@ function graphText(
   return formatReferenceGraphText(state.locale, key, params);
 }
 
+// The zoomed-out label: the name without its extension (the card color tells the
+// type), at most 16 characters with one `…` in the middle, to fit the card at 24px.
+function farName(basename: string): string {
+  const name = basename.replace(/\.[^.]+$/, "") || basename;
+  return name.length <= 16 ? name : `${name.slice(0, 8)}…${name.slice(-7)}`;
+}
+
 function requireRenderCallbacks(state: GraphRuntimeState): GraphRenderCallbacks {
   if (!state.renderCallbacks) {
     throw new Error("reference-graph render callbacks are not initialized");
@@ -271,10 +278,15 @@ export function renderTraversalScene(state: GraphRuntimeState): void {
     nodeEl.setAttribute("tabindex", "0");
     nodeEl.setAttribute("role", "button");
     nodeEl.style.setProperty("--rg-score", relevanceScore.toFixed(3));
-    nodeEl.setAttribute("aria-label", `${meta.fileId} (focus node, relevance ${Math.round(relevanceScore * 100)})`);
+    nodeEl.setAttribute(
+      "aria-label",
+      graphText(state, "node.aria", { fileId: meta.fileId, score: String(Math.round(relevanceScore * 100)) }),
+    );
 
     const titleEl = createSvgElement("title");
-    titleEl.textContent = meta.fileId;
+    titleEl.textContent = meta.fileId === state.selectedRootId
+      ? meta.fileId
+      : `${meta.fileId}\n${graphText(state, "node.doubleClickHint")}`;
     nodeEl.appendChild(titleEl);
 
     const cardEl = createSvgElement("rect");
@@ -314,6 +326,16 @@ export function renderTraversalScene(state: GraphRuntimeState): void {
     scoreEl.setAttribute("class", "shader-refgraph-node-score");
     scoreEl.textContent = String(Math.round(relevanceScore * 100));
     nodeEl.appendChild(scoreEl);
+
+    // Zoomed out (`is-zoomed-out`), the card shows only this: the file name, large.
+    const farNameEl = createSvgElement("text");
+    farNameEl.setAttribute("x", String(NODE_WIDTH / 2));
+    farNameEl.setAttribute("y", String(NODE_HEIGHT / 2));
+    farNameEl.setAttribute("text-anchor", "middle");
+    farNameEl.setAttribute("dominant-baseline", "central");
+    farNameEl.setAttribute("class", "shader-refgraph-node-far-name");
+    farNameEl.textContent = farName(meta.basename);
+    nodeEl.appendChild(farNameEl);
 
     nodeEl.appendChild(createRootActionButton(state, meta.fileId));
     appendRouteLink(state, nodeEl, meta);

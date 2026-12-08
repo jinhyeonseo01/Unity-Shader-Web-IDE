@@ -606,6 +606,8 @@ export const GRAPH_TEXT: GraphTextTable = {
   "node.openViewer": "Abrir em Shaders: {fileId}",
   "node.remove.current": "A raiz atual não pode ser removida: {fileId}",
   "node.remove.action": "Remover o nó do grafo: {fileId}",
+  "node.aria": "{fileId}, relevância {score}",
+  "node.doubleClickHint": "Clique duplo: tornar raiz",
   "error.noFiles": "Não há arquivos no manifesto do visualizador de shaders",
   "error.initialRoot": "Não foi possível determinar o arquivo raiz inicial",
   "error.bootstrap": "Falha ao iniciar o grafo de referências de shaders: {reason}",

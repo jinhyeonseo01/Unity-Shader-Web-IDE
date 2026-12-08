@@ -869,6 +869,32 @@
     font-size: 10px;
   }
 
+  .shader-refgraph-node-far-name {
+    display: none;
+    fill: var(--srg-node-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 24px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  /* Zoomed out: only the file name, large enough to read. */
+  .shader-refgraph-root.is-zoomed-out .shader-refgraph-node-far-name {
+    display: inline;
+  }
+
+  .shader-refgraph-root.is-zoomed-out :is(
+    .shader-refgraph-node-kind,
+    .shader-refgraph-node-name,
+    .shader-refgraph-node-dir,
+    .shader-refgraph-node-score,
+    .shader-refgraph-node-root-button,
+    .shader-refgraph-node-link,
+    .shader-refgraph-node-remove-button
+  ) {
+    display: none;
+  }
+
   .shader-refgraph-node-score {
     fill: var(--srg-node-score);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;

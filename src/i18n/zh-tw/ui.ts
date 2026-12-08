@@ -622,6 +622,8 @@ export const GRAPH_TEXT: GraphTextTable = {
   "node.openViewer": "在 Shaders 中開啟：{fileId}",
   "node.remove.current": "目前根節點無法移除：{fileId}",
   "node.remove.action": "從圖譜中移除節點：{fileId}",
+  "node.aria": "{fileId}，相關度 {score}",
+  "node.doubleClickHint": "按兩下：設為根節點",
   "error.noFiles": "shader viewer manifest 中沒有檔案",
   "error.initialRoot": "無法解析初始根檔案",
   "error.bootstrap": "Shader reference graph 初始化失敗：{reason}",
