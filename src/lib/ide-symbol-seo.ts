@@ -1,6 +1,8 @@
 // Page model and text for the `/symbol/<name>/` entry pages (plan §3.10).
 // Data comes from `buildSymbolPages()` (src/lib/symbol-pages.mjs).
 import { SITE_NAME } from "./site-config";
+import { countOf } from "./source-list-format.mjs";
+import { SEO_DESCRIPTION_BUDGET, appendWhileFits, shortenSeoText, withSiteName } from "./seo";
 
 export type IdeSymbolDefinition = {
   kind: string;
@@ -40,19 +42,25 @@ function packageLabel(symbol: IdeSymbolSeo): string {
   return `${symbol.packages.join("/")}${symbol.packageVersion ? ` ${symbol.packageVersion}` : ""}`;
 }
 
-/** `GetMainLight — URP 17.6 HLSL function | Unity Shader Web IDE` */
+/** `GetMainLight — URP 17.6 HLSL function | Unity Shader Web IDE`; the site name only when it fits. */
 export function getSymbolSeoTitle(symbol: IdeSymbolSeo): string {
-  return `${symbol.name} — ${packageLabel(symbol)} HLSL ${symbol.kinds.join("/")} | ${SITE_NAME}`;
+  return withSiteName(`${symbol.name} — ${packageLabel(symbol)} HLSL ${symbol.kinds.join("/")}`, SITE_NAME);
 }
 
-/** Representative signature, definition file, overload and use counts. */
+/**
+ * Name with the reviewed description (or the kind), then the representative
+ * signature, the definition file and package (always), overload and use
+ * counts while they fit.
+ */
 export function getSymbolSeoDescription(symbol: IdeSymbolSeo): string {
   const first = symbol.definitions[0];
   const count = symbol.definitions.length;
-  const overloads = count > 1
-    ? ` ${count} ${symbol.kinds.length === 1 && symbol.kinds[0] === "function" ? "overloads" : "definitions"}.`
-    : "";
-  const uses = symbol.useCount > 0 ? ` Used ${symbol.useCount} times in ${symbol.usedInFiles} files.` : "";
-  return `${symbol.description ? `${symbol.description} ` : ""}${symbol.name} in Unity ${packageLabel(symbol)} shader source: ${first.detail}, defined in `
-    + `${fileNameOf(first.fileId)}:${first.line}.${overloads}${uses} Open it in the ${SITE_NAME}.`;
+  const defined = `Defined in ${fileNameOf(first.fileId)}:${first.line} (Unity ${packageLabel(symbol)}).`;
+  const leadBudget = SEO_DESCRIPTION_BUDGET - defined.length - 1;
+  const lead = shortenSeoText(`${symbol.name}: ${symbol.description || `HLSL ${symbol.kinds.join("/")}.`}`, leadBudget);
+  return appendWhileFits(`${appendWhileFits(lead, [`${first.detail}.`], leadBudget)} ${defined}`, [
+    count > 1 ? `${count} ${symbol.kinds.length === 1 && symbol.kinds[0] === "function" ? "overloads" : "definitions"}.` : "",
+    symbol.useCount > 0 ? `Used ${countOf(symbol.useCount, "time")} in ${countOf(symbol.usedInFiles, "file")}.` : "",
+    `Open it in the ${SITE_NAME}.`,
+  ]);
 }

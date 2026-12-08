@@ -59,3 +59,31 @@ export function toAbsoluteSeoUrl(
     ? new URL(normalizedPath, astroSite).toString()
     : new URL(normalizedPath, astroUrl).toString();
 }
+
+// Search results cut titles near 60 characters and descriptions near 160.
+export const SEO_TITLE_BUDGET = 60;
+export const SEO_DESCRIPTION_BUDGET = 160;
+
+/** `<title> | <site>` when it fits the title budget, else the title alone. */
+export function withSiteName(title: string, siteName: string): string {
+  const full = `${title} | ${siteName}`;
+  return full.length <= SEO_TITLE_BUDGET ? full : title;
+}
+
+/** Whole sentences when they keep at least half the budget, else whole words and an ellipsis. */
+export function shortenSeoText(text: string, budget: number): string {
+  if (text.length <= budget) return text;
+  const cut = text.slice(0, budget);
+  const sentenceEnd = cut.lastIndexOf(". ");
+  if (sentenceEnd >= budget / 2) return cut.slice(0, sentenceEnd + 1);
+  return `${text.slice(0, budget - 1).replace(/\s+\S*$/, "")}…`;
+}
+
+/** Appends each sentence that still fits the description budget. */
+export function appendWhileFits(text: string, sentences: string[], budget = SEO_DESCRIPTION_BUDGET): string {
+  let result = text;
+  for (const sentence of sentences) {
+    if (sentence && result.length + 1 + sentence.length <= budget) result += ` ${sentence}`;
+  }
+  return result;
+}

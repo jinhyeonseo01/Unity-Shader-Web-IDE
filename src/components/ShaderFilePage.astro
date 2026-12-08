@@ -3,7 +3,8 @@
 import IdeLayout from "../layouts/IdeLayout.astro";
 import { SITE_NAME } from "../lib/site-config";
 import { versionOfFileId } from "../lib/ide-source-index.mjs";
-import { formatCount, packageLabelOf, packageNameOf } from "../lib/source-list-format.mjs";
+import { countOf, packageLabelOf } from "../lib/source-list-format.mjs";
+import { SEO_DESCRIPTION_BUDGET, appendWhileFits, shortenSeoText, withSiteName } from "../lib/seo";
 
 export type ShaderFilePageFile = {
   fileId: string;
@@ -27,10 +28,13 @@ const languageLabel = file.language === "shaderlab" ? "ShaderLab / HLSL" : "HLSL
 const version = versionOfFileId(file.fileId);
 const segments = file.fileId.split("/");
 const folderName = segments.length > 2 ? segments.at(-2) : "";
-const seoTitle = `${fileName} — ${packageLabelOf(file.fileId)} ${version}${folderName ? ` ${folderName}` : ""} source | ${SITE_NAME}`;
-const seoDescription = `${fileName} from ${packageNameOf(file.fileId)} ${version} (${file.displayPath}): `
-  + `${formatCount(file.lineCount)} lines of ${languageLabel} shader source with ${formatCount(file.symbolCount)} symbols. `
-  + `Read it in the ${SITE_NAME} with go-to-definition, references and hover info.`;
+const folderPath = file.displayPath.slice(0, file.displayPath.lastIndexOf("/"));
+const seoTitle = withSiteName(`${fileName} — ${packageLabelOf(file.fileId)} ${version}${folderName ? ` ${folderName}` : ""} source`, SITE_NAME);
+const seoDescription = appendWhileFits(
+  shortenSeoText(`${fileName}: Unity ${packageLabelOf(file.fileId)} ${version} shader source in ${folderPath}, `
+    + `${countOf(file.lineCount, "line")} of ${languageLabel} with ${countOf(file.symbolCount, "symbol")}.`, SEO_DESCRIPTION_BUDGET),
+  ["With go-to-definition, references and hover info.", `Open it in the ${SITE_NAME}.`],
+);
 ---
 
 <IdeLayout

@@ -638,9 +638,12 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
   const seoTitle = readTitleText(htmlSource);
   const seoDescription = readMetaDescription(htmlSource);
   const sourceFileName = getIdeFileName(sourceSectionFileId);
-  // Title: file name first, then package, version and folder; site name last.
-  if (sourceFileName && !(seoTitle.startsWith(`${sourceFileName} — `) && seoTitle.endsWith(" source | Unity Shader Web IDE"))) {
-    errors.push(`IDE file title must be "<file> — <package> <version> <folder> source | Unity Shader Web IDE": ${pathname} -> ${seoTitle}`);
+  // Title: file name first, then package, version and folder; the site name when it fits.
+  if (sourceFileName && !(seoTitle.startsWith(`${sourceFileName} — `) && / source( \| Unity Shader Web IDE)?$/.test(seoTitle))) {
+    errors.push(`IDE file title must be "<file> — <package> <version> <folder> source[ | Unity Shader Web IDE]": ${pathname} -> ${seoTitle}`);
+  }
+  if (seoDescription.length > 160) {
+    errors.push(`IDE file description is longer than 160 characters: ${pathname}`);
   }
   for (const snippet of [sourceFileName, "Unity", "shader source"]) {
     if (snippet && !seoDescription.includes(snippet)) {
@@ -706,7 +709,14 @@ function checkIdeSymbolSeoShell(pathname, htmlSource, errors) {
   if (symbolName && !seoTitle.startsWith(`${symbolName} — `)) {
     errors.push(`IDE symbol title must start with the symbol name: ${pathname} -> ${seoTitle}`);
   }
-  for (const snippet of [symbolName, "Unity", "defined in", "Unity Shader Web IDE"]) {
+  // Description: name first, definition file and package always (the site name is in the title).
+  if (symbolName && !seoDescription.startsWith(`${symbolName}: `)) {
+    errors.push(`IDE symbol description must start with the symbol name: ${pathname} -> ${seoDescription}`);
+  }
+  if (seoDescription.length > 160) {
+    errors.push(`IDE symbol description is longer than 160 characters: ${pathname}`);
+  }
+  for (const snippet of ["Unity", "Defined in"]) {
     if (snippet && !seoDescription.includes(snippet)) {
       errors.push(`IDE symbol description is missing SEO phrase ${snippet}: ${pathname} -> ${seoDescription}`);
     }
