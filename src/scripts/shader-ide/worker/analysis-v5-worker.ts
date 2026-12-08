@@ -378,7 +378,7 @@ async function packageQuery(req: Request, keywords: string[]): Promise<unknown> 
     return { locations, unitFiles: [...services.unit.result.files.keys()] };
   }
   const h = services.hover(req.fileId, offset);
-  return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null, ...(h.off ? { off: true } : {}) } : null;
+  return h ? { ...h, location: h.location ? toPosition(services, h.location) : null } : null;
 }
 
 // Keywords the file's units declare (`#pragma multi_compile*/shader_feature*/
@@ -513,7 +513,7 @@ async function handle(req: Request): Promise<unknown> {
   if (req.method === "references") return services.references(req.fileId, offset).map((l) => toPosition(services, l)).filter(Boolean);
   if (req.method === "hover") {
     const h = services.hover(req.fileId, offset);
-    return h ? { title: h.title, kind: h.kind, location: h.location ? toPosition(services, h.location) : null, ...(h.off ? { off: true } : {}) } : null;
+    return h ? { ...h, location: h.location ? toPosition(services, h.location) : null } : null;
   }
   return null;
 }

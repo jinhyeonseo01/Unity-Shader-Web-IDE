@@ -10,6 +10,11 @@ import { getViewerText } from "../i18n";
 import { inactiveSpanAt, SEMANTIC_LEGEND, type InactiveSpan } from "../../../analysis-core/services/file-view";
 import { hoverAt, outlineOf, workspaceCompletions, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
 
+// A source comment shown as markdown: its punctuation literal, its line breaks kept.
+function commentMarkdown(text: string): string {
+  return text.replace(/[\\`*_{}[\]()#+\-.!|<>~]/g, "\\$&").replace(/\n/g, "  \n");
+}
+
 function toMonacoRange(
   monaco: MonacoLike,
   range: { start: { line: number; col: number }; end: { line: number; col: number } },
@@ -84,8 +89,12 @@ export function createMonacoProviderRegistry(
         return parts.join(" ");
       };
 
+      // Hover verbosity per shown hover: 1 lists every overload of a function.
+      const hoverLevels = new WeakMap<languages.Hover, number>();
       state.monaco.languages.registerHoverProvider(languageId, {
-        provideHover: async (model, position, token) => {
+        provideHover: async (model, position, token, context) => {
+          const request = context?.verbosityRequest;
+          const level = request ? Math.max(0, Math.min(1, (hoverLevels.get(request.previousHover) ?? 0) + request.verbosityDelta)) : 0;
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
           const indexedHover = await hoverAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
@@ -98,14 +107,23 @@ export function createMonacoProviderRegistry(
           const droppedNote = span ? [{ value: `*${droppedArgText(span)}*` }] : [];
           if (indexedHover) {
             const defined = indexedHover.location ? `${indexedHover.location.fileId}:${indexedHover.location.line}` : "";
-            return {
+            const overloads = indexedHover.overloads ?? [];
+            const many = overloads.length > 1;
+            const hover: languages.Hover = {
               contents: [
                 { value: `\`\`\`hlsl\n${indexedHover.title}\n\`\`\`` },
+                ...(indexedHover.doc ? [{ value: commentMarkdown(indexedHover.doc) }] : []),
                 { value: `${indexedHover.kind} · \`${defined}\`` },
+                ...(many ? [{ value: `*${getViewerText(state.locale, "hover.overloads", { count: String(overloads.length) })}*` }] : []),
+                ...(many && level > 0 ? [{ value: `\`\`\`hlsl\n${overloads.join("\n")}\n\`\`\`` }] : []),
                 ...(indexedHover.off ? [{ value: `*${getViewerText(state.locale, "hover.macroOff")}*` }] : []),
                 ...droppedNote,
               ],
+              canIncreaseVerbosity: many && level === 0,
+              canDecreaseVerbosity: level > 0,
             };
+            hoverLevels.set(hover, level);
+            return hover;
           }
           return droppedNote.length > 0 ? { contents: droppedNote } : null;
         },
@@ -143,27 +161,20 @@ export function createMonacoProviderRegistry(
                 signatures: core.signatures.map((sig) => ({
                   label: sig.label,
                   parameters: sig.parameters.map((p) => ({ label: p })),
-                  // Where it is declared; a macro definition the profile skips says so.
-                  // A builtin says what it is (and how to read `T`/`floatN`).
-                  ...(sig.builtin
-                    ? {
-                      documentation: {
-                        value: sig.builtin.object
+                  // The comment above it; where it is declared, and a macro definition the
+                  // profile skips says so; a builtin says what it is (how to read `T`/`floatN`).
+                  documentation: {
+                    value: [
+                      ...(sig.doc ? [commentMarkdown(sig.doc)] : []),
+                      ...(sig.source ? [`\`${sig.source.fileId.replace(/^virtual:/, "")}:${sig.source.line}\``] : []),
+                      ...(sig.source && !sig.source.inEffect ? [getViewerText(state.locale, "signature.notInEffect")] : []),
+                      ...(sig.builtin
+                        ? [sig.builtin.object
                           ? getViewerText(state.locale, "signature.method", { type: sig.builtin.object })
-                          : getViewerText(state.locale, "signature.intrinsic"),
-                      },
-                    }
-                    : {}),
-                  ...(sig.source
-                    ? {
-                      documentation: {
-                        value: [
-                          `\`${sig.source.fileId.replace(/^virtual:/, "")}:${sig.source.line}\``,
-                          ...(sig.source.inEffect ? [] : [getViewerText(state.locale, "signature.notInEffect")]),
-                        ].join("\n\n"),
-                      },
-                    }
-                    : {}),
+                          : getViewerText(state.locale, "signature.intrinsic")]
+                        : []),
+                    ].join("\n\n"),
+                  },
                 })),
                 activeSignature: core.activeSignature,
                 activeParameter: core.activeParameter,

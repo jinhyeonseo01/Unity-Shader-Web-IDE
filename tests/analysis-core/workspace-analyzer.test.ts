@@ -61,10 +61,10 @@ test("workspace edits re-analyze from the live text", async () => {
   const analyzer = new WorkspaceAnalyzer({ fetchSource });
   analyzer.setDocument("<WS>/Helper.hlsl", "#define SCALE 2\nfloat Twice(float x) { return x * SCALE; }\nfloat y = Twice(1);\n");
   let a = await analyzer.analyze("<WS>/Helper.hlsl");
-  assert.equal(a!.services.hover("<WS>/Helper.hlsl", "#define SCALE 2\nfloat Twice(float x) { return x * SCALE; }\nfloat y = ".length + 1)?.title, "float Twice(float)");
+  assert.equal(a!.services.hover("<WS>/Helper.hlsl", "#define SCALE 2\nfloat Twice(float x) { return x * SCALE; }\nfloat y = ".length + 1)?.title, "float Twice(float x)");
   analyzer.setDocument("<WS>/Helper.hlsl", "half Twice(half x) { return x; }\nhalf y = Twice(1);\n");
   a = await analyzer.analyze("<WS>/Helper.hlsl");
-  assert.equal(a!.services.hover("<WS>/Helper.hlsl", "half Twice(half x) { return x; }\nhalf y = ".length + 1)?.title, "half Twice(half)");
+  assert.equal(a!.services.hover("<WS>/Helper.hlsl", "half Twice(half x) { return x; }\nhalf y = ".length + 1)?.title, "half Twice(half x)");
 });
 
 test("workspace includes: workspace file, then package/built-in roots when an existence check is given", async () => {

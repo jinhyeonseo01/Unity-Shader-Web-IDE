@@ -3,7 +3,7 @@ title: キーボードショートカット
 summary: エディター、Files パネル、ページ全体で使うキー
 section: reference
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 `Ctrl(Cmd)` は Windows と Linux では `Ctrl`、macOS では `Cmd` です。ブラウザや OS が先に使うキー（`F12` など）は効かないことがあります。
@@ -39,6 +39,8 @@ updated: 2026-12-03
 | `Alt+↑` / `Alt+↓` | 行を移動 |
 | `Alt+Shift+↑` / `Alt+Shift+↓` | 行をコピー |
 | `Ctrl(Cmd)+Shift+K` | 行を削除 |
+| `Ctrl(Cmd)+Shift+Space` | カーソル位置の呼び出しのパラメーターヒント |
+| `↑` / `↓`（ヒント表示中） | 前 / 次のオーバーロード |
 
 ## ワークスペースの Files パネル（パネルにフォーカスがあるとき）
 

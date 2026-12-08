@@ -245,6 +245,7 @@ export function renderViewerLayoutMarkup(
                 <li><code>${text("layout.shortcuts.definition")}</code></li>
                 <li><code>${text("layout.shortcuts.history")}</code></li>
                 <li><code>${text("layout.shortcuts.completion")}</code></li>
+                <li><code>${text("layout.shortcuts.signature")}</code></li>
                 <li><code>${text("layout.shortcuts.export")}</code></li>
                 <li><code>${text("layout.shortcuts.closeTab")}</code></li>
                 <li><code>${text("layout.shortcuts.zoom")}</code></li>

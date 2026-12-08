@@ -246,6 +246,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.shortcuts.definition": "F12 / Ctrl(Cmd)+щелчок — определение",
   "layout.shortcuts.history": "Alt+Left/Right — назад/вперёд",
   "layout.shortcuts.completion": "Ctrl(Cmd)+Space — автодополнение",
+  "layout.shortcuts.signature": "Ctrl(Cmd)+Shift+Space подсказка параметров (↑/↓ перегрузки)",
   "layout.shortcuts.export":
     "Ctrl(Cmd)+S — сохранить сеанс, Ctrl(Cmd)+Shift+S — экспорт текущего файла",
   "layout.shortcuts.closeTab": "Ctrl(Cmd)+W — закрыть текущую вкладку",
@@ -358,6 +359,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "quickstart.empty": "Нет файлов для быстрого старта.",
   "outline.empty": "В этом файле нет символов.",
   "hover.macroOff": "Выключено в текущем профиле (на этой строке не определено).",
+  "hover.overloads": "Перегрузок: {count}",
   "signature.notInEffect": "Это не то определение, которое действует в текущем профиле.",
   "signature.intrinsic": "Встроенная функция HLSL. `T` — скалярный, векторный или матричный тип, везде один и тот же; `floatN` — вектор, `floatNxM` — матрица.",
   "signature.method": "Метод `{type}`.",

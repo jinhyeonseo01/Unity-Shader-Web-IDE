@@ -245,6 +245,7 @@ export const VIEWER_TEXT = {
   "layout.shortcuts.definition": "F12 / Ctrl(Cmd)+Click definition",
   "layout.shortcuts.history": "Alt+Left/Right navigate back/forward",
   "layout.shortcuts.completion": "Ctrl(Cmd)+Space trigger completion",
+  "layout.shortcuts.signature": "Ctrl(Cmd)+Shift+Space parameter hints (↑/↓ overloads)",
   "layout.shortcuts.export":
     "Ctrl(Cmd)+S save session, Ctrl(Cmd)+Shift+S export current file",
   "layout.shortcuts.closeTab": "Ctrl(Cmd)+W close current tab",
@@ -357,6 +358,7 @@ export const VIEWER_TEXT = {
   "quickstart.empty": "No quick-start files available.",
   "outline.empty": "No symbols in this file.",
   "hover.macroOff": "Off in the current profile (not defined at this line).",
+  "hover.overloads": "{count} overloads",
   "signature.notInEffect": "Not the definition in effect in the current profile.",
   "signature.intrinsic": "HLSL intrinsic. `T` is a scalar, vector or matrix type, the same one wherever it appears; `floatN` is a vector and `floatNxM` a matrix.",
   "signature.method": "Method of `{type}`.",

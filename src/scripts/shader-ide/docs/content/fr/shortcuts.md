@@ -3,7 +3,7 @@ title: Raccourcis clavier
 summary: Touches pour l'éditeur, le panneau Fichiers et toute la page
 section: reference
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 `Ctrl(Cmd)` désigne `Ctrl` sous Windows et Linux et `Cmd` sous macOS. Les touches que le navigateur ou le système interceptent d'abord (comme `F12`) peuvent ne pas fonctionner.
@@ -39,6 +39,8 @@ updated: 2026-12-03
 | `Alt+↑` / `Alt+↓` | Déplacer la ligne |
 | `Alt+Shift+↑` / `Alt+Shift+↓` | Copier la ligne |
 | `Ctrl(Cmd)+Shift+K` | Supprimer la ligne |
+| `Ctrl(Cmd)+Shift+Space` | Aide sur les paramètres de l'appel sous le curseur |
+| `↑` / `↓` (aide ouverte) | Surcharge précédente / suivante |
 
 ## Panneau Fichiers des espaces de travail (focus dans le panneau)
 

@@ -13,18 +13,21 @@ import type { BoundSymbol } from "../bind/binder";
 import { conversionCost, isNumeric, parseNumericTypeName, typeToString, type Type } from "../types/type";
 import { intrinsicSignatures, methodSignatures, type BuiltinSignature } from "../types/builtin-signatures";
 import { argumentType } from "./argument-type";
+import { docCommentAbove } from "../text/doc-comment";
 import type { UnitServices } from "./services";
 
 /** `parameters`: [start, end) of each parameter in `label`, so the editor
  *  highlights the right one even when two read the same (`float, float`).
  *  `source`: where it is declared; `inEffect: false` for a macro definition
  *  that the current profile skips (another platform's or keyword's branch).
- *  `builtin`: an HLSL intrinsic (`object: null`) or a method of that object type. */
+ *  `builtin`: an HLSL intrinsic (`object: null`) or a method of that object type.
+ *  `doc`: the comment above the declaration (as hover shows it). */
 export type SignatureInfo = {
   label: string;
   parameters: Array<[number, number]>;
   source?: { fileId: string; line: number; inEffect: boolean };
   builtin?: { object: string | null };
+  doc?: string;
 };
 export type SignatureHelp = { signatures: SignatureInfo[]; activeSignature: number; activeParameter: number };
 
@@ -81,8 +84,9 @@ function joinSignature(head: string, params: readonly string[]): Pick<SignatureI
   return { label: `${label})`, parameters };
 }
 
-function functionSignature(s: BoundSymbol): SignatureInfo {
-  return joinSignature(`${typeToString(s.type)} ${s.name}`, s.params!.labels);
+function functionSignature(services: UnitServices, s: BoundSymbol): SignatureInfo {
+  const doc = services.docAt(s.location);
+  return { ...joinSignature(`${typeToString(s.type)} ${s.name}`, s.params!.labels), ...(doc ? { doc } : {}) };
 }
 
 // Every `#define NAME(params)` of a function-like macro in the unit's files,
@@ -108,7 +112,8 @@ function macroSignatures(services: UnitServices, name: string): { signatures: Si
       const params = match[1].replace(/\\\r?\n/g, " ").split(",").map((p) => p.trim()).filter(Boolean);
       const inEffect = `${fileId}:${line}` === inEffectAt;
       if (inEffect) active = signatures.length;
-      signatures.push({ ...joinSignature(name, params), source: { fileId, line, inEffect } });
+      const doc = docCommentAbove(file.text, line);
+      signatures.push({ ...joinSignature(name, params), source: { fileId, line, inEffect }, ...(doc ? { doc } : {}) });
       variadic.push(params[params.length - 1] === "...");
     }
   }
@@ -197,5 +202,5 @@ export function signatureHelp(services: UnitServices, fileId: string, offset: nu
     && argTypes.every((t, k) => !t || conversionCost(t, s.params!.types[k]) < Infinity);
   const exact = overloads.findIndex((s) => fits(s) && argTypes.every((t, k) => !t || conversionCost(t, s.params!.types[k]) === 0));
   const activeSignature = exact >= 0 ? exact : Math.max(0, overloads.findIndex(fits));
-  return { signatures: overloads.map(functionSignature), activeSignature, activeParameter };
+  return { signatures: overloads.map((s) => functionSignature(services, s)), activeSignature, activeParameter };
 }

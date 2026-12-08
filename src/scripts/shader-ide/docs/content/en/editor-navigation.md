@@ -3,7 +3,7 @@ title: Reading code and going to definitions
 summary: Hover, go to definition, outline, and link, embed and export
 section: reading
 order: 20
-updated: 2026-12-03
+updated: 2026-12-08
 aliases: [intellisense-basics]
 ---
 
@@ -14,6 +14,12 @@ Files on the Shaders page are read-only, but everything you need to read them wo
 [![Signature and definition location on hover](/images/ide-help/editor-hover.webp)](/images/ide-help/editor-hover.webp)
 
 Hover a function, struct, macro or variable to see its signature (or the macro body), its kind, and the file and line where it is defined.
+
+A comment written right above the declaration is shown under the signature. In Workspaces, a function with overloads says how many there are; the `+` at the bottom of the hover lists them all and `−` folds the list again.
+
+## Parameter hints
+
+While you type a call in Workspaces, a box above the cursor shows the parameters, the one you are typing highlighted, with the comment above the declaration. It covers your functions, function-like macros (`SAMPLE_TEXTURE2D`: every definition in the included files, starting at the one in effect) and HLSL intrinsics and texture methods (`lerp`, `tex.Sample`). With several overloads, `↑` / `↓` go through them; the box starts at the one that fits the arguments typed so far. It opens on `(` and `,`, and `Ctrl(Cmd)+Shift+Space` opens it again. (`Alt+↑` / `Alt+↓` move the line, as in the rest of the editor.)
 
 ## Go to definition
 

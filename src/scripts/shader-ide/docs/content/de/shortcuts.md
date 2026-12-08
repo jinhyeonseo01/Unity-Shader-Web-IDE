@@ -3,7 +3,7 @@ title: Tastenkürzel
 summary: Tasten für den Editor, das Dateien-Panel und die ganze Seite
 section: reference
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 `Ctrl(Cmd)` steht für `Ctrl` unter Windows und Linux und für `Cmd` unter macOS. Tasten, die Browser oder Betriebssystem zuerst abfangen (etwa `F12`), funktionieren möglicherweise nicht.
@@ -39,6 +39,8 @@ updated: 2026-12-03
 | `Alt+↑` / `Alt+↓` | Zeile verschieben |
 | `Alt+Shift+↑` / `Alt+Shift+↓` | Zeile kopieren |
 | `Ctrl(Cmd)+Shift+K` | Zeile löschen |
+| `Ctrl(Cmd)+Shift+Space` | Parameterhinweise zum Aufruf am Cursor |
+| `↑` / `↓` (Hinweise offen) | Vorherige / nächste Überladung |
 
 ## Dateien-Panel der Arbeitsbereiche (Fokus im Panel)
 

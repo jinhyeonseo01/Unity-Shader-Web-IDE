@@ -49,7 +49,13 @@ test("services: references collect declaration and uses across files", () => {
 
 test("services: hover shows the resolved overload signature and value types", () => {
   const lighting = "<URP>/ShaderLibrary/Lighting.hlsl";
-  assert.equal(services.hover(lighting, at(lighting, 336, "GetMainLight"))?.title, "Light GetMainLight(InputData, half4, AmbientOcclusionFactor)");
+  const main = services.hover(lighting, at(lighting, 336, "GetMainLight"));
+  assert.equal(main?.title, "Light GetMainLight(InputData inputData, half4 shadowMask, AmbientOcclusionFactor aoFactor)");
+  // Every overload in the unit, the hovered one marked.
+  assert.equal(main?.overloads?.length, 4);
+  assert.equal(main?.overloads?.[main.overloadIndex!], main?.title);
+  // A banner comment set off by a blank line is not the declaration's doc.
+  assert.equal(main?.doc, undefined);
   assert.equal(services.hover(lighting, at(lighting, 336, "mainLight"))?.title, "Light mainLight");
 });
 

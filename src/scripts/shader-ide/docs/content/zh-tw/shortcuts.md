@@ -3,7 +3,7 @@ title: 鍵盤快速鍵
 summary: 編輯器、檔案面板和整個頁面使用的按鍵
 section: reference
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 `Ctrl(Cmd)` 在 Windows 和 Linux 上是 `Ctrl`，在 macOS 上是 `Cmd`。被瀏覽器或作業系統優先佔用的按鍵（如 `F12`）可能無效。
@@ -39,6 +39,8 @@ updated: 2026-12-03
 | `Alt+↑` / `Alt+↓` | 移動行 |
 | `Alt+Shift+↑` / `Alt+Shift+↓` | 複製行 |
 | `Ctrl(Cmd)+Shift+K` | 刪除行 |
+| `Ctrl(Cmd)+Shift+Space` | 游標處呼叫的參數提示 |
+| `↑` / `↓`（提示開啟時） | 上一個 / 下一個多載 |
 
 ## 工作區的檔案面板（焦點在面板中時）
 

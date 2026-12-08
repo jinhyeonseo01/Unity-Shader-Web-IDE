@@ -9,6 +9,7 @@ import { bindMacros, bindUnit, type BindResult, type BoundSymbol, type MacroSymb
 import type { MacroDeclarationTable } from "../profile/macro-declarations";
 import { parseHlsl } from "../hlsl/parser";
 import { typeToString, type Type } from "../types/type";
+import { docCommentAbove } from "../text/doc-comment";
 
 export type AnalyzedUnit = {
   result: PreprocessResult;
@@ -18,6 +19,24 @@ export type AnalyzedUnit = {
 };
 
 type Entry = { start: number; end: number; token?: number; macroSymbolId?: string | null; off?: boolean };
+
+/** `doc`: the comment above the declaration. `overloads`: every overload's
+ *  label when a function has more than one, `overloadIndex` the hovered one. */
+export type HoverInfo = {
+  title: string;
+  kind: string;
+  type: string | null;
+  location: Location | null;
+  doc?: string;
+  overloads?: string[];
+  overloadIndex?: number;
+  off?: boolean;
+};
+
+/** A function as signature help and hover show it: `half3 MixFog(half3 fragColor, half fogFactor)`. */
+export function functionLabel(s: BoundSymbol): string {
+  return `${typeToString(s.type)} ${s.name}(${s.params?.labels.join(", ") ?? ""})`;
+}
 
 export class UnitServices {
   readonly unit: AnalyzedUnit;
@@ -136,7 +155,7 @@ export class UnitServices {
    * this profile (a keyword or macro that is off); the title is then its
    * declaration (plan §3.12.3).
    */
-  hover(fileId: string, offset: number): { title: string; kind: string; type: string | null; location: Location | null; off?: boolean } | null {
+  hover(fileId: string, offset: number): HoverInfo | null {
     const hit = this.symbolAt(fileId, offset);
     if (!hit) return null;
     if (hit.macro) {
@@ -145,17 +164,45 @@ export class UnitServices {
       const title = m.directive !== null
         ? `#pragma ${m.directive} ${m.name}`
         : file ? file.lineText(file.lineOf(m.location.start)).trim() : `#define ${m.name}${m.functionLike ? "(...)" : ""}`;
-      return { title, kind: "macro", type: null, location: m.predefined ? null : m.location, ...(hit.off ? { off: true } : {}) };
+      const doc = m.predefined ? null : this.docAt(m.location);
+      return { title, kind: "macro", type: null, location: m.predefined ? null : m.location, ...(doc ? { doc } : {}), ...(hit.off ? { off: true } : {}) };
     }
     const type = hit.token !== undefined ? this.unit.bound.tokenTypes.get(hit.token) : undefined;
     const s = hit.symbol;
     if (!s) return type ? { title: typeToString(type), kind: "expression", type: typeToString(type), location: null } : null;
+    const doc = this.docAt(s.location);
+    const withDoc = doc ? { doc } : {};
     if (s.kind === "function") {
-      const params = s.params?.types.map(typeToString).join(", ") ?? "";
-      return { title: `${typeToString(s.type)} ${s.name}(${params})`, kind: "function", type: typeToString(s.type), location: s.location };
+      const title = functionLabel(s);
+      // Every overload of the name in the unit, this one marked (hover lists them on request).
+      const overloads = this.overloadsOf(s.name);
+      return {
+        title, kind: "function", type: typeToString(s.type), location: s.location, ...withDoc,
+        ...(overloads.length > 1 ? { overloads, overloadIndex: Math.max(0, overloads.indexOf(title)) } : {}),
+      };
     }
-    if (s.kind === "struct") return { title: `struct ${s.name}`, kind: "struct", type: null, location: s.location };
-    return { title: `${typeToString(s.type)} ${s.name}`, kind: s.kind, type: typeToString(s.type), location: s.location };
+    if (s.kind === "struct") return { title: `struct ${s.name}`, kind: "struct", type: null, location: s.location, ...withDoc };
+    return { title: `${typeToString(s.type)} ${s.name}`, kind: s.kind, type: typeToString(s.type), location: s.location, ...withDoc };
+  }
+
+  /** The comment above a declaration in one of the unit's files (doc-comment.ts). */
+  docAt(location: Location): string | null {
+    const file = this.unit.result.files.get(location.fileId);
+    return file ? docCommentAbove(file.text, file.lineOf(location.start)) : null;
+  }
+
+  /** Labels of the functions named `name`, one per parameter list (a prototype and its definition are one). */
+  overloadsOf(name: string): string[] {
+    const labels = new Set<string>();
+    const seen = new Set<string>();
+    for (const s of this.unit.bound.symbols.values()) {
+      if (s.kind !== "function" || s.name !== name || !s.params) continue;
+      const key = s.params.types.map((t) => t.key).join(",");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      labels.add(functionLabel(s));
+    }
+    return [...labels];
   }
 
   // For a line inside an inactive branch: the controlling directive text,

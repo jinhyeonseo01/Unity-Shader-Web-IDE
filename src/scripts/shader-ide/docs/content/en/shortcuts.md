@@ -3,7 +3,7 @@ title: Keyboard shortcuts
 summary: Keys for the editor, the Files panel and the whole page
 section: reference
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 `Ctrl(Cmd)` is `Ctrl` on Windows and Linux and `Cmd` on macOS. Keys the browser or the operating system takes first (such as `F12`) may not work.
@@ -39,6 +39,8 @@ updated: 2026-12-03
 | `Alt+↑` / `Alt+↓` | Move line |
 | `Alt+Shift+↑` / `Alt+Shift+↓` | Copy line |
 | `Ctrl(Cmd)+Shift+K` | Delete line |
+| `Ctrl(Cmd)+Shift+Space` | Parameter hints for the call at the cursor |
+| `↑` / `↓` (hints open) | Previous / next overload |
 
 ## Workspaces Files panel (with focus in the panel)
 

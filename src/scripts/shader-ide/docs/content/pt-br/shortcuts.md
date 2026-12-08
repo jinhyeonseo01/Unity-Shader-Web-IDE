@@ -3,7 +3,7 @@ title: Atalhos de teclado
 summary: Teclas para o editor, o painel Arquivos e a página inteira
 section: reference
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 `Ctrl(Cmd)` é `Ctrl` no Windows e no Linux e `Cmd` no macOS. Teclas que o navegador ou o sistema operacional capturam antes (como `F12`) podem não funcionar.
@@ -39,6 +39,8 @@ updated: 2026-12-03
 | `Alt+↑` / `Alt+↓` | Mover linha |
 | `Alt+Shift+↑` / `Alt+Shift+↓` | Copiar linha |
 | `Ctrl(Cmd)+Shift+K` | Excluir linha |
+| `Ctrl(Cmd)+Shift+Space` | Ajuda de parâmetros da chamada no cursor |
+| `↑` / `↓` (ajuda aberta) | Sobrecarga anterior / seguinte |
 
 ## Painel Arquivos dos espaços de trabalho (com o foco no painel)
 

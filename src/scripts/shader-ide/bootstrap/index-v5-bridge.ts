@@ -9,6 +9,7 @@
 //   the position queries below (definition, references, hover, outline).
 
 import type { SignatureHelp } from "../../../analysis-core/services/signature-help";
+import { docCommentAbove } from "../../../analysis-core/text/doc-comment";
 import { trackActivity, trackProgress, type ActivityLabel } from "../viewer/activity";
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
@@ -239,7 +240,8 @@ async function inactiveCodeAnswer<T>(fileId: string, ask: (client: IndexClient) 
 
 // `off`: a macro or keyword use with no definition in the current profile,
 // shown at its declaration site (plan §3.12.3).
-export type CoreHover = { title: string; kind: string; location: IndexLocation | null; off?: boolean };
+/** `doc`: the comment above the declaration; `overloads`/`overloadIndex`: a function's overloads in the unit (worker only). */
+export type CoreHover = { title: string; kind: string; location: IndexLocation | null; off?: boolean; doc?: string; overloads?: string[]; overloadIndex?: number };
 
 export async function hoverAt(fileId: string, text: string, line: number, col: number): Promise<CoreHover | null> {
   if (!answers(fileId)) return null;
@@ -247,7 +249,11 @@ export async function hoverAt(fileId: string, text: string, line: number, col: n
   if (profile.source === "index") {
     const client = await getClient();
     if (!client) return null;
-    return (await client.hover(fileId, { line, col }).catch(() => null)) ?? client.hover(fileId, { line, col }, "all").catch(() => null);
+    const hover = (await client.hover(fileId, { line, col }).catch(() => null)) ?? await client.hover(fileId, { line, col }, "all").catch(() => null);
+    // The index rows carry no comments: read the one above the declaration from its source.
+    const source = hover?.location ? await indexSourceText(hover.location.fileId).catch(() => null) : null;
+    const doc = source && hover ? docCommentAbove(source, hover.location.line) : null;
+    return hover && doc ? { ...hover, doc } : hover;
   }
   const method = isIndexedPackageFile(fileId) ? "packageHover" : "hover";
   return (await requestWorker<CoreHover>(method, fileId, text, line, col, profile))

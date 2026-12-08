@@ -3,7 +3,7 @@ title: 단축키
 summary: 편집기, 파일 패널, 페이지 전체에서 쓰는 키
 section: reference
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 
 `Ctrl(Cmd)`는 Windows·Linux에서 `Ctrl`, macOS에서 `Cmd`입니다. 브라우저나 운영체제가 먼저 가져가는 키(예: `F12`)는 동작하지 않을 수 있습니다.
@@ -39,6 +39,8 @@ updated: 2026-12-03
 | `Alt+↑` / `Alt+↓` | 줄 옮기기 |
 | `Alt+Shift+↑` / `Alt+Shift+↓` | 줄 복제 |
 | `Ctrl(Cmd)+Shift+K` | 줄 삭제 |
+| `Ctrl(Cmd)+Shift+Space` | 커서가 있는 호출의 매개변수 힌트 |
+| `↑` / `↓`(힌트가 열렸을 때) | 이전 / 다음 오버로드 |
 
 ## Workspaces 파일 패널(패널에 포커스가 있을 때)
 

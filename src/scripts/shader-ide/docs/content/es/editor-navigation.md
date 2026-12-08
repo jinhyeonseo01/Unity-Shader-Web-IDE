@@ -3,7 +3,7 @@ title: Leer código e ir a las definiciones
 summary: Información al pasar el puntero, ir a la definición, esquema, y enlace, inserción y exportación
 section: reading
 order: 20
-updated: 2026-12-03
+updated: 2026-12-08
 aliases: [intellisense-basics]
 ---
 
@@ -14,6 +14,12 @@ Los archivos de la página Shaders son de solo lectura, pero todo lo necesario p
 [![Firma y ubicación de la definición al pasar el puntero](/images/ide-help/editor-hover.webp)](/images/ide-help/editor-hover.webp)
 
 Pasa el puntero sobre una función, struct, macro o variable para ver su firma (o el cuerpo de la macro), su tipo y el archivo y la línea donde está definida.
+
+El comentario escrito justo encima de la declaración se muestra bajo la firma. En los espacios de trabajo, una función con sobrecargas indica cuántas tiene; el `+` al pie de la información las lista todas y `−` vuelve a plegarlas.
+
+## Ayuda de parámetros
+
+Mientras escribes una llamada en un espacio de trabajo, un cuadro sobre el cursor muestra los parámetros, con el que estás escribiendo resaltado y el comentario de encima de la declaración. Cubre tus funciones, las macros con parámetros (`SAMPLE_TEXTURE2D`: todas las definiciones de los archivos incluidos, empezando por la vigente) y las funciones intrínsecas de HLSL y los métodos de textura (`lerp`, `tex.Sample`). Si hay varias sobrecargas, `↑` / `↓` las recorren; el cuadro empieza por la que encaja con los argumentos ya escritos. Se abre con `(` y `,`, y `Ctrl(Cmd)+Shift+Space` lo vuelve a abrir. (`Alt+↑` / `Alt+↓` mueven la línea, como en el resto del editor.)
 
 ## Ir a la definición
 

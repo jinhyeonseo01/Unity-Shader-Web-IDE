@@ -234,3 +234,29 @@ test("signature help: argument types inside a call the parser could not close", 
   ].join("\n"));
   assert.equal(vector!.signatures[vector!.activeSignature].label, "float3 Tone(float3 x, float k)");
 });
+
+test("signature help: the comment above a declaration is its documentation", async () => {
+  const help = await helpAt([
+    "// Brightens a color.",
+    "// k: how much",
+    "float3 Brighten(float3 c, float k) { return c * k; }",
+    "// a macro's own note",
+    "#define TWICE(x) ((x) * 2)",
+    "void F() { float3 c; Brighten(c, TWICE(|)); }",
+  ].join("\n"));
+  assert.equal(help!.signatures[0].label, "TWICE(x)");
+  assert.equal(help!.signatures[0].doc, "a macro's own note");
+  const outer = await helpAt([
+    "// Brightens a color.",
+    "// k: how much",
+    "float3 Brighten(float3 c, float k) { return c * k; }",
+    "void F() { float3 c; Brighten(c, |); }",
+  ].join("\n"));
+  assert.equal(outer!.signatures[0].doc, "Brightens a color.\nk: how much");
+  // URP: SampleSHVertex has a comment right above it.
+  const urp = await helpAt([
+    '#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"',
+    "half3 F(half3 n) { return SampleSHVertex(|); }",
+  ].join("\n"));
+  assert.match(urp!.signatures[0].doc ?? "", /See SampleSHPixel$/);
+});

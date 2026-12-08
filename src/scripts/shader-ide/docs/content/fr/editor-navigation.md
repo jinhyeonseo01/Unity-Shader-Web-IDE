@@ -3,7 +3,7 @@ title: Lire le code et aller aux définitions
 summary: Survol, aller à la définition, structure, ainsi que lien, intégration et export
 section: reading
 order: 20
-updated: 2026-12-03
+updated: 2026-12-08
 aliases: [intellisense-basics]
 ---
 
@@ -14,6 +14,12 @@ Les fichiers de la page Shaders sont en lecture seule, mais tout ce qu'il faut p
 [![Signature et emplacement de la définition au survol](/images/ide-help/editor-hover.webp)](/images/ide-help/editor-hover.webp)
 
 Survolez une fonction, une structure, une macro ou une variable pour voir sa signature (ou le corps de la macro), son type, ainsi que le fichier et la ligne où elle est définie.
+
+Un commentaire écrit juste au-dessus de la déclaration s'affiche sous la signature. Dans les espaces de travail, une fonction surchargée indique le nombre de surcharges ; le `+` en bas du survol les liste toutes et `−` replie la liste.
+
+## Aide sur les paramètres
+
+Pendant que vous tapez un appel dans un espace de travail, une boîte au-dessus du curseur affiche les paramètres, celui que vous tapez mis en évidence, avec le commentaire au-dessus de la déclaration. Elle couvre vos fonctions, les macros avec paramètres (`SAMPLE_TEXTURE2D` : toutes les définitions des fichiers inclus, en commençant par celle en vigueur) ainsi que les fonctions intrinsèques HLSL et les méthodes de texture (`lerp`, `tex.Sample`). S'il y a plusieurs surcharges, `↑` / `↓` les parcourent ; la boîte commence par celle qui convient aux arguments déjà tapés. Elle s'ouvre sur `(` et `,`, et `Ctrl(Cmd)+Shift+Space` la rouvre. (`Alt+↑` / `Alt+↓` déplacent la ligne, comme ailleurs dans l'éditeur.)
 
 ## Aller à la définition
 

@@ -243,6 +243,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.shortcuts.definition": "F12 / Ctrl(Cmd)+Click 정의 이동",
   "layout.shortcuts.history": "Alt+Left/Right 뒤로/앞으로",
   "layout.shortcuts.completion": "Ctrl(Cmd)+Space 자동완성 호출",
+  "layout.shortcuts.signature": "Ctrl(Cmd)+Shift+Space 매개변수 힌트(↑/↓ 오버로드)",
   "layout.shortcuts.export":
     "Ctrl(Cmd)+S 세션 저장, Ctrl(Cmd)+Shift+S 지금 파일 내보내기",
   "layout.shortcuts.closeTab": "Ctrl(Cmd)+W 현재 탭 닫기",
@@ -354,6 +355,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "quickstart.empty": "표시할 퀵 스타트 파일이 없습니다.",
   "outline.empty": "이 파일에는 심볼이 없습니다.",
   "hover.macroOff": "현재 프로파일에서 꺼짐(이 위치에서 정의되지 않음).",
+  "hover.overloads": "오버로드 {count}개",
   "signature.notInEffect": "현재 프로필에서 쓰이는 정의가 아닙니다.",
   "signature.intrinsic": "HLSL 내장 함수. `T`는 스칼라·벡터·행렬 타입으로 나오는 곳마다 같은 타입이고, `floatN`은 벡터, `floatNxM`은 행렬입니다.",
   "signature.method": "`{type}`의 메서드.",

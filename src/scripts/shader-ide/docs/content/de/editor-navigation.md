@@ -3,7 +3,7 @@ title: Code lesen und zu Definitionen springen
 summary: Hover, Gehe zu Definition, Gliederung sowie Link, Einbettung und Export
 section: reading
 order: 20
-updated: 2026-12-03
+updated: 2026-12-08
 aliases: [intellisense-basics]
 ---
 
@@ -14,6 +14,12 @@ Dateien auf der Seite „Shaders“ sind schreibgeschützt, doch alles, was Sie 
 [![Signatur und Definitionsort beim Hover](/images/ide-help/editor-hover.webp)](/images/ide-help/editor-hover.webp)
 
 Bewegen Sie den Mauszeiger über eine Funktion, ein Struct, ein Makro oder eine Variable, um die Signatur (bzw. den Makrorumpf), die Art sowie Datei und Zeile der Definition zu sehen.
+
+Ein Kommentar direkt über der Deklaration erscheint unter der Signatur. In Arbeitsbereichen nennt eine überladene Funktion die Zahl ihrer Überladungen; `+` unten im Hover listet alle auf, `−` klappt sie wieder ein.
+
+## Parameterhinweise
+
+Während Sie in einem Arbeitsbereich einen Aufruf tippen, zeigt ein Feld über dem Cursor die Parameter, den gerade getippten hervorgehoben, dazu den Kommentar über der Deklaration. Das gilt für eigene Funktionen, Makros mit Parametern (`SAMPLE_TEXTURE2D`: alle Definitionen in den eingebundenen Dateien, beginnend mit der wirksamen) sowie HLSL-Intrinsics und Texturmethoden (`lerp`, `tex.Sample`). Bei mehreren Überladungen blättern `↑` / `↓` durch sie; das Feld beginnt mit der, die zu den bisher getippten Argumenten passt. Es öffnet sich bei `(` und `,`, und `Ctrl(Cmd)+Shift+Space` öffnet es erneut. (`Alt+↑` / `Alt+↓` verschieben wie überall im Editor die Zeile.)
 
 ## Gehe zu Definition
 
