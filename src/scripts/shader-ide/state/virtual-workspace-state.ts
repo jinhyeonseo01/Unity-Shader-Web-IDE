@@ -662,7 +662,8 @@ function contentDiffersFromSaved(snapshot: VirtualWorkspaceSnapshot, saved: Save
     || !sameFiles(snapshotFiles(snapshot), saved.files);
 }
 
-function uniqueWorkspaceName(state: VirtualWorkspaceState, baseName: string): string {
+/** The name, or "name (2)", "name (3)", … when a workspace already has it. */
+export function uniqueWorkspaceName(state: VirtualWorkspaceState, baseName: string): string {
   const taken = new Set([...state.workspaceSnapshotsById.values()].map((snapshot) => snapshot.name.trim().toLowerCase()));
   const base = normalizeWorkspaceName(baseName);
   let name = base;
@@ -1000,6 +1001,24 @@ export function createNamedVirtualWorkspace(state: VirtualWorkspaceState, name: 
   const workspaceId = createWorkspaceId();
   const snapshot = buildEmptyWorkspaceSnapshot(workspaceId, normalizeWorkspaceName(name));
   state.workspaceSnapshotsById.set(workspaceId, snapshot);
+  hydrateStateFromWorkspaceSnapshot(state, snapshot);
+  return buildWorkspaceSummary(snapshot);
+}
+
+/** A new workspace with the open one's folders and files (their current text), opened. */
+export function duplicateVirtualWorkspace(state: VirtualWorkspaceState, name: string): VirtualWorkspaceSummary {
+  const source = serializeActiveWorkspaceSnapshot(state);
+  state.workspaceSnapshotsById.set(state.activeWorkspaceId, source);
+  const snapshot: VirtualWorkspaceSnapshot = {
+    ...source,
+    workspaceId: createWorkspaceId(),
+    name: normalizeWorkspaceName(name),
+    updatedAt: new Date().toISOString(),
+    folders: [...source.folders],
+    collapsedFolderPaths: [...source.collapsedFolderPaths],
+    files: source.files.map((file) => ({ ...file })),
+  };
+  state.workspaceSnapshotsById.set(snapshot.workspaceId, snapshot);
   hydrateStateFromWorkspaceSnapshot(state, snapshot);
   return buildWorkspaceSummary(snapshot);
 }

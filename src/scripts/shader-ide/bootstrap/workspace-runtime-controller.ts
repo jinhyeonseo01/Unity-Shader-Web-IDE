@@ -5,13 +5,22 @@ import {
   getWorkspaceContextTargetFolderPath as getWorkspaceContextTargetFolderPathCore,
   type WorkspaceContextActionId,
 } from "../workspace/context-menu";
-import { Check, Download, PencilLine, Plus, Trash2, Upload } from "lucide";
+import { Check, CopyPlus, Download, FileCode, FolderPlus, PencilLine, Plus, Trash2, Upload } from "lucide";
+import {
+  buildWorkspaceFileTemplate,
+  listWorkspaceFileTemplates,
+  type WorkspaceFileTemplateId,
+} from "../workspace/file-templates";
 import { showContextMenu } from "../../shared/ui/context-menu";
 import type { IconNode } from "../../shared/ui/lucide-icon";
 import type { WorkspaceSharePayloadV1 } from "../workspace/share-link";
 import {
   createNamedVirtualWorkspace,
+  createVirtualFile,
   deleteVirtualWorkspace,
+  duplicateVirtualWorkspace,
+  uniqueWorkspaceName,
+  type VirtualWorkspaceSummary,
   getVirtualFileById,
   getVirtualFileByPath,
   isVirtualFileId,
@@ -35,7 +44,7 @@ import {
   safeSessionStorageRemove,
   toWorkbenchSessionStorageKey,
 } from "../state/session-storage";
-import { toWorkspaceFolderSelectionKey, type VirtualWorkspaceEntryKey } from "../state/workspace-selection-state";
+import { toWorkspaceFileSelectionKey, toWorkspaceFolderSelectionKey, type VirtualWorkspaceEntryKey } from "../state/workspace-selection-state";
 import { persistAnalysisBridgeSettings } from "./settings";
 import type { VirtualWorkspaceContextTarget } from "../ui/virtual-workspace-panel";
 import { traceRuntime } from "../runtime-trace";
@@ -69,9 +78,16 @@ type PersistSessionFn = (
 
 type WorkspaceSwitcherMenuActionId =
   | `switch:${string}`
-  | "create-workspace"
+  | "new-workspace"
+  | "new-empty-workspace"
+  | "new-starter-workspace"
+  | "new-zip-workspace"
+  | "duplicate-workspace"
   | "rename-workspace"
   | "delete-workspace";
+
+// A new workspace can start with one shader to edit.
+const STARTER_TEMPLATE_ID = "shader-urp-unlit" satisfies WorkspaceFileTemplateId;
 
 export type WorkspaceShareSnapshot = {
   encodedPayload: string;
@@ -222,6 +238,9 @@ export function createWorkspaceRuntimeController(
     return conflict ? deps.text(state, "workspace.switcher.validation.duplicate") : null;
   }
 
+  // Set when the ZIP picker was opened for a new workspace (not the open one).
+  let zipIntoNewWorkspace = false;
+
   // Explorer "More" menu: actions too rare for their own icon (VS Code keeps these in "...").
   function showWorkspaceMoreMenu(anchorEl: HTMLElement): void {
     const rect = anchorEl.getBoundingClientRect();
@@ -235,6 +254,7 @@ export function createWorkspaceRuntimeController(
       point: { x: rect.right, y: rect.bottom + 4 },
       onAction: (actionId) => {
         if (actionId === "load-zip") {
+          zipIntoNewWorkspace = false;
           state.layout.filesZipInputEl.value = "";
           state.layout.filesZipInputEl.click();
           return;
@@ -244,8 +264,24 @@ export function createWorkspaceRuntimeController(
     });
   }
 
-  // Opened from the workspace button on the Assets row: switch to another
-  // workspace (the open one is checked), or create, rename or delete one.
+  // "5 minutes ago", "yesterday": how long since a workspace last changed.
+  function formatWorkspaceAge(updatedAt: string): string {
+    const then = Date.parse(updatedAt);
+    if (!Number.isFinite(then)) return "";
+    const seconds = Math.round((then - Date.now()) / 1000);
+    const abs = Math.abs(seconds);
+    const [value, unit]: [number, Intl.RelativeTimeFormatUnit] = abs < 60 ? [0, "second"]
+      : abs < 3600 ? [Math.round(seconds / 60), "minute"]
+        : abs < 86_400 ? [Math.round(seconds / 3600), "hour"]
+          : abs < 2_592_000 ? [Math.round(seconds / 86_400), "day"]
+            : abs < 31_536_000 ? [Math.round(seconds / 2_592_000), "month"]
+              : [Math.round(seconds / 31_536_000), "year"];
+    return new Intl.RelativeTimeFormat(state.locale, { numeric: "auto" }).format(value, unit);
+  }
+
+  // Opened from the workspace button on the Assets row: the workspaces (the
+  // open one checked, each with its file count and age, a box to search them),
+  // then new (empty, with a starter shader, from a ZIP), duplicate, rename, delete.
   function showWorkspaceSwitcherMenu(anchorEl: HTMLElement): void {
     const rect = anchorEl.getBoundingClientRect();
     const summaries = listVirtualWorkspaceSummaries(state.virtualWorkspace);
@@ -253,20 +289,45 @@ export function createWorkspaceRuntimeController(
     selection.hideContextMenu();
     showContextMenu<WorkspaceSwitcherMenuActionId>({
       menuEl: state.layout.workspaceContextMenuEl,
+      search: {
+        group: "workspaces",
+        placeholder: deps.text(state, "layout.workspaceSwitcher.search"),
+        emptyLabel: deps.text(state, "layout.workspaceSwitcher.noMatch"),
+      },
       actions: [
-        ...summaries.map((summary) => ({
-          id: `switch:${summary.workspaceId}` as const,
-          label: summary.name,
-          enabled: true,
-          group: "workspaces",
-          ...(summary.workspaceId === activeWorkspaceId ? { icon: Check as IconNode } : {}),
-        })),
+        ...summaries.map((summary) => {
+          const isActive = summary.workspaceId === activeWorkspaceId;
+          const count = isActive ? state.virtualWorkspace.filesById.size : summary.fileCount;
+          return {
+            id: `switch:${summary.workspaceId}` as const,
+            label: summary.name,
+            detail: deps.text(state, count === 1 ? "workspace.switcher.detail.one" : "workspace.switcher.detail.other", {
+              count,
+              time: formatWorkspaceAge(summary.updatedAt),
+            }),
+            enabled: true,
+            group: "workspaces",
+            ...(isActive ? { icon: Check as IconNode } : {}),
+          };
+        }),
         {
-          id: "create-workspace",
+          id: "new-workspace",
           label: deps.text(state, "layout.workspaceSwitcher.create.title"),
           enabled: true,
           group: "manage",
           icon: Plus as IconNode,
+          submenu: [
+            { id: "new-empty-workspace", label: deps.text(state, "layout.workspaceSwitcher.create.empty"), enabled: true, icon: FolderPlus as IconNode },
+            { id: "new-starter-workspace", label: deps.text(state, "layout.workspaceSwitcher.create.starter"), enabled: true, icon: FileCode as IconNode },
+            { id: "new-zip-workspace", label: deps.text(state, "layout.workspaceSwitcher.create.zip"), enabled: true, icon: Upload as IconNode },
+          ],
+        },
+        {
+          id: "duplicate-workspace",
+          label: deps.text(state, "layout.workspaceSwitcher.duplicate.title"),
+          enabled: true,
+          group: "manage",
+          icon: CopyPlus as IconNode,
         },
         {
           id: "rename-workspace",
@@ -286,10 +347,20 @@ export function createWorkspaceRuntimeController(
       ],
       point: { x: rect.left, y: rect.bottom + 2 },
       onAction: (actionId) => {
-        const task = actionId === "create-workspace" ? createWorkspaceFromSwitcher()
-          : actionId === "rename-workspace" ? renameWorkspaceFromSwitcher()
-            : actionId === "delete-workspace" ? deleteWorkspaceFromSwitcher()
-              : switchWorkspaceById(actionId.slice("switch:".length));
+        if (actionId === "new-zip-workspace") {
+          // The picked ZIP fills a new workspace named after it (see the input's change).
+          zipIntoNewWorkspace = true;
+          state.layout.filesZipInputEl.value = "";
+          state.layout.filesZipInputEl.click();
+          return;
+        }
+        const task = actionId === "new-empty-workspace" ? createWorkspaceFromSwitcher(null)
+          : actionId === "new-starter-workspace" ? createWorkspaceFromSwitcher(STARTER_TEMPLATE_ID)
+            : actionId === "duplicate-workspace" ? duplicateActiveWorkspace()
+              : actionId === "rename-workspace" ? renameWorkspaceFromSwitcher()
+                : actionId === "delete-workspace" ? deleteWorkspaceFromSwitcher()
+                  : actionId.startsWith("switch:") ? switchWorkspaceById(actionId.slice("switch:".length))
+                    : Promise.resolve();
         // The dialog or the re-render took focus with it: give it back to the button.
         void task.finally(() => {
           if (document.activeElement && document.activeElement !== document.body) return;
@@ -298,7 +369,6 @@ export function createWorkspaceRuntimeController(
       },
     });
   }
-
 
   function focusWorkspaceEntry(key: VirtualWorkspaceEntryKey): void {
     const row = state.layout.filesListEl.querySelector<HTMLElement>(`[data-entry-key="${CSS.escape(key)}"]`);
@@ -509,7 +579,35 @@ export function createWorkspaceRuntimeController(
     deps.setStatus(state, deps.text(state, "status.workspace.switch.done", { name: summary.name }));
   }
 
-  async function createWorkspaceFromSwitcher(): Promise<void> {
+  // Leaves the open workspace for a new one made by `make` (empty or a copy),
+  // closing the old workspace's tabs.
+  async function enterNewWorkspace(make: () => VirtualWorkspaceSummary): Promise<VirtualWorkspaceSummary> {
+    commitPendingWorkspaceEdits(state);
+    setVirtualWorkspaceLastOpenFileId(
+      state.virtualWorkspace,
+      state.documentState.currentFileId && isVirtualFileId(state.documentState.currentFileId)
+        ? state.documentState.currentFileId
+        : null,
+    );
+    const previousVirtualFileIds = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => file.fileId);
+    const summary = make();
+    resetWorkspaceSelectionState();
+    clearVirtualWorkspaceBridgeState();
+    deps.clearEditWorkspaceRestoreState();
+    persistVirtualWorkspaceState(state.virtualWorkspace);
+    await deps.refreshWorkspaceIncludeGraph(state);
+    await sync.syncVirtualWorkspaceRuntime({
+      removedFileIds: previousVirtualFileIds,
+      preferredOpenFileId: state.virtualWorkspace.lastOpenFileId,
+      suppressGeneratedFallback: true,
+      ignoreOpenFileFailure: true,
+    });
+    selection.updateWorkspaceSelectionBadge();
+    return summary;
+  }
+
+  // A new workspace, empty or with one starter shader that opens.
+  async function createWorkspaceFromSwitcher(starterTemplateId: WorkspaceFileTemplateId | null): Promise<void> {
     commitPendingWorkspaceEdits(state);
     const name = await promptWorkspaceTextInput({
       title: deps.text(state, "workspace.switcher.prompt.title"),
@@ -521,27 +619,53 @@ export function createWorkspaceRuntimeController(
       validate: (value) => validateWorkspaceName(value),
     });
     if (name === null) return;
-    setVirtualWorkspaceLastOpenFileId(
+    const summary = await enterNewWorkspace(() => createNamedVirtualWorkspace(state.virtualWorkspace, name));
+    const doneText = deps.text(state, "status.workspace.createWorkspace.done", { name: summary.name });
+    if (!starterTemplateId) {
+      deps.setStatus(state, doneText);
+      return;
+    }
+    const template = listWorkspaceFileTemplates().find((entry) => entry.id === starterTemplateId);
+    const fileName = template?.defaultFileName || "NewUnlit.shader";
+    const created = createVirtualFile(
       state.virtualWorkspace,
-      state.documentState.currentFileId && isVirtualFileId(state.documentState.currentFileId)
-        ? state.documentState.currentFileId
-        : null,
+      state.virtualWorkspace.rootPath,
+      fileName,
+      buildWorkspaceFileTemplate(fileName, starterTemplateId),
     );
-    const previousVirtualFileIds = listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => file.fileId);
-    const summary = createNamedVirtualWorkspace(state.virtualWorkspace, name);
-    resetWorkspaceSelectionState();
-    clearVirtualWorkspaceBridgeState();
-    deps.clearEditWorkspaceRestoreState();
-    persistVirtualWorkspaceState(state.virtualWorkspace);
-    await deps.refreshWorkspaceIncludeGraph(state);
-    await sync.syncVirtualWorkspaceRuntime({
-      removedFileIds: previousVirtualFileIds,
-      preferredOpenFileId: null,
-      suppressGeneratedFallback: true,
-      ignoreOpenFileFailure: true,
+    if (!created.ok) {
+      deps.setStatus(state, doneText);
+      return;
+    }
+    const key = toWorkspaceFileSelectionKey(created.file.fileId);
+    state.workspaceSelectedEntryKeys = new Set([key]);
+    state.workspaceSelectionAnchorKey = key;
+    await sync.finalizeWorkspaceMutation({
+      syncOptions: { preferredOpenFileId: created.file.fileId },
+      statusText: doneText,
     });
-    selection.updateWorkspaceSelectionBadge();
-    deps.setStatus(state, deps.text(state, "status.workspace.createWorkspace.done", { name: summary.name }));
+  }
+
+  // The open workspace's copy, named "<name> copy", opened on the same file.
+  async function duplicateActiveWorkspace(): Promise<void> {
+    const openFileId = state.documentState.currentFileId;
+    const name = uniqueWorkspaceName(
+      state.virtualWorkspace,
+      deps.text(state, "workspace.switcher.duplicateName", { name: state.virtualWorkspace.activeWorkspaceName }),
+    );
+    const summary = await enterNewWorkspace(() => duplicateVirtualWorkspace(state.virtualWorkspace, name));
+    if (openFileId && state.documentState.filesById.has(openFileId) && state.documentState.currentFileId !== openFileId) {
+      await deps.openFile(state, openFileId);
+    }
+    deps.setStatus(state, deps.text(state, "status.workspace.duplicateWorkspace.done", { name: summary.name }));
+  }
+
+  // "New workspace from ZIP": named after the file, then the usual ZIP import into it.
+  async function importZipIntoNewWorkspace(file: File): Promise<void> {
+    const baseName = file.name.replace(/\.zip$/i, "") || suggestNextWorkspaceName();
+    const name = uniqueWorkspaceName(state.virtualWorkspace, baseName);
+    await enterNewWorkspace(() => createNamedVirtualWorkspace(state.virtualWorkspace, name));
+    await transfer.importWorkspaceZip(file);
   }
 
   async function renameWorkspaceFromSwitcher(): Promise<void> {
@@ -696,8 +820,11 @@ export function createWorkspaceRuntimeController(
     state.layout.filesZipInputEl.addEventListener("change", () => {
       const file = state.layout.filesZipInputEl.files?.[0];
       state.layout.filesZipInputEl.value = "";
+      const intoNewWorkspace = zipIntoNewWorkspace;
+      zipIntoNewWorkspace = false;
       if (!file) return;
-      void transfer.importWorkspaceZip(file).catch((error) => {
+      const task = intoNewWorkspace ? importZipIntoNewWorkspace(file) : transfer.importWorkspaceZip(file);
+      void task.catch((error) => {
         console.warn("[shader-ide] workspace zip import failed", error);
         const message = error instanceof Error ? error.message : String(error);
         deps.setStatus(state, deps.text(state, "status.workspace.import.failed", { message }));

@@ -2553,13 +2553,47 @@
     white-space: nowrap;
   }
 
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item-detail {
+    color: var(--ide-muted);
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-search {
+    margin: 0 0 0.24rem;
+    height: 1.42rem;
+    padding: 0 0.45rem;
+    border: 1px solid #3f3f46;
+    border-radius: 0.2rem;
+    background: #1f1f1f;
+    color: var(--ide-text);
+    font-family: var(--ide-ui-font);
+    font-size: 0.64rem;
+    outline: none;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-search:focus {
+    border-color: #007fd4;
+  }
+
+  .shader-code-viewer-root--ide :is(.shader-ide-context-menu-item, .shader-ide-context-menu-item-empty)[hidden] {
+    display: none;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item-empty {
+    padding: 0.2rem 0.6rem;
+    color: var(--ide-muted);
+    font-family: var(--ide-ui-font);
+    font-size: 0.62rem;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-context-menu-item-chevron {
     width: 0.74rem;
     height: 0.74rem;
     color: var(--ide-muted);
   }
 
-  .shader-code-viewer-root--ide .shader-ide-context-menu-item:focus :is(.shader-ide-context-menu-item-icon, .shader-ide-context-menu-item-shortcut, .shader-ide-context-menu-item-chevron) {
+  .shader-code-viewer-root--ide .shader-ide-context-menu-item:focus :is(.shader-ide-context-menu-item-icon, .shader-ide-context-menu-item-shortcut, .shader-ide-context-menu-item-detail, .shader-ide-context-menu-item-chevron) {
     color: inherit;
   }
 

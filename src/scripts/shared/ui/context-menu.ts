@@ -10,12 +10,22 @@ export type ContextMenuAction<TActionId extends string = string> = {
   group?: string;
   // Shown dimmed on the right, e.g. "F2" or "Ctrl+C".
   shortcut?: string;
+  // Dimmed text on the right that is not a key, e.g. "3 files · 5 min ago".
+  detail?: string;
   // Drawn in the left column; a menu with any icon keeps that column for every row.
   icon?: IconNode;
   // Tooltip, e.g. what a template contains.
   title?: string;
   // Opens a nested menu (▸); the item itself never reaches onAction.
   submenu?: ReadonlyArray<ContextMenuAction<TActionId>>;
+};
+
+/** A box at the top that filters one group's rows by label (e.g. a list of
+ *  workspaces). Typing on a row goes to the box; Enter in it runs the first match. */
+export type ContextMenuSearch = {
+  group: string;
+  placeholder: string;
+  emptyLabel: string;
 };
 
 const PANEL_CLASS = "shader-ide-context-menu";
@@ -41,6 +51,7 @@ type MenuSession = {
   closeTimer: number;
   typeahead: string;
   typeaheadAt: number;
+  searchInput: HTMLInputElement | null;
 };
 
 const sessions = new WeakMap<HTMLElement, MenuSession>();
@@ -90,6 +101,7 @@ export function showContextMenu<TActionId extends string>(options: {
   actions: ReadonlyArray<ContextMenuAction<TActionId>>;
   point: { x: number; y: number };
   onAction: (actionId: TActionId) => void;
+  search?: ContextMenuSearch;
 }): void {
   const { menuEl, actions, point, onAction } = options;
 
@@ -116,17 +128,48 @@ export function showContextMenu<TActionId extends string>(options: {
     closeTimer: 0,
     typeahead: "",
     typeaheadAt: 0,
+    searchInput: null,
   };
   sessions.set(menuEl, session);
 
   preparePanel(menuEl);
   fillPanel(menuEl, actions, session);
+  if (options.search) session.searchInput = addSearch(menuEl, options.search);
   menuEl.hidden = false;
   placeAtPoint(menuEl, point);
   bindMenuEvents(menuEl, session);
 
-  const firstItem = openedByPointer ? null : enabledItems(menuEl)[0];
+  // A searchable menu starts in its box, however it was opened.
+  const firstItem = session.searchInput ?? (openedByPointer ? null : enabledItems(menuEl)[0]);
   (firstItem ?? menuEl).focus({ preventScroll: true });
+}
+
+function addSearch(panel: HTMLElement, search: ContextMenuSearch): HTMLInputElement {
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = `${PANEL_CLASS}-search`;
+  input.placeholder = search.placeholder;
+  input.setAttribute("aria-label", search.placeholder);
+  input.spellcheck = false;
+  input.autocomplete = "off";
+  panel.prepend(input);
+  const rows = Array.from(panel.querySelectorAll<HTMLElement>(`.${ITEM_CLASS}[data-group="${CSS.escape(search.group)}"]`));
+  const empty = document.createElement("div");
+  empty.className = `${ITEM_CLASS}-empty`;
+  empty.textContent = search.emptyLabel;
+  empty.hidden = true;
+  (rows[rows.length - 1] ?? input).after(empty);
+  input.addEventListener("input", () => {
+    const query = input.value.trim().toLocaleLowerCase();
+    let shown = 0;
+    for (const row of rows) {
+      const match = !query || itemLabel(row).includes(query);
+      row.hidden = !match;
+      if (match) shown += 1;
+    }
+    empty.hidden = shown > 0;
+  });
+  return input;
 }
 
 function preparePanel(panel: HTMLElement): void {
@@ -159,6 +202,7 @@ function createItem(action: ContextMenuAction, hasIcons: boolean, session: MenuS
   item.tabIndex = -1;
   item.disabled = !action.enabled;
   item.dataset.actionId = action.id;
+  if (action.group) item.dataset.group = action.group;
   if (action.title) item.title = action.title;
 
   if (hasIcons) {
@@ -178,11 +222,11 @@ function createItem(action: ContextMenuAction, hasIcons: boolean, session: MenuS
     item.setAttribute("aria-expanded", "false");
     item.appendChild(createLucideIcon(ChevronRight as IconNode, `${ITEM_CLASS}-chevron`));
     session.submenuActions.set(item, action.submenu);
-  } else if (action.shortcut) {
-    const shortcut = document.createElement("span");
-    shortcut.className = `${ITEM_CLASS}-shortcut`;
-    shortcut.textContent = action.shortcut;
-    item.appendChild(shortcut);
+  } else if (action.shortcut || action.detail) {
+    const side = document.createElement("span");
+    side.className = action.shortcut ? `${ITEM_CLASS}-shortcut` : `${ITEM_CLASS}-detail`;
+    side.textContent = action.shortcut || action.detail || "";
+    item.appendChild(side);
   }
   return item;
 }
@@ -215,7 +259,7 @@ function itemOf(el: EventTarget | null): HTMLButtonElement | null {
 
 function enabledItems(panel: HTMLElement): HTMLButtonElement[] {
   return Array.from(panel.children).filter(
-    (child): child is HTMLButtonElement => child instanceof HTMLButtonElement && child.matches(`[role="menuitem"]`) && !child.disabled,
+    (child): child is HTMLButtonElement => child instanceof HTMLButtonElement && child.matches(`[role="menuitem"]`) && !child.disabled && !child.hidden,
   );
 }
 
@@ -325,6 +369,7 @@ function bindMenuEvents(menuEl: HTMLElement, session: MenuSession): void {
     if (next instanceof Node && menuEl.contains(next)) return;
     window.clearTimeout(session.openTimer);
     const active = document.activeElement;
+    if (active === session.searchInput) return;
     if (active instanceof HTMLElement && active.classList.contains("is-expanded")) return;
     const panel = panelOf(active);
     if (panel && menuEl.contains(panel)) panel.focus({ preventScroll: true });
@@ -338,13 +383,30 @@ function bindMenuEvents(menuEl: HTMLElement, session: MenuSession): void {
     const items = enabledItems(panel);
     const current = active ? items.indexOf(active as HTMLButtonElement) : -1;
     const focusAt = (index: number) => items[index]?.focus({ preventScroll: true });
+    const search = level === 0 ? session.searchInput : null;
+
+    if (search && active === search) {
+      if (event.key === "ArrowDown") {
+        focusAt(0);
+      } else if (event.key === "Enter") {
+        if (items[0]) activateItem(menuEl, session, items[0], true);
+      } else if (event.key === "Escape" || event.key === "Tab") {
+        hideContextMenu(menuEl, { restoreFocus: true });
+      } else {
+        return; // typing in the box
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
 
     switch (event.key) {
       case "ArrowDown":
         focusAt(current < 0 ? 0 : (current + 1) % items.length);
         break;
       case "ArrowUp":
-        focusAt(current <= 0 ? items.length - 1 : current - 1);
+        if (search && current === 0) search.focus({ preventScroll: true });
+        else focusAt(current <= 0 ? items.length - 1 : current - 1);
         break;
       case "Home":
         focusAt(0);
@@ -374,6 +436,12 @@ function bindMenuEvents(menuEl: HTMLElement, session: MenuSession): void {
         break;
       default: {
         if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (search) {
+          search.focus({ preventScroll: true });
+          search.value += event.key;
+          search.dispatchEvent(new Event("input"));
+          break;
+        }
         const now = performance.now();
         const char = event.key.toLocaleLowerCase();
         session.typeahead = now - session.typeaheadAt < TYPEAHEAD_RESET_MS ? session.typeahead + char : char;
