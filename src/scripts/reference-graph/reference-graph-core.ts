@@ -15,6 +15,7 @@ export type GraphFileMeta = {
   displayPath: string;
   language: ReferenceGraphFileEntry["language"];
   type: GraphFileType;
+  workspace: boolean;
   basename: string;
   directory: string;
   searchText: string;
@@ -285,13 +286,16 @@ export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
       continue;
     }
 
-    const { basename, directory } = splitFileId(fileId);
+    const workspace = entry.workspace === true;
+    // Workspace files show their workspace path (`Assets/...`), not the `virtual:` id.
+    const { basename, directory } = splitFileId(workspace ? String(entry.displayPath || fileId) : fileId);
     filesById.set(fileId, {
       fileId,
       fileKey: String(entry.fileKey || ""),
       displayPath: String(entry.displayPath || ""),
       language: entry.language,
       type: inferGraphFileType(fileId),
+      workspace,
       basename,
       directory,
       searchText: `${fileId} ${String(entry.displayPath || "")}`.toLowerCase(),

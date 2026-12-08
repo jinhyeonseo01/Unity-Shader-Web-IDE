@@ -140,9 +140,10 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
   return rootButtonEl;
 }
 
+// Package files open in Shaders, workspace files in Workspaces.
 function buildGraphNodeLinkHref(file: GraphFileMeta): string {
-  const url = `/ide/?file=${encodeURIComponent(file.fileId)}`;
-  return withLocalePrefix(url);
+  const page = file.workspace ? "/ide/workspaces/" : "/ide/";
+  return withLocalePrefix(`${page}?file=${encodeURIComponent(file.fileId)}`);
 }
 
 function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: GraphFileMeta): void {
@@ -151,7 +152,10 @@ function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: Gr
   linkEl.setAttribute("href", href);
   linkEl.setAttribute("class", "shader-refgraph-node-link");
   linkEl.setAttribute("transform", `translate(${resolveNodeActionSlotX(0)} ${NODE_ACTION_SLOT_Y})`);
-  linkEl.setAttribute("aria-label", graphText(state, "node.openViewer", { fileId: file.fileId }));
+  linkEl.setAttribute(
+    "aria-label",
+    graphText(state, file.workspace ? "node.openWorkspace" : "node.openViewer", { fileId: file.fileId }),
+  );
 
   const hitEl = createSvgElement("rect");
   hitEl.setAttribute("x", "0");
@@ -280,6 +284,9 @@ export function renderTraversalScene(state: GraphRuntimeState): void {
 
     const nodeEl = createSvgElement("g");
     const classNames = ["shader-refgraph-node", `is-${meta.type}`];
+    if (meta.workspace) {
+      classNames.push("is-workspace");
+    }
     if (meta.fileId === state.selectedRootId) {
       classNames.push("is-root");
     }

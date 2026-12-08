@@ -28,6 +28,7 @@ Der **Graph** zeichnet die `#include`-Beziehungen rund um eine Datei (die Wurzel
 
 - Ein Knoten zeigt seine Art (SHADER, HLSL…), den Dateinamen und den Paketpfad. Ein Klick auf einen Knoten hält ihn und seine Linien hervorgehoben; ein Klick auf eine leere Stelle löst das.
 - Die Pfeil-Schaltfläche öffnet die Datei auf der Shaders-Seite. Die Papierkorb-Schaltfläche nimmt den Knoten vorübergehend aus dem Graphen (die Wurzel kann nicht entfernt werden).
+- Dateien des Arbeitsbereichs (`Assets/…`) stehen ebenfalls im Graphen: Knoten mit grün gestricheltem Rand, deren Includes nach denselben Regeln aufgelöst werden wie in der Analyse des Editors. Ihre Pfeil-Schaltfläche öffnet die Datei auf der Workspaces-Seite.
 - `x2` oder `x6` auf einer Linie bedeutet, dass dasselbe Include mehrmals vorkommt.
 
 ## Graph-Steuerung

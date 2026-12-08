@@ -28,6 +28,7 @@ updated: 2026-12-08
 
 - A node shows its kind (SHADER, HLSL…), file name and package path. Click a node to keep it and its lines highlighted; click an empty spot to let go.
 - The arrow button opens the file on the Shaders page. The trash button removes the node from the graph for now (the root cannot be removed).
+- Files of the workspace (`Assets/…`) appear in the graph too: nodes with a dashed green outline, whose includes are resolved by the same rules as the editor's analysis. Their arrow button opens the file on the Workspaces page.
 - `x2` or `x6` on a line means the same include appears several times.
 
 ## Graph Controls

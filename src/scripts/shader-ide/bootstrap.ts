@@ -27,12 +27,14 @@ import {
 import { refreshTopbarCounter } from "./ui/topbar-counter";
 import {
   getVirtualFileById,
-  getVirtualFileByPath,
-  getVirtualFilePathFromId,
-  isVirtualFileId,
   listVirtualWorkspaceFiles,
   loadVirtualWorkspaceState,
 } from "./state/virtual-workspace-state";
+import {
+  collectWorkspaceIncludeEdges,
+  createWorkspaceIncludeResolver,
+  type WorkspaceIncludeResolver,
+} from "./state/workspace-include-edges";
 import { traceRuntime, traceRuntimeError } from "./runtime-trace";
 import { clearLegacyStorage } from "./state/legacy-storage-cleanup";
 import {
@@ -165,10 +167,6 @@ function text(
   );
 }
 
-function normalizeIncludeLiteral(value: string): string {
-  return String(value || "").trim().replace(/\\/g, "/");
-}
-
 function composeIncludeGraph(state: RuntimeState): ViewerManifest["includeGraph"] {
   const merged = [...state.baseIncludeGraph];
   for (const edges of state.virtualIncludeEdgesBySource.values()) {
@@ -192,135 +190,12 @@ function buildIncludeTargetsMap(
   return map;
 }
 
-function getPathBaseName(path: string): string {
-  const normalized = normalizeIncludeLiteral(path);
-  const index = normalized.lastIndexOf("/");
-  return index >= 0 ? normalized.slice(index + 1) : normalized;
-}
-
-function rankIncludeTargetCandidate(fileId: string, normalizedLiteral: string): number {
-  const normalizedFileId = normalizeIncludeLiteral(fileId);
-  const literalBase = getPathBaseName(normalizedLiteral);
-  const fileBase = getPathBaseName(normalizedFileId);
-  let score = 0;
-  if (normalizedFileId === normalizedLiteral) score += 400;
-  else if (normalizedFileId.endsWith(`/${normalizedLiteral}`)) score += 280;
-  else if (normalizedLiteral.endsWith(`/${normalizedFileId}`)) score += 240;
-  if (fileBase === literalBase) score += 120;
-  if (normalizedFileId.includes("/ShaderLibrary/")) score += 24;
-  if (normalizedFileId.includes("/Runtime/")) score += 8;
-  return score;
-}
-
-function collectIncludeTargetCandidates(
-  state: RuntimeState,
-  normalizedLiteral: string,
-): string[] {
-  const out = new Set<string>();
-  const addCandidate = (fileId: string) => {
-    if (!fileId) return;
-    if (!state.documentState.filesById.has(fileId) && !isVirtualFileId(fileId)) return;
-    out.add(fileId);
-  };
-
-  for (const fileId of state.includeLiteralToTargets.get(normalizedLiteral) || []) {
-    addCandidate(fileId);
-  }
-  if (state.documentState.filesById.has(normalizedLiteral)) {
-    addCandidate(normalizedLiteral);
-  }
-
-  // Fallback for workspace includes where literal can be shorter than generated include literals.
-  const literalBase = getPathBaseName(normalizedLiteral);
-  for (const [key, targets] of state.includeLiteralToTargets) {
-    const normalizedKey = normalizeIncludeLiteral(key);
-    if (!normalizedKey) continue;
-    const keyBase = getPathBaseName(normalizedKey);
-    const matches =
-      normalizedKey.endsWith(`/${normalizedLiteral}`)
-      || normalizedLiteral.endsWith(`/${normalizedKey}`)
-      || keyBase === literalBase;
-    if (!matches) continue;
-    for (const target of targets) addCandidate(target);
-  }
-
-  if (out.size === 0) {
-    for (const fileId of state.documentState.filesById.keys()) {
-      const normalizedFileId = normalizeIncludeLiteral(fileId);
-      const fileBase = getPathBaseName(normalizedFileId);
-      const matches =
-        normalizedFileId === normalizedLiteral
-        || normalizedFileId.endsWith(`/${normalizedLiteral}`)
-        || fileBase === literalBase;
-      if (matches) addCandidate(fileId);
-    }
-  }
-
-  return [...out].sort((a, b) => {
-    const scoreDiff = rankIncludeTargetCandidate(b, normalizedLiteral) - rankIncludeTargetCandidate(a, normalizedLiteral);
-    if (scoreDiff !== 0) return scoreDiff;
-    return a.localeCompare(b);
+// Workspace includes resolve as the analysis worker resolves them (state/workspace-include-edges.ts).
+function workspaceIncludeResolver(state: RuntimeState): WorkspaceIncludeResolver {
+  return createWorkspaceIncludeResolver({
+    isPackageFile: (fileId) => state.documentState.filesById.has(fileId),
+    isWorkspaceFile: (fileId) => !!getVirtualFileById(state.virtualWorkspace, fileId),
   });
-}
-
-function resolveVirtualIncludeTarget(
-  state: RuntimeState,
-  sourceFileId: string,
-  literal: string,
-): string | null {
-  const normalized = normalizeIncludeLiteral(literal);
-  if (!normalized) return null;
-
-  const directVirtual = getVirtualFileByPath(state.virtualWorkspace, normalized);
-  if (directVirtual) return directVirtual.fileId;
-
-  const sourcePath = getVirtualFilePathFromId(sourceFileId);
-  if (sourcePath) {
-    const folderIndex = sourcePath.lastIndexOf("/");
-    const sourceFolder = folderIndex >= 0 ? sourcePath.slice(0, folderIndex) : "";
-    // Preserve ./ and ../ segments; workspace path normalization resolves them safely.
-    const joined = sourceFolder ? `${sourceFolder}/${normalized}` : normalized;
-    const relativeVirtual = getVirtualFileByPath(state.virtualWorkspace, joined);
-    if (relativeVirtual) return relativeVirtual.fileId;
-  }
-
-  const candidates = collectIncludeTargetCandidates(state, normalized);
-  if (candidates.length > 0) return candidates[0];
-
-  if (state.documentState.filesById.has(normalized)) return normalized;
-  return null;
-}
-
-function collectVirtualIncludeEdgesFromSource(
-  state: RuntimeState,
-  sourceFileId: string,
-  source: string,
-): ViewerManifest["includeGraph"] {
-  const out: ViewerManifest["includeGraph"] = [];
-  const lines = String(source || "").replace(/\r\n/g, "\n").split("\n");
-  for (let lineNo = 1; lineNo <= lines.length; lineNo += 1) {
-    const line = lines[lineNo - 1] || "";
-    const match = /^\s*#\s*(include|include_with_pragmas)\s+(?:"([^"]+)"|<([^>]+)>)/.exec(line);
-    if (!match) continue;
-    const literal = normalizeIncludeLiteral(match[2] || match[3] || "");
-    if (!literal) continue;
-    const target = resolveVirtualIncludeTarget(state, sourceFileId, literal);
-    if (!target) continue;
-    const literalIndex = line.indexOf(literal);
-    const startCol = literalIndex >= 0 ? literalIndex + 1 : 1;
-    out.push({
-      sourceFileId,
-      literal,
-      target,
-      kind: match[1] === "include_with_pragmas" ? "include_with_pragmas" : "include",
-      languageContext: "hlsl",
-      range: {
-        start: { line: lineNo, col: startCol },
-        end: { line: lineNo, col: startCol + literal.length },
-      },
-    });
-  }
-  return out;
 }
 
 function rebuildVirtualIncludeEdgesForFile(state: RuntimeState, fileId: string): void {
@@ -329,15 +204,14 @@ function rebuildVirtualIncludeEdgesForFile(state: RuntimeState, fileId: string):
     state.virtualIncludeEdgesBySource.delete(fileId);
     return;
   }
-  const edges = collectVirtualIncludeEdgesFromSource(state, fileId, file.source);
-  state.virtualIncludeEdgesBySource.set(fileId, edges);
+  state.virtualIncludeEdgesBySource.set(fileId, collectWorkspaceIncludeEdges(file, workspaceIncludeResolver(state)));
 }
 
 function rebuildAllVirtualIncludeEdges(state: RuntimeState): void {
   state.virtualIncludeEdgesBySource.clear();
+  const resolveInclude = workspaceIncludeResolver(state);
   for (const file of listVirtualWorkspaceFiles(state.virtualWorkspace)) {
-    const edges = collectVirtualIncludeEdgesFromSource(state, file.fileId, file.source);
-    state.virtualIncludeEdgesBySource.set(file.fileId, edges);
+    state.virtualIncludeEdgesBySource.set(file.fileId, collectWorkspaceIncludeEdges(file, resolveInclude));
   }
 }
 

@@ -11,6 +11,7 @@
     --srg-node: #252526;
     --srg-node-shader: #2b2336;
     --srg-node-compute: #1f312d;
+    --srg-node-workspace-stroke: #89d185;
     --srg-node-stroke: #4b4b4b;
     --srg-node-text: #f3f3f3;
     --srg-node-muted: #a4a8ae;
@@ -548,6 +549,11 @@
     background: var(--srg-node-compute);
   }
 
+  .shader-refgraph-legend-card.is-workspace {
+    border-style: dashed;
+    border-color: var(--srg-node-workspace-stroke);
+  }
+
   .shader-refgraph-legend-line {
     flex: 0 0 auto;
     width: 1.3rem;
@@ -930,6 +936,12 @@
   .shader-refgraph-node.is-compute rect {
     fill: var(--srg-node-compute);
     stroke: #4ec9b0;
+  }
+
+  /* Workspace files: dashed green outline over the type's fill (root/hover strokes still win). */
+  .shader-refgraph-node.is-workspace rect {
+    stroke: var(--srg-node-workspace-stroke);
+    stroke-dasharray: 6 3;
   }
 
   .shader-refgraph-node:hover rect,

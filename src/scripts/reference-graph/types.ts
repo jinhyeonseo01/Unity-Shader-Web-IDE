@@ -5,6 +5,8 @@ export type ReferenceGraphFileEntry = {
   fileKey: string;
   displayPath: string;
   language: ReferenceGraphFileLanguage;
+  // A file of the user's workspace (`virtual:Assets/...`), laid over the package graph.
+  workspace?: boolean;
 };
 
 // Keep include range payload explicit so layout/sector inference can reuse manifest only.

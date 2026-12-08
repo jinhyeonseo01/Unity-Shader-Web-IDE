@@ -28,6 +28,7 @@ El **Grafo** dibuja las relaciones `#include` alrededor de un archivo (la raíz)
 
 - Un nodo muestra su tipo (SHADER, HLSL…), el nombre del archivo y la ruta del paquete. Un clic en un nodo lo deja resaltado junto con sus líneas; un clic en un espacio vacío lo suelta.
 - El botón de flecha abre el archivo en la página Shaders. El botón de papelera quita el nodo del grafo por ahora (la raíz no se puede quitar).
+- Los archivos del espacio de trabajo (`Assets/…`) también aparecen en el grafo: nodos con borde verde discontinuo, cuyos includes se resuelven con las mismas reglas que el análisis del editor. Su botón de flecha abre el archivo en la página Workspaces.
 - `x2` o `x6` sobre una línea significa que el mismo include aparece varias veces.
 
 ## Controles del grafo

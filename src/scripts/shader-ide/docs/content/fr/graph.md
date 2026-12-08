@@ -28,6 +28,7 @@ Le **Graphe** dessine les relations `#include` autour d'un fichier (la racine) s
 
 - Un nœud affiche son type (SHADER, HLSL…), le nom du fichier et le chemin du paquet. Un clic sur un nœud le garde en surbrillance avec ses lignes ; un clic sur un espace vide le relâche.
 - Le bouton flèche ouvre le fichier dans la page Shaders. Le bouton corbeille retire le nœud du graphe pour l'instant (la racine ne peut pas être retirée).
+- Les fichiers de l'espace de travail (`Assets/…`) figurent aussi dans le graphe : nœuds à bordure verte en pointillés, dont les includes sont résolus selon les mêmes règles que l'analyse de l'éditeur. Leur bouton flèche ouvre le fichier dans la page Workspaces.
 - `x2` ou `x6` sur une ligne signifie que le même include apparaît plusieurs fois.
 
 ## Réglages du graphe

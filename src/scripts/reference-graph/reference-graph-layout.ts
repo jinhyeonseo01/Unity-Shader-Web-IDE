@@ -277,6 +277,7 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
               <li><span class="shader-refgraph-legend-card is-shader" aria-hidden="true"></span>.shader</li>
               <li><span class="shader-refgraph-legend-card is-hlsl" aria-hidden="true"></span>.hlsl</li>
               <li><span class="shader-refgraph-legend-card is-compute" aria-hidden="true"></span>.compute</li>
+              <li class="is-wide"><span class="shader-refgraph-legend-card is-workspace" aria-hidden="true"></span>${t("legend.workspace")}</li>
               <li><span class="shader-refgraph-legend-line" aria-hidden="true"></span>${t("legend.edge")}</li>
               <li class="is-wide"><span class="shader-refgraph-legend-line is-extra" aria-hidden="true"></span>${t("legend.extraEdge")}</li>
             </ul>

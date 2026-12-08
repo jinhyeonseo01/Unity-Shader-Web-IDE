@@ -15,6 +15,7 @@ import {
 import { querySymbolIndex } from "../index/symbol-index-query";
 import { hideDocsToc, renderDocsToc, resetDocsTocState } from "../docs/toc";
 import { dispatchShaderRefGraphSetRoot } from "../graph/events";
+import type { ReferenceGraphManifest } from "../../reference-graph/types";
 import { moveTabFileToEnd, reorderTabFiles } from "../state/tab-strip-state";
 import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
 import { listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
@@ -598,6 +599,29 @@ export function createWorkbenchPagesSurfaceController(
     });
   }
 
+  // The viewer's files and include graph (Index v5, see bootstrap loadManifest) with the
+  // workspace laid over them: its files, and their includes as the analysis worker resolves
+  // them (`state.virtualIncludeEdgesBySource`). The graph page is read once per page load.
+  function graphManifestWithWorkspace(): ReferenceGraphManifest {
+    const workspaceFiles = listVirtualWorkspaceFiles(state.virtualWorkspace);
+    return {
+      files: [
+        ...state.manifest.files,
+        ...workspaceFiles.map((file) => ({
+          fileId: file.fileId,
+          fileKey: file.fileId,
+          displayPath: file.path,
+          language: file.language,
+          workspace: true,
+        })),
+      ],
+      includeGraph: [
+        ...state.manifest.includeGraph,
+        ...workspaceFiles.flatMap((file) => state.virtualIncludeEdgesBySource.get(file.fileId) || []),
+      ],
+    };
+  }
+
   async function ensureGraphPageMounted(): Promise<void> {
     ensureGraphRootDataset();
     if (state.graphBootstrapped) return;
@@ -607,8 +631,7 @@ export function createWorkbenchPagesSurfaceController(
     }
     state.graphBootstrapPromise = import("../../reference-graph/reference-graph")
       .then(({ mountShaderReferenceGraphs }) => {
-        // Same files and include graph as the viewer (Index v5, see bootstrap loadManifest).
-        mountShaderReferenceGraphs([state.layout.graphRootEl], state.manifest);
+        mountShaderReferenceGraphs([state.layout.graphRootEl], graphManifestWithWorkspace());
         state.graphBootstrapped = true;
       })
       .finally(() => {
