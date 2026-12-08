@@ -1,6 +1,8 @@
 ---
 // List page of one package folder (plan §3.10 3): its subfolders and source
 // files as a file-browser table, with the folder trail as breadcrumb.
+import { getLocaleInfo } from "../lib/locale-codes.mjs";
+import { SOURCE_CONTENT_LOCALE } from "../lib/seo-route-policy.mjs";
 import SourceIndexLayout from "../layouts/SourceIndexLayout.astro";
 import SourceIcon from "./SourceIcon.astro";
 import { toAbsoluteSeoUrl } from "../lib/seo";
@@ -42,7 +44,7 @@ const structuredData = [
     name: title,
     url: canonicalUrl,
     description,
-    inLanguage: "ko",
+    inLanguage: getLocaleInfo(SOURCE_CONTENT_LOCALE).htmlLang,
     mainEntity: {
       "@type": "ItemList",
       "@id": `${canonicalUrl}#folder-list`,

@@ -13,7 +13,9 @@ export type GraphTextTable = Partial<Record<GraphTextKey, string>>;
 
 /** Build-time text; one group per page part. English (en/site.ts) is complete. */
 export type SiteText = {
-  /** <meta name="description"> per workbench page (titles stay English, see ide-seo.ts). */
+  /** <title> per workbench page; the product name stays English. */
+  seoTitles: Record<IdeWorkbenchPage, string>;
+  /** <meta name="description"> per workbench page. */
   seoDescriptions: Record<IdeWorkbenchPage, string>;
   /** Summary shown inside <noscript>. */
   noscript: {

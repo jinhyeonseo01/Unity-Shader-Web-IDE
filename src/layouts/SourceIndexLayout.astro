@@ -12,6 +12,8 @@ import {
 } from "../lib/site-config";
 import { toAbsoluteSeoUrl } from "../lib/seo";
 import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
+import { getLocaleInfo } from "../lib/locale-codes.mjs";
+import { SOURCE_CONTENT_LOCALE } from "../lib/seo-route-policy.mjs";
 
 type Crumb = { name: string; href?: string };
 
@@ -51,10 +53,11 @@ const structuredDataJson = JSON.stringify([...structuredData, breadcrumbList])
   .replace(/\u2028/g, "\\u2028")
   .replace(/\u2029/g, "\\u2029");
 const mainAttributes = { [dataAttribute]: "" };
+const contentLocale = getLocaleInfo(SOURCE_CONTENT_LOCALE);
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang={contentLocale.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <title>{title}</title>
@@ -69,7 +72,7 @@ const mainAttributes = { [dataAttribute]: "" };
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale" content={contentLocale.ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />

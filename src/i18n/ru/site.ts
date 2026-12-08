@@ -2,6 +2,13 @@ import type { SiteTextTable } from "../types";
 import { SITE_NAME } from "../../lib/site-config";
 
 export const SITE_TEXT: SiteTextTable = {
+  seoTitles: {
+    code: `${SITE_NAME} — исходный код шейдеров Unity 6 URP с IntelliSense`,
+    edit: `Редактор рабочих областей шейдеров | ${SITE_NAME}`,
+    index: `Индекс символов HLSL | ${SITE_NAME}`,
+    graph: `Граф включений | ${SITE_NAME}`,
+    docs: `Справка и руководства | ${SITE_NAME}`,
+  },
   seoDescriptions: {
     code: "Исходный код шейдеров Unity 6 URP/Core в браузере с IntelliSense: переход к определению, ссылки, подсказки и варианты ключевых слов — так, как их компилирует Unity.",
     edit: "Редактируйте свои файлы .shader и .hlsl на основе Unity 6 URP/Core прямо в браузере: тот же IntelliSense, папки, импорт и экспорт ZIP и ссылки для обмена.",
