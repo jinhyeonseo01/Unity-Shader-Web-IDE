@@ -471,7 +471,7 @@ function checkSitemapLanguageAlternates(pathname, sitemapEntry, policy, currentU
 }
 
 function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl, errors) {
-  const locale = policy.locale || DEFAULT_SEO_LOCALE;
+  const locale = policy.contentLocale || policy.locale || DEFAULT_SEO_LOCALE;
   const expectedHtmlLang = EXPECTED_HTML_LANG_BY_LOCALE[locale];
   const expectedOgLocale = EXPECTED_OG_LOCALE_BY_LOCALE[locale];
   const htmlLang = readHtmlLang(htmlSource);

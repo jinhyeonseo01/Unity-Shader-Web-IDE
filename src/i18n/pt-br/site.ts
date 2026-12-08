@@ -2,6 +2,13 @@ import type { SiteTextTable } from "../types";
 import { SITE_NAME } from "../../lib/site-config";
 
 export const SITE_TEXT: SiteTextTable = {
+  seoTitles: {
+    code: `${SITE_NAME} — código-fonte de shaders do Unity 6 URP com IntelliSense`,
+    edit: `Editor de espaços de trabalho de shaders | ${SITE_NAME}`,
+    index: `Índice de símbolos HLSL | ${SITE_NAME}`,
+    graph: `Grafo de inclusões | ${SITE_NAME}`,
+    docs: `Ajuda e guias | ${SITE_NAME}`,
+  },
   seoDescriptions: {
     code: "Leia no navegador o código-fonte dos shaders URP/Core da Unity 6 com IntelliSense: ir para definição, referências, informações ao passar o mouse e variantes de palavras-chave, resolvidas como a Unity as compila.",
     edit: "Edite seus próprios arquivos .shader e .hlsl sobre URP/Core da Unity 6 no navegador, com o mesmo IntelliSense, pastas, importação e exportação ZIP e links de compartilhamento.",

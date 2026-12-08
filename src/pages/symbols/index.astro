@@ -1,6 +1,8 @@
 ---
 // A–Z hub of the symbol entry pages (plan §3.10 3): every `/symbol/<name>/`
 // page as a plain link, grouped by first letter.
+import { getLocaleInfo } from "../../lib/locale-codes.mjs";
+import { SOURCE_CONTENT_LOCALE } from "../../lib/seo-route-policy.mjs";
 import SourceIndexLayout from "../../layouts/SourceIndexLayout.astro";
 import { toAbsoluteSeoUrl } from "../../lib/seo";
 import { SITE_NAME } from "../../lib/site-config";
@@ -38,7 +40,7 @@ const structuredData = [
     name: title,
     url: canonicalUrl,
     description,
-    inLanguage: "ko",
+    inLanguage: getLocaleInfo(SOURCE_CONTENT_LOCALE).htmlLang,
     isPartOf: {
       "@type": "WebApplication",
       "@id": `${homeUrl}#webapp`,

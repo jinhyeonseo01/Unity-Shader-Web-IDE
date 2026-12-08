@@ -793,6 +793,17 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
 
 **방식 A로 바꾸는 방법**(Cloudflare가 색인까지 만든다): `tools/ensure-index.mjs`의 `CF_PAGES` 분기를 없애면 새 체크아웃에서 생성기가 돈다. 이어서 `release/`, `release:index`, `tools/_lib/index-release.mjs`를 지운다. 그 전에 작업 프로세스 수를 메모리에 맞게 제한한다(`TASK_THREADS`).
 
+### 배포 후 SEO 점검 (2026-12-09)
+
+운영 사이트의 sitemap URL 4,149개를 모두 받아 확인했다. 전부 200이고 canonical·title·description·og·JSON-LD·`<h1>` 하나가 있다. Lighthouse(데스크톱, `LitForwardPass.hlsl`) SEO 100, 권장사항 100, 성능 76, 접근성 82.
+
+| 항목 | 결정·상태 |
+|---|---|
+| 셰이더 소스 페이지(파일·폴더·심볼과 두 목록)의 언어 표시 | 본문은 영어인데 `ko`였다. `SOURCE_CONTENT_LOCALE`(`en`)로 `lang`·`og:locale`·`inLanguage`·안내 문구를 바꿨다. IDE 화면 언어는 기본 로케일 그대로 — 이 커밋 |
+| 번역 페이지 제목 | 5종 × 10개 언어가 같은 영어 제목이었다. `site.ts` `seoTitles`로 로케일마다 번역했다(제품명은 영어) — 이 커밋 |
+| `*.pages.dev` 기본 주소 | 열어 둔다(사용자 결정). canonical이 운영 도메인을 가리킨다 |
+| 검색엔진 등록 | 사람 작업. Google Search Console·Bing·네이버에 `sitemap-index.xml` 제출 |
+
 ### 인수인계 (2026-12-09 갱신)
 - 현재 상태
   - Phase 0~7, 우선 작업 NC·PA, 점검 A~C, R1~R11, 워크스페이스 W1~W7, 남은 작업 1~8과 10, 배포 방식 B가 끝났다(위 "끝낸 단계"). 남은 개발 작업은 위 "남은 작업"이다

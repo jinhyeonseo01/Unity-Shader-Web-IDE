@@ -5,6 +5,13 @@ import type { SiteText } from "../types";
 import { SITE_NAME } from "../../lib/site-config";
 
 export const SITE_TEXT: SiteText = {
+  seoTitles: {
+    code: `${SITE_NAME} — Unity 6 URP Shader Source & IntelliSense`,
+    edit: `Shader Workspace Editor | ${SITE_NAME}`,
+    index: `HLSL Symbol Index | ${SITE_NAME}`,
+    graph: `Include Graph | ${SITE_NAME}`,
+    docs: `Help & Guides | ${SITE_NAME}`,
+  },
   seoDescriptions: {
     code: "Read Unity 6 URP/Core shader source in the browser with IntelliSense: go to definition, references, hover info and keyword variants, resolved the way Unity compiles them.",
     edit: "Edit your own .shader and .hlsl files against Unity 6 URP/Core in the browser, with the same IntelliSense, folders, ZIP import and export, and share links.",

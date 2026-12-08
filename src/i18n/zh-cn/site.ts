@@ -2,6 +2,13 @@ import type { SiteTextTable } from "../types";
 import { SITE_NAME } from "../../lib/site-config";
 
 export const SITE_TEXT: SiteTextTable = {
+  seoTitles: {
+    code: `${SITE_NAME} — Unity 6 URP 着色器源码与 IntelliSense`,
+    edit: `着色器工作区编辑器 | ${SITE_NAME}`,
+    index: `HLSL 符号索引 | ${SITE_NAME}`,
+    graph: `Include 图谱 | ${SITE_NAME}`,
+    docs: `帮助与指南 | ${SITE_NAME}`,
+  },
   seoDescriptions: {
     code: "在浏览器中借助 IntelliSense 阅读 Unity 6 URP/Core 着色器源码：跳转到定义、查找引用、悬停信息，并按 Unity 的编译方式解析关键字变体。",
     edit: "在浏览器中基于 Unity 6 URP/Core 编辑你自己的 .shader 与 .hlsl 文件，提供同样的 IntelliSense、文件夹、ZIP 导入导出与分享链接。",

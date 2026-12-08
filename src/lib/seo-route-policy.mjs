@@ -19,6 +19,9 @@ export { IDE_PAGE_ROUTES } from "./ide-route-config.mjs";
 export const DEFAULT_SEO_LOCALE = IDE_DEFAULT_LOCALE;
 export const SUPPORTED_SEO_LOCALES = [...IDE_LOCALE_ORDER];
 export const INDEXABLE_HOME_LOCALES = new Set(SUPPORTED_SEO_LOCALES);
+// Language of the shader source pages (files, folders, symbols and their
+// indexes): one route each, English facts about the source.
+export const SOURCE_CONTENT_LOCALE = "en";
 
 const REMOVED_LEGACY_ROUTE_PATHS = new Set([
   "/viewer/",
@@ -157,6 +160,7 @@ export function getSeoRoutePolicy(pathname) {
       indexable: true,
       sitemapEligible: true,
       singleLocale: true,
+      contentLocale: SOURCE_CONTENT_LOCALE,
       reason: "shader-file-index-route",
     };
   }
@@ -172,6 +176,7 @@ export function getSeoRoutePolicy(pathname) {
       indexable: true,
       sitemapEligible: true,
       singleLocale: true,
+      contentLocale: SOURCE_CONTENT_LOCALE,
       reason: "shader-file-ide-entry-route",
     };
   }
@@ -187,6 +192,7 @@ export function getSeoRoutePolicy(pathname) {
       indexable: true,
       sitemapEligible: true,
       singleLocale: true,
+      contentLocale: SOURCE_CONTENT_LOCALE,
       reason: "shader-folder-index-route",
     };
   }
@@ -202,6 +208,7 @@ export function getSeoRoutePolicy(pathname) {
       indexable: true,
       sitemapEligible: true,
       singleLocale: true,
+      contentLocale: SOURCE_CONTENT_LOCALE,
       reason: "shader-symbol-index-route",
     };
   }
@@ -217,6 +224,7 @@ export function getSeoRoutePolicy(pathname) {
       indexable: true,
       sitemapEligible: true,
       singleLocale: true,
+      contentLocale: SOURCE_CONTENT_LOCALE,
       reason: "shader-symbol-ide-entry-route",
     };
   }
