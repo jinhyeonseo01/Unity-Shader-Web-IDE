@@ -4,9 +4,8 @@ async function main() {
   const repoRoot = resolveRepoRootFromTool(import.meta.url);
   await compileAndRunTsFixture({
     repoRoot,
-    fixtureRelPath: "tools/check-fixtures/check-model-lifecycle.fixture.ts",
+    fixtureRelPath: "tools/checks/fixtures/check-model-lifecycle.fixture.ts",
     tempPrefix: ".tmp-check-model-lifecycle-",
-    runtimeHelperRelPaths: ["src/scripts/shader-viewer-v2/shared/callable-ranking-core.js"],
   });
 }
 

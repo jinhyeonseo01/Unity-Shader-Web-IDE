@@ -16,7 +16,10 @@ function formatTypescriptDiagnostics(repoRoot, diagnostics) {
 
 function copyRuntimeHelpers(repoRoot, outDir, runtimeHelperRelPaths) {
   const helperRelPaths = [
+    "src/lib/locale-codes.mjs",
     "src/lib/ide-route-config.mjs",
+    "src/lib/ide-file-routes.mjs",
+    "src/lib/package-order.mjs",
     ...runtimeHelperRelPaths,
   ];
   for (const helperRelPath of helperRelPaths) {
@@ -85,6 +88,8 @@ export async function compileAndRunTsFixture(params) {
     }
 
     copyRuntimeHelpers(repoRoot, outDir, runtimeHelperRelPaths);
+    // The emitted `.js` files are CommonJS; the repo's package.json says "type": "module".
+    fsSync.writeFileSync(path.join(outDir, "package.json"), `${JSON.stringify({ type: "commonjs" })}\n`, "utf8");
     await import(pathToFileURL(emittedFixturePath).href);
   } finally {
     await fs.rm(tempRoot, { recursive: true, force: true });

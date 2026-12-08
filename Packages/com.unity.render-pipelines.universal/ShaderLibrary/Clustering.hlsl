@@ -102,7 +102,7 @@ ClusterIterator ClusterInit(float2 normalizedScreenSpaceUV, float3 positionWS, i
 #if !URP_FP_DISABLE_ZBINNING
             Select4(asuint(urp_ZBins[zBinWordIndex / 4]), zBinWordIndex % 4) &
 #endif
-            (0xFFFFFFFFu << (header & 0x1F)) & (0xFFFFFFFFu >> (31 - (header >> 16)));
+            (0xFFFFFFFFu << (header & 0x1F)) & ~(0xFFFFFFFEu << (header >> 16));
     }
 #endif
 
@@ -128,19 +128,19 @@ bool ClusterNext(inout ClusterIterator it, out uint entityIndex)
             Select4(asuint(urp_ZBins[zBinWordIndex / 4]), zBinWordIndex % 4) &
 #endif
             // Mask out the beginning and end of the word.
-            (0xFFFFFFFFu << (it.entityIndexNextMax & 0x1F)) & (0xFFFFFFFFu >> (31 - min(31, maxIndex - wordIndex * 32)));
+            (0xFFFFFFFFu << (it.entityIndexNextMax & 0x1F)) & ~(0xFFFFFFFEu << min(31, maxIndex - wordIndex * 32));
         // The light index can start at a non-multiple of 32, but the following iterations should always be multiples of 32.
         // So we add 32 and mask out the lower bits.
         it.entityIndexNextMax = (it.entityIndexNextMax + 32) & ~31;
     }
 #endif
     bool hasNext = it.tileMask != 0;
-    uint bitIndex = FIRST_BIT_LOW(it.tileMask);
+    uint bitIndex = firstbitlow(it.tileMask);
     it.tileMask ^= (1u << bitIndex);
 #if MAX_LIGHTS_PER_TILE > 32 || CLUSTER_HAS_REFLECTION_PROBES
     // Subtract 32 because it stores the index of the _next_ word to fetch, but we want the current.
     // The upper 16 bits and bits representing values < 32 are masked out. The latter is due to the fact that it will be
-    // included in what FIRST_BIT_LOW returns.
+    // included in what firstbitlow returns.
     entityIndex = (((it.entityIndexNextMax - 32) & (0xFFFFu & ~31))) + bitIndex;
 #else
     entityIndex = bitIndex;

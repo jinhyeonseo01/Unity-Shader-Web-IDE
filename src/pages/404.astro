@@ -1,14 +1,15 @@
 ---
 import "../styles/site.css";
 import { toAbsoluteSeoUrl } from "../lib/seo";
+import { SITE_NAME } from "../lib/site-config";
 
-const title = "Page not found | Unity Shader Web IDE";
-const description = "The requested Unity Shader Web IDE page was not found.";
+const title = `Page not found | ${SITE_NAME}`;
+const description = `The requested ${SITE_NAME} page was not found.`;
 const homeUrl = toAbsoluteSeoUrl("/", Astro.site, Astro.url, "route");
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>{title}</title>
@@ -23,7 +24,7 @@ const homeUrl = toAbsoluteSeoUrl("/", Astro.site, Astro.url, "route");
       <p class="not-found-kicker">404</p>
       <h1>Page not found</h1>
       <p>{description}</p>
-      <a href="/">Open Unity Shader Web IDE</a>
+      <a href="/">Open {SITE_NAME}</a>
     </main>
 
     <style>

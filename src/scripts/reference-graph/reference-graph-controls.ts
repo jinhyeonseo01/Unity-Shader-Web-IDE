@@ -89,7 +89,6 @@ export function syncSearchUiState(state: GraphRuntimeState): void {
 export function clampSettingsPanelToViewport(state: GraphRuntimeState): void {
   const panelEl = state.layout.settingsPanelEl;
   panelEl.style.removeProperty("--rg-settings-panel-shift-x");
-  panelEl.style.removeProperty("--rg-settings-panel-shift-y");
   panelEl.style.removeProperty("--rg-settings-panel-max-height");
   if (!state.settingsPanelOpen) return;
 
@@ -105,29 +104,20 @@ export function clampSettingsPanelToViewport(state: GraphRuntimeState): void {
   const allowedTop = Math.max(viewportTop, rootRect.top + containerPad);
   const allowedRight = Math.min(viewportRight, rootRect.right - containerPad);
   const allowedBottom = Math.min(viewportBottom, rootRect.bottom - containerPad);
-  const maxHeight = Math.max(160, Math.floor(allowedBottom - allowedTop));
+  // The panel stays below its toggle and scrolls inside when it is taller than the room left.
+  const top = Math.max(allowedTop, panelEl.getBoundingClientRect().top);
+  const maxHeight = Math.max(160, Math.floor(allowedBottom - top));
   panelEl.style.setProperty("--rg-settings-panel-max-height", `${maxHeight}px`);
 
   const panelRect = panelEl.getBoundingClientRect();
   let shiftX = 0;
-  let shiftY = 0;
-
   if (panelRect.right > allowedRight) {
     shiftX -= panelRect.right - allowedRight;
   }
   if (panelRect.left + shiftX < allowedLeft) {
     shiftX += allowedLeft - (panelRect.left + shiftX);
   }
-
-  if (panelRect.bottom > allowedBottom) {
-    shiftY -= panelRect.bottom - allowedBottom;
-  }
-  if (panelRect.top + shiftY < allowedTop) {
-    shiftY += allowedTop - (panelRect.top + shiftY);
-  }
-
   panelEl.style.setProperty("--rg-settings-panel-shift-x", `${Math.round(shiftX)}px`);
-  panelEl.style.setProperty("--rg-settings-panel-shift-y", `${Math.round(shiftY)}px`);
 }
 
 export function syncSettingsUiState(state: GraphRuntimeState): void {
@@ -135,12 +125,8 @@ export function syncSettingsUiState(state: GraphRuntimeState): void {
   state.layout.cornerControlsEl.dataset.settingsState = isOpen ? "open" : "closed";
   state.layout.settingsToggleButton.classList.toggle("is-active", isOpen);
   state.layout.settingsToggleButton.setAttribute("aria-expanded", String(isOpen));
-  state.layout.settingsToggleLabelEl.textContent = isOpen
-    ? graphText(state, "controls.settings.on")
-    : graphText(state, "controls.settings.off");
   if (!isOpen) {
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-x");
-    state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-y");
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-max-height");
     return;
   }
@@ -246,24 +232,18 @@ export function syncStatusText(state: GraphRuntimeState): void {
     return;
   }
 
+  // In words: the root, which way, how many files how deep.
   const directionLabel = state.direction === "downstream"
-    ? graphText(state, "status.direction.downstream")
-    : graphText(state, "status.direction.upstream");
-  const traversalLabel = state.traversalMode.toUpperCase();
-  const representativeLabel = state.representativeMode === "legacy" ? "legacy" : "v2";
+    ? graphText(state, "controls.direction.downstream")
+    : graphText(state, "controls.direction.upstream");
   const truncatedSuffix = traversal.truncated
     ? graphText(state, "status.truncatedSuffix", { maxNodes: MAX_GRAPH_NODES })
     : "";
-  const heat = state.simulation ? Math.round(state.simulation.alpha * 100) : 0;
   state.layout.statusEl.textContent = graphText(state, "status.summary", {
+    root: state.model.filesById.get(state.selectedRootId)?.basename ?? state.selectedRootId,
     direction: directionLabel,
-    traversal: traversalLabel,
-    representative: representativeLabel,
     depth: state.maxDepth,
     nodes: traversal.nodes.length,
-    maxNodes: MAX_GRAPH_NODES,
-    edges: traversal.edges.length,
-    heat,
     truncatedSuffix,
   });
 }
@@ -277,9 +257,6 @@ export function syncTabState(state: GraphRuntimeState): void {
   const showCycleReferences = state.showCycleReferences;
   state.layout.cycleReferenceToggleButton.classList.toggle("is-active", showCycleReferences);
   state.layout.cycleReferenceToggleButton.setAttribute("aria-pressed", String(showCycleReferences));
-  state.layout.cycleReferenceToggleButton.textContent = showCycleReferences
-    ? graphText(state, "controls.reference.on")
-    : graphText(state, "controls.reference.off");
   for (const button of state.layout.typeButtons) {
     const active = button.dataset.rgFileType === state.fileTypeFilter;
     button.classList.toggle("is-active", active);
@@ -377,7 +354,6 @@ export function removeTransientNode(state: GraphRuntimeState, fileId: string): v
   state.transientRemovedNodeIds.add(fileId);
   state.nodeOffsets.delete(fileId);
   state.previousPrimaryByChild.clear();
-  state.lastDraggedNode = null;
 
   if (state.hoveredFileId === fileId) {
     callbacks.setHoveredNode(state, null);
@@ -450,7 +426,7 @@ export function selectRootFile(
   state.selectedRootId = fileId;
   syncReferenceGraphPersistedDatasetState(state);
   state.previousPrimaryByChild.clear();
-  state.lastDraggedNode = null;
+  state.lastNodePress = null;
   if (options.interactionBoost) {
     state.lastInteractionAt = performance.now();
     state.simulationLastEnergy = SIMULATION_LOW_MOTION_ENERGY * 2;

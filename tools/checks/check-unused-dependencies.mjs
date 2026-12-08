@@ -1,0 +1,73 @@
+// Every package in package.json is used: imported somewhere in the code, or
+// listed below with how it is used without an import. R10 found 13 packages
+// left behind unnoticed; this keeps that from happening again.
+import fs from "node:fs/promises";
+import path from "node:path";
+import { resolveRepoRootFromTool } from "../_lib/tool-paths.mjs";
+
+const repoRoot = resolveRepoRootFromTool(import.meta.url);
+
+// Used through a command, a config string or type definitions, not an import.
+const USED_WITHOUT_IMPORT = {
+  "@astrojs/check": "`astro check` (pnpm check)",
+  typescript: "`tsc` and `astro check`",
+  "@types/node": "Node type definitions",
+  "@types/sanitize-html": "types for sanitize-html",
+};
+
+const SCAN = ["src", "tools", "tests", "astro.config.mjs"];
+const EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".js", ".mjs", ".cjs", ".astro", ".css"]);
+const SKIP_DIRS = new Set(["node_modules", "dist", ".astro", "unity-project"]);
+
+async function collectFiles(target, out) {
+  const full = path.join(repoRoot, target);
+  const stat = await fs.stat(full).catch(() => null);
+  if (!stat) return;
+  if (stat.isFile()) {
+    if (EXTENSIONS.has(path.extname(full))) out.push(full);
+    return;
+  }
+  for (const entry of await fs.readdir(full, { withFileTypes: true })) {
+    if (entry.isDirectory() && SKIP_DIRS.has(entry.name)) continue;
+    await collectFiles(path.join(target, entry.name), out);
+  }
+}
+
+// `from "x"`, `import "x"`, `import("x")`, `require("x")`, CSS `@import "x"`.
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|@import\s+)["']([^"'./][^"']*)["']/g;
+
+function packageName(specifier) {
+  if (specifier.startsWith("node:")) return null;
+  const parts = specifier.split("/");
+  return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+}
+
+const pkg = JSON.parse(await fs.readFile(path.join(repoRoot, "package.json"), "utf8"));
+const declared = [...Object.keys(pkg.dependencies || {}), ...Object.keys(pkg.devDependencies || {})];
+
+const files = [];
+for (const target of SCAN) await collectFiles(target, files);
+const imported = new Set();
+for (const file of files) {
+  const source = await fs.readFile(file, "utf8");
+  for (const match of source.matchAll(SPECIFIER)) {
+    const name = packageName(match[1]);
+    if (name) imported.add(name);
+  }
+}
+
+const problems = [];
+for (const name of declared) {
+  if (!imported.has(name) && !(name in USED_WITHOUT_IMPORT)) {
+    problems.push(`${name}: declared in package.json but never imported (remove it, or add it to USED_WITHOUT_IMPORT with how it is used)`);
+  }
+}
+for (const name of Object.keys(USED_WITHOUT_IMPORT)) {
+  if (!declared.includes(name)) problems.push(`${name}: listed in USED_WITHOUT_IMPORT but not in package.json`);
+}
+
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`[check-unused-dependencies] ${problem}`);
+  process.exit(1);
+}
+console.log(`[check-unused-dependencies] ok packages=${declared.length} files=${files.length}`);

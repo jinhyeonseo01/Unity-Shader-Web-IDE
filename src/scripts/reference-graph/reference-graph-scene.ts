@@ -1,5 +1,5 @@
 import { NODE_HEIGHT, NODE_WIDTH, truncateMiddle, withLocalePrefix, type GraphFileMeta } from "./reference-graph-core";
-import { ArrowUpRight, CircleDot, Trash2 } from "lucide";
+import { ArrowUpRight, CircleDot, Trash } from "lucide";
 import { createLucideIcon, createSvgElement } from "./reference-graph-layout";
 import {
   formatReferenceGraphText,
@@ -13,8 +13,6 @@ import {
   NODE_ACTION_RIGHT_SLOT_X,
   NODE_ACTION_SLOT_STEP,
   NODE_ACTION_SLOT_Y,
-  NODE_DRAG_CLICK_SUPPRESS_MS,
-  TOUCH_CONTEXT_CLICK_SUPPRESS_MS,
 } from "./reference-graph-runtime-types";
 
 function graphText(
@@ -23,6 +21,13 @@ function graphText(
   params?: RefGraphTextParams,
 ): string {
   return formatReferenceGraphText(state.locale, key, params);
+}
+
+// The zoomed-out label: the name without its extension (the card color tells the
+// type), at most 16 characters with one `…` in the middle, to fit the card at 24px.
+function farName(basename: string): string {
+  const name = basename.replace(/\.[^.]+$/, "") || basename;
+  return name.length <= 16 ? name : `${name.slice(0, 8)}…${name.slice(-7)}`;
 }
 
 function requireRenderCallbacks(state: GraphRuntimeState): GraphRenderCallbacks {
@@ -135,9 +140,10 @@ function createRootActionButton(state: GraphRuntimeState, fileId: string): SVGGE
   return rootButtonEl;
 }
 
+// Package files open in Shaders, workspace files in Workspaces.
 function buildGraphNodeLinkHref(file: GraphFileMeta): string {
-  const url = `/ide/?file=${encodeURIComponent(file.fileId)}`;
-  return withLocalePrefix(url);
+  const page = file.workspace ? "/ide/workspaces/" : "/ide/";
+  return withLocalePrefix(`${page}?file=${encodeURIComponent(file.fileId)}`);
 }
 
 function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: GraphFileMeta): void {
@@ -146,7 +152,10 @@ function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: Gr
   linkEl.setAttribute("href", href);
   linkEl.setAttribute("class", "shader-refgraph-node-link");
   linkEl.setAttribute("transform", `translate(${resolveNodeActionSlotX(0)} ${NODE_ACTION_SLOT_Y})`);
-  linkEl.setAttribute("aria-label", graphText(state, "node.openViewer", { fileId: file.fileId }));
+  linkEl.setAttribute(
+    "aria-label",
+    graphText(state, file.workspace ? "node.openWorkspace" : "node.openViewer", { fileId: file.fileId }),
+  );
 
   const hitEl = createSvgElement("rect");
   hitEl.setAttribute("x", "0");
@@ -168,8 +177,13 @@ function appendRouteLink(state: GraphRuntimeState, nodeEl: SVGGElement, file: Gr
 
 function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGElement {
   const callbacks = requireRenderCallbacks(state);
+  // The root stays: its trash button says so and does nothing.
+  const isCurrentRoot = fileId === state.selectedRootId;
   const removeButtonEl = createSvgElement("g");
-  removeButtonEl.setAttribute("class", "shader-refgraph-node-remove-button");
+  removeButtonEl.setAttribute(
+    "class",
+    isCurrentRoot ? "shader-refgraph-node-remove-button is-current-root" : "shader-refgraph-node-remove-button",
+  );
   removeButtonEl.setAttribute(
     "transform",
     `translate(${resolveNodeActionSlotX(2)} ${NODE_ACTION_SLOT_Y})`,
@@ -177,7 +191,15 @@ function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGE
   removeButtonEl.setAttribute("role", "button");
   removeButtonEl.setAttribute("tabindex", "0");
   removeButtonEl.setAttribute("focusable", "true");
-  removeButtonEl.setAttribute("aria-label", graphText(state, "node.remove.action", { fileId }));
+  removeButtonEl.setAttribute(
+    "aria-label",
+    isCurrentRoot
+      ? graphText(state, "node.remove.current", { fileId })
+      : graphText(state, "node.remove.action", { fileId }),
+  );
+  if (isCurrentRoot) {
+    removeButtonEl.setAttribute("aria-disabled", "true");
+  }
 
   const hitEl = createSvgElement("rect");
   hitEl.setAttribute("x", "0");
@@ -189,7 +211,7 @@ function createNodeRemoveButton(state: GraphRuntimeState, fileId: string): SVGGE
   hitEl.setAttribute("class", "shader-refgraph-node-remove-button-hit");
   removeButtonEl.appendChild(hitEl);
 
-  removeButtonEl.appendChild(createNodeActionIcon(Trash2, "shader-refgraph-node-remove-button-icon"));
+  removeButtonEl.appendChild(createNodeActionIcon(Trash, "shader-refgraph-node-remove-button-icon"));
 
   const removeNode = () => {
     callbacks.removeTransientNode(state, fileId);
@@ -262,6 +284,9 @@ export function renderTraversalScene(state: GraphRuntimeState): void {
 
     const nodeEl = createSvgElement("g");
     const classNames = ["shader-refgraph-node", `is-${meta.type}`];
+    if (meta.workspace) {
+      classNames.push("is-workspace");
+    }
     if (meta.fileId === state.selectedRootId) {
       classNames.push("is-root");
     }
@@ -271,10 +296,15 @@ export function renderTraversalScene(state: GraphRuntimeState): void {
     nodeEl.setAttribute("tabindex", "0");
     nodeEl.setAttribute("role", "button");
     nodeEl.style.setProperty("--rg-score", relevanceScore.toFixed(3));
-    nodeEl.setAttribute("aria-label", `${meta.fileId} (focus node, relevance ${Math.round(relevanceScore * 100)})`);
+    nodeEl.setAttribute(
+      "aria-label",
+      graphText(state, "node.aria", { fileId: meta.fileId, score: String(Math.round(relevanceScore * 100)) }),
+    );
 
     const titleEl = createSvgElement("title");
-    titleEl.textContent = meta.fileId;
+    titleEl.textContent = meta.fileId === state.selectedRootId
+      ? meta.fileId
+      : `${meta.fileId}\n${graphText(state, "node.doubleClickHint")}`;
     nodeEl.appendChild(titleEl);
 
     const cardEl = createSvgElement("rect");
@@ -315,6 +345,16 @@ export function renderTraversalScene(state: GraphRuntimeState): void {
     scoreEl.textContent = String(Math.round(relevanceScore * 100));
     nodeEl.appendChild(scoreEl);
 
+    // Zoomed out (`is-zoomed-out`), the card shows only this: the file name, large.
+    const farNameEl = createSvgElement("text");
+    farNameEl.setAttribute("x", String(NODE_WIDTH / 2));
+    farNameEl.setAttribute("y", String(NODE_HEIGHT / 2));
+    farNameEl.setAttribute("text-anchor", "middle");
+    farNameEl.setAttribute("dominant-baseline", "central");
+    farNameEl.setAttribute("class", "shader-refgraph-node-far-name");
+    farNameEl.textContent = farName(meta.basename);
+    nodeEl.appendChild(farNameEl);
+
     nodeEl.appendChild(createRootActionButton(state, meta.fileId));
     appendRouteLink(state, nodeEl, meta);
     nodeEl.appendChild(createNodeRemoveButton(state, meta.fileId));
@@ -340,31 +380,8 @@ export function renderTraversalScene(state: GraphRuntimeState): void {
       callbacks.setHoveredNode(state, null);
     });
 
-    nodeEl.addEventListener("click", (event: MouseEvent) => {
-      const target = event.target as Element | null;
-      if (isNodeActionTarget(target)) {
-        return;
-      }
-
-      if (performance.now() - state.lastTouchSecondaryActionAt < TOUCH_CONTEXT_CLICK_SUPPRESS_MS) {
-        event.preventDefault();
-        return;
-      }
-
-      const lastDraggedNode = state.lastDraggedNode;
-      if (
-        lastDraggedNode &&
-        lastDraggedNode.fileId === meta.fileId &&
-        performance.now() - lastDraggedNode.timestamp < NODE_DRAG_CLICK_SUPPRESS_MS
-      ) {
-        return;
-      }
-
-      callbacks.freezeSimulationMotion(state);
-      pinHoverToNode(state, meta.fileId);
-      callbacks.markInteracting(state);
-    });
-
+    // A press on the node is handled where it ends (`stopNodeDrag`): the canvas holds the
+    // pointer capture, so the browser fires no click on the node.
     nodeEl.addEventListener("keydown", (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();

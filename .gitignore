@@ -1,48 +1,30 @@
+# Dependencies
 node_modules/
-.pnpm-store/
+/.pnpm-store/
 
-# VitePress build/cache artifacts
-book/.vitepress/cache/
-book/.vitepress/dist/
-.cache/
-.astro/
-dist/
-dist-viewer-check/
+# Build output and caches
+/dist/
+/.astro/
+/.cache/
 
-# Unity local-generated artifacts
-[Ll]ibrary/
-[Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
-[Ll]ogs/
-UserSettings/
-MemoryCaptures/
-Recordings/
+# Index v5 output (rebuilt by `pnpm build`/`pnpm dev` when its inputs change;
+# the deploy copy is release/index-v5, which is committed)
+/public/generated/v5/
 
-# IDE/OS local artifacts
+# Temp folders of the fixture checks (tools/_lib/run-ts-fixture-check.mjs)
+/.tmp-*/
+
+# Logs (Unity batch runs write -logFile) and editor temp files
+*.log
+*.tmp
+
+# Local tools: Claude desktop app (preview config, session worktrees), editors, OS
+/.claude/
 .vscode/
 .idea/
 .vs/
 .DS_Store
 Thumbs.db
 
-# Local temp artifacts
-_tmp_*
-/.tmp-*/
-zzz_*/
-tmp-delete-test.txt
-/.pnpm-home/
-/.npm-cache/
-/.tmp/
-*.tmp
-*.log
-*.out
-*.err
-
-# Browser automation artifacts
-.playwright-cli/
-output/playwright/
-output/chrome-profile/
-
-PackageLoader/
+# The Unity oracle project ignores its own generated folders
+# (tools/oracle/unity-project/.gitignore).

@@ -1,27 +1,22 @@
-const manualSteps = [
-  "pnpm gen:all",
-  "pnpm build",
+// `pnpm astro` prints the project's build commands instead of running the Astro CLI.
+const sections = [
+  ["Build", [
+    "pnpm build            # builds the index only when Packages/ or the analyzer changed, then the site",
+  ]],
+  ["Verify", [
+    "pnpm verify           # index, core tests, determinism, file views, runtime, build, site checks",
+  ]],
+  ["Deploy (Cloudflare Pages builds the site from what is pushed to main)", [
+    "pnpm release:index    # then commit release/index-v5",
+    "git push",
+  ]],
+  ["Astro CLI directly", [
+    "pnpm exec astro <command>",
+  ]],
 ];
 
-const optionalChecks = [
-  "pnpm check:shader-viewer-index-v2",
-  "pnpm check:runtime",
-  "pnpm check:site",
-];
-
-console.log("");
-console.log("Manual pre-deploy build checklist:");
-for (const [index, command] of manualSteps.entries()) {
-  console.log(`${index + 1}. ${command}`);
+for (const [title, commands] of sections) {
+  console.log(`\n${title}:`);
+  for (const command of commands) console.log(`  ${command}`);
 }
-
-console.log("");
-console.log("Optional verification:");
-for (const command of optionalChecks) {
-  console.log(`- ${command}`);
-}
-
-console.log("");
-console.log("If you intended to run Astro CLI directly:");
-console.log("- pnpm exec astro <command>");
 console.log("");

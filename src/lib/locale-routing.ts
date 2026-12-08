@@ -1,17 +1,11 @@
 import {
   DEFAULT_LOCALE_CODE,
-  SUPPORTED_LOCALE_CODES,
+  LOCALES,
+  getLocaleInfo,
   normalizeLocaleCode,
   type LocaleCode,
 } from "./locale-core";
 import { trimSlashes } from "./path-utils";
-
-const LOCALE_PREFIX: Record<LocaleCode, string> = {
-  ko: "",
-  en: "en",
-  zh: "zh",
-  ja: "ja",
-};
 
 function normalizeRoutePath(routePath: string): string {
   const raw = String(routePath || "").trim();
@@ -25,7 +19,7 @@ function normalizeRoutePath(routePath: string): string {
 
 export function withLocalePrefixByCode(routePath: string, locale: LocaleCode): string {
   const normalized = normalizeRoutePath(routePath);
-  const prefix = LOCALE_PREFIX[locale];
+  const prefix = getLocaleInfo(locale).prefix;
   if (!prefix) return normalized;
   if (normalized === "/") return `/${prefix}/`;
   return `/${prefix}${normalized}`;
@@ -36,8 +30,7 @@ export function stripLocalePrefixFromRoutePath(routePath: string): {
   routePath: string;
 } {
   const normalized = normalizeRoutePath(routePath);
-  for (const locale of SUPPORTED_LOCALE_CODES) {
-    const prefix = LOCALE_PREFIX[locale];
+  for (const { code: locale, prefix } of LOCALES) {
     if (!prefix) continue;
     const base = `/${prefix}`;
     if (normalized === base || normalized === `${base}/`) {

@@ -1,34 +1,22 @@
-export const IDE_DEFAULT_LOCALE = "ko";
-export const IDE_LOCALE_ORDER = ["ko", "en", "zh", "ja"];
+// IDE top-level routes for every supported locale. The locale list and the
+// default locale come from locale-codes.mjs (the one place that names them);
+// each locale's path prefix is its registry `prefix` ("" for the default).
+import { DEFAULT_LOCALE_CODE, SUPPORTED_LOCALE_CODES, getLocaleInfo } from "./locale-codes.mjs";
 
-// Single source of truth for IDE top-level route families.
-export const IDE_PAGE_ROUTES = {
-  ko: {
-    code: "/",
-    edit: "/ide/workspaces/",
-    index: "/ide/index/",
-    graph: "/ide/graph/",
-    docs: "/ide/docs/",
-  },
-  en: {
-    code: "/en/",
-    edit: "/en/ide/workspaces/",
-    index: "/en/ide/index/",
-    graph: "/en/ide/graph/",
-    docs: "/en/ide/docs/",
-  },
-  zh: {
-    code: "/zh/",
-    edit: "/zh/ide/workspaces/",
-    index: "/zh/ide/index/",
-    graph: "/zh/ide/graph/",
-    docs: "/zh/ide/docs/",
-  },
-  ja: {
-    code: "/ja/",
-    edit: "/ja/ide/workspaces/",
-    index: "/ja/ide/index/",
-    graph: "/ja/ide/graph/",
-    docs: "/ja/ide/docs/",
-  },
+export const IDE_DEFAULT_LOCALE = DEFAULT_LOCALE_CODE;
+export const IDE_LOCALE_ORDER = [...SUPPORTED_LOCALE_CODES];
+
+const IDE_PAGE_PATHS = {
+  code: "/",
+  edit: "/ide/workspaces/",
+  index: "/ide/index/",
+  graph: "/ide/graph/",
+  docs: "/ide/docs/",
 };
+
+export const IDE_PAGE_ROUTES = Object.fromEntries(
+  IDE_LOCALE_ORDER.map((locale) => {
+    const prefix = getLocaleInfo(locale).prefix ? `/${getLocaleInfo(locale).prefix}` : "";
+    return [locale, Object.fromEntries(Object.entries(IDE_PAGE_PATHS).map(([page, path]) => [page, `${prefix}${path}`]))];
+  }),
+);

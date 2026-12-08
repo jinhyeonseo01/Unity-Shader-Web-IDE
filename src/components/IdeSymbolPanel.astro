@@ -1,0 +1,96 @@
+---
+// Visible symbol strip for `/symbol/<name>/` pages (plan §3.10 4): the page's
+// H1, kinds and packages, use counts, and every definition with its signature
+// and a link to the definition line. Shares the strip look of the file source
+// panel (`shader-file-source-panel__*`).
+import { getSymbolDefinitionHref, type IdeSymbolSeo } from "../lib/ide-symbol-seo";
+import { IDE_SYMBOL_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
+
+interface Props {
+  symbol: IdeSymbolSeo;
+}
+
+const { symbol } = Astro.props as Props;
+const definitionLabel = symbol.kinds.length === 1 && symbol.kinds[0] === "function" ? "overload" : "definition";
+const definitionCount = symbol.definitions.length;
+const definitionCountText = `${definitionCount} ${definitionLabel}${definitionCount === 1 ? "" : "s"}`;
+const useText = symbol.useCount > 0
+  ? `used ${symbol.useCount.toLocaleString("en-US")}× in ${symbol.usedInFiles.toLocaleString("en-US")} file${symbol.usedInFiles === 1 ? "" : "s"}`
+  : "no use in the indexed package shaders";
+const packageText = `${symbol.packages.join(" · ")}${symbol.packageVersion ? ` ${symbol.packageVersion}` : ""}`;
+const fileNameOf = (fileId: string) => fileId.split("/").at(-1) || fileId;
+---
+
+<details
+  class="shader-file-source-panel shader-symbol-panel"
+  data-ide-symbol-panel
+  data-ide-symbol-name={symbol.name}
+  data-ide-symbol-panel-default="collapsed"
+>
+  <summary class="shader-file-source-panel__summary">
+    <h1 class="shader-file-source-panel__summary-main shader-symbol-panel__title">{symbol.name}</h1>
+    <span class="shader-symbol-panel__lead">
+      <span class="shader-file-source-panel__label">{symbol.kinds.join(" / ")}</span>
+      <code class="shader-symbol-panel__signature">{symbol.definitions[0]?.detail}</code>
+    </span>
+    <span class="shader-file-source-panel__summary-meta" aria-label="Symbol metadata">
+      <span>HLSL</span>
+      <span>{packageText}</span>
+      <span>{definitionCountText}</span>
+      <span>{useText}</span>
+    </span>
+    <span class="shader-file-source-panel__toggle">
+      <span class="shader-file-source-panel__toggle-open">Hide {definitionLabel}s</span>
+      <span class="shader-file-source-panel__toggle-closed">Show {definitionLabel}s</span>
+    </span>
+  </summary>
+  <div class="shader-file-source-panel__body">
+    {symbol.description && <p class="shader-symbol-panel__doc" data-ide-symbol-description>{symbol.description}</p>}
+    <h2 class="sr-only">{symbol.name} {definitionLabel}s</h2>
+    <ol class="shader-symbol-panel__definitions">
+      {symbol.definitions.map((definition) => (
+        <li>
+          <code class="shader-symbol-panel__definition-signature">{definition.detail}</code>
+          <a
+            class="shader-symbol-panel__definition-link"
+            href={getSymbolDefinitionHref(definition)}
+            data-ide-symbol-definition-link
+            data-file-id={definition.fileId}
+            data-line={definition.line}
+            data-col={definition.col}
+          >
+            {fileNameOf(definition.fileId)}:{definition.line}
+          </a>
+          <span class="shader-symbol-panel__definition-path">{definition.fileId}</span>
+          {definition.doc && <p class="shader-symbol-panel__doc" data-ide-symbol-definition-doc>{definition.doc}</p>}
+          {definition.fields.length > 0 && (
+            <table class="shader-symbol-panel__fields" data-ide-symbol-definition-fields>
+              <thead><tr><th scope="col">Type</th><th scope="col">Field</th><th scope="col">Semantic</th></tr></thead>
+              <tbody>{definition.fields.map((field) => <tr><td>{field.type}</td><td>{field.name}</td><td>{field.semantic}</td></tr>)}</tbody>
+            </table>
+          )}
+          {definition.code && <pre class="shader-symbol-panel__code" data-ide-symbol-definition-code><code>{definition.code}</code></pre>}
+          {definition.expansion && (
+            <pre class="shader-symbol-panel__code" data-ide-symbol-definition-expansion><code>{`// Expands to (d3d, fragment, no keywords)\n${definition.expansion}`}</code></pre>
+          )}
+        </li>
+      ))}
+    </ol>
+    {symbol.usedIn.length > 0 && (
+      <nav class="shader-entry-links" aria-label={`Files using ${symbol.name}`}>
+        <h2 class="shader-entry-links__heading">Used in</h2>
+        <ul>
+          {symbol.usedIn.map((use) => (
+            <li>
+              <a href={use.fileRoutePath} data-ide-symbol-used-in-link>{fileNameOf(use.fileId)}</a>
+              <span>{use.count}×</span>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+    <p class="shader-symbol-panel__footer">
+      <a href={IDE_SYMBOL_INDEX_ROUTE_PATH}>All HLSL symbols</a>
+    </p>
+  </div>
+</details>

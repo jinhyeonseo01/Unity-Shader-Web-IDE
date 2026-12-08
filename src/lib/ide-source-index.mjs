@@ -1,7 +1,8 @@
+import { comparePackageOrder } from "./package-order.mjs";
 import fs from "node:fs";
-import path from "node:path";
-import { toIdeFileRoutePath } from "./ide-file-routes.mjs";
+import { folderTrailOf, hasIdeFileRoute, toIdeFileRoutePath, toIdeFolderRoutePath } from "./ide-file-routes.mjs";
 import { resolveViewerPageContext } from "./viewer-page";
+import { readIndexV5 } from "./index-v5.mjs";
 
 const PREFERRED_FILE_IDS = [
   "<URP>/Shaders/Lit.shader",
@@ -36,17 +37,89 @@ function getCategoryLabel(displayPath) {
   return parts[0] || "Root";
 }
 
-function getManifest(context) {
-  const manifestPath = path.join(
-    process.cwd(),
-    "book",
-    "public",
-    "generated",
-    context.versionDir,
-    "viewer-v2",
-    "manifest.json",
-  );
-  return JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+let fileEntriesCache = null;
+
+// Shader files with entry pages: every Index v5 file with a route (packages and
+// built-in CGIncludes). `sourceFile` is the v5 plain-text source.
+export function getShaderFileEntries() {
+  if (fileEntriesCache) {
+    return fileEntriesCache;
+  }
+  const v5 = readIndexV5();
+  if (!v5) throw new Error("Index v5 not found. Run `pnpm build:index` first.");
+  const files = v5.manifest.files ?? [];
+  // static include graph rows: [fromFileIndex, line, targetFileId, literal, col, withPragmas]
+  const includesCount = new Map();
+  for (const [fromIndex] of v5.manifest.includeGraph ?? []) includesCount.set(fromIndex, (includesCount.get(fromIndex) ?? 0) + 1);
+  fileEntriesCache = files.flatMap((file, index) => (hasIdeFileRoute(file.fileId)
+    ? [{
+      fileId: file.fileId,
+      displayPath: file.fileId,
+      language: file.language === "shaderlab" ? "shaderlab" : "hlsl",
+      lineCount: Number(file.lineCount || 0),
+      symbolCount: Number(file.symbols || 0),
+      includesCount: includesCount.get(index) ?? 0,
+      sourceFile: v5.sourcePath(file.key),
+    }]
+    : []));
+  return fileEntriesCache;
+}
+
+let packageFoldersCache = null;
+
+// Folder list pages (plan §3.10 3): every package root and folder that holds
+// source files, with its direct subfolders and files, sorted by name.
+export function getPackageFolders() {
+  if (packageFoldersCache) return packageFoldersCache;
+  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const byId = new Map();
+  const folderOf = (folderId) => {
+    let folder = byId.get(folderId);
+    if (folder) return folder;
+    const slash = folderId.lastIndexOf("/");
+    folder = {
+      folderId,
+      name: slash < 0 ? folderId : folderId.slice(slash + 1),
+      depth: folderId.split("/").length - 1,
+      routePath: toIdeFolderRoutePath(folderId),
+      trail: folderTrailOf(`${folderId}/_`).slice(0, -1), // ancestors, outermost first
+      folders: [],
+      files: [],
+      fileCount: 0,
+    };
+    byId.set(folderId, folder);
+    if (slash >= 0) folderOf(folderId.slice(0, slash)).folders.push(folder);
+    return folder;
+  };
+  for (const entry of getShaderFileEntries()) {
+    const slash = entry.fileId.lastIndexOf("/");
+    folderOf(entry.fileId.slice(0, slash)).files.push({ ...entry, fileName: entry.fileId.slice(slash + 1), routePath: toIdeFileRoutePath(entry.fileId) });
+  }
+  const count = (folder) => (folder.fileCount = folder.files.length + folder.folders.reduce((n, f) => n + count(f), 0));
+  const folders = [...byId.values()];
+  for (const folder of folders) {
+    folder.folders.sort((a, b) => collator.compare(a.name, b.name));
+    folder.files.sort((a, b) => collator.compare(a.fileName, b.fileName));
+  }
+  for (const folder of folders.filter((f) => f.depth === 0)) count(folder);
+  packageFoldersCache = folders.sort((a, b) => comparePackageOrder(a.folderId, b.folderId) || collator.compare(a.folderId, b.folderId));
+  return packageFoldersCache;
+}
+
+// Static paths of one package's pages (`src/pages/<segment>/[...path].astro`):
+// a source file page per file and a list page per folder.
+export function getPackageRouteStaticPaths(scope) {
+  const inScope = (id) => id === scope || id.startsWith(`${scope}/`);
+  const pathParam = (id) => id.slice(scope.length + 1) || undefined;
+  const folders = getPackageFolders().filter((folder) => inScope(folder.folderId)).map((folder) => ({
+    params: { path: pathParam(folder.folderId) },
+    props: { kind: "folder", folder },
+  }));
+  const files = getShaderFileEntries().filter((entry) => inScope(entry.fileId)).map(({ sourceFile, ...entry }) => ({
+    params: { path: pathParam(entry.fileId) },
+    props: { kind: "file", file: { ...entry, routePath: toIdeFileRoutePath(entry.fileId), source: fs.readFileSync(sourceFile, "utf8") } },
+  }));
+  return [...folders, ...files];
 }
 
 export function getShaderSourceIndex() {
@@ -55,8 +128,7 @@ export function getShaderSourceIndex() {
   }
 
   const context = resolveViewerPageContext();
-  const manifest = getManifest(context);
-  const files = Array.isArray(manifest.files) ? manifest.files : [];
+  const files = getShaderFileEntries();
   const collator = new Intl.Collator("en", {
     numeric: true,
     sensitivity: "base",
@@ -77,18 +149,27 @@ export function getShaderSourceIndex() {
       includesCount: Number(entry.includesCount || 0),
     }))
     .sort((a, b) =>
-      collator.compare(a.scopeLabel, b.scopeLabel)
+      comparePackageOrder(a.fileId, b.fileId)
+      || collator.compare(a.scopeLabel, b.scopeLabel)
       || collator.compare(a.displayPath, b.displayPath)
       || collator.compare(a.fileId, b.fileId),
     );
 
   sourceIndexCache = {
-    versionDir: context.versionDir,
+    packageVersion: context.packageVersion,
     files: entries,
     totalLineCount: entries.reduce((sum, entry) => sum + entry.lineCount, 0),
     totalSymbolCount: entries.reduce((sum, entry) => sum + entry.symbolCount, 0),
   };
   return sourceIndexCache;
+}
+
+// Version a file comes from: the editor version for built-in CGIncludes, else
+// the render pipeline package version (e.g. "6000.6.8f1", "17.6.0").
+export function versionOfFileId(fileId) {
+  const v5 = readIndexV5();
+  if (String(fileId).startsWith("<BUILTIN>/")) return v5?.manifest.editorVersion ?? "";
+  return v5?.manifest.packages?.[0]?.version ?? "";
 }
 
 export function getRepresentativeShaderSourceLinks(limit = 10) {

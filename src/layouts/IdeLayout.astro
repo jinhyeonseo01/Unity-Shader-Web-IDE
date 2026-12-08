@@ -3,17 +3,16 @@ import "../styles/site.css";
 import { withLocalePrefix } from "../lib/i18n";
 import { resolveViewerPageContext } from "../lib/viewer-page";
 import {
-  getSiteName,
+  SITE_NAME,
   SITE_OG_IMAGE,
   SITE_OG_IMAGE_HEIGHT,
   SITE_OG_IMAGE_TYPE,
   SITE_OG_IMAGE_WIDTH,
-  TECH_BLOG_OG_PROFILE_IMAGE,
+  SITE_PUBLISHER_LOGO,
 } from "../lib/site-config";
-import {
-  IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS,
-  getIdeNoscriptText,
-} from "../lib/ide-noscript-i18n";
+import { IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS } from "../lib/ide-noscript";
+import { getSiteText } from "../i18n/site";
+import { getLocaleInfo } from "../lib/locale-core";
 import {
   IDE_DEFAULT_LOCALE,
   IDE_LOCALE_ORDER,
@@ -29,11 +28,15 @@ import {
 } from "../lib/ide-page-config";
 import {
   getViewerHelpCatalog,
-} from "../scripts/shader-viewer-v2/docs/help-docs";
-import type { ViewerHelpLocale } from "../scripts/shader-viewer-v2/docs/help-doc-types";
-import { IDE_FILE_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
+  getViewerHelpCatalogUrl,
+} from "../scripts/shader-ide/docs/help-docs";
+import type { ViewerHelpLocale } from "../scripts/shader-ide/docs/help-doc-types";
+import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, toIdeFileRoutePath } from "../lib/ide-file-routes.mjs";
+import { symbolPagesByFile } from "../lib/symbol-pages.mjs";
 import { getRepresentativeShaderSourceLinks } from "../lib/ide-source-index.mjs";
 import IdeFileSourcePanel from "../components/IdeFileSourcePanel.astro";
+import IdeSymbolPanel from "../components/IdeSymbolPanel.astro";
+import type { IdeSymbolSeo } from "../lib/ide-symbol-seo";
 
 interface Props {
   locale: IdeLocale;
@@ -45,6 +48,10 @@ interface Props {
   indexable?: boolean;
   initialFileId?: string | null;
   initialFileAutoOpen?: boolean;
+  /** 1-based line/column to open `initialFileId` at (symbol pages). */
+  initialLine?: number | null;
+  initialCol?: number | null;
+  symbolSeo?: IdeSymbolSeo | null;
   shaderFileSeo?: {
     fileId: string;
     displayPath: string;
@@ -57,23 +64,6 @@ interface Props {
   } | null;
 }
 
-type IdeSeoScaffoldText = {
-  appLabel: string;
-  internalLinksLabel: string;
-  homeLabel: string;
-  quickStartLabel: string;
-  browserRequirements: string;
-  summaryLead: string;
-  featuresHeading: string;
-  supportLinksHeading: string;
-  sourceIndexHeading: string;
-  sourceIndexLabel: string;
-  sourceIndexDescription: string;
-  representativeFilesDescription: string;
-  workbenchLinksDescription: string;
-  featureList: string[];
-};
-
 const {
   locale,
   workbenchPage,
@@ -84,6 +74,9 @@ const {
   indexable = true,
   initialFileId: initialFileIdProp = null,
   initialFileAutoOpen = false,
+  initialLine = null,
+  initialCol = null,
+  symbolSeo = null,
   shaderFileSeo = null,
 } = Astro.props as Props;
 
@@ -97,35 +90,38 @@ const rootDataset = buildIdeRootDataset(locale, workbenchPage, embedState);
 const effectiveInitialEditable = embedState.surface === "code"
   ? (workbenchPage === "edit" && embedState.mode === "editable")
   : initialEditable;
-const helpCatalog = await getViewerHelpCatalog(locale as ViewerHelpLocale);
+// Documents embeds every body; other pages only the index (bodies load on demand).
+const helpCatalog = await getViewerHelpCatalog(locale as ViewerHelpLocale, { content: workbenchPage === "docs" });
+const helpCatalogUrl = getViewerHelpCatalogUrl(locale as ViewerHelpLocale);
 const helpCatalogJson = serializeJsonForScript(helpCatalog);
 const canonicalPath = canonicalPathProp || getIdePageRoute(locale, workbenchPage);
 const canonicalUrl = toAbsoluteSeoUrl(canonicalPath, Astro.site, Astro.url, "route");
-const isShaderFileSeoRoute = !!shaderFileSeo;
-const alternateUrls = !indexable || isShaderFileSeoRoute
+// File and symbol entry pages: one locale, their own x-default, the visible strip panel.
+const isSingleLocaleEntryRoute = !!shaderFileSeo || !!symbolSeo;
+const alternateUrls = !indexable || isSingleLocaleEntryRoute
   ? []
   : IDE_LOCALE_ORDER.map((altLocale) => ({
       locale: altLocale,
       href: toAbsoluteSeoUrl(getIdePageRoute(altLocale, workbenchPage), Astro.site, Astro.url, "route"),
     }));
 const xDefaultUrl = toAbsoluteSeoUrl(
-  isShaderFileSeoRoute ? canonicalPath : getIdePageRoute(IDE_DEFAULT_LOCALE, workbenchPage),
+  isSingleLocaleEntryRoute ? canonicalPath : getIdePageRoute(IDE_DEFAULT_LOCALE, workbenchPage),
   Astro.site,
   Astro.url,
   "route",
 );
 const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
-const seoLogoUrl = toAbsoluteSeoUrl(TECH_BLOG_OG_PROFILE_IMAGE, Astro.site, Astro.url, "asset");
+const seoLogoUrl = toAbsoluteSeoUrl(SITE_PUBLISHER_LOGO, Astro.site, Astro.url, "asset");
 const htmlLang = getIdeHtmlLang(locale);
 const ogLocale = getIdeOgLocale(locale);
-const ogLocaleAlternates = !indexable || isShaderFileSeoRoute
+const ogLocaleAlternates = !indexable || isSingleLocaleEntryRoute
   ? []
   : getAlternateLocales(locale).map((altLocale) => getIdeOgLocale(altLocale));
 const seoRobots = indexable
   ? "index,follow,max-image-preview:large"
   : "noindex,follow,max-image-preview:large";
-const pagefindIgnoreAll = !isShaderFileSeoRoute;
-const noscriptText = getIdeNoscriptText(locale);
+const siteText = getSiteText(locale);
+const noscriptText = siteText.noscript;
 const noscriptPages: IdeWorkbenchPage[] = ["code", "edit", "index", "graph", "docs"];
 const noscriptRoutes: Array<{ href: string; label: string }> = [
   ...noscriptPages.map((page) => ({
@@ -133,116 +129,23 @@ const noscriptRoutes: Array<{ href: string; label: string }> = [
     label: noscriptText.routeLabels[page],
   })),
 ];
-const seoScaffoldTextByLocale: Record<IdeLocale, IdeSeoScaffoldText> = {
-  ko: {
-    appLabel: "Unity Web Shader IDE",
-    internalLinksLabel: "IDE 관련 링크",
-    homeLabel: "홈",
-    quickStartLabel: "빠른 시작",
-    browserRequirements: "JavaScript와 최신 브라우저가 필요합니다.",
-    summaryLead:
-      "Unity 6 URP/Core 기본 셰이더 소스를 브라우저에서 읽고, 정의/참조 이동과 인텔리센스, 워크스페이스 편집 흐름까지 함께 탐색할 수 있는 웹 IDE입니다.",
-    featuresHeading: "주요 기능",
-    supportLinksHeading: "관련 문서 링크",
-    sourceIndexHeading: "전체 셰이더 소스 인덱스",
-    sourceIndexLabel: "셰이더 소스 인덱스",
-    sourceIndexDescription:
-      "아래 링크는 검색엔진이 따라갈 수 있는 서버 렌더링 파일별 소스 페이지입니다.",
-    representativeFilesDescription:
-      "아래 파일 ID는 이 IDE가 기본적으로 탐색하는 대표적인 URP/Core 셰이더 기준점입니다.",
-    workbenchLinksDescription:
-      "아래 페이지들은 코드 읽기, 워크스페이스 편집, 심볼 검색, 그래프 탐색, 문서 확인을 위한 IDE 주요 진입점입니다.",
-    featureList: [
-      "Unity 6 URP/Core 셰이더 코드 탐색",
-      "정의/참조 이동과 자동완성",
-      "워크스페이스 편집과 ZIP 가져오기/내보내기",
-      "심볼 인덱스와 include 그래프 탐색",
-    ],
-  },
-  en: {
-    appLabel: "Unity Web Shader IDE",
-    internalLinksLabel: "Related IDE links",
-    homeLabel: "Home",
-    quickStartLabel: "Quick Start",
-    browserRequirements: "Requires JavaScript and a modern browser.",
-    summaryLead:
-      "This web IDE is built for reading shipped Unity 6 URP/Core shader sources in the browser while moving through definitions, references, IntelliSense, and workspace editing flows.",
-    featuresHeading: "Core Capabilities",
-    supportLinksHeading: "Related Guides",
-    sourceIndexHeading: "Complete Shader Source Index",
-    sourceIndexLabel: "Shader Source Index",
-    sourceIndexDescription:
-      "These links point to server-rendered source pages that search crawlers can follow.",
-    representativeFilesDescription:
-      "These file IDs are representative URP/Core shader entry points that this IDE uses as practical reference anchors.",
-    workbenchLinksDescription:
-      "These IDE pages cover code reading, workspace editing, symbol search, graph exploration, and built-in documentation.",
-    featureList: [
-      "Unity 6 URP/Core shader source browsing",
-      "Go to definition, references, and completion",
-      "Workspace editing with ZIP import and export",
-      "Symbol index and include graph exploration",
-    ],
-  },
-  zh: {
-    appLabel: "Unity Web Shader IDE",
-    internalLinksLabel: "IDE 相关链接",
-    homeLabel: "首页",
-    quickStartLabel: "快速开始",
-    browserRequirements: "需要 JavaScript 与现代浏览器。",
-    summaryLead:
-      "这是一个面向 Unity 6 URP/Core 内置着色器源码阅读的 Web IDE，可在浏览器中结合定义/引用跳转、自动补全与工作区编辑流程一起使用。",
-    featuresHeading: "核心能力",
-    supportLinksHeading: "相关指南",
-    sourceIndexHeading: "完整着色器源码索引",
-    sourceIndexLabel: "着色器源码索引",
-    sourceIndexDescription:
-      "这些链接指向可供搜索爬虫跟随的服务端渲染源码页面。",
-    representativeFilesDescription:
-      "下面这些文件 ID 是该 IDE 默认重点参考的 URP/Core 代表性着色器入口。",
-    workbenchLinksDescription:
-      "下面这些 IDE 页面分别对应代码阅读、工作区编辑、符号搜索、关系图浏览与内置文档。",
-    featureList: [
-      "浏览 Unity 6 URP/Core 着色器源码",
-      "定义/引用跳转与自动补全",
-      "工作区编辑与 ZIP 导入导出",
-      "符号索引与 include 图谱浏览",
-    ],
-  },
-  ja: {
-    appLabel: "Unity Web Shader IDE",
-    internalLinksLabel: "IDE 関連リンク",
-    homeLabel: "ホーム",
-    quickStartLabel: "クイックスタート",
-    browserRequirements: "JavaScript と最新ブラウザが必要です。",
-    summaryLead:
-      "この Web IDE は Unity 6 URP/Core の同梱シェーダーソースをブラウザで読み進めながら、定義/参照ジャンプ、補完、ワークスペース編集まで一緒に辿れるように作られています。",
-    featuresHeading: "主要機能",
-    supportLinksHeading: "関連ガイド",
-    sourceIndexHeading: "完全なシェーダーソース索引",
-    sourceIndexLabel: "シェーダーソース索引",
-    sourceIndexDescription:
-      "これらのリンクは検索クローラーが辿れるサーバーレンダリング済みソースページです。",
-    representativeFilesDescription:
-      "以下のファイル ID は、この IDE が代表的な URP/Core シェーダー参照点として扱う基準ファイルです。",
-    workbenchLinksDescription:
-      "以下の IDE ページから、コード閲覧、ワークスペース編集、シンボル検索、グラフ探索、ドキュメント確認に進めます。",
-    featureList: [
-      "Unity 6 URP/Core シェーダーソース閲覧",
-      "定義/参照ジャンプと補完",
-      "ワークスペース編集と ZIP 入出力",
-      "シンボル index と include グラフ探索",
-    ],
-  },
-};
-const seoScaffoldText = seoScaffoldTextByLocale[locale];
+const seoScaffoldText = siteText.scaffold;
 const localizedHomePath = withLocalePrefix("/", locale);
 const sourceIndexRoutePath = IDE_FILE_INDEX_ROUTE_PATH;
+// Entry pages: package → folders → file (→ symbol) after home and IDE (plan §3.10 5).
+const entryFileId = symbolSeo?.definitions[0]?.fileId ?? shaderFileSeo?.fileId ?? null;
+const entryBreadcrumb: Array<{ name: string; routePath: string }> = entryFileId
+  ? [
+      ...folderTrailOf(entryFileId),
+      { name: entryFileId.slice(entryFileId.lastIndexOf("/") + 1), routePath: toIdeFileRoutePath(entryFileId) },
+      ...(symbolSeo ? [{ name: symbolSeo.name, routePath: canonicalPath }] : []),
+    ]
+  : [];
 const representativeSourceLinks = getRepresentativeShaderSourceLinks(10);
 const seoSupportLinks: Array<{ href: string; label: string }> = [
   { href: localizedHomePath, label: seoScaffoldText.homeLabel },
-  { href: withLocalePrefix("/00-getting-started", locale), label: seoScaffoldText.quickStartLabel },
   { href: sourceIndexRoutePath, label: seoScaffoldText.sourceIndexLabel },
+  { href: IDE_SYMBOL_INDEX_ROUTE_PATH, label: seoScaffoldText.symbolIndexLabel },
 ];
 const noscriptRoutesAbsolute = noscriptRoutes.map((route) => ({
   ...route,
@@ -256,7 +159,7 @@ const ideStructuredData = indexable
             "@context": "https://schema.org",
             "@type": "WebApplication",
             "@id": `${canonicalUrl}#webapp`,
-            name: seoScaffoldText.appLabel,
+            name: SITE_NAME,
             alternateName: seoTitle,
             url: canonicalUrl,
             description: seoDescription,
@@ -273,7 +176,7 @@ const ideStructuredData = indexable
             },
             publisher: {
               "@type": "Organization",
-              name: getSiteName(locale),
+              name: SITE_NAME,
               url: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
               logo: {
                 "@type": "ImageObject",
@@ -304,7 +207,7 @@ const ideStructuredData = indexable
             isPartOf: {
               "@type": "WebApplication",
               "@id": `${ideCodeUrl}#webapp`,
-              name: seoScaffoldText.appLabel,
+              name: SITE_NAME,
               url: ideCodeUrl,
             },
           },
@@ -322,10 +225,17 @@ const ideStructuredData = indexable
           {
             "@type": "ListItem",
             position: 2,
-            name: seoScaffoldText.appLabel,
+            name: SITE_NAME,
             item: ideCodeUrl,
           },
-          ...(workbenchPage === "code"
+          ...(entryBreadcrumb.length > 0
+            ? entryBreadcrumb.map((crumb, index) => ({
+                "@type": "ListItem",
+                position: 3 + index,
+                name: crumb.name,
+                item: toAbsoluteSeoUrl(crumb.routePath, Astro.site, Astro.url, "route"),
+              }))
+            : workbenchPage === "code"
             ? []
             : [
                 {
@@ -337,6 +247,28 @@ const ideStructuredData = indexable
               ]),
         ],
       },
+      ...(symbolSeo
+        ? [
+            {
+              "@context": "https://schema.org",
+              "@type": "SoftwareSourceCode",
+              "@id": `${canonicalUrl}#symbol`,
+              name: `${symbolSeo.name} (HLSL ${symbolSeo.kinds.join("/")})`,
+              description: seoDescription,
+              url: canonicalUrl,
+              codeSampleType: "code snippet",
+              programmingLanguage: "HLSL",
+              runtimePlatform: "Unity 6000.6",
+              isAccessibleForFree: true,
+              isPartOf: {
+                "@type": "WebApplication",
+                "@id": `${ideCodeUrl}#webapp`,
+                name: SITE_NAME,
+                url: ideCodeUrl,
+              },
+            },
+          ]
+        : []),
       ...(shaderFileSeo
         ? [
             {
@@ -351,7 +283,7 @@ const ideStructuredData = indexable
               isPartOf: {
                 "@type": "WebApplication",
                 "@id": `${ideCodeUrl}#webapp`,
-                name: seoScaffoldText.appLabel,
+                name: SITE_NAME,
                 url: ideCodeUrl,
               },
             },
@@ -393,11 +325,11 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
     <meta name="description" content={seoDescription} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonicalUrl} />
-    {alternateUrls.map((alt) => <link rel="alternate" hreflang={alt.locale} href={alt.href} />)}
+    {alternateUrls.flatMap((alt) => getLocaleInfo(alt.locale).hreflang.map((tag) => <link rel="alternate" hreflang={tag} href={alt.href} />))}
     <link rel="alternate" hreflang="x-default" href={xDefaultUrl} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={getSiteName(locale)} />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content={ogLocale} />
     {
       ogLocaleAlternates.map((item) => (
@@ -433,22 +365,22 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           const requestedSurface = params.get("embed") === "code" ? "code" : "none";
           const requestedMode = params.get("embedMode") === "editable" ? "editable" : "readonly";
           if (requestedSurface === "code") {
-            document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
-            document.documentElement.dataset.svv2ResolvedEmbedMode =
+            document.documentElement.dataset.ideResolvedEmbedSurface = "code";
+            document.documentElement.dataset.ideResolvedEmbedMode =
               runtimeWorkbenchPage === "edit" ? requestedMode : "readonly";
           } else {
             try {
               if (window.self !== window.top) {
-                document.documentElement.dataset.svv2AutoEmbedSurface = "code";
-                document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
-                document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
-                document.documentElement.dataset.svv2ResolvedEmbedMode = "readonly";
+                document.documentElement.dataset.ideAutoEmbedSurface = "code";
+                document.documentElement.dataset.ideAutoEmbedMode = "readonly";
+                document.documentElement.dataset.ideResolvedEmbedSurface = "code";
+                document.documentElement.dataset.ideResolvedEmbedMode = "readonly";
               }
             } catch {
-              document.documentElement.dataset.svv2AutoEmbedSurface = "code";
-              document.documentElement.dataset.svv2AutoEmbedMode = "readonly";
-              document.documentElement.dataset.svv2ResolvedEmbedSurface = "code";
-              document.documentElement.dataset.svv2ResolvedEmbedMode = "readonly";
+              document.documentElement.dataset.ideAutoEmbedSurface = "code";
+              document.documentElement.dataset.ideAutoEmbedMode = "readonly";
+              document.documentElement.dataset.ideResolvedEmbedSurface = "code";
+              document.documentElement.dataset.ideResolvedEmbedMode = "readonly";
             }
           }
         </script>
@@ -458,20 +390,19 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
   <body
     class:list={[
       "shader-viewer-ide-page",
-      shaderFileSeo && "shader-viewer-ide-page--source-route",
+      isSingleLocaleEntryRoute && "shader-viewer-ide-page--source-route",
     ]}
-    data-pagefind-ignore={pagefindIgnoreAll ? "all" : undefined}
   >
     <a
       href="#ide-app-root"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"
     >
-      {seoScaffoldText.appLabel}
+      {SITE_NAME}
     </a>
 
     {/* Keep a crawlable summary scaffold outside the fullscreen JS app shell without duplicating AT reading order. */}
     <section class="sr-only" data-ide-seo-shell data-ide-seo-scaffold aria-hidden="true">
-      <h1>{seoTitle}</h1>
+      {symbolSeo ? <p>{seoTitle}</p> : <h1>{seoTitle}</h1>}
       <p data-ide-seo-summary>{seoDescription}</p>
       <p>{seoScaffoldText.summaryLead}</p>
       <p>{seoScaffoldText.browserRequirements}</p>
@@ -586,42 +517,26 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       viewerVersion ? (
         <div
           id="ide-app-root"
-          data-shader-viewer-v2-root
+          data-shader-ide-root
           data-viewer-version={viewerVersion}
           data-locale={rootDataset.locale}
           data-workbench-page={rootDataset.workbenchPage}
-          data-svv2-embed-surface={rootDataset.embedSurface}
-          data-svv2-embed-mode={rootDataset.embedMode}
-          data-route-ko-code={rootDataset.routeKoCode}
-          data-route-ko-edit={rootDataset.routeKoEdit}
-          data-route-ko-index={rootDataset.routeKoIndex}
-          data-route-ko-graph={rootDataset.routeKoGraph}
-          data-route-ko-docs={rootDataset.routeKoDocs}
-          data-route-en-code={rootDataset.routeEnCode}
-          data-route-en-edit={rootDataset.routeEnEdit}
-          data-route-en-index={rootDataset.routeEnIndex}
-          data-route-en-graph={rootDataset.routeEnGraph}
-          data-route-en-docs={rootDataset.routeEnDocs}
-          data-route-zh-code={rootDataset.routeZhCode}
-          data-route-zh-edit={rootDataset.routeZhEdit}
-          data-route-zh-index={rootDataset.routeZhIndex}
-          data-route-zh-graph={rootDataset.routeZhGraph}
-          data-route-zh-docs={rootDataset.routeZhDocs}
-          data-route-ja-code={rootDataset.routeJaCode}
-          data-route-ja-edit={rootDataset.routeJaEdit}
-          data-route-ja-index={rootDataset.routeJaIndex}
-          data-route-ja-graph={rootDataset.routeJaGraph}
-          data-route-ja-docs={rootDataset.routeJaDocs}
+          data-help-catalog-url={helpCatalogUrl}
+          data-ide-embed-surface={rootDataset.embedSurface}
+          data-ide-embed-mode={rootDataset.embedMode}
+          data-locale-routes={rootDataset.localeRoutes}
           data-file-id={encodeFileIdForAttribute(defaultFileId)}
           data-initial-auto-open={initialFileAutoOpen ? "true" : undefined}
-          data-preserve-source-route-path={shaderFileSeo ? canonicalPath : undefined}
+          data-initial-line={initialLine ? String(initialLine) : undefined}
+          data-initial-col={initialCol ? String(initialCol) : undefined}
+          data-preserve-source-route-path={isSingleLocaleEntryRoute ? canonicalPath : undefined}
           data-initial-files-collapsed="false"
           data-initial-outline-collapsed="true"
           data-initial-editable={effectiveInitialEditable ? "true" : "false"}
           data-semantic-inactive-dimming="false"
-          class="shader-code-viewer-root shader-code-viewer-root--fullscreen shader-code-viewer-root--v2"
+          class="shader-code-viewer-root shader-code-viewer-root--fullscreen shader-code-viewer-root--ide"
         >
-          <script type="application/json" data-svv2-help-catalog is:inline set:html={helpCatalogJson}></script>
+          <script type="application/json" data-ide-help-catalog is:inline set:html={helpCatalogJson}></script>
         </div>
       ) : (
         <main class="shader-viewer-ide-error-wrap">
@@ -630,11 +545,14 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       )
     }
 
+    {symbolSeo && <IdeSymbolPanel symbol={symbolSeo} />}
+
     {
       shaderFileSeo && (
         <IdeFileSourcePanel
           file={shaderFileSeo}
-          mainIdeHref={`${getIdePageRoute(locale, "code")}?file=${encodeURIComponent(shaderFileSeo.fileId)}`}
+          mainIdeHref={shaderFileSeo.routePath}
+          symbolLinks={symbolPagesByFile().get(shaderFileSeo.fileId) ?? []}
         />
       )
     }
@@ -642,23 +560,23 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
     {
       viewerVersion && (
         <script>
-          const resolvedEmbedSurface = document.documentElement.dataset.svv2ResolvedEmbedSurface;
-          const resolvedEmbedMode = document.documentElement.dataset.svv2ResolvedEmbedMode;
+          const resolvedEmbedSurface = document.documentElement.dataset.ideResolvedEmbedSurface;
+          const resolvedEmbedMode = document.documentElement.dataset.ideResolvedEmbedMode;
           if (resolvedEmbedSurface === "code") {
             const root = document.getElementById("ide-app-root");
             if (root instanceof HTMLElement) {
               const nextEmbedMode = root.dataset.workbenchPage === "edit" && resolvedEmbedMode === "editable"
                 ? "editable"
                 : "readonly";
-              root.dataset.svv2EmbedSurface = "code";
-              root.dataset.svv2EmbedMode = nextEmbedMode;
+              root.dataset.ideEmbedSurface = "code";
+              root.dataset.ideEmbedMode = nextEmbedMode;
               root.dataset.initialEditable =
                 root.dataset.workbenchPage === "edit" && nextEmbedMode === "editable" ? "true" : "false";
             }
           }
 
-          void import("../scripts/shader-viewer-v2/entry-mount").catch((error: unknown) => {
-            console.error("[shader-viewer-v2] entry mount failed", error);
+          void import("../scripts/shader-ide/entry-mount").catch((error: unknown) => {
+            console.error("[shader-ide] entry mount failed", error);
           });
         </script>
       )

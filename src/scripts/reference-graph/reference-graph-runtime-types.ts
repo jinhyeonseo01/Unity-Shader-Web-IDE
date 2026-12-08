@@ -5,14 +5,13 @@ import type {
   GraphLayout,
   GraphModel,
   GraphTraversalResult,
-  RadialLayoutVersion,
   RootRelevanceScore,
   TraverseGraphMode,
   TraversedEdge,
 } from "./reference-graph-core";
 import { NODE_WIDTH } from "./reference-graph-core";
 import type { ForceSimulation, ForceTuning } from "./reference-graph-force";
-import type { RefGraphTextParams, ReferenceGraphLocale, ReferenceGraphTextKey } from "./i18n";
+import type { ReferenceGraphLocale } from "./i18n";
 import type { ReferenceGraphManifest } from "./types";
 
 export type MountedRefGraphLayout = {
@@ -25,7 +24,6 @@ export type MountedRefGraphLayout = {
   cornerControlsEl: HTMLElement;
   settingsPanelEl: HTMLElement;
   settingsToggleButton: HTMLButtonElement;
-  settingsToggleLabelEl: HTMLElement;
   searchToggleButton: HTMLButtonElement;
   searchInputEl: HTMLInputElement;
   searchMetaEl: HTMLElement;
@@ -49,6 +47,12 @@ export type MountedRefGraphLayout = {
   cycleReferenceToggleButton: HTMLButtonElement;
   typeButtons: HTMLButtonElement[];
   canvasWrapEl: HTMLElement;
+  zoomControlsEl: HTMLElement;
+  zoomOutButton: HTMLButtonElement;
+  zoomInButton: HTMLButtonElement;
+  zoomResetButton: HTMLButtonElement;
+  zoomFitButton: HTMLButtonElement;
+  zoomRootButton: HTMLButtonElement;
   panZoomEl: SVGGElement;
   edgesLayerEl: SVGGElement;
   nodesLayerEl: SVGGElement;
@@ -131,9 +135,7 @@ export type GraphRuntimeState = {
   manifest: ReferenceGraphManifest;
   model: GraphModel;
   layout: MountedRefGraphLayout;
-  layoutVersion: RadialLayoutVersion;
   traversalMode: TraverseGraphMode;
-  representativeMode: "v2" | "legacy";
   selectedRootId: string;
   direction: GraphDirection;
   showCycleReferences: boolean;
@@ -165,7 +167,8 @@ export type GraphRuntimeState = {
   lastInteractionAt: number;
   renderedEdges: RenderedEdgeBinding[];
   nodeElements: Map<string, SVGGElement>;
-  lastDraggedNode: { fileId: string; timestamp: number } | null;
+  // The last press on a node that was not a drag: a second one soon after is a double press.
+  lastNodePress: { fileId: string; timestamp: number } | null;
   interactionTimer: number | null;
   rootHistoryBackStack: string[];
   rootHistoryForwardStack: string[];
@@ -189,12 +192,6 @@ export type SelectRootFromInteractionOptions = {
   syncUrl?: boolean;
   freezeMotion?: boolean;
 };
-
-export type ReferenceGraphTextFormatter = (
-  state: Pick<GraphRuntimeState, "locale">,
-  key: ReferenceGraphTextKey,
-  params?: RefGraphTextParams,
-) => string;
 
 export type GraphRenderCallbacks = {
   renderGraph: (
@@ -222,9 +219,17 @@ export type GraphRenderCallbacks = {
 
 export const MIN_VIEW_SCALE = 0.3;
 export const MAX_VIEW_SCALE = 2.5;
+// Below this scale node text cannot be read: the first view of a graph shows
+// the root at this scale instead of fitting everything (plan §9 7o ③).
+export const READABLE_VIEW_SCALE = 0.7;
+// Below this scale a node shows only its file name, large (plan §9 7o ④).
+export const FAR_VIEW_SCALE = 0.55;
+// Zoom buttons step by this factor.
+export const ZOOM_BUTTON_FACTOR = 1.25;
 export const NODE_DRAG_MOVE_THRESHOLD_PX = 12;
 export const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
-export const NODE_DRAG_CLICK_SUPPRESS_MS = 260;
+// Two presses on one node within this many ms make it the root (plan §9 7o ⑤).
+export const NODE_DOUBLE_PRESS_MS = 400;
 export const TOUCH_LONG_PRESS_MS = 480;
 export const TOUCH_LONG_PRESS_MOVE_THRESHOLD_PX = 10;
 export const TOUCH_PINCH_MIN_DISTANCE_PX = 14;

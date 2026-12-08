@@ -4,7 +4,7 @@ async function main() {
   const repoRoot = resolveRepoRootFromTool(import.meta.url);
   await compileAndRunTsFixture({
     repoRoot,
-    fixtureRelPath: "tools/check-fixtures/check-workbench-recent-history.fixture.ts",
+    fixtureRelPath: "tools/checks/fixtures/check-workbench-recent-history.fixture.ts",
     tempPrefix: ".tmp-check-workbench-recent-history-",
   });
 }

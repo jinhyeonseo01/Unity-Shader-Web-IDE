@@ -1,0 +1,265 @@
+import type { languages } from "monaco-editor";
+import type { UnityLanguageCatalog } from "./catalog";
+import { HLSL_INTRINSIC_NAMES } from "./hlsl-intrinsics";
+
+type MonacoLike = typeof import("monaco-editor");
+
+export const SHADER_IDE_THEME = "shader-ide-dark";
+export type ShaderThemeOptions = {
+  dimInactiveSemanticTokens?: boolean;
+};
+
+// VS Code Dark+ baseline palette (Monaco `vs-dark` compatible).
+const VSC_DARK_PLUS = {
+  keyword: "C586C0",
+  type: "4EC9B0",
+  function: "DCDCAA",
+  variable: "9CDCFE",
+  string: "CE9178",
+  number: "B5CEA8",
+  comment: "6A9955",
+};
+
+const DEFAULT_THEME_OPTIONS: Required<ShaderThemeOptions> = {
+  dimInactiveSemanticTokens: false,
+};
+
+// Inactive preprocessor code (plan §3.11.5): gray, with a hint of the kind's hue.
+const INACTIVE_SEMANTIC_COLORS: Record<string, string> = {
+  type: "6c8a84",
+  struct: "6c8a84",
+  function: "8a8a6c",
+  method: "8a8a6c",
+  variable: "75879a",
+  parameter: "75879a",
+  property: "75879a",
+  macro: "737a9e",
+};
+
+// A macro or keyword that is off in the current profile (plan §3.12.3): the
+// macro hue, dimmed, so it reads as a known name that is not defined here.
+const DISABLED_MACRO_COLOR = "8a6d88";
+
+const HLSL_DECLARATION_KEYWORDS = ["cbuffer", "struct", "typedef", "namespace", "true", "false"];
+
+const HLSL_SCALAR_BASES = [
+  "bool",
+  "int",
+  "uint",
+  "half",
+  "float",
+  "double",
+  "real",
+  "min16float",
+  "min16int",
+  "min16uint",
+  "min10float",
+  "snorm",
+  "unorm",
+];
+
+function ensureLanguage(monaco: MonacoLike, id: string): void {
+  const has = monaco.languages.getLanguages().some((item) => item.id === id);
+  if (!has) {
+    monaco.languages.register({ id });
+  }
+}
+
+function unique(values: ReadonlyArray<string>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const value of values) {
+    const normalized = String(value || "").trim();
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    out.push(normalized);
+  }
+  return out;
+}
+
+function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" | "shaderlab"): languages.IMonarchLanguage {
+  const hlslKeywords = unique([
+    ...catalog.keywords.hlsl.core,
+    ...catalog.keywords.hlsl.qualifiers,
+    ...catalog.keywords.hlsl.interpolation,
+    ...HLSL_DECLARATION_KEYWORDS,
+  ]);
+  const shaderlabKeywords = unique([
+    ...catalog.keywords.shaderlab.commands,
+    ...catalog.keywords.shaderlab.propertyAttributes,
+  ]);
+  const keywords = languageId === "shaderlab" ? unique([...shaderlabKeywords, ...hlslKeywords]) : hlslKeywords;
+  const types = unique(catalog.keywords.hlsl.types);
+  const attributes = catalog.keywords.hlsl.attributes.map((item) => item.toLowerCase());
+  const semantics = catalog.keywords.semantics;
+  const pragmas = catalog.keywords.pragmaDirectives.map((item) => item.toLowerCase());
+  const propertyAttributes = catalog.keywords.shaderlab.propertyAttributes;
+  const intrinsics = unique(HLSL_INTRINSIC_NAMES);
+  // Catalog can be incomplete for generated variants, so keep type fallback patterns in tokenizer.
+  const scalarBasePattern = `(?:${unique(HLSL_SCALAR_BASES).join("|")})`;
+  const vectorMatrixPattern = `${scalarBasePattern}(?:[2-4](?:x[2-4])?)`;
+  const resourceTypePattern = String.raw`(?:Texture(?:1D|1DArray|2D|2DArray|2DMS|2DMSArray|3D|Cube|CubeArray)|RWTexture(?:1D|1DArray|2D|2DArray|3D)|Buffer|RWBuffer|ByteAddressBuffer|RWByteAddressBuffer|StructuredBuffer|RWStructuredBuffer|AppendStructuredBuffer|ConsumeStructuredBuffer|InputPatch|OutputPatch|PointStream|LineStream|TriangleStream|RasterizerOrderedTexture(?:1D|1DArray|2D|2DArray|3D)|RasterizerOrderedBuffer|RasterizerOrderedByteAddressBuffer|RasterizerOrderedStructuredBuffer)`;
+
+  return {
+    defaultToken: "",
+    tokenPostfix: ".shader",
+    keywords,
+    types,
+    attributes,
+    semantics,
+    pragmas,
+    propertyAttributes,
+    intrinsics,
+    tokenizer: {
+      root: [
+        // Tokenize #define prefix only, so the replacement expression keeps normal lexical coloring.
+        [
+          /^(\s*#\s*define)(\s+)([A-Za-z_][A-Za-z0-9_]*)/,
+          ["keyword.preprocessor", "white", "identifier.macro"],
+        ],
+        [
+          /^(\s*#\s*pragma)(\s+)([A-Za-z_][A-Za-z0-9_]*)/,
+          [
+            "keyword.preprocessor",
+            "white",
+            { cases: { "@pragmas": "keyword.directive", "@default": "identifier.directive" } },
+          ],
+        ],
+        [
+          /^(\s*#\s*include(?:_with_pragmas)?)(\s+)(\"[^\"]*\")/,
+          ["keyword.preprocessor", "white", "string.include"],
+        ],
+        [/^\s*#\s*\w+/, "keyword.preprocessor"],
+        [
+          /(\[)(\s*)([A-Za-z_][A-Za-z0-9_]*)(\s*(?:\([^\\\]]*\))?)(\s*)(\])/,
+          [
+            "delimiter",
+            "white",
+            {
+              cases: {
+                "@attributes": "keyword.attribute",
+                "@propertyAttributes": "keyword.property-attribute",
+                "@default": "identifier.attribute",
+              },
+            },
+            "meta.attribute.args",
+            "white",
+            "delimiter",
+          ],
+        ],
+        [/[{}()[\]]/, "@brackets"],
+        [/[<>]/, "@brackets"],
+        [/\/\/.*$/, "comment"],
+        [/\/\*/, "comment", "@comment"],
+        [/"([^"\\]|\\.)*$/, "string.invalid"],
+        [/"/, "string", "@string"],
+        [/\d+\.\d+([eE][\-+]?\d+)?[fFhH]?/, "number.float"],
+        [/0[xX][0-9a-fA-F]+/, "number.hex"],
+        [/\d+[uUlL]?/, "number"],
+        [new RegExp(String.raw`\b${vectorMatrixPattern}\b`), "type"],
+        [/\b(?:float16_t|int16_t|uint16_t|int64_t|uint64_t|dword)\b/, "type"],
+        [new RegExp(String.raw`\b${resourceTypePattern}\b`), "type"],
+        [/\b(?:sampler|sampler1D|sampler2D|sampler3D|samplerCUBE|SamplerState|SamplerComparisonState)\b/, "type"],
+        [
+          /(:\s*)([A-Za-z_][A-Za-z0-9_]*)/,
+          ["delimiter", { cases: { "@semantics": "identifier.semantic", "@default": "identifier" } }],
+        ],
+        [/[:;,.]/, "delimiter"],
+        // Keep macro coloring conservative to avoid treating all-caps constants as macro identifiers.
+        [/\b(?:UNITY_[A-Za-z0-9_]+|SHADER_[A-Za-z0-9_]+)\b/, "identifier.macro"],
+        [
+          /[A-Za-z_][\w]*(?=\s*\()/,
+          {
+            cases: {
+              "@keywords": "keyword",
+              "@types": "type",
+              "@intrinsics": "identifier.intrinsic",
+              "@default": "identifier.function",
+            },
+          },
+        ],
+        [
+          /[A-Za-z_][\w]*/,
+          {
+            cases: {
+              "@keywords": "keyword",
+              "@types": "type",
+              "@intrinsics": "identifier.intrinsic",
+              "@default": "identifier",
+            },
+          },
+        ],
+      ],
+      comment: [
+        [/[^/*]+/, "comment"],
+        [/\*\//, "comment", "@pop"],
+        [/[/*]/, "comment"],
+      ],
+      string: [
+        [/[^\\"]+/, "string"],
+        [/\\./, "string.escape"],
+        [/"/, "string", "@pop"],
+      ],
+    },
+  };
+}
+
+export function registerShaderLanguages(
+  monaco: MonacoLike,
+  catalog: UnityLanguageCatalog,
+  options?: ShaderThemeOptions,
+): void {
+  const resolvedThemeOptions: Required<ShaderThemeOptions> = {
+    ...DEFAULT_THEME_OPTIONS,
+    ...(options || {}),
+  };
+  ensureLanguage(monaco, "hlsl");
+  ensureLanguage(monaco, "shaderlab");
+
+  monaco.languages.setMonarchTokensProvider("hlsl", createTokenProvider(catalog, "hlsl"));
+  monaco.languages.setMonarchTokensProvider("shaderlab", createTokenProvider(catalog, "shaderlab"));
+
+  monaco.editor.defineTheme(SHADER_IDE_THEME, {
+    base: "vs-dark",
+    inherit: true,
+    rules: [
+      { token: "comment", foreground: VSC_DARK_PLUS.comment },
+      { token: "keyword", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.preprocessor", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.directive", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.attribute", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.property-attribute", foreground: VSC_DARK_PLUS.keyword },
+      { token: "type", foreground: VSC_DARK_PLUS.type },
+      { token: "identifier.intrinsic", foreground: VSC_DARK_PLUS.function },
+      { token: "identifier.function", foreground: VSC_DARK_PLUS.function },
+      { token: "identifier.attribute", foreground: VSC_DARK_PLUS.variable },
+      { token: "identifier.semantic", foreground: VSC_DARK_PLUS.variable },
+      { token: "identifier.macro", foreground: VSC_DARK_PLUS.keyword },
+      { token: "string", foreground: VSC_DARK_PLUS.string },
+      { token: "string.include", foreground: VSC_DARK_PLUS.string },
+      { token: "meta.attribute.args", foreground: VSC_DARK_PLUS.string },
+      { token: "number", foreground: VSC_DARK_PLUS.number },
+      { token: "number.float", foreground: VSC_DARK_PLUS.number },
+      { token: "number.hex", foreground: VSC_DARK_PLUS.number },
+      // Semantic token types (analysis-core SEMANTIC_LEGEND). Monaco's standalone
+      // theme styles semantic tokens from these rules alone ("type.modifier"
+      // matching); it does not read VS Code's `semanticTokenColors`.
+      { token: "type", foreground: VSC_DARK_PLUS.type },
+      { token: "struct", foreground: VSC_DARK_PLUS.type },
+      { token: "function", foreground: VSC_DARK_PLUS.function },
+      { token: "method", foreground: VSC_DARK_PLUS.function },
+      { token: "variable", foreground: VSC_DARK_PLUS.variable },
+      { token: "parameter", foreground: VSC_DARK_PLUS.variable },
+      { token: "property", foreground: VSC_DARK_PLUS.variable },
+      { token: "macro", foreground: VSC_DARK_PLUS.keyword },
+      ...(resolvedThemeOptions.dimInactiveSemanticTokens
+        ? [
+            ...Object.entries(INACTIVE_SEMANTIC_COLORS).map(([type, color]) => ({ token: `${type}.inactive`, foreground: color })),
+            { token: "macro.disabled", foreground: DISABLED_MACRO_COLOR },
+          ]
+        : []),
+    ],
+    colors: {},
+  });
+  monaco.editor.setTheme(SHADER_IDE_THEME);
+}

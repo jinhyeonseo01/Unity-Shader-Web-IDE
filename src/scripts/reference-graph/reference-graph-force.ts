@@ -3,7 +3,6 @@ import {
   NODE_HEIGHT,
   NODE_WIDTH,
   type GraphLayout,
-  type RadialLayoutVersion,
   type TraversedEdge,
   type TraversedNode,
 } from "./reference-graph-core";
@@ -48,8 +47,6 @@ export type ForceStepContext = {
   tuning: ForceTuning;
   rootFileId: string;
   draggedFileId: string | null;
-  // V2 hint: additional sector/transition knobs are optional to preserve v1 compatibility.
-  layoutVersion?: RadialLayoutVersion;
   sectorByFileId?: Map<string, string>;
   sectorWeightByFileId?: Map<string, number>;
   sharedSectorId?: string;
@@ -102,7 +99,7 @@ const PARENT_SOFT_LIMIT_ABS_PADDING = 26;
 const PARENT_SOFT_LIMIT_RESPONSE = 0.46;
 const PARENT_SOFT_LIMIT_VELOCITY_DAMP = 0.68;
 const LARGE_OUTLIER_RESET_DISTANCE = 460;
-// V2 hint: switch to spatial neighbor interaction on large traversals to avoid sampled-pair instability.
+// Switch to spatial neighbor interaction on large traversals to avoid sampled-pair instability.
 const SPATIAL_INTERACTION_THRESHOLD = 240;
 const SPATIAL_CELL_SIZE = 220;
 const SPATIAL_REPULSION_CELL_RADIUS = 5;
@@ -235,7 +232,7 @@ function applyRepulsionPair(
       ? 1 - sectorMixWeight * 0.28
       : 1 + sectorMixWeight * 0.24;
   const directNeighbors = directNeighborsById.get(a.fileId);
-  // V2 hint: unrelated pairs get extra separation to reduce non-linked card overlap.
+  // Unrelated pairs get extra separation to reduce non-linked card overlap.
   const areDirectNeighbors = Boolean(directNeighbors && directNeighbors.has(b.fileId));
   const relationRepulsionScale = areDirectNeighbors ? 0.92 : 1.24;
   // Shallow nodes repel more strongly than deep nodes.
@@ -304,7 +301,7 @@ function applyCollisionPair(
   const aLocked = a.fileId === draggedFileId || a.fileId === rootFileId;
   const bLocked = b.fileId === draggedFileId || b.fileId === rootFileId;
 
-  // V2 hint: apply direct position correction so overlaps are resolved even when velocity is nearly settled.
+  // Apply direct position correction so overlaps are resolved even when velocity is nearly settled.
   if (correctionMagnitude > 0) {
     if (!aLocked && !bLocked) {
       a.x -= correctionX * 0.5;
@@ -602,7 +599,7 @@ function forEachSpatialPair(
   neighborRadius: number,
   applyPair: (a: ForceNodeState, b: ForceNodeState) => void,
 ): void {
-  // V2 hint: run pair interactions only across local grid neighborhoods.
+  // Run pair interactions only across local grid neighborhoods.
   for (const cell of cells.values()) {
     const indices = cell.indices;
     for (let i = 0; i < indices.length; i += 1) {
@@ -716,9 +713,8 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
   const alphaRelax = Math.pow(alpha, 1.1);
   const rootId = ctx.rootFileId;
   const draggedId = ctx.draggedFileId;
-  const useV2Layout = (ctx.layoutVersion || "v2") === "v2";
-  const sectorByFileId = useV2Layout ? ctx.sectorByFileId : undefined;
-  const sectorWeightByFileId = useV2Layout ? ctx.sectorWeightByFileId : undefined;
+  const sectorByFileId = ctx.sectorByFileId;
+  const sectorWeightByFileId = ctx.sectorWeightByFileId;
   const sharedSectorId = String(ctx.sharedSectorId || "__shared__");
 
   // Conservative force profile: weaker attraction, faster stabilization.
@@ -748,8 +744,8 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     );
     if (target) {
       targetById.set(traversedNode.fileId, target);
-      // V2 hint: pre-accumulate sector centers from current targets for soft cohesion force.
-      if (useV2Layout && sectorByFileId) {
+      // Pre-accumulate sector centers from current targets for soft cohesion force.
+      if (sectorByFileId) {
         const sectorId = String(sectorByFileId.get(traversedNode.fileId) || "");
         const sectorWeight = resolveSectorWeight(traversedNode.fileId, sectorWeightByFileId);
         if (sectorId && sectorWeight > 0) {
@@ -831,8 +827,8 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     node.vx += (target.x - node.x) * radialK * radialBoost * stepDt;
     node.vy += (target.y - node.y) * radialK * radialBoost * stepDt;
 
-    if (useV2Layout && sectorByFileId && sectorWeight > 0) {
-      // V2 hint: depth-aware sector cohesion keeps related nodes close without collapsing layers.
+    if (sectorByFileId && sectorWeight > 0) {
+      // Depth-aware sector cohesion keeps related nodes close without collapsing layers.
       const sectorId = String(sectorByFileId.get(node.fileId) || "");
       const sectorCenter = sectorCenterAccumulator.get(sectorId);
       if (sectorCenter && sectorCenter.weight > 0) {
@@ -991,7 +987,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     node.y += node.vy * stepDt;
 
     if (node.fileId !== rootId) {
-      // V2 hint: global soft limits cap extreme drift before leaf-only guards run.
+      // Global soft limits cap extreme drift before leaf-only guards run.
       const target = targetById.get(node.fileId);
       if (target) {
         const targetSoftLimit = clamp(
@@ -1076,7 +1072,7 @@ export function stepForceSimulation(sim: ForceSimulation, ctx: ForceStepContext,
     }
 
   }
-  // V2 hint: run an extra short spatial overlap cleanup pass after integration.
+  // Run an extra short spatial overlap cleanup pass after integration.
   resolveResidualOverlaps(states, draggedId, rootId);
 
   let totalEnergy = 0;

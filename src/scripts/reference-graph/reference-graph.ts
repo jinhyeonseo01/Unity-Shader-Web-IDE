@@ -1,7 +1,7 @@
-import { buildGraphModel, type GraphModel, type RadialLayoutVersion, type RootRelevanceScore, type TraverseGraphMode } from "./reference-graph-core";
+import { buildGraphModel, type GraphModel, type RootRelevanceScore, type TraverseGraphMode } from "./reference-graph-core";
 import { formatReferenceGraphText, resolveReferenceGraphLocale, type ReferenceGraphLocale } from "./i18n";
-import { resolveLayoutVersionFromUrl, resolveRepresentativeModeFromUrl, resolveTraversalModeFromUrl } from "./url-state";
-import { fetchJsonNoStore } from "../shared/http/fetch-json";
+import { loadUiText } from "../../i18n/ui";
+import { resolveTraversalModeFromUrl } from "./url-state";
 import type { ReferenceGraphManifest } from "./types";
 import { mountLayout, renderError } from "./reference-graph-layout";
 import {
@@ -31,10 +31,6 @@ import {
   syncReferenceGraphPersistedDatasetState,
   type ReferenceGraphOverlaySettingsSnapshot,
 } from "./reference-graph-persisted-state";
-
-async function loadReferenceGraphManifest(versionDir: string): Promise<ReferenceGraphManifest> {
-  return fetchJsonNoStore<ReferenceGraphManifest>(`/generated/${versionDir}/viewer-v2/manifest.json`);
-}
 
 function resolveInitialRootFileId(model: GraphModel, root: HTMLElement): string | null {
   const queryFile = new URL(window.location.href).searchParams.get("file");
@@ -66,9 +62,7 @@ function createRuntimeState(
   manifest: ReferenceGraphManifest,
   model: GraphModel,
   layout: GraphRuntimeState["layout"],
-  layoutVersion: RadialLayoutVersion,
   traversalMode: TraverseGraphMode,
-  representativeMode: "v2" | "legacy",
   overlaySettings: ReferenceGraphOverlaySettingsSnapshot,
 ): GraphRuntimeState {
   return {
@@ -77,9 +71,7 @@ function createRuntimeState(
     manifest,
     model,
     layout,
-    layoutVersion,
     traversalMode,
-    representativeMode,
     selectedRootId: "",
     direction: overlaySettings.direction,
     showCycleReferences: overlaySettings.showCycleReferences,
@@ -111,7 +103,7 @@ function createRuntimeState(
     lastInteractionAt: performance.now(),
     renderedEdges: [],
     nodeElements: new Map(),
-    lastDraggedNode: null,
+    lastNodePress: null,
     interactionTimer: null,
     rootHistoryBackStack: [],
     rootHistoryForwardStack: [],
@@ -122,15 +114,10 @@ function createRuntimeState(
   };
 }
 
-async function bootstrapRoot(root: HTMLElement): Promise<void> {
+// `manifest`: the viewer's manifest (files and include graph from Index v5).
+async function bootstrapRoot(root: HTMLElement, manifest: ReferenceGraphManifest): Promise<void> {
   const locale = resolveReferenceGraphLocale(root);
-  const versionDir = String(root.dataset.viewerVersion || "").trim();
-  if (!versionDir) {
-    renderError(root, formatReferenceGraphText(locale, "error.missingVersion"));
-    return;
-  }
-
-  const manifest = await loadReferenceGraphManifest(versionDir);
+  await loadUiText(locale);
   const model = buildGraphModel(manifest);
   if (model.filesSorted.length === 0) {
     throw new Error(formatReferenceGraphText(locale, "error.noFiles"));
@@ -145,9 +132,7 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
     manifest,
     model,
     layout,
-    resolveLayoutVersionFromUrl(),
     resolveTraversalModeFromUrl(),
-    resolveRepresentativeModeFromUrl(),
     overlaySettings,
   );
   state.renderCallbacks = {
@@ -180,9 +165,9 @@ async function bootstrapRoot(root: HTMLElement): Promise<void> {
   renderGraph(state, { resetViewport: true });
 }
 
-export function mountShaderReferenceGraphs(roots: HTMLElement[]): void {
+export function mountShaderReferenceGraphs(roots: HTMLElement[], manifest: ReferenceGraphManifest): void {
   for (const root of roots) {
-    void bootstrapRoot(root).catch((error: unknown) => {
+    void bootstrapRoot(root, manifest).catch((error: unknown) => {
       const locale = resolveReferenceGraphLocale(root);
       const reason = error instanceof Error ? error.message : String(error);
       renderError(root, formatReferenceGraphText(locale, "error.bootstrap", { reason }));

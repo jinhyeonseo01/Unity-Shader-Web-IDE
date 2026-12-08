@@ -11,36 +11,28 @@ import {
   getSeoRoutePolicy,
   normalizeExactRoutePath,
   normalizeRoutePath,
-} from "../_lib/seo-route-policy.mjs";
-import { toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
+} from "../../src/lib/seo-route-policy.mjs";
+import { IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, hasIdeFileRoute, toIdeFileRoutePath } from "../../src/lib/ide-file-routes.mjs";
+import { buildSymbolPages } from "../../src/lib/symbol-pages.mjs";
+import { readIndexV5 } from "../../src/lib/index-v5.mjs";
+import { LOCALES, getLocaleInfo } from "../../src/lib/locale-codes.mjs";
 
 const repoRoot = process.cwd();
 const distRoot = path.join(repoRoot, "dist");
-const pagefindRoot = path.join(distRoot, "pagefind");
 const publicSurfaceFiles = [
   path.join(repoRoot, "README.md"),
 ];
 const publicSurfaceRoots = [
   path.join(repoRoot, "docs", "specs"),
-  path.join(repoRoot, "docs", "runbooks"),
+  path.join(repoRoot, "docs", "guides"),
 ];
 const LEGACY_ROUTE_PATTERN = /(^|[\s`(,:])\/(?:en\/)?viewer(?:-v2)?\/?(?=[\s`),.:]|$)/m;
 const TRANSLATION_PLACEHOLDER_PATTERN = /@@TOK_[A-Za-z0-9_]+@@/;
-const EXPECTED_HTML_LANG_BY_LOCALE = {
-  ko: "ko",
-  en: "en",
-  zh: "zh-CN",
-  ja: "ja",
-};
-const EXPECTED_OG_LOCALE_BY_LOCALE = {
-  ko: "ko_KR",
-  en: "en_US",
-  zh: "zh_CN",
-  ja: "ja_JP",
-};
+const EXPECTED_HTML_LANG_BY_LOCALE = Object.fromEntries(LOCALES.map((locale) => [locale.code, locale.htmlLang]));
+const EXPECTED_OG_LOCALE_BY_LOCALE = Object.fromEntries(LOCALES.map((locale) => [locale.code, locale.ogLocale]));
 const IDE_CODE_COMPATIBILITY_ROUTES = new Map(
   SUPPORTED_SEO_LOCALES.map((locale) => [
-    normalizeExactRoutePath(locale === DEFAULT_SEO_LOCALE ? "/ide/" : `/${locale}/ide/`),
+    normalizeExactRoutePath(withLocalePrefix("/ide/", locale)),
     IDE_PAGE_ROUTES[locale].code,
   ]),
 );
@@ -71,6 +63,12 @@ function collectFiles(rootDir, predicate) {
   return out.sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
+// One file per chunk (sitemap-symbols-0.xml, ..., sitemap-pages-0.xml for the rest; astro.config.mjs).
+const SITEMAP_FILE_RE = /^sitemap-(?:([a-z]+)-)?\d+\.xml$/i;
+// Route kinds with their own sitemap chunk; their lastmod is the package sync date.
+const SITEMAP_CHUNK_OF_KIND = { "ide-symbol": "symbols", "ide-file": "sources", "ide-folder": "folders" };
+const SITEMAP_DEFAULT_CHUNK = "pages"; // every other route
+
 function collectSitemapEntries() {
   if (!pathExists(distRoot)) {
     throw new Error("dist directory is missing. Run `pnpm build` first.");
@@ -78,7 +76,7 @@ function collectSitemapEntries() {
 
   const sitemapFiles = fs
     .readdirSync(distRoot, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /^sitemap-\d+\.xml$/i.test(entry.name))
+    .filter((entry) => entry.isFile() && SITEMAP_FILE_RE.test(entry.name))
     .map((entry) => path.join(distRoot, entry.name))
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 
@@ -105,31 +103,55 @@ function collectSitemapEntries() {
         if (!rel.includes("alternate") || !href || !hreflang) continue;
         links.push({ hreflang, href });
       }
-      entries.push({ url, links });
+      const chunk = SITEMAP_FILE_RE.exec(path.basename(sitemapPath))?.[1] ?? null;
+      const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]?.trim() || "";
+      entries.push({ url, links, chunk, lastmod });
     }
   }
   return entries;
 }
 
+// Every Index v5 file with an entry page (src/lib/ide-source-index.mjs).
 function collectExpectedIdeFileRoutePaths() {
-  const generatedRoot = path.join(repoRoot, "book", "public", "generated");
+  const generatedRoot = path.join(repoRoot, "public", "generated");
   if (!pathExists(generatedRoot)) return [];
-  const versionDirs = fs
-    .readdirSync(generatedRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && /^urp-/i.test(entry.name))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
-  const versionDir = versionDirs.findLast((entry) =>
-    pathExists(path.join(generatedRoot, entry, "viewer-v2", "manifest.json")),
-  );
-  if (!versionDir) return [];
-  const manifestPath = path.join(generatedRoot, versionDir, "viewer-v2", "manifest.json");
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  const files = Array.isArray(manifest.files) ? manifest.files : [];
-  return files
-    .map((entry) => typeof entry.fileId === "string" ? toIdeFileRoutePath(entry.fileId) : "")
+  return (readIndexV5(generatedRoot)?.manifest.files ?? [])
+    .filter((entry) => typeof entry.fileId === "string" && hasIdeFileRoute(entry.fileId))
+    .map((entry) => toIdeFileRoutePath(entry.fileId))
     .filter((routePath) => routePath.length > 0)
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
+}
+
+// Folder list pages (plan §3.10 3): every folder holding an entry-page file,
+// mapped to the route paths of its direct subfolders and files.
+function collectExpectedIdeFolderChildren() {
+  const generatedRoot = path.join(repoRoot, "public", "generated");
+  const children = new Map();
+  if (!pathExists(generatedRoot)) return children;
+  for (const entry of readIndexV5(generatedRoot)?.manifest.files ?? []) {
+    if (typeof entry.fileId !== "string" || !hasIdeFileRoute(entry.fileId)) continue;
+    const trail = folderTrailOf(entry.fileId);
+    trail.forEach((folder, index) => {
+      if (!children.has(folder.routePath)) children.set(folder.routePath, new Set());
+      children.get(folder.routePath).add(index + 1 < trail.length ? trail[index + 1].routePath : toIdeFileRoutePath(entry.fileId));
+    });
+  }
+  return new Map([...children].map(([routePath, set]) => [routePath, [...set]]));
+}
+
+// Old URLs already in search results move with a 301 (Cloudflare Pages _redirects).
+function checkLegacyRedirects(errors) {
+  const redirectsPath = path.join(distRoot, "_redirects");
+  if (!pathExists(redirectsPath)) {
+    errors.push("missing dist/_redirects (old code pages in search results need their 301)");
+    return;
+  }
+  const rules = new Set(fs.readFileSync(redirectsPath, "utf8").split(/\r?\n/).map((line) => line.trim().split(/\s+/).join(" ")));
+  // Only URLs already in search results keep a 301: the old book site's code pages.
+  const expected = ["/generated/:version/code/URP/* /urp/:splat 301", "/generated/:version/code/CORE/* /core/:splat 301"];
+  for (const rule of expected) {
+    if (!rules.has(rule)) errors.push(`missing 301 rule in dist/_redirects: ${rule}`);
+  }
 }
 
 function resolveBuiltHtmlPath(pathname) {
@@ -145,26 +167,6 @@ function resolveBuiltHtmlPath(pathname) {
   }
 
   return path.join(distRoot, `${trimmedPath}.html`);
-}
-
-function builtHtmlPathToRoutePath(htmlPath) {
-  const relativePath = path.relative(distRoot, htmlPath).replace(/\\/g, "/");
-  if (relativePath === "index.html") {
-    return "/";
-  }
-  if (relativePath.endsWith("/index.html")) {
-    return `/${relativePath.slice(0, -"/index.html".length)}/`;
-  }
-  return `/${relativePath.replace(/\.html$/i, "")}`;
-}
-
-function collectBuiltHtmlRoutePaths() {
-  return collectFiles(
-    distRoot,
-    (filePath) => filePath.endsWith(".html") && !path.relative(distRoot, filePath).replace(/\\/g, "/").startsWith("pagefind/"),
-  )
-    .map((filePath) => builtHtmlPathToRoutePath(filePath))
-    .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
 function readRobotsMeta(htmlSource) {
@@ -217,22 +219,14 @@ function readAlternateLinks(htmlSource) {
   return links;
 }
 
-function hasPagefindBodyMarker(htmlSource) {
-  return /data-pagefind-body(?:=(?:""|"true"|true))?/i.test(htmlSource);
-}
-
-function hasPagefindIgnoreAll(htmlSource) {
-  return /data-pagefind-ignore=["']all["']/i.test(htmlSource);
-}
-
 function readTitleText(htmlSource) {
   const match = htmlSource.match(/<title>([\s\S]*?)<\/title>/i);
   return stripHtmlToText(match?.[1] || "");
 }
 
 function readMetaDescription(htmlSource) {
-  const match = htmlSource.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["'][^>]*>/i);
-  return stripHtmlToText(match?.[1] || "");
+  const match = htmlSource.match(/<meta[^>]+name=["']description["'][^>]+content=(["'])((?:(?!\1)[\s\S])+)\1[^>]*>/i);
+  return stripHtmlToText(match?.[2] || "");
 }
 
 function hasMetaNameContent(htmlSource, metaName) {
@@ -407,7 +401,7 @@ function compareAlternateRoutePath({
 }
 
 function getExpectedAlternateRoutePaths(policy) {
-  if (!policy.baseRoutePath || policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+  if (!policy.baseRoutePath || policy.singleLocale) {
     return new Map();
   }
 
@@ -416,14 +410,14 @@ function getExpectedAlternateRoutePaths(policy) {
     const routePath = withLocalePrefix(policy.baseRoutePath, locale);
     const alternatePolicy = getSeoRoutePolicy(routePath);
     if (!alternatePolicy.indexable) continue;
-    expected.set(locale, routePath);
+    for (const tag of getLocaleInfo(locale).hreflang) expected.set(tag, routePath);
   }
   return expected;
 }
 
 function checkSitemapLanguageAlternates(pathname, sitemapEntry, policy, currentUrl, errors) {
   const links = sitemapEntry?.links || [];
-  if (policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+  if (policy.singleLocale) {
     if (links.length > 0) {
       errors.push(`shader file sitemap route should not advertise unavailable locale alternates: ${pathname}`);
     }
@@ -501,7 +495,7 @@ function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl
   if (!xDefaultHref) {
     errors.push(`missing x-default hreflang: ${pathname}`);
   } else {
-    const expectedXDefaultPath = policy.kind === "ide-file" || policy.kind === "ide-file-index"
+    const expectedXDefaultPath = policy.singleLocale
       ? canonicalUrl.pathname
       : withLocalePrefix(policy.baseRoutePath || "/", DEFAULT_SEO_LOCALE);
     compareAlternateRoutePath({
@@ -514,7 +508,7 @@ function checkLanguageSeo(pathname, htmlSource, policy, currentUrl, canonicalUrl
     });
   }
 
-  if (policy.kind === "ide-file" || policy.kind === "ide-file-index") {
+  if (policy.singleLocale) {
     for (const alternate of alternateLinks) {
       if (alternate.hreflang === "x-default") continue;
       errors.push(`shader file route should not advertise unavailable locale alternate: ${pathname} (${alternate.hreflang})`);
@@ -552,12 +546,11 @@ function checkNoTranslationPlaceholders(pathname, htmlSource, errors) {
   errors.push(`translation placeholder leaked into built HTML: ${pathname} (${match[0]})`);
 }
 
-function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options = {}) {
-  const expectPagefindIgnoreAll = options.expectPagefindIgnoreAll !== false;
+function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
   if (!htmlSource.includes("data-ide-seo-shell")) {
     errors.push(`missing IDE SEO shell marker: ${pathname}`);
   }
-  if (!htmlSource.includes("data-shader-viewer-v2-root")) {
+  if (!htmlSource.includes("data-shader-ide-root")) {
     errors.push(`missing IDE app root marker: ${pathname}`);
   }
   if (!hasJsonLdType(htmlSource, "BreadcrumbList")) {
@@ -569,9 +562,6 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options =
     }
   } else if (!hasJsonLdType(htmlSource, "WebPage")) {
     errors.push(`missing WebPage structured data on IDE utility route: ${pathname}`);
-  }
-  if (expectPagefindIgnoreAll && !hasPagefindIgnoreAll(htmlSource)) {
-    errors.push(`IDE route must opt out of pagefind indexing: ${pathname}`);
   }
   const h1Count = countTagOccurrences(htmlSource, "h1");
   if (h1Count !== 1) {
@@ -613,18 +603,12 @@ function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors, options =
 }
 
 function checkIdeFileSeoShell(pathname, htmlSource, errors) {
-  checkIdeSeoShell(pathname, htmlSource, "code", errors, { expectPagefindIgnoreAll: false });
+  checkIdeSeoShell(pathname, htmlSource, "code", errors);
   if (!htmlSource.includes("data-ide-file-source-index")) {
     errors.push(`missing crawlable IDE file source section: ${pathname}`);
   }
   if (!htmlSource.includes("data-ide-file-source-code")) {
     errors.push(`missing crawlable IDE file code block: ${pathname}`);
-  }
-  if (!hasPagefindBodyMarker(htmlSource)) {
-    errors.push(`IDE file route source section must be the Pagefind body: ${pathname}`);
-  }
-  if (hasPagefindIgnoreAll(htmlSource)) {
-    errors.push(`IDE file route must not opt out of Pagefind indexing: ${pathname}`);
   }
   if (!/data-initial-auto-open=["']true["']/i.test(htmlSource)) {
     errors.push(`IDE file route must auto-open its file tab: ${pathname}`);
@@ -654,16 +638,17 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
   const seoTitle = readTitleText(htmlSource);
   const seoDescription = readMetaDescription(htmlSource);
   const sourceFileName = getIdeFileName(sourceSectionFileId);
-  if (sourceFileName && !seoTitle.includes(`${sourceFileName} | Unity Shader Web IDE Source`)) {
-    errors.push(`IDE file title is missing source filename and IDE source label: ${pathname} -> ${seoTitle}`);
+  // Title: file name first, then package, version and folder; site name last.
+  if (sourceFileName && !(seoTitle.startsWith(`${sourceFileName} — `) && seoTitle.endsWith(" source | Unity Shader Web IDE"))) {
+    errors.push(`IDE file title must be "<file> — <package> <version> <folder> source | Unity Shader Web IDE": ${pathname} -> ${seoTitle}`);
   }
-  for (const snippet of [sourceFileName, "Unity", "URP/Core", "shader source code", "View"]) {
+  for (const snippet of [sourceFileName, "Unity", "shader source"]) {
     if (snippet && !seoDescription.includes(snippet)) {
       errors.push(`IDE file description is missing SEO phrase ${snippet}: ${pathname} -> ${seoDescription}`);
     }
   }
 
-  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-viewer-v2-root");
+  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-ide-root");
   const initialFileId = decodeFileIdAttribute(appRootAttrs.get("data-file-id") || "");
   const preserveSourceRoutePath = appRootAttrs.get("data-preserve-source-route-path") || "";
   if (preserveSourceRoutePath !== pathname) {
@@ -683,6 +668,65 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
   }
 }
 
+function checkIdeSymbolSeoShell(pathname, htmlSource, errors) {
+  checkIdeSeoShell(pathname, htmlSource, "code", errors);
+  const panel = readFirstTagAttributesWithMarker(htmlSource, "details", "data-ide-symbol-panel");
+  if (panel.size === 0) {
+    errors.push(`missing visible IDE symbol panel: ${pathname}`);
+    return;
+  }
+  if ((panel.get("aria-hidden") || "").toLowerCase() === "true" || panel.has("hidden")) {
+    errors.push(`IDE symbol panel must not be hidden: ${pathname}`);
+  }
+  const symbolName = decodeBasicHtmlEntities(panel.get("data-ide-symbol-name") || "");
+  if (!symbolName) {
+    errors.push(`missing IDE symbol panel data-ide-symbol-name: ${pathname}`);
+  }
+  // The page's only h1 is the symbol name, inside the visible panel (not the sr-only scaffold).
+  const heading = stripHtmlToText(readFirstTagText(htmlSource, "h1"));
+  if (symbolName && heading !== symbolName) {
+    errors.push(`IDE symbol page h1 must be the symbol name: ${pathname} (${heading} !== ${symbolName})`);
+  }
+  const seoShell = extractIdeSeoShellFragment(htmlSource);
+  if (seoShell && /<h1\b/i.test(seoShell)) {
+    errors.push(`IDE symbol page h1 must not be in the hidden SEO scaffold: ${pathname}`);
+  }
+  if (!htmlSource.includes(`href="${IDE_SYMBOL_INDEX_ROUTE_PATH}"`)) {
+    errors.push(`IDE symbol page is missing the symbol index link: ${pathname}`);
+  }
+  if (!/data-ide-symbol-definition-link/.test(htmlSource)) {
+    errors.push(`IDE symbol page has no definition links: ${pathname}`);
+  }
+  if (!hasJsonLdType(htmlSource, "SoftwareSourceCode")) {
+    errors.push(`missing SoftwareSourceCode structured data on IDE symbol route: ${pathname}`);
+  }
+
+  const seoTitle = readTitleText(htmlSource);
+  const seoDescription = readMetaDescription(htmlSource);
+  if (symbolName && !seoTitle.startsWith(`${symbolName} — `)) {
+    errors.push(`IDE symbol title must start with the symbol name: ${pathname} -> ${seoTitle}`);
+  }
+  for (const snippet of [symbolName, "Unity", "defined in", "Unity Shader Web IDE"]) {
+    if (snippet && !seoDescription.includes(snippet)) {
+      errors.push(`IDE symbol description is missing SEO phrase ${snippet}: ${pathname} -> ${seoDescription}`);
+    }
+  }
+
+  const appRootAttrs = readFirstTagAttributesWithMarker(htmlSource, "div", "data-shader-ide-root");
+  if (!/data-initial-auto-open=["']true["']/i.test(htmlSource)) {
+    errors.push(`IDE symbol route must auto-open its definition file: ${pathname}`);
+  }
+  if (!decodeFileIdAttribute(appRootAttrs.get("data-file-id") || "")) {
+    errors.push(`missing IDE app initial data-file-id: ${pathname}`);
+  }
+  if (!/^[1-9]\d*$/.test(appRootAttrs.get("data-initial-line") || "")) {
+    errors.push(`IDE symbol route must open at the definition line: ${pathname}`);
+  }
+  if ((appRootAttrs.get("data-preserve-source-route-path") || "") !== pathname) {
+    errors.push(`IDE symbol route must preserve its canonical route path during startup: ${pathname}`);
+  }
+}
+
 function collectHrefValues(htmlSource) {
   const hrefs = [];
   for (const match of String(htmlSource || "").matchAll(/<a\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)) {
@@ -691,24 +735,19 @@ function collectHrefValues(htmlSource) {
   return hrefs;
 }
 
-function checkIdeFileIndexPage(pathname, htmlSource, expectedIdeFileRoutePaths, errors) {
-  if (!htmlSource.includes("data-ide-file-index")) {
-    errors.push(`missing IDE file index marker: ${pathname}`);
-  }
-  if (!htmlSource.includes("data-pagefind-body")) {
-    errors.push(`IDE file index route must be the Pagefind body: ${pathname}`);
-  }
-  if (hasPagefindIgnoreAll(htmlSource)) {
-    errors.push(`IDE file index route must not opt out of Pagefind indexing: ${pathname}`);
+// Crawlable hub pages: /ide/files/ (every file page) and /symbols/ (every symbol page).
+function checkHubPage(pathname, htmlSource, expectedRoutePaths, { label, marker, linkMarker }, errors) {
+  if (!htmlSource.includes(marker)) {
+    errors.push(`missing ${label} marker: ${pathname}`);
   }
   if (!hasJsonLdType(htmlSource, "CollectionPage")) {
-    errors.push(`missing CollectionPage structured data on IDE file index route: ${pathname}`);
+    errors.push(`missing CollectionPage structured data on ${label} route: ${pathname}`);
   }
   if (!hasJsonLdType(htmlSource, "ItemList")) {
-    errors.push(`missing ItemList structured data on IDE file index route: ${pathname}`);
+    errors.push(`missing ItemList structured data on ${label} route: ${pathname}`);
   }
 
-  const sourceLinks = collectHrefValues(htmlSource)
+  const linkSet = new Set(collectHrefValues(htmlSource)
     .map((href) => {
       try {
         return normalizeExactRoutePath(new URL(href, "https://example.com").pathname);
@@ -716,51 +755,15 @@ function checkIdeFileIndexPage(pathname, htmlSource, expectedIdeFileRoutePaths, 
         return "";
       }
     })
-    .filter(Boolean);
-  const sourceLinkSet = new Set(sourceLinks);
-  const declaredLinkCount = (htmlSource.match(/data-ide-file-index-link/g) || []).length;
-  if (declaredLinkCount !== expectedIdeFileRoutePaths.length) {
-    errors.push(
-      `IDE file index link count mismatch: ${pathname} (${declaredLinkCount} !== ${expectedIdeFileRoutePaths.length})`,
-    );
+    .filter(Boolean));
+  const declaredLinkCount = (htmlSource.match(new RegExp(linkMarker, "g")) || []).length;
+  if (declaredLinkCount !== expectedRoutePaths.length) {
+    errors.push(`${label} link count mismatch: ${pathname} (${declaredLinkCount} !== ${expectedRoutePaths.length})`);
   }
-
-  for (const routePath of expectedIdeFileRoutePaths) {
+  for (const routePath of expectedRoutePaths) {
     const exactPath = normalizeExactRoutePath(routePath);
-    if (!sourceLinkSet.has(exactPath)) {
-      errors.push(`IDE file index is missing source link: ${exactPath}`);
-    }
-  }
-}
-
-function checkDocsLayoutSeoShell(pathname, htmlSource, locale, errors) {
-  const mainIndex = findMarkerIndex(htmlSource, "data-docs-main");
-  if (mainIndex < 0) {
-    errors.push(`missing docs main marker: ${pathname}`);
-  }
-
-  const sidebarIndex = findMarkerIndex(htmlSource, "data-docs-sidebar-column");
-  if (sidebarIndex < 0) {
-    errors.push(`missing docs sidebar marker: ${pathname}`);
-  }
-
-  if (mainIndex >= 0 && sidebarIndex >= 0 && mainIndex > sidebarIndex) {
-    errors.push(`docs main content appears after sidebar shell: ${pathname}`);
-  }
-
-  const h1Count = countTagOccurrences(htmlSource, "h1");
-  if (h1Count !== 1) {
-    errors.push(`expected exactly one h1 on docs/home route: ${pathname} (${h1Count})`);
-  }
-
-  checkLocalizedTitleAndHeading(pathname, htmlSource, locale, errors);
-
-  if (locale !== "ko") {
-    const sidebarShell = stripHtmlToText(extractDocsSidebarShell(htmlSource));
-    if (!sidebarShell) {
-      errors.push(`failed to extract docs sidebar shell: ${pathname}`);
-    } else if (containsHangul(sidebarShell)) {
-      errors.push(`localized docs sidebar shell still contains Hangul: ${pathname}`);
+    if (!linkSet.has(exactPath)) {
+      errors.push(`${label} is missing link: ${exactPath}`);
     }
   }
 }
@@ -788,10 +791,10 @@ function checkHomeSeoCopy(pathname, htmlSource, errors) {
   const headingText = readFirstTagText(htmlSource, "h1");
   const descriptionText = readMetaDescription(htmlSource);
 
-  if (!/Unity Web Shader IDE/i.test(titleText)) {
+  if (!/Unity Shader Web IDE/.test(titleText)) {
     errors.push(`homepage title is not IDE-first enough: ${pathname} -> ${titleText}`);
   }
-  if (!/Unity Web Shader IDE/i.test(headingText)) {
+  if (!/Unity Shader Web IDE/.test(headingText)) {
     errors.push(`homepage h1 is not IDE-first enough: ${pathname} -> ${headingText}`);
   }
   if (!/URP\/Core/i.test(descriptionText) || !/intellisense/i.test(descriptionText)) {
@@ -805,15 +808,6 @@ function checkHomeStructuredData(pathname, htmlSource, errors) {
   }
   if (!hasJsonLdType(htmlSource, "WebPage")) {
     errors.push(`missing WebPage structured data on home route: ${pathname}`);
-  }
-}
-
-function checkDocStructuredData(pathname, htmlSource, errors) {
-  if (!hasJsonLdType(htmlSource, "WebPage")) {
-    errors.push(`missing WebPage structured data on docs route: ${pathname}`);
-  }
-  if (!hasJsonLdType(htmlSource, "BreadcrumbList")) {
-    errors.push(`missing BreadcrumbList structured data on docs route: ${pathname}`);
   }
 }
 
@@ -846,13 +840,11 @@ function formatFilePath(filePath) {
 }
 
 function withLocalePrefix(routePath, locale) {
-  if (locale === "ko") {
+  const { prefix } = getLocaleInfo(locale);
+  if (!prefix) {
     return routePath;
   }
-  if (routePath === "/") {
-    return `/${locale}/`;
-  }
-  return `/${locale}${routePath}`;
+  return routePath === "/" ? `/${prefix}/` : `/${prefix}${routePath}`;
 }
 
 function main() {
@@ -860,12 +852,15 @@ function main() {
   const sitemapEntries = collectSitemapEntries();
   const sitemapUrls = sitemapEntries.map((entry) => entry.url);
   const sitemapEntryByUrl = new Map(sitemapEntries.map((entry) => [entry.url, entry]));
-  if (!pathExists(pagefindRoot)) {
-    errors.push("pagefind output is missing. Run `pnpm build` and ensure postbuild indexing succeeds.");
-  } else {
-    const pagefindEntries = fs.readdirSync(pagefindRoot);
-    if (pagefindEntries.length === 0) {
-      errors.push("pagefind output directory is empty.");
+  // Shader source routes sit in their kind's sitemap chunk with a lastmod (plan §3.10 5).
+  for (const entry of sitemapEntries) {
+    const kindChunk = SITEMAP_CHUNK_OF_KIND[getSeoRoutePolicy(new URL(entry.url).pathname).kind];
+    const expectedChunk = kindChunk ?? SITEMAP_DEFAULT_CHUNK;
+    if (entry.chunk !== expectedChunk) {
+      errors.push(`sitemap entry in the wrong file: ${entry.url} is in ${entry.chunk ?? "sitemap-<n>.xml"}, expected sitemap-${expectedChunk}-<n>.xml`);
+    }
+    if (kindChunk && !/^\d{4}-\d{2}-\d{2}/.test(entry.lastmod)) {
+      errors.push(`sitemap entry without lastmod: ${entry.url}`);
     }
   }
 
@@ -887,6 +882,10 @@ function main() {
     sitemapUrls.map((sitemapUrl) => normalizeExactRoutePath(new URL(sitemapUrl).pathname)),
   );
   const expectedIdeFileRoutePaths = collectExpectedIdeFileRoutePaths();
+  const expectedIdeFolderChildren = collectExpectedIdeFolderChildren();
+  checkLegacyRedirects(errors);
+  const expectedIdeSymbolRoutePaths = buildSymbolPages(path.join(repoRoot, "public", "generated"), { expansions: false })
+    .map((symbol) => symbol.routePath);
 
   for (const requiredPath of getRequiredSitemapRoutePaths()) {
     const exactRequiredPath = normalizeExactRoutePath(requiredPath);
@@ -899,6 +898,20 @@ function main() {
     const exactPath = normalizeExactRoutePath(routePath);
     if (!exactSitemapPaths.has(exactPath)) {
       errors.push(`shader file route missing from sitemap: ${exactPath}`);
+    }
+  }
+
+  for (const routePath of expectedIdeSymbolRoutePaths) {
+    const exactPath = normalizeExactRoutePath(routePath);
+    if (!exactSitemapPaths.has(exactPath)) {
+      errors.push(`shader symbol route missing from sitemap: ${exactPath}`);
+    }
+  }
+
+  for (const routePath of expectedIdeFolderChildren.keys()) {
+    const exactPath = normalizeExactRoutePath(routePath);
+    if (!exactSitemapPaths.has(exactPath)) {
+      errors.push(`shader folder route missing from sitemap: ${exactPath}`);
     }
   }
 
@@ -981,28 +994,40 @@ function main() {
       checkIdeFileSeoShell(url.pathname, htmlSource, errors);
     }
 
-    if (policy.kind === "ide-file-index") {
-      checkIdeFileIndexPage(url.pathname, htmlSource, expectedIdeFileRoutePaths, errors);
+    if (policy.kind === "ide-symbol") {
+      checkIdeSymbolSeoShell(url.pathname, htmlSource, errors);
     }
 
-    if (policy.kind === "doc") {
-      checkDocsLayoutSeoShell(url.pathname, htmlSource, policy.locale, errors);
-      if (!hasPagefindBodyMarker(htmlSource)) {
-        errors.push(`indexable docs/home route is missing pagefind body marker: ${url.pathname}`);
+    if (policy.kind === "ide-file-index") {
+      checkHubPage(url.pathname, htmlSource, expectedIdeFileRoutePaths, {
+        label: "IDE file index", marker: "data-ide-file-index", linkMarker: "data-ide-file-index-link",
+      }, errors);
+    }
+
+    if (policy.kind === "ide-folder") {
+      const expectedChildren = expectedIdeFolderChildren.get(normalizeExactRoutePath(url.pathname));
+      if (!expectedChildren) {
+        errors.push(`sitemap includes a folder route with no entry-page files: ${url.pathname}`);
+      } else {
+        const childFolders = expectedChildren.filter((routePath) => getSeoRoutePolicy(routePath).kind === "ide-folder");
+        const childFiles = expectedChildren.filter((routePath) => getSeoRoutePolicy(routePath).kind === "ide-file");
+        checkHubPage(url.pathname, htmlSource, childFolders, {
+          label: "IDE folder index (folders)", marker: "data-ide-folder-index", linkMarker: "data-ide-folder-link",
+        }, errors);
+        checkHubPage(url.pathname, htmlSource, childFiles, {
+          label: "IDE folder index (files)", marker: "data-ide-folder-index", linkMarker: "data-ide-file-index-link",
+        }, errors);
       }
-      if (hasPagefindIgnoreAll(htmlSource)) {
-        errors.push(`indexable docs/home route incorrectly opts out of pagefind: ${url.pathname}`);
-      }
+    }
+
+    if (policy.kind === "ide-symbol-index") {
+      checkHubPage(url.pathname, htmlSource, expectedIdeSymbolRoutePaths, {
+        label: "IDE symbol index", marker: "data-ide-symbol-index", linkMarker: "data-ide-symbol-index-link",
+      }, errors);
     }
 
     if (policy.kind === "home") {
       checkHomeLayoutSeoShell(url.pathname, htmlSource, policy.locale, errors);
-      if (!hasPagefindBodyMarker(htmlSource)) {
-        errors.push(`indexable docs/home route is missing pagefind body marker: ${url.pathname}`);
-      }
-      if (hasPagefindIgnoreAll(htmlSource)) {
-        errors.push(`indexable docs/home route incorrectly opts out of pagefind: ${url.pathname}`);
-      }
     }
 
     if (policy.kind === "home") {
@@ -1010,23 +1035,13 @@ function main() {
       checkHomeSeoCopy(url.pathname, htmlSource, errors);
       checkHomeStructuredData(url.pathname, htmlSource, errors);
     }
-
-    if (policy.kind === "doc") {
-      checkDocStructuredData(url.pathname, htmlSource, errors);
-    }
   }
 
-  const builtDocNoindexPaths = collectBuiltHtmlRoutePaths().filter((routePath) => {
-    const htmlPath = resolveBuiltHtmlPath(routePath);
-    if (!pathExists(htmlPath)) return false;
-    return fs.readFileSync(htmlPath, "utf8").includes("data-docs-main");
-  });
   const explicitNoindexPaths = [...new Set([
     ...IDE_CODE_COMPATIBILITY_ROUTES.keys(),
     ...SUPPORTED_SEO_LOCALES.filter((locale) => !INDEXABLE_HOME_LOCALES.has(locale)).map((locale) =>
-      locale === "ko" ? "/" : `/${locale}/`,
+      withLocalePrefix("/", locale),
     ),
-    ...builtDocNoindexPaths,
   ])];
 
   for (const locale of SUPPORTED_SEO_LOCALES) {
@@ -1035,10 +1050,6 @@ function main() {
       if (!pathExists(htmlPath)) {
         errors.push(`missing built HTML for IDE route: ${normalizeExactRoutePath(routePath)} -> ${formatFilePath(htmlPath)}`);
         continue;
-      }
-      const htmlSource = fs.readFileSync(htmlPath, "utf8");
-      if (!hasPagefindIgnoreAll(htmlSource)) {
-        errors.push(`IDE route must opt out of pagefind indexing: ${normalizeExactRoutePath(routePath)}`);
       }
     }
   }
@@ -1076,9 +1087,6 @@ function main() {
           }
         }
       }
-    }
-    if (!hasPagefindIgnoreAll(htmlSource)) {
-      errors.push(`support route must opt out of pagefind indexing: ${exactPath}`);
     }
     if (
       hasJsonLdType(htmlSource, "WebSite") ||

@@ -1,61 +1,33 @@
-import fs from "node:fs";
-import path from "node:path";
+import { hasIdeFileRoute } from "./ide-file-routes.mjs";
+import { readIndexV5 } from "./index-v5.mjs";
 
-const generatedRoot = path.join(process.cwd(), "book", "public", "generated");
-const versionDirPattern = /^urp-[^/]+$/i;
-const versionSorter = new Intl.Collator("en", {
-  numeric: true,
-  sensitivity: "base",
-});
-
-type ViewerManifestShape = {
-  files?: Array<{ fileId?: unknown }>;
-};
+// Namespace of the IDE's browser storage keys (workspaces, sessions, analyzer
+// links). Not a package version: with one Unity version replaced in place,
+// stored work stays across package updates. Tests pass their own namespace.
+export const VIEWER_STORAGE_VERSION_DIR = "main";
 
 export type ViewerPageContext = {
+  /** Browser storage namespace (`VIEWER_STORAGE_VERSION_DIR`). */
   versionDir: string;
+  /** URP package version of the index (manifest), e.g. `17.6.0`. */
+  packageVersion: string;
   defaultFileId: string | null;
 };
 
-function hasViewerManifest(versionDir: string): boolean {
-  return fs.existsSync(path.join(generatedRoot, versionDir, "viewer-v2", "manifest.json"));
-}
-
-function listViewerVersionDirs(): string[] {
-  if (!fs.existsSync(generatedRoot)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(generatedRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && versionDirPattern.test(entry.name))
-    .map((entry) => entry.name)
-    .filter((versionDir) => hasViewerManifest(versionDir));
-}
-
-function resolveDefaultFileId(versionDir: string): string | null {
-  const manifestPath = path.join(generatedRoot, versionDir, "viewer-v2", "manifest.json");
-  try {
-    const raw = fs.readFileSync(manifestPath, "utf8");
-    const manifest = JSON.parse(raw) as ViewerManifestShape;
-    const firstFile = manifest.files?.find((entry) => typeof entry.fileId === "string");
-    return typeof firstFile?.fileId === "string" ? firstFile.fileId : null;
-  } catch {
-    return null;
-  }
-}
+let cached: ViewerPageContext | null = null;
 
 export function resolveViewerPageContext(): ViewerPageContext {
-  const versionDirs = listViewerVersionDirs();
-  if (versionDirs.length === 0) {
-    throw new Error(
-      `Viewer V2 manifest not found under ${generatedRoot}. Run \`pnpm gen:shader-viewer-index-v2\` first.`,
-    );
+  if (cached) return cached;
+  const index = readIndexV5();
+  if (!index) {
+    throw new Error("Index v5 not found under public/generated/v5. Run `pnpm build:index` first.");
   }
-
-  const versionDir = [...versionDirs].sort((a, b) => versionSorter.compare(a, b)).at(-1)!;
-  return {
-    versionDir,
-    defaultFileId: resolveDefaultFileId(versionDir),
+  const files: Array<{ fileId?: unknown }> = index.manifest.files ?? [];
+  const first = files.find((file) => typeof file.fileId === "string" && hasIdeFileRoute(file.fileId));
+  cached = {
+    versionDir: VIEWER_STORAGE_VERSION_DIR,
+    packageVersion: index.packageVersion,
+    defaultFileId: typeof first?.fileId === "string" ? first.fileId : null,
   };
+  return cached;
 }

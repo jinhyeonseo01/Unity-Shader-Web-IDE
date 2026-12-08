@@ -11,6 +11,7 @@
     --srg-node: #252526;
     --srg-node-shader: #2b2336;
     --srg-node-compute: #1f312d;
+    --srg-node-workspace-stroke: #89d185;
     --srg-node-stroke: #4b4b4b;
     --srg-node-text: #f3f3f3;
     --srg-node-muted: #a4a8ae;
@@ -180,10 +181,7 @@
     padding: 0.76rem;
     background: var(--srg-overlay-bg-strong);
     backdrop-filter: blur(10px) saturate(112%);
-    transform: translate(
-      var(--rg-settings-panel-shift-x, 0px),
-      var(--rg-settings-panel-shift-y, 0px)
-    );
+    transform: translateX(var(--rg-settings-panel-shift-x, 0px));
     box-shadow:
       0 16px 34px rgba(0, 0, 0, 0.5),
       0 0 0 1px rgba(0, 0, 0, 0.18);
@@ -480,13 +478,143 @@
     color: #9d9d9d;
   }
 
+  /* What the graph shows, in words: bottom-left of the canvas, beside the zoom buttons. */
   .shader-refgraph-status {
+    position: absolute;
+    left: 0.55rem;
+    bottom: 0.55rem;
+    z-index: 8;
+    max-width: calc(100% - 17rem);
     margin: 0;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--srg-border);
+    border-radius: 0.4rem;
+    background: var(--srg-overlay-bg);
+    backdrop-filter: blur(8px);
     font-family: var(--srg-ui-font);
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 500;
     line-height: 1.45;
-    color: #9d9d9d;
+    color: #c8c8c8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+
+  /* The legend: the same colors as the cards and lines on the canvas. */
+  .shader-refgraph-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.38rem 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--srg-ui-font);
+    font-size: 0.7rem;
+    color: #c8c8c8;
+  }
+
+  .shader-refgraph-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .shader-refgraph-legend li.is-wide {
+    grid-column: 1 / -1;
+  }
+
+  .shader-refgraph-legend-card {
+    flex: 0 0 auto;
+    width: 1.3rem;
+    height: 0.8rem;
+    border: 1.25px solid var(--srg-node-stroke);
+    border-radius: 0.22rem;
+    background: var(--srg-node);
+  }
+
+  .shader-refgraph-legend-card.is-root {
+    border: 1.9px solid #d7ba7d;
+  }
+
+  .shader-refgraph-legend-card.is-shader {
+    border-color: #a07fdc;
+    background: var(--srg-node-shader);
+  }
+
+  .shader-refgraph-legend-card.is-compute {
+    border-color: #4ec9b0;
+    background: var(--srg-node-compute);
+  }
+
+  .shader-refgraph-legend-card.is-workspace {
+    border-style: dashed;
+    border-color: var(--srg-node-workspace-stroke);
+  }
+
+  .shader-refgraph-legend-line {
+    flex: 0 0 auto;
+    width: 1.3rem;
+    height: 0;
+    border-top: 1.6px solid var(--srg-edge);
+  }
+
+  .shader-refgraph-legend-line.is-extra {
+    border-top-color: var(--srg-edge-cycle);
+  }
+
+  /* Layout tuning and animation speed: folded away under Advanced. */
+  .shader-refgraph-advanced {
+    display: grid;
+    gap: 0.56rem;
+  }
+
+  .shader-refgraph-advanced[open] {
+    padding-bottom: 0.1rem;
+  }
+
+  .shader-refgraph-advanced-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    list-style: none;
+    cursor: pointer;
+    padding: 0.3rem 0.2rem;
+    color: #c8c8c8;
+    font-family: var(--srg-ui-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .shader-refgraph-advanced-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A chevron: right when folded, down when open. */
+  .shader-refgraph-advanced-summary::before {
+    content: "";
+    width: 0.38rem;
+    height: 0.38rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 120ms ease;
+  }
+
+  .shader-refgraph-advanced[open] > .shader-refgraph-advanced-summary::before {
+    transform: rotate(45deg);
+  }
+
+  .shader-refgraph-advanced-summary:hover,
+  .shader-refgraph-advanced-summary:focus-visible {
+    color: #ffffff;
+  }
+
+  .shader-refgraph-advanced[open] > .shader-refgraph-advanced-summary {
+    margin-bottom: 0.56rem;
   }
 
   .shader-refgraph-search-results {
@@ -500,26 +628,26 @@
     background: var(--srg-overlay-surface-strong);
     scrollbar-width: thin;
     scrollbar-color:
-      var(--svv2-scrollbar-thumb, rgba(125, 133, 149, 0.54))
-      var(--svv2-scrollbar-track, rgba(255, 255, 255, 0.035));
+      var(--ide-scrollbar-thumb, rgba(125, 133, 149, 0.54))
+      var(--ide-scrollbar-track, rgba(255, 255, 255, 0.035));
   }
 
   .shader-refgraph-search-results::-webkit-scrollbar {
-    width: var(--svv2-scrollbar-size, 0.46rem);
-    height: var(--svv2-scrollbar-size, 0.46rem);
+    width: var(--ide-scrollbar-size, 0.46rem);
+    height: var(--ide-scrollbar-size, 0.46rem);
   }
 
   .shader-refgraph-search-results::-webkit-scrollbar-track {
-    background: var(--svv2-scrollbar-track, rgba(255, 255, 255, 0.035));
+    background: var(--ide-scrollbar-track, rgba(255, 255, 255, 0.035));
     border-radius: 999px;
   }
 
   .shader-refgraph-search-results::-webkit-scrollbar-thumb {
-    border: 1px solid var(--svv2-scrollbar-thumb-border, rgba(11, 13, 17, 0.48));
+    border: 1px solid var(--ide-scrollbar-thumb-border, rgba(11, 13, 17, 0.48));
     border-radius: 999px;
     background:
       linear-gradient(180deg, rgba(226, 236, 255, 0.08), rgba(226, 236, 255, 0)),
-      var(--svv2-scrollbar-thumb, rgba(125, 133, 149, 0.54));
+      var(--ide-scrollbar-thumb, rgba(125, 133, 149, 0.54));
   }
 
   .shader-refgraph-result-item {
@@ -588,6 +716,43 @@
     display: block;
     cursor: grab;
     user-select: none;
+  }
+
+  /* Zoom buttons, bottom-right of the canvas: −, the scale (press for 100%), +, fit, root. */
+  .shader-refgraph-zoom-controls {
+    position: absolute;
+    right: 0.55rem;
+    bottom: 0.55rem;
+    z-index: 8;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid var(--srg-border);
+    border-radius: 0.4rem;
+    background: var(--srg-overlay-bg);
+    backdrop-filter: blur(8px);
+    cursor: default;
+  }
+
+  .shader-refgraph-zoom-value {
+    @apply inline-flex items-center justify-center rounded-md border outline-none transition-colors;
+    min-width: 3.4rem;
+    height: var(--srg-corner-control-size);
+    padding: 0 0.4rem;
+    border-color: transparent;
+    background: transparent;
+    color: #d4d4d4;
+    font-family: var(--srg-ui-font);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shader-refgraph-zoom-value:hover,
+  .shader-refgraph-zoom-value:focus-visible {
+    border-color: #4b4b4b;
+    color: #ffffff;
+    background: #37373d;
   }
 
   .shader-refgraph-root.is-panning .shader-refgraph-canvas,
@@ -773,6 +938,12 @@
     stroke: #4ec9b0;
   }
 
+  /* Workspace files: dashed green outline over the type's fill (root/hover strokes still win). */
+  .shader-refgraph-node.is-workspace rect {
+    stroke: var(--srg-node-workspace-stroke);
+    stroke-dasharray: 6 3;
+  }
+
   .shader-refgraph-node:hover rect,
   .shader-refgraph-node:focus-visible rect {
     stroke: #007acc;
@@ -835,6 +1006,32 @@
     font-size: 10px;
   }
 
+  .shader-refgraph-node-far-name {
+    display: none;
+    fill: var(--srg-node-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 24px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  /* Zoomed out: only the file name, large enough to read. */
+  .shader-refgraph-root.is-zoomed-out .shader-refgraph-node-far-name {
+    display: inline;
+  }
+
+  .shader-refgraph-root.is-zoomed-out :is(
+    .shader-refgraph-node-kind,
+    .shader-refgraph-node-name,
+    .shader-refgraph-node-dir,
+    .shader-refgraph-node-score,
+    .shader-refgraph-node-root-button,
+    .shader-refgraph-node-link,
+    .shader-refgraph-node-remove-button
+  ) {
+    display: none;
+  }
+
   .shader-refgraph-node-score {
     fill: var(--srg-node-score);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -893,6 +1090,11 @@
   .shader-refgraph-node-remove-button {
     pointer-events: auto;
     cursor: pointer;
+  }
+
+  .shader-refgraph-node-remove-button.is-current-root {
+    cursor: default;
+    opacity: 0.4;
   }
 
   .shader-refgraph-node-remove-button-hit {

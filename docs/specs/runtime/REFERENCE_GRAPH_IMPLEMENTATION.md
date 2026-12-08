@@ -1,8 +1,8 @@
 ---
 title: Reference Graph Implementation Spec
 description: Canonical runtime contract for Shader Reference Graph modules.
-updated: 2026-03-14
-spec_version: 6
+updated: 2026-12-02
+spec_version: 7
 ---
 
 # Reference Graph Implementation
@@ -16,18 +16,21 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 
 ## 2. Canonical Data Source
 
-- Canonical source: `book/public/generated/<version>/viewer-v2/manifest.json`
+- Canonical source: the IDE's viewer manifest (`state.manifest`), built from Index v5
+  (`public/generated/v5/<version>-<digest>/manifest.json`, include edges via
+  `indexIncludeGraph()` in `shader-ide/bootstrap/index-v5-bridge.ts`)
   - `files[]`
   - `includeGraph[]`
-- Does not use symbol chunk indexes.
+- The host passes it to `mountShaderReferenceGraphs(roots, manifest)`; the graph fetches nothing itself.
+- Does not use symbol indexes.
 
 ## 3. Module Ownership
 
 - `types.ts`: minimal graph runtime types.
 - `reference-graph-core.ts`: pure graph model/traversal/layout scoring.
 - `reference-graph-force.ts`: pure force simulation and geometry update helpers.
-- `i18n.ts`: graph locale/text catalog and formatting helpers (`ko/en/zh/ja`).
-- `url-state.ts`: URL option parsing for layout/traversal/representative modes.
+- `i18n.ts`: graph locale/text catalog and formatting helpers (`ko/en/zh-cn/ja`).
+- `url-state.ts`: URL option parsing for the traversal order (`?rg-traversal=dfs`, default BFS).
 - `reference-graph-runtime-types.ts`: runtime-only graph UI state, viewport/pointer types, render callback contracts, and graph runtime constants.
 - `reference-graph-layout.ts`: root markup mount/query, control icon mount, and error rendering.
 - `reference-graph-controls.ts`: control/search/status/settings/history UI sync, root-selection/history actions, overlay open-close/reset, and search-result rendering.
@@ -42,11 +45,11 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
   - helper composition
   - mount error boundary
 - `../shared/http/fetch-json.ts`: shared no-store JSON fetch helper.
-- `../shader-viewer-v2/graph/events.ts`: shared host/runtime event contract (`set-root`).
+- `../shader-ide/graph/events.ts`: shared host/runtime event contract (`set-root`).
 
 ## 4. Runtime Pipeline
 
-1. Load manifest.
+1. Receive the manifest from the host.
 2. Build graph model (nodes/edges/indexes).
 3. Resolve initial root (`query > dataset > fallback`).
 4. Traverse from root (direction/depth/filter aware).
@@ -63,10 +66,10 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
   - `data-rg-overlay-settings` stores normalized settings-overlay state
   - runtime mutations must keep that dataset synced so host recent-history persistence and later graph bootstrap read the same state
 - In the embedded IDE mobile layout, collapsing the top `Files` panel must not shrink the graph canvas row; the graph workbench continues consuming the remaining vertical space.
-- Node file-link action always navigates to the canonical IDE code route (`/ide`, `/en/ide`, `/zh/ide`, `/ja/ide`) with `?file=<fileId>`.
+- Node file-link action always navigates to the canonical IDE code route (`/ide`, `/en/ide`, `/zh-cn/ide`, `/ja/ide`) with `?file=<fileId>`.
 - Host workbench export remains intentionally disabled while the graph page is active; graph exploration state is shareable through page URL/history, but it does not participate in file/ZIP export flows.
 - Manifest file metadata uses `displayPath` for search/filter/display text only; it is not a public-route contract.
-- Graph control/search button labels and aria texts are locale-aware (`ko/en/zh/ja`) and resolve from host locale (`data-svv2-locale` first, then `document.documentElement.lang`).
+- Graph control/search button labels and aria texts are locale-aware (`ko/en/zh-cn/ja`) and resolve from host locale (`data-ide-locale` first, then `document.documentElement.lang`).
 - Graph overlay controls (search/settings/history panels and buttons) use Noto Sans UI typography and compact density tuned for readability in both desktop and mobile viewports.
 - Search/settings overlay panels should follow the same restrained VS-dark panel grammar as IDE detailed settings:
   - accent top rule
@@ -83,7 +86,7 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 
 ## 6. Layout/Scoring Policy (Minimal)
 
-- Topology-first layout with force-based stabilization.
+- Topology-first layout with force-based stabilization. Rings are ordered by sector (pass/package/folder) when sector data exists, otherwise by parent angle only.
 - Representative edge selection supports:
   - primary
   - auxiliary-primary (near tie)
@@ -103,7 +106,5 @@ Scope: `src/scripts/reference-graph/**` runtime behavior.
 ## 8. Validation Commands
 
 - `pnpm check:ide-layout`
-- `pnpm check:refgraph-layout`
-- `pnpm check:refgraph-primary`
-
-Details are operational and kept in workflow docs (`docs/runbooks/SHADER_VIEWER_WORKFLOWS.md`).
+- `pnpm check` (types)
+- No automated layout check: the old `check:refgraph-layout`/`check:refgraph-primary` read the removed v2 manifest and were deleted with it (2026-11-25). Check layout changes in the browser (`/ide/graph/`).

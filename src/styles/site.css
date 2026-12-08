@@ -1,10 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@600;700&display=swap");
-@import "katex/dist/katex.min.css";
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap");
 @import "tailwindcss";
 @import "./shader-viewer-shared.css";
-@import "./shader-viewer-v2.css";
+@import "./shader-ide.css";
 @import "./reference-graph.css";
-@plugin "@tailwindcss/typography";
 
 @theme {
   --color-shell: #f4f7fd;
@@ -22,34 +20,6 @@
 }
 
 @layer base {
-  :root {
-    --docs-sidebar-width-min: 20rem;
-    --docs-sidebar-width-base: 24rem;
-    --docs-sidebar-width-max: 27.6rem;
-    --docs-sidebar-width: clamp(
-      var(--docs-sidebar-width-min),
-      calc(var(--docs-sidebar-width-base) + (100vw - 96rem) * 0.12),
-      var(--docs-sidebar-width-max)
-    );
-    --font-home-body: "Noto Sans KR", "IBM Plex Sans KR", "Noto Sans", "IBM Plex Sans", "Malgun Gothic", sans-serif;
-    --font-home-display: "Noto Sans KR", "IBM Plex Sans KR", "Noto Sans", "IBM Plex Sans", "Malgun Gothic", sans-serif;
-  }
-
-  html[lang^="en"] {
-    --font-home-body: "IBM Plex Sans", "Noto Sans", "Segoe UI", sans-serif;
-    --font-home-display: "Source Serif 4", "IBM Plex Sans", "Noto Sans", Georgia, serif;
-  }
-
-  html[lang^="zh"] {
-    --font-home-body: "PingFang SC", "Microsoft YaHei", "Noto Sans", "Malgun Gothic", sans-serif;
-    --font-home-display: "PingFang SC", "Microsoft YaHei", "Noto Sans", "Malgun Gothic", sans-serif;
-  }
-
-  html[lang^="ja"] {
-    --font-home-body: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans", sans-serif;
-    --font-home-display: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans", sans-serif;
-  }
-
   html {
     font-size: 16.5px;
     scroll-behavior: smooth;
@@ -66,235 +36,11 @@
   ::selection {
     @apply bg-accent-soft text-ink;
   }
-
-  .home-shell {
-    font-family: var(--font-home-body);
-    letter-spacing: -0.012em;
-  }
-
-  .home-shell .home-display {
-    font-family: var(--font-home-display);
-    letter-spacing: -0.022em;
-  }
 }
 
 @layer components {
-  .doc-prose {
-    @apply prose prose-slate max-w-none text-[1.01rem] leading-8;
-  }
-
-  .doc-prose :where(h1, h2, h3, h4) {
-    @apply font-sans font-semibold tracking-tight text-ink;
-    scroll-margin-top: 5.5rem;
-  }
-
-  .doc-prose :where(h2) {
-    @apply mt-12 text-[1.75rem] leading-tight;
-  }
-
-  .doc-prose :where(h3) {
-    @apply mt-10 text-[1.36rem] leading-tight;
-  }
-
-  .doc-prose :where(h4) {
-    @apply mt-8 text-[1.14rem] leading-tight;
-  }
-
-  .doc-prose :where(p, li) {
-    @apply text-[1.01rem] leading-8 text-ink/90;
-  }
-
-  .doc-prose :where(a) {
-    @apply font-medium text-accent decoration-accent/35 decoration-2 underline-offset-4 hover:text-accent-ink;
-  }
-
-  .doc-prose :where(blockquote) {
-    @apply border-l-4 border-accent/35 bg-accent-soft/35 px-5 py-2 text-ink;
-  }
-
-  .doc-prose :where(code):not(pre code) {
-    @apply rounded-md bg-accent-soft/70 px-1.5 py-0.5 font-mono text-[0.86em] text-accent-ink;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  .doc-prose :where(pre) {
-    @apply overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-slate-100 shadow-lg;
-  }
-
-  .doc-prose :where(pre code) {
-    @apply bg-transparent p-0 text-[0.86rem] leading-7 text-slate-100;
-  }
-
-  .doc-prose :where(.expressive-code) {
-    @apply my-6 overflow-hidden rounded-xl border border-slate-800 shadow-lg;
-  }
-
-  .doc-prose :where(.expressive-code pre) {
-    @apply my-0 rounded-none border-0 bg-transparent px-0 py-0 shadow-none;
-  }
-
-  .doc-prose :where(.expressive-code code) {
-    @apply bg-transparent p-0;
-  }
-
-  .doc-prose :where(.expressive-code figcaption) {
-    @apply border-b border-slate-700/60 bg-slate-900/90 px-3 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-slate-300;
-  }
-
-  .doc-prose .md-admonition {
-    @apply my-6 rounded-xl border px-5 py-4 shadow-sm;
-    background: color-mix(in oklab, white 92%, var(--color-accent-soft) 8%);
-    border-color: color-mix(in oklab, var(--color-accent) 28%, white 72%);
-  }
-
-  .doc-prose .md-admonition__label {
-    @apply mb-2 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em];
-    color: color-mix(in oklab, var(--color-accent-ink) 78%, black 22%);
-  }
-
-  .doc-prose .md-admonition > :last-child {
-    margin-bottom: 0;
-  }
-
-  .doc-prose .md-admonition--tip {
-    background: linear-gradient(180deg, rgba(219, 251, 232, 0.78), rgba(255, 255, 255, 0.96));
-    border-color: rgba(52, 211, 153, 0.34);
-  }
-
-  .doc-prose .md-admonition--tip .md-admonition__label {
-    color: #0f766e;
-  }
-
-  .doc-prose .md-admonition--important {
-    background: linear-gradient(180deg, rgba(224, 231, 255, 0.86), rgba(255, 255, 255, 0.96));
-    border-color: rgba(99, 102, 241, 0.34);
-  }
-
-  .doc-prose .md-admonition--important .md-admonition__label {
-    color: #4338ca;
-  }
-
-  .doc-prose .md-admonition--warning,
-  .doc-prose .md-admonition--caution {
-    background: linear-gradient(180deg, rgba(254, 243, 199, 0.88), rgba(255, 255, 255, 0.96));
-    border-color: rgba(245, 158, 11, 0.34);
-  }
-
-  .doc-prose .md-admonition--warning .md-admonition__label,
-  .doc-prose .md-admonition--caution .md-admonition__label {
-    color: #b45309;
-  }
-
-  .doc-prose :where(ul > li)::marker {
-    color: color-mix(in oklab, var(--color-accent) 75%, transparent);
-  }
-
-  .doc-prose .md-table-wrap {
-    @apply my-6 overflow-x-auto rounded-xl border border-line bg-white;
-  }
-
-  .doc-prose .md-table-wrap :where(table) {
-    @apply my-0 min-w-full border-collapse;
-  }
-
-  .doc-prose :where(table) {
-    @apply w-full;
-  }
-
-  .doc-prose :where(table tbody tr:nth-child(even)) {
-    @apply bg-slate-50/55;
-  }
-
-  .doc-prose :where(th) {
-    @apply bg-accent-soft/70 px-3 py-2 font-semibold text-accent-ink;
-  }
-
-  .doc-prose :where(td) {
-    @apply px-3 py-2 text-[0.96rem] leading-7;
-  }
-
   .markdown-body img {
     @apply max-w-full rounded-lg border border-line/70 shadow-sm;
-  }
-
-  .markdown-body .mermaid {
-    @apply my-7 overflow-auto rounded-xl border border-line bg-white px-3 py-3 shadow-sm;
-  }
-
-  .markdown-body .katex-display {
-    @apply my-6 overflow-x-auto overflow-y-hidden py-2;
-  }
-
-  .toc-link.is-active {
-    @apply border-accent/30 bg-accent-soft text-accent-ink shadow-[inset_0_0_0_1px_rgba(63,115,200,0.16)];
-  }
-
-  .sidebar-resize-handle {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 1rem;
-    height: 100%;
-    transform: translateX(50%);
-    cursor: col-resize;
-    touch-action: none;
-    z-index: 30;
-  }
-
-  .sidebar-resize-handle::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 3px;
-    transform: translateX(-50%);
-    border-radius: 999px;
-    background: rgba(63, 115, 200, 0.35);
-    opacity: 0.34;
-    transition: opacity 140ms ease, background-color 140ms ease;
-  }
-
-  .sidebar-resize-handle::after {
-    content: attr(data-resize-hint);
-    position: absolute;
-    top: 1.15rem;
-    left: calc(100% + 0.36rem);
-    border-radius: 999px;
-    border: 1px solid rgba(63, 115, 200, 0.34);
-    background: rgba(255, 255, 255, 0.94);
-    color: #476590;
-    font-family: var(--font-mono);
-    font-size: 0.56rem;
-    letter-spacing: 0.06em;
-    line-height: 1;
-    padding: 0.24rem 0.42rem;
-    white-space: nowrap;
-    box-shadow: 0 8px 20px -16px rgba(20, 40, 80, 0.65);
-    pointer-events: none;
-    opacity: 0;
-    transform: translateY(-2px);
-    transition: opacity 170ms ease, transform 170ms ease;
-  }
-
-  .sidebar-resize-handle:hover::before,
-  .is-sidebar-resizing .sidebar-resize-handle::before {
-    opacity: 1;
-    background: rgba(63, 115, 200, 0.72);
-  }
-
-  .sidebar-resize-handle:hover::after,
-  .show-sidebar-resize-hint .sidebar-resize-handle::after,
-  .is-sidebar-resizing .sidebar-resize-handle::after {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .is-sidebar-resizing {
-    user-select: none;
-    cursor: col-resize;
   }
 
   details > summary {
@@ -304,31 +50,4 @@
   details > summary::-webkit-details-marker {
     display: none;
   }
-
-  @media (max-width: 768px) {
-    .doc-prose {
-      @apply text-[0.95rem] leading-7;
-    }
-
-    .doc-prose :where(h2) {
-      @apply mt-10 text-[1.5rem];
-    }
-
-    .doc-prose :where(h3) {
-      @apply mt-8 text-[1.24rem];
-    }
-
-    .doc-prose :where(h4) {
-      @apply mt-7 text-[1.08rem];
-    }
-
-    .doc-prose :where(p, li) {
-      @apply text-[0.95rem] leading-7;
-    }
-
-    .doc-prose :where(td) {
-      @apply text-[0.9rem] leading-6;
-    }
-  }
-
 }

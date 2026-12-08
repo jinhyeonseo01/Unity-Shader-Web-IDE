@@ -1,3 +1,4 @@
+import { comparePackageOrder } from "../../lib/package-order.mjs";
 import type { ReferenceGraphFileEntry, ReferenceGraphManifest } from "./types";
 import {
   detectLocaleFromPathname,
@@ -14,6 +15,7 @@ export type GraphFileMeta = {
   displayPath: string;
   language: ReferenceGraphFileEntry["language"];
   type: GraphFileType;
+  workspace: boolean;
   basename: string;
   directory: string;
   searchText: string;
@@ -23,7 +25,7 @@ type AggregatedIncludeEdge = {
   source: string;
   target: string;
   count: number;
-  // V2 hint: preserve include-context signals so representative-edge scoring can use manifest semantics.
+  // Preserve include-context signals so representative-edge scoring can use manifest semantics.
   kindCounts: {
     include: number;
     includeWithPragmas: number;
@@ -59,7 +61,7 @@ export type TraversedEdge = {
   count: number;
   // Legacy field name. In practice this now means "secondary dashed edge".
   isCycle: boolean;
-  // V2 hint: near-tie secondary primary edge rendered as thin solid (not dashed reference).
+  // Near-tie secondary primary edge rendered as thin solid (not dashed reference).
   isAuxiliaryPrimary?: boolean;
 };
 
@@ -76,8 +78,6 @@ export type TraverseGraphOptions = {
   previousPrimaryByChild?: Map<string, string>;
   excludedFileIds?: Set<string> | readonly string[] | null;
   allowedFileIds?: Set<string> | readonly string[] | null;
-  // V2 hint: fallback toggle for quick regression checks (`?rg-primary=legacy`).
-  enableRepresentativeV2?: boolean;
 };
 
 export type TraverseGraphMode = "bfs" | "dfs";
@@ -114,18 +114,16 @@ export type GraphLayout = {
   bounds: GraphBounds;
 };
 
-export type RadialLayoutVersion = "v1" | "v2";
-
+// Without `sectorByFileId` the rings are ordered by parent angle only.
 export type BuildRadialLayoutOptions = {
-  version?: RadialLayoutVersion;
-  // V2 hint: sector mapping drives deterministic block ordering inside each depth ring.
+  // Sector mapping drives deterministic block ordering inside each depth ring.
   sectorByFileId?: Map<string, string> | Record<string, string> | null;
   sectorOrderById?: Map<string, number> | Record<string, number> | null;
   sharedSectorId?: string;
 };
 
 type ResolvedRadialLayoutOptions = {
-  version: RadialLayoutVersion;
+  sectored: boolean;
   sectorByFileId: Map<string, string> | null;
   sectorOrderById: Map<string, number> | null;
   sharedSectorId: string;
@@ -219,11 +217,10 @@ function toNumberMap(
 }
 
 function resolveRadialLayoutOptions(options?: BuildRadialLayoutOptions): ResolvedRadialLayoutOptions {
-  // V2 hint: default to v2 and only drop to v1 when explicitly requested.
-  const version = options?.version === "v1" ? "v1" : "v2";
+  const sectorByFileId = toStringMap(options?.sectorByFileId);
   return {
-    version,
-    sectorByFileId: toStringMap(options?.sectorByFileId),
+    sectored: sectorByFileId !== null,
+    sectorByFileId,
     sectorOrderById: toNumberMap(options?.sectorOrderById),
     sharedSectorId: String(options?.sharedSectorId || SHARED_SECTOR_FALLBACK_ID),
   };
@@ -289,13 +286,16 @@ export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
       continue;
     }
 
-    const { basename, directory } = splitFileId(fileId);
+    const workspace = entry.workspace === true;
+    // Workspace files show their workspace path (`Assets/...`), not the `virtual:` id.
+    const { basename, directory } = splitFileId(workspace ? String(entry.displayPath || fileId) : fileId);
     filesById.set(fileId, {
       fileId,
       fileKey: String(entry.fileKey || ""),
       displayPath: String(entry.displayPath || ""),
       language: entry.language,
       type: inferGraphFileType(fileId),
+      workspace,
       basename,
       directory,
       searchText: `${fileId} ${String(entry.displayPath || "")}`.toLowerCase(),
@@ -372,7 +372,7 @@ export function buildGraphModel(manifest: ReferenceGraphManifest): GraphModel {
     list.sort((a, b) => a.source.localeCompare(b.source));
   }
 
-  const filesSorted = [...filesById.values()].sort((a, b) => a.fileId.localeCompare(b.fileId));
+  const filesSorted = [...filesById.values()].sort((a, b) => comparePackageOrder(a.fileId, b.fileId) || a.fileId.localeCompare(b.fileId));
   const filesByType: Record<GraphFileTypeFilter, GraphFileMeta[]> = {
     all: filesSorted,
     shader: [],
@@ -418,12 +418,6 @@ function matchesFileTypeFilter(fileType: GraphFileType, filter: GraphFileTypeFil
   if (filter === "all") return true;
   return fileType === filter;
 }
-
-const FILE_TYPE_PRIORITY: Record<GraphFileType, number> = {
-  shader: 1,
-  compute: 0.82,
-  hlsl: 0.68,
-};
 
 type GraphSearchCacheBucket = {
   lastQuery: string;
@@ -501,33 +495,6 @@ function countStrengthScore(count: number): number {
   return clamp(Math.log1p(Math.max(0, count)) / Math.log(6), 0, 1);
 }
 
-function representativeEdgeScoreLegacy(
-  model: GraphModel,
-  nodeId: string,
-  parentId: string,
-  edge: Pick<TraversedEdge, "count">,
-): number {
-  const nodeMeta = model.filesById.get(nodeId);
-  const parentMeta = model.filesById.get(parentId);
-  if (!nodeMeta || !parentMeta) {
-    return Number.NEGATIVE_INFINITY;
-  }
-
-  const directoryScore = directoryAffinityScore(nodeMeta.directory, parentMeta.directory);
-  const repeatScore = countStrengthScore(edge.count);
-  const typeAffinity = nodeMeta.type === parentMeta.type ? 1 : 0;
-  const parentTypeScore = FILE_TYPE_PRIORITY[parentMeta.type];
-  const nodeTypeScore = FILE_TYPE_PRIORITY[nodeMeta.type];
-
-  return (
-    directoryScore * 0.48 +
-    repeatScore * 0.22 +
-    typeAffinity * 0.16 +
-    parentTypeScore * 0.09 +
-    nodeTypeScore * 0.05
-  );
-}
-
 type RepresentativeCandidate = {
   edgeIndex: number;
   parentId: string;
@@ -573,7 +540,7 @@ type ScoredRepresentativeCandidate = RepresentativeCandidate & {
 
 const REPRESENTATIVE_HYSTERESIS_MARGIN = 0.11;
 const AUXILIARY_PRIMARY_NEAR_TIE_RATIO = 0.94;
-// V2 hint: keep hub penalty static/deterministic so score changes are predictable across runs.
+// Keep hub penalty static/deterministic so score changes are predictable across runs.
 const STATIC_HUB_PATTERNS: RegExp[] = [/\/shaderlibrary\/api\//i, /\/core\.hlsl$/i, /\/common\.hlsl$/i];
 
 const ROLE_PARENT_COMPATIBILITY: Record<GraphRole, Partial<Record<GraphRole, number>>> = {
@@ -633,18 +600,6 @@ const ROLE_PARENT_COMPATIBILITY: Record<GraphRole, Partial<Record<GraphRole, num
     input: 0.54,
   },
 };
-
-function compareRepresentativeCandidates(
-  a: RepresentativeCandidate,
-  b: RepresentativeCandidate,
-  edges: TraversedEdge[],
-): number {
-  const edgeA = edges[a.edgeIndex];
-  const edgeB = edges[b.edgeIndex];
-  if (edgeA.count !== edgeB.count) return edgeB.count - edgeA.count;
-  if (edgeA.source !== edgeB.source) return edgeA.source.localeCompare(edgeB.source);
-  return edgeA.target.localeCompare(edgeB.target);
-}
 
 function compareScoredRepresentativeCandidates(a: ScoredRepresentativeCandidate, b: ScoredRepresentativeCandidate): number {
   if (Math.abs(a.score - b.score) > 1e-9) return b.score - a.score;
@@ -773,7 +728,7 @@ function resolveRepresentativeProfile(rootType: GraphFileType): RepresentativeWe
   };
 }
 
-function representativeEdgeScoreV2(
+function representativeEdgeScore(
   model: GraphModel,
   nodeId: string,
   parentId: string,
@@ -880,102 +835,7 @@ function filterPassPriorityCandidates(
   return candidates;
 }
 
-function buildPrimaryParentByChildFromIndexes(
-  selectedIndexes: Set<number>,
-  edges: TraversedEdge[],
-  depthById: Map<string, number>,
-): Map<string, string> {
-  const primaryParentByChild = new Map<string, string>();
-  for (const edgeIndex of selectedIndexes) {
-    const edge = edges[edgeIndex];
-    if (!edge) continue;
-    const sourceDepth = depthById.get(edge.source);
-    const targetDepth = depthById.get(edge.target);
-    if (sourceDepth === undefined || targetDepth === undefined) continue;
-
-    let childId = "";
-    let parentId = "";
-    if (targetDepth === sourceDepth + 1) {
-      childId = edge.target;
-      parentId = edge.source;
-    } else if (sourceDepth === targetDepth + 1) {
-      childId = edge.source;
-      parentId = edge.target;
-    } else {
-      continue;
-    }
-
-    const existingParentId = primaryParentByChild.get(childId);
-    if (!existingParentId || parentId.localeCompare(existingParentId) < 0) {
-      primaryParentByChild.set(childId, parentId);
-    }
-  }
-  return primaryParentByChild;
-}
-
-function selectPrimaryEdgeIndexesLegacy(
-  model: GraphModel,
-  rootFileId: string,
-  edges: TraversedEdge[],
-  depthById: Map<string, number>,
-): Set<number> {
-  const candidatesByNode = new Map<string, RepresentativeCandidate[]>();
-
-  const pushCandidate = (nodeId: string, parentId: string, edgeIndex: number): void => {
-    if (nodeId === rootFileId) return;
-    const list = candidatesByNode.get(nodeId);
-    if (list) {
-      list.push({ edgeIndex, parentId });
-      return;
-    }
-    candidatesByNode.set(nodeId, [{ edgeIndex, parentId }]);
-  };
-
-  for (let edgeIndex = 0; edgeIndex < edges.length; edgeIndex += 1) {
-    const edge = edges[edgeIndex];
-    const sourceDepth = depthById.get(edge.source);
-    const targetDepth = depthById.get(edge.target);
-    if (sourceDepth === undefined || targetDepth === undefined) continue;
-
-    // Candidate parent relation is based on adjacent BFS layers, independent of edge orientation.
-    if (targetDepth === sourceDepth + 1) {
-      pushCandidate(edge.target, edge.source, edgeIndex);
-      continue;
-    }
-    if (sourceDepth === targetDepth + 1) {
-      pushCandidate(edge.source, edge.target, edgeIndex);
-    }
-  }
-
-  const selected = new Set<number>();
-  for (const [nodeId, candidates] of candidatesByNode.entries()) {
-    let bestCandidate: RepresentativeCandidate | null = null;
-    let bestScore = Number.NEGATIVE_INFINITY;
-    for (const candidate of candidates) {
-      const edge = edges[candidate.edgeIndex];
-      const score = representativeEdgeScoreLegacy(model, nodeId, candidate.parentId, edge);
-      if (score > bestScore + 1e-9) {
-        bestCandidate = candidate;
-        bestScore = score;
-        continue;
-      }
-      if (Math.abs(score - bestScore) > 1e-9 || !bestCandidate) {
-        continue;
-      }
-      if (compareRepresentativeCandidates(candidate, bestCandidate, edges) < 0) {
-        bestCandidate = candidate;
-      }
-    }
-
-    if (bestCandidate) {
-      selected.add(bestCandidate.edgeIndex);
-    }
-  }
-
-  return selected;
-}
-
-function selectRepresentativeEdgeIndexesV2(
+function selectRepresentativeEdgeIndexes(
   model: GraphModel,
   rootFileId: string,
   edges: TraversedEdge[],
@@ -1002,7 +862,7 @@ function selectRepresentativeEdgeIndexesV2(
         .get(edge.source)
         ?.find((outgoingEdge) => outgoingEdge.target === edge.target);
       if (!aggregateEdge) continue;
-      const score = representativeEdgeScoreV2(
+      const score = representativeEdgeScore(
         model,
         nodeId,
         candidate.parentId,
@@ -1052,24 +912,6 @@ function selectRepresentativeEdgeIndexesV2(
     auxiliaryEdgeIndexes,
     primaryParentByChild,
   };
-}
-
-function selectRepresentativeEdgeIndexes(
-  model: GraphModel,
-  rootFileId: string,
-  edges: TraversedEdge[],
-  depthById: Map<string, number>,
-  options?: TraverseGraphOptions,
-): RepresentativeSelection {
-  if (options?.enableRepresentativeV2 === false) {
-    const primaryEdgeIndexes = selectPrimaryEdgeIndexesLegacy(model, rootFileId, edges, depthById);
-    return {
-      primaryEdgeIndexes,
-      auxiliaryEdgeIndexes: new Set<number>(),
-      primaryParentByChild: buildPrimaryParentByChildFromIndexes(primaryEdgeIndexes, edges, depthById),
-    };
-  }
-  return selectRepresentativeEdgeIndexesV2(model, rootFileId, edges, depthById, options);
 }
 
 export function getSearchMatches(
@@ -1222,7 +1064,7 @@ export function traverseGraph(
     }
   }
 
-  // Classify representative edges with V2 context/hub/hysteresis scoring (legacy fallback optional).
+  // Classify representative edges with context/hub/hysteresis scoring.
   const representativeSelection = selectRepresentativeEdgeIndexes(
     model,
     rootFileId,
@@ -1774,7 +1616,7 @@ function compareLayerEntries(
   childRankById: Map<string, number>,
   options: ResolvedRadialLayoutOptions,
 ): number {
-  if (options.version === "v2") {
+  if (options.sectored) {
     const rankDelta = a.sectorRank - b.sectorRank;
     if (rankDelta !== 0) return rankDelta;
 
@@ -1860,14 +1702,14 @@ function clampAngleToWindow(angle: number, start: number, end: number): number {
   return clamp(angle, start, end);
 }
 
-function buildLayerAnglesV2(
+function buildSectorLayerAngles(
   depth: number,
   ordered: OrderedLayerEntry[],
   inheritedAnchorAngles: Array<number | null>,
   radius: number,
   options: ResolvedRadialLayoutOptions,
 ): number[] {
-  // V2 hint: allocate arc windows by sector blocks first, then nudge nodes toward parent anchors.
+  // Allocate arc windows by sector blocks first, then nudge nodes toward parent anchors.
   const count = ordered.length;
   if (count <= 1) {
     return [resolveLayerFallbackStartAngle(depth, count, inheritedAnchorAngles)];
@@ -1875,7 +1717,7 @@ function buildLayerAnglesV2(
 
   const groups = buildSectorWindowGroups(ordered, options);
   if (groups.length <= 1) {
-    return buildLayerAnglesV1(depth, count, inheritedAnchorAngles);
+    return buildEvenLayerAngles(depth, count, inheritedAnchorAngles);
   }
 
   const fallbackStart = resolveLayerFallbackStartAngle(depth, count, inheritedAnchorAngles);
@@ -1939,7 +1781,7 @@ function computeLayerRadius(
   const requiredRadius =
     count > 1 ? Math.max(baseRadius, (count * NODE_X_SPACING) / (Math.PI * 2)) : baseRadius;
   const depthDelta = Math.max(1, depth - previousLayerDepth);
-  // V2 hint: deep sparse layers can stay closer when nearby angular space is available.
+  // Deep sparse layers can stay closer when nearby angular space is available.
   const deepProgress = clamp(
     (depth - RING_GAP_DEEP_START) / Math.max(1, RING_GAP_DEEP_FULL - RING_GAP_DEEP_START),
     0,
@@ -2015,7 +1857,7 @@ function buildInheritedAnchorAngles(
 }
 
 // Initialize per-layer angles around inherited parent headings.
-function buildLayerAnglesV1(
+function buildEvenLayerAngles(
   depth: number,
   count: number,
   inheritedAnchorAngles: Array<number | null>,
@@ -2055,11 +1897,10 @@ function buildLayerAngles(
 ): number[] {
   const count = ordered.length;
   if (count <= 0) return [];
-  // V2 hint: keep v1 path intact for URL fallback/debug parity.
-  if (options.version === "v1") {
-    return buildLayerAnglesV1(depth, count, inheritedAnchorAngles);
+  if (!options.sectored) {
+    return buildEvenLayerAngles(depth, count, inheritedAnchorAngles);
   }
-  return buildLayerAnglesV2(depth, ordered, inheritedAnchorAngles, radius, options);
+  return buildSectorLayerAngles(depth, ordered, inheritedAnchorAngles, radius, options);
 }
 
 // Relax angles to preserve minimum separation while staying close to inherited anchors.
@@ -2202,7 +2043,7 @@ function placeLayerNodes(
   const count = ordered.length;
   for (let i = 0; i < count; i += 1) {
     const baseAngle = depth >= 2 ? normalizeAngle(layerAngles[i]) : layerAngles[i];
-    // V2 hint: choose the nearest low-density slot (angle + small radial offset) before force starts.
+    // Choose the nearest low-density slot (angle + small radial offset) before force starts.
     const placement = resolveLayerPlacement(baseAngle, radius, placedNodes);
     const x = placement.x;
     const y = placement.y;

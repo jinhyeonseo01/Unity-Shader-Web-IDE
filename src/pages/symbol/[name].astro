@@ -1,0 +1,34 @@
+---
+// Symbol entry pages (plan §3.10): `/symbol/<name>/` opens the IDE at the
+// first definition and shows the visible symbol panel.
+import IdeLayout from "../../layouts/IdeLayout.astro";
+import { buildSymbolPages } from "../../lib/symbol-pages.mjs";
+import {
+  getSymbolSeoDescription,
+  getSymbolSeoTitle,
+  type IdeSymbolSeo,
+} from "../../lib/ide-symbol-seo";
+
+export function getStaticPaths() {
+  return (buildSymbolPages() as IdeSymbolSeo[]).map((symbol) => ({
+    params: { name: symbol.name },
+    props: { symbol },
+  }));
+}
+
+const { symbol } = Astro.props as { symbol: IdeSymbolSeo };
+const first = symbol.definitions[0];
+---
+
+<IdeLayout
+  locale="ko"
+  workbenchPage="code"
+  seoTitle={getSymbolSeoTitle(symbol)}
+  seoDescription={getSymbolSeoDescription(symbol)}
+  canonicalPath={symbol.routePath}
+  initialFileId={first.fileId}
+  initialFileAutoOpen={true}
+  initialLine={first.line}
+  initialCol={first.col}
+  symbolSeo={symbol}
+/>

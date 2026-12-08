@@ -25,22 +25,26 @@ import type {
   ReferenceGraphManifest,
   ReferenceGraphShaderPassRange,
 } from "./types";
-import type {
-  GraphRuntimeState,
-  GraphSectorContext,
-  NodeOffset,
-  TouchPinchState,
-  TouchPointerState,
+import {
+  MAX_VIEW_SCALE,
+  MIN_VIEW_SCALE,
+  FAR_VIEW_SCALE,
+  NODE_DOUBLE_PRESS_MS,
+  READABLE_VIEW_SCALE,
+  type GraphRuntimeState,
+  type GraphSectorContext,
+  type NodeOffset,
+  type TouchPinchState,
+  type TouchPointerState,
 } from "./reference-graph-runtime-types";
 import {
   applyCycleReferenceVisibility,
   closeSearchOverlay,
+  selectRootFromInteraction,
   syncStatusText,
 } from "./reference-graph-controls";
 import { renderTraversalScene } from "./reference-graph-scene";
 
-const MIN_VIEW_SCALE = 0.3;
-const MAX_VIEW_SCALE = 2.5;
 const NODE_DRAG_MOVE_THRESHOLD_PX = 12;
 const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
 const TOUCH_PINCH_MIN_DISTANCE_PX = 14;
@@ -122,7 +126,7 @@ function resolveIncludeSourceFileId(edge: ReferenceGraphIncludeEdge): string {
 }
 
 function inferPassRangesFromRootIncludes(includes: ReferenceGraphIncludeEdge[]): ReferenceGraphShaderPassRange[] {
-  // V2 hint: compatibility fallback for old manifest data without `shaderPassRanges`.
+  // Compatibility fallback for old manifest data without `shaderPassRanges`.
   const includeLines = includes
     .map((edge) => Number(edge.range?.start?.line))
     .filter((line) => Number.isFinite(line))
@@ -159,7 +163,7 @@ function resolvePassRangesForRoot(
   rootFileId: string,
   rootIncludes: ReferenceGraphIncludeEdge[],
 ): ReferenceGraphShaderPassRange[] {
-  // V2 hint: prefer generated pass metadata, then fallback to include-line clustering.
+  // Prefer generated pass metadata, then fallback to include-line clustering.
   const explicit = manifest.shaderPassRanges?.[rootFileId] || [];
   const normalizedExplicit = explicit
     .map((range: ReferenceGraphShaderPassRange) => ({
@@ -403,7 +407,7 @@ function finalizeSectorOrder(
   }
 }
 
-// V2: topology-first sector assignment before radial scaffold build.
+// Topology-first sector assignment before radial scaffold build.
 function resolveSectorContext(state: GraphRuntimeState, traversal: GraphTraversalResult): GraphSectorContext {
   const context = createEmptySectorContext();
   if (traversal.nodes.length === 0) {
@@ -418,7 +422,7 @@ function resolveSectorContext(state: GraphRuntimeState, traversal: GraphTraversa
   const packageSectorByFileId = buildPackageDirSectorMap(state, traversal);
 
   if (!rootIsShader) {
-    // V2 hint: non-shader roots stay on package+dir sectors only.
+    // Non-shader roots stay on package+dir sectors only.
     applyPackageDirSectorPolicy(traversal, packageSectorByFileId, context);
     return context;
   }
@@ -473,7 +477,7 @@ function captureRenderedPositionsForTraversal(
   state: GraphRuntimeState,
   traversal: GraphTraversalResult,
 ): Map<string, { x: number; y: number }> {
-  // V2 hint: capture pre-rerender positions to interpolate root/filter transitions in 220ms.
+  // Capture pre-rerender positions to interpolate root/filter transitions in 220ms.
   const fromByFileId = new Map<string, { x: number; y: number }>();
   for (const node of traversal.nodes) {
     const rendered = getRenderedPosition(state, node.fileId);
@@ -495,13 +499,10 @@ function updateLayoutTransitionProgress(state: GraphRuntimeState, now = performa
 }
 
 function resolveRadialLayoutOptions(state: GraphRuntimeState): BuildRadialLayoutOptions {
-  if (state.layoutVersion === "v1" || !state.currentSectorContext) {
-    return { version: "v1" };
-  }
+  if (!state.currentSectorContext) return {};
 
-  // V2 hint: pass sector ordering/options into core radial scaffold builder.
+  // Pass sector ordering/options into core radial scaffold builder.
   return {
-    version: "v2",
     sectorByFileId: state.currentSectorContext.sectorByFileId,
     sectorOrderById: state.currentSectorContext.sectorOrderById,
     sharedSectorId: state.currentSectorContext.sharedSectorId,
@@ -622,7 +623,7 @@ function buildForceStepContext(state: GraphRuntimeState): ForceStepContext | nul
   const transitionProgress = updateLayoutTransitionProgress(state);
   const transitionFromByFileId =
     transitionProgress < 1 ? state.layoutTransition?.fromByFileId || null : null;
-  // V2 hint: activate force-lock only after drag threshold crossing to avoid pre-drag snapback.
+  // Activate force-lock only after drag threshold crossing to avoid pre-drag snapback.
   const activeDraggedFileId = state.nodeDragState?.moved ? state.nodeDragState.fileId : null;
   return {
     traversalNodes: state.currentTraversal.nodes,
@@ -632,14 +633,13 @@ function buildForceStepContext(state: GraphRuntimeState): ForceStepContext | nul
     tuning: state.forceTuning,
     rootFileId: state.selectedRootId,
     draggedFileId: activeDraggedFileId,
-    layoutVersion: state.layoutVersion,
     sectorByFileId: state.currentSectorContext?.sectorByFileId,
     sectorWeightByFileId: state.currentSectorContext?.sectorWeightByFileId,
     sharedSectorId: state.currentSectorContext?.sharedSectorId || SHARED_SECTOR_ID,
     transitionFromByFileId,
     transitionProgress,
-    // V2 hint: re-center severe outliers when topology changes (root/depth/filter).
-    resetLargeOutliers: state.layoutVersion === "v2",
+    // Re-center severe outliers when topology changes (root/depth/filter).
+    resetLargeOutliers: true,
   };
 }
 
@@ -762,6 +762,61 @@ export function syncSimulatedPositionsToTargets(state: GraphRuntimeState, fileId
 export function applyViewportTransform(state: GraphRuntimeState): void {
   const { x, y, scale } = state.viewport;
   state.layout.panZoomEl.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+  state.layout.zoomResetButton.textContent = `${Math.round(scale * 100)}%`;
+  state.layout.zoomOutButton.disabled = scale <= MIN_VIEW_SCALE;
+  state.layout.zoomInButton.disabled = scale >= MAX_VIEW_SCALE;
+  state.root.classList.toggle("is-zoomed-out", scale < FAR_VIEW_SCALE);
+}
+
+/** Zoom by `factor` keeping the canvas point (`canvasX`, `canvasY`) still; the canvas center by default. */
+export function zoomViewportBy(state: GraphRuntimeState, factor: number, canvasX?: number, canvasY?: number): void {
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  setViewportScale(state, state.viewport.scale * factor, canvasX ?? rect.width / 2, canvasY ?? rect.height / 2);
+}
+
+function setViewportScale(state: GraphRuntimeState, scale: number, canvasX: number, canvasY: number): void {
+  const nextScale = clamp(scale, MIN_VIEW_SCALE, MAX_VIEW_SCALE);
+  if (nextScale === state.viewport.scale) return;
+  const worldX = (canvasX - state.viewport.x) / state.viewport.scale;
+  const worldY = (canvasY - state.viewport.y) / state.viewport.scale;
+  state.viewport.scale = nextScale;
+  state.viewport.x = canvasX - worldX * nextScale;
+  state.viewport.y = canvasY - worldY * nextScale;
+  applyViewportTransform(state);
+}
+
+/** 100% around the canvas center. */
+export function resetViewportZoom(state: GraphRuntimeState): void {
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  setViewportScale(state, 1, rect.width / 2, rect.height / 2);
+}
+
+// Where nodes are drawn now, or where the layout is taking them: a new graph animates
+// from the old positions, so its first view aims at the targets.
+type ViewTargets = "rendered" | "layout";
+
+function viewPosition(state: GraphRuntimeState, fileId: string, targets: ViewTargets): PositionedNode | null {
+  return targets === "layout" ? getNodeTargetPosition(state, fileId) : getRenderedPosition(state, fileId);
+}
+
+/** The root in the middle of the canvas, at least readable. */
+export function centerViewportOnRoot(state: GraphRuntimeState, targets: ViewTargets = "rendered"): void {
+  const pos = viewPosition(state, state.selectedRootId, targets);
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  if (!pos || rect.width <= 0 || rect.height <= 0) return;
+  const scale = clamp(Math.max(state.viewport.scale, READABLE_VIEW_SCALE), MIN_VIEW_SCALE, MAX_VIEW_SCALE);
+  state.viewport.scale = scale;
+  state.viewport.x = Math.round(rect.width / 2 - pos.x * scale);
+  state.viewport.y = Math.round(rect.height / 2 - pos.y * scale);
+  applyViewportTransform(state);
+}
+
+// A new graph: everything when it fits at a readable scale, else the root.
+function showNewGraph(state: GraphRuntimeState): void {
+  fitViewportToBounds(state, "layout");
+  if (state.viewport.scale < READABLE_VIEW_SCALE) centerViewportOnRoot(state, "layout");
 }
 
 export function toWorldPointFromClient(
@@ -778,7 +833,7 @@ export function toWorldPointFromClient(
   };
 }
 
-function computeVisibleBounds(state: GraphRuntimeState): {
+function computeVisibleBounds(state: GraphRuntimeState, targets: ViewTargets): {
   minX: number;
   minY: number;
   maxX: number;
@@ -795,7 +850,7 @@ function computeVisibleBounds(state: GraphRuntimeState): {
   let maxY = Number.NEGATIVE_INFINITY;
 
   for (const fileId of layout.positions.keys()) {
-    const pos = getRenderedPosition(state, fileId);
+    const pos = viewPosition(state, fileId, targets);
     if (!pos) continue;
     minX = Math.min(minX, pos.x - NODE_WIDTH / 2);
     minY = Math.min(minY, pos.y - NODE_HEIGHT / 2);
@@ -817,8 +872,8 @@ function computeVisibleBounds(state: GraphRuntimeState): {
   };
 }
 
-export function fitViewportToBounds(state: GraphRuntimeState): void {
-  const bounds = computeVisibleBounds(state);
+export function fitViewportToBounds(state: GraphRuntimeState, targets: ViewTargets = "rendered"): void {
+  const bounds = computeVisibleBounds(state, targets);
   if (!bounds) {
     return;
   }
@@ -979,8 +1034,6 @@ export function refreshGraphGeometry(state: GraphRuntimeState): void {
       binding.labelEl.setAttribute("y", geometry.labelY.toFixed(2));
     }
   }
-
-  syncStatusText(state);
 }
 
 export function buildDragInfluenceFor(state: GraphRuntimeState, fileId: string): Map<string, number> {
@@ -1122,12 +1175,6 @@ export function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boo
     state.layout.canvasWrapEl.releasePointerCapture(event.pointerId);
   }
 
-  if (drag.moved) {
-    state.lastDraggedNode = {
-      fileId: drag.fileId,
-      timestamp: performance.now(),
-    };
-  }
   drag.nodeEl.classList.remove("is-dragging");
   state.nodeDragState = null;
   setInteractionModeClass(state);
@@ -1136,8 +1183,23 @@ export function stopNodeDrag(state: GraphRuntimeState, event: PointerEvent): boo
     setHoveredNode(state, null);
     reheatSimulation(state, 0.32);
   } else {
-    // Treat pointer up below drag threshold as a click-like activation for focus lock.
-    pinHoverToNode(state, drag.fileId);
+    // A pointer up below the drag threshold is the node's click (the canvas holds the
+    // pointer capture, so the browser fires no click or dblclick on the node itself):
+    // the first pins its neighbourhood, a second soon after makes it the root.
+    const now = performance.now();
+    const previous = state.lastNodePress;
+    if (
+      previous &&
+      previous.fileId === drag.fileId &&
+      now - previous.timestamp < NODE_DOUBLE_PRESS_MS &&
+      drag.fileId !== state.selectedRootId
+    ) {
+      state.lastNodePress = null;
+      selectRootFromInteraction(state, drag.fileId, { resetViewport: true, freezeMotion: true, syncUrl: true });
+    } else {
+      state.lastNodePress = { fileId: drag.fileId, timestamp: now };
+      pinHoverToNode(state, drag.fileId);
+    }
   }
   event.preventDefault();
   return true;
@@ -1347,13 +1409,11 @@ export function applyTouchPinch(
 export function renderGraph(state: GraphRuntimeState, options: { resetViewport: boolean }): void {
   stopSimulationLoop(state);
   const rootType: GraphFileType = state.model.filesById.get(state.selectedRootId)?.type || "hlsl";
-  const representativeV2Enabled = state.representativeMode !== "legacy";
   const rootReachableFileIds = buildRootReachableFileSet(state);
   // Keep traversal confined to the alive connected component from the current root.
   const baseTraverseOptions = {
     maxDepth: state.maxDepth,
     traversalMode: state.traversalMode,
-    enableRepresentativeV2: representativeV2Enabled,
     previousPrimaryByChild: state.previousPrimaryByChild,
     excludedFileIds: state.transientRemovedNodeIds,
     allowedFileIds: rootReachableFileIds,
@@ -1368,30 +1428,23 @@ export function renderGraph(state: GraphRuntimeState, options: { resetViewport: 
     state.direction,
     baseTraverseOptions,
   );
-  let nextTraversal = provisionalTraversal;
-  if (state.layoutVersion === "v2" && representativeV2Enabled) {
-    // V2 hint: pass A traversal seeds sector context, pass B applies pass/sector-aware representative scoring.
-    const provisionalSectorContext = resolveSectorContext(state, provisionalTraversal);
-    nextTraversal = traverseGraph(state.model, state.selectedRootId, state.direction, {
-      ...baseTraverseOptions,
-      representativeHints: {
-        rootType,
-        sectorByFileId: provisionalSectorContext.sectorByFileId,
-        sharedSectorId: provisionalSectorContext.sharedSectorId,
-      },
-    });
-  }
+  // Pass A traversal seeds sector context, pass B applies pass/sector-aware representative scoring.
+  const provisionalSectorContext = resolveSectorContext(state, provisionalTraversal);
+  const nextTraversal = traverseGraph(state.model, state.selectedRootId, state.direction, {
+    ...baseTraverseOptions,
+    representativeHints: {
+      rootType,
+      sectorByFileId: provisionalSectorContext.sectorByFileId,
+      sharedSectorId: provisionalSectorContext.sharedSectorId,
+    },
+  });
 
-  const transitionFromByFileId =
-    state.layoutVersion === "v2"
-      ? captureRenderedPositionsForTraversal(state, nextTraversal)
-      : new Map<string, { x: number; y: number }>();
+  const transitionFromByFileId = captureRenderedPositionsForTraversal(state, nextTraversal);
 
   state.currentTraversal = nextTraversal;
   state.previousPrimaryByChild = buildPrimaryParentByChild(nextTraversal);
-  // V2 hint: sector context is resolved once per traversal and reused by layout+force.
-  state.currentSectorContext =
-    state.layoutVersion === "v2" ? resolveSectorContext(state, nextTraversal) : null;
+  // Sector context is resolved once per traversal and reused by layout+force.
+  state.currentSectorContext = resolveSectorContext(state, nextTraversal);
   state.currentLayout = buildRadialLayout(
     nextTraversal.nodes,
     nextTraversal.edges,
@@ -1399,7 +1452,7 @@ export function renderGraph(state: GraphRuntimeState, options: { resetViewport: 
   );
   state.rootScores = computeRootRelevanceScores(nextTraversal, state.selectedRootId, 2);
   state.layoutTransition =
-    state.layoutVersion === "v2" && transitionFromByFileId.size > 0
+    transitionFromByFileId.size > 0
       ? {
           startedAt: performance.now(),
           durationMs: LAYOUT_TRANSITION_DURATION_MS,
@@ -1433,7 +1486,7 @@ export function renderGraph(state: GraphRuntimeState, options: { resetViewport: 
   applyHoverState(state);
 
   if (options.resetViewport) {
-    fitViewportToBounds(state);
+    showNewGraph(state);
   } else {
     applyViewportTransform(state);
   }

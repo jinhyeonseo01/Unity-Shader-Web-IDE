@@ -1,4 +1,6 @@
 ---
+import { folderTrailOf } from "../lib/ide-file-routes.mjs";
+
 interface ShaderFileSeo {
   fileId: string;
   displayPath: string;
@@ -13,18 +15,23 @@ interface ShaderFileSeo {
 interface Props {
   file: ShaderFileSeo;
   mainIdeHref: string;
+  /** Symbol pages of the symbols this file defines (internal links). */
+  symbolLinks?: Array<{ name: string; kind: string; routePath: string }>;
   defaultOpen?: boolean;
 }
 
 const {
   file,
   mainIdeHref,
+  symbolLinks = [],
   defaultOpen = false,
 } = Astro.props as Props;
 
 const encodedFileId = encodeURIComponent(file.fileId);
 const pathParts = file.displayPath.split("/");
 const fileName = pathParts[pathParts.length - 1] || file.displayPath;
+// Folder list pages of the package and folders holding this file (plan §3.10 3).
+const folderTrail = folderTrailOf(file.fileId);
 const formattedLineCount = file.lineCount.toLocaleString("en-US");
 const formattedSymbolCount = file.symbolCount.toLocaleString("en-US");
 const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
@@ -34,7 +41,6 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
   id="full-source-transcript"
   class="shader-file-source-panel"
   data-ide-file-source-index
-  data-pagefind-body
   data-ide-file-id={encodedFileId}
   data-ide-file-source-default={defaultOpen ? "open" : "collapsed"}
   open={defaultOpen ? true : undefined}
@@ -54,12 +60,18 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
       <span class="shader-file-source-panel__toggle-open">Hide source</span>
       <span class="shader-file-source-panel__toggle-closed">Show source</span>
     </span>
+    <!-- Beside the toggle so it shows with the source hidden too. -->
+    <a class="shader-file-source-panel__main-link" href={mainIdeHref}>Open in IDE</a>
   </summary>
   <div class="shader-file-source-panel__body">
     <div class="shader-file-source-panel__toolbar">
       <div class="shader-file-source-panel__tab-row">
         <span class="shader-file-source-panel__tab" aria-current="true">{fileName}</span>
-        <span class="shader-file-source-panel__breadcrumb">{file.displayPath}</span>
+        <nav class="shader-file-source-panel__breadcrumb" aria-label={`Folders of ${fileName}`}>
+          {folderTrail.map((folder) => (
+            <><a href={folder.routePath} data-ide-folder-link>{folder.name}</a>/</>
+          ))}{fileName}
+        </nav>
       </div>
       <dl class="shader-file-source-panel__stats">
         <div>
@@ -79,10 +91,20 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
           <dd>{formattedIncludesCount}</dd>
         </div>
       </dl>
-      <a class="shader-file-source-panel__main-link" href={mainIdeHref}>
-        Open IDE root
-      </a>
     </div>
+    {symbolLinks.length > 0 && (
+      <nav class="shader-entry-links shader-file-source-panel__symbols" aria-label={`Symbols defined in ${fileName}`}>
+        <h2 class="shader-entry-links__heading">Symbols defined in {fileName}</h2>
+        <ul>
+          {symbolLinks.map((symbol) => (
+            <li>
+              <a href={symbol.routePath} data-ide-file-symbol-link>{symbol.name}</a>
+              <span>{symbol.kind}</span>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
     <h2 class="sr-only">{file.displayPath} full source</h2>
     <pre data-ide-file-source-code><code>{file.source}</code></pre>
   </div>
