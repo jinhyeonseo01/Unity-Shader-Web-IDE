@@ -128,5 +128,3 @@ export function intrinsicNames(): string[] {
   return Object.keys(RULES).sort();
 }
 
-export const TEXTURE_METHODS = ["Sample", "SampleLevel", "SampleBias", "SampleGrad", "SampleCmp", "SampleCmpLevelZero", "Load", "Gather", "GatherRed", "GatherGreen", "GatherBlue", "GatherAlpha", "GetDimensions", "CalculateLevelOfDetail"];
-export const BUFFER_METHODS = ["Load", "Load2", "Load3", "Load4", "Store", "Store2", "Store3", "Store4", "GetDimensions", "Append", "Consume", "IncrementCounter", "DecrementCounter"];

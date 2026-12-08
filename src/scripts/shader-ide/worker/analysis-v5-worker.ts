@@ -23,7 +23,8 @@ import { unitKey } from "../../../analysis-core/index-client/chunk";
 import type { UnitServices } from "../../../analysis-core/services/services";
 import type { Location } from "../../../analysis-core/preprocess/preprocessor";
 import { typeToString } from "../../../analysis-core/types/type";
-import { BUFFER_METHODS, TEXTURE_METHODS, intrinsicNames } from "../../../analysis-core/types/builtins";
+import { intrinsicNames } from "../../../analysis-core/types/builtins";
+import { methodNames } from "../../../analysis-core/types/builtin-signatures";
 import { SourceFile } from "../../../analysis-core/text/source-file";
 import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
 import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderlab-outline";
@@ -478,14 +479,15 @@ async function handle(req: Request): Promise<unknown> {
       while (type && type.k === "array") type = type.elem;
       if (type?.k === "struct") {
         for (const s of symbols) {
-          if (s.container === type.symbolId && (s.kind === "field" || s.kind === "function")) add(s.name, s.kind === "field" ? "field" : "method", `${typeToString(s.type)}${s.params ? `(${s.params.types.map(typeToString).join(", ")})` : ""}`);
+          if (s.container === type.symbolId && (s.kind === "field" || s.kind === "function")) add(s.name, s.kind === "field" ? "field" : "method", `${typeToString(s.type)}${s.params ? `(${s.params.labels.join(", ")})` : ""}`);
         }
       } else if (type && (type.k === "vector" || type.k === "scalar")) {
         const n = type.k === "vector" ? type.n : 1;
         for (const set of ["xyzw", "rgba"]) for (let k = 0; k < n; k += 1) add(set[k], "field", type.base);
         add(set4(n, "xyzw"), "field", typeToString(type));
       } else if (type?.k === "object") {
-        for (const m of /Buffer/.test(type.name) ? BUFFER_METHODS : TEXTURE_METHODS) add(m, "method", type.name);
+        // Only the methods this type has (no `Sample` on an RW texture), with the first overload's parameters.
+        for (const { name, first } of methodNames(type)) add(name, "method", `${first.head.split(" ")[0]}(${first.params.join(", ")})`);
       }
       return [...out.values()].filter((c) => c.label.toLowerCase().startsWith(member[2].toLowerCase())).slice(0, 200);
     }
@@ -496,7 +498,7 @@ async function handle(req: Request): Promise<unknown> {
       const local = s.id.includes("@");
       if (local && (s.location.fileId !== req.fileId || s.location.start >= cursor)) continue;
       if (s.kind === "function" && s.container) continue;
-      add(s.name, s.kind, s.kind === "function" ? `${typeToString(s.type)}(${s.params?.types.map(typeToString).join(", ") ?? ""})` : typeToString(s.type));
+      add(s.name, s.kind, s.kind === "function" ? `${typeToString(s.type)}(${s.params?.labels.join(", ") ?? ""})` : typeToString(s.type));
     }
     for (const m of services.unit.macros.symbols.values()) if (m.name.toLowerCase().startsWith(lower)) add(m.name, "macro", "#define");
     for (const n of intrinsicNames()) if (n.toLowerCase().startsWith(lower)) add(n, "function", "intrinsic");

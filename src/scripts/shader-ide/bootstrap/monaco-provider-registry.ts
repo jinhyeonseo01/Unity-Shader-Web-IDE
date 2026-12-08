@@ -92,7 +92,7 @@ export function createMonacoProviderRegistry(
       // Hover verbosity per shown hover: 1 lists every overload of a function.
       const hoverLevels = new WeakMap<languages.Hover, number>();
       state.monaco.languages.registerHoverProvider(languageId, {
-        provideHover: async (model, position, token, context) => {
+        provideHover: async (model, position, _token, context) => {
           const request = context?.verbosityRequest;
           const level = request ? Math.max(0, Math.min(1, (hoverLevels.get(request.previousHover) ?? 0) + request.verbosityDelta)) : 0;
           const fileId = tryGetModelFileId(model);
@@ -131,7 +131,7 @@ export function createMonacoProviderRegistry(
 
       state.monaco.languages.registerCompletionItemProvider(languageId, {
         triggerCharacters: [".", ":", "[", "#", "_"],
-        provideCompletionItems: async (model, position, _context, token) => {
+        provideCompletionItems: async (model, position) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return { suggestions: [] };
           // Workspace files: scope- and type-aware completion from the new core.
@@ -150,7 +150,7 @@ export function createMonacoProviderRegistry(
       state.monaco.languages.registerSignatureHelpProvider(languageId, {
         signatureHelpTriggerCharacters: ["(", ","],
         signatureHelpRetriggerCharacters: [","],
-        provideSignatureHelp: async (model, position, token) => {
+        provideSignatureHelp: async (model, position) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) return null;
           // Workspace files: overloads of the enclosing call from the new core.
@@ -224,7 +224,7 @@ export function createMonacoProviderRegistry(
           tokenModifiers: [...SEMANTIC_LEGEND.tokenModifiers],
         }),
         onDidChange: state.semanticTokensDidChange.event,
-        provideDocumentSemanticTokens: async (model, _lastResultId, token) => {
+        provideDocumentSemanticTokens: async (model) => {
           const fileId = tryGetModelFileId(model);
           if (!fileId) {
             return { data: new Uint32Array() };

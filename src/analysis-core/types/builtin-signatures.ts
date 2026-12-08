@@ -212,6 +212,23 @@ function bufferMethods(name: string, elem: string, method: string): BuiltinSigna
   return [];
 }
 
+// Every method name the tables know; `methodNames` keeps those a type has.
+const METHOD_NAMES = [
+  "Sample", "SampleBias", "SampleLevel", "SampleGrad", "SampleCmp", "SampleCmpLevelZero", "Load",
+  "Gather", "GatherRed", "GatherGreen", "GatherBlue", "GatherAlpha", "GetDimensions", "GetSamplePosition",
+  "CalculateLevelOfDetail", "CalculateLevelOfDetailUnclamped",
+  "Load2", "Load3", "Load4", "Store", "Store2", "Store3", "Store4", "Append", "Consume", "IncrementCounter", "DecrementCounter",
+  "InterlockedAdd", "InterlockedMin", "InterlockedMax", "InterlockedOr", "InterlockedAnd", "InterlockedXor", "InterlockedExchange",
+];
+
+/** The methods of an object type, each with its first overload (completion lists them). */
+export function methodNames(object: Type): Array<{ name: string; first: BuiltinSignature }> {
+  return METHOD_NAMES.flatMap((name) => {
+    const [first] = methodSignatures(object, name);
+    return first ? [{ name, first }] : [];
+  });
+}
+
 /** Overloads of `object.method(...)`, the head without the object (`float4 Sample`). */
 export function methodSignatures(object: Type, method: string): BuiltinSignature[] {
   if (object.k !== "object") return [];

@@ -32,13 +32,12 @@ export type SignatureInfo = {
 export type SignatureHelp = { signatures: SignatureInfo[]; activeSignature: number; activeParameter: number };
 
 /** The call around `offset`: its name and the arguments typed so far (the last one is being typed).
- *  `receiver`: for `x.Name(`, the tokens of `x` when it is a plain name (`null` otherwise);
- *  `method` tells a method call from a plain one either way. */
-export type EnclosingCall = { name: string; nameStart: number; args: Token[][]; method: boolean; receiver: Token | null };
+ *  `method`: written `x.Name(`; `receiver`: the token of `x` when it is a plain name (null otherwise). */
+type EnclosingCall = { name: string; args: Token[][]; method: boolean; receiver: Token | null };
 
 const STATEMENT_END = new Set([";", "{", "}"]);
 
-export function enclosingCall(file: SourceFile, offset: number): EnclosingCall | null {
+function enclosingCall(file: SourceFile, offset: number): EnclosingCall | null {
   const tokens = lex(file, { end: offset }).filter((t) => t.kind !== "eof" && t.end <= offset);
   let depth = 0;
   let open = -1;
@@ -70,7 +69,7 @@ export function enclosingCall(file: SourceFile, offset: number): EnclosingCall |
   const method = dot?.kind === "punct" && dot.text === ".";
   const before = method ? tokens[open - 3] : undefined;
   const receiver = before?.kind === "identifier" && !(tokens[open - 4]?.kind === "punct" && tokens[open - 4].text === ".") ? before : null;
-  return { name: nameToken.text, nameStart: nameToken.start, args, method, receiver };
+  return { name: nameToken.text, args, method, receiver };
 }
 
 function joinSignature(head: string, params: readonly string[]): Pick<SignatureInfo, "label" | "parameters"> {
