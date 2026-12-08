@@ -12,8 +12,7 @@ import { restoreReleasedIndex } from "./_lib/index-release.mjs";
 
 try {
   if (process.env.CF_PAGES) {
-    process.stdout.write(`[ensure-index] restored the released index (${restoreReleasedIndex().slice(0, 12)})
-`);
+    process.stdout.write(`[ensure-index] restored the released index (${restoreReleasedIndex().slice(0, 12)})\n`);
   } else {
     ensureIndex({ force: process.argv.includes("--force") });
   }

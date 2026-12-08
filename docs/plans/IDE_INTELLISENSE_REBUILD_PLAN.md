@@ -749,7 +749,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 8 심볼 설명 | 영어 설명 483개(`src/data/symbol-descriptions.json`, 검수 문서 `docs/reviews/symbol-descriptions-2026-12-09.md`) — `af416bf8` | 남은 작업 1~8 |
 | 파서: 가짜 함수 색인 | include 없이 분석되는 파일의 매크로를 함수로 만들지 않음 — `c710c986` | 남은 작업 1~8 |
 | 10 `.cginc` 보강 | Built-in 심볼 페이지, 분석용 가상 셰이더, 뷰어가 `<BUILTIN>` 파일에 답함 — `a158bc42`, `4b60100e`, `3f2c96c5` | 남은 작업 1~8 |
-| 배포 방식 B | Cloudflare는 사이트만 빌드하고, 색인은 `release/index-v5/`에 커밋(`pnpm release:index`). 아래 "배포" — 이 커밋 | 배포 |
+| 배포 방식 B | Cloudflare는 사이트만 빌드하고, 색인은 `release/index-v5/`에 커밋(`pnpm release:index`). 아래 "배포" — `f8ae0b2b` | 배포 |
 
 "기록" 열은 기록 문서 §9의 절 이름이다("남은 작업 1~8"은 "남은 작업 1~8의 기록"). R1~R11·W1~W7은 기록 문서 "남은 작업 R1~R11과 워크스페이스 W1~W7" 아래에 있다.
 
