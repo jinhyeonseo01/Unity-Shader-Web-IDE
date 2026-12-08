@@ -2,12 +2,14 @@
 // analyzed inside a pass unit that includes it. This module indexes which
 // pass units include each file and picks a default host.
 //
-// Default host rule (plan §3.7): prefer the Lit ForwardLit pass, then any
+// Default host rule (plan §3.7): an analysis host of the built-in headers
+// (builtin-hosts.ts) first; else prefer the Lit ForwardLit pass, then any
 // other "Forward" pass, then the pass with the smallest unit (fewest files)
 // for a stable, focused context; ties break on shader path and pass index.
 
 import type { SourceFile } from "../text/source-file";
 import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
+import { analysisHostRank } from "./builtin-hosts";
 import { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, type UnityPlatformId } from "./unity-pass-unit";
 
 export type HostPass = {
@@ -56,11 +58,16 @@ export function buildHostIndex(params: {
 export function defaultHost(index: HostIndex, headerFileId: string): HostPass | null {
   const hosts = index.get(headerFileId);
   if (!hosts || hosts.length === 0) return null;
-  const score = (h: HostPass) => [
-    h.shaderFileId.endsWith("/Lit.shader") && h.passName === "ForwardLit" ? 0 : 1,
-    /forward/i.test(h.passName ?? "") ? 0 : 1,
-    h.fileCount,
-  ];
+  const score = (h: HostPass) => {
+    const rank = analysisHostRank(h.shaderFileId);
+    if (rank !== null) return [0, rank, h.passIndex];
+    return [
+      1,
+      h.shaderFileId.endsWith("/Lit.shader") && h.passName === "ForwardLit" ? 0 : 1,
+      /forward/i.test(h.passName ?? "") ? 0 : 1,
+      h.fileCount,
+    ];
+  };
   return [...hosts].sort((a, b) => {
     const sa = score(a);
     const sb = score(b);

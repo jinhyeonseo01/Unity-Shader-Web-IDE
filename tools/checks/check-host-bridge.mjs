@@ -15,6 +15,7 @@ const { PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { preprocessUnityPass, standaloneDefines } = await core("unit/unity-pass-unit.ts");
 const { buildHostIndex, defaultHost } = await core("unit/host-bridge.ts");
+const { ANALYSIS_HOST_FILE_IDS } = await core("unit/builtin-hosts.ts");
 const { parseHlsl } = await core("hlsl/parser.ts");
 const { bindUnit } = await core("bind/binder.ts");
 
@@ -36,7 +37,7 @@ for (const [alias, dir] of Object.entries(PACKAGE_SOURCE_DIRS)) {
 }
 
 const started = Date.now();
-const index = buildHostIndex({ shaderFileIds: shaders.sort(), loadFile: load, resolveInclude });
+const index = buildHostIndex({ shaderFileIds: [...shaders.sort(), ...ANALYSIS_HOST_FILE_IDS], loadFile: load, resolveInclude });
 const indexMs = Date.now() - started;
 
 const count = (tokens, bound, fileId) => {

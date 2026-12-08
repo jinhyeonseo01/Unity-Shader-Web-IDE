@@ -13,6 +13,7 @@ import { createIncludeResolver, DEFAULT_PACKAGE_ALIASES, type PackageAlias } fro
 import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
 import { DEFAULT_UNITY_PLATFORM, preprocessUnityPass, splitProfileKeywords, standaloneDefines, standaloneSegments, type UnityPlatformId } from "./unity-pass-unit";
 import { UnitServices } from "../services/services";
+import { analysisHostSource } from "./builtin-hosts";
 
 export type WorkspaceAnalyzerOptions = {
   fetchSource: (fileId: string) => Promise<string | null>; // package and workspace sources
@@ -56,7 +57,7 @@ export class WorkspaceAnalyzer {
   /** Text of a file (workspace overlay or fetched source), loading it if needed. */
   async sourceText(fileId: string): Promise<string | null> {
     if (!this.files.has(fileId)) {
-      const text = this.overlays.get(fileId) ?? (await this.options.fetchSource(fileId));
+      const text = this.overlays.get(fileId) ?? analysisHostSource(fileId) ?? (await this.options.fetchSource(fileId));
       this.files.set(fileId, text === null ? null : new SourceFile(fileId, text));
     }
     return this.files.get(fileId)?.text ?? null;

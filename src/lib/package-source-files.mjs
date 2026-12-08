@@ -1,11 +1,13 @@
 // Package shader sources on disk (`Packages/`) as analysis-core SourceFiles,
 // for the build tools, checks and build-time pages: `load(fileId)` (cached,
-// null when the file is missing) and the include resolver over the same files.
+// null when the file is missing; also serves the built-in analysis hosts) and
+// the include resolver over the same files.
 
 import fs from "node:fs";
 import path from "node:path";
 import { SourceFile } from "../analysis-core/text/source-file.ts";
 import { createIncludeResolver, PACKAGE_SOURCE_DIRS } from "../analysis-core/preprocess/include-resolver.ts";
+import { analysisHostSource } from "../analysis-core/unit/builtin-hosts.ts";
 
 export function createPackageSourceFiles(repoRoot = path.resolve(".")) {
   const cache = new Map();
@@ -13,7 +15,8 @@ export function createPackageSourceFiles(repoRoot = path.resolve(".")) {
     if (cache.has(fileId)) return cache.get(fileId);
     const alias = Object.keys(PACKAGE_SOURCE_DIRS).find((a) => fileId.startsWith(`${a}/`));
     const abs = alias ? path.join(repoRoot, PACKAGE_SOURCE_DIRS[alias], fileId.slice(alias.length + 1)) : "";
-    const file = alias && fs.existsSync(abs) ? new SourceFile(fileId, fs.readFileSync(abs, "utf8")) : null;
+    const text = analysisHostSource(fileId) ?? (alias && fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : null);
+    const file = text === null ? null : new SourceFile(fileId, text);
     cache.set(fileId, file);
     return file;
   };

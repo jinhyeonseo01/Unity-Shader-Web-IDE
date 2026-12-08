@@ -14,6 +14,7 @@ import type { Block, Decl, Expr, FunctionDecl, Param, Stmt, TranslationUnitAst, 
 import { T, OBJECT_TYPE_RE, commonType, conversionCost, isNumeric, parseNumericTypeName, typeToString, withBase, type Type } from "../types/type";
 import { intrinsicReturnType, methodReturnType, objectIndexType, swizzleType } from "../types/builtins";
 import { declarationSymbolId, keywordSitesOfPragmaLine, type MacroDeclaration, type MacroDeclarationTable } from "../profile/macro-declarations";
+import { isAnalysisHost } from "../unit/builtin-hosts";
 
 // Type name of `struct { ... } name;` declarators (hover shows it).
 const ANONYMOUS_STRUCT = "struct { ... }";
@@ -499,7 +500,8 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
 // of a name with no definition in this profile ("off") resolves, in order, to
 // the unit's keyword, a definition of the unit (before an #undef), or a
 // declaration site of the package sources (`declarations`); else it stays
-// unresolved (an unknown name).
+// unresolved (an unknown name). Pragmas of an analysis host declare nothing:
+// the host only turns keywords on, and it is not a file a reader can open.
 
 export type MacroSymbol = {
   id: string;
@@ -531,7 +533,7 @@ export function bindMacros(result: PreprocessResult, declarations?: MacroDeclara
   // The unit's own keywords; the first site of a name answers its uses.
   const keywordOf = new Map<string, string>();
   for (const pragma of result.pragmas) {
-    const file = pragma.honored ? result.files.get(pragma.fileId) : undefined;
+    const file = pragma.honored && !isAnalysisHost(pragma.fileId) ? result.files.get(pragma.fileId) : undefined;
     if (!file) continue;
     for (const site of keywordSitesOfPragmaLine(pragma.fileId, pragma.line, file.lineText(pragma.line))) {
       const id = `${pragma.fileId}#keyword:${site.name}@${pragma.line}`;

@@ -30,6 +30,7 @@ import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-
 import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderlab-outline";
 import { parseKeywordGroups, type KeywordGroup } from "../../../analysis-core/profile/build-profile";
 import { PackageUnits, type AnalysisHost, type PackageContext } from "../../../analysis-core/unit/package-units";
+import { analysisHostIncludes, isAnalysisHost } from "../../../analysis-core/unit/builtin-hosts";
 import { fileViewFromUnits, type FileView } from "../../../analysis-core/services/file-view";
 import { signatureHelp } from "../../../analysis-core/services/signature-help";
 import { decodeMacroDeclarations, type MacroDeclarationsJson, type MacroDeclarationTable } from "../../../analysis-core/profile/macro-declarations";
@@ -132,8 +133,10 @@ async function startSourceProgress(req: Request): Promise<void> {
   await loadPackageFiles();
   const context = await unitContextOf(req.fileId);
   if (!progressByRequest.has(req.id)) return; // already answered
-  const roots = [req.fileId, context?.shader, req.host?.shader].filter((id): id is string => !!id);
-  const pending = new Set([...includeClosure(roots)].filter((fileId) => !fetchedSources.has(fileId)));
+  const hostIds = [context?.shader, req.host?.shader].filter((id): id is string => !!id);
+  const roots = [req.fileId, ...hostIds, ...hostIds.flatMap(analysisHostIncludes)];
+  // Analysis hosts are built into the worker, so nothing is fetched for them.
+  const pending = new Set([...includeClosure(roots)].filter((fileId) => !fetchedSources.has(fileId) && !isAnalysisHost(fileId)));
   progress.pending = pending;
   if (pending.size === 0) return;
   progress.total = progress.done + pending.size;

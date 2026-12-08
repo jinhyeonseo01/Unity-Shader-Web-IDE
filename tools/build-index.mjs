@@ -8,6 +8,7 @@
 //   <out>/xref/<nn>.json       symbolId -> [fileIndex, line, col, role][] (32 chunks)
 //   <out>/search.json          { rows: [name, kind, fileIndex, line, col, detail] } (non-local symbols)
 //   <out>/keywords.json        { keywords: [name, directives[], shaderCount, exclusive[]][] }
+//                              (shaderCount: package shaders; analysis hosts not counted)
 //                              keywords declared by `#pragma multi_compile*/shader_feature*/dynamic_branch*`
 //                              in any pass. `exclusive`: keywords sharing a group with it (one at a time),
 //                              unless some pass declares the two in separate groups
@@ -50,6 +51,7 @@ const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { shaderStructureOutline } = await core("shaderlab/shaderlab-outline.ts");
 const { preprocessUnityPass, standaloneSegments, standaloneDefines } = await core("unit/unity-pass-unit.ts");
 const { defaultHost } = await core("unit/host-bridge.ts");
+const { ANALYSIS_HOST_FILE_IDS } = await core("unit/builtin-hosts.ts");
 const { UnitServices } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
 const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await core("index-client/chunk.ts");
@@ -200,7 +202,9 @@ const started = Date.now();
 const passList = []; // { key, shaderFileId, structure, host }
 const hostIndex = new Map();
 const keywordInfo = new Map(); // keyword -> { directives: Set, shaders: Set, sameGroup: Set, separate: Set }
-for (const shaderFileId of fileIds.filter((id) => id.endsWith(".shader"))) {
+// Package shaders, plus the analysis hosts of the built-in headers (contexts
+// only: not package files).
+for (const shaderFileId of [...fileIds.filter((id) => id.endsWith(".shader")), ...ANALYSIS_HOST_FILE_IDS]) {
   const file = load(shaderFileId);
   const structure = scanShaderStructure(file);
   for (const sub of structure.subShaders) {
@@ -214,7 +218,7 @@ for (const shaderFileId of fileIds.filter((id) => id.endsWith(".shader"))) {
           const info = keywordInfo.get(option) ?? { directives: new Set(), shaders: new Set(), sameGroup: new Set(), separate: new Set(), dynamicOnly: true };
           info.directives.add(group.directive);
           if (!group.directive.startsWith("dynamic_branch")) info.dynamicOnly = false;
-          info.shaders.add(shaderFileId);
+          if (fileIndex.has(shaderFileId)) info.shaders.add(shaderFileId);
           for (const other of group.options) if (other !== option) info.sameGroup.add(other);
           for (const otherGroup of groupsOfPass) {
             if (otherGroup !== group) for (const other of otherGroup.options) if (other !== option) info.separate.add(other);
