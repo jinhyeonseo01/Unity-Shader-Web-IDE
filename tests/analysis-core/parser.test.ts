@@ -113,6 +113,31 @@ test("anonymous struct members of a cbuffer (UnityInstancing.hlsl per-draw buffe
   assert.deepEqual([member.name, member.trailing[0].name, member.fields.map((f: any) => f.declarators[0].name)], [null, "arr0", ["a", "b"]]);
 });
 
+test("an undefined block-opening macro is not a function definition (Hammersley.cs.hlsl standalone)", () => {
+  // No include defines CBUFFER_START/CBUFFER_END or ADD_FUNC_SUFFIX here, so
+  // `CBUFFER_END CBUFFER_START(Seq32)` reads like `type name(params)`.
+  const ast = parse([
+    "CBUFFER_START(Seq16)",
+    "    float4 seq16[16];",
+    "CBUFFER_END",
+    "CBUFFER_START(Seq32)",
+    "    float4 seq32[32];",
+    "CBUFFER_END",
+    "real4 ADD_FUNC_SUFFIX(SampleUVMapping)(UVMapping uvMapping, real param) { return 0; }",
+    "float4 Proto(float2 uv);",
+    "float4 Defined(float2 uv) : SV_Target { return 0; }",
+    // TextureStack.hlsl: a real function whose parameter list has an unexpanded macro
+    "float4 SampleFallback(int mode, TEXTURE2D_PARAM(tex, smp)) { return mode; }",
+    "float4 After(float x) { return x; }",
+  ].join("\n"));
+  const functions = ast.decls.filter((d) => d.kind === "FunctionDecl") as any[];
+  assert.deepEqual(functions.map((d) => d.name), ["Proto", "Defined", "SampleFallback", "After"]);
+  assert.ok(functions[2].body, "the body after an unreadable parameter list is read");
+  // the members after the parentheses are still read
+  const vars = ast.decls.filter((d) => d.kind === "VarDecl").flatMap((d: any) => d.declarators.map((x: any) => x.name));
+  assert.ok(vars.includes("seq32"));
+});
+
 test("recovery stops before the closing brace of the enclosing block", () => {
   const ast = parse("cbuffer B { float a = ; float b; };\nfloat4 F() { float x = 1 }\nstruct After { float y; };\n");
   assert.deepEqual((ast.decls[0] as any).members.map((m: any) => m.declarators[0].name), ["a", "b"]); // `b` after the broken initializer survives

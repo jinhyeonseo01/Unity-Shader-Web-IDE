@@ -94,6 +94,22 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
     if (pos === startPos && !eof() && !atClosingBrace) pos += 1;
   };
 
+  // The `)` that closes the `(` at `open`, or null when a `;`, `{` or `}`
+  // (which a parameter list never holds) or the end comes first: text being
+  // typed, read as before.
+  const closingParen = (open: number): number | null => {
+    let depth = 0;
+    for (let i = open; i < tokens.length; i += 1) {
+      const t = tokens[i].text;
+      if (t === "(") depth += 1;
+      else if (t === ")") {
+        depth -= 1;
+        if (depth === 0) return i;
+      } else if (t === ";" || t === "{" || t === "}") return null;
+    }
+    return null;
+  };
+
   const skipAttributes = () => {
     while (at("[") && (peek(1)?.kind === "identifier") && !isTypeName(peek(1)?.text)) {
       let depth = 0;
@@ -396,9 +412,28 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
     if (nameTok?.kind === "identifier" && at("(", qualifiedEnd + 1)) {
       const nameIndex = pos + qualifiedEnd;
       const qualifiedName = tokens.slice(pos, nameIndex + 1).map((t) => t.text).join("");
+      const close = closingParen(nameIndex + 1);
+      const holder = { semantic: null as string | null };
+      if (close !== null) {
+        // A function has a body or ends its prototype with `;` after its
+        // parentheses (and semantic). Anything else is an unexpanded macro
+        // read as `type name(...)`, in a file analyzed without the include
+        // that defines it (plan §3.13.4 PA6): `CBUFFER_END CBUFFER_START(X)`,
+        // `real4 ADD_FUNC_SUFFIX(F)(...)`. No declaration; parsing goes on
+        // after the parentheses, so a buffer's members are still read.
+        pos = close + 1;
+        parseSemanticTail(holder);
+        if (!at("{") && !at(";")) {
+          error("expected '{' or ';' after a function's parameters");
+          pos = close + 1;
+          return null;
+        }
+      }
       pos = nameIndex + 1;
       const params = parseParams();
-      const holder = { semantic: null as string | null };
+      // A parameter list the parser cannot read (an unexpanded
+      // `TEXTURE2D_PARAM(t, s)`) still ends at its `)`: the body is read.
+      if (close !== null) pos = close + 1;
       parseSemanticTail(holder);
       let body: Block | null = null;
       if (at("{")) body = parseBlock();
