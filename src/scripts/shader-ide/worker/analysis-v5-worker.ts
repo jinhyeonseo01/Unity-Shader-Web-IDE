@@ -22,7 +22,7 @@ import { WorkspaceAnalyzer } from "../../../analysis-core/unit/workspace-analyze
 import { unitKey } from "../../../analysis-core/index-client/chunk";
 import type { UnitServices } from "../../../analysis-core/services/services";
 import type { Location } from "../../../analysis-core/preprocess/preprocessor";
-import { conversionCost, typeToString } from "../../../analysis-core/types/type";
+import { typeToString } from "../../../analysis-core/types/type";
 import { BUFFER_METHODS, TEXTURE_METHODS, intrinsicNames } from "../../../analysis-core/types/builtins";
 import { SourceFile } from "../../../analysis-core/text/source-file";
 import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
@@ -30,6 +30,7 @@ import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderl
 import { parseKeywordGroups, type KeywordGroup } from "../../../analysis-core/profile/build-profile";
 import { PackageUnits, type AnalysisHost, type PackageContext } from "../../../analysis-core/unit/package-units";
 import { fileViewFromUnits, type FileView } from "../../../analysis-core/services/file-view";
+import { signatureHelp } from "../../../analysis-core/services/signature-help";
 import { decodeMacroDeclarations, type MacroDeclarationsJson, type MacroDeclarationTable } from "../../../analysis-core/profile/macro-declarations";
 
 const set4 = (n: number, letters: string) => letters.slice(0, n);
@@ -456,54 +457,8 @@ async function handle(req: Request): Promise<unknown> {
   const services = await servicesFor(req.fileId, req.text, line, keywords);
   if (!services) return null;
   if (req.method === "signature") {
-    // Enclosing call: scan back from the cursor for an unmatched '(' after a name.
     const file = services.unit.result.files.get(req.fileId);
-    if (!file) return null;
-    const text = file.text;
-    let i = file.offsetOf({ line, col: req.col ?? 1 }) - 1;
-    let depth = 0;
-    let commas = 0;
-    for (; i >= 0; i -= 1) {
-      const ch = text[i];
-      if (ch === ")" || ch === "]") depth += 1;
-      else if (ch === "(" || ch === "[") {
-        if (depth === 0 && ch === "(") break;
-        depth -= 1;
-      } else if (ch === "," && depth === 0) commas += 1;
-      else if (ch === ";" || ch === "{" || ch === "}") return null;
-    }
-    if (i < 0) return null;
-    const name = /([A-Za-z_][A-Za-z0-9_]*)\s*$/.exec(text.slice(Math.max(0, i - 80), i))?.[1];
-    if (!name) return null;
-    const overloads = [...services.unit.bound.symbols.values()].filter((s) => s.kind === "function" && s.name === name && s.params);
-    const seen = new Set<string>();
-    const unique = overloads.filter((s) => { const k = s.params!.types.map((t) => t.key).join(","); if (seen.has(k)) return false; seen.add(k); return true; });
-    const signatures = unique.map((s) => ({ label: `${typeToString(s.type)} ${name}(${s.params!.types.map(typeToString).join(", ")})`, parameters: s.params!.types.map(typeToString) }));
-    if (signatures.length === 0) return null;
-    // Types of the arguments already typed (simple identifiers / member chains of declared variables).
-    const cursorOffset = file.offsetOf({ line, col: req.col ?? 1 });
-    const argTexts: string[] = [];
-    let current = "";
-    let d = 0;
-    for (const ch of text.slice(i + 1, cursorOffset)) {
-      if (ch === "(" || ch === "[") d += 1;
-      else if (ch === ")" || ch === "]") d -= 1;
-      if (ch === "," && d === 0) { argTexts.push(current.trim()); current = ""; } else current += ch;
-    }
-    const symbolsByName = [...services.unit.bound.symbols.values()];
-    const typeOfArg = (arg: string) => {
-      const m = /^([A-Za-z_][A-Za-z0-9_]*)$/.exec(arg);
-      if (!m) return null;
-      const decls = symbolsByName.filter((s) => s.name === m[1] && (s.kind === "variable" || s.kind === "parameter")
-        && (s.location.fileId !== req.fileId || s.location.start < cursorOffset));
-      return decls.length ? decls[decls.length - 1].type : null;
-    };
-    const argTypes = argTexts.map(typeOfArg);
-    const fits = (s: (typeof unique)[number]) => s.params!.types.length > commas
-      && argTypes.every((t, k) => !t || conversionCost(t, s.params!.types[k]) < Infinity);
-    const exact = unique.findIndex((s) => fits(s) && argTypes.every((t, k) => !t || conversionCost(t, s.params!.types[k]) === 0));
-    const active = exact >= 0 ? exact : Math.max(0, unique.findIndex(fits));
-    return { signatures, activeSignature: active, activeParameter: commas };
+    return file ? signatureHelp(services, req.fileId, file.offsetOf({ line, col: req.col ?? 1 })) : null;
   }
   if (req.method === "completion") {
     const file = services.unit.result.files.get(req.fileId);

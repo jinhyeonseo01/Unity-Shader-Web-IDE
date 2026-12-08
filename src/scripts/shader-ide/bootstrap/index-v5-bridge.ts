@@ -8,6 +8,7 @@
 // - Every query goes through it: file views (file-view-controller.ts) and
 //   the position queries below (definition, references, hover, outline).
 
+import type { SignatureHelp } from "../../../analysis-core/services/signature-help";
 import { trackActivity, trackProgress, type ActivityLabel } from "../viewer/activity";
 import { IndexClient, type IndexLocation } from "../../../analysis-core/index-client/index-client";
 import { createKeywordCatalog, type KeywordCatalog } from "../../../analysis-core/profile/keyword-selection";
@@ -627,9 +628,8 @@ export async function workspaceCompletions(fileId: string, text: string, line: n
   return requestWorker<CoreCompletion[]>("completion", fileId, text, line, col, await resolveProfile(fileId));
 }
 
-export type CoreSignatureHelp = { signatures: Array<{ label: string; parameters: string[] }>; activeSignature: number; activeParameter: number };
 
-export async function workspaceSignatureHelp(fileId: string, text: string, line: number, col: number): Promise<CoreSignatureHelp | null> {
+export async function workspaceSignatureHelp(fileId: string, text: string, line: number, col: number): Promise<SignatureHelp | null> {
   if (!isWorkspaceAnalyzableFile(fileId)) return null;
-  return requestWorker<CoreSignatureHelp>("signature", fileId, text, line, col, await resolveProfile(fileId));
+  return requestWorker<SignatureHelp>("signature", fileId, text, line, col, await resolveProfile(fileId));
 }

@@ -823,6 +823,8 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
   - ⑥ 뒤로 훑는 스캔이 문자열·주석 안의 괄호와 쉼표를 센다. 렉서 토큰으로 바꾼다.
   - ⑦ 각 시그니처 위 주석을 문서로 보여 준다(호버와 같은 출처).
   - ⑧ 단축키: Monaco 기본 `Ctrl+Shift+Space`(매개변수 힌트 다시 열기)와 위젯이 열렸을 때 `↑`/`↓`·`Alt+↑`/`Alt+↓`(오버로드 넘기기)가 이 IDE에서 동작하는지 확인하고, 단축키 목록(`layout.shortcuts.*`)과 도움말 shortcuts·editor-navigation에 적는다. 호버에도 "오버로드 n개"와 넘겨 보기를 더한다.
+  - 진행
+    - [x] ①②⑥ 매개변수 이름·범위 라벨·토큰 스캔 — 이 커밋. 바인더가 매개변수마다 보여 줄 글자(`params.labels`: `in`/`out`/`inout`/`uniform`/`const` 수식어, 타입, 이름, 배열 크기는 이름 뒤 `weights[4]`, 기본값 ` = 1.0`은 토큰을 원래 띄어쓰기대로)를 담는다(`params.types`는 그대로라 색인 출력은 바뀌지 않음). 시그니처 계산을 워커에서 `analysis-core/services/signature-help.ts`로 옮겼다: `enclosingCall`이 커서까지 렉서로 토큰을 만들어 거꾸로 훑으므로 주석·문자열 안의 괄호·쉼표는 세지 않고, `#` 지시문 줄·`[` 안·문장 끝(`;` `{` `}`)에서는 멈춘다. 라벨은 매개변수마다 `[start, end)` 범위로 넘겨 `float, float`도 맞는 쪽이 칠해진다. 테스트 `tests/analysis-core/signature-help.test.ts` 5개(`test:core` 92개 통과). 확인(브라우저): 새 Unlit 셰이더의 `MixFog(color, |` 에서 `Ctrl+Shift+Space` → "1/2 · half3 MixFog(half3 fragColor, half fogFactor)", 둘째 매개변수 강조.
 - [x] 7m 탐색기 드래그 앤 드롭과 워크스페이스 조작(VS Code 기준). 이미 있는 것: 파일·폴더 하나를 폴더로 끌어 옮긴다(`virtual-workspace-panel.ts`, 자기 하위 폴더로는 금지, 표시 `is-drop-target`/`is-drop-forbidden`).
   - ① 여러 개 선택한 채 끌기(지금은 잡은 하나만 옮긴다). 끄는 모양에 "항목 3개".
   - ② `Ctrl`(Mac은 `Alt`)을 누른 채 놓으면 복사(복제).

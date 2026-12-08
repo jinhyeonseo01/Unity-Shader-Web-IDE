@@ -10,8 +10,8 @@
 // functions may be referenced before their definition (resolved at the end).
 
 import type { Location, MacroDefinition, PPToken, PreprocessResult } from "../preprocess/preprocessor";
-import type { Block, Decl, Expr, FunctionDecl, Stmt, TranslationUnitAst, TypeRef, VarDecl } from "../hlsl/ast";
-import { T, OBJECT_TYPE_RE, commonType, conversionCost, isNumeric, parseNumericTypeName, withBase, type Type } from "../types/type";
+import type { Block, Decl, Expr, FunctionDecl, Param, Stmt, TranslationUnitAst, TypeRef, VarDecl } from "../hlsl/ast";
+import { T, OBJECT_TYPE_RE, commonType, conversionCost, isNumeric, parseNumericTypeName, typeToString, withBase, type Type } from "../types/type";
 import { intrinsicReturnType, methodReturnType, objectIndexType, swizzleType } from "../types/builtins";
 import { declarationSymbolId, keywordSitesOfPragmaLine, type MacroDeclaration, type MacroDeclarationTable } from "../profile/macro-declarations";
 
@@ -29,7 +29,9 @@ export type BoundSymbol = {
   container: string | null; // owning struct/cbuffer/function symbol id
   typeName: string | null;
   type: Type; // value type; for functions the return type
-  params?: { types: Type[]; required: number }; // functions only
+  // Functions only. `labels`: each parameter as written for display, e.g.
+  // "inout float3 normalWS" or "float scale = 1.0" (signature help, hover).
+  params?: { types: Type[]; required: number; labels: string[] };
 };
 
 export type OccurrenceRole = "decl" | "read" | "write" | "call" | "type";
@@ -47,6 +49,29 @@ export type BindResult = {
 
 export function tokenLocation(token: PPToken): Location {
   return token.expansion ?? { fileId: token.fileId, start: token.start, end: token.end };
+}
+
+// Parameter modifiers worth showing in a signature (not `static`, `precise`, ...).
+const SHOWN_PARAM_MODIFIERS = new Set(["in", "out", "inout", "uniform", "const"]);
+
+// Tokens as written, a space where the source had one.
+function spell(tokens: PPToken[], first: number, last: number): string {
+  let out = "";
+  for (let i = first; i <= last; i += 1) out += (i > first && tokens[i].leadingSpace ? " " : "") + tokens[i].text;
+  return out;
+}
+
+function paramLabel(p: Param, type: Type, tokens: PPToken[]): string {
+  const modifiers = p.modifiers.filter((m) => SHOWN_PARAM_MODIFIERS.has(m));
+  // An array parameter reads as written: `float weights[4]`, not `float[4] weights`.
+  let declarator = p.name ?? "";
+  let shownType = type;
+  while (shownType.k === "array" && p.name) {
+    declarator += `[${shownType.size ?? ""}]`;
+    shownType = shownType.elem;
+  }
+  const label = [...modifiers, typeToString(shownType), declarator].filter(Boolean).join(" ");
+  return p.init ? `${label} = ${spell(tokens, p.init.first, p.init.last)}` : label;
 }
 
 const COMPARISON = new Set(["==", "!=", "<", ">", "<=", ">="]);
@@ -373,7 +398,7 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
     while (required > 0 && fn.params[required - 1].init) required -= 1;
     const signature = `(${paramTypes.map((t) => t.key).join(",")})`;
     const symbol = declare("function", fn.name, fn.nameToken, container, fn.returnType.name, returnType, signature);
-    symbol.params = { types: paramTypes, required };
+    symbol.params = { types: paramTypes, required, labels: fn.params.map((p, i) => paramLabel(p, paramTypes[i], tokens)) };
     if (container) {
       const list = structMethods.get(container) ?? [];
       list.push(symbol);
