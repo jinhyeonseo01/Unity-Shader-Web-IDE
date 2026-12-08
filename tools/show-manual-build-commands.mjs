@@ -6,8 +6,9 @@ const sections = [
   ["Verify", [
     "pnpm verify           # index, core tests, determinism, file views, runtime, build, site checks",
   ]],
-  ["Deploy (from this machine; uploads dist/ to Cloudflare Pages)", [
-    "pnpm deploy:pages",
+  ["Deploy (Cloudflare Pages builds the site from what is pushed to main)", [
+    "pnpm release:index    # then commit release/index-v5",
+    "git push",
   ]],
   ["Astro CLI directly", [
     "pnpm exec astro <command>",

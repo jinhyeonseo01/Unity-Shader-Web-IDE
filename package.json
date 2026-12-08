@@ -5,7 +5,7 @@
   "private": true,
   "version": "0.1.0",
   "engines": {
-    "node": ">=22.12.0 <23 || >=24.12.0 <25"
+    "node": ">=22.18.0 <23 || >=24.12.0 <25"
   },
   "scripts": {
     "gen:unity-language-catalog": "node tools/collect-unity-language-catalog.mjs --unity-project-root .",
@@ -14,7 +14,6 @@
     "dev": "astro dev",
     "prebuild": "node tools/ensure-supported-astro-runtime.mjs && node tools/ensure-index.mjs && node tools/clean-build-output.mjs",
     "build": "astro build",
-    "deploy:pages": "pnpm build && node tools/deploy-pages.mjs",
     "prepreview": "node tools/ensure-supported-astro-runtime.mjs",
     "preview": "astro preview",
     "precheck": "node tools/ensure-supported-astro-runtime.mjs",
@@ -33,6 +32,7 @@
     "check:core-preprocess": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-core-preprocess-all.mjs",
     "review:sample": "node --import ./tools/_lib/ts-register.mjs tools/checks/build-review-sample.mjs",
     "check:host-bridge": "node --import ./tools/_lib/ts-register.mjs tools/checks/check-host-bridge.mjs",
+    "release:index": "node tools/release-index.mjs",
     "build:index": "node --max-old-space-size=8192 --import ./tools/_lib/ts-register.mjs tools/build-index.mjs",
     "check:index": "node tools/checks/check-index.mjs",
     "check:file-view": "node --max-old-space-size=8192 --import ./tools/_lib/ts-register.mjs tools/checks/check-file-view.mjs",

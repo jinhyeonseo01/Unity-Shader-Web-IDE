@@ -1,4 +1,4 @@
-// Lets Node (>= 23.6, native type stripping) import the repo's TypeScript
+// Lets Node (>= 22.18, native type stripping) import the repo's TypeScript
 // sources directly: extensionless relative specifiers resolve to `.ts`
 // (or `/index.ts`). Use with:
 //

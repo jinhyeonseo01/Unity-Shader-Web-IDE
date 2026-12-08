@@ -1,6 +1,7 @@
 // Runs before `pnpm dev|build|preview|check`: stops with a message when the
 // Node version is outside `engines.node` in package.json (the one place the
-// supported ranges are written, e.g. ">=22.12.0 <23 || >=24.12.0 <25").
+// supported ranges are written, e.g. ">=22.18.0 <23 || >=24.12.0 <25"; the
+// index generator needs Node's type stripping, on by default since 22.18).
 // `.nvmrc` / `.node-version` pin the default local version.
 
 import fs from "node:fs";

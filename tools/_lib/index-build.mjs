@@ -24,12 +24,12 @@ export const INDEX_INPUTS = [
 export const INDEX_ROOT = path.join(repoRoot, "public", "generated", "v5");
 const STAMP_PATH = path.join(repoRoot, ".cache", "index-v5-stamp.json");
 
-function listFiles(target) {
+export function listFiles(target) {
   const stat = fs.statSync(target, { throwIfNoEntry: false });
   if (!stat) return [];
   if (stat.isFile()) return [target];
   return fs.readdirSync(target, { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) // same on every machine
     .flatMap((entry) => listFiles(path.join(target, entry.name)));
 }
 

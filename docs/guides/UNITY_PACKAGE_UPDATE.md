@@ -83,7 +83,7 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
   - 전처리 정답: `-executeMethod OracleExport.Run` → `pnpm oracle:build` → `pnpm check:oracle`
   - 주입 define: `DefineProbe.Run`·`DefineProbe.RunExtra` → `node tools/oracle/summarize-define-probe.mjs` → `pnpm check:unity-defines`(절차와 근거: `docs/reviews/unity-injected-defines-2026-12-01.md`)
   - 렌더링 환경 정답: `environment-cases.mjs` → `EnvironmentOracle.Run` → `pnpm check:environment-oracle`(명령 전체: `docs/reviews/rendering-environment-oracle-2026-12-02.md` "다시 돌리기")
-13. 인덱스를 처음부터 다시 생성한다(`pnpm build:index`). 언어 카탈로그(키워드 목록)는 `pnpm gen:unity-language-catalog`로 다시 모은다. `pnpm build`는 `tools/ensure-index.mjs`로 `Packages/`·분석기의 지문이 바뀌었을 때만 색인을 다시 만든다. 배포는 로컬에서 `pnpm deploy:pages`(로컬 빌드 + `wrangler pages deploy dist`)로 하고, Cloudflare 빌드에서는 색인을 만들지 않는다.
+13. 인덱스를 처음부터 다시 생성한다(`pnpm build:index`). 언어 카탈로그(키워드 목록)는 `pnpm gen:unity-language-catalog`로 다시 모은다. `pnpm build`는 `tools/ensure-index.mjs`로 `Packages/`·분석기의 지문이 바뀌었을 때만 색인을 다시 만든다. 배포 전에는 `pnpm release:index`로 배포용 색인(`release/index-v5/`)을 갱신해 커밋한다. Cloudflare Pages는 색인을 만들지 않는다(`docs/plans/IDE_INTELLISENSE_REBUILD_PLAN.md` §9 "배포").
 14. 생성된 manifest의 파일 수가 실제 셰이더 파일 수와 같은지 확인한다.
     ```powershell
     (Get-ChildItem Packages\*\ShaderLibrary, Packages\*\Shaders -Recurse -File -Include *.hlsl,*.shader,*.compute,*.cginc,*.hlsli).Count

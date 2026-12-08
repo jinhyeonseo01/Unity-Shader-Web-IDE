@@ -749,6 +749,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 8 심볼 설명 | 영어 설명 483개(`src/data/symbol-descriptions.json`, 검수 문서 `docs/reviews/symbol-descriptions-2026-12-09.md`) — `af416bf8` | 남은 작업 1~8 |
 | 파서: 가짜 함수 색인 | include 없이 분석되는 파일의 매크로를 함수로 만들지 않음 — `c710c986` | 남은 작업 1~8 |
 | 10 `.cginc` 보강 | Built-in 심볼 페이지, 분석용 가상 셰이더, 뷰어가 `<BUILTIN>` 파일에 답함 — `a158bc42`, `4b60100e`, `3f2c96c5` | 남은 작업 1~8 |
+| 배포 방식 B | Cloudflare는 사이트만 빌드하고, 색인은 `release/index-v5/`에 커밋(`pnpm release:index`). 아래 "배포" — 이 커밋 | 배포 |
 
 "기록" 열은 기록 문서 §9의 절 이름이다("남은 작업 1~8"은 "남은 작업 1~8의 기록"). R1~R11·W1~W7은 기록 문서 "남은 작업 R1~R11과 워크스페이스 W1~W7" 아래에 있다.
 
@@ -763,9 +764,27 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 #### 사람 작업
 - Search Console·Bing 등록과 sitemap 제출
-- `npx wrangler login`, Cloudflare Pages의 git 자동 빌드 끄기(배포는 로컬 `pnpm deploy:pages`)
+- 첫 Cloudflare 빌드 확인: 이 브랜치를 `main`에 합쳐 push한 뒤 빌드 성공과 걸린 시간, Node 22.23.5에서의 동작을 본다(아래 "배포")
 - (선택) 로컬 `PackageLoader/`(1.9GB, git 제외) 삭제. 쓰는 곳이 없다(§8 4)
 - `docs/reviews/definition-sample-2026-11-21.md` 판정 열 채우기(§2.3.3)
+
+### 배포 (2026-12-09 결정)
+
+Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해서 배포한다. 색인(Index v5)은 개발 PC에서 만들어 `release/index-v5/`에 커밋한다(방식 B, 사용자 결정). 2026-11-26에 정한 로컬 빌드 업로드(`pnpm deploy:pages`)는 없앴다.
+
+배포 순서: `pnpm verify` → `pnpm release:index` → `release/index-v5` 커밋 → `main`에 push.
+
+- 색인 입력(`INDEX_INPUTS`, `tools/_lib/index-build.mjs`)이 바뀌지 않았으면 `release:index`는 아무것도 바꾸지 않는다. 개발 중에는 `release/index-v5`가 낡아 있어도 된다
+- Cloudflare 빌드(`CF_PAGES`)의 `prebuild`는 `release/index-v5`를 `public/generated/v5/`로 복사한다. 지문이 체크아웃과 다르면 생성하지 않고 실패한다. 빌드가 실패하면 직전에 성공한 배포가 계속 서비스된다(`tools/_lib/index-release.mjs`)
+- 지문에는 파일 경로가 들어간다. `release:index`는 git이 같은 이름(대소문자 포함)으로 갖고 있지 않은 입력 파일이 있으면 거부한다. Windows에서 대소문자만 바뀐 파일은 Linux 체크아웃에서 지문이 달라진다(2026-12-09 `THIRD PARTY NOTICES.md` 한 건을 고쳤다)
+- 배포용 색인의 파일 이름이 길다(저장소 기준 최대 157자). Windows에서 저장소를 약 100자보다 깊은 경로에 복제하려면 `git config core.longpaths true`가 필요하다
+- Cloudflare 설정(2026-12-09 읽어 확인, 바꿀 것 없음): 운영 브랜치 `main`, 자동 배포 켜짐, 미리보기 배포 꺼짐, 빌드 명령 `pnpm run build`, 출력 `dist`, 빌드 이미지 v3, 환경 변수 없음
+- Node는 `.node-version`·`.nvmrc`의 22.23.5. 색인 생성기에는 22.18 이상이 필요하다(`package.json` `engines`)
+- Cloudflare 빌드는 검사를 돌리지 않는다. push 전에 `pnpm verify`를 통과시킨다
+- 방식 B를 고른 근거(2026-12-09 측정): 색인 생성의 최대 메모리가 작업 프로세스 1개 3.95GB, 4개 5.18GB, 16개 10.97GB(시간 175초 / 70초 / 41초). 프로세스 수는 CPU 수로 정해지고 Pages 빌드의 메모리 한도는 확인하지 못했다. 사이트 빌드만은 22초·1.42GB(CPU 2개 제한)
+- 저장소 크기: 색인 1,078개 파일 26MB, git 압축 약 4MB. `.cginc` 작업 전후의 갱신분은 약 0.2MB였다. Unity 패키지 갱신이나 색인 형식 변경 때는 4MB 가까이 늘 수 있다
+
+**방식 A로 바꾸는 방법**(Cloudflare가 색인까지 만든다): `tools/ensure-index.mjs`의 `CF_PAGES` 분기를 없애면 새 체크아웃에서 생성기가 돈다. 이어서 `release/`, `release:index`, `tools/_lib/index-release.mjs`를 지운다. 그 전에 작업 프로세스 수를 메모리에 맞게 제한한다(`TASK_THREADS`).
 
 ### 인수인계 (2026-12-09 갱신)
 - 현재 상태
@@ -783,8 +802,8 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
   - 브라우저 확인 기준은 §3.11.7 고정 기준선이다. 참조 검색 액션은 이 Monaco 빌드에 없다
   - 비활성 범위 장식은 `inlineClassName`(`shader-ide-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
   - 브라우저 저장 키는 `shader-ide.*`, 이름공간은 `main`(`VIEWER_STORAGE_VERSION_DIR`). 워크스페이스는 IndexedDB `shader-ide.virtual-workspace:main`에 있다(localStorage에만 있던 워크스페이스는 처음 열 때 옮기고 지운다). 옛 `shader-viewer-v2` 데이터는 한 번 지운다
-  - v5 색인(`public/generated/v5/`)은 git에 없다. `pnpm build`·`pnpm dev`가 입력이 바뀌었을 때만 만든다(약 36초, `tools/_lib/index-build.mjs`). 무조건 다시 만들려면 `node tools/ensure-index.mjs --force`
-  - `pnpm deploy:pages`는 실제로 배포한다. 검증 목적으로 돌리지 않는다
+  - v5 색인(`public/generated/v5/`)은 git에 없다. `pnpm build`·`pnpm dev`가 입력이 바뀌었을 때만 만든다(약 36초, `tools/_lib/index-build.mjs`). 무조건 다시 만들려면 `node tools/ensure-index.mjs --force`. 배포용 사본 `release/index-v5/`만 git에 있고 `pnpm release:index`로 갱신한다(아래 "배포")
+  - `main`에 push하면 실제로 배포된다(아래 "배포")
 - 코드 위치
   - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`
   - 워커 `worker/analysis-v5-worker.ts`: `fileView`(패키지 `packageUnitsFor`, 워크스페이스 `allUnits`), `keywordContext`
