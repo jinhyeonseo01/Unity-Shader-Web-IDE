@@ -18,6 +18,7 @@ MemoryCaptures/
 Recordings/
 
 # IDE/OS local artifacts
+/.claude/
 .vscode/
 .idea/
 .vs/
