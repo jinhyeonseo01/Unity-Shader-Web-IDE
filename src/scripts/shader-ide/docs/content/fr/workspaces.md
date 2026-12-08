@@ -3,7 +3,7 @@ title: Espaces de travail
 summary: Écrivez et modifiez des shaders dans un dossier Assets virtuel, dans le navigateur
 section: workspace
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 aliases: [workspace-files]
 ---
 
@@ -20,7 +20,14 @@ Les **Espaces de travail** vous donnent un dossier `Assets/` virtuel dans le nav
 
 ## Plusieurs espaces de travail
 
-Le nom de l'espace de travail, à droite de la ligne `Assets`, ouvre le menu des espaces de travail : choisissez-en un pour y passer (celui qui est ouvert est coché), ou créez, renommez ou supprimez-en un. Il reste toujours au moins un espace de travail.
+Le nom de l'espace de travail, à droite de la ligne `Assets`, ouvre le menu des espaces de travail. Ce que vous tapez va dans la zone de recherche en haut et filtre la liste. Chaque ligne indique le nombre de fichiers et la dernière modification, l'espace ouvert est coché ; choisissez-en un pour y passer.
+
+- **Créer un espace de travail** : vide, avec un shader de départ (URP Unlit) qui s'ouvre aussitôt, ou rempli depuis un ZIP et nommé d'après le fichier.
+- **Dupliquer l'espace de travail** : copie l'espace ouvert sous « <nom> copie » et ouvre le même fichier.
+- **Renommer l'espace de travail**, `F2` sur la ligne `Assets` ou **Renommer…** dans son menu contextuel : le nouveau nom se tape à la place du bouton. `Entrée` enregistre, `Échap` annule.
+- **Supprimer l'espace de travail** demande d'abord. Il reste toujours au moins un espace de travail.
+
+Un espace vide affiche **Nouveau shader** et **Importer un ZIP…** sous la ligne `Assets`, avec un rappel : **Copier dans l'espace de travail** y copie les shaders des paquets.
 
 ## Modèles de fichier
 
@@ -42,15 +49,25 @@ Vous pouvez enregistrer des fichiers `.shader`, `.urtshader`, `.hlsl`, `.hlsli`,
 
 ## Travailler avec l'arborescence
 
-Avec le focus dans le panneau Fichiers :
+Quand le panneau Fichiers a le focus :
 
-- `F2` renomme sur place (le nom sans l'extension est sélectionné), `Delete` ou `Backspace` supprime (après confirmation).
+- `F2` renomme sur place (le nom sans son extension est sélectionné).
+- `Suppr` ou `Retour arrière` supprime la sélection. Un seul élément part tout de suite, et **Annuler** s'affiche quelques secondes dans la barre d'outils ; plusieurs éléments demandent d'abord.
+- `Ctrl(Cmd)+Z` annule le dernier déplacement, renommage ou suppression dans l'arborescence (l'éditeur garde sa propre annulation).
 - `Ctrl(Cmd)+C` / `X` / `V` copient, coupent et collent ; `Ctrl(Cmd)+D` duplique.
-- `Ctrl(Cmd)+Shift+C` copie le chemin relatif (`Assets/...`).
-- Glisser-déposer pour déplacer. Le menu contextuel propose Nouveau fichier, Nouveau à partir d’un modèle, Nouveau dossier, Couper, Copier, Coller, Dupliquer, Copier le chemin relatif, Renommer, Supprimer, Tout replier et Tout déplier.
-- `Ctrl(Cmd)` et `Shift` sélectionnent plusieurs entrées. Les raccourcis et commandes de menu s'appliquent à la dernière sélectionnée.
+- `Ctrl(Cmd)+Maj+C` copie le chemin relatif (`Assets/...`).
+- `Ctrl(Cmd)` et `Maj` sélectionnent plusieurs éléments. Supprimer et glisser les prennent tous ; les autres commandes s'appliquent au dernier sélectionné.
+- Le menu contextuel propose Nouveau fichier, Nouveau depuis un modèle, Nouveau dossier, Couper, Copier, Coller, Dupliquer, Copier le chemin relatif, Renommer, Supprimer, Tout réduire et Tout développer.
 
-La racine `Assets` ne peut être ni renommée ni supprimée.
+Glisser-déposer :
+
+- Déposez des éléments sur un dossier pour les déplacer ; toute la sélection se déplace ensemble. Maintenez `Ctrl` (`Option` sur Mac) pour copier à la place.
+- Restez un instant au-dessus d'un dossier fermé pour l'ouvrir. Près du bord haut ou bas, l'arborescence défile.
+- Si le nom est déjà pris, choisissez **Remplacer** ou **Conserver les deux** (un nom numéroté).
+- Les fichiers et dossiers glissés depuis votre ordinateur sont importés dans ce dossier, et un ZIP est décompressé. Les fichiers non pris en charge sont ignorés.
+- Déposez des fichiers de l'arborescence sur l'éditeur ou la barre d'onglets pour les ouvrir.
+
+La racine `Assets` ne peut être ni déplacée ni supprimée ; la renommer renomme l'espace de travail.
 
 ## Modifier un fichier de paquet — Copier dans l'espace de travail
 

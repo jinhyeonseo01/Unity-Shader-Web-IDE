@@ -1,6 +1,6 @@
 import { FileText } from "lucide";
 import type { ViewerHelpSection } from "../docs/help-doc-types";
-import { createLucideIcon } from "../../shared/ui/lucide-icon";
+import { createLucideIcon, type IconNode } from "../../shared/ui/lucide-icon";
 
 export type RenderDocsSitemapOptions = {
   sections: ViewerHelpSection[];
@@ -51,7 +51,7 @@ export function renderDocsSitemap(options: RenderDocsSitemapOptions): void {
       button.setAttribute("data-ide-doc-id", doc.docId);
       if (active) button.setAttribute("aria-current", "page");
 
-      button.appendChild(createLucideIcon(FileText as unknown as Parameters<typeof createLucideIcon>[0], "shader-ide-docs-item-icon"));
+      button.appendChild(createLucideIcon(FileText as IconNode, "shader-ide-docs-item-icon"));
 
       const title = document.createElement("span");
       title.className = "shader-ide-docs-item-title";

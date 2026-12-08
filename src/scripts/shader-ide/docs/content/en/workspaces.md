@@ -3,7 +3,7 @@ title: Workspaces
 summary: Write and change shaders in a virtual Assets folder inside the browser
 section: workspace
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 aliases: [workspace-files]
 ---
 
@@ -20,7 +20,14 @@ aliases: [workspace-files]
 
 ## Several workspaces
 
-The workspace name at the right of the `Assets` row opens the workspace menu: pick a workspace to switch to it (the open one is checked), or create, rename or delete one. At least one workspace always stays.
+The workspace name at the right of the `Assets` row opens the workspace menu. Typing goes into its search box and filters the list. Each workspace shows its file count and when it last changed, and the open one is checked; pick one to switch to it.
+
+- **Create workspace** makes an empty workspace, one with a starter shader (URP Unlit) that opens right away, or one filled from a ZIP and named after the file.
+- **Duplicate workspace** copies the open workspace as "<name> copy" and opens the same file.
+- **Rename workspace**, `F2` on the `Assets` row, or **Rename...** in its right-click menu lets you type the new name where the button was. `Enter` saves, `Esc` cancels.
+- **Delete workspace** asks first. At least one workspace always stays.
+
+An empty workspace shows **New Shader** and **Import ZIP…** under the `Assets` row, with a reminder that **Localize To Workspace** copies package shaders in.
 
 ## File templates
 
@@ -44,13 +51,23 @@ You can save `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` an
 
 With focus in the Files panel:
 
-- `F2` renames in place (the name without its extension is selected), `Delete` or `Backspace` deletes (after a confirmation).
+- `F2` renames in place (the name without its extension is selected).
+- `Delete` or `Backspace` deletes the selection. A single entry goes at once, and **Undo** shows in the toolbar for a few seconds; several entries ask first.
+- `Ctrl(Cmd)+Z` undoes the tree's last move, rename or delete (the editor keeps its own undo).
 - `Ctrl(Cmd)+C` / `X` / `V` copy, cut and paste; `Ctrl(Cmd)+D` duplicates.
 - `Ctrl(Cmd)+Shift+C` copies the relative path (`Assets/...`).
-- Drag and drop to move. The context menu has New File, New from Template, New Folder, Cut, Copy, Paste, Duplicate, Copy Relative Path, Rename, Delete, Collapse All and Expand All.
-- `Ctrl(Cmd)` and `Shift` select several entries. Shortcuts and menu commands apply to the last one you selected.
+- `Ctrl(Cmd)` and `Shift` select several entries. Delete and dragging take them all; the other commands apply to the last one you selected.
+- The context menu has New File, New from Template, New Folder, Cut, Copy, Paste, Duplicate, Copy Relative Path, Rename, Delete, Collapse All and Expand All.
 
-The `Assets` root cannot be renamed or deleted.
+Dragging:
+
+- Drop entries on a folder to move them; the whole selection moves together. Hold `Ctrl` (`Option` on a Mac) to copy instead.
+- Hold a drag over a closed folder to open it. Near the top or bottom edge the tree scrolls.
+- If the name is already taken there, choose **Replace** or **Keep Both** (a numbered name).
+- Files and folders dragged in from your computer are imported into that folder, and a ZIP is unpacked. Unsupported files are skipped.
+- Drop tree files on the editor or the tab bar to open them.
+
+The `Assets` root cannot be moved or deleted; renaming it renames the workspace.
 
 ## Changing a package file — Localize To Workspace
 

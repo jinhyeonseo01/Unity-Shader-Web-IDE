@@ -9,10 +9,9 @@
 // On narrow screens the slot is a drawer over the editor and the rail sits in
 // the editor toolbar (CSS); a tap outside the drawer closes it.
 
-import { createLucideIcon } from "../../shared/ui/lucide-icon";
+import { createLucideIcon, type IconNode } from "../../shared/ui/lucide-icon";
 import { isNarrowLayout, NARROW_LAYOUT_QUERY } from "./narrow-layout";
 
-type IconNode = Parameters<typeof createLucideIcon>[0];
 
 export type SideViewGroup = "panels" | "tools";
 

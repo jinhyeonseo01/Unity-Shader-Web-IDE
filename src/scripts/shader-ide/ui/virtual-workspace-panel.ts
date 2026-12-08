@@ -27,7 +27,7 @@ import {
   toWorkspaceFolderSelectionKey,
   type VirtualWorkspaceEntryKey,
 } from "../state/workspace-selection-state";
-import { createLucideIcon } from "../../shared/ui/lucide-icon";
+import { createLucideIcon, type IconNode } from "../../shared/ui/lucide-icon";
 import type { WorkspaceFileTemplateId } from "../workspace/file-templates";
 
 export type VirtualWorkspaceContextTarget =
@@ -122,7 +122,7 @@ function createEmptyGuide(guide: WorkspaceEmptyGuide): HTMLElement {
   title.textContent = guide.title;
   const actions = document.createElement("div");
   actions.className = "shader-ide-tree-empty-guide-actions";
-  const addButton = (label: string, icon: TreeIconNode, onClick: () => void): void => {
+  const addButton = (label: string, icon: IconNode, onClick: () => void): void => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "shader-ide-tree-empty-guide-button";
@@ -135,8 +135,8 @@ function createEmptyGuide(guide: WorkspaceEmptyGuide): HTMLElement {
     });
     actions.appendChild(button);
   };
-  addButton(guide.newShaderLabel, FileCode as TreeIconNode, guide.onNewShader);
-  addButton(guide.importZipLabel, Upload as TreeIconNode, guide.onImportZip);
+  addButton(guide.newShaderLabel, FileCode as IconNode, guide.onNewShader);
+  addButton(guide.importZipLabel, Upload as IconNode, guide.onImportZip);
   const hint = document.createElement("p");
   hint.className = "shader-ide-tree-empty-guide-hint";
   hint.textContent = guide.hint;
@@ -161,18 +161,17 @@ type TreeRow =
 export type TreeGlyphKind =
   | "folder-closed" | "folder-open" | "folder-root" | "file"
   | "file-shader" | "file-hlsl" | "file-compute" | "file-cginc";
-type TreeIconNode = Parameters<typeof createLucideIcon>[0];
 
-const TREE_GLYPH_ICONS: Record<TreeGlyphKind, TreeIconNode> = {
-  "folder-closed": FolderClosed as TreeIconNode,
-  "folder-open": FolderOpen as TreeIconNode,
-  "folder-root": FolderOpen as TreeIconNode,
-  file: FileCode as TreeIconNode,
+const TREE_GLYPH_ICONS: Record<TreeGlyphKind, IconNode> = {
+  "folder-closed": FolderClosed as IconNode,
+  "folder-open": FolderOpen as IconNode,
+  "folder-root": FolderOpen as IconNode,
+  file: FileCode as IconNode,
   // One shape and color per source type, like the /ide/files/ list (user request, 2026-11-27).
-  "file-shader": FileBox as TreeIconNode,
-  "file-hlsl": FileCode as TreeIconNode,
-  "file-compute": FileCog as TreeIconNode,
-  "file-cginc": FileText as TreeIconNode,
+  "file-shader": FileBox as IconNode,
+  "file-hlsl": FileCode as IconNode,
+  "file-compute": FileCog as IconNode,
+  "file-cginc": FileText as IconNode,
 };
 
 /** Icon kind for a file name: .shader, .hlsl/.hlsli, .compute, .cginc/.cg; other files get the plain one. */
@@ -185,9 +184,9 @@ export function fileGlyphKind(fileName: string): TreeGlyphKind {
   return "file";
 }
 
-const TREE_TWISTY_ICONS: Record<"right" | "down", TreeIconNode> = {
-  right: ChevronRight as TreeIconNode,
-  down: ChevronDown as TreeIconNode,
+const TREE_TWISTY_ICONS: Record<"right" | "down", IconNode> = {
+  right: ChevronRight as IconNode,
+  down: ChevronDown as IconNode,
 };
 
 function normalize(value: string): string {
@@ -262,7 +261,7 @@ function createWorkspaceButton(workspace: RenderVirtualWorkspacePanelOptions["wo
   const name = document.createElement("span");
   name.className = "shader-ide-tree-workspace-name";
   name.textContent = workspace.name;
-  button.append(name, createLucideIcon(ChevronDown as TreeIconNode, "shader-ide-tree-workspace-chevron"));
+  button.append(name, createLucideIcon(ChevronDown as IconNode, "shader-ide-tree-workspace-chevron"));
   button.addEventListener("click", (event) => {
     event.stopPropagation();
     workspace.onOpenMenu(button);

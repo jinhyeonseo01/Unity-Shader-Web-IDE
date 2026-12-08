@@ -3,7 +3,7 @@ title: Arbeitsbereiche
 summary: Shader in einem virtuellen Assets-Ordner im Browser schreiben und ändern
 section: workspace
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 aliases: [workspace-files]
 ---
 
@@ -20,7 +20,14 @@ aliases: [workspace-files]
 
 ## Mehrere Arbeitsbereiche
 
-Der Name des Arbeitsbereichs rechts in der Zeile `Assets` öffnet das Arbeitsbereichsmenü: Wählen Sie einen Arbeitsbereich, um zu ihm zu wechseln (der geöffnete ist abgehakt), oder legen Sie einen an, benennen Sie ihn um oder löschen Sie ihn. Mindestens ein Arbeitsbereich bleibt immer bestehen.
+Der Name des Arbeitsbereichs rechts in der Zeile `Assets` öffnet das Arbeitsbereichsmenü. Getippter Text landet im Suchfeld oben und filtert die Liste. Jede Zeile zeigt die Dateizahl und die letzte Änderung, der offene Bereich ist abgehakt; ein Klick wechselt dorthin.
+
+- **Neuer Arbeitsbereich**: leer, mit einem Start-Shader (URP Unlit), der gleich geöffnet wird, oder aus einem ZIP gefüllt und nach der Datei benannt.
+- **Arbeitsbereich duplizieren**: kopiert den offenen Bereich als „<Name> Kopie“ und öffnet dieselbe Datei.
+- **Arbeitsbereich umbenennen**, `F2` in der Zeile `Assets` oder **Umbenennen...** in ihrem Kontextmenü: Der neue Name wird an der Stelle der Schaltfläche getippt. `Enter` speichert, `Esc` bricht ab.
+- **Arbeitsbereich löschen** fragt zuerst. Mindestens ein Arbeitsbereich bleibt immer.
+
+Ein leerer Arbeitsbereich zeigt unter der Zeile `Assets` **Neuer Shader** und **ZIP importieren…** und erinnert daran, dass **In Arbeitsbereich kopieren** Paket-Shader hereinholt.
 
 ## Dateivorlagen
 
@@ -42,15 +49,25 @@ Speichern können Sie Dateien vom Typ `.shader`, `.urtshader`, `.hlsl`, `.hlsli`
 
 ## Mit dem Dateibaum arbeiten
 
-Mit dem Fokus im Dateien-Panel:
+Wenn das Dateien-Panel den Fokus hat:
 
-- `F2` benennt direkt im Baum um (der Name ohne Endung ist markiert), `Delete` oder `Backspace` löscht (nach einer Bestätigung).
+- `F2` benennt direkt um (der Name ohne Endung ist markiert).
+- `Entf` oder `Rücktaste` löscht die Auswahl. Ein einzelner Eintrag geht sofort, und **Rückgängig** erscheint einige Sekunden in der Werkzeugleiste; bei mehreren wird zuerst gefragt.
+- `Ctrl(Cmd)+Z` macht das letzte Verschieben, Umbenennen oder Löschen im Baum rückgängig (der Editor hat sein eigenes Rückgängig).
 - `Ctrl(Cmd)+C` / `X` / `V` kopieren, ausschneiden und einfügen; `Ctrl(Cmd)+D` dupliziert.
-- `Ctrl(Cmd)+Shift+C` kopiert den relativen Pfad (`Assets/...`).
-- Per Drag & Drop verschieben. Das Kontextmenü enthält Neue Datei, Neu aus Vorlage, Neuer Ordner, Ausschneiden, Kopieren, Einfügen, Duplizieren, Relativen Pfad kopieren, Umbenennen, Löschen, Alle einklappen und Alle ausklappen.
-- `Ctrl(Cmd)` und `Shift` wählen mehrere Einträge aus. Tastenkürzel und Menübefehle gelten für den zuletzt ausgewählten.
+- `Ctrl(Cmd)+Umschalt+C` kopiert den relativen Pfad (`Assets/...`).
+- `Ctrl(Cmd)` und `Umschalt` wählen mehrere Einträge. Löschen und Ziehen nehmen alle; die übrigen Befehle gelten für den zuletzt gewählten.
+- Das Kontextmenü enthält Neue Datei, Neu aus Vorlage, Neuer Ordner, Ausschneiden, Kopieren, Einfügen, Duplizieren, Relativen Pfad kopieren, Umbenennen, Löschen, Alle einklappen und Alle ausklappen.
 
-Die Wurzel `Assets` lässt sich weder umbenennen noch löschen.
+Ziehen und Ablegen:
+
+- Auf einem Ordner abgelegte Einträge werden verschoben; die ganze Auswahl wandert mit. Mit gedrückter `Ctrl`-Taste (`Option` auf dem Mac) wird kopiert.
+- Kurz über einem geschlossenen Ordner verweilen öffnet ihn. Nahe dem oberen oder unteren Rand scrollt der Baum.
+- Ist der Name dort schon vergeben, wählst du **Ersetzen** oder **Beide behalten** (ein nummerierter Name).
+- Vom Computer hereingezogene Dateien und Ordner werden in diesen Ordner importiert, ein ZIP wird entpackt. Nicht unterstützte Dateien werden übersprungen.
+- Dateien aus dem Baum auf dem Editor oder der Tableiste ablegen öffnet sie.
+
+Die Wurzel `Assets` lässt sich weder verschieben noch löschen; sie umzubenennen benennt den Arbeitsbereich um.
 
 ## Eine Paketdatei ändern — In Arbeitsbereich kopieren
 

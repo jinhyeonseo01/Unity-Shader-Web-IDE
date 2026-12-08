@@ -3,7 +3,7 @@ title: Espaços de trabalho
 summary: Escreva e altere shaders em uma pasta Assets virtual dentro do navegador
 section: workspace
 order: 10
-updated: 2026-12-03
+updated: 2026-12-08
 aliases: [workspace-files]
 ---
 
@@ -20,7 +20,14 @@ Os **Espaços de trabalho** dão a você uma pasta `Assets/` virtual no navegado
 
 ## Vários espaços de trabalho
 
-O nome do espaço de trabalho, à direita da linha `Assets`, abre o menu de espaços de trabalho: escolha um para trocar para ele (o aberto fica marcado), ou crie, renomeie ou exclua um. Sempre sobra pelo menos um espaço de trabalho.
+O nome do espaço de trabalho, à direita da linha `Assets`, abre o menu de espaços de trabalho. O que você digita vai para a caixa de pesquisa no topo e filtra a lista. Cada linha mostra quantos arquivos há e quando mudou por último, e o aberto tem uma marca; escolha um para trocar para ele.
+
+- **Novo espaço de trabalho**: vazio, com um shader inicial (URP Unlit) que abre na hora, ou preenchido a partir de um ZIP e com o nome do arquivo.
+- **Duplicar espaço de trabalho**: copia o aberto como "<nome> cópia" e abre o mesmo arquivo.
+- **Renomear espaço de trabalho**, `F2` na linha `Assets` ou **Renomear...** no menu de contexto dela: você digita o novo nome no lugar do botão. `Enter` salva, `Esc` cancela.
+- **Excluir espaço de trabalho** pergunta antes. Sempre sobra pelo menos um.
+
+Um espaço vazio mostra **Novo shader** e **Importar ZIP…** abaixo da linha `Assets`, lembrando que **Copiar para o espaço de trabalho** traz shaders dos pacotes.
 
 ## Modelos de arquivo
 
@@ -42,15 +49,25 @@ Você pode salvar arquivos `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`,
 
 ## Trabalhar com a árvore de arquivos
 
-Com o foco no painel Arquivos:
+Com o foco no painel de arquivos:
 
-- `F2` renomeia no lugar (o nome sem a extensão fica selecionado), `Delete` ou `Backspace` exclui (após uma confirmação).
+- `F2` renomeia no lugar (o nome sem a extensão fica selecionado).
+- `Delete` ou `Backspace` exclui a seleção. Um único item sai na hora e **Desfazer** aparece por alguns segundos na barra de ferramentas; vários itens perguntam antes.
+- `Ctrl(Cmd)+Z` desfaz a última movimentação, renomeação ou exclusão na árvore (o editor tem o próprio desfazer).
 - `Ctrl(Cmd)+C` / `X` / `V` copiam, recortam e colam; `Ctrl(Cmd)+D` duplica.
 - `Ctrl(Cmd)+Shift+C` copia o caminho relativo (`Assets/...`).
-- Arraste e solte para mover. O menu de contexto tem Novo arquivo, Novo a partir de modelo, Nova pasta, Recortar, Copiar, Colar, Duplicar, Copiar caminho relativo, Renomear, Excluir, Recolher tudo e Expandir tudo.
-- `Ctrl(Cmd)` e `Shift` selecionam vários itens. Atalhos e comandos de menu valem para o último selecionado.
+- `Ctrl(Cmd)` e `Shift` selecionam vários itens. Excluir e arrastar levam todos; os outros comandos valem para o último selecionado.
+- O menu de contexto tem Novo arquivo, Novo a partir de modelo, Nova pasta, Recortar, Copiar, Colar, Duplicar, Copiar caminho relativo, Renomear, Excluir, Recolher tudo e Expandir tudo.
 
-A raiz `Assets` não pode ser renomeada nem excluída.
+Arrastar e soltar:
+
+- Solte itens sobre uma pasta para movê-los; toda a seleção se move junto. Segure `Ctrl` (`Option` no Mac) para copiar.
+- Pare um instante sobre uma pasta fechada para abri-la. Perto da borda de cima ou de baixo a árvore rola.
+- Se o nome já existir lá, escolha **Substituir** ou **Manter ambos** (um nome numerado).
+- Arquivos e pastas arrastados do computador são importados para aquela pasta, e um ZIP é descompactado. Arquivos não suportados são ignorados.
+- Solte arquivos da árvore no editor ou na barra de abas para abri-los.
+
+A raiz `Assets` não pode ser movida nem excluída; renomeá-la renomeia o espaço de trabalho.
 
 ## Alterar um arquivo de pacote — Copiar para o espaço de trabalho
 

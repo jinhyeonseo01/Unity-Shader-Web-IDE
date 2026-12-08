@@ -159,8 +159,6 @@ export type WorkspaceRuntimeController = {
   ) => { restored: boolean; preferredFileId: string | null; fileCount: number; workspaceName: string };
   syncVirtualWorkspaceRuntime: (options?: WorkspaceRuntimeSyncOptions) => Promise<void>;
   resetWorkspaceData: () => Promise<void>;
-  createWorkspaceFolderAt: (parentPath: string) => void;
-  createWorkspaceFileAt: (parentPath: string) => void;
   importWorkspaceZip: (file: File) => Promise<void>;
   exportWorkspaceZip: () => void;
   showViewerFileContextMenu: (fileId: string, point: { x: number; y: number }) => void;
@@ -965,8 +963,6 @@ export function createWorkspaceRuntimeController(
     applyWorkspaceSharePayload: (payload) => transfer.applyWorkspaceSharePayload(payload),
     syncVirtualWorkspaceRuntime: (options) => sync.syncVirtualWorkspaceRuntime(options),
     resetWorkspaceData,
-    createWorkspaceFolderAt: (parentPath) => mutations.createWorkspaceFolderAt(parentPath),
-    createWorkspaceFileAt: (parentPath) => mutations.createWorkspaceFileAt(parentPath),
     importWorkspaceZip: (file) => transfer.importWorkspaceZip(file),
     exportWorkspaceZip: () => transfer.exportWorkspaceZip(),
     showViewerFileContextMenu: (fileId, point) => selection.showViewerFileContextMenu(fileId, point),
