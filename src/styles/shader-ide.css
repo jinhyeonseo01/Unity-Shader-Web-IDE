@@ -36,7 +36,7 @@
     /* Narrow screens: the toolbar height, where the side drawers start. */
     --ide-narrow-toolbar-height: 2.55rem;
     --ide-topnav-font-size: 0.78rem;
-    --ide-ui-font: "Noto Sans", "Noto Sans KR", sans-serif;
+    --ide-ui-font: "Noto Sans Variable", "Noto Sans KR Variable", sans-serif;
     --ide-scrollbar-size: 0.46rem;
     --ide-scrollbar-track: rgba(255, 255, 255, 0.035);
     --ide-scrollbar-track-strong: rgba(255, 255, 255, 0.055);
@@ -51,7 +51,7 @@
   }
 
   .shader-code-viewer-root--ide[data-ide-locale="ko"] {
-    --ide-ui-font: "Noto Sans KR", "Noto Sans", sans-serif;
+    --ide-ui-font: "Noto Sans KR Variable", "Noto Sans Variable", sans-serif;
   }
 
   .shader-code-viewer-root--ide,
@@ -2708,8 +2708,12 @@
   }
 
   .shader-code-viewer-root--ide .shader-ide-tabs-empty {
+    /* Centered in the strip's min-height: the strip keeps one height with or
+       without tabs, so the editor does not move when the first tab opens (CLS). */
+    display: flex;
+    align-items: center;
     margin: 0;
-    padding: 0.5rem 0.7rem;
+    padding: 0 0.7rem;
     align-self: stretch;
     color: var(--ide-muted);
     font-family: var(--ide-ui-font);
@@ -3353,7 +3357,7 @@
     --srg-edge-outgoing: rgba(120, 178, 255, 0.98);
     --srg-edge-incoming: rgba(250, 174, 90, 0.98);
     --srg-edge-label: #dbe8fb;
-    --srg-ui-font: "Noto Sans KR", "Noto Sans", sans-serif;
+    --srg-ui-font: "Noto Sans KR Variable", "Noto Sans Variable", sans-serif;
     --srg-corner-control-size: 2rem;
     --srg-overlay-bg: #252526;
     --srg-overlay-bg-strong: #252526;
@@ -3449,7 +3453,7 @@
   .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-status,
   .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-item,
   .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-type {
-    font-family: "Noto Sans KR", "Noto Sans", sans-serif;
+    font-family: "Noto Sans KR Variable", "Noto Sans Variable", sans-serif;
   }
 
   .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-action-button:hover,

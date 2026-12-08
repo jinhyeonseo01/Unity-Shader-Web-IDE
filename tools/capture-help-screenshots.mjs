@@ -75,7 +75,7 @@ window.__shots = {
       badge.textContent = String(n);
       badge.style.cssText = [
         "position:absolute", "width:26px", "height:26px", "border-radius:50%",
-        "background:#f5a524", "color:#1e1e1e", "font:700 14px/26px 'Noto Sans',sans-serif", "text-align:center",
+        "background:#f5a524", "color:#1e1e1e", "font:700 14px/26px 'Noto Sans Variable',sans-serif", "text-align:center",
         "box-shadow:0 0 0 3px rgba(30,30,30,.85),0 4px 10px rgba(0,0,0,.5)",
         "left:" + (r.left + r.width * dx - 13) + "px", "top:" + (r.top + r.height * dy - 13) + "px",
       ].join(";");

@@ -23,7 +23,7 @@
     --srg-edge-incoming: rgba(215, 186, 125, 0.96);
     --srg-edge-label: #d7dde6;
     --srg-corner-control-size: 1.95rem;
-    --srg-ui-font: var(--font-sans, "Noto Sans KR", "Noto Sans", sans-serif);
+    --srg-ui-font: var(--font-sans, "Noto Sans KR Variable", "Noto Sans Variable", sans-serif);
     /* Keep overlay sections translucent so the graph context remains visible underneath. */
     --srg-overlay-bg: rgba(23, 24, 27, 0.88);
     --srg-overlay-bg-strong: rgba(29, 30, 34, 0.94);

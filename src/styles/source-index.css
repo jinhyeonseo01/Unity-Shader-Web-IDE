@@ -22,7 +22,7 @@
   background: var(--sx-bg);
   color: var(--sx-text);
   color-scheme: dark;
-  font: 14px/1.5 "Noto Sans", "Noto Sans KR", system-ui, sans-serif;
+  font: 14px/1.5 "Noto Sans Variable", "Noto Sans KR Variable", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

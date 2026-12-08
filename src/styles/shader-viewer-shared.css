@@ -24,7 +24,7 @@
     --ide-active: #37373d;
     --ide-btn: #0e639c;
     --ide-btn-hover: #1177bb;
-    --ide-ui-font: "Noto Sans", "Noto Sans KR", sans-serif;
+    --ide-ui-font: "Noto Sans Variable", "Noto Sans KR Variable", sans-serif;
     --shader-file-source-strip-height: 2.25rem;
     overflow-x: hidden;
     overflow-y: auto;
@@ -69,7 +69,7 @@
     border-top: 1px solid var(--ide-border, #3c3c3c);
     background: var(--ide-bg, #1e1e1e);
     color: var(--ide-text, #cccccc);
-    font-family: var(--ide-ui-font, "Noto Sans", "Noto Sans KR", sans-serif);
+    font-family: var(--ide-ui-font, "Noto Sans Variable", "Noto Sans KR Variable", sans-serif);
   }
 
   .shader-file-source-panel,
