@@ -3,6 +3,9 @@
 // highlight), filter chips (package, file type), a ranked flat result list
 // while a query is typed, the active file revealed, and keyboard navigation.
 // Expanded folders and filters are kept for the browser session.
+// On the Graph page the panel also lists the workspace: its files
+// (`virtual:Assets/...`) make an `Assets` root above the packages, as in
+// Unity's Project window. The package filter leaves them out.
 
 import type { ViewerFileEntry } from "../types";
 import { PACKAGE_SCOPE_ORDER } from "../../../lib/package-order.mjs";
@@ -58,6 +61,7 @@ let revealedFileId: string | null = null;
 let lastOptions: RenderFilesPanelOptions | null = null;
 
 const scopeOf = (fileId: string) => /^<([A-Z_]+)>/.exec(fileId)?.[1] ?? "";
+const WORKSPACE_ID_PREFIX = "virtual:";
 const typeOf = (fileId: string) => {
   const ext = /\.[a-z]+$/i.exec(fileId)?.[0].toLowerCase() ?? "";
   return ext === ".hlsli" ? ".hlsl" : ext;
@@ -91,6 +95,7 @@ function buildTree(files: ViewerFileEntry[]): Folder[] {
     }
     folder?.files.push(file);
   }
+  // The workspace root (no package scope, index -1) comes first, then the packages in order.
   return [...roots.values()].sort((a, b) =>
     PACKAGE_SCOPE_ORDER.indexOf(scopeOf(a.path)) - PACKAGE_SCOPE_ORDER.indexOf(scopeOf(b.path)));
 }
@@ -173,7 +178,11 @@ function folderRow(folder: Folder, depth: number, isOpen: boolean, fileCount: nu
   button.setAttribute("role", "treeitem");
   button.setAttribute("aria-expanded", isOpen ? "true" : "false");
   button.title = folder.path;
-  const name = depth === 0 ? SCOPE_LABELS[scopeOf(folder.path)] ?? folder.name : folder.name;
+  const name = depth !== 0
+    ? folder.name
+    : folder.path.startsWith(WORKSPACE_ID_PREFIX)
+      ? folder.path.slice(WORKSPACE_ID_PREFIX.length)
+      : SCOPE_LABELS[scopeOf(folder.path)] ?? folder.name;
   // Every folder shows how many files it holds, subfolders included.
   button.appendChild(buildTreeItemContent(name, depth === 0 ? "folder-root" : isOpen ? "folder-open" : "folder-closed", String(fileCount), "count"));
   button.addEventListener("click", () => toggleFolder(folder.path));

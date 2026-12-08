@@ -187,7 +187,12 @@ export function createWorkbenchPagesSurfaceController(
       : (isDocsPage ? getViewerText(state.locale, "files.mode.sitemap.title") : getViewerText(state.locale, "layout.files.title"));
     state.layout.filesSubtitleEl.textContent = isEditPage
       ? state.virtualWorkspace.rootPath
-      : (isDocsPage ? getViewerText(state.locale, "files.mode.help.subtitle") : getViewerText(state.locale, "layout.files.subtitle.generated"));
+      : isDocsPage
+        ? getViewerText(state.locale, "files.mode.help.subtitle")
+        : getViewerText(
+          state.locale,
+          isGraphPage && workspaceFileCount > 0 ? "files.mode.graph.subtitle" : "layout.files.subtitle.generated",
+        );
     state.layout.filesSubtitleEl.hidden = isEditPage;
     state.layout.filesActionsEl.hidden = !isEditPage;
     state.layout.filesSearchInputEl.placeholder = isEditPage
@@ -910,8 +915,15 @@ export function createWorkbenchPagesSurfaceController(
     state.layout.filesListEl.classList.add("shader-ide-list--workspace-tree");
     state.layout.filesListEl.oncontextmenu = null;
     deps.workspace.updateWorkspaceSelectionBadge();
+    // The graph has the workspace's files too, so its panel lists them under `Assets`.
+    const files = deps.session.isGraphPageActive()
+      ? [
+        ...listVirtualWorkspaceFiles(state.virtualWorkspace).flatMap((file) => state.documentState.filesById.get(file.fileId) ?? []),
+        ...state.manifest.files,
+      ]
+      : state.manifest.files;
     renderFilesPanel({
-      files: state.manifest.files,
+      files,
       query: state.uiState.filesQuery,
       activeFileId: resolvedActiveFileId,
       listEl: state.layout.filesListEl,

@@ -12,7 +12,7 @@ El **Grafo** dibuja las relaciones `#include` alrededor de un archivo (la raíz)
 
 ## Elegir la raíz
 
-- Haz clic en un archivo del panel de archivos de la izquierda y pasa a ser la raíz.
+- Haz clic en un archivo del panel de archivos de la izquierda y pasa a ser la raíz. Los archivos del espacio de trabajo están arriba, bajo `Assets`.
 - O busca una ruta con **Búsqueda de archivos** arriba a la izquierda (pestañas Todo, Shader, HLSL y Compute).
 - Haz doble clic en un nodo para convertirlo en la nueva raíz; su botón de diana hace lo mismo. Los botones `‹` `›` de arriba a la derecha recorren las raíces que visitaste.
 

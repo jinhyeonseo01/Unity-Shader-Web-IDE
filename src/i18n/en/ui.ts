@@ -22,6 +22,7 @@ export const VIEWER_TEXT = {
   "layout.featureNav.menu.title": "Go to another page",
   "layout.files.title": "Files",
   "layout.files.subtitle.generated": "Unity package sources",
+  "files.mode.graph.subtitle": "Workspace and Unity package sources",
   "layout.files.selection.default": "2 selected",
   "layout.files.toggle.aria": "Toggle files panel",
   "layout.files.search.generated": "Search files (.shader / .hlsl / .compute)",

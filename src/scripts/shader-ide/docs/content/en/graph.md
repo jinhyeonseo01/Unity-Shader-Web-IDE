@@ -12,7 +12,7 @@ updated: 2026-12-08
 
 ## Choosing the root
 
-- Click a file in the Files panel on the left and it becomes the root.
+- Click a file in the Files panel on the left and it becomes the root. Workspace files are under `Assets` at the top.
 - Or search for a path with **File search** at the top left (All, Shader, HLSL and Compute tabs).
 - Double-click a node to make it the new root; its target button does the same. The `‹` `›` buttons at the top right step through the roots you visited.
 

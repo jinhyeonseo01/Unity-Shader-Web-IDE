@@ -23,6 +23,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.featureNav.menu.title": "Перейти на другую страницу",
   "layout.files.title": "Файлы",
   "layout.files.subtitle.generated": "Исходники пакетов Unity",
+  "files.mode.graph.subtitle": "Рабочая область и исходники пакетов Unity",
   "layout.files.selection.default": "Выбрано: 2",
   "layout.files.toggle.aria": "Показать или скрыть панель файлов",
   "layout.files.search.generated": "Поиск файлов (.shader / .hlsl / .compute)",

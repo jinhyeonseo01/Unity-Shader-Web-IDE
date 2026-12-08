@@ -23,6 +23,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.featureNav.menu.title": "다른 페이지로 이동",
   "layout.files.title": "파일",
   "layout.files.subtitle.generated": "Unity 패키지 소스",
+  "files.mode.graph.subtitle": "워크스페이스와 Unity 패키지 소스",
   "layout.files.selection.default": "2개 선택됨",
   "layout.files.toggle.aria": "파일 패널 접기/펼치기",
   "layout.files.search.generated": "파일 검색 (.shader / .hlsl / .compute)",

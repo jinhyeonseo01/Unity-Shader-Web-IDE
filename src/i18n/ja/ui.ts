@@ -224,6 +224,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "status.highlightSettings.reset.completed": "詳細設定を既定値に戻しました。",
   "status.highlightSettings.reset.failed": "詳細設定の初期化に失敗しました · {reason}",
   "layout.files.subtitle.generated": "Unity パッケージのソース",
+  "files.mode.graph.subtitle": "ワークスペースと Unity パッケージのソース",
   "files.mode.workspace.embedTitle": "圧縮したワークスペース スナップショットの iframe 埋め込みをコピー",
   "files.mode.workspace.embedDisabledTitle": "埋め込みをコピーするにはワークスペースファイルを作成または開いてください",
   "files.mode.code.embedTitle": "現在のコード位置の iframe 埋め込みをコピー",

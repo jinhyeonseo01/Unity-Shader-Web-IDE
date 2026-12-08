@@ -12,7 +12,7 @@ Der **Graph** zeichnet die `#include`-Beziehungen rund um eine Datei (die Wurzel
 
 ## Die Wurzel wählen
 
-- Klicken Sie links im Dateibereich auf eine Datei, und sie wird zur Wurzel.
+- Klicken Sie links im Dateibereich auf eine Datei, und sie wird zur Wurzel. Dateien des Arbeitsbereichs stehen ganz oben unter `Assets`.
 - Oder suchen Sie mit **Dateisuche** oben links nach einem Pfad (Tabs Alle, Shader, HLSL und Compute).
 - Ein Doppelklick auf einen Knoten macht ihn zur neuen Wurzel; seine Zielscheiben-Schaltfläche tut dasselbe. Die Schaltflächen `‹` `›` oben rechts gehen durch die besuchten Wurzeln.
 

@@ -21,6 +21,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.featureNav.menu.title": "Ir para outra página",
   "layout.files.title": "Arquivos",
   "layout.files.subtitle.generated": "Código-fonte dos pacotes da Unity",
+  "files.mode.graph.subtitle": "Espaço de trabalho e código-fonte dos pacotes da Unity",
   "layout.files.selection.default": "2 selecionados",
   "layout.files.toggle.aria": "Alternar o painel de arquivos",
   "layout.files.search.generated": "Pesquisar arquivos (.shader / .hlsl / .compute)",

@@ -222,6 +222,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "status.highlightSettings.reset.completed": "已將詳細設定還原為預設值。",
   "status.highlightSettings.reset.failed": "重設詳細設定失敗 · {reason}",
   "layout.files.subtitle.generated": "Unity 套件原始碼",
+  "files.mode.graph.subtitle": "工作區和 Unity 套件原始碼",
   "files.mode.workspace.embedTitle": "複製包含壓縮工作區快照的 iframe 內嵌程式碼",
   "files.mode.workspace.embedDisabledTitle": "請先建立或開啟工作區檔案，再複製內嵌程式碼",
   "files.mode.code.embedTitle": "複製目前程式碼位置的 iframe 內嵌程式碼",

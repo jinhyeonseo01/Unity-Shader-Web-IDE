@@ -12,7 +12,7 @@ O **Grafo** desenha as relações `#include` em torno de um arquivo (a raiz) com
 
 ## Escolher a raiz
 
-- Clique em um arquivo no painel de arquivos à esquerda e ele vira a raiz.
+- Clique em um arquivo no painel de arquivos à esquerda e ele vira a raiz. Os arquivos do espaço de trabalho ficam no topo, em `Assets`.
 - Ou procure um caminho com **Pesquisa de arquivos** no canto superior esquerdo (abas Todos, Shader, HLSL e Compute).
 - Clique duas vezes em um nó para torná-lo a nova raiz; o botão de alvo do nó faz o mesmo. Os botões `‹` `›` no canto superior direito percorrem as raízes visitadas.
 

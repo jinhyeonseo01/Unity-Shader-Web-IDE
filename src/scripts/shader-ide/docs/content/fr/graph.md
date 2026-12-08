@@ -12,7 +12,7 @@ Le **Graphe** dessine les relations `#include` autour d'un fichier (la racine) s
 
 ## Choisir la racine
 
-- Cliquez sur un fichier dans le panneau Fichiers à gauche : il devient la racine.
+- Cliquez sur un fichier dans le panneau Fichiers à gauche : il devient la racine. Les fichiers de l'espace de travail sont en haut, sous `Assets`.
 - Ou cherchez un chemin avec **Recherche de fichiers** en haut à gauche (onglets Tout, Shader, HLSL et Compute).
 - Double-cliquez sur un nœud pour en faire la nouvelle racine ; son bouton cible fait de même. Les boutons `‹` `›` en haut à droite parcourent les racines visitées.
 
