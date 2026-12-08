@@ -15,8 +15,9 @@ export const DEFAULT_PACKAGE_ALIASES: PackageAlias[] = [
 // Unity searches them for includes not found elsewhere. The preprocessor
 // expands them like package files: units that include them need their macros
 // and types (plan §3.13.4 PA1, PA5). The index analyzes them like package
-// files (a .cginc alone gets the CGPROGRAM prologue) and they have entry pages
-// under /builtin/ (plan Phase 7).
+// files, mostly inside the analysis hosts of unit/builtin-hosts.ts (a .cginc
+// alone gets the CGPROGRAM prologue), and they have entry pages under
+// /builtin/ (plan Phase 7).
 export const BUILTIN_INCLUDE_ALIAS = "<BUILTIN>";
 
 // Unity resolves `Assets/...` from the project folder, like `Packages/...`. The project's

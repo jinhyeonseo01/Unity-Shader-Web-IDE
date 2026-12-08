@@ -5,7 +5,7 @@
 //     tools/_lib/index-build.mjs), the other a new build into a temp dir. So
 //     the check costs one build when the index is current, and leaves a
 //     current index behind for `pnpm build`
-//   - manifest file count == shader files in Packages/ (incl. link-only built-in CGIncludes)
+//   - manifest file count == shader files in Packages/ (incl. the built-in CGIncludes)
 //   - no duplicate symbol ids inside a unit file within one profile (the same
 //     id may name another declaration in another profile, e.g. an #if branch)
 //   - golden lookups answered from the index alone (no analysis at runtime)

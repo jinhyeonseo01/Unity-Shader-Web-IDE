@@ -326,7 +326,7 @@ function unitContextOf(fileId: string): Promise<PackageContext | null> {
 }
 
 // Units of a package file under a keyword set, in the context the index used
-// (shared with check:file-view). Null context: link-only or unknown file.
+// (shared with check:file-view). Null context: unknown file.
 const packageUnits = new PackageUnits(analyzer);
 async function packageUnitsFor(fileId: string, keywords: string[], host: AnalysisHost | null, line?: number): Promise<UnitServices[] | null> {
   const context = await unitContextOf(fileId);

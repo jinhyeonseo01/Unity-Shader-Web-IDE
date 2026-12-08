@@ -186,9 +186,9 @@ const ANALYZED_CONTEXTS = new Set(["host", "own-passes", "standalone"]);
  * The file's profile and its one source (D16). The index answers a package
  * file under the default profile (no keywords, the index's own host); the
  * worker answers every other profile and every workspace file. A package
- * file the index analyzed in no context (link-only) has only the index. The
- * host setting matters only for a header analyzed in a host pass, and only
- * when it names another shader or a pass.
+ * file the index analyzed in no context (a .shader without program passes)
+ * has only the index. The host setting matters only for a header analyzed in
+ * a host pass, and only when it names another shader or a pass.
  */
 export async function resolveProfile(fileId: string): Promise<ResolvedProfile> {
   const input = profileInput(fileId);
