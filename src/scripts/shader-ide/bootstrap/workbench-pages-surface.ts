@@ -69,6 +69,7 @@ export type WorkbenchPagesSurfaceController = {
   resolveHelpDocById: (docId: string | null) => ViewerHelpDoc | null;
   /** Loads the doc body when only the index was embedded; false on failure. */
   ensureHelpDocContent: (doc: ViewerHelpDoc | null) => Promise<boolean>;
+  showFileInGraph: (fileId: string) => void;
 };
 
 export function createWorkbenchPagesSurfaceController(
@@ -622,6 +623,18 @@ export function createWorkbenchPagesSurfaceController(
     };
   }
 
+  // "Show in Graph" (Shaders and workspace menus): the graph with this file as its root. From
+  // another page it is a page load, as the feature navigation is, so the graph reads the
+  // workspace as it is now (edits are committed on leaving the page).
+  function showFileInGraph(fileId: string): void {
+    if (!state.documentState.filesById.has(fileId)) return;
+    if (state.workbenchState.activePageId === "graph") {
+      selectGraphRootFromFilesPanel(fileId);
+      return;
+    }
+    window.location.assign(deps.session.buildWorkbenchNavigationUrl("graph", { fileId }).toString());
+  }
+
   async function ensureGraphPageMounted(): Promise<void> {
     ensureGraphRootDataset();
     if (state.graphBootstrapped) return;
@@ -1072,5 +1085,6 @@ export function createWorkbenchPagesSurfaceController(
     syncProjectSymbolUiState,
     resolveHelpDocById,
     ensureHelpDocContent,
+    showFileInGraph,
   };
 }

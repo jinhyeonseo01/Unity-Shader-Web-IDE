@@ -15,6 +15,7 @@ import {
   PencilLine,
   Scissors,
   Trash2,
+  Waypoints,
 } from "lucide";
 import type { ContextMenuAction } from "../../shared/ui/context-menu";
 import type { IconNode } from "../../shared/ui/lucide-icon";
@@ -31,6 +32,7 @@ export type WorkspaceNewFromTemplateActionId = `new-from-template:${WorkspaceFil
 
 export type WorkspaceContextActionId =
   | "open-file"
+  | "show-in-graph"
   | "new-file"
   | "new-from-template"
   | WorkspaceNewFromTemplateActionId
@@ -82,6 +84,7 @@ const WORKSPACE_ACTION_SHORTCUTS: Partial<Record<WorkspaceContextActionId, strin
 
 const WORKSPACE_ACTION_ICONS: Record<Exclude<WorkspaceContextActionId, WorkspaceNewFromTemplateActionId>, IconNode> = {
   "open-file": FileCode as IconNode,
+  "show-in-graph": Waypoints as IconNode,
   "new-file": FilePlus as IconNode,
   "new-from-template": FileBox as IconNode,
   "new-folder": FolderPlus as IconNode,
@@ -142,6 +145,7 @@ export function getWorkspaceContextActions(
   }
   if (target.kind === "file") {
     add("open-file", "open");
+    add("show-in-graph", "open");
   }
   if (canCopyCut) {
     add("cut", "clipboard");

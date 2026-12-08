@@ -57,7 +57,7 @@ Com o foco no painel de arquivos:
 - `Ctrl(Cmd)+C` / `X` / `V` copiam, recortam e colam; `Ctrl(Cmd)+D` duplica.
 - `Ctrl(Cmd)+Shift+C` copia o caminho relativo (`Assets/...`).
 - `Ctrl(Cmd)` e `Shift` selecionam vários itens. Excluir e arrastar levam todos; os outros comandos valem para o último selecionado.
-- O menu de contexto tem Novo arquivo, Novo a partir de modelo, Nova pasta, Recortar, Copiar, Colar, Duplicar, Copiar caminho relativo, Renomear, Excluir, Recolher tudo e Expandir tudo.
+- O menu de contexto tem Abrir, Ver no grafo (a página Graph com este arquivo como raiz), Novo arquivo, Novo a partir de modelo, Nova pasta, Recortar, Copiar, Colar, Duplicar, Copiar caminho relativo, Renomear, Excluir, Recolher tudo e Expandir tudo.
 
 Arrastar e soltar:
 

@@ -95,6 +95,20 @@ test("workspace includes: workspace file, then package/built-in roots when an ex
   assert.equal(a!.services.unit.result.includes[0].targetFileId, null);
 });
 
+test("`Assets/...` includes name workspace files from the project folder, as in Unity", async () => {
+  const workspace = new Map([["virtual:Assets/Lib/MyLib.hlsl", "half4 MyTint(half4 c) { return c; }\n"]]);
+  const analyzer = new WorkspaceAnalyzer({
+    fetchSource,
+    exists: (fileId) => (fileId.startsWith("virtual:") ? workspace.has(fileId) : packageFileExists(fileId)),
+  });
+  for (const [id, text] of workspace) analyzer.setDocument(id, text);
+  const text = '#include "Assets/Lib/MyLib.hlsl"\n#include "Assets/Lib/Gone.hlsl"\nhalf4 c = MyTint(half4(1, 1, 1, 1));\n';
+  analyzer.setDocument("virtual:Assets/Shaders/Main.hlsl", text);
+  const a = await analyzer.analyze("virtual:Assets/Shaders/Main.hlsl");
+  assert.deepEqual(a!.services.unit.result.includes.map((inc) => inc.targetFileId), ["virtual:Assets/Lib/MyLib.hlsl", null]);
+  assert.deepEqual(a!.services.definition("virtual:Assets/Shaders/Main.hlsl", text.indexOf("MyTint") + 1).map((l) => l.fileId), ["virtual:Assets/Lib/MyLib.hlsl"]);
+});
+
 test("keyword profile per analysis: declared keywords only, and an explicit pass", async () => {
   const shader = [
     'Shader "Test/Keywords"',

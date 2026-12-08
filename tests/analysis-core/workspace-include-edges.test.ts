@@ -21,13 +21,14 @@ const resolveInclude = createWorkspaceIncludeResolver({
   isWorkspaceFile: (fileId) => workspaceFiles.has(fileId),
 });
 
-test("package and relative includes resolve; bare names do not match by file name", () => {
+test("package, relative and `Assets/` includes resolve; bare names do not match by file name", () => {
   const source = [
     "Shader \"Toon\" {",
     "  HLSLPROGRAM",
     "  #include \"Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl\"",
     "  #include_with_pragmas \"Common/ToonLighting.hlsl\"",
     "  #  include \"../Shared.hlsl\"",
+    "  #include \"Assets/Shared.hlsl\"",
     "  #include \"Lighting.hlsl\"",
     "  // #include \"Common/ToonLighting.hlsl\"",
     "  #include \"Missing.hlsl\"",
@@ -44,6 +45,7 @@ test("package and relative includes resolve; bare names do not match by file nam
       ["<URP>/ShaderLibrary/Core.hlsl", "include", 3, 13],
       ["virtual:Assets/Shaders/Common/ToonLighting.hlsl", "include_with_pragmas", 4, 26],
       ["virtual:Assets/Shared.hlsl", "include", 5, 15],
+      ["virtual:Assets/Shared.hlsl", "include", 6, 13],
     ],
   );
   assert.ok(edges.every((edge) => edge.sourceFileId === "virtual:Assets/Shaders/Toon.shader"));

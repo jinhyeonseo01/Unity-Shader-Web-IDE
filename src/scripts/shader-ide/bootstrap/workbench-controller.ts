@@ -101,6 +101,7 @@ export function createWorkbenchController(
     activateQuickStartTab: (options) => pages.activateQuickStartTab(options),
     activateWorkspacePageForEditing: (fileId) => pages.activateWorkspacePageForEditing(fileId),
     isEditWorkspacePageActive: () => pages.isEditWorkspacePageActive(),
+    showFileInGraph: (fileId) => pages.showFileInGraph(fileId),
   });
   pages = createWorkbenchPagesController(state, {
     text: deps.text,

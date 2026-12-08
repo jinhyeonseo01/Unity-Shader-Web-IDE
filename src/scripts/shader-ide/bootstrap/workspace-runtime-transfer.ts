@@ -67,6 +67,7 @@ type WorkspaceRuntimeTransferDeps = {
   loadFilePayload: (state: RuntimeState, fileId: string) => Promise<ViewerFilePayload>;
   triggerFileDownload: (fileName: string, content: string, mimeType?: string) => void;
   activateWorkspacePageForEditing: (fileId?: string) => boolean;
+  showFileInGraph: (fileId: string) => void;
   finalizeWorkspaceMutation: (
     options: {
       statusText?: string;
@@ -213,6 +214,10 @@ export function createWorkspaceRuntimeTransferController(
     actionId: ViewerContextActionId,
     fileId: string,
   ): Promise<void> {
+    if (actionId === "show-in-graph") {
+      deps.showFileInGraph(fileId);
+      return;
+    }
     if (actionId === "copy-relative-path") {
       const includePath = isVirtualFileId(fileId)
         ? (toWorkspaceRelativePath(getVirtualFilePathFromId(fileId) || fileId) || fileId)

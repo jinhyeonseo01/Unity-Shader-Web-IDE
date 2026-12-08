@@ -57,7 +57,7 @@ With focus in the Files panel:
 - `Ctrl(Cmd)+C` / `X` / `V` copy, cut and paste; `Ctrl(Cmd)+D` duplicates.
 - `Ctrl(Cmd)+Shift+C` copies the relative path (`Assets/...`).
 - `Ctrl(Cmd)` and `Shift` select several entries. Delete and dragging take them all; the other commands apply to the last one you selected.
-- The context menu has New File, New from Template, New Folder, Cut, Copy, Paste, Duplicate, Copy Relative Path, Rename, Delete, Collapse All and Expand All.
+- The context menu has Open, Show in Graph (the Graph page with this file as its root), New File, New from Template, New Folder, Cut, Copy, Paste, Duplicate, Copy Relative Path, Rename, Delete, Collapse All and Expand All.
 
 Dragging:
 

@@ -57,7 +57,7 @@ Wenn das Dateien-Panel den Fokus hat:
 - `Ctrl(Cmd)+C` / `X` / `V` kopieren, ausschneiden und einfügen; `Ctrl(Cmd)+D` dupliziert.
 - `Ctrl(Cmd)+Umschalt+C` kopiert den relativen Pfad (`Assets/...`).
 - `Ctrl(Cmd)` und `Umschalt` wählen mehrere Einträge. Löschen und Ziehen nehmen alle; die übrigen Befehle gelten für den zuletzt gewählten.
-- Das Kontextmenü enthält Neue Datei, Neu aus Vorlage, Neuer Ordner, Ausschneiden, Kopieren, Einfügen, Duplizieren, Relativen Pfad kopieren, Umbenennen, Löschen, Alle einklappen und Alle ausklappen.
+- Das Kontextmenü enthält Öffnen, Im Graphen anzeigen (die Graph-Seite mit dieser Datei als Wurzel), Neue Datei, Neu aus Vorlage, Neuer Ordner, Ausschneiden, Kopieren, Einfügen, Duplizieren, Relativen Pfad kopieren, Umbenennen, Löschen, Alle einklappen und Alle ausklappen.
 
 Ziehen und Ablegen:
 

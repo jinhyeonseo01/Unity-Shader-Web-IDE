@@ -142,6 +142,7 @@ export type WorkspaceRuntimeControllerDeps = {
   activateQuickStartTab: (options?: { ensureTab?: boolean; focusEditor?: boolean }) => void;
   activateWorkspacePageForEditing: (fileId?: string) => boolean;
   isEditWorkspacePageActive: () => boolean;
+  showFileInGraph: (fileId: string) => void;
 };
 
 export type WorkspaceRuntimeController = {
@@ -385,6 +386,22 @@ export function createWorkspaceRuntimeController(
     return getVirtualFileByPath(state.virtualWorkspace, clipboard.path);
   }
 
+  // Menu actions on a file that open it somewhere; the rest change the workspace.
+  async function runWorkspaceContextAction(
+    actionId: WorkspaceContextActionId,
+    target: VirtualWorkspaceContextTarget,
+  ): Promise<void> {
+    if (target.kind === "file" && actionId === "open-file") {
+      await deps.openFile(state, target.fileId);
+      return;
+    }
+    if (target.kind === "file" && actionId === "show-in-graph") {
+      deps.showFileInGraph(target.fileId);
+      return;
+    }
+    await mutations.runWorkspaceContextAction(actionId, target);
+  }
+
   let mutations!: ReturnType<typeof createWorkspaceRuntimeMutationsController>;
   let transfer!: ReturnType<typeof createWorkspaceRuntimeTransferController>;
   const selection = createWorkspaceRuntimeSelectionContextController(state, {
@@ -392,7 +409,7 @@ export function createWorkspaceRuntimeController(
     openFile: deps.openFile,
     renderFilesList: deps.renderFilesList,
     isEditWorkspacePageActive: () => deps.isEditWorkspacePageActive(),
-    onRunWorkspaceContextAction: (actionId, target) => mutations.runWorkspaceContextAction(actionId, target),
+    onRunWorkspaceContextAction: (actionId, target) => runWorkspaceContextAction(actionId, target),
     onRunViewerContextAction: (actionId, fileId) => transfer.runViewerContextAction(actionId, fileId),
     onDropWorkspaceEntries: (entries, targetFolderPath, mode) => mutations.dropWorkspaceEntries(entries, targetFolderPath, mode),
     onImportDroppedFiles: (items, targetFolderPath) => transfer.importDroppedFiles(items, targetFolderPath).catch((error) => {
@@ -427,6 +444,7 @@ export function createWorkspaceRuntimeController(
     loadFilePayload: deps.loadFilePayload,
     triggerFileDownload: deps.triggerFileDownload,
     activateWorkspacePageForEditing: deps.activateWorkspacePageForEditing,
+    showFileInGraph: deps.showFileInGraph,
     finalizeWorkspaceMutation: (options) => sync.finalizeWorkspaceMutation(options),
   });
   mutations = createWorkspaceRuntimeMutationsController(state, {

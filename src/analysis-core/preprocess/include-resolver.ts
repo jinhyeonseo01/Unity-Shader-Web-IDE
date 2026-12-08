@@ -19,6 +19,11 @@ export const DEFAULT_PACKAGE_ALIASES: PackageAlias[] = [
 // under /builtin/ (plan Phase 7).
 export const BUILTIN_INCLUDE_ALIAS = "<BUILTIN>";
 
+// Unity resolves `Assets/...` from the project folder, like `Packages/...`. The project's
+// own files are the IDE workspace, whose file ids are `virtual:Assets/...`.
+export const PROJECT_ASSETS_PREFIX = "Assets/";
+export const WORKSPACE_FILE_ID_PREFIX = "virtual:";
+
 // Repo folder of each file id scope, as synced by tools/sync-unity-packages.mjs.
 export const PACKAGE_SOURCE_DIRS: Record<string, string> = {
   "<URP_CONFIG>": "Packages/com.unity.render-pipelines.universal-config",
@@ -76,6 +81,10 @@ export function createIncludeResolver(params: {
         const candidate = `${alias}/${normalizePath(lit.slice(prefix.length))}`;
         return params.exists(candidate) ? candidate : null;
       }
+    }
+    if (lit.startsWith(PROJECT_ASSETS_PREFIX)) {
+      const candidate = `${WORKSPACE_FILE_ID_PREFIX}${normalizePath(lit)}`;
+      if (params.exists(candidate)) return candidate;
     }
     const fromDir = dirnameOf(fromFileId);
     if (fromDir) {

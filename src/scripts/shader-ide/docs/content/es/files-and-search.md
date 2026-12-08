@@ -22,6 +22,7 @@ El panel Archivos de la izquierda es un árbol por paquete: **URP**, **URP Confi
 
 - Arrastra las pestañas para reordenarlas. `Ctrl(Cmd)+W` cierra la pestaña actual.
 - Haz clic derecho en una pestaña o en un archivo de la lista para:
+  - **Ver en el grafo**: abre la página Graph con este archivo como raíz.
   - **Copiar ruta relativa**: copia la etiqueta del archivo, por ejemplo `<URP>/ShaderLibrary/Lighting.hlsl`.
   - **Exportar archivo**: descarga el archivo.
   - **Copiar al espacio de trabajo**: copia un archivo de paquete de solo lectura a los espacios de trabajo para poder modificarlo. Consulta [Espacios de trabajo](?doc=workspaces).

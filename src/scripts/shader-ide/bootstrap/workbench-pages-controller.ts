@@ -71,6 +71,7 @@ export type WorkbenchPagesController = {
   focusFilesSearch: () => void;
   activateWorkspacePageForEditing: (fileId?: string) => boolean;
   isEditWorkspacePageActive: () => boolean;
+  showFileInGraph: (fileId: string) => void;
   resolveHelpDocById?: (docId: string | null) => ViewerHelpDoc | null;
   buildLanguageSwitchUrl?: (targetLocale: ViewerLocale) => string;
 };
@@ -138,6 +139,7 @@ export function createWorkbenchPagesController(
     focusFilesSearch: () => actions.focusFilesSearch(),
     activateWorkspacePageForEditing: (fileId) => actions.activateWorkspacePageForEditing(fileId),
     isEditWorkspacePageActive: () => session.isEditWorkspacePageActive(),
+    showFileInGraph: (fileId) => surface.showFileInGraph(fileId),
     resolveHelpDocById: (docId) => surface.resolveHelpDocById(docId),
     buildLanguageSwitchUrl: (targetLocale) => surface.buildLanguageSwitchUrl(targetLocale),
   };

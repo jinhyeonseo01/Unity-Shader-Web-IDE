@@ -1,5 +1,5 @@
 import { getViewerText, type ViewerLocale } from "../i18n";
-import { Download, FolderInput, Link, SquareX, X } from "lucide";
+import { Download, FolderInput, Link, SquareX, Waypoints, X } from "lucide";
 import type { ContextMenuAction } from "../../shared/ui/context-menu";
 import type { IconNode } from "../../shared/ui/lucide-icon";
 
@@ -8,7 +8,8 @@ export type ViewerContextActionId =
   | "close-all-tabs"
   | "copy-relative-path"
   | "export-file"
-  | "localize-to-workspace";
+  | "localize-to-workspace"
+  | "show-in-graph";
 
 export type ViewerContextAction = ContextMenuAction<ViewerContextActionId>;
 
@@ -45,6 +46,13 @@ export function getViewerContextActions(
   }
   if (fileActionsEnabled) {
     actions.push(
+      {
+        id: "show-in-graph",
+        label: getViewerText(locale, "context.viewer.show-in-graph"),
+        group: "open",
+        icon: Waypoints as IconNode,
+        enabled: true,
+      },
       {
         id: "copy-relative-path",
         label: getViewerText(locale, "context.viewer.copy-relative-path"),

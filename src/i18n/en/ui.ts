@@ -382,6 +382,7 @@ export const VIEWER_TEXT = {
   "index.kindLabel.all": "all",
 
   "context.workspace.open-file": "Open",
+  "context.workspace.show-in-graph": "Show in Graph",
   "context.workspace.new-file": "New File...",
   "context.workspace.new-from-template": "New from Template",
   "context.workspace.new-folder": "New Folder...",
@@ -399,6 +400,7 @@ export const VIEWER_TEXT = {
   "context.viewer.copy-relative-path": "Copy Relative Path",
   "context.viewer.export-file": "Export File",
   "context.viewer.localize-to-workspace": "Localize To Workspace",
+  "context.viewer.show-in-graph": "Show in Graph",
 
   "workspace.template.hlsl-urp-include.label": ".hlsl (URP helper include)",
   "workspace.template.hlsl-urp-include.description":

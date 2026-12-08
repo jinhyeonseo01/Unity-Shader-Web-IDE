@@ -378,6 +378,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "index.kindLabel.all": "전체",
 
   "context.workspace.open-file": "열기",
+  "context.workspace.show-in-graph": "그래프에서 보기",
   "context.workspace.new-file": "새 파일...",
   "context.workspace.new-from-template": "템플릿으로 새로 만들기",
   "context.workspace.new-folder": "새 폴더...",
@@ -395,6 +396,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "context.viewer.copy-relative-path": "상대 경로 복사",
   "context.viewer.export-file": "파일 내보내기",
   "context.viewer.localize-to-workspace": "워크스페이스로 로컬화",
+  "context.viewer.show-in-graph": "그래프에서 보기",
 
   "workspace.template.hlsl-urp-include.label": ".hlsl (URP helper include)",
   "workspace.template.hlsl-urp-include.description":

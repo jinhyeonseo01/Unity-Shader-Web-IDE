@@ -57,7 +57,7 @@ Con el foco en el panel de archivos:
 - `Ctrl(Cmd)+C` / `X` / `V` copian, cortan y pegan; `Ctrl(Cmd)+D` duplica.
 - `Ctrl(Cmd)+Shift+C` copia la ruta relativa (`Assets/...`).
 - `Ctrl(Cmd)` y `Shift` seleccionan varios elementos. Eliminar y arrastrar los toman todos; los demás comandos se aplican al último seleccionado.
-- El menú contextual tiene Nuevo archivo, Nuevo desde plantilla, Nueva carpeta, Cortar, Copiar, Pegar, Duplicar, Copiar ruta relativa, Renombrar, Eliminar, Contraer todo y Expandir todo.
+- El menú contextual tiene Abrir, Ver en el grafo (la página Graph con este archivo como raíz), Nuevo archivo, Nuevo desde plantilla, Nueva carpeta, Cortar, Copiar, Pegar, Duplicar, Copiar ruta relativa, Renombrar, Eliminar, Contraer todo y Expandir todo.
 
 Arrastrar y soltar:
 

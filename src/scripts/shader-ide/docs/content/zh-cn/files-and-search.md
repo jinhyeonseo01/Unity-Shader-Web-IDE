@@ -22,6 +22,7 @@ updated: 2026-12-02
 
 - 拖动标签页可以调整顺序。`Ctrl(Cmd)+W` 关闭当前标签页。
 - 在标签页或列表中的文件上右键，可以使用：
+  - **在 Graph 中查看**：打开以此文件为根的 Graph 页面。
   - **Copy Relative Path**：复制文件标签，例如 `<URP>/ShaderLibrary/Lighting.hlsl`。
   - **Export File**：下载该文件。
   - **Localize To Workspace**：把只读的包文件复制到工作区，以便修改。见 [工作区](?doc=workspaces)。

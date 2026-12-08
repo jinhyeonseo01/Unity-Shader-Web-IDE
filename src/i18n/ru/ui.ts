@@ -383,6 +383,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "index.kindLabel.all": "все",
 
   "context.workspace.open-file": "Открыть",
+  "context.workspace.show-in-graph": "Показать в графе",
   "context.workspace.new-file": "Новый файл...",
   "context.workspace.new-from-template": "Создать из шаблона",
   "context.workspace.new-folder": "Новая папка...",
@@ -400,6 +401,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "context.viewer.copy-relative-path": "Копировать относительный путь",
   "context.viewer.export-file": "Экспортировать файл",
   "context.viewer.localize-to-workspace": "Копировать в рабочую область",
+  "context.viewer.show-in-graph": "Показать в графе",
 
   "workspace.template.hlsl-urp-include.label": ".hlsl (URP helper include)",
   "workspace.template.hlsl-urp-include.description":

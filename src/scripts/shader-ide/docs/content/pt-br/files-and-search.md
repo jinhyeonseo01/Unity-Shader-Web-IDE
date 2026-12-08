@@ -22,6 +22,7 @@ O painel Arquivos à esquerda é uma árvore por pacote: **URP**, **URP Config**
 
 - Arraste as abas para reordená-las. `Ctrl(Cmd)+W` fecha a aba atual.
 - Clique com o botão direito em uma aba ou em um arquivo da lista para:
+  - **Ver no grafo**: abre a página Graph com este arquivo como raiz.
   - **Copiar caminho relativo**: copia o rótulo do arquivo, como `<URP>/ShaderLibrary/Lighting.hlsl`.
   - **Exportar arquivo**: baixa o arquivo.
   - **Copiar para o espaço de trabalho**: copia um arquivo de pacote somente leitura para os espaços de trabalho, para que você possa alterá-lo. Veja [Espaços de trabalho](?doc=workspaces).

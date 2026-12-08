@@ -22,6 +22,7 @@ Le panneau Fichiers à gauche est une arborescence par paquet : **URP**, **URP C
 
 - Faites glisser les onglets pour les réordonner. `Ctrl(Cmd)+W` ferme l'onglet actuel.
 - Un clic droit sur un onglet ou sur un fichier de la liste propose :
+  - **Afficher dans le graphe** : ouvre la page Graph avec ce fichier comme racine.
   - **Copier le chemin relatif** : copie l'étiquette du fichier, par exemple `<URP>/ShaderLibrary/Lighting.hlsl`.
   - **Exporter le fichier** : télécharge le fichier.
   - **Copier dans l'espace de travail** : copie un fichier de paquet en lecture seule dans les espaces de travail pour pouvoir le modifier. Voir [Espaces de travail](?doc=workspaces).

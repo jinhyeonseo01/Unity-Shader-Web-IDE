@@ -1,4 +1,4 @@
-import { createIncludeResolver } from "../../../analysis-core/preprocess/include-resolver";
+import { createIncludeResolver, WORKSPACE_FILE_ID_PREFIX } from "../../../analysis-core/preprocess/include-resolver";
 import type { ViewerManifest } from "../types";
 import type { VirtualWorkspaceFile } from "./virtual-workspace-state";
 
@@ -12,14 +12,14 @@ const INCLUDE_LINE_RE = /^\s*#\s*(include_with_pragmas|include)\s*([<"])([^">]+)
  * Include resolution of the analysis worker (`worker/analysis-v5-worker.ts`): workspace ids
  * (`virtual:Assets/...`) must be workspace files, every other id a package file. Relative
  * includes resolve against the including file's folder, `Packages/<package>/...` against the
- * package — no matching by file name.
+ * package, `Assets/...` against the workspace root — no matching by file name.
  */
 export function createWorkspaceIncludeResolver(params: {
   isPackageFile: (fileId: string) => boolean;
   isWorkspaceFile: (fileId: string) => boolean;
 }): WorkspaceIncludeResolver {
   return createIncludeResolver({
-    exists: (fileId) => (fileId.startsWith("virtual:") ? params.isWorkspaceFile(fileId) : params.isPackageFile(fileId)),
+    exists: (fileId) => (fileId.startsWith(WORKSPACE_FILE_ID_PREFIX) ? params.isWorkspaceFile(fileId) : params.isPackageFile(fileId)),
   });
 }
 

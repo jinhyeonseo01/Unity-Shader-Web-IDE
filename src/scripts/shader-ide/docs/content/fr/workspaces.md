@@ -57,7 +57,7 @@ Quand le panneau Fichiers a le focus :
 - `Ctrl(Cmd)+C` / `X` / `V` copient, coupent et collent ; `Ctrl(Cmd)+D` duplique.
 - `Ctrl(Cmd)+Maj+C` copie le chemin relatif (`Assets/...`).
 - `Ctrl(Cmd)` et `Maj` sélectionnent plusieurs éléments. Supprimer et glisser les prennent tous ; les autres commandes s'appliquent au dernier sélectionné.
-- Le menu contextuel propose Nouveau fichier, Nouveau depuis un modèle, Nouveau dossier, Couper, Copier, Coller, Dupliquer, Copier le chemin relatif, Renommer, Supprimer, Tout réduire et Tout développer.
+- Le menu contextuel propose Ouvrir, Afficher dans le graphe (la page Graph avec ce fichier comme racine), Nouveau fichier, Nouveau depuis un modèle, Nouveau dossier, Couper, Copier, Coller, Dupliquer, Copier le chemin relatif, Renommer, Supprimer, Tout réduire et Tout développer.
 
 Glisser-déposer :
 
