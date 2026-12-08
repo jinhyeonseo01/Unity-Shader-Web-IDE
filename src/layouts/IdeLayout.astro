@@ -572,6 +572,14 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
     {
       viewerVersion && (
         <script>
+          import { loadMonaco } from "../scripts/shared/monaco/monaco-loader";
+
+          // Monaco is the largest chunk and the bootstrap waits for it: start
+          // it now, beside the entry module, rather than once that module has
+          // loaded and run (LCP). loadMonaco keeps one promise, so the
+          // bootstrap gets this same load; it also reports a failure.
+          void loadMonaco().catch(() => undefined);
+
           const resolvedEmbedSurface = document.documentElement.dataset.ideResolvedEmbedSurface;
           const resolvedEmbedMode = document.documentElement.dataset.ideResolvedEmbedMode;
           if (resolvedEmbedSurface === "code") {
