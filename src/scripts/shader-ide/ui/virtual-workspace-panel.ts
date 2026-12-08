@@ -751,6 +751,10 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       const twisty = document.createElement("button");
       twisty.type = "button";
       twisty.className = "shader-ide-tree-twisty";
+      // Pointer shortcut only: the treeitem carries aria-expanded, so the tree
+      // exposes treeitems alone (as the code view tree does).
+      twisty.setAttribute("aria-hidden", "true");
+      twisty.tabIndex = -1;
       twisty.title = canToggle ? (row.isCollapsed ? "Expand folder" : "Collapse folder") : "Folder";
       twisty.replaceChildren(
         row.hasChildren ? createTreeTwistyGlyph(row.isCollapsed ? "right" : "down") : document.createTextNode(" "),

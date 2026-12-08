@@ -1,4 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap");
+/* Self-hosted fonts: Noto Sans and Noto Sans KR as variable fonts (one file
+   per script subset for every weight), IBM Plex Mono at the two weights used. */
+@import "@fontsource-variable/noto-sans/wght.css";
+@import "@fontsource-variable/noto-sans-kr/wght.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 @import "tailwindcss";
 @import "./shader-viewer-shared.css";
 @import "./shader-ide.css";
@@ -14,8 +19,8 @@
   --color-accent-ink: #2d4f8f;
   --color-accent-soft: #e8f0ff;
 
-  --font-sans: "Noto Sans KR", "Noto Sans", sans-serif;
-  --font-display: "Noto Sans KR", "Noto Sans", sans-serif;
+  --font-sans: "Noto Sans KR Variable", "Noto Sans Variable", sans-serif;
+  --font-display: "Noto Sans KR Variable", "Noto Sans Variable", sans-serif;
   --font-mono: "IBM Plex Mono", "Consolas", monospace;
 }
 

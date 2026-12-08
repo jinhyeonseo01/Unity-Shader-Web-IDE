@@ -139,7 +139,7 @@ export function renderViewerLayoutMarkup(
           <div class="shader-ide-analyzer-body" data-ide-tool-body></div>
         </aside>
       </div>
-      <section class="shader-ide-main" data-ide-main>
+      <main class="shader-ide-main" data-ide-main>
         <header class="shader-ide-toolbar">
           <div class="shader-ide-toolbar-left">
             <!-- Icon buttons; the name is in aria-label and the tooltip (title). -->
@@ -268,7 +268,7 @@ export function renderViewerLayoutMarkup(
             <button type="button" class="shader-ide-zoom-btn" data-ide-zoom-in aria-label="${text("layout.zoom.in.aria")}" title="${text("layout.zoom.in.aria")}"><span class="shader-ide-icon-slot" data-ide-icon-zoom-in aria-hidden="true"></span></button>
           </div>
         </footer>
-      </section>
+      </main>
     </div>
     <div class="shader-ide-tool-parking" data-ide-tool-parking hidden>
       <div class="shader-ide-highlight-settings-panel shader-ide-highlight-settings-panel--general" data-ide-highlight-settings-panel-general>

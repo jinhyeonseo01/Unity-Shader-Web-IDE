@@ -4,6 +4,10 @@
 // the default. Widths are kept per browser. A collapsed slot hides its handle (CSS).
 
 const LIMITS = { side: [180, 900] } as const;
+// Width without a saved value: `--ide-side-width` falls back to 21rem (shader-ide.css).
+const DEFAULT_WIDTH_REM: Record<keyof typeof LIMITS, number> = { side: 21 };
+const defaultWidthPx = (name: keyof typeof LIMITS) =>
+  DEFAULT_WIDTH_REM[name] * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
 const LEFT_EDGE: ReadonlySet<string> = new Set<string>();
 const STORAGE_KEY = "shader-ide.layout.panel-widths.v1";
 
@@ -44,13 +48,19 @@ export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<
     handle.setAttribute("aria-label", labels.resize);
     handle.title = labels.resize;
     handle.tabIndex = 0;
+    // A focusable separator is a window splitter: it reports the panel width.
+    const [min, max] = LIMITS[name];
+    handle.setAttribute("aria-valuemin", String(min));
+    handle.setAttribute("aria-valuemax", String(max));
+    const showWidth = (width: number) => handle.setAttribute("aria-valuenow", String(Math.round(width)));
+    showWidth(saved || defaultWidthPx(name));
     panel.appendChild(handle);
 
     const apply = (px: number) => {
-      const [min, max] = LIMITS[name];
       const width = Math.round(Math.max(min, Math.min(max, px)));
       shellEl.style.setProperty(cssVar(name), `${width}px`);
       widths[name] = width;
+      showWidth(width);
       return width;
     };
 
@@ -75,6 +85,7 @@ export function mountPanelResizers(shellEl: HTMLElement, panels: Partial<Record<
     handle.addEventListener("dblclick", () => {
       shellEl.style.removeProperty(cssVar(name));
       delete widths[name];
+      showWidth(defaultWidthPx(name));
       writeWidths(widths);
       window.dispatchEvent(new Event("resize"));
     });

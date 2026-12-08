@@ -17,6 +17,8 @@ export type SiteText = {
   seoTitles: Record<IdeWorkbenchPage, string>;
   /** <meta name="description"> per workbench page. */
   seoDescriptions: Record<IdeWorkbenchPage, string>;
+  /** Crawlable intro of each workbench page; Documents lists its guides instead of points. */
+  pageIntros: Record<IdeWorkbenchPage, { heading: string; body: string; points?: string[] }>;
   /** Summary shown inside <noscript>. */
   noscript: {
     heading: string;

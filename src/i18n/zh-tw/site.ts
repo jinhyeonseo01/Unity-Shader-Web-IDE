@@ -16,6 +16,32 @@ export const SITE_TEXT: SiteTextTable = {
     graph: "以互動式圖譜追蹤 Unity 6 URP/Core 著色器檔案之間的 #include 關係。",
     docs: `${SITE_NAME} 使用指南：介面配置、關鍵字變體、分析器、顯示設定、工作區與快速鍵。`,
   },
+  pageIntros: {
+    code: {
+      heading: "像使用 IDE 一樣閱讀 Unity 著色器函式庫",
+      body: "開啟任何 URP、Core 或 Built-in 著色器檔案，依照 Unity 編譯它的方式瀏覽：跳到定義、尋找參考、查看懸停資訊，並切換關鍵字，看哪些 #if 分支仍然有效。",
+      points: ["在 URP、Core 和 Built-in 之間跳到定義和參考", "顯示型別、簽章和文件註解的懸停資訊", "關鍵字變體，未生效的 #if 分支以暗色顯示", "大綱、檔案搜尋和指向某一行的連結"],
+    },
+    edit: {
+      heading: "在瀏覽器工作區中撰寫著色器",
+      body: "工作區是一個存放 .shader 和 .hlsl 檔案的虛擬 Assets 資料夾。包含 URP 和 Core 函式庫後，跳到定義、懸停、自動完成和關鍵字分析都與套件原始碼中一樣可用。你的工作會儲存在瀏覽器中。",
+      points: ["URP Unlit、Simple Lit、UI、全螢幕 Blit、粒子和計算著色器範本", "多個工作區，支援 ZIP 匯入和匯出", "以連結分享工作區", "用「複製到工作區」複製套件中的著色器"],
+    },
+    index: {
+      heading: "搜尋所有 HLSL 符號",
+      body: "索引可搜尋 URP、Core 和 Built-in 套件中約 12,000 個函式、巨集、變數、結構和常數緩衝區。依種類、套件和檔案類型篩選後，直接開啟定義所在的行。",
+      points: ["以名稱的一部分搜尋，不分大小寫", "依種類、套件和檔案類型篩選", "每筆結果顯示簽章、檔案和行號", "重要符號有自己的符號頁面"],
+    },
+    graph: {
+      heading: "追蹤 #include 關係",
+      body: "圖譜以一個著色器或標頭檔為中心繪製 #include 關係：它引入的檔案，或使用它的檔案。選擇根節點，設定方向和深度，並在編輯器中開啟任何節點的檔案。",
+      points: ["包含的檔案和被誰包含兩個方向", "深度控制，並統計重複的 include", "工作區檔案依編輯器的規則解析", "在 Shaders 頁面開啟任何節點的檔案"],
+    },
+    docs: {
+      heading: "IDE 各項功能的指南",
+      body: "簡短的指南介紹畫面配置、閱讀和搜尋程式碼、關鍵字變體與分析器、顯示設定、工作區和快速鍵。",
+    },
+  },
   noscript: {
     heading: "Unity URP/Core Shader IntelliSense",
     description:

@@ -316,6 +316,9 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
     const button = document.createElement("button");
     button.type = "button";
     button.className = `shader-ide-item shader-ide-tree-item shader-ide-item--quickstart${options.quickStart.active ? " is-active" : ""}`;
+    // A row of the tree like the files below it (a tree holds treeitems only).
+    button.setAttribute("role", "treeitem");
+    button.setAttribute("aria-selected", options.quickStart.active ? "true" : "false");
     button.textContent = options.quickStart.label;
     button.title = options.quickStart.label;
     button.addEventListener("click", () => options.quickStart?.onSelect());
