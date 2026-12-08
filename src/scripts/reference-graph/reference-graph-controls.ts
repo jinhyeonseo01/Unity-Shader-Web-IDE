@@ -89,7 +89,6 @@ export function syncSearchUiState(state: GraphRuntimeState): void {
 export function clampSettingsPanelToViewport(state: GraphRuntimeState): void {
   const panelEl = state.layout.settingsPanelEl;
   panelEl.style.removeProperty("--rg-settings-panel-shift-x");
-  panelEl.style.removeProperty("--rg-settings-panel-shift-y");
   panelEl.style.removeProperty("--rg-settings-panel-max-height");
   if (!state.settingsPanelOpen) return;
 
@@ -105,29 +104,20 @@ export function clampSettingsPanelToViewport(state: GraphRuntimeState): void {
   const allowedTop = Math.max(viewportTop, rootRect.top + containerPad);
   const allowedRight = Math.min(viewportRight, rootRect.right - containerPad);
   const allowedBottom = Math.min(viewportBottom, rootRect.bottom - containerPad);
-  const maxHeight = Math.max(160, Math.floor(allowedBottom - allowedTop));
+  // The panel stays below its toggle and scrolls inside when it is taller than the room left.
+  const top = Math.max(allowedTop, panelEl.getBoundingClientRect().top);
+  const maxHeight = Math.max(160, Math.floor(allowedBottom - top));
   panelEl.style.setProperty("--rg-settings-panel-max-height", `${maxHeight}px`);
 
   const panelRect = panelEl.getBoundingClientRect();
   let shiftX = 0;
-  let shiftY = 0;
-
   if (panelRect.right > allowedRight) {
     shiftX -= panelRect.right - allowedRight;
   }
   if (panelRect.left + shiftX < allowedLeft) {
     shiftX += allowedLeft - (panelRect.left + shiftX);
   }
-
-  if (panelRect.bottom > allowedBottom) {
-    shiftY -= panelRect.bottom - allowedBottom;
-  }
-  if (panelRect.top + shiftY < allowedTop) {
-    shiftY += allowedTop - (panelRect.top + shiftY);
-  }
-
   panelEl.style.setProperty("--rg-settings-panel-shift-x", `${Math.round(shiftX)}px`);
-  panelEl.style.setProperty("--rg-settings-panel-shift-y", `${Math.round(shiftY)}px`);
 }
 
 export function syncSettingsUiState(state: GraphRuntimeState): void {
@@ -135,12 +125,8 @@ export function syncSettingsUiState(state: GraphRuntimeState): void {
   state.layout.cornerControlsEl.dataset.settingsState = isOpen ? "open" : "closed";
   state.layout.settingsToggleButton.classList.toggle("is-active", isOpen);
   state.layout.settingsToggleButton.setAttribute("aria-expanded", String(isOpen));
-  state.layout.settingsToggleLabelEl.textContent = isOpen
-    ? graphText(state, "controls.settings.on")
-    : graphText(state, "controls.settings.off");
   if (!isOpen) {
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-x");
-    state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-shift-y");
     state.layout.settingsPanelEl.style.removeProperty("--rg-settings-panel-max-height");
     return;
   }

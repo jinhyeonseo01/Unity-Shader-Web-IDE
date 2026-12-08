@@ -180,10 +180,7 @@
     padding: 0.76rem;
     background: var(--srg-overlay-bg-strong);
     backdrop-filter: blur(10px) saturate(112%);
-    transform: translate(
-      var(--rg-settings-panel-shift-x, 0px),
-      var(--rg-settings-panel-shift-y, 0px)
-    );
+    transform: translateX(var(--rg-settings-panel-shift-x, 0px));
     box-shadow:
       0 16px 34px rgba(0, 0, 0, 0.5),
       0 0 0 1px rgba(0, 0, 0, 0.18);
@@ -588,6 +585,43 @@
     display: block;
     cursor: grab;
     user-select: none;
+  }
+
+  /* Zoom buttons, bottom-right of the canvas: −, the scale (press for 100%), +, fit, root. */
+  .shader-refgraph-zoom-controls {
+    position: absolute;
+    right: 0.55rem;
+    bottom: 0.55rem;
+    z-index: 8;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid var(--srg-border);
+    border-radius: 0.4rem;
+    background: var(--srg-overlay-bg);
+    backdrop-filter: blur(8px);
+    cursor: default;
+  }
+
+  .shader-refgraph-zoom-value {
+    @apply inline-flex items-center justify-center rounded-md border outline-none transition-colors;
+    min-width: 3.4rem;
+    height: var(--srg-corner-control-size);
+    padding: 0 0.4rem;
+    border-color: transparent;
+    background: transparent;
+    color: #d4d4d4;
+    font-family: var(--srg-ui-font);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shader-refgraph-zoom-value:hover,
+  .shader-refgraph-zoom-value:focus-visible {
+    border-color: #4b4b4b;
+    color: #ffffff;
+    background: #37373d;
   }
 
   .shader-refgraph-root.is-panning .shader-refgraph-canvas,

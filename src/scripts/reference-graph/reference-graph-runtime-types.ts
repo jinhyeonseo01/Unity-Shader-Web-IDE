@@ -24,7 +24,6 @@ export type MountedRefGraphLayout = {
   cornerControlsEl: HTMLElement;
   settingsPanelEl: HTMLElement;
   settingsToggleButton: HTMLButtonElement;
-  settingsToggleLabelEl: HTMLElement;
   searchToggleButton: HTMLButtonElement;
   searchInputEl: HTMLInputElement;
   searchMetaEl: HTMLElement;
@@ -48,6 +47,12 @@ export type MountedRefGraphLayout = {
   cycleReferenceToggleButton: HTMLButtonElement;
   typeButtons: HTMLButtonElement[];
   canvasWrapEl: HTMLElement;
+  zoomControlsEl: HTMLElement;
+  zoomOutButton: HTMLButtonElement;
+  zoomInButton: HTMLButtonElement;
+  zoomResetButton: HTMLButtonElement;
+  zoomFitButton: HTMLButtonElement;
+  zoomRootButton: HTMLButtonElement;
   panZoomEl: SVGGElement;
   edgesLayerEl: SVGGElement;
   nodesLayerEl: SVGGElement;
@@ -213,6 +218,11 @@ export type GraphRenderCallbacks = {
 
 export const MIN_VIEW_SCALE = 0.3;
 export const MAX_VIEW_SCALE = 2.5;
+// Below this scale node text cannot be read: the first view of a graph shows
+// the root at this scale instead of fitting everything (plan §9 7o ③).
+export const READABLE_VIEW_SCALE = 0.7;
+// Zoom buttons step by this factor.
+export const ZOOM_BUTTON_FACTOR = 1.25;
 export const NODE_DRAG_MOVE_THRESHOLD_PX = 12;
 export const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
 export const NODE_DRAG_CLICK_SUPPRESS_MS = 260;

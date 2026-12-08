@@ -6,12 +6,11 @@ import {
   MAX_FORCE_LINK_DISTANCE,
   MAX_MAX_DEPTH,
   MAX_SIMULATION_ACTIVE_FPS,
-  MAX_VIEW_SCALE,
   MIN_FORCE_LINK_DISTANCE,
   MIN_MAX_DEPTH,
   MIN_SIMULATION_ACTIVE_FPS,
-  MIN_VIEW_SCALE,
   TOUCH_CONTEXT_CLICK_SUPPRESS_MS,
+  ZOOM_BUTTON_FACTOR,
   TOUCH_LONG_PRESS_MOVE_THRESHOLD_PX,
   TOUCH_LONG_PRESS_MS,
   type TouchPinchState,
@@ -37,10 +36,10 @@ import {
 } from "./reference-graph-controls";
 import { syncReferenceGraphPersistedDatasetState } from "./reference-graph-persisted-state";
 import {
-  applyViewportTransform,
   applyTouchPinch,
   boostInteractiveFrameRate,
   cancelActivePointerInteractions,
+  centerViewportOnRoot,
   clearPinnedHover,
   createTouchPinchState,
   fitViewportToBounds,
@@ -49,6 +48,7 @@ import {
   performSecondaryPointerAction,
   reheatSimulation,
   renderGraph,
+  resetViewportZoom,
   setHoveredNode,
   shouldClearPinnedHoverFromPointer,
   startPan,
@@ -56,7 +56,13 @@ import {
   stopPan,
   updateNodeDrag,
   updatePan,
+  zoomViewportBy,
 } from "./reference-graph-render";
+
+// The zoom buttons sit on the canvas: presses on them are not pans, picks or fits.
+function isOnZoomControls(state: GraphRuntimeState, target: EventTarget | null): boolean {
+  return target instanceof Node && state.layout.zoomControlsEl.contains(target);
+}
 export function registerPanZoomHandlers(state: GraphRuntimeState): void {
   const canvasWrap = state.layout.canvasWrapEl;
   const activeTouches = new Map<number, TouchPointerState>();
@@ -127,6 +133,7 @@ export function registerPanZoomHandlers(state: GraphRuntimeState): void {
     "pointerdown",
     (event: PointerEvent) => {
       if (event.pointerType !== "touch") return;
+      if (isOnZoomControls(state, event.target)) return;
 
       activeTouches.set(event.pointerId, {
         startClientX: event.clientX,
@@ -234,6 +241,7 @@ export function registerPanZoomHandlers(state: GraphRuntimeState): void {
 
   canvasWrap.addEventListener("pointerdown", (event: PointerEvent) => {
     if (event.defaultPrevented) return;
+    if (isOnZoomControls(state, event.target)) return;
 
     if (event.button === 2) {
       performSecondaryPointerAction(state);
@@ -274,18 +282,11 @@ export function registerPanZoomHandlers(state: GraphRuntimeState): void {
       const rect = canvasWrap.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
-      const cursorX = event.clientX - rect.left;
-      const cursorY = event.clientY - rect.top;
-      const zoomFactor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
-      const nextScale = clamp(state.viewport.scale * zoomFactor, MIN_VIEW_SCALE, MAX_VIEW_SCALE);
-      if (nextScale === state.viewport.scale) return;
-
-      const worldX = (cursorX - state.viewport.x) / state.viewport.scale;
-      const worldY = (cursorY - state.viewport.y) / state.viewport.scale;
-      state.viewport.scale = nextScale;
-      state.viewport.x = cursorX - worldX * nextScale;
-      state.viewport.y = cursorY - worldY * nextScale;
-      applyViewportTransform(state);
+      // Proportional to the scroll distance, so a trackpad's many small deltas zoom as
+      // smoothly as a wheel's few large ones; line-mode deltas count as 16 px a line.
+      const deltaPx = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+      const zoomFactor = clamp(Math.exp(-deltaPx * 0.0015), 0.5, 2);
+      zoomViewportBy(state, zoomFactor, event.clientX - rect.left, event.clientY - rect.top);
       markInteracting(state);
     },
     { passive: false },
@@ -294,8 +295,30 @@ export function registerPanZoomHandlers(state: GraphRuntimeState): void {
   canvasWrap.addEventListener("dblclick", (event: MouseEvent) => {
     const target = event.target as Element | null;
     if (target?.closest("[data-rg-node]")) return;
+    if (isOnZoomControls(state, target)) return;
     freezeSimulationMotion(state);
     fitViewportToBounds(state);
+  });
+
+  state.layout.zoomInButton.addEventListener("click", () => {
+    zoomViewportBy(state, ZOOM_BUTTON_FACTOR);
+    markInteracting(state);
+  });
+  state.layout.zoomOutButton.addEventListener("click", () => {
+    zoomViewportBy(state, 1 / ZOOM_BUTTON_FACTOR);
+    markInteracting(state);
+  });
+  state.layout.zoomResetButton.addEventListener("click", () => {
+    resetViewportZoom(state);
+    markInteracting(state);
+  });
+  state.layout.zoomFitButton.addEventListener("click", () => {
+    freezeSimulationMotion(state);
+    fitViewportToBounds(state);
+  });
+  state.layout.zoomRootButton.addEventListener("click", () => {
+    centerViewportOnRoot(state);
+    markInteracting(state);
   });
 }
 
@@ -368,6 +391,22 @@ export function registerUiHandlers(state: GraphRuntimeState): void {
     closeSettingsOverlay(state);
   });
 
+  // Esc closes the open panel and gives focus back to the button that opened it.
+  document.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (state.settingsPanelOpen) {
+      closeSettingsOverlay(state);
+      state.layout.settingsToggleButton.focus();
+      event.preventDefault();
+      return;
+    }
+    if (state.searchPanelOpen) {
+      closeSearchOverlay(state);
+      state.layout.searchToggleButton.focus();
+      event.preventDefault();
+    }
+  });
+
   state.layout.searchControlsEl.addEventListener("focusin", () => {
     const target = document.activeElement as Element | null;
     if (target?.closest("[data-rg-toggle-search]")) return;
@@ -392,6 +431,7 @@ export function registerUiHandlers(state: GraphRuntimeState): void {
       renderSearchResults(state);
       closeSearchOverlay(state);
       state.layout.searchToggleButton.focus();
+      event.preventDefault();
       return;
     }
     if (event.key !== "Enter") return;

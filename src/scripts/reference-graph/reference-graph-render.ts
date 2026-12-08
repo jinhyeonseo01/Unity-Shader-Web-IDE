@@ -25,12 +25,15 @@ import type {
   ReferenceGraphManifest,
   ReferenceGraphShaderPassRange,
 } from "./types";
-import type {
-  GraphRuntimeState,
-  GraphSectorContext,
-  NodeOffset,
-  TouchPinchState,
-  TouchPointerState,
+import {
+  MAX_VIEW_SCALE,
+  MIN_VIEW_SCALE,
+  READABLE_VIEW_SCALE,
+  type GraphRuntimeState,
+  type GraphSectorContext,
+  type NodeOffset,
+  type TouchPinchState,
+  type TouchPointerState,
 } from "./reference-graph-runtime-types";
 import {
   applyCycleReferenceVisibility,
@@ -39,8 +42,6 @@ import {
 } from "./reference-graph-controls";
 import { renderTraversalScene } from "./reference-graph-scene";
 
-const MIN_VIEW_SCALE = 0.3;
-const MAX_VIEW_SCALE = 2.5;
 const NODE_DRAG_MOVE_THRESHOLD_PX = 12;
 const MIDDLE_PAN_MOVE_THRESHOLD_PX = NODE_DRAG_MOVE_THRESHOLD_PX * 2;
 const TOUCH_PINCH_MIN_DISTANCE_PX = 14;
@@ -758,6 +759,52 @@ export function syncSimulatedPositionsToTargets(state: GraphRuntimeState, fileId
 export function applyViewportTransform(state: GraphRuntimeState): void {
   const { x, y, scale } = state.viewport;
   state.layout.panZoomEl.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+  state.layout.zoomResetButton.textContent = `${Math.round(scale * 100)}%`;
+  state.layout.zoomOutButton.disabled = scale <= MIN_VIEW_SCALE;
+  state.layout.zoomInButton.disabled = scale >= MAX_VIEW_SCALE;
+}
+
+/** Zoom by `factor` keeping the canvas point (`canvasX`, `canvasY`) still; the canvas center by default. */
+export function zoomViewportBy(state: GraphRuntimeState, factor: number, canvasX?: number, canvasY?: number): void {
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  setViewportScale(state, state.viewport.scale * factor, canvasX ?? rect.width / 2, canvasY ?? rect.height / 2);
+}
+
+function setViewportScale(state: GraphRuntimeState, scale: number, canvasX: number, canvasY: number): void {
+  const nextScale = clamp(scale, MIN_VIEW_SCALE, MAX_VIEW_SCALE);
+  if (nextScale === state.viewport.scale) return;
+  const worldX = (canvasX - state.viewport.x) / state.viewport.scale;
+  const worldY = (canvasY - state.viewport.y) / state.viewport.scale;
+  state.viewport.scale = nextScale;
+  state.viewport.x = canvasX - worldX * nextScale;
+  state.viewport.y = canvasY - worldY * nextScale;
+  applyViewportTransform(state);
+}
+
+/** 100% around the canvas center. */
+export function resetViewportZoom(state: GraphRuntimeState): void {
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return;
+  setViewportScale(state, 1, rect.width / 2, rect.height / 2);
+}
+
+/** The root in the middle of the canvas, at least readable. */
+export function centerViewportOnRoot(state: GraphRuntimeState): void {
+  const pos = getRenderedPosition(state, state.selectedRootId);
+  const rect = state.layout.canvasWrapEl.getBoundingClientRect();
+  if (!pos || rect.width <= 0 || rect.height <= 0) return;
+  const scale = clamp(Math.max(state.viewport.scale, READABLE_VIEW_SCALE), MIN_VIEW_SCALE, MAX_VIEW_SCALE);
+  state.viewport.scale = scale;
+  state.viewport.x = Math.round(rect.width / 2 - pos.x * scale);
+  state.viewport.y = Math.round(rect.height / 2 - pos.y * scale);
+  applyViewportTransform(state);
+}
+
+// A new graph: everything when it fits at a readable scale, else the root.
+function showNewGraph(state: GraphRuntimeState): void {
+  fitViewportToBounds(state);
+  if (state.viewport.scale < READABLE_VIEW_SCALE) centerViewportOnRoot(state);
 }
 
 export function toWorldPointFromClient(
@@ -1420,7 +1467,7 @@ export function renderGraph(state: GraphRuntimeState, options: { resetViewport: 
   applyHoverState(state);
 
   if (options.resetViewport) {
-    fitViewportToBounds(state);
+    showNewGraph(state);
   } else {
     applyViewportTransform(state);
   }

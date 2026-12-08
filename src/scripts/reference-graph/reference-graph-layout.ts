@@ -1,6 +1,10 @@
 import {
   ChevronLeft,
   ChevronRight,
+  LocateFixed,
+  Maximize,
+  Minus,
+  Plus,
   RefreshCw,
   Search,
   Settings2,
@@ -80,6 +84,16 @@ export function mountLayoutIcons(root: HTMLElement): void {
   const settingsIconHost = root.querySelector<HTMLElement>("[data-rg-settings-icon]");
   if (settingsIconHost) {
     settingsIconHost.replaceChildren(createLucideIcon(Settings2 as IconNode, "shader-refgraph-control-icon"));
+  }
+
+  const zoomIcons: Array<[string, IconNode]> = [
+    ["[data-rg-zoom-out]", Minus as IconNode],
+    ["[data-rg-zoom-in]", Plus as IconNode],
+    ["[data-rg-zoom-fit]", Maximize as IconNode],
+    ["[data-rg-zoom-root]", LocateFixed as IconNode],
+  ];
+  for (const [selector, icon] of zoomIcons) {
+    root.querySelector<HTMLElement>(selector)?.replaceChildren(createLucideIcon(icon, "shader-refgraph-control-icon"));
   }
 }
 
@@ -209,7 +223,7 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
             aria-expanded="false"
           >
             <span class="shader-refgraph-action-icon" data-rg-settings-icon></span>
-            <span data-rg-settings-label>${t("controls.settings.off")}</span>
+            <span>${t("controls.settings.title")}</span>
           </button>
         </div>
         <section class="shader-refgraph-settings-panel" data-rg-settings-panel>
@@ -448,6 +462,13 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
             <g data-rg-edge-arrows></g>
           </g>
         </svg>
+        <div class="shader-refgraph-zoom-controls" data-rg-zoom-controls role="group" aria-label="${t("zoom.aria")}">
+          <button type="button" class="shader-refgraph-icon-button" data-rg-zoom-out aria-label="${t("zoom.out")}" title="${t("zoom.out")}"></button>
+          <button type="button" class="shader-refgraph-zoom-value" data-rg-zoom-reset aria-label="${t("zoom.reset")}" title="${t("zoom.reset")}">100%</button>
+          <button type="button" class="shader-refgraph-icon-button" data-rg-zoom-in aria-label="${t("zoom.in")}" title="${t("zoom.in")}"></button>
+          <button type="button" class="shader-refgraph-icon-button" data-rg-zoom-fit aria-label="${t("zoom.fit")}" title="${t("zoom.fit")}"></button>
+          <button type="button" class="shader-refgraph-icon-button" data-rg-zoom-root aria-label="${t("zoom.root")}" title="${t("zoom.root")}"></button>
+        </div>
       </section>
     </div>
   `;
@@ -462,7 +483,6 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
     cornerControlsEl: root.querySelector<HTMLElement>("[data-rg-corner-controls]")!,
     settingsPanelEl: root.querySelector<HTMLElement>("[data-rg-settings-panel]")!,
     settingsToggleButton: root.querySelector<HTMLButtonElement>("[data-rg-toggle-settings]")!,
-    settingsToggleLabelEl: root.querySelector<HTMLElement>("[data-rg-settings-label]")!,
     searchToggleButton: root.querySelector<HTMLButtonElement>("[data-rg-toggle-search]")!,
     searchInputEl: root.querySelector<HTMLInputElement>(".shader-refgraph-input")!,
     searchMetaEl: root.querySelector<HTMLElement>("[data-rg-search-meta]")!,
@@ -486,6 +506,12 @@ export function mountLayout(root: HTMLElement, locale: ReferenceGraphLocale): Mo
     cycleReferenceToggleButton: root.querySelector<HTMLButtonElement>("[data-rg-toggle-cycle-references]")!,
     typeButtons: Array.from(root.querySelectorAll<HTMLButtonElement>("[data-rg-file-type]")),
     canvasWrapEl: root.querySelector<HTMLElement>("[data-rg-canvas-wrap]")!,
+    zoomControlsEl: root.querySelector<HTMLElement>("[data-rg-zoom-controls]")!,
+    zoomOutButton: root.querySelector<HTMLButtonElement>("[data-rg-zoom-out]")!,
+    zoomInButton: root.querySelector<HTMLButtonElement>("[data-rg-zoom-in]")!,
+    zoomResetButton: root.querySelector<HTMLButtonElement>("[data-rg-zoom-reset]")!,
+    zoomFitButton: root.querySelector<HTMLButtonElement>("[data-rg-zoom-fit]")!,
+    zoomRootButton: root.querySelector<HTMLButtonElement>("[data-rg-zoom-root]")!,
     panZoomEl: root.querySelector<SVGGElement>("[data-rg-panzoom]")!,
     edgesLayerEl: root.querySelector<SVGGElement>("[data-rg-edges]")!,
     nodesLayerEl: root.querySelector<SVGGElement>("[data-rg-nodes]")!,
