@@ -160,7 +160,6 @@ export type RuntimeState = {
   updateInFlightByFileId: Map<string, Promise<void>>;
   includeTargetsBySource: Map<string, Set<string>>;
   baseIncludeGraph: ViewerManifest["includeGraph"];
-  includeLiteralToTargets: Map<string, string[]>;
   virtualWorkspace: VirtualWorkspaceState;
   virtualIncludeEdgesBySource: Map<string, ViewerManifest["includeGraph"]>;
   projectSymbolsReady: boolean;

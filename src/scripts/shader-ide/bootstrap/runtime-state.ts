@@ -4,9 +4,6 @@ import { createSideViewController } from "../ui/side-views";
 import { getViewerText } from "../i18n";
 import { createInitialWorkbenchState } from "../state/workbench-state";
 import {
-  buildIncludeLiteralTargetIndex,
-} from "./runtime-state-include-literals";
-import {
   createHighlightSettingsState,
   createMonacoEventEmitter,
   createPreprocessRuntimeState,
@@ -89,7 +86,6 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
     updateInFlightByFileId: new Map(),
     includeTargetsBySource: new Map(),
     baseIncludeGraph: args.manifest.includeGraph || [],
-    includeLiteralToTargets: buildIncludeLiteralTargetIndex(args.manifest.includeGraph || []),
     virtualWorkspace,
     virtualIncludeEdgesBySource: new Map(),
     ...createProjectSymbolState(),

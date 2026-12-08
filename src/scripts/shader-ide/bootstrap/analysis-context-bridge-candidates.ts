@@ -1,12 +1,11 @@
 import type { ViewerBlockMapEntry, ViewerFilePayload } from "../types";
 import {
   getVirtualFileById,
-  getVirtualFileByPath,
-  getVirtualFilePathFromId,
   isVirtualFileId,
   listVirtualWorkspaceFiles,
 } from "../state/virtual-workspace-state";
-import { normalizeIncludeLiteral } from "../viewer/include-graph-utils";
+import { INCLUDE_LINE_RE } from "../state/workspace-include-edges";
+import { createRuntimeIncludeResolver } from "./runtime-include-resolver";
 import type {
   AnalysisBridgeIncludeChain,
   AnalysisBridgeIncludeChainEdge,
@@ -65,10 +64,11 @@ function extractDirectIncludeEdgesFromSource(
   lineOffset = 0,
 ): DirectIncludeEdge[] {
   const out: DirectIncludeEdge[] = [];
+  const resolveInclude = createRuntimeIncludeResolver(state);
   for (const [index, rawLine] of String(source || "").replace(/\r\n/g, "\n").split("\n").entries()) {
-    const match = /^\s*#\s*(include|include_with_pragmas)\s+(?:"([^"]+)"|<([^>]+)>)/.exec(rawLine);
+    const match = INCLUDE_LINE_RE.exec(rawLine);
     if (!match) continue;
-    const targetFileId = resolveIncludeTargetForLiteral(state, sourceFileId, match[2] || match[3] || "");
+    const targetFileId = resolveInclude(match[3], sourceFileId);
     if (!targetFileId || targetFileId === sourceFileId) continue;
     out.push({
       ancestorFileId: sourceFileId,
@@ -152,105 +152,6 @@ async function collectRecursiveIncludeTargets(
   }
 
   return [...out];
-}
-
-function rankIncludeTargetCandidate(fileId: string, normalizedLiteral: string): number {
-  const normalizedFileId = normalizeIncludeLiteral(fileId);
-  const fileBase = normalizedFileId.split("/").pop() || normalizedFileId;
-  const literalBase = normalizedLiteral.split("/").pop() || normalizedLiteral;
-  let score = 0;
-  if (normalizedFileId === normalizedLiteral) score += 400;
-  else if (normalizedFileId.endsWith(`/${normalizedLiteral}`)) score += 280;
-  else if (normalizedLiteral.endsWith(`/${normalizedFileId}`)) score += 240;
-  if (fileBase === literalBase) score += 120;
-  if (normalizedFileId.includes("/ShaderLibrary/")) score += 24;
-  if (normalizedFileId.includes("/Runtime/")) score += 8;
-  return score;
-}
-
-function collectIncludeTargetCandidates(
-  state: RuntimeState,
-  normalizedLiteral: string,
-): string[] {
-  const out = new Set<string>();
-  const addCandidate = (fileId: string) => {
-    const normalizedFileId = String(fileId || "").trim();
-    if (!normalizedFileId) return;
-    if (!state.documentState.filesById.has(normalizedFileId) && !isVirtualFileId(normalizedFileId)) return;
-    out.add(normalizedFileId);
-  };
-
-  for (const fileId of state.includeLiteralToTargets.get(normalizedLiteral) || []) {
-    addCandidate(fileId);
-  }
-  if (state.documentState.filesById.has(normalizedLiteral)) {
-    addCandidate(normalizedLiteral);
-  }
-
-  const literalBase = normalizedLiteral.split("/").pop() || normalizedLiteral;
-  for (const [key, targets] of state.includeLiteralToTargets) {
-    const normalizedKey = normalizeIncludeLiteral(key);
-    const keyBase = normalizedKey.split("/").pop() || normalizedKey;
-    const matches =
-      normalizedKey.endsWith(`/${normalizedLiteral}`)
-      || normalizedLiteral.endsWith(`/${normalizedKey}`)
-      || keyBase === literalBase;
-    if (!matches) continue;
-    for (const target of targets) {
-      addCandidate(target);
-    }
-  }
-
-  if (out.size === 0) {
-    for (const fileId of state.documentState.filesById.keys()) {
-      const normalizedFileId = normalizeIncludeLiteral(fileId);
-      const fileBase = normalizedFileId.split("/").pop() || normalizedFileId;
-      const matches =
-        normalizedFileId === normalizedLiteral
-        || normalizedFileId.endsWith(`/${normalizedLiteral}`)
-        || fileBase === literalBase;
-      if (matches) {
-        addCandidate(fileId);
-      }
-    }
-  }
-
-  return [...out].sort((left, right) => {
-    const scoreDiff = rankIncludeTargetCandidate(right, normalizedLiteral) - rankIncludeTargetCandidate(left, normalizedLiteral);
-    if (scoreDiff !== 0) return scoreDiff;
-    return left.localeCompare(right, "en", { sensitivity: "base" });
-  });
-}
-
-function resolveIncludeTargetForLiteral(
-  state: RuntimeState,
-  sourceFileId: string,
-  literal: string,
-): string | null {
-  const normalizedLiteral = normalizeIncludeLiteral(literal);
-  if (!normalizedLiteral) return null;
-  const directVirtual = getVirtualFileByPath(state.virtualWorkspace, normalizedLiteral);
-  if (directVirtual) {
-    return directVirtual.fileId;
-  }
-  const sourcePath = getVirtualFilePathFromId(sourceFileId);
-  if (sourcePath) {
-    const folderIndex = sourcePath.lastIndexOf("/");
-    const sourceFolder = folderIndex >= 0 ? sourcePath.slice(0, folderIndex) : "";
-    const joined = sourceFolder ? `${sourceFolder}/${normalizedLiteral}` : normalizedLiteral;
-    const relativeVirtual = getVirtualFileByPath(state.virtualWorkspace, joined);
-    if (relativeVirtual) {
-      return relativeVirtual.fileId;
-    }
-  }
-  const candidates = collectIncludeTargetCandidates(state, normalizedLiteral);
-  if (candidates.length > 0) {
-    return candidates[0];
-  }
-  if (state.documentState.filesById.has(normalizedLiteral)) {
-    return normalizedLiteral;
-  }
-  return null;
 }
 
 function extractBlockSourceLines(source: string, block: ViewerBlockMapEntry): string[] {

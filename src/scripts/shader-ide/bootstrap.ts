@@ -30,11 +30,8 @@ import {
   listVirtualWorkspaceFiles,
   loadVirtualWorkspaceState,
 } from "./state/virtual-workspace-state";
-import {
-  collectWorkspaceIncludeEdges,
-  createWorkspaceIncludeResolver,
-  type WorkspaceIncludeResolver,
-} from "./state/workspace-include-edges";
+import { collectWorkspaceIncludeEdges } from "./state/workspace-include-edges";
+import { createRuntimeIncludeResolver } from "./bootstrap/runtime-include-resolver";
 import { traceRuntime, traceRuntimeError } from "./runtime-trace";
 import { clearLegacyStorage } from "./state/legacy-storage-cleanup";
 import {
@@ -190,26 +187,19 @@ function buildIncludeTargetsMap(
   return map;
 }
 
-// Workspace includes resolve as the analysis worker resolves them (state/workspace-include-edges.ts).
-function workspaceIncludeResolver(state: RuntimeState): WorkspaceIncludeResolver {
-  return createWorkspaceIncludeResolver({
-    isPackageFile: (fileId) => state.documentState.filesById.has(fileId),
-    isWorkspaceFile: (fileId) => !!getVirtualFileById(state.virtualWorkspace, fileId),
-  });
-}
-
+// Workspace includes resolve as the analysis worker resolves them (bootstrap/runtime-include-resolver.ts).
 function rebuildVirtualIncludeEdgesForFile(state: RuntimeState, fileId: string): void {
   const file = getVirtualFileById(state.virtualWorkspace, fileId);
   if (!file) {
     state.virtualIncludeEdgesBySource.delete(fileId);
     return;
   }
-  state.virtualIncludeEdgesBySource.set(fileId, collectWorkspaceIncludeEdges(file, workspaceIncludeResolver(state)));
+  state.virtualIncludeEdgesBySource.set(fileId, collectWorkspaceIncludeEdges(file, createRuntimeIncludeResolver(state)));
 }
 
 function rebuildAllVirtualIncludeEdges(state: RuntimeState): void {
   state.virtualIncludeEdgesBySource.clear();
-  const resolveInclude = workspaceIncludeResolver(state);
+  const resolveInclude = createRuntimeIncludeResolver(state);
   for (const file of listVirtualWorkspaceFiles(state.virtualWorkspace)) {
     state.virtualIncludeEdgesBySource.set(file.fileId, collectWorkspaceIncludeEdges(file, resolveInclude));
   }
