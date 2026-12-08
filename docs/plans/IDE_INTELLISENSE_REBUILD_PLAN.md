@@ -704,7 +704,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 ## 9. 진행 현황
 
-작업 브랜치: `ide-rebuild/unity-6.6-packages`. 항목을 끝낼 때마다 체크하고 커밋 해시를 적는다.
+작업 브랜치: `dev`(아래 "배포"의 브랜치 규칙). 2026-12-09까지의 작업은 `ide-rebuild/unity-6.6-packages`에서 했고 `main`에 머지했다. 항목을 끝낼 때마다 체크하고 커밋 해시를 적는다.
 
 **Phase 마무리 점검(2026-11-25부터)**: 큰 Phase의 기능 항목이 끝나면 다음 Phase로 넘어가기 전에 점검 항목을 따로 진행하고 별도 커밋으로 체크한다. 점검 내용: 리팩터링과 구조 개선, 임시 연결 코드·죽은 코드 정리, 로직 일관성(같은 규칙을 두 곳에서 다르게 구현하지 않았는지), 프로토콜 규약(워커 메시지·색인 데이터 형식·URL 규칙), 이름·코드 컨벤션.
 
@@ -770,7 +770,15 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해서 배포한다. 색인(Index v5)은 개발 PC에서 만들어 `release/index-v5/`에 커밋한다(방식 B, 사용자 결정). 2026-11-26에 정한 로컬 빌드 업로드(`pnpm deploy:pages`)는 없앴다.
 
-배포 순서: `pnpm verify` → `pnpm release:index` → `release/index-v5` 커밋 → `main`에 push.
+브랜치 규칙(2026-12-09 사용자 결정):
+
+| 브랜치 | 쓰임 |
+|---|---|
+| `dev` | 기능을 만드는 중인 작업. 커밋은 여기에 한다 |
+| `preview` | 빌드가 되는 작업 단위가 끝날 때마다 `dev`를 머지한다 |
+| `main` | 배포 전용. 배포할 때만 `preview`를 머지하고 push한다. 직접 커밋하지 않는다 |
+
+배포 순서: `preview`에서 `pnpm verify` → `pnpm release:index` → `release/index-v5` 커밋 → `main`에 머지 → `main` push.
 
 - 색인 입력(`INDEX_INPUTS`, `tools/_lib/index-build.mjs`)이 바뀌지 않았으면 `release:index`는 아무것도 바꾸지 않는다. 개발 중에는 `release/index-v5`가 낡아 있어도 된다
 - Cloudflare 빌드(`CF_PAGES`)의 `prebuild`는 `release/index-v5`를 `public/generated/v5/`로 복사한다. 지문이 체크아웃과 다르면 생성하지 않고 실패한다. 빌드가 실패하면 직전에 성공한 배포가 계속 서비스된다(`tools/_lib/index-release.mjs`)
@@ -788,7 +796,7 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
 ### 인수인계 (2026-12-09 갱신)
 - 현재 상태
   - Phase 0~7, 우선 작업 NC·PA, 점검 A~C, R1~R11, 워크스페이스 W1~W7, 남은 작업 1~8과 10, 배포 방식 B가 끝났다(위 "끝낸 단계"). 남은 개발 작업은 위 "남은 작업"이다
-  - 배포: `main` push → Cloudflare Pages가 사이트만 빌드. 색인은 `pnpm release:index`로 `release/index-v5/`에 커밋한다(위 "배포")
+  - 브랜치: 작업은 `dev`, 빌드되는 단위는 `preview`에 머지, 배포는 `main`에 머지해 push(위 "배포"). 배포: `main` push → Cloudflare Pages가 사이트만 빌드. 색인은 `pnpm release:index`로 `release/index-v5/`에 커밋한다(위 "배포")
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
   - 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 메모리 상태를 동기로 읽는다
   - 소스 폴더는 `src/scripts/shader-ide`. 이름표, 저장 키, 그래프 실험 경로의 V2도 정리했다
@@ -803,7 +811,7 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
   - 비활성 범위 장식은 `inlineClassName`(`shader-ide-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
   - 브라우저 저장 키는 `shader-ide.*`, 이름공간은 `main`(`VIEWER_STORAGE_VERSION_DIR`). 워크스페이스는 IndexedDB `shader-ide.virtual-workspace:main`에 있다(localStorage에만 있던 워크스페이스는 처음 열 때 옮기고 지운다). 옛 `shader-viewer-v2` 데이터는 한 번 지운다
   - v5 색인(`public/generated/v5/`)은 git에 없다. `pnpm build`·`pnpm dev`가 입력이 바뀌었을 때만 만든다(약 36초, `tools/_lib/index-build.mjs`). 무조건 다시 만들려면 `node tools/ensure-index.mjs --force`. 배포용 사본 `release/index-v5/`만 git에 있고 `pnpm release:index`로 갱신한다(아래 "배포")
-  - `main`에 push하면 실제로 배포된다(아래 "배포")
+  - `main`에 push하면 실제로 배포된다. `main`에는 직접 커밋하지 않는다(아래 "배포")
 - 코드 위치
   - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`
   - 워커 `worker/analysis-v5-worker.ts`: `fileView`(패키지 `packageUnitsFor`, 워크스페이스 `allUnits`), `keywordContext`
