@@ -4,7 +4,7 @@ import {
   isVirtualFileId,
   listVirtualWorkspaceFiles,
 } from "../state/virtual-workspace-state";
-import { INCLUDE_LINE_RE } from "../state/workspace-include-edges";
+import { INCLUDE_LINE_RE } from "../../../analysis-core/preprocess/include-resolver";
 import { createRuntimeIncludeResolver } from "./runtime-include-resolver";
 import type {
   AnalysisBridgeIncludeChain,

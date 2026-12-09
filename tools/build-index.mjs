@@ -45,7 +45,7 @@ import { isTaskWorker, runTasksInWorkers, serveTasks } from "./_lib/parallel-tas
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
-const { PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
+const { INCLUDE_LINE_RE, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { shaderStructureOutline } = await core("shaderlab/shaderlab-outline.ts");
@@ -389,7 +389,6 @@ const manifestFiles = [];
 // Static include graph: every #include / #include_with_pragmas line of a file
 // (active or not in the default profile), resolved with the same rules as the
 // preprocessor. Edge: [fromFileIndex, line, targetFileId, literal, col, withPragmas].
-const INCLUDE_LINE_RE = /^\s*#\s*(include_with_pragmas|include)\s*([<"])([^">]+)[">]/;
 const staticIncludes = (fileId) => {
   const file = load(fileId);
   const edges = [];

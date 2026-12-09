@@ -7,7 +7,7 @@
 import { declaringFileOf, rowInProfile, unitKey, xrefChunkOf, xrefChunkPath } from "./chunk";
 import type { KeywordCatalogRow } from "../profile/keyword-selection";
 import { symbolKindFromId } from "../services/semantic-tokens";
-import type { IndexUnitRows, InactiveSpanRow } from "../services/file-view";
+import { ROLE_CODE, type IndexUnitRows, type InactiveSpanRow } from "../services/file-view";
 
 export type Position1 = { line: number; col: number }; // 1-based
 export type IndexLocation = { fileId: string; line: number; col: number; length: number };
@@ -35,9 +35,7 @@ type Manifest = {
   includeGraph?: Array<[number, number, string, string, number, number]>;
 };
 
-const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition", "off", "unexpanded"];
-const ROLE_OFF = ROLE_NAMES.indexOf("off");
-const ROLE_UNEXPANDED = ROLE_NAMES.indexOf("unexpanded");
+const ROLE_NAME_OF_CODE = new Map(Object.entries(ROLE_CODE).map(([name, code]) => [code as number, name]));
 
 /** Profile bits of the selected keywords ([] = bit 0, no keywords); see `rowInProfile`. */
 export type ProfileSelection = readonly number[];
@@ -173,7 +171,7 @@ export class IndexClient {
       line,
       col,
       length: name.length,
-      role: ROLE_NAMES[role] ?? "read",
+      role: ROLE_NAME_OF_CODE.get(role) ?? "read",
     }));
   }
 
@@ -197,8 +195,8 @@ export class IndexClient {
     if (kind === "keyword") kind = "macro"; // a shader keyword is a macro when enabled
     return {
       title, kind, location: { fileId: s.fileId, line, col, length },
-      ...(hit.role === ROLE_OFF ? { off: true } : {}),
-      ...(hit.role === ROLE_UNEXPANDED ? { unexpanded: true } : {}),
+      ...(hit.role === ROLE_CODE.off ? { off: true } : {}),
+      ...(hit.role === ROLE_CODE.unexpanded ? { unexpanded: true } : {}),
     };
   }
 }
