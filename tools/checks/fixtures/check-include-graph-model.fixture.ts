@@ -301,6 +301,18 @@ let structureMs = 0;
   const tb = layoutStructure(graph, LIT, { ...options, direction: "TB", groupFolders: true });
   assertEqual(overlaps(tb), [], "Lit structure, top to bottom with folder boxes: rows do not overlap");
   assert(tb.boxes.length > 0, "folder boxes are drawn");
+  const lr = layoutStructure(graph, LIT, { ...options, groupFolders: true });
+  assertEqual(overlaps(lr), [], "Lit structure, left to right with folder boxes: rows do not overlap");
+  const lefts = new Map<number, Set<number>>();
+  for (const row of lr.rows) lefts.set(row.column, (lefts.get(row.column) ?? new Set()).add(row.x));
+  assertEqual([...lefts.values()].filter((set) => set.size > 1).length, 0, "left to right: the rows of a layer share one left edge");
+  for (const box of lr.boxes) {
+    const folder = box.label;
+    for (const row of lr.rows) {
+      if (row.kind !== "file" || !row.fileId.startsWith(`${folder}/`) || row.fileId.slice(folder.length + 1).includes("/")) continue;
+      assert(row.x >= box.x && row.x + row.width <= box.x + box.width, `${row.fileId} stays inside its folder box`);
+    }
+  }
   const forward = layoutStructure(graph, LIT, { ...options, focusLines: new Set(shaderPasses(structureRows(LIT), includesOf(graph, LIT).flatMap((link) => link.lines))[0]!.lines) });
   assert(forward.subgraph.nodes.size < 99 && forward.subgraph.nodes.size > 10, `one Pass draws fewer files (${forward.subgraph.nodes.size})`);
   const common = layoutStructure(graph, "<CORE>/ShaderLibrary/Common.hlsl", { ...options, side: "up", groupFolders: true });
