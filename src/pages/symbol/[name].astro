@@ -3,6 +3,7 @@
 // first definition and shows the visible symbol panel.
 import IdeLayout from "../../layouts/IdeLayout.astro";
 import { buildSymbolPages } from "../../lib/symbol-pages.mjs";
+import { SOURCE_CONTENT_LOCALE } from "../../lib/seo-route-policy.mjs";
 import {
   getSymbolSeoDescription,
   getSymbolSeoTitle,
@@ -21,11 +22,12 @@ const first = symbol.definitions[0];
 ---
 
 <IdeLayout
-  locale="ko"
+  locale={SOURCE_CONTENT_LOCALE}
   workbenchPage="code"
   seoTitle={getSymbolSeoTitle(symbol)}
   seoDescription={getSymbolSeoDescription(symbol)}
   canonicalPath={symbol.routePath}
+  indexable={symbol.indexable}
   initialFileId={first.fileId}
   initialFileAutoOpen={true}
   initialLine={first.line}

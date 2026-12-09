@@ -17,31 +17,25 @@ export type SiteText = {
   seoTitles: Record<IdeWorkbenchPage, string>;
   /** <meta name="description"> per workbench page. */
   seoDescriptions: Record<IdeWorkbenchPage, string>;
-  /** Crawlable intro of each workbench page; Documents lists its guides instead of points. */
+  /** Intro of each workbench page in the strip under the IDE (heading is the page's h1); Documents lists its guides instead of points. */
   pageIntros: Record<IdeWorkbenchPage, { heading: string; body: string; points?: string[] }>;
   /** Summary shown inside <noscript>. */
   noscript: {
     heading: string;
     description: string;
-    note: string;
     filesHeading: string;
     routesHeading: string;
     routeLabels: Record<IdeWorkbenchPage, string>;
   };
-  /** Crawler-visible scaffold around the IDE mount point. */
-  scaffold: {
-    internalLinksLabel: string;
+  /** The intro strip under the IDE on workbench pages, and the structured data that shares its words. */
+  introPanel: {
+    showLabel: string;
+    hideLabel: string;
     homeLabel: string;
     browserRequirements: string;
-    summaryLead: string;
-    featuresHeading: string;
-    supportLinksHeading: string;
     sourceIndexHeading: string;
     sourceIndexLabel: string;
     symbolIndexLabel: string;
-    sourceIndexDescription: string;
-    representativeFilesDescription: string;
-    workbenchLinksDescription: string;
     featureList: string[];
   };
   /** Help docs sidebar section names (baked into the help catalog). */

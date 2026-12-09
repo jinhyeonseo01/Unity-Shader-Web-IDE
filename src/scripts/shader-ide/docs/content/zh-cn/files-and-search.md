@@ -3,7 +3,7 @@ title: 查找文件
 summary: Files 面板的搜索与筛选、文件标签页，以及每个文件的独立页面
 section: reading
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## Files 面板
@@ -36,4 +36,4 @@ updated: 2026-12-09
 
 ## 每个文件的独立页面
 
-每个包文件都有自己的地址。例如 `Lighting.hlsl` 是 `/urp/ShaderLibrary/Lighting.hlsl/`。打开它时 IDE 会直接打开这个文件，展开底部的 **Full source** 条可以以纯文本查看完整源码。搜索引擎通过这些地址找到源码。
+每个包文件都有自己的地址。例如 `Lighting.hlsl` 是 `/urp/ShaderLibrary/Lighting.hlsl/`。打开它时 IDE 会直接打开这个文件，展开底部的 **Full source** 条可以以纯文本查看完整源码。搜索引擎通过这些地址找到源码。 这个地址在所有语言中都相同：IDE 起初显示为英语，之后显示为你上次使用 IDE 时的语言。

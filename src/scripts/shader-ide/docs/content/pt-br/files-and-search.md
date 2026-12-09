@@ -3,7 +3,7 @@ title: Encontrar arquivos
 summary: Pesquisa e filtros do painel Arquivos, a aba Arquivos e uma página para cada arquivo
 section: reading
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## Painel Arquivos
@@ -36,4 +36,4 @@ O painel Arquivos à esquerda é uma árvore por pacote: **URP**, **URP Config**
 
 ## Uma página para cada arquivo
 
-Cada arquivo de pacote tem seu próprio endereço. `Lighting.hlsl`, por exemplo, fica em `/urp/ShaderLibrary/Lighting.hlsl/`. Abri-lo inicia o IDE com esse arquivo aberto, e expandir a faixa **Full source** na parte de baixo mostra o código-fonte inteiro como texto simples. Os mecanismos de busca encontram o código-fonte por esses endereços.
+Cada arquivo de pacote tem seu próprio endereço. `Lighting.hlsl`, por exemplo, fica em `/urp/ShaderLibrary/Lighting.hlsl/`. Abri-lo inicia o IDE com esse arquivo aberto, e expandir a faixa **Full source** na parte de baixo mostra o código-fonte inteiro como texto simples. Os mecanismos de busca encontram o código-fonte por esses endereços. O endereço é o mesmo em todos os idiomas: o IDE aparece primeiro em inglês e, depois, no último idioma em que você o usou.

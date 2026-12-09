@@ -36,7 +36,7 @@ Abra com o botão **Estrutura** na barra à esquerda (em telas estreitas, na pon
 
 - `Ctrl(Cmd)+F` localizar, `Ctrl(Cmd)+G` ir para a linha, `F1` lista de comandos.
 - `Ctrl(Cmd)+Space`: abrir a lista de autocompletar (útil nos espaços de trabalho).
-- Zoom: `−` / `100%` / `+` à direita da barra de status abaixo do editor, ou `Ctrl(Cmd)`+roda, `Ctrl(Cmd)+=`, `-`, `0`. O zoom anda em passos fixos de 50% a 200%; o número e `Ctrl(Cmd)+0` voltam ao padrão (100% em telas largas, 65% em telas estreitas).
+- Zoom: `−` / `100%` / `+` à direita da barra de status abaixo do editor, ou `Ctrl(Cmd)`+roda, `Ctrl(Cmd)+=`, `-`, `0`. O zoom anda em passos fixos de 50% a 200% (a partir de 25% em telas estreitas); o número e `Ctrl(Cmd)+0` voltam ao padrão (100% em telas largas, 50% em telas estreitas).
 - Blocos `#if` que não compilam com as palavras-chave atuais ficam esmaecidos. Escolha as palavras-chave em [Analisador e palavras-chave](?doc=analyzer-keywords).
 
 ## Copiar link, copiar incorporação, exportar

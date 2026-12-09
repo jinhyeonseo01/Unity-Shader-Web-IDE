@@ -3,7 +3,7 @@ title: Erste Schritte
 summary: Was diese IDE kann und wie der Bildschirm aufgebaut ist
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ Diese IDE liest die Shader-Quellen der Unity-6-Pakete URP und Core im Browser, o
 7. **Zoom**: rechts in der Statusleiste unter dem Editor. `−` und `+` ändern den Zoom stufenweise; ein Klick auf die Zahl stellt den Standardwert wieder her.
 
 Ziehen Sie den rechten Rand des Seitenpanels, um seine Breite zu ändern (Doppelklick für die Standardbreite).
+
+Ein Streifen unter der IDE nennt die aktuelle Seite. Klicken Sie darin auf **Einführung anzeigen**, um eine kurze Einführung und Links zu den anderen Seiten und den Quellseiten zu öffnen.
 
 ## Ihre ersten fünf Minuten
 
@@ -46,4 +48,5 @@ Bei 980px Breite oder weniger bekommt der Codebereich so viel Platz wie möglich
 - Die Minimap wird ausgeblendet.
 - Bei vielen offenen Tabs wischen Sie die Tableiste seitwärts. Die Zähler-Schaltfläche an ihrem rechten Ende öffnet eine Liste der offenen Tabs, in der Sie zu einem wechseln oder ihn schließen können.
 - Bei Smartphone-Breite (640px oder weniger) schrumpft das Hauptmenü auf eine Schaltfläche mit dem Namen der aktuellen Seite. Tippen Sie darauf, um zu den anderen Seiten zu gelangen.
-- Die Zoom-Schaltflächen schweben unten rechts im Editor. Schmale Bildschirme starten bei 65 % und merken sich ihren Zoom getrennt von breiten.
+- Die Zoom-Schaltflächen schweben unten rechts im Editor. Schmale Bildschirme starten bei 50 %, gehen bis 25 % herunter und merken sich ihren Zoom getrennt von breiten.
+- Auf dem Code scrollt ein Wischen mit dem Finger; die Tastatur bleibt zu. Ein Tippen ohne Bewegung setzt den Cursor und öffnet die Eingabe. Mit zwei Fingern zoomen Sie per Pinch.

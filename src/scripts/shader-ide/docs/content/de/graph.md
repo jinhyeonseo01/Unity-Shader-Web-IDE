@@ -21,7 +21,7 @@ updated: 2026-12-09
 - Jede Spalte ist ein Schritt. Die erste Spalte rechts ist, was der Fokus direkt einbindet (in Zeilenreihenfolge; die Zahl rechts ist die Include-Zeile), die erste links, was ihn direkt einbindet. Zu Beginn sind auf der Include-Seite drei Schritte sichtbar, auf der Seite der Einbindenden zwei.
 - `← Eingebunden von 2` und `Bindet ein 3 →` in der Werkzeugleiste ändern die Schrittzahl mit `−` `+` (0–6).
 - Ein Abzeichen wie `+3` neben einer Datei zählt noch nicht gezeigte Includes. Ein Klick darauf (oder `Space`) öffnet die nächste Spalte dieser Datei; `−` schließt sie wieder.
-- Eine Spalte mit mehr als 20 Dateien wird nach Ordnern gruppiert. Ein Klick auf einen Ordner zeigt 12 Dateien und „N weitere“. **Ordner** in der Werkzeugleiste schaltet die Gruppierung.
+- Eine Spalte mit mehr als 20 Dateien wird nach Ordnern gruppiert. Ein Klick auf einen Ordner zeigt 12 Dateien und „N weitere“. **Ordner** in der Werkzeugleiste schaltet die Gruppierung; anfangs ist sie aus.
 - **Indirekt**: zeichnet auch, gestrichelt, Includes, die ein anderes Include schon mitbringt (nicht direkt nötige Linien). Ausgeschaltet bleiben nur die nötigen Linien.
 - Ist der Fokus eine `.shader`, erscheint eine Pass-Auswahl. Jeder Pass wird für sich vorverarbeitet; wählen Sie einen, um nur seine Includes zu sehen.
 

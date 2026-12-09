@@ -3,7 +3,7 @@ title: 尋找檔案
 summary: 檔案面板的搜尋與篩選、檔案分頁，以及每個檔案的獨立頁面
 section: reading
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## 檔案面板
@@ -36,4 +36,4 @@ updated: 2026-12-09
 
 ## 每個檔案的獨立頁面
 
-每個套件檔案都有自己的網址。例如 `Lighting.hlsl` 是 `/urp/ShaderLibrary/Lighting.hlsl/`。開啟它時 IDE 會直接開啟這個檔案，展開底部的 **Full source** 條可以以純文字查看完整原始碼。搜尋引擎透過這些網址找到原始碼。
+每個套件檔案都有自己的網址。例如 `Lighting.hlsl` 是 `/urp/ShaderLibrary/Lighting.hlsl/`。開啟它時 IDE 會直接開啟這個檔案，展開底部的 **Full source** 條可以以純文字查看完整原始碼。搜尋引擎透過這些網址找到原始碼。 這個網址在所有語言中都相同：IDE 起初顯示為英文，之後顯示為你上次使用 IDE 時的語言。

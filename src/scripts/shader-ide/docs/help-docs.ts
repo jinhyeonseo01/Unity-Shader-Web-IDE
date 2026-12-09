@@ -34,10 +34,6 @@ export const VIEWER_HELP_LOCALES: readonly ViewerHelpLocale[] = SUPPORTED_LOCALE
 
 const helpMarkdownModules = import.meta.glob<HelpMarkdownModule>("./content/*/*.md");
 
-export function getViewerHelpCatalogUrl(locale: ViewerHelpLocale): string {
-  return `/ide-help-docs/${locale}.json`;
-}
-
 export async function getViewerHelpCatalog(
   locale: ViewerHelpLocale,
   options: { content?: boolean } = {},

@@ -32,7 +32,7 @@ function parseArgs(argv) {
 async function captureEditor(chrome, base, file) {
   const page = await chrome.newPage({ width: 1280, height: 1000, deviceScaleFactor: 2 });
   try {
-    await page.goto(`${base}/en/ide/?file=${encodeURIComponent(FILE_ID)}&line=${LINE}`);
+    await page.goto(`${base}/ide/?file=${encodeURIComponent(FILE_ID)}&line=${LINE}`);
     await page.waitFor(`document.querySelector('.monaco-editor .view-line')`, 30000);
     await page.waitFor(`!document.querySelector('.shader-ide-loading:not([hidden])')`, 30000).catch(() => {});
     await page.sleep(3000); // analysis + semantic colors

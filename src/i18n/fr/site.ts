@@ -46,7 +46,6 @@ export const SITE_TEXT: SiteTextTable = {
     heading: "IntelliSense pour les shaders Unity URP/Core",
     description:
       "Cet IDE permet d'explorer le code des shaders Unity 6 URP/Core, de naviguer entre définitions et références, de modifier des espaces de travail et de parcourir l'index des symboles et le graphe.",
-    note: "Ce résumé est destiné aux robots d'indexation sans JavaScript et aux navigateurs simples.",
     filesHeading: "Fichiers de shaders représentatifs",
     routesHeading: "Pages de l'IDE",
     routeLabels: {
@@ -57,23 +56,14 @@ export const SITE_TEXT: SiteTextTable = {
       docs: "Documents",
     },
   },
-  scaffold: {
-    internalLinksLabel: "Liens connexes de l'IDE",
+  introPanel: {
+    showLabel: "Afficher la présentation",
+    hideLabel: "Masquer la présentation",
     homeLabel: "Accueil",
     browserRequirements: "Nécessite JavaScript et un navigateur récent.",
-    summaryLead:
-      "Cet IDE web sert à lire dans le navigateur les sources des shaders livrées avec Unity 6 URP/Core, en passant par les définitions, les références, IntelliSense et l'édition d'espaces de travail.",
-    featuresHeading: "Fonctionnalités principales",
-    supportLinksHeading: "Guides connexes",
     sourceIndexHeading: "Index complet des sources de shaders",
     sourceIndexLabel: "Index des sources de shaders",
     symbolIndexLabel: "Index des symboles HLSL",
-    sourceIndexDescription:
-      "Ces liens mènent à des pages de sources rendues côté serveur que les robots d'indexation peuvent suivre.",
-    representativeFilesDescription:
-      "Ces identifiants de fichiers sont des points d'entrée représentatifs des shaders URP/Core, que l'IDE utilise comme repères de référence.",
-    workbenchLinksDescription:
-      "Ces pages de l'IDE couvrent la lecture du code, l'édition d'espaces de travail, la recherche de symboles, l'exploration du graphe et la documentation intégrée.",
     featureList: [
       "Parcours des sources des shaders Unity 6 URP/Core",
       "Aller à la définition, références et complétion",

@@ -3,7 +3,7 @@ title: Primeiros passos
 summary: O que este IDE faz e como a tela é organizada
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ Este IDE lê no navegador o código-fonte dos shaders dos pacotes URP e Core da 
 7. **Zoom**: à direita da barra de status abaixo do editor. `−` e `+` mudam o zoom em passos; clique no número para voltar ao padrão.
 
 Arraste a borda direita do painel lateral para redimensioná-lo (clique duplo para a largura padrão).
+
+Uma faixa abaixo do IDE mostra o nome da página atual. Clique em **Mostrar introdução** para ver uma breve introdução e links para as outras páginas e para as páginas de código-fonte.
 
 ## Seus primeiros cinco minutos
 
@@ -46,4 +48,5 @@ Com 980px de largura ou menos, a área de código ganha o máximo de espaço pos
 - O minimapa fica oculto.
 - Com muitas abas abertas, deslize a faixa de abas para os lados. O botão com o número na ponta direita abre a lista das abas abertas, onde você pode trocar para uma delas ou fechá-la.
 - Na largura de celular (640px ou menos), o menu superior vira um único botão com o nome da página atual. Toque nele para ir às outras páginas.
-- Os botões de zoom flutuam no canto inferior direito do editor. Telas estreitas começam em 65% e guardam o zoom separado das telas largas.
+- Os botões de zoom flutuam no canto inferior direito do editor. Telas estreitas começam em 50%, descem até 25% e guardam o zoom separado das telas largas.
+- No código, arrastar um dedo rola a tela sem abrir o teclado. Um toque sem mover posiciona o cursor para digitar. Faça pinça com dois dedos para dar zoom.

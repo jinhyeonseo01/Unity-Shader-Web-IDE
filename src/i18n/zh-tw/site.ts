@@ -46,7 +46,6 @@ export const SITE_TEXT: SiteTextTable = {
     heading: "Unity URP/Core Shader IntelliSense",
     description:
       "此 IDE 提供 Unity 6 URP/Core 著色器程式碼瀏覽、定義/參考跳轉、工作區編輯，以及符號索引與關係圖譜瀏覽。",
-    note: "這是提供給停用 JavaScript 的爬蟲與基本瀏覽器的摘要內容。",
     filesHeading: "代表性著色器檔案",
     routesHeading: "IDE 頁面入口",
     routeLabels: {
@@ -57,23 +56,14 @@ export const SITE_TEXT: SiteTextTable = {
       docs: "文件",
     },
   },
-  scaffold: {
-    internalLinksLabel: "IDE 相關連結",
+  introPanel: {
+    showLabel: "顯示簡介",
+    hideLabel: "隱藏簡介",
     homeLabel: "首頁",
     browserRequirements: "需要 JavaScript 與新式瀏覽器。",
-    summaryLead:
-      "這是一個用於閱讀 Unity 6 URP/Core 內建著色器原始碼的 Web IDE，可在瀏覽器中結合定義/參考跳轉、自動完成與工作區編輯流程一起使用。",
-    featuresHeading: "核心功能",
-    supportLinksHeading: "相關指南",
     sourceIndexHeading: "完整著色器原始碼索引",
     sourceIndexLabel: "著色器原始碼索引",
     symbolIndexLabel: "HLSL 符號索引",
-    sourceIndexDescription:
-      "這些連結指向可供搜尋爬蟲追蹤的伺服器端算繪原始碼頁面。",
-    representativeFilesDescription:
-      "以下檔案 ID 是此 IDE 預設重點參考的 URP/Core 代表性著色器入口。",
-    workbenchLinksDescription:
-      "以下 IDE 頁面分別對應程式碼閱讀、工作區編輯、符號搜尋、關係圖譜瀏覽與內建文件。",
     featureList: [
       "瀏覽 Unity 6 URP/Core 著色器原始碼",
       "定義/參考跳轉與自動完成",

@@ -23,7 +23,7 @@ import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
 import { listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import { resolveViewerWorkbenchPageMode } from "../state/workbench-state";
 import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
-import { IDE_FILE_INDEX_ROUTE_PATH } from "../../../lib/ide-file-routes.mjs";
+import { IDE_FILE_INDEX_ROUTE_PATH, isIdeSymbolRoutePath, parsePackageRoutePath } from "../../../lib/ide-file-routes.mjs";
 import type { RuntimeState, ViewerNavigationEntry } from "./runtime-state";
 import type { WorkspaceRuntimeController } from "./workspace-runtime-controller";
 import { traceRuntime } from "../runtime-trace";
@@ -1007,8 +1007,13 @@ export function createWorkbenchPagesSurfaceController(
   }
 
   function buildLanguageSwitchUrl(targetLocale: ViewerLocale): string {
-    const targetPath = state.localeRoutes[targetLocale][state.workbenchState.activePageId];
     const currentUrl = new URL(window.location.href);
+    // Source and symbol pages have one URL for every language: they stay put
+    // and show the newly chosen language (state/locale-preference.ts).
+    if (parsePackageRoutePath(currentUrl.pathname)?.isFile || isIdeSymbolRoutePath(currentUrl.pathname)) {
+      return currentUrl.toString();
+    }
+    const targetPath = state.localeRoutes[targetLocale][state.workbenchState.activePageId];
     const nextParams = new URLSearchParams();
     currentUrl.searchParams.forEach((value, key) => {
       if (key === SHARE_PAGE_QUERY_PARAM) return;

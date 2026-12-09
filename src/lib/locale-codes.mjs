@@ -14,8 +14,8 @@
 //
 // A code is lower case; <html lang> lower-cased gives the code back.
 export const LOCALES = /** @type {const} */ ([
-  { code: "ko", prefix: "", htmlLang: "ko", hreflang: ["ko"], ogLocale: "ko_KR", nativeName: "한국어" },
-  { code: "en", prefix: "en", htmlLang: "en", hreflang: ["en"], ogLocale: "en_US", nativeName: "English" },
+  { code: "en", prefix: "", htmlLang: "en", hreflang: ["en"], ogLocale: "en_US", nativeName: "English" },
+  { code: "ko", prefix: "ko", htmlLang: "ko", hreflang: ["ko"], ogLocale: "ko_KR", nativeName: "한국어" },
   { code: "zh-cn", prefix: "zh-cn", htmlLang: "zh-CN", hreflang: ["zh-CN", "zh-Hans", "zh-SG"], ogLocale: "zh_CN", nativeName: "简体中文" },
   { code: "zh-tw", prefix: "zh-tw", htmlLang: "zh-TW", hreflang: ["zh-TW", "zh-Hant", "zh-HK"], ogLocale: "zh_TW", nativeName: "繁體中文" },
   { code: "ja", prefix: "ja", htmlLang: "ja", hreflang: ["ja"], ogLocale: "ja_JP", nativeName: "日本語" },
@@ -29,7 +29,7 @@ export const LOCALES = /** @type {const} */ ([
 export const SUPPORTED_LOCALE_CODES = /** @type {readonly (typeof LOCALES)[number]["code"][]} */ (LOCALES.map((locale) => locale.code));
 
 /** The locale served without a path prefix. */
-export const DEFAULT_LOCALE_CODE = "ko";
+export const DEFAULT_LOCALE_CODE = "en";
 
 /** Locale whose text and docs every other locale falls back to. */
 export const FALLBACK_LOCALE_CODE = "en";

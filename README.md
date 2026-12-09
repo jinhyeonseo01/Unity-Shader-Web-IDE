@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://uslearn.clerindev.com/en/">
+<a href="https://uslearn.clerindev.com/">
   <img src="public/images/og-card.jpg" alt="Unity Shader Web IDE: read Unity's shader source in the browser, the way the compiler sees it" width="820" />
 </a>
 
@@ -10,15 +10,15 @@
 Go to definition across packages, see which <code>#if</code> blocks your keywords compile, and trace every <code>#include</code>. Nothing to install.</p>
 
 <p>
-  <a href="https://uslearn.clerindev.com/en/"><b>Open the IDE</b></a> ·
-  <a href="https://uslearn.clerindev.com/en/ide/index/">Symbol Index</a> ·
-  <a href="https://uslearn.clerindev.com/en/ide/graph/">Include Graph</a> ·
-  <a href="https://uslearn.clerindev.com/en/ide/workspaces/">Workspaces</a> ·
-  <a href="https://uslearn.clerindev.com/en/ide/docs/">User Guide</a>
+  <a href="https://uslearn.clerindev.com/"><b>Open the IDE</b></a> ·
+  <a href="https://uslearn.clerindev.com/ide/index/">Symbol Index</a> ·
+  <a href="https://uslearn.clerindev.com/ide/graph/">Include Graph</a> ·
+  <a href="https://uslearn.clerindev.com/ide/workspaces/">Workspaces</a> ·
+  <a href="https://uslearn.clerindev.com/ide/docs/">User Guide</a>
 </p>
 
 <p>
-  <a href="https://uslearn.clerindev.com/en/"><img alt="Website" src="https://img.shields.io/website?url=https%3A%2F%2Fuslearn.clerindev.com&label=uslearn.clerindev.com" /></a>
+  <a href="https://uslearn.clerindev.com/"><img alt="Website" src="https://img.shields.io/website?url=https%3A%2F%2Fuslearn.clerindev.com&label=uslearn.clerindev.com" /></a>
   <img alt="Unity 6000.6" src="https://img.shields.io/badge/Unity-6000.6.11f1-000000?logo=unity&logoColor=white" />
   <img alt="URP and Core 17.6.0" src="https://img.shields.io/badge/URP%20%C2%B7%20Core-17.6.0-2f6fb0" />
   <img alt="10 languages" src="https://img.shields.io/badge/UI-10%20languages-6f42c1" />
@@ -106,7 +106,7 @@ When a new Unity LTS ships, the sources and the index are replaced rather than k
 | `Ctrl(Cmd)+Space` | Completion |
 | `F1`, `Ctrl(Cmd)+Shift+P` | Command list |
 
-All shortcuts, and how each screen works, are in the [User Guide](https://uslearn.clerindev.com/en/ide/docs/).
+All shortcuts, and how each screen works, are in the [User Guide](https://uslearn.clerindev.com/ide/docs/).
 
 ## Limitations
 

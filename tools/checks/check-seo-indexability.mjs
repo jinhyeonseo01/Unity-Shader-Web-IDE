@@ -147,8 +147,14 @@ function checkLegacyRedirects(errors) {
     return;
   }
   const rules = new Set(fs.readFileSync(redirectsPath, "utf8").split(/\r?\n/).map((line) => line.trim().split(/\s+/).join(" ")));
-  // Only URLs already in search results keep a 301: the old book site's code pages.
-  const expected = ["/generated/:version/code/URP/* /urp/:splat 301", "/generated/:version/code/CORE/* /core/:splat 301"];
+  // Only URLs already in search results keep a 301: the old book site's code
+  // pages, and the English pages that moved from /en/ to the root.
+  const expected = [
+    "/generated/:version/code/URP/* /urp/:splat 301",
+    "/generated/:version/code/CORE/* /core/:splat 301",
+    "/en / 301",
+    "/en/* /:splat 301",
+  ];
   for (const rule of expected) {
     if (!rules.has(rule)) errors.push(`missing 301 rule in dist/_redirects: ${rule}`);
   }
@@ -260,10 +266,6 @@ function hasJsonLdType(htmlSource, typeName) {
   return pattern.test(htmlSource);
 }
 
-function findMarkerIndex(htmlSource, marker) {
-  return htmlSource.indexOf(marker);
-}
-
 function extractDocsSidebarShell(htmlSource) {
   const match = htmlSource.match(
     /<div[^>]*data-docs-sidebar-column[^>]*>[\s\S]*?<\/aside>/i,
@@ -271,18 +273,10 @@ function extractDocsSidebarShell(htmlSource) {
   return match?.[0] || "";
 }
 
-function extractIdeSeoShellFragment(htmlSource) {
-  const markerIndex = findMarkerIndex(htmlSource, "data-ide-seo-scaffold");
-  if (markerIndex < 0) {
-    return "";
-  }
-
-  const noscriptIndex = htmlSource.indexOf("<noscript", markerIndex);
-  if (noscriptIndex < 0) {
-    return htmlSource.slice(markerIndex);
-  }
-
-  return htmlSource.slice(markerIndex, noscriptIndex);
+// A strip under the IDE, from its <details> marker to the closing tag (strips do not nest <details>).
+function extractStripFragment(htmlSource, marker) {
+  const match = htmlSource.match(new RegExp(`<details\\b[^>]*${escapeRegExp(marker)}[^>]*>[\\s\\S]*?<\\/details>`, "i"));
+  return match?.[0] || "";
 }
 
 function decodeBasicHtmlEntities(value) {
@@ -546,64 +540,104 @@ function checkNoTranslationPlaceholders(pathname, htmlSource, errors) {
   errors.push(`translation placeholder leaked into built HTML: ${pathname} (${match[0]})`);
 }
 
-function checkIdeSeoShell(pathname, htmlSource, workbenchPage, errors) {
-  if (!htmlSource.includes("data-ide-seo-shell")) {
-    errors.push(`missing IDE SEO shell marker: ${pathname}`);
+const IDE_STRIP_MARKERS = ["data-ide-page-intro", "data-ide-file-source-index", "data-ide-symbol-panel"];
+
+// Top-level JSON-LD nodes of a page (each script may hold one node or an array).
+function readJsonLdNodes(htmlSource) {
+  const nodes = [];
+  for (const match of htmlSource.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const parsed = JSON.parse(match[1]);
+      nodes.push(...(Array.isArray(parsed) ? parsed : [parsed]));
+    } catch {
+      nodes.push({ "@type": "__invalid__" });
+    }
   }
+  return nodes;
+}
+
+// Every IDE route: the page's only h1 sits in the visible strip under the IDE,
+// so crawlers and people read the same heading (no hidden text). Structured
+// data: the IDE home of a locale declares the one WebApplication; every other
+// IDE page is a WebPage part of it, with a breadcrumb that names each URL once,
+// and entry pages carry their source as mainEntity.
+function checkIdeRoute(pathname, htmlSource, role, errors) {
   if (!htmlSource.includes("data-shader-ide-root")) {
     errors.push(`missing IDE app root marker: ${pathname}`);
   }
-  if (!hasJsonLdType(htmlSource, "BreadcrumbList")) {
-    errors.push(`missing BreadcrumbList structured data on IDE route: ${pathname}`);
+  const nodes = readJsonLdNodes(htmlSource);
+  if (nodes.some((node) => node["@type"] === "__invalid__")) {
+    errors.push(`invalid JSON-LD on IDE route: ${pathname}`);
   }
-  if (workbenchPage === "code") {
-    if (!hasJsonLdType(htmlSource, "WebApplication")) {
-      errors.push(`missing WebApplication structured data: ${pathname}`);
+  const apps = nodes.filter((node) => node["@type"] === "WebApplication");
+  if (role === "app-home") {
+    if (apps.length !== 1) {
+      errors.push(`IDE home must declare exactly one WebApplication: ${pathname} (${apps.length})`);
     }
-  } else if (!hasJsonLdType(htmlSource, "WebPage")) {
-    errors.push(`missing WebPage structured data on IDE utility route: ${pathname}`);
+  } else {
+    if (apps.length > 0) {
+      errors.push(`only the IDE home declares the WebApplication: ${pathname}`);
+    }
+    const page = nodes.find((node) => node["@type"] === "WebPage");
+    if (!page) {
+      errors.push(`missing WebPage structured data on IDE route: ${pathname}`);
+    } else {
+      if (page.isPartOf?.["@type"] !== "WebApplication") {
+        errors.push(`IDE WebPage must be part of the WebApplication: ${pathname}`);
+      }
+      if (role === "entry" && page.mainEntity?.["@type"] !== "SoftwareSourceCode") {
+        errors.push(`entry page WebPage must have SoftwareSourceCode as mainEntity: ${pathname}`);
+      }
+    }
+    const breadcrumb = nodes.find((node) => node["@type"] === "BreadcrumbList");
+    const crumbUrls = (breadcrumb?.itemListElement ?? []).map((item) => item.item);
+    if (crumbUrls.length < 2) {
+      errors.push(`missing BreadcrumbList structured data on IDE route: ${pathname}`);
+    } else if (new Set(crumbUrls).size !== crumbUrls.length) {
+      errors.push(`BreadcrumbList repeats a URL: ${pathname} (${crumbUrls.join(", ")})`);
+    }
   }
   const h1Count = countTagOccurrences(htmlSource, "h1");
   if (h1Count !== 1) {
     errors.push(`expected exactly one h1 on IDE route: ${pathname} (${h1Count})`);
   }
 
-  const seoShell = extractIdeSeoShellFragment(htmlSource);
-  if (!seoShell) {
-    errors.push(`failed to extract IDE SEO shell fragment: ${pathname}`);
+  const strip = IDE_STRIP_MARKERS.map((marker) => extractStripFragment(htmlSource, marker)).find(Boolean);
+  if (!strip) {
+    errors.push(`missing visible strip under the IDE: ${pathname}`);
     return;
   }
-
-  if (!/data-ide-seo-scaffold[^>]*aria-hidden=["']true["']/i.test(seoShell)) {
-    errors.push(`IDE SEO shell must stay aria-hidden for assistive tech: ${pathname}`);
+  const stripAttrs = readTagAttributes(strip.match(/<details\b[^>]*>/i)?.[0] || "");
+  if ((stripAttrs.get("aria-hidden") || "").toLowerCase() === "true" || stripAttrs.has("hidden")) {
+    errors.push(`strip under the IDE must not be hidden: ${pathname}`);
   }
-
-  for (const marker of [
-    "data-ide-seo-summary",
-    "data-ide-seo-features",
-    "data-ide-seo-representative-files",
-    "data-ide-seo-support-links",
-    "data-ide-seo-route-links",
-    "data-ide-seo-source-links",
-  ]) {
-    if (!seoShell.includes(marker)) {
-      errors.push(`missing IDE SEO shell section marker ${marker}: ${pathname}`);
-    }
+  if (!/<h1\b/i.test(strip)) {
+    errors.push(`IDE route h1 must be in the visible strip: ${pathname}`);
   }
+}
 
-  const seoShellText = stripHtmlToText(seoShell);
+// Workbench pages: the intro strip links to the source and symbol indexes and representative files.
+function checkIdePageIntro(pathname, htmlSource, errors) {
+  const intro = extractStripFragment(htmlSource, "data-ide-page-intro");
+  if (!intro) {
+    errors.push(`missing page intro strip: ${pathname}`);
+    return;
+  }
+  const introText = stripHtmlToText(intro);
   for (const snippet of ["Lit.shader", "Common.hlsl", "UberPost.shader"]) {
-    if (!seoShellText.includes(snippet)) {
-      errors.push(`IDE SEO shell is missing representative file text ${snippet}: ${pathname}`);
+    if (!introText.includes(snippet)) {
+      errors.push(`page intro strip is missing representative file link ${snippet}: ${pathname}`);
     }
   }
-  if (!seoShell.includes(`href="${IDE_FILE_INDEX_ROUTE_PATH}"`)) {
-    errors.push(`IDE SEO shell is missing shader source index link: ${pathname}`);
+  for (const routePath of [IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH]) {
+    if (!intro.includes(`href="${routePath}"`)) {
+      errors.push(`page intro strip is missing link ${routePath}: ${pathname}`);
+    }
   }
 }
 
 function checkIdeFileSeoShell(pathname, htmlSource, errors) {
-  checkIdeSeoShell(pathname, htmlSource, "code", errors);
+  checkIdeRoute(pathname, htmlSource, "entry", errors);
   if (!htmlSource.includes("data-ide-file-source-index")) {
     errors.push(`missing crawlable IDE file source section: ${pathname}`);
   }
@@ -672,7 +706,7 @@ function checkIdeFileSeoShell(pathname, htmlSource, errors) {
 }
 
 function checkIdeSymbolSeoShell(pathname, htmlSource, errors) {
-  checkIdeSeoShell(pathname, htmlSource, "code", errors);
+  checkIdeRoute(pathname, htmlSource, "entry", errors);
   const panel = readFirstTagAttributesWithMarker(htmlSource, "details", "data-ide-symbol-panel");
   if (panel.size === 0) {
     errors.push(`missing visible IDE symbol panel: ${pathname}`);
@@ -685,14 +719,10 @@ function checkIdeSymbolSeoShell(pathname, htmlSource, errors) {
   if (!symbolName) {
     errors.push(`missing IDE symbol panel data-ide-symbol-name: ${pathname}`);
   }
-  // The page's only h1 is the symbol name, inside the visible panel (not the sr-only scaffold).
+  // The page's only h1 is the symbol name, inside the visible panel.
   const heading = stripHtmlToText(readFirstTagText(htmlSource, "h1"));
   if (symbolName && heading !== symbolName) {
     errors.push(`IDE symbol page h1 must be the symbol name: ${pathname} (${heading} !== ${symbolName})`);
-  }
-  const seoShell = extractIdeSeoShellFragment(htmlSource);
-  if (seoShell && /<h1\b/i.test(seoShell)) {
-    errors.push(`IDE symbol page h1 must not be in the hidden SEO scaffold: ${pathname}`);
   }
   if (!htmlSource.includes(`href="${IDE_SYMBOL_INDEX_ROUTE_PATH}"`)) {
     errors.push(`IDE symbol page is missing the symbol index link: ${pathname}`);
@@ -894,8 +924,16 @@ function main() {
   const expectedIdeFileRoutePaths = collectExpectedIdeFileRoutePaths();
   const expectedIdeFolderChildren = collectExpectedIdeFolderChildren();
   checkLegacyRedirects(errors);
-  const expectedIdeSymbolRoutePaths = buildSymbolPages(path.join(repoRoot, "public", "generated"), { expansions: false })
-    .map((symbol) => symbol.routePath);
+  const symbolPages = buildSymbolPages(path.join(repoRoot, "public", "generated"), { expansions: false });
+  const expectedIdeSymbolRoutePaths = symbolPages.map((symbol) => symbol.routePath);
+  const noindexIdeSymbolRoutePaths = symbolPages.filter((symbol) => !symbol.indexable).map((symbol) => symbol.routePath);
+  // Every reviewed description must reach a page: a misspelled name, or a name
+  // the index does not define, would otherwise drop it without a trace.
+  const describedPageNames = new Set(symbolPages.filter((symbol) => symbol.description).map((symbol) => symbol.name.toLowerCase()));
+  const descriptions = JSON.parse(fs.readFileSync(path.join(repoRoot, "src", "data", "symbol-descriptions.json"), "utf8"));
+  for (const name of Object.keys(descriptions)) {
+    if (!describedPageNames.has(name.toLowerCase())) errors.push(`symbol description has no symbol page: ${name}`);
+  }
 
   for (const requiredPath of getRequiredSitemapRoutePaths()) {
     const exactRequiredPath = normalizeExactRoutePath(requiredPath);
@@ -911,10 +949,13 @@ function main() {
     }
   }
 
-  for (const routePath of expectedIdeSymbolRoutePaths) {
-    const exactPath = normalizeExactRoutePath(routePath);
-    if (!exactSitemapPaths.has(exactPath)) {
+  for (const symbol of symbolPages) {
+    const exactPath = normalizeExactRoutePath(symbol.routePath);
+    if (symbol.indexable && !exactSitemapPaths.has(exactPath)) {
       errors.push(`shader symbol route missing from sitemap: ${exactPath}`);
+    }
+    if (!symbol.indexable && exactSitemapPaths.has(exactPath)) {
+      errors.push(`noindex shader symbol route leaked into sitemap: ${exactPath}`);
     }
   }
 
@@ -997,7 +1038,8 @@ function main() {
     }
 
     if (policy.kind === "ide") {
-      checkIdeSeoShell(url.pathname, htmlSource, policy.workbenchPage, errors);
+      checkIdeRoute(url.pathname, htmlSource, policy.workbenchPage === "code" ? "app-home" : "page", errors);
+      checkIdePageIntro(url.pathname, htmlSource, errors);
     }
 
     if (policy.kind === "ide-file") {
@@ -1061,6 +1103,22 @@ function main() {
         errors.push(`missing built HTML for IDE route: ${normalizeExactRoutePath(routePath)} -> ${formatFilePath(htmlPath)}`);
         continue;
       }
+    }
+  }
+
+  // Thin symbol pages: built and linked, but noindex and without structured data.
+  for (const routePath of noindexIdeSymbolRoutePaths) {
+    const htmlPath = resolveBuiltHtmlPath(routePath);
+    if (!pathExists(htmlPath)) {
+      errors.push(`missing built HTML for noindex symbol route: ${routePath}`);
+      continue;
+    }
+    const htmlSource = fs.readFileSync(htmlPath, "utf8");
+    if (!/^\s*noindex\b/i.test(readRobotsMeta(htmlSource))) {
+      errors.push(`thin symbol route must render noindex: ${routePath}`);
+    }
+    if (readJsonLdNodes(htmlSource).length > 0) {
+      errors.push(`noindex symbol route should not emit structured data: ${routePath}`);
     }
   }
 

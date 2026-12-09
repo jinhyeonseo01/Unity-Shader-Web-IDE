@@ -3,7 +3,7 @@ title: Pour commencer
 summary: Ce que fait cet IDE et comment l'écran est organisé
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ Cet IDE lit les sources des shaders des paquets Unity 6 URP et Core dans le navi
 7. **Zoom** : à droite de la barre d'état sous l'éditeur. `−` et `+` changent le zoom par paliers ; cliquez sur le nombre pour revenir à la valeur par défaut.
 
 Faites glisser le bord droit du panneau latéral pour le redimensionner (double-clic pour la largeur par défaut).
+
+Une bande sous l'IDE indique la page en cours. Cliquez sur **Afficher la présentation** pour lire une courte présentation et des liens vers les autres pages et les pages de sources.
 
 ## Vos cinq premières minutes
 
@@ -46,4 +48,5 @@ Faites glisser le bord droit du panneau latéral pour le redimensionner (double-
 - La minicarte est masquée.
 - Avec beaucoup d'onglets ouverts, faites défiler la bande d'onglets latéralement. Le bouton à compteur à son extrémité droite ouvre la liste des onglets ouverts, où vous pouvez passer à l'un d'eux ou le fermer.
 - À la largeur d'un téléphone (640px ou moins), le menu du haut se réduit à un bouton portant le nom de la page courante. Touchez-le pour les autres pages.
-- Les boutons de zoom flottent en bas à droite de l'éditeur. Les écrans étroits commencent à 65 % et gardent leur zoom séparément des écrans larges.
+- Les boutons de zoom flottent en bas à droite de l'éditeur. Les écrans étroits commencent à 50 %, descendent jusqu'à 25 % et gardent leur zoom séparément des écrans larges.
+- Sur le code, glisser un doigt fait défiler sans ouvrir le clavier. Un appui sans bouger place le curseur pour saisir. Pincez à deux doigts pour zoomer.

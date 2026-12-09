@@ -20,7 +20,7 @@ updated: 2026-12-08
 | `Ctrl(Cmd)+Space` | Autocompletado |
 | `/`, `Ctrl(Cmd)+P` | Saltar a la búsqueda de archivos (en la página Índice, `/` es la búsqueda del índice) |
 | `Ctrl(Cmd)+W` | Cerrar la pestaña actual |
-| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+rueda | Acercar / alejar / zoom predeterminado (65 % en pantallas estrechas) |
+| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+rueda | Acercar / alejar / zoom predeterminado (50 % en pantallas estrechas) |
 
 ## Guardar y exportar
 
