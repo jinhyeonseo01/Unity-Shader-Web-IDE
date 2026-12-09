@@ -16,6 +16,7 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 ## 打开分析器
 
 - 左侧栏的 **分析器** 按钮（放大镜）。它在侧面板中打开，再点一次可以收起。窄屏时按钮在编辑器工具栏左端，分析器以抽屉形式盖在编辑器上打开。
+- 面板顶部的 **弱化非活动代码** 开关与 [显示设置](?doc=display-settings) 中的是同一个设置，可以一边切换关键字一边开关。
 
 [![分析器面板](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 

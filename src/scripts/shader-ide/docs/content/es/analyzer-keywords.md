@@ -16,6 +16,7 @@ Esas palabras clave se eligen en el **Analizador**.
 ## Abrir el analizador
 
 - El botón **Analizador** (una lupa) de la barra izquierda. Se abre en el panel lateral; vuelve a pulsarlo para contraerlo. En pantallas estrechas el botón está en el extremo izquierdo de la barra de herramientas del editor y el analizador se abre como un cajón sobre el editor.
+- El interruptor **Atenuar código inactivo** de la parte superior del panel es el mismo ajuste que en [Ajustes de visualización](?doc=display-settings), así que puedes activarlo y desactivarlo mientras cambias las palabras clave.
 
 [![Panel del analizador](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 

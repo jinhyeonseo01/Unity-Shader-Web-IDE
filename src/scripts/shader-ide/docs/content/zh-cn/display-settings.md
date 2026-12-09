@@ -13,7 +13,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 ## 弱化非活动代码
 
-默认开启。把当前关键字下不会编译的 `#if` 块变淡，并把其中的符号显示为灰色。关闭后所有块都用相同的颜色显示。哪些块会编译取决于 [分析器与关键字](?doc=analyzer-keywords) 中的设置。
+默认开启。把当前关键字下不会编译的 `#if` 块变淡，并把其中的符号显示为灰色。关闭后所有块都用相同的颜色显示。哪些块会编译取决于 [分析器与关键字](?doc=analyzer-keywords) 中的设置。分析器面板顶部也有同一个开关。
 
 ## 最近记录
 

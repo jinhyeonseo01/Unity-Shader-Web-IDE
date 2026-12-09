@@ -6,6 +6,21 @@ type LayoutText = (key: ViewerTextKey, params?: ViewerTextParams) => string;
 export function renderViewerLayoutMarkup(
   text: LayoutText,
 ): string {
+  // "Dim inactive code" sits in Display settings and at the top of the Analyzer
+  // panel; both switches show and change the one setting.
+  const inactiveRangeSwitch = `
+        <button
+          type="button"
+          class="shader-ide-switch"
+          data-ide-inactive-range-toggle
+          aria-label="${text("layout.highlightSettings.inactiveRange.aria")}"
+          aria-pressed="false"
+        >
+          <span class="shader-ide-switch-track">
+            <span class="shader-ide-switch-thumb"></span>
+          </span>
+          <span class="shader-ide-switch-label" data-ide-inactive-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
+        </button>`;
   return `
     <header class="shader-ide-topbar">
       <nav class="shader-ide-feature-nav shader-ide-feature-nav--global" data-ide-feature-nav aria-label="${text("layout.featureNav.aria")}"></nav>
@@ -288,18 +303,7 @@ export function renderViewerLayoutMarkup(
           <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
           <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.inactiveRange.description")}</p>
         </div>
-        <button
-          type="button"
-          class="shader-ide-switch"
-          data-ide-highlight-settings-range-toggle
-          aria-label="${text("layout.highlightSettings.inactiveRange.aria")}"
-          aria-pressed="false"
-        >
-          <span class="shader-ide-switch-track">
-            <span class="shader-ide-switch-thumb"></span>
-          </span>
-          <span class="shader-ide-switch-label" data-ide-highlight-settings-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
-        </button>
+        ${inactiveRangeSwitch}
       </div>
       <div class="shader-ide-highlight-settings-maintenance">
         <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action">
@@ -386,6 +390,11 @@ export function renderViewerLayoutMarkup(
       </div>
       </div>
       <div class="shader-ide-highlight-settings-panel" data-ide-highlight-settings-panel-analyzer>
+        <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--compact">
+          <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
+          ${inactiveRangeSwitch}
+        </div>
+        <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
         <div class="shader-ide-highlight-settings-reserved">
           <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.title")}</p>
           <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.analyzer.description")}</p>

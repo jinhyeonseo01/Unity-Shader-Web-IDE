@@ -16,6 +16,7 @@ The **Analyzer** is where you pick those keywords.
 ## Opening the analyzer
 
 - The **Analyzer** button (a magnifier) on the left rail. It opens in the side panel; click it again to collapse it. On narrow screens the button sits at the left end of the editor toolbar and the analyzer opens as a drawer over the editor.
+- The **Dim inactive code** switch at the top of the panel is the same setting as in [Display settings](?doc=display-settings), so you can turn it on and off while you change keywords.
 
 [![Analyzer panel](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 

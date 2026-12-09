@@ -785,6 +785,15 @@
     padding: 0.2rem 0;
   }
 
+  /* A title and its switch on one line (the Analyzer panel's "Dim inactive code"). */
+  .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact {
+    padding: 0;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact .shader-ide-highlight-settings-row-title {
+    margin: 0;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-group {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -4743,6 +4752,10 @@
 
     .shader-code-viewer-root--ide .shader-ide-highlight-settings-row {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
 
     .shader-code-viewer-root--ide .shader-ide-switch {

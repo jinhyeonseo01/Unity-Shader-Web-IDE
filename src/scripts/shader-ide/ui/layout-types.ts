@@ -67,8 +67,8 @@ export type ViewerLayout = {
   toolBodyEl: HTMLElement;
   toolTitleEl: HTMLElement;
   toolSubtitleEl: HTMLElement;
-  highlightSettingsRangeToggleEl: HTMLButtonElement;
-  highlightSettingsRangeToggleStateEl: HTMLElement;
+  /** "Dim inactive code" switches: Display settings and the Analyzer panel. */
+  inactiveRangeToggleEls: HTMLButtonElement[];
   highlightSettingsClearRecentHistoryEl: HTMLButtonElement;
   /** "Reset all" and one button per group (state/settings-reset.ts). */
   highlightSettingsResetButtonEls: HTMLButtonElement[];

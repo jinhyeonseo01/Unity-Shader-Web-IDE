@@ -16,6 +16,7 @@ O **Analisador** é onde você escolhe essas palavras-chave.
 ## Abrir o analisador
 
 - O botão **Analisador** (uma lupa) na barra à esquerda. Ele abre no painel lateral; clique de novo para recolher. Em telas estreitas o botão fica na ponta esquerda da barra de ferramentas do editor, e o analisador abre como uma gaveta sobre o editor.
+- O botão **Esmaecer código inativo** no topo do painel é a mesma configuração de [Configurações de exibição](?doc=display-settings), então você pode ligá-lo e desligá-lo enquanto troca as palavras-chave.
 
 [![Painel do analisador](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 

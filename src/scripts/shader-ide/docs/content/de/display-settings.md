@@ -13,7 +13,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 ## Inaktiven Code abblenden
 
-Standardmäßig eingeschaltet. Blendet die `#if`-Blöcke ab, die mit den aktuellen Schlüsselwörtern nicht kompiliert werden, und graut die Symbole darin aus. Schalten Sie es aus, um alle Blöcke in denselben Farben zu sehen. Welche Blöcke kompiliert werden, folgt den Einstellungen unter [Analyzer und Schlüsselwörter](?doc=analyzer-keywords).
+Standardmäßig eingeschaltet. Blendet die `#if`-Blöcke ab, die mit den aktuellen Schlüsselwörtern nicht kompiliert werden, und graut die Symbole darin aus. Schalten Sie es aus, um alle Blöcke in denselben Farben zu sehen. Welche Blöcke kompiliert werden, folgt den Einstellungen unter [Analyzer und Schlüsselwörter](?doc=analyzer-keywords). Derselbe Schalter steht oben im Analyzer-Panel.
 
 ## Verlauf
 
