@@ -117,6 +117,17 @@ Unity Shader Web IDE は URP・Core・Built-in シェーダーソースのすべ
 
 定義が間違っている、ブロックが誤って暗くなっているなどを見つけたら、ファイル・行・キーワードを添えて [Issue を作成](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues)してください。
 
+## コントリビュート
+
+バグ報告、アイデア、翻訳、コードを歓迎します。英語か韓国語で書いてください。
+
+- **まず Issue を作成します**: [バグ報告](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=bug_report.yml)または[機能の提案](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=feature_request.yml)。機能は `accepted` ラベルが付いてからプルリクエストを送ってください。誤字や翻訳は直接プルリクエストを送って構いません。
+- **プルリクエストは `main` ではなく `preview` へ**(`main` は公開中のサイトです)。
+- **AI ツールの利用は可能です**: プルリクエストで利用を明記し、Issue に必要な最小限の変更にとどめ、[AGENTS.md](../../AGENTS.md) の規約に従ってください。
+- 質問やアイデアは [Discussions](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/discussions)、セキュリティの問題は [SECURITY.md](../../SECURITY.md) へ。
+
+詳しくは [CONTRIBUTING.md](../../CONTRIBUTING.md)(英語)にあります。
+
 ## 開発
 
 必要なもの: Node.js 22.18 以上(または 24.12 以上)、pnpm 11。

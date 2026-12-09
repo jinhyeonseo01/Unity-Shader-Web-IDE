@@ -117,6 +117,17 @@ All shortcuts, and how each screen works, are in the [User Guide](https://uslear
 
 Found a wrong definition or a block dimmed by mistake? Please [open an issue](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues) with the file, line and keywords.
 
+## Contributing
+
+Bug reports, ideas, translations and code are welcome, in English or Korean.
+
+- **Start with an issue**: a [bug report](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=bug_report.yml) or a [feature request](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=feature_request.yml). Features wait for the `accepted` label before a pull request; typos and translations can go straight to a pull request.
+- **Pull requests go to `preview`**, not `main` (`main` is the published site).
+- **AI tools are fine**: say so in the pull request, keep the change as small as the issue needs, and follow the conventions in [AGENTS.md](AGENTS.md).
+- Questions and ideas: [Discussions](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/discussions). Security problems: [SECURITY.md](SECURITY.md).
+
+Details are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Development
 
 Requirements: Node.js 22.18+ (or 24.12+) and pnpm 11.
