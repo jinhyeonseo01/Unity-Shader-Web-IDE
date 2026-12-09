@@ -2,8 +2,8 @@
 export const VIEWER_TEXT = {
   "language.label": "Language",
   "topbar.github.label": "GitHub",
-  "topbar.github.title": "Open GitHub profile",
-  "topbar.github.aria": "Open GitHub profile (external)",
+  "topbar.github.title": "Open the GitHub repository",
+  "topbar.github.aria": "Open the GitHub repository (external)",
 
   "workbench.code.label": "Shaders",
   "workbench.code.description": "Read the Unity URP, Core and Built-in shader sources.",

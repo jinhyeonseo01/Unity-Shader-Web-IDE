@@ -1,5 +1,6 @@
 import type { ViewerTextKey, ViewerTextParams } from "../i18n-types";
 import { SETTINGS_RESET_SCOPES } from "../state/settings-reset";
+import { SITE_REPOSITORY_URL } from "../../../lib/site-config";
 
 type LayoutText = (key: ViewerTextKey, params?: ViewerTextParams) => string;
 
@@ -37,7 +38,7 @@ export function renderViewerLayoutMarkup(
         </div>
         <a
           class="shader-ide-github-link"
-          href="https://github.com/jinhyeonseo01"
+          href="${SITE_REPOSITORY_URL}"
           target="_blank"
           rel="noopener noreferrer"
           title="${text("topbar.github.title")}"
