@@ -71,8 +71,8 @@ export function renderViewerLayoutMarkup(
                 type="button"
                 class="shader-ide-icon-btn shader-ide-icon-btn--workspace"
                 data-ide-collapse-all
-                title="${text("context.workspace.collapse-all")}"
-                aria-label="${text("context.workspace.collapse-all")}"
+                title="${text("context.tree.collapse-all")}"
+                aria-label="${text("context.tree.collapse-all")}"
               >
                 <span class="shader-ide-icon-slot" data-ide-icon-collapse-all></span>
               </button>

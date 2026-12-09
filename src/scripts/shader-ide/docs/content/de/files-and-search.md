@@ -3,12 +3,12 @@ title: Dateien finden
 summary: Suche und Filter im Dateien-Panel, der Tab „Dateien“ und eine eigene Seite für jede Datei
 section: reading
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## Dateien-Panel
 
-Das Dateien-Panel links ist ein Baum nach Paketen: **URP**, **URP Config**, **Core** und **Built-in** (ältere `.cginc`), in dieser Reihenfolge. Die Zahl neben einem Ordner gibt an, wie viele Dateien er enthält. Klicken Sie auf eine Datei, um sie in einem Editor-Tab zu öffnen.
+Das Dateien-Panel links ist ein Baum nach Paketen: **URP**, **URP Config**, **Core** und **Built-in** (ältere `.cginc`), in dieser Reihenfolge. Die Zahl neben einem Ordner gibt an, wie viele Dateien er enthält. Klicken Sie auf eine Datei, um sie in einem Editor-Tab zu öffnen. Mit der Tastatur wechseln `↑`/`↓` die Zeile, `→` öffnet einen Ordner, `←` schließt ihn oder springt zum übergeordneten Ordner, und `Ctrl(Cmd)+Umschalt+C` kopiert den relativen Pfad.
 
 ## Suche und Filter
 
@@ -22,11 +22,13 @@ Das Dateien-Panel links ist ein Baum nach Paketen: **URP**, **URP Config**, **Co
 
 - Ziehen Sie Tabs, um sie neu anzuordnen. `Ctrl(Cmd)+W` schließt den aktuellen Tab.
 - Ein Rechtsklick auf einen Tab oder eine Datei in der Liste bietet:
+  - **Öffnen**: öffnet die Datei in einem Editor-Tab (in der Dateiliste).
   - **Im Graphen anzeigen**: öffnet die Graph-Seite mit dieser Datei als Wurzel.
   - **Relativen Pfad kopieren**: kopiert die Dateibezeichnung, etwa `<URP>/ShaderLibrary/Lighting.hlsl`.
   - **Datei exportieren**: lädt die Datei herunter.
   - **In Arbeitsbereich kopieren**: kopiert eine schreibgeschützte Paketdatei in die Arbeitsbereiche, damit Sie sie ändern können. Siehe [Arbeitsbereiche](?doc=workspaces).
   - **Aktuellen Tab schließen**, **Alle Tabs schließen**.
+- Ein Rechtsklick auf einen Ordner bietet **Relativen Pfad kopieren**, **Alle einklappen** und **Alle ausklappen** (alles unterhalb dieses Ordners).
 
 ## Tab „Dateien“
 

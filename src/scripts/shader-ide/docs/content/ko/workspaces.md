@@ -3,7 +3,7 @@ title: Workspaces
 summary: 브라우저 안의 가상 Assets 폴더에서 셰이더를 직접 만들고 고치기
 section: workspace
 order: 10
-updated: 2026-12-08
+updated: 2026-12-09
 aliases: [workspace-files]
 ---
 
@@ -51,11 +51,12 @@ aliases: [workspace-files]
 
 파일 패널에 포커스가 있을 때:
 
+- `↑`/`↓` 줄 이동, `→` 폴더 열기, `←` 접기 또는 상위 폴더로(Shaders 파일 패널과 같은 키)
 - `F2` 그 자리에서 이름 바꾸기(확장자 앞부분이 선택됨)
 - `Delete`/`Backspace` 선택한 것 삭제. 하나면 바로 지우고 도구 막대에 **실행 취소**가 몇 초 뜹니다. 여러 개면 먼저 묻습니다.
 - `Ctrl(Cmd)+Z` 트리에서 마지막으로 한 이동·이름 바꾸기·삭제를 되돌립니다(편집기의 실행 취소는 따로).
 - `Ctrl(Cmd)+C` / `X` / `V` 복사·잘라내기·붙여넣기, `Ctrl(Cmd)+D` 복제
-- `Ctrl(Cmd)+Shift+C` 상대 경로 복사(`Assets/...`)
+- `Ctrl(Cmd)+Shift+C` 상대 경로 복사(`Assets` 기준, 예: `Shaders/Toon.hlsl`)
 - `Ctrl(Cmd)`·`Shift`로 여러 개를 고를 수 있습니다. 삭제와 끌기는 고른 것 전부에, 나머지 명령은 마지막으로 고른 항목에 적용됩니다.
 - 우클릭 메뉴: 열기·그래프에서 보기(이 파일을 루트로 한 Graph)·새 파일·템플릿으로 새로 만들기·새 폴더·잘라내기·복사·붙여넣기·복제·상대 경로 복사·이름 바꾸기·삭제·모두 접기/펼치기
 

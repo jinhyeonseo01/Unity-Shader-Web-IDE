@@ -1,15 +1,22 @@
 import { getViewerText, type ViewerLocale } from "../i18n";
-import { Download, FolderInput, Link, SquareX, Waypoints, X } from "lucide";
+import { Download, FolderInput, SquareX, X } from "lucide";
 import type { ContextMenuAction } from "../../shared/ui/context-menu";
 import type { IconNode } from "../../shared/ui/lucide-icon";
+import { treeAction } from "../ui/tree/tree-actions";
 
+// A package file's menu, in the Files panel and on its tab. The items every
+// file tree has (open, graph, path) come from ui/tree/tree-actions.ts.
 export type ViewerContextActionId =
   | "close-current-tab"
   | "close-all-tabs"
+  | "open-file"
   | "copy-relative-path"
   | "export-file"
   | "localize-to-workspace"
   | "show-in-graph";
+
+// A package folder's menu in the Files panel.
+export type ViewerFolderContextActionId = "copy-relative-path" | "collapse-all" | "expand-all";
 
 export type ViewerContextAction = ContextMenuAction<ViewerContextActionId>;
 
@@ -18,6 +25,8 @@ export function getViewerContextActions(
   canLocalize: boolean,
   options?: {
     fileActionsEnabled?: boolean;
+    /** The Files panel's menu has "Open" (a tab is open already). */
+    canOpen?: boolean;
     tabActions?: {
       canCloseCurrentTab: boolean;
       canCloseAllTabs: boolean;
@@ -45,21 +54,10 @@ export function getViewerContextActions(
     );
   }
   if (fileActionsEnabled) {
+    if (options?.canOpen) actions.push(treeAction("open-file", locale, "open"));
     actions.push(
-      {
-        id: "show-in-graph",
-        label: getViewerText(locale, "context.viewer.show-in-graph"),
-        group: "open",
-        icon: Waypoints as IconNode,
-        enabled: true,
-      },
-      {
-        id: "copy-relative-path",
-        label: getViewerText(locale, "context.viewer.copy-relative-path"),
-        group: "file",
-        icon: Link as IconNode,
-        enabled: true,
-      },
+      treeAction("show-in-graph", locale, "open"),
+      treeAction("copy-relative-path", locale, "path"),
       {
         id: "export-file",
         label: getViewerText(locale, "context.viewer.export-file"),
@@ -77,4 +75,12 @@ export function getViewerContextActions(
     );
   }
   return actions;
+}
+
+export function getViewerFolderContextActions(locale: ViewerLocale): ContextMenuAction<ViewerFolderContextActionId>[] {
+  return [
+    treeAction("copy-relative-path", locale, "path"),
+    treeAction("collapse-all", locale, "tree"),
+    treeAction("expand-all", locale, "tree"),
+  ];
 }

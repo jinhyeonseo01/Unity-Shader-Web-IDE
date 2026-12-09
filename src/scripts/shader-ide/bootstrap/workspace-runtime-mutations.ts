@@ -1,4 +1,4 @@
-import { copyText } from "../../shared/clipboard";
+import { copyTreeRelativePath } from "./tree-copy-path";
 import {
   copyVirtualFile,
   copyVirtualFolder,
@@ -478,16 +478,8 @@ export function createWorkspaceRuntimeMutationsController(
       return;
     }
     if (actionId === "copy-relative-path") {
-      const relativePath = target.kind === "file"
-        ? (toWorkspaceRelativePath(target.filePath) || target.filePath)
-        : (toWorkspaceRelativePath(target.folderPath) || target.folderPath);
       deps.hideContextMenu();
-      const copied = await copyText(relativePath);
-      if (!copied) {
-        deps.setStatus(state, deps.text(state, "status.workspace.copyPath.failed", { path: relativePath }));
-        return;
-      }
-      deps.setStatus(state, deps.text(state, "status.workspace.copyPath.copied", { path: relativePath }));
+      await copyTreeRelativePath(state, deps, target.kind === "file" ? target.filePath : target.folderPath);
       return;
     }
     if (actionId === "expand-all" || actionId === "collapse-all") {

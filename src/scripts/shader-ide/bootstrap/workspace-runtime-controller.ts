@@ -162,7 +162,7 @@ export type WorkspaceRuntimeController = {
   resetWorkspaceData: () => Promise<void>;
   importWorkspaceZip: (file: File) => Promise<void>;
   exportWorkspaceZip: () => void;
-  showViewerFileContextMenu: (fileId: string, point: { x: number; y: number }) => void;
+  showViewerFileContextMenu: (fileId: string, point: { x: number; y: number }, options: { canOpen: boolean }) => void;
   runViewerContextAction: (actionId: ViewerContextActionId, fileId: string) => Promise<void>;
 };
 
@@ -983,7 +983,7 @@ export function createWorkspaceRuntimeController(
     resetWorkspaceData,
     importWorkspaceZip: (file) => transfer.importWorkspaceZip(file),
     exportWorkspaceZip: () => transfer.exportWorkspaceZip(),
-    showViewerFileContextMenu: (fileId, point) => selection.showViewerFileContextMenu(fileId, point),
+    showViewerFileContextMenu: (fileId, point, options) => selection.showViewerFileContextMenu(fileId, point, options),
     runViewerContextAction: (actionId, fileId) => transfer.runViewerContextAction(actionId, fileId),
   };
 }

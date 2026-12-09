@@ -3,12 +3,12 @@ title: Trouver des fichiers
 summary: Recherche et filtres du panneau Fichiers, l'onglet Fichiers et une page pour chaque fichier
 section: reading
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## Panneau Fichiers
 
-Le panneau Fichiers à gauche est une arborescence par paquet : **URP**, **URP Config**, **Core** et **Built-in** (les anciens `.cginc`), dans cet ordre. Le nombre à côté d'un dossier indique combien de fichiers il contient. Cliquez sur un fichier pour l'ouvrir dans un onglet de l'éditeur.
+Le panneau Fichiers à gauche est une arborescence par paquet : **URP**, **URP Config**, **Core** et **Built-in** (les anciens `.cginc`), dans cet ordre. Le nombre à côté d'un dossier indique combien de fichiers il contient. Cliquez sur un fichier pour l'ouvrir dans un onglet de l'éditeur. Au clavier, `↑`/`↓` changent de ligne, `→` ouvre un dossier, `←` le referme ou remonte au dossier parent, et `Ctrl(Cmd)+Maj+C` copie le chemin relatif.
 
 ## Recherche et filtres
 
@@ -22,11 +22,13 @@ Le panneau Fichiers à gauche est une arborescence par paquet : **URP**, **URP C
 
 - Faites glisser les onglets pour les réordonner. `Ctrl(Cmd)+W` ferme l'onglet actuel.
 - Un clic droit sur un onglet ou sur un fichier de la liste propose :
+  - **Ouvrir** : ouvre le fichier dans un onglet de l'éditeur (dans la liste des fichiers).
   - **Afficher dans le graphe** : ouvre la page Graph avec ce fichier comme racine.
   - **Copier le chemin relatif** : copie l'étiquette du fichier, par exemple `<URP>/ShaderLibrary/Lighting.hlsl`.
   - **Exporter le fichier** : télécharge le fichier.
   - **Copier dans l'espace de travail** : copie un fichier de paquet en lecture seule dans les espaces de travail pour pouvoir le modifier. Voir [Espaces de travail](?doc=workspaces).
   - **Fermer l'onglet actuel**, **Fermer tous les onglets**.
+- Un clic droit sur un dossier propose **Copier le chemin relatif**, **Tout replier** et **Tout déplier** (tout ce qui se trouve sous ce dossier).
 
 ## Onglet Fichiers
 

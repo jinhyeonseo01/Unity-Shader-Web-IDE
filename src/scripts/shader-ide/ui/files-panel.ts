@@ -1,6 +1,6 @@
 // Package file panel of the code view (plan §9 R4): a package → folder → file
-// tree drawn with the workspace tree's rows (same height, indent, icons,
-// highlight), filter chips (package, file type), a ranked flat result list
+// tree drawn with the shared tree rows, model and keys of `ui/tree` (the
+// workspace explorer uses the same), filter chips (package, file type), a ranked flat result list
 // while a query is typed, the active file revealed, and keyboard navigation.
 // Expanded folders and filters are kept for the browser session.
 // On the Graph page the panel also lists the workspace: its files
@@ -9,7 +9,9 @@
 
 import type { ViewerFileEntry } from "../types";
 import { PACKAGE_SCOPE_ORDER } from "../../../lib/package-order.mjs";
-import { buildTreeItemContent, createTreeTwistyGlyph, fileGlyphKind } from "./virtual-workspace-panel";
+import { buildTreeItemContent, createTreeRow, fileGlyphKind, folderGlyphKind } from "./tree/tree-item";
+import { bindTreeKeyboard } from "./tree/tree-keyboard";
+import { buildPathTree, flattenPathTree, listPathTreeFolders, pathBaseName, pathParent, type PathTreeFolder } from "./tree/path-tree";
 
 export type RenderFilesPanelOptions = {
   files: ViewerFileEntry[];
@@ -25,6 +27,9 @@ export type RenderFilesPanelOptions = {
   filterLabels: { packages: string; types: string; reset: string; active: (count: number) => string };
   onSelect: (fileId: string) => void;
   onContextMenu?: (fileId: string, point: { x: number; y: number }) => void;
+  onFolderContextMenu?: (folderPath: string, point: { x: number; y: number }) => void;
+  /** Ctrl+Shift+C on a row. */
+  onCopyPath?: (path: string) => void;
   quickStart?: {
     label: string;
     active: boolean;
@@ -66,38 +71,23 @@ const typeOf = (fileId: string) => {
   const ext = /\.[a-z]+$/i.exec(fileId)?.[0].toLowerCase() ?? "";
   return ext === ".hlsli" ? ".hlsl" : ext;
 };
-const baseName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
-const parentOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf("/")));
-const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+const baseName = pathBaseName;
+const parentOf = pathParent;
 
 function passesFilters(fileId: string): boolean {
   return (filters.scopes.length === 0 || filters.scopes.includes(scopeOf(fileId)))
     && (filters.types.length === 0 || filters.types.includes(typeOf(fileId)));
 }
 
-type Folder = { path: string; name: string; folders: Map<string, Folder>; files: ViewerFileEntry[] };
+const fileIdOf = (file: ViewerFileEntry) => file.fileId;
 
-function buildTree(files: ViewerFileEntry[]): Folder[] {
-  const roots = new Map<string, Folder>();
-  for (const file of files) {
-    const parts = file.fileId.split("/");
-    let level = roots;
-    let folder: Folder | null = null;
-    for (let i = 0; i < parts.length - 1; i += 1) {
-      const path = parts.slice(0, i + 1).join("/");
-      let next = level.get(parts[i]);
-      if (!next) {
-        next = { path, name: parts[i], folders: new Map(), files: [] };
-        level.set(parts[i], next);
-      }
-      folder = next;
-      level = next.folders;
-    }
-    folder?.files.push(file);
-  }
-  // The workspace root (no package scope, index -1) comes first, then the packages in order.
-  return [...roots.values()].sort((a, b) =>
-    PACKAGE_SCOPE_ORDER.indexOf(scopeOf(a.path)) - PACKAGE_SCOPE_ORDER.indexOf(scopeOf(b.path)));
+// The workspace root (no package scope, index -1) comes first, then the packages in order.
+function buildTree(files: ViewerFileEntry[]): PathTreeFolder<ViewerFileEntry>[] {
+  return buildPathTree({
+    files,
+    pathOf: fileIdOf,
+    compareRoots: (a, b) => PACKAGE_SCOPE_ORDER.indexOf(scopeOf(a.path)) - PACKAGE_SCOPE_ORDER.indexOf(scopeOf(b.path)),
+  });
 }
 
 // Higher is better: name equals, name starts with, name contains, path contains.
@@ -123,24 +113,12 @@ function highlighted(text: string, query: string): DocumentFragment {
 }
 
 function fileRow(file: ViewerFileEntry, depth: number, options: RenderFilesPanelOptions, query: string, showPath: boolean): HTMLElement {
-  const wrap = document.createElement("div");
-  wrap.className = "shader-ide-tree-row shader-ide-tree-row--file";
-  wrap.style.setProperty("--ide-tree-depth", String(depth));
-  const spacer = document.createElement("span");
-  spacer.className = "shader-ide-tree-twisty shader-ide-tree-twisty--spacer";
-  wrap.appendChild(spacer);
-
-  const button = document.createElement("button");
-  button.type = "button";
+  const { wrap, button } = createTreeRow({ kind: "file", depth, path: file.fileId });
   const active = file.fileId === options.activeFileId;
-  button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-file${active ? " is-active" : ""}`;
-  button.dataset.fileId = file.fileId;
-  button.setAttribute("role", "treeitem");
+  button.classList.toggle("is-active", active);
   if (active) button.setAttribute("aria-current", "true");
-  button.title = file.fileId;
   const content = buildTreeItemContent(baseName(file.fileId), fileGlyphKind(file.fileId));
-  const label = content.querySelector(".shader-ide-tree-label");
-  if (label) label.replaceChildren(highlighted(baseName(file.fileId), query));
+  content.querySelector(".shader-ide-tree-label")?.replaceChildren(highlighted(baseName(file.fileId), query));
   if (showPath) {
     const path = document.createElement("span");
     path.className = "shader-ide-files-result-path";
@@ -155,38 +133,28 @@ function fileRow(file: ViewerFileEntry, depth: number, options: RenderFilesPanel
       options.onContextMenu?.(file.fileId, { x: event.clientX, y: event.clientY });
     });
   }
-  wrap.appendChild(button);
   return wrap;
 }
 
-function folderRow(folder: Folder, depth: number, isOpen: boolean, fileCount: number): HTMLElement {
-  const wrap = document.createElement("div");
-  wrap.className = "shader-ide-tree-row shader-ide-tree-row--folder";
-  wrap.style.setProperty("--ide-tree-depth", String(depth));
-  const twisty = document.createElement("span");
-  twisty.className = "shader-ide-tree-twisty";
-  twisty.setAttribute("aria-hidden", "true");
-  twisty.appendChild(createTreeTwistyGlyph(isOpen ? "down" : "right"));
-  // The arrow sits outside the folder button, so it needs its own click.
-  twisty.addEventListener("click", () => toggleFolder(folder.path));
-  wrap.appendChild(twisty);
+function folderLabel(folder: PathTreeFolder<ViewerFileEntry>, depth: number): string {
+  if (depth !== 0) return folder.name;
+  return folder.path.startsWith(WORKSPACE_ID_PREFIX)
+    ? folder.path.slice(WORKSPACE_ID_PREFIX.length)
+    : SCOPE_LABELS[scopeOf(folder.path)] ?? folder.name;
+}
 
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "shader-ide-item shader-ide-tree-item shader-ide-tree-folder";
-  button.dataset.folderPath = folder.path;
-  button.setAttribute("role", "treeitem");
-  button.setAttribute("aria-expanded", isOpen ? "true" : "false");
-  button.title = folder.path;
-  const name = depth !== 0
-    ? folder.name
-    : folder.path.startsWith(WORKSPACE_ID_PREFIX)
-      ? folder.path.slice(WORKSPACE_ID_PREFIX.length)
-      : SCOPE_LABELS[scopeOf(folder.path)] ?? folder.name;
+function folderRow(folder: PathTreeFolder<ViewerFileEntry>, depth: number, isOpen: boolean, options: RenderFilesPanelOptions): HTMLElement {
+  const toggle = () => toggleFolder(folder.path);
+  const { wrap, button } = createTreeRow({ kind: "folder", depth, path: folder.path, open: isOpen, onToggle: toggle });
   // Every folder shows how many files it holds, subfolders included.
-  button.appendChild(buildTreeItemContent(name, depth === 0 ? "folder-root" : isOpen ? "folder-open" : "folder-closed", String(fileCount)));
-  button.addEventListener("click", () => toggleFolder(folder.path));
-  wrap.appendChild(button);
+  button.appendChild(buildTreeItemContent(folderLabel(folder, depth), folderGlyphKind(depth === 0, isOpen), String(folder.fileCount)));
+  button.addEventListener("click", toggle);
+  if (options.onFolderContextMenu) {
+    button.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      options.onFolderContextMenu?.(folder.path, { x: event.clientX, y: event.clientY });
+    });
+  }
   return wrap;
 }
 
@@ -198,19 +166,23 @@ function toggleFolder(path: string, open?: boolean): void {
   rerender();
 }
 
-const countFiles = (folder: Folder): number =>
-  folder.files.length + [...folder.folders.values()].reduce((n, f) => n + countFiles(f), 0);
+/** Closes every folder of the package tree ("Collapse All"). */
+export function collapseAllFilesFolders(): void {
+  expanded.clear();
+  writeSession(EXPANDED_KEY, []);
+  rerender();
+}
 
-function appendFolder(target: HTMLElement, folder: Folder, depth: number, options: RenderFilesPanelOptions): void {
-  const isOpen = expanded.has(folder.path);
-  target.appendChild(folderRow(folder, depth, isOpen, countFiles(folder)));
-  if (!isOpen) return;
-  for (const child of [...folder.folders.values()].sort((a, b) => collator.compare(a.name, b.name))) {
-    appendFolder(target, child, depth + 1, options);
+/** Opens a folder and every folder below it ("Expand All" on a folder). */
+export function expandFilesFolder(folderPath: string): void {
+  if (!lastOptions) return;
+  const roots = buildTree(lastOptions.files.filter((file) => passesFilters(file.fileId)));
+  for (const folder of listPathTreeFolders(roots)) {
+    if (folder.path === folderPath || folder.path.startsWith(`${folderPath}/`)) expanded.add(folder.path);
   }
-  for (const file of [...folder.files].sort((a, b) => collator.compare(baseName(a.fileId), baseName(b.fileId)))) {
-    target.appendChild(fileRow(file, depth + 1, options, "", false));
-  }
+  for (let path = parentOf(folderPath); path; path = parentOf(path)) expanded.add(path);
+  writeSession(EXPANDED_KEY, [...expanded]);
+  rerender();
 }
 
 const rerender = () => {
@@ -297,7 +269,7 @@ function renderFilters(options: RenderFilesPanelOptions): void {
 
 export function renderFilesPanel(options: RenderFilesPanelOptions): void {
   lastOptions = options;
-  bindKeyboard(options.listEl);
+  bindTreeKeyboard(options.listEl, { setOpen: (path, open) => toggleFolder(path, open), copyPath: options.onCopyPath });
   renderFilters(options);
   const query = options.query.trim().toLowerCase();
   const files = options.files.filter((file) => passesFilters(file.fileId));
@@ -338,7 +310,12 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
     options.listEl.appendChild(count);
     for (const { file } of ranked) options.listEl.appendChild(fileRow(file, 0, options, query, true));
   } else {
-    for (const root of buildTree(files)) appendFolder(options.listEl, root, 0, options);
+    const rows = flattenPathTree(buildTree(files), { pathOf: fileIdOf, isOpen: (folder) => expanded.has(folder.path) });
+    for (const row of rows) {
+      options.listEl.appendChild(row.kind === "folder"
+        ? folderRow(row.folder, row.depth, row.isOpen, options)
+        : fileRow(row.file, row.depth, options, "", false));
+    }
   }
   options.emptyEl.hidden = shown > 0;
 
@@ -348,36 +325,7 @@ export function renderFilesPanel(options: RenderFilesPanelOptions): void {
   }
 }
 
-// ↑↓ move between rows, ← closes a folder (or goes to its parent), → opens it,
-// Enter/Space activate (native button). "/" anywhere outside a text field
-// focuses the search box.
-function bindKeyboard(listEl: HTMLElement): void {
-  if (listEl.dataset.ideKeysBound) return;
-  listEl.dataset.ideKeysBound = "1";
-  listEl.addEventListener("keydown", (event) => {
-    if (!lastOptions || lastOptions.listEl !== listEl) return;
-    const rows = [...listEl.querySelectorAll<HTMLButtonElement>("button.shader-ide-tree-item")];
-    const current = document.activeElement instanceof HTMLButtonElement ? rows.indexOf(document.activeElement) : -1;
-    if (current < 0) return;
-    const row = rows[current];
-    const folder = row.dataset.folderPath;
-    const focus = (i: number) => rows[Math.max(0, Math.min(rows.length - 1, i))]?.focus();
-    const focusFolder = (path: string) =>
-      listEl.querySelector<HTMLButtonElement>(`button[data-folder-path="${CSS.escape(path)}"]`)?.focus();
-    if (event.key === "ArrowDown") focus(current + 1);
-    else if (event.key === "ArrowUp") focus(current - 1);
-    else if (event.key === "ArrowRight" && folder && !expanded.has(folder)) {
-      toggleFolder(folder, true); // redraws: focus the same folder again
-      focusFolder(folder);
-    } else if (event.key === "ArrowLeft" && folder && expanded.has(folder)) {
-      toggleFolder(folder, false);
-      focusFolder(folder);
-    } else if (event.key === "ArrowLeft") focusFolder(parentOf(folder ?? row.dataset.fileId ?? ""));
-    else return;
-    event.preventDefault();
-  });
-}
-
+// "/" anywhere outside a text field focuses the search box.
 export function bindFilesSearchShortcut(resolveInput: () => HTMLInputElement): void {
   document.addEventListener("keydown", (event) => {
     const searchInput = resolveInput();

@@ -61,7 +61,7 @@ export type WorkspaceRuntimeSelectionContextController = {
   resolvePrimaryWorkspaceSelectionTarget: () => Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }> | null;
   resolveWorkspaceSelectionTargets: () => Exclude<VirtualWorkspaceContextTarget, { kind: "empty" }>[];
   renderWorkspaceFilesPanel: (activeFileId: string | null) => void;
-  showViewerFileContextMenu: (fileId: string, point: { x: number; y: number }) => void;
+  showViewerFileContextMenu: (fileId: string, point: { x: number; y: number }, options: { canOpen: boolean }) => void;
 };
 
 export function createWorkspaceRuntimeSelectionContextController(
@@ -156,7 +156,7 @@ export function createWorkspaceRuntimeSelectionContextController(
     });
   }
 
-  function showViewerFileContextMenu(fileId: string, point: { x: number; y: number }): void {
+  function showViewerFileContextMenu(fileId: string, point: { x: number; y: number }, options: { canOpen: boolean }): void {
     traceRuntime("workspace", "show-viewer-file-context-menu", {
       fileId,
       x: point.x,
@@ -167,7 +167,7 @@ export function createWorkspaceRuntimeSelectionContextController(
     const canLocalize = !isVirtualFileId(fileId);
     showContextMenu<ViewerContextActionId>({
       menuEl: state.layout.workspaceContextMenuEl,
-      actions: getViewerContextActions(state.locale, canLocalize),
+      actions: getViewerContextActions(state.locale, canLocalize, { canOpen: options.canOpen }),
       point,
       onAction: (actionId) => {
         void deps.onRunViewerContextAction(actionId, fileId);

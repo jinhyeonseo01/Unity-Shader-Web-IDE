@@ -3,12 +3,12 @@ title: Encontrar arquivos
 summary: Pesquisa e filtros do painel Arquivos, a aba Arquivos e uma página para cada arquivo
 section: reading
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## Painel Arquivos
 
-O painel Arquivos à esquerda é uma árvore por pacote: **URP**, **URP Config**, **Core** e **Built-in** (os `.cginc` legados), nessa ordem. O número ao lado de uma pasta é quantos arquivos ela contém. Clique em um arquivo para abri-lo em uma aba do editor.
+O painel Arquivos à esquerda é uma árvore por pacote: **URP**, **URP Config**, **Core** e **Built-in** (os `.cginc` legados), nessa ordem. O número ao lado de uma pasta é quantos arquivos ela contém. Clique em um arquivo para abri-lo em uma aba do editor. Pelo teclado, `↑`/`↓` mudam de linha, `→` abre uma pasta, `←` a fecha ou vai para a pasta acima, e `Ctrl(Cmd)+Shift+C` copia o caminho relativo.
 
 ## Pesquisa e filtros
 
@@ -22,11 +22,13 @@ O painel Arquivos à esquerda é uma árvore por pacote: **URP**, **URP Config**
 
 - Arraste as abas para reordená-las. `Ctrl(Cmd)+W` fecha a aba atual.
 - Clique com o botão direito em uma aba ou em um arquivo da lista para:
+  - **Abrir**: abre o arquivo em uma aba do editor (na lista de arquivos).
   - **Ver no grafo**: abre a página Graph com este arquivo como raiz.
   - **Copiar caminho relativo**: copia o rótulo do arquivo, como `<URP>/ShaderLibrary/Lighting.hlsl`.
   - **Exportar arquivo**: baixa o arquivo.
   - **Copiar para o espaço de trabalho**: copia um arquivo de pacote somente leitura para os espaços de trabalho, para que você possa alterá-lo. Veja [Espaços de trabalho](?doc=workspaces).
   - **Fechar a aba atual**, **Fechar todas as abas**.
+- Clicar com o botão direito em uma pasta oferece **Copiar caminho relativo**, **Recolher tudo** e **Expandir tudo** (tudo abaixo dessa pasta).
 
 ## Aba Arquivos
 

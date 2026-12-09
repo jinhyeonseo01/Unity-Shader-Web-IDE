@@ -3,7 +3,7 @@ title: 工作区
 summary: 在浏览器中的虚拟 Assets 文件夹里编写和修改着色器
 section: workspace
 order: 10
-updated: 2026-12-08
+updated: 2026-12-09
 aliases: [workspace-files]
 ---
 
@@ -51,11 +51,12 @@ aliases: [workspace-files]
 
 焦点在文件面板时：
 
+- `↑`/`↓` 在行间移动，`→` 展开文件夹，`←` 折叠或回到上级文件夹（与 Shaders 文件面板相同的键）
 - `F2` 就地重命名（选中扩展名之前的部分）
 - `Delete` / `Backspace` 删除所选项。只有一项时立即删除，工具栏会显示几秒 **撤销**；多项时先确认。
 - `Ctrl(Cmd)+Z` 撤销文件树中最后一次移动、重命名或删除（编辑器有自己的撤销）。
 - `Ctrl(Cmd)+C` / `X` / `V` 复制、剪切、粘贴，`Ctrl(Cmd)+D` 创建副本
-- `Ctrl(Cmd)+Shift+C` 复制相对路径（`Assets/...`）
+- `Ctrl(Cmd)+Shift+C` 复制相对路径（相对于 `Assets`，例如 `Shaders/Toon.hlsl`）
 - 用 `Ctrl(Cmd)` 和 `Shift` 可以多选。删除和拖动作用于全部所选项，其他命令作用于最后选中的一项。
 - 右键菜单：打开、在 Graph 中查看（以此文件为根的 Graph）、新建文件、从模板新建、新建文件夹、剪切、复制、粘贴、创建副本、复制相对路径、重命名、删除、全部折叠/展开
 

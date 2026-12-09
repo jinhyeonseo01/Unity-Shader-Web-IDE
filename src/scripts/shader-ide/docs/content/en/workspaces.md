@@ -3,7 +3,7 @@ title: Workspaces
 summary: Write and change shaders in a virtual Assets folder inside the browser
 section: workspace
 order: 10
-updated: 2026-12-08
+updated: 2026-12-09
 aliases: [workspace-files]
 ---
 
@@ -51,11 +51,12 @@ You can save `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.compute` an
 
 With focus in the Files panel:
 
+- `↑`/`↓` move between rows, `→` opens a folder, `←` closes it or goes to its parent (the same keys as the Shaders Files panel).
 - `F2` renames in place (the name without its extension is selected).
 - `Delete` or `Backspace` deletes the selection. A single entry goes at once, and **Undo** shows in the toolbar for a few seconds; several entries ask first.
 - `Ctrl(Cmd)+Z` undoes the tree's last move, rename or delete (the editor keeps its own undo).
 - `Ctrl(Cmd)+C` / `X` / `V` copy, cut and paste; `Ctrl(Cmd)+D` duplicates.
-- `Ctrl(Cmd)+Shift+C` copies the relative path (`Assets/...`).
+- `Ctrl(Cmd)+Shift+C` copies the relative path (relative to `Assets`, e.g. `Shaders/Toon.hlsl`).
 - `Ctrl(Cmd)` and `Shift` select several entries. Delete and dragging take them all; the other commands apply to the last one you selected.
 - The context menu has Open, Show in Graph (the Graph page with this file as its root), New File, New from Template, New Folder, Cut, Copy, Paste, Duplicate, Copy Relative Path, Rename, Delete, Collapse All and Expand All.
 

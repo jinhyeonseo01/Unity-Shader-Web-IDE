@@ -10,7 +10,7 @@
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, LocateFixed, Maximize, Minus, Plus } from "lucide";
 import { showContextMenu } from "../shared/ui/context-menu";
 import { createLucideIcon, type IconNode } from "../shared/ui/lucide-icon";
-import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/virtual-workspace-panel";
+import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/tree/tree-item";
 import { detectLocaleFromPathname, withLocalePrefixByCode } from "../../lib/locale-routing";
 import {
   SHADER_REFGRAPH_SET_ROOT_EVENT,

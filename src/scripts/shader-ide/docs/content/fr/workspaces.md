@@ -3,7 +3,7 @@ title: Espaces de travail
 summary: Écrivez et modifiez des shaders dans un dossier Assets virtuel, dans le navigateur
 section: workspace
 order: 10
-updated: 2026-12-08
+updated: 2026-12-09
 aliases: [workspace-files]
 ---
 
@@ -51,11 +51,12 @@ Vous pouvez enregistrer des fichiers `.shader`, `.urtshader`, `.hlsl`, `.hlsli`,
 
 Quand le panneau Fichiers a le focus :
 
+- `↑`/`↓` changent de ligne, `→` ouvre un dossier, `←` le referme ou remonte au dossier parent (les mêmes touches que le panneau Fichiers de Shaders).
 - `F2` renomme sur place (le nom sans son extension est sélectionné).
 - `Suppr` ou `Retour arrière` supprime la sélection. Un seul élément part tout de suite, et **Annuler** s'affiche quelques secondes dans la barre d'outils ; plusieurs éléments demandent d'abord.
 - `Ctrl(Cmd)+Z` annule le dernier déplacement, renommage ou suppression dans l'arborescence (l'éditeur garde sa propre annulation).
 - `Ctrl(Cmd)+C` / `X` / `V` copient, coupent et collent ; `Ctrl(Cmd)+D` duplique.
-- `Ctrl(Cmd)+Maj+C` copie le chemin relatif (`Assets/...`).
+- `Ctrl(Cmd)+Maj+C` copie le chemin relatif (relatif à `Assets`, par ex. `Shaders/Toon.hlsl`).
 - `Ctrl(Cmd)` et `Maj` sélectionnent plusieurs éléments. Supprimer et glisser les prennent tous ; les autres commandes s'appliquent au dernier sélectionné.
 - Le menu contextuel propose Ouvrir, Afficher dans le graphe (la page Graph avec ce fichier comme racine), Nouveau fichier, Nouveau depuis un modèle, Nouveau dossier, Couper, Copier, Coller, Dupliquer, Copier le chemin relatif, Renommer, Supprimer, Tout réduire et Tout développer.
 
