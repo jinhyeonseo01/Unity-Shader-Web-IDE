@@ -8,7 +8,8 @@ import type { StrictNavigationController } from "./strict-navigation-controller"
 import { traceRuntime } from "../runtime-trace";
 import { getViewerText } from "../i18n";
 import { inactiveSpanAt, SEMANTIC_LEGEND, type InactiveSpan } from "../../../analysis-core/services/file-view";
-import { hoverAt, outlineOf, workspaceCompletions, workspaceSignatureHelp } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { hoverAt, outlineOf, workspaceCompletions, workspaceSignatureHelp, type CoreHover } from "./index-v5-bridge"; // definition/references: strict-navigation-controller
+import { HOVER_CODE_LANGUAGE, setHoverCodeTypes } from "../language/monaco-languages";
 
 // A source comment shown as markdown: its punctuation literal, its line breaks kept.
 function commentMarkdown(text: string): string {
@@ -109,13 +110,16 @@ export function createMonacoProviderRegistry(
             const defined = indexedHover.location ? `${indexedHover.location.fileId}:${indexedHover.location.line}` : "";
             const overloads = indexedHover.overloads ?? [];
             const many = overloads.length > 1;
+            // The title and the overloads in the hover code language, which colors the analyzer's type spans as types.
+            setHoverCodeTypes([indexedHover, ...overloads].map((l) => ({ text: l.title, types: l.titleTypes })));
+            const code = (lines: Array<Pick<CoreHover, "title">>) => ({ value: `\`\`\`${HOVER_CODE_LANGUAGE}\n${lines.map((l) => l.title).join("\n")}\n\`\`\`` });
             const hover: languages.Hover = {
               contents: [
-                { value: `\`\`\`hlsl\n${indexedHover.title}\n\`\`\`` },
+                code([indexedHover]),
                 ...(indexedHover.doc ? [{ value: commentMarkdown(indexedHover.doc) }] : []),
                 { value: `${indexedHover.kind} · \`${defined}\`` },
                 ...(many ? [{ value: `*${getViewerText(state.locale, "hover.overloads", { count: String(overloads.length) })}*` }] : []),
-                ...(many && level > 0 ? [{ value: `\`\`\`hlsl\n${overloads.join("\n")}\n\`\`\`` }] : []),
+                ...(many && level > 0 ? [code(overloads)] : []),
                 ...(indexedHover.off ? [{ value: `*${getViewerText(state.locale, "hover.macroOff")}*` }] : []),
                 ...(indexedHover.unexpanded ? [{ value: `*${getViewerText(state.locale, "hover.unexpandedBody")}*` }] : []),
                 ...droppedNote,

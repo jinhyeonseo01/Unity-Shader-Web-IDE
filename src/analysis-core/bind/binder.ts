@@ -31,8 +31,9 @@ export type BoundSymbol = {
   typeName: string | null;
   type: Type; // value type; for functions the return type
   // Functions only. `labels`: each parameter as written for display, e.g.
-  // "inout float3 normalWS" or "float scale = 1.0" (signature help, hover).
-  params?: { types: Type[]; required: number; labels: string[] };
+  // "inout float3 normalWS" or "float scale = 1.0" (signature help, hover);
+  // `labelTypes`: where the type is in each label, [start, length].
+  params?: { types: Type[]; required: number; labels: string[]; labelTypes: Array<[number, number]> };
 };
 
 export type OccurrenceRole = "decl" | "read" | "write" | "call" | "type";
@@ -63,7 +64,7 @@ function spell(tokens: PPToken[], first: number, last: number): string {
   return out;
 }
 
-function paramLabel(p: Param, type: Type, tokens: PPToken[]): string {
+function paramLabel(p: Param, type: Type, tokens: PPToken[]): { label: string; type: [number, number] } {
   const modifiers = p.modifiers.filter((m) => SHOWN_PARAM_MODIFIERS.has(m));
   // An array parameter reads as written: `float weights[4]`, not `float[4] weights`.
   let declarator = p.name ?? "";
@@ -72,8 +73,10 @@ function paramLabel(p: Param, type: Type, tokens: PPToken[]): string {
     declarator += `[${shownType.size ?? ""}]`;
     shownType = shownType.elem;
   }
-  const label = [...modifiers, typeToString(shownType), declarator].filter(Boolean).join(" ");
-  return p.init ? `${label} = ${spell(tokens, p.init.first, p.init.last)}` : label;
+  const typeText = typeToString(shownType);
+  const label = [...modifiers, typeText, declarator].filter(Boolean).join(" ");
+  const typeStart = modifiers.length > 0 ? modifiers.join(" ").length + 1 : 0;
+  return { label: p.init ? `${label} = ${spell(tokens, p.init.first, p.init.last)}` : label, type: [typeStart, typeText.length] };
 }
 
 const COMPARISON = new Set(["==", "!=", "<", ">", "<=", ">="]);
@@ -400,7 +403,8 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
     while (required > 0 && fn.params[required - 1].init) required -= 1;
     const signature = `(${paramTypes.map((t) => t.key).join(",")})`;
     const symbol = declare("function", fn.name, fn.nameToken, container, fn.returnType.name, returnType, signature);
-    symbol.params = { types: paramTypes, required, labels: fn.params.map((p, i) => paramLabel(p, paramTypes[i], tokens)) };
+    const labels = fn.params.map((p, i) => paramLabel(p, paramTypes[i], tokens));
+    symbol.params = { types: paramTypes, required, labels: labels.map((l) => l.label), labelTypes: labels.map((l) => l.type) };
     if (container) {
       const list = structMethods.get(container) ?? [];
       list.push(symbol);

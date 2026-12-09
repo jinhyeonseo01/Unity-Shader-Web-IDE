@@ -8,13 +8,15 @@ import { declaringFileOf, rowInProfile, unitKey, xrefChunkOf, xrefChunkPath } fr
 import type { KeywordCatalogRow } from "../profile/keyword-selection";
 import { symbolKindFromId } from "../services/semantic-tokens";
 import { ROLE_CODE, type IndexUnitRows, type InactiveSpanRow } from "../services/file-view";
-import { symbolTitle } from "../services/symbol-title";
+import { symbolTitle, type TitleParam, type TitleSpan } from "../services/symbol-title";
 
 export type Position1 = { line: number; col: number }; // 1-based
 export type IndexLocation = { fileId: string; line: number; col: number; length: number };
 
-// Rows found in only some profiles end with a mask (`encodeProfileMask`).
-type SymbolRow = [string, string, string, number, number, number, string | null, string | null, string | null, string?];
+// [id, kind, name, line, col, length, type, parameters (a function's, or
+// `(...)` for a function-like macro), container]. Rows found in only some
+// profiles end with a mask (`encodeProfileMask`).
+type SymbolRow = [string, string, string, number, number, number, string | null, TitleParam[] | "(...)" | null, string | null, string?];
 type OccurrenceRow = [number, number, number, number, number, string?];
 type XrefEntry = [number, number, number, number, string?];
 type UnitFile = IndexUnitRows & {
@@ -177,7 +179,7 @@ export class IndexClient {
   }
 
   /** `off`: a macro name the profile does not define (role `off`). `unexpanded`: a name in a macro body the unit never expands (role `unexpanded`). */
-  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; kind: string; location: IndexLocation; off?: boolean; unexpanded?: boolean } | null> {
+  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; titleTypes: TitleSpan[]; kind: string; location: IndexLocation; off?: boolean; unexpanded?: boolean } | null> {
     const hit = await this.occurrenceAt(fileId, pos, selection);
     if (!hit) return null;
     const s = await this.symbol(hit.id, selection);
@@ -187,7 +189,7 @@ export class IndexClient {
     const title = symbolTitle(kind, name, type, sig);
     if (kind === "keyword") kind = "macro"; // a shader keyword is a macro when enabled
     return {
-      title, kind, location: { fileId: s.fileId, line, col, length },
+      title: title.text, titleTypes: title.types, kind, location: { fileId: s.fileId, line, col, length },
       ...(hit.role === ROLE_CODE.off ? { off: true } : {}),
       ...(hit.role === ROLE_CODE.unexpanded ? { unexpanded: true } : {}),
     };

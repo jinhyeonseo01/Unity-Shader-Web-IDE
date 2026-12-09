@@ -76,6 +76,8 @@ test("hover and semantic tokens from the index", async () => {
   const h = await client.hover(lighting, pos(lighting, 336, "GetMainLight"));
   // The same title as hover from a unit: parameters with their names.
   assert.equal(h?.title, "Light GetMainLight(InputData inputData, half4 shadowMask, AmbientOcclusionFactor aoFactor)");
+  // The same types marked as hover from a unit marks them.
+  assert.deepEqual(h?.titleTypes.map(([start, length]) => h.title.slice(start, start + length)), ["Light", "InputData", "half4", "AmbientOcclusionFactor"]);
   const unit = await client.unit("<URP>/Shaders/LitInput.hlsl");
   assert.ok(unit && fileViewFromIndexUnit("<URP>/Shaders/LitInput.hlsl", unit).tokens.length > 20);
 });

@@ -67,6 +67,18 @@ test("workspace edits re-analyze from the live text", async () => {
   assert.equal(a!.services.hover("<WS>/Helper.hlsl", "half Twice(half x) { return x; }\nhalf y = ".length + 1)?.title, "half Twice(half x)");
 });
 
+test("hover title: the types of a function's parameters, past modifiers and without array sizes", async () => {
+  const analyzer = new WorkspaceAnalyzer({ fetchSource });
+  const text = "struct Surface { float3 albedo; };\nfloat Blend(inout Surface s, const float weights[4], float scale = 1.0) { return scale; }\n";
+  analyzer.setDocument("<WS>/Blend.hlsl", text);
+  const a = await analyzer.analyze("<WS>/Blend.hlsl");
+  const h = a!.services.hover("<WS>/Blend.hlsl", text.indexOf("Blend(") + 1);
+  assert.equal(h?.title, "float Blend(inout Surface s, const float weights[4], float scale = 1.0)");
+  assert.deepEqual(h?.titleTypes.map(([start, length]) => h.title.slice(start, start + length)), ["float", "Surface", "float", "float"]);
+  const struct = a!.services.hover("<WS>/Blend.hlsl", text.indexOf("Surface s") + 1);
+  assert.deepEqual([struct?.title, struct?.titleTypes], ["struct Surface", [[7, 7]]]);
+});
+
 test("workspace includes: workspace file, then package/built-in roots when an existence check is given", async () => {
   const workspace = new Map([
     ["virtual:Assets/MyLib.hlsl", "half4 MyTint(half4 c) { return c; }\n"],

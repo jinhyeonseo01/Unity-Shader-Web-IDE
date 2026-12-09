@@ -55,7 +55,12 @@ test("services: hover shows the resolved overload signature and value types", ()
   assert.equal(main?.title, "Light GetMainLight(InputData inputData, half4 shadowMask, AmbientOcclusionFactor aoFactor)");
   // Every overload in the unit, the hovered one marked.
   assert.equal(main?.overloads?.length, 4);
-  assert.equal(main?.overloads?.[main.overloadIndex!], main?.title);
+  assert.equal(main?.overloads?.[main.overloadIndex!]?.title, main?.title);
+  // The types in the title, struct names included, which hover colors as types.
+  const typesOf = (h: { title: string; titleTypes: Array<[number, number]> } | null | undefined) => h?.titleTypes.map(([start, length]) => h.title.slice(start, start + length));
+  assert.deepEqual(typesOf(main), ["Light", "InputData", "half4", "AmbientOcclusionFactor"]);
+  assert.deepEqual(typesOf(main?.overloads?.[main.overloadIndex!]), typesOf(main));
+  assert.deepEqual(typesOf(services.hover(lighting, at(lighting, 336, "mainLight"))), ["Light"]);
   // A banner comment set off by a blank line is not the declaration's doc.
   assert.equal(main?.doc, undefined);
   assert.equal(services.hover(lighting, at(lighting, 336, "mainLight"))?.title, "Light mainLight");

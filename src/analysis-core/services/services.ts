@@ -3,7 +3,7 @@
 // Positions are (fileId, offset) in original source text.
 
 import type { Location, PreprocessResult } from "../preprocess/preprocessor";
-import { symbolTitle } from "./symbol-title";
+import { symbolTitle, type SymbolTitle, type TitleParam, type TitleSpan } from "./symbol-title";
 import type { TranslationUnitAst } from "../hlsl/ast";
 import type { SourceFile } from "../text/source-file";
 import { bindBodyNames, bindMacros, bindUnit, type BindResult, type BodyNameOccurrence, type BoundSymbol, type MacroSymbol } from "../bind/binder";
@@ -23,24 +23,31 @@ export type AnalyzedUnit = {
 // `bodySymbolId`: a name in a body the unit never expands (bindBodyNames).
 type Entry = { start: number; end: number; token?: number; macroSymbolId?: string | null; off?: boolean; bodySymbolId?: string };
 
-/** `doc`: the comment above the declaration. `overloads`: every overload's
- *  label when a function has more than one, `overloadIndex` the hovered one.
+/** `titleTypes`: where the types are in `title`. `doc`: the comment above the
+ *  declaration. `overloads`: every overload's title when a function has more
+ *  than one, `overloadIndex` the hovered one.
  *  `unexpanded`: a name in a macro body the unit never expands, linked by name. */
 export type HoverInfo = {
   title: string;
+  titleTypes: TitleSpan[];
   kind: string;
   type: string | null;
   location: Location | null;
   doc?: string;
-  overloads?: string[];
+  overloads?: Array<{ title: string; titleTypes: TitleSpan[] }>;
   overloadIndex?: number;
   off?: boolean;
   unexpanded?: boolean;
 };
 
-/** A function as signature help and hover show it: `half3 MixFog(half3 fragColor, half fogFactor)`. */
-export function functionLabel(s: BoundSymbol): string {
-  return symbolTitle("function", s.name, typeToString(s.type), `(${s.params?.labels.join(", ") ?? ""})`);
+/** A function's parameters as its title shows them (labels and where their types are). */
+export function titleParams(s: BoundSymbol): TitleParam[] {
+  return (s.params?.labels ?? []).map((label, i) => [label, ...s.params!.labelTypes[i]]);
+}
+
+/** A function as hover shows it: `half3 MixFog(half3 fragColor, half fogFactor)`. */
+function functionTitle(s: BoundSymbol): SymbolTitle {
+  return symbolTitle("function", s.name, typeToString(s.type), titleParams(s));
 }
 
 export class UnitServices {
@@ -181,24 +188,24 @@ export class UnitServices {
         ? `#pragma ${m.directive} ${m.name}`
         : file ? file.lineText(file.lineOf(m.location.start)).trim() : `#define ${m.name}${m.functionLike ? "(...)" : ""}`;
       const doc = m.predefined ? null : this.docAt(m.location);
-      return { title, kind: "macro", type: null, location: m.predefined ? null : m.location, ...(doc ? { doc } : {}), ...(hit.off ? { off: true } : {}) };
+      return { title, titleTypes: [], kind: "macro", type: null, location: m.predefined ? null : m.location, ...(doc ? { doc } : {}), ...(hit.off ? { off: true } : {}) };
     }
     const type = hit.token !== undefined ? this.unit.bound.tokenTypes.get(hit.token) : undefined;
     const s = hit.symbol;
-    if (!s) return type ? { title: typeToString(type), kind: "expression", type: typeToString(type), location: null } : null;
+    if (!s) return type ? { title: typeToString(type), titleTypes: [[0, typeToString(type).length]], kind: "expression", type: typeToString(type), location: null } : null;
     const doc = this.docAt(s.location);
     const extras = { ...(doc ? { doc } : {}), ...(hit.unexpanded ? { unexpanded: true } : {}) };
     if (s.kind === "function") {
-      const title = functionLabel(s);
+      const title = functionTitle(s);
       // Every overload of the name in the unit, this one marked (hover lists them on request).
-      const overloads = this.overloadsOf(s.name);
+      const overloads = this.overloadsOf(s.name).map((o) => ({ title: o.text, titleTypes: o.types }));
       return {
-        title, kind: "function", type: typeToString(s.type), location: s.location, ...extras,
-        ...(overloads.length > 1 ? { overloads, overloadIndex: Math.max(0, overloads.indexOf(title)) } : {}),
+        title: title.text, titleTypes: title.types, kind: "function", type: typeToString(s.type), location: s.location, ...extras,
+        ...(overloads.length > 1 ? { overloads, overloadIndex: Math.max(0, overloads.findIndex((o) => o.title === title.text)) } : {}),
       };
     }
-    if (s.kind === "struct") return { title: symbolTitle("struct", s.name, null, null), kind: "struct", type: null, location: s.location, ...extras };
-    return { title: symbolTitle(s.kind, s.name, typeToString(s.type), null), kind: s.kind, type: typeToString(s.type), location: s.location, ...extras };
+    const title = symbolTitle(s.kind, s.name, s.kind === "struct" ? null : typeToString(s.type), null);
+    return { title: title.text, titleTypes: title.types, kind: s.kind, type: s.kind === "struct" ? null : typeToString(s.type), location: s.location, ...extras };
   }
 
   /** The comment above a declaration in one of the unit's files (doc-comment.ts). */
@@ -207,18 +214,19 @@ export class UnitServices {
     return file ? docCommentAbove(file.text, file.lineOf(location.start)) : null;
   }
 
-  /** Labels of the functions named `name`, one per parameter list (a prototype and its definition are one). */
-  overloadsOf(name: string): string[] {
-    const labels = new Set<string>();
+  /** Titles of the functions named `name`, one per parameter list (a prototype and its definition are one). */
+  overloadsOf(name: string): SymbolTitle[] {
+    const titles = new Map<string, SymbolTitle>();
     const seen = new Set<string>();
     for (const s of this.unit.bound.symbols.values()) {
       if (s.kind !== "function" || s.name !== name || !s.params) continue;
       const key = s.params.types.map((t) => t.key).join(",");
       if (seen.has(key)) continue;
       seen.add(key);
-      labels.add(functionLabel(s));
+      const title = functionTitle(s);
+      if (!titles.has(title.text)) titles.set(title.text, title);
     }
-    return [...labels];
+    return [...titles.values()];
   }
 
   // For a line inside an inactive branch: the controlling directive text,

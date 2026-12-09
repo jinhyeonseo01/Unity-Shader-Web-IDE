@@ -52,7 +52,7 @@ const { shaderStructureOutline } = await core("shaderlab/shaderlab-outline.ts");
 const { preprocessUnityPass, standaloneSegments, standaloneDefines } = await core("unit/unity-pass-unit.ts");
 const { defaultHost } = await core("unit/host-bridge.ts");
 const { ANALYSIS_HOST_FILE_IDS } = await core("unit/builtin-hosts.ts");
-const { UnitServices } = await core("services/services.ts");
+const { UnitServices, titleParams } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
 const { symbolTitle } = await core("services/symbol-title.ts");
 const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await core("index-client/chunk.ts");
@@ -113,8 +113,8 @@ function extractFile(fileId, services, isDefault) {
   for (const s of bound.symbols.values()) {
     if (s.location.fileId !== fileId) continue;
     const p = file.positionOf(s.location.start);
-    // Parameters with their names, as hover from a unit shows them.
-    const sig = s.params ? `(${s.params.labels.join(", ")})` : null;
+    // Parameters with their names and where their types are, as hover from a unit shows them.
+    const sig = s.params ? titleParams(s) : null;
     symbols.push([`${s.id}|${s.location.start}`, s.id, [s.id, s.kind, s.name, p.line, p.col, s.location.end - s.location.start, typeToString(s.type), sig, s.container]]);
   }
   const occurrences = [];
@@ -382,7 +382,7 @@ const sortedSpans = (spans) => [...new Map(spans.map((r) => [r.slice(0, 4).join(
 const sortedRanges = (ranges) => [...new Map(ranges.map((r) => [`${r[0]}:${r[1]}`, r])).values()].sort((x, y) => x[0] - y[0] || x[1] - y[1]);
 const xref = new Map(); // symbolId -> entries
 const searchRows = []; // [name, kind, fileIndex (manifest order), line, col, detail]
-const searchDetail = ([, kind, name, , , , type, sig]) => symbolTitle(kind, name, type, sig);
+const searchDetail = ([, kind, name, , , , type, sig]) => symbolTitle(kind, name, type, sig).text;
 const manifestFiles = [];
 // Static include graph: every #include / #include_with_pragmas line of a file
 // (active or not in the default profile), resolved with the same rules as the
