@@ -18,11 +18,11 @@ Issues and pull requests can be written in English or Korean (한국어도 괜�
 
 | Branch | What it is |
 |---|---|
-| `main` | The published site. A push to `main` deploys https://uslearn.clerindev.com. Only the maintainer updates it. |
-| `preview` | The integration branch. It always builds. **Branch from `preview` and open your pull request against `preview`.** |
+| `main` | The integration branch and the default. It always builds. **Branch from `main` and open your pull request against `main`.** |
+| `production` | The published site. A push to `production` deploys https://uslearn.clerindev.com. Only the maintainer updates it. |
 | `dev` | The maintainer's work in progress. It may hold unfinished work: do not branch from it. |
 
-If you opened a pull request against `main` by mistake, change its base to `preview` (Edit, next to the title).
+A pull request against `production` or `dev` gets its base changed to `main`.
 
 ## 3. Set up
 
@@ -31,7 +31,6 @@ Requirements: Node.js 22.18+ (or 24.12+) and pnpm 11.
 ```bash
 git clone https://github.com/<you>/Unity-Shader-Web-IDE.git
 cd Unity-Shader-Web-IDE
-git checkout preview
 pnpm install
 pnpm dev        # http://localhost:4321/
 ```
@@ -74,7 +73,7 @@ The site has 10 languages. English is the source; the other locales are in `src/
 
 ## 8. Review and merge
 
-The maintainer reviews pull requests against `preview` and squash-merges them. Your change reaches the site with the next deploy of `main`. The maintainer refreshes the released shader index (`release/index-v5/`) at deploy time, so you never need to commit it.
+The maintainer reviews pull requests against `main` and squash-merges them. Your change reaches the site with the next deploy, when `main` is merged into `production`. The maintainer refreshes the released shader index (`release/index-v5/`) at deploy time, so you never need to commit it.
 
 ## License
 

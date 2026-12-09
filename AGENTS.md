@@ -58,4 +58,4 @@ Node.js 22.18+ or 24.12+, pnpm 11. The first `pnpm dev` or `pnpm build` generate
 
 ## Branches
 
-`main` is the published site (a push deploys it). `preview` is the integration branch: **branch from `preview` and open pull requests against `preview`**. `dev` is the maintainer's work in progress; do not branch from it.
+`main` is the integration branch and the default: **branch from `main` and open pull requests against `main`**. `production` is the published site (a push deploys it); only the maintainer updates it. `dev` is the maintainer's work in progress; do not branch from it.

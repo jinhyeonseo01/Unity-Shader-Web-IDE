@@ -122,7 +122,7 @@ Unity Shader Web IDE는 URP·Core·Built-in 셰이더 소스의 모든 심볼을
 버그 신고, 아이디어, 번역, 코드 모두 환영합니다. 영어나 한국어로 쓰면 됩니다.
 
 - **이슈부터 엽니다**: [버그 신고](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=bug_report.yml) 또는 [기능 제안](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=feature_request.yml). 기능은 `accepted` 라벨이 붙은 뒤에 PR을 보내 주세요. 오타와 번역은 바로 PR을 보내도 됩니다.
-- **PR은 `main`이 아니라 `preview`로** 보냅니다(`main`은 배포된 사이트입니다).
+- **PR은 기본 브랜치인 `main`으로** 보냅니다. `production`은 배포된 사이트라 배포할 때만 바뀝니다.
 - **AI 도구를 써도 됩니다**: PR에 사용 여부를 밝히고, 이슈에 필요한 만큼만 작게 고치고, [AGENTS.md](../../AGENTS.md)의 컨벤션을 따라 주세요.
 - 질문과 아이디어는 [Discussions](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/discussions), 보안 문제는 [SECURITY.md](../../SECURITY.md)를 봐 주세요.
 

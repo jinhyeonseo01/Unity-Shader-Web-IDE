@@ -1,6 +1,6 @@
 <!--
 Thanks for the pull request. Before you start:
-- The base branch must be `preview`, not `main` (main is the published site).
+- The base branch is `main`, the default. Never target `production` (the published site) or `dev`.
 - Typos, translations and small doc fixes need no issue; anything else links one.
   Features need the `accepted` label on their issue first.
 See CONTRIBUTING.md and AGENTS.md.
