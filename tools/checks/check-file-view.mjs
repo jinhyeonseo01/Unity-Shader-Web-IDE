@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// File view consistency (plan §3.11.5, D15-D17): for every analyzed package
+// File view consistency: for every analyzed package
 // file, the view built from its Index v5 unit (default profile) equals the
 // view of a runtime analysis of the same units (PackageUnits, as the worker
 // does). Then a file's colors and dimming do not change when the viewer
@@ -10,10 +10,10 @@
 // `--keywords` analyzes the runtime side under those keywords instead of the
 // default profile; a file they affect must then mismatch (shows the check can fail).
 //
-// `--profiles` (plan §3.11.7) also checks every single-keyword profile the
+// `--profiles` also checks every single-keyword profile the
 // index holds: for each keyword a file's units declare, the tokens of the
 // index rows in that profile (its mask bit) equal the tokens of a runtime
-// analysis under that keyword. Inactive-region tokens (§3.11.5) and package
+// analysis under that keyword. Inactive-region tokens and package
 // references read these rows, so they are exact only if this holds. (The
 // index stores inactive ranges and spans of the default profile only.)
 // It includes the default-profile check, so run either this or the plain one.

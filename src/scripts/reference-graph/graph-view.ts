@@ -1,4 +1,4 @@
-// The Graph page (plan §4): a toolbar, the graph of the focus file, and a status line.
+// The Graph page: a toolbar, the graph of the focus file, and a status line.
 // Two views: the neighbourhood (columns around the focus, `neighbor-layout.ts`) and the whole
 // structure on one side (dagre layers, `structure-layout.ts`, loaded on first use). Rows look
 // like the IDE's file tree, curves are includes.
@@ -10,7 +10,7 @@
 import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, LocateFixed, Maximize, Minus, Plus } from "lucide";
 import { showContextMenu } from "../shared/ui/context-menu";
 import { createLucideIcon, type IconNode } from "../shared/ui/lucide-icon";
-import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/virtual-workspace-panel";
+import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/tree/tree-item";
 import { detectLocaleFromPathname, withLocalePrefixByCode } from "../../lib/locale-routing";
 import {
   SHADER_REFGRAPH_SET_ROOT_EVENT,
@@ -18,7 +18,6 @@ import {
   type ShaderRefGraphSetRootDetail,
 } from "../shader-ide/graph/events";
 import {
-  DEFAULT_NEIGHBOR_DEPTH,
   FOLDER_GROUP_LIMIT,
   MAX_NEIGHBOR_DEPTH,
   includersOf,
@@ -297,8 +296,8 @@ export function mountGraphView(
       else url.searchParams.set(name, String(value));
     };
     setParam("view", settings.view, defaults.view);
-    setParam("down", settings.down, DEFAULT_NEIGHBOR_DEPTH);
-    setParam("up", settings.up, DEFAULT_NEIGHBOR_DEPTH);
+    setParam("down", settings.down, defaults.down);
+    setParam("up", settings.up, defaults.up);
     setParam("side", settings.structureSide, defaults.structureSide);
     setParam("dir", settings.direction, defaults.direction);
     // While the Pass list loads, `?pass=` stays as it came.
@@ -398,7 +397,7 @@ export function mountGraphView(
         side: settings.structureSide,
         direction: settings.direction,
         showImplied: settings.structureImplied,
-        groupFolders: settings.groupFolders,
+        groupFolders: settings.structureGroupFolders,
         focusLines: settings.structureSide === "down" ? focusLines() : undefined,
         openFolders: new Set([...openGroups].filter((key) => key.startsWith("s|")).map((key) => key.slice(2))),
       }).then((result) => {
@@ -514,7 +513,7 @@ export function mountGraphView(
       el.classList.toggle("is-workspace", file.workspace);
       el.classList.toggle("is-in-group", row.inGroup);
       el.title = file.displayPath;
-      el.append(buildTreeItemContent(file.name, fileGlyphKind(file.name), row.line ? `:${row.line}` : "", "count"));
+      el.append(buildTreeItemContent(file.name, fileGlyphKind(file.name), row.line ? `:${row.line}` : ""));
       if (settings.view !== "neighbors") return;
       const opened = row.column > 0 && expandedDown.has(row.fileId);
       const openedUp = row.column < 0 && expandedUp.has(row.fileId);
@@ -530,7 +529,7 @@ export function mountGraphView(
       el.classList.add("is-folder");
       el.classList.toggle("is-open", row.open);
       el.title = t("folder.aria", { folder: row.folder, count: row.fileIds.length });
-      el.append(buildTreeItemContent(row.folder, row.open ? "folder-open" : "folder-closed", String(row.fileIds.length), "count"));
+      el.append(buildTreeItemContent(row.folder, row.open ? "folder-open" : "folder-closed", String(row.fileIds.length)));
       return;
     }
     el.classList.add("is-more");
@@ -682,7 +681,7 @@ ${t("crumbs.find")}`;
     // A Pass narrows the includes side only.
     passSelect.disabled = structure && settings.structureSide === "up";
     impliedToggle.setAttribute("aria-pressed", String(structure ? settings.structureImplied : settings.showImplied));
-    groupsToggle.setAttribute("aria-pressed", String(settings.groupFolders));
+    groupsToggle.setAttribute("aria-pressed", String(structure ? settings.structureGroupFolders : settings.groupFolders));
     canvas.dataset.view = settings.view;
     canvas.setAttribute("aria-label", t("canvas.aria", { file: file.name }));
   }
@@ -918,7 +917,9 @@ ${t("crumbs.find")}`;
   impliedToggle.addEventListener("click", () => changeSettings(settings.view === "structure"
     ? { structureImplied: !settings.structureImplied }
     : { showImplied: !settings.showImplied }));
-  groupsToggle.addEventListener("click", () => changeSettings({ groupFolders: !settings.groupFolders }));
+  groupsToggle.addEventListener("click", () => changeSettings(settings.view === "structure"
+    ? { structureGroupFolders: !settings.structureGroupFolders }
+    : { groupFolders: !settings.groupFolders }));
   passSelect.addEventListener("change", () => {
     passIndex = Number(passSelect.value);
     render(settings.view === "structure" ? "auto" : "keep");

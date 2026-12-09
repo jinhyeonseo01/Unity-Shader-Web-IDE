@@ -13,7 +13,7 @@ Abra com o botão **Configurações de exibição** (controles deslizantes) na b
 
 ## Esmaecer código inativo
 
-Ativado por padrão. Esmaece os blocos `#if` que as palavras-chave atuais não compilam e deixa em cinza os símbolos dentro deles. Desative para ver todos os blocos nas mesmas cores. Quais blocos compilam depende das configurações em [Analisador e palavras-chave](?doc=analyzer-keywords).
+Ativado por padrão. Esmaece os blocos `#if` que as palavras-chave atuais não compilam e deixa em cinza os símbolos dentro deles. Desative para ver todos os blocos nas mesmas cores. Quais blocos compilam depende das configurações em [Analisador e palavras-chave](?doc=analyzer-keywords). O mesmo botão fica no topo do painel Analisador.
 
 ## Histórico recente
 

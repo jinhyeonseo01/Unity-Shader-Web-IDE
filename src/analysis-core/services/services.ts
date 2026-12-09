@@ -153,7 +153,7 @@ export class UnitServices {
   /**
    * `off`: a macro name in a conditional directive that has no definition in
    * this profile (a keyword or macro that is off); the title is then its
-   * declaration (plan §3.12.3).
+   * declaration.
    */
   hover(fileId: string, offset: number): HoverInfo | null {
     const hit = this.symbolAt(fileId, offset);

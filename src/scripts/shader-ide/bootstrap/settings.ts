@@ -11,9 +11,7 @@ import {
   persistAnalysisBridgeSettings,
   readStoredAnalysisBridgeSettings,
 } from "./settings-analysis-bridge";
-import {
-  resolveRuntimeTraceEnabled,
-} from "./settings-debug";
+import { isRuntimeTraceEnabled } from "../runtime-trace";
 import {
   persistInactiveBranchRangeDimmingEnabled,
   persistInactiveSemanticDimmingEnabled,
@@ -44,15 +42,14 @@ export {
   readStoredHighlightMacroSettings,
   resolveInactiveBranchRangeDimmingEnabled,
   resolveInactiveSemanticDimmingEnabled,
-  resolveRuntimeTraceEnabled,
   storeEditorZoomPercent,
 };
 
 export function resolveBootstrapSettings(root: HTMLElement): BootstrapSettings {
   const versionDir = String(root.dataset.ideVersionDir || "").trim();
   return {
-    runtimeTraceEnabled: resolveRuntimeTraceEnabled(),
-      inactiveSemanticDimmingEnabled: resolveInactiveSemanticDimmingEnabled(root),
+    runtimeTraceEnabled: isRuntimeTraceEnabled(),
+    inactiveSemanticDimmingEnabled: resolveInactiveSemanticDimmingEnabled(root),
     inactiveBranchRangeDimmingEnabled: resolveInactiveBranchRangeDimmingEnabled(root),
     storedHighlightMacroSettings: readStoredHighlightMacroSettings(),
     storedAnalysisBridgeSettings: readStoredAnalysisBridgeSettings(versionDir),

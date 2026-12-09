@@ -7,7 +7,7 @@ export function normalizeAnalysisBridgeSettings(
   return {
     hostShaderFileId: String(settings?.hostShaderFileId || "").trim() || null,
     hostProgramBlockId: String(settings?.hostProgramBlockId || "").trim() || null,
-    includeAllHostPrograms: false, // option removed (plan §9 R5); old stored values read as auto
+    includeAllHostPrograms: false, // option removed; old stored values read as auto
     // Old stored `manualExtraFileIds` lists (removed in R6) are dropped here.
   };
 }

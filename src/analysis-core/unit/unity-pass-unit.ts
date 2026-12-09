@@ -13,7 +13,7 @@
 //   - a keyword group none of whose keywords is requested gets its first
 //     option, as Unity picks a variant (`multi_compile A B` -> A,
 //     `multi_compile A` -> A, `shader_feature A` = `_ A` -> off): the default
-//     variant is one Unity builds (plan §8 5)
+//     variant is one Unity builds
 //   - every pragma-declared keyword (including dynamic_branch) gets
 //     <KEYWORD>_KEYWORD_DECLARED; `use_dxc`, `enable_cbuffer`, `require` and
 //     `instancing_options` add the defines Unity adds for them
@@ -40,7 +40,7 @@ import { preprocess, type PreprocessResult, type Segment } from "../preprocess/p
 import { scanShaderStructure, type ShaderStructure } from "../shaderlab/shaderlab-structure";
 
 // Defines Unity injects, from tools/oracle (DefineProbe.cs, DefineProbeExtra.cs
-// -> summarize-define-probe.mjs, plan §9 R11 step 0). Nothing below is
+// -> summarize-define-probe.mjs). Nothing below is
 // hand-written per platform: change the probe or the summarizer and regenerate.
 // A platform's `source` says how its defines were obtained:
 //   preprocess  Unity's preprocessor output (PreprocessVariant)

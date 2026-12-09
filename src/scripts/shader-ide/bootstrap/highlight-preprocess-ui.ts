@@ -68,7 +68,7 @@ export function createHighlightPreprocessUi(
   syncUi: () => void;
   registerUiBindings: () => void;
 } {
-  // Tool views (plan §9 R6; on the left rail since 2026-12-01). Each tool is
+  // Tool views (on the left rail since 2026-12-01). Each tool is
   // one part of the settings dialog and registers as a side view after the
   // panels (ui/side-views.ts). The part moves into the shared tool host while
   // its view shows and back into the dialog while the dialog shows that tab
@@ -105,21 +105,24 @@ export function createHighlightPreprocessUi(
     const storedRangeDimEnabled = state.inactiveBranchRangeDimmingEnabled;
     const effectiveDimEnabled = isEffectiveInactiveSemanticDimmingEnabled(state);
     const effectiveRangeDimEnabled = isEffectiveInactiveBranchRangeDimmingEnabled(state);
-    const rangeToggle = state.layout.highlightSettingsRangeToggleEl;
-    const rangeToggleState = state.layout.highlightSettingsRangeToggleStateEl;
     const clearRecentHistoryButton = state.layout.highlightSettingsClearRecentHistoryEl;
     const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
     const runtimeTraceToggle = state.layout.highlightSettingsRuntimeTraceToggleEl;
     const runtimeTraceToggleState = state.layout.highlightSettingsRuntimeTraceToggleStateEl;
     const macroSearchInput = state.layout.highlightSettingsMacroSearchInputEl;
 
-    rangeToggle.setAttribute("aria-pressed", storedRangeDimEnabled ? "true" : "false");
-    rangeToggle.classList.toggle("is-enabled", storedRangeDimEnabled);
-    rangeToggle.disabled = state.highlightAnalysisBusy;
-    rangeToggleState.textContent = text(
-      state,
-      storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
-    );
+    for (const rangeToggle of state.layout.inactiveRangeToggleEls) {
+      rangeToggle.setAttribute("aria-pressed", storedRangeDimEnabled ? "true" : "false");
+      rangeToggle.classList.toggle("is-enabled", storedRangeDimEnabled);
+      rangeToggle.disabled = state.highlightAnalysisBusy;
+      const label = rangeToggle.querySelector<HTMLElement>("[data-ide-inactive-range-toggle-state]");
+      if (label) {
+        label.textContent = text(
+          state,
+          storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
+        );
+      }
+    }
     clearRecentHistoryButton.disabled = state.highlightAnalysisBusy;
     for (const button of state.layout.highlightSettingsResetButtonEls) button.disabled = state.highlightAnalysisBusy;
     resetWorkspaceButton.disabled = state.highlightAnalysisBusy;
@@ -213,10 +216,12 @@ export function createHighlightPreprocessUi(
       syncUi();
     });
 
-    state.layout.highlightSettingsRangeToggleEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onToggleInactiveBranchRangeDimming();
-    });
+    for (const rangeToggle of state.layout.inactiveRangeToggleEls) {
+      rangeToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        void callbacks.onToggleInactiveBranchRangeDimming();
+      });
+    }
 
     state.layout.highlightSettingsRuntimeTraceToggleEl.addEventListener("click", (event) => {
       event.stopPropagation();

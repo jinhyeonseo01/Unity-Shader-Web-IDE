@@ -785,6 +785,15 @@
     padding: 0.2rem 0;
   }
 
+  /* A title and its switch on one line (the Analyzer panel's "Dim inactive code"). */
+  .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact {
+    padding: 0;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact .shader-ide-highlight-settings-row-title {
+    margin: 0;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-group {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1778,7 +1787,7 @@
   .shader-code-viewer-root--ide .shader-ide-files > [data-ide-files-list] { grid-row: 4; }
   .shader-code-viewer-root--ide .shader-ide-files > [data-ide-files-empty] { grid-row: 5; }
 
-  /* Package file panel (plan §9 R4): filter chips and search results. */
+  /* Package file panel: filter chips and search results. */
   .shader-code-viewer-root--ide .shader-ide-files-search .shader-ide-search-input {
     padding-right: 2rem;
   }
@@ -1949,7 +1958,7 @@
     border-radius: 2px;
   }
 
-  /* Index results (plan §9 R7 step 1): compact rows. */
+  /* Index results: compact rows. */
   .shader-code-viewer-root--ide .shader-ide-index-list.shader-ide-index-rows {
     display: block;
     gap: 0;
@@ -2453,17 +2462,6 @@
   .shader-code-viewer-root--ide .shader-ide-tree-input-message.is-error {
     border-color: #be1100;
     background: #5a1d1d;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-tree-meta {
-    color: #7f8791;
-    font-size: 0.52rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 0.04rem 0.2rem;
-    border: 1px solid #41464f;
-    border-radius: 999px;
-    background: #2a2e35;
   }
 
   /* Folder file counts: a plain muted number like the outline's line numbers. */
@@ -3018,7 +3016,7 @@
     height: 100%;
   }
 
-  /* Activity (plan §9 R2): label + action in the toolbar, a thin indeterminate
+  /* Activity: label + action in the toolbar, a thin indeterminate
      bar along the toolbar's bottom edge. */
   .shader-code-viewer-root--ide .shader-ide-activity {
     display: inline-flex;
@@ -4151,6 +4149,31 @@
     min-height: 1.7rem;
   }
 
+  /* Copyright of the site and of the Unity sources it shows, at the left of
+     the footer; zoom stays at the right. */
+  .shader-code-viewer-root--ide .shader-ide-footer-notice {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding-left: 0.3rem;
+    overflow: hidden;
+    color: #5c5c61;
+    font-size: 0.62rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-footer-notice a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-footer-notice a:hover,
+  .shader-code-viewer-root--ide .shader-ide-footer-notice a:focus-visible {
+    color: #a4a4a9;
+  }
+
   /* Zoom: minus, percent (resets), plus, as one segmented control. */
   .shader-code-viewer-root--ide .shader-ide-zoom {
     display: inline-flex;
@@ -4756,6 +4779,10 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
     .shader-code-viewer-root--ide .shader-ide-switch {
       justify-content: space-between;
     }
@@ -4940,6 +4967,10 @@
       grid-template-rows: auto auto minmax(0, 1fr);
     }
 
+    .shader-code-viewer-root--ide .shader-ide-footer-notice {
+      display: none;
+    }
+
     /* Zoom floats over the editor as a pill with finger-sized buttons. */
     .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="code"] .shader-ide-footer {
       position: absolute;
@@ -5020,7 +5051,7 @@
     }
   }
 
-  /* Mobile top bar and tabs (plan §9 R4, 2026-12-01). Wide screens keep the
+  /* Mobile top bar and tabs. Wide screens keep the
      page links in a row (the list is `display: contents`); phones show one
      button with the current page that opens the links as a list. The tab strip
      keeps scrolling sideways, and on narrow screens a button pinned at its end

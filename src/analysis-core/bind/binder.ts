@@ -493,7 +493,7 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
 // Macro names are consumed by the preprocessor, so their occurrences are kept
 // as source locations rather than output-token indices.
 //
-// Shader keywords (plan §3.12.3): every keyword of the unit's honored
+// Shader keywords: every keyword of the unit's honored
 // `#pragma multi_compile*/shader_feature*/dynamic_branch*` lines is a symbol
 // (`fileId#keyword:NAME@line`) declared at its word on the pragma line. A use
 // of an enabled keyword (a predefined macro) resolves to it. A directive use

@@ -1,4 +1,4 @@
-// The include graph as the Graph page reads it (docs/plans/GRAPH_REDESIGN_PLAN.md §4):
+// The include graph as the Graph page reads it:
 // files and `#include` links from the viewer manifest, which links other includes already
 // bring in (transitive reduction), the neighbourhood of a focus file in columns, folder
 // groups, a `.shader`'s passes, the preprocessing-order tree and the paths between two files.
@@ -7,8 +7,9 @@
 import { comparePackageOrder } from "../../lib/package-order.mjs";
 import type { ReferenceGraphManifest } from "./types";
 
-/** Columns the neighbourhood opens on each side at first (plan §6 decision 1). */
-export const DEFAULT_NEIGHBOR_DEPTH = 2;
+/** Columns the neighbourhood opens at first: three on the includes side, two on the includers side. */
+export const DEFAULT_INCLUDES_DEPTH = 3;
+export const DEFAULT_INCLUDERS_DEPTH = 2;
 export const MAX_NEIGHBOR_DEPTH = 6;
 /** A column with more files than this shows them as folder groups. */
 export const FOLDER_GROUP_LIMIT = 20;

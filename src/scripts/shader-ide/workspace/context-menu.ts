@@ -2,21 +2,17 @@ import { getVirtualFileParentPath } from "../state/virtual-workspace-state";
 import type { VirtualWorkspaceContextTarget } from "../ui/virtual-workspace-panel";
 import { getViewerText, type ViewerLocale } from "../i18n";
 import {
-  ChevronsDownUp,
-  ChevronsUpDown,
   ClipboardPaste,
   Copy,
   CopyPlus,
   FileBox,
-  FileCode,
   FilePlus,
   FolderPlus,
-  Link,
   PencilLine,
   Scissors,
   Trash2,
-  Waypoints,
 } from "lucide";
+import { formatShortcut, treeAction, type TreeActionId } from "../ui/tree/tree-actions";
 import type { ContextMenuAction } from "../../shared/ui/context-menu";
 import type { IconNode } from "../../shared/ui/lucide-icon";
 import { listWorkspaceFileTemplates, type WorkspaceFileTemplateId } from "./file-templates";
@@ -31,8 +27,7 @@ export type WorkspaceClipboard = {
 export type WorkspaceNewFromTemplateActionId = `new-from-template:${WorkspaceFileTemplateId}`;
 
 export type WorkspaceContextActionId =
-  | "open-file"
-  | "show-in-graph"
+  | TreeActionId
   | "new-file"
   | "new-from-template"
   | WorkspaceNewFromTemplateActionId
@@ -43,8 +38,6 @@ export type WorkspaceContextActionId =
   | "delete"
   | "copy"
   | "cut"
-  | "collapse-all"
-  | "expand-all"
   | "paste";
 
 export type WorkspaceContextAction = ContextMenuAction<WorkspaceContextActionId>;
@@ -71,38 +64,29 @@ export function getWorkspaceContextTargetFolderPath(
   return getVirtualFileParentPath(target.filePath);
 }
 
+type WorkspaceOwnActionId = Exclude<WorkspaceContextActionId, TreeActionId | WorkspaceNewFromTemplateActionId>;
+
 // The explorer keydown handler in workspace-runtime-controller binds these same keys.
-const WORKSPACE_ACTION_SHORTCUTS: Partial<Record<WorkspaceContextActionId, string>> = {
+const WORKSPACE_ACTION_SHORTCUTS: Partial<Record<WorkspaceOwnActionId, string>> = {
   cut: "Mod+X",
   copy: "Mod+C",
   paste: "Mod+V",
   duplicate: "Mod+D",
-  "copy-relative-path": "Mod+Shift+C",
   rename: "F2",
   delete: "Delete",
 };
 
-const WORKSPACE_ACTION_ICONS: Record<Exclude<WorkspaceContextActionId, WorkspaceNewFromTemplateActionId>, IconNode> = {
-  "open-file": FileCode as IconNode,
-  "show-in-graph": Waypoints as IconNode,
+const WORKSPACE_ACTION_ICONS: Record<WorkspaceOwnActionId, IconNode> = {
   "new-file": FilePlus as IconNode,
   "new-from-template": FileBox as IconNode,
   "new-folder": FolderPlus as IconNode,
   duplicate: CopyPlus as IconNode,
-  "copy-relative-path": Link as IconNode,
   rename: PencilLine as IconNode,
   delete: Trash2 as IconNode,
   copy: Copy as IconNode,
   cut: Scissors as IconNode,
-  "collapse-all": ChevronsDownUp as IconNode,
-  "expand-all": ChevronsUpDown as IconNode,
   paste: ClipboardPaste as IconNode,
 };
-
-function formatShortcut(shortcut: string): string {
-  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
-  return shortcut.replace("Mod", isMac ? "⌘" : "Ctrl");
-}
 
 export function getWorkspaceContextActions(
   rootPath: string,
@@ -117,8 +101,11 @@ export function getWorkspaceContextActions(
   const canDelete = target.kind !== "empty" && !isRootFolder;
   const canCopyCut = target.kind !== "empty" && !isRootFolder;
   const actions: WorkspaceContextAction[] = [];
+  const addTree = (id: TreeActionId, group: string) => {
+    actions.push(treeAction<WorkspaceContextActionId>(id, locale, group));
+  };
   const add = (
-    id: Exclude<WorkspaceContextActionId, WorkspaceNewFromTemplateActionId>,
+    id: WorkspaceOwnActionId,
     group: string,
     enabled = true,
     danger = false,
@@ -144,8 +131,8 @@ export function getWorkspaceContextActions(
     add("new-folder", "create");
   }
   if (target.kind === "file") {
-    add("open-file", "open");
-    add("show-in-graph", "open");
+    addTree("open-file", "open");
+    addTree("show-in-graph", "open");
   }
   if (canCopyCut) {
     add("cut", "clipboard");
@@ -156,7 +143,7 @@ export function getWorkspaceContextActions(
     add("duplicate", "clipboard");
   }
   if (target.kind !== "empty") {
-    add("copy-relative-path", "path");
+    addTree("copy-relative-path", "path");
   }
   if (canRename) {
     add("rename", "modify");
@@ -165,8 +152,8 @@ export function getWorkspaceContextActions(
     add("delete", "modify", true, true);
   }
   if (target.kind !== "file") {
-    add("collapse-all", "tree");
-    add("expand-all", "tree");
+    addTree("collapse-all", "tree");
+    addTree("expand-all", "tree");
   }
   return actions;
 }

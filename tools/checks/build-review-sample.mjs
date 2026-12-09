@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Builds a manual-review sheet (plan §2.3.3): N identifier uses sampled with a
+// Builds a manual-review sheet: N identifier uses sampled with a
 // fixed seed from the reference shaders' pass units, each with its
 // go-to-definition result and hover type. A reviewer fills the verdict column
-// (정확 / 오답 / 모호 / 미해석) and the plan records the tally.
+// (정확 / 오답 / 모호 / 미해석) and the tally goes into the sheet (docs/reviews/definition-sample-*.md).
 //
 //   node --import ./tools/_lib/ts-register.mjs tools/checks/build-review-sample.mjs [--count 200] [--seed 1] [--out <path>]
 
@@ -89,7 +89,7 @@ const body = `# 정의 이동 표본 검토 (${date})
 
 - 범위: ${SHADERS.join(", ")}의 첫 Pass(ForwardLit 계열), d3d, fragment, 기본 프로파일
 - 표본: 식별자 사용 위치 ${picked.length}개 (전체 후보 ${pool.length}개, seed ${args.seed})
-- 판정: 마지막 열에 **정확 / 오답 / 모호 / 미해석** 중 하나를 적는다. 목표(§2.3.3): 정확 ≥ 95%, 오답 ≤ 1%, 모호 ≤ 2%, hover 타입 ≥ 90%
+- 판정: 마지막 열에 **정확 / 오답 / 모호 / 미해석** 중 하나를 적는다. 목표: 정확 ≥ 95%, 오답 ≤ 1%, 모호 ≤ 2%, hover 타입 ≥ 90%
 - 재생성: \`pnpm review:sample\`
 
 | # | 사용 위치 | 식별자 | 정의 이동 결과 | hover 타입 | 판정 |

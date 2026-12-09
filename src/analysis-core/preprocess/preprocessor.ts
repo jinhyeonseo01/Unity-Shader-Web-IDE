@@ -63,7 +63,7 @@ export type PragmaRecord = { fileId: string; line: number; text: string; honored
 
 // An argument of a function-like macro call written in source that does not
 // reach the output: the macro's body does not use it, or a macro the body
-// calls drops it (plan §3.12.3 N1, §3.12.6 G1). It is not compiled. Offsets
+// calls drops it. It is not compiled. Offsets
 // run from the argument's first token to its last, in one file. `definition`
 // is the definition of the called macro in effect at the call.
 export type DroppedArg = { fileId: string; start: number; end: number; macro: string; definition: MacroDefinition };
@@ -322,7 +322,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     }
   };
 
-  // Dropped arguments (plan §3.12.3 N1, §3.12.6 G1). Every argument of a
+  // Dropped arguments. Every argument of a
   // call written in source is a candidate; after expansion, a candidate none
   // of whose tokens reaches the output (or is stringized, pasted, or names a
   // macro that expands to nothing) was dropped.
@@ -412,7 +412,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     };
     // Operands of `#` and `##` reach the output in another form. FXC (Unity's D3D default) expands
     // them first, unlike standard C and DXC: `SV_Target##idx` with `idx` = `GBUFFER_IDX_AFTER(3)`
-    // pastes the expanded `4` (plan §3.13.4 PA3).
+    // pastes the expanded `4`.
     const operand = (index: number): PPToken[] => {
       for (const t of argFor(index)) markReached(originOf(t));
       return expandedArg(index);
@@ -631,8 +631,8 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         } else if (wasActive && name !== "else") {
           // Right after the taken branch: the condition is not evaluated, but
           // the line is outside the inactive range, so its names are recorded
-          // as written (plan §3.12.6 G2). Later lines of the chain are inside
-          // the range, colored from other profiles (§3.12.3 C1).
+          // as written. Later lines of the chain are inside
+          // the range, colored from other profiles.
           for (const id of args) {
             if (id.kind === "identifier" && id.text !== "defined") recordMacroUse(toPP(id), macros.get(id.text) ?? null, true);
           }

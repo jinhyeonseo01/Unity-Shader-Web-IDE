@@ -3,7 +3,7 @@ title: Espacios de trabajo
 summary: Escribe y modifica shaders en una carpeta Assets virtual dentro del navegador
 section: workspace
 order: 10
-updated: 2026-12-08
+updated: 2026-12-09
 aliases: [workspace-files]
 ---
 
@@ -51,11 +51,12 @@ Puedes guardar archivos `.shader`, `.urtshader`, `.hlsl`, `.hlsli`, `.cginc`, `.
 
 Con el foco en el panel de archivos:
 
+- `↑`/`↓` cambian de fila, `→` abre una carpeta, `←` la cierra o va a la carpeta superior (las mismas teclas que el panel de archivos de Shaders).
 - `F2` renombra en el sitio (queda seleccionado el nombre sin la extensión).
 - `Supr` o `Retroceso` elimina la selección. Un solo elemento se borra al momento y **Deshacer** aparece unos segundos en la barra de herramientas; varios elementos preguntan antes.
 - `Ctrl(Cmd)+Z` deshace el último movimiento, cambio de nombre o borrado del árbol (el editor tiene su propio deshacer).
 - `Ctrl(Cmd)+C` / `X` / `V` copian, cortan y pegan; `Ctrl(Cmd)+D` duplica.
-- `Ctrl(Cmd)+Shift+C` copia la ruta relativa (`Assets/...`).
+- `Ctrl(Cmd)+Shift+C` copia la ruta relativa (relativa a `Assets`, p. ej. `Shaders/Toon.hlsl`).
 - `Ctrl(Cmd)` y `Shift` seleccionan varios elementos. Eliminar y arrastrar los toman todos; los demás comandos se aplican al último seleccionado.
 - El menú contextual tiene Abrir, Ver en el grafo (la página Graph con este archivo como raíz), Nuevo archivo, Nuevo desde plantilla, Nueva carpeta, Cortar, Copiar, Pegar, Duplicar, Copiar ruta relativa, Renombrar, Eliminar, Contraer todo y Expandir todo.
 

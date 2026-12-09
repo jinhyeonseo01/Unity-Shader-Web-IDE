@@ -5,7 +5,7 @@
 //   pnpm shots:help -- --only layout,analyzer --base http://localhost:4323
 //
 // Writes public/images/ide-help/<name>.webp. One English set serves the
-// docs in every language (plan §8 1). Each shot runs in a
+// docs in every language. Each shot runs in a
 // fresh browser context (empty storage), so the IDE starts from defaults.
 import path from "node:path";
 import { fileURLToPath } from "node:url";

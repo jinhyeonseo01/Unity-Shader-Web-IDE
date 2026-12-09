@@ -1,4 +1,4 @@
-// R10 (2026-12-02): Monaco from its ESM build, bundled by Vite and loaded on
+// Monaco from its ESM build, bundled by Vite and loaded on
 // demand. Until 0.52.2 the site loaded the AMD build from jsDelivr; Monaco
 // deprecated that build in 0.53 and its worker entry is gone.
 //

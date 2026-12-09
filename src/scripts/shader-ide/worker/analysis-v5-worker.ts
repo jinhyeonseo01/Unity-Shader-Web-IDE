@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// Phase 5: analysis worker for editable workspace files, running the new
+// Analysis worker for editable workspace files, running the new
 // analysis core (WorkspaceAnalyzer). Package include sources are fetched from
 // the Index v5 `sources/` folder; workspace sources come from the editor.
 //
@@ -7,16 +7,16 @@
 //           Workspace files, at a position: "definition" | "references" | "hover" | "signature" | "completion".
 //           Workspace files, whole file: "outline" (diagnostics come with "fileView").
 //           Any file, whole file: "fileView" (semantic tokens, inactive ranges and spans of
-//           one profile, plan §3.11, §3.12; a .shader merges every pass).
+//           one profile; a .shader merges every pass).
 //           Package files: "packageDefinition" | "packageHover" | "packageReferences" | "packageOutline".
 //           Any file: "keywordContext" (keywords declared by the file's units).
 //           `workspace` is the current [fileId, text] list of all workspace files, so that
 //           includes between workspace files resolve and edits invalidate dependents.
 //           `keywords` is the selected keyword profile (default: none); `host` the host pass a
-//           package header is analyzed in, when it is not the index's own (plan §3.11.3).
+//           package header is analyzed in, when it is not the index's own.
 // Response: { id, ok, result } — positions are 1-based lines/columns.
 // While a request runs: { type: "progress", id, done, total } — package sources
-// loaded for it so far (total null when unknown, plan §9 7k).
+// loaded for it so far (total null when unknown).
 
 import { WorkspaceAnalyzer } from "../../../analysis-core/unit/workspace-analyzer";
 import { unitKey } from "../../../analysis-core/index-client/chunk";
@@ -90,7 +90,7 @@ const loadPackageFiles = () => {
   return packageFilesPromise;
 };
 
-// ---- progress of source loading (plan §9 7k) ----
+// ---- progress of source loading ----
 // A request waits mostly for package sources, fetched one include round after
 // another. Each request in flight counts the sources it still needs; for a
 // package file the total is the static include closure of the file and its
@@ -143,7 +143,7 @@ async function startSourceProgress(req: Request): Promise<void> {
   postProgress(req.id, progress);
 }
 
-// Macro declaration sites of the package sources (plan §3.12.3), the table the
+// Macro declaration sites of the package sources, the table the
 // index was built with; loaded before the first analysis so every analysis
 // resolves names that are off the same way. Also gives the position of a site
 // in a file the unit did not load.
@@ -335,7 +335,7 @@ async function packageUnitsFor(fileId: string, keywords: string[], host: Analysi
   return packageUnits.unitsFor(fileId, context, keywords, line, host);
 }
 
-// File view (plan §3.11): one profile's semantic tokens and inactive ranges,
+// File view: one profile's semantic tokens and inactive ranges,
 // from every unit of the file. Package files: the units of their index
 // context. Workspace files: every pass of a .shader, else the file.
 async function fileView(req: Request, keywords: string[]): Promise<(FileView & { diagnostics?: DiagnosticRow[] }) | null> {
@@ -343,7 +343,7 @@ async function fileView(req: Request, keywords: string[]): Promise<(FileView & {
     const units = await packageUnitsFor(req.fileId, keywords, req.host ?? null);
     return units ? fileViewFromUnits(units, req.fileId) : null;
   }
-  // Workspace files also carry their diagnostics (plan §3.11.6), so markers
+  // Workspace files also carry their diagnostics, so markers
   // come from the same analysis, document version and profile as the tokens.
   const units = await allUnits(req.fileId, req.text, req.line ?? 1, keywords);
   const diagnostics: DiagnosticRow[] = [];

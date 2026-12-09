@@ -3,10 +3,11 @@ import { EN_VIEWER_TEXT as EN_TEXT } from "../../../i18n/ui";
 import type { ViewerTextKey } from "../i18n-types";
 import { getViewerText, getViewerWorkbenchPages, type ViewerLocale } from "../i18n";
 import { renderFeatureNav } from "../ui/feature-nav";
-import { renderFilesPanel } from "../ui/files-panel";
+import { collapseAllFilesFolders, expandFilesFolder, renderFilesPanel } from "../ui/files-panel";
+import { copyTreeRelativePath } from "./tree-copy-path";
 import { renderTopTabs } from "../ui/top-tabs";
 import { renderDocsSitemap } from "../ui/docs-sitemap";
-import { getViewerContextActions, type ViewerContextActionId } from "../viewer/context-menu";
+import { getViewerContextActions, getViewerFolderContextActions, type ViewerContextActionId, type ViewerFolderContextActionId } from "../viewer/context-menu";
 import { showContextMenu } from "../../shared/ui/context-menu";
 import {
   renderSymbolIndexEntries,
@@ -728,7 +729,7 @@ export function createWorkbenchPagesSurfaceController(
     });
   }
 
-  // Package and file type chips (plan §9 R7). Both are multi-select; an empty
+  // Package and file type chips. Both are multi-select; an empty
   // list means no filter. Chips sit under the search box, always visible.
   const INDEX_PACKAGES = ["URP", "URP_CONFIG", "CORE", "BUILTIN"];
   const INDEX_PACKAGE_LABELS: Record<string, string> = { URP: "URP", URP_CONFIG: "URP Config", CORE: "Core", BUILTIN: "Built-in" };
@@ -789,7 +790,7 @@ export function createWorkbenchPagesSurfaceController(
     }
   }
 
-  // Index search state in the address (plan §9 R7): ?q=&kind=&pkg=&type=.
+  // Index search state in the address: ?q=&kind=&pkg=&type=.
   // Read once on the first Index render (overrides the restored session), then
   // kept in sync with replaceState so a search can be shared as a link.
   let indexUrlStateRead = false;
@@ -965,7 +966,23 @@ export function createWorkbenchPagesSurfaceController(
         state.sideViews.closeAfterPickOnNarrow("files");
       },
       onContextMenu: (fileId, point) => {
-        deps.workspace.showViewerFileContextMenu(fileId, point);
+        // On the Graph page a click already picks the file; "Open" belongs to the code view.
+        deps.workspace.showViewerFileContextMenu(fileId, point, { canOpen: !deps.session.isGraphPageActive() });
+      },
+      onCopyPath: (path) => {
+        void copyTreeRelativePath(state, deps, path);
+      },
+      onFolderContextMenu: (folderPath, point) => {
+        showContextMenu<ViewerFolderContextActionId>({
+          menuEl: state.layout.workspaceContextMenuEl,
+          actions: getViewerFolderContextActions(state.locale),
+          point,
+          onAction: (actionId) => {
+            if (actionId === "copy-relative-path") void copyTreeRelativePath(state, deps, folderPath);
+            else if (actionId === "collapse-all") collapseAllFilesFolders();
+            else expandFilesFolder(folderPath);
+          },
+        });
       },
     });
   }
@@ -976,7 +993,7 @@ export function createWorkbenchPagesSurfaceController(
       activePageId: state.workbenchState.activePageId,
       pageRoutes: state.workbenchPageRoutes,
       containerEl: state.layout.featureNavEl,
-      // Files tab: the static list of every source file (plan §9 R7). It is a
+      // Files tab: the static list of every source file. It is a
       // plain link to another page, so it sits last, after the IDE pages.
       extraLinks: [{
         id: "files",

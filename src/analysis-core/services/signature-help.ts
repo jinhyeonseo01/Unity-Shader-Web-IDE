@@ -1,4 +1,4 @@
-// Signature help at a cursor (plan §9 7l): the call the cursor is in, the
+// Signature help at a cursor: the call the cursor is in, the
 // overloads of the called name, the parameter being typed, and the overload
 // that fits the arguments typed so far.
 //

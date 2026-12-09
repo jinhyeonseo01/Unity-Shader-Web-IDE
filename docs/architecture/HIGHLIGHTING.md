@@ -1,0 +1,55 @@
+# 하이라이트
+
+편집기 색은 두 층이다. 열자마자 칠하는 **어휘 층**(Monarch)과, 분석이 끝나면 덮는 **의미 층**(시맨틱 토큰 + 비활성 코드 흐림)이다. 의미 층은 파일마다 한 프로파일의 "파일 뷰" 하나에서 나온다.
+
+## 1. 어휘 층: Monarch
+
+`src/scripts/shader-ide/language/monaco-languages.ts`가 `hlsl`과 `shaderlab` 두 언어를 등록한다.
+
+- 키워드·타입·intrinsic·지시문 목록은 `language/unity-language-catalog.json`(생성: `pnpm gen:unity-language-catalog`, `tools/collect-unity-language-catalog.mjs`)과 `language/catalog.ts`, 빠진 것을 메우는 `language/hlsl-intrinsics.ts`에서 온다. 카탈로그가 모르는 생성 타입은 패턴으로 받는다.
+- ShaderLab 렌더 상태: `Cull`, `ZTest`, `ZWrite`, `Blend`, `ColorMask` 같은 명령 뒤의 값(`ZTest NotEqual`, `Offset -1, -1`, `ZWrite [_ZWrite]`)을 그 줄 끝(또는 `{`, `}`, `Stencil` 앞)까지 값(`constant.render-state`)으로 칠한다. `Stencil { ... }` 블록은 따로 상태가 있고, 그 안의 `Pass`는 SubShader의 Pass 블록이 아니라 스텐실 연산 명령(`Pass Keep`)이다. 구조 분석(`shaderlab-structure.ts`)도 같은 규칙이다.
+- 테마는 VS Code Dark+ 팔레트(`SHADER_IDE_THEME`). 어휘 토큰과 시맨틱 토큰이 같은 색 표를 쓴다.
+
+## 2. 의미 층: 시맨틱 토큰
+
+- 토큰 = **해석 결과를 그대로 투영**한 것이다. 식별자마다 그 이름이 해석된 심볼의 종류를 칠한다. 가중치나 추측은 없다(`analysis-core/services/semantic-tokens.ts` `tokenTypeFor`).
+- 범례는 코어 하나(`services/file-view.ts` `SEMANTIC_LEGEND`)이고 편집기가 그대로 등록한다. 종류: `type`, `struct`, `parameter`, `variable`, `property`, `function`, `method`, `macro`. 수식어: `declaration`, `readonly`, `static`, `defaultLibrary`, `inactive`(지금 프로파일이 컴파일하지 않는 코드), `disabled`(지금 꺼진 매크로 이름).
+- 테마는 `<종류>.inactive`를 회색 계열로, `macro.disabled`를 따로 칠한다. 흐리게 표시를 끄면 이 규칙을 빼고 테마를 다시 등록한다.
+
+## 3. 파일 뷰
+
+파일 뷰 = (파일, 문서 버전, 프로파일)마다 한 번 만드는 파일 전체 결과: 시맨틱 토큰, 비활성 줄 범위, 비활성 글자 범위(버려진 매크로 인자), 워크스페이스 파일의 진단. 만드는 투영은 코어 하나(`services/file-view.ts` `fileViewFromIndexUnit`, `fileViewFromUnits`)라 출처가 달라도 같은 모양이다.
+
+| 출처 | 언제 |
+|---|---|
+| Index v5 unit(`indexFileView`) | 패키지 파일 + 기본 프로파일(키워드 없음, 기본 호스트). 색인이 정확한 경우 |
+| 분석 워커(`workerFileView`, 워커 메서드 `fileView`) | 키워드를 골랐을 때, 호스트·Pass를 바꿨을 때, 워크스페이스 파일 |
+
+흐름(`bootstrap/file-view-controller.ts`):
+
+1. Monaco의 시맨틱 토큰 provider(`monaco-registration-controller.ts`)가 `semanticTokensFor`를 부른다. provider의 출처는 파일 뷰뿐이다.
+2. 컨트롤러는 `resolveProfile()`로 출처와 프로파일 키를 정하고, 같은 (파일, 버전, 프로파일)의 뷰가 있으면 그것을, 진행 중이면 그 약속을, 없으면 새로 요청한다.
+3. 뷰가 오면 **같은 틱에** 흐림 장식을 적용하고 토큰을 Monaco에 넘긴다. 그래서 토큰과 흐림이 두 프로파일을 보일 수 없다. 오는 사이 문서 버전이나 프로파일이 바뀐 뷰는 버린다.
+4. 키워드·호스트를 바꾸면(`preprocess-analysis-controller.ts` `applyAnalysisProfileChange`) 프로파일 키가 바뀌어 같은 길로 다시 만든다.
+
+비활성 구간 안의 이름은 이 프로파일에서 해석되지 않는다. 그 안의 토큰은 다른 프로파일의 색인 행, 다음으로 파일 자신의 해석된 이름, 다음으로 패키지 전역 이름의 종류로 칠하고 `inactive`를 붙인다(`inactiveRegionTokens`).
+
+## 4. 비활성 코드 흐리게 표시
+
+지금 프로파일에서 컴파일되지 않는 코드는 지우지 않고 흐리게 보인다. 세 가지가 한 설정(**비활성 코드 흐리게 표시**, 기본 켬)으로 함께 켜지고 꺼진다.
+
+| 대상 | 단위 | 표시 |
+|---|---|---|
+| 비활성 `#if` 구간 | 줄 | 장식 `inlineClassName: shader-ide-inactive-branch-range`(`className`이 아니다. 브라우저에서 셀 때 주의) + 그 안 토큰의 `inactive` |
+| 버려진 매크로 인자 | 글자 범위 | 같은 장식. 매크로 전개에서 살아남지 않는 인자(예: 비어 있는 본문의 매크로에 넘긴 식). hover가 효과 있는 `#define` 위치를 알려 준다 |
+| 꺼진 매크로 이름 | 토큰 | 조건 지시문 속 지금 정의되지 않은 매크로 이름(역할 `off`) → `macro.disabled`. 정의로 가면 정적 선언 위치(`macro-declarations.json`)로 간다 |
+
+- 설정은 `state.inactiveBranchRangeDimmingEnabled`/`inactiveSemanticDimmingEnabled` 두 값이 늘 같이 움직인다(저장 키 `shader-ide.editor.dimInactive.v1`). 끄면 장식을 지우고 테마에서 `inactive`·`disabled` 규칙을 뺀다. 루트의 `data-inactive-branch-range-dimming`·`data-semantic-inactive-dimming`은 지금 값을 비춘다.
+- 스위치는 두 곳에 있다: 표시 설정 패널과 분석기 패널 맨 위. 둘 다 `data-ide-inactive-range-toggle`이고 `layout.inactiveRangeToggleEls`로 함께 그려지고 같은 콜백(`onToggleInactiveBranchRangeDimming`)을 부른다.
+- 색인에는 기본 프로파일의 `inactive`/`inactiveSpans`만 있다. 다른 프로파일은 워커가 계산한다.
+
+## 5. 검사
+
+- `pnpm check:file-view --profiles`: 색인 뷰와 런타임 뷰의 토큰·비활성 범위가 프로파일마다 같은지.
+- `node tools/checks/check-shaderlab-tokens.mjs`(`check:runtime`에 포함): ShaderLab 렌더 상태·Stencil 토큰.
+- `node tools/checks/check-monaco-features.mjs`(`check:runtime`): 편집기 등록과 provider.

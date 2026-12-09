@@ -1,4 +1,4 @@
-// Include hierarchy of the graph's file in the IDE side panel (plan §4.2 C, decision 3).
+// Include hierarchy of the graph's file in the IDE side panel.
 // "Includes": the files in the order the preprocessor reads them, include guards assumed; a
 // `.shader` with several Passes gets one branch per Pass (each Pass is preprocessed on its
 // own). A file met again is greyed, its tooltip says where it came in first.
@@ -8,7 +8,7 @@
 
 import { ChevronDown, ChevronRight } from "lucide";
 import { createLucideIcon, type IconNode } from "../shared/ui/lucide-icon";
-import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/virtual-workspace-panel";
+import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/tree/tree-item";
 import { compareFiles, includeTree, includersOf, type IncludeGraph, type ShaderPass } from "./include-graph-model";
 
 /** Levels open when a tree is drawn for a new file. */
@@ -140,8 +140,8 @@ export function mountIncludeTreePanel(
       twisty.appendChild(createLucideIcon((expanded ? ChevronDown : ChevronRight) as IconNode, "shader-ide-tree-twisty-icon"));
     }
     const content = row.fileId === null
-      ? buildTreeItemContent(row.label, "folder-open", "", "count")
-      : buildTreeItemContent(row.label, fileGlyphKind(row.label), "", "count");
+      ? buildTreeItemContent(row.label, "folder-open")
+      : buildTreeItemContent(row.label, fileGlyphKind(row.label));
     item.append(twisty, content);
     if (row.line > 0 && row.lineFile) {
       const lineLink = document.createElement("a");

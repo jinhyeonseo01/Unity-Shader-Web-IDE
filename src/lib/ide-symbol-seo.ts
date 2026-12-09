@@ -1,4 +1,4 @@
-// Page model and text for the `/symbol/<name>/` entry pages (plan §3.10).
+// Page model and text for the `/symbol/<name>/` entry pages.
 // Data comes from `buildSymbolPages()` (src/lib/symbol-pages.mjs).
 import { SITE_NAME } from "./site-config";
 import { countOf } from "./source-list-format.mjs";

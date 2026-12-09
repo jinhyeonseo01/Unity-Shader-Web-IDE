@@ -11,13 +11,13 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-// File views (plan §3.11, D15-D16): a file's semantic tokens, inactive ranges
+// File views: a file's semantic tokens, inactive ranges
 // and inactive spans come as one view of one profile and reach the editor together. The
 // semantic tokens provider asks `semanticTokensFor`, which applies the view's
 // dimming in the same tick it hands Monaco the view's tokens, so tokens and
 // dimming never show two different profiles.
 //
-// Source (D16): the Index v5 unit for a package file under the default
+// Source: the Index v5 unit for a package file under the default
 // profile (no keywords), where the index is exact; the worker's analysis for
 // everything else (selected keywords, workspace files).
 export function createFileViewController(state: RuntimeState) {
@@ -35,7 +35,7 @@ export function createFileViewController(state: RuntimeState) {
       : await workerFileView(fileId, isPackageFileId(fileId) ? "" : String(model.getValue?.() ?? ""), profile);
     if (!view) return null;
     const diagnostics = (view as { diagnostics?: ViewerFileViewDiagnostic[] }).diagnostics ?? [];
-    // Inactive-region tokens (plan §3.11.5): other profiles' index rows, then
+    // Inactive-region tokens: other profiles' index rows, then
     // names (the file's own resolved names, then the package's globals).
     const text = String(model.getValue?.() ?? "");
     const [otherProfiles, globals] = await Promise.all([indexRowsOfAllProfiles(fileId), indexGlobalNameKinds()]);
@@ -97,8 +97,8 @@ export function createFileViewController(state: RuntimeState) {
     for (const fileId of fileIds) clearDecorationsForFile(fileId);
   }
 
-  // Dimming of a view's inactive ranges and spans (dropped macro arguments,
-  // plan §3.12.3); none when dimming is off.
+  // Dimming of a view's inactive ranges and spans (dropped macro
+  // arguments); none when dimming is off.
   function applyDecorations(fileId: string, applied: ViewerAppliedFileView | null): void {
     const model = getLiveModelForFile(state, fileId);
     if (!model || typeof model.deltaDecorations !== "function") {
@@ -154,7 +154,7 @@ export function createFileViewController(state: RuntimeState) {
       inactiveLines: applied.view.inactive.reduce((n, r) => n + r.endLine - r.startLine + 1, 0),
     });
     // Inactive-region tokens carry the `inactive` modifier; the theme grays them
-    // when "dim inactive preprocessor code" is on (plan §3.11.5).
+    // when "dim inactive preprocessor code" is on.
     const tokens = [...applied.view.tokens, ...applied.inactiveTokens].sort((a, b) => a.line - b.line || a.col - b.col);
     return new Uint32Array(encodeSemanticTokens(tokens));
   }
@@ -194,7 +194,7 @@ function diagnosticsShown(state: RuntimeState): boolean {
 }
 
 /**
- * Markers of a file from its current view (plan §3.11.6): the view's
+ * Markers of a file from its current view: the view's
  * diagnostics, so they match the shown tokens' document version and profile.
  * Without a current view the old markers stay until the provider brings one.
  */

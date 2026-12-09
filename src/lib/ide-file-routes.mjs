@@ -1,4 +1,4 @@
-// Package source pages live at clean paths (plan §3.10 3):
+// Package source pages live at clean paths:
 //   <URP>/ShaderLibrary/Lighting.hlsl -> /urp/ShaderLibrary/Lighting.hlsl/
 //   <URP>/ShaderLibrary              -> /urp/ShaderLibrary/ (folder list)
 // Old /ide/files/<scope>/... pages are dropped (no 301: they were never in search results).
@@ -78,7 +78,7 @@ export function isIdeFolderRoutePath(pathname) {
   return parsePackageRoutePath(pathname)?.isFile === false;
 }
 
-// Symbol entry pages (plan §3.10): one page per symbol name.
+// Symbol entry pages: one page per symbol name.
 export const IDE_SYMBOL_ROUTE_PREFIX = "/symbol/";
 export const IDE_SYMBOL_INDEX_ROUTE_PATH = "/symbols/";
 

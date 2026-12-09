@@ -1,6 +1,6 @@
-// File view (plan §3.11, D15-D17): the whole-file results of one analysis
+// File view: the whole-file results of one analysis
 // profile, built once and applied at once: semantic tokens, inactive ranges
-// (lines) and inactive spans (dropped macro arguments, §3.12). Both sources build it with the same projection, so a file looks
+// (lines) and inactive spans (dropped macro arguments). Both sources build it with the same projection, so a file looks
 // the same whether its view comes from the Index v5 unit (default profile)
 // or from a runtime analysis (any profile, workspace files).
 
@@ -15,7 +15,7 @@ export const SEMANTIC_LEGEND = { tokenTypes: SEMANTIC_TOKEN_TYPES, tokenModifier
 
 /**
  * Occurrence role codes, as stored in Index v5 unit rows. `off`: a macro name
- * in a conditional directive that the profile does not define (§3.12.3).
+ * in a conditional directive that the profile does not define.
  */
 export const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6, off: 7 } as const;
 
@@ -27,8 +27,8 @@ export type InactiveRange = { startLine: number; endLine: number }; // 1-based, 
 
 /**
  * Characters of an active line that are not compiled: an argument that does
- * not survive the expansion of the function-like macro `macro` (plan §3.12.3
- * N1, §3.12.6 G1). 1-based, end exclusive.
+ * not survive the expansion of the function-like macro `macro`. 1-based,
+ * end exclusive.
  *
  * `definition` is the `#define` of `macro` in effect (null when its file is
  * unknown), `emptyBody` whether that body is empty, and `otherLines` the other
@@ -94,7 +94,7 @@ export type FileView = {
 
 const spanKey = (s: InactiveSpan) => `${s.startLine}:${s.startCol}:${s.endLine}:${s.endCol}`;
 
-/** Token of an identifier resolved to `symbolId` (D12); null when its kind is not highlighted. */
+/** Token of an identifier resolved to `symbolId`; null when its kind is not highlighted. */
 export function projectOccurrence(symbolId: string, role: number): Pick<SemanticToken, "type" | "modifiers"> | null {
   const type = tokenTypeFor(symbolId);
   return type ? { type, modifiers: role === ROLE_CODE.decl ? DECLARATION : role === ROLE_CODE.off ? DISABLED : 0 } : null;
@@ -179,7 +179,7 @@ export function inactiveSpanAt(view: Pick<FileView, "inactiveSpans">, line: numb
 }
 
 /**
- * Tokens of a view's inactive ranges and spans (plan §3.11.5, §3.12.3). The
+ * Tokens of a view's inactive ranges and spans. The
  * view's profile does not parse that code, so its identifiers are colored
  * with the `inactive` modifier from, in order: (1) `otherProfiles`, the
  * file's Index v5 rows of every profile (the resolution of a profile where
@@ -188,7 +188,7 @@ export function inactiveSpanAt(view: Pick<FileView, "inactiveSpans">, line: numb
  * ranges and spans, never where the view already has a token. On
  * preprocessor lines only (1)'s macro rows count: a conditional directive
  * nested in an inactive branch shows its macro names as another profile
- * resolves them (plan §3.12.2 C1); the name lookup skips those lines.
+ * resolves them; the name lookup skips those lines.
  */
 export function inactiveRegionTokens(view: FileView, sources: {
   otherProfiles?: IndexUnitRows | null;

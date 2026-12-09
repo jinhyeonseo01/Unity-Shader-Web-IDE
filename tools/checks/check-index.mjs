@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Index v5 checks (plan Phase 4 exit criteria):
+// Index v5 checks:
 //   - determinism: two builds produce byte-identical output. One is the
 //     current index (built first when its stamp does not match the inputs,
 //     tools/_lib/index-build.mjs), the other a new build into a temp dir. So

@@ -18,8 +18,8 @@ updated: 2026-12-09
 
 ## Umgebung
 
-- Jede Spalte ist ein Schritt. Die erste Spalte rechts ist, was der Fokus direkt einbindet (in Zeilenreihenfolge; die Zahl rechts ist die Include-Zeile), die erste links, was ihn direkt einbindet. Zu Beginn sind auf jeder Seite zwei Schritte sichtbar.
-- `← Eingebunden von 2` und `Bindet ein 2 →` in der Werkzeugleiste ändern die Schrittzahl mit `−` `+` (0–6).
+- Jede Spalte ist ein Schritt. Die erste Spalte rechts ist, was der Fokus direkt einbindet (in Zeilenreihenfolge; die Zahl rechts ist die Include-Zeile), die erste links, was ihn direkt einbindet. Zu Beginn sind auf der Include-Seite drei Schritte sichtbar, auf der Seite der Einbindenden zwei.
+- `← Eingebunden von 2` und `Bindet ein 3 →` in der Werkzeugleiste ändern die Schrittzahl mit `−` `+` (0–6).
 - Ein Abzeichen wie `+3` neben einer Datei zählt noch nicht gezeigte Includes. Ein Klick darauf (oder `Space`) öffnet die nächste Spalte dieser Datei; `−` schließt sie wieder.
 - Eine Spalte mit mehr als 20 Dateien wird nach Ordnern gruppiert. Ein Klick auf einen Ordner zeigt 12 Dateien und „N weitere“. **Ordner** in der Werkzeugleiste schaltet die Gruppierung.
 - **Indirekt**: zeichnet auch, gestrichelt, Includes, die ein anderes Include schon mitbringt (nicht direkt nötige Linien). Ausgeschaltet bleiben nur die nötigen Linien.
@@ -29,7 +29,7 @@ updated: 2026-12-09
 
 - **Gesamtstruktur** in der Werkzeugleiste legt alle Dateien, die der Fokus erreicht, in Schichten aus. `Eingebunden von | Bindet ein` wählt die Seite, `→` `↓` von links nach rechts oder von oben nach unten.
 - Indirekte Linien fehlen zu Beginn (nur die nötigen), das hält die Struktur lesbar. **Indirekt** zeichnet sie wieder.
-- Mit **Ordner** stehen die Dateien eines Ordners in einem Kasten. Über 150 Dateien starten die Ordner geschlossen; ein Klick öffnet einen. Der Streifen links an einer Zeile ist ihr Paket (URP, Core, Built-in, Workspace).
+- Die Ordnergruppierung ist zu Beginn aus. Mit **Ordner** stehen die Dateien eines Ordners in einem Kasten. Über 150 Dateien starten die Ordner geschlossen; ein Klick öffnet einen. Der Streifen links an einer Zeile ist ihr Paket (URP, Core, Built-in, Workspace).
 - **Pfade**: Rechtsklick auf eine Datei und **Pfade zu dieser Datei zeigen** lässt nur die Include-Pfade zwischen Fokus und dieser Datei hell – die Antwort auf „warum kommt diese Datei hinein?“. **Pfade löschen** unten oder `Esc` beendet das.
 
 ## Auswahl und Menü

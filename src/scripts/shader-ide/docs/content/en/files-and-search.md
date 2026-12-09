@@ -3,12 +3,12 @@ title: Finding files
 summary: Files panel search and filters, the Files tab, and a page for every file
 section: reading
 order: 10
-updated: 2026-12-01
+updated: 2026-12-09
 ---
 
 ## Files panel
 
-The Files panel on the left is a tree by package: **URP**, **URP Config**, **Core** and **Built-in** (legacy `.cginc`), in that order. The number next to a folder is how many files it holds. Click a file to open it in an editor tab.
+The Files panel on the left is a tree by package: **URP**, **URP Config**, **Core** and **Built-in** (legacy `.cginc`), in that order. The number next to a folder is how many files it holds. Click a file to open it in an editor tab. From the keyboard, `↑`/`↓` move between rows, `→` opens a folder, `←` closes it or goes to its parent, and `Ctrl(Cmd)+Shift+C` copies the relative path.
 
 ## Search and filters
 
@@ -22,11 +22,13 @@ The Files panel on the left is a tree by package: **URP**, **URP Config**, **Cor
 
 - Drag tabs to reorder them. `Ctrl(Cmd)+W` closes the current tab.
 - Right-click a tab or a file in the list for:
+  - **Open**: opens the file in an editor tab (in the file list).
   - **Show in Graph**: opens the Graph page with this file as its root.
   - **Copy Relative Path**: copies the file label, such as `<URP>/ShaderLibrary/Lighting.hlsl`.
   - **Export File**: downloads the file.
   - **Localize To Workspace**: copies a read-only package file into Workspaces so you can change it. See [Workspaces](?doc=workspaces).
   - **Close Current Tab**, **Close All Tabs**.
+- Right-clicking a folder offers **Copy Relative Path**, **Collapse All** and **Expand All** (everything below that folder).
 
 ## Files tab
 

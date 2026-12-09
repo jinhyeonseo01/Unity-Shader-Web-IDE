@@ -1,5 +1,5 @@
 // Named signatures of the HLSL intrinsics and object methods, for signature
-// help (plan §9 7l ④). `builtins.ts` keeps the return-type rules; this is
+// help. `builtins.ts` keeps the return-type rules; this is
 // what the editor shows while the arguments are typed.
 //
 // Facts (names, parameter names, overloads) follow Microsoft's HLSL

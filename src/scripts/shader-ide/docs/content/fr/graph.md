@@ -18,8 +18,8 @@ updated: 2026-12-09
 
 ## Voisinage
 
-- Chaque colonne est une étape. La première colonne à droite contient ce que le focus inclut directement (dans l'ordre des lignes ; le nombre à droite est la ligne de l'include), la première à gauche ce qui l'inclut directement. Au départ, deux étapes de chaque côté.
-- `← Inclus par 2` et `Inclut 2 →` dans la barre d'outils changent le nombre d'étapes avec `−` `+` (0–6).
+- Chaque colonne est une étape. La première colonne à droite contient ce que le focus inclut directement (dans l'ordre des lignes ; le nombre à droite est la ligne de l'include), la première à gauche ce qui l'inclut directement. Au départ, trois étapes du côté des includes et deux du côté de ceux qui l'incluent.
+- `← Inclus par 2` et `Inclut 3 →` dans la barre d'outils changent le nombre d'étapes avec `−` `+` (0–6).
 - Un badge comme `+3` à côté d'un fichier compte les includes pas encore affichés. Cliquez dessus (ou `Espace`) pour ouvrir la colonne suivante de ce fichier ; `−` la referme.
 - Une colonne de plus de 20 fichiers est regroupée par dossier. Cliquez sur un dossier pour afficher 12 fichiers et « N de plus ». **Dossiers** dans la barre d'outils active ou coupe le regroupement.
 - **Indirects** : dessine aussi, en pointillé, les includes qu'un autre include apporte déjà (lignes qui ne sont pas nécessaires directement). Coupé, il ne reste que les lignes nécessaires.
@@ -29,7 +29,7 @@ updated: 2026-12-09
 
 - **Structure entière** dans la barre d'outils dispose en couches tous les fichiers que le focus atteint. `Inclus par | Inclut` choisit le côté, `→` `↓` de gauche à droite ou de haut en bas.
 - Les lignes indirectes sont omises au départ (seulement les nécessaires), ce qui garde la structure lisible. **Indirects** les redessine.
-- Avec **Dossiers**, les fichiers d'un dossier sont dans une boîte. Au-delà de 150 fichiers, les dossiers commencent fermés ; cliquez sur un dossier pour l'ouvrir. La bande à gauche d'une ligne indique son package (URP, Core, Built-in, espace de travail).
+- Le regroupement par dossier est désactivé au départ. Avec **Dossiers**, les fichiers d'un dossier sont dans une boîte. Au-delà de 150 fichiers, les dossiers commencent fermés ; cliquez sur un dossier pour l'ouvrir. La bande à gauche d'une ligne indique son package (URP, Core, Built-in, espace de travail).
 - **Chemins** : clic droit sur un fichier puis **Afficher les chemins vers ce fichier** ne laisse éclairés que les chemins d'include entre le focus et ce fichier — la réponse à « pourquoi ce fichier entre-t-il ? ». **Effacer les chemins** en bas ou `Échap` y met fin.
 
 ## Sélection et menu

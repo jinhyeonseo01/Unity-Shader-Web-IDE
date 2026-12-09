@@ -1,4 +1,4 @@
-// Golden cases for go-to-definition / hover / variant behaviour (plan §6.1).
+// Golden cases for go-to-definition / hover / variant behaviour.
 // All cases are real assertions now; the "other variant" notice is covered
 // in services.test.ts. Line numbers refer to Unity 6000.6.11f1 / URP·Core 17.6.0.
 

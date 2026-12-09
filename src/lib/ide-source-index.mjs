@@ -67,7 +67,7 @@ export function getShaderFileEntries() {
 
 let packageFoldersCache = null;
 
-// Folder list pages (plan §3.10 3): every package root and folder that holds
+// Folder list pages: every package root and folder that holds
 // source files, with its direct subfolders and files, sorted by name.
 export function getPackageFolders() {
   if (packageFoldersCache) return packageFoldersCache;

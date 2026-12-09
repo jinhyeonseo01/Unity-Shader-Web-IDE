@@ -1,14 +1,4 @@
-import {
-  ChevronDown,
-  ChevronRight,
-  FileBox,
-  FileCode,
-  FileCog,
-  FileText,
-  FolderClosed,
-  FolderOpen,
-  Upload,
-} from "lucide";
+import { ChevronDown, FileCode, Upload } from "lucide";
 import {
   captureDroppedItems,
   isExternalFileDrag,
@@ -29,6 +19,9 @@ import {
 } from "../state/workspace-selection-state";
 import { createLucideIcon, type IconNode } from "../../shared/ui/lucide-icon";
 import type { WorkspaceFileTemplateId } from "../workspace/file-templates";
+import { buildTreeItemContent, createTreeGlyph, createTreeRow, fileGlyphKind, folderGlyphKind, type TreeGlyphKind } from "./tree/tree-item";
+import { bindTreeKeyboard } from "./tree/tree-keyboard";
+import { buildPathTree, flattenPathTree, listPathTreeFolders, type PathTreeFolder } from "./tree/path-tree";
 
 export type VirtualWorkspaceContextTarget =
   | { kind: "empty"; folderPath: string }
@@ -144,51 +137,6 @@ function createEmptyGuide(guide: WorkspaceEmptyGuide): HTMLElement {
   return element;
 }
 
-type TreeRow =
-  | {
-    kind: "folder";
-    path: string;
-    depth: number;
-    hasChildren: boolean;
-    isCollapsed: boolean;
-  }
-  | {
-    kind: "file";
-    file: VirtualWorkspaceFile;
-    depth: number;
-  };
-
-export type TreeGlyphKind =
-  | "folder-closed" | "folder-open" | "folder-root" | "file"
-  | "file-shader" | "file-hlsl" | "file-compute" | "file-cginc";
-
-const TREE_GLYPH_ICONS: Record<TreeGlyphKind, IconNode> = {
-  "folder-closed": FolderClosed as IconNode,
-  "folder-open": FolderOpen as IconNode,
-  "folder-root": FolderOpen as IconNode,
-  file: FileCode as IconNode,
-  // One shape and color per source type, like the /ide/files/ list (user request, 2026-11-27).
-  "file-shader": FileBox as IconNode,
-  "file-hlsl": FileCode as IconNode,
-  "file-compute": FileCog as IconNode,
-  "file-cginc": FileText as IconNode,
-};
-
-/** Icon kind for a file name: .shader, .hlsl/.hlsli, .compute, .cginc/.cg; other files get the plain one. */
-export function fileGlyphKind(fileName: string): TreeGlyphKind {
-  const ext = /.([a-z]+)$/i.exec(fileName)?.[1]?.toLowerCase() ?? "";
-  if (ext === "shader") return "file-shader";
-  if (ext === "hlsl" || ext === "hlsli") return "file-hlsl";
-  if (ext === "compute") return "file-compute";
-  if (ext === "cginc" || ext === "cg") return "file-cginc";
-  return "file";
-}
-
-const TREE_TWISTY_ICONS: Record<"right" | "down", IconNode> = {
-  right: ChevronRight as IconNode,
-  down: ChevronDown as IconNode,
-};
-
 function normalize(value: string): string {
   return String(value || "").trim().toLowerCase();
 }
@@ -207,46 +155,6 @@ function parentPath(path: string): string | null {
 
 function isFolderDescendantOrSelf(path: string, rootPath: string): boolean {
   return path === rootPath || path.startsWith(`${rootPath}/`);
-}
-
-function resolveFileExtension(path: string): string {
-  const normalized = String(path || "");
-  const index = normalized.lastIndexOf(".");
-  if (index < 0 || index >= normalized.length - 1) return "";
-  return normalized.slice(index + 1).toLowerCase();
-}
-
-function createTreeGlyph(kind: TreeGlyphKind): HTMLElement {
-  const wrap = document.createElement("span");
-  wrap.className = `shader-ide-tree-icon shader-ide-tree-icon--${kind}`;
-  wrap.appendChild(createLucideIcon(TREE_GLYPH_ICONS[kind], "shader-ide-tree-glyph-svg"));
-  return wrap;
-}
-
-export function buildTreeItemContent(
-  labelText: string,
-  iconKind: TreeGlyphKind,
-  metaText: string,
-  /** "tag": a small label (file type, "workspace"); "count": a plain number at the right. */
-  metaKind: "tag" | "count" = "tag",
-): HTMLElement {
-  const content = document.createElement("span");
-  content.className = "shader-ide-tree-item-content";
-
-  const icon = createTreeGlyph(iconKind);
-  const label = document.createElement("span");
-  label.className = "shader-ide-tree-label";
-  label.textContent = labelText;
-
-  content.appendChild(icon);
-  content.appendChild(label);
-  if (metaText) {
-    const meta = document.createElement("span");
-    meta.className = metaKind === "count" ? "shader-ide-tree-count" : "shader-ide-tree-meta";
-    meta.textContent = metaText;
-    content.appendChild(meta);
-  }
-  return content;
 }
 
 function createWorkspaceButton(workspace: RenderVirtualWorkspacePanelOptions["workspace"]): HTMLButtonElement {
@@ -270,10 +178,6 @@ function createWorkspaceButton(workspace: RenderVirtualWorkspacePanelOptions["wo
     button.addEventListener(type, (event) => event.stopPropagation());
   }
   return button;
-}
-
-export function createTreeTwistyGlyph(direction: "right" | "down"): SVGSVGElement {
-  return createLucideIcon(TREE_TWISTY_ICONS[direction], "shader-ide-tree-twisty-icon");
 }
 
 // The entries being dragged out of the tree. Module state, so a re-render
@@ -496,83 +400,25 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   inlineEditorDisposers.get(options.listEl)?.();
   inlineEditorDisposers.delete(options.listEl);
   const query = normalize(options.query);
-  const folderSet = new Set(options.folders);
-  const filesByParent = new Map<string, VirtualWorkspaceFile[]>();
-  const folderChildren = new Map<string, string[]>();
-
-  for (const folder of options.folders) {
-    const parent = parentPath(folder);
-    if (!parent || !folderSet.has(parent)) continue;
-    const list = folderChildren.get(parent) || [];
-    list.push(folder);
-    folderChildren.set(parent, list);
-  }
-
-  for (const file of options.files) {
-    const parent = parentPath(file.path) || "";
-    const list = filesByParent.get(parent) || [];
-    list.push(file);
-    filesByParent.set(parent, list);
-  }
-
-  for (const list of folderChildren.values()) {
-    list.sort((a, b) => a.localeCompare(b));
-  }
-  for (const list of filesByParent.values()) {
-    list.sort((a, b) => a.path.localeCompare(b.path));
-  }
-
   const rootPath = options.folders.find((item) => !parentPath(item)) || options.folders[0] || "Assets";
   const inQueryMode = query.length > 0;
-
-  function folderMatches(folderPath: string): boolean {
-    if (!inQueryMode) return true;
-    return folderPath.toLowerCase().includes(query);
-  }
-
-  function fileMatches(file: VirtualWorkspaceFile): boolean {
-    if (!inQueryMode) return true;
-    return file.path.toLowerCase().includes(query);
-  }
-
-  function collectRows(folderPath: string): TreeRow[] {
-    const depth = folderDepth(folderPath);
-    const childFolders = folderChildren.get(folderPath) || [];
-    const childFiles = filesByParent.get(folderPath) || [];
-    const nestedFolderRows: TreeRow[] = [];
-    const fileRows: TreeRow[] = [];
-
-    for (const childFolder of childFolders) {
-      nestedFolderRows.push(...collectRows(childFolder));
-    }
-    for (const childFile of childFiles) {
-      if (!fileMatches(childFile)) continue;
-      fileRows.push({ kind: "file", file: childFile, depth: depth + 1 });
-    }
-
-    const hasDescendantRows = nestedFolderRows.length > 0 || fileRows.length > 0;
-    const includeFolder = folderMatches(folderPath) || hasDescendantRows;
-    if (!includeFolder) return [];
-
-    const hasChildren = childFolders.length > 0 || childFiles.length > 0;
-    const isCollapsed = !inQueryMode && folderPath !== rootPath && options.collapsedFolderPaths.has(folderPath);
-    const rows: TreeRow[] = [
-      { kind: "folder", path: folderPath, depth, hasChildren, isCollapsed },
-    ];
-    if (!isCollapsed) {
-      rows.push(...nestedFolderRows);
-      rows.push(...fileRows);
-    }
-    return rows;
-  }
-
-  const rows = collectRows(rootPath);
+  const pathOf = (file: VirtualWorkspaceFile) => file.path;
+  // The root row is drawn even for a workspace that holds nothing yet.
+  const roots = buildPathTree({ files: options.files, pathOf, folders: [rootPath, ...options.folders] })
+    .filter((root) => root.path === rootPath);
+  const folderByPath = new Map(listPathTreeFolders(roots).map((folder) => [folder.path, folder] as const));
+  const rows = flattenPathTree(roots, {
+    pathOf,
+    isOpen: (folder) => folder.path === rootPath || !options.collapsedFolderPaths.has(folder.path),
+    matches: inQueryMode ? (path) => path.toLowerCase().includes(query) : undefined,
+  });
 
   const siblingNamesOf = (folderPath: string): Set<string> => {
-    const names = new Set<string>();
-    for (const childFolder of folderChildren.get(folderPath) || []) names.add(getVirtualFolderDisplayName(childFolder));
-    for (const childFile of filesByParent.get(folderPath) || []) names.add(getVirtualFileDisplayName(childFile.path));
-    return names;
+    const folder = folderByPath.get(folderPath);
+    return new Set([
+      ...(folder?.folders ?? []).map((child) => getVirtualFolderDisplayName(child.path)),
+      ...(folder?.files ?? []).map((file) => getVirtualFileDisplayName(file.path)),
+    ]);
   };
   const inlineEdit = options.inlineEdit;
   let focusInlineEditor: (() => void) | null = null;
@@ -603,13 +449,9 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   // The new entry's input goes right under its folder's row, above the folder's children.
   const insertCreateRow = (parentFolderPath: string, depth: number, beforeEl: Element | null): void => {
     const isFile = inlineEdit?.kind === "create-file";
-    const wrap = document.createElement("div");
-    wrap.className = `shader-ide-tree-row shader-ide-tree-row--${isFile ? "file" : "folder"} is-editing`;
-    wrap.style.setProperty("--ide-tree-depth", String(depth));
-    const spacer = document.createElement("span");
-    spacer.className = "shader-ide-tree-twisty shader-ide-tree-twisty--spacer";
-    spacer.textContent = " ";
-    wrap.appendChild(spacer);
+    const { wrap, button } = createTreeRow({ kind: isFile ? "file" : "folder", depth, path: "" });
+    button.remove();
+    wrap.classList.add("is-editing");
     const initialDraft = inlineEdit?.kind === "create-file" ? inlineEdit.initialName : "";
     wrap.appendChild(mountInlineEditor({
       entryKind: isFile ? "file" : "folder",
@@ -645,7 +487,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   // Each entry by its selection key, to drag everything that is selected.
   const dragEntryByKey = new Map<VirtualWorkspaceEntryKey, VirtualWorkspaceDragEntry>();
   const orderedEntryKeys: VirtualWorkspaceEntryKey[] = rows.map((row) => (
-    row.kind === "folder" ? toWorkspaceFolderSelectionKey(row.path) : toWorkspaceFileSelectionKey(row.file.fileId)
+    row.kind === "folder" ? toWorkspaceFolderSelectionKey(row.folder.path) : toWorkspaceFileSelectionKey(row.file.fileId)
   ));
 
   const applySelectionClasses = (selection: ReadonlySet<VirtualWorkspaceEntryKey>) => {
@@ -750,87 +592,58 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
 
   for (const row of rows) {
     if (row.kind === "folder") {
-      const wrap = document.createElement("div");
-      wrap.className = "shader-ide-tree-row shader-ide-tree-row--folder";
-      wrap.style.setProperty("--ide-tree-depth", String(row.depth));
-      const isRootRow = row.path === rootPath;
-      if (isRootRow) {
-        wrap.classList.add("is-root");
-      }
-      const canToggle = row.hasChildren && !isRootRow;
-
-      const twisty = document.createElement("button");
-      twisty.type = "button";
-      twisty.className = "shader-ide-tree-twisty";
-      // Pointer shortcut only: the treeitem carries aria-expanded, so the tree
-      // exposes treeitems alone (as the code view tree does).
-      twisty.setAttribute("aria-hidden", "true");
-      twisty.tabIndex = -1;
-      twisty.title = canToggle ? (row.isCollapsed ? "Expand folder" : "Collapse folder") : "Folder";
-      twisty.replaceChildren(
-        row.hasChildren ? createTreeTwistyGlyph(row.isCollapsed ? "right" : "down") : document.createTextNode(" "),
-      );
-      if (!canToggle && row.hasChildren) {
-        twisty.classList.add("is-static");
-      }
-      twisty.disabled = !canToggle;
-      twisty.addEventListener("click", (event) => {
-        event.stopPropagation();
-        if (!canToggle) return;
-        options.onToggleFolder(row.path);
+      const folder: PathTreeFolder<VirtualWorkspaceFile> = row.folder;
+      const isRootRow = folder.path === rootPath;
+      const hasChildren = folder.folders.length > 0 || folder.files.length > 0;
+      const canToggle = hasChildren && !isRootRow;
+      const isCollapsed = !row.isOpen;
+      const { wrap, button } = createTreeRow({
+        kind: "folder",
+        depth: row.depth,
+        path: folder.path,
+        open: hasChildren ? row.isOpen : null,
+        onToggle: canToggle ? () => options.onToggleFolder(folder.path) : undefined,
+        treeitem: !isRootRow,
       });
-      wrap.appendChild(twisty);
-
-      const button = document.createElement("button");
-      button.type = "button";
-      const folderEntryKey = toWorkspaceFolderSelectionKey(row.path);
-      wrap.dataset.dropFolder = row.path;
-      if (canToggle && row.isCollapsed) wrap.dataset.collapsedFolder = row.path;
-      if (!isRootRow) dragEntryByKey.set(folderEntryKey, { kind: "folder", folderPath: row.path });
-      button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-folder${
-        options.selectedEntryKeys.has(folderEntryKey) ? " is-selected" : ""
-      }`;
+      if (isRootRow) wrap.classList.add("is-root");
+      const folderEntryKey = toWorkspaceFolderSelectionKey(folder.path);
+      wrap.dataset.dropFolder = folder.path;
+      if (canToggle && isCollapsed) wrap.dataset.collapsedFolder = folder.path;
+      if (!isRootRow) dragEntryByKey.set(folderEntryKey, { kind: "folder", folderPath: folder.path });
+      const isSelected = options.selectedEntryKeys.has(folderEntryKey);
+      button.classList.toggle("is-selected", isSelected);
       button.dataset.entryKey = folderEntryKey;
-      if (!isRootRow) {
-        button.setAttribute("role", "treeitem");
-        button.setAttribute("aria-selected", options.selectedEntryKeys.has(folderEntryKey) ? "true" : "false");
-        button.setAttribute("aria-expanded", row.isCollapsed ? "false" : "true");
-      }
-      const folderLabel = getVirtualFolderDisplayName(row.path);
-      const folderIconKind: TreeGlyphKind = isRootRow
-        ? "folder-root"
-        : row.isCollapsed
-          ? "folder-closed"
-          : "folder-open";
-      button.replaceChildren(
-        buildTreeItemContent(folderLabel, folderIconKind, ""),
-      );
-      button.title = row.path;
-      if (isRenaming({ kind: "folder", folderPath: row.path })) {
+      if (!isRootRow) button.setAttribute("aria-selected", isSelected ? "true" : "false");
+      const folderLabel = getVirtualFolderDisplayName(folder.path);
+      const folderIconKind: TreeGlyphKind = folderGlyphKind(isRootRow, !isCollapsed);
+      // Every folder shows how many files it holds, subfolders included, as in the Files panel.
+      button.appendChild(buildTreeItemContent(folderLabel, folderIconKind, String(folder.fileCount)));
+      if (isRenaming({ kind: "folder", folderPath: folder.path })) {
+        button.remove();
         wrap.classList.add("is-editing");
         wrap.appendChild(mountInlineEditor({
           entryKind: "folder",
           iconKind: folderIconKind,
           initialDraft: folderLabel,
           currentName: folderLabel,
-          siblingNames: siblingNamesOf(parentPath(row.path) || rootPath),
+          siblingNames: siblingNamesOf(parentPath(folder.path) || rootPath),
         }));
         appendRow(wrap, isRootRow);
         continue;
       }
       button.addEventListener("click", (event) => {
         selectWithGesture(folderEntryKey, event);
-        options.onSelectFolder(row.path);
+        options.onSelectFolder(folder.path);
       });
       button.addEventListener("dblclick", () => {
         if (!canToggle) return;
-        options.onToggleFolder(row.path);
+        options.onToggleFolder(folder.path);
       });
       button.addEventListener("contextmenu", (event) => {
         event.preventDefault();
         selectSingleForContextMenu(folderEntryKey);
-        options.onSelectFolder(row.path);
-        options.onContextMenu({ kind: "folder", folderPath: row.path }, { x: event.clientX, y: event.clientY });
+        options.onSelectFolder(folder.path);
+        options.onContextMenu({ kind: "folder", folderPath: folder.path }, { x: event.clientX, y: event.clientY });
       });
 
       if (!isRootRow) {
@@ -838,7 +651,6 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         button.addEventListener("dragstart", (event) => startDrag(event, folderEntryKey));
       }
 
-      wrap.appendChild(button);
       if (isRootRow && inlineEdit?.kind === "rename-workspace") {
         // The workspace name is typed where its button was.
         const workspace = options.workspace;
@@ -863,44 +675,24 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         wrap.appendChild(createWorkspaceButton(options.workspace));
       }
       appendRow(wrap, isRootRow);
-      if (creatingIn === row.path) {
-        insertCreateRow(row.path, row.depth + 1, null);
+      if (creatingIn === folder.path) {
+        insertCreateRow(folder.path, row.depth + 1, null);
       }
       continue;
     }
 
-    const wrap = document.createElement("div");
-    wrap.className = "shader-ide-tree-row shader-ide-tree-row--file";
-    wrap.style.setProperty("--ide-tree-depth", String(row.depth));
-
-    const spacer = document.createElement("span");
-    spacer.className = "shader-ide-tree-twisty shader-ide-tree-twisty--spacer";
-    spacer.textContent = " ";
-    wrap.appendChild(spacer);
-
-    const button = document.createElement("button");
-    button.type = "button";
+    const { wrap, button } = createTreeRow({ kind: "file", depth: row.depth, path: row.file.path });
     const fileEntryKey = toWorkspaceFileSelectionKey(row.file.fileId);
     wrap.dataset.dropFolder = parentPath(row.file.path) || rootPath;
     dragEntryByKey.set(fileEntryKey, { kind: "file", fileId: row.file.fileId, filePath: row.file.path });
     const isSelected = options.selectedEntryKeys.has(fileEntryKey);
-    button.className = `shader-ide-item shader-ide-tree-item shader-ide-tree-file${
-      isSelected ? " is-selected" : ""
-    }${
-      row.file.fileId === options.activeFileId ? " is-active" : ""
-    }`;
+    button.classList.toggle("is-selected", isSelected);
+    button.classList.toggle("is-active", row.file.fileId === options.activeFileId);
     button.dataset.entryKey = fileEntryKey;
-    button.setAttribute("role", "treeitem");
     button.setAttribute("aria-selected", isSelected ? "true" : "false");
-    button.replaceChildren(
-      buildTreeItemContent(
-        getVirtualFileDisplayName(row.file.path),
-        fileGlyphKind(row.file.path),
-        resolveFileExtension(row.file.path),
-      ),
-    );
-    button.title = row.file.path;
+    button.appendChild(buildTreeItemContent(getVirtualFileDisplayName(row.file.path), fileGlyphKind(row.file.path)));
     if (isRenaming({ kind: "file", fileId: row.file.fileId, filePath: row.file.path })) {
+      button.remove();
       wrap.classList.add("is-editing");
       wrap.appendChild(mountInlineEditor({
         entryKind: "file",
@@ -929,11 +721,15 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     });
     button.draggable = true;
     button.addEventListener("dragstart", (event) => startDrag(event, fileEntryKey));
-    wrap.appendChild(button);
     treeEl.appendChild(wrap);
   }
 
   options.listEl.classList.add("shader-ide-list--workspace-tree");
+  bindTreeKeyboard(options.listEl, {
+    setOpen: (path, open) => {
+      if (options.collapsedFolderPaths.has(path) === open) options.onToggleFolder(path);
+    },
+  });
   options.listEl.oncontextmenu = (event) => {
     if (event.target !== options.listEl && event.target !== treeEl) return;
     event.preventDefault();

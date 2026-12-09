@@ -188,7 +188,7 @@ export function createEditorDocumentController(
     debounceUpdateDocument(fileId);
   }
 
-  // Markers come from the file's view (plan §3.11.6); package files have none.
+  // Markers come from the file's view; package files have none.
   function applyDiagnosticsForFile(fileId: string): void {
     applyDiagnosticMarkers(state, fileId);
   }
@@ -199,7 +199,7 @@ export function createEditorDocumentController(
     }
   }
 
-  // Outline of the current file's profile (plan §3.11.4), rendered when it
+  // Outline of the current file's profile, rendered when it
   // arrives so a slow source never holds up the tab. Profile changes re-run it.
   function refreshOutlineForCurrentFile(): void {
     const fileId = state.documentState.currentFileId;

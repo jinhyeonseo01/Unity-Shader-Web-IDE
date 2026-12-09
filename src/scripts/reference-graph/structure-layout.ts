@@ -1,4 +1,4 @@
-// Whole-structure view (plan §4.2 B, §4.5): every file the focus reaches on one side, laid out
+// Whole-structure view: every file the focus reaches on one side, laid out
 // in layers by dagre (network-simplex ranks, barycenter ordering, Brandes–Köpf coordinates),
 // left to right or top to bottom. Implied includes are left out unless asked for. Folders are
 // boxes around their files (dagre clusters, the name on the top edge); past

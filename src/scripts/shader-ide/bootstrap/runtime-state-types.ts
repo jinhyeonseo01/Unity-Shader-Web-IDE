@@ -172,7 +172,7 @@ export type RuntimeState = {
   indexKindOptionsRenderKey: string;
   indexQuery: string;
   indexKindFilter: string;
-  /** Index package and file type chips (plan §9 R7); empty = all. */
+  /** Index package and file type chips; empty = all. */
   indexPackageFilter: string[];
   indexTypeFilter: string[];
   projectSemanticSnapshotId: ProjectSnapshotId | null;
@@ -184,7 +184,7 @@ export type RuntimeState = {
   highlightMacroSearchQuery: string;
   highlightMacroPresetId: HighlightMacroPresetId;
   highlightEnabledMacros: Set<string>;
-  // R11: platform, URP settings, scene assumptions, engine settings, overrides.
+  // Platform, URP settings, scene assumptions, engine settings, overrides.
   renderingEnvironment: RenderingEnvironmentState;
   highlightSavedCustomMacros: Set<string>;
   highlightContextMacros: string[];
@@ -253,14 +253,14 @@ export type CreateRuntimeStateArgs = {
   initialZoomPercent: number;
 };
 
-// A file's current view (plan §3.11) and the document version and profile it was made for.
+// A file's current view and the document version and profile it was made for.
 export type ViewerAppliedFileView = {
   view: FileView;
-  inactiveTokens: SemanticToken[]; // tokens of the view's inactive ranges, `inactive` modifier (plan §3.11.5)
+  inactiveTokens: SemanticToken[]; // tokens of the view's inactive ranges, `inactive` modifier
   docVersion: number;
   profileKey: string; // index-v5-bridge profileKey(fileId): keywords and host
   source: "index" | "analysis";
-  // Workspace files: diagnostics of the same analysis (plan §3.11.6); package files: none.
+  // Workspace files: diagnostics of the same analysis; package files: none.
   diagnostics: ViewerFileViewDiagnostic[];
 };
 

@@ -1,4 +1,4 @@
-// Width handles of side panels (plan §9 R4 follow-up, R6). Since 2026-12-01
+// Width handles of side panels. Since 2026-12-01
 // there is one: the side view slot (files, outline, tools) has it on its right
 // edge. Dragging sets --ide-<panel>-width on the shell; double-click restores
 // the default. Widths are kept per browser. A collapsed slot hides its handle (CSS).

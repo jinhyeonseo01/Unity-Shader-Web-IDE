@@ -1,5 +1,5 @@
 // Measures the macros Unity defines in front of a shader program: per compile
-// platform, stage, shader target, pragma and player setting. Plan §9 R11 step 0.
+// platform, stage, shader target, pragma and player setting.
 //
 // Run (batch mode), after `node tools/oracle/scan-injected-defines.mjs` wrote
 // OracleOutput/probe-names.txt (every name the package sources test):

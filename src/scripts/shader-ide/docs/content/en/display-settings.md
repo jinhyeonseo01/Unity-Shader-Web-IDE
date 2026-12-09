@@ -13,7 +13,7 @@ Open it with the **Display settings** button (sliders) on the left rail.
 
 ## Dim inactive code
 
-On by default. Fades the `#if` blocks that the current keywords do not compile and grays out the symbols inside them. Turn it off to see every block in the same colors. Which blocks compile follows the settings in [Analyzer and keywords](?doc=analyzer-keywords).
+On by default. Fades the `#if` blocks that the current keywords do not compile and grays out the symbols inside them. Turn it off to see every block in the same colors. Which blocks compile follows the settings in [Analyzer and keywords](?doc=analyzer-keywords). The same switch is at the top of the Analyzer panel.
 
 ## Recent history
 

@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  DEFAULT_NEIGHBOR_DEPTH,
+  DEFAULT_INCLUDERS_DEPTH,
+  DEFAULT_INCLUDES_DEPTH,
   FOLDER_GROUP_LIMIT,
   buildIncludeGraph,
   closure,
@@ -20,8 +21,8 @@ import type { ReferenceGraphManifest } from "../../../src/scripts/reference-grap
 import { ROW_HEIGHT, layoutNeighborhood, type GraphLayout } from "../../../src/scripts/reference-graph/neighbor-layout";
 import { STRUCTURE_COLLAPSE_LIMIT, layoutStructure } from "../../../src/scripts/reference-graph/structure-layout";
 
-// The include graph model (docs/plans/GRAPH_REDESIGN_PLAN.md §5 G1) against the committed
-// Index v5 (release/index-v5): the counts the plan measured, a `.shader`'s passes, the
+// The include graph model against the committed
+// Index v5 (release/index-v5): measured counts, a `.shader`'s passes, the
 // preprocessing-order tree, and synthetic graphs for cycles and pass heads.
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -97,7 +98,7 @@ const buildMs = performance.now() - started;
   assertEqual(includersOf(graph, "<URP>/ShaderLibrary/Core.hlsl").length, 90, "Core.hlsl includers");
 }
 
-// ---- Lit.shader closure (plan §1.3) ----
+// ---- Lit.shader closure ----
 {
   const all = closure(graph, LIT, "down", false);
   const reduced = closure(graph, LIT, "down", true);
@@ -131,9 +132,9 @@ const buildMs = performance.now() - started;
   assertEqual(groupColumn(graph, includers.slice(0, FOLDER_GROUP_LIMIT)).length, FOLDER_GROUP_LIMIT, "limit: still files");
 }
 
-// ---- neighbourhood at the default depth (plan §6 decision 1) ----
+// ---- neighbourhood at the default depth ----
 {
-  const depth = { down: DEFAULT_NEIGHBOR_DEPTH, up: DEFAULT_NEIGHBOR_DEPTH };
+  const depth = { down: 2, up: 2 };
   const lit = neighborhood(graph, LIT, depth);
   assertEqual(lit.columns.size - 1, 31, "Lit.shader: files within 2 columns");
   assertEqual(columnFiles(graph, lit, 1).length, 15, "Lit.shader column 1");
@@ -196,7 +197,7 @@ const buildMs = performance.now() - started;
   assertEqual(firsts, 71, "every file of the closure is first included once");
 }
 
-// ---- paths: why Random.hlsl is in Lit.shader (the 17-step chain of plan §1.3) ----
+// ---- paths: why Random.hlsl is in Lit.shader (a 17-step chain) ----
 {
   const chain = [
     LIT, "<URP>/Shaders/LitMetaPass.hlsl", `${URP}UniversalMetaPass.hlsl`, `${URP}MetaInput.hlsl`, LIGHTING,
@@ -282,15 +283,16 @@ let structureMs = 0;
     return found;
   };
   for (const name of [LIT, LIGHTING, "<CORE>/ShaderLibrary/Common.hlsl", "<URP>/ShaderLibrary/Core.hlsl"]) {
-    const view = neighborhood(graph, name, { down: DEFAULT_NEIGHBOR_DEPTH, up: DEFAULT_NEIGHBOR_DEPTH });
+    const view = neighborhood(graph, name, { down: DEFAULT_INCLUDES_DEPTH, up: DEFAULT_INCLUDERS_DEPTH });
     const layout = layoutNeighborhood(graph, view, { groupFolders: true, showImplied: true, openGroups: new Set(), fullGroups: new Set(), measure });
     assertEqual(overlaps(layout), [], `${name}: neighbourhood rows do not overlap`);
-    // Plan G2: at most 60 cells at first for Lit, Lighting and the Core.hlsl hub.
-    if (!name.includes("Common")) assert(layout.rows.length <= 60, `${name}: at most 60 cells at first (${layout.rows.length})`);
+    // The first view stays small: at most 70 cells (three include columns open Core.hlsl
+    // with 62).
+    if (!name.includes("Common")) assert(layout.rows.length <= 70, `${name}: at most 70 cells at first (${layout.rows.length})`);
   }
 
   const options = { side: "down" as const, direction: "LR" as const, showImplied: false, groupFolders: false, openFolders: new Set<string>(), measure };
-  // The first layout pays for warming up; the plan's 16 ms budget is about the next ones.
+  // The first layout pays for warming up; the 16 ms budget is about the next ones.
   const lit = layoutStructure(graph, LIT, options);
   const started = performance.now();
   for (let i = 0; i < 5; i += 1) layoutStructure(graph, LIT, options);

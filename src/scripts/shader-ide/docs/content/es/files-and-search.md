@@ -3,12 +3,12 @@ title: Buscar archivos
 summary: Búsqueda y filtros del panel Archivos, la pestaña Archivos y una página para cada archivo
 section: reading
 order: 10
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## Panel Archivos
 
-El panel Archivos de la izquierda es un árbol por paquete: **URP**, **URP Config**, **Core** y **Built-in** (los `.cginc` heredados), en ese orden. El número junto a una carpeta indica cuántos archivos contiene. Haz clic en un archivo para abrirlo en una pestaña del editor.
+El panel Archivos de la izquierda es un árbol por paquete: **URP**, **URP Config**, **Core** y **Built-in** (los `.cginc` heredados), en ese orden. El número junto a una carpeta indica cuántos archivos contiene. Haz clic en un archivo para abrirlo en una pestaña del editor. Con el teclado, `↑`/`↓` cambian de fila, `→` abre una carpeta, `←` la cierra o va a la carpeta superior, y `Ctrl(Cmd)+Shift+C` copia la ruta relativa.
 
 ## Búsqueda y filtros
 
@@ -22,11 +22,13 @@ El panel Archivos de la izquierda es un árbol por paquete: **URP**, **URP Confi
 
 - Arrastra las pestañas para reordenarlas. `Ctrl(Cmd)+W` cierra la pestaña actual.
 - Haz clic derecho en una pestaña o en un archivo de la lista para:
+  - **Abrir**: abre el archivo en una pestaña del editor (en la lista de archivos).
   - **Ver en el grafo**: abre la página Graph con este archivo como raíz.
   - **Copiar ruta relativa**: copia la etiqueta del archivo, por ejemplo `<URP>/ShaderLibrary/Lighting.hlsl`.
   - **Exportar archivo**: descarga el archivo.
   - **Copiar al espacio de trabajo**: copia un archivo de paquete de solo lectura a los espacios de trabajo para poder modificarlo. Consulta [Espacios de trabajo](?doc=workspaces).
   - **Cerrar la pestaña actual**, **Cerrar todas las pestañas**.
+- Al hacer clic derecho en una carpeta aparecen **Copiar ruta relativa**, **Contraer todo** y **Expandir todo** (todo lo que hay debajo de esa carpeta).
 
 ## Pestaña Archivos
 

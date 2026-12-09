@@ -18,8 +18,8 @@ updated: 2026-12-09
 
 ## Neighbors view
 
-- Each column is one step. The first column on the right is what the focus includes directly (in source line order; the number on the right is the include line), the first on the left is what includes it directly. Two steps on each side show at first.
-- `← Included by 2` and `Includes 2 →` in the toolbar change the number of steps with `−` `+` (0–6).
+- Each column is one step. The first column on the right is what the focus includes directly (in source line order; the number on the right is the include line), the first on the left is what includes it directly. At first three steps show on the includes side and two on the includers side.
+- `← Included by 2` and `Includes 3 →` in the toolbar change the number of steps with `−` `+` (0–6).
 - A badge such as `+3` next to a file counts includes not shown yet. Click it (or press `Space`) to open that file's next column; `−` closes it again.
 - A column with more than 20 files is grouped by folder. Click a folder to list 12 files and "N more". **Folders** in the toolbar turns grouping on and off.
 - **Indirect**: also draws, dashed, the includes another include already brings in (lines that are not needed directly). Turn it off to keep only the needed lines.
@@ -29,7 +29,7 @@ updated: 2026-12-09
 
 - **Whole structure** in the toolbar lays out every file the focus reaches, in layers. `Included by | Includes` picks the side, `→` `↓` left to right or top to bottom.
 - Indirect lines are left out at first (only the needed ones), which keeps the structure readable. **Indirect** draws them again.
-- With **Folders** on, files of one folder sit in a box. Above 150 files the folders start closed; click a folder to open it. The band on a row's left edge is its package (URP, Core, Built-in, workspace).
+- Folder grouping is off at first. With **Folders** on, files of one folder sit in a box. Above 150 files the folders start closed; click a folder to open it. The band on a row's left edge is its package (URP, Core, Built-in, workspace).
 - **Paths**: right-click a file and choose **Show paths to this file** to keep only the include paths between the focus and that file lit — the answer to "why does this file come in?". **Clear paths** in the bottom bar or `Esc` ends it.
 
 ## Selection and menu

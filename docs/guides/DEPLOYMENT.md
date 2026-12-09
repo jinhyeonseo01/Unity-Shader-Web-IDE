@@ -1,0 +1,50 @@
+# 브랜치와 배포
+
+## 1. 브랜치
+
+| 브랜치 | 쓰임 |
+|---|---|
+| `dev` | 기능을 만드는 중인 작업. 커밋은 여기에 한다 |
+| `preview` | 빌드가 되는 작업 단위가 끝날 때마다 `dev`를 머지한다 |
+| `main` | 배포 전용. 배포할 때만 `preview`를 머지하고 push한다. 직접 커밋하지 않는다 |
+
+`main`에 push하면 실제로 배포된다.
+
+## 2. 방식
+
+Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해서 배포한다. 셰이더 색인(Index v5)은 개발 PC에서 만들어 `release/index-v5/`에 커밋한다.
+
+- Cloudflare 빌드(`CF_PAGES`)의 `prebuild`(`tools/ensure-index.mjs`)는 `release/index-v5`를 `public/generated/v5/`로 복사한다. 지문(`release/index-v5/stamp.json`)이 체크아웃의 색인 입력과 다르면 만들지 않고 실패한다. 빌드가 실패하면 직전 배포가 계속 서비스된다(`tools/_lib/index-release.mjs`).
+- 색인 입력(`INDEX_INPUTS`, `tools/_lib/index-build.mjs`: `Packages/`, 분석 코어, 생성기)이 바뀌지 않았으면 `pnpm release:index`는 아무것도 바꾸지 않는다. 화면 기능만 바꾼 배포에는 필요 없다. 개발 중에는 `release/index-v5`가 낡아 있어도 된다.
+- Cloudflare 빌드는 검사를 돌리지 않는다. push 전에 `pnpm verify`를 통과시킨다.
+
+## 3. 순서
+
+```bash
+git checkout preview
+pnpm verify                 # 전체 검증(약 3분)
+pnpm release:index          # 색인 입력이 바뀌었을 때만 무언가 바뀐다
+git add release/index-v5 && git commit   # 바뀐 것이 있을 때
+git checkout main && git merge --no-ff preview
+git push origin main
+```
+
+## 4. 주의
+
+- 지문에는 파일 경로가 들어간다. `release:index`는 git이 같은 이름(대소문자 포함)으로 갖고 있지 않은 입력 파일이 있으면 거부한다. Windows에서 대소문자만 바뀐 파일은 Linux 체크아웃에서 지문이 달라진다.
+- 배포용 색인의 파일 이름이 길다(저장소 기준 최대 157자). Windows에서 저장소를 깊은 경로에 복제하려면 `git config core.longpaths true`.
+- 색인 폴더 이름은 내용 digest라 배포 응답에서 `max-age=31536000, immutable`, `current.json`은 `no-cache`다(`public/_headers`).
+- 저장소 크기: 색인 약 1,000개 파일 26MB(git 압축 약 4MB). Unity 패키지 갱신이나 색인 형식 변경 때 4MB 가까이 늘 수 있다.
+
+## 5. Cloudflare 설정 (2026-12-09 확인)
+
+- 운영 브랜치 `main`, 자동 배포 켜짐, 미리보기 배포 꺼짐, 빌드 명령 `pnpm run build`, 출력 `dist`, 빌드 이미지 v3, 환경 변수 없음.
+- Node는 `.node-version`·`.nvmrc`의 22.23.5, pnpm은 `packageManager`의 11.7.0. 색인 생성기에는 Node 22.18 이상이 필요하다(`package.json` `engines`).
+- 첫 빌드: 빌드 2분 47초(의존성 설치 포함), 배포 37초.
+
+**Cloudflare가 색인까지 만들게 바꾸려면**: `tools/ensure-index.mjs`의 `CF_PAGES` 분기를 없애고 `release/`, `release:index`, `tools/_lib/index-release.mjs`를 지운다. 그 전에 작업 프로세스 수를 메모리에 맞게 제한한다(`TASK_THREADS`). 색인 생성의 최대 메모리는 작업 프로세스 1개 3.95GB, 4개 5.18GB, 16개 10.97GB였고(2026-12-09), Pages 빌드의 메모리 한도는 확인하지 못했다. 그래서 지금 방식을 골랐다.
+
+## 6. 배포 뒤
+
+- 운영 사이트에서 IDE가 새 색인을 읽는지(`current.json`의 `root`).
+- 검색엔진 등록은 사람 작업이다(`docs/BACKLOG.md`).

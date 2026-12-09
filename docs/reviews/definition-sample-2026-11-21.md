@@ -2,7 +2,7 @@
 
 - 범위: Lit.shader, SimpleLit.shader, Unlit.shader, ComplexLit.shader, Terrain/TerrainLit.shader의 첫 Pass(ForwardLit 계열), d3d, fragment, 기본 프로파일
 - 표본: 식별자 사용 위치 200개 (전체 후보 41123개, seed 1)
-- 판정: 마지막 열에 **정확 / 오답 / 모호 / 미해석** 중 하나를 적는다. 목표(§2.3.3): 정확 ≥ 95%, 오답 ≤ 1%, 모호 ≤ 2%, hover 타입 ≥ 90%
+- 판정: 마지막 열에 **정확 / 오답 / 모호 / 미해석** 중 하나를 적는다. 목표: 정확 ≥ 95%, 오답 ≤ 1%, 모호 ≤ 2%, hover 타입 ≥ 90%
 - 재생성: `pnpm review:sample`
 
 | # | 사용 위치 | 식별자 | 정의 이동 결과 | hover 타입 | 판정 |

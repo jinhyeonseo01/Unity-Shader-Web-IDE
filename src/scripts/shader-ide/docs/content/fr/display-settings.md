@@ -13,7 +13,7 @@ Ouvrez-le avec le bouton **Affichage** (des curseurs) de la barre de gauche.
 
 ## Estomper le code inactif
 
-Activé par défaut. Estompe les blocs `#if` que les mots-clés actuels ne compilent pas et grise les symboles qu'ils contiennent. Désactivez-le pour voir tous les blocs avec les mêmes couleurs. Les blocs compilés dépendent des réglages de [Analyseur et mots-clés](?doc=analyzer-keywords).
+Activé par défaut. Estompe les blocs `#if` que les mots-clés actuels ne compilent pas et grise les symboles qu'ils contiennent. Désactivez-le pour voir tous les blocs avec les mêmes couleurs. Les blocs compilés dépendent des réglages de [Analyseur et mots-clés](?doc=analyzer-keywords). Le même interrupteur se trouve en haut du panneau Analyseur.
 
 ## Historique récent
 

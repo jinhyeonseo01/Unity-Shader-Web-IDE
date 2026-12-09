@@ -16,6 +16,7 @@ Diese Schlüsselwörter wählen Sie im **Analyzer**.
 ## Analyzer öffnen
 
 - Die Schaltfläche **Analyzer** (eine Lupe) in der linken Leiste. Er öffnet sich im Seitenpanel; ein erneuter Klick klappt ihn ein. Auf schmalen Bildschirmen sitzt die Schaltfläche am linken Ende der Editor-Werkzeugleiste, und der Analyzer öffnet sich als Schublade über dem Editor.
+- Der Schalter **Inaktiven Code abblenden** oben im Panel ist dieselbe Einstellung wie unter [Anzeigeeinstellungen](?doc=display-settings); so lässt er sich beim Ändern der Schlüsselwörter direkt ein- und ausschalten.
 
 [![Analyzer-Panel](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
