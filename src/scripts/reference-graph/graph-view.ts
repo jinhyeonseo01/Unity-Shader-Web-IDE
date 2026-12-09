@@ -358,6 +358,26 @@ export function mountGraphView(
     if (row) centerOn(row.x + row.width / 2, row.y + ROW_HEIGHT / 2, scale);
   }
 
+  /** The focus at the edge the structure grows from (left or top, or the far side when it grows back), the rest following. */
+  function anchorFocus(scale: number): void {
+    const key = layout?.rowOfFile.get(focus);
+    const row = key ? layout?.rowByKey.get(key) : null;
+    if (!layout || !row) return;
+    const rect = canvas.getBoundingClientRect();
+    const { minX, minY, maxX, maxY } = layout.bounds;
+    centerOn(row.x + row.width / 2, row.y + ROW_HEIGHT / 2, scale);
+    if (settings.direction === "LR") {
+      viewport.x = row.x + row.width / 2 <= (minX + maxX) / 2
+        ? FIT_PADDING - row.x * scale
+        : rect.width - FIT_PADDING - (row.x + row.width) * scale;
+    } else {
+      viewport.y = row.y + ROW_HEIGHT / 2 <= (minY + maxY) / 2
+        ? FIT_PADDING + 24 - row.y * scale
+        : rect.height - FIT_PADDING - (row.y + ROW_HEIGHT) * scale;
+    }
+    applyViewport();
+  }
+
   // ---- rendering ----
   const rowElements = new Map<string, HTMLElement>();
 
@@ -476,8 +496,10 @@ export function mountGraphView(
 
     if (recenter === "focus") centerFocus();
     else if (recenter === "auto") {
-      // The structure view opens as an overview; the neighbourhood stays readable (focus at 100%).
-      if (settings.view === "structure" || fitScale() >= FIT_MIN_SCALE) fit();
+      // The whole graph when it stays readable; otherwise the focus at 100%: centred in the
+      // neighbourhood, at the start of the structure with its first layers in view.
+      if (fitScale() >= FIT_MIN_SCALE) fit();
+      else if (settings.view === "structure") anchorFocus(1);
       else centerFocus(1);
     }
   }
