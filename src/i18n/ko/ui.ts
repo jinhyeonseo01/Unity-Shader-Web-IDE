@@ -3,8 +3,8 @@ import type { GraphTextTable, ViewerTextTable } from "../types";
 export const VIEWER_TEXT: ViewerTextTable = {
   "language.label": "언어",
   "topbar.github.label": "GitHub",
-  "topbar.github.title": "GitHub 프로필 열기",
-  "topbar.github.aria": "GitHub 프로필 열기 (외부 페이지)",
+  "topbar.github.title": "GitHub 저장소 열기",
+  "topbar.github.aria": "GitHub 저장소 열기 (외부 페이지)",
 
   "workbench.code.label": "Shaders",
   "workbench.code.description": "Unity URP·Core·Built-in 셰이더 소스를 읽습니다.",

@@ -3,8 +3,8 @@ import type { GraphTextTable, ViewerTextTable } from "../types";
 export const VIEWER_TEXT: ViewerTextTable = {
   "language.label": "Idioma",
   "topbar.github.label": "GitHub",
-  "topbar.github.title": "Abrir o perfil no GitHub",
-  "topbar.github.aria": "Abrir o perfil no GitHub (externo)",
+  "topbar.github.title": "Abrir o repositório no GitHub",
+  "topbar.github.aria": "Abrir o repositório no GitHub (externo)",
   "workbench.code.label": "Shaders",
   "workbench.code.description": "Leia o código-fonte dos shaders URP, Core e Built-in da Unity.",
   "workbench.edit.label": "Espaços de trabalho",
