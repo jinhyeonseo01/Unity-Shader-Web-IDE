@@ -22,6 +22,7 @@
   <img alt="Unity 6000.6" src="https://img.shields.io/badge/Unity-6000.6.11f1-000000?logo=unity&logoColor=white" />
   <img alt="URP and Core 17.6.0" src="https://img.shields.io/badge/URP%20%C2%B7%20Core-17.6.0-2f6fb0" />
   <img alt="10 languages" src="https://img.shields.io/badge/UI-10%20languages-6f42c1" />
+  <a href="../../LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue" /></a>
 </p>
 
 <p>
@@ -139,8 +140,9 @@ pnpm verify     # 전체 검사, 약 3분
 
 ## 출처와 라이선스
 
-- [`Packages/`](../../Packages/)의 셰이더 소스는 © Unity Technologies이며 각 패키지에 든 라이선스를 따릅니다(URP와 Core는 [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license)). 사이트에서 보여 주고 분석하려고 포함했습니다.
+- 이 프로젝트의 코드와 문서는 © 2026 Clerin이며 [Apache License 2.0](../../LICENSE)을 따릅니다. 적용되지 않는 부분은 [NOTICE](../../NOTICE)에 있습니다.
+- [`Packages/`](../../Packages/)의 셰이더 소스는 © Unity Technologies이며 각 패키지에 든 라이선스를 따릅니다(URP와 Core는 [Unity Companion License](https://unity.com/legal/licenses/unity-companion-license)). 사이트에서 보여 주고 분석하려고 포함했으며 Apache License의 적용을 받지 않습니다. 여기서 만든 색인(`release/index-v5/`, `public/generated/`)도 원래 소스의 조건을 따릅니다.
 - [Astro](https://astro.build/), [Monaco Editor](https://microsoft.github.io/monaco-editor/), [dagre](https://github.com/dagrejs/dagre)로 만들었고 Cloudflare Pages에서 호스팅합니다.
 - Unity와 Universal Render Pipeline은 Unity Technologies의 상표입니다. 이 프로젝트는 Unity Technologies와 관계가 없으며 보증을 받지 않았습니다.
 
-만든 사람: [jinhyeonseo01](https://github.com/jinhyeonseo01)
+만든 사람: Clerin ([jinhyeonseo01](https://github.com/jinhyeonseo01))
