@@ -927,6 +927,13 @@ function main() {
   const symbolPages = buildSymbolPages(path.join(repoRoot, "public", "generated"), { expansions: false });
   const expectedIdeSymbolRoutePaths = symbolPages.map((symbol) => symbol.routePath);
   const noindexIdeSymbolRoutePaths = symbolPages.filter((symbol) => !symbol.indexable).map((symbol) => symbol.routePath);
+  // Every reviewed description must reach a page: a misspelled name, or a name
+  // the index does not define, would otherwise drop it without a trace.
+  const describedPageNames = new Set(symbolPages.filter((symbol) => symbol.description).map((symbol) => symbol.name.toLowerCase()));
+  const descriptions = JSON.parse(fs.readFileSync(path.join(repoRoot, "src", "data", "symbol-descriptions.json"), "utf8"));
+  for (const name of Object.keys(descriptions)) {
+    if (!describedPageNames.has(name.toLowerCase())) errors.push(`symbol description has no symbol page: ${name}`);
+  }
 
   for (const requiredPath of getRequiredSitemapRoutePaths()) {
     const exactRequiredPath = normalizeExactRoutePath(requiredPath);

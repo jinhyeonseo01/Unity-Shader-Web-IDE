@@ -1,11 +1,13 @@
 # 심볼 설명 — 시작하기 주변과 자주 쓰는 심볼 (2026-12-10)
 
-`symbol-descriptions-2026-12-09.md`에 이어, 설명 147개를 더했다(483 → 630). 설명은 영어 1~3문장이고 원문 문장을 옮기지 않고 새로 썼다.
+`symbol-descriptions-2026-12-09.md`에 이어, 설명 168개를 더했다(483 → 651). 설명은 영어 1~3문장이고 원문 문장을 옮기지 않고 새로 썼다.
 
 ## 고른 범위
 - 시작하기(Quick start, `bootstrap/quick-start.ts`) 파일 61개가 쓰는 심볼 중 2개 이상의 파일에서 쓰이는 것, 그리고 10개 이상의 파일에서 쓰이는 심볼. 설명이 이미 있는 것은 뺐다.
 - 파일마다 뜻이 다른 일반 이름(`x`, `T`, `P`, `v2f`, `Input`, `VertexInput`, `Config`, `GROUP_SIZE`, `SAMPLE_COUNT`, `HDR_INPUT`, `Emission`, `Occlusion`, `MainLight`, `SampleNormal`)과 라이브러리 내부 이름(`StpRemapLaneTo8x16F`, `SSAO_COMMON_SAMPLE_BASEMAP_R`)은 설명 하나로 묶으면 틀리므로 넣지 않았다.
 - 남은 후보: 시작하기 파일에서 정의되거나 쓰이지만 한 파일에서만 쓰이는 심볼 약 530개. 다음 묶음에서 다룬다.
+
+- 추가: Core `SpaceTransforms.hlsl`의 공간 변환 함수는 쓰이는 파일 수와 관계없이 모두 넣었다(21개). 셰이더를 직접 쓸 때 가장 먼저 찾는 함수들이기 때문이다.
 
 ## 검수 방법
 - 검수는 Claude가 했다(2026-12-10, 사용자 지시로 시작하기 주변 심볼을 모아 설명을 붙임). 사람 검수는 거치지 않았다.
@@ -163,3 +165,24 @@
 | `V_SmithJointGGX` | Smith joint GGX visibility term (G / (4 N·L N·V)) of the specular BRDF, from N·L, N·V and roughness; it can take the precomputed view part. | 시작하기 정의·사용, 2개 파일 |  | o |
 | `V_SmithJointGGXAniso` | Anisotropic Smith joint GGX visibility term, from the tangent, bitangent and normal dot products and the roughness along the tangent and bitangent. | 시작하기 정의·사용, 2개 파일 |  | o |
 | `V2F_SHADOW_CASTER_NOPOS` | Declares the extra interpolator a Built-in shadow caster pass needs: the vector to the light for point light (cube) shadows, nothing for directional and spot shadows. | 시작하기 정의·사용, 2개 파일 |  | o |
+| `CreateTangentToWorld` | Builds the tangent-to-world matrix (rows: tangent, bitangent, normal) from a world-space normal, tangent and the tangent's w sign. The bitangent is cross(normal, tangent), flipped for mirrored objects. | SpaceTransforms.hlsl의 나머지 함수 | flipSign은 보통 tangentOS.w(호출부 관례) | o |
+| `GetAbsolutePositionWS` | Returns the absolute world-space position of a position that may be camera-relative: with camera-relative rendering it adds the camera position. URP does not use camera-relative rendering, so there the position is returned unchanged. | SpaceTransforms.hlsl의 나머지 함수 | URP에 SHADEROPTIONS_CAMERA_RELATIVE_RENDERING 정의가 없음을 grep으로 확인 | o |
+| `GetCameraRelativePositionWS` | Returns a world-space position relative to the camera when camera-relative rendering is on (subtracts the camera position). URP does not use camera-relative rendering, so there the position is returned unchanged. | SpaceTransforms.hlsl의 나머지 함수 | URP에 SHADEROPTIONS_CAMERA_RELATIVE_RENDERING 정의가 없음을 grep으로 확인 | o |
+| `GetPrevObjectToWorldMatrix` | Returns the object-to-world matrix of the previous frame (UNITY_PREV_MATRIX_M), used for motion vectors. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `GetPrevWorldToObjectMatrix` | Returns the world-to-object matrix of the previous frame (UNITY_PREV_MATRIX_I_M), used for motion vectors. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `GetViewToHClipMatrix` | Returns the projection matrix (UNITY_MATRIX_P), which transforms view space to homogeneous clip space. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `GetViewToWorldMatrix` | Returns the inverse view matrix (UNITY_MATRIX_I_V), which transforms view space to world space. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformObjectToTangent` | Transforms an object-space normal to tangent space: first to world space, then with the inverse of a tangent-to-world matrix; normalized. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformTangentToObject` | Transforms a tangent-space normal to object space: first to world space with a tangent-to-world matrix, then to object space. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformTangentToWorldDir` | Transforms a tangent-space direction to world space, the exact inverse of TransformWorldToTangentDir even when the basis is not orthonormal; not normalized unless requested. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformViewToWorld` | Transforms a view-space position to world space. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformViewToWorldDir` | Transforms a view-space direction to world space; not normalized unless requested. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformViewToWorldNormal` | Transforms a view-space normal to world space. The view matrix has no non-uniform scale, so it uses the direction transform; not normalized unless requested. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformWViewToHClip` | Transforms a view-space position to homogeneous clip space with the projection matrix. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformWorldToHClipDir` | Transforms a world-space direction with the upper 3x3 part of the view-projection matrix; not normalized unless requested. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformWorldToObject` | Transforms a world-space position to object space with the world-to-object matrix. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformWorldToObjectDir` | Transforms a world-space direction to object space with the world-to-object matrix; normalized by default. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformWorldToTangent` | Transforms a world-space normal to tangent space, the exact inverse of TransformTangentToWorld even when the basis is not orthonormal; normalized by default. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformWorldToTangentDir` | Transforms a world-space direction, such as a view or light direction, to tangent space with a tangent-to-world matrix; not normalized unless requested. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformWorldToViewDir` | Transforms a world-space direction to view space; not normalized unless requested. | SpaceTransforms.hlsl의 나머지 함수 |  | o |
+| `TransformWorldToViewNormal` | Transforms a world-space normal to view space. The view matrix has no non-uniform scale, so it uses the direction transform; not normalized unless requested. | SpaceTransforms.hlsl의 나머지 함수 |  | o |

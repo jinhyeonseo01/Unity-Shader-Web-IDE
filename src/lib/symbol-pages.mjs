@@ -6,7 +6,8 @@
 //
 // One page per name, ignoring case (all definitions of the name, every package and file, on
 // one page). Thin pages are skipped: only functions, structs and
-// macros, no include guards, and only names that are used somewhere.
+// macros, no include guards, and only names that are used somewhere or have a
+// reviewed description.
 
 import { comparePackageOrder } from "./package-order.mjs";
 import fs from "node:fs";
@@ -243,7 +244,10 @@ function collectSymbolPages(generatedRoot) {
   const pages = [];
   for (const spellings of byFoldedName.values()) {
     const uses = spellings.reduce((n, s) => n + (useCount.get(s) ?? 0), 0);
-    if (uses === 0 && !spellings.some((s) => byName.get(s).some(isBuiltinApi))) continue;
+    // A reviewed description marks API that people call from their own shaders
+    // (TransformViewToWorld), even when no packaged shader calls it.
+    const described = spellings.some((s) => descriptions[s]);
+    if (uses === 0 && !described && !spellings.some((s) => byName.get(s).some(isBuiltinApi))) continue;
     spellings.sort((a, b) => (useCount.get(b) ?? 0) - (useCount.get(a) ?? 0) || a.localeCompare(b));
     const name = spellings[0];
     const definitions = spellings.flatMap((s) => byName.get(s));

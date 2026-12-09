@@ -21,9 +21,9 @@
 | `/symbol/<이름>/` | 이름 하나의 모든 정의(패키지·파일 무관, 대소문자 무시): 종류, 시그니처, 정의 위치, 매크로면 전개 결과, 사용처 수, 검수한 설명 | `src/lib/symbol-pages.mjs`, `ide-symbol-seo.ts`, `macro-expansion.mjs`, `components/IdeSymbolPanel.astro` |
 | `/symbols/` | 심볼 목록 | `pages/symbols/index.astro` |
 
-- 얇은 페이지는 만들지 않는다: 함수·구조체·매크로만, include guard 제외, 어딘가에서 쓰이는 이름만.
+- 얇은 페이지는 만들지 않는다: 함수·구조체·매크로만, include guard 제외, 어딘가에서 쓰이는 이름만. 단 검수한 설명이 있는 이름은 쓰는 곳이 없어도 페이지를 만든다. `TransformViewToWorld`처럼 패키지 셰이더는 부르지 않지만 사용자가 자기 셰이더에서 부르는 API이기 때문이다. `check-seo-indexability`는 설명마다 페이지가 있는지 확인한다(이름 오타도 여기서 걸린다).
 - 심볼 페이지 중 검색 엔진에 색인하는 것은 검수한 설명이 있거나, 소스에 문서 주석이 있거나, 3개 이상의 파일에서 쓰이는 이름이다(`symbol-pages.mjs` `indexable`). 나머지는 링크와 IDE를 위해 만들되 `noindex,follow`로 두고 sitemap에서 뺀다(`astro.config.mjs`). 코드만 있는 페이지 수천 개가 얇은 콘텐츠로 읽히지 않게 하기 위해서다. 설명을 더하면 그 페이지는 색인 대상이 된다.
-- 심볼 설명: 핵심 심볼 630개의 영어 1~3문장(`src/data/symbol-descriptions.json`). 정의 코드와 대조해 맞는 것만 넣었다. 검수 기록 `docs/reviews/symbol-descriptions-2026-12-09.md`(483개), `symbol-descriptions-2026-12-10.md`(시작하기 주변과 자주 쓰는 심볼 147개).
+- 심볼 설명: 핵심 심볼 651개의 영어 1~3문장(`src/data/symbol-descriptions.json`). 정의 코드와 대조해 맞는 것만 넣었다. 검수 기록 `docs/reviews/symbol-descriptions-2026-12-09.md`(483개), `symbol-descriptions-2026-12-10.md`(시작하기 주변, 자주 쓰는 심볼, SpaceTransforms.hlsl 168개).
 - 매크로 전개: 매크로를 자기 매개변수 이름으로 불러 정의 파일을 혼자 분석할 때처럼(d3d, fragment, 키워드 없음) 전처리한 결과. 본문 말고 바뀌는 게 없으면 뺀다.
 
 ## 3. 메타데이터
