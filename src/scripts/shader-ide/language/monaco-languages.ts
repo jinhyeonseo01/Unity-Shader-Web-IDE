@@ -18,7 +18,32 @@ const VSC_DARK_PLUS = {
   string: "CE9178",
   number: "B5CEA8",
   comment: "6A9955",
+  constant: "569CD6",
 };
+
+// ShaderLab render-state grammar. The catalog lists command names only; these
+// say which commands take values on the rest of their line, and what a
+// `Stencil { ... }` block holds. Inside Stencil, `Pass` is the stencil
+// operation command (`Pass Keep`), not the SubShader `Pass` block.
+const SHADERLAB_RENDER_STATE_COMMANDS = [
+  "Cull",
+  "ZClip",
+  "ZTest",
+  "ZWrite",
+  "Offset",
+  "Blend",
+  "BlendOp",
+  "AlphaToMask",
+  "Conservative",
+  "ColorMask",
+];
+
+const SHADERLAB_STENCIL_COMMANDS = [
+  "Ref",
+  "ReadMask",
+  "WriteMask",
+  ...["Comp", "Pass", "Fail", "ZFail"].flatMap((command) => [command, `${command}Back`, `${command}Front`]),
+];
 
 const DEFAULT_THEME_OPTIONS: Required<ShaderThemeOptions> = {
   dimInactiveSemanticTokens: false,
@@ -77,7 +102,25 @@ function unique(values: ReadonlyArray<string>): string[] {
   return out;
 }
 
-function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" | "shaderlab"): languages.IMonarchLanguage {
+// The rest of a render-state command line and the body of a Stencil block:
+// commands, their values (`Off`, `SrcAlpha`, `NotEqual`, `Keep`, `RGB`, ...),
+// numbers and `[_Property]` references.
+function renderStateValueRules(commandsKey: "@renderStateCommands" | "@stencilCommands"): languages.IMonarchLanguageRule[] {
+  return [
+    [/[ \t]+/, "white"],
+    [/\/\/.*$/, "comment"],
+    [/\/\*/, "comment", "@comment"],
+    [/(\[)(\s*)([A-Za-z_][\w]*)(\s*)(\])/, ["delimiter", "white", "variable.property", "white", "delimiter"]],
+    [/-?\d+(?:\.\d+)?/, "number"],
+    [/,/, "delimiter"],
+    [/[A-Za-z_][\w]*/, { cases: { [commandsKey]: "keyword.render-state", "@default": "constant.render-state" } }],
+  ];
+}
+
+export function createShaderTokenProvider(
+  catalog: UnityLanguageCatalog,
+  languageId: "hlsl" | "shaderlab",
+): languages.IMonarchLanguage {
   const hlslKeywords = unique([
     ...catalog.keywords.hlsl.core,
     ...catalog.keywords.hlsl.qualifiers,
@@ -99,6 +142,39 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
   const scalarBasePattern = `(?:${unique(HLSL_SCALAR_BASES).join("|")})`;
   const vectorMatrixPattern = `${scalarBasePattern}(?:[2-4](?:x[2-4])?)`;
   const resourceTypePattern = String.raw`(?:Texture(?:1D|1DArray|2D|2DArray|2DMS|2DMSArray|3D|Cube|CubeArray)|RWTexture(?:1D|1DArray|2D|2DArray|3D)|Buffer|RWBuffer|ByteAddressBuffer|RWByteAddressBuffer|StructuredBuffer|RWStructuredBuffer|AppendStructuredBuffer|ConsumeStructuredBuffer|InputPatch|OutputPatch|PointStream|LineStream|TriangleStream|RasterizerOrderedTexture(?:1D|1DArray|2D|2DArray|3D)|RasterizerOrderedBuffer|RasterizerOrderedByteAddressBuffer|RasterizerOrderedStructuredBuffer)`;
+  // ShaderLab only. A render-state command followed by a value (`ZTest
+  // NotEqual`, `Offset -1, -1`, `ZWrite [_ZWrite]`) tokenizes the rest of its
+  // line as values; `Stencil` (then `{`, here or on the next line) opens the
+  // Stencil block state, closed by its `}`.
+  const renderStateCommandPattern = `(?:${SHADERLAB_RENDER_STATE_COMMANDS.join("|")})`;
+  const shaderlabRootRules: languages.IMonarchLanguageRule[] =
+    languageId === "shaderlab"
+      ? [
+          [
+            new RegExp(String.raw`\b${renderStateCommandPattern}\b(?=[ \t]+(?:[A-Za-z_\[]|-?\d))`),
+            { token: "keyword.render-state", next: "@renderState" },
+          ],
+          [/\bStencil\b(?=\s*(?:\{|$))/, { token: "keyword.render-state", next: "@stencil" }],
+        ]
+      : [];
+  const shaderlabStates: Record<string, languages.IMonarchLanguageRule[]> =
+    languageId === "shaderlab"
+      ? {
+          renderState: [
+            // The values end with the line, or before a brace (`Pass { Cull Off }`)
+            // or a Stencil block on the same line; root takes over from there.
+            [/^/, { token: "", next: "@pop" }],
+            [/(?=[{}]|Stencil\b)/, { token: "", next: "@pop" }],
+            ...renderStateValueRules("@renderStateCommands"),
+            [/(?=.)/, { token: "", next: "@pop" }],
+          ],
+          stencil: [
+            [/\{/, "@brackets"],
+            [/\}/, { token: "@brackets", next: "@pop" }],
+            ...renderStateValueRules("@stencilCommands"),
+          ],
+        }
+      : {};
 
   return {
     defaultToken: "",
@@ -110,8 +186,11 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
     pragmas,
     propertyAttributes,
     intrinsics,
+    renderStateCommands: SHADERLAB_RENDER_STATE_COMMANDS,
+    stencilCommands: SHADERLAB_STENCIL_COMMANDS,
     tokenizer: {
       root: [
+        ...shaderlabRootRules,
         // Tokenize #define prefix only, so the replacement expression keeps normal lexical coloring.
         [
           /^(\s*#\s*define)(\s+)([A-Za-z_][A-Za-z0-9_]*)/,
@@ -200,6 +279,7 @@ function createTokenProvider(catalog: UnityLanguageCatalog, languageId: "hlsl" |
         [/\\./, "string.escape"],
         [/"/, "string", "@pop"],
       ],
+      ...shaderlabStates,
     },
   };
 }
@@ -216,8 +296,8 @@ export function registerShaderLanguages(
   ensureLanguage(monaco, "hlsl");
   ensureLanguage(monaco, "shaderlab");
 
-  monaco.languages.setMonarchTokensProvider("hlsl", createTokenProvider(catalog, "hlsl"));
-  monaco.languages.setMonarchTokensProvider("shaderlab", createTokenProvider(catalog, "shaderlab"));
+  monaco.languages.setMonarchTokensProvider("hlsl", createShaderTokenProvider(catalog, "hlsl"));
+  monaco.languages.setMonarchTokensProvider("shaderlab", createShaderTokenProvider(catalog, "shaderlab"));
 
   monaco.editor.defineTheme(SHADER_IDE_THEME, {
     base: "vs-dark",
@@ -229,6 +309,9 @@ export function registerShaderLanguages(
       { token: "keyword.directive", foreground: VSC_DARK_PLUS.keyword },
       { token: "keyword.attribute", foreground: VSC_DARK_PLUS.keyword },
       { token: "keyword.property-attribute", foreground: VSC_DARK_PLUS.keyword },
+      { token: "keyword.render-state", foreground: VSC_DARK_PLUS.keyword },
+      { token: "constant.render-state", foreground: VSC_DARK_PLUS.constant },
+      { token: "variable.property", foreground: VSC_DARK_PLUS.variable },
       { token: "type", foreground: VSC_DARK_PLUS.type },
       { token: "identifier.intrinsic", foreground: VSC_DARK_PLUS.function },
       { token: "identifier.function", foreground: VSC_DARK_PLUS.function },

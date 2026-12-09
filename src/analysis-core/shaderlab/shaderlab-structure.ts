@@ -41,7 +41,9 @@ export type ShaderStructure = {
 const OPEN_RE = /^\s*(HLSLPROGRAM|HLSLINCLUDE|CGPROGRAM|CGINCLUDE)\b/;
 const CLOSE_RE = /^\s*(ENDHLSL|ENDCG)\b/;
 
-type Scope = { kind: "shader" | "subshader" | "pass" | "other"; depth: number };
+// `stencil`: a `Stencil { ... }` block, where `Pass` is the stencil operation
+// command (`Pass Keep`), not a pass.
+type Scope = { kind: "shader" | "subshader" | "pass" | "stencil" | "other"; depth: number };
 
 export function scanShaderStructure(file: SourceFile): ShaderStructure {
   const structure: ShaderStructure = { name: null, includes: [], subShaders: [], fallbacks: [], blocks: [] };
@@ -101,7 +103,8 @@ export function scanShaderStructure(file: SourceFile): ShaderStructure {
         const word = lineText.slice(i, j);
         if (word === "Shader" && scopes.length === 0) pendingScope = "shader";
         else if (word === "SubShader") { pendingScope = "subshader"; pendingLine = line; }
-        else if (word === "Pass" && currentSub) { pendingScope = "pass"; pendingLine = line; }
+        else if (word === "Stencil") pendingScope = "stencil";
+        else if (word === "Pass" && currentSub && scopes[scopes.length - 1]?.kind !== "stencil") { pendingScope = "pass"; pendingLine = line; }
         else if (word === "Name" && currentPass) {
           const m = /"([^"]*)"/.exec(lineText.slice(j));
           if (m) currentPass.name = m[1];
