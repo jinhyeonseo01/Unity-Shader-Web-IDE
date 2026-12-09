@@ -309,7 +309,7 @@ export function mountIncludeTreePanel(
     } else if (passes.length > 1 && passIndex < 0) {
       // Each Pass on its own: its includes, then what they bring in.
       passes.forEach((pass, i) => {
-        const passKey = add({ key: `pass:${i}`, level: 1, parentKey: rootKey, fileId: null, label: pass.name, line: 0, lineFile: null, again: null }, pass.lines.length);
+        const passKey = add({ key: `pass:${i}`, level: 1, parentKey: rootKey, fileId: null, label: pass.label, line: 0, lineFile: null, again: null }, pass.lines.length);
         addIncludes(root, new Set(pass.lines), 2, passKey);
       });
     } else {

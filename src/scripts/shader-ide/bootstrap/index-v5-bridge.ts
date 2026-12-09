@@ -378,7 +378,7 @@ async function indexOutline(fileId: string): Promise<ViewerOutlineItem[] | null>
 }
 
 /** SubShader/Pass rows of a package `.shader` (1-based lines, like the include graph's), for the Graph page. */
-export async function shaderStructureOf(fileId: string): Promise<Array<{ kind: "subshader" | "pass"; name: string; line: number }> | null> {
+export async function shaderStructureOf(fileId: string): Promise<Array<{ kind: "subshader" | "pass"; name: string; lightMode: string | null; line: number }> | null> {
   const client = await getClient();
   if (!client) return null;
   try {
@@ -386,7 +386,7 @@ export async function shaderStructureOf(fileId: string): Promise<Array<{ kind: "
     if (!unit) return null;
     return (unit.structure ?? [])
       .filter((row) => row[1] === "subshader" || row[1] === "pass")
-      .map((row) => ({ kind: row[1] as "subshader" | "pass", name: String(row[2] ?? ""), line: Number(row[3]) }));
+      .map((row) => ({ kind: row[1] as "subshader" | "pass", name: String(row[2] ?? ""), lightMode: row[6] ?? null, line: Number(row[3]) }));
   } catch {
     return null;
   }

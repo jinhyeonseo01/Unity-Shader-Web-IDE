@@ -463,7 +463,7 @@ for (const fileId of fileIds) {
   const key = Buffer.from(fileId, "utf8").toString("base64url");
   // .shader files: SubShader / Pass entries for the outline ([symbolId, kind, name, line, col, length])
   const structure = fileId.endsWith(".shader")
-    ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length])
+    ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length, r.lightMode])
     : undefined;
   write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(a.inactive ?? []), ...(a.inactiveSpans.length ? { inactiveSpans: sortedSpans(a.inactiveSpans) } : {}), structure });
   // raw source text, fetched by the workspace analysis worker for includes

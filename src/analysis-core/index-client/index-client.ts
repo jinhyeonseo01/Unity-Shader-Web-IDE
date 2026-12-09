@@ -24,7 +24,7 @@ type UnitFile = IndexUnitRows & {
   macroOccurrences: OccurrenceRow[];
   inactive: Array<[number, number]>;
   inactiveSpans?: InactiveSpanRow[]; // dropped macro arguments, default profile
-  structure?: Array<[string, string, string, number, number, number]>; // .shader: SubShader/Pass entries
+  structure?: Array<[string, string, string, number, number, number, string | null]>; // .shader: SubShader/Pass entries (last: a pass's LightMode)
 };
 type Manifest = {
   files: Array<{ fileId: string; key: string; lineCount: number; language?: string }>;

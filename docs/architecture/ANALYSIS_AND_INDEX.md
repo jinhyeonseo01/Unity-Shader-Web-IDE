@@ -17,7 +17,7 @@ source → lexer → preprocessor → parser → binder/type checker → service
 | 전처리기 | `preprocess/preprocessor.ts`, `expr-eval.ts`, `include-resolver.ts` | 토큰 단위 매크로 전개. 모든 토큰이 원본 파일·위치·전개 스택(origin)을 지닌다. `#if` 산술식 평가, 비활성 구간, 버려진 매크로 인자(`DroppedArg`) |
 | 파서 | `hlsl/parser.ts`, `hlsl/ast.ts` | 전처리된 토큰 위의 오류 허용 재귀 하강 파서 |
 | 바인더·타입 | `bind/binder.ts`, `types/type.ts`, `types/builtins.ts`, `types/builtin-signatures.ts` | 스코프 체인으로 이름을 해석하고(점수 휴리스틱 없음) 구조화된 타입으로 오버로드·멤버·스위즐을 정한다. intrinsic과 객체 메서드는 데이터 표다 |
-| ShaderLab | `shaderlab/shaderlab-structure.ts`, `shaderlab-outline.ts` | `.shader`의 SubShader·Pass 범위와 프로그램 블록을 찾는다(Stencil 블록 안의 `Pass`는 Pass가 아니다). 완전한 ShaderLab 파서는 없다 |
+| ShaderLab | `shaderlab/shaderlab-structure.ts`, `shaderlab-outline.ts` | `.shader`의 SubShader·Pass 범위와 프로그램 블록, 태그 중에서는 Pass의 `LightMode`만 찾는다(Stencil 블록 안의 `Pass`는 Pass가 아니다). Pass 이름은 `Name`, 없으면 `Pass N`, 한 SubShader에서 같은 이름의 n번째는 `#n`. 목록에 보이는 라벨은 `passListLabel` 하나가 만든다. 완전한 ShaderLab 파서는 없다 |
 | 서비스 | `services/services.ts`, `file-view.ts`, `semantic-tokens.ts`, `signature-help.ts`, `argument-type.ts` | 위치 질의(정의·참조·hover), 파일 뷰, 시그니처 도움말, 인자 타입 |
 
 **심볼 ID**(바인더): 위치를 넣지 않아서 편집해도 같다.
@@ -63,7 +63,7 @@ source → lexer → preprocessor → parser → binder/type checker → service
 |---|---|
 | `manifest.json` | 패키지·에디터 버전, 파일 목록(`fileId`, `key`, `language`, `lineCount`, `sha1`, 분석 문맥), 정적 include 그래프 `[from 파일 번호, 줄, 대상 fileId, 리터럴, 열, withPragmas]`, 프로파일 목록 `{bit, id, keywords}`, xref 조각 수 |
 | `sources/<key>.txt` | 원문(편집기 표시용). `key` = fileId의 base64url |
-| `units/<key>.json` | 파일별: 분석 문맥, 선언 심볼, `refs`, occurrence, 매크로 occurrence, 비활성 줄 `inactive`, 버려진 매크로 인자 `inactiveSpans`, `.shader`의 SubShader·Pass `structure` |
+| `units/<key>.json` | 파일별: 분석 문맥, 선언 심볼, `refs`, occurrence, 매크로 occurrence, 비활성 줄 `inactive`, 버려진 매크로 인자 `inactiveSpans`, `.shader`의 SubShader·Pass `structure`(`[symbolId, 종류, 이름, 줄, 열, 길이, LightMode]`) |
 | `xref/<nn>.json` | 역색인 `symbolId → [파일 번호, 줄, 열, 역할, 마스크?][]`. 32조각, 조각 = FNV-1a(symbolId) % 32 |
 | `search.json` | 심볼 검색 행 `[이름, 종류, 파일 번호, 줄, 열, 설명]`(지역 심볼 제외) |
 | `keywords.json` | 선언된 키워드 `[이름, 지시문들, 셰이더 수, 배타 키워드들]` |

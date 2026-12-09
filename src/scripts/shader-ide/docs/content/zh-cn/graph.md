@@ -23,7 +23,7 @@ updated: 2026-12-10
 - 文件旁的 `+3` 之类的徽标表示尚未显示的 include 数。点击（或按 `Space`）打开该文件的下一列，`−` 再关闭。
 - 一列超过 20 个文件时按文件夹分组。点击文件夹会列出 12 个文件和“还有 N 个”。工具栏的 **按文件夹** 开关分组，初始为关闭。
 - **间接**：也用虚线画出已由其他 include 引入的 include（不是直接需要的线）。关闭后只留下需要的线。
-- 焦点是 `.shader` 时，工具栏会出现 Pass 选择。每个 Pass 单独预处理，选一个就只显示该 Pass 的 include。
+- 焦点是 `.shader` 时，工具栏会出现 Pass 选择。每个 Pass 单独预处理，选一个就只显示该 Pass 的 include。 Pass 以名称和 LightMode 标签显示，例如 `ForwardLit (UniversalForward)`。
 
 ## 整体结构视图
 

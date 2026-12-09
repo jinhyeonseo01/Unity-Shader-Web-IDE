@@ -5,6 +5,7 @@
 // Pure functions over plain data: no DOM, the same input gives the same output.
 
 import { comparePackageOrder } from "../../lib/package-order.mjs";
+import { passListLabel } from "../../analysis-core/shaderlab/shaderlab-outline";
 import type { ReferenceGraphManifest } from "./types";
 
 /** Columns the neighbourhood opens at first: three on the includes side, two on the includers side. */
@@ -241,13 +242,17 @@ function stronglyConnectedComponents(adjacency: number[][]): { of: number[]; cou
 
 export type ShaderStructureRow = {
   kind: "subshader" | "pass";
+  /** The outline name (`shaderlab-outline.ts`): a Pass's `?pass=` value. */
   name: string;
+  lightMode: string | null;
   /** 1-based line where the block starts (Index v5 unit `structure` rows). */
   line: number;
 };
 
 export type ShaderPass = {
   name: string;
+  /** How lists show the pass (`passListLabel`). */
+  label: string;
   subshader: number;
   /** The shader's include lines this pass preprocesses, ascending. */
   lines: number[];
@@ -274,20 +279,19 @@ export function shaderPasses(rows: readonly ShaderStructureRow[], includeLines: 
   const passes: ShaderPass[] = [];
   let subshader = -1;
   let subshaderRow = -1;
-  let passInSubshader = 0;
+  const subshaderCount = sorted.filter((row) => row.kind === "subshader").length;
   for (const [i, row] of sorted.entries()) {
     if (row.kind === "subshader") {
       subshader += 1;
       subshaderRow = i;
-      passInSubshader = 0;
       continue;
     }
     passes.push({
-      name: row.name || `Pass ${passInSubshader}`,
+      name: row.name,
+      label: passListLabel({ name: row.name, lightMode: row.lightMode, subShader: Math.max(0, subshader) }, subshaderCount),
       subshader: Math.max(0, subshader),
       lines: [...shaderHead, ...(subshaderHead.get(subshaderRow) ?? []), ...(passLines.get(i) ?? [])],
     });
-    passInSubshader += 1;
   }
   return passes;
 }
