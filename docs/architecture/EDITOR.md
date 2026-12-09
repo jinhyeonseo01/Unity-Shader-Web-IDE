@@ -18,6 +18,7 @@ IDE 화면은 `src/scripts/shader-ide/`에 있다. `entry-mount.ts` → `bootstr
 | 편집기 탭 | `ui/top-tabs.ts`, `state/tab-strip-state.ts` | 끌어서 순서 바꾸기, 가운데 클릭 닫기, 좁은 화면의 "열린 탭" 목록 |
 | 시작하기 | `bootstrap/quick-start.ts` | 주제별로 고른 파일(`TOPICS`). 이 URP 버전에 없는 경로는 빠진다 |
 | 진행 표시 | `viewer/activity.ts`, `viewer/loading-status.ts` | 색인 로드·원문 받기·워커 분석을 도구 막대에 "23/125 · 18%" 같은 양과 막대로 보인다. 금방 끝나는 일은 보이지 않는다. 색인 실패는 다시 시도 버튼이 있는 알림 |
+| 아래 막대 | `ui/layout-markup.ts` `shader-ide-footer` | 왼쪽에 저작권 고지(`SITE_COPYRIGHT`, Unity 소스는 © Unity Technologies와 Unity Companion License 링크, `lib/site-config.ts`), 오른쪽에 편집기 확대. 좁은 화면에서는 고지를 숨긴다(확대가 편집기 위에 떠 있다) |
 | 좁은 화면 | `ui/narrow-layout.ts` | 사이드 칸이 편집기 위 서랍이 되고, 막대 버튼은 편집기 도구 막대 왼쪽 끝으로 간다 |
 | 도움말 | `docs/help-docs.ts`, `docs/content/<언어>/*.md`, `ui/docs-sitemap.ts`, `docs/toc.ts` | `content/en`이 원본 목록이고, 번역이 없는 문서는 영어로 보이며 표시가 붙는다. Documents 페이지는 전체를, 다른 페이지는 목차만 싣고 본문은 `/ide-help-docs/<언어>.json`에서 받는다. 스크린샷은 `pnpm shots:help` |
 
