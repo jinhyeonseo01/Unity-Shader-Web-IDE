@@ -1,0 +1,92 @@
+# 분석 코어와 Index v5
+
+`src/analysis-core/`는 HLSL·ShaderLab 소스를 Unity가 컴파일하는 방식대로 분석한다. 순수 TypeScript라 색인 생성기(Node, `tools/build-index.mjs`)와 분석 워커(브라우저, `src/scripts/shader-ide/worker/analysis-v5-worker.ts`)가 같은 코드를 쓴다.
+
+## 1. 단계
+
+```text
+source → lexer → preprocessor → parser → binder/type checker → services
+         토큰     매크로 전개·#if    AST      스코프·심볼·타입        정의·참조·hover·토큰·아웃라인
+                 원본 위치(origin)
+```
+
+| 단계 | 파일 | 하는 일 |
+|---|---|---|
+| 텍스트 | `text/source-file.ts`, `text/code-lines.ts`, `text/doc-comment.ts` | 오프셋 ↔ 줄·열, 주석·문자열을 지운 줄, 선언 바로 위 주석(문서 주석) |
+| 렉서 | `lexer/lexer.ts`, `lexer/tokens.ts` | 손으로 쓴 HLSL/C 렉서. 줄 이음(`\` 개행)을 처리한다 |
+| 전처리기 | `preprocess/preprocessor.ts`, `expr-eval.ts`, `include-resolver.ts` | 토큰 단위 매크로 전개. 모든 토큰이 원본 파일·위치·전개 스택(origin)을 지닌다. `#if` 산술식 평가, 비활성 구간, 버려진 매크로 인자(`DroppedArg`) |
+| 파서 | `hlsl/parser.ts`, `hlsl/ast.ts` | 전처리된 토큰 위의 오류 허용 재귀 하강 파서 |
+| 바인더·타입 | `bind/binder.ts`, `types/type.ts`, `types/builtins.ts`, `types/builtin-signatures.ts` | 스코프 체인으로 이름을 해석하고(점수 휴리스틱 없음) 구조화된 타입으로 오버로드·멤버·스위즐을 정한다. intrinsic과 객체 메서드는 데이터 표다 |
+| ShaderLab | `shaderlab/shaderlab-structure.ts`, `shaderlab-outline.ts` | `.shader`의 SubShader·Pass 범위와 프로그램 블록을 찾는다(Stencil 블록 안의 `Pass`는 Pass가 아니다). 완전한 ShaderLab 파서는 없다 |
+| 서비스 | `services/services.ts`, `file-view.ts`, `semantic-tokens.ts`, `signature-help.ts`, `argument-type.ts` | 위치 질의(정의·참조·hover), 파일 뷰, 시그니처 도움말, 인자 타입 |
+
+**심볼 ID**(바인더): 위치를 넣지 않아서 편집해도 같다.
+
+```text
+<fileId>#<kind>:<name>[(sig)][~n]       전역 심볼(함수, struct, 전역 변수 ...)
+<container>/<kind>:<name>@<offset>      지역(매개변수, 지역 변수)
+<fileId>#macro:<name>[~n]               매크로
+<fileId>#keyword:<name>@<line>          셰이더 키워드(켜지면 매크로)
+```
+
+**include 해석**(`include-resolver.ts`): 점수 없이 결정적이다. `Packages/<패키지>/...`는 별칭(`<URP>`, `<CORE>`, `<URP_CONFIG>`)으로, 상대 경로는 포함한 파일의 폴더 기준으로, 못 찾으면 내장 CGIncludes(`<BUILTIN>`)에서 찾는다. 워크스페이스 파일 ID는 `virtual:Assets/...`이고 `Assets/...` include가 그리로 간다.
+
+## 2. 번역 단위: Unity Pass
+
+헤더(`.hlsl`, `.cginc`)는 혼자 컴파일되지 않는다. 분석의 단위는 Unity가 컴파일하는 **Pass 하나의 번역 단위**다(`unit/unity-pass-unit.ts`).
+
+- Shader / SubShader / Pass의 `HLSLINCLUDE`가 먼저, 그다음 Pass 프로그램(`HLSLPROGRAM`/`CGPROGRAM`).
+- 플랫폼·스테이지·타깃·설정 define은 Unity 전처리기가 내는 그대로 넣는다. 값은 Unity에서 잰 표(`unit/unity-defines.generated.ts`, `tools/oracle/`의 DefineProbe → `summarize-define-probe.mjs`로 생성, 손으로 고치지 않는다).
+- `SHADER_TARGET`은 `#pragma target`에서. `INSTANCING_ON`이나 스테레오 키워드는 Unity처럼 3.5로 올린다.
+- 요청한 키워드는 그 단위가 `multi_compile*`/`shader_feature*`로 선언했을 때만 `#define`한다. 아무것도 요청하지 않은 그룹은 첫 옵션. `dynamic_branch*`는 `static const int`(합성 파일 `<unity>/DynamicBranchKeywords.hlsl`)로 넣고 `#define`하지 않는다.
+
+**호스트 브리지**(`unit/host-bridge.ts`): 헤더는 그것을 include하는 Pass 단위 안에서 분석한다. 기본 호스트는 내장 헤더의 분석용 가상 셰이더(`unit/builtin-hosts.ts`)가 먼저, 그다음 Lit의 ForwardLit, 다른 Forward Pass, 가장 작은 단위 순이다. 사용자는 분석기 패널에서 Host `.shader`와 Pass를 바꿀 수 있다([EDITOR.md](EDITOR.md) §5).
+
+**패키지 파일의 단위**(`unit/package-units.ts`): `.shader`는 자기 Pass들, 헤더는 기본 호스트의 Pass, 호스트가 없으면 파일 혼자(`.cginc`는 CGPROGRAM 머리말과 함께). 생성기와 워커와 `check:file-view`가 이 규칙을 함께 써서, 같은 프로파일이면 런타임 뷰와 색인 뷰가 같다.
+
+**워크스페이스 파일**(`unit/workspace-analyzer.ts`): 전처리기는 include를 동기로 읽는데 브라우저에서는 패키지 원문이 네트워크로 온다. 그래서 전처리 → 못 읽은 include 모으기 → 받아 오기를 include 닫힘이 찰 때까지 되풀이한다. `.shader`는 커서가 있는 Pass(없으면 첫 Pass) 하나, `.hlsl`은 플랫폼 define과 함께 혼자 분석한다.
+
+## 3. 키워드 프로파일
+
+프로파일 = **선택한 키워드 + 분석 문맥(호스트 `.shader`·Pass)**. 프로파일과 출처는 `bootstrap/index-v5-bridge.ts` `resolveProfile()` 한 곳에서 정한다.
+
+- 키워드 그룹은 `#pragma`에서 읽는다(`profile/build-profile.ts`). 한 그룹은 한 번에 하나만 켜진다(`profile/keyword-selection.ts` `toggleKeyword`, 배타 관계는 `keywords.json`의 `exclusive`).
+- 색인은 프로파일 비트로 변형을 담는다: 비트 0 = 키워드 없음(기본 변형), 비트 k = 키워드 k 하나만 켬. 생성기는 Pass 단위마다 키워드 없이 한 번, 선언한 키워드마다 한 번씩 분석한다.
+- 일부 프로파일에만 있는 행은 마지막 원소로 마스크를 단다(`index-client/chunk.ts` `encodeProfileMask`: `null` 모두, `"-1,7"` 이 비트만 빼고, `"+3"` 이 비트에만). 여러 키워드를 고르면 서로 독립이라고 보고 근사한다(`rowInProfile`, 키워드 하나면 정확). 화면에 칠하는 결과는 근사를 쓰지 않는다: 키워드를 고르면 워커가 그 조합으로 다시 분석한다.
+- 렌더링 환경(URP 에셋·렌더러·씬 가정 → 켜지는 키워드, `src/scripts/shader-ide/rendering-environment.ts`)과 머티리얼 키워드 프리셋은 결국 이 키워드 선택이 된다. 근거: `docs/reviews/urp-settings-keywords-2026-12-01.md`, `docs/reviews/unity-injected-defines-2026-12-01.md`.
+
+## 4. Index v5
+
+`tools/build-index.mjs`가 `Packages/`만 읽어(이전 출력은 읽지 않는다) 결정적으로 만든다. 출력 폴더 이름은 `<URP 버전>-<출력 digest 8자>`라 같은 주소는 늘 같은 바이트다(배포에서 `immutable` 캐시, `public/_headers`). `current.json`(매번 재검증)이 폴더 이름과 큰 파일의 크기(`sizes`, 로딩 진행 표시용)를 가리킨다.
+
+| 파일 | 내용 |
+|---|---|
+| `manifest.json` | 패키지·에디터 버전, 파일 목록(`fileId`, `key`, `language`, `lineCount`, `sha1`, 분석 문맥), 정적 include 그래프 `[from 파일 번호, 줄, 대상 fileId, 리터럴, 열, withPragmas]`, 프로파일 목록 `{bit, id, keywords}`, xref 조각 수 |
+| `sources/<key>.txt` | 원문(편집기 표시용). `key` = fileId의 base64url |
+| `units/<key>.json` | 파일별: 분석 문맥, 선언 심볼, `refs`, occurrence, 매크로 occurrence, 비활성 줄 `inactive`, 버려진 매크로 인자 `inactiveSpans`, `.shader`의 SubShader·Pass `structure` |
+| `xref/<nn>.json` | 역색인 `symbolId → [파일 번호, 줄, 열, 역할, 마스크?][]`. 32조각, 조각 = FNV-1a(symbolId) % 32 |
+| `search.json` | 심볼 검색 행 `[이름, 종류, 파일 번호, 줄, 열, 설명]`(지역 심볼 제외) |
+| `keywords.json` | 선언된 키워드 `[이름, 지시문들, 셰이더 수, 배타 키워드들]` |
+| `macro-declarations.json` | 매크로 이름의 정적 선언 위치(꺼진 매크로 이름이 가리킬 곳) |
+
+행 형식:
+
+- occurrence `[줄, 열, 길이, refs 번호, 역할, 마스크?]`. 역할 코드는 `services/file-view.ts` `ROLE_CODE`: `decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7`(`off`: 조건 지시문 속 지금 프로파일이 정의하지 않은 매크로 이름).
+- `inactive`는 비트 0의 줄 범위만 있다(`.shader`는 모든 Pass의 합). `inactiveSpans` 행은 `[시작 줄, 시작 열, 끝 줄, 끝 열, 매크로, 정의 fileId, 정의 줄, 빈 본문(0/1), 같은 파일의 다른 #define 줄들]`.
+
+**읽는 쪽**: `index-client/index-client.ts` `IndexClient`가 필요한 파일만 늦게 받고 캐시한다(실패한 로드는 캐시하지 않아 다시 시도된다). 열리지 않은 파일의 hover·정의·참조, 패키지 파일의 기본 프로파일 파일 뷰, 심볼 검색, 키워드 목록에 쓴다. 폴더 안의 파일이 404면 더 새로운 배포가 그 폴더를 지운 것이라 "색인이 바뀌었음"을 한 번 알린다(`index-v5-bridge.ts` `IndexProblem`).
+
+**만드는 때**: `pnpm dev`·`pnpm build` 앞의 `tools/ensure-index.mjs`가 입력(`INDEX_INPUTS`, `tools/_lib/index-build.mjs`)의 지문이 바뀌었을 때만 만든다(약 36초, 작업 프로세스 여러 개). 강제로는 `node tools/ensure-index.mjs --force`. 배포용 사본과 Cloudflare 빌드의 관계는 `docs/guides/DEPLOYMENT.md`.
+
+## 5. 정확도 검사
+
+| 검사 | 보는 것 |
+|---|---|
+| `pnpm check:oracle` | Unity 전처리기 출력(오라클, `tools/checks/oracle/preprocess/oracle.json`)과 전처리 결과 대조 |
+| `pnpm check:environment-oracle` | 렌더링 환경 사례를 Unity로 돌린 결과와 대조(`docs/reviews/rendering-environment-oracle-2026-12-02.md`) |
+| `pnpm check:unity-defines` | 주입 define 표 |
+| `pnpm check:index` | 생성된 색인의 형식과 불변식 |
+| `pnpm check:file-view --profiles` | 색인 뷰와 런타임 뷰가 같은지(프로파일마다) |
+| `pnpm test:core` | 코어 단위·골든 테스트 |
+
+오라클 재생성은 `tools/oracle/`와 `docs/guides/UNITY_PACKAGE_UPDATE.md`를 따른다.

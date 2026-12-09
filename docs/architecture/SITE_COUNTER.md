@@ -5,7 +5,7 @@ updated: 2026-12-02
 spec_version: 6
 ---
 
-# Site Counter Spec
+# Site Counter
 
 ## 1. Scope
 

@@ -94,7 +94,7 @@ pnpm verify
 | 사이트 빌드 | `pnpm build` (Node 버전 확인 → 색인 확인 → `dist/` 비우기 → astro build) |
 | 빌드 결과 미리 보기 | `pnpm preview` |
 | 배포 전 | `pnpm verify` 통과 확인 |
-| 배포 | `preview`에서 `pnpm release:index` → `release/index-v5` 커밋 → `main`에 머지 → push (계획 §9 "배포") |
+| 배포 | `preview`에서 `pnpm release:index` → `release/index-v5` 커밋 → `main`에 머지 → push (`docs/guides/DEPLOYMENT.md`) |
 | 색인을 처음부터 다시 만들기 | `node tools/ensure-index.mjs --force` (또는 `pnpm build:index`) |
 | Unity 패키지 갱신 뒤 | `docs/guides/UNITY_PACKAGE_UPDATE.md` §3.6 |
 | 도움말 스크린샷 다시 찍기 | `pnpm shots:help` (`pnpm preview` 실행 중. `public/images/ide-help/`) |
