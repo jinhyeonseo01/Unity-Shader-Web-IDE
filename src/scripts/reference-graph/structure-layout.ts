@@ -129,18 +129,54 @@ export function layoutStructure(graph: IncludeGraph, focus: string, options: Str
   }
   dagre.layout(g);
 
+  // dagre centres every layer on one x. Left to right, the rows of a layer start at the
+  // left edge of its widest row instead, so names line up like a file list.
+  const leftAlign = options.direction === "LR";
+  const layerLeft = new Map<number, number>();
   for (const row of rows) {
     const node = g.node(row.key) as { x: number; y: number; rank?: number };
     row.x = node.x - row.width / 2;
     row.y = node.y - ROW_HEIGHT / 2;
     row.column = node.rank ?? 0;
+    if (leftAlign) layerLeft.set(row.column, Math.min(layerLeft.get(row.column) ?? Infinity, row.x));
   }
+  const shiftOf = new Map<string, number>();
+  if (leftAlign) {
+    for (const row of rows) {
+      const shift = layerLeft.get(row.column)! - row.x;
+      if (shift === 0) continue;
+      shiftOf.set(row.key, shift);
+      row.x += shift;
+    }
+  }
+  const rowByKey = new Map(rows.map((row) => [row.key, row]));
   const boxes: LayoutBox[] = [...boxFolders].map((folder) => {
     const node = g.node(`box:${folder}`) as { x: number; y: number; width: number; height: number };
-    return { key: `box:${folder}`, label: folder, x: node.x - node.width / 2, y: node.y - node.height / 2, width: node.width, height: node.height };
+    const box = { key: `box:${folder}`, label: folder, x: node.x - node.width / 2, y: node.y - node.height / 2, width: node.width, height: node.height };
+    if (!leftAlign) return box;
+    // Keep dagre's padding around the moved rows.
+    const members = (byFolder.get(folder) ?? []).map((fileId) => rowByKey.get(fileId)).filter((row): row is LayoutRow => !!row);
+    if (members.length === 0) return box;
+    const before = { left: Infinity, right: -Infinity };
+    const after = { left: Infinity, right: -Infinity };
+    for (const row of members) {
+      const shift = shiftOf.get(row.key) ?? 0;
+      before.left = Math.min(before.left, row.x - shift);
+      before.right = Math.max(before.right, row.x - shift + row.width);
+      after.left = Math.min(after.left, row.x);
+      after.right = Math.max(after.right, row.x + row.width);
+    }
+    const left = after.left - (before.left - box.x);
+    const right = after.right + (box.x + box.width - before.right);
+    return { ...box, x: left, width: right - left };
   });
   const edges: LayoutEdge[] = [...byPair].map(([key, edge]) => {
-    const points = ((g.edge(edge.from, edge.to) as { points?: Array<{ x: number; y: number }> } | undefined)?.points) ?? [];
+    const points = (((g.edge(edge.from, edge.to) as { points?: Array<{ x: number; y: number }> } | undefined)?.points) ?? []).map((point) => ({ ...point }));
+    // The ends sit on the rows' borders: they move with their rows.
+    if (points.length > 0) {
+      points[0]!.x += shiftOf.get(edge.from) ?? 0;
+      points[points.length - 1]!.x += shiftOf.get(edge.to) ?? 0;
+    }
     return { key, ...edge, path: smoothPath(points) };
   });
 
@@ -151,7 +187,6 @@ export function layoutStructure(graph: IncludeGraph, focus: string, options: Str
     bounds.maxX = Math.max(bounds.maxX, item.x + item.width);
     bounds.maxY = Math.max(bounds.maxY, item.y + item.height);
   }
-  const rowByKey = new Map(rows.map((row) => [row.key, row]));
   const columns = [...new Set(rows.map((row) => row.column))].sort((a, b) => a - b);
   return { rows, boxes, rowByKey, rowOfFile, edges, columns, bounds, subgraph, collapsed };
 }
