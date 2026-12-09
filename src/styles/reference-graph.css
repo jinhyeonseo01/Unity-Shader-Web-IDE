@@ -164,6 +164,52 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .shader-refgraph-segmented {
+    display: inline-flex;
+    flex: 0 0 auto;
+    border: 1px solid var(--ide-border, #3c3c3c);
+    border-radius: 0.25rem;
+    overflow: hidden;
+  }
+
+  .shader-refgraph-segmented[hidden],
+  .shader-refgraph-stepper[hidden] {
+    display: none;
+  }
+
+  .shader-refgraph-segment {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.45rem;
+    min-width: 1.6rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--ide-muted, #9d9d9d);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .shader-refgraph-segment + .shader-refgraph-segment {
+    border-left: 1px solid var(--ide-border, #3c3c3c);
+  }
+
+  .shader-refgraph-segment:hover {
+    background: var(--ide-hover, #2a2d2e);
+  }
+
+  .shader-refgraph-segment:focus-visible {
+    outline: 1px solid var(--ide-docs-accent, #3794ff);
+    outline-offset: -1px;
+  }
+
+  .shader-refgraph-segment[aria-pressed="true"] {
+    background: rgba(55, 148, 255, 0.18);
+    color: var(--ide-text, #cccccc);
+  }
+
   .shader-refgraph-select {
     height: 1.55rem;
     max-width: 11rem;
@@ -194,6 +240,15 @@
     box-shadow: inset 0 0 0 1px var(--ide-docs-accent, #3794ff);
   }
 
+  .shader-refgraph-canvas.is-busy {
+    cursor: progress;
+  }
+
+  .shader-refgraph-canvas.is-busy .shader-refgraph-world {
+    opacity: 0.6;
+    transition: opacity 150ms 150ms;
+  }
+
   .shader-refgraph-canvas.is-panning {
     cursor: grabbing;
   }
@@ -205,6 +260,40 @@
     width: 0;
     height: 0;
     transform-origin: 0 0;
+  }
+
+  .shader-refgraph-boxes {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+
+  /* A folder around its files (structure view); its name sits on the top edge. */
+  .shader-refgraph-box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    border: 1px solid #45454a;
+    border-radius: 0.35rem;
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .shader-refgraph-box-label {
+    position: absolute;
+    left: 0.5rem;
+    top: 0;
+    max-width: calc(100% - 1rem);
+    padding: 0 0.3rem;
+    overflow: hidden;
+    background: var(--ide-bg, #1e1e1e);
+    color: var(--ide-muted, #9d9d9d);
+    font-size: 10px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform: translateY(-55%);
   }
 
   .shader-refgraph-edges {
@@ -237,6 +326,25 @@
     opacity: 1;
     stroke: var(--srg-edge-active);
     stroke-width: 1.6;
+  }
+
+  /* Paths between the focus and a file (structure view): the rest fades. */
+  .shader-refgraph-canvas.has-paths .shader-refgraph-edge:not(.is-path) {
+    opacity: 0.12;
+  }
+
+  .shader-refgraph-canvas.has-paths .shader-refgraph-edge.is-path {
+    stroke: #d7ba7d;
+    stroke-width: 1.8;
+    opacity: 1;
+  }
+
+  .shader-refgraph-canvas.has-paths .shader-refgraph-node:not(.is-path) {
+    opacity: 0.3;
+  }
+
+  .shader-refgraph-canvas.has-paths .shader-refgraph-node.is-path {
+    border-color: #d7ba7d;
   }
 
   .shader-refgraph-nodes {
@@ -296,7 +404,14 @@
     font-weight: 600;
   }
 
-  .shader-refgraph-node.is-workspace {
+  /* Package: a band on the left edge. */
+  .shader-refgraph-canvas[data-view="structure"] .shader-refgraph-node.is-package-urp { border-left: 3px solid #3794ff; }
+  .shader-refgraph-canvas[data-view="structure"] .shader-refgraph-node.is-package-urp-config { border-left: 3px solid #4ec9b0; }
+  .shader-refgraph-canvas[data-view="structure"] .shader-refgraph-node.is-package-core { border-left: 3px solid #c586c0; }
+  .shader-refgraph-canvas[data-view="structure"] .shader-refgraph-node.is-package-builtin { border-left: 3px solid #ce9178; }
+
+  .shader-refgraph-node.is-workspace,
+  .shader-refgraph-canvas[data-view="structure"] .shader-refgraph-node.is-workspace {
     border-left: 3px solid var(--srg-workspace);
   }
 
@@ -370,6 +485,9 @@
 
   /* ---- status ---- */
   .shader-refgraph-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     min-height: 1.45rem;
     padding: 0.2rem 0.6rem;
     border-top: 1px solid var(--ide-border, #3c3c3c);
@@ -379,6 +497,21 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .shader-refgraph-status-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shader-refgraph-status-action {
+    height: 1.2rem;
+    font-size: 0.7rem;
+  }
+
+  .shader-refgraph-status-action[hidden] {
+    display: none;
   }
 
   .shader-refgraph-error {

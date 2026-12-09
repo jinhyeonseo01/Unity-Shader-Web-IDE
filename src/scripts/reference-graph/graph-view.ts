@@ -1,10 +1,13 @@
-// The Graph page (plan §4): a toolbar, the neighbourhood of the focus file drawn as columns
-// (rows like the IDE's file tree, curves for includes), and a status line.
+// The Graph page (plan §4): a toolbar, the graph of the focus file, and a status line.
+// Two views: the neighbourhood (columns around the focus, `neighbor-layout.ts`) and the whole
+// structure on one side (dagre layers, `structure-layout.ts`, loaded on first use). Rows look
+// like the IDE's file tree, curves are includes.
 // Pointer: drag to pan, wheel to zoom, click to select, double-click to center a file,
 // right-click for its menu. Keyboard on the canvas: arrows move the selection, Enter
-// centers it, Space opens or closes its next column, Alt+←/→ go through the history.
+// centers it, Space opens or closes its next column (or folder), Alt+←/→ go through the
+// history, Escape clears the paths, then the selection.
 
-import { ChevronLeft, ChevronRight, LocateFixed, Maximize, Minus, Plus } from "lucide";
+import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, LocateFixed, Maximize, Minus, Plus } from "lucide";
 import { showContextMenu } from "../shared/ui/context-menu";
 import { createLucideIcon, type IconNode } from "../shared/ui/lucide-icon";
 import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/virtual-workspace-panel";
@@ -21,14 +24,23 @@ import {
   includersOf,
   includesOf,
   neighborhood,
+  pathsBetween,
   shaderPasses,
   type IncludeGraph,
   type ShaderPass,
   type ShaderStructureRow,
+  type Subgraph,
 } from "./include-graph-model";
 import { mountIncludeTreePanel } from "./include-tree-panel";
-import { ROW_HEIGHT, layoutNeighborhood, type LayoutRow, type NeighborLayout } from "./neighbor-layout";
-import { clampNeighborDepth, writeReferenceGraphSettingsDataset, type ReferenceGraphSettings } from "./graph-settings";
+import { ROW_HEIGHT, layoutNeighborhood, type GraphLayout, type LayoutRow } from "./neighbor-layout";
+import {
+  clampNeighborDepth,
+  defaultReferenceGraphSettings,
+  writeReferenceGraphSettingsDataset,
+  type ReferenceGraphSettings,
+} from "./graph-settings";
+import { createStructureClient, type StructureClient } from "./structure-client";
+import type { ReferenceGraphManifest } from "./types";
 import { formatReferenceGraphText, type RefGraphTextParams, type ReferenceGraphLocale, type ReferenceGraphTextKey } from "./i18n";
 
 export type ReferenceGraphHost = {
@@ -40,11 +52,18 @@ export type ReferenceGraphHost = {
   treeListEl?: HTMLElement;
 };
 
+export type GraphViewInitial = {
+  focus: string;
+  settings: ReferenceGraphSettings;
+  /** Pass of a `.shader` focus to start with (its name, from `?pass=`). */
+  pass: string | null;
+};
+
 type Viewport = { x: number; y: number; scale: number };
 type Recenter = "auto" | "keep" | "focus";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const MIN_SCALE = 0.2;
+const MIN_SCALE = 0.1;
 const MAX_SCALE = 2;
 const FIT_MIN_SCALE = 0.7;
 const FIT_PADDING = 48;
@@ -64,15 +83,44 @@ function button(className: string, label: string, content: Node | string): HTMLB
   return el;
 }
 
+/** Buttons of which one is pressed (view, side, direction). */
+function segmented<T extends string>(label: string, items: Array<{ value: T; label: string; content?: Node }>): {
+  el: HTMLElement;
+  buttons: Map<T, HTMLButtonElement>;
+  set: (value: T) => void;
+} {
+  const el = document.createElement("div");
+  el.className = "shader-refgraph-segmented";
+  el.setAttribute("role", "group");
+  el.setAttribute("aria-label", label);
+  const buttons = new Map<T, HTMLButtonElement>();
+  for (const item of items) {
+    const b = button("shader-refgraph-segment", item.label, item.content ?? item.label);
+    b.dataset.value = item.value;
+    buttons.set(item.value, b);
+    el.appendChild(b);
+  }
+  return {
+    el,
+    buttons,
+    set: (value) => {
+      for (const [key, b] of buttons) b.setAttribute("aria-pressed", String(key === value));
+    },
+  };
+}
+
 export function mountGraphView(
   root: HTMLElement,
   graph: IncludeGraph,
+  /** What `graph` was built from: the structure worker builds its own copy. */
+  manifest: ReferenceGraphManifest,
   locale: ReferenceGraphLocale,
   host: ReferenceGraphHost,
-  initial: { focus: string; settings: ReferenceGraphSettings },
+  initial: GraphViewInitial,
 ): void {
   const t = (key: ReferenceGraphTextKey, params?: RefGraphTextParams): string => formatReferenceGraphText(locale, key, params);
   const fileName = (fileId: string): string => graph.files.get(fileId)?.name ?? fileId;
+  const defaults = defaultReferenceGraphSettings();
 
   // ---- state ----
   let focus = initial.focus;
@@ -83,8 +131,14 @@ export function mountGraphView(
   const fullGroups = new Set<string>();
   let passes: ShaderPass[] = [];
   let passIndex = -1;
+  let pendingPass = initial.pass;
   let selected: string | null = null;
-  let layout: NeighborLayout | null = null;
+  let layout: GraphLayout | null = null;
+  /** Structure view: the paths between the focus and this file are lit. */
+  let pathTarget: string | null = null;
+  let pathGraph: Subgraph | null = null;
+  let structureClient: StructureClient | null = null;
+  let structureInfo: { files: number; links: number; collapsed: boolean } | null = null;
   const viewport: Viewport = { x: 0, y: 0, scale: 1 };
   const back: string[] = [];
   const forward: string[] = [];
@@ -104,6 +158,10 @@ export function mountGraphView(
   crumbs.className = "shader-refgraph-crumbs";
   const spacer = document.createElement("div");
   spacer.className = "shader-refgraph-toolbar-spacer";
+  const viewSwitch = segmented(t("view.label"), [
+    { value: "neighbors", label: t("view.neighbors") },
+    { value: "structure", label: t("view.structure") },
+  ]);
   const passSelect = document.createElement("select");
   passSelect.className = "shader-refgraph-select";
   passSelect.setAttribute("aria-label", t("pass.label"));
@@ -127,6 +185,14 @@ export function mountGraphView(
   };
   const upStepper = stepper("up");
   const downStepper = stepper("down");
+  const sideSwitch = segmented(t("view.structure"), [
+    { value: "up", label: t("depth.up") },
+    { value: "down", label: t("depth.down") },
+  ]);
+  const directionSwitch = segmented(t("direction.label"), [
+    { value: "LR", label: t("direction.lr"), content: icon(ArrowRight) },
+    { value: "TB", label: t("direction.tb"), content: icon(ArrowDown) },
+  ]);
 
   const toggle = (label: string, title: string): HTMLButtonElement => {
     const el = button("shader-refgraph-chip", title, label);
@@ -145,7 +211,10 @@ export function mountGraphView(
   zoomGroup.className = "shader-refgraph-tool-group";
   zoomGroup.append(zoomOut, zoomValue, zoomIn, zoomFit, zoomFocus);
 
-  toolbar.append(backButton, forwardButton, crumbs, spacer, passSelect, upStepper.el, downStepper.el, impliedToggle, groupsToggle, zoomGroup);
+  toolbar.append(
+    backButton, forwardButton, crumbs, spacer, viewSwitch.el, passSelect,
+    upStepper.el, downStepper.el, sideSwitch.el, directionSwitch.el, impliedToggle, groupsToggle, zoomGroup,
+  );
 
   const canvas = document.createElement("div");
   canvas.className = "shader-refgraph-canvas";
@@ -153,6 +222,8 @@ export function mountGraphView(
   canvas.setAttribute("role", "application");
   const world = document.createElement("div");
   world.className = "shader-refgraph-world";
+  const boxesLayer = document.createElement("div");
+  boxesLayer.className = "shader-refgraph-boxes";
   const edgesSvg = document.createElementNS(SVG_NS, "svg");
   edgesSvg.setAttribute("class", "shader-refgraph-edges");
   edgesSvg.setAttribute("aria-hidden", "true");
@@ -164,12 +235,17 @@ export function mountGraphView(
   const edgesGroup = edgesSvg.querySelector<SVGGElement>("[data-edges]")!;
   const nodesLayer = document.createElement("div");
   nodesLayer.className = "shader-refgraph-nodes";
-  world.append(edgesSvg, nodesLayer);
+  world.append(boxesLayer, edgesSvg, nodesLayer);
   canvas.append(world);
 
   const status = document.createElement("div");
   status.className = "shader-refgraph-status";
   status.setAttribute("aria-live", "polite");
+  const statusText = document.createElement("span");
+  statusText.className = "shader-refgraph-status-text";
+  const clearPathButton = button("shader-refgraph-chip shader-refgraph-status-action", t("path.clear"), t("path.clear"));
+  clearPathButton.hidden = true;
+  status.append(statusText, clearPathButton);
 
   shell.append(toolbar, canvas, status);
   root.append(shell);
@@ -187,12 +263,18 @@ export function mountGraphView(
       aria: (file) => t("tree.aria", { file }),
       again: (file, line) => t("tree.again", { file, line }),
       empty: t("tree.empty"),
-    }, (fileId, action) => {
-      if (action === "focus") {
-        setFocus(fileId, "push", "keep");
+      sides: { down: t("depth.down"), up: t("depth.up") },
+      openLine: (file, line) => t("tree.openLine", { file, line }),
+    }, (pick) => {
+      if (pick.action === "open") {
+        window.location.assign(openHref(pick.fileId, pick.line));
         return;
       }
-      const key = layout?.rowOfFile.get(fileId);
+      if (pick.action === "focus") {
+        setFocus(pick.fileId, "push", "keep");
+        return;
+      }
+      const key = layout?.rowOfFile.get(pick.fileId);
       if (!key) return;
       select(key);
       const row = layout?.rowByKey.get(key);
@@ -206,12 +288,17 @@ export function mountGraphView(
     writeReferenceGraphSettingsDataset(root, settings);
     const url = new URL(window.location.href);
     url.searchParams.set("file", focus);
-    const setDepth = (name: string, value: number): void => {
-      if (value === DEFAULT_NEIGHBOR_DEPTH) url.searchParams.delete(name);
+    const setParam = (name: string, value: string | number, fallback: string | number): void => {
+      if (value === fallback) url.searchParams.delete(name);
       else url.searchParams.set(name, String(value));
     };
-    setDepth("down", settings.down);
-    setDepth("up", settings.up);
+    setParam("view", settings.view, defaults.view);
+    setParam("down", settings.down, DEFAULT_NEIGHBOR_DEPTH);
+    setParam("up", settings.up, DEFAULT_NEIGHBOR_DEPTH);
+    setParam("side", settings.structureSide, defaults.structureSide);
+    setParam("dir", settings.direction, defaults.direction);
+    // While the Pass list loads, `?pass=` stays as it came.
+    setParam("pass", passIndex >= 0 ? passes[passIndex]!.name : (pendingPass ?? ""), "");
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     dispatchShaderRefGraphStateChanged(root, { fileId: focus });
   }
@@ -262,7 +349,8 @@ export function mountGraphView(
   }
 
   function centerFocus(scale = viewport.scale): void {
-    const row = layout?.rowByKey.get(focus);
+    const key = layout?.rowOfFile.get(focus);
+    const row = key ? layout?.rowByKey.get(key) : null;
     if (row) centerOn(row.x + row.width / 2, row.y + ROW_HEIGHT / 2, scale);
   }
 
@@ -273,7 +361,34 @@ export function mountGraphView(
     return passIndex >= 0 ? new Set(passes[passIndex]!.lines) : undefined;
   }
 
+  // The structure view's layout comes from a worker: a newer request drops older answers.
+  let structureRequest = 0;
+
   function render(recenter: Recenter): void {
+    if (settings.view === "structure") {
+      const request = ++structureRequest;
+      structureClient ??= createStructureClient(manifest, graph, measure);
+      canvas.classList.add("is-busy");
+      statusText.textContent = t("loading");
+      void structureClient.layout(focus, {
+        side: settings.structureSide,
+        direction: settings.direction,
+        showImplied: settings.structureImplied,
+        groupFolders: settings.groupFolders,
+        focusLines: settings.structureSide === "down" ? focusLines() : undefined,
+        openFolders: new Set([...openGroups].filter((key) => key.startsWith("s|")).map((key) => key.slice(2))),
+      }).then((result) => {
+        if (request !== structureRequest || settings.view !== "structure") return;
+        canvas.classList.remove("is-busy");
+        layout = result;
+        structureInfo = { files: result.subgraph.nodes.size, links: result.subgraph.links.length, collapsed: result.collapsed };
+        pathGraph = pathTarget ? pathsFor(pathTarget) : null;
+        draw(recenter, null, new Map(), new Map());
+      });
+      return;
+    }
+    structureRequest += 1;
+    canvas.classList.remove("is-busy");
     const view = neighborhood(graph, focus, {
       down: settings.down,
       up: settings.up,
@@ -288,8 +403,29 @@ export function mountGraphView(
       fullGroups,
       measure,
     });
+    structureInfo = null;
+    pathGraph = null;
+    draw(recenter, view.columns, view.hiddenDown, view.hiddenUp);
+  }
+
+  function draw(recenter: Recenter, columns: Map<string, number> | null, hiddenDown: Map<string, number>, hiddenUp: Map<string, number>): void {
+    if (!layout) return;
     if (selected && !layout.rowByKey.has(selected)) selected = null;
-    treePanel?.show(focus, focusLines());
+    syncTree();
+
+    // Folder boxes (structure view).
+    boxesLayer.replaceChildren(...layout.boxes.map((box) => {
+      const el = document.createElement("div");
+      el.className = "shader-refgraph-box";
+      el.style.width = `${box.width}px`;
+      el.style.height = `${box.height}px`;
+      el.style.transform = `translate(${box.x}px, ${box.y}px)`;
+      const label = document.createElement("span");
+      label.className = "shader-refgraph-box-label";
+      label.textContent = box.label;
+      el.appendChild(label);
+      return el;
+    }));
 
     // Edges.
     edgesGroup.replaceChildren();
@@ -315,7 +451,8 @@ export function mountGraphView(
         rowElements.set(row.key, el);
         nodesLayer.appendChild(el);
       }
-      fillRow(el, row, view.hiddenDown.get(row.kind === "file" ? row.fileId : "") ?? 0, view.hiddenUp.get(row.kind === "file" ? row.fileId : "") ?? 0);
+      const fileId = row.kind === "file" ? row.fileId : "";
+      fillRow(el, row, hiddenDown.get(fileId) ?? 0, hiddenUp.get(fileId) ?? 0);
       el.style.width = `${row.width}px`;
       el.style.transform = `translate(${row.x}px, ${row.y}px)`;
       if (entering) {
@@ -328,10 +465,10 @@ export function mountGraphView(
       el.remove();
       rowElements.delete(key);
     }
-    renderCaptions(view.columns);
+    renderCaptions(columns);
+    applyPaths();
     applySelection();
     syncToolbar();
-    syncStatus();
 
     if (recenter === "focus") centerFocus();
     else if (recenter === "auto") {
@@ -346,12 +483,13 @@ export function mountGraphView(
     el.replaceChildren();
     if (row.kind === "file") {
       const file = graph.files.get(row.fileId)!;
-      el.classList.add(`is-${file.kind}`);
+      el.classList.add(`is-${file.kind}`, `is-package-${packageOf(row.fileId)}`);
       el.classList.toggle("is-focus", row.fileId === focus);
       el.classList.toggle("is-workspace", file.workspace);
       el.classList.toggle("is-in-group", row.inGroup);
       el.title = file.displayPath;
       el.append(buildTreeItemContent(file.name, fileGlyphKind(file.name), row.line ? `:${row.line}` : "", "count"));
+      if (settings.view !== "neighbors") return;
       const opened = row.column > 0 && expandedDown.has(row.fileId);
       const openedUp = row.column < 0 && expandedUp.has(row.fileId);
       if (row.column >= 0 && (hiddenDown > 0 || opened)) {
@@ -373,6 +511,11 @@ export function mountGraphView(
     el.textContent = t("more", { count: row.count });
   }
 
+  function packageOf(fileId: string): string {
+    if (graph.files.get(fileId)?.workspace) return "workspace";
+    return (/^<([A-Z_]+)>/.exec(fileId)?.[1] ?? "other").toLowerCase().replace(/_/g, "-");
+  }
+
   function badge(side: "down" | "up", fileId: string, count: number | null): HTMLButtonElement {
     const label = count === null
       ? t("badge.collapse", { file: fileName(fileId) })
@@ -385,10 +528,10 @@ export function mountGraphView(
   }
 
   const captionEls: HTMLElement[] = [];
-  function renderCaptions(columns: Map<string, number>): void {
+  function renderCaptions(columns: Map<string, number> | null): void {
     for (const el of captionEls) el.remove();
     captionEls.length = 0;
-    if (!layout) return;
+    if (!layout || !columns) return;
     for (const column of [1, -1]) {
       const top = layout.rows.find((row) => row.column === column);
       if (!top) continue;
@@ -403,6 +546,45 @@ export function mountGraphView(
       nodesLayer.appendChild(el);
       captionEls.push(el);
     }
+  }
+
+  // ---- paths (structure view) ----
+  function pathsFor(target: string): Subgraph | null {
+    const reduced = !settings.structureImplied;
+    const found = settings.structureSide === "down"
+      ? pathsBetween(graph, focus, target, reduced)
+      : pathsBetween(graph, target, focus, reduced);
+    return found.nodes.size > 0 ? found : null;
+  }
+
+  function applyPaths(): void {
+    const on = !!pathGraph && !!layout;
+    canvas.classList.toggle("has-paths", on);
+    const rows = new Set<string>();
+    if (on) for (const fileId of pathGraph!.nodes) rows.add(layout!.rowOfFile.get(fileId) ?? "");
+    for (const [key, el] of rowElements) el.classList.toggle("is-path", rows.has(key));
+    const pairs = new Set(on ? pathGraph!.links.map((link) => `${layout!.rowOfFile.get(link.source)}\u0000${layout!.rowOfFile.get(link.target)}`) : []);
+    for (const path of edgesGroup.querySelectorAll<SVGPathElement>("path")) {
+      path.classList.toggle("is-path", pairs.has(`${path.dataset.from}\u0000${path.dataset.to}`));
+    }
+    clearPathButton.hidden = !on;
+  }
+
+  function showPaths(fileId: string): void {
+    if (fileId === focus) return;
+    pathTarget = fileId;
+    settings.view = "structure";
+    settings.structureSide = pathsBetween(graph, focus, fileId, false).nodes.size > 0 ? "down" : "up";
+    render("keep");
+    syncOutward();
+  }
+
+  function clearPaths(): void {
+    if (!pathTarget) return;
+    pathTarget = null;
+    pathGraph = null;
+    applyPaths();
+    syncStatus();
   }
 
   // Selection: the row, its edges and the rows they reach stay bright, the rest dims.
@@ -426,19 +608,15 @@ export function mountGraphView(
       el.classList.toggle("is-selected", key === selected);
       el.classList.toggle("is-linked", linked.has(key));
     }
+    const row = selected ? layout?.rowByKey.get(selected) : null;
     if (selected) {
-      const row = layout?.rowByKey.get(selected);
       const id = `shader-refgraph-row-${Math.abs(hashKey(selected))}`;
       rowElements.get(selected)!.id = id;
       canvas.setAttribute("aria-activedescendant", id);
-      if (row && row.kind === "file") status.dataset.selected = graph.files.get(row.fileId)!.displayPath;
-      else delete status.dataset.selected;
-      treePanel?.mark(row?.kind === "file" ? row.fileId : null);
     } else {
       canvas.removeAttribute("aria-activedescendant");
-      delete status.dataset.selected;
-      treePanel?.mark(null);
     }
+    treePanel?.mark(row?.kind === "file" ? row.fileId : null);
     syncStatus();
   }
 
@@ -459,28 +637,59 @@ export function mountGraphView(
       return span;
     }));
     crumbs.title = file.displayPath;
+    const structure = settings.view === "structure";
+    viewSwitch.set(settings.view);
+    upStepper.el.hidden = structure;
+    downStepper.el.hidden = structure;
+    sideSwitch.el.hidden = !structure;
+    directionSwitch.el.hidden = !structure;
+    sideSwitch.set(settings.structureSide);
+    directionSwitch.set(settings.direction);
     upStepper.value.textContent = String(settings.up);
     downStepper.value.textContent = String(settings.down);
     upStepper.less.disabled = settings.up <= 0;
     upStepper.more.disabled = settings.up >= MAX_NEIGHBOR_DEPTH;
     downStepper.less.disabled = settings.down <= 0;
     downStepper.more.disabled = settings.down >= MAX_NEIGHBOR_DEPTH;
-    impliedToggle.setAttribute("aria-pressed", String(settings.showImplied));
+    // A Pass narrows the includes side only.
+    passSelect.disabled = structure && settings.structureSide === "up";
+    impliedToggle.setAttribute("aria-pressed", String(structure ? settings.structureImplied : settings.showImplied));
     groupsToggle.setAttribute("aria-pressed", String(settings.groupFolders));
+    canvas.dataset.view = settings.view;
     canvas.setAttribute("aria-label", t("canvas.aria", { file: file.name }));
   }
 
   function syncStatus(): void {
-    const includes = includesOf(graph, focus);
-    const summary = t("status.summary", {
-      file: fileName(focus),
-      includes: includes.length,
-      needed: includes.filter((link) => !link.implied).length,
-      includers: includersOf(graph, focus).length,
-      visible: layout ? layout.rowOfFile.size : 0,
-    });
-    const picked = status.dataset.selected;
-    status.textContent = picked ? `${summary} · ${t("status.selected", { path: picked })}` : summary;
+    let summary: string;
+    if (pathGraph && pathTarget) {
+      const [from, to] = settings.structureSide === "down" ? [focus, pathTarget] : [pathTarget, focus];
+      summary = t("status.path", { from: fileName(from), to: fileName(to), files: pathGraph.nodes.size });
+    } else if (structureInfo) {
+      summary = t("status.structure", {
+        file: fileName(focus),
+        side: t(settings.structureSide === "down" ? "depth.down" : "depth.up"),
+        files: structureInfo.files,
+        links: structureInfo.links,
+      });
+      if (structureInfo.collapsed) summary = `${summary} · ${t("status.collapsed")}`;
+    } else {
+      const includes = includesOf(graph, focus);
+      summary = t("status.summary", {
+        file: fileName(focus),
+        includes: includes.length,
+        needed: includes.filter((link) => !link.implied).length,
+        includers: includersOf(graph, focus).length,
+        visible: layout ? layout.rowOfFile.size : 0,
+      });
+    }
+    const row = selected ? layout?.rowByKey.get(selected) : null;
+    statusText.textContent = row?.kind === "file"
+      ? `${summary} · ${t("status.selected", { path: graph.files.get(row.fileId)!.displayPath })}`
+      : summary;
+  }
+
+  function syncTree(): void {
+    treePanel?.show(focus, passes, passIndex);
   }
 
   // ---- passes of a `.shader` focus ----
@@ -504,8 +713,13 @@ export function mountGraphView(
         new Option(t("pass.all"), "-1"),
         ...passes.map((pass, i) => new Option(pass.name, String(i))),
       );
-      passSelect.value = "-1";
+      const wanted = pendingPass ? passes.findIndex((pass) => pass.name === pendingPass) : -1;
+      pendingPass = null;
+      passIndex = wanted;
+      passSelect.value = String(wanted);
       passSelect.hidden = false;
+      if (wanted >= 0) render("keep");
+      else syncTree();
     });
   }
 
@@ -525,9 +739,10 @@ export function mountGraphView(
     expandedUp.clear();
     openGroups.clear();
     fullGroups.clear();
+    pathTarget = null;
     selected = fileId;
     loadPasses();
-    render(recenter);
+    render(settings.view === "structure" ? "auto" : recenter);
     syncOutward();
   }
 
@@ -561,63 +776,73 @@ export function mountGraphView(
     }
   }
 
-  function changeSettings(change: Partial<ReferenceGraphSettings>): void {
+  function changeSettings(change: Partial<ReferenceGraphSettings>, recenter: Recenter = "keep"): void {
     Object.assign(settings, change);
     settings.down = clampNeighborDepth(settings.down);
     settings.up = clampNeighborDepth(settings.up);
-    render("keep");
+    render(recenter);
     syncOutward();
   }
 
-  function openHref(fileId: string): string {
+  function openHref(fileId: string, line?: number): string {
     const file = graph.files.get(fileId)!;
     const page = file.workspace ? "/ide/workspaces/" : "/ide/";
     const code = detectLocaleFromPathname(window.location.pathname || "/");
-    return withLocalePrefixByCode(`${page}?file=${encodeURIComponent(fileId)}`, code);
+    const lineQuery = line && line > 0 ? `&line=${line}` : "";
+    return withLocalePrefixByCode(`${page}?file=${encodeURIComponent(fileId)}${lineQuery}`, code);
   }
 
   function showRowMenu(fileId: string, point: { x: number; y: number }): void {
     const file = graph.files.get(fileId)!;
-    type Action = "focus" | "open" | "copy";
+    type Action = "focus" | "path" | "open" | "copy";
     showContextMenu<Action>({
       menuEl: host.menuEl,
       point,
       actions: [
         { id: "focus", label: t("menu.focus"), enabled: fileId !== focus, shortcut: "Enter" },
-        { id: "open", label: t(file.workspace ? "menu.openWorkspace" : "menu.openViewer"), enabled: true },
+        { id: "path", label: t("menu.path"), enabled: fileId !== focus },
+        { id: "open", label: t(file.workspace ? "menu.openWorkspace" : "menu.openViewer"), enabled: true, group: "open" },
         { id: "copy", label: t("menu.copyPath"), enabled: true, group: "copy" },
       ],
       onAction: (action) => {
         if (action === "focus") setFocus(fileId, "push", "keep");
+        else if (action === "path") showPaths(fileId);
         else if (action === "open") window.location.assign(openHref(fileId));
         else void navigator.clipboard?.writeText(file.workspace ? file.displayPath : fileId);
       },
     });
   }
 
-  // ---- keyboard: move through rows ----
-  function rowsInColumn(column: number): LayoutRow[] {
-    return layout ? layout.rows.filter((row) => row.column === column) : [];
-  }
-
+  // ---- keyboard: move to the nearest row in a direction, rows linked to this one first ----
   function moveSelection(direction: "left" | "right" | "up" | "down"): void {
     if (!layout) return;
-    const current = layout.rowByKey.get(selected ?? focus) ?? layout.rowByKey.get(focus);
+    const current = layout.rowByKey.get(selected ?? "") ?? layout.rowByKey.get(layout.rowOfFile.get(focus) ?? "");
     if (!current) return;
-    if (direction === "up" || direction === "down") {
-      const rows = rowsInColumn(current.column);
-      const index = rows.indexOf(current) + (direction === "down" ? 1 : -1);
-      if (rows[index]) select(rows[index]!.key);
+    if (!selected) {
+      select(current.key);
       return;
     }
-    const column = current.column + (direction === "right" ? 1 : -1);
-    const candidates = rowsInColumn(column);
-    if (candidates.length === 0) return;
+    const cx = current.x + current.width / 2;
+    const cy = current.y + ROW_HEIGHT / 2;
+    const ahead = layout.rows.filter((row) => {
+      if (row === current) return false;
+      const dx = row.x + row.width / 2 - cx;
+      const dy = row.y + ROW_HEIGHT / 2 - cy;
+      if (direction === "right") return dx > 1 && Math.abs(dy) <= Math.abs(dx) * 4;
+      if (direction === "left") return dx < -1 && Math.abs(dy) <= Math.abs(dx) * 4;
+      if (direction === "down") return dy > 1 && Math.abs(dx) <= Math.max(Math.abs(dy), row.width / 2 + current.width / 2);
+      return dy < -1 && Math.abs(dx) <= Math.max(Math.abs(dy), row.width / 2 + current.width / 2);
+    });
+    if (ahead.length === 0) return;
+    const horizontal = direction === "left" || direction === "right";
     const linked = new Set(layout.edges.filter((edge) => edge.from === current.key || edge.to === current.key).flatMap((edge) => [edge.from, edge.to]));
-    const pool = candidates.filter((row) => linked.has(row.key));
-    const nearest = (pool.length > 0 ? pool : candidates)
-      .reduce((best, row) => (Math.abs(row.y - current.y) < Math.abs(best.y - current.y) ? row : best));
-    select(nearest.key);
+    const pool = horizontal && ahead.some((row) => linked.has(row.key)) ? ahead.filter((row) => linked.has(row.key)) : ahead;
+    const cost = (row: LayoutRow): number => {
+      const dx = Math.abs(row.x + row.width / 2 - cx);
+      const dy = Math.abs(row.y + ROW_HEIGHT / 2 - cy);
+      return horizontal ? dx + dy * 2 : dy + dx * 2;
+    };
+    select(pool.reduce((best, row) => (cost(row) < cost(best) ? row : best)).key);
   }
 
   function hashKey(key: string): number {
@@ -626,19 +851,51 @@ export function mountGraphView(
     return hash;
   }
 
+  function keepInView(row: LayoutRow): void {
+    const rect = canvas.getBoundingClientRect();
+    const left = viewport.x + row.x * viewport.scale;
+    const top = viewport.y + row.y * viewport.scale;
+    const right = left + row.width * viewport.scale;
+    const bottom = top + ROW_HEIGHT * viewport.scale;
+    const margin = 24;
+    if (left < margin) viewport.x += margin - left;
+    else if (right > rect.width - margin) viewport.x -= right - (rect.width - margin);
+    if (top < margin) viewport.y += margin - top;
+    else if (bottom > rect.height - margin) viewport.y -= bottom - (rect.height - margin);
+    applyViewport();
+  }
+
   // ---- events ----
   backButton.addEventListener("click", () => goHistory("back"));
   forwardButton.addEventListener("click", () => goHistory("forward"));
+  for (const [value, b] of viewSwitch.buttons) {
+    b.addEventListener("click", () => {
+      if (settings.view === value) return;
+      if (value === "neighbors") pathTarget = null;
+      changeSettings({ view: value }, "auto");
+    });
+  }
+  for (const [value, b] of sideSwitch.buttons) {
+    b.addEventListener("click", () => {
+      pathTarget = null;
+      changeSettings({ structureSide: value }, "auto");
+    });
+  }
+  for (const [value, b] of directionSwitch.buttons) b.addEventListener("click", () => changeSettings({ direction: value }, "auto"));
   upStepper.less.addEventListener("click", () => changeSettings({ up: settings.up - 1 }));
   upStepper.more.addEventListener("click", () => changeSettings({ up: settings.up + 1 }));
   downStepper.less.addEventListener("click", () => changeSettings({ down: settings.down - 1 }));
   downStepper.more.addEventListener("click", () => changeSettings({ down: settings.down + 1 }));
-  impliedToggle.addEventListener("click", () => changeSettings({ showImplied: !settings.showImplied }));
+  impliedToggle.addEventListener("click", () => changeSettings(settings.view === "structure"
+    ? { structureImplied: !settings.structureImplied }
+    : { showImplied: !settings.showImplied }));
   groupsToggle.addEventListener("click", () => changeSettings({ groupFolders: !settings.groupFolders }));
   passSelect.addEventListener("change", () => {
     passIndex = Number(passSelect.value);
-    render("keep");
+    render(settings.view === "structure" ? "auto" : "keep");
+    syncOutward();
   });
+  clearPathButton.addEventListener("click", clearPaths);
   zoomOut.addEventListener("click", () => zoomCenter(viewport.scale / 1.2));
   zoomIn.addEventListener("click", () => zoomCenter(viewport.scale * 1.2));
   zoomValue.addEventListener("click", () => zoomCenter(1));
@@ -741,12 +998,11 @@ export function mountGraphView(
       activateRow(row.key);
     } else if (event.key === " " && row) {
       event.preventDefault();
-      if (row.kind === "file") {
-        const side = row.column < 0 ? "up" : "down";
-        if (row.column !== 0) toggleExpand(side, row.fileId);
-      } else activateRow(row.key);
+      if (row.kind !== "file") activateRow(row.key);
+      else if (settings.view === "neighbors" && row.column !== 0) toggleExpand(row.column < 0 ? "up" : "down", row.fileId);
     } else if (event.key === "Escape") {
-      select(null);
+      if (pathTarget) clearPaths();
+      else select(null);
     } else if (event.key === "ContextMenu" && row?.kind === "file") {
       event.preventDefault();
       const rect = rowElements.get(row.key)!.getBoundingClientRect();
@@ -757,20 +1013,6 @@ export function mountGraphView(
       zoomCenter(viewport.scale / 1.2);
     }
   });
-
-  function keepInView(row: LayoutRow): void {
-    const rect = canvas.getBoundingClientRect();
-    const left = viewport.x + row.x * viewport.scale;
-    const top = viewport.y + row.y * viewport.scale;
-    const right = left + row.width * viewport.scale;
-    const bottom = top + ROW_HEIGHT * viewport.scale;
-    const margin = 24;
-    if (left < margin) viewport.x += margin - left;
-    else if (right > rect.width - margin) viewport.x -= right - (rect.width - margin);
-    if (top < margin) viewport.y += margin - top;
-    else if (bottom > rect.height - margin) viewport.y -= bottom - (rect.height - margin);
-    applyViewport();
-  }
 
   root.addEventListener(SHADER_REFGRAPH_SET_ROOT_EVENT, (event: Event) => {
     const detail = (event as CustomEvent<ShaderRefGraphSetRootDetail>).detail;

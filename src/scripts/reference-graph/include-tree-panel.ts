@@ -1,19 +1,27 @@
-// Include hierarchy of the graph's file in the IDE side panel (plan §4.2 C, decision 3):
-// the files in the order the preprocessor reads them, with include guards assumed. A file
-// met again is listed where it is included but greyed, with where it came in first.
-// Click selects the file in the graph, double-click or Enter centers the graph on it.
+// Include hierarchy of the graph's file in the IDE side panel (plan §4.2 C, decision 3).
+// "Includes": the files in the order the preprocessor reads them, include guards assumed; a
+// `.shader` with several Passes gets one branch per Pass (each Pass is preprocessed on its
+// own). A file met again is greyed, its tooltip says where it came in first.
+// "Included by": the files that include it, outward; a file met again is greyed too.
+// Click selects the file in the graph, double-click or Enter centers the graph on it, the
+// line number opens the include line in the editor.
 
 import { ChevronDown, ChevronRight } from "lucide";
 import { createLucideIcon, type IconNode } from "../shared/ui/lucide-icon";
 import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/virtual-workspace-panel";
-import { includeTree, type IncludeGraph, type TreeEntry } from "./include-graph-model";
+import { compareFiles, includeTree, includersOf, type IncludeGraph, type ShaderPass } from "./include-graph-model";
 
 /** Levels open when a tree is drawn for a new file. */
 const OPEN_LEVELS = 2;
 
+export type IncludeTreePick =
+  | { action: "select" | "focus"; fileId: string }
+  /** Open `fileId` at `line` (the include line) in the editor. */
+  | { action: "open"; fileId: string; line: number };
+
 export type IncludeTreePanel = {
-  /** Draw the tree of `root` (only the include lines in `rootLines` when given: one Pass). */
-  show: (root: string, rootLines: ReadonlySet<number> | undefined) => void;
+  /** Draw the tree of `root`; `passIndex` ≥ 0 keeps one of `passes`. */
+  show: (root: string, passes: readonly ShaderPass[], passIndex: number) => void;
   /** Mark the file selected in the graph. */
   mark: (fileId: string | null) => void;
 };
@@ -22,26 +30,67 @@ type Labels = {
   aria: (file: string) => string;
   again: (file: string, line: number) => string;
   empty: string;
+  sides: { down: string; up: string };
+  openLine: (file: string, line: number) => string;
 };
 
-type Row = { key: string; entry: TreeEntry; level: number; parentKey: string | null; hasChildren: boolean };
+type Row = {
+  key: string;
+  level: number;
+  parentKey: string | null;
+  hasChildren: boolean;
+  /** A file row, or a Pass heading (`fileId` null). */
+  fileId: string | null;
+  label: string;
+  /** The include line and the file it is in (the editor link). */
+  line: number;
+  lineFile: string | null;
+  again: { file: string; line: number } | null;
+};
 
 export function mountIncludeTreePanel(
   listEl: HTMLElement,
   graph: IncludeGraph,
   labels: Labels,
-  onPick: (fileId: string, action: "select" | "focus") => void,
+  onPick: (pick: IncludeTreePick) => void,
 ): IncludeTreePanel {
   let rows: Row[] = [];
   const open = new Set<string>();
   let activeKey: string | null = null;
   let marked: string | null = null;
   let treeKey = "";
+  let side: "down" | "up" = "down";
+  let last: { root: string; passes: readonly ShaderPass[]; passIndex: number } | null = null;
+
+  const sideBar = document.createElement("div");
+  sideBar.className = "shader-ide-include-tree-sides";
+  sideBar.setAttribute("role", "group");
+  const sideButtons = (["down", "up"] as const).map((value) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "shader-ide-include-tree-side";
+    b.textContent = labels.sides[value];
+    b.addEventListener("click", () => {
+      if (side === value) return;
+      side = value;
+      syncSides();
+      if (last) {
+        treeKey = "";
+        build(last.root, last.passes, last.passIndex);
+      }
+    });
+    sideBar.appendChild(b);
+    return { value, b };
+  });
+  const syncSides = (): void => {
+    for (const { value, b } of sideButtons) b.setAttribute("aria-pressed", String(value === side));
+  };
+  syncSides();
 
   const treeEl = document.createElement("div");
   treeEl.className = "shader-ide-include-tree";
   treeEl.setAttribute("role", "tree");
-  listEl.replaceChildren(treeEl);
+  listEl.replaceChildren(sideBar, treeEl);
 
   function visibleRows(): Row[] {
     const shown: Row[] = [];
@@ -60,40 +109,55 @@ export function mountIncludeTreePanel(
     const shown = visibleRows();
     if (!activeKey || !shown.some((row) => row.key === activeKey)) activeKey = shown[0]?.key ?? null;
     treeEl.replaceChildren();
-    if (shown.length === 0) {
+    if (shown.length <= 1 && !shown[0]?.hasChildren) {
       const empty = document.createElement("p");
       empty.className = "shader-ide-empty";
       empty.textContent = labels.empty;
-      treeEl.appendChild(empty);
+      treeEl.append(...shown.map(drawRow), empty);
       return;
     }
-    for (const row of shown) {
-      const file = graph.files.get(row.entry.fileId);
-      const item = document.createElement("div");
-      item.className = "shader-ide-item shader-ide-include-tree-row";
-      item.setAttribute("role", "treeitem");
-      item.setAttribute("aria-level", String(row.level + 1));
-      item.setAttribute("aria-selected", String(row.entry.fileId === marked && row.entry.first));
-      item.tabIndex = row.key === activeKey ? 0 : -1;
-      item.dataset.key = row.key;
-      item.style.paddingLeft = `${0.3 + row.level * 0.75}rem`;
-      item.classList.toggle("is-again", !row.entry.first);
-      item.classList.toggle("is-marked", row.entry.fileId === marked);
-      const twisty = document.createElement("span");
-      twisty.className = "shader-ide-include-tree-twisty";
-      if (row.hasChildren) {
-        const expanded = open.has(row.key);
-        item.setAttribute("aria-expanded", String(expanded));
-        twisty.appendChild(createLucideIcon((expanded ? ChevronDown : ChevronRight) as IconNode, "shader-ide-tree-twisty-icon"));
-      }
-      const name = file?.name ?? row.entry.fileId;
-      const meta = row.entry.line > 0 ? String(row.entry.line) : "";
-      item.append(twisty, buildTreeItemContent(name, fileGlyphKind(name), meta, "count"));
-      item.title = row.entry.first
-        ? (file?.displayPath ?? row.entry.fileId)
-        : labels.again(graph.files.get(row.entry.firstAt.parent)?.name ?? row.entry.firstAt.parent, row.entry.firstAt.line);
-      treeEl.appendChild(item);
+    treeEl.append(...shown.map(drawRow));
+  }
+
+  function drawRow(row: Row): HTMLElement {
+    const item = document.createElement("div");
+    item.className = "shader-ide-item shader-ide-include-tree-row";
+    item.setAttribute("role", "treeitem");
+    item.setAttribute("aria-level", String(row.level + 1));
+    const isMarked = row.fileId !== null && row.fileId === marked;
+    item.setAttribute("aria-selected", String(isMarked && !row.again));
+    item.tabIndex = row.key === activeKey ? 0 : -1;
+    item.dataset.key = row.key;
+    item.style.paddingLeft = `${0.3 + row.level * 0.75}rem`;
+    item.classList.toggle("is-again", !!row.again);
+    item.classList.toggle("is-pass", row.fileId === null);
+    item.classList.toggle("is-marked", isMarked);
+    const twisty = document.createElement("span");
+    twisty.className = "shader-ide-include-tree-twisty";
+    if (row.hasChildren) {
+      const expanded = open.has(row.key);
+      item.setAttribute("aria-expanded", String(expanded));
+      twisty.appendChild(createLucideIcon((expanded ? ChevronDown : ChevronRight) as IconNode, "shader-ide-tree-twisty-icon"));
     }
+    const content = row.fileId === null
+      ? buildTreeItemContent(row.label, "folder-open", "", "count")
+      : buildTreeItemContent(row.label, fileGlyphKind(row.label), "", "count");
+    item.append(twisty, content);
+    if (row.line > 0 && row.lineFile) {
+      const lineLink = document.createElement("a");
+      lineLink.className = "shader-ide-include-tree-line";
+      lineLink.textContent = String(row.line);
+      lineLink.title = labels.openLine(graph.files.get(row.lineFile)?.name ?? row.lineFile, row.line);
+      lineLink.dataset.line = String(row.line);
+      lineLink.tabIndex = -1;
+      content.appendChild(lineLink);
+    }
+    item.title = row.fileId === null
+      ? row.label
+      : row.again
+        ? labels.again(graph.files.get(row.again.file)?.name ?? row.again.file, row.again.line)
+        : (graph.files.get(row.fileId)?.displayPath ?? row.fileId);
+    return item;
   }
 
   function rowOf(target: EventTarget | null): Row | null {
@@ -117,19 +181,30 @@ export function mountIncludeTreePanel(
     el?.scrollIntoView({ block: "nearest" });
   }
 
+  function pick(row: Row, action: "select" | "focus"): void {
+    if (row.fileId === null) return;
+    if (action === "focus" && row.level === 0) return;
+    onPick({ action, fileId: row.fileId });
+  }
+
   treeEl.addEventListener("click", (event) => {
     const row = rowOf(event.target);
     if (!row) return;
     activate(row.key, false);
-    if (event.target instanceof Element && event.target.closest(".shader-ide-include-tree-twisty")) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest(".shader-ide-include-tree-line") && row.lineFile) {
+      onPick({ action: "open", fileId: row.lineFile, line: row.line });
+      return;
+    }
+    if (target?.closest(".shader-ide-include-tree-twisty") || row.fileId === null) {
       toggle(row);
       return;
     }
-    onPick(row.entry.fileId, "select");
+    pick(row, "select");
   });
   treeEl.addEventListener("dblclick", (event) => {
     const row = rowOf(event.target);
-    if (row && row.level > 0) onPick(row.entry.fileId, "focus");
+    if (row) pick(row, "focus");
   });
   treeEl.addEventListener("keydown", (event) => {
     const shown = visibleRows();
@@ -140,7 +215,7 @@ export function mountIncludeTreePanel(
       if (!next) return;
       event.preventDefault();
       activate(next.key, true);
-      onPick(next.entry.fileId, "select");
+      pick(next, "select");
     };
     switch (event.key) {
       case "ArrowDown": go(shown[index + 1]); break;
@@ -159,39 +234,105 @@ export function mountIncludeTreePanel(
         break;
       case "Enter":
         event.preventDefault();
-        if (row.level > 0) onPick(row.entry.fileId, "focus");
+        if (row.fileId === null) toggle(row);
+        else pick(row, "focus");
         break;
     }
   });
 
-  return {
-    show(root, rootLines) {
-      const key = `${root}\u0000${rootLines ? [...rootLines].join(",") : "*"}`;
-      if (key === treeKey) return;
-      treeKey = key;
-      const tree = includeTree(graph, root, rootLines);
-      rows = [];
-      open.clear();
-      const walk = (entry: TreeEntry, level: number, parentKey: string | null, path: string): void => {
+  function add(row: Omit<Row, "hasChildren">, childCount: number): string {
+    rows.push({ ...row, hasChildren: childCount > 0 });
+    if (childCount > 0 && row.level < OPEN_LEVELS) open.add(row.key);
+    return row.key;
+  }
+
+  /** The preprocessing tree under `parentKey` (one Pass when `lines` is given). */
+  function addIncludes(root: string, lines: ReadonlySet<number> | undefined, level: number, parentKey: string): void {
+    const tree = includeTree(graph, root, lines);
+    const walk = (fileId: string, depth: number, key: string): void => {
+      for (const entry of tree.children.get(fileId) ?? []) {
         const children = entry.first ? (tree.children.get(entry.fileId) ?? []) : [];
-        const rowKey = `${path}/${entry.fileId}:${entry.line}`;
-        rows.push({ key: rowKey, entry, level, parentKey, hasChildren: children.length > 0 });
-        if (children.length > 0 && level < OPEN_LEVELS) open.add(rowKey);
-        for (const child of children) walk(child, level + 1, rowKey, rowKey);
-      };
-      walk({ fileId: root, line: 0, first: true, firstAt: { parent: root, line: 0 } }, 0, null, "");
-      treeEl.setAttribute("aria-label", labels.aria(graph.files.get(root)?.name ?? root));
-      activeKey = null;
-      draw();
-    },
+        const childKey = add({
+          key: `${key}/${entry.fileId}:${entry.line}`,
+          level: depth,
+          parentKey: key,
+          fileId: entry.fileId,
+          label: graph.files.get(entry.fileId)?.name ?? entry.fileId,
+          line: entry.line,
+          lineFile: fileId,
+          again: entry.first ? null : { file: entry.firstAt.parent, line: entry.firstAt.line },
+        }, children.length);
+        if (entry.first) walk(entry.fileId, depth + 1, childKey);
+      }
+    };
+    walk(root, level, parentKey);
+  }
+
+  /** Files that include `root`, outward; each file is opened once. */
+  function addIncluders(root: string, parentKey: string): void {
+    const seen = new Map<string, { file: string; line: number }>([[root, { file: root, line: 0 }]]);
+    const walk = (fileId: string, depth: number, key: string): void => {
+      const links = includersOf(graph, fileId)
+        .slice()
+        .sort((a, b) => compareFiles(graph.files.get(a.source)!, graph.files.get(b.source)!));
+      for (const link of links) {
+        const earlier = seen.get(link.source);
+        const line = link.lines[0] ?? 0;
+        if (!earlier) seen.set(link.source, { file: fileId, line });
+        const childKey = add({
+          key: `${key}/${link.source}:${line}`,
+          level: depth,
+          parentKey: key,
+          fileId: link.source,
+          label: graph.files.get(link.source)?.name ?? link.source,
+          line,
+          lineFile: link.source,
+          again: earlier ?? null,
+        }, earlier ? 0 : includersOf(graph, link.source).length);
+        if (!earlier) walk(link.source, depth + 1, childKey);
+      }
+    };
+    walk(root, 1, parentKey);
+  }
+
+  function build(root: string, passes: readonly ShaderPass[], passIndex: number): void {
+    last = { root, passes, passIndex };
+    const key = `${side}\u0000${root}\u0000${passes.length}\u0000${passIndex}`;
+    if (key === treeKey) return;
+    treeKey = key;
+    rows = [];
+    open.clear();
+    const name = graph.files.get(root)?.name ?? root;
+    const rootKey = add({ key: "root", level: 0, parentKey: null, fileId: root, label: name, line: 0, lineFile: null, again: null }, 1);
+    if (side === "up") {
+      addIncluders(root, rootKey);
+    } else if (passes.length > 1 && passIndex < 0) {
+      // Each Pass on its own: its includes, then what they bring in.
+      passes.forEach((pass, i) => {
+        const passKey = add({ key: `pass:${i}`, level: 1, parentKey: rootKey, fileId: null, label: pass.name, line: 0, lineFile: null, again: null }, pass.lines.length);
+        addIncludes(root, new Set(pass.lines), 2, passKey);
+      });
+    } else {
+      addIncludes(root, passIndex >= 0 ? new Set(passes[passIndex]!.lines) : undefined, 1, rootKey);
+    }
+    // The root row has children only when something was added under it.
+    rows[0]!.hasChildren = rows.length > 1;
+    if (!rows[0]!.hasChildren) open.delete(rootKey);
+    treeEl.setAttribute("aria-label", labels.aria(name));
+    activeKey = null;
+    draw();
+  }
+
+  return {
+    show: build,
     mark(fileId) {
       if (fileId === marked) return;
       marked = fileId;
       for (const el of treeEl.querySelectorAll<HTMLElement>("[data-key]")) {
         const row = rows.find((candidate) => candidate.key === el.dataset.key);
-        const on = !!row && row.entry.fileId === fileId;
+        const on = !!row && row.fileId !== null && row.fileId === fileId;
         el.classList.toggle("is-marked", on);
-        el.setAttribute("aria-selected", String(on && row!.entry.first));
+        el.setAttribute("aria-selected", String(on && !row!.again));
       }
       treeEl.querySelector<HTMLElement>(".is-marked:not(.is-again)")?.scrollIntoView({ block: "nearest" });
     },

@@ -2200,6 +2200,53 @@
     opacity: 0.5;
   }
 
+  .shader-code-viewer-root--ide .shader-ide-include-tree-sides {
+    display: flex;
+    gap: 0.2rem;
+    padding: 0.3rem 0.3rem 0.1rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-side {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.18rem 0.3rem;
+    border: 1px solid var(--ide-border);
+    border-radius: 0.2rem;
+    background: transparent;
+    color: var(--ide-muted);
+    font-family: var(--ide-ui-font);
+    font-size: 0.66rem;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-side[aria-pressed="true"] {
+    border-color: var(--ide-docs-accent);
+    color: var(--ide-text);
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-row.is-pass {
+    color: var(--ide-text);
+    font-weight: 600;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-line {
+    padding: 0 0.15rem;
+    border-radius: 0.15rem;
+    color: var(--ide-muted);
+    font-size: 0.6rem;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-line:hover {
+    color: var(--ide-docs-accent);
+    text-decoration: underline;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-include-tree-twisty {
     display: inline-flex;
     align-items: center;

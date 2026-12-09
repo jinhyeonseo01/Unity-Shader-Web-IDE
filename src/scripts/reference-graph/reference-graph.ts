@@ -1,5 +1,6 @@
 // Graph page entry: builds the include graph from the IDE's manifest and mounts the view.
 // The first file: `?file=`, then the root's `data-file-id` (session), then URP Lit.shader.
+// The URL's `view`, `down`, `up`, `side`, `dir` and `pass` win over the session's settings.
 
 import { loadUiText } from "../../i18n/ui";
 import { buildIncludeGraph, compareFiles, type IncludeGraph } from "./include-graph-model";
@@ -34,6 +35,12 @@ function initialSettings(root: HTMLElement): ReferenceGraphSettings {
     const value = params.get(side);
     if (value !== null && /^\d+$/.test(value)) settings[side] = clampNeighborDepth(Number(value));
   }
+  const view = params.get("view");
+  if (view === "neighbors" || view === "structure") settings.view = view;
+  const structureSide = params.get("side");
+  if (structureSide === "down" || structureSide === "up") settings.structureSide = structureSide;
+  const direction = params.get("dir");
+  if (direction === "LR" || direction === "TB") settings.direction = direction;
   return settings;
 }
 
@@ -51,7 +58,8 @@ async function bootstrap(root: HTMLElement, manifest: ReferenceGraphManifest, ho
   const graph = buildIncludeGraph(manifest);
   const focus = initialFocus(graph, root);
   if (!focus) throw new Error(formatReferenceGraphText(locale, "error.noFiles"));
-  mountGraphView(root, graph, locale, host, { focus, settings: initialSettings(root) });
+  const pass = new URL(window.location.href).searchParams.get("pass");
+  mountGraphView(root, graph, manifest, locale, host, { focus, settings: initialSettings(root), pass: pass || null });
 }
 
 export function mountShaderReferenceGraphs(roots: HTMLElement[], manifest: ReferenceGraphManifest, host: ReferenceGraphHost): void {

@@ -272,7 +272,13 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
   - `graph-settings.ts`: 세션에 남는 설정 `{ down, up, showImplied, groupFolders }`(`data-rg-settings`, 최근 기록의 `graphSettings`). URL은 `?file=&down=&up=`(기본값은 뺀다).
   - IDE와는 이벤트 둘: `shader-refgraph:set-root`(파일 패널 → 그래프), `shader-refgraph:state-changed`(그래프 → 파일 패널 표시·세션 저장). `.shader`의 Pass 줄은 `index-v5-bridge.ts`의 `shaderStructureOf`로 읽는다.
 - [x] **G4 Include 계층 트리**(2026-12-09): 왼쪽 레일의 사이드 뷰 `includes`(Graph 페이지에서만, Outline과 같은 장치). `include-tree-panel.ts`가 그래프 파일의 전처리 순서 트리를 그린다(두 단계까지 펼침, Pass를 고르면 그 Pass만). 다시 만난 파일은 흐리게, 툴팁에 처음 들어온 곳. 클릭은 그래프에서 선택, 더블클릭·Enter는 그 파일로 가운데 옮기기, 화살표·Home/End로 이동(`role="tree"`). 그래프에서 고른 파일은 트리에도 표시된다.
+  - G5와 함께 마저 채움: `.shader`(Pass가 둘 이상이고 "모든 Pass")는 첫 단계가 Pass, 위쪽 단추로 `include` / `include하는 곳` 방향 전환(include하는 곳 트리도 파일마다 한 번만 펼침), 줄 번호를 누르면 그 include 줄을 편집기에서 연다(`/ide/?file=…&line=…`).
 
+- [x] **G5 전체 구조 보기**(2026-12-09): 도구 막대의 `이웃 | 전체 구조`. `structure-layout.ts`가 초점의 한쪽 폐포를 `@dagrejs/dagre` 3.1.4로 배치(network-simplex 층, 무게중심 순서, BK 좌표), 간접 선은 기본으로 빼고(이행 축약, 보기마다 따로 켜고 끔) 간접 선은 층 배정에 무게 0. 방향 `→ | ↓`(LR/TB), `include | include하는 곳` 방향. 폴더 묶기가 켜지면 폴더 = dagre 클러스터 상자(이름은 위 테두리), 파일이 150개를 넘으면 폴더를 닫은 채로 시작(누르면 열림). 패키지는 행 왼쪽 띠 색(URP 파랑, URP Config 청록, Core 보라, Built-in 주황, 워크스페이스 초록). `.shader`의 Pass 선택은 include 쪽에 그대로 적용.
+  - 경로 보기: 오른쪽 클릭 "여기까지 경로 보기" → 전체 구조 보기로 바꾸고 초점과 그 파일 사이 모든 경로(`pathsBetween`)만 밝게, 나머지는 흐리게. 상태 줄에 경로 파일 수와 "경로 지우기"(Esc).
+  - 시간: Lit.shader 배치가 데워진 뒤 평균 약 35ms(첫 번째는 더 김)라 §4.5의 16ms를 넘는다 → `structure-layout.worker.ts`(모듈 워커)에서 배치한다. 이름 폭은 페이지에서 재서 매니페스트와 함께 한 번 보낸다. 워커가 없거나 실패하면 페이지에서 배치. dagre는 워커 청크와 대체 경로용 지연 청크에만 들어간다.
+  - URL: `?file=&view=structure&side=up&dir=TB&pass=ForwardLit&down=&up=`(기본값은 뺀다). 세션 설정에 `view`, `structureSide`, `direction`, `structureImplied` 추가.
+  - 검사(`check-include-graph-model`): Lit·Lighting·Common·Core 이웃 배치에 겹치는 행 0, Lit·Lighting·Core 처음 칸 ≤ 60(Common.hlsl은 62칸이라 기준 밖), Lit 구조 99파일·축약 137선·전체 175선, LR·TB 겹침 0, Pass 하나는 더 적은 파일, Common.hlsl include하는 곳(150 초과)은 닫힌 폴더로 80행 미만, 배치 시간 출력.
 ## 6. 결정 (2026-12-09)
 
 1. **기본 = 이웃 보기**, 힘 시뮬레이션·방사형 배치 삭제. 단, 처음 보이는 양은 처음 제안(1단계)보다 크게: 양쪽 2단계, 열 20개 초과일 때만 폴더 묶음, 묶음은 12개씩(§4.2 A).

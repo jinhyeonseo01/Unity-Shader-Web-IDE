@@ -17,6 +17,8 @@ import {
   type ShaderStructureRow,
 } from "../../../src/scripts/reference-graph/include-graph-model";
 import type { ReferenceGraphManifest } from "../../../src/scripts/reference-graph/types";
+import { ROW_HEIGHT, layoutNeighborhood, type GraphLayout } from "../../../src/scripts/reference-graph/neighbor-layout";
+import { STRUCTURE_COLLAPSE_LIMIT, layoutStructure } from "../../../src/scripts/reference-graph/structure-layout";
 
 // The include graph model (docs/plans/GRAPH_REDESIGN_PLAN.md §5 G1) against the committed
 // Index v5 (release/index-v5): the counts the plan measured, a `.shader`'s passes, the
@@ -263,4 +265,47 @@ const buildMs = performance.now() - started;
   ], "shader and SubShader heads come first in each pass");
 }
 
-console.log(`[check-include-graph-model] ok (build ${buildMs.toFixed(1)} ms for ${graph.files.size} files)`);
+// ---- layouts (G2 neighbourhood, G5 structure): no two rows overlap ----
+let structureMs = 0;
+{
+  const measure = (text: string): number => text.length * 7;
+  const overlaps = (layout: GraphLayout): string[] => {
+    const found: string[] = [];
+    const rows = layout.rows;
+    for (let i = 0; i < rows.length; i += 1) {
+      for (let j = i + 1; j < rows.length; j += 1) {
+        const a = rows[i]!;
+        const b = rows[j]!;
+        if (a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + ROW_HEIGHT && b.y < a.y + ROW_HEIGHT) found.push(`${a.key} × ${b.key}`);
+      }
+    }
+    return found;
+  };
+  for (const name of [LIT, LIGHTING, "<CORE>/ShaderLibrary/Common.hlsl", "<URP>/ShaderLibrary/Core.hlsl"]) {
+    const view = neighborhood(graph, name, { down: DEFAULT_NEIGHBOR_DEPTH, up: DEFAULT_NEIGHBOR_DEPTH });
+    const layout = layoutNeighborhood(graph, view, { groupFolders: true, showImplied: true, openGroups: new Set(), fullGroups: new Set(), measure });
+    assertEqual(overlaps(layout), [], `${name}: neighbourhood rows do not overlap`);
+    // Plan G2: at most 60 cells at first for Lit, Lighting and the Core.hlsl hub.
+    if (!name.includes("Common")) assert(layout.rows.length <= 60, `${name}: at most 60 cells at first (${layout.rows.length})`);
+  }
+
+  const options = { side: "down" as const, direction: "LR" as const, showImplied: false, groupFolders: false, openFolders: new Set<string>(), measure };
+  // The first layout pays for warming up; the plan's 16 ms budget is about the next ones.
+  const lit = layoutStructure(graph, LIT, options);
+  const started = performance.now();
+  for (let i = 0; i < 5; i += 1) layoutStructure(graph, LIT, options);
+  structureMs = (performance.now() - started) / 5;
+  assertEqual([lit.subgraph.nodes.size, lit.subgraph.links.length], [99, 137], "Lit structure: 99 files, 137 links reduced");
+  assertEqual(overlaps(lit), [], "Lit structure rows do not overlap");
+  assertEqual(layoutStructure(graph, LIT, { ...options, showImplied: true }).subgraph.links.length, 175, "Lit structure with implied links: 175");
+  const tb = layoutStructure(graph, LIT, { ...options, direction: "TB", groupFolders: true });
+  assertEqual(overlaps(tb), [], "Lit structure, top to bottom with folder boxes: rows do not overlap");
+  assert(tb.boxes.length > 0, "folder boxes are drawn");
+  const forward = layoutStructure(graph, LIT, { ...options, focusLines: new Set(shaderPasses(structureRows(LIT), includesOf(graph, LIT).flatMap((link) => link.lines))[0]!.lines) });
+  assert(forward.subgraph.nodes.size < 99 && forward.subgraph.nodes.size > 10, `one Pass draws fewer files (${forward.subgraph.nodes.size})`);
+  const common = layoutStructure(graph, "<CORE>/ShaderLibrary/Common.hlsl", { ...options, side: "up", groupFolders: true });
+  assert(common.subgraph.nodes.size > STRUCTURE_COLLAPSE_LIMIT && common.collapsed, `Common.hlsl includers start with closed folders (${common.subgraph.nodes.size} files)`);
+  assert(common.rows.length < 80, `closed folders keep the rows few (${common.rows.length})`);
+}
+
+console.log(`[check-include-graph-model] ok (build ${buildMs.toFixed(1)} ms for ${graph.files.size} files; Lit structure layout ${structureMs.toFixed(1)} ms)`);

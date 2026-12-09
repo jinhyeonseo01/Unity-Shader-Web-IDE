@@ -24,6 +24,7 @@ const ROW_CHROME = 64;
 
 export type LayoutRow = {
   key: string;
+  /** Neighbourhood: steps from the focus (includers negative). Structure: dagre rank. */
   column: number;
   x: number;
   y: number;
@@ -45,8 +46,13 @@ export type LayoutEdge = {
   path: string;
 };
 
-export type NeighborLayout = {
+/** A folder drawn as a box around its files (structure view). */
+export type LayoutBox = { key: string; label: string; x: number; y: number; width: number; height: number };
+
+/** What the view draws: rows (files, folder groups), boxes behind them, curves between rows. */
+export type GraphLayout = {
   rows: LayoutRow[];
+  boxes: LayoutBox[];
   rowByKey: Map<string, LayoutRow>;
   /** The row a visible file is drawn in: its own, or its folder group's. */
   rowOfFile: Map<string, string>;
@@ -73,7 +79,7 @@ type ColumnItem =
   | { type: "file"; fileId: string }
   | { type: "folder"; folder: string; fileIds: string[] };
 
-export function layoutNeighborhood(graph: IncludeGraph, view: Neighborhood, options: NeighborLayoutOptions): NeighborLayout {
+export function layoutNeighborhood(graph: IncludeGraph, view: Neighborhood, options: NeighborLayoutOptions): GraphLayout {
   const columns = [...new Set(view.columns.values())].sort((a, b) => a - b);
   const itemsByColumn = new Map<number, ColumnItem[]>();
   for (const column of columns) {
@@ -203,7 +209,7 @@ export function layoutNeighborhood(graph: IncludeGraph, view: Neighborhood, opti
     bounds.maxX = Math.max(bounds.maxX, row.x + row.width);
     bounds.maxY = Math.max(bounds.maxY, row.y + ROW_HEIGHT);
   }
-  return { rows, rowByKey, rowOfFile, edges, columns, bounds };
+  return { rows, boxes: [], rowByKey, rowOfFile, edges, columns, bounds };
 }
 
 /** Horizontal curve from the including row to the included one (a loop beside the column when both share it). */
