@@ -614,6 +614,7 @@ export const GRAPH_TEXT: GraphTextTable = {
   "menu.openViewer": "Shaders で開く",
   "menu.openWorkspace": "Workspaces で開く",
   "menu.copyPath": "パスをコピー",
+  "crumbs.find": "ほかのファイルを探す",
   "view.label": "表示",
   "view.neighbors": "近傍",
   "view.structure": "全体構造",

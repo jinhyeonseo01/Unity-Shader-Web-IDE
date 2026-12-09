@@ -612,6 +612,7 @@ export const GRAPH_TEXT: GraphTextTable = {
   "menu.openViewer": "在 Shaders 中開啟",
   "menu.openWorkspace": "在 Workspaces 中開啟",
   "menu.copyPath": "複製路徑",
+  "crumbs.find": "尋找其他檔案",
   "view.label": "檢視",
   "view.neighbors": "鄰近",
   "view.structure": "整體結構",

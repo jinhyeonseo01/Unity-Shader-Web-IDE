@@ -279,6 +279,7 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
   - 시간: Lit.shader 배치가 데워진 뒤 평균 약 35ms(첫 번째는 더 김)라 §4.5의 16ms를 넘는다 → `structure-layout.worker.ts`(모듈 워커)에서 배치한다. 이름 폭은 페이지에서 재서 매니페스트와 함께 한 번 보낸다. 워커가 없거나 실패하면 페이지에서 배치. dagre는 워커 청크와 대체 경로용 지연 청크에만 들어간다.
   - URL: `?file=&view=structure&side=up&dir=TB&pass=ForwardLit&down=&up=`(기본값은 뺀다). 세션 설정에 `view`, `structureSide`, `direction`, `structureImplied` 추가.
   - 검사(`check-include-graph-model`): Lit·Lighting·Common·Core 이웃 배치에 겹치는 행 0, Lit·Lighting·Core 처음 칸 ≤ 60(Common.hlsl은 62칸이라 기준 밖), Lit 구조 99파일·축약 137선·전체 175선, LR·TB 겹침 0, Pass 하나는 더 적은 파일, Common.hlsl include하는 곳(150 초과)은 닫힌 폴더로 80행 미만, 배치 시간 출력.
+- [x] **G6 정리**(2026-12-09): 옛 그래프의 흔적 정리(`types.ts`의 Pass 범위 타입·옛 주석, 안 쓰는 문자열 없음 확인), 도구 막대 경로를 누르면 사이드바 파일 검색으로 간다(결정 4, 좁은 화면에서도 파일을 바꾸는 길). 도움말 `graph.md` 10개 언어를 새 화면 기준으로 다시 썼고, 스크린샷 단계(`tools/capture-help-screenshots.mjs`)는 Lit.shader 이웃 보기를 그대로 찍는다.
 ## 6. 결정 (2026-12-09)
 
 1. **기본 = 이웃 보기**, 힘 시뮬레이션·방사형 배치 삭제. 단, 처음 보이는 양은 처음 제안(1단계)보다 크게: 양쪽 2단계, 열 20개 초과일 때만 폴더 묶음, 묶음은 12개씩(§4.2 A).

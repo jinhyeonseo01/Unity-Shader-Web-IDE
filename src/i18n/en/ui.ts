@@ -646,6 +646,7 @@ export const GRAPH_TEXT = {
   "menu.openViewer": "Open in Shaders",
   "menu.openWorkspace": "Open in Workspaces",
   "menu.copyPath": "Copy path",
+  "crumbs.find": "Find another file",
   "view.label": "View",
   "view.neighbors": "Neighbors",
   "view.structure": "Whole structure",

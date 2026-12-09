@@ -656,6 +656,11 @@ export function createWorkbenchPagesSurfaceController(
           menuEl: state.layout.workspaceContextMenuEl,
           loadShaderStructure: shaderStructureOf,
           treeListEl: state.layout.includeTreeListEl,
+          findFile: () => {
+            if (!state.sideViews.isShown("files")) state.sideViews.show("files");
+            state.layout.filesSearchInputEl.focus();
+            state.layout.filesSearchInputEl.select();
+          },
         });
         state.graphBootstrapped = true;
       })

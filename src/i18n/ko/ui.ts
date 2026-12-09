@@ -640,6 +640,7 @@ export const GRAPH_TEXT: GraphTextTable = {
   "menu.openViewer": "Shaders에서 열기",
   "menu.openWorkspace": "Workspaces에서 열기",
   "menu.copyPath": "경로 복사",
+  "crumbs.find": "다른 파일 찾기",
   "view.label": "보기",
   "view.neighbors": "이웃",
   "view.structure": "전체 구조",

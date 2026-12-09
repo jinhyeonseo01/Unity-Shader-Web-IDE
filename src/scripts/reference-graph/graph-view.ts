@@ -50,6 +50,8 @@ export type ReferenceGraphHost = {
   loadShaderStructure: (fileId: string) => Promise<ShaderStructureRow[] | null>;
   /** List element of the IDE's include hierarchy panel. */
   treeListEl?: HTMLElement;
+  /** Show the IDE's file search (the toolbar path was pressed: pick another file). */
+  findFile?: () => void;
 };
 
 export type GraphViewInitial = {
@@ -154,8 +156,10 @@ export function mountGraphView(
   toolbar.setAttribute("aria-label", t("toolbar.aria"));
   const backButton = button("shader-refgraph-tool", t("history.back"), icon(ChevronLeft));
   const forwardButton = button("shader-refgraph-tool", t("history.forward"), icon(ChevronRight));
-  const crumbs = document.createElement("div");
+  const crumbs = document.createElement("button");
+  crumbs.type = "button";
   crumbs.className = "shader-refgraph-crumbs";
+  crumbs.disabled = !host.findFile;
   const spacer = document.createElement("div");
   spacer.className = "shader-refgraph-toolbar-spacer";
   const viewSwitch = segmented(t("view.label"), [
@@ -472,8 +476,8 @@ export function mountGraphView(
 
     if (recenter === "focus") centerFocus();
     else if (recenter === "auto") {
-      const scale = fitScale();
-      if (scale >= FIT_MIN_SCALE) fit();
+      // The structure view opens as an overview; the neighbourhood stays readable (focus at 100%).
+      if (settings.view === "structure" || fitScale() >= FIT_MIN_SCALE) fit();
       else centerFocus(1);
     }
   }
@@ -636,7 +640,9 @@ export function mountGraphView(
       span.textContent = part;
       return span;
     }));
-    crumbs.title = file.displayPath;
+    crumbs.title = `${file.displayPath}
+${t("crumbs.find")}`;
+    crumbs.setAttribute("aria-label", `${file.displayPath}. ${t("crumbs.find")}`);
     const structure = settings.view === "structure";
     viewSwitch.set(settings.view);
     upStepper.el.hidden = structure;
@@ -866,6 +872,7 @@ export function mountGraphView(
   }
 
   // ---- events ----
+  crumbs.addEventListener("click", () => host.findFile?.());
   backButton.addEventListener("click", () => goHistory("back"));
   forwardButton.addEventListener("click", () => goHistory("forward"));
   for (const [value, b] of viewSwitch.buttons) {
