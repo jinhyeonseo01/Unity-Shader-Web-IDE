@@ -4,17 +4,17 @@
 
 | 브랜치 | 쓰임 |
 |---|---|
-| `dev` | 기능을 만드는 중인 작업. 커밋은 여기에 한다 |
-| `preview` | 빌드가 되는 작업 단위가 끝날 때마다 `dev`를 머지한다. **외부 기여 PR도 여기로 받는다**(Squash merge) |
-| `main` | 배포 전용. 배포할 때만 `preview`를 머지하고 push한다. 직접 커밋하지 않는다 |
+| `dev` | 기능을 만드는 중인 작업. 커밋은 여기에 한다. 외부에 열지 않는다 |
+| `main` | 통합 브랜치이자 기본 브랜치. 빌드가 되는 작업 단위가 끝날 때마다 `dev`를 머지한다(`--no-ff`). **외부 기여 PR도 여기로 받는다**(Squash merge). 항상 빌드되는 상태를 지킨다 |
+| `production` | 배포 전용. 배포할 때만 `main`을 머지하고 push한다. 직접 커밋하지 않는다 |
 
-`main`에 push하면 실제로 배포된다.
+`production`에 push하면 실제로 배포된다. 2026-12-09에 배포 브랜치를 `main`에서 `production`으로 옮기고 `preview`를 없앴다(외부 PR이 기본 브랜치 `main`으로 자연스럽게 오도록).
 
-외부 기여는 `preview`에서 갈라져 `preview`로 PR을 보낸다(`CONTRIBUTING.md`). `dev`에는 아직 머지할 수 없는 작업이 있을 수 있어서 외부에 열지 않는다. 외부 PR을 머지한 뒤에는 `git checkout dev && git merge preview`로 `dev`에 되돌려 둔다. 미루면 다음 `dev` → `preview` 머지에서 충돌이 커진다. 외부 PR이 색인 입력(분석 코어, 생성기)을 바꿨다면 배포 순서의 `pnpm release:index`가 지문을 갱신한다.
+외부 기여는 `main`에서 갈라져 `main`으로 PR을 보낸다(`CONTRIBUTING.md`). `dev`에는 아직 머지할 수 없는 작업이 있을 수 있어서 외부에 열지 않는다. 외부 PR을 머지한 뒤에는 `git checkout dev && git merge main`으로 `dev`에 되돌려 둔다. 미루면 다음 `dev` → `main` 머지에서 충돌이 커진다. 외부 PR이 색인 입력(분석 코어, 생성기)을 바꿨다면 배포 순서의 `pnpm release:index`가 지문을 갱신한다.
 
 ## 2. 방식
 
-Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해서 배포한다. 셰이더 색인(Index v5)은 개발 PC에서 만들어 `release/index-v5/`에 커밋한다.
+Cloudflare Pages의 git 연동이 `production` push마다 **사이트만** 빌드해서 배포한다. 셰이더 색인(Index v5)은 개발 PC에서 만들어 `release/index-v5/`에 커밋한다.
 
 - Cloudflare 빌드(`CF_PAGES`)의 `prebuild`(`tools/ensure-index.mjs`)는 `release/index-v5`를 `public/generated/v5/`로 복사한다. 지문(`release/index-v5/stamp.json`)이 체크아웃의 색인 입력과 다르면 만들지 않고 실패한다. 빌드가 실패하면 직전 배포가 계속 서비스된다(`tools/_lib/index-release.mjs`).
 - 색인 입력(`INDEX_INPUTS`, `tools/_lib/index-build.mjs`: `Packages/`, 분석 코어, 생성기)이 바뀌지 않았으면 `pnpm release:index`는 아무것도 바꾸지 않는다. 화면 기능만 바꾼 배포에는 필요 없다. 개발 중에는 `release/index-v5`가 낡아 있어도 된다.
@@ -23,12 +23,13 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
 ## 3. 순서
 
 ```bash
-git checkout preview
+git checkout main
 pnpm verify                 # 전체 검증(약 3분)
 pnpm release:index          # 색인 입력이 바뀌었을 때만 무언가 바뀐다
 git add release/index-v5 && git commit   # 바뀐 것이 있을 때
-git checkout main && git merge --no-ff preview
-git push origin main
+git checkout production && git merge --no-ff main
+git push origin production
+git checkout dev
 ```
 
 ## 4. 주의
@@ -40,7 +41,7 @@ git push origin main
 
 ## 5. Cloudflare 설정 (2026-12-09 확인)
 
-- 운영 브랜치 `main`, 자동 배포 켜짐, 미리보기 배포 꺼짐, 빌드 명령 `pnpm run build`, 출력 `dist`, 빌드 이미지 v3, 환경 변수 없음.
+- 운영 브랜치 `production`(2026-12-09에 `main`에서 바꿈), 자동 배포 켜짐, 미리보기 배포 꺼짐, 빌드 명령 `pnpm run build`, 출력 `dist`, 빌드 이미지 v3, 환경 변수 없음.
 - Node는 `.node-version`·`.nvmrc`의 22.23.5, pnpm은 `packageManager`의 11.7.0. 색인 생성기에는 Node 22.18 이상이 필요하다(`package.json` `engines`).
 - 첫 빌드: 빌드 2분 47초(의존성 설치 포함), 배포 37초.
 

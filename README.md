@@ -122,7 +122,7 @@ Found a wrong definition or a block dimmed by mistake? Please [open an issue](ht
 Bug reports, ideas, translations and code are welcome, in English or Korean.
 
 - **Start with an issue**: a [bug report](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=bug_report.yml) or a [feature request](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=feature_request.yml). Features wait for the `accepted` label before a pull request; typos and translations can go straight to a pull request.
-- **Pull requests go to `preview`**, not `main` (`main` is the published site).
+- **Pull requests go to `main`**, the default branch. `production` is the published site and only changes on deploys.
 - **AI tools are fine**: say so in the pull request, keep the change as small as the issue needs, and follow the conventions in [AGENTS.md](AGENTS.md).
 - Questions and ideas: [Discussions](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/discussions). Security problems: [SECURITY.md](SECURITY.md).
 

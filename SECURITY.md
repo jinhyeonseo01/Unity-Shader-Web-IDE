@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the live site, https://uslearn.clerindev.com, and the `main` branch it is built from are supported. Fixes go into the next deploy; older releases are not patched.
+Only the live site, https://uslearn.clerindev.com, and the `production` branch it is built from are supported. Fixes go into the next deploy; older releases are not patched.
 
 ## Reporting a vulnerability
 

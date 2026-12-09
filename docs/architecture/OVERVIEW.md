@@ -78,4 +78,4 @@ IDE 페이지들은 한 워크벤치(`IdeLayout.astro` + `mountShaderIde`)다. �
 ## 5. 검증과 배포
 
 - 검증: `pnpm verify`(약 3분, 7개 검사). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`.
-- 브랜치와 배포: `dev`에서 작업 → 빌드되면 `preview`에 머지 → 배포할 때만 `main`. 절차는 `docs/guides/DEPLOYMENT.md`.
+- 브랜치와 배포: `dev`에서 작업 → 빌드되면 `main`에 머지(외부 PR도 `main`) → 배포할 때만 `production`. 절차는 `docs/guides/DEPLOYMENT.md`.
