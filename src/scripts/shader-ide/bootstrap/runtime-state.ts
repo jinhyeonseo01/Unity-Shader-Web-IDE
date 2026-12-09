@@ -1,6 +1,6 @@
 import { createDocumentState } from "../state/document-state";
-import { createInitialUiState, parseCollapsedDataset } from "../state/ui-state";
-import { createSideViewController } from "../ui/side-views";
+import { createInitialUiState } from "../state/ui-state";
+import { SIDE_VIEW_STORAGE_KEY, createSideViewController, defaultSideViewId } from "../ui/side-views";
 import { getViewerText } from "../i18n";
 import { createInitialWorkbenchState } from "../state/workbench-state";
 import {
@@ -74,8 +74,8 @@ export function createRuntimeState(args: CreateRuntimeStateArgs): RuntimeState {
         open: (tool) => getViewerText(args.locale, "layout.toolPanel.open", { tool }),
         close: (tool) => getViewerText(args.locale, "layout.toolPanel.close", { tool }),
       },
-      storageKey: "shader-ide.layout.sideView.v1",
-      defaultId: parseCollapsedDataset(args.root.dataset.initialFilesCollapsed, false) ? null : "files",
+      storageKey: SIDE_VIEW_STORAGE_KEY,
+      defaultId: defaultSideViewId(args.root),
     }),
     documentState,
     uiState,

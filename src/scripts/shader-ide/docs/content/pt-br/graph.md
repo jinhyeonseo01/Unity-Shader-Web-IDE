@@ -1,42 +1,52 @@
 ---
 title: Grafo — relações de include
-summary: Expanda as relações de include em torno de um arquivo
+summary: Veja as relações de include em torno de um arquivo, coluna a coluna
 section: reading
 order: 40
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
-O **Grafo** desenha as relações `#include` em torno de um arquivo (a raiz) como nós e linhas. Use-o para ver quais cabeçalhos um shader inclui ou, ao contrário, quem usa um cabeçalho.
+**Grafo** coloca um arquivo (o foco) no meio e mostra suas relações `#include`: à direita os arquivos que ele inclui, à esquerda os que o incluem. Use para ver quais cabeçalhos um shader traz, quem usa um cabeçalho e por que um arquivo entra.
 
-[![Grafo com Lit.shader como raiz e os controles do grafo](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
+[![A vizinhança de Lit.shader](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
 
-## Escolher a raiz
+## Escolher o foco
 
-- Clique em um arquivo no painel de arquivos à esquerda e ele vira a raiz. Os arquivos do espaço de trabalho ficam no topo, em `Assets`.
-- Ou procure um caminho com **Pesquisa de arquivos** no canto superior esquerdo (abas Todos, Shader, HLSL e Compute).
-- Clique duas vezes em um nó para torná-lo a nova raiz; o botão de alvo do nó faz o mesmo. Os botões `‹` `›` no canto superior direito percorrem as raízes visitadas.
+- Clique em um arquivo no painel Arquivos à esquerda para torná-lo o foco. Os arquivos do workspace ficam no topo, em `Assets`.
+- Clique duas vezes em um arquivo do grafo, ou selecione-o e pressione `Enter`, para torná-lo o novo foco. Os arquivos que continuam deslizam para o novo lugar.
+- `‹` `›` à esquerda da barra de ferramentas (ou `Alt+←` `Alt+→`) percorrem os arquivos que já foram foco. Ao lado está o caminho do arquivo foco.
 
-## Mover a visão
+## Vizinhança
 
-- Arraste um espaço vazio para mover a visão; dê zoom com a roda do mouse ou o trackpad.
-- Botões no canto inferior direito: `−` `+` afastam e aproximam, a porcentagem do meio volta a 100%, o botão de ajustar mostra o grafo inteiro e o alvo centraliza a raiz. Um clique duplo em um espaço vazio também ajusta o grafo inteiro.
-- Ao trocar a raiz ou a direção, o grafo inteiro aparece se couber em um tamanho legível; senão, a raiz fica no centro.
-- Muito afastado, um nó mostra só o nome do arquivo, grande.
-- A faixa no canto inferior esquerdo diz o que você está vendo: a raiz, a direção a profundidade e o número de arquivos.
+- Cada coluna é um passo. A primeira coluna à direita é o que o foco inclui diretamente (na ordem das linhas; o número à direita é a linha do include), a primeira à esquerda é o que o inclui diretamente. No início aparecem dois passos de cada lado.
+- `← Incluído por 2` e `Inclui 2 →` na barra de ferramentas mudam o número de passos com `−` `+` (0–6).
+- Um selo como `+3` ao lado de um arquivo conta os includes ainda não mostrados. Clique nele (ou pressione `Espaço`) para abrir a próxima coluna desse arquivo; `−` fecha de novo.
+- Uma coluna com mais de 20 arquivos é agrupada por pasta. Clicar em uma pasta mostra 12 arquivos e "mais N". **Pastas** na barra de ferramentas liga e desliga o agrupamento.
+- **Indiretos**: desenha também, tracejados, os includes que outro include já traz (linhas que não são necessárias diretamente). Desligado, ficam só as linhas necessárias.
+- Quando o foco é um `.shader`, a barra de ferramentas ganha uma lista de passes. Cada pass é pré-processado à parte; escolha um para ver só os includes dele.
 
-## Nós
+## Estrutura completa
 
-- Um nó mostra o tipo (SHADER, HLSL…), o nome do arquivo e o caminho do pacote. Um clique em um nó o mantém destacado com suas linhas; um clique em um espaço vazio solta.
-- O botão de seta abre o arquivo na página Shaders. O botão de lixeira tira o nó do grafo por enquanto (a raiz não pode ser removida).
-- Os arquivos do espaço de trabalho (`Assets/…`) também aparecem no grafo: nós com borda verde tracejada, cujos includes são resolvidos pelas mesmas regras da análise do editor. O botão de seta desses nós abre o arquivo na página Workspaces.
-- `x2` ou `x6` sobre uma linha significa que o mesmo include aparece várias vezes.
+- **Estrutura completa** na barra de ferramentas organiza em camadas todos os arquivos que o foco alcança. `Incluído por | Inclui` escolhe o lado, `→` `↓` da esquerda para a direita ou de cima para baixo.
+- No início as linhas indiretas ficam de fora (só as necessárias), o que mantém a estrutura legível. **Indiretos** as desenha de novo.
+- Com **Pastas**, os arquivos de uma pasta ficam numa caixa. Acima de 150 arquivos as pastas começam fechadas; clique numa pasta para abri-la. A faixa à esquerda de uma linha é o pacote (URP, Core, Built-in, workspace).
+- **Caminhos**: clique com o botão direito em um arquivo e escolha **Mostrar caminhos até este arquivo** para deixar acesos só os caminhos de include entre o foco e esse arquivo — a resposta a "por que este arquivo entra?". **Limpar caminhos** embaixo ou `Esc` encerra.
 
-## Controles do grafo
+## Seleção e menu
 
-Abra o painel com o botão **Controles do grafo** no canto superior direito; `Esc` fecha.
+- Um clique em um arquivo o mantém claro com suas linhas e os arquivos que elas alcançam, e esmaece o resto. Clique no vazio ou pressione `Esc` para desfazer.
+- Clique no grafo e passe de um arquivo a outro com as setas.
+- Menu de contexto: centralizar neste arquivo, mostrar caminhos até ele, abrir em Shaders (arquivos do workspace: Workspaces), copiar o caminho.
+- Arquivos do workspace (`Assets/…`) têm uma faixa verde à esquerda; suas linhas de include seguem as mesmas regras da análise do editor.
 
-- **Inclui**: expande na direção dos arquivos que a raiz inclui. **Incluído por**: expande na direção dos arquivos que incluem a raiz.
-- **Todas as arestas de inclusão**: desenha também, em laranja, os include fora da árvore (linhas para um arquivo incluído de vários lugares).
-- **Profundidade**: quantos níveis expandir. Se o grafo ficar grande demais, baixe para 1 ou 2. Grafos com mais de 1000 nós são cortados.
-- **Legenda**: o que significam a raiz, os tipos de arquivo e as cores das linhas.
-- **Avançado: layout e movimento** (recolhido no início): Centro, Repulsão, Ligação, Radial e Distância da ligação da simulação, e FPS. O botão de atualizar restaura o layout e as configurações.
+## Hierarquia de includes
+
+- Na página Grafo, a barra da esquerda ganha a visão **Includes**: o arquivo foco desdobrado na ordem em que o pré-processador o lê (supondo guardas de include).
+- Um arquivo que já entrou antes aparece esmaecido; a dica diz onde ele entrou primeiro. Um `.shader` tem um ramo por pass.
+- Os botões no topo alternam entre as árvores `Inclui` e `Incluído por`. Um clique numa linha seleciona o mesmo arquivo no grafo, um clique duplo o torna o foco. O número à direita abre essa linha de include no editor.
+
+## Mover a vista
+
+- Arraste o vazio para mover; aproxime ou afaste com a roda ou o trackpad. Clique duas vezes no vazio para ajustar tudo.
+- À direita da barra de ferramentas: `−` `+` zoom, a porcentagem volta a 100%, ajustar, centralizar o foco.
+- A barra de baixo diz o que você vê: os includes do foco (quantos são necessários diretamente), quem o inclui, os arquivos mostrados, o arquivo selecionado.

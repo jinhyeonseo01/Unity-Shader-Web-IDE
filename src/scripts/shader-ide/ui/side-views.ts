@@ -9,6 +9,7 @@
 // On narrow screens the slot is a drawer over the editor and the rail sits in
 // the editor toolbar (CSS); a tap outside the drawer closes it.
 
+import { parseCollapsedDataset } from "../state/ui-state";
 import { createLucideIcon, type IconNode } from "../../shared/ui/lucide-icon";
 import { isNarrowLayout, NARROW_LAYOUT_QUERY } from "./narrow-layout";
 
@@ -63,6 +64,23 @@ type Options = {
 type Entry = SideViewDef & { buttonEl: HTMLButtonElement };
 
 const GROUP_ORDER: readonly SideViewGroup[] = ["panels", "tools"];
+
+export const SIDE_VIEW_STORAGE_KEY = "shader-ide.layout.sideView.v1";
+
+/** Files shows by default unless the page asks for a collapsed slot. */
+export function defaultSideViewId(root: HTMLElement): string | null {
+  return parseCollapsedDataset(root.dataset.initialFilesCollapsed, false) ? null : "files";
+}
+
+/**
+ * Open or collapse the slot as soon as the shell is drawn, before the views
+ * register (after Monaco loads): the controller later shows the same choice,
+ * so the editor does not move sideways (CLS).
+ */
+export function applyInitialSideCollapse(shellEl: HTMLElement, defaultId: string | null): void {
+  const selectedId = isNarrowLayout() ? null : readStoredId(SIDE_VIEW_STORAGE_KEY, defaultId);
+  shellEl.classList.toggle("is-side-collapsed", !selectedId);
+}
 
 export function createSideViewController(options: Options): SideViewController {
   const { shellEl, railEl, slotEl, labels, storageKey } = options;

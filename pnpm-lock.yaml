@@ -8,6 +8,18 @@ importers:
 
   .:
     dependencies:
+      '@dagrejs/dagre':
+        specifier: 3.1.4
+        version: 3.1.4
+      '@fontsource-variable/noto-sans':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/noto-sans-kr':
+        specifier: 5.3.2
+        version: 5.3.2
+      '@fontsource/ibm-plex-mono':
+        specifier: 5.3.2
+        version: 5.3.2
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
@@ -263,6 +275,12 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
+  '@dagrejs/dagre@3.1.4':
+    resolution: {integrity: sha512-tW3fsvXxSteGpBHgT/hqPxBxTibPw409mH97S6LzXe+ddak2/RtPtYkYPo5gfvzBtnjxrZnoh8ft62zA3LDAZQ==}
+
+  '@dagrejs/graphlib@4.0.8':
+    resolution: {integrity: sha512-B3G85dH8UebW+r2leKKmYp+YwzJnjCqT1eqDq04BtAbRa5ULgCQuVfsqEQsw+s4dvC01QEw9PE2QX1g7KWDATQ==}
+
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
 
@@ -466,6 +484,15 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/noto-sans-kr@5.3.2':
+    resolution: {integrity: sha512-WdxYhoZ76gVkTyqsRN+9nC+IkfVbeTRmg0lLkm+e7WW4h4bs2wKlRYb8nbbQqKCe+MMwQcYvNgI2vT7lVEsDcw==}
+
+  '@fontsource-variable/noto-sans@5.3.1':
+    resolution: {integrity: sha512-0gTcGz9cgdVkek5D/eg611+2tb+cksWMBU76i/FJZmBIUraTDUDJKRiyxWGneubCbOUY1aQURcNzvzMFJBvQug==}
+
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2751,6 +2778,12 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 2.0.0
 
+  '@dagrejs/dagre@3.1.4':
+    dependencies:
+      '@dagrejs/graphlib': 4.0.8
+
+  '@dagrejs/graphlib@4.0.8': {}
+
   '@emmetio/abbreviation@2.3.3':
     dependencies:
       '@emmetio/scanner': 1.0.4
@@ -2896,6 +2929,12 @@ snapshots:
 
   '@esbuild/win32-x64@0.27.3':
     optional: true
+
+  '@fontsource-variable/noto-sans-kr@5.3.2': {}
+
+  '@fontsource-variable/noto-sans@5.3.1': {}
+
+  '@fontsource/ibm-plex-mono@5.3.2': {}
 
   '@img/colour@1.1.0':
     optional: true

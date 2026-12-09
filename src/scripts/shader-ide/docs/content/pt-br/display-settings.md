@@ -3,7 +3,7 @@ title: Configurações de exibição e redefinições
 summary: Esmaecimento do código inativo, histórico recente, redefinir configurações e dados, depuração
 section: analysis
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
@@ -21,7 +21,12 @@ Salva as abas que você tinha abertas e o estado das páginas Espaços de trabal
 
 ## Redefinir configurações
 
-Volta ao padrão as opções de exibição, o contexto do analisador (host e passe) do arquivo atual, a escolha de predefinição e de palavras-chave, e o ambiente de renderização (incluindo a plataforma). Não mexe nos arquivos dos espaços de trabalho.
+Restaura os padrões por grupo. O **Redefinir** de cada linha afeta só aquele grupo; **Redefinir tudo**, no topo, restaura os quatro de uma vez. Não mexe nos arquivos dos espaços de trabalho, no histórico recente nem na depuração.
+
+- **Exibição**: volta a esmaecer o código inativo.
+- **Palavras-chave**: a predefinição de shader, o ambiente de renderização (incluindo a plataforma) e as palavras-chave que você adicionou.
+- **Pontes do analisador**: o contexto do analisador (host e passe) salvo para cada arquivo. Para redefinir só o arquivo atual, use **Redefinir ponte** no painel do analisador.
+- **Layout**: o zoom do código (telas largas e estreitas, cada uma) e a largura do painel lateral.
 
 ## Dados dos espaços de trabalho
 

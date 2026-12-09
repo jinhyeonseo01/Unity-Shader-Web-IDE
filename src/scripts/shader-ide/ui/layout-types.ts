@@ -3,6 +3,9 @@ export type ViewerLayout = {
   mainEl: HTMLElement;
   filesPanelEl: HTMLElement;
   outlinePanelEl: HTMLElement;
+  /** Include hierarchy of the graph's file (Graph page). */
+  includeTreePanelEl: HTMLElement;
+  includeTreeListEl: HTMLElement;
   sideRailEl: HTMLElement;
   tabStripEl: HTMLElement;
   featureNavEl: HTMLElement;
@@ -67,7 +70,8 @@ export type ViewerLayout = {
   highlightSettingsRangeToggleEl: HTMLButtonElement;
   highlightSettingsRangeToggleStateEl: HTMLElement;
   highlightSettingsClearRecentHistoryEl: HTMLButtonElement;
-  highlightSettingsResetSettingsEl: HTMLButtonElement;
+  /** "Reset all" and one button per group (state/settings-reset.ts). */
+  highlightSettingsResetButtonEls: HTMLButtonElement[];
   highlightSettingsResetWorkspaceEl: HTMLButtonElement;
   highlightSettingsRuntimeTraceToggleEl: HTMLButtonElement;
   highlightSettingsRuntimeTraceToggleStateEl: HTMLElement;

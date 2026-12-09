@@ -3,7 +3,7 @@ title: Solução de problemas
 summary: Problemas comuns e como resolvê-los
 section: reference
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## “Uma versão mais recente do site foi publicada”
@@ -44,4 +44,4 @@ Apps de chat e e-mail costumam cortar endereços longos. Verifique se o endereç
 
 ## Quero começar do zero
 
-Em [Configurações de exibição](?doc=display-settings), escolha **Redefinir configurações** (só as configurações), **Limpar histórico** (só o histórico recente) ou **Redefinir dados** (inclusive os arquivos dos espaços de trabalho; não dá para desfazer).
+Em [Configurações de exibição](?doc=display-settings), escolha **Redefinir tudo** (só as configurações; cada grupo também tem seu próprio **Redefinir**), **Limpar histórico** (só o histórico recente) ou **Redefinir dados** (inclusive os arquivos dos espaços de trabalho; não dá para desfazer).

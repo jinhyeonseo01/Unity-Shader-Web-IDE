@@ -3,7 +3,7 @@ title: Ajustes de visualización y restablecimientos
 summary: Atenuación del código inactivo, historial reciente, restablecer ajustes y datos, depuración
 section: analysis
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
@@ -21,7 +21,12 @@ Guarda las pestañas que tenías abiertas y el estado de las páginas Espacios d
 
 ## Restablecer ajustes
 
-Devuelve a sus valores predeterminados las opciones de visualización, el contexto del analizador (anfitrión y pase) del archivo actual, la elección de preajuste y palabras clave, y el entorno de renderizado (plataforma incluida). No toca los archivos de los espacios de trabajo.
+Restablece los valores predeterminados por grupo. El botón **Restablecer** de cada fila solo afecta a ese grupo; **Restablecer todo**, arriba, restablece los cuatro a la vez. No toca los archivos de los espacios de trabajo, el historial reciente ni la depuración.
+
+- **Visualización**: vuelve a activar la atenuación del código inactivo.
+- **Palabras clave**: el preajuste de shader, el entorno de renderizado (plataforma incluida) y las palabras clave que añadiste.
+- **Puentes del analizador**: el contexto del analizador (anfitrión y pase) guardado para cada archivo. Para restablecer solo el archivo actual, usa **Restablecer puente** en el panel del analizador.
+- **Diseño**: el zoom del código (pantallas anchas y estrechas, cada una) y el ancho del panel lateral.
 
 ## Datos de espacios de trabajo
 

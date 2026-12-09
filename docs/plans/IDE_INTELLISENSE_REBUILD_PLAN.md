@@ -704,7 +704,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 ## 9. 진행 현황
 
-작업 브랜치: `ide-rebuild/unity-6.6-packages`. 항목을 끝낼 때마다 체크하고 커밋 해시를 적는다.
+작업 브랜치: `dev`(아래 "배포"의 브랜치 규칙). 2026-12-09까지의 작업은 `ide-rebuild/unity-6.6-packages`에서 했고 `main`에 머지했다. 항목을 끝낼 때마다 체크하고 커밋 해시를 적는다.
 
 **Phase 마무리 점검(2026-11-25부터)**: 큰 Phase의 기능 항목이 끝나면 다음 Phase로 넘어가기 전에 점검 항목을 따로 진행하고 별도 커밋으로 체크한다. 점검 내용: 리팩터링과 구조 개선, 임시 연결 코드·죽은 코드 정리, 로직 일관성(같은 규칙을 두 곳에서 다르게 구현하지 않았는지), 프로토콜 규약(워커 메시지·색인 데이터 형식·URL 규칙), 이름·코드 컨벤션.
 
@@ -728,7 +728,7 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 | 검증·빌드 속도 정리 | 전체 검증 약 17분 → 약 3분(`pnpm verify`) — `a3c0ebcb`, `34ec2f84`, `0c0a4164` | 검증·빌드 속도 정리 |
 | `#define` 본문 속 매크로 이름 연결 | 전개되지 않는 본문의 매크로 이름 822곳 연결 — `e26a79e1` | 버그 |
 | 계획 문서 정리 | 끝난 단계의 기록을 기록 문서로 옮김(1,802 → 998줄) — `6ff05a34` | — |
-| R1 색인 캐시 | 색인 폴더 이름 = 내용 해시, 버전 정합성 — `0101bbd5`. 배포본 응답 헤더 확인이 남음(사람) | R1 |
+| R1 색인 캐시 | 색인 폴더 이름 = 내용 해시, 버전 정합성 — `0101bbd5`. 배포본 응답 헤더 확인(2026-12-09): `current.json` `no-cache`, 색인 폴더 파일 `max-age=31536000, immutable` | R1 |
 | R2 진행 상태 표시 | 색인 로드·파일 열기·분석 대기 표시 — `98be1fce` | R2 |
 | R3 패키지 순서 | URP → CORE → BUILTIN(`src/lib/package-order.mjs`) — `0e431cbe` | R3 |
 | R4 좌측 파일 패널 | 필터·아웃라인·폭 조절 — `b6e9cc0a`, `cc17fbf3`, `a688e83b` | R4 |
@@ -764,14 +764,21 @@ analysis-core는 순수 TS이므로 Node 테스트 러너(`node --test`)로 렉�
 
 #### 사람 작업
 - Search Console·Bing 등록과 sitemap 제출
-- 첫 Cloudflare 빌드 확인: 이 브랜치는 2026-12-09 로컬 `main`에 머지했다. `main`을 push한 뒤 빌드 성공과 걸린 시간, Node 22.23.5에서의 동작을 본다(아래 "배포")
 - `docs/reviews/definition-sample-2026-11-21.md` 판정 열 채우기(§2.3.3)
 
 ### 배포 (2026-12-09 결정)
 
 Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해서 배포한다. 색인(Index v5)은 개발 PC에서 만들어 `release/index-v5/`에 커밋한다(방식 B, 사용자 결정). 2026-11-26에 정한 로컬 빌드 업로드(`pnpm deploy:pages`)는 없앴다.
 
-배포 순서: `pnpm verify` → `pnpm release:index` → `release/index-v5` 커밋 → `main`에 push.
+브랜치 규칙(2026-12-09 사용자 결정):
+
+| 브랜치 | 쓰임 |
+|---|---|
+| `dev` | 기능을 만드는 중인 작업. 커밋은 여기에 한다 |
+| `preview` | 빌드가 되는 작업 단위가 끝날 때마다 `dev`를 머지한다 |
+| `main` | 배포 전용. 배포할 때만 `preview`를 머지하고 push한다. 직접 커밋하지 않는다 |
+
+배포 순서: `preview`에서 `pnpm verify` → `pnpm release:index` → `release/index-v5` 커밋 → `main`에 머지 → `main` push.
 
 - 색인 입력(`INDEX_INPUTS`, `tools/_lib/index-build.mjs`)이 바뀌지 않았으면 `release:index`는 아무것도 바꾸지 않는다. 개발 중에는 `release/index-v5`가 낡아 있어도 된다
 - Cloudflare 빌드(`CF_PAGES`)의 `prebuild`는 `release/index-v5`를 `public/generated/v5/`로 복사한다. 지문이 체크아웃과 다르면 생성하지 않고 실패한다. 빌드가 실패하면 직전에 성공한 배포가 계속 서비스된다(`tools/_lib/index-release.mjs`)
@@ -780,20 +787,40 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
 - Cloudflare 설정(2026-12-09 읽어 확인, 바꿀 것 없음): 운영 브랜치 `main`, 자동 배포 켜짐, 미리보기 배포 꺼짐, 빌드 명령 `pnpm run build`, 출력 `dist`, 빌드 이미지 v3, 환경 변수 없음
 - Node는 `.node-version`·`.nvmrc`의 22.23.5. 색인 생성기에는 22.18 이상이 필요하다(`package.json` `engines`)
 - Cloudflare 빌드는 검사를 돌리지 않는다. push 전에 `pnpm verify`를 통과시킨다
+- 첫 빌드(2026-12-09, `main` `04432c07`): 성공. Cloudflare가 `.node-version`과 `packageManager`에서 Node 22.23.5·pnpm 11.7.0을 골랐다. 빌드 단계 2분 47초(의존성 설치 포함), 배포 37초. 운영 사이트에서 IDE가 새 색인(`17.6.0-921266f9`)을 읽는 것을 확인했다
 - 방식 B를 고른 근거(2026-12-09 측정): 색인 생성의 최대 메모리가 작업 프로세스 1개 3.95GB, 4개 5.18GB, 16개 10.97GB(시간 175초 / 70초 / 41초). 프로세스 수는 CPU 수로 정해지고 Pages 빌드의 메모리 한도는 확인하지 못했다. 사이트 빌드만은 22초·1.42GB(CPU 2개 제한)
 - 저장소 크기: 색인 1,078개 파일 26MB, git 압축 약 4MB. `.cginc` 작업 전후의 갱신분은 약 0.2MB였다. Unity 패키지 갱신이나 색인 형식 변경 때는 4MB 가까이 늘 수 있다
 
 **방식 A로 바꾸는 방법**(Cloudflare가 색인까지 만든다): `tools/ensure-index.mjs`의 `CF_PAGES` 분기를 없애면 새 체크아웃에서 생성기가 돈다. 이어서 `release/`, `release:index`, `tools/_lib/index-release.mjs`를 지운다. 그 전에 작업 프로세스 수를 메모리에 맞게 제한한다(`TASK_THREADS`).
 
+### 배포 후 SEO 점검 (2026-12-09)
+
+운영 사이트의 sitemap URL 4,149개를 모두 받아 확인했다. 전부 200이고 canonical·title·description·og·JSON-LD·`<h1>` 하나가 있다. Lighthouse(데스크톱, `LitForwardPass.hlsl`) SEO 100, 권장사항 100, 성능 76, 접근성 82.
+
+| 항목 | 결정·상태 |
+|---|---|
+| 셰이더 소스 페이지(파일·폴더·심볼과 두 목록)의 언어 표시 | 본문은 영어인데 `ko`였다. `SOURCE_CONTENT_LOCALE`(`en`)로 `lang`·`og:locale`·`inLanguage`·안내 문구를 바꿨다. IDE 화면 언어는 기본 로케일 그대로 — `6172fcea` |
+| 번역 페이지 제목 | 5종 × 10개 언어가 같은 영어 제목이었다. `site.ts` `seoTitles`로 로케일마다 번역했다(제품명은 영어) — `6172fcea` |
+| 심볼·파일·폴더 페이지의 제목·설명 길이 | 설명 중간값이 심볼 190자, 파일 250자였다. 제목은 60자, 설명은 160자 안에 맞춘다(`src/lib/seo.ts` `withSiteName`·`shortenSeoText`·`appendWhileFits`). 사이트 이름은 들어갈 때만 붙인다. 심볼 설명은 이름으로 시작하고 정의 위치와 패키지를 늘 담는다. 검사(`check:seo-indexability`)가 160자를 넘는 설명을 잡는다 — `b757af16` |
+| 워크스페이스·인덱스·그래프·문서 페이지 | 색인에 열어 둔다("브라우저 셰이더 편집기" 같은 검색의 입구). 본문이 홈과 거의 같았다(30줄 중 28줄). 페이지마다 소개(`site.ts` `pageIntros`: 제목·설명·요점, 10개 언어)를 넣었고, 문서 페이지는 안내 문서 제목과 요약을 나열한다. 공유 링크(`?` 뒤)는 canonical이 페이지 주소로 모은다 — `07b28e42` |
+| Lighthouse 접근성 | 작업 영역을 `<main>`으로 바꿨다. 패널 크기 조절 막대가 `aria-valuemin/max/now`로 너비를 알린다. 트리에는 treeitem만 둔다(코드 보기의 "시작하기" 줄을 treeitem으로, 워크스페이스 트리의 펼침 버튼은 `aria-hidden`). 흐린 글자 `#8f8f8f`를 `#9d9d9d`(가장 어두운 패널 위 5.08:1)로, 파일 필터·탭 닫기 버튼을 24px로 키웠다. 남은 것: 워크스페이스 트리의 워크스페이스 메뉴 버튼과 빈 워크스페이스 안내 버튼이 트리 안에 있다(트리 밖으로 옮기는 구조 변경이 필요). 꺼진 `#if` 구간의 흐린 코드는 의도라 둔다 — `ff2d4a97` |
+| Lighthouse 성능: 글꼴·화면 밀림 | Google Fonts(첫 화면을 막는 외부 CSS)를 없애고 글꼴을 직접 호스팅한다. Noto Sans·Noto Sans KR은 가변 글꼴(`@fontsource-variable`, 굵기 축만, 문자 범위별 파일), IBM Plex Mono는 가변판이 없어 400·500 두 파일(`@fontsource`). 글꼴 이름이 `"Noto Sans Variable"`·`"Noto Sans KR Variable"`로 바뀌었다. 화면 밀림(CLS)의 대부분은 탭이 없을 때의 안내 문구가 탭 줄을 12px 키웠다가 첫 탭이 열리며 줄어든 것이었다. 안내 문구를 세로 가운데로 두어 0.185 → 0.003(로컬, `LitForwardPass.hlsl`). Monaco는 이미 필요할 때 따로 불러온다(`monaco-loader.ts`) — `47d4db17` |
+| Lighthouse 성능: 첫 화면 늦음 | 요소 렌더링 지연 1.1초의 원인은 IDE 껍데기(툴바·패널·탭 줄)를 Monaco(`vs.js` 4.1MB)와 매니페스트를 다 받은 뒤에야 그리던 순서였다. 껍데기를 먼저 그린다(`bootstrap.ts`: `mountViewerLayout`을 Monaco 대기 앞으로). 화면이 움직이지 않도록 저장된 사이드 패널 열림·너비, 페이지 모드(`data-ide-page-mode`), 좁은 화면 레일 버튼 수도 그때 같이 적용한다. CLS는 그대로(로컬 0.005~0.006) — `5e7dba30` |
+| Lighthouse 성능: Monaco 요청 시작 | `vs.js` 요청이 `entry-mount.js`(667KB)를 받아 실행한 뒤에야 시작됐다. 레이아웃의 작은 스크립트가 `loadMonaco()`를 먼저 불러 두 파일을 함께 받는다. 로더가 promise 하나를 지키므로 bootstrap은 같은 로드를 받는다. 빌드마다 바뀌는 파일 이름을 HTML에 박는 `modulepreload` 대신 이 방법을 썼다 — `1264a597` |
+| 워크스페이스 트리의 버튼 | 루트 줄(`Assets`와 워크스페이스 전환 버튼)과 빈 워크스페이스 안내를 트리 밖으로 옮겼다. 목록(`data-ide-files-list`)은 스크롤과 끌어 놓기 영역으로 남고, 그 안의 `role="tree"`(`.shader-ide-tree-body`, 이름은 워크스페이스 이름)에는 treeitem만 있다. 비면 숨긴다. 모양과 동작(선택, 오른쪽 클릭, `Assets`로 끌어 놓기, 이름 바꾸기, F2)은 그대로 — `bb7fea1a` |
+| 표시 설정의 설정 초기화 세분화 | 한 버튼이 흐림·키워드·지금 파일의 브리지를 한꺼번에 되돌렸다. 네 묶음(`state/settings-reset.ts` `SETTINGS_RESET_SCOPES`)으로 나눠 줄마다 **초기화**, 맨 위에 **모두 초기화**를 둔다: 표시(비활성 코드 흐림), 키워드(프리셋·렌더링 환경·직접 추가한 키워드), 분석기 브리지(저장된 모든 파일, 지금 파일만은 분석기 패널의 **브리지 초기화**), 화면(넓은·좁은 화면의 코드 배율, 사이드 패널 너비). 열린 사이드 패널 선택은 넣지 않는다(설정 패널이 닫힌다). 워크스페이스 데이터·최근 기록·Debug는 따로다. 10개 언어 문구와 도움말 3편, `display.webp`를 고쳤다 — 이 커밋 |
+| `*.pages.dev` 기본 주소 | 열어 둔다(사용자 결정). canonical이 운영 도메인을 가리킨다 |
+| 검색엔진 등록 | 사람 작업. Google Search Console·Bing·네이버에 `sitemap-index.xml` 제출 |
+
 ### 인수인계 (2026-12-09 갱신)
 - 현재 상태
   - Phase 0~7, 우선 작업 NC·PA, 점검 A~C, R1~R11, 워크스페이스 W1~W7, 남은 작업 1~8과 10, 배포 방식 B가 끝났다(위 "끝낸 단계"). 남은 개발 작업은 위 "남은 작업"이다
-  - 배포: `main` push → Cloudflare Pages가 사이트만 빌드. 색인은 `pnpm release:index`로 `release/index-v5/`에 커밋한다(위 "배포")
+  - 브랜치: 작업은 `dev`, 빌드되는 단위는 `preview`에 머지, 배포는 `main`에 머지해 push(위 "배포"). 배포: `main` push → Cloudflare Pages가 사이트만 빌드. 색인은 `pnpm release:index`로 `release/index-v5/`에 커밋한다(위 "배포")
   - 뷰어는 v2 워커·v2 데이터 없이 동작한다. 패키지 파일은 Index v5, 워크스페이스 파일은 새 코어 워커가 답한다
   - 워크스페이스는 IndexedDB(`state/workspace-store.ts` `WorkspaceStore`)에 파일 단위로 저장되고, 여러 탭은 revision과 `BroadcastChannel`로 서로 덮어쓰지 않고 합친다. 분석기는 메모리 상태를 동기로 읽는다
   - 소스 폴더는 `src/scripts/shader-ide`. 이름표, 저장 키, 그래프 실험 경로의 V2도 정리했다
   - 검증은 `pnpm verify` 하나로 돈다(약 3분, 7개 검사). 상황별 조합은 `docs/guides/VERIFICATION_COMMANDS.md`
-  - 남은 확인: R1 배포본 응답 헤더(배포 뒤). W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 fixture로만 확인했고, 브라우저에서는 번갈아 고치는 경우만 봤다
+  - 남은 확인: W4 충돌 사본(같은 파일을 두 탭이 동시에 고침)은 fixture로만 확인했고, 브라우저에서는 번갈아 고치는 경우만 봤다
   - `navigator.storage.persist()`는 넣지 않았다(Firefox가 권한 창을 띄운다). 넣는다면 사용자가 무언가 저장할 때 한 번
   - 시작하기 화면의 주제 카드 목록은 `bootstrap/quick-start.ts` `TOPICS`(없는 경로는 빠진다)
 - 작업 규칙과 주의
@@ -803,7 +830,7 @@ Cloudflare Pages의 git 연동이 `main` push마다 **사이트만** 빌드해�
   - 비활성 범위 장식은 `inlineClassName`(`shader-ide-inactive-branch-range`)을 쓴다. `className`만 보면 0줄로 잘못 센다
   - 브라우저 저장 키는 `shader-ide.*`, 이름공간은 `main`(`VIEWER_STORAGE_VERSION_DIR`). 워크스페이스는 IndexedDB `shader-ide.virtual-workspace:main`에 있다(localStorage에만 있던 워크스페이스는 처음 열 때 옮기고 지운다). 옛 `shader-viewer-v2` 데이터는 한 번 지운다
   - v5 색인(`public/generated/v5/`)은 git에 없다. `pnpm build`·`pnpm dev`가 입력이 바뀌었을 때만 만든다(약 36초, `tools/_lib/index-build.mjs`). 무조건 다시 만들려면 `node tools/ensure-index.mjs --force`. 배포용 사본 `release/index-v5/`만 git에 있고 `pnpm release:index`로 갱신한다(아래 "배포")
-  - `main`에 push하면 실제로 배포된다(아래 "배포")
+  - `main`에 push하면 실제로 배포된다. `main`에는 직접 커밋하지 않는다(아래 "배포")
 - 코드 위치
   - 코어: `services/file-view.ts`(`fileViewFromIndexUnit`·`fileViewFromUnits`·`projectOccurrence`·`SEMANTIC_LEGEND`·`ROLE_CODE`), `unit/package-units.ts`(`PackageUnits.unitsFor`), `services/semantic-tokens.ts`
   - 워커 `worker/analysis-v5-worker.ts`: `fileView`(패키지 `packageUnitsFor`, 워크스페이스 `allUnits`), `keywordContext`

@@ -1,12 +1,15 @@
 ---
 // List page of one package folder (plan §3.10 3): its subfolders and source
 // files as a file-browser table, with the folder trail as breadcrumb.
+import { getLocaleInfo } from "../lib/locale-codes.mjs";
+import { SOURCE_CONTENT_LOCALE } from "../lib/seo-route-policy.mjs";
 import SourceIndexLayout from "../layouts/SourceIndexLayout.astro";
 import SourceIcon from "./SourceIcon.astro";
 import { toAbsoluteSeoUrl } from "../lib/seo";
 import { SITE_NAME } from "../lib/site-config";
 import { IDE_FILE_INDEX_ROUTE_PATH } from "../lib/ide-file-routes.mjs";
-import { countOf, formatCount, packageNameOf, sourceTypeLabel } from "../lib/source-list-format.mjs";
+import { countOf, formatCount, packageLabelOf, packageNameOf, sourceTypeLabel } from "../lib/source-list-format.mjs";
+import { SEO_DESCRIPTION_BUDGET, appendWhileFits, shortenSeoText } from "../lib/seo";
 
 type FolderLink = { folderId: string; name: string; routePath: string; fileCount: number };
 type FileLink = { fileId: string; fileName: string; routePath: string; lineCount: number; symbolCount: number };
@@ -25,10 +28,12 @@ interface Props {
 
 const { folder } = Astro.props;
 const packageName = packageNameOf(folder.folderId);
-const title = `${folder.folderId}/ — ${packageName} shader sources`;
-const description =
-  `${formatCount(folder.fileCount)} Unity shader source files under ${folder.folderId} (${packageName}): `
-  + `${folder.folders.length} folders and ${folder.files.length} files, each opening in the ${SITE_NAME}.`;
+const title = `${folder.folderId}/ — ${packageLabelOf(folder.folderId)} shader sources`;
+const description = appendWhileFits(
+  shortenSeoText(`${formatCount(folder.fileCount)} Unity shader source files under ${folder.folderId} (${packageName}): `
+    + `${countOf(folder.folders.length, "folder")} and ${countOf(folder.files.length, "file")}.`, SEO_DESCRIPTION_BUDGET),
+  [`Each opens in the ${SITE_NAME}.`],
+);
 const canonicalUrl = toAbsoluteSeoUrl(folder.routePath, Astro.site, Astro.url, "route");
 const items = [
   ...folder.folders.map((f) => ({ name: `${f.folderId}/`, routePath: f.routePath })),
@@ -42,7 +47,7 @@ const structuredData = [
     name: title,
     url: canonicalUrl,
     description,
-    inLanguage: "ko",
+    inLanguage: getLocaleInfo(SOURCE_CONTENT_LOCALE).htmlLang,
     mainEntity: {
       "@type": "ItemList",
       "@id": `${canonicalUrl}#folder-list`,

@@ -15,7 +15,7 @@ updated: 2026-12-02
   - `pnpm check:file-view`는 이미 만들어진 색인을 읽기만 한다. 분석기를 고쳤다면 `node tools/ensure-index.mjs`나 `pnpm test:core`를 먼저 돌린다.
 - **빌드가 필요한 검사가 있다.** `check:site`(SEO·레이아웃·Cloudflare 한도)는 `dist/`를 검사하므로 `pnpm build` 뒤에 돌린다.
 - **포함 관계.** `check:file-view --profiles`에는 기본 `check:file-view`가 들어 있고, `check:site`에는 `pnpm check`(astro check)가 들어 있다. 둘을 같이 돌릴 필요는 없다.
-- **`main`에 push하면 실제로 배포된다.** Cloudflare Pages가 사이트를 빌드해서 배포한다. Cloudflare 빌드는 검사를 돌리지 않고 색인도 만들지 않으므로, push 전에 `pnpm verify`를 통과시키고 `pnpm release:index`의 결과를 커밋한다.
+- **`main`에 push하면 실제로 배포된다.** `main`은 배포할 때만 `preview`를 머지하는 브랜치다(작업은 `dev`). Cloudflare Pages가 사이트를 빌드해서 배포한다. Cloudflare 빌드는 검사를 돌리지 않고 색인도 만들지 않으므로, push 전에 `pnpm verify`를 통과시키고 `pnpm release:index`의 결과를 커밋한다.
 
 ## 2. 명령 목록
 
@@ -94,7 +94,7 @@ pnpm verify
 | 사이트 빌드 | `pnpm build` (Node 버전 확인 → 색인 확인 → `dist/` 비우기 → astro build) |
 | 빌드 결과 미리 보기 | `pnpm preview` |
 | 배포 전 | `pnpm verify` 통과 확인 |
-| 배포 | `pnpm release:index` → `release/index-v5` 커밋 → `main`에 push (계획 §9 "배포") |
+| 배포 | `preview`에서 `pnpm release:index` → `release/index-v5` 커밋 → `main`에 머지 → push (계획 §9 "배포") |
 | 색인을 처음부터 다시 만들기 | `node tools/ensure-index.mjs --force` (또는 `pnpm build:index`) |
 | Unity 패키지 갱신 뒤 | `docs/guides/UNITY_PACKAGE_UPDATE.md` §3.6 |
 | 도움말 스크린샷 다시 찍기 | `pnpm shots:help` (`pnpm preview` 실행 중. `public/images/ide-help/`) |

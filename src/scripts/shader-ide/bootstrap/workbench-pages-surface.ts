@@ -14,7 +14,8 @@ import {
 } from "../ui/symbol-index-page";
 import { querySymbolIndex } from "../index/symbol-index-query";
 import { hideDocsToc, renderDocsToc, resetDocsTocState } from "../docs/toc";
-import { dispatchShaderRefGraphSetRoot } from "../graph/events";
+import { SHADER_REFGRAPH_STATE_CHANGED_EVENT, dispatchShaderRefGraphSetRoot, type ShaderRefGraphStateChangedDetail } from "../graph/events";
+import { shaderStructureOf } from "./index-v5-bridge";
 import type { ReferenceGraphManifest } from "../../reference-graph/types";
 import { moveTabFileToEnd, reorderTabFiles } from "../state/tab-strip-state";
 import { SHARE_PAGE_QUERY_PARAM } from "../workspace/share-link";
@@ -596,13 +597,7 @@ export function createWorkbenchPagesSurfaceController(
     ensureGraphRootDataset();
     renderFilesList(fileId);
     deps.session.persistSessionSnapshot(undefined, { resume: true });
-    dispatchShaderRefGraphSetRoot(state.layout.graphRootEl, {
-      fileId,
-      resetViewport: true,
-      syncUrl: true,
-      interactionBoost: true,
-      historyMode: "push",
-    });
+    dispatchShaderRefGraphSetRoot(state.layout.graphRootEl, { fileId });
   }
 
   // The viewer's files and include graph (Index v5, see bootstrap loadManifest) with the
@@ -649,7 +644,24 @@ export function createWorkbenchPagesSurfaceController(
     }
     state.graphBootstrapPromise = import("../../reference-graph/reference-graph")
       .then(({ mountShaderReferenceGraphs }) => {
-        mountShaderReferenceGraphs([state.layout.graphRootEl], graphManifestWithWorkspace());
+        // The graph moved to another file or changed its settings: mark the file, keep the session.
+        state.layout.graphRootEl.addEventListener(SHADER_REFGRAPH_STATE_CHANGED_EVENT, (event: Event) => {
+          const { fileId } = (event as CustomEvent<ShaderRefGraphStateChangedDetail>).detail;
+          if (!deps.session.isGraphPageActive()) return;
+          if (state.documentState.filesById.has(fileId)) state.graphSelectedFileId = fileId;
+          renderFilesList(fileId);
+          deps.session.persistSessionSnapshot(undefined, { resume: true });
+        });
+        mountShaderReferenceGraphs([state.layout.graphRootEl], graphManifestWithWorkspace(), {
+          menuEl: state.layout.workspaceContextMenuEl,
+          loadShaderStructure: shaderStructureOf,
+          treeListEl: state.layout.includeTreeListEl,
+          findFile: () => {
+            if (!state.sideViews.isShown("files")) state.sideViews.show("files");
+            state.layout.filesSearchInputEl.focus();
+            state.layout.filesSearchInputEl.select();
+          },
+        });
         state.graphBootstrapped = true;
       })
       .finally(() => {

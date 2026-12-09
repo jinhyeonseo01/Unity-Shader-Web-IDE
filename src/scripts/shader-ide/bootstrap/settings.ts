@@ -1,5 +1,6 @@
 import type { AnalysisBridgeSettings, StoredHighlightMacroSettings } from "./runtime-state";
 import {
+  clearStoredEditorZoomPercents,
   defaultEditorZoomPercent,
   loadStoredEditorZoomPercent,
   normalizeEditorZoomPercent,
@@ -31,6 +32,7 @@ export type BootstrapSettings = {
 };
 
 export {
+  clearStoredEditorZoomPercents,
   defaultEditorZoomPercent,
   editorFontSizeFromZoomPercent,
   loadStoredEditorZoomPercent,

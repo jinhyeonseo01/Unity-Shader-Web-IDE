@@ -1,6 +1,7 @@
 import { ScanSearch, SlidersHorizontal } from "lucide";
 import { getViewerText } from "../i18n";
 import { replaceLayoutIcon } from "../ui/layout-icons";
+import { settingsResetScopesOf, type SettingsResetScope } from "../state/settings-reset";
 import {
   isEffectiveInactiveBranchRangeDimmingEnabled,
   isEffectiveInactiveSemanticDimmingEnabled,
@@ -27,7 +28,7 @@ export type HighlightPreprocessUiCallbacks = {
   onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
   onToggleRuntimeTrace: () => void | Promise<void>;
   onClearRecentHistory: () => void | Promise<void>;
-  onResetDetailedSettings: () => void | Promise<void>;
+  onResetSettings: (scopes: SettingsResetScope[]) => void | Promise<void>;
   onResetWorkspaceData: () => void | Promise<void>;
   onApplyHighlightMacroPreset: (presetId: Exclude<import("../highlight-macro-controls").HighlightMacroPresetId, "custom">) => void | Promise<void>;
   onToggleHighlightMacro: (macroName: string) => void | Promise<void>;
@@ -107,7 +108,6 @@ export function createHighlightPreprocessUi(
     const rangeToggle = state.layout.highlightSettingsRangeToggleEl;
     const rangeToggleState = state.layout.highlightSettingsRangeToggleStateEl;
     const clearRecentHistoryButton = state.layout.highlightSettingsClearRecentHistoryEl;
-    const resetSettingsButton = state.layout.highlightSettingsResetSettingsEl;
     const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
     const runtimeTraceToggle = state.layout.highlightSettingsRuntimeTraceToggleEl;
     const runtimeTraceToggleState = state.layout.highlightSettingsRuntimeTraceToggleStateEl;
@@ -121,7 +121,7 @@ export function createHighlightPreprocessUi(
       storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
     );
     clearRecentHistoryButton.disabled = state.highlightAnalysisBusy;
-    resetSettingsButton.disabled = state.highlightAnalysisBusy;
+    for (const button of state.layout.highlightSettingsResetButtonEls) button.disabled = state.highlightAnalysisBusy;
     resetWorkspaceButton.disabled = state.highlightAnalysisBusy;
     runtimeTraceToggle.setAttribute("aria-pressed", state.runtimeTraceEnabled ? "true" : "false");
     runtimeTraceToggle.classList.toggle("is-enabled", state.runtimeTraceEnabled);
@@ -232,10 +232,14 @@ export function createHighlightPreprocessUi(
       void callbacks.onClearRecentHistory();
     });
 
-    state.layout.highlightSettingsResetSettingsEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      void callbacks.onResetDetailedSettings();
-    });
+    for (const button of state.layout.highlightSettingsResetButtonEls) {
+      const scopes = settingsResetScopesOf(button.dataset.ideHighlightSettingsReset);
+      if (!scopes) continue;
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        void callbacks.onResetSettings(scopes);
+      });
+    }
 
     state.layout.highlightSettingsResetWorkspaceEl.addEventListener("click", (event) => {
       event.stopPropagation();

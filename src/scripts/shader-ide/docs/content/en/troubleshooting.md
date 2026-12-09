@@ -3,7 +3,7 @@ title: Troubleshooting
 summary: Common problems and how to fix them
 section: reference
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 ## "A newer version of the site was deployed"
@@ -44,4 +44,4 @@ Chat apps and mail often cut long addresses. Check that the whole address arrive
 
 ## I want to start over
 
-In [Display settings](?doc=display-settings), pick **Reset Settings** (settings only), **Clear History** (recent history only) or **Reset Data** (Workspaces files too; cannot be undone).
+In [Display settings](?doc=display-settings), pick **Reset All** (settings only; each group also has its own **Reset**), **Clear History** (recent history only) or **Reset Data** (Workspaces files too; cannot be undone).

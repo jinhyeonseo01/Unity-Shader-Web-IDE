@@ -1,42 +1,52 @@
 ---
 title: Graph — Include-Beziehungen
-summary: Die Include-Beziehungen rund um eine Datei aufklappen
+summary: Die Include-Beziehungen um eine Datei Spalte für Spalte sehen
 section: reading
 order: 40
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
-Der **Graph** zeichnet die `#include`-Beziehungen rund um eine Datei (die Wurzel) als Knoten und Linien. Damit sehen Sie, welche Header ein Shader einbindet, oder umgekehrt, wer einen Header verwendet.
+**Graph** stellt eine Datei (den Fokus) in die Mitte und zeigt ihre `#include`-Beziehungen: rechts die Dateien, die sie einbindet, links die Dateien, die sie einbinden. So sehen Sie, welche Header ein Shader mitbringt, wer einen Header nutzt und warum eine Datei hineinkommt.
 
-[![Graph mit Lit.shader als Wurzel und die Graph-Steuerung](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
+[![Die Umgebung von Lit.shader](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
 
-## Die Wurzel wählen
+## Den Fokus wählen
 
-- Klicken Sie links im Dateibereich auf eine Datei, und sie wird zur Wurzel. Dateien des Arbeitsbereichs stehen ganz oben unter `Assets`.
-- Oder suchen Sie mit **Dateisuche** oben links nach einem Pfad (Tabs Alle, Shader, HLSL und Compute).
-- Ein Doppelklick auf einen Knoten macht ihn zur neuen Wurzel; seine Zielscheiben-Schaltfläche tut dasselbe. Die Schaltflächen `‹` `›` oben rechts gehen durch die besuchten Wurzeln.
+- Ein Klick auf eine Datei im Dateibereich links macht sie zum Fokus. Workspace-Dateien stehen oben unter `Assets`.
+- Doppelklicken Sie im Graph auf eine Datei oder wählen Sie sie und drücken `Enter`: Sie wird der neue Fokus. Dateien, die bleiben, gleiten an ihren neuen Platz.
+- `‹` `›` links in der Werkzeugleiste (oder `Alt+←` `Alt+→`) gehen durch die bisherigen Fokusdateien. Daneben steht der Pfad der Fokusdatei.
 
-## Ansicht bewegen
+## Umgebung
 
-- Ziehen Sie eine leere Stelle, um die Ansicht zu verschieben; zoomen Sie mit dem Mausrad oder dem Trackpad.
-- Schaltflächen unten rechts: `−` `+` verkleinern und vergrößern, der Prozentwert in der Mitte führt zurück zu 100 %, die Einpassen-Schaltfläche zeigt den ganzen Graphen und die Zielscheibe zentriert die Wurzel. Ein Doppelklick auf eine leere Stelle passt ebenfalls den ganzen Graphen ein.
-- Wenn Sie Wurzel oder Richtung wechseln, wird der ganze Graph gezeigt, sofern er in lesbarer Größe passt; sonst wird die Wurzel zentriert.
-- Weit herausgezoomt zeigt ein Knoten nur noch seinen Dateinamen, groß.
-- Das Band unten links sagt, was Sie sehen: die Wurzel, die Richtung die Tiefe und die Zahl der Dateien.
+- Jede Spalte ist ein Schritt. Die erste Spalte rechts ist, was der Fokus direkt einbindet (in Zeilenreihenfolge; die Zahl rechts ist die Include-Zeile), die erste links, was ihn direkt einbindet. Zu Beginn sind auf jeder Seite zwei Schritte sichtbar.
+- `← Eingebunden von 2` und `Bindet ein 2 →` in der Werkzeugleiste ändern die Schrittzahl mit `−` `+` (0–6).
+- Ein Abzeichen wie `+3` neben einer Datei zählt noch nicht gezeigte Includes. Ein Klick darauf (oder `Space`) öffnet die nächste Spalte dieser Datei; `−` schließt sie wieder.
+- Eine Spalte mit mehr als 20 Dateien wird nach Ordnern gruppiert. Ein Klick auf einen Ordner zeigt 12 Dateien und „N weitere“. **Ordner** in der Werkzeugleiste schaltet die Gruppierung.
+- **Indirekt**: zeichnet auch, gestrichelt, Includes, die ein anderes Include schon mitbringt (nicht direkt nötige Linien). Ausgeschaltet bleiben nur die nötigen Linien.
+- Ist der Fokus eine `.shader`, erscheint eine Pass-Auswahl. Jeder Pass wird für sich vorverarbeitet; wählen Sie einen, um nur seine Includes zu sehen.
 
-## Knoten
+## Gesamtstruktur
 
-- Ein Knoten zeigt seine Art (SHADER, HLSL…), den Dateinamen und den Paketpfad. Ein Klick auf einen Knoten hält ihn und seine Linien hervorgehoben; ein Klick auf eine leere Stelle löst das.
-- Die Pfeil-Schaltfläche öffnet die Datei auf der Shaders-Seite. Die Papierkorb-Schaltfläche nimmt den Knoten vorübergehend aus dem Graphen (die Wurzel kann nicht entfernt werden).
-- Dateien des Arbeitsbereichs (`Assets/…`) stehen ebenfalls im Graphen: Knoten mit grün gestricheltem Rand, deren Includes nach denselben Regeln aufgelöst werden wie in der Analyse des Editors. Ihre Pfeil-Schaltfläche öffnet die Datei auf der Workspaces-Seite.
-- `x2` oder `x6` auf einer Linie bedeutet, dass dasselbe Include mehrmals vorkommt.
+- **Gesamtstruktur** in der Werkzeugleiste legt alle Dateien, die der Fokus erreicht, in Schichten aus. `Eingebunden von | Bindet ein` wählt die Seite, `→` `↓` von links nach rechts oder von oben nach unten.
+- Indirekte Linien fehlen zu Beginn (nur die nötigen), das hält die Struktur lesbar. **Indirekt** zeichnet sie wieder.
+- Mit **Ordner** stehen die Dateien eines Ordners in einem Kasten. Über 150 Dateien starten die Ordner geschlossen; ein Klick öffnet einen. Der Streifen links an einer Zeile ist ihr Paket (URP, Core, Built-in, Workspace).
+- **Pfade**: Rechtsklick auf eine Datei und **Pfade zu dieser Datei zeigen** lässt nur die Include-Pfade zwischen Fokus und dieser Datei hell – die Antwort auf „warum kommt diese Datei hinein?“. **Pfade löschen** unten oder `Esc` beendet das.
 
-## Graph-Steuerung
+## Auswahl und Menü
 
-Öffnen Sie das Panel mit der Schaltfläche **Graph-Steuerung** oben rechts; `Esc` schließt es.
+- Ein Klick auf eine Datei lässt sie, ihre Linien und die erreichten Dateien hell und blendet den Rest ab. Ein Klick ins Leere oder `Esc` hebt das auf.
+- Klicken Sie in den Graph und wechseln Sie mit den Pfeiltasten zwischen Dateien.
+- Kontextmenü: diese Datei zentrieren, Pfade zu ihr zeigen, in Shaders öffnen (Workspace-Dateien: Workspaces), Pfad kopieren.
+- Workspace-Dateien (`Assets/…`) haben links einen grünen Streifen; ihre Include-Linien folgen denselben Regeln wie die Analyse im Editor.
 
-- **Bindet ein**: zu den Dateien hin ausklappen, die die Wurzel einbindet. **Eingebunden von**: zu den Dateien hin ausklappen, die die Wurzel einbinden.
-- **Alle Include-Kanten**: zeichnet auch die Includes außerhalb des Baums in Orange (Linien zu einer Datei, die an mehreren Stellen eingebunden wird).
-- **Tiefe**: wie viele Stufen ausgeklappt werden. Wird der Graph zu groß, senken Sie sie auf 1 oder 2. Graphen über 1000 Knoten werden abgeschnitten.
-- **Legende**: was Wurzel, Dateiarten und Linienfarben bedeuten.
-- **Erweitert: Anordnung und Bewegung** (anfangs eingeklappt): Zentrum, Abstoßung, Verbindung, Radial und Verbindungsabstand der Layout-Simulation sowie FPS. Die Aktualisieren-Schaltfläche setzt Anordnung und Einstellungen zurück.
+## Include-Hierarchie
+
+- Auf der Graph-Seite bekommt die linke Leiste die Ansicht **Includes**: die Fokusdatei in der Reihenfolge aufgeklappt, in der der Präprozessor sie liest (Include-Guards angenommen).
+- Eine schon früher eingebundene Datei ist grau; ihr Tooltip nennt, wo sie zuerst hineinkam. Eine `.shader` hat einen Zweig je Pass.
+- Die Schaltflächen oben wechseln zwischen den Bäumen `Bindet ein` und `Eingebunden von`. Ein Klick auf eine Zeile wählt dieselbe Datei im Graph, ein Doppelklick macht sie zum Fokus. Die Zahl rechts öffnet die Include-Zeile im Editor.
+
+## Bewegen
+
+- Ziehen Sie leere Fläche zum Verschieben; zoomen Sie mit Mausrad oder Trackpad. Ein Doppelklick ins Leere zeigt alles.
+- Rechts in der Werkzeugleiste: `−` `+` zoomen, die Prozentzahl setzt auf 100 %, alles zeigen, Fokus zentrieren.
+- Die Leiste unten sagt, was Sie sehen: die Includes des Fokus (wie viele direkt nötig sind), seine Einbinder, die gezeigten Dateien, die gewählte Datei.

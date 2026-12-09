@@ -1,42 +1,52 @@
 ---
 title: Graph — include relations
-summary: Expand the include relations around one file
+summary: See the include relations around one file, column by column
 section: reading
 order: 40
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
-**Graph** draws the `#include` relations around one file (the root) as nodes and lines. Use it to see which headers a shader pulls in, or the other way round, who uses a header.
+**Graph** puts one file (the focus) in the middle and shows its `#include` relations: the files it includes on the right, the files that include it on the left. Use it to see which headers a shader pulls in, who uses a header, and why a file comes in.
 
-[![Graph with Lit.shader as the root, and the graph controls](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
+[![The neighbors view centered on Lit.shader](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
 
-## Choosing the root
+## Choosing the focus
 
-- Click a file in the Files panel on the left and it becomes the root. Workspace files are under `Assets` at the top.
-- Or search for a path with **File search** at the top left (All, Shader, HLSL and Compute tabs).
-- Double-click a node to make it the new root; its target button does the same. The `‹` `›` buttons at the top right step through the roots you visited.
+- Click a file in the Files panel on the left to make it the focus. Workspace files are under `Assets` at the top.
+- Double-click a file in the graph, or select it and press `Enter`, to make it the new focus. Files that stay slide to their new place.
+- `‹` `›` at the left of the toolbar (or `Alt+←` `Alt+→`) go back and forth through the files you focused. Next to them is the focus file's path.
+
+## Neighbors view
+
+- Each column is one step. The first column on the right is what the focus includes directly (in source line order; the number on the right is the include line), the first on the left is what includes it directly. Two steps on each side show at first.
+- `← Included by 2` and `Includes 2 →` in the toolbar change the number of steps with `−` `+` (0–6).
+- A badge such as `+3` next to a file counts includes not shown yet. Click it (or press `Space`) to open that file's next column; `−` closes it again.
+- A column with more than 20 files is grouped by folder. Click a folder to list 12 files and "N more". **Folders** in the toolbar turns grouping on and off.
+- **Indirect**: also draws, dashed, the includes another include already brings in (lines that are not needed directly). Turn it off to keep only the needed lines.
+- When the focus is a `.shader`, the toolbar gets a Pass list. Each Pass is preprocessed on its own; pick one to see only its includes.
+
+## Whole structure view
+
+- **Whole structure** in the toolbar lays out every file the focus reaches, in layers. `Included by | Includes` picks the side, `→` `↓` left to right or top to bottom.
+- Indirect lines are left out at first (only the needed ones), which keeps the structure readable. **Indirect** draws them again.
+- With **Folders** on, files of one folder sit in a box. Above 150 files the folders start closed; click a folder to open it. The band on a row's left edge is its package (URP, Core, Built-in, workspace).
+- **Paths**: right-click a file and choose **Show paths to this file** to keep only the include paths between the focus and that file lit — the answer to "why does this file come in?". **Clear paths** in the bottom bar or `Esc` ends it.
+
+## Selection and menu
+
+- Click a file to keep it, its lines and the files they reach bright, and dim the rest. Click empty space or press `Esc` to clear.
+- Click the graph, then move between files with the arrow keys.
+- Right-click menu: center on this file, show paths to it, open in Shaders (workspace files: Workspaces), copy the path.
+- Workspace files (`Assets/…`) have a green band on the left; their include lines follow the same rules as the editor's analysis.
+
+## Include hierarchy
+
+- On the Graph page the left rail gets an **Includes** view: the focus file unfolded in the order the preprocessor reads it (include guards assumed).
+- A file that came in earlier is greyed; its tooltip says where it came in first. A `.shader` has one branch per Pass.
+- The buttons at the top switch between the `Includes` and `Included by` trees. Click a row to select the same file in the graph, double-click to focus it. The number on the right opens that include line in the editor.
 
 ## Moving around
 
-- Drag an empty spot to pan; zoom with the mouse wheel or the trackpad.
-- Buttons at the bottom right: `−` `+` zoom out and in, the percentage in the middle goes back to 100%, the fit button shows the whole graph and the target button centers the root. Double-clicking an empty spot also fits the whole graph.
-- When you change the root or the direction, the whole graph is shown if it fits at a readable size; otherwise the root is centered.
-- Zoomed far out, a node shows only its file name, large.
-- The band at the bottom left says what you are looking at: the root, the direction, the depth and the number of files.
-
-## Nodes
-
-- A node shows its kind (SHADER, HLSL…), file name and package path. Click a node to keep it and its lines highlighted; click an empty spot to let go.
-- The arrow button opens the file on the Shaders page. The trash button removes the node from the graph for now (the root cannot be removed).
-- Files of the workspace (`Assets/…`) appear in the graph too: nodes with a dashed green outline, whose includes are resolved by the same rules as the editor's analysis. Their arrow button opens the file on the Workspaces page.
-- `x2` or `x6` on a line means the same include appears several times.
-
-## Graph Controls
-
-Open the panel with the **Graph Controls** button at the top right; `Esc` closes it.
-
-- **Includes**: expand toward the files the root includes. **Included by**: expand toward the files that include the root.
-- **All include edges**: also draw, in orange, the includes left out of the tree (lines to a file that is included from several places).
-- **Depth**: how many steps to expand. If the graph gets too big, lower it to 1 or 2. Graphs over 1000 nodes are cut off.
-- **How to read**: what the root, the file kinds and the line colors mean.
-- **Advanced: layout and motion** (folded at first): the layout simulation's Center, Repel, Link, Radial and Link Dist, and FPS. The refresh button resets the layout and settings.
+- Drag empty space to pan; zoom with the wheel or trackpad. Double-click empty space to fit everything.
+- Right of the toolbar: `−` `+` zoom, the percentage resets to 100%, fit, center the focus.
+- The bottom bar says what you see: the focus's includes (how many are needed directly), its includers, the files shown, the selected file.

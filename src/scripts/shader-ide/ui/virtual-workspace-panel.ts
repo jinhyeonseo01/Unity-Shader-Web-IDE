@@ -618,7 +618,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       currentName: null,
       siblingNames: siblingNamesOf(parentFolderPath),
     }));
-    options.listEl.insertBefore(wrap, beforeEl);
+    treeEl.insertBefore(wrap, beforeEl);
   };
 
   // A re-render (a click selects, a sync redraws) replaces the rows; the row
@@ -627,7 +627,18 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     ? (document.activeElement as HTMLElement).closest<HTMLElement>("[data-entry-key]")?.dataset.entryKey ?? null
     : null;
   options.listEl.innerHTML = "";
-  options.listEl.setAttribute("role", "tree");
+  // The root row carries the workspace switcher and the empty guide its
+  // buttons: both sit outside the tree, which holds treeitems only. The list
+  // stays the scroller and the drop area.
+  options.listEl.removeAttribute("role");
+  const treeEl = document.createElement("div");
+  treeEl.className = "shader-ide-tree-body";
+  treeEl.setAttribute("role", "tree");
+  treeEl.setAttribute("aria-label", options.workspace.name);
+  const appendRow = (wrap: HTMLElement, isRootRow: boolean) => {
+    if (isRootRow) options.listEl.append(wrap, treeEl);
+    else treeEl.appendChild(wrap);
+  };
   options.listEl.classList.remove("is-drop-target");
   let liveSelection = new Set<VirtualWorkspaceEntryKey>(options.selectedEntryKeys);
   let liveAnchor = options.selectionAnchorKey;
@@ -751,6 +762,10 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
       const twisty = document.createElement("button");
       twisty.type = "button";
       twisty.className = "shader-ide-tree-twisty";
+      // Pointer shortcut only: the treeitem carries aria-expanded, so the tree
+      // exposes treeitems alone (as the code view tree does).
+      twisty.setAttribute("aria-hidden", "true");
+      twisty.tabIndex = -1;
       twisty.title = canToggle ? (row.isCollapsed ? "Expand folder" : "Collapse folder") : "Folder";
       twisty.replaceChildren(
         row.hasChildren ? createTreeTwistyGlyph(row.isCollapsed ? "right" : "down") : document.createTextNode(" "),
@@ -776,9 +791,11 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         options.selectedEntryKeys.has(folderEntryKey) ? " is-selected" : ""
       }`;
       button.dataset.entryKey = folderEntryKey;
-      button.setAttribute("role", "treeitem");
-      button.setAttribute("aria-selected", options.selectedEntryKeys.has(folderEntryKey) ? "true" : "false");
-      button.setAttribute("aria-expanded", row.isCollapsed ? "false" : "true");
+      if (!isRootRow) {
+        button.setAttribute("role", "treeitem");
+        button.setAttribute("aria-selected", options.selectedEntryKeys.has(folderEntryKey) ? "true" : "false");
+        button.setAttribute("aria-expanded", row.isCollapsed ? "false" : "true");
+      }
       const folderLabel = getVirtualFolderDisplayName(row.path);
       const folderIconKind: TreeGlyphKind = isRootRow
         ? "folder-root"
@@ -798,7 +815,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
           currentName: folderLabel,
           siblingNames: siblingNamesOf(parentPath(row.path) || rootPath),
         }));
-        options.listEl.appendChild(wrap);
+        appendRow(wrap, isRootRow);
         continue;
       }
       button.addEventListener("click", (event) => {
@@ -845,7 +862,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         wrap.classList.add("has-workspace");
         wrap.appendChild(createWorkspaceButton(options.workspace));
       }
-      options.listEl.appendChild(wrap);
+      appendRow(wrap, isRootRow);
       if (creatingIn === row.path) {
         insertCreateRow(row.path, row.depth + 1, null);
       }
@@ -892,7 +909,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
         currentName: getVirtualFileDisplayName(row.file.path),
         siblingNames: siblingNamesOf(parentPath(row.file.path) || rootPath),
       }));
-      options.listEl.appendChild(wrap);
+      treeEl.appendChild(wrap);
       continue;
     }
     button.addEventListener("click", (event) => {
@@ -913,12 +930,12 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     button.draggable = true;
     button.addEventListener("dragstart", (event) => startDrag(event, fileEntryKey));
     wrap.appendChild(button);
-    options.listEl.appendChild(wrap);
+    treeEl.appendChild(wrap);
   }
 
   options.listEl.classList.add("shader-ide-list--workspace-tree");
   options.listEl.oncontextmenu = (event) => {
-    if (event.target !== options.listEl) return;
+    if (event.target !== options.listEl && event.target !== treeEl) return;
     event.preventDefault();
     const fallbackFolder = options.selectedFolderPath || rootPath;
     options.onContextMenu({ kind: "empty", folderPath: fallbackFolder }, { x: event.clientX, y: event.clientY });
@@ -983,6 +1000,9 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     }
   }
 
+  // No root row (the search hid it): the tree still goes in the list.
+  if (!treeEl.isConnected) options.listEl.appendChild(treeEl);
+
   // Nothing but the root, and no name being typed: say how to fill it.
   if (!query && options.files.length === 0 && options.folders.length <= 1 && !inlineEdit) {
     options.listEl.appendChild(createEmptyGuide(options.emptyGuide));
@@ -990,8 +1010,10 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
 
   // The search filtered out the new entry's folder: type the name at the top.
   if (creatingIn !== null && !focusInlineEditor) {
-    insertCreateRow(creatingIn, folderDepth(creatingIn) + 1, options.listEl.firstElementChild);
+    insertCreateRow(creatingIn, folderDepth(creatingIn) + 1, treeEl.firstElementChild);
   }
+  // An empty tree has no treeitems to hold: leave it out of the page.
+  treeEl.hidden = !treeEl.firstElementChild;
 
   options.emptyEl.hidden = rows.length > 0;
   if (focusInlineEditor) {

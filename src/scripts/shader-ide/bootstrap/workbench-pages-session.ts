@@ -8,10 +8,10 @@ import {
 } from "../state/recent-history-storage";
 import { isVirtualFileId } from "../state/virtual-workspace-state";
 import {
-  readReferenceGraphOverlaySettingsDataset,
-  writeReferenceGraphOverlaySettingsDataset,
-  type ReferenceGraphOverlaySettingsSnapshot,
-} from "../../reference-graph/reference-graph-persisted-state";
+  readReferenceGraphSettingsDataset,
+  writeReferenceGraphSettingsDataset,
+  type ReferenceGraphSettings,
+} from "../../reference-graph/graph-settings";
 import {
   normalizeTabCursor,
   safeSessionStorageGet,
@@ -343,7 +343,7 @@ export function createWorkbenchPagesSessionController(
         edit: undefined,
       },
       graphSelectedFileId: existing.graphSelectedFileId,
-      graphOverlaySettings: existing.graphOverlaySettings,
+      graphSettings: existing.graphSettings,
       activeHelpDocId: existing.activeHelpDocId,
       indexQuery: existing.indexQuery,
       indexKindFilter: existing.indexKindFilter,
@@ -366,11 +366,11 @@ export function createWorkbenchPagesSessionController(
     return candidate && state.documentState.filesById.has(candidate) ? candidate : null;
   }
 
-  function resolvePersistableGraphOverlaySettings(
+  function resolvePersistableGraphSettings(
     existingSnapshot?: WorkbenchRecentHistorySnapshotV1 | null,
-  ): ReferenceGraphOverlaySettingsSnapshot | null {
-    return readReferenceGraphOverlaySettingsDataset(state.layout.graphRootEl)
-      || existingSnapshot?.graphOverlaySettings
+  ): ReferenceGraphSettings | null {
+    return readReferenceGraphSettingsDataset(state.layout.graphRootEl)
+      || existingSnapshot?.graphSettings
       || null;
   }
 
@@ -386,11 +386,11 @@ export function createWorkbenchPagesSessionController(
     } else {
       delete state.layout.graphRootEl.dataset.fileId;
     }
-    writeReferenceGraphOverlaySettingsDataset(
+    writeReferenceGraphSettingsDataset(
       state.layout.graphRootEl,
-      snapshot.graphOverlaySettings || null,
+      snapshot.graphSettings || null,
     );
-    return !!graphSelectedFileId || !!snapshot.graphOverlaySettings;
+    return !!graphSelectedFileId || !!snapshot.graphSettings;
   }
 
   function readValidatedRecentHistorySnapshot(): WorkbenchRecentHistorySnapshotV1 | null {
@@ -425,7 +425,7 @@ export function createWorkbenchPagesSessionController(
     const snapshot = buildWorkbenchRecentHistorySnapshot({
       editorPageSnapshots,
       graphSelectedFileId: resolvePersistableGraphSelectedFileId(existing),
-      graphOverlaySettings: resolvePersistableGraphOverlaySettings(existing),
+      graphSettings: resolvePersistableGraphSettings(existing),
       activeHelpDocId: state.activeHelpDocId && state.helpDocsById.has(state.activeHelpDocId)
         ? state.activeHelpDocId
         : null,

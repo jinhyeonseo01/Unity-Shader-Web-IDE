@@ -75,7 +75,7 @@ window.__shots = {
       badge.textContent = String(n);
       badge.style.cssText = [
         "position:absolute", "width:26px", "height:26px", "border-radius:50%",
-        "background:#f5a524", "color:#1e1e1e", "font:700 14px/26px 'Noto Sans',sans-serif", "text-align:center",
+        "background:#f5a524", "color:#1e1e1e", "font:700 14px/26px 'Noto Sans Variable',sans-serif", "text-align:center",
         "box-shadow:0 0 0 3px rgba(30,30,30,.85),0 4px 10px rgba(0,0,0,.5)",
         "left:" + (r.left + r.width * dx - 13) + "px", "top:" + (r.top + r.height * dy - 13) + "px",
       ].join(";");
@@ -332,20 +332,9 @@ const SHOTS = [
     name: "graph",
     viewport: { width: 1440, height: 860 },
     async run(page, locale) {
+      // The neighbourhood of Lit.shader, fitted on load; the first file is selected.
       await openIde(page, ideUrl(locale, "graph/", fileQuery("<URP>/Shaders/Lit.shader")));
-      await page.sleep(3000);
-      await page.evaluate(`(() => {
-        const root = document.querySelector('[data-ide-graph-root]');
-        const toggle = [...root.querySelectorAll('button')].find((b) => /컨트롤|Controls/i.test(b.textContent));
-        toggle.click();
-        const depth = root.querySelector('input.shader-refgraph-range');
-        depth.value = '1';
-        depth.dispatchEvent(new Event('input', { bubbles: true }));
-        depth.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
-      })()`);
-      await page.sleep(6000);
-      await page.evaluate(`document.querySelector('[data-rg-zoom-fit]').click(); true`);
+      await page.waitFor(`document.querySelector('[data-ide-graph-root] .shader-refgraph-node')`);
       await page.sleep(1500);
       return page.evaluate(`__shots.rect('[data-ide-page-graph]')`);
     },

@@ -1,42 +1,52 @@
 ---
 title: Graphe — relations d'include
-summary: Dépliez les relations d'include autour d'un fichier
+summary: Voir les relations d'include autour d'un fichier, colonne par colonne
 section: reading
 order: 40
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
-Le **Graphe** dessine les relations `#include` autour d'un fichier (la racine) sous forme de nœuds et de lignes. Il sert à voir quels en-têtes un shader inclut, ou à l'inverse qui utilise un en-tête.
+**Graphe** place un fichier (le focus) au milieu et montre ses relations `#include` : à droite les fichiers qu'il inclut, à gauche ceux qui l'incluent. Servez-vous-en pour voir quels en-têtes un shader apporte, qui utilise un en-tête et pourquoi un fichier entre.
 
-[![Graphe avec Lit.shader comme racine, et les réglages du graphe](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
+[![Le voisinage de Lit.shader](/images/ide-help/graph.webp)](/images/ide-help/graph.webp)
 
-## Choisir la racine
+## Choisir le focus
 
-- Cliquez sur un fichier dans le panneau Fichiers à gauche : il devient la racine. Les fichiers de l'espace de travail sont en haut, sous `Assets`.
-- Ou cherchez un chemin avec **Recherche de fichiers** en haut à gauche (onglets Tout, Shader, HLSL et Compute).
-- Double-cliquez sur un nœud pour en faire la nouvelle racine ; son bouton cible fait de même. Les boutons `‹` `›` en haut à droite parcourent les racines visitées.
+- Cliquez sur un fichier dans le panneau Fichiers à gauche pour en faire le focus. Les fichiers de l'espace de travail sont sous `Assets`, en haut.
+- Double-cliquez sur un fichier du graphe, ou sélectionnez-le et appuyez sur `Entrée`, pour en faire le nouveau focus. Les fichiers qui restent glissent à leur nouvelle place.
+- `‹` `›` à gauche de la barre d'outils (ou `Alt+←` `Alt+→`) parcourent les fichiers déjà mis au centre. À côté figure le chemin du fichier focus.
+
+## Voisinage
+
+- Chaque colonne est une étape. La première colonne à droite contient ce que le focus inclut directement (dans l'ordre des lignes ; le nombre à droite est la ligne de l'include), la première à gauche ce qui l'inclut directement. Au départ, deux étapes de chaque côté.
+- `← Inclus par 2` et `Inclut 2 →` dans la barre d'outils changent le nombre d'étapes avec `−` `+` (0–6).
+- Un badge comme `+3` à côté d'un fichier compte les includes pas encore affichés. Cliquez dessus (ou `Espace`) pour ouvrir la colonne suivante de ce fichier ; `−` la referme.
+- Une colonne de plus de 20 fichiers est regroupée par dossier. Cliquez sur un dossier pour afficher 12 fichiers et « N de plus ». **Dossiers** dans la barre d'outils active ou coupe le regroupement.
+- **Indirects** : dessine aussi, en pointillé, les includes qu'un autre include apporte déjà (lignes qui ne sont pas nécessaires directement). Coupé, il ne reste que les lignes nécessaires.
+- Quand le focus est un `.shader`, la barre d'outils propose une liste de passes. Chaque passe est prétraitée à part ; choisissez-en une pour ne voir que ses includes.
+
+## Structure entière
+
+- **Structure entière** dans la barre d'outils dispose en couches tous les fichiers que le focus atteint. `Inclus par | Inclut` choisit le côté, `→` `↓` de gauche à droite ou de haut en bas.
+- Les lignes indirectes sont omises au départ (seulement les nécessaires), ce qui garde la structure lisible. **Indirects** les redessine.
+- Avec **Dossiers**, les fichiers d'un dossier sont dans une boîte. Au-delà de 150 fichiers, les dossiers commencent fermés ; cliquez sur un dossier pour l'ouvrir. La bande à gauche d'une ligne indique son package (URP, Core, Built-in, espace de travail).
+- **Chemins** : clic droit sur un fichier puis **Afficher les chemins vers ce fichier** ne laisse éclairés que les chemins d'include entre le focus et ce fichier — la réponse à « pourquoi ce fichier entre-t-il ? ». **Effacer les chemins** en bas ou `Échap` y met fin.
+
+## Sélection et menu
+
+- Un clic sur un fichier le garde lumineux avec ses lignes et les fichiers qu'elles atteignent, et estompe le reste. Un clic dans le vide ou `Échap` annule.
+- Cliquez dans le graphe, puis passez d'un fichier à l'autre avec les flèches.
+- Menu contextuel : centrer sur ce fichier, afficher les chemins vers lui, ouvrir dans Shaders (fichiers de l'espace de travail : Workspaces), copier le chemin.
+- Les fichiers de l'espace de travail (`Assets/…`) ont une bande verte à gauche ; leurs lignes d'include suivent les mêmes règles que l'analyse de l'éditeur.
+
+## Hiérarchie des includes
+
+- Sur la page Graphe, la barre de gauche gagne la vue **Includes** : le fichier focus déplié dans l'ordre où le préprocesseur le lit (gardes d'include supposées).
+- Un fichier déjà entré plus tôt est grisé ; son info-bulle dit où il est entré d'abord. Un `.shader` a une branche par passe.
+- Les boutons du haut passent de l'arbre `Inclut` à l'arbre `Inclus par`. Un clic sur une ligne sélectionne le même fichier dans le graphe, un double-clic en fait le focus. Le nombre à droite ouvre la ligne d'include dans l'éditeur.
 
 ## Se déplacer
 
-- Faites glisser un espace vide pour déplacer la vue ; zoomez avec la molette ou le pavé tactile.
-- Boutons en bas à droite : `−` `+` dézooment et zooment, le pourcentage au milieu revient à 100 %, le bouton d'ajustement montre tout le graphe et la cible centre la racine. Un double-clic sur un espace vide ajuste aussi tout le graphe.
-- Quand vous changez de racine ou de sens, tout le graphe est montré s'il tient à une taille lisible ; sinon la racine est centrée.
-- Très dézoomé, un nœud n'affiche plus que son nom de fichier, en grand.
-- La bande en bas à gauche dit ce que vous voyez : la racine, le sens, la profondeur et le nombre de fichiers.
-
-## Nœuds
-
-- Un nœud affiche son type (SHADER, HLSL…), le nom du fichier et le chemin du paquet. Un clic sur un nœud le garde en surbrillance avec ses lignes ; un clic sur un espace vide le relâche.
-- Le bouton flèche ouvre le fichier dans la page Shaders. Le bouton corbeille retire le nœud du graphe pour l'instant (la racine ne peut pas être retirée).
-- Les fichiers de l'espace de travail (`Assets/…`) figurent aussi dans le graphe : nœuds à bordure verte en pointillés, dont les includes sont résolus selon les mêmes règles que l'analyse de l'éditeur. Leur bouton flèche ouvre le fichier dans la page Workspaces.
-- `x2` ou `x6` sur une ligne signifie que le même include apparaît plusieurs fois.
-
-## Réglages du graphe
-
-Ouvrez le panneau avec le bouton **Réglages du graphe** en haut à droite ; `Esc` le ferme.
-
-- **Inclut** : déplier vers les fichiers que la racine inclut. **Inclus par** : déplier vers les fichiers qui incluent la racine.
-- **Toutes les arêtes d'inclusion** : dessine aussi, en orange, les include hors de l'arbre (lignes vers un fichier inclus depuis plusieurs endroits).
-- **Profondeur** : combien de niveaux déplier. Si le graphe devient trop grand, descendez à 1 ou 2. Au-delà de 1000 nœuds, le graphe est tronqué.
-- **Légende** : ce que signifient la racine, les types de fichiers et les couleurs des lignes.
-- **Avancé : disposition et mouvement** (replié au départ) : Centre, Répulsion, Lien, Radial et Distance de lien de la simulation, et FPS. Le bouton d'actualisation rétablit la disposition et les réglages.
+- Faites glisser le vide pour vous déplacer ; zoomez avec la molette ou le pavé tactile. Un double-clic dans le vide ajuste tout.
+- À droite de la barre d'outils : `−` `+` zoom, le pourcentage revient à 100 %, ajuster, centrer le focus.
+- La barre du bas dit ce que vous voyez : les includes du focus (combien sont nécessaires directement), ceux qui l'incluent, les fichiers affichés, le fichier sélectionné.

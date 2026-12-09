@@ -3,7 +3,7 @@ title: 표시 설정과 초기화
 summary: 비활성 코드 흐림, 최근 기록, 설정·데이터 초기화, 디버그
 section: analysis
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
@@ -21,7 +21,12 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 ## 설정 초기화
 
-표시 옵션, 지금 파일의 분석기 문맥(Host·Pass), 프리셋과 키워드 선택, 렌더링 환경(플랫폼 포함)을 기본값으로 되돌립니다. Workspaces 파일은 건드리지 않습니다.
+항목별로 기본값으로 되돌립니다. 각 줄의 **초기화**는 그 항목만, 맨 위의 **모두 초기화**는 네 항목을 한 번에 되돌립니다. Workspaces 파일, 최근 기록, Debug는 건드리지 않습니다.
+
+- **표시**: 비활성 코드 흐리게 표시를 다시 켭니다.
+- **키워드**: 셰이더 프리셋, 렌더링 환경(플랫폼 포함), 직접 추가한 키워드.
+- **분석기 브리지**: 모든 파일에 저장한 분석기 문맥(Host·Pass). 지금 파일만 되돌리려면 분석기 패널의 **브리지 초기화**를 씁니다.
+- **화면**: 코드 배율(넓은 화면과 좁은 화면 각각)과 사이드 패널 너비.
 
 ## 워크스페이스 데이터 초기화
 

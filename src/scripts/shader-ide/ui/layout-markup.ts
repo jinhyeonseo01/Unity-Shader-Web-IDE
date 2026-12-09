@@ -1,4 +1,5 @@
 import type { ViewerTextKey, ViewerTextParams } from "../i18n-types";
+import { SETTINGS_RESET_SCOPES } from "../state/settings-reset";
 
 type LayoutText = (key: ViewerTextKey, params?: ViewerTextParams) => string;
 
@@ -127,6 +128,16 @@ export function renderViewerLayoutMarkup(
         </div>
         <div class="shader-ide-list" data-ide-outline-list></div>
       </aside>
+      <aside class="shader-ide-panel shader-ide-outline shader-ide-include-tree-panel" id="ide-include-tree-panel" data-ide-include-tree-panel>
+        <!-- Graph page only: the include hierarchy of the graph's file (reference-graph/include-tree-panel.ts). -->
+        <div class="shader-ide-panel-head">
+          <div class="shader-ide-panel-head-left">
+            <span class="shader-ide-panel-title">${text("layout.includeTree.title")}</span>
+            <span class="shader-ide-panel-subtitle">${text("layout.includeTree.subtitle")}</span>
+          </div>
+        </div>
+        <div class="shader-ide-list" data-ide-include-tree-list></div>
+      </aside>
         <!-- Tool views share this host: the open tool's panel moves from the
              hidden parking area into the body (bootstrap/highlight-preprocess-ui.ts). -->
         <aside class="shader-ide-panel shader-ide-tool-view shader-ide-analyzer" id="ide-tool-panel" data-ide-tool-host hidden>
@@ -139,7 +150,7 @@ export function renderViewerLayoutMarkup(
           <div class="shader-ide-analyzer-body" data-ide-tool-body></div>
         </aside>
       </div>
-      <section class="shader-ide-main" data-ide-main>
+      <main class="shader-ide-main" data-ide-main>
         <header class="shader-ide-toolbar">
           <div class="shader-ide-toolbar-left">
             <!-- Icon buttons; the name is in aria-label and the tooltip (title). -->
@@ -268,7 +279,7 @@ export function renderViewerLayoutMarkup(
             <button type="button" class="shader-ide-zoom-btn" data-ide-zoom-in aria-label="${text("layout.zoom.in.aria")}" title="${text("layout.zoom.in.aria")}"><span class="shader-ide-icon-slot" data-ide-icon-zoom-in aria-hidden="true"></span></button>
           </div>
         </footer>
-      </section>
+      </main>
     </div>
     <div class="shader-ide-tool-parking" data-ide-tool-parking hidden>
       <div class="shader-ide-highlight-settings-panel shader-ide-highlight-settings-panel--general" data-ide-highlight-settings-panel-general>
@@ -305,19 +316,35 @@ export function renderViewerLayoutMarkup(
             ${text("layout.highlightSettings.recentHistory.button")}
           </button>
         </div>
-        <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action">
-          <div class="shader-ide-highlight-settings-copy">
-            <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.reset.title")}</p>
-            <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.reset.description")}</p>
+        <div class="shader-ide-settings-reset" role="group" aria-label="${text("layout.highlightSettings.reset.title")}">
+          <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action">
+            <div class="shader-ide-highlight-settings-copy">
+              <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.reset.title")}</p>
+              <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.reset.description")}</p>
+            </div>
+            <button
+              type="button"
+              class="shader-ide-btn shader-ide-btn--subtle shader-ide-btn--danger-subtle"
+              data-ide-highlight-settings-reset="all"
+            >
+              ${text("layout.highlightSettings.reset.button")}
+            </button>
           </div>
-          <button
-            type="button"
-            class="shader-ide-btn shader-ide-btn--subtle shader-ide-btn--danger-subtle"
-            data-ide-highlight-settings-reset-settings
-            title="${text("layout.highlightSettings.reset.description")}"
-          >
-            ${text("layout.highlightSettings.reset.button")}
-          </button>
+          ${SETTINGS_RESET_SCOPES.map((scope) => `
+          <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action shader-ide-settings-reset-scope">
+            <div class="shader-ide-highlight-settings-copy">
+              <p class="shader-ide-highlight-settings-row-title">${text(`layout.highlightSettings.reset.${scope}.title`)}</p>
+              <p class="shader-ide-highlight-settings-row-description">${text(`layout.highlightSettings.reset.${scope}.description`)}</p>
+            </div>
+            <button
+              type="button"
+              class="shader-ide-btn shader-ide-btn--subtle"
+              data-ide-highlight-settings-reset="${scope}"
+              aria-label="${text("layout.highlightSettings.reset.scopeAria", { scope: text(`layout.highlightSettings.reset.${scope}.title`) })}"
+            >
+              ${text("layout.highlightSettings.reset.scopeButton")}
+            </button>
+          </div>`).join("")}
         </div>
         <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--action">
           <div class="shader-ide-highlight-settings-copy">

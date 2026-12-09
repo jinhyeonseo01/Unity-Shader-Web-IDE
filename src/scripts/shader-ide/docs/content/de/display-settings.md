@@ -3,7 +3,7 @@ title: Anzeigeeinstellungen und Zurücksetzen
 summary: Abblenden von inaktivem Code, Verlauf, Einstellungen und Daten zurücksetzen, Debug
 section: analysis
 order: 20
-updated: 2026-12-03
+updated: 2026-12-09
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
@@ -21,7 +21,12 @@ Speichert die geöffneten Tabs und den Zustand der Seiten Arbeitsbereiche, Graph
 
 ## Einstellungen zurücksetzen
 
-Setzt die Anzeigeoptionen, den Analyzer-Kontext (Host und Pass) der aktuellen Datei, die Wahl von Voreinstellung und Schlüsselwörtern sowie die Rendering-Umgebung (einschließlich Plattform) auf die Standardwerte zurück. Dateien der Arbeitsbereiche bleiben unberührt.
+Setzt die Standardwerte gruppenweise zurück. **Zurücksetzen** in einer Zeile betrifft nur diese Gruppe, **Alles zurücksetzen** oben alle vier auf einmal. Dateien der Arbeitsbereiche, der Verlauf und Debug bleiben unberührt.
+
+- **Anzeige**: schaltet das Abblenden von inaktivem Code wieder ein.
+- **Schlüsselwörter**: Shader-Voreinstellung, Rendering-Umgebung (einschließlich Plattform) und selbst hinzugefügte Schlüsselwörter.
+- **Analyzer-Brücken**: der für jede Datei gespeicherte Analyzer-Kontext (Host und Pass). Um nur die aktuelle Datei zurückzusetzen, nutzen Sie **Brücke zurücksetzen** im Analyzer-Panel.
+- **Layout**: der Code-Zoom (breite und schmale Bildschirme jeweils) und die Breite der Seitenleiste.
 
 ## Arbeitsbereichsdaten
 

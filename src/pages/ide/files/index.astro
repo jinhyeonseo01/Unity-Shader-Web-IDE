@@ -1,6 +1,8 @@
 ---
 // Every package source page as a plain link (plan §3.10 3), grouped by folder;
 // the package folder lists (/urp/, /core/, ...) come first.
+import { getLocaleInfo } from "../../../lib/locale-codes.mjs";
+import { SOURCE_CONTENT_LOCALE } from "../../../lib/seo-route-policy.mjs";
 import SourceIndexLayout from "../../../layouts/SourceIndexLayout.astro";
 import SourceIcon from "../../../components/SourceIcon.astro";
 import { toAbsoluteSeoUrl } from "../../../lib/seo";
@@ -30,7 +32,7 @@ const structuredData = [
     name: title,
     url: canonicalUrl,
     description,
-    inLanguage: "ko",
+    inLanguage: getLocaleInfo(SOURCE_CONTENT_LOCALE).htmlLang,
     isPartOf: {
       "@type": "WebApplication",
       "@id": `${homeUrl}#webapp`,
