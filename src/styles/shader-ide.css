@@ -785,6 +785,15 @@
     padding: 0.2rem 0;
   }
 
+  /* A title and its switch on one line (the Analyzer panel's "Dim inactive code"). */
+  .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact {
+    padding: 0;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact .shader-ide-highlight-settings-row-title {
+    margin: 0;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-group {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -2453,17 +2462,6 @@
   .shader-code-viewer-root--ide .shader-ide-tree-input-message.is-error {
     border-color: #be1100;
     background: #5a1d1d;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-tree-meta {
-    color: #7f8791;
-    font-size: 0.52rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 0.04rem 0.2rem;
-    border: 1px solid #41464f;
-    border-radius: 999px;
-    background: #2a2e35;
   }
 
   /* Folder file counts: a plain muted number like the outline's line numbers. */
@@ -4754,6 +4752,10 @@
 
     .shader-code-viewer-root--ide .shader-ide-highlight-settings-row {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
 
     .shader-code-viewer-root--ide .shader-ide-switch {

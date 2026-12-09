@@ -1,9 +1,10 @@
 // Graph page settings kept with the IDE session (recent history): the view, how many columns
 // the neighbourhood opens on each side, the structure view's side and direction, whether
-// implied includes are drawn (each view its own), whether folders group files.
+// implied includes are drawn and whether folders group files (each view its own; the
+// structure view starts with both off).
 // The graph root's `data-rg-settings` carries them between the graph and the IDE.
 
-import { DEFAULT_NEIGHBOR_DEPTH, MAX_NEIGHBOR_DEPTH } from "./include-graph-model";
+import { DEFAULT_INCLUDERS_DEPTH, DEFAULT_INCLUDES_DEPTH, MAX_NEIGHBOR_DEPTH } from "./include-graph-model";
 
 export type GraphViewKind = "neighbors" | "structure";
 
@@ -14,13 +15,15 @@ export type ReferenceGraphSettings = {
   up: number;
   /** Draw includes another include already brings in (dashed). */
   showImplied: boolean;
-  /** Fold a column with many files into folder groups; folder boxes in the structure view. */
+  /** Fold a column with many files into folder groups. */
   groupFolders: boolean;
   /** Structure view: the includes (down) or the includers (up) of the focus, and the layer direction. */
   structureSide: "down" | "up";
   direction: "LR" | "TB";
   /** Structure view: draw implied includes too (off: transitive reduction). */
   structureImplied: boolean;
+  /** Structure view: files in folder boxes. */
+  structureGroupFolders: boolean;
 };
 
 type DatasetHost = { dataset: DOMStringMap };
@@ -30,13 +33,14 @@ const DATASET_KEY = "rgSettings";
 export function defaultReferenceGraphSettings(): ReferenceGraphSettings {
   return {
     view: "neighbors",
-    down: DEFAULT_NEIGHBOR_DEPTH,
-    up: DEFAULT_NEIGHBOR_DEPTH,
+    down: DEFAULT_INCLUDES_DEPTH,
+    up: DEFAULT_INCLUDERS_DEPTH,
     showImplied: true,
     groupFolders: true,
     structureSide: "down",
     direction: "LR",
     structureImplied: false,
+    structureGroupFolders: false,
   };
 }
 
@@ -53,7 +57,7 @@ export function parseReferenceGraphSettingsValue(value: unknown): ReferenceGraph
   if (candidate.view !== "neighbors" && candidate.view !== "structure") return null;
   if (candidate.structureSide !== "down" && candidate.structureSide !== "up") return null;
   if (candidate.direction !== "LR" && candidate.direction !== "TB") return null;
-  if (typeof candidate.structureImplied !== "boolean") return null;
+  if (typeof candidate.structureImplied !== "boolean" || typeof candidate.structureGroupFolders !== "boolean") return null;
   return {
     view: candidate.view,
     down: clampNeighborDepth(candidate.down),
@@ -63,6 +67,7 @@ export function parseReferenceGraphSettingsValue(value: unknown): ReferenceGraph
     structureSide: candidate.structureSide,
     direction: candidate.direction,
     structureImplied: candidate.structureImplied,
+    structureGroupFolders: candidate.structureGroupFolders,
   };
 }
 

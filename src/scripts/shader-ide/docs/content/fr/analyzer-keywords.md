@@ -16,6 +16,7 @@ C'est dans l'**Analyseur** que vous choisissez ces mots-clés.
 ## Ouvrir l'analyseur
 
 - Le bouton **Analyseur** (une loupe) de la barre de gauche. Il s'ouvre dans le panneau latéral ; cliquez de nouveau pour le replier. Sur écran étroit, le bouton se trouve à l'extrémité gauche de la barre d'outils de l'éditeur et l'analyseur s'ouvre en tiroir par-dessus l'éditeur.
+- L'interrupteur **Estomper le code inactif** en haut du panneau est le même réglage que dans [Affichage](?doc=display-settings) : vous pouvez l'activer ou le désactiver pendant que vous changez les mots-clés.
 
 [![Panneau de l'analyseur](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 

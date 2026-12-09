@@ -13,7 +13,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 ## Atenuar código inactivo
 
-Activado por defecto. Atenúa los bloques `#if` que las palabras clave actuales no compilan y pone en gris los símbolos que contienen. Desactívalo para ver todos los bloques con los mismos colores. Qué bloques se compilan depende de los ajustes de [Analizador y palabras clave](?doc=analyzer-keywords).
+Activado por defecto. Atenúa los bloques `#if` que las palabras clave actuales no compilan y pone en gris los símbolos que contienen. Desactívalo para ver todos los bloques con los mismos colores. Qué bloques se compilan depende de los ajustes de [Analizador y palabras clave](?doc=analyzer-keywords). El mismo interruptor está en la parte superior del panel Analizador.
 
 ## Historial reciente
 

@@ -3,7 +3,7 @@ title: 工作區
 summary: 在瀏覽器中的虛擬 Assets 資料夾裡撰寫和修改著色器
 section: workspace
 order: 10
-updated: 2026-12-08
+updated: 2026-12-09
 aliases: [workspace-files]
 ---
 
@@ -51,11 +51,12 @@ aliases: [workspace-files]
 
 焦點在檔案面板時：
 
+- `↑`/`↓` 在列之間移動，`→` 展開資料夾，`←` 摺疊或回到上層資料夾（與 Shaders 檔案面板相同的按鍵）
 - `F2` 就地重新命名（選取副檔名之前的部分）
 - `Delete` / `Backspace` 刪除所選項目。只有一項時立即刪除，工具列會顯示幾秒 **復原**；多項時會先確認。
 - `Ctrl(Cmd)+Z` 復原檔案樹中最後一次移動、重新命名或刪除（編輯器有自己的復原）。
 - `Ctrl(Cmd)+C` / `X` / `V` 複製、剪下、貼上，`Ctrl(Cmd)+D` 建立複本
-- `Ctrl(Cmd)+Shift+C` 複製相對路徑（`Assets/...`）
+- `Ctrl(Cmd)+Shift+C` 複製相對路徑（以 `Assets` 為基準，例如 `Shaders/Toon.hlsl`）
 - 用 `Ctrl(Cmd)` 與 `Shift` 可以多選。刪除與拖曳會作用於所有所選項目，其他命令作用於最後選取的一項。
 - 右鍵選單：開啟、在 Graph 中檢視（以此檔案為根的 Graph）、新增檔案、從範本新增、新增資料夾、剪下、複製、貼上、建立複本、複製相對路徑、重新命名、刪除、全部摺疊/展開
 

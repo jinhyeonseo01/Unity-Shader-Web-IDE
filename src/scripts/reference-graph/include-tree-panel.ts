@@ -8,7 +8,7 @@
 
 import { ChevronDown, ChevronRight } from "lucide";
 import { createLucideIcon, type IconNode } from "../shared/ui/lucide-icon";
-import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/virtual-workspace-panel";
+import { buildTreeItemContent, fileGlyphKind } from "../shader-ide/ui/tree/tree-item";
 import { compareFiles, includeTree, includersOf, type IncludeGraph, type ShaderPass } from "./include-graph-model";
 
 /** Levels open when a tree is drawn for a new file. */
@@ -140,8 +140,8 @@ export function mountIncludeTreePanel(
       twisty.appendChild(createLucideIcon((expanded ? ChevronDown : ChevronRight) as IconNode, "shader-ide-tree-twisty-icon"));
     }
     const content = row.fileId === null
-      ? buildTreeItemContent(row.label, "folder-open", "", "count")
-      : buildTreeItemContent(row.label, fileGlyphKind(row.label), "", "count");
+      ? buildTreeItemContent(row.label, "folder-open")
+      : buildTreeItemContent(row.label, fileGlyphKind(row.label));
     item.append(twisty, content);
     if (row.line > 0 && row.lineFile) {
       const lineLink = document.createElement("a");

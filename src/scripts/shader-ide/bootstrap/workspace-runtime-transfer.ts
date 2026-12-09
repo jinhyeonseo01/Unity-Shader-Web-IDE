@@ -1,5 +1,5 @@
+import { copyTreeRelativePath } from "./tree-copy-path";
 import type { ViewerFilePayload } from "../types";
-import { copyText } from "../../shared/clipboard";
 import {
   applyWorkspaceSharePayload as applyWorkspaceSharePayloadCore,
   buildWorkspaceSharePayload as buildWorkspaceSharePayloadCore,
@@ -218,16 +218,12 @@ export function createWorkspaceRuntimeTransferController(
       deps.showFileInGraph(fileId);
       return;
     }
+    if (actionId === "open-file") {
+      await deps.openFile(state, fileId);
+      return;
+    }
     if (actionId === "copy-relative-path") {
-      const includePath = isVirtualFileId(fileId)
-        ? (toWorkspaceRelativePath(getVirtualFilePathFromId(fileId) || fileId) || fileId)
-        : fileId;
-      const copied = await copyText(includePath);
-      if (!copied) {
-        deps.setStatus(state, deps.text(state, "status.copyRelativePath.failed", { path: includePath }));
-        return;
-      }
-      deps.setStatus(state, deps.text(state, "status.copyRelativePath.copied", { path: includePath }));
+      await copyTreeRelativePath(state, deps, fileId);
       return;
     }
     if (actionId === "export-file") {

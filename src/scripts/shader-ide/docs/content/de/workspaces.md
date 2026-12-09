@@ -3,7 +3,7 @@ title: Arbeitsbereiche
 summary: Shader in einem virtuellen Assets-Ordner im Browser schreiben und ändern
 section: workspace
 order: 10
-updated: 2026-12-08
+updated: 2026-12-09
 aliases: [workspace-files]
 ---
 
@@ -51,11 +51,12 @@ Speichern können Sie Dateien vom Typ `.shader`, `.urtshader`, `.hlsl`, `.hlsli`
 
 Wenn das Dateien-Panel den Fokus hat:
 
+- `↑`/`↓` wechseln die Zeile, `→` öffnet einen Ordner, `←` schließt ihn oder springt zum übergeordneten Ordner (dieselben Tasten wie im Dateien-Panel von Shaders).
 - `F2` benennt direkt um (der Name ohne Endung ist markiert).
 - `Entf` oder `Rücktaste` löscht die Auswahl. Ein einzelner Eintrag geht sofort, und **Rückgängig** erscheint einige Sekunden in der Werkzeugleiste; bei mehreren wird zuerst gefragt.
 - `Ctrl(Cmd)+Z` macht das letzte Verschieben, Umbenennen oder Löschen im Baum rückgängig (der Editor hat sein eigenes Rückgängig).
 - `Ctrl(Cmd)+C` / `X` / `V` kopieren, ausschneiden und einfügen; `Ctrl(Cmd)+D` dupliziert.
-- `Ctrl(Cmd)+Umschalt+C` kopiert den relativen Pfad (`Assets/...`).
+- `Ctrl(Cmd)+Umschalt+C` kopiert den relativen Pfad (relativ zu `Assets`, z. B. `Shaders/Toon.hlsl`).
 - `Ctrl(Cmd)` und `Umschalt` wählen mehrere Einträge. Löschen und Ziehen nehmen alle; die übrigen Befehle gelten für den zuletzt gewählten.
 - Das Kontextmenü enthält Öffnen, Im Graphen anzeigen (die Graph-Seite mit dieser Datei als Wurzel), Neue Datei, Neu aus Vorlage, Neuer Ordner, Ausschneiden, Kopieren, Einfügen, Duplizieren, Relativen Pfad kopieren, Umbenennen, Löschen, Alle einklappen und Alle ausklappen.
 
