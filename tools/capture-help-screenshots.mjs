@@ -332,20 +332,9 @@ const SHOTS = [
     name: "graph",
     viewport: { width: 1440, height: 860 },
     async run(page, locale) {
+      // The neighbourhood of Lit.shader, fitted on load; the first file is selected.
       await openIde(page, ideUrl(locale, "graph/", fileQuery("<URP>/Shaders/Lit.shader")));
-      await page.sleep(3000);
-      await page.evaluate(`(() => {
-        const root = document.querySelector('[data-ide-graph-root]');
-        const toggle = [...root.querySelectorAll('button')].find((b) => /컨트롤|Controls/i.test(b.textContent));
-        toggle.click();
-        const depth = root.querySelector('input.shader-refgraph-range');
-        depth.value = '1';
-        depth.dispatchEvent(new Event('input', { bubbles: true }));
-        depth.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
-      })()`);
-      await page.sleep(6000);
-      await page.evaluate(`document.querySelector('[data-rg-zoom-fit]').click(); true`);
+      await page.waitFor(`document.querySelector('[data-ide-graph-root] .shader-refgraph-node')`);
       await page.sleep(1500);
       return page.evaluate(`__shots.rect('[data-ide-page-graph]')`);
     },

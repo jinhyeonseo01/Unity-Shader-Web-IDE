@@ -329,6 +329,15 @@ function registerSidePanelViews(state: RuntimeState): void {
     // The graph page has no outline.
     isAvailable: () => layout.shellEl.dataset.idePageMode !== "graph",
   });
+  sideViews.register({
+    id: "includes",
+    group: "panels",
+    icon: SIDE_PANEL_ICONS.includes,
+    label: () => text(state, "layout.includeTree.title"),
+    element: layout.includeTreePanelEl,
+    // The include hierarchy follows the graph's file.
+    isAvailable: () => layout.shellEl.dataset.idePageMode === "graph",
+  });
   // Grid track changes can cause transient cursor-hit mismatch until editor layout settles.
   sideViews.onChange(() => {
     window.requestAnimationFrame(() => state.editor.layout());

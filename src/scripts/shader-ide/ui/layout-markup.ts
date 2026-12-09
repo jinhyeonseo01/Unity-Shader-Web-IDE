@@ -128,6 +128,16 @@ export function renderViewerLayoutMarkup(
         </div>
         <div class="shader-ide-list" data-ide-outline-list></div>
       </aside>
+      <aside class="shader-ide-panel shader-ide-outline shader-ide-include-tree-panel" id="ide-include-tree-panel" data-ide-include-tree-panel>
+        <!-- Graph page only: the include hierarchy of the graph's file (reference-graph/include-tree-panel.ts). -->
+        <div class="shader-ide-panel-head">
+          <div class="shader-ide-panel-head-left">
+            <span class="shader-ide-panel-title">${text("layout.includeTree.title")}</span>
+            <span class="shader-ide-panel-subtitle">${text("layout.includeTree.subtitle")}</span>
+          </div>
+        </div>
+        <div class="shader-ide-list" data-ide-include-tree-list></div>
+      </aside>
         <!-- Tool views share this host: the open tool's panel moves from the
              hidden parking area into the body (bootstrap/highlight-preprocess-ui.ts). -->
         <aside class="shader-ide-panel shader-ide-tool-view shader-ide-analyzer" id="ide-tool-panel" data-ide-tool-host hidden>

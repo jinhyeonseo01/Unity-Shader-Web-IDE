@@ -13,6 +13,7 @@ runCommandSuite({
     nodeCheck("tools/checks/check-workbench-recent-history.mjs"),
     nodeCheck("tools/checks/check-workspace-file-templates.mjs"),
     nodeCheck("tools/checks/check-workspace-persistence.mjs"),
+    nodeCheck("tools/checks/check-include-graph-model.mjs"),
     nodeCheck("tools/checks/check-monaco-features.mjs"),
     nodeCheck("tools/checks/check-unused-dependencies.mjs"),
     nodeCheck("tools/checks/check-i18n.mjs"),

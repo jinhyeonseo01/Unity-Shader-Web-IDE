@@ -3,6 +3,9 @@ export type ViewerLayout = {
   mainEl: HTMLElement;
   filesPanelEl: HTMLElement;
   outlinePanelEl: HTMLElement;
+  /** Include hierarchy of the graph's file (Graph page). */
+  includeTreePanelEl: HTMLElement;
+  includeTreeListEl: HTMLElement;
   sideRailEl: HTMLElement;
   tabStripEl: HTMLElement;
   featureNavEl: HTMLElement;

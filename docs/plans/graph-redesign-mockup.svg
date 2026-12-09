@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0.5 L8,4 L0,7.5 z" fill="#6b7785"/></marker><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0.5 L8,4 L0,7.5 z" fill="#3794ff"/></marker></defs>
+<rect x="0" y="0" width="1280" height="780" rx="0" fill="#1e1e1e" stroke="none" />
+<rect x="0" y="0" width="1280" height="34" rx="0" fill="#252526" stroke="none" />
+<line x1="0" y1="34" x2="1280" y2="34" stroke="#3c3c3c"/>
+<text x="16" y="22" font-size="12.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Shaders</text>
+<text x="92.4" y="22" font-size="12.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Workspaces</text>
+<text x="190.4" y="22" font-size="12.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Index</text>
+<rect x="242.4" y="0" width="56" height="34" rx="0" fill="#1e1e1e" stroke="none" />
+<line x1="242.4" y1="33" x2="298.4" y2="33" stroke="#3794ff" stroke-width="2"/>
+<text x="252.4" y="22" font-size="12.5" fill="#ffffff" font-weight="600" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Graph</text>
+<text x="314.4" y="22" font-size="12.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Documents</text>
+<text x="405.2" y="22" font-size="12.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Files</text>
+<rect x="0" y="35" width="36" height="723" rx="0" fill="#2d2d30" stroke="none" />
+<rect x="36" y="35" width="290" height="723" rx="0" fill="#252526" stroke="none" />
+<line x1="326" y1="35" x2="326" y2="758" stroke="#3c3c3c"/>
+<text x="52" y="58" font-size="11" fill="#9d9d9d" font-weight="600" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">INCLUDE 계층</text>
+<rect x="52" y="68" width="258" height="24" rx="3" fill="#1e1e1e" stroke="#3c3c3c" />
+<rect x="53" y="69" width="128" height="22" rx="2" fill="#0e639c" stroke="none" />
+<text x="116.5" y="84" font-size="11" fill="#fff" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">include하는 파일</text>
+<text x="245.5" y="84" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">include하는 곳 (28)</text>
+<text x="52" y="112" font-size="10.5" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">전처리 순서 · include guard 기준</text>
+<text x="52" y="137" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▾</text>
+<rect x="64" y="127" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="66.5" y1="131" x2="71.5" y2="131" stroke="#4ec9b0"/><line x1="66.5" y1="134" x2="71.5" y2="134" stroke="#4ec9b0"/>
+<text x="80" y="137" font-size="12" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Lighting.hlsl</text>
+<text x="173.8" y="137" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif"></text>
+<text x="66" y="159" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="78" y="149" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="80.5" y1="153" x2="85.5" y2="153" stroke="#4ec9b0"/><line x1="80.5" y1="156" x2="85.5" y2="156" stroke="#4ec9b0"/>
+<text x="94" y="159" font-size="12" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">BRDF.hlsl</text>
+<text x="161.4" y="159" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">:4</text>
+<text x="66" y="181" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▾</text>
+<rect x="78" y="171" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="80.5" y1="175" x2="85.5" y2="175" stroke="#4ec9b0"/><line x1="80.5" y1="178" x2="85.5" y2="178" stroke="#4ec9b0"/>
+<text x="94" y="181" font-size="12" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Debugging3D.hlsl</text>
+<text x="207.6" y="181" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">:5</text>
+<text x="80" y="203" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif"> </text>
+<rect x="92" y="193" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="94.5" y1="197" x2="99.5" y2="197" stroke="#4ec9b0"/><line x1="94.5" y1="200" x2="99.5" y2="200" stroke="#4ec9b0"/>
+<text x="108" y="203" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">BRDF.hlsl</text>
+<text x="175.4" y="203" font-size="10.5" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">이미 포함</text>
+<text x="80" y="225" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▾</text>
+<rect x="92" y="215" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="94.5" y1="219" x2="99.5" y2="219" stroke="#4ec9b0"/><line x1="94.5" y1="222" x2="99.5" y2="222" stroke="#4ec9b0"/>
+<text x="108" y="225" font-size="12" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">GlobalIllumination.hlsl</text>
+<text x="267.79999999999995" y="225" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif"></text>
+<rect x="37" y="232" width="288" height="22" rx="0" fill="#04395e" stroke="none" />
+<text x="94" y="247" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="106" y="237" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="108.5" y1="241" x2="113.5" y2="241" stroke="#4ec9b0"/><line x1="108.5" y1="244" x2="113.5" y2="244" stroke="#4ec9b0"/>
+<text x="122" y="247" font-size="12" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">RealtimeLights.hlsl</text>
+<text x="255.39999999999998" y="247" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif"></text>
+<text x="94" y="269" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">…</text>
+<text x="80" y="291" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">…</text>
+<text x="66" y="313" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif"> </text>
+<rect x="78" y="303" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="80.5" y1="307" x2="85.5" y2="307" stroke="#4ec9b0"/><line x1="80.5" y1="310" x2="85.5" y2="310" stroke="#4ec9b0"/>
+<text x="94" y="313" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">GlobalIllumination.hlsl</text>
+<text x="253.79999999999998" y="313" font-size="10.5" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">이미 포함</text>
+<text x="66" y="335" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif"> </text>
+<rect x="78" y="325" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="80.5" y1="329" x2="85.5" y2="329" stroke="#4ec9b0"/><line x1="80.5" y1="332" x2="85.5" y2="332" stroke="#4ec9b0"/>
+<text x="94" y="335" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">RealtimeLights.hlsl</text>
+<text x="227.39999999999998" y="335" font-size="10.5" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">이미 포함</text>
+<text x="66" y="357" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif"> </text>
+<rect x="78" y="347" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="80.5" y1="351" x2="85.5" y2="351" stroke="#4ec9b0"/><line x1="80.5" y1="354" x2="85.5" y2="354" stroke="#4ec9b0"/>
+<text x="94" y="357" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">AmbientOcclusion.hlsl</text>
+<text x="240.6" y="357" font-size="10.5" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">이미 포함</text>
+<text x="66" y="379" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="78" y="369" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="80.5" y1="373" x2="85.5" y2="373" stroke="#4ec9b0"/><line x1="80.5" y1="376" x2="85.5" y2="376" stroke="#4ec9b0"/>
+<text x="94" y="379" font-size="12" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">DBuffer.hlsl</text>
+<text x="181.2" y="379" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">:9</text>
+<text x="52" y="408" font-size="10.5" fill="#6b6b6b" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸ 한 줄씩 누르면 그래프에서 같은 노드를 선택</text>
+<rect x="327" y="35" width="953" height="32" rx="0" fill="#2d2d30" stroke="none" />
+<line x1="327" y1="67" x2="1280" y2="67" stroke="#3c3c3c"/>
+<text x="341" y="56" font-size="12" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">&lt;URP>  ›  ShaderLibrary  ›</text>
+<text x="505" y="56" font-size="12" fill="#cccccc" font-weight="600" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Lighting.hlsl</text>
+<rect x="657" y="41" width="32.8" height="20" rx="3" fill="#37373d" stroke="#3794ff" />
+<text x="673.4" y="55" font-size="11" fill="#fff" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">이웃</text>
+<rect x="695.8" y="41" width="52" height="20" rx="3" fill="none" stroke="#3c3c3c" />
+<text x="721.8" y="55" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">전체 구조</text>
+<rect x="763.8" y="41" width="52" height="20" rx="3" fill="#37373d" stroke="#3794ff" />
+<text x="789.8" y="55" font-size="11" fill="#fff" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">← 1단계</text>
+<rect x="821.8" y="41" width="52" height="20" rx="3" fill="#37373d" stroke="#3794ff" />
+<text x="847.8" y="55" font-size="11" fill="#fff" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">1단계 →</text>
+<rect x="889.8" y="41" width="64.80000000000001" height="20" rx="3" fill="#37373d" stroke="#3794ff" />
+<text x="922.1999999999999" y="55" font-size="11" fill="#fff" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">간접 선 숨김</text>
+<rect x="960.5999999999999" y="41" width="58.400000000000006" height="20" rx="3" fill="#37373d" stroke="#3794ff" />
+<text x="989.8" y="55" font-size="11" fill="#fff" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">폴더로 묶기</text>
+<text x="1200" y="55" font-size="12" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">⤢   −  100%  +</text>
+<text x="351" y="94" font-size="10.5" fill="#6b6b6b" font-weight="600" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">INCLUDE하는 곳 · 28</text>
+<text x="827" y="94" font-size="10.5" fill="#6b6b6b" font-weight="600" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">INCLUDE · 6 (줄 순서)</text>
+<text x="1062" y="94" font-size="10.5" fill="#6b6b6b" font-weight="600" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">RealtimeLights.hlsl 펼침</text>
+<text x="351" y="120" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▾ &lt;URP>/Shaders · 9</text>
+<rect x="351" y="128" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="361" y="137" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="363.5" y1="141" x2="368.5" y2="141" stroke="#4ec9b0"/><line x1="363.5" y1="144" x2="368.5" y2="144" stroke="#4ec9b0"/>
+<text x="377" y="147" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">LitForwardPass.hlsl</text>
+<rect x="351" y="164" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="361" y="173" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="363.5" y1="177" x2="368.5" y2="177" stroke="#4ec9b0"/><line x1="363.5" y1="180" x2="368.5" y2="180" stroke="#4ec9b0"/>
+<text x="377" y="183" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">LitGBufferPass.hlsl</text>
+<rect x="351" y="200" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="361" y="209" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="363.5" y1="213" x2="368.5" y2="213" stroke="#4ec9b0"/><line x1="363.5" y1="216" x2="368.5" y2="216" stroke="#4ec9b0"/>
+<text x="377" y="219" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">SimpleLitForwardPass.hlsl</text>
+<text x="377" y="248" font-size="11" fill="#3794ff" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">+6개 더 보기</text>
+<rect x="351" y="262" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" stroke-dasharray="3 2"/>
+<text x="361" y="281" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="373" y="271" width="10" height="12" rx="1.5" fill="none" stroke="#dcb67a" />
+<line x1="375.5" y1="275" x2="380.5" y2="275" stroke="#dcb67a"/><line x1="375.5" y1="278" x2="380.5" y2="278" stroke="#dcb67a"/>
+<text x="389" y="281" font-size="11.5" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Shaders/Particles</text>
+<text x="541" y="281" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Segoe UI, Noto Sans KR, sans-serif">5</text>
+<rect x="351" y="298" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" stroke-dasharray="3 2"/>
+<text x="361" y="317" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="373" y="307" width="10" height="12" rx="1.5" fill="none" stroke="#dcb67a" />
+<line x1="375.5" y1="311" x2="380.5" y2="311" stroke="#dcb67a"/><line x1="375.5" y1="314" x2="380.5" y2="314" stroke="#dcb67a"/>
+<text x="389" y="317" font-size="11.5" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Shaders/Terrain</text>
+<text x="541" y="317" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Segoe UI, Noto Sans KR, sans-serif">4</text>
+<rect x="351" y="334" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" stroke-dasharray="3 2"/>
+<text x="361" y="353" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="373" y="343" width="10" height="12" rx="1.5" fill="none" stroke="#dcb67a" />
+<line x1="375.5" y1="347" x2="380.5" y2="347" stroke="#dcb67a"/><line x1="375.5" y1="350" x2="380.5" y2="350" stroke="#dcb67a"/>
+<text x="389" y="353" font-size="11.5" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Shaders/Nature</text>
+<text x="541" y="353" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Segoe UI, Noto Sans KR, sans-serif">4</text>
+<rect x="351" y="370" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" stroke-dasharray="3 2"/>
+<text x="361" y="389" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="373" y="379" width="10" height="12" rx="1.5" fill="none" stroke="#dcb67a" />
+<line x1="375.5" y1="383" x2="380.5" y2="383" stroke="#dcb67a"/><line x1="375.5" y1="386" x2="380.5" y2="386" stroke="#dcb67a"/>
+<text x="389" y="389" font-size="11.5" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">ShaderLibrary</text>
+<text x="541" y="389" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Segoe UI, Noto Sans KR, sans-serif">3</text>
+<rect x="351" y="406" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" stroke-dasharray="3 2"/>
+<text x="361" y="425" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="373" y="415" width="10" height="12" rx="1.5" fill="none" stroke="#dcb67a" />
+<line x1="375.5" y1="419" x2="380.5" y2="419" stroke="#dcb67a"/><line x1="375.5" y1="422" x2="380.5" y2="422" stroke="#dcb67a"/>
+<text x="389" y="425" font-size="11.5" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Shaders/Utils</text>
+<text x="541" y="425" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Segoe UI, Noto Sans KR, sans-serif">2</text>
+<rect x="351" y="442" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" stroke-dasharray="3 2"/>
+<text x="361" y="461" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">▸</text>
+<rect x="373" y="451" width="10" height="12" rx="1.5" fill="none" stroke="#dcb67a" />
+<line x1="375.5" y1="455" x2="380.5" y2="455" stroke="#dcb67a"/><line x1="375.5" y1="458" x2="380.5" y2="458" stroke="#dcb67a"/>
+<text x="389" y="461" font-size="11.5" fill="#cccccc" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Runtime/VFXGraph/Shaders</text>
+<text x="541" y="461" font-size="11" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Segoe UI, Noto Sans KR, sans-serif">1</text>
+<path d="M551,143 C581,143 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M551,179 C581,179 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M551,215 C581,215 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M551,277 C581,277 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M551,313 C581,313 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M551,349 C581,349 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M551,385 C581,385 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M551,421 C581,421 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M551,457 C581,457 559,333 589,333" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.7"  marker-end="url(#a)"/>
+<path d="M789,333 C819,333 797,203 827,203" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.45" stroke-dasharray="3 4" marker-end="url(#a)"/>
+<path d="M789,333 C819,333 797,255 827,255" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.9"  marker-end="url(#a)"/>
+<path d="M789,333 C819,333 797,307 827,307" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.45" stroke-dasharray="3 4" marker-end="url(#a)"/>
+<path d="M789,333 C819,333 797,359 827,359" fill="none" stroke="#3794ff" stroke-width="1.6" opacity="0.45" stroke-dasharray="3 4" marker-end="url(#ah)"/>
+<path d="M789,333 C819,333 797,411 827,411" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.45" stroke-dasharray="3 4" marker-end="url(#a)"/>
+<path d="M789,333 C819,333 797,463 827,463" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.9"  marker-end="url(#a)"/>
+<path d="M1027,255 C1051.24,255 1051.24,203 1027,203" fill="none" stroke="#6b7785" stroke-width="1" opacity="0.55"  marker-end="url(#a)"/>
+<path d="M1027,255 C1051.24,255 1051.24,307 1027,307" fill="none" stroke="#6b7785" stroke-width="1" opacity="0.55"  marker-end="url(#a)"/>
+<path d="M1027,307 C1051.24,307 1051.24,359 1027,359" fill="none" stroke="#3794ff" stroke-width="1" opacity="0.9"  marker-end="url(#ah)"/>
+<path d="M1027,359 C1051.24,359 1051.24,411 1027,411" fill="none" stroke="#3794ff" stroke-width="1" opacity="0.9"  marker-end="url(#ah)"/>
+<rect x="589" y="318" width="200" height="30" rx="4" fill="#0b2a45" stroke="#3794ff" />
+<rect x="599" y="327" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="601.5" y1="331" x2="606.5" y2="331" stroke="#4ec9b0"/><line x1="601.5" y1="334" x2="606.5" y2="334" stroke="#4ec9b0"/>
+<text x="615" y="337" font-size="12" fill="#e6e6e6" font-weight="600" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Lighting.hlsl</text>
+<text x="589" y="366" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">&lt;URP>/ShaderLibrary · 의존 71개 · 최장 13단</text>
+<rect x="827" y="188" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="837" y="197" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="839.5" y1="201" x2="844.5" y2="201" stroke="#4ec9b0"/><line x1="839.5" y1="204" x2="844.5" y2="204" stroke="#4ec9b0"/>
+<text x="853" y="207" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">BRDF.hlsl</text>
+<text x="1017" y="207" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:4</text>
+<rect x="1031" y="195" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1042.5" y="207" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+4</text>
+<rect x="827" y="240" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="837" y="249" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="839.5" y1="253" x2="844.5" y2="253" stroke="#4ec9b0"/><line x1="839.5" y1="256" x2="844.5" y2="256" stroke="#4ec9b0"/>
+<text x="853" y="259" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Debugging3D.hlsl</text>
+<text x="1017" y="259" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:5</text>
+<rect x="1031" y="247" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1042.5" y="259" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+6</text>
+<rect x="827" y="292" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="837" y="301" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="839.5" y1="305" x2="844.5" y2="305" stroke="#4ec9b0"/><line x1="839.5" y1="308" x2="844.5" y2="308" stroke="#4ec9b0"/>
+<text x="853" y="311" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">GlobalIllumination.hlsl</text>
+<text x="1017" y="311" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:6</text>
+<rect x="1031" y="299" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1042.5" y="311" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+7</text>
+<rect x="827" y="344" width="200" height="30" rx="4" fill="#2a2d2e" stroke="#3794ff" />
+<rect x="837" y="353" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="839.5" y1="357" x2="844.5" y2="357" stroke="#4ec9b0"/><line x1="839.5" y1="360" x2="844.5" y2="360" stroke="#4ec9b0"/>
+<text x="853" y="363" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">RealtimeLights.hlsl</text>
+<text x="1017" y="363" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:7</text>
+<rect x="1031" y="351" width="16.5" height="16" rx="8" fill="#0e639c" stroke="#3c3c3c" />
+<text x="1039.25" y="363" font-size="10" fill="#fff" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">▾</text>
+<rect x="827" y="396" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="837" y="405" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="839.5" y1="409" x2="844.5" y2="409" stroke="#4ec9b0"/><line x1="839.5" y1="412" x2="844.5" y2="412" stroke="#4ec9b0"/>
+<text x="853" y="415" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">AmbientOcclusion.hlsl</text>
+<text x="1017" y="415" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:8</text>
+<rect x="1031" y="403" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1042.5" y="415" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+2</text>
+<rect x="827" y="448" width="200" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="837" y="457" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="839.5" y1="461" x2="844.5" y2="461" stroke="#4ec9b0"/><line x1="839.5" y1="464" x2="844.5" y2="464" stroke="#4ec9b0"/>
+<text x="853" y="467" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">DBuffer.hlsl</text>
+<text x="1017" y="467" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:9</text>
+<rect x="1031" y="455" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1042.5" y="467" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+4</text>
+<path d="M1053,359 C1083,359 1032,333 1062,333" fill="none" stroke="#3794ff" stroke-width="1.2" opacity="0.85"  marker-end="url(#ah)"/>
+<path d="M1053,359 C1083,359 1032,377 1062,377" fill="none" stroke="#3794ff" stroke-width="1.2" opacity="0.85"  marker-end="url(#ah)"/>
+<path d="M1053,359 C1083,359 1032,421 1062,421" fill="none" stroke="#3794ff" stroke-width="1.2" opacity="0.85"  marker-end="url(#ah)"/>
+<path d="M1053,359 C1083,359 1032,465 1062,465" fill="none" stroke="#3794ff" stroke-width="1.2" opacity="0.85"  marker-end="url(#ah)"/>
+<path d="M1027,463 C1057,463 1032,339 1062,339" fill="none" stroke="#6b7785" stroke-width="1.2" opacity="0.5"  marker-end="url(#a)"/>
+<rect x="1062" y="318" width="180" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="1072" y="327" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="1074.5" y1="331" x2="1079.5" y2="331" stroke="#4ec9b0"/><line x1="1074.5" y1="334" x2="1079.5" y2="334" stroke="#4ec9b0"/>
+<text x="1088" y="337" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Input.hlsl</text>
+<text x="1232" y="337" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:6</text>
+<rect x="1246" y="325" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1257.5" y="337" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+7</text>
+<rect x="1062" y="362" width="180" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="1072" y="371" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="1074.5" y1="375" x2="1079.5" y2="375" stroke="#4ec9b0"/><line x1="1074.5" y1="378" x2="1079.5" y2="378" stroke="#4ec9b0"/>
+<text x="1088" y="381" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Shadows.hlsl</text>
+<text x="1232" y="381" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:7</text>
+<rect x="1246" y="369" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1257.5" y="381" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+6</text>
+<rect x="1062" y="406" width="180" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="1072" y="415" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="1074.5" y1="419" x2="1079.5" y2="419" stroke="#4ec9b0"/><line x1="1074.5" y1="422" x2="1079.5" y2="422" stroke="#4ec9b0"/>
+<text x="1088" y="425" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">LightCookie.hlsl</text>
+<text x="1232" y="425" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:8</text>
+<rect x="1246" y="413" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1257.5" y="425" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+3</text>
+<rect x="1062" y="450" width="180" height="30" rx="4" fill="#252526" stroke="#3c3c3c" />
+<rect x="1072" y="459" width="10" height="12" rx="1.5" fill="none" stroke="#4ec9b0" />
+<line x1="1074.5" y1="463" x2="1079.5" y2="463" stroke="#4ec9b0"/><line x1="1074.5" y1="466" x2="1079.5" y2="466" stroke="#4ec9b0"/>
+<text x="1088" y="469" font-size="12" fill="#e6e6e6" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Clustering.hlsl</text>
+<text x="1232" y="469" font-size="10.5" fill="#9d9d9d" font-weight="400" text-anchor="end" font-family="Consolas, monospace">:9</text>
+<rect x="1246" y="457" width="23" height="16" rx="8" fill="#2d2d30" stroke="#3c3c3c" />
+<text x="1257.5" y="469" font-size="10" fill="#9d9d9d" font-weight="400" text-anchor="middle" font-family="Segoe UI, Noto Sans KR, sans-serif">+2</text>
+<rect x="567" y="523" width="303.8" height="44" rx="4" fill="#252526" stroke="#4b4b4b" stroke-dasharray="4 3"/>
+<text x="577" y="542" font-size="11" fill="#d7ba7d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">① 가운데 = 고른 파일. 왼쪽은 나를 include하는 곳,</text>
+<text x="577" y="558" font-size="11" fill="#d7ba7d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">   오른쪽은 내가 include하는 파일 (선 방향 = include 방향)</text>
+<rect x="347" y="666" width="204.79999999999998" height="28" rx="4" fill="#252526" stroke="#4b4b4b" stroke-dasharray="4 3"/>
+<text x="357" y="685" font-size="11" fill="#d7ba7d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">② 28곳은 폴더로 묶어 접는다. 펼치면 줄 단위로</text>
+<rect x="797" y="608" width="350" height="44" rx="4" fill="#252526" stroke="#4b4b4b" stroke-dasharray="4 3"/>
+<text x="807" y="627" font-size="11" fill="#d7ba7d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">③ 점선 = 간접 선: 이미 다른 include가 끌어오는 파일.</text>
+<text x="807" y="643" font-size="11" fill="#d7ba7d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">   오른쪽 고리 = 같은 열 안의 include (Debugging3D → BRDF …)</text>
+<rect x="987" y="666" width="218" height="28" rx="4" fill="#252526" stroke="#4b4b4b" stroke-dasharray="4 3"/>
+<text x="997" y="685" font-size="11" fill="#d7ba7d" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">④ +N 배지를 누르면 다음 열이 열린다 (이웃 확장)</text>
+<rect x="0" y="758" width="1280" height="22" rx="0" fill="#007acc" stroke="none" />
+<text x="10" y="773" font-size="11" fill="#fff" font-weight="400" text-anchor="start" font-family="Segoe UI, Noto Sans KR, sans-serif">Lighting.hlsl · include 6 (직접 필요 2) · include하는 곳 28 · 보이는 노드 18</text>
+</svg>
