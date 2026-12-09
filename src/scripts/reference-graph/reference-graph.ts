@@ -1,173 +1,62 @@
-import { buildGraphModel, type GraphModel, type RootRelevanceScore, type TraverseGraphMode } from "./reference-graph-core";
-import { formatReferenceGraphText, resolveReferenceGraphLocale, type ReferenceGraphLocale } from "./i18n";
+// Graph page entry: builds the include graph from the IDE's manifest and mounts the view.
+// The first file: `?file=`, then the root's `data-file-id` (session), then URP Lit.shader.
+
 import { loadUiText } from "../../i18n/ui";
-import { resolveTraversalModeFromUrl } from "./url-state";
+import { buildIncludeGraph, compareFiles, type IncludeGraph } from "./include-graph-model";
+import { mountGraphView, type ReferenceGraphHost } from "./graph-view";
+import {
+  clampNeighborDepth,
+  defaultReferenceGraphSettings,
+  readReferenceGraphSettingsDataset,
+  type ReferenceGraphSettings,
+} from "./graph-settings";
+import { formatReferenceGraphText, resolveReferenceGraphLocale } from "./i18n";
 import type { ReferenceGraphManifest } from "./types";
-import { mountLayout, renderError } from "./reference-graph-layout";
-import {
-  renderSearchResults,
-  removeTransientNode,
-  selectRootFromInteraction,
-  syncForceControlInputs,
-  syncRootHistoryUi,
-  syncSearchUiState,
-  syncSettingsUiState,
-  syncStatusText,
-  syncTabState,
-} from "./reference-graph-controls";
-import { registerPanZoomHandlers, registerUiHandlers } from "./reference-graph-interactions";
-import {
-  clearPinnedHover,
-  freezeSimulationMotion,
-  markInteracting,
-  renderGraph,
-  setHoveredNode,
-  startNodeDrag,
-} from "./reference-graph-render";
-import type { GraphRuntimeState } from "./reference-graph-runtime-types";
-import {
-  createDefaultReferenceGraphOverlaySettingsSnapshot,
-  readReferenceGraphOverlaySettingsDataset,
-  syncReferenceGraphPersistedDatasetState,
-  type ReferenceGraphOverlaySettingsSnapshot,
-} from "./reference-graph-persisted-state";
 
-function resolveInitialRootFileId(model: GraphModel, root: HTMLElement): string | null {
-  const queryFile = new URL(window.location.href).searchParams.get("file");
-  if (queryFile && model.filesById.has(queryFile)) {
-    return queryFile;
-  }
+export type { ReferenceGraphHost } from "./graph-view";
 
-  const dataFileId = String(root.dataset.fileId || "").trim();
-  if (dataFileId && model.filesById.has(dataFileId)) {
-    return dataFileId;
-  }
+const PREFERRED_FILE = "<URP>/Shaders/Lit.shader";
 
-  const preferred = "<URP>/Shaders/Lit.shader";
-  if (model.filesById.has(preferred)) {
-    return preferred;
-  }
-
-  const firstShader = model.filesSorted.find((file) => file.type === "shader");
-  if (firstShader) {
-    return firstShader.fileId;
-  }
-
-  return model.filesSorted[0]?.fileId || null;
+function initialFocus(graph: IncludeGraph, root: HTMLElement): string | null {
+  const query = new URL(window.location.href).searchParams.get("file");
+  if (query && graph.files.has(query)) return query;
+  const stored = String(root.dataset.fileId || "").trim();
+  if (stored && graph.files.has(stored)) return stored;
+  if (graph.files.has(PREFERRED_FILE)) return PREFERRED_FILE;
+  const files = [...graph.files.values()].sort(compareFiles);
+  return (files.find((file) => file.kind === "shader") ?? files[0])?.fileId ?? null;
 }
 
-function createRuntimeState(
-  root: HTMLElement,
-  locale: ReferenceGraphLocale,
-  manifest: ReferenceGraphManifest,
-  model: GraphModel,
-  layout: GraphRuntimeState["layout"],
-  traversalMode: TraverseGraphMode,
-  overlaySettings: ReferenceGraphOverlaySettingsSnapshot,
-): GraphRuntimeState {
-  return {
-    root,
-    locale,
-    manifest,
-    model,
-    layout,
-    traversalMode,
-    selectedRootId: "",
-    direction: overlaySettings.direction,
-    showCycleReferences: overlaySettings.showCycleReferences,
-    settingsPanelOpen: overlaySettings.settingsPanelOpen,
-    simulationActiveFps: overlaySettings.simulationActiveFps,
-    fileTypeFilter: overlaySettings.fileTypeFilter,
-    maxDepth: overlaySettings.maxDepth,
-    forceTuning: { ...overlaySettings.forceTuning },
-    searchQuery: "",
-    searchPanelOpen: false,
-    lastSearchResults: [],
-    currentTraversal: null,
-    currentLayout: null,
-    currentSectorContext: null,
-    layoutTransition: null,
-    rootScores: new Map<string, RootRelevanceScore>(),
-    adjacencyOut: new Map<string, Set<string>>(),
-    adjacencyIn: new Map<string, Set<string>>(),
-    hoveredFileId: null,
-    pinnedHoverFileId: null,
-    viewport: { x: 0, y: 0, scale: 1 },
-    panState: null,
-    nodeDragState: null,
-    nodeOffsets: new Map(),
-    simulation: null,
-    simulationRaf: null,
-    simulationLastTime: 0,
-    simulationLastEnergy: 0,
-    lastInteractionAt: performance.now(),
-    renderedEdges: [],
-    nodeElements: new Map(),
-    lastNodePress: null,
-    interactionTimer: null,
-    rootHistoryBackStack: [],
-    rootHistoryForwardStack: [],
-    lastTouchSecondaryActionAt: 0,
-    previousPrimaryByChild: new Map(),
-    transientRemovedNodeIds: new Set(),
-    renderCallbacks: null,
-  };
+function initialSettings(root: HTMLElement): ReferenceGraphSettings {
+  const settings = readReferenceGraphSettingsDataset(root) ?? defaultReferenceGraphSettings();
+  const params = new URL(window.location.href).searchParams;
+  for (const side of ["down", "up"] as const) {
+    const value = params.get(side);
+    if (value !== null && /^\d+$/.test(value)) settings[side] = clampNeighborDepth(Number(value));
+  }
+  return settings;
 }
 
-// `manifest`: the viewer's manifest (files and include graph from Index v5).
-async function bootstrapRoot(root: HTMLElement, manifest: ReferenceGraphManifest): Promise<void> {
+function renderError(root: HTMLElement, message: string): void {
+  const el = document.createElement("div");
+  el.className = "shader-refgraph-error";
+  el.setAttribute("role", "alert");
+  el.textContent = message;
+  root.replaceChildren(el);
+}
+
+async function bootstrap(root: HTMLElement, manifest: ReferenceGraphManifest, host: ReferenceGraphHost): Promise<void> {
   const locale = resolveReferenceGraphLocale(root);
   await loadUiText(locale);
-  const model = buildGraphModel(manifest);
-  if (model.filesSorted.length === 0) {
-    throw new Error(formatReferenceGraphText(locale, "error.noFiles"));
-  }
-
-  const layout = mountLayout(root, locale);
-  const overlaySettings = readReferenceGraphOverlaySettingsDataset(root)
-    || createDefaultReferenceGraphOverlaySettingsSnapshot();
-  const state = createRuntimeState(
-    root,
-    locale,
-    manifest,
-    model,
-    layout,
-    resolveTraversalModeFromUrl(),
-    overlaySettings,
-  );
-  state.renderCallbacks = {
-    renderGraph,
-    startNodeDrag,
-    selectRootFromInteraction,
-    removeTransientNode,
-    setHoveredNode,
-    clearPinnedHover,
-    markInteracting,
-    freezeSimulationMotion,
-    syncStatusText,
-  };
-  syncForceControlInputs(state);
-  syncSearchUiState(state);
-  syncSettingsUiState(state);
-  syncRootHistoryUi(state);
-
-  const initialRoot = resolveInitialRootFileId(model, root);
-  if (!initialRoot) {
-    throw new Error(formatReferenceGraphText(locale, "error.initialRoot"));
-  }
-  state.selectedRootId = initialRoot;
-  syncReferenceGraphPersistedDatasetState(state);
-
-  syncTabState(state);
-  registerUiHandlers(state);
-  registerPanZoomHandlers(state);
-  renderSearchResults(state);
-  renderGraph(state, { resetViewport: true });
+  const graph = buildIncludeGraph(manifest);
+  const focus = initialFocus(graph, root);
+  if (!focus) throw new Error(formatReferenceGraphText(locale, "error.noFiles"));
+  mountGraphView(root, graph, locale, host, { focus, settings: initialSettings(root) });
 }
 
-export function mountShaderReferenceGraphs(roots: HTMLElement[], manifest: ReferenceGraphManifest): void {
+export function mountShaderReferenceGraphs(roots: HTMLElement[], manifest: ReferenceGraphManifest, host: ReferenceGraphHost): void {
   for (const root of roots) {
-    void bootstrapRoot(root, manifest).catch((error: unknown) => {
+    void bootstrap(root, manifest, host).catch((error: unknown) => {
       const locale = resolveReferenceGraphLocale(root);
       const reason = error instanceof Error ? error.message : String(error);
       renderError(root, formatReferenceGraphText(locale, "error.bootstrap", { reason }));

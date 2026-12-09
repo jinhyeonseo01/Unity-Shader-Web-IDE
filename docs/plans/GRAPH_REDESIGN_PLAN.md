@@ -265,7 +265,12 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
   - Pass: Index v5 unit `structure`의 Pass·SubShader 시작 줄로 나눈다. 셰이더 머리·SubShader 머리의 include는 그 Pass들 앞에 붙는다. Lit.shader의 Pass 9개 모두에서 `LitInput.hlsl`이 "처음 포함"이다.
   - 전처리 트리: include guard 가정, 줄 순서 깊이 우선. `Lighting.hlsl`의 6·7·8줄(GI, RealtimeLights, AO)이 "이미 포함"(Debugging3D.hlsl 아래에서 먼저 들어옴).
   - 경로: `pathsBetween`(앞으로 닿는 파일 ∩ 뒤로 닿는 파일). Lit.shader → Random.hlsl의 17단 체인이 축약 전후 모두 들어 있다.
-  - 지금은 화면이 쓰지 않는다. G2가 이 모듈로 옛 `reference-graph-core.ts`를 대체한다.
+  - G2부터 화면이 이 모듈을 쓴다.
+- [x] **G2 이웃 보기 + IDE 스타일, G3 상호작용**(2026-12-09): 옛 힘·방사형 모듈 10개(`reference-graph-core/-force/-controls/-interactions/-layout/-render/-runtime-types/-scene/-persisted-state.ts`, `url-state.ts`)를 지우고 세 모듈로 바꿨다.
+  - `neighbor-layout.ts`: 열 배치. 열 ±1 밖은 가까운 열 쪽 무게중심으로 정렬, 열 폭은 이름 길이(168–300px), 열마다 초점 줄에 세로 가운데 맞춤, 폴더 묶음을 열면 12개 + "N개 더". 선은 행 오른쪽 → 왼쪽 곡선, 같은 열이면 옆으로 도는 고리, 폴더 묶음으로 가는 선은 하나로 합친다.
+  - `graph-view.ts`: 도구 막대(이전/다음, 경로, Pass 선택, ← include하는 곳 n / include n →, 간접 선, 폴더 묶기, 확대·맞춤·가운데), 행은 파일 트리와 같은 아이콘·색(`buildTreeItemContent`), 선은 SVG, 상태 줄. 클릭 선택(연결 밖은 흐리게), 더블클릭·Enter로 가운데 옮기기(남는 행은 200ms 미끄러짐, reduced-motion이면 없음), `+N` 배지·Space로 다음 열 열고 닫기, 화살표로 이동, Alt+←/→ 기록, 오른쪽 클릭 메뉴(가운데로, Shaders/Workspaces에서 열기, 경로 복사), 끌어 이동, 휠 확대, 빈 곳 더블클릭 맞춤.
+  - `graph-settings.ts`: 세션에 남는 설정 `{ down, up, showImplied, groupFolders }`(`data-rg-settings`, 최근 기록의 `graphSettings`). URL은 `?file=&down=&up=`(기본값은 뺀다).
+  - IDE와는 이벤트 둘: `shader-refgraph:set-root`(파일 패널 → 그래프), `shader-refgraph:state-changed`(그래프 → 파일 패널 표시·세션 저장). `.shader`의 Pass 줄은 `index-v5-bridge.ts`의 `shaderStructureOf`로 읽는다.
 
 ## 6. 결정 (2026-12-09)
 

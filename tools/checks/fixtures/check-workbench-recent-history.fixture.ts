@@ -125,20 +125,11 @@ function createValidCodeRecentSnapshot() {
       },
     },
     graphSelectedFileId: "<A>/Main.hlsl",
-    graphOverlaySettings: {
-      direction: "upstream",
-      showCycleReferences: false,
-      settingsPanelOpen: true,
-      fileTypeFilter: "hlsl",
-      maxDepth: 4,
-      simulationActiveFps: 21,
-      forceTuning: {
-        center: 0.31,
-        repulsion: 0.52,
-        link: 0.27,
-        radial: 0.45,
-        linkDistance: 1.18,
-      },
+    graphSettings: {
+      down: 3,
+      up: 1,
+      showImplied: false,
+      groupFolders: true,
     },
     activeHelpDocId: "workspace-files",
     indexQuery: "Light",
@@ -220,8 +211,8 @@ async function main() {
     );
     assert(
       state.layout.graphRootEl.dataset.fileId === "<A>/Main.hlsl"
-        && typeof state.layout.graphRootEl.dataset.rgOverlaySettings === "string",
-      "code-page restore should still seed graph root and overlay settings for the independent graph page",
+        && typeof state.layout.graphRootEl.dataset.rgSettings === "string",
+      "code-page restore should still seed graph root and graph settings for the independent graph page",
     );
   }
 
@@ -252,8 +243,8 @@ async function main() {
     assert(
       state.graphSelectedFileId === "<A>/Main.hlsl"
         && state.layout.graphRootEl.dataset.fileId === "<A>/Main.hlsl"
-        && typeof state.layout.graphRootEl.dataset.rgOverlaySettings === "string",
-      "graph root and overlay settings should be primed into runtime/dataset state independently of the active page",
+        && typeof state.layout.graphRootEl.dataset.rgSettings === "string",
+      "graph root and graph settings should be primed into runtime/dataset state independently of the active page",
     );
   }
 
@@ -337,9 +328,9 @@ async function main() {
     );
     assert(
       persisted?.graphSelectedFileId === "<A>/Main.hlsl"
-        && persisted.graphOverlaySettings?.direction === "upstream"
-        && persisted.graphOverlaySettings?.settingsPanelOpen === true,
-      "persisting another page should preserve the already-primed graph root and overlay settings",
+        && persisted.graphSettings?.down === 3
+        && persisted.graphSettings?.showImplied === false,
+      "persisting another page should preserve the already-primed graph root and graph settings",
     );
   }
 
@@ -386,20 +377,11 @@ async function main() {
         schemaVersion: "1",
         editorPageSnapshots: {},
         graphSelectedFileId: "<A>/Main.hlsl",
-        graphOverlaySettings: {
-          direction: "sideways",
-          showCycleReferences: true,
-          settingsPanelOpen: false,
-          fileTypeFilter: "all",
-          maxDepth: 7,
-          simulationActiveFps: 30,
-          forceTuning: {
-            center: 0.24,
-            repulsion: 0.76,
-            link: 0.28,
-            radial: 0.32,
-            linkDistance: 1.34,
-          },
+        graphSettings: {
+          down: 2,
+          up: 4,
+          showImplied: "yes",
+          groupFolders: false,
         },
         activeHelpDocId: null,
         indexQuery: "",
@@ -410,11 +392,11 @@ async function main() {
 
     assert(
       controller.primeRecentHistoryState() === false,
-      "invalid graph overlay settings should invalidate the whole recent-history snapshot",
+      "invalid graph settings should invalidate the whole recent-history snapshot",
     );
     assert(
       localStorage.getItem(toWorkbenchRecentHistoryStorageKey("test-version")) === null,
-      "invalid graph overlay settings should evaporate preserved recent history",
+      "invalid graph settings should evaporate preserved recent history",
     );
   }
 

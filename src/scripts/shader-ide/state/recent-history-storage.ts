@@ -2,9 +2,9 @@ import type { ViewerWorkbenchPageId } from "./workbench-state";
 import type { WorkbenchSessionSnapshotV1 } from "./session-storage";
 import { parseWorkbenchSessionSnapshotValue } from "./workbench-session";
 import {
-  parseReferenceGraphOverlaySettingsValue,
-  type ReferenceGraphOverlaySettingsSnapshot,
-} from "../../reference-graph/reference-graph-persisted-state";
+  parseReferenceGraphSettingsValue,
+  type ReferenceGraphSettings,
+} from "../../reference-graph/graph-settings";
 
 type EditorWorkbenchPageId = Extract<ViewerWorkbenchPageId, "code" | "edit">;
 
@@ -12,7 +12,7 @@ export type WorkbenchRecentHistorySnapshotV1 = {
   schemaVersion: "1";
   editorPageSnapshots: Partial<Record<EditorWorkbenchPageId, WorkbenchSessionSnapshotV1<EditorWorkbenchPageId>>>;
   graphSelectedFileId: string | null;
-  graphOverlaySettings: ReferenceGraphOverlaySettingsSnapshot | null;
+  graphSettings: ReferenceGraphSettings | null;
   activeHelpDocId: string | null;
   indexQuery: string;
   indexKindFilter: string;
@@ -52,7 +52,7 @@ export function toWorkbenchRecentHistoryStorageKey(versionDir: string): string {
 export function buildWorkbenchRecentHistorySnapshot(input: {
   editorPageSnapshots?: Partial<Record<EditorWorkbenchPageId, WorkbenchSessionSnapshotV1<EditorWorkbenchPageId> | null | undefined>>;
   graphSelectedFileId?: string | null;
-  graphOverlaySettings?: ReferenceGraphOverlaySettingsSnapshot | null;
+  graphSettings?: ReferenceGraphSettings | null;
   activeHelpDocId?: string | null;
   indexQuery?: string | null;
   indexKindFilter?: string | null;
@@ -70,8 +70,8 @@ export function buildWorkbenchRecentHistorySnapshot(input: {
     schemaVersion: "1",
     editorPageSnapshots,
     graphSelectedFileId: typeof input.graphSelectedFileId === "string" ? input.graphSelectedFileId : null,
-    graphOverlaySettings: input.graphOverlaySettings
-      ? parseReferenceGraphOverlaySettingsValue(input.graphOverlaySettings)
+    graphSettings: input.graphSettings
+      ? parseReferenceGraphSettingsValue(input.graphSettings)
       : null,
     activeHelpDocId: typeof input.activeHelpDocId === "string" ? input.activeHelpDocId : null,
     indexQuery: typeof input.indexQuery === "string" ? input.indexQuery : "",
@@ -102,17 +102,17 @@ export function parseWorkbenchRecentHistorySnapshot(raw: string): WorkbenchRecen
       : parseWorkbenchSessionSnapshotValue(rawEditorSnapshots.edit, "edit");
     if (rawEditorSnapshots.code != null && !codeSnapshot) return null;
     if (rawEditorSnapshots.edit != null && !editSnapshot) return null;
-    const graphOverlaySettings = parsed.graphOverlaySettings == null
+    const graphSettings = parsed.graphSettings == null
       ? null
-      : parseReferenceGraphOverlaySettingsValue(parsed.graphOverlaySettings);
-    if (parsed.graphOverlaySettings != null && !graphOverlaySettings) return null;
+      : parseReferenceGraphSettingsValue(parsed.graphSettings);
+    if (parsed.graphSettings != null && !graphSettings) return null;
     return buildWorkbenchRecentHistorySnapshot({
       editorPageSnapshots: {
         code: codeSnapshot || undefined,
         edit: editSnapshot || undefined,
       },
       graphSelectedFileId: typeof parsed.graphSelectedFileId === "string" ? parsed.graphSelectedFileId : null,
-      graphOverlaySettings,
+      graphSettings,
       activeHelpDocId: typeof parsed.activeHelpDocId === "string" ? parsed.activeHelpDocId : null,
       indexQuery: typeof parsed.indexQuery === "string" ? parsed.indexQuery : "",
       indexKindFilter: typeof parsed.indexKindFilter === "string" ? parsed.indexKindFilter : "all",

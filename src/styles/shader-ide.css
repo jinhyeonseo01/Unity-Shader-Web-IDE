@@ -3336,9 +3336,10 @@
     color: var(--ide-docs-muted);
   }
 
+  /* Graph page: the graph fills the page; its look is in reference-graph.css. */
   .shader-code-viewer-root--ide .shader-ide-graph-page {
     overflow: hidden;
-    background: linear-gradient(180deg, #1a1f26 0%, #161b22 100%);
+    background: var(--ide-bg);
     min-height: 0;
   }
 
@@ -3348,211 +3349,8 @@
   }
 
   .shader-code-viewer-root--ide .shader-ide-graph-root.shader-refgraph-root {
-    --srg-bg: #111820;
-    --srg-panel: #172230;
-    --srg-border: #2f435d;
-    --srg-border-strong: #6590c3;
-    --srg-text: #dce9fb;
-    --srg-muted: #9fb4d4;
-    --srg-accent: #5ea8ff;
-    --srg-accent-soft: rgba(94, 168, 255, 0.22);
-    --srg-node: #182433;
-    --srg-node-shader: #252042;
-    --srg-node-compute: #163436;
-    --srg-node-workspace-stroke: #8fd18a;
-    --srg-node-stroke: #6487b1;
-    --srg-node-text: #e8f1ff;
-    --srg-node-muted: #aec3de;
-    --srg-node-kind: #a5bddc;
-    --srg-node-score: #ffc473;
-    --srg-edge: rgba(146, 173, 206, 0.95);
-    --srg-edge-cycle: rgba(246, 175, 92, 0.96);
-    --srg-edge-outgoing: rgba(120, 178, 255, 0.98);
-    --srg-edge-incoming: rgba(250, 174, 90, 0.98);
-    --srg-edge-label: #dbe8fb;
-    --srg-ui-font: "Noto Sans KR Variable", "Noto Sans Variable", sans-serif;
-    --srg-corner-control-size: 2rem;
-    --srg-overlay-bg: #252526;
-    --srg-overlay-bg-strong: #252526;
-    --srg-overlay-surface: #2a2a2d;
-    --srg-overlay-surface-strong: #232326;
-    --srg-canvas-bg-base: #121a24;
-    --srg-canvas-bg-top: #172230;
-    --srg-canvas-bg-bottom: #111821;
-    --srg-canvas-grid-cutout: #131b25;
-    --srg-canvas-grid-minor: rgba(114, 140, 172, 0.34);
-    --srg-canvas-grid-major: rgba(142, 169, 203, 0.46);
-    --srg-canvas-axis: rgba(142, 172, 207, 0.48);
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    display: flex;
-    flex-direction: column;
     flex: 1 1 auto;
-    height: 100%;
     min-height: 0;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-shell {
-    display: grid;
-    flex: 1 1 auto;
-    height: 100%;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-canvas-wrap {
-    height: 100%;
-    min-height: 0;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-canvas {
-    height: 100%;
-    min-height: 0;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-controls,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-settings-panel {
-    border-color: #454545;
-    background: #252526;
-    backdrop-filter: blur(12px) saturate(112%);
-    box-shadow:
-      0 16px 34px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(0, 0, 0, 0.18);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-overlay-section,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-force-grid,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-fps-block,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-search-results {
-    border-color: #3c3c3c;
-    background: #2d2d30;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-tabs {
-    border-color: #3d3d41;
-    background: #1f1f22;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-action-button,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-icon-button,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-tab {
-    border-color: #3c3c3c;
-    color: #cccccc;
-    background: #2d2d30;
-    border-radius: 0.3rem;
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-tab {
-    border-color: transparent;
-    color: #adadad;
-    background: transparent;
-    border-radius: 999px;
-    font-size: 0.71rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    box-shadow: none;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-input,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-input-label,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-range-label,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-search-meta,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-status,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-item,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-type {
-    font-family: "Noto Sans KR Variable", "Noto Sans Variable", sans-serif;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-action-button:hover,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-action-button:focus-visible,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-icon-button:hover,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-icon-button:focus-visible {
-    border-color: #4b4b4b;
-    color: #ffffff;
-    background: #37373d;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-tab:hover,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-tab:focus-visible {
-    border-color: transparent;
-    color: #f2f2f2;
-    background: #2c2c31;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-action-button.is-active,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-tab.is-active,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-item.is-active {
-    border-color: #007acc;
-    color: #ffffff;
-    background: #094771;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-overlay-title,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-section-title {
-    color: #f1f1f1;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-overlay-description,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-input-label,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-range-label,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-search-meta,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-status {
-    color: #9d9d9d;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-icon-button:disabled,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-icon-button[aria-disabled="true"] {
-    border-color: #353537;
-    color: #7f7f7f;
-    background: #252526;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-input {
-    border-color: #3c3c3c;
-    background: #1f1f1f;
-    color: #f3f3f3;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-input::placeholder {
-    color: #8c8c8c;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-input:focus-visible {
-    border-color: #007acc;
-    box-shadow: 0 0 0 2px rgba(0, 122, 204, 0.18);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-item {
-    border-color: transparent;
-    color: #e6e6e6;
-    background: #2d2d30;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-item:hover,
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-item:focus-visible {
-    border-color: #4b4b4b;
-    color: #ffffff;
-    background: #37373d;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-result-type {
-    border-color: rgba(55, 148, 255, 0.45);
-    color: #d6e9ff;
-    background: rgba(55, 148, 255, 0.16);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-graph-root .shader-refgraph-range-label > span {
-    color: #ffffff;
   }
 
   /* Documents page (R8, 2026-11-27): a centered reading column with a doc
@@ -4876,9 +4674,7 @@
     .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="graph"] .shader-ide-page.is-active,
     .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="graph"] .shader-ide-graph-page,
     .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="graph"] .shader-ide-graph-root.shader-refgraph-root,
-    .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="graph"] .shader-ide-graph-root .shader-refgraph-shell,
-    .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="graph"] .shader-ide-graph-root .shader-refgraph-canvas-wrap,
-    .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="graph"] .shader-ide-graph-root .shader-refgraph-canvas {
+    .shader-code-viewer-root--ide .shader-ide-main[data-ide-page-mode="graph"] .shader-ide-graph-root .shader-refgraph-shell {
       min-height: 0;
       height: 100%;
     }
