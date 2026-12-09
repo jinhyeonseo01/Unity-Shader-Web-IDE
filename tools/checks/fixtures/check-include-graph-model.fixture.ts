@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  DEFAULT_NEIGHBOR_DEPTH,
+  DEFAULT_INCLUDERS_DEPTH,
+  DEFAULT_INCLUDES_DEPTH,
   FOLDER_GROUP_LIMIT,
   buildIncludeGraph,
   closure,
@@ -133,7 +134,7 @@ const buildMs = performance.now() - started;
 
 // ---- neighbourhood at the default depth (plan §6 decision 1) ----
 {
-  const depth = { down: DEFAULT_NEIGHBOR_DEPTH, up: DEFAULT_NEIGHBOR_DEPTH };
+  const depth = { down: 2, up: 2 };
   const lit = neighborhood(graph, LIT, depth);
   assertEqual(lit.columns.size - 1, 31, "Lit.shader: files within 2 columns");
   assertEqual(columnFiles(graph, lit, 1).length, 15, "Lit.shader column 1");
@@ -282,11 +283,12 @@ let structureMs = 0;
     return found;
   };
   for (const name of [LIT, LIGHTING, "<CORE>/ShaderLibrary/Common.hlsl", "<URP>/ShaderLibrary/Core.hlsl"]) {
-    const view = neighborhood(graph, name, { down: DEFAULT_NEIGHBOR_DEPTH, up: DEFAULT_NEIGHBOR_DEPTH });
+    const view = neighborhood(graph, name, { down: DEFAULT_INCLUDES_DEPTH, up: DEFAULT_INCLUDERS_DEPTH });
     const layout = layoutNeighborhood(graph, view, { groupFolders: true, showImplied: true, openGroups: new Set(), fullGroups: new Set(), measure });
     assertEqual(overlaps(layout), [], `${name}: neighbourhood rows do not overlap`);
-    // Plan G2: at most 60 cells at first for Lit, Lighting and the Core.hlsl hub.
-    if (!name.includes("Common")) assert(layout.rows.length <= 60, `${name}: at most 60 cells at first (${layout.rows.length})`);
+    // Plan G2 kept the first view to 60 cells with two columns a side; three include
+    // columns (user request, 2026-12-09) open Core.hlsl with 62, so the budget is 70.
+    if (!name.includes("Common")) assert(layout.rows.length <= 70, `${name}: at most 70 cells at first (${layout.rows.length})`);
   }
 
   const options = { side: "down" as const, direction: "LR" as const, showImplied: false, groupFolders: false, openFolders: new Set<string>(), measure };

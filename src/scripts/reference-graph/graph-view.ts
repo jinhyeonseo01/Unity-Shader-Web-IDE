@@ -18,7 +18,6 @@ import {
   type ShaderRefGraphSetRootDetail,
 } from "../shader-ide/graph/events";
 import {
-  DEFAULT_NEIGHBOR_DEPTH,
   FOLDER_GROUP_LIMIT,
   MAX_NEIGHBOR_DEPTH,
   includersOf,
@@ -297,8 +296,8 @@ export function mountGraphView(
       else url.searchParams.set(name, String(value));
     };
     setParam("view", settings.view, defaults.view);
-    setParam("down", settings.down, DEFAULT_NEIGHBOR_DEPTH);
-    setParam("up", settings.up, DEFAULT_NEIGHBOR_DEPTH);
+    setParam("down", settings.down, defaults.down);
+    setParam("up", settings.up, defaults.up);
     setParam("side", settings.structureSide, defaults.structureSide);
     setParam("dir", settings.direction, defaults.direction);
     // While the Pass list loads, `?pass=` stays as it came.
@@ -398,7 +397,7 @@ export function mountGraphView(
         side: settings.structureSide,
         direction: settings.direction,
         showImplied: settings.structureImplied,
-        groupFolders: settings.groupFolders,
+        groupFolders: settings.structureGroupFolders,
         focusLines: settings.structureSide === "down" ? focusLines() : undefined,
         openFolders: new Set([...openGroups].filter((key) => key.startsWith("s|")).map((key) => key.slice(2))),
       }).then((result) => {
@@ -682,7 +681,7 @@ ${t("crumbs.find")}`;
     // A Pass narrows the includes side only.
     passSelect.disabled = structure && settings.structureSide === "up";
     impliedToggle.setAttribute("aria-pressed", String(structure ? settings.structureImplied : settings.showImplied));
-    groupsToggle.setAttribute("aria-pressed", String(settings.groupFolders));
+    groupsToggle.setAttribute("aria-pressed", String(structure ? settings.structureGroupFolders : settings.groupFolders));
     canvas.dataset.view = settings.view;
     canvas.setAttribute("aria-label", t("canvas.aria", { file: file.name }));
   }
@@ -918,7 +917,9 @@ ${t("crumbs.find")}`;
   impliedToggle.addEventListener("click", () => changeSettings(settings.view === "structure"
     ? { structureImplied: !settings.structureImplied }
     : { showImplied: !settings.showImplied }));
-  groupsToggle.addEventListener("click", () => changeSettings({ groupFolders: !settings.groupFolders }));
+  groupsToggle.addEventListener("click", () => changeSettings(settings.view === "structure"
+    ? { structureGroupFolders: !settings.structureGroupFolders }
+    : { groupFolders: !settings.groupFolders }));
   passSelect.addEventListener("change", () => {
     passIndex = Number(passSelect.value);
     render(settings.view === "structure" ? "auto" : "keep");
