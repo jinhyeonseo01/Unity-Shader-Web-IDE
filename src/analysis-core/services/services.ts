@@ -3,6 +3,7 @@
 // Positions are (fileId, offset) in original source text.
 
 import type { Location, PreprocessResult } from "../preprocess/preprocessor";
+import { symbolTitle } from "./symbol-title";
 import type { TranslationUnitAst } from "../hlsl/ast";
 import type { SourceFile } from "../text/source-file";
 import { bindBodyNames, bindMacros, bindUnit, type BindResult, type BodyNameOccurrence, type BoundSymbol, type MacroSymbol } from "../bind/binder";
@@ -39,7 +40,7 @@ export type HoverInfo = {
 
 /** A function as signature help and hover show it: `half3 MixFog(half3 fragColor, half fogFactor)`. */
 export function functionLabel(s: BoundSymbol): string {
-  return `${typeToString(s.type)} ${s.name}(${s.params?.labels.join(", ") ?? ""})`;
+  return symbolTitle("function", s.name, typeToString(s.type), `(${s.params?.labels.join(", ") ?? ""})`);
 }
 
 export class UnitServices {
@@ -196,8 +197,8 @@ export class UnitServices {
         ...(overloads.length > 1 ? { overloads, overloadIndex: Math.max(0, overloads.indexOf(title)) } : {}),
       };
     }
-    if (s.kind === "struct") return { title: `struct ${s.name}`, kind: "struct", type: null, location: s.location, ...extras };
-    return { title: `${typeToString(s.type)} ${s.name}`, kind: s.kind, type: typeToString(s.type), location: s.location, ...extras };
+    if (s.kind === "struct") return { title: symbolTitle("struct", s.name, null, null), kind: "struct", type: null, location: s.location, ...extras };
+    return { title: symbolTitle(s.kind, s.name, typeToString(s.type), null), kind: s.kind, type: typeToString(s.type), location: s.location, ...extras };
   }
 
   /** The comment above a declaration in one of the unit's files (doc-comment.ts). */

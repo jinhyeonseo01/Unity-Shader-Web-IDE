@@ -8,6 +8,7 @@ import { declaringFileOf, rowInProfile, unitKey, xrefChunkOf, xrefChunkPath } fr
 import type { KeywordCatalogRow } from "../profile/keyword-selection";
 import { symbolKindFromId } from "../services/semantic-tokens";
 import { ROLE_CODE, type IndexUnitRows, type InactiveSpanRow } from "../services/file-view";
+import { symbolTitle } from "../services/symbol-title";
 
 export type Position1 = { line: number; col: number }; // 1-based
 export type IndexLocation = { fileId: string; line: number; col: number; length: number };
@@ -183,15 +184,7 @@ export class IndexClient {
     let kind = symbolKindFromId(hit.id) ?? "symbol";
     if (!s) return null;
     const [, , name, line, col, length, type, sig] = s.row;
-    const title = kind === "function"
-      ? `${type} ${name}${sig ?? "()"}`
-      : kind === "macro"
-        ? `#define ${name}${sig ?? ""}`
-        : kind === "keyword"
-          ? `#pragma ${type} ${name}`
-          : kind === "struct"
-            ? `struct ${name}`
-            : `${type ?? ""} ${name}`.trim();
+    const title = symbolTitle(kind, name, type, sig);
     if (kind === "keyword") kind = "macro"; // a shader keyword is a macro when enabled
     return {
       title, kind, location: { fileId: s.fileId, line, col, length },
