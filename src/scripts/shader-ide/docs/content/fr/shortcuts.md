@@ -20,7 +20,7 @@ updated: 2026-12-08
 | `Ctrl(Cmd)+Space` | Complétion |
 | `/`, `Ctrl(Cmd)+P` | Passer à la recherche de fichiers (sur la page Index, `/` est la recherche de l'index) |
 | `Ctrl(Cmd)+W` | Fermer l'onglet actuel |
-| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+molette | Zoom avant / arrière / zoom par défaut (65 % sur écran étroit) |
+| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+molette | Zoom avant / arrière / zoom par défaut (50 % sur écran étroit) |
 
 ## Enregistrer et exporter
 

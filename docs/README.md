@@ -41,7 +41,7 @@ pnpm verify     # 전체 검증 (약 3분)
 
 ## 화면과 주소
 
-기본 언어는 한국어이고, 다른 9개 언어(en, zh-cn, zh-tw, ja, ru, fr, es, pt-br, de)는 같은 이름의 주소 접두어가 붙는다. 언어 목록은 `src/lib/locale-codes.mjs` 한 곳, 번역은 `src/i18n/<code>/`(`ui.ts` 화면 문구, `site.ts` 빌드 때 문구)와 도움말 `src/scripts/shader-ide/docs/content/<code>/`. 빠진 번역은 영어로 보인다(`pnpm check:i18n`).
+기본 언어는 영어(루트)이고, 다른 9개 언어(ko, zh-cn, zh-tw, ja, ru, fr, es, pt-br, de)는 같은 이름의 주소 접두어가 붙는다. 예전 영어 주소 `/en/...`는 루트로 301 이동한다. 언어 목록은 `src/lib/locale-codes.mjs` 한 곳, 번역은 `src/i18n/<code>/`(`ui.ts` 화면 문구, `site.ts` 빌드 때 문구)와 도움말 `src/scripts/shader-ide/docs/content/<code>/`. 빠진 번역은 영어로 보인다(`pnpm check:i18n`).
 
 | 경로 | 내용 |
 |---|---|

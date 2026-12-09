@@ -42,7 +42,6 @@ import {
 import { tryGetModelFileId } from "./model-registry";
 import { normalizeRoutePath } from "./routing";
 import { hasIdeFileRoute, parsePackageRoutePath, toIdeFileRoutePath } from "../../../lib/ide-file-routes.mjs";
-import { IDE_DEFAULT_LOCALE } from "../../../lib/ide-route-config.mjs";
 import type { RuntimeState, ViewerNavigationEntry } from "./runtime-state";
 import { QUICK_START_TAB_ID } from "./quick-start";
 
@@ -211,12 +210,11 @@ export function createWorkbenchPagesSessionController(
 
   // URL of the active file: on the code page a package file is
   // shown at its own entry page path (`/urp/ShaderLibrary/Lighting.hlsl/`), the
-  // URL search engines index and people share. Entry pages exist only in the
-  // default locale, so other locales (and workspace files, which have no page)
-  // keep `<code page>?file=<id>`.
+  // URL search engines index and people share. Entry pages serve every
+  // language (the visitor's IDE language is applied there), so every locale
+  // uses them; workspace files, which have no page, keep `<code page>?file=<id>`.
   function fileRoutePathOf(fileId: string | null): string | null {
     if (!fileId || state.workbenchState.activePageId !== "code") return null;
-    if ((state.root.dataset.locale || IDE_DEFAULT_LOCALE) !== IDE_DEFAULT_LOCALE) return null;
     if (!state.documentState.filesById.has(fileId) || !hasIdeFileRoute(fileId)) return null;
     return normalizeRoutePath(toIdeFileRoutePath(fileId));
   }

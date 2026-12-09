@@ -16,6 +16,7 @@ import { isQuickStartTabId, QUICK_START_TAB_ID } from "./quick-start";
 import { traceRuntime } from "../runtime-trace";
 import { tryGetModelFileId } from "./model-registry";
 import { SITE_NAME } from "../../../lib/site-config";
+import { writePreferredLocale } from "../state/locale-preference";
 import { getVirtualFileById, listVirtualWorkspaceFiles } from "../state/virtual-workspace-state";
 import type { RuntimeState } from "./runtime-state";
 import type { WorkbenchPagesSessionController } from "./workbench-pages-session";
@@ -539,8 +540,10 @@ export function createWorkbenchPagesActionsController(
       const nextLocale = state.layout.languageSelectEl.value as ViewerLocale;
       if (nextLocale === state.locale) return;
       deps.session.persistSessionSnapshot();
+      writePreferredLocale(nextLocale);
       const url = deps.surface.buildLanguageSwitchUrl(nextLocale);
-      window.location.assign(url);
+      if (url === window.location.href) window.location.reload();
+      else window.location.assign(url);
     });
 
     state.layout.featureNavEl.addEventListener("click", (event) => {

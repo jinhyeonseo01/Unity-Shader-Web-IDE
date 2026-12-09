@@ -46,10 +46,10 @@ const formattedIncludesCount = file.includesCount.toLocaleString("en-US");
   open={defaultOpen ? true : undefined}
 >
   <summary class="shader-file-source-panel__summary">
-    <span class="shader-file-source-panel__summary-main">
-      <span class="shader-file-source-panel__label">Full source</span>
+    <h1 class="shader-file-source-panel__summary-main">
+      <span class="shader-file-source-panel__label">Full source</span>{" "}
       <span class="shader-file-source-panel__path">{file.displayPath}</span>
-    </span>
+    </h1>
     <span class="shader-file-source-panel__summary-meta" aria-label="Source metadata">
       <span>{file.language}</span>
       <span>{formattedLineCount} lines</span>

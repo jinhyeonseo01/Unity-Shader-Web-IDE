@@ -1,4 +1,5 @@
 import { DEFINITION_NAV_COMMAND_IDS } from "./constants";
+import { installEditorTouchGestures } from "./editor-touch-gestures";
 import { defaultEditorZoomPercent, stepEditorZoomPercent } from "./settings-editor";
 import type {
   DefinitionNavigationSource,
@@ -33,10 +34,6 @@ export function createMonacoEditorActions(
     syncEditorZoomUi: () => void;
   },
 ) {
-  const MOBILE_EDITOR_TOUCH_BREAKPOINT_QUERY = "(max-width: 980px)";
-  const MOBILE_SCROLL_TO_TYPE_THRESHOLD_PX = 14;
-  const MOBILE_SCROLL_TO_TYPE_SUPPRESSION_MS = 260;
-
   function registerEditorCommands(): void {
     const monaco = state.monaco;
     const runEditorAction = (actionId: string, payload: unknown = null) => {
@@ -129,85 +126,7 @@ export function createMonacoEditorActions(
     };
     installDefinitionCommandBridge();
 
-    const editorDomNode = state.editor.getDomNode?.() as HTMLElement | null;
-    if (editorDomNode) {
-      const mobileTouchQuery = window.matchMedia(MOBILE_EDITOR_TOUCH_BREAKPOINT_QUERY);
-      let activeTouchGesture: {
-        pointerId: number;
-        startX: number;
-        startY: number;
-        movedVertically: boolean;
-      } | null = null;
-      let suppressTouchTypingUntil = 0;
-
-      const shouldGuardMobileTouchTyping = () => mobileTouchQuery.matches;
-      const blurEditorTouchTarget = () => {
-        const activeEl = document.activeElement;
-        if (activeEl instanceof HTMLElement && editorDomNode.contains(activeEl)) {
-          activeEl.blur();
-        }
-        const inputArea = editorDomNode.querySelector<HTMLTextAreaElement>("textarea.inputarea");
-        inputArea?.blur();
-      };
-      const suppressMobileTouchTyping = () => {
-        suppressTouchTypingUntil = Date.now() + MOBILE_SCROLL_TO_TYPE_SUPPRESSION_MS;
-        blurEditorTouchTarget();
-      };
-      const isTouchTypingSuppressed = () => Date.now() < suppressTouchTypingUntil;
-
-      editorDomNode.addEventListener("pointerdown", (event) => {
-        if (event.pointerType !== "touch" || !shouldGuardMobileTouchTyping()) return;
-        activeTouchGesture = {
-          pointerId: event.pointerId,
-          startX: event.clientX,
-          startY: event.clientY,
-          movedVertically: false,
-        };
-      }, true);
-
-      editorDomNode.addEventListener("pointermove", (event) => {
-        if (event.pointerType !== "touch" || !shouldGuardMobileTouchTyping() || !activeTouchGesture) return;
-        if (activeTouchGesture.pointerId !== event.pointerId || activeTouchGesture.movedVertically) return;
-        const deltaX = Math.abs(event.clientX - activeTouchGesture.startX);
-        const deltaY = Math.abs(event.clientY - activeTouchGesture.startY);
-        if (deltaY < MOBILE_SCROLL_TO_TYPE_THRESHOLD_PX || deltaY <= deltaX) return;
-        activeTouchGesture.movedVertically = true;
-        suppressMobileTouchTyping();
-      }, { capture: true, passive: true });
-
-      const finishTouchGesture = (event: PointerEvent) => {
-        if (event.pointerType !== "touch" || !activeTouchGesture) return;
-        if (activeTouchGesture.pointerId !== event.pointerId) return;
-        if (activeTouchGesture.movedVertically) {
-          suppressTouchTypingUntil = Date.now() + MOBILE_SCROLL_TO_TYPE_SUPPRESSION_MS;
-          window.requestAnimationFrame(() => {
-            blurEditorTouchTarget();
-          });
-        }
-        activeTouchGesture = null;
-      };
-
-      editorDomNode.addEventListener("pointerup", finishTouchGesture, true);
-      editorDomNode.addEventListener("pointercancel", finishTouchGesture, true);
-
-      editorDomNode.addEventListener("click", (event) => {
-        if (!shouldGuardMobileTouchTyping() || !isTouchTypingSuppressed()) return;
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation();
-      }, true);
-
-      editorDomNode.addEventListener("focusin", (event) => {
-        if (!shouldGuardMobileTouchTyping() || !isTouchTypingSuppressed()) return;
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) return;
-        window.requestAnimationFrame(() => {
-          if (editorDomNode.contains(target)) {
-            target.blur();
-          }
-        });
-      }, true);
-    }
+    installEditorTouchGestures(state, { setEditorZoomPercent: deps.setEditorZoomPercent });
 
     state.editor.addCommand(monaco.KeyCode.F12, () => runGoToDefinition("editor-keyboard"));
     state.editor.addCommand(monaco.KeyCode.F2, () => runGoToDefinition("editor-keyboard"));

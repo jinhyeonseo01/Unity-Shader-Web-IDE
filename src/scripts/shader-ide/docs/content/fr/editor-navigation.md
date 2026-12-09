@@ -36,7 +36,7 @@ Ouvrez-la avec le bouton **Structure** de la barre de gauche (sur écran étroit
 
 - `Ctrl(Cmd)+F` rechercher, `Ctrl(Cmd)+G` aller à la ligne, `F1` liste des commandes.
 - `Ctrl(Cmd)+Space` : ouvrir la liste de complétion (pratique dans les espaces de travail).
-- Zoom : `−` / `100%` / `+` à droite de la barre d'état sous l'éditeur, ou `Ctrl(Cmd)`+molette, `Ctrl(Cmd)+=`, `-`, `0`. Le zoom avance par paliers fixes de 50 % à 200 % ; le nombre et `Ctrl(Cmd)+0` reviennent à la valeur par défaut (100 % sur écran large, 65 % sur écran étroit).
+- Zoom : `−` / `100%` / `+` à droite de la barre d'état sous l'éditeur, ou `Ctrl(Cmd)`+molette, `Ctrl(Cmd)+=`, `-`, `0`. Le zoom avance par paliers fixes de 50 % à 200 % (dès 25 % sur écran étroit) ; le nombre et `Ctrl(Cmd)+0` reviennent à la valeur par défaut (100 % sur écran large, 50 % sur écran étroit).
 - Les blocs `#if` qui ne se compilent pas avec les mots-clés actuels sont estompés. Choisissez les mots-clés dans [Analyseur et mots-clés](?doc=analyzer-keywords).
 
 ## Copier le lien, copier l'intégration, exporter

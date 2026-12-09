@@ -12,7 +12,7 @@ import type { ViewerLocale } from "../i18n";
 import type { ViewerLocaleRouteMap } from "./runtime-state";
 import {
   buildHelpDocsById,
-  loadHelpCatalogFallback,
+  loadHelpCatalog,
   parseHelpDocIdFromUrl,
   parsePreloadedHelpCatalog,
   resolveInitialActiveHelpDocId,
@@ -58,7 +58,7 @@ export async function resolveBootstrapRouting(root: HTMLElement): Promise<Bootst
   const deepLink = parseDeepLinkStateFromUrl();
   const deepLinkHelpDocId = parseHelpDocIdFromUrl();
   const helpCatalog =
-    parsePreloadedHelpCatalog(root, locale) || (await loadHelpCatalogFallback(locale));
+    parsePreloadedHelpCatalog(root, locale) || (await loadHelpCatalog(root.dataset.helpCatalogUrl || "", locale));
   const helpDocsById = buildHelpDocsById(helpCatalog);
   return {
     locale,

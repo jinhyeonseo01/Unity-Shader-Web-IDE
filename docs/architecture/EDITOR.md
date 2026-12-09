@@ -22,7 +22,7 @@ IDE 화면은 `src/scripts/shader-ide/`에 있다. `entry-mount.ts` → `bootstr
 | 좁은 화면 | `ui/narrow-layout.ts` | 사이드 칸이 편집기 위 서랍이 되고, 막대 버튼은 편집기 도구 막대 왼쪽 끝으로 간다 |
 | 도움말 | `docs/help-docs.ts`, `docs/content/<언어>/*.md`, `ui/docs-sitemap.ts`, `docs/toc.ts` | `content/en`이 원본 목록이고, 번역이 없는 문서는 영어로 보이며 표시가 붙는다. Documents 페이지는 전체를, 다른 페이지는 목차만 싣고 본문은 `/ide-help-docs/<언어>.json`에서 받는다. 스크린샷은 `pnpm shots:help` |
 
-**주소**: 코드 화면에서 패키지 파일은 그 파일의 진입 페이지 경로(`/urp/ShaderLibrary/Lighting.hlsl/`)로 보인다. 진입 페이지는 기본 언어에만 있어서, 다른 언어와 워크스페이스 파일은 `?file=<id>`를 쓴다. `line`/`col`은 처음 연 파일에만 붙는다(`bootstrap/workbench-pages-session.ts`).
+**주소**: 코드 화면에서 패키지 파일은 그 파일의 진입 페이지 경로(`/urp/ShaderLibrary/Lighting.hlsl/`)로 보인다. 진입 페이지는 모든 언어가 함께 쓰므로(방문자의 IDE 언어로 보인다) 모든 언어가 이 경로를 쓰고, 페이지가 없는 워크스페이스 파일만 `?file=<id>`를 쓴다. `line`/`col`은 처음 연 파일에만 붙는다(`bootstrap/workbench-pages-session.ts`).
 
 ## 3. 문서와 모델
 
@@ -47,6 +47,7 @@ provider는 `bootstrap/monaco-provider-registry.ts`에 모여 있고, 모든 질
 | 시맨틱 토큰·흐림 | [HIGHLIGHTING.md](HIGHLIGHTING.md) | 같음 |
 
 - Monaco 기본 "정의로 이동" 명령은 IDE 이동으로 돌려 보낸다(`monaco-editor-actions.ts`). 다른 파일이면 탭을 연다. Monaco 빌드에는 참조 검색 액션이 없다.
+- 좁은 화면의 터치(`bootstrap/editor-touch-gestures.ts`): 코드 위 터치는 IDE가 직접 처리하고 Monaco에는 보내지 않는다. Monaco는 user agent로 터치 처리 방식을 고르는데, 어떤 폰에서는 터치가 마우스 누름이 되어 스크롤하려고 끄는 순간 편집기에 포커스가 가고 키보드가 열렸다. 한 손가락으로 끌면(10px 넘게 움직이면) 스크롤만 하고 튕기면 조금 더 미끄러진다. 움직이지 않고 0.5초 안에 떼면 그 자리에 커서를 놓고 포커스(입력 모드). 두 손가락은 확대·축소 버튼과 같은 배율을 벌린 비율만큼 바꾼다. hover·찾기 위젯·peek·스크롤 막대 위 터치, 마우스·펜, 넓은 화면은 Monaco 그대로다.
 - 워커(`worker/analysis-v5-worker.ts`) 메서드: `fileView`, `keywordContext`, `outline`, `definition`, `references`, `hover`, `signature`, `completion`, 그리고 패키지용 `packageOutline`·`packageDefinition`·`packageReferences`. 요청에 문서 버전이 붙고 낡은 응답은 버린다.
 
 ## 5. 분석기 패널과 표시 설정
@@ -67,7 +68,7 @@ provider는 `bootstrap/monaco-provider-registry.ts`에 모여 있고, 모든 질
 
 - 세션(`state/workbench-session.ts`, 저장은 `state/session-storage.ts` `shader-ide.workbench-session.v1`): 열린 탭, 활성 탭, 커서, 페이지.
 - 최근 기록(`state/recent-history-storage.ts`, `shader-ide.workbench-recent-history.v1`): 최근 파일과 Graph 설정(`data-rg-settings`). 형식이 맞지 않는 기록은 버린다(옮기는 코드 없음).
-- 편집기 확대: 넓은 화면과 좁은 화면이 따로 저장된다(기본 100% / 65%).
+- 편집기 확대(`bootstrap/settings-editor.ts`, 단계는 `constants.ts` `EDITOR_ZOOM_PRESETS`): 넓은 화면과 좁은 화면이 따로 저장된다(기본 100% / 50%, 최소 50% / 25%, 최대 200%). 기준 글꼴은 13px이고 넓은 화면은 8px 아래로 내려가지 않는다. Monaco는 `fontSize`를 6px 아래로 받지 않으므로, 좁은 화면에서 그보다 작은 글꼴(약 46% 미만)은 Monaco의 전역 `EditorZoom` 배율로 줄인다. 저장된 배율은 그대로 쓰므로 예전에 좁은 화면 배율을 바꿔 저장한 사람은 새 기본값 대신 그 값으로 시작한다(옮기는 코드 없음).
 
 ## 7. 번역
 

@@ -3,7 +3,7 @@ title: 파일 찾기
 summary: 파일 패널 검색과 필터, Files 탭, 파일마다 있는 주소
 section: reading
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## 파일 패널
@@ -36,4 +36,4 @@ updated: 2026-12-09
 
 ## 파일마다 있는 주소
 
-패키지 파일은 각각 자기 주소가 있습니다. 예를 들어 `Lighting.hlsl`은 `/urp/ShaderLibrary/Lighting.hlsl/`입니다. 이 주소를 열면 IDE가 그 파일을 연 채로 시작하고, 아래 **Full source** 띠를 펼치면 전체 소스를 일반 텍스트로 읽을 수 있습니다. 검색 엔진도 이 주소로 소스를 찾습니다.
+패키지 파일은 각각 자기 주소가 있습니다. 예를 들어 `Lighting.hlsl`은 `/urp/ShaderLibrary/Lighting.hlsl/`입니다. 이 주소를 열면 IDE가 그 파일을 연 채로 시작하고, 아래 **Full source** 띠를 펼치면 전체 소스를 일반 텍스트로 읽을 수 있습니다. 검색 엔진도 이 주소로 소스를 찾습니다. 이 주소는 모든 언어에서 같습니다. 처음에는 IDE가 영어로 보이고, 그 뒤로는 마지막으로 IDE를 쓴 언어로 보입니다.

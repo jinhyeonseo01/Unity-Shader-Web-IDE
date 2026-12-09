@@ -46,7 +46,6 @@ export const SITE_TEXT: SiteTextTable = {
     heading: "IntelliSense para shaders de Unity URP/Core",
     description:
       "Este IDE permite explorar el código de los shaders de Unity 6 URP/Core, moverse entre definiciones y referencias, editar espacios de trabajo y recorrer el índice de símbolos y el grafo.",
-    note: "Este resumen es para rastreadores sin JavaScript y navegadores sencillos.",
     filesHeading: "Archivos de shaders representativos",
     routesHeading: "Páginas del IDE",
     routeLabels: {
@@ -57,23 +56,14 @@ export const SITE_TEXT: SiteTextTable = {
       docs: "Documentos",
     },
   },
-  scaffold: {
-    internalLinksLabel: "Enlaces relacionados del IDE",
+  introPanel: {
+    showLabel: "Mostrar introducción",
+    hideLabel: "Ocultar introducción",
     homeLabel: "Inicio",
     browserRequirements: "Requiere JavaScript y un navegador moderno.",
-    summaryLead:
-      "Este IDE web sirve para leer en el navegador el código fuente de los shaders que incluye Unity 6 URP/Core, con definiciones, referencias, IntelliSense y edición de espacios de trabajo.",
-    featuresHeading: "Funciones principales",
-    supportLinksHeading: "Guías relacionadas",
     sourceIndexHeading: "Índice completo del código fuente de shaders",
     sourceIndexLabel: "Índice del código fuente de shaders",
     symbolIndexLabel: "Índice de símbolos HLSL",
-    sourceIndexDescription:
-      "Estos enlaces llevan a páginas de código fuente renderizadas en el servidor que los rastreadores pueden seguir.",
-    representativeFilesDescription:
-      "Estos identificadores de archivo son puntos de entrada representativos de los shaders de URP/Core que el IDE usa como referencia.",
-    workbenchLinksDescription:
-      "Estas páginas del IDE cubren la lectura de código, la edición de espacios de trabajo, la búsqueda de símbolos, la exploración del grafo y la documentación integrada.",
     featureList: [
       "Navegación por el código fuente de los shaders de Unity 6 URP/Core",
       "Ir a la definición, referencias y completación",

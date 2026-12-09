@@ -1,0 +1,55 @@
+---
+// Visible strip under the IDE on workbench pages: the page's h1, and when
+// opened its intro and links to the other IDE pages and the source pages.
+// Search engines read the same text people see here. Shares the strip look of
+// the file source panel (`shader-file-source-panel__*`).
+interface Link {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  heading: string;
+  body: string;
+  points: string[];
+  showLabel: string;
+  hideLabel: string;
+  routesHeading: string;
+  routes: Link[];
+  sourcesHeading: string;
+  sources: Link[];
+}
+
+const { heading, body, points, showLabel, hideLabel, routesHeading, routes, sourcesHeading, sources } =
+  Astro.props as Props;
+---
+
+<details class="shader-file-source-panel shader-page-intro-panel" data-ide-page-intro>
+  <summary class="shader-file-source-panel__summary">
+    <h1 class="shader-file-source-panel__summary-main shader-page-intro-panel__title">{heading}</h1>
+    <span class="shader-file-source-panel__toggle">
+      <span class="shader-file-source-panel__toggle-open">{hideLabel}</span>
+      <span class="shader-file-source-panel__toggle-closed">{showLabel}</span>
+    </span>
+  </summary>
+  <div class="shader-file-source-panel__body">
+    <p class="shader-page-intro-panel__text">{body}</p>
+    {points.length > 0 && (
+      <ul class="shader-page-intro-panel__points">
+        {points.map((point) => <li>{point}</li>)}
+      </ul>
+    )}
+    <nav class="shader-entry-links" aria-label={routesHeading}>
+      <h2 class="shader-entry-links__heading">{routesHeading}</h2>
+      <ul>
+        {routes.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </nav>
+    <nav class="shader-entry-links" aria-label={sourcesHeading}>
+      <h2 class="shader-entry-links__heading">{sourcesHeading}</h2>
+      <ul>
+        {sources.map((link) => <li><a href={link.href} data-ide-page-intro-source-link>{link.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</details>

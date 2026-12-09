@@ -70,11 +70,22 @@ export function parsePreloadedHelpCatalog(
   }
 }
 
-export async function loadHelpCatalogFallback(locale: ViewerHelpLocale): Promise<ViewerHelpCatalog> {
-  return {
-    locale,
-    sections: [],
-  };
+/**
+ * Catalog when the page embeds none for this locale: a source or symbol page
+ * shown in the visitor's language (it embeds the English one) loads that
+ * language's catalog JSON. An empty catalog when that fails.
+ */
+export async function loadHelpCatalog(catalogUrl: string, locale: ViewerHelpLocale): Promise<ViewerHelpCatalog> {
+  const empty: ViewerHelpCatalog = { locale, sections: [] };
+  if (!catalogUrl) return empty;
+  try {
+    const response = await fetch(catalogUrl, { credentials: "same-origin" });
+    const catalog = response.ok ? parseHelpCatalogPayload(await response.json(), locale) : null;
+    return catalog ?? empty;
+  } catch (error) {
+    console.warn("[shader-ide] failed to load help catalog", error);
+    return empty;
+  }
 }
 
 /**

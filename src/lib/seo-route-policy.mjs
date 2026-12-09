@@ -139,7 +139,7 @@ export function getSeoRoutePolicy(pathname) {
     return {
       pathname: exactPath,
       locale: ideRoute.locale,
-      baseRoutePath: IDE_PAGE_ROUTES.ko[ideRoute.workbenchPage],
+      baseRoutePath: IDE_PAGE_ROUTES[DEFAULT_SEO_LOCALE][ideRoute.workbenchPage],
       kind: "ide",
       workbenchPage: ideRoute.workbenchPage,
       localizedContentAvailable: true,

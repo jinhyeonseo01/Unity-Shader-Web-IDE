@@ -26,17 +26,16 @@ import {
   type IdeLocale,
   type IdeWorkbenchPage,
 } from "../lib/ide-page-config";
-import {
-  getViewerHelpCatalog,
-  getViewerHelpCatalogUrl,
-} from "../scripts/shader-ide/docs/help-docs";
+import { getViewerHelpCatalog } from "../scripts/shader-ide/docs/help-docs";
+import { getViewerHelpCatalogUrl } from "../scripts/shader-ide/docs/help-catalog-url";
 import type { ViewerHelpLocale } from "../scripts/shader-ide/docs/help-doc-types";
 import { SOURCE_CONTENT_LOCALE } from "../lib/seo-route-policy.mjs";
-import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf, toIdeFileRoutePath } from "../lib/ide-file-routes.mjs";
+import { IDE_FILE_INDEX_ROUTE_PATH, IDE_SYMBOL_INDEX_ROUTE_PATH, folderTrailOf } from "../lib/ide-file-routes.mjs";
 import { symbolPagesByFile } from "../lib/symbol-pages.mjs";
 import { getRepresentativeShaderSourceLinks } from "../lib/ide-source-index.mjs";
 import IdeFileSourcePanel from "../components/IdeFileSourcePanel.astro";
 import IdeSymbolPanel from "../components/IdeSymbolPanel.astro";
+import IdePageIntroPanel from "../components/IdePageIntroPanel.astro";
 import type { IdeSymbolSeo } from "../lib/ide-symbol-seo";
 
 interface Props {
@@ -113,8 +112,9 @@ const xDefaultUrl = toAbsoluteSeoUrl(
 );
 const seoImageUrl = toAbsoluteSeoUrl(SITE_OG_IMAGE, Astro.site, Astro.url, "asset");
 const seoLogoUrl = toAbsoluteSeoUrl(SITE_PUBLISHER_LOGO, Astro.site, Astro.url, "asset");
-// Entry pages show English source facts under the default-locale IDE: their
-// content language is English, the IDE around them keeps its locale.
+// Entry pages are built in English, the language of the source facts they
+// show; a returning visitor's IDE language is applied in the browser
+// (state/locale-preference.ts).
 const contentLocale: IdeLocale = isSingleLocaleEntryRoute ? SOURCE_CONTENT_LOCALE : locale;
 const htmlLang = getIdeHtmlLang(contentLocale);
 const ogLocale = getIdeOgLocale(contentLocale);
@@ -133,39 +133,90 @@ const noscriptRoutes: Array<{ href: string; label: string }> = [
     label: noscriptText.routeLabels[page],
   })),
 ];
-const seoScaffoldText = siteText.scaffold;
-// Workbench pages describe themselves (Documents lists its guides); entry pages keep the shared feature list.
+const introText = siteText.introPanel;
+// Workbench pages describe themselves in the intro strip (Documents lists its
+// guides); entry pages have their own file or symbol strip instead.
 const pageIntro = isSingleLocaleEntryRoute ? null : siteText.pageIntros[workbenchPage];
 const pageIntroPoints = !pageIntro
-  ? seoScaffoldText.featureList
+  ? []
   : workbenchPage === "docs"
   ? helpCatalog.sections.flatMap((section) => section.docs.map((doc) => `${doc.title}: ${doc.summary}`))
   : pageIntro.points ?? [];
 const localizedHomePath = withLocalePrefixByCode("/", locale);
 const sourceIndexRoutePath = IDE_FILE_INDEX_ROUTE_PATH;
-// Entry pages: package → folders → file (→ symbol) after home and IDE.
-const entryFileId = symbolSeo?.definitions[0]?.fileId ?? shaderFileSeo?.fileId ?? null;
-const entryBreadcrumb: Array<{ name: string; routePath: string }> = entryFileId
+// Breadcrumb after the site: entry pages follow the source lists (Files →
+// package → folders → file, or Symbols → symbol), as the folder and index pages
+// do; other workbench pages name themselves. The IDE home is the site itself.
+const entryCrumbs: Array<{ name: string; routePath: string }> = shaderFileSeo
   ? [
-      ...folderTrailOf(entryFileId),
-      { name: entryFileId.slice(entryFileId.lastIndexOf("/") + 1), routePath: toIdeFileRoutePath(entryFileId) },
-      ...(symbolSeo ? [{ name: symbolSeo.name, routePath: canonicalPath }] : []),
+      { name: "Files", routePath: IDE_FILE_INDEX_ROUTE_PATH },
+      ...folderTrailOf(shaderFileSeo.fileId),
+      { name: shaderFileSeo.fileId.slice(shaderFileSeo.fileId.lastIndexOf("/") + 1), routePath: canonicalPath },
+    ]
+  : symbolSeo
+  ? [
+      { name: "Symbols", routePath: IDE_SYMBOL_INDEX_ROUTE_PATH },
+      { name: symbolSeo.name, routePath: canonicalPath },
     ]
   : [];
 const representativeSourceLinks = getRepresentativeShaderSourceLinks(10);
-const seoSupportLinks: Array<{ href: string; label: string }> = [
-  { href: localizedHomePath, label: seoScaffoldText.homeLabel },
-  { href: sourceIndexRoutePath, label: seoScaffoldText.sourceIndexLabel },
-  { href: IDE_SYMBOL_INDEX_ROUTE_PATH, label: seoScaffoldText.symbolIndexLabel },
+const introSourceLinks: Array<{ href: string; label: string }> = [
+  { href: sourceIndexRoutePath, label: introText.sourceIndexLabel },
+  { href: IDE_SYMBOL_INDEX_ROUTE_PATH, label: introText.symbolIndexLabel },
+  ...representativeSourceLinks.map((file) => ({ href: file.routePath, label: file.displayPath })),
 ];
 const noscriptRoutesAbsolute = noscriptRoutes.map((route) => ({
   ...route,
   absoluteHref: toAbsoluteSeoUrl(route.href, Astro.site, Astro.url, "route"),
 }));
 const ideCodeUrl = toAbsoluteSeoUrl(getIdePageRoute(locale, "code"), Astro.site, Astro.url, "route");
+const siteRootUrl = toAbsoluteSeoUrl("/", Astro.site, Astro.url, "route");
+// One WebApplication per locale, declared on that locale's IDE home; every
+// other page is a WebPage that is part of it. Entry pages belong to the site
+// root's app (the source lists do too) and carry the source as mainEntity.
+const appUrl = isSingleLocaleEntryRoute ? siteRootUrl : ideCodeUrl;
+const appRef = { "@type": "WebApplication", "@id": `${appUrl}#webapp`, name: SITE_NAME, url: appUrl };
+const isAppHome = workbenchPage === "code" && !isSingleLocaleEntryRoute;
+const breadcrumbCrumbs = isSingleLocaleEntryRoute
+  ? [{ name: SITE_NAME, routePath: "/" }, ...entryCrumbs]
+  : isAppHome
+  ? []
+  : [{ name: SITE_NAME, routePath: localizedHomePath }, { name: noscriptText.routeLabels[workbenchPage], routePath: canonicalPath }];
+const breadcrumbData = breadcrumbCrumbs.length > 0
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "@id": `${canonicalUrl}#breadcrumb`,
+      itemListElement: breadcrumbCrumbs.map((crumb, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: crumb.name,
+        item: toAbsoluteSeoUrl(crumb.routePath, Astro.site, Astro.url, "route"),
+      })),
+    }
+  : null;
+const entryMainEntity = symbolSeo
+  ? {
+      "@type": "SoftwareSourceCode",
+      "@id": `${canonicalUrl}#symbol`,
+      name: `${symbolSeo.name} (HLSL ${symbolSeo.kinds.join("/")})`,
+      description: seoDescription,
+      codeSampleType: "code snippet",
+      programmingLanguage: "HLSL",
+      runtimePlatform: "Unity 6000.6",
+    }
+  : shaderFileSeo
+  ? {
+      "@type": "SoftwareSourceCode",
+      "@id": `${canonicalUrl}#source`,
+      name: `${shaderFileSeo.displayPath} source`,
+      codeSampleType: "full source",
+      programmingLanguage: shaderFileSeo.language,
+    }
+  : null;
 const ideStructuredData = indexable
   ? [
-      workbenchPage === "code"
+      isAppHome
         ? {
             "@context": "https://schema.org",
             "@type": "WebApplication",
@@ -176,7 +227,7 @@ const ideStructuredData = indexable
             description: seoDescription,
             applicationCategory: "DeveloperApplication",
             operatingSystem: "Any",
-            browserRequirements: seoScaffoldText.browserRequirements,
+            browserRequirements: introText.browserRequirements,
             inLanguage: htmlLang,
             isAccessibleForFree: true,
             image: seoImageUrl,
@@ -188,13 +239,13 @@ const ideStructuredData = indexable
             publisher: {
               "@type": "Organization",
               name: SITE_NAME,
-              url: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
+              url: siteRootUrl,
               logo: {
                 "@type": "ImageObject",
                 url: seoLogoUrl,
               },
             },
-            featureList: seoScaffoldText.featureList,
+            featureList: introText.featureList,
             hasPart: noscriptRoutesAbsolute.map((route) => ({
               "@type": "WebPage",
               name: route.label,
@@ -202,7 +253,7 @@ const ideStructuredData = indexable
             })).concat([
               {
                 "@type": "CollectionPage",
-                name: seoScaffoldText.sourceIndexLabel,
+                name: introText.sourceIndexLabel,
                 url: toAbsoluteSeoUrl(sourceIndexRoutePath, Astro.site, Astro.url, "route"),
               },
             ]),
@@ -215,91 +266,23 @@ const ideStructuredData = indexable
             url: canonicalUrl,
             description: seoDescription,
             inLanguage: htmlLang,
-            isPartOf: {
-              "@type": "WebApplication",
-              "@id": `${ideCodeUrl}#webapp`,
+            isPartOf: appRef,
+            ...(breadcrumbData ? { breadcrumb: { "@id": breadcrumbData["@id"] } } : {}),
+            ...(entryMainEntity ? { mainEntity: entryMainEntity } : {}),
+          },
+      // The site name Google shows comes from WebSite on the site's home page.
+      ...(isAppHome && canonicalUrl === siteRootUrl
+        ? [
+            {
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              "@id": `${siteRootUrl}#website`,
               name: SITE_NAME,
-              url: ideCodeUrl,
-            },
-          },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "@id": `${canonicalUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: seoScaffoldText.homeLabel,
-            item: toAbsoluteSeoUrl(localizedHomePath, Astro.site, Astro.url, "route"),
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: SITE_NAME,
-            item: ideCodeUrl,
-          },
-          ...(entryBreadcrumb.length > 0
-            ? entryBreadcrumb.map((crumb, index) => ({
-                "@type": "ListItem",
-                position: 3 + index,
-                name: crumb.name,
-                item: toAbsoluteSeoUrl(crumb.routePath, Astro.site, Astro.url, "route"),
-              }))
-            : workbenchPage === "code"
-            ? []
-            : [
-                {
-                  "@type": "ListItem",
-                  position: 3,
-                  name: noscriptText.routeLabels[workbenchPage],
-                  item: canonicalUrl,
-                },
-              ]),
-        ],
-      },
-      ...(symbolSeo
-        ? [
-            {
-              "@context": "https://schema.org",
-              "@type": "SoftwareSourceCode",
-              "@id": `${canonicalUrl}#symbol`,
-              name: `${symbolSeo.name} (HLSL ${symbolSeo.kinds.join("/")})`,
-              description: seoDescription,
-              url: canonicalUrl,
-              codeSampleType: "code snippet",
-              programmingLanguage: "HLSL",
-              runtimePlatform: "Unity 6000.6",
-              isAccessibleForFree: true,
-              isPartOf: {
-                "@type": "WebApplication",
-                "@id": `${ideCodeUrl}#webapp`,
-                name: SITE_NAME,
-                url: ideCodeUrl,
-              },
+              url: siteRootUrl,
             },
           ]
         : []),
-      ...(shaderFileSeo
-        ? [
-            {
-              "@context": "https://schema.org",
-              "@type": "SoftwareSourceCode",
-              "@id": `${canonicalUrl}#source`,
-              name: `${shaderFileSeo.displayPath} source`,
-              url: canonicalUrl,
-              codeSampleType: "full source",
-              programmingLanguage: shaderFileSeo.language,
-              isAccessibleForFree: true,
-              isPartOf: {
-                "@type": "WebApplication",
-                "@id": `${ideCodeUrl}#webapp`,
-                name: SITE_NAME,
-                url: ideCodeUrl,
-              },
-            },
-          ]
-        : []),
+      ...(breadcrumbData ? [breadcrumbData] : []),
     ]
   : [];
 const ideStructuredDataJson = serializeJsonForScript(ideStructuredData);
@@ -398,12 +381,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       )
     }
   </head>
-  <body
-    class:list={[
-      "shader-viewer-ide-page",
-      isSingleLocaleEntryRoute && "shader-viewer-ide-page--source-route",
-    ]}
-  >
+  <body class="shader-viewer-ide-page">
     <a
       href="#ide-app-root"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg"
@@ -411,86 +389,10 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       {SITE_NAME}
     </a>
 
-    {/* Keep a crawlable summary scaffold outside the fullscreen JS app shell without duplicating AT reading order. */}
-    <section class="sr-only" data-ide-seo-shell data-ide-seo-scaffold aria-hidden="true">
-      {symbolSeo ? <p>{seoTitle}</p> : <h1>{seoTitle}</h1>}
-      <p data-ide-seo-summary>{seoDescription}</p>
-      <p>{seoScaffoldText.summaryLead}</p>
-      <p>{seoScaffoldText.browserRequirements}</p>
-
-      <section data-ide-seo-features>
-        <h2>{pageIntro ? pageIntro.heading : seoScaffoldText.featuresHeading}</h2>
-        {pageIntro && <p>{pageIntro.body}</p>}
-        <ul>
-          {pageIntroPoints.map((point) => (
-            <li>
-              {point}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section data-ide-seo-representative-files>
-        <h2>{noscriptText.filesHeading}</h2>
-        <p>{seoScaffoldText.representativeFilesDescription}</p>
-        <ul>
-          {IDE_NOSCRIPT_REPRESENTATIVE_FILE_IDS.map((fileId) => (
-            <li>
-              <code>{fileId}</code>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section data-ide-seo-support-links>
-        <h2>{seoScaffoldText.supportLinksHeading}</h2>
-        <nav aria-label={seoScaffoldText.internalLinksLabel}>
-          <ul>
-            {seoSupportLinks.map((link) => (
-              <li>
-                <a href={link.href} tabindex="-1">{link.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </section>
-
-      <section data-ide-seo-route-links>
-        <h2>{noscriptText.routesHeading}</h2>
-        <p>{seoScaffoldText.workbenchLinksDescription}</p>
-        <nav aria-label={noscriptText.routesHeading}>
-          <ul>
-            {noscriptRoutes.map((route) => (
-              <li>
-                <a href={route.href} tabindex="-1">{route.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </section>
-
-      <section data-ide-seo-source-links>
-        <h2>{seoScaffoldText.sourceIndexHeading}</h2>
-        <p>{seoScaffoldText.sourceIndexDescription}</p>
-        <nav aria-label={seoScaffoldText.sourceIndexHeading}>
-          <ul>
-            <li>
-              <a href={sourceIndexRoutePath} tabindex="-1">{seoScaffoldText.sourceIndexLabel}</a>
-            </li>
-            {representativeSourceLinks.map((file) => (
-              <li>
-                <a href={file.routePath} tabindex="-1">{file.displayPath}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </section>
-    </section>
     <noscript>
       <main class="shader-viewer-ide-noscript">
         <h2>{noscriptText.heading}</h2>
         <p>{noscriptText.description}</p>
-        <p>{noscriptText.note}</p>
 
         <h2>{noscriptText.filesHeading}</h2>
         <ul>
@@ -510,11 +412,10 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
           ))}
         </ul>
 
-        <h2>{seoScaffoldText.sourceIndexHeading}</h2>
-        <p>{seoScaffoldText.sourceIndexDescription}</p>
+        <h2>{introText.sourceIndexHeading}</h2>
         <ul>
           <li>
-            <a href={sourceIndexRoutePath}>{seoScaffoldText.sourceIndexLabel}</a>
+            <a href={sourceIndexRoutePath}>{introText.sourceIndexLabel}</a>
           </li>
           {representativeSourceLinks.map((file) => (
             <li>
@@ -557,6 +458,22 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       )
     }
 
+    {
+      pageIntro && (
+        <IdePageIntroPanel
+          heading={pageIntro.heading}
+          body={pageIntro.body}
+          points={pageIntroPoints}
+          showLabel={introText.showLabel}
+          hideLabel={introText.hideLabel}
+          routesHeading={noscriptText.routesHeading}
+          routes={noscriptRoutes}
+          sourcesHeading={introText.sourceIndexHeading}
+          sources={introSourceLinks}
+        />
+      )
+    }
+
     {symbolSeo && <IdeSymbolPanel symbol={symbolSeo} />}
 
     {
@@ -573,6 +490,7 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
       viewerVersion && (
         <script>
           import { loadMonaco } from "../scripts/shared/monaco/monaco-loader";
+          import { applyLocalePreference } from "../scripts/shader-ide/state/locale-preference";
 
           // Monaco is the largest chunk and the bootstrap waits for it: start
           // it now, beside the entry module, rather than once that module has
@@ -582,6 +500,8 @@ function encodeFileIdForAttribute(fileId: string | null | undefined): string | u
 
           const resolvedEmbedSurface = document.documentElement.dataset.ideResolvedEmbedSurface;
           const resolvedEmbedMode = document.documentElement.dataset.ideResolvedEmbedMode;
+          const ideRoot = document.getElementById("ide-app-root");
+          if (ideRoot instanceof HTMLElement) applyLocalePreference(ideRoot, resolvedEmbedSurface === "code");
           if (resolvedEmbedSurface === "code") {
             const root = document.getElementById("ide-app-root");
             if (root instanceof HTMLElement) {

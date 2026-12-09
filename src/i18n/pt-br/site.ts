@@ -46,7 +46,6 @@ export const SITE_TEXT: SiteTextTable = {
     heading: "IntelliSense para shaders URP/Core da Unity",
     description:
       "Este IDE permite explorar o código dos shaders URP/Core da Unity 6, navegar entre definições e referências, editar espaços de trabalho e percorrer o índice de símbolos e o grafo.",
-    note: "Este resumo é para rastreadores sem JavaScript e navegadores simples.",
     filesHeading: "Arquivos de shader representativos",
     routesHeading: "Páginas do IDE",
     routeLabels: {
@@ -57,23 +56,14 @@ export const SITE_TEXT: SiteTextTable = {
       docs: "Documentos",
     },
   },
-  scaffold: {
-    internalLinksLabel: "Links relacionados do IDE",
+  introPanel: {
+    showLabel: "Mostrar introdução",
+    hideLabel: "Ocultar introdução",
     homeLabel: "Início",
     browserRequirements: "Requer JavaScript e um navegador moderno.",
-    summaryLead:
-      "Este IDE web serve para ler no navegador o código-fonte dos shaders incluídos na URP/Core da Unity 6, com definições, referências, IntelliSense e edição de espaços de trabalho.",
-    featuresHeading: "Principais recursos",
-    supportLinksHeading: "Guias relacionados",
     sourceIndexHeading: "Índice completo do código-fonte de shaders",
     sourceIndexLabel: "Índice do código-fonte de shaders",
     symbolIndexLabel: "Índice de símbolos HLSL",
-    sourceIndexDescription:
-      "Estes links levam a páginas de código-fonte renderizadas no servidor que os rastreadores podem seguir.",
-    representativeFilesDescription:
-      "Estes identificadores de arquivo são pontos de entrada representativos dos shaders URP/Core que o IDE usa como referência.",
-    workbenchLinksDescription:
-      "Estas páginas do IDE cobrem a leitura de código, a edição de espaços de trabalho, a pesquisa de símbolos, a exploração do grafo e a documentação integrada.",
     featureList: [
       "Navegação pelo código-fonte dos shaders URP/Core da Unity 6",
       "Ir para definição, referências e autocompletar",

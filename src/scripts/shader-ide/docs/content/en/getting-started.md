@@ -3,7 +3,7 @@ title: Getting started
 summary: What this IDE does and how the screen is laid out
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ This IDE reads the shader sources of the Unity 6 URP and Core packages in the br
 7. **Zoom**: at the right of the status bar under the editor. `−` and `+` step the zoom; click the number to go back to the default.
 
 Drag the right edge of the side panel to resize it (double-click for the default width).
+
+A strip under the IDE names the current page. Click **Show intro** on it for a short introduction and links to the other pages and the source pages.
 
 ## Your first five minutes
 
@@ -46,4 +48,5 @@ At 980px wide or less, the code area gets as much room as possible.
 - The minimap is hidden.
 - With many tabs open, swipe the tab strip sideways. The count button at its right end opens a list of the open tabs, where you can switch to or close one.
 - At phone width (640px or less) the top menu shrinks to one button with the current page's name. Tap it for the other pages.
-- The zoom buttons float at the bottom right of the editor. Narrow screens start at 65%, and keep their zoom apart from wide screens.
+- The zoom buttons float at the bottom right of the editor. Narrow screens start at 50%, go down to 25%, and keep their zoom apart from wide screens.
+- On the code, drag a finger to scroll; the keyboard stays closed. Tap without moving to place the cursor and type. Pinch with two fingers to zoom.

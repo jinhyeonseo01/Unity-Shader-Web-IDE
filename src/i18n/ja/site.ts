@@ -46,7 +46,6 @@ export const SITE_TEXT: SiteTextTable = {
     heading: "Unity URP/Core Shader IntelliSense",
     description:
       "この IDE は Unity 6 URP/Core シェーダーのコード探索、定義/参照ジャンプ、ワークスペース編集、シンボル index/graph 閲覧を提供します。",
-    note: "JavaScript を使えないクローラーや簡易ブラウザ向けの概要です。",
     filesHeading: "代表的なシェーダーファイル",
     routesHeading: "IDE ページ",
     routeLabels: {
@@ -57,23 +56,14 @@ export const SITE_TEXT: SiteTextTable = {
       docs: "ドキュメント",
     },
   },
-  scaffold: {
-    internalLinksLabel: "IDE 関連リンク",
+  introPanel: {
+    showLabel: "紹介を表示",
+    hideLabel: "紹介を隠す",
     homeLabel: "ホーム",
     browserRequirements: "JavaScript と最新ブラウザが必要です。",
-    summaryLead:
-      "この Web IDE は Unity 6 URP/Core の同梱シェーダーソースをブラウザで読み進めながら、定義/参照ジャンプ、補完、ワークスペース編集まで一緒に辿れるように作られています。",
-    featuresHeading: "主要機能",
-    supportLinksHeading: "関連ガイド",
     sourceIndexHeading: "完全なシェーダーソース索引",
     sourceIndexLabel: "シェーダーソース索引",
     symbolIndexLabel: "HLSL シンボル索引",
-    sourceIndexDescription:
-      "これらのリンクは検索クローラーが辿れるサーバーレンダリング済みソースページです。",
-    representativeFilesDescription:
-      "以下のファイル ID は、この IDE が代表的な URP/Core シェーダー参照点として扱う基準ファイルです。",
-    workbenchLinksDescription:
-      "以下の IDE ページから、コード閲覧、ワークスペース編集、シンボル検索、グラフ探索、ドキュメント確認に進めます。",
     featureList: [
       "Unity 6 URP/Core シェーダーソース閲覧",
       "定義/参照ジャンプと補完",

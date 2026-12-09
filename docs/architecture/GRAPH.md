@@ -21,6 +21,7 @@
 - 열 = 초점에서의 단계. 오른쪽이 include, 왼쪽이 include하는 곳. 화살표 방향은 "include한다".
 - 열 +1은 초점의 소스 줄 순서(오른쪽 숫자가 include 줄), 열 −1은 패키지·폴더 순서. 더 바깥 열은 안쪽 열 이웃 위치의 무게중심으로 정렬해 교차를 줄인다.
 - 파일 옆 `+N` 배지는 아직 안 보이는 다음 열. 누르거나 `Space`로 그 파일의 다음 열만 연다(기존 열은 움직이지 않는다).
+- 폴더로 묶기(`groupFolders`)는 처음에 꺼져 있다. 켜면 20개를 넘는 열이 폴더 묶음이 된다.
 - 메인 스레드에서 1ms 안쪽.
 
 **전체 구조**(`structure-layout.ts`, `@dagrejs/dagre`)
@@ -43,10 +44,10 @@
 ## 4. 설정과 주소
 
 - `graph-settings.ts` `ReferenceGraphSettings`: `view`, `down`, `up`, `showImplied`, `groupFolders`(이웃 보기), `structureSide`, `direction`, `structureImplied`, `structureGroupFolders`(전체 구조). 보기마다 따로 저장된다.
-- 설정은 루트의 `data-rg-settings`로 IDE와 오가고 최근 기록에 저장된다. 필드가 하나라도 빠진 저장값은 버리고 기본값을 쓴다(옮기는 코드 없음).
+- 설정은 루트의 `data-rg-settings`로 IDE와 오가고 최근 기록에 저장된다. 필드가 하나라도 빠진 저장값은 버리고 기본값을 쓴다(옮기는 코드 없음). 저장된 값은 그대로 쓰므로 기본값이 바뀌어도 예전 기록의 설정(예: 폴더로 묶기 켬)으로 열린다.
 - 주소: `?file=`, `view`, `down`, `up`, `side`, `dir`, `pass`. 주소 값이 세션 설정보다 우선하고, 기본값과 같은 값은 주소에 쓰지 않는다. 첫 파일은 `?file=` → 세션 → `<URP>/Shaders/Lit.shader`.
 - IDE와 그래프 사이의 이벤트는 `shader-ide/graph/events.ts`(초점 바꾸기 `SHADER_REFGRAPH_SET_ROOT_EVENT`, 상태 바뀜 알림). Files 패널에서 파일을 누르면 초점이 된다.
 
 ## 5. 검사
 
-`check:runtime`의 `check-include-graph-model.mjs`: 그래프 만들기 시간, 열 수와 파일 수(고정 깊이 2/2), 이행 축약, 겹치지 않는 배치, 기본 깊이의 첫 화면 칸 수 70개 이하(Lit, Lighting, URP Core.hlsl), 전체 구조 배치 시간.
+`check:runtime`의 `check-include-graph-model.mjs`: 그래프 만들기 시간, 열 수와 파일 수(고정 깊이 2/2), 이행 축약, 겹치지 않는 배치, 기본 깊이에서 폴더로 묶었을 때 첫 화면 칸 수 70개 이하(Lit, Lighting, URP Core.hlsl), 전체 구조 배치 시간.
