@@ -1,0 +1,81 @@
+# Contributing to Unity Shader Web IDE
+
+Thanks for helping. Bug reports, ideas, translations and code are all welcome. This page explains how to get a change in; the technical rules for the code itself are in [AGENTS.md](AGENTS.md).
+
+Issues and pull requests can be written in English or Korean (한국어도 괜찮습니다).
+
+## 1. Start with an issue
+
+| You want to… | Do this |
+|---|---|
+| Report a bug | Open a [bug report](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=bug_report.yml). Include the file, line and keywords: *Copy link* in the editor toolbar gives an address with all of them. You may send a fix right after. |
+| Suggest a feature or a bigger change | Open a [feature request](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/issues/new?template=feature_request.yml) and **wait until it gets the `accepted` label** before writing code. A pull request for a change nobody agreed on may be closed. |
+| Fix a typo, a translation or a few lines of docs | Send a pull request directly; no issue needed. |
+| Ask a question or share an idea | Use [Discussions](https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE/discussions). |
+| Report a security problem | **Do not open a public issue.** See [SECURITY.md](SECURITY.md). |
+
+## 2. Branches
+
+| Branch | What it is |
+|---|---|
+| `main` | The published site. A push to `main` deploys https://uslearn.clerindev.com. Only the maintainer updates it. |
+| `preview` | The integration branch. It always builds. **Branch from `preview` and open your pull request against `preview`.** |
+| `dev` | The maintainer's work in progress. It may hold unfinished work: do not branch from it. |
+
+If you opened a pull request against `main` by mistake, change its base to `preview` (Edit, next to the title).
+
+## 3. Set up
+
+Requirements: Node.js 22.18+ (or 24.12+) and pnpm 11.
+
+```bash
+git clone https://github.com/<you>/Unity-Shader-Web-IDE.git
+cd Unity-Shader-Web-IDE
+git checkout preview
+pnpm install
+pnpm dev        # http://localhost:4321/
+```
+
+The first `pnpm dev` builds the shader index from `Packages/`. It takes a few minutes and several GB of memory; later runs reuse it until its inputs change. On Windows, run `git config core.longpaths true` before cloning into a deep folder.
+
+## 4. Make the change small
+
+- One pull request fixes one issue.
+- Change only what the issue needs: no unrelated refactoring, formatting, renaming or reordering.
+- No new dependencies unless they were agreed on in the issue.
+- Do not edit `Packages/` (Unity's sources), `public/generated/`, `release/` or `dist/` (generated).
+- Follow the conventions in [AGENTS.md](AGENTS.md): naming and layout of the code around you, no compatibility layers, English comments that explain *why*, UI text in all 10 locales.
+
+A large pull request may be closed with a request to split it.
+
+## 5. Check before you push
+
+```bash
+npx tsc --noEmit -p .       # always
+pnpm test:core              # analyzer or index generator changed
+pnpm check:i18n             # UI text changed
+pnpm build                  # pages, styles or the site changed
+```
+
+`pnpm verify` runs everything (about 3 minutes).
+
+## 6. Using AI
+
+AI tools are welcome, under the same rules as everyone else:
+
+- **Say so.** The pull request template asks whether AI helped and which tool. This does not count against you; it tells the reviewer where to look.
+- **You are the author.** Read and understand every line you submit, run the checks yourself, and be ready to answer questions about it. Unreviewed AI output may be closed without a detailed review.
+- **Keep it local.** AI makes large rewrites easy; this project only takes the smallest change that solves the issue, in the style of the surrounding code. [AGENTS.md](AGENTS.md) is written for your assistant: most tools read it on their own.
+- **Issues too.** Only report a bug an AI found after you reproduced it yourself on the site.
+
+## 7. Translations
+
+The site has 10 languages. English is the source; the other locales are in `src/i18n/<locale>/` (`ui.ts` for the IDE, `site.ts` for build-time text) and the help pages in `src/scripts/shader-ide/docs/content/<locale>/`. Keep the terms used in the rest of that locale. `pnpm check:i18n` lists missing keys.
+
+## 8. Review and merge
+
+The maintainer reviews pull requests against `preview` and squash-merges them. Your change reaches the site with the next deploy of `main`. The maintainer refreshes the released shader index (`release/index-v5/`) at deploy time, so you never need to commit it.
+
+## License
+
+By contributing, you agree that your contribution is licensed under the [Apache License 2.0](LICENSE), like the rest of the project's own code (Section 5 of the license). Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).

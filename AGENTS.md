@@ -1,0 +1,61 @@
+# AGENTS.md
+
+Instructions for AI coding assistants (and the people using them) working on this repository. Human contributors: read [CONTRIBUTING.md](CONTRIBUTING.md) first; this file holds the technical rules both of you follow.
+
+## What this project is
+
+Unity Shader Web IDE (https://uslearn.clerindev.com) shows Unity's URP, Core and Built-in shader sources in a browser IDE: go to definition, hover, keyword-dependent dimming of `#if` blocks, an include graph, a symbol index and editable in-browser workspaces. It is a static Astro site with a Monaco editor; the analysis runs in a Web Worker and, ahead of time, in a Node index generator. Both use the same analyzer.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `src/analysis-core/` | The analyzer, plain TypeScript with no DOM: lexer → preprocessor (macro expansion, Unity pass rules, injected defines) → parser → binder and types → services (definition, hover, semantic tokens, file view) |
+| `src/scripts/shader-ide/` | The IDE: `bootstrap/` controllers, `ui/` DOM, `state/` state and storage, `worker/` analysis worker, `language/` Monarch grammar, `docs/` in-app help (`content/<locale>/*.md`) |
+| `src/scripts/reference-graph/` | The include graph page |
+| `src/i18n/<locale>/` | UI text (`ui.ts`) and build-time text (`site.ts`) for 10 locales; English (`en`) is the source |
+| `src/pages/`, `src/components/`, `src/layouts/` | Astro pages: the IDE pages and the static entry pages per shader file and symbol |
+| `tools/` | Index generator (`build-index.mjs`), checks (`tools/checks/`), Unity oracle tools |
+| `tests/analysis-core/` | Analyzer tests (`node --test`) |
+| `docs/architecture/` | How the code works now (Korean). Start at `OVERVIEW.md` |
+| `Packages/` | Unity's shader sources, **third-party, never edit** |
+| `public/generated/`, `release/index-v5/`, `dist/` | **Generated, never edit by hand** |
+
+## Commands
+
+```bash
+pnpm install
+pnpm dev                    # http://localhost:4321/
+npx tsc --noEmit -p .       # type check
+pnpm test:core              # analyzer tests
+pnpm check:i18n             # translations complete
+pnpm build                  # static build
+pnpm verify                 # everything, about 3 minutes
+```
+
+Node.js 22.18+ or 24.12+, pnpm 11. The first `pnpm dev` or `pnpm build` generates the shader index from `Packages/`, which takes a few minutes.
+
+## Rules for a change
+
+1. **One issue, one change.** Touch only what the issue needs. No drive-by refactoring, reformatting, renaming or reordering of code the issue does not require.
+2. **Keep the diff small.** If a fix needs a large change, stop and describe the plan in the issue instead of writing it.
+3. **No new dependencies** unless the issue says they were agreed on.
+4. **Do not edit** `Packages/`, `public/generated/`, `release/`, `dist/`, or lockfile entries unrelated to the change.
+5. **Follow the code around you**: its naming, file layout, module boundaries and error handling. Put a rule in the one place that already owns it instead of copying it.
+6. **No compatibility layers.** When something is renamed or replaced, update every user and delete the old name. No aliases, re-exports, redirects, fallbacks for old stored data or migration shims.
+7. **Comments** are in English, in plain sentences, and say *why* the code is the way it is. Do not cite issues, plans or chat; do not leave commented-out code or TODOs without an issue.
+8. **UI text** goes through `src/i18n/`: add the key to `en/ui.ts` (or `site.ts`) and to every other locale. A real translation is preferred; the check fails on missing keys.
+9. **Behavior changes** update the matching page in `docs/architecture/` (Korean) and, if users see it, the help pages in `src/scripts/shader-ide/docs/content/`.
+10. **Analyzer changes** come with a test in `tests/analysis-core/` that fails without the change.
+
+## Before you finish
+
+- `npx tsc --noEmit -p .` passes.
+- `pnpm test:core` passes when `src/analysis-core/` or the index generator changed.
+- `pnpm check:i18n` passes when UI text changed.
+- `pnpm build` passes when pages, styles or the site changed; `pnpm verify` is the full set.
+- The diff contains only the change the issue asked for.
+
+## Branches
+
+`main` is the published site (a push deploys it). `preview` is the integration branch: **branch from `preview` and open pull requests against `preview`**. `dev` is the maintainer's work in progress; do not branch from it.

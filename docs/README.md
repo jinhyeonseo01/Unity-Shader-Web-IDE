@@ -20,6 +20,7 @@
 | [guides/I18N_GLOSSARY.md](guides/I18N_GLOSSARY.md) | 번역 용어집 |
 | [BACKLOG.md](BACKLOG.md) | 남은 일, 사람 작업, 알려진 한계 |
 | [reviews/](reviews/) | 코드가 근거로 가리키는 조사 기록(Unity 주입 define, URP 설정 → 키워드, 오라클, 심볼 설명 검수) |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md), [../AGENTS.md](../AGENTS.md) | 외부 기여 절차(이슈 먼저, PR은 `preview`로, AI 사용 공개)와 코드 규칙(영어). `CLAUDE.md`는 `AGENTS.md`를 불러온다. 컨벤션이 바뀌면 `AGENTS.md`를 고친다 |
 | [readme/](readme/) | 저장소 README의 번역(한국어, 일본어, 중국어 간체). 영어 README를 고치면 같이 고친다 |
 
 `public/generated/**`, `dist/**`는 생성 결과물이라 직접 고치지 않는다.

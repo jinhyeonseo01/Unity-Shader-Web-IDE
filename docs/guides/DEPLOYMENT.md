@@ -5,10 +5,12 @@
 | 브랜치 | 쓰임 |
 |---|---|
 | `dev` | 기능을 만드는 중인 작업. 커밋은 여기에 한다 |
-| `preview` | 빌드가 되는 작업 단위가 끝날 때마다 `dev`를 머지한다 |
+| `preview` | 빌드가 되는 작업 단위가 끝날 때마다 `dev`를 머지한다. **외부 기여 PR도 여기로 받는다**(Squash merge) |
 | `main` | 배포 전용. 배포할 때만 `preview`를 머지하고 push한다. 직접 커밋하지 않는다 |
 
 `main`에 push하면 실제로 배포된다.
+
+외부 기여는 `preview`에서 갈라져 `preview`로 PR을 보낸다(`CONTRIBUTING.md`). `dev`에는 아직 머지할 수 없는 작업이 있을 수 있어서 외부에 열지 않는다. 외부 PR을 머지한 뒤에는 `git checkout dev && git merge preview`로 `dev`에 되돌려 둔다. 미루면 다음 `dev` → `preview` 머지에서 충돌이 커진다. 외부 PR이 색인 입력(분석 코어, 생성기)을 바꿨다면 배포 순서의 `pnpm release:index`가 지문을 갱신한다.
 
 ## 2. 방식
 
