@@ -24,6 +24,8 @@
 
 `public/generated/**`, `dist/**`는 생성 결과물이라 직접 고치지 않는다.
 
+라이선스: 이 프로젝트의 코드와 문서는 Apache-2.0(`LICENSE`, © 2026 Clerin)이다. `Packages/`의 Unity 소스와 그것으로 만든 색인(`release/index-v5/`, `public/generated/`)은 Unity의 조건(Unity Companion License)을 따르며 Apache 범위에서 빠진다. 범위와 저작권 표시는 `NOTICE`에 있다. 새 서드파티 자료를 넣으면 `NOTICE`에 적는다.
+
 ## 로컬 실행
 
 ```bash

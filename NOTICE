@@ -1,0 +1,25 @@
+Unity Shader Web IDE
+Copyright (c) 2026 Clerin
+https://github.com/jinhyeonseo01/Unity-Shader-Web-IDE
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE),
+except for the third-party material listed below.
+
+Third-party material (not covered by the Apache License):
+
+Packages/com.unity.render-pipelines.core
+Packages/com.unity.render-pipelines.universal
+Packages/com.unity.render-pipelines.universal-config
+  Copyright (c) 2020 Unity Technologies ApS
+  Licensed under the Unity Companion License; see LICENSE.md and
+  THIRD PARTY NOTICES.md in each package.
+  https://unity.com/legal/licenses/unity-companion-license
+
+Packages/unity-builtin-cgincludes
+  Copyright (c) Unity Technologies
+
+release/index-v5/, public/generated/
+  Generated from the Unity sources above; they keep those sources' terms.
+
+Unity and Universal Render Pipeline are trademarks of Unity Technologies.
+This project is not affiliated with or endorsed by Unity Technologies.

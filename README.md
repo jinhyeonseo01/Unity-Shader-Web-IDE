@@ -22,6 +22,7 @@ Go to definition across packages, see which <code>#if</code> blocks your keyword
   <img alt="Unity 6000.6" src="https://img.shields.io/badge/Unity-6000.6.11f1-000000?logo=unity&logoColor=white" />
   <img alt="URP and Core 17.6.0" src="https://img.shields.io/badge/URP%20%C2%B7%20Core-17.6.0-2f6fb0" />
   <img alt="10 languages" src="https://img.shields.io/badge/UI-10%20languages-6f42c1" />
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue" /></a>
 </p>
 
 <p>
@@ -139,8 +140,9 @@ The developer documentation is written in Korean: start at [docs/README.md](docs
 
 ## Credits and license
 
-- Shader sources in [`Packages/`](Packages/) are © Unity Technologies, under the licenses in each package ([Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) for URP and Core). They are included so the site can show and analyze them.
+- The code and documentation of this project are © 2026 Clerin, licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for what is not covered.
+- Shader sources in [`Packages/`](Packages/) are © Unity Technologies, under the licenses in each package ([Unity Companion License](https://unity.com/legal/licenses/unity-companion-license) for URP and Core). They are included so the site can show and analyze them, and are not covered by the Apache License. The generated index (`release/index-v5/`, `public/generated/`) is built from them and keeps their terms.
 - Built with [Astro](https://astro.build/), [Monaco Editor](https://microsoft.github.io/monaco-editor/) and [dagre](https://github.com/dagrejs/dagre). Hosted on Cloudflare Pages.
 - Unity and Universal Render Pipeline are trademarks of Unity Technologies. This project is not affiliated with or endorsed by Unity Technologies.
 
-Made by [jinhyeonseo01](https://github.com/jinhyeonseo01).
+Made by Clerin ([jinhyeonseo01](https://github.com/jinhyeonseo01)).
