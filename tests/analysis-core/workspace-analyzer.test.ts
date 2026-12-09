@@ -216,7 +216,7 @@ test("macros that are off: keyword symbols, unit definitions, package declaratio
   assert.deepEqual(on.definition("virtual:Assets/T.shader", offset(5, "_FOO")).map((l) => l.start), [offset(3, "_FOO") - 1]);
 });
 
-test("names of an #elif after the taken branch get tokens and hover (plan §3.12.6 G2)", async () => {
+test("names of an #elif after the taken branch get tokens and hover", async () => {
   const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
   const shader = [
     'Shader "T" { SubShader { Pass {',
@@ -240,7 +240,7 @@ test("names of an #elif after the taken branch get tokens and hover (plan §3.12
   assert.deepEqual([s.hover("virtual:Assets/E.shader", offset)?.title, s.hover("virtual:Assets/E.shader", offset)?.off], ["#pragma shader_feature_local _FOO", true]);
 });
 
-test("dropped macro arguments: the file view's inactive spans follow the profile (plan §3.12.3 N1)", async () => {
+test("dropped macro arguments: the file view's inactive spans follow the profile", async () => {
   const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
   const shader = [
     'Shader "T" { SubShader { Pass {',

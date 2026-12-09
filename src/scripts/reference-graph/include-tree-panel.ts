@@ -1,4 +1,4 @@
-// Include hierarchy of the graph's file in the IDE side panel (plan §4.2 C, decision 3).
+// Include hierarchy of the graph's file in the IDE side panel.
 // "Includes": the files in the order the preprocessor reads them, include guards assumed; a
 // `.shader` with several Passes gets one branch per Pass (each Pass is preprocessed on its
 // own). A file met again is greyed, its tooltip says where it came in first.

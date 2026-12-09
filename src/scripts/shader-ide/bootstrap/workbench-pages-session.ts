@@ -209,7 +209,7 @@ export function createWorkbenchPagesSessionController(
     window.history.replaceState(window.history.state, "", next);
   }
 
-  // URL of the active file (plan §3.10 S4): on the code page a package file is
+  // URL of the active file: on the code page a package file is
   // shown at its own entry page path (`/urp/ShaderLibrary/Lighting.hlsl/`), the
   // URL search engines index and people share. Entry pages exist only in the
   // default locale, so other locales (and workspace files, which have no page)

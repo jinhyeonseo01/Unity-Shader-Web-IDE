@@ -1,4 +1,4 @@
-// R10 (2026-12-02): guards the Monaco entry the viewer loads.
+// Guards the Monaco entry the viewer loads.
 //
 // verify never opens the editor in a browser, so a Monaco entry that quietly
 // leaves out an editor feature passes every other check. That is how the first

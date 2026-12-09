@@ -1,4 +1,4 @@
-// R11 step 6 follow-up: what shader target does DOTS_INSTANCING_ON give?
+// What shader target does DOTS_INSTANCING_ON give?
 // URP's DOTS.hlsl asks for `#pragma target 3.5 DOTS_INSTANCING_ON` on
 // Android / WebGL / UWP and 4.5 elsewhere; the environment oracle showed the
 // 4.5 branch on Android. Each pass below isolates one part of that pattern.

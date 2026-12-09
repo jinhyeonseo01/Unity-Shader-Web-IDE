@@ -1,4 +1,4 @@
-// Viewer side of the new analysis core (plan §3.11).
+// Viewer side of the new analysis core.
 // - One profile per file: the selected keywords and, for a header analyzed in
 //   a host pass, the host chosen in the settings (`resolveProfile`).
 // - One source choice (`resolveProfile().source`, D16): the Index v5 files
@@ -37,7 +37,7 @@ export function retryIndexLoad(): Promise<boolean> {
 
 let indexBase: string | null = null;
 
-// Index problems the viewer shows (plan §9 R1, R2):
+// Index problems the viewer shows:
 // - "unavailable": current.json or the manifest could not be loaded (retry clears it)
 // - "outdated": files under an index folder never change (the folder is named
 //   by a digest of its contents, tools/build-index.mjs), so a 404 there means a
@@ -152,7 +152,7 @@ function toViewerLocation(location: IndexLocation): ViewerLocation {
   } as ViewerLocation;
 }
 
-// ---- profile and source (plan §3.11.3, D16, D18) ----
+// ---- profile and source ----
 
 /** What the viewer selected for a file: keywords, and the host `.shader` (and its pass program line) from the settings. */
 export type ProfileInput = { keywords: string[]; hostShader: string | null; hostLine: number | null };
@@ -183,7 +183,7 @@ export function profileKey(fileId: string): string {
 const ANALYZED_CONTEXTS = new Set(["host", "own-passes", "standalone"]);
 
 /**
- * The file's profile and its one source (D16). The index answers a package
+ * The file's profile and its one source. The index answers a package
  * file under the default profile (no keywords, the index's own host); the
  * worker answers every other profile and every workspace file. A package
  * file the index analyzed in no context (a .shader without program passes)
@@ -203,7 +203,7 @@ export async function resolveProfile(fileId: string): Promise<ResolvedProfile> {
   return { key, keywords: input.keywords, host, source: input.keywords.length === 0 && !host ? "index" : "analysis" };
 }
 
-// ---- position queries: one route for every file (plan §3.11.4) ----
+// ---- position queries: one route for every file ----
 // `text` is the editor text of a workspace file (package files are read from
 // the index sources).
 
@@ -227,14 +227,14 @@ export async function definitionAt(fileId: string, text: string, line: number, c
 }
 
 // Code inactive under the file's profile: the index rows of the profiles where
-// it is active answer (plan §3.11.5, same source order as its tokens).
+// it is active answer.
 async function inactiveCodeAnswer<T>(fileId: string, ask: (client: IndexClient) => Promise<T>): Promise<T | null> {
   const client = isPackageFileId(fileId) ? await getClient() : null;
   return client ? ask(client).catch(() => null) : null;
 }
 
 // `off`: a macro or keyword use with no definition in the current profile,
-// shown at its declaration site (plan §3.12.3).
+// shown at its declaration site.
 /** `doc`: the comment above the declaration; `overloads`/`overloadIndex`: a function's overloads in the unit (worker only). */
 export type CoreHover = { title: string; kind: string; location: IndexLocation | null; off?: boolean; doc?: string; overloads?: string[]; overloadIndex?: number };
 
@@ -261,8 +261,8 @@ const locationKey = (l: ViewerLocation) => `${l.fileId}:${l.range.start.line}:${
  * References. Index route: the cross-file index. Workspace files: the
  * worker's unit. Package files under another profile: the worker's units for
  * every file they contain (exact), and the index rows of the selected
- * keywords' profiles for files outside them (several keywords approximate,
- * plan §3.11.9).
+ * keywords' profiles for files outside them (several keywords
+ * approximate).
  */
 export async function referencesAt(fileId: string, text: string, line: number, col: number): Promise<ViewerLocation[]> {
   if (!answers(fileId)) return [];
@@ -286,7 +286,7 @@ export async function referencesAt(fileId: string, text: string, line: number, c
 }
 
 // File view of a package file from its Index v5 unit: exact for the default
-// profile only (no keywords), the one the index holds (plan §3.11, D16).
+// profile only (no keywords), the one the index holds.
 export async function indexFileView(fileId: string): Promise<FileView | null> {
   if (!isPackageFileId(fileId)) return null;
   const client = await getClient();
@@ -301,7 +301,7 @@ export async function indexFileView(fileId: string): Promise<FileView | null> {
   }
 }
 
-/** A package file's Index v5 rows of every profile (inactive-region tokens, plan §3.11.5). */
+/** A package file's Index v5 rows of every profile (inactive-region tokens). */
 export async function indexRowsOfAllProfiles(fileId: string): Promise<IndexUnitRows | null> {
   if (!isPackageFileId(fileId)) return null;
   const client = await getClient();
@@ -407,7 +407,7 @@ export async function indexFileEntries(): Promise<Array<{ fileId: string; key: s
   if (!client) return null;
   try {
     const manifest = await client.manifest();
-    // Display order (plan §9 R3): package scope first, then the index's name order.
+    // Display order: package scope first, then the index's name order.
     return manifest.files.map((f) => ({
       fileId: f.fileId,
       key: f.key,
@@ -512,7 +512,7 @@ export async function indexSearchEntries(): Promise<ViewerIndexSymbolEntry[] | n
         symbolPagePath: pagePaths.get(name.toLowerCase()) ?? "",
       });
     }
-    // Equal search scores keep this order: package scope first (plan §9 R3).
+    // Equal search scores keep this order: package scope first.
     return entries.sort((a, b) => comparePackageOrder(a.fileId, b.fileId));
   } catch {
     return null;
@@ -524,7 +524,7 @@ const WORKSPACE_FILE_RE = /^virtual:.*\.(hlsl|hlsli|cginc|shader|compute)$/i;
 let worker: Worker | null = null;
 let nextRequestId = 1;
 const pending = new Map<number, (value: unknown) => void>();
-// Source loading progress of requests in flight (plan §9 7k).
+// Source loading progress of requests in flight.
 const progressListeners = new Map<number, (done: number, total: number | null) => void>();
 type WorkerReply =
   | { id: number; ok: boolean; result?: unknown }
@@ -619,9 +619,9 @@ function requestWorker<T>(method: string, fileId: string, text: string, line: nu
   }));
 }
 
-// File view of a profile from the worker (plan §3.11): package files in their
+// File view of a profile from the worker: package files in their
 // index context (or the chosen host), workspace files from the editor text
-// with their diagnostics (plan §3.11.6).
+// with their diagnostics.
 export function workerFileView(fileId: string, text: string, profile: ResolvedProfile): Promise<(FileView & { diagnostics?: CoreDiagnostic[] }) | null> {
   return requestWorker<FileView & { diagnostics?: CoreDiagnostic[] }>("fileView", fileId, text, 1, 1, profile);
 }

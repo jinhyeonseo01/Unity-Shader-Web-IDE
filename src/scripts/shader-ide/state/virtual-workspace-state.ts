@@ -72,7 +72,7 @@ export type VirtualWorkspaceState = {
   fileIdByPath: Map<string, string>;
 };
 
-// W3 (2026-12-02): every save reports whether it reached browser storage, so
+// Every save reports whether it reached browser storage, so
 // the UI can tell the user their work is not being kept instead of failing
 // silently. W5·W6: saves are asynchronous (IndexedDB), so this listener is the
 // only place the result arrives.
@@ -577,7 +577,7 @@ function hydrateStateFromStoreContents(state: VirtualWorkspaceState, contents: W
   hydrateStateFromWorkspaceSnapshot(state, active);
 }
 
-// W5·W6·W4 (2026-12-02): the store connected to a loaded workspace state, and
+// The store connected to a loaded workspace state, and
 // what that store holds as far as this tab knows (`saved`). A save sends only
 // what changed since, and names the revision each workspace had (W4): when
 // another tab saved first, the store refuses it, this tab reads the store

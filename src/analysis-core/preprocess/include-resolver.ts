@@ -14,10 +14,10 @@ export const DEFAULT_PACKAGE_ALIASES: PackageAlias[] = [
 // The editor's built-in CGIncludes (UnityCG.cginc, SpeedTreeWind.cginc, ...).
 // Unity searches them for includes not found elsewhere. The preprocessor
 // expands them like package files: units that include them need their macros
-// and types (plan §3.13.4 PA1, PA5). The index analyzes them like package
+// and types. The index analyzes them like package
 // files, mostly inside the analysis hosts of unit/builtin-hosts.ts (a .cginc
 // alone gets the CGPROGRAM prologue), and they have entry pages under
-// /builtin/ (plan Phase 7).
+// /builtin/.
 export const BUILTIN_INCLUDE_ALIAS = "<BUILTIN>";
 
 // Unity resolves `Assets/...` from the project folder, like `Packages/...`. The project's
@@ -62,7 +62,7 @@ export function dirnameOf(fileId: string): string {
 // and the rest are undefined. The analyzer reads Core's D3D11.hlsl in its
 // place: Core's own console header API/Switch.hlsl says it began as "a
 // straight copy from D3D11.hlsl", and GameCore also defines SHADER_API_D3D11
-// (plan §9 R11 step 0, docs/reviews/unity-injected-defines-2026-12-01.md).
+// (docs/reviews/unity-injected-defines-2026-12-01.md).
 export const PLATFORM_API_HEADER_STAND_INS: Readonly<Record<string, string>> = {
   "UnityPlatforms/GameCore/ShaderLibrary/API/GameCore.hlsl": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
   "UnityPlatforms/PS4/ShaderLibrary/API/PSSL.hlsl": "<CORE>/ShaderLibrary/API/D3D11.hlsl",

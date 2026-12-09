@@ -72,7 +72,7 @@ test("namespaces and struct methods (HLSL 2021); recovery keeps going", () => {
   assert.ok(ast.errors.length >= 1);
 });
 
-test("namespace-qualified types in local declarations and casts (plan §3.13.4 PA2)", async () => {
+test("namespace-qualified types in local declarations and casts", async () => {
   const { bindUnit } = await import("../../src/analysis-core/bind/binder");
   const file = new SourceFile("t.hlsl", [
     "namespace SphericalHarmonics { struct ScalarL2 { float l0; }; }",

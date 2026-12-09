@@ -49,7 +49,7 @@ const DEFAULT_THEME_OPTIONS: Required<ShaderThemeOptions> = {
   dimInactiveSemanticTokens: false,
 };
 
-// Inactive preprocessor code (plan §3.11.5): gray, with a hint of the kind's hue.
+// Inactive preprocessor code: gray, with a hint of the kind's hue.
 const INACTIVE_SEMANTIC_COLORS: Record<string, string> = {
   type: "6c8a84",
   struct: "6c8a84",
@@ -61,7 +61,7 @@ const INACTIVE_SEMANTIC_COLORS: Record<string, string> = {
   macro: "737a9e",
 };
 
-// A macro or keyword that is off in the current profile (plan §3.12.3): the
+// A macro or keyword that is off in the current profile: the
 // macro hue, dimmed, so it reads as a known name that is not defined here.
 const DISABLED_MACRO_COLOR = "8a6d88";
 

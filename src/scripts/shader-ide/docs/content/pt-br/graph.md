@@ -19,7 +19,7 @@ updated: 2026-12-09
 ## Vizinhança
 
 - Cada coluna é um passo. A primeira coluna à direita é o que o foco inclui diretamente (na ordem das linhas; o número à direita é a linha do include), a primeira à esquerda é o que o inclui diretamente. No início aparecem três passos do lado dos includes e dois do lado de quem o inclui.
-- `← Incluído por 2` e `Inclui 2 →` na barra de ferramentas mudam o número de passos com `−` `+` (0–6).
+- `← Incluído por 2` e `Inclui 3 →` na barra de ferramentas mudam o número de passos com `−` `+` (0–6).
 - Um selo como `+3` ao lado de um arquivo conta os includes ainda não mostrados. Clique nele (ou pressione `Espaço`) para abrir a próxima coluna desse arquivo; `−` fecha de novo.
 - Uma coluna com mais de 20 arquivos é agrupada por pasta. Clicar em uma pasta mostra 12 arquivos e "mais N". **Pastas** na barra de ferramentas liga e desliga o agrupamento.
 - **Indiretos**: desenha também, tracejados, os includes que outro include já traz (linhas que não são necessárias diretamente). Desligado, ficam só as linhas necessárias.

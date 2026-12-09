@@ -106,10 +106,10 @@ export function createPreprocessAnalysisController(
     }
   }
 
-  // File views of the current profile (plan §3.11): tokens, dimming and markers together.
+  // File views of the current profile: tokens, dimming and markers together.
   const fileViews = createFileViewController(state);
 
-  // Re-analysis card (plan §9 7k): after a keyword change, the current file's
+  // Re-analysis card: after a keyword change, the current file's
   // view of the new profile: "include 16/33 · 48%" while the worker loads its
   // sources, then "analyzing", until the view arrives. A newer change takes
   // over the card; an index view (default profile) is usually too quick to show.
@@ -185,7 +185,7 @@ export function createPreprocessAnalysisController(
   // Keyword selection changed: ask the editor for the
   // current file's semantic tokens (and outline) again. The provider brings
   // the new profile's file view (tokens and dimming together); the old view
-  // stays on screen until then (plan §3.11 P5).
+  // stays on screen until then.
   async function applyAnalysisProfileChange(): Promise<void> {
     deps.refreshSemanticTokensForActiveModel(state);
   }
@@ -318,7 +318,7 @@ export function createPreprocessAnalysisController(
 
   async function invalidateAnalysisBridgeOwnerFile(fileId: string, priority: number): Promise<void> {
     state.fileViewByFileId.delete(fileId);
-    // The host is part of the file's profile (plan §3.11.3): re-present it.
+    // The host is part of the file's profile: re-present it.
     if (state.documentState.currentFileId === fileId) deps.refreshSemanticTokensForActiveModel(state);
   }
 

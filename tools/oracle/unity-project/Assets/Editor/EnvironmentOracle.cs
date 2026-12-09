@@ -1,4 +1,4 @@
-// R11 step 6: Unity's preprocessed Lit passes for rendering environments
+// Unity's preprocessed Lit passes for rendering environments
 // (keyword presets x platforms x engine settings). The cases come from the
 // viewer's own pipeline (tools/oracle/environment-cases.mjs: preset ->
 // environment -> profile tokens -> keywords per pass), so this measures what

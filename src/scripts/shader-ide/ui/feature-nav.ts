@@ -20,8 +20,8 @@ const MENU_OPEN_CLASS = "is-menu-open";
 const dismissBound = new WeakSet<HTMLElement>();
 
 /**
- * Page links of the top bar. Wide screens show them in a row. Phones (plan §9
- * R4, 2026-12-01) show one button with the current page's name instead; it
+ * Page links of the top bar. Wide screens show them in a row. Phones show one
+ * button with the current page's name instead; it
  * opens the same links as a list under the top bar (CSS decides which one
  * shows, so nothing here depends on the width).
  */

@@ -19,7 +19,7 @@ updated: 2026-12-09
 ## Voisinage
 
 - Chaque colonne est une étape. La première colonne à droite contient ce que le focus inclut directement (dans l'ordre des lignes ; le nombre à droite est la ligne de l'include), la première à gauche ce qui l'inclut directement. Au départ, trois étapes du côté des includes et deux du côté de ceux qui l'incluent.
-- `← Inclus par 2` et `Inclut 2 →` dans la barre d'outils changent le nombre d'étapes avec `−` `+` (0–6).
+- `← Inclus par 2` et `Inclut 3 →` dans la barre d'outils changent le nombre d'étapes avec `−` `+` (0–6).
 - Un badge comme `+3` à côté d'un fichier compte les includes pas encore affichés. Cliquez dessus (ou `Espace`) pour ouvrir la colonne suivante de ce fichier ; `−` la referme.
 - Une colonne de plus de 20 fichiers est regroupée par dossier. Cliquez sur un dossier pour afficher 12 fichiers et « N de plus ». **Dossiers** dans la barre d'outils active ou coupe le regroupement.
 - **Indirects** : dessine aussi, en pointillé, les includes qu'un autre include apporte déjà (lignes qui ne sont pas nécessaires directement). Coupé, il ne reste que les lignes nécessaires.

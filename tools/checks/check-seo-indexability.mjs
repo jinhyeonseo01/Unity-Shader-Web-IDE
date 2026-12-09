@@ -122,7 +122,7 @@ function collectExpectedIdeFileRoutePaths() {
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }));
 }
 
-// Folder list pages (plan §3.10 3): every folder holding an entry-page file,
+// Folder list pages: every folder holding an entry-page file,
 // mapped to the route paths of its direct subfolders and files.
 function collectExpectedIdeFolderChildren() {
   const generatedRoot = path.join(repoRoot, "public", "generated");
@@ -862,7 +862,7 @@ function main() {
   const sitemapEntries = collectSitemapEntries();
   const sitemapUrls = sitemapEntries.map((entry) => entry.url);
   const sitemapEntryByUrl = new Map(sitemapEntries.map((entry) => [entry.url, entry]));
-  // Shader source routes sit in their kind's sitemap chunk with a lastmod (plan §3.10 5).
+  // Shader source routes sit in their kind's sitemap chunk with a lastmod.
   for (const entry of sitemapEntries) {
     const kindChunk = SITEMAP_CHUNK_OF_KIND[getSeoRoutePolicy(new URL(entry.url).pathname).kind];
     const expectedChunk = kindChunk ?? SITEMAP_DEFAULT_CHUNK;

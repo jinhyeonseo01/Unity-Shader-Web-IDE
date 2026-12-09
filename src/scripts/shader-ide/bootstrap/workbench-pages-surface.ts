@@ -729,7 +729,7 @@ export function createWorkbenchPagesSurfaceController(
     });
   }
 
-  // Package and file type chips (plan §9 R7). Both are multi-select; an empty
+  // Package and file type chips. Both are multi-select; an empty
   // list means no filter. Chips sit under the search box, always visible.
   const INDEX_PACKAGES = ["URP", "URP_CONFIG", "CORE", "BUILTIN"];
   const INDEX_PACKAGE_LABELS: Record<string, string> = { URP: "URP", URP_CONFIG: "URP Config", CORE: "Core", BUILTIN: "Built-in" };
@@ -790,7 +790,7 @@ export function createWorkbenchPagesSurfaceController(
     }
   }
 
-  // Index search state in the address (plan §9 R7): ?q=&kind=&pkg=&type=.
+  // Index search state in the address: ?q=&kind=&pkg=&type=.
   // Read once on the first Index render (overrides the restored session), then
   // kept in sync with replaceState so a search can be shared as a link.
   let indexUrlStateRead = false;
@@ -993,7 +993,7 @@ export function createWorkbenchPagesSurfaceController(
       activePageId: state.workbenchState.activePageId,
       pageRoutes: state.workbenchPageRoutes,
       containerEl: state.layout.featureNavEl,
-      // Files tab: the static list of every source file (plan §9 R7). It is a
+      // Files tab: the static list of every source file. It is a
       // plain link to another page, so it sits last, after the IDE pages.
       extraLinks: [{
         id: "files",

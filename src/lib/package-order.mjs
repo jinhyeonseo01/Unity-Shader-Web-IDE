@@ -1,4 +1,4 @@
-// Display order of the package scopes (plan §9 R3): URP first, its config
+// Display order of the package scopes: URP first, its config
 // package next, then Core, then the built-in CGIncludes. Below the scope,
 // lists stay in name order. Display only: the index keeps its own file order.
 

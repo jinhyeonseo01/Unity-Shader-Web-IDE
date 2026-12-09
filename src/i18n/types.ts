@@ -1,6 +1,6 @@
 // Shapes of the per-locale translation files (src/i18n/<code>/). English is the
 // complete table and defines the keys; every other locale may leave keys out
-// and falls back to English (plan §9 R9).
+// and falls back to English.
 import type { IdeWorkbenchPage } from "../lib/ide-page-config";
 import type { ViewerHelpSectionId } from "../scripts/shader-ide/docs/help-doc-types";
 import type { GRAPH_TEXT, VIEWER_TEXT } from "./en/ui";

@@ -1,4 +1,4 @@
-// W5·W6 (2026-12-02): where the user's workspaces are kept.
+// Where the user's workspaces are kept.
 //
 // A store holds path → text per workspace plus each workspace's settings
 // (name, folders, selection). The in-memory `VirtualWorkspaceState` stays the

@@ -1,4 +1,4 @@
-// Translation check (plan §9 R9-1). English is the complete source; every
+// Translation check. English is the complete source; every
 // other locale may leave entries out (they fall back to English), so missing
 // entries are counted, not failed. Fails on:
 //   - a locale folder (src/i18n/<code>/, help docs content/<code>/) that the

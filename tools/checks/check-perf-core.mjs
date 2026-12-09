@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Performance sample for the new core (plan §2.3.5), in Node:
+// Performance sample for the new core, in Node:
 //   - workspace .shader first analysis (include closure loaded from disk)
 //   - re-analysis after an edit (includes cached)
 //   - definition / hover lookups on the analyzed unit

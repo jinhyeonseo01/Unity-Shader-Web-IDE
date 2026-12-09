@@ -1,4 +1,4 @@
-// R11 (2026-12-02): the rendering environment's controls (URP Asset inspector
+// The rendering environment's controls (URP Asset inspector
 // order, Unity labels) and which of them an environment keyword comes from.
 // The environment tab draws them (highlight-preprocess-ui-environment.ts); the
 // keyword list shows the sources (highlight-preprocess-ui-macros.ts).

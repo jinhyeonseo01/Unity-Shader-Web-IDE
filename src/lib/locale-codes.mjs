@@ -1,7 +1,7 @@
 // The one table of supported locales. Adding a language is one entry here plus
 // its translation folder (src/i18n/<code>/) and help docs folder; routes,
-// hreflang, the language menu and text fallback all follow this table
-// (plan §9 R9 principle). Plain JS so build tools and the fixture runner can
+// hreflang, the language menu and text fallback all follow this table.
+// Plain JS so build tools and the fixture runner can
 // load it without TypeScript.
 //
 //   code        id used in code, storage and the help docs folder

@@ -30,7 +30,7 @@ const {
 const encodedFileId = encodeURIComponent(file.fileId);
 const pathParts = file.displayPath.split("/");
 const fileName = pathParts[pathParts.length - 1] || file.displayPath;
-// Folder list pages of the package and folders holding this file (plan §3.10 3).
+// Folder list pages of the package and folders holding this file.
 const folderTrail = folderTrailOf(file.fileId);
 const formattedLineCount = file.lineCount.toLocaleString("en-US");
 const formattedSymbolCount = file.symbolCount.toLocaleString("en-US");

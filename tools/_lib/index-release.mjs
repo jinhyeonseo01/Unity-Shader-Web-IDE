@@ -1,5 +1,5 @@
 // The released copy of Index v5, committed to git for the Cloudflare Pages
-// build (plan §9 "배포"). Generating the index takes minutes and several GB, so
+// build. Generating the index takes minutes and several GB, so
 // it happens on a developer machine: `pnpm release:index` copies the current
 // index here, and the Pages build only restores it. A release built from other
 // inputs than the checkout's is refused, never regenerated there.

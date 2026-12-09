@@ -1,4 +1,4 @@
-// Outline panel (plan §9 R4 follow-up): one row per symbol with a kind badge,
+// Outline panel: one row per symbol with a kind badge,
 // the name and its line, on the same row metrics as the file tree. A filter
 // box narrows long outlines; it keeps its text while files change.
 

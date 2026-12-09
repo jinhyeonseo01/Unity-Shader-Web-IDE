@@ -3,7 +3,6 @@
 //   tools/checks/oracle/unity-defines.json          measured facts (fixture for check:unity-defines)
 //   src/analysis-core/unit/unity-defines.generated.ts  the same facts for the analysis core
 // and classifies the scan candidates (scan-injected-defines.mjs) by what the probe saw.
-// Plan §9 R11 step 0.
 //
 //   node tools/oracle/summarize-define-probe.mjs
 //

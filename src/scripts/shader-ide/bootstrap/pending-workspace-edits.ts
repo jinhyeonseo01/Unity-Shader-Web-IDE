@@ -7,7 +7,7 @@ import {
 import { getLiveModelForFile } from "./model-registry";
 import type { RuntimeState } from "./runtime-state";
 
-// W2 (2026-12-02): an edit reaches the workspace 160 ms after the last
+// An edit reaches the workspace 160 ms after the last
 // keystroke (editor-document-controller `debounceUpdateDocument`). Anything
 // that reads, replaces or leaves the workspace first takes the editor text of
 // every open workspace file, synchronously, so no edit is lost to that delay:

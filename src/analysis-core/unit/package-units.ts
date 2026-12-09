@@ -14,7 +14,7 @@ export type PackageContext = { kind: string; shader?: string; subShader?: number
 
 /**
  * Host pass a header is analyzed in instead of its index context (the viewer's
- * host setting, plan §3.11.3): a `.shader` and optionally a line in one of its
+ * host setting): a `.shader` and optionally a line in one of its
  * pass programs (else its first pass that includes the header).
  */
 export type AnalysisHost = { shader: string; line: number | null };

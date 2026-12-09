@@ -123,7 +123,7 @@ export function createHighlightPreprocessController(
     }
   }
 
-  // R11: a new rendering environment re-derives the environment's keywords;
+  // A new rendering environment re-derives the environment's keywords;
   // keyword tab overrides that still differ are kept.
   async function applyRenderingEnvironment(next: RenderingEnvironmentState): Promise<void> {
     try {

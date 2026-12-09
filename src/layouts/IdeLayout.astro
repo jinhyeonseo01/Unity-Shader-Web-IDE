@@ -1,6 +1,6 @@
 ---
 import "../styles/site.css";
-import { withLocalePrefix } from "../lib/i18n";
+import { withLocalePrefixByCode } from "../lib/locale-routing";
 import { resolveViewerPageContext } from "../lib/viewer-page";
 import {
   SITE_NAME,
@@ -141,9 +141,9 @@ const pageIntroPoints = !pageIntro
   : workbenchPage === "docs"
   ? helpCatalog.sections.flatMap((section) => section.docs.map((doc) => `${doc.title}: ${doc.summary}`))
   : pageIntro.points ?? [];
-const localizedHomePath = withLocalePrefix("/", locale);
+const localizedHomePath = withLocalePrefixByCode("/", locale);
 const sourceIndexRoutePath = IDE_FILE_INDEX_ROUTE_PATH;
-// Entry pages: package → folders → file (→ symbol) after home and IDE (plan §3.10 5).
+// Entry pages: package → folders → file (→ symbol) after home and IDE.
 const entryFileId = symbolSeo?.definitions[0]?.fileId ?? shaderFileSeo?.fileId ?? null;
 const entryBreadcrumb: Array<{ name: string; routePath: string }> = entryFileId
   ? [

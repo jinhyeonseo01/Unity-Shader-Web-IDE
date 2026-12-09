@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { buildSymbolPages } from "../lib/symbol-pages.mjs";
 
-// Names that have a symbol page (plan Phase 7, Index result links). Built from
+// Names that have a symbol page. Built from
 // the same `buildSymbolPages` as the pages, so the Index links only to pages
 // that exist. Search ignores case and one page covers every spelling, so the
 // Index matches names case-insensitively.

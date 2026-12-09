@@ -1,10 +1,10 @@
-// Semantic token types of resolved symbols (plan D12): each identifier gets
+// Semantic token types of resolved symbols: each identifier gets
 // the kind of the symbol it resolves to. No weighting or guessing. The
 // projection of occurrences into tokens is in file-view.ts.
 
 export const SEMANTIC_TOKEN_TYPES = ["type", "struct", "parameter", "variable", "property", "function", "method", "macro"] as const;
-// `inactive`: code the current profile does not compile (plan §3.11.5).
-// `disabled`: a macro name that is off in the current profile (§3.12, D20).
+// `inactive`: code the current profile does not compile.
+// `disabled`: a macro name that is off in the current profile.
 export const SEMANTIC_TOKEN_MODIFIERS = ["declaration", "readonly", "static", "defaultLibrary", "inactive", "disabled"] as const;
 
 export type SemanticTokenType = (typeof SEMANTIC_TOKEN_TYPES)[number];

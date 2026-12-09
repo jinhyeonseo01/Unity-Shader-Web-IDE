@@ -1,4 +1,4 @@
-// Analysis hosts of the built-in CGIncludes (plan §9 10-2). The packages ship
+// Analysis hosts of the built-in CGIncludes. The packages ship
 // no Built-in pipeline .shader, so without these a built-in header is analyzed
 // alone or inside an unrelated URP tool shader. Each pass here includes the
 // headers the way Built-in pipeline shaders do and declares their keywords.

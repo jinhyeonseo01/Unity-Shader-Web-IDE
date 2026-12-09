@@ -142,7 +142,7 @@ export function renderAnalysisBridgeControls(
       ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.none") }]
       : [
           { value: "", label: buildProgramSelectLabel(state, text, resolved) },
-          // No "all programs" entry (plan §9 R5, 2026-11-27): the new core
+          // No "all programs" entry: the new core
           // analyzes one profile, so it gave the same result as auto.
           ...resolved.hostProgramOptions.map((option) => ({ value: option.blockId, label: option.label })),
         ];

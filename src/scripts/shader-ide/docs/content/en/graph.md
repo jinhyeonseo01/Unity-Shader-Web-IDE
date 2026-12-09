@@ -19,7 +19,7 @@ updated: 2026-12-09
 ## Neighbors view
 
 - Each column is one step. The first column on the right is what the focus includes directly (in source line order; the number on the right is the include line), the first on the left is what includes it directly. At first three steps show on the includes side and two on the includers side.
-- `← Included by 2` and `Includes 2 →` in the toolbar change the number of steps with `−` `+` (0–6).
+- `← Included by 2` and `Includes 3 →` in the toolbar change the number of steps with `−` `+` (0–6).
 - A badge such as `+3` next to a file counts includes not shown yet. Click it (or press `Space`) to open that file's next column; `−` closes it again.
 - A column with more than 20 files is grouped by folder. Click a folder to list 12 files and "N more". **Folders** in the toolbar turns grouping on and off.
 - **Indirect**: also draws, dashed, the includes another include already brings in (lines that are not needed directly). Turn it off to keep only the needed lines.

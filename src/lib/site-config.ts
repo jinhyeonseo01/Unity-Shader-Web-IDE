@@ -1,4 +1,4 @@
-/** The product name. It is a name, so it is the same in every language (plan §8 6). */
+/** The product name. It is a name, so it is the same in every language. */
 export const SITE_NAME = "Unity Shader Web IDE";
 
 /** Publisher logo in structured data (the author's profile picture). */

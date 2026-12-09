@@ -176,7 +176,7 @@ export class IndexClient {
     }));
   }
 
-  /** `off`: a macro name the profile does not define (role `off`, plan §3.12.3). */
+  /** `off`: a macro name the profile does not define (role `off`). */
   async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; kind: string; location: IndexLocation; off?: boolean } | null> {
     const hit = await this.occurrenceAt(fileId, pos, selection);
     if (!hit) return null;

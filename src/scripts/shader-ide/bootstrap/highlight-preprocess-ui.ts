@@ -68,7 +68,7 @@ export function createHighlightPreprocessUi(
   syncUi: () => void;
   registerUiBindings: () => void;
 } {
-  // Tool views (plan §9 R6; on the left rail since 2026-12-01). Each tool is
+  // Tool views (on the left rail since 2026-12-01). Each tool is
   // one part of the settings dialog and registers as a side view after the
   // panels (ui/side-views.ts). The part moves into the shared tool host while
   // its view shows and back into the dialog while the dialog shows that tab

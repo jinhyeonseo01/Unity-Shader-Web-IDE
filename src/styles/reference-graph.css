@@ -1,4 +1,4 @@
-/* Graph page (plan docs/plans/GRAPH_REDESIGN_PLAN.md §4.4): IDE colors (--ide-*), rows like the
+/* Graph page: IDE colors (--ide-*), rows like the
    file tree's, a toolbar and a status line like the editor's. */
 @layer components {
   .shader-refgraph-root {

@@ -23,7 +23,7 @@ export type MonacoRegistrationControllerDeps = {
     "flushPendingDocumentUpdate" | "navigateHistory" | "navigateToEntry" | "updateNavigationButtons"
   >;
   modelLifecycle: Pick<ModelLifecycleController, "captureLiveModelSnapshot" | "ensureModel">;
-  // File views (plan §3.11): the semantic tokens provider's only source.
+  // File views: the semantic tokens provider's only source.
   fileViews: {
     semanticTokensFor: (fileId: string) => Promise<Uint32Array>;
   };

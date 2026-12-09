@@ -29,7 +29,7 @@ export type RenderSymbolIndexEntriesResult = {
   visible: number;
 };
 
-// One compact row per result (plan §9 R7 step 1): kind badge, name, signature
+// One compact row per result: kind badge, name, signature
 // or value, and file:line on the right. The whole row opens the definition;
 // the symbol page link shows on hover or focus. Rows are drawn in chunks as
 // the list scrolls, so every result is reachable (no fixed cap).

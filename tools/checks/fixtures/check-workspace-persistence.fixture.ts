@@ -110,7 +110,7 @@ async function save(workspace: VirtualWorkspaceState): Promise<void> {
   await flushVirtualWorkspaceSaves(workspace);
 }
 
-// W6: loading restores every workspace before anything else runs; an edit
+// Loading restores every workspace before anything else runs; an edit
 // sends only that file; deleting a workspace deletes its files.
 async function checkSavesSendOnlyChanges(): Promise<void> {
   const spy = createSpyStore(SAVED);
@@ -144,7 +144,7 @@ async function checkSavesSendOnlyChanges(): Promise<void> {
   assert(storedMain?.source.endsWith("float edited;"), "edit stored");
 }
 
-// W3·W6: a refused save is reported, and the next save sends what is still
+// A refused save is reported, and the next save sends what is still
 // unsaved (a failed commit stores nothing, so the store is as it was).
 async function checkSaveFailureIsReported(): Promise<void> {
   const results: boolean[] = [];
@@ -170,7 +170,7 @@ async function checkSaveFailureIsReported(): Promise<void> {
   assert(storedCommon?.source === "float three;", "latest text stored");
 }
 
-// W5: data that cannot be read is never written over.
+// Data that cannot be read is never written over.
 async function checkUnreadableDataIsNeverOverwritten(): Promise<void> {
   assert(parseLegacyWorkspaceCollection("{not json") === null, "broken JSON is unreadable");
   assert(parseLegacyWorkspaceCollection(JSON.stringify({ version: 99, workspaces: [] })) === null, "a newer format is unreadable");
@@ -223,7 +223,7 @@ function sourceIn(contents: WorkspaceStoreContents, workspaceId: string, path: s
   return contents.workspaces.find((entry) => entry.id === workspaceId)?.files.find((file) => file.path === path)?.source;
 }
 
-// W4: a save made from an outdated view never overwrites another tab's work.
+// A save made from an outdated view never overwrites another tab's work.
 async function checkTabsNeverOverwriteEachOther(): Promise<void> {
   // A tab is told when another one saved.
   {
