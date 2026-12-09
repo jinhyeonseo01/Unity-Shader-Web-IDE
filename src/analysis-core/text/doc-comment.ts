@@ -1,5 +1,5 @@
-// The comment written right above a declaration, as its documentation (plan
-// §9 7l ⑦): hover and signature help show the same text.
+// The comment written right above a declaration, as its documentation:
+// hover and signature help show the same text.
 //
 // Only a comment that touches the declaration counts: `//` lines or one
 // `/* ... */` block ending on the line above. A blank line, code or a

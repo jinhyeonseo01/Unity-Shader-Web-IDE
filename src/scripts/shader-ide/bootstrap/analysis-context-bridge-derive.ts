@@ -1,8 +1,11 @@
 import { HIGHLIGHT_INCLUDE_WITH_PRAGMAS_HELPERS } from "../highlight-macro-controls";
 import type { ViewerAnalysisContextOverlay, ViewerBlockMapEntry } from "../types";
-import { normalizeIncludeLiteral } from "../viewer/include-graph-utils";
 import type { AnalysisBridgeIncludeChain } from "../shared/analysis-bridge-host-context";
 import type { BlockBridgeCandidate } from "./analysis-context-bridge-candidates";
+
+function normalizeIncludeLiteral(value: string | undefined): string {
+  return String(value || "").trim().replace(/\\/g, "/");
+}
 
 export function intersectStringArrays(values: readonly string[][]): string[] {
   if (values.length === 0) {

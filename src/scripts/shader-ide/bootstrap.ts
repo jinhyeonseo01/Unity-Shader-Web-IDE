@@ -564,7 +564,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
   setWorkspaceSourceProvider(() =>
     listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => [file.fileId, String(file.source || "")]));
-  // A file's profile (plan §3.11.3): the selected keywords with the rendering
+  // A file's profile: the selected keywords with the rendering
   // environment (R11 profile tokens), and the host chosen in its analysis
   // settings (stored only when the user picked one).
   setProfileProvider((fileId) => {

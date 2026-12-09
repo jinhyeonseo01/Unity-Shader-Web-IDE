@@ -15,7 +15,7 @@ export const WORKSPACE_EDITOR_TAB_SIZE = 4;
 export const EDITOR_ZOOM_STORAGE_KEY = "shader-ide.editor.zoomPercent.v2";
 // Narrow screens keep their own zoom, so a desktop choice does not follow to a phone.
 export const EDITOR_ZOOM_NARROW_STORAGE_KEY = "shader-ide.editor.zoomPercent.narrow.v1";
-// "Dim inactive code" (plan §9 R5, 2026-11-27): one user setting drives both
+// "Dim inactive code": one user setting drives both
 // the symbol colors (semantic `.inactive`) and the line fade (range decoration).
 export const INACTIVE_DIM_STORAGE_KEY = "shader-ide.editor.dimInactive.v1";
 // Keys before the merge; read once to carry the choice over, then removed.

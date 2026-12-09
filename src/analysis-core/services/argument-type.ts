@@ -1,5 +1,5 @@
-// The type of an argument already typed in a call the cursor is in (plan §9
-// 7l ⑤), for picking the overload that fits: `a.xyz * 2`, `float3(0, 1, 0)`,
+// The type of an argument already typed in a call the cursor is in,
+// for picking the overload that fits: `a.xyz * 2`, `float3(0, 1, 0)`,
 // `normalize(n)`, `m[0]`, `(half)x`, `c ? a : b`.
 //
 // The call is still open, so the parser may not have made sense of it; the

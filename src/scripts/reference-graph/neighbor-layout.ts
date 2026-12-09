@@ -1,4 +1,4 @@
-// Layout of the neighbourhood view (plan §4.5): one column per step from the focus file,
+// Layout of the neighbourhood view: one column per step from the focus file,
 // includes to the right and includers to the left, left to right in include order.
 // Column +1 keeps the focus's line order, column −1 package/folder order; columns further out
 // are sorted by the barycenter of their links into the column nearer the focus (fewer

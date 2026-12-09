@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// R11 step 6: the rendering-environment cases Unity measures
+// The rendering-environment cases Unity measures
 // (EnvironmentOracle.cs). Each case goes through the viewer's own pipeline:
 // keyword preset -> rendering environment -> profile tokens
 // (profileKeywordTokens) -> keywords per pass (splitProfileKeywords), so the

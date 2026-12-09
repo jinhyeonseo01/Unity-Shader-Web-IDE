@@ -1,4 +1,4 @@
-// Worker for the whole-structure layout (plan §4.5: a Lit.shader layout takes about 30 ms, over
+// Worker for the whole-structure layout (a Lit.shader layout takes about 30 ms, over
 // the 16 ms the page allows itself on the main thread). It builds its own include graph from
 // the manifest it is given once, then answers layout requests.
 

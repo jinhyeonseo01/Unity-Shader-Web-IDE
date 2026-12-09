@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lists the macro names the shader sources test but never define or declare:
 // the names Unity has to inject (platform, stage, compiler, settings, engine
-// keywords), plus dead or misspelled names. Plan §9 R11 step 0.
+// keywords), plus dead or misspelled names. Results: docs/reviews/unity-injected-defines-2026-12-01.md.
 //
 //   node tools/oracle/scan-injected-defines.mjs [--json <out>] [--names <out>]
 //

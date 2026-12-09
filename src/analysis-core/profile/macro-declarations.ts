@@ -1,4 +1,4 @@
-// Static declaration sites of macro names (plan §3.12.3, D19): the `#define`
+// Static declaration sites of macro names: the `#define`
 // lines and the keywords of `#pragma multi_compile*/shader_feature*/
 // dynamic_branch*` lines of the package sources, whether or not a line is
 // active in any profile. A conditional-directive use of a name the analysis

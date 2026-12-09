@@ -2,7 +2,7 @@
 // analyzed inside a pass unit that includes it. This module indexes which
 // pass units include each file and picks a default host.
 //
-// Default host rule (plan §3.7): an analysis host of the built-in headers
+// Default host rule: an analysis host of the built-in headers
 // (builtin-hosts.ts) first; else prefer the Lit ForwardLit pass, then any
 // other "Forward" pass, then the pass with the smallest unit (fewest files)
 // for a stable, focused context; ties break on shader path and pass index.

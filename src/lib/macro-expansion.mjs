@@ -1,4 +1,4 @@
-// Macro expansion for the symbol pages (plan §3.10 4, "매크로면 전개 결과").
+// Macro expansion for the symbol pages.
 // Each macro is invoked with its own parameter names after its definition
 // file, preprocessed the way the index analyzes the file alone
 // (`standaloneSegments`, d3d fragment, no keywords). The result shows what a

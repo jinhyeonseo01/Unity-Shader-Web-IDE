@@ -255,7 +255,7 @@ export function createWorkspaceRuntimeTransferController(
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    // W7: revoked on the next tick, as triggerFileDownload does; revoking right
+    // Revoked on the next tick, as triggerFileDownload does; revoking right
     // after click() can cancel the download in some browsers.
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
     deps.setStatus(state, deps.text(state, "status.workspace.export.done", { count: files.length }));

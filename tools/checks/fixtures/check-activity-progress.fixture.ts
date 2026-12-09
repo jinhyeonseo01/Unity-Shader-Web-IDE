@@ -1,4 +1,4 @@
-// Toolbar activity with amounts (plan §9 7k): formatting, the 200 ms delay,
+// Toolbar activity with amounts: formatting, the 200 ms delay,
 // amounts that only grow and stay within the total, the bar's value, "+N" for
 // other tasks, and the label (the live region's text) staying put while only
 // the amount changes.

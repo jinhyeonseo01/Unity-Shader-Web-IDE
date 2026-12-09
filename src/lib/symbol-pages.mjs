@@ -1,11 +1,11 @@
-// Build-time data for the symbol entry pages (plan §3.10, `/symbol/<name>`),
+// Build-time data for the symbol entry pages,
 // read from the Index v5 output only:
 //   search.json  rows [name, kind, fileIndex, line, col, detail]
 //   manifest.json files (fileIndex -> fileId)
 //   xref/*.json  symbolId -> occurrences [fileIndex, line, col, role]
 //
 // One page per name, ignoring case (all definitions of the name, every package and file, on
-// one page). Thin pages are skipped (§3.10 6): only functions, structs and
+// one page). Thin pages are skipped: only functions, structs and
 // macros, no include guards, and only names that are used somewhere.
 
 import { comparePackageOrder } from "./package-order.mjs";
@@ -16,7 +16,7 @@ import { DEFAULT_GENERATED_ROOT, readIndexV5 } from "./index-v5.mjs";
 import { rowInProfile } from "../analysis-core/index-client/chunk.ts";
 import { expandMacrosOfFile } from "./macro-expansion.mjs";
 
-// 1-3 sentence descriptions of core symbols (plan §3.10 4), name -> text. Only
+// 1-3 sentence descriptions of core symbols, name -> text. Only
 // text checked against the definition code goes in (docs/reviews/symbol-descriptions-*).
 const DESCRIPTIONS_PATH = path.resolve("src/data/symbol-descriptions.json"); // builds run from the repo root
 const readDescriptions = () => (fs.existsSync(DESCRIPTIONS_PATH) ? JSON.parse(fs.readFileSync(DESCRIPTIONS_PATH, "utf8")) : {});
@@ -26,7 +26,7 @@ const PAGE_KINDS = new Set(["function", "struct", "macro"]);
 const INCLUDE_GUARD_RE = /(_INCLUDED|_HLSL|_H)_*$|^__[A-Z0-9_]+__$/;
 // Built-in headers are the API of CG shaders (UI, TextMesh Pro, Built-in
 // pipeline), whose users are not in the index: their names get a page without
-// any indexed use (plan §9 10), except library internals.
+// any indexed use, except library internals.
 const INTERNAL_NAME_RE = /^_|Private|^DEFAULT_|INTERNAL/i;
 const VENDOR_LIBRARY_RE = /\/GraniteShaderLib\w*\.cginc$/;
 const isBuiltinApi = (definition) => definition.package === "Built-in"
@@ -50,7 +50,7 @@ function readSymbolIndex(generatedRoot) {
 const CODE_LINE_LIMIT = 60;
 
 /**
- * Source text of one definition (plan §3.10 4, shown on the symbol page): a
+ * Source text of one definition: a
  * macro with its `\` continuation lines; a function or struct from its line to
  * the brace closing its body (a prototype: to its `;`). At most
  * CODE_LINE_LIMIT lines; a longer body ends with `// ...`.
@@ -86,7 +86,7 @@ export function definitionCode(lines, line, kind) {
 }
 
 /**
- * Doc comment of a definition (plan §3.10 4): the `//` lines or the `/* *\/`
+ * Doc comment of a definition: the `//` lines or the `/* *\/`
  * block directly above its line, as plain text (markers removed). Separator
  * rules (`////`, `// ----`) and blank comment lines are dropped. "" if none.
  */
@@ -109,7 +109,7 @@ export function definitionDocComment(lines, line) {
 const STRUCT_FIELD_RE = /^\s*(?:(?:linear|nointerpolation|centroid|noperspective|sample|precise)\s+)*([A-Za-z_][\w]*(?:<[^>]*>)?)\s+([A-Za-z_]\w*)\s*(\[[^\]]*\])?\s*(?::\s*([A-Za-z_]\w*))?\s*;/;
 
 /**
- * Field rows of a struct definition (plan §3.10 4): `type name[n] : SEMANTIC;`
+ * Field rows of a struct definition: `type name[n] : SEMANTIC;`
  * lines at the top level of its body. Macro lines (`UNITY_VERTEX_INPUT_INSTANCE_ID`)
  * and `#if` lines are skipped; their fields still show in the definition code.
  */

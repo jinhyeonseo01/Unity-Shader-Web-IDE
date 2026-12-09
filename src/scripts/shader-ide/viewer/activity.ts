@@ -1,4 +1,4 @@
-// Work in progress that the user waits for (plan §9 R2, 7k): index loads,
+// Work in progress that the user waits for: index loads,
 // source fetches, worker analyses. Producers call `trackActivity` (no amount
 // known) or `trackProgress` (they report how much is done). The toolbar shows
 // the newest task's label, its amount ("23/125 · 18%", or "1.2/3.4 MB · 35%"),

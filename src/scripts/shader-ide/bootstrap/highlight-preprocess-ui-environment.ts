@@ -1,4 +1,4 @@
-// R11 step 2 (2026-12-02): the rendering environment tab. Platform and
+// The rendering environment tab. Platform and
 // quality preset on top, then sections in URP Asset inspector order. Setting
 // names are Unity's inspector labels (English in the editor too); the scene
 // assumptions and the frame are this tool's own words, so they are translated.

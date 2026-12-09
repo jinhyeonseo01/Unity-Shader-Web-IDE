@@ -37,7 +37,7 @@ const SYNC_ENTRIES = [
   "Third Party Notices.md",
 ];
 
-// 에디터 내장 CGIncludes: include 대상 연결 전용(plan Phase 3 결정). .glslinc는 HLSL include가 아니라 제외.
+// 에디터 내장 CGIncludes: include 대상 연결 전용. .glslinc는 HLSL include가 아니라 제외.
 const BUILTIN_INCLUDES = {
   source: "Editor/Data/Resources/CGIncludes",
   dest: "unity-builtin-cgincludes",

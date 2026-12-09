@@ -1,4 +1,4 @@
-// Second probe (plan §9 R11 step 0, follow-up): what PreprocessVariant cannot show.
+// Second probe: what PreprocessVariant cannot show.
 //
 // 1. BuiltinShaderDefine sets for build targets whose player module is not
 //    installed (consoles, tvOS, visionOS, UWP, Embedded Linux, QNX ...).

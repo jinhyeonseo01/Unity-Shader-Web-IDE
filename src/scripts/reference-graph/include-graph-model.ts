@@ -1,4 +1,4 @@
-// The include graph as the Graph page reads it (docs/plans/GRAPH_REDESIGN_PLAN.md §4):
+// The include graph as the Graph page reads it:
 // files and `#include` links from the viewer manifest, which links other includes already
 // bring in (transitive reduction), the neighbourhood of a focus file in columns, folder
 // groups, a `.shader`'s passes, the preprocessing-order tree and the paths between two files.

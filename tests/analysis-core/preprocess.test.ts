@@ -26,7 +26,7 @@ test("lexer: numbers, punctuators, comments, splices", () => {
   assert.equal(tokens[7].atLineStart, true);
 });
 
-test("a byte order mark at the start of the file is skipped (plan §3.13.4 PA4)", () => {
+test("a byte order mark at the start of the file is skipped", () => {
   const file = new SourceFile("a", "﻿#define X 1\nint y = X;");
   const tokens = lex(file);
   assert.deepEqual(tokens.slice(0, 2).map((t) => [t.text, t.start, t.atLineStart]), [["#", 1, true], ["define", 2, false]]);
@@ -95,7 +95,7 @@ test("function-like macros: args, stringify, paste, variadic", () => {
   assert.deepEqual(evidence(r, "m.hlsl"), [5, 6, 7, 8]);
 });
 
-test("operands of # and ## are expanded first, as FXC does (plan §3.13.4 PA3)", () => {
+test("operands of # and ## are expanded first, as FXC does", () => {
   // Expected text is FXC's `-P` output for the same source.
   const r = run({
     "m.hlsl": [
@@ -185,7 +185,7 @@ test("macro names in #define bodies are linked, expanded or not", () => {
   ].sort());
 });
 
-test("built-in CGIncludes resolve through <BUILTIN> and are expanded (plan §3.13.4 PA5)", () => {
+test("built-in CGIncludes resolve through <BUILTIN> and are expanded", () => {
   const sources: Record<string, string> = {
     "<URP>/Shaders/Fallback.shader.hlsl": '#include "UnityCG.cginc"\nfloat4 f() { return UnityObjectToClipPos(0); }\n',
     "<BUILTIN>/UnityCG.cginc": "#define UNITY_CG_INCLUDED\nfloat4 UnityObjectToClipPos(float3 p) { return 0; }\n",
@@ -202,7 +202,7 @@ test("built-in CGIncludes resolve through <BUILTIN> and are expanded (plan §3.1
   assert.equal(r.diagnostics.length, 0);
 });
 
-test("a CGPROGRAM pass gets Unity's implicit CGIncludes; an HLSLPROGRAM pass does not (plan §3.13.4 PA5)", async () => {
+test("a CGPROGRAM pass gets Unity's implicit CGIncludes; an HLSLPROGRAM pass does not", async () => {
   const { preprocessUnityPass } = await import("../../src/analysis-core/unit/unity-pass-unit");
   const shader = (block: string) => `Shader "X" { SubShader { Pass {\n${block}PROGRAM\nfixed4 c;\nEND${block}\n} } }\n`;
   const sources: Record<string, string> = {
@@ -225,7 +225,7 @@ test("a CGPROGRAM pass gets Unity's implicit CGIncludes; an HLSLPROGRAM pass doe
   assert.match(outText(hlsl), /fixed4 c ;$/);
 });
 
-test("a .cginc analyzed alone gets the CGPROGRAM prologue; other files do not (plan Phase 7)", async () => {
+test("a .cginc analyzed alone gets the CGPROGRAM prologue; other files do not", async () => {
   const { standaloneSegments } = await import("../../src/analysis-core/unit/unity-pass-unit");
   const sources: Record<string, string> = {
     "<BUILTIN>/UnityCG.cginc": "fixed4 c;\n",
@@ -248,7 +248,7 @@ test("a .cginc analyzed alone gets the CGPROGRAM prologue; other files do not (p
   assert.match(outText(hlsl), /^fixed4 c ;$/);
 });
 
-test("built-in .hlsl headers are expanded: ShaderApiReflectionSupport.hlsl (plan §3.13.4 PA1)", () => {
+test("built-in .hlsl headers are expanded: ShaderApiReflectionSupport.hlsl", () => {
   const sources: Record<string, string> = {
     "<CORE>/ShaderLibrary/ParticlesInstancing.hlsl": '#include "ShaderApiReflectionSupport.hlsl"\nUNITY_EXPORT_REFLECTION\nvoid F() {}\n',
     "<BUILTIN>/ShaderApiReflectionSupport.hlsl": "#ifndef SHADER_API_REFLECTION_SUPPORT_INCLUDED\n#define SHADER_API_REFLECTION_SUPPORT_INCLUDED\n#define UNITY_EXPORT_REFLECTION\n#endif\n",
@@ -263,7 +263,7 @@ test("built-in .hlsl headers are expanded: ShaderApiReflectionSupport.hlsl (plan
   assert.equal(outText(r), "void F ( ) { }");
 });
 
-test("names of conditions that are not evaluated (plan §3.12.6 G2)", () => {
+test("names of conditions that are not evaluated", () => {
   const text = [
     "#define A 1",
     "#define B 1",
@@ -285,7 +285,7 @@ test("names of conditions that are not evaluated (plan §3.12.6 G2)", () => {
   assert.deepEqual(uses, ["A@3:true", "B@4:true", "C@4:false", "A@8:true"]);
 });
 
-test("dropped macro arguments: source arguments the body does not use (plan §3.12.3 N1)", () => {
+test("dropped macro arguments: source arguments the body does not use", () => {
   const text = [
     "#define EMPTY(a)",
     "#define FIRST(a, b) a",
@@ -316,7 +316,7 @@ test("dropped macro arguments: source arguments the body does not use (plan §3.
   assert.equal(outText(r), "kept 1 msg w \"quoted\" k");
 });
 
-test("dropped macro arguments: arguments a macro called by the body drops (plan §3.12.6 G1)", () => {
+test("dropped macro arguments: arguments a macro called by the body drops", () => {
   const text = [
     "#define INNER(y)",
     "#define OUTER(x) INNER(x)", // like UNITY_SETUP_INSTANCE_ID -> DEFAULT_UNITY_SETUP_INSTANCE_ID
@@ -431,7 +431,7 @@ ENDHLSL
   assert.deepEqual(d3d.pragmaDefines, {});
 });
 
-test("a group with no requested keyword gets its first option, as Unity picks a variant (plan §8 5)", async () => {
+test("a group with no requested keyword gets its first option, as Unity picks a variant", async () => {
   const { preprocessUnityPass } = await import("../../src/analysis-core/unit/unity-pass-unit");
   const sources: Record<string, string> = {
     "<URP>/Default.shader": `Shader "X" { SubShader { Pass {

@@ -461,7 +461,7 @@ export function createWorkspaceRuntimeController(
     resolveSelectedTargets: () => selection.resolveWorkspaceSelectionTargets(),
   });
 
-  // W3: a save that does not reach browser storage shows a lasting notice
+  // A save that does not reach browser storage shows a lasting notice
   // with ZIP export; the next save that does clears it.
   const saveFailedNotice: ActivityNotice = {
     key: "activity.workspace.saveFailed",
@@ -480,7 +480,7 @@ export function createWorkspaceRuntimeController(
     }
   });
 
-  // W5: saved data that could not be read was copied to a backup instead of
+  // Saved data that could not be read was copied to a backup instead of
   // being overwritten; say so once, and let the user download that backup.
   if (countVirtualWorkspaceBackupsFromLoad(state.virtualWorkspace) > 0) {
     setActivityNotice({
@@ -491,7 +491,7 @@ export function createWorkspaceRuntimeController(
     });
   }
 
-  // W4: another tab saved, or this tab's save was refused because another tab
+  // Another tab saved, or this tab's save was refused because another tab
   // saved first. Read the store again, merge, refresh what changed, and save
   // the merged result. Runs one at a time; a change during a run runs again.
   let storeSyncRunning = false;

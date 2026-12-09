@@ -1,4 +1,4 @@
-// Package file panel of the code view (plan §9 R4): a package → folder → file
+// Package file panel of the code view: a package → folder → file
 // tree drawn with the shared tree rows, model and keys of `ui/tree` (the
 // workspace explorer uses the same), filter chips (package, file type), a ranked flat result list
 // while a query is typed, the active file revealed, and keyboard navigation.

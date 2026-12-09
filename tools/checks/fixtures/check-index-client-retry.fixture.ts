@@ -1,4 +1,4 @@
-// IndexClient caches (plan §9 7k): a loaded file is fetched once; a failed
+// IndexClient caches: a loaded file is fetched once; a failed
 // load is not kept, so the viewer's retry fetches it again.
 import { IndexClient } from "../../../src/analysis-core/index-client/index-client";
 

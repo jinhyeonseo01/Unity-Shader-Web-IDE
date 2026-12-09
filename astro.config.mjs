@@ -56,7 +56,7 @@ function resolveSitemapAlternateLinks(pageUrl) {
 }
 
 // Shader source pages change only when the Unity packages are synced, so their
-// lastmod is the sync date (plan §3.10 5, docs/guides/UNITY_PACKAGE_UPDATE.md).
+// lastmod is the sync date.
 const PACKAGE_SYNCED_AT = (() => {
   try {
     const source = JSON.parse(fs.readFileSync(new URL("./Packages/UNITY_PACKAGE_SOURCE.json", import.meta.url), "utf8"));

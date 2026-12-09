@@ -99,7 +99,7 @@ export function createMonacoProviderRegistry(
           if (!fileId) return null;
           const indexedHover = await hoverAt(fileId, String(model?.getValue?.() ?? ""), position.lineNumber, position.column);
           // An argument that does not survive the macro's expansion in the current
-          // view's profile, with the definition in effect (plan §3.12.3 N1, §3.12.6 F1).
+          // view's profile, with the definition in effect.
           const applied = state.fileViewByFileId.get(fileId);
           const span = applied && applied.docVersion === getTrackedModelVersion(state, fileId)
             ? inactiveSpanAt(applied.view, position.lineNumber, position.column)
@@ -229,7 +229,7 @@ export function createMonacoProviderRegistry(
           if (!fileId) {
             return { data: new Uint32Array() };
           }
-          // The file's current view (plan §3.11); the controller applies its dimming too.
+          // The file's current view; the controller applies its dimming too.
           return { data: await deps.fileViews.semanticTokensFor(fileId) };
         },
         releaseDocumentSemanticTokens: () => {},

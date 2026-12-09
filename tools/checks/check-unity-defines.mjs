@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Unity injected-define check (plan §9 R11 step 0): the analysis core's
+// Unity injected-define check: the analysis core's
 // predefines against what Unity's own preprocessor produced
 // (tools/oracle DefineProbe.cs -> summarize-define-probe.mjs ->
 // tools/checks/oracle/unity-defines.json).

@@ -1,4 +1,4 @@
-// The Graph page (plan §4): a toolbar, the graph of the focus file, and a status line.
+// The Graph page: a toolbar, the graph of the focus file, and a status line.
 // Two views: the neighbourhood (columns around the focus, `neighbor-layout.ts`) and the whole
 // structure on one side (dagre layers, `structure-layout.ts`, loaded on first use). Rows look
 // like the IDE's file tree, curves are includes.

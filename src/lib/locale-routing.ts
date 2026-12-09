@@ -5,7 +5,10 @@ import {
   normalizeLocaleCode,
   type LocaleCode,
 } from "./locale-core";
-import { trimSlashes } from "./path-utils";
+
+function trimSlashes(input: string): string {
+  return input.replace(/^\/+/, "").replace(/\/+$/, "");
+}
 
 function normalizeRoutePath(routePath: string): string {
   const raw = String(routePath || "").trim();

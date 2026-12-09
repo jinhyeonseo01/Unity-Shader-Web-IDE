@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Index v5 generator (plan §3.4, D11). Reads Packages/ only — never a previous
+// Index v5 generator. Reads Packages/ only — never a previous
 // output — and writes a deterministic index:
 //
 //   <out>/manifest.json        packages, files, include graph, profiles
@@ -18,8 +18,8 @@
 // .cginc, e.g. the built-in CGIncludes <BUILTIN>, with the CGPROGRAM prologue).
 // Profiles (d3d, fragment): bit 0 = no keywords; bit k = keyword k alone
 // (manifest `profiles`, keywords in name order). Each pass unit is analyzed
-// with no keywords and once per keyword it declares (single toggles, plan
-// §3.9 3); a unit that does not declare a keyword equals bit 0 there.
+// with no keywords and once per keyword it declares (single
+// toggles); a unit that does not declare a keyword equals bit 0 there.
 // Symbol and occurrence rows found in only some profiles carry a mask as
 // their last element (`encodeProfileMask`, index-client/chunk.ts).
 // Inactive ranges are those of bit 0 (a .shader: of all its passes), sorted.
@@ -95,7 +95,7 @@ for (const [alias, dir] of Object.entries(DIRS)) {
 }
 fileIds.sort();
 const fileIndex = new Map(fileIds.map((id, i) => [id, i]));
-// Macro declaration sites of all package sources (plan §3.12.3): names that
+// Macro declaration sites of all package sources: names that
 // are off in a profile resolve to them. Stored for the runtime analyses.
 const macroDeclarations = scanMacroDeclarations(fileIds.map((id) => load(id)).filter(Boolean));
 const declarations = macroDeclarationTable(macroDeclarations);
@@ -313,7 +313,7 @@ const accumulate = (fileId, extract, bit = 0, toggles = NO_TOGGLES) => {
   // Default profile only; a .shader gets the ranges of all its passes.
   if (bit === 0) {
     a.inactive = [...(a.inactive ?? []), ...extract.inactive];
-    // Dropped macro arguments (plan §3.12.3 N1, §3.12.6), default profile only, like the ranges.
+    // Dropped macro arguments, default profile only, like the ranges.
     a.inactiveSpans.push(...extract.inactiveSpans);
   }
 };
@@ -327,10 +327,10 @@ let profileAnalyses = 0;
 // gap of the analysis: a parser or preprocessor gap, or a standalone file
 // analyzed without the includes that define its types and macros. One gap can
 // shift every later declaration of the unit (a workspace file including it
-// loses its own symbols), so the count is printed on every build (plan §3.13).
+// loses its own symbols), so the count is printed on every build.
 // Grouped by the first error's place: one place is one gap.
 // Pass units (.shader passes) have their full Unity context, so an error there
-// is always an analyzer gap and fails the build (plan §3.13.4 PA6). Standalone
+// is always an analyzer gap and fails the build. Standalone
 // files may lack the includes that define their names and only warn.
 const parseErrors = new Map(); // "message at file:line" -> analysis labels
 const passParseErrors = new Map(); // parseErrors key -> first pass unit label

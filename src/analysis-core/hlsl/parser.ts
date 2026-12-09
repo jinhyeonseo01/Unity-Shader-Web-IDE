@@ -165,7 +165,7 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
     if (!t || t.kind !== "identifier") return false;
     if (t.text === "struct") return true;
     if (isTypeName(t.text)) return true;
-    // `N::T` (HLSL 2021): namespaces are flattened, so the last name decides (plan §3.13.4 PA2).
+    // `N::T` (HLSL 2021): namespaces are flattened, so the last name decides.
     let last = t.text;
     while (peek(i + 1)?.text === "::" && peek(i + 2)?.kind === "identifier") {
       i += 2;
@@ -418,7 +418,7 @@ export function parseHlsl(tokens: PPToken[], initialTypeNames: Iterable<string> 
         // A function has a body or ends its prototype with `;` after its
         // parentheses (and semantic). Anything else is an unexpanded macro
         // read as `type name(...)`, in a file analyzed without the include
-        // that defines it (plan §3.13.4 PA6): `CBUFFER_END CBUFFER_START(X)`,
+        // that defines it: `CBUFFER_END CBUFFER_START(X)`,
         // `real4 ADD_FUNC_SUFFIX(F)(...)`. No declaration; parsing goes on
         // after the parentheses, so a buffer's members are still read.
         pos = close + 1;

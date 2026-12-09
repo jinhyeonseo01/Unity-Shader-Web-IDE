@@ -1787,7 +1787,7 @@
   .shader-code-viewer-root--ide .shader-ide-files > [data-ide-files-list] { grid-row: 4; }
   .shader-code-viewer-root--ide .shader-ide-files > [data-ide-files-empty] { grid-row: 5; }
 
-  /* Package file panel (plan §9 R4): filter chips and search results. */
+  /* Package file panel: filter chips and search results. */
   .shader-code-viewer-root--ide .shader-ide-files-search .shader-ide-search-input {
     padding-right: 2rem;
   }
@@ -1958,7 +1958,7 @@
     border-radius: 2px;
   }
 
-  /* Index results (plan §9 R7 step 1): compact rows. */
+  /* Index results: compact rows. */
   .shader-code-viewer-root--ide .shader-ide-index-list.shader-ide-index-rows {
     display: block;
     gap: 0;
@@ -3016,7 +3016,7 @@
     height: 100%;
   }
 
-  /* Activity (plan §9 R2): label + action in the toolbar, a thin indeterminate
+  /* Activity: label + action in the toolbar, a thin indeterminate
      bar along the toolbar's bottom edge. */
   .shader-code-viewer-root--ide .shader-ide-activity {
     display: inline-flex;
@@ -5022,7 +5022,7 @@
     }
   }
 
-  /* Mobile top bar and tabs (plan §9 R4, 2026-12-01). Wide screens keep the
+  /* Mobile top bar and tabs. Wide screens keep the
      page links in a row (the list is `display: contents`); phones show one
      button with the current page that opens the links as a list. The tab strip
      keeps scrolling sideways, and on narrow screens a button pinned at its end

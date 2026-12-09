@@ -187,7 +187,7 @@ export function renderTopTabs(options: RenderTopTabsOptions): void {
     containerEl.appendChild(item);
   }
 
-  // Open-tabs list (plan §9 R4, 2026-12-01): on narrow screens the strip
+  // Open-tabs list: on narrow screens the strip
   // shows a few tabs, so a button pinned at its right end lists them all
   // (CSS shows it only there). The list stays open while tabs close from it.
   const listTitle = labels.listTitle?.(tabFileIds.length) || String(tabFileIds.length);
