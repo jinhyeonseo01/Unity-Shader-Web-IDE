@@ -17,6 +17,8 @@ Bewegen Sie den Mauszeiger über eine Funktion, ein Struct, ein Makro oder eine 
 
 Ein Kommentar direkt über der Deklaration erscheint unter der Signatur. In Arbeitsbereichen nennt eine überladene Funktion die Zahl ihrer Überladungen; `+` unten im Hover listet alle auf, `−` klappt sie wieder ein.
 
+Ein Name in einem `#define`-Rumpf wird dort aufgelöst, wo das Makro expandiert wird. Expandiert der aktuelle Shader das Makro nie, ist der Name trotzdem verknüpft: mit der Deklaration, die er am Ende des kompilierten Codes hat, und der Hover sagt, dass das Makro nicht expandiert wird.
+
 ## Parameterhinweise
 
 Während Sie in einem Arbeitsbereich einen Aufruf tippen, zeigt ein Feld über dem Cursor die Parameter, den gerade getippten hervorgehoben, dazu den Kommentar über der Deklaration. Das gilt für eigene Funktionen, Makros mit Parametern (`SAMPLE_TEXTURE2D`: alle Definitionen in den eingebundenen Dateien, beginnend mit der wirksamen) sowie HLSL-Intrinsics und Texturmethoden (`lerp`, `tex.Sample`). Bei mehreren Überladungen blättern `↑` / `↓` durch sie; das Feld beginnt mit der, die zu den bisher getippten Argumenten passt. Es öffnet sich bei `(` und `,`, und `Ctrl(Cmd)+Shift+Space` öffnet es erneut. (`Alt+↑` / `Alt+↓` verschieben wie überall im Editor die Zeile.)

@@ -234,9 +234,10 @@ async function inactiveCodeAnswer<T>(fileId: string, ask: (client: IndexClient) 
 }
 
 // `off`: a macro or keyword use with no definition in the current profile,
-// shown at its declaration site.
+// shown at its declaration site. `unexpanded`: a name in a macro body the
+// unit never expands, linked to the declaration the end of the unit sees.
 /** `doc`: the comment above the declaration; `overloads`/`overloadIndex`: a function's overloads in the unit (worker only). */
-export type CoreHover = { title: string; kind: string; location: IndexLocation | null; off?: boolean; doc?: string; overloads?: string[]; overloadIndex?: number };
+export type CoreHover = { title: string; kind: string; location: IndexLocation | null; off?: boolean; unexpanded?: boolean; doc?: string; overloads?: string[]; overloadIndex?: number };
 
 export async function hoverAt(fileId: string, text: string, line: number, col: number): Promise<CoreHover | null> {
   if (!answers(fileId)) return null;

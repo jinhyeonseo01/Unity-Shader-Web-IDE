@@ -71,7 +71,7 @@ source → lexer → preprocessor → parser → binder/type checker → service
 
 행 형식:
 
-- occurrence `[줄, 열, 길이, refs 번호, 역할, 마스크?]`. 역할 코드는 `services/file-view.ts` `ROLE_CODE`: `decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7`(`off`: 조건 지시문 속 지금 프로파일이 정의하지 않은 매크로 이름).
+- occurrence `[줄, 열, 길이, refs 번호, 역할, 마스크?]`. 역할 코드는 `services/file-view.ts` `ROLE_CODE`: `decl 0, read 1, write 2, call 3, type 4, use 5, condition 6, off 7, unexpanded 8`(`off`: 조건 지시문 속 지금 프로파일이 정의하지 않은 매크로 이름. `unexpanded`: 유닛이 펼치지 않는 매크로 본문의 이름을 유닛 끝 파일 스코프의 선언에 연결한 행(HIGHLIGHTING.md). 다른 프로파일이 그 본문을 펼치면 같은 자리에 그 프로파일의 행이 따로 있다).
 - `inactive`는 비트 0의 줄 범위만 있다(`.shader`는 모든 Pass의 합). `inactiveSpans` 행은 `[시작 줄, 시작 열, 끝 줄, 끝 열, 매크로, 정의 fileId, 정의 줄, 빈 본문(0/1), 같은 파일의 다른 #define 줄들]`.
 
 **읽는 쪽**: `index-client/index-client.ts` `IndexClient`가 필요한 파일만 늦게 받고 캐시한다(실패한 로드는 캐시하지 않아 다시 시도된다). 열리지 않은 파일의 hover·정의·참조, 패키지 파일의 기본 프로파일 파일 뷰, 심볼 검색, 키워드 목록에 쓴다. 폴더 안의 파일이 404면 더 새로운 배포가 그 폴더를 지운 것이라 "색인이 바뀌었음"을 한 번 알린다(`index-v5-bridge.ts` `IndexProblem`).

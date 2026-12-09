@@ -17,6 +17,8 @@ Hover a function, struct, macro or variable to see its signature (or the macro b
 
 A comment written right above the declaration is shown under the signature. In Workspaces, a function with overloads says how many there are; the `+` at the bottom of the hover lists them all and `−` folds the list again.
 
+A name inside a `#define` body is resolved where the macro is expanded. If the current shader never expands that macro, the name is still linked: to the declaration it has at the end of the compiled code, and the hover says the macro is not expanded.
+
 ## Parameter hints
 
 While you type a call in Workspaces, a box above the cursor shows the parameters, the one you are typing highlighted, with the comment above the declaration. It covers your functions, function-like macros (`SAMPLE_TEXTURE2D`: every definition in the included files, starting at the one in effect) and HLSL intrinsics and texture methods (`lerp`, `tex.Sample`). With several overloads, `↑` / `↓` go through them; the box starts at the one that fits the arguments typed so far. It opens on `(` and `,`, and `Ctrl(Cmd)+Shift+Space` opens it again. (`Alt+↑` / `Alt+↓` move the line, as in the rest of the editor.)

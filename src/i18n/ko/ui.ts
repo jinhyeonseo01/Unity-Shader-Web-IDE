@@ -365,6 +365,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "quickstart.empty": "표시할 퀵 스타트 파일이 없습니다.",
   "outline.empty": "이 파일에는 심볼이 없습니다.",
   "hover.macroOff": "현재 프로파일에서 꺼짐(이 위치에서 정의되지 않음).",
+  "hover.unexpandedBody": "현재 프로파일에서 이 매크로는 펼쳐지지 않는다: 컴파일되는 코드 끝에서 이 이름이 가리키는 선언에 연결했다.",
   "hover.overloads": "오버로드 {count}개",
   "signature.notInEffect": "현재 프로필에서 쓰이는 정의가 아닙니다.",
   "signature.intrinsic": "HLSL 내장 함수. `T`는 스칼라·벡터·행렬 타입으로 나오는 곳마다 같은 타입이고, `floatN`은 벡터, `floatNxM`은 행렬입니다.",

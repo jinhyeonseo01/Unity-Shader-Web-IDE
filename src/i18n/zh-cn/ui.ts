@@ -35,6 +35,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.action.reload": "刷新",
   "activity.action.undo": "撤销",
   "hover.macroOff": "在当前配置中关闭（此处未定义）。",
+  "hover.unexpandedBody": "在当前配置中此宏不会展开：已链接到编译代码末尾此名称所指的声明。",
   "hover.overloads": "{count} 个重载",
   "signature.notInEffect": "不是当前配置下生效的定义。",
   "signature.intrinsic": "HLSL 内置函数。`T` 是标量、向量或矩阵类型，出现的每处都是同一类型；`floatN` 为向量，`floatNxM` 为矩阵。",

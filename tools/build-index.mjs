@@ -122,6 +122,12 @@ function extractFile(fileId, services, isDefault) {
     const p = file.positionOf(t.start);
     occurrences.push([`${t.start}|${o.symbolId}`, t.start, p.line, p.col, t.end - t.start, o.symbolId, ROLE_CODE[o.role]]);
   }
+  // The role is part of the key: a body name another profile expands is a read there.
+  for (const o of services.unit.bodyNames) {
+    if (o.location.fileId !== fileId) continue;
+    const p = file.positionOf(o.location.start);
+    occurrences.push([`${o.location.start}|${o.symbolId}|unexpanded`, o.location.start, p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE.unexpanded]);
+  }
   const macroOccurrences = [];
   for (const o of macros.occurrences) {
     if (o.location.fileId !== fileId || !o.symbolId) continue;

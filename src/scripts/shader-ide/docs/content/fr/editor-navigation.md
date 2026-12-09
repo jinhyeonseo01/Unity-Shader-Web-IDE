@@ -17,6 +17,8 @@ Survolez une fonction, une structure, une macro ou une variable pour voir sa sig
 
 Un commentaire écrit juste au-dessus de la déclaration s'affiche sous la signature. Dans les espaces de travail, une fonction surchargée indique le nombre de surcharges ; le `+` en bas du survol les liste toutes et `−` replie la liste.
 
+Un nom dans le corps d'un `#define` est résolu là où la macro est développée. Si le shader actuel ne développe jamais cette macro, le nom reste relié : à la déclaration qu'il désigne à la fin du code compilé, et le survol indique que la macro n'est pas développée.
+
 ## Aide sur les paramètres
 
 Pendant que vous tapez un appel dans un espace de travail, une boîte au-dessus du curseur affiche les paramètres, celui que vous tapez mis en évidence, avec le commentaire au-dessus de la déclaration. Elle couvre vos fonctions, les macros avec paramètres (`SAMPLE_TEXTURE2D` : toutes les définitions des fichiers inclus, en commençant par celle en vigueur) ainsi que les fonctions intrinsèques HLSL et les méthodes de texture (`lerp`, `tex.Sample`). S'il y a plusieurs surcharges, `↑` / `↓` les parcourent ; la boîte commence par celle qui convient aux arguments déjà tapés. Elle s'ouvre sur `(` et `,`, et `Ctrl(Cmd)+Shift+Space` la rouvre. (`Alt+↑` / `Alt+↓` déplacent la ligne, comme ailleurs dans l'éditeur.)

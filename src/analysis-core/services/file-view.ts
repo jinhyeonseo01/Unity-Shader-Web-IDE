@@ -15,9 +15,11 @@ export const SEMANTIC_LEGEND = { tokenTypes: SEMANTIC_TOKEN_TYPES, tokenModifier
 
 /**
  * Occurrence role codes, as stored in Index v5 unit rows. `off`: a macro name
- * in a conditional directive that the profile does not define.
+ * in a conditional directive that the profile does not define. `unexpanded`:
+ * a name in a macro body the unit never expands, linked by name
+ * (binder.ts `bindBodyNames`); it is colored like a read.
  */
-export const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6, off: 7 } as const;
+export const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6, off: 7, unexpanded: 8 } as const;
 
 const DECLARATION = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("declaration");
 const INACTIVE = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("inactive");
@@ -138,6 +140,11 @@ export function fileViewFromUnits(units: readonly UnitServices[], fileId: string
       if (t.fileId !== fileId) continue;
       const p = file.positionOf(t.start);
       identifiers.push([p.line, p.col, t.end - t.start, o.symbolId, ROLE_CODE[o.role]]);
+    }
+    for (const o of services.unit.bodyNames) {
+      if (o.location.fileId !== fileId) continue;
+      const p = file.positionOf(o.location.start);
+      identifiers.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE.unexpanded]);
     }
     for (const o of services.unit.macros.occurrences) {
       if (o.location.fileId !== fileId || !o.symbolId) continue;

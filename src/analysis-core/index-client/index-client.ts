@@ -35,8 +35,9 @@ type Manifest = {
   includeGraph?: Array<[number, number, string, string, number, number]>;
 };
 
-const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition", "off"];
+const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition", "off", "unexpanded"];
 const ROLE_OFF = ROLE_NAMES.indexOf("off");
+const ROLE_UNEXPANDED = ROLE_NAMES.indexOf("unexpanded");
 
 /** Profile bits of the selected keywords ([] = bit 0, no keywords); see `rowInProfile`. */
 export type ProfileSelection = readonly number[];
@@ -176,8 +177,8 @@ export class IndexClient {
     }));
   }
 
-  /** `off`: a macro name the profile does not define (role `off`). */
-  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; kind: string; location: IndexLocation; off?: boolean } | null> {
+  /** `off`: a macro name the profile does not define (role `off`). `unexpanded`: a name in a macro body the unit never expands (role `unexpanded`). */
+  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; kind: string; location: IndexLocation; off?: boolean; unexpanded?: boolean } | null> {
     const hit = await this.occurrenceAt(fileId, pos, selection);
     if (!hit) return null;
     const s = await this.symbol(hit.id, selection);
@@ -194,6 +195,10 @@ export class IndexClient {
             ? `struct ${name}`
             : `${type ?? ""} ${name}`.trim();
     if (kind === "keyword") kind = "macro"; // a shader keyword is a macro when enabled
-    return { title, kind, location: { fileId: s.fileId, line, col, length }, ...(hit.role === ROLE_OFF ? { off: true } : {}) };
+    return {
+      title, kind, location: { fileId: s.fileId, line, col, length },
+      ...(hit.role === ROLE_OFF ? { off: true } : {}),
+      ...(hit.role === ROLE_UNEXPANDED ? { unexpanded: true } : {}),
+    };
   }
 }

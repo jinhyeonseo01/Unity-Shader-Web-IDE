@@ -6,6 +6,8 @@ import { SourceFile } from "../../src/analysis-core/text/source-file";
 import { createIncludeResolver, PACKAGE_SOURCE_DIRS } from "../../src/analysis-core/preprocess/include-resolver";
 import { preprocessUnityPass } from "../../src/analysis-core/unit/unity-pass-unit";
 import { UnitServices } from "../../src/analysis-core/services/services";
+import { preprocess } from "../../src/analysis-core/preprocess/preprocessor";
+import { fileViewFromUnits } from "../../src/analysis-core/services/file-view";
 
 const DIRS = PACKAGE_SOURCE_DIRS;
 const cache = new Map<string, SourceFile | null>();
@@ -64,4 +66,54 @@ test("golden: other-variant notice (DistanceAttenuation Quest branch is inactive
   assert.deepEqual(services.definition(file, at(file, 181, "DistanceAttenuation")), []);
   assert.equal(services.unit.result.inactiveRanges.get(file)?.some((r) => 181 >= r.startLine && 181 <= r.endLine), true);
   assert.match(services.inactiveCondition(file, 181, load(file)!) ?? "", /UNITY_PLATFORM_META_QUEST/);
+});
+
+// URP's Input.hlsl defines UNITY_MATRIX_* before it includes UnityInput.hlsl,
+// which declares the matrices. Lit's ForwardLit pass expands UNITY_MATRIX_VP
+// (line 224) but never UNITY_MATRIX_I_VP (line 225): that body's name is still
+// linked, to the declaration the end of the unit sees, and says so.
+test("services: a name in a macro body the unit never expands links to the global it names", () => {
+  const input = "<URP>/ShaderLibrary/Input.hlsl";
+  assert.deepEqual(services.definition(input, at(input, 225, "unity_MatrixInvVP")).map(where), ["<URP>/ShaderLibrary/UnityInput.hlsl:234"]);
+  const hover = services.hover(input, at(input, 225, "unity_MatrixInvVP"));
+  assert.equal(hover?.title, "float4x4 unity_MatrixInvVP");
+  assert.equal(hover?.unexpanded, true);
+  // An expanded body: the expansion's link, no note.
+  assert.equal(services.hover(input, at(input, 224, "unity_MatrixVP"))?.unexpanded, undefined);
+  const decl = "<URP>/ShaderLibrary/UnityInput.hlsl";
+  assert.ok(services.references(decl, at(decl, 234, "unity_MatrixInvVP")).map(where).includes(`${input}:225`));
+});
+
+test("services: unexpanded body names skip members, several declarations, and expanded bodies", () => {
+  const text = [
+    "#define LATER later_global", // 1: never expanded, declared below: linked
+    "#define MEMBER(s) s.later_global", // 2: a member: not linked
+    "#define TWICE twice", // 3: two overloads: not linked
+    "#define LOCAL shadowed", // 4: expanded where a local shadows it: the expansion's link
+    "#define PROTO proto", // 5: a prototype and its definition: one declaration
+    "#define NOWHERE missing_name", // 6: no declaration
+    "float later_global;",
+    "float twice(float a) { return a; }",
+    "float twice(int a) { return a; }",
+    "float proto(float a);",
+    "float proto(float a) { return a; }",
+    "float shadowed;",
+    "float f() { float shadowed = 1; return LOCAL; }",
+  ].join("\n");
+  const file = new SourceFile("u.hlsl", text);
+  const result = preprocess({ segments: [{ file }], predefined: {}, resolveInclude: () => null, loadFile: () => file });
+  const unit = UnitServices.analyze(result);
+  const offset = (line: number, word: string) => file.lineStartOffset(line) + file.lineText(line).lastIndexOf(word) + 1;
+  const definitionLine = (line: number, word: string) => unit.definition("u.hlsl", offset(line, word)).map((l) => file.lineOf(l.start));
+  assert.deepEqual(definitionLine(1, "later_global"), [7]);
+  assert.equal(unit.hover("u.hlsl", offset(1, "later_global"))?.unexpanded, true);
+  assert.deepEqual(definitionLine(2, "later_global"), []);
+  assert.deepEqual(definitionLine(3, "twice"), []);
+  assert.deepEqual(definitionLine(4, "shadowed"), [13]);
+  assert.equal(unit.hover("u.hlsl", offset(4, "shadowed"))?.unexpanded, undefined);
+  assert.deepEqual(definitionLine(5, "proto"), [10]);
+  assert.deepEqual(definitionLine(6, "missing_name"), []);
+  // Colored like a read.
+  const tokens = fileViewFromUnits([unit], "u.hlsl").tokens.filter((t) => t.line <= 6 && t.col > 9).map((t) => `${t.line}:${t.type}:${t.modifiers}`);
+  assert.deepEqual(tokens, ["1:variable:0", "4:variable:0", "5:function:0"]);
 });

@@ -43,8 +43,9 @@ export type MacroUse = { name: string; location: Location; definition: MacroDefi
 // processed (`definition`: the macro defined at that point, or null). Uses
 // recorded while expanding (`macroUses`) say what the name became in this
 // unit; these cover the bodies that are never expanded (or only after a
-// redefinition), so a body's names are linked either way.
-export type MacroBodyUse = { name: string; location: Location; definition: MacroDefinition | null };
+// redefinition), so a body's names are linked either way. `member`: the name
+// follows `.` (a field or method of whatever the expansion puts before it).
+export type MacroBodyUse = { name: string; location: Location; definition: MacroDefinition | null; member: boolean };
 
 export type IncludeRecord = {
   fromFileId: string;
@@ -805,6 +806,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         name: t.text,
         location: { fileId: t.fileId, start: t.start, end: t.end },
         definition: macros.get(t.text) ?? null,
+        member: body[i - 1]?.text === ".",
       });
     }
   }

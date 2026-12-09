@@ -345,6 +345,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "quickstart.empty": "Keine Schnellstart-Dateien verfügbar.",
   "outline.empty": "Keine Symbole in dieser Datei.",
   "hover.macroOff": "Im aktuellen Profil aus (in dieser Zeile nicht definiert).",
+  "hover.unexpandedBody": "Dieses Makro wird im aktuellen Profil nicht expandiert: Der Name ist mit seiner Deklaration am Ende des kompilierten Codes verknüpft.",
   "hover.overloads": "{count} Überladungen",
   "signature.notInEffect": "Nicht die im aktuellen Profil wirksame Definition.",
   "signature.intrinsic": "HLSL-Intrinsic. `T` ist ein Skalar-, Vektor- oder Matrixtyp, überall derselbe; `floatN` ist ein Vektor, `floatNxM` eine Matrix.",

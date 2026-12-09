@@ -345,6 +345,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "quickstart.empty": "Não há arquivos de início rápido disponíveis.",
   "outline.empty": "Não há símbolos neste arquivo.",
   "hover.macroOff": "Desativada no perfil atual (não definida nesta linha).",
+  "hover.unexpandedBody": "Esta macro não é expandida no perfil atual: o nome está vinculado à sua declaração no fim do código compilado.",
   "hover.overloads": "{count} sobrecargas",
   "signature.notInEffect": "Não é a definição em vigor no perfil atual.",
   "signature.intrinsic": "Função intrínseca do HLSL. `T` é um tipo escalar, vetor ou matriz, o mesmo em todo lugar onde aparece; `floatN` é um vetor e `floatNxM` uma matriz.",

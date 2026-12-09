@@ -35,6 +35,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "activity.action.reload": "再読み込み",
   "activity.action.undo": "元に戻す",
   "hover.macroOff": "現在のプロファイルでは無効(この位置では未定義)。",
+  "hover.unexpandedBody": "現在のプロファイルではこのマクロは展開されません: コンパイルされるコードの末尾でこの名前が指す宣言にリンクしています。",
   "hover.overloads": "オーバーロード {count} 個",
   "signature.notInEffect": "現在のプロファイルで有効な定義ではありません。",
   "signature.intrinsic": "HLSL 組み込み関数。`T` はスカラー・ベクトル・行列のいずれかで、現れる箇所すべてで同じ型です。`floatN` はベクトル、`floatNxM` は行列です。",

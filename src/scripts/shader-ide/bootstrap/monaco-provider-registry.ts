@@ -117,6 +117,7 @@ export function createMonacoProviderRegistry(
                 ...(many ? [{ value: `*${getViewerText(state.locale, "hover.overloads", { count: String(overloads.length) })}*` }] : []),
                 ...(many && level > 0 ? [{ value: `\`\`\`hlsl\n${overloads.join("\n")}\n\`\`\`` }] : []),
                 ...(indexedHover.off ? [{ value: `*${getViewerText(state.locale, "hover.macroOff")}*` }] : []),
+                ...(indexedHover.unexpanded ? [{ value: `*${getViewerText(state.locale, "hover.unexpandedBody")}*` }] : []),
                 ...droppedNote,
               ],
               canIncreaseVerbosity: many && level === 0,

@@ -13,6 +13,7 @@
 ## 2. 의미 층: 시맨틱 토큰
 
 - 토큰 = **해석 결과를 그대로 투영**한 것이다. 식별자마다 그 이름이 해석된 심볼의 종류를 칠한다. 가중치나 추측은 없다(`analysis-core/services/semantic-tokens.ts` `tokenTypeFor`).
+- `#define` 본문의 이름은 매크로가 펼쳐지는 자리에서 해석된다. 펼쳐지면 그 결과가 본문 위치에 남는다. 유닛이 한 번도 펼치지 않는 본문은 이렇게 연결한다(`bind/binder.ts`). 매크로 이름은 `bindMacros`가 `#define`을 읽은 시점의 정의, 없으면 유닛에서 나중에 정의된 매크로에 연결한다. 그 밖의 이름은 `bindBodyNames`가 **유닛 끝의 파일 스코프**에서 찾아, 선언이 하나일 때만 연결한다(함수의 프로토타입과 정의는 하나로 친다). 매크로 매개변수와 `.` 뒤의 멤버 이름은 연결하지 않는다. 이 연결은 역할 `unexpanded`이고 `read`처럼 칠한다. hover는 그 매크로가 이 유닛에서 펼쳐지지 않는다고 덧붙인다(`hover.unexpandedBody`). 예: URP `Input.hlsl`은 `UNITY_MATRIX_*`를 `UnityInput.hlsl`을 include하기 전에 정의하고, Lit ForwardLit은 `UNITY_MATRIX_I_VP`를 펼치지 않는다. 그래도 225줄의 `unity_MatrixInvVP`는 `UnityInput.hlsl`의 선언에 연결된다.
 - 범례는 코어 하나(`services/file-view.ts` `SEMANTIC_LEGEND`)이고 편집기가 그대로 등록한다. 종류: `type`, `struct`, `parameter`, `variable`, `property`, `function`, `method`, `macro`. 수식어: `declaration`, `readonly`, `static`, `defaultLibrary`, `inactive`(지금 프로파일이 컴파일하지 않는 코드), `disabled`(지금 꺼진 매크로 이름).
 - 테마는 `<종류>.inactive`를 회색 계열로, `macro.disabled`를 따로 칠한다. 흐리게 표시를 끄면 이 규칙을 빼고 테마를 다시 등록한다.
 

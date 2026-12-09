@@ -368,6 +368,7 @@ export const VIEWER_TEXT = {
   "quickstart.empty": "No quick-start files available.",
   "outline.empty": "No symbols in this file.",
   "hover.macroOff": "Off in the current profile (not defined at this line).",
+  "hover.unexpandedBody": "This macro is not expanded in the current profile: the name is linked to its declaration at the end of the compiled code.",
   "hover.overloads": "{count} overloads",
   "signature.notInEffect": "Not the definition in effect in the current profile.",
   "signature.intrinsic": "HLSL intrinsic. `T` is a scalar, vector or matrix type, the same one wherever it appears; `floatN` is a vector and `floatNxM` a matrix.",
