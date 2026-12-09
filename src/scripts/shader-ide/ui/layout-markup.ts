@@ -1,6 +1,6 @@
 import type { ViewerTextKey, ViewerTextParams } from "../i18n-types";
 import { SETTINGS_RESET_SCOPES } from "../state/settings-reset";
-import { SITE_REPOSITORY_URL } from "../../../lib/site-config";
+import { SITE_COPYRIGHT, SITE_REPOSITORY_URL, UNITY_COMPANION_LICENSE_URL } from "../../../lib/site-config";
 
 type LayoutText = (key: ViewerTextKey, params?: ViewerTextParams) => string;
 
@@ -281,6 +281,10 @@ export function renderViewerLayoutMarkup(
           </div>
         </div>
         <footer class="shader-ide-footer">
+          <p class="shader-ide-footer-notice">
+            ${SITE_COPYRIGHT} · Shader source © Unity Technologies,
+            <a href="${UNITY_COMPANION_LICENSE_URL}" target="_blank" rel="noopener noreferrer">Unity Companion License</a>
+          </p>
           <div class="shader-ide-zoom" role="group" aria-label="${text("layout.zoom.aria")}">
             <button type="button" class="shader-ide-zoom-btn" data-ide-zoom-out aria-label="${text("layout.zoom.out.aria")}" title="${text("layout.zoom.out.aria")}"><span class="shader-ide-icon-slot" data-ide-icon-zoom-out aria-hidden="true"></span></button>
             <button
