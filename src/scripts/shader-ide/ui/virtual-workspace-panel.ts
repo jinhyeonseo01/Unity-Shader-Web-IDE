@@ -209,13 +209,6 @@ function isFolderDescendantOrSelf(path: string, rootPath: string): boolean {
   return path === rootPath || path.startsWith(`${rootPath}/`);
 }
 
-function resolveFileExtension(path: string): string {
-  const normalized = String(path || "");
-  const index = normalized.lastIndexOf(".");
-  if (index < 0 || index >= normalized.length - 1) return "";
-  return normalized.slice(index + 1).toLowerCase();
-}
-
 function createTreeGlyph(kind: TreeGlyphKind): HTMLElement {
   const wrap = document.createElement("span");
   wrap.className = `shader-ide-tree-icon shader-ide-tree-icon--${kind}`;
@@ -226,9 +219,8 @@ function createTreeGlyph(kind: TreeGlyphKind): HTMLElement {
 export function buildTreeItemContent(
   labelText: string,
   iconKind: TreeGlyphKind,
-  metaText: string,
-  /** "tag": a small label (file type, "workspace"); "count": a plain number at the right. */
-  metaKind: "tag" | "count" = "tag",
+  /** A plain muted number at the right (a folder's file count, a line number); empty for none. */
+  countText = "",
 ): HTMLElement {
   const content = document.createElement("span");
   content.className = "shader-ide-tree-item-content";
@@ -240,11 +232,11 @@ export function buildTreeItemContent(
 
   content.appendChild(icon);
   content.appendChild(label);
-  if (metaText) {
-    const meta = document.createElement("span");
-    meta.className = metaKind === "count" ? "shader-ide-tree-count" : "shader-ide-tree-meta";
-    meta.textContent = metaText;
-    content.appendChild(meta);
+  if (countText) {
+    const count = document.createElement("span");
+    count.className = "shader-ide-tree-count";
+    count.textContent = countText;
+    content.appendChild(count);
   }
   return content;
 }
@@ -525,6 +517,10 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
   const rootPath = options.folders.find((item) => !parentPath(item)) || options.folders[0] || "Assets";
   const inQueryMode = query.length > 0;
 
+  /** Files anywhere below a folder, shown at the right of its row like the Files panel's folders. */
+  const fileCountOf = (folderPath: string): number =>
+    options.files.filter((file) => isFolderDescendantOrSelf(parentPath(file.path) || "", folderPath)).length;
+
   function folderMatches(folderPath: string): boolean {
     if (!inQueryMode) return true;
     return folderPath.toLowerCase().includes(query);
@@ -803,7 +799,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
           ? "folder-closed"
           : "folder-open";
       button.replaceChildren(
-        buildTreeItemContent(folderLabel, folderIconKind, ""),
+        buildTreeItemContent(folderLabel, folderIconKind, String(fileCountOf(row.path))),
       );
       button.title = row.path;
       if (isRenaming({ kind: "folder", folderPath: row.path })) {
@@ -893,11 +889,7 @@ export function renderVirtualWorkspacePanel(options: RenderVirtualWorkspacePanel
     button.setAttribute("role", "treeitem");
     button.setAttribute("aria-selected", isSelected ? "true" : "false");
     button.replaceChildren(
-      buildTreeItemContent(
-        getVirtualFileDisplayName(row.file.path),
-        fileGlyphKind(row.file.path),
-        resolveFileExtension(row.file.path),
-      ),
+      buildTreeItemContent(getVirtualFileDisplayName(row.file.path), fileGlyphKind(row.file.path)),
     );
     button.title = row.file.path;
     if (isRenaming({ kind: "file", fileId: row.file.fileId, filePath: row.file.path })) {

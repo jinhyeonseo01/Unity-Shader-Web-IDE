@@ -140,8 +140,8 @@ export function mountIncludeTreePanel(
       twisty.appendChild(createLucideIcon((expanded ? ChevronDown : ChevronRight) as IconNode, "shader-ide-tree-twisty-icon"));
     }
     const content = row.fileId === null
-      ? buildTreeItemContent(row.label, "folder-open", "", "count")
-      : buildTreeItemContent(row.label, fileGlyphKind(row.label), "", "count");
+      ? buildTreeItemContent(row.label, "folder-open")
+      : buildTreeItemContent(row.label, fileGlyphKind(row.label));
     item.append(twisty, content);
     if (row.line > 0 && row.lineFile) {
       const lineLink = document.createElement("a");

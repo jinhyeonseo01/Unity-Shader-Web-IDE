@@ -2455,17 +2455,6 @@
     background: #5a1d1d;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-tree-meta {
-    color: #7f8791;
-    font-size: 0.52rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 0.04rem 0.2rem;
-    border: 1px solid #41464f;
-    border-radius: 999px;
-    background: #2a2e35;
-  }
-
   /* Folder file counts: a plain muted number like the outline's line numbers. */
   .shader-code-viewer-root--ide .shader-ide-tree-count {
     padding-right: 0.15rem;

@@ -514,7 +514,7 @@ export function mountGraphView(
       el.classList.toggle("is-workspace", file.workspace);
       el.classList.toggle("is-in-group", row.inGroup);
       el.title = file.displayPath;
-      el.append(buildTreeItemContent(file.name, fileGlyphKind(file.name), row.line ? `:${row.line}` : "", "count"));
+      el.append(buildTreeItemContent(file.name, fileGlyphKind(file.name), row.line ? `:${row.line}` : ""));
       if (settings.view !== "neighbors") return;
       const opened = row.column > 0 && expandedDown.has(row.fileId);
       const openedUp = row.column < 0 && expandedUp.has(row.fileId);
@@ -530,7 +530,7 @@ export function mountGraphView(
       el.classList.add("is-folder");
       el.classList.toggle("is-open", row.open);
       el.title = t("folder.aria", { folder: row.folder, count: row.fileIds.length });
-      el.append(buildTreeItemContent(row.folder, row.open ? "folder-open" : "folder-closed", String(row.fileIds.length), "count"));
+      el.append(buildTreeItemContent(row.folder, row.open ? "folder-open" : "folder-closed", String(row.fileIds.length)));
       return;
     }
     el.classList.add("is-more");

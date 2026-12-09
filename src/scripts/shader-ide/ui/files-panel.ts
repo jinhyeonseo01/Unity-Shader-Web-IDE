@@ -138,7 +138,7 @@ function fileRow(file: ViewerFileEntry, depth: number, options: RenderFilesPanel
   button.setAttribute("role", "treeitem");
   if (active) button.setAttribute("aria-current", "true");
   button.title = file.fileId;
-  const content = buildTreeItemContent(baseName(file.fileId), fileGlyphKind(file.fileId), "");
+  const content = buildTreeItemContent(baseName(file.fileId), fileGlyphKind(file.fileId));
   const label = content.querySelector(".shader-ide-tree-label");
   if (label) label.replaceChildren(highlighted(baseName(file.fileId), query));
   if (showPath) {
@@ -184,7 +184,7 @@ function folderRow(folder: Folder, depth: number, isOpen: boolean, fileCount: nu
       ? folder.path.slice(WORKSPACE_ID_PREFIX.length)
       : SCOPE_LABELS[scopeOf(folder.path)] ?? folder.name;
   // Every folder shows how many files it holds, subfolders included.
-  button.appendChild(buildTreeItemContent(name, depth === 0 ? "folder-root" : isOpen ? "folder-open" : "folder-closed", String(fileCount), "count"));
+  button.appendChild(buildTreeItemContent(name, depth === 0 ? "folder-root" : isOpen ? "folder-open" : "folder-closed", String(fileCount)));
   button.addEventListener("click", () => toggleFolder(folder.path));
   wrap.appendChild(button);
   return wrap;
