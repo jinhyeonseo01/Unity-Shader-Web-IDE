@@ -48,4 +48,5 @@ Com 980px de largura ou menos, a área de código ganha o máximo de espaço pos
 - O minimapa fica oculto.
 - Com muitas abas abertas, deslize a faixa de abas para os lados. O botão com o número na ponta direita abre a lista das abas abertas, onde você pode trocar para uma delas ou fechá-la.
 - Na largura de celular (640px ou menos), o menu superior vira um único botão com o nome da página atual. Toque nele para ir às outras páginas.
-- Os botões de zoom flutuam no canto inferior direito do editor. Telas estreitas começam em 65% e guardam o zoom separado das telas largas.
+- Os botões de zoom flutuam no canto inferior direito do editor. Telas estreitas começam em 50%, descem até 25% e guardam o zoom separado das telas largas.
+- No código, arrastar um dedo rola a tela sem abrir o teclado. Um toque sem mover posiciona o cursor para digitar. Faça pinça com dois dedos para dar zoom.

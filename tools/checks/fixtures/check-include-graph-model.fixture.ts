@@ -286,8 +286,8 @@ let structureMs = 0;
     const view = neighborhood(graph, name, { down: DEFAULT_INCLUDES_DEPTH, up: DEFAULT_INCLUDERS_DEPTH });
     const layout = layoutNeighborhood(graph, view, { groupFolders: true, showImplied: true, openGroups: new Set(), fullGroups: new Set(), measure });
     assertEqual(overlaps(layout), [], `${name}: neighbourhood rows do not overlap`);
-    // The first view stays small: at most 70 cells (three include columns open Core.hlsl
-    // with 62).
+    // With folders grouped the first view stays small: at most 70 cells (three include
+    // columns open Core.hlsl with 62).
     if (!name.includes("Common")) assert(layout.rows.length <= 70, `${name}: at most 70 cells at first (${layout.rows.length})`);
   }
 

@@ -3,8 +3,9 @@ import {
   clearStoredEditorZoomPercents,
   defaultEditorZoomPercent,
   loadStoredEditorZoomPercent,
+  minEditorZoomPercent,
   normalizeEditorZoomPercent,
-  editorFontSizeFromZoomPercent,
+  editorFontFromZoomPercent,
   storeEditorZoomPercent,
 } from "./settings-editor";
 import {
@@ -32,8 +33,9 @@ export type BootstrapSettings = {
 export {
   clearStoredEditorZoomPercents,
   defaultEditorZoomPercent,
-  editorFontSizeFromZoomPercent,
+  editorFontFromZoomPercent,
   loadStoredEditorZoomPercent,
+  minEditorZoomPercent,
   normalizeEditorZoomPercent,
   persistAnalysisBridgeSettings,
   persistInactiveBranchRangeDimmingEnabled,

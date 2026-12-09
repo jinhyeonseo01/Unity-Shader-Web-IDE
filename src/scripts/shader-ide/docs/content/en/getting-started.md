@@ -48,4 +48,5 @@ At 980px wide or less, the code area gets as much room as possible.
 - The minimap is hidden.
 - With many tabs open, swipe the tab strip sideways. The count button at its right end opens a list of the open tabs, where you can switch to or close one.
 - At phone width (640px or less) the top menu shrinks to one button with the current page's name. Tap it for the other pages.
-- The zoom buttons float at the bottom right of the editor. Narrow screens start at 65%, and keep their zoom apart from wide screens.
+- The zoom buttons float at the bottom right of the editor. Narrow screens start at 50%, go down to 25%, and keep their zoom apart from wide screens.
+- On the code, drag a finger to scroll; the keyboard stays closed. Tap without moving to place the cursor and type. Pinch with two fingers to zoom.

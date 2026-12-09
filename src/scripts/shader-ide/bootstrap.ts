@@ -41,7 +41,6 @@ import {
 import {
   CODE_VIEWER_TAB_SIZE,
   MAX_EDITOR_ZOOM_PERCENT,
-  MIN_EDITOR_ZOOM_PERCENT,
   WORKSPACE_EDITOR_TAB_SIZE,
 } from "./bootstrap/constants";
 import {
@@ -54,8 +53,9 @@ import {
 import {
   clearStoredEditorZoomPercents,
   defaultEditorZoomPercent,
-  editorFontSizeFromZoomPercent,
+  editorFontFromZoomPercent,
   loadStoredEditorZoomPercent,
+  minEditorZoomPercent,
   normalizeEditorZoomPercent,
   resolveBootstrapSettings,
   storeEditorZoomPercent,
@@ -219,7 +219,7 @@ function syncEditorZoomUi(state: RuntimeState): void {
   const resetTitle = text(state, "layout.zoom.reset.title", { percent: defaultEditorZoomPercent() });
   state.layout.zoomResetEl.title = resetTitle;
   state.layout.zoomResetEl.setAttribute("aria-label", `${text(state, "layout.zoom.reset.aria")} (${state.codeZoomPercent}%)`);
-  state.layout.zoomOutEl.disabled = state.codeZoomPercent <= MIN_EDITOR_ZOOM_PERCENT;
+  state.layout.zoomOutEl.disabled = state.codeZoomPercent <= minEditorZoomPercent();
   state.layout.zoomInEl.disabled = state.codeZoomPercent >= MAX_EDITOR_ZOOM_PERCENT;
 }
 
@@ -229,14 +229,16 @@ function setEditorZoomPercent(
   opts: { persist: boolean },
 ): void {
   const normalized = normalizeEditorZoomPercent(nextPercent);
+  // The font is applied even for the same percent: the same zoom draws a
+  // different font on each side of the narrow width (the 8px floor).
+  const font = editorFontFromZoomPercent(normalized);
+  state.monaco.editor.EditorZoom.setZoomLevel(font.zoomLevel);
+  state.editor.updateOptions({ fontSize: font.fontSize });
   if (normalized === state.codeZoomPercent) {
     syncEditorZoomUi(state);
     return;
   }
   state.codeZoomPercent = normalized;
-  state.editor.updateOptions({
-    fontSize: editorFontSizeFromZoomPercent(normalized),
-  });
   if (opts.persist) {
     storeEditorZoomPercent(normalized);
   }
@@ -481,18 +483,20 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   // Narrow screens: no minimap, the code gets the width (2026-11-27).
   const minimapEnabledForViewport = () => embedSurface !== "code" && !mobilePanelLayoutMedia.matches;
   // Crossing the narrow width: minimap on or off, and that screen's own zoom
-  // (phones start at 65%).
+  // (phones start at 50%).
   const syncEditorForViewport = () => {
     state.editor.updateOptions({ minimap: { enabled: minimapEnabledForViewport() } });
     setEditorZoomPercent(state, loadStoredEditorZoomPercent(), { persist: false });
   };
   const { dialogApi } = createWorkspaceDialogController(layout);
+  const initialFont = editorFontFromZoomPercent(settings.initialZoomPercent);
+  monaco.editor.EditorZoom.setZoomLevel(initialFont.zoomLevel);
   const editor = monaco.editor.create(layout.editorEl, {
     language: "hlsl",
     theme: "shader-ide-dark",
     minimap: { enabled: minimapEnabledForViewport() },
     fontFamily: "IBM Plex Mono, Consolas, monospace",
-    fontSize: editorFontSizeFromZoomPercent(settings.initialZoomPercent),
+    fontSize: initialFont.fontSize,
     scrollBeyondLastLine: false,
     automaticLayout: true,
     mouseWheelZoom: false,

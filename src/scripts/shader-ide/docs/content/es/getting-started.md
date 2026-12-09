@@ -48,4 +48,5 @@ Con 980px de ancho o menos, el área de código recibe todo el espacio posible.
 - El minimapa se oculta.
 - Con muchas pestañas abiertas, desliza la tira de pestañas hacia los lados. El botón con el número en su extremo derecho abre la lista de pestañas abiertas, donde puedes cambiar a una o cerrarla.
 - Con ancho de teléfono (640px o menos), el menú superior se reduce a un botón con el nombre de la página actual. Tócalo para ir a las demás páginas.
-- Los botones de zoom flotan en la esquina inferior derecha del editor. Las pantallas estrechas empiezan en 65 % y guardan su zoom aparte de las anchas.
+- Los botones de zoom flotan en la esquina inferior derecha del editor. Las pantallas estrechas empiezan en 50 %, bajan hasta 25 % y guardan su zoom aparte de las anchas.
+- Sobre el código, arrastrar un dedo desplaza la vista sin abrir el teclado. Un toque sin moverse coloca el cursor para escribir. Pellizca con dos dedos para hacer zoom.

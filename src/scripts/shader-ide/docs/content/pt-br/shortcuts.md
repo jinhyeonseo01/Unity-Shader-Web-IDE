@@ -20,7 +20,7 @@ updated: 2026-12-08
 | `Ctrl(Cmd)+Space` | Autocompletar |
 | `/`, `Ctrl(Cmd)+P` | Ir para a pesquisa de arquivos (na página Índice, `/` é a pesquisa do índice) |
 | `Ctrl(Cmd)+W` | Fechar a aba atual |
-| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+roda | Aumentar / diminuir / zoom padrão (65% em telas estreitas) |
+| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+roda | Aumentar / diminuir / zoom padrão (50% em telas estreitas) |
 
 ## Salvar e exportar
 

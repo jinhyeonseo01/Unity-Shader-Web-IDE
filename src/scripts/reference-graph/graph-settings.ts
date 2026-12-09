@@ -1,7 +1,7 @@
 // Graph page settings kept with the IDE session (recent history): the view, how many columns
 // the neighbourhood opens on each side, the structure view's side and direction, whether
-// implied includes are drawn and whether folders group files (each view its own; the
-// structure view starts with both off).
+// implied includes are drawn and whether folders group files (each view its own; both
+// views start with folders off, the structure view with implied includes off too).
 // The graph root's `data-rg-settings` carries them between the graph and the IDE.
 
 import { DEFAULT_INCLUDERS_DEPTH, DEFAULT_INCLUDES_DEPTH, MAX_NEIGHBOR_DEPTH } from "./include-graph-model";
@@ -36,7 +36,7 @@ export function defaultReferenceGraphSettings(): ReferenceGraphSettings {
     down: DEFAULT_INCLUDES_DEPTH,
     up: DEFAULT_INCLUDERS_DEPTH,
     showImplied: true,
-    groupFolders: true,
+    groupFolders: false,
     structureSide: "down",
     direction: "LR",
     structureImplied: false,

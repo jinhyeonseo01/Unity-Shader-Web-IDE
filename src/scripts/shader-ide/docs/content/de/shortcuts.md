@@ -20,7 +20,7 @@ updated: 2026-12-08
 | `Ctrl(Cmd)+Space` | Vervollständigung |
 | `/`, `Ctrl(Cmd)+P` | Zur Dateisuche springen (auf der Seite „Index“ ist `/` die Index-Suche) |
 | `Ctrl(Cmd)+W` | Aktuellen Tab schließen |
-| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+Mausrad | Vergrößern / verkleinern / Standardzoom (65 % auf schmalen Bildschirmen) |
+| `Ctrl(Cmd)+=` / `-` / `0`, `Ctrl(Cmd)`+Mausrad | Vergrößern / verkleinern / Standardzoom (50 % auf schmalen Bildschirmen) |
 
 ## Speichern und exportieren
 

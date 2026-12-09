@@ -48,4 +48,5 @@ Une bande sous l'IDE indique la page en cours. Cliquez sur **Afficher la présen
 - La minicarte est masquée.
 - Avec beaucoup d'onglets ouverts, faites défiler la bande d'onglets latéralement. Le bouton à compteur à son extrémité droite ouvre la liste des onglets ouverts, où vous pouvez passer à l'un d'eux ou le fermer.
 - À la largeur d'un téléphone (640px ou moins), le menu du haut se réduit à un bouton portant le nom de la page courante. Touchez-le pour les autres pages.
-- Les boutons de zoom flottent en bas à droite de l'éditeur. Les écrans étroits commencent à 65 % et gardent leur zoom séparément des écrans larges.
+- Les boutons de zoom flottent en bas à droite de l'éditeur. Les écrans étroits commencent à 50 %, descendent jusqu'à 25 % et gardent leur zoom séparément des écrans larges.
+- Sur le code, glisser un doigt fait défiler sans ouvrir le clavier. Un appui sans bouger place le curseur pour saisir. Pincez à deux doigts pour zoomer.

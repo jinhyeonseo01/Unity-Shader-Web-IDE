@@ -48,4 +48,5 @@ Bei 980px Breite oder weniger bekommt der Codebereich so viel Platz wie möglich
 - Die Minimap wird ausgeblendet.
 - Bei vielen offenen Tabs wischen Sie die Tableiste seitwärts. Die Zähler-Schaltfläche an ihrem rechten Ende öffnet eine Liste der offenen Tabs, in der Sie zu einem wechseln oder ihn schließen können.
 - Bei Smartphone-Breite (640px oder weniger) schrumpft das Hauptmenü auf eine Schaltfläche mit dem Namen der aktuellen Seite. Tippen Sie darauf, um zu den anderen Seiten zu gelangen.
-- Die Zoom-Schaltflächen schweben unten rechts im Editor. Schmale Bildschirme starten bei 65 % und merken sich ihren Zoom getrennt von breiten.
+- Die Zoom-Schaltflächen schweben unten rechts im Editor. Schmale Bildschirme starten bei 50 %, gehen bis 25 % herunter und merken sich ihren Zoom getrennt von breiten.
+- Auf dem Code scrollt ein Wischen mit dem Finger; die Tastatur bleibt zu. Ein Tippen ohne Bewegung setzt den Cursor und öffnet die Eingabe. Mit zwei Fingern zoomen Sie per Pinch.
