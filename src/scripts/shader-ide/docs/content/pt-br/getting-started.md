@@ -3,7 +3,7 @@ title: Primeiros passos
 summary: O que este IDE faz e como a tela é organizada
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ Este IDE lê no navegador o código-fonte dos shaders dos pacotes URP e Core da 
 7. **Zoom**: à direita da barra de status abaixo do editor. `−` e `+` mudam o zoom em passos; clique no número para voltar ao padrão.
 
 Arraste a borda direita do painel lateral para redimensioná-lo (clique duplo para a largura padrão).
+
+Uma faixa abaixo do IDE mostra o nome da página atual. Clique em **Mostrar introdução** para ver uma breve introdução e links para as outras páginas e para as páginas de código-fonte.
 
 ## Seus primeiros cinco minutos
 

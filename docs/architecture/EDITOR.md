@@ -22,7 +22,7 @@ IDE 화면은 `src/scripts/shader-ide/`에 있다. `entry-mount.ts` → `bootstr
 | 좁은 화면 | `ui/narrow-layout.ts` | 사이드 칸이 편집기 위 서랍이 되고, 막대 버튼은 편집기 도구 막대 왼쪽 끝으로 간다 |
 | 도움말 | `docs/help-docs.ts`, `docs/content/<언어>/*.md`, `ui/docs-sitemap.ts`, `docs/toc.ts` | `content/en`이 원본 목록이고, 번역이 없는 문서는 영어로 보이며 표시가 붙는다. Documents 페이지는 전체를, 다른 페이지는 목차만 싣고 본문은 `/ide-help-docs/<언어>.json`에서 받는다. 스크린샷은 `pnpm shots:help` |
 
-**주소**: 코드 화면에서 패키지 파일은 그 파일의 진입 페이지 경로(`/urp/ShaderLibrary/Lighting.hlsl/`)로 보인다. 진입 페이지는 기본 언어에만 있어서, 다른 언어와 워크스페이스 파일은 `?file=<id>`를 쓴다. `line`/`col`은 처음 연 파일에만 붙는다(`bootstrap/workbench-pages-session.ts`).
+**주소**: 코드 화면에서 패키지 파일은 그 파일의 진입 페이지 경로(`/urp/ShaderLibrary/Lighting.hlsl/`)로 보인다. 진입 페이지는 모든 언어가 함께 쓰므로(방문자의 IDE 언어로 보인다) 모든 언어가 이 경로를 쓰고, 페이지가 없는 워크스페이스 파일만 `?file=<id>`를 쓴다. `line`/`col`은 처음 연 파일에만 붙는다(`bootstrap/workbench-pages-session.ts`).
 
 ## 3. 문서와 모델
 

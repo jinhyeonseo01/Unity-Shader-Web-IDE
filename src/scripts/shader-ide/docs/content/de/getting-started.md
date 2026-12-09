@@ -3,7 +3,7 @@ title: Erste Schritte
 summary: Was diese IDE kann und wie der Bildschirm aufgebaut ist
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ Diese IDE liest die Shader-Quellen der Unity-6-Pakete URP und Core im Browser, o
 7. **Zoom**: rechts in der Statusleiste unter dem Editor. `−` und `+` ändern den Zoom stufenweise; ein Klick auf die Zahl stellt den Standardwert wieder her.
 
 Ziehen Sie den rechten Rand des Seitenpanels, um seine Breite zu ändern (Doppelklick für die Standardbreite).
+
+Ein Streifen unter der IDE nennt die aktuelle Seite. Klicken Sie darin auf **Einführung anzeigen**, um eine kurze Einführung und Links zu den anderen Seiten und den Quellseiten zu öffnen.
 
 ## Ihre ersten fünf Minuten
 

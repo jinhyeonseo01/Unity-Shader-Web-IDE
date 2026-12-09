@@ -3,7 +3,7 @@ title: Finding files
 summary: Files panel search and filters, the Files tab, and a page for every file
 section: reading
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## Files panel
@@ -36,4 +36,4 @@ The Files panel on the left is a tree by package: **URP**, **URP Config**, **Cor
 
 ## A page for every file
 
-Every package file has its own address. `Lighting.hlsl`, for example, is `/urp/ShaderLibrary/Lighting.hlsl/`. Opening it starts the IDE with that file open, and expanding the **Full source** strip at the bottom shows the whole source as plain text. Search engines find the sources through these addresses.
+Every package file has its own address. `Lighting.hlsl`, for example, is `/urp/ShaderLibrary/Lighting.hlsl/`. Opening it starts the IDE with that file open, and expanding the **Full source** strip at the bottom shows the whole source as plain text. Search engines find the sources through these addresses. The address is the same in every language: the IDE around the file is in English at first, and afterwards in the language you last used the IDE in.

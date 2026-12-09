@@ -1,5 +1,6 @@
 ---
 import IdePage from "../../components/IdePage.astro";
+import { IDE_DEFAULT_LOCALE } from "../../lib/ide-page-config";
 ---
 
-<IdePage locale="ko" workbenchPage="edit" initialEditable={true} />
+<IdePage locale={IDE_DEFAULT_LOCALE} workbenchPage="edit" initialEditable={true} />

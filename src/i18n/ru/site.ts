@@ -46,7 +46,6 @@ export const SITE_TEXT: SiteTextTable = {
     heading: "Unity URP/Core Shader IntelliSense",
     description:
       "Эта IDE позволяет изучать код шейдеров Unity 6 URP/Core, переходить к определениям и ссылкам, редактировать рабочие области и просматривать индекс символов и граф.",
-    note: "Эта сводка предназначена для поисковых роботов и браузеров без JavaScript.",
     filesHeading: "Типичные файлы шейдеров",
     routesHeading: "Разделы IDE",
     routeLabels: {
@@ -57,23 +56,14 @@ export const SITE_TEXT: SiteTextTable = {
       docs: "Документы",
     },
   },
-  scaffold: {
-    internalLinksLabel: "Связанные ссылки IDE",
+  introPanel: {
+    showLabel: "Показать описание",
+    hideLabel: "Скрыть описание",
     homeLabel: "Главная",
     browserRequirements: "Нужны JavaScript и современный браузер.",
-    summaryLead:
-      "Эта веб-IDE создана для чтения исходного кода шейдеров Unity 6 URP/Core в браузере с переходом к определениям и ссылкам, IntelliSense и редактированием в рабочих областях.",
-    featuresHeading: "Основные возможности",
-    supportLinksHeading: "Связанные руководства",
     sourceIndexHeading: "Полный индекс исходников шейдеров",
     sourceIndexLabel: "Индекс исходников шейдеров",
     symbolIndexLabel: "Индекс символов HLSL",
-    sourceIndexDescription:
-      "Эти ссылки ведут на страницы исходников, отрисованные на сервере, по которым могут пройти поисковые роботы.",
-    representativeFilesDescription:
-      "Эти идентификаторы файлов — типичные точки входа шейдеров URP/Core, на которые опирается эта IDE.",
-    workbenchLinksDescription:
-      "Эти страницы IDE охватывают чтение кода, редактирование рабочих областей, поиск символов, граф и встроенную документацию.",
     featureList: [
       "Просмотр исходников шейдеров Unity 6 URP/Core",
       "Переход к определению, ссылки и автодополнение",

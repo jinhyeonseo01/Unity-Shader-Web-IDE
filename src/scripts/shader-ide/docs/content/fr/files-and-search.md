@@ -3,7 +3,7 @@ title: Trouver des fichiers
 summary: Recherche et filtres du panneau Fichiers, l'onglet Fichiers et une page pour chaque fichier
 section: reading
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## Panneau Fichiers
@@ -36,4 +36,4 @@ Le panneau Fichiers à gauche est une arborescence par paquet : **URP**, **URP C
 
 ## Une page pour chaque fichier
 
-Chaque fichier de paquet a sa propre adresse. `Lighting.hlsl`, par exemple, est à `/urp/ShaderLibrary/Lighting.hlsl/`. L'ouvrir lance l'IDE avec ce fichier ouvert, et déplier la bande **Full source** en bas affiche toute la source en texte brut. Les moteurs de recherche trouvent les sources grâce à ces adresses.
+Chaque fichier de paquet a sa propre adresse. `Lighting.hlsl`, par exemple, est à `/urp/ShaderLibrary/Lighting.hlsl/`. L'ouvrir lance l'IDE avec ce fichier ouvert, et déplier la bande **Full source** en bas affiche toute la source en texte brut. Les moteurs de recherche trouvent les sources grâce à ces adresses. L'adresse est la même dans toutes les langues : l'IDE s'affiche d'abord en anglais, puis dans la dernière langue dans laquelle vous l'avez utilisé.

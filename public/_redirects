@@ -3,3 +3,7 @@
 # Code pages of the old book site (/generated/<version>/code/...), found in search results.
 /generated/:version/code/URP/* /urp/:splat 301
 /generated/:version/code/CORE/* /core/:splat 301
+# English moved from /en/ to the root (Korean is now /ko/): links to the old
+# English pages land on the same page at its new address.
+/en /  301
+/en/* /:splat 301

@@ -3,7 +3,7 @@ title: Primeros pasos
 summary: Qué hace este IDE y cómo está organizada la pantalla
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ Este IDE lee en el navegador el código fuente de los shaders de los paquetes UR
 7. **Zoom**: a la derecha de la barra de estado bajo el editor. `−` y `+` cambian el zoom por pasos; haz clic en el número para volver al valor predeterminado.
 
 Arrastra el borde derecho del panel lateral para cambiar su ancho (doble clic para el ancho predeterminado).
+
+Una franja bajo el IDE muestra el nombre de la página actual. Pulsa **Mostrar introducción** para ver una breve introducción y enlaces a las demás páginas y a las páginas de código fuente.
 
 ## Tus primeros cinco minutos
 

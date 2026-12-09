@@ -3,7 +3,7 @@ title: Dateien finden
 summary: Suche und Filter im Dateien-Panel, der Tab „Dateien“ und eine eigene Seite für jede Datei
 section: reading
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## Dateien-Panel
@@ -36,4 +36,4 @@ Das Dateien-Panel links ist ein Baum nach Paketen: **URP**, **URP Config**, **Co
 
 ## Eine eigene Seite für jede Datei
 
-Jede Paketdatei hat ihre eigene Adresse. `Lighting.hlsl` etwa liegt unter `/urp/ShaderLibrary/Lighting.hlsl/`. Beim Öffnen startet die IDE mit dieser Datei, und wenn Sie den Streifen **Full source** unten aufklappen, sehen Sie die ganze Quelle als reinen Text. Suchmaschinen finden die Quellen über diese Adressen.
+Jede Paketdatei hat ihre eigene Adresse. `Lighting.hlsl` etwa liegt unter `/urp/ShaderLibrary/Lighting.hlsl/`. Beim Öffnen startet die IDE mit dieser Datei, und wenn Sie den Streifen **Full source** unten aufklappen, sehen Sie die ganze Quelle als reinen Text. Suchmaschinen finden die Quellen über diese Adressen. Die Adresse ist in allen Sprachen gleich: Die IDE erscheint zuerst auf Englisch und danach in der Sprache, in der Sie sie zuletzt benutzt haben.

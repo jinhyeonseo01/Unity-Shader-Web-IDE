@@ -55,7 +55,7 @@ release/index-v5/ (배포용 사본, git)         │   └ 그 밖(키워드, �
 
 ## 3. 페이지
 
-기본 언어는 한국어이고, 다른 9개 언어(en, zh-cn, zh-tw, ja, ru, fr, es, pt-br, de)는 주소 앞에 언어 코드가 붙는다. 언어 목록은 `src/lib/locale-codes.mjs` 한 곳에 있다.
+기본 언어는 영어(루트)이고, 다른 9개 언어(ko, zh-cn, zh-tw, ja, ru, fr, es, pt-br, de)는 주소 앞에 언어 코드가 붙는다. 예전 영어 주소 `/en/...`는 루트로 301 이동한다(`public/_redirects`). 언어 목록은 `src/lib/locale-codes.mjs` 한 곳에 있다.
 
 | 경로 | 화면 |
 |---|---|

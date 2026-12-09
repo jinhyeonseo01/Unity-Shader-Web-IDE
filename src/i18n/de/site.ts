@@ -46,7 +46,6 @@ export const SITE_TEXT: SiteTextTable = {
     heading: "IntelliSense für Unity URP/Core-Shader",
     description:
       "Mit dieser IDE erkunden Sie den Shader-Code von Unity 6 URP/Core, springen zwischen Definitionen und Referenzen, bearbeiten Arbeitsbereiche und durchsuchen Symbolindex und Graph.",
-    note: "Diese Zusammenfassung ist für Crawler ohne JavaScript und einfache Browser.",
     filesHeading: "Repräsentative Shader-Dateien",
     routesHeading: "IDE-Seiten",
     routeLabels: {
@@ -57,23 +56,14 @@ export const SITE_TEXT: SiteTextTable = {
       docs: "Dokumente",
     },
   },
-  scaffold: {
-    internalLinksLabel: "Verwandte IDE-Links",
+  introPanel: {
+    showLabel: "Einführung anzeigen",
+    hideLabel: "Einführung ausblenden",
     homeLabel: "Start",
     browserRequirements: "Erfordert JavaScript und einen modernen Browser.",
-    summaryLead:
-      "Diese Web-IDE dient zum Lesen des Shader-Quellcodes von Unity 6 URP/Core im Browser, mit Definitionen, Referenzen, IntelliSense und Bearbeitung von Arbeitsbereichen.",
-    featuresHeading: "Hauptfunktionen",
-    supportLinksHeading: "Verwandte Anleitungen",
     sourceIndexHeading: "Vollständiger Index des Shader-Quellcodes",
     sourceIndexLabel: "Index des Shader-Quellcodes",
     symbolIndexLabel: "HLSL-Symbolindex",
-    sourceIndexDescription:
-      "Diese Links führen zu serverseitig gerenderten Quellcodeseiten, denen Crawler folgen können.",
-    representativeFilesDescription:
-      "Diese Dateikennungen sind repräsentative Einstiegspunkte der URP/Core-Shader, auf die sich die IDE stützt.",
-    workbenchLinksDescription:
-      "Diese IDE-Seiten decken Codelesen, Bearbeitung von Arbeitsbereichen, Symbolsuche, Graph-Erkundung und die integrierte Dokumentation ab.",
     featureList: [
       "Navigation im Shader-Quellcode von Unity 6 URP/Core",
       "Gehe zu Definition, Referenzen und Autovervollständigung",

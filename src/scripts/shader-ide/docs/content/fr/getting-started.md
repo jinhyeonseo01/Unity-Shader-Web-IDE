@@ -3,7 +3,7 @@ title: Pour commencer
 summary: Ce que fait cet IDE et comment l'écran est organisé
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ Cet IDE lit les sources des shaders des paquets Unity 6 URP et Core dans le navi
 7. **Zoom** : à droite de la barre d'état sous l'éditeur. `−` et `+` changent le zoom par paliers ; cliquez sur le nombre pour revenir à la valeur par défaut.
 
 Faites glisser le bord droit du panneau latéral pour le redimensionner (double-clic pour la largeur par défaut).
+
+Une bande sous l'IDE indique la page en cours. Cliquez sur **Afficher la présentation** pour lire une courte présentation et des liens vers les autres pages et les pages de sources.
 
 ## Vos cinq premières minutes
 

@@ -46,7 +46,6 @@ export const SITE_TEXT: SiteTextTable = {
     heading: "Unity URP/Core Shader IntelliSense",
     description:
       "Unity 6 URP/Core shader 코드 탐색, 정의/참조 이동, 워크스페이스 편집, 심볼 인덱스/그래프 탐색을 제공하는 IDE입니다.",
-    note: "JavaScript를 사용할 수 없는 환경을 위한 요약 목록입니다.",
     filesHeading: "대표 셰이더 코드 파일",
     routesHeading: "IDE 주요 페이지",
     routeLabels: {
@@ -57,23 +56,14 @@ export const SITE_TEXT: SiteTextTable = {
       docs: "문서",
     },
   },
-  scaffold: {
-    internalLinksLabel: "IDE 관련 링크",
+  introPanel: {
+    showLabel: "소개 보기",
+    hideLabel: "소개 숨기기",
     homeLabel: "홈",
     browserRequirements: "JavaScript와 최신 브라우저가 필요합니다.",
-    summaryLead:
-      "Unity 6 URP/Core 기본 셰이더 소스를 브라우저에서 읽고, 정의/참조 이동과 인텔리센스, 워크스페이스 편집 흐름까지 함께 탐색할 수 있는 웹 IDE입니다.",
-    featuresHeading: "주요 기능",
-    supportLinksHeading: "관련 문서 링크",
     sourceIndexHeading: "전체 셰이더 소스 인덱스",
     sourceIndexLabel: "셰이더 소스 인덱스",
     symbolIndexLabel: "HLSL 심볼 색인",
-    sourceIndexDescription:
-      "아래 링크는 검색엔진이 따라갈 수 있는 서버 렌더링 파일별 소스 페이지입니다.",
-    representativeFilesDescription:
-      "아래 파일 ID는 이 IDE가 기본적으로 탐색하는 대표적인 URP/Core 셰이더 기준점입니다.",
-    workbenchLinksDescription:
-      "아래 페이지들은 코드 읽기, 워크스페이스 편집, 심볼 검색, 그래프 탐색, 문서 확인을 위한 IDE 주요 진입점입니다.",
     featureList: [
       "Unity 6 URP/Core 셰이더 코드 탐색",
       "정의/참조 이동과 자동완성",

@@ -10,13 +10,25 @@ import {
   isSitemapEligiblePath,
 } from "./src/lib/seo-route-policy.mjs";
 import { getLocaleInfo } from "./src/lib/locale-codes.mjs";
+import { buildSymbolPages } from "./src/lib/symbol-pages.mjs";
 import markdownTableWrap from "./src/plugins/markdown-table-wrap.mjs";
 
 const siteUrl = (process.env.SITE_URL || "https://uslearn.clerindev.com").replace(/\/+$/, "");
 const viteCacheDir = process.env.VITE_CACHE_DIR || ".cache/vite-site-seo";
 
+// Symbol pages marked noindex (buildSymbolPages decides) stay out of the
+// sitemap. Read when the sitemap is written, after the index exists.
+let noindexSymbolPaths = null;
+function isNoindexSymbolPath(pathname) {
+  noindexSymbolPaths ??= new Set(buildSymbolPages(undefined, { expansions: false })
+    .filter((symbol) => !symbol.indexable)
+    .map((symbol) => symbol.routePath));
+  return noindexSymbolPaths.has(pathname);
+}
+
 function includeInSitemap(page) {
-  return isSitemapEligiblePath(new URL(page).pathname);
+  const { pathname } = new URL(page);
+  return isSitemapEligiblePath(pathname) && !isNoindexSymbolPath(pathname);
 }
 
 function withSitemapLocalePrefix(routePath, locale) {

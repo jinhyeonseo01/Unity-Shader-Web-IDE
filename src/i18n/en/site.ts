@@ -1,5 +1,5 @@
-// Build-time text (SEO descriptions, the no-JavaScript summary, the crawler
-// scaffold, help section names). English is complete; other locales fall back
+// Build-time text (SEO descriptions, the no-JavaScript summary, the intro
+// strip under the IDE, help section names). English is complete; other locales fall back
 // to it per entry (getSiteText).
 import type { SiteText } from "../types";
 import { SITE_NAME } from "../../lib/site-config";
@@ -49,7 +49,6 @@ export const SITE_TEXT: SiteText = {
     heading: "Unity URP/Core Shader IntelliSense",
     description:
       "This IDE provides Unity 6 URP/Core shader code exploration, definition/reference navigation, workspace editing, and symbol index/graph browsing.",
-    note: "This summary is provided for non-JavaScript crawlers and basic browsers.",
     filesHeading: "Representative Shader Files",
     routesHeading: "IDE Surfaces",
     routeLabels: {
@@ -60,23 +59,14 @@ export const SITE_TEXT: SiteText = {
       docs: "Documents",
     },
   },
-  scaffold: {
-    internalLinksLabel: "Related IDE links",
+  introPanel: {
+    showLabel: "Show intro",
+    hideLabel: "Hide intro",
     homeLabel: "Home",
     browserRequirements: "Requires JavaScript and a modern browser.",
-    summaryLead:
-      "This web IDE is built for reading shipped Unity 6 URP/Core shader sources in the browser while moving through definitions, references, IntelliSense, and workspace editing flows.",
-    featuresHeading: "Core Capabilities",
-    supportLinksHeading: "Related Guides",
     sourceIndexHeading: "Complete Shader Source Index",
     sourceIndexLabel: "Shader Source Index",
     symbolIndexLabel: "HLSL symbol index",
-    sourceIndexDescription:
-      "These links point to server-rendered source pages that search crawlers can follow.",
-    representativeFilesDescription:
-      "These file IDs are representative URP/Core shader entry points that this IDE uses as practical reference anchors.",
-    workbenchLinksDescription:
-      "These IDE pages cover code reading, workspace editing, symbol search, graph exploration, and built-in documentation.",
     featureList: [
       "Unity 6 URP/Core shader source browsing",
       "Go to definition, references, and completion",

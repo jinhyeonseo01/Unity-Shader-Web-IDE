@@ -27,6 +27,7 @@ export type IdeSymbolSeo = {
   packageVersion: string;
   useCount: number;
   usedInFiles: number;
+  indexable: boolean; // indexed by search engines and listed in the sitemap (see buildSymbolPages)
   usedIn: Array<{ fileId: string; fileRoutePath: string; count: number }>; // most uses first
   definitions: IdeSymbolDefinition[];
 };

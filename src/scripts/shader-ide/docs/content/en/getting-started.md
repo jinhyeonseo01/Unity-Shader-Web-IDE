@@ -3,7 +3,7 @@ title: Getting started
 summary: What this IDE does and how the screen is laid out
 section: start
 order: 10
-updated: 2026-12-03
+updated: 2026-12-10
 aliases: [overview]
 ---
 
@@ -22,6 +22,8 @@ This IDE reads the shader sources of the Unity 6 URP and Core packages in the br
 7. **Zoom**: at the right of the status bar under the editor. `−` and `+` step the zoom; click the number to go back to the default.
 
 Drag the right edge of the side panel to resize it (double-click for the default width).
+
+A strip under the IDE names the current page. Click **Show intro** on it for a short introduction and links to the other pages and the source pages.
 
 ## Your first five minutes
 

@@ -5,6 +5,7 @@ import { SITE_NAME } from "../lib/site-config";
 import { versionOfFileId } from "../lib/ide-source-index.mjs";
 import { countOf, packageLabelOf } from "../lib/source-list-format.mjs";
 import { SEO_DESCRIPTION_BUDGET, appendWhileFits, shortenSeoText, withSiteName } from "../lib/seo";
+import { SOURCE_CONTENT_LOCALE } from "../lib/seo-route-policy.mjs";
 
 export type ShaderFilePageFile = {
   fileId: string;
@@ -38,7 +39,7 @@ const seoDescription = appendWhileFits(
 ---
 
 <IdeLayout
-  locale="ko"
+  locale={SOURCE_CONTENT_LOCALE}
   workbenchPage="code"
   seoTitle={seoTitle}
   seoDescription={seoDescription}

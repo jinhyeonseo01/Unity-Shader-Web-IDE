@@ -33,6 +33,12 @@ const isBuiltinApi = (definition) => definition.package === "Built-in"
   && !INTERNAL_NAME_RE.test(definition.name) && !VENDOR_LIBRARY_RE.test(definition.fileId);
 const ROLE_DECL = 0;
 const USED_IN_LIMIT = 12; // files listed on a symbol page (most uses first)
+// Pages search engines index: a reviewed description, a doc comment in the
+// source, or uses in at least this many files (a shared API rather than one
+// file's helper). The other pages stay for links and the IDE, marked noindex
+// and left out of the sitemap, so thousands of code-only pages do not read as
+// thin content.
+const INDEXED_MIN_USED_IN_FILES = 3;
 
 // Name part of a symbol id: `<file>#function:Name(args)~2` -> `Name`.
 const nameOfSymbolId = (id) => id.replace(/^.*[#/:]([A-Za-z_][A-Za-z0-9_]*)(?:\(.*\))?(?:@\d+)?(?:~\d+)?$/, "$1");
@@ -153,8 +159,9 @@ let pagesCache = null; // { root, pages, expanded }
  * `line`/`col` are 1-based. `packageVersion`: the package version (e.g. "17.6"), or the
  * editor version (e.g. "6000.6") when every definition is a built-in CGInclude.
  * `usedIn`: the files with the most uses (internal links to their file pages).
+ * `indexable`: whether search engines index the page (INDEXED_MIN_USED_IN_FILES).
  * @returns {Array<{ name: string, routePath: string, description: string, kinds: string[], packages: string[], packageVersion: string,
- *   useCount: number, usedInFiles: number,
+ *   useCount: number, usedInFiles: number, indexable: boolean,
  *   usedIn: Array<{ fileId: string, fileRoutePath: string, count: number }>,
  *   definitions: Array<{ name: string, kind: string, fileId: string, package: string, line: number, col: number, detail: string, fileRoutePath: string, code: string, doc: string,
  *     fields: Array<{ type: string, name: string, semantic: string }>, expansion: string }> }>}
@@ -245,15 +252,17 @@ function collectSymbolPages(generatedRoot) {
     for (const s of spellings) {
       for (const [fileIndex, count] of useFiles.get(s) ?? []) perFile.set(fileIndex, (perFile.get(fileIndex) ?? 0) + count);
     }
+    const description = descriptions[name] ?? "";
     pages.push({
       name,
       routePath: toIdeSymbolRoutePath(name),
-      description: descriptions[name] ?? "",
+      description,
       kinds: [...new Set(definitions.map((d) => d.kind))],
       packages: [...new Set(definitions.map((d) => d.package))],
       packageVersion: definitions.every((d) => d.package === "Built-in") ? editorVersion : packageVersion,
       useCount: uses,
       usedInFiles: perFile.size,
+      indexable: !!description || definitions.some((d) => d.doc) || perFile.size >= INDEXED_MIN_USED_IN_FILES,
       usedIn: [...perFile]
         .map(([fileIndex, count]) => ({ fileId: files[fileIndex]?.fileId, count }))
         .filter((u) => u.fileId && hasIdeFileRoute(u.fileId))
