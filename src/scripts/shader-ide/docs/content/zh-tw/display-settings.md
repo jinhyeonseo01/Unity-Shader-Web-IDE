@@ -1,9 +1,9 @@
 ---
 title: 顯示設定與重設
-summary: 未啟用程式碼淡化、最近記錄、重設設定與資料、除錯
+summary: 未啟用程式碼淡化、最近記錄、重設設定與資料、偵錯
 section: analysis
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
@@ -21,7 +21,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 ## 重設設定
 
-依項目還原預設值。每一行的 **重設** 只還原該項，頂端的 **全部重設** 一次還原全部四項。工作區檔案、最近記錄與 Debug 不受影響。
+依項目還原預設值。每一行的 **重設** 只還原該項，頂端的 **全部重設** 一次還原全部四項。工作區檔案、最近記錄與偵錯不受影響。
 
 - **顯示**：重新開啟淡化未啟用程式碼。
 - **關鍵字**：著色器預設、渲染環境（包括平台）與自行加入的關鍵字。
@@ -32,6 +32,6 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 **重設資料** 會刪除工作區的所有檔案、分析器連結、工作區分頁和編輯工作階段。此操作無法復原，請先把需要的檔案匯出為 ZIP。
 
-## 除錯 — 執行階段追蹤
+## 偵錯 — 執行階段追蹤
 
 供開發者使用。開啟後會把頁面和分析 worker 的動作記錄到瀏覽器主控台。不必重新整理即可生效，重設設定也不會改變它。回報問題時附上主控台記錄，會更容易找到原因。

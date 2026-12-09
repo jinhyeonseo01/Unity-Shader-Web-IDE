@@ -3,7 +3,7 @@ title: 分析器与关键字
 summary: 宿主着色器与 Pass、渲染环境、预设与单个关键字，以及变淡的代码
 section: analysis
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -24,14 +24,14 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 
 `.hlsl` 头文件自己并不知道有哪些关键字：声明它们的是 include 它的着色器 Pass。
 
-- **Host .shader**：使用这个头文件的着色器。打开文件时会自动选好。例如 `LitForwardPass.hlsl` 对应 `Lit.shader`。
-- **Pass / Program Scope**：默认是 **Auto infer**，会找到 include 这个文件的 Pass（`Auto inferred: HLSLPROGRAM 113-190`）。从列表中选择其他块，就会改在那个 Pass 中分析这个文件。
+- **宿主 .shader**：使用这个头文件的着色器。打开文件时会自动选好。例如 `LitForwardPass.hlsl` 对应 `Lit.shader`。
+- **Pass / 程序范围**：默认是 **自动推断**，会找到 include 这个文件的 Pass（`自动推断：HLSLPROGRAM 113-190`）。从列表中选择其他块，就会改在那个 Pass 中分析这个文件。
 - 下方的蓝色框概括了这个文件当前所处的分析上下文。
 - `.shader` 文件有自己的 Pass，因此不需要宿主。
 
 ## 渲染环境
 
-**宏连接** 框中 **预设 · 渲染环境** 标签页下方的 **渲染环境**，按 Unity 中 URP Asset 检查器的方式选择设置。IDE 用这些设置开启的 URP 关键字和平台 define 进行分析。
+**宏连接** 框中 **预设 · 渲染环境** 标签页下方的 **渲染环境**，按 Unity 中 URP Asset Inspector的方式选择设置。IDE 用这些设置开启的 URP 关键字和平台 define 进行分析。
 
 - **平台**：构建目标的图形 API（D3D11、Vulkan Android、Metal iOS……）。不同平台会改变 Unity 添加的 define（`SHADER_API_*`、`UNITY_NO_DXT5nm` 等）。无法直接测量的平台会标记为 **推断**。
 - **环境预设**：URP 模板中的 **PC Forward+**（PC_RPAsset），只换了渲染路径的同一资源 **PC Forward**、**PC Deferred**、**PC Deferred+**，**Mobile Forward**（Mobile_RPAsset），以及关闭所有 URP 关键字的 **关闭**。修改下面任意一个值都会变成 **自定义**。场景假设、平台和 Player · Graphics 设置保持不变。
@@ -80,11 +80,11 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 | 分区 | 内容 |
 |---|---|
 | 当前着色器上下文 | 分析这个文件的 Pass 用 `#pragma` 声明的所有关键字。同时出现在下面分区中的关键字会注明所属分区 |
-| URP Asset / Renderer | 主光源与附加光源、阴影与软阴影、光照层与 Cookie、渲染路径（簇光源循环、原生渲染通道、G-buffer 法线）、渲染层、LOD 交叉淡化、Alpha 输出 |
+| URP Asset / Renderer | 主光源与附加光源、阴影与软阴影、光照层与 Cookie、渲染路径（集群光照循环、原生渲染 Pass、G-buffer 法线）、渲染层、LOD 交叉淡化、Alpha 输出 |
 | GI / 探针 | 探针体积、SH 求值、反射探针的混合/盒体投影/图集、光照贴图双三次采样、Shadowmask 与 Subtractive 混合 |
 | Renderer Feature | Renderer Feature 开启的关键字：屏幕空间环境光遮蔽与辐照度、屏幕空间阴影、DBuffer 贴花、屏幕空间反射 |
-| 对象 / 引擎状态 | 引擎按每次绘制设置的关键字：对象上的光照贴图、实例化、雾模式、XR 立体、点光源阴影 Pass、调试视图 |
-| 材质 | 材质检视器设置的关键字（Lit、SimpleLit、ComplexLit、Terrain、Particles），例如 `_NORMALMAP`、`_EMISSION` |
+| 对象 / 引擎状态 | 引擎按每次绘制设置的关键字：对象上的光照贴图、实例化、雾模式、XR 立体、精确光源阴影 Pass、调试视图 |
+| 材质 | 材质 Inspector 设置的关键字（Lit、SimpleLit、ComplexLit、Terrain、Particles），例如 `_NORMALMAP`、`_EMISSION` |
 | Shader Graph | Shader Graph 写入其生成着色器的 define：`SHADERGRAPH_PREVIEW`（图编辑器的所有预览）和 `SHADERGRAPH_PREVIEW_MAIN`（主预览）。打开后可按预览的编译方式阅读 Custom Function 文件。与 Unity 设置一样，即使没有声明也会被定义 |
 | Unity Player 设置 | 不是关键字，而是 Unity 根据 Player 设置定义的 define（颜色空间、光照贴图与法线贴图编码、着色器精度、虚拟纹理、Vulkan pre-transform）。开启后即使没有声明也会被定义为 1 |
 | 后处理 | 后处理、最终 blit、HDR 输出、超分辨率与镜头光晕 Pass 的关键字 |

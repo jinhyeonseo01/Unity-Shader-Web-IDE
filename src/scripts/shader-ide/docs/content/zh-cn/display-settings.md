@@ -3,7 +3,7 @@ title: 显示设置与重置
 summary: 非活动代码变淡、最近记录、重置设置与数据、调试
 section: analysis
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
@@ -21,7 +21,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 ## 重置设置
 
-按项目恢复默认值。每一行的 **重置** 只恢复该项，顶部的 **全部重置** 一次恢复全部四项。工作区文件、最近记录和 Debug 不受影响。
+按项目恢复默认值。每一行的 **重置** 只恢复该项，顶部的 **全部重置** 一次恢复全部四项。工作区文件、最近记录和调试不受影响。
 
 - **显示**：重新开启弱化非活动代码。
 - **关键字**：着色器预设、渲染环境（包括平台）和自行添加的关键字。

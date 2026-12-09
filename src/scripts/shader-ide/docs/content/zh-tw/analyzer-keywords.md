@@ -3,7 +3,7 @@ title: 分析器與關鍵字
 summary: 宿主著色器與 Pass、渲染環境、預設與個別關鍵字，以及淡化的程式碼
 section: analysis
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -31,7 +31,7 @@ Unity 著色器會針對每一種關鍵字組合分別編譯。像 `#pragma mult
 
 ## 渲染環境
 
-**巨集連接** 框中 **預設 · 渲染環境** 分頁下方的 **渲染環境**，以 Unity 中 URP Asset 檢閱器的方式選擇設定。IDE 用這些設定開啟的 URP 關鍵字和平台 define 進行分析。
+**巨集連接** 框中 **預設 · 渲染環境** 分頁下方的 **渲染環境**，以 Unity 中 URP Asset Inspector的方式選擇設定。IDE 用這些設定開啟的 URP 關鍵字和平台 define 進行分析。
 
 - **平台**：建置目標的圖形 API（D3D11、Vulkan Android、Metal iOS……）。不同平台會改變 Unity 加入的 define（`SHADER_API_*`、`UNITY_NO_DXT5nm` 等）。無法直接量測的平台會標示為 **推斷**。
 - **環境預設**：URP 範本中的 **PC Forward+**（PC_RPAsset），只換了渲染路徑的同一資源 **PC Forward**、**PC Deferred**、**PC Deferred+**，**Mobile Forward**（Mobile_RPAsset），以及關閉所有 URP 關鍵字的 **關閉**。修改下面任一個值都會變成 **自訂**。場景假設、平台和 Player · Graphics 設定維持不變。
@@ -53,7 +53,7 @@ Unity 著色器會針對每一種關鍵字組合分別編譯。像 `#pragma mult
 | Lit | Lit ForwardLit | GPU 實例化，法線、金屬度、遮蔽和自發光貼圖 |
 | ComplexLit | ComplexLit ForwardLit | Lit 加清漆（`_CLEARCOAT`） |
 | Terrain Lit | TerrainLit ForwardLit | 光照貼圖、法線與遮罩貼圖、高度混合、逐像素地形法線 |
-| Lit + Lightmaps | Lit ForwardLit | 使用光照貼圖的物件上的 Lit（`LIGHTMAP_ON`、方向性光照貼圖）。Shadowmask 在場景假設的 **Mixed 光源的光照模式** 中選擇 |
+| Lit + Lightmaps | Lit ForwardLit | 使用光照貼圖的物件上的 Lit（`LIGHTMAP_ON`、方向性光照貼圖）。Shadowmask 在場景假設的 **混合光源的光照模式** 中選擇 |
 | Lit + DOTS Instancing | Lit ForwardLit | 用 DOTS 實例化（Entities Graphics）取代 GPU 實例化 |
 | Lit + Motion Vectors | Lit MotionVectors | GPU 實例化、LOD 交叉淡化、預先計算的速度 |
 | Lit + XR Single Pass | Lit ForwardLit | Lit 加 XR Single Pass Instanced（`STEREO_INSTANCING_ON`） |
@@ -80,13 +80,13 @@ Unity 著色器會針對每一種關鍵字組合分別編譯。像 `#pragma mult
 | 區段 | 內容 |
 |---|---|
 | 目前著色器內容 | 分析這個檔案的 Pass 用 `#pragma` 宣告的所有關鍵字。同時出現在下面區段中的關鍵字會註明所屬區段 |
-| URP Asset / Renderer | 主光源與附加光源、陰影與軟陰影、光照層與 Cookie、渲染路徑（叢集光源迴圈、原生渲染通道、G-buffer 法線）、渲染層、LOD 交叉淡化、Alpha 輸出 |
+| URP Asset / Renderer | 主光源與附加光源、陰影與軟陰影、光照層與 Cookie、渲染路徑（叢集光照迴圈、原生渲染 Pass、G-buffer 法線）、渲染層、LOD 交叉淡化、Alpha 輸出 |
 | GI / 探針 | 探針體積、SH 求值、反射探針的混合/盒體投影/圖集、光照貼圖雙三次取樣、Shadowmask 與 Subtractive 混合 |
 | Renderer Feature | Renderer Feature 開啟的關鍵字：螢幕空間環境光遮蔽與輻照度、螢幕空間陰影、DBuffer 貼花、螢幕空間反射 |
-| 物件 / 引擎狀態 | 引擎在每次繪製時設定的關鍵字：物件上的光照貼圖、實例化、霧模式、XR 立體、點光源陰影 Pass、除錯檢視 |
-| 材質 | 材質檢閱器設定的關鍵字（Lit、SimpleLit、ComplexLit、Terrain、Particles），例如 `_NORMALMAP`、`_EMISSION` |
+| 物件 / 引擎狀態 | 引擎在每次繪製時設定的關鍵字：物件上的光照貼圖、實例化、霧模式、XR 立體、精確光源陰影 Pass、偵錯檢視 |
+| 材質 | 材質 Inspector 設定的關鍵字（Lit、SimpleLit、ComplexLit、Terrain、Particles），例如 `_NORMALMAP`、`_EMISSION` |
 | Shader Graph | Shader Graph 寫入其產生之著色器的 define：`SHADERGRAPH_PREVIEW`（圖形編輯器的所有預覽）和 `SHADERGRAPH_PREVIEW_MAIN`（主預覽）。開啟後可依預覽的編譯方式閱讀 Custom Function 檔案。與 Unity 設定一樣，即使沒有宣告也會被定義 |
-| Unity Player 設定 | 不是關鍵字，而是 Unity 依 Player 設定定義的 define（色彩空間、光照貼圖與法線貼圖編碼、著色器精度、虛擬材質、Vulkan pre-transform）。開啟後即使沒有宣告也會被定義為 1 |
+| Unity Player 設定 | 不是關鍵字，而是 Unity 依 Player 設定定義的 define（色彩空間、光照貼圖與法線貼圖編碼、著色器精度、虛擬紋理、Vulkan pre-transform）。開啟後即使沒有宣告也會被定義為 1 |
 | 後處理 | 後處理、最終 blit、HDR 輸出、超解析度與鏡頭光暈 Pass 的關鍵字 |
 | 2D / 自然 / 工具 | 2D 光源與精靈、SpeedTree、延遲光照、SSAO、螢幕空間反射、複製與 blit Pass 的關鍵字 |
 | 已儲存的自訂 | 清單中沒有、由你自己加入的名稱（**加入巨集**）。儲存在這個瀏覽器中 |

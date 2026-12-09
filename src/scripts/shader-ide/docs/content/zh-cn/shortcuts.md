@@ -1,9 +1,9 @@
 ---
 title: 键盘快捷键
-summary: 编辑器、Files 面板和整个页面使用的按键
+summary: 编辑器、文件面板和整个页面使用的按键
 section: reference
 order: 10
-updated: 2026-12-08
+updated: 2026-12-10
 ---
 
 `Ctrl(Cmd)` 在 Windows 和 Linux 上是 `Ctrl`，在 macOS 上是 `Cmd`。被浏览器或操作系统优先占用的按键（如 `F12`）可能无效。
@@ -42,7 +42,7 @@ updated: 2026-12-08
 | `Ctrl(Cmd)+Shift+Space` | 光标处调用的参数提示 |
 | `↑` / `↓`（提示打开时） | 上一个 / 下一个重载 |
 
-## 工作区的 Files 面板（焦点在面板中时）
+## 工作区的文件面板（焦点在面板中时）
 
 | 按键 | 操作 |
 |---|---|

@@ -3,7 +3,7 @@ title: 工作區
 summary: 在瀏覽器中的虛擬 Assets 資料夾裡撰寫和修改著色器
 section: workspace
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [workspace-files]
 ---
 
@@ -33,13 +33,13 @@ aliases: [workspace-files]
 
 | 範本 | 起始內容 |
 |---|---|
-| `.shader`（URP Unlit） | `.shader` 的預設範本。依 URP Unlit.shader 結構撰寫的無光照著色器（材質貼圖、顏色、Alpha 裁切、霧、DepthOnly 與 DepthNormalsOnly Pass） |
+| `.shader`（URP Unlit） | `.shader` 的預設範本。依 URP Unlit.shader 結構撰寫的無光照著色器（紋理、顏色、Alpha 裁切、霧、DepthOnly 與 DepthNormalsOnly Pass） |
 | `.shader`（URP Simple Lit，Blinn-Phong） | 接收陰影、附加光源和探針 GI 的光照著色器，附 ShadowCaster、DepthOnly、DepthNormalsOnly 和 Meta Pass |
 | `.shader`（uGUI Image / Canvas UI） | 處理 Mask 模板、`UNITY_UI_CLIP_RECT` 和 `UNITY_UI_ALPHACLIP` 的 UI 著色器 |
-| `.shader`（URP 全螢幕 Blit / PostFX） | 使用 Core `Blit.hlsl`（`Vert`、`_BlitTexture`）的全螢幕效果 |
+| `.shader`（URP Fullscreen Blit / PostFX） | 使用 Core `Blit.hlsl`（`Vert`、`_BlitTexture`）的全螢幕效果 |
 | `.shader`（URP Particles Unlit） | 在檔案內直接寫出頂點顏色、混合模式、霧與軟粒子的粒子著色器 |
-| `.urtshader`（Unified RT 包裝器） | Unified Ray Tracing 進入點，以及旁邊的一個 `.hlsl` include |
-| `.hlsl`（URP 輔助 include） | 使用 `Core.hlsl` 和 `Lighting.hlsl` 的主光源輔助函式 |
+| `.urtshader`（Unified RT wrapper） | Unified Ray Tracing 進入點，以及旁邊的一個 `.hlsl` include |
+| `.hlsl`（URP helper include） | 使用 `Core.hlsl` 和 `Lighting.hlsl` 的主光源輔助函式 |
 | `.hlsl`（Shader Graph Custom Function） | Shader Graph File 模式的自訂函式（`_float` 與 `_half`） |
 | `.hlsli` / `.cginc` | 附 include guard 的共用輔助檔案 |
 | `.compute`（RWTexture kernel） | `CSMain` kernel 範例 |
@@ -58,7 +58,7 @@ aliases: [workspace-files]
 - `Ctrl(Cmd)+C` / `X` / `V` 複製、剪下、貼上，`Ctrl(Cmd)+D` 建立複本
 - `Ctrl(Cmd)+Shift+C` 複製相對路徑（以 `Assets` 為基準，例如 `Shaders/Toon.hlsl`）
 - 用 `Ctrl(Cmd)` 與 `Shift` 可以多選。刪除與拖曳會作用於所有所選項目，其他命令作用於最後選取的一項。
-- 右鍵選單：開啟、在 Graph 中檢視（以此檔案為根的 Graph）、新增檔案、從範本新增、新增資料夾、剪下、複製、貼上、建立複本、複製相對路徑、重新命名、刪除、全部摺疊/展開
+- 右鍵選單：開啟、在圖譜中檢視（以此檔案為根的圖譜）、新增檔案、從範本新增、新增資料夾、剪下、複製、貼上、建立複本、複製相對路徑、重新命名、刪除、全部摺疊/展開
 
 拖放：
 
