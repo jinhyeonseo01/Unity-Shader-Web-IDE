@@ -28,6 +28,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.files.empty.generated": "Nenhum arquivo encontrado.",
   "layout.outline.title": "Estrutura",
   "layout.outline.subtitle": "Símbolos deste arquivo",
+  "layout.includeTree.title": "Includes",
+  "layout.includeTree.subtitle": "Ordem de leitura do arquivo do grafo",
   "layout.analyzerPanel.title": "Analisador",
   "layout.analyzerPanel.subtitle": "Shader host, passe e palavras-chave",
   "layout.toolPanel.aria": "Ferramentas",
@@ -596,6 +598,9 @@ export const GRAPH_TEXT: GraphTextTable = {
   "menu.openViewer": "Abrir em Shaders",
   "menu.openWorkspace": "Abrir em Workspaces",
   "menu.copyPath": "Copiar caminho",
+  "tree.aria": "Hierarquia de includes de {file}",
+  "tree.again": "Já incluído — primeiro a partir de {file}, linha {line}",
+  "tree.empty": "Sem includes",
   "error.noFiles": "Não há arquivos para desenhar",
   "error.bootstrap": "O grafo de includes não pôde iniciar: {reason}",
 };

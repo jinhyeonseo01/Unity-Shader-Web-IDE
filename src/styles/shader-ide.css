@@ -2162,6 +2162,51 @@
     white-space: nowrap;
   }
 
+  /* Include hierarchy of the Graph page (reference-graph/include-tree-panel.ts):
+     file-tree rows with a twisty; a file met again is greyed. */
+  .shader-code-viewer-root--ide .shader-ide-include-tree {
+    display: grid;
+    gap: 0.04rem;
+    align-content: start;
+    padding: 0.2rem 0;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-row {
+    display: grid;
+    grid-template-columns: 0.9rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.1rem;
+    min-height: 1.34rem;
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
+    padding-right: 0.4rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-row:focus-visible {
+    outline: 1px solid var(--ide-docs-accent);
+    outline-offset: -1px;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-row.is-marked {
+    background: var(--ide-active);
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-row.is-again {
+    color: var(--ide-muted);
+    font-style: italic;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-row.is-again .shader-ide-tree-icon {
+    opacity: 0.5;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-include-tree-twisty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #9a9a9a;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-outline-line {
     color: var(--ide-muted);
     font-size: 0.6rem;

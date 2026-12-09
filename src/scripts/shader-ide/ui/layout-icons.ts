@@ -16,6 +16,7 @@ import {
   Link,
   Ellipsis,
   ListCollapse,
+  Network,
 } from "lucide";
 import { createLucideIcon, type IconNode } from "../../shared/ui/lucide-icon";
 
@@ -26,7 +27,7 @@ export function replaceLayoutIcon(host: HTMLElement | null, iconNode: IconNode, 
 
 /** Rail buttons of the side panels show what the panel holds (file tree,
  *  outline); the open state is the pressed look of the button (2026-11-27). */
-export const SIDE_PANEL_ICONS = { files: FolderTree as IconNode, outline: ListTree as IconNode } as const;
+export const SIDE_PANEL_ICONS = { files: FolderTree as IconNode, outline: ListTree as IconNode, includes: Network as IconNode } as const;
 
 
 export function mountLayoutIcons(root: HTMLElement): void {

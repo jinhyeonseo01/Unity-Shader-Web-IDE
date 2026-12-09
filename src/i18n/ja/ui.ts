@@ -61,6 +61,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.files.title": "ファイル",
   "layout.outline.title": "アウトライン",
   "layout.outline.subtitle": "このファイルのシンボル",
+  "layout.includeTree.title": "インクルード",
+  "layout.includeTree.subtitle": "グラフのファイルを読む順序",
   "layout.analyzerPanel.title": "アナライザー",
   "layout.analyzerPanel.subtitle": "ホストシェーダー、パス、キーワード",
   "layout.toolPanel.aria": "ツール",
@@ -612,6 +614,9 @@ export const GRAPH_TEXT: GraphTextTable = {
   "menu.openViewer": "Shaders で開く",
   "menu.openWorkspace": "Workspaces で開く",
   "menu.copyPath": "パスをコピー",
+  "tree.aria": "{file} のインクルード階層",
+  "tree.again": "取り込み済み — 最初は {file} の {line} 行目",
+  "tree.empty": "インクルードはありません",
   "error.noFiles": "描くファイルがありません",
   "error.bootstrap": "インクルードグラフを開始できませんでした: {reason}",
 };

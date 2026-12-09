@@ -655,6 +655,7 @@ export function createWorkbenchPagesSurfaceController(
         mountShaderReferenceGraphs([state.layout.graphRootEl], graphManifestWithWorkspace(), {
           menuEl: state.layout.workspaceContextMenuEl,
           loadShaderStructure: shaderStructureOf,
+          treeListEl: state.layout.includeTreeListEl,
         });
         state.graphBootstrapped = true;
       })

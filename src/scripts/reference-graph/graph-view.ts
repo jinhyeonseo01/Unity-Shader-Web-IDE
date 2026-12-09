@@ -26,6 +26,7 @@ import {
   type ShaderPass,
   type ShaderStructureRow,
 } from "./include-graph-model";
+import { mountIncludeTreePanel } from "./include-tree-panel";
 import { ROW_HEIGHT, layoutNeighborhood, type LayoutRow, type NeighborLayout } from "./neighbor-layout";
 import { clampNeighborDepth, writeReferenceGraphSettingsDataset, type ReferenceGraphSettings } from "./graph-settings";
 import { formatReferenceGraphText, type RefGraphTextParams, type ReferenceGraphLocale, type ReferenceGraphTextKey } from "./i18n";
@@ -35,6 +36,8 @@ export type ReferenceGraphHost = {
   menuEl: HTMLElement;
   /** SubShader/Pass rows of a `.shader` (Index v5 unit `structure`); null when unknown. */
   loadShaderStructure: (fileId: string) => Promise<ShaderStructureRow[] | null>;
+  /** List element of the IDE's include hierarchy panel. */
+  treeListEl?: HTMLElement;
 };
 
 type Viewport = { x: number; y: number; scale: number };
@@ -179,6 +182,24 @@ export function mountGraphView(
     return measureContext.measureText(text).width;
   };
 
+  const treePanel = host.treeListEl
+    ? mountIncludeTreePanel(host.treeListEl, graph, {
+      aria: (file) => t("tree.aria", { file }),
+      again: (file, line) => t("tree.again", { file, line }),
+      empty: t("tree.empty"),
+    }, (fileId, action) => {
+      if (action === "focus") {
+        setFocus(fileId, "push", "keep");
+        return;
+      }
+      const key = layout?.rowOfFile.get(fileId);
+      if (!key) return;
+      select(key);
+      const row = layout?.rowByKey.get(key);
+      if (row) keepInView(row);
+    })
+    : null;
+
   // ---- persistence and URL ----
   function syncOutward(): void {
     root.dataset.fileId = focus;
@@ -268,6 +289,7 @@ export function mountGraphView(
       measure,
     });
     if (selected && !layout.rowByKey.has(selected)) selected = null;
+    treePanel?.show(focus, focusLines());
 
     // Edges.
     edgesGroup.replaceChildren();
@@ -411,9 +433,11 @@ export function mountGraphView(
       canvas.setAttribute("aria-activedescendant", id);
       if (row && row.kind === "file") status.dataset.selected = graph.files.get(row.fileId)!.displayPath;
       else delete status.dataset.selected;
+      treePanel?.mark(row?.kind === "file" ? row.fileId : null);
     } else {
       canvas.removeAttribute("aria-activedescendant");
       delete status.dataset.selected;
+      treePanel?.mark(null);
     }
     syncStatus();
   }

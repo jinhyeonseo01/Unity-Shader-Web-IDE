@@ -6,6 +6,8 @@ export function queryViewerLayout(root: HTMLElement): ViewerLayout {
     mainEl: root.querySelector<HTMLElement>("[data-ide-main]")!,
     filesPanelEl: root.querySelector<HTMLElement>("[data-ide-files-panel]")!,
     outlinePanelEl: root.querySelector<HTMLElement>("[data-ide-outline-panel]")!,
+    includeTreePanelEl: root.querySelector<HTMLElement>("[data-ide-include-tree-panel]")!,
+    includeTreeListEl: root.querySelector<HTMLElement>("[data-ide-include-tree-list]")!,
     sideRailEl: root.querySelector<HTMLElement>("[data-ide-side-rail]")!,
     tabStripEl: root.querySelector<HTMLElement>("[data-ide-tab-strip]")!,
     featureNavEl: root.querySelector<HTMLElement>("[data-ide-feature-nav]")!,

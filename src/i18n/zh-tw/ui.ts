@@ -61,6 +61,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.files.title": "檔案",
   "layout.outline.title": "大綱",
   "layout.outline.subtitle": "目前檔案的符號",
+  "layout.includeTree.title": "Include 階層",
+  "layout.includeTree.subtitle": "圖中檔案的讀取順序",
   "layout.analyzerPanel.title": "分析器",
   "layout.analyzerPanel.subtitle": "宿主著色器、Pass 與關鍵字",
   "layout.toolPanel.aria": "工具",
@@ -610,6 +612,9 @@ export const GRAPH_TEXT: GraphTextTable = {
   "menu.openViewer": "在 Shaders 中開啟",
   "menu.openWorkspace": "在 Workspaces 中開啟",
   "menu.copyPath": "複製路徑",
+  "tree.aria": "{file} 的 include 階層",
+  "tree.again": "已包含——最先來自 {file} 第 {line} 行",
+  "tree.empty": "沒有 include",
   "error.noFiles": "沒有可繪製的檔案",
   "error.bootstrap": "include 圖無法啟動：{reason}",
 };

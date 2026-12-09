@@ -30,6 +30,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.files.empty.generated": "Файлы не найдены.",
   "layout.outline.title": "Структура",
   "layout.outline.subtitle": "Символы этого файла",
+  "layout.includeTree.title": "Включения",
+  "layout.includeTree.subtitle": "Порядок чтения файла графа",
   "layout.analyzerPanel.title": "Анализатор",
   "layout.analyzerPanel.subtitle": "Хост-шейдер, проход и ключевые слова",
   "layout.toolPanel.aria": "Инструменты",
@@ -644,6 +646,9 @@ export const GRAPH_TEXT: GraphTextTable = {
   "menu.openViewer": "Открыть в Shaders",
   "menu.openWorkspace": "Открыть в Workspaces",
   "menu.copyPath": "Копировать путь",
+  "tree.aria": "Иерархия включений {file}",
+  "tree.again": "Уже включён — впервые из {file}, строка {line}",
+  "tree.empty": "Нет включений",
   "error.noFiles": "Нет файлов для отображения",
   "error.bootstrap": "Не удалось запустить граф включений: {reason}",
 };

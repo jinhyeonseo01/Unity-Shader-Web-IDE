@@ -29,6 +29,8 @@ export const VIEWER_TEXT = {
   "layout.files.empty.generated": "No files matched.",
   "layout.outline.title": "Outline",
   "layout.outline.subtitle": "Symbols in this file",
+  "layout.includeTree.title": "Includes",
+  "layout.includeTree.subtitle": "Read order of the graph's file",
   "layout.analyzerPanel.title": "Analyzer",
   "layout.analyzerPanel.subtitle": "Host shader, pass and keywords",
   "layout.toolPanel.aria": "Tools",
@@ -644,6 +646,9 @@ export const GRAPH_TEXT = {
   "menu.openViewer": "Open in Shaders",
   "menu.openWorkspace": "Open in Workspaces",
   "menu.copyPath": "Copy path",
+  "tree.aria": "Include hierarchy of {file}",
+  "tree.again": "Already included — first from {file}, line {line}",
+  "tree.empty": "No includes",
   "error.noFiles": "No files to draw",
   "error.bootstrap": "The include graph could not start: {reason}",
 } as const;

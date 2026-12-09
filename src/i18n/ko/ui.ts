@@ -30,6 +30,8 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.files.empty.generated": "일치하는 파일이 없습니다.",
   "layout.outline.title": "아웃라인",
   "layout.outline.subtitle": "이 파일의 심볼",
+  "layout.includeTree.title": "Include 계층",
+  "layout.includeTree.subtitle": "그래프 파일을 읽는 순서",
   "layout.analyzerPanel.title": "분석기",
   "layout.analyzerPanel.subtitle": "호스트 셰이더, Pass, 키워드",
   "layout.toolPanel.aria": "도구",
@@ -638,6 +640,9 @@ export const GRAPH_TEXT: GraphTextTable = {
   "menu.openViewer": "Shaders에서 열기",
   "menu.openWorkspace": "Workspaces에서 열기",
   "menu.copyPath": "경로 복사",
+  "tree.aria": "{file}의 include 계층",
+  "tree.again": "이미 포함됨 — {file}의 {line}줄에서 먼저 들어옴",
+  "tree.empty": "include가 없습니다",
   "error.noFiles": "그릴 파일이 없습니다",
   "error.bootstrap": "include 그래프를 시작하지 못했습니다: {reason}",
 };

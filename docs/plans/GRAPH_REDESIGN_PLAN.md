@@ -271,6 +271,7 @@ Sugiyama·Tagawa·Toda(1981)가 정리한 4단계가 지금도 Graphviz `dot`, E
   - `graph-view.ts`: 도구 막대(이전/다음, 경로, Pass 선택, ← include하는 곳 n / include n →, 간접 선, 폴더 묶기, 확대·맞춤·가운데), 행은 파일 트리와 같은 아이콘·색(`buildTreeItemContent`), 선은 SVG, 상태 줄. 클릭 선택(연결 밖은 흐리게), 더블클릭·Enter로 가운데 옮기기(남는 행은 200ms 미끄러짐, reduced-motion이면 없음), `+N` 배지·Space로 다음 열 열고 닫기, 화살표로 이동, Alt+←/→ 기록, 오른쪽 클릭 메뉴(가운데로, Shaders/Workspaces에서 열기, 경로 복사), 끌어 이동, 휠 확대, 빈 곳 더블클릭 맞춤.
   - `graph-settings.ts`: 세션에 남는 설정 `{ down, up, showImplied, groupFolders }`(`data-rg-settings`, 최근 기록의 `graphSettings`). URL은 `?file=&down=&up=`(기본값은 뺀다).
   - IDE와는 이벤트 둘: `shader-refgraph:set-root`(파일 패널 → 그래프), `shader-refgraph:state-changed`(그래프 → 파일 패널 표시·세션 저장). `.shader`의 Pass 줄은 `index-v5-bridge.ts`의 `shaderStructureOf`로 읽는다.
+- [x] **G4 Include 계층 트리**(2026-12-09): 왼쪽 레일의 사이드 뷰 `includes`(Graph 페이지에서만, Outline과 같은 장치). `include-tree-panel.ts`가 그래프 파일의 전처리 순서 트리를 그린다(두 단계까지 펼침, Pass를 고르면 그 Pass만). 다시 만난 파일은 흐리게, 툴팁에 처음 들어온 곳. 클릭은 그래프에서 선택, 더블클릭·Enter는 그 파일로 가운데 옮기기, 화살표·Home/End로 이동(`role="tree"`). 그래프에서 고른 파일은 트리에도 표시된다.
 
 ## 6. 결정 (2026-12-09)
 
