@@ -57,7 +57,7 @@ provider는 `bootstrap/monaco-provider-registry.ts`에 모여 있고, 모든 질
 **분석기**(Host 셰이더, Pass, 키워드):
 
 - 맨 위 **비활성 코드 흐리게 표시** 스위치(표시 설정과 같은 설정).
-- 분석기 문맥 브리지: 헤더를 어느 Host `.shader`·Pass 안에서 분석할지(`analysis-context-bridge*.ts`, 파일별 저장 `shader-ide.analysisBridgeSettings.v1:<버전>`). 열면 자동으로 고르고(호스트 브리지 규칙), **브리지 초기화**로 되돌린다. `.shader`는 자기 Pass가 문맥이라 브리지가 없다.
+- 분석기 문맥 브리지: 헤더를 어느 Host `.shader`·Pass 안에서 분석할지(`analysis-context-bridge.ts`, 파일별 저장 `shader-ide.analysisBridgeSettings.v1:<버전>`, 형식 3: 셰이더와 `{subShader, pass}`, 이전 형식은 버린다). 후보 Pass, 자동 Pass, 지금 쓰는 Pass는 워커가 코어로 계산해 준다(`analysisHost` 요청, `index-v5-bridge.ts` `analysisHostChoice`). 처음에는 색인의 호스트 셰이더와 그 자동 Pass(= 색인 문맥)이고, **브리지 초기화**로 되돌린다. `.shader`는 자기 Pass가 문맥이라 브리지가 없고, Pass 안에서 분석되지 않는 헤더(워크스페이스 파일, 어떤 Pass도 include하지 않는 헤더)도 없다.
 - 키워드(`highlight-preprocess-ui-macros.ts`, `highlight-macro-controls.ts`): 프리셋(머티리얼·셰이더), 지금 문맥의 키워드, 켜는 주체별 묶음(URP 조명, GI·프로브, 렌더러 기능, 머티리얼 표면, 엔진·플랫폼, Shader Graph, Unity 설정), 검색. 한 그룹은 하나만 켜진다. JSON으로 내보내고 불러온다.
 - 렌더링 환경(`highlight-preprocess-ui-environment.ts`, `rendering-environment*.ts`): 플랫폼, URP 에셋·렌더러·렌더러 기능 설정, 씬 가정, 분석할 Pass → URP가 그 프레임에 켜는 키워드. 자체 프리셋이 있다.
 - 키워드나 문맥이 바뀌면 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`가 열린 파일의 프로파일을 다시 계산한다.

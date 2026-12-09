@@ -18,7 +18,7 @@ import type {
 
 export type {
   AnalysisBridgeOption,
-  AnalysisBridgeProgramOption,
+  AnalysisBridgePassOption,
   AnalysisBridgeResolvedState,
   AnalysisBridgeSettings,
   CreateRuntimeStateArgs,

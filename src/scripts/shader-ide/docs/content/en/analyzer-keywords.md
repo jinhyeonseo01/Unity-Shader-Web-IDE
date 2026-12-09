@@ -24,10 +24,11 @@ The **Analyzer** is where you pick those keywords.
 
 An `.hlsl` header does not know its keywords on its own: the shader pass that includes it declares them.
 
-- **Host .shader**: the shader that uses this header. It is picked when you open the file. `LitForwardPass.hlsl`, for example, gets `Lit.shader`.
-- **Pass / Program Scope**: **Auto infer** by default, which finds the pass that includes this file (`Auto inferred: HLSLPROGRAM 113-190`). Pick another block from the list to analyze the file in that pass instead.
+- **Host .shader**: the shader that uses this header. It starts as the one the index analyzes the header in. `LitForwardPass.hlsl`, for example, gets `Lit.shader`.
+- **Pass**: the passes of that shader that include this file, by name and LightMode tag. **Auto** is the pass the index uses: a Forward pass first, else the one with the fewest files (`Auto: ForwardLit (UniversalForward)`). Pick another pass to analyze the file in it instead.
 - The blue box below sums up the context the file is analyzed in right now.
 - A `.shader` file has its own passes, so it needs no host.
+- A header no shader pass includes, and a workspace file, is analyzed on its own and has no host.
 
 ## Rendering environment
 

@@ -285,12 +285,7 @@ export function createHighlightPreprocessController(
   }
 
   async function applyBridgeHostSelection(hostShaderFileId: string | null): Promise<void> {
-    await applyBridgeSettingsForCurrentFile((current) => ({
-      ...current,
-      hostShaderFileId,
-      hostProgramBlockId: null,
-      includeAllHostPrograms: false,
-    }));
+    await applyBridgeSettingsForCurrentFile(() => ({ hostShaderFileId, hostPass: null }));
     const inferredPresetId = inferBridgeHostHighlightPresetId(hostShaderFileId);
     if (!inferredPresetId || !shouldAutoSyncBridgeHostPreset(state.highlightMacroPresetId)) {
       return;
@@ -414,11 +409,12 @@ export function createHighlightPreprocessController(
     onExportHighlightMacroSettings: () => exportHighlightMacroSettings(),
     onImportHighlightMacroSettings: (file) => importHighlightMacroSettings(file),
     onSelectBridgeHost: (hostShaderFileId) => applyBridgeHostSelection(hostShaderFileId),
-    onSelectBridgeProgram: ({ hostProgramBlockId, includeAllHostPrograms }) => applyBridgeSettingsForCurrentFile((current) => ({
-      ...current,
-      hostProgramBlockId,
-      includeAllHostPrograms,
-    })),
+    // A pass is stored with the shader in use, which may be the index's host.
+    onSelectBridgePass: (hostPass) => applyBridgeSettingsForCurrentFile((current) => {
+      const currentFileId = state.documentState.currentFileId;
+      const resolved = currentFileId ? getResolvedAnalysisBridgeState(state, currentFileId) : null;
+      return { hostShaderFileId: current.hostShaderFileId ?? resolved?.hostShaderFileId ?? null, hostPass };
+    }),
     onResetBridge: () => applyBridgeSettingsForCurrentFile(() => createDefaultAnalysisBridgeSettings()),
     getResolvedBridgeState: () => {
       const currentFileId = state.documentState.currentFileId;

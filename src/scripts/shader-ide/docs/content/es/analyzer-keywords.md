@@ -24,10 +24,11 @@ Esas palabras clave se eligen en el **Analizador**.
 
 Una cabecera `.hlsl` no conoce sus palabras clave por sí sola: las declara el pase del shader que la incluye.
 
-- **.shader anfitrión**: el shader que usa esta cabecera. Se elige al abrir el archivo. A `LitForwardPass.hlsl`, por ejemplo, le corresponde `Lit.shader`.
-- **Ámbito de pase / programa**: **Automático** por defecto, que encuentra el pase que incluye este archivo (`Inferido automáticamente: HLSLPROGRAM 113-190`). Elige otro bloque de la lista para analizar el archivo en ese pase.
+- **.shader anfitrión**: el shader que usa esta cabecera. Al principio es aquel en el que el índice analiza la cabecera. A `LitForwardPass.hlsl`, por ejemplo, le corresponde `Lit.shader`.
+- **Pase**: los pases de ese shader que incluyen este archivo, con su nombre y su etiqueta LightMode. **Automático** es el pase que usa el índice: primero un pase Forward; si no hay, el que tiene menos archivos (`Automático: ForwardLit (UniversalForward)`). Elige otro pase para analizar el archivo en él.
 - El recuadro azul de abajo resume el contexto en el que se analiza el archivo ahora mismo.
 - Un archivo `.shader` tiene sus propios pases, así que no necesita anfitrión.
+- Una cabecera que ningún pase de shader incluye, y un archivo del espacio de trabajo, se analizan solos y no tienen anfitrión.
 
 ## Entorno de renderizado
 

@@ -9,7 +9,6 @@ import { traceRuntime } from "../runtime-trace";
 import { indexSourceText } from "./index-v5-bridge";
 import type { RuntimeState } from "./runtime-state";
 import { getLiveModelForFile, hasTrackedModelEntry } from "./model-registry";
-import { parseShaderLabScopeRouter } from "../viewer/shaderlab-router";
 
 export type DocumentSourceController = {
   loadFilePayload: (fileId: string) => Promise<ViewerFilePayload>;
@@ -40,72 +39,7 @@ function createVirtualFilePayload(state: RuntimeState, file: VirtualWorkspaceFil
     reason,
     lineCount: Math.max(1, source.split(/\r?\n/).length),
   });
-  return buildSourceOnlyPayload(state, {
-    fileId: file.fileId,
-    fileKey: file.fileId.replace(/[^A-Za-z0-9_-]/g, "_"),
-    displayPath: file.path,
-    language: file.language,
-  }, source);
-}
-
-// Payload with source text only (no generated v2 maps): workspace files and
-// package files that only Index v5 knows.
-function buildSourceOnlyPayload(
-  state: RuntimeState,
-  file: Pick<ViewerFilePayload, "fileId" | "fileKey" | "displayPath" | "language">,
-  source: string,
-): ViewerFilePayload {
-  const lineCount = Math.max(1, source.split(/\r?\n/).length);
-  const shaderlabRouter = file.language === "shaderlab"
-    ? parseShaderLabScopeRouter(file.fileId, source)
-    : null;
-  return {
-    schemaVersion: state.manifest.schemaVersion,
-    generatedAt: new Date().toISOString(),
-    versionDir: state.manifest.versionDir,
-    fileId: file.fileId,
-    fileKey: file.fileKey,
-    displayPath: file.displayPath,
-    language: file.language,
-    lineCount,
-    source,
-    blockMap: shaderlabRouter?.blockMap || [],
-    sourceMap: shaderlabRouter?.sourceMap || [],
-    localScopes: shaderlabRouter?.localScopes || [
-      {
-        scopeId: `scope:file:${file.fileId}`,
-        fileId: file.fileId,
-        parentScopeId: null,
-        startLine: 1,
-        endLine: lineCount,
-        kind: "file",
-      },
-    ],
-    tokenContexts: shaderlabRouter
-      ? [
-          {
-            startLine: 1,
-            endLine: lineCount,
-            languageContext: "shaderlab",
-            blockId: null,
-          },
-          ...shaderlabRouter.blockMap.map((block) => ({
-            startLine: block.contentStartLine,
-            endLine: block.contentEndLine,
-            languageContext: "embedded-hlsl" as const,
-            blockId: block.blockId,
-          })),
-        ]
-      : [
-          {
-            startLine: 1,
-            endLine: lineCount,
-            languageContext: "hlsl",
-            blockId: null,
-          },
-        ],
-    symbolIds: [],
-  };
+  return { fileId: file.fileId, displayPath: file.path, language: file.language, source };
 }
 
 function resolveStaticSnapshotFallbackReason(state: RuntimeState, fileId: string): string | null {
@@ -140,11 +74,10 @@ export function createDocumentSourceController(state: RuntimeState): DocumentSou
       throw new Error(`Unknown fileId: ${fileId}`);
     }
 
-    // Package sources come from Index v5 (plain text; ShaderLab blocks are
-    // routed client-side like workspace files).
-    const load = indexSourceText(fileId).then((source) => {
+    // Package sources come from Index v5 (plain text).
+    const load = indexSourceText(fileId).then((source): ViewerFilePayload => {
       if (source === null) throw new Error(`Source not found in Index v5: ${fileId}`);
-      return buildSourceOnlyPayload(state, entry, source);
+      return { fileId: entry.fileId, displayPath: entry.displayPath, language: entry.language, source };
     });
     const promise = load.then((payload) => {
       state.documentState.filePayloadCache.set(fileId, payload);

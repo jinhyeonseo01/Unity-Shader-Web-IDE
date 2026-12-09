@@ -24,10 +24,11 @@ Unity 셰이더는 같은 소스가 키워드 조합마다 다르게 컴파일�
 
 `.hlsl` 헤더는 혼자서는 키워드가 무엇인지 모릅니다. 그 헤더를 include하는 셰이더의 Pass가 키워드를 선언하기 때문입니다.
 
-- **Host .shader**: 이 헤더를 쓰는 셰이더. 파일을 열면 자동으로 고릅니다. 예를 들어 `LitForwardPass.hlsl`은 `Lit.shader`.
-- **Pass / Program 범위**: 기본은 **자동 추론**으로, 이 파일을 include하는 Pass를 찾아 씁니다(`자동 추론: HLSLPROGRAM 113-190`). 목록에서 다른 블록을 고르면 그 Pass 기준으로 분석합니다.
+- **Host .shader**: 이 헤더를 쓰는 셰이더. 처음에는 색인이 이 헤더를 분석하는 셰이더입니다. 예를 들어 `LitForwardPass.hlsl`은 `Lit.shader`.
+- **Pass**: 그 셰이더에서 이 파일을 include하는 Pass들이 이름과 LightMode 태그로 나옵니다. **자동**은 색인이 쓰는 Pass로, Forward Pass가 먼저이고 없으면 파일 수가 가장 적은 Pass입니다(`자동: ForwardLit (UniversalForward)`). 다른 Pass를 고르면 그 Pass에서 분석합니다.
 - 그 아래 파란 상자가 지금 어떤 문맥으로 분석 중인지 요약합니다.
 - `.shader` 파일은 자기 Pass가 있으므로 Host를 고를 필요가 없습니다.
+- 어떤 셰이더 Pass도 include하지 않는 헤더와 워크스페이스 파일은 혼자 분석되므로 Host가 없습니다.
 
 ## 렌더링 환경
 

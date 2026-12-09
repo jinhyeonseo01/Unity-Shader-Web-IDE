@@ -24,10 +24,11 @@ C'est dans l'**Analyseur** que vous choisissez ces mots-clés.
 
 Un en-tête `.hlsl` ne connaît pas ses mots-clés tout seul : c'est la passe du shader qui l'inclut qui les déclare.
 
-- **Host .shader** : le shader qui utilise cet en-tête. Il est choisi à l'ouverture du fichier. `LitForwardPass.hlsl`, par exemple, reçoit `Lit.shader`.
-- **Portée passe / programme** : **Déduction automatique** par défaut, qui trouve la passe incluant ce fichier (`Déduit automatiquement : HLSLPROGRAM 113-190`). Choisissez un autre bloc dans la liste pour analyser le fichier dans cette passe.
+- **Host .shader** : le shader qui utilise cet en-tête. Au départ, celui dans lequel l'index analyse l'en-tête. `LitForwardPass.hlsl`, par exemple, reçoit `Lit.shader`.
+- **Passe** : les passes de ce shader qui incluent ce fichier, avec leur nom et leur tag LightMode. **Auto** est la passe qu'utilise l'index : d'abord une passe Forward, sinon celle qui a le moins de fichiers (`Auto : ForwardLit (UniversalForward)`). Choisissez une autre passe pour y analyser le fichier.
 - Le cadre bleu en dessous résume le contexte dans lequel le fichier est analysé en ce moment.
 - Un fichier `.shader` a ses propres passes, il n'a donc pas besoin d'hôte.
+- Un en-tête qu'aucune passe de shader n'inclut, et un fichier de l'espace de travail, sont analysés seuls et n'ont pas d'hôte.
 
 ## Environnement de rendu
 

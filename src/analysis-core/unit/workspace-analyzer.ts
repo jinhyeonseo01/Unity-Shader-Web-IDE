@@ -89,6 +89,22 @@ export class WorkspaceAnalyzer {
     cursorLine = 1,
     options: { keywords?: string[]; pass?: { subShader: number; pass: number } } = {},
   ): Promise<{ services: UnitServices; rounds: number; passName: string | null } | null> {
+    const run = await this.preprocessUnit(fileId, cursorLine, options);
+    if (!run) return null;
+    return { services: UnitServices.analyze(run.result, this.options.declarations?.() ?? null), rounds: run.rounds, passName: run.passName };
+  }
+
+  /** Files of a unit, preprocessed only (no parse or binding): which headers a pass includes. */
+  async unitFiles(fileId: string, options: { keywords?: string[]; pass?: { subShader: number; pass: number } } = {}): Promise<string[] | null> {
+    const run = await this.preprocessUnit(fileId, 1, options);
+    return run ? [...run.result.files.keys()] : null;
+  }
+
+  private async preprocessUnit(
+    fileId: string,
+    cursorLine: number,
+    options: { keywords?: string[]; pass?: { subShader: number; pass: number } },
+  ): Promise<{ result: PreprocessResult; rounds: number; passName: string | null } | null> {
     await this.sourceText(fileId);
     const file = this.load(fileId);
     if (!file) return null;
@@ -142,7 +158,6 @@ export class WorkspaceAnalyzer {
       rounds += 1;
       run = runOnce();
     }
-    if (!run) return null;
-    return { services: UnitServices.analyze(run.result, this.options.declarations?.() ?? null), rounds, passName: run.passName };
+    return run ? { ...run, rounds } : null;
   }
 }

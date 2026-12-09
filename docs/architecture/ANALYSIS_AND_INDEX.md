@@ -40,7 +40,7 @@ source → lexer → preprocessor → parser → binder/type checker → service
 - `SHADER_TARGET`은 `#pragma target`에서. `INSTANCING_ON`이나 스테레오 키워드는 Unity처럼 3.5로 올린다.
 - 요청한 키워드는 그 단위가 `multi_compile*`/`shader_feature*`로 선언했을 때만 `#define`한다. 아무것도 요청하지 않은 그룹은 첫 옵션. `dynamic_branch*`는 `static const int`(합성 파일 `<unity>/DynamicBranchKeywords.hlsl`)로 넣고 `#define`하지 않는다.
 
-**호스트 브리지**(`unit/host-bridge.ts`): 헤더는 그것을 include하는 Pass 단위 안에서 분석한다. 기본 호스트는 내장 헤더의 분석용 가상 셰이더(`unit/builtin-hosts.ts`)가 먼저, 그다음 Lit의 ForwardLit, 다른 Forward Pass, 가장 작은 단위 순이다. 사용자는 분석기 패널에서 Host `.shader`와 Pass를 바꿀 수 있다([EDITOR.md](EDITOR.md) §5).
+**호스트 브리지**(`unit/host-bridge.ts`): 헤더는 그것을 include하는 Pass 단위 안에서 분석한다. 기본 호스트는 내장 헤더의 분석용 가상 셰이더(`unit/builtin-hosts.ts`)가 먼저, 그다음 Lit의 ForwardLit, 다른 Forward Pass, 가장 작은 단위 순이다. 사용자는 분석기 패널에서 Host `.shader`와 Pass를 바꿀 수 있다([EDITOR.md](EDITOR.md) §5). 고른 셰이더 안의 후보와 자동 Pass도 코어가 정한다(`unit/package-units.ts`): `hostPasses`는 그 셰이더에서 헤더를 include하는 Pass(키워드 없이 전처리만 해서 판단, 목록 라벨은 `passListLabel`), `autoHostPass`는 그중에서 `defaultHost`와 같은 규칙으로 하나를 고른다. 그래서 색인 호스트 셰이더의 자동 Pass는 색인 문맥과 같다. 고른 Pass가 더는 헤더를 include하지 않으면 자동 Pass로 분석한다.
 
 **패키지 파일의 단위**(`unit/package-units.ts`): `.shader`는 자기 Pass들, 헤더는 기본 호스트의 Pass, 호스트가 없으면 파일 혼자(`.cginc`는 CGPROGRAM 머리말과 함께). 생성기와 워커와 `check:file-view`가 이 규칙을 함께 써서, 같은 프로파일이면 런타임 뷰와 색인 뷰가 같다.
 

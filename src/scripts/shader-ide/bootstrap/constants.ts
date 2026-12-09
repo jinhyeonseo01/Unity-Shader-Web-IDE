@@ -29,7 +29,6 @@ export const LEGACY_INACTIVE_DIM_STORAGE_KEYS = [
   "shader-ide.editor.dimInactiveSemantic.v1",
 ] as const;
 export const ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX = "shader-ide.analysisBridgeSettings.v1:";
-export const DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID = "<URP>/Shaders/Lit.shader";
 export const DEFAULT_INACTIVE_DIMMING = true;
 export const DEFAULT_INACTIVE_SEMANTIC_DIMMING = DEFAULT_INACTIVE_DIMMING;
 export const DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING = DEFAULT_INACTIVE_DIMMING;

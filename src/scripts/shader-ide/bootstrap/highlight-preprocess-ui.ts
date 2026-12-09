@@ -7,10 +7,9 @@ import {
   isEffectiveInactiveSemanticDimmingEnabled,
 } from "./highlight-macro-state";
 import type { AnalysisBridgeResolvedState, HighlightSettingsMacroTabId, RuntimeState } from "./runtime-state";
-import {
-  ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE,
-  renderAnalysisBridgeControls,
-} from "./highlight-preprocess-ui-analyzer";
+import { renderAnalysisBridgeControls } from "./highlight-preprocess-ui-analyzer";
+import { parsePassOptionValue } from "./analysis-context-bridge";
+import type { PassId } from "./index-v5-bridge";
 import { renderHighlightMacroControls } from "./highlight-preprocess-ui-macros";
 import type { RenderingEnvironmentState } from "./rendering-environment-state";
 import { renderRenderingEnvironmentControls } from "./highlight-preprocess-ui-environment";
@@ -39,10 +38,8 @@ export type HighlightPreprocessUiCallbacks = {
   onExportHighlightMacroSettings: () => void | Promise<void>;
   onImportHighlightMacroSettings: (file: File | null | undefined) => void | Promise<void>;
   onSelectBridgeHost: (hostShaderFileId: string | null) => void | Promise<void>;
-  onSelectBridgeProgram: (selection: {
-    hostProgramBlockId: string | null;
-    includeAllHostPrograms: boolean;
-  }) => void | Promise<void>;
+  /** null: the auto pass. */
+  onSelectBridgePass: (pass: PassId | null) => void | Promise<void>;
   onResetBridge: () => void | Promise<void>;
   getResolvedBridgeState: () => AnalysisBridgeResolvedState | null;
 };
@@ -285,11 +282,7 @@ export function createHighlightPreprocessUi(
 
     state.layout.highlightSettingsBridgeProgramSelectEl.addEventListener("change", (event) => {
       event.stopPropagation();
-      const nextValue = state.layout.highlightSettingsBridgeProgramSelectEl.value || "";
-      void callbacks.onSelectBridgeProgram({
-        hostProgramBlockId: nextValue && nextValue !== ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE ? nextValue : null,
-        includeAllHostPrograms: nextValue === ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE,
-      });
+      void callbacks.onSelectBridgePass(parsePassOptionValue(state.layout.highlightSettingsBridgeProgramSelectEl.value || ""));
     });
 
 

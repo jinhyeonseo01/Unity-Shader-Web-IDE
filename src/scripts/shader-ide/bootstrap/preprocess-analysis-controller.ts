@@ -1,10 +1,11 @@
 import {
+  analysisBridgeContextKey,
   doesAnalysisBridgeDependOnFile,
   refreshAnalysisBridgeState,
-  resolveAnalysisBridgeOverlaySignature,
 } from "./analysis-context-bridge";
 import {
   isAnalysisBridgeSettingsEmpty,
+  normalizeAnalysisBridgeSettings,
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
 import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId } from "./runtime-state";
@@ -308,7 +309,7 @@ export function createPreprocessAnalysisController(
     if (!normalizedFileId) {
       return;
     }
-    await refreshAnalysisBridgeState(state, normalizedFileId, (targetFileId) => deps.loadFilePayload(state, targetFileId));
+    await refreshAnalysisBridgeState(state, normalizedFileId);
     deps.syncUi();
   }
 
@@ -330,11 +331,7 @@ export function createPreprocessAnalysisController(
     if (!normalizedFileId) {
       return;
     }
-    const normalizedSettings = {
-      hostShaderFileId: String(nextSettings.hostShaderFileId || "").trim() || null,
-      hostProgramBlockId: String(nextSettings.hostProgramBlockId || "").trim() || null,
-      includeAllHostPrograms: !!nextSettings.includeAllHostPrograms,
-    } satisfies AnalysisBridgeSettings;
+    const normalizedSettings = normalizeAnalysisBridgeSettings(nextSettings);
     const previousSettings = resolveAnalysisBridgeSettings(state, normalizedFileId);
     const previousSerialized = JSON.stringify(previousSettings);
     const nextSerialized = JSON.stringify(normalizedSettings);
@@ -386,9 +383,9 @@ export function createPreprocessAnalysisController(
       && currentFileId !== fileId
       && doesAnalysisBridgeDependOnFile(state, currentFileId, fileId);
     if (currentFileId && (currentFileId === fileId || currentBridgeDependsOnUpdatedFile)) {
-      const previousSignature = resolveAnalysisBridgeOverlaySignature(state, currentFileId);
+      const previousSignature = analysisBridgeContextKey(state, currentFileId);
       void refreshAnalysisBridgeStateForFile(currentFileId).then(async () => {
-        const nextSignature = resolveAnalysisBridgeOverlaySignature(state, currentFileId);
+        const nextSignature = analysisBridgeContextKey(state, currentFileId);
         if (currentFileId === fileId || currentBridgeDependsOnUpdatedFile || previousSignature !== nextSignature) {
           await invalidateAnalysisBridgeOwnerFile(currentFileId, PREPROCESS_TASK_PRIORITY_BACKGROUND);
         }

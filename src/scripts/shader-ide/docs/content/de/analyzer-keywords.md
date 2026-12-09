@@ -24,10 +24,11 @@ Diese Schlüsselwörter wählen Sie im **Analyzer**.
 
 Ein `.hlsl`-Header kennt seine Schlüsselwörter nicht von selbst: Sie werden vom Shader-Pass deklariert, der ihn einbindet.
 
-- **Host-.shader**: der Shader, der diesen Header verwendet. Er wird beim Öffnen der Datei gewählt. `LitForwardPass.hlsl` bekommt zum Beispiel `Lit.shader`.
-- **Pass-/Programmbereich**: standardmäßig **Automatisch ableiten**, das den Pass findet, der diese Datei einbindet (`Automatisch abgeleitet: HLSLPROGRAM 113-190`). Wählen Sie einen anderen Block aus der Liste, um die Datei stattdessen in diesem Pass zu analysieren.
+- **Host-.shader**: der Shader, der diesen Header verwendet. Anfangs der, in dem der Index den Header analysiert. `LitForwardPass.hlsl` bekommt zum Beispiel `Lit.shader`.
+- **Pass**: die Passes dieses Shaders, die diese Datei einbinden, mit Namen und LightMode-Tag. **Automatisch** ist der Pass, den der Index verwendet: zuerst ein Forward-Pass, sonst der mit den wenigsten Dateien (`Automatisch: ForwardLit (UniversalForward)`). Wählen Sie einen anderen Pass, um die Datei stattdessen darin zu analysieren.
 - Der blaue Kasten darunter fasst den Kontext zusammen, in dem die Datei gerade analysiert wird.
 - Eine `.shader`-Datei hat eigene Passes und braucht daher keinen Host.
+- Ein Header, den kein Shader-Pass einbindet, und eine Workspace-Datei werden für sich analysiert und haben keinen Host.
 
 ## Rendering-Umgebung
 

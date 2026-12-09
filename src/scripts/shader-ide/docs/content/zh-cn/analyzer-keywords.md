@@ -24,10 +24,11 @@ Unity 着色器会针对每一种关键字组合分别编译。像 `#pragma mult
 
 `.hlsl` 头文件自己并不知道有哪些关键字：声明它们的是 include 它的着色器 Pass。
 
-- **宿主 .shader**：使用这个头文件的着色器。打开文件时会自动选好。例如 `LitForwardPass.hlsl` 对应 `Lit.shader`。
-- **Pass / 程序范围**：默认是 **自动推断**，会找到 include 这个文件的 Pass（`自动推断：HLSLPROGRAM 113-190`）。从列表中选择其他块，就会改在那个 Pass 中分析这个文件。
+- **宿主 .shader**：使用这个头文件的着色器。初始为索引分析这个头文件时使用的着色器。例如 `LitForwardPass.hlsl` 对应 `Lit.shader`。
+- **Pass**：列出该着色器中 include 这个文件的 Pass，显示名称和 LightMode 标签。**自动** 是索引使用的 Pass：优先 Forward Pass，否则选文件最少的 Pass（`自动：ForwardLit (UniversalForward)`）。选择其他 Pass，就会改在那个 Pass 中分析这个文件。
 - 下方的蓝色框概括了这个文件当前所处的分析上下文。
 - `.shader` 文件有自己的 Pass，因此不需要宿主。
+- 没有任何着色器 Pass include 的头文件以及工作区文件会单独分析，没有宿主。
 
 ## 渲染环境
 

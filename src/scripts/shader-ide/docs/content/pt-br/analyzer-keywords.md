@@ -24,10 +24,11 @@ O **Analisador** é onde você escolhe essas palavras-chave.
 
 Um cabeçalho `.hlsl` não conhece suas palavras-chave sozinho: quem as declara é o passe do shader que o inclui.
 
-- **.shader host**: o shader que usa este cabeçalho. Ele é escolhido quando você abre o arquivo. `LitForwardPass.hlsl`, por exemplo, recebe `Lit.shader`.
-- **Escopo de passe / programa**: **Inferir automaticamente** por padrão, que encontra o passe que inclui este arquivo (`Inferido automaticamente: HLSLPROGRAM 113-190`). Escolha outro bloco da lista para analisar o arquivo nesse passe.
+- **.shader host**: o shader que usa este cabeçalho. No início, é aquele em que o índice analisa o cabeçalho. `LitForwardPass.hlsl`, por exemplo, recebe `Lit.shader`.
+- **Passe**: os passes desse shader que incluem este arquivo, com nome e tag LightMode. **Automático** é o passe que o índice usa: primeiro um passe Forward; se não houver, o que tem menos arquivos (`Automático: ForwardLit (UniversalForward)`). Escolha outro passe para analisar o arquivo nele.
 - A caixa azul abaixo resume o contexto em que o arquivo está sendo analisado agora.
 - Um arquivo `.shader` tem seus próprios passes, então não precisa de host.
+- Um cabeçalho que nenhum passe de shader inclui, e um arquivo do espaço de trabalho, são analisados sozinhos e não têm host.
 
 ## Ambiente de renderização
 

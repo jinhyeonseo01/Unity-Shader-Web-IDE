@@ -1,104 +1,52 @@
-import type { ViewerAnalysisContextOverlay } from "../types";
-import { getVirtualFileById } from "../state/virtual-workspace-state";
-import type {
-  AnalysisBridgeHostProgramResolution,
-  AnalysisBridgeIncludeChain,
-} from "../shared/analysis-bridge-host-context";
-import { normalizeAnalysisBridgeHostContext } from "../shared/analysis-bridge-host-context";
+// Host setting of the current file for the analyzer panel. A package header
+// is analyzed inside a pass of a host `.shader`; the analysis core (in the
+// worker) says which passes of that shader include the header, which one the
+// index rule picks and which one is in use. This module only lists the host
+// shaders and turns that answer into the panel's state; the profile provider
+// (bootstrap.ts) sends the stored choice with every analysis request.
+
 import {
-  resolveAnalysisBridgeSettings,
-} from "./analysis-bridge-settings";
-import {
-  type AnalysisBridgeLoadFilePayload,
-  buildBlockBridgeCandidate,
-  collectHostCandidates,
-  getAnalysisBridgeFileDisplayPath,
-  isHlslFamilyFile,
-} from "./analysis-context-bridge-candidates";
-import {
-  buildAnalysisBridgeOverlaySignature,
-  buildBridgeProgramLabel,
-  buildCollapsedCommonBridgeIncludeChains,
-  compareBlockBridgeCandidates,
-  extractBlockMacros,
-  intersectStringArrays,
-  normalizeAnalysisBridgeMacroNames,
-  selectAutoBridgeCandidates,
-  unionStringArrays,
-} from "./analysis-context-bridge-derive";
+  getVirtualFileById,
+  isVirtualFileId,
+  listVirtualWorkspaceFiles,
+} from "../state/virtual-workspace-state";
+import { analysisHostChoice, type PassId } from "./index-v5-bridge";
+import { resolveAnalysisBridgeSettings } from "./analysis-bridge-settings";
 import type {
   AnalysisBridgeOption,
-  AnalysisBridgeProgramOption,
   AnalysisBridgeResolvedState,
-  AnalysisBridgeSettings,
   RuntimeState,
 } from "./runtime-state";
 
-function buildReadOnlyBridgeState(
-  fileId: string,
-  settings: AnalysisBridgeSettings,
-  hostCandidates: AnalysisBridgeOption[],
-  readOnlyReason: AnalysisBridgeResolvedState["readOnlyReason"],
-): AnalysisBridgeResolvedState {
-  return {
-    ownerFileId: fileId,
-    applicable: false,
-    readOnlyReason,
-    settings,
-    hostCandidates,
-    hostShaderFileId: null,
-    hostShaderDisplayPath: null,
-    hostProgramBlockId: null,
-    hostProgramBlockIds: [],
-    hostProgramOptions: [],
-    hostProgramResolution: "none",
-    strictReady: true,
-    overlay: null,
-    overlaySignature: "none",
-    derivedReachableFileIds: [],
-    derivedMacroNames: [],
-    bridgeIncludeChains: [],
-    dependencyFileIds: [],
-  };
+const ANALYSIS_BRIDGE_HLSL_EXTENSIONS = [".hlsl", ".hlsli", ".cginc"];
+
+/** Select value of a pass: `subShader.pass`. */
+export const passOptionValue = (pass: PassId): string => `${pass.subShader}.${pass.pass}`;
+
+export function parsePassOptionValue(value: string): PassId | null {
+  const match = /^(\d+)\.(\d+)$/.exec(value);
+  return match ? { subShader: Number(match[1]), pass: Number(match[2]) } : null;
 }
 
-function buildApplicableBridgeState(params: {
-  ownerFileId: string;
-  settings: AnalysisBridgeSettings;
-  hostCandidates: AnalysisBridgeOption[];
-  hostShaderFileId: string | null;
-  hostShaderDisplayPath: string | null;
-  hostProgramBlockId: string | null;
-  hostProgramBlockIds: string[];
-  hostProgramOptions: AnalysisBridgeProgramOption[];
-  hostProgramResolution: AnalysisBridgeHostProgramResolution;
-  strictReady: boolean;
-  overlay: ViewerAnalysisContextOverlay | null;
-  derivedReachableFileIds: string[];
-  derivedMacroNames: string[];
-  bridgeIncludeChains: AnalysisBridgeIncludeChain[];
-  dependencyFileIds: Iterable<string>;
-}): AnalysisBridgeResolvedState {
-  return {
-    ownerFileId: params.ownerFileId,
-    applicable: true,
-    readOnlyReason: null,
-    settings: params.settings,
-    hostCandidates: params.hostCandidates,
-    hostShaderFileId: params.hostShaderFileId,
-    hostShaderDisplayPath: params.hostShaderDisplayPath,
-    hostProgramBlockId: params.hostProgramBlockId,
-    hostProgramBlockIds: params.hostProgramBlockIds,
-    hostProgramOptions: params.hostProgramOptions,
-    hostProgramResolution: params.hostProgramResolution,
-    strictReady: params.strictReady,
-    overlay: params.overlay,
-    overlaySignature: buildAnalysisBridgeOverlaySignature(params.overlay),
-    derivedReachableFileIds: params.derivedReachableFileIds,
-    derivedMacroNames: params.derivedMacroNames,
-    bridgeIncludeChains: params.bridgeIncludeChains,
-    dependencyFileIds: [...params.dependencyFileIds].sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" })),
-  };
+function displayPathOf(state: RuntimeState, fileId: string): string {
+  if (isVirtualFileId(fileId)) {
+    return getVirtualFileById(state.virtualWorkspace, fileId)?.path || fileId;
+  }
+  return state.documentState.filesById.get(fileId)?.displayPath || fileId;
+}
+
+function collectHostCandidates(state: RuntimeState, ownerFileId: string): AnalysisBridgeOption[] {
+  const out = new Map<string, AnalysisBridgeOption>();
+  for (const entry of state.documentState.filesById.values()) {
+    if (entry.language !== "shaderlab") continue;
+    out.set(entry.fileId, { fileId: entry.fileId, displayPath: entry.displayPath });
+  }
+  for (const file of listVirtualWorkspaceFiles(state.virtualWorkspace)) {
+    if (file.language !== "shaderlab") continue;
+    out.set(file.fileId, { fileId: file.fileId, displayPath: file.path });
+  }
+  out.delete(ownerFileId);
+  return [...out.values()].sort((left, right) => left.displayPath.localeCompare(right.displayPath, "en", { sensitivity: "base" }));
 }
 
 export function getResolvedAnalysisBridgeState(
@@ -108,11 +56,10 @@ export function getResolvedAnalysisBridgeState(
   return state.analysisBridgeResolvedStateByFileId.get(fileId) || null;
 }
 
-export function resolveAnalysisBridgeOverlaySignature(
-  state: RuntimeState,
-  fileId: string,
-): string {
-  return getResolvedAnalysisBridgeState(state, fileId)?.overlaySignature || "none";
+/** The host shader and pass the file is analyzed in, as last resolved; another key means another analysis. */
+export function analysisBridgeContextKey(state: RuntimeState, fileId: string): string {
+  const resolved = getResolvedAnalysisBridgeState(state, fileId);
+  return resolved?.applicable ? `${resolved.hostShaderFileId}@${resolved.activePass ?? ""}` : "none";
 }
 
 export function doesAnalysisBridgeDependOnFile(
@@ -120,241 +67,60 @@ export function doesAnalysisBridgeDependOnFile(
   ownerFileId: string,
   dependencyFileId: string,
 ): boolean {
-  const dependencySet = new Set(getResolvedAnalysisBridgeState(state, ownerFileId)?.dependencyFileIds || []);
-  return dependencySet.has(dependencyFileId);
+  return getResolvedAnalysisBridgeState(state, ownerFileId)?.hostShaderFileId === dependencyFileId;
 }
 
 export async function refreshAnalysisBridgeState(
   state: RuntimeState,
   fileId: string,
-  loadFilePayload: AnalysisBridgeLoadFilePayload,
 ): Promise<AnalysisBridgeResolvedState | null> {
-  const normalizedFileId = String(fileId || "").trim();
-  if (!normalizedFileId) {
+  const ownerFileId = String(fileId || "").trim();
+  if (!ownerFileId) {
     return null;
   }
-  const currentFile = state.documentState.filesById.get(normalizedFileId)
-    || getVirtualFileById(state.virtualWorkspace, normalizedFileId);
-  const settings = resolveAnalysisBridgeSettings(state, normalizedFileId);
-  const hostCandidates = collectHostCandidates(state, normalizedFileId);
-
-  if (!currentFile) {
-    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, "missing");
-    state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
-    return resolved;
-  }
-  if ((currentFile as { language?: string }).language === "shaderlab") {
-    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, "shaderlab");
-    state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
-    return resolved;
-  }
-  if (!isHlslFamilyFile(normalizedFileId, getAnalysisBridgeFileDisplayPath(state, normalizedFileId))) {
-    const resolved = buildReadOnlyBridgeState(normalizedFileId, settings, hostCandidates, "unsupported");
-    state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
-    return resolved;
-  }
-
-  const selectedHostShaderFileId = settings.hostShaderFileId && hostCandidates.some((item) => item.fileId === settings.hostShaderFileId)
-    ? settings.hostShaderFileId
-    : null;
-  const selectedHostDisplayPath = selectedHostShaderFileId ? getAnalysisBridgeFileDisplayPath(state, selectedHostShaderFileId) : null;
-  const programOptions: AnalysisBridgeProgramOption[] = [];
-  let hostProgramResolution: AnalysisBridgeHostProgramResolution = "none";
-  let selectedProgramBlockId: string | null = null;
-  let selectedProgramBlockIds: string[] = [];
-  let derivedReachableFileIds: string[] = [];
-  let derivedMacroNames: string[] = [];
-  let strictReady = true;
-  const dependencyFileIds = new Set<string>();
-
-  if (selectedHostShaderFileId) {
-    dependencyFileIds.add(selectedHostShaderFileId);
-    try {
-      const hostPayload = await loadFilePayload(selectedHostShaderFileId);
-      const blockCandidates = (await Promise.all(
-        hostPayload.blockMap
-          .filter((block) => block.kind === "embedded-hlsl")
-          .map((block) => buildBlockBridgeCandidate(
-            state,
-            selectedHostShaderFileId,
-            normalizedFileId,
-            hostPayload.source,
-            block,
-            loadFilePayload,
-          )),
-      ))
-        .filter((candidate) => (
-          candidate.directTargets.includes(normalizedFileId)
-          || candidate.closure.includes(normalizedFileId)
-          || candidate.includeChains.length > 0
-        ))
-        .sort((left, right) => compareBlockBridgeCandidates(normalizedFileId, left, right));
-      for (const candidate of blockCandidates) {
-        programOptions.push({
-          blockId: candidate.block.blockId,
-          label: buildBridgeProgramLabel(candidate.block),
-        });
-      }
-      const includeAllHostPrograms = settings.includeAllHostPrograms && blockCandidates.length > 0;
-      const manualProgramBlockId = settings.hostProgramBlockId
-        && blockCandidates.some((candidate) => candidate.block.blockId === settings.hostProgramBlockId)
-        ? settings.hostProgramBlockId
-        : null;
-      const autoCandidates = selectAutoBridgeCandidates(normalizedFileId, blockCandidates);
-      if (includeAllHostPrograms) {
-        hostProgramResolution = "all";
-        selectedProgramBlockIds = blockCandidates.map((candidate) => candidate.block.blockId);
-      } else if (manualProgramBlockId) {
-        hostProgramResolution = "manual";
-        selectedProgramBlockId = manualProgramBlockId;
-        selectedProgramBlockIds = [manualProgramBlockId];
-      } else if (autoCandidates.length === 1) {
-        hostProgramResolution = "auto";
-        selectedProgramBlockId = autoCandidates[0]?.block.blockId || null;
-        selectedProgramBlockIds = selectedProgramBlockId ? [selectedProgramBlockId] : [];
-      } else if (autoCandidates.length > 1) {
-        hostProgramResolution = "auto";
-        selectedProgramBlockIds = autoCandidates.map((candidate) => candidate.block.blockId);
-        strictReady = false;
-      } else if (blockCandidates.length > 1) {
-        hostProgramResolution = "ambiguous";
-        strictReady = false;
-      } else {
-        hostProgramResolution = "none";
-        strictReady = false;
-      }
-
-      const selectedBlocks = selectedProgramBlockIds.length > 0
-        ? blockCandidates.filter((candidate) => selectedProgramBlockIds.includes(candidate.block.blockId))
-        : [];
-      if (selectedBlocks.length > 0) {
-        const useSharedAutoContext = hostProgramResolution === "auto" && selectedBlocks.length > 1;
-        const derivedTargets = new Set<string>();
-        const bridgeIncludeChains: AnalysisBridgeIncludeChain[] = useSharedAutoContext
-          ? buildCollapsedCommonBridgeIncludeChains(selectedBlocks)
-          : [];
-        const blockClosureLists = selectedBlocks.map((selectedBlock) =>
-          selectedBlock.closure
-            .map((targetFileId) => String(targetFileId || "").trim())
-            .filter((targetFileId) => !!targetFileId && targetFileId !== normalizedFileId),
-        );
-        const blockMacroLists = selectedBlocks.map((selectedBlock) => extractBlockMacros(hostPayload.source, selectedBlock.block));
-        const derivedBlockTargets = useSharedAutoContext
-          ? intersectStringArrays(blockClosureLists)
-          : unionStringArrays(blockClosureLists);
-        const derivedBlockMacros = useSharedAutoContext
-          ? intersectStringArrays(blockMacroLists)
-          : unionStringArrays(blockMacroLists);
-        for (const selectedBlock of selectedBlocks) {
-          for (const targetFileId of selectedBlock.closure) {
-            if (targetFileId && targetFileId !== normalizedFileId) {
-              dependencyFileIds.add(targetFileId);
-            }
-          }
-          for (const chain of selectedBlock.includeChains) {
-            if (!useSharedAutoContext) {
-              bridgeIncludeChains.push(chain);
-            }
-            for (const edge of chain.edges) {
-              dependencyFileIds.add(edge.ancestorFileId);
-              dependencyFileIds.add(edge.childFileId);
-            }
-          }
-        }
-        for (const targetFileId of derivedBlockTargets) {
-          derivedTargets.add(targetFileId);
-        }
-        derivedReachableFileIds = [...derivedTargets]
-          .map((targetFileId) => String(targetFileId || "").trim())
-          .filter((targetFileId) => !!targetFileId && targetFileId !== normalizedFileId)
-          .sort((left, right) => left.localeCompare(right, "en", { sensitivity: "base" }));
-        derivedMacroNames = normalizeAnalysisBridgeMacroNames(derivedBlockMacros);
-        const hostContext = normalizeAnalysisBridgeHostContext({
-          mode: "host-bridge",
-          ownerFileId: normalizedFileId,
-          hostShaderFileId: selectedHostShaderFileId,
-          hostProgramBlockId: selectedProgramBlockId,
-          hostProgramBlockIds: selectedProgramBlockIds,
-          hostProgramResolution,
-          includeAllHostPrograms: hostProgramResolution === "all",
-          bridgeIncludeChains,
-        });
-        const overlay: ViewerAnalysisContextOverlay = {
-          hostContext,
-          extraReachableFileIds: derivedReachableFileIds,
-          extraMacros: derivedMacroNames,
-        };
-        const resolved = buildApplicableBridgeState({
-          ownerFileId: normalizedFileId,
-          settings: {
-            hostShaderFileId: selectedHostShaderFileId,
-            hostProgramBlockId: selectedProgramBlockId && hostProgramResolution === "manual" ? selectedProgramBlockId : null,
-            includeAllHostPrograms: hostProgramResolution === "all",
-          },
-          hostCandidates,
-          hostShaderFileId: selectedHostShaderFileId,
-          hostShaderDisplayPath: selectedHostDisplayPath,
-          hostProgramBlockId: selectedProgramBlockId,
-          hostProgramBlockIds: selectedProgramBlockIds,
-          hostProgramOptions: programOptions,
-          hostProgramResolution,
-          strictReady,
-          overlay,
-          derivedReachableFileIds,
-          derivedMacroNames,
-          bridgeIncludeChains: hostContext?.bridgeIncludeChains || [],
-          dependencyFileIds,
-        });
-        state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
-        return resolved;
-      }
-    } catch {
-      strictReady = false;
-    }
-  }
-
-  const overlay: ViewerAnalysisContextOverlay | null = (
-    derivedReachableFileIds.length > 0
-    || derivedMacroNames.length > 0
-    || selectedHostShaderFileId
-  )
-    ? {
-        hostContext: normalizeAnalysisBridgeHostContext({
-          mode: "host-bridge",
-          ownerFileId: normalizedFileId,
-          hostShaderFileId: selectedHostShaderFileId,
-          hostProgramBlockId: selectedProgramBlockId,
-          hostProgramBlockIds: selectedProgramBlockIds,
-          hostProgramResolution,
-          includeAllHostPrograms: hostProgramResolution === "all",
-          bridgeIncludeChains: [],
-        }),
-        extraReachableFileIds: derivedReachableFileIds,
-        extraMacros: derivedMacroNames,
-      }
-    : null;
-
-  const resolved = buildApplicableBridgeState({
-    ownerFileId: normalizedFileId,
-    settings: {
-      hostShaderFileId: selectedHostShaderFileId,
-      hostProgramBlockId: selectedProgramBlockId && hostProgramResolution === "manual" ? selectedProgramBlockId : null,
-      includeAllHostPrograms: hostProgramResolution === "all",
-    },
+  const settings = resolveAnalysisBridgeSettings(state, ownerFileId);
+  const hostCandidates = collectHostCandidates(state, ownerFileId);
+  const readOnly = (readOnlyReason: AnalysisBridgeResolvedState["readOnlyReason"]): AnalysisBridgeResolvedState => ({
+    ownerFileId,
+    applicable: false,
+    readOnlyReason,
+    settings,
     hostCandidates,
-    hostShaderFileId: selectedHostShaderFileId,
-    hostShaderDisplayPath: selectedHostDisplayPath,
-    hostProgramBlockId: selectedProgramBlockId,
-    hostProgramBlockIds: selectedProgramBlockIds,
-    hostProgramOptions: programOptions,
-    hostProgramResolution,
-    strictReady,
-    overlay,
-    derivedReachableFileIds,
-    derivedMacroNames,
-    bridgeIncludeChains: [],
-    dependencyFileIds,
+    hostShaderFileId: null,
+    hostShaderDisplayPath: null,
+    passOptions: [],
+    autoPass: null,
+    activePass: null,
   });
-  state.analysisBridgeResolvedStateByFileId.set(normalizedFileId, resolved);
-  return resolved;
+  const store = (resolved: AnalysisBridgeResolvedState) => {
+    state.analysisBridgeResolvedStateByFileId.set(ownerFileId, resolved);
+    return resolved;
+  };
+
+  const currentFile = state.documentState.filesById.get(ownerFileId)
+    || getVirtualFileById(state.virtualWorkspace, ownerFileId);
+  if (!currentFile) return store(readOnly("missing"));
+  if ((currentFile as { language?: string }).language === "shaderlab") return store(readOnly("shaderlab"));
+  const lowerPath = displayPathOf(state, ownerFileId).toLowerCase();
+  if (!ANALYSIS_BRIDGE_HLSL_EXTENSIONS.some((ext) => lowerPath.endsWith(ext))) return store(readOnly("unsupported"));
+
+  const choice = await analysisHostChoice(ownerFileId);
+  if (choice === false) return store(readOnly("standalone"));
+  if (!choice) return store(readOnly("missing"));
+  // The index host may be a built-in analysis host, which is not a listed file.
+  const candidates = hostCandidates.some((option) => option.fileId === choice.shader)
+    ? hostCandidates
+    : [{ fileId: choice.shader, displayPath: choice.shader }, ...hostCandidates];
+  return store({
+    ownerFileId,
+    applicable: true,
+    readOnlyReason: null,
+    settings,
+    hostCandidates: candidates,
+    hostShaderFileId: choice.shader,
+    hostShaderDisplayPath: displayPathOf(state, choice.shader),
+    passOptions: choice.choices.map((pass) => ({ value: passOptionValue(pass), label: pass.label })),
+    autoPass: choice.auto ? passOptionValue(choice.auto) : null,
+    activePass: choice.active ? passOptionValue(choice.active) : null,
+  });
 }

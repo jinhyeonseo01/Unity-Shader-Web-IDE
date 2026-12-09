@@ -1,33 +1,33 @@
-import { DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID } from "./constants";
 import type { AnalysisBridgeSettings, RuntimeState } from "./runtime-state";
+
+function normalizePassId(value: unknown): AnalysisBridgeSettings["hostPass"] {
+  const pass = value as { subShader?: unknown; pass?: unknown } | null | undefined;
+  return Number.isInteger(pass?.subShader) && Number.isInteger(pass?.pass)
+    ? { subShader: Number(pass!.subShader), pass: Number(pass!.pass) }
+    : null;
+}
 
 export function normalizeAnalysisBridgeSettings(
   settings: Partial<AnalysisBridgeSettings> | null | undefined,
 ): AnalysisBridgeSettings {
+  const hostShaderFileId = String(settings?.hostShaderFileId || "").trim() || null;
   return {
-    hostShaderFileId: String(settings?.hostShaderFileId || "").trim() || null,
-    hostProgramBlockId: String(settings?.hostProgramBlockId || "").trim() || null,
-    includeAllHostPrograms: false, // option removed; old stored values read as auto
-    // Old stored `manualExtraFileIds` lists (removed in R6) are dropped here.
+    hostShaderFileId,
+    // A pass belongs to a chosen shader.
+    hostPass: hostShaderFileId ? normalizePassId(settings?.hostPass) : null,
   };
 }
 
+/** The index's host shader and its auto pass. */
 export function createDefaultAnalysisBridgeSettings(): AnalysisBridgeSettings {
-  return {
-    hostShaderFileId: DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID,
-    hostProgramBlockId: null,
-    includeAllHostPrograms: false,
-  };
+  return { hostShaderFileId: null, hostPass: null };
 }
 
 export function isAnalysisBridgeSettingsEmpty(
   settings: Partial<AnalysisBridgeSettings> | AnalysisBridgeSettings | null | undefined,
 ): boolean {
   const normalized = normalizeAnalysisBridgeSettings(settings);
-  const defaults = createDefaultAnalysisBridgeSettings();
-  return normalized.hostShaderFileId === defaults.hostShaderFileId
-    && normalized.hostProgramBlockId === defaults.hostProgramBlockId
-    && normalized.includeAllHostPrograms === defaults.includeAllHostPrograms;
+  return normalized.hostShaderFileId === null && normalized.hostPass === null;
 }
 
 export function resolveAnalysisBridgeSettings(

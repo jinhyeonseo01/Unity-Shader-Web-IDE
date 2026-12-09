@@ -569,15 +569,14 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   setWorkspaceSourceProvider(() =>
     listVirtualWorkspaceFiles(state.virtualWorkspace).map((file) => [file.fileId, String(file.source || "")]));
   // A file's profile: the selected keywords with the rendering
-  // environment (R11 profile tokens), and the host chosen in its analysis
-  // settings (stored only when the user picked one).
+  // environment (R11 profile tokens), and the host shader and pass chosen in
+  // its analysis settings (stored only when the user picked one).
   setProfileProvider((fileId) => {
     const settings = state.analysisBridgeSettingsByFileId.get(fileId);
-    const blockLine = /:(\d+)$/.exec(settings?.hostProgramBlockId ?? "");
     return {
       keywords: profileKeywordTokens(state.highlightEnabledMacros, state.renderingEnvironment),
       hostShader: settings?.hostShaderFileId ?? null,
-      hostLine: blockLine ? Number(blockLine[1]) : null,
+      hostPass: settings?.hostPass ?? null,
     };
   });
   if (typeof mobilePanelLayoutMedia.addEventListener === "function") {
