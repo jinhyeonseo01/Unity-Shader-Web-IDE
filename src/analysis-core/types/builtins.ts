@@ -46,7 +46,14 @@ define("WaveGetLaneCount WaveGetLaneIndex WaveActiveCountBits WavePrefixCountBit
 define("WaveIsFirstLane WaveActiveAnyTrue WaveActiveAllTrue", () => T.scalar("bool"));
 define("WaveActiveSum WaveActiveProduct WaveActiveMin WaveActiveMax WaveActiveBitAnd WaveActiveBitOr WaveActiveBitXor WaveReadLaneAt WaveReadLaneFirst WavePrefixSum WavePrefixProduct QuadReadAcrossX QuadReadAcrossY QuadReadAcrossDiagonal QuadReadLaneAt", first);
 define("WaveActiveBallot", () => T.vector("uint", 4));
-define("tex2D tex2Dlod tex2Dbias tex2Dgrad tex2Dproj texCUBE texCUBElod tex3D", () => T.vector("float", 4));
+define("tex1D tex1Dlod tex1Dbias tex1Dgrad tex1Dproj tex2D tex2Dlod tex2Dbias tex2Dgrad tex2Dproj tex3D tex3Dlod tex3Dbias tex3Dgrad tex3Dproj texCUBE texCUBElod texCUBEbias texCUBEgrad texCUBEproj", () => T.vector("float", 4));
+define("asdouble", (a) => (a[0] && isNumeric(a[0]) ? withBase(a[0], "double") : T.scalar("double")));
+define("D3DCOLORtoUBYTE4", () => T.vector("int", 4));
+define("EvaluateAttributeAtSample EvaluateAttributeCentroid EvaluateAttributeSnapped", first);
+define("GetRenderTargetSampleCount", () => T.scalar("uint"));
+define("GetRenderTargetSamplePosition", () => T.vector("float", 2));
+define("CheckAccessFullyMapped", () => T.scalar("bool"));
+define("ProcessTriTessFactorsAvg ProcessTriTessFactorsMax ProcessTriTessFactorsMin ProcessQuadTessFactorsAvg ProcessQuadTessFactorsMax ProcessQuadTessFactorsMin Process2DQuadTessFactorsAvg Process2DQuadTessFactorsMax Process2DQuadTessFactorsMin ProcessIsolineTessFactors", () => T.void);
 define("noise", () => T.scalar("float"));
 define("msad4", () => T.vector("uint", 4));
 define("dst lit", () => T.vector("float", 4));

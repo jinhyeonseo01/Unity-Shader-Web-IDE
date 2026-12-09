@@ -1,6 +1,6 @@
 import type { languages } from "monaco-editor";
 import type { UnityLanguageCatalog } from "./catalog";
-import { HLSL_INTRINSIC_NAMES } from "./hlsl-intrinsics";
+import { intrinsicNames } from "../../../analysis-core/types/builtins";
 
 type MonacoLike = typeof import("monaco-editor");
 
@@ -137,7 +137,8 @@ export function createShaderTokenProvider(
   const semantics = catalog.keywords.semantics;
   const pragmas = catalog.keywords.pragmaDirectives.map((item) => item.toLowerCase());
   const propertyAttributes = catalog.keywords.shaderlab.propertyAttributes;
-  const intrinsics = unique(HLSL_INTRINSIC_NAMES);
+  // The intrinsics the analyzer knows (return types and signatures), so a name the grammar colors as one also has a hover and signature help.
+  const intrinsics = intrinsicNames();
   // Catalog can be incomplete for generated variants, so keep type fallback patterns in tokenizer.
   const scalarBasePattern = `(?:${unique(HLSL_SCALAR_BASES).join("|")})`;
   const vectorMatrixPattern = `${scalarBasePattern}(?:[2-4](?:x[2-4])?)`;
