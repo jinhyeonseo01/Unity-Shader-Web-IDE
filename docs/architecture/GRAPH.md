@@ -10,7 +10,7 @@
   - `buildIncludeGraph`: 파일과 링크. 링크는 include한 줄들과 `implied`(다른 include가 이미 끌어오는 대상, **이행 축약**)를 갖는다.
   - `neighborhood`: 초점에서 양쪽으로 몇 단계. 기본 include 쪽 3단계(`DEFAULT_INCLUDES_DEPTH`), include하는 곳 쪽 2단계(`DEFAULT_INCLUDERS_DEPTH`), 최대 6.
   - `groupColumn`: 한 열이 20개(`FOLDER_GROUP_LIMIT`)를 넘으면 폴더 묶음, 연 묶음은 12개(`FOLDER_PREVIEW_COUNT`)와 "N개 더".
-  - `shaderPasses`: `.shader`는 Pass마다 따로 전처리되므로 Pass를 고르면 그 Pass의 include만.
+  - `shaderPasses`: `.shader`는 Pass마다 따로 전처리되므로 Pass를 고르면 그 Pass의 include만. 목록 라벨은 코어의 `passListLabel`(`shaderlab-outline.ts`)이 만든다: 이름, 이름과 다른 LightMode 태그, SubShader가 여럿이면 앞에 `SubShader k · `. `?pass=`에는 라벨이 아니라 이름(outline 이름)이 들어간다.
   - `includeTree`: 전처리기가 읽는 순서의 트리(include guard 가정, 다시 만난 파일 표시).
   - `pathsBetween`: 초점과 한 파일 사이의 모든 include 경로("이 파일이 왜 들어오나").
 

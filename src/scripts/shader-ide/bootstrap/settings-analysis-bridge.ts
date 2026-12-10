@@ -5,16 +5,11 @@ import {
   normalizeAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
 
+// Version 3 stores a pass by its SubShader and pass index; settings stored by
+// an older version (a program block line) are dropped.
 type PersistedAnalysisBridgeSettings = {
-  schemaVersion: 1 | 2;
-  files: Record<
-    string,
-    {
-      hostShaderFileId?: string | null;
-      hostProgramBlockId?: string | null;
-      includeAllHostPrograms?: boolean;
-    }
-  >;
+  schemaVersion: 3;
+  files: Record<string, Partial<AnalysisBridgeSettings>>;
 };
 
 export function buildAnalysisBridgeStorageKey(versionDir: string): string {
@@ -30,7 +25,10 @@ export function readStoredAnalysisBridgeSettings(
       return new Map();
     }
     const parsed = JSON.parse(raw) as PersistedAnalysisBridgeSettings | null;
-    const files = parsed?.files && typeof parsed.files === "object" ? parsed.files : {};
+    if (parsed?.schemaVersion !== 3) {
+      return new Map();
+    }
+    const files = parsed.files && typeof parsed.files === "object" ? parsed.files : {};
     const out = new Map<string, AnalysisBridgeSettings>();
     for (const [fileId, value] of Object.entries(files)) {
       const normalizedFileId = String(fileId || "").trim();
@@ -65,7 +63,7 @@ export function persistAnalysisBridgeSettings(
     window.localStorage.setItem(
       buildAnalysisBridgeStorageKey(versionDir),
       JSON.stringify({
-        schemaVersion: 2,
+        schemaVersion: 3,
         files,
       } satisfies PersistedAnalysisBridgeSettings),
     );

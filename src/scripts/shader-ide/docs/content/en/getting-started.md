@@ -15,7 +15,7 @@ This IDE reads the shader sources of the Unity 6 URP and Core packages in the br
 
 1. **Top menu**: Shaders (read code), Workspaces (edit your own files), Index (symbol search), Graph (include relations), Documents (these docs), Files (every source file). The language picker is at the far right.
 2. **Panel buttons** (top of the left rail): **Files** (the file tree by package, with search; see [Finding files](?doc=files-and-search)) and **Outline** (the functions, structs and macros of the current file).
-3. **Tool buttons** (below the divider): the **Analyzer** (host shader, pass, keywords) and the **Display settings**.
+3. **Tool buttons** (below the divider): the **Analyzer** (host shader, pass, keywords) and the **Settings**.
 4. **Side panel**: where the chosen panel or tool opens. One shows at a time, and the Files panel is open at first. Click the active button again to collapse it.
 5. **Editor toolbar**: back and forward, view/edit mode, export, copy link and copy embed.
 6. **Editor**: where you read code. Hover, go to definition and completion work here.
@@ -44,7 +44,7 @@ A strip under the IDE names the current page. Click **Show intro** on it for a s
 
 At 980px wide or less, the code area gets as much room as possible.
 
-- The left rail's buttons (Files, Outline, Analyzer, Display settings) move to the left end of the editor toolbar. Each opens its view as a drawer over the editor; tap outside it, or pick a file or symbol, to close it.
+- The left rail's buttons (Files, Outline, Analyzer, Settings) move to the left end of the editor toolbar. Each opens its view as a drawer over the editor; tap outside it, or pick a file or symbol, to close it.
 - The minimap is hidden.
 - With many tabs open, swipe the tab strip sideways. The count button at its right end opens a list of the open tabs, where you can switch to or close one.
 - At phone width (640px or less) the top menu shrinks to one button with the current page's name. Tap it for the other pages.

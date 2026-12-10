@@ -14,7 +14,7 @@ IDE 화면은 `src/scripts/shader-ide/`에 있다. `entry-mount.ts` → `bootstr
 | 부분 | 파일 | 동작 |
 |---|---|---|
 | 위 탭 | `ui/feature-nav.ts`, `bootstrap/workbench-pages-*.ts`, `state/workbench-state.ts` | Shaders · Workspaces · Index · Graph · Documents · Files. 페이지를 다시 로드하지 않고 화면만 바꾼다. Files는 정적 목록 페이지로 가는 링크 |
-| 왼쪽 막대와 사이드 칸 | `ui/side-views.ts`, `ui/panel-resize.ts` | 뷰(파일, 아웃라인, 분석기, 표시 설정, 그래프 계층 ...)가 아이콘과 요소로 등록한다. 한 번에 하나, 같은 버튼을 다시 누르면 접힌다. 새 도구는 `register` 한 번이면 된다. 너비는 끌어서 바꾸고 저장된다 |
+| 왼쪽 막대와 사이드 칸 | `ui/side-views.ts`, `ui/panel-resize.ts` | 뷰(파일, 아웃라인, 분석기, 설정, 그래프 계층 ...)가 아이콘과 요소로 등록한다. 한 번에 하나, 같은 버튼을 다시 누르면 접힌다. 새 도구는 `register` 한 번이면 된다. 너비는 끌어서 바꾸고 저장된다 |
 | 편집기 탭 | `ui/top-tabs.ts`, `state/tab-strip-state.ts` | 끌어서 순서 바꾸기, 가운데 클릭 닫기, 좁은 화면의 "열린 탭" 목록 |
 | 시작하기 | `bootstrap/quick-start.ts` | 주제별로 고른 파일(`TOPICS`). 이 URP 버전에 없는 경로는 빠진다 |
 | 진행 표시 | `viewer/activity.ts`, `viewer/loading-status.ts` | 색인 로드·원문 받기·워커 분석을 도구 막대에 "23/125 · 18%" 같은 양과 막대로 보인다. 금방 끝나는 일은 보이지 않는다. 색인 실패는 다시 시도 버튼이 있는 알림 |
@@ -39,7 +39,7 @@ provider는 `bootstrap/monaco-provider-registry.ts`에 모여 있고, 모든 질
 |---|---|---|
 | 정의로 이동(F12, Ctrl+클릭) | 색인 unit·xref, 키워드를 고르면 워커 | 워커 |
 | 참조 찾기 | xref 역색인 | 워커 |
-| hover | 선언 위 주석(문서 주석), 선언 위치, 프로파일이 건너뛰는 `#define`, builtin 설명, 버려진 매크로 인자의 효과 있는 정의. 함수는 모든 오버로드 | 같음 |
+| hover | 첫 줄은 선언 제목(`symbolTitle`). Monaco는 hover 코드 블록을 그 언어의 토크나이저로만 칠하고, 문법은 구조체 이름을 다른 이름과 구별하지 못한다. 그래서 제목과 오버로드 목록은 `hlsl-hover` 코드 블록으로 보낸다. 이 언어(`language/monaco-languages.ts` `HOVER_CODE_LANGUAGE`)는 HLSL 문법 토큰 위에 분석기가 표시한 타입 위치(`titleTypes`, 구조체 이름 포함)를 `type`으로 덮는다. 코드 블록 모양(편집기 글꼴, 배경 없음)과 색은 다른 코드 블록과 같다. 그다음 선언 위 주석(문서 주석), 선언 위치, 프로파일이 건너뛰는 `#define`, builtin 설명, 버려진 매크로 인자의 효과 있는 정의. 함수는 모든 오버로드 | 같음 |
 | 시그니처 도움말 | — | 워커(호출의 오버로드와 이미 쓴 인자 타입) |
 | 자동 완성 | — | 워커(스코프·타입 인식) |
 | 아웃라인 | 지금 프로파일의 심볼, `.shader`는 SubShader·Pass 구조 | 같음 |
@@ -50,19 +50,24 @@ provider는 `bootstrap/monaco-provider-registry.ts`에 모여 있고, 모든 질
 - 좁은 화면의 터치(`bootstrap/editor-touch-gestures.ts`): 코드 위 터치는 IDE가 직접 처리하고 Monaco에는 보내지 않는다. Monaco는 user agent로 터치 처리 방식을 고르는데, 어떤 폰에서는 터치가 마우스 누름이 되어 스크롤하려고 끄는 순간 편집기에 포커스가 가고 키보드가 열렸다. 한 손가락으로 끌면(10px 넘게 움직이면) 스크롤만 하고 튕기면 조금 더 미끄러진다. 움직이지 않고 0.5초 안에 떼면 그 자리에 커서를 놓고 포커스(입력 모드). 두 손가락은 확대·축소 버튼과 같은 배율을 벌린 비율만큼 바꾼다. hover·찾기 위젯·peek·스크롤 막대 위 터치, 마우스·펜, 넓은 화면은 Monaco 그대로다.
 - 워커(`worker/analysis-v5-worker.ts`) 메서드: `fileView`, `keywordContext`, `outline`, `definition`, `references`, `hover`, `signature`, `completion`, 그리고 패키지용 `packageOutline`·`packageDefinition`·`packageReferences`. 요청에 문서 버전이 붙고 낡은 응답은 버린다.
 
-## 5. 분석기 패널과 표시 설정
+## 5. 분석기 패널과 설정
 
 왼쪽 막대의 도구 두 개(`bootstrap/highlight-preprocess-ui.ts`가 등록, 코드 화면에서만). 둘 다 같은 프로파일을 바꾼다.
 
-**분석기**(Host 셰이더, Pass, 키워드):
+**분석기**(셰이더, Pass, 키워드). 위에서 아래로 요약, 셰이더와 Pass, 렌더링 환경, 키워드, 맨 아래 드문 작업(셰이더와 Pass 초기화, 설정 내보내기·가져오기) 순이다. 패널에는 설명 문단을 두지 않는다. 구역 제목 옆 ⓘ가 그 언어의 도움말 `analyzer-keywords` 문서를 새 탭으로 연다.
 
-- 맨 위 **비활성 코드 흐리게 표시** 스위치(표시 설정과 같은 설정).
-- 분석기 문맥 브리지: 헤더를 어느 Host `.shader`·Pass 안에서 분석할지(`analysis-context-bridge*.ts`, 파일별 저장 `shader-ide.analysisBridgeSettings.v1:<버전>`). 열면 자동으로 고르고(호스트 브리지 규칙), **브리지 초기화**로 되돌린다. `.shader`는 자기 Pass가 문맥이라 브리지가 없다.
-- 키워드(`highlight-preprocess-ui-macros.ts`, `highlight-macro-controls.ts`): 프리셋(머티리얼·셰이더), 지금 문맥의 키워드, 켜는 주체별 묶음(URP 조명, GI·프로브, 렌더러 기능, 머티리얼 표면, 엔진·플랫폼, Shader Graph, Unity 설정), 검색. 한 그룹은 하나만 켜진다. JSON으로 내보내고 불러온다.
-- 렌더링 환경(`highlight-preprocess-ui-environment.ts`, `rendering-environment*.ts`): 플랫폼, URP 에셋·렌더러·렌더러 기능 설정, 씬 가정, 분석할 Pass → URP가 그 프레임에 켜는 키워드. 자체 프리셋이 있다.
+- 요약(`highlight-preprocess-ui-analyzer.ts`, `highlight-preprocess-ui-environment.ts` `renderKeywordSummary`): `셰이더 › Pass`, 렌더링 환경이 Forward 패스에서 켠 키워드 수와 사용자가 바꾼 키워드(`env.overrides`) 수, 바꾼 것이 있으면 **되돌리기**(overrides를 비운다), 그리고 **비활성 코드 흐리게 표시** 스위치(설정 패널과 같은 설정).
+- 셰이더와 Pass: 헤더를 어느 `.shader`·Pass 안에서 분석할지(`analysis-context-bridge.ts`, 파일별 저장 `shader-ide.analysisBridgeSettings.v1:<버전>`, 형식 3: 셰이더와 `{subShader, pass}`, 이전 형식은 버린다). 후보 Pass, 자동 Pass, 지금 쓰는 Pass는 워커가 코어로 계산해 준다(`analysisHost` 요청, `index-v5-bridge.ts` `analysisHostChoice`). 처음에는 색인의 호스트 셰이더와 그 자동 Pass(= 색인 문맥)이고, **셰이더와 Pass 초기화**로 되돌린다. `.shader`는 자기 Pass가 문맥이라 고를 것이 없고, Pass 안에서 분석되지 않는 헤더(워크스페이스 파일, 어떤 Pass도 include하지 않는 헤더)도 없다.
+- 렌더링 환경(`highlight-preprocess-ui-environment.ts`, `rendering-environment*.ts`): 플랫폼과 환경 프리셋, 그 아래 접힌 그룹(URP 에셋·렌더러·렌더러 기능 설정, Player · Graphics, 씬 가정; 모두 접힌 채 시작) → URP가 그 프레임에 켜는 키워드.
+- 키워드(`highlight-preprocess-ui-macros.ts`, `highlight-macro-controls.ts`): 머티리얼 프리셋, 검색, 접히는 그룹(이 셰이더의 키워드만 펼친 채 시작, 검색은 일치하는 그룹을 펼친다), 직접 추가한 키워드. 한 그룹은 하나만 켜진다. 렌더링 환경이 정한 키워드를 사용자가 바꾸면 그 행에 "변경됨" 표시와 어느 쪽으로 바꿨는지 알리는 줄이 붙는다. 그룹 설명은 패널이 아니라 행 툴팁과 도움말에 있다.
 - 키워드나 문맥이 바뀌면 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`가 열린 파일의 프로파일을 다시 계산한다.
 
-**표시 설정**: 비활성 코드 흐리게 표시, 최근 기록 지우기, 설정 초기화(묶음: 표시 · 키워드 · 분석기 브리지 · 화면, 그리고 **모두 초기화**, `state/settings-reset.ts`), 워크스페이스 데이터 초기화, 디버그 추적(`runtime-trace.ts`).
+**설정**(도구 id는 `display`). 제목 있는 네 구역으로 나뉘고, 줄마다 컨트롤이 오른쪽에 있다(좁은 화면에서도).
+
+- 편집기: 비활성 코드 흐리게 표시, 흐림 강도(약하게 · 보통 · 강하게, `shader-ide.editor.dimStrength.v1`, 기본 보통, 흐림이 꺼져 있으면 고를 수 없다), 긴 줄 바꿈(`shader-ide.editor.lineWrap.v1`, 기본 끔, Monaco `wordWrap`), 코드 배율. 배율 컨트롤은 편집기 오른쪽 아래와 같은 마크업(`data-ide-zoom`)이라 `layout.zoomControls`로 함께 그려지고 같은 배율을 바꾼다.
+- 기록과 데이터: 최근 기록 지우기, 워크스페이스 데이터 초기화(확인을 묻는다).
+- 설정 초기화: 묶음마다 버튼 하나(편집기 · 키워드 · 셰이더와 Pass, `state/settings-reset.ts`, 무엇을 되돌리는지는 툴팁)와 **모두 초기화**. 모두 초기화만 확인 창을 거친다.
+- 디버그: 런타임 추적(`runtime-trace.ts`).
 
 ## 6. 세션과 기록
 

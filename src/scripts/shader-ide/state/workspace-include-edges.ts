@@ -1,13 +1,9 @@
-import { createIncludeResolver, WORKSPACE_FILE_ID_PREFIX } from "../../../analysis-core/preprocess/include-resolver";
+import { createIncludeResolver, INCLUDE_LINE_RE, WORKSPACE_FILE_ID_PREFIX } from "../../../analysis-core/preprocess/include-resolver";
 import type { ViewerManifest } from "../types";
 import type { VirtualWorkspaceFile } from "./virtual-workspace-state";
 
 export type WorkspaceIncludeEdge = ViewerManifest["includeGraph"][number];
 export type WorkspaceIncludeResolver = (literal: string, fromFileId: string) => string | null;
-
-// The include lines the index build reads (tools/build-index.mjs `INCLUDE_LINE_RE`):
-// [1] directive, [2] quote or `<`, [3] literal.
-export const INCLUDE_LINE_RE = /^\s*#\s*(include_with_pragmas|include)\s*([<"])([^">]+)[">]/;
 
 /**
  * Include resolution of the analysis worker (`worker/analysis-v5-worker.ts`): workspace ids

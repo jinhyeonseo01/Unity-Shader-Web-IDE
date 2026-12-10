@@ -85,15 +85,41 @@ define("asint", "int asint(T x)");
 define("asuint", "uint asuint(T x)", "void asuint(double value, out uint lowbits, out uint highbits)");
 define("f16tof32", "float f16tof32(uint value)");
 define("f32tof16", "uint f32tof16(float value)");
+define("asdouble", "double asdouble(uint lowbits, uint highbits)", "double2 asdouble(uint2 lowbits, uint2 highbits)");
+define("D3DCOLORtoUBYTE4", "int4 D3DCOLORtoUBYTE4(float4 x)");
 define("msad4", "uint4 msad4(uint reference, uint2 source, uint4 accum)");
 
 // ---- legacy samplers (sampler2D and friends) ----
 define("tex2D", "float4 tex2D(sampler2D s, float2 t)", "float4 tex2D(sampler2D s, float2 t, float2 ddx, float2 ddy)");
 define("tex2Dlod tex2Dbias tex2Dproj", "float4 $(sampler2D s, float4 t)");
 define("tex2Dgrad", "float4 tex2Dgrad(sampler2D s, float2 t, float2 ddx, float2 ddy)");
-define("tex3D", "float4 tex3D(sampler3D s, float3 t)");
-define("texCUBE", "float4 texCUBE(samplerCUBE s, float3 t)");
-define("texCUBElod", "float4 texCUBElod(samplerCUBE s, float4 t)");
+define("tex1D", "float4 tex1D(sampler1D s, float t)", "float4 tex1D(sampler1D s, float t, float ddx, float ddy)");
+define("tex1Dlod tex1Dbias tex1Dproj", "float4 $(sampler1D s, float4 t)");
+define("tex1Dgrad", "float4 tex1Dgrad(sampler1D s, float t, float ddx, float ddy)");
+define("tex3D", "float4 tex3D(sampler3D s, float3 t)", "float4 tex3D(sampler3D s, float3 t, float3 ddx, float3 ddy)");
+define("tex3Dlod tex3Dbias tex3Dproj", "float4 $(sampler3D s, float4 t)");
+define("tex3Dgrad", "float4 tex3Dgrad(sampler3D s, float3 t, float3 ddx, float3 ddy)");
+define("texCUBE", "float4 texCUBE(samplerCUBE s, float3 t)", "float4 texCUBE(samplerCUBE s, float3 t, float3 ddx, float3 ddy)");
+define("texCUBElod texCUBEbias texCUBEproj", "float4 $(samplerCUBE s, float4 t)");
+define("texCUBEgrad", "float4 texCUBEgrad(samplerCUBE s, float3 t, float3 ddx, float3 ddy)");
+
+// ---- pixel shader: multisampling, attribute evaluation, tiled resources ----
+define("EvaluateAttributeAtSample", "T EvaluateAttributeAtSample(T value, uint sampleindex)");
+define("EvaluateAttributeCentroid", "T EvaluateAttributeCentroid(T value)");
+define("EvaluateAttributeSnapped", "T EvaluateAttributeSnapped(T value, int2 offset)");
+define("GetRenderTargetSampleCount", "uint GetRenderTargetSampleCount()");
+define("GetRenderTargetSamplePosition", "float2 GetRenderTargetSamplePosition(int index)");
+define("CheckAccessFullyMapped", "bool CheckAccessFullyMapped(uint status)");
+
+// ---- hull shader: tessellation factors ----
+define("ProcessTriTessFactorsAvg ProcessTriTessFactorsMax ProcessTriTessFactorsMin",
+  "void $(float3 RawEdgeFactors, float InsideScale, out float3 RoundedEdgeTessFactors, out float RoundedInsideTessFactor, out float UnroundedInsideTessFactor)");
+define("ProcessQuadTessFactorsAvg ProcessQuadTessFactorsMax ProcessQuadTessFactorsMin",
+  "void $(float4 RawEdgeFactors, float InsideScale, out float4 RoundedEdgeTessFactors, out float2 RoundedInsideTessFactors, out float2 UnroundedInsideTessFactors)");
+define("Process2DQuadTessFactorsAvg Process2DQuadTessFactorsMax Process2DQuadTessFactorsMin",
+  "void $(float4 RawEdgeFactors, float2 InsideScale, out float4 RoundedEdgeTessFactors, out float2 RoundedInsideTessFactors, out float2 UnroundedInsideTessFactors)");
+define("ProcessIsolineTessFactors",
+  "void ProcessIsolineTessFactors(float RawDetailFactor, float RawDensityFactor, out float RoundedDetailFactor, out float RoundedDensityFactor)");
 
 // ---- synchronization and atomics ----
 define("GroupMemoryBarrier GroupMemoryBarrierWithGroupSync DeviceMemoryBarrier DeviceMemoryBarrierWithGroupSync AllMemoryBarrier AllMemoryBarrierWithGroupSync abort", "void $()");

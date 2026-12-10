@@ -15,9 +15,11 @@ export const SEMANTIC_LEGEND = { tokenTypes: SEMANTIC_TOKEN_TYPES, tokenModifier
 
 /**
  * Occurrence role codes, as stored in Index v5 unit rows. `off`: a macro name
- * in a conditional directive that the profile does not define.
+ * in a conditional directive that the profile does not define. `unexpanded`:
+ * a name in a macro body the unit never expands, linked by name
+ * (binder.ts `bindBodyNames`); it is colored like a read.
  */
-export const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6, off: 7 } as const;
+export const ROLE_CODE = { decl: 0, read: 1, write: 2, call: 3, type: 4, use: 5, condition: 6, off: 7, unexpanded: 8 } as const;
 
 const DECLARATION = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("declaration");
 const INACTIVE = 1 << SEMANTIC_TOKEN_MODIFIERS.indexOf("inactive");
@@ -120,6 +122,35 @@ function buildView(fileId: string, rows: Row[], inactive: InactiveRange[], spans
 }
 
 /**
+ * Inactive lines of a file read by several units (the passes of a .shader):
+ * a line stays inactive only where every unit that read it skipped it, so
+ * shared code one pass compiles is not dimmed because another pass skips it.
+ * With one unit this is its own ranges.
+ */
+export function mergeInactiveRanges(units: ReadonlyArray<{ inactive: readonly InactiveRange[]; read: readonly InactiveRange[] }>): InactiveRange[] {
+  const active = new Set<number>();
+  for (const u of units) {
+    const skipped = new Set<number>();
+    for (const r of u.inactive) for (let l = r.startLine; l <= r.endLine; l += 1) skipped.add(l);
+    for (const r of u.read) for (let l = r.startLine; l <= r.endLine; l += 1) if (!skipped.has(l)) active.add(l);
+  }
+  const out: InactiveRange[] = [];
+  for (const u of units) {
+    for (const r of u.inactive) {
+      let start: number | null = null;
+      for (let l = r.startLine; l <= r.endLine + 1; l += 1) {
+        if (l <= r.endLine && !active.has(l)) start ??= l;
+        else if (start !== null) {
+          out.push({ startLine: start, endLine: l - 1 });
+          start = null;
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/**
  * View of `fileId` from the units it was analyzed in (one per pass of a
  * .shader with its own passes, else one). Identifier occurrences come before
  * macro occurrences, and earlier units before later ones.
@@ -127,7 +158,7 @@ function buildView(fileId: string, rows: Row[], inactive: InactiveRange[], spans
 export function fileViewFromUnits(units: readonly UnitServices[], fileId: string): FileView {
   const identifiers: Row[] = [];
   const macros: Row[] = [];
-  const inactive: InactiveRange[] = [];
+  const inactive: Array<{ inactive: InactiveRange[]; read: InactiveRange[] }> = [];
   const spans: InactiveSpan[] = [];
   for (const services of units) {
     const file = services.unit.result.files.get(fileId);
@@ -139,18 +170,23 @@ export function fileViewFromUnits(units: readonly UnitServices[], fileId: string
       const p = file.positionOf(t.start);
       identifiers.push([p.line, p.col, t.end - t.start, o.symbolId, ROLE_CODE[o.role]]);
     }
+    for (const o of services.unit.bodyNames) {
+      if (o.location.fileId !== fileId) continue;
+      const p = file.positionOf(o.location.start);
+      identifiers.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE.unexpanded]);
+    }
     for (const o of services.unit.macros.occurrences) {
       if (o.location.fileId !== fileId || !o.symbolId) continue;
       const p = file.positionOf(o.location.start);
       macros.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE[o.role]]);
     }
-    for (const r of services.unit.result.inactiveRanges.get(fileId) ?? []) inactive.push({ startLine: r.startLine, endLine: r.endLine });
+    inactive.push({ inactive: services.unit.result.inactiveRanges.get(fileId) ?? [], read: services.unit.result.readRanges.get(fileId) ?? [] });
     const files = services.unit.result.files;
     for (const d of services.unit.result.droppedArgs) {
       if (d.fileId === fileId) spans.push(inactiveSpanOf(file, d, (id) => files.get(id)));
     }
   }
-  return buildView(fileId, [...identifiers, ...macros], inactive, spans);
+  return buildView(fileId, [...identifiers, ...macros], mergeInactiveRanges(inactive), spans);
 }
 
 /** Index v5 unit rows (already narrowed to one profile) of a file. */

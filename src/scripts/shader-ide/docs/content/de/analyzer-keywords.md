@@ -1,9 +1,9 @@
 ---
 title: Analyzer und Schlüsselwörter
-summary: Host-Shader und Pass, Rendering-Umgebung, Voreinstellungen und einzelne Schlüsselwörter sowie abgeblendeter Code
+summary: Shader und Pass, Rendering-Umgebung, Material-Voreinstellungen und Schlüsselwörter sowie abgeblendeter Code
 section: analysis
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -15,37 +15,41 @@ Diese Schlüsselwörter wählen Sie im **Analyzer**.
 
 ## Analyzer öffnen
 
-- Die Schaltfläche **Analyzer** (eine Lupe) in der linken Leiste. Er öffnet sich im Seitenpanel; ein erneuter Klick klappt ihn ein. Auf schmalen Bildschirmen sitzt die Schaltfläche am linken Ende der Editor-Werkzeugleiste, und der Analyzer öffnet sich als Schublade über dem Editor.
-- Der Schalter **Inaktiven Code abblenden** oben im Panel ist dieselbe Einstellung wie unter [Anzeigeeinstellungen](?doc=display-settings); so lässt er sich beim Ändern der Schlüsselwörter direkt ein- und ausschalten.
+- Die Schaltfläche **Analyzer** (eine Lupe) in der linken Leiste. Sie öffnet ihn im Seitenbereich; ein weiterer Klick klappt ihn zu. Auf schmalen Bildschirmen sitzt die Schaltfläche am linken Ende der Editor-Werkzeugleiste, und der Analyzer öffnet sich als Schublade über dem Editor.
+- Oben im Bereich steht eine Zusammenfassung, darunter drei Abschnitte: **Shader und Pass**, **Rendering-Umgebung** und **Schlüsselwörter**. Das ⓘ neben einem Abschnittstitel öffnet diese Seite.
 
 [![Analyzer-Panel](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
-## Host-.shader und Pass
+## Die Zusammenfassung
 
-Ein `.hlsl`-Header kennt seine Schlüsselwörter nicht von selbst: Sie werden vom Shader-Pass deklariert, der ihn einbindet.
+Der Kasten oben zeigt, womit die Datei gerade analysiert wird.
 
-- **Host-.shader**: der Shader, der diesen Header verwendet. Er wird beim Öffnen der Datei gewählt. `LitForwardPass.hlsl` bekommt zum Beispiel `Lit.shader`.
-- **Pass-/Programmbereich**: standardmäßig **Automatisch ableiten**, das den Pass findet, der diese Datei einbindet (`Automatisch abgeleitet: HLSLPROGRAM 113-190`). Wählen Sie einen anderen Block aus der Liste, um die Datei stattdessen in diesem Pass zu analysieren.
-- Der blaue Kasten darunter fasst den Kontext zusammen, in dem die Datei gerade analysiert wird.
-- Eine `.shader`-Datei hat eigene Passes und braucht daher keinen Host.
+- Shader und Pass, etwa `Lit.shader › ForwardLit (UniversalForward)`.
+- Wie viele Schlüsselwörter die Rendering-Umgebung im Forward-Pass einschaltet und wie viele davon Sie von Hand geändert haben. Fahren Sie über die zweite Zahl, um zu sehen, welche. **Zurücksetzen** stellt für sie die Werte der Umgebung wieder her.
+- Der Schalter **Inaktiven Code abblenden**. Es ist dieselbe Einstellung wie in den [Einstellungen](?doc=display-settings), Sie können ihn also umschalten, während Sie Schlüsselwörter ändern.
+
+## Shader und Pass
+
+Ein `.hlsl`-Header kennt seine Schlüsselwörter nicht von selbst: Sie werden im Shader-Pass deklariert, der ihn einbindet.
+
+- **Shader**: der Shader, der diesen Header verwendet. Anfangs ist es der, in dem der Index den Header analysiert. `LitForwardPass.hlsl` etwa bekommt `Lit.shader`.
+- **Pass**: die Passes dieses Shaders, die diese Datei einbinden, mit Namen und LightMode-Tag. **Automatisch** ist der Pass, den der Index verwendet: zuerst ein Forward-Pass, sonst der mit den wenigsten Dateien (`Automatisch: ForwardLit (UniversalForward)`). Wählen Sie einen anderen Pass, um die Datei stattdessen darin zu analysieren.
+- Eine `.shader`-Datei hat eigene Passes und braucht hier keinen Shader. Sie wird in jedem Pass analysiert. Code, den mehrere Passes teilen, etwa `HLSLINCLUDE`, wird nur abgeblendet, wenn keiner von ihnen ihn kompiliert.
+- Ein Header, den kein Shader-Pass einbindet, und eine Workspace-Datei werden für sich analysiert.
 
 ## Rendering-Umgebung
 
-Unter **Rendering-Umgebung** auf dem Tab **Voreinstellungen · Rendering-Umgebung** im Kasten **Makro-Verknüpfung** wählen Sie Einstellungen so wie im Inspector des URP Asset in Unity. Die IDE analysiert mit den URP-Schlüsselwörtern und Plattform-Defines, die diese Einstellungen einschalten.
+Hier wählen Sie Einstellungen so, wie im Inspector des URP Asset in Unity. Die IDE analysiert mit den URP-Schlüsselwörtern und Plattform-Defines, die diese Einstellungen einschalten.
 
-- **Plattform**: die Grafik-API, für die Sie bauen (D3D11, Vulkan Android, Metal iOS…). Jede Plattform ändert die Defines, die Unity hinzufügt (`SHADER_API_*`, `UNITY_NO_DXT5nm` usw.). Plattformen, die nicht direkt gemessen werden konnten, sind als **abgeleitet** markiert.
-- **Umgebungs-Voreinstellung**: **PC Forward+** (das PC_RPAsset der URP-Vorlage), dasselbe Asset mit einem anderen Rendering-Pfad (**PC Forward**, **PC Deferred**, **PC Deferred+**), **Mobile Forward** (Mobile_RPAsset) und **Aus** (keine URP-Schlüsselwörter). Ändern Sie einen Wert darunter, wird sie zu **Benutzerdefiniert**. Annahmen zur Szene, Plattform und die Einstellungen unter Player · Graphics bleiben, wie sie sind.
-- **Rendering / Lighting / Shadows / Renderer Features / Other**: Einstellungen des URP Asset und des Renderers: Rendering-Pfad (Forward, Forward+, Deferred, Deferred+), zusätzliche Lichter, Schattenkaskaden, SSAO, Decals und mehr.
-- **Player · Graphics**: Engine-Einstellungen, die keine Schlüsselwörter sind, etwa Farbraum und Normal-Map-Kodierung.
-- **Annahmen zur Szene**: was die Einstellungen allein nicht festlegen: ob das Hauptlicht Schatten wirft, ob ein Licht ein Cookie hat, der Beleuchtungsmodus für Mixed-Lichter, Nebel und so weiter.
+- **Plattform**: die Grafik-API, für die Sie bauen (D3D11, Vulkan Android, Metal iOS …). Jede Plattform ändert die Defines, die Unity hinzufügt (`SHADER_API_*`, `UNITY_NO_DXT5nm` usw.). Plattformen, die nicht direkt gemessen werden konnten, sind als **abgeleitet** markiert.
+- **Umgebungs-Voreinstellung**: **PC Forward+** (das PC_RPAsset der URP-Vorlage), dasselbe Asset mit anderem Rendering-Pfad (**PC Forward**, **PC Deferred**, **PC Deferred+**), **Mobile Forward** (Mobile_RPAsset) und **Aus** (keine URP-Schlüsselwörter). Ändern Sie einen Wert in den Gruppen darunter, wird daraus **Benutzerdefiniert**. Szenenannahmen, Plattform und die Player · Graphics-Einstellungen bleiben, wie sie sind.
+- Die Gruppen darunter sind anfangs zugeklappt; ein Klick auf den Titel klappt sie auf. **Rendering / Lighting / Shadows / Renderer Features / Other** sind Einstellungen des URP Asset und des Renderers: Rendering-Pfad, zusätzliche Lichter, Shadow-Cascades, SSAO, Decals und mehr. **Player · Graphics** enthält Engine-Einstellungen, die keine Schlüsselwörter sind, etwa Farbraum und Normal-Map-Kodierung. **Szenenannahmen** ist, was die Einstellungen allein nicht festlegen: ob das Hauptlicht Schatten wirft, ob ein Licht ein Cookie hat, der Lighting-Modus gemischter Lichter, Nebel und so weiter.
 
-Die Zusammenfassung darunter listet die Schlüsselwörter, die diese Umgebung im Forward-Pass einschaltet. Bewegen Sie den Mauszeiger über ein Schlüsselwort, um zu sehen, welche Einstellungen es eingeschaltet haben. Andere Passes wie GBuffer und DepthNormals werden mit den passenden Schlüsselwörtern analysiert (Deferred schaltet `_RENDER_PASS_ENABLED` zum Beispiel nur im GBuffer-Pass ein).
+Andere Passes wie GBuffer und DepthNormals werden mit den Schlüsselwörtern analysiert, die zu ihnen passen (Deferred schaltet `_RENDER_PASS_ENABLED` zum Beispiel nur im GBuffer-Pass ein).
 
-Schalten Sie ein von der Umgebung bestimmtes Schlüsselwort auf dem Tab **Einzelne Makros** ein oder aus, bleibt es als **Überschreibung** bestehen; die Zusammenfassung listet die überschriebenen Schlüsselwörter. **Überschreibungen entfernen** kehrt zu den Werten der Umgebung zurück. Die Rendering-Umgebung wird in diesem Browser gespeichert und ist Teil des Exports der Makro-Einstellungen.
+## Material-Voreinstellungen
 
-## Voreinstellungen für Material & Shader
-
-Die Voreinstellung **Material & Shader** oben auf demselben Tab wählt die Schlüsselwörter, die Material und Objekt einschalten. Sie lässt die Rendering-Umgebung unberührt, daher passt jede Voreinstellung zu jeder Umgebungs-Voreinstellung.
+Die **Material-Voreinstellung** oben unter **Schlüsselwörter** wählt die Schlüsselwörter, die das Material und das Objekt einschalten. Die Rendering-Umgebung bleibt unberührt, jede Voreinstellung passt also zu jeder Umgebungs-Voreinstellung.
 
 | Voreinstellung | Pass | Was sie einschaltet |
 |---|---|---|
@@ -66,20 +70,22 @@ Die Voreinstellung **Material & Shader** oben auf demselben Tab wählt die Schl�
 
 Andere Konfigurationen sind eine Umgebungs-Voreinstellung plus eine Einstellung: Deferred und Deferred+ sind Umgebungs-Voreinstellungen, Decals stehen unter **Renderer Features**, die Rotation von Reflection Probes unter **Other**, Adaptive Probe Volumes unter **Lighting**, und ein Licht mit Cookie ist eine Annahme zur Szene.
 
-Ändern Sie nach der Wahl einer Voreinstellung ein Schlüsselwort, wird ihr Name zu **Benutzerdefiniert**. **Makro-Einstellungen exportieren** und **Makro-Einstellungen importieren** (oben im Kasten **Makro-Verknüpfung**) speichern die aktuelle Schlüsselwort-Kombination und die Rendering-Umgebung (Plattform, Einstellungen, Annahmen zur Szene, Überschreibungen) in einer Datei und laden sie wieder. Beim Import einer älteren Datei ohne Umgebung bleibt die aktuelle Umgebung erhalten; Schlüsselwörter, die davon abweichen, werden zu Überschreibungen.
+Ändern Sie nach der Wahl einer Voreinstellung ein Schlüsselwort, wird ihr Name zu **Benutzerdefiniert**.
 
-## Einzelne Schlüsselwörter
+## Schlüsselwörter
 
-[![Liste der einzelnen Makros](/images/ide-help/keywords.webp)](/images/ide-help/keywords.webp)
+[![Liste der Schlüsselwörter](/images/ide-help/keywords.webp)](/images/ide-help/keywords.webp)
 
-Der Tab **Einzelne Makros** schaltet Schlüsselwörter einzeln ein und aus. Klicken Sie auf eine Zeile, um sie umzuschalten; mit dem Mauszeiger darüber sehen Sie ihre Beschreibung. Das Suchfeld oben bleibt beim Scrollen der Liste an seinem Platz.
+Unter der Material-Voreinstellung schalten Sie Schlüsselwörter einzeln ein und aus. Ein Klick auf eine Zeile schaltet um; fahren Sie über die Zeile, um zu sehen, wo sie deklariert ist oder was sie bewirkt.
 
-- Klicken Sie auf einen Abschnittstitel, um ihn ein- oder auszuklappen; die Zahl daneben zählt seine Einträge. Anfangs ist nur **Aktueller Shader-Kontext** aufgeklappt, und eine Suche klappt die Abschnitte mit Treffern auf.
-- **Aktueller Shader-Kontext** listet Schlüsselwörter nach `#pragma`-Zeile (Schlüsselwortgruppe). Eine Gruppe mit einem Schlüsselwort (`multi_compile _ _FOG`) ist ein Schalter; eine Gruppe mit mehreren ist eine Liste zur Auswahl eines Eintrags (**Aus** oder **Keine** schaltet die ganze Gruppe aus). Bewegen Sie den Mauszeiger über eine Gruppe, um zu sehen, wo sie deklariert ist. Unter einem Schlüsselwort, das die Rendering-Umgebung eingeschaltet hat, steht **Eingeschaltet durch** (die Einstellungen, Annahmen zur Szene oder die Plattform, die es eingeschaltet haben).
+- Das Suchfeld findet Schlüsselwörter nach Namen und klappt die Gruppen mit einem Treffer auf.
+- Ein Klick auf einen Gruppentitel klappt die Gruppe zu oder auf; die Zahl daneben zählt ihre Einträge. Nur **Schlüsselwörter dieses Shaders** ist anfangs aufgeklappt.
+- **Schlüsselwörter dieses Shaders** listet die Schlüsselwörter je `#pragma`-Zeile (Schlüsselwortgruppe). Eine Gruppe mit einem Schlüsselwort (`multi_compile _ _FOG`) ist ein Schalter; eine Gruppe mit mehreren ist eine Liste, aus der Sie eines wählen (**Aus** schaltet die ganze Gruppe aus). Unter einem Schlüsselwort, das die Rendering-Umgebung eingeschaltet hat, steht **Eingeschaltet durch** mit den Einstellungen, die es eingeschaltet haben.
+- Schalten Sie ein Schlüsselwort, das die Rendering-Umgebung festlegt, ein oder aus, wird seine Zeile als **geändert** markiert, mit einer Zeile, die sagt, in welche Richtung. Die Zusammenfassung zählt diese Änderungen, und **Zurücksetzen** macht sie rückgängig.
 
 | Abschnitt | Inhalt |
 |---|---|
-| Aktueller Shader-Kontext | Alle Schlüsselwörter, die die Passes, in denen diese Datei analysiert wird, mit `#pragma` deklarieren. Schlüsselwörter, die auch in einem Abschnitt weiter unten stehen, nennen diesen |
+| Schlüsselwörter dieses Shaders | Alle Schlüsselwörter, die die Passes, in denen diese Datei analysiert wird, mit `#pragma` deklarieren. Schlüsselwörter, die auch in einem Abschnitt weiter unten stehen, nennen diesen |
 | URP Asset / Renderer | Haupt- und zusätzliche Lichter, Schatten und weiche Schatten, Light Layers und Cookies, der Rendering-Pfad (Cluster Light Loop, Native Render Pass, G-Buffer-Normalen), Rendering Layers, LOD Cross-Fade, Alpha-Ausgabe |
 | GI / Probes | Probe Volumes, SH-Auswertung, Überblendung, Box Projection und Atlas von Reflection Probes, bikubisches Lightmap-Sampling, Shadowmask- und Subtractive-Mischung |
 | Renderer Features | Schlüsselwörter, die ein Renderer Feature einschaltet: Screen-Space Ambient Occlusion und Irradiance, Screen-Space-Schatten, DBuffer-Decals, Screen-Space-Reflexionen |
@@ -89,12 +95,14 @@ Der Tab **Einzelne Makros** schaltet Schlüsselwörter einzeln ein und aus. Klic
 | Unity Player Settings | Defines, die Unity aus den Player Settings setzt, keine Schlüsselwörter (Farbraum, Lightmap- und Normal-Map-Kodierung, Shader-Präzision, Virtual Texturing, Vulkan Pre-Transform). Eingeschaltet sind sie auch ohne Deklaration als 1 definiert |
 | Post-Processing | Schlüsselwörter der Passes für Post-Processing, Final Blit, HDR-Ausgabe, Upscaling und Lens Flare |
 | 2D / Natur / Hilfsmittel | Schlüsselwörter für 2D-Lichter und Sprites, SpeedTree, Deferred Lighting, SSAO, Screen-Space-Reflexionen sowie Copy- und Blit-Passes |
-| Gespeicherte benutzerdefinierte | Namen, die in den Listen fehlen und die Sie selbst hinzugefügt haben (**Makro hinzufügen**). In diesem Browser gespeichert |
+| Eigene Schlüsselwörter | Namen, die in keiner Liste stehen und von Ihnen hinzugefügt wurden (**Hinzufügen**). In diesem Browser gespeichert |
 
-> In einer Gruppe (`multi_compile _ A B C`) ist immer nur ein Schlüsselwort eingeschaltet. Die Liste „Aktueller Shader-Kontext“ hält sich an diese Regel. Schalten Sie in den Abschnitten darunter mehrere Schlüsselwörter derselben Gruppe ein, entsteht eine Kombination, die Unity nie kompiliert.
+> Von einer Gruppe (`multi_compile _ A B C`) ist immer nur ein Schlüsselwort eingeschaltet. **Schlüsselwörter dieses Shaders** hält sich an diese Regel. Mehrere Schlüsselwörter derselben Gruppe in den anderen Gruppen einzuschalten, ergibt eine Kombination, die Unity nie kompiliert.
 
-## Zurücksetzen
+## Speichern und zurücksetzen
 
-- **Brücke zurücksetzen** im Analyzer: setzt Host und Pass der aktuellen Datei auf automatisch zurück.
-- Nur die überschriebenen Schlüsselwörter auf die Werte der Umgebung: **Überschreibungen entfernen** unter **Rendering-Umgebung** auf dem Tab **Voreinstellungen · Rendering-Umgebung**.
-- Alles, einschließlich Schlüsselwörtern, Voreinstellungen und Rendering-Umgebung, auf den Anfangszustand: **Alles zurücksetzen** in den [Anzeigeeinstellungen](?doc=display-settings).
+- Rendering-Umgebung, Schlüsselwörter und Ihre eigenen Schlüsselwörter werden in diesem Browser gespeichert.
+- **Einstellungen exportieren** und **Einstellungen importieren** unten im Bereich speichern die Schlüsselwort-Kombination und die Rendering-Umgebung (Plattform, Einstellungen, Szenenannahmen, geänderte Schlüsselwörter) in eine Datei und laden sie wieder. Eine ältere Datei ohne Umgebung behält beim Import die aktuelle Umgebung; Schlüsselwörter, die davon abweichen, gelten als geändert.
+- **Shader und Pass zurücksetzen** stellt Shader und Pass der aktuellen Datei wieder auf automatisch.
+- **Zurücksetzen** in der Zusammenfassung stellt nur die von Ihnen geänderten Schlüsselwörter auf die Werte der Umgebung zurück.
+- **Alles zurücksetzen** in den [Einstellungen](?doc=display-settings) setzt alles auf den Anfang zurück, Schlüsselwörter, Voreinstellungen und Rendering-Umgebung eingeschlossen.

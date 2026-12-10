@@ -1,6 +1,6 @@
 import type { languages } from "monaco-editor";
 import type { UnityLanguageCatalog } from "./catalog";
-import { HLSL_INTRINSIC_NAMES } from "./hlsl-intrinsics";
+import { intrinsicNames } from "../../../analysis-core/types/builtins";
 
 type MonacoLike = typeof import("monaco-editor");
 
@@ -137,7 +137,8 @@ export function createShaderTokenProvider(
   const semantics = catalog.keywords.semantics;
   const pragmas = catalog.keywords.pragmaDirectives.map((item) => item.toLowerCase());
   const propertyAttributes = catalog.keywords.shaderlab.propertyAttributes;
-  const intrinsics = unique(HLSL_INTRINSIC_NAMES);
+  // The intrinsics the analyzer knows (return types and signatures), so a name the grammar colors as one also has a hover and signature help.
+  const intrinsics = intrinsicNames();
   // Catalog can be incomplete for generated variants, so keep type fallback patterns in tokenizer.
   const scalarBasePattern = `(?:${unique(HLSL_SCALAR_BASES).join("|")})`;
   const vectorMatrixPattern = `${scalarBasePattern}(?:[2-4](?:x[2-4])?)`;
@@ -284,6 +285,38 @@ export function createShaderTokenProvider(
   };
 }
 
+// Hover's code lines (a declaration's title) are a ```hlsl-hover block, so
+// Monaco draws them as it draws any code block (editor font, theme colors).
+// Monaco colors a code block with its language's tokenizer only, and the
+// grammar cannot tell a struct's name from any other name; this language is
+// the HLSL grammar with the analyzer's type spans of the line laid over it.
+export const HOVER_CODE_LANGUAGE = "hlsl-hover";
+type TypeSpans = ReadonlyArray<readonly [number, number]>;
+const hoverLineTypes = new Map<string, TypeSpans>();
+
+/** The type spans ([start, length]) of the code lines of the hover being shown. */
+export function setHoverCodeTypes(lines: ReadonlyArray<{ text: string; types: TypeSpans }>): void {
+  hoverLineTypes.clear();
+  for (const line of lines) hoverLineTypes.set(line.text, line.types);
+}
+
+function registerHoverCodeLanguage(monaco: MonacoLike): void {
+  ensureLanguage(monaco, HOVER_CODE_LANGUAGE);
+  const state: languages.IState = { clone: () => state, equals: () => true };
+  monaco.languages.setTokensProvider(HOVER_CODE_LANGUAGE, {
+    getInitialState: () => state,
+    tokenize: (line) => {
+      const scopes: string[] = new Array(line.length).fill("");
+      const grammar = monaco.editor.tokenize(line, "hlsl")[0] ?? [];
+      grammar.forEach((token, i) => scopes.fill(token.type, token.offset, grammar[i + 1]?.offset ?? line.length));
+      for (const [start, length] of hoverLineTypes.get(line) ?? []) scopes.fill("type", start, start + length);
+      const tokens: languages.IToken[] = [];
+      scopes.forEach((scope, i) => { if (i === 0 || scope !== scopes[i - 1]) tokens.push({ startIndex: i, scopes: scope }); });
+      return { tokens, endState: state };
+    },
+  });
+}
+
 export function registerShaderLanguages(
   monaco: MonacoLike,
   catalog: UnityLanguageCatalog,
@@ -298,6 +331,7 @@ export function registerShaderLanguages(
 
   monaco.languages.setMonarchTokensProvider("hlsl", createShaderTokenProvider(catalog, "hlsl"));
   monaco.languages.setMonarchTokensProvider("shaderlab", createShaderTokenProvider(catalog, "shaderlab"));
+  registerHoverCodeLanguage(monaco);
 
   monaco.editor.defineTheme(SHADER_IDE_THEME, {
     base: "vs-dark",

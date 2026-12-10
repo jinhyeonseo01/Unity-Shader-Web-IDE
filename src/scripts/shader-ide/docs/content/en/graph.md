@@ -23,7 +23,7 @@ updated: 2026-12-09
 - A badge such as `+3` next to a file counts includes not shown yet. Click it (or press `Space`) to open that file's next column; `−` closes it again.
 - A column with more than 20 files is grouped by folder. Click a folder to list 12 files and "N more". **Folders** in the toolbar turns grouping on and off; it is off at first.
 - **Indirect**: also draws, dashed, the includes another include already brings in (lines that are not needed directly). Turn it off to keep only the needed lines.
-- When the focus is a `.shader`, the toolbar gets a Pass list. Each Pass is preprocessed on its own; pick one to see only its includes.
+- When the focus is a `.shader`, the toolbar gets a Pass list. Each Pass is preprocessed on its own; pick one to see only its includes. Passes are listed by name with their LightMode tag, for example `ForwardLit (UniversalForward)`.
 
 ## Whole structure view
 

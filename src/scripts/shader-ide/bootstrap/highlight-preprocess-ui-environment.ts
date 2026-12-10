@@ -1,4 +1,4 @@
-// The rendering environment tab. Platform and
+// The rendering environment section. Platform and
 // quality preset on top, then sections in URP Asset inspector order. Setting
 // names are Unity's inspector labels (English in the editor too); the scene
 // assumptions and the frame are this tool's own words, so they are translated.
@@ -9,8 +9,6 @@ import { createHighlightSettingsSwitch } from "./highlight-preprocess-ui-macros"
 import { createSelectorRow } from "./highlight-selector-row";
 import {
   SECTIONS,
-  environmentKeywordSources,
-  keywordSourceText,
   valuesOf,
   withValue,
   type Control,
@@ -19,10 +17,12 @@ import {
 import {
   RENDERING_QUALITY_PRESETS,
   detectRenderingQualityPresetId,
+  environmentKeywords,
 } from "./rendering-environment-state";
 import type { RuntimeState } from "./runtime-state";
 
-const sectionOpen = new Map<string, boolean>([["rendering", true]]);
+// Every group starts folded: the preset row above covers the usual case.
+const sectionOpen = new Map<string, boolean>();
 
 function createSwitchRow(state: RuntimeState, text: HighlightTextFn, label: string, on: boolean, onToggle: () => void): HTMLElement {
   const rowEl = document.createElement("div");
@@ -81,45 +81,30 @@ function createSection(state: RuntimeState, text: HighlightTextFn, section: Sect
   return { sectionEl, bodyEl };
 }
 
-function createKeywordSummary(state: RuntimeState, text: HighlightTextFn, callbacks: HighlightPreprocessUiCallbacks): HTMLElement {
+// The keyword line of the analyzer summary: how many keywords the rendering
+// environment turns on and how many of them the user changed by hand, with a
+// way back to the environment's values.
+function renderKeywordSummary(state: RuntimeState, text: HighlightTextFn, callbacks: HighlightPreprocessUiCallbacks): void {
   const env = state.renderingEnvironment;
-  const wrapEl = document.createElement("div");
-  wrapEl.className = "shader-ide-rendering-environment-summary";
-  const sources = environmentKeywordSources(env);
-  const keywords = [...sources.keys()].sort();
-  const titleEl = document.createElement("p");
-  titleEl.className = "shader-ide-highlight-settings-row-title";
-  titleEl.textContent = text(state, "layout.highlightSettings.environment.keywords");
-  const listEl = document.createElement("p");
-  listEl.className = "shader-ide-rendering-environment-keywords";
-  if (keywords.length === 0) listEl.textContent = text(state, "layout.highlightSettings.environment.keywords.none");
-  keywords.forEach((keyword, index) => {
-    // Each keyword names what turned it on in its tooltip.
-    const keywordEl = document.createElement("span");
-    keywordEl.textContent = keyword;
-    const from = keywordSourceText(state, text, sources.get(keyword));
-    if (from) keywordEl.title = text(state, "layout.highlightSettings.environment.source", { list: from });
-    listEl.append(...(index > 0 ? [" "] : []), keywordEl);
-  });
-  wrapEl.append(titleEl, listEl);
-
-  const overrides = Object.entries(env.overrides);
-  if (overrides.length > 0) {
-    const overrideEl = document.createElement("p");
-    overrideEl.className = "shader-ide-highlight-settings-row-description";
-    overrideEl.textContent = text(state, "layout.highlightSettings.environment.overrides", {
-      list: overrides.map(([name, on]) => `${on ? "+" : "−"}${name}`).join(" "),
-    });
-    const clearEl = document.createElement("button");
-    clearEl.type = "button";
-    clearEl.className = "shader-ide-btn shader-ide-btn--subtle";
-    clearEl.disabled = state.highlightAnalysisBusy;
-    clearEl.textContent = text(state, "layout.highlightSettings.environment.overrides.clear");
-    // Clearing goes through the keyword set: the environment's own keywords come back.
-    clearEl.addEventListener("click", () => void callbacks.onChangeRenderingEnvironment({ ...env, overrides: {} }));
-    wrapEl.append(overrideEl, clearEl);
-  }
-  return wrapEl;
+  const hostEl = state.layout.analyzerKeywordSummaryEl;
+  const fromEnvironment = [...environmentKeywords(env, "forward")].filter((name) => env.overrides[name] !== true).length;
+  const changed = Object.keys(env.overrides).length;
+  const countEl = document.createElement("span");
+  countEl.textContent = text(state, "layout.highlightSettings.analyzer.keywordSummary", { count: fromEnvironment });
+  hostEl.replaceChildren(countEl);
+  if (changed === 0) return;
+  const changedEl = document.createElement("span");
+  changedEl.className = "shader-ide-analyzer-summary-changed";
+  changedEl.textContent = text(state, "layout.highlightSettings.analyzer.keywordSummary.changed", { count: changed });
+  changedEl.title = Object.entries(env.overrides).map(([name, on]) => `${on ? "+" : "−"}${name}`).join("\n");
+  const revertEl = document.createElement("button");
+  revertEl.type = "button";
+  revertEl.className = "shader-ide-btn shader-ide-btn--subtle";
+  revertEl.disabled = state.highlightAnalysisBusy;
+  revertEl.textContent = text(state, "layout.highlightSettings.analyzer.keywordSummary.revert");
+  // Reverting goes through the keyword set: the environment's own keywords come back.
+  revertEl.addEventListener("click", () => void callbacks.onChangeRenderingEnvironment({ ...env, overrides: {} }));
+  hostEl.append(changedEl, revertEl);
 }
 
 export function renderRenderingEnvironmentControls(
@@ -188,5 +173,5 @@ export function renderRenderingEnvironmentControls(
     bodyEl.appendChild(listEl);
     hostEl.appendChild(sectionEl);
   }
-  hostEl.appendChild(createKeywordSummary(state, text, callbacks));
+  renderKeywordSummary(state, text, callbacks);
 }

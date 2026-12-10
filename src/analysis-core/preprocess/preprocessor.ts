@@ -43,8 +43,9 @@ export type MacroUse = { name: string; location: Location; definition: MacroDefi
 // processed (`definition`: the macro defined at that point, or null). Uses
 // recorded while expanding (`macroUses`) say what the name became in this
 // unit; these cover the bodies that are never expanded (or only after a
-// redefinition), so a body's names are linked either way.
-export type MacroBodyUse = { name: string; location: Location; definition: MacroDefinition | null };
+// redefinition), so a body's names are linked either way. `member`: the name
+// follows `.` (a field or method of whatever the expansion puts before it).
+export type MacroBodyUse = { name: string; location: Location; definition: MacroDefinition | null; member: boolean };
 
 export type IncludeRecord = {
   fromFileId: string;
@@ -92,6 +93,10 @@ export type PreprocessResult = {
   files: Map<string, SourceFile>;
   evidenceLines: Map<string, Set<number>>; // lines that produced output tokens
   inactiveRanges: Map<string, LineRange[]>; // lines inside skipped conditional branches
+  // Lines of each file the unit read (its segments and included files), active
+  // or not: where its inactive ranges speak for it. A .shader file view merges
+  // its passes with this (`mergeInactiveRanges`).
+  readRanges: Map<string, LineRange[]>;
   includes: IncludeRecord[];
   macroDefinitions: MacroDefinition[];
   macroUses: MacroUse[];
@@ -168,6 +173,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     files: new Map(),
     evidenceLines: new Map(),
     inactiveRanges: new Map(),
+    readRanges: new Map(),
     includes: [],
     macroDefinitions: [],
     macroUses: [],
@@ -229,6 +235,14 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
 
   const pushFile = (file: SourceFile, start?: number, end?: number, pragmasHonored = true) => {
     result.files.set(file.fileId, file);
+    const from = start ?? 0;
+    const to = Math.max(from, (end ?? file.text.length) - 1);
+    let read = result.readRanges.get(file.fileId);
+    if (!read) {
+      read = [];
+      result.readRanges.set(file.fileId, read);
+    }
+    read.push({ startLine: file.lineOf(from), endLine: file.lineOf(to) });
     stack.push({
       file,
       tokens: lex(file, { start, end }),
@@ -805,6 +819,7 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
         name: t.text,
         location: { fileId: t.fileId, start: t.start, end: t.end },
         definition: macros.get(t.text) ?? null,
+        member: body[i - 1]?.text === ".",
       });
     }
   }

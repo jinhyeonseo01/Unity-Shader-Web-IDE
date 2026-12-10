@@ -6,18 +6,26 @@
 
 import { SourceFile } from "../text/source-file";
 import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
+import { passListLabel, shaderStructureOutline } from "../shaderlab/shaderlab-outline";
 import type { UnitServices } from "../services/services";
+import { defaultHost, type HostPass } from "./host-bridge";
 import type { WorkspaceAnalyzer } from "./workspace-analyzer";
 
 /** Analysis context of a package file, as written in its Index v5 unit. */
 export type PackageContext = { kind: string; shader?: string; subShader?: number; pass?: number };
 
+/** A pass of a `.shader`, by SubShader and pass index. */
+export type PassId = { subShader: number; pass: number };
+
 /**
  * Host pass a header is analyzed in instead of its index context (the viewer's
- * host setting): a `.shader` and optionally a line in one of its
- * pass programs (else its first pass that includes the header).
+ * host setting): a `.shader` and one of its passes, or null for the pass the
+ * index rule picks in that shader (`autoHostPass`).
  */
-export type AnalysisHost = { shader: string; line: number | null };
+export type AnalysisHost = { shader: string; pass: PassId | null };
+
+/** A pass of a host `.shader` whose unit includes the header, as the pass selector lists it. */
+export type HostPassChoice = PassId & { name: string; label: string; fileCount: number };
 
 type PassRef = { subShader: number; pass: number; startLine: number; endLine: number };
 
@@ -25,6 +33,8 @@ export class PackageUnits {
   private readonly analyzer: WorkspaceAnalyzer;
   private readonly maxEntries: number;
   private readonly cache = new Map<string, Promise<UnitServices | null>>();
+  // Files of each host pass unit under no keywords, by `shader|subShader.pass`.
+  private readonly passFiles = new Map<string, Promise<string[] | null>>();
 
   constructor(analyzer: WorkspaceAnalyzer, options: { maxEntries?: number } = {}) {
     this.analyzer = analyzer;
@@ -34,6 +44,7 @@ export class PackageUnits {
   /** Forget cached analyses (a source they read changed). */
   clear(): void {
     this.cache.clear();
+    this.passFiles.clear();
   }
 
   private analyze(fileId: string, keywords: readonly string[], pass?: { subShader: number; pass: number }): Promise<UnitServices | null> {
@@ -58,22 +69,53 @@ export class PackageUnits {
   }
 
   /**
-   * The pass of `host` the header is analyzed in: the pass whose program holds
-   * `host.line` (else the first one after it), or every pass in order; the
-   * first whose unit includes the header. Null when none does.
+   * Passes of `shader` whose unit includes the header, in source order. Which
+   * files a pass includes is read under no keywords, as the index build reads
+   * it to pick a header's default host.
    */
+  async hostPasses(fileId: string, shader: string): Promise<HostPassChoice[]> {
+    const text = await this.analyzer.sourceText(shader);
+    if (text === null) return [];
+    const file = new SourceFile(shader, text);
+    const structure = scanShaderStructure(file);
+    const outline = new Map(shaderStructureOutline(file, structure).map((row) => [row.symbolId, row]));
+    const choices: HostPassChoice[] = [];
+    for (const sub of structure.subShaders) {
+      for (const pass of sub.passes) {
+        if (!pass.program) continue;
+        const key = `${shader}|${sub.index}.${pass.index}`;
+        let files = this.passFiles.get(key);
+        if (!files) {
+          files = this.analyzer.unitFiles(shader, { keywords: [], pass: { subShader: sub.index, pass: pass.index } });
+          this.passFiles.set(key, files);
+        }
+        const included = await files;
+        if (!included?.includes(fileId)) continue;
+        const row = outline.get(`${shader}#pass:${sub.index}.${pass.index}`);
+        const name = row?.name ?? pass.name ?? `Pass ${pass.index}`;
+        choices.push({
+          subShader: sub.index,
+          pass: pass.index,
+          name,
+          label: passListLabel({ name, lightMode: pass.lightMode, subShader: sub.index }, structure.subShaders.length),
+          fileCount: included.filter((id) => id !== shader && !id.startsWith("<unity>")).length,
+        });
+      }
+    }
+    return choices;
+  }
+
+  /** The pass of `host` the header is analyzed in: the chosen one, else (or when it does not include the header) the auto pass. */
+  async hostPass(fileId: string, host: AnalysisHost): Promise<{ choices: HostPassChoice[]; auto: HostPassChoice | null; active: HostPassChoice | null }> {
+    const choices = await this.hostPasses(fileId, host.shader);
+    const auto = autoHostPass(host.shader, choices);
+    const chosen = host.pass ? choices.find((c) => c.subShader === host.pass!.subShader && c.pass === host.pass!.pass) : undefined;
+    return { choices, auto, active: chosen ?? auto };
+  }
+
   private async hostUnit(fileId: string, host: AnalysisHost, keywords: readonly string[]): Promise<UnitServices | null> {
-    let passes = await this.passes(host.shader);
-    if (host.line !== null) {
-      const at = host.line;
-      const chosen = passes.find((p) => at >= p.startLine && at <= p.endLine) ?? passes.find((p) => p.startLine >= at);
-      passes = chosen ? [chosen] : [];
-    }
-    for (const p of passes) {
-      const services = await this.analyze(host.shader, keywords, p);
-      if (services?.unit.result.files.has(fileId)) return services;
-    }
-    return null;
+    const { active } = await this.hostPass(fileId, host);
+    return active ? this.analyze(host.shader, keywords, active) : null;
   }
 
   /**
@@ -101,4 +143,17 @@ export class PackageUnits {
     }
     return [];
   }
+}
+
+/**
+ * The pass of one host shader the index rule (`defaultHost`) picks among the
+ * passes that include a header: the one the index analyzes it in, when the
+ * shader is its index host.
+ */
+export function autoHostPass(shader: string, choices: readonly HostPassChoice[]): HostPassChoice | null {
+  const hosts = choices.map((c): HostPass & { choice: HostPassChoice } => ({
+    shaderFileId: shader, subShaderIndex: c.subShader, passIndex: c.pass, passName: c.name, fileCount: c.fileCount, choice: c,
+  }));
+  const picked = defaultHost(new Map([["", hosts]]), "") as (HostPass & { choice: HostPassChoice }) | null;
+  return picked?.choice ?? null;
 }

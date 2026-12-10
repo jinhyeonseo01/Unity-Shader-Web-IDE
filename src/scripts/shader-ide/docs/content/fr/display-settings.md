@@ -1,37 +1,36 @@
 ---
-title: Affichage et réinitialisations
-summary: Estompage du code inactif, historique récent, réinitialisation des réglages et des données, débogage
+title: Réglages et réinitialisation
+summary: Estompage du code inactif, retour à la ligne, zoom du code, historique, réinitialisation et débogage
 section: analysis
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-Ouvrez-le avec le bouton **Affichage** (des curseurs) de la barre de gauche.
+Ouvrez-les avec le bouton **Réglages** (curseurs) de la barre de gauche. Ils comptent quatre parties : Éditeur, Historique et données, Réinitialiser les réglages et Débogage.
 
-[![Panneau Affichage](/images/ide-help/display.webp)](/images/ide-help/display.webp)
+[![Panneau des réglages](/images/ide-help/display.webp)](/images/ide-help/display.webp)
 
-## Estomper le code inactif
+## Éditeur
 
-Activé par défaut. Estompe les blocs `#if` que les mots-clés actuels ne compilent pas et grise les symboles qu'ils contiennent. Désactivez-le pour voir tous les blocs avec les mêmes couleurs. Les blocs compilés dépendent des réglages de [Analyseur et mots-clés](?doc=analyzer-keywords). Le même interrupteur se trouve en haut du panneau Analyseur.
+- **Estomper le code inactif** (activé par défaut) : estompe les blocs `#if` que les mots-clés actuels ne compilent pas et grise leurs symboles. Les blocs compilés suivent [Analyseur et mots-clés](?doc=analyzer-keywords). Le même interrupteur se trouve en haut du panneau de l'analyseur.
+- **Intensité de l'estompage** : Légère, Moyenne (par défaut) ou Forte, à quel point le code estompé pâlit. Légère le garde lisible dans ses couleurs.
+- **Retour à la ligne** (désactivé par défaut) : les longues lignes se replient à la largeur de l'éditeur, sans défilement horizontal.
+- **Zoom du code** : la même commande que le zoom en bas à droite de l'éditeur. Les écrans larges et étroits gardent chacun leur zoom ; cliquez sur le pourcentage pour revenir à la valeur par défaut.
 
-## Historique récent
+## Historique et données
 
-Enregistre les onglets ouverts et l'état des pages Espaces de travail, Graphe, Documents et Index, et les rouvre la fois suivante. Un historique enregistré qui ne correspond plus aux données du site (après un déploiement qui a modifié des fichiers, par exemple) est abandonné de lui-même. **Effacer l'historique** n'efface que cet historique.
+- **Historique récent** rouvre la prochaine fois vos derniers onglets et l'état de chaque page. Un historique qui ne correspond plus aux données du site (après un déploiement qui a changé des fichiers, par exemple) est abandonné de lui-même. **Effacer l'historique** n'efface que cet historique.
+- **Données des espaces de travail** : **Réinitialiser les données** supprime tous les fichiers des espaces de travail, leurs onglets et leurs choix de shader et de passe. Une confirmation est demandée et l'action est irréversible : exportez d'abord en ZIP les fichiers utiles.
 
 ## Réinitialiser les réglages
 
-Rétablit les valeurs par défaut groupe par groupe. Le bouton **Réinitialiser** de chaque ligne ne touche que ce groupe ; **Tout réinitialiser** en haut rétablit les quatre à la fois. Les fichiers des espaces de travail, l'historique récent et le débogage ne sont pas touchés.
+Chaque bouton remet un groupe à ses valeurs par défaut ; **Tout réinitialiser** remet tous les groupes après confirmation. Les fichiers des espaces de travail, l'historique et le débogage ne sont pas touchés. Survolez un bouton pour voir ce qu'il couvre.
 
-- **Affichage** : réactive l'estompage du code inactif.
-- **Mots-clés** : le préréglage de shader, l'environnement de rendu (plateforme comprise) et les mots-clés ajoutés.
-- **Ponts d'analyse** : le contexte de l'analyseur (hôte et passe) enregistré pour chaque fichier. Pour ne rétablir que le fichier courant, utilisez **Réinitialiser le pont** dans le panneau de l'analyseur.
-- **Disposition** : le zoom du code (écrans larges et étroits, chacun) et la largeur du panneau latéral.
+- **Éditeur** : estompage et son intensité, retour à la ligne, zoom du code (écrans larges et étroits) et largeur du panneau latéral.
+- **Mots-clés** : le préréglage de matériau, l'environnement de rendu (plateforme comprise) et les mots-clés ajoutés.
+- **Shader et passe** : le shader et la passe choisis pour chaque fichier. Pour ne réinitialiser que le fichier courant, utilisez **Réinitialiser shader et passe** dans le panneau de l'analyseur.
 
-## Données des espaces de travail
+## Débogage : Runtime Trace
 
-**Réinitialiser les données** supprime tous les fichiers des espaces de travail, les liaisons de l'analyseur, les onglets des espaces de travail et les sessions d'édition. C'est irréversible : exportez d'abord les fichiers utiles en ZIP.
-
-## Débogage — Runtime Trace
-
-Pour les développeurs. Une fois activé, il consigne dans la console du navigateur ce que font la page et le worker d'analyse. Il s'applique tout de suite, sans rechargement, et Réinitialiser les réglages n'y touche pas. Quand vous signalez un problème, un journal de la console aide beaucoup à en trouver la cause.
+Pour les développeurs. Activé, il consigne dans la console du navigateur ce que font la page et le worker d'analyse. Il s'applique aussitôt sans rechargement, et la réinitialisation n'y touche pas. Quand vous signalez un problème, un journal de console aide beaucoup à en trouver la cause.

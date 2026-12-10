@@ -3,7 +3,7 @@ title: Fehlerbehebung
 summary: Häufige Probleme und wie Sie sie lösen
 section: reference
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## „Eine neuere Version der Website wurde veröffentlicht“
@@ -27,9 +27,9 @@ Die aktuellen Schlüsselwörter kompilieren diese Blöcke nicht.
 
 - Prüfen Sie bei einer `.hlsl`-Datei, ob der Analyzer den richtigen **Host-.shader** und **Pass** gewählt hat.
 - Wählen Sie eine andere Voreinstellung oder schalten Sie einzelne Schlüsselwörter ein.
-- Wenn Sie gar kein Abblenden möchten, schalten Sie **Inaktiven Code abblenden** in den [Anzeigeeinstellungen](?doc=display-settings) aus.
+- Wenn Sie gar kein Abblenden möchten, schalten Sie **Inaktiven Code abblenden** in den [Einstellungen](?doc=display-settings) aus.
 
-## Analyzer oder Anzeigeeinstellungen fehlen
+## Analyzer oder Einstellungen fehlen
 
 Öffnen Sie sie mit den Schaltflächen unter der Trennlinie in der linken Leiste. Es gibt sie nur auf den Code-Seiten (Shaders, Arbeitsbereiche), nicht in Index, Graph oder Dokumente. Bei 980px Breite oder weniger wandern die Schaltflächen an das linke Ende der Editor-Werkzeugleiste und öffnen sich als Schublade über dem Editor.
 
@@ -44,4 +44,4 @@ Chat-Apps und E-Mail schneiden lange Adressen oft ab. Prüfen Sie, ob die ganze 
 
 ## Ich möchte von vorn anfangen
 
-Wählen Sie in den [Anzeigeeinstellungen](?doc=display-settings) **Alles zurücksetzen** (nur Einstellungen; jede Gruppe hat auch ein eigenes **Zurücksetzen**), **Verlauf löschen** (nur der Verlauf) oder **Daten zurücksetzen** (auch die Dateien der Arbeitsbereiche; nicht rückgängig zu machen).
+Wählen Sie in den [Einstellungen](?doc=display-settings) **Alles zurücksetzen** (nur Einstellungen; jede Gruppe hat auch eine eigene Schaltfläche), **Verlauf löschen** (nur der Verlauf) oder **Daten zurücksetzen** (auch die Dateien der Arbeitsbereiche; nicht rückgängig zu machen).

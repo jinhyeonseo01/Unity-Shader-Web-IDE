@@ -63,11 +63,11 @@ function viewerManifest(): ReferenceGraphManifest {
 function structureRows(fileId: string): ShaderStructureRow[] {
   const key = v5.files.find((file) => file.fileId === fileId)!.key;
   const unit = JSON.parse(fs.readFileSync(path.join(dataDir, "units", `${key}.json`), "utf8")) as {
-    structure?: Array<[string, string, string, number]>;
+    structure?: Array<[string, string, string, number, number, number, string | null]>;
   };
   return (unit.structure ?? [])
     .filter((row) => row[1] === "pass" || row[1] === "subshader")
-    .map((row) => ({ kind: row[1] as "pass" | "subshader", name: row[2], line: row[3] }));
+    .map((row) => ({ kind: row[1] as "pass" | "subshader", name: row[2], lightMode: row[6] ?? null, line: row[3] }));
 }
 
 const URP = "<URP>/ShaderLibrary/";
@@ -253,17 +253,17 @@ const buildMs = performance.now() - started;
   assertEqual(view.columns.get("<URP>/b.hlsl"), 1, "a file on both sides keeps the includes side");
 
   const passes = shaderPasses([
-    { kind: "subshader", name: "SubShader 0", line: 10 },
-    { kind: "pass", name: "A", line: 20 },
-    { kind: "pass", name: "", line: 30 },
-    { kind: "subshader", name: "SubShader 1", line: 40 },
-    { kind: "pass", name: "C", line: 50 },
+    { kind: "subshader", name: "SubShader 0", lightMode: null, line: 10 },
+    { kind: "pass", name: "A", lightMode: "UniversalForward", line: 20 },
+    { kind: "pass", name: "Pass 1", lightMode: null, line: 30 },
+    { kind: "subshader", name: "SubShader 1", lightMode: null, line: 40 },
+    { kind: "pass", name: "C", lightMode: "C", line: 50 },
   ], [5, 12, 22, 33, 45, 55]);
   assertEqual(passes, [
-    { name: "A", subshader: 0, lines: [5, 12, 22] },
-    { name: "Pass 1", subshader: 0, lines: [5, 12, 33] },
-    { name: "C", subshader: 1, lines: [5, 45, 55] },
-  ], "shader and SubShader heads come first in each pass");
+    { name: "A", label: "SubShader 0 · A (UniversalForward)", subshader: 0, lines: [5, 12, 22] },
+    { name: "Pass 1", label: "SubShader 0 · Pass 1", subshader: 0, lines: [5, 12, 33] },
+    { name: "C", label: "SubShader 1 · C", subshader: 1, lines: [5, 45, 55] },
+  ], "shader and SubShader heads come first in each pass; labels add LightMode and SubShader");
 }
 
 // ---- layouts (G2 neighbourhood, G5 structure): no two rows overlap ----

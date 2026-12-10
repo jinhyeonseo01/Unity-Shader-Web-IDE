@@ -17,6 +17,8 @@ Pasa el puntero sobre una función, struct, macro o variable para ver su firma (
 
 El comentario escrito justo encima de la declaración se muestra bajo la firma. En los espacios de trabajo, una función con sobrecargas indica cuántas tiene; el `+` al pie de la información las lista todas y `−` vuelve a plegarlas.
 
+Un nombre dentro del cuerpo de un `#define` se resuelve donde se expande la macro. Si el shader actual nunca expande esa macro, el nombre sigue enlazado: con la declaración que tiene al final del código compilado, y la información indica que la macro no se expande.
+
 ## Ayuda de parámetros
 
 Mientras escribes una llamada en un espacio de trabajo, un cuadro sobre el cursor muestra los parámetros, con el que estás escribiendo resaltado y el comentario de encima de la declaración. Cubre tus funciones, las macros con parámetros (`SAMPLE_TEXTURE2D`: todas las definiciones de los archivos incluidos, empezando por la vigente) y las funciones intrínsecas de HLSL y los métodos de textura (`lerp`, `tex.Sample`). Si hay varias sobrecargas, `↑` / `↓` las recorren; el cuadro empieza por la que encaja con los argumentos ya escritos. Se abre con `(` y `,`, y `Ctrl(Cmd)+Shift+Space` lo vuelve a abrir. (`Alt+↑` / `Alt+↓` mueven la línea, como en el resto del editor.)

@@ -1,7 +1,8 @@
-// Lightweight ShaderLab structure scanner: finds SubShader / Pass scopes and
-// the embedded program blocks (HLSLPROGRAM/HLSLINCLUDE/CGPROGRAM/CGINCLUDE).
-// Enough to build per-pass translation units; the full ShaderLab parser
-// (Properties, Tags, render state) comes in Phase 2.
+// Lightweight ShaderLab structure scanner: finds SubShader / Pass scopes, the
+// embedded program blocks (HLSLPROGRAM/HLSLINCLUDE/CGPROGRAM/CGINCLUDE) and of
+// the tags only a pass's LightMode (what the pass is for, shown with its
+// name). Enough to build per-pass translation units; Properties, other tags
+// and render state are not read.
 
 import type { SourceFile } from "../text/source-file";
 
@@ -18,6 +19,7 @@ export type PassInfo = {
   index: number; // pass index within its SubShader (UsePass counts)
   line: number; // line of the `Pass` / `UsePass` keyword
   name: string | null;
+  lightMode: string | null; // `Tags { "LightMode" = "..." }` of the pass
   usePass: string | null; // set for `UsePass "..."`
   program: ProgramBlock | null;
   includes: ProgramBlock[]; // HLSLINCLUDE blocks inside the pass
@@ -91,6 +93,10 @@ export function scanShaderStructure(file: SourceFile): ShaderStructure {
         const close = lineText.indexOf('"', i + 1);
         const literal = lineText.slice(i + 1, close < 0 ? undefined : close);
         if (structure.name === null && pendingScope === "shader") structure.name = literal;
+        if (literal === "LightMode" && currentPass && currentPass.lightMode === null && close >= 0) {
+          const m = /^\s*=\s*"([^"]*)"/.exec(lineText.slice(close + 1));
+          if (m) currentPass.lightMode = m[1];
+        }
         if (pendingScope === "pass" && currentPass === null && /UsePass/.test(lineText.slice(0, i))) {
           // handled below via the UsePass keyword branch
         }
@@ -113,7 +119,7 @@ export function scanShaderStructure(file: SourceFile): ShaderStructure {
           if (m) structure.fallbacks.push(m[1]);
         } else if (word === "UsePass" && currentSub) {
           const m = /"([^"]*)"/.exec(lineText.slice(j));
-          currentSub.passes.push({ index: currentSub.passes.length, line, name: null, usePass: m ? m[1] : "", program: null, includes: [] });
+          currentSub.passes.push({ index: currentSub.passes.length, line, name: null, lightMode: null, usePass: m ? m[1] : "", program: null, includes: [] });
         }
         i = j;
         continue;
@@ -126,7 +132,7 @@ export function scanShaderStructure(file: SourceFile): ShaderStructure {
           currentSub = { index: structure.subShaders.length, line: pendingLine, includes: [], passes: [] };
           structure.subShaders.push(currentSub);
         } else if (kind === "pass" && currentSub) {
-          currentPass = { index: currentSub.passes.length, line: pendingLine, name: null, usePass: null, program: null, includes: [] };
+          currentPass = { index: currentSub.passes.length, line: pendingLine, name: null, lightMode: null, usePass: null, program: null, includes: [] };
           currentSub.passes.push(currentPass);
         }
         pendingScope = null;

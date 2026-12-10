@@ -7,13 +7,16 @@
 import { declaringFileOf, rowInProfile, unitKey, xrefChunkOf, xrefChunkPath } from "./chunk";
 import type { KeywordCatalogRow } from "../profile/keyword-selection";
 import { symbolKindFromId } from "../services/semantic-tokens";
-import type { IndexUnitRows, InactiveSpanRow } from "../services/file-view";
+import { ROLE_CODE, type IndexUnitRows, type InactiveSpanRow } from "../services/file-view";
+import { symbolTitle, type TitleParam, type TitleSpan } from "../services/symbol-title";
 
 export type Position1 = { line: number; col: number }; // 1-based
 export type IndexLocation = { fileId: string; line: number; col: number; length: number };
 
-// Rows found in only some profiles end with a mask (`encodeProfileMask`).
-type SymbolRow = [string, string, string, number, number, number, string | null, string | null, string | null, string?];
+// [id, kind, name, line, col, length, type, parameters (a function's, or
+// `(...)` for a function-like macro), container]. Rows found in only some
+// profiles end with a mask (`encodeProfileMask`).
+type SymbolRow = [string, string, string, number, number, number, string | null, TitleParam[] | "(...)" | null, string | null, string?];
 type OccurrenceRow = [number, number, number, number, number, string?];
 type XrefEntry = [number, number, number, number, string?];
 type UnitFile = IndexUnitRows & {
@@ -24,7 +27,7 @@ type UnitFile = IndexUnitRows & {
   macroOccurrences: OccurrenceRow[];
   inactive: Array<[number, number]>;
   inactiveSpans?: InactiveSpanRow[]; // dropped macro arguments, default profile
-  structure?: Array<[string, string, string, number, number, number]>; // .shader: SubShader/Pass entries
+  structure?: Array<[string, string, string, number, number, number, string | null]>; // .shader: SubShader/Pass entries (last: a pass's LightMode)
 };
 type Manifest = {
   files: Array<{ fileId: string; key: string; lineCount: number; language?: string }>;
@@ -35,8 +38,7 @@ type Manifest = {
   includeGraph?: Array<[number, number, string, string, number, number]>;
 };
 
-const ROLE_NAMES = ["decl", "read", "write", "call", "type", "use", "condition", "off"];
-const ROLE_OFF = ROLE_NAMES.indexOf("off");
+const ROLE_NAME_OF_CODE = new Map(Object.entries(ROLE_CODE).map(([name, code]) => [code as number, name]));
 
 /** Profile bits of the selected keywords ([] = bit 0, no keywords); see `rowInProfile`. */
 export type ProfileSelection = readonly number[];
@@ -172,28 +174,24 @@ export class IndexClient {
       line,
       col,
       length: name.length,
-      role: ROLE_NAMES[role] ?? "read",
+      role: ROLE_NAME_OF_CODE.get(role) ?? "read",
     }));
   }
 
-  /** `off`: a macro name the profile does not define (role `off`). */
-  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; kind: string; location: IndexLocation; off?: boolean } | null> {
+  /** `off`: a macro name the profile does not define (role `off`). `unexpanded`: a name in a macro body the unit never expands (role `unexpanded`). */
+  async hover(fileId: string, pos: Position1, selection: RowSelection = []): Promise<{ title: string; titleTypes: TitleSpan[]; kind: string; location: IndexLocation; off?: boolean; unexpanded?: boolean } | null> {
     const hit = await this.occurrenceAt(fileId, pos, selection);
     if (!hit) return null;
     const s = await this.symbol(hit.id, selection);
     let kind = symbolKindFromId(hit.id) ?? "symbol";
     if (!s) return null;
     const [, , name, line, col, length, type, sig] = s.row;
-    const title = kind === "function"
-      ? `${type} ${name}${sig ?? "()"}`
-      : kind === "macro"
-        ? `#define ${name}${sig ?? ""}`
-        : kind === "keyword"
-          ? `#pragma ${type} ${name}`
-          : kind === "struct"
-            ? `struct ${name}`
-            : `${type ?? ""} ${name}`.trim();
+    const title = symbolTitle(kind, name, type, sig);
     if (kind === "keyword") kind = "macro"; // a shader keyword is a macro when enabled
-    return { title, kind, location: { fileId: s.fileId, line, col, length }, ...(hit.role === ROLE_OFF ? { off: true } : {}) };
+    return {
+      title: title.text, titleTypes: title.types, kind, location: { fileId: s.fileId, line, col, length },
+      ...(hit.role === ROLE_CODE.off ? { off: true } : {}),
+      ...(hit.role === ROLE_CODE.unexpanded ? { unexpanded: true } : {}),
+    };
   }
 }

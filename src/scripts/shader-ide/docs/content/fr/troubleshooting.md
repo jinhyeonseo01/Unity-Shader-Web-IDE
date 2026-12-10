@@ -3,7 +3,7 @@ title: Dépannage
 summary: Problèmes courants et comment les résoudre
 section: reference
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## « Une nouvelle version du site a été déployée »
@@ -27,9 +27,9 @@ Les mots-clés actuels ne compilent pas ces blocs.
 
 - Pour un fichier `.hlsl`, vérifiez que l'analyseur a choisi le bon **Host .shader** et la bonne **passe**.
 - Choisissez un autre préréglage, ou activez des mots-clés individuels.
-- Si vous ne voulez pas du tout d'estompage, désactivez **Estomper le code inactif** dans [Affichage](?doc=display-settings).
+- Si vous ne voulez pas du tout d'estompage, désactivez **Estomper le code inactif** dans [Réglages](?doc=display-settings).
 
-## L'analyseur ou l'affichage sont introuvables
+## L'analyseur ou les réglages sont introuvables
 
 Ouvrez-les avec les boutons sous le séparateur de la barre de gauche. Ils n'existent que sur les pages de code (Shaders, Espaces de travail), pas dans Index, Graphe ou Documents. À 980px de large ou moins, les boutons passent à l'extrémité gauche de la barre d'outils de l'éditeur et s'ouvrent en tiroir par-dessus l'éditeur.
 
@@ -44,4 +44,4 @@ Les messageries et les e-mails coupent souvent les adresses longues. Vérifiez q
 
 ## Je veux repartir de zéro
 
-Dans [Affichage](?doc=display-settings), choisissez **Tout réinitialiser** (réglages seulement ; chaque groupe a aussi son propre **Réinitialiser**), **Effacer l'historique** (historique récent seulement) ou **Réinitialiser les données** (fichiers des espaces de travail compris ; irréversible).
+Dans [Réglages](?doc=display-settings), choisissez **Tout réinitialiser** (réglages seulement ; chaque groupe a aussi son propre bouton), **Effacer l'historique** (historique récent seulement) ou **Réinitialiser les données** (fichiers des espaces de travail compris ; irréversible).

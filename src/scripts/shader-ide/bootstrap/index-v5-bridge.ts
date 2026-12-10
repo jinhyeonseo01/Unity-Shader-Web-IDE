@@ -9,6 +9,7 @@
 //   the position queries below (definition, references, hover, outline).
 
 import type { SignatureHelp } from "../../../analysis-core/services/signature-help";
+import type { TitleSpan } from "../../../analysis-core/services/symbol-title";
 import { isPackageFileId } from "../../../analysis-core/preprocess/include-resolver";
 import { docCommentAbove } from "../../../analysis-core/text/doc-comment";
 import { trackActivity, trackProgress, type ActivityLabel } from "../viewer/activity";
@@ -154,10 +155,12 @@ function toViewerLocation(location: IndexLocation): ViewerLocation {
 
 // ---- profile and source ----
 
-/** What the viewer selected for a file: keywords, and the host `.shader` (and its pass program line) from the settings. */
-export type ProfileInput = { keywords: string[]; hostShader: string | null; hostLine: number | null };
-/** Host pass a header is analyzed in, when it is not the index's own. */
-export type AnalysisHost = { shader: string; line: number | null };
+/** A pass of a `.shader`, by SubShader and pass index. */
+export type PassId = { subShader: number; pass: number };
+/** What the viewer selected for a file: keywords, and the host `.shader` (and one of its passes) from the settings. */
+export type ProfileInput = { keywords: string[]; hostShader: string | null; hostPass: PassId | null };
+/** Host pass a header is analyzed in, when it is not the index's own (pass null: the auto pass of that shader). */
+export type AnalysisHost = { shader: string; pass: PassId | null };
 export type ResolvedProfile = { key: string; keywords: string[]; host: AnalysisHost | null; source: "index" | "analysis" };
 
 let profileProvider: ((fileId: string) => ProfileInput) | null = null;
@@ -170,14 +173,14 @@ function profileInput(fileId: string): ProfileInput {
   return {
     keywords: [...new Set(input?.keywords ?? [])].sort(),
     hostShader: input?.hostShader ?? null,
-    hostLine: input?.hostLine ?? null,
+    hostPass: input?.hostPass ?? null,
   };
 }
 
 /** Key of the file's selected profile; a view or answer made for another key is stale. */
 export function profileKey(fileId: string): string {
   const input = profileInput(fileId);
-  return `${input.keywords.join(",")}|${input.hostShader ?? ""}@${input.hostLine ?? ""}`;
+  return `${input.keywords.join(",")}|${input.hostShader ?? ""}@${input.hostPass ? `${input.hostPass.subShader}.${input.hostPass.pass}` : ""}`;
 }
 
 const ANALYZED_CONTEXTS = new Set(["host", "own-passes", "standalone"]);
@@ -197,8 +200,9 @@ export async function resolveProfile(fileId: string): Promise<ResolvedProfile> {
   const client = await getClient();
   const context = client ? ((await client.unit(fileId).catch(() => null))?.context as { kind?: string; shader?: string } | undefined) : undefined;
   if (!context?.kind || !ANALYZED_CONTEXTS.has(context.kind)) return { key, keywords: input.keywords, host: null, source: "index" };
-  const host = context.kind === "host" && input.hostShader && (input.hostShader !== context.shader || input.hostLine !== null)
-    ? { shader: input.hostShader, line: input.hostLine }
+  // The auto pass of the index's own shader is the index context (the same rule), so it needs no host.
+  const host = context.kind === "host" && input.hostShader && (input.hostShader !== context.shader || input.hostPass !== null)
+    ? { shader: input.hostShader, pass: input.hostPass }
     : null;
   return { key, keywords: input.keywords, host, source: input.keywords.length === 0 && !host ? "index" : "analysis" };
 }
@@ -234,9 +238,13 @@ async function inactiveCodeAnswer<T>(fileId: string, ask: (client: IndexClient) 
 }
 
 // `off`: a macro or keyword use with no definition in the current profile,
-// shown at its declaration site.
-/** `doc`: the comment above the declaration; `overloads`/`overloadIndex`: a function's overloads in the unit (worker only). */
-export type CoreHover = { title: string; kind: string; location: IndexLocation | null; off?: boolean; doc?: string; overloads?: string[]; overloadIndex?: number };
+// shown at its declaration site. `unexpanded`: a name in a macro body the
+// unit never expands, linked to the declaration the end of the unit sees.
+/** `titleTypes`: where the types are in `title`; `doc`: the comment above the declaration; `overloads`/`overloadIndex`: a function's overloads in the unit (worker only). */
+export type CoreHover = {
+  title: string; titleTypes: TitleSpan[]; kind: string; location: IndexLocation | null; off?: boolean; unexpanded?: boolean; doc?: string;
+  overloads?: Array<{ title: string; titleTypes: TitleSpan[] }>; overloadIndex?: number;
+};
 
 export async function hoverAt(fileId: string, text: string, line: number, col: number): Promise<CoreHover | null> {
   if (!answers(fileId)) return null;
@@ -377,7 +385,7 @@ async function indexOutline(fileId: string): Promise<ViewerOutlineItem[] | null>
 }
 
 /** SubShader/Pass rows of a package `.shader` (1-based lines, like the include graph's), for the Graph page. */
-export async function shaderStructureOf(fileId: string): Promise<Array<{ kind: "subshader" | "pass"; name: string; line: number }> | null> {
+export async function shaderStructureOf(fileId: string): Promise<Array<{ kind: "subshader" | "pass"; name: string; lightMode: string | null; line: number }> | null> {
   const client = await getClient();
   if (!client) return null;
   try {
@@ -385,7 +393,7 @@ export async function shaderStructureOf(fileId: string): Promise<Array<{ kind: "
     if (!unit) return null;
     return (unit.structure ?? [])
       .filter((row) => row[1] === "subshader" || row[1] === "pass")
-      .map((row) => ({ kind: row[1] as "subshader" | "pass", name: String(row[2] ?? ""), line: Number(row[3]) }));
+      .map((row) => ({ kind: row[1] as "subshader" | "pass", name: String(row[2] ?? ""), lightMode: row[6] ?? null, line: Number(row[3]) }));
   } catch {
     return null;
   }
@@ -624,6 +632,34 @@ function requestWorker<T>(method: string, fileId: string, text: string, line: nu
 // with their diagnostics.
 export function workerFileView(fileId: string, text: string, profile: ResolvedProfile): Promise<(FileView & { diagnostics?: CoreDiagnostic[] }) | null> {
   return requestWorker<FileView & { diagnostics?: CoreDiagnostic[] }>("fileView", fileId, text, 1, 1, profile);
+}
+
+/**
+ * The host choice of a package header analyzed in a host pass: the index's host
+ * shader, the shader in use (the chosen one, else the index's), its passes
+ * that include the header with their list labels, the pass the index rule
+ * picks among them and the pass in use. False for a file no host pass
+ * analyzes (a workspace file, a standalone header); null when the worker did
+ * not answer.
+ */
+export type AnalysisHostChoice = {
+  indexShader: string;
+  shader: string;
+  choices: Array<PassId & { label: string }>;
+  auto: PassId | null;
+  active: PassId | null;
+};
+
+export async function analysisHostChoice(fileId: string): Promise<AnalysisHostChoice | false | null> {
+  if (!isPackageFileId(fileId)) return false;
+  const input = profileInput(fileId);
+  const profile: ResolvedProfile = {
+    key: profileKey(fileId),
+    keywords: [],
+    host: input.hostShader ? { shader: input.hostShader, pass: input.hostPass } : null,
+    source: "analysis",
+  };
+  return requestWorker<AnalysisHostChoice | false>("analysisHost", fileId, "", 1, 1, profile);
 }
 
 /** One keyword declaration of the file's units (`options` may hold "_", no keyword). */

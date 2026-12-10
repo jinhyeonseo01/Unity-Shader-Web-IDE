@@ -6,13 +6,14 @@
 
 `src/scripts/shader-ide/language/monaco-languages.ts`가 `hlsl`과 `shaderlab` 두 언어를 등록한다.
 
-- 키워드·타입·intrinsic·지시문 목록은 `language/unity-language-catalog.json`(생성: `pnpm gen:unity-language-catalog`, `tools/collect-unity-language-catalog.mjs`)과 `language/catalog.ts`, 빠진 것을 메우는 `language/hlsl-intrinsics.ts`에서 온다. 카탈로그가 모르는 생성 타입은 패턴으로 받는다.
+- 키워드·타입·intrinsic·지시문 목록은 `language/unity-language-catalog.json`(생성: `pnpm gen:unity-language-catalog`, `tools/collect-unity-language-catalog.mjs`)과 `language/catalog.ts`에서 온다. intrinsic은 분석 코어가 아는 이름(`types/builtins.ts` `intrinsicNames`, 반환 타입 규칙과 `builtin-signatures.ts`의 시그니처가 있는 것)이라, intrinsic으로 칠한 이름은 hover와 시그니처 도움말도 있다. 카탈로그가 모르는 생성 타입은 패턴으로 받는다.
 - ShaderLab 렌더 상태: `Cull`, `ZTest`, `ZWrite`, `Blend`, `ColorMask` 같은 명령 뒤의 값(`ZTest NotEqual`, `Offset -1, -1`, `ZWrite [_ZWrite]`)을 그 줄 끝(또는 `{`, `}`, `Stencil` 앞)까지 값(`constant.render-state`)으로 칠한다. `Stencil { ... }` 블록은 따로 상태가 있고, 그 안의 `Pass`는 SubShader의 Pass 블록이 아니라 스텐실 연산 명령(`Pass Keep`)이다. 구조 분석(`shaderlab-structure.ts`)도 같은 규칙이다.
 - 테마는 VS Code Dark+ 팔레트(`SHADER_IDE_THEME`). 어휘 토큰과 시맨틱 토큰이 같은 색 표를 쓴다.
 
 ## 2. 의미 층: 시맨틱 토큰
 
 - 토큰 = **해석 결과를 그대로 투영**한 것이다. 식별자마다 그 이름이 해석된 심볼의 종류를 칠한다. 가중치나 추측은 없다(`analysis-core/services/semantic-tokens.ts` `tokenTypeFor`).
+- `#define` 본문의 이름은 매크로가 펼쳐지는 자리에서 해석된다. 펼쳐지면 그 결과가 본문 위치에 남는다. 유닛이 한 번도 펼치지 않는 본문은 이렇게 연결한다(`bind/binder.ts`). 매크로 이름은 `bindMacros`가 `#define`을 읽은 시점의 정의, 없으면 유닛에서 나중에 정의된 매크로에 연결한다. 그 밖의 이름은 `bindBodyNames`가 **유닛 끝의 파일 스코프**에서 찾아, 선언이 하나일 때만 연결한다(함수의 프로토타입과 정의는 하나로 친다). 매크로 매개변수와 `.` 뒤의 멤버 이름은 연결하지 않는다. 이 연결은 역할 `unexpanded`이고 `read`처럼 칠한다. hover는 그 매크로가 이 유닛에서 펼쳐지지 않는다고 덧붙인다(`hover.unexpandedBody`). 예: URP `Input.hlsl`은 `UNITY_MATRIX_*`를 `UnityInput.hlsl`을 include하기 전에 정의하고, Lit ForwardLit은 `UNITY_MATRIX_I_VP`를 펼치지 않는다. 그래도 225줄의 `unity_MatrixInvVP`는 `UnityInput.hlsl`의 선언에 연결된다.
 - 범례는 코어 하나(`services/file-view.ts` `SEMANTIC_LEGEND`)이고 편집기가 그대로 등록한다. 종류: `type`, `struct`, `parameter`, `variable`, `property`, `function`, `method`, `macro`. 수식어: `declaration`, `readonly`, `static`, `defaultLibrary`, `inactive`(지금 프로파일이 컴파일하지 않는 코드), `disabled`(지금 꺼진 매크로 이름).
 - 테마는 `<종류>.inactive`를 회색 계열로, `macro.disabled`를 따로 칠한다. 흐리게 표시를 끄면 이 규칙을 빼고 테마를 다시 등록한다.
 
@@ -32,6 +33,8 @@
 3. 뷰가 오면 **같은 틱에** 흐림 장식을 적용하고 토큰을 Monaco에 넘긴다. 그래서 토큰과 흐림이 두 프로파일을 보일 수 없다. 오는 사이 문서 버전이나 프로파일이 바뀐 뷰는 버린다.
 4. 키워드·호스트를 바꾸면(`preprocess-analysis-controller.ts` `applyAnalysisProfileChange`) 프로파일 키가 바뀌어 같은 길로 다시 만든다.
 
+Pass가 여러 개인 `.shader`는 Pass마다 분석한 결과를 합친다. 비활성 줄은 그 줄을 읽은 모든 Pass가 건너뛸 때만 남는다(`mergeInactiveRanges`). 전처리기가 유닛마다 읽은 줄(`readRanges`: 세그먼트와 include된 파일)을 기록하므로, `HLSLINCLUDE`처럼 여러 Pass가 함께 읽는 코드는 한 Pass라도 컴파일하면 흐리지 않는다(예: SubShader마다 `#pragma target`이 다른 셰이더의 `#if SHADER_TARGET >= 45`). 색인 생성기도 같은 함수로 합친다.
+
 비활성 구간 안의 이름은 이 프로파일에서 해석되지 않는다. 그 안의 토큰은 다른 프로파일의 색인 행, 다음으로 파일 자신의 해석된 이름, 다음으로 패키지 전역 이름의 종류로 칠하고 `inactive`를 붙인다(`inactiveRegionTokens`).
 
 ## 4. 비활성 코드 흐리게 표시
@@ -44,8 +47,9 @@
 | 버려진 매크로 인자 | 글자 범위 | 같은 장식. 매크로 전개에서 살아남지 않는 인자(예: 비어 있는 본문의 매크로에 넘긴 식). hover가 효과 있는 `#define` 위치를 알려 준다 |
 | 꺼진 매크로 이름 | 토큰 | 조건 지시문 속 지금 정의되지 않은 매크로 이름(역할 `off`) → `macro.disabled`. 정의로 가면 정적 선언 위치(`macro-declarations.json`)로 간다 |
 
-- 설정은 `state.inactiveBranchRangeDimmingEnabled`/`inactiveSemanticDimmingEnabled` 두 값이 늘 같이 움직인다(저장 키 `shader-ide.editor.dimInactive.v1`). 끄면 장식을 지우고 테마에서 `inactive`·`disabled` 규칙을 뺀다. 루트의 `data-inactive-branch-range-dimming`·`data-semantic-inactive-dimming`은 지금 값을 비춘다.
-- 스위치는 두 곳에 있다: 표시 설정 패널과 분석기 패널 맨 위. 둘 다 `data-ide-inactive-range-toggle`이고 `layout.inactiveRangeToggleEls`로 함께 그려지고 같은 콜백(`onToggleInactiveBranchRangeDimming`)을 부른다.
+- 설정은 `state.inactiveDimmingEnabled` 하나다(저장 키 `shader-ide.editor.dimInactive.v1`, 합치기 전의 키는 읽지 않는다). `preprocess-analysis-controller.ts` `applyInactiveDimmingSetting`이 바꾸고, 끄면 장식을 지우고 언어를 다시 등록해 테마에서 `inactive`·`disabled` 규칙을 뺀다.
+- 강도(`state.inactiveDimStrength`, `light`·`medium`·`strong`)는 루트의 `data-inactive-dim-strength`만 바꾼다. `shader-ide.css`가 그 값으로 줄 장식의 불투명도와 채도(`--ide-inactive-opacity`, `--ide-inactive-saturation`)를 고르므로 장식과 테마는 다시 만들지 않는다. 회색 토큰색(`inactive`)도 같은 장식 안에 있어 함께 옅어진다. 조건 줄의 꺼진 매크로 이름(`macro.disabled`)은 흐림이 아니라 표시라서 강도를 따르지 않는다.
+- 스위치는 두 곳에 있다: 설정 패널과 분석기 패널 맨 위. 둘 다 `data-ide-inactive-range-toggle`이고 `layout.inactiveRangeToggleEls`로 함께 그려지고 같은 콜백(`onToggleInactiveDimming`)을 부른다.
 - 색인에는 기본 프로파일의 `inactive`/`inactiveSpans`만 있다. 다른 프로파일은 워커가 계산한다.
 
 ## 5. 검사

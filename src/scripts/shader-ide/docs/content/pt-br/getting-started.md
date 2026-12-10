@@ -15,7 +15,7 @@ Este IDE lê no navegador o código-fonte dos shaders dos pacotes URP e Core da 
 
 1. **Menu superior**: Shaders (ler código), Espaços de trabalho (editar seus próprios arquivos), Índice (pesquisa de símbolos), Grafo (relações de include), Documentos (esta ajuda), Arquivos (todos os arquivos-fonte). A escolha de idioma fica na extrema direita.
 2. **Botões de painel** (topo da barra à esquerda): **Arquivos** (a árvore de arquivos por pacote, com pesquisa; veja [Encontrar arquivos](?doc=files-and-search)) e **Estrutura** (as funções, structs e macros do arquivo atual).
-3. **Botões de ferramenta** (abaixo do divisor): o **Analisador** (shader host, passe, palavras-chave) e as **Configurações de exibição**.
+3. **Botões de ferramenta** (abaixo do divisor): o **Analisador** (shader host, passe, palavras-chave) e as **Configurações**.
 4. **Painel lateral**: onde o painel ou a ferramenta escolhida abre. Só um aparece por vez, e o painel Arquivos começa aberto. Clique de novo no botão ativo para recolhê-lo.
 5. **Barra de ferramentas do editor**: voltar e avançar, modo leitura/edição, exportar, copiar link e copiar incorporação.
 6. **Editor**: onde você lê o código. Informações ao passar o ponteiro, ir para a definição e o autocompletar funcionam aqui.
@@ -44,7 +44,7 @@ Uma faixa abaixo do IDE mostra o nome da página atual. Clique em **Mostrar intr
 
 Com 980px de largura ou menos, a área de código ganha o máximo de espaço possível.
 
-- Os botões da barra à esquerda (Arquivos, Estrutura, Analisador, Configurações de exibição) vão para a ponta esquerda da barra de ferramentas do editor. Cada um abre sua visualização como uma gaveta sobre o editor; toque fora dela, ou escolha um arquivo ou símbolo, para fechá-la.
+- Os botões da barra à esquerda (Arquivos, Estrutura, Analisador, Configurações) vão para a ponta esquerda da barra de ferramentas do editor. Cada um abre sua visualização como uma gaveta sobre o editor; toque fora dela, ou escolha um arquivo ou símbolo, para fechá-la.
 - O minimapa fica oculto.
 - Com muitas abas abertas, deslize a faixa de abas para os lados. O botão com o número na ponta direita abre a lista das abas abertas, onde você pode trocar para uma delas ou fechá-la.
 - Na largura de celular (640px ou menos), o menu superior vira um único botão com o nome da página atual. Toque nele para ir às outras páginas.

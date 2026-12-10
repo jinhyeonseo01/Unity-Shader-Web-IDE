@@ -3,7 +3,7 @@ title: 工作区
 summary: 在浏览器中的虚拟 Assets 文件夹里编写和修改着色器
 section: workspace
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [workspace-files]
 ---
 
@@ -14,7 +14,7 @@ aliases: [workspace-files]
 ## 开始使用
 
 1. 从顶部菜单打开 **工作区**。
-2. 用 Files 面板标题栏中的 **新建文件**、**新建文件夹** 按钮，或右键点击文件夹。在树中输入名称后按 `Enter`，按 `Esc` 取消。
+2. 用文件面板标题栏中的 **新建文件**、**新建文件夹** 按钮，或右键点击文件夹。在树中输入名称后按 `Enter`，按 `Esc` 取消。
 3. 工具栏模式为 **编辑** 时可以直接修改文件。**查看** 则为只读。
 4. 修改会在输入时保存到浏览器。`Ctrl(Cmd)+S` 会立即保存当前状态。
 
@@ -58,7 +58,7 @@ aliases: [workspace-files]
 - `Ctrl(Cmd)+C` / `X` / `V` 复制、剪切、粘贴，`Ctrl(Cmd)+D` 创建副本
 - `Ctrl(Cmd)+Shift+C` 复制相对路径（相对于 `Assets`，例如 `Shaders/Toon.hlsl`）
 - 用 `Ctrl(Cmd)` 和 `Shift` 可以多选。删除和拖动作用于全部所选项，其他命令作用于最后选中的一项。
-- 右键菜单：打开、在 Graph 中查看（以此文件为根的 Graph）、新建文件、从模板新建、新建文件夹、剪切、复制、粘贴、创建副本、复制相对路径、重命名、删除、全部折叠/展开
+- 右键菜单：打开、在图谱中查看（以此文件为根的图谱）、新建文件、从模板新建、新建文件夹、剪切、复制、粘贴、创建副本、复制相对路径、重命名、删除、全部折叠/展开
 
 拖放：
 
@@ -70,14 +70,14 @@ aliases: [workspace-files]
 
 `Assets` 根目录不能移动或删除；重命名根目录会重命名工作区。
 
-## 修改包文件 — Localize To Workspace
+## 修改包文件 — 复制到工作区
 
-Shaders 页面中的文件是只读的。在标签页或列表中的文件上右键 → **Localize To Workspace**，会把它复制到 `Assets/Localized/...` 下并切换到工作区。例如 `<URP>/Shaders/Lit.shader` 会变成 `Assets/Localized/URP/Shaders/Lit.shader`。原文件保持不变，你在副本上做实验。
+Shaders 页面中的文件是只读的。在标签页或列表中的文件上右键 → **复制到工作区**，会把它复制到 `Assets/Localized/...` 下并切换到工作区。例如 `<URP>/Shaders/Lit.shader` 会变成 `Assets/Localized/URP/Shaders/Lit.shader`。原文件保持不变，你在副本上做实验。
 
 ## include 路径
 
 - 包文件用和 Unity 中相同的路径 include：`#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"`。
-- 工作区文件之间使用相对路径（`#include "ToonLighting.hlsl"`、`"../Common.hlsl"`）或 `Assets/...` 路径。文件树中的 **Copy Relative Path** 可以拿到准确的路径。
+- 工作区文件之间使用相对路径（`#include "ToonLighting.hlsl"`、`"../Common.hlsl"`）或 `Assets/...` 路径。文件树中的 **复制相对路径** 可以拿到准确的路径。
 
 ## 导出与载入 ZIP
 

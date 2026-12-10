@@ -6,6 +6,8 @@ import {
   minEditorZoomPercent,
   normalizeEditorZoomPercent,
   editorFontFromZoomPercent,
+  persistLineWrapEnabled,
+  readLineWrapEnabled,
   storeEditorZoomPercent,
 } from "./settings-editor";
 import {
@@ -14,17 +16,19 @@ import {
 } from "./settings-analysis-bridge";
 import { isRuntimeTraceEnabled } from "../runtime-trace";
 import {
-  persistInactiveBranchRangeDimmingEnabled,
-  persistInactiveSemanticDimmingEnabled,
+  persistInactiveDimStrength,
+  persistInactiveDimmingEnabled,
+  readInactiveDimStrength,
+  readInactiveDimmingEnabled,
   readStoredHighlightMacroSettings,
-  resolveInactiveBranchRangeDimmingEnabled,
-  resolveInactiveSemanticDimmingEnabled,
 } from "./settings-highlight";
+import type { InactiveDimStrength } from "./constants";
 
 export type BootstrapSettings = {
   runtimeTraceEnabled: boolean;
-  inactiveSemanticDimmingEnabled: boolean;
-  inactiveBranchRangeDimmingEnabled: boolean;
+  inactiveDimmingEnabled: boolean;
+  inactiveDimStrength: InactiveDimStrength;
+  lineWrapEnabled: boolean;
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   initialZoomPercent: number;
@@ -38,12 +42,11 @@ export {
   minEditorZoomPercent,
   normalizeEditorZoomPercent,
   persistAnalysisBridgeSettings,
-  persistInactiveBranchRangeDimmingEnabled,
-  persistInactiveSemanticDimmingEnabled,
+  persistInactiveDimStrength,
+  persistInactiveDimmingEnabled,
+  persistLineWrapEnabled,
   readStoredAnalysisBridgeSettings,
   readStoredHighlightMacroSettings,
-  resolveInactiveBranchRangeDimmingEnabled,
-  resolveInactiveSemanticDimmingEnabled,
   storeEditorZoomPercent,
 };
 
@@ -51,8 +54,9 @@ export function resolveBootstrapSettings(root: HTMLElement): BootstrapSettings {
   const versionDir = String(root.dataset.ideVersionDir || "").trim();
   return {
     runtimeTraceEnabled: isRuntimeTraceEnabled(),
-    inactiveSemanticDimmingEnabled: resolveInactiveSemanticDimmingEnabled(root),
-    inactiveBranchRangeDimmingEnabled: resolveInactiveBranchRangeDimmingEnabled(root),
+    inactiveDimmingEnabled: readInactiveDimmingEnabled(),
+    inactiveDimStrength: readInactiveDimStrength(),
+    lineWrapEnabled: readLineWrapEnabled(),
     storedHighlightMacroSettings: readStoredHighlightMacroSettings(),
     storedAnalysisBridgeSettings: readStoredAnalysisBridgeSettings(versionDir),
     initialZoomPercent: loadStoredEditorZoomPercent(),

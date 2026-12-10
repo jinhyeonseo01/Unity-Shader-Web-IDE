@@ -10,10 +10,12 @@
 //           one profile; a .shader merges every pass).
 //           Package files: "packageDefinition" | "packageHover" | "packageReferences" | "packageOutline".
 //           Any file: "keywordContext" (keywords declared by the file's units).
+//           Package header: "analysisHost" (the passes of the host shader that include it,
+//           the auto pass and the pass it is analyzed in; false when no host pass analyzes it).
 //           `workspace` is the current [fileId, text] list of all workspace files, so that
 //           includes between workspace files resolve and edits invalidate dependents.
-//           `keywords` is the selected keyword profile (default: none); `host` the host pass a
-//           package header is analyzed in, when it is not the index's own.
+//           `keywords` is the selected keyword profile (default: none); `host` the host shader
+//           and pass a package header is analyzed in, when it is not the index's own.
 // Response: { id, ok, result } — positions are 1-based lines/columns.
 // While a request runs: { type: "progress", id, done, total } — package sources
 // loaded for it so far (total null when unknown).
@@ -448,10 +450,30 @@ function collectDiagnostics(services: UnitServices, fileId: string, out: Diagnos
   }
 }
 
+// The host choice of a package header: its index host shader unless another
+// was chosen, that shader's passes that include it, and the pass in use.
+async function analysisHost(req: Request): Promise<unknown> {
+  if (req.fileId.startsWith("virtual:")) return false;
+  const context = await unitContextOf(req.fileId);
+  if (context?.kind !== "host" || context.shader === undefined) return false;
+  await loadPackageFiles();
+  const shader = req.host?.shader ?? context.shader;
+  const { choices, auto, active } = await packageUnits.hostPass(req.fileId, { shader, pass: req.host?.pass ?? null });
+  const id = (c: { subShader: number; pass: number } | null) => (c ? { subShader: c.subShader, pass: c.pass } : null);
+  return {
+    indexShader: context.shader,
+    shader,
+    choices: choices.map((c) => ({ subShader: c.subShader, pass: c.pass, label: c.label })),
+    auto: id(auto),
+    active: id(active),
+  };
+}
+
 async function handle(req: Request): Promise<unknown> {
   const line = req.line ?? 1;
   const keywords = [...new Set(req.keywords ?? [])].sort();
   await loadDeclarations();
+  if (req.method === "analysisHost") return analysisHost(req);
   if (req.method === "fileView") return fileView(req, keywords);
   if (req.method.startsWith("package")) return packageQuery(req, keywords);
   if (req.method === "keywordContext") return keywordContext(req, keywords);

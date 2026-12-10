@@ -250,15 +250,17 @@ export function createMonacoEditorActions(
   }
 
   function registerEditorZoomControls(): void {
-    state.layout.zoomOutEl.addEventListener("click", () => {
-      deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, -1), { persist: true });
-    });
-    state.layout.zoomInEl.addEventListener("click", () => {
-      deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, 1), { persist: true });
-    });
-    state.layout.zoomResetEl.addEventListener("click", () => {
-      deps.setEditorZoomPercent(defaultEditorZoomPercent(), { persist: true });
-    });
+    for (const zoom of state.layout.zoomControls) {
+      zoom.outEl.addEventListener("click", () => {
+        deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, -1), { persist: true });
+      });
+      zoom.inEl.addEventListener("click", () => {
+        deps.setEditorZoomPercent(stepEditorZoomPercent(state.codeZoomPercent, 1), { persist: true });
+      });
+      zoom.resetEl.addEventListener("click", () => {
+        deps.setEditorZoomPercent(defaultEditorZoomPercent(), { persist: true });
+      });
+    }
     const editorDomNode = state.editor.getDomNode?.() as HTMLElement | null;
     const wheelTarget = editorDomNode || state.layout.editorEl;
     if (wheelTarget) {
