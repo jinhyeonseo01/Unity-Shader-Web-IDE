@@ -34,7 +34,7 @@ Una cabecera `.hlsl` no conoce sus palabras clave por sí sola: las declara el p
 
 - **Shader**: el shader que usa esta cabecera. Empieza siendo aquel en el que el índice analiza la cabecera. `LitForwardPass.hlsl`, por ejemplo, recibe `Lit.shader`.
 - **Pase**: los pases de ese shader que incluyen este archivo, por nombre y etiqueta LightMode. **Automático** es el pase que usa el índice: primero un pase Forward; si no hay, el que tiene menos archivos (`Automático: ForwardLit (UniversalForward)`). Elige otro pase para analizar el archivo en él.
-- Un archivo `.shader` tiene sus propios pases, así que aquí no necesita shader. Se analiza en cada pase. El código que comparten varios pases, como `HLSLINCLUDE`, solo se atenúa cuando ninguno lo compila.
+- Un archivo `.shader` tiene sus propios pases, así que aquí no necesita shader. Se analiza en cada pase. El código que comparten varios pases, como `HLSLINCLUDE`, se atenúa según lo compila el pase Forward (si no hay, el primero); el programa propio de cada pase, según lo compila ese pase.
 - Una cabecera que ningún pase de shader incluye, y un archivo del espacio de trabajo, se analizan por sí solos.
 
 ## Entorno de renderizado

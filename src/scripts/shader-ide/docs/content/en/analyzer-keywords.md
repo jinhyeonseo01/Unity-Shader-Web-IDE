@@ -34,7 +34,7 @@ An `.hlsl` header does not know its keywords on its own: the shader pass that in
 
 - **Shader**: the shader that uses this header. It starts as the one the index analyzes the header in. `LitForwardPass.hlsl`, for example, gets `Lit.shader`.
 - **Pass**: the passes of that shader that include this file, by name and LightMode tag. **Auto** is the pass the index uses: a Forward pass first, else the one with the fewest files (`Auto: ForwardLit (UniversalForward)`). Pick another pass to analyze the file in it instead.
-- A `.shader` file has its own passes, so it needs no shader here. It is analyzed in every pass. Code that several passes share, such as `HLSLINCLUDE`, is dimmed only when none of them compiles it.
+- A `.shader` file has its own passes, so it needs no shader here. It is analyzed in every pass. Code that several passes share, such as `HLSLINCLUDE`, is dimmed as the Forward pass compiles it (else the first pass); each pass's own program as that pass compiles it.
 - A header no shader pass includes, and a workspace file, is analyzed on its own.
 
 ## Rendering environment

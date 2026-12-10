@@ -252,39 +252,44 @@ test("names of an #elif after the taken branch get tokens and hover", async () =
   assert.deepEqual([s.hover("virtual:Assets/E.shader", offset)?.title, s.hover("virtual:Assets/E.shader", offset)?.off], ["#pragma shader_feature_local _FOO", true]);
 });
 
-test("a .shader's file view dims shared code only where every pass that reads it skips it", async () => {
+test("a .shader's file view shows shared code as one pass compiles it: a Forward pass, else the first", async () => {
   const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
   const shader = [
     'Shader "T" { SubShader {', // 1
     "HLSLINCLUDE", // 2
-    "#if defined(PASS_A_ONLY)", // 3
-    "float onlyInA;", // 4: pass A compiles it, pass B skips it
-    "#endif", // 5
-    "#if defined(NEVER_ON)", // 6
-    "float never;", // 7: every pass skips it
-    "#endif", // 8
-    "ENDHLSL", // 9
-    "Pass {", // 10
-    "HLSLPROGRAM", // 11
-    "#pragma multi_compile _ PASS_A_ONLY", // 12
-    "#ifndef PASS_A_ONLY", // 13
-    "float offInA;", // 14: only pass A reads it, and skips it
-    "#endif", // 15
-    "ENDHLSL", // 16
-    "}", // 17
-    "Pass {", // 18
-    "HLSLPROGRAM", // 19
-    "float b;", // 20
-    "ENDHLSL", // 21
-    "} } }", // 22
+    "#if defined(NEVER_ON)", // 3
+    "float a;", // 4: no pass compiles it
+    "#elif defined(FORWARD_ONLY)", // 5
+    "float b;", // 6: only the Forward pass compiles it
+    "#else", // 7
+    "float c;", // 8: the other pass compiles it, the Forward pass does not
+    "#endif", // 9
+    "ENDHLSL", // 10
+    "Pass {", // 11
+    'Name "ShadowCaster" Tags { "LightMode" = "ShadowCaster" }', // 12
+    "HLSLPROGRAM", // 13
+    "#ifdef FORWARD_ONLY", // 14
+    "float d;", // 15: this pass's own code, skipped by it
+    "#endif", // 16
+    "ENDHLSL", // 17
+    "}", // 18
+    "Pass {", // 19
+    'Name "ForwardLit" Tags { "LightMode" = "UniversalForward" }', // 20
+    "HLSLPROGRAM", // 21
+    "#pragma multi_compile _ FORWARD_ONLY", // 22
+    "float e;", // 23
+    "ENDHLSL", // 24
+    "} } }", // 25
   ].join("\n");
   const analyzer = new WorkspaceAnalyzer({ fetchSource });
   analyzer.setDocument("virtual:Assets/P.shader", shader);
-  const passA = (await analyzer.analyze("virtual:Assets/P.shader", 14, { keywords: ["PASS_A_ONLY"] }))!.services;
-  const passB = (await analyzer.analyze("virtual:Assets/P.shader", 20, { keywords: ["PASS_A_ONLY"] }))!.services;
-  assert.deepEqual(fileViewFromUnits([passA, passB], "virtual:Assets/P.shader").inactive, [
-    { startLine: 7, endLine: 7 },
-    { startLine: 14, endLine: 14 },
+  const shadow = (await analyzer.analyze("virtual:Assets/P.shader", 15, { keywords: ["FORWARD_ONLY"] }))!.services;
+  const forward = (await analyzer.analyze("virtual:Assets/P.shader", 23, { keywords: ["FORWARD_ONLY"] }))!.services;
+  // One branch of the chain stays active, the Forward pass's, though the ShadowCaster pass comes first.
+  assert.deepEqual(fileViewFromUnits([shadow, forward], "virtual:Assets/P.shader").inactive, [
+    { startLine: 4, endLine: 4 },
+    { startLine: 8, endLine: 8 },
+    { startLine: 15, endLine: 15 },
   ]);
 });
 
