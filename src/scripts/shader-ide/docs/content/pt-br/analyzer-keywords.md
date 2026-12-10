@@ -34,7 +34,7 @@ Um cabeçalho `.hlsl` não conhece suas palavras-chave sozinho: quem as declara 
 
 - **Shader**: o shader que usa este cabeçalho. Começa como aquele em que o índice analisa o cabeçalho. `LitForwardPass.hlsl`, por exemplo, fica com `Lit.shader`.
 - **Passe**: os passes desse shader que incluem este arquivo, por nome e tag LightMode. **Automático** é o passe que o índice usa: primeiro um passe Forward; se não houver, o que tem menos arquivos (`Automático: ForwardLit (UniversalForward)`). Escolha outro passe para analisar o arquivo nele.
-- Um arquivo `.shader` tem seus próprios passes, então não precisa de shader aqui.
+- Um arquivo `.shader` tem seus próprios passes, então não precisa de shader aqui. Ele é analisado em cada passe. O código que vários passes compartilham, como `HLSLINCLUDE`, só é esmaecido quando nenhum deles o compila.
 - Um cabeçalho que nenhum passe de shader inclui, e um arquivo do espaço de trabalho, é analisado sozinho.
 
 ## Ambiente de renderização

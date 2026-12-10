@@ -33,6 +33,8 @@
 3. 뷰가 오면 **같은 틱에** 흐림 장식을 적용하고 토큰을 Monaco에 넘긴다. 그래서 토큰과 흐림이 두 프로파일을 보일 수 없다. 오는 사이 문서 버전이나 프로파일이 바뀐 뷰는 버린다.
 4. 키워드·호스트를 바꾸면(`preprocess-analysis-controller.ts` `applyAnalysisProfileChange`) 프로파일 키가 바뀌어 같은 길로 다시 만든다.
 
+Pass가 여러 개인 `.shader`는 Pass마다 분석한 결과를 합친다. 비활성 줄은 그 줄을 읽은 모든 Pass가 건너뛸 때만 남는다(`mergeInactiveRanges`). 전처리기가 유닛마다 읽은 줄(`readRanges`: 세그먼트와 include된 파일)을 기록하므로, `HLSLINCLUDE`처럼 여러 Pass가 함께 읽는 코드는 한 Pass라도 컴파일하면 흐리지 않는다(예: SubShader마다 `#pragma target`이 다른 셰이더의 `#if SHADER_TARGET >= 45`). 색인 생성기도 같은 함수로 합친다.
+
 비활성 구간 안의 이름은 이 프로파일에서 해석되지 않는다. 그 안의 토큰은 다른 프로파일의 색인 행, 다음으로 파일 자신의 해석된 이름, 다음으로 패키지 전역 이름의 종류로 칠하고 `inactive`를 붙인다(`inactiveRegionTokens`).
 
 ## 4. 비활성 코드 흐리게 표시

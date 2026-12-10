@@ -34,7 +34,7 @@ Ein `.hlsl`-Header kennt seine Schlüsselwörter nicht von selbst: Sie werden im
 
 - **Shader**: der Shader, der diesen Header verwendet. Anfangs ist es der, in dem der Index den Header analysiert. `LitForwardPass.hlsl` etwa bekommt `Lit.shader`.
 - **Pass**: die Passes dieses Shaders, die diese Datei einbinden, mit Namen und LightMode-Tag. **Automatisch** ist der Pass, den der Index verwendet: zuerst ein Forward-Pass, sonst der mit den wenigsten Dateien (`Automatisch: ForwardLit (UniversalForward)`). Wählen Sie einen anderen Pass, um die Datei stattdessen darin zu analysieren.
-- Eine `.shader`-Datei hat eigene Passes und braucht hier keinen Shader.
+- Eine `.shader`-Datei hat eigene Passes und braucht hier keinen Shader. Sie wird in jedem Pass analysiert. Code, den mehrere Passes teilen, etwa `HLSLINCLUDE`, wird nur abgeblendet, wenn keiner von ihnen ihn kompiliert.
 - Ein Header, den kein Shader-Pass einbindet, und eine Workspace-Datei werden für sich analysiert.
 
 ## Rendering-Umgebung

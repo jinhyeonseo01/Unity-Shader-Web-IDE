@@ -57,7 +57,7 @@ const { typeToString } = await core("types/type.ts");
 const { symbolTitle } = await core("services/symbol-title.ts");
 const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await core("index-client/chunk.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
-const { ROLE_CODE, inactiveSpanOf, inactiveSpanRow } = await core("services/file-view.ts");
+const { ROLE_CODE, inactiveSpanOf, inactiveSpanRow, mergeInactiveRanges } = await core("services/file-view.ts");
 const { scanMacroDeclarations, macroDeclarationTable, encodeMacroDeclarations } = await core("profile/macro-declarations.ts");
 
 // Fingerprint of the inputs as they are when the build starts.
@@ -107,7 +107,7 @@ const macroSymbolRow = (def, p) => [def.id, def.directive ? "keyword" : "macro",
 /** The rows `accumulate` reads for one file of one analysis (default: also its inactive ranges and spans). */
 function extractFile(fileId, services, isDefault) {
   const file = load(fileId);
-  const { tokens, inactiveRanges, droppedArgs, files } = services.unit.result;
+  const { tokens, inactiveRanges, readRanges, droppedArgs, files } = services.unit.result;
   const { bound, macros } = services.unit;
   const symbols = [];
   for (const s of bound.symbols.values()) {
@@ -148,7 +148,8 @@ function extractFile(fileId, services, isDefault) {
     symbols,
     occurrences,
     macroOccurrences,
-    inactive: isDefault ? (inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine]) : [],
+    // The lines this unit read, for merging the passes of a .shader (`mergeInactiveRanges`).
+    inactive: isDefault ? { inactive: inactiveRanges.get(fileId) ?? [], read: readRanges.get(fileId) ?? [] } : null,
     inactiveSpans: isDefault ? droppedArgs.filter((d) => d.fileId === fileId).map((d) => inactiveSpanRow(inactiveSpanOf(file, d, (id) => files.get(id)))) : [],
   };
 }
@@ -318,9 +319,9 @@ const accumulate = (fileId, extract, bit = 0, toggles = NO_TOGGLES) => {
     // index answers definition and hover for it.
     if (m.external) mark(accFor(m.external[0]).symbols, m.external[1], m.external[2], 0, NO_TOGGLES, () => m.external[3]);
   }
-  // Default profile only; a .shader gets the ranges of all its passes.
+  // Default profile only; a .shader's passes are merged at write time.
   if (bit === 0) {
-    a.inactive = [...(a.inactive ?? []), ...extract.inactive];
+    if (extract.inactive) a.inactive = [...(a.inactive ?? []), extract.inactive];
     // Dropped macro arguments, default profile only, like the ranges.
     a.inactiveSpans.push(...extract.inactiveSpans);
   }
@@ -463,7 +464,7 @@ for (const fileId of fileIds) {
   const structure = fileId.endsWith(".shader")
     ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length, r.lightMode])
     : undefined;
-  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(a.inactive ?? []), ...(a.inactiveSpans.length ? { inactiveSpans: sortedSpans(a.inactiveSpans) } : {}), structure });
+  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(mergeInactiveRanges(a.inactive ?? []).map((r) => [r.startLine, r.endLine])), ...(a.inactiveSpans.length ? { inactiveSpans: sortedSpans(a.inactiveSpans) } : {}), structure });
   // raw source text, fetched by the workspace analysis worker for includes
   fs.mkdirSync(path.join(outDir, "sources"), { recursive: true });
   fs.writeFileSync(path.join(outDir, "sources", `${key}.txt`), load(fileId).text, "utf8");

@@ -252,6 +252,42 @@ test("names of an #elif after the taken branch get tokens and hover", async () =
   assert.deepEqual([s.hover("virtual:Assets/E.shader", offset)?.title, s.hover("virtual:Assets/E.shader", offset)?.off], ["#pragma shader_feature_local _FOO", true]);
 });
 
+test("a .shader's file view dims shared code only where every pass that reads it skips it", async () => {
+  const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
+  const shader = [
+    'Shader "T" { SubShader {', // 1
+    "HLSLINCLUDE", // 2
+    "#if defined(PASS_A_ONLY)", // 3
+    "float onlyInA;", // 4: pass A compiles it, pass B skips it
+    "#endif", // 5
+    "#if defined(NEVER_ON)", // 6
+    "float never;", // 7: every pass skips it
+    "#endif", // 8
+    "ENDHLSL", // 9
+    "Pass {", // 10
+    "HLSLPROGRAM", // 11
+    "#pragma multi_compile _ PASS_A_ONLY", // 12
+    "#ifndef PASS_A_ONLY", // 13
+    "float offInA;", // 14: only pass A reads it, and skips it
+    "#endif", // 15
+    "ENDHLSL", // 16
+    "}", // 17
+    "Pass {", // 18
+    "HLSLPROGRAM", // 19
+    "float b;", // 20
+    "ENDHLSL", // 21
+    "} } }", // 22
+  ].join("\n");
+  const analyzer = new WorkspaceAnalyzer({ fetchSource });
+  analyzer.setDocument("virtual:Assets/P.shader", shader);
+  const passA = (await analyzer.analyze("virtual:Assets/P.shader", 14, { keywords: ["PASS_A_ONLY"] }))!.services;
+  const passB = (await analyzer.analyze("virtual:Assets/P.shader", 20, { keywords: ["PASS_A_ONLY"] }))!.services;
+  assert.deepEqual(fileViewFromUnits([passA, passB], "virtual:Assets/P.shader").inactive, [
+    { startLine: 7, endLine: 7 },
+    { startLine: 14, endLine: 14 },
+  ]);
+});
+
 test("dropped macro arguments: the file view's inactive spans follow the profile", async () => {
   const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
   const shader = [
