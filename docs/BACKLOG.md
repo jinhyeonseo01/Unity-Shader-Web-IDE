@@ -6,13 +6,18 @@
 
 | 작업 | 내용 |
 |---|---|
-| 동작 확인 도구 | `tools/_lib/headless-chrome.mjs`를 넓혀 페이지 열기·편집기·hover·워크스페이스 저장을 확인하는 수동 도구. `pnpm verify`에는 넣지 않는다. Playwright는 들이지 않는다 |
-| 완전한 ShaderLab 파서(보류) | Properties hover·자동 완성, 머티리얼 속성과 HLSL 변수 연결, 렌더 상태 검사 같은 기능을 넣기로 할 때 시작한다. 지금은 구조 스캐너(`shaderlab-structure.ts`)와 Monarch 문법뿐이다 |
-| 패키지 파일의 완성·시그니처 | 지금은 워크스페이스 파일에서만 동작한다 |
 | 디퍼드용 워크스페이스 템플릿 | Lit처럼 디퍼드 렌더링의 `UniversalGBuffer` Pass(GBuffer 출력)까지 갖춘 `.shader` 템플릿을 추가한다. Unlit도 GBuffer Pass를 갖춘 판을 만든다. 지금 템플릿(URP Unlit, Simple Lit 등)에는 GBuffer Pass가 없다 |
 | 빈 Assets의 New Template 버튼 | 빈 `Assets`에서 처음 시작할 때 보이는 **New Shader** 버튼(`workspace.empty.newShader`) 옆에 템플릿을 고르는 **New Template** 버튼을 둔다. 지금은 우클릭 메뉴의 New from Template으로만 고를 수 있다 |
 | 모바일: 스크롤 뒤 자판이 열림 | 편집기를 눌러 드래그로 스크롤하고 손을 떼면, 스크롤만 했는데도 매번 화면 자판이 열린다. 드래그한 터치는 커서를 놓지 않고 자판도 열지 않아야 한다. 탭만 커서를 놓고 자판을 연다 |
 | 모바일: 핀치 확대 단계 | 두 손가락 확대·축소가 일정 단위로 끊겨 바뀐다. 더 잘게(부드럽게) 바뀌게 한다 |
+
+### 보류한 기능
+
+지금은 하지 않기로 한 것과 시작할 조건.
+
+| 기능 | 시작할 때 |
+|---|---|
+| 완전한 ShaderLab 파서 | Properties hover·자동 완성, 머티리얼 속성과 HLSL 변수 연결, 렌더 상태 검사 같은 기능을 넣기로 할 때. 지금은 구조 스캐너(`shaderlab-structure.ts`)와 Monarch 문법뿐이다 |
 
 ## 2. 사람 작업
 
