@@ -1,9 +1,9 @@
 ---
 title: Analisador e palavras-chave
-summary: Shader host e passe, ambiente de renderização, predefinições e palavras-chave individuais, e código esmaecido
+summary: Shader e passe, ambiente de renderização, predefinições de material e palavras-chave, e código esmaecido
 section: analysis
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -15,37 +15,41 @@ O **Analisador** é onde você escolhe essas palavras-chave.
 
 ## Abrir o analisador
 
-- O botão **Analisador** (uma lupa) na barra à esquerda. Ele abre no painel lateral; clique de novo para recolher. Em telas estreitas o botão fica na ponta esquerda da barra de ferramentas do editor, e o analisador abre como uma gaveta sobre o editor.
-- O botão **Esmaecer código inativo** no topo do painel é a mesma configuração de [Configurações de exibição](?doc=display-settings), então você pode ligá-lo e desligá-lo enquanto troca as palavras-chave.
+- O botão **Analisador** (uma lupa) na barra à esquerda. Ele abre no painel lateral; clique de novo para recolhê-lo. Em telas estreitas, o botão fica na ponta esquerda da barra de ferramentas do editor e o analisador abre como uma gaveta sobre o editor.
+- O painel tem um resumo no topo e três seções abaixo: **Shader e passe**, **Ambiente de renderização** e **Palavras-chave**. O ⓘ ao lado do título de uma seção abre esta página.
 
 [![Painel do analisador](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
-## .shader host e passe
+## O resumo
 
-Um cabeçalho `.hlsl` não conhece suas palavras-chave sozinho: quem as declara é o passe do shader que o inclui.
+A caixa no topo diz com o que o arquivo está sendo analisado agora.
 
-- **.shader host**: o shader que usa este cabeçalho. Ele é escolhido quando você abre o arquivo. `LitForwardPass.hlsl`, por exemplo, recebe `Lit.shader`.
-- **Escopo de passe / programa**: **Inferir automaticamente** por padrão, que encontra o passe que inclui este arquivo (`Inferido automaticamente: HLSLPROGRAM 113-190`). Escolha outro bloco da lista para analisar o arquivo nesse passe.
-- A caixa azul abaixo resume o contexto em que o arquivo está sendo analisado agora.
-- Um arquivo `.shader` tem seus próprios passes, então não precisa de host.
+- O shader e o passe, como `Lit.shader › ForwardLit (UniversalForward)`.
+- Quantas palavras-chave o ambiente de renderização ativa no passe Forward e quantas delas você mudou manualmente. Passe o mouse sobre o segundo número para ver quais. **Reverter** devolve a elas os valores do ambiente.
+- O interruptor **Esmaecer código inativo**. É a mesma configuração das [Configurações](?doc=display-settings), então você pode ligá-lo e desligá-lo enquanto muda palavras-chave.
+
+## Shader e passe
+
+Um cabeçalho `.hlsl` não conhece suas palavras-chave sozinho: quem as declara é o passe de shader que o inclui.
+
+- **Shader**: o shader que usa este cabeçalho. Começa como aquele em que o índice analisa o cabeçalho. `LitForwardPass.hlsl`, por exemplo, fica com `Lit.shader`.
+- **Passe**: os passes desse shader que incluem este arquivo, por nome e tag LightMode. **Automático** é o passe que o índice usa: primeiro um passe Forward; se não houver, o que tem menos arquivos (`Automático: ForwardLit (UniversalForward)`). Escolha outro passe para analisar o arquivo nele.
+- Um arquivo `.shader` tem seus próprios passes, então não precisa de shader aqui. Ele é analisado em cada passe. O código que vários passes compartilham, como `HLSLINCLUDE`, só é esmaecido quando nenhum deles o compila.
+- Um cabeçalho que nenhum passe de shader inclui, e um arquivo do espaço de trabalho, é analisado sozinho.
 
 ## Ambiente de renderização
 
-Em **Ambiente de renderização**, na aba **Predefinições · Ambiente de renderização** da caixa **Conexão de macros**, você escolhe as configurações como no inspetor do URP Asset na Unity. O IDE analisa com as palavras-chave da URP e os defines de plataforma que essas configurações ativam.
+Aqui você escolhe configurações como no inspetor do URP Asset no Unity. O IDE analisa com as palavras-chave da URP e os defines de plataforma que essas configurações ativam.
 
-- **Plataforma**: a API gráfica para a qual você compila (D3D11, Vulkan Android, Metal iOS…). Cada plataforma muda os defines que a Unity adiciona (`SHADER_API_*`, `UNITY_NO_DXT5nm` etc.). Plataformas que não puderam ser medidas diretamente aparecem marcadas como **inferida**.
-- **Predefinição de ambiente**: **PC Forward+** (o PC_RPAsset do modelo da URP), o mesmo asset com outro caminho de renderização (**PC Forward**, **PC Deferred**, **PC Deferred+**), **Mobile Forward** (Mobile_RPAsset) e **Desativada** (sem palavras-chave da URP). Mude qualquer valor abaixo e ela vira **Personalizada**. As suposições sobre a cena, a plataforma e as configurações de Player · Graphics continuam como estão.
-- **Rendering / Lighting / Shadows / Renderer Features / Other**: configurações do URP Asset e do renderer: caminho de renderização (Forward, Forward+, Deferred, Deferred+), luzes adicionais, cascatas de sombra, SSAO, decalques e mais.
-- **Player · Graphics**: configurações do motor que não são palavras-chave, como espaço de cor e codificação de normal map.
-- **Suposições sobre a cena**: o que as configurações sozinhas não decidem: se a luz principal projeta sombras, se uma luz tem cookie, o modo de iluminação das luzes Mixed, neblina e assim por diante.
+- **Plataforma**: a API gráfica para a qual você compila (D3D11, Vulkan Android, Metal iOS…). Cada plataforma muda os defines que o Unity adiciona (`SHADER_API_*`, `UNITY_NO_DXT5nm` etc.). Plataformas que não puderam ser medidas diretamente são marcadas como **inferida**.
+- **Predefinição de ambiente**: **PC Forward+** (o PC_RPAsset do modelo da URP), o mesmo asset em outro caminho de renderização (**PC Forward**, **PC Deferred**, **PC Deferred+**), **Mobile Forward** (Mobile_RPAsset) e **Desativada** (sem palavras-chave da URP). Mude qualquer valor nos grupos abaixo e ela vira **Personalizada**. As suposições de cena, a plataforma e as configurações de Player · Graphics ficam como estão.
+- Os grupos abaixo começam recolhidos; clique num título para expandi-lo. **Rendering / Lighting / Shadows / Renderer Features / Other** são configurações do URP Asset e do renderer: caminho de renderização, luzes adicionais, cascatas de sombra, SSAO, decals e mais. **Player · Graphics** reúne configurações do motor que não são palavras-chave, como espaço de cor e codificação de normal maps. **Suposições de cena** é o que as configurações sozinhas não decidem: se a luz principal projeta sombras, se uma luz tem cookie, o modo de iluminação das luzes mistas, neblina e assim por diante.
 
-O resumo abaixo lista as palavras-chave que este ambiente ativa no passe Forward. Passe o ponteiro sobre uma palavra-chave para ver quais configurações a ativaram. Outros passes, como GBuffer e DepthNormals, são analisados com as palavras-chave adequadas a eles (Deferred ativa `_RENDER_PASS_ENABLED` só no passe GBuffer, por exemplo).
+Outros passes, como GBuffer e DepthNormals, são analisados com as palavras-chave que combinam com eles (Deferred ativa `_RENDER_PASS_ENABLED` só no passe GBuffer, por exemplo).
 
-Ative ou desative na aba **Macros individuais** uma palavra-chave que o ambiente decide e ela fica como **substituição**; o resumo lista as palavras-chave substituídas. **Limpar substituições** volta aos valores do ambiente. O ambiente de renderização é salvo neste navegador e faz parte da exportação das configurações de macros.
+## Predefinições de material
 
-## Predefinições de material e shader
-
-A predefinição **Material e shader**, no topo da mesma aba, escolhe as palavras-chave que o material e o objeto ativam. Ela não mexe no ambiente de renderização, então qualquer predefinição combina com qualquer predefinição de ambiente.
+A **Predefinição de material** no topo de **Palavras-chave** escolhe as palavras-chave que o material e o objeto ativam. Ela não mexe no ambiente de renderização, então qualquer predefinição combina com qualquer predefinição de ambiente.
 
 | Predefinição | Passe | O que ativa |
 |---|---|---|
@@ -66,20 +70,22 @@ A predefinição **Material e shader**, no topo da mesma aba, escolhe as palavra
 
 Outras configurações são uma predefinição de ambiente mais um ajuste: Deferred e Deferred+ são predefinições de ambiente, decalques ficam em **Renderer Features**, a rotação de reflection probes em **Other**, os Adaptive Probe Volumes em **Lighting**, e uma luz com cookie é uma suposição sobre a cena.
 
-Mude uma palavra-chave depois de escolher uma predefinição e o nome dela vira **Personalizada**. **Exportar configurações de macros** e **Importar configurações de macros** (no topo da caixa **Conexão de macros**) salvam em um arquivo a combinação atual de palavras-chave e o ambiente de renderização (plataforma, configurações, suposições sobre a cena, substituições) e os carregam de volta. Importar um arquivo antigo sem ambiente mantém o ambiente atual; as palavras-chave que diferem dele viram substituições.
+Se você mudar uma palavra-chave depois de escolher uma predefinição, o nome dela vira **Personalizada**.
 
-## Palavras-chave individuais
+## Palavras-chave
 
-[![Lista de macros individuais](/images/ide-help/keywords.webp)](/images/ide-help/keywords.webp)
+[![Lista de palavras-chave](/images/ide-help/keywords.webp)](/images/ide-help/keywords.webp)
 
-A aba **Macros individuais** ativa e desativa palavras-chave uma a uma. Clique em uma linha para alterná-la; passe o ponteiro sobre ela para ver a descrição. A caixa de pesquisa no topo fica no lugar enquanto você rola a lista.
+Abaixo da predefinição de material você liga e desliga palavras-chave uma a uma. Clique numa linha para alterná-la; passe o mouse sobre ela para ver onde é declarada ou o que faz.
 
-- Clique no título de uma seção para recolhê-la ou expandi-la; o número ao lado conta os itens da seção. No início só **Contexto do shader atual** fica expandida, e uma pesquisa expande as seções que têm correspondências.
-- **Contexto do shader atual** lista as palavras-chave por linha `#pragma` (grupo de palavras-chave). Um grupo com uma palavra-chave (`multi_compile _ _FOG`) é um interruptor; um grupo com várias é uma lista para escolher uma (**Desativada** ou **Nenhuma** desativa o grupo inteiro). Passe o ponteiro sobre um grupo para ver onde ele é declarado. Uma palavra-chave que o ambiente de renderização ativou mostra **Ativada por** abaixo dela (as configurações, suposições sobre a cena ou a plataforma que a ativaram).
+- A caixa de pesquisa encontra palavras-chave pelo nome e expande os grupos que têm correspondência.
+- Clique no título de um grupo para recolhê-lo ou expandi-lo; o número ao lado conta as entradas. Só **Palavras-chave deste shader** começa expandido.
+- **Palavras-chave deste shader** lista as palavras-chave por linha `#pragma` (grupo de palavras-chave). Um grupo com uma palavra-chave (`multi_compile _ _FOG`) é um interruptor; um grupo com várias é uma lista para escolher uma (**Desativado** desliga o grupo inteiro). Uma palavra-chave que o ambiente de renderização ativou mostra **Ativada por** abaixo dela, com as configurações que a ativaram.
+- Se você ligar ou desligar uma palavra-chave que o ambiente de renderização decide, a linha dela é marcada como **alterada**, com uma linha dizendo em que sentido. O resumo conta essas alterações e **Reverter** as desfaz.
 
 | Seção | O que contém |
 |---|---|
-| Contexto do shader atual | Todas as palavras-chave que os passes que analisam este arquivo declaram com `#pragma`. As que também estão em uma seção abaixo indicam qual |
+| Palavras-chave deste shader | Todas as palavras-chave que os passes que analisam este arquivo declaram com `#pragma`. As que também estão em uma seção abaixo indicam qual |
 | URP Asset / Renderer | Luz principal e luzes adicionais, sombras e sombras suaves, light layers e cookies, o caminho de renderização (cluster light loop, native render pass, normais do G-buffer), rendering layers, LOD cross-fade, saída alfa |
 | GI / Probes | Probe volumes, avaliação SH, mistura, box projection e atlas de reflection probes, amostragem bicúbica de lightmaps, mistura Shadowmask e Subtractive |
 | Renderer Features | Palavras-chave que uma Renderer Feature ativa: oclusão ambiente e irradiância em espaço de tela, sombras em espaço de tela, decalques DBuffer, reflexos em espaço de tela |
@@ -89,12 +95,14 @@ A aba **Macros individuais** ativa e desativa palavras-chave uma a uma. Clique e
 | Player settings da Unity | Defines que a Unity define a partir das Player settings, não palavras-chave (espaço de cor, codificação de lightmap e normal map, precisão de shader, texturização virtual, pre-transform do Vulkan). Ativados, são definidos como 1 mesmo sem declaração |
 | Pós-processamento | Palavras-chave dos passes de pós-processamento, final blit, saída HDR, upscaling e lens flare |
 | 2D / Natureza / Utilitários | Palavras-chave de luzes e sprites 2D, SpeedTree, iluminação deferred, SSAO, reflexos em espaço de tela, passes de cópia e blit |
-| Personalizadas salvas | Nomes que não estão nas listas, adicionados por você (**Adicionar macro**). Salvas neste navegador |
+| Suas palavras-chave | Nomes que não estão nas listas, adicionados por você (**Adicionar**). Salvos neste navegador |
 
-> Só uma palavra-chave de um grupo (`multi_compile _ A B C`) fica ativa por vez. A lista Contexto do shader atual segue essa regra. Ativar várias palavras-chave do mesmo grupo nas seções abaixo gera uma combinação que a Unity nunca compila.
+> De um grupo (`multi_compile _ A B C`), só uma palavra-chave fica ativa por vez. **Palavras-chave deste shader** segue essa regra. Ativar várias palavras-chave do mesmo grupo nos outros grupos gera uma combinação que o Unity nunca compila.
 
-## Voltar atrás
+## Salvar e voltar atrás
 
-- **Redefinir ponte** no analisador: volta o host e o passe do arquivo atual para o automático.
-- Só as palavras-chave substituídas, para os valores do ambiente: **Limpar substituições** em **Ambiente de renderização**, na aba **Predefinições · Ambiente de renderização**.
-- Tudo, incluindo palavras-chave, predefinições e ambiente de renderização, para o estado inicial: **Redefinir tudo** em [Configurações de exibição](?doc=display-settings).
+- O ambiente de renderização, as palavras-chave e suas próprias palavras-chave ficam salvos neste navegador.
+- **Exportar configurações** e **Importar configurações**, no rodapé do painel, salvam em um arquivo a combinação de palavras-chave e o ambiente de renderização (plataforma, configurações, suposições de cena, palavras-chave alteradas) e os carregam de volta. Importar um arquivo antigo sem ambiente mantém o ambiente atual; palavras-chave que diferem dele contam como alteradas.
+- **Redefinir shader e passe** volta o shader e o passe do arquivo atual para automático.
+- **Reverter**, no resumo, volta aos valores do ambiente só as palavras-chave que você alterou.
+- **Redefinir tudo**, nas [Configurações](?doc=display-settings), volta tudo ao início, incluindo palavras-chave, predefinições e o ambiente de renderização.

@@ -11,6 +11,7 @@ export type SelectorRowInput = {
   title: string;
   subtitle?: string; // a line under the title
   placeholder?: boolean; // title is a hint (nothing chosen), drawn muted
+  badge?: string; // a tag after the title
   chip: string;
   on: boolean; // chip drawn like an enabled switch
   options: readonly SelectorOption[];
@@ -21,6 +22,14 @@ export type SelectorRowInput = {
   meta?: string; // caption under the open list
   onSelect: (value: string) => void | Promise<void>;
 };
+
+// A tag after a row's title, such as the mark on a keyword the user changed.
+export function createRowBadge(label: string): HTMLElement {
+  const badgeEl = document.createElement("span");
+  badgeEl.className = "shader-ide-row-badge";
+  badgeEl.textContent = label;
+  return badgeEl;
+}
 
 let openKey: string | null = null;
 let focusKey: string | null = null;
@@ -49,6 +58,7 @@ export function createSelectorRow(input: SelectorRowInput): HTMLElement {
   titleEl.className = "shader-ide-highlight-settings-row-title";
   titleEl.classList.toggle("is-placeholder", Boolean(input.placeholder));
   titleEl.textContent = input.title;
+  if (input.badge) titleEl.append(" ", createRowBadge(input.badge));
 
   const chipEl = document.createElement("span");
   chipEl.className = "shader-ide-choice-chip";

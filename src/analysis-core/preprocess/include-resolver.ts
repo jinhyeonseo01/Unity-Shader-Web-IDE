@@ -69,6 +69,13 @@ export const PLATFORM_API_HEADER_STAND_INS: Readonly<Record<string, string>> = {
   "UnityPlatforms/PS5/ShaderLibrary/API/PSSL.hlsl": "<CORE>/ShaderLibrary/API/D3D11.hlsl",
 };
 
+/**
+ * An `#include` or `#include_with_pragmas` line, read without preprocessing
+ * (the static include graph of the index and of workspace files):
+ * [1] directive, [2] quote or `<`, [3] literal.
+ */
+export const INCLUDE_LINE_RE = /^\s*#\s*(include_with_pragmas|include)\s*([<"])([^">]+)[">]/;
+
 export function createIncludeResolver(params: {
   aliases?: PackageAlias[];
   exists: (fileId: string) => boolean;

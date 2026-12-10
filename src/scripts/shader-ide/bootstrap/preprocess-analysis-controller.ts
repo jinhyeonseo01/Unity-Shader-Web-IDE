@@ -1,19 +1,19 @@
 import {
+  analysisBridgeContextKey,
   doesAnalysisBridgeDependOnFile,
   refreshAnalysisBridgeState,
-  resolveAnalysisBridgeOverlaySignature,
 } from "./analysis-context-bridge";
 import {
   isAnalysisBridgeSettingsEmpty,
+  normalizeAnalysisBridgeSettings,
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
-import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId } from "./runtime-state";
+import type { AnalysisBridgeSettings } from "./runtime-state";
 import {
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
 } from "./constants";
 import {
-  isEffectiveInactiveSemanticDimmingEnabled,
   normalizeHighlightMacroSet,
   persistHighlightMacroSettings,
   rememberSavedCustomHighlightMacros,
@@ -25,8 +25,7 @@ import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import type { RuntimeState } from "./runtime-state";
 import {
   persistAnalysisBridgeSettings,
-  persistInactiveBranchRangeDimmingEnabled,
-  persistInactiveSemanticDimmingEnabled,
+  persistInactiveDimmingEnabled,
 } from "./settings";
 import { traceRuntime } from "../runtime-trace";
 import { createFileViewController } from "./file-view-controller";
@@ -65,14 +64,7 @@ export function createPreprocessAnalysisController(
   semanticTokensFor: (fileId: string) => Promise<Uint32Array>;
   syncHighlightAnalysisModeToWorker: () => Promise<void>;
   syncExternalHighlightMacrosToWorker: () => Promise<void>;
-  applyInactiveSemanticDimmingSetting: (
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ) => Promise<void>;
-  applyInactiveBranchRangeDimmingSetting: (
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ) => Promise<void>;
+  applyInactiveDimmingSetting: (enabled: boolean, options?: { announce?: boolean }) => Promise<void>;
   commitHighlightMacroSelection: (
     nextEnabledMacros: Iterable<unknown>,
     options?: { nextSavedCustomMacros?: Iterable<unknown>; statusText?: string | null; environment?: RenderingEnvironmentState },
@@ -82,7 +74,6 @@ export function createPreprocessAnalysisController(
     fileId: string,
     nextSettings: AnalysisBridgeSettings,
   ) => Promise<void>;
-  setHighlightSettingsMacroActiveTab: (tabId: HighlightSettingsMacroTabId) => void;
 } {
   // The settings controls are disabled only while a selection is applied;
   // the analysis it starts runs on (its card follows it, `trackReanalysis`).
@@ -190,57 +181,31 @@ export function createPreprocessAnalysisController(
     deps.refreshSemanticTokensForActiveModel(state);
   }
 
-  async function applyInactiveSemanticDimmingSetting(
+  // "Dim inactive code" drives two things: the inactive token colors (part of
+  // the editor theme, so the languages register again) and the line fade
+  // (decorations of the open file).
+  async function applyInactiveDimmingSetting(
     enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
+    options?: { announce?: boolean },
   ): Promise<void> {
     const nextEnabled = !!enabled;
-    const changed = state.inactiveSemanticDimmingEnabled !== nextEnabled;
-    const previousEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-    state.inactiveSemanticDimmingEnabled = nextEnabled;
-    const nextEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-    state.root.dataset.semanticInactiveDimming = nextEffective ? "true" : "false";
-    if (options?.persist !== false) {
-      persistInactiveSemanticDimmingEnabled(nextEnabled);
+    if (state.inactiveDimmingEnabled === nextEnabled) {
+      deps.syncUi();
+      return;
     }
-    if (previousEffective !== nextEffective) {
-      deps.registerShaderLanguages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
-    }
-    deps.syncUi();
-    if (changed && options?.announce !== false) {
-      deps.setStatus(
-        state,
-        deps.text(state, nextEnabled ? "status.highlightSettings.inactiveDim.enabled" : "status.highlightSettings.inactiveDim.disabled"),
-      );
-    }
-  }
-
-  async function applyInactiveBranchRangeDimmingSetting(
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ): Promise<void> {
-    const nextEnabled = !!enabled;
-    const changed = state.inactiveBranchRangeDimmingEnabled !== nextEnabled;
-    state.inactiveBranchRangeDimmingEnabled = nextEnabled;
-    state.root.dataset.inactiveBranchRangeDimming = nextEnabled ? "true" : "false";
-    if (options?.persist !== false) {
-      persistInactiveBranchRangeDimmingEnabled(nextEnabled);
-    }
+    state.inactiveDimmingEnabled = nextEnabled;
+    persistInactiveDimmingEnabled(nextEnabled);
+    deps.registerShaderLanguages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEnabled });
     if (!nextEnabled) {
       fileViews.clearAllDecorations();
     } else {
       fileViews.refreshCurrentFile();
     }
     deps.syncUi();
-    if (changed && options?.announce !== false) {
+    if (options?.announce !== false) {
       deps.setStatus(
         state,
-        deps.text(
-          state,
-          nextEnabled
-            ? "status.highlightSettings.inactiveRange.enabled"
-            : "status.highlightSettings.inactiveRange.disabled",
-        ),
+        deps.text(state, nextEnabled ? "status.highlightSettings.inactiveRange.enabled" : "status.highlightSettings.inactiveRange.disabled"),
       );
     }
   }
@@ -298,17 +263,12 @@ export function createPreprocessAnalysisController(
     }
   }
 
-  function setHighlightSettingsMacroActiveTab(tabId: HighlightSettingsMacroTabId): void {
-    state.highlightSettingsMacroActiveTab = tabId;
-    deps.syncUi();
-  }
-
   async function refreshAnalysisBridgeStateForFile(fileId: string): Promise<void> {
     const normalizedFileId = String(fileId || "").trim();
     if (!normalizedFileId) {
       return;
     }
-    await refreshAnalysisBridgeState(state, normalizedFileId, (targetFileId) => deps.loadFilePayload(state, targetFileId));
+    await refreshAnalysisBridgeState(state, normalizedFileId);
     deps.syncUi();
   }
 
@@ -330,11 +290,7 @@ export function createPreprocessAnalysisController(
     if (!normalizedFileId) {
       return;
     }
-    const normalizedSettings = {
-      hostShaderFileId: String(nextSettings.hostShaderFileId || "").trim() || null,
-      hostProgramBlockId: String(nextSettings.hostProgramBlockId || "").trim() || null,
-      includeAllHostPrograms: !!nextSettings.includeAllHostPrograms,
-    } satisfies AnalysisBridgeSettings;
+    const normalizedSettings = normalizeAnalysisBridgeSettings(nextSettings);
     const previousSettings = resolveAnalysisBridgeSettings(state, normalizedFileId);
     const previousSerialized = JSON.stringify(previousSettings);
     const nextSerialized = JSON.stringify(normalizedSettings);
@@ -386,9 +342,9 @@ export function createPreprocessAnalysisController(
       && currentFileId !== fileId
       && doesAnalysisBridgeDependOnFile(state, currentFileId, fileId);
     if (currentFileId && (currentFileId === fileId || currentBridgeDependsOnUpdatedFile)) {
-      const previousSignature = resolveAnalysisBridgeOverlaySignature(state, currentFileId);
+      const previousSignature = analysisBridgeContextKey(state, currentFileId);
       void refreshAnalysisBridgeStateForFile(currentFileId).then(async () => {
-        const nextSignature = resolveAnalysisBridgeOverlaySignature(state, currentFileId);
+        const nextSignature = analysisBridgeContextKey(state, currentFileId);
         if (currentFileId === fileId || currentBridgeDependsOnUpdatedFile || previousSignature !== nextSignature) {
           await invalidateAnalysisBridgeOwnerFile(currentFileId, PREPROCESS_TASK_PRIORITY_BACKGROUND);
         }
@@ -414,12 +370,10 @@ export function createPreprocessAnalysisController(
     semanticTokensFor: fileViews.semanticTokensFor,
     syncHighlightAnalysisModeToWorker: applyAnalysisProfileChange,
     syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
-    applyInactiveSemanticDimmingSetting,
-    applyInactiveBranchRangeDimmingSetting,
+    applyInactiveDimmingSetting,
     commitHighlightMacroSelection,
     refreshAnalysisBridgeStateForFile,
     applyAnalysisBridgeSettingsForFile,
-    setHighlightSettingsMacroActiveTab,
   };
 }
 

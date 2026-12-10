@@ -23,7 +23,7 @@ updated: 2026-12-09
 - Una insignia como `+3` junto a un archivo cuenta los includes aún no mostrados. Haz clic (o pulsa `Espacio`) para abrir la siguiente columna de ese archivo; `−` la vuelve a cerrar.
 - Una columna con más de 20 archivos se agrupa por carpetas. Al hacer clic en una carpeta aparecen 12 archivos y «N más». **Carpetas** en la barra de herramientas activa o desactiva el agrupado; al principio está desactivado.
 - **Indirectos**: dibuja también, discontinuos, los includes que otro include ya trae (líneas que no hacen falta directamente). Desactivado, quedan solo las líneas necesarias.
-- Cuando el foco es un `.shader`, la barra de herramientas muestra una lista de passes. Cada pass se preprocesa por separado; elige uno para ver solo sus includes.
+- Cuando el foco es un `.shader`, la barra de herramientas muestra una lista de passes. Cada pass se preprocesa por separado; elige uno para ver solo sus includes. Los passes aparecen con su nombre y su etiqueta LightMode, por ejemplo `ForwardLit (UniversalForward)`.
 
 ## Estructura completa
 

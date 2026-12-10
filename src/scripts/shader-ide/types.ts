@@ -71,56 +71,13 @@ export type ViewerSymbol = {
   } | null;
 };
 
-export type ViewerBlockKind = "embedded-hlsl";
-
-export type ViewerBlockMapEntry = {
-  blockId: string;
-  kind: ViewerBlockKind;
-  hostStartLine: number;
-  hostEndLine: number;
-  contentStartLine: number;
-  contentEndLine: number;
-  startKeyword: string;
-  endKeyword: string;
-};
-
-export type ViewerSourceMapEntry = {
-  blockId: string;
-  embeddedStartLine: number;
-  hostStartLine: number;
-};
-
-export type ViewerLocalScope = {
-  scopeId: string;
-  fileId: string;
-  parentScopeId?: string | null;
-  startLine: number;
-  endLine: number;
-  kind: "file" | "function" | "struct" | "cbuffer" | "block";
-};
-
-export type ViewerTokenContext = {
-  startLine: number;
-  endLine: number;
-  languageContext: "shaderlab" | "hlsl" | "embedded-hlsl";
-  blockId?: string | null;
-};
-
+// A file's source as the editor opens it (package files from Index v5,
+// workspace files from the workspace).
 export type ViewerFilePayload = {
-  schemaVersion: string;
-  generatedAt: string;
-  versionDir: string;
   fileId: string;
-  fileKey: string;
   displayPath: string;
   language: ViewerFileLanguage;
-  lineCount: number;
   source: string;
-  blockMap: ViewerBlockMapEntry[];
-  sourceMap: ViewerSourceMapEntry[];
-  localScopes: ViewerLocalScope[];
-  tokenContexts: ViewerTokenContext[];
-  symbolIds: string[];
 };
 
 export type ViewerDomainKind = "macro" | "include" | "type" | "value";
@@ -160,12 +117,6 @@ export type ViewerLocation = {
   range: Range;
   score?: number;
   reason?: string;
-};
-
-export type ViewerAnalysisContextOverlay = {
-  hostContext?: Record<string, unknown> | null;
-  extraReachableFileIds?: string[];
-  extraMacros?: string[];
 };
 
 // A document's text at a model version.

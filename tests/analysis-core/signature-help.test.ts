@@ -150,6 +150,14 @@ test("signature help: every intrinsic with a return-type rule has a named signat
   assert.deepEqual(missing, []);
 });
 
+test("intrinsics: the legacy 1D/3D/cube samplers, attribute evaluation and tessellation factors are known", () => {
+  // The editor colors exactly these names as intrinsics, so each one needs a return type and a signature.
+  const names = ["tex1D", "tex1Dgrad", "tex3Dlod", "texCUBEbias", "asdouble", "D3DCOLORtoUBYTE4", "EvaluateAttributeSnapped",
+    "GetRenderTargetSamplePosition", "CheckAccessFullyMapped", "ProcessTriTessFactorsAvg", "ProcessIsolineTessFactors"];
+  assert.deepEqual(names.filter((n) => !intrinsicNames().includes(n)), []);
+  assert.equal(intrinsicSignatures("tex3Dgrad")[0].params.join(", "), "sampler3D s, float3 t, float3 ddx, float3 ddy");
+});
+
 test("signature help: intrinsics, the overload picked by the shape of the typed arguments", async () => {
   const lerp = await helpAt("void F() { float3 a; float3 b; lerp(a, b, |) }");
   assert.deepEqual(shown(lerp!), { label: "T lerp(T x, T y, T s)", params: ["T x", "T y", "T s"] });

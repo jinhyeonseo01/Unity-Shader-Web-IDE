@@ -3,7 +3,7 @@ title: Troubleshooting
 summary: Common problems and how to fix them
 section: reference
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## "A newer version of the site was deployed"
@@ -27,7 +27,7 @@ The current keywords do not compile those blocks.
 
 - For an `.hlsl` file, check that the analyzer picked the right **Host .shader** and **Pass**.
 - Pick another preset, or turn on individual keywords.
-- If you do not want dimming at all, turn off **Dim inactive code** in [Display settings](?doc=display-settings).
+- If you do not want dimming at all, turn off **Dim inactive code** in [Settings](?doc=display-settings).
 
 ## The analyzer or display settings are missing
 
@@ -44,4 +44,4 @@ Chat apps and mail often cut long addresses. Check that the whole address arrive
 
 ## I want to start over
 
-In [Display settings](?doc=display-settings), pick **Reset All** (settings only; each group also has its own **Reset**), **Clear History** (recent history only) or **Reset Data** (Workspaces files too; cannot be undone).
+In [Settings](?doc=display-settings), pick **Reset all** (settings only; each group also has its own button), **Clear history** (recent history only) or **Reset data** (Workspaces files too; cannot be undone).

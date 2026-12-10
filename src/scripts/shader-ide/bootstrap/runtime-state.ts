@@ -18,13 +18,12 @@ import type {
 
 export type {
   AnalysisBridgeOption,
-  AnalysisBridgeProgramOption,
+  AnalysisBridgePassOption,
   AnalysisBridgeResolvedState,
   AnalysisBridgeSettings,
   CreateRuntimeStateArgs,
   DocumentSignature,
   DefinitionNavigationSource,
-  HighlightSettingsMacroTabId,
   MonacoCommandService,
   MonacoEventEmitter,
   MonacoLike,

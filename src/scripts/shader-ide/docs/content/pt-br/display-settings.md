@@ -1,37 +1,36 @@
 ---
-title: Configurações de exibição e redefinições
-summary: Esmaecimento do código inativo, histórico recente, redefinir configurações e dados, depuração
+title: Configurações e redefinição
+summary: Esmaecimento de código inativo, quebra de linha, zoom do código, histórico, redefinição e depuração
 section: analysis
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-Abra com o botão **Configurações de exibição** (controles deslizantes) na barra à esquerda.
+Abra pelo botão **Configurações** (controles deslizantes) na barra da esquerda. Elas têm quatro partes: Editor, Histórico e dados, Redefinir configurações e Depuração.
 
-[![Painel de configurações de exibição](/images/ide-help/display.webp)](/images/ide-help/display.webp)
+[![Painel de configurações](/images/ide-help/display.webp)](/images/ide-help/display.webp)
 
-## Esmaecer código inativo
+## Editor
 
-Ativado por padrão. Esmaece os blocos `#if` que as palavras-chave atuais não compilam e deixa em cinza os símbolos dentro deles. Desative para ver todos os blocos nas mesmas cores. Quais blocos compilam depende das configurações em [Analisador e palavras-chave](?doc=analyzer-keywords). O mesmo botão fica no topo do painel Analisador.
+- **Esmaecer código inativo** (ativado por padrão): esmaece os blocos `#if` que as palavras-chave atuais não compilam e deixa seus símbolos em cinza. Quais blocos compilam segue [Analisador e palavras-chave](?doc=analyzer-keywords). O mesmo interruptor fica no topo do painel do analisador.
+- **Intensidade do esmaecimento**: Leve, Média (padrão) ou Forte, o quanto o código esmaecido some. Leve o mantém legível nas suas cores.
+- **Quebrar linhas longas** (desativado por padrão): linhas longas quebram na largura do editor, sem rolagem horizontal.
+- **Zoom do código**: o mesmo controle do zoom no canto inferior direito do editor. Telas largas e estreitas guardam cada uma o seu zoom; clique na porcentagem para voltar ao padrão.
 
-## Histórico recente
+## Histórico e dados
 
-Salva as abas que você tinha abertas e o estado das páginas Espaços de trabalho, Grafo, Documentos e Índice, e as abre de novo na próxima vez. Um histórico salvo que não corresponde mais aos dados do site (depois de uma publicação que mudou arquivos, por exemplo) é descartado sozinho. **Limpar histórico** limpa só esse histórico.
+- **Histórico recente** reabre na próxima vez suas últimas abas e o estado de cada página. Um histórico que não corresponde mais aos dados do site (depois de um deploy que mudou arquivos, por exemplo) é descartado sozinho. **Limpar histórico** limpa só esse histórico.
+- **Dados dos espaços de trabalho**: **Redefinir dados** exclui todos os arquivos dos espaços de trabalho com suas abas e a escolha de shader e passe. Pede confirmação e não pode ser desfeito, então exporte antes em ZIP os arquivos de que precisa.
 
 ## Redefinir configurações
 
-Restaura os padrões por grupo. O **Redefinir** de cada linha afeta só aquele grupo; **Redefinir tudo**, no topo, restaura os quatro de uma vez. Não mexe nos arquivos dos espaços de trabalho, no histórico recente nem na depuração.
+Cada botão volta um grupo aos padrões; **Redefinir tudo** volta todos os grupos depois de confirmar. Os arquivos dos espaços de trabalho, o histórico e a depuração não são alterados. Passe o mouse sobre um botão para ver o que ele abrange.
 
-- **Exibição**: volta a esmaecer o código inativo.
-- **Palavras-chave**: a predefinição de shader, o ambiente de renderização (incluindo a plataforma) e as palavras-chave que você adicionou.
-- **Pontes do analisador**: o contexto do analisador (host e passe) salvo para cada arquivo. Para redefinir só o arquivo atual, use **Redefinir ponte** no painel do analisador.
-- **Layout**: o zoom do código (telas largas e estreitas, cada uma) e a largura do painel lateral.
+- **Editor**: esmaecimento e sua intensidade, quebra de linha, zoom do código (telas largas e estreitas) e largura do painel lateral.
+- **Palavras-chave**: a predefinição de material, o ambiente de renderização (com a plataforma) e as palavras-chave que você adicionou.
+- **Shader e passe**: o shader e o passe escolhidos para cada arquivo. Para redefinir só o arquivo atual, use **Redefinir shader e passe** no painel do analisador.
 
-## Dados dos espaços de trabalho
+## Depuração: rastreamento em tempo de execução
 
-**Redefinir dados** exclui todos os arquivos dos espaços de trabalho, os vínculos do analisador, as abas dos espaços de trabalho e as sessões de edição. Não dá para desfazer, então exporte antes como ZIP os arquivos de que precisa.
-
-## Depuração — Rastreamento em tempo de execução
-
-Para desenvolvedores. Ativado, registra no console do navegador o que a página e o worker de análise fazem. Vale na hora, sem recarregar, e Redefinir configurações não mexe nele. Ao relatar um problema, um log do console facilita muito achar a causa.
+Para desenvolvedores. Ativado, registra no console do navegador o que a página e o worker de análise fazem. Aplica-se na hora, sem recarregar, e a redefinição não o altera. Ao relatar um problema, um registro do console ajuda muito a achar a causa.

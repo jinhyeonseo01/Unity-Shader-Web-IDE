@@ -23,7 +23,7 @@ updated: 2026-12-09
 - Um selo como `+3` ao lado de um arquivo conta os includes ainda não mostrados. Clique nele (ou pressione `Espaço`) para abrir a próxima coluna desse arquivo; `−` fecha de novo.
 - Uma coluna com mais de 20 arquivos é agrupada por pasta. Clicar em uma pasta mostra 12 arquivos e "mais N". **Pastas** na barra de ferramentas liga e desliga o agrupamento; no início ele fica desligado.
 - **Indiretos**: desenha também, tracejados, os includes que outro include já traz (linhas que não são necessárias diretamente). Desligado, ficam só as linhas necessárias.
-- Quando o foco é um `.shader`, a barra de ferramentas ganha uma lista de passes. Cada pass é pré-processado à parte; escolha um para ver só os includes dele.
+- Quando o foco é um `.shader`, a barra de ferramentas ganha uma lista de passes. Cada pass é pré-processado à parte; escolha um para ver só os includes dele. Os passes aparecem com o nome e a tag LightMode, por exemplo `ForwardLit (UniversalForward)`.
 
 ## Estrutura completa
 

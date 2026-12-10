@@ -15,7 +15,7 @@ Cet IDE lit les sources des shaders des paquets Unity 6 URP et Core dans le navi
 
 1. **Menu du haut** : Shaders (lire le code), Espaces de travail (modifier vos propres fichiers), Index (recherche de symboles), Graphe (relations d'include), Documents (cette aide), Fichiers (tous les fichiers source). Le choix de la langue est tout à droite.
 2. **Boutons de panneau** (en haut de la barre de gauche) : **Fichiers** (l'arborescence par paquet, avec recherche ; voir [Trouver des fichiers](?doc=files-and-search)) et **Structure** (les fonctions, structures et macros du fichier courant).
-3. **Boutons d'outils** (sous le séparateur) : l'**Analyseur** (shader hôte, passe, mots-clés) et l'**Affichage**.
+3. **Boutons d'outils** (sous le séparateur) : l'**Analyseur** (shader hôte, passe, mots-clés) et les **Réglages**.
 4. **Panneau latéral** : c'est là que s'ouvre le panneau ou l'outil choisi. Un seul est visible à la fois, et le panneau Fichiers est ouvert au départ. Cliquez de nouveau sur le bouton actif pour le replier.
 5. **Barre d'outils de l'éditeur** : précédent et suivant, mode lecture/édition, exporter, copier le lien et copier l'intégration.
 6. **Éditeur** : là où vous lisez le code. Le survol, l'accès à la définition et la complétion fonctionnent ici.
@@ -44,7 +44,7 @@ Une bande sous l'IDE indique la page en cours. Cliquez sur **Afficher la présen
 
 À 980px de large ou moins, la zone de code reçoit le plus de place possible.
 
-- Les boutons de la barre de gauche (Fichiers, Structure, Analyseur, Affichage) passent à l'extrémité gauche de la barre d'outils de l'éditeur. Chacun ouvre sa vue en tiroir par-dessus l'éditeur ; touchez à l'extérieur, ou choisissez un fichier ou un symbole, pour le fermer.
+- Les boutons de la barre de gauche (Fichiers, Structure, Analyseur, Réglages) passent à l'extrémité gauche de la barre d'outils de l'éditeur. Chacun ouvre sa vue en tiroir par-dessus l'éditeur ; touchez à l'extérieur, ou choisissez un fichier ou un symbole, pour le fermer.
 - La minicarte est masquée.
 - Avec beaucoup d'onglets ouverts, faites défiler la bande d'onglets latéralement. Le bouton à compteur à son extrémité droite ouvre la liste des onglets ouverts, où vous pouvez passer à l'un d'eux ou le fermer.
 - À la largeur d'un téléphone (640px ou moins), le menu du haut se réduit à un bouton portant le nom de la page courante. Touchez-le pour les autres pages.

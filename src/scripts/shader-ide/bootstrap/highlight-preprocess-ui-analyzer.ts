@@ -1,18 +1,9 @@
-import { DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID } from "./constants";
+import { isAnalysisBridgeSettingsEmpty } from "./analysis-bridge-settings";
 import type { AnalysisBridgeResolvedState, RuntimeState } from "./runtime-state";
 import type {
   HighlightPreprocessUiCallbacks,
   HighlightTextFn,
 } from "./highlight-preprocess-ui";
-
-export const ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE = "__all__";
-
-function isDefaultBridgeSettings(resolved: AnalysisBridgeResolvedState | null): boolean {
-  return !!resolved
-    && String(resolved.settings.hostShaderFileId || "") === DEFAULT_ANALYSIS_BRIDGE_HOST_SHADER_FILE_ID
-    && !resolved.settings.hostProgramBlockId
-    && !resolved.settings.includeAllHostPrograms;
-}
 
 function replaceSelectOptions(
   selectEl: HTMLSelectElement,
@@ -33,28 +24,8 @@ function replaceSelectOptions(
   selectEl.value = options.some((option) => option.value === nextValue) ? nextValue : (options[0]?.value || "");
 }
 
-function buildProgramSelectLabel(
-  state: RuntimeState,
-  text: HighlightTextFn,
-  resolved: AnalysisBridgeResolvedState,
-): string {
-  if (resolved.hostProgramResolution === "none") {
-    return text(state, "layout.highlightSettings.analyzer.program.none");
-  }
-  if (resolved.hostProgramResolution === "auto") {
-    if (resolved.hostProgramBlockIds.length > 1) {
-      return text(state, "layout.highlightSettings.analyzer.program.autoValueShared", {
-        count: resolved.hostProgramBlockIds.length,
-      });
-    }
-    return text(state, "layout.highlightSettings.analyzer.program.autoValue", {
-      program: resolved.hostProgramOptions.find(
-        (option) => option.blockId === resolved.hostProgramBlockId,
-      )?.label || resolved.hostProgramOptions[0]?.label || resolved.hostProgramBlockId || "",
-    });
-  }
-  return text(state, "layout.highlightSettings.analyzer.program.auto");
-}
+const passLabel = (resolved: AnalysisBridgeResolvedState, value: string | null): string =>
+  resolved.passOptions.find((option) => option.value === value)?.label || "";
 
 function buildBridgeSummaryText(
   state: RuntimeState,
@@ -74,41 +45,19 @@ function buildBridgeSummaryText(
     if (resolved.readOnlyReason === "unsupported") {
       return text(state, "layout.highlightSettings.analyzer.summary.unsupported");
     }
+    if (resolved.readOnlyReason === "standalone") {
+      return text(state, "layout.highlightSettings.analyzer.summary.standalone");
+    }
     return text(state, "layout.highlightSettings.analyzer.summary.unavailable");
   }
-  if (resolved.hostProgramResolution === "ambiguous") {
-    return text(state, "layout.highlightSettings.analyzer.summary.ambiguous", {
-      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId || "",
-      count: resolved.hostProgramOptions.length,
-    });
+  const host = resolved.hostShaderDisplayPath || resolved.hostShaderFileId || "";
+  if (!resolved.activePass) {
+    return text(state, "layout.highlightSettings.analyzer.summary.noPass", { host });
   }
-  if (resolved.hostShaderFileId && resolved.hostProgramResolution === "all") {
-    return text(state, "layout.highlightSettings.analyzer.summary.boundAll", {
-      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId,
-      count: resolved.hostProgramBlockIds.length,
-    });
-  }
-  if (resolved.hostShaderFileId && resolved.hostProgramResolution === "auto" && resolved.hostProgramBlockIds.length > 1) {
-    return text(state, "layout.highlightSettings.analyzer.summary.boundAutoShared", {
-      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId,
-      count: resolved.hostProgramBlockIds.length,
-    });
-  }
-  if (resolved.hostShaderFileId && resolved.hostProgramBlockId) {
-    const selectedProgramLabel = resolved.hostProgramOptions.find(
-      (option) => option.blockId === resolved.hostProgramBlockId,
-    )?.label || resolved.hostProgramBlockId;
-    return text(state, "layout.highlightSettings.analyzer.summary.bound", {
-      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId,
-      program: selectedProgramLabel,
-    });
-  }
-  if (resolved.hostShaderFileId) {
-    return text(state, "layout.highlightSettings.analyzer.summary.hostOnly", {
-      host: resolved.hostShaderDisplayPath || resolved.hostShaderFileId,
-    });
-  }
-  return text(state, "layout.highlightSettings.analyzer.summary.inactive");
+  return text(state, "layout.highlightSettings.analyzer.summary.bound", {
+    host,
+    program: passLabel(resolved, resolved.activePass),
+  });
 }
 
 export function renderAnalysisBridgeControls(
@@ -127,35 +76,23 @@ export function renderAnalysisBridgeControls(
 
   replaceSelectOptions(
     hostSelectEl,
-    [
-      { value: "", label: text(state, "layout.highlightSettings.analyzer.host.none") },
-      ...((resolved?.hostCandidates || []).map((option) => ({ value: option.fileId, label: option.displayPath }))),
-    ],
+    (resolved?.applicable ? resolved.hostCandidates : []).map((option) => ({ value: option.fileId, label: option.displayPath })),
     resolved?.hostShaderFileId || "",
   );
   hostSelectEl.disabled = disabled;
 
-  const hasProgramChoices = !disabled && !!resolved?.hostShaderFileId && resolved.hostProgramOptions.length > 0;
-  const programOptions = !resolved?.hostShaderFileId
-    ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.selectHostFirst") }]
-    : !hasProgramChoices
-      ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.none") }]
-      : [
-          { value: "", label: buildProgramSelectLabel(state, text, resolved) },
-          // No "all programs" entry: the new core
-          // analyzes one profile, so it gave the same result as auto.
-          ...resolved.hostProgramOptions.map((option) => ({ value: option.blockId, label: option.label })),
-        ];
-  replaceSelectOptions(
-    programSelectEl,
-    programOptions,
-    resolved?.hostProgramResolution === "all"
-      ? ANALYSIS_BRIDGE_ALL_PROGRAMS_VALUE
-      : resolved?.hostProgramResolution === "manual"
-        ? (resolved.hostProgramBlockId || "")
-        : "",
-  );
-  programSelectEl.disabled = !hasProgramChoices;
+  // The first entry follows the auto pass; a stored pass that no longer
+  // includes the file shows as auto too (the analysis falls back to it).
+  const chosen = resolved?.settings.hostPass ? `${resolved.settings.hostPass.subShader}.${resolved.settings.hostPass.pass}` : "";
+  const hasPassChoices = !disabled && !!resolved && resolved.passOptions.length > 0;
+  const passOptions = !hasPassChoices
+    ? [{ value: "", label: text(state, "layout.highlightSettings.analyzer.program.none") }]
+    : [
+        { value: "", label: text(state, "layout.highlightSettings.analyzer.program.autoValue", { program: passLabel(resolved, resolved.autoPass) }) },
+        ...resolved.passOptions,
+      ];
+  replaceSelectOptions(programSelectEl, passOptions, chosen && chosen === resolved?.activePass ? chosen : "");
+  programSelectEl.disabled = !hasPassChoices;
 
-  resetEl.disabled = disabled || isDefaultBridgeSettings(resolved);
+  resetEl.disabled = disabled || isAnalysisBridgeSettingsEmpty(resolved?.settings);
 }

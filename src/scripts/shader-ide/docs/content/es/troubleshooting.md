@@ -3,7 +3,7 @@ title: Solución de problemas
 summary: Problemas habituales y cómo resolverlos
 section: reference
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## «Se ha publicado una versión más reciente del sitio»
@@ -27,9 +27,9 @@ Las palabras clave actuales no compilan esos bloques.
 
 - En un archivo `.hlsl`, comprueba que el analizador eligió el **.shader anfitrión** y el **pase** correctos.
 - Elige otro preajuste o activa palabras clave individuales.
-- Si no quieres ninguna atenuación, desactiva **Atenuar código inactivo** en [Ajustes de visualización](?doc=display-settings).
+- Si no quieres ninguna atenuación, desactiva **Atenuar código inactivo** en [Ajustes](?doc=display-settings).
 
-## No encuentro el analizador ni los ajustes de visualización
+## No encuentro el analizador ni los ajustes
 
 Ábrelos con los botones que hay debajo del separador de la barra izquierda. Solo existen en las páginas de código (Shaders, Espacios de trabajo), no en Índice, Grafo ni Documentos. Con 980px de ancho o menos, los botones pasan al extremo izquierdo de la barra de herramientas del editor y se abren como un cajón sobre el editor.
 
@@ -44,4 +44,4 @@ Las apps de chat y el correo suelen cortar las direcciones largas. Comprueba que
 
 ## Quiero empezar de cero
 
-En [Ajustes de visualización](?doc=display-settings), elige **Restablecer todo** (solo los ajustes; cada grupo tiene también su propio **Restablecer**), **Borrar historial** (solo el historial reciente) o **Restablecer datos** (también los archivos de los espacios de trabajo; no se puede deshacer).
+En [Ajustes](?doc=display-settings), elige **Restablecer todo** (solo los ajustes; cada grupo tiene también su propio botón), **Borrar historial** (solo el historial reciente) o **Restablecer datos** (también los archivos de los espacios de trabajo; no se puede deshacer).

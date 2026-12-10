@@ -1,16 +1,16 @@
 import type {
-  ViewerAnalysisContextOverlay,
   ViewerFilePayload,
   ViewerManifest,
 } from "../types";
 import type { FileView } from "../../../analysis-core/services/file-view";
-import type { KeywordContextGroup } from "./index-v5-bridge";
+import type { KeywordContextGroup, PassId } from "./index-v5-bridge";
 import type { SideViewController } from "../ui/side-views";
 import type { SemanticToken } from "../../../analysis-core/services/semantic-tokens";
 import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerLocale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
 import type { RenderingEnvironmentState } from "./rendering-environment-state";
+import type { InactiveDimStrength } from "./constants";
 import { createDocumentState } from "../state/document-state";
 import { createInitialUiState } from "../state/ui-state";
 import {
@@ -29,10 +29,6 @@ import type { ViewerHelpCatalog, ViewerHelpDoc } from "../docs/help-doc-types";
 import type { ViewerDocsTocEntry } from "../docs/toc";
 import type { WorkspaceClipboard } from "../workspace/context-menu";
 import type { WorkspaceInlineEdit } from "../ui/virtual-workspace-panel";
-import type {
-  AnalysisBridgeHostProgramResolution,
-  AnalysisBridgeIncludeChain,
-} from "../shared/analysis-bridge-host-context";
 import type { QuickStartGroup } from "./quick-start";
 
 export type MonacoLike = typeof import("monaco-editor");
@@ -89,12 +85,10 @@ export type SemanticEnvironmentSignature = DocumentSignature & {
   key: string;
 };
 
-export type HighlightSettingsMacroTabId = "presets" | "individual";
 
 export type AnalysisBridgeSettings = {
-  hostShaderFileId: string | null;
-  hostProgramBlockId: string | null;
-  includeAllHostPrograms: boolean;
+  hostShaderFileId: string | null; // null: the index's host shader
+  hostPass: PassId | null; // null: the auto pass of the host shader
 };
 
 export type AnalysisBridgeOption = {
@@ -102,30 +96,23 @@ export type AnalysisBridgeOption = {
   displayPath: string;
 };
 
-export type AnalysisBridgeProgramOption = {
-  blockId: string;
+export type AnalysisBridgePassOption = {
+  value: string; // `subShader.pass`
   label: string;
 };
 
 export type AnalysisBridgeResolvedState = {
   ownerFileId: string;
   applicable: boolean;
-  readOnlyReason: "missing" | "shaderlab" | "unsupported" | null;
+  // standalone: no host pass analyzes the file (a workspace file, a header no pass includes).
+  readOnlyReason: "missing" | "shaderlab" | "unsupported" | "standalone" | null;
   settings: AnalysisBridgeSettings;
   hostCandidates: AnalysisBridgeOption[];
-  hostShaderFileId: string | null;
+  hostShaderFileId: string | null; // the shader in use
   hostShaderDisplayPath: string | null;
-  hostProgramBlockId: string | null;
-  hostProgramBlockIds: string[];
-  hostProgramOptions: AnalysisBridgeProgramOption[];
-  hostProgramResolution: AnalysisBridgeHostProgramResolution;
-  strictReady: boolean;
-  overlay: ViewerAnalysisContextOverlay | null;
-  overlaySignature: string;
-  derivedReachableFileIds: string[];
-  derivedMacroNames: string[];
-  bridgeIncludeChains: AnalysisBridgeIncludeChain[];
-  dependencyFileIds: string[];
+  passOptions: AnalysisBridgePassOption[]; // its passes that include the file
+  autoPass: string | null;
+  activePass: string | null; // null: none of its passes includes the file
 };
 
 export type StoredHighlightMacroSettings = {
@@ -178,9 +165,10 @@ export type RuntimeState = {
   projectSemanticSnapshotId: ProjectSnapshotId | null;
   semanticTokensDidChange: MonacoEventEmitter<void>;
   runtimeTraceEnabled: boolean;
-  inactiveSemanticDimmingEnabled: boolean;
-  inactiveBranchRangeDimmingEnabled: boolean;
-  highlightSettingsMacroActiveTab: HighlightSettingsMacroTabId;
+  /** "Dim inactive code": the symbol colors and the line fade together. */
+  inactiveDimmingEnabled: boolean;
+  inactiveDimStrength: InactiveDimStrength;
+  lineWrapEnabled: boolean;
   highlightMacroSearchQuery: string;
   highlightMacroPresetId: HighlightMacroPresetId;
   highlightEnabledMacros: Set<string>;
@@ -247,8 +235,9 @@ export type CreateRuntimeStateArgs = {
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   runtimeTraceEnabled: boolean;
-  inactiveSemanticDimmingEnabled: boolean;
-  inactiveBranchRangeDimmingEnabled: boolean;
+  inactiveDimmingEnabled: boolean;
+  inactiveDimStrength: InactiveDimStrength;
+  lineWrapEnabled: boolean;
   quickStartGroups: QuickStartGroup[];
   initialZoomPercent: number;
 };

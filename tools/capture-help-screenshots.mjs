@@ -275,21 +275,11 @@ const SHOTS = [
     async run(page, locale) {
       await openFile(page, locale, LIT_FORWARD, 1);
       await page.evaluate(`document.querySelector('[data-ide-side-view-button=analyzer]').click(); true`);
-      await page.sleep(1200);
-      await page.evaluate(`(() => {
-        const tab = [...document.querySelectorAll('[data-ide-tool-host] [role=tab], [data-ide-tool-host] button')]
-          .find((b) => /개별 매크로|Individual Macros/.test(b.textContent));
-        tab.click();
-        return true;
-      })()`);
-      await page.sleep(1000);
-      // Scroll so the keyword search and the first sections fill the panel.
+      await page.sleep(2200);
+      // Scroll so the keyword search and the first groups fill the panel.
       await page.evaluate(`(() => {
         const body = document.querySelector('[data-ide-tool-body]');
-        const heading = [...body.querySelectorAll('*')].find((el) =>
-          el.children.length === 0 && /^(현재 셰이더 컨텍스트|Current Shader Context)$/.test(el.textContent.trim()));
-        const search = body.querySelector('input[type=search], input[placeholder]');
-        const target = (search && search.closest('label, div')) || heading;
+        const target = body.querySelector('[data-ide-highlight-settings-macro-search]').closest('div');
         body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
         return true;
       })()`);

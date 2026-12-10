@@ -45,18 +45,19 @@ import { isTaskWorker, runTasksInWorkers, serveTasks } from "./_lib/parallel-tas
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const core = (rel) => import(pathToFileURL(path.join(repoRoot, "src", "analysis-core", rel)).href);
-const { PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
+const { INCLUDE_LINE_RE, PACKAGE_SOURCE_DIRS } = await core("preprocess/include-resolver.ts");
 const { preprocess } = await core("preprocess/preprocessor.ts");
 const { scanShaderStructure } = await core("shaderlab/shaderlab-structure.ts");
 const { shaderStructureOutline } = await core("shaderlab/shaderlab-outline.ts");
 const { preprocessUnityPass, standaloneSegments, standaloneDefines } = await core("unit/unity-pass-unit.ts");
 const { defaultHost } = await core("unit/host-bridge.ts");
 const { ANALYSIS_HOST_FILE_IDS } = await core("unit/builtin-hosts.ts");
-const { UnitServices } = await core("services/services.ts");
+const { UnitServices, titleParams } = await core("services/services.ts");
 const { typeToString } = await core("types/type.ts");
+const { symbolTitle } = await core("services/symbol-title.ts");
 const { XREF_CHUNKS, xrefChunkOf, xrefChunkPath, encodeProfileMask } = await core("index-client/chunk.ts");
 const { parseKeywordGroups } = await core("profile/build-profile.ts");
-const { ROLE_CODE, inactiveSpanOf, inactiveSpanRow } = await core("services/file-view.ts");
+const { ROLE_CODE, inactiveSpanOf, inactiveSpanRow, mergeInactiveRanges } = await core("services/file-view.ts");
 const { scanMacroDeclarations, macroDeclarationTable, encodeMacroDeclarations } = await core("profile/macro-declarations.ts");
 
 // Fingerprint of the inputs as they are when the build starts.
@@ -106,13 +107,14 @@ const macroSymbolRow = (def, p) => [def.id, def.directive ? "keyword" : "macro",
 /** The rows `accumulate` reads for one file of one analysis (default: also its inactive ranges and spans). */
 function extractFile(fileId, services, isDefault) {
   const file = load(fileId);
-  const { tokens, inactiveRanges, droppedArgs, files } = services.unit.result;
+  const { tokens, inactiveRanges, readRanges, droppedArgs, files } = services.unit.result;
   const { bound, macros } = services.unit;
   const symbols = [];
   for (const s of bound.symbols.values()) {
     if (s.location.fileId !== fileId) continue;
     const p = file.positionOf(s.location.start);
-    const sig = s.params ? `(${s.params.types.map(typeToString).join(", ")})` : null;
+    // Parameters with their names and where their types are, as hover from a unit shows them.
+    const sig = s.params ? titleParams(s) : null;
     symbols.push([`${s.id}|${s.location.start}`, s.id, [s.id, s.kind, s.name, p.line, p.col, s.location.end - s.location.start, typeToString(s.type), sig, s.container]]);
   }
   const occurrences = [];
@@ -121,6 +123,12 @@ function extractFile(fileId, services, isDefault) {
     if (t.fileId !== fileId) continue;
     const p = file.positionOf(t.start);
     occurrences.push([`${t.start}|${o.symbolId}`, t.start, p.line, p.col, t.end - t.start, o.symbolId, ROLE_CODE[o.role]]);
+  }
+  // The role is part of the key: a body name another profile expands is a read there.
+  for (const o of services.unit.bodyNames) {
+    if (o.location.fileId !== fileId) continue;
+    const p = file.positionOf(o.location.start);
+    occurrences.push([`${o.location.start}|${o.symbolId}|unexpanded`, o.location.start, p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE.unexpanded]);
   }
   const macroOccurrences = [];
   for (const o of macros.occurrences) {
@@ -140,7 +148,8 @@ function extractFile(fileId, services, isDefault) {
     symbols,
     occurrences,
     macroOccurrences,
-    inactive: isDefault ? (inactiveRanges.get(fileId) ?? []).map((r) => [r.startLine, r.endLine]) : [],
+    // The lines this unit read, for merging the passes of a .shader (`mergeInactiveRanges`).
+    inactive: isDefault ? { inactive: inactiveRanges.get(fileId) ?? [], read: readRanges.get(fileId) ?? [] } : null,
     inactiveSpans: isDefault ? droppedArgs.filter((d) => d.fileId === fileId).map((d) => inactiveSpanRow(inactiveSpanOf(file, d, (id) => files.get(id)))) : [],
   };
 }
@@ -310,9 +319,9 @@ const accumulate = (fileId, extract, bit = 0, toggles = NO_TOGGLES) => {
     // index answers definition and hover for it.
     if (m.external) mark(accFor(m.external[0]).symbols, m.external[1], m.external[2], 0, NO_TOGGLES, () => m.external[3]);
   }
-  // Default profile only; a .shader gets the ranges of all its passes.
+  // Default profile only; a .shader's passes are merged at write time.
   if (bit === 0) {
-    a.inactive = [...(a.inactive ?? []), ...extract.inactive];
+    if (extract.inactive) a.inactive = [...(a.inactive ?? []), extract.inactive];
     // Dropped macro arguments, default profile only, like the ranges.
     a.inactiveSpans.push(...extract.inactiveSpans);
   }
@@ -374,16 +383,11 @@ const sortedSpans = (spans) => [...new Map(spans.map((r) => [r.slice(0, 4).join(
 const sortedRanges = (ranges) => [...new Map(ranges.map((r) => [`${r[0]}:${r[1]}`, r])).values()].sort((x, y) => x[0] - y[0] || x[1] - y[1]);
 const xref = new Map(); // symbolId -> entries
 const searchRows = []; // [name, kind, fileIndex (manifest order), line, col, detail]
-const searchDetail = ([, kind, name, , , , type, sig]) =>
-  kind === "function" ? `${type} ${name}${sig ?? "()"}`
-    : kind === "macro" ? `#define ${name}${sig ?? ""}`
-      : kind === "struct" || kind === "cbuffer" ? `${kind} ${name}`
-        : `${type ?? ""} ${name}`.trim();
+const searchDetail = ([, kind, name, , , , type, sig]) => symbolTitle(kind, name, type, sig).text;
 const manifestFiles = [];
 // Static include graph: every #include / #include_with_pragmas line of a file
 // (active or not in the default profile), resolved with the same rules as the
 // preprocessor. Edge: [fromFileIndex, line, targetFileId, literal, col, withPragmas].
-const INCLUDE_LINE_RE = /^\s*#\s*(include_with_pragmas|include)\s*([<"])([^">]+)[">]/;
 const staticIncludes = (fileId) => {
   const file = load(fileId);
   const edges = [];
@@ -458,9 +462,9 @@ for (const fileId of fileIds) {
   const key = Buffer.from(fileId, "utf8").toString("base64url");
   // .shader files: SubShader / Pass entries for the outline ([symbolId, kind, name, line, col, length])
   const structure = fileId.endsWith(".shader")
-    ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length])
+    ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length, r.lightMode])
     : undefined;
-  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(a.inactive ?? []), ...(a.inactiveSpans.length ? { inactiveSpans: sortedSpans(a.inactiveSpans) } : {}), structure });
+  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(mergeInactiveRanges(a.inactive ?? []).map((r) => [r.startLine, r.endLine])), ...(a.inactiveSpans.length ? { inactiveSpans: sortedSpans(a.inactiveSpans) } : {}), structure });
   // raw source text, fetched by the workspace analysis worker for includes
   fs.mkdirSync(path.join(outDir, "sources"), { recursive: true });
   fs.writeFileSync(path.join(outDir, "sources", `${key}.txt`), load(fileId).text, "utf8");

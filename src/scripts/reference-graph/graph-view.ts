@@ -738,7 +738,7 @@ ${t("crumbs.find")}`;
       }
       passSelect.replaceChildren(
         new Option(t("pass.all"), "-1"),
-        ...passes.map((pass, i) => new Option(pass.name, String(i))),
+        ...passes.map((pass, i) => new Option(pass.label, String(i))),
       );
       const wanted = pendingPass ? passes.findIndex((pass) => pass.name === pendingPass) : -1;
       pendingPass = null;

@@ -31,8 +31,9 @@ export type BoundSymbol = {
   typeName: string | null;
   type: Type; // value type; for functions the return type
   // Functions only. `labels`: each parameter as written for display, e.g.
-  // "inout float3 normalWS" or "float scale = 1.0" (signature help, hover).
-  params?: { types: Type[]; required: number; labels: string[] };
+  // "inout float3 normalWS" or "float scale = 1.0" (signature help, hover);
+  // `labelTypes`: where the type is in each label, [start, length].
+  params?: { types: Type[]; required: number; labels: string[]; labelTypes: Array<[number, number]> };
 };
 
 export type OccurrenceRole = "decl" | "read" | "write" | "call" | "type";
@@ -46,6 +47,7 @@ export type BindResult = {
   tokenTypes: Map<number, Type>; // identifier / member tokens -> value type
   calls: CallResolution[];
   unresolved: number[]; // identifier tokens with no visible declaration
+  globals: ReadonlyMap<string, readonly BoundSymbol[]>; // the file scope at the end of the unit
 };
 
 export function tokenLocation(token: PPToken): Location {
@@ -62,7 +64,7 @@ function spell(tokens: PPToken[], first: number, last: number): string {
   return out;
 }
 
-function paramLabel(p: Param, type: Type, tokens: PPToken[]): string {
+function paramLabel(p: Param, type: Type, tokens: PPToken[]): { label: string; type: [number, number] } {
   const modifiers = p.modifiers.filter((m) => SHOWN_PARAM_MODIFIERS.has(m));
   // An array parameter reads as written: `float weights[4]`, not `float[4] weights`.
   let declarator = p.name ?? "";
@@ -71,8 +73,10 @@ function paramLabel(p: Param, type: Type, tokens: PPToken[]): string {
     declarator += `[${shownType.size ?? ""}]`;
     shownType = shownType.elem;
   }
-  const label = [...modifiers, typeToString(shownType), declarator].filter(Boolean).join(" ");
-  return p.init ? `${label} = ${spell(tokens, p.init.first, p.init.last)}` : label;
+  const typeText = typeToString(shownType);
+  const label = [...modifiers, typeText, declarator].filter(Boolean).join(" ");
+  const typeStart = modifiers.length > 0 ? modifiers.join(" ").length + 1 : 0;
+  return { label: p.init ? `${label} = ${spell(tokens, p.init.first, p.init.last)}` : label, type: [typeStart, typeText.length] };
 }
 
 const COMPARISON = new Set(["==", "!=", "<", ">", "<=", ">="]);
@@ -399,7 +403,8 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
     while (required > 0 && fn.params[required - 1].init) required -= 1;
     const signature = `(${paramTypes.map((t) => t.key).join(",")})`;
     const symbol = declare("function", fn.name, fn.nameToken, container, fn.returnType.name, returnType, signature);
-    symbol.params = { types: paramTypes, required, labels: fn.params.map((p, i) => paramLabel(p, paramTypes[i], tokens)) };
+    const labels = fn.params.map((p, i) => paramLabel(p, paramTypes[i], tokens));
+    symbol.params = { types: paramTypes, required, labels: labels.map((l) => l.label), labelTypes: labels.map((l) => l.type) };
     if (container) {
       const list = structMethods.get(container) ?? [];
       list.push(symbol);
@@ -486,7 +491,7 @@ export function bindUnit(ast: TranslationUnitAst, tokens: PPToken[]): BindResult
   }
 
   occurrences.sort((a, b) => a.token - b.token);
-  return { symbols, occurrences, tokenTypes, calls, unresolved };
+  return { symbols, occurrences, tokenTypes, calls, unresolved, globals };
 }
 
 // ---- macros ----
@@ -604,4 +609,31 @@ export function bindMacros(result: PreprocessResult, declarations?: MacroDeclara
     occurrences.push({ location: use.location, symbolId: id, role: "use" });
   }
   return { symbols, occurrences };
+}
+
+// ---- names in replacement lists that are never expanded ----
+// A body is resolved where it is expanded, so the names of a body this unit
+// never expands get no occurrence from bindUnit. Those that are not macros
+// (bindMacros links them), parameters or members are linked to their
+// declaration in the file scope at the end of the unit: what an expansion
+// there would see. A name declared once there (a function's prototype and
+// definition count as one) gets a link; none, or several, get none.
+
+export type BodyNameOccurrence = { location: Location; symbolId: string };
+
+export function bindBodyNames(result: PreprocessResult, bound: BindResult, macros: { occurrences: MacroOccurrence[] }): BodyNameOccurrence[] {
+  const key = (fileId: string, start: number) => `${fileId}:${start}`;
+  // Body names an expansion reached (the expansion decides) or bindMacros linked.
+  const taken = new Set(result.tokens.map((t) => key(t.fileId, t.start)));
+  for (const o of macros.occurrences) taken.add(key(o.location.fileId, o.location.start));
+  const out: BodyNameOccurrence[] = [];
+  for (const use of result.macroBodyUses) {
+    const k = key(use.location.fileId, use.location.start);
+    if (use.member || taken.has(k)) continue;
+    taken.add(k);
+    const declared = bound.globals.get(use.name) ?? [];
+    const distinct = new Set(declared.map((d) => d.id.replace(/~\d+$/, "")));
+    if (distinct.size === 1) out.push({ location: use.location, symbolId: declared[0].id });
+  }
+  return out;
 }

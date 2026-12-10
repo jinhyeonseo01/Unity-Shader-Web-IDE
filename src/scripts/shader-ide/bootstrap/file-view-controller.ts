@@ -2,7 +2,6 @@ import { isPackageFileId } from "../../../analysis-core/preprocess/include-resol
 import { encodeSemanticTokens } from "../../../analysis-core/services/semantic-tokens";
 import { inactiveRegionTokens, kindsOfResolvedNames } from "../../../analysis-core/services/file-view";
 import { indexFileView, indexGlobalNameKinds, indexRowsOfAllProfiles, profileKey, resolveProfile, workerFileView } from "./index-v5-bridge";
-import { isEffectiveInactiveBranchRangeDimmingEnabled } from "./highlight-macro-state";
 import { getLiveModelForFile, getTrackedModelFileIds, getTrackedModelVersion } from "./model-registry";
 import type { RuntimeState, ViewerAppliedFileView, ViewerFileViewDiagnostic } from "./runtime-state";
 import { traceRuntime } from "../runtime-trace";
@@ -112,7 +111,7 @@ export function createFileViewController(state: RuntimeState) {
       range: new state.monaco.Range(startLine, startColumn, endLine, endColumn),
       options: { inlineClassName: "shader-ide-inactive-branch-range", stickiness },
     });
-    const decorations = !isEffectiveInactiveBranchRangeDimmingEnabled(state) || !applied
+    const decorations = !state.inactiveDimmingEnabled || !applied
       ? []
       : [
         ...applied.view.inactive.map((range) => {

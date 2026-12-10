@@ -73,7 +73,7 @@ IDE 페이지들은 한 워크벤치(`IdeLayout.astro` + `mountShaderIde`)다. �
 
 - 저장 키는 모두 `shader-ide.*`, 이름공간 `main`(`src/lib/viewer-page.ts`).
 - 워크스페이스: IndexedDB `shader-ide.virtual-workspace:main`([EXPLORERS.md](EXPLORERS.md) §3).
-- 그 밖(localStorage): 세션(열린 탭·커서), 최근 기록, 사이드 뷰·패널 너비, 편집기 확대, 흐리게 표시, 키워드·렌더링 환경, 분석기 브리지(파일별 Host·Pass). Files 패널의 펼침·필터는 sessionStorage(탭을 닫으면 사라진다). 표시 설정의 **설정 초기화**가 묶음별로 되돌린다(`state/settings-reset.ts`).
+- 그 밖(localStorage): 세션(열린 탭·커서), 최근 기록, 사이드 뷰·패널 너비, 편집기 확대, 흐리게 표시, 줄 바꿈, 키워드·렌더링 환경, 분석기 브리지(파일별 셰이더·Pass). Files 패널의 펼침·필터는 sessionStorage(탭을 닫으면 사라진다). 설정 패널의 **설정 초기화**가 묶음별로 되돌린다(`state/settings-reset.ts`).
 
 ## 5. 검증과 배포
 

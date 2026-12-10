@@ -24,9 +24,13 @@ import {
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
 import {
-  DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
-  DEFAULT_INACTIVE_SEMANTIC_DIMMING,
+  DEFAULT_INACTIVE_DIM_STRENGTH,
+  DEFAULT_INACTIVE_DIMMING,
+  DEFAULT_LINE_WRAP,
+  type InactiveDimStrength,
 } from "./constants";
+import { persistInactiveDimStrength, persistLineWrapEnabled } from "./settings";
+import { confirmWorkspaceDanger, type WorkspaceDialogApi } from "../workspace/file-prompts";
 import { setRuntimeTraceEnabled } from "../runtime-trace";
 import {
   createPreprocessAnalysisController,
@@ -45,6 +49,7 @@ export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysis
   requestProjectSymbolHydration: () => Promise<void>;
   clearRecentHistory: () => void;
   resetWorkspaceData: () => Promise<void>;
+  dialogApi: WorkspaceDialogApi;
   /** Code zoom (both widths) and side panel width back to their defaults. */
   resetScreenLayout: () => void;
 };
@@ -285,17 +290,40 @@ export function createHighlightPreprocessController(
   }
 
   async function applyBridgeHostSelection(hostShaderFileId: string | null): Promise<void> {
-    await applyBridgeSettingsForCurrentFile((current) => ({
-      ...current,
-      hostShaderFileId,
-      hostProgramBlockId: null,
-      includeAllHostPrograms: false,
-    }));
+    await applyBridgeSettingsForCurrentFile(() => ({ hostShaderFileId, hostPass: null }));
     const inferredPresetId = inferBridgeHostHighlightPresetId(hostShaderFileId);
     if (!inferredPresetId || !shouldAutoSyncBridgeHostPreset(state.highlightMacroPresetId)) {
       return;
     }
     await applyHighlightMacroPreset(inferredPresetId);
+  }
+
+  function applyLineWrapSetting(enabled: boolean, options?: { announce?: boolean }): void {
+    if (state.lineWrapEnabled !== enabled) {
+      state.lineWrapEnabled = enabled;
+      persistLineWrapEnabled(enabled);
+      state.editor.updateOptions({ wordWrap: enabled ? "on" : "off" });
+      if (options?.announce !== false) {
+        deps.setStatus(state, deps.text(state, enabled ? "status.highlightSettings.lineWrap.enabled" : "status.highlightSettings.lineWrap.disabled"));
+      }
+    }
+    syncUi();
+  }
+
+  // Only the root attribute changes: the CSS picks the fade from it, so the
+  // decorations and the theme stay as they are.
+  function applyInactiveDimStrength(strength: InactiveDimStrength, options?: { announce?: boolean }): void {
+    if (state.inactiveDimStrength !== strength) {
+      state.inactiveDimStrength = strength;
+      state.root.dataset.inactiveDimStrength = strength;
+      persistInactiveDimStrength(strength);
+      if (options?.announce !== false) {
+        deps.setStatus(state, deps.text(state, "status.highlightSettings.dimStrength.changed", {
+          strength: deps.text(state, `layout.highlightSettings.dimStrength.${strength}`),
+        }));
+      }
+    }
+    syncUi();
   }
 
   async function applyRuntimeTraceEnabledSetting(enabled: boolean): Promise<void> {
@@ -331,32 +359,39 @@ export function createHighlightPreprocessController(
 
   // One function per group of the settings reset (state/settings-reset.ts).
   const resetSettingsScope: Record<SettingsResetScope, () => Promise<void>> = {
-    display: async () => {
-      await analysis.applyInactiveSemanticDimmingSetting(DEFAULT_INACTIVE_SEMANTIC_DIMMING, {
-        persist: true,
-        announce: false,
-      });
-      await analysis.applyInactiveBranchRangeDimmingSetting(DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING, {
-        persist: true,
-        announce: false,
-      });
+    editor: async () => {
+      await analysis.applyInactiveDimmingSetting(DEFAULT_INACTIVE_DIMMING, { announce: false });
+      applyInactiveDimStrength(DEFAULT_INACTIVE_DIM_STRENGTH, { announce: false });
+      applyLineWrapSetting(DEFAULT_LINE_WRAP, { announce: false });
+      deps.resetScreenLayout();
     },
     keywords: async () => {
       const { environment, enabledMacros } = presetSelection(createDefaultRenderingEnvironment(), DEFAULT_HIGHLIGHT_MACRO_PRESET_ID);
       await analysis.commitHighlightMacroSelection(enabledMacros, { nextSavedCustomMacros: [], statusText: null, environment });
       state.highlightMacroSearchQuery = "";
-      analysis.setHighlightSettingsMacroActiveTab("presets");
     },
-    // Every file with a saved host, not only the open one.
-    bridges: async () => {
+    // Every file with a saved shader and pass, not only the open one.
+    shaderPass: async () => {
       for (const fileId of [...state.analysisBridgeSettingsByFileId.keys()]) {
         await analysis.applyAnalysisBridgeSettingsForFile(fileId, createDefaultAnalysisBridgeSettings());
       }
     },
-    screen: async () => deps.resetScreenLayout(),
   };
 
-  async function resetSettings(scopes: SettingsResetScope[]): Promise<void> {
+  async function resetSettings(scopes: SettingsResetScope[], options: { confirm: boolean }): Promise<void> {
+    if (options.confirm) {
+      const confirmed = await confirmWorkspaceDanger({
+        title: deps.text(state, "layout.highlightSettings.reset.title"),
+        description: deps.text(state, "prompt.settings.reset.confirm"),
+        submitLabel: deps.text(state, "layout.highlightSettings.reset.button"),
+        dialog: deps.dialogApi,
+        texts: { actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel") },
+      });
+      if (!confirmed) {
+        deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.canceled"));
+        return;
+      }
+    }
     try {
       for (const scope of scopes) await resetSettingsScope[scope]();
       deps.setStatus(state, scopes.length === 1
@@ -395,15 +430,14 @@ export function createHighlightPreprocessController(
     onRefreshAnalyzer: () => {
       void refreshBridgeStateForCurrentFile();
     },
-    onSwitchHighlightSettingsMacroTab: (tabId) => analysis.setHighlightSettingsMacroActiveTab(tabId),
-    onToggleInactiveBranchRangeDimming: async () => {
-      const next = !state.inactiveBranchRangeDimmingEnabled;
-      await analysis.applyInactiveSemanticDimmingSetting(next, { announce: false });
-      await analysis.applyInactiveBranchRangeDimmingSetting(next);
+    onToggleLineWrap: () => applyLineWrapSetting(!state.lineWrapEnabled),
+    onChangeInactiveDimStrength: (strength) => applyInactiveDimStrength(strength),
+    onToggleInactiveDimming: async () => {
+      await analysis.applyInactiveDimmingSetting(!state.inactiveDimmingEnabled);
     },
     onToggleRuntimeTrace: () => applyRuntimeTraceEnabledSetting(!state.runtimeTraceEnabled),
     onClearRecentHistory: () => clearRecentHistoryFromUi(),
-    onResetSettings: (scopes) => resetSettings(scopes),
+    onResetSettings: (scopes, options) => resetSettings(scopes, options),
     onResetWorkspaceData: () => resetWorkspaceDataFromUi(),
     onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),
     onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),
@@ -414,11 +448,12 @@ export function createHighlightPreprocessController(
     onExportHighlightMacroSettings: () => exportHighlightMacroSettings(),
     onImportHighlightMacroSettings: (file) => importHighlightMacroSettings(file),
     onSelectBridgeHost: (hostShaderFileId) => applyBridgeHostSelection(hostShaderFileId),
-    onSelectBridgeProgram: ({ hostProgramBlockId, includeAllHostPrograms }) => applyBridgeSettingsForCurrentFile((current) => ({
-      ...current,
-      hostProgramBlockId,
-      includeAllHostPrograms,
-    })),
+    // A pass is stored with the shader in use, which may be the index's host.
+    onSelectBridgePass: (hostPass) => applyBridgeSettingsForCurrentFile((current) => {
+      const currentFileId = state.documentState.currentFileId;
+      const resolved = currentFileId ? getResolvedAnalysisBridgeState(state, currentFileId) : null;
+      return { hostShaderFileId: current.hostShaderFileId ?? resolved?.hostShaderFileId ?? null, hostPass };
+    }),
     onResetBridge: () => applyBridgeSettingsForCurrentFile(() => createDefaultAnalysisBridgeSettings()),
     getResolvedBridgeState: () => {
       const currentFileId = state.documentState.currentFileId;

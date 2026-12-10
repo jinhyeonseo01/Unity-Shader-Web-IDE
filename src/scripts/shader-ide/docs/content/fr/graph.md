@@ -23,7 +23,7 @@ updated: 2026-12-09
 - Un badge comme `+3` à côté d'un fichier compte les includes pas encore affichés. Cliquez dessus (ou `Espace`) pour ouvrir la colonne suivante de ce fichier ; `−` la referme.
 - Une colonne de plus de 20 fichiers est regroupée par dossier. Cliquez sur un dossier pour afficher 12 fichiers et « N de plus ». **Dossiers** dans la barre d'outils active ou coupe le regroupement ; il est coupé au départ.
 - **Indirects** : dessine aussi, en pointillé, les includes qu'un autre include apporte déjà (lignes qui ne sont pas nécessaires directement). Coupé, il ne reste que les lignes nécessaires.
-- Quand le focus est un `.shader`, la barre d'outils propose une liste de passes. Chaque passe est prétraitée à part ; choisissez-en une pour ne voir que ses includes.
+- Quand le focus est un `.shader`, la barre d'outils propose une liste de passes. Chaque passe est prétraitée à part ; choisissez-en une pour ne voir que ses includes. Les passes apparaissent avec leur nom et leur tag LightMode, par exemple `ForwardLit (UniversalForward)`.
 
 ## Structure entière
 
