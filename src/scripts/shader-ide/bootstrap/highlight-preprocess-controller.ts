@@ -340,7 +340,6 @@ export function createHighlightPreprocessController(
       const { environment, enabledMacros } = presetSelection(createDefaultRenderingEnvironment(), DEFAULT_HIGHLIGHT_MACRO_PRESET_ID);
       await analysis.commitHighlightMacroSelection(enabledMacros, { nextSavedCustomMacros: [], statusText: null, environment });
       state.highlightMacroSearchQuery = "";
-      analysis.setHighlightSettingsMacroActiveTab("presets");
     },
     // Every file with a saved host, not only the open one.
     bridges: async () => {
@@ -390,7 +389,6 @@ export function createHighlightPreprocessController(
     onRefreshAnalyzer: () => {
       void refreshBridgeStateForCurrentFile();
     },
-    onSwitchHighlightSettingsMacroTab: (tabId) => analysis.setHighlightSettingsMacroActiveTab(tabId),
     onToggleInactiveBranchRangeDimming: async () => {
       const next = !state.inactiveBranchRangeDimmingEnabled;
       await analysis.applyInactiveSemanticDimmingSetting(next, { announce: false });

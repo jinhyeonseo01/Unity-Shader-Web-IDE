@@ -6,7 +6,7 @@ import {
   isEffectiveInactiveBranchRangeDimmingEnabled,
   isEffectiveInactiveSemanticDimmingEnabled,
 } from "./highlight-macro-state";
-import type { AnalysisBridgeResolvedState, HighlightSettingsMacroTabId, RuntimeState } from "./runtime-state";
+import type { AnalysisBridgeResolvedState, RuntimeState } from "./runtime-state";
 import { renderAnalysisBridgeControls } from "./highlight-preprocess-ui-analyzer";
 import { parsePassOptionValue } from "./analysis-context-bridge";
 import type { PassId } from "./index-v5-bridge";
@@ -23,7 +23,6 @@ export type HighlightTextFn = (
 export type HighlightPreprocessUiCallbacks = {
   onRefreshContextCatalog: () => void;
   onRefreshAnalyzer: () => void;
-  onSwitchHighlightSettingsMacroTab: (tabId: HighlightSettingsMacroTabId) => void;
   onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
   onToggleRuntimeTrace: () => void | Promise<void>;
   onClearRecentHistory: () => void | Promise<void>;
@@ -44,18 +43,9 @@ export type HighlightPreprocessUiCallbacks = {
   getResolvedBridgeState: () => AnalysisBridgeResolvedState | null;
 };
 
-function syncHighlightSettingsMacroTabs(state: RuntimeState): void {
-  const active = state.highlightSettingsMacroActiveTab;
-  const tabs: Array<[HighlightSettingsMacroTabId, HTMLElement, HTMLElement]> = [
-    ["presets", state.layout.highlightSettingsMacroTabPresetsEl, state.layout.highlightSettingsMacroPanelPresetsEl],
-    ["individual", state.layout.highlightSettingsMacroTabIndividualEl, state.layout.highlightSettingsMacroPanelIndividualEl],
-  ];
-  for (const [id, tabEl, panelEl] of tabs) {
-    tabEl.classList.toggle("is-active", id === active);
-    tabEl.setAttribute("aria-selected", id === active ? "true" : "false");
-    panelEl.hidden = id !== active;
-  }
-}
+// The analyzer guide, in the page's language: the panel's section titles link
+// to it instead of explaining themselves.
+const ANALYZER_HELP_DOC_ID = "analyzer-keywords";
 
 export function createHighlightPreprocessUi(
   state: RuntimeState,
@@ -142,7 +132,9 @@ export function createHighlightPreprocessUi(
     state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
     state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
     placeTools();
-    syncHighlightSettingsMacroTabs(state);
+    for (const linkEl of state.layout.analyzerHelpLinkEls) {
+      linkEl.href = `${state.workbenchPageRoutes.docs}?doc=${ANALYZER_HELP_DOC_ID}`;
+    }
     renderHighlightMacroControls(state, text, callbacks);
     renderRenderingEnvironmentControls(state, text, callbacks);
     renderAnalysisBridgeControls(state, text, callbacks);
@@ -197,16 +189,6 @@ export function createHighlightPreprocessUi(
 
   const registerUiBindings = () => {
     mountToolViews();
-    state.layout.highlightSettingsMacroTabPresetsEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      callbacks.onSwitchHighlightSettingsMacroTab("presets");
-    });
-
-    state.layout.highlightSettingsMacroTabIndividualEl.addEventListener("click", (event) => {
-      event.stopPropagation();
-      callbacks.onSwitchHighlightSettingsMacroTab("individual");
-    });
-
     state.layout.highlightSettingsMacroSearchInputEl.addEventListener("input", (event) => {
       event.stopPropagation();
       state.highlightMacroSearchQuery = state.layout.highlightSettingsMacroSearchInputEl.value;

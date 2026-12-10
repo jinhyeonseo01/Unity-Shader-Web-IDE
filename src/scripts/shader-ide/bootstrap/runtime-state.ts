@@ -24,7 +24,6 @@ export type {
   CreateRuntimeStateArgs,
   DocumentSignature,
   DefinitionNavigationSource,
-  HighlightSettingsMacroTabId,
   MonacoCommandService,
   MonacoEventEmitter,
   MonacoLike,

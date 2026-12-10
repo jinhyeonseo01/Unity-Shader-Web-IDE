@@ -1,4 +1,4 @@
-import { createSelectorRow } from "./highlight-selector-row";
+import { createRowBadge, createSelectorRow } from "./highlight-selector-row";
 import { environmentKeywordSources, keywordSourceText, type KeywordSource } from "./rendering-environment-controls";
 import {
   HIGHLIGHT_BUILTIN_MACRO_GROUPS,
@@ -48,23 +48,6 @@ const HIGHLIGHT_SECTION_TITLE_KEY_BY_ID: Record<
   "post-processing": "layout.highlightSettings.sections.postProcessing.title",
   "pipeline-utility": "layout.highlightSettings.sections.pipelineUtility.title",
   "saved-custom": "layout.highlightSettings.sections.savedCustom.title",
-};
-
-const HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID: Record<
-  typeof HIGHLIGHT_MACRO_SECTION_ORDER[number],
-  Parameters<HighlightTextFn>[1]
-> = {
-  "current-context": "layout.highlightSettings.sections.currentContext.description",
-  "urp-lighting": "layout.highlightSettings.sections.urpLighting.description",
-  "gi-probe": "layout.highlightSettings.sections.giProbe.description",
-  "renderer-features": "layout.highlightSettings.sections.rendererFeatures.description",
-  "material-surface": "layout.highlightSettings.sections.materialSurface.description",
-  "engine-platform": "layout.highlightSettings.sections.enginePlatform.description",
-  "shader-graph": "layout.highlightSettings.sections.shaderGraph.description",
-  "unity-settings": "layout.highlightSettings.sections.unitySettings.description",
-  "post-processing": "layout.highlightSettings.sections.postProcessing.description",
-  "pipeline-utility": "layout.highlightSettings.sections.pipelineUtility.description",
-  "saved-custom": "layout.highlightSettings.sections.savedCustom.description",
 };
 
 const HIGHLIGHT_SECTION_EMPTY_KEY_BY_ID: Record<
@@ -163,10 +146,6 @@ function createMacroSection(
 
   const bodyEl = document.createElement("div");
   bodyEl.className = "shader-ide-highlight-settings-macro-group-body";
-  const descriptionEl = document.createElement("p");
-  descriptionEl.className = "shader-ide-highlight-settings-macro-group-description";
-  descriptionEl.textContent = text(state, HIGHLIGHT_SECTION_DESCRIPTION_KEY_BY_ID[sectionId]);
-  bodyEl.appendChild(descriptionEl);
   sectionEl.appendChild(bodyEl);
   return { sectionEl, bodyEl };
 }
@@ -190,12 +169,19 @@ function createKeywordGroupRow(
   // the analysis, `effectiveKeywords`) uses its first keyword.
   const canTurnOff = group.options.includes("_");
   const selected = picked || (canTurnOff ? "" : keywords[0]);
-  // The rendering environment setting(s) that turned the selected keyword on.
+  // A keyword of the group the user turned on or off against the rendering
+  // environment says so; otherwise the line names the environment setting(s)
+  // that turned the selected keyword on.
+  const overrides = state.renderingEnvironment.overrides;
+  const overridden = keywords.find((keyword) => keyword in overrides);
+  const changed = overridden === undefined ? "" : text(state, "layout.highlightSettings.group.changed");
   const fromList = picked ? keywordSourceText(state, text, sources.get(picked)) : "";
-  const from = fromList
-    ? text(state, "layout.highlightSettings.environment.source", { list: fromList })
-    : (selected && !picked ? text(state, "layout.highlightSettings.group.defaultVariant") : "");
-  if (keywords.length > 1) return createKeywordChoiceRow(state, text, callbacks, group, keywords, selected, location, from);
+  const from = overridden !== undefined
+    ? text(state, overrides[overridden] ? "layout.highlightSettings.group.changed.on" : "layout.highlightSettings.group.changed.off", { keyword: overridden })
+    : fromList
+      ? text(state, "layout.highlightSettings.environment.source", { list: fromList })
+      : (selected && !picked ? text(state, "layout.highlightSettings.group.defaultVariant") : "");
+  if (keywords.length > 1) return createKeywordChoiceRow(state, text, callbacks, group, keywords, selected, location, from, changed);
 
   const keyword = keywords[0];
   const rowEl = document.createElement("div");
@@ -206,6 +192,7 @@ function createKeywordGroupRow(
   const titleEl = document.createElement("p");
   titleEl.className = "shader-ide-highlight-settings-row-title";
   titleEl.textContent = keyword;
+  if (changed) titleEl.append(" ", createRowBadge(changed));
   copyEl.appendChild(titleEl);
   if (from) {
     const fromEl = document.createElement("p");
@@ -241,6 +228,7 @@ function createKeywordChoiceRow(
   selected: string,
   location: string,
   from: string,
+  changed: string,
 ): HTMLElement {
   // "_" is Unity's "no keyword"; a group without it always has one keyword on.
   const canTurnOff = group.options.includes("_");
@@ -251,6 +239,7 @@ function createKeywordChoiceRow(
     title: selected || keywords.join(" · "),
     subtitle: from || undefined,
     placeholder: !selected,
+    badge: changed || undefined,
     chip: selected ? `${keywords.indexOf(selected) + 1}/${keywords.length}` : offLabel,
     on: Boolean(selected),
     options: [

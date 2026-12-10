@@ -22,6 +22,21 @@ export function renderViewerLayoutMarkup(
           </span>
           <span class="shader-ide-switch-label" data-ide-inactive-range-toggle-state>${text("layout.highlightSettings.state.off")}</span>
         </button>`;
+  // An analyzer section title with a link to the analyzer guide; how each
+  // part works is explained there, not in the panel (the href is the
+  // locale's docs page, set when the panel renders).
+  const analyzerSectionHead = (titleKey: ViewerTextKey) => `
+          <div class="shader-ide-analyzer-section-head">
+            <p class="shader-ide-highlight-settings-group-title">${text(titleKey)}</p>
+            <a
+              class="shader-ide-analyzer-help"
+              data-ide-analyzer-help
+              target="_blank"
+              rel="noopener"
+              aria-label="${text("layout.highlightSettings.analyzer.help")}"
+              title="${text("layout.highlightSettings.analyzer.help")}"
+            >ⓘ</a>
+          </div>`;
   return `
     <header class="shader-ide-topbar">
       <nav class="shader-ide-feature-nav shader-ide-feature-nav--global" data-ide-feature-nav aria-label="${text("layout.featureNav.aria")}"></nav>
@@ -395,134 +410,86 @@ export function renderViewerLayoutMarkup(
       </div>
       </div>
       <div class="shader-ide-highlight-settings-panel" data-ide-highlight-settings-panel-analyzer>
-        <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--compact">
-          <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
-          ${inactiveRangeSwitch}
+        <!-- What the file is analyzed with, first: the shader pass, where the
+             keywords come from, and the switch that shows their effect. -->
+        <div class="shader-ide-analyzer-summary">
+          <p class="shader-ide-analyzer-summary-context" data-ide-highlight-settings-bridge-summary>
+            ${text("layout.highlightSettings.analyzer.summary.loading")}
+          </p>
+          <div class="shader-ide-analyzer-summary-keywords" data-ide-analyzer-keyword-summary></div>
+          <div class="shader-ide-highlight-settings-row shader-ide-highlight-settings-row--compact">
+            <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.inactiveRange.title")}</p>
+            ${inactiveRangeSwitch}
+          </div>
         </div>
-        <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
-        <div class="shader-ide-highlight-settings-reserved">
-          <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.title")}</p>
-          <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.analyzer.description")}</p>
-        </div>
-        <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
-        <div class="shader-ide-highlight-settings-controls">
-          <div class="shader-ide-highlight-settings-copy">
-            <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.host.title")}</p>
-            <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.analyzer.host.description")}</p>
-          </div>
-          <select
-            class="shader-ide-mode-select shader-ide-highlight-settings-preset-select"
-            data-ide-highlight-settings-bridge-host-select
-            aria-label="${text("layout.highlightSettings.analyzer.host.title")}"
-          ></select>
-        </div>
-        <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
-        <div class="shader-ide-highlight-settings-controls">
-          <div class="shader-ide-highlight-settings-copy">
-            <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.analyzer.program.title")}</p>
-            <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.analyzer.program.description")}</p>
-          </div>
-          <select
-            class="shader-ide-mode-select shader-ide-highlight-settings-preset-select"
-            data-ide-highlight-settings-bridge-program-select
-            aria-label="${text("layout.highlightSettings.analyzer.program.title")}"
-          ></select>
-        </div>
-        <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
-        <p class="shader-ide-highlight-settings-bridge-summary" data-ide-highlight-settings-bridge-summary>
-          ${text("layout.highlightSettings.analyzer.summary.loading")}
-        </p>
-        <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
-        <section class="shader-ide-highlight-settings-group shader-ide-highlight-settings-group--macro">
-          <div class="shader-ide-highlight-settings-group-head">
-            <div class="shader-ide-highlight-settings-group-head-copy">
-              <p class="shader-ide-highlight-settings-group-title">${text("layout.highlightSettings.macros.title")}</p>
-              <p class="shader-ide-highlight-settings-group-description">${text("layout.highlightSettings.macros.description")}</p>
-            </div>
-          </div>
-          <!-- Export/import cover both tabs (presets, environment, individual macros). -->
-          <div class="shader-ide-highlight-settings-action-row">
-            <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-export>
-              ${text("layout.highlightSettings.actions.export")}
-            </button>
-            <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-import>
-              ${text("layout.highlightSettings.actions.import")}
-            </button>
-            <input
-              type="file"
-              accept="application/json,.json"
-              hidden
-              data-ide-highlight-settings-import-input
-            />
-          </div>
-          <div class="shader-ide-highlight-settings-subtabs" role="tablist" aria-label="${text("layout.highlightSettings.macros.tabs.aria")}">
-            <button
-              type="button"
-              class="shader-ide-highlight-settings-subtab is-active"
-              data-ide-highlight-settings-macro-tab-presets
-              role="tab"
-              aria-selected="true"
-            >
-              ${text("layout.highlightSettings.macros.tabs.presets")}
-            </button>
-            <button
-              type="button"
-              class="shader-ide-highlight-settings-subtab"
-              data-ide-highlight-settings-macro-tab-individual
-              role="tab"
-              aria-selected="false"
-            >
-              ${text("layout.highlightSettings.macros.tabs.individual")}
-            </button>
-          </div>
-          <div class="shader-ide-highlight-settings-subpanel" data-ide-highlight-settings-macro-panel-presets>
-            <div class="shader-ide-highlight-settings-controls">
-              <div class="shader-ide-highlight-settings-copy">
-                <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.presets.title")}</p>
-                <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.presets.description")}</p>
-              </div>
-              <div class="shader-ide-highlight-settings-preset-toolbar">
-                <span class="shader-ide-highlight-settings-preset-label">${text("layout.highlightSettings.presets.currentLabel")}</span>
-                <select
-                  class="shader-ide-mode-select shader-ide-highlight-settings-preset-select"
-                  data-ide-highlight-settings-preset-select
-                  aria-label="${text("layout.highlightSettings.presets.currentLabel")}"
-                >
-                  <option value="lit-default">${text("layout.highlightSettings.presets.currentValue.loading")}</option>
-                </select>
-              </div>
-            </div>
-            <div class="shader-ide-highlight-settings-reserved">
-              <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.environment.title")}</p>
-              <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.environment.description")}</p>
-            </div>
-            <div class="shader-ide-rendering-environment" data-ide-rendering-environment></div>
-          </div>
-          <div class="shader-ide-highlight-settings-subpanel" data-ide-highlight-settings-macro-panel-individual hidden>
-            <div class="shader-ide-highlight-settings-reserved">
-              <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.macros.individual.description")}</p>
-            </div>
-            <div class="shader-ide-files-search shader-ide-highlight-settings-macro-search">
-              <span class="shader-ide-search-icon" aria-hidden="true">⌕</span>
-              <input
-                type="search"
-                class="shader-ide-search-input"
-                data-ide-highlight-settings-macro-search
-                placeholder="${text("layout.highlightSettings.macros.search.placeholder")}"
-                aria-label="${text("layout.highlightSettings.macros.search.aria")}"
-                spellcheck="false"
-                autocomplete="off"
-              />
-            </div>
-            <div class="shader-ide-highlight-settings-macro-sections" data-ide-highlight-settings-macro-sections></div>
-            <div data-ide-highlight-settings-macro-saved-custom></div>
-          </div>
+        <section class="shader-ide-analyzer-section">
+          ${analyzerSectionHead("layout.highlightSettings.analyzer.title")}
+          <label class="shader-ide-highlight-settings-preset-toolbar">
+            <span class="shader-ide-highlight-settings-preset-label">${text("layout.highlightSettings.analyzer.host.title")}</span>
+            <select
+              class="shader-ide-mode-select shader-ide-highlight-settings-preset-select"
+              data-ide-highlight-settings-bridge-host-select
+            ></select>
+          </label>
+          <label class="shader-ide-highlight-settings-preset-toolbar">
+            <span class="shader-ide-highlight-settings-preset-label">${text("layout.highlightSettings.analyzer.program.title")}</span>
+            <select
+              class="shader-ide-mode-select shader-ide-highlight-settings-preset-select"
+              data-ide-highlight-settings-bridge-program-select
+            ></select>
+          </label>
         </section>
         <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
+        <section class="shader-ide-analyzer-section">
+          ${analyzerSectionHead("layout.highlightSettings.environment.title")}
+          <div class="shader-ide-rendering-environment" data-ide-rendering-environment></div>
+        </section>
+        <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
+        <section class="shader-ide-analyzer-section">
+          ${analyzerSectionHead("layout.highlightSettings.macros.title")}
+          <label class="shader-ide-highlight-settings-preset-toolbar">
+            <span class="shader-ide-highlight-settings-preset-label">${text("layout.highlightSettings.presets.currentLabel")}</span>
+            <select
+              class="shader-ide-mode-select shader-ide-highlight-settings-preset-select"
+              data-ide-highlight-settings-preset-select
+            >
+              <option value="lit-default">${text("layout.highlightSettings.presets.currentValue.loading")}</option>
+            </select>
+          </label>
+          <div class="shader-ide-files-search shader-ide-highlight-settings-macro-search">
+            <span class="shader-ide-search-icon" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              class="shader-ide-search-input"
+              data-ide-highlight-settings-macro-search
+              placeholder="${text("layout.highlightSettings.macros.search.placeholder")}"
+              aria-label="${text("layout.highlightSettings.macros.search.aria")}"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </div>
+          <div class="shader-ide-highlight-settings-macro-sections" data-ide-highlight-settings-macro-sections></div>
+          <div data-ide-highlight-settings-macro-saved-custom></div>
+        </section>
+        <div class="shader-ide-highlight-settings-divider" role="presentation"></div>
+        <!-- Rarely used: reset the shader and pass; export or import every setting
+             of this panel (keywords, presets and the rendering environment). -->
         <div class="shader-ide-highlight-settings-action-row">
           <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-bridge-reset>
             ${text("layout.highlightSettings.analyzer.reset")}
           </button>
+          <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-export>
+            ${text("layout.highlightSettings.actions.export")}
+          </button>
+          <button type="button" class="shader-ide-btn shader-ide-btn--subtle" data-ide-highlight-settings-import>
+            ${text("layout.highlightSettings.actions.import")}
+          </button>
+          <input
+            type="file"
+            accept="application/json,.json"
+            hidden
+            data-ide-highlight-settings-import-input
+          />
         </div>
       </div>
     </div>

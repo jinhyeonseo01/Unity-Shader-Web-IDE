@@ -85,10 +85,8 @@ export type ViewerLayout = {
   highlightSettingsBridgeSummaryEl: HTMLElement;
   highlightSettingsBridgeHostSelectEl: HTMLSelectElement;
   highlightSettingsBridgeProgramSelectEl: HTMLSelectElement;
-  highlightSettingsMacroTabPresetsEl: HTMLButtonElement;
-  highlightSettingsMacroTabIndividualEl: HTMLButtonElement;
-  highlightSettingsMacroPanelPresetsEl: HTMLElement;
-  highlightSettingsMacroPanelIndividualEl: HTMLElement;
+  analyzerKeywordSummaryEl: HTMLElement;
+  analyzerHelpLinkEls: HTMLAnchorElement[];
   highlightSettingsEnvironmentEl: HTMLElement;
   highlightSettingsBridgeResetEl: HTMLButtonElement;
   editorEl: HTMLElement;

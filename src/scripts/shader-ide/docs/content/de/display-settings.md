@@ -25,7 +25,7 @@ Setzt die Standardwerte gruppenweise zurück. **Zurücksetzen** in einer Zeile b
 
 - **Anzeige**: schaltet das Abblenden von inaktivem Code wieder ein.
 - **Schlüsselwörter**: Shader-Voreinstellung, Rendering-Umgebung (einschließlich Plattform) und selbst hinzugefügte Schlüsselwörter.
-- **Analyzer-Brücken**: der für jede Datei gespeicherte Analyzer-Kontext (Host und Pass). Um nur die aktuelle Datei zurückzusetzen, nutzen Sie **Brücke zurücksetzen** im Analyzer-Panel.
+- **Analyzer-Brücken**: der für jede Datei gespeicherte Analyzer-Kontext (Host und Pass). Um nur die aktuelle Datei zurückzusetzen, nutzen Sie **Shader und Pass zurücksetzen** im Analyzer-Panel.
 - **Layout**: der Code-Zoom (breite und schmale Bildschirme jeweils) und die Breite der Seitenleiste.
 
 ## Arbeitsbereichsdaten

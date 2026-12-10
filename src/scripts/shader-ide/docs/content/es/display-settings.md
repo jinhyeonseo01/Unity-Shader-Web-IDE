@@ -25,7 +25,7 @@ Restablece los valores predeterminados por grupo. El botón **Restablecer** de c
 
 - **Visualización**: vuelve a activar la atenuación del código inactivo.
 - **Palabras clave**: el preajuste de shader, el entorno de renderizado (plataforma incluida) y las palabras clave que añadiste.
-- **Puentes del analizador**: el contexto del analizador (anfitrión y pase) guardado para cada archivo. Para restablecer solo el archivo actual, usa **Restablecer puente** en el panel del analizador.
+- **Puentes del analizador**: el contexto del analizador (anfitrión y pase) guardado para cada archivo. Para restablecer solo el archivo actual, usa **Restablecer shader y pase** en el panel del analizador.
 - **Diseño**: el zoom del código (pantallas anchas y estrechas, cada una) y el ancho del panel lateral.
 
 ## Datos de espacios de trabajo

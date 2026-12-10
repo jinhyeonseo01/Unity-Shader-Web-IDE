@@ -794,83 +794,12 @@
     margin: 0;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-group {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.56rem;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-group-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0.56rem;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-group-head-copy {
-    display: grid;
-    gap: 0.24rem;
-  }
-
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-group-title {
     margin: 0;
     color: #f1f1f1;
     font-size: 0.74rem;
     font-weight: 600;
     letter-spacing: 0.01em;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-group-description {
-    margin: 0;
-    color: #9d9d9d;
-    font-size: 0.69rem;
-    line-height: 1.45;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-subtabs {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.22rem;
-    padding: 0.18rem;
-    border: 1px solid #353539;
-    border-radius: 999px;
-    background: #232326;
-    width: fit-content;
-    max-width: 100%;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-subtab {
-    border: 0;
-    min-height: 1.62rem;
-    padding: 0.2rem 0.72rem;
-    border-radius: 999px;
-    background: transparent;
-    color: #9d9d9d;
-    font-family: var(--ide-ui-font);
-    font-size: 0.68rem;
-    font-weight: 600;
-    line-height: 1.25;
-    text-align: center;
-    cursor: pointer;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-subtab:hover,
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-subtab:focus-visible {
-    outline: none;
-    color: #e4e4e4;
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-subtab.is-active {
-    background: #343a44;
-    color: #f1f1f1;
-    box-shadow: inset 0 0 0 1px rgba(123, 160, 209, 0.26);
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-subpanel {
-    display: grid;
-    gap: 0.6rem;
-    min-width: 0;
   }
 
 
@@ -1005,7 +934,6 @@
     letter-spacing: 0.02em;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-macro-group-description,
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-macro-group-meta,
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-empty {
     margin: 0;
@@ -1046,15 +974,88 @@
     letter-spacing: 0.01em;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-bridge-summary {
-    margin: 0;
-    color: #c7d8f4;
-    font-size: 0.68rem;
-    line-height: 1.5;
+  /* The analyzer summary on top: the shader pass the file is analyzed in, the
+     keyword counts, and the switch that shows their effect. */
+  .shader-code-viewer-root--ide .shader-ide-analyzer-summary {
+    display: grid;
+    gap: 0.4rem;
     padding: 0.58rem 0.62rem;
     border: 1px solid rgba(80, 115, 162, 0.42);
     border-radius: 0.32rem;
     background: rgba(42, 54, 73, 0.44);
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-summary-context {
+    margin: 0;
+    color: #e6eefb;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-summary-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    color: #c7d8f4;
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-summary-keywords:empty {
+    display: none;
+  }
+
+  /* The environment count on its own line; the changed count and Revert under it. */
+  .shader-code-viewer-root--ide .shader-ide-analyzer-summary-keywords > span:first-child {
+    flex-basis: 100%;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-summary-changed {
+    color: #e5c07b;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-summary-keywords .shader-ide-btn {
+    margin-left: auto;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-section {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-help {
+    color: #8a8a8f;
+    font-size: 0.74rem;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-help:hover,
+  .shader-code-viewer-root--ide .shader-ide-analyzer-help:focus-visible {
+    color: #c7d8f4;
+  }
+
+  /* A tag after a row's title: a keyword the user changed against the environment. */
+  .shader-code-viewer-root--ide .shader-ide-row-badge {
+    display: inline-block;
+    padding: 0 0.32rem;
+    border-radius: 999px;
+    background: rgba(229, 192, 123, 0.16);
+    color: #e5c07b;
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
   }
 
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-divider {
@@ -1372,24 +1373,6 @@
     gap: 0.4rem;
   }
 
-
-  .shader-code-viewer-root--ide .shader-ide-rendering-environment-summary {
-    display: grid;
-    gap: 0.25rem;
-    justify-items: start;
-    padding: 0.35rem 0.45rem;
-    border: 1px solid #2a2a2d;
-    background: #1b1b1d;
-  }
-
-  .shader-code-viewer-root--ide .shader-ide-rendering-environment-keywords {
-    margin: 0;
-    color: #b8b8b8;
-    font-family: var(--ide-code-font, monospace);
-    font-size: 0.64rem;
-    line-height: 1.5;
-    word-break: break-word;
-  }
 
   .shader-code-viewer-root--ide .shader-ide-choice-meta {
     margin: 0.12rem 0 0;

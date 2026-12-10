@@ -54,12 +54,12 @@ provider는 `bootstrap/monaco-provider-registry.ts`에 모여 있고, 모든 질
 
 왼쪽 막대의 도구 두 개(`bootstrap/highlight-preprocess-ui.ts`가 등록, 코드 화면에서만). 둘 다 같은 프로파일을 바꾼다.
 
-**분석기**(Host 셰이더, Pass, 키워드):
+**분석기**(셰이더, Pass, 키워드). 위에서 아래로 요약, 셰이더와 Pass, 렌더링 환경, 키워드, 맨 아래 드문 작업(셰이더와 Pass 초기화, 설정 내보내기·가져오기) 순이다. 패널에는 설명 문단을 두지 않는다. 구역 제목 옆 ⓘ가 그 언어의 도움말 `analyzer-keywords` 문서를 새 탭으로 연다.
 
-- 맨 위 **비활성 코드 흐리게 표시** 스위치(표시 설정과 같은 설정).
-- 분석기 문맥 브리지: 헤더를 어느 Host `.shader`·Pass 안에서 분석할지(`analysis-context-bridge.ts`, 파일별 저장 `shader-ide.analysisBridgeSettings.v1:<버전>`, 형식 3: 셰이더와 `{subShader, pass}`, 이전 형식은 버린다). 후보 Pass, 자동 Pass, 지금 쓰는 Pass는 워커가 코어로 계산해 준다(`analysisHost` 요청, `index-v5-bridge.ts` `analysisHostChoice`). 처음에는 색인의 호스트 셰이더와 그 자동 Pass(= 색인 문맥)이고, **브리지 초기화**로 되돌린다. `.shader`는 자기 Pass가 문맥이라 브리지가 없고, Pass 안에서 분석되지 않는 헤더(워크스페이스 파일, 어떤 Pass도 include하지 않는 헤더)도 없다.
-- 키워드(`highlight-preprocess-ui-macros.ts`, `highlight-macro-controls.ts`): 프리셋(머티리얼·셰이더), 지금 문맥의 키워드, 켜는 주체별 묶음(URP 조명, GI·프로브, 렌더러 기능, 머티리얼 표면, 엔진·플랫폼, Shader Graph, Unity 설정), 검색. 한 그룹은 하나만 켜진다. JSON으로 내보내고 불러온다.
-- 렌더링 환경(`highlight-preprocess-ui-environment.ts`, `rendering-environment*.ts`): 플랫폼, URP 에셋·렌더러·렌더러 기능 설정, 씬 가정, 분석할 Pass → URP가 그 프레임에 켜는 키워드. 자체 프리셋이 있다.
+- 요약(`highlight-preprocess-ui-analyzer.ts`, `highlight-preprocess-ui-environment.ts` `renderKeywordSummary`): `셰이더 › Pass`, 렌더링 환경이 Forward 패스에서 켠 키워드 수와 사용자가 바꾼 키워드(`env.overrides`) 수, 바꾼 것이 있으면 **되돌리기**(overrides를 비운다), 그리고 **비활성 코드 흐리게 표시** 스위치(표시 설정과 같은 설정).
+- 셰이더와 Pass: 헤더를 어느 `.shader`·Pass 안에서 분석할지(`analysis-context-bridge.ts`, 파일별 저장 `shader-ide.analysisBridgeSettings.v1:<버전>`, 형식 3: 셰이더와 `{subShader, pass}`, 이전 형식은 버린다). 후보 Pass, 자동 Pass, 지금 쓰는 Pass는 워커가 코어로 계산해 준다(`analysisHost` 요청, `index-v5-bridge.ts` `analysisHostChoice`). 처음에는 색인의 호스트 셰이더와 그 자동 Pass(= 색인 문맥)이고, **셰이더와 Pass 초기화**로 되돌린다. `.shader`는 자기 Pass가 문맥이라 고를 것이 없고, Pass 안에서 분석되지 않는 헤더(워크스페이스 파일, 어떤 Pass도 include하지 않는 헤더)도 없다.
+- 렌더링 환경(`highlight-preprocess-ui-environment.ts`, `rendering-environment*.ts`): 플랫폼과 환경 프리셋, 그 아래 접힌 그룹(URP 에셋·렌더러·렌더러 기능 설정, Player · Graphics, 씬 가정; 모두 접힌 채 시작) → URP가 그 프레임에 켜는 키워드.
+- 키워드(`highlight-preprocess-ui-macros.ts`, `highlight-macro-controls.ts`): 머티리얼 프리셋, 검색, 접히는 그룹(이 셰이더의 키워드만 펼친 채 시작, 검색은 일치하는 그룹을 펼친다), 직접 추가한 키워드. 한 그룹은 하나만 켜진다. 렌더링 환경이 정한 키워드를 사용자가 바꾸면 그 행에 "변경됨" 표시와 어느 쪽으로 바꿨는지 알리는 줄이 붙는다. 그룹 설명은 패널이 아니라 행 툴팁과 도움말에 있다.
 - 키워드나 문맥이 바뀌면 `preprocess-analysis-controller.ts` `applyAnalysisProfileChange`가 열린 파일의 프로파일을 다시 계산한다.
 
 **표시 설정**: 비활성 코드 흐리게 표시, 최근 기록 지우기, 설정 초기화(묶음: 표시 · 키워드 · 분석기 브리지 · 화면, 그리고 **모두 초기화**, `state/settings-reset.ts`), 워크스페이스 데이터 초기화, 디버그 추적(`runtime-trace.ts`).

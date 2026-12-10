@@ -1,9 +1,9 @@
 ---
 title: Analyzer and keywords
-summary: Host shader and pass, rendering environment, presets and individual keywords, and dimmed code
+summary: Shader and pass, rendering environment, material presets and keywords, and dimmed code
 section: analysis
 order: 10
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-analyzer-host-pass, intellisense-direct-links-and-macros, intellisense-detailed-settings]
 ---
 
@@ -16,37 +16,40 @@ The **Analyzer** is where you pick those keywords.
 ## Opening the analyzer
 
 - The **Analyzer** button (a magnifier) on the left rail. It opens in the side panel; click it again to collapse it. On narrow screens the button sits at the left end of the editor toolbar and the analyzer opens as a drawer over the editor.
-- The **Dim inactive code** switch at the top of the panel is the same setting as in [Display settings](?doc=display-settings), so you can turn it on and off while you change keywords.
+- The panel has a summary on top and three sections under it: **Shader and pass**, **Rendering environment** and **Keywords**. The ⓘ beside a section title opens this page.
 
 [![Analyzer panel](/images/ide-help/analyzer.webp)](/images/ide-help/analyzer.webp)
 
-## Host .shader and pass
+## The summary
+
+The box at the top says what the file is analyzed with right now.
+
+- The shader and the pass, such as `Lit.shader › ForwardLit (UniversalForward)`.
+- How many keywords the rendering environment turns on in the Forward pass, and how many of them you changed by hand. Hover the second count to see which. **Revert** puts them back to the environment's values.
+- The **Dim inactive code** switch. It is the same setting as in [Display settings](?doc=display-settings), so you can turn it on and off while you change keywords.
+
+## Shader and pass
 
 An `.hlsl` header does not know its keywords on its own: the shader pass that includes it declares them.
 
-- **Host .shader**: the shader that uses this header. It starts as the one the index analyzes the header in. `LitForwardPass.hlsl`, for example, gets `Lit.shader`.
+- **Shader**: the shader that uses this header. It starts as the one the index analyzes the header in. `LitForwardPass.hlsl`, for example, gets `Lit.shader`.
 - **Pass**: the passes of that shader that include this file, by name and LightMode tag. **Auto** is the pass the index uses: a Forward pass first, else the one with the fewest files (`Auto: ForwardLit (UniversalForward)`). Pick another pass to analyze the file in it instead.
-- The blue box below sums up the context the file is analyzed in right now.
-- A `.shader` file has its own passes, so it needs no host.
-- A header no shader pass includes, and a workspace file, is analyzed on its own and has no host.
+- A `.shader` file has its own passes, so it needs no shader here.
+- A header no shader pass includes, and a workspace file, is analyzed on its own.
 
 ## Rendering environment
 
-Under **Rendering Environment** on the **Presets · Rendering Environment** tab of the **Macro Connection** box, you pick settings the way the URP Asset inspector in Unity does. The IDE analyzes with the URP keywords and platform defines those settings turn on.
+Here you pick settings the way the URP Asset inspector in Unity does. The IDE analyzes with the URP keywords and platform defines those settings turn on.
 
 - **Platform**: the graphics API you build for (D3D11, Vulkan Android, Metal iOS…). Each platform changes the defines Unity adds (`SHADER_API_*`, `UNITY_NO_DXT5nm` and so on). Platforms that could not be measured directly are marked **inferred**.
-- **Environment preset**: **PC Forward+** (the URP template's PC_RPAsset), the same asset on another rendering path (**PC Forward**, **PC Deferred**, **PC Deferred+**), **Mobile Forward** (Mobile_RPAsset) and **Off** (no URP keywords). Change any value below and it becomes **Custom**. The scene assumptions, the platform and the Player · Graphics settings stay as they are.
-- **Rendering / Lighting / Shadows / Renderer Features / Other**: settings of the URP Asset and the renderer: rendering path (Forward, Forward+, Deferred, Deferred+), additional lights, shadow cascades, SSAO, decals and more.
-- **Player · Graphics**: engine settings that are not keywords, such as color space and normal map encoding.
-- **Scene assumptions**: what the settings alone do not decide: whether the main light casts shadows, whether a light has a cookie, the lighting mode of mixed lights, fog and so on.
+- **Environment preset**: **PC Forward+** (the URP template's PC_RPAsset), the same asset on another rendering path (**PC Forward**, **PC Deferred**, **PC Deferred+**), **Mobile Forward** (Mobile_RPAsset) and **Off** (no URP keywords). Change any value in the groups below and it becomes **Custom**. The scene assumptions, the platform and the Player · Graphics settings stay as they are.
+- The groups below start folded; click a title to unfold it. **Rendering / Lighting / Shadows / Renderer Features / Other** are settings of the URP Asset and the renderer: rendering path, additional lights, shadow cascades, SSAO, decals and more. **Player · Graphics** holds engine settings that are not keywords, such as color space and normal map encoding. **Scene assumptions** are what the settings alone do not decide: whether the main light casts shadows, whether a light has a cookie, the lighting mode of mixed lights, fog and so on.
 
-The summary below lists the keywords this environment turns on in the Forward pass. Hover a keyword to see which settings turned it on. Other passes such as GBuffer and DepthNormals are analyzed with the keywords that fit them (Deferred turns on `_RENDER_PASS_ENABLED` only in the GBuffer pass, for example).
+Other passes such as GBuffer and DepthNormals are analyzed with the keywords that fit them (Deferred turns on `_RENDER_PASS_ENABLED` only in the GBuffer pass, for example).
 
-Turn a keyword the environment decides on or off in the **Individual Macros** tab and it stays as an **override**; the summary lists the overridden keywords. **Clear overrides** goes back to the environment's values. The rendering environment is saved in this browser and is part of the macro settings export.
+## Material presets
 
-## Material & shader presets
-
-The **Material & Shader** preset at the top of the same tab picks the keywords the material and the object turn on. It leaves the rendering environment alone, so any preset goes with any environment preset.
+The **Material preset** at the top of **Keywords** picks the keywords the material and the object turn on. It leaves the rendering environment alone, so any preset goes with any environment preset.
 
 | Preset | Pass | What it turns on |
 |---|---|---|
@@ -67,20 +70,22 @@ The **Material & Shader** preset at the top of the same tab picks the keywords t
 
 Other setups are an environment preset plus a setting: Deferred and Deferred+ are environment presets, decals are under **Renderer Features**, reflection probe rotation under **Other**, Adaptive Probe Volumes under **Lighting**, and a cookie light is a scene assumption.
 
-Change a keyword after picking a preset and the preset name turns into **Custom**. **Export macro settings** and **Import macro settings** (at the top of the **Macro Connection** box) save the current keyword combination and rendering environment (platform, settings, scene assumptions, overrides) to a file and load them back. Importing an older file without an environment keeps the current environment; keywords that differ from it become overrides.
+Change a keyword after picking a preset and the preset name turns into **Custom**.
 
-## Individual keywords
+## Keywords
 
-[![Individual macro list](/images/ide-help/keywords.webp)](/images/ide-help/keywords.webp)
+[![Keyword list](/images/ide-help/keywords.webp)](/images/ide-help/keywords.webp)
 
-The **Individual Macros** tab turns keywords on and off one at a time. Click a row to toggle it; hover the row for its description. The search box at the top stays in place as you scroll the list.
+Under the material preset you turn keywords on and off one at a time. Click a row to toggle it; hover the row for where it is declared or what it does.
 
-- Click a section title to fold or unfold it; the number beside it counts the section's entries. Only **Current Shader Context** starts unfolded, and a search unfolds the sections that have a match.
-- **Current Shader Context** lists keywords by `#pragma` line (keyword group). A group with one keyword (`multi_compile _ _FOG`) is a switch; a group with several is a list to pick one from (**Off** or **None** turns the whole group off). Hover a group to see where it is declared. A keyword the rendering environment turned on shows **Enabled by** under it (the settings, scene assumptions or platform that turned it on).
+- The search box finds keywords by name and unfolds the groups that have a match.
+- Click a group title to fold or unfold it; the number beside it counts its entries. Only **This shader's keywords** starts unfolded.
+- **This shader's keywords** lists keywords by `#pragma` line (keyword group). A group with one keyword (`multi_compile _ _FOG`) is a switch; a group with several is a list to pick one from (**Off** turns the whole group off). A keyword the rendering environment turned on shows **Enabled by** under it, with the settings that turned it on.
+- Turn a keyword the rendering environment decides on or off and its row is marked **changed**, with a line saying which way. The summary counts these changes and **Revert** undoes them.
 
 | Section | What it holds |
 |---|---|
-| Current Shader Context | Every keyword the passes analyzing this file declare with `#pragma`. Keywords that are also in a section below say which one |
+| This shader's keywords | Every keyword the passes analyzing this file declare with `#pragma`. Keywords that are also in a section below say which one |
 | URP Asset / Renderer | Main and additional lights, shadows and soft shadows, light layers and cookies, the rendering path (cluster light loop, native render pass, G-buffer normals), rendering layers, LOD cross-fade, alpha output |
 | GI / Probes | Probe volumes, SH evaluation, reflection probe blending, box projection and atlas, bicubic lightmap sampling, shadowmask and subtractive mixing |
 | Renderer Features | Keywords a Renderer Feature turns on: screen-space ambient occlusion and irradiance, screen-space shadows, DBuffer decals, screen-space reflection |
@@ -90,12 +95,14 @@ The **Individual Macros** tab turns keywords on and off one at a time. Click a r
 | Unity Player settings | Defines Unity sets from the Player settings, not keywords (color space, lightmap and normal map encoding, shader precision, virtual texturing, Vulkan pre-transform). Turned on, they are defined as 1 even without a declaration |
 | Post-processing | Keywords of the post-processing, final blit, HDR output, upscaling and lens flare passes |
 | 2D / Nature / Utility | Keywords of 2D lights and sprites, SpeedTree, deferred lighting, SSAO, screen-space reflection, copy and blit passes |
-| Saved Custom | Names that are not in the lists, added by you (**Add Macro**). Saved in this browser |
+| Your keywords | Names that are not in the lists, added by you (**Add**). Saved in this browser |
 
-> Only one keyword of a group (`multi_compile _ A B C`) is ever on at a time. The Current Shader Context list keeps to that rule. Turning on several keywords of the same group in the sections below gives a combination Unity never compiles.
+> Only one keyword of a group (`multi_compile _ A B C`) is ever on at a time. **This shader's keywords** keeps to that rule. Turning on several keywords of the same group in the other groups gives a combination Unity never compiles.
 
-## Going back
+## Saving and going back
 
-- **Reset Bridge** in the analyzer: puts the host and pass of the current file back to auto.
-- Only the overridden keywords back to the environment's values: **Clear overrides** under **Rendering Environment** on the **Presets · Rendering Environment** tab.
-- Everything, keywords, presets and the rendering environment included, back to the start: **Reset All** in [Display settings](?doc=display-settings).
+- The rendering environment, the keywords and your own keywords are saved in this browser.
+- **Export settings** and **Import settings** at the bottom of the panel save the keyword combination and the rendering environment (platform, settings, scene assumptions, changed keywords) to a file and load them back. Importing an older file without an environment keeps the current environment; keywords that differ from it count as changed.
+- **Reset shader and pass** puts the shader and pass of the current file back to auto.
+- **Revert** in the summary puts only the keywords you changed back to the environment's values.
+- **Reset All** in [Display settings](?doc=display-settings) puts everything back to the start, keywords, presets and the rendering environment included.

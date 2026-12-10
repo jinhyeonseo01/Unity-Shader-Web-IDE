@@ -84,7 +84,6 @@ export type SemanticEnvironmentSignature = DocumentSignature & {
   key: string;
 };
 
-export type HighlightSettingsMacroTabId = "presets" | "individual";
 
 export type AnalysisBridgeSettings = {
   hostShaderFileId: string | null; // null: the index's host shader
@@ -167,7 +166,6 @@ export type RuntimeState = {
   runtimeTraceEnabled: boolean;
   inactiveSemanticDimmingEnabled: boolean;
   inactiveBranchRangeDimmingEnabled: boolean;
-  highlightSettingsMacroActiveTab: HighlightSettingsMacroTabId;
   highlightMacroSearchQuery: string;
   highlightMacroPresetId: HighlightMacroPresetId;
   highlightEnabledMacros: Set<string>;

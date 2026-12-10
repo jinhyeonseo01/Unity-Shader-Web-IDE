@@ -8,7 +8,7 @@ import {
   normalizeAnalysisBridgeSettings,
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
-import type { AnalysisBridgeSettings, HighlightSettingsMacroTabId } from "./runtime-state";
+import type { AnalysisBridgeSettings } from "./runtime-state";
 import {
   PREPROCESS_TASK_PRIORITY_BACKGROUND,
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
@@ -83,7 +83,6 @@ export function createPreprocessAnalysisController(
     fileId: string,
     nextSettings: AnalysisBridgeSettings,
   ) => Promise<void>;
-  setHighlightSettingsMacroActiveTab: (tabId: HighlightSettingsMacroTabId) => void;
 } {
   // The settings controls are disabled only while a selection is applied;
   // the analysis it starts runs on (its card follows it, `trackReanalysis`).
@@ -299,11 +298,6 @@ export function createPreprocessAnalysisController(
     }
   }
 
-  function setHighlightSettingsMacroActiveTab(tabId: HighlightSettingsMacroTabId): void {
-    state.highlightSettingsMacroActiveTab = tabId;
-    deps.syncUi();
-  }
-
   async function refreshAnalysisBridgeStateForFile(fileId: string): Promise<void> {
     const normalizedFileId = String(fileId || "").trim();
     if (!normalizedFileId) {
@@ -416,7 +410,6 @@ export function createPreprocessAnalysisController(
     commitHighlightMacroSelection,
     refreshAnalysisBridgeStateForFile,
     applyAnalysisBridgeSettingsForFile,
-    setHighlightSettingsMacroActiveTab,
   };
 }
 

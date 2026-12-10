@@ -65,7 +65,6 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
     runtimeTraceEnabled: args.runtimeTraceEnabled,
     inactiveSemanticDimmingEnabled: args.inactiveSemanticDimmingEnabled,
     inactiveBranchRangeDimmingEnabled: args.inactiveBranchRangeDimmingEnabled,
-    highlightSettingsMacroActiveTab: "presets" as const,
     highlightMacroSearchQuery: "",
     highlightMacroPresetId: args.storedHighlightMacroSettings.presetId,
     highlightEnabledMacros: enabledMacrosWithEnvironment(args.storedHighlightMacroSettings.enabledMacros, renderingEnvironment),

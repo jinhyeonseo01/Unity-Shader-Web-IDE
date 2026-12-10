@@ -25,7 +25,7 @@ Returns settings to their defaults group by group. The **Reset** on each row res
 
 - **Display**: turns dimming of inactive code back on.
 - **Keywords**: the shader preset, the rendering environment (platform included) and the keywords you added.
-- **Analyzer bridges**: the analyzer context (host and pass) saved for every file. To reset only the current file, use **Reset Bridge** in the analyzer panel.
+- **Analyzer bridges**: the analyzer context (host and pass) saved for every file. To reset only the current file, use **Reset shader and pass** in the analyzer panel.
 - **Layout**: the code zoom (wide and narrow screens each) and the side panel width.
 
 ## Workspace data

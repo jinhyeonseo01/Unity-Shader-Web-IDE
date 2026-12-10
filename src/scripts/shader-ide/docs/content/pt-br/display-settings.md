@@ -25,7 +25,7 @@ Restaura os padrões por grupo. O **Redefinir** de cada linha afeta só aquele g
 
 - **Exibição**: volta a esmaecer o código inativo.
 - **Palavras-chave**: a predefinição de shader, o ambiente de renderização (incluindo a plataforma) e as palavras-chave que você adicionou.
-- **Pontes do analisador**: o contexto do analisador (host e passe) salvo para cada arquivo. Para redefinir só o arquivo atual, use **Redefinir ponte** no painel do analisador.
+- **Pontes do analisador**: o contexto do analisador (host e passe) salvo para cada arquivo. Para redefinir só o arquivo atual, use **Redefinir shader e passe** no painel do analisador.
 - **Layout**: o zoom do código (telas largas e estreitas, cada uma) e a largura do painel lateral.
 
 ## Dados dos espaços de trabalho
