@@ -23,10 +23,9 @@ import {
   createDefaultAnalysisBridgeSettings,
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
-import {
-  DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING,
-  DEFAULT_INACTIVE_SEMANTIC_DIMMING,
-} from "./constants";
+import { DEFAULT_INACTIVE_DIMMING, DEFAULT_LINE_WRAP } from "./constants";
+import { persistLineWrapEnabled } from "./settings";
+import { confirmWorkspaceDanger, type WorkspaceDialogApi } from "../workspace/file-prompts";
 import { setRuntimeTraceEnabled } from "../runtime-trace";
 import {
   createPreprocessAnalysisController,
@@ -45,6 +44,7 @@ export type HighlightPreprocessControllerDeps = Omit<HighlightPreprocessAnalysis
   requestProjectSymbolHydration: () => Promise<void>;
   clearRecentHistory: () => void;
   resetWorkspaceData: () => Promise<void>;
+  dialogApi: WorkspaceDialogApi;
   /** Code zoom (both widths) and side panel width back to their defaults. */
   resetScreenLayout: () => void;
 };
@@ -293,6 +293,18 @@ export function createHighlightPreprocessController(
     await applyHighlightMacroPreset(inferredPresetId);
   }
 
+  function applyLineWrapSetting(enabled: boolean, options?: { announce?: boolean }): void {
+    if (state.lineWrapEnabled !== enabled) {
+      state.lineWrapEnabled = enabled;
+      persistLineWrapEnabled(enabled);
+      state.editor.updateOptions({ wordWrap: enabled ? "on" : "off" });
+      if (options?.announce !== false) {
+        deps.setStatus(state, deps.text(state, enabled ? "status.highlightSettings.lineWrap.enabled" : "status.highlightSettings.lineWrap.disabled"));
+      }
+    }
+    syncUi();
+  }
+
   async function applyRuntimeTraceEnabledSetting(enabled: boolean): Promise<void> {
     const nextEnabled = !!enabled;
     const previousEnabled = state.runtimeTraceEnabled;
@@ -326,31 +338,38 @@ export function createHighlightPreprocessController(
 
   // One function per group of the settings reset (state/settings-reset.ts).
   const resetSettingsScope: Record<SettingsResetScope, () => Promise<void>> = {
-    display: async () => {
-      await analysis.applyInactiveSemanticDimmingSetting(DEFAULT_INACTIVE_SEMANTIC_DIMMING, {
-        persist: true,
-        announce: false,
-      });
-      await analysis.applyInactiveBranchRangeDimmingSetting(DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING, {
-        persist: true,
-        announce: false,
-      });
+    editor: async () => {
+      await analysis.applyInactiveDimmingSetting(DEFAULT_INACTIVE_DIMMING, { announce: false });
+      applyLineWrapSetting(DEFAULT_LINE_WRAP, { announce: false });
+      deps.resetScreenLayout();
     },
     keywords: async () => {
       const { environment, enabledMacros } = presetSelection(createDefaultRenderingEnvironment(), DEFAULT_HIGHLIGHT_MACRO_PRESET_ID);
       await analysis.commitHighlightMacroSelection(enabledMacros, { nextSavedCustomMacros: [], statusText: null, environment });
       state.highlightMacroSearchQuery = "";
     },
-    // Every file with a saved host, not only the open one.
-    bridges: async () => {
+    // Every file with a saved shader and pass, not only the open one.
+    shaderPass: async () => {
       for (const fileId of [...state.analysisBridgeSettingsByFileId.keys()]) {
         await analysis.applyAnalysisBridgeSettingsForFile(fileId, createDefaultAnalysisBridgeSettings());
       }
     },
-    screen: async () => deps.resetScreenLayout(),
   };
 
-  async function resetSettings(scopes: SettingsResetScope[]): Promise<void> {
+  async function resetSettings(scopes: SettingsResetScope[], options: { confirm: boolean }): Promise<void> {
+    if (options.confirm) {
+      const confirmed = await confirmWorkspaceDanger({
+        title: deps.text(state, "layout.highlightSettings.reset.title"),
+        description: deps.text(state, "prompt.settings.reset.confirm"),
+        submitLabel: deps.text(state, "layout.highlightSettings.reset.button"),
+        dialog: deps.dialogApi,
+        texts: { actionCancel: deps.text(state, "layout.workspaceDialog.action.cancel") },
+      });
+      if (!confirmed) {
+        deps.setStatus(state, deps.text(state, "status.highlightSettings.reset.canceled"));
+        return;
+      }
+    }
     try {
       for (const scope of scopes) await resetSettingsScope[scope]();
       deps.setStatus(state, scopes.length === 1
@@ -389,14 +408,13 @@ export function createHighlightPreprocessController(
     onRefreshAnalyzer: () => {
       void refreshBridgeStateForCurrentFile();
     },
-    onToggleInactiveBranchRangeDimming: async () => {
-      const next = !state.inactiveBranchRangeDimmingEnabled;
-      await analysis.applyInactiveSemanticDimmingSetting(next, { announce: false });
-      await analysis.applyInactiveBranchRangeDimmingSetting(next);
+    onToggleLineWrap: () => applyLineWrapSetting(!state.lineWrapEnabled),
+    onToggleInactiveDimming: async () => {
+      await analysis.applyInactiveDimmingSetting(!state.inactiveDimmingEnabled);
     },
     onToggleRuntimeTrace: () => applyRuntimeTraceEnabledSetting(!state.runtimeTraceEnabled),
     onClearRecentHistory: () => clearRecentHistoryFromUi(),
-    onResetSettings: (scopes) => resetSettings(scopes),
+    onResetSettings: (scopes, options) => resetSettings(scopes, options),
     onResetWorkspaceData: () => resetWorkspaceDataFromUi(),
     onApplyHighlightMacroPreset: (presetId) => applyHighlightMacroPreset(presetId),
     onToggleHighlightMacro: (macroName) => toggleHighlightMacro(macroName),

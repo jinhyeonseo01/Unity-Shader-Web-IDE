@@ -1,37 +1,35 @@
 ---
-title: Display settings and resets
-summary: Inactive code dimming, recent history, resetting settings and data, debug
+title: Settings and resets
+summary: Inactive code dimming, line wrap, code zoom, recent history, resets and debug
 section: analysis
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ---
 
-Open it with the **Display settings** button (sliders) on the left rail.
+Open it with the **Settings** button (sliders) on the left rail. It has four parts: Editor, History and data, Reset settings, and Debug.
 
-[![Display settings panel](/images/ide-help/display.webp)](/images/ide-help/display.webp)
+[![Settings panel](/images/ide-help/display.webp)](/images/ide-help/display.webp)
 
-## Dim inactive code
+## Editor
 
-On by default. Fades the `#if` blocks that the current keywords do not compile and grays out the symbols inside them. Turn it off to see every block in the same colors. Which blocks compile follows the settings in [Analyzer and keywords](?doc=analyzer-keywords). The same switch is at the top of the Analyzer panel.
+- **Dim inactive code** (on by default): fades the `#if` blocks the current keywords do not compile and grays out the symbols inside them. Which blocks compile follows [Analyzer and keywords](?doc=analyzer-keywords). The same switch is at the top of the Analyzer panel.
+- **Wrap long lines** (off by default): long lines fold at the editor width, so you read them without scrolling sideways.
+- **Code zoom**: the same control as the zoom at the bottom right of the editor. Wide and narrow screens each keep their own zoom; click the percentage to go back to the default.
 
-## Recent history
+## History and data
 
-Saves the tabs you had open and the state of the Workspaces, Graph, Documents and Index pages, and opens them again next time. Saved history that no longer matches the site data (after a deploy changed files, for example) is dropped on its own. **Clear History** clears only this history.
+- **Recent history** reopens the tabs you had open and each page's state next time. History that no longer matches the site data (after a deploy changed files, for example) is dropped on its own. **Clear history** clears only this history.
+- **Workspace data**: **Reset data** deletes every Workspaces file with its tabs and its shader and pass choices. It asks first and cannot be undone, so export the files you need as a ZIP before.
 
 ## Reset settings
 
-Returns settings to their defaults group by group. The **Reset** on each row resets that group only; **Reset All** at the top resets all four at once. Workspaces files, recent history and Debug are left alone.
+Each button returns one group to its defaults; **Reset all** resets every group after you confirm. Workspaces files, recent history and Debug are left alone. Hover a button to see what it covers.
 
-- **Display**: turns dimming of inactive code back on.
-- **Keywords**: the shader preset, the rendering environment (platform included) and the keywords you added.
-- **Analyzer bridges**: the analyzer context (host and pass) saved for every file. To reset only the current file, use **Reset shader and pass** in the analyzer panel.
-- **Layout**: the code zoom (wide and narrow screens each) and the side panel width.
+- **Editor**: inactive dimming, line wrap, code zoom (wide and narrow screens) and the side panel width.
+- **Keywords**: the material preset, the rendering environment (platform included) and the keywords you added.
+- **Shader and pass**: the shader and pass chosen for every file. To reset only the current file, use **Reset shader and pass** in the Analyzer panel.
 
-## Workspace data
+## Debug: Runtime Trace
 
-**Reset Data** deletes every Workspaces file, the analyzer links, the workspace tabs and the edit sessions. It cannot be undone, so export the files you need as a ZIP first.
-
-## Debug — Runtime Trace
-
-For developers. Turned on, it logs what the page and the analysis worker do to the browser console. It applies at once without a reload, and the settings reset leaves it as it is. When you report a problem, a console log makes the cause much easier to find.
+For developers. Turned on, it logs what the page and the analysis worker do to the browser console. It applies at once without a reload, and resets leave it as it is. When you report a problem, a console log makes the cause much easier to find.

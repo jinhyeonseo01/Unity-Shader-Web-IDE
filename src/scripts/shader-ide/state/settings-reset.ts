@@ -1,7 +1,10 @@
-// The groups of the settings reset (display settings panel). "all" resets
-// every group; workspace data, recent history and the Debug switch have their
-// own controls and are never part of it.
-export const SETTINGS_RESET_SCOPES = ["display", "keywords", "bridges", "screen"] as const;
+// The groups of the settings reset (settings panel). "all" resets every
+// group; workspace data, recent history and the Debug switch have their own
+// controls and are never part of it.
+// - editor: inactive dimming, line wrap, code zoom (both widths), panel widths
+// - keywords: material preset, rendering environment, added keywords
+// - shaderPass: the shader and pass chosen for every file
+export const SETTINGS_RESET_SCOPES = ["editor", "keywords", "shaderPass"] as const;
 
 export type SettingsResetScope = (typeof SETTINGS_RESET_SCOPES)[number];
 

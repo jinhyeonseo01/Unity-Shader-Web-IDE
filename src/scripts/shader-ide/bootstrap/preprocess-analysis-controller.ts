@@ -14,7 +14,6 @@ import {
   PREPROCESS_TASK_PRIORITY_USER_VISIBLE,
 } from "./constants";
 import {
-  isEffectiveInactiveSemanticDimmingEnabled,
   normalizeHighlightMacroSet,
   persistHighlightMacroSettings,
   rememberSavedCustomHighlightMacros,
@@ -26,8 +25,7 @@ import { isBuiltInHighlightMacro } from "../highlight-macro-controls";
 import type { RuntimeState } from "./runtime-state";
 import {
   persistAnalysisBridgeSettings,
-  persistInactiveBranchRangeDimmingEnabled,
-  persistInactiveSemanticDimmingEnabled,
+  persistInactiveDimmingEnabled,
 } from "./settings";
 import { traceRuntime } from "../runtime-trace";
 import { createFileViewController } from "./file-view-controller";
@@ -66,14 +64,7 @@ export function createPreprocessAnalysisController(
   semanticTokensFor: (fileId: string) => Promise<Uint32Array>;
   syncHighlightAnalysisModeToWorker: () => Promise<void>;
   syncExternalHighlightMacrosToWorker: () => Promise<void>;
-  applyInactiveSemanticDimmingSetting: (
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ) => Promise<void>;
-  applyInactiveBranchRangeDimmingSetting: (
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ) => Promise<void>;
+  applyInactiveDimmingSetting: (enabled: boolean, options?: { announce?: boolean }) => Promise<void>;
   commitHighlightMacroSelection: (
     nextEnabledMacros: Iterable<unknown>,
     options?: { nextSavedCustomMacros?: Iterable<unknown>; statusText?: string | null; environment?: RenderingEnvironmentState },
@@ -190,57 +181,31 @@ export function createPreprocessAnalysisController(
     deps.refreshSemanticTokensForActiveModel(state);
   }
 
-  async function applyInactiveSemanticDimmingSetting(
+  // "Dim inactive code" drives two things: the inactive token colors (part of
+  // the editor theme, so the languages register again) and the line fade
+  // (decorations of the open file).
+  async function applyInactiveDimmingSetting(
     enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
+    options?: { announce?: boolean },
   ): Promise<void> {
     const nextEnabled = !!enabled;
-    const changed = state.inactiveSemanticDimmingEnabled !== nextEnabled;
-    const previousEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-    state.inactiveSemanticDimmingEnabled = nextEnabled;
-    const nextEffective = isEffectiveInactiveSemanticDimmingEnabled(state);
-    state.root.dataset.semanticInactiveDimming = nextEffective ? "true" : "false";
-    if (options?.persist !== false) {
-      persistInactiveSemanticDimmingEnabled(nextEnabled);
+    if (state.inactiveDimmingEnabled === nextEnabled) {
+      deps.syncUi();
+      return;
     }
-    if (previousEffective !== nextEffective) {
-      deps.registerShaderLanguages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEffective });
-    }
-    deps.syncUi();
-    if (changed && options?.announce !== false) {
-      deps.setStatus(
-        state,
-        deps.text(state, nextEnabled ? "status.highlightSettings.inactiveDim.enabled" : "status.highlightSettings.inactiveDim.disabled"),
-      );
-    }
-  }
-
-  async function applyInactiveBranchRangeDimmingSetting(
-    enabled: boolean,
-    options?: { persist?: boolean; announce?: boolean },
-  ): Promise<void> {
-    const nextEnabled = !!enabled;
-    const changed = state.inactiveBranchRangeDimmingEnabled !== nextEnabled;
-    state.inactiveBranchRangeDimmingEnabled = nextEnabled;
-    state.root.dataset.inactiveBranchRangeDimming = nextEnabled ? "true" : "false";
-    if (options?.persist !== false) {
-      persistInactiveBranchRangeDimmingEnabled(nextEnabled);
-    }
+    state.inactiveDimmingEnabled = nextEnabled;
+    persistInactiveDimmingEnabled(nextEnabled);
+    deps.registerShaderLanguages(state.monaco, state.catalog, { dimInactiveSemanticTokens: nextEnabled });
     if (!nextEnabled) {
       fileViews.clearAllDecorations();
     } else {
       fileViews.refreshCurrentFile();
     }
     deps.syncUi();
-    if (changed && options?.announce !== false) {
+    if (options?.announce !== false) {
       deps.setStatus(
         state,
-        deps.text(
-          state,
-          nextEnabled
-            ? "status.highlightSettings.inactiveRange.enabled"
-            : "status.highlightSettings.inactiveRange.disabled",
-        ),
+        deps.text(state, nextEnabled ? "status.highlightSettings.inactiveRange.enabled" : "status.highlightSettings.inactiveRange.disabled"),
       );
     }
   }
@@ -405,8 +370,7 @@ export function createPreprocessAnalysisController(
     semanticTokensFor: fileViews.semanticTokensFor,
     syncHighlightAnalysisModeToWorker: applyAnalysisProfileChange,
     syncExternalHighlightMacrosToWorker: applyAnalysisProfileChange,
-    applyInactiveSemanticDimmingSetting,
-    applyInactiveBranchRangeDimmingSetting,
+    applyInactiveDimmingSetting,
     commitHighlightMacroSelection,
     refreshAnalysisBridgeStateForFile,
     applyAnalysisBridgeSettingsForFile,

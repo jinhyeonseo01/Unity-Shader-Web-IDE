@@ -17,14 +17,6 @@ export function getEnabledHighlightMacroList(state: RuntimeState): string[] {
   return normalizeMacroTokenList(state.highlightEnabledMacros);
 }
 
-export function isEffectiveInactiveSemanticDimmingEnabled(state: RuntimeState): boolean {
-  return state.inactiveSemanticDimmingEnabled;
-}
-
-export function isEffectiveInactiveBranchRangeDimmingEnabled(state: RuntimeState): boolean {
-  return state.inactiveBranchRangeDimmingEnabled;
-}
-
 export function syncHighlightMacroPresetId(state: RuntimeState): HighlightMacroPresetId {
   const presetId = detectHighlightMacroPresetId(state.highlightEnabledMacros);
   state.highlightMacroPresetId = presetId;

@@ -26,7 +26,7 @@ L’encadré du haut indique avec quoi le fichier est analysé en ce moment.
 
 - Le shader et la passe, par exemple `Lit.shader › ForwardLit (UniversalForward)`.
 - Le nombre de mots-clés que l’environnement de rendu active dans la passe Forward, et combien d’entre eux vous avez modifiés à la main. Survolez le second nombre pour voir lesquels. **Rétablir** leur rend les valeurs de l’environnement.
-- L’interrupteur **Estomper le code inactif**. C’est le même réglage que dans [Affichage](?doc=display-settings) : vous pouvez l’activer et le désactiver tout en changeant les mots-clés.
+- L’interrupteur **Estomper le code inactif**. C’est le même réglage que dans [Réglages](?doc=display-settings) : vous pouvez l’activer et le désactiver tout en changeant les mots-clés.
 
 ## Shader et passe
 
@@ -105,4 +105,4 @@ Sous le préréglage de matériau, vous activez et désactivez les mots-clés un
 - **Exporter les réglages** et **Importer les réglages**, en bas du panneau, enregistrent dans un fichier la combinaison de mots-clés et l’environnement de rendu (plateforme, réglages, hypothèses de scène, mots-clés modifiés) et les rechargent. Importer un ancien fichier sans environnement conserve l’environnement actuel ; les mots-clés qui en diffèrent comptent comme modifiés.
 - **Réinitialiser shader et passe** remet le shader et la passe du fichier courant en automatique.
 - **Rétablir**, dans le résumé, remet aux valeurs de l’environnement uniquement les mots-clés que vous avez modifiés.
-- **Tout réinitialiser**, dans [Affichage](?doc=display-settings), remet tout au départ, mots-clés, préréglages et environnement de rendu compris.
+- **Tout réinitialiser**, dans [Réglages](?doc=display-settings), remet tout au départ, mots-clés, préréglages et environnement de rendu compris.

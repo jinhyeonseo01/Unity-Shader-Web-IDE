@@ -3,7 +3,7 @@ title: Solução de problemas
 summary: Problemas comuns e como resolvê-los
 section: reference
 order: 20
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 ## “Uma versão mais recente do site foi publicada”
@@ -27,9 +27,9 @@ As palavras-chave atuais não compilam esses blocos.
 
 - Em um arquivo `.hlsl`, verifique se o analisador escolheu o **.shader host** e o **passe** certos.
 - Escolha outra predefinição ou ative palavras-chave individuais.
-- Se não quiser nenhum esmaecimento, desative **Esmaecer código inativo** em [Configurações de exibição](?doc=display-settings).
+- Se não quiser nenhum esmaecimento, desative **Esmaecer código inativo** em [Configurações](?doc=display-settings).
 
-## O analisador ou as configurações de exibição sumiram
+## O analisador ou as configurações sumiram
 
 Abra-os com os botões abaixo do divisor na barra à esquerda. Eles só existem nas páginas de código (Shaders, Espaços de trabalho), não em Índice, Grafo ou Documentos. Com 980px de largura ou menos, os botões vão para a ponta esquerda da barra de ferramentas do editor e abrem como uma gaveta sobre o editor.
 
@@ -44,4 +44,4 @@ Apps de chat e e-mail costumam cortar endereços longos. Verifique se o endereç
 
 ## Quero começar do zero
 
-Em [Configurações de exibição](?doc=display-settings), escolha **Redefinir tudo** (só as configurações; cada grupo também tem seu próprio **Redefinir**), **Limpar histórico** (só o histórico recente) ou **Redefinir dados** (inclusive os arquivos dos espaços de trabalho; não dá para desfazer).
+Em [Configurações](?doc=display-settings), escolha **Redefinir tudo** (só as configurações; cada grupo também tem seu próprio botão), **Limpar histórico** (só o histórico recente) ou **Redefinir dados** (inclusive os arquivos dos espaços de trabalho; não dá para desfazer).

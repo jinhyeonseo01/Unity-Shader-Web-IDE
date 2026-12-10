@@ -49,8 +49,8 @@ export function mountLayoutIcons(root: HTMLElement): void {
     ["[data-ide-icon-zoom-in]", Plus as IconNode],
   ];
   for (const [selector, icon] of iconHosts) {
-    const host = root.querySelector<HTMLElement>(selector);
-    if (!host) continue;
-    host.replaceChildren(createLucideIcon(icon, "shader-ide-action-icon"));
+    for (const host of root.querySelectorAll<HTMLElement>(selector)) {
+      host.replaceChildren(createLucideIcon(icon, "shader-ide-action-icon"));
+    }
   }
 }

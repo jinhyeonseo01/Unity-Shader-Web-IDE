@@ -69,6 +69,7 @@ export type ViewerLayout = {
   toolSubtitleEl: HTMLElement;
   /** "Dim inactive code" switches: Display settings and the Analyzer panel. */
   inactiveRangeToggleEls: HTMLButtonElement[];
+  lineWrapToggleEl: HTMLButtonElement;
   highlightSettingsClearRecentHistoryEl: HTMLButtonElement;
   /** "Reset all" and one button per group (state/settings-reset.ts). */
   highlightSettingsResetButtonEls: HTMLButtonElement[];
@@ -91,10 +92,7 @@ export type ViewerLayout = {
   highlightSettingsBridgeResetEl: HTMLButtonElement;
   editorEl: HTMLElement;
   quickStartEl: HTMLElement;
-  zoomOutEl: HTMLButtonElement;
-  zoomInEl: HTMLButtonElement;
-  zoomResetEl: HTMLButtonElement;
-  zoomValueEl: HTMLElement;
+  zoomControls: Array<{ outEl: HTMLButtonElement; inEl: HTMLButtonElement; resetEl: HTMLButtonElement; valueEl: HTMLElement }>;
   loadingEl: HTMLElement;
   loadingStackEl: HTMLElement;
   workspaceDialogEl: HTMLElement;

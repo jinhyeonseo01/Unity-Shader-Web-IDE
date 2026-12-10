@@ -26,7 +26,7 @@ The box at the top says what the file is analyzed with right now.
 
 - The shader and the pass, such as `Lit.shader › ForwardLit (UniversalForward)`.
 - How many keywords the rendering environment turns on in the Forward pass, and how many of them you changed by hand. Hover the second count to see which. **Revert** puts them back to the environment's values.
-- The **Dim inactive code** switch. It is the same setting as in [Display settings](?doc=display-settings), so you can turn it on and off while you change keywords.
+- The **Dim inactive code** switch. It is the same setting as in [Settings](?doc=display-settings), so you can turn it on and off while you change keywords.
 
 ## Shader and pass
 
@@ -105,4 +105,4 @@ Under the material preset you turn keywords on and off one at a time. Click a ro
 - **Export settings** and **Import settings** at the bottom of the panel save the keyword combination and the rendering environment (platform, settings, scene assumptions, changed keywords) to a file and load them back. Importing an older file without an environment keeps the current environment; keywords that differ from it count as changed.
 - **Reset shader and pass** puts the shader and pass of the current file back to auto.
 - **Revert** in the summary puts only the keywords you changed back to the environment's values.
-- **Reset All** in [Display settings](?doc=display-settings) puts everything back to the start, keywords, presets and the rendering environment included.
+- **Reset all** in [Settings](?doc=display-settings) puts everything back to the start, keywords, presets and the rendering environment included.

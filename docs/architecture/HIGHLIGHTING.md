@@ -45,8 +45,8 @@
 | 버려진 매크로 인자 | 글자 범위 | 같은 장식. 매크로 전개에서 살아남지 않는 인자(예: 비어 있는 본문의 매크로에 넘긴 식). hover가 효과 있는 `#define` 위치를 알려 준다 |
 | 꺼진 매크로 이름 | 토큰 | 조건 지시문 속 지금 정의되지 않은 매크로 이름(역할 `off`) → `macro.disabled`. 정의로 가면 정적 선언 위치(`macro-declarations.json`)로 간다 |
 
-- 설정은 `state.inactiveBranchRangeDimmingEnabled`/`inactiveSemanticDimmingEnabled` 두 값이 늘 같이 움직인다(저장 키 `shader-ide.editor.dimInactive.v1`). 끄면 장식을 지우고 테마에서 `inactive`·`disabled` 규칙을 뺀다. 루트의 `data-inactive-branch-range-dimming`·`data-semantic-inactive-dimming`은 지금 값을 비춘다.
-- 스위치는 두 곳에 있다: 표시 설정 패널과 분석기 패널 맨 위. 둘 다 `data-ide-inactive-range-toggle`이고 `layout.inactiveRangeToggleEls`로 함께 그려지고 같은 콜백(`onToggleInactiveBranchRangeDimming`)을 부른다.
+- 설정은 `state.inactiveDimmingEnabled` 하나다(저장 키 `shader-ide.editor.dimInactive.v1`, 합치기 전의 키는 읽지 않는다). `preprocess-analysis-controller.ts` `applyInactiveDimmingSetting`이 바꾸고, 끄면 장식을 지우고 언어를 다시 등록해 테마에서 `inactive`·`disabled` 규칙을 뺀다.
+- 스위치는 두 곳에 있다: 설정 패널과 분석기 패널 맨 위. 둘 다 `data-ide-inactive-range-toggle`이고 `layout.inactiveRangeToggleEls`로 함께 그려지고 같은 콜백(`onToggleInactiveDimming`)을 부른다.
 - 색인에는 기본 프로파일의 `inactive`/`inactiveSpans`만 있다. 다른 프로파일은 워커가 계산한다.
 
 ## 5. 검사

@@ -63,8 +63,8 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
   const renderingEnvironment = readStoredRenderingEnvironment();
   return {
     runtimeTraceEnabled: args.runtimeTraceEnabled,
-    inactiveSemanticDimmingEnabled: args.inactiveSemanticDimmingEnabled,
-    inactiveBranchRangeDimmingEnabled: args.inactiveBranchRangeDimmingEnabled,
+    inactiveDimmingEnabled: args.inactiveDimmingEnabled,
+    lineWrapEnabled: args.lineWrapEnabled,
     highlightMacroSearchQuery: "",
     highlightMacroPresetId: args.storedHighlightMacroSettings.presetId,
     highlightEnabledMacros: enabledMacrosWithEnvironment(args.storedHighlightMacroSettings.enabledMacros, renderingEnvironment),

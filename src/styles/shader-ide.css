@@ -808,32 +808,48 @@
     align-items: start;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-maintenance {
+  /* Settings panel: titled sections split by a hairline; each row keeps its
+     control on the right, on narrow screens too. */
+  .shader-code-viewer-root--ide .shader-ide-settings-section {
     display: grid;
-    gap: 0.46rem;
-    margin-top: auto;
-    padding-top: 0.1rem;
+    gap: 0.45rem;
+    min-width: 0;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-maintenance .shader-ide-btn {
-    min-width: 7.4rem;
+  .shader-code-viewer-root--ide .shader-ide-settings-section + .shader-ide-settings-section {
+    padding-top: 0.72rem;
+    border-top: 1px solid #333336;
   }
 
-  /* Settings reset: "reset all" on the heading row, then one row per group
-     (state/settings-reset.ts), set in under the heading. */
+  /* Section names read as labels, a step below the row titles. */
+  .shader-code-viewer-root--ide .shader-ide-settings-section > .shader-ide-highlight-settings-group-title {
+    color: #8f8f94;
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-settings-row {
+    align-items: center;
+    padding: 0.1rem 0;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-settings-btn {
+    white-space: nowrap;
+  }
+
+  /* Settings reset: one button per group (state/settings-reset.ts), then "reset all". */
   .shader-code-viewer-root--ide .shader-ide-settings-reset {
-    display: grid;
-    gap: 0.3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-settings-reset-scope {
-    margin-left: 0.2rem;
-    padding: 0.1rem 0 0.1rem 0.7rem;
-    border-left: 1px solid rgba(116, 116, 116, 0.28);
+  .shader-code-viewer-root--ide .shader-ide-settings-reset [data-ide-highlight-settings-reset="all"] {
+    margin-left: auto;
   }
 
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-copy,
-  .shader-code-viewer-root--ide .shader-ide-highlight-settings-reserved {
+  .shader-code-viewer-root--ide .shader-ide-highlight-settings-copy {
     display: grid;
     gap: 0.26rem;
     min-width: 0;
@@ -1021,6 +1037,19 @@
     margin-left: auto;
   }
 
+  /* The analyzer's last row: export and import side by side, the shader and
+     pass reset across the full width under them. */
+  .shader-code-viewer-root--ide .shader-ide-analyzer-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-analyzer-actions [data-ide-highlight-settings-bridge-reset] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-analyzer-section {
     display: grid;
     gap: 0.5rem;
@@ -1109,18 +1138,19 @@
     transition: transform 160ms ease, background 160ms ease;
   }
 
+  /* The state word after the track: plain text, brighter when on. */
   .shader-code-viewer-root--ide .shader-ide-switch-label {
-    min-width: 2.15rem;
-    padding: 0.14rem 0.38rem;
-    border: 1px solid #3c3c3c;
-    border-radius: 0.22rem;
-    background: #1f1f1f;
-    font-size: 0.63rem;
+    min-width: 1.9rem;
+    font-size: 0.66rem;
     font-weight: 600;
     letter-spacing: 0.02em;
     text-transform: none;
-    color: #cccccc;
-    text-align: center;
+    color: #8f8f94;
+    text-align: left;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-switch.is-enabled .shader-ide-switch-label {
+    color: #e6e6e6;
   }
 
   .shader-code-viewer-root--ide .shader-ide-switch:hover .shader-ide-switch-track,
@@ -1443,12 +1473,6 @@
     transform: translateX(0.86rem);
   }
 
-  .shader-code-viewer-root--ide .shader-ide-switch.is-enabled .shader-ide-switch-label {
-    border-color: #0e639c;
-    background: rgba(14, 99, 156, 0.2);
-    color: #ffffff;
-  }
-
   .shader-code-viewer-root--ide .shader-ide-highlight-settings-placeholder {
     min-height: 3.7rem;
     border: 1px dashed #3f3f46;
@@ -1687,6 +1711,15 @@
     outline: none;
   }
 
+  /* Keyboard focus shows a ring, not only the hover fill. */
+  .shader-code-viewer-root--ide .shader-ide-btn:focus-visible {
+    box-shadow: 0 0 0 1px #007acc;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-btn:active:not(:disabled) {
+    background: #2a2a2e;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-btn:disabled {
     opacity: 0.52;
     cursor: default;
@@ -1699,7 +1732,8 @@
   .shader-code-viewer-root--ide .shader-ide-btn--subtle {
     min-width: auto;
     height: 1.56rem;
-    padding: 0 0.56rem;
+    padding: 0 0.62rem;
+    border-radius: 0.32rem;
     font-size: 0.7rem;
     text-transform: none;
   }
@@ -1711,11 +1745,13 @@
     color: #ffffff;
   }
 
+  /* Destructive: red text on the plain button, filled only on hover, so it
+     does not outweigh the buttons around it. */
   .shader-code-viewer-root--ide .shader-ide-btn--danger-subtle {
-    border-color: #5c3b3f;
-    background: #39272a;
-    color: #f0c9cf;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    border-color: #4d3337;
+    background: transparent;
+    color: #f19aa6;
+    box-shadow: none;
   }
 
   .shader-code-viewer-root--ide .shader-ide-btn--danger-subtle:hover,
@@ -1723,6 +1759,10 @@
     border-color: #7b4b53;
     background: #4a2f34;
     color: #fff2f4;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-btn--danger-subtle:focus-visible {
+    box-shadow: 0 0 0 1px #c25563;
   }
 
   .shader-code-viewer-root--ide .shader-ide-toolbar-left > [hidden] {
@@ -4762,8 +4802,13 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact {
+    .shader-code-viewer-root--ide .shader-ide-highlight-settings-row--compact,
+    .shader-code-viewer-root--ide .shader-ide-settings-row {
       grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .shader-code-viewer-root--ide :is(.shader-ide-highlight-settings-row--compact, .shader-ide-settings-row) .shader-ide-switch {
+      justify-content: flex-start;
     }
 
     .shader-code-viewer-root--ide .shader-ide-switch {

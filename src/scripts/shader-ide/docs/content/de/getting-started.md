@@ -15,7 +15,7 @@ Diese IDE liest die Shader-Quellen der Unity-6-Pakete URP und Core im Browser, o
 
 1. **Hauptmenü**: Shaders (Code lesen), Arbeitsbereiche (eigene Dateien bearbeiten), Index (Symbolsuche), Graph (Include-Beziehungen), Dokumente (diese Hilfe), Dateien (alle Quelldateien). Die Sprachauswahl steht ganz rechts.
 2. **Panel-Schaltflächen** (oben in der linken Leiste): **Dateien** (der Dateibaum nach Paketen, mit Suche; siehe [Dateien finden](?doc=files-and-search)) und **Gliederung** (die Funktionen, Structs und Makros der aktuellen Datei).
-3. **Werkzeug-Schaltflächen** (unter der Trennlinie): der **Analyzer** (Host-Shader, Pass, Schlüsselwörter) und die **Anzeigeeinstellungen**.
+3. **Werkzeug-Schaltflächen** (unter der Trennlinie): der **Analyzer** (Host-Shader, Pass, Schlüsselwörter) und die **Einstellungen**.
 4. **Seitenpanel**: Hier öffnet sich das gewählte Panel oder Werkzeug. Es ist immer nur eines zu sehen, anfangs das Dateien-Panel. Klicken Sie erneut auf die aktive Schaltfläche, um es einzuklappen.
 5. **Editor-Werkzeugleiste**: zurück und vor, Ansichts-/Bearbeitungsmodus, Exportieren, Link kopieren und Einbettung kopieren.
 6. **Editor**: Hier lesen Sie den Code. Hover, Gehe zu Definition und Vervollständigung funktionieren hier.
@@ -44,7 +44,7 @@ Ein Streifen unter der IDE nennt die aktuelle Seite. Klicken Sie darin auf **Ein
 
 Bei 980px Breite oder weniger bekommt der Codebereich so viel Platz wie möglich.
 
-- Die Schaltflächen der linken Leiste (Dateien, Gliederung, Analyzer, Anzeigeeinstellungen) wandern an das linke Ende der Editor-Werkzeugleiste. Jede öffnet ihre Ansicht als Schublade über dem Editor; tippen Sie außerhalb davon oder wählen Sie eine Datei oder ein Symbol, um sie zu schließen.
+- Die Schaltflächen der linken Leiste (Dateien, Gliederung, Analyzer, Einstellungen) wandern an das linke Ende der Editor-Werkzeugleiste. Jede öffnet ihre Ansicht als Schublade über dem Editor; tippen Sie außerhalb davon oder wählen Sie eine Datei oder ein Symbol, um sie zu schließen.
 - Die Minimap wird ausgeblendet.
 - Bei vielen offenen Tabs wischen Sie die Tableiste seitwärts. Die Zähler-Schaltfläche an ihrem rechten Ende öffnet eine Liste der offenen Tabs, in der Sie zu einem wechseln oder ihn schließen können.
 - Bei Smartphone-Breite (640px oder weniger) schrumpft das Hauptmenü auf eine Schaltfläche mit dem Namen der aktuellen Seite. Tippen Sie darauf, um zu den anderen Seiten zu gelangen.

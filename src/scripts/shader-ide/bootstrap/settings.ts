@@ -6,6 +6,8 @@ import {
   minEditorZoomPercent,
   normalizeEditorZoomPercent,
   editorFontFromZoomPercent,
+  persistLineWrapEnabled,
+  readLineWrapEnabled,
   storeEditorZoomPercent,
 } from "./settings-editor";
 import {
@@ -14,17 +16,15 @@ import {
 } from "./settings-analysis-bridge";
 import { isRuntimeTraceEnabled } from "../runtime-trace";
 import {
-  persistInactiveBranchRangeDimmingEnabled,
-  persistInactiveSemanticDimmingEnabled,
+  persistInactiveDimmingEnabled,
+  readInactiveDimmingEnabled,
   readStoredHighlightMacroSettings,
-  resolveInactiveBranchRangeDimmingEnabled,
-  resolveInactiveSemanticDimmingEnabled,
 } from "./settings-highlight";
 
 export type BootstrapSettings = {
   runtimeTraceEnabled: boolean;
-  inactiveSemanticDimmingEnabled: boolean;
-  inactiveBranchRangeDimmingEnabled: boolean;
+  inactiveDimmingEnabled: boolean;
+  lineWrapEnabled: boolean;
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   initialZoomPercent: number;
@@ -38,12 +38,10 @@ export {
   minEditorZoomPercent,
   normalizeEditorZoomPercent,
   persistAnalysisBridgeSettings,
-  persistInactiveBranchRangeDimmingEnabled,
-  persistInactiveSemanticDimmingEnabled,
+  persistInactiveDimmingEnabled,
+  persistLineWrapEnabled,
   readStoredAnalysisBridgeSettings,
   readStoredHighlightMacroSettings,
-  resolveInactiveBranchRangeDimmingEnabled,
-  resolveInactiveSemanticDimmingEnabled,
   storeEditorZoomPercent,
 };
 
@@ -51,8 +49,8 @@ export function resolveBootstrapSettings(root: HTMLElement): BootstrapSettings {
   const versionDir = String(root.dataset.ideVersionDir || "").trim();
   return {
     runtimeTraceEnabled: isRuntimeTraceEnabled(),
-    inactiveSemanticDimmingEnabled: resolveInactiveSemanticDimmingEnabled(root),
-    inactiveBranchRangeDimmingEnabled: resolveInactiveBranchRangeDimmingEnabled(root),
+    inactiveDimmingEnabled: readInactiveDimmingEnabled(),
+    lineWrapEnabled: readLineWrapEnabled(),
     storedHighlightMacroSettings: readStoredHighlightMacroSettings(),
     storedAnalysisBridgeSettings: readStoredAnalysisBridgeSettings(versionDir),
     initialZoomPercent: loadStoredEditorZoomPercent(),

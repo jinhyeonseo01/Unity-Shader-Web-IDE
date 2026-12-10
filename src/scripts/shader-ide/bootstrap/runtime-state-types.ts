@@ -164,8 +164,9 @@ export type RuntimeState = {
   projectSemanticSnapshotId: ProjectSnapshotId | null;
   semanticTokensDidChange: MonacoEventEmitter<void>;
   runtimeTraceEnabled: boolean;
-  inactiveSemanticDimmingEnabled: boolean;
-  inactiveBranchRangeDimmingEnabled: boolean;
+  /** "Dim inactive code": the symbol colors and the line fade together. */
+  inactiveDimmingEnabled: boolean;
+  lineWrapEnabled: boolean;
   highlightMacroSearchQuery: string;
   highlightMacroPresetId: HighlightMacroPresetId;
   highlightEnabledMacros: Set<string>;
@@ -232,8 +233,8 @@ export type CreateRuntimeStateArgs = {
   storedHighlightMacroSettings: StoredHighlightMacroSettings;
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   runtimeTraceEnabled: boolean;
-  inactiveSemanticDimmingEnabled: boolean;
-  inactiveBranchRangeDimmingEnabled: boolean;
+  inactiveDimmingEnabled: boolean;
+  lineWrapEnabled: boolean;
   quickStartGroups: QuickStartGroup[];
   initialZoomPercent: number;
 };

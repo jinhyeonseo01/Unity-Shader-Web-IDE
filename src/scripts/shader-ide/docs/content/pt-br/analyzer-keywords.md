@@ -26,7 +26,7 @@ A caixa no topo diz com o que o arquivo está sendo analisado agora.
 
 - O shader e o passe, como `Lit.shader › ForwardLit (UniversalForward)`.
 - Quantas palavras-chave o ambiente de renderização ativa no passe Forward e quantas delas você mudou manualmente. Passe o mouse sobre o segundo número para ver quais. **Reverter** devolve a elas os valores do ambiente.
-- O interruptor **Esmaecer código inativo**. É a mesma configuração das [Configurações de exibição](?doc=display-settings), então você pode ligá-lo e desligá-lo enquanto muda palavras-chave.
+- O interruptor **Esmaecer código inativo**. É a mesma configuração das [Configurações](?doc=display-settings), então você pode ligá-lo e desligá-lo enquanto muda palavras-chave.
 
 ## Shader e passe
 
@@ -105,4 +105,4 @@ Abaixo da predefinição de material você liga e desliga palavras-chave uma a u
 - **Exportar configurações** e **Importar configurações**, no rodapé do painel, salvam em um arquivo a combinação de palavras-chave e o ambiente de renderização (plataforma, configurações, suposições de cena, palavras-chave alteradas) e os carregam de volta. Importar um arquivo antigo sem ambiente mantém o ambiente atual; palavras-chave que diferem dele contam como alteradas.
 - **Redefinir shader e passe** volta o shader e o passe do arquivo atual para automático.
 - **Reverter**, no resumo, volta aos valores do ambiente só as palavras-chave que você alterou.
-- **Redefinir tudo**, nas [Configurações de exibição](?doc=display-settings), volta tudo ao início, incluindo palavras-chave, predefinições e o ambiente de renderização.
+- **Redefinir tudo**, nas [Configurações](?doc=display-settings), volta tudo ao início, incluindo palavras-chave, predefinições e o ambiente de renderização.

@@ -60,11 +60,7 @@ import {
   resolveBootstrapSettings,
   storeEditorZoomPercent,
 } from "./bootstrap/settings";
-import {
-  isEffectiveInactiveBranchRangeDimmingEnabled,
-  isEffectiveInactiveSemanticDimmingEnabled,
-  rememberSavedCustomHighlightMacros,
-} from "./bootstrap/highlight-macro-state";
+import { rememberSavedCustomHighlightMacros } from "./bootstrap/highlight-macro-state";
 import {
   createHighlightPreprocessController,
 } from "./bootstrap/highlight-preprocess-controller";
@@ -215,12 +211,15 @@ function refreshIncludeTargets(state: RuntimeState): void {
 
 
 function syncEditorZoomUi(state: RuntimeState): void {
-  state.layout.zoomValueEl.textContent = `${state.codeZoomPercent}%`;
   const resetTitle = text(state, "layout.zoom.reset.title", { percent: defaultEditorZoomPercent() });
-  state.layout.zoomResetEl.title = resetTitle;
-  state.layout.zoomResetEl.setAttribute("aria-label", `${text(state, "layout.zoom.reset.aria")} (${state.codeZoomPercent}%)`);
-  state.layout.zoomOutEl.disabled = state.codeZoomPercent <= minEditorZoomPercent();
-  state.layout.zoomInEl.disabled = state.codeZoomPercent >= MAX_EDITOR_ZOOM_PERCENT;
+  const resetAria = `${text(state, "layout.zoom.reset.aria")} (${state.codeZoomPercent}%)`;
+  for (const zoom of state.layout.zoomControls) {
+    zoom.valueEl.textContent = `${state.codeZoomPercent}%`;
+    zoom.resetEl.title = resetTitle;
+    zoom.resetEl.setAttribute("aria-label", resetAria);
+    zoom.outEl.disabled = state.codeZoomPercent <= minEditorZoomPercent();
+    zoom.inEl.disabled = state.codeZoomPercent >= MAX_EDITOR_ZOOM_PERCENT;
+  }
 }
 
 function setEditorZoomPercent(
@@ -438,8 +437,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   const settings = resolveBootstrapSettings(root);
   traceRuntime("bootstrap", "settings-resolved", {
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
-    inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
-    inactiveBranchRangeDimmingEnabled: settings.inactiveBranchRangeDimmingEnabled,
+    inactiveDimmingEnabled: settings.inactiveDimmingEnabled,
+    lineWrapEnabled: settings.lineWrapEnabled,
     initialZoomPercent: settings.initialZoomPercent,
   });
 
@@ -477,7 +476,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   });
 
   registerShaderLanguages(monaco, catalog, {
-    dimInactiveSemanticTokens: settings.inactiveSemanticDimmingEnabled,
+    dimInactiveSemanticTokens: settings.inactiveDimmingEnabled,
   });
   const mobilePanelLayoutMedia = window.matchMedia(NARROW_LAYOUT_QUERY);
   // Narrow screens: no minimap, the code gets the width (2026-11-27).
@@ -498,6 +497,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     fontFamily: "IBM Plex Mono, Consolas, monospace",
     fontSize: initialFont.fontSize,
     scrollBeyondLastLine: false,
+    wordWrap: settings.lineWrapEnabled ? "on" : "off",
     automaticLayout: true,
     mouseWheelZoom: false,
     // Start safe as read-only; effective editability is applied after page state is resolved.
@@ -536,8 +536,8 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     storedHighlightMacroSettings: settings.storedHighlightMacroSettings,
     storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings,
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
-    inactiveSemanticDimmingEnabled: settings.inactiveSemanticDimmingEnabled,
-    inactiveBranchRangeDimmingEnabled: settings.inactiveBranchRangeDimmingEnabled,
+    inactiveDimmingEnabled: settings.inactiveDimmingEnabled,
+    lineWrapEnabled: settings.lineWrapEnabled,
     quickStartGroups,
     initialZoomPercent: settings.initialZoomPercent,
   });
@@ -615,6 +615,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
       : Promise.reject(new Error("Project symbol hydration controller has not been initialized.")),
     clearRecentHistory: () => requireMountedWorkbenchController().clearRecentHistory(),
     resetWorkspaceData: () => requireMountedWorkbenchController().resetWorkspaceData(),
+    dialogApi,
     resetScreenLayout: () => {
       clearStoredEditorZoomPercents();
       setEditorZoomPercent(state, defaultEditorZoomPercent(), { persist: false });
@@ -709,8 +710,6 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "controller-created", {
     controller: "monaco-registration",
   });
-  state.root.dataset.semanticInactiveDimming = isEffectiveInactiveSemanticDimmingEnabled(state) ? "true" : "false";
-  state.root.dataset.inactiveBranchRangeDimming = isEffectiveInactiveBranchRangeDimmingEnabled(state) ? "true" : "false";
   rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
   highlightController.syncUi();
   traceRuntime("bootstrap", "highlight-ui-synced");

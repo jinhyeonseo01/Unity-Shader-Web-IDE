@@ -23,15 +23,11 @@ export const EDITOR_ZOOM_NARROW_STORAGE_KEY = "shader-ide.editor.zoomPercent.nar
 // "Dim inactive code": one user setting drives both
 // the symbol colors (semantic `.inactive`) and the line fade (range decoration).
 export const INACTIVE_DIM_STORAGE_KEY = "shader-ide.editor.dimInactive.v1";
-// Keys before the merge; read once to carry the choice over, then removed.
-export const LEGACY_INACTIVE_DIM_STORAGE_KEYS = [
-  "shader-ide.editor.dimInactiveBranchRanges.v1",
-  "shader-ide.editor.dimInactiveSemantic.v1",
-] as const;
 export const ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX = "shader-ide.analysisBridgeSettings.v1:";
 export const DEFAULT_INACTIVE_DIMMING = true;
-export const DEFAULT_INACTIVE_SEMANTIC_DIMMING = DEFAULT_INACTIVE_DIMMING;
-export const DEFAULT_INACTIVE_BRANCH_RANGE_DIMMING = DEFAULT_INACTIVE_DIMMING;
+// Long lines wrap at the editor width instead of scrolling sideways.
+export const LINE_WRAP_STORAGE_KEY = "shader-ide.editor.lineWrap.v1";
+export const DEFAULT_LINE_WRAP = false;
 export const WORKSPACE_FILE_EXTENSIONS = listVirtualWorkspaceSupportedExtensions();
 export const WORKSPACE_IMPORT_EXTENSIONS = new Set<string>(WORKSPACE_FILE_EXTENSIONS);
 export const DEFINITION_NAV_COMMAND_IDS = [

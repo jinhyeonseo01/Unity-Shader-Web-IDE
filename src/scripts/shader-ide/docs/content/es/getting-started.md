@@ -15,7 +15,7 @@ Este IDE lee en el navegador el código fuente de los shaders de los paquetes UR
 
 1. **Menú superior**: Shaders (leer código), Espacios de trabajo (editar tus propios archivos), Índice (búsqueda de símbolos), Grafo (relaciones de include), Documentos (esta ayuda), Archivos (todos los archivos fuente). El selector de idioma está a la derecha del todo.
 2. **Botones de panel** (arriba de la barra izquierda): **Archivos** (el árbol de archivos por paquete, con búsqueda; consulta [Buscar archivos](?doc=files-and-search)) y **Esquema** (las funciones, structs y macros del archivo actual).
-3. **Botones de herramientas** (debajo del separador): el **Analizador** (shader anfitrión, pase, palabras clave) y los **Ajustes de visualización**.
+3. **Botones de herramientas** (debajo del separador): el **Analizador** (shader anfitrión, pase, palabras clave) y los **Ajustes**.
 4. **Panel lateral**: aquí se abre el panel o la herramienta elegida. Solo se ve uno a la vez, y al principio está abierto el panel Archivos. Vuelve a pulsar el botón activo para contraerlo.
 5. **Barra de herramientas del editor**: atrás y adelante, modo lectura/edición, exportar, copiar enlace y copiar inserción.
 6. **Editor**: donde lees el código. Aquí funcionan el paso del puntero, ir a la definición y el autocompletado.
@@ -44,7 +44,7 @@ Una franja bajo el IDE muestra el nombre de la página actual. Pulsa **Mostrar i
 
 Con 980px de ancho o menos, el área de código recibe todo el espacio posible.
 
-- Los botones de la barra izquierda (Archivos, Esquema, Analizador, Ajustes de visualización) pasan al extremo izquierdo de la barra de herramientas del editor. Cada uno abre su vista como un cajón sobre el editor; toca fuera de él, o elige un archivo o un símbolo, para cerrarlo.
+- Los botones de la barra izquierda (Archivos, Esquema, Analizador, Ajustes) pasan al extremo izquierdo de la barra de herramientas del editor. Cada uno abre su vista como un cajón sobre el editor; toca fuera de él, o elige un archivo o un símbolo, para cerrarlo.
 - El minimapa se oculta.
 - Con muchas pestañas abiertas, desliza la tira de pestañas hacia los lados. El botón con el número en su extremo derecho abre la lista de pestañas abiertas, donde puedes cambiar a una o cerrarla.
 - Con ancho de teléfono (640px o menos), el menú superior se reduce a un botón con el nombre de la página actual. Tócalo para ir a las demás páginas.

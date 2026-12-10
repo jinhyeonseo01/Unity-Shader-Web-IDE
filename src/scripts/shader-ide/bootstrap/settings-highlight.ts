@@ -1,7 +1,6 @@
 import {
   DEFAULT_INACTIVE_DIMMING,
   INACTIVE_DIM_STORAGE_KEY,
-  LEGACY_INACTIVE_DIM_STORAGE_KEYS,
 } from "./constants";
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
@@ -80,46 +79,18 @@ export function readStoredHighlightMacroSettings(): StoredHighlightMacroSettings
   }
 }
 
-function readInactiveDimmingEnabled(): boolean {
+export function readInactiveDimmingEnabled(): boolean {
   try {
-    const stored = window.localStorage.getItem(INACTIVE_DIM_STORAGE_KEY);
-    if (stored !== null) return parseCollapsedDataset(stored, DEFAULT_INACTIVE_DIMMING);
-    // Carry the old line-fade choice over (it was the visible default-on one).
-    const legacy = window.localStorage.getItem(LEGACY_INACTIVE_DIM_STORAGE_KEYS[0]);
-    const enabled = parseCollapsedDataset(legacy, DEFAULT_INACTIVE_DIMMING);
-    if (legacy !== null) window.localStorage.setItem(INACTIVE_DIM_STORAGE_KEY, enabled ? "true" : "false");
-    for (const key of LEGACY_INACTIVE_DIM_STORAGE_KEYS) window.localStorage.removeItem(key);
-    return enabled;
+    return parseCollapsedDataset(window.localStorage.getItem(INACTIVE_DIM_STORAGE_KEY), DEFAULT_INACTIVE_DIMMING);
   } catch {
     return DEFAULT_INACTIVE_DIMMING;
   }
 }
 
-function persistInactiveDimmingEnabled(enabled: boolean): void {
+export function persistInactiveDimmingEnabled(enabled: boolean): void {
   try {
     window.localStorage.setItem(INACTIVE_DIM_STORAGE_KEY, enabled ? "true" : "false");
   } catch {
     // Ignore storage failures; runtime state still updates for the current session.
   }
 }
-
-// Both dimming paths share the one "Dim inactive code" setting.
-export function resolveInactiveSemanticDimmingEnabled(root: HTMLElement): boolean {
-  const datasetValue = root.dataset.semanticInactiveDimming;
-  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_DIMMING);
-  }
-  return readInactiveDimmingEnabled();
-}
-
-export const persistInactiveSemanticDimmingEnabled = persistInactiveDimmingEnabled;
-
-export function resolveInactiveBranchRangeDimmingEnabled(root: HTMLElement): boolean {
-  const datasetValue = root.dataset.inactiveBranchRangeDimming;
-  if (typeof datasetValue === "string" && datasetValue.trim() !== "") {
-    return parseCollapsedDataset(datasetValue, DEFAULT_INACTIVE_DIMMING);
-  }
-  return readInactiveDimmingEnabled();
-}
-
-export const persistInactiveBranchRangeDimmingEnabled = persistInactiveDimmingEnabled;

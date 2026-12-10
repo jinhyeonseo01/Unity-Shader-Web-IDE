@@ -2,10 +2,6 @@ import { ScanSearch, SlidersHorizontal } from "lucide";
 import { getViewerText } from "../i18n";
 import { replaceLayoutIcon } from "../ui/layout-icons";
 import { settingsResetScopesOf, type SettingsResetScope } from "../state/settings-reset";
-import {
-  isEffectiveInactiveBranchRangeDimmingEnabled,
-  isEffectiveInactiveSemanticDimmingEnabled,
-} from "./highlight-macro-state";
 import type { AnalysisBridgeResolvedState, RuntimeState } from "./runtime-state";
 import { renderAnalysisBridgeControls } from "./highlight-preprocess-ui-analyzer";
 import { parsePassOptionValue } from "./analysis-context-bridge";
@@ -23,10 +19,12 @@ export type HighlightTextFn = (
 export type HighlightPreprocessUiCallbacks = {
   onRefreshContextCatalog: () => void;
   onRefreshAnalyzer: () => void;
-  onToggleInactiveBranchRangeDimming: () => void | Promise<void>;
+  onToggleInactiveDimming: () => void | Promise<void>;
+  onToggleLineWrap: () => void | Promise<void>;
   onToggleRuntimeTrace: () => void | Promise<void>;
   onClearRecentHistory: () => void | Promise<void>;
-  onResetSettings: (scopes: SettingsResetScope[]) => void | Promise<void>;
+  /** `confirm`: ask first ("reset all" touches every group at once). */
+  onResetSettings: (scopes: SettingsResetScope[], options: { confirm: boolean }) => void | Promise<void>;
   onResetWorkspaceData: () => void | Promise<void>;
   onApplyHighlightMacroPreset: (presetId: Exclude<import("../highlight-macro-controls").HighlightMacroPresetId, "custom">) => void | Promise<void>;
   onToggleHighlightMacro: (macroName: string) => void | Promise<void>;
@@ -89,9 +87,7 @@ export function createHighlightPreprocessUi(
   };
 
   const syncUi = () => {
-    const storedRangeDimEnabled = state.inactiveBranchRangeDimmingEnabled;
-    const effectiveDimEnabled = isEffectiveInactiveSemanticDimmingEnabled(state);
-    const effectiveRangeDimEnabled = isEffectiveInactiveBranchRangeDimmingEnabled(state);
+    const dimEnabled = state.inactiveDimmingEnabled;
     const clearRecentHistoryButton = state.layout.highlightSettingsClearRecentHistoryEl;
     const resetWorkspaceButton = state.layout.highlightSettingsResetWorkspaceEl;
     const runtimeTraceToggle = state.layout.highlightSettingsRuntimeTraceToggleEl;
@@ -99,16 +95,23 @@ export function createHighlightPreprocessUi(
     const macroSearchInput = state.layout.highlightSettingsMacroSearchInputEl;
 
     for (const rangeToggle of state.layout.inactiveRangeToggleEls) {
-      rangeToggle.setAttribute("aria-pressed", storedRangeDimEnabled ? "true" : "false");
-      rangeToggle.classList.toggle("is-enabled", storedRangeDimEnabled);
+      rangeToggle.setAttribute("aria-pressed", dimEnabled ? "true" : "false");
+      rangeToggle.classList.toggle("is-enabled", dimEnabled);
       rangeToggle.disabled = state.highlightAnalysisBusy;
       const label = rangeToggle.querySelector<HTMLElement>("[data-ide-inactive-range-toggle-state]");
       if (label) {
         label.textContent = text(
           state,
-          storedRangeDimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
+          dimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
         );
       }
+    }
+    const lineWrapToggle = state.layout.lineWrapToggleEl;
+    lineWrapToggle.setAttribute("aria-pressed", state.lineWrapEnabled ? "true" : "false");
+    lineWrapToggle.classList.toggle("is-enabled", state.lineWrapEnabled);
+    const lineWrapLabel = lineWrapToggle.querySelector<HTMLElement>("[data-ide-line-wrap-toggle-state]");
+    if (lineWrapLabel) {
+      lineWrapLabel.textContent = text(state, state.lineWrapEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off");
     }
     clearRecentHistoryButton.disabled = state.highlightAnalysisBusy;
     for (const button of state.layout.highlightSettingsResetButtonEls) button.disabled = state.highlightAnalysisBusy;
@@ -129,8 +132,6 @@ export function createHighlightPreprocessUi(
     }
     macroSearchInput.disabled = state.highlightAnalysisBusy;
     state.layout.toolHostEl.classList.toggle("is-busy", state.highlightAnalysisBusy);
-    state.root.dataset.semanticInactiveDimming = effectiveDimEnabled ? "true" : "false";
-    state.root.dataset.inactiveBranchRangeDimming = effectiveRangeDimEnabled ? "true" : "false";
     placeTools();
     for (const linkEl of state.layout.analyzerHelpLinkEls) {
       linkEl.href = `${state.workbenchPageRoutes.docs}?doc=${ANALYZER_HELP_DOC_ID}`;
@@ -198,9 +199,14 @@ export function createHighlightPreprocessUi(
     for (const rangeToggle of state.layout.inactiveRangeToggleEls) {
       rangeToggle.addEventListener("click", (event) => {
         event.stopPropagation();
-        void callbacks.onToggleInactiveBranchRangeDimming();
+        void callbacks.onToggleInactiveDimming();
       });
     }
+
+    state.layout.lineWrapToggleEl.addEventListener("click", (event) => {
+      event.stopPropagation();
+      void callbacks.onToggleLineWrap();
+    });
 
     state.layout.highlightSettingsRuntimeTraceToggleEl.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -221,7 +227,7 @@ export function createHighlightPreprocessUi(
       if (!scopes) continue;
       button.addEventListener("click", (event) => {
         event.stopPropagation();
-        void callbacks.onResetSettings(scopes);
+        void callbacks.onResetSettings(scopes, { confirm: button.dataset.ideHighlightSettingsReset === "all" });
       });
     }
 

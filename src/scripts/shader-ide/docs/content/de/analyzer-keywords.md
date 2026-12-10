@@ -26,7 +26,7 @@ Der Kasten oben zeigt, womit die Datei gerade analysiert wird.
 
 - Shader und Pass, etwa `Lit.shader › ForwardLit (UniversalForward)`.
 - Wie viele Schlüsselwörter die Rendering-Umgebung im Forward-Pass einschaltet und wie viele davon Sie von Hand geändert haben. Fahren Sie über die zweite Zahl, um zu sehen, welche. **Zurücksetzen** stellt für sie die Werte der Umgebung wieder her.
-- Der Schalter **Inaktiven Code abblenden**. Es ist dieselbe Einstellung wie in den [Anzeigeeinstellungen](?doc=display-settings), Sie können ihn also umschalten, während Sie Schlüsselwörter ändern.
+- Der Schalter **Inaktiven Code abblenden**. Es ist dieselbe Einstellung wie in den [Einstellungen](?doc=display-settings), Sie können ihn also umschalten, während Sie Schlüsselwörter ändern.
 
 ## Shader und Pass
 
@@ -105,4 +105,4 @@ Unter der Material-Voreinstellung schalten Sie Schlüsselwörter einzeln ein und
 - **Einstellungen exportieren** und **Einstellungen importieren** unten im Bereich speichern die Schlüsselwort-Kombination und die Rendering-Umgebung (Plattform, Einstellungen, Szenenannahmen, geänderte Schlüsselwörter) in eine Datei und laden sie wieder. Eine ältere Datei ohne Umgebung behält beim Import die aktuelle Umgebung; Schlüsselwörter, die davon abweichen, gelten als geändert.
 - **Shader und Pass zurücksetzen** stellt Shader und Pass der aktuellen Datei wieder auf automatisch.
 - **Zurücksetzen** in der Zusammenfassung stellt nur die von Ihnen geänderten Schlüsselwörter auf die Werte der Umgebung zurück.
-- **Alles zurücksetzen** in den [Anzeigeeinstellungen](?doc=display-settings) setzt alles auf den Anfang zurück, Schlüsselwörter, Voreinstellungen und Rendering-Umgebung eingeschlossen.
+- **Alles zurücksetzen** in den [Einstellungen](?doc=display-settings) setzt alles auf den Anfang zurück, Schlüsselwörter, Voreinstellungen und Rendering-Umgebung eingeschlossen.

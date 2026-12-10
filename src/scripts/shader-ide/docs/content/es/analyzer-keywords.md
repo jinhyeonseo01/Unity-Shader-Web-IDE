@@ -26,7 +26,7 @@ El recuadro de arriba indica con qué se analiza el archivo ahora mismo.
 
 - El shader y el pase, por ejemplo `Lit.shader › ForwardLit (UniversalForward)`.
 - Cuántas palabras clave activa el entorno de renderizado en el pase Forward y cuántas de ellas cambiaste a mano. Pasa el ratón sobre el segundo número para ver cuáles. **Revertir** les devuelve los valores del entorno.
-- El interruptor **Atenuar código inactivo**. Es el mismo ajuste que en [Ajustes de visualización](?doc=display-settings), así que puedes activarlo y desactivarlo mientras cambias palabras clave.
+- El interruptor **Atenuar código inactivo**. Es el mismo ajuste que en [Ajustes](?doc=display-settings), así que puedes activarlo y desactivarlo mientras cambias palabras clave.
 
 ## Shader y pase
 
@@ -105,4 +105,4 @@ Debajo del preajuste de material activas y desactivas palabras clave una a una. 
 - **Exportar ajustes** e **Importar ajustes**, al pie del panel, guardan en un archivo la combinación de palabras clave y el entorno de renderizado (plataforma, ajustes, suposiciones de escena, palabras clave cambiadas) y los vuelven a cargar. Al importar un archivo antiguo sin entorno se conserva el entorno actual; las palabras clave que difieren de él cuentan como cambiadas.
 - **Restablecer shader y pase** devuelve a automático el shader y el pase del archivo actual.
 - **Revertir**, en el resumen, devuelve a los valores del entorno solo las palabras clave que cambiaste.
-- **Restablecer todo**, en [Ajustes de visualización](?doc=display-settings), lo devuelve todo al inicio, incluidas las palabras clave, los preajustes y el entorno de renderizado.
+- **Restablecer todo**, en [Ajustes](?doc=display-settings), lo devuelve todo al inicio, incluidas las palabras clave, los preajustes y el entorno de renderizado.

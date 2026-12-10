@@ -1,9 +1,11 @@
 import {
   DEFAULT_EDITOR_FONT_SIZE_PX,
   DEFAULT_EDITOR_ZOOM_PERCENT,
+  DEFAULT_LINE_WRAP,
   EDITOR_ZOOM_NARROW_STORAGE_KEY,
   EDITOR_ZOOM_PRESETS,
   EDITOR_ZOOM_STORAGE_KEY,
+  LINE_WRAP_STORAGE_KEY,
   MAX_EDITOR_ZOOM_PERCENT,
   MIN_EDITOR_FONT_SIZE_PX,
   MIN_EDITOR_ZOOM_PERCENT,
@@ -80,6 +82,23 @@ export function clearStoredEditorZoomPercents(): void {
 export function storeEditorZoomPercent(percent: number): void {
   try {
     window.localStorage.setItem(zoomStorageKey(), String(normalizeEditorZoomPercent(percent)));
+  } catch {
+    // Ignore storage errors in private mode/restricted environments.
+  }
+}
+
+export function readLineWrapEnabled(): boolean {
+  try {
+    const stored = window.localStorage.getItem(LINE_WRAP_STORAGE_KEY);
+    return stored === null ? DEFAULT_LINE_WRAP : stored === "true";
+  } catch {
+    return DEFAULT_LINE_WRAP;
+  }
+}
+
+export function persistLineWrapEnabled(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(LINE_WRAP_STORAGE_KEY, enabled ? "true" : "false");
   } catch {
     // Ignore storage errors in private mode/restricted environments.
   }
