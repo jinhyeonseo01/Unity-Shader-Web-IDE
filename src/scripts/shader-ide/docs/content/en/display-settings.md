@@ -14,6 +14,7 @@ Open it with the **Settings** button (sliders) on the left rail. It has four par
 ## Editor
 
 - **Dim inactive code** (on by default): fades the `#if` blocks the current keywords do not compile and grays out the symbols inside them. Which blocks compile follows [Analyzer and keywords](?doc=analyzer-keywords). The same switch is at the top of the Analyzer panel.
+- **Dim strength**: Light, Medium (default) or Strong, how far the dimmed code fades. Light keeps it readable in its own colors.
 - **Wrap long lines** (off by default): long lines fold at the editor width, so you read them without scrolling sideways.
 - **Code zoom**: the same control as the zoom at the bottom right of the editor. Wide and narrow screens each keep their own zoom; click the percentage to go back to the default.
 
@@ -26,7 +27,7 @@ Open it with the **Settings** button (sliders) on the left rail. It has four par
 
 Each button returns one group to its defaults; **Reset all** resets every group after you confirm. Workspaces files, recent history and Debug are left alone. Hover a button to see what it covers.
 
-- **Editor**: inactive dimming, line wrap, code zoom (wide and narrow screens) and the side panel width.
+- **Editor**: inactive dimming and its strength, line wrap, code zoom (wide and narrow screens) and the side panel width.
 - **Keywords**: the material preset, the rendering environment (platform included) and the keywords you added.
 - **Shader and pass**: the shader and pass chosen for every file. To reset only the current file, use **Reset shader and pass** in the Analyzer panel.
 

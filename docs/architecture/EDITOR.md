@@ -64,7 +64,7 @@ provider는 `bootstrap/monaco-provider-registry.ts`에 모여 있고, 모든 질
 
 **설정**(도구 id는 `display`). 제목 있는 네 구역으로 나뉘고, 줄마다 컨트롤이 오른쪽에 있다(좁은 화면에서도).
 
-- 편집기: 비활성 코드 흐리게 표시, 긴 줄 바꿈(`shader-ide.editor.lineWrap.v1`, 기본 끔, Monaco `wordWrap`), 코드 배율. 배율 컨트롤은 편집기 오른쪽 아래와 같은 마크업(`data-ide-zoom`)이라 `layout.zoomControls`로 함께 그려지고 같은 배율을 바꾼다.
+- 편집기: 비활성 코드 흐리게 표시, 흐림 강도(약하게 · 보통 · 강하게, `shader-ide.editor.dimStrength.v1`, 기본 보통, 흐림이 꺼져 있으면 고를 수 없다), 긴 줄 바꿈(`shader-ide.editor.lineWrap.v1`, 기본 끔, Monaco `wordWrap`), 코드 배율. 배율 컨트롤은 편집기 오른쪽 아래와 같은 마크업(`data-ide-zoom`)이라 `layout.zoomControls`로 함께 그려지고 같은 배율을 바꾼다.
 - 기록과 데이터: 최근 기록 지우기, 워크스페이스 데이터 초기화(확인을 묻는다).
 - 설정 초기화: 묶음마다 버튼 하나(편집기 · 키워드 · 셰이더와 Pass, `state/settings-reset.ts`, 무엇을 되돌리는지는 툴팁)와 **모두 초기화**. 모두 초기화만 확인 창을 거친다.
 - 디버그: 런타임 추적(`runtime-trace.ts`).

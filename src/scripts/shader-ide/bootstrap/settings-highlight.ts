@@ -1,6 +1,10 @@
 import {
   DEFAULT_INACTIVE_DIMMING,
   INACTIVE_DIM_STORAGE_KEY,
+  DEFAULT_INACTIVE_DIM_STRENGTH,
+  INACTIVE_DIM_STRENGTH_STORAGE_KEY,
+  INACTIVE_DIM_STRENGTHS,
+  type InactiveDimStrength,
 } from "./constants";
 import {
   DEFAULT_HIGHLIGHT_MACRO_PRESET_ID,
@@ -90,6 +94,24 @@ export function readInactiveDimmingEnabled(): boolean {
 export function persistInactiveDimmingEnabled(enabled: boolean): void {
   try {
     window.localStorage.setItem(INACTIVE_DIM_STORAGE_KEY, enabled ? "true" : "false");
+  } catch {
+    // Ignore storage failures; runtime state still updates for the current session.
+  }
+}
+
+/** The stored strength, or the default for a missing or unknown value. */
+export function readInactiveDimStrength(): InactiveDimStrength {
+  try {
+    const stored = window.localStorage.getItem(INACTIVE_DIM_STRENGTH_STORAGE_KEY);
+    return INACTIVE_DIM_STRENGTHS.find((strength) => strength === stored) ?? DEFAULT_INACTIVE_DIM_STRENGTH;
+  } catch {
+    return DEFAULT_INACTIVE_DIM_STRENGTH;
+  }
+}
+
+export function persistInactiveDimStrength(strength: InactiveDimStrength): void {
+  try {
+    window.localStorage.setItem(INACTIVE_DIM_STRENGTH_STORAGE_KEY, strength);
   } catch {
     // Ignore storage failures; runtime state still updates for the current session.
   }

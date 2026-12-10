@@ -1,5 +1,6 @@
 import type { ViewerTextKey, ViewerTextParams } from "../i18n-types";
 import { SETTINGS_RESET_SCOPES } from "../state/settings-reset";
+import { INACTIVE_DIM_STRENGTHS } from "../bootstrap/constants";
 import { SITE_COPYRIGHT, SITE_REPOSITORY_URL, UNITY_COMPANION_LICENSE_URL } from "../../../lib/site-config";
 
 type LayoutText = (key: ViewerTextKey, params?: ViewerTextParams) => string;
@@ -330,6 +331,15 @@ export function renderViewerLayoutMarkup(
               <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.inactiveRange.description")}</p>
             </div>
             ${inactiveRangeSwitch}
+          </div>
+          <div class="shader-ide-highlight-settings-row shader-ide-settings-row">
+            <div class="shader-ide-highlight-settings-copy">
+              <p class="shader-ide-highlight-settings-row-title">${text("layout.highlightSettings.dimStrength.title")}</p>
+              <p class="shader-ide-highlight-settings-row-description">${text("layout.highlightSettings.dimStrength.description")}</p>
+            </div>
+            <div class="shader-ide-segmented" role="group" aria-label="${text("layout.highlightSettings.dimStrength.title")}">
+              ${INACTIVE_DIM_STRENGTHS.map((strength) => `<button type="button" class="shader-ide-segmented-btn" data-ide-inactive-dim-strength="${strength}" aria-pressed="false">${text(`layout.highlightSettings.dimStrength.${strength}`)}</button>`).join("")}
+            </div>
           </div>
           <div class="shader-ide-highlight-settings-row shader-ide-settings-row">
             <div class="shader-ide-highlight-settings-copy">

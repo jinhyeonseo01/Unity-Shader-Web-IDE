@@ -14,6 +14,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ## Editor
 
 - **Atenuar código inactivo** (activado por defecto): atenúa los bloques `#if` que las palabras clave actuales no compilan y pone en gris sus símbolos. Qué bloques se compilan depende de [Analizador y palabras clave](?doc=analyzer-keywords). El mismo interruptor está arriba del panel del analizador.
+- **Intensidad de atenuación**: Suave, Media (predeterminada) o Fuerte, cuánto se apaga el código atenuado. Suave lo deja legible con sus colores.
 - **Ajustar líneas largas** (desactivado por defecto): las líneas largas se ajustan al ancho del editor, sin desplazarte en horizontal.
 - **Zoom del código**: el mismo control que el zoom de la esquina inferior derecha del editor. Las pantallas anchas y estrechas recuerdan su propio zoom; haz clic en el porcentaje para volver al valor predeterminado.
 
@@ -26,7 +27,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 Cada botón devuelve un grupo a sus valores predeterminados; **Restablecer todo** restablece todos los grupos tras confirmar. Los archivos de los espacios de trabajo, el historial y la depuración no se tocan. Pasa el ratón sobre un botón para ver qué abarca.
 
-- **Editor**: atenuación, ajuste de línea, zoom del código (pantallas anchas y estrechas) y ancho del panel lateral.
+- **Editor**: atenuación y su intensidad, ajuste de línea, zoom del código (pantallas anchas y estrechas) y ancho del panel lateral.
 - **Palabras clave**: el preajuste de material, el entorno de renderizado (con la plataforma) y las palabras clave que añadiste.
 - **Shader y pase**: el shader y el pase elegidos para cada archivo. Para restablecer solo el archivo actual, usa **Restablecer shader y pase** en el panel del analizador.
 

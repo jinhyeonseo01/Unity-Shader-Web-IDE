@@ -1,3 +1,4 @@
+import { INACTIVE_DIM_STRENGTHS, type InactiveDimStrength } from "./constants";
 import { ScanSearch, SlidersHorizontal } from "lucide";
 import { getViewerText } from "../i18n";
 import { replaceLayoutIcon } from "../ui/layout-icons";
@@ -21,6 +22,7 @@ export type HighlightPreprocessUiCallbacks = {
   onRefreshAnalyzer: () => void;
   onToggleInactiveDimming: () => void | Promise<void>;
   onToggleLineWrap: () => void | Promise<void>;
+  onChangeInactiveDimStrength: (strength: InactiveDimStrength) => void;
   onToggleRuntimeTrace: () => void | Promise<void>;
   onClearRecentHistory: () => void | Promise<void>;
   /** `confirm`: ask first ("reset all" touches every group at once). */
@@ -105,6 +107,11 @@ export function createHighlightPreprocessUi(
           dimEnabled ? "layout.highlightSettings.state.on" : "layout.highlightSettings.state.off",
         );
       }
+    }
+    // The strength only shows while dimming is on.
+    for (const button of state.layout.inactiveDimStrengthButtonEls) {
+      button.setAttribute("aria-pressed", button.dataset.ideInactiveDimStrength === state.inactiveDimStrength ? "true" : "false");
+      button.disabled = !dimEnabled;
     }
     const lineWrapToggle = state.layout.lineWrapToggleEl;
     lineWrapToggle.setAttribute("aria-pressed", state.lineWrapEnabled ? "true" : "false");
@@ -200,6 +207,15 @@ export function createHighlightPreprocessUi(
       rangeToggle.addEventListener("click", (event) => {
         event.stopPropagation();
         void callbacks.onToggleInactiveDimming();
+      });
+    }
+
+    for (const button of state.layout.inactiveDimStrengthButtonEls) {
+      const strength = INACTIVE_DIM_STRENGTHS.find((value) => value === button.dataset.ideInactiveDimStrength);
+      if (!strength) continue;
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        callbacks.onChangeInactiveDimStrength(strength);
       });
     }
 

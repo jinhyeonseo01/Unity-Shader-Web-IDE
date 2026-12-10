@@ -838,6 +838,51 @@
     white-space: nowrap;
   }
 
+  /* A choice of a few values as one segmented control (the dim strength). */
+  .shader-code-viewer-root--ide .shader-ide-segmented {
+    display: inline-flex;
+    gap: 1px;
+    padding: 1px;
+    border: 1px solid #333337;
+    border-radius: 0.35rem;
+    background: #232326;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-segmented-btn {
+    height: 1.3rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: 0.26rem;
+    background: transparent;
+    color: #a8a8ad;
+    font-family: var(--ide-ui-font);
+    font-size: 0.68rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-segmented-btn:hover:not(:disabled) {
+    background: #37373d;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-segmented-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1px #007acc;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-segmented-btn[aria-pressed="true"] {
+    background: #0e639c;
+    color: #ffffff;
+  }
+
+  .shader-code-viewer-root--ide .shader-ide-segmented-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
   /* Settings reset: one button per group (state/settings-reset.ts), then "reset all". */
   .shader-code-viewer-root--ide .shader-ide-settings-reset {
     display: flex;
@@ -3148,10 +3193,28 @@
     overscroll-behavior: contain;
   }
 
+  /* Dim strength (Settings): the root's data-inactive-dim-strength sets how far
+     inactive code fades and loses color. Both follow the strength, so "light"
+     keeps the code readable in its own colors. "medium" is the original look. */
+  .shader-code-viewer-root--ide {
+    --ide-inactive-opacity: 0.43;
+    --ide-inactive-saturation: 0.72;
+  }
+
+  .shader-code-viewer-root--ide[data-inactive-dim-strength="light"] {
+    --ide-inactive-opacity: 0.72;
+    --ide-inactive-saturation: 0.9;
+  }
+
+  .shader-code-viewer-root--ide[data-inactive-dim-strength="strong"] {
+    --ide-inactive-opacity: 0.26;
+    --ide-inactive-saturation: 0.45;
+  }
+
   .shader-code-viewer-root--ide .shader-ide-editor .shader-ide-inactive-branch-range,
   .shader-code-viewer-root--ide .shader-ide-editor .monaco-editor .shader-ide-inactive-branch-range {
-    opacity: 0.43;
-    filter: saturate(0.72);
+    opacity: var(--ide-inactive-opacity);
+    filter: saturate(var(--ide-inactive-saturation));
   }
 
   /* Start page (bootstrap/quick-start.ts): topic cards with file rows. */

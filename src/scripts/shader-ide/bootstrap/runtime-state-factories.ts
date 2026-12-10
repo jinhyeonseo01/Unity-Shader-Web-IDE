@@ -64,6 +64,7 @@ export function createHighlightSettingsState(args: CreateRuntimeStateArgs) {
   return {
     runtimeTraceEnabled: args.runtimeTraceEnabled,
     inactiveDimmingEnabled: args.inactiveDimmingEnabled,
+    inactiveDimStrength: args.inactiveDimStrength,
     lineWrapEnabled: args.lineWrapEnabled,
     highlightMacroSearchQuery: "",
     highlightMacroPresetId: args.storedHighlightMacroSettings.presetId,

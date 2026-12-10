@@ -25,6 +25,12 @@ export const EDITOR_ZOOM_NARROW_STORAGE_KEY = "shader-ide.editor.zoomPercent.nar
 export const INACTIVE_DIM_STORAGE_KEY = "shader-ide.editor.dimInactive.v1";
 export const ANALYSIS_BRIDGE_SETTINGS_STORAGE_KEY_PREFIX = "shader-ide.analysisBridgeSettings.v1:";
 export const DEFAULT_INACTIVE_DIMMING = true;
+// How far the dimmed code fades: the root's `data-inactive-dim-strength`
+// picks the opacity in shader-ide.css. "medium" is the original look.
+export const INACTIVE_DIM_STRENGTH_STORAGE_KEY = "shader-ide.editor.dimStrength.v1";
+export const INACTIVE_DIM_STRENGTHS = ["light", "medium", "strong"] as const;
+export type InactiveDimStrength = (typeof INACTIVE_DIM_STRENGTHS)[number];
+export const DEFAULT_INACTIVE_DIM_STRENGTH: InactiveDimStrength = "medium";
 // Long lines wrap at the editor width instead of scrolling sideways.
 export const LINE_WRAP_STORAGE_KEY = "shader-ide.editor.lineWrap.v1";
 export const DEFAULT_LINE_WRAP = false;

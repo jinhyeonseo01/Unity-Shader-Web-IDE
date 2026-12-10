@@ -14,6 +14,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 ## Editor
 
 - **Inaktiven Code abblenden** (standardmäßig an): blendet die `#if`-Blöcke ab, die die aktuellen Schlüsselwörter nicht kompilieren, und färbt ihre Symbole grau. Welche Blöcke kompiliert werden, folgt [Analyzer und Schlüsselwörter](?doc=analyzer-keywords). Derselbe Schalter steht oben im Analyzer-Panel.
+- **Abblendstärke**: Leicht, Mittel (Standard) oder Stark, wie weit abgeblendeter Code verblasst. Leicht lässt ihn in seinen Farben gut lesbar.
 - **Lange Zeilen umbrechen** (standardmäßig aus): lange Zeilen brechen an der Editorbreite um, sodass Sie nicht seitlich scrollen müssen.
 - **Code-Zoom**: dieselbe Steuerung wie der Zoom unten rechts im Editor. Breite und schmale Bildschirme merken sich ihren Zoom getrennt; ein Klick auf die Prozentzahl stellt den Standard wieder her.
 
@@ -26,7 +27,7 @@ aliases: [intellisense-general-tab, intellisense-cache-and-reset]
 
 Jede Schaltfläche setzt eine Gruppe auf die Standardwerte zurück; **Alles zurücksetzen** setzt nach einer Bestätigung alle Gruppen zurück. Arbeitsbereich-Dateien, Verlauf und Debug bleiben unberührt. Fahren Sie über eine Schaltfläche, um zu sehen, was sie umfasst.
 
-- **Editor**: Abblenden, Zeilenumbruch, Code-Zoom (breite und schmale Bildschirme) und die Breite der Seitenleiste.
+- **Editor**: Abblenden und seine Stärke, Zeilenumbruch, Code-Zoom (breite und schmale Bildschirme) und die Breite der Seitenleiste.
 - **Schlüsselwörter**: die Material-Voreinstellung, die Rendering-Umgebung (samt Plattform) und Ihre hinzugefügten Schlüsselwörter.
 - **Shader und Pass**: der für jede Datei gewählte Shader und Pass. Um nur die aktuelle Datei zurückzusetzen, verwenden Sie **Shader und Pass zurücksetzen** im Analyzer-Panel.
 

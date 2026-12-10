@@ -438,6 +438,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "settings-resolved", {
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
     inactiveDimmingEnabled: settings.inactiveDimmingEnabled,
+    inactiveDimStrength: settings.inactiveDimStrength,
     lineWrapEnabled: settings.lineWrapEnabled,
     initialZoomPercent: settings.initialZoomPercent,
   });
@@ -537,6 +538,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
     storedAnalysisBridgeSettings: settings.storedAnalysisBridgeSettings,
     runtimeTraceEnabled: settings.runtimeTraceEnabled,
     inactiveDimmingEnabled: settings.inactiveDimmingEnabled,
+    inactiveDimStrength: settings.inactiveDimStrength,
     lineWrapEnabled: settings.lineWrapEnabled,
     quickStartGroups,
     initialZoomPercent: settings.initialZoomPercent,
@@ -710,6 +712,7 @@ async function mountSingle(root: HTMLElement): Promise<void> {
   traceRuntime("bootstrap", "controller-created", {
     controller: "monaco-registration",
   });
+  state.root.dataset.inactiveDimStrength = state.inactiveDimStrength;
   rememberSavedCustomHighlightMacros(state, state.highlightEnabledMacros);
   highlightController.syncUi();
   traceRuntime("bootstrap", "highlight-ui-synced");

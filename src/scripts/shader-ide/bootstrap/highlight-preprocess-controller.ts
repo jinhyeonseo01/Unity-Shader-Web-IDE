@@ -23,8 +23,13 @@ import {
   createDefaultAnalysisBridgeSettings,
   resolveAnalysisBridgeSettings,
 } from "./analysis-bridge-settings";
-import { DEFAULT_INACTIVE_DIMMING, DEFAULT_LINE_WRAP } from "./constants";
-import { persistLineWrapEnabled } from "./settings";
+import {
+  DEFAULT_INACTIVE_DIM_STRENGTH,
+  DEFAULT_INACTIVE_DIMMING,
+  DEFAULT_LINE_WRAP,
+  type InactiveDimStrength,
+} from "./constants";
+import { persistInactiveDimStrength, persistLineWrapEnabled } from "./settings";
 import { confirmWorkspaceDanger, type WorkspaceDialogApi } from "../workspace/file-prompts";
 import { setRuntimeTraceEnabled } from "../runtime-trace";
 import {
@@ -305,6 +310,22 @@ export function createHighlightPreprocessController(
     syncUi();
   }
 
+  // Only the root attribute changes: the CSS picks the fade from it, so the
+  // decorations and the theme stay as they are.
+  function applyInactiveDimStrength(strength: InactiveDimStrength, options?: { announce?: boolean }): void {
+    if (state.inactiveDimStrength !== strength) {
+      state.inactiveDimStrength = strength;
+      state.root.dataset.inactiveDimStrength = strength;
+      persistInactiveDimStrength(strength);
+      if (options?.announce !== false) {
+        deps.setStatus(state, deps.text(state, "status.highlightSettings.dimStrength.changed", {
+          strength: deps.text(state, `layout.highlightSettings.dimStrength.${strength}`),
+        }));
+      }
+    }
+    syncUi();
+  }
+
   async function applyRuntimeTraceEnabledSetting(enabled: boolean): Promise<void> {
     const nextEnabled = !!enabled;
     const previousEnabled = state.runtimeTraceEnabled;
@@ -340,6 +361,7 @@ export function createHighlightPreprocessController(
   const resetSettingsScope: Record<SettingsResetScope, () => Promise<void>> = {
     editor: async () => {
       await analysis.applyInactiveDimmingSetting(DEFAULT_INACTIVE_DIMMING, { announce: false });
+      applyInactiveDimStrength(DEFAULT_INACTIVE_DIM_STRENGTH, { announce: false });
       applyLineWrapSetting(DEFAULT_LINE_WRAP, { announce: false });
       deps.resetScreenLayout();
     },
@@ -409,6 +431,7 @@ export function createHighlightPreprocessController(
       void refreshBridgeStateForCurrentFile();
     },
     onToggleLineWrap: () => applyLineWrapSetting(!state.lineWrapEnabled),
+    onChangeInactiveDimStrength: (strength) => applyInactiveDimStrength(strength),
     onToggleInactiveDimming: async () => {
       await analysis.applyInactiveDimmingSetting(!state.inactiveDimmingEnabled);
     },

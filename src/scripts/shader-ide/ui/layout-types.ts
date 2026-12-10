@@ -70,6 +70,7 @@ export type ViewerLayout = {
   /** "Dim inactive code" switches: Display settings and the Analyzer panel. */
   inactiveRangeToggleEls: HTMLButtonElement[];
   lineWrapToggleEl: HTMLButtonElement;
+  inactiveDimStrengthButtonEls: HTMLButtonElement[];
   highlightSettingsClearRecentHistoryEl: HTMLButtonElement;
   /** "Reset all" and one button per group (state/settings-reset.ts). */
   highlightSettingsResetButtonEls: HTMLButtonElement[];

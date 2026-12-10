@@ -71,6 +71,7 @@ export function queryViewerLayout(root: HTMLElement): ViewerLayout {
     highlightSettingsPanelAnalyzerEl: root.querySelector<HTMLElement>("[data-ide-highlight-settings-panel-analyzer]")!,
     inactiveRangeToggleEls: [...root.querySelectorAll<HTMLButtonElement>("[data-ide-inactive-range-toggle]")],
     lineWrapToggleEl: root.querySelector<HTMLButtonElement>("[data-ide-line-wrap-toggle]")!,
+    inactiveDimStrengthButtonEls: [...root.querySelectorAll<HTMLButtonElement>("[data-ide-inactive-dim-strength]")],
     highlightSettingsClearRecentHistoryEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-clear-recent-history]")!,
     highlightSettingsResetButtonEls: [...root.querySelectorAll<HTMLButtonElement>("[data-ide-highlight-settings-reset]")],
     highlightSettingsResetWorkspaceEl: root.querySelector<HTMLButtonElement>("[data-ide-highlight-settings-reset-workspace]")!,

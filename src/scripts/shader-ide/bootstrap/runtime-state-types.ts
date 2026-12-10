@@ -10,6 +10,7 @@ import type { UnityLanguageCatalog } from "../language/catalog";
 import type { ViewerLocale } from "../i18n";
 import type { HighlightMacroPresetId } from "../highlight-macro-controls";
 import type { RenderingEnvironmentState } from "./rendering-environment-state";
+import type { InactiveDimStrength } from "./constants";
 import { createDocumentState } from "../state/document-state";
 import { createInitialUiState } from "../state/ui-state";
 import {
@@ -166,6 +167,7 @@ export type RuntimeState = {
   runtimeTraceEnabled: boolean;
   /** "Dim inactive code": the symbol colors and the line fade together. */
   inactiveDimmingEnabled: boolean;
+  inactiveDimStrength: InactiveDimStrength;
   lineWrapEnabled: boolean;
   highlightMacroSearchQuery: string;
   highlightMacroPresetId: HighlightMacroPresetId;
@@ -234,6 +236,7 @@ export type CreateRuntimeStateArgs = {
   storedAnalysisBridgeSettings: Map<string, AnalysisBridgeSettings>;
   runtimeTraceEnabled: boolean;
   inactiveDimmingEnabled: boolean;
+  inactiveDimStrength: InactiveDimStrength;
   lineWrapEnabled: boolean;
   quickStartGroups: QuickStartGroup[];
   initialZoomPercent: number;
