@@ -1,7 +1,7 @@
 ---
 title: Unity 셰이더 패키지 갱신 절차
 status: active
-updated: 2026-12-02
+updated: 2026-12-10
 current: Unity 6000.6.11f1 / URP·Core 17.6.0
 ---
 
@@ -95,6 +95,7 @@ IDE가 보여주고 색인하는 셰이더 원본(`Packages/`)을 새 Unity 버�
 17. 패키지 교체와 생성 데이터를 각각 별도 커밋으로 남긴다.
     - `Update Unity shader packages to <에디터 버전> (URP/Core <패키지 버전>)`
     - `Regenerate shader index for URP/Core <패키지 버전>`
+18. 배포할 때 사이트 버전의 MINOR를 올리고, 같은 production 커밋에 패키지 태그 `unity-<에디터 버전>`을 단다. 태그 메시지에는 3.4에서 메모한 변경을 적는다(`DEPLOYMENT.md` §7).
 
 ## 4. 문제 해결
 

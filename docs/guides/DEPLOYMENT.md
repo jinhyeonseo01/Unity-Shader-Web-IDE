@@ -26,11 +26,17 @@ Cloudflare Pages의 git 연동이 `production` push마다 **사이트만** 빌�
 git checkout main
 pnpm verify                 # 전체 검증(약 3분)
 pnpm release:index          # 색인 입력이 바뀌었을 때만 무언가 바뀐다
-git add release/index-v5 && git commit   # 바뀐 것이 있을 때
+# package.json의 version을 새 버전으로(§7.1)
+git add release/index-v5 package.json && git commit   # "Release vX.Y.Z"
 git checkout production && git merge --no-ff main
-git push origin production
-git checkout dev
+git tag -a vX.Y.Z -F <노트 파일>                       # §7.2
+git tag -a unity-<에디터 버전> -F <패키지 노트 파일>    # 셰이더 소스를 바꾼 배포만(§7.3)
+git push origin production main vX.Y.Z [unity-<에디터 버전>]
+gh release create vX.Y.Z --title "vX.Y.Z: <요약>" --notes-file <노트 파일>
+git checkout dev && git merge main   # main의 릴리스 커밋을 dev에 되돌린다
 ```
+
+노트 파일은 저장소에 두지 않는다. 태그 메시지와 GitHub Release가 기록이다.
 
 ## 4. 주의
 
@@ -51,3 +57,47 @@ git checkout dev
 
 - 운영 사이트에서 IDE가 새 색인을 읽는지(`current.json`의 `root`).
 - 검색엔진 등록은 사람 작업이다(`docs/BACKLOG.md`).
+
+## 7. 태그와 릴리스 노트
+
+태그는 두 축이다. 사이트 버전은 사용자가 보는 기능이 바뀔 때, 셰이더 소스는 Unity 패키지를 갈아탈 때 바뀐다. 둘 다 production에 배포한 머지 커밋에 메시지가 있는 태그(`git tag -a`)로 단다. 그래서 태그는 언제나 실제로 배포된 상태를 가리킨다.
+
+| 태그 | 무엇 | 언제 | GitHub Release |
+|---|---|---|---|
+| `vX.Y.Z` | 사이트 버전 | production 배포마다 하나. 태그 없는 배포는 없다 | 만든다 |
+| `unity-<에디터 버전>` (예: `unity-6000.6.11f1`) | 사이트가 보여주는 셰이더 소스의 판(`Packages/UNITY_PACKAGE_SOURCE.json`의 `editorVersion`). URP·Core 버전과 Built-in CGIncludes가 모두 이 에디터 판에서 나온다 | 그 소스를 처음 배포할 때 | 만들지 않는다. Release 목록의 Latest가 사이트 버전만 가리키게 한다 |
+
+지금 배포본의 소스는 `git describe --tags --match "unity-*" --abbrev=0 production`으로 알 수 있다. `v1.0.0`은 이 규칙 전에 단 가벼운 태그라 그대로 둔다.
+
+### 7.1 사이트 버전을 올리는 기준
+
+| 자리 | 언제 | 예 |
+|---|---|---|
+| MAJOR | 사용자가 가진 것이 더는 안 될 때: 공유 링크·임베드 URL, 워크스페이스 파일 | 옛 주소가 다른 페이지나 404로 가는 경로 변경 |
+| MINOR | 새 기능, 눈에 보이는 동작 변경, Unity 패키지 갱신 | 흐림 강도 설정, 패널 재구성 |
+| PATCH | 버그 수정과 번역 수정만 있을 때 | |
+
+- 이 저장소는 호환 계층을 두지 않으므로 URL이나 저장 형식을 바꾸는 변경은 MAJOR 후보다. 옛 주소가 301로 같은 페이지에 닿으면(2026-12-10 영어를 루트로 옮김) MAJOR가 아니다.
+- 저장된 설정이 기본값으로 돌아가는 것은 MAJOR가 아니다. 릴리스 노트에 적는다.
+- 한 배포에 여러 종류가 섞이면 가장 높은 자리를 올린다.
+- `package.json`의 `version`을 태그와 같게 맞춘다(main에서 색인과 함께 커밋).
+
+### 7.2 사이트 릴리스 노트
+
+태그 메시지와 GitHub Release 본문은 같은 글이고 영어로 쓴다.
+
+- 제목(태그 메시지 첫 줄, Release 이름): `vX.Y.Z: <한 줄 요약>`
+- 섹션 순서: `## Breaking`(MAJOR일 때만: 무엇이 안 되고 어떻게 하면 되는지), `## New`, `## Changed`, `## Fixed`. 빈 섹션은 뺀다.
+- 사용자의 말로 쓴다. 내부 이름(file view, 함수 이름, 커밋 제목)은 쓰지 않는다. 화면 이름(패널, 설정, 버튼)은 영어 UI 문구 그대로 쓴다.
+- 기본값으로 돌아가는 설정과 바뀐 URL은 Changed에 적는다.
+- 끝에 `## Shader sources` 표(패키지와 버전, Built-in CGIncludes는 에디터 버전)를 매번 붙인다. 소스를 바꾼 배포는 New에도 한 줄 적는다.
+- 초안은 직전 태그 이후 `dev` → `main` 머지 메시지에서 모은다: `git log --first-parent --format=%B <직전 태그>..main`. 그래서 `dev` → `main` 머지 메시지에는 사용자가 보는 변화를 항목으로 적는다.
+
+### 7.3 패키지 태그 메시지
+
+영어로 쓴다.
+
+- 첫 줄: `Unity <에디터 버전> shader sources (URP/Core <패키지 버전>)`
+- 패키지와 버전 표, 셰이더 파일 수, 색인 규모(색인한 파일 수, 검색 심볼 수)
+- 직전 패키지 태그에서 추가·삭제·내용이 바뀐 셰이더 파일과 눈에 띄는 변화(`UNITY_PACKAGE_UPDATE.md` 3.4에서 메모한 것)
+- 이 소스를 처음 배포한 사이트 버전
