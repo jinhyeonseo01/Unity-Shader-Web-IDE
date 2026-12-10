@@ -149,6 +149,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.analyzer.summary.loading": "불러오는 중…",
   "layout.highlightSettings.analyzer.summary.noFile": "파일을 열면 무엇으로 분석하는지 보입니다.",
   "layout.highlightSettings.analyzer.summary.shaderlab": ".shader 파일은 자기 Pass에서 분석합니다.",
+  "layout.highlightSettings.analyzer.summary.ownPasses": "Pass들이 함께 쓰는 코드(HLSLINCLUDE)는 {program} 기준으로 보여 줍니다.",
   "layout.highlightSettings.analyzer.summary.unsupported": ".hlsl, .hlsli, .cginc 파일만 셰이더의 Pass에서 분석합니다.",
   "layout.highlightSettings.analyzer.summary.unavailable": "이 파일은 셰이더의 Pass에서 분석할 수 없습니다.",
   "layout.highlightSettings.analyzer.summary.standalone": "이 파일은 셰이더 Pass 안에서 분석되지 않으므로 host가 없습니다.",

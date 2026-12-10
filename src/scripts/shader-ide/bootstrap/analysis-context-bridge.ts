@@ -1,7 +1,8 @@
 // Host setting of the current file for the analyzer panel. A package header
 // is analyzed inside a pass of a host `.shader`; the analysis core (in the
 // worker) says which passes of that shader include the header, which one the
-// index rule picks and which one is in use. This module only lists the host
+// index rule picks and which one is in use. A `.shader` is its own host: its
+// pass setting is the pass its shared code (HLSLINCLUDE) shows as. This module only lists the host
 // shaders and turns that answer into the panel's state; the profile provider
 // (bootstrap.ts) sends the stored choice with every analysis request.
 
@@ -84,6 +85,7 @@ export async function refreshAnalysisBridgeState(
     ownerFileId,
     applicable: false,
     readOnlyReason,
+    ownPasses: false,
     settings,
     hostCandidates,
     hostShaderFileId: null,
@@ -100,21 +102,25 @@ export async function refreshAnalysisBridgeState(
   const currentFile = state.documentState.filesById.get(ownerFileId)
     || getVirtualFileById(state.virtualWorkspace, ownerFileId);
   if (!currentFile) return store(readOnly("missing"));
-  if ((currentFile as { language?: string }).language === "shaderlab") return store(readOnly("shaderlab"));
+  const ownPasses = (currentFile as { language?: string }).language === "shaderlab";
   const lowerPath = displayPathOf(state, ownerFileId).toLowerCase();
-  if (!ANALYSIS_BRIDGE_HLSL_EXTENSIONS.some((ext) => lowerPath.endsWith(ext))) return store(readOnly("unsupported"));
+  if (!ownPasses && !ANALYSIS_BRIDGE_HLSL_EXTENSIONS.some((ext) => lowerPath.endsWith(ext))) return store(readOnly("unsupported"));
 
   const choice = await analysisHostChoice(ownerFileId);
-  if (choice === false) return store(readOnly("standalone"));
+  if (choice === false) return store(readOnly(ownPasses ? "shaderlab" : "standalone"));
   if (!choice) return store(readOnly("missing"));
   // The index host may be a built-in analysis host, which is not a listed file.
-  const candidates = hostCandidates.some((option) => option.fileId === choice.shader)
-    ? hostCandidates
-    : [{ fileId: choice.shader, displayPath: choice.shader }, ...hostCandidates];
+  // A .shader lists only itself.
+  const candidates = ownPasses
+    ? [{ fileId: ownerFileId, displayPath: displayPathOf(state, ownerFileId) }]
+    : hostCandidates.some((option) => option.fileId === choice.shader)
+      ? hostCandidates
+      : [{ fileId: choice.shader, displayPath: choice.shader }, ...hostCandidates];
   return store({
     ownerFileId,
     applicable: true,
     readOnlyReason: null,
+    ownPasses,
     settings,
     hostCandidates: candidates,
     hostShaderFileId: choice.shader,

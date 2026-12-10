@@ -91,7 +91,7 @@ export class WorkspaceAnalyzer {
   ): Promise<{ services: UnitServices; rounds: number; passName: string | null } | null> {
     const run = await this.preprocessUnit(fileId, cursorLine, options);
     if (!run) return null;
-    return { services: UnitServices.analyze(run.result, this.options.declarations?.() ?? null), rounds: run.rounds, passName: run.passName };
+    return { services: UnitServices.analyze(run.result, this.options.declarations?.() ?? null, run.pass), rounds: run.rounds, passName: run.passName };
   }
 
   /** Files of a unit, preprocessed only (no parse or binding): which headers a pass includes. */
@@ -104,7 +104,7 @@ export class WorkspaceAnalyzer {
     fileId: string,
     cursorLine: number,
     options: { keywords?: string[]; pass?: { subShader: number; pass: number } },
-  ): Promise<{ result: PreprocessResult; rounds: number; passName: string | null } | null> {
+  ): Promise<{ result: PreprocessResult; rounds: number; passName: string | null; pass: { subShader: number; pass: number } | null } | null> {
     await this.sourceText(fileId);
     const file = this.load(fileId);
     if (!file) return null;
@@ -117,7 +117,7 @@ export class WorkspaceAnalyzer {
       return { ...split, platform: split.platform ?? this.options.platform ?? DEFAULT_UNITY_PLATFORM };
     };
 
-    const runOnce = (): { result: PreprocessResult; passName: string | null } | null => {
+    const runOnce = (): { result: PreprocessResult; passName: string | null; pass: { subShader: number; pass: number } | null } | null => {
       if (fileId.endsWith(".shader")) {
         const structure = scanShaderStructure(file);
         let target: { sub: number; pass: number; name: string | null } | null = null;
@@ -137,7 +137,7 @@ export class WorkspaceAnalyzer {
           file, structure, subShaderIndex: target.sub, passIndex: target.pass, platform, stage: "fragment",
           keywords, settings, resolveInclude: this.resolveInclude, loadFile: this.load,
         });
-        return unit ? { result: unit.result, passName: target.name } : null;
+        return unit ? { result: unit.result, passName: target.name, pass: { subShader: target.sub, pass: target.pass } } : null;
       }
       const { platform, settings, keywords } = profileOf(null);
       const result = preprocess({
@@ -149,7 +149,7 @@ export class WorkspaceAnalyzer {
         resolveInclude: this.resolveInclude,
         loadFile: this.load,
       });
-      return { result, passName: null };
+      return { result, passName: null, pass: null };
     };
 
     let rounds = 0;

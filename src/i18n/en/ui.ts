@@ -148,6 +148,7 @@ export const VIEWER_TEXT = {
   "layout.highlightSettings.analyzer.summary.loading": "Loading…",
   "layout.highlightSettings.analyzer.summary.noFile": "Open a file to see what it is analyzed with.",
   "layout.highlightSettings.analyzer.summary.shaderlab": "A .shader file is analyzed in its own passes.",
+  "layout.highlightSettings.analyzer.summary.ownPasses": "Code its passes share (HLSLINCLUDE) shows as {program} compiles it.",
   "layout.highlightSettings.analyzer.summary.unsupported": "Only .hlsl, .hlsli and .cginc files are analyzed in a shader's pass.",
   "layout.highlightSettings.analyzer.summary.unavailable": "This file cannot be analyzed in a shader's pass.",
   "layout.highlightSettings.analyzer.summary.standalone": "This file is not analyzed inside a shader pass, so it has no host.",

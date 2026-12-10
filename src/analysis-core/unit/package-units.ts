@@ -9,18 +9,17 @@ import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
 import { passListLabel, shaderStructureOutline } from "../shaderlab/shaderlab-outline";
 import type { UnitServices } from "../services/services";
 import { defaultHost, type HostPass } from "./host-bridge";
+import { defaultViewPass, passKey, shaderLineOwners, viewPassOf, type PassId } from "./unity-pass-unit";
 import type { WorkspaceAnalyzer } from "./workspace-analyzer";
 
 /** Analysis context of a package file, as written in its Index v5 unit. */
 export type PackageContext = { kind: string; shader?: string; subShader?: number; pass?: number };
 
-/** A pass of a `.shader`, by SubShader and pass index. */
-export type PassId = { subShader: number; pass: number };
-
 /**
  * Host pass a header is analyzed in instead of its index context (the viewer's
  * host setting): a `.shader` and one of its passes, or null for the pass the
- * index rule picks in that shader (`autoHostPass`).
+ * index rule picks in that shader (`autoHostPass`). For a .shader itself
+ * (`shader` is the file): the pass its shared code shows as (`shaderLineOwners`).
  */
 export type AnalysisHost = { shader: string; pass: PassId | null };
 
@@ -120,9 +119,9 @@ export class PackageUnits {
 
   /**
    * Every unit the file is analyzed in under `keywords` (sorted, unique). With
-   * `line`, a .shader gives only the pass containing it (else its first pass).
-   * With `host`, a header is analyzed in that host's pass when one includes
-   * it. Empty for unknown contexts.
+   * `line`, a .shader gives only the pass that owns it (`shaderLineOwners`,
+   * under the view pass `host.pass`). With `host`, a header is analyzed in
+   * that host's pass when one includes it. Empty for unknown contexts.
    */
   async unitsFor(fileId: string, context: PackageContext, keywords: readonly string[], line?: number, host?: AnalysisHost | null): Promise<UnitServices[]> {
     const done = (list: Array<UnitServices | null>) => list.filter((s): s is UnitServices => s !== null);
@@ -136,13 +135,46 @@ export class PackageUnits {
     if (context.kind === "standalone") return done([await this.analyze(fileId, keywords)]);
     if (context.kind === "own-passes") {
       let passes = await this.passes(fileId);
-      if (line !== undefined && passes.length > 0) passes = [passes.find((p) => line >= p.startLine && line <= p.endLine) ?? passes[0]];
+      const text = line !== undefined && passes.length > 0 ? await this.analyzer.sourceText(fileId) : null;
+      if (line !== undefined && text !== null) {
+        const owner = lineOwner(new SourceFile(fileId, text), line, host?.shader === fileId ? host.pass : null);
+        passes = passes.filter((p) => passKey(p) === owner).slice(0, 1);
+      }
       const units: Array<UnitServices | null> = [];
       for (const p of passes) units.push(await this.analyze(fileId, keywords, p));
       return done(units);
     }
     return [];
   }
+}
+
+/**
+ * The pass of a .shader that answers for `line`: its owner under the view
+ * pass (`shaderLineOwners`); a line no pass compiles (ShaderLab) goes to the
+ * view pass.
+ */
+export function lineOwner(file: SourceFile, line: number, view: PassId | null): string | null {
+  const structure = scanShaderStructure(file);
+  const fallback = viewPassOf(structure, view);
+  return shaderLineOwners(structure, view).get(line) ?? (fallback ? passKey(fallback) : null);
+}
+
+/** A pass of a .shader its shared code can show as, as the pass selector lists it. */
+export type ViewPassChoice = PassId & { label: string };
+
+/**
+ * The passes of a .shader its shared code can show as (those with a
+ * program), the auto pass (`defaultViewPass`) and the one in use: `view`
+ * when it is one of them, else the auto pass.
+ */
+export function shaderViewPass(file: SourceFile, view: PassId | null): { choices: ViewPassChoice[]; auto: PassId | null; active: PassId | null } {
+  const structure = scanShaderStructure(file);
+  const outline = new Map(shaderStructureOutline(file, structure).map((row) => [row.symbolId, row]));
+  const choices: ViewPassChoice[] = structure.subShaders.flatMap((sub) => sub.passes.filter((pass) => pass.program).map((pass) => {
+    const name = outline.get(`${file.fileId}#pass:${sub.index}.${pass.index}`)?.name ?? pass.name ?? `Pass ${pass.index}`;
+    return { subShader: sub.index, pass: pass.index, label: passListLabel({ name, lightMode: pass.lightMode, subShader: sub.index }, structure.subShaders.length) };
+  }));
+  return { choices, auto: defaultViewPass(structure), active: viewPassOf(structure, view) };
 }
 
 /**

@@ -105,7 +105,10 @@ export type AnalysisBridgeResolvedState = {
   ownerFileId: string;
   applicable: boolean;
   // standalone: no host pass analyzes the file (a workspace file, a header no pass includes).
+  // shaderlab: a .shader without a pass that has a program.
   readOnlyReason: "missing" | "shaderlab" | "unsupported" | "standalone" | null;
+  // A .shader is its own host: the pass is the one its shared code shows as.
+  ownPasses: boolean;
   settings: AnalysisBridgeSettings;
   hostCandidates: AnalysisBridgeOption[];
   hostShaderFileId: string | null; // the shader in use

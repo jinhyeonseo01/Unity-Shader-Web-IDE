@@ -196,14 +196,16 @@ const ANALYZED_CONTEXTS = new Set(["host", "own-passes", "standalone"]);
 export async function resolveProfile(fileId: string): Promise<ResolvedProfile> {
   const input = profileInput(fileId);
   const key = profileKey(fileId);
-  if (!isPackageFileId(fileId)) return { key, keywords: input.keywords, host: null, source: "analysis" };
+  // A .shader names itself as host with the pass its shared code shows as; the index is built for the auto pass.
+  const viewHost = fileId.endsWith(".shader") && input.hostShader === fileId && input.hostPass ? { shader: fileId, pass: input.hostPass } : null;
+  if (!isPackageFileId(fileId)) return { key, keywords: input.keywords, host: viewHost, source: "analysis" };
   const client = await getClient();
   const context = client ? ((await client.unit(fileId).catch(() => null))?.context as { kind?: string; shader?: string } | undefined) : undefined;
   if (!context?.kind || !ANALYZED_CONTEXTS.has(context.kind)) return { key, keywords: input.keywords, host: null, source: "index" };
   // The auto pass of the index's own shader is the index context (the same rule), so it needs no host.
   const host = context.kind === "host" && input.hostShader && (input.hostShader !== context.shader || input.hostPass !== null)
     ? { shader: input.hostShader, pass: input.hostPass }
-    : null;
+    : viewHost;
   return { key, keywords: input.keywords, host, source: input.keywords.length === 0 && !host ? "index" : "analysis" };
 }
 
@@ -638,9 +640,11 @@ export function workerFileView(fileId: string, text: string, profile: ResolvedPr
  * The host choice of a package header analyzed in a host pass: the index's host
  * shader, the shader in use (the chosen one, else the index's), its passes
  * that include the header with their list labels, the pass the index rule
- * picks among them and the pass in use. False for a file no host pass
- * analyzes (a workspace file, a standalone header); null when the worker did
- * not answer.
+ * picks among them and the pass in use. A .shader (package or workspace) is
+ * its own host: its passes with a program, the auto pass its shared code
+ * shows as and the one in use. False for a file no host pass analyzes (a
+ * workspace header, a standalone header, a .shader without a program); null
+ * when the worker did not answer.
  */
 export type AnalysisHostChoice = {
   indexShader: string;
@@ -651,7 +655,7 @@ export type AnalysisHostChoice = {
 };
 
 export async function analysisHostChoice(fileId: string): Promise<AnalysisHostChoice | false | null> {
-  if (!isPackageFileId(fileId)) return false;
+  if (!isPackageFileId(fileId) && !(fileId.endsWith(".shader") && isWorkspaceAnalyzableFile(fileId))) return false;
   const input = profileInput(fileId);
   const profile: ResolvedProfile = {
     key: profileKey(fileId),

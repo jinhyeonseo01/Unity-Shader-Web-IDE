@@ -37,7 +37,7 @@ function dynamicBranchSegment(builtinConstants: readonly string[], dynamicKeywor
   return lines.length > 0 ? { file: new SourceFile(UNITY_GENERATED_FILE_ID, lines.map((l) => `${l}\n`).join("")) } : null;
 }
 import { preprocess, type PreprocessResult, type Segment } from "../preprocess/preprocessor";
-import { scanShaderStructure, type ShaderStructure } from "../shaderlab/shaderlab-structure";
+import { scanShaderStructure, type ProgramBlock, type ShaderStructure } from "../shaderlab/shaderlab-structure";
 
 // Defines Unity injects, from tools/oracle (DefineProbe.cs, DefineProbeExtra.cs
 // -> summarize-define-probe.mjs). Nothing below is
@@ -281,9 +281,65 @@ export function passSegments(file: SourceFile, structure: ShaderStructure, subSh
   const sub = structure.subShaders[subShaderIndex];
   const pass = sub?.passes[passIndex];
   if (!pass || !pass.program) return null;
-  const blocks = [...structure.includes, ...sub.includes, ...pass.includes, pass.program];
-  const segments: Segment[] = blocks.map((block) => ({ file, start: block.start, end: block.end }));
+  const segments: Segment[] = passBlocks(structure, sub, pass).map((block) => ({ file, start: block.start, end: block.end }));
   return pass.program.language === "cg" ? [{ file: CG_PROLOGUE }, ...segments] : segments;
+}
+
+// The program blocks a pass compiles, in order: the Shader's and its
+// SubShader's include blocks, its own include blocks, then its program.
+function passBlocks(structure: ShaderStructure, sub: ShaderStructure["subShaders"][number], pass: ShaderStructure["subShaders"][number]["passes"][number]): ProgramBlock[] {
+  return [...structure.includes, ...sub.includes, ...pass.includes, ...(pass.program ? [pass.program] : [])];
+}
+
+/** A pass of a .shader, by SubShader and pass index. */
+export type PassId = { subShader: number; pass: number };
+
+/** A pass of a .shader as one string, `subShader.pass`. */
+export const passKey = (pass: PassId): string => `${pass.subShader}.${pass.pass}`;
+
+/**
+ * The pass a .shader's shared code shows as when none is chosen: the first
+ * Forward pass (by LightMode or name), the pass a material draws with, else
+ * the first pass with a program, as Unity prefers the first SubShader.
+ */
+export function defaultViewPass(structure: ShaderStructure): PassId | null {
+  const passes = structure.subShaders.flatMap((sub) => sub.passes.filter((p) => p.program).map((p) => ({ sub, p })));
+  const pick = passes.find(({ p }) => /forward/i.test(`${p.lightMode ?? ""} ${p.name ?? ""}`)) ?? passes[0];
+  return pick ? { subShader: pick.sub.index, pass: pick.p.index } : null;
+}
+
+/** `view` when it is a pass of `structure` with a program, else the auto pass (`defaultViewPass`). */
+export function viewPassOf(structure: ShaderStructure, view: PassId | null): PassId | null {
+  const valid = view && structure.subShaders[view.subShader]?.passes[view.pass]?.program;
+  return valid ? view : defaultViewPass(structure);
+}
+
+/**
+ * The pass whose compile shows each line of a .shader that a pass compiles:
+ * `view` where it compiles the line, else the first pass that does. Passes
+ * can take different branches of one `#if` chain in code they share
+ * (HLSLINCLUDE): ForwardLit the `#elif`, ShadowCaster the `#else`. Neither a
+ * union nor an intersection of their results is code any one compile sees,
+ * so each line shows one pass's: shared code the view pass's, a pass's own
+ * program that pass's. `view` null (or not a pass with a program): the auto
+ * pass (`defaultViewPass`).
+ * ShaderLab lines have no owner.
+ */
+export function shaderLineOwners(structure: ShaderStructure, view: PassId | null): Map<number, string> {
+  const owners = new Map<number, string>();
+  const viewKey = passKey(viewPassOf(structure, view) ?? { subShader: -1, pass: -1 });
+  for (const sub of structure.subShaders) {
+    for (const pass of sub.passes) {
+      if (!pass.program) continue;
+      const key = passKey({ subShader: sub.index, pass: pass.index });
+      for (const block of passBlocks(structure, sub, pass)) {
+        for (let line = block.startLine; line <= block.endLine; line += 1) {
+          if (key === viewKey || !owners.has(line)) owners.set(line, key);
+        }
+      }
+    }
+  }
+  return owners;
 }
 
 export type PragmaFacts = {
