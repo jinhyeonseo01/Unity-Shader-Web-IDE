@@ -31,7 +31,8 @@ import { SourceFile } from "../../../analysis-core/text/source-file";
 import { scanShaderStructure } from "../../../analysis-core/shaderlab/shaderlab-structure";
 import { shaderStructureOutline } from "../../../analysis-core/shaderlab/shaderlab-outline";
 import { parseKeywordGroups, type KeywordGroup } from "../../../analysis-core/profile/build-profile";
-import { PackageUnits, type AnalysisHost, type PackageContext } from "../../../analysis-core/unit/package-units";
+import { PackageUnits, lineOwner, shaderViewPass, type AnalysisHost, type PackageContext } from "../../../analysis-core/unit/package-units";
+import { passKey, type PassId } from "../../../analysis-core/unit/unity-pass-unit";
 import { analysisHostIncludes, isAnalysisHost } from "../../../analysis-core/unit/builtin-hosts";
 import { fileViewFromUnits, type FileView } from "../../../analysis-core/services/file-view";
 import { signatureHelp } from "../../../analysis-core/services/signature-help";
@@ -191,23 +192,26 @@ const analyzer = new WorkspaceAnalyzer({
 const cache = new Map<string, { text: string; services: UnitServices }>();
 
 // .shader pass programs (each is its own translation unit), by file text.
-type PassProgram = { startLine: number; endLine: number };
+type PassProgram = { key: string; startLine: number };
 const passCache = new Map<string, { text: string; passes: PassProgram[] }>();
 function shaderPasses(fileId: string, text: string): PassProgram[] {
   const cached = passCache.get(fileId);
   if (cached?.text === text) return cached.passes;
   const passes = scanShaderStructure(new SourceFile(fileId, text)).subShaders
-    .flatMap((sub) => sub.passes.flatMap((pass) => (pass.program ? [{ startLine: pass.program.startLine, endLine: pass.program.endLine }] : [])));
+    .flatMap((sub) => sub.passes.flatMap((pass) => (pass.program ? [{ key: passKey({ subShader: sub.index, pass: pass.index }), startLine: pass.program.startLine }] : [])));
   passCache.set(fileId, { text, passes });
   return passes;
 }
 
-// The pass containing `line` (else the first pass), as its program start line.
-function unitLineOf(fileId: string, text: string | undefined, line: number): number {
+// The pass that owns `line` under the view pass (`lineOwner`), as its program start line.
+function unitLineOf(fileId: string, text: string | undefined, line: number, view: PassId | null): number {
   if (!fileId.endsWith(".shader") || text === undefined) return line;
-  const passes = shaderPasses(fileId, text);
-  return (passes.find((p) => line >= p.startLine && line <= p.endLine) ?? passes[0])?.startLine ?? line;
+  const owner = lineOwner(new SourceFile(fileId, text), line, view);
+  return shaderPasses(fileId, text).find((p) => p.key === owner)?.startLine ?? line;
 }
+
+// The pass a .shader's shared code shows as: the host the request names for the file itself.
+const viewOf = (req: Request): PassId | null => (req.host?.shader === req.fileId ? req.host.pass : null);
 
 // Apply the editor's workspace snapshot. The requested file's own text comes
 // with the request (it may be newer than the snapshot). Any change drops all
@@ -229,8 +233,8 @@ function syncWorkspace(files: Array<[string, string]>, requestFileId: string): v
   if (changed) cache.clear();
 }
 
-async function servicesFor(fileId: string, text: string | undefined, line: number, keywords: string[] = []): Promise<UnitServices | null> {
-  const unitLine = unitLineOf(fileId, text, line);
+async function servicesFor(fileId: string, text: string | undefined, line: number, keywords: string[] = [], view: PassId | null = null): Promise<UnitServices | null> {
+  const unitLine = unitLineOf(fileId, text, line, view);
   const key = `${fileId.endsWith(".shader") ? `${fileId}@${unitLine}` : fileId}|${keywords.join(",")}`;
   const cached = cache.get(key);
   if (cached && text !== undefined && cached.text === text) return cached.services;
@@ -343,7 +347,7 @@ async function packageUnitsFor(fileId: string, keywords: string[], host: Analysi
 async function fileView(req: Request, keywords: string[]): Promise<(FileView & { diagnostics?: DiagnosticRow[] }) | null> {
   if (!req.fileId.startsWith("virtual:")) {
     const units = await packageUnitsFor(req.fileId, keywords, req.host ?? null);
-    return units ? fileViewFromUnits(units, req.fileId) : null;
+    return units ? fileViewFromUnits(units, req.fileId, viewOf(req)) : null;
   }
   // Workspace files also carry their diagnostics, so markers
   // come from the same analysis, document version and profile as the tokens.
@@ -351,7 +355,7 @@ async function fileView(req: Request, keywords: string[]): Promise<(FileView & {
   const diagnostics: DiagnosticRow[] = [];
   const seen = new Set<string>();
   for (const services of units) collectDiagnostics(services, req.fileId, diagnostics, seen);
-  return { ...fileViewFromUnits(units, req.fileId), diagnostics };
+  return { ...fileViewFromUnits(units, req.fileId, viewOf(req)), diagnostics };
 }
 
 // Position queries and outline of a package file under a profile other than
@@ -451,8 +455,16 @@ function collectDiagnostics(services: UnitServices, fileId: string, out: Diagnos
 }
 
 // The host choice of a package header: its index host shader unless another
-// was chosen, that shader's passes that include it, and the pass in use.
+// was chosen, that shader's passes that include it, and the pass in use. A
+// .shader (package or workspace) is its own host: its passes with a program,
+// the one its shared code shows as.
 async function analysisHost(req: Request): Promise<unknown> {
+  if (req.fileId.endsWith(".shader")) {
+    const text = req.fileId.startsWith("virtual:") ? (workspaceTexts?.get(req.fileId) ?? null) : await analyzer.sourceText(req.fileId);
+    if (text === null) return false;
+    const { choices, auto, active } = shaderViewPass(new SourceFile(req.fileId, text), viewOf(req));
+    return choices.length ? { indexShader: req.fileId, shader: req.fileId, choices, auto, active } : false;
+  }
   if (req.fileId.startsWith("virtual:")) return false;
   const context = await unitContextOf(req.fileId);
   if (context?.kind !== "host" || context.shader === undefined) return false;
@@ -480,7 +492,7 @@ async function handle(req: Request): Promise<unknown> {
   if (req.method === "outline" && req.fileId.endsWith(".shader") && req.text !== undefined) {
     return shaderOutline(req.fileId, req.text, keywords);
   }
-  const services = await servicesFor(req.fileId, req.text, line, keywords);
+  const services = await servicesFor(req.fileId, req.text, line, keywords, viewOf(req));
   if (!services) return null;
   if (req.method === "signature") {
     const file = services.unit.result.files.get(req.fileId);

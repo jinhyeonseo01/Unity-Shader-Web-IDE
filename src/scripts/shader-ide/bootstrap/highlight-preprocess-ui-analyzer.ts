@@ -50,6 +50,9 @@ function buildBridgeSummaryText(
     }
     return text(state, "layout.highlightSettings.analyzer.summary.unavailable");
   }
+  if (resolved.ownPasses) {
+    return text(state, "layout.highlightSettings.analyzer.summary.ownPasses", { program: passLabel(resolved, resolved.activePass) });
+  }
   const host = resolved.hostShaderDisplayPath || resolved.hostShaderFileId || "";
   if (!resolved.activePass) {
     return text(state, "layout.highlightSettings.analyzer.summary.noPass", { host });
@@ -79,7 +82,8 @@ export function renderAnalysisBridgeControls(
     (resolved?.applicable ? resolved.hostCandidates : []).map((option) => ({ value: option.fileId, label: option.displayPath })),
     resolved?.hostShaderFileId || "",
   );
-  hostSelectEl.disabled = disabled;
+  // A .shader's host is itself.
+  hostSelectEl.disabled = disabled || !!resolved?.ownPasses;
 
   // The first entry follows the auto pass; a stored pass that no longer
   // includes the file shows as auto too (the analysis falls back to it).

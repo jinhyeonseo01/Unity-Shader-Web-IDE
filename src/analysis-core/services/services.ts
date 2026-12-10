@@ -18,6 +18,7 @@ export type AnalyzedUnit = {
   bound: BindResult;
   macros: ReturnType<typeof bindMacros>;
   bodyNames: BodyNameOccurrence[]; // names of replacement lists the unit never expands
+  pass: { subShader: number; pass: number } | null; // the .shader pass this unit compiles; null for a file alone
 };
 
 // `bodySymbolId`: a name in a body the unit never expands (bindBodyNames).
@@ -92,11 +93,11 @@ export class UnitServices {
   }
 
   /** `declarations`: the package sources' macro declaration sites (macro-declarations.ts). */
-  static analyze(result: PreprocessResult, declarations?: MacroDeclarationTable | null): UnitServices {
+  static analyze(result: PreprocessResult, declarations?: MacroDeclarationTable | null, pass: AnalyzedUnit["pass"] = null): UnitServices {
     const ast = parseHlsl(result.tokens);
     const bound = bindUnit(ast, result.tokens);
     const macros = bindMacros(result, declarations);
-    return new UnitServices({ result, ast, bound, macros, bodyNames: bindBodyNames(result, bound, macros) });
+    return new UnitServices({ result, ast, bound, macros, bodyNames: bindBodyNames(result, bound, macros), pass });
   }
 
   private entryAt(fileId: string, offset: number): Entry | null {
