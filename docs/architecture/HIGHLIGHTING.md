@@ -33,9 +33,11 @@
 3. 뷰가 오면 **같은 틱에** 흐림 장식을 적용하고 토큰을 Monaco에 넘긴다. 그래서 토큰과 흐림이 두 프로파일을 보일 수 없다. 오는 사이 문서 버전이나 프로파일이 바뀐 뷰는 버린다.
 4. 키워드·호스트를 바꾸면(`preprocess-analysis-controller.ts` `applyAnalysisProfileChange`) 프로파일 키가 바뀌어 같은 길로 다시 만든다.
 
-Pass가 여러 개인 `.shader`는 Pass마다 분석하고, 줄마다 그 줄을 읽은 Pass **하나**의 결과로 흐린다(`mergeInactiveRanges`). 전처리기가 유닛마다 읽은 줄(`readRanges`: 세그먼트와 include된 파일)을 기록한다. 그 줄을 읽은 Pass 중 Forward Pass(LightMode나 이름에 forward)가 먼저, 없으면 앞의 Pass다(Unity도 앞의 SubShader를 먼저 쓴다). 그래서 `HLSLINCLUDE`처럼 함께 읽는 코드는 Forward Pass가 컴파일하는 대로, 각 Pass의 `HLSLPROGRAM`은 그 Pass대로 보인다.
+Pass가 여러 개인 `.shader`는 Pass마다 분석하고, 줄마다 그 줄을 맡은 Pass **하나**의 결과만 쓴다(`unity-pass-unit.ts` `shaderLineOwners`). 줄의 주인은 ShaderLab 구조로 정한다. Pass가 컴파일하는 블록은 Shader와 SubShader의 `HLSLINCLUDE`, 자기 include 블록, 자기 프로그램이다. 보기 Pass가 컴파일하는 줄은 보기 Pass가, 나머지는 그 줄을 컴파일하는 첫 Pass가 맡는다. 그래서 `HLSLINCLUDE`처럼 함께 쓰는 코드는 보기 Pass가 컴파일하는 대로, 각 Pass의 `HLSLPROGRAM`은 늘 그 Pass대로 보인다. 보기 Pass는 분석기의 **Pass**에서 고르고(`.shader`는 자기 자신이 호스트다, EDITOR.md), 기본값 자동은 Forward Pass(LightMode나 이름에 forward), 없으면 첫 Pass다(`defaultViewPass`, Unity도 앞의 SubShader를 먼저 쓴다).
 
-Pass들의 결과를 섞으면 안 된다. Pass마다 `#if` 사슬의 다른 가지를 컴파일하기 때문이다(SimpleLit 템플릿: ForwardLit은 `#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)`, ShadowCaster 등은 `#else`). 합집합(어느 Pass라도 건너뛰면 흐림)은 두 가지를 다 흐리고, 교집합(모든 Pass가 건너뛸 때만 흐림)은 두 가지를 다 살린다. 어느 쪽도 실제로 컴파일되는 코드가 아니다. 줄 하나에 Pass 하나면 사슬에서 늘 한 가지만 살아 있다. 색인 생성기도 같은 함수를 쓴다.
+흐림만이 아니라 줄의 모든 결과가 같은 Pass를 따른다. 파일 뷰(`fileViewFromUnits`)는 각 유닛에서 그 유닛이 맡은 줄의 occurrence 행·비활성 범위·비활성 span만 받는다. 그래서 흐린 줄의 이름을 다른 Pass의 해석으로 칠하지 않고 아래 `inactiveRegionTokens`가 `inactive`로 칠한다. 위치 질의(hover·정의·참조·시그니처·완성)도 그 줄을 맡은 Pass의 유닛에 묻는다(`package-units.ts` `lineOwner`, 워커 `unitLineOf`).
+
+Pass들의 결과를 섞으면 안 된다. Pass마다 `#if` 사슬의 다른 가지를 컴파일하기 때문이다(SimpleLit 템플릿: ForwardLit은 `#elif defined(MAIN_LIGHT_CALCULATE_SHADOWS)`, ShadowCaster 등은 `#else`). 합집합(어느 Pass라도 건너뛰면 흐림)은 두 가지를 다 흐리고, 교집합(모든 Pass가 건너뛸 때만 흐림)은 두 가지를 다 살린다. 어느 쪽도 실제로 컴파일되는 코드가 아니다. 줄 하나에 Pass 하나면 사슬에서 늘 한 가지만 살아 있다. 색인 생성기도 같은 규칙을 자동 보기 Pass로 쓴다(ANALYSIS_AND_INDEX.md). 다른 Pass를 고르면 워커가 다시 분석한다.
 
 비활성 구간 안의 이름은 이 프로파일에서 해석되지 않는다. 그 안의 토큰은 다른 프로파일의 색인 행, 다음으로 파일 자신의 해석된 이름, 다음으로 패키지 전역 이름의 종류로 칠하고 `inactive`를 붙인다(`inactiveRegionTokens`).
 

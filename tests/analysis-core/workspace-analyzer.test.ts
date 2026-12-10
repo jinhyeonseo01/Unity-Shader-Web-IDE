@@ -252,8 +252,10 @@ test("names of an #elif after the taken branch get tokens and hover", async () =
   assert.deepEqual([s.hover("virtual:Assets/E.shader", offset)?.title, s.hover("virtual:Assets/E.shader", offset)?.off], ["#pragma shader_feature_local _FOO", true]);
 });
 
-test("a .shader's file view shows shared code as one pass compiles it: a Forward pass, else the first", async () => {
+test("a .shader's file view shows shared code as the chosen pass compiles it, by default a Forward pass", async () => {
   const { fileViewFromUnits } = await import("../../src/analysis-core/services/file-view");
+  const { lineOwner } = await import("../../src/analysis-core/unit/package-units");
+  const { SourceFile } = await import("../../src/analysis-core/text/source-file");
   const shader = [
     'Shader "T" { SubShader {', // 1
     "HLSLINCLUDE", // 2
@@ -286,11 +288,27 @@ test("a .shader's file view shows shared code as one pass compiles it: a Forward
   const shadow = (await analyzer.analyze("virtual:Assets/P.shader", 15, { keywords: ["FORWARD_ONLY"] }))!.services;
   const forward = (await analyzer.analyze("virtual:Assets/P.shader", 23, { keywords: ["FORWARD_ONLY"] }))!.services;
   // One branch of the chain stays active, the Forward pass's, though the ShadowCaster pass comes first.
-  assert.deepEqual(fileViewFromUnits([shadow, forward], "virtual:Assets/P.shader").inactive, [
+  const auto = fileViewFromUnits([shadow, forward], "virtual:Assets/P.shader");
+  assert.deepEqual(auto.inactive, [
     { startLine: 4, endLine: 4 },
     { startLine: 8, endLine: 8 },
     { startLine: 15, endLine: 15 },
   ]);
+  // Symbols take the same pass's result: `c`, which only ShadowCaster declares, is not colored.
+  assert.deepEqual([...new Set(auto.tokens.map((t) => t.line))].filter((l) => [4, 6, 8].includes(l)), [6]);
+  // Choosing ShadowCaster flips the chain; each pass's own program stays its own.
+  const shadowView = fileViewFromUnits([shadow, forward], "virtual:Assets/P.shader", { subShader: 0, pass: 0 });
+  assert.deepEqual(shadowView.inactive, [
+    { startLine: 4, endLine: 6 },
+    { startLine: 15, endLine: 15 },
+  ]);
+  assert.deepEqual([...new Set(shadowView.tokens.map((t) => t.line))].filter((l) => [4, 6, 8].includes(l)), [8]);
+  // Hover and definition ask the pass that owns the line.
+  const file = new SourceFile("virtual:Assets/P.shader", shader);
+  assert.equal(lineOwner(file, 8, null), "0.1");
+  assert.equal(lineOwner(file, 8, { subShader: 0, pass: 0 }), "0.0");
+  assert.equal(lineOwner(file, 23, { subShader: 0, pass: 0 }), "0.1");
+  assert.equal(lineOwner(file, 12, { subShader: 0, pass: 0 }), "0.0");
 });
 
 test("dropped macro arguments: the file view's inactive spans follow the profile", async () => {

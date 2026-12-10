@@ -10,6 +10,7 @@ import { codeLines } from "../text/code-lines";
 import type { DroppedArg } from "../preprocess/preprocessor";
 import type { SourceFile } from "../text/source-file";
 import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
+import { passKey, shaderLineOwners, type PassId } from "../unit/unity-pass-unit";
 
 /** The one semantic token legend; the editor registers it as is. */
 export const SEMANTIC_LEGEND = { tokenTypes: SEMANTIC_TOKEN_TYPES, tokenModifiers: SEMANTIC_TOKEN_MODIFIERS } as const;
@@ -122,82 +123,66 @@ function buildView(fileId: string, rows: Row[], inactive: InactiveRange[], spans
   return { fileId, tokens: unique, inactive: ranges, inactiveSpans };
 }
 
-/** Lines one unit read and skipped, for `mergeInactiveRanges`. */
-export type UnitLines = { inactive: readonly InactiveRange[]; read: readonly InactiveRange[] };
-
-/**
- * Inactive lines of a file read by several units (the passes of a .shader).
- * Passes can compile different branches of one `#if` chain (ForwardLit the
- * `#elif`, ShadowCaster the `#else`), so no union or intersection of their
- * results is code any one compile sees. Each line takes the result of one
- * unit that read it instead: a Forward pass (by LightMode or name) before the
- * others, then the earlier pass, as Unity prefers the first SubShader. Shared
- * code (HLSLINCLUDE) shows as the Forward pass compiles it, and a pass's own
- * program as that pass compiles it. With one unit this is its own ranges.
- */
-export function mergeInactiveRanges(file: SourceFile | null, units: readonly UnitLines[]): InactiveRange[] {
-  if (units.length <= 1) return [...(units[0]?.inactive ?? [])];
-  const holds = (ranges: readonly InactiveRange[], line: number) => ranges.some((r) => line >= r.startLine && line <= r.endLine);
-  const programs = file ? scanShaderStructure(file).subShaders.flatMap((sub) => sub.passes).filter((p) => p.program) : [];
-  const forward = (u: UnitLines) => programs.some((p) => holds(u.read, p.program!.startLine) && /forward/i.test(`${p.lightMode ?? ""} ${p.name ?? ""}`));
-  const ranked = units.map((u, i) => ({ u, i, rank: forward(u) ? 0 : 1 })).sort((a, b) => a.rank - b.rank || a.i - b.i);
-  const owner = new Map<number, UnitLines>();
-  for (const { u } of ranked) for (const r of u.read) for (let l = r.startLine; l <= r.endLine; l += 1) if (!owner.has(l)) owner.set(l, u);
-  const out: InactiveRange[] = [];
-  for (const u of units) {
-    for (const r of u.inactive) {
-      let start: number | null = null;
-      for (let l = r.startLine; l <= r.endLine + 1; l += 1) {
-        if (l <= r.endLine && (owner.get(l) ?? u) === u) start ??= l;
-        else if (start !== null) {
-          out.push({ startLine: start, endLine: l - 1 });
-          start = null;
-        }
-      }
-    }
-  }
-  return out;
-}
-
 /**
  * View of `fileId` from the units it was analyzed in (one per pass of a
- * .shader with its own passes, else one). Identifier occurrences come before
- * macro occurrences, and earlier units before later ones.
+ * .shader with its own passes, else one). Each line of a .shader shows the
+ * result of the one pass that owns it (`shaderLineOwners`): `view` for the
+ * code it compiles, null for the auto pass. Identifier occurrences come
+ * before macro occurrences, and earlier units before later ones.
  */
-export function fileViewFromUnits(units: readonly UnitServices[], fileId: string): FileView {
+export function fileViewFromUnits(units: readonly UnitServices[], fileId: string, view: PassId | null = null): FileView {
   const identifiers: Row[] = [];
   const macros: Row[] = [];
-  const inactive: UnitLines[] = [];
-  let source: SourceFile | null = null;
+  const inactive: InactiveRange[] = [];
   const spans: InactiveSpan[] = [];
+  let owners: Map<number, string> | null = null;
   for (const services of units) {
     const file = services.unit.result.files.get(fileId);
     if (!file) continue;
+    const pass = fileId.endsWith(".shader") ? services.unit.pass : null;
+    if (pass) owners ??= shaderLineOwners(scanShaderStructure(file), view);
+    const own = pass ? passKey(pass) : null;
+    const owned = (line: number) => own === null || (owners?.get(line) ?? own) === own;
     const tokens = services.unit.result.tokens;
     for (const o of services.unit.bound.occurrences) {
       const t = tokens[o.token];
       if (t.fileId !== fileId) continue;
       const p = file.positionOf(t.start);
-      identifiers.push([p.line, p.col, t.end - t.start, o.symbolId, ROLE_CODE[o.role]]);
+      if (owned(p.line)) identifiers.push([p.line, p.col, t.end - t.start, o.symbolId, ROLE_CODE[o.role]]);
     }
     for (const o of services.unit.bodyNames) {
       if (o.location.fileId !== fileId) continue;
       const p = file.positionOf(o.location.start);
-      identifiers.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE.unexpanded]);
+      if (owned(p.line)) identifiers.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE.unexpanded]);
     }
     for (const o of services.unit.macros.occurrences) {
       if (o.location.fileId !== fileId || !o.symbolId) continue;
       const p = file.positionOf(o.location.start);
-      macros.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE[o.role]]);
+      if (owned(p.line)) macros.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE[o.role]]);
     }
-    source ??= file;
-    inactive.push({ inactive: services.unit.result.inactiveRanges.get(fileId) ?? [], read: services.unit.result.readRanges.get(fileId) ?? [] });
+    for (const r of services.unit.result.inactiveRanges.get(fileId) ?? []) inactive.push(...ownedRuns(r, owned));
     const files = services.unit.result.files;
     for (const d of services.unit.result.droppedArgs) {
-      if (d.fileId === fileId) spans.push(inactiveSpanOf(file, d, (id) => files.get(id)));
+      if (d.fileId !== fileId) continue;
+      const span = inactiveSpanOf(file, d, (id) => files.get(id));
+      if (owned(span.startLine)) spans.push(span);
     }
   }
-  return buildView(fileId, [...identifiers, ...macros], mergeInactiveRanges(source, inactive), spans);
+  return buildView(fileId, [...identifiers, ...macros], inactive, spans);
+}
+
+/** The runs of `range` whose lines `owned` keeps. */
+export function ownedRuns(range: InactiveRange, owned: (line: number) => boolean): InactiveRange[] {
+  const out: InactiveRange[] = [];
+  let start: number | null = null;
+  for (let line = range.startLine; line <= range.endLine + 1; line += 1) {
+    if (line <= range.endLine && owned(line)) start ??= line;
+    else if (start !== null) {
+      out.push({ startLine: start, endLine: line - 1 });
+      start = null;
+    }
+  }
+  return out;
 }
 
 /** Index v5 unit rows (already narrowed to one profile) of a file. */

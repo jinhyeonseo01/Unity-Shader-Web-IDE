@@ -333,6 +333,7 @@ export const VIEWER_TEXT: ViewerTextTable = {
   "layout.highlightSettings.analyzer.summary.loading": "加载中…",
   "layout.highlightSettings.analyzer.summary.noFile": "打开文件即可查看它用什么来分析。",
   "layout.highlightSettings.analyzer.summary.shaderlab": ".shader 文件在它自己的 Pass 中分析。",
+  "layout.highlightSettings.analyzer.summary.ownPasses": "各 Pass 共用的代码（HLSLINCLUDE）按 {program} 的编译结果显示。",
   "layout.highlightSettings.analyzer.summary.unsupported": "只有 .hlsl、.hlsli、.cginc 文件在着色器的 Pass 中分析。",
   "layout.highlightSettings.analyzer.summary.unavailable": "此文件无法在着色器的 Pass 中分析。",
   "layout.highlightSettings.analyzer.summary.standalone": "此文件不在着色器 Pass 中分析，因此没有宿主。",

@@ -93,10 +93,6 @@ export type PreprocessResult = {
   files: Map<string, SourceFile>;
   evidenceLines: Map<string, Set<number>>; // lines that produced output tokens
   inactiveRanges: Map<string, LineRange[]>; // lines inside skipped conditional branches
-  // Lines of each file the unit read (its segments and included files), active
-  // or not. A .shader file view picks, per line, the pass whose result it
-  // shows among the passes that read it (`mergeInactiveRanges`).
-  readRanges: Map<string, LineRange[]>;
   includes: IncludeRecord[];
   macroDefinitions: MacroDefinition[];
   macroUses: MacroUse[];
@@ -173,7 +169,6 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
     files: new Map(),
     evidenceLines: new Map(),
     inactiveRanges: new Map(),
-    readRanges: new Map(),
     includes: [],
     macroDefinitions: [],
     macroUses: [],
@@ -235,14 +230,6 @@ export function preprocess(input: PreprocessInput): PreprocessResult {
 
   const pushFile = (file: SourceFile, start?: number, end?: number, pragmasHonored = true) => {
     result.files.set(file.fileId, file);
-    const from = start ?? 0;
-    const to = Math.max(from, (end ?? file.text.length) - 1);
-    let read = result.readRanges.get(file.fileId);
-    if (!read) {
-      read = [];
-      result.readRanges.set(file.fileId, read);
-    }
-    read.push({ startLine: file.lineOf(from), endLine: file.lineOf(to) });
     stack.push({
       file,
       tokens: lex(file, { start, end }),
