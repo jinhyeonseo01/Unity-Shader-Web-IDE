@@ -464,7 +464,7 @@ for (const fileId of fileIds) {
   const structure = fileId.endsWith(".shader")
     ? shaderStructureOutline(load(fileId)).map((r) => [r.symbolId, r.kind, r.name, r.line, r.col, r.length, r.lightMode])
     : undefined;
-  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(mergeInactiveRanges(a.inactive ?? []).map((r) => [r.startLine, r.endLine])), ...(a.inactiveSpans.length ? { inactiveSpans: sortedSpans(a.inactiveSpans) } : {}), structure });
+  write(`units/${key}.json`, { schema: 5, fileId, context, symbols, refs: a.refs, occurrences, macroOccurrences, inactive: sortedRanges(mergeInactiveRanges(load(fileId), a.inactive ?? []).map((r) => [r.startLine, r.endLine])), ...(a.inactiveSpans.length ? { inactiveSpans: sortedSpans(a.inactiveSpans) } : {}), structure });
   // raw source text, fetched by the workspace analysis worker for includes
   fs.mkdirSync(path.join(outDir, "sources"), { recursive: true });
   fs.writeFileSync(path.join(outDir, "sources", `${key}.txt`), load(fileId).text, "utf8");

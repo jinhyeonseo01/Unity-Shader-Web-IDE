@@ -9,6 +9,7 @@ import { SEMANTIC_TOKEN_MODIFIERS, SEMANTIC_TOKEN_TYPES, tokenTypeFor, type Sema
 import { codeLines } from "../text/code-lines";
 import type { DroppedArg } from "../preprocess/preprocessor";
 import type { SourceFile } from "../text/source-file";
+import { scanShaderStructure } from "../shaderlab/shaderlab-structure";
 
 /** The one semantic token legend; the editor registers it as is. */
 export const SEMANTIC_LEGEND = { tokenTypes: SEMANTIC_TOKEN_TYPES, tokenModifiers: SEMANTIC_TOKEN_MODIFIERS } as const;
@@ -121,25 +122,33 @@ function buildView(fileId: string, rows: Row[], inactive: InactiveRange[], spans
   return { fileId, tokens: unique, inactive: ranges, inactiveSpans };
 }
 
+/** Lines one unit read and skipped, for `mergeInactiveRanges`. */
+export type UnitLines = { inactive: readonly InactiveRange[]; read: readonly InactiveRange[] };
+
 /**
- * Inactive lines of a file read by several units (the passes of a .shader):
- * a line stays inactive only where every unit that read it skipped it, so
- * shared code one pass compiles is not dimmed because another pass skips it.
- * With one unit this is its own ranges.
+ * Inactive lines of a file read by several units (the passes of a .shader).
+ * Passes can compile different branches of one `#if` chain (ForwardLit the
+ * `#elif`, ShadowCaster the `#else`), so no union or intersection of their
+ * results is code any one compile sees. Each line takes the result of one
+ * unit that read it instead: a Forward pass (by LightMode or name) before the
+ * others, then the earlier pass, as Unity prefers the first SubShader. Shared
+ * code (HLSLINCLUDE) shows as the Forward pass compiles it, and a pass's own
+ * program as that pass compiles it. With one unit this is its own ranges.
  */
-export function mergeInactiveRanges(units: ReadonlyArray<{ inactive: readonly InactiveRange[]; read: readonly InactiveRange[] }>): InactiveRange[] {
-  const active = new Set<number>();
-  for (const u of units) {
-    const skipped = new Set<number>();
-    for (const r of u.inactive) for (let l = r.startLine; l <= r.endLine; l += 1) skipped.add(l);
-    for (const r of u.read) for (let l = r.startLine; l <= r.endLine; l += 1) if (!skipped.has(l)) active.add(l);
-  }
+export function mergeInactiveRanges(file: SourceFile | null, units: readonly UnitLines[]): InactiveRange[] {
+  if (units.length <= 1) return [...(units[0]?.inactive ?? [])];
+  const holds = (ranges: readonly InactiveRange[], line: number) => ranges.some((r) => line >= r.startLine && line <= r.endLine);
+  const programs = file ? scanShaderStructure(file).subShaders.flatMap((sub) => sub.passes).filter((p) => p.program) : [];
+  const forward = (u: UnitLines) => programs.some((p) => holds(u.read, p.program!.startLine) && /forward/i.test(`${p.lightMode ?? ""} ${p.name ?? ""}`));
+  const ranked = units.map((u, i) => ({ u, i, rank: forward(u) ? 0 : 1 })).sort((a, b) => a.rank - b.rank || a.i - b.i);
+  const owner = new Map<number, UnitLines>();
+  for (const { u } of ranked) for (const r of u.read) for (let l = r.startLine; l <= r.endLine; l += 1) if (!owner.has(l)) owner.set(l, u);
   const out: InactiveRange[] = [];
   for (const u of units) {
     for (const r of u.inactive) {
       let start: number | null = null;
       for (let l = r.startLine; l <= r.endLine + 1; l += 1) {
-        if (l <= r.endLine && !active.has(l)) start ??= l;
+        if (l <= r.endLine && (owner.get(l) ?? u) === u) start ??= l;
         else if (start !== null) {
           out.push({ startLine: start, endLine: l - 1 });
           start = null;
@@ -158,7 +167,8 @@ export function mergeInactiveRanges(units: ReadonlyArray<{ inactive: readonly In
 export function fileViewFromUnits(units: readonly UnitServices[], fileId: string): FileView {
   const identifiers: Row[] = [];
   const macros: Row[] = [];
-  const inactive: Array<{ inactive: InactiveRange[]; read: InactiveRange[] }> = [];
+  const inactive: UnitLines[] = [];
+  let source: SourceFile | null = null;
   const spans: InactiveSpan[] = [];
   for (const services of units) {
     const file = services.unit.result.files.get(fileId);
@@ -180,13 +190,14 @@ export function fileViewFromUnits(units: readonly UnitServices[], fileId: string
       const p = file.positionOf(o.location.start);
       macros.push([p.line, p.col, o.location.end - o.location.start, o.symbolId, ROLE_CODE[o.role]]);
     }
+    source ??= file;
     inactive.push({ inactive: services.unit.result.inactiveRanges.get(fileId) ?? [], read: services.unit.result.readRanges.get(fileId) ?? [] });
     const files = services.unit.result.files;
     for (const d of services.unit.result.droppedArgs) {
       if (d.fileId === fileId) spans.push(inactiveSpanOf(file, d, (id) => files.get(id)));
     }
   }
-  return buildView(fileId, [...identifiers, ...macros], mergeInactiveRanges(inactive), spans);
+  return buildView(fileId, [...identifiers, ...macros], mergeInactiveRanges(source, inactive), spans);
 }
 
 /** Index v5 unit rows (already narrowed to one profile) of a file. */

@@ -94,8 +94,8 @@ export type PreprocessResult = {
   evidenceLines: Map<string, Set<number>>; // lines that produced output tokens
   inactiveRanges: Map<string, LineRange[]>; // lines inside skipped conditional branches
   // Lines of each file the unit read (its segments and included files), active
-  // or not: where its inactive ranges speak for it. A .shader file view merges
-  // its passes with this (`mergeInactiveRanges`).
+  // or not. A .shader file view picks, per line, the pass whose result it
+  // shows among the passes that read it (`mergeInactiveRanges`).
   readRanges: Map<string, LineRange[]>;
   includes: IncludeRecord[];
   macroDefinitions: MacroDefinition[];
